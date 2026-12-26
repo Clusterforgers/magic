@@ -10,6 +10,12 @@ import { DEV_PROMPTS } from './dev/prompts'
 import { CHOICE_AREAS, clampedHeight, HAND_GROW_VAR, HAND_PHONE_CLAMP, TABLE_AREAS } from './layout'
 import { HAND_DOCK_SIDES_PX, HAND_FLOOR_PX, handCardWidth } from './handFit'
 
+// Nothing has a size here, so every board would seem to show all its cards: some of these targets lie below an edge.
+vi.mock('./prompt/drawnCards', async (original) => ({
+  ...(await original<typeof import('./prompt/drawnCards')>()),
+  useAllInSight: () => false,
+}))
+
 /** The room every element reports; jsdom has no layout. */
 const room = { width: 0, height: 0 }
 

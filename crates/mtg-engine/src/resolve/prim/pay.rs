@@ -362,7 +362,7 @@ fn source_may_leave(
         Leaves::Stays => true,
         Leaves::Sacrificed => {
             object.zone() == Zone::Battlefield
-                && object.controller() == player
+                && crate::characteristics::controller_of_object(state, object) == player
                 && crate::prohibit::may_sacrifice(state, player, source)
         }
         Leaves::Exiled => crate::prohibit::may_exile(state, source),

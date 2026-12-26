@@ -56,7 +56,7 @@ fn meld(cx: &Cx<'_>, with: &Selector, into: &str, attacking: bool) -> Result<Run
     let held = |object: &GameObject| {
         object.zone() == Zone::Battlefield
             && object.owner() == player
-            && object.controller() == player
+            && crate::characteristics::controller_of_object(state, object) == player
     };
     let Some(first) = state
         .object(source.id)

@@ -140,6 +140,17 @@ impl Script<'_> {
         many: bool,
         place: &Place,
     ) -> Vec<(Place, Vec<String>)> {
+        let mut found = self.by_qualities(sel, many, place);
+        for (on, nouns) in self.worded_group(sel, many, place) {
+            if !found.iter().any(|(known, _)| known.at == on.at) {
+                found.push((on, nouns));
+            }
+        }
+        found
+    }
+
+    /// The places after a group in words of its qualities.
+    fn by_qualities(&self, sel: &[Value], many: bool, place: &Place) -> Vec<(Place, Vec<String>)> {
         let fallen = self.fallen(sel, many, place);
         if !fallen.is_empty() {
             return fallen;

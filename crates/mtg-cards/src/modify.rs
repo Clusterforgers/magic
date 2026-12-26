@@ -1857,6 +1857,10 @@ pub enum GameRule {
         /// you control").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         abilities: Option<Selector>,
+        /// Only for the abilities the permanents have of other objects ("~ has all activated abilities of ... You may spend
+        /// mana ... to activate those abilities"), not for others the same permanent has.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        given: bool,
     },
     /// Unspent mana the players would lose as a step or phase ends becomes mana of `into` instead and stays: "If you would
     /// lose unspent mana, that mana becomes colorless instead."
@@ -2017,6 +2021,7 @@ mod tests {
             limit: None,
             by: crate::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: Vec::new(),
         })

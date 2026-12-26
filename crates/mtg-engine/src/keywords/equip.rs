@@ -76,6 +76,7 @@ pub(super) fn attach_to_a_creature_you_control(
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets: vec![TargetSpec {
             what: Targetable::Object(Selector(host)),
             bounds: Bounds::default(),

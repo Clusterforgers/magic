@@ -237,6 +237,10 @@ pub enum Event {
         /// The control lasts the player's next combat phase rather than their next turn.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         combat: bool,
+        /// The control lasts while this spell or ability resolves rather than a turn.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        while_resolving: Option<ObjectId>,
     },
     /// The game restarted (CR 727): every card goes back to its owner's library (a commander to the command zone), tokens
     /// and other objects cease to exist, the players start over and the opening runs again with `by` as the starting
@@ -490,6 +494,12 @@ pub enum Event {
     /// have drawn a card ("the first time you would draw a card each turn").
     R109DrawReplaced {
         /// Who would have drawn.
+        player: PlayerId,
+    },
+    /// The state-based actions looked at the draws a player failed to make: only those made since count at the next
+    /// check (CR 704.5b), whatever became of the loss.
+    FailedDrawsChecked {
+        /// Whose draws.
         player: PlayerId,
     },
     /// A player's graveyard was shuffled into their library in place of losing to an empty library; the draws they
@@ -2116,6 +2126,7 @@ impl Event {
             | Event::ManaBurned { .. }
             | Event::LifePaid { .. }
             | Event::DrewFromEmptyLibrary { .. }
+            | Event::FailedDrawsChecked { .. }
             | Event::R109DrawReplaced { .. }
             | Event::BlockersDeclared { .. }
             | Event::DamageAssigned { .. }

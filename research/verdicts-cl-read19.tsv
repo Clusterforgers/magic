@@ -109,7 +109,7 @@ number	slug	verdict	fault	fixed
 3457	melira_the_living_cure	right		
 3458	selective_adaptation	right		
 3460	wildfire_howl	right		
-3461	aphetto_dredging	edge	the creature type is chosen as the spell resolves, so targets of different types are allowed	open (clread19d); selective_snare has the same
+3461	aphetto_dredging	edge	the creature type is chosen as the spell resolves, so targets of different types are allowed	fixed
 3462	muse_vortex	right		
 3466	winters_chill	right		
 3468	phyrexian_furnace	wrong	the bottom card of a graveyard was looked for in a library: nothing is exiled	fixed (Pred Clread19BottomOfGraveyard)

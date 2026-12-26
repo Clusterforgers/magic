@@ -154,7 +154,9 @@ impl Scope<'_> {
             };
             let attached = GameObject::reference(object);
             if self.selects(&equipment, attached)?
-                || (object.controller() == seen.controller && self.selects(&aura, attached)?)
+                || (crate::characteristics::controller_of_object(self.state, object)
+                    == seen.controller
+                    && self.selects(&aura, attached)?)
             {
                 return Ok(true);
             }

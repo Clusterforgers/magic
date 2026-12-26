@@ -2682,6 +2682,9 @@ Zone|Hand: PlayerId
 Zone|Library: PlayerId
 Zone|PhasedOut
 Zone|Stack
++ Event|PlayerControlGained.while_resolving?: ObjectId # optional: older pages leave it out
++ Rule|SpendManaAs.given?: boolean # optional: older pages leave it out
++ SpecialAction|TurnUpMorphOrManifest # a new variant: no older page holds one
 + ReplayMoment.on: string | null # a head stored before lists no moments, and a missing name reads as none
 + Duration|Clread17UntilExilesAnother # a new variant: no older page holds one
 + TableView.hiding?: Array<PlayerId> # optional: older pages leave it out
@@ -2699,3 +2702,9 @@ Zone|Stack
 + Rule|PayToCallOff.cost: ManaCost # a new variant: no older page holds one
 + Rule|PayToCallOff.trigger: DelayedId # a new variant: no older page holds one
 + SpendOn|CostWithColorless # a new variant: no older page holds one
++ Event|FailedDrawsChecked # a new variant: no older page holds one
++ Event|FailedDrawsChecked.player: PlayerId # a new variant: no older page holds one
+- Rule|DevotionIncreased # only a static ability gave it, and those rules are derived: no page holds one
+- Rule|DevotionIncreased.by: number # only a static ability gave it, and those rules are derived: no page holds one
+- Rule|DevotionIncreased.who: Array<PlayerId> # only a static ability gave it, and those rules are derived: no page holds one
++ TokenCreated.back_up?: boolean # optional: older pages leave it out

@@ -1,6 +1,7 @@
 //! `Effect::CopyAbility`: copies of activated and triggered abilities on the stack are put on the stack above them
 //! (CR 707.10).
 
+use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_core::ids::ObjectId;
 
@@ -46,6 +47,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let Some(ability) = object.ability() else {
             continue;
         };
+        if matches!(
+            ability.rules(),
+            Ability::Activated {
+                uncopiable: true,
+                ..
+            }
+        ) {
+            continue;
+        }
         // "For each other creature that ability could target": one copy at each, with no question of new targets.
         if let Some(selector) = each_target {
             let choices = super::copy_spell::each_target_choices(

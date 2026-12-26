@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 const R301B_WHOLES: [(&str, &str); 5] = [
     // rosheen_roaring_prophet
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Mill":{"count":6,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"In":"Graveyard"},"XInCost"]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Mill":{"count":6,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]},"XInCost"]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
         r"When ~ enters, mill six cards. You may put a card with {X} in its mana cost from among them into your hand.",
     ),
     (

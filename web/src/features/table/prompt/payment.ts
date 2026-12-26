@@ -418,6 +418,14 @@ export interface Reach {
   spend?: PaySpend
   /** Every other piece that may join: the restricted mana of the pool that may pay it, creatures to convoke, artifacts to improvise, cards to delve. */
   extras?: readonly Spend[]
+  /** The most artifacts and creatures that may be tapped to improvise: a waterbend cost takes them for its own part only. */
+  improviseMost?: number
+}
+
+/** How many more pieces of `spends` may improvise. */
+function improvisesLeft(spends: readonly Spend[], reach: Reach): number {
+  if (reach.improviseMost === undefined) return Number.POSITIVE_INFINITY
+  return reach.improviseMost - spends.filter((spend) => spend.kind === 'improvise').length
 }
 
 /** `life` and every larger set of Phyrexian symbols paid with life within `maxLife`, the smallest first. */
@@ -444,6 +452,7 @@ export function completable(
   life: LifeSymbols,
   reach: Reach,
 ): boolean {
+  if (improvisesLeft(spends, reach) < 0) return false
   const known = knowledgeOf(reach)
   const key = `${JSON.stringify(cost)}#${JSON.stringify(pool)}#${life.join()}#${spends
     .map((spend) => pieceKey(spend, known))
@@ -665,6 +674,7 @@ function search(
       const extra = extras[at]
       const key = extra === undefined ? undefined : usedBy(extra)
       if (extra === undefined || key === undefined || taken.has(key)) continue
+      if (extra.kind === 'improvise' && improvisesLeft(now, reach) <= 0) continue
       const twin = extra.kind === 'delve' || extra.kind === 'improvise' ? extra.kind : undefined
       if (twin !== undefined) {
         if (alike.has(twin)) continue

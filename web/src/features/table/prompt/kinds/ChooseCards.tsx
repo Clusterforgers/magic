@@ -36,8 +36,8 @@ import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
-import { useDrawnCards } from '../drawnCards'
-import { answersOnPress, answersWhenFull, WINDOW_FROM } from '../home'
+import { useAllInSight, useDrawnCards } from '../drawnCards'
+import { answersOnPress, answersWhenFull, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
@@ -174,6 +174,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   // Permanents are pressed where they lie; only what the table does not draw is a picture here. A phone's window covers
   // the boards, so it holds all of the cards or none.
   const drawn = useDrawnCards(from)
+  const inSight = useAllInSight(from)
   const { home } = useDecisionHome()
   const listed = useMemo(() => {
     // Of equal permanents in one stack the table draws the first, and one press takes any of them.
@@ -185,8 +186,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     const away = from.filter(
       (id) => !stacked.has(id) && (!drawn.has(id) || byId.get(id)?.zone !== 'Battlefield'),
     )
-    return total > WINDOW_FROM || (home === 'bar' && away.length > 0) ? from : away
-  }, [total, from, drawn, byId, home, onPress, badges])
+    return windowCards(from, away, inSight && away.length === 0, home === 'bar')
+  }, [from, drawn, byId, home, onPress, badges, inSight])
 
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)

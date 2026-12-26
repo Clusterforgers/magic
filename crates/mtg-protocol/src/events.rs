@@ -645,6 +645,8 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::KindChosenAtRandom { .. }
         // The card is revealed to every seat as it is drawn.
         | Event::FirstDrawRevealed { .. }
+        // That a player failed to draw is public.
+        | Event::FailedDrawsChecked { .. }
         | Event::Revealed(_) => None,
     }
 }
@@ -1085,6 +1087,11 @@ impl StepProjector {
             seen,
             from_seq,
         }
+    }
+
+    /// The state after the steps folded in so far.
+    pub fn state(&self) -> &GameState {
+        &self.state
     }
 
     /// The batches of the next step, `events`, folded in: one for each viewer, in their order.
@@ -1765,6 +1772,7 @@ mod tests {
     #[test]
     fn the_rest_of_the_pipeline_is_public() {
         let t = table();
+        let object = ObjectId(900);
         let source = t.state.object(t.creature).unwrap().reference();
         let events = [
             Event::AbilityPutOnStack(Box::new(PutOnStack {
@@ -1798,11 +1806,9 @@ mod tests {
                 order: vec![1, 0],
             },
             Event::DelayedTriggerExpired { id: DelayedId(0) },
-            Event::ResolutionBegan {
-                object: ObjectId(900),
-            },
+            Event::ResolutionBegan { object },
             Event::ResolutionEnded {
-                object: ObjectId(900),
+                object,
                 outcome: ResolutionOutcome::Fizzled,
             },
             Event::LifeGained {
@@ -1821,6 +1827,7 @@ mod tests {
             Event::TokenCreated(TokenCreated {
                 object: ObjectId(901),
                 copy_of: None,
+                back_up: false,
                 controller: OWNER,
                 name: "Treasure".into(),
                 tapped: false,

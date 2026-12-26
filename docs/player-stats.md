@@ -39,7 +39,7 @@ The page is A's cards inside C's order, with B's pair and table under them. It l
 ## The pages
 
 - `/stats` (`features/stats/CirclePage`): the last game with its awards; a card for each player (name, deck colours, commander, title with the number behind it, a line from a real game, whom they hit hardest); "You against…" with who beats the viewer the most, and a way to put any two side by side; who hits whom as a table; the records, six and then all; a record a moment tells of (biggest hit, closest call, most knock-outs, fastest win) opens the replay at that moment (`momentOf`).
-- `/stats/<player>` (`PlayerPage`): the card laid wide; five styles, each a mark between two poles with how sure it is; a usual game beside what the others average and the most ever; decks; everybody they met. People, bots and Delves are three pages of numbers (`?games=bots|delves`), never one.
+- `/stats/<player>` (`PlayerPage`): the card laid wide; five styles, each a mark between two poles with how sure it is; a usual game beside what the others average and the most ever; decks; their best moments, each a press away in the replay (`BestMoments`; [replays.md](replays.md), Moments); everybody they met. People, bots and Delves are three pages of numbers (`?games=bots|delves`), never one.
 - `/stats/<player>/vs/<player>` (`VersusPage`): any two of the circle, either of whom can be changed in place; a sentence, a table of five numbers with bars, and their last games. A pair with an uneven share of attacks says so with the even share beside it.
 - The end screen: up to three awards (`EndAwards`, loaded after the result) in room that is kept from the start, and a Stats button. A game the server has not counted yet is asked for again after 1, 2, 4 and 8 seconds; then the room says where the awards will be. Under them stand the best two or three moments of the game (`features/replay/EndMoments`), each a press away in the replay; a game whose replay is not made yet is asked for at the same pace.
 - Settings: "Show my stats to people I have played with".
@@ -133,10 +133,12 @@ Under 15 of 100 from the middle a style names no side and says "In the middle". 
 
 | Endpoint | Answer |
 | --- | --- |
+| `GET /api/stats/circle` | `CircleStats`: that circle with the `PlayerStats` of each account in games between people, which is all `/stats` asks |
 | `GET /api/stats/players` | `StatsCircle`: the asker, the accounts it finished a game with, the records among them |
 | `GET /api/stats/players/{user}?games=people\|bots\|delves` | `PlayerStats` |
+| `GET /api/stats/players/{user}/moments?games=people\|bots\|delves` | `BestMoments`: the player's best moments, for whoever may see their numbers |
 | `GET /api/stats/between/{user}/{other}` | `StatsBetween` |
-| `GET /api/stats/games/{id}` | `GameStats`, for a game the asker held a seat in |
+| `GET /api/stats/games/{id}` | `GameStats`, for a game the asker held a seat in; a guest asks with the token of their seat (`Authorization: Bearer`) and is told their own seat, the bots and the accounts that show their numbers |
 | `GET`, `PUT /api/stats/sharing` | `StatsSharing`: "Show my stats to people I have played with" |
 
 An account the asker may not see answers 404 like one that does not exist.
@@ -190,9 +192,3 @@ An axis stands only while bots prove it: two seats of a bot with a habit against
 
 A Commander game of four bots (9,000 to 16,000 events) takes 5 to 7 ms to lay out and 1 to 2 ms to fold, 6 to 13 ms with its JSON decoded, and leaves 5 to 7 KB of facts (`--example fold_cost`). With 1,000 games of three circle members an unoptimised server answers `/players` in about 75 ms, `/players/{name}` in 70 to 120 ms and `/between` in about 35 ms, with 0.6, 2.1 and 0.8 KB zipped (`cargo test -p mtg-server --test it pg_stats::bench -- --ignored --nocapture`).
 
-## Wanted facts
-
-What the page still needs from the server, most wanted first. A line goes when the wire types hold it.
-
-- One answer with `PlayerStats` of the whole circle. The page asks for each player on its own, at most twelve.
-- `GameStats` for a guest of that table, by the seat's token.

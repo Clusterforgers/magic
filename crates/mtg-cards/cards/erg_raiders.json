@@ -14,7 +14,11 @@
             "effects": [
               {
                 "If": {
-                  "condition": { "Not": { "NewlyControlled": "This" } },
+                  "condition": {
+                    "Not": {
+                      "Matches": { "subject": "This", "selector": ["Clread21NewToController"] }
+                    }
+                  },
                   "then": [{ "DealDamage": { "source": "This", "to": "You", "amount": 2 } }]
                 }
               }

@@ -9,7 +9,7 @@ use super::clx_text::{Place, Said};
 use super::clx_toward::{Script, Stood};
 
 /// The card types an event's object may be called by.
-fn nouns_of(sel: &[Value]) -> Vec<String> {
+pub(super) fn nouns_of(sel: &[Value]) -> Vec<String> {
     let mut nouns = Vec::new();
     for item in sel {
         if let Some(kind) = item.get("Type").or_else(|| item.get("Subtype")) {

@@ -24,7 +24,7 @@ impl Scope<'_> {
                     .count();
                 return Ok(i64::try_from(every).unwrap_or(i64::MAX));
             }
-            let printed: &[Subtype] = seen.card.map_or(&[], |card| &card.card().subtypes);
+            let printed = seen.printed_subtypes();
             found.extend(
                 seen.chars
                     .subtypes

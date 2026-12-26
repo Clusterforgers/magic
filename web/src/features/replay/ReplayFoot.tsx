@@ -24,16 +24,16 @@ export function outlineNotes(outline: Outline): { short: string; long: string }[
   return notes
 }
 
-/** A note about the steps, its reason one press or hover away. */
-function Note({ short, long }: { short: string; long: string }) {
+/** A note about the steps, its reason one press or hover away; the sign alone where the row is `narrow`. */
+function Note({ short, long, narrow }: { short: string; long: string; narrow: boolean }) {
   return (
     <details data-slot="replay-note" name="replay-note" className="shrink-0">
       <summary
         title={long}
-        className="flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-md border border-dashed px-2 text-sm hover:bg-accent pointer-coarse:h-11"
+        className="flex h-10 min-w-10 cursor-pointer list-none items-center justify-center gap-1.5 rounded-md border border-dashed px-2 text-sm hover:bg-accent pointer-coarse:h-11 pointer-coarse:min-w-11"
       >
         <InfoIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-        {short}
+        <span className={narrow ? 'sr-only' : undefined}>{short}</span>
       </summary>
       <p className="absolute inset-x-2 bottom-full z-20 mb-1 sm:right-auto sm:w-96 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-e2">
         {long}
@@ -55,6 +55,8 @@ export interface FootProps {
   onMoment: (moment: ReplayMoment) => void
   /** The highlights button. */
   highlights: ReactNode
+  /** Plays on from the step on the table; none for a viewer who held no seat. */
+  playOn: ReactNode
   /** The way back to the table for the player who just finished this game; none for anybody else. */
   again: ReactNode
   /** What loads or failed to, over the line. */
@@ -80,14 +82,30 @@ export function Line({ outline, index, narrow, nameOf, textOf, onStep, onMoment,
 }
 
 /** The highlights button, the notes and the moments in one row. */
-export function MomentRow({ outline, now, nameOf, textOf, linkOf, onMoment, highlights, again }: FootProps) {
-  const notes = outlineNotes(outline)
-  if (outline.moments.length === 0 && notes.length === 0 && again === null) return null
+export function MomentRow({
+  outline,
+  now,
+  narrow,
+  nameOf,
+  textOf,
+  linkOf,
+  onMoment,
+  highlights,
+  playOn,
+  again,
+}: FootProps) {
+  const said = outlineNotes(outline)
+  // A phone has room for one sign beside the moments, which then says all of it.
+  const notes =
+    narrow && said.length > 1
+      ? [{ short: said.map((note) => note.short).join(', '), long: said.map((note) => note.long).join(' ') }]
+      : said
+  if (outline.moments.length === 0 && notes.length === 0 && again === null && playOn === null) return null
   return (
     <div className="relative flex min-w-0 items-center gap-1.5 px-2">
       {outline.moments.length === 0 ? null : highlights}
       {notes.map((note) => (
-        <Note key={note.short} {...note} />
+        <Note key={note.short} {...note} narrow={narrow} />
       ))}
       {outline.moments.length === 0 ? null : (
         <MomentStrip
@@ -99,7 +117,12 @@ export function MomentRow({ outline, now, nameOf, textOf, linkOf, onMoment, high
           onMoment={onMoment}
         />
       )}
-      {again === null ? null : <span className="ml-auto flex min-w-0 shrink-0">{again}</span>}
+      {again === null && playOn === null ? null : (
+        <span className="ml-auto flex min-w-0 shrink-0 gap-1.5">
+          {playOn}
+          {again}
+        </span>
+      )}
     </div>
   )
 }

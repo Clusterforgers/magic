@@ -23,7 +23,7 @@
                   "from": {
                     "Each": [
                       { "Is": { "Bound": "milled" } },
-                      { "In": "Graveyard" },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
                       {
                         "AnyOf": [
                           { "Type": "Artifact" },

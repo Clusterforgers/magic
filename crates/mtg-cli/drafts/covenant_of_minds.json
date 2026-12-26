@@ -20,7 +20,7 @@
                     [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }],
                     [
                       { "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } },
-                      { "Draw": { "who": { "ControllerOf": "This" }, "count": 5 } }
+                      { "Draw": { "count": 5 } }
                     ]
                   ]
                 }

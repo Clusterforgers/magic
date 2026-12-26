@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use mtg_core::card::{CardType, Supertype};
+use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{ChoiceOption, NameOptions, OptionOptions};
@@ -31,16 +31,8 @@ fn own_cards(seen: &Seen<'_>) -> Vec<ObjectId> {
 
 /// Whether the card `id` may be named by `options`.
 fn nameable(seen: &Seen<'_>, options: &NameOptions, id: ObjectId) -> bool {
-    let Some(card) = seen.card(id) else {
-        return false;
-    };
-    let is = |kind: CardType| card.types.contains(&kind);
-    let basic = card.supertypes.contains(&Supertype::Basic);
-    !((options.nonland && is(CardType::Land))
-        || (options.noncreature && is(CardType::Creature))
-        || (options.nonbasic_land && (!is(CardType::Land) || basic))
-        || (options.r111_not_basic_land && basic)
-        || (options.r121_creature && !is(CardType::Creature)))
+    seen.card(id)
+        .is_some_and(|card| !options.kinds.names(card).is_empty())
 }
 
 /// The card name the seat chooses: the opposing permanent that threatens most, else a card in an opponent's graveyard,
@@ -49,7 +41,10 @@ pub fn card_name(seen: &Seen<'_>, options: &NameOptions) -> String {
     if let Some(looked) = options.looked.last() {
         return looked.clone();
     }
-    let name = |id: ObjectId| seen.card(id).map_or_default(|card| card.name.clone());
+    let name = |id: ObjectId| {
+        let names = seen.card(id).map(|card| options.kinds.names(card));
+        names.into_iter().flatten().next().unwrap_or_default()
+    };
     let bodies = seen.bodies();
     let worst = bodies
         .iter()

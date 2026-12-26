@@ -54,13 +54,11 @@ fn subtypes(seen: &Seen<'_>) -> Option<Vec<String>> {
     if seen.chars.all_creature_types && seen.chars.types.contains(CardType::Creature) {
         return None;
     }
-    let printed = seen
-        .card
-        .map_or_default(|card| card.card().subtypes.clone());
+    let printed = seen.printed_subtypes();
     let mut found: BTreeSet<String> = BTreeSet::new();
     for subtype in printed.iter().chain(seen.chars.subtypes.iter()) {
         let held =
-            seen.chars.subtypes.contains(subtype) || seen.chars.has_subtype(&printed, subtype);
+            seen.chars.subtypes.contains(subtype) || seen.chars.has_subtype(printed, subtype);
         if held {
             found.insert(subtype.0.clone());
         }
@@ -80,13 +78,12 @@ impl Scope<'_> {
                     .iter()
                     .filter(|t| seen.chars.types.contains(**t))
                     .count();
-                let printed = seen
-                    .card
-                    .map_or_default(|card| card.card().supertypes.clone());
+                let printed = seen.printed().map(|card| &card.supertypes);
                 let supertypes = SUPERTYPES
                     .iter()
                     .filter(|s| {
-                        (seen.chars.supertypes.contains(s) || printed.contains(s))
+                        (seen.chars.supertypes.contains(s)
+                            || printed.is_some_and(|held| held.contains(s)))
                             && !seen.chars.supertypes_removed.contains(s)
                     })
                     .count();
@@ -184,9 +181,8 @@ impl Scope<'_> {
                 for object in self.measured(of)? {
                     let cost = self
                         .seen(object)
-                        .and_then(|seen| seen.card)
-                        .filter(|card| card.face_down().is_none())
-                        .and_then(|card| card.mana_cost().map(|cost| format!("{cost:?}")));
+                        .filter(|seen| seen.face_up().is_some())
+                        .and_then(|seen| seen.mana_cost().map(|cost| format!("{cost:?}")));
                     found.extend(cost);
                 }
             }

@@ -1,0 +1,137 @@
+slug	verdict	fault_or_missing_wording	fixed
+aid_from_the_cowl	edge	the choice was between the permanent and the card on top, not a "may" of its own	yes
+armored_skyhunter	edge	the rest went to the bottom before the Equipment was attached	yes
+auntie_ool_cursewretch	edge	"otherwise" stood as a second condition	yes
+blim_comedic_genius	edge	the loss counted by a difference, and every discard came after every loss	yes
+braidss_frightful_return	edge	the draw came before the damage	yes
+caustic_bronco	edge	the two sides of "if it isn't saddled" stood the other way round	yes
+cerebral_eruption	edge	the revealed card was named another way than by the look at the top	yes
+charnel_troll	edge	"if you do" asked again whether the exiled card is a creature card	yes
+coax_from_the_blind_eternities	edge	the choice of a face-up exiled card was not a "may"	yes
+consuming_ferocity	edge	the counters were counted over a group of one	yes
+counterbalance	edge	a choice of zero or one of the revealed card that nothing reads	yes
+covenant_of_minds	edge	the drawing player was named through the spell	yes
+curse_of_the_pierced_heart	edge	the damage to the player stood as its own condition	yes
+finneas_ace_archer	edge	"token or Rabbit" stood as a double negation	yes
+fireflux_squad	edge	the new creature joined the attack only after the rest went to the bottom	yes
+game_preserve	edge	the cards were named by their place, not as the revealed ones	yes
+god_pharaohs_gift	edge	a "may" around the whole instead of a choice of at most one	yes
+iroh_tea_master	edge	"when you do" asked who controls the permanent, not whether the step was done	yes
+killer_instinct	edge	a move of the card that already lies on top	yes
+kindred_summons	edge	the shuffle was skipped when you control no creature of the chosen type	yes
+lantern_of_revealing	edge	the choice was between the land and the card on top, not a "may" of its own	yes
+lavabrink_floodgates	edge	a name bound that nothing reads	yes
+lesser_werewolf	edge	the counter was put on the target before -1/-0 instead of after	yes
+mirror_golem	wrong	protection from creatures only, printed "from each of the exiled card's card types"	no
+saheeli_the_gifted	wrong	of the copies made only the last was exiled at the end step	yes
+shifty_doppelganger	edge	the delayed trigger asked whether the card is a creature, not whether it was put there	yes
+spark_of_creativity	edge	the mana value stood in another form	yes
+swift_warkite	edge	a "may" around the whole instead of a choice of at most one	yes
+throw_from_the_saddle	edge	"instead" stood as two conditions that exclude each other	yes
+titan_of_littjara	edge	the draw stood as a price paid, not as a step that may be done	yes
+unlucky_cabbage_merchant	edge	"if you search your library this way" stood as part of the "may", not as a condition	yes
+wand_of_ith	edge	the land was asked by a count	yes
+weatherlight_compleated	edge	"instead" stood as two conditions that exclude each other	yes
+xathrid_demon	edge	the life was lost before the tap	yes
+aether_spike	right		
+alania_divergent_storm	right		
+all_out_assault	right		
+angelic_skirmisher	right		
+angrath_minotaur_pirate	right		
+battle_angels_of_tyr	right		
+beckett_mariner_impetuous_ensign	right		
+blood_oath	right		
+blood_spatter_analysis	right		
+break_out	right		
+builders_bane	right		
+call_to_the_kindred	right		
+change_of_plans	right		
+claim_jumper	right		
+coffin_queen	right		
+concussive_bolt	right		
+court_of_locthwain	right		
+cryptic_pursuit	right		
+curse_of_the_cabal	right		
+cursed_recording	right		
+cycle_of_life	right		
+cyclone	right		
+dakra_mystic	right		
+darigaaz_the_igniter	right		
+deicide	right		
+don_leo_problem_solvers	right		
+dreams_of_the_dead	right		
+elven_passage	right		
+fertile_imagination	right		
+firion_wild_rose_warrior	right		
+foray_of_orcs	right		
+foreboding_steamboat	right		
+friendly_fire	right		
+gathering_stone	right		
+general_tazri	right		
+glimmer_seeker	right		
+god_eternal_rhonas	right		
+graveyard_trespasser_graveyard_glutton	right		
+grishnakh_brash_instigator	right		
+guard_dogs	right		
+identity_thief	right		
+invoke_the_ancients	right		
+isperia_the_inscrutable	right		
+ivy_gleeful_spellthief	right		
+jaxis_the_troublemaker	right		
+karn_the_great_creator	right		
+locke_treasure_hunter	right		
+mana_sculpt	right		
+manabond	right		
+mindstorm_crown	right		
+minion_of_leshrac	right		
+mizzixs_mastery	right		
+moonlight_hunt	right		
+mythos_of_vadrok	right		
+naya_soulbeast	right		
+nettling_nuisance	right		
+nick_fury_agent_of_s_h_i_e_l_d	right		
+oath_of_ghouls	right		
+oath_of_scholars	right		
+obzedat_ghost_council	right		
+parnesse_the_subtle_brush	right		
+petra_sphinx	right		
+power_sink	right		
+red_suns_twilight	right		
+remorseless_punishment	right		
+requiem_monolith	right		
+rottenmouth_viper	right		
+sail_into_the_west	right		
+scalpelexis	right		
+scholar_of_new_horizons	right		
+searing_rays	right		
+severance_priest	right		
+sin_spiras_punishment	right		
+skull_storm	right		
+strongarm_tactics	right		
+the_misty_mountains_cold	right		
+trial_of_a_time_lord	right		
+unexpected_request	right		
+unyielding_gatekeeper	right		
+urzas_sylex	right		
+valduk_keeper_of_the_flame	right		
+vampirism	right		
+vision_quest	right		
+vizier_of_deferment	right		
+worldpurge	right		
+worlds_within_worlds	right		
+zurgo_and_ojutai	right		
+disciple_of_caelus_nin	right	a sentence no other card prints	no
+emberwilde_djinn	right	a sentence no other card prints	no
+fugitive_of_the_judoon	right	a sentence no other card prints	no
+goblin_kites	right	a sentence no other card prints	no
+hive_mind	right	a sentence no other card prints	no
+innocuous_researcher	right	a sentence no other card prints	no
+nael_avizoa_aeronaut	right	a sentence no other card prints	no
+norin_swift_survivalist	right	a sentence no other card prints	no
+phyresis_outbreak	right	a sentence no other card prints	no
+spell_contortion	right	a sentence no other card prints	no
+step_between_worlds	right	a sentence no other card prints	no
+torment_of_hailfire	right	a sentence no other card prints	no
+visions	right	a sentence no other card prints	no
+walking_sponge	right	a sentence no other card prints	no
+yorion_sky_nomad	right	a sentence no other card prints	no

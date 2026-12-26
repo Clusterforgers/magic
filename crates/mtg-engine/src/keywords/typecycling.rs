@@ -30,6 +30,7 @@ impl KeywordRules for Typecycling {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Hand,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![
                 Effect::Search {

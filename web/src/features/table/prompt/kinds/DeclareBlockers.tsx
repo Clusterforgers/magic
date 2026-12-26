@@ -26,11 +26,15 @@ import { usePrimaryKey } from '../usePrimaryKey'
 import { useObjects } from '../useCombatNames'
 import { brokenJoins, joinWords } from '../r286Joins'
 
+/** A blocker and the attacker it blocks. */
+type Block = readonly [ObjectId, ObjectId]
+
 /**
  * DeclareBlockers: creatures that may block are legal, the rest of the hand and battlefield dimmed. A click on a
  * blocker chooses it (one click blocks when it can block a single attacker), a click on an attacker then gives it the
  * block, a click on a blocker that blocks takes the block back, and another blocker chosen and the same attacker
- * clicked make a double block. The arrows say who blocks whom; no label is written on a card, except what an attacker
+ * clicked make a double block. A creature that may block several attackers stays chosen while it may block one more, a
+ * click on an attacker it blocks takes that block back, and another click on it is the end of its blocks. The arrows say who blocks whom; no label is written on a card, except what an attacker
  * that needs several blockers still lacks. A creature a rule requires to block reads "Must block", starts on the
  * attacker it can block alone, cannot take its block back and keeps Confirm waiting until it blocks. Confirm sends the pairs, No blocks an empty answer.
  */
@@ -48,6 +52,11 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     return byId
   }, [options.blockers])
   const legal = useMemo(() => [...offered.keys()], [offered])
+  // How many attackers a creature may block beyond the first.
+  const extra = useMemo(
+    () => new Map(options.blockers.map((option): [ObjectId, number] => [option.object, option.extra ?? 0])),
+    [options.blockers],
+  )
   const attackers = useMemo(() => [...new Set([...offered.values()].flat())], [offered])
   const required = useMemo(
     () => [...new Set(options.required ?? [])].filter((object) => offered.has(object)),
@@ -80,22 +89,33 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     [attackers, byId],
   )
 
-  // Each blocker blocks one attacker; the map keeps the order the blocks were made in.
-  const [pairs, setPairs] = useState<ReadonlyMap<ObjectId, ObjectId>>(new Map())
+  // The blocks in the order they were made; a creature that blocks several attackers stands in several pairs.
+  const [made, setMade] = useState<readonly Block[]>([])
+  const pairs = useMemo(() => new Set(made), [made])
+  const blocked = useMemo(() => {
+    const held = new Map<ObjectId, ObjectId[]>()
+    for (const [blocker, attacker] of made) held.set(blocker, [...(held.get(blocker) ?? []), attacker])
+    return held
+  }, [made])
+  // Whether a creature could block one more attacker: it blocks none, or fewer than it may.
+  const free = useCallback(
+    (blocker: ObjectId): boolean => (blocked.get(blocker)?.length ?? 0) <= (extra.get(blocker) ?? 0),
+    [blocked, extra],
+  )
   // A required blocker that can block one attacker only starts on it, once.
   const started = useRef(false)
   useLayoutEffect(() => {
     if (started.current || required.length === 0) return
     started.current = true
-    const sole = required.flatMap((blocker): [ObjectId, ObjectId][] => {
+    const sole = required.flatMap((blocker): Block[] => {
       const can = offered.get(blocker) ?? []
       const [only] = can
       return can.length === 1 && only !== undefined ? [[blocker, only]] : []
     })
-    if (sole.length > 0) setPairs(new Map(sole))
+    if (sole.length > 0) setMade(sole)
   }, [required, offered])
   // The required blockers that block nothing yet, which Confirm waits for.
-  const unblocking = useMemo(() => required.filter((blocker) => !pairs.has(blocker)), [required, pairs])
+  const unblocking = useMemo(() => required.filter((blocker) => !blocked.has(blocker)), [required, blocked])
   const unblockingCreatures = useObjects(unblocking)
   // The blocks are drawn as lines while they are only a choice, and they put the table's forecast out of date.
   usePublishPending({ blocks: pairs })
@@ -114,15 +134,17 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
   // declaring no blocks stays open then.
   const unserved = useMemo(() => {
     const alone = new Set(options.cant_alone ?? [])
-    const free = [...offered.keys()].filter((blocker) => !pairs.has(blocker))
-    const partnered = pairs.size > 0 || free.length > 1
+    const idle = [...offered.keys()].filter((blocker) => !blocked.has(blocker))
+    const partnered = blocked.size > 0 || idle.length > 1
+    const serves = (blocker: ObjectId, attacker: ObjectId): boolean =>
+      free(blocker) && blocked.get(blocker)?.includes(attacker) !== true
     const plain = (options.must_be_blocked ?? []).filter(
       (attacker) =>
         attackers.includes(attacker) &&
         !blockerLists.has(attacker) &&
         [...offered].some(
           ([blocker, can]) =>
-            can.includes(attacker) && !pairs.has(blocker) && (partnered || !alone.has(blocker)),
+            can.includes(attacker) && serves(blocker, attacker) && (partnered || !alone.has(blocker)),
         ),
     )
     // An attacker that must be blocked by a creature of a kind waits for one of those creatures, whoever else blocks it.
@@ -132,7 +154,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
           attackers.includes(attacker) &&
           !plain.includes(attacker) &&
           !(blockerLists.get(attacker) ?? []).some((blocker) => able.includes(blocker)) &&
-          able.some((blocker) => offered.has(blocker) && !pairs.has(blocker)),
+          able.some((blocker) => offered.has(blocker) && serves(blocker, attacker)),
       )
       .map(([attacker]) => attacker)
     // An attacker listed several times must be blocked by that many creatures: it waits while it has fewer and a
@@ -147,7 +169,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
           !plain.includes(attacker) &&
           !byKind.includes(attacker) &&
           (blockerLists.get(attacker)?.length ?? 0) < count &&
-          [...offered].some(([blocker, can]) => can.includes(attacker) && !pairs.has(blocker)),
+          [...offered].some(([blocker, can]) => can.includes(attacker) && serves(blocker, attacker)),
       )
       .map(([attacker]) => attacker)
     return [...new Set([...plain, ...byKind, ...byMany])]
@@ -158,7 +180,8 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     attackers,
     blockerLists,
     offered,
-    pairs,
+    blocked,
+    free,
   ])
   // The engine is asked what the blocks would do each time they change; its forecast comes back through the seam.
   const blocksMade = useMemo(() => blocksAnswer(pairs), [pairs])
@@ -186,16 +209,19 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
   }
 
   const marks = useMemo(() => {
-    if (choosing === undefined) return markCards(own, legal, pairs.keys())
-    return markCards([...own, ...attackersShown], [...legal, ...choices], [...pairs.keys(), choosing])
-  }, [own, legal, attackersShown, choices, pairs, choosing])
+    if (choosing === undefined) return markCards(own, legal, blocked.keys())
+    return markCards([...own, ...attackersShown], [...legal, ...choices], [...blocked.keys(), choosing])
+  }, [own, legal, attackersShown, choices, blocked, choosing])
 
   // The blockers whose join rule the blocks break: Confirm waits for them.
-  const broken = useMemo(() => brokenJoins(options.joins, [...pairs.keys()]), [options.joins, pairs])
+  const broken = useMemo(() => brokenJoins(options.joins, [...blocked.keys()]), [options.joins, blocked])
   const notes = useMemo<CardNotes>(() => {
     const written = new Map<ObjectId, { label?: string; words: string; cue?: 'active' }>()
-    for (const [blocker, attacker] of pairs) {
-      const words = `blocking ${byId.get(attacker)?.name ?? 'an attacker'}, ${controllerOf(attacker)}'s`
+    for (const [blocker, at] of blocked) {
+      const held = at.map((attacker) => {
+        return `${byId.get(attacker)?.name ?? 'an attacker'}, ${controllerOf(attacker)}'s`
+      })
+      const words = `blocking ${held.join(', and ')}`
       written.set(blocker, required.includes(blocker) ? { label: 'Must block', words } : { words })
     }
     for (const blocker of unblocking) {
@@ -229,30 +255,57 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
       })
     }
     if (choosing !== undefined) {
-      written.set(choosing, { words: 'choose the attacker it blocks', cue: 'active' })
+      const most = extra.get(choosing) ?? 0
+      written.set(choosing, {
+        words:
+          most > 0 ? `choose the attackers it blocks, ${most + 1} at most` : 'choose the attacker it blocks',
+        cue: 'active',
+      })
     }
     return written
-  }, [pairs, blockerLists, minimums, byId, choosing, controllerOf, required, unblocking, unserved, broken])
+  }, [
+    blocked,
+    blockerLists,
+    minimums,
+    byId,
+    choosing,
+    controllerOf,
+    required,
+    unblocking,
+    unserved,
+    broken,
+    extra,
+  ])
 
+  const without = (blocker: ObjectId, attacker?: ObjectId): Block[] =>
+    made.filter(([held, at]) => held !== blocker || (attacker !== undefined && at !== attacker))
   const pair = (blocker: ObjectId, attacker: ObjectId): void => {
-    setPairs((current) => new Map(current).set(blocker, attacker))
-    selection.clear()
+    const several = extra.get(blocker) ?? 0
+    if (several === 0) {
+      setMade([...without(blocker), [blocker, attacker]])
+      selection.clear()
+      return
+    }
+    // A creature that may block several takes the attacker on, or lets go of it, and stays chosen while it may block more.
+    const held = blocked.get(blocker) ?? []
+    if (held.includes(attacker)) setMade(without(blocker, attacker))
+    else if (held.length <= several) {
+      setMade([...made, [blocker, attacker]])
+      if (held.length === several || held.length + 1 >= (offered.get(blocker)?.length ?? 0)) selection.clear()
+    }
   }
   const unpair = (blocker: ObjectId): void => {
-    setPairs((current) => {
-      const next = new Map(current)
-      next.delete(blocker)
-      return next
-    })
+    setMade(without(blocker))
     selection.clear()
   }
   const choose = (id: ObjectId): void => {
     const can = offered.get(id)
     if (can !== undefined) {
       const [only] = can
+      const several = (extra.get(id) ?? 0) > 0
       // A required blocker keeps its block; it may only be moved to another attacker.
-      if (pairs.has(id) && !required.includes(id)) unpair(id)
-      else if (pairs.has(id)) {
+      if (blocked.has(id) && !required.includes(id) && !several) unpair(id)
+      else if (blocked.has(id)) {
         if (choosing === id || can.length < 2) selection.clear()
         else selection.set([id])
       } else if (choosing === id) selection.clear()
@@ -297,7 +350,9 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     (legal.length === 0
       ? 'None of your creatures can block. Choose No blocks to go on.'
       : choosing !== undefined
-        ? `Choose the attacker ${blockerName(choosing)} blocks.`
+        ? (extra.get(choosing) ?? 0) > 0
+          ? `Choose the attackers ${blockerName(choosing)} blocks, ${(extra.get(choosing) ?? 0) + 1} at most. Click it again when done.`
+          : `Choose the attacker ${blockerName(choosing)} blocks.`
         : unblocking.length > 0
           ? `${unblockingCreatures.map((object) => object?.name ?? 'A creature').join(', ')} must block if able.`
           : unserved.length > 0 && pairs.size === 0
@@ -306,7 +361,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
               ? `${attackerName(firstShort[0])} needs ${blockersNeeded(firstShort[1])}. Choose another creature to block it, or take its block back.`
               : pairs.size === 0
                 ? 'Choose a blocker, then the attacker it blocks.'
-                : `${blockSummary(pairs.size, new Set(pairs.values()).size)}.`)
+                : `${blockSummary(blocked.size, blockerLists.size)}.`)
 
   return (
     <PromptLayout

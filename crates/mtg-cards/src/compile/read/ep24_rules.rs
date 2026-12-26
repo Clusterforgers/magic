@@ -111,10 +111,9 @@ pub(super) fn ep24_rule_texts(rule: &GameRule) -> Vec<String> {
                 Ref::EachPlayer => "Players don't",
                 _ => return Vec::new(),
             };
-            let kind = mana.map(|mana| format!("{} ", type_word(mana)));
+            let kind = mana.map_or_default(|mana| format!("{} ", type_word(mana)));
             vec![format!(
-                "{subject} lose unspent {}mana as steps and phases end",
-                kind.unwrap_or_default()
+                "{subject} lose unspent {kind}mana as steps and phases end"
             )]
         }
         GameRule::DrawLimit { who, most: 1 } => {
@@ -159,6 +158,7 @@ pub(super) fn ep24_rule_texts(rule: &GameRule) -> Vec<String> {
             spend_as,
             spells,
             abilities,
+            given: false,
         } => {
             let kind = match spend_as {
                 SpendAs::AnyColor => "color",

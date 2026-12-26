@@ -12,6 +12,18 @@
             "effects": [
               { "Mill": { "count": 4, "as": "milled" } },
               {
+                "Let": {
+                  "as": "creatures",
+                  "amount": {
+                    "Count": [
+                      { "Is": { "Bound": "milled" } },
+                      { "In": "Graveyard" },
+                      { "Type": "Creature" }
+                    ]
+                  }
+                }
+              },
+              {
                 "DelayedTrigger": {
                   "when": { "Attacks": { "what": [{ "Type": "Creature" }] } },
                   "once": false,
@@ -21,27 +33,7 @@
                       "Continuous": {
                         "affected": "Triggering",
                         "mods": [
-                          {
-                            "ModifyPT": {
-                              "power": {
-                                "Count": [
-                                  { "Is": { "Bound": "milled" } },
-                                  {
-                                    "AnyOf": [
-                                      { "In": "Battlefield" },
-                                      { "In": "Hand" },
-                                      { "In": "Library" },
-                                      { "In": "Graveyard" },
-                                      { "In": "Exile" },
-                                      { "In": "Stack" }
-                                    ]
-                                  },
-                                  { "Type": "Creature" }
-                                ]
-                              },
-                              "toughness": 0
-                            }
-                          }
+                          { "ModifyPT": { "power": { "Bound": "creatures" }, "toughness": 0 } }
                         ],
                         "duration": "UntilEndOfTurn"
                       }

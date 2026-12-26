@@ -19,6 +19,7 @@ import {
 import { ABILITIES } from './abilities.mjs'
 import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
 import { READING } from './reading.mjs'
+import { SIGHT } from './sight.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** Two-Headed Giant: you and Cy against Bo and Di. */
@@ -61,6 +62,9 @@ const FEEDBACK = 'e3fa215da'
 
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
+
+/** Three presses that carry the fourth card of an arrangement to the front. */
+const UP = Array.from({ length: 3 }, () => 'button Move Serra Angel up')
 
 const FLOWS = [
   // The opening
@@ -200,6 +204,35 @@ const FLOWS = [
     steps: ['hand Doom Blade', 'card Centaur Courser @1', 'button Pay for me', 'button Confirm*', 'pass'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => gone(view, 'Centaur Courser', 1),
+  },
+  {
+    id: 'removal-crowded',
+    goal: "Destroy Bo's Serra Angel with Doom Blade. Pay with your lands.",
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Doom Blade', 'Forest'], battlefield: ['Swamp*3', 'Grizzly Bears*3', 'Llanowar Elves*3'] },
+      {
+        battlefield: ['Island*3', 'Serra Angel', 'Centaur Courser*2', 'Craw Wurm*3', 'Hill Giant*3'],
+      },
+    ),
+    ways: [
+      {
+        name: 'the window of pictures',
+        until: '0622295d4',
+        steps: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'on the table',
+        since: '0622295d4',
+        steps: ['hand Doom Blade', 'card Serra Angel @1', 'button Confirm*', 'pass'],
+        // On a phone the boards do not show all of the targets, so the window holds them.
+        touch: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => gone(view, 'Serra Angel', 1),
   },
   {
     id: 'burn-player',
@@ -728,14 +761,23 @@ const FLOWS = [
       battlefield: ['Island*2', 'Plains*3'],
       library: ['Island', 'Plains', 'Opt', 'Serra Angel', 'Island', 'Plains*10'],
     }),
-    steps: [
-      'hand Index',
-      'button Pay for me',
-      'button Confirm*',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'the payment asked for, up step by step',
+        until: '6418f6236',
+        steps: ['hand Index', 'button Pay for me', 'button Confirm*', ...UP, 'button Confirm*'],
+      },
+      {
+        name: 'up step by step',
+        since: '6418f6236',
+        until: '0622295d4',
+        steps: ['hand Index', 'button Confirm*', ...UP, 'button Confirm*'],
+      },
+      {
+        name: 'a press puts it first',
+        since: '0622295d4',
+        steps: ['hand Index', 'button Confirm*', 'button Put Serra Angel first', 'button Confirm*'],
+      },
     ],
     fewest: { clicks: 3, questions: 2 },
     done: ({ answers }) => last(answers, 'OrderCards') !== undefined,
@@ -1390,8 +1432,28 @@ const LETS_GO = '12acfa601'
 /** The commit from which the opponents stand before the player themself: Bo is the first of two players. */
 const FOE_FIRST = '12acfa601'
 
+/** The commit from which the cards of a discard have number keys. */
+const HAND_KEYS = '0622295d4'
+/** The commit from which Space on a card that is chosen gives the answer. */
+const SPACE_ANSWERS = '0622295d4'
+
 /** Shorter ways by keyboard, with the commit that opened them; without one the number keys were there before. */
 const SHORT = {
+  'attack-one': [
+    {
+      name: 'Space on the chosen card',
+      since: SPACE_ANSWERS,
+      steps: ['card Centaur Courser @0', 'key Space', 'css [data-slot="primary-action"]'],
+    },
+  ],
+  'block-one': [
+    {
+      name: 'Space on the chosen card',
+      since: SPACE_ANSWERS,
+      steps: ['card Centaur Courser @0', 'key Space'],
+    },
+  ],
+  'discard-hand-size': [{ since: HAND_KEYS, steps: ['key Enter', 'key 4', 'key Enter'] }],
   'keep-hand': [{ since: OPENING_KEYS, steps: ['key k'] }],
   'cast-creature': [{ since: LETS_GO, steps: ['hand Grizzly Bears', 'key Enter', 'pass'] }],
   removal: [{ since: LETS_GO, steps: ['hand Doom Blade', 'card Centaur Courser @1', 'key Enter', 'pass'] }],
@@ -1432,4 +1494,5 @@ export const TABLE = [
   ...ABILITIES,
   ...ASKS,
   ...READING,
+  ...SIGHT,
 ]

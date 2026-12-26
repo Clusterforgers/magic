@@ -14,20 +14,10 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "CardTypes": [
-                    { "In": "Graveyard" },
-                    { "OwnedBy": "You" },
-                    {
-                      "AnyOf": [
-                        { "Type": "Artifact" },
-                        { "Type": "Battle" },
-                        { "Type": "Creature" },
-                        { "Type": "Enchantment" },
-                        { "Type": "Land" },
-                        { "Type": "Planeswalker" }
-                      ]
-                    }
-                  ]
+                  "Distinct": {
+                    "of": [{ "In": "Graveyard" }, { "OwnedBy": "You" }],
+                    "stat": "R6018PermanentTypes"
+                  }
                 },
                 "op": "Ge",
                 "right": 4

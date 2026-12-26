@@ -82,7 +82,10 @@ fn resolve(driver: &mut Driver, named: &str, kind: &str, picked: &str) -> usize 
         let decision = driver.decision().unwrap().clone();
         match &decision.kind {
             DecisionKind::ChooseName(options) => {
-                assert!(options.r121_creature, "only a creature card name is asked");
+                assert!(
+                    options.kinds.is == [mtg_core::card::CardType::Creature],
+                    "only a creature card name is asked"
+                );
                 asked += 1;
                 driver
                     .answer(Answer::ChooseName(NameChoice(named.to_owned())))

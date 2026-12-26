@@ -5,12 +5,10 @@ import { swallowPress } from '@/lib/swallow'
 import { learnedHold } from './holdTip'
 import { useMenuStore } from './manual/menuStore'
 import { pressedByKey } from './pointerRest'
+import { READ_KEY } from './readKey'
 import type { PreviewStore, PreviewTarget } from './preview'
 import { hotkeyOf } from './prompt/usePromptKeys'
 import { isFocusFree } from './prompt/usePrimaryKey'
-
-/** The key that reads the card under the mouse or the focus, and closes it again. */
-export const READ_KEY = 'r'
 
 /** What lies over the panel and belongs to it: the commands of its card, the reminder of a keyword, the coach of a lesson. */
 const OVER = '[data-slot="manual-menu"], [data-slot="popover-content"], [data-coach-layer]'
@@ -106,6 +104,8 @@ export function useReading(
   useLayoutEffect(() => {
     if (!pinned) return
     const at = document.activeElement
+    // Already in the panel: the place to go back to is known.
+    if (panel.current?.contains(at) === true) return
     from.current = pressedByKey() && at instanceof HTMLElement && at !== document.body ? at : null
     // The menu beside it takes the focus for itself.
     if (menu !== true) panel.current?.focus({ preventScroll: true })

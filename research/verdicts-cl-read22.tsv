@@ -57,7 +57,7 @@ number	slug	verdict	fault	fixed
 4465	the_stone_brain	right		
 4467	norritt	edge	a creature whose control changed this turn could be chosen	fixed
 4468	specter_of_mortality	right		
-4472	selective_snare	edge	the creature type is chosen as the spell resolves	open (clread19d)
+4472	selective_snare	edge	the creature type is chosen as the spell resolves	fixed
 4474	death_match	right		
 4475	burden_of_proof	right		
 4478	pledge_of_loyalty	right		
@@ -75,7 +75,7 @@ number	slug	verdict	fault	fixed
 4507	imaginary_threats	right		
 4511	aether_rift	right		
 4513	bargaining_table	right		
-4516	qarsi_deceiver	edge	its mana also pays disguise costs	open (clread22b)
+4516	qarsi_deceiver	edge	its mana also pays disguise costs	fixed
 4517	the_end	right		
 4519	quicksilver_dragon	wrong	the new target could be a player	fixed
 4523	bosium_strip	right		

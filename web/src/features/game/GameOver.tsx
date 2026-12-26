@@ -1,7 +1,16 @@
 import { Link } from '@tanstack/react-router'
-import { BotIcon, EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
+import {
+  BotIcon,
+  EyeIcon,
+  FlagIcon,
+  HandshakeIcon,
+  HistoryIcon,
+  PlusIcon,
+  SwordsIcon,
+  TrophyIcon,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFitWindow } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
@@ -11,6 +20,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { saveLastTable } from '@/features/again/lastTable'
 import { TableAgain } from '@/features/again/TableAgain'
+import { WatchNext } from '@/features/again/WatchNext'
 import { peopleBeside } from '@/features/again/words'
 import { PlayAgain } from '@/features/quickplay/PlayAgain'
 import { loadSetup } from '@/features/quickplay/quickPlay'
@@ -68,7 +78,7 @@ export function GameOver({
 }: {
   onReview?: () => void
   /** The client that opens the table again. */
-  api?: Pick<Api, 'nextGame' | 'playAgain'>
+  api?: Pick<Api, 'nextGame' | 'nextToWatch' | 'playAgain'>
   /** The token of this page's seat; left out for a seat of the signed-in session. */
   token?: string
   /** The page watched the game and holds no seat. */
@@ -86,10 +96,20 @@ export function GameOver({
     const quick = loadSetup(game)
     return quick?.choice.against === 'bots' ? quick : null
   })
+  // The friends' next game is what a watcher came for: the quick game gives way to it.
+  const [friends, setFriends] = useState(false)
+  const found = useCallback(() => setFriends(true), [])
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
   // A table with others meets again. A tournament says who plays whom next, and a watcher sat at no table.
-  const meets = setup === null && seat !== null && !watch && lookup.game?.tournament_match !== true
+  const meets =
+    lookup.game?.from === undefined &&
+    setup === null &&
+    seat !== null &&
+    !watch &&
+    lookup.game?.tournament_match !== true
+  // A game played on from a replay goes back to its moment, for another try.
+  const from = lookup.game?.from
   const others = peopleBeside(lookup.game?.seats ?? [], seat)
   const company = others.join('\n')
   useEffect(() => {
@@ -169,11 +189,11 @@ export function GameOver({
             ))}
           </ul>
         )}
-        {signedIn && seat !== null ? (
+        {seat !== null && !watch && from === undefined ? (
           // The room of the awards stands from the start: they arrive a moment later and nothing moves.
           <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
             <Suspense fallback={null}>
-              <EndAwards game={game} nameOf={name} />
+              <EndAwards game={game} nameOf={name} token={signedIn ? undefined : token} />
             </Suspense>
           </div>
         ) : null}
@@ -185,12 +205,32 @@ export function GameOver({
           </div>
         ) : null}
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
-          {meets ? (
+          {watch && signedIn ? (
+            <WatchNext
+              api={api}
+              game={game}
+              players={peopleBeside(lookup.game?.seats ?? [], null)}
+              onFound={found}
+            />
+          ) : null}
+          {from !== undefined && !watch ? (
+            <Link
+              to="/replay/$gameId"
+              params={{ gameId: from.game }}
+              search={{ step: from.step + 1 }}
+              data-slot="try-again"
+              className={cn(buttonVariants({ size: 'lg' }), 'max-sm:w-full')}
+            >
+              <HistoryIcon aria-hidden="true" />
+              Back to that turn
+            </Link>
+          ) : meets ? (
             <TableAgain api={api} finished={{ game, token }} others={others} />
           ) : setup === null ? (
             <>
               <Button
                 size="lg"
+                variant={friends ? 'outline' : 'default'}
                 aria-haspopup="dialog"
                 className="max-sm:w-full"
                 onClick={(event) => play(null, event.currentTarget)}

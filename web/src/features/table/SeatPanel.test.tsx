@@ -36,7 +36,7 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
     expect(cy.querySelector('[data-slot="life"]')).toHaveTextContent('Life 36')
     expect(chip(cy, 'Hand 7 cards')).toHaveTextContent('7')
     expect(chip(cy, 'Library 46 cards')).toHaveTextContent('46')
-    expect(within(cy).getByRole('button', { name: 'Graveyard 5 cards, opens the list' })).toHaveTextContent(
+    expect(within(cy).getByRole('button', { name: /^Graveyard 5 cards, opens the list/ })).toHaveTextContent(
       '5',
     )
     expect(within(cy).getByRole('button', { name: 'Exile 1 card, opens the list' })).toHaveTextContent('1')
@@ -220,7 +220,7 @@ describe('the command zone', () => {
     const { user } = show(1, undefined, 'line')
     const bo = panel('Bo')
     expect(within(bo).queryByRole('list', { name: "Bo's command zone" })).toBeNull()
-    await user.click(within(bo).getByRole('button', { name: 'Command zone 1 card, opens the list' }))
+    await user.click(within(bo).getByRole('button', { name: 'Command zone 1 card, opens the list, Cmdr 1' }))
     const dialog = await screen.findByRole('dialog', { name: /command zone/i })
     await waitFor(() => expect(dialog).toHaveTextContent('Atraxa'))
   })
@@ -268,7 +268,7 @@ describe('graveyard and exile', () => {
       },
       variant,
     )
-    const button = within(panel('Bo')).getByRole('button', { name: 'Graveyard 0 cards' })
+    const button = within(panel('Bo')).getByRole('button', { name: /^Graveyard 0 cards/ })
     expect(button).toBeDisabled()
     expect(button).toHaveTextContent(variant === 'line' ? '0' : 'Graveyard 0')
   })

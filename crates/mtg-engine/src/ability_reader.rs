@@ -110,6 +110,7 @@ pub(crate) fn tap_for_mana(produces: ManaType) -> Arc<Ability> {
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::default(),
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::AddMana {
             who: Ref::you(),
@@ -750,6 +751,31 @@ pub fn abilities_of(state: &GameState, id: ObjectId) -> Vec<(AbilityRef, Arc<Abi
     printed_and_provided(object)
 }
 
+/// The abilities the object `id` has as it arrives on the battlefield, before what the permanents there make of them: what
+/// a rule about the zone it comes from took away is back ("Cards in graveyards lose all abilities", CR 614.12). An
+/// effect on this very object goes with it.
+pub(crate) fn arriving(state: &GameState, id: ObjectId) -> Vec<(AbilityRef, Arc<Ability>)> {
+    let mut found = abilities_of(state, id);
+    let Some(object) = state
+        .object(id)
+        .filter(|object| object.permanent().is_none())
+    else {
+        return found;
+    };
+    let named = state.effects.iter().any(|effect| {
+        matches!(&effect.selector, crate::effects::Selector::Objects(objects)
+            if objects.contains(&object.reference()))
+    });
+    if !named && state.layers().get(id).is_some() {
+        for (address, rules) in printed_and_provided(object) {
+            if !found.iter().any(|(kept, _)| *kept == address) {
+                found.push((address, rules));
+            }
+        }
+    }
+    found
+}
+
 /// [`abilities_of`] for an object of the game, each in turn lent to `each`: where the layers hold the object its list
 /// is read in place, so nothing is collected.
 pub(crate) fn each_ability_of(
@@ -881,7 +907,8 @@ fn card_of<'a>(
     let left = shot.filter(|shot| shot.id == id && shot.counter != object.counter());
     match left.and_then(|shot| shot.merged.as_deref().or(shot.copy.as_deref())) {
         // A copy of a Room had the abilities of its unlocked doors.
-        Some(copy) if copy.is_room() => Some(
+        // A flipped copy of a flip card had those of the bottom half.
+        Some(copy) if copy.is_room() || copy.layout == mtg_cards::definition::Layout::Flip => Some(
             left.and_then(|shot| shot.face)
                 .map_or(copy, |door| copy.face(door)),
         ),
@@ -1178,6 +1205,7 @@ mod tests {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: gain(),
         }
@@ -1268,6 +1296,7 @@ mod tests {
         let created = TokenCreated {
             object,
             copy_of: None,
+            back_up: false,
             controller: ME,
             name: "Gem".into(),
             tapped: false,

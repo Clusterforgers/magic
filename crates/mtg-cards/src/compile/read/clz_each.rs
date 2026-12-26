@@ -86,6 +86,7 @@ impl Script<'_> {
                     format!("{noun} {done} this way ,")
                 }
                 Some(_) => continue,
+                None if !place.said[index].many => continue,
                 None => format!("of those {} ,", many(noun)),
             };
             found.extend(self.lit(place, &words));

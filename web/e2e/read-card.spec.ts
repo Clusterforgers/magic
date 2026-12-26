@@ -1,4 +1,4 @@
-// Goal: a mouse and a finger read a card that a press would play or choose: held, right clicked or with R it opens, the question waits as it was, and the press that closes it does nothing else.
+// Goal: a mouse and a finger read a card that a press would play or choose: held, right clicked or with R it opens, the question waits as it was, and the press that closes it does nothing else. The keyboard alone reads a card of the opening hand and a row of the triggers to order, and gets its place back.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -76,6 +76,35 @@ for (const [width, height] of [
         await page.mouse.move(2, 2)
         await page.waitForTimeout(900)
       }
+    })
+  }
+}
+
+/** What asks, and where the keyboard stands to read: an arrow lands on the hand, Tab on the rows. */
+const BY_KEY = [
+  ['a card of the opening hand', 'seats=2&prompt=mulligan&hand=7', 'ArrowRight', '[data-opening-card]'],
+  ['a row of the triggers to order', 'seats=2&prompt=order', 'Tab', '[data-slot="trigger-row"] [data-move]'],
+] as const
+
+for (const [width, height] of [
+  [1400, 900],
+  [1280, 720],
+] as const) {
+  for (const [what, query, key, place] of BY_KEY) {
+    test(`R reads ${what} without a mouse at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await open(page, query)
+      const stands = () => page.evaluate((at) => document.activeElement?.matches(at) === true, place)
+      for (let tries = 0; tries < 60 && !(await stands()); tries += 1) await page.keyboard.press(key)
+      expect(await stands()).toBe(true)
+      const before = await question(page)
+      const pinned = page.locator('[data-testid="card-preview"][data-pinned]')
+      await page.keyboard.press('r')
+      await expect(pinned).toBeVisible()
+      await page.keyboard.press('r')
+      await expect(pinned).toHaveCount(0)
+      expect(await stands()).toBe(true)
+      expect(await question(page)).toEqual(before)
     })
   }
 }

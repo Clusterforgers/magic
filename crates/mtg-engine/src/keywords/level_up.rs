@@ -35,6 +35,7 @@ pub(super) fn put_a_counter(cost: Cost, counter: CounterKind) -> Ability {
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::PutCounters {
             on: Ref::This,

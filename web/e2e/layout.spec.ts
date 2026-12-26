@@ -65,6 +65,17 @@ async function signedOut(context: BrowserContext): Promise<void> {
   )
 }
 
+/** Somebody is signed in: the pages of an account ask only who. */
+async function signedIn(context: BrowserContext): Promise<void> {
+  await context.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ id: 'layout', username: 'Wilhelmina', is_admin: false }),
+    }),
+  )
+}
+
 /** Folds the decision sheet over the hand where one is open, as its grab handle does. */
 async function foldSheet(page: Page): Promise<void> {
   const handle = page.locator('[data-slot="sheet-grab"][aria-expanded="true"]')
@@ -194,6 +205,34 @@ const STOPS: readonly Stop[] = [
       const { code } = await makeGame(context.request, unique('Host'), 'invite', 2)
       await page.goto(`/join/${code}`)
       await expect(page.getByRole('heading', { level: 1, name: 'Join a game' })).toBeVisible()
+    },
+  },
+  {
+    name: 'The invite to a delve',
+    fitsFrom: 0,
+    actions: { 'Join the party': 'text:Join the party', 'All delves': 'main a[href="/delves"]' },
+    async open(page, context) {
+      await signedIn(context)
+      await page.goto('/delves/join/DRAGON7')
+      await expect(page.getByRole('button', { name: 'Join the party' })).toBeVisible()
+    },
+  },
+  {
+    name: 'The invite to a delve whose code no party has',
+    fitsFrom: 0,
+    actions: { 'Join the party': 'text:Join the party' },
+    async open(page, context) {
+      await signedIn(context)
+      await page.route('**/api/delves/join/**', (route) =>
+        route.fulfill({
+          status: 404,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'not_found', message: 'No such delve.' }),
+        }),
+      )
+      await page.goto(`/delves/join/${'W'.repeat(40)}`)
+      await page.getByRole('button', { name: 'Join the party' }).click()
+      await expect(page.getByText('No party has this code')).toBeVisible()
     },
   },
   {

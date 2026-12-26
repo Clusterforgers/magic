@@ -381,6 +381,8 @@ pub(crate) struct Done {
     pub(crate) alternative: bool,
     /// The way the player picked among those offered, by position in the options.
     pub(crate) way_picked: Option<usize>,
+    /// Whether the form a permanent takes as it is turned face up is what `way_picked` answers.
+    pub(crate) form_asked: bool,
     /// The cards spliced onto the spell are settled.
     pub(crate) splice: bool,
     /// The optional costs are settled.

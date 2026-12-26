@@ -14,6 +14,7 @@ use mtg_cards::deck::Issue;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
+use mtg_engine::Event;
 use mtg_engine::un33_attractions::AttractionCard;
 use mtg_protocol::SeatDeck;
 
@@ -810,6 +811,8 @@ pub(crate) struct SeatDecks {
     /// Whether the decks it was made with may be the players' own: a lobby that came back from its recipe, which tells the
     /// deck a player chose from the one the seat was made with no longer, or a table that plays again.
     of_players: bool,
+    /// The log the game goes on from, for one played on from a replay: its seats keep the decks they have there.
+    opening: Option<Arc<Vec<Event>>>,
 }
 
 impl SeatDecks {
@@ -826,7 +829,20 @@ impl SeatDecks {
             teams_set: false,
             campaign: None,
             of_players: false,
+            opening: None,
         }
+    }
+
+    /// The lobby of a game that goes on from the log `opening` in place of a new deal.
+    #[must_use]
+    pub(crate) fn with_opening(mut self, opening: Option<Arc<Vec<Event>>>) -> Self {
+        self.opening = opening;
+        self
+    }
+
+    /// The log the game goes on from, for one played on from a replay.
+    pub(crate) fn opening(&self) -> Option<&Arc<Vec<Event>>> {
+        self.opening.as_ref()
     }
 
     /// The lobby of a game whose `bots` seats are played by bots, which every recipe it writes keeps.
@@ -964,7 +980,10 @@ impl SeatDecks {
     /// one of the player who leaves, so the seat goes back to none.
     pub(crate) fn reset(&mut self, seat: usize) -> Option<&ChosenDeck> {
         let anyones = |deck: &ChosenDeck| {
-            !self.of_players || deck.is_public() || matches!(deck.deck, DeckRef::Demo { .. })
+            !self.of_players
+                || self.opening.is_some()
+                || deck.is_public()
+                || matches!(deck.deck, DeckRef::Demo { .. })
         };
         let default = self.defaults.get(seat)?.clone().filter(anyones);
         *self.current.get_mut(seat)? = default;

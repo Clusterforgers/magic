@@ -23,6 +23,7 @@ const spell = (traits: Partial<PaySpend['traits']> = {}, has_x = false): PaySpen
 })
 const ability: PaySpend = { kind: 'Ability', traits: { types: CREATURE, colors: 0 } }
 const onSpell = (filter: SpendFilter): SpendOn => ({ Spell: filter })
+const MORPH: PaySpend = { kind: { Special: 'TurnUpMorphOrManifest' }, traits: { types: 0, colors: 0 } }
 const TURN_UP: PaySpend = { kind: { Special: 'TurnFaceUp' }, traits: { types: 0, colors: 0 } }
 const UPKEEP: PaySpend = { kind: 'CumulativeUpkeep', traits: { types: 0, colors: 0 } }
 const RIDER = { When: {} } as unknown as SpendOn
@@ -106,6 +107,9 @@ describe('spendAllows', () => {
     ['another spell is not your commander', spell(), [onSpell({ facts: ['YourCommander'] })], false],
     ['a face-down spell', spell({ face_down: true }), [onSpell({ facts: ['FaceDown'] })], true],
     ['turning face up pays turning face up', TURN_UP, [{ Special: 'TurnFaceUp' }], true],
+    ['turning face up pays a morph cost', MORPH, [{ Special: 'TurnFaceUp' }], true],
+    ['morph mana pays a morph cost', MORPH, [{ Special: 'TurnUpMorphOrManifest' }], true],
+    ['morph mana pays no disguise cost', TURN_UP, [{ Special: 'TurnUpMorphOrManifest' }], false],
     ['other costs pay a special action', TURN_UP, ['OtherCosts'], true],
     ['unlocking does not pay turning face up', TURN_UP, [{ Special: 'Unlock' }], false],
     ['turning face up does not pay a spell', spell(), [{ Special: 'TurnFaceUp' }], false],

@@ -29,8 +29,9 @@ impl Registry {
         user: UserId,
         name: &str,
     ) -> Option<SeatAccess> {
-        let games = self.games();
-        let entry = games.get(&game)?;
+        let mut games = self.games();
+        let entry = games.get_mut(&game)?;
+        entry.watched.insert(user);
         Some(SeatAccess {
             game,
             handle: entry.handle.clone(),

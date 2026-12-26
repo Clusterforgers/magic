@@ -65,9 +65,9 @@ describe('the list at first', () => {
     },
   )
 
-  it('says in words that the top one resolves first, and marks the two ends', () => {
+  it('asks which one happens first, and marks the two ends', () => {
     const { text, rowOf } = mount(triggers(3))
-    expect(text()).toBe('Order your 3 triggers: the top one resolves first. Confirm when the order is right.')
+    expect(text()).toBe('Which of your 3 triggers happens first?')
     expect(rowOf(2)).toHaveTextContent('1.')
     expect(must(rowOf(2).querySelector('[data-slot="first-tag"]'))).toHaveTextContent('first')
     expect(rowOf(0)).toHaveTextContent('3.')
@@ -154,7 +154,7 @@ describe('moving a trigger', () => {
     const { text, move, user } = mount(entries)
     await user.click(move(0, 'up'))
     expect(text()).toBe(
-      `Order your 3 triggers: the top one resolves first. ${labelOf(must(entries[0]))} is now 2nd of 3.`,
+      `Which of your 3 triggers happens first? ${labelOf(must(entries[0]))} is now 2nd of 3.`,
     )
     await user.click(move(0, 'up'))
     expect(text()).toContain(`${labelOf(must(entries[0]))} is now 1st of 3, resolves first.`)
@@ -206,7 +206,7 @@ describe('Default order', () => {
     await user.click(reset())
     expect(shown()).toEqual([3, 2, 1, 0])
     expect(reset()).toBeDisabled()
-    expect(text()).toContain('Confirm when the order is right.')
+    expect(text()).toMatch(/happens first\?$/)
   })
 
   it('is what Confirm order sends after a move and a move back', async () => {

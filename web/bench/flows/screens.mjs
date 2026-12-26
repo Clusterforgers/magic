@@ -15,6 +15,10 @@ const checked = async (page, role, name) => {
 const TIME_LINE = '85950e815'
 /** The commit from which the end screen offers the moments of the game. */
 const END_MOMENTS = '85950e815'
+/** The commit from which a replay is played on from the step it shows. */
+const PLAY_ON = '6fa62a6ff'
+/** The commit from which a player's page shows their best moments. */
+const BEST_MOMENTS = '6fa62a6ff'
 const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
 
 /** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
@@ -850,6 +854,30 @@ export const SCREENS = [
     ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ page }) => says(page, 'Link copied'),
+  },
+  {
+    id: 'replay-play-on',
+    goal: 'You are watching a finished game of yours at a turn you would play another way. Play it from here yourself, against bots.',
+    asks: /replay|play|turn|game|bot/i,
+    weight: 1,
+    path: '/replay/g1?step=277',
+    account: {},
+    shows: 'button Step forward',
+    ways: [{ name: 'from the step', since: PLAY_ON, steps: ['button Play on*', 'button Play'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.pathname === '/game/on1',
+  },
+  {
+    id: 'best-moment',
+    goal: 'See again how Ada nearly lost at 1 life, in whichever of her games that was.',
+    asks: /stats|moment|replay|game/i,
+    weight: 1,
+    path: '/stats/ada',
+    account: {},
+    shows: 'heading In a usual game',
+    ways: [{ name: 'on her page', since: BEST_MOMENTS, steps: ['link Ada lives at 1*'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.pathname === '/replay/g1' && url.searchParams.get('step') === '277',
   },
   {
     id: 'end-moment',

@@ -1587,6 +1587,7 @@ fn ability_texts(ability: &Ability) -> Vec<String> {
             limit,
             by: Activators::Controller,
             from,
+            uncopiable: false,
             targets,
             effects,
         } if super::r2e_costs::r2e_from(cost, condition.as_ref()).map_or(

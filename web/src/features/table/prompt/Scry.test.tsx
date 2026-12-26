@@ -1,4 +1,4 @@
-/** Goal: for 1 to 5 cards the scry prompt starts with every card on top in the order looked at, a card is sent to the other pile and back by its button or its number key, moves within its pile by its buttons or Alt with the arrows, is dragged between the piles and into place, the line under the piles previews the result, Original order puts it back, and Confirm sends both piles, each in the order shown, once: all on top, all on the bottom and mixed. */
+/** Goal: for 1 to 5 cards the scry prompt starts with every card on top in the order looked at, a card is sent to the other pile and back by a press on it or its number key, moves among several of its pile by its buttons or Alt with the arrows, is dragged between the piles and into place, Confirm says what it does, Original order puts it back, and Confirm sends both piles, each in the order shown, once: all on top, all on the bottom and mixed. */
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectId } from '@/protocol/generated'
@@ -23,10 +23,8 @@ function mount(count: number) {
     must(table.container.querySelector<HTMLElement>(`button[data-card="${id}"][data-move="${way}"]`))
   const row = (id: ObjectId): HTMLElement =>
     must(table.container.querySelector<HTMLElement>(`li[data-card="${id}"]`))
-  const preview = (): string =>
-    must(table.container.querySelector('[data-slot="scry-preview"]')).textContent ?? ''
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm' })
-  const reset = (): HTMLElement => screen.getByRole('button', { name: 'Original order' })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm/ })
+  const reset = (): HTMLElement | null => screen.queryByRole('button', { name: 'Original order' })
   const drag = (id: ObjectId, onto: HTMLElement): void => {
     const data = new Map<string, string>()
     const dataTransfer = {
@@ -37,7 +35,7 @@ function mount(count: number) {
     fireEvent.dragStart(row(id), { dataTransfer })
     fireEvent.drop(onto, { dataTransfer })
   }
-  return { ...table, cards, pile, shown, button, row, preview, confirm, reset, drag }
+  return { ...table, cards, pile, shown, button, row, confirm, reset, drag }
 }
 
 describe.each([1, 2, 3, 4, 5])('a scry of %i cards', (count) => {
@@ -45,7 +43,9 @@ describe.each([1, 2, 3, 4, 5])('a scry of %i cards', (count) => {
     const { cards, shown, confirm, reset, answer, user } = mount(count)
     expect(shown('top')).toEqual(cards)
     expect(shown('bottom')).toEqual([])
-    expect(reset()).toBeDisabled()
+    // One card has no order to put back.
+    if (count === 1) expect(reset()).toBeNull()
+    else expect(reset()).toBeDisabled()
     await user.dblClick(confirm())
     expect(answer).toHaveBeenCalledTimes(1)
     expect(answer.mock.calls[0]?.[0]).toEqual({ Scry: { top: cards, bottom: [] } })
@@ -70,7 +70,7 @@ describe.each([1, 2, 3, 4, 5])('a scry of %i cards', (count) => {
     const top = rest.length > 1 ? [...rest.slice(0, -2), must(last), must(rest.at(-2))] : rest
     expect(shown('top')).toEqual(top)
     expect(shown('bottom')).toEqual([must(first)])
-    expect(reset()).toBeEnabled()
+    if (count > 1) expect(reset()).toBeEnabled()
     await user.click(confirm())
     expect(answer.mock.calls[0]?.[0]).toEqual({ Scry: { top, bottom: [must(first)] } })
   })
@@ -82,7 +82,7 @@ describe('the controls', () => {
     const [a, b] = cards as [ObjectId, ObjectId, ObjectId]
     await user.click(button(b, 'cross'))
     expect(button(b, 'cross')).toHaveFocus()
-    expect(container).toHaveTextContent(`${nameOf(b)} is on the bottom, now 1st of 1`)
+    expect(container).toHaveTextContent(`${nameOf(b)} is on the bottom.`)
     await user.click(button(a, 'cross'))
     expect(shown('bottom')).toEqual([b, a])
     await user.click(button(b, 'cross'))
@@ -115,15 +115,12 @@ describe('the controls', () => {
     expect(shown('bottom')).toEqual([cards[3]])
   })
 
-  it('previews the result from the top down and Original order puts it back', async () => {
-    const { cards, button, preview, reset, shown, confirm, user, answer } = mount(3)
-    const [a, b, c] = cards as [ObjectId, ObjectId, ObjectId]
-    expect(preview()).toBe(
-      `Top of your library: ${nameOf(a)}, then ${nameOf(b)}, then ${nameOf(c)}. Bottom, top to bottom: none.`,
-    )
-    await user.click(button(a, 'cross'))
-    expect(preview()).toContain(`Bottom, top to bottom: ${nameOf(a)}.`)
-    await user.click(reset())
+  it('says on Confirm what it does and Original order puts everything back', async () => {
+    const { cards, button, reset, shown, confirm, user, answer } = mount(3)
+    expect(confirm()).toHaveTextContent('Keep all 3 on top')
+    await user.click(button(must(cards[0]), 'cross'))
+    expect(confirm()).toHaveTextContent('Put 1 on the bottom')
+    await user.click(must(reset()))
     expect(shown('top')).toEqual(cards)
     expect(shown('bottom')).toEqual([])
     await user.click(confirm())

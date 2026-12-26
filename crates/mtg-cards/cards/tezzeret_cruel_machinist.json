@@ -1,7 +1,7 @@
 {
   "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366",
   "name": "Tezzeret, Cruel Machinist",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Tezzeret, Cruel Machinist",
@@ -18,7 +18,7 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
-                  "mods": [{ "AddType": "Creature" }, { "SetPT": { "power": 5, "toughness": 5 } }],
+                  "mods": [{ "SetPT": { "power": 5, "toughness": 5 } }, { "AddType": "Creature" }],
                   "duration": "UntilYourNextTurn"
                 }
               }
@@ -26,9 +26,32 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this loyalty ability by hand",
-            "span": { "start": 125, "end": 231 }
+          "Loyalty": {
+            "cost": { "Minus": 7 },
+            "effects": [
+              {
+                "Choose": {
+                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "count": { "min": 0, "max": null },
+                  "as": "cards"
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "cards" },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "SetPT": { "power": 5, "toughness": 5 } },
+                        { "AddType": "Artifact" },
+                        { "AddType": "Creature" }
+                      ],
+                      "face_down": true
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       ]

@@ -1,0 +1,95 @@
+=== Contempt: the creature died before the end of combat, so the Aura is a new object and stays
+players 3
+bf 0 Contempt !a1.0; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+until 2.Att
+attack Memnite>2
+settle
+pass
+pass
+cast Shock > Memnite
+settle
+until 2.Main2
+zone gy 0 Shock; Contempt
+size hand 0 0
+=== Contempt: both return while both are there
+players 4
+bf 0 Contempt !a1.0
+bf 1 Craw Wurm
+do
+until 2.Att
+attack Craw Wurm>2
+until 2.Main2
+zone hand 0 Contempt
+zone hand 1 Craw Wurm; Forest
+=== Liliana, Heretical Healer dies with the creature: she stays in the graveyard and makes no Zombie
+players 2
+bf 0 Liliana, Heretical Healer // Liliana, Defiant Necromancer; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Zombie 0
+size gy 0 3
+=== Liliana, Heretical Healer lives: she returns transformed with a Zombie
+players 3
+bf 0 Liliana, Heretical Healer // Liliana, Defiant Necromancer; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+count 0 Zombie 1
+on Liliana, Defiant Necromancer loyalty 3
+=== Azusa's Many Journeys: destroyed in response to its last chapter it does not come back
+players 2
+bf 0 Azusa's Many Journeys // Likeness of the Seeker; Forest*3
+bf 1 Mountain; Plains
+hand 1 Wear // Tear
+do
+until 3.Main1
+settle
+until 5.Main1
+stack 1
+pass
+cast Wear // Tear > Azusa's Many Journeys
+settle
+count 0 Likeness of the Seeker 0
+size gy 0 1
+=== Viashino Sandstalker: killed in response to its end step it is not returned
+players 4
+bf 0 Viashino Sandstalker
+bf 1 Mountain*2
+hand 1 Shock*2
+do
+until End
+pass
+cast Shock > Viashino Sandstalker
+settle
+size gy 0 1
+size hand 0 0
+=== Viashino Sandstalker: left alone it goes back to the hand
+players 2
+bf 0 Viashino Sandstalker
+do
+until End
+settle
+zone hand 0 Viashino Sandstalker
+=== Rancor finds itself in the graveyard its own trigger saw it go to
+players 3
+bf 0 Rancor !a0.1; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+zone hand 0 Rancor
+=== Enduring Courage comes back after it died
+players 2
+bf 0 Enduring Courage; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Enduring Courage 1
+isnt Enduring Courage Creature

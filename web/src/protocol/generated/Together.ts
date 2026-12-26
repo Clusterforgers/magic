@@ -11,4 +11,9 @@ alike: boolean,
 /**
  * The key of each legal target: its controller (owner, outside the battlefield), name or mana value.
  */
-keys: Array<number>, };
+keys: Array<number>, 
+/**
+ * Whether a key is a set of bits, of which the chosen targets must have one in common (their creature types), so
+ * that two alike with a third need not be alike with each other.
+ */
+bits?: boolean, };

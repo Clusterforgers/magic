@@ -10,7 +10,7 @@ use mtg_core::card::Subtype;
 use mtg_core::ids::ObjectId;
 
 use crate::ability_reader::abilities_of;
-use crate::characteristics::seen_as;
+use crate::characteristics::{controller_of_object, held_by_the_living, seen_as};
 use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::events::{Event, ZoneCause};
@@ -71,7 +71,7 @@ pub(crate) fn precombat_counters(state: &GameState) -> Vec<Event> {
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(|object| object.controller() == active && is_saga(state, object))
+        .filter(|object| controller_of_object(state, object) == active && is_saga(state, object))
         .filter(|object| final_chapter(state, object.id()).is_some())
         .map(|object| lore(object.reference()))
         .collect()
@@ -145,7 +145,7 @@ pub(crate) fn sacrifices(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(|object| !gone.contains(&object.id()) && state.is_alive(object.controller()))
+        .filter(|object| !gone.contains(&object.id()) && held_by_the_living(state, object))
         .filter(|object| {
             let held = object
                 .permanent()

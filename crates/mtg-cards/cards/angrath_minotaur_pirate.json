@@ -1,7 +1,7 @@
 {
   "oracle_id": "2737a78c-77ed-4bd0-ac0d-39ca2d816e83",
   "name": "Angrath, Minotaur Pirate",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Angrath, Minotaur Pirate",
@@ -54,9 +54,28 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 206, "end": 322 }
+          "Loyalty": {
+            "cost": { "Minus": 11 },
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              {
+                "Let": {
+                  "as": "power",
+                  "amount": {
+                    "Total": {
+                      "of": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }],
+                      "stat": "Power"
+                    }
+                  }
+                }
+              },
+              {
+                "Destroy": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] }
+                }
+              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": { "Bound": "power" } } }
+            ]
           }
         }
       ]

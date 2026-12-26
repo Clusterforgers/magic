@@ -8,7 +8,7 @@ export function together(names: readonly string[]): string {
 }
 
 /** What the server calls its bots; their seats come along without a word. */
-const BOT = /^Bot( \d+)?$/
+const BOT = /^Bot( \d+)?$| \(bot\)$/
 
 /** The names of the people at a table beside `seat`, in seat order. */
 export const peopleBeside = (seats: readonly GameSeat[], seat: number | null): string[] =>

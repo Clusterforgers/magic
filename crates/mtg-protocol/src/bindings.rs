@@ -20,18 +20,20 @@ use crate::rest::{
     ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined, LinePrintingBody,
     LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame, NextGameBody,
     NotNowBody, PasswordChange, PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList,
-    PreconErrorCode, PreconList, PreconView, PreferredPrintingBody, PreferredPrintings,
-    PrintingList, ReadBody, ReadCard, ReadQueue, Replay, ReplayHead, SeatTeamBody, StartedBody,
-    TeamsBody, UserPrefs, UserView, VisibilityBody, WatchingSetting,
+    PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList, PreconView, PreferredPrintingBody,
+    PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay, ReplayHead,
+    SeatTeamBody, StartedBody, TeamsBody, UserPrefs, UserView, VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
+use crate::rest::{
+    BestMoments, CircleStats, GameStats, PlayerStats, StatsBetween, StatsCircle, StatsSharing,
+};
 use crate::rest::{CardSupport, MissingCards};
 use crate::rest::{CreateDelve, DelveAction, DelveContent, DelveLeaderboard, DelveList, DelveView};
 use crate::rest::{
     CreateTournament, JoinTournament, SetMatchOutcome, TournamentCreated, TournamentErrorCode,
     TournamentInvite, TournamentList, TournamentView,
 };
-use crate::rest::{GameStats, PlayerStats, StatsBetween, StatsCircle, StatsSharing};
 
 /// Where the committed bindings live, relative to the workspace root.
 pub const GENERATED_DIR: &str = "web/src/protocol/generated";
@@ -121,6 +123,8 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     Joined::export_all(&config)?;
     NextGame::export_all(&config)?;
     NextGameBody::export_all(&config)?;
+    PlayOnOffer::export_all(&config)?;
+    PlayOnRequest::export_all(&config)?;
     HostInvites::export_all(&config)?;
     VisibilityBody::export_all(&config)?;
     TeamsBody::export_all(&config)?;
@@ -143,12 +147,20 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     AdminGame::export_all(&config)?;
     AdminGameList::export_all(&config)?;
     EndGameBody::export_all(&config)?;
-    StatsCircle::export_all(&config)?;
-    PlayerStats::export_all(&config)?;
-    StatsBetween::export_all(&config)?;
-    GameStats::export_all(&config)?;
-    StatsSharing::export_all(&config)?;
+    export_stats(&config)?;
     fs::write(dir.join("index.ts"), index(dir)?)?;
+    Ok(())
+}
+
+/// Writes the answers of the statistics.
+fn export_stats(config: &Config) -> Result<(), BindingsError> {
+    StatsCircle::export_all(config)?;
+    CircleStats::export_all(config)?;
+    BestMoments::export_all(config)?;
+    PlayerStats::export_all(config)?;
+    StatsBetween::export_all(config)?;
+    GameStats::export_all(config)?;
+    StatsSharing::export_all(config)?;
     Ok(())
 }
 

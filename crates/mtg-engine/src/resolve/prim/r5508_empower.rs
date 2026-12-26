@@ -123,6 +123,7 @@ fn r5508_create(cx: &Cx<'_>, marker: String) -> Run {
     let token = Event::TokenCreated(TokenCreated {
         object,
         copy_of: None,
+        back_up: false,
         controller: cx.controller(),
         name: definition.name.clone(),
         tapped: false,
@@ -166,6 +167,7 @@ mod tests {
         let created = TokenCreated {
             object: game.next_object(),
             copy_of: None,
+            back_up: false,
             controller,
             name: name.to_owned(),
             tapped: false,

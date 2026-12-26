@@ -109,9 +109,9 @@ fn groups(
             let ids = objects
                 .iter()
                 .filter(|object| {
-                    state
-                        .object(object.id)
-                        .is_some_and(|o| o.controller() == *separator)
+                    state.object(object.id).is_some_and(|o| {
+                        crate::characteristics::controller_of_object(state, o) == *separator
+                    })
                 })
                 .map(|object| object.id)
                 .collect();

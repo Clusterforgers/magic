@@ -63,6 +63,7 @@ fn block_offer(
                     .map(|a| id(100 + a as u64))
                     .collect(),
                 extra: 0,
+                named: Vec::new(),
             };
             (option, *flag)
         })
@@ -229,6 +230,7 @@ fn an_attacker_that_must_be_blocked_brings_a_second_blocker_to_one_that_cant_blo
         object: id(object),
         can_block: vec![id(can)],
         extra: 0,
+        named: Vec::new(),
     };
     let options = BlockOptions {
         blockers: vec![blocker(1, 100), blocker(2, 100)],
@@ -258,6 +260,7 @@ fn offer(rows: &[(u64, &[u64])]) -> BlockOptions {
                 object: id(*object),
                 can_block: ids(can),
                 extra: 0,
+                named: Vec::new(),
             })
             .collect(),
         min_blockers: Vec::new(),

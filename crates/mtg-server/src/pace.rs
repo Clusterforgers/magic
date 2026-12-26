@@ -1619,11 +1619,7 @@ mod tests {
         DecisionKind::ChooseName(mtg_engine::choose::NameOptions {
             source: ObjectId(1),
             text: String::new(),
-            nonland: true,
-            noncreature: false,
-            nonbasic_land: false,
-            r111_not_basic_land: false,
-            r121_creature: false,
+            kinds: mtg_engine::choose::NameKinds::default(),
             looked: Vec::new(),
         }),
         Some(Answer::ChooseName(mtg_engine::choose::NameChoice(String::new())))
@@ -1991,11 +1987,13 @@ mod tests {
                     object: ObjectId(1),
                     can_block: vec![ObjectId(9)],
                     extra: 0,
+                    named: Vec::new(),
                 },
                 BlockerOption {
                     object: ObjectId(2),
                     can_block: vec![ObjectId(9)],
                     extra: 0,
+                    named: Vec::new(),
                 },
             ],
             must_be_blocked: Vec::new(),

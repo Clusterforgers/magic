@@ -32,6 +32,7 @@ impl KeywordRules for Scavenge {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Graveyard,
+            uncopiable: false,
             targets: vec![TargetSpec {
                 what: Targetable::Object(Selector(vec![Pred::Type(CardType::Creature)])),
                 bounds: Bounds::default(),

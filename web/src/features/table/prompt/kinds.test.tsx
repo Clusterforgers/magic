@@ -1,11 +1,14 @@
 /** Goal: every decision kind has a prompt in the registry and the twenty-one the table is built for (the eight it has always asked, the targets of a spell or ability, the order of triggers, yes or no, an option, modes, cards, an order of cards, a scry, a number, a card name, which replacement applies, a division and the optional costs) are built; the stand-in for the others is the generic prompt (`GenericPrompt.test.tsx`), so the table never shows a blank where a decision is waiting. */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { DECISION_LABEL } from '../turnText'
 import type { DecisionName } from '../turnText'
 import { UnsupportedPrompt } from './PromptLayout'
 import { PROMPTS } from './registry'
+import { preloadRarePrompts } from './rarePrompts'
+
+beforeAll(preloadRarePrompts)
 
 const NAMES = Object.keys(DECISION_LABEL) as DecisionName[]
 // The kinds with a built prompt; the other questions of spells and abilities get theirs with their tasks.

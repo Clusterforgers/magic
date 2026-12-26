@@ -33,7 +33,12 @@
                         "as": "picked"
                       }
                     },
-                    { "Move": { "what": { "Bound": "picked" }, "to": { "Battlefield": {} } } }
+                    {
+                      "Move": {
+                        "what": { "Bound": "picked" },
+                        "to": { "Battlefield": { "under": "You" } }
+                      }
+                    }
                   ]
                 }
               }

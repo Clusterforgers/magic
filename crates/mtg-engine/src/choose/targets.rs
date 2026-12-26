@@ -286,6 +286,11 @@ pub struct Together {
     pub alike: bool,
     /// The key of each legal target: its controller (owner, outside the battlefield), name or mana value.
     pub keys: Vec<u64>,
+    /// Whether a key is a set of bits, of which the chosen targets must have one in common (their creature types), so
+    /// that two alike with a third need not be alike with each other.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub bits: bool,
 }
 
 impl TargetOptions {
@@ -976,7 +981,7 @@ fn c10_dice_apart(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> Vec
             Target::Player(player) => *player,
             Target::Object(object) => state.object(object.id).map_or(PlayerId(0), |o| {
                 if o.zone() == Zone::Battlefield {
-                    o.controller()
+                    crate::characteristics::controller_of_object(state, o)
                 } else {
                     o.owner()
                 }
@@ -1037,7 +1042,7 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
     match rule {
         TargetSet::SameController | TargetSet::DifferentControllers => {
             let who = if object.zone() == Zone::Battlefield {
-                object.controller()
+                crate::characteristics::controller_of_object(state, object)
             } else {
                 object.owner()
             };
@@ -1055,6 +1060,91 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentPowers => r4709_power_key(state, object.id()),
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
+        // Read for the whole list at once (`share_a_type`).
+        TargetSet::SharedCreatureType => 0,
+    }
+}
+
+/// The most creature types a key tells apart: a number every client reads whole.
+const KEYED_TYPES: usize = 52;
+
+/// The legal targets that have a creature type, those of the commonest type in front, each with the types it has as the
+/// bits of its key, and how many have that type (CR 601.2c: the type is chosen with the targets).
+fn share_a_type(state: &GameState, legal: &[Target]) -> (Vec<Target>, Option<Together>, u32) {
+    let typed: Vec<(Target, Vec<mtg_core::card::Subtype>, bool)> = legal
+        .iter()
+        .filter_map(|target| {
+            let Target::Object(object) = target else {
+                return None;
+            };
+            let (types, all) = crate::characteristics::creature_types(state, object.id);
+            (all || !types.is_empty()).then_some((*target, types, all))
+        })
+        .collect();
+    let mut sizes: Vec<(&mtg_core::card::Subtype, usize)> = Vec::new();
+    for subtype in typed.iter().flat_map(|(_, types, _)| types) {
+        match sizes.iter_mut().find(|(seen, _)| *seen == subtype) {
+            Some(entry) => entry.1 += 1,
+            None => sizes.push((subtype, 1)),
+        }
+    }
+    sizes.sort_by_key(|(_, size)| std::cmp::Reverse(*size));
+    sizes.truncate(KEYED_TYPES);
+    let every = (1u64 << sizes.len().max(1)) - 1;
+    let key = |types: &[mtg_core::card::Subtype], all: bool| {
+        if all {
+            return every;
+        }
+        sizes
+            .iter()
+            .enumerate()
+            .filter(|(_, (subtype, _))| types.contains(subtype))
+            .fold(0, |key, (at, _)| key | 1 << at)
+    };
+    let keyed = typed
+        .iter()
+        .map(|(target, types, all)| (*target, key(types, *all)));
+    let (front, back): (Vec<_>, Vec<_>) = keyed.partition(|(_, key)| key & 1 == 1);
+    let count = u32::try_from(front.len()).unwrap_or(u32::MAX);
+    let (legal, keys) = front.into_iter().chain(back).unzip();
+    let together = Together {
+        alike: true,
+        keys,
+        bits: true,
+    };
+    (legal, Some(together), count)
+}
+
+/// What the targets of one specification must have in common, asked again when new ones are chosen (CR 115.7e).
+pub(crate) struct SetRules {
+    /// The legal targets, the ones that may be chosen together in front.
+    pub(crate) legal: Vec<Target>,
+    /// `TargetOptions::apart`.
+    pub(crate) apart: Vec<PlayerId>,
+    /// `TargetOptions::together`.
+    pub(crate) together: Option<Together>,
+    /// How many can be chosen together.
+    pub(crate) available: usize,
+}
+
+/// The rules `spec` has for its targets as a set, over the legal targets given.
+pub(crate) fn set_rules(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> SetRules {
+    let (legal, apart) = c10_dice_first_of_each(legal, c10_dice_apart(state, spec, legal));
+    let mut owners = apart.clone();
+    owners.sort_unstable();
+    owners.dedup();
+    let available = if apart.is_empty() {
+        legal.len()
+    } else {
+        owners.len()
+    };
+    let available = u32::try_from(available).unwrap_or(u32::MAX);
+    let (legal, together, available) = group_together(state, spec, legal, available);
+    SetRules {
+        legal,
+        apart,
+        together,
+        available: usize::try_from(available).unwrap_or(usize::MAX),
     }
 }
 
@@ -1075,6 +1165,9 @@ fn group_together(
         TargetSet::TotalManaValueAtMost(_) | TargetSet::TotalPowerAtMost(_)
     ) {
         return (legal, None, available);
+    }
+    if *rule == TargetSet::SharedCreatureType {
+        return share_a_type(state, &legal);
     }
     let alike = matches!(rule, TargetSet::SameController | TargetSet::SameToughness);
     let keyed: Vec<(Target, u64)> = legal
@@ -1120,7 +1213,11 @@ fn group_together(
     let (legal, keys) = front.into_iter().unzip();
     (
         legal,
-        Some(Together { alike, keys }),
+        Some(Together {
+            alike,
+            keys,
+            bits: false,
+        }),
         u32::try_from(count).unwrap_or(u32::MAX),
     )
 }
@@ -1131,6 +1228,7 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
         return Ok(());
     };
     let mut seen: Vec<u64> = Vec::new();
+    let mut common = u64::MAX;
     for target in targets {
         let Some(key) = options
             .legal
@@ -1140,7 +1238,10 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
         else {
             continue;
         };
-        let clash = if together.alike {
+        let clash = if together.bits {
+            common &= key;
+            common == 0 && targets.len() > 1
+        } else if together.alike {
             seen.first().is_some_and(|first| first != key)
         } else {
             seen.contains(key)

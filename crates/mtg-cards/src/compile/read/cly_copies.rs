@@ -191,6 +191,12 @@ impl Script<'_> {
             }
             for (on, owes) in after {
                 for on in self.copied(&copy["of"], &on) {
+                    // "Create a token that's a copy of it. The token enters tapped and attacking".
+                    if owes {
+                        let ends = self.excepted(list(copy, "except"), &on).into_iter();
+                        let words = format!(". the token enters {how}");
+                        found.extend(ends.filter_map(|on| self.lit(&on, &words)));
+                    }
                     let on = if owes {
                         self.lit(&on, &format!("and that's {how}"))
                     } else {

@@ -80,7 +80,8 @@ impl Pass<'_> {
                         (None, ZoneKind::Battlefield) => ReplaceBy::BattlefieldUnderYours,
                         (None, to) => ReplaceBy::MoveTo(*to),
                     }),
-                    is_self: false,
+                    // What a counterspell makes of the spell it counters is part of the countering (CR 614.15).
+                    is_self: *countered,
                 })
             })
             .collect()

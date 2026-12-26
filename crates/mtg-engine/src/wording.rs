@@ -454,6 +454,7 @@ fn kind_of(what: &Targetable) -> (String, String) {
                 TargetSet::DifferentPowers => "with different powers".to_owned(),
                 TargetSet::DifferentColorSets => "with different colors".to_owned(),
                 TargetSet::SameToughness => "with equal toughness".to_owned(),
+                TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
                 TargetSet::TotalManaValueAtMost(Amount::Fixed(most)) => {
                     format!("with total mana value {most} or less")
                 }
@@ -1910,7 +1911,13 @@ pub(crate) fn cast(name: &str, free: bool, alternative: Option<(CastWay, &str)>)
             CastWay::Miracle => "miracle",
             CastWay::R122SuspendCost => "suspend",
             CastWay::Alternative => {
-                return format!("Cast {name} by paying {cost} rather than its mana cost?");
+                // Written as a sentence of its own ("Pay 4 life", "Discard a card"), a price other than mana reads on.
+                let cost = cost.strip_prefix("Pay ").unwrap_or(cost);
+                return if cost.starts_with('{') || cost.ends_with(" life") {
+                    format!("Cast {name} by paying {cost} rather than its mana cost?")
+                } else {
+                    format!("Cast {name} for another cost than its mana cost: {cost}?")
+                };
             }
             _ => "madness",
         };
@@ -1976,6 +1983,12 @@ pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
     format!("Choose {up_to}{most} {}.", join(&plural(&head), &tail))
 }
 
+/// Where a permanent goes that two events of one moment move: "Put Exquisite Archangel into exile? Otherwise it goes to a
+/// graveyard."
+pub(crate) fn which_move(name: &str, to: &str, instead: &str) -> String {
+    format!("Put {name} into {to}? Otherwise it goes to {instead}.")
+}
+
 /// What a permanent that enters as a copy asks: "Choose a creature for this to enter as a copy of."
 pub(crate) fn enters_as_copy(of: &Selector) -> String {
     format!("Choose {} for this to enter as a copy of.", subject(of))
@@ -2004,6 +2017,21 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    #[rstest]
+    #[case::mana("{2}{R}", "Cast Shock by paying {2}{R} rather than its mana cost?")]
+    #[case::energy("Pay {E}{E}", "Cast Shock by paying {E}{E} rather than its mana cost?")]
+    #[case::life("Pay 4 life", "Cast Shock by paying 4 life rather than its mana cost?")]
+    #[case::a_discard(
+        "Discard a card",
+        "Cast Shock for another cost than its mana cost: Discard a card?"
+    )]
+    fn a_cast_for_another_cost_names_the_price(#[case] cost: &str, #[case] expected: &str) {
+        assert_eq!(
+            cast("Shock", false, Some((CastWay::Alternative, cost))),
+            expected
+        );
+    }
 
     #[rstest]
     #[case::on_top(Place::Top, "Put the cards on top of your library in any order.")]

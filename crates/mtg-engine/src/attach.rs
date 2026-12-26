@@ -64,7 +64,10 @@ pub(crate) fn kind_of(state: &GameState, id: ObjectId) -> Option<Kind> {
     KINDS
         .iter()
         .find(|(name, _)| {
-            let removed = held.is_some_and(|chars| has(&chars.subtypes_removed, name));
+            let removed = held.is_some_and(|chars| {
+                has(&chars.subtypes_removed, name)
+                    || !chars.clread26_holds(&Subtype((*name).to_owned()))
+            });
             !removed
                 && (has(&object.card().subtypes, name)
                     || held.is_some_and(|chars| has(&chars.subtypes, name)))
@@ -344,6 +347,12 @@ pub(crate) fn bestow_target() -> TargetSpec {
     aura_target(Targetable::Object(Selector(vec![Pred::Type(
         CardType::Creature,
     )])))
+}
+
+/// Whether `keyword` is the enchant creature a bestowed spell or permanent has (CR 702.103b).
+pub(crate) fn bestow_gives(object: &GameObject, keyword: &Keyword) -> bool {
+    matches!(keyword, Keyword::Enchant(what) if what.0 == [Pred::Type(CardType::Creature)])
+        && object.bestowed()
 }
 
 /// Whether `player` can announce a creature for the card `id` cast for its bestow cost (CR 601.2c).
@@ -634,10 +643,9 @@ pub(crate) fn state_based(state: &GameState, leaving: &[ObjectId]) -> Vec<Event>
         return events;
     }
     for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state
-            .object(id)
-            .filter(|object| state.is_alive(object.controller()) && !leaving.contains(&id))
-        else {
+        let Some(object) = state.object(id).filter(|object| {
+            crate::characteristics::held_by_the_living(state, object) && !leaving.contains(&id)
+        }) else {
             continue;
         };
         let attached = object.permanent().is_some_and(|permanent| {

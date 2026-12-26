@@ -40,6 +40,8 @@ export const MOMENTS = laterPart('TableMoments')
 export const STOPS_BAR = laterPart('StopsBar')
 /** The notice that spectators see your hand. */
 export const WATCHED_NOTICE = laterPart('WatchedNotice')
+/** The menu of a card's by-hand commands. */
+export const MANUAL_MENU = laterPart('ManualMenuHost')
 /** The tour of a first table. */
 export const TOUR = laterPart('TableTour')
 

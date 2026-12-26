@@ -215,6 +215,14 @@ impl Pass<'_> {
                         ..
                     },
                 ) => Some(event),
+                // A land played from a library is no card on top of it while it enters (CR 614.13b).
+                Item::One(event @ Event::LandPlayed { object, .. }) => self
+                    .state
+                    .object(*object)
+                    .is_some_and(|land| {
+                        matches!(land.zone(), Zone::Library(_) | Zone::Graveyard(_))
+                    })
+                    .then_some(event),
                 // Nor are the cards another one draws drawn twice (two gains under Nefarious Lich).
                 Item::One(event @ Event::CardDrawn { .. }) if !slot.applied.is_empty() => {
                     Some(event)
@@ -260,14 +268,16 @@ impl Pass<'_> {
             return self.ep21_plus(at, candidate, effects, unit, applied);
         }
         if matches!(by, ReplaceBy::PreventAnd(_)) {
-            return self.w9c_prevent_and(at, candidate, effects, unit, &applied);
+            self.w9c_prevent_and(at, candidate, effects, applied);
+            return None;
         }
         if let ReplaceBy::PreventCountedAnd { most, .. } = by {
             let most = match most {
                 mtg_cards::value::Amount::Fixed(most) => u32::try_from(*most).unwrap_or(0),
                 _ => 0,
             };
-            return self.r283_prevent_counted_and(at, candidate, most, effects, unit, &applied);
+            self.r283_prevent_counted_and(at, candidate, most, effects, applied);
+            return None;
         }
         let events = match self.w5d_run(at, candidate, effects, unit) {
             Ran::Events(events) => events,

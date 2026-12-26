@@ -24,6 +24,27 @@ export function describeLoss(reason: LossReason): string {
   }
 }
 
+/** How a player left, in as few words as one line of their pod holds: the word "Out" stands above it. */
+export function lossNote(reason: LossReason): string {
+  if (typeof reason !== 'string') return reason.Format
+  switch (reason) {
+    case 'ZeroLife':
+      return 'Ran out of life'
+    case 'EmptyLibrary':
+      return 'Empty library'
+    case 'Poison':
+      return 'Too much poison'
+    case 'Conceded':
+      return 'Conceded'
+    case 'CommanderDamage':
+      return 'Commander damage'
+    case 'OpponentReachedLife':
+      return "A rival's life won"
+    case 'LeaderFell':
+      return 'Fell with their leader'
+  }
+}
+
 /** What a screen needs to say about one seat at the end. */
 export interface SeatOutcome {
   seat: PlayerId

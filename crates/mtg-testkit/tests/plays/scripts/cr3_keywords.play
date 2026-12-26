@@ -1,0 +1,431 @@
+// Worked examples of the rules, chapter 7, on keywords.
+=== 702.1a: the scavenge cost is the card's mana cost, the card itself is exiled on top of it
+players 2
+bf 0 Varolz, the Scar-Striped; Forest*2
+gy 0 Grizzly Bears
+do
+act gy:Grizzly Bears > Varolz, the Scar-Striped
+taps 0 2
+zone exile Grizzly Bears
+settle
+pt Varolz, the Scar-Striped 4/4
+=== 702.1b: an echo of one's life total is paid by the life at its resolution
+players 2
+bf 0 Mountain*6; Craw Wurm
+hand 0 Volcano Hellion; Shock
+do
+cast Volcano Hellion
+resolve
+target Craw Wurm
+resolve
+num 16
+life 0 4
+until 3.Upkeep
+cast Shock > p0
+resolve
+life 0 2
+resolve
+y
+taps 0 3
+count 0 Volcano Hellion 1
+=== 702.1b: a split card's flashback costs what the half cast costs
+players 2
+bf 0 Mountain*6
+gy 0 Fire // Ice
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+cast gy:Fire // Ice
+target p1
+taps 0 6
+settle
+life 1 18
+zone exile Fire // Ice
+=== 702.1c: every landwalk and every protection is shared
+players 2
+at 3 1 Main2
+bf 0 Concerted Effort; Bog Raiders; Cat Warriors; White Knight; Black Knight; Memnite
+bf 1 Swamp*3; Craw Wurm
+hand 1 Murder
+do
+until 4.Upkeep
+settle
+is Memnite FirstStrike
+until 4.Main1
+pass
+refuse cast Murder > Memnite
+=== 702.14d: snow forestwalk on both sides does not cancel
+players 2
+bf 0 Rime Dryad
+bf 1 Rime Dryad; Snow-Covered Forest
+do
+until Att
+attack Rime Dryad>1
+until Blk
+life 1 20
+until Main2
+life 1 19
+=== 702.15e: two creatures with lifelink are two gains of life
+players 2
+bf 0 Ajani's Pridemate; Vampire Nighthawk; Vampire Nighthawk
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Main2
+life 0 24
+on Ajani's Pridemate +1/+1 2
+=== 702.19c: what another attacker assigns to the planeswalker counts
+players 2
+bf 0 Thrasta, Tempest's Roar; Memnite
+bf 1 Garruk Wildspeaker !l3
+do
+until Att
+attack Memnite>Garruk Wildspeaker; Thrasta, Tempest's Roar>Garruk Wildspeaker
+until Dmg
+damage Garruk Wildspeaker=2
+until Main2
+count 1 Garruk Wildspeaker 0
+life 1 15
+=== 702.19c: alone it spends three on the planeswalker
+players 2
+bf 0 Thrasta, Tempest's Roar
+bf 1 Garruk Wildspeaker !l3
+do
+until Att
+attack Thrasta, Tempest's Roar>Garruk Wildspeaker
+until Dmg
+refuse damage Garruk Wildspeaker=2
+damage Garruk Wildspeaker=3
+until Main2
+count 1 Garruk Wildspeaker 0
+life 1 16
+=== 702.22h: who blocks one of a band blocks the other
+players 2
+bf 0 Mesa Pegasus; Bog Raiders
+bf 1 Wind Drake; Swamp
+do
+until Att
+attack Mesa Pegasus>1; Bog Raiders>1 band Mesa Pegasus; Bog Raiders
+until Blk
+refuse block Wind Drake>Bog Raiders
+block Wind Drake>Mesa Pegasus
+until Dmg
+life 1 20
+=== 702.24a: each age counter is paid with one color or the other
+players 2
+at 4 0 Untap
+bf 0 Jötun Owl Keeper !kage=2; Plains*2; Island
+do
+until Upkeep
+settle
+y
+taps 0 3
+on Jötun Owl Keeper age 3
+=== 702.24a: too little for all of it is nothing
+players 2
+at 4 0 Untap
+bf 0 Jötun Owl Keeper !kage=2; Plains; Island
+do
+until Upkeep
+settle
+n
+settle
+taps 0 0
+count 0 Jötun Owl Keeper 0
+=== 702.24a: two creatures for two counters
+players 2
+at 4 0 Untap
+bf 0 Phyrexian Soulgorger !kage=1; Memnite; Ornithopter; Grizzly Bears
+do
+until Upkeep
+settle
+y
+refuse cards Memnite
+cards Memnite; Ornithopter
+settle
+count 0 Phyrexian Soulgorger 1
+zone gy 0 Memnite; Ornithopter
+=== 702.24b: two cumulative upkeeps share the counters
+players 2
+at 4 0 Untap
+bf 0 Black Knight; Decomposition !a0.0; Decomposition !a0.0
+do
+until Upkeep
+settle
+on Black Knight age 1
+y
+life 0 19
+settle
+on Black Knight age 2
+y
+life 0 17
+count 0 Black Knight 1
+=== 702.26b: a phased-out creature is not counted
+players 2
+bf 0 Grizzly Bears; Runeclaw Bear; Memnite; Forest*6; Island*2
+hand 0 Reality Ripple; Collective Unconscious
+do
+cast Reality Ripple > Memnite
+settle
+cast Collective Unconscious
+settle
+size hand 0 2
+=== 702.26b: nor destroyed
+players 2
+bf 0 Grizzly Bears; Memnite; Plains*4; Island*2
+hand 0 Reality Ripple; Wrath of God
+do
+cast Reality Ripple > Memnite
+settle
+cast Wrath of God
+settle
+zone gy 0 Grizzly Bears; Reality Ripple; Wrath of God
+until 3.Main1
+count 0 Memnite 1
+=== 702.44c: modular by the colors spent, and the counters move
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest*2; Memnite; Swamp*3
+hand 0 Arcbound Wanderer; Murder
+do
+mana Plains for W
+mana Island for U
+mana Swamp for B
+mana Mountain for R
+mana Forest for G
+mana Forest for G
+cast Arcbound Wanderer
+settle
+on Arcbound Wanderer +1/+1 5
+cast Murder > Arcbound Wanderer
+settle
+target Memnite
+settle
+y
+settle
+pt Memnite 6/6
+=== 702.47a: a spliced card is discarded to pay for the spell it is spliced onto
+players 2
+bf 0 Dream Halls; Mountain*2
+hand 0 Lava Spike; Glacial Ray
+do
+cast Lava Spike
+costs 0
+target p1 | p1
+settle
+zone gy 0 Lava Spike; Glacial Ray
+life 1 15
+=== 702.47c: a blue spell with red text damages what is protected from red
+players 2
+bf 0 Island; Mountain*2
+bf 1 Crimson Acolyte
+hand 0 Reach Through Mists; Glacial Ray
+do
+cast Reach Through Mists
+costs 0
+target Crimson Acolyte
+settle
+zone gy 1 Crimson Acolyte
+zone hand 0 Glacial Ray; Forest
+=== 702.51b: convoke pays the reduced cost: two for green, three for the rest
+players 2
+bf 0 Heartless Summoning; Grizzly Bears; Runeclaw Bear; Wind Drake; Wind Drake; Wind Drake
+hand 0 Siege Wurm
+do
+cast Siege Wurm
+settle
+pt Siege Wurm 4/4
+=== 702.51b: one green creature does not pay for two green mana
+players 2
+bf 0 Heartless Summoning; Grizzly Bears; Wind Drake; Wind Drake; Wind Drake; Wind Drake; Wind Drake
+hand 0 Siege Wurm
+do
+refuse cast Siege Wurm
+=== 702.65b: an Aura that can't enchant the creature is not swapped in
+players 2
+bf 0 Grizzly Bears; Arcanum Wings !a0.0; Island*3
+hand 0 Wild Growth
+do
+act Arcanum Wings
+settle
+count 0 Arcanum Wings 1
+zone hand 0 Wild Growth
+=== 702.65b: an Aura one does not own is not swapped
+players 2
+bf 0 Grizzly Bears; Island*5
+bf 1 Runeclaw Bear; Arcanum Wings !a1.0
+hand 0 Flight; Aura Graft
+do
+cast Aura Graft > Arcanum Wings
+settle
+count 0 Arcanum Wings 1
+act Arcanum Wings
+settle
+count 0 Arcanum Wings 1
+zone hand 0 Flight
+=== 702.103d: a bestowed card is no creature spell, so it may be cast under Aether Storm
+players 2
+bf 0 Aether Storm; Forest*5; Grizzly Bears
+hand 0 Boon Satyr; Runeclaw Bear
+do
+refuse cast Runeclaw Bear
+cast Boon Satyr > Grizzly Bears
+settle
+pt Grizzly Bears 6/4
+=== 702.103d: under Aether Storm with no mana to bestow it is not cast at all
+players 2
+bf 0 Aether Storm; Forest*3; Grizzly Bears
+hand 0 Boon Satyr
+do
+refuse cast Boon Satyr
+=== 702.103d: from the library's top it is cast as a creature, not bestowed
+players 2
+bf 0 Garruk's Horde; Forest*5
+lib 0 Boon Satyr; Forest
+do
+cast lib:Boon Satyr
+settle
+is Boon Satyr Creature
+taps 0 3
+=== 702.164b: two toxic abilities add up
+players 2
+bf 0 Bloated Contaminator; Skrelv, Defector Mite; Plains; Grizzly Bears
+do
+act Skrelv, Defector Mite > Bloated Contaminator
+settle
+opt Green
+settle
+until Att
+attack Bloated Contaminator>1
+until Dmg
+settle
+y
+settle
+counters 1 poison 3
+=== 702.177b: an exhaust ability begun closes the way to use another again
+players 2
+bf 0 Elvish Refueler; Loot, the Pathfinder; Forest*3
+do
+act Elvish Refueler
+settle
+on Elvish Refueler +1/+1 1
+until 3.Main1
+on Elvish Refueler +1/+1 1
+act Elvish Refueler
+settle
+on Elvish Refueler +1/+1 2
+refuse act Elvish Refueler
+=== 702.184c: a creature with more toughness than power stations by its toughness
+players 2
+bf 0 Tapestry Warden; Fell Gravship; Wall of Omens; Craw Wurm
+do
+act Fell Gravship
+cards Wall of Omens
+settle
+on Fell Gravship charge 4
+act Fell Gravship
+cards Craw Wurm
+settle
+on Fell Gravship charge 10
+is Fell Gravship Creature
+=== 704.4: toughness 0 during a resolution is not seen, an empty hand is
+players 2
+bf 0 Maro; Veiled Crocodile; Mountain*3
+hand 0 Wheel of Fortune; Shock
+hand 1 Shock
+do
+cast Wheel of Fortune
+resolve
+pt Maro 7/7
+stack 1
+=== 701.27j a battle that would enter with its sorcery face up is put into the graveyard
+players 2
+bf 0 Mycosynth Lattice; March of the Machines; Bird Admirer // Wing Shredder; Gilded Lotus*4
+hand 0 Clone; Mystic Reflection; Invasion of Kylem // Valor's Reach Tag Team
+do
+cast Clone
+resolve
+cards Bird Admirer
+settle
+until 3.Main1
+count 0 Wing Shredder 1
+count 0 Bird Admirer 1
+cast Mystic Reflection
+target Bird Admirer
+settle
+cast Invasion of Kylem
+settle
+count 0 Bird Admirer 1
+zone gy 0 Mystic Reflection; Invasion of Kylem
+=== 702.145b what enters at night enters by its night face, a token copy and a card from the graveyard too
+players 2
+bf 0 Bird Admirer // Wing Shredder; Swamp*3; Island*3
+bf 1 Craw Wurm
+gy 0 Brutal Cathar // Moonrage Brute
+hand 0 Reanimate; Cackling Counterpart
+do
+until 3.Main1
+count 0 Wing Shredder 1
+cast Reanimate > gy:Brutal Cathar
+settle
+ask priority 0
+count 0 Moonrage Brute 1
+cast Cackling Counterpart
+target Moonrage Brute
+settle
+count 0 Moonrage Brute 2
+count 1 Craw Wurm 1
+=== 702.145b a daybound creature without its abilities enters with its front face up at night too
+players 2
+bf 0 Bird Admirer // Wing Shredder; Plains*7
+bf 1 Craw Wurm
+hand 0 Humility; Brutal Cathar // Moonrage Brute
+do
+until 3.Main1
+count 0 Wing Shredder 1
+cast Humility
+settle
+cast Brutal Cathar
+settle
+count 0 Brutal Cathar 1
+=== 702.145c a two-faced creature with its back face up that becomes a copy of a daybound one stays as it is
+players 2
+bf 0 Bird Admirer // Wing Shredder; Delver of Secrets // Insectile Aberration; Forest*2; Island*7
+hand 0 Clone; Cytoshape
+lib 0 Shock*5
+do
+cast Clone
+resolve
+cards Bird Admirer
+settle
+until 3.Upkeep
+settle
+y
+settle
+count 0 Insectile Aberration 1
+until 3.Main1
+cast Cytoshape > Insectile Aberration
+resolve
+cards Bird Admirer
+settle
+count 0 Bird Admirer 2
+count 0 Wing Shredder 1
+until 5.Main1
+count 0 Insectile Aberration 1
+=== 702.19e: with its planeswalker gone the rest goes past the blocker to the player
+players 2
+bf 0 Thrasta, Tempest's Roar; Swamp*3
+bf 1 Garruk Wildspeaker !l3; Memnite
+hand 0 Hero's Downfall
+do
+until Att
+attack Thrasta, Tempest's Roar>Garruk Wildspeaker
+until Blk
+block Memnite>Thrasta, Tempest's Roar
+cast Hero's Downfall > Garruk Wildspeaker
+settle
+until Dmg
+damage Memnite=1
+until Main2
+count 1 Memnite 0
+life 1 14

@@ -1,6 +1,6 @@
 /**
  * The keys of a decision in its home (`docs/ui-design.md`, Keys): A moves the focus to the answer, Enter with nothing
- * focused presses the primary answer, and during a board choice Tab runs from the answers through the detail to the lit
+ * focused presses the primary answer, Space on a card already chosen does too, and during a board choice Tab runs from the answers through the detail to the lit
  * objects of the table (opponents, your board, the hand) and back, skipping what cannot be chosen.
  */
 import { useEffect } from 'react'
@@ -120,6 +120,17 @@ export function nextInRing<T>(ring: readonly T[], current: T, back: boolean): T 
 /** Whether the table waits for a press on it (`isBoardChoice`). */
 const boardChoice = (): boolean => document.querySelector('[data-board-choice]') !== null
 
+/**
+ * Whether a Space at `target` answers: it stands on a card the question already chose. Enter still lets the card go.
+ */
+export function spaceAnswers(target: EventTarget | null): target is HTMLElement {
+  return (
+    target instanceof HTMLElement &&
+    boardChoice() &&
+    target.matches('button[data-object-id][data-highlight="selected"]')
+  )
+}
+
 /** The keys of the decision in its home while `enabled`; `enter`: Enter presses the primary answer (a card's question; the game's have keys of their own). */
 export function useHomeKeys(enabled: boolean, enter: boolean): void {
   usePromptKeys({ a: () => void focusAnswers() }, enabled)
@@ -132,6 +143,15 @@ export function useHomeKeys(enabled: boolean, enter: boolean): void {
         // A final Confirm that waits for the press before it to be over (`carryOver.ts`): no other answer takes its key.
         if (primary === undefined || within('[data-waiting]').length > 0) return
         event.preventDefault()
+        primary.click()
+        return
+      }
+      if (event.key === ' ' && !event.repeat && !event.shiftKey && spaceAnswers(event.target)) {
+        const primary = answerButtons().find(isMain)
+        if (primary === undefined || within('[data-waiting]').length > 0) return
+        event.preventDefault()
+        // The key comes up on whatever has the focus: a card that kept it would take that for a press.
+        event.target.blur()
         primary.click()
         return
       }

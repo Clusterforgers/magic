@@ -1,6 +1,6 @@
 // Goal: a whole turn on the development table can be walked with the keyboard alone at a desktop and a phone size: Tab visits the bar, the boards, the hand and the passing controls in reading order and wraps without a trap, the step ladder is one tab stop that arrows move through and Enter sets a stop, H opens a card's by-hand list and Escape returns focus to that card even when the window is resized in between, the by-hand mark and the "Not now" hint of a card that cannot be played keep WCAG AA contrast (4.5:1 for text, 3:1 for the mark's fill) in the light and the dark theme, and a target, a payment and a "you may" are answered by keyboard alone in their home at both sizes (A to the answers, Tab to the lit cards, Enter).
 import { expect, test } from './test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expectTheme, themedContext } from './layoutGate'
 import type { Theme } from './layoutAudit'
 import { DEV_WEB_URL } from './ports'
@@ -237,11 +237,11 @@ interface Paint {
 }
 
 /**
- * Reads the paint of the first element matching `selector`: its color, the opaque color under it (its own background
+ * Reads the paint of the element `mark`: its color, the opaque color under it (its own background
  * blended over its ancestors') and what surrounds it (its border when it has one, else the ancestors' background).
  */
-function paintOf(page: Page, selector: string): Promise<Paint> {
-  return page.evaluate((sel) => {
+function paintOf(mark: Locator): Promise<Paint> {
+  return mark.evaluate((el: HTMLElement) => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -258,8 +258,6 @@ function paintOf(page: Page, selector: string): Promise<Paint> {
       const a = top[3] ?? 1
       return [0, 1, 2].map((i) => (top[i] ?? 0) * a + (under[i] ?? 0) * (1 - a)).concat([1])
     }
-    const el = document.querySelector<HTMLElement>(sel)
-    if (el === null) throw new Error(`nothing matches ${sel}`)
     const chain: HTMLElement[] = []
     for (let up: HTMLElement | null = el; up !== null; up = up.parentElement) chain.push(up)
     const underOf = (from: number): number[] => {
@@ -280,7 +278,7 @@ function paintOf(page: Page, selector: string): Promise<Paint> {
       around: (border ?? underOf(1)).slice(0, 3),
       hasWords: (el.textContent ?? '').trim().length > 0,
     }
-  }, selector)
+  })
 }
 
 for (const theme of ['light', 'dark'] as const satisfies readonly Theme[]) {
@@ -294,9 +292,9 @@ for (const theme of ['light', 'dark'] as const satisfies readonly Theme[]) {
       await expectTheme(page, theme)
 
       // The by-hand mark: its words (or icon) against its fill, and its fill against what it sits on.
-      const mark = page.locator('[data-slot="card-support"]').first()
+      const mark = page.locator('[data-slot="card-support"]:visible').first()
       await expect(mark).toBeVisible()
-      const by = await paintOf(page, '[data-slot="card-support"]')
+      const by = await paintOf(mark)
       expect(ratio(by.text, by.fill), 'by-hand text on its fill').toBeGreaterThanOrEqual(
         by.hasWords ? 4.5 : 3,
       )
@@ -307,8 +305,9 @@ for (const theme of ['light', 'dark'] as const satisfies readonly Theme[]) {
         .locator('[data-region="hand"] button[data-object-id]:has([data-slot="card-hint"])')
         .first()
         .focus()
-      await expect(page.locator('[data-region="hand"] [data-slot="card-hint"]:visible').first()).toBeVisible()
-      const hint = await paintOf(page, '[data-region="hand"] [data-slot="card-hint"]:not([hidden])')
+      const shown = page.locator('[data-region="hand"] [data-slot="card-hint"]:visible').first()
+      await expect(shown).toBeVisible()
+      const hint = await paintOf(shown)
       expect(ratio(hint.text, hint.fill), 'unplayable hint text on its fill').toBeGreaterThanOrEqual(4.5)
     } finally {
       await context.close()

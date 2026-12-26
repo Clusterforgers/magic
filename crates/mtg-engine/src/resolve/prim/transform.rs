@@ -1,10 +1,9 @@
 //! `Effect::Transform`: transforming double-faced permanents are turned over (CR 701.28).
 
-use mtg_cards::definition::Layout;
 use mtg_cards::effect::Effect;
 
 use super::wrong_effect;
-use crate::day_night::turned_over;
+use crate::day_night::{can_turn_over, turned_over};
 use crate::events::Event;
 use crate::object::GameObject;
 use crate::resolve::{Cx, ResolveError, Run};
@@ -22,7 +21,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut events = Vec::new();
     for object in cx.scope.live_objects(what)? {
         if object.zone() == Zone::Battlefield
-            && turns_over(object)
+            && can_turn_over(object)
             && !turned_since_stacked(cx, object)
         {
             events.push(Event::Transformed {
@@ -32,22 +31,6 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     Ok(Run::events(events))
-}
-
-/// Whether the permanent `object` can be turned over: a transforming double-faced card, or a modal double-faced card
-/// whose other face has a permanent type (CR 701.28c, 712.10).
-fn turns_over(object: &GameObject) -> bool {
-    let card = object.whole_card();
-    match card.layout {
-        Layout::Transform => true,
-        Layout::ModalDfc => {
-            let other = usize::from(turned_over(object.face()).unwrap_or(0));
-            card.faces
-                .get(other)
-                .is_some_and(|face| face.types.iter().any(|kind| kind.is_permanent_type()))
-        }
-        _ => false,
-    }
 }
 
 /// Whether `object` is the source of the ability that resolves and has been turned over since the ability was put on the

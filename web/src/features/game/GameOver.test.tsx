@@ -1,4 +1,4 @@
-// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same table again after a game with others, the same quick game after one against bots, a quick or a new game for a watcher, who is told of the players by name whichever side they sat on, the Play page and, for an account, My games and Stats with room for the awards, which a guest's page does not have.
+// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same table again after a game with others, the same quick game after one against bots, a quick or a new game for a watcher, who is told of the players by name whichever side they sat on, the Play page and, for an account, My games and Stats; every player has room for the awards, a guest too, and a watcher has none.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -263,6 +263,11 @@ describe('the ways on', () => {
       'Play again',
       'Another deck',
     ])
+    expect(document.querySelector('[data-slot="end-awards"]')).not.toBeNull()
+  })
+
+  it('keeps no room for awards on the page of who only watched', async () => {
+    await renderInRouter(shown(endedGame({ result: { Winner: 0 } }), true))
     expect(document.querySelector('[data-slot="end-awards"]')).toBeNull()
   })
 

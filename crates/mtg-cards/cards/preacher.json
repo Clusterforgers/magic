@@ -1,7 +1,7 @@
 {
   "oracle_id": "d5ea9176-30c1-4152-9086-322f39245f46",
   "name": "Preacher",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Preacher",
@@ -9,9 +9,26 @@
       "abilities": [
         { "Rule": { "rule": { "Combat": { "who": "This", "quirk": "MayStayTapped" } } } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 66, "end": 185 }
+          "Activated": {
+            "cost": ["Tap"],
+            "targets": [
+              {
+                "what": {
+                  "R112OpponentChooses": {
+                    "Object": [{ "Type": "Creature" }, { "ControlledBy": "Chooser" }]
+                  }
+                }
+              }
+            ],
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [{ "SetController": "You" }],
+                  "duration": "WhileSourceTapped"
+                }
+              }
+            ]
           }
         }
       ]

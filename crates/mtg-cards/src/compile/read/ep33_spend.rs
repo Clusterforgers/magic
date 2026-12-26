@@ -105,6 +105,9 @@ pub(super) fn ep33_vote_text(rule: &crate::modify::GameRule) -> String {
 const fn special_phrase(action: SpecialAction) -> &'static str {
     match action {
         SpecialAction::TurnFaceUp => "turn a permanent face up",
+        SpecialAction::TurnUpMorphOrManifest => {
+            "pay a mana cost to turn a manifested creature face up, or pay a morph cost"
+        }
         SpecialAction::Unlock => "unlock a door",
         SpecialAction::Foretell => "foretell a card from your hand",
     }

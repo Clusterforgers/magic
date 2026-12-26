@@ -3,13 +3,17 @@
 //! player assigning it, and lethal damage that counts only when one source dealt it (CR 704.5g).
 
 use mtg_cards::modify::CombatQuirk;
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::characteristics::{characteristics, controller_of, controller_of_object};
 use crate::combat::{AttackTarget, Attacker, DamageTarget, defending_player};
-use crate::damage::{Division, default_shares, defender_of, has_choice, lethal_damage};
+use crate::damage::{
+    DamagePass, Division, default_shares, defender_of, has_choice, lethal_for_excess, lethal_left,
+    strike_power, usual_division,
+};
 use crate::decision::DamageOptions;
-use crate::keywords::DamageRules;
+use crate::keywords::{self, DamageRules};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -37,12 +41,13 @@ fn creatures_of(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
 /// - "Divided as you choose among defending player and/or any number of creatures they control": any division among them,
 ///   blocked or not; the planeswalker it attacks takes all of it or none, as it would unblocked.
 /// - Trample over planeswalkers attacking a planeswalker: lethal damage to each blocker and to the planeswalker, and the
-///   rest to that planeswalker's controller (CR 702.19c).
+///   rest to that planeswalker's controller; what other attackers assign to it counts (CR 702.19c).
 pub(crate) fn r109_options(
     state: &GameState,
     attacker: &Attacker,
     power: u32,
     rules: DamageRules,
+    pass: DamagePass,
 ) -> Option<DamageOptions> {
     let id = attacker.object();
     if power == 0 {
@@ -100,6 +105,22 @@ pub(crate) fn r109_options(
             whole,
         ));
     }
+    // With its planeswalker gone the damage goes past the blockers to the player, all of it with none left (CR 702.19e).
+    if rules.over_planeswalkers
+        && let Some(player) = past_the_departed(state, attacker)
+    {
+        let blockers = attacker.blockers().to_vec();
+        let lethal = blockers
+            .iter()
+            .map(|blocker| lethal_left(state, attacker, *blocker, rules.deathtouch, pass))
+            .collect();
+        return Some(options(
+            blockers,
+            lethal,
+            Some(DamageTarget::Player(player)),
+            Vec::new(),
+        ));
+    }
     if rules.over_planeswalkers
         && let Some(walker) = walker_attacked
         && !crate::battle::is_battle(state, walker)
@@ -112,10 +133,14 @@ pub(crate) fn r109_options(
         };
         let mut lethal: Vec<u32> = recipients
             .iter()
-            .map(|blocker| lethal_damage(state, *blocker, rules.deathtouch))
+            .map(|blocker| lethal_left(state, attacker, *blocker, rules.deathtouch, pass))
             .collect();
         recipients.push(walker);
-        lethal.push(crate::damage::lethal_for_excess(state, walker, rules.deathtouch).unwrap_or(0));
+        lethal.push(
+            lethal_for_excess(state, walker, rules.deathtouch)
+                .unwrap_or(0)
+                .saturating_sub(others_assign(state, attacker, walker, pass)),
+        );
         return Some(options(
             recipients,
             lethal,
@@ -124,6 +149,62 @@ pub(crate) fn r109_options(
         ));
     }
     None
+}
+
+/// The player the damage of `attacker` may go on to once the planeswalker it attacked has left; `None` while it attacks a
+/// player, a battle or a planeswalker that is still there.
+fn past_the_departed(state: &GameState, attacker: &Attacker) -> Option<PlayerId> {
+    let AttackTarget::Planeswalker(left) = attacker.target() else {
+        return None;
+    };
+    let battle = state
+        .source_object(left)
+        .is_some_and(|object| object.card().types.contains(&CardType::Battle));
+    if battle || !attacker.attacks_nothing() {
+        return None;
+    }
+    attacker.defender(state)
+}
+
+/// The damage the other attackers assign in the same step to the planeswalker `walker` that `attacker` attacks (CR
+/// 702.19c). One with trample over planeswalkers that divides its damage later does not count: this division comes first.
+fn others_assign(
+    state: &GameState,
+    attacker: &Attacker,
+    walker: ObjectId,
+    pass: DamagePass,
+) -> u32 {
+    let mut earlier = true;
+    let mut sum = 0u32;
+    for other in state.combat().attackers() {
+        if other.object() == attacker.object() {
+            earlier = false;
+            continue;
+        }
+        if other.target() != AttackTarget::Planeswalker(walker) {
+            continue;
+        }
+        let Some(power) = strike_power(state, other.object(), pass) else {
+            continue;
+        };
+        let rules = keywords::damage_rules(state, other.object());
+        let share = match &other.assignment {
+            Some(recorded) if rules.over_planeswalkers => recorded
+                .iter()
+                .filter(|(given, _)| *given == walker)
+                .fold(0u32, |sum, (_, n)| sum.saturating_add(*n)),
+            None if rules.over_planeswalkers && !earlier => 0,
+            _ => match usual_division(state, other, power, rules, pass) {
+                Division::Fixed(shares) => shares
+                    .iter()
+                    .filter(|(to, _)| *to == DamageTarget::Object(walker))
+                    .fold(0u32, |sum, (_, n)| sum.saturating_add(*n)),
+                Division::Choose(_) => 0,
+            },
+        };
+        sum = sum.saturating_add(share);
+    }
+    sum
 }
 
 /// The division of widened `options`: as recorded once divided, else a choice, or the only way when there is none.

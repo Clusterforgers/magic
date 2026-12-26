@@ -31,6 +31,8 @@ pub(crate) enum NotCounted {
     Later(String),
     /// The game itself cannot be counted by this server.
     Failed(String),
+    /// It was played on from a replay, which counts nowhere.
+    PlayedOn,
 }
 
 /// Which kind of game a recipe makes.

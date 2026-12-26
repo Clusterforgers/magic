@@ -87,6 +87,7 @@ pub(super) fn move_object(
         .ok_or_else(|| invalid(format!("unknown object {id:?}")))?;
     // Who controlled it as it left, before a move out of play gives it back to its owner.
     let controlled_by = object.controller;
+    let was_token = object.is_token();
     let from = object.zone;
     if !state.zones.remove(from, id) {
         return Err(invalid(format!("{id:?} is not in {from:?}")));
@@ -210,7 +211,7 @@ pub(super) fn move_object(
     if from == Zone::Battlefield && matches!(to, Zone::Graveyard(_)) {
         state.tally(owner, Tally::Graved);
         if was_creature {
-            tally_death(state, (owner, controlled_by), token);
+            tally_death(state, (owner, controlled_by), was_token);
         }
         if w14b_phyrexian {
             state.tally(controlled_by, Tally::W14bPhyrexianDiedUnder);
@@ -221,7 +222,11 @@ pub(super) fn move_object(
         crate::tokens::cease(state, id);
     }
     // Each card of a merged permanent that left is an object of its own in the new zone (CR 729.3).
-    crate::merged::scatter(state, merged, owner, to, placement);
+    for (card, zone) in crate::merged::scatter(state, merged, owner, to, placement) {
+        if zone != Zone::Battlefield {
+            tally_card(state, (from, zone), owner, card);
+        }
+    }
     Ok(())
 }
 
@@ -242,13 +247,10 @@ fn w21a_tally_graveyards(
     if from == Zone::Battlefield && matches!(to, Zone::Hand(_)) {
         state.tally(owner, Tally::R287ToHand);
     }
-    let is_card = state
-        .object(card.id)
-        .is_some_and(|object| object.kind() != ObjectKind::Token);
-    if to == Zone::Exile && from != Zone::Exile && is_card {
-        state.tally(owner, Tally::R287Exiled);
-    }
     if to == Zone::Battlefield {
+        let is_card = state
+            .object(card.id)
+            .is_some_and(|object| object.kind() != ObjectKind::Token);
         let controller = state.object(card.id).map(GameObject::controller);
         if let Some(controller) = controller {
             state.log_event(TallyEvent::Entered, controller, card.id);
@@ -262,6 +264,19 @@ fn w21a_tally_graveyards(
                 state.tally(controller, Tally::R5522EnteredFaceDown);
             }
         }
+    }
+    tally_card(state, (from, to), owner, card);
+}
+
+/// Counts a card put into a zone, each card of a merged or melded permanent apart (CR 713.8e).
+fn tally_card(state: &mut GameState, (from, to): (Zone, Zone), owner: PlayerId, card: ObjectRef) {
+    if to == Zone::Exile
+        && from != Zone::Exile
+        && state
+            .object(card.id)
+            .is_some_and(|object| object.kind() != ObjectKind::Token)
+    {
+        state.tally(owner, Tally::R287Exiled);
     }
     if from == Zone::Battlefield && matches!(to, Zone::Graveyard(_)) {
         state.tally_object(card, None, Tally::W21aGraved);
@@ -359,16 +374,13 @@ fn keep_left_spell(state: &mut GameState, id: ObjectId) {
     };
     let mut choices = spell.choices().clone();
     choices.forget_cost_picks();
-    if crate::copies::cle_whole_room(spell).is_none() {
+    let (definition, parts) = crate::copies::spell_values(spell);
+    if !parts {
         choices.face = None;
     }
     let kept = crate::copies::KeptSpell {
         of: spell.reference(),
-        definition: std::sync::Arc::new(
-            crate::copies::cle_whole_room(spell)
-                .unwrap_or(spell.card())
-                .copiable(),
-        ),
+        definition: std::sync::Arc::new(definition),
         choices,
     };
     state.tallies.left_spells.push(kept);

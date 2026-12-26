@@ -18,7 +18,7 @@
                     "Each": [
                       { "Is": { "Bound": "milled" } },
                       { "Type": "Creature" },
-                      { "In": "Graveyard" }
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] }
                     ]
                   },
                   "to": {

@@ -199,6 +199,39 @@ describe('what a tile leaves out', () => {
     expect(tile(1)).toHaveAccessibleName(/in graveyard.*in exile/)
   })
 
+  it('leaves the hand and the library to their chips beside it where the viewer may open them, a low library never', () => {
+    const chipsOf = (count: number, open: boolean): (string | null)[] => {
+      const table = renderTable({
+        fixture: buildFixture({ seats: 5, permanents: 6 }),
+        state: (state) => {
+          const view = must(state.view)
+          const cards = view.objects.slice(0, 2).map((object) => object.id)
+          const players = view.players.map((player) =>
+            player.seat === 1
+              ? {
+                  ...player,
+                  library: { ...player.library, count },
+                  hand: open ? { count: cards.length, cards } : player.hand,
+                }
+              : player,
+          )
+          return { ...state, view: { ...view, players } }
+        },
+        ui: (
+          <CombatProviders>
+            <SeatTile seat={1} focused onFocusSeat={vi.fn()} zonesBelow zonesBeside />
+          </CombatProviders>
+        ),
+      })
+      const shown = zones(1)
+      table.unmount()
+      return shown
+    }
+    expect(chipsOf(40, false)).toContain('hand')
+    expect(chipsOf(40, true)).not.toContain('hand')
+    expect(chipsOf(1, true)).toContain('library')
+  })
+
   it('says its seat is shown below where the pod under it has the figures, and keeps its name whole', () => {
     beside({ podBelow: true })
     expect(zones(1)).toEqual([])

@@ -71,7 +71,7 @@ fn resolve(driver: &mut Driver, seat: usize, names: &[&str]) -> Vec<usize> {
                     .unwrap();
             }
             DecisionKind::ChooseName(options) => {
-                assert!(options.r111_not_basic_land || !options.text.contains("basic"));
+                assert!(options.kinds.nonbasic || !options.text.contains("basic"));
                 askers.push(decision.player.index());
                 let name = to_name.next().unwrap();
                 driver

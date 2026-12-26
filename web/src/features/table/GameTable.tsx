@@ -18,7 +18,7 @@ import { HandDock } from './HandDock'
 import { MomentsContext } from './moment/store'
 import { useTableMoments } from './moment/useTableMoments'
 import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, MOMENTS, TALK_LAYER, TOUR } from './later'
-import { ManualMenuProvider } from './manual/ManualMenu'
+import { ManualMenuProvider } from './manual/ManualMenuProvider'
 import {
   alliesBandPx,
   handGrowMost,

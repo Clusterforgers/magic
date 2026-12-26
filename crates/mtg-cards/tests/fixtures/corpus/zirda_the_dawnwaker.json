@@ -120,7 +120,7 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 3383,
+  "edhrec_rank": 3386,
   "penny_rank": 2867,
   "preview": {
     "source": "Wizards of the Coast",
@@ -128,11 +128,11 @@
     "previewed_at": "2020-04-08"
   },
   "prices": {
-    "usd": "1.17",
+    "usd": "1.12",
     "usd_foil": "2.16",
     "usd_etched": null,
-    "eur": "0.99",
-    "eur_foil": "1.95",
+    "eur": "1.00",
+    "eur_foil": "1.91",
     "tix": "0.02"
   },
   "related_uris": {

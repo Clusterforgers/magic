@@ -4304,6 +4304,9 @@ impl Walker<'_> {
                     self.uses("Target", "TotalManaValue");
                     self.at("rule", |w| w.amount(most));
                 }
+                if *rule == TargetSet::SharedCreatureType {
+                    self.uses("Target", "SharedCreatureType");
+                }
                 if let TargetSet::TotalPowerAtMost(most) = rule {
                     self.uses("Target", "TotalPower");
                     self.at("rule", |w| w.amount(most));
@@ -5952,9 +5955,21 @@ impl Walker<'_> {
                 w.at("who", |w| w.reference(who, Kind::Player));
             }
             Effect::R6701ControlCombat { who } => w.at("who", |w| w.reference(who, Kind::Player)),
-            Effect::ControlPlayer { who, by, .. } => {
+            Effect::ControlPlayer {
+                who,
+                by,
+                extra_turn,
+                while_resolving,
+            } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("by", |w| w.reference(by, Kind::Player));
+                if let Some(spell) = while_resolving {
+                    w.uses("Effect", "ControlPlayer.WhileResolving");
+                    w.at("while_resolving", |w| w.reference(spell, Kind::Object));
+                    if *extra_turn {
+                        w.problem("an extra turn follows a control of a turn only");
+                    }
+                }
             }
             Effect::Performed {
                 action,
@@ -8153,6 +8168,14 @@ impl Walker<'_> {
         }
     }
 
+    /// Mana spent another way on abilities alone, or alone on those `given` to their permanent.
+    fn spends_on_abilities(&mut self, given: bool) {
+        self.uses("Rule", "SpendManaAs.AbilitiesOnly");
+        if given {
+            self.uses("Rule", "SpendManaAs.Given");
+        }
+    }
+
     /// The rules that set an option of the game: who they apply to, what they select and the size they set.
     fn rule_option(&mut self, tag: &str, rule: &GameRule) {
         match rule {
@@ -8209,9 +8232,10 @@ impl Walker<'_> {
                 who,
                 spells: None,
                 abilities: Some(abilities),
+                given,
                 ..
             } => self.at(tag, |w| {
-                w.uses("Rule", "SpendManaAs.AbilitiesOnly");
+                w.spends_on_abilities(*given);
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("abilities", |w| w.selector(abilities));
             }),
@@ -8361,6 +8385,16 @@ impl Walker<'_> {
                 if permission.what.0 == [Pred::This] && permission.from.is_none() && permission.flash
         );
         match from {
+            // The permission holds where the card is cast from, and nothing is cast from the battlefield.
+            ZoneKind::Battlefield
+                if matches!(rule, GameRule::MayCast(permission)
+                    if permission.what.0 == [Pred::This] && permission.only.is_none()) =>
+            {
+                self.misbound.insert(
+                    "MayCast: the permission to cast the card itself works on the battlefield only (`from`)"
+                        .to_owned(),
+                );
+            }
             ZoneKind::Battlefield => {}
             ZoneKind::Stack if spell => {}
             ZoneKind::Graveyard | ZoneKind::Exile if c8_eg_itself => {}
@@ -8849,7 +8883,7 @@ impl Walker<'_> {
     /// A choice of forms as a permanent enters: two or more, each made of changes a copy effect can make.
     fn r303_becomes_choice(&mut self, enters: bool, forms: &[Vec<Modification>]) {
         if !enters {
-            self.problem("only an `Enters` event becomes a chosen form");
+            self.problem("only an `Enters` or a `TurnedFaceUp` event becomes a chosen form");
         }
         if forms.is_empty() || forms.iter().any(Vec::is_empty) {
             self.problem("a choice of forms offers one form or more, each with a change");
@@ -8890,11 +8924,13 @@ impl Walker<'_> {
             && (*what != Selector::this()
                 || !matches!(
                     by,
-                    ReplaceBy::WithCounters { tapped: false, .. } | ReplaceBy::R6702MayAttach(_)
+                    ReplaceBy::WithCounters { tapped: false, .. }
+                        | ReplaceBy::R6702MayAttach(_)
+                        | ReplaceBy::BecomesChoice(_)
                 ))
         {
             self.problem(
-                "turning face up only puts counters on the permanent itself or attaches it",
+                "turning face up only puts counters on the permanent itself, attaches it or gives it a chosen form",
             );
         }
         if matches!(when, ReplaceWhen::R6603DrawsSeveral { at_least, .. } if *at_least < 2)
@@ -9015,7 +9051,14 @@ impl Walker<'_> {
                 self.problem("only an `Enters` event is entered tapped, chosen on or paid for");
             }
             ReplaceBy::ChooseWord(words) => self.e15f_choose_word(words),
-            ReplaceBy::BecomesChoice(forms) => self.r303_becomes_choice(enters, forms),
+            ReplaceBy::BecomesChoice(forms) => {
+                if matches!(when, ReplaceWhen::TurnedFaceUp { .. }) {
+                    self.uses("ReplaceBy", "BecomesChoice.TurnedUp");
+                    self.r303_becomes_choice(true, forms);
+                } else {
+                    self.r303_becomes_choice(enters, forms);
+                }
+            }
             ReplaceBy::Mill(count) => {
                 if !enters {
                     self.problem("only an `Enters` event mills as it happens");

@@ -36,6 +36,7 @@ pub(super) fn e15g_licid_texts(
         limit,
         by,
         from,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -67,6 +68,7 @@ pub(super) fn e15g_licid_texts(
         limit: *limit,
         by: *by,
         from: *from,
+        uncopiable: false,
         targets: targets.clone(),
         effects: vec![attach.clone()],
     };

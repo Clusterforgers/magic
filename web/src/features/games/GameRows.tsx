@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { GameOrigin } from '@/components/GameOrigin'
 import { Pill } from '@/components/Pill'
 import type { PillTone } from '@/components/Pill'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -155,6 +156,9 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
               className={cn(CELL, 'font-medium [overflow-wrap:anywhere]', stale && 'text-muted-foreground')}
             >
               {othersText(game)}
+              {game.from === undefined ? null : (
+                <GameOrigin from={game.from} className="mt-1 flex font-normal" />
+              )}
             </th>
             <td className={cn(CELL, stale && 'text-muted-foreground')}>
               <Standing game={game} />
@@ -201,6 +205,7 @@ function GamesList({ games, now, stale, removing, onRemove }: GameRowsProps) {
             {game.deck === undefined ? null : (
               <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">{game.deck}</p>
             )}
+            {game.from === undefined ? null : <GameOrigin from={game.from} />}
           </div>
           <Action game={game} removing={removing} onRemove={onRemove} />
         </li>

@@ -119,6 +119,7 @@ export function SeatSelect({ names, own, value, onSeat, short = false, className
           {short ? name : `Seen from ${name}${own === at ? ' (you)' : ''}`}
         </NativeSelectOption>
       ))}
+      <NativeSelectOption value={String(names.length)}>Hands hidden</NativeSelectOption>
     </NativeSelect>
   )
 }

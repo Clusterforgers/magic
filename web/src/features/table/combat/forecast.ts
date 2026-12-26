@@ -8,7 +8,7 @@ import { previewKey } from '@/play/preview'
 import type { PreviewState } from '@/play/preview'
 import type { Answer, AttackTarget, CombatForecast, DecisionId, ObjectId } from '@/protocol/generated'
 import { usePendingCombat } from './pending'
-import type { PendingCombat } from './pending'
+import type { BlockPairs, PendingCombat } from './pending'
 
 /** What the forecast says will happen to one creature, when there is something to show. */
 export interface CreatureOutlook {
@@ -22,9 +22,10 @@ export interface CreatureOutlook {
   choice?: boolean
 }
 
-/** The answer that makes these blocks (blocker to attacker, in the order they were made); null when there are none. */
-export function blocksAnswer(blocks: ReadonlyMap<ObjectId, ObjectId>): Answer | null {
-  return blocks.size === 0 ? null : { DeclareBlockers: [...blocks] }
+/** The answer that makes these blocks, in the order they were made; null when there are none. */
+export function blocksAnswer(blocks: BlockPairs): Answer | null {
+  if (blocks.size === 0) return null
+  return { DeclareBlockers: [...blocks].map(([blocker, attacker]) => [blocker, attacker]) }
 }
 
 /** The answer that makes these attacks (attacker to what it attacks, in the order chosen); null when there are none. */

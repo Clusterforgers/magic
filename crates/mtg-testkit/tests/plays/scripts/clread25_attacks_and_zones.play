@@ -1,0 +1,67 @@
+=== arni, a creature put in attacking triggers again
+players 2
+bf 0 Arni Metalbrow; Serra Angel; Mountain*4
+hand 0 Grizzly Bears; Llanowar Elves; Craw Wurm
+do
+until 1.Att
+attack Serra Angel>1
+settle
+y
+cards Grizzly Bears
+settle
+y
+cards Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+=== arni, a creature that enters without attacking does not trigger
+players 2
+bf 0 Arni Metalbrow; Mountain*4; Forest*2
+hand 0 Grizzly Bears; Llanowar Elves
+do
+cast Grizzly Bears
+settle
+ask priority 0
+=== firemane, the creature that attacked you died in response
+players 4
+bf 0 Firemane Commando; Mountain
+hand 0 Lightning Bolt
+bf 1 Grizzly Bears; Craw Wurm
+lib 1 Forest*5
+do
+until 2.Att
+attack Grizzly Bears>0; Craw Wurm>2
+pass
+pass
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+until 2.EndC
+size hand 1 1
+=== firemane, nobody attacked you
+players 4
+bf 0 Firemane Commando
+bf 1 Grizzly Bears; Craw Wurm
+lib 1 Forest*5
+do
+until 2.Att
+attack Grizzly Bears>3; Craw Wurm>2
+settle
+until 2.EndC
+size hand 1 2
+=== grenzo finds the card a Leyline exiled
+players 2
+bf 0 Grenzo, Dungeon Warden; Swamp*2; Leyline of the Void
+bf 1 Rest in Peace
+lib 0 Forest; Grizzly Bears
+do
+act Grenzo, Dungeon Warden
+settle
+count 0 Grizzly Bears 1
+=== grenzo leaves a creature with more power where it went
+players 2
+bf 0 Grenzo, Dungeon Warden; Swamp*2
+lib 0 Forest; Serra Angel
+do
+act Grenzo, Dungeon Warden
+settle
+size gy 0 1

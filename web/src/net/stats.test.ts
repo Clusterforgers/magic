@@ -9,6 +9,13 @@ import type { StatsApi } from './stats'
 
 const calls: [string, (api: StatsApi) => Promise<unknown>, unknown, string, string][] = [
   ['the circle', (api) => api.circle(), WIRE.circle, 'GET', '/api/stats/players'],
+  [
+    'everybody',
+    (api) => api.everybody(),
+    { circle: WIRE.circle, players: Object.values(WIRE.players) },
+    'GET',
+    '/api/stats/circle',
+  ],
   ['a player', (api) => api.player('a/b'), WIRE.players.ada, 'GET', '/api/stats/players/a%2Fb?games=people'],
   ['bots', (api) => api.player('ada', 'bots'), WIRE.empty, 'GET', '/api/stats/players/ada?games=bots'],
   [
@@ -37,6 +44,17 @@ describe('requests', () => {
       const api = createStatsApi({ fetch: fakeFetch(() => jsonResponse(200, body)).fetch })
       await expect(run(api), JSON.stringify(body)?.slice(0, 40)).rejects.toBeInstanceOf(StatsError)
     }
+  })
+
+  it('a guest’s seat speaks with its token, an account with its session alone', async () => {
+    const fake = fakeFetch(() => jsonResponse(200, WIRE.game))
+    const api = createStatsApi({ fetch: fake.fetch })
+    await api.game('g', 'seat-token')
+    await api.game('g')
+    expect(fake.calls.map((call) => new Headers(call.init?.headers).get('Authorization'))).toEqual([
+      'Bearer seat-token',
+      null,
+    ])
   })
 
   it('takes every player and pair of the fixture', async () => {

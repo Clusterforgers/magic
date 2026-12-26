@@ -83,6 +83,10 @@ const restricts = (on: SpendOn): boolean =>
   on !== 'R112NotGeneric' &&
   (typeof on === 'string' || !('When' in on || 'Uncounterable' in on || 'Enters' in on))
 
+// A morph cost or a manifested creature's mana cost turns a permanent face up as well.
+const specialPays = (only: SpecialAction, paid: SpecialAction): boolean =>
+  only === paid || (only === 'TurnFaceUp' && paid === 'TurnUpMorphOrManifest')
+
 /**
  * True when mana restricted to `only` may be spent on `spend` (a payment for neither a spell nor an ability when
  * missing): mana with no restriction, or with a rider alone, may be spent on anything.
@@ -100,7 +104,7 @@ export function spendAllows(spend: PaySpend | undefined, only: readonly SpendOn[
     if (on === 'OtherCosts')
       return kind === 'Other' || kind === 'CumulativeUpkeep' || typeof kind === 'object'
     if (on === 'CumulativeUpkeep') return kind === 'CumulativeUpkeep'
-    if ('Special' in on) return typeof kind === 'object' && kind.Special === on.Special
+    if ('Special' in on) return typeof kind === 'object' && specialPays(on.Special, kind.Special)
     if ('Spell' in on) return kind === 'Spell' && traits !== undefined && filterHolds(on.Spell, traits)
     if ('Ability' in on) return kind === 'Ability' && traits !== undefined && filterHolds(on.Ability, traits)
     return false
@@ -110,6 +114,7 @@ export function spendAllows(spend: PaySpend | undefined, only: readonly SpendOn[
 /** The special actions in words. */
 const SPECIAL_WORDS: Record<SpecialAction, string> = {
   TurnFaceUp: 'turning face up',
+  TurnUpMorphOrManifest: 'morph costs and turning manifested creatures face up',
   Unlock: 'unlocking a door',
   Foretell: 'foretelling',
 }

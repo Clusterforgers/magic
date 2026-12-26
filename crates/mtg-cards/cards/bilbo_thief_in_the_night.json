@@ -1,0 +1,65 @@
+{
+  "oracle_id": "72a9a85d-7cfc-4b3c-82db-9d35be6c0982",
+  "name": "Bilbo, Thief in the Night",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Bilbo, Thief in the Night",
+      "oracle_fingerprint": "1f59efa2eacaad044e967aa7cf597085",
+      "abilities": [
+        {
+          "CostModifier": {
+            "applies_to": ["Spell", { "ControlledBy": "You" }, { "Not": { "CastFrom": "Hand" } }],
+            "change": "Reduce",
+            "mana": "{1}"
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },
+                        "spell": [
+                          {
+                            "AnyOf": [
+                              { "Type": "Artifact" },
+                              { "Type": "Instant" },
+                              { "Type": "Sorcery" }
+                            ]
+                          }
+                        ],
+                        "as": "cast"
+                      }
+                    },
+                    {
+                      "Shield": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [
+                              { "In": "Stack" },
+                              { "Is": { "Bound": "cast" } },
+                              { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                            ],
+                            "from": "Stack",
+                            "to": "Graveyard"
+                          }
+                        },
+                        "by": { "MoveTo": "Exile" },
+                        "duration": "Forever"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

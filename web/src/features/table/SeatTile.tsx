@@ -60,6 +60,7 @@ import { ArrowDown, GhostIcon } from 'lucide-react'
 import { WaitingMark } from './WaitingMark'
 import { waitingMarkText } from './waitingMarkText'
 import { useIsReplay } from './tableOptions'
+import { useZoneChips } from './useZoneChips'
 import { describeLoss } from '@/features/game/outcome'
 import { SeatOut } from './SeatOut'
 
@@ -77,6 +78,8 @@ interface SeatTileProps {
   onFocusSeat: (seat: PlayerId) => void
   /** The board under the tile has the pod's zone chips of its own (`BoardZones`): the tile does not count those piles again. */
   zonesBelow?: boolean
+  /** Those chips stand beside this very tile, so it leaves out the hand and the library too where they have a chip. */
+  zonesBeside?: boolean
   /** The seat's own pod stands under the tiles and has all its figures: the tile says so instead of repeating them. */
   podBelow?: boolean
   /** One line: the name row only, its figures left to the spoken name and the board a press opens. */
@@ -87,13 +90,15 @@ interface SeatTileProps {
  * A compact stand-in for an opponent in focus mode, two lines high: the seat's dot, name and life, then the chips of its
  * zones and the mana floating. A press shows that seat's board large. The marks of the turn (`data-state`) are carried
  * like a pod's: the active seat has its name on a plate and a 3 px edge inside the tile, and a seat that holds priority without the turn has a
- * dot beside its name. The chips are not buttons, as a tile has no button of its own inside.
+ * dot beside its name. The chips are not buttons, as a tile has no button of its own inside; a press on a relic
+ * or an emblem still opens its card.
  */
 export const SeatTile = memo(function SeatTile({
   seat,
   focused,
   onFocusSeat,
   zonesBelow = false,
+  zonesBeside = false,
   podBelow = false,
   line = false,
 }: SeatTileProps) {
@@ -103,9 +108,10 @@ export const SeatTile = memo(function SeatTile({
   const button = useRef<HTMLButtonElement>(null)
   useKeepInView(button, focused)
   const figures = useRef<HTMLSpanElement>(null)
-  const more = useRowFit(figures, 1, TILE_MORE_PX)
+  const { count: more } = useRowFit(figures, 1, TILE_MORE_PX)
   const player = usePlay((state) => playerOf(state, seat))
   const exile = usePlay((state) => exileOf(state, seat).length)
+  const chipped = useZoneChips(seat)
   const flags = usePlay(
     useShallow((state) => ({
       active: isActiveSeat(state, seat),
@@ -278,10 +284,15 @@ export const SeatTile = memo(function SeatTile({
               {/* What may end its game, then what the seat holds back: its hand, its other poison, what binds it, what it could pay. */}
               {poison?.level === 'danger' ? harmful : null}
               {low ? zone('library') : null}
-              {zone('hand')}
+              {zonesBeside && chipped.hand ? null : zone('hand')}
               {poison?.level === 'danger' ? null : harmful}
-              <PlayerEffectChips owner={name} player={player} density="tile" />
-              {low ? null : zone('library')}
+              <PlayerEffectChips
+                owner={name}
+                player={player}
+                density="tile"
+                pickable={defender.state !== undefined}
+              />
+              {low || (zonesBeside && chipped.library) ? null : zone('library')}
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}
               <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />

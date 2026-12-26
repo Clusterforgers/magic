@@ -38,12 +38,13 @@ use crate::fold::invalid;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 
 /// A spend permission in force: the player, how the mana may be spent, the spells and the abilities' sources it is for,
-/// and the rule's source, which `This` in those selectors names.
+/// whether only abilities had of other objects are meant, and the rule's source, which `This` in those selectors names.
 type SpendManaAsHeld = (
     PlayerId,
     mtg_cards::modify::SpendAs,
     Option<Selector>,
     Option<Selector>,
+    bool,
     Option<ObjectRef>,
 );
 use crate::resolve::{ResolveError, Scope};
@@ -406,6 +407,9 @@ pub enum Rule {
         /// With `spells`, the permanents whose abilities it is also for.
         #[cfg_attr(feature = "ts", ts(type = "unknown"))]
         abilities: Option<Selector>,
+        /// Only for the abilities the permanents have of other objects.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        given: bool,
     },
     /// The players play with the top card of their library revealed.
     RevealTop(Vec<PlayerId>),
@@ -813,13 +817,6 @@ pub enum Rule {
         who: Vec<PlayerId>,
         /// The ventures each turn.
         per_turn: u32,
-    },
-    /// The players' devotion is greater by `by`: `GameRule::DevotionIncreased`.
-    DevotionIncreased {
-        /// Whose devotion.
-        who: Vec<PlayerId>,
-        /// By how much.
-        by: u32,
     },
     /// The players and objects can't do the action (CR 101.2): `GameRule::Cant`.
     Cant {
@@ -1517,6 +1514,11 @@ struct Unpreventable {
 }
 
 impl RulesInForce {
+    /// The players with a total damage can't take their life below.
+    pub(crate) fn floored_players(&self) -> impl Iterator<Item = PlayerId> + '_ {
+        self.life_floors.keys().copied()
+    }
+
     /// Keeps the least limit on the attacks at each of the defenders.
     fn w14a_limit_attacks_at(&mut self, most: u32, at: &[AttackTarget]) {
         for target in at {
@@ -1934,12 +1936,12 @@ impl RulesInForce {
                 spend_as,
                 spells,
                 abilities,
+                given,
             } => {
-                self.spend_mana_as.extend(
-                    players
-                        .iter()
-                        .map(|p| (*p, *spend_as, spells.clone(), abilities.clone(), source)),
-                );
+                self.spend_mana_as.extend(players.iter().map(|p| {
+                    let (spells, abilities) = (spells.clone(), abilities.clone());
+                    (*p, *spend_as, spells, abilities, *given, source)
+                }));
             }
             Rule::DrawLimit(players, most) => {
                 self.draw_limit.extend(players.iter().map(|p| (*p, *most)));
@@ -2232,7 +2234,6 @@ impl RulesInForce {
             | Rule::CantCastSpells { .. }
             | Rule::ToughnessAssignsDamage(_)
             | Rule::LethalByPower(_)
-            | Rule::DevotionIncreased { .. }
             | Rule::DamageAsInfect(_)
             | Rule::VentureLimit { .. } => self.w17b.w17b_put(rule, source),
         }
@@ -2630,11 +2631,13 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             spend_as,
             spells,
             abilities,
+            given,
         } => Rule::SpendManaAs {
             players: scope.players(who)?,
             spend_as: *spend_as,
             spells: spells.clone(),
             abilities: abilities.clone(),
+            given: *given,
         },
         GameRule::DrawLimit { who, most } => Rule::DrawLimit(scope.players(who)?, *most),
         GameRule::PayLifeForMana { who, color } => {
@@ -2850,6 +2853,10 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::R7011CastWhileSearching => {
             return Err(ResolveError::Unsupported("Rule.R7011CastWhileSearching"));
         }
+        // Read where devotion is counted, within the layers (`Scope::devotion`).
+        GameRule::DevotionIncreased { .. } => {
+            return Err(ResolveError::Unsupported("Rule.DevotionIncreased"));
+        }
         GameRule::CantSpendMana => return Err(ResolveError::Unsupported("Rule.CantSpendMana")),
         // The cost of the cast reads it from the card (`r5500_tax_life`); it is no rule of the game.
         GameRule::TaxAsLife(_) => return Err(ResolveError::Unsupported("Rule.TaxAsLife")),
@@ -2872,7 +2879,6 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         | GameRule::CantCastSpells { .. }
         | GameRule::ToughnessAssignsDamage(_)
         | GameRule::LethalByPower(_)
-        | GameRule::DevotionIncreased { .. }
         | GameRule::DamageAsInfect(_)
         | GameRule::VentureLimit { .. }
         | GameRule::CountersRemain => crate::w17b_statics::w17b_lower(scope, wanted)?,
@@ -3089,7 +3095,6 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::CantCastSpells { .. }
         | Rule::ToughnessAssignsDamage(_)
         | Rule::LethalByPower(_)
-        | Rule::DevotionIncreased { .. }
         | Rule::DamageAsInfect(_)
         | Rule::VentureLimit { .. } => crate::w17b_statics::w17b_names_nothing(rule),
     }
@@ -4176,17 +4181,22 @@ pub(crate) fn r4702_spared_discard(state: &GameState, player: PlayerId, by: Play
     state.is_opponent(by, player) && state.rules().spared_discard.contains(&player)
 }
 
-/// How `player` may spend mana on the spell `spell`, or on an ability of `source` when `spell` is `None`, under the rules
+/// How `player` may spend mana on the spell `spell`, or on the ability `ability` when `spell` is `None`, under the rules
 /// in force: any type over any color over the normal rule.
 pub(crate) fn ep24_spend_as(
     state: &GameState,
     player: PlayerId,
     spell: Option<ObjectId>,
-    source: Option<ObjectId>,
+    ability: Option<crate::abilities::AbilityRef>,
 ) -> SpendAs {
+    let source = ability.map(|address| address.object);
     let mut found = SpendAs::Normal;
-    for (who, spend_as, spells, abilities, rule_source) in &state.rules().spend_mana_as {
+    for (who, spend_as, spells, abilities, given, rule_source) in &state.rules().spend_mana_as {
         if *who != player {
+            continue;
+        }
+        // "To activate those abilities": the ones it has of other objects.
+        if *given && !ability.is_some_and(|address| address.source.is_lent()) {
             continue;
         }
         // "This" in the selector is the rule's source ("to activate ~'s abilities"), else the object judged.

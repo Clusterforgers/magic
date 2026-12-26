@@ -401,7 +401,9 @@ impl Scope<'_> {
                 continue;
             };
             if a.object() == reference.id
-                && players.contains(&object.controller())
+                && players.contains(&crate::characteristics::controller_of_object(
+                    self.state, object,
+                ))
                 && self.selects(&planeswalker, object.reference())?
             {
                 return Ok(true);

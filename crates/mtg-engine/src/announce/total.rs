@@ -117,7 +117,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         _ => None,
     };
     let source = match ctx.what {
-        What::Ability(address) => Some(address.object),
+        What::Ability(address) => Some(*address),
         _ => None,
     };
     let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
@@ -133,10 +133,16 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         mana.map(|mana| crate::rules::r284_life_for_one(ctx.state, ctx.player, spell, mana))
     };
     let help = match ctx.what {
-        What::Spell(spell) => help::offered(ctx.state, ctx.player, *spell, &printed.taken),
-        What::Ability(_) if printed.waterbend => {
-            help::waterbend(ctx.state, ctx.player, &printed.taken, printed.helpers)
+        What::Spell(spell) => {
+            help::offered(ctx.state, ctx.player, *spell, &printed.taken, Some(choices))
         }
+        What::Ability(_) if printed.waterbend => help::waterbend(
+            ctx.state,
+            ctx.player,
+            &printed.taken,
+            printed.helpers,
+            printed.helped_most,
+        ),
         _ => Offered::default(),
     };
     Some(Total {
@@ -181,6 +187,8 @@ struct Printed {
     taken: Vec<ObjectId>,
     /// The cost holds a waterbend part: artifacts and creatures may tap to pay for it.
     waterbend: bool,
+    /// How much of the mana they may pay.
+    helped_most: Option<u32>,
     /// Who may tap for it: creatures alone for `CostItem::CreaturesHelpPay`.
     helpers: crate::help::Helpers,
 }
@@ -193,6 +201,7 @@ impl Printed {
             life,
             taken: Vec::new(),
             waterbend: false,
+            helped_most: None,
             helpers: crate::help::Helpers::Waterbend,
         }
     }
@@ -243,7 +252,8 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 return Some(Printed::new(cost, sources, 0));
             }
             let taken: Vec<ObjectId> = if choices.cost_picks().is_empty() {
-                let helpers = help::offered(ctx.state, ctx.player, *spell, &[]).objects();
+                let helpers =
+                    help::offered(ctx.state, ctx.player, *spell, &[], Some(choices)).objects();
                 let parts = price.r5506_claimed_parts(ctx.state, ctx.player, *spell, &helpers)?;
                 r5506_leave_to_parts(&mut sources, price.parts.iter(), &parts);
                 parts.into_iter().flatten().collect()
@@ -285,6 +295,7 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 let mut printed = Printed::new(mana, sources, life);
                 if price.has_waterbend() {
                     printed.waterbend = true;
+                    printed.helped_most = price.helped_most(Some(x));
                     printed.helpers = price.helpers;
                     printed.taken = picked;
                     if price.tap || price.moves_source() {

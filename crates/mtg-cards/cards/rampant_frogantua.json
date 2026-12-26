@@ -33,7 +33,7 @@
                       "Choose": {
                         "from": {
                           "Each": [
-                            { "In": "Graveyard" },
+                            { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
                             { "Is": { "Bound": "milled" } },
                             { "Type": "Land" }
                           ]

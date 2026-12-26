@@ -509,3 +509,63 @@ fn r378d_a_hidden_source_matches_only_an_empty_filter() {
     let read = Scope::announcing(&game, ME, first).amount(&anything);
     assert_eq!(read.unwrap(), 2);
 }
+
+/// The Ogre, hit by the Bear, before or after it died of it.
+#[rstest]
+#[case::a_creature(CardType::Creature, false, true)]
+#[case::a_creature_the_damage_killed(CardType::Creature, true, true)]
+#[case::no_battle(CardType::Battle, false, false)]
+#[case::no_battle_once_dead(CardType::Battle, true, false)]
+fn clread26_what_was_hit_is_judged_as_it_was(
+    #[case] kind: CardType,
+    #[case] dead: bool,
+    #[case] expected: bool,
+) {
+    let mut game = table();
+    let ogre = id(&game, "Ogre");
+    let event = hit(&game, "Bear", DamageTarget::Object(ogre), 4);
+    fold(&mut game, &[event]);
+    if dead {
+        let died = Event::ZoneChanged {
+            object: ogre,
+            from: Zone::Battlefield,
+            to: Zone::Graveyard(FOE),
+            cause: ZoneCause::Destroyed,
+        };
+        fold(&mut game, &[died]);
+    }
+    let to = Ref::Each(Selector(vec![Pred::Type(kind)]));
+    let found = did(
+        &game,
+        "Bear",
+        pred(TallyEvent::Damaged, None, Some(to), false),
+    );
+    assert_eq!(found, expected);
+}
+
+/// The events the snapshot log keeps are found by the object as it was then and by the player they count for.
+#[rstest]
+#[case::sacrificed(ZoneCause::Sacrificed, None, true)]
+#[case::by_its_controller(ZoneCause::Sacrificed, Some(Ref::You), true)]
+#[case::by_no_opponent(ZoneCause::Sacrificed, Some(Ref::Opponents), false)]
+#[case::destroyed(ZoneCause::Destroyed, None, false)]
+fn clread26_a_sacrifice_is_known_of_the_permanent(
+    #[case] cause: ZoneCause,
+    #[case] by: Option<Ref>,
+    #[case] expected: bool,
+) {
+    let mut game = table();
+    let bear = named(&game, "Bear");
+    let gone = Event::ZoneChanged {
+        object: bear.id,
+        from: Zone::Battlefield,
+        to: Zone::Graveyard(ME),
+        cause,
+    };
+    fold(&mut game, &[gone]);
+    let scope = Scope::announcing(&game, ME, named(&game, "Ogre"));
+    let done =
+        |object| scope.did_this_turn(TallyEvent::Sacrificed, (by.as_ref(), None), false, object);
+    assert_eq!(done(bear), expected);
+    assert!(!done(named(&game, "Ogre")));
+}

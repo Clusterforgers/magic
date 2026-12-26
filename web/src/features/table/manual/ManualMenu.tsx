@@ -5,27 +5,22 @@ import { FixMarksApiContext } from '@/features/fixmarks/apiContext'
 import { FixMarkButton } from '@/features/fixmarks/FixMarkButton'
 import { describeMarkError } from '@/features/fixmarks/errors'
 import { useFixMarks } from '@/features/fixmarks/useFixMarks'
-import { whenIdle } from '@/features/cards/prefetch'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ManualAction } from '@/protocol/generated'
 import { useSeatNamer } from '../names'
 import { fixMarkGroup, fixMarkWords } from './fixMark'
-import { lazyPart } from '../lazyPart'
+import { FORM } from './formPart'
 import { ByHandList } from './ByHand'
 import { ByHandPanel } from './ByHandPanel'
-import { createMenuStore, ManualMenuContext, useMenuStore, useMenuTarget } from './menuStore'
+import { useMenuStore, useMenuTarget } from './menuStore'
 import { feedbackWords, useManualSender } from './panel/feedback'
-import { PickBanner } from './panel/PickBanner'
-import { createPickStore, PickContext, usePickStore } from './panel/pick'
+import { usePickStore } from './panel/pick'
 import type { MenuTarget } from './menuStore'
 import { manualMenu } from './offers'
 import type { Ask, ManualGroup, ManualItem } from './offers'
 import { containerOf, useCloseOutside, usePlaced, useReturnFocus } from './popup'
 import { useMenuInput } from './useMenuInput'
-
-// The form of an action that asks for more (a number, a target) is opened from the menu: its code loads apart from the table.
-const FORM = lazyPart(() => import('./ManualForm').then((module) => module.ManualForm))
 
 function focusables(panel: HTMLElement): HTMLElement[] {
   return [...panel.querySelectorAll<HTMLElement>('[role="menuitem"]')]
@@ -300,21 +295,5 @@ export function ManualMenuHost() {
       <Panel key={key} target={target} />
     ),
     containerOf(target),
-  )
-}
-
-/** The menu store of a table and the host that draws its menu, around the cards. */
-export function ManualMenuProvider({ children }: { children: ReactNode }) {
-  const [store] = useState(createMenuStore)
-  const [picks] = useState(createPickStore)
-  useEffect(() => whenIdle(() => void FORM.load()), [])
-  return (
-    <ManualMenuContext value={store}>
-      <PickContext value={picks}>
-        {children}
-        <ManualMenuHost />
-        <PickBanner />
-      </PickContext>
-    </ManualMenuContext>
   )
 }

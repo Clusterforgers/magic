@@ -1,24 +1,24 @@
 slug	verdict	fault_or_missing_wording	fixed
 call_from_the_grave	wrong	only your graveyard was drawn from, not a random one	yes
-thought_prison	wrong	with no card exiled, a spell of mana value 0 set it off	yes
+thought_prison	wrong	with no card exiled, a spell of mana value 0 set it off	fixed
 daredevil_dragster	edge	the draw hung on the sacrifice having happened, not on the two counters	yes
 manabond	edge	the hand was not revealed	yes
 come_back_wrong	edge	a destroyed token counted as a creature card put into a graveyard	yes
-ion_storm	edge	right in play as two abilities; no writer says one cost of either counter	no
-jaya_ballard	edge	the replacement also exiles a spell cast from the graveyard by another permission	no
-beluna_grandsquall_seek_thrills	edge	milled cards that went elsewhere than the graveyard or exile stay	no
-aquamorph_entity	wrong	being turned face up gives no choice of 5/1 or 1/5	no
-dark_intimations	wrong	the planeswalker enters with no additional loyalty counter	no
-cultivator_drone	edge	the mana does not pay a cost that contains {C}	no
-silver_wyvern	edge	the new target is not held to a creature (read by another pack)	no
-pit_automaton	edge	an exhaust ability that is a mana ability is copied as well	no
+ion_storm	edge	right in play as two abilities; no writer says one cost of either counter	fixed
+jaya_ballard	edge	the replacement also exiles a spell cast from the graveyard by another permission	fixed
+beluna_grandsquall_seek_thrills	edge	milled cards that went elsewhere than the graveyard or exile stay	fixed
+aquamorph_entity	wrong	being turned face up gives no choice of 5/1 or 1/5	fixed
+dark_intimations	wrong	the planeswalker enters with no additional loyalty counter	fixed
+cultivator_drone	edge	the mana does not pay a cost that contains {C}	fixed
+silver_wyvern	edge	the new target is not held to a creature (read by another pack)	fixed
+pit_automaton	edge	an exhaust ability that is a mana ability is copied as well	fixed
 planequake	edge	the plot booster is not opened	no
-serene_sleuth	wrong	the creatures stay goaded	no
-herald_of_anafenza	edge	any activated ability of it sets the trigger off, a granted one too	no
-selective_snare	edge	the type is chosen on resolution, the targets need not share it	no
-aphetto_dredging	edge	the type is chosen on resolution, the targets need not share it	no
-plumb_the_forbidden	edge	the copies come from a cast trigger, not from a trigger on the sacrifice	no
+serene_sleuth	wrong	the creatures stay goaded	fixed
+herald_of_anafenza	edge	any activated ability of it sets the trigger off, a granted one too	fixed
+selective_snare	edge	the type is chosen on resolution, the targets need not share it	fixed
+aphetto_dredging	edge	the type is chosen on resolution, the targets need not share it	fixed
+plumb_the_forbidden	edge	the copies come from a cast trigger, not from a trigger on the sacrifice	fixed
 titanias_song	wrong	the effect does not go on until end of turn	no
-whippoorwill	wrong	damage can still be prevented or redirected	no
-sphinxs_decree	edge	an extra turn of the opponent	no
+whippoorwill	wrong	damage can still be prevented or redirected	fixed
+sphinxs_decree	edge	an extra turn of the opponent	fixed
 dance_of_many	right	the compiler drops the token the second ability names	no

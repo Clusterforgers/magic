@@ -695,7 +695,8 @@ pub enum Pred {
         /// who put the counters); anyone when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         by: Option<Ref>,
-        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent.
+        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent. What `Each` describes is
+        /// judged as it was then, gone or not.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<Ref>,
         /// Only in the combat phase now going on or the latest one; of damage, only combat damage, in any combat of the turn.
@@ -715,7 +716,8 @@ pub enum Pred {
     /// has dealt damage to this game"): the permanent as it is now, so one that left and came back is another.
     R6100DamagedThisGameBy(Selector),
     /// Is the card one of the objects the reference names is, in whatever zone it is now: a card that went to a graveyard is a
-    /// new object there (CR 400.7), and this finds it again by its card.
+    /// new object there (CR 400.7), and this finds it again by its card, or by each of its cards when it was a merged
+    /// permanent (CR 713.8c).
     SameCard(Ref),
     /// Is the Ring-bearer of its controller (CR 701.54).
     RingBearer,
@@ -901,6 +903,8 @@ pub enum TargetSet {
     DifferentColorSets,
     /// They all have one toughness ("with equal toughness").
     SameToughness,
+    /// They have one creature type in common, which the chooser names with them ("of the creature type of your choice").
+    SharedCreatureType,
     /// Their mana values add up to at most this ("with total mana value 3 or less").
     TotalManaValueAtMost(Amount),
     /// Their powers add up to at most this ("with total power 10 or less").

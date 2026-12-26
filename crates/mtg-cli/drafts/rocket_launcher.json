@@ -10,7 +10,9 @@
         {
           "Activated": {
             "cost": "{2}",
-            "condition": { "Not": { "NewlyControlled": "This" } },
+            "condition": {
+              "Not": { "Matches": { "subject": "This", "selector": ["Clread21NewToController"] } }
+            },
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },

@@ -119,7 +119,7 @@ number	slug	verdict	fault	fixed
 1373	honest_work	edge	the creature keeps its name	fixed; awakening_of_vitu_ghazi had the same
 1374	devourer_of_destiny	right		
 1375	vanishing	right		
-1376	kheru_spellsnatcher	edge	the exile instead of the graveyard lasts to end of turn when the spell was not countered	no case left: a spell that is not countered then can not be countered later either
+1376	kheru_spellsnatcher	edge	the exile instead of the graveyard lasts to end of turn when the spell was not countered	fixed
 1377	belbe_corrupted_observer	right		
 1378	worldfire	right		
 1379	ebony_fly	right		

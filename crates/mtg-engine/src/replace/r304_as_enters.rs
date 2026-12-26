@@ -86,8 +86,8 @@ impl Pass<'_> {
     }
 }
 
-/// What `events` do to the permanent the entering card becomes, apart from the other events: the counters they put on it
-/// and what they have it remember, which belongs to the permanent and not to the card it was (CR 400.7, 607.2d).
+/// What `events` do to the permanent the entering card becomes, apart from the other events: the counters they put on it,
+/// the form they give it (`Effect::BecomeCopy` of itself) and what they have it remember, which belongs to the permanent and not to the card it was (CR 400.7, 607.2d).
 fn r614_enters_with(
     events: Vec<Event>,
     entering: Option<(ObjectRef, ObjectRef)>,
@@ -107,6 +107,7 @@ fn r614_enters_with(
     events.into_iter().partition(|event| {
         matches!(event, Event::CountersChanged(changed) if changed.on == Target::Object(permanent))
             || matches!(event, Event::Remembered(remembered) if remembered.source == permanent)
+            || matches!(event, Event::BecameCopy(copy) if copy.object == permanent.id)
     })
 }
 

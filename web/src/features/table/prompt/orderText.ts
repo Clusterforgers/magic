@@ -27,6 +27,12 @@ export function moved<Row>(shown: readonly Row[], place: number, by: -1 | 1): Ro
   return next
 }
 
+/** The list with the row at `place` put first and the rows before it one place down. */
+export function putFirst<Row>(shown: readonly Row[], place: number): Row[] {
+  const row = shown.slice(place, place + 1)
+  return [...row, ...shown.filter((_, at) => at !== place)]
+}
+
 /** Whether `shown` is the default order of its triggers. */
 export function isDefaultOrder(shown: readonly number[]): boolean {
   const normal = defaultOrder(shown.length)
@@ -126,16 +132,16 @@ export function whichWord(place: number, count: number): string {
   return PLACE_WORDS[place] ?? ordinal(place + 1)
 }
 
+/** What an order of `count` triggers asks: the rows below carry the numbers. */
+const whichFirst = (count: number): string => `Which of your ${countOf(count, 'trigger')} happens first?`
+
 /** The sentence over a list pressed in order, `picked` of the triggers pressed so far. */
 export function pressSentence(count: number, picked: number): string {
-  const head = `Order your ${countOf(count, 'trigger')}: number 1 resolves first.`
-  return picked === 0
-    ? `${head} Confirm, or press them in the order you want.`
-    : `${head} Confirm when the order is right.`
+  const head = whichFirst(count)
+  return picked === 0 ? `${head} Press them in the order you want.` : head
 }
 
 /** The sentence above the list. */
 export function orderSentence(count: number, note: string | null): string {
-  const head = `Order your ${countOf(count, 'trigger')}: the top one resolves first.`
-  return note === null ? `${head} Confirm when the order is right.` : `${head} ${note}`
+  return note === null ? whichFirst(count) : `${whichFirst(count)} ${note}`
 }

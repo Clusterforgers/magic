@@ -26,16 +26,16 @@ use crate::common::{name_of, pid};
 
 const ANGELS: &str = "Battle Angels of Tyr";
 
-/// The Angels as the committed draft reads: a 4/4 with the draft's abilities.
+/// The Angels as their rules file reads: a 4/4 with the abilities of the card.
 fn angels() -> Arc<CardDefinition> {
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cli/drafts/battle_angels_of_tyr.json");
-    let draft: Card = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cards/cards/battle_angels_of_tyr.json");
+    let rules: Card = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let card = CardDefinition::new(ANGELS)
         .with_type(CardType::Creature)
         .with_power_toughness(4, 4);
     Arc::new(
-        draft
+        rules
             .faces
             .into_iter()
             .flat_map(|face| face.abilities)

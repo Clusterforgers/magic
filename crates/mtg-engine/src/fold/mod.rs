@@ -135,6 +135,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         Event::FirstPlayerChosen { .. }
         | Event::LibraryShuffled { .. }
         | Event::LibraryRefilled { .. }
+        | Event::FailedDrawsChecked { .. }
         | Event::MulliganPhaseBegan
         | Event::HandDealt { .. }
         | Event::R115HandExiled { .. }
@@ -596,7 +597,14 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             by,
             extra_turn,
             combat,
-        } => crate::player_control::gain(state, *player, *by, *extra_turn, *combat),
+            while_resolving,
+        } => crate::player_control::gain(
+            state,
+            (*player, *by),
+            *extra_turn,
+            *combat,
+            *while_resolving,
+        ),
         Event::ExtraTurnSkipped { player } => {
             if state.extra_turns.pop().map(|turn| turn.player) != Some(*player) {
                 return Err(invalid(format!("{player:?} has no extra turn to skip")));
@@ -1322,8 +1330,8 @@ fn set_prepared(state: &mut GameState, id: ObjectId, prepared: bool) -> Result<(
         .objects
         .get_mut(&id)
         .ok_or_else(|| invalid(format!("{id:?} does not exist")))?;
-    if object.def.layout != mtg_cards::definition::Layout::Prepare {
-        return Err(invalid(format!("{id:?} is not a prepare card")));
+    if object.whole_card().layout != mtg_cards::definition::Layout::Prepare {
+        return Err(invalid(format!("{id:?} has no prepare spell")));
     }
     let perm = object
         .permanent
@@ -1473,6 +1481,11 @@ fn set_face(state: &mut GameState, id: ObjectId, face: Option<u8>) -> Result<(),
         .permanent
         .as_mut()
         .ok_or_else(|| invalid(format!("{id:?} is not a permanent")))?;
+    if permanent.face != face
+        && let Some(merged) = permanent.merged.as_mut()
+    {
+        *merged = merged.turned_over();
+    }
     permanent.face = face;
     Ok(())
 }
@@ -1484,7 +1497,7 @@ fn flip(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
         .objects
         .get_mut(&id)
         .ok_or_else(|| invalid(format!("{id:?} does not exist")))?;
-    if object.def.layout != mtg_cards::definition::Layout::Flip {
+    if object.whole_card().layout != mtg_cards::definition::Layout::Flip || object.turns_over() {
         return Err(invalid(format!("{id:?} is not a flip card")));
     }
     let permanent = object

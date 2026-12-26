@@ -2,7 +2,7 @@ import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { CardHit } from '@/protocol/generated'
+import type { CardHit, NameKinds } from '@/protocol/generated'
 import { CardsApiContext } from '../../cardsContext'
 import { askerWords, optionSentence } from '../choiceText'
 import { usePrompt } from '../PromptContext'
@@ -14,48 +14,53 @@ import { useDefaultFocus } from '../usePromptKeys'
 /** How long typing pauses before the catalog is searched. */
 const SEARCH_DELAY_MS = 250
 
-/** What the card lets be named: no land ("nonland"), no creature ("noncreature"), only a land that is not basic, no basic land, or only a creature. */
-export interface NameKinds {
-  nonland?: boolean
-  noncreature?: boolean
-  nonbasic_land?: boolean
-  r111_not_basic_land?: boolean
-  r121_creature?: boolean
+/** Any card may be named. */
+const ANY: NameKinds = { is: [], isnt: [], nonbasic: false }
+
+/** A name to choose, with the card that bears it. */
+export interface Named {
+  name: string
+  card: CardHit
 }
 
-/** The hits that may be named under the kinds the card says. */
-export function nameable(hits: CardHit[], kinds: NameKinds): CardHit[] {
-  return hits.filter((hit) => {
-    const land = /\bLand\b/.test(hit.type_line)
-    if (kinds.nonland === true && land) return false
-    if (kinds.noncreature === true && /\bCreature\b/.test(hit.type_line)) return false
-    if (kinds.nonbasic_land === true && (!land || /\bBasic\b/.test(hit.type_line))) return false
-    if (kinds.r111_not_basic_land === true && land && /\bBasic\b/.test(hit.type_line)) return false
-    if (kinds.r121_creature === true && !/\bCreature\b/.test(hit.type_line)) return false
-    return true
-  })
+/**
+ * The names of the hits that may be chosen under the kinds the card says. A card of two parts has a name for each, judged
+ * by the types of that part (CR 201.4b to 201.4f); the names that hold what was typed come first.
+ */
+export function nameable(hits: CardHit[], kinds: NameKinds, typed = ''): Named[] {
+  const found = new Map<string, Named>()
+  for (const card of hits) {
+    const names = card.name.split(' // ')
+    const types = card.type_line.split(' // ')
+    names.forEach((name, part) => {
+      const words = (types[part] ?? card.type_line).split(/[ —]+/)
+      const fits =
+        kinds.is.every((kind) => words.includes(kind)) &&
+        !kinds.isnt.some((kind) => words.includes(kind)) &&
+        !(kinds.nonbasic && words.includes('Basic'))
+      if (fits && !found.has(name)) found.set(name, { name, card })
+    })
+  }
+  const text = typed.trim().toLowerCase()
+  const says = (named: Named): number => (named.name.toLowerCase().includes(text) ? 0 : 1)
+  return [...found.values()].sort((a, b) => says(a) - says(b))
 }
 
 /**
  * ChooseName: any card of the game may be named (CR 201.3), so the prompt searches the whole catalog by what is typed
- * and answers with the name of the hit chosen. The list holds at most eight hits; a card that says "nonland" leaves
- * out lands. "Name no card" answers with an empty name, which is what the response clock gives.
+ * and answers with the name chosen. The list holds at most eight names, only of cards the source lets be named. "Name no card" answers with an empty name, which is what the response clock gives.
  */
 export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => {
   const { answer } = usePrompt()
   const api = useContext(CardsApiContext)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const [typed, setTyped] = useState('')
-  const [hits, setHits] = useState<CardHit[]>([])
+  const [hits, setHits] = useState<Named[]>([])
   const [failed, setFailed] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   useDefaultFocus(field)
   const fieldId = useId()
-  const nonland = options.nonland === true
-  const noncreature = options.noncreature === true
-  const nonbasicLand = options.nonbasic_land === true
-  const notBasicLand = options.r111_not_basic_land === true
-  const creature = options.r121_creature === true
+  const kinds = options.kinds ?? ANY
   // The hand looked at just before naming ("look at an opponent's hand, then choose any card name"), each name once.
   const looked = useMemo(() => [...new Set(options.looked ?? [])], [options.looked])
 
@@ -70,15 +75,7 @@ export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => 
       api.search({ text, perPage: 24 }, controller.signal).then(
         (page) => {
           setFailed(false)
-          setHits(
-            nameable(page.cards, {
-              nonland,
-              noncreature,
-              nonbasic_land: nonbasicLand,
-              r111_not_basic_land: notBasicLand,
-              r121_creature: creature,
-            }).slice(0, 8),
-          )
+          setHits(nameable(page.cards, kinds, text).slice(0, 8))
         },
         () => {
           if (!controller.signal.aborted) setFailed(true)
@@ -89,7 +86,7 @@ export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => 
       clearTimeout(timer)
       controller.abort()
     }
-  }, [api, typed, nonland, noncreature, nonbasicLand, notBasicLand, creature])
+  }, [api, typed, kinds])
 
   const name = (card: string): void => void answer({ ChooseName: card })
   const submit = (event: FormEvent): void => {
@@ -97,7 +94,7 @@ export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => 
     // Enter takes the card typed exactly, else the only hit.
     const text = typed.trim().toLowerCase()
     const hit =
-      hits.find((card) => card.name.toLowerCase() === text) ?? (hits.length === 1 ? hits[0] : undefined)
+      hits.find((named) => named.name.toLowerCase() === text) ?? (hits.length === 1 ? hits[0] : undefined)
     if (hit !== undefined) name(hit.name)
   }
 
@@ -156,7 +153,7 @@ export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => 
           >
             {hits.map((hit) => (
               <Button
-                key={hit.oracle_id}
+                key={hit.name}
                 type="button"
                 variant="outline"
                 className="h-10 px-4"

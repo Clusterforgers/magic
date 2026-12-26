@@ -34,7 +34,12 @@
                             "as": "picked2"
                           }
                         },
-                        { "Move": { "what": { "Bound": "picked2" }, "to": { "Battlefield": {} } } }
+                        {
+                          "Move": {
+                            "what": { "Bound": "picked2" },
+                            "to": { "Battlefield": { "under": "You" } }
+                          }
+                        }
                       ]
                     },
                     {
@@ -102,7 +107,7 @@
                                 }
                               ]
                             },
-                            "to": { "Battlefield": {} }
+                            "to": { "Battlefield": { "under": "You" } }
                           }
                         },
                         { "Sacrifice": { "filter": ["This"] } }

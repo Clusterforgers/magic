@@ -1258,6 +1258,7 @@ mod t20c_writers;
 // g8a
 mod g8a_writers;
 // r6b
+mod cle6_wordings;
 mod r6b;
 // r7b
 mod r7b;
@@ -1302,11 +1303,14 @@ mod clread23_words;
 mod clread24_as_activated;
 mod clread24_compared;
 mod clread24_search;
+mod clread25_words;
+mod clread26_misses;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
 mod clread8_idioms;
 mod clread9_idioms;
+mod cls2_misses;
 mod clw_otherwise;
 mod clw_phrases;
 mod clw_steps;
@@ -1328,6 +1332,8 @@ mod czc_misses;
 mod czd_joints;
 mod czd_misses;
 mod czd_walks;
+mod cze_walks;
+mod czf_frames;
 mod df1_wordings;
 mod dk27_animate;
 mod dk27_bid;

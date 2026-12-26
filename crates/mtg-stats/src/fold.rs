@@ -520,6 +520,7 @@ impl<'a> Fold<'a> {
                 let mut thing = Thing::new(seat, Arc::clone(&token.definition), Zone::Battlefield);
                 thing.since = self.turn;
                 thing.tapped = token.tapped;
+                thing.face = u8::from(token.back_up);
                 self.things.insert(token.object, thing);
                 self.note_entry(token.object);
                 self.add(token.controller, StatKey::Tokens, 1);

@@ -4,7 +4,9 @@
 //! Detection is a function of events and data ([`detect()`]); the queue is state, so a log folds to the same queue
 //! and an engine rebuilt from it carries on (`docs/cards-dsl.md`, Triggers, replacement and layers).
 
+mod alike;
 mod cause_of;
+mod clread25_enters_attacking;
 mod counter_putters;
 mod delayed;
 mod detect;
@@ -237,7 +239,7 @@ fn effects_state_trigger(effects: &[Effect]) -> bool {
 /// the batch itself triggers.
 pub(crate) fn introduces(events: &[Event]) -> bool {
     events.iter().any(|event| match event {
-        Event::TokenCreated(created) => definition_triggers(&created.definition),
+        Event::TokenCreated(created) => definition_triggers(created.shown()),
         Event::R6008Listed(listed) => definition_triggers(&listed.definition),
         // A new dungeon's first room and the initiative's object trigger on the event that makes them.
         Event::Ventured(ventured) => ventured.definition.is_some(),

@@ -711,6 +711,7 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
             who,
             by,
             extra_turn,
+            while_resolving,
         } => {
             let then = if *extra_turn {
                 ", then that player takes an extra turn"
@@ -722,10 +723,14 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
             } else {
                 format!("{} controls", phrase::who(ctx, by))
             };
-            format!(
-                "{controls} {} during that player's next turn{then}",
-                phrase::who(ctx, who)
-            )
+            let who = phrase::who(ctx, who);
+            match while_resolving {
+                Some(spell) => format!(
+                    "{controls} {who} while {} is resolving",
+                    phrase::who(ctx, spell)
+                ),
+                None => format!("{controls} {who} during that player's next turn{then}"),
+            }
         }
         Effect::Proliferate { who, .. } => act(ctx, who, "proliferate", ""),
         Effect::Rule { rule, duration } => {

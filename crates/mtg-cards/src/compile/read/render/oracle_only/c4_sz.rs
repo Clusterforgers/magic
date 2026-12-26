@@ -167,11 +167,14 @@ fn dismissal(ability: &Ability) -> Option<String> {
         .then(|| "exile all other spells and counter all abilities".to_owned())
 }
 
-/// A draw and a loss of the mana value of a commander the controller owns.
+/// A draw and a loss of the mana value of a commander the controller owns and chooses.
 fn commander_study(ability: &Ability) -> Option<String> {
-    let amount = json!({"Greatest": {"of": ["Commander", {"OwnedBy": "You"}, {"AnyOf": [{"In": "Battlefield"}, {"In": "Command"}]}], "stat": "ManaValue"}});
-    let shape = json!([{"Draw": {"count": amount}}, {"LoseLife": {"amount": amount}}]);
-    (matches!(ability, Ability::Spell { .. }) && effects(ability) == shape).then(|| {
+    let steps = effects(ability);
+    let name = steps.pointer("/0/Choose/as")?;
+    let amount = json!({"Stat": {"of": {"Bound": name}, "stat": "ManaValue"}});
+    let commander = json!({"Each": ["Commander", {"OwnedBy": "You"}, {"AnyOf": [{"In": "Battlefield"}, {"In": "Command"}]}]});
+    let shape = json!([{"Choose": {"from": commander, "as": name}}, {"Draw": {"count": amount}}, {"LoseLife": {"amount": amount}}]);
+    (matches!(ability, Ability::Spell { .. }) && steps == shape).then(|| {
         "you draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone".to_owned()
     })
 }

@@ -1,0 +1,144 @@
+=== 702.19b two attackers with trample and one blocker: what the first gave is not owed again
+players 3
+bf 0 Colossal Dreadmaw*2
+bf 2 Palace Guard
+do
+until Att
+attack Colossal Dreadmaw~1>2; Colossal Dreadmaw~1>2
+until Blk
+block Palace Guard>Colossal Dreadmaw~1; Palace Guard>Colossal Dreadmaw~2
+until Dmg
+damage Palace Guard=4
+damage Palace Guard=0
+damage Colossal Dreadmaw~1=1; Colossal Dreadmaw~1=0
+until Main2
+life 2 12
+=== 702.19b one damage of a creature with deathtouch is lethal: the one with trample owes nothing
+players 4
+bf 0 Typhoid Rats; Colossal Dreadmaw
+bf 3 Palace Guard
+do
+until Att
+attack Typhoid Rats>3; Colossal Dreadmaw>3
+until Blk
+block Palace Guard>Typhoid Rats; Palace Guard>Colossal Dreadmaw
+until Dmg
+damage Palace Guard=0
+damage Typhoid Rats=0; Colossal Dreadmaw=1
+until Main2
+life 3 14
+=== 614.15 Lapse of Certainty under Leyline of the Void: on top of its owner's library
+players 3
+bf 0 Mountain
+bf 1 Plains*3
+bf 2 Leyline of the Void
+hand 0 Shock
+hand 1 Lapse of Certainty
+do
+cast Shock > p1
+pass
+cast Lapse of Certainty > Shock
+settle
+size exile 1
+size gy 0 0
+zone exile Lapse of Certainty
+=== 710.1c a Clone of an opponent's flipped creature flips by itself
+players 3
+bf 0 Nezumi Graverobber // Nighteyes the Desecrator; Swamp*4; Swamp*4; Island*4
+bf 1 Craw Wurm
+gy 1 Shock
+gy 2 Shock
+hand 0 Clone
+do
+act Nezumi Graverobber > gy:Shock~1
+settle
+count 0 Nighteyes the Desecrator 1
+cast Clone
+resolve
+cards Nighteyes the Desecrator
+settle
+act Nezumi Graverobber > gy:Shock
+settle
+count 0 Nezumi Graverobber 0
+=== 710.2 a flipped creature that becomes a copy of another flip card has its lower half
+players 2
+bf 0 Nezumi Graverobber // Nighteyes the Desecrator; Swamp*2; Island*2; Forest
+bf 1 Nezumi Shortfang // Stabwhisker the Odious
+gy 1 Shock
+hand 0 Cytoshape
+do
+act Nezumi Graverobber > gy:Shock
+settle
+cast Cytoshape > Nighteyes the Desecrator
+settle
+count 0 Stabwhisker the Odious 1
+count 1 Nezumi Shortfang 1
+=== 614.12 Yixlid Jailer: a Clone of another player's graveyard enters as a copy all the same
+players 4
+bf 0 Swamp; Yixlid Jailer
+bf 3 Craw Wurm
+gy 2 Clone
+hand 0 Reanimate
+do
+cast Reanimate > gy:Clone
+resolve
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+life 0 16
+=== 601.3b Yeva: a green creature with morph has flash face up, not face down
+players 2
+bf 0 Yeva, Nature's Herald; Forest*12
+hand 0 Krosan Cloudscraper
+do
+until 2.Main1
+pass
+cast Krosan Cloudscraper
+settle
+pt Krosan Cloudscraper 13/13
+=== 608.2h a sacrificed copy has the mana value of what it was, not of its card
+players 3
+bf 0 Island*4; Mountain*4; Bosh, Iron Golem
+bf 2 Wurmcoil Engine
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+resolve
+cards Wurmcoil Engine
+settle
+act Bosh, Iron Golem
+cards Wurmcoil Engine
+target p2
+settle
+life 2 14
+=== 608.2h a sacrificed copy shares the creature types of what it was, and is found one above its mana value
+players 2
+bf 0 Island*4; Swamp*2; Pyre of Heroes
+bf 1 Goblin Piker
+lib 0 Goblin Wardriver; Boggart Brute; Craw Wurm
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Goblin Piker
+settle
+act Pyre of Heroes
+settle
+cards Boggart Brute
+settle
+count 0 Boggart Brute 1
+=== 608.2h Phyrexian Delver returns a Clone: the life is that of the card, whatever it enters as
+players 4
+bf 0 Swamp*5
+gy 0 Clone
+bf 3 Wurmcoil Engine
+hand 0 Phyrexian Delver
+do
+cast Phyrexian Delver
+settle
+target Clone
+settle
+cards Wurmcoil Engine
+settle
+count 0 Wurmcoil Engine 1
+life 0 16

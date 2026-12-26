@@ -52,7 +52,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let Some(seen) = r114_spell_seen(state, named, player) else {
             continue;
         };
-        let Some((definition, left)) = r114_definition(state, named) else {
+        let Some((definition, left, parts)) = r114_definition(state, named) else {
             continue;
         };
         if super::copy_spell::r302_uncopyable(&definition) {
@@ -72,7 +72,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             Picked::Target(to) => to,
         };
         let mut choices = sole.retargeted(seen.choices, to);
-        choices.face = None;
+        if !parts {
+            choices.face = None;
+        }
         let definition = Arc::new(definition);
         planned.push((named, Arc::clone(&definition), (choices, false), left));
         // A copy of a spell may be replaced by more copies, each with new targets (Twinning Staff).
@@ -90,7 +92,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 (Retargeted::Ask(decision), _) => return Ok(Run::Ask(decision)),
                 (Retargeted::Done(choices), chose) => (choices, chose),
             };
-            choices.face = None;
+            if !parts {
+                choices.face = None;
+            }
             planned.push((named, Arc::clone(&definition), (choices, chose), left));
         }
     }
@@ -116,14 +120,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     Ok(Run::events(events))
 }
 
-/// The copiable values of the spell `named` names, and whether it has left the stack: as it is on the stack (the face
-/// it is in use as), else as the turn kept it.
-fn r114_definition(state: &GameState, named: ObjectRef) -> Option<(CardDefinition, bool)> {
+/// The copiable values of the spell `named` names, whether it has left the stack and whether the values hold more than the
+/// part it was cast as: as it is on the stack, else as the turn kept it.
+fn r114_definition(state: &GameState, named: ObjectRef) -> Option<(CardDefinition, bool, bool)> {
     if let Some(spell) = state
         .object(named.id)
         .filter(|spell| spell.counter() == named.counter && spell.zone() == Zone::Stack)
     {
-        return Some((spell.card().copiable(), false));
+        let (definition, parts) = crate::copies::spell_values(spell);
+        return Some((definition, false, parts));
     }
     let kept = state
         .tallies
@@ -131,7 +136,11 @@ fn r114_definition(state: &GameState, named: ObjectRef) -> Option<(CardDefinitio
         .iter()
         .rev()
         .find(|kept| kept.of == named)?;
-    Some(((*kept.definition).clone(), true))
+    Some((
+        (*kept.definition).clone(),
+        true,
+        kept.choices.face.is_some(),
+    ))
 }
 
 /// What the copy's target is.

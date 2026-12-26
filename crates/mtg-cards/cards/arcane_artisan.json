@@ -52,7 +52,14 @@
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
-                    { "Exile": { "what": { "Remembered": { "on": "This", "slot": "tokens" } } } }
+                    {
+                      "Exile": {
+                        "what": {
+                          "Each": [{ "Is": { "Remembered": { "on": "This", "slot": "tokens" } } }]
+                        }
+                      }
+                    },
+                    { "Forget": { "slot": "tokens" } }
                   ]
                 }
               }

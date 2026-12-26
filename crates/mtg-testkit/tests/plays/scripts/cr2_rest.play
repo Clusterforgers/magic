@@ -1,0 +1,299 @@
+=== 614.7 damage of 0 is no damage: Phytohydra gets nothing in its place
+players 2
+bf 0 Ornithopter; Grizzly Bears
+bf 1 Phytohydra
+do
+until Att
+attack Ornithopter>1; Grizzly Bears>1
+until Blk
+block Phytohydra>Grizzly Bears
+until Main2
+pt Phytohydra 3/3
+life 1 20
+=== 615.7 a shield for the next 3 and two creatures at once: the player says whose damage it takes
+players 2
+bf 0 Grizzly Bears; Hill Giant
+bf 1 Plains
+hand 1 Healing Salve
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until Blk
+pass
+cast Healing Salve
+mode 1
+target p1
+settle
+until Dmg
+opt 3 damage from Hill Giant
+until Main2
+life 1 18
+=== 701.22d a scry with an empty library asks nothing
+players 2
+bf 0 Island; Plains
+lib 0 Shock
+hand 0 Opt
+do
+cast Opt
+resolve
+scry -
+size hand 0 1
+size lib 0 0
+=== 701.23b a card with a quality need not be found
+players 2
+bf 0 Forest*2
+lib 0 Shock; Mountain; Craw Wurm
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards -
+settle
+size lib 0 3
+count 0 Mountain 0
+=== 701.23d a card without a quality must be found
+players 2
+bf 0 Swamp*4
+lib 0 Shock; Mountain; Craw Wurm
+hand 0 Demonic Tutor
+do
+cast Demonic Tutor
+settle
+refuse cards -
+cards Shock
+settle
+zone hand 0 Shock
+=== 702.2c deathtouch and trample: one damage to the blocker, the rest to the player
+players 2
+bf 0 Typhoid Rats; Rancor !a0.0
+bf 1 Craw Wurm
+do
+pt Typhoid Rats 3/1
+until Att
+attack Typhoid Rats>1
+until Blk
+block Craw Wurm>Typhoid Rats
+until Dmg
+damage Craw Wurm=1
+until Main2
+life 1 18
+count 1 Craw Wurm 0
+=== 702.34a a countered spell with flashback is exiled, Memory Lapse or not
+players 2
+bf 0 Island*3
+bf 1 Island*2
+gy 0 Think Twice
+hand 1 Memory Lapse
+do
+cast gy:Think Twice
+pass
+cast Memory Lapse > Think Twice
+settle
+zone exile Think Twice
+=== 702.40a storm counts the spells before it, copies are not cast
+players 2
+bf 0 Mountain*4
+hand 0 Shock*2; Grapeshot
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+cast Grapeshot > p1
+settle
+n
+n
+settle
+life 1 13
+=== 702.79 a creature with a -1/-1 counter does not persist
+players 2
+bf 0 Kitchen Finks !m1; Kitchen Finks
+bf 1 Mountain*8
+hand 1 Lightning Bolt*2
+do
+pass
+cast Lightning Bolt > Kitchen Finks~1
+settle
+pass
+cast Lightning Bolt > Kitchen Finks~1
+settle
+count 0 Kitchen Finks 1
+on Kitchen Finks -1/-1 1
+=== 702.85 cascade passes over a split card whose halves together cost as much
+players 2
+bf 0 Forest*2; Mountain*2
+lib 0 Fire // Ice; Memnite; Forest*3
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+settle
+y
+settle
+count 0 Memnite 1
+size exile 0
+=== 702.96 an overloaded spell takes a creature with hexproof with it
+players 3
+bf 0 Island*7
+bf 1 Slippery Bogle; Grizzly Bears
+bf 2 Hill Giant
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt Overload
+settle
+size hand 1 2
+size hand 2 1
+=== 702.103 the creature is gone: the bestowed spell enters as a creature
+players 2
+bf 0 Forest*7; Grizzly Bears
+bf 1 Mountain
+hand 0 Noble Quarry
+hand 1 Shock
+do
+cast Noble Quarry
+opt Bestow
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+is Noble Quarry Creature
+pt Noble Quarry 1/1
+=== 702.140 the creature to mutate onto is gone: the spell enters as a creature of its own
+players 2
+bf 0 Forest*4; Mountain; Grizzly Bears
+bf 1 Mountain; Mirari
+hand 0 Gemrazer
+hand 1 Shock
+do
+cast Gemrazer
+opt Mutate
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+n
+settle
+count 0 Gemrazer 1
+pt Gemrazer 4/4
+=== 708.8 a manifested card turned up has not entered: Elvish Visionary draws nothing
+players 2
+bf 0 Forest*2; Mountain*6
+lib 0 Elvish Visionary; Forest*4
+hand 0 Fierce Invocation
+do
+cast Fierce Invocation
+settle
+size hand 0 0
+faceup Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+size hand 0 0
+=== 709.4 a split card revealed has the mana value of both halves
+players 2
+bf 0 Dark Confidant
+lib 0 Fire // Ice; Forest*3
+do
+until 3.Draw
+life 0 16
+=== 707.9b a type a copy adds is copied with it
+players 2
+bf 0 Island*8; Grizzly Bears
+hand 0 Phyrexian Metamorph; Clone
+do
+cast Phyrexian Metamorph
+resolve
+cards Grizzly Bears
+settle
+cast Clone
+resolve
+cards Grizzly Bears~2
+settle
+=== 802.4 each defending player blocks the creatures that attack them
+players 3
+bf 0 Craw Wurm; Hill Giant
+bf 1 Giant Spider
+bf 2 Giant Spider
+do
+until Att
+attack Craw Wurm>1; Hill Giant>2
+until Blk
+ask declare-blockers 1
+refuse block Giant Spider>Hill Giant
+block Giant Spider>Craw Wurm
+ask declare-blockers 2
+block Giant Spider>Hill Giant
+until Main2
+count 1 Giant Spider 0
+count 2 Giant Spider 1
+=== 701.15b goaded by two of three opponents: the creature attacks the third
+players 4
+bf 0 Grizzly Bears
+bf 1 Bloodthirsty Blade !a0.0
+bf 2 Bloodthirsty Blade !a0.0
+do
+until Att
+refuse pass
+refuse attack Grizzly Bears>1
+refuse attack Grizzly Bears>2
+attack Grizzly Bears>3
+until Main2
+life 3 14
+=== 701.15b goaded by every opponent: it attacks one of them, whichever
+players 3
+bf 0 Grizzly Bears
+bf 1 Bloodthirsty Blade !a0.0
+bf 2 Bloodthirsty Blade !a0.0
+do
+until Att
+refuse pass
+attack Grizzly Bears>2
+until Main2
+life 2 14
+=== 701.27c a Human with one face does not transform
+players 2
+bf 0 Fiend Hunter; Delver of Secrets // Insectile Aberration; Forest*2
+hand 0 Moonmist
+do
+cast Moonmist
+settle
+count 0 Fiend Hunter 1
+count 0 Insectile Aberration 1
+=== 614.13b one creature for two that devour: what the first has eaten is not there for the second
+players 2
+bf 0 Swamp*6; Grizzly Bears; Memnite
+gy 0 Mycoloth; Preyseizer Dragon
+hand 0 Twilight's Call
+do
+cast Twilight's Call
+settle
+cards Grizzly Bears
+refuse cards Grizzly Bears
+cards Memnite
+settle
+pt Mycoloth 6/6
+pt Preyseizer Dragon 6/6
+=== 723.5 the player whose turn is controlled pays with their own mana, and their own cards are spent
+players 3
+bf 0 Mindslaver; Wastes*4; Mountain
+bf 1 Mountain
+hand 1 Shock
+do
+act Mindslaver > p1
+settle
+until 2.Main1
+cast Shock > p1
+settle
+life 1 18
+size hand 1 1
+zone gy 1 Shock
+=== 708.9 a face-down creature that dies lies in the graveyard as the card it is
+players 2
+bf 0 Swamp*2; Wastes*3
+hand 0 Zoetic Cavern; Doom Blade
+do
+cast Zoetic Cavern
+settle
+cast Doom Blade > down:Zoetic Cavern
+settle
+zone gy 0 Zoetic Cavern; Doom Blade

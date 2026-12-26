@@ -97,6 +97,22 @@ impl Script<'_> {
         found
     }
 
+    /// The places after the subject of changes: "creatures you control", "each Human", "~".
+    fn changed(&self, who: &Value, place: &Place) -> Vec<Place> {
+        let Some(sel) = who.get("Each").and_then(Value::as_array) else {
+            return Self::places(self.object(who, place));
+        };
+        let mut found: Vec<Place> = (self.group(sel, true, place).into_iter())
+            .map(|(on, _)| on)
+            .collect();
+        for (word, many) in [("each", false), ("all", true)] {
+            if let Some(on) = self.lit(place, word) {
+                found.extend(self.group(sel, many, &on).into_iter().map(|(on, _)| on));
+            }
+        }
+        found
+    }
+
     /// A keyword no other writer words of this subject, by its own words: the same change with flying in its place.
     fn other_keyword(
         body: &Value,
@@ -107,7 +123,10 @@ impl Script<'_> {
         let Some(words) = change
             .get("AddKeyword")
             .filter(|_| tail.is_empty())
-            .and_then(super::clx_amounts::plain_keyword)
+            .and_then(|keyword| {
+                let of_table = || super::czc_words::texts("kw", keyword).into_iter().next();
+                super::clx_amounts::plain_keyword(keyword).or_else(of_table)
+            })
         else {
             return Vec::new();
         };
@@ -207,7 +226,7 @@ impl Script<'_> {
                     })
                     .collect();
             }
-            if wordings.is_empty() {
+            if wordings.is_empty() && !super::czc_words::has_rows("mod", change) {
                 return Vec::new();
             }
             worded.push(wordings);
@@ -224,6 +243,12 @@ impl Script<'_> {
                 if !ways.iter().any(|(_, _, known)| known.at == on.at) {
                     ways.push(((0..mods.len()).collect(), None, on));
                 }
+            }
+        }
+        // Of changes only the table words the subject is said by itself.
+        if ways.is_empty() && worded.iter().all(Vec::is_empty) {
+            for on in self.changed(&body["affected"], place) {
+                ways.push(((0..mods.len()).collect(), None, on));
             }
         }
         while let Some((left, verb, on)) = ways.pop() {
@@ -251,6 +276,12 @@ impl Script<'_> {
                 let Some(start) = start else { continue };
                 for &index in &left {
                     let rest: Vec<usize> = left.iter().copied().filter(|&at| at != index).collect();
+                    if *joint != "or" {
+                        let ends = self.worded_change(&mods[index], verb.as_deref(), &start);
+                        ways.extend(
+                            (ends.into_iter()).map(|(verb, on)| (rest.clone(), Some(verb), on)),
+                        );
+                    }
                     for change in &worded[index] {
                         // "Can't attack or block" says the verb once.
                         let mut after: Vec<Place> = Vec::new();

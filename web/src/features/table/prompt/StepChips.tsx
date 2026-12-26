@@ -6,7 +6,7 @@ import type { ObjectId, AnnouncedStep } from '@/protocol/generated'
 import { useSeatNamer } from '../names'
 import { SymbolText } from '../SymbolText'
 import { usePrompt } from './PromptContext'
-import { stepWords } from './stepText'
+import { OTHER_MODE, saidAgain, stepWords } from './stepText'
 import { isTyping } from './usePromptKeys'
 
 const NO_STEPS: readonly AnnouncedStep[] = []
@@ -23,9 +23,10 @@ function named({ chose }: AnnouncedStep): ObjectId[] {
  * What the player chose so far in the spell or ability being announced, one chip each in the order chosen, over the
  * next question. A press on a chip asks that step again and keeps the ones before it; Backspace goes back one step.
  * A step with no way back (something hidden was seen after it) stays in sight and takes no press. Nothing before the
- * first answer and for a question no announcement asks. `children` stand after the last chip.
+ * first answer and for a question no announcement asks. A mode whose words are the question `asked` stands as the way back
+ * alone, or not at all where there is none. `children` stand after the last chip.
  */
-export function StepChips({ children }: { children?: ReactNode }) {
+export function StepChips({ asked = '', children }: { asked?: string; children?: ReactNode }) {
   const { asking, answer } = usePrompt()
   const steps = asking?.steps ?? NO_STEPS
   const seatName = useSeatNamer()
@@ -56,10 +57,12 @@ export function StepChips({ children }: { children?: ReactNode }) {
     <ol ref={row} data-slot="prompt-steps" aria-label="Chosen so far" className="step-chips">
       {steps.map(({ back, chose }, index) => {
         const words = stepWords(chose, me, { seat: seatName, object })
+        const again = 'Modes' in chose && saidAgain(words.full, asked)
+        if (again && back === undefined) return null
         const pill = (
           <span className="step-pill">
             <span className="truncate">
-              <SymbolText text={words.short} />
+              <SymbolText text={again ? OTHER_MODE : words.short} />
             </span>
           </span>
         )

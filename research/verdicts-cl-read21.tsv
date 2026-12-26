@@ -13,7 +13,7 @@ number	slug	verdict	fault	fixed
 4084	corpse_appraiser	right		
 4085	nael_avizoa_aeronaut	right		
 4086	lava_burst	edge	leaves out that the damage cannot be dealt instead to another	clchecks3
-4089	herald_of_anafenza	edge	any activated ability of it makes the token, not outlast alone	clread21b
+4089	herald_of_anafenza	edge	any activated ability of it makes the token, not outlast alone	fixed
 4090	aethermages_touch	right		
 4094	jandor_fortuned_traveler	edge	a noncreature kindred card of the kinds becomes a Mount	fixed
 4097	goblin_tinkerer	right		
@@ -116,9 +116,9 @@ number	slug	verdict	fault	fixed
 4277	darigaaz_the_igniter	right		
 4278	dismantle	right		
 4279	maelstrom_muse	right	Verified before the reading	
-4280	vortex_elemental	edge	once it has left, the creatures that blocked it stay	clread21e
+4280	vortex_elemental	edge	once it has left, the creatures that blocked it stay	fixed
 4281	dawn_evangel	right		
-4283	soldevi_sentry	edge	another regeneration's shield counts as its own	clread19a
+4283	soldevi_sentry	edge	another regeneration's shield counts as its own	fixed
 4285	rix_maadi_reveler	right		
 4290	shell_of_the_last_kappa	right		
 4291	crowd_control_warden	right		joins the corpus as Verified
@@ -126,7 +126,7 @@ number	slug	verdict	fault	fixed
 4293	definitely_not_a_turtle	right		
 4295	goblin_psychopath	right		
 4296	void_maw	right	Verified before the reading	
-4297	molten_sentry	edge	the form of the coin flip is not copied	clread21d
+4297	molten_sentry	edge	the form of the coin flip is not copied	fixed
 4301	silvergill_douser	right		
 4303	banish_into_fable	right		
 4305	spoils_of_the_vault	right		

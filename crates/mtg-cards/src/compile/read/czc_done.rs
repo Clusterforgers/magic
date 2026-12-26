@@ -272,13 +272,19 @@ impl Script<'_> {
             return Vec::new();
         };
         let mut found = Vec::new();
-        for on in self.done_ways(condition, true, &on) {
+        let mut asked = self.done_ways(condition, true, &on);
+        // "When a creature is put onto the battlefield this way": worded like an "if", but only of what was done.
+        asked.extend(self.condition(condition, &on).into_iter().filter(|on| {
+            let before = &self.words[..on.at.min(self.words.len())];
+            before.last().is_some_and(|word| word == "way")
+        }));
+        for on in asked {
             let Some(mut on) = self.lit(&on, ",") else {
                 continue;
             };
             on.doer = None;
             let silent = before.iter().try_fold(on, |on, step| {
-                step.get("Bind")?;
+                step.get("Bind").or_else(|| step.get("Let"))?;
                 Self::silent(step, &on)
             });
             if let Some(on) = silent {

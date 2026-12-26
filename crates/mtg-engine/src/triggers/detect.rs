@@ -76,6 +76,9 @@ pub(super) enum Happened {
     },
     /// A token was created, the `nth` of its controller's turn: it enters the battlefield from no zone.
     Created { object: ObjectId, nth: u32 },
+    /// A creature an effect has just put onto the battlefield joined the attack in the step after its move: it entered
+    /// attacking (CR 508.4).
+    Clread25EnteredAttacking { object: ObjectId },
     /// A creature was declared as an attacker, the `nth` time this turn for it.
     Attacked {
         attacker: ObjectId,
@@ -655,20 +658,30 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
     })
 }
 
-/// The card of a permanent that moved, as it arrives in the zone it went to.
-const fn arrived(moved: &Happened) -> Option<Happened> {
-    match moved {
-        Happened::Moved {
-            object,
-            from: Zone::Battlefield,
-            to,
-            ..
-        } if !matches!(to, Zone::Battlefield) => Some(Happened::Arrived {
-            object: *object,
-            to: *to,
-        }),
-        _ => None,
+/// The card of a permanent that moved, as it arrives in the zone it went to: each card of a merged or melded one (CR
+/// 713.8, 730.3).
+fn arrived(pre: &GameState, post: &GameState, moved: &Happened) -> Vec<Happened> {
+    let Happened::Moved {
+        object,
+        from: Zone::Battlefield,
+        to,
+        ..
+    } = *moved
+    else {
+        return Vec::new();
+    };
+    if to == Zone::Battlefield {
+        return Vec::new();
     }
+    let others = pre
+        .object(object)
+        .map_or_else(Vec::new, crate::merged::cards_apart)
+        .into_iter()
+        .filter(|card| post.object(*card).is_some_and(|card| card.zone() == to));
+    std::iter::once(object)
+        .chain(others)
+        .map(|object| Happened::Arrived { object, to })
+        .collect()
 }
 
 /// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
@@ -723,7 +736,9 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
         let start = found.len();
         let look = Look::at(pre, post, events, at);
         let moved = moved(pre, event, post);
-        found.extend(moved.as_ref().and_then(arrived));
+        if let Some(moved) = &moved {
+            found.extend(arrived(pre, post, moved));
+        }
         found.extend(moved);
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));
@@ -743,6 +758,15 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 object: token.object,
                 nth: ordinal(post, look.later, token.controller, Tally::Tokens),
             }),
+            // One that entered in this very batch is seen in the attack by its move or its creation.
+            Event::JoinedAttack { object, .. }
+                if post.object(*object).is_some_and(|joined| {
+                    post.object_tallied(joined.reference(), None, Tally::Entered) > 0
+                        && !super::clread25_enters_attacking::entered(events, *object)
+                }) =>
+            {
+                found.push(Happened::Clread25EnteredAttacking { object: *object });
+            }
             Event::AttackersDeclared { attackers, .. } => {
                 found.extend(attackers.iter().map(|(attacker, at)| Happened::Attacked {
                     attacker: *attacker,
@@ -2024,6 +2048,18 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             (entered.is_none_or(|kind| kind == ZoneKind::Battlefield)
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
+        }
+        (
+            TriggerPattern::ZoneChange {
+                what,
+                from: None,
+                to: Some(ZoneKind::Battlefield),
+            },
+            Happened::Clread25EnteredAttacking { object: joined },
+        ) if super::clread25_enters_attacking::asks(what) => {
+            let reference = object(*joined)?;
+            (scope.selects(what, reference).ok()?)
+                .then(|| cause(state, vec![Target::Object(reference)]))
         }
         (TriggerPattern::Attacks { what }, Happened::Attacked { attacker, at, .. }) => {
             let reference = object(*attacker)?;
@@ -4932,6 +4968,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: vec![TargetSpec {
                         what: Targetable::AnyTarget,
                         bounds: Bounds::default(),

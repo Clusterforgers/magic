@@ -1,4 +1,4 @@
-//! Goal: tables of small logs pin each kind of moment with its near miss: what must happen for it, whose it is, against whom, how much, by which card and from which step; a loss found one step after its hit tells of that hit once; over bot games of every table the end is always there, the stretches lie inside the replay and in order, no kind crowds out the others, the facts of the shared fold are those of a plain one, and no face-down card is named.
+//! Goal: tables of small logs pin each kind of moment with its near miss: what must happen for it, whose it is, against whom, how much, by which card and from which step; a loss found one step after its hit tells of that hit once; over bot games of every table the end is always there, the stretches lie inside the replay and in order, no kind crowds out the others, a moment weighs more by each person who reacted to it and by no press beside it, the facts of the shared fold are those of a plain one, and no face-down card is named.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -18,8 +18,9 @@ use mtg_engine::state::GameResult;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameSetup, GameState};
-use mtg_protocol::rest::{MomentKind, ReplayMoment};
-use mtg_stats::{MOST_MOMENTS, Table, cut, facts_and_moments, fold, moments};
+use mtg_protocol::chat::{ChatPerson, ChatWho};
+use mtg_protocol::rest::{MomentKind, ReplayMoment, ReplayReaction};
+use mtg_stats::{MOST_MOMENTS, Table, cut, facts_and_moments, fold, moments, moments_reacted};
 use rstest::rstest;
 
 use crate::common::games;
@@ -604,4 +605,45 @@ fn bot_games_tell_their_end_and_a_few_things_of_every_sort() {
         most = most.max(found.len());
     }
     assert!(most >= 6, "{most}");
+}
+
+#[rstest]
+#[case::nobody(&[], 0)]
+#[case::one(&[(2, 1)], 1)]
+#[case::one_again_and_again(&[(1, 1), (2, 1), (2, 1)], 1)]
+#[case::two_a_little_later(&[(2, 1), (4, 2)], 2)]
+#[case::before_it_and_long_after(&[(0, 1), (5, 2)], 0)]
+#[case::who_did_it(&[(2, 0)], 0)]
+#[case::no_more_than_three_count(&[(2, 1), (2, 2), (2, 3), (2, 4), (2, 5)], 3)]
+fn a_moment_weighs_more_by_the_people_who_reacted_to_it(
+    #[case] shown: &[(u32, usize)],
+    #[case] people: u32,
+) {
+    let board = Board::new(3, None);
+    let log = [
+        vec![turn(1, 0), board.enters(0, "Titan"), priority()],
+        board.attack(0, "Titan", 1, vec![board.hit(0, "Titan", 1, 4)]),
+        rounds(2, 6, 3),
+    ]
+    .concat();
+    let table = Table::from_setup(&board.setup).unwrap();
+    let weight = |shown: &[(u32, usize)]| {
+        let reaction = |&(step, seat): &(u32, usize)| ReplayReaction {
+            step,
+            emoji: "🔥".to_owned(),
+            by: ChatPerson {
+                who: ChatWho::Seat(p(seat)),
+                name: format!("P{seat}"),
+                sees_hands: false,
+            },
+            about: None,
+        };
+        let shown: Vec<_> = shown.iter().map(reaction).collect();
+        let found = moments_reacted(&table, &log, &shown);
+        let hit = found.iter().find(|one| one.kind == MomentKind::BigHit);
+        hit.map(|one| (one.from, one.to, one.weight)).unwrap()
+    };
+    let (from, to, plain) = weight(&[]);
+    assert_eq!((from, to), (1, 2));
+    assert_eq!(weight(shown), (from, to, plain + 12 * people));
 }

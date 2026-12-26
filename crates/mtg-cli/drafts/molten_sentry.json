@@ -16,9 +16,10 @@
                   "FlipCoin": {
                     "win": [
                       {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [
+                        "BecomeCopy": {
+                          "what": "This",
+                          "of": "This",
+                          "except": [
                             { "SetPT": { "power": 5, "toughness": 2 } },
                             { "AddKeyword": "Haste" }
                           ],
@@ -28,9 +29,10 @@
                     ],
                     "lose": [
                       {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [
+                        "BecomeCopy": {
+                          "what": "This",
+                          "of": "This",
+                          "except": [
                             { "SetPT": { "power": 2, "toughness": 5 } },
                             { "AddKeyword": "Defender" }
                           ],

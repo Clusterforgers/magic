@@ -1,0 +1,140 @@
+=== 115.7e: the targets of one spell trade places
+players 3
+bf 0 Mountain*2
+bf 1 Runeclaw Bear; Llanowar Elves; Island*2
+hand 0 Arc Trail
+hand 1 Redirect
+do
+cast Arc Trail > Runeclaw Bear | Llanowar Elves
+pass
+cast Redirect > stack:Arc Trail
+resolve
+target Llanowar Elves
+target Runeclaw Bear
+settle
+zone gy 1 Llanowar Elves; Redirect
+damaged Runeclaw Bear 1
+=== 115.7e: one target chosen for both parts is refused
+players 3
+bf 0 Mountain*2
+bf 1 Runeclaw Bear; Llanowar Elves; Island*2
+hand 0 Arc Trail
+hand 1 Redirect
+do
+cast Arc Trail > Runeclaw Bear | Llanowar Elves
+pass
+cast Redirect > stack:Arc Trail
+resolve
+target Llanowar Elves
+refuse target Llanowar Elves
+target p2
+settle
+life 2 19
+count 1 Runeclaw Bear 1
+=== 115.7e: a copy of Cone of Flame turns its three targets round
+players 4
+bf 0 Mountain*5
+bf 1 Runeclaw Bear; Hill Giant; Craw Wurm
+bf 2 Island*2
+hand 0 Cone of Flame
+hand 2 Twincast
+do
+cast Cone of Flame > Runeclaw Bear | Hill Giant | Craw Wurm
+pass
+pass
+cast Twincast > stack:Cone of Flame
+resolve
+target Hill Giant
+refuse target Hill Giant
+target Craw Wurm
+refuse target Craw Wurm
+refuse target Hill Giant
+target Runeclaw Bear
+resolve
+damaged Hill Giant 1
+damaged Craw Wurm 2
+zone gy 1 Runeclaw Bear
+settle
+count 1 Hill Giant 0
+count 1 Craw Wurm 0
+=== 115.7d: the first target of a copy moves to a new one, the second stays
+players 3
+bf 0 Mountain*2
+bf 1 Runeclaw Bear; Llanowar Elves; Island*2
+hand 0 Arc Trail
+hand 1 Twincast
+do
+cast Arc Trail > Runeclaw Bear | Llanowar Elves
+pass
+cast Twincast > stack:Arc Trail
+resolve
+target p0
+n
+resolve
+life 0 18
+count 1 Llanowar Elves 0
+settle
+count 1 Runeclaw Bear 0
+=== 115.7d: a target that is illegal already may stay, the other is changed
+players 3
+bf 0 Mountain*2; Island
+bf 1 Runeclaw Bear; Llanowar Elves; Island*3
+hand 0 Arc Trail
+hand 1 Redirect; Unsummon
+do
+cast Arc Trail > Runeclaw Bear | Llanowar Elves
+pass
+cast Redirect > stack:Arc Trail
+cast Unsummon > Runeclaw Bear
+resolve
+resolve
+n
+target p2
+settle
+life 2 19
+count 1 Llanowar Elves 1
+=== 115.7c: Spellskite takes the place of a target where the other stays legal, and none where it would be both
+players 2
+bf 0 Mountain*2
+bf 1 Runeclaw Bear; Llanowar Elves; Spellskite; Island*2
+hand 0 Arc Trail
+do
+cast Arc Trail > Runeclaw Bear | Llanowar Elves
+pass
+act Spellskite > stack:Arc Trail
+resolve
+target Llanowar Elves
+pass
+act Spellskite > stack:Arc Trail
+settle
+damaged Spellskite 1
+zone gy 1 Runeclaw Bear
+count 1 Llanowar Elves 1
+=== 115.7b: a creature that is a target already cannot be made the other
+players 2
+bf 0 Mountain*2
+bf 1 Runeclaw Bear; Spellskite; Island
+hand 0 Arc Trail
+do
+cast Arc Trail > Runeclaw Bear | Spellskite
+pass
+act Spellskite > stack:Arc Trail
+settle
+damaged Spellskite 1
+zone gy 1 Runeclaw Bear
+=== 115.7e: the player whose creatures both targets are: another player's creature moves neither alone
+players 3
+bf 0 Island*2; Swamp*2
+bf 1 Runeclaw Bear; Hill Giant
+bf 2 Craw Wurm; Memnite; Island*2
+hand 0 Barrin's Spite
+hand 2 Redirect
+do
+cast Barrin's Spite > Runeclaw Bear; Hill Giant
+pass
+pass
+cast Redirect > stack:Barrin's Spite
+resolve
+y
+refuse target Craw Wurm; Hill Giant
+target Craw Wurm; Memnite

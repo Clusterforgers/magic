@@ -1,0 +1,145 @@
+=== a Saga taken over gets its lore counter in the turn of the player who controls it
+players 3
+bf 0 Forest; Steal Enchantment !a1.0
+bf 1 History of Benalia; Forest
+do
+until 2.Main1
+settle
+on History of Benalia lore 1
+until 4.Main1
+settle
+on History of Benalia lore 2
+count 0 Knight 2
+count 1 Knight 0
+=== "for each opponent, a permanent that player controls" goes by who controls it now
+players 3
+bf 0 Plains*3
+bf 1 Grizzly Bears; Memnite
+bf 2 Craw Wurm; Control Magic !a1.0
+hand 0 Grasp of Fate
+do
+cast Grasp of Fate
+settle
+refuse target Grizzly Bears; Craw Wurm
+target Grizzly Bears; Memnite
+settle
+zone exile Grizzly Bears; Memnite
+=== two creatures of one player: the stolen one counts for the thief
+players 3
+bf 0 Island*2; Swamp*2
+bf 1 Grizzly Bears; Memnite
+bf 2 Craw Wurm; Control Magic !a1.0
+hand 0 Barrin's Spite
+do
+cast Barrin's Spite
+refuse target Grizzly Bears; Memnite
+target Grizzly Bears; Craw Wurm
+settle
+ask choose-cards 2
+=== each opponent separates the creatures they control, the stolen one with them
+players 3
+bf 0 Swamp*4
+bf 1 Grizzly Bears; Memnite
+bf 2 Craw Wurm; Control Magic !a1.0
+hand 0 Make an Example
+do
+cast Make an Example
+settle
+ask choose-cards 1
+refuse cards Grizzly Bears
+cards Memnite
+settle
+ask choose-cards 2
+cards Grizzly Bears; Craw Wurm
+settle
+ask choose-option 0
+opt 0
+ask choose-option 0
+opt 0
+settle
+zone gy 1 Memnite; Grizzly Bears
+zone gy 2 Craw Wurm; Control Magic
+=== a creature stolen for the turn may be turned on anyone but the player who attacks with it
+players 3
+bf 0 Mountain*3
+bf 1 Craw Wurm
+bf 2 Island*3
+hand 0 Act of Treason
+hand 2 Portal Mage
+do
+cast Act of Treason > Craw Wurm
+settle
+until Att
+attack Craw Wurm>2
+pass
+pass
+cast Portal Mage
+settle
+target Craw Wurm
+settle
+ask choose-option 2
+opt 1
+until Main2
+life 1 14
+life 2 20
+=== a creature stolen for the turn is sacrificed by the player who attacks with it
+players 2
+bf 0 Mountain*3
+bf 1 Goblin Grenadiers; Forest; Memnite
+hand 0 Act of Treason
+do
+cast Act of Treason > Goblin Grenadiers
+settle
+until Att
+attack Goblin Grenadiers>1
+until Blk
+block -
+settle
+target Memnite
+target Forest
+settle
+y
+settle
+zone gy 1 Goblin Grenadiers; Memnite; Forest
+=== the creature a player who left had put onto the battlefield still dies for the one who stole it
+players 3
+at 6 2 Main1
+bf 0 Swamp*5
+gy 1 Grizzly Bears
+bf 2 Island*4; Mountain
+hand 0 Beacon of Unrest
+hand 2 Control Magic; Shock
+do
+until 7.Main1
+cast Beacon of Unrest > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+until 9.Main1
+cast Control Magic > Grizzly Bears
+settle
+count 2 Grizzly Bears 1
+concede 0
+settle
+count 2 Grizzly Bears 1
+cast Shock > Grizzly Bears
+settle
+count 2 Grizzly Bears 0
+=== an Aura on a creature stolen from a player who left goes when the creature does
+players 4
+bf 0 Swamp*5
+gy 1 Grizzly Bears
+bf 2 Island*5
+hand 0 Beacon of Unrest
+hand 2 Control Magic; Unsummon
+do
+cast Beacon of Unrest > gy:Grizzly Bears
+settle
+until 3.Main1
+cast Control Magic > Grizzly Bears
+settle
+concede 0
+settle
+count 2 Grizzly Bears 1
+cast Unsummon > Grizzly Bears
+settle
+zone gy 2 Control Magic; Unsummon

@@ -65,6 +65,37 @@ pub(super) fn named(when: &Value, mut said: Vec<Said>) -> Vec<Said> {
                 said.insert(0, someone(&holder, "opponent", false));
             }
         }
+        // "Whenever one or more creatures you control deal combat damage to a player, you may sacrifice one of them".
+        "Batch" if body.get("DealsDamage").is_some() => {
+            let source = list(&body["DealsDamage"], "source");
+            let own =
+                source.contains(&json!("This")) || source.iter().any(|one| one.get("Is").is_some());
+            let known = said
+                .iter_mut()
+                .find(|one| one.now.contains(&json!("Dealer")));
+            if source.is_empty() || own {
+            } else if let Some(known) = known {
+                known.many = true;
+            } else {
+                let nouns = super::clx_abilities::nouns_of(source);
+                said.insert(
+                    0,
+                    Said {
+                        now: vec![json!("Dealer")],
+                        was: Vec::new(),
+                        nouns,
+                        many: true,
+                        player: false,
+                    },
+                );
+            }
+        }
+        "SpellCopied" if said.is_empty() => said.push(one_of(&json!("Triggering"), "spell")),
+        // "Whenever one or more -1/-1 counters are put on a creature, ... that creature".
+        "Batch" if said.is_empty() && body["CountersPut"]["each"] == json!(true) => {
+            let nouns = super::clx_abilities::nouns_of(list(&body["CountersPut"], "what"));
+            said.extend(nouns.first().map(|noun| one_of(&json!("Triggering"), noun)));
+        }
         "AnyOf" if said.is_empty() => {
             // One source of either damage: "deals damage to a player or planeswalker, ... that creature".
             let ways = when["AnyOf"].as_array().map_or(&[][..], Vec::as_slice);
@@ -83,6 +114,17 @@ pub(super) fn named(when: &Value, mut said: Vec<Said>) -> Vec<Said> {
         _ => {}
     }
     said
+}
+
+/// One object, by its name in the rules and its noun.
+fn one_of(name: &Value, noun: &str) -> Said {
+    Said {
+        now: vec![name.clone()],
+        was: Vec::new(),
+        nouns: vec![noun.to_owned()],
+        many: false,
+        player: false,
+    }
 }
 
 impl Script<'_> {

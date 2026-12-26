@@ -50,19 +50,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (rd1) A card of the opening hand in the floating panel and a row of the triggers to order take the keyboard's focus, so R reads them without a mouse (`OpeningHand.tsx`, `OrderTriggers.tsx`)
-- [ ] (rd2) A press on a relic in a pod opens its card: `custom-cards.spec.ts` finds none for Lantern of Embers, and on a phone the turn badge is cut beside the phase pill
-- [ ] (rd3) The scroll bar of a crowded hand takes the pointer as soon as the hand is drawn: `hand-pick.spec.ts` finds a card over it on a phone, and in a third of its runs at 1644x947
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
-- [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
-- [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
-- [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
-- [ ] (sp3) Who watched a game is offered the friends' next one from its end screen, once that one runs (`/api/games/{id}/again` answers players alone)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
-- [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
@@ -120,13 +110,16 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
-- [ ] (us12) What the strip says of skipped steps and of a cast ends in whole words on a phone ("Skipped Beginning of c…")
-- [ ] (us13) More than twelve targets that all stand on the table are chosen on the table: the window of pictures (`WINDOW_FROM`) covers the board they stand on
 - [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us15) The marks of a tile say what they count to a new player: readers take the graveyard's skull for poison or deaths and find no meaning in the crown, the exile sign and "+6"
-- [ ] (us16) A press beside a reveal, a die or a coin on a phone, where they cover the boards, ends them
-- [ ] (us17) `keyboard-turn.spec.ts` finds a by-hand mark in sight to judge its contrast: the first one of its table is hidden
+- [ ] (us24) On a phone a target's sentence keeps its last words: a long one ("where X is the number of Swamps you control") is cut after two lines (`PromptLayout.tsx`)
+- [ ] (us26) The forecast on a card says a counter once: "+1/+1 → 9/9 · +1 +1/+1 counter" repeats it
+- [ ] (us27) Priority with a land or a spell to play names what its buttons do: "or pass" stands over "Next: Combat" and "End turn" (`priorityText.ts`)
+- [ ] (us28) Dividing combat damage asks without the list of blockers, which the rows below show (`AssignDamage.tsx`)
+- [ ] (us29) The large picture of a pointed card leaves the other cards of a search in sight at 1400 px
+- [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
+- [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
+- [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
+- [ ] (us33) Equal triggers that wait together are answered once and resolve as one: 27 copies that enter beside 18 of their kind ask 486 times (`triggers/alike.rs`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
@@ -137,8 +130,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (st1a) One answer holds the `PlayerStats` of every circle member, in place of one request each (`docs/player-stats.md`, Wanted facts)
-- [ ] (st1b) `GameStats` answers a guest of that table by the seat's token (`docs/player-stats.md`, Wanted facts)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 

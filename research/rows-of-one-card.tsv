@@ -1,0 +1,97 @@
+kind	words	card
+ability	your opponents can't cast spells from anywhere other than their hands	drannith_magistrate
+ability	<what many> with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof	glaring_spotlight
+ability	you may sacrifice <n n> <f many> rather than pay ~ 's mana cost	hand_of_emrakul
+ability	if <rest one> would enter and it wasn't cast , exile it instead	containment_priest
+step	gain control of target creature of an opponent 's choice they control	evangelize
+step	copy the next <g+=Spell single> you cast this turn when you cast it . you may choose new targets for the copy	tzaangor_shaman
+ability	if enchanted land would be destroyed , instead sacrifice ~ and that land gains <k kw> until end of turn	crackling_emergence
+step	<p do discard> cards equal to the damage	jagged_poppet
+step	~ deals damage to <o obj> equal to the total number of instant and sorcery cards you own in exile and in your graveyard	beacon_bolt
+event	a <rest single> an opponent owns enters the battlefield under your control	brainstealer_dragon
+event	a <g single> is sacrificed or destroyed	jaws_relentless_predator
+step	until your next turn , <g many> can't attack you	chronomantic_escape
+event	<rest one> attacks a player alone	jiang_yanggu_alone
+ability	if enchanted land would be destroyed , instead sacrifice ~ and that land gains <k kw> until end of turn	harmonious_emergence
+event	<p who> casts a spell other than the first spell they cast each turn or copies a spell	curse_of_shaken_faith
+cond	you control <n n> or more <q kinds> with the same name as one another	mechanized_production
+step	each player exiles all <q kind> cards from their graveyard , then sacrifices all <q kinds> they control , then puts all cards they exiled this way onto the battlefield	living_end
+ability	your opponents and <g many> with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof	kaya_bane_of_the_dead
+step	destroy all <q kinds> except for ~ . those <q kinds> can't be regenerated	mageta_the_lion
+ability	the " legend rule " doesn't apply	mirror_gallery
+ability	prevent all damage that would be dealt to ~ by <a kind> creatures	argothian_pixies
+event	a <rest single> enters , if you didn't cast it from your hand	chainer_nightmare_adept
+ability	mayhem	oscorp_industries
+ability	<m mana> : put ~ from your hand onto the battlefield	talon_gates_of_madara
+ability	~ can't block <c kind> creatures with <s stat> <n fig> or greater	orcish_veteran
+event	a <rest single> attacks a player alone	yuriko_blade_of_the_mighty
+event	a <q kind> you control with <a kw> or <b kw> is dealt damage	sonic_the_hedgehog
+step	each player exiles all <q kind> cards from their graveyard , then sacrifices all <q kinds> they control , then puts all cards they exiled this way onto the battlefield	scrap_mastery
+step	each player secretly votes for <a named> or <b named> , then those votes are revealed . you draw cards equal to the number of <a named> votes . then choose an opponent at random . ~ deals <n n> damage to that player for each <b named> vote	truth_or_consequences
+ability	~ escapes with <e quote>	skyway_robber
+step	create <n name> , a legendary <a pt b> <c kind> <x kind> <y kind> creature token with <k kw> and " whenever <n name> attacks , <e steps> "	falcon_winged_wonder
+step	another target player creates a <a pt b> colorless <k kind> artifact creature token with <e quote>	cybernetica_datasmith
+step	target opponent reveals their hand	blood_oath
+step	target player reveals their hand	brain_pry
+step	exile up to one <q kind> card from among them<x known> and put the rest on the bottom of your library in a random order . you may cast the exiled card without paying its mana cost	the_key_to_the_vault
+step	<w who> sacrifices that many <g many> of their choice	by_invitation_only
+step	you may cast the copies<x known>	zethi_arcane_blademaster
+cond	<x obj> entered under your control	hallowed_respite
+cond	<x obj> entered under your control	phelia_exuberant_shepherd
+each	<n n> counters removed this way	sage_of_hours
+step	<p do attach> ~ to a land of their choice	kudzu
+step	<p who> can't activate abilities that aren't mana abilities	abeyance
+ability	if <q one> is tapped for mana , it produces colorless mana instead of any other type	ritual_of_subdual
+step	until end of turn , if a player taps <q one> for mana , it produces colorless mana instead of any other type	pale_moon
+ability	<o obj> is every creature type	mistform_ultimus
+ability	equip <m mana> . this ability costs <k mana> less to activate if <c cond>	crown_of_gondor
+ability	{x} , {t} : <e steps> . x is the number of cards in an opponent 's hand	bargaining_table
+step	<w do lose> <n n> times x life	debt_to_the_deathless
+ability	if you would draw a card while <c cond> , skip that draw instead	living_conundrum
+ability	if you would draw a card while <c cond> , draw <n n> cards instead	phial_of_galadriel
+step	clash with an opponent . if you win , <a steps> . otherwise , <b steps>	pulling_teeth
+ability	if <g one> would die , return it to its owner 's hand instead	necromancers_magemark
+ability	as long as <c cond> , your opponents can't cast spells during your turn	conquerors_flail
+object	target <k kind> card in a graveyard or <k kind> on the battlefield	daretti_ingenious_iconoclast
+step	choose <o obj> . create <n n> tokens that are copies of it	daretti_ingenious_iconoclast
+step	destroy <a obj> and <b obj> . they can't be regenerated	plague_spores
+ability	if <c cond> , ~ costs {x} less to cast , where x is the difference	shadow_of_mortality
+step	<o obj> gains landwalk of the chosen type <d time>	illusionary_presence
+step	if target spell has only one target and that target is <q one> , change that spell 's target to another creature	meddle
+ability	enchanted land loses all land types and abilities and has <a quote> and <b quote>	lithoform_blight
+cond	<n n> or more cards left your graveyard this turn or if you've sacrificed a <t kind> this turn	bonecache_overseer
+step	any opponent may have you put that card<b known> into your hand	distant_memories
+ability	if <q cond> , ~ enters with <n n> <c ctr> counters and a <k ctr> counter on it	dust_animus
+step	<this obj> deals that much damage to you <k name>	non_human_cannonball
+step	you may cast the exiled card<e known> without paying its mana cost	the_key_to_the_vault
+step	<p do reveal> their hand , you choose <n n> cards from it , then that player discards those cards	gruesome_discovery
+step	<w do sacrifice> half the creatures they control of their choice , rounded up	vonas_hunger
+step	put <q+=Card one> revealed this way<t known> into your hand and the rest into your graveyard	glint_raker
+amount	the greatest <s stat> among creatures sacrificed this way<x known>	shadowgrange_archfiend
+ability	cast ~ only if you've cast another <c kind> spell this turn	talaras_battalion
+step	if it doesn't have suspend , it gains suspend	jhoira_of_the_ghitu
+step	copy that spell . the copy targets that token<b known>	frontline_heroism
+step	search <p its> library for x cards , where x is <n amt> , and exile them	neverending_torment
+step	search <p its> library for up to x cards , where x is <n amt> , and exile them	nightmare_incursion
+step	<o obj> can't be blocked by creatures with greater power this combat	tadeas_juniper_ascendant
+step	each opponent discards a card . for each opponent who can't , you draw a card	aclazotz_deepest_betrayal_temple_of_the_dead
+each	<c sym> <c sym> spent to cast it	clay_champion
+step	~ deals <n n> damage to each opponent . each player dealt damage this way gets an emblem with <a quote>	chandra_fire_of_kaladesh_chandra_roaring_flame
+step	you may look at it for as long as it remains exiled<x known>	gusthas_scepter
+step	exile that many cards from the top of your library<x known>	chandra_legacy_of_fire
+step	<t obj> assigns combat damage equal to its toughness rather than its power this turn	plagon_lord_of_the_beach
+step	exile ~ . return ~ to the battlefield under its owner 's control at the beginning of the next end step	saltskitter
+step	you may <a steps> . if you don't , <b steps>	synth_eradicator
+step	it gains <k kw> until end of turn<t known>	ms_bumbleflower
+step	<t obj> blocks that wolf this combat if able	tolsimir_midnights_light
+step	you may play x additional lands this turn	nahiris_lithoforming
+step	you may play it without paying its mana cost for as long as it remains exiled<x known>	spelljack
+step	you may cast that card without paying its mana cost for as long as it remains exiled<x known>	kheru_spellsnatcher
+step	add <a sym> <b sym> . spend this mana only to cast <k kind> spells and unlock doors	smoky_lounge_misty_salon
+ability	as long as <c cond> , you may activate [her|his|their|its] loyalty abilities any time you could cast an instant	the_wandering_emperor
+step	search <t its> library for <q+=Card one> . you may cast that card without paying its mana cost	knowledge_exploitation
+each	other <q single> that entered the battlefield under your control this turn	geralf_the_fleshwright
+cond	<a+=Card one> or <b+=Card one> is exiled this way<x known>	check_for_traps
+cond	<n n> or more cards were returned to your hand this way<m known>	long_rest
+ability	enchanted permanent is a colorless <f name> artifact with <a quote> and loses all other card types and abilities	sugar_coat
+step	choose a number	void

@@ -122,6 +122,7 @@ fn events(pre: &GameState, acts: &[Act]) -> Vec<Event> {
             Token(seat) => Event::TokenCreated(TokenCreated {
                 object: ObjectId(next + u64::try_from(n).unwrap()),
                 copy_of: None,
+                back_up: false,
                 controller: player(seat),
                 name: "Treasure".into(),
                 tapped: false,

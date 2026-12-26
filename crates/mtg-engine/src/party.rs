@@ -45,6 +45,7 @@ pub(crate) fn size(masks: &[u8]) -> u32 {
 #[cfg(test)]
 mod tests {
     //! Goal: the party is the most roles distinct creatures can fill, each creature filling one: none for no roles, one creature fills one role however many it has, a creature with every role (a changeling) fills any gap, and an assignment that gives a many-role creature the wrong role does not lose a member.
+    use mtg_core::card::CardType;
     use rstest::rstest;
 
     use super::*;
@@ -54,6 +55,13 @@ mod tests {
     const WARRIOR: u8 = 4;
     const WIZARD: u8 = 8;
     const ALL: u8 = 15;
+
+    fn creature() -> Characteristics {
+        Characteristics {
+            types: [CardType::Creature].into_iter().collect(),
+            ..Characteristics::empty()
+        }
+    }
 
     #[rstest]
     #[case::nobody(&[], 0)]
@@ -83,21 +91,21 @@ mod tests {
     #[case::wizard("Wizard", WIZARD)]
     #[case::elf("Elf", 0)]
     fn a_creature_type_is_its_role(#[case] subtype: &str, #[case] expected: u8) {
-        let mut chars = Characteristics::empty();
+        let mut chars = creature();
         chars.subtypes.push(Subtype(subtype.to_owned()));
         assert_eq!(roles(&chars, &[]), expected);
     }
 
     #[test]
     fn a_changeling_has_every_role() {
-        let mut chars = Characteristics::empty();
+        let mut chars = creature();
         chars.all_creature_types = true;
         assert_eq!(roles(&chars, &[]), ALL);
     }
 
     #[test]
     fn a_printed_role_an_effect_replaced_is_lost() {
-        let mut chars = Characteristics::empty();
+        let mut chars = creature();
         chars.creature_types_set = true;
         assert_eq!(roles(&chars, &[Subtype("Cleric".to_owned())]), 0);
     }

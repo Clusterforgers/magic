@@ -4,6 +4,7 @@ mod bot_block_tax;
 mod brain_abilities;
 mod brain_aim;
 mod brain_clock;
+mod brain_fleeting;
 mod brain_heuristics;
 mod brain_loops;
 mod brain_matches;

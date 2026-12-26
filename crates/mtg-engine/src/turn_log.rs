@@ -86,6 +86,20 @@ impl GameState {
         });
     }
 
+    /// Records the activation of an ability that uses the stack, with its source as it was before the costs were paid: a
+    /// card that exiled itself from a graveyard was activated there (CR 602.2b, 608.2h).
+    pub(crate) fn clread25_record_activated(&mut self, put: &crate::abilities::PutOnStack) {
+        let before = self.tallies.records.len();
+        let event = TallyEvent::Activated;
+        self.record(event, Some(put.controller), (put.source.id, None), 1);
+        let moved = |record: &&mut Record| {
+            (record.shot.as_ref()).is_some_and(|shot| shot.counter != put.snapshot.counter)
+        };
+        if let Some(record) = self.tallies.records.get_mut(before).filter(moved) {
+            record.shot = Some(put.snapshot.clone());
+        }
+    }
+
     /// Records the activation of a mana ability like that of any other ability (CR 605.1a), except of a land that is
     /// nothing else: no card counts those, and a turn has many.
     pub(crate) fn cle2_record_mana_ability(&mut self, player: PlayerId, source: ObjectId) {
@@ -178,8 +192,10 @@ pub(crate) const fn is_record(event: TallyEvent) -> bool {
 }
 
 impl Scope<'_> {
-    /// Whether the object did the event this turn (this combat), for the players `by` names and to what `to` names. Of
-    /// damage `combat` asks for combat damage, in any combat of the turn.
+    /// Whether the object did the event this turn (this combat), for the players `by` names and to what `to` names; what
+    /// `to` describes by a selector is judged as it was then, so a creature the damage destroyed still counts. Of damage
+    /// `combat` asks for combat damage, in any combat of the turn. An event of the snapshot log (cast, entered,
+    /// sacrificed) names nothing it was done to and no combat.
     pub(crate) fn did_this_turn(
         &self,
         event: TallyEvent,
@@ -188,8 +204,26 @@ impl Scope<'_> {
         object: ObjectRef,
     ) -> bool {
         let players = by.map(|who| self.players(who).unwrap_or_default());
-        let to = to.map(|what| self.refs(what).unwrap_or_default());
+        let described = match to {
+            Some(Ref::Each(selector)) => Some(selector),
+            _ => None,
+        };
+        let to = to
+            .filter(|_| described.is_none())
+            .map(|what| self.refs(what).unwrap_or_default());
         let log = &self.state.tallies;
+        if to.is_none() && described.is_none() && !combat {
+            let logged = log.logged.iter().any(|(kind, player, shot)| {
+                *kind == event
+                    && shot.reference() == object
+                    && players
+                        .as_ref()
+                        .is_none_or(|players| players.contains(player))
+            });
+            if logged {
+                return true;
+            }
+        }
         let damage = event == TallyEvent::Damaged;
         let from = if combat && !damage {
             log.combat_from
@@ -210,7 +244,21 @@ impl Scope<'_> {
                     && to
                         .as_ref()
                         .is_none_or(|to| record.other.is_some_and(|other| to.contains(&other)))
+                    && described.is_none_or(|kind| {
+                        record
+                            .other_shot
+                            .as_ref()
+                            .is_some_and(|shot| self.clread26_was(kind, shot))
+                    })
             })
+    }
+
+    /// Whether the selector takes the object as it was when the snapshot was taken.
+    fn clread26_was(&self, selector: &Selector, shot: &Snapshot) -> bool {
+        let mut one = self.clone();
+        one.as_was = true;
+        one.snapshots.insert(0, shot);
+        one.selects(selector, shot.reference()).unwrap_or(false)
     }
 
     /// The different sources that dealt damage this turn while one of the players controlled them, each object once; a
@@ -494,12 +542,10 @@ impl Scope<'_> {
             .filter(|record| record.event == TallyEvent::Damaged && record.subject == Some(object))
             .filter(|record| matches!(record.other, Some(Target::Object(_))))
             .any(|record| {
-                record.other_shot.as_ref().is_some_and(|shot| {
-                    let mut one = self.clone();
-                    one.as_was = true;
-                    one.snapshots.insert(0, shot);
-                    one.selects(to, shot.reference()).unwrap_or(false)
-                })
+                record
+                    .other_shot
+                    .as_ref()
+                    .is_some_and(|shot| self.clread26_was(to, shot))
             })
     }
 }

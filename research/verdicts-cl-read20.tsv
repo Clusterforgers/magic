@@ -84,7 +84,7 @@ number	slug	verdict	fault	fixed
 3725	harness_infinity	right		
 3726	runed_halo	right		
 3727	batroc_the_leaper	right		
-3729	word_of_command	wrong	the card is played without the mana of its player	clx5
+3729	word_of_command	wrong	the card is played without the mana of its player	fixed
 3730	celestial_judgment	right		
 3733	breaking_point	right		
 3738	ashayas_enduring_bond	right		

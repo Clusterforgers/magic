@@ -303,7 +303,11 @@ spells: unknown,
 /**
  * With `spells`, the permanents whose abilities it is also for.
  */
-abilities: unknown, } } | { "RevealTop": Array<PlayerId> } | { "RevealHand": Array<PlayerId> } | { "R119PlaysRevealed": Array<ObjectRef> } | { "ControlSearches": Array<PlayerId> } | { "ExileFound": Array<PlayerId> } | { "NoMaxHandSize": Array<PlayerId> } | { "LoyaltyTwice": Array<PlayerId> } | { "P158LoyaltyTwiceThis": ObjectRef } | { "R6600LoyaltyOnceMore": Array<PlayerId> } | { "R6600AdaptsFresh": Array<ObjectRef> } | { "R6603LoyaltyAgain": { 
+abilities: unknown, 
+/**
+ * Only for the abilities the permanents have of other objects.
+ */
+given?: boolean, } } | { "RevealTop": Array<PlayerId> } | { "RevealHand": Array<PlayerId> } | { "R119PlaysRevealed": Array<ObjectRef> } | { "ControlSearches": Array<PlayerId> } | { "ExileFound": Array<PlayerId> } | { "NoMaxHandSize": Array<PlayerId> } | { "LoyaltyTwice": Array<PlayerId> } | { "P158LoyaltyTwiceThis": ObjectRef } | { "R6600LoyaltyOnceMore": Array<PlayerId> } | { "R6600AdaptsFresh": Array<ObjectRef> } | { "R6603LoyaltyAgain": { 
 /**
  * The planeswalker.
  */
@@ -632,15 +636,7 @@ who: Array<PlayerId>,
 /**
  * The ventures each turn.
  */
-per_turn: number, } } | { "DevotionIncreased": { 
-/**
- * Whose devotion.
- */
-who: Array<PlayerId>, 
-/**
- * By how much.
- */
-by: number, } } | { "Cant": { 
+per_turn: number, } } | { "Cant": { 
 /**
  * The players and objects it is about.
  */

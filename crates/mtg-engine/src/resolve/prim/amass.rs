@@ -198,6 +198,7 @@ fn create(cx: &Cx<'_>, subtype: &Subtype, players: &[PlayerId]) -> Run {
         events.push(Event::TokenCreated(TokenCreated {
             object,
             copy_of: None,
+            back_up: false,
             controller: *player,
             name: definition.name.clone(),
             tapped: false,

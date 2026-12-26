@@ -19,6 +19,9 @@ const GIVEN: &str = "given";
 /// What stands for a "may" among what the last sentence did.
 const MAY: &str = "may";
 
+/// What stands for a choice that may take none: what "then you" does comes in any case.
+pub(super) const NONE: &str = "none";
+
 /// The most steps the other writers are asked to word as one.
 const RUN: usize = 5;
 
@@ -85,12 +88,13 @@ impl Script<'_> {
         let mut rows: Vec<Vec<Place>> = vec![Vec::new(); effects.len() + 1];
         rows[0].push(place.clone());
         self.ended(place.at, effects.first());
-        for at in 0..effects.len() {
+        'walk: for at in 0..effects.len() {
             let mut here = std::mem::take(&mut rows[at]);
             Self::few(&mut here);
             for place in here {
+                // Out of work: what was read to the end already still counts.
                 if !self.work() {
-                    return Vec::new();
+                    break 'walk;
                 }
                 if let Some(on) = Self::silent(&effects[at], &place) {
                     rows[at + 1].push(on);
@@ -132,14 +136,18 @@ impl Script<'_> {
         let (kind, body) = entry(effect)?;
         let mut on = place.clone();
         match kind {
-            "Bind" if body.get("adds") == Some(&json!(true)) => Self::gathered(body, on),
+            "Bind" if body.get("adds") == Some(&json!(true)) => {
+                Self::gathered(body, on).map(|on| super::czf_frames::note_part(body, on))
+            }
             "Bind" => {
                 if body.as_object()?.len() != 2 {
                     return None;
                 }
                 let what = plain(&body["what"]);
                 let name = json!({ "Bound": body.get("as")? });
-                let index = on.find(what, false)?;
+                let Some(index) = on.find(what, false) else {
+                    return super::czf_frames::held_group(body, place);
+                };
                 let owner = on.owners.iter().find(|(known, _)| known == what).cloned();
                 on.said[index].now.push(name.clone());
                 Some(on.owned(&name, owner.as_ref().map(|(_, owner)| owner)))
@@ -205,6 +213,16 @@ impl Script<'_> {
         found
     }
 
+    /// The place a new sentence begins at behind a quote, which holds the period of the sentence it ends.
+    fn behind_quote(&self, mut on: Place) -> Option<Place> {
+        let quoted = on.at > 0 && self.words.get(on.at - 1).is_some_and(|word| word == "\"");
+        on.doer = None;
+        on.closed = false;
+        on.have = false;
+        on.did.clear();
+        quoted.then_some(on)
+    }
+
     /// The places [`Script::joints`] finds without a label in front of the next sentence.
     fn sentences(&self, next: &Value, place: &Place) -> Vec<Place> {
         if place.fresh {
@@ -212,17 +230,20 @@ impl Script<'_> {
         }
         let mut found = Vec::new();
         let inside = place.inner.as_ref().is_none_or(|known| {
-            place
-                .said
-                .iter()
-                .flat_map(|said| &said.now)
-                .chain(place.said.iter().flat_map(|said| &said.was))
-                // A target and the card are there whether or not the choice was taken.
-                .filter(|name| name.get("Bound").is_some())
-                .any(|name| !known.contains(name) && mentions(next, name))
+            super::czf_frames::shuffles_searched(next, known, place)
+                || place
+                    .said
+                    .iter()
+                    .flat_map(|said| &said.now)
+                    .chain(place.said.iter().flat_map(|said| &said.was))
+                    // A target and the card are there whether or not the choice was taken.
+                    .filter(|name| name.get("Bound").is_some())
+                    .any(|name| !known.contains(name) && mentions(next, name))
         });
         // "If you search your library this way, shuffle" is about the search of the step before.
-        let searched = next["If"]["condition"].get("Searched").is_some();
+        let asked = &next["If"]["condition"];
+        // "If you do" is about the step before, which was inside.
+        let searched = asked.get("Searched").is_some() || Self::did(asked, place) == Some(true);
         if inside || searched {
             for on in self.settled(place) {
                 for words in [".", ". then", ". then ,"] {
@@ -231,8 +252,10 @@ impl Script<'_> {
                         on.closed = false;
                         on.have = false;
                         // What "if you do" asks about is the sentence just before.
+                        let refused = on.did.iter().any(|did| did == NONE);
                         if self.lit(&on, "if").is_none()
                             && self.lit(&on, "when").is_none()
+                            && !(refused && self.lit(&on, "otherwise").is_some())
                             && !self.that_many_next(&on)
                         {
                             on.did.clear();
@@ -240,6 +263,7 @@ impl Script<'_> {
                         found.push(on);
                     }
                 }
+                found.extend(self.behind_quote(on));
             }
         }
         // "Otherwise, put it into your hand": the step asks whether the card still lies where it was before.
@@ -271,6 +295,13 @@ impl Script<'_> {
                     });
                 }
             }
+        }
+        if place.closed && place.did.iter().any(|did| did == NONE) {
+            // "You may put a card from among them onto the battlefield, then you put the rest on the bottom".
+            found.extend(
+                self.lit(place, ", then")
+                    .filter(|on| self.lit(on, "you").is_some()),
+            );
         }
         if place.closed && Self::skips(next) {
             // "... at the beginning of the next end step and you skip your next draw step": it names its own doer.
@@ -325,6 +356,7 @@ impl Script<'_> {
             }
             return found;
         }
+        found.extend(self.once_more(effects, place));
         // "You may put a creature card from your hand onto the battlefield": the choice may take none.
         let maybe = place.owed.iter().any(|owed| {
             !owed.may
@@ -342,6 +374,7 @@ impl Script<'_> {
                 for (count, mut on) in self.run(effects, &on) {
                     on.closed = true;
                     on.have = false;
+                    on.did.push(NONE.to_owned());
                     found.push((count, on));
                 }
             }
@@ -349,10 +382,23 @@ impl Script<'_> {
         let one = match kind {
             "If" => {
                 let mut found = self.if_step(body, place);
+                if list(body, "otherwise").is_empty() {
+                    // Nothing was named either where the condition did not hold.
+                    let steps = list(body, "then");
+                    for on in &mut found {
+                        on.did = super::czf_frames::last_names(steps, on);
+                    }
+                }
+                if let Some(turned) = Self::turned(body) {
+                    found.extend(self.if_step(&turned, place));
+                }
                 if let Some(same) = Self::of_its_kind(body, place) {
                     found.extend(self.if_step(&same, place));
                 }
                 found.extend(self.if_you_cant(body, place));
+                if let Some(way) = super::czf_frames::one_or_other(body) {
+                    found.extend(self.may_or(body.get("condition"), way, place));
+                }
                 found.extend(self.hurt_creature(body, place));
                 found.extend(self.exiles_discarded(&effects[0], place));
                 found
@@ -366,11 +412,16 @@ impl Script<'_> {
                 }
                 found
             }
-            "Either" => self.one_way(body, place),
+            "Either" => {
+                let mut found = self.one_way(body, place);
+                found.extend(self.may_or(None, body, place));
+                found
+            }
             "May" => self.may_step(body, place),
             "Pay" => {
                 let mut found = self.pay_step(&effects[0], body, place);
                 found.extend(self.unless(body, place));
+                found.extend(self.unless_and(body, place));
                 found.extend(self.offered(body, place));
                 found
             }
@@ -492,6 +543,10 @@ impl Script<'_> {
                 found.extend(self.copy_of_every(body, place));
                 found.extend(self.cle3_enters_with(body, place));
                 found.extend(self.token_then_has(body, place));
+                if found.is_empty() {
+                    let made = self.token_by_parts(body, place).into_iter();
+                    found.extend(made.map(|on| Self::told(&effects[..1], on)));
+                }
                 found
             }
             "DealDamage" => {
@@ -593,6 +648,7 @@ impl Script<'_> {
         found.extend(self.both_do(effects, place));
         found.extend(self.either_zone(effects, place));
         found.extend(self.exile_chosen(effects, place));
+        found.extend(self.chooses_and(effects, place));
         found.extend(self.more_kept_instead(effects, place));
         found.extend(self.one_and_or_one(effects, place));
         found.extend(self.next_spell_for_less(effects, place));
@@ -611,6 +667,7 @@ impl Script<'_> {
         found.extend(self.that_much(&raw[0], place).into_iter().map(|on| (1, on)));
         for (count, on) in &mut found {
             *on = Self::noted(&raw[..*count], place, on.clone());
+            super::czf_frames::note_searched(&raw[..*count], on);
             // Whoever worded it, a joint would leave open what the "if" or "may" covers.
             on.closed |= super::czd_joints::open(raw, *count);
         }
@@ -1163,7 +1220,13 @@ impl Script<'_> {
                 continue;
             };
             if kind == "If" {
-                place.did.clear();
+                // "Sacrifice it if it has five or more counters on it. When you do, ...".
+                let did = match list(body, "otherwise") {
+                    [] => list(body, "then").last().and_then(entry),
+                    _ => None,
+                };
+                let did = did.and_then(|(_, body)| body.get("as")?.as_str());
+                place.did = did.map(str::to_owned).into_iter().collect();
                 continue;
             }
             super::czc_done::note_move(kind, body, &mut place);
@@ -1467,7 +1530,7 @@ impl Script<'_> {
     }
 
     /// The names known here.
-    fn known(place: &Place) -> Vec<Value> {
+    pub(super) fn known(place: &Place) -> Vec<Value> {
         place
             .said
             .iter()
@@ -1487,7 +1550,12 @@ impl Script<'_> {
     }
 
     /// The places after steps another holds, with the names known before where a new sentence is outside.
-    fn held(&self, effects: &[Value], place: &Place, inner: Option<Vec<Value>>) -> Vec<Place> {
+    pub(super) fn held(
+        &self,
+        effects: &[Value],
+        place: &Place,
+        inner: Option<Vec<Value>>,
+    ) -> Vec<Place> {
         let mut start = place.clone();
         start.fresh = true;
         start.closed = false;
@@ -1604,6 +1672,9 @@ impl Script<'_> {
         ) else {
             return Vec::new();
         };
+        if Self::elsewhere(condition, place) {
+            return Vec::new();
+        }
         // "Search your graveyard and library for ..., then shuffle": the library was searched in any case.
         if *condition == json!({ "Searched": { "zone": "Library" } })
             && otherwise.is_empty()
@@ -1613,7 +1684,9 @@ impl Script<'_> {
             return self.inside(then, place);
         }
         // Without the object its steps do nothing, so that it is there goes unsaid.
-        if otherwise.is_empty() && Self::needs_it(condition, then) {
+        let idle = super::czf_frames::idle(condition, then)
+            || super::czf_frames::required(condition, self.targets);
+        if otherwise.is_empty() && (idle || Self::needs_it(condition, then)) {
             return self.inside(then, place);
         }
         if otherwise.is_empty()
@@ -1669,10 +1742,16 @@ impl Script<'_> {
                 .iter()
                 .filter(|words| !(theirs && words.contains(" you ")));
             starts.extend(all.filter_map(|words| self.lit(place, words)));
-            if !yes && place.closed {
+            if !yes {
                 let mut old = place.clone();
-                old.said.clone_from(&place.before);
+                if place.closed || !place.before.is_empty() {
+                    old.said.clone_from(&place.before);
+                }
                 starts.extend(self.not_put(&old));
+                // After a choice that took none: "you may put it onto the battlefield. Otherwise, ...".
+                if place.did.iter().any(|did| did == NONE) {
+                    starts.extend(self.lit(&old, "otherwise ,"));
+                }
             }
         }
         let mut found = Vec::new();
@@ -1680,7 +1759,7 @@ impl Script<'_> {
             found.extend(self.when_done(then, place));
         }
         for on in starts {
-            for on in self.inside(then, &on) {
+            for on in self.after_done(condition, then, place, &on) {
                 if otherwise.is_empty() {
                     found.push(on);
                     continue;
@@ -1693,10 +1772,17 @@ impl Script<'_> {
                             found.extend(self.inside(otherwise, &other));
                         }
                     }
+                    for other in self.other_said(condition, &settled) {
+                        let other = other.other_case(&place.said);
+                        found.extend(self.inside(otherwise, &other));
+                    }
                 }
             }
         }
         if !place.closed {
+            if otherwise.is_empty() {
+                found.extend(self.if_then_more(condition, then, place));
+            }
             for on in self.inside(then, place) {
                 let mut ends = self.asked_after(condition, place, &on);
                 if otherwise.is_empty() {
@@ -1710,6 +1796,10 @@ impl Script<'_> {
                     continue;
                 }
                 for on in ends {
+                    for other in self.other_said(condition, &on) {
+                        let other = other.other_case(&place.said);
+                        found.extend(self.inside(otherwise, &other));
+                    }
                     if let Some(mut other) = self.lit(&on, ". otherwise ,") {
                         other.doer = None;
                         let other = other.other_case(&place.said);
@@ -1731,6 +1821,10 @@ impl Script<'_> {
             for mut on in self.inside(list(body, "effects"), &on) {
                 on.have = place.have;
                 on.did.push(MAY.to_owned());
+                let steps = list(body, "effects");
+                if steps.len() == 1 {
+                    on.did.extend(super::czf_frames::last_names(steps, &on));
+                }
                 found.push(on);
             }
         }
@@ -1883,7 +1977,18 @@ impl Script<'_> {
     }
 
     /// A `DelayedTrigger`.
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
     fn later_step(&self, step: &Value, body: &Value, place: &Place) -> Vec<Place> {
+        // "Whenever" waits for every such event; what triggers once is said with "when" or "at".
+        let every = ["", "until end of turn ,", "until your next turn ,"];
+        if body.get("once") != Some(&json!(false))
+            && every.iter().any(|ahead| {
+                self.lit(place, ahead)
+                    .is_some_and(|on| self.lit(&on, "whenever").is_some())
+            })
+        {
+            return Vec::new();
+        }
         let mut frame = step.clone();
         frame["DelayedTrigger"]["effects"] = stand_in();
         if let Some(fields) = frame["DelayedTrigger"].as_object_mut() {
@@ -1908,9 +2013,14 @@ impl Script<'_> {
             }
             self.reflexive(&inner, &on)
         };
-        let found = self.around(&frame, place, &steps);
+        let mut found = self.around(&frame, place, &steps);
+        if let Some((condition, then)) = Self::later_if(body) {
+            let ends = self.around(&frame, place, &|on| self.inside(then, on));
+            let ends = ends.iter().filter_map(|on| self.lit(on, "if"));
+            found.extend(ends.flat_map(|on| self.condition(condition, &on)));
+        }
+        found.extend(self.later_split(&frame, body, place));
         // "Exile those tokens when ~ leaves the battlefield".
-        let mut found = found;
         if found.is_empty()
             && Self::fields(body, &["when", "effects"]).is_some()
             && self.lit(place, "when").is_none()
@@ -1933,6 +2043,7 @@ impl Script<'_> {
                 }
             }
         }
+        found.extend(self.later_event(body, place, &steps));
         let turn = body.get("this_turn") == Some(&json!(true));
         let known = ["when", "this_turn", "once", "until", "targets", "effects"];
         let turn = match body.get("until") {
@@ -2037,15 +2148,16 @@ impl Script<'_> {
                     }
                 }
             }
-            if let Some(index) = place.find(plain(over), false)
-                && place.said[index].many
-            {
-                for words in [
+            if let Some(index) = place.find(plain(place.still(over).unwrap_or(over)), false) {
+                let many = place.said[index].many;
+                let several = [
                     "of them ,",
                     "of those cards ,",
                     "of those creatures ,",
                     "card exiled this way ,",
-                ] {
+                    "card ,",
+                ];
+                for words in several.iter().filter(|_| many) {
                     if let Some(mut on) = self.lit(&on, words) {
                         on.doer = None;
                         let nouns = place.said[index].nouns.clone();

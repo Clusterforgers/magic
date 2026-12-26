@@ -143,6 +143,7 @@ pub(super) fn rmt7_any_player_texts(
         limit,
         by: Activators::Anyone,
         from,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -156,6 +157,7 @@ pub(super) fn rmt7_any_player_texts(
         limit: *limit,
         by: Activators::Controller,
         from: *from,
+        uncopiable: false,
         targets: targets.clone(),
         effects: effects.clone(),
     };

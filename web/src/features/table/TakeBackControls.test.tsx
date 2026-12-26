@@ -46,9 +46,9 @@ afterEach(() => {
 
 describe('the Take back button', () => {
   it.each([
-    [offerOf('Cast', 'Shock'), 'Take back casting Shock'],
-    [offerOf('Activation', 'Prodigal Sorcerer'), 'Take back activating Prodigal Sorcerer'],
-    [offerOf('Land', 'Forest'), 'Take back playing Forest'],
+    [offerOf('Cast', 'Shock'), 'Take back Shock'],
+    [offerOf('Activation', 'Prodigal Sorcerer'), 'Take back ability'],
+    [offerOf('Land', 'Forest'), 'Take back Forest'],
   ])('names what it undoes and sends TakeBack once', async (offer, words) => {
     const { takeBack, dock, user } = renderTakeBack({ takeBackOffer: offer })
     await user.click(within(dock()).getByRole('button', { name: words }))
@@ -69,7 +69,7 @@ describe('the Take back button', () => {
       takeBackOffer: offerOf('Cast', 'Shock'),
       status: 'reconnecting',
     })
-    const button = screen.getByRole('button', { name: 'Take back casting Shock' })
+    const button = screen.getByRole('button', { name: 'Take back Shock' })
     expect(button).toBeDisabled()
     await user.click(button)
     expect(takeBack).not.toHaveBeenCalled()

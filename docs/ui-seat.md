@@ -58,6 +58,7 @@ A pod in a column takes the column's height, top to bottom in one order: name, l
 - **Several attackers on a low pod** are one badge with their number, so the name keeps its letters.
 - **Nothing is half**: a text is whole, a word shortened on purpose, cut with "…" where its title has the whole, or a count that opens the rest. A figure is never cut.
 - **Nothing moves**: the parts follow from the column's height and the number of cards, never from a figure (`cornerFit.ts`, `planPod`; `rowFit.ts`).
+- **Zones have names.** The graveyard, the exile and the command zone stand as "Grave 5", "Exile 2" and "Cmdr 1", the tax as "Tax +4" (`ZoneMark`). Only a tile's row takes a sign in place of the word, and only where the word has no room: a gravestone, a card that leaves, a crown. The hand, the library and the clock keep their signs, which readers name. A row's end says "+3 more" where the word hides no chip, else "+3".
 - **While the player can be picked** (a target, an attack), a press on the counts or a card line picks the player, so the middle of a pod always does. A card that can be picked itself, the graveyard's word and "+N" keep their own press.
 - One scale: 8 px at the edge, 4 px between parts, 28 px lines (36 px under a finger), 20 px for a card in the list (44 px). Marks are drawn 32 px high to a finger with a press area of 44 px, moved up or down where the next row or the hand lies close (`--hit-shift`); in a phone's window under 640 px the graveyard's chip stands in the row of figures, so the name row holds no button. The pod is the only frame; the lists have none.
 
@@ -73,6 +74,15 @@ Four layouts were built over the same scene and shown to readers who saw one pic
 | D: counts, then graveyard cards, then "In exile"            | 7 8 3 9 3 5                  | the reason of the playable card was missing |
 
 D is built, with the reason added. No reader found what stops the life gain without a press, or read a damage chip as damage taken: a press on either says it in a sentence. One reader for each picture is weak evidence for the size of a difference.
+
+Three forms of the zone marks were shown blind over the same scenes (a low pod, four seats, a phone), two readers each; the numbers are their confidence from 1 to 10 in the right meaning, "wrong" stands where they named another.
+
+| Mark             | Signs (skull, ban, crown) | Clearer signs (gravestone, leaving card) | Words |
+| ---------------- | ------------------------- | ---------------------------------------- | ----- |
+| Graveyard        | wrong (deaths)            | 7, 7                                     | 9, 9  |
+| Exile            | wrong or none             | 4, 7                                     | 9, 9  |
+| Commander tax    | 3, 4                      | 3, 4                                     | 8, 8  |
+| "+3" / "+3 more" | 3, 4                      | 3, 6                                     | 8, 9  |
 
 ## Wrong now
 

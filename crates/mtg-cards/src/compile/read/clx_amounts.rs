@@ -292,6 +292,7 @@ impl Script<'_> {
             })
             .collect();
         found.extend(plain_keyword(keyword));
+        found.extend(super::czc_words::texts("kw", keyword));
         found.extend(self.its_colors(keyword));
         found.sort();
         found.dedup();
@@ -719,18 +720,21 @@ pub(super) fn moved(amount: &Value) -> Option<&str> {
     everywhere(amount.get("Count")?)?.get("Bound")?.as_str()
 }
 
+/// The quality of lying in any zone.
+pub(super) fn any_zone() -> Value {
+    json!({ "AnyOf": [
+        { "In": "Battlefield" }, { "In": "Hand" }, { "In": "Library" },
+        { "In": "Graveyard" }, { "In": "Exile" }, { "In": "Stack" }
+    ] })
+}
+
 /// The name of the cards a selector takes wherever they are by now.
 fn everywhere(sel: &Value) -> Option<&Value> {
     let sel = sel.as_array()?;
     let [one, zones] = sel.as_slice() else {
         return None;
     };
-    let everywhere = json!({ "AnyOf": [
-        { "In": "Battlefield" }, { "In": "Hand" }, { "In": "Library" },
-        { "In": "Graveyard" }, { "In": "Exile" }, { "In": "Stack" }
-    ] });
-    let all = *zones == everywhere;
-    all.then_some(one.get("Is")?)
+    (*zones == any_zone()).then_some(one.get("Is")?)
 }
 
 /// "It isn't a creature or Vehicle": what an object is none of, when `sel` only says what it is not.

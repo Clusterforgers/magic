@@ -56,7 +56,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
       <span
         aria-hidden="true"
         data-slot="phase-countdown-short"
-        className="hidden min-w-0 truncate @min-[3.75rem]:inline @min-[8rem]:hidden"
+        className="hidden min-w-0 truncate @min-[4.1rem]:inline @min-[8rem]:hidden"
       >
         {countdown.short}
       </span>
@@ -72,7 +72,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
         </span>
       )}
       {/* Words that do not fill the pill keep to its left, as before; the icon alone stands in its middle. */}
-      <span aria-hidden="true" className="hidden grow @min-[3.75rem]:block" />
+      <span aria-hidden="true" className="hidden grow @min-[4.1rem]:block" />
     </button>
   )
 }

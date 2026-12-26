@@ -1,0 +1,496 @@
+wording	drafts_before	drafts_left	examples_left
+Triggered (effect May)	45	34	ach_hans_run agency_outfitter crucias_titan_of_the_waves
+Triggered (effect If)	46	31	black_widow_super_spy borborygmos_and_fblthp celestial_convergence
+Spell (effect If)	32	28	aangs_journey back_for_seconds baleful_mastery
+Spell (effect RepeatEach)	26	24	blaze_of_glory decoy_gambit divergent_transformations
+Triggered (effect RepeatEach)	25	24	borderland_explorer conundrum_sphinx descent_into_madness
+Triggered (effect Pay)	17	14	breeches_the_blastmaker demonic_hordes elesh_norn_the_argent_etchings
+Spell (effect DelayedTrigger)	11	11	battle_cry fatal_fissure gaze_of_pain
+Activated (effect If)	8	8	evra_halcyon_witness goblin_welder helm_of_kaldra
+Triggered (effect DelayedTrigger)	8	8	conduit_of_storms_conduit_of_emrakul depthshaker_titan glass_asp
+Activated (effect DelayedTrigger)	7	6	aphelia_viper_whisperer giant_slug magus_lucea_kane
+Spell (effect Pay)	7	6	dragons_approach rhystic_lightning rune_snag
+Spell (effect RepeatWhile)	7	6	another_round attempted_murder exponential_growth
+Spell (effect Together)	7	6	bakis_curse global_ruin graceful_takedown
+Triggered (effect May; effect If)	7	6	iname_life_aspect next_of_kin shadow_kin
+Triggered	6	5	arahbo_roar_of_the_world clive_ifrits_dominant_ifrit_warden_of_inferno firemane_angel
+Spell (effect OneOf)	4	4	abstract_performance endless_detour rite_of_ruin
+Spell (effect RepeatEach; effect Move)	4	4	dichotomancy doubling_chant moonlight_bargain
+Spell (effect RepeatEach; effect Sacrifice)	4	4	killing_wave stick_together tragic_arrogance
+Triggered (effect Bind; effect DelayedTrigger)	4	4	basalt_golem grave_betrayal lifeline
+Triggered (effect Either)	4	4	experimental_lab_staff_room gabriel_angelfire immard_the_stormcleaver
+Spell (effect Either)	4	3	abundant_harvest petals_of_insight zimones_hypothesis
+Spell (effect Let; effect If)	4	3	drain_life flood_of_tears unravel
+Triggered (effect CreateToken; effect DelayedTrigger)	4	3	echoing_assault gemini_engine sauron_the_necromancer
+reads back as other text	4	3	alpine_houndmaster dark_supplicant skophos_maze_warden
+Activated (cost, timing, condition or limit)	3	3	derevi_empyrial_tactician rocket_launcher ruthless_technomancer
+AltCast (the combination or its shape)	3	3	baleful_mastery fervent_mastery verdant_mastery
+Loyalty (effect If)	3	3	chandra_pyromaster garruk_veiled_butcher tamiyo_inquisitive_student_tamiyo_seasoned_scholar
+Replacement (when Enters, by WithCounters)	3	3	nine_lives_familiar ral_monsoon_mage_ral_leyline_prodigy venser_visionary_traveler
+Spell (effect Exile; effect RepeatEach)	3	3	chaos_mutation chaotic_transformation oversimplify
+Spell (effect Search; effect If)	3	3	caravan_vigil the_five_doctors verdant_mastery
+Static (modification AddKeyword)	3	3	ashling_the_limitless ezio_auditore_da_firenze mirror_golem
+Triggered (trigger AnyOf)	3	3	ashling_rekindled_ashling_rimebound prized_amalgam shadow_of_the_goblin
+Triggered (trigger ZoneChange; effect If)	3	3	guardian_project plane_merge_elf the_ghoul_gunslinger
+Triggered (effect RepeatWhile)	5	2	delina_wild_mage tyrant_of_discord
+Activated (effect May)	3	2	livio_oathsworn_sentinel urianger_augurelt
+Spell (effect ChooseValue; effect If)	3	2	aether_gust localized_destruction
+Triggered (effect Choose; effect Move; effect Move; effect If)	3	2	gilgamesh_master_at_arms nael_avizoa_aeronaut
+Triggered (effect If; effect If)	3	2	auratouched_mage birthing_ritual
+Triggered (effect Together)	3	2	terastodon volatile_arsonist_dire_strain_anarchist
+Activated (effect Choose; effect Move; effect If; effect If)	2	2	currency_converter shifty_doppelganger
+Activated (effect DelayedTrigger; effect DelayedTrigger)	2	2	giant_oyster phantasmal_mount
+Activated (effect If; effect If; effect If; effect If; effect If)	2	2	excavator sarpadian_empires_vol_vii
+Activated (effect OneOf)	2	2	tainted_specter walking_sponge
+Activated (effect RepeatEach)	2	2	living_inferno wojek_apothecary
+Activated (effect RepeatWhile)	2	2	aetherflux_conduit crooked_scales
+Activated (effect Rule; effect DelayedTrigger)	2	2	havengul_lich whippoorwill
+Replacement (when Enters, by AsEnters)	2	2	shapeshifter sigardas_splendor
+Spell (effect Choose; effect If)	2	2	flaming_gambit spry_and_mighty
+Spell (effect Choose; effect If; effect If; effect Move)	2	2	planar_genesis turntimber_symbiosis_turntimber_serpentine_wood
+Spell (effect Choose; effect Remember; effect Remember; effect RepeatWhile; effect Move)	2	2	forgotten_lore shrouded_lore
+Spell (effect ChooseValue; effect Either)	2	2	choice_of_damnations turnabout
+Spell (effect If; effect If; effect If)	2	2	invoke_despair multiple_choice
+Spell (effect May)	2	2	absorb_identity extrapolate_the_impossible
+Spell (effect RepeatEach; effect Destroy)	2	2	grenzos_rebuttal harsh_mercy
+Spell (effect RepeatEach; effect Discard; effect RepeatEach; effect Sacrifice)	2	2	fraying_omnipotence pox_plague
+Spell (effect RepeatEach; effect Move; effect Move)	2	2	aetherspouts over_the_top
+Spell (effect RepeatEach; effect RepeatEach)	2	2	largepox wave_of_vitriol
+Static (modification SetPT)	2	2	saheelis_lattice_mastercraft_raptor shapeshifter
+Triggered (effect Bind; effect Counter; effect If)	2	2	green_slime tishanas_tidebinder
+Triggered (effect Choose; effect ChooseValue; effect If)	2	2	master_of_predicaments the_seventh_doctor
+Triggered (effect Choose; effect Reveal; effect If; effect If)	2	2	phyrexian_dreadnought yennett_cryptic_sovereign
+Triggered (effect ChooseValue; effect Pay)	2	2	vizkopa_confessor well_of_lost_dreams
+Triggered (effect Discard; effect If)	2	2	rowdy_crew seasoned_cryomancer
+Triggered (effect Draw)	2	2	bandits_talent bladecoil_serpent
+Triggered (effect Exile; effect If)	2	2	flameskull hofri_ghostforge
+Triggered (effect PutCounters)	2	2	aetherflux_conduit kathril_aspect_warper
+Triggered (effect Reveal; effect Move; effect If)	2	2	caustic_bronco lost_in_the_woods
+Triggered (effect Rule)	2	2	cherished_hatchling the_legend_of_yangchen_avatar_yangchen
+Triggered (trigger AnyOf with limit OncePerTurnDone; effect May)	2	2	carpet_of_flowers planetarium_of_wan_shi_tong
+Triggered (trigger Batch)	2	2	auntie_ool_cursewretch extraordinary_journey
+Triggered (trigger DealsDamage)	2	2	jayas_phoenix risona_asari_commander
+Triggered (trigger SpellCast)	2	2	thought_prison vile_redeemer
+Triggered (trigger StepBegins with condition Compare left:Count+op+right)	2	2	arahbo_roar_of_the_world firemane_angel
+you apply this clause by hand	2	2	hamza_might_of_the_yathan liara_of_the_flaming_fist
+Activated (effect ChooseAtRandom; effect Reveal; effect If)	2	1	planeswalkers_mischief
+Activated (effect CreateToken; effect Continuous; effect DelayedTrigger)	2	1	echo_chamber
+Spell (effect Choose; effect Reveal; effect If; effect Move)	2	1	thunderous_debut
+Spell (effect If; effect If)	2	1	finale_of_revelation
+Spell (effect May; effect If)	2	1	clash_of_elements
+Spell (effect RepeatEach; effect Exile)	2	1	grave_consequences
+Spell (effect Search; effect Move; effect If)	2	1	anchor_to_reality
+Triggered (effect Let; effect If)	2	1	chaos_moon
+Triggered (effect OneOf)	2	1	emberwilde_djinn
+Triggered (effects PutCounters then Pay)	2	1	primordial_ooze
+Activated (cost, timing, condition or limit; effect Bind; effect Rule; effect DelayedTrigger)	1	1	maddening_imp
+Activated (cost, timing, condition or limit; effect DelayedTrigger)	1	1	dwarven_sea_clan
+Activated (cost, timing, condition or limit; effect DelayedTrigger; effect DelayedTrigger)	1	1	acidic_dagger
+Activated (cost, timing, condition or limit; effect JoinAttack)	1	1	zareth_san_the_trickster
+Activated (cost, timing, condition or limit; effect OneOf)	1	1	radiant_lotus
+Activated (cost, timing, condition or limit; effect Search; effect Move)	1	1	say_its_name
+Activated (effect Bind; effect Counter; effect If)	1	1	ouphe_vandals
+Activated (effect Bind; effect CreateToken; effect DelayedTrigger)	1	1	mechtitan_core
+Activated (effect Bind; effect DelayedTrigger)	1	1	goblin_kites
+Activated (effect Bind; effect Move; effect DelayedTrigger)	1	1	lodestone_bauble
+Activated (effect CastFromZone; effect If)	1	1	strago_and_relm
+Activated (effect Choose; effect DelayedTrigger)	1	1	oracle_en_vec
+Activated (effect Choose; effect ExileHidden)	1	1	jacob_hauken_inspector_haukens_insight
+Activated (effect ChooseValue; effect ChooseValue; effect May)	1	1	liars_pendulum
+Activated (effect ChooseValue; effect ChooseValue; effect Reveal; effect If)	1	1	scrying_glass
+Activated (effect ChooseValue; effect Continuous; effect Bind; effect DelayedTrigger)	1	1	barbarian_guides
+Activated (effect ChooseValue; effect If)	1	1	aether_refinery
+Activated (effect CreateToken; effect RepeatEach)	1	1	splintering_wind
+Activated (effect DelayedTrigger; effect Rule; effect Shield)	1	1	runesword
+Activated (effect Discard; effect Draw; effect Choose; effect Choose; effect Choose; effect Together)	1	1	queen_kayla_bin_kroog
+Activated (effect Discard; effect If)	1	1	leonardo_da_vinci
+Activated (effect Either)	1	1	eladamri_korvecdal
+Activated (effect ExchangeControl; effect If)	1	1	gauntlets_of_chaos
+Activated (effect Exile; effect DelayedTrigger)	1	1	noctis_heir_apparent
+Activated (effect Exile; effect If; effect If)	1	1	chaos_harlequin
+Activated (effect ExileHidden; effect Rule; effect DelayedTrigger; effect DelayedTrigger)	1	1	apple_of_eden_isu_relic
+Activated (effect If; effect Move)	1	1	jace_vryns_prodigy_jace_telepath_unbound
+Activated (effect Let; effect MoveCounters; effect Let; effect If)	1	1	black_panther_wakandan_king
+Activated (effect Let; effect RollDice; effect If)	1	1	the_deck_of_many_things
+Activated (effect Move)	1	1	livio_oathsworn_sentinel
+Activated (effect Move; effect Continuous; effect Goad; effect DelayedTrigger)	1	1	the_beamtown_bullies
+Activated (effect Move; effect If)	1	1	cellar_door
+Activated (effect Pay)	1	1	arcums_whistle
+Activated (effect R406TurnUpExiled)	1	1	pyxis_of_pandemonium
+Activated (effect RepeatEach; effect Destroy)	1	1	raiding_party
+Activated (effect RepeatEach; effect P160CastWithin)	1	1	wand_of_wonder
+Activated (effect RepeatWhile; effect If)	1	1	helm_of_obedience
+Activated (effect Reveal; effect Choose; effect If; effect Move; effect Move)	1	1	smelting_vat
+Activated (effect Reveal; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	1	impromptu_raid
+Activated (effect RevealUntil; effect Move; effect If; effect If)	1	1	goblin_charbelcher
+Activated (effect Rule)	1	1	memory_vessel
+Activated (effect Rule; effect Rule)	1	1	urianger_augurelt
+Activated (effect Search; effect Exile; effect RepeatEach)	1	1	evolving_door
+Activated (effect Search; effect Exile; effect Rule; effect DelayedTrigger)	1	1	grinning_totem
+Activated (effect Tap; effect RepeatEach; effect DivideDamage)	1	1	master_of_the_wild_hunt
+Activated (effect Together)	1	1	moratorium_stone
+Activated (effect Together; effect DelayedTrigger)	1	1	flickerform
+AdditionalCost (the combination or its shape)	1	1	winters_chill
+As an additional cost to cast ~, sacrifice a creature.	1	1	lethal_throwdown
+At the beginning of combat on your turn, create a token that's a copy of target noncreature artifact you control, except its name is Mishra's Warform and it's a 4/4 artifact creature Construct in addition to its other types. Until end of turn, it gains haste. Then sacrifice that token at the beginning of the next end step.	1	1	mishra_eminent_one
+At the beginning of combat on your turn, you may pay {E}{E}{E}. When you do, create a token that's a copy of target permanent you control, except it's a 5/5 artifact creature in addition to its other types and it has haste. At the beginning of the next end step. Sacrifice that token.	1	1	saheeli_radiant_creator
+At the beginning of your upkeep, if ~ has five or more charge counters on it, remove all charge counters from it and create X 3/1 red Elemental creature tokens with haste and exile those tokens at the beginning of the next end step.	1	1	lightning_coils
+At the beginning of your upkeep, you may look at the top card of target opponent's library. You may put that card on the bottom of their library.	1	1	precognition
+CastOnly (the combination or its shape)	1	1	sirens_call
+CostModifier (applies_to Type+ControlledBy, activating Any; condition Compare left:Tally+op+right)	1	1	tezzeret_betrayer_of_flesh
+Create four 4/4 red Devil creature tokens with haste and "When this token dies, create a Treasure token." At the beginning of the next end step, sacrifice the tokens.	1	1	diabolical_salvation
+Destroy target creature or planeswalker. If the returned creature was a modified permanent, draw a card.	1	1	lethal_throwdown
+Exile target creature if that creature's controller has 3 or more poison counters. Choose it. Exile it if the mana value of that creature is 3 or less.	1	1	anoint_with_affliction
+I — You incubate 2 and incubate 2 and incubate 2 and you incubate 2 and incubate 2 and transform all Incubator tokens you control.	1	1	elesh_norn_the_argent_etchings
+III — Destroy each other nonartifact, non-Phyrexian, nonland permanent, then exile ~ and return that card to the battlefield under your control.	1	1	elesh_norn_the_argent_etchings
+If at least three black mana was spent to cast this spell, mill four cards. Then you may return a creature card from your graveyard to the battlefield with an additional +1/+1 counter on it.	1	1	cauldrons_gift
+If one or more counters would be put on a creature, Spacecraft, or Planet you control, twice that many of those counters are put on that permanent instead.	1	1	loading_zone
+If this spell was bargained, target land you control becomes a 3/3 Elemental creature with haste in addition to its other types and search your library for a basic land card, reveal that land, put that land into your hand, then shuffle.	1	1	brave_the_wilds
+If this spell was kicked, create a 6/6 red Dragon creature token with flying. For each opponent, ~ deals X damage to up to one target creature that player controls, then x is the greatest power among creatures you control.	1	1	mega_flare
+If this spell wasn't kicked, exile target creature with mana value 3 or less and its controller gains life equal to the mana value of that permanent. Then if this spell was kicked, exile target creature and its controller also gains life equal to its mana value.	1	1	expel_the_unworthy
+Keyword	1	1	hela_mistress_of_darkness_dark_tutor
+Keyword (the keyword reader does not read this line)	1	1	throne_of_the_grim_captain_the_grim_captain
+Loyalty (effect AddMana; effect DealDamage)	1	1	chandra_dressed_to_kill
+Loyalty (effect Bind; effect DelayedTrigger)	1	1	angrath_the_flame_chained
+Loyalty (effect Choose; effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone; effect CopyCard; effect CastFromZone)	1	1	chandra_pyromaster
+Loyalty (effect Choose; effect Move)	1	1	nissa_of_shadowed_boughs
+Loyalty (effect ChooseValue; effect Pay)	1	1	karn_living_legacy
+Loyalty (effect Discard; effect RepeatEach)	1	1	garruk_veiled_butcher
+Loyalty (effect Either)	1	1	kaya_ghost_assassin
+Loyalty (effect If; effect If)	1	1	tevesh_szat_doom_of_fools
+Loyalty (effect Move)	1	1	tevesh_szat_doom_of_fools
+Loyalty (effect RepeatEach; effect P160CastWithin)	1	1	jace_architect_of_thought
+Loyalty (effect Reveal; effect Choose; effect Choose; effect May; effect If)	1	1	jace_architect_of_thought
+Loyalty (effect RevealUntil; effect Move; effect Move)	1	1	lukka_coppercoat_outcast
+Loyalty (effect Rule)	1	1	lukka_coppercoat_outcast
+Loyalty (effect Rule; effect CreateEmblem)	1	1	chandra_dressed_to_kill
+Loyalty (effect Rule; effect Shield)	1	1	jace_vryns_prodigy_jace_telepath_unbound
+Loyalty (effect Search; effect Exile; effect Rule)	1	1	chandra_heart_of_fire
+OpeningReveal (the combination or its shape)	1	1	chancellor_of_the_annex
+Prevent all combat damage that would be dealt this turn by nonred or turn by noncreature permanents if the gift was promised and otherwise, prevent all combat damage that would be dealt this turn.	1	1	undergrowth
+Prevent all combat damage that would be dealt this turn. If your life total is 5 or less, tap all attacking creatures, then attacking creatures don't untap during their controllers' next untap steps.	1	1	clinging_mists
+Replacement (when CountersPut, by Instead)	1	1	melira_the_living_cure
+Replacement (when CountersPut, by Multiply)	1	1	aether_refinery
+Replacement (when Draw, by Prevent)	1	1	possessed_portal
+Replacement (when TokenCreation, by Instead)	1	1	fishers_talent
+Replacement (when ZoneChange, by Instead)	1	1	darigaaz_reincarnated
+Return target card from your graveyard to your hand. If you return a nonland permanent this way, ~ deals X damage to any target, where X is the mana value of that creature. Exile ~.	1	1	vengeful_rebirth
+Return target creature card from your graveyard to the battlefield. If {G} was spent to cast this spell, instead put that card onto the battlefield with a +1/+1 counter on it.	1	1	vigor_mortis
+Rule (rule Cant action+who:Each)	1	1	worms_of_the_earth
+Rule (rule MayCast what)	1	1	banon_the_returners_leader
+Sacrifice another creature: Create a number of Blood tokens equal to the sacrificed creature's toughness if the sacrificed enchantment is an Angel card and otherwise, create a Blood token.	1	1	shilgengar_sire_of_famine
+Scry 3 if you cast this spell during your main phase. Then draw three cards.	1	1	precognitive_perception
+Search your library for a basic land card, reveal it, put it into your hand, then shuffle, then then if this spell was cast using teamwork, instead search your library for a creature or land card, reveal it, put it into your hand and shuffle.	1	1	analyze_the_pollen
+Search your library for up to two basic Forest cards, reveal them, put them into your hand, then shuffle, then then if you control a Nissa planeswalker, instead search your library for three land cards, reveal them, put them into your hand and shuffle.	1	1	nissas_triumph
+Spell	1	1	mind_grind
+Spell (effect BidLife; effect LoseLife; effect If)	1	1	mages_contest
+Spell (effect Bind)	1	1	arcane_denial
+Spell (effect Bind; effect Bind; effect DelayedTrigger; effect Exile)	1	1	rescue_from_the_underworld
+Spell (effect Bind; effect DelayedTrigger)	1	1	triton_tactics
+Spell (effect Bind; effect Move; effect DelayedTrigger)	1	1	push_the_limit
+Spell (effect Bind; effect Move; effect RepeatEach; effect Move; effect Move; effect Move)	1	1	warp_world
+Spell (effect Bind; effect Move; effect RepeatEach; effect RepeatEach)	1	1	guff_rewrites_history
+Spell (effect Bind; effect RepeatEach)	1	1	ezuris_predation
+Spell (effect Bind; effect RepeatEach; effect Untap)	1	1	scrambleverse
+Spell (effect Bind; effect Reveal; effect Choose; effect Exile; effect If)	1	1	specters_shriek
+Spell (effect Bind; effect RollDice)	1	1	danse_macabre
+Spell (effect Bind; effect Rule; effect DelayedTrigger)	1	1	sirens_call
+Spell (effect Bind; effect Sacrifice; effect If)	1	1	reweave
+Spell (effect CastFromZone; effect CastFromZone; effect Shield; effect If)	1	1	finale_of_promise
+Spell (effect Choose; effect Choose; effect If)	1	1	sculpted_sunburst
+Spell (effect Choose; effect Exile; effect Move; effect Rule; effect DelayedTrigger)	1	1	feral_encounter
+Spell (effect Choose; effect Move; effect If)	1	1	cache_grab
+Spell (effect Choose; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	1	wake_to_slaughter
+Spell (effect Choose; effect Move; effect Move; effect If)	1	1	viviens_invocation
+Spell (effect Choose; effect Move; effect Move; effect If; effect If)	1	1	expand_the_sphere
+Spell (effect Choose; effect Move; effect RepeatEach; effect Move; effect RepeatEach)	1	1	tempt_with_immortality
+Spell (effect Choose; effect Remember; effect RepeatEach; effect Destroy)	1	1	fortunate_few
+Spell (effect Choose; effect RepeatEach; effect Choose; effect Choose; effect Move; effect Choose; effect Move)	1	1	infernal_offering
+Spell (effect Choose; effect RepeatEach; effect Move)	1	1	clarion_ultimatum
+Spell (effect Choose; effect SeparatePiles; effect RepeatEach)	1	1	brilliant_ultimatum
+Spell (effect ChooseValue; effect Bind; effect Reveal; effect Discard; effect If)	1	1	brain_pry
+Spell (effect ChooseValue; effect ChooseValue; effect Reveal; effect If)	1	1	mindblaze
+Spell (effect ChooseValue; effect RemoveCounters; effect RepeatEach; effect If)	1	1	wheel_of_potential
+Spell (effect ChooseValue; effect RepeatWhile; effect If)	1	1	squees_revenge
+Spell (effect ChooseValue; effect RevealUntil; effect If)	1	1	tunnel_vision
+Spell (effect Continuous; effect Fight; effect If)	1	1	rhinos_rampage
+Spell (effect Discard; effect AddMana; effect Draw; effect If)	1	1	path_of_the_pyromancer
+Spell (effect Draw)	1	1	spell_contortion
+Spell (effect Draw; effect If)	1	1	mind_spiral
+Spell (effect Draw; effect May; effect May; effect TimeTravel)	1	1	the_wedding_of_river_song
+Spell (effect Exile; effect DelayedTrigger)	1	1	dimensional_breach
+Spell (effect Exile; effect If)	1	1	desecrate_reality
+Spell (effect Exile; effect May)	1	1	settle_the_wreckage
+Spell (effect Exile; effect RepeatWhile)	1	1	thieves_auction
+Spell (effect ExileHidden; effect Bind; effect Let; effect DelayedTrigger)	1	1	suppress
+Spell (effect ExileHidden; effect Rule; effect DelayedTrigger)	1	1	three_wishes
+Spell (effect ExileTop; effect ExileTop; effect Either; effect OneOf)	1	1	hostile_negotiations
+Spell (effect ExileTop; effect If)	1	1	audacious_swap
+Spell (effect ExtraTurn; effect RepeatEach)	1	1	expropriate
+Spell (effect Fight; effect May)	1	1	barroom_brawl
+Spell (effect Forget; effect RepeatEach; effect Move)	1	1	rejoin_the_fight
+Spell (effect If; effect Choose; effect Move)	1	1	travel_through_caradhras
+Spell (effect If; effect Exile)	1	1	deliver_unto_evil
+Spell (effect If; effect GainLife)	1	1	cosmic_rebirth
+Spell (effect If; effect Sacrifice)	1	1	mythos_of_snapdax
+Spell (effect If; effect Search; effect Move)	1	1	fervent_mastery
+Spell (effect Let; effect DelayedTrigger)	1	1	song_of_blood
+Spell (effect Let; effect Let; effect CastFromZone; effect Performed; effect If)	1	1	hit_the_mother_lode
+Spell (effect Let; effect Move; effect If)	1	1	jailbreak
+Spell (effect Let; effect RepeatEach)	1	1	tales_of_the_ancestors
+Spell (effect LookAtTop)	1	1	visions
+Spell (effect LookAtTop; effect Choose; effect Move; effect Manifest; effect Either)	1	1	write_into_being
+Spell (effect LookAtTop; effect Exile; effect Choose; effect Move; effect Continuous; effect DelayedTrigger)	1	1	anzrags_rampage
+Spell (effect LookAtTop; effect RepeatWhile; effect LookAtTop; effect Move)	1	1	lim_duls_vault
+Spell (effect LookAtTop; effect Reveal; effect Choose; effect Choose; effect If; effect Move)	1	1	green_suns_twilight
+Spell (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	1	stomping_slabs
+Spell (effect LookAtTop; effect Reveal; effect OneOf)	1	1	covenant_of_minds
+Spell (effect Move; effect If; effect Exile)	1	1	once_and_future
+Spell (effect Move; effect Let; effect DelayedTrigger)	1	1	the_eagles_are_coming
+Spell (effect Move; effect Move; effect If)	1	1	yunas_whistle
+Spell (effect Move; effect RepeatEach)	1	1	collision_of_realms
+Spell (effect P160CastWithin; effect RepeatEach)	1	1	invoke_calamity
+Spell (effect PutCounters; effect If)	1	1	systems_override
+Spell (effect PutCounters; effect RepeatEach)	1	1	nissas_judgment
+Spell (effect Reflexive; effect RepeatEach)	1	1	explosion_of_riches
+Spell (effect RepeatEach; effect Destroy; effect Forget)	1	1	celestial_judgment
+Spell (effect RepeatEach; effect Destroy; effect Tap)	1	1	bend_or_break
+Spell (effect RepeatEach; effect Discard; effect Draw; effect DealDamage)	1	1	snort
+Spell (effect RepeatEach; effect Exile; effect If)	1	1	olorins_searing_light
+Spell (effect RepeatEach; effect Let; effect If)	1	1	disorienting_choice
+Spell (effect RepeatEach; effect Move; effect Continuous)	1	1	ghouls_night_out
+Spell (effect RepeatEach; effect Move; effect RepeatEach)	1	1	indomitable_creativity
+Spell (effect RepeatEach; effect RepeatEach; effect RepeatEach; effect RepeatEach)	1	1	pox
+Spell (effect RepeatEach; effect Reveal; effect Move)	1	1	stronghold_gambit
+Spell (effect RepeatEach; effect Rule)	1	1	soulfire_eruption
+Spell (effect RepeatWhile; effect CreateToken)	1	1	rally_the_horde
+Spell (effect RepeatWhile; effect If)	1	1	dance_with_calamity
+Spell (effect RepeatWhile; effect P160CastWithin)	1	1	improvisation_capstone
+Spell (effect RepeatWhile; effect PutCounters)	1	1	valgavoths_onslaught
+Spell (effect RepeatWhile; effect Together)	1	1	plague_of_vermin
+Spell (effect Reveal; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Choose; effect Exile; effect Move; effect If; effect Move)	1	1	portent_of_calamity
+Spell (effect Reveal; effect Choose; effect Exile; effect RepeatEach)	1	1	reap_intellect
+Spell (effect Reveal; effect Choose; effect Exile; effect Rule; effect DelayedTrigger)	1	1	psychic_theft
+Spell (effect Reveal; effect Discard; effect If)	1	1	binding_negotiation
+Spell (effect Reveal; effect Forget; effect RepeatEach; effect Move; effect Move)	1	1	manifold_insights
+Spell (effect Reveal; effect If; effect If; effect If)	1	1	unexpected_results
+Spell (effect Reveal; effect May)	1	1	reversal_of_fortune
+Spell (effect Reveal; effect RepeatEach)	1	1	sirocco
+Spell (effect Reveal; effect RepeatEach; effect Exile)	1	1	sword_point_diplomacy
+Spell (effect Reveal; effect RepeatWhile; effect Move; effect Move)	1	1	struggle_for_sanity
+Spell (effect Reveal; effect Reveal; effect Choose; effect Move; effect If)	1	1	psychotic_episode
+Spell (effect Rule)	1	1	vines_of_vastwood
+Spell (effect Rule; effect DelayedTrigger)	1	1	mnemonic_betrayal
+Spell (effect Rule; effect Rule)	1	1	veil_of_summer
+Spell (effect Search; effect Exile; effect Choose; effect Choose; effect If; effect Move; effect P160CastWithin)	1	1	emergent_ultimatum
+Spell (effect Search; effect ExileHidden; effect If)	1	1	beseech_the_mirror
+Spell (effect Search; effect Move)	1	1	nissas_encouragement
+Spell (effect Search; effect Move; effect If; effect Shuffle)	1	1	tithe
+Spell (effect Search; effect Move; effect Search; effect Move)	1	1	journey_for_the_elixir
+Spell (effect Shield; effect DelayedTrigger)	1	1	heroic_sacrifice
+Spell (effect Together; effect CreateToken)	1	1	spiteful_repossession
+Static	1	1	mirror_golem
+Static (modification CantAttack; modification CantBlock)	1	1	sab_sunen_luxa_embodied
+Surveil 1, then you draw a card and lose 1 life. Then if a nonland permanent left the battlefield this turn or a spell was warped this turn, draw an additional card.	1	1	hymn_of_the_faller
+Target creature you control gets +2/+2 if you control a creature with power 4 or greater until end of turn. Then then that creature fights target creature you don't control.	1	1	savage_punch
+The next creature spell you cast this turn can be cast as though it had flash. The next creature spell you cast this turn can't be countered. When you next cast a creature spell this turn, it enters with an additional +1/+1 counter on that creature.	1	1	savage_summoning
+Triggered (effect AddMana)	1	1	goblin
+Triggered (effect Bind; effect Attach; effect If)	1	1	thorin_mountain_king
+Triggered (effect Bind; effect If)	1	1	ib_halfheart_goblin_tactician
+Triggered (effect Bind; effect Reveal; effect If)	1	1	gandalf_westward_voyager
+Triggered (effect Choose; effect DelayedTrigger)	1	1	faramir_prince_of_ithilien
+Triggered (effect Choose; effect Either)	1	1	the_night_of_the_doctor
+Triggered (effect Choose; effect Exile; effect DelayedTrigger)	1	1	yorion_sky_nomad
+Triggered (effect Choose; effect Exile; effect If)	1	1	specter_of_mortality
+Triggered (effect Choose; effect If; effect DealDamage)	1	1	curse_of_the_pierced_heart
+Triggered (effect Choose; effect Pay)	1	1	feather_radiant_arbiter
+Triggered (effect Choose; effect RepeatEach)	1	1	aetherborn_marauder
+Triggered (effect Choose; effect RepeatEach; effect DelayedTrigger; effect Shield)	1	1	storm_herald
+Triggered (effect Choose; effect Reveal; effect If)	1	1	fishers_talent
+Triggered (effect Choose; effect Reveal; effect If; effect If; effect Move)	1	1	whiskervale_forerunner
+Triggered (effect ChooseAtRandom; effect Choose; effect If)	1	1	vial_smasher_the_fierce
+Triggered (effect ChooseAtRandom; effect Exile; effect If)	1	1	rona_herald_of_invasion_rona_tolarian_obliterator
+Triggered (effect ChooseAtRandom; effect Exile; effect Rule; effect DelayedTrigger)	1	1	elkin_lair
+Triggered (effect ChooseAtRandom; effect If)	1	1	zaffai_thunder_conductor
+Triggered (effect ChooseValue; effect FlipCoin; effect Draw; effect RepeatWhile; effect If)	1	1	yusri_fortunes_flame
+Triggered (effect ChooseValue; effect If; effect If; effect If)	1	1	fatespinner
+Triggered (effect ChooseValue; effect If; effect If; effect If; effect If)	1	1	teferis_realm
+Triggered (effect ChooseValue; effect If; effect If; effect If; effect If; effect If)	1	1	hall_of_gemstone
+Triggered (effect ChooseValue; effect Let; effect If)	1	1	territorial_aetherkite
+Triggered (effect Continuous; effect DelayedTrigger)	1	1	captain_howler_sea_scourge
+Triggered (effect Continuous; effect DelayedTrigger; effect Shield)	1	1	moira_and_teshar
+Triggered (effect Continuous; effect If)	1	1	bladecoil_serpent
+Triggered (effect Continuous; effect RepeatEach; effect RepeatEach)	1	1	blim_comedic_genius
+Triggered (effect CreateToken; effect Bind; effect Let; effect DelayedTrigger)	1	1	kav_landseeker
+Triggered (effect CreateToken; effect Continuous; effect DelayedTrigger)	1	1	mirror_march
+Triggered (effect CreateToken; effect CreateToken; effect CreateToken)	1	1	overencumbered
+Triggered (effect CreateToken; effect CreateToken; effect CreateToken; effect RepeatEach)	1	1	liberated_livestock
+Triggered (effect CreateToken; effect DelayedTrigger; effect DelayedTrigger)	1	1	stangg
+Triggered (effect CreateToken; effect DelayedTrigger; effect PutCounters)	1	1	sun_blessed_guardian_furnace_blessed_conqueror
+Triggered (effect CreateToken; effect Remember)	1	1	dance_of_many
+Triggered (effect CreateToken; effect RepeatEach; effect DelayedTrigger)	1	1	stangg_echo_warrior
+Triggered (effect DelayedTrigger; effect Performed)	1	1	toph_hardheaded_teacher
+Triggered (effect Destroy; effect Forget)	1	1	tombstone_stairwell
+Triggered (effect Discard)	1	1	bladecoil_serpent
+Triggered (effect Discard; effect Move)	1	1	silvan_reveler
+Triggered (effect Exile; effect Bind; effect Let; effect DelayedTrigger)	1	1	meandering_towershell
+Triggered (effect Exile; effect DelayedTrigger)	1	1	lucius_the_eternal
+Triggered (effect Exile; effect Forget)	1	1	dance_of_many
+Triggered (effect Exile; effect Move)	1	1	tamiyo_inquisitive_student_tamiyo_seasoned_scholar
+Triggered (effect Exile; effect RepeatEach)	1	1	lagrella_the_magpie
+Triggered (effect FlipCoin)	1	1	ral_monsoon_mage_ral_leyline_prodigy
+Triggered (effect If; effect Choose; effect May)	1	1	dawnbreak_reclaimer
+Triggered (effect If; effect If; effect If; effect If; effect If; effect If)	1	1	mana_web
+Triggered (effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect If)	1	1	super_adaptoid
+Triggered (effect If; effect Move)	1	1	clive_ifrits_dominant_ifrit_warden_of_inferno
+Triggered (effect If; effect R114StoreValue)	1	1	sigardas_splendor
+Triggered (effect Let; effect Bind; effect DelayedTrigger)	1	1	nine_lives_familiar
+Triggered (effect Let; effect DelayedTrigger)	1	1	ochre_jelly
+Triggered (effect LookAtTop; effect Choose; effect Move; effect Manifest; effect Performed; effect PutCounters; effect PutCounters)	1	1	experimental_lab_staff_room
+Triggered (effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect LookAtTop; effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	1	guild_feud
+Triggered (effect LookAtTop; effect Reveal; effect CreateToken; effect Performed)	1	1	innocuous_researcher
+Triggered (effect LookAtTop; effect Reveal; effect If)	1	1	game_preserve
+Triggered (effect LookAtTop; effect Reveal; effect Move; effect Move; effect If)	1	1	shapeshifters_marrow
+Triggered (effect Move)	1	1	missy
+Triggered (effect Move; effect ChooseValue; effect Choose; effect ChooseValue; effect Bind; effect Reveal; effect If)	1	1	gollum_scheming_guide
+Triggered (effect OneOf; effect If)	1	1	lavabrink_floodgates
+Triggered (effect OneOf; effect OneOf; effect Draw)	1	1	eumidian_wastewaker
+Triggered (effect PutCounters; effect If; effect Move)	1	1	etrata_the_silencer
+Triggered (effect R406TurnUpExiled; effect If)	1	1	the_creation_of_avacyn
+Triggered (effect RememberValue; effect RepeatWhile)	1	1	delaying_shield
+Triggered (effect RepeatEach; effect Choose; effect Move)	1	1	bruna_light_of_alabaster
+Triggered (effect RepeatEach; effect Continuous; effect RepeatEach)	1	1	elrond_of_the_white_council
+Triggered (effect RepeatEach; effect Destroy)	1	1	rakdos_the_showstopper
+Triggered (effect RepeatEach; effect Destroy; effect RepeatEach)	1	1	krenkos_buzzcrusher
+Triggered (effect RepeatEach; effect Exile)	1	1	the_legend_of_yangchen_avatar_yangchen
+Triggered (effect RepeatEach; effect Let; effect If)	1	1	augusta_order_returned
+Triggered (effect RepeatEach; effect Move; effect Move)	1	1	tolarian_contempt
+Triggered (effect RepeatEach; effect Performed)	1	1	wernog_riders_chaplain
+Triggered (effect RepeatEach; effect PhaseOut)	1	1	disciple_of_caelus_nin
+Triggered (effect RepeatEach; effect RepeatEach; effect LoseLife)	1	1	fandaniel_telophoroi_ascian
+Triggered (effect RepeatEach; effect RepeatEach; effect RepeatEach)	1	1	kefka_dancing_mad
+Triggered (effect RepeatEach; effect Sacrifice)	1	1	goblin_assassin
+Triggered (effect RepeatWhile; effect DealDamage)	1	1	demonlord_belzenlok
+Triggered (effect RepeatWhile; effect Draw)	1	1	sensational_spider_man
+Triggered (effect Reveal; effect If)	1	1	hans_eriksson
+Triggered (effect Reveal; effect May)	1	1	cloak_and_dagger_entwined
+Triggered (effect Reveal; effect May; effect If)	1	1	sin_prodder
+Triggered (effect RevealUntil; effect RevealUntil; effect Together; effect Move; effect Move)	1	1	parker_luck
+Triggered (effect RollDice; effect If; effect If; effect If; effect If; effect If; effect If)	1	1	celebr_8000
+Triggered (effect Sacrifice)	1	1	plague_reaver
+Triggered (effect Sacrifice; effect Choose; effect Attach; effect If)	1	1	breath_of_fury
+Triggered (effect SacrificeUpTo; effect If)	1	1	ravenous_rotbelly
+Triggered (effect Search; effect ChooseValue; effect If)	1	1	sphinx_ambassador
+Triggered (effect Search; effect ExileHidden)	1	1	the_creation_of_avacyn
+Triggered (effect Search; effect If)	1	1	nazahn_revered_bladesmith
+Triggered (effect Search; effect Move)	1	1	central_elevator_promising_stairs
+Triggered (effect Together; effect If)	1	1	cait_cage_brawler
+Triggered (effect Together; effect RepeatEach)	1	1	creeping_dread
+Triggered (effect Vote; effect If; effect If; effect If; effect If)	1	1	council_guardian
+Triggered (effects If then If)	1	1	thunderous_orator
+Triggered (trigger AnyOf with from Graveyard)	1	1	bloodfeather_phoenix
+Triggered (trigger AnyOf; effect Bind; effect Bind; effect DelayedTrigger)	1	1	infinite_authority
+Triggered (trigger AnyOf; effect Choose; effect Move; effect Move)	1	1	rediscover_the_way
+Triggered (trigger AnyOf; effect CreateToken)	1	1	rocco_street_chef
+Triggered (trigger AnyOf; effect DelayedTrigger)	1	1	nightmares_and_daydreams
+Triggered (trigger AnyOf; effect If)	1	1	search_the_city
+Triggered (trigger AnyOf; effect LookAtTop; effect Choose; effect ExileHidden; effect PutCounters; effect Move)	1	1	the_dragon_kami_reborn_dragon_kamis_egg
+Triggered (trigger Attacks with condition Compare left:Count+op+right; effect May)	1	1	creepy_puppeteer
+Triggered (trigger Attacks; effect Choose; effect CreateToken; effect DelayedTrigger; effect Choose; effect CreateToken; effect DelayedTrigger)	1	1	calamity_galloping_inferno
+Triggered (trigger Attacks; effect LoseLife)	1	1	nihiloor
+Triggered (trigger AttacksPlayer; effect Together; effect DelayedTrigger)	1	1	shredder_shadow_master
+Triggered (trigger Batch with condition AtTrigger Compare; effect Bind; effect Continuous; effect DelayedTrigger)	1	1	love_on_the_battlefield
+Triggered (trigger Batch with condition Matches selector+subject; effect May)	1	1	frantic_scapegoat
+Triggered (trigger Caused)	1	1	deep_gnome_terramancer
+Triggered (trigger Chapter with its effects)	1	1	fugitive_of_the_judoon
+Triggered (trigger DealsDamage; effect Bind; effect If)	1	1	living_lore
+Triggered (trigger DealsDamage; effect DealDamage)	1	1	mangaras_equity
+Triggered (trigger DealsDamage; effect Pay)	1	1	archfiend_of_spite
+Triggered (trigger DiceRolled with limit OncePerTurnDone; effect May)	1	1	priority_boarding
+Triggered (trigger SpellCast with limit OncePerTurnDone)	1	1	spider_verse
+Triggered (trigger SpellCast; effect Exile; effect If)	1	1	knowledge_pool
+Triggered (trigger SpellCast; effect May)	1	1	swindlers_scheme
+Triggered (trigger SpellCast; effect RepeatEach)	1	1	temporal_extortion
+Triggered (trigger SpellCast; effect RepeatEach; effect Choose; effect CreateToken)	1	1	benthic_anomaly
+Triggered (trigger State; effect Bind; effect Sacrifice; effect If)	1	1	bronze_bombshell
+Triggered (trigger State; effect RepeatEach)	1	1	bomb_squad
+Triggered (trigger StepBegins with condition Compare left:Count+op+right; effect Together)	1	1	tombstone_stairwell
+Triggered (trigger StepBegins with condition Compare left:Count+op+right; trigger StepBegins with from Exile; effect If)	1	1	all_hallows_eve
+Triggered (trigger StepBegins with condition Compare left:Players+op+right; effect Choose; effect Move)	1	1	sothera_the_supervoid
+Triggered (trigger StepBegins with condition Compare left:Tallied+op+right; effect Reveal; effect If; effect If; effect If; effect If; effect If; effect If; effect If; effect Move)	1	1	hurkyl_master_wizard
+Triggered (trigger StepBegins with condition CountOf op+right+selector+subject:Each; effect Move; effect DelayedTrigger)	1	1	krovikan_vampire
+Triggered (trigger StepBegins with condition Matches selector+subject; trigger StepBegins with from Exile)	1	1	darigaaz_reincarnated
+Triggered (trigger StepBegins; effect Pay)	1	1	overencumbered
+Triggered (trigger ZoneChange with condition Compare left:Count+op+right; effect Continuous; effect Attach; effect DelayedTrigger)	1	1	necromancy
+Triggered (trigger ZoneChange with condition InCombat)	1	1	noctis_heir_apparent
+Triggered (trigger ZoneChange with from Command)	1	1	inalla_archmage_ritualist
+Triggered (trigger ZoneChange with its effects)	1	1	festering_newt
+Triggered (trigger ZoneChange with limit OncePerTurnDone; effect May)	1	1	pucas_covenant
+Triggered (trigger ZoneChange; effect Forget)	1	1	dance_of_many
+Until end of turn, creatures you control gain protection from white if you control a Plains, then then if you control an Island, creatures you control gain protection from blue until end of turn. Creatures you control also gain protection from black until end of turn if you control a Swamp. Creatures you control gain protection from red until end of turn if you control a Mountain. Creatures you control gain protection from green until end of turn if you control a Forest.	1	1	dominarias_judgment
+When you cast an instant spell, or you cast a sorcery spell, or you activate a loyalty ability this turn, copy that spell twice and you may choose new targets for the copies if it's a spell and otherwise, copy that ability twice and you may choose new targets for the copies.	1	1	repeated_reverberation
+When you cast ~ from your hand, copy it. You may choose new targets for the copy if you control an artifact. If you control an enchantment, copy it, then you may choose new targets for the copy.	1	1	banish_into_fable
+When ~ enters, each opponent discards two cards unless each opponent discards a nonland card.	1	1	bandits_talent
+When ~ enters, exile up to one target creature card from your graveyard. If you do, you lose life equal to the mana value of that card. Create X Clue tokens.	1	1	nyla_shirshu_sleuth
+When ~ enters, you may reveal any number of black cards in your hand. Until end of turn, target creature also also also gets -X/-X, where X is the number of cards revealed this way.	1	1	nightshade_assassin
+When ~ enters, you may you sacrifice another creature and create a number of Treasure tokens equal to the sacrificed creature's power if you do, when you do.	1	1	ruthless_technomancer
+When ~ is put into a graveyard from the battlefield, each player they may search their library for a card, puts it into their hand and shuffle if they do.	1	1	noble_benefactor
+Whenever a black permanent or a Swamp enters, its controller sacrifices a Swamp and/or sacrifices a black permanent.	1	1	natures_wrath
+Whenever a blue permanent or an Island enters, that permanent's controller sacrifices an Island or blue permanent.	1	1	natures_wrath
+Whenever another creature you control enters, you may pay X life and put a number of +1/+1 counters on that creature equal to that creature's power if you do.	1	1	madame_null_power_broker
+Whenever you cast an instant or sorcery spell with a single target, you may copy it, except the copy has wither. Until end of turn, then you may choose new targets for the copy and it gains wither.	1	1	spinerock_tyrant
+Whenever ~ attacks, you may sacrifice another artifact. When you do, ~ deals X damage to target creature, where X is the sacrificed creature's mana value. Convert ~ if excess damage was dealt to it this way.	1	1	megatron_tyrant_megatron_destructive_force
+X can't be 0.	1	1	mind_grind
+{1}, {T}, Pay 1 life, Discard a card: Draw a card. Mill a card. Put a ritual counter on ~. Then if it has three or more ritual counters on it, remove X ritual counters from ~, then convert ~. Activate only as a sorcery.	1	1	heirloom_mirror_inherited_fiend
+{2}, {T}: Look at the top card of your library. If it's an instant or sorcery card, you may reveal it and put it into your hand. If you don't put the card into your hand, you may put it into your graveyard. Activate only if you have exactly seven cards in your hand or if you have no cards in hand.	1	1	the_biblioplex
+{2}: Until end of turn, Fortified land becomes a 2/5 white Spirit creature with "Whenever ~ deals damage, you gain that much life.". It's still a land. It's still a land.	1	1	genju_of_the_fields
+{5}{G}, Sacrifice ~: Create X 1/1 green Minion creature tokens named Moloid with "Whenever ~ attacks, you may mill a card,", where X is the number of permanent cards from your graveyard, then activate only as a sorcery.	1	1	return_of_the_mole_man
+{6}: Exile the top card of each opponent's library. Until end of turn, you may play one of those cards without paying their mana costs.	1	1	fire_lord_ozai
+{T}, Sacrifice ~: You Whenever target creature you control attacks and isn't blocked this turn, you you may you gain life equal to that card's power and target creature you control assigns no combat damage if you do, this turn.	1	1	delifs_cone
+~ deals 3 damage to any target. When you cast a noncreature spell, you draw a card.	1	1	illuminating_lash
+~ deals 4 damage to target creature. If there are 7 or more cards in your graveyard, it deals 4 damage to the creature's controller.	1	1	kamahls_sledge
+~ deals X damage to each nonblue creature with flying and ~ deals X plus 1 damage to each blue creature with flying, then ~ deals 1 damage to each blue creature without flying.	1	1	tropical_storm
+−10: Create a colorless Equipment artifact token named Stoneforged Blade with indestructible, equip {0}, then "Equipped creature gets +5/+5 and has double strike."	1	1	nahiri_the_lithomancer
+−3: Exile target creature or enchantment. If it was a permanent that isn't an Aura, create a token that's a copy of it, except it's 1/1 and it's white and it's a creature Spirit in addition to its other types and it has flying.	1	1	kaya_intangible_slayer
+Triggered (effect Choose; effect Exile)	2	0	
+Activated (cost, timing, condition or limit; effect Search; effect If)	1	0	
+Activated (effect Choose; effect Destroy)	1	0	
+Activated (effect Choose; effect If)	1	0	
+Activated (effect Choose; effect Move; effect If; effect Move)	1	0	
+Activated (effect Choose; effect Move; effect Move; effect If)	1	0	
+Activated (effect ChooseValue; effect RevealUntil; effect If)	1	0	
+Activated (effect Continuous; effect DelayedTrigger)	1	0	
+Activated (effect LookAtTop; effect Reveal; effect May; effect If)	1	0	
+Activated (effect Search; effect Move; effect Pay)	1	0	
+At the beginning of combat on your turn, create X 3/1 red Elemental creature tokens with trample and haste, where X is the number of Equipment attached to and/or the number of Auras attached to it and exile those tokens at the beginning of the next end step.	1	0	
+At the beginning of your postcombat main phase, if it's tapped, if you control a Glimmer creature, draw a card and otherwise, create a 1/1 white Glimmer enchantment creature token.	1	0	
+Loyalty (effect Let; effect DealDamage)	1	0	
+Loyalty (effect May)	1	0	
+Loyalty (effect RepeatEach)	1	0	
+Spell (effect Amass; effect If)	1	0	
+Spell (effect Bind; effect Reveal; effect If)	1	0	
+Spell (effect CreateToken; effect RepeatEach)	1	0	
+Spell (effect Discard; effect RepeatEach)	1	0	
+Spell (effect Exile; effect Move)	1	0	
+Spell (effect ExileTop; effect Either)	1	0	
+Spell (effect PutCounters; effect ChooseValue; effect RemoveCounters; effect Pay)	1	0	
+Spell (effect RepeatEach; effect LoseUnspentMana)	1	0	
+Spell (effect Sacrifice)	1	0	
+Triggered (effect Amass; effect If)	1	0	
+Triggered (effect Choose; effect Reveal; effect Move; effect If)	1	0	
+Triggered (effect ChooseValue; effect Bind; effect Reveal; effect If)	1	0	
+Triggered (effect If; effect If; effect If)	1	0	
+Triggered (effect Reveal; effect Choose; effect Move; effect Move; effect If)	1	0	
+Triggered (effect Reveal; effect Move; effect Move; effect Continuous; effect DelayedTrigger)	1	0	
+Triggered (effect Rule; effect If)	1	0	
+Triggered (trigger Batch; effect Choose; effect Move; effect Move; effect May)	1	0	
+Triggered (trigger SpellCast; effect RepeatEach; effect SpellEntersWith)	1	0	
+Triggered (trigger ZoneChange with condition All)	1	0	
+Whenever you cast an instant or sorcery spell, put a time counter on ~. Then if ~ has seven or more time counters on it, remove X time counters from ~ and ~ deals 20 damage to you.	1	0	
+Whenever ~ attacks, each player mills a card. If a land card was milled this way, create a Treasure token. Until end of turn, you may cast one of those cards.	1	0	
+Whenever ~ attacks, put a +1/+1 counter on each other creature token you control or each other Rabbit you control and draw a card if creatures you control have total power ten or greater.	1	0	
+Whenever ~ becomes tapped, put a promotion counter on her. Then if there are three or more promotion counters on her, remove X promotion counters from him, where X is the number of promotion counters on him, then it deals 2 damage to each opponent.	1	0	
+{B}: If it is a creature with power 1 or greater, put a -0/-1 counter on target creature blocking ~ or blocked by ~, then ~ gets -1/+0 until end of turn. Activate only during the declare blockers step.	1	0	
+{W}{U}{B}{R}{G}: Ally creatures you control get +X/+X until end of turn, where X is the number of colors among Ally creatures you control.	1	0	
+~ deals 4 damage to target player or planeswalker. Then creatures that player or that planeswalker's controller controls can't block this turn if you control 3 or more artifacts.	1	0	
+~ deals damage to each player equal to the number of creatures of the color of your choice they control.	1	0	

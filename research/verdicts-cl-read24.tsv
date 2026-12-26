@@ -1,5 +1,5 @@
 number	slug	verdict	fault	fixed
-5141	glass_asp	edge	the {2} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	no
+5141	glass_asp	edge	the {2} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	fixed
 5148	hooded_horror	right		
 5149	sirocco	right		
 5150	spoils_of_the_hunt	right		
@@ -70,8 +70,8 @@ number	slug	verdict	fault	fixed
 5344	impromptu_raid	right		
 5347	barrins_unmaking	right		
 5349	wand_of_ith	right		
-5357	tropical_storm	edge	one spell deals its damage in two events	yes
-5359	errant_minion	wrong	the player pays {1} at most once; any amount of mana is paid	yes
+5357	tropical_storm	edge	one spell deals its damage in two events	fixed
+5359	errant_minion	wrong	the player pays {1} at most once; any amount of mana is paid	fixed
 5363	journey_for_the_elixir	right		
 5366	infernal_harvest	right		
 5367	escaped_shapeshifter	right		
@@ -144,12 +144,12 @@ number	slug	verdict	fault	fixed
 5548	wojek_apothecary	right		
 5549	paroxysm	right		
 5555	wandering_mage	edge	a Cleric or Wizard that is no creature can be the target	yes
-5557	silver_wyvern	wrong	the target can be changed to a player	yes
+5557	silver_wyvern	wrong	the target can be changed to a player	fixed
 5561	raiding_party	right		
 5566	marauding_maulhorn	edge	a noncreature permanent named Advocate of the Beast counts	yes
 5570	defiling_tears	right		
 5576	illusionary_presence	right		
-5577	quenchable_fire	edge	the {U} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	no
+5577	quenchable_fire	edge	the {U} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	fixed
 5578	ironclaw_curse	right		
 5580	rock_jockey	right		
 5582	yare	right		
@@ -170,5 +170,5 @@ number	slug	verdict	fault	fixed
 5639	lesser_werewolf	right		
 5650	kyscu_drake	right		
 5652	sheltering_prayers	right		
-5653	sea_troll	edge	a blue blocker that has left combat is forgotten	yes
+5653	sea_troll	edge	a blue blocker that has left combat is forgotten	fixed
 5655	lurker	right		

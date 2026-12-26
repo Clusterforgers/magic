@@ -31,7 +31,7 @@ use crate::deck_choice::{self, Refused};
 use crate::game_id::GameId;
 use crate::recipe::FormatKind;
 use crate::registry::{
-    ChosenDeck, ClaimError, Entrance, HOST, ListedGame, SeatClaim, Seated, TableError,
+    ChosenDeck, ClaimError, Entrance, ListedGame, SeatClaim, Seated, TableError,
 };
 use crate::server::AppState;
 use crate::throttle::Blocked;
@@ -137,7 +137,7 @@ impl From<TableError> for ApiError {
             TableError::Fixed => ApiError::new(
                 StatusCode::CONFLICT,
                 "deck_fixed",
-                "a Delves fight plays the decks the party chose for the run",
+                "this game goes on with the decks and teams it has",
             ),
             TableError::Record(_) => {
                 tracing::error!(%error, "a change to a table could not be saved");
@@ -439,7 +439,7 @@ async fn holder(app: &AppState, headers: &HeaderMap, game: GameId) -> Result<Pla
 /// seat would; a database that cannot say is a 503.
 async fn as_host(app: &AppState, headers: &HeaderMap, game: GameId) -> Result<PlayerId, ApiError> {
     let seat = holder(app, headers, game).await?;
-    if seat != HOST {
+    if app.registry().host_of(game) != Some(seat) {
         return Ok(seat);
     }
     let Some(tournaments) = app.tournaments() else {
@@ -493,7 +493,7 @@ pub(crate) async fn release(
         return Err(shutting_down());
     }
     let by = as_host(&app, &headers, game).await?;
-    if by != HOST {
+    if app.registry().host_of(game) != Some(by) {
         return Err(forbidden("only the host can remove a player"));
     }
     app.registry().release(game, seat, by).await?;

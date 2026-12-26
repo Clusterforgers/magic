@@ -30,6 +30,7 @@ fn plaza() -> Arc<CardDefinition> {
                 limit: None,
                 by: Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![Effect::AddMana {
                     who: Ref::You,

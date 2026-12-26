@@ -32,16 +32,11 @@
                     "AnyOf": [
                       "This",
                       {
-                        "Not": {
-                          "AnyOf": [
-                            { "Not": { "Type": "Creature" } },
-                            { "Not": { "OwnedBy": "You" } },
-                            { "Not": "Other" }
-                          ]
-                        }
+                        "Not": { "AnyOf": [{ "Not": { "Type": "Creature" } }, { "Not": "Other" }] }
                       }
                     ]
-                  }
+                  },
+                  { "OwnedBy": "You" }
                 ],
                 "from": "Battlefield",
                 "to": "Hand"

@@ -157,7 +157,11 @@ pub(crate) fn turn_ups(state: &GameState, id: ObjectId) -> Vec<TurnUp> {
         .filter(|_| crate::mp6_turn_up::keeps_its_keyword(state, id))
         .map(|(mut printed, price)| {
             // "This cost is reduced by {1} for each instant and sorcery card in your graveyard."
-            let payer = (object.controller(), id, None);
+            let payer = (
+                crate::characteristics::controller_of_object(state, object),
+                id,
+                None,
+            );
             printed.mana = crate::c11a_less::c11a_own(state, payer, &price, printed.mana, None);
             if printed.morph {
                 printed.mana = crate::activation_kind::r402_morph_modified(state, id, printed.mana);

@@ -48,6 +48,13 @@ describe('the awards of the game that just ended', () => {
     expect(game).toHaveBeenCalledTimes(asked)
   })
 
+  it('a guest asks with the token of the seat and is sent to no page of an account', async () => {
+    const game = vi.fn(() => Promise.reject(new StatsError('no', 404, 'not_counted')))
+    show(<EndAwards game="g" nameOf={names} token="seat" api={{ game }} tries={[]} />)
+    expect(await screen.findByText('The awards of this game are not counted yet.')).toBeVisible()
+    expect(game).toHaveBeenCalledExactlyOnceWith('g', 'seat')
+  })
+
   it('a quiet game says that nobody stood out', async () => {
     const quiet = {
       ...WIRE.game,

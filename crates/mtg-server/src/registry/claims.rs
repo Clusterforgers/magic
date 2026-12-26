@@ -26,8 +26,8 @@ use crate::seat_deck::ChosenDeck;
 use crate::secret::{RandomError, SeatToken};
 use crate::user_id::UserId;
 
-/// The seat that belongs to the creator of a game: it can remove players and change who may find
-/// the game, and is never a seat a join takes.
+/// The seat of whoever creates a game, who hosts it. A game played on from a replay is hosted from the seat its player
+/// had there ([`Registry::host_of`]).
 pub const HOST: PlayerId = PlayerId(0);
 
 /// Who asks for a seat and what they want to be called there.
@@ -110,8 +110,8 @@ pub enum TableError {
     /// The teams do not fit the table.
     #[error("house_rules.{0}")]
     Teams(HouseRuleError),
-    /// A Delves fight plays the decks its run chose.
-    #[error("a Delves fight plays the decks its run chose")]
+    /// A Delves fight plays the decks its run chose, a game played on from a replay the decks and teams it had.
+    #[error("the decks and teams of this game are fixed")]
     Fixed,
 }
 
@@ -126,6 +126,10 @@ struct Table {
     house_rules: HouseRules,
     /// The records to write to: present when the game is in the database.
     records: Option<GameRecords>,
+    /// The seat of the host.
+    host: PlayerId,
+    /// Whether the game goes on from a replay, so its decks and teams are those of the old game.
+    played_on: bool,
 }
 
 impl Registry {
@@ -168,7 +172,9 @@ impl Registry {
         let status = table.handle.status().await;
         let started = status.map_err(|_| ClaimError::NotFound)?.started;
         // The table's rules only warn: the seat is told how many it breaks.
-        let deck = deck.map(|deck| deck.for_table(table.format, &table.house_rules).0);
+        let deck = deck
+            .filter(|_| !table.played_on)
+            .map(|deck| deck.for_table(table.format, &table.house_rules).0);
 
         let seat = {
             let games = self.games();
@@ -186,7 +192,15 @@ impl Registry {
             if started {
                 return Err(ClaimError::Started);
             }
-            let open = entry.seats.iter().position(|s| s.state == SeatState::Open);
+            let open = |seat: &usize| entry.seats[*seat].state == SeatState::Open;
+            // Who sat at the table a game is played on from gets the seat it had there.
+            let sat =
+                |seat: &usize| claim.user.is_some() && entry.sat.get(*seat) == Some(&claim.user);
+            let mut seats = 0..entry.seats.len();
+            let open = seats
+                .clone()
+                .find(|seat| open(seat) && sat(seat))
+                .or_else(|| seats.find(open));
             PlayerId::from_index(open.ok_or(ClaimError::Full)?)
         };
         let token = SeatToken::generate()?;
@@ -244,7 +258,7 @@ impl Registry {
     /// Opens a claimed seat again before the game starts: its token stops working, its connection
     /// closes, its `Ready` and account are gone and the table is told. `by` is the seat that asks
     /// (the caller has authenticated it): a player may give up their own seat, and the host
-    /// ([`HOST`]) may remove anybody. Only seats a join claimed can be given back.
+    /// may remove anybody. Only seats a join claimed can be given back.
     pub async fn release(
         &self,
         game: GameId,
@@ -252,7 +266,7 @@ impl Registry {
         by: PlayerId,
     ) -> Result<(), TableError> {
         let table = self.table(game, |_| true).ok_or(TableError::NotFound)?;
-        if by != seat && by != HOST {
+        if by != seat && by != table.host {
             return Err(TableError::NotAllowed);
         }
         let _turn = table.turn.lock().await;
@@ -307,7 +321,7 @@ impl Registry {
         if by != seat {
             return Err(TableError::NotAllowed);
         }
-        if self.delve_of(game).is_some() {
+        if table.played_on || self.delve_of(game).is_some() {
             return Err(TableError::Fixed);
         }
         let (deck, _) = deck.for_table(table.format, &table.house_rules);
@@ -319,7 +333,7 @@ impl Registry {
         }
     }
 
-    /// Lists the game, or hides it again, before it starts. Only the host ([`HOST`], as `by`) may.
+    /// Lists the game, or hides it again, before it starts. Only the host (as `by`) may.
     pub async fn set_visibility(
         &self,
         game: GameId,
@@ -327,7 +341,7 @@ impl Registry {
         visibility: Visibility,
     ) -> Result<(), TableError> {
         let table = self.table(game, |_| true).ok_or(TableError::NotFound)?;
-        if by != HOST {
+        if by != table.host {
             return Err(TableError::NotAllowed);
         }
         let _turn = table.turn.lock().await;
@@ -347,7 +361,7 @@ impl Registry {
         Ok(())
     }
 
-    /// Sets the teams before the game starts; every seat takes Ready back. Only the host ([`HOST`], as `by`) may.
+    /// Sets the teams before the game starts; every seat takes Ready back. Only the host (as `by`) may.
     pub async fn set_teams(
         &self,
         game: GameId,
@@ -355,7 +369,7 @@ impl Registry {
         teams: Option<Teams>,
     ) -> Result<(), TableError> {
         let table = self.table(game, |_| true).ok_or(TableError::NotFound)?;
-        if by != HOST {
+        if by != table.host {
             return Err(TableError::NotAllowed);
         }
         let _turn = table.turn.lock().await;
@@ -372,7 +386,7 @@ impl Registry {
         team: u32,
     ) -> Result<Teams, TableError> {
         let table = self.table(game, |_| true).ok_or(TableError::NotFound)?;
-        if by != HOST && by != seat {
+        if by != table.host && by != seat {
             return Err(TableError::NotAllowed);
         }
         let _turn = table.turn.lock().await;
@@ -398,6 +412,9 @@ impl Registry {
         game: GameId,
         teams: Option<Teams>,
     ) -> Result<(), TableError> {
+        if table.played_on {
+            return Err(TableError::Fixed);
+        }
         match table.handle.set_teams(teams.clone()).await {
             Ok(Ok(())) => {}
             Ok(Err(TeamsRefusal::Started)) => return Err(TableError::Started),
@@ -419,7 +436,7 @@ impl Registry {
 
     /// Closes a game that is still in its lobby, for good. It leaves the registry, so its listing,
     /// links and code reach nothing at once; its record is marked `expired`; every socket of the
-    /// game is closed with 4002. Only the host ([`HOST`], as `by`) may, and once the game runs the
+    /// game is closed with 4002. Only the host (as `by`) may, and once the game runs the
     /// answer is [`TableError::Started`].
     ///
     /// The actor decides whether the game began: from its answer on no `Ready` starts it. The
@@ -427,7 +444,7 @@ impl Registry {
     /// as it was.
     pub async fn close(&self, game: GameId, by: PlayerId) -> Result<(), TableError> {
         let table = self.table(game, |_| true).ok_or(TableError::NotFound)?;
-        if by != HOST {
+        if by != table.host {
             return Err(TableError::NotAllowed);
         }
         let _turn = table.turn.lock().await;
@@ -466,6 +483,8 @@ impl Registry {
             format: entry.format,
             house_rules: entry.house_rules.clone(),
             records,
+            host: entry.host(),
+            played_on: entry.origin.is_some(),
         })
     }
 

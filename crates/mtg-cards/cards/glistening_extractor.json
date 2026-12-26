@@ -18,7 +18,7 @@
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "if": {
               "Compare": {
-                "left": { "Count": ["This", { "HasCounter": { "Other": "oil" } }] },
+                "left": { "Counters": { "on": "This", "counter": { "Other": "oil" } } },
                 "op": "Ge",
                 "right": 1
               }

@@ -297,6 +297,7 @@ fn tap_ability(timing: Timing, targets: Vec<TargetSpec>, effects: Vec<Effect>) -
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets,
         effects,
     }

@@ -45,7 +45,10 @@ pub(super) fn actor_of(cx: &Cx<'_>, named: ObjectRef) -> Option<Actor> {
         .object(named.id)
         .filter(|object| object.counter() == named.counter && object.zone() == Zone::Battlefield);
     let (player, permanent) = match live {
-        Some(object) => (object.controller(), Some(object.reference())),
+        Some(object) => (
+            crate::characteristics::controller_of_object(state, object),
+            Some(object.reference()),
+        ),
         None => match cx.scope.snapshot_of(named) {
             Some(shot) if shot.zone == Zone::Battlefield => (shot.controller, None),
             _ => return None,

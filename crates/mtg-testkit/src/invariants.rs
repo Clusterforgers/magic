@@ -1804,6 +1804,18 @@ impl InvariantChecker {
             .last()
             .and_then(|id| self.shadow.object(*id))
             .filter(|o| o.kind() == ObjectKind::Card)?;
+        // A payment while the spell itself resolves ("unless its controller pays {2}") is a cost of neither a spell nor an
+        // ability.
+        let resolves = self
+            .shadow
+            .resolving()
+            .map(mtg_engine::resolve::Resolving::object);
+        if resolves == Some(spell.id()) {
+            return Some((
+                Spend::other(),
+                format!("an effect of {}", spell.card().name),
+            ));
+        }
         let spend = Spend::for_spell(
             &self.shadow,
             spell.id(),

@@ -15,11 +15,10 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Type": "Land" },
-                    { "Supertype": "Basic" },
-                    { "ControlledBy": "Opponents" }
-                  ]
+                  "Smallest": {
+                    "who": "Opponents",
+                    "of": [{ "Type": "Land" }, { "Supertype": "Basic" }, { "ControlledBy": "You" }]
+                  }
                 },
                 "op": "Eq",
                 "right": 0

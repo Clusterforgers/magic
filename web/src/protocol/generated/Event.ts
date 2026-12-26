@@ -199,7 +199,11 @@ extra_turn?: boolean,
 /**
  * The control lasts the player's next combat phase rather than their next turn.
  */
-combat?: boolean, } } | { "GameRestarted": { 
+combat?: boolean, 
+/**
+ * The control lasts while this spell or ability resolves rather than a turn.
+ */
+while_resolving?: ObjectId, } } | { "GameRestarted": { 
 /**
  * The player whose effect restarted the game.
  */
@@ -453,6 +457,10 @@ object: ObjectId, } } | { "DrewFromEmptyLibrary": {
 player: PlayerId, } } | { "R109DrawReplaced": { 
 /**
  * Who would have drawn.
+ */
+player: PlayerId, } } | { "FailedDrawsChecked": { 
+/**
+ * Whose draws.
  */
 player: PlayerId, } } | { "LibraryRefilled": { 
 /**

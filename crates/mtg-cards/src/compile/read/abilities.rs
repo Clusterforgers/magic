@@ -400,6 +400,7 @@ pub fn activated(r: &mut Reader<'_>) -> Option<Ability> {
         limit,
         by: crate::ability::Activators::Controller,
         from,
+        uncopiable: false,
         targets,
         effects,
     })

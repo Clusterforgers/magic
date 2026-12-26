@@ -177,17 +177,17 @@ function Sentence({
 
 /**
  * `text` without the asker's name at its start ("Grizzly Bears: Draw a card?"), which the chip beside it shows: the
- * name stays for a screen reader, and the sentence draws its first letter as a capital (`Sentence`'s `lead`).
+ * name stays for a screen reader, and the sentence draws its first letter as a capital (`Sentence`'s `lead`). Its
+ * symbols in braces are drawn ("Pay {1}?").
  */
 function withoutAsker(text: ReactNode, name: string): ReactNode {
-  if (name === '') return text
   const lead = `${name}: `
   if (typeof text === 'string') {
-    if (!text.startsWith(lead)) return text
+    if (name === '' || !text.startsWith(lead)) return <SymbolText text={text} />
     return (
       <>
         <span className="sr-only">{lead}</span>
-        {text.slice(lead.length)}
+        <SymbolText text={text.slice(lead.length)} />
       </>
     )
   }
@@ -214,6 +214,11 @@ export interface PromptLayoutProps {
    * table where the dock or a phone's bar is the home (`home.ts`, `detailPlace`).
    */
   choices?: ReactNode
+  /**
+   * A rule for later that may be set with the answer ("Always Yes"): under the answers in the Stack panel and the dock,
+   * in the stack sheet on a phone, whose bar has no line for it.
+   */
+  standing?: ReactNode
   /** The choices are short (a number, a few options): they stand beside the question in every home. */
   inline?: boolean
   /** A short reading between the question and the answers: a run's place, what a payment still owes; a compact prompt draws it as the line under its row (the combat total), or at the end of the last line of answers where Stops stands beside the sentence. */
@@ -327,7 +332,8 @@ function DecisionWindow({
           variant="ghost"
           size="sm"
           data-slot="view-table"
-          className="ms-auto"
+          // With the window away the way back lies over cards and pods: a surface of its own keeps it readable.
+          className={cn('ms-auto', peek && 'border-brass bg-card shadow-e3 hover:bg-accent')}
           aria-pressed={peek}
           aria-keyshortcuts="V"
           onClick={() => setPeek((was) => !was)}
@@ -393,6 +399,7 @@ export function PromptLayout({
   text,
   children,
   choices,
+  standing,
   inline = false,
   compact = false,
   meter,
@@ -490,9 +497,9 @@ export function PromptLayout({
         />
       ) : null}
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
-      <StepChips>{meterBySteps ? meter : null}</StepChips>
+      <StepChips asked={typeof text === 'string' ? text : undefined}>{meterBySteps ? meter : null}</StepChips>
       <Sentence
-        text={named && home !== null ? withoutAsker(text, asker.shown) : text}
+        text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
         quiet={quiet && side !== null}
         capital={named && home !== null}
         coach={home !== null}
@@ -548,6 +555,16 @@ export function PromptLayout({
         <>
           {clock}
           {answers}
+          {home !== 'bar'
+            ? standing
+            : hasContent(standing) && side !== null && side.detail !== null
+              ? createPortal(
+                  <div data-slot="prompt-standing" className="min-w-0">
+                    {standing}
+                  </div>,
+                  side.detail,
+                )
+              : null}
         </>
       ) : (
         createPortal(

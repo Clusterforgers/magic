@@ -9,6 +9,7 @@
 
 mod apply;
 mod boss_view;
+mod consequence;
 mod diff;
 mod forecast_cache;
 mod modifiers;
@@ -29,7 +30,7 @@ pub mod view;
 mod viewer;
 pub mod wording;
 
-pub use asking::{AskingCause, AskingView, RunEntryView, RunView};
+pub use asking::{AskingCause, AskingView, PileView, RunEntryView, RunView};
 pub use error::ProtocolError;
 pub use events::{
     EventBatch, EventView, HiddenEvent, KeptViews, LogHost, LogName, LogWindow, SNAPSHOT_LOG,

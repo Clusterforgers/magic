@@ -49,6 +49,7 @@ fn token(game: &GameState, id: u64, controller: u64, name: &str, subtype: &str) 
         blocking: None,
         definition: Arc::new(definition),
         copy_of: None,
+        back_up: false,
     })
 }
 

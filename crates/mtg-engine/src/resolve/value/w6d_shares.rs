@@ -32,9 +32,7 @@ const W6D_TYPES: [CardType; 9] = [
 
 /// The name of the object as it was seen: none while it lies face down (CR 708.2a).
 fn w6d_name(seen: &Seen<'_>) -> Option<String> {
-    seen.card
-        .filter(|card| card.face_down().is_none())
-        .map(|card| seen.chars.name_for(&card.card().name))
+    seen.face_up().map(|card| seen.chars.name_for(&card.name))
 }
 
 impl Scope<'_> {
@@ -110,7 +108,7 @@ impl Scope<'_> {
                         .any(|other| basics(other.id).iter().any(|basic| mine.contains(basic)))
             }
             Pred::SharesManaValue(named) => self.w6d_any_named(named, seen, |mine, theirs| {
-                let value = |seen: &Seen<'_>| seen.card.map(GameObject::mana_value);
+                let value = |seen: &Seen<'_>| seen.mana_value();
                 value(mine).is_some() && value(mine) == value(theirs)
             })?,
             Pred::XInCost => Self::w6d_x_in_cost(seen),
@@ -205,9 +203,7 @@ impl Scope<'_> {
         if let Some(ability) = seen.card.filter(|card| card.kind() == ObjectKind::Ability) {
             return crate::r6104_activation_facts::r112_x_in_activation_cost(ability);
         }
-        seen.card
-            .filter(|card| card.face_down().is_none())
-            .is_some_and(|card| card.card().x_in_cost > 0)
+        seen.face_up().is_some_and(|card| card.x_in_cost > 0)
     }
 
     /// Whether the object's mana cost holds a Phyrexian symbol (CR 107.4f); a face-down object has no cost.
@@ -215,16 +211,14 @@ impl Scope<'_> {
     /// ability.
     fn r6008_paid_by_spent(&self, seen: &Seen<'_>) -> bool {
         let spent = self.mana_spent();
-        seen.card
-            .filter(|card| card.face_down().is_none())
-            .and_then(|card| card.mana_cost())
+        seen.face_up()
+            .and_then(|_| seen.mana_cost())
             .is_some_and(|cost| crate::r6008_face_down::paid_by(cost, &spent))
     }
 
     fn r407_phyrexian_in_cost(seen: &Seen<'_>) -> bool {
-        seen.card
-            .filter(|card| card.face_down().is_none())
-            .and_then(|card| card.mana_cost())
+        seen.face_up()
+            .and_then(|_| seen.mana_cost())
             .is_some_and(|cost| {
                 cost.symbols().iter().any(|symbol| {
                     matches!(
@@ -239,9 +233,8 @@ impl Scope<'_> {
 
     /// Whether the object's mana cost is exactly `n` generic mana.
     fn generic_cost(n: u32, seen: &Seen<'_>) -> bool {
-        seen.card
-            .filter(|card| card.face_down().is_none())
-            .and_then(|card| card.mana_cost())
+        seen.face_up()
+            .and_then(|_| seen.mana_cost())
             .is_some_and(|cost| cost.is_generic_only(n))
     }
 

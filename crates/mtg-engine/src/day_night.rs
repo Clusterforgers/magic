@@ -5,13 +5,15 @@
 //! cast: day to night after none, night to day after two or more (CR 726.3a). A daybound permanent is turned to its night
 //! face while it is night and a nightbound one to its day face while it is day, as state-based actions are checked.
 
-use mtg_cards::definition::Layout;
+use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 pub use mtg_cards::value::DayNight;
+use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 
 use crate::events::Event;
 use crate::keywords::has_keyword;
+use crate::object::GameObject;
 use crate::state::{GameState, Tally};
 use crate::zones::Zone;
 
@@ -41,8 +43,29 @@ pub(crate) const fn turned_over(face: Option<u8>) -> Option<u8> {
     }
 }
 
-/// The permanents on the battlefield that have `keyword` now and can be turned over.
-fn bound(state: &GameState, keyword: &Keyword) -> Vec<ObjectId> {
+/// Whether `object` can be turned over, whatever it is a copy of (CR 701.27d): never while it lies face down (CR 712.12a),
+/// and a merged permanent when a card in it can (CR 731.2i).
+pub(crate) fn can_turn_over(object: &GameObject) -> bool {
+    object.face_down().is_none()
+        && match object.merged() {
+            Some(merged) => merged.turns_over(),
+            None => has_other_face(object.own_card(), object.face()),
+        }
+}
+
+/// Whether `card` with `face` up is a double-faced card or token whose other face is that of a permanent (CR 701.27a,
+/// 701.27e).
+pub(crate) fn has_other_face(card: &CardDefinition, face: Option<u8>) -> bool {
+    let other = usize::from(turned_over(face).unwrap_or(0));
+    card.turns_over()
+        && card.faces.get(other).is_some_and(|face| {
+            !face.types.contains(&CardType::Instant) && !face.types.contains(&CardType::Sorcery)
+        })
+}
+
+/// The permanents on the battlefield that have `keyword` now, can be turned over and have the front (`None`) or the back
+/// face up.
+fn bound(state: &GameState, keyword: &Keyword, up: Option<u8>) -> Vec<ObjectId> {
     state
         .zone(Zone::Battlefield)
         .iter()
@@ -50,7 +73,7 @@ fn bound(state: &GameState, keyword: &Keyword) -> Vec<ObjectId> {
         .filter(|id| {
             state
                 .object(*id)
-                .is_some_and(|object| object.whole_card().layout == Layout::Transform)
+                .is_some_and(|object| object.face() == up && can_turn_over(object))
                 && has_keyword(state, *id, keyword)
         })
         .collect()
@@ -64,8 +87,8 @@ pub(crate) fn sync(state: &GameState) -> Vec<Event> {
         return Vec::new();
     }
     let (day, night) = (
-        || bound(state, &Keyword::Daybound),
-        || bound(state, &Keyword::Nightbound),
+        || bound(state, &Keyword::Daybound, None),
+        || bound(state, &Keyword::Nightbound, Some(1)),
     );
     match state.day_night {
         None if !day().is_empty() => vec![Event::DayNightChanged { to: DayNight::Day }],

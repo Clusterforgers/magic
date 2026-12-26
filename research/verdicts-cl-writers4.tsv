@@ -310,7 +310,7 @@ selfless_police_captain	right	"put its +1/+1 counters on"
 sentry_oak	right	"gets +2/+0 and loses defender" as two effects	
 shackle_slinger	right	"If it's tapped ... Otherwise"	
 shadow_urchin	right	"exile that many cards"	
-shadowbane	wrong	never gained the life for a black source	yes
+shadowbane	wrong	never gained the life for a black source	fixed
 shadows_verdict	right	"from the battlefield and all ... cards from all graveyards"	
 shagrat_loot_bearer	right	"Then amass Orcs X, where X"	
 share_the_spoils	right	"When ~ enters and whenever an opponent loses the game"	
@@ -417,7 +417,7 @@ willie_lumpkin_postman	wrong	the player who drew could still attack	yes
 witch_engine	right	the removal from combat goes unsaid	
 woodland_weavemaster	right	"cast Elf spells and activate abilities of Elf sources"	
 woolly_razorback	right	"prevent all combat damage it would deal and it has defender" as two abilities	
-word_of_command	wrong	ends after the choice; playing the card under control is not played	no
+word_of_command	wrong	ends after the choice; playing the card under control is not played	fixed
 wrenn_and_seven	right	a token of */* said as a quote	
 zariel_archduke_of_avernus	right	"At the end of the first combat phase on your turn"	
 blink	wrong	the Alien Angel token is black	yes

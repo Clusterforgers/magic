@@ -32,13 +32,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if let Some(run) = super::r406_actions::r406_proliferated(cx, effect, &players)? {
         return Ok(run);
     }
-    Stop::settle(
-        proliferations(cx, &players).map(|events| given(events, bind.as_deref(), Vec::new())),
-    )
+    Stop::settle(proliferations(cx, &players).map(|events| given(events, bind.as_deref(), None)))
 }
 
-/// The run of these proliferations: the permanents they give counters join `earlier` under the name, each once.
-pub(super) fn given(events: Vec<Event>, bind: Option<&str>, earlier: Vec<Target>) -> Run {
+/// The run of these proliferations: the permanents they give counters join `earlier` under the name, each once. A name
+/// already bound is bound again only when it grows.
+pub(super) fn given(events: Vec<Event>, bind: Option<&str>, earlier: Option<Vec<Target>>) -> Run {
     let mut run = Run::events(Vec::new());
     if let Run::Done {
         events: kept,
@@ -47,7 +46,8 @@ pub(super) fn given(events: Vec<Event>, bind: Option<&str>, earlier: Vec<Target>
     } = &mut run
     {
         if let Some(name) = bind {
-            let mut permanents = earlier;
+            let held = earlier.as_ref().map(Vec::len);
+            let mut permanents = earlier.unwrap_or_default();
             for event in &events {
                 if let Event::CountersChanged(CountersChanged {
                     on: on @ Target::Object(_),
@@ -58,7 +58,9 @@ pub(super) fn given(events: Vec<Event>, bind: Option<&str>, earlier: Vec<Target>
                     permanents.push(*on);
                 }
             }
-            bound.push((name.to_owned(), permanents));
+            if held != Some(permanents.len()) {
+                bound.push((name.to_owned(), permanents));
+            }
         }
         *kept = events;
     }

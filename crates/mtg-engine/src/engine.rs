@@ -39,6 +39,8 @@ use reading::Reading;
 
 /// Internal progress steps allowed between decisions before the engine reports a stall.
 const MAX_INTERNAL_STEPS: usize = 10_000;
+/// Steps in a row that log nothing before the engine reports a stall: the next one would do nothing either.
+const MAX_IDLE_STEPS: usize = 100;
 /// How many times in a row abilities that trigger on the triggering of abilities are looked for.
 const MAX_TRIGGER_CHAIN: usize = 16;
 
@@ -1222,11 +1224,21 @@ impl Engine {
             }
             scanned = self.events.len();
             before = None;
-            for trigger in triggered {
-                let event = Event::AbilityTriggered(Box::new(trigger));
-                apply_event(&mut self.state, &event)?;
-                self.events.push(event);
-            }
+            self.log_triggered(triggered)?;
+        }
+        // A state that is true within a resolution triggers there: it may have passed when the resolution ends (CR 603.8).
+        if self.state.resolving().is_some() {
+            self.log_triggered(triggers::state_triggers(&self.state))?;
+        }
+        Ok(())
+    }
+
+    /// Folds and logs that each of these abilities has triggered.
+    fn log_triggered(&mut self, triggered: Vec<triggers::Triggered>) -> Result<(), EngineError> {
+        for trigger in triggered {
+            let event = Event::AbilityTriggered(Box::new(trigger));
+            apply_event(&mut self.state, &event)?;
+            self.events.push(event);
         }
         Ok(())
     }
@@ -1277,13 +1289,20 @@ impl Engine {
     /// The steps of [`advance`](Engine::advance); a failure says where the log stood before the step that failed and which
     /// triggered ability it was putting on the stack.
     fn advance_steps(&mut self) -> Result<(), give_up::Failure> {
+        let mut idle = 0;
         for _ in 0..MAX_INTERNAL_STEPS {
             mtg_core::halt::check();
             let mark = self.events.len();
             let trigger = self.trigger_being_put();
             match self.advance_step() {
                 Ok(true) => return Ok(()),
-                Ok(false) => {}
+                Ok(false) if self.events.len() > mark => idle = 0,
+                Ok(false) => {
+                    idle += 1;
+                    if idle == MAX_IDLE_STEPS {
+                        return Err((mark, trigger, EngineError::Stalled(idle)));
+                    }
+                }
                 Err(error) => return Err((mark, trigger, error)),
             }
         }

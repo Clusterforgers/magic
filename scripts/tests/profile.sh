@@ -31,13 +31,13 @@ records="$scratch/records"
 mkdir -p "$records"
 printf 'a::it 5\nb::it 9\na::it 30\n' >"$records/unit-secs.gate"
 printf 'a::it 100\n' >"$records/unit-secs.full"
-printf 'a::it\tread_sheet::every_card_of_the_corpus_has_a_sheet_with_no_blank_row\t12.5\nb::it\tquick::one\t0.7\n' \
+printf 'a::it\tread_sheet::every_card_of_the_corpus_has_a_sheet_and_a_verified_one_shows_every_ability\t12.5\nb::it\tquick::one\t0.7\n' \
   >"$records/test-secs"
 out=$(MTG_CHECK_STAMPS="$records/stamps" scripts/profile.sh tests 1)
 check "gate binary by its last seconds" "$(sed -n 2p <<<"$out")" "30 a::it"
 check "full binary" "$(sed -n 4p <<<"$out")" "100 a::it"
 check "slowest test marked as on the slow list" "$(sed -n 6p <<<"$out")" \
-  "12.5 * a::it read_sheet::every_card_of_the_corpus_has_a_sheet_with_no_blank_row"
+  "12.5 * a::it read_sheet::every_card_of_the_corpus_has_a_sheet_and_a_verified_one_shows_every_ability"
 check "only as many tests as asked" "$(wc -l <<<"$out")" 6
 
 # --- Usage ---------------------------------------------------------------------------------------------------------

@@ -16,6 +16,7 @@ use crate::choose::Target;
 use crate::copies::KeptSpell;
 use crate::events::Event;
 use crate::object::ObjectRef;
+use crate::resolve::cls2_new_object::CLS2_FOUND;
 use crate::resolve::{Cx, ResolveError, Run, spell_ability};
 use crate::rules::{Rule, RuleEffect};
 use crate::snapshot::{Snapshot, snapshot};
@@ -78,6 +79,15 @@ pub(super) fn origin(cx: &Cx<'_>) -> Result<Origin, ResolveError> {
         bindings.retain(|(name, _)| name != crate::resolve::CARRIED_TRIGGERING);
         bindings.push((crate::resolve::CARRIED_TRIGGERING.to_owned(), triggering));
     }
+    // The card the ability found again after its own event stays found (CR 400.7e): "when this creature dies, return it
+    // to the battlefield at the beginning of the next end step". So does one the cost of an activated ability took.
+    bindings.retain(|(name, _)| name != CLS2_FOUND);
+    let left = |object: &crate::object::GameObject| object.counter() == source.counter + 1;
+    if cx.scope.cls2_found_again(source).is_some()
+        || (cx.scope.cause.is_none() && state.object(source.id).is_some_and(left))
+    {
+        bindings.push((CLS2_FOUND.to_owned(), vec![Target::Object(source)]));
+    }
     // The counters the steps before put, so "for each counter put this way, remove one" reads them later (CR 603.7c).
     bindings.extend(super::r110_remove_put::r110_carried(cx.resolving));
     // The numbers `Let` kept travel as names too, so the trigger reads them as the setup fixed them.
@@ -114,6 +124,14 @@ fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> 
                 .map(|card| Target::Object(card.reference()))
         });
         named.push(became.unwrap_or(subject));
+        // A merged permanent became more cards than one (CR 713.8c).
+        let apart = subject.object().map(|object| cx.scope.apart_of(object));
+        named.extend(
+            apart
+                .into_iter()
+                .flatten()
+                .map(|card| Target::Object(card.reference())),
+        );
     }
     Ok(Some(named))
 }
@@ -260,16 +278,13 @@ fn kept(cx: &Cx<'_>, effects: &[Effect]) -> Option<Box<KeptSpell>> {
     }
     let mut choices = spell.choices().clone();
     choices.forget_cost_picks();
-    if crate::copies::cle_whole_room(spell).is_none() {
+    let (definition, parts) = crate::copies::spell_values(spell);
+    if !parts {
         choices.face = None;
     }
     Some(Box::new(KeptSpell {
         of: spell.reference(),
-        definition: Arc::new(
-            crate::copies::cle_whole_room(spell)
-                .unwrap_or(spell.card())
-                .copiable(),
-        ),
+        definition: Arc::new(definition),
         choices,
     }))
 }

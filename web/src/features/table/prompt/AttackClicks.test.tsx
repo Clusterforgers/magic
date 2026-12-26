@@ -77,15 +77,19 @@ describe('the clicks of an attack', () => {
 })
 
 describe('the keyboard', () => {
-  it('toggles a creature with Enter and Space on its card', async () => {
+  it('takes a creature back with Enter on its card, and Space on a chosen one attacks', async () => {
     const options = attackers(2, [{ Player: 1 }])
     const [first] = options.map((option) => option.object) as [ObjectId]
     const t = table(2, options)
     act(() => t.card(first).focus())
     await t.user.keyboard('{Enter}')
     expect(t.marks().get(first)).toBe('selected')
-    await t.user.keyboard(' ')
+    await t.user.keyboard('{Enter}')
     expect(t.marks().get(first)).toBe('legal')
+    await t.user.keyboard(' ')
+    expect(t.marks().get(first)).toBe('selected')
+    await t.user.keyboard(' ')
+    expect(t.answer.mock.calls).toEqual([[{ DeclareAttackers: [[first, { Player: 1 }]] }]])
   })
 
   it('confirms with Enter on the bar', async () => {

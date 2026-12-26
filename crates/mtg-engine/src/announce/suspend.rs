@@ -5,12 +5,12 @@
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol};
 
-use super::{Done, Next, Phase};
+use super::{Done, Next, Phase, x::largest_run};
 use crate::cast::payment_decision;
 use crate::choose::Target;
 use crate::choose::{Choices, NumberOptions};
 use crate::counters::CountersChanged;
-use crate::decision::{Decision, DecisionKind};
+use crate::decision::{Decision, DecisionKind, PayOptions};
 use crate::events::{Event, ZoneCause};
 use crate::help::Offered;
 use crate::keywords::suspend::time_counter;
@@ -23,7 +23,7 @@ use crate::ways;
 use crate::zones::Zone;
 
 /// The payment decision of the suspend cost of `card`, or nothing when it cannot be suspended now. Suspend X asks X
-/// first (`ChooseNumber`, from the least the keyword allows), kept in `choices.x`, and the card takes X time counters.
+/// first (`ChooseNumber`, from the least the keyword allows to the most the player can pay for), kept in `choices.x`, and the card takes X time counters.
 pub(super) fn next(
     state: &GameState,
     player: PlayerId,
@@ -33,13 +33,18 @@ pub(super) fn next(
 ) -> Next {
     if let Some((mana, symbols, least)) = ways::suspend_x_of(state, card) {
         if !done.x {
+            let spend = Spend::other().r111_by(state, player);
+            let most = most_x(state, player, card, (&mana, symbols), &spend);
+            if most.is_none_or(|most| most < least) {
+                return Next::Drop;
+            }
             done.asked = Some(Phase::X);
             return Next::Ask(Decision {
                 player,
                 kind: DecisionKind::ChooseNumber(NumberOptions {
                     source: card,
                     min: least,
-                    max: None,
+                    max: most,
                     except: Vec::new(),
                     text: "Choose a value for X.".to_owned(),
                     can_cancel: true,
@@ -88,7 +93,23 @@ pub(super) fn pay_for(
     if cost.mana_value() == 0 {
         return events().map_or(Next::Drop, Next::Commit);
     }
-    let options = payment_decision(
+    affordable(state, player, card, cost, spend).map_or(Next::Drop, |options| {
+        Next::Ask(Decision {
+            player,
+            kind: DecisionKind::PayMana(options),
+        })
+    })
+}
+
+/// The payment of `cost` for a special action on `card`, while the player can pay it.
+fn affordable(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    cost: ManaCost,
+    spend: Spend,
+) -> Option<PayOptions> {
+    payment_decision(
         state,
         player,
         card,
@@ -98,24 +119,33 @@ pub(super) fn pay_for(
         spend,
         true,
         0,
-    );
-    match options {
-        Some(options)
-            if can_afford(
-                &options.cost,
-                &options.pool,
-                &options.sources,
-                options.life,
-                &options.spend,
-            ) =>
-        {
-            Next::Ask(Decision {
-                player,
-                kind: DecisionKind::PayMana(options),
-            })
-        }
-        _ => Next::Drop,
-    }
+    )
+    .filter(|options| {
+        can_afford(
+            &options.cost,
+            &options.pool,
+            &options.sources,
+            options.life,
+            &options.spend,
+        )
+    })
+}
+
+/// The most X the player can pay for in a special action on `card` that costs `mana` and X more for each of `symbols`;
+/// none when not even X = 0 is paid for.
+pub(super) fn most_x(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    (mana, symbols): (&ManaCost, u32),
+    spend: &Spend,
+) -> Option<u32> {
+    largest_run(|x| {
+        let cost = mana
+            .clone()
+            .with(ManaSymbol::Generic(symbols.saturating_mul(x)));
+        cost.mana_value() == 0 || affordable(state, player, card, cost, spend.clone()).is_some()
+    })
 }
 
 /// The events of suspending `card`: it is exiled face up and takes its time counters, X of them for suspend X. They come

@@ -236,6 +236,7 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
                 TargetSet::DifferentPowers => "with different powers".to_owned(),
                 TargetSet::DifferentColorSets => "with different colors".to_owned(),
                 TargetSet::SameToughness => "with equal toughness".to_owned(),
+                TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
                 TargetSet::TotalManaValueAtMost(most) => {
                     format!("with total mana value {} or less", amount(ctx, most))
                 }

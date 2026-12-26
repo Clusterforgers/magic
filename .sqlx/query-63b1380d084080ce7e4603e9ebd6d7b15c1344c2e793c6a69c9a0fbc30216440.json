@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT viewer, page, steps FROM game_film_pages WHERE game_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "viewer",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_film_pages",
+            "name": "viewer"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "page",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_film_pages",
+            "name": "page"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "steps",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "game_film_pages",
+            "name": "steps"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "63b1380d084080ce7e4603e9ebd6d7b15c1344c2e793c6a69c9a0fbc30216440"
+}

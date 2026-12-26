@@ -87,6 +87,17 @@ describe('the moments', () => {
     expect(chips()[0]).toHaveAttribute('data-now')
   })
 
+  it('come with what people showed the table then', async () => {
+    const [hit] = short.head.moments
+    const shown = (short.head.reactions ?? []).filter((one) => one.step === hit?.to)
+    expect(shown.length).toBeGreaterThan(0)
+    await open({ place: { step: hit?.to } })
+    const said = () => document.querySelector('[data-slot="talk-layer"] p')?.textContent
+    await waitFor(() => expect(said()).toBe(''))
+    press('ArrowRight')
+    await waitFor(() => expect(said()).toContain(shown.at(-1)?.by.name))
+  })
+
   it('play one after the other as the highlights, with nothing between, and end with the last', async () => {
     await open()
     const { moments, total } = short.head
@@ -109,7 +120,9 @@ describe('the moments', () => {
   })
 
   it('are left out where the server sends no head, and the line still shows turns and lives', async () => {
-    await open({ film: long, head: false })
+    // For who held no seat; a player keeps the row for the way to play on.
+    await open({ film: { ...long, replay: { ...long.replay, seat: null } }, head: false })
+    expect(screen.queryByRole('button', { name: 'Play on from here' })).toBeNull()
     await waitFor(() =>
       expect(document.querySelector<HTMLElement>('[data-slot="replay-foot"]')?.style.height).toBe('52px'),
     )
@@ -257,5 +270,15 @@ describe('the notes', () => {
     await open({ film: film() })
     const shown = [...document.querySelectorAll('[data-slot="replay-note"] summary')]
     expect(shown.map((note) => note.textContent)).toEqual(notes)
+  })
+
+  it('are one sign on a phone, which says all of them', async () => {
+    const film = cutShort(long)
+    await open({ film, viewport: PHONE })
+    const shown = [...document.querySelectorAll('[data-slot="replay-note"]')]
+    expect(shown).toHaveLength(1)
+    expect(shown[0]?.querySelector('summary')?.textContent).toBe('Rebuilt, Ends early')
+    expect(shown[0]?.querySelector('p')?.textContent).toMatch(/^These steps were made after the game/)
+    expect(shown[0]?.querySelector('p')?.textContent).toContain(film.head.cut_short)
   })
 })

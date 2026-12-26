@@ -1,8 +1,8 @@
-/** Goal: the ChooseName prompt searches the whole catalog by what is typed (no list comes with the decision), offers at most eight hits and drops lands when the card says nonland (creatures for noncreature, all but nonbasic lands for a nonbasic land name, basic lands for a name other than a basic land name), answers with the name of the hit clicked, Enter takes the exact or only hit, "Name no card" answers with an empty name, and a hand looked at before naming is offered by its names. */
+/** Goal: the ChooseName prompt searches the whole catalog by what is typed (no list comes with the decision), offers at most eight names of cards of the kinds the source names (types it must have, types it must not have, none basic), one for each part of a card of two parts and judged by that part, answers with the name clicked, Enter takes the exact or only name, "Name no card" answers with an empty name, and a hand looked at before naming is offered by its names. */
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cardsApi } from '@/net/cards'
-import type { CardHit, NameOptions } from '@/protocol/generated'
+import type { CardHit, NameKinds, NameOptions } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { nameable } from './kinds/ChooseName'
@@ -66,7 +66,9 @@ describe('the prompt', () => {
   })
 
   it('leaves lands out for a nonland name', async () => {
-    const { user } = mount([hit('Forest', 'Basic Land — Forest'), hit('Llanowar Elves')], { nonland: true })
+    const { user } = mount([hit('Forest', 'Basic Land — Forest'), hit('Llanowar Elves')], {
+      kinds: { is: [], isnt: ['Land'], nonbasic: false },
+    })
     await user.type(screen.getByRole('searchbox'), 'l')
     await screen.findByRole('button', { name: 'Llanowar Elves' })
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Forest' })).toBeNull())
@@ -74,31 +76,46 @@ describe('the prompt', () => {
 })
 
 describe('nameable', () => {
+  const kinds = {
+    any: { is: [], isnt: [], nonbasic: false },
+    nonland: { is: [], isnt: ['Land'], nonbasic: false },
+    spell: { is: [], isnt: ['Creature', 'Land'], nonbasic: false },
+    nonbasicLand: { is: ['Land'], isnt: [], nonbasic: true },
+    notBasicLand: { is: [], isnt: [], nonbasic: true },
+    creature: { is: ['Creature'], isnt: [], nonbasic: false },
+    artifact: { is: ['Artifact'], isnt: [], nonbasic: false },
+  } satisfies Record<string, NameKinds>
+
   it.each([
-    ['Basic Land — Forest', true, false],
-    ['Land Creature — Forest Dryad', true, false],
-    ['Creature — Elf', true, true],
-    ['Basic Land — Forest', false, true],
-    ['Artifact', true, true],
-  ])('"%s" with nonland %s is %s', (type, nonland, kept) => {
-    expect(nameable([hit('X', type)], { nonland })).toHaveLength(kept ? 1 : 0)
+    ['Basic Land — Forest', 'any', true],
+    ['Basic Land — Forest', 'nonland', false],
+    ['Land Creature — Forest Dryad', 'nonland', false],
+    ['Creature — Elf', 'nonland', true],
+    ['Creature — Elf', 'spell', false],
+    ['Artifact Creature — Golem', 'spell', false],
+    ['Instant', 'spell', true],
+    ['Land', 'nonbasicLand', true],
+    ['Basic Snow Land — Forest', 'nonbasicLand', false],
+    ['Artifact', 'nonbasicLand', false],
+    ['Basic Land — Forest', 'notBasicLand', false],
+    ['Land — Desert', 'notBasicLand', true],
+    ['Creature — Elf', 'notBasicLand', true],
+    ['Artifact Creature — Golem', 'creature', true],
+    ['Instant', 'creature', false],
+    ['Artifact Creature — Golem', 'artifact', true],
+    ['Enchantment', 'artifact', false],
+  ] as const)('"%s" for %s is %s', (type, kind, kept) => {
+    expect(nameable([hit('X', type)], kinds[kind])).toHaveLength(kept ? 1 : 0)
   })
 
   it.each([
-    ['Creature — Elf', { nonland: true, noncreature: true }, false],
-    ['Artifact Creature — Golem', { nonland: true, noncreature: true }, false],
-    ['Instant', { nonland: true, noncreature: true }, true],
-    ['Land', { nonbasic_land: true }, true],
-    ['Basic Land — Forest', { nonbasic_land: true }, false],
-    ['Basic Snow Land — Forest', { nonbasic_land: true }, false],
-    ['Artifact', { nonbasic_land: true }, false],
-    ['Basic Land — Forest', { r111_not_basic_land: true }, false],
-    ['Land — Desert', { r111_not_basic_land: true }, true],
-    ['Creature — Elf', { r111_not_basic_land: true }, true],
-    ['Creature — Elf', { r121_creature: true }, true],
-    ['Artifact Creature — Golem', { r121_creature: true }, true],
-    ['Instant', { r121_creature: true }, false],
-  ])('"%s" with %o is %s', (type, kinds, kept) => {
-    expect(nameable([hit('X', type)], kinds)).toHaveLength(kept ? 1 : 0)
+    ['any', '', ['Malakir Rebirth', 'Malakir Mire']],
+    ['any', 'mire', ['Malakir Mire', 'Malakir Rebirth']],
+    ['nonland', '', ['Malakir Rebirth']],
+    ['nonbasicLand', '', ['Malakir Mire']],
+    ['creature', '', []],
+  ] as const)('names each part of a card for %s and "%s": %o', (kind, typed, names) => {
+    const card = hit('Malakir Rebirth // Malakir Mire', 'Instant // Land')
+    expect(nameable([card], kinds[kind], typed).map((named) => named.name)).toEqual(names)
   })
 })

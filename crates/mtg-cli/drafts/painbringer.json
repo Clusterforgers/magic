@@ -9,10 +9,7 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              "Tap",
-              { "ExileFromGraveyard": { "filter": [{ "ControlledBy": "You" }], "count": "X" } }
-            ],
+            "cost": ["Tap", { "ExileFromGraveyard": { "filter": [], "count": "X" } }],
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {

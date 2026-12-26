@@ -1,4 +1,4 @@
-//! Goal: any signed-in user watches any running game, public or invite, through `GET /ws/{game}/watch`: the socket holds no seat, is welcomed as the spectator viewer and gets the snapshot of a side (that player's hand listed and no other), batches and result, never changes the game (every message but talk is refused, a resync reconnects); the seats are told how many watch as it changes and on joining; nobody signed out, no unknown game and no game not yet started is watched; and the game browser lists running games of either visibility as running after the public lobbies, to signed-in visitors only.
+//! Goal: any signed-in user watches any running game, public or invite, through `GET /ws/{game}/watch`: the socket holds no seat, is welcomed as the spectator viewer and gets the snapshot of a side (that player's hand listed and no other), batches and result, never changes the game (every message but talk is refused, a resync reconnects); the seats are told how many watch as it changes and on joining; nobody signed out, no unknown game and no game not yet started is watched; and the game browser lists running games of either visibility as running after the public lobbies, to signed-in visitors only; and who watched a game hears of the next one of its table once that runs, and nobody else does.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -394,4 +394,67 @@ async fn the_game_browser_lists_running_games_of_either_visibility_beside_public
         rows.iter().all(|(game, _)| *game != ended),
         "an ended game is not listed"
     );
+}
+
+/// The game `browser` is told to watch after `game`.
+async fn watch_next(server: &TestServer, game: &str, browser: &Browser) -> Option<String> {
+    let reply = browser
+        .get(server.addr, &format!("/api/games/{game}/next"))
+        .await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    let body = reply.json();
+    assert!(body["next"].is_null(), "a spectator has no seat there");
+    body.get("watch")
+        .map(|game| game.as_str().unwrap().to_owned())
+}
+
+#[sqlx::test(migrations = false)]
+async fn who_watched_is_led_to_the_next_game_of_the_table_once_it_runs(pool: PgPool) {
+    let server = start(&pool).await;
+    let gina = register(server.addr, "Gina", PASSWORD).await;
+    let hal = register(server.addr, "Hal", PASSWORD).await;
+    let (first, tokens, handle) = game(&server, "invite", true).await;
+    let mut socket = spectator(&server, &first, &gina).await;
+    assert_eq!(watch_next(&server, &first, &gina).await, None);
+    let mut last = (first.clone(), handle);
+    // Twice, so that who watched the first game alone still finds the newest one.
+    for _ in 0..2 {
+        last.1
+            .send(PlayerId(1), ClientMessage::Concede)
+            .await
+            .unwrap();
+        assert!(last.1.status().await.unwrap().result.is_some());
+        let path = format!("/api/games/{}/again", last.0);
+        let again = net::lobby::post_as(server.addr, &path, &tokens[0]).await;
+        assert_eq!(again.status, 200, "{}", again.text());
+        let next = again.json()["game"].as_str().unwrap().to_owned();
+        assert_eq!(
+            watch_next(&server, &first, &gina).await,
+            None,
+            "a lobby is its players' own"
+        );
+        net::lobby::start(&server.registry, &next, 2).await;
+        assert_eq!(
+            watch_next(&server, &first, &gina).await.as_deref(),
+            Some(next.as_str())
+        );
+        assert_eq!(
+            watch_next(&server, &first, &hal).await,
+            None,
+            "who did not watch is told nothing"
+        );
+        let handle = server.registry.handle(next.parse().unwrap()).unwrap();
+        last = (next, handle);
+    }
+    last.1
+        .send(PlayerId(1), ClientMessage::Concede)
+        .await
+        .unwrap();
+    assert!(last.1.status().await.unwrap().result.is_some());
+    assert_eq!(
+        watch_next(&server, &first, &gina).await,
+        None,
+        "a game that is over"
+    );
+    socket.close().await;
 }

@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
-import type { FocusEvent, MouseEvent, PointerEvent } from 'react'
+import { useCallback, useEffect } from 'react'
+import type { FocusEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { useCardHold } from '@/lib/cardHold'
 import type { HoldHandlers } from '@/lib/cardHold'
 import { learnedHold } from './holdTip'
 import { onceMoved, pressedByPointer } from './pointerRest'
 import { anchorOf, usePreviewStore } from './preview'
+import { hotkeyOf } from './prompt/usePromptKeys'
+import { READ_KEY } from './readKey'
 
 /** The events that drive the preview of one card; spread them on its element. */
 export interface PreviewHandlers extends HoldHandlers {
@@ -63,4 +65,21 @@ export function usePreviewHandlers(
     },
     onBlur: () => preview.hide(id),
   }
+}
+
+/**
+ * R read from a control that stands for a card without showing it on focus, such as a row to order: the handler of a
+ * `keydown` on the row of the card `id`. A card already on show has the key first (`useReading.ts`).
+ */
+export function useReadKey(): (id: ObjectId | undefined) => (event: KeyboardEvent<HTMLElement>) => void {
+  const preview = usePreviewStore()
+  return useCallback(
+    (id) => (event) => {
+      if (id === undefined || event.shiftKey || hotkeyOf(event.nativeEvent) !== READ_KEY) return
+      event.preventDefault()
+      learnedHold()
+      preview.pin(id, anchorOf(event.currentTarget))
+    },
+    [preview],
+  )
 }

@@ -701,7 +701,8 @@ pub(crate) fn spell_events(
     // Paying a spell's waterbend cost is waterbending, however it was paid (Avatar Aang ruling).
     if state
         .object(spell)
-        .is_some_and(|card| crate::announce::required::r109_waterbends_to_cast(card.card()))
+        .and_then(|card| crate::announce::required::waterbend_part(card.card(), Some(choices)))
+        .is_some()
     {
         events.push(Event::Bent {
             player,

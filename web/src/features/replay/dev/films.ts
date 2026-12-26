@@ -2,7 +2,14 @@
  * Recorded bot games for `/dev/replay`: the steps the first seat saw, the result and the moments, as gzip in base64
  * (`cargo run -p mtg-stats --example moments -- film commander 318 <file>`, `film duel 325 <file>`).
  */
-import type { EventBatch, GameResult, Replay, ReplayHead, ReplayMoment } from '@/protocol/generated'
+import type {
+  EventBatch,
+  GameResult,
+  Replay,
+  ReplayHead,
+  ReplayMoment,
+  ReplayReaction,
+} from '@/protocol/generated'
 import { outlineOf } from '../outline'
 import long from './films/long.txt?raw'
 import short from './films/short.txt?raw'
@@ -34,6 +41,14 @@ export interface Film {
   head: ReplayHead
 }
 
+/** What the others showed the table as each of `moments` happened. */
+const reactionsTo = (moments: readonly ReplayMoment[], names: readonly string[]): ReplayReaction[] =>
+  moments.flatMap(({ seat, to }) =>
+    names.flatMap((name, at) =>
+      at === seat ? [] : [{ step: to, emoji: at % 2 === 0 ? '😱' : '👏', by: { who: { Seat: at }, name } }],
+    ),
+  )
+
 /** The film `name` as a server sends it. */
 export async function loadFilm(name: FilmName): Promise<Film> {
   const { packed, names } = FILMS[name]
@@ -50,6 +65,7 @@ export async function loadFilm(name: FilmName): Promise<Film> {
       turns: [...turns],
       life: life.map((line) => [...line]),
       moments,
+      reactions: reactionsTo(moments, names),
       source: 'Recorded',
       cut_short: null,
     },
@@ -70,6 +86,7 @@ export function cutShort({ replay, head }: Film): Film {
       turns: head.turns.filter((turn) => turn.step < total),
       life: head.life.map((line) => line.filter((one) => one.step < total)),
       moments: head.moments.filter((moment) => moment.to < total),
+      reactions: (head.reactions ?? []).filter((one) => one.step < total),
       source: 'Rebuilt',
       cut_short:
         'The cards and rules have changed since this game was played, and its record cannot be followed past this point.',

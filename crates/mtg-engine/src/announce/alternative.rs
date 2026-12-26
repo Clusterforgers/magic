@@ -104,22 +104,47 @@ fn with_total(label: &str, printed: Option<&ManaCost>, total: &ManaCost) -> Stri
 /// The ways, by index, that can be used now: the way is open at this time, the targets can be announced and the cost of the
 /// way can be paid.
 fn usable(ctx: &Ctx<'_>, choices: &Choices) -> Vec<usize> {
+    open_ways(ctx, choices)
+        .filter(|(_, trial)| super::mp6_paid_less::mp6_affordable(ctx, trial))
+        .map(|(index, _)| index)
+        .collect()
+}
+
+/// The ways, by index, that are open at this time and whose targets can be announced, each with `choices` as they are once
+/// it is chosen.
+fn open_ways<'a>(
+    ctx: &'a Ctx<'_>,
+    choices: &'a Choices,
+) -> impl Iterator<Item = (usize, Choices)> + 'a {
     // A cast a resolution grants ignores the timing (CR 608.2g).
     let timing = ctx.granted.is_some() || crate::priority::sorcery_timing(ctx.state, ctx.player);
     ctx.needs
         .ways
         .iter()
         .enumerate()
-        .filter(|(_, way)| way.instant || timing)
+        .filter(move |(_, way)| way.instant || timing)
         .filter(|(_, way)| {
+            ways::announceable_in(ctx.state, ctx.player, ctx.source, way.alternative)
+        })
+        .map(|(index, way)| {
             let mut trial = choices.clone();
             trial.way = way.alternative;
             trial.choose_cost(way.variant);
-            ways::announceable_in(ctx.state, ctx.player, ctx.source, way.alternative)
-                && super::mp6_paid_less::mp6_affordable(ctx, &trial)
+            (index, trial)
         })
-        .map(|(index, _)| index)
-        .collect()
+}
+
+/// Whether `pays` holds of `choices` in some way the spell can still be cast, before the way is chosen: what is asked first
+/// may be paid for only with one of them (CR 601.2b, 601.2h).
+pub(super) fn in_some_way(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    pays: impl Fn(&Choices) -> bool,
+) -> bool {
+    if ctx.needs.ways.is_empty() {
+        return pays(choices);
+    }
+    open_ways(ctx, choices).any(|(_, trial)| pays(&trial))
 }
 
 /// The mana cost the way chosen puts in place of `mana`, if the spell is cast for an alternative cost.

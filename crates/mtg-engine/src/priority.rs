@@ -495,7 +495,7 @@ pub(crate) fn activation(
             );
         };
         // Mana spent as though of any color or type pays the total (`announce/total.rs`).
-        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(object.id()));
+        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
         let chosen_only = spend_as == SpendAs::Normal
             && cost.0.contains(&mtg_cards::cost::CostItem::ChosenColorOnly);
         let mana = match spend_as {
@@ -650,7 +650,13 @@ fn waterbend_help(
     if price.tap || price.moves_source() {
         barred.push(source);
     }
-    crate::help::waterbend(state, player, &barred, price.helpers)
+    crate::help::waterbend(
+        state,
+        player,
+        &barred,
+        price.helpers,
+        price.helped_most(None),
+    )
 }
 
 /// The mana that cost modifiers add to a loyalty ability (CR 606.4, 601.2f) against the mana at hand, when `player`

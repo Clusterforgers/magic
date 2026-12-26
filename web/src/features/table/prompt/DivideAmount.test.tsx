@@ -1,9 +1,12 @@
 /** Goal: for totals, target counts and kinds of target, the DivideAmount prompt starts at the even split with focus on the first number, steps and types within what the other targets leave, counts what is left to give, keeps Confirm off until the split adds up to the total, answers once with every target and its share in the engine's order or Cancel when the options allow it, draws a picture for each card among the targets and says why nothing can be sent when the total is too small. */
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import type { DivideOptions, Target } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
+import { preloadRarePrompts } from './rarePrompts'
+
+beforeAll(preloadRarePrompts)
 
 const fixture = fixtureOf(2)
 const source = must(creaturesOf(fixture, 0)[0])

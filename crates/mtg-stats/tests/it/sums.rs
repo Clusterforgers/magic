@@ -198,7 +198,7 @@ fn an_account_out_of_sight_is_in_no_name_no_average_and_no_record() {
 #[test]
 fn a_seat_of_a_person_out_of_sight_tells_its_name_and_place_only() {
     let games = people();
-    let told = game_stats(&games[0], &names(&["ann"]));
+    let told = game_stats(&games[0], &names(&["ann"]), None);
     assert_eq!(told.seats.len(), 3);
     for (seat, open) in told.seats.iter().zip([true, false, false]) {
         assert_eq!(seat.user.is_some(), open);
@@ -214,7 +214,7 @@ fn a_seat_of_a_person_out_of_sight_tells_its_name_and_place_only() {
     let places: Vec<u32> = told.seats.iter().map(|seat| seat.place).collect();
     assert_eq!(places, [1, 2, 3]);
     // A bot hides nothing.
-    let bots = game_stats(&games[2], &names(&["ann"]));
+    let bots = game_stats(&games[2], &names(&["ann"]), None);
     assert!(
         bots.seats
             .iter()

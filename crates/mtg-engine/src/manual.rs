@@ -1060,7 +1060,13 @@ fn create_tokens(
         }
     };
     let definition = Arc::new(token_definition(&spec, &caps()));
-    Ok(made_tokens(state, player, &definition, None, count))
+    Ok(made_tokens(
+        state,
+        player,
+        (&definition, false),
+        None,
+        count,
+    ))
 }
 
 /// `count` tokens of `definition` for `player`, each followed by the loyalty counters a token planeswalker enters with
@@ -1068,7 +1074,7 @@ fn create_tokens(
 fn made_tokens(
     state: &GameState,
     player: PlayerId,
-    definition: &Arc<CardDefinition>,
+    (definition, back_up): (&Arc<CardDefinition>, bool),
     copy_of: Option<ObjectRef>,
     count: u32,
 ) -> Vec<Event> {
@@ -1076,19 +1082,24 @@ fn made_tokens(
     (0..u64::from(count))
         .flat_map(|made| {
             let object = ObjectId(first + made);
-            let created = Event::TokenCreated(TokenCreated {
+            let mut token = TokenCreated {
                 object,
                 copy_of,
+                back_up,
                 controller: player,
-                name: definition.name.clone(),
+                name: String::new(),
                 tapped: false,
                 attacking: None,
                 blocking: None,
                 definition: Arc::clone(definition),
-            });
-            std::iter::once(created)
-                .chain(crate::r371_token_loyalty::entering(object, definition))
-                .chain(crate::saga::r121_token_entering(object, definition))
+            };
+            let name = token.shown().name.clone();
+            token.name = name;
+            let counters: Vec<Event> = crate::r371_token_loyalty::entering(object, token.shown())
+                .into_iter()
+                .chain(crate::saga::r121_token_entering(object, token.shown()))
+                .collect();
+            std::iter::once(Event::TokenCreated(token)).chain(counters)
         })
         .collect()
 }
@@ -1103,13 +1114,13 @@ fn copy_tokens(
         return Err(ManualRefusal::OutOfRange("the number of tokens"));
     }
     let original = permanent(state, object)?;
-    let values = crate::copies::copiable_values(state, original.reference(), None)
+    let (values, back_up) = crate::copies::token_values(state, original.reference(), None)
         .ok_or(ManualRefusal::BadToken("a permanent that can be copied"))?;
     let definition = Arc::new(values);
     Ok(made_tokens(
         state,
         player,
-        &definition,
+        (&definition, back_up),
         Some(original.reference()),
         count,
     ))

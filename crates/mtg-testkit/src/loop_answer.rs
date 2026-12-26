@@ -8,19 +8,22 @@ use std::hash::{Hash, Hasher};
 
 use mtg_core::card::Supertype;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::abilities::AbilityRef;
 use mtg_engine::choose::{CardsChoice, Target, TargetChoice, YesNoChoice};
-use mtg_engine::decision::{Answer, Decision, DecisionKind};
+use mtg_engine::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use mtg_engine::hash::StableHasher;
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopStep};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameState};
 
 use crate::brain::choices::pick_cards;
+use crate::brain::knobs::{Rule, follows};
 use crate::brain::seen::Seen;
 use crate::brain::sim::durable;
 use crate::brain::targets::{rank_targets, target_answer};
+use crate::brain::wanted::{FEW, Stand, rounds, wanted, wins_first};
 
-/// Iterations a bot runs of a loop that grows without end, once a turn.
+/// The most iterations a bot runs of a loop that grows without end, once a turn.
 pub const GROWING: u32 = 100;
 
 /// Times a turn a bot takes the same offer in the same position.
@@ -28,6 +31,9 @@ pub const AGAIN: usize = 3;
 
 /// Offers of one source, by its name, a bot takes in a turn, not counting those that hurt its opponents.
 pub const OFFERS: usize = 30;
+
+/// Triggers of one name a seat lets wait on the stack before it takes no more offers that bring them back.
+pub const WAITING: usize = 30;
 
 /// Rounds a turn a seat aims triggers of one name at permanents of one name, when each comes from a new object and what
 /// the one before was aimed at is still in play.
@@ -87,7 +93,8 @@ pub fn loop_answer(seat: PlayerId, options: &LoopOptions) -> Answer {
 /// Iterations the boss's side of a Delves fight runs of any loop at most.
 pub const BOSS_LOOP_CAP: u32 = 5;
 
-/// [`loop_answer`] for a seat of the game `state`: a seat on a boss's side (`spotlight::is_boss_side`) never draws the
+/// [`loop_answer`] for a seat of the game `state`, which runs a loop as often as it can use what the loop makes
+/// ([`rounds`]). A seat on a boss's side (`spotlight::is_boss_side`) never draws the
 /// game and runs a loop at most [`BOSS_LOOP_CAP`] times, so a boss never wins or stalls a fight by a loop.
 pub fn loop_answer_in(state: &GameState, seat: PlayerId, options: &LoopOptions) -> Answer {
     let mut options = options.clone();
@@ -97,7 +104,19 @@ pub fn loop_answer_in(state: &GameState, seat: PlayerId, options: &LoopOptions) 
         .retain(|tokens| !legendary(state, &tokens.name));
     let options = &options;
     if !mtg_engine::spotlight::is_boss_side(state, seat) {
-        return loop_answer(seat, options);
+        let answer = loop_answer(seat, options);
+        let runs = match &answer {
+            Answer::Loop(LoopAnswer::Repeat(_)) => true,
+            Answer::Loop(LoopAnswer::Stop) => wins_first(state, seat, options),
+            _ => false,
+        };
+        if !runs || !follows(Rule::Rounds) {
+            return answer;
+        }
+        return Answer::Loop(match rounds(state, seat, options) {
+            0 => LoopAnswer::Stop,
+            times => LoopAnswer::Repeat(times),
+        });
     }
     if options.max == 0 || loop_worth(seat, &options.per_iteration) <= 0 {
         return Answer::Loop(LoopAnswer::Stop);
@@ -154,6 +173,17 @@ pub struct Again {
     taken: Vec<u64>,
     offers: Offers,
     aimed: Vec<Aimed>,
+    used: Vec<Used>,
+}
+
+/// How often an ability was used by tokens of one name that were made this turn.
+#[derive(Debug, Clone)]
+struct Used {
+    name: String,
+    ability: AbilityRef,
+    times: usize,
+    /// The least the seat's opponents had left to lose: a use that takes more is not counted.
+    least: usize,
 }
 
 /// How often sources of one name took objects of one name, where their player had to give them one.
@@ -177,9 +207,17 @@ struct Aimed {
 }
 
 impl Again {
+    /// The answer that ends a loop where `decision` would go on with one: an offer turned down ([`declined`],
+    /// [`Self::declined`]) or an object of another name taken ([`Self::elsewhere`]).
+    pub fn ended(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+        declined(engine, decision)
+            .or_else(|| self.declined(engine, decision))
+            .or_else(|| self.elsewhere(engine, decision))
+    }
+
     /// The refusal of the offer `decision` makes once the seat has taken it [`AGAIN`] times in this position or
     /// [`OFFERS`] times from sources of its name this turn; until then the offer is noted as taken.
-    pub fn declined(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+    fn declined(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         let (source, no) = refusal(decision)?;
         self.begin(engine);
         let here = position(engine, decision.player, source);
@@ -204,7 +242,7 @@ impl Again {
     /// The answer to `decision` when it makes its player take an object ([`forced`]) and may so bring itself back for
     /// ever, as sources of its name took objects of one name too often this turn: the best of the others on that side.
     /// Without another it goes on: a rule the player cannot turn down leaves no other answer.
-    pub fn elsewhere(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+    fn elsewhere(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         let (id, open) = forced(decision)?;
         self.begin(engine);
         let (source, held) = (name(engine, id)?, &self.aimed);
@@ -244,8 +282,70 @@ impl Again {
         }
     }
 
-    /// Notes the object `answer` takes for a question that asks for one ([`forced`]).
+    /// The activations that would go on with a loop by hand: an ability tokens made this turn have used [`FEW`] times,
+    /// or [`OFFERS`] times where more of them win the seat's next attack ([`wanted`]).
+    pub fn used_up(&self, engine: &Engine, seat: PlayerId) -> Vec<PriorityAction> {
+        if self.turn != engine.state().turn().number() {
+            return Vec::new();
+        }
+        let seen = Seen::new(engine.state(), seat);
+        let mut held = Vec::new();
+        for used in &self.used {
+            let most = if wanted(&seen, &used.name, OFFERS) > 0 {
+                OFFERS
+            } else {
+                FEW
+            };
+            if used.times < most || !follows(Rule::Rounds) {
+                continue;
+            }
+            for id in engine.state().zone(Zone::Battlefield) {
+                if name(engine, *id) == Some(&used.name) {
+                    held.push(PriorityAction::Activate(AbilityRef {
+                        object: *id,
+                        ..used.ability
+                    }));
+                }
+            }
+        }
+        held
+    }
+
+    /// Counts `ability` when a token made this turn uses it.
+    fn use_of(&mut self, engine: &Engine, player: PlayerId, ability: &AbilityRef) {
+        let turn = engine.events().iter().rev();
+        let fresh = turn
+            .take_while(|event| !matches!(event, Event::TurnBegan { .. }))
+            .any(|event| matches!(event, Event::TokenCreated(token) if token.object == ability.object));
+        let Some(name) = name(engine, ability.object).filter(|_| fresh) else {
+            return;
+        };
+        self.begin(engine);
+        let left = left_to_lose(engine, player);
+        let known = |used: &&mut Used| {
+            used.name == name
+                && used.ability.ability == ability.ability
+                && used.ability.source == ability.source
+        };
+        match self.used.iter_mut().find(known) {
+            Some(used) => {
+                used.times += usize::from(left >= used.least);
+                used.least = used.least.min(left);
+            }
+            None => self.used.push(Used {
+                name: name.to_owned(),
+                ability: *ability,
+                times: 1,
+                least: left,
+            }),
+        }
+    }
+
+    /// Notes the object `answer` takes for a question that asks for one ([`forced`]), and the ability it uses.
     pub fn note(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        if let Answer::Priority(PriorityAction::Activate(ability)) = answer {
+            self.use_of(engine, decision.player, ability);
+        }
         let Some((from, _)) = forced(decision) else {
             return;
         };
@@ -358,15 +458,28 @@ struct Taken {
     times: usize,
     /// The least the player's opponents had left to lose when asked.
     least: usize,
+    /// How the player stood when it took the first and the last.
+    first: Stand,
+    last: Stand,
+    /// The ability that made the last offer.
+    asked: Option<ObjectId>,
+    /// Taking one has brought the offer back.
+    returns: bool,
+    /// The player takes no more this turn.
+    done: bool,
 }
 
 impl Offers {
     /// The refusal of the offer `decision` makes once its player has taken `most` of that source; until then it is
-    /// counted, unless the opponents have less left to lose than ever before: a loop that kills runs to its end.
+    /// counted, unless the opponents have less left to lose than ever before: a loop that kills runs to its end. An
+    /// offer that taking one brings back is refused as soon as the player has what it can use of what it makes, a round
+    /// costs too much of its life or library ([`Stand::worn`]) or [`WAITING`] of them wait on the stack.
     pub fn refused(&mut self, engine: &Engine, decision: &Decision, most: usize) -> Option<Answer> {
         let (source, no) = refusal(decision)?;
         let (player, source) = (decision.player, name(engine, source)?);
         let left = left_to_lose(engine, player);
+        let stand = Stand::of(engine.state(), player, engine.events());
+        let asking = engine.state().stack().last().copied();
         let known = |taken: &&mut Taken| taken.player == player && taken.source == source;
         let Some(taken) = self.0.iter_mut().find(known) else {
             self.0.push(Taken {
@@ -374,16 +487,95 @@ impl Offers {
                 source: source.to_owned(),
                 times: 1,
                 least: left,
+                first: stand,
+                last: stand,
+                asked: asking,
+                returns: false,
+                done: false,
             });
             return None;
         };
-        if left < taken.least {
+        if taken.done {
+            return Some(no);
+        }
+        let before = std::mem::replace(&mut taken.last, stand);
+        let round = engine.events().get(before.logged..).unwrap_or_default();
+        let asked = std::mem::replace(&mut taken.asked, asking);
+        let brought = brought(engine, player, source, asked, round);
+        taken.returns |= brought > 0;
+        if taken.returns && follows(Rule::Rounds) {
+            taken.done = stand.worn(&before, &taken.first)
+                || waiting(engine, player, source) + brought > WAITING;
+        }
+        if left < taken.least && !taken.done {
             taken.least = left;
             return None;
         }
         taken.times += 1;
-        (taken.times > most).then_some(no)
+        let goes_on = wants_more(engine, player, round)
+            .unwrap_or(taken.times <= FEW || stand.turned_cards(&before));
+        taken.done |= taken.times > most || taken.returns && !goes_on && follows(Rule::Rounds);
+        taken.done.then_some(no)
     }
+}
+
+/// How many triggers of sources called `source` the offer `asked` brought `player` in `round`, by itself or by what it
+/// set off: what goes on the stack while one of them resolves or right after.
+fn brought(
+    engine: &Engine,
+    player: PlayerId,
+    source: &str,
+    asked: Option<ObjectId>,
+    round: &[Event],
+) -> usize {
+    let mut caused: Vec<ObjectId> = asked.into_iter().collect();
+    let (mut now, mut resolving) = (asked, true);
+    let mut count = 0;
+    for event in round {
+        match event {
+            Event::ResolutionBegan { object } => (now, resolving) = (Some(*object), true),
+            Event::ResolutionEnded { .. } => resolving = false,
+            Event::PriorityPassed { .. } | Event::AbilityActivated { .. } if !resolving => {
+                now = None;
+            }
+            Event::SpellCast { object, .. } => {
+                if !resolving {
+                    now = None;
+                } else if now.is_some_and(|now| caused.contains(&now)) {
+                    caused.push(*object);
+                }
+            }
+            Event::AbilityPutOnStack(put) if now.is_some_and(|now| caused.contains(&now)) => {
+                caused.push(put.object);
+                count += usize::from(
+                    put.controller == player && name(engine, put.source.id) == Some(source),
+                );
+            }
+            _ => {}
+        }
+    }
+    count
+}
+
+/// How many abilities of sources called `source` wait on the stack under `player`'s control.
+fn waiting(engine: &Engine, player: PlayerId, source: &str) -> usize {
+    let state = engine.state();
+    let on_stack = state.stack().iter().filter_map(|id| state.object(*id));
+    on_stack
+        .filter(|object| object.controller() == player)
+        .filter_map(|object| object.ability())
+        .filter(|ability| name(engine, ability.source().id) == Some(source))
+        .count()
+}
+
+/// Whether `player` wants more of the tokens `round` made for it ([`wanted`]); `None` when it made none.
+fn wants_more(engine: &Engine, player: PlayerId, round: &[Event]) -> Option<bool> {
+    let seen = Seen::new(engine.state(), player);
+    let made = round.iter().filter_map(|event| match event {
+        Event::TokenCreated(token) if token.controller == player => Some(token.name.as_str()),
+        _ => None,
+    });
+    made.map(|name| wanted(&seen, name, OFFERS) > 0).max()
 }
 
 /// The life and the libraries of `player`'s opponents.

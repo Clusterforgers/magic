@@ -1,4 +1,4 @@
-//! Goal: incubate plays whole at tables of two, three and four seats: an Incubator token with N +1/+1 counters, its transform for {2} into a 0/0 Phyrexian artifact creature that keeps the counters, a copy of the Incubator that has only its front face and does not transform, a 0/0 Phyrexian with no counters that dies, a token that leaves and is gone, an opponent who incubates, and the log replays to the state it was played to.
+//! Goal: incubate plays whole at tables of two, three and four seats: an Incubator token with N +1/+1 counters, its transform for {2} into a 0/0 Phyrexian artifact creature that keeps the counters, a copy of the Incubator that has both its faces and transforms, a 0/0 Phyrexian with no counters that dies, a token that leaves and is gone, an opponent who incubates, and the log replays to the state it was played to.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -160,7 +160,7 @@ fn each_player_named_incubates(#[values(2, 3, 4)] seats: usize) -> Result<(), Sc
 }
 
 #[rstest]
-fn a_copy_of_an_incubator_has_one_face_and_does_not_transform(
+fn a_copy_of_an_incubator_has_both_faces_and_transforms(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let copy =
@@ -197,8 +197,8 @@ fn a_copy_of_an_incubator_has_one_face_and_does_not_transform(
         .unwrap();
     driver.answer(Answer::Priority(PriorityAction::Activate(ability)))?;
     w7c_resolve(&mut driver)?;
-    // A copy of a transforming token copies only its front face (CR 707.8a), so it does not transform.
-    assert_eq!(w7c_tokens(&driver, 0), [incubator(1), incubator(0)]);
+    // A token copy of a double-faced token has both its faces (CR 707.8a): it is a 0/0 without counters now, and dies.
+    assert_eq!(w7c_tokens(&driver, 0), [incubator(1)]);
     w7c_replays(&driver, scenario);
     Ok(())
 }

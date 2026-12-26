@@ -1,3 +1,4 @@
+import { CornerKey } from './prompt/KeyHint'
 import { memo } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -130,7 +131,7 @@ export const Card = memo(function Card({
   const markWords =
     highlight === undefined || (pressable && highlight === 'selected') ? '' : `, ${MARK_WORDS[highlight]}`
   const spoken = [
-    ...(note === undefined ? [] : [note.words]),
+    ...(note === undefined || note.words === '' ? [] : [note.words]),
     ...handMarkWords(place, object.note),
     ...(picked ? [PICKED_WORDS] : []),
   ]
@@ -161,7 +162,7 @@ export const Card = memo(function Card({
         words +
         outlookWords(outlook)
       }
-      aria-keyshortcuts={listKey}
+      aria-keyshortcuts={note?.key ?? listKey}
       aria-pressed={highlight === undefined || !pressable ? undefined : highlight === 'selected'}
       tabIndex={tabbable ? 0 : -1}
       {...handlers}
@@ -213,6 +214,7 @@ export const Card = memo(function Card({
       {object.cost_now === undefined ? null : <CostNowMark cost={object.cost_now} />}
       {highlight === 'selected' ? <ChosenMark /> : null}
       {abilityOnly && note?.ability !== undefined ? <AbilityCue text={note.ability} /> : null}
+      {note?.key === undefined ? null : <CornerKey raised>{note.key}</CornerKey>}
       {note?.hint === undefined ? null : (
         <span
           aria-hidden="true"

@@ -797,6 +797,7 @@ pub(crate) fn block_options(state: &GameState, player: PlayerId) -> BlockOptions
                 object,
                 can_block,
                 extra,
+                named: Vec::new(),
             })
         })
         .collect();
@@ -928,7 +929,8 @@ fn cant_block_alone_of(state: &GameState, blockers: &[BlockerOption]) -> Vec<Obj
 }
 
 /// Applies the requirements that name attackers to the blockers (`offered` holds every attacker some blocker is offered): a creature that must block an attacker it could block
-/// is offered that attacker (or those) only, and the attackers that must be blocked by some creature are listed.
+/// is offered that attacker (or those) only, or has them named when it may block several, and the attackers that must be
+/// blocked by some creature are listed.
 /// Returns those attackers and the creatures so bound, each once for every attacker it must block. A creature that
 /// can't block alone is bound by nothing.
 fn name_requirements(
@@ -958,10 +960,17 @@ fn name_requirements(
         if named.is_empty() {
             continue;
         }
-        option.can_block.retain(|attacker| named.contains(attacker));
-        option.extra = option.extra.min(option.can_block.len().saturating_sub(1));
         // It blocks as many of them as it may, so it is listed once for each (CR 509.1c).
-        forced.extend(std::iter::repeat_n(option.object, option.extra + 1));
+        named.sort_unstable();
+        named.dedup();
+        let owed = named.len().min(option.extra + 1);
+        forced.extend(std::iter::repeat_n(option.object, owed));
+        if option.extra == 0 || named.len() == option.can_block.len() {
+            option.can_block.retain(|attacker| named.contains(attacker));
+            continue;
+        }
+        // One that may block others beside them is offered those too.
+        option.named = named;
     }
     some.retain(|attacker| {
         blockers

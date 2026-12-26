@@ -71,6 +71,7 @@ fn token(controller: PlayerId) -> Event {
     Event::TokenCreated(TokenCreated {
         object: TOKEN,
         copy_of: None,
+        back_up: false,
         controller,
         name: "Spirit".into(),
         tapped: false,

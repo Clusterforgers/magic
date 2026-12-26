@@ -4,7 +4,7 @@ import { memo, useContext, useState } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
 import type { MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { describeLoss } from '@/features/game/outcome'
+import { describeLoss, lossNote } from '@/features/game/outcome'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ManaPool, ObjectId, PlayerId } from '@/protocol/generated'
@@ -310,7 +310,8 @@ export const SeatPanel = memo(function SeatPanel({
       {player.boss && !barred ? <BossTrack boss={player.boss} /> : null}
       {player.lost === null ? null : (
         <p className="rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
-          Eliminated: {describeLoss(player.lost)}
+          <span className="sr-only">Eliminated: {describeLoss(player.lost)}</span>
+          <span aria-hidden="true">{lossNote(player.lost)}</span>
         </p>
       )}
       {flags.mulligan ? (
@@ -742,6 +743,7 @@ export const SeatPanel = memo(function SeatPanel({
                 zone={zone}
                 ids={ids}
                 count={count}
+                sign
                 coach={zone === 'graveyard' ? graveyardCoach : undefined}
               />
             ),

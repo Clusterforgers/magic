@@ -11,31 +11,25 @@
           "Spell": {
             "effects": [
               {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      "Commander",
+                      { "OwnedBy": "You" },
+                      { "AnyOf": [{ "In": "Battlefield" }, { "In": "Command" }] }
+                    ]
+                  },
+                  "as": "commander"
+                }
+              },
+              {
                 "Draw": {
-                  "count": {
-                    "Greatest": {
-                      "of": [
-                        "Commander",
-                        { "OwnedBy": "You" },
-                        { "AnyOf": [{ "In": "Battlefield" }, { "In": "Command" }] }
-                      ],
-                      "stat": "ManaValue"
-                    }
-                  }
+                  "count": { "Stat": { "of": { "Bound": "commander" }, "stat": "ManaValue" } }
                 }
               },
               {
                 "LoseLife": {
-                  "amount": {
-                    "Greatest": {
-                      "of": [
-                        "Commander",
-                        { "OwnedBy": "You" },
-                        { "AnyOf": [{ "In": "Battlefield" }, { "In": "Command" }] }
-                      ],
-                      "stat": "ManaValue"
-                    }
-                  }
+                  "amount": { "Stat": { "of": { "Bound": "commander" }, "stat": "ManaValue" } }
                 }
               }
             ]

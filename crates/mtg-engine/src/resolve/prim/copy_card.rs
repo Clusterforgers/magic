@@ -53,7 +53,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             object,
             of: card.reference(),
             owner,
-            definition: Arc::new(card.card().copiable()),
+            definition: Arc::new(card.whole_card().clone()),
             outside: false,
         })));
         // A new object: its zone-change counter starts at 0.
@@ -101,7 +101,7 @@ pub(super) fn run_named(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveErro
         object,
         of: cx.scope.source,
         owner,
-        definition: Arc::new(definition.copiable()),
+        definition: Arc::clone(definition),
         outside: true,
     }));
     Ok(Run::Done {
@@ -148,7 +148,7 @@ pub(super) fn run_noted(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveErro
         object,
         of: source,
         owner,
-        definition: Arc::new(definition.copiable()),
+        definition,
         outside: true,
     }));
     Ok(Run::Done {

@@ -36,7 +36,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource};
-use crate::ability_reader::{abilities_of, each_ability_of, provided_here, working_here};
+use crate::ability_reader::{each_ability_of, provided_here, working_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
 use crate::choose::values;
@@ -76,6 +76,7 @@ pub enum Processed {
 /// The events of a batch without what goes past a cap, the counters its arriving permanents can't have and the draws
 /// past a limit.
 fn mp3_within_limits(state: &GameState, events: Vec<Event>) -> Vec<Event> {
+    let events = cr1_damage_as_one::gains_first(state, events);
     let events = crate::r6500_caps::r6500_capped(state, events);
     let events = crate::mp3_entering_counters::kept(state, events);
     mp3_draw_limit::capped(state, events)
@@ -84,6 +85,21 @@ fn mp3_within_limits(state: &GameState, events: Vec<Event>) -> Vec<Event> {
 /// Passes the proposed events through the replacement effects that apply to them in `state`. `journal` holds the answers
 /// given so far to the questions of this very batch, in the order they were asked.
 pub fn process(
+    state: &GameState,
+    proposed: Vec<Event>,
+    journal: &[(PlayerId, Choice)],
+) -> Result<Processed, EngineError> {
+    let (proposed, turned) = night::turned(state, proposed);
+    Ok(match replaced(state, proposed, journal)? {
+        Processed::Events(events) => {
+            Processed::Events(night::copies_turned(state, events, &turned))
+        }
+        asked @ Processed::Ask { .. } => asked,
+    })
+}
+
+/// `process` once the faces the entering permanents have up are known.
+fn replaced(
     state: &GameState,
     proposed: Vec<Event>,
     journal: &[(PlayerId, Choice)],
@@ -131,13 +147,7 @@ pub fn process(
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     let original = proposed.clone();
-    let left: BTreeMap<EffectId, u32> = shields
-        .iter()
-        .filter_map(|effect| match &effect.rule {
-            Rule::PreventDamage(shield) => shield.left.map(|left| (effect.id, left)),
-            _ => None,
-        })
-        .collect();
+    let left = amounts_left(&shields);
     // A token the batch creates is read as it would exist on the battlefield (CR 614.12, `r109_tokens_enter`); the
     // step runs again with the view holding the tokens a replacement adds to the batch.
     let mut more_tokens: Vec<Event> = Vec::new();
@@ -171,6 +181,7 @@ pub fn process(
                 .map(|cause| (cause.player, state.resolving().is_some())),
             r109_tokens,
             r114_settled: Vec::new(),
+            prevented: Vec::new(),
         };
         step.prime();
         match step.run()? {
@@ -506,6 +517,17 @@ fn leaves_stack_exiled(state: &GameState, item: &Item) -> bool {
                         || (spell.cast_from_graveyard() && keywords::aftermath::has(state, object)))
             })
     })
+}
+
+/// How much each prevention shield with an amount still prevents.
+fn amounts_left(shields: &[RuleEffect]) -> BTreeMap<EffectId, u32> {
+    shields
+        .iter()
+        .filter_map(|effect| match &effect.rule {
+            Rule::PreventDamage(shield) => shield.left.map(|left| (effect.id, left)),
+            _ => None,
+        })
+        .collect()
 }
 
 /// The shields in play: prevention and regeneration shields that still last, in the order they began.
@@ -1184,6 +1206,8 @@ struct Pass<'a> {
     /// The events the passes over the draws inside a replacement's steps made, which this pass leaves as they are
     /// (`r114_inner_draws`).
     r114_settled: Vec<Event>,
+    /// The damage prevented so far whose steps are still to come (`follow_prevention`).
+    prevented: Vec<after_prevention::Prevented>,
 }
 
 impl Pass<'_> {
@@ -1466,10 +1490,10 @@ impl Pass<'_> {
                     return Ok(false);
                 }
                 if !from.is_empty() {
-                    let Some(reference) = self.reference(*dealer) else {
+                    let mut scope = scope.clone();
+                    let Some(reference) = self.dealer(&mut scope, *dealer) else {
                         return Ok(false);
                     };
-                    let mut scope = scope.clone();
                     r6097_judged(self.state, &mut scope, reference);
                     if !scope.selects(from, reference)? {
                         return Ok(false);
@@ -2540,12 +2564,32 @@ impl Pass<'_> {
         if shield.source.is_empty() {
             return Ok(true);
         }
-        let (Some(maker), Some(reference)) = (effect.source, self.reference(dealer)) else {
+        let Some(maker) = effect.source else {
             return Ok(false);
         };
         let mut scope = Scope::announcing(self.state, effect.controller, maker);
+        let Some(reference) = self.dealer(&mut scope, dealer) else {
+            return Ok(false);
+        };
         r6097_judged(self.state, &mut scope, reference);
         Ok(scope.selects(&shield.source, reference)?)
+    }
+
+    /// The source `id` of damage as `scope` judges it: the object as it is or, when it is the source of the ability
+    /// resolving and has left since, as it last was (CR 113.7a, 608.2h), which the scope then knows.
+    fn dealer<'s>(&'s self, scope: &mut Scope<'s>, id: ObjectId) -> Option<ObjectRef> {
+        let here = self.reference(id);
+        let ability = self
+            .state
+            .resolving()
+            .and_then(|resolving| self.state.object(resolving.object))
+            .and_then(GameObject::ability)
+            .filter(|ability| ability.source().id == id && Some(ability.source()) != here);
+        let Some(ability) = ability else {
+            return here;
+        };
+        scope.snapshots.push(ability.snapshot());
+        Some(ability.snapshot().reference())
     }
 
     /// Whether the spell or ability resolving now, which causes the damage, has the recipient among its targets.
@@ -2756,7 +2800,16 @@ impl Pass<'_> {
         // Each effect applies to an event once, so the work is bounded by the effects times the events (a token for each
         // of thousands of tokens is thousands of events).
         let mut steps = 0_usize;
-        while at < self.slots.len() {
+        loop {
+            if at >= self.slots.len() {
+                if self.prevented.is_empty() {
+                    break;
+                }
+                if let Some(decision) = self.follow_prevention() {
+                    return Ok(Run::Ask(decision));
+                }
+                continue;
+            }
             steps += 1;
             if steps > 10_000 + 64 * self.slots.len() {
                 return Err(Self::invalid(
@@ -2848,7 +2901,7 @@ impl Pass<'_> {
         }
         // Answers left over belong to the reveals of first draws after the replacements (`r4708_reveal`), which refuse
         // any they do not ask for.
-        Ok(Run::Done)
+        self.cr1_after_all()
     }
 
     /// The slot a prevention shield that stops a given amount is applied to when it is chosen for the slot at `at`: the
@@ -4086,7 +4139,7 @@ impl Pass<'_> {
                                     beyond: 0,
                                 }),
                                 applied: Vec::new(),
-                                frozen: true,
+                                frozen: false,
                             },
                         );
                         // The enter event moved one place on.
@@ -4150,7 +4203,7 @@ impl Pass<'_> {
                     controller,
                     object,
                     (of, *must),
-                    (except, except_if),
+                    except,
                     embalmed,
                 )? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
@@ -4165,6 +4218,7 @@ impl Pass<'_> {
                     }
                     let copied = copy.of;
                     self.begin_copy(at, copy, &applied);
+                    self.conditional_exceptions(candidate, object, copied, except_if)?;
                     self.r707_when_you_do(
                         at + 1,
                         candidate,
@@ -4323,7 +4377,7 @@ impl Pass<'_> {
                         .map(|(address, rules)| (address, rules, true))
                 })
                 .collect(),
-            None => abilities_of(self.state, object)
+            None => crate::ability_reader::arriving(self.state, object)
                 .into_iter()
                 .map(|(address, rules)| (address, rules, false))
                 .collect(),
@@ -4342,10 +4396,19 @@ impl Pass<'_> {
 
     /// Puts the copy right after the entering at `at`, so the effects of the copied values apply to its entering.
     fn begin_copy(&mut self, at: usize, copy: BecameCopy, applied: &[Origin]) {
-        // Of two copy effects on one entering the one applied last says what it is.
-        self.slots.retain(|slot| {
-            !matches!(&slot.item, Item::One(Event::BecameCopy(earlier)) if earlier.object == copy.object)
+        // Of two copy effects on one entering the one applied last says what it is, and the counters of the earlier one's
+        // exception are not put (CR 707.9e).
+        let earlier = self.slots.iter().position(|slot| {
+            matches!(&slot.item, Item::One(Event::BecameCopy(earlier)) if earlier.object == copy.object)
         });
+        if let Some(earlier) = earlier {
+            let through = self.slots.remove(earlier).applied;
+            self.slots.retain(|slot| {
+                !matches!(&slot.item, Item::One(Event::CountersChanged(change))
+                    if change.on.object().is_some_and(|on| on.id == copy.object)
+                        && through.iter().all(|origin| slot.applied.contains(origin)))
+            });
+        }
         let mut inherited = applied.to_vec();
         inherited.dedup();
         let (object, definition) = (copy.object, copy.definition.clone());
@@ -4373,7 +4436,7 @@ impl Pass<'_> {
         controller: PlayerId,
         entering: ObjectId,
         (of, must): (&Selector, bool),
-        (except, except_if): (&[Modification], &[mtg_cards::trigger::CopyExceptIf]),
+        except: &[Modification],
         embalmed: Option<&[Modification]>,
     ) -> Result<Asked<Option<BecameCopy>>, EngineError> {
         let scope = Scope {
@@ -4397,11 +4460,7 @@ impl Pass<'_> {
                 Some((of, values)) if must => {
                     let copy = (*of, (**values).clone());
                     Ok(Asked::Got(Some(Self::r109_copy_of(
-                        &scope,
-                        entering,
-                        copy,
-                        (except, except_if),
-                        embalmed,
+                        &scope, entering, copy, except, embalmed,
                     )?)))
                 }
                 _ => Ok(Asked::Got(None)),
@@ -4455,26 +4514,21 @@ impl Pass<'_> {
             &scope,
             entering,
             (of, values),
-            (except, except_if),
+            except,
             embalmed,
         )?)))
     }
 
-    /// The copy effect that makes `entering` a copy of `of` with these copiable values and the exceptions that apply to
-    /// it.
+    /// The copy effect that makes `entering` a copy of `of` with these copiable values and the exceptions that always
+    /// apply.
     fn r109_copy_of(
         scope: &Scope<'_>,
         entering: ObjectId,
         (of, mut values): (ObjectRef, mtg_cards::CardDefinition),
-        (except, except_if): (&[Modification], &[mtg_cards::trigger::CopyExceptIf]),
+        except: &[Modification],
         embalmed: Option<&[Modification]>,
     ) -> Result<BecameCopy, EngineError> {
         let mut applying: Vec<&Modification> = except.iter().collect();
-        for entry in except_if {
-            if scope.selects(&entry.of, of)? {
-                applying.extend(&entry.except);
-            }
-        }
         applying.extend(embalmed.into_iter().flatten());
         for modification in applying {
             let modification = r6104_worked_out(scope, modification)?;
@@ -4500,6 +4554,75 @@ impl Pass<'_> {
             r115_until_face_down: false,
             r513_until_end_step: false,
         })
+    }
+
+    /// Gives the copy `object` enters as the exceptions of `except_if` whose condition the copy meets.
+    fn conditional_exceptions(
+        &mut self,
+        candidate: &Candidate,
+        object: ObjectId,
+        copied: ObjectRef,
+        except_if: &[mtg_cards::trigger::CopyExceptIf],
+    ) -> Result<(), EngineError> {
+        let mut applying: Vec<&Modification> = Vec::new();
+        for entry in except_if {
+            if self.copy_is(candidate, object, copied, &entry.of)? {
+                applying.extend(&entry.except);
+            }
+        }
+        if applying.is_empty() {
+            return Ok(());
+        }
+        let Some(mut values) = self
+            .entering_copy(object)
+            .map(|copy| (*copy.definition).clone())
+        else {
+            return Ok(());
+        };
+        let scope = Scope::announcing(self.state, candidate.controller, candidate.object);
+        for modification in applying {
+            let modification = r6104_worked_out(&scope, modification)?;
+            if !values.except(&modification) {
+                return Err(Self::invalid(format!(
+                    "{modification:?} is no exception of a copy effect"
+                )));
+            }
+        }
+        self.mp6_change_copy(object, values);
+        Ok(())
+    }
+
+    /// Whether `what` selects the copy `object` enters as, judged as the permanent it will be before the exceptions and
+    /// counters that hang on the answer (CR 707.9f): a land that is a creature for a turn is copied as a land. Who controls
+    /// it is no characteristic (CR 109.3) and is asked of the permanent copied: "if you control that creature".
+    fn copy_is(
+        &self,
+        candidate: &Candidate,
+        object: ObjectId,
+        copied: ObjectRef,
+        what: &Selector,
+    ) -> Result<bool, EngineError> {
+        let judge = |state: &GameState, what: &Selector, named: ObjectRef| {
+            Scope::announcing(state, candidate.controller, candidate.object).selects(what, named)
+        };
+        let (control, copy): (Vec<Pred>, Vec<Pred>) = what
+            .0
+            .iter()
+            .cloned()
+            .partition(|pred| matches!(pred, Pred::ControlledBy(_)));
+        if !control.is_empty() && !judge(self.state, &Selector(control), copied)? {
+            return Ok(false);
+        }
+        let copy = Selector(copy);
+        let entered = self.mp6_as_entered(object);
+        let holds = match entered
+            .as_ref()
+            .and_then(|after| Some((after, after.object(object)?.reference())))
+        {
+            Some((after, named)) => judge(after, &copy, named)?,
+            None => judge(self.state, &copy, copied)?,
+        };
+        Ok(holds)
     }
 
     /// Whether the effect that was picked applies: the optional ones ask their player first (the commander rule, dredge).
@@ -4671,8 +4794,8 @@ impl Pass<'_> {
         })
     }
 
-    /// The counters a permanent entering as a copy of `copied` enters with: each entry whose selector the copied
-    /// permanent matches as it is copied.
+    /// The counters a permanent entering as a copy of `copied` enters with: each entry whose selector the copy
+    /// matches (CR 707.9f).
     fn r305c_copy_counters(
         &mut self,
         at: usize,
@@ -4683,8 +4806,7 @@ impl Pass<'_> {
         applied: &[Origin],
     ) -> Result<(), EngineError> {
         for entry in counters {
-            let scope = Scope::announcing(self.state, candidate.controller, candidate.object);
-            if !entry.of.is_empty() && !scope.selects(&entry.of, copied)? {
+            if !entry.of.is_empty() && !self.copy_is(candidate, object, copied, &entry.of)? {
                 continue;
             }
             self.enter_with_counters(at, candidate, object, &entry.counter, &entry.count, applied)?;
@@ -5068,6 +5190,8 @@ mod clread21_next_time;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;
+mod cr1_after_all;
+mod cr1_damage_as_one;
 mod damage_counters;
 mod day;
 mod r304_as_enters;
@@ -5141,6 +5265,7 @@ mod changes;
 mod e15b_counter_of;
 mod e15f_word;
 mod r303_forms;
+pub(crate) use r303_forms::form_question;
 mod r303_mills;
 mod r403_counters_of;
 mod riot;
@@ -5192,12 +5317,14 @@ mod ep28_under;
 mod mp3_draw_limit;
 mod mp3_kept_out;
 mod mp6_entering;
+mod night;
 mod r111_names;
 mod r4702_names;
 mod r6f_redirect;
 mod w13a_moved;
 mod w5d_instead;
 
+mod after_prevention;
 mod mp1_named_tokens;
 mod r109_tokens_enter;
 mod r110_may_prevent;

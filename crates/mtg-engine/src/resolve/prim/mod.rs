@@ -30,6 +30,7 @@ mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;
 mod cle_room_half;
+mod cls2_rather_named;
 mod conjure;
 mod connive;
 pub(crate) mod continuous;

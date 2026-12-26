@@ -17,4 +17,9 @@ can_block: Array<ObjectId>,
  * How many of them it may block beyond the first ("can block an additional creature each combat"): the
  * declaration names it once for each. Left out while it is 0.
  */
-extra?: number, };
+extra?: number, 
+/**
+ * The attackers among `can_block` a rule names for it (provoke, "all creatures able to block it"), when it may block
+ * others beside them: what `required` asks of it is a block of each of these. Left out when any block will do.
+ */
+named?: Array<ObjectId>, };

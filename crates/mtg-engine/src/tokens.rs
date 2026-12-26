@@ -43,6 +43,10 @@ pub struct TokenCreated {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub blocking: Option<ObjectId>,
+    /// It enters with its back face up: a copy of a double-faced permanent that shows it (CR 707.8a).
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub back_up: bool,
     /// Its characteristics and abilities, so a log folds to the same game with no card data at hand.
     #[cfg_attr(feature = "ts", ts(skip))]
     pub definition: Arc<CardDefinition>,
@@ -50,6 +54,17 @@ pub struct TokenCreated {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub copy_of: Option<ObjectRef>,
+}
+
+impl TokenCreated {
+    /// What the token shows as it enters: the face that is up.
+    pub fn shown(&self) -> &CardDefinition {
+        if self.back_up {
+            self.definition.face(1)
+        } else {
+            &self.definition
+        }
+    }
 }
 
 /// The batch without the tokens of a player who loses earlier in it: a replacement applied to the same state-based
@@ -115,7 +130,7 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
         paid: Vec::new(),
         way: None,
         x: None,
-        face: None,
+        face: event.back_up.then_some(1),
         spent: Vec::new(),
         spent_from: Vec::new(),
         convoked: Vec::new(),
@@ -132,7 +147,9 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
     });
     state.next_timestamp += 1;
     // A token can bring what no card of the game had: a triggered ability, a static ability, a legend.
-    crate::copies::note_definition(state, &event.definition);
+    for face in event.definition.each_face() {
+        crate::copies::note_definition(state, face);
+    }
     let entered = token.reference();
     state.objects.insert(id, token);
     state.tally_object(entered, None, crate::state::Tally::Entered);
@@ -214,6 +231,7 @@ mod tests {
         TokenCreated {
             object: game.next_object(),
             copy_of: None,
+            back_up: false,
             controller: ME,
             name: "Soldier".into(),
             tapped,

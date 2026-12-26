@@ -29,48 +29,20 @@
                       "LoseLife": {
                         "who": { "Bound": "each" },
                         "amount": {
-                          "Sum": [
-                            { "Count": [{ "ControlledBy": { "Bound": "each" } }] },
-                            {
-                              "Times": {
-                                "by": -1,
-                                "of": {
-                                  "Count": [
-                                    { "ControlledBy": { "Bound": "each" } },
-                                    { "OwnedBy": { "Bound": "each" } }
-                                  ]
-                                }
-                              }
-                            }
+                          "Count": [
+                            { "ControlledBy": { "Bound": "each" } },
+                            { "Not": { "OwnedBy": { "Bound": "each" } } }
                           ]
                         }
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "each",
-                  "effects": [
+                    },
                     {
                       "Discard": {
                         "who": { "Bound": "each" },
                         "count": {
-                          "Sum": [
-                            { "Count": [{ "ControlledBy": { "Bound": "each" } }] },
-                            {
-                              "Times": {
-                                "by": -1,
-                                "of": {
-                                  "Count": [
-                                    { "ControlledBy": { "Bound": "each" } },
-                                    { "OwnedBy": { "Bound": "each" } }
-                                  ]
-                                }
-                              }
-                            }
+                          "Count": [
+                            { "ControlledBy": { "Bound": "each" } },
+                            { "Not": { "OwnedBy": { "Bound": "each" } } }
                           ]
                         }
                       }

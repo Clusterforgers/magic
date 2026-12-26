@@ -8,4 +8,8 @@ export type NextGameBody = {
 /**
  * The table that follows the game; null while nobody opened it and for a visitor without a seat there.
  */
-next: NextGame | null, };
+next: NextGame | null, 
+/**
+ * The game that follows, while it runs, for an account that watched this one; left out for everybody else.
+ */
+watch?: string, };

@@ -132,6 +132,8 @@ const fn action(done: Action) -> Binds {
         | Action::ActivatedLoyalty
         | Action::ActivatedAny
         | Action::ActivatedExhaust
+        | Action::ActivatedExhaustNotMana
+        | Action::ActivatedOutlast
         | Action::ActivatedBoast
         | Action::ActivatedPowerUp
         | Action::ActivatedEternalizeOrEmbalm

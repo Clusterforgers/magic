@@ -10,6 +10,7 @@ use mtg_cards::value::Condition;
 use mtg_engine::DecisionKind;
 use mtg_engine::choose::CardsOptions;
 
+use crate::consequence;
 use crate::wording::target_spans;
 
 /// The longest question; a longer sentence of the card is cut at a clause.
@@ -116,6 +117,9 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
                 (!text.is_empty()).then(|| format!("{text} {purpose}."))
             }),
         DecisionKind::ChooseOption(options) if says_little(&options.text) => clause_question(asked),
+        DecisionKind::ChooseOption(options) if options.text == "Choose an opponent." => {
+            consequence::opponent(asked.effects)
+        }
         DecisionKind::ChooseNumber(options) if says_little(&options.text) => clause_question(asked),
         _ => None,
     }
@@ -434,7 +438,47 @@ fn with_chosen(said: &str, chosen: Option<(&str, bool)>) -> String {
     } else {
         ""
     };
-    format!("{}{name}{rest}{}", &said[..span.start], &said[span.end..])
+    let after = if rest.is_empty() {
+        &said[span.end + other_kinds(&said[span.end..])..]
+    } else {
+        &said[span.end..]
+    };
+    format!("{}{name}{rest}{after}", &said[..span.start])
+}
+
+/// The kinds of things a target can be, as a text lists them ("target artifact, creature, or enchantment").
+const KINDS: [&str; 10] = [
+    "artifact",
+    "battle",
+    "creature",
+    "enchantment",
+    "land",
+    "permanent",
+    "planeswalker",
+    "player",
+    "spell",
+    "vehicle",
+];
+
+/// How many bytes of `after`, the words after a target's first kind, list further kinds: " or enchantment".
+fn other_kinds(after: &str) -> usize {
+    let mut read = 0;
+    let mut kinds = 0;
+    while let Some(rest) = [", or ", " or ", ", "]
+        .iter()
+        .find_map(|joint| after[read..].strip_prefix(joint))
+    {
+        let word = rest
+            .split(|letter: char| !letter.is_alphanumeric())
+            .next()
+            .unwrap_or_default();
+        if !KINDS.contains(&word.to_ascii_lowercase().as_str()) {
+            break;
+        }
+        read = after.len() - rest.len() + word.len();
+        kinds = read;
+    }
+    kinds
 }
 
 /// The asked clause as something to do: "Put two cards from your hand on top of your library in any order.".
@@ -939,6 +983,21 @@ mod tests {
         "Destroy Ponder?"
     )]
     #[case::unseen("you may destroy target creature.", None, "Destroy target creature?")]
+    #[case::one_of_two_kinds(
+        "you may destroy target artifact or enchantment.",
+        Some(("Sol Ring", false)),
+        "Destroy Sol Ring?"
+    )]
+    #[case::one_of_three_kinds(
+        "you may exile target artifact, creature, or enchantment until ~ leaves the battlefield.",
+        Some(("Sol Ring", false)),
+        "Exile Sol Ring until ~ leaves the battlefield?"
+    )]
+    #[case::another_thing_to_do(
+        "you may tap target creature or draw a card.",
+        Some(("Bear", false)),
+        "Tap Bear or draw a card?"
+    )]
     #[case::none_in_the_clause("you may draw a card.", Some(("Ponder", false)), "Draw a card?")]
     #[case::one_for_each_player(
         "for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control.",

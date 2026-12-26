@@ -16,7 +16,8 @@ use crate::zones::Zone;
 /// Each object the effect names that is still where it was named moves to exile, all together, from whichever zone it
 /// is in. Every move carries `ZoneCause::Exiled` and the step carries what the object was. Indestructible does not
 /// matter. An ability, which is not an object that changes zones, the spell that is resolving (unless the effect names it as
-/// `This`, "Exile ~.": it leaves the stack by its own effect and no graveyard move follows), an object already in exile,
+/// `This`, "Exile ~.", or as the one that would enter, "exile it instead": it leaves the stack by its own effect and no
+/// graveyard move follows), an object already in exile,
 /// a permanent that is phased out, one that has changed zones since it was named and a name that repeats are passed
 /// over. The effect's `as` name
 /// holds the objects exiled as the objects they become in exile (CR 400.7), so a later step can return them.
@@ -61,13 +62,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut snapshots = Vec::new();
     let mut exiled = Vec::new();
     let mut named = cx.scope.live_objects(what)?;
-    // "Exile that card" / "exile ~" after it died: the card it became in the graveyard, one zone change on (CR 400.7), as
+    // "Exile that card" / "exile ~" after it died: the card it became in the graveyard, one zone change on (CR 400.7e), as
     // `Move` finds it.
     if matches!(what, Ref::This) && cx.scope.cause.is_some() {
         for reference in cx.scope.objects(what)? {
-            if let Some(card) = state.object(reference.id).filter(|card| {
-                card.counter() == reference.counter + 1 && matches!(card.zone(), Zone::Graveyard(_))
-            }) && !named.iter().any(|seen| seen.id() == card.id())
+            if let Some(card) = cx
+                .scope
+                .cls2_found_again(reference)
+                .filter(|card| matches!(card.zone(), Zone::Graveyard(_)))
+                && !named.iter().any(|seen| seen.id() == card.id())
             {
                 named.push(card);
             }
@@ -79,10 +82,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     for object in named {
-        // A spell exiles itself only by name ("Exile ~."); a group that reaches it by its zone leaves it be.
+        // A spell exiles itself only by name ("Exile ~.") or in place of its own entering (CR 614.6); a group that reaches
+        // it by its zone leaves it be.
         let resolving_spell = object.zone() == Zone::Stack
             && object.id() == cx.resolving.object()
-            && !matches!(what, Ref::This);
+            && !matches!(what, Ref::This | Ref::Triggering);
         // A phased-out permanent is treated as though it does not exist (CR 702.26b): an ability already on the stack
         // cannot exile it, so "exile this, then return it" leaves it phased out with its counters.
         if object.kind() == ObjectKind::Ability
@@ -170,6 +174,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: mtg_cards::refs::ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: Vec::new(),
                     effects: Vec::new(),
                 }),

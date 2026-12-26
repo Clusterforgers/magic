@@ -411,6 +411,7 @@ fn decision_kinds() -> Vec<DecisionKind> {
                 object: a,
                 can_block: vec![b],
                 extra: 0,
+                named: Vec::new(),
             }],
             must_be_blocked: Vec::new(),
             must_be_blocked_by: None,
@@ -426,6 +427,7 @@ fn decision_kinds() -> Vec<DecisionKind> {
                 object: a,
                 can_block: vec![b],
                 extra: 0,
+                named: Vec::new(),
             }],
             must_be_blocked: Vec::new(),
             must_be_blocked_by: None,
@@ -2235,6 +2237,7 @@ fn primitive_events() -> Vec<Event> {
         Event::TokenCreated(TokenCreated {
             object: ObjectId(91),
             copy_of: None,
+            back_up: false,
             controller: player,
             name: "Treasure".into(),
             tapped: true,

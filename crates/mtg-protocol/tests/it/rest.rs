@@ -285,6 +285,7 @@ fn listing() -> MyGames {
                 team: Some(0),
                 deck: Some("Goblins".into()),
                 replay: true,
+                from: None,
             },
             MyGame {
                 game: "5f2b9c1e-0000-4000-8000-000000000002".into(),
@@ -298,6 +299,7 @@ fn listing() -> MyGames {
                 team: None,
                 deck: None,
                 replay: false,
+                from: None,
             },
             MyGame {
                 game: "5f2b9c1e-0000-4000-8000-000000000003".into(),
@@ -314,6 +316,7 @@ fn listing() -> MyGames {
                 team: None,
                 deck: None,
                 replay: false,
+                from: None,
             },
         ],
     }

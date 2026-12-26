@@ -76,6 +76,8 @@ const SCALAR_KEYS: &[&str] = &[
     "monarch",
     "power",
     "toughness",
+    // The mana value of an object as last known (`Snapshot.mana_value`), on the snapshots a viewer may read.
+    "mana_value",
     "printed_power",
     "printed_toughness",
     "set",

@@ -128,8 +128,10 @@ export function blockSummary(blockers: number, attackers: number): string {
   return `${countOf(blockers, 'blocker')} on ${countOf(attackers, 'attacker')}`
 }
 
-/** The blockers of each attacker, in the order the pairs were made; `pairs` is blocker to attacker. */
-export function blockersByAttacker(pairs: ReadonlyMap<ObjectId, ObjectId>): Map<ObjectId, ObjectId[]> {
+/** The blockers of each attacker, in the order the pairs were made; a pair is a blocker and its attacker. */
+export function blockersByAttacker(
+  pairs: Iterable<readonly [ObjectId, ObjectId]>,
+): Map<ObjectId, ObjectId[]> {
   const grouped = new Map<ObjectId, ObjectId[]>()
   for (const [blocker, attacker] of pairs) {
     const list = grouped.get(attacker)

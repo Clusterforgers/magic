@@ -32,6 +32,7 @@ fn skite() -> Arc<CardDefinition> {
                 limit: None,
                 by: Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: vec![one_target(Targetable::Object(Selector(vec![
                     Pred::Type(CardType::Instant),
                     Pred::In(ZoneKind::Stack),

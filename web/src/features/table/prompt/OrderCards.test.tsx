@@ -13,7 +13,7 @@ const nameOf = (id: ObjectId): string => must(fixture.view.objects.find((o) => o
 
 function mount(cards: ObjectId[], text?: string) {
   const table = renderDecision({ OrderCards: { source, cards, ...(text === undefined ? {} : { text }) } })
-  const list = (): HTMLElement => screen.getByRole('list', { name: /^Your cards in order/ })
+  const list = (): HTMLElement => screen.getByRole('list', { name: /of your library, the first/ })
   /** The card at each place of the list, top first. */
   const shown = (): ObjectId[] =>
     within(list())
@@ -23,7 +23,7 @@ function mount(cards: ObjectId[], text?: string) {
     must(list().querySelector<HTMLElement>(`li[data-card="${id}"]`))
   const move = (id: ObjectId, way: 'up' | 'down'): HTMLElement =>
     must(list().querySelector<HTMLElement>(`button[data-card="${id}"][data-move="${way}"]`))
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm order' })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm order/ })
   const reset = (): HTMLElement => screen.getByRole('button', { name: 'Original order' })
   return { ...table, cards, list, shown, rowOf, move, confirm, reset }
 }
@@ -44,12 +44,9 @@ describe('the list at first', () => {
   it('marks the two ends and has Original order closed', () => {
     const cards = hand.slice(0, 3)
     const { rowOf, reset } = mount(cards)
-    expect(rowOf(must(cards[0]))).toHaveTextContent('1.')
-    expect(rowOf(must(cards[0]))).toHaveTextContent('(first)')
-    expect(rowOf(must(cards[2]))).toHaveTextContent('3.')
-    expect(rowOf(must(cards[2]))).toHaveTextContent('(last)')
-    expect(rowOf(must(cards[1]))).not.toHaveTextContent('(first)')
-    expect(rowOf(must(cards[1]))).not.toHaveTextContent('(last)')
+    expect(rowOf(must(cards[0]))).toHaveTextContent('Drawn next')
+    expect(rowOf(must(cards[2]))).toHaveTextContent('3rd')
+    expect(rowOf(must(cards[1]))).toHaveTextContent('2nd')
     expect(reset()).toBeDisabled()
   })
 
@@ -123,7 +120,7 @@ describe('moving a card', () => {
     expect(text()).toContain(`${nameOf(d)} is now 3rd of 4.`)
     await user.click(move(d, 'up'))
     await user.click(move(d, 'up'))
-    expect(text()).toContain(`${nameOf(d)} is now 1st of 4, first.`)
+    expect(text()).toContain(`${nameOf(d)} is now first of 4.`)
   })
 
   it('keeps focus on the button pressed, also when the row moves', async () => {

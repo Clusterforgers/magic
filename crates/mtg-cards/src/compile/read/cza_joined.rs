@@ -230,7 +230,9 @@ impl Script<'_> {
             *from == json!("This")
                 && named.ends_with(&format!(" {kind}"))
                 && (after.starts_with("on ~")
-                    || (after.starts_with("on it")
+                    || (["on it", "on him", "on her"]
+                        .iter()
+                        .any(|on| after.starts_with(on))
                         && (alone || Self::just_put(&kind, &self.words[..at]))))
         });
         for on in self.doing(&you(), "remove", place) {
@@ -247,6 +249,10 @@ impl Script<'_> {
                     found.push(on.saying(super::clx_names::this()));
                 }
             }
+        }
+        // What is done next needs no doer said: "remove those counters and transform it".
+        for on in &mut found {
+            on.doer.clone_from(&place.doer);
         }
         found
     }

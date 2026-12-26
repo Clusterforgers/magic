@@ -85,7 +85,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             // What the earlier steps took away (a sacrificed creature) stays readable as it was (CR 608.2h).
             cause: Cause {
                 snapshots: cx.resolving.snapshots().to_vec(),
-                amount: times_before(cx).max(sticker_vowels_before(cx)),
+                amount: amount_before(cx),
                 r111_paid: cx
                     .resolving
                     .bindings()
@@ -149,13 +149,22 @@ fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
 }
 
 /// Whether the value reads a name the resolution bound.
-fn names_bound(value: &Value) -> bool {
+pub(super) fn names_bound(value: &Value) -> bool {
     match value {
         Value::Array(items) => items.iter().any(names_bound),
         Value::Object(fields) => fields
             .iter()
             .any(|(name, inner)| name == "Bound" || names_bound(inner)),
         _ => false,
+    }
+}
+
+/// The number the reflexive trigger reads as `Triggering`: how often the step before was paid, the vowels of its sticker,
+/// else that of the event this resolution reads ("When damage is prevented this way, ~ deals that much damage").
+fn amount_before(cx: &Cx<'_>) -> u32 {
+    match times_before(cx).max(sticker_vowels_before(cx)) {
+        0 => cx.scope.cause.map_or(0, |cause| cause.amount),
+        counted => counted,
     }
 }
 

@@ -4,6 +4,7 @@ import type { AsOne } from "./AsOne";
 import type { AskingCause } from "./AskingCause";
 import type { CardIdentity } from "./CardIdentity";
 import type { ObjectId } from "./ObjectId";
+import type { PileView } from "./PileView";
 import type { RunView } from "./RunView";
 
 /**
@@ -87,6 +88,10 @@ as_one?: AsOne,
  * and that of the others ("onto the battlefield tapped", "into your hand").
  */
 places?: Array<string>, 
+/**
+ * The two piles a yes or no chooses between, that of Yes first (Fact or Fiction); left out for any other question.
+ */
+piles?: Array<PileView>, 
 /**
  * What the seat answered so far to the spell or ability it is announcing, in order, each with the `n` of
  * `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is

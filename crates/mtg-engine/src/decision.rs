@@ -812,6 +812,22 @@ pub struct BlockerOption {
     #[serde(default, skip_serializing_if = "w14c_is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<usize>", optional))]
     pub extra: usize,
+    /// The attackers among `can_block` a rule names for it (provoke, "all creatures able to block it"), when it may block
+    /// others beside them: what `required` asks of it is a block of each of these. Left out when any block will do.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
+    pub named: Vec<ObjectId>,
+}
+
+impl BlockerOption {
+    /// The attackers whose block meets what a rule asks of the creature: those named for it, else every one offered.
+    pub fn owed(&self) -> &[ObjectId] {
+        if self.named.is_empty() {
+            &self.can_block
+        } else {
+            &self.named
+        }
+    }
 }
 
 /// Whether a count is 0, so it is left out of the wire form.
@@ -912,12 +928,12 @@ impl BlockOptions {
                 blocks.iter().filter(|(_, held)| held == attacker).count()
                     < self.limit_for(*attacker)
             };
-            let easy = option.can_block.iter().copied().find(|attacker| {
+            let easy = option.owed().iter().copied().find(|attacker| {
                 room(attacker)
                     && (self.needed_for(*attacker) <= 1
                         || blocks.iter().any(|(_, held)| held == attacker))
             });
-            let any = || option.can_block.iter().copied().find(room);
+            let any = || option.owed().iter().copied().find(room);
             if let Some(attacker) = easy.or_else(any) {
                 blocks.push((option.object, attacker));
             }
@@ -955,7 +971,7 @@ impl BlockOptions {
         let Some(option) = self.blockers.iter().find(|option| option.object == blocker) else {
             return false;
         };
-        option.can_block.iter().any(|attacker| {
+        option.owed().iter().any(|attacker| {
             let held = blocks.iter().filter(|(_, at)| at == attacker).count();
             if held >= self.limit_for(*attacker) {
                 return false;
@@ -1253,6 +1269,7 @@ mod tests {
                     object: id(*object),
                     can_block: can_block.iter().map(|attacker| id(*attacker)).collect(),
                     extra: 0,
+                    named: Vec::new(),
                 })
                 .collect(),
             must_be_blocked: Vec::new(),

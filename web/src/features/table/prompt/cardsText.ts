@@ -135,10 +135,11 @@ export function orderSentence(asker: string, title: string, note: string | null)
   return note === null ? head : `${head} ${note}`
 }
 
-/** Where a card stands in the list, for the sentence that follows a move: "now 2nd of 3", "now 1st of 3, first". */
+/** Where a card stands in a list of two or more, for the sentence that follows a move: "first of 3", "2nd of 3"; empty for a card alone. */
 export function cardPlaceWords(place: number, count: number): string {
-  const tail = place === 0 ? ', first' : place === count - 1 ? ', last' : ''
-  return `now ${ordinal(place + 1)} of ${count}${tail}`
+  if (count < 2) return ''
+  const word = place === 0 ? 'first' : place === count - 1 ? 'last' : ordinal(place + 1)
+  return `${word} of ${count}`
 }
 
 /** What only a screen reader hears after the sentence of the order prompt: where the list starts and the keys. */

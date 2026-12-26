@@ -155,6 +155,7 @@ pub(crate) fn assemble_record(
     };
     definition.pairing = crate::identity::pairing_keywords(printed);
     definition.activated = crate::identity::has_activated_ability(printed);
+    definition.meld.card = printed.layout == "meld";
     Assembled {
         definition,
         support: record,
@@ -380,6 +381,7 @@ pub(crate) fn bare_tap_mana(ability: &Ability) -> Option<&Produce> {
         limit: None,
         by: Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -790,6 +792,7 @@ pub fn mana_shape(ability: &Ability) -> Option<ManaShape<'_>> {
         limit,
         by: Activators::Controller,
         from: from @ (ZoneKind::Battlefield | ZoneKind::Hand | ZoneKind::Command),
+        uncopiable: _,
         targets,
         effects,
     } = ability
@@ -1329,7 +1332,7 @@ fn printed_side(face: &PrintedFace) -> CardDefinition {
         identity: None,
         pairing: Vec::new(),
         activated: false,
-        meld_identity: crate::definition::MeldIdentity::default(),
+        meld: crate::definition::Meld::default(),
         printed: PrintedLines::default(),
     }
 }

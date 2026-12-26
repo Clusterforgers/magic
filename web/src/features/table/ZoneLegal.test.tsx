@@ -48,7 +48,9 @@ describe('the chip of a zone', () => {
     mark(markCards([], []))
     expect(zoneEl()).not.toHaveAttribute('data-legal')
     expect(zoneEl().querySelector('[data-slot="legal-badge"]')).toBeNull()
-    expect(zoneEl()).toHaveAccessibleName(`Graveyard ${graveyard.length} cards, opens the list`)
+    expect(zoneEl()).toHaveAccessibleName(
+      `Graveyard ${graveyard.length} cards, opens the list, Grave ${graveyard.length}`,
+    )
   })
 
   it.each<[ListedZone, number]>([
@@ -62,7 +64,9 @@ describe('the chip of a zone', () => {
     expect(zoneEl()).toHaveAttribute('data-legal', String(ids.length))
     expect(zoneEl()).toHaveClass('ring-2', 'ring-primary')
     expect(zoneEl().querySelector('[data-slot="legal-badge"]')).not.toBeNull()
-    expect(zoneEl()).toHaveAccessibleName(new RegExp(`${ids.length} can be played or used, opens the list$`))
+    expect(zoneEl()).toHaveAccessibleName(
+      new RegExp(`${ids.length} can be played or used, opens the list(, Grave \\d+)?$`),
+    )
     expect(zoneEl().getAttribute('title')).toContain(`${ids.length} can be played or used`)
   })
 

@@ -31,6 +31,7 @@ fn way(ability: &Ability) -> Option<(Way, Shape)> {
         limit,
         by,
         from,
+        uncopiable: false,
         targets,
         effects,
     } = ability

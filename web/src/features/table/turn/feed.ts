@@ -30,6 +30,8 @@ export type TickerKind = 'skipped' | 'reason' | 'event'
 export interface TickerLine {
   kind: TickerKind
   text: string
+  /** The same in fewer words, for a line with too little room. */
+  short?: readonly string[]
 }
 
 /** The words of the turn banner: whose turn has begun and which round it is. */
@@ -72,6 +74,16 @@ export function skipNote(steps: readonly Step[]): string {
   const names = [...new Set(steps.map((step) => STEP_LABEL[step]))]
   if (names.length <= NOTE_NAMES) return `Skipped ${names.join(', ')}`
   return `Skipped ${names.slice(0, NOTE_NAMES).join(', ')} and ${names.length - NOTE_NAMES} more`
+}
+
+/** The note for ever less room: fewer names and how many more ("Skipped End step and 2 more"), then "Skipped 3 steps". */
+export function skipShorter(steps: readonly Step[]): string[] {
+  const names = [...new Set(steps.map((step) => STEP_LABEL[step]))]
+  const forms: string[] = []
+  for (let kept = Math.min(names.length, NOTE_NAMES + 1) - 1; kept > 0; kept -= 1)
+    if (names.length <= NOTE_NAMES || kept < NOTE_NAMES)
+      forms.push(`Skipped ${names.slice(0, kept).join(', ')} and ${names.length - kept} more`)
+  return [...forms, names.length === 1 ? 'Skipped a step' : `Skipped ${names.length} steps`]
 }
 
 /** The only sentence that explains a skip, and only the viewer's own: the game passed its main phase for it. */
@@ -195,7 +207,8 @@ export function deriveFeed(
   const turnsBegun = runs.at(-1)?.turns ?? 0
   const skipped = ended.filter((run) => run.turns === turnsBegun).map((run) => run.step)
 
-  const note = ended.length === 0 ? null : skipNote(ended.map((run) => run.step))
+  const went = ended.map((run) => run.step)
+  const note = went.length === 0 ? null : skipNote(went)
   const explained =
     options.yielding !== true &&
     ended.some((run) => run.own && (run.step === 'Main1' || run.step === 'Main2'))
@@ -206,7 +219,9 @@ export function deriveFeed(
   const hosts = hostsBefore(events, before.objectsById)
   const newest = newestLine(events, eventNames, banner !== null, after.view.players, hosts)
   const lines = [
-    ...(note === null ? [] : [{ kind: 'skipped', text: note } satisfies TickerLine]),
+    ...(note === null
+      ? []
+      : [{ kind: 'skipped', text: note, short: skipShorter(went) } satisfies TickerLine]),
     ...(explained ? [{ kind: 'reason', text: OWN_REASON } satisfies TickerLine] : []),
     ...(newest === null ? [] : [{ ...newest, text: speak(newest.text) }]),
   ].slice(0, TICKER_MAX_LINES)

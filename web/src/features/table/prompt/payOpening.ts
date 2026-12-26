@@ -54,6 +54,7 @@ function baseOf(options: PayManaOptions): PayBase {
       maxLife: options.max_life,
       spend: options.spend,
       extras: [...inPool, ...pieces],
+      ...(options.improvise_most === undefined ? {} : { improviseMost: options.improvise_most }),
     },
   }
 }

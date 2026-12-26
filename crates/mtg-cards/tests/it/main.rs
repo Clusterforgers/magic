@@ -18,6 +18,8 @@ mod compile_shapes;
 mod corpus;
 mod cx8_cards;
 mod cx8a_cards;
+mod czg_cards;
+mod czg_rows;
 mod decisions;
 mod deck_companion;
 mod deck_read;

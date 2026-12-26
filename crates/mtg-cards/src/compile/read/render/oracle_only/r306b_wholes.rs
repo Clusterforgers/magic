@@ -63,7 +63,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // vorinclex_the_grand_evolution
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":1}},"effects":[{"Mill":{"count":10,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"In":"Graveyard"},{"Type":"Creature"}]},"count":{"min":0,"max":2},"as":"chosen"}},{"Move":{"what":{"Bound":"chosen"},"to":{"Battlefield":{}}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":1}},"effects":[{"Mill":{"count":10,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]},{"Type":"Creature"}]},"count":{"min":0,"max":2},"as":"chosen"}},{"Move":{"what":{"Bound":"chosen"},"to":{"Battlefield":{}}}}]}}"#,
         r"I — Mill ten cards. Put up to two creature cards from among the milled cards onto the battlefield.",
     ),
     // vorinclex_the_grand_evolution

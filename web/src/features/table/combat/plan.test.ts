@@ -199,7 +199,7 @@ describe('planLines for the declared combat', () => {
 describe('planLines for choices not sent yet', () => {
   const blocks = (...pairs: [ObjectId, ObjectId][]): PendingCombat => ({
     ...NO_PENDING,
-    blocks: new Map(pairs),
+    blocks: new Set(pairs),
   })
   const attacks = (...pairs: [ObjectId, AttackTarget][]): PendingCombat => ({
     ...NO_PENDING,
@@ -217,6 +217,11 @@ describe('planLines for choices not sent yet', () => {
         'pending-block:3 card:3>card:1 pending',
         'pending-block:4 card:4>card:7 pending',
       ],
+    ],
+    [
+      'one blocker on two attackers, a line for each',
+      blocks([2, 1], [2, 7]),
+      ['pending-block:2 card:2>card:1 pending', 'pending-block:2:7 card:2>card:7 pending'],
     ],
     ['one attack on a player', attacks([5, P2]), ['pending-attack:5 card:5>seat:2 pending']],
     [

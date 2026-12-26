@@ -23,12 +23,14 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": { "subject": "This", "selector": [{ "HasKeyword": "Saddled" }] }
+                    "Matches": {
+                      "subject": "This",
+                      "selector": [{ "Not": { "HasKeyword": "Saddled" } }]
+                    }
                   },
                   "then": [
                     {
                       "LoseLife": {
-                        "who": "Opponents",
                         "amount": { "Stat": { "of": { "Bound": "moved4" }, "stat": "ManaValue" } }
                       }
                     }
@@ -36,6 +38,7 @@
                   "otherwise": [
                     {
                       "LoseLife": {
+                        "who": "Opponents",
                         "amount": { "Stat": { "of": { "Bound": "moved4" }, "stat": "ManaValue" } }
                       }
                     }

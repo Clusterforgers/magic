@@ -27,7 +27,7 @@ number	slug	verdict	fault	fixed
 1111	the_aesir_escape_valhalla	wrong	the exiled card stayed in exile when the Saga returned	fixed
 1112	acclaimed_contender	right		
 1113	shaun_father_of_synths	right		
-1114	xanathar_guild_kingpin	wrong	"you may look at the top card of their library any time" is missing	left (clread10a)
+1114	xanathar_guild_kingpin	wrong	"you may look at the top card of their library any time" is missing	fixed
 1115	rat_king_verminister	right		
 1116	elsha_of_the_infinite	right		
 1117	sigardas_splendor	wrong	the life total noted on an upkeep was forgotten by the next one	fixed; soulgorger_orgg, shapeshifter, haktos_the_unscarred too

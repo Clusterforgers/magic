@@ -48,7 +48,12 @@
         {
           "Rule": {
             "rule": {
-              "SpendManaAs": { "who": "You", "spend_as": "AnyColor", "abilities": ["This"] }
+              "SpendManaAs": {
+                "who": "You",
+                "spend_as": "AnyColor",
+                "abilities": ["This"],
+                "given": true
+              }
             }
           }
         }

@@ -60,6 +60,7 @@ fn totem() -> Arc<CardDefinition> {
                 limit: None,
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![Effect::Draw {
                     bind: None,
@@ -372,6 +373,7 @@ fn token(id: u64, controller: PlayerId, attacking: Option<AttackTarget>) -> Toke
     TokenCreated {
         object: ObjectId(id),
         copy_of: None,
+        back_up: false,
         controller,
         name: "Treasure".into(),
         tapped: false,

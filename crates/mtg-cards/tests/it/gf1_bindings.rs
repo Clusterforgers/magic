@@ -1,4 +1,4 @@
-//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card or a token its characteristics outside its own definition, returns a card nobody else is named for under its owner's control instead of yours, counts tokens as cards, or plays a Saga's chapter under another number or not at all.
+//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card or a token its characteristics outside its own definition, returns a card nobody else is named for under its owner's control instead of yours, counts tokens as cards, lets a card be cast by a permission that does not work where it is cast from, or plays a Saga's chapter under another number or not at all.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeSet;
@@ -128,6 +128,13 @@ const THIRD: &str = r#"{"Triggered":{"when":{"Chapter":{"number":3}}"#;
     "Herald's Horn",
     r#","ChosenSubtype",{"ControlledBy":"You"}]"#,
     r#","ChosenSubtype"]"#
+)]
+#[case::flash_in_the_hand("Hungering Yeti", r#","from":"Hand""#, "")]
+#[case::cast_from_the_graveyard("Quilled Greatwurm", r#"]}},"from":"Graveyard"}"#, r"]}}}")]
+#[case::one_opponent_lacks(
+    "Hagra Mauling // Hagra Broodpit",
+    r#"{"Smallest":{"who":"Opponents","of":[{"Type":"Land"},{"Supertype":"Basic"},{"ControlledBy":"You"}]}}"#,
+    r#"{"Count":[{"Type":"Land"},{"Supertype":"Basic"},{"ControlledBy":"Opponents"}]}"#
 )]
 #[case::a_token_is_no_card("The Gitrog Monster", r#",{"Not":"Token"}"#, "")]
 #[case::chapter_too_late("History of Benalia", SECOND, THIRD)]

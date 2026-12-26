@@ -417,7 +417,7 @@ pub enum ClientMessage {
         /// Whether it is put there or taken away.
         on: bool,
     },
-    /// Shows an emoji to the whole table for a moment, from a seat or a spectator; nothing keeps it.
+    /// Shows an emoji to the whole table for a moment, from a seat or a spectator; the replay shows it again where it was made.
     TableReact {
         /// One emoji.
         emoji: String,

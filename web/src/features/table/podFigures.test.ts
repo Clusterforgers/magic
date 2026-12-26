@@ -16,6 +16,7 @@ import {
   tileName,
   legalWords,
   zoneLabel,
+  spokenLabel,
   zoneOpenLabel,
   zoneTitle,
   ZONE_NAME,
@@ -240,9 +241,19 @@ describe('the label of an empty zone', () => {
     ['graveyard', 60, 'Graveyard'],
     ['graveyard', 92, 'Graveyard'],
     ['exile', 44, 'Exile'],
-    ['command', 48, 'Cmd'],
+    ['command', 48, 'Cmdr'],
     ['command', 74, 'Command zone'],
   ])('writes the %s at %i px as %s', (zone, width, label) => {
     expect(emptyLabel(zone, width)).toBe(label)
+  })
+})
+
+describe('spokenLabel', () => {
+  it.each([
+    ['graveyard', 5, 'Graveyard 5 cards, opens the list', 'Graveyard 5 cards, opens the list, Grave 5'],
+    ['command', 1, 'Command zone 1 card', 'Command zone 1 card, Cmdr 1'],
+    ['exile', 2, 'Exile 2 cards, opens the list', 'Exile 2 cards, opens the list'],
+  ] as const)('the name of %s %i holds what its chip shows', (zone, count, label, spoken) => {
+    expect(spokenLabel(zone, count, label)).toBe(spoken)
   })
 })

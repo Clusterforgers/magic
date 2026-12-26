@@ -165,7 +165,7 @@ impl Pass<'_> {
         let power = crate::characteristics::characteristics(self.state, other_ref.id)
             .and_then(|chars| chars.power)
             .unwrap_or(0);
-        let copy = Self::r109_copy_of(&scope, object, (copied_ref, values), (&[], &[]), None)?;
+        let copy = Self::r109_copy_of(&scope, object, (copied_ref, values), &[], None)?;
         let moves: Vec<Slot> = exiled
             .iter()
             .filter_map(|id| {
