@@ -1554,6 +1554,10 @@ describe('events with more than one shape', () => {
       'Hill Giant is goaded until the next end step',
     ],
     [
+      effect(objects(2), { Goaded: { by: 1 } }, 'Clread23UntilEndOfNextTurn'),
+      'Hill Giant is goaded until the end of the next turn',
+    ],
+    [
       effect(objects(2), { Goaded: { by: 1 } }, 'UntilYourNextTurn'),
       "Hill Giant is goaded until their controller's next turn",
     ],

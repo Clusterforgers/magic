@@ -381,6 +381,7 @@ function durationWords(
     UntilEndOfYourNextUpkeep: " until the end of their controller's next upkeep",
     UntilYourNextEndStep: " until their controller's next end step",
     R513UntilNextEndStep: ' until the next end step',
+    Clread23UntilEndOfNextTurn: ' until the end of the next turn',
     UntilEndOfYourNextTurn: " until the end of their controller's next turn",
     DuringItsControllersNextTurn: " during its controller's next turn",
     UntilItsControllersNextCombatEnds: " during its controller's next combat phase",
