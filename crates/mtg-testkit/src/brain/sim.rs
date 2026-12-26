@@ -351,6 +351,7 @@ impl Search {
     ) -> Option<(Outcome, Engine)> {
         self.sims_left = self.sims_left.saturating_sub(1);
         let decision = sim.decision()?.clone();
+        super::tried::note(&decision, &answer);
         let start = Start {
             turn: sim.state().turn().number(),
         };
