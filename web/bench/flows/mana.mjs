@@ -92,7 +92,10 @@ export const MANA = [
     asks: CAST,
     weight: 1,
     kinds: ['Priority', 'ChooseTargets', 'PayMana'],
-    table: duel({ hand: ['Doom Blade', 'Craw Wurm'], battlefield: ['Swamp', 'Ancient Tomb', 'Swamp'] }, bo),
+    table: duel(
+      { hand: ['Doom Blade', 'Craw Wurm'], battlefield: ['Swamp', 'Sol Ring', 'Azorius Chancery'] },
+      bo,
+    ),
     steps: ['hand Doom Blade', 'card Centaur Courser @1', PAY, 'pass'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => gone(view, 'Centaur Courser', 1),
