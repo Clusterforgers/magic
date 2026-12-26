@@ -138,12 +138,15 @@ fn kinds<'b>(
     values: &BTreeMap<ObjectId, f64>,
 ) -> BTreeMap<ObjectId, usize> {
     let pointed = pointed_at(seen);
+    let attached = seen.state().attachment_index();
     let mut looks: Vec<Option<Look<'_>>> = Vec::new();
     let mut kinds = BTreeMap::new();
     for body in creatures {
         let object = seen.state().object(body.id);
         let look = object
-            .filter(|_| !pointed.contains(&format!("{:?}", body.id)))
+            .filter(|_| {
+                !attached.contains_key(&body.id) && !pointed.contains(&format!("{:?}", body.id))
+            })
             .and_then(|object| look(seen, body, object, values));
         let same = look.as_ref().and_then(|look| {
             let alike = |other: &Option<Look<'_>>| other.as_ref() == Some(look);
@@ -170,8 +173,7 @@ fn look<'a>(
         || permanent.paired_with().is_some()
         || permanent.chosen().is_some()
         || object.face_down().is_some()
-        || combat.band_of(body.id).is_some()
-        || !seen.state().attachments_of(body.id).is_empty();
+        || combat.band_of(body.id).is_some();
     let attacker = combat.attackers().iter().find(|a| a.object() == body.id);
     (!tied).then(|| Look {
         controller: body.controller,
