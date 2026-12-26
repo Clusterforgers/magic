@@ -302,7 +302,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - The sweep runs in `flow::next_in_turns` after state-based actions, before each priority decision (CR 117.5); state triggers (`triggers/state.rs`) only when a card has one.
 - A trigger arising while others go on the stack waits a round (CR 603.3b); one without legal targets or whose controller or source left is removed (`TriggerRemoved`). Nothing goes on the stack during untap.
 - Runs (`TriggerRun`) group one player's triggers put on the stack together, for "2 of 3" prompts; `TriggerEntry` carries `effect_words` and `public_cause`.
-- The intervening "if" is `Scope::holds`; `DelayedTrigger` creates delayed triggers, which may carry their own intervening "if" (CR 603.4, 603.7c).
+- The intervening "if" is `Scope::holds`; `DelayedTrigger` creates delayed triggers, which may carry their own intervening "if" (CR 603.4, 603.7c). On resolution `resolve/clread27_still.rs` asks the "if" again without the parts judged only at the trigger and without the level of a Class, which is no "if": a Class of a lower level lacks the ability (CR 716.2a).
+- What a replacement sends to exile instead of another zone is exiled with the permanent that replaced it (CR 607.2a): `replace/clread27_exiled_with.rs` remembers each object that ends there.
 - New delayed triggers, effects and rules take the next free id as the batch folds (`batch_ids::FreshIds`), renaming later references in the batch; tokens get theirs in the replacement step (`w9c_fresh_tokens`).
 - A name a step gives to its tokens stands for every token made after the replacement effects (`replace/mp1_named_tokens.rs`); "sacrifice it" sacrifices each of them.
 - Cleanup ends damage and "until end of turn" effects in a batch of their own (`steps::wear_off`, CR 514.2), so delayed triggers see it and get priority (CR 514.3a).

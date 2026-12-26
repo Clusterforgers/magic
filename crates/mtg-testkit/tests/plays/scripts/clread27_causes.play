@@ -1,0 +1,245 @@
+=== Gisa: a creature of an opponent comes back at her upkeep
+players 2
+bf 0 Gisa, Glorious Resurrector; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+do
+cast Murder > Hill Giant
+settle
+zone exile Hill Giant
+until 3.Upkeep
+settle
+count 0 Hill Giant 1
+
+=== Void Maw: a card exiled by its replacement is a cost
+players 2
+bf 0 Void Maw; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+do
+cast Murder > Hill Giant
+settle
+zone exile Hill Giant
+act Void Maw
+settle
+pt Void Maw 6/7
+
+=== Uba Mask: control
+players 2
+bf 0 Uba Mask
+lib 0 Memnite*5
+do
+until 3.Main1
+can exile:Memnite
+
+=== Wizard Class: a trigger of level three outlives the Class
+players 2
+bf 0 Wizard Class; Island*12; Memnite
+bf 1 Plains*2
+hand 0 Divination
+hand 1 Disenchant
+lib 0 Forest*5
+do
+act Wizard Class
+settle
+act Wizard Class
+settle
+cast Divination
+resolve
+target Memnite
+target Memnite
+pass
+cast Disenchant > Wizard Class
+settle
+pt Memnite 3/3
+
+=== Sorcerer Class: a trigger of level three outlives the Class
+players 4
+bf 0 Sorcerer Class; Island*8; Mountain*8
+bf 1 Plains*2
+hand 0 Shock
+hand 1 Disenchant
+do
+act Sorcerer Class
+settle
+act Sorcerer Class
+settle
+cast Shock > p1
+pass
+cast Disenchant > Sorcerer Class
+settle
+life 1 17
+life 2 19
+
+=== a spell cast from another player's hand is cast from elsewhere than yours
+players 2
+bf 0 The Twelfth Doctor; Sen Triplets; Island*4; Mountain*2
+hand 1 Shock
+hand 0 Shock
+do
+until 3.Upkeep
+target p1
+settle
+until 3.Main1
+cast Shock@1 > p1
+settle
+y
+target p1
+settle
+target p1
+settle
+life 1 14
+on The Twelfth Doctor +1/+1 1
+
+=== a spell cast from your own hand is not
+players 2
+bf 0 The Twelfth Doctor; Mountain*2
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 18
+on The Twelfth Doctor +1/+1 0
+
+=== Spider-Verse: a spell from another player's hand is copied, your own is not
+players 2
+bf 0 Spider-Verse; Sen Triplets; Mountain*4
+hand 0 Shock
+hand 1 Shock
+do
+until 3.Upkeep
+target p1
+settle
+until 3.Main1
+cast Shock@0 > p1
+settle
+life 1 18
+cast Shock@1 > p1
+settle
+y
+target p1
+settle
+life 1 14
+
+=== Demons attack two players: a card and a life for each
+players 3
+bf 0 Demonic Covenant; Shadowborn Demon; Reaper from the Abyss
+at 3 0 Main1
+lib 0 Forest*4
+do
+until 3.Att
+attack Shadowborn Demon>1; Reaper from the Abyss>2
+settle
+life 0 18
+size hand 0 2
+
+=== Tranquil Frillback: {G} is paid up to three times, not four, and as many modes are chosen
+players 2
+bf 0 Forest*9
+bf 1 Sol Ring
+gy 1 Memnite
+hand 0 Tranquil Frillback
+do
+cast Tranquil Frillback
+settle
+refuse num 4
+num 3
+mode 0,1,2
+target Sol Ring
+target p1
+settle
+count 1 Sol Ring 0
+size gy 1 0
+life 0 24
+
+=== Tranquil Frillback: two payments choose no third mode
+players 2
+bf 0 Forest*6
+bf 1 Sol Ring
+gy 1 Memnite
+hand 0 Tranquil Frillback
+do
+cast Tranquil Frillback
+settle
+num 2
+refuse mode 0,1,2
+mode 0,2
+target Sol Ring
+settle
+count 1 Sol Ring 0
+zone gy 1 Memnite; Sol Ring
+life 0 24
+
+=== Tranquil Frillback: nothing paid, nothing chosen
+players 2
+bf 0 Forest*9
+hand 0 Tranquil Frillback
+do
+cast Tranquil Frillback
+settle
+num 0
+settle
+stack 0
+life 0 20
+
+=== Hawkeye: at most three arrows
+players 2
+bf 0 Hawkeye, Master Marksman; Mountain*6
+bf 1 Memnite
+hand 0 Forest
+lib 0 Shock; Forest*3
+at 3 0 Main1
+do
+until 3.Att
+attack Hawkeye, Master Marksman>1
+settle
+refuse num 4
+num 1
+mode 1
+target p1
+settle
+life 1 18
+
+=== a stolen Bronzehide Lion returns to the player who controlled it
+players 2
+bf 0 Mountain*6; Swamp*6; Memnite
+bf 1 Bronzehide Lion; Grizzly Bears
+hand 0 Act of Treason; Murder
+do
+cast Act of Treason > Bronzehide Lion
+settle
+cast Murder > Bronzehide Lion
+settle
+count 0 Bronzehide Lion 1
+attached Bronzehide Lion to Memnite
+
+=== a stolen Old-Growth Troll enchants a Forest of the thief
+players 2
+bf 0 Mountain*6; Swamp*6; Forest
+bf 1 Old-Growth Troll; Forest
+hand 0 Act of Treason; Murder
+do
+cast Act of Treason > Old-Growth Troll
+settle
+cast Murder > Old-Growth Troll
+settle
+count 0 Old-Growth Troll 1
+
+=== a stolen Vampire that Timothar exiled comes back to the controller of the Bat
+players 2
+bf 0 Timothar, Baron of Bats; Mountain*6; Swamp*6; Forest
+bf 1 Vampire Nighthawk
+hand 0 Act of Treason; Murder
+do
+cast Act of Treason > Vampire Nighthawk
+settle
+cast Murder > Vampire Nighthawk
+settle
+y
+settle
+count 0 Bat 1
+until 3.Att
+attack Bat>1
+until 3.Main2
+count 0 Vampire Nighthawk 1
+

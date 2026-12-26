@@ -885,13 +885,16 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             out.push(Step::new(depth, format!("{} may:", phrase::who(ctx, who))));
             list(ctx, effects, depth + 1, out);
         }
-        Effect::PayAnyTimes { who, cost, .. } => out.push(Step::new(
-            depth,
-            format!(
-                "{} any number of times",
-                may_pay(ctx, who, &parts::cost(ctx, cost))
-            ),
-        )),
+        Effect::PayAnyTimes {
+            who, cost, most, ..
+        } => {
+            let paid = may_pay(ctx, who, &parts::cost(ctx, cost));
+            let times = most.map_or_else(
+                || "any number of times".to_owned(),
+                |most| format!("up to {most} times"),
+            );
+            out.push(Step::new(depth, format!("{paid} {times}")));
+        }
         Effect::Pay {
             who,
             cost,

@@ -7011,7 +7011,15 @@ impl Walker<'_> {
                     w.at("as", |w| w.bind(name, Kind::Player));
                 }
             }
-            Effect::PayAnyTimes { who, cost, bind } => {
+            Effect::PayAnyTimes {
+                who,
+                cost,
+                most,
+                bind,
+            } => {
+                if *most == Some(0) {
+                    w.at("most", |w| w.problem("a cost paid up to no times is not paid"));
+                }
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("cost", |w| w.c6_eg_paid_cost(cost, who));
                 if let Some(bind) = bind {

@@ -29,7 +29,10 @@
                     { "AddSubtype": "Aura" },
                     {
                       "AddKeyword": {
-                        "Enchant": [{ "Type": "Creature" }, { "Is": { "Remembered": { "on": "This", "slot": "returned" } } }]
+                        "Enchant": [
+                          { "Type": "Creature" },
+                          { "Is": { "Remembered": { "on": "This", "slot": "returned" } } }
+                        ]
                       }
                     }
                   ],

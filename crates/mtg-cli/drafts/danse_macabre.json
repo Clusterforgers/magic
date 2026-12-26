@@ -46,7 +46,10 @@
                                 { "Type": "Creature" },
                                 {
                                   "Is": {
-                                    "Arrived": { "of": { "Bound": "sacrificed" }, "zone": "Graveyard" }
+                                    "Arrived": {
+                                      "of": { "Bound": "sacrificed" },
+                                      "zone": "Graveyard"
+                                    }
                                   }
                                 },
                                 { "In": "Graveyard" }
@@ -73,7 +76,10 @@
                                 { "Type": "Creature" },
                                 {
                                   "Is": {
-                                    "Arrived": { "of": { "Bound": "sacrificed" }, "zone": "Graveyard" }
+                                    "Arrived": {
+                                      "of": { "Bound": "sacrificed" },
+                                      "zone": "Graveyard"
+                                    }
                                   }
                                 },
                                 { "In": "Graveyard" }

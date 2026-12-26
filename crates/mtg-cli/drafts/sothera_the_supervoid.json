@@ -31,10 +31,11 @@
                         "as": "chosen"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "chosen" } } }
+                    { "Bind": { "what": { "Bound": "chosen" }, "as": "all", "adds": true } }
                   ]
                 }
-              }
+              },
+              { "Exile": { "what": { "Bound": "all" } } }
             ]
           }
         },
@@ -49,7 +50,9 @@
                       "who": "EachPlayer",
                       "test": {
                         "CountOf": {
-                          "subject": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                          "subject": {
+                            "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                          },
                           "selector": [],
                           "op": "Eq",
                           "right": 0

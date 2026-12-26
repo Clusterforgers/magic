@@ -1305,6 +1305,7 @@ mod clread24_compared;
 mod clread24_search;
 mod clread25_words;
 mod clread26_misses;
+mod clread27_misses;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;

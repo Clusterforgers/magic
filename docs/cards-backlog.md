@@ -180,7 +180,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (mo1e2) Mode effects no writer words, one card each by the blame's "effect Modal mode" leaves: Continuous (Stone by Sunlight, Tifa's Limit Break), Rule (Tax Collector, Suncleanser), Destroy (Bumi Bash, Scaled Destruction), CreateToken, If, RemoveCounters; `render/oracle_only/mo1e_modes.rs`
 - [ ] (rr1b) Rules and passes the ledger still names: a group said again ("Those creatures attack this turn if able."), choices for each player in a pass
 - [ ] (rr1c) Permissions to play exiled cards the writers still miss (about 160 clauses): a target the same ability exiled (Hostage Taker, Release to the Wind: the rule names the card as it was, so the exile binds it), riders on the spell cast ("If that spell would be put into a graveyard, exile it instead.", "That spell has undaunted.", "it enters tapped"), "its owner may cast it", "each player may play the card they exiled this way", a random card from a hand, a count said with "where X is" ("their total power"), "you attacked with a Rogue" over any player's attacks
-- [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b), "you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many" (Tranquil Frillback, Hawkeye; `PayAnyTimes` with a most, a reflexive choice of modes)
+- [ ] (mo1d) Mode headers left: "Choose X. You may choose the same mode more than once." (Doomsday Confluence: the engine asks X after the modes, CR 601.2b)
 - [ ] (fm2a) Delayed triggers on the stack say "At the beginning of each upkeep" where the card says "the next" (Arcane Denial), and name a player they keep only as "that player"
 
 ## Checker and proposals
@@ -261,6 +261,10 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread26b) A card that lies face down in exile (foretold) has no card type for a count of "cards you own in exile" (Serpentine Curve, Sailors' Bane)
 - [ ] (clread26c) "Each time it has attacked this turn" counts the attacks a creature made under another controller (Moraug, Fury of Akoum)
 - [ ] (clread26d) "Each creature that had a counter put on it this way" names the creatures that got one: with overload Spectacular Showdown goads one that can have no counters too (Tatterkite)
+- [ ] (clread27a) All players choose before anything is given up or drawn: one permanent of each kind, none twice (Largepox), "each other player may draw a card" (Explosion of Riches)
+- [ ] (clread27b) "You draw a card during each opponent's draw step" is a turn-based draw after that player's own, without a trigger (emblem of Teferi, Who Slows the Sunset)
+- [ ] (clread27c) "After this main phase, there is an additional combat phase" does nothing for a spell cast outside a main phase (Full Throttle, Seize the Day, Overpowering Attack)
+- [ ] (clread27d) An Aura of another player that you control returns under your control when its creature dies (Ghoulish Impetus, Next of Kin: "return this card to the battlefield", CR 110.2a)
 - [ ] (czg2) Uphill Battle is held by a selector for creatures *played* by a player, which counts creatures cast and lands put down alike
 - [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)

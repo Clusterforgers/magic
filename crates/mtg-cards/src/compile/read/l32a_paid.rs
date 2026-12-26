@@ -1,5 +1,6 @@
 //! l32-a wordings and their writers: "you may pay {1}{G} any number of times. When you pay this cost one or more times,
-//! S." (`PayAnyTimes` and the reflexive trigger after it, whose "that many" is the number of payments), "This ability
+//! S." and "... up to three times. When you do, choose up to that many \u{2014}" (`PayAnyTimes` and the reflexive trigger
+//! after it, whose "that many" is the number of payments), "This ability
 //! still resolves if its target becomes illegal." (`StillResolves`) and "you may reselect which player or permanent
 //! target attacking creature is attacking" (`Reattack`) in a trigger on entering during the declare attackers step.
 
@@ -18,8 +19,17 @@ const UP_TO_MANY: &str = "up to that many ";
 const UP_TO_TWO: &str = "up to two ";
 /// The words before the cost of a payment any number of times.
 const PAY: &str = "you may pay ";
-/// The words after the cost, up to the reflexive trigger's steps.
-const TIMES: &str = " any number of times. When you pay this cost one or more times, ";
+/// The words after the cost of a payment with no most.
+const ANY_TIMES: &str = " any number of times. ";
+/// The words after the cost of a payment with a most, before and after its number.
+const UP_TO: (&str, &str) = (" up to ", " times. ");
+/// The words that link the reflexive trigger to the payments, up to its steps.
+const LINKS: [&str; 2] = [
+    "When you pay this cost one or more times, ",
+    "When you do, ",
+];
+/// The most payments a card names in words.
+const MOSTS: [(&str, u32); 3] = [("three", 3), ("four", 4), ("five", 5)];
 /// The sentence of an ability that resolves with an illegal target.
 const STILL: &str = "This ability still resolves if its target becomes illegal.";
 /// The words of a trigger on entering during the declare attackers step, after the trigger's own words.
@@ -71,13 +81,41 @@ fn heads(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<String>
         .collect()
 }
 
+/// The words between the cost and the link: "any number of times", or "up to three times" of a payment with a most.
+fn times(most: Option<u32>) -> Option<String> {
+    let Some(most) = most else {
+        return Some(ANY_TIMES.to_owned());
+    };
+    let (word, _) = MOSTS.iter().find(|(_, number)| *number == most)?;
+    Some(format!("{}{word}{}", UP_TO.0, UP_TO.1))
+}
+
+/// The bounds that count the payments: those of the only target, or of the modes chosen where the steps are one choice of
+/// modes ("choose up to that many \u{2014}").
+fn counted<'a>(targets: &'a mut [TargetSpec], effects: &'a mut [Effect]) -> Option<&'a mut Bounds> {
+    match (targets, effects) {
+        ([spec], _) => Some(&mut spec.bounds),
+        ([], [Effect::Modal { choose, .. }]) => Some(choose),
+        _ => None,
+    }
+}
+
 /// "When ~ enters, you may pay {1}{G} any number of times. When you pay this cost one or more times, S.": read from the
 /// twin "When ~ enters, S." whose targets and steps become the reflexive trigger's.
 pub(super) fn l32a_times_read(
     text: &str,
     read: impl Fn(&str) -> Option<Ability>,
 ) -> Option<Ability> {
-    let (head, rest) = text.split_once(TIMES)?;
+    text.contains(PAY).then_some(())?;
+    let (most, link, (head, rest)) = std::iter::once(None)
+        .chain(MOSTS.iter().map(|(_, most)| Some(*most)))
+        .flat_map(|most| LINKS.map(|link| (most, link)))
+        .find_map(|(most, link)| {
+            let said = format!("{}{link}", times(most)?);
+            Some((most, link, text.split_once(said.as_str())?))
+        })?;
+    // "When you do" after any number of payments is no card's wording.
+    (most.is_some() || link == LINKS[0]).then_some(())?;
     let at = head.rfind(PAY)?;
     let mana: crate::mana::ManaCostX = head[at + PAY.len()..].parse().ok()?;
     (!mana.has_x()).then_some(())?;
@@ -89,13 +127,11 @@ pub(super) fn l32a_times_read(
         &head[..at],
         rest.replacen(UP_TO_MANY, UP_TO_TWO, 1)
     ))?;
-    let (mut targets, effects) = (twin.targets().to_vec(), twin.effects().to_vec());
+    let (mut targets, mut effects) = (twin.targets().to_vec(), twin.effects().to_vec());
     if spoken == 1 {
-        let [spec] = targets.as_mut_slice() else {
-            return None;
-        };
-        (spec.bounds == Bounds::up_to(Some(Amount::Fixed(2)))).then_some(())?;
-        spec.bounds = Bounds::up_to(Some(Amount::Triggering));
+        let bounds = counted(&mut targets, &mut effects)?;
+        (*bounds == Bounds::up_to(Some(Amount::Fixed(2)))).then_some(())?;
+        *bounds = Bounds::up_to(Some(Amount::Triggering));
     }
     with_steps(
         &twin,
@@ -104,6 +140,7 @@ pub(super) fn l32a_times_read(
             Effect::PayAnyTimes {
                 who: Ref::You,
                 cost: Cost::mana(mana),
+                most,
                 bind: None,
             },
             Effect::Reflexive {
@@ -128,6 +165,7 @@ pub(super) fn l32a_times_wordings(
             Effect::PayAnyTimes {
                 who: Ref::You,
                 cost,
+                most,
                 bind: None,
             },
             Effect::Reflexive {
@@ -148,32 +186,44 @@ pub(super) fn l32a_times_wordings(
     }
     let per_payment = Bounds::up_to(Some(Amount::Triggering));
     let two = Bounds::up_to(Some(Amount::Fixed(2)));
-    let mut own = own.clone();
-    let counted = own.iter().filter(|spec| spec.bounds == per_payment).count();
-    if counted > 1 || own.iter().any(|spec| spec.bounds == two) {
+    let (mut own, mut steps) = (own.clone(), steps.clone());
+    let is = |spec: &TargetSpec, bounds: &Bounds| spec.bounds == *bounds;
+    if own.iter().any(|spec| is(spec, &two)) {
         return;
     }
-    for spec in &mut own {
-        if spec.bounds == per_payment {
-            spec.bounds = two.clone();
+    let spoken = match counted(&mut own, &mut steps) {
+        Some(bounds) if *bounds == two => return,
+        Some(bounds) if *bounds == per_payment => {
+            *bounds = two;
+            1
         }
+        _ => 0,
+    };
+    if own.iter().any(|spec| is(spec, &per_payment)) {
+        return;
     }
-    let Some(twin) = with_steps(ability, own, steps.clone()) else {
+    let Some(times) = times(*most) else {
+        return;
+    };
+    let Some(twin) = with_steps(ability, own, steps) else {
         return;
     };
     let heads = heads(ability, written);
     for text in written(&twin) {
-        if counted == 1 && text.matches(UP_TO_TWO).count() != 1 {
+        if spoken == 1 && text.matches(UP_TO_TWO).count() != 1 {
             continue;
         }
-        let text = text.replacen(UP_TO_TWO, UP_TO_MANY, counted);
+        let text = text.replacen(UP_TO_TWO, UP_TO_MANY, spoken);
         for head in &heads {
             let Some(rest) = text.strip_prefix(head.as_str()) else {
                 continue;
             };
-            let paid = format!("{head}{PAY}{mana}{TIMES}{rest}");
-            if !texts.contains(&paid) {
-                texts.push(paid);
+            // Only a payment with a most says "When you do".
+            for link in &LINKS[..=usize::from(most.is_some())] {
+                let paid = format!("{head}{PAY}{mana}{times}{link}{rest}");
+                if !texts.contains(&paid) {
+                    texts.push(paid);
+                }
             }
         }
     }

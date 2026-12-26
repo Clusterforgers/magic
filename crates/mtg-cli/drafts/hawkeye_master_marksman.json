@@ -13,7 +13,7 @@
           "Triggered": {
             "when": { "Tapped": { "what": ["This"] } },
             "effects": [
-              { "PayAnyTimes": { "cost": "{1}" } },
+              { "PayAnyTimes": { "cost": "{1}", "most": 3 } },
               {
                 "Reflexive": {
                   "effects": [

@@ -15,7 +15,9 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
+            "when": {
+              "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" }
+            },
             "if": {
               "Matches": {
                 "subject": "Triggering",

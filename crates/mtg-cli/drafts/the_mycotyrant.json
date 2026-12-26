@@ -16,37 +16,15 @@
                 "SetPT": {
                   "power": {
                     "Count": [
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Creature" } },
-                                { "Not": { "Subtype": "Fungus" } }
-                              ]
-                            }
-                          },
-                          { "Subtype": "Saproling" }
-                        ]
-                      },
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "Subtype": "Fungus" }, { "Subtype": "Saproling" }] },
                       { "ControlledBy": "You" }
                     ]
                   },
                   "toughness": {
                     "Count": [
-                      {
-                        "AnyOf": [
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Type": "Creature" } },
-                                { "Not": { "Subtype": "Fungus" } }
-                              ]
-                            }
-                          },
-                          { "Subtype": "Saproling" }
-                        ]
-                      },
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "Subtype": "Fungus" }, { "Subtype": "Saproling" }] },
                       { "ControlledBy": "You" }
                     ]
                   }

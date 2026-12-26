@@ -10,62 +10,24 @@
         {
           "Replacement": {
             "when": {
-              "Enters": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  "Commander",
-                  {
-                    "OwnedBy": "You"
-                  }
-                ]
-              }
+              "Enters": { "what": [{ "Type": "Creature" }, "Commander", { "OwnedBy": "You" }] }
             },
-            "by": {
-              "WithCounters": {
-                "counter": "+1/+1",
-                "count": 1
-              }
-            }
+            "by": { "WithCounters": { "counter": "+1/+1", "count": 1 } }
           }
         },
         {
           "Static": {
-            "affected": {
-              "Each": [
-                {
-                  "Type": "Creature"
-                },
-                "Commander",
-                {
-                  "OwnedBy": "You"
-                }
-              ]
-            },
+            "affected": { "Each": [{ "Type": "Creature" }, "Commander", { "OwnedBy": "You" }] },
             "mods": [
               {
                 "GrantAbility": {
                   "Replacement": {
                     "when": {
                       "Enters": {
-                        "what": [
-                          {
-                            "Type": "Creature"
-                          },
-                          "Other",
-                          {
-                            "ControlledBy": "You"
-                          }
-                        ]
+                        "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }]
                       }
                     },
-                    "by": {
-                      "WithCounters": {
-                        "counter": "+1/+1",
-                        "count": 1
-                      }
-                    }
+                    "by": { "WithCounters": { "counter": "+1/+1", "count": 1 } }
                   }
                 }
               }

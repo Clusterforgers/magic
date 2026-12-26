@@ -1,0 +1,577 @@
+=== arahbo pays for a cat
+players 2
+bf 0 Arahbo, Roar of the World; Savannah Lions; Forest*3; Plains*3
+at 3 0 Main1
+do
+until 3.Begin
+target Savannah Lions
+settle
+pt Savannah Lions 5/4
+until 3.Att
+attack Savannah Lions>1
+settle
+y
+settle
+pt Savannah Lions 10/9
+
+=== arahbo in the command zone
+players 2
+commander
+cmd 0 Arahbo, Roar of the World
+bf 0 Savannah Lions; Forest*3; Plains*3
+at 3 0 Main1
+do
+until 3.Begin
+target Savannah Lions
+settle
+pt Savannah Lions 5/4
+
+=== rotbelly sacrifices tokens
+players 4
+bf 0 Swamp*18
+hand 0 Ravenous Rotbelly; Army of the Damned
+bf 1 Memnite*3
+bf 2 Memnite
+do
+cast Army of the Damned
+settle
+cast Ravenous Rotbelly
+settle
+cards Zombie; Zombie
+settle
+cards Memnite; Memnite
+settle
+count 1 Memnite 1
+count 2 Memnite 0
+count 0 Zombie 11
+
+=== rotbelly sacrifices cards
+players 4
+bf 0 Swamp*12; Gravecrawler*2
+hand 0 Ravenous Rotbelly
+bf 1 Memnite*3
+bf 2 Memnite
+do
+cast Ravenous Rotbelly
+settle
+cards Gravecrawler; Gravecrawler
+settle
+cards Memnite; Memnite
+settle
+count 1 Memnite 1
+count 2 Memnite 0
+
+=== genesis fourth chapter
+players 4
+bf 0 Genesis of the Daleks !klore=2; Memnite
+bf 1 Craw Wurm
+lib 0 Forest*5
+at 1 0 Upkeep
+do
+until 1.Main1
+settle
+count 0 Dalek 3
+until 5.Main1
+target p1
+settle
+opt 0
+settle
+count 0 Dalek 0
+life 1 11
+life 2 11
+life 3 11
+count 0 Genesis of the Daleks 0
+count 0 Memnite 1
+
+=== this is how it ends on a token
+players 2
+bf 0 Island*3; Swamp*6
+bf 1 Memnite; Craw Wurm; Island*3
+lib 1 Forest*5
+hand 1 Cackling Counterpart
+hand 0 This Is How It Ends
+do
+pass
+cast Cackling Counterpart > Craw Wurm
+settle
+cast This Is How It Ends > Craw Wurm~2
+settle
+opt 1
+cards Memnite
+settle
+size lib 1 6
+count 1 Craw Wurm 1
+
+=== hankyu
+players 2
+bf 0 Memnite; Hankyu !kaim=3 !a0.0
+at 3 0 Main1
+do
+act Memnite##1 > p1
+settle
+life 1 17
+on Hankyu aim 0
+
+=== kindred denial of an x spell
+players 2
+bf 0 Island*8; Mountain*8
+bf 1 Mountain*8
+lib 0 Hill Giant; Grizzly Bears; Memnite; Forest*3
+hand 1 Blaze
+hand 0 Kindred Denial
+at 2 1 Main1
+do
+cast Blaze
+num 3
+target p0
+pass
+cast Kindred Denial > stack:Blaze
+settle
+zone hand 0 Hill Giant
+
+=== shellfish
+players 2
+bf 0 Shellfish Scholar; Island*1
+gy 0 Think Twice; Forest*7
+lib 0 Forest*3
+at 3 0 Main1
+do
+act Shellfish Scholar
+settle
+cast gy:Think Twice
+settle
+size hand 0 1
+
+=== jace piles
+players 4
+bf 0 Jace, Architect of Thought !l4
+lib 0 Memnite; Shock; Craw Wurm; Forest*3
+do
+act Jace, Architect of Thought#1
+settle
+opt 1
+cards Craw Wurm
+settle
+y
+settle
+zone hand 0 Craw Wurm
+
+=== plague reaver comes back
+players 4
+bf 0 Plague Reaver; Memnite
+hand 0 Shock*2
+lib 1 Forest*5
+do
+act Plague Reaver
+target p1
+settle
+until 2.Main1
+count 1 Plague Reaver 1
+count 0 Memnite 1
+
+=== dark salvation keeps its number
+players 2
+bf 0 Swamp*12
+bf 1 Craw Wurm
+hand 0 Dark Salvation; Murder
+do
+cast Dark Salvation
+num 3
+target p0
+target Craw Wurm
+settle
+pt Craw Wurm 3/1
+cast Murder > Zombie
+settle
+pt Craw Wurm 3/1
+
+=== swiftspear
+players 2
+bf 0 Mountain*8; Forest*3
+lib 0 Forest*4
+hand 0 Swiftspear's Teachings; Grizzly Bears; Memnite
+at 3 0 Main1
+do
+cast Swiftspear's Teachings
+settle
+cast Grizzly Bears
+settle
+opt 0
+settle
+is Grizzly Bears Haste
+cast Memnite
+settle
+isnt Memnite Haste
+
+=== mirage phalanx
+players 2
+bf 0 Mirage Phalanx; Mountain*8; Forest*3
+hand 0 Grizzly Bears
+at 3 0 Main1
+do
+cast Grizzly Bears
+settle
+y
+settle
+until 3.Begin
+order
+until 3.Att
+count 0 Grizzly Bears 2
+count 0 Mirage Phalanx 2
+until 3.EndC
+order
+until 3.Main2
+count 0 Grizzly Bears 1
+count 0 Mirage Phalanx 1
+
+=== puca
+players 2
+bf 0 Puca's Covenant; Grizzly Bears !p2; Swamp*4
+gy 0 Memnite; Hill Giant; Runeclaw Bear
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+target Runeclaw Bear
+settle
+y
+settle
+size hand 0 1
+
+=== territorial
+players 2
+bf 0 Swamp*8; Mountain*8; Plains*8; Forest*3
+bf 1 Memnite
+hand 0 Territorial Strike
+do
+cast Territorial Strike > Memnite
+settle
+count 1 Memnite 0
+
+=== revivify
+players 2
+bf 0 Memnite; Grizzly Bears; Plains*6; Swamp*3
+gy 0 Craw Wurm
+hand 0 Murder; Revivify
+lib 0 Forest*5
+do
+cast Murder > Grizzly Bears
+settle
+cast Revivify
+settle
+zone gy 0 Craw Wurm; Murder; Revivify
+
+=== campsite
+players 2
+bf 0 Memnite*3; Campsite Cuisine; Forest*6; Plains*3; Mirror Box; Craw Wurm
+hand 0 Isamaru, Hound of Konda*3
+do
+cast Isamaru, Hound of Konda
+settle
+cast Isamaru, Hound of Konda
+settle
+count 0 Food 2
+until 3.Att
+attack Memnite>1; Craw Wurm>1
+settle
+cards Food; Food
+settle
+target Memnite; Craw Wurm
+settle
+pt Craw Wurm 9/7
+count 0 Food 0
+
+=== puca once a turn, no counters is no return
+players 2
+bf 0 Puca's Covenant; Grizzly Bears !p2; Craw Wurm; Swamp*8
+gy 0 Memnite; Runeclaw Bear
+hand 0 Murder; Murder
+do
+cast Murder > Craw Wurm
+settle
+stack 0
+cast Murder > Grizzly Bears
+settle
+target Runeclaw Bear
+settle
+n
+size hand 0 0
+
+=== Mnemonic Betrayal: spells of others with any mana, the rest goes home
+players 4
+bf 0 Island*6; Swamp*6
+hand 0 Mnemonic Betrayal
+gy 0 Memnite
+gy 1 Shock; Craw Wurm; Forest
+gy 2 Grizzly Bears
+do
+cast Mnemonic Betrayal
+settle
+zone exile Shock; Craw Wurm; Forest; Grizzly Bears; Mnemonic Betrayal
+size gy 0 1
+cast exile:Shock > p3
+settle
+life 3 18
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+zone gy 1 Shock; Craw Wurm; Forest
+count 0 Grizzly Bears 1
+zone exile Mnemonic Betrayal
+
+=== Semester's End: planeswalker and creature each with their counter
+players 2
+bf 0 Plains*6; Craw Wurm; Jace, Architect of Thought !l4
+hand 0 Semester's End
+do
+cast Semester's End > Craw Wurm; Jace, Architect of Thought
+settle
+size exile 2
+until 2.Main1
+pt Craw Wurm 7/5
+on Jace, Architect of Thought loyalty 5
+
+=== Fight for the Throne: monarch as the creature dies
+players 2
+bf 0 Craw Wurm; Forest*4; Mountain*4; Plains*3
+bf 1 Grizzly Bears
+commander
+cmd 0 Isamaru, Hound of Konda
+hand 0 Fight for the Throne
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Fight for the Throne
+target Craw Wurm
+target Grizzly Bears
+settle
+event MonarchChanged
+
+=== Tragic Arrogance: a battle and a sacrificed token
+players 2
+bf 0 Plains*6; Swamp*8
+bf 1 Invasion of Zendikar // Awakened Skyclave !kdefense=3; Memnite*2
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+settle
+cards Memnite
+cards Memnite
+settle
+count 1 Memnite 1
+count 1 Invasion of Zendikar 0
+
+=== Samite Elder: protection from the colours of a target
+players 2
+bf 0 Samite Elder; Hill Giant; Memnite
+bf 1 Mountain
+hand 1 Shock
+do
+act Samite Elder > Hill Giant
+settle
+pass
+cast Shock
+refuse target Memnite
+
+=== Samite Elder: the colours stay after the permanent is gone
+players 2
+bf 0 Samite Elder; Hill Giant; Memnite; Swamp*3
+bf 1 Mountain
+hand 1 Shock
+hand 0 Murder
+do
+act Samite Elder > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+pass
+cast Shock
+refuse target Memnite
+
+=== andrios
+players 2
+bf 0 Andrios, Roaming Explorer; Hill Giant !t; Ferocious Werefox // Guard Change !t
+at 3 0 Main1
+do
+until 3.Att
+attack Andrios, Roaming Explorer>1
+pt Andrios, Roaming Explorer 16/9
+pt Hill Giant 3/3
+pt Ferocious Werefox 16/9
+
+=== Tragic Arrogance: one permanent serves for two types, lands stay
+players 3
+bf 0 Plains*6; Memnite; Craw Wurm; Sol Ring
+bf 1 Memnite; Grizzly Bears; Glorious Anthem; Forest; Sol Ring
+bf 2 Forest
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+settle
+cards Memnite
+cards Memnite
+cards Sol Ring
+cards Grizzly Bears
+zone gy 0 Craw Wurm; Sol Ring; Tragic Arrogance
+zone gy 1 Memnite
+count 1 Forest 1
+count 2 Forest 1
+
+=== Blood on the Snow: counts snow mana only
+players 2
+bf 0 Snow-Covered Swamp*2; Swamp*4; Craw Wurm
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Blood on the Snow
+do
+cast Blood on the Snow
+mode 0
+settle
+count 0 Grizzly Bears 1
+count 0 Craw Wurm 0
+count 0 Hill Giant 0
+
+=== revivify: a low roll brings to hand only what died this turn
+players 2
+bf 0 Memnite; Grizzly Bears; Plains*6; Swamp*3
+gy 0 Craw Wurm
+hand 0 Murder; Revivify
+lib 0 Forest*5
+do
+cast Murder > Grizzly Bears
+settle
+cast Revivify
+settle
+zone gy 0 Craw Wurm; Murder; Revivify
+zone hand 0 Grizzly Bears
+
+=== current curriculum: only the first Merfolk spell has convoke
+players 2
+bf 0 Current Curriculum; Merfolk Looter*4; Island
+hand 0 Merfolk Looter*2
+do
+cast Merfolk Looter
+settle
+stack 0
+count 0 Merfolk Looter 5
+refuse cast Merfolk Looter
+
+=== twelfth doctor: the same card cast again is not the first spell
+players 2
+bf 0 The Twelfth Doctor; Swamp*8; Gravecrawler; Viscera Seer
+gy 0 Gravecrawler
+do
+cast gy:Gravecrawler
+settle
+n
+settle
+act Viscera Seer
+cards Gravecrawler~2
+settle
+scry
+settle
+cast gy:Gravecrawler
+settle
+stack 0
+count 0 Gravecrawler 2
+on The Twelfth Doctor +1/+1 0
+
+=== Flesh Duplicate: vanishing three on the copy, not twice
+players 2
+bf 0 Island*8
+bf 1 Craw Wurm; Aven Riftwatcher !ktime=2
+hand 0 Flesh Duplicate; Flesh Duplicate
+do
+cast Flesh Duplicate
+settle
+cards Craw Wurm
+settle
+on Craw Wurm@0 time 3
+cast Flesh Duplicate
+settle
+cards Aven Riftwatcher
+settle
+on Aven Riftwatcher@0 time 3
+until 3.Upkeep
+order
+settle
+on Craw Wurm@0 time 2
+on Aven Riftwatcher@0 time 2
+
+=== fight for the throne: the monarchy as the creature dies
+players 2
+commander
+bf 0 Craw Wurm; Forest*4; Mountain*4; Plains*3
+bf 1 Grizzly Bears
+cmd 0 Isamaru, Hound of Konda
+hand 0 Fight for the Throne
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Fight for the Throne
+target Craw Wurm
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+event MonarchChanged
+
+=== fight for the throne: no commander, no monarchy
+players 2
+bf 0 Craw Wurm; Forest*4; Mountain*4
+bf 1 Grizzly Bears
+hand 0 Fight for the Throne
+do
+cast Fight for the Throne
+target Craw Wurm
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+noevent MonarchChanged
+
+=== tamiyo: a green card adds one mana of any colour
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*6
+gy 0 Rampant Growth; Shock
+lib 0 Forest*6
+hand 0 Divination*2
+do
+cast Divination
+settle
+cast Divination
+settle
+act Tamiyo, Seasoned Scholar#0
+settle
+until 3.Main1
+act Tamiyo, Seasoned Scholar#1 > Rampant Growth
+settle
+opt 3
+settle
+pool 0 R
+
+=== tamiyo: a card that is not green adds nothing
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*6
+gy 0 Rampant Growth; Shock
+lib 0 Forest*6
+hand 0 Divination*2
+do
+cast Divination
+settle
+cast Divination
+settle
+act Tamiyo, Seasoned Scholar#0
+settle
+until 3.Main1
+act Tamiyo, Seasoned Scholar#1 > Shock
+settle
+stack 0
+
+=== territorial strike: destroys, its perpetual bonus is left to the players
+players 2
+bf 0 Swamp*8; Forest*3
+bf 1 Memnite
+hand 0 Territorial Strike
+do
+cast Territorial Strike > Memnite
+settle
+count 1 Memnite 0

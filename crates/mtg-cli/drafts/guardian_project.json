@@ -17,7 +17,13 @@
                   { "ControlledBy": "You" },
                   {
                     "Not": {
-                      "SharesName": { "Each": [{ "In": "Graveyard" }, { "Type": "Creature" }, { "OwnedBy": "You" }] }
+                      "SharesName": {
+                        "Each": [
+                          { "In": "Graveyard" },
+                          { "Type": "Creature" },
+                          { "OwnedBy": "You" }
+                        ]
+                      }
                     }
                   },
                   {
@@ -25,7 +31,7 @@
                       "SharesName": {
                         "Each": [
                           { "In": "Battlefield" },
-{ "Type": "Creature" },
+                          { "Type": "Creature" },
                           { "ControlledBy": "You" },
                           { "Not": { "Is": "Candidate" } }
                         ]
@@ -48,7 +54,11 @@
                             {
                               "Not": {
                                 "SharesName": {
-                                  "Each": [{ "In": "Graveyard" }, { "Type": "Creature" }, { "OwnedBy": "You" }]
+                                  "Each": [
+                                    { "In": "Graveyard" },
+                                    { "Type": "Creature" },
+                                    { "OwnedBy": "You" }
+                                  ]
                                 }
                               }
                             },
@@ -57,7 +67,7 @@
                                 "SharesName": {
                                   "Each": [
                                     { "In": "Battlefield" },
-{ "Type": "Creature" },
+                                    { "Type": "Creature" },
                                     { "ControlledBy": "You" },
                                     { "Not": { "Is": "Candidate" } }
                                   ]

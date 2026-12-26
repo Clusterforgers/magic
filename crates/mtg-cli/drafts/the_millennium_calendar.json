@@ -10,24 +10,13 @@
         {
           "Triggered": {
             "when": {
-              "Batch": {
-                "Untapped": {
-                  "what": [
-                    {
-                      "ControlledBy": "You"
-                    }
-                  ],
-                  "untap_step": true
-                }
-              }
+              "Batch": { "Untapped": { "what": [{ "ControlledBy": "You" }], "untap_step": true } }
             },
             "effects": [
               {
                 "PutCounters": {
                   "on": "This",
-                  "counter": {
-                    "Other": "time"
-                  },
+                  "counter": { "Other": "time" },
                   "count": "Triggering"
                 }
               }
@@ -36,22 +25,8 @@
         },
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{2}"
-              },
-              "Tap"
-            ],
-            "effects": [
-              {
-                "MultiplyCounters": {
-                  "on": "This",
-                  "counter": {
-                    "Other": "time"
-                  }
-                }
-              }
-            ]
+            "cost": [{ "Mana": "{2}" }, "Tap"],
+            "effects": [{ "MultiplyCounters": { "on": "This", "counter": { "Other": "time" } } }]
           }
         },
         {
@@ -62,34 +37,15 @@
                   "Matches": {
                     "subject": "This",
                     "selector": [
-                      {
-                        "CounterCount": {
-                          "kind": {
-                            "Other": "time"
-                          },
-                          "op": "Ge",
-                          "to": 1000
-                        }
-                      }
+                      { "CounterCount": { "kind": { "Other": "time" }, "op": "Ge", "to": 1000 } }
                     ]
                   }
                 }
               }
             },
             "effects": [
-              {
-                "Sacrifice": {
-                  "filter": [
-                    "This"
-                  ]
-                }
-              },
-              {
-                "LoseLife": {
-                  "who": "Opponents",
-                  "amount": 1000
-                }
-              }
+              { "Sacrifice": { "filter": ["This"] } },
+              { "LoseLife": { "who": "Opponents", "amount": 1000 } }
             ]
           }
         }

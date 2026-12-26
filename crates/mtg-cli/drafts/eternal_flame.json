@@ -14,20 +14,30 @@
             ],
             "effects": [
               {
-                "DealDamage": {
-                  "to": { "Target": 0 },
-                  "amount": { "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }] }
-                }
-              },
-              {
-                "DealDamage": {
-                  "to": "You",
-                  "amount": {
-                    "Half": {
-                      "of": { "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }] },
-                      "up": true
+                "Together": {
+                  "effects": [
+                    {
+                      "DealDamage": {
+                        "to": { "Target": 0 },
+                        "amount": {
+                          "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }]
+                        }
+                      }
+                    },
+                    {
+                      "DealDamage": {
+                        "to": "You",
+                        "amount": {
+                          "Half": {
+                            "of": {
+                              "Count": [{ "Subtype": "Mountain" }, { "ControlledBy": "You" }]
+                            },
+                            "up": true
+                          }
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
               }
             ]

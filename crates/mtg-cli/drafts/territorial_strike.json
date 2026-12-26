@@ -13,9 +13,15 @@
           }
         },
         {
+          "Spell": {
+            "targets": [{ "what": { "Object": [{ "Not": { "Type": "Land" } }] } }],
+            "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
+          }
+        },
+        {
           "Manual": {
             "reason": "you apply this clause by hand",
-            "span": { "start": 76, "end": 169 }
+            "span": { "start": 110, "end": 169 }
           }
         }
       ]

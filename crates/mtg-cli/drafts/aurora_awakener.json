@@ -32,7 +32,9 @@
                         "When": {
                           "condition": {
                             "Compare": {
-                              "left": { "Count": [{ "ControlledBy": "You" }, { "Color": "White" }] },
+                              "left": {
+                                "Count": [{ "ControlledBy": "You" }, { "Color": "White" }]
+                              },
                               "op": "Gt",
                               "right": 0
                             }
@@ -58,7 +60,9 @@
                         "When": {
                           "condition": {
                             "Compare": {
-                              "left": { "Count": [{ "ControlledBy": "You" }, { "Color": "Black" }] },
+                              "left": {
+                                "Count": [{ "ControlledBy": "You" }, { "Color": "Black" }]
+                              },
                               "op": "Gt",
                               "right": 0
                             }
@@ -84,7 +88,9 @@
                         "When": {
                           "condition": {
                             "Compare": {
-                              "left": { "Count": [{ "ControlledBy": "You" }, { "Color": "Green" }] },
+                              "left": {
+                                "Count": [{ "ControlledBy": "You" }, { "Color": "Green" }]
+                              },
                               "op": "Gt",
                               "right": 0
                             }
@@ -113,13 +119,17 @@
               { "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } } },
               {
                 "Move": {
-                  "what": { "Bound": "unkept" },
-                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "revealed" },
+                  "what": {
+                    "Each": [
+                      { "In": "Library" },
+                      {
+                        "AnyOf": [
+                          { "Is": { "Bound": "unkept" } },
+                          { "Is": { "Bound": "revealed" } }
+                        ]
+                      }
+                    ]
+                  },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

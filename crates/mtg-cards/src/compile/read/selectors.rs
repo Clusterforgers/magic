@@ -910,9 +910,7 @@ fn suffix_text_main(pred: &Pred, form: Form) -> Option<String> {
             Pred::WasCast {
                 by: None,
                 from: Some(ZoneKind::Hand),
-            } if form == Form::Target => {
-                "that wasn't cast from its owner's hand".to_owned()
-            }
+            } if form == Form::Target => "that wasn't cast from its owner's hand".to_owned(),
             Pred::CastFrom(ZoneKind::Hand) => "from anywhere other than your hand".to_owned(),
             Pred::EnteredThisTurn => "that didn't enter this turn".to_owned(),
             _ => {
