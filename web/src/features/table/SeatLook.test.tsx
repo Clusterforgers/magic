@@ -1,5 +1,4 @@
-// Goal: the opponents of a three or four seat table are each framed by a border, a seat that left the game shrinks to a thin strip with its name and result and gives its space to the others, and every seat shows its untapped mana sources by colour next to its pool.
-import { screen, within } from '@testing-library/react'
+// Goal: the opponents of a three or four seat table are each framed by a border, a seat that left the game shrinks to a thin strip with its name and result and gives its space to the others, and every seat shows the mana it can make next to its pool.
 import { describe, expect, it } from 'vitest'
 import type { LossReason } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -39,13 +38,15 @@ describe('the opponents area', () => {
   })
 })
 
-describe('untapped mana sources', () => {
-  it('shows a group for a seat with untapped sources, counted by colour', () => {
+describe('the mana a seat can make', () => {
+  it('is one number for a seat with sources, its kinds beside it, and says where it comes from', () => {
     renderTable({ seats: 2 })
-    const groups = screen.getAllByRole('group', { name: 'Untapped mana sources' })
-    expect(groups.length).toBeGreaterThan(0)
-    for (const group of groups) {
-      expect(within(group).getAllByText(/untapped .* sources?/).length).toBeGreaterThan(0)
+    const numbers = [...document.querySelectorAll<HTMLElement>('button[data-slot="mana-sources"]')]
+    expect(numbers.length).toBeGreaterThan(0)
+    for (const number of numbers) {
+      expect(number).toHaveAccessibleName(/^\d+ mana now\. (.+: [+−]?\d+\. ?)+$/)
+      expect(number.querySelector('[data-slot="mana-total"]')).toHaveTextContent(/^\d+/)
+      expect(number.querySelectorAll('[data-source]').length).toBeGreaterThan(0)
     }
   })
 })

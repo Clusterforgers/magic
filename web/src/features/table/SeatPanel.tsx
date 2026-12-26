@@ -20,7 +20,7 @@ import { WalkerForecast } from './combat/WalkerForecast'
 import { SeatForecast } from './fx/ForecastBadge'
 import { LifeFx } from './fx/LifeFx'
 import { LiveManaPool } from './LiveManaPool'
-import { UntappedSources } from './UntappedSources'
+import { SeatMana } from './SeatMana'
 import { usePodRoom } from './podRoom'
 import { useSeatNamer } from './names'
 import { BankMark } from './BankMark'
@@ -299,6 +299,8 @@ export const SeatPanel = memo(function SeatPanel({
   // The glow carries its own ring and edge, so it stands in for the ring classes instead of adding to them.
   const ring = cn(flags.cue ? YOUR_TURN_EDGE : 'ring-1 ring-foreground/10', attacked && ATTACKED_EDGE)
   const line = variant === 'line'
+  // The number of all the mana leads what floats, which it holds: beside it on one line it goes without its word.
+  const floats = player.mana.counts.some((count) => count > 0)
   const mana = (
     <LiveManaPool
       pool={player.mana}
@@ -537,10 +539,9 @@ export const SeatPanel = memo(function SeatPanel({
         {oneRow ? (
           // One row of figures: a crowded grid keeps every pod two lines high, so the boards under them keep their room.
           <PodRow slot="pod-figures" owner={owner} className={folded ? 'hidden' : POD_LINE_H}>
-            {/* The lands lead the row: their chip and what they leave untapped stay in view however many figures follow
-                (a phone, whose lands show it, keeps the chip). */}
+            {/* The lands lead the row: their chip and the mana the seat can make stay in view however many figures follow. */}
             {lands}
-            <UntappedSources seat={seat} dense className="flex-nowrap @min-[21rem]:gap-x-1 max-sm:hidden" />
+            <SeatMana seat={seat} first={flags.you} bare={flags.you && floats} />
             {timers}
             <div role="group" aria-label={`${owner}'s zones`} className="contents">
               {library}
@@ -568,8 +569,7 @@ export const SeatPanel = memo(function SeatPanel({
             </PodRow>
             <PodRow slot="pod-mana" owner={owner} className={POD_LINE_H}>
               {lands}
-              {/* A phone keeps the pod to its figures: the lands under it show what is untapped. */}
-              <UntappedSources seat={seat} dense className="flex-nowrap @min-[21rem]:gap-x-1 max-sm:hidden" />
+              <SeatMana seat={seat} first={flags.you} />
               {pool}
               {rest}
               {badged ? timers : null}
@@ -646,12 +646,11 @@ export const SeatPanel = memo(function SeatPanel({
   )
   // Where the mana shares its line with the marks, one figure for all of it stays when the colours have no room.
   const sources = (
-    <UntappedSources
+    <SeatMana
       seat={seat}
-      dense
-      className="flex-nowrap"
-      total={tier === 'slim' || (plan.manaLines === 1 && plan.marks === 0)}
-      bare={threats.length > 0}
+      first={flags.you}
+      bare={plan.manaLines === 1 && (threats.length > 0 || floats)}
+      zero={plan.manaLines === 2}
     />
   )
   const loss = (
@@ -815,7 +814,7 @@ export const SeatPanel = memo(function SeatPanel({
         {notes}
       </div>
       {/* The mana keeps its lines with or without any, so tapping a land moves nothing: what the seat could still make,
-          then what floats; on one line what floats comes first, and the lands' button stands last among the marks. */}
+          then what floats; on one line the lands' button stands last among the marks. */}
       <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
         {plan.manaLines === 2 ? (
           <>
@@ -829,8 +828,8 @@ export const SeatPanel = memo(function SeatPanel({
           </>
         ) : (
           <PodRow slot="mana-slot" owner={owner} className="h-6">
-            {mana}
             {sources}
+            {mana}
             {plan.marks === 0 ? extraChips : null}
           </PodRow>
         )}

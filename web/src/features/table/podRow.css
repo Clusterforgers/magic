@@ -13,12 +13,12 @@
   display: none;
 }
 
-/* The one figure for all the mana a seat could make, where its colours have no room. */
-[data-slot='mana-total'] {
+/* The one disc of all the kinds of mana a seat can make, where they have no room. */
+[data-slot='mana-disc'] {
   display: none;
 }
 
-[data-short] > [data-slot='mana-total'] {
+[data-short] [data-slot='mana-disc'] {
   display: inline-flex;
 }
 

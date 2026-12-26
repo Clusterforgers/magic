@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import { LifeFx } from './fx/LifeFx'
 import { LiveManaPool } from './LiveManaPool'
-import { UntappedSources } from './UntappedSources'
+import { SeatMana } from './SeatMana'
 import { useSeatNamer } from './names'
 import { CrownMarks } from './CrownMarks'
 import { DamageChips, TaxChips, nearLethal, useCommanderChips } from './CommanderChips'
@@ -296,10 +296,10 @@ export const SeatTile = memo(function SeatTile({
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}
               <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
-              <UntappedSources
+              <SeatMana
                 seat={seat}
-                className="shrink-0 flex-nowrap"
-                total
+                className="shrink-0"
+                plain
                 bare={deaths > 1 || (deaths === 1 && 'narrow')}
               />
               {zones.filter((one) => !['hand', 'library', 'graveyard'].includes(one)).map(zone)}

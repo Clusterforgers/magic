@@ -1,4 +1,4 @@
-// Goal: a phone held upright keeps its table to the essentials: the combat answers keep their words, the controls dock keeps the auto-skip switch, named for a screen reader, in its Stops panel, the pod drops the untapped sources the lands already show, the hand dock is 104 to 140 px, the boards fold their lands into chips and draw no card under the phone floor, the strip is one line, the decision stands in the bar under the hand, and a row of choice cards never widens its box past the screen. The bar loses no line: priority's Stack chip stands beside a take-back and the stops, the Stops button beside a combat declaration's sentence and its total at the end of the last answers, and a phone on its side lays choice cards out at a phone's sizes.
+// Goal: a phone held upright keeps its table to the essentials: the combat answers keep their words, the controls dock keeps the auto-skip switch, named for a screen reader, in its Stops panel, the pod says the mana the seat can make, the hand dock is 104 to 140 px, the boards fold their lands into chips and draw no card under the phone floor, the strip is one line, the decision stands in the bar under the hand, and a row of choice cards never widens its box past the screen. The bar loses no line: priority's Stack chip stands beside a take-back and the stops, the Stops button beside a combat declaration's sentence and its total at the end of the last answers, and a phone on its side lays choice cards out at a phone's sizes.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, render } from '@testing-library/react'
@@ -33,11 +33,14 @@ describe('the phone table', () => {
     expect(toggle).toMatch(/aria-label="Auto-skip triggers"/)
   })
 
-  it('drops the untapped sources from a one-line pod on a phone only', () => {
+  it('says the mana a seat can make on a one-line pod too', () => {
     const { container } = renderTable({ seats: 2, options: { viewport: { width: 390, height: 844 } } })
     const sources = [...container.querySelectorAll('[data-variant="line"] [data-slot="mana-sources"]')]
     expect(sources.length).toBeGreaterThan(0)
-    for (const element of sources) expect(element).toHaveClass('max-sm:hidden')
+    for (const element of sources) {
+      expect(element.className).not.toContain('hidden')
+      expect(element).toHaveAccessibleName(/^\d+ mana now\. /)
+    }
   })
 
   it('gives the hand dock 104 to 140 px', () => {

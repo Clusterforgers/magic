@@ -20,6 +20,7 @@ import type {
 import { COMMANDERS, CREATURES, INSTANTS, LANDS, OTHERS, PARTNERS, PLANESWALKER } from './cards'
 import type { NonEmpty, Template } from './cards'
 import { buildLog } from './fixtureLog'
+import { withManaNow } from './devManaNow'
 
 /** The tokens the viewer's cards make, for the Tokens row of the Commands panel. */
 const DEV_TOKENS: TokenOfferView[] = [
@@ -346,7 +347,7 @@ export function buildFixture(options: FixtureOptions): Fixture {
     first_player: 0,
     turn: { number: 5, round: Math.ceil(5 / seats), active, step: 'DeclareBlockers', lands_played: 1 },
     priority: { holder: viewer, passed: [active] },
-    players,
+    players: withManaNow(players, objects),
     battlefield: zoneView(battlefield),
     stack: zoneView(stack),
     exile: zoneView(exile),
