@@ -354,7 +354,7 @@ describe('the menu', () => {
     expect(screen.queryByRole('menu')).toBeNull()
     expect(trigger()).toHaveAttribute('aria-haspopup', 'menu')
     await user.click(trigger())
-    expect(await items()).toEqual(['Resolve all', 'Pass until my next turn'])
+    expect(await items()).toEqual(['Resolve all', 'Pass until my turn'])
   })
 
   it('over a stack of three holds "End turn", while "Resolve all" stands beside the primary button', async () => {
@@ -364,7 +364,7 @@ describe('the menu', () => {
     expect(resolveAll).toHaveAccessibleName('Resolve all')
     expect(resolveAll).toHaveAttribute('aria-description', expect.stringContaining('trigger of yours'))
     await user.click(trigger())
-    expect(await items()).toEqual(['End turn', 'Pass until my next turn'])
+    expect(await items()).toEqual(['End turn', 'Pass until my turn'])
   })
 
   it('keeps Enter on "End turn" and Space on the primary button over a stack of three', async () => {
@@ -389,12 +389,12 @@ describe('the menu', () => {
   it('leaves out resolving the stack when there is none', async () => {
     const { trigger, user } = renderControls({ stacked: false, own: true, step: 'Main1' })
     await user.click(trigger())
-    expect(await items()).toEqual(['Pass until my next turn'])
+    expect(await items()).toEqual(['Pass until my turn'])
   })
 
   it.each([
     ['Resolve all', 'Resolve'],
-    ['Pass until my next turn', 'MyTurn'],
+    ['Pass until my turn', 'MyTurnThrough'],
   ] satisfies [string, YieldUntil][])('"%s" asks for the yield until %s', async (name, until) => {
     const { trigger, yieldUntil, answer, user } = renderControls()
     await user.click(trigger())
@@ -438,9 +438,9 @@ describe('the menu', () => {
       'aria-description',
       expect.stringContaining('on the stack now has resolved'),
     )
-    expect(await screen.findByRole('menuitem', { name: 'Pass until my next turn' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitem', { name: 'Pass until my turn' })).toHaveAttribute(
       'aria-description',
-      expect.stringContaining('until your next turn begins'),
+      expect.stringContaining('only asks when you have a real choice'),
     )
   })
 
@@ -451,7 +451,7 @@ describe('the menu', () => {
     await screen.findByRole('menu')
     await user.keyboard('{ArrowDown}{Enter}')
     await waitFor(() => expect(yieldUntil).toHaveBeenCalledTimes(1))
-    expect(['Resolve', 'MyTurn']).toContain(yieldUntil.mock.calls[0]?.[0])
+    expect(['Resolve', 'MyTurnThrough']).toContain(yieldUntil.mock.calls[0]?.[0])
   })
 
   it('asks for nothing when it is dismissed, and gives focus back to the trigger', async () => {

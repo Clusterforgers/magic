@@ -7,6 +7,7 @@ import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './e
 import { branchLine, countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
+import { payingEvents } from './logPaying'
 import { foldRepeats } from './logRepeats'
 import { sinceLastTurn } from './sinceTurn'
 import { STEP_LABEL } from './turnText'
@@ -63,7 +64,7 @@ export interface FoldOptions {
 /**
  * The lines of a log: one sentence for every event, except that a seat receiving priority says nothing and the passes
  * of a round of priority are one line naming the seats ("All pass", or "Bo and Cy pass" when an action cut the round
- * short). A round in which everybody passed with nothing to resolve (a step that went by) is left out, since the next
+ * short). What only paid for a play is left out (`payingEvents`). A round in which everybody passed with nothing to resolve (a step that went by) is left out, since the next
  * step says it; so is a round that has no event after it yet, which waits for that event to say what it was.
  */
 export function foldLog(log: readonly LogEntry[], given: EventNames, options: FoldOptions): FoldedLine[] {
@@ -100,6 +101,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     log.map((entry) => entry.event),
     options.players ?? [],
   )
+  const paying = payingEvents(log)
   const contexts = eventContexts(log.map((entry) => entry.event))
   // The events after a manual action that its sentence already tells.
   let told = 0
@@ -133,6 +135,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       told -= 1
       return
     }
+    if (paying.has(index)) return
     const view = 'Public' in event ? event.Public : null
     if (view !== null && typeof view !== 'string' && 'PriorityGranted' in view) return
     // The cast line before it says how the spell was paid.

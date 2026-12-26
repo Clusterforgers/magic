@@ -96,6 +96,10 @@ describe('since your last turn', () => {
     expect(summary([turn(1, 0), cast(0, 1), turn(2, 1)])).toEqual([])
   })
 
+  it('stays away in an extra turn that nobody came between', () => {
+    expect(summary([turn(1, 0), turn(2, 1), turn(5, 0), cast(0, 1), turn(6, 0)])).toEqual([])
+  })
+
   it('tells what is left of a log that no longer reaches back', () => {
     expect(summary([cast(1, 1), turn(4, 3), turn(5, 0)], 0, 300)).toEqual([HEAD, 'Bo: cast Shock'])
   })

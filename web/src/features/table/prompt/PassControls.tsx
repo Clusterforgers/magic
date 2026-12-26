@@ -53,7 +53,7 @@ const END_TURN = anchor('pass.end-turn')
  * The ways to pass priority, for a Priority prompt: a primary button that passes once and says what that does now
  * ("Next: Combat", "Resolve Lightning Bolt", "Continue"), "End turn" beside it to pass until the turn ends, and a small
  * menu with "Resolve all", "Always yield to <ability>" (over an ability every player can read) and "Pass until my
- * next turn". Over a stack of two or more objects "Resolve all" (MTG Arena's) stands beside the primary button instead,
+ * turn", which no spell of an opponent interrupts. Over a stack of two or more objects "Resolve all" (MTG Arena's) stands beside the primary button instead,
  * off a phone, and "End turn" moves into the menu, so the dock keeps five controls; Space and Enter keep their meaning.
  * Resolve and End turn are never one button: in the last window of the viewer's turn the primary button is not drawn and "End turn" alone moves on, so a Resolve pressed twice never ends the turn. The
  * yields are the server's: it passes for the seat and says so, and the prompt goes with its first pass. With nothing
@@ -170,11 +170,11 @@ export function PassControls({ canPass }: { canPass: boolean }) {
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem
-              data-yield="MyTurn"
-              aria-description={YIELD_WORDS.MyTurn.description}
-              onClick={() => yieldTo('MyTurn')}
+              data-yield="MyTurnThrough"
+              aria-description={YIELD_WORDS.MyTurnThrough.description}
+              onClick={() => yieldTo('MyTurnThrough')}
             >
-              {YIELD_WORDS.MyTurn.action}
+              {YIELD_WORDS.MyTurnThrough.action}
             </DropdownMenuItem>
             <p
               data-slot="key-legend"

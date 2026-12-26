@@ -33,7 +33,7 @@ function namesOf(ids: readonly ObjectId[], names: EventNames): string {
 /**
  * The summary for the turn of `viewer` that begins at `at` in `log`: what each other seat cast and attacked the viewer
  * with, who is out, and what the viewer lost, since the viewer's turn before it. It tells public events only. Empty
- * before the viewer's second turn, unless the log no longer reaches back to the first.
+ * before the viewer's second turn, unless the log no longer reaches back to the first, and in an extra turn.
  */
 export function sinceLastTurn(
   log: readonly LogEntry[],
@@ -53,6 +53,7 @@ export function sinceLastTurn(
     seats.set(seat, known)
     return known
   }
+  let between = false
   let life = 0
   const lost: ObjectId[] = []
   // The viewer's own turn is no news: the summary starts with the turn after it.
@@ -60,7 +61,10 @@ export function sinceLastTurn(
   for (const entry of log.slice(Math.max(from + 1, 0), at)) {
     const event = told(entry)
     if (event === null) continue
-    if ('TurnBegan' in event) mine = false
+    if ('TurnBegan' in event) {
+      mine = false
+      between = true
+    }
     if (mine) continue
     if ('SpellCast' in event && event.SpellCast.player !== viewer)
       deedsOf(event.SpellCast.player).cast.push(event.SpellCast.object)
@@ -94,5 +98,5 @@ export function sinceLastTurn(
     ...(lost.length === 0 ? [] : [`lost ${namesOf(lost, names)}`]),
   ]
   if (own.length > 0) lines.push(`You: ${own.join('; ')}`)
-  return lines.length === 0 ? ['No spells, and nobody attacked you'] : lines
+  return lines.length === 0 && between ? ['No spells, and nobody attacked you'] : lines
 }
