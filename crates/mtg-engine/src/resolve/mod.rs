@@ -86,6 +86,8 @@ pub(crate) const W6C_PAID_X: &str = "~x:";
 
 /// The prefix of a bound name in a finished step that keeps a number (`~let:<number>:<name>`) for `Amount::Bound` instead.
 pub(crate) const LET: &str = "~let:";
+/// What follows a bound name in the kept number of how many objects the step that bound it moved.
+pub(crate) const MOVED: &str = "~moved";
 /// The bound name a delayed trigger keeps the objects its creating ability called `Triggering` under (CR 603.7c).
 pub(crate) const CARRIED_TRIGGERING: &str = "?triggering";
 /// The bound name a move onto the battlefield keeps the permanents it put there under, once a name that named their

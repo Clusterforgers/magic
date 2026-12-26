@@ -2313,7 +2313,9 @@ impl<'a> Scope<'a> {
 
     /// The objects the reference named that have moved once since and are now in `zone`: the card they became (CR 400.7).
     /// A permanent a move of this resolution put there under a name that follows it counts as it is, and a merged permanent
-    /// became each of its cards (CR 729.3). An object that moved twice, moved to another zone or is gone is nobody.
+    /// became each of its cards (CR 729.3). What a step of this resolution discarded, sacrificed, milled or moved under a
+    /// name is named as the card it became, so it has arrived where that step put it. An object that moved twice, moved to
+    /// another zone or is gone is nobody.
     fn arrived(&self, of: &Ref, zone: ZoneKind) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
         // A name a move of this resolution renewed already names the permanent that arrived.
@@ -2328,11 +2330,13 @@ impl<'a> Scope<'a> {
                 })
             })
         };
+        let named_as_moved = matches!(of, Ref::Bound(name) if self.named_by_its_move(name));
         for named in self.objects(of)? {
             if let Some(now) = self.state.object(named.id).filter(|now| {
                 (now.counter() == named.counter + 1
                     || (now.counter() == named.counter
-                        && (moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))
+                        && (named_as_moved
+                            || moved_on.is_some_and(|kept| kept.contains(&Target::Object(named)))
                             || seen_there(named))))
                     && now.kind() != ObjectKind::Ability
                     && zone_kind(now.zone()) == zone
@@ -3938,6 +3942,17 @@ impl<'a> Scope<'a> {
         }
         let ability = object.ability()?;
         Some((ability.source(), ability.origin(), ability.index()))
+    }
+
+    /// Whether a step of the resolution moved the objects of the name: it names them as the cards they became, and keeps how
+    /// many it moved beside it.
+    fn named_by_its_move(&self, name: &str) -> bool {
+        self.own_run().is_some_and(|resolving| {
+            resolving
+                .lets
+                .iter()
+                .any(|(kept, _)| kept.strip_suffix(crate::resolve::MOVED) == Some(name))
+        })
     }
 
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
