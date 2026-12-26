@@ -34,7 +34,7 @@ fn board(rng: &mut GameRng, side: usize, most: u64) -> Vec<PresetPermanent> {
         &[Keyword::Shadow],
         &[Keyword::Skulk],
     ];
-    (0..1 + rng.below(most))
+    (0..=rng.below(most))
         .map(|at| {
             let (power, toughness) = (1 + rng.below(5), 1 + rng.below(5));
             ready(keyworded(

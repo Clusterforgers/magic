@@ -102,6 +102,74 @@ fn worth(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> Option<f
 
 type Tally = BTreeMap<&'static str, (u64, u64, f64, f64)>;
 
+/// The differences met in the game `seed`, and how many declarations were asked.
+fn watched(mode: &str, seed: u64, worlds: u64, only: Option<f64>) -> (Tally, u64) {
+    let setup = match mode {
+        "duel" => {
+            let decks = Duel::ALL;
+            let at = seed as usize;
+            let pair = [
+                decks[at % decks.len()],
+                decks[at / decks.len() % decks.len()],
+            ];
+            duel_setup(&pair, seed, mtg_core::house::HouseRules::default()).unwrap()
+        }
+        "cpod" => mtg_testkit::commander_fuzz_setup(4, seed).unwrap(),
+        _ => table(Mode::Pod, seed).unwrap(),
+    };
+    let mut engine = Engine::new(setup).unwrap();
+    let mut brains: Vec<_> = (0..engine.state().players().len())
+        .map(|s| brain(Level::Normal, seed, PlayerId::from_index(s), false))
+        .collect();
+    let mut tally = Tally::new();
+    let mut asked = 0;
+    for _ in 0..12_000 {
+        let Some(decision) = engine.decision().cloned() else {
+            break;
+        };
+        let seat = decision.player;
+        let answer = with_knobs(before(), || {
+            brains[seat.index()].choose(&decision, Some(&engine))
+        });
+        if matters(&decision) {
+            asked += 1;
+            let mut knobs = Knobs::TUNED;
+            if let Some(rule) = only {
+                knobs.only = rule;
+            }
+            let mut other = brain(Level::Normal, seed, seat, false);
+            let new = with_knobs(knobs, || other.choose(&decision, Some(&engine)));
+            if new != answer {
+                let entry = tally.entry(kind(&engine, seat, &answer, &new));
+                let entry = entry.or_default();
+                entry.0 += 1;
+                let mut gain = 0.0;
+                let mut played = 0.0;
+                for world in 0..worlds {
+                    let key = seed ^ (world + 1).wrapping_mul(0x9E37_79B9);
+                    let pair = with_knobs(before(), || {
+                        worth(&engine, seat, &new, key).zip(worth(&engine, seat, &answer, key))
+                    });
+                    if let Some((a, b)) = pair {
+                        gain += a - b;
+                        played += 1.0;
+                    }
+                }
+                if played > 0.0 {
+                    let mean = gain / played;
+                    entry.1 += 1;
+                    entry.2 += mean;
+                    entry.3 += mean * mean;
+                }
+            }
+        }
+        if apply_answer(&mut engine, &decision, answer).is_err() {
+            break;
+        }
+    }
+    (tally, asked)
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().cloned().unwrap_or_else(|| "pod".into());
@@ -120,70 +188,11 @@ fn main() {
                         break;
                     }
                     let seed = first + game;
-                    let setup = match mode.as_str() {
-                        "duel" => {
-                            let decks = Duel::ALL;
-                            let at = seed as usize;
-                            let pair = [
-                                decks[at % decks.len()],
-                                decks[at / decks.len() % decks.len()],
-                            ];
-                            duel_setup(&pair, seed, mtg_core::house::HouseRules::default()).unwrap()
-                        }
-                        "cpod" => mtg_testkit::commander_fuzz_setup(4, seed).unwrap(),
-                        _ => table(Mode::Pod, seed).unwrap(),
+                    let played = std::panic::catch_unwind(|| watched(&mode, seed, worlds, only));
+                    let Ok((tally, asked)) = played else {
+                        println!("game {seed} panicked");
+                        continue;
                     };
-                    let mut engine = Engine::new(setup).unwrap();
-                    let mut brains: Vec<_> = (0..engine.state().players().len())
-                        .map(|s| brain(Level::Normal, seed, PlayerId::from_index(s), false))
-                        .collect();
-                    let mut tally = Tally::new();
-                    let mut asked = 0;
-                    for _ in 0..12_000 {
-                        let Some(decision) = engine.decision().cloned() else {
-                            break;
-                        };
-                        let seat = decision.player;
-                        let answer = with_knobs(before(), || {
-                            brains[seat.index()].choose(&decision, Some(&engine))
-                        });
-                        if matters(&decision) {
-                            asked += 1;
-                            let mut knobs = Knobs::TUNED;
-                            if let Some(rule) = only {
-                                knobs.only = rule;
-                            }
-                            let mut other = brain(Level::Normal, seed, seat, false);
-                            let new = with_knobs(knobs, || other.choose(&decision, Some(&engine)));
-                            if new != answer {
-                                let entry = tally.entry(kind(&engine, seat, &answer, &new));
-                                let entry = entry.or_default();
-                                entry.0 += 1;
-                                let mut gain = 0.0;
-                                let mut played = 0.0;
-                                for world in 0..worlds {
-                                    let key = seed ^ (world + 1).wrapping_mul(0x9E37_79B9);
-                                    let pair = with_knobs(before(), || {
-                                        worth(&engine, seat, &new, key)
-                                            .zip(worth(&engine, seat, &answer, key))
-                                    });
-                                    if let Some((a, b)) = pair {
-                                        gain += a - b;
-                                        played += 1.0;
-                                    }
-                                }
-                                if played > 0.0 {
-                                    let mean = gain / played;
-                                    entry.1 += 1;
-                                    entry.2 += mean;
-                                    entry.3 += mean * mean;
-                                }
-                            }
-                        }
-                        if apply_answer(&mut engine, &decision, answer).is_err() {
-                            break;
-                        }
-                    }
                     let mut all = all.lock().unwrap();
                     all.1 += asked;
                     for (kind, (n, m, sum, squares)) in tally {
