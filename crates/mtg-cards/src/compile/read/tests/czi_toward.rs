@@ -10,7 +10,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap",{"ExileFromGraveyard":{"filter":[{"Type":"Creature"}]}}],"timing":"Sorcery","effects":[{"CreateToken":{"token":{"CopyOf":{"of":"Paid","except":[{"SetPT":{"power":0,"toughness":0}},{"AddSubtype":"Construct"},{"AddType":"Artifact"},{"GrantAbility":{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":{"Count":[{"Subtype":"Construct"},{"ControlledBy":"You"}]},"toughness":{"Count":[{"Subtype":"Construct"},{"ControlledBy":"You"}]}}}]}}}]}},"as":"token"}},{"Continuous":{"affected":{"Bound":"token"},"mods":[{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]}}"#,
     "{1}, {T}, Exile a creature card from your graveyard: Create a token that's a copy of the exiled card, except it's a 0/0 Construct artifact in addition to its other types and it has \"This token gets +1/+1 for each Construct you control.\" It gains haste until end of turn. Activate only as a sorcery.",
     &[("It gains haste", "This artifact gains haste"), ("It gains haste until end of turn.", "It has haste."), ("the exiled card, except", "this creature, except"), ("Construct you control", "artifact you control"), ("until end of turn", "until your next turn")],
-    &[(r#""affected":{"Bound":"token"}"#, r#""affected":"This""#), (r#""UntilEndOfTurn""#, r#""Forever""#), (r#""timing":"Sorcery","#, r#""#), (r#""AddKeyword":"Haste""#, r#""AddKeyword":"Flying""#)],
+    &[(r#""affected":{"Bound":"token"}"#, r#""affected":"This""#), (r#""UntilEndOfTurn""#, r#""Forever""#), (r#""timing":"Sorcery","#, r""), (r#""AddKeyword":"Haste""#, r#""AddKeyword":"Flying""#)],
 )]
 #[case::the_copy_is_sacrificed(
     r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}},"effects":[{"Pay":{"cost":[{"PayEnergy":3}],"paid":[{"Reflexive":{"targets":[{"what":{"Object":[{"ControlledBy":"You"}]}}],"effects":[{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0},"except":[{"SetPT":{"power":5,"toughness":5}},{"AddType":"Artifact"},{"AddType":"Creature"},{"AddKeyword":"Haste"}]}},"as":"copy"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrifice":{"filter":[{"Is":{"Bound":"copy"}}],"count":{"Count":[{"Is":{"Bound":"copy"}}]}}}]}}]}}]}}]}}"#,
@@ -22,13 +22,13 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Activated":{"cost":[{"Mana":"{3}{W}{U}{B}{R}{G}"},"SacrificeSelf"],"timing":"Sorcery","effects":[{"CreateToken":{"token":{"Custom":{"name":"Reliquary Dragon","colors":["White","Blue","Black","Red","Green"],"types":["Creature"],"subtypes":["Dragon"],"power":4,"toughness":4,"abilities":[{"Keyword":"Flying"},{"Keyword":"Lifelink"},{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}}}}]}}"#,
     "{3}{W}{U}{B}{R}{G}, Sacrifice this artifact: Create a 4/4 Dragon creature token named Reliquary Dragon that's all colors. It has flying, lifelink, and \"When this token enters, it deals 3 damage to any target.\" Activate only as a sorcery.",
     &[(" Activate only as a sorcery.", ""), ("only as a sorcery", "only as an instant"), ("Activate only as a sorcery", "Activate only during your turn"), ("Activate only as", "Activate no more than once each turn and only as")],
-    &[(r#""timing":"Sorcery","#, r#""#), (r#""Lifelink""#, r#""Vigilance""#)],
+    &[(r#""timing":"Sorcery","#, r""), (r#""Lifelink""#, r#""Vigilance""#)],
 )]
 #[case::a_condition_after_a_quote(
     r#"{"Activated":{"cost":[{"Mana":"{4}"},"Tap"],"condition":{"All":["YourTurn",{"Step":"Upkeep"}]},"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":{"Other":"matrix"}}},{"Continuous":{"affected":{"Target":0},"mods":[{"GrantAbility":{"Activated":{"cost":[{"RemoveCounters":{"counter":{"Other":"matrix"}}}],"effects":[{"Regenerate":{"what":"This"}}]}}}],"duration":"Forever"}}]}}"#,
     "{4}, {T}: Put a matrix counter on target creature and that creature gains \"Remove a matrix counter from this creature: Regenerate this creature.\" Activate only during your upkeep.",
     &[("your upkeep", "your turn"), ("your upkeep", "an opponent's upkeep"), (" Activate only during your upkeep.", ""), ("Activate only during", "Activate during")],
-    &[(r#"{"Step":"Upkeep"}"#, r#"{"Step":"End"}"#), (r#""YourTurn","#, r#""#), (r#""condition":{"All":["YourTurn",{"Step":"Upkeep"}]},"#, r#""#)],
+    &[(r#"{"Step":"Upkeep"}"#, r#"{"Step":"End"}"#), (r#""YourTurn","#, r""), (r#""condition":{"All":["YourTurn",{"Step":"Upkeep"}]},"#, r"")],
 )]
 #[case::the_creature_you_control(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}},{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"effects":[{"If":{"condition":{"Compare":{"left":{"CardTypes":[{"In":"Graveyard"},{"OwnedBy":"You"}]},"op":"Ge","right":4}},"then":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":2}}]}},{"DealDamage":{"source":{"Target":0},"to":{"Target":1},"amount":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#,
@@ -46,7 +46,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Spell":{"targets":[{"what":{"Object":["Spell",{"In":"Stack"},{"Not":{"Type":"Creature"}}]}},{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"ExchangeControl":{"what":[{"Target":0},{"Target":1}],"duration":"Forever"}},{"ChangeTargets":{"what":{"Target":0},"to":"Choose","r115_who":{"ControllerOf":{"Target":0}}}}]}}"#,
     "Exchange control of target noncreature spell and target creature. Then the spell's controller may choose new targets for it.",
     &[("the spell's controller", "the creature's controller"), ("the spell's controller", "you"), ("may choose", "chooses"), ("the spell's controller", "the spell's owner"), ("new targets for it", "a new target for it")],
-    &[(r#""r115_who":{"ControllerOf":{"Target":0}}"#, r#""r115_who":{"ControllerOf":{"Target":1}}"#), (r#","r115_who":{"ControllerOf":{"Target":0}}"#, r#""#)],
+    &[(r#""r115_who":{"ControllerOf":{"Target":0}}"#, r#""r115_who":{"ControllerOf":{"Target":1}}"#), (r#","r115_who":{"ControllerOf":{"Target":0}}"#, r"")],
 )]
 #[case::tapped_and_stay_so(
     r#"{"Spell":{"effects":[{"Shield":{"when":{"Damage":{"combat":true}},"by":"Prevent","duration":"UntilEndOfTurn"}},{"If":{"condition":{"Compare":{"left":{"Life":"You"},"op":"Le","right":5}},"then":[{"Tap":{"what":{"Each":[{"Type":"Creature"},"Attacking"]}}},{"Continuous":{"affected":{"Each":[{"Type":"Creature"},"Attacking"]},"mods":["DoesntUntap"],"duration":"NextUntapStep"}}]}}]}}"#,

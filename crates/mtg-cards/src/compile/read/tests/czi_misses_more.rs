@@ -10,13 +10,13 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Spell":{"effects":[{"Untap":{"what":{"Each":[{"Type":"Creature"},{"Color":"White"},{"ControlledBy":"You"}]}}},{"DelayedTrigger":{"when":{"Blocks":{"what":[]}},"once":false,"this_turn":true,"effects":[{"Continuous":{"affected":"Dealer","mods":[{"ModifyPT":{"power":0,"toughness":1}}],"duration":"UntilEndOfTurn"}}]}}]}}"#,
     "Untap all white creatures you control.\nWhenever a creature blocks this turn, it gets +0/+1 until end of turn.",
     &[("a creature blocks", "a creature attacks"), ("a creature blocks", "a creature you control blocks"), ("Whenever", "When"), (" this turn, it", ", it"), ("+0/+1", "+1/+0")],
-    &[(r#""once":false,"#, r#""#), (r#""Blocks":{"what":[]}"#, r#""Attacks":{"what":[]}"#), (r#""affected":"Dealer""#, r#""affected":"Triggering""#), (r#""toughness":1"#, r#""toughness":2"#)],
+    &[(r#""once":false,"#, r""), (r#""Blocks":{"what":[]}"#, r#""Attacks":{"what":[]}"#), (r#""affected":"Dealer""#, r#""affected":"Triggering""#), (r#""toughness":1"#, r#""toughness":2"#)],
 )]
 #[case::the_creature_exiled_this_way(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Exile":{"what":{"Target":0}}},{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},"Commander"]},"as":"card"}},{"PutCounters":{"on":{"Bound":"card"},"counter":"+1/+1","count":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#,
     "Exile target creature. Put X +1/+1 counters on a commander creature you control, where X is the power of the creature exiled this way.",
     &[("the power", "the toughness"), ("the creature exiled this way", "the creature destroyed this way"), ("commander creature", "creature"), ("the creature exiled this way", "this creature"), ("+1/+1", "-1/-1")],
-    &[(r#""stat":"Power""#, r#""stat":"Toughness""#), (r#""of":{"Target":0},"stat""#, r#""of":{"Bound":"card"},"stat""#), (r#","Commander""#, r#""#)],
+    &[(r#""stat":"Power""#, r#""stat":"Toughness""#), (r#""of":{"Target":0},"stat""#, r#""of":{"Bound":"card"},"stat""#), (r#","Commander""#, r"")],
 )]
 #[case::exiled_with_a_counter(
     r#"{"Loyalty":{"cost":{"Plus":1},"effects":[{"LookAtTop":{"count":2,"as":"top"}},{"Reveal":{"what":{"Bound":"top"}}},{"Choose":{"who":"Opponents","from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}}]},"as":"chosen","rest_as":"rest"}},{"Move":{"what":{"Bound":"chosen"},"to":"Hand"}},{"Exile":{"what":{"Bound":"rest"},"as":"exiled"}},{"PutCounters":{"on":{"Bound":"exiled"},"counter":{"Other":"silver"}}}]}}"#,
@@ -40,7 +40,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"AddMana":{"who":"Triggering","mana":{"Fixed":["Green","Green","Green"]},"lasts":"Turn"}}]}}"#,
     "At the beginning of each player's upkeep, that player adds {G}{G}{G}. Until end of turn, they don't lose this mana as steps and phases end.",
     &[("they don't lose", "you don't lose"), ("{G}{G}{G}", "{G}{G}"), ("that player adds", "you add"), ("Until end of turn, they", "They"), ("don't lose", "lose")],
-    &[(r#","lasts":"Turn""#, r#""#), (r#""who":"Triggering""#, r#""who":"You""#), (r#""Green","Green","Green""#, r#""Green","Green","Red""#)],
+    &[(r#","lasts":"Turn""#, r""), (r#""who":"Triggering""#, r#""who":"You""#), (r#""Green","Green","Green""#, r#""Green","Green","Red""#)],
 )]
 #[case::each_who_can_t(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"RepeatEach":{"over":"Opponents","as":"player","effects":[{"Sacrifice":{"who":{"Bound":"player"},"filter":[{"AnyOf":[{"Type":"Creature"},{"Subtype":"Vehicle"}]}]}},{"If":{"condition":{"Not":"Performed"},"then":[{"Discard":{"who":{"Bound":"player"}}}]}}]}}]}}"#,
@@ -58,19 +58,19 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"flash":true}},"condition":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"op":"Eq","right":0}}}}"#,
     "You may cast the first creature spell you cast each turn as though it had flash.",
     &[("the first creature", "the second creature"), ("creature spell", "artifact spell"), ("each turn", "each of your turns"), ("the first creature spell you cast each turn", "creature spells"), ("it had flash", "it had haste")],
-    &[(r#""right":0"#, r#""right":1"#), (r#"{"ControlledBy":"You"}"#, r#"{"ControlledBy":"Opponents"}"#), (r#","flash":true"#, r#""#)],
+    &[(r#""right":0"#, r#""right":1"#), (r#"{"ControlledBy":"You"}"#, r#"{"ControlledBy":"Opponents"}"#), (r#","flash":true"#, r"")],
 )]
 #[case::while_it_stays_tapped(
     r#"{"Activated":{"cost":[{"Mana":"{1}{U}"},"Tap"],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Artifact"},"Other",{"Not":"Token"},{"ControlledBy":"You"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":4,"toughness":4}},{"AddType":"Artifact"},{"AddType":"Creature"}],"duration":"WhileSourceTapped"}}]}}"#,
     "{1}{U}, {T}: Another target nontoken artifact you control becomes a 4/4 artifact creature for as long as this artifact remains tapped. Activate only as a sorcery.",
     &[("remains tapped", "remains on the battlefield"), ("for as long as this artifact remains tapped", "until end of turn"), ("4/4", "4/3"), ("artifact creature for", "creature for"), ("Another target", "Target")],
-    &[(r#""WhileSourceTapped""#, r#""Forever""#), (r#""toughness":4"#, r#""toughness":3"#), (r#",{"AddType":"Creature"}"#, r#""#)],
+    &[(r#""WhileSourceTapped""#, r#""Forever""#), (r#""toughness":4"#, r#""toughness":3"#), (r#",{"AddType":"Creature"}"#, r"")],
 )]
 #[case::the_copy_gains(
     r#"{"Spell":{"targets":[{"what":{"Object":["Spell",{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"CopySpell":{"what":{"Target":0},"except":[{"AddKeyword":"Haste"},{"GrantAbility":{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"ActivePlayer"}},"effects":[{"Sacrifice":{"filter":["This","Token"]}}]}}}]}}]}}"#,
     "Copy target creature spell you control. The copy gains haste and \"At the beginning of the end step, sacrifice this token.\"",
     &[("The copy gains haste", "The copy gains flying"), ("gains haste and", "gains"), ("The copy gains", "That spell gains"), ("sacrifice this token", "exile this token"), ("Copy target", "Counter target")],
-    &[(r#"{"AddKeyword":"Haste"},"#, r#""#), (r#""step":"End""#, r#""step":"Upkeep""#), (r#""Haste""#, r#""Flying""#)],
+    &[(r#"{"AddKeyword":"Haste"},"#, r""), (r#""step":"End""#, r#""step":"Upkeep""#), (r#""Haste""#, r#""Flying""#)],
 )]
 #[case::not_cast_this_way(
     r#"{"Spell":{"effects":[{"ExileTop":{"count":6,"as":"exiled"}},{"P160CastWithin":{"from":{"Each":[{"Is":{"Bound":"exiled"}},{"OwnedBy":"You"},{"In":"Exile"}]},"most":2,"spell":[{"Type":"Sorcery"},{"Compare":{"stat":"ManaValue","op":"Le","to":3}}],"free":true}},{"Move":{"what":{"Each":[{"Is":{"Bound":"exiled"}},{"In":"Exile"}]},"to":{"Library":{"place":"Bottom","order":"Random"}}}}]}}"#,
@@ -88,7 +88,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Triggered":{"when":{"Attacks":{"what":[{"Type":"Creature"},{"HasAttached":[{"Subtype":"Equipment"}]},{"ControlledBy":"You"}]}},"effects":[{"ExileTop":{"as":"exiled"}},{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"exiled"},"play":true}},"duration":"UntilEndOfTurn"}},{"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Equipment"}],"from":"Exile","free":true,"only":{"Bound":"exiled"}}},"duration":"UntilEndOfTurn"}}]}}"#,
     "Whenever an equipped creature you control attacks, exile the top card of your library. You may play that card this turn. You may cast Equipment spells this way without paying their mana costs.",
     &[("Equipment spells", "Aura spells"), (" this way", ""), ("spells this way without paying their mana costs", "spells this way"), ("You may cast Equipment", "Cast Equipment")],
-    &[(r#""free":true,"#, r#""#), (r#""what":[{"Subtype":"Equipment"}]"#, r#""what":[{"Subtype":"Aura"}]"#), (r#""free":true,"only":{"Bound":"exiled"}"#, r#""free":true"#)],
+    &[(r#""free":true,"#, r""), (r#""what":[{"Subtype":"Equipment"}]"#, r#""what":[{"Subtype":"Aura"}]"#), (r#""free":true,"only":{"Bound":"exiled"}"#, r#""free":true"#)],
 )]
 #[case::total_of_the_crafted_with(
     r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Total":{"of":[{"Is":"R6702CraftedWith"},{"In":"Exile"}],"stat":"Power"}},"toughness":4}}],"defining":true}}"#,
@@ -106,7 +106,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Draw":{}},{"Discard":{"as":"discarded"}},{"Move":{"what":{"Each":[{"Type":"Land"},{"Is":{"Bound":"discarded"}},{"In":"Graveyard"}]},"to":{"Battlefield":{"tapped":true}}}}]}}"#,
     "When this creature enters, draw a card, then discard a card. If you discard a land card this way, put it from your graveyard onto the battlefield tapped.",
     &[(" tapped", ""), ("a land card this way", "a creature card this way"), (" this way", ""), ("from your graveyard", "from your hand"), ("onto the battlefield tapped", "into your hand"), ("If you", "When you")],
-    &[(r#""tapped":true"#, r#""#), (r#"{"In":"Graveyard"}"#, r#"{"In":"Hand"}"#), (r#"{"Type":"Land"}"#, r#"{"Type":"Creature"}"#)],
+    &[(r#""tapped":true"#, r""), (r#"{"In":"Graveyard"}"#, r#"{"In":"Hand"}"#), (r#"{"Type":"Land"}"#, r#"{"Type":"Creature"}"#)],
 )]
 #[case::triple_both(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":{"Times":{"by":2,"of":{"Stat":{"of":{"Target":0},"stat":"Power"}}}},"toughness":{"Times":{"by":2,"of":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
@@ -118,13 +118,13 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":"Opponent"}],"effects":[{"Reveal":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Hand"}]}}},{"CastFromZone":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Hand"}]},"free":true,"spell":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}}]}}"#,
     "When this creature enters, target opponent reveals their hand. You may cast an instant or sorcery spell from among those cards without paying its mana cost.",
     &[("You may cast", "Cast"), (" without paying its mana cost", ""), ("an instant or sorcery", "a creature"), ("those cards", "the exiled cards"), ("target opponent", "target player")],
-    &[(r#""free":true,"#, r#""#), (r#""free":true"#, r#""free":false"#), (r#"{"Type":"Sorcery"}"#, r#"{"Type":"Artifact"}"#), (r#""CastFromZone":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Hand"}]}"#, r#""CastFromZone":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Graveyard"}]}"#)],
+    &[(r#""free":true,"#, r""), (r#""free":true"#, r#""free":false"#), (r#"{"Type":"Sorcery"}"#, r#"{"Type":"Artifact"}"#), (r#""CastFromZone":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Hand"}]}"#, r#""CastFromZone":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Graveyard"}]}"#)],
 )]
 #[case::another_nonland_or_a_card(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"-1/-1","count":3}},{"OneOf":{"who":{"ControllerOf":{"Target":0}},"options":[[{"Pay":{"who":{"ControllerOf":{"Target":0}},"cost":[{"Sacrifice":{"filter":[{"Not":{"Is":{"Target":0}}},{"Not":{"Type":"Land"}}]}}],"unpaid":[{"LoseLife":{"who":{"ControllerOf":{"Target":0}},"amount":3}}]}}],[{"Pay":{"who":{"ControllerOf":{"Target":0}},"cost":[{"Discard":{}}],"unpaid":[{"LoseLife":{"who":{"ControllerOf":{"Target":0}},"amount":3}}]}}]]}}]}}"#,
     "Put three -1/-1 counters on target creature. Its controller loses 3 life unless they sacrifice another nonland permanent of their choice or discard a card.",
     &[("another nonland", "a nonland"), ("nonland permanent", "permanent"), (" or discard a card", ""), ("loses 3 life", "loses 2 life"), ("unless", "if"), ("Its controller", "Target opponent"), ("discard a card", "discard two cards")],
-    &[(r#"{"Not":{"Is":{"Target":0}}},"#, r#""#), (r#"{"Discard":{}}"#, r#"{"Discard":{"count":2}}"#), (r#""amount":3}}]}}],"#, r#""amount":2}}]}}],"#), (r#",{"Not":{"Type":"Land"}}"#, r#""#)],
+    &[(r#"{"Not":{"Is":{"Target":0}}},"#, r""), (r#"{"Discard":{}}"#, r#"{"Discard":{"count":2}}"#), (r#""amount":3}}]}}],"#, r#""amount":2}}]}}],"#), (r#",{"Not":{"Type":"Land"}}"#, r"")],
 )]
 fn near_misses_are_refused(
     #[case] data: &str,

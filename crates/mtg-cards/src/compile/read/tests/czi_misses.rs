@@ -10,7 +10,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Exile":{"what":{"Each":[{"Type":"Creature"},"Attacking",{"ControlledBy":{"Target":0}}]},"as":"exiled"}},{"May":{"who":{"Target":0},"effects":[{"Search":{"who":{"Target":0},"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"count":{"min":0,"max":{"Bound":"exiled~moved"}},"as":"found2"}},{"Move":{"what":{"Bound":"found2"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{"who":{"Target":0}}}]}}]}}"#,
     "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle.",
     &[("That player may", "You may"), ("may search", "searches"), ("that many", "up to two"), ("basic land", "land"), ("battlefield tapped", "battlefield"), (", then shuffle", "")],
-    &[(r#""max":{"Bound":"exiled~moved"}"#, r#""max":2"#), (r#"{"tapped":true}"#, r#"{}"#), (r#""May":{"who":{"Target":0}"#, r#""May":{"who":"You""#), (r#",{"Shuffle":{"who":{"Target":0}}}"#, r#""#)],
+    &[(r#""max":{"Bound":"exiled~moved"}"#, r#""max":2"#), (r#"{"tapped":true}"#, r"{}"), (r#""May":{"who":{"Target":0}"#, r#""May":{"who":"You""#), (r#",{"Shuffle":{"who":{"Target":0}}}"#, r"")],
 )]
 #[case::search_and_exile(
     r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Search":{"of":{"Target":0},"filter":[],"count":{"min":0,"max":{"Count":[{"Subtype":"Swamp"},{"ControlledBy":"You"}]}},"as":"found"}},{"Exile":{"what":{"Bound":"found"}}},{"Shuffle":{"who":{"Target":0}}}]}}"#,
@@ -22,25 +22,25 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Activated":{"cost":[{"Mana":"{2}{U}"},"Tap"],"targets":[{"what":{"Object":["Spell",{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}}],"effects":[{"CopySpell":{"what":{"Target":0},"who":{"ControllerOf":{"Target":0}},"new_targets":true}}]}}"#,
     "{2}{U}, {T}: The controller of target instant or sorcery spell copies it. That player may choose new targets for the copy.",
     &[("The controller of target", "Target opponent copies"), ("That player may", "You may"), (" That player may choose new targets for the copy.", ""), ("copies it", "counters it")],
-    &[(r#","new_targets":true"#, r#""#), (r#""who":{"ControllerOf":{"Target":0}},"#, r#""#), (r#"{"Type":"Sorcery"}"#, r#"{"Type":"Creature"}"#)],
+    &[(r#","new_targets":true"#, r""), (r#""who":{"ControllerOf":{"Target":0}},"#, r""), (r#"{"Type":"Sorcery"}"#, r#"{"Type":"Creature"}"#)],
 )]
 #[case::free_while_exiled(
     r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"Shield":{"when":{"Countered":{"what":[{"Is":{"Target":0}},"Spell"]}},"by":{"MoveTo":"Exile"},"duration":"UntilEndOfTurn"}},{"Counter":{"what":{"Target":0},"as":"countered"}},{"Rule":{"rule":{"MayCast":{"from":"Exile","free":true,"only":{"Bound":"countered"},"play":true}},"duration":"Forever"}}]}}"#,
     "Counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard. You may play it without paying its mana cost for as long as it remains exiled.",
     &[("You may play", "You may cast"), (" without paying its mana cost", ""), (" for as long as it remains exiled", " this turn"), ("You may", "Its owner may")],
-    &[(r#""free":true,"#, r#""#), (r#","play":true"#, r#""#), (r#""Forever""#, r#""UntilEndOfTurn""#)],
+    &[(r#""free":true,"#, r""), (r#","play":true"#, r""), (r#""Forever""#, r#""UntilEndOfTurn""#)],
 )]
 #[case::a_creature_on_other_turns(
     r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":2,"toughness":3}},{"AddType":"Creature"},{"AddSubtype":"Gargoyle"},{"AddKeyword":"Flying"}],"condition":{"Not":"YourTurn"}}}"#,
     "During turns other than yours, this artifact is a 2/3 Gargoyle artifact creature with flying.",
     &[("During turns other than yours", "During your turn"), ("2/3", "3/2"), ("flying", "reach"), ("artifact creature", "creature"), (" with flying", "")],
-    &[(r#"{"Not":"YourTurn"}"#, r#""YourTurn""#), (r#""toughness":3"#, r#""toughness":2"#), (r#"{"AddType":"Creature"},"#, r#""#), (r#",{"AddKeyword":"Flying"}"#, r#""#)],
+    &[(r#"{"Not":"YourTurn"}"#, r#""YourTurn""#), (r#""toughness":3"#, r#""toughness":2"#), (r#"{"AddType":"Creature"},"#, r""), (r#",{"AddKeyword":"Flying"}"#, r"")],
 )]
 #[case::mana_of_their_color(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Choose":{"from":"EachPlayer","as":"player"}},{"AddMana":{"who":{"Bound":"player"},"mana":{"AnyColor":2}}}]}}"#,
     "When this creature enters, choose a player. That player adds two mana of any one color they choose.",
     &[("they choose", "you choose"), ("two mana", "three mana"), ("That player adds", "You add"), ("one color", "color")],
-    &[(r#"{"AnyColor":2}"#, r#"{"AnyColor":3}"#), (r#""who":{"Bound":"player"},"#, r#""#)],
+    &[(r#"{"AnyColor":2}"#, r#"{"AnyColor":3}"#), (r#""who":{"Bound":"player"},"#, r"")],
 )]
 #[case::returned_unless_paid(
     r#"{"Spell":{"effects":[{"RepeatEach":{"over":{"Each":[{"Subtype":"Spirit"}]},"as":"each","effects":[{"Pay":{"who":{"OwnerOf":{"Bound":"each"}},"cost":"{3}","unpaid":[{"Move":{"what":{"Bound":"each"},"to":"Hand"}}]}}]}}]}}"#,
@@ -70,7 +70,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Triggered":{"when":{"BecomesBlocked":{"what":[{"ControlledBy":"You"}]}},"effects":[{"May":{"effects":[{"Exile":{"what":"Triggering","as":"exiled"}},{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"exiled"},"play":true}},"duration":"UntilEndOfTurn"}}]}}]}}"#,
     "Whenever a creature you control becomes blocked, you may exile it. You may play that card from exile this turn.",
     &[("you may exile", "exile"), ("this turn", "until your next turn"), ("play that card", "cast that card"), ("from exile", "from your graveyard"), ("becomes blocked", "blocks")],
-    &[(r#""UntilEndOfTurn""#, r#""Forever""#), (r#","play":true"#, r#""#), (r#""May":{"#, r#""May":{"who":"Opponents","#)],
+    &[(r#""UntilEndOfTurn""#, r#""Forever""#), (r#","play":true"#, r""), (r#""May":{"#, r#""May":{"who":"Opponents","#)],
 )]
 #[case::draws_then_discards_as_many(
     r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Let":{"as":"cards","amount":{"Count":[{"In":"Hand"},{"OwnedBy":{"Target":0}}]}}},{"Draw":{"who":{"Target":0},"count":{"Bound":"cards"}}},{"Discard":{"who":{"Target":0},"count":{"Bound":"cards"}}}]}}"#,
@@ -82,19 +82,19 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":1,"toughness":-1}}],"duration":"UntilEndOfTurn"}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Is":{"Target":0}},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"this_turn":true,"effects":[{"Draw":{"count":2}}]}}]}}"#,
     "Target creature gets +1/-1 until end of turn. When it dies under your control this turn, draw two cards.",
     &[(" under your control", ""), ("under your control", "under an opponent's control"), ("dies", "leaves the battlefield"), (" this turn", ""), ("When it", "When this creature")],
-    &[(r#"{"ControlledBy":"You"}"#, r#"{"ControlledBy":"Opponents"}"#), (r#","to":"Graveyard""#, r#""#), (r#","this_turn":true"#, r#""#)],
+    &[(r#"{"ControlledBy":"You"}"#, r#"{"ControlledBy":"Opponents"}"#), (r#","to":"Graveyard""#, r""), (r#","this_turn":true"#, r"")],
 )]
 #[case::own_cards_exiled_with(
     r#"{"Activated":{"cost":["Tap"],"effects":[{"Rule":{"rule":{"MayCast":{"what":[{"ExiledWith":"This"},{"OwnedBy":"You"}],"from":"Exile","play":true}},"duration":"UntilEndOfTurn"}}]}}"#,
     "{T}: Until end of turn, you may play cards you own exiled with this artifact.",
     &[("cards you own", "cards"), ("play cards", "cast cards"), ("Until end of turn", "Until your next turn"), ("exiled with this artifact", "in exile"), ("you may play", "each player may play")],
-    &[(r#",{"OwnedBy":"You"}"#, r#""#), (r#""UntilEndOfTurn""#, r#""Forever""#), (r#","play":true"#, r#""#), (r#"{"ExiledWith":"This"},"#, r#""#)],
+    &[(r#",{"OwnedBy":"You"}"#, r""), (r#""UntilEndOfTurn""#, r#""Forever""#), (r#","play":true"#, r""), (r#"{"ExiledWith":"This"},"#, r"")],
 )]
 #[case::also_each_other_of_yours(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1"}},{"If":{"condition":{"CountOf":{"subject":"This","selector":[{"WasCast":{"from":"Graveyard"}}],"op":"Eq","right":1}},"then":[{"PutCounters":{"on":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},{"Not":{"Is":{"Target":0}}}]},"counter":"+1/+1"}}]}}]}}"#,
     "Put a +1/+1 counter on target creature you control. If this spell was cast from a graveyard, also put a +1/+1 counter on each other creature you control.",
     &[("each other creature", "each creature"), ("other creature you control", "other creature"), ("also put a", "also put two"), ("each other creature", "another creature"), ("from a graveyard", "from exile")],
-    &[(r#",{"Not":{"Is":{"Target":0}}}"#, r#""#), (r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}"#, r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}"#)],
+    &[(r#",{"Not":{"Is":{"Target":0}}}"#, r""), (r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}"#, r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}"#)],
 )]
 #[case::each_leaves_the_battlefield(
     r#"{"Activated":{"cost":["Tap"],"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},{"Compare":{"stat":"Toughness","op":"Le","to":2}}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":1,"toughness":1}},{"AddKeyword":"Flying"}],"duration":"UntilEndOfTurn"}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"this_turn":true,"effects":[{"Sacrifice":{"filter":[{"Is":{"Target":0}}]}}]}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Is":{"Target":0}}],"from":"Battlefield"}},"this_turn":true,"effects":[{"Sacrifice":{"filter":["This"]}}]}}]}}"#,
@@ -124,7 +124,7 @@ use super::czb_toward::{Swaps, refused};
     r#"{"Spell":{"targets":[{"what":"Opponent"}],"effects":[{"Reveal":{"what":{"Each":[{"OwnedBy":{"Target":0}},{"In":"Hand"}]}}},{"Discard":{"who":{"Target":0},"filter":[{"AnyOf":[{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"}]}],"by":"You","optional":true}}]}}"#,
     "Target opponent reveals their hand. You may choose a creature, enchantment, or planeswalker card from it. That player discards that card.",
     &[("You may choose", "You choose"), ("You may", "That player may"), ("discards that card", "exiles that card"), ("enchantment, ", ""), ("That player discards", "You discard")],
-    &[(r#","optional":true"#, r#""#), (r#","by":"You""#, r#""#), (r#"{"Type":"Planeswalker"}"#, r#"{"Type":"Artifact"}"#), (r#""Discard":{"who":{"Target":0}"#, r#""Discard":{"who":"You""#)],
+    &[(r#","optional":true"#, r""), (r#","by":"You""#, r""), (r#"{"Type":"Planeswalker"}"#, r#"{"Type":"Artifact"}"#), (r#""Discard":{"who":{"Target":0}"#, r#""Discard":{"who":"You""#)],
 )]
 #[case::become_copies_of_it(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":"Hand"}},{"May":{"effects":[{"BecomeCopy":{"what":{"Each":[{"Subtype":"Shapeshifter"},{"ControlledBy":"You"}]},"of":{"Target":0},"duration":"UntilEndOfTurn"}}]}}]}}"#,
