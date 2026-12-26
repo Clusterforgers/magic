@@ -169,10 +169,11 @@ fn every_attack_and_every_play_offered_is_compared(
     assert!(attacks > 0 && plays > 0, "{attacks} attacks, {plays} plays");
 }
 
-/// Two turns of the planeswalker kill seat 0, who needs many to kill its controller.
+/// The next turn of the planeswalker kills seat 0, who needs many to kill its controller: an attack on it a turn later
+/// (`Rule::Walkers`) is too late.
 #[rstest]
-#[case::one_attacker(1, 6, 2, 40)]
-#[case::two_attackers(2, 4, 3, 40)]
+#[case::one_attacker(1, 2, 2, 40)]
+#[case::two_attackers(2, 2, 3, 40)]
 fn the_attack_on_a_planeswalker_is_found(
     #[case] own: usize,
     #[case] life: i32,
@@ -184,7 +185,8 @@ fn the_attack_on_a_planeswalker_is_found(
     let seen = examine(&spot(table, chosen), &care(), 5).unwrap();
     assert!(proven(&seen), "{seen:?}");
     let better = seen.better.unwrap();
-    assert_eq!(better.cause, Cause::NeverOffered);
+    // `Rule::Walkers` offers the attack; the level weighs it by its own numbers.
+    assert!(matches!(better.cause, Cause::Cut(_)), "{:?}", better.cause);
     assert!(better.kind.contains("planeswalker"), "{}", better.kind);
 }
 

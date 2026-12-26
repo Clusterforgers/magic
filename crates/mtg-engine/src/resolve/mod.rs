@@ -152,6 +152,9 @@ pub struct Resolving {
     pub(crate) lets: Vec<(String, i64)>,
     /// The zones the resolution has searched so far, by the player who searched, which "if you search your library this way" reads.
     pub(crate) searched: Vec<(PlayerId, Zone)>,
+    /// The cards the resolution has found so far, as the objects they were: they are set aside, so a later search of
+    /// the same resolution does not find them again while they lie where they were (CR 701.23a).
+    pub(crate) found: Vec<ObjectRef>,
     /// The values the resolution has chosen so far, by name, which `ChosenAs` reads.
     pub(crate) chosen: std::collections::BTreeMap<String, crate::object::Chosen>,
     /// The counters the resolution has put so far, by object and kind, which "each counter put this way" reads.
@@ -189,6 +192,7 @@ impl Resolving {
             w6c_paid_x: None,
             lets: Vec::new(),
             searched: Vec::new(),
+            found: Vec::new(),
             chosen: std::collections::BTreeMap::new(),
             r110_put: Vec::new(),
             r110_removed: Vec::new(),

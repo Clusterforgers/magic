@@ -338,7 +338,7 @@ mod tests {
 
     #[test]
     fn a_number_without_a_rule_is_known() {
-        let missing = [0.0, 3.0, 69.0, 71.5, 200.0, -1.0];
+        let missing = [0.0, 3.0, 67.0, 71.5, 200.0, -1.0];
         assert!(missing.into_iter().all(|number| !names_rule(number)));
         let rules = [Rule::OwnBlockers, Rule::Rounds, Rule::Walkers];
         assert!(
