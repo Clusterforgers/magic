@@ -288,7 +288,7 @@ describe('several defenders', () => {
       await table.user.click(table.card(b))
       await table.user.click(table.card(c))
       expect(table.text()).toMatch(
-        new RegExp(`^3 attackers: 1 at Bo, 2 at ${last}\\. Choose what .+ attacks\\.$`),
+        new RegExp(`^.+ attacks ${last}\\. Press a player to switch\\.$`),
       )
       await table.user.click(table.button('Confirm attack'))
       expect(table.answer.mock.calls).toEqual([
@@ -362,7 +362,7 @@ describe('several defenders', () => {
     await table.user.click(table.card(a))
     await table.user.click(table.card(b))
     await table.user.unhover(table.card(b))
-    expect(table.text()).toMatch(/^2 attackers: 1 at Bo, 1 at Cy\./)
+    expect(table.text()).toMatch(/^.+ attacks Cy\. Press a player to switch\.$/)
     await table.user.click(table.button('Confirm attack'))
     expect(table.answer.mock.calls).toEqual([
       [

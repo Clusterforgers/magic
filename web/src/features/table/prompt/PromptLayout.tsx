@@ -479,7 +479,11 @@ export function PromptLayout({
     <>
       {title}
       <div data-slot="combat-bar" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <LiveText coach={home !== null} className="min-w-0 flex-1 basis-44">
+        {/* Two lines at all times in the dock, so a shorter or a longer sentence of the same question moves nothing. */}
+        <LiveText
+          coach={home !== null}
+          className={cn('min-w-0 flex-1 basis-44', home === 'dock' && 'min-h-10 content-center')}
+        >
           {text}
         </LiveText>
         {stopsBeside ? stops : null}

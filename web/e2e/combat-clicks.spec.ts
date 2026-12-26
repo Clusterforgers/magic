@@ -43,8 +43,8 @@ function clicking(players: readonly Player[], found: Found): Hooks {
         await card(page, first.id).click()
         await expect(card(page, first.id)).toHaveAttribute('data-highlight', 'selected')
         if (several) {
-          // The creature waits for a click on the player it attacks; the click sends it there.
-          await expect(prompt(page)).toContainText('Choose what')
+          // The creature attacks the seat chosen last until a click on another player sends it there.
+          await expect(prompt(page)).toContainText('Press a player to switch')
           await pod(page, at).click()
           await expect(pod(page, at)).toHaveAttribute('data-defender', 'chosen')
         }

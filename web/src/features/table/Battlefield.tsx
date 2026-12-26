@@ -200,7 +200,8 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   const fold = useContext(LandFoldContext)
   const landIds = useMemo(() => stacks.plain.lands.flatMap((stack) => stack.ids), [stacks])
   // Priority marks every land that taps for mana; only a prompt beyond it (a target, a sacrifice) lays the lands out.
-  const asking = usePlay(promptKey) !== null
+  const question = usePlay(promptKey)
+  const asking = question !== null
   const landMarked = asking && landIds.some((id) => marked.has(id))
   const folded = fold !== null && !fold.open && landIds.length > 0 && !landMarked
   const shown = useMemo(() => (folded ? foldLands(stacks) : stacks), [folded, stacks])
@@ -226,11 +227,14 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   // The fit of the box alone, which a grid of boards shares out as one size; it never depends on that size.
   // It keeps the corner the dock covers at the common decisions where that costs no card size, so those decisions
   // move nothing; else only the corner the dock covers now.
-  // A corner that comes or goes fits afresh, so the cards grow back once the dock gives the corner back.
-  const lastNotch = useRef(notch)
-  const notchMoved = lastNotch.current !== notch
+  // A corner that comes or goes with a question fits afresh, so the cards grow back once the dock gives the corner back;
+  // while one question waits the cards keep their size for as long as they fit.
+  const lastNotch = useRef({ notch, question })
+  const notchMoved =
+    lastNotch.current.notch !== notch && (question === null || lastNotch.current.question !== question)
   useLayoutEffect(() => {
-    lastNotch.current = notch
+    lastNotch.current = { notch, question }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the question is noted with the corner it was met at
   }, [notch])
   const { box, alone } = useMemo(() => {
     const fitIn = (room: FitBox | null): SeatLayout =>
