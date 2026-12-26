@@ -5,7 +5,7 @@
 import { bo, duel, gone, last, on, tapped } from './told.mjs'
 
 /** The commit from which the seat's number is the mana that can be made and its list says from what. */
-export const MANA_SAID = 'HEAD'
+export const MANA_SAID = '4d5e4792d'
 
 const CAST = /land|cast|play|main|mana/i
 const PAY = 'button Confirm*'
