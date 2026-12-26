@@ -69,13 +69,13 @@ export const OPTIONS = [
     goal: "Destroy Bo's Centaur Courser with Shriekmaw. You have only two Swamps.",
     asks: CAST,
     weight: 1,
-    kinds: ['Priority', 'ChooseOption', 'PayMana', 'ChooseTargets'],
+    kinds: ['Priority', 'ChooseOption', 'PayMana', 'OrderTriggers', 'ChooseTargets'],
     table: duel({ hand: ['Shriekmaw', 'Craw Wurm'], battlefield: ['Swamp*2'] }, bo),
     ways: [
       {
         name: 'evoked without a word',
         until: ALL_SHOWN,
-        steps: ['hand Shriekmaw', PAY, 'card Centaur Courser @1', 'pass'],
+        steps: ['hand Shriekmaw', PAY, 'button Confirm order', 'card Centaur Courser @1', 'pass'],
       },
       {
         name: 'the evoke is the way that can be paid',
@@ -84,12 +84,13 @@ export const OPTIONS = [
           'hand Shriekmaw',
           'css [data-slot=option-list] button',
           PAY,
+          'button Confirm order',
           'card Centaur Courser @1',
           'pass',
         ],
       },
     ],
-    fewest: { clicks: 2, questions: 2 },
+    fewest: { clicks: 3, questions: 3 },
     done: ({ view }) => gone(view, 'Centaur Courser', 1),
   },
   {

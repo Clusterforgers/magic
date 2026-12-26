@@ -9,6 +9,8 @@
 import { activate, attackSeat, castAt, choose } from '../lib/table.mjs'
 
 const PAY = 'button Confirm payment'
+/** The payment with one way: a version that makes it at once leaves the step out. */
+export const PAID = `${PAY} once`
 const FOREIGN = [6, 1, 'Main1']
 
 /** Three opponents in the middle of a game. */
@@ -321,7 +323,7 @@ export const MOMENTS = [
       battlefield: ['Island*3', 'Plains*2'],
       library: ['Island', 'Serra Angel', 'Plains*10'],
     }),
-    steps: ['hand Opt', PAY],
+    steps: ['hand Opt', PAID],
     press: ['button Send Island*'],
   },
   {
@@ -350,7 +352,7 @@ export const MOMENTS = [
       battlefield: ['Forest*3'],
       library: ['Forest*6', 'Grizzly Bears*4', 'Swamp*2', 'Craw Wurm*3', 'Forest*6'],
     }),
-    steps: ['hand Rampant Growth', PAY],
+    steps: ['hand Rampant Growth', PAID],
     press: ['pick Swamp'],
   },
   {
@@ -364,7 +366,7 @@ export const MOMENTS = [
       battlefield: ['Forest*4'],
       library: ['Forest*6', 'Island*2', 'Craw Wurm*3', 'Swamp*3'],
     }),
-    steps: ['hand Cultivate', PAY, 'pick Forest', 'pick Island'],
+    steps: ['hand Cultivate', PAID, 'pick Forest', 'pick Island'],
     press: ['button Confirm*'],
   },
   {
@@ -375,7 +377,7 @@ export const MOMENTS = [
     means:
       'The ability already aims at the only artifact; whether to destroy it is the question, and the press destroys it.',
     table: pod({ hand: ['Reclamation Sage', 'Forest'], battlefield: ['Forest*5'] }),
-    steps: ['hand Reclamation Sage', PAY],
+    steps: ['hand Reclamation Sage', PAID],
     press: ['css [data-answer=yes]', 'button Destroy*'],
   },
   {
@@ -404,7 +406,7 @@ export const MOMENTS = [
       { hand: ['Grizzly Bears', 'Craw Wurm'], battlefield: ['Forest*5'] },
       { 1: { battlefield: ['Island*5', 'Rhystic Study', 'Centaur Courser'] } },
     ),
-    steps: ['hand Grizzly Bears', PAY],
+    steps: ['hand Grizzly Bears', PAID],
     press: ['css [data-answer=yes]', 'button Pay*'],
   },
   {
@@ -509,7 +511,7 @@ export const MOMENTS = [
     across: {
       1: [{ on: 'ChooseCards', answer: ({ from }) => ({ ChooseCards: from.slice(0, 2) }) }],
     },
-    steps: ['hand Fact or Fiction', PAY, 'button Bo*'],
+    steps: ['hand Fact or Fiction', PAID, 'button Bo*'],
     press: ['css [data-answer]:has-text("Serra Angel")'],
   },
   {
@@ -523,7 +525,7 @@ export const MOMENTS = [
       battlefield: ['Island*4'],
       library: ['Serra Angel', 'Lightning Bolt', 'Island', 'Craw Wurm', 'Opt', 'Island*10'],
     }),
-    steps: ['hand Fact or Fiction', PAY],
+    steps: ['hand Fact or Fiction', PAID],
     press: ['button Cy*', 'player 2'],
   },
   {
@@ -560,7 +562,7 @@ export const MOMENTS = [
       battlefield: ['Island*2', 'Plains*3'],
       library: ['Island', 'Plains', 'Serra Angel', 'Island', 'Plains*10'],
     }),
-    steps: ['hand Ponder', PAY],
+    steps: ['hand Ponder', PAID],
     press: ['button Put Serra Angel first'],
   },
 ]
