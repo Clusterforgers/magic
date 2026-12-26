@@ -755,7 +755,7 @@ fn clread8_you_sacrifice_only_what_you_control(
     Ok(())
 }
 
-/// X can't be 0: a cast that can pay for no more is taken back, and any other names an X of at least 1.
+/// X can't be 0: a cast that can pay for no more is not offered, and any other names an X of at least 1.
 #[rstest]
 #[case::nothing_for_x(2, None)]
 #[case::one(3, Some(0))]
@@ -772,6 +772,13 @@ fn clread8_mind_grind_needs_an_x_of_one(
             .library(1, [bear(), island(), bear(), island(), bear()])
             .hand(0, [strict("mind_grind")]),
     )?;
+    let Some(asked) = asked else {
+        assert!(matches!(
+            driver.begin_cast("Mind Grind"),
+            Err(ScriptError::NoSuchCard { .. })
+        ));
+        return Ok(());
+    };
     driver.begin_cast("Mind Grind")?;
     let mut numbers = 0;
     run_with(&mut driver, |_, kind| match kind {
@@ -782,11 +789,11 @@ fn clread8_mind_grind_needs_an_x_of_one(
         }
         _ => None,
     })?;
-    assert_eq!(numbers, asked.unwrap_or(0));
+    assert_eq!(numbers, asked);
     // One land and the card above it.
     let milled = driver.state().zone(Zone::Graveyard(pid(1))).len();
-    assert_eq!(milled, if asked.is_some() { 2 } else { 0 });
-    assert_eq!(hand(&driver, 0), usize::from(asked.is_none()));
+    assert_eq!(milled, 2);
+    assert_eq!(hand(&driver, 0), 0);
     Ok(())
 }
 
