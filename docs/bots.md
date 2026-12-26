@@ -174,7 +174,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Rule | Games | Won | Opponents outlasted | Deals |
 | --- | --- | --- | --- | --- |
 | Modes that cost mana compared (`Rule::Priced`, 77) | Commander pods, from 1720000 | 50 ± 0% | 50 ± 0% | 227: no deal differs |
-| An X before combat judged by the attack (`Rule::Reach`, 78) | Commander pods, from 1700000 | @78 |
+| An X before combat judged by the attack (`Rule::Reach`, 78) | Commander pods, from 1700000 | 49.9 ± 0.8% | 49.9 ± 0.4% | 399 |
 | Half the toughness of a wall (`Rule::Walls`, 79) | Commander pods, from 1710000 | 49.6 ± 1.4% | 49.8 ± 0.9% | 400 |
 | The same | duels, from 1730000 | 50.1 ± 0.6% | | 400 |
 
