@@ -246,6 +246,11 @@ impl Engine {
         self.pending.as_ref()?.announcing(&self.state)
     }
 
+    /// What the pending decision announces, while one does.
+    pub(crate) fn pending_announcement(&self) -> Option<&Pending> {
+        self.pending.as_ref()
+    }
+
     /// The targets that X counts, while the pending decision asks for that X: every one that may be chosen, from the
     /// least X to the greatest.
     pub(crate) fn targets_of_x(&self) -> Option<crate::choose::TargetOptions> {

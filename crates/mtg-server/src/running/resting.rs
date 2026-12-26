@@ -24,6 +24,7 @@ impl Running {
             stepped: self.stepped,
             told_deciding: self.told_deciding.clone(),
             public_lists: self.public_lists.clone(),
+            same: self.same.clone(),
         }
     }
 

@@ -30,6 +30,7 @@ import { detailKind } from './detail/asking'
 import { useAsker } from './detail/useAsker'
 import { useWindowHost } from './choiceOverlay'
 import { CardBox } from './CardBox'
+import { SameAnswer } from './SameAnswer'
 import { StepChips } from './StepChips'
 import { KeyHint } from './KeyHint'
 import { useHomeKeys } from './homeKeys'
@@ -519,6 +520,7 @@ export function PromptLayout({
           {meter}
         </div>
       ) : null}
+      <SameAnswer />
       {!hasContent(choices) || at === 'none' ? null : at === 'sheet' ? (
         side === null || side.detail === null ? null : (
           createPortal(

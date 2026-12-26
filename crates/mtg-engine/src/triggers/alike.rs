@@ -8,7 +8,7 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::{Effect, TokenRef};
-use mtg_cards::refs::Ref;
+use mtg_cards::refs::{Bounds, Ref, TargetSpec, Targetable};
 use mtg_cards::value::Amount;
 
 use super::queue::PendingTrigger;
@@ -25,7 +25,7 @@ struct Reads {
 }
 
 /// Whether `one` and `other` do the same whichever goes first, though two cards have them: equal cards with one rule,
-/// no target, no "if" and no limit, whose effects read neither which of the cards they come from nor, unless both
+/// no target but players and "any target", no "if" and no limit, whose effects read neither which of the cards they come from nor, unless both
 /// triggered on the same thing, what they triggered on.
 pub(super) fn alike(state: &GameState, one: &PendingTrigger, other: &PendingTrigger) -> bool {
     let Ability::Triggered {
@@ -39,7 +39,7 @@ pub(super) fn alike(state: &GameState, one: &PendingTrigger, other: &PendingTrig
         return false;
     };
     let mut reads = Reads::default();
-    if !targets.is_empty()
+    if !targets.iter().all(|target| aimed(target, &mut reads))
         || one.trigger.delayed.is_some()
         || other.trigger.delayed.is_some()
         || one.rules() != other.rules()
@@ -53,6 +53,25 @@ pub(super) fn alike(state: &GameState, one: &PendingTrigger, other: &PendingTrig
     let same_looks = a.snapshot.characteristics == b.snapshot.characteristics
         && a.snapshot.keywords == b.snapshot.keywords;
     (same_cause || !reads.cause) && (same_looks || !reads.source)
+}
+
+/// Whether `target` is one that every equal trigger may aim at alike: its controller chooses as each goes on the stack.
+/// What the source is like can keep it off a target (protection).
+fn aimed(target: &TargetSpec, reads: &mut Reads) -> bool {
+    reads.source = true;
+    target.divide.is_none()
+        && matches!(
+            target.what,
+            Targetable::AnyTarget | Targetable::Player | Targetable::Opponent
+        )
+        && matches!(
+            target.bounds,
+            Bounds {
+                min: Amount::Fixed(_),
+                max: Some(Amount::Fixed(_)),
+                ..
+            }
+        )
 }
 
 /// Whether both come from face-up cards of one name.
@@ -136,10 +155,10 @@ const fn fixed(amount: &Amount) -> bool {
     matches!(amount, Amount::Fixed(_))
 }
 
-/// Whether `who` names players without the source: you, others by their seat, or whom the event was about.
+/// Whether `who` names players without the source: you, others by their seat, the target chosen, or whom the event was about.
 const fn player(who: &Ref, reads: &mut Reads) -> bool {
     match who {
-        Ref::You | Ref::Opponents | Ref::EachPlayer | Ref::OtherPlayers => true,
+        Ref::You | Ref::Opponents | Ref::EachPlayer | Ref::OtherPlayers | Ref::Target(_) => true,
         Ref::Triggering | Ref::TriggeringPlayer => {
             reads.cause = true;
             true

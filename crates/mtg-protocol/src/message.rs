@@ -380,6 +380,15 @@ pub enum ClientMessage {
         /// The chosen answer, built from the decision's options.
         answer: Answer,
     },
+    /// [`ClientMessage::Answer`] that stands for every equal trigger waiting behind the one that asks
+    /// (`AskingView::same`): each of them is given the same answer in its turn, while it still asks the same and the
+    /// answer is still legal. A question that stands alone is answered as by `Answer`.
+    AnswerSame {
+        /// The decision being answered.
+        decision: DecisionId,
+        /// The chosen answer, built from the decision's options.
+        answer: Answer,
+    },
     /// Asks what combat damage would do if `answer` were given to the pending decision `decision`, or what the spell being
     /// cast would change with the targets of a `ChooseTargets` answer, without giving it.
     ///

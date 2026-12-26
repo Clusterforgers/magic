@@ -47,18 +47,25 @@ impl CommitError {
 }
 
 impl<S: EventStore> GameActor<S> {
-    /// Applies `seat`'s answer to the decision `id` if it is current, legal and can be saved.
+    /// Applies `seat`'s answer to the decision `id` if it is current, legal and can be saved; `same` when it stands for
+    /// the equal triggers that wait too.
     pub(crate) async fn answer(
         &mut self,
         seat: PlayerId,
         id: DecisionId,
         answer: Answer,
+        same: bool,
     ) -> Result<(), Fatal> {
         let Phase::Running(running) = &mut self.phase else {
             self.refuse(seat, not_started());
             return Ok(());
         };
-        match running.answer(seat, id, answer) {
+        let taken = if same {
+            running.answer_same(seat, id, answer)
+        } else {
+            running.answer(seat, id, answer)
+        };
+        match taken {
             Ok(step) => {
                 if step.passed {
                     self.go_backs.sent(seat, step.from_seq);

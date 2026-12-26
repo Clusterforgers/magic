@@ -117,6 +117,11 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<AnnouncedStep>>", optional)]
     pub steps: Vec<AnnouncedStep>,
+    /// How many equal triggers ask this one after the other, the asking one among them: one answer may stand for them all
+    /// (`ClientMessage::AnswerSame`). Left out for a question that stands alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub same: Option<u32>,
 }
 
 /// One of two piles a yes or no chooses between.
@@ -234,6 +239,7 @@ impl AskingView {
         if viewer == decision.player && engine.decision() == Some(decision) {
             view.steps = engine.announced_steps(viewer);
             view.as_one = engine.as_one();
+            view.same = engine.same_question().map(|same| same.times());
         }
         Some(view)
     }

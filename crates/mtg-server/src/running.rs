@@ -188,6 +188,8 @@ pub(crate) struct Running {
     told_deciding: Vec<DecidingView>,
     /// The seats whose deck list is public whatever the house rules say: an unchanged precon.
     public_lists: Vec<PlayerId>,
+    /// The answers seats gave for groups of equal triggers (`same.rs`).
+    same: Vec<same::SameAnswer>,
 }
 
 pub(crate) fn count(len: usize) -> u64 {
@@ -211,6 +213,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
 mod manual;
 mod opening;
 mod resting;
+mod same;
 mod team;
 
 #[cfg(test)]
@@ -239,6 +242,7 @@ impl Running {
             deferred: VecDeque::new(),
             clock_kept: false,
             stepped: None,
+            same: Vec::new(),
             told_deciding: Vec::new(),
             public_lists: Vec::new(),
         }
@@ -401,6 +405,7 @@ impl Running {
         // A yield to the ability on top passes at once, whatever the seat holds: the pace shows the choice alone.
         if auto_yields::passes_for(decision, stops, self.engine.state())
             || stack_stops::passes_for(decision, stops, self.engine.state())
+            || self.same_passes(decision)
         {
             return (Verdict::Pass, None);
         }
@@ -439,6 +444,10 @@ impl Running {
     /// ([`auto_skips`]), else the plain answer of a kind the seat
     /// lets the server answer ([`AutoChoices`]).
     fn auto_answer(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
+        // The seat asked for it with the question before it, whatever it plays by hand.
+        if let Some(answer) = self.same_answer(decision) {
+            return Some(answer);
+        }
         let off = stops.full_control(decision.player) == FullControlMode::Off;
         if !off || pace::is_priority(decision) {
             return None;
@@ -959,6 +968,7 @@ impl Running {
         self.banks.watch(self.engine.state());
         self.watch_times();
         let cut = self.engine.cut_since(&checkpoint);
+        self.forget_same(cut.is_some());
         let from_seq = count(cut.unwrap_or(self.engine.events().len() - events.len()));
         Ok(Step {
             before,

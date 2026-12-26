@@ -7,6 +7,7 @@ import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './e
 import { branchLine, countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
+import { foldRepeats } from './logRepeats'
 import { STEP_LABEL } from './turnText'
 import { speak, voiced } from './speech'
 
@@ -228,7 +229,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
   })
   flush(undefined)
-  return withoutEmptySteps(lines).map((line) => ({
+  return foldRepeats(withoutEmptySteps(lines)).map((line) => ({
     ...line,
     text: speak(line.text),
     spoken: speak(line.spoken),

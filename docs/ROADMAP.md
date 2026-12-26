@@ -119,7 +119,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
 - [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
 - [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
-- [ ] (us33) Equal triggers that wait together are answered once and resolve as one: 27 copies that enter beside 18 of their kind ask 486 times (`triggers/alike.rs`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

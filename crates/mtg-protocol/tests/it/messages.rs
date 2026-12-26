@@ -58,7 +58,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
-const CLIENT_VARIANTS: usize = 32;
+const CLIENT_VARIANTS: usize = 33;
 const SERVER_VARIANTS: usize = 39;
 
 const YIELDS: [YieldUntil; 3] = [
@@ -144,6 +144,7 @@ fn client_index(message: &ClientMessage) -> usize {
         ClientMessage::Join { .. } => 0,
         ClientMessage::Ready => 1,
         ClientMessage::Answer { .. } => 2,
+        ClientMessage::AnswerSame { .. } => 32,
         ClientMessage::Chat { .. } => 3,
         ClientMessage::Concede => 4,
         ClientMessage::Resync => 5,
@@ -857,6 +858,10 @@ fn chosen_samples() -> Vec<ClientMessage> {
         decision: DecisionId(41),
         answer,
     }));
+    out.push(ClientMessage::AnswerSame {
+        decision: DecisionId(41),
+        answer: Answer::YesNo(YesNoChoice(true)),
+    });
     out.extend(answers().into_iter().map(|answer| ClientMessage::Preview {
         decision: DecisionId(41),
         answer,

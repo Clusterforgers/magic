@@ -1,4 +1,4 @@
-//! Goal: equal triggers of equal cards ask for no order when every order gives the same result, held by playing each such effect in both orders from cards that differ in name alone; a target, an "if", a limit, an amount that is counted, an effect on its own source, sources that deal damage and look different, causes the effect reads and a different trigger among them keep the question; another player's trigger never stands between them.
+//! Goal: equal triggers of equal cards ask for no order when every order gives the same result, held by playing each such effect in both orders from cards that differ in name alone, a target player chosen for each as it goes on the stack among them; a target among permanents, an amount shared among targets, an "if", a limit, an amount that is counted, an effect on its own source, sources that deal damage and look different, causes the effect reads and a different trigger among them keep the question; another player's trigger never stands between them.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -6,13 +6,14 @@ use crate::common;
 use common::pid;
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Targetable;
 use mtg_engine::Answer;
 use mtg_engine::Event;
 use mtg_engine::choose::YesNoChoice;
 use mtg_engine::decision::{DecisionKind, PayChoice};
 use mtg_engine::zones::Zone;
 use mtg_testkit::cards::{burn, free_creature, gain_life, mountain, twin_burn};
-use mtg_testkit::trigger_cards::{sized_creature_with, trigger, watcher, when};
+use mtg_testkit::trigger_cards::{aimed_at, sized_creature_with, trigger, watcher, when};
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
 use serde_json::{Value, json};
@@ -28,12 +29,18 @@ enum Wait {
 
 /// "Whenever ...: effects", as the card language writes the effects.
 fn rule(wait: Wait, effects: &Value) -> Ability {
+    // Effects that name a target aim it at a player.
+    let targets = effects.to_string().contains("Target");
     let effects: Vec<Effect> = serde_json::from_value(effects.clone()).unwrap();
     let on = match wait {
         Wait::Death => when::any_creature_dies(),
         Wait::Spell => when::opponent_casts(),
     };
-    trigger(on, effects)
+    if targets {
+        aimed_at(trigger(on, effects), Targetable::Player)
+    } else {
+        trigger(on, effects)
+    }
 }
 
 /// Seat 1 controls a creature for each of `watchers` (its name, its size, its rule); seat 0 kills one victim, or one
@@ -138,6 +145,7 @@ fn finish(driver: &mut Driver, order: &[usize]) -> Result<(bool, Outcome), Scrip
 #[case::a_card_for_each(Wait::Death, json!([{"Draw": {"who": "EachPlayer"}}]))]
 #[case::mill(Wait::Death, json!([{"Mill": {"who": "Opponents", "count": 2}}]))]
 #[case::a_token(Wait::Death, json!([{"CreateToken": {"token": {"Named": "treasure"}}}]))]
+#[case::blood_artist(Wait::Death, json!([{"LoseLife": {"who": {"Target": 0}, "amount": 1}}, {"GainLife": {"amount": 1}}]))]
 #[case::rhystic_study(Wait::Spell, json!([{"Pay": {"who": "Triggering", "cost": "{1}", "unpaid": [{"May": {"effects": [{"Draw": {}}]}}]}}]))]
 #[case::a_spell_that_costs_life(Wait::Spell, json!([{"LoseLife": {"who": "Triggering", "amount": 2}}]))]
 fn equal_triggers_ask_for_no_order_and_every_order_ends_the_same(
@@ -147,8 +155,9 @@ fn equal_triggers_ask_for_no_order_and_every_order_ends_the_same(
     #[values(1, 4)] size: i32,
 ) -> Result<(), ScriptError> {
     let play = |names: &[&str], order: &[usize]| {
-        // One of them is of another size: what it looks like matters to damage alone, whose sources stay equal here.
-        let damage = effects.to_string().contains("DealDamage");
+        // One of them is of another size: what it looks like matters to damage and to what it may target, whose sources stay equal here.
+        let read = effects.to_string();
+        let damage = read.contains("DealDamage") || read.contains("Target");
         let watchers: Vec<_> = names
             .iter()
             .enumerate()
@@ -197,7 +206,8 @@ fn does(effects: &Value) -> Ability {
 }
 
 #[rstest]
-#[case::a_target(gain(&json!({"targets": [{"what": "Player"}], "effects": [{"LoseLife": {"who": {"Target": 0}, "amount": 1}}]})), 1, false)]
+#[case::a_target_among_permanents(gain(&json!({"targets": [{"what": {"Object": [{"Type": "Creature"}, "Other"]}}], "effects": [{"GainLife": {"amount": 1}}]})), 1, false)]
+#[case::a_shared_amount(gain(&json!({"targets": [{"what": "Player", "bounds": {"min": 1, "max": 2}, "divide": 2}], "effects": [{"GainLife": {"amount": 1}}]})), 1, false)]
 #[case::an_if_the_first_can_change(gain(&json!({"if": {"Compare": {"left": {"Life": "You"}, "op": "Le", "right": 20}}})), 1, false)]
 #[case::a_limit(gain(&json!({"limit": "OncePerTurn"})), 1, false)]
 #[case::a_counted_amount(does(&json!([{"GainLife": {"amount": {"Life": "You"}}}])), 1, false)]

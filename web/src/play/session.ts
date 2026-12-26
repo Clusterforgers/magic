@@ -80,8 +80,11 @@ export interface Session {
   ready(): boolean
   /** Takes `ready()` back; the server ignores it once the game has started. */
   notReady(): boolean
-  /** Answers the pending decision, once; false when there is none or the socket is not open. */
-  answer(answer: Answer): boolean
+  /**
+   * Answers the pending decision, once, with `same` for the equal triggers that wait behind it too; false when there is none or the
+   * socket is not open.
+   */
+  answer(answer: Answer, same?: boolean): boolean
   /**
    * Asks the engine what combat damage would do if `answer` were given to the pending decision `decision`, without
    * giving it; the reply lands in `store.preview` (docs/protocol.md, Preview). Advice only: false when `decision` is
@@ -722,11 +725,15 @@ export function createSession(deps: SessionDeps): Session {
     if (kind.Priority.castable.includes(card)) answerPending({ Priority: { CastSpell: card } })
   }
 
-  function answerPending(answer: Answer): boolean {
+  function answerPending(answer: Answer, same = false): boolean {
     const { pending } = getState()
     if (
       pending === null ||
-      !socket.send({ type: 'Answer', decision: pending.id, answer: asAnswered(pending.counts, answer) })
+      !socket.send({
+        type: same ? 'AnswerSame' : 'Answer',
+        decision: pending.id,
+        answer: asAnswered(pending.counts, answer),
+      })
     )
       return false
     lastAnswered = pending.id
