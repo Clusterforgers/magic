@@ -56,6 +56,8 @@ pub struct Knobs {
     /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
     /// (`main-<level>` of `examples/bot_tournament.rs`).
     pub sense: f64,
+    /// The number of one common-sense rule that is left out alone; 0 for none.
+    pub without: f64,
 }
 
 /// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
@@ -168,7 +170,9 @@ pub enum Rule {
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
-    knobs().sense >= f64::from(rule as u8)
+    let (knobs, number) = (knobs(), f64::from(rule as u8));
+    // Rules are whole numbers: half a step tells two apart.
+    knobs.sense >= number && (knobs.without - number).abs() > 0.5
 }
 
 impl Knobs {
@@ -198,6 +202,7 @@ impl Knobs {
         rival: 0.4,
         spread: 0.2,
         sense: 99.0,
+        without: 0.0,
     };
 
     /// The constants every brain plays with.

@@ -6,6 +6,7 @@
 //! a [`Judge::Outcome`] case lets the brain play seat 0 while every other seat answers passively
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
+mod picks;
 mod sense;
 
 use std::sync::Arc;
@@ -76,6 +77,8 @@ pub enum Theme {
     Ability,
     /// Plays no person would miss.
     Sense,
+    /// The questions a play brings: shares, extra costs, modes, X, copies.
+    Pick,
 }
 
 /// When an outcome case stops playing.
@@ -1736,6 +1739,14 @@ fn animate_the_manland_and_attack() -> Result<Table, SuiteError> {
     swing_table(mine, 2)
 }
 
+use picks::{
+    add_before_doubling, add_before_doubling_whatever_came_first, all_of_the_arc_for_the_win,
+    copy_our_own_best, copy_their_better_one, keep_the_bolt_whole_for_the_flyer,
+    keep_the_grown_legend, kick_the_burn_for_the_win, leave_the_kicker_for_the_creature,
+    no_gift_where_the_spell_is_enough, promise_the_gift_to_save_the_board,
+    pump_the_creature_that_fights, share_the_arc_by_toughness, split_the_bolt_over_two,
+    the_charm_that_saves_the_board, the_charm_that_wins, x_for_the_win,
+};
 use sense::{
     block_all_three_to_live, choose_the_type_we_play, kill_the_brute_not_the_spent_drawer,
     kill_the_player_within_reach, name_what_they_activate, put_the_quiet_permanent_down,
@@ -1841,5 +1852,22 @@ pub fn cases() -> Vec<Case> {
         case!(Sense, sacrifice_the_idle_creature),
         case!(Sense, kill_the_brute_not_the_spent_drawer),
         case!(Sense, put_the_quiet_permanent_down),
+        case!(Pick, split_the_bolt_over_two),
+        case!(Pick, keep_the_bolt_whole_for_the_flyer),
+        case!(Pick, share_the_arc_by_toughness),
+        case!(Pick, all_of_the_arc_for_the_win),
+        case!(Pick, kick_the_burn_for_the_win),
+        case!(Pick, leave_the_kicker_for_the_creature),
+        case!(Pick, promise_the_gift_to_save_the_board),
+        case!(Pick, no_gift_where_the_spell_is_enough),
+        case!(Pick, the_charm_that_wins),
+        case!(Pick, the_charm_that_saves_the_board),
+        case!(Pick, x_for_the_win),
+        case!(Pick, add_before_doubling),
+        case!(Pick, add_before_doubling_whatever_came_first),
+        case!(Pick, copy_our_own_best),
+        case!(Pick, copy_their_better_one),
+        case!(Pick, pump_the_creature_that_fights),
+        case!(Pick, keep_the_grown_legend),
     ]
 }

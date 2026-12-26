@@ -67,6 +67,7 @@ pub fn named(name: &str) -> Option<Config> {
         let value: f64 = value.parse().unwrap();
         match name {
             "sense" => knobs.sense = value,
+            "without" => knobs.without = value,
             "sims" => settings.sims = value as u32,
             "combat" => settings.combat_search = value > 0.0,
             "lookahead" => settings.lookahead = value > 0.0,
