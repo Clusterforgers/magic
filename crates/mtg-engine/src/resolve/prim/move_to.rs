@@ -36,9 +36,11 @@ fn movers<'a>(
     let state = cx.state();
     let mut found: Vec<&GameObject> = Vec::new();
     for named in cx.scope.objects(what)? {
-        // A triggered ability that moves "this card" after it left the battlefield finds the card in the graveyard or exile it
-        // went to, one zone change on (CR 400.7).
-        let followed = matches!(what, Ref::This) && cx.scope.cause.is_some();
+        // A triggered ability that moves "this card" after it left the battlefield finds the card in the graveyard or exile
+        // its own event put it into, one zone change on (CR 400.7e).
+        let followed = matches!(what, Ref::This)
+            && cx.scope.cause.is_some()
+            && cx.scope.cls2_found_again(named).is_some();
         // A spell that moves itself as it resolves ("shuffle ~ into its owner's library") and the spell a cast trigger names
         // ("return that spell to its owner's hand") leave the stack; a copy of a spell is no card and stays.
         let spell_by_name = stack_ok
@@ -48,10 +50,7 @@ fn movers<'a>(
                 _ => false,
             };
         let object = state.object(named.id).filter(|object| {
-            (object.counter() == named.counter
-                || (followed
-                    && object.counter() == named.counter + 1
-                    && matches!(object.zone(), Zone::Graveyard(_) | Zone::Exile)))
+            (object.counter() == named.counter || followed)
                 && object.kind() != ObjectKind::Ability
                 && match object.zone() {
                     Zone::Stack => spell_by_name && object.kind() == ObjectKind::Card,

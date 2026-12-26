@@ -1,7 +1,10 @@
 //! What a clause says and rules that read back as it may still get wrong, whichever writer read them: a color or type
 //! named twice in place of another, a type of the enchanted object nobody names, "it" said of the enchanted or equipped object
 //! and played as the card itself, an ability of a card in the graveyard or in exile that works on the battlefield, a
-//! label whose limit is missing, and a backup that gives other abilities than those after it.
+//! label whose limit is missing, a milled card looked for in the graveyard alone, and a backup that gives other abilities
+//! than those after it.
+
+use std::collections::BTreeSet;
 
 use crate::seek::Seek as _;
 use serde_json::{Value, json};
@@ -49,6 +52,9 @@ pub(super) fn slip(ability: &Ability, clause: &str, host: Option<&str>) -> Optio
     }
     if unlimited(&rules, &clause) {
         return Some("limit: the label says one");
+    }
+    if another_zone(&rules, &clause) {
+        return Some("Mill: the cards are looked for in another zone than the clause says");
     }
     match host {
         Some(host) if another_type(&rules, host, &clause) => Some("Attached: it has another type"),
@@ -120,6 +126,48 @@ fn elsewhere(rules: &Value, clause: &str) -> bool {
         .get("when")
         .is_some_and(|when| holds(when, &json!("This")) || holds(when, &json!("Attached")));
     body.get("from").is_none() && !moved && ELSEWHERE.iter().any(|words| clause.contains(words))
+}
+
+/// Whether the rules look for milled cards elsewhere than the clause does: "milled this way" finds them in the public zone
+/// they went to, exile with Rest in Peace (CR 701.17c), and "put into your graveyard this way" in the graveyard alone.
+fn another_zone(rules: &Value, clause: &str) -> bool {
+    let mut milled = BTreeSet::new();
+    names_milled(rules, &mut milled);
+    let graveyard = json!({"In": "Graveyard"});
+    let exile = json!({"AnyOf": [{"In": "Graveyard"}, {"In": "Exile"}]});
+    let named = ["graveyard this way", "graveyards this way"]
+        .iter()
+        .any(|words| clause.contains(words));
+    let wrong = if named { &exile } else { &graveyard };
+    !milled.is_empty() && looks_in(rules, &milled, wrong)
+}
+
+/// Adds the names the rules give to milled cards.
+fn names_milled<'a>(rules: &'a Value, milled: &mut BTreeSet<&'a str>) {
+    match rules {
+        Value::Array(items) => items.iter().for_each(|item| names_milled(item, milled)),
+        Value::Object(map) => {
+            milled.extend(rules.pointer("/Mill/as").and_then(Value::as_str));
+            map.values().for_each(|item| names_milled(item, milled));
+        }
+        _ => {}
+    }
+}
+
+/// Whether a selector takes one of the named cards in the zone.
+fn looks_in(rules: &Value, names: &BTreeSet<&str>, zone: &Value) -> bool {
+    match rules {
+        Value::Array(items) => {
+            let of_the_mill = |item: &Value| {
+                let name = item.pointer("/Is/Bound").and_then(Value::as_str);
+                name.is_some_and(|name| names.contains(name))
+            };
+            items.contains(zone) && items.iter().any(of_the_mill)
+                || items.iter().any(|item| looks_in(item, names, zone))
+        }
+        Value::Object(map) => map.values().any(|item| looks_in(item, names, zone)),
+        _ => false,
+    }
 }
 
 /// Whether the clause has a label of a limit the ability does not have.
@@ -209,6 +257,12 @@ mod tests {
     const CAST: &str =
         "You may cast this card from your graveyard as long as you gained life this turn.";
     const EXHAUST: &str = "Exhaust \u{2014} {4}: Put a +1/+1 counter on ~.";
+    const AMONG_MILLED: &str =
+        "Mill four cards. You may put a land card from among the milled cards into your hand.";
+    const PUT_THERE: &str =
+        "Mill four cards. You draw a card for each land card put into your graveyard this way.";
+    const YOUR_GRAVEYARD: &str =
+        "Mill four cards. You draw a card for each land card in your graveyard.";
     const OF_COUNTERS: &str = "As long as ~ has seven or more counters on it, it has flying.";
 
     fn colors(one: &str, two: &str) -> String {
@@ -272,7 +326,32 @@ mod tests {
         )
     }
 
+    fn milled(preds: &str) -> String {
+        format!(
+            r#"{{"Spell":{{"effects":[{{"Mill":{{"count":4,"as":"milled"}}}},{{"Draw":{{"count":{{"Count":[{preds},{{"Type":"Land"}}]}}}}}}]}}}}"#
+        )
+    }
+
+    const MILLED: &str = r#"{"Is":{"Bound":"milled"}}"#;
+    const BURIED: &str = r#"{"In":"Graveyard"}"#;
+    const PUBLIC: &str = r#"{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}"#;
+
     #[rstest]
+    #[case::milled_wherever_they_went(
+        milled(&format!("{MILLED},{PUBLIC}")),
+        AMONG_MILLED,
+        None,
+        false
+    )]
+    #[case::milled_and_still_in_the_graveyard(
+        milled(&format!("{MILLED},{BURIED}")),
+        AMONG_MILLED,
+        None,
+        true
+    )]
+    #[case::put_into_the_graveyard(milled(&format!("{MILLED},{BURIED}")), PUT_THERE, None, false)]
+    #[case::exiled_instead(milled(&format!("{MILLED},{PUBLIC}")), PUT_THERE, None, true)]
+    #[case::any_card_of_the_graveyard(milled(BURIED), YOUR_GRAVEYARD, None, false)]
     #[case::two_colors(colors("Black", "Green"), BLACK_AND_GREEN, None, false)]
     #[case::one_color_twice(colors("Black", "Black"), BLACK_AND_GREEN, None, true)]
     #[case::two_types(types("Artifact"), "~ becomes an artifact creature.", None, false)]

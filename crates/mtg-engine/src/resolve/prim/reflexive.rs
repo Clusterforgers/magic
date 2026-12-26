@@ -149,7 +149,7 @@ fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
 }
 
 /// Whether the value reads a name the resolution bound.
-fn names_bound(value: &Value) -> bool {
+pub(super) fn names_bound(value: &Value) -> bool {
     match value {
         Value::Array(items) => items.iter().any(names_bound),
         Value::Object(fields) => fields

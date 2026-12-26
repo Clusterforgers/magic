@@ -1,0 +1,70 @@
+=== Rest in Peace: a milled card is found in exile (CR 701.17c)
+players 2
+bf 0 Forest*2; Rest in Peace
+lib 0 Island*2; Craw Wurm; Memnite; Shock
+hand 0 First Contact
+do
+cast First Contact
+settle
+cards Craw Wurm
+settle
+zone hand 0 Craw Wurm
+size exile 4
+=== without it the milled card comes from the graveyard
+players 3
+bf 0 Forest*2
+lib 0 Island*2; Craw Wurm; Memnite; Shock
+hand 0 First Contact
+do
+cast First Contact
+settle
+cards Craw Wurm
+settle
+zone hand 0 Craw Wurm
+=== Dread Summons with Rest in Peace: nothing was put into a graveyard, so no Zombie
+players 4
+bf 0 Swamp*4; Rest in Peace
+lib 0 Craw Wurm*3
+lib 1 Craw Wurm*3
+lib 2 Craw Wurm*3
+lib 3 Craw Wurm*3
+hand 0 Dread Summons
+do
+cast Dread Summons
+num 2
+settle
+count 0 Zombie 0
+size exile 9
+=== Dread Summons counts the creature cards of every graveyard
+players 3
+bf 0 Swamp*4
+lib 0 Craw Wurm*3
+lib 1 Craw Wurm*3
+lib 2 Island*3
+hand 0 Dread Summons
+do
+cast Dread Summons
+num 2
+settle
+count 0 Zombie 4
+=== The Tale of Tamiyo with Rest in Peace: it repeats while two milled cards share a type
+players 2
+bf 0 Island*3; Rest in Peace
+lib 0 Forest*2; Craw Wurm; Shock; Memnite; Forest*3
+hand 0 The Tale of Tamiyo
+do
+cast The Tale of Tamiyo
+settle
+size exile 4
+=== Song of Blood: the creature cards put into the graveyard count for the turn
+players 2
+bf 0 Mountain*3; Memnite
+lib 0 Craw Wurm*2; Island*3
+hand 0 Song of Blood
+do
+cast Song of Blood
+settle
+until Att
+attack Memnite>1
+settle
+pt Memnite 3/1

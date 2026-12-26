@@ -1911,7 +1911,13 @@ pub(crate) fn cast(name: &str, free: bool, alternative: Option<(CastWay, &str)>)
             CastWay::Miracle => "miracle",
             CastWay::R122SuspendCost => "suspend",
             CastWay::Alternative => {
-                return format!("Cast {name} by paying {cost} rather than its mana cost?");
+                // Written as a sentence of its own ("Pay 4 life", "Discard a card"), a price other than mana reads on.
+                let cost = cost.strip_prefix("Pay ").unwrap_or(cost);
+                return if cost.starts_with('{') || cost.ends_with(" life") {
+                    format!("Cast {name} by paying {cost} rather than its mana cost?")
+                } else {
+                    format!("Cast {name} for another cost than its mana cost: {cost}?")
+                };
             }
             _ => "madness",
         };
@@ -2005,6 +2011,21 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    #[rstest]
+    #[case::mana("{2}{R}", "Cast Shock by paying {2}{R} rather than its mana cost?")]
+    #[case::energy("Pay {E}{E}", "Cast Shock by paying {E}{E} rather than its mana cost?")]
+    #[case::life("Pay 4 life", "Cast Shock by paying 4 life rather than its mana cost?")]
+    #[case::a_discard(
+        "Discard a card",
+        "Cast Shock for another cost than its mana cost: Discard a card?"
+    )]
+    fn a_cast_for_another_cost_names_the_price(#[case] cost: &str, #[case] expected: &str) {
+        assert_eq!(
+            cast("Shock", false, Some((CastWay::Alternative, cost))),
+            expected
+        );
+    }
 
     #[rstest]
     #[case::on_top(Place::Top, "Put the cards on top of your library in any order.")]

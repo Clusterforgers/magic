@@ -1570,9 +1570,7 @@
            "Bound": "milled"
           }
          },
-         {
-          "In": "Graveyard"
-         },
+         { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
          {
           "Type": "Enchantment"
          }
@@ -1804,9 +1802,7 @@
            "Bound": "milled"
           }
          },
-         {
-          "In": "Graveyard"
-         },
+         { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
          {
           "Type": "Creature"
          }

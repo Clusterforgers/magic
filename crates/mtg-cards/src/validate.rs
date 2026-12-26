@@ -8385,6 +8385,16 @@ impl Walker<'_> {
                 if permission.what.0 == [Pred::This] && permission.from.is_none() && permission.flash
         );
         match from {
+            // The permission holds where the card is cast from, and nothing is cast from the battlefield.
+            ZoneKind::Battlefield
+                if matches!(rule, GameRule::MayCast(permission)
+                    if permission.what.0 == [Pred::This] && permission.only.is_none()) =>
+            {
+                self.misbound.insert(
+                    "MayCast: the permission to cast the card itself works on the battlefield only (`from`)"
+                        .to_owned(),
+                );
+            }
             ZoneKind::Battlefield => {}
             ZoneKind::Stack if spell => {}
             ZoneKind::Graveyard | ZoneKind::Exile if c8_eg_itself => {}

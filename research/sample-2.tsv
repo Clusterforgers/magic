@@ -1,0 +1,241 @@
+number	group	slug	name	checked	verdict	kind	fault	rule	how_often	state
+1	writers	michelangelo_improviser	Michelangelo, Improviser	played	right					
+2	writers	zenith_chronicler	Zenith Chronicler	played	right					
+3	writers	cavern_hoard_dragon	Cavern-Hoard Dragon	played	right					
+4	writers	goldwardens_gambit	Goldwardens' Gambit	played	edge	rules	The tokens get their Equipment one after the other, and one Equipment may be moved again.	CR 608.2d, ruling	only when an Equipment is chosen twice	cls2c
+5	writers	dream_salvage	Dream Salvage	played	right					
+6	writers	infernal_medusa	Infernal Medusa	played	right					
+7	writers	dragonsoul_knight	Dragonsoul Knight	played	right					
+8	writers	tectonic_break	Tectonic Break	played	right					
+9	writers	caduceus_staff_of_hermes	Caduceus, Staff of Hermes	played	right					
+10	writers	kun_lun_warrior	K'un-Lun Warrior	played	right					
+11	writers	soldevi_sentry	Soldevi Sentry	played	right					
+12	writers	goblin_cohort	Goblin Cohort	played	right					
+13	writers	synchronized_charge	Synchronized Charge	played	right					
+14	writers	abomination	Abomination	played	right					
+15	writers	narset_jeskai_waymaster	Narset, Jeskai Waymaster	played	right					
+16	writers	orvar_the_all_form	Orvar, the All-Form	played	right					
+17	writers	moon_girl_and_devil_dinosaur	Moon Girl and Devil Dinosaur	played	right					
+18	writers	celestial_mantle	Celestial Mantle	played	right					
+19	writers	get_out	Get Out	played	right					
+20	writers	soul_nova	Soul Nova	played	right					
+21	writers	vengeful_pharaoh	Vengeful Pharaoh	played	right					
+22	writers	engulf_the_shore	Engulf the Shore	played	right					
+23	writers	stolen_vitality	Stolen Vitality	played	right					
+24	writers	essence_vortex	Essence Vortex	played	right					
+25	writers	harbor_serpent	Harbor Serpent	played	right					
+26	writers	mightstones_animation	Mightstone's Animation	played	right					
+27	writers	varragoth_bloodsky_sire	Varragoth, Bloodsky Sire	played	right					
+28	writers	koma_and_toski_compleated	Koma and Toski, Compleated	played	right					
+29	writers	nyleas_presence	Nylea's Presence	played	right					
+30	writers	enchanted_evening	Enchanted Evening	played	right					
+31	writers	ovika_enigma_goliath	Ovika, Enigma Goliath	played	right					
+32	writers	amped_raptor	Amped Raptor	played	faulty	engine	The found card is cast without paying energy, also with too little of it, and the question names no price.	CR 118.9	every time it is cast from the hand	mended
+33	writers	sparkmages_gambit	Sparkmage's Gambit	played	right					
+34	writers	electric_seaweed	Electric Seaweed	played	right					
+35	writers	out_cold	Out Cold	played	right					
+36	writers	ghastlord_of_fugue	Ghastlord of Fugue	played	right					
+37	writers	skullknocker_ogre	Skullknocker Ogre	played	right					
+38	writers	highway_robbery	Highway Robbery	played	right					
+39	writers	unruly_krasis	Unruly Krasis	played	right					
+40	writers	pyrewild_shaman	Pyrewild Shaman	played	right					
+41	writers	sarkhan_the_masterless	Sarkhan the Masterless	played	right					
+42	writers	repel_intruders	Repel Intruders	played	right					
+43	writers	hungering_yeti	Hungering Yeti	played	faulty	writer	Flash while you control a Giant works on the battlefield only, so the card never has it in the hand.	CR 113.6	whenever it is cast at instant speed	mended
+44	writers	east_mark_cavalier	East-Mark Cavalier	played	right					
+45	writers	activated_sleeper	Activated Sleeper	played	right					
+46	writers	predators_rapport	Predator's Rapport	played	right					
+47	writers	breaking_entering	Breaking // Entering	played	right					
+48	writers	bioessence_hydra	Bioessence Hydra	played	right					
+49	writers	vision_of_love	Vision of Love	played	right					
+50	writers	karlov_watchdog	Karlov Watchdog	played	right					
+51	writers	silent_blade_oni	Silent-Blade Oni	played	right					
+52	writers	intet_the_dreamer	Intet, the Dreamer	played	right					
+53	writers	freestrider_commando	Freestrider Commando	played	right					
+54	writers	rite_of_belzenlok	Rite of Belzenlok	played	right					
+55	writers	contempt	Contempt	played	faulty	engine	The enchanted creature dies before the end of combat and Contempt still returns from the graveyard to the hand.	CR 400.7, 603.7c	often: the creature attacks and dies	mended
+56	writers	klaw_master_of_sound	Klaw, Master of Sound	played	right					
+57	writers	zealots_en_dal	Zealots en-Dal	played	right					
+58	writers	visions_of_brutality	Visions of Brutality	played	right					
+59	writers	hydro_man_fluid_felon	Hydro-Man, Fluid Felon	played	right					
+60	writers	cut_down	Cut Down	played	right					
+61	writers	pyromancers_goggles	Pyromancer's Goggles	played	right					
+62	writers	hurkyls_recall	Hurkyl's Recall	played	right					
+63	writers	graveyard_shift	Graveyard Shift	played	edge	writer	No flash in the graveyard when an effect lets it be cast from there.	CR 113.6, ruling	needs such an effect in an own step	cls2d
+64	writers	dragonshift	Dragonshift	played	right					
+65	writers	devour_intellect	Devour Intellect	played	right					
+66	writers	boltbender	Boltbender	played	right					
+67	writers	vraska_swarms_eminence	Vraska, Swarm's Eminence	played	right					
+68	writers	spectacular_pileup	Spectacular Pileup	played	right					
+69	writers	inferno_hellion	Inferno Hellion	played	right					
+70	writers	rapid_rescue	Rapid Rescue	played	right					
+71	writers	balshan_beguiler	Balshan Beguiler	played	right					
+72	writers	hand_of_emrakul	Hand of Emrakul	played	right					
+73	writers	orcish_spy	Orcish Spy	played	right					
+74	writers	sequestered_stash	Sequestered Stash	played	right					
+75	writers	scarab_of_the_unseen	Scarab of the Unseen	played	right					
+76	writers	zethi_arcane_blademaster	Zethi, Arcane Blademaster	played	right					
+77	writers	winter_blast	Winter Blast	played	right					
+78	writers	scrapbasket	Scrapbasket	played	right					
+79	writers	toph_greatest_earthbender	Toph, Greatest Earthbender	played	right					
+80	writers	liliana_heretical_healer_liliana_defiant_necromancer	Liliana, Heretical Healer // Liliana, Defiant Necromancer	played	faulty	engine	She dies together with another creature and still returns from the graveyard transformed with a Zombie.	CR 400.7	at each sweeper	mended
+81	text	elite_arcanist	Elite Arcanist	played	right					
+82	text	livonya_silone	Livonya Silone	played	right					
+83	text	field_trip	Field Trip	played	right					
+84	text	taste_of_death	Taste of Death	played	right					
+85	text	elite_inquisitor	Elite Inquisitor	played	right					
+86	text	whirlpool_whelm	Whirlpool Whelm	played	right					
+87	text	throne_of_the_high_city	Throne of the High City	played	right					
+88	text	palace_jailer	Palace Jailer	played	right					
+89	text	dense_canopy	Dense Canopy	played	right					
+90	text	sudden_spoiling	Sudden Spoiling	played	right					
+91	text	rabble_rousing	Rabble Rousing	played	right					
+92	text	reckless_spite	Reckless Spite	played	right					
+93	text	swirl_the_mists	Swirl the Mists	played	faulty	engine	A spell being cast chooses its targets by the color word printed on it, not by the chosen one.	CR 612.1, 601.2c	with each spell that names a color	cls2a
+94	text	apostle_of_invasion	Apostle of Invasion	played	right					
+95	text	lyra_dawnbringer	Lyra Dawnbringer	played	right					
+96	text	fleshwrither	Fleshwrither	played	right					
+97	text	seasoned_hallowblade	Seasoned Hallowblade	played	right					
+98	text	chief_engineer	Chief Engineer	played	right					
+99	text	silhana_ledgewalker	Silhana Ledgewalker	played	right					
+100	text	deceit	Deceit	played	right					
+101	text	pavel_chekov_first_posting	Pavel Chekov, First Posting	played	right					
+102	text	the_everforger	The Everforger	played	right					
+103	text	judoon_enforcers	Judoon Enforcers	played	right					
+104	text	wooded_bastion	Wooded Bastion	played	right					
+105	text	grim_flayer	Grim Flayer	played	right					
+106	text	goliath_truck	Goliath Truck	played	right					
+107	text	savra_queen_of_the_golgari	Savra, Queen of the Golgari	played	right					
+108	text	night_soil	Night Soil	played	right					
+109	text	the_tale_of_tamiyo	The Tale of Tamiyo	played	edge	rules	Milled cards that are exiled instead of put into the graveyard are not seen.	CR 701.17c	needs Rest in Peace or the like	mended
+110	text	captivating_crew	Captivating Crew	played	right					
+111	text	krenkos_command	Krenko's Command	played	right					
+112	text	decree_of_pain	Decree of Pain	played	right					
+113	text	cuboid_colony	Cuboid Colony	played	right					
+114	text	trove_tracker	Trove Tracker	played	right					
+115	text	brutal_suppression	Brutal Suppression	played	right					
+116	text	syndicate_messenger	Syndicate Messenger	played	right					
+117	text	chartooth_cougar	Chartooth Cougar	played	right					
+118	text	stormscape_battlemage	Stormscape Battlemage	played	right					
+119	text	combat_celebrant	Combat Celebrant	played	right					
+120	text	goblin_glasswright_craft_with_pride	Goblin Glasswright // Craft with Pride	played	right					
+121	text	twinning_staff	Twinning Staff	played	right					
+122	text	ogre_enforcer	Ogre Enforcer	played	right					
+123	text	blaze	Blaze	read	right					
+124	text	quicksilver_elemental	Quicksilver Elemental	played	right					
+125	text	expedite	Expedite	played	right					
+126	text	the_scorpion_god	The Scorpion God	played	right					
+127	text	tomb_of_the_spirit_dragon	Tomb of the Spirit Dragon	played	right					
+128	text	merfolk_mistbinder	Merfolk Mistbinder	played	right					
+129	text	circuitous_route	Circuitous Route	played	right					
+130	text	rasputin_dreamweaver	Rasputin Dreamweaver	played	right					
+131	text	beast_walkers	Beast Walkers	played	right					
+132	text	shu_cavalry	Shu Cavalry	played	right					
+133	text	hellspur_brute	Hellspur Brute	played	right					
+134	text	herald_of_eternal_dawn	Herald of Eternal Dawn	played	right					
+135	text	hei_bai_spirit_of_balance	Hei Bai, Spirit of Balance	played	right					
+136	text	urgent_necropsy	Urgent Necropsy	played	right					
+137	text	hagra_mauling_hagra_broodpit	Hagra Mauling // Hagra Broodpit	played	faulty	writer	Costs {1} less only if all opponents together control no basic land, not if one of them controls none.	CR 109.5, ruling	three and more seats	mended
+138	text	time_walk	Time Walk	played	right					
+139	text	last_ditch_effort	Last-Ditch Effort	played	right					
+140	text	rod_of_absorption	Rod of Absorption	played	right					
+141	text	dream_chisel	Dream Chisel	played	right					
+142	text	wary_farmer	Wary Farmer	played	right					
+143	text	phantom_nishoba	Phantom Nishoba	played	right					
+144	text	ultron_machine_overlord	Ultron, Machine Overlord	played	right					
+145	text	red_room_recruit	Red Room Recruit	played	right					
+146	text	arcbound_wanderer	Arcbound Wanderer	played	right					
+147	text	feather_the_redeemed	Feather, the Redeemed	played	edge	rules	A spell owned by another player is exiled and returned to its owner's hand.	CR 400.3, ruling	needs a stolen instant or sorcery	cls2e
+148	text	scrap_welder	Scrap Welder	played	right					
+149	text	mirari	Mirari	played	right					
+150	text	jirina_kudro	Jirina Kudro	played	right					
+151	text	haunted_mire	Haunted Mire	played	right					
+152	text	pashalik_mons	Pashalik Mons	played	right					
+153	text	hound_tamer_untamed_pup	Hound Tamer // Untamed Pup	played	right					
+154	text	tainted_adversary	Tainted Adversary	played	right					
+155	text	living_history	Living History	played	right					
+156	text	endless_one	Endless One	played	right					
+157	text	kaerveks_torch	Kaervek's Torch	played	right					
+158	text	trap_the_trespassers	Trap the Trespassers	played	right					
+159	text	worf_still_not_merry	Worf, Still Not Merry	played	right					
+160	text	legion_lieutenant	Legion Lieutenant	played	right					
+161	played	generous_gift	Generous Gift	played	right					
+162	played	victimize	Victimize	played	right					
+163	played	smoldering_crater	Smoldering Crater	played	right					
+164	played	thought_vessel	Thought Vessel	played	right					
+165	played	myriad_landscape	Myriad Landscape	played	right					
+166	played	chittering_witch	Chittering Witch	played	right					
+167	played	exotic_orchard	Exotic Orchard	played	right					
+168	played	overwhelming_stampede	Overwhelming Stampede	played	right					
+169	played	devoted_druid	Devoted Druid	played	right					
+170	played	knight_of_the_white_orchid	Knight of the White Orchid	played	right					
+171	played	forgotten_ancient	Forgotten Ancient	played	edge	rules	The counters move one after the other instead of all at once.	CR 608.2c	seen by a trigger on counters put	cls2c
+172	played	cackling_counterpart	Cackling Counterpart	played	right					
+173	played	burnished_hart	Burnished Hart	played	right					
+174	played	ash_barrens	Ash Barrens	played	right					
+175	played	rakdos_charm	Rakdos Charm	played	right					
+176	played	ornithopter_of_paradise	Ornithopter of Paradise	played	right					
+177	played	selfless_squire	Selfless Squire	played	right					
+178	played	agitator_ant	Agitator Ant	played	right					
+179	played	toxic_deluge	Toxic Deluge	played	right					
+180	played	reclamation_sage	Reclamation Sage	played	right					
+181	played	aether_gale	Aether Gale	played	right					
+182	played	cursed_mirror	Cursed Mirror	played	right					
+183	played	haywire_mite	Haywire Mite	played	right					
+184	played	game_trail	Game Trail	played	right					
+185	played	temple_of_mystery	Temple of Mystery	played	right					
+186	played	coral_atoll	Coral Atoll	played	right					
+187	played	zombie_apocalypse	Zombie Apocalypse	played	right					
+188	played	thoughtcast	Thoughtcast	played	right					
+189	played	study_hall	Study Hall	played	right					
+190	played	secret_rendezvous	Secret Rendezvous	played	right					
+191	played	gonti_lord_of_luxury	Gonti, Lord of Luxury	played	right					
+192	played	yavimaya_elder	Yavimaya Elder	played	right					
+193	played	loyal_apprentice	Loyal Apprentice	played	right					
+194	played	stinging_study	Stinging Study	played	faulty	writer	X is always the greatest mana value of the commanders owned; the player may choose any of them.	CR 608.2d, ruling	with two commanders	mended
+195	played	idol_of_oblivion	Idol of Oblivion	played	right					
+196	played	marble_diamond	Marble Diamond	played	right					
+197	played	swords_to_plowshares	Swords to Plowshares	played	right					
+198	played	temple_of_deceit	Temple of Deceit	read	right					
+199	played	champion_of_lambholt	Champion of Lambholt	played	right					
+200	played	ancient_copper_dragon	Ancient Copper Dragon	played	right					
+201	played	selesnya_sanctuary	Selesnya Sanctuary	played	right					
+202	played	sol_ring	Sol Ring	read	right					
+203	played	angel_of_serenity	Angel of Serenity	played	right					
+204	played	izzet_signet	Izzet Signet	read	right					
+205	played	polluted_mire	Polluted Mire	read	right					
+206	played	ghostly_prison	Ghostly Prison	played	right					
+207	played	trygon_predator	Trygon Predator	played	right					
+208	played	compulsive_research	Compulsive Research	played	right					
+209	played	blood_artist	Blood Artist	played	right					
+210	played	mind_stone	Mind Stone	played	right					
+211	played	rampant_growth	Rampant Growth	played	right					
+212	played	scavenger_grounds	Scavenger Grounds	played	right					
+213	played	chaos_warp	Chaos Warp	played	right					
+214	played	choked_estuary	Choked Estuary	played	right					
+215	played	darkwater_catacombs	Darkwater Catacombs	played	right					
+216	played	coiling_oracle	Coiling Oracle	played	right					
+217	played	orzhov_signet	Orzhov Signet	read	right					
+218	played	rite_of_replication	Rite of Replication	played	right					
+219	played	reanimate	Reanimate	played	right					
+220	played	sword_of_vengeance	Sword of Vengeance	played	right					
+221	played	custodi_soulbinders	Custodi Soulbinders	played	right					
+222	played	kodamas_reach	Kodama's Reach	played	right					
+223	played	garruks_uprising	Garruk's Uprising	played	right					
+224	played	blasphemous_act	Blasphemous Act	played	right					
+225	played	reef_worm	Reef Worm	played	right					
+226	played	grapple_with_the_past	Grapple with the Past	played	right					
+227	played	command_tower	Command Tower	played	right					
+228	played	elvish_visionary	Elvish Visionary	read	right					
+229	played	bonehoard	Bonehoard	played	right					
+230	played	worn_powerstone	Worn Powerstone	played	right					
+231	played	darksteel_mutation	Darksteel Mutation	played	right					
+232	played	kher_keep	Kher Keep	played	right					
+233	played	disrupt_decorum	Disrupt Decorum	played	right					
+234	played	storm_kiln_artist	Storm-Kiln Artist	played	right					
+235	played	twilight_mire	Twilight Mire	read	right					
+236	played	sunken_hollow	Sunken Hollow	played	right					
+237	played	valkyrie_harbinger	Valkyrie Harbinger	played	right					
+238	played	ruinous_intrusion	Ruinous Intrusion	played	right					
+239	played	mask_of_memory	Mask of Memory	played	right					
+240	played	harrow	Harrow	played	right					

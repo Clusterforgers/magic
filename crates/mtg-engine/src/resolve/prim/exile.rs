@@ -61,13 +61,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut snapshots = Vec::new();
     let mut exiled = Vec::new();
     let mut named = cx.scope.live_objects(what)?;
-    // "Exile that card" / "exile ~" after it died: the card it became in the graveyard, one zone change on (CR 400.7), as
+    // "Exile that card" / "exile ~" after it died: the card it became in the graveyard, one zone change on (CR 400.7e), as
     // `Move` finds it.
     if matches!(what, Ref::This) && cx.scope.cause.is_some() {
         for reference in cx.scope.objects(what)? {
-            if let Some(card) = state.object(reference.id).filter(|card| {
-                card.counter() == reference.counter + 1 && matches!(card.zone(), Zone::Graveyard(_))
-            }) && !named.iter().any(|seen| seen.id() == card.id())
+            if let Some(card) = cx
+                .scope
+                .cls2_found_again(reference)
+                .filter(|card| matches!(card.zone(), Zone::Graveyard(_)))
+                && !named.iter().any(|seen| seen.id() == card.id())
             {
                 named.push(card);
             }

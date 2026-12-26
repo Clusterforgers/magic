@@ -10,6 +10,7 @@ mod as_one;
 pub mod asked;
 pub(crate) mod cle2_passes;
 mod clread12_eminence;
+pub(crate) mod cls2_new_object;
 mod counted;
 #[cfg(test)]
 mod counted_tests;

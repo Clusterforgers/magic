@@ -304,6 +304,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clchecks6) Red Herring of the playtest cards (oracle id in its draft) has the rules of the Murders at Karlov Manor card of the same name: an exchange of a card in hand with a permanent or spell has no rule
 - [ ] (clchecks7) `causes/words.txt` asks for `win` where the text says "if you win the flip", once Desperate Gambit doubles its damage
 - [ ] (clchecks5) The smoke gate reports a step, a payment or a trigger that does nothing in all of a card's games at 2 and 4 seats, for the causes no check of text and rules sees (`research/causes.tsv`, "nothing"): a dead step, whose object it is, what happened in the turn, what moved on
+- [ ] (cls2a) A spell being cast chooses its targets by its text as a changed color word leaves it (CR 601.2a, 612.1): Swirl the Mists reads the printed word (`announce/`, `text_change.rs`)
+- [ ] (cls2c) "Move any number of counters" and "attach any number of Equipment" choose first and act at once (Forgotten Ancient, Goldwardens' Gambit)
+- [ ] (cls2d) Flash of a card holds wherever it may be cast from (Graveyard Shift cast from a graveyard); a `MayCast` of the card itself names one zone
+- [ ] (cls2e) "Instead of putting it into your graveyard" leaves a spell another player owns alone (Feather, the Redeemed)
+- [ ] (cls2f) `Arrived { of: This }` follows the card after any zone change; it keeps the links of `resolve/cls2_new_object.rs`
+- [ ] (cls2g) The walk that takes every offered play (`cle5_offers`, seed 4 at 2 seats) picks more strive targets than the mana pays for and rewinds Harness by Force: the walk picks targets it can pay, or the offer says how many it can
+- [ ] (cls2h) Red suites are green: `brain_loops::a_loop_that_wins` wants a loop the engine does not see, `crowded_turn` meets a loop that is not offered, Debt of Loyalty is read as Good, Clockwork Servant has five colors of identity; `assemble` and `proposal` name cards that are accepted (Fang-Druid Summoner, Maralen), the merge doubles the enter trigger of Soul Scourge and Laquatus's Champion
 
 ## Layouts
 

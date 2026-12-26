@@ -6,6 +6,7 @@ use mtg_cards::value::CastWay;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::cls2_rather_named::counted_names;
 use super::may::performed_name;
 use super::mp1_spell_limit::{Limit, faces_within};
 use super::wrong_effect;
@@ -245,7 +246,10 @@ fn granted(
         free: *free,
         way: *way,
         transformed: *transformed,
-        rather: rather.clone(),
+        rather: rather
+            .as_ref()
+            .map(|cost| counted_names(cx, cost))
+            .transpose()?,
         spend_as: *spend_as,
         faces: faces_within(cx, card, limit)?,
     }))
