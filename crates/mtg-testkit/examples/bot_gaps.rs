@@ -8,6 +8,8 @@
 //! played on follow them all, `PROOF=normal` proves by Normal's games, `FIELD=n` bounds the answers
 //! compared, `RACE=n` the seconds for one race and `WINDOWS=all` asks at every priority.
 //!
+//! `TRACE=n` with `show` prints the table over `n` turns after the bot's answer and after the other.
+//!
 //! `VERBOSE=1` prints a line for each decision as it is done.
 //!
 //! `... <mode> <level> show <seed> <nth>` plays the game to that answer again and prints the table, the answers the bot
@@ -48,7 +50,7 @@ use mtg_engine::{Decision, Engine, GameSetup};
 use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Level, SeatBrain, Settings, brain, paced_brain};
-use mtg_testkit::overlooked::playout::play_on;
+use mtg_testkit::overlooked::playout::{play_on, played_to};
 use mtg_testkit::overlooked::report::{Record, finding, ranked, table as ranking};
 use mtg_testkit::overlooked::sample::{Limits, Quota, find, picked, sample};
 use mtg_testkit::overlooked::{
@@ -272,16 +274,54 @@ fn shown(mode: &str, level: &str, seed: u64, nth: usize) {
     care.seconds = f64::INFINITY;
     let key = worlds_of(seed, nth);
     let seen = examine(&spot, &care, key).unwrap();
-    let mut record = Record::of(mode, level, seed, &seen);
+    let record = Record::of(mode, level, seed, &seen);
     println!("{} answers, {} games played on", seen.found, seen.played);
     println!("{}", finding(&record).unwrap_or("nothing better".into()));
-    if let Some(better) = &mut record.better {
-        if let Ok(text) = std::env::var("AGAINST") {
-            better.answer = text;
-        }
-        match again(&spot, &better.answer, var("WORLDS", 48), key) {
-            Some((answer, sure)) => println!("by Normal's games: {answer} {}", told(&sure)),
-            None => println!("no such answer"),
+    let found = record.better.map(|better| better.answer);
+    let Some(text) = std::env::var("AGAINST").ok().or(found) else {
+        return;
+    };
+    match again(&spot, &text, var("WORLDS", 48), key) {
+        Some((answer, sure)) => println!("by Normal's games: {answer} {}", told(&sure)),
+        None => println!("no such answer"),
+    }
+    let turns: u32 = var("TRACE", 0);
+    if turns > 0 {
+        trace(&spot, &text, turns, key);
+    }
+}
+
+/// Prints one redealt world played on by the quick policy, turn by turn, after the bot's answer and after `text`.
+fn trace(spot: &Spot, text: &str, turns: u32, key: u64) {
+    let decision = spot.engine.decision().unwrap().clone();
+    let world = judge::redealt(&spot.engine, decision.player, key, 0);
+    let field = wide(&world, &decision, &spot.chosen, 400, key).answers;
+    let other = field
+        .iter()
+        .find(|answer| show::words(&spot.engine, answer).contains(text));
+    for answer in std::iter::once(&spot.chosen).chain(other) {
+        println!("=== after {}", show::words(&spot.engine, answer));
+        for turns in 1..=turns {
+            let bounds = Bounds {
+                turns,
+                ..care().bounds
+            };
+            let (seat, policy) = (decision.player, Policy::Quick);
+            let ended = played_to(world.clone(), answer.clone(), seat, policy, key, bounds);
+            let Some((table, _)) = ended else {
+                break;
+            };
+            match table.decision() {
+                Some(asked) => println!("{}", show::table(&table, asked)),
+                None => println!(
+                    "{:?} in turn {}",
+                    table.result(),
+                    table.state().turn().number()
+                ),
+            }
+            if table.result().is_some() {
+                break;
+            }
         }
     }
 }

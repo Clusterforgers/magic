@@ -404,7 +404,7 @@ fn main() {
             },
         },
         Position {
-            name: "cycles with mana to spare and nothing else to do (Colossal Collision, four lands)",
+            name: "fetches a land by basic landcycling with nothing else to do (Colossal Collision, four lands)",
             table: idle_with(
                 "Colossal Collision",
                 vec![mountain(), forest(), mountain(), forest()],

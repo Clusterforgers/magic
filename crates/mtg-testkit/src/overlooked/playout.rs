@@ -75,13 +75,26 @@ fn live(state: &GameState, _seat: PlayerId, asked: PlayerId) -> bool {
 /// Gives `answer` to the decision pending in `world` and plays on to the end of the game or of `seat`'s part in it;
 /// `key` seeds the brains. `None` when the engine refuses the answer or one after it.
 pub fn play_on(
-    mut world: Engine,
+    world: Engine,
     answer: Answer,
     seat: PlayerId,
     policy: Policy,
     key: u64,
     bounds: Bounds,
 ) -> Option<Ended> {
+    let (world, answers) = played_to(world, answer, seat, policy, key, bounds)?;
+    Some(ended(&world, seat, answers))
+}
+
+/// The table [`play_on`] judges, where the game or `bounds` end it, and the answers it took.
+pub fn played_to(
+    mut world: Engine,
+    answer: Answer,
+    seat: PlayerId,
+    policy: Policy,
+    key: u64,
+    bounds: Bounds,
+) -> Option<(Engine, usize)> {
     let first = world.state().turn().number();
     let mut rollout =
         Search::new(seat, rollout_settings(Weights::NORMAL), key).judged(policy == Policy::Quick);
@@ -126,7 +139,7 @@ pub fn play_on(
         }
         answers += 1;
     }
-    Some(ended(&world, seat, answers))
+    Some((world, answers))
 }
 
 /// What the team of `seat` has, by the head, and what the opponents still in the game have together.
