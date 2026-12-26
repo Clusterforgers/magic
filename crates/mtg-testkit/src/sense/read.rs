@@ -8,7 +8,7 @@ use mtg_engine::choose::{
     CardsChoice, ChoiceOption, CostsChoice, ModeChoice, NumberChoice, OptionChoice, Target,
     TargetChoice, YesNoChoice,
 };
-use mtg_engine::combat::AttackTarget;
+use mtg_engine::combat::{AttackTarget, pair_may_block};
 use mtg_engine::decision::{Answer, AttackOptions, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -653,6 +653,7 @@ fn attacks(
     if kills {
         return slips;
     }
+    let may = |a: &Body, b: &Body| pair_may_block(engine.state(), a.id, b.id);
     // Attackers that all die for nothing: as many blockers wait that eat one as there are attackers.
     for player in seen.opponents() {
         let sent = at(player);
@@ -664,11 +665,15 @@ fn attacks(
             .iter()
             .copied()
             .filter(|id| !options.required.contains(id))
-            .filter(|id| body(*id).is_some_and(|a| walls.iter().any(|b| eats(b, a))))
+            .filter(|id| body(*id).is_some_and(|a| walls.iter().any(|b| eats(b, a) && may(a, b))))
             .collect();
         let eaters = walls
             .iter()
-            .filter(|b| sent.iter().filter_map(|id| body(*id)).any(|a| eats(b, a)))
+            .filter(|b| {
+                sent.iter()
+                    .filter_map(|id| body(*id))
+                    .any(|a| eats(b, a) && may(a, b))
+            })
             .count();
         if !doomed.is_empty() && doomed.len() == sent.len() && eaters >= sent.len() {
             slips.push((

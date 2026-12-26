@@ -413,9 +413,19 @@ impl<'a> Clash<'a> {
         Toll { worth, kills }
     }
 
-    /// What sending `who` at `front` comes to when its defenders block for the least: from none, the block that costs
-    /// the attacker most is added until none does, up to [`GANG`] on one attacker.
+    /// What sending `who` at `front` comes to when its defenders block for the least, one on each attacker or several.
     fn defended(&self, front: &Front, who: &[usize]) -> Toll {
+        let (alone, together) = (self.held_by(front, who, 1), self.held_by(front, who, GANG));
+        if alone.worth <= together.worth {
+            alone
+        } else {
+            together
+        }
+    }
+
+    /// The defence built from no block: the one that costs the attacker most is added until none does, up to `gang`
+    /// blockers on one attacker (as many as it takes where one alone may not block).
+    fn held_by(&self, front: &Front, who: &[usize], gang: usize) -> Toll {
         let mut blocks: Vec<Vec<usize>> = vec![Vec::new(); who.len()];
         let mut free: Vec<bool> = vec![true; front.walls.len()];
         let mut held = self.toll(front, who, &blocks);
@@ -428,7 +438,7 @@ impl<'a> Clash<'a> {
                     .copied()
                     .filter(|wall| free[*wall])
                     .collect();
-                for group in groups(&able, &blocks[place], needs) {
+                for group in groups(&able, &blocks[place], needs, gang) {
                     let before = std::mem::replace(&mut blocks[place], group.clone());
                     let toll = self.toll(front, who, &blocks);
                     blocks[place] = before;
@@ -713,13 +723,13 @@ fn at_home(
 }
 
 /// The blocks to try on an attacker that `held` block already: one more wall of `able` where enough are there, else as
-/// many as it `needs`, and up to [`GANG`] at once.
-fn groups(able: &[usize], held: &[usize], needs: usize) -> Vec<Vec<usize>> {
+/// many as it `needs`, and up to `gang` at once.
+fn groups(able: &[usize], held: &[usize], needs: usize, gang: usize) -> Vec<Vec<usize>> {
     let mut found: Vec<Vec<usize>> = Vec::new();
     let mut last: Vec<Vec<usize>> = vec![held.to_vec()];
     while last
         .first()
-        .is_some_and(|group| group.len() < GANG.max(needs))
+        .is_some_and(|group| group.len() < gang.max(needs))
     {
         let mut next: Vec<Vec<usize>> = Vec::new();
         for group in &last {
@@ -758,11 +768,29 @@ pub fn better_attack(seen: &Seen<'_>, options: &AttackOptions, held: Attack) -> 
     let Some((worth, attack)) = clash.best() else {
         return held;
     };
-    if worth > clash.worth(&plan) + BETTER && options.accepts(&attack) {
-        attack
-    } else {
-        held
-    }
+    let better = worth > clash.worth(&plan) + BETTER && options.accepts(&attack);
+    // Dead is dead: what the model expects of the blocks gives up no kill that they cannot stop.
+    let spared = || {
+        let dead = killed(seen, &attack);
+        killed(seen, &held)
+            .iter()
+            .any(|player| !dead.contains(player))
+    };
+    if better && !spared() { attack } else { held }
+}
+
+/// The opponents `attack` kills whatever anybody blocks.
+fn killed(seen: &Seen<'_>, attack: &Attack) -> Vec<PlayerId> {
+    let field = seen.bodies();
+    let dies = |player: &PlayerId| {
+        let sent: Vec<ObjectId> = attack
+            .iter()
+            .filter(|(_, target)| *target == AttackTarget::Player(*player))
+            .map(|(id, _)| *id)
+            .collect();
+        !sent.is_empty() && sure_damage(seen, &field, &sent, *player) >= seen.life(*player)
+    };
+    seen.opponents().into_iter().filter(dies).collect()
 }
 
 /// The attack that kills one opponent more than `kill`, whatever anybody blocks, when the model finds one.
@@ -770,22 +798,10 @@ pub fn another_kill(seen: &Seen<'_>, options: &AttackOptions, kill: Attack) -> A
     if !follows(Rule::Clash) {
         return kill;
     }
-    let field = seen.bodies();
-    let killed = |attack: &Attack| -> Vec<PlayerId> {
-        let dies = |player: &PlayerId| {
-            let sent: Vec<ObjectId> = attack
-                .iter()
-                .filter(|(_, target)| *target == AttackTarget::Player(*player))
-                .map(|(id, _)| *id)
-                .collect();
-            sure_damage(seen, &field, &sent, *player) >= seen.life(*player)
-        };
-        seen.opponents().into_iter().filter(dies).collect()
-    };
     let Some((_, attack)) = Clash::new(seen, options).best() else {
         return kill;
     };
-    let (dead, before) = (killed(&attack), killed(&kill));
+    let (dead, before) = (killed(seen, &attack), killed(seen, &kill));
     if dead.len() > before.len()
         && before.iter().all(|player| dead.contains(player))
         && options.accepts(&attack)
