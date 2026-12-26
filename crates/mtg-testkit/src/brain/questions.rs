@@ -248,10 +248,13 @@ pub fn dearest_cost(options: &CostsOptions) -> Answer {
         .iter()
         .find(|total| total.costs.is_empty())
         .map_or(0, |total| total.mana.mana_value());
+    // The totals name the costs that cannot be paid now as well.
+    let payable =
+        |index| index < gift::SEAT_BASE && options.optional.iter().any(|c| c.index == index);
     let dearest = options
         .totals
         .iter()
-        .filter(|total| matches!(total.costs[..], [index] if index < gift::SEAT_BASE))
+        .filter(|total| matches!(total.costs[..], [index] if payable(index)))
         .filter(|total| total.mana.mana_value() > bare)
         .max_by_key(|total| total.mana.mana_value());
     Answer::ChooseCosts(dearest.map_or_else(
