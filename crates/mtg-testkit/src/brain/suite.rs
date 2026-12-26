@@ -6,6 +6,7 @@
 //! a [`Judge::Outcome`] case lets the brain play seat 0 while every other seat answers passively
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
+mod plays;
 mod sense;
 
 use std::sync::Arc;
@@ -76,6 +77,8 @@ pub enum Theme {
     Ability,
     /// Plays no person would miss.
     Sense,
+    /// Plays at priority a quick look passes over.
+    Play,
 }
 
 /// When an outcome case stops playing.
@@ -1743,6 +1746,19 @@ use sense::{
     walls_elsewhere_do_not_stop_an_attack,
 };
 
+use plays::{
+    a_creature_before_a_level, a_ritual_for_the_dragon, cast_it_face_down,
+    cast_rather_than_foretell, cast_rather_than_suspend, cast_the_commander_again,
+    cast_the_prepared_spell, cycle_the_spare_land, develop_rather_than_foretell,
+    draw_before_the_creature, embalm_with_mana_left_over, flashback_with_mana_left_over,
+    foretell_with_mana_left_over, keep_the_healthy_creature, keep_the_ritual,
+    level_up_with_all_the_mana, one_spell_that_is_worth_two, open_the_way_for_the_attacker,
+    play_the_needed_land, plot_what_is_out_of_reach, sacrifice_the_doomed_for_cards,
+    suspend_on_the_first_turn, suspend_what_is_out_of_reach, the_creature_before_its_payoff,
+    the_creature_before_the_cards, the_land_pays_for_the_tracker, the_land_waits_for_the_tracker,
+    the_payoff_before_what_it_sees, the_way_is_open_already, two_spells_for_the_price_of_one,
+};
+
 /// Every case of the suite.
 pub fn cases() -> Vec<Case> {
     macro_rules! case {
@@ -1841,5 +1857,35 @@ pub fn cases() -> Vec<Case> {
         case!(Sense, sacrifice_the_idle_creature),
         case!(Sense, kill_the_brute_not_the_spent_drawer),
         case!(Sense, put_the_quiet_permanent_down),
+        case!(Play, foretell_with_mana_left_over),
+        case!(Play, cast_rather_than_foretell),
+        case!(Play, develop_rather_than_foretell),
+        case!(Play, suspend_on_the_first_turn),
+        case!(Play, suspend_what_is_out_of_reach),
+        case!(Play, cast_rather_than_suspend),
+        case!(Play, plot_what_is_out_of_reach),
+        case!(Play, cast_the_prepared_spell),
+        case!(Play, two_spells_for_the_price_of_one),
+        case!(Play, one_spell_that_is_worth_two),
+        case!(Play, open_the_way_for_the_attacker),
+        case!(Play, the_way_is_open_already),
+        case!(Play, a_ritual_for_the_dragon),
+        case!(Play, keep_the_ritual),
+        case!(Play, the_land_waits_for_the_tracker),
+        case!(Play, the_land_pays_for_the_tracker),
+        case!(Play, level_up_with_all_the_mana),
+        case!(Play, a_creature_before_a_level),
+        case!(Play, cycle_the_spare_land),
+        case!(Play, play_the_needed_land),
+        case!(Play, sacrifice_the_doomed_for_cards),
+        case!(Play, keep_the_healthy_creature),
+        case!(Play, embalm_with_mana_left_over),
+        case!(Play, flashback_with_mana_left_over),
+        case!(Play, cast_it_face_down),
+        case!(Play, cast_the_commander_again),
+        case!(Play, the_payoff_before_what_it_sees),
+        case!(Play, the_creature_before_its_payoff),
+        case!(Play, draw_before_the_creature),
+        case!(Play, the_creature_before_the_cards),
     ]
 }
