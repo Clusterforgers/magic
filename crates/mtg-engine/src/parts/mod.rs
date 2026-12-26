@@ -946,9 +946,15 @@ impl Part {
 
     /// Whether the player could pay the part now with `barred` left alone, and the objects it would take, leaving the
     /// `spare` ones for the mana as far as it can (the player picks the real ones; this is what the check claims). A
-    /// counted part is payable: X can be 0.
+    /// counted part is payable: X can be 0, but a player who controls no creature can't blight at all (CR 701.68b).
     pub(crate) fn payable(&self, payer: &Payer<'_>, spare: &[ObjectId]) -> Option<Vec<ObjectId>> {
         match self {
+            Part::X(inner)
+                if matches!(&**inner, Part::Pick(pick)
+                    if matches!(pick.kind, Kind::Blight(_)) && pick.candidates(payer).is_empty()) =>
+            {
+                None
+            }
             Part::Life(amount) => life::payable(payer, *amount).then(Vec::new),
             Part::Energy(amount) => energy::payable(payer, *amount).then(Vec::new),
             Part::Spend { counter, count } => spend::payable(payer, counter, *count).then(Vec::new),

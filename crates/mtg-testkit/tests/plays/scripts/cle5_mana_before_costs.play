@@ -159,3 +159,35 @@ at 5 1 Main1
 do
 pass
 cannot cast Quantum Reduction
+
+=== Soul Immolation: without a creature nobody can blight, not even for X = 0
+players 2
+bf 0 Mountain*5
+hand 0 Soul Immolation
+do
+cannot cast Soul Immolation
+
+=== Soul Immolation: with a creature X may be 0
+players 2
+bf 0 Mountain*5; Grizzly Bears
+hand 0 Soul Immolation
+do
+cast Soul Immolation
+num 0
+settle
+life 1 20
+zone gy 0 Soul Immolation
+
+=== Soul Immolation: X counters on one creature, X damage to the others
+players 2
+bf 0 Mountain*5; Grizzly Bears
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Soul Immolation
+do
+cast Soul Immolation
+num 2
+settle
+life 1 18
+count 0 Grizzly Bears 0
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1

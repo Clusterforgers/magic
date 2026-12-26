@@ -530,7 +530,7 @@ export function cardLabel(
   const sick = seen.states === true ? 'sick' : 'summoning sick'
   const states = statusWords(object, role, links).map((word) => (word === 'summoning sick' ? sick : word))
   if (seen.states === true) parts.push(...states)
-  const kind = seen.type === true && object.kind === 'Token' ? 'Token ' : ''
+  const kind = object.kind === 'Token' ? 'Token ' : ''
   const type = [kind + typeLine(object), ...keywordNames(object).map((name) => name.toLowerCase())]
   if (seen.type === true) parts.push(...type)
   const numbers = powerToughness(object)
