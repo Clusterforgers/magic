@@ -18,6 +18,7 @@ use super::Slip;
 use crate::bot::apply_answer;
 use crate::brain::combat::{Attack, eats, greedy_blocks, sure_damage};
 use crate::brain::eval::{Weights, creature_value, evaluate_with, player_standing};
+use crate::brain::rules;
 use crate::brain::seen::{Body, Seen};
 use crate::brain::table::same_table;
 use crate::brain::targets::{rank_targets, target_answer};
@@ -227,7 +228,10 @@ pub(super) fn outcome(
             &note(String::new()),
         ));
     }
-    if same_table(&idle, &done, seat) {
+    let shows = matches!(play, PriorityAction::Activate(ability)
+        if rules::printed(&seen, *ability)
+            .is_some_and(|rule| rules::any(rule.effects(), &rules::shows)));
+    if !shows && same_table(&idle, &done, seat) {
         slips.push((
             if spell {
                 Slip::SpellForNothing

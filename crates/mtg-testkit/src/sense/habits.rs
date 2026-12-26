@@ -50,15 +50,6 @@ pub(super) struct Habits {
     open: BTreeMap<(PlayerId, String), u32>,
 }
 
-/// The rule of `ability` when it is printed on its card.
-fn rule<'a>(seen: &Seen<'a>, ability: AbilityRef) -> Option<&'a Ability> {
-    let card = seen.card(ability.object)?;
-    (ability.source == AbilitySource::Printed)
-        .then(|| card.rules.get(ability.ability))
-        .flatten()
-        .map(AsRef::as_ref)
-}
-
 /// The key of an ability: its card and place.
 fn key(engine: &Engine, ability: AbilityRef) -> String {
     format!("{} {}", name(engine, ability.object), ability.ability)
@@ -153,7 +144,7 @@ impl Habits {
         let mut slips = Vec::new();
         let mut keys = BTreeSet::new();
         for ability in &options.abilities {
-            let plain = rule(seen, *ability).is_some_and(|rule| {
+            let plain = rules::printed(seen, *ability).is_some_and(|rule| {
                 matches!(rule, Ability::Activated { .. })
                     && !rule.is_mana_ability()
                     && !fetches(rule)
@@ -212,7 +203,7 @@ fn chances(engine: &Engine, seen: &Seen<'_>, options: &PriorityOptions) -> Vec<(
             }
             continue;
         }
-        let Some(rule) = rule(seen, *ability) else {
+        let Some(rule) = rules::printed(seen, *ability) else {
             continue;
         };
         // Past the lands a hand needs the search is worth little.
@@ -277,7 +268,7 @@ fn spent_early(engine: &Engine, seen: &Seen<'_>) -> Option<(Slip, String)> {
 fn short_life(engine: &Engine, seen: &Seen<'_>, ability: AbilityRef) -> Option<(Slip, String)> {
     let life = seen.life(seen.seat());
     let behind = seen.opponents().into_iter().any(|p| seen.life(p) > life);
-    let rule = rule(seen, ability)?;
+    let rule = rules::printed(seen, ability)?;
     let pays = rules::costs(rule)
         .iter()
         .any(|item| matches!(item, CostItem::PayLife(_)))

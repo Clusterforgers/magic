@@ -428,10 +428,7 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
 /// Whether `ability` takes nothing the turn could still use: a loyalty ability that removes no counters, and after the
 /// combat the equip ability of an Equipment on nothing.
 fn costs_nothing(seen: &Seen<'_>, ability: AbilityRef) -> bool {
-    let rule = (ability.source == AbilitySource::Printed)
-        .then(|| seen.card(ability.object)?.rules.get(ability.ability))
-        .flatten();
-    if let Some(Ability::Loyalty { cost, .. }) = rule.map(AsRef::as_ref) {
+    if let Some(Ability::Loyalty { cost, .. }) = rules::printed(seen, ability) {
         return matches!(cost, LoyaltyCost::Plus(_) | LoyaltyCost::Zero);
     }
     equipment(seen.state(), ability.object) == Some(false) && seen.turn().step() == Step::Main2

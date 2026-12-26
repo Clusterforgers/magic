@@ -10,6 +10,9 @@ use mtg_cards::modify::{GameRule, Modification};
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{ReplaceBy, TriggerPattern};
 use mtg_core::card::CardType;
+use mtg_engine::abilities::{AbilityRef, AbilitySource};
+
+use super::seen::Seen;
 
 /// Whether `look` holds for one of `effects`, an effect inside one, or what they give away: the abilities of a token or an
 /// emblem they make or of a permanent they change.
@@ -83,6 +86,29 @@ pub fn draws(effect: &Effect) -> bool {
         Effect::Pay { cost, .. } => cost.0.iter().any(|item| matches!(item, CostItem::Draw(_))),
         _ => false,
     }
+}
+
+/// The rule of `ability` when it is printed on its card.
+pub fn printed<'a>(seen: &Seen<'a>, ability: AbilityRef) -> Option<&'a Ability> {
+    let card = seen.card(ability.object)?;
+    (ability.source == AbilitySource::Printed)
+        .then(|| card.rules.get(ability.ability))
+        .flatten()
+        .map(AsRef::as_ref)
+}
+
+/// Whether `effect` shows cards that were hidden: the top of a library, a hand, a card face down.
+pub const fn shows(effect: &Effect) -> bool {
+    matches!(
+        effect,
+        Effect::Scry { .. }
+            | Effect::Surveil { .. }
+            | Effect::LookAtTop { .. }
+            | Effect::PlayerLooksAtTop { .. }
+            | Effect::LookAtHand { .. }
+            | Effect::LookAtFaceDown { .. }
+            | Effect::Reveal { .. }
+    )
 }
 
 /// Whether `effect` searches a library.

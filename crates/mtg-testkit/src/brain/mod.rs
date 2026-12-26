@@ -190,6 +190,9 @@ const ENDGAME_TIME: std::time::Duration = std::time::Duration::from_millis(400);
 /// How often one play (an ability, say) may be made in a turn.
 const REPEATS: usize = 3;
 
+/// The redealt worlds in which an ability that changes nothing is read.
+const WORLDS: u64 = 3;
+
 /// How many plays a heuristic bot makes in one turn before it only passes.
 const TURN_PLAYS: usize = 40;
 
@@ -391,8 +394,14 @@ impl HeuristicBot {
                 if self.played.len() >= TURN_PLAYS {
                     return Answer::Priority(PriorityAction::Pass);
                 }
-                let play =
-                    priority::plan_priority(&mut search, engine, options, &self.held(engine));
+                let mut held = self.held(engine);
+                let mut play = priority::plan_priority(&mut search, engine, options, &held);
+                while self.undone(engine, &Answer::Priority(play.clone()), key) {
+                    held.push(play);
+                    let mut again =
+                        Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
+                    play = priority::plan_priority(&mut again, engine, options, &held);
+                }
                 if play != PriorityAction::Pass {
                     self.played.push(play.clone());
                 }
@@ -637,37 +646,35 @@ impl HeuristicBot {
             return (prior, answers);
         }
         answers.retain(|answer| *answer != prior);
-        if follows(Rule::Undone) && answers.iter().any(activates) {
-            // Judged in worlds whose hidden cards are redealt, so it reads nothing the seat cannot see.
-            let worlds = [0, 1, 2].map(|nth| {
-                let mut world = engine.clone();
-                world.redeal(self.seat, key.wrapping_add(nth));
-                world
-            });
-            answers.retain(|answer| {
-                let Answer::Priority(PriorityAction::Activate(ability)) = answer else {
-                    return true;
-                };
-                let object = ability.object;
-                !worlds
-                    .iter()
-                    .all(|world| self.undone(world, answer, object, key))
-            });
-        }
+        answers.retain(|answer| !self.undone(engine, answer, key));
         answers.insert(0, prior.clone());
         let answers = deep::distinct(engine, answers);
         (prior, answers)
     }
 
-    /// Whether the ability `answer` activates on an empty stack leaves the table of `world` as it is once it has resolved.
-    fn undone(&self, world: &Engine, answer: &Answer, object: ObjectId, key: u64) -> bool {
-        world.state().stack().is_empty()
-            && Search::new(self.seat, self.settings, key)
+    /// Whether `answer` activates an ability on an empty stack that leaves the table as it is once it has resolved, in
+    /// every one of a few worlds whose hidden cards are redealt.
+    fn undone(&self, engine: &Engine, answer: &Answer, key: u64) -> bool {
+        let Answer::Priority(PriorityAction::Activate(ability)) = answer else {
+            return false;
+        };
+        let rule = rules::printed(&Seen::new(engine.state(), self.seat), *ability);
+        if !follows(Rule::Undone)
+            || !engine.state().stack().is_empty()
+            || rule.is_some_and(|rule| rules::any(rule.effects(), &rules::shows))
+        {
+            return false;
+        }
+        (0..WORLDS).all(|nth| {
+            let mut world = engine.clone();
+            world.redeal(self.seat, key.wrapping_add(nth));
+            Search::new(self.seat, self.settings, key)
                 .play_out(world.clone(), answer.clone(), Horizon::Settle)
                 .is_some_and(|(_, done)| {
-                    table::same_table(world, &done, self.seat)
-                        || table::crewed_again(world, &done, self.seat, object)
+                    table::same_table(&world, &done, self.seat)
+                        || table::crewed_again(&world, &done, self.seat, ability.object)
                 })
+        })
     }
 
     /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,
@@ -693,11 +700,6 @@ impl HeuristicBot {
             })
             .collect()
     }
-}
-
-/// Whether `answer` activates an ability.
-const fn activates(answer: &Answer) -> bool {
-    matches!(answer, Answer::Priority(PriorityAction::Activate(_)))
 }
 
 /// `attack` as far as the engine takes it: a taxed attack loses its last creatures until what is left can be paid for (an

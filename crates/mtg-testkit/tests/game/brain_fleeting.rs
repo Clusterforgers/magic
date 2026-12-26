@@ -115,3 +115,37 @@ fn nothing_is_crewed_twice(
     }
     assert!(crews <= 1, "crewed {crews} times");
 }
+
+/// The bot's own first choice and what its search tries beside it leave out what changes nothing.
+#[rstest]
+fn no_ability_is_used_for_nothing(
+    #[values(
+        "Scandalmonger",
+        "Vampiric Dragon",
+        "Flamewar, Brash Veteran",
+        "The Sound of Drums",
+        "Fall of Cair Andros",
+        "Voodoo Doll"
+    )]
+    name: &str,
+    #[values(1, 2)] seed: u64,
+) {
+    let mut engine = garage(&[name]);
+    let mut watch = Watch::default();
+    let mut brains = [0, 1].map(|seat| paced_brain(Level::Hard, seed, pid(seat)));
+    while let Some(decision) = engine.decision().cloned() {
+        if engine.state().turn().number() != 9 {
+            break;
+        }
+        let answer = brains[decision.player.index()].choose(&decision, Some(&engine));
+        watch.answered(&engine, &decision, &answer);
+        engine.apply(answer).unwrap();
+    }
+    let slips = watch.findings().iter().map(|found| found.slip);
+    assert_eq!(
+        slips
+            .filter(|slip| *slip == Slip::AbilityForNothing)
+            .count(),
+        0
+    );
+}
