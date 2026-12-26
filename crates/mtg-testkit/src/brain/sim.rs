@@ -360,12 +360,21 @@ impl Search {
         let start = Start {
             turn: sim.state().turn().number(),
         };
-        sim.set_reading(Some(super::reading::rollout(self.seat)));
+        sim.set_reading(Some(self.reading(horizon)));
         apply_answer(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
         self.looked = false;
         self.prime(&sim);
         self.settle(sim, start, horizon, 0)
+    }
+
+    /// The options a simulation to `horizon` looks at.
+    fn reading(&self, horizon: Horizon) -> mtg_engine::Reading {
+        // Without the rule a pass on an empty stack is played on from there.
+        let settles = horizon != Horizon::Settle || follows(Rule::PassStands);
+        let horizon = if settles { horizon } else { Horizon::EndOfTurn };
+        let plays = self.settings.lookahead || self.settings.fair;
+        super::reading::simulation(self.seat, horizon, plays)
     }
 
     /// Starts a simulation of `engine`: every seat that plays by itself may make its [`ROLLOUT_PLAYS`] again.
@@ -708,7 +717,7 @@ impl Search {
             }
             let play = PriorityAction::CastSpell(id);
             let mut copy = engine.clone();
-            copy.set_reading(Some(super::reading::rollout(seat)));
+            copy.set_reading(Some(self.reading(Horizon::Settle)));
             if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }
