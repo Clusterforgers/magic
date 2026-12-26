@@ -35,7 +35,8 @@ import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useEdgeFade } from './useEdgeFade'
 import { useLitBelow } from './useLitBelow'
-import { useMarkedIds } from './useMarkedIds'
+import { NO_PILES } from './prompt/attackPiles'
+import { useMarkedIds, usePiles } from './useMarkedIds'
 import { useStable } from './useStable'
 import { useContentBox, useStillOnResize } from './useZoneFit'
 import { useDockNotch, withNotch } from './dockNotch'
@@ -193,6 +194,9 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   const notch = useDockNotch(zone, own && facing === 'near', content)
   const permanents = useMemo(() => idsOfRows(stacks.plain), [stacks])
   const marked = useMarkedIds(permanents)
+  const allPiles = usePiles()
+  // Only your own creatures attack for you, so no other board fits again as the attack changes.
+  const piles = own ? allPiles : NO_PILES
   const [opened, setOpened] = useState<ReadonlySet<string>>(NONE)
   // An opponent's lands fold into its pod's lands chip, so its creatures and other permanents get the board's room; the
   // chip lays them out, and a prompt that marks one of them lays them out while it waits.
@@ -239,6 +243,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
         facing,
         opened,
         marked,
+        piles,
         held: { creatures: creatureGhosts, other: otherGhosts, lands: landGhosts },
         least,
         hold: notchMoved ? undefined : held(),
@@ -252,7 +257,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
       ? { box: kept, alone: keptFit }
       : { box: covered, alone: coveredFit }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `notchMoved` and `held` are read when `notch` changes, never a reason to fit again
-  }, [content, notch, shown, facing, opened, marked, creatureGhosts, otherGhosts, landGhosts, least])
+  }, [content, notch, shown, facing, opened, marked, piles, creatureGhosts, otherGhosts, landGhosts, least])
   const aloneWidth = alone.fit?.cardWidth ?? null
   const layout = useMemo(
     () =>
@@ -264,6 +269,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
             facing,
             opened,
             marked,
+            piles,
             held: { creatures: creatureGhosts, other: otherGhosts, lands: landGhosts },
             most,
             least,
@@ -279,6 +285,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
       facing,
       opened,
       marked,
+      piles,
       creatureGhosts,
       otherGhosts,
       landGhosts,

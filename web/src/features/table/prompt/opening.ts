@@ -5,6 +5,7 @@
 import type { PendingDecision, PlayState, PlayStore } from '@/play/store'
 import type { ObjectId, Target } from '@/protocol/generated'
 import type { DecisionName } from '../turnText'
+import { pilesOf } from './attackPiles'
 import { boundsOf, distinctCards } from './cardsText'
 import { overTotal } from './cardsTotal'
 import { distinctTargets as attackTargets } from './combatText'
@@ -49,7 +50,10 @@ const OPENINGS: { [K in DecisionName]?: (options: OptionsOf<K>, state: PlayState
         ? defenders.flatMap((target) => ('Planeswalker' in target ? [target.Planeswalker] : []))
         : []
     const attacking = required.filter((id) => legal.includes(id))
-    return picks(markCards(ownCardIds(state), [...walkers, ...legal], attacking))
+    return {
+      ...picks(markCards(ownCardIds(state), [...walkers, ...legal], attacking)),
+      piles: pilesOf(able, required, new Map()),
+    }
   },
   DeclareBlockers: ({ blockers }, state) => {
     const able = blockers.filter((option) => option.can_block.length > 0)

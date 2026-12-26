@@ -27,6 +27,13 @@ export type CombatRole = 'attacking' | 'blocked' | 'blocking'
 /** How the decision layer marks a card; the table itself never sets one. */
 export type Highlight = 'legal' | 'dimmed' | 'selected'
 
+/** What a screen reader says for each mark. */
+export const MARK_WORDS: Record<Highlight, string> = {
+  legal: 'available',
+  dimmed: 'not available',
+  selected: 'selected',
+}
+
 /** The colour of a card frame: one colour, gold for several, grey for none. */
 export type Frame = 'white' | 'blue' | 'black' | 'red' | 'green' | 'gold' | 'colorless'
 

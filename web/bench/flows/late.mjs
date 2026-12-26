@@ -121,6 +121,9 @@ const BLOCKER = 'css [data-seat-area="0"] button[aria-label^="Centaur Courser"][
 const mine = (answers) => last(answers, 'DeclareAttackers') ?? []
 const at = (attackers, player) => attackers.filter(([, target]) => target.Player === player).length
 
+/** The commit that lets one answer stand for all equal triggers. */
+const ONE_ANSWER = '1c2937b1b'
+
 export const LATE = [
   {
     id: 'late-equip-token',
@@ -278,7 +281,14 @@ export const LATE = [
       ],
       [45, 0, 'Main1'],
     ),
-    steps: ['hand Blasphemous Act', PAY, ...Array(15).fill('button Bo')],
+    ways: [
+      { name: 'one by one', steps: ['hand Blasphemous Act', PAY, ...Array(15).fill('button Bo')] },
+      {
+        name: 'one answer for all',
+        since: ONE_ANSWER,
+        steps: ['hand Blasphemous Act', PAY, 'radio All 15*', 'button Bo'],
+      },
+    ],
     fewest: { clicks: 4, questions: 3 },
     done: ({ view }) => life(view, 1) === 40 - 15,
   },
@@ -302,12 +312,15 @@ export const LATE = [
     ways: [
       {
         name: 'resolve after each',
+        until: ONE_ANSWER,
         steps: Array.from({ length: 17 }, (_, index) => (index % 2 === 0 ? 'button Yes*' : 'button Resolve')),
       },
       {
         name: 'pass the trigger from then on',
+        until: ONE_ANSWER,
         steps: ['button Yes*', 'button Auto-pass this trigger*', ...Array(8).fill('button Yes*')],
       },
+      { name: 'one answer for all', since: ONE_ANSWER, steps: ['button Yes*'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) =>

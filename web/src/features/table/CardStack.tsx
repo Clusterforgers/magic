@@ -2,12 +2,13 @@ import { memo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
-import { cardLabel } from './cardModel'
+import { cardLabel, MARK_WORDS } from './cardModel'
 import { FOCUS_RING, HIGHLIGHT, SIZE } from './cardSize'
 import type { CardSize } from './cardSize'
 import { CardFace } from './CardFace'
 import { ChosenMark } from './ChosenMark'
-import { useCardMark } from './prompt/marks'
+import { useCardMark, useMarksStore } from './prompt/marks'
+import { combatRoleIn } from './selectors'
 import { usePreviewHandlers } from './usePreviewHandlers'
 
 /** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say. */
@@ -32,6 +33,8 @@ export interface CardStackProps {
   id: ObjectId
   /** How many equal permanents the pile holds. */
   count: number
+  /** All of them, the one on top first. */
+  members: readonly ObjectId[]
   size?: CardSize
   /** The box comes from the row the stack sits in, as for a `Card`. */
   fit?: boolean
@@ -45,11 +48,13 @@ export interface CardStackProps {
 
 /**
  * Equal permanents drawn as one card with a "×N" chip and two edges behind it. A click or Enter opens it in place
- * (`onOpen`); hover and focus preview the card on top. It reads only that card's object, and is memoised.
+ * (`onOpen`); hover and focus preview the card on top. While a prompt takes equal cards as piles (`Piles`), a click or
+ * Enter chooses the whole pile instead. It reads only the object of the card on top, and is memoised.
  */
 export const CardStack = memo(function CardStack({
   id,
   count,
+  members,
   size = 'normal',
   fit = false,
   tabbable = true,
@@ -57,22 +62,37 @@ export const CardStack = memo(function CardStack({
   covered = false,
 }: CardStackProps) {
   const object = usePlay((state) => state.objectsById[id])
-  // A stack with a member the prompt needs is open, so the only mark a closed one carries is the dimming of the rest.
-  const { highlight } = useCardMark(id)
+  // A stack with a member the prompt needs is open unless the prompt takes it whole, as a pile.
+  const { highlight, toggles, note } = useCardMark(id)
+  const marks = useMarksStore()
+  const role = usePlay((state) => combatRoleIn(state, id))
+  const chosen = highlight === 'selected'
+  const picks = chosen || highlight === 'legal'
   // A click opens the stack and pins nothing: it is an act, not a request to look.
-  const handlers = usePreviewHandlers(id, () => onOpen(id))
+  const handlers = usePreviewHandlers(id, (from) =>
+    picks ? marks.select(id, from, members) : onOpen(id),
+  )
   if (object === undefined) return null
+  const words = [
+    ...(picks && !(chosen && toggles) ? [MARK_WORDS[highlight]] : []),
+    ...(note === undefined || note.words === '' ? [] : [note.words]),
+  ]
+    .map((word) => `, ${word}`)
+    .join('')
   const tapped = object.permanent?.tapped === true
   return (
     <button
       type="button"
       data-object-id={id}
       data-stack={count}
+      data-pile={members.join(' ')}
+      data-cue={note?.cue}
       data-highlight={highlight}
       data-size={size}
       data-tapped={tapped || undefined}
-      aria-label={`${count} × ${cardLabel(object, null)}, stacked`}
-      aria-expanded={false}
+      aria-label={`${count} × ${cardLabel(object, role)}, stacked${words}`}
+      aria-expanded={picks ? undefined : false}
+      aria-pressed={picks && toggles ? chosen : undefined}
       tabIndex={tabbable ? 0 : -1}
       {...handlers}
       className={cn(
@@ -82,9 +102,9 @@ export const CardStack = memo(function CardStack({
         highlight === undefined ? null : HIGHLIGHT[highlight],
       )}
     >
-      <CardFace object={object} role={null} size={size} fit={fit} stacked />
+      <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked />
       {covered ? null : <StackCount count={count} />}
-      {highlight === 'selected' ? <ChosenMark /> : null}
+      {chosen ? <ChosenMark /> : null}
     </button>
   )
 })

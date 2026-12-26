@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { ObjectId } from '@/protocol/generated'
+import type { Piles } from './prompt/attackPiles'
 import { useMarksStore } from './prompt/marks'
 
 const NONE: ReadonlySet<ObjectId> = new Set()
@@ -29,4 +30,10 @@ export function useMarkedIds(ids: readonly ObjectId[]): ReadonlySet<ObjectId> {
       .join(','),
   )
   return useMemo(() => (snapshot === '' ? NONE : new Set(snapshot.split(',').map(Number))), [snapshot])
+}
+
+/** The piles the active prompt lets its marked cards stand in. Redraws when they change. */
+export function usePiles(): Piles {
+  const store = useMarksStore()
+  return useSyncExternalStore(store.subscribePiles, store.piles)
 }

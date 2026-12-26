@@ -42,8 +42,10 @@ export type Groupable = Pick<
   counters?: readonly (readonly [CounterKind, number])[]
   /** The objects attached to it. */
   attachments?: readonly ObjectId[]
-  /** What it does in the current combat. One that takes part is never merged, so its marks and lines stay its own. */
+  /** What it does in the current combat. One that blocks or is blocked is never merged, so its marks and lines stay its own. */
   role?: CombatRole | null
+  /** What an attacker nobody blocks attacks: equal ones at one target stay one pile. */
+  attacks?: string
   /** A delayed trigger names it ("sacrifice it at the beginning of the next end step"). */
   waits?: boolean
 }
@@ -118,17 +120,18 @@ export function faceOf(permanent: Groupable): string {
     state?.level ?? null,
     state?.phased_out === true,
     doingKey(permanent, permanent.waits === true),
+    permanent.attacks ?? null,
   ])
 }
 
 const merges = (permanent: Groupable, options: GroupOptions): boolean =>
-  (permanent.role ?? null) === null &&
+  ((permanent.role ?? null) === null || permanent.attacks !== undefined) &&
   (options.groupOthers === true || permanent.kind === 'Token' || permanent.types.includes('Land'))
 
 /**
  * Merges permanents with the same face into stacks, in the order of each stack's first member. Lands and tokens
  * always merge, other cards only with `groupOthers`; tapped and untapped permanents are never in one stack, and one
- * that takes part in combat (`role`) stays alone. A merged stack is keyed by its face and a permanent that stays alone
+ * that blocks or is blocked (`role`) stays alone. A merged stack is keyed by its face and a permanent that stays alone
  * by its id, so a key survives members joining and leaving and no other stack's key moves.
  */
 export function groupPermanents<T extends Groupable>(

@@ -15,9 +15,14 @@ import {
 import { flushSync } from 'react-dom'
 import type { ObjectId } from '@/protocol/generated'
 import type { Highlight } from '../cardModel'
+import { NO_PILES } from './attackPiles'
+import type { Piles } from './attackPiles'
 
-/** What a click on a marked card does: it gets the card's id and the element clicked, which a popup anchors at. */
-export type CardSelect = (id: ObjectId, from?: HTMLElement) => void
+/**
+ * What a click on a marked card does: it gets the card's id and the element clicked, which a popup anchors at, and for a
+ * pile of equal cards drawn as one (`Piles`) all of them.
+ */
+export type CardSelect = (id: ObjectId, from?: HTMLElement, pile?: readonly ObjectId[]) => void
 
 /** The mark of every card a prompt cares about; a card that is not in the map is not marked. */
 export type CardMarks = ReadonlyMap<ObjectId, Highlight>
@@ -90,6 +95,8 @@ export interface Opening {
   marks: CardMarks
   notes: CardNotes
   toggles: boolean
+  /** The marked cards that stay in a pile with their equals; left out, each is drawn alone. */
+  piles?: Piles
 }
 
 /** What a prompt tells the cards. Read it through `useCardMark`, write it through `useCardMarks`. */
@@ -101,7 +108,11 @@ export interface MarksStore {
   /** Calls `listener` when the mark of `id` changes, or when `toggles` does. */
   subscribe(id: ObjectId, listener: () => void): () => void
   /** Replaces every mark and the click handler; only cards whose mark changed are notified. */
-  publish(marks: CardMarks, onSelect: CardSelect | undefined, toggles: boolean): void
+  publish(marks: CardMarks, onSelect: CardSelect | undefined, toggles: boolean, piles?: Piles): void
+  /** The piles marked cards stand in. */
+  piles(): Piles
+  /** Calls `listener` when the piles change. */
+  subscribePiles(listener: () => void): () => void
   /** Removes every mark; given `onSelect`, only while the marks are the ones published with it. */
   clear(onSelect?: CardSelect): void
   /** The note written on one card, or undefined. */
@@ -118,8 +129,8 @@ export interface MarksStore {
   open(opening: Opening): void
   /** Whether a prompt writes the marks now. */
   taken(): boolean
-  /** A click or key press on a marked card, with the element it was on; goes to the published handler. */
-  select(id: ObjectId, from?: HTMLElement): void
+  /** A click or key press on a marked card or pile, with the element it was on; goes to the published handler. */
+  select: CardSelect
   /** True when a drop of the card on the table plays it: a land to play or a spell to cast, never an ability. */
   drops(id: ObjectId): boolean
   /** Replaces the cards a drop plays and what the drop does. */
@@ -142,7 +153,9 @@ export function createMarksStore(): MarksStore {
   /** Whether a decision has opened whose prompt has not taken its marks over yet. */
   let waiting = false
   /** The cards pressed meanwhile, in their order. */
-  let early: readonly ObjectId[] = []
+  let early: readonly (readonly ObjectId[])[] = []
+  let piles: Piles = NO_PILES
+  const pileListeners = new Set<() => void>()
   const listeners = new Map<ObjectId, Set<() => void>>()
   const notify = (ids: Iterable<ObjectId>): void => {
     for (const id of ids) for (const listener of [...(listeners.get(id) ?? [])]) listener()
@@ -162,6 +175,11 @@ export function createMarksStore(): MarksStore {
     for (const id of before.keys()) if (!next.has(id)) changed.push(id)
     notify(changed)
   }
+  const replacePiles = (next: Piles): void => {
+    if (next === piles) return
+    piles = next
+    for (const listener of [...pileListeners]) listener()
+  }
   const replaceNotes = (next: CardNotes): void => {
     const before = notes
     // A note that reads the same keeps its object, so a card's snapshot stays the same value.
@@ -180,21 +198,28 @@ export function createMarksStore(): MarksStore {
     notify(changed)
   }
   /** A press the prompt is not there for yet: a second one on the same card takes the first back, as it would then. */
-  const keep = (id: ObjectId): void => {
+  const keep = (id: ObjectId, pile: readonly ObjectId[]): void => {
     const mark = marks.get(id)
     if (mark !== 'legal' && mark !== 'selected') return
-    early = early.includes(id) ? early.filter((other) => other !== id) : [...early, id]
-    if (toggling) replace(new Map(marks).set(id, mark === 'legal' ? 'selected' : 'legal'), true)
+    early = early.some((kept) => kept[0] === id)
+      ? early.filter((kept) => kept[0] !== id)
+      : [...early, [id, ...pile.filter((other) => other !== id)]]
+    if (!toggling) return
+    const next = new Map(marks)
+    for (const one of [id, ...pile]) next.set(one, mark === 'legal' ? 'selected' : 'legal')
+    replace(next, true)
   }
   /** Gives the prompt that took the marks over the presses kept for it, each after it drew the one before. */
   const catchUp = (onSelect: CardSelect): void => {
     const kept = early
     early = []
     queueMicrotask(() => {
-      for (const id of kept) {
-        const mark = marks.get(id)
+      for (const pile of kept) {
+        const [id] = pile
+        const mark = id === undefined ? undefined : marks.get(id)
         if (handler !== onSelect) return
-        if (mark === 'legal' || mark === 'selected') flushSync(() => onSelect(id))
+        if (id === undefined || (mark !== 'legal' && mark !== 'selected')) continue
+        flushSync(() => (pile.length > 1 ? onSelect(id, undefined, pile) : onSelect(id)))
       }
     })
   }
@@ -213,9 +238,15 @@ export function createMarksStore(): MarksStore {
         if (set.size === 0) listeners.delete(id)
       }
     },
-    publish(next, onSelect, toggles) {
+    piles: () => piles,
+    subscribePiles(listener) {
+      pileListeners.add(listener)
+      return () => pileListeners.delete(listener)
+    },
+    publish(next, onSelect, toggles, nextPiles = NO_PILES) {
       handler = onSelect
       waiting = false
+      replacePiles(nextPiles)
       replace(next, toggles)
       if (onSelect !== undefined && early.length > 0) catchUp(onSelect)
     },
@@ -224,11 +255,14 @@ export function createMarksStore(): MarksStore {
       handler = undefined
       waiting = false
       early = []
+      replacePiles(NO_PILES)
       replace(NO_MARKS, false)
     },
-    select(id, from) {
-      if (handler !== undefined) handler(id, from)
-      else if (waiting) keep(id)
+    select(id, from, pile) {
+      if (handler !== undefined) {
+        if (pile === undefined) handler(id, from)
+        else handler(id, from, pile)
+      } else if (waiting) keep(id, pile ?? [id])
     },
     drops: (id) => dropper !== undefined && droppable.has(id),
     publishDrops(ids, onDrop) {
@@ -254,6 +288,7 @@ export function createMarksStore(): MarksStore {
       writer = undefined
       waiting = true
       early = []
+      replacePiles(opening.piles ?? NO_PILES)
       replace(opening.marks, opening.toggles)
       replaceNotes(opening.notes)
     },
@@ -286,6 +321,8 @@ export function useCardMark(id: ObjectId): {
 export interface CardMarksOptions {
   /** Marked cards are toggles that read as pressed or not (a selection); the default is a click that acts at once. */
   toggles?: boolean
+  /** Marked cards that stay in a pile with their equals (memoised); left out, each is drawn alone. */
+  piles?: Piles
 }
 
 /**
@@ -296,7 +333,7 @@ export interface CardMarksOptions {
 export function useCardMarks(
   marks: CardMarks,
   onSelect?: CardSelect,
-  { toggles = false }: CardMarksOptions = {},
+  { toggles = false, piles = NO_PILES }: CardMarksOptions = {},
 ): void {
   const store = useMarksStore()
   const latest = useRef(onSelect)
@@ -304,10 +341,10 @@ export function useCardMarks(
   useLayoutEffect(() => {
     latest.current = onSelect
   })
-  const forward = useCallback<CardSelect>((id, from) => latest.current?.(id, from), [])
+  const forward = useCallback<CardSelect>((id, from, pile) => latest.current?.(id, from, pile), [])
   useLayoutEffect(() => {
-    store.publish(marks, forward, toggles)
-  }, [store, marks, forward, toggles])
+    store.publish(marks, forward, toggles, piles)
+  }, [store, marks, forward, toggles, piles])
   // Only its own marks: the next decision may have opened with marks of its own already (`opening.ts`).
   useLayoutEffect(() => () => store.clear(forward), [store, forward])
 }
