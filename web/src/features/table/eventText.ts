@@ -1136,14 +1136,15 @@ function focusShiftReason(
   return `${n.seat(instead)}'s creatures could kill ${n.seat(why.Deadly.boss)}`
 }
 
-// One clause per target, in the order the targets first appear: "Bo with A and B; Cy with C".
-/** Names with equal ones counted, in the order they first came: "Goblin ×15 and Krenko". */
-function countedNames(names: readonly string[]): string {
+/** Names with equal ones counted, in the order they first came: "Goblin ×15 and Krenko"; with `join`, between all of them. */
+export function countedNames(names: readonly string[], join?: string): string {
   const counts = new Map<string, number>()
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
-  return joinWords([...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name)))
+  const said = [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name))
+  return join === undefined ? joinWords(said) : said.join(join)
 }
 
+// One clause per target, in the order the targets first appear: "Bo with A and B; Cy with C".
 function attackClauses(attackers: readonly [ObjectId, AttackTarget][], n: EventNames): string {
   const byTarget = new Map<string, string[]>()
   for (const [id, target] of attackers) {

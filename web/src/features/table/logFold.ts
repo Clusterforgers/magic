@@ -8,11 +8,12 @@ import { branchLine, countedLine, describeEvent, joinWords, triggeredTimes } fro
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
 import { foldRepeats } from './logRepeats'
+import { sinceLastTurn } from './sinceTurn'
 import { STEP_LABEL } from './turnText'
 import { speak, voiced } from './speech'
 
-/** What a line is: the head of a turn, the name of a step something happened in, or a line of play. */
-export type LineKind = 'turn' | 'step' | 'play'
+/** What a line is: the head of a turn, the summary under it, the name of a step something happened in, or a line of play. */
+export type LineKind = 'turn' | 'since' | 'step' | 'play'
 
 /** One line of the folded log. */
 export interface FoldedLine {
@@ -218,6 +219,11 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     if (triggered) trigger = { at: lines.length, text: line.text, count: 1 }
     else if (!line.minor) trigger = null
     lines.push(lineOf(seq, line.text, line.minor, turn ? 'turn' : 'play'))
+    if (turn && options.viewer != null && view.TurnBegan.active === options.viewer) {
+      const since = sinceLastTurn(log, index, names, options.viewer)
+      if (since.length > 0) lines.push(lineOf(seq + 0.01, 'Since your last turn', false, 'since'))
+      since.forEach((text, place) => lines.push(lineOf(seq + 0.02 + place / 1000, text, false, 'since')))
+    }
     if (view !== null && typeof view !== 'string' && 'ResolutionBegan' in view) {
       began = view.ResolutionBegan.object
       stepStart = lines.length
