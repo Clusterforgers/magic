@@ -69,6 +69,7 @@ pub fn named(name: &str) -> Option<Config> {
             "sense" => knobs.sense = value,
             "sims" => settings.sims = value as u32,
             "rivals" => settings.weights.rivals = value,
+            "aside" => settings.weights.aside = value,
             "strongest" => settings.weights.strongest = value,
             "life" => settings.weights.life = value,
             "card" => settings.weights.card = value,

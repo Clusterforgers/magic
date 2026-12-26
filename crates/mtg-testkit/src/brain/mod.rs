@@ -10,6 +10,7 @@
 //! seat's candidate answers that a level's settings may add.
 
 pub mod aim;
+pub mod aside;
 pub mod choices;
 pub mod clock;
 pub mod combat;

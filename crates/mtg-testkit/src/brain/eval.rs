@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
+use super::aside;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
@@ -17,7 +18,7 @@ const HELD_SHARE: f64 = 1.0;
 pub const DECIDED: f64 = 1_000_000.0;
 
 /// What a card in hand is worth.
-const CARD: f64 = 2.2;
+pub const CARD: f64 = 2.2;
 
 /// Mana sources counted at the higher rate; past them a source is worth [`LATE_SOURCE`].
 const RAMP_SOURCES: usize = 6;
@@ -161,6 +162,8 @@ pub struct Weights {
     pub late_source: f64,
     /// The share of its hold value interaction in the seat's hand counts for.
     pub held: f64,
+    /// How much what players have beside cards, permanents and life counts ([`aside`]).
+    pub aside: f64,
     /// How much more the strongest opposing team counts than in full.
     pub strongest: f64,
     /// The points that make one opposing team e times as likely to win the game as another: the opposing teams count
@@ -187,6 +190,7 @@ impl Weights {
         early_source: EARLY_SOURCE,
         late_source: LATE_SOURCE,
         held: HELD_SHARE,
+        aside: 1.0,
         strongest: 0.5,
         rivals: 24.0,
         lethal_against: 30.0,
@@ -214,6 +218,8 @@ pub struct TeamTerms {
     pub life: f64,
     /// Fixed terms: an empty library, poison counters.
     pub fixed: f64,
+    /// What its players have beside all that, less what a commander's damage puts in danger ([`aside`]).
+    pub aside: f64,
     /// Creature power.
     pub power: f64,
     /// Evasive creature power.
@@ -229,6 +235,7 @@ impl TeamTerms {
             + w.late_source * self.late
             + w.life * self.life
             + self.fixed
+            + w.aside * self.aside
             + w.power * self.power
             + w.evasion * self.evasion
     }
@@ -362,12 +369,16 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
         let standing = teams.entry(team).or_default();
         add_standing(seen, player, bodies, standing);
         // Two-Headed Giant: one life total for the team, counted once.
+        let life = seen.life(player);
+        let worth = if flat && team != own_team {
+            flat_life_value
+        } else {
+            life_value
+        };
+        standing.aside += aside::aside(seen, player)
+            - (worth(life) - worth(aside::life_left(seen, player, life)));
         if !seen.shares_life() || !life_counted.contains(&team) {
-            standing.life += if flat && team != own_team {
-                flat_life_value(seen.life(player))
-            } else {
-                life_value(seen.life(player))
-            };
+            standing.life += worth(life);
             standing.fixed -= 4.0 * f64::from(seen.poison(player));
             life_counted.push(team);
         }
