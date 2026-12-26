@@ -2,7 +2,7 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::{Duration, SpendAs};
-use mtg_cards::refs::{Selector, ZoneKind};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use super::wrong_effect;
@@ -54,6 +54,13 @@ pub(super) fn one_per_name(state: &crate::state::GameState, cards: Vec<ObjectId>
         }
     }
     kept
+}
+
+/// Whether a search with `filter` may find `card`: one the same resolution has found is not found again (CR 701.23a), but
+/// for a filter that picks among cards the effect names ("put one of them into your hand").
+pub(super) fn findable(cx: &Cx<'_>, filter: &Selector, card: ObjectRef) -> bool {
+    let names_cards = |pred: &Pred| matches!(pred, Pred::Is(Ref::Bound(_)));
+    !cx.resolving.found.contains(&card) || filter.0.iter().any(names_cards)
 }
 
 /// Each player the effect names who is still in the game, in turn order, searches their zone for the cards that match
@@ -150,7 +157,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let mut matches: Vec<ObjectId> = Vec::new();
         for id in r6013_searched(state, player, place) {
             if let Some(card) = state.object(*id)
-                && !cx.resolving.found.contains(&card.reference())
+                && findable(cx, filter, card.reference())
                 && cx.scope.selects(filter, card.reference())?
             {
                 matches.push(*id);

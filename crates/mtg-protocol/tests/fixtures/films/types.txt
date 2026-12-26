@@ -2714,3 +2714,5 @@ Zone|Stack
 + Modification|Ce6AddNameWords.after: number # a new variant: no older page holds one
 + Modification|Ce6AddNameWords.words: string # a new variant: no older page holds one
 + Rule|Ce6OthersGraveyardsAsOwn: Array<PlayerId> # a new variant: no older page holds one
++ Why|Part # a new variant: no older page holds one
++ Why|Part.needs: string # a new variant: no older page holds one
