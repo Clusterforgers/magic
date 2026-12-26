@@ -78,7 +78,7 @@ describe('drawn and answered on the dev table', () => {
     await user.click(screen.getByRole('button', { name: 'Gift a card to Bo' }))
     await user.click(screen.getByRole('button', { name: 'Gift a card to Cy' }))
     expect(document.querySelector('[data-slot="costs-problem"]')).not.toBeNull()
-    await user.click(must(screen.getAllByRole('button', { name: 'Cast without extras' })[0]))
+    await user.click(must(screen.getAllByRole('button', { name: 'Cast with a gift to Bo' })[0]))
     expect(game.session.store.getState().pending).toBeNull()
   })
 

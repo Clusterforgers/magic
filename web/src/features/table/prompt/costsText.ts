@@ -131,7 +131,7 @@ export function withoutCostLine(cost: OptionalCost, whole: ManaCost | undefined)
 
 /** What an optional cost is called on a button: "kicker", and "the extra cost" for one without a name of its own. */
 function costName(cost: OptionalCost): string {
-  if (isGift(cost)) return lowered(cost.label)
+  if (isGift(cost)) return cost.label.replace(/^Gift .* to /, 'a gift to ')
   const [, name = ''] = PRICED.exec(cost.label) ?? []
   return name === '' ? 'the extra cost' : lowered(name)
 }
@@ -152,6 +152,7 @@ export function confirmCosts(
     return more.length === 0 ? `${verb} with 1 spliced card` : `${verb} with ${more.length + 1} spliced cards`
   }
   const [one] = costs
+  if (only === undefined && one !== undefined && costs.every(isGift)) return `${verb} without a gift`
   if (only === undefined)
     return `${verb} without ${costs.length === 1 && one !== undefined ? costName(one) : 'extras'}`
   return more.length === 0 ? `${verb} with ${costName(only)}` : `${verb} with ${more.length + 1} extras`
