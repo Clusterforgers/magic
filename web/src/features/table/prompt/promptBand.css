@@ -325,6 +325,10 @@
       }
     }
   }
+  &[data-home='bar']:has(> [data-slot='same-answer']) [data-slot='prompt-text'] {
+    font-size: 0.875rem;
+    line-height: 1.0625rem;
+  }
   /* A yes and a no share the row, or have one each. */
   &[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {
     flex-grow: 1;
