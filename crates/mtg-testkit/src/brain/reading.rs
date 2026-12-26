@@ -166,9 +166,7 @@ mod tests {
     ) -> Option<u64> {
         let mut sim = engine.clone();
         let mut policy = Search::new(PlayerId::from_index(0), settings, 5);
-        let start = Start {
-            turn: sim.state().turn().number(),
-        };
+        let start = Start::of(&sim);
         sim.set_reading(reading);
         let decision = sim.decision()?.clone();
         apply_answer(&mut sim, &decision, answer).ok()?;

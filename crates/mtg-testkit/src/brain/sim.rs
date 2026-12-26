@@ -29,6 +29,9 @@ use crate::loop_answer::{Offers, SIMULATED_OFFERS};
 /// The most answers one simulation gives before it is scored where it stands.
 pub(crate) const SIM_STEPS: usize = 400;
 
+/// The permanents a simulation may add to the battlefield before it is scored where it stands.
+const CROWD: usize = 120;
+
 /// Combat forecasts for each block declaration inside a simulation: fixed, so every candidate meets the same blocks.
 const QUICK_FORECASTS: u32 = 30;
 
@@ -203,7 +206,20 @@ pub enum Horizon {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Start {
     /// The turn number.
-    pub(crate) turn: u32,
+    turn: u32,
+    /// The permanents on the battlefield.
+    crowd: usize,
+}
+
+impl Start {
+    /// Where `engine` stands.
+    pub(crate) fn of(engine: &Engine) -> Start {
+        let state = engine.state();
+        Start {
+            turn: state.turn().number(),
+            crowd: state.zone(Zone::Battlefield).len(),
+        }
+    }
 }
 
 /// One simulated outcome: its score and a fingerprint of what lasts beyond the turn.
@@ -357,9 +373,7 @@ impl Search {
         self.sims_left = self.sims_left.saturating_sub(1);
         let decision = sim.decision()?.clone();
         super::tried::note(&decision, &answer);
-        let start = Start {
-            turn: sim.state().turn().number(),
-        };
+        let start = Start::of(&sim);
         sim.set_reading(Some(self.reading(horizon)));
         apply_answer(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
@@ -721,9 +735,7 @@ impl Search {
             if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }
-            let start = Start {
-                turn: state.turn().number(),
-            };
+            let start = Start::of(engine);
             let mut cut = false;
             let mut offers = Offers::default();
             for step in 1..SIM_STEPS {
@@ -879,6 +891,10 @@ pub(crate) fn reached(
     steps: usize,
 ) -> bool {
     let state = engine.state();
+    // Tokens that make tokens double with every trigger: what so many more are worth is known.
+    if state.zone(Zone::Battlefield).len() > start.crowd + CROWD {
+        return true;
+    }
     let at_priority = matches!(decision.kind, DecisionKind::Priority(_)) && !engine.announcing();
     // The first question after the answer counts too: a pass on an empty stack leaves the table as it stands.
     let begun = steps > 0 || (horizon == Horizon::Settle && follows(Rule::PassStands));
