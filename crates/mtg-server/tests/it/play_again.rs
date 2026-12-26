@@ -152,7 +152,15 @@ async fn the_others_hear_who_is_in_and_an_older_game_leads_to_the_newest_table()
     let mut socket = net::connect(server.addr, second, &tokens[1]).await;
     socket.welcome(second).await;
     // The bot is at the table too, and no news.
-    let heard = next(&server, &first, &tokens[0]).await;
+    // The table says who is connected a moment after its welcome.
+    let mut heard = next(&server, &first, &tokens[0]).await;
+    for _ in 0..200 {
+        if heard["here"] != json!([]) {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        heard = next(&server, &first, &tokens[0]).await;
+    }
     assert_eq!(heard["here"], json!(["Bo"]));
     assert_eq!(heard["started"], false);
     assert_eq!(next(&server, &first, &tokens[1]).await["here"], json!([]));
