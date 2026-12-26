@@ -9,7 +9,9 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::Decision;
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
-use mtg_protocol::{ClientMessage, DecisionId, ErrorCode, ServerMessage};
+use mtg_engine::turn::Step;
+use mtg_protocol::{ClientMessage, DecisionId, ErrorCode, ServerMessage, StopSide, TableView};
+use mtg_testkit::brain::windows::before_its_turn;
 use mtg_testkit::brain::{self, Level, SeatBrain};
 use serde::{Deserialize, Serialize};
 use tokio::sync::{Semaphore, watch};
@@ -378,6 +380,9 @@ struct Waiting {
     conceded: bool,
     /// How often the table could not finish an answer to it.
     unfinished: u32,
+    /// Whether it is asked at [`END_STEP_STOP`] with an empty stack: a pass there goes out at once, so the table keeps the
+    /// pace it has without the stop and shows nothing of what the bot holds.
+    quiet: bool,
 }
 
 impl Waiting {
@@ -455,6 +460,15 @@ const AFTER_UNFINISHED: Duration = Duration::from_secs(5);
 /// How many times a bot hears that of one decision before it gives its answers up for good and concedes.
 const UNFINISHED_TRIES: u32 = 8;
 
+/// The stop of every bot that reads the table: it is asked at the end steps of the others, where a mana ability or an
+/// instant kept through a turn is used before its own mana untaps.
+const END_STEP_STOP: ClientMessage = ClientMessage::SetStop {
+    side: StopSide::Opponent,
+    step: Step::End,
+    on: true,
+    keep: true,
+};
+
 /// The body of [`spawn_bot_seat`]: joins and plays until the game ends or closes.
 async fn run_seat(handle: GameHandle, seat: PlayerId, mut brain: BotBrain, pace: BotPace) {
     loop {
@@ -470,6 +484,10 @@ async fn run_seat(handle: GameHandle, seat: PlayerId, mut brain: BotBrain, pace:
         handle.mark_bot(seat).await;
         // In a lobby this readies the seat; in a running game the table refuses it, which changes nothing.
         if handle.send(seat, ClientMessage::Ready).await.is_err() {
+            return;
+        }
+        // Easy looks for no play there.
+        if brain.reads_table() && handle.send(seat, END_STEP_STOP).await.is_err() {
             return;
         }
         match play(&handle, seat, &mut brain, &mut inbox, &pace).await {
@@ -522,6 +540,8 @@ async fn play(
     pace: &BotPace,
 ) -> Ended {
     let mut waiting: Option<Waiting> = None;
+    // Whether the table stands where only the bot's stop asks it.
+    let mut quiet = false;
     loop {
         let message = match &waiting {
             Some(held) => {
@@ -535,7 +555,19 @@ async fn play(
                         } else {
                             None
                         };
-                        let answer = brain.think(held.decision.clone(), table, &pace.thinkers).await;
+                        // At the end step of another seat than the one before it the bot keeps its mana.
+                        let idle = held.quiet
+                            && !table.as_ref().is_some_and(|table| {
+                                before_its_turn(table.state(), &held.decision)
+                            });
+                        let answer = if idle {
+                            Answer::Priority(PriorityAction::Pass)
+                        } else {
+                            brain.think(held.decision.clone(), table, &pace.thinkers).await
+                        };
+                        if held.quiet && answer != Answer::Priority(PriorityAction::Pass) {
+                            sleep(pace.delay).await;
+                        }
                         if send_answer(handle, seat, held.id, answer.clone()).await.is_err() {
                             return Ended::Over;
                         }
@@ -555,17 +587,26 @@ async fn play(
                 if waiting.as_ref().is_some_and(|held| held.id == id) {
                     continue;
                 }
+                let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
+                let delay = if quiet { Duration::ZERO } else { pace.delay };
                 waiting = Some(Waiting {
                     id,
                     decision,
-                    due: Instant::now() + pace.delay,
+                    due: Instant::now() + delay,
                     sent: Vec::new(),
                     conceded: false,
                     unfinished: 0,
+                    quiet,
                 });
             }
-            ServerMessage::Events(batch) => brain.turn_is(batch.table.turn.number),
-            ServerMessage::Snapshot { state, .. } => brain.turn_is(state.table.turn.number),
+            ServerMessage::Events(batch) => {
+                brain.turn_is(batch.table.turn.number);
+                quiet = at_a_quiet_end(&batch.table, seat);
+            }
+            ServerMessage::Snapshot { state, .. } => {
+                brain.turn_is(state.table.turn.number);
+                quiet = at_a_quiet_end(&state.table, seat);
+            }
             // A friendly table: a bot agrees to every take-back at once.
             ServerMessage::TakeBackAsked { waiting, .. } if waiting.contains(&seat) => {
                 let vote = ClientMessage::TakeBackVote { approve: true };
@@ -621,6 +662,11 @@ async fn play(
             _ => {}
         }
     }
+}
+
+/// Whether `table` stands at the end step of another seat than `seat` with nothing on the stack.
+fn at_a_quiet_end(table: &TableView, seat: PlayerId) -> bool {
+    table.turn.step == Step::End && table.turn.active != seat && table.stack.count == 0
 }
 
 /// Sends what follows a refused answer to `held`: the next of its [`tries`] not sent yet, and a concession once every

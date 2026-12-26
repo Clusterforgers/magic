@@ -337,6 +337,14 @@ impl HeuristicBot {
                 | DecisionKind::DeclareBlockers(_)
                 | DecisionKind::ChooseTargets(_)
         );
+        // A live table shows no pause at the end step before the seat's turn: the quick look alone answers there.
+        if pending && windows::before_its_turn(engine.state(), decision) {
+            let kept = self.settings;
+            self.settings = kept.quick();
+            let answer = self.heuristic(decision, engine, key, pending);
+            self.settings = kept;
+            return answer;
+        }
         if pending && matters && self.settings.votes > 1 {
             return self.voted(decision, engine);
         }
