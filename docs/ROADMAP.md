@@ -36,7 +36,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
-- Interface measure: 93 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
+- Interface measure: 153 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
@@ -53,19 +53,14 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
-- [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
-- [ ] (ua14) The spoken name of a card holds the words seen on it: axe names 5 to 15 cards a table (`label-content-name-mismatch`), so speech control finds a card by what it shows (`web/src/features/table`)
-- [ ] (ua15) The stops of the bar are one stop of the Tab key, with the arrows between them: keeping a hand takes 11 presses of the keyboard on a wide screen, 10 of them past the bar (`keep-hand-keys`)
-- [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
-- [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
-- [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
+- [ ] (rd1) A card of the opening hand in the floating panel and a row of the triggers to order take the keyboard's focus, so R reads them without a mouse (`OpeningHand.tsx`, `OrderTriggers.tsx`)
+- [ ] (rd2) A press on a relic in a pod opens its card: `custom-cards.spec.ts` finds none for Lantern of Embers, and on a phone the turn badge is cut beside the phase pill
+- [ ] (rd3) The scroll bar of a crowded hand takes the pointer as soon as the hand is drawn: `hand-pick.spec.ts` finds a card over it on a phone, and in a third of its runs at 1644x947
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
-- [ ] (rp2b) Bots finish the four-seat Commander game of the fixture decks with seed 99 (`Level::Easy`): the engine offers a prepared spell it then calls an illegal answer
 - [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
-- [ ] (sp2) A player who is out of the game, and whose team is too, watches the rest from any side as a spectator does; a take-back that brings them in again is refused once they have seen a hand
+- [ ] (sp3) Who watched a game is offered the friends' next one from its end screen, once that one runs (`/api/games/{id}/again` answers players alone)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
@@ -99,13 +94,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
 - [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
-- [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
+- [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf4h) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
-- [ ] (pf5b) A choice of cards on a phone draws the table once (now its overlay opens in a second commit, 100 components more), and the four side tabs draw once per question
-- [ ] (pf5c) A frame that changes a few elements of the table costs under 1 ms of style on a phone at 4x (1 to 2 ms now).
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
@@ -113,13 +105,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf2b) `POST /api/games` and `/api/tutorial` have a limit per account
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
-- [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)
+- [ ] (ts1f) A diff of card files alone runs only the tests that read cards and the modules and fixture decks that name them (`scripts/check.sh`); the verdicts of the other cards are kept already
+- [ ] (ts1s) `mtg-cards` builds at a level that costs less than it saves: its library and its unit tests are the longest units of a test build, eight tenths of them code generation at `opt-level = 3` (`docs/testing.md`, Costs)
+- [ ] (ts1t) `scripts/slow-tests.txt` is measured on a quiet computer for `mtg-server` and `mtg-protocol`, and what ends within 5 s leaves it
 - [ ] (ts1j) The built-in library loads from a build-time snapshot instead of 1.1 s of parsing per process, so nextest with per-test timeouts can replace the run cap
 - [ ] (ts1o) `scripts/check.sh all` sets `MTG_FUZZ_GAMES` to the long count and the fuzz binary still ends within the run cap (`docs/testing.md`)
 - [ ] (ts1n) `scripts/check.sh` puts `scripts/warm-bin` first in `PATH` and runs `scripts/tests/warm_target.sh`, so a warm worktree needs no prefix
-- [ ] (ts1m) A workspace-hack crate (cargo-hakari) fixes dependency features, so `cargo test -p mtg-engine` in a warm worktree compiles nothing
 - [ ] (dep) Cargo and web dependencies are current; runs alone between rounds (`docs/agents.md`)
-- [ ] (ts1p) `Library::with_drafts` loads drafts on every core, so the `mtg-cli` drafts test ends within 90 s (now 170 s, half of it loading one draft at a time)
 - [ ] (t1b) `pg_card_rules::the_precon_list_and_the_precon_view_follow_the_compiled_rules` is stable under parallel load
 - [ ] (t1) The `mtg-cli` `fetch_scryfall` tests are stable under parallel load
 - [ ] (rt1n) A 4-seat bot game with 16 Exotic Orchards answers in about 0.1 ms instead of 40 ms, so the smoke gate's 20 s limit holds
@@ -127,11 +119,14 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (pg1) Play again after a game with friends opens the same table for the same players with one link, which the server must make; today Create game starts from nothing (`GameOver.tsx`)
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (pg3) The lobby on a phone fits two screens: one Copy invite link, the deck folded once it is chosen (`Lobby.tsx`)
-- [ ] (pg4) A player finds how to turn the sounds off from the menu bar: readers guess the account menu, unsure (`AppShell.tsx`)
 - [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
+- [ ] (us12) What the strip says of skipped steps and of a cast ends in whole words on a phone ("Skipped Beginning of c…")
+- [ ] (us13) More than twelve targets that all stand on the table are chosen on the table: the window of pictures (`WINDOW_FROM`) covers the board they stand on
+- [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
+- [ ] (us15) The marks of a tile say what they count to a new player: readers take the graveyard's skull for poison or deaths and find no meaning in the crown, the exile sign and "+6"
+- [ ] (us16) A press beside a reveal, a die or a coin on a phone, where they cover the boards, ends them
+- [ ] (us17) `keyboard-turn.spec.ts` finds a by-hand mark in sight to judge its contrast: the first one of its table is hidden
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
@@ -152,6 +147,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (dl3e) Generation 22 measured over 30 fights in the open cells (Warrens with three heroes, Spire with four and six, Gloamwood with six, Foundry with four) and at a deeper depth
 - [ ] (dl3h) The most pressed of two heroes takes less than 60 % of a fight's pressure (`docs/delves.md`, Tuning)
 - [ ] (dl3i) The Delves roster shows a Warrens boss's life against two heroes, not only 40 and 15 per hero
+- [ ] (dl3j) The balance of the Delves is measured at the windows of a live table, where `delve_sim` asks its seats; the numbers in `docs/delves.md` come from games that ask every seat at every priority
 - [ ] (dl4b) Bot allies see their deck list, so they can give up a deck card for an event's cost
 - [ ] (dl5) Campfire upgrades put a sticker on a card of the hero's deck for the rest of the run
 - [ ] (dl7) The scouts' forecast: background bot fights measure each boss of a new ladder and the ladder shows the win rate
@@ -165,7 +161,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (an1) Animations beyond the table feedback (`docs/web.md`)
 - [ ] (pp1) A performance profile on real hardware with real card art
 - [ ] (p1b) A death re-derives the layers only when an effect reads it (`layers.rs` `leaves_alone`, `crowded_turn.rs`)
-- [ ] (lp1) Two rounds of a blink loop compare equal, so it is offered as a loop (CR 732.2a; two Felidar Guardians): `relative` in `loops/watch.rs` makes ids relative and leaves the counter of an `ObjectRef`
-- [ ] (lp2) A loop that adds a counter to a permanent each round is offered as a loop (CR 732.2a; two Enduring Scalelords): `counts` in `loops/shape.rs` puts the counters of a permanent into its key
+- [ ] (lp3) A loop of whole turns (Time Sieve with Thopter Assembly) is offered as a number of turns: a card drawn each turn keeps it from being one now
 - [ ] (cf1a) A pass on a board of 80 permanents answers under 250 ms: a batch of 180 events works the layers out after each event, for the control check in combat among others (`bot_campaign 4 100056 --games 1`: 301 ms, `6 100038`: 339 ms)
 - [ ] (ts1q) The pass-read games of `mtg-server` (`running/pass_reads.rs`) take back a block a bot cannot pay for, as the `mtg-protocol` games do

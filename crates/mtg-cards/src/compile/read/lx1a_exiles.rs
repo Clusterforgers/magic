@@ -13,6 +13,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::modify::{GameRule, Prohibited};
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Whether a selector names a zone.
@@ -166,7 +167,7 @@ pub(super) fn lx1a_suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
 pub(super) fn lx1a_same_name_wordings(texts: &mut Vec<String>) {
     let mut more = Vec::new();
     for text in texts.iter() {
-        let Some(at) = text.find(" named ~") else {
+        let Some(at) = text.place_of(" named ~") else {
             continue;
         };
         if text[..at].ends_with(" not") {
@@ -324,10 +325,9 @@ pub(super) fn lx1a_wordings(ability: &Ability, texts: &mut Vec<String>) {
             continue;
         }
         let apart = text.replacen(JOINED, " from it. Exile that card", 1);
-        more.push(apart.replacen(
+        more.push(apart.swap_once(
             " reveals their hand. You choose ",
             " reveals their hand and you choose ",
-            1,
         ));
         more.push(apart);
     }

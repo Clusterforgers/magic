@@ -364,7 +364,7 @@ the_spike_cactus	right	"equal to the amount of mana spent to cast it"
 the_wandering_minstrel	right	"that's all colors"	
 the_war_in_heaven	right	"Choose up to three target. Return each of them"	
 their_number_is_legion	right	"You may cast this card from your graveyard" as a second line	
-thelons_chant	edge	"a player puts a Swamp onto the battlefield" is played as a Swamp entering	no
+thelons_chant	edge	"a player puts a Swamp onto the battlefield" is played as a Swamp entering	yes
 theros_charm	right	modes named by cards	
 thieving_sprite	right	"X cards from their hand, where X is", "one of those cards"	
 thor_asgards_avenger	right	"an opponent or a permanent an opponent controls" as two rules	
@@ -380,7 +380,7 @@ tomik_izzet_sparkmage	right	"an opponent or a permanent an opponent controls" as
 torbran_thane_of_red_fell	right	"an opponent or a permanent an opponent controls" as two rules	
 torch_the_tower	right	"If a permanent dealt damage by ~ would die this turn" as a second line	
 tori_davenant_fury_rider	right	"all other attacking creatures you control"	
-tourachs_chant	edge	"a player puts a Forest onto the battlefield" is played as a Forest entering	no
+tourachs_chant	edge	"a player puts a Forest onto the battlefield" is played as a Forest entering	yes
 treasure_chest	right	the lines of a roll beside its ability	
 treasure_map_treasure_cove	right	"remove those counters, transform ~, and"	
 tuktuk_scrapper	right	"If that artifact is put into a graveyard this way", "deals damage ... equal to"	

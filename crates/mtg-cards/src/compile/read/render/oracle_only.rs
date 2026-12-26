@@ -457,6 +457,7 @@ mod r306b_wholes;
 mod r379_wholes;
 mod r5502_wholes;
 mod r5523_wholes;
+use crate::seek::Seek as _;
 pub(in crate::compile::read) use clread10_until::add as clread10_until_add;
 pub(super) use r5523_wholes::add as r5523_add_whole;
 pub(in crate::compile::read) use r5523_wholes::r5523_read_whole;
@@ -1161,7 +1162,7 @@ fn w4e_with_effects(ability: &Ability, sentence: &str) -> Vec<String> {
     super::variants(&stand)
         .iter()
         .filter(|text| text.contains(": Draw a card. "))
-        .map(|text| text.replacen(": Draw a card. ", &format!(": {said} "), 1))
+        .map(|text| text.swap_once(": Draw a card. ", &format!(": {said} ")))
         .collect()
 }
 

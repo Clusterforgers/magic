@@ -40,7 +40,7 @@ describe('the parts of a pod column', () => {
       { height: null, commander: true },
       { tier: 'full', manaLines: 2, commander: true, list: true },
     ],
-    ['your own at 1400x900', { height: 456 }, { tier: 'full', manaLines: 2, list: true }],
+    ['your own at 1400x900', { height: 456 }, { tier: 'full', manaLines: 2, list: true, names: false }],
     [
       'an opponent at 1400x900',
       { height: 212, commander: true },
@@ -55,7 +55,7 @@ describe('the parts of a pod column', () => {
     [
       'the least the split leaves',
       { height: POD_CRAMPED_PX },
-      { tier: 'full', manaLines: 1, marks: 0, list: false },
+      { tier: 'full', manaLines: 1, marks: 0, list: false, names: true },
     ],
     [
       'the same under a finger',
@@ -63,7 +63,7 @@ describe('the parts of a pod column', () => {
       { tier: 'full', marks: 0, list: false },
     ],
     ["a boss's side", { height: 120 }, { tier: 'slim', chipsRow: true }],
-    ['a phone on its side', { height: 80 }, { tier: 'slim', chipsRow: false }],
+    ['a phone on its side', { height: 80 }, { tier: 'slim', chipsRow: false, names: false }],
   ])('%s', (_, input, plan) => {
     expect(planPod(input)).toMatchObject(plan)
   })

@@ -3,6 +3,7 @@
 //! target creature this turn, where X is the number of Clerics on the battlefield." The ability is written with damage of
 //! that amount to the same recipient, whose sentence names it, and the sentence is turned into the prevention.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{parts, wordings};
@@ -71,13 +72,13 @@ fn w8c_prevented(text: &str) -> Option<String> {
     if rest.contains(DEALT) {
         return None;
     }
-    let (amount, rest) = rest.split_once(" damage to ")?;
+    let (amount, rest) = rest.cut_once(" damage to ")?;
     // A number or X: an amount in more words ("damage equal to ...") is not this sentence.
     if amount.contains(' ') {
         return None;
     }
     let (recipient, after) = rest.split_once('.')?;
-    let (recipient, counted) = match recipient.split_once(", where X is ") {
+    let (recipient, counted) = match recipient.cut_once(", where X is ") {
         Some((recipient, count)) if amount == "X" => (recipient, format!(", where X is {count}")),
         Some(_) => return None,
         None => (recipient, String::new()),

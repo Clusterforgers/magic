@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use super::pairing::{Paired, pair_card};
-use super::{ClauseState, Report, judge};
+use super::{ClauseState, Report, czd_memory, judge};
 use crate::ability::Ability;
 use crate::compile::compile;
 use crate::load::Library;
@@ -89,7 +89,7 @@ fn clauses_of(paired: &Paired, face: usize, abilities: usize) -> Vec<Vec<usize>>
 
 /// The proposal's rules with the compiler's reading wherever the compiler reads a clause: a proposal ability stays only
 /// when none of its clauses is read by the compiler, and an ability without a clause is dropped, so no clause is
-/// read twice or lost. `None` when the compiler reads nothing the proposal lacks or the proposal is not valid rules.
+/// read twice or lost. A proposal ability that only writes down more, for another ability to read, stays too. `None` when the compiler reads nothing the proposal lacks or the proposal is not valid rules.
 /// The merged rules are judged like any proposal; a clause neither reads stays a `Manual` ability.
 pub fn merge(
     proposal: &Report,
@@ -123,6 +123,7 @@ pub fn merge(
         for (ability, clauses) in compiler_abilities.iter().zip(&compiler_clauses) {
             if !clauses.is_empty() && !matches!(ability, Ability::Manual { .. }) {
                 took = true;
+                let ability = czd_memory::keeping(&rules.abilities, ability).unwrap_or(ability);
                 chosen.push((clauses[0], ability.clone()));
             }
         }

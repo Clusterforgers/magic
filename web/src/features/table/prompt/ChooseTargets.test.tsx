@@ -3,13 +3,19 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Fixture } from '@/features/table/dev/fixture'
 import type { ObjectId, ObjectView, Target, TargetOptions } from '@/protocol/generated'
+import { distinctTargets } from './targetText'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, ownOf, renderDecision } from '@/test-utils/combatTable'
 import { drawnOnTable } from './drawnCards'
 import { possessive } from './targetText'
 
 /** What a screen reader calls a button: its label, else its text. */
-const nameOf = (button: HTMLElement): string => button.getAttribute('aria-label') ?? button.textContent ?? ''
+const nameOf = (button: HTMLElement): string => {
+  const read = button.cloneNode(true) as HTMLElement
+  // The key drawn on a button is no part of its name.
+  for (const hint of read.querySelectorAll('[data-slot="key-hint"]')) hint.remove()
+  return button.getAttribute('aria-label') ?? read.textContent ?? ''
+}
 /** A button that cannot be pressed now: disabled, or a card whose choice is full. */
 const isClosed = (button: HTMLElement): boolean =>
   button.matches(':disabled') ||
@@ -100,7 +106,11 @@ function mount(
         .map((button) => [Number(button.getAttribute('data-candidate')), button] as const),
     )
     const seen = new Set<string>()
-    let next = 0
+    // The viewer, seat 0, stands behind the opponents (`opponentsFirst`).
+    const seats = distinctTargets(options.legal).flatMap((target) =>
+      'Player' in target ? [target.Player] : [],
+    )
+    const places = [...seats.filter((seat) => seat !== 0), ...seats.filter((seat) => seat === 0)]
     return options.legal.flatMap((target) => {
       const key = JSON.stringify(target)
       if (seen.has(key)) return []
@@ -110,7 +120,7 @@ function mount(
           ? drawnOnTable(target.Object.id)
             ? table.card(target.Object.id)
             : cards.get(target.Object.id)
-          : players[next++]
+          : players[places.indexOf(target.Player)]
       return button === undefined ? [] : [button]
     })
   }

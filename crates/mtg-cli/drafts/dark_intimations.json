@@ -43,7 +43,10 @@
               }
             },
             "from": "Graveyard",
-            "effects": [{ "Exile": { "what": "This" } }]
+            "effects": [
+              { "Exile": { "what": "This" } },
+              { "SpellEntersWith": { "spell": "Triggering", "counter": "loyalty" } }
+            ]
           }
         }
       ]

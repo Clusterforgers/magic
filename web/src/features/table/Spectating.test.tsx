@@ -1,4 +1,4 @@
-// Goal: a spectator's table is drawn from the side they sit on: the bar names the side and what is seen from it, one press or key moves to each other side and back to the table, a hidden hand is card backs with its sentence, an account that had a seat is offered no side, and nothing of a player's controls shows; a player sees who watches from where, is told once by a notice they answer in one press, and turns their hand off and on for this game.
+// Goal: a spectator's table is drawn from the side they sit on: the bar names the side and what is seen from it, one press or key moves to each other side and back to the table, a hidden hand is card backs with its sentence, an account that had a seat is offered no side, and nothing of a player's controls shows; a player sees who watches from where, is told once by a notice they answer in one press, and turns their hand off and on for this game; a player who is out with their whole team has the same bar in place of their controls, with the sides of those who still play, and keeps their own seat.
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
@@ -120,6 +120,54 @@ describe('a spectator’s table', () => {
   })
 })
 
+/** The page's player (seat 0) once the seats of `lost` left the game, looking from `side` or not yet (undefined). */
+function outOf({ lost, teams, side }: { lost: number[]; teams?: number[]; side?: number }) {
+  return (state: PlayState): PlayState => {
+    const from = side === undefined ? state : { ...spectating({ side })(state), heldSeat: state.seat }
+    const view = from.view
+    if (view === null) return from
+    return {
+      ...from,
+      pending: null,
+      watchers: [{ name: 'Gina', side: 0, sees_hands: true }],
+      view: {
+        ...view,
+        ...(teams === undefined ? {} : { house_rules: { teams: { mode: 'teams', seats: teams } } }),
+        players: view.players.map((player) => ({
+          ...player,
+          lost: lost.includes(player.seat) ? 'Conceded' : null,
+        })),
+      },
+    }
+  }
+}
+
+describe('a player who is out', () => {
+  it.each<[string, { lost: number[]; teams?: number[]; side?: number }, number[] | null]>([
+    ['nobody lost', { lost: [] }, null],
+    ['another one lost', { lost: [1] }, null],
+    ['they lost', { lost: [0] }, [1, 2, 3]],
+    ['they lost and another one too', { lost: [0, 2] }, [1, 3]],
+    ['a teammate plays on', { lost: [0], teams: [0, 1, 0, 1] }, null],
+    ['the whole team lost', { lost: [0, 2], teams: [0, 1, 0, 1] }, [1, 3]],
+    ['they look from a side', { lost: [0], side: 2 }, [1, 2, 3]],
+  ])('chooses a side when %s: %o', (_, state, sides) => {
+    const moved: (PlayerId | null)[] = []
+    const session = { watchFrom: (seat: PlayerId | null) => moved.push(seat) > 0 }
+    const { container } = renderTable({ seats: 4, state: outOf(state), session })
+    const bar = slot(container, 'watching')
+    expect(bar !== null).toBe(sides !== null)
+    if (bar === null || sides === null) return
+    // Nobody looks at the hand of one who has none.
+    for (const name of ['spectator-count', 'watched-notice']) expect(slot(container, name)).toBeNull()
+    for (const button of within(bar as HTMLElement).getAllByRole('button')) fireEvent.click(button)
+    expect(moved).toEqual([null, ...sides])
+    expect(within(bar as HTMLElement).getByRole('status')).toHaveTextContent(
+      state.side === undefined ? /^You are out of the game/ : /^Watching from .+'s side/,
+    )
+  })
+})
+
 const gina: WatcherView = { name: 'Gina', side: 0 }
 const hal: WatcherView = { name: 'Hal' }
 const ivo: WatcherView = { name: 'Ivo', table_only: true }
@@ -190,7 +238,7 @@ describe('a player who is watched', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Table menu' }))
     for (const name of ['Rules lexicon', 'Table tour'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Signs on the cards' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Signs and keys' }))
     expect(await screen.findByRole('dialog', { name: /signs/i })).toBeInTheDocument()
     vi.unstubAllGlobals()
   })

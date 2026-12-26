@@ -5,6 +5,7 @@
 use super::super::written_variants;
 use super::w4b_stand::{json, stand};
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 const IN_ADDITION: &str = " in addition to its other types";
@@ -41,14 +42,14 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The text with "for each legendary creature and planeswalker you control" for the "or" of a count of either kind.
 fn each_and(text: &str) -> Option<String> {
-    let start = text.find(" for each ")?;
-    let end = start + text[start..].find(" you control")?;
+    let start = text.place_of(" for each ")?;
+    let end = start + text[start..].place_of(" you control")?;
     let phrase = &text[start..end];
     (phrase.matches(" or ").count() == 1).then_some(())?;
     Some(format!(
         "{}{}{}",
         &text[..start],
-        phrase.replacen(" or ", " and ", 1),
+        phrase.swap_once(" or ", " and "),
         &text[end..]
     ))
 }

@@ -4,6 +4,7 @@
 //! for outlaws" (CR 205.3m), "Enchant red or green creature" and the costs in words only a keyword prints ("Pay life
 //! equal to this creature's power", "Waterbend {4}", "Discard a card at random", "Collect evidence 4").
 
+use crate::seek::Seek as _;
 use std::str::FromStr;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -97,7 +98,7 @@ pub(super) fn bl1_cycling_find(item: &str) -> Option<Selector> {
 
 /// "{G} or {W}": one hybrid symbol of the two colors (Arctic Nishoba pays either for each age counter).
 pub(super) fn bl1_either_mana(rest: &str) -> Option<Cost> {
-    let (first, second) = rest.split_once(" or ")?;
+    let (first, second) = rest.cut_once(" or ")?;
     let symbol = |text: &str| -> Option<char> {
         let inner = text.strip_prefix('{')?.strip_suffix('}')?;
         let mut chars = inner.chars();
@@ -117,7 +118,7 @@ pub(super) fn bl1_either_mana(rest: &str) -> Option<Cost> {
 
 /// "Shaman, Warlock, or Wizard" or "Shaman or Wizard": the creature types an equip names, as one "or" of subtypes.
 pub(super) fn bl1_equip_kinds(words: &str) -> Option<Pred> {
-    let spelled = words.replace(", or ", ", ").replace(" or ", ", ");
+    let spelled = words.swap_all(", or ", ", ").swap_all(" or ", ", ");
     let kinds: Vec<&str> = spelled.split(", ").collect();
     (kinds.len() > 1).then_some(())?;
     let preds = kinds
@@ -134,7 +135,7 @@ pub(super) fn bl1_equip_kinds(words: &str) -> Option<Pred> {
 /// the other kind (Controlled Instincts, Encase in Ice).
 pub(super) fn bl1_enchant_colors(rest: &str) -> Option<Selector> {
     let colors = rest.strip_suffix(" creature")?;
-    let (first, second) = colors.split_once(" or ")?;
+    let (first, second) = colors.cut_once(" or ")?;
     let color = |word: &str| {
         COLOR_WORDS
             .iter()

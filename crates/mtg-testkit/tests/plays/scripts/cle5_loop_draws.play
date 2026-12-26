@@ -1,0 +1,46 @@
+// Loops nobody can stop are a draw (CR 104.4b, 732.4); a player who could act, or a choice in the loop, makes them an offer.
+=== draw: three Oblivion Rings and nothing else to exile
+players 3
+at 5 0 Main1
+bf 0 Plains*9
+hand 0 Oblivion Ring*3
+do
+cast Oblivion Ring
+settle
+cast Oblivion Ring
+settle
+target Oblivion Ring
+settle
+cast Oblivion Ring
+settle
+round
+target Oblivion Ring~1
+settle
+end
+loop draw
+=== draw: Worldgorger Dragon animated with no other creature to choose
+players 3
+at 5 0 Main1
+bf 0 Swamp*2
+gy 0 Worldgorger Dragon
+hand 0 Animate Dead
+do
+cast Animate Dead > gy:Worldgorger Dragon
+settle
+loop draw
+=== win: Stuffy Doll under Guilty Conscience runs to the end of the player it names
+players 2
+at 5 0 Main1
+bf 0 Mountain*6; Plains*2
+hand 0 Stuffy Doll; Guilty Conscience; Lightning Bolt
+do
+cast Stuffy Doll
+settle
+opt 1
+settle
+cast Guilty Conscience > Stuffy Doll
+settle
+life 1 20
+cast Lightning Bolt > Stuffy Doll
+settle
+left 1

@@ -2,6 +2,7 @@
 //! subtype no card has in place of the name ("W13amark creatures") and the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -25,7 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         if text.matches(W13A_MARK).count() != 1 || text.contains(&format!("{plural} you")) {
             continue;
         }
-        let said = text.replace(&plural, &format!("creatures named {name}"));
+        let said = text.swap_all(&plural, &format!("creatures named {name}"));
         if !said.contains(W13A_MARK) {
             texts.push(capitalized(&said));
         }

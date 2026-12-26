@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::collections::BTreeSet;
 
 use mtg_core::card::Subtype;
@@ -56,7 +57,7 @@ fn spell_named(ability: &Ability, texts: &mut Vec<String>) {
         let named = texts.absent(
             (texts.iter())
                 .filter(|text| text.contains(NAME))
-                .map(|text| text.replace(&format!("{NAME}creature"), &format!("{NAME}spell"))),
+                .map(|text| text.swap_all(&format!("{NAME}creature"), &format!("{NAME}spell"))),
         );
         texts.extend(named);
     }
@@ -90,7 +91,7 @@ fn dealt(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> Option<Vec<St
         if text.contains(" source ") || text.contains(" an opponent controls deals ") {
             return false;
         }
-        let steps = text.split_once(", ").map_or("", |(_, steps)| steps);
+        let steps = text.cut_once(", ").map_or("", |(_, steps)| steps);
         let mut words = steps.split(|c: char| !c.is_alphabetic());
         !words.any(|word| matches!(word, "player" | "opponent"))
     });

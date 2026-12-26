@@ -154,6 +154,14 @@ sched 'on_unit_ok() { echo "stamped $1"; }; on_unit_end() { echo "ended $1"; }
        unit good tests true; unit bad tests false'
 check "goes on: only what passed is stamped" "$(grep '^stamped\|^ended' <<<"$out" | sort | tr '\n' '|')" "ended bad|ended good|stamped good|"
 
+# As `check.sh` does, `on_unit_end` keeps the seconds of a phase in the caller's own table, whatever the name of the unit.
+table='on_unit_end() { secs[$1]="${unit_secs[$1]}"; }; report() { echo "table: ${!secs[*]} ${secs["script tests"]}"; }'
+sched "$table"'; unit "script tests" phase true; run_units; report'
+check "table of the caller: a name with a space, ok" "$rc $(grep -c '^table: .*script tests.* [0-9]*$' <<<"$out")" "0 1"
+sched "$table"'; unit "script tests" phase false; unit late tests true; run_units || true; report'
+check "table of the caller: a name with a space, red" "$rc $(grep -c '^table: .*script tests.* [0-9]*$' <<<"$out")" "1 1"
+check "table of the caller: the run goes on" "$(grep -c '^\[tests\] late ok' <<<"$out")" 1
+
 # A unit starts only while the memory of the running ones leaves room for it; one that needs more than all runs alone.
 memory_case() { # <MiB of the computer> <MiB of each unit>
   reset
@@ -242,5 +250,12 @@ check "shards: seed threads" "$(seed_threads 24 200) $(seed_threads 24 5000) $(s
 echo "test m::a ... ok <0.1s>" >"$scratch/fast.log"
 record_test_secs "$hist" "u::x=$scratch/fast.log"
 check "shards: a test that got fast leaves the history" "$(wc -l <"$hist")" 0
+# A walk that keeps its verdicts on cards weighs what judging them takes, whatever this run found kept.
+export MTG_VERDICTS_DIR="$scratch/verdicts"
+mkdir -p "$MTG_VERDICTS_DIR"
+printf 'm::part_1\t90\nm::part_1\t80\nm::part_2\t3\n' >"$MTG_VERDICTS_DIR/judging-secs"
+printf 'test m::part_%s ... ok <%ss>\n' 1 0.2 2 5 3 0.2 >"$scratch/kept.log"
+record_test_secs "$hist" "u::x=$scratch/kept.log"
+check "shards: kept verdicts leave a walk its judging seconds" "$(sort "$hist" | tr '\t\n' '  ')" "u::x m::part_1 80 u::x m::part_2 5 "
 
 finish check_sched

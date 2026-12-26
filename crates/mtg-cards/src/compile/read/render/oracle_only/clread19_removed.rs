@@ -11,6 +11,7 @@ use crate::compile::read::ability_json::Shared;
 use crate::compile::read::counters::kind_text;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, CounterKind};
 use serde_json::{Value, json};
 
@@ -188,7 +189,7 @@ fn swap(value: &mut Value, from: &Value, to: &Value) -> usize {
 fn said(text: &str, name: &str, way: StandIn) -> Option<String> {
     let one = ["emove a ", "emove an "]
         .into_iter()
-        .find_map(|verb| text.split_once(&format!("{verb}{name} counter from ")));
+        .find_map(|verb| text.cut_once(&format!("{verb}{name} counter from ")));
     let (before, after) = one?;
     let after = match way {
         StandIn::None => after.to_owned(),
@@ -199,9 +200,9 @@ fn said(text: &str, name: &str, way: StandIn) -> Option<String> {
         StandIn::OnSource => [" on ~", " on it"].into_iter().find_map(|on| {
             [" counters", " counter"].into_iter().find_map(|counter| {
                 let stands = format!("{name}{counter}{on}");
-                after.contains(&stands).then(|| {
-                    after.replacen(&stands, &format!("{name}{counter} removed this way"), 1)
-                })
+                after
+                    .contains(&stands)
+                    .then(|| after.swap_once(&stands, &format!("{name}{counter} removed this way")))
             })
         })?,
         StandIn::AnyColor => {
@@ -225,14 +226,14 @@ fn together(text: &str, name: &str) -> Vec<String> {
     let named = format!(" {name} counters on it, remove all {name} counters from it");
     if text.matches(&named).count() == 1 {
         let short = format!(" {name} counters on it, remove all of them from it");
-        texts.push(text.replacen(&named, &short, 1));
+        texts.push(text.swap_once(&named, &short));
     }
     let joined: Vec<String> = texts
         .iter()
         .map(String::as_str)
         .chain([text])
         .filter(|text| text.matches(" from it. Create that many ").count() == 1)
-        .map(|text| text.replacen(" from it. Create ", " from it and create ", 1))
+        .map(|text| text.swap_once(" from it. Create ", " from it and create "))
         .collect();
     texts.extend(joined);
     texts

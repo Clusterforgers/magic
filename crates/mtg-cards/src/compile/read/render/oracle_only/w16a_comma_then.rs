@@ -3,6 +3,7 @@
 //! card, then discard a card"), so a step after it that always happens keeps its own sentence.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// Adds, for each wording with one sentence that opens with "Then", the wording with that sentence joined by ", then".
 pub(super) fn add(texts: &mut Vec<String>) {
@@ -10,7 +11,7 @@ pub(super) fn add(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.matches(". Then ").count() == 1)
         .filter_map(|text| {
-            let (before, after) = text.split_once(". Then ")?;
+            let (before, after) = text.cut_once(". Then ")?;
             (!covers_more(before) || after.starts_with("if "))
                 .then(|| format!("{before}, then {after}"))
         })

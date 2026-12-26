@@ -1,0 +1,72 @@
+=== Thelon's Chant: a Swamp played is put by its player
+players 2
+at 2 0 Main1
+bf 1 Thelon's Chant
+hand 0 Swamp
+do
+land Swamp
+resolve
+n
+settle
+life 0 17
+life 1 20
+=== Thelon's Chant: the player may put a -1/-1 counter on a creature instead
+players 2
+at 2 0 Main1
+bf 0 Hill Giant
+bf 1 Thelon's Chant
+hand 0 Swamp
+do
+land Swamp
+resolve
+y
+settle
+life 0 20
+on Hill Giant -1/-1 1
+=== Thelon's Chant: another land is nothing to it
+players 2
+at 2 0 Main1
+bf 1 Thelon's Chant
+hand 0 Mountain
+do
+land Mountain
+settle
+life 0 20
+=== Tourach's Chant: a Forest put under another player's control hurts the one who puts it
+players 2
+at 2 0 Main1
+bf 0 Forest*3
+bf 1 Tourach's Chant
+hand 0 Yavimaya Dryad
+lib 0 Forest*5
+do
+cast Yavimaya Dryad
+resolve
+target p1
+resolve
+y
+cards Forest
+resolve
+n
+settle
+count 1 Forest 1
+life 0 17
+life 1 20
+=== Tourach's Chant: a Forest its controller fetched for another player's spell is put by that controller
+players 2
+at 2 0 Main1
+bf 0 Plains
+bf 1 Tourach's Chant; Grizzly Bears
+hand 0 Path to Exile
+lib 1 Forest*5
+do
+cast Path to Exile > Grizzly Bears
+resolve
+y
+cards Forest
+resolve
+n
+settle
+count 1 Forest 1
+life 0 20
+life 1 17

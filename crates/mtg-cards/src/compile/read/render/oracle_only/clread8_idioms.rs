@@ -5,6 +5,7 @@
 //! cards equal to the difference"), an attack on the player no opponent has more life than, and objects "of the color of
 //! your choice". Each is written with a stand-in another writer knows, which then makes way for the idiom.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clread5_idioms::{first_step, times};
@@ -182,8 +183,8 @@ fn worth_the_excess(value: &Value) -> Vec<String> {
 /// "Create seven Blood tokens." as "Create a number of Blood tokens equal to the amount of `way`."
 fn a_number_of(text: &str, way: &str) -> Option<String> {
     let said = format!("reate {STAND_IN_WORD} ");
-    let (head, rest) = text.split_once(&said)?;
-    let (made, rest) = rest.split_once(" tokens")?;
+    let (head, rest) = text.cut_once(&said)?;
+    let (made, rest) = rest.cut_once(" tokens")?;
     let one = !rest.contains(&said) && !made.contains(['.', '"']) && rest.starts_with('.');
     one.then(|| format!("{head}reate a number of {made} tokens equal to the amount of {way}{rest}"))
 }
@@ -192,7 +193,7 @@ fn a_number_of(text: &str, way: &str) -> Option<String> {
 fn so_much_life(text: &str, way: &str) -> Option<String> {
     let said = format!("gain {STAND_IN} life.");
     (text.matches(&said).count() == 1)
-        .then(|| text.replacen(&said, &format!("gain life equal to the {way}."), 1))
+        .then(|| text.swap_once(&said, &format!("gain life equal to the {way}.")))
 }
 
 /// What is more and what is less in a condition that compares two numbers.
@@ -377,7 +378,7 @@ fn color_of_your_choice(value: &Value) -> Vec<String> {
     wordings(&plain)
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once("green ")?;
+            let (head, rest) = text.cut_once("green ")?;
             let end = rest.find(|c: char| !c.is_alphabetic())?;
             let (noun, tail) = rest.split_at(end);
             let whole = !text.contains("nongreen")

@@ -3,6 +3,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger whose mill is done by the defending player.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -25,7 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = variants(&plain)
         .iter()
         .filter(|text| text.contains("each opponent mills "))
-        .map(|text| text.replacen("each opponent mills ", "defending player mills ", 1))
+        .map(|text| text.swap_once("each opponent mills ", "defending player mills "))
         .collect();
     texts.extend(said);
 }

@@ -10,6 +10,7 @@ use super::conditional;
 use super::effects;
 use super::tokens::Reader;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// ". If C, instead S2." or ". If C, S2 instead." after the sentence `first` that was read: the `If` over the second
 /// sentence in place of `first`. The sentences name no target, so the two branches cannot disagree on what is chosen.
@@ -36,8 +37,8 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(". If ")?;
-            let (condition, second) = rest.split_once(", instead ")?;
+            let (head, rest) = text.cut_once(". If ")?;
+            let (condition, second) = rest.cut_once(", instead ")?;
             let second = second.strip_suffix('.').unwrap_or(second);
             Some(format!("{head}. If {condition}, {second} instead."))
         })
@@ -51,9 +52,9 @@ pub fn that_much_wordings(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once(". Otherwise, ")?;
+            let (head, tail) = text.cut_once(". Otherwise, ")?;
             let (_, amount) = head.rsplit_once(" life equal to ")?;
-            let (said, rest) = tail.split_once(&format!(" life equal to {amount}"))?;
+            let (said, rest) = tail.cut_once(&format!(" life equal to {amount}"))?;
             (rest.is_empty() || rest.starts_with(['.', ','])).then_some(())?;
             Some(format!("{head}. Otherwise, {said} that much life{rest}"))
         })
@@ -67,7 +68,7 @@ pub fn put_instead_wordings(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", instead return ")?;
+            let (head, rest) = text.cut_once(", instead return ")?;
             let tail = ["it", "that card", "that creature card"]
                 .iter()
                 .find_map(|card| rest.strip_prefix(&format!("{card} to the battlefield")))?;

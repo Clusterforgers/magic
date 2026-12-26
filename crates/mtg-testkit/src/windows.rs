@@ -8,12 +8,16 @@
 //! - A seat that holds a stop at the step, on the side of the turn it is in (`Own` for the seat's turns, `Opponent`
 //!   for any other seat's), is asked, whether it can act or not.
 //! - Otherwise it is asked only at a default window, and only if it can act: its own main phases, the declare
-//!   attackers and declare blockers steps, and any moment an object of another seat is on the stack.
+//!   attackers and declare blockers steps, and any moment an object of another seat is on the stack. A Spirit is asked
+//!   where its haunts matter: in its own upkeep and main phases, before combat on an opponent's turn, as its team is
+//!   attacked, and with an opponent's object on the stack.
 //! - Anywhere else it is passed for.
 //!
 //! A stop that is not kept goes once the game has left its step, and `NextWindow` ends when its seat passes.
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::object::GameObject;
+use mtg_engine::player::Player;
 use mtg_engine::turn::Step;
 use mtg_engine::{Decision, DecisionKind, Event, GameState};
 
@@ -108,7 +112,7 @@ impl Windows {
             return false;
         }
         let turn = state.turn();
-        let own = turn.active() == seat;
+        let own = state.is_active(seat);
         let side = if own { Side::Own } else { Side::Opponent };
         if self
             .stops(seat)
@@ -117,15 +121,7 @@ impl Windows {
         {
             return false;
         }
-        let object_to_answer = state.stack().iter().any(|id| {
-            state
-                .object(*id)
-                .is_some_and(|object| object.controller() != seat)
-        });
-        let default_window = object_to_answer
-            || matches!(turn.step(), Step::DeclareAttackers | Step::DeclareBlockers)
-            || (own && matches!(turn.step(), Step::Main1 | Step::Main2));
-        !(default_window && options.can_act)
+        !(options.can_act && is_default(state, seat))
     }
 
     /// Follows the game through `events`: a stop that is not kept goes when the step it is in is left.
@@ -167,6 +163,43 @@ impl Windows {
                 .retain(|stop| stop.keep || stop.side != side || stop.step != step);
         }
     }
+}
+
+/// Whether the table asks the holder of `decision`, a seat with no stop and no Full Control.
+pub fn asks(state: &GameState, decision: &Decision) -> bool {
+    match &decision.kind {
+        DecisionKind::Priority(options) => options.can_act && is_default(state, decision.player),
+        _ => true,
+    }
+}
+
+/// Whether `state` is a default window of `seat`.
+fn is_default(state: &GameState, seat: PlayerId) -> bool {
+    let turn = state.turn();
+    let own = state.is_active(seat);
+    let controllers = || {
+        let objects = state.stack().iter().filter_map(|id| state.object(*id));
+        objects.map(GameObject::controller)
+    };
+    let main = matches!(turn.step(), Step::Main1 | Step::Main2);
+    if state.player(seat).is_some_and(Player::is_spirit) {
+        let foes_turn = state.is_opponent(seat, turn.active());
+        let attacked = || {
+            let mut aims = state.combat().attackers().iter();
+            aims.any(|attacker| {
+                let defender = attacker.defender(state);
+                defender.is_some_and(|defender| state.are_teammates(seat, defender))
+            })
+        };
+        return controllers().any(|other| state.is_opponent(seat, other))
+            || state.stack().is_empty()
+                && ((own && (main || turn.step() == Step::Upkeep))
+                    || (foes_turn && turn.step() == Step::BeginCombat)
+                    || (foes_turn && turn.step() == Step::DeclareAttackers && attacked()));
+    }
+    controllers().any(|other| other != seat)
+        || matches!(turn.step(), Step::DeclareAttackers | Step::DeclareBlockers)
+        || (own && main)
 }
 
 #[cfg(test)]

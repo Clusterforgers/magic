@@ -61,6 +61,7 @@ fn r6703_end_trigger(
         until: None,
         targets: Vec::new(),
         effects: at_end.to_vec(),
+        unless_paid: None,
     };
     let crate::resolve::Run::Done { events, .. } = super::delayed_trigger::run(cx, &delayed)?
     else {

@@ -16,6 +16,8 @@ thiserror.workspace = true
 ts-rs = { workspace = true, optional = true }
 
 [features]
+# On everywhere, so that a build of one crate finds the libraries of the workspace's build (`docs/testing.md`, Build).
+default = ["ts"]
 # Derives TypeScript bindings for the definition types that travel on the wire.
 ts = ["dep:ts-rs", "mtg-core/ts"]
 
@@ -23,6 +25,8 @@ ts = ["dep:ts-rs", "mtg-core/ts"]
 workspace = true
 
 [dev-dependencies]
+mtg-features.workspace = true
+mimalloc.workspace = true
 mtg-import.workspace = true
 proptest.workspace = true
 rstest.workspace = true

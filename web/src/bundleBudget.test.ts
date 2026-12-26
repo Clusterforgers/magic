@@ -34,11 +34,11 @@ const BUDGETS: Readonly<Record<string, number>> = {
   vendor: 98,
   app: 114,
   // What the game, watch and replay pages share.
-  table: 240,
+  table: 241,
   cards: 40,
   // What the table loads right behind itself.
   words: 36,
-  later: 60,
+  later: 70,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 

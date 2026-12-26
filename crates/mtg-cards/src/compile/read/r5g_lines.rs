@@ -7,6 +7,7 @@ use crate::ability::{Ability, Activators, Limit, Timing};
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::refs::{Pred, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::Step;
 use crate::value::{Amount, Condition};
 use serde_json::json;
@@ -85,7 +86,7 @@ pub fn forecast_lines(ability: &Ability, written: fn(&Ability) -> Vec<String>) -
     written(&plain)
         .into_iter()
         .filter_map(|text| {
-            let (paid, done) = text.split_once(": ")?;
+            let (paid, done) = text.cut_once(": ")?;
             Some(format!(
                 "Forecast \u{2014} {paid}, Reveal this card from your hand: {done}"
             ))

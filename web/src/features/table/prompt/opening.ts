@@ -86,7 +86,11 @@ export function openingOf(pending: PendingDecision, state: PlayState): Opening {
  * (`useCardMarks`), and the few an opening does not know. Returns the unsubscribe.
  */
 export function followDecisions(marks: MarksStore, store: PlayStore): () => void {
-  let shown = ownDecision(store.getState())?.id ?? null
+  const now = store.getState()
+  const first = ownDecision(now)
+  let shown = first?.id ?? null
+  // A table that opens in the middle of a question marks its cards too, unless its prompt was there first.
+  if (first !== null && !marks.taken()) marks.open(openingOf(first, now))
   return store.subscribe((state) => {
     const pending = ownDecision(state)
     const id = pending?.id ?? null

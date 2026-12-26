@@ -1,5 +1,6 @@
 /** Which lines hang in the air as bubbles while the chat is closed: the newest of each speaker, for as long as it reads. */
 import { useEffect, useState } from 'react'
+import { mySeat } from '@/play/store'
 import type { PlayStore } from '@/play/store'
 import { isOwnLine } from '@/play/talk'
 import type { ChatLine } from '@/play/talk'
@@ -45,7 +46,7 @@ export function useBubbles(
       const line = next.chat.at(-1)
       // One line more than before, not a whole list.
       if (line === undefined || next.chat === prev.chat || next.chat.at(-2) !== prev.chat.at(-1)) return
-      if (line.table === true || isOwnLine(line, { seat: next.seat, watcher: next.chatSelf })) return
+      if (line.table === true || isOwnLine(line, { seat: mySeat(next), watcher: next.chatSelf })) return
       if (!hears(line)) return
       if (next.chatCalled === line) return
       const speaker = speakerOf(line)

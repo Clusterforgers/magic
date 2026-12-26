@@ -34,7 +34,7 @@
                       }
                     }
                   },
-                  "duration": "WhileSourceOnBattlefield"
+                  "duration": "Forever"
                 }
               }
             ]

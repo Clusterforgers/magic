@@ -22,7 +22,9 @@
                 }
               }
             ],
-            "effects": [{ "ChangeTargets": { "what": { "Target": 0 }, "to": "Another" } }]
+            "effects": [
+              { "ChangeTargets": { "what": { "Target": 0 }, "to": "Clread22AnotherCreature" } }
+            ]
           }
         }
       ]

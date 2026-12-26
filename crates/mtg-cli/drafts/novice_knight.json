@@ -10,20 +10,18 @@
         { "Keyword": "Defender" },
         {
           "Rule": {
-            "rule": {
-              "Combat": {
-                "who": {
-                  "Each": [
-                    "This",
-                    {
-                      "AnyOf": [
-                        { "HasAttached": [{ "Subtype": "Aura" }] },
-                        { "HasAttached": [{ "Subtype": "Equipment" }] }
-                      ]
-                    }
-                  ]
-                },
-                "quirk": "AttackDespiteDefender"
+            "rule": { "Combat": { "who": "This", "quirk": "AttackDespiteDefender" } },
+            "condition": {
+              "Matches": {
+                "subject": "This",
+                "selector": [
+                  {
+                    "AnyOf": [
+                      { "HasAttached": [{ "Subtype": "Aura" }] },
+                      { "HasAttached": [{ "Subtype": "Equipment" }] }
+                    ]
+                  }
+                ]
               }
             }
           }

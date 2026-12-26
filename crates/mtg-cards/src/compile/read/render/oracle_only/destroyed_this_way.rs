@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Condition;
 use mtg_core::card::CardType;
 
@@ -28,13 +29,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(". If you do, "))
-        .map(|text| {
-            text.replacen(
-                ". If you do, ",
-                ". If a creature is destroyed this way, ",
-                1,
-            )
-        })
+        .map(|text| text.swap_once(". If you do, ", ". If a creature is destroyed this way, "))
         .collect();
     texts.extend(found);
 }

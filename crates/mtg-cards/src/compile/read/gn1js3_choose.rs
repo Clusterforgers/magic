@@ -3,6 +3,7 @@
 //! creature an opponent controls. Tap it, then ... put a stun counter on the chosen creature." The target is chosen as
 //! the ability is put on the stack either way (CR 601.2c, 603.3d); the wording only moves where the text names it.
 
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::target_phrases::target_phrases;
@@ -128,8 +129,8 @@ fn gn1js3_capital(text: &str) -> String {
 fn gn1js3_steps_start(ability: &Ability, text: &str) -> Option<usize> {
     match ability {
         Ability::Spell { .. } => Some(0),
-        Ability::Triggered { .. } => text.find(", ").map(|at| at + 2),
-        Ability::Activated { .. } => text.find(": ").map(|at| at + 2),
+        Ability::Triggered { .. } => text.place_of(", ").map(|at| at + 2),
+        Ability::Activated { .. } => text.place_of(": ").map(|at| at + 2),
         _ => None,
     }
 }
@@ -139,7 +140,9 @@ fn gn1js3_steps_start(ability: &Ability, text: &str) -> Option<usize> {
 fn gn1js3_first_target(ability: &Ability, text: &str) -> Option<(usize, usize)> {
     let start = gn1js3_steps_start(ability, text)?;
     let steps = &text[start..];
-    let at = steps.find("target ").or_else(|| steps.find("Target "))?;
+    let at = steps
+        .place_of("target ")
+        .or_else(|| steps.place_of("Target "))?;
     let before = &steps[..at];
     let barred = before.contains('"') || before.ends_with("another ") || before.ends_with("one ");
     (!barred).then_some((start, at))
@@ -180,7 +183,7 @@ fn gn1js3_chosen_first(ability: &Ability, noun: &str, kind: &str, text: &str) ->
         let rest = gn1js3_capital(&format!("{before}{again}{tail}"));
         out.push(format!("{head}{choose} target {noun}. {rest}"));
         if rest.contains(&that) {
-            let named = rest.replace(&that, &chosen);
+            let named = rest.swap_all(&that, &chosen);
             out.push(format!("{head}{choose} target {noun}. {named}"));
         }
     }

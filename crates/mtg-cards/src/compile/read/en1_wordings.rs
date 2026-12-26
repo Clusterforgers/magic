@@ -5,6 +5,7 @@
 //! writers know, whose words are exchanged.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::render::capitalize;
@@ -236,18 +237,16 @@ fn cant_lose_life(ability: &Ability, effects: &[Effect], written: Written) -> Ve
         if text.matches("can't gain life").count() != 1 {
             continue;
         }
-        let text = text.replacen("can't gain life", "can't lose life", 1);
+        let text = text.swap_once("can't gain life", "can't lose life");
         // Three prohibitions of one turn are a list of three.
         let listed = text
-            .replacen(
+            .swap_once(
                 "can't lose life this turn and you can't lose the game this turn and your",
                 "can't lose life this turn, you can't lose the game this turn, and your",
-                1,
             )
-            .replacen(
+            .swap_once(
                 "can't lose life this turn. You can't lose the game this turn and your",
                 "can't lose life this turn, you can't lose the game this turn, and your",
-                1,
             );
         out.push(listed);
         out.push(text);
@@ -315,10 +314,9 @@ fn counter_on_the_exiled(ability: &Ability, effects: &[Effect], written: Written
         .filter_map(|text| text.strip_suffix('.'))
         .flat_map(|text| {
             let put = format!(" and put {counter} on it.");
-            let joined = text.replacen(
+            let joined = text.swap_once(
                 "an artifact card or creature card",
                 "an artifact or creature card",
-                1,
             );
             [format!("{text}{put}"), format!("{joined}{put}")]
         })
@@ -642,7 +640,7 @@ fn copies_it(ability: &Ability, texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| text.contains(" ability, copy that ability."))
-        .map(|text| text.replacen(", copy that ability.", ", copy it.", 1))
+        .map(|text| text.swap_once(", copy that ability.", ", copy it."))
         .collect()
 }
 

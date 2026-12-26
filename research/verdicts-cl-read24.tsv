@@ -1,0 +1,174 @@
+number	slug	verdict	fault	fixed
+5141	glass_asp	edge	the {2} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	no
+5148	hooded_horror	right		
+5149	sirocco	right		
+5150	spoils_of_the_hunt	right		
+5151	mirror_golem	right		
+5161	worms_of_the_earth	edge	a player with one land may sacrifice it alone	yes
+5163	skeletonize	right		
+5166	song_of_blood	edge	counts only your attacking creatures	yes
+5168	barrins_spite	right		
+5173	blood_oath	right		
+5175	scalpelexis	right		
+5176	killer_instinct	right		
+5177	hidden_predators	right		
+5179	delifs_cube	edge	the counter comes each time the creature attacks unblocked this turn, not once	yes
+5180	gargantuan_gorilla	right		
+5184	krovikan_vampire	wrong	never finds the creatures that died: a card in a graveyard was not dealt the damage	yes
+5200	psychic_theft	right		
+5201	shifty_doppelganger	right		
+5202	forgotten_lore	right		
+5205	flaming_gambit	right		
+5222	false_dawn	wrong	any mana spends as any color; only white mana does	yes
+5225	vigorous_charge	right		
+5226	mind_extraction	right		
+5227	tephraderm	right		
+5231	battle_cry	right		
+5234	seraph	wrong	the creature stays when Seraph leaves the battlefield	yes
+5235	volcanic_eruption	edge	a destroyed Mountain whose card has another subtype is not counted	yes
+5238	guard_dogs	right		
+5239	scrying_glass	right		
+5242	malignant_growth	right		
+5247	guiding_spirit	wrong	moves a creature card that is not the top card of the graveyard	yes
+5249	pure_intentions	right		
+5251	crown_of_convergence	right		
+5256	desecrator_hag	right		
+5259	rune_snag	right		
+5262	purgatory	right		
+5267	civilized_scholar_homicidal_brute	edge	transforms before it untaps	yes
+5268	ichneumon_druid	right		
+5271	vicious_betrayal	right		
+5273	venomous_breath	wrong	reads the combat as the turn ends, when nothing blocks any more: creatures that blocked or were blocked earlier in the turn are left out	yes
+5274	retribution	right		
+5277	feint	edge	the creatures blocking are read after the prevention, not as the spell resolves	yes
+5280	telekinesis	right		
+5281	inventive_wingsmith	right		
+5282	conjurers_ban	wrong	lands with the chosen name can still be played	yes
+5283	dead_ringers	right		
+5285	ouphe_vandals	right		
+5288	lairwatch_giant	right		
+5289	shapeshifter	right		
+5290	aether_burst	right		
+5293	puppet_master	right		
+5294	veterans_voice	right		
+5295	sworn_defender	right		
+5297	consuming_ferocity	right		
+5298	urborg_panther	wrong	the sacrificed Panther is blocked by nothing when its target is checked again: the ability does nothing; Tinder Wall and Wall of Corpses (Verified) likewise	yes
+5307	banshee	right		
+5311	eye_of_yawgmoth	wrong	the cards are looked at, not revealed	yes
+5312	acidic_dagger	right		
+5318	dichotomancy	edge	two tapped permanents of one name can find the same card	yes
+5319	taunt	right		
+5321	ransack	right		
+5326	curse_artifact	right		
+5329	charnel_troll	right		
+5330	ritual_of_the_returned	edge	power and toughness read after the exile	yes
+5333	farrels_mantle	right		
+5335	mindculling	edge	the opponent discards before you draw	yes
+5337	emberwilde_djinn	right		
+5340	splintering_wind	edge	one delayed trigger for all the tokens	yes
+5344	impromptu_raid	right		
+5347	barrins_unmaking	right		
+5349	wand_of_ith	right		
+5357	tropical_storm	edge	one spell deals its damage in two events	yes
+5359	errant_minion	wrong	the player pays {1} at most once; any amount of mana is paid	yes
+5363	journey_for_the_elixir	right		
+5366	infernal_harvest	right		
+5367	escaped_shapeshifter	right		
+5370	fold_into_aether	right		
+5381	sewers_of_estark	wrong	prevents nothing: a shield forgets the creatures it names inside an "either"; Terrifying Presence (Verified) prevented its target's damage too	yes
+5386	soul_rend	right		
+5388	giant_slug	right		
+5389	common_cause	right		
+5391	mount_velus_manticore	right		
+5393	winnow	right		
+5394	deep_water	right		
+5397	rhystic_shield	right		
+5399	kitsune_riftwalker	right		
+5403	dwarven_sea_clan	right		
+5404	autumn_willow	right		
+5406	desperate_research	right		
+5407	amphibious_kavu	right		
+5408	sentry_oak	right		
+5417	worldheart_phoenix	right		
+5420	broken_visage	right		
+5421	pick_the_brain	right		
+5423	keeper_of_the_beasts	edge	asks for the creatures again as it resolves	yes
+5425	taste_of_paradise	right		
+5426	tidal_influence	right		
+5427	shower_of_coals	right		
+5432	stromgald_spy	right		
+5435	painbringer	right		
+5438	lobotomy	right		
+5439	life_matrix	right		
+5440	barbarian_guides	right		
+5442	flowstone_sculpture	right		
+5443	kookus	right		
+5444	planar_overlay	right		
+5446	infinite_authority	edge	one delayed trigger for the group of blockers, not one for each creature	yes
+5447	keeper_of_the_flame	edge	asks for more life as it resolves, not as it is activated	yes
+5448	runesword	right		
+5449	wood_elemental	right		
+5452	haunting_echoes	right		
+5455	training_drone	right		
+5456	glamer_spinners	edge	the permanent chosen need not take every Aura	yes
+5458	kjeldoran_home_guard	right		
+5459	saprazzan_bailiff	right		
+5463	tainted_specter	right		
+5464	cocoon	right		
+5469	orcish_mine	right		
+5475	tizerus_charger	right		
+5479	spirit_flare	right		
+5480	joint_assault	right		
+5487	zombie_assassin	right		
+5490	wretched_banquet	right		
+5493	suicidal_charge	right		
+5496	dread_wight	right		
+5500	dracoplasm	right		
+5504	chaos_harlequin	right		
+5508	search_the_city	right		
+5510	mangaras_equity	edge	"if" asked again on resolution	yes
+5514	kongmings_contraptions	right		
+5515	goblin_flotilla	right		
+5517	sacred_boon	right		
+5526	tourachs_gate	right		
+5533	veiled_crocodile	edge	a teammate's empty hand does not count	yes
+5534	soul_scourge	right		
+5535	plague_spores	right		
+5536	reap_intellect	edge	the library is shuffled once for each card	yes
+5540	superior_numbers	right		
+5541	bakis_curse	right		
+5542	stomping_slabs	right		
+5545	quarum_trench_gnomes	right		
+5547	spitfire_handler	right		
+5548	wojek_apothecary	right		
+5549	paroxysm	right		
+5555	wandering_mage	edge	a Cleric or Wizard that is no creature can be the target	yes
+5557	silver_wyvern	wrong	the target can be changed to a player	yes
+5561	raiding_party	right		
+5566	marauding_maulhorn	edge	a noncreature permanent named Advocate of the Beast counts	yes
+5570	defiling_tears	right		
+5576	illusionary_presence	right		
+5577	quenchable_fire	edge	the {U} can be paid only as the delayed trigger resolves, not any time before that step (clread20b)	no
+5578	ironclaw_curse	right		
+5580	rock_jockey	right		
+5582	yare	right		
+5583	subdue	right		
+5588	inquisition	right		
+5590	thought_hemorrhage	right		
+5591	heroic_defiance	right		
+5598	cycle_of_life	right		
+5599	duplicity	right		
+5602	johtull_wurm	edge	gets +2/+1 once its last blocker is gone (count less one is -1); Jungle Wurm has the same fault	yes
+5606	samite_alchemist	right		
+5609	discordant_spirit	right		
+5619	moratorium_stone	right		
+5622	putrid_cyclops	right		
+5624	suleimans_legacy	right		
+5627	hint_of_insanity	right		
+5634	kamahls_sledge	right		
+5639	lesser_werewolf	right		
+5650	kyscu_drake	right		
+5652	sheltering_prayers	right		
+5653	sea_troll	edge	a blue blocker that has left combat is forgotten	yes
+5655	lurker	right		

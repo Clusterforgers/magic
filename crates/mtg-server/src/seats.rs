@@ -160,6 +160,34 @@ impl Seats {
         self.shared().hiding.get(seat.index()) == Some(&true)
     }
 
+    /// Has the client of `seat`, which is out of the game, watch it from `side` (`None` for the table's) as a spectator
+    /// called `name` does: it is shown the game from there by [`Seats::take_unshown`], and what goes to the seat itself
+    /// (the chat, the state of its settings) still reaches it.
+    pub(crate) fn look_from(&mut self, seat: PlayerId, name: &str, side: Option<PlayerId>) {
+        self.with(|lines| lines.look_from(seat, name, side));
+    }
+
+    /// Whether the client of `seat` watches as a spectator does ([`Seats::look_from`]).
+    pub(crate) fn looks_around(&self, seat: PlayerId) -> bool {
+        let shared = self.shared();
+        shared
+            .lines
+            .watchers
+            .iter()
+            .any(|line| line.seat == Some(seat))
+    }
+
+    /// Shows the client of `seat` the game anew if it watches; whether it does.
+    pub(crate) fn show_again(&mut self, seat: PlayerId) -> bool {
+        self.with(|lines| {
+            let line = lines
+                .watchers
+                .iter_mut()
+                .find(|line| line.seat == Some(seat));
+            line.map(|line| line.seen = None).is_some()
+        })
+    }
+
     /// Leaves the spectators of the account `user` the table's side only, those who come later too: it holds a seat now.
     pub(crate) fn table_only(&self, user: UserId) {
         let mut shared = self.shared();
@@ -401,6 +429,9 @@ struct Line {
     side: Option<PlayerId>,
     /// What it was last shown the game as, and has followed since; none while it waits to be shown it.
     seen: Option<Viewer>,
+    /// The seat whose client it is, for a player who is out and watches: it shares that seat's queue, which brings it
+    /// everything the whole table hears.
+    seat: Option<PlayerId>,
     sink: Sender<ServerMessage>,
 }
 
@@ -453,10 +484,41 @@ impl Lines {
                 who,
                 side: side.filter(|side| side.index() < seats),
                 seen: None,
+                seat: None,
                 sink,
             });
         }
         (id, inbox)
+    }
+
+    /// Has the client of `seat` watch from `side` over its own queue; nothing for a seat without a client.
+    fn look_from(&mut self, seat: PlayerId, name: &str, side: Option<PlayerId>) {
+        let side = side.filter(|side| side.index() < self.sinks.len());
+        if let Some(line) = self
+            .watchers
+            .iter_mut()
+            .find(|line| line.seat == Some(seat))
+        {
+            line.side = side;
+            return;
+        }
+        let Some(Some(sink)) = self.sinks.get(seat.index()) else {
+            return;
+        };
+        self.came += 1;
+        self.watchers.push(Line {
+            id: WatchId(self.came),
+            number: None,
+            who: Watcher {
+                name: name.to_owned(),
+                user: None,
+                table_only: false,
+            },
+            side,
+            seen: None,
+            seat: Some(seat),
+            sink: sink.clone(),
+        });
     }
 
     /// Drops the spectators whose client went away.
@@ -475,10 +537,13 @@ impl Lines {
         self.sweep();
         self.watchers
             .iter()
+            // A player who is out is at the table anyway: only the hand they look at is news.
+            .filter(|line| line.seat.is_none() || line.side.is_some())
             .map(|line| WatcherView {
                 name: line.who.name.clone(),
                 number: line.number,
-                sees_hands: line.number.is_some_and(|number| self.sat.contains(&number)),
+                sees_hands: line.seat.is_some()
+                    || line.number.is_some_and(|number| self.sat.contains(&number)),
                 side: line.side.filter(|_| !line.who.table_only),
                 table_only: line.who.table_only,
             })
@@ -499,6 +564,7 @@ impl Lines {
         let slot = self.sinks.get_mut(seat.index())?;
         let (sink, inbox) = mpsc::channel(self.capacity);
         *slot = Some(sink);
+        self.watchers.retain(|line| line.seat != Some(seat));
         Some(inbox)
     }
 
@@ -507,6 +573,7 @@ impl Lines {
         if let Some(slot) = self.sinks.get_mut(seat.index()) {
             *slot = None;
         }
+        self.watchers.retain(|line| line.seat != Some(seat));
     }
 
     /// Seats with an open queue, in seat order; queues whose client went away are closed first.
@@ -542,11 +609,11 @@ impl Lines {
     }
 
     /// Queues `message` for `seat`, or for every spectator when `seat` is [`Lines::spectator`], without waiting; a
-    /// full or abandoned queue drops that client.
+    /// full or abandoned queue drops that client. A player who is out and watches hears it as their seat.
     fn send(&mut self, seat: PlayerId, message: ServerMessage) {
         if seat == self.spectator() {
             self.watchers
-                .retain(|line| line.sink.try_send(message.clone()).is_ok());
+                .retain(|line| line.seat.is_some() || line.sink.try_send(message.clone()).is_ok());
             return;
         }
         let Some(slot) = self.sinks.get_mut(seat.index()) else {

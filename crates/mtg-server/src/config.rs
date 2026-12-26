@@ -181,6 +181,8 @@ pub struct AttemptLimits {
     pub fix_mark_writes_per_user: u32,
     /// Requests to the feedback endpoints one account may make inside `lobby_window`; every request counts.
     pub feedback_requests_per_user: u32,
+    /// Presses of Play again one address may make inside `lobby_window`; every press counts.
+    pub again_per_ip: u32,
     /// Crash reports of the web client one address may send inside `lobby_window`; the rest are dropped.
     pub client_errors_per_ip: u32,
 }
@@ -203,6 +205,7 @@ impl Default for AttemptLimits {
             stats_requests_per_user: 120,
             fix_mark_writes_per_user: 200,
             feedback_requests_per_user: 60,
+            again_per_ip: 20,
             client_errors_per_ip: 10,
         }
     }

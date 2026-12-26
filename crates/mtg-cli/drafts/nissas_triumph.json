@@ -40,11 +40,7 @@
                   "otherwise": [
                     {
                       "Search": {
-                        "filter": [
-                          { "Type": "Land" },
-                          { "Supertype": "Basic" },
-                          { "Subtype": "Forest" }
-                        ],
+                        "filter": [{ "Supertype": "Basic" }, { "Subtype": "Forest" }],
                         "count": { "min": 0, "max": 2 },
                         "reveal": true,
                         "as": "found"

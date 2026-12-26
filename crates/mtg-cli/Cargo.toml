@@ -34,6 +34,7 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util"] }
 
 [dev-dependencies]
+mtg-features.workspace = true
 proptest.workspace = true
 rstest.workspace = true
 tempfile.workspace = true

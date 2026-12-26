@@ -23,7 +23,7 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Transform": { "what": "This" } }, { "Untap": { "what": "This" } }]
+                  "then": [{ "Untap": { "what": "This" } }, { "Transform": { "what": "This" } }]
                 }
               }
             ]

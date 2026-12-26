@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The draw and the loss by the colors spent, and the draw of two cards and loss of 2 life the renderers write.
 const BY_COLORS: &str = r#"{"Draw":{"count":"ColorsSpent"}},{"LoseLife":{"amount":"ColorsSpent"}}"#;
@@ -17,8 +18,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .map(|text| {
             format!(
                 "{}, where X is the number of colors of mana spent to cast this spell.",
-                text.replacen(" two cards", " X cards", 1)
-                    .replacen(" 2 life", " X life", 1)
+                text.swap_once(" two cards", " X cards")
+                    .swap_once(" 2 life", " X life")
             )
         })
         .collect();

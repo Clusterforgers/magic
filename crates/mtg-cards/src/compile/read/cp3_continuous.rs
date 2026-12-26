@@ -6,6 +6,7 @@
 //! counters on ~"), and a creature an Aura enchants is a creature without saying so.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
 
@@ -174,7 +175,7 @@ fn cp3_static_wordings(ability: &Ability, texts: &mut Vec<String>) {
     let named: Vec<String> = found
         .iter()
         .filter(|text| text.contains("~ has ") && text.contains(" on it"))
-        .flat_map(|text| [" on him", " on her"].map(|own| text.replacen(" on it", own, 1)))
+        .flat_map(|text| [" on him", " on her"].map(|own| text.swap_once(" on it", own)))
         .collect();
     texts.add_new(found.into_iter().chain(named));
 }

@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::costs;
@@ -159,7 +160,7 @@ pub(super) fn l290_wordings(
             let rest = text.strip_prefix("When ~ enters and whenever ")?;
             Some(format!(
                 "Whenever ~ or {}",
-                rest.replacen(", you create ", ", create ", 1)
+                rest.swap_once(", you create ", ", create ")
             ))
         }));
     }

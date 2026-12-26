@@ -10,10 +10,15 @@
         {
           "Spell": {
             "effects": [
+              { "ChooseAtRandom": { "from": "EachPlayer", "as": "player" } },
               {
                 "ChooseAtRandom": {
                   "from": {
-                    "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "In": "Graveyard" },
+                      { "OwnedBy": { "Bound": "player" } }
+                    ]
                   },
                   "as": "picked"
                 }

@@ -8,6 +8,7 @@ use super::super::super::selectors::{Form, phrase_text};
 use super::super::super::triggers::article;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 use serde_json::Value;
 
@@ -138,7 +139,7 @@ fn w4a_each_texts(group: &Selector) -> Vec<String> {
         return Vec::new();
     };
     match group.0.first() {
-        Some(Pred::AnyOf(_)) => vec![kind.replacen(" or ", " and ", 1), kind],
+        Some(Pred::AnyOf(_)) => vec![kind.swap_once(" or ", " and "), kind],
         _ => vec![kind],
     }
 }

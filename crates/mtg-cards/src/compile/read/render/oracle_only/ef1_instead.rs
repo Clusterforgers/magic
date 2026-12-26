@@ -5,6 +5,7 @@
 //! more quest counters on it, instead put two +1/+1 counters on that creature."
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::conditional::condition_texts;
@@ -134,5 +135,5 @@ fn named_again(value: &Value, step: &str) -> Vec<String> {
     if !step.contains(&said) {
         return Vec::new();
     }
-    vec![step.replacen(&said, &format!("that {noun}"), 1)]
+    vec![step.swap_once(&said, &format!("that {noun}"))]
 }

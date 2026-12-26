@@ -15,22 +15,23 @@ use mtg_testkit::brain::clock::{DECISION_CAP, Stop, stopping};
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::harness::{PlayOptions, play_brains};
+use mtg_testkit::stopwatch::Stopwatch;
 use rstest::rstest;
 
 /// The server's think deadline: no decision may take longer.
 const DEADLINE: Duration = Duration::from_secs(5);
 
 /// A brain that keeps the longest answer of its table.
-struct Stopwatch {
+struct TimedBrain {
     inner: Box<dyn SeatBrain>,
     longest: Arc<Mutex<Duration>>,
 }
 
-impl SeatBrain for Stopwatch {
+impl SeatBrain for TimedBrain {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
-        let started = Instant::now();
+        let watch = Stopwatch::start();
         let answer = self.inner.choose(decision, table);
-        let took = started.elapsed();
+        let took = watch.awake();
         let mut longest = self.longest.lock().unwrap();
         *longest = (*longest).max(took);
         answer
@@ -44,7 +45,7 @@ fn longest_answer(level: Level, decks: [Duel; 2], seed: u64, answers: usize) -> 
     let longest = Arc::new(Mutex::new(Duration::ZERO));
     let mut brains: Vec<Box<dyn SeatBrain>> = (0..2)
         .map(|seat| {
-            Box::new(Stopwatch {
+            Box::new(TimedBrain {
                 inner: brain(level, seed, PlayerId::from_index(seat), true),
                 longest: Arc::clone(&longest),
             }) as Box<dyn SeatBrain>
@@ -88,14 +89,15 @@ struct Stopped {
 
 impl SeatBrain for Stopped {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
+        let watch = Stopwatch::start();
         let started = Instant::now();
         let stop = match self.budget {
             Some(budget) => Stop::at(started + budget),
             None => Stop::default().or_cancel(Arc::new(AtomicBool::new(true))),
         };
         let answer = stopping(stop, || self.inner.choose(decision, table));
-        let past = started
-            .elapsed()
+        let past = watch
+            .awake()
             .saturating_sub(self.budget.unwrap_or_default());
         let mut over = self.over.lock().unwrap();
         *over = (*over).max(past);

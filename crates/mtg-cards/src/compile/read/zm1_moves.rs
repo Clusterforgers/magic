@@ -11,6 +11,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The kind of the cards exiled with ~ a selector names, before "exiled with": "card", "creature card", "permanent
@@ -64,6 +65,7 @@ pub(super) fn zm1_move_phrases(effect: &Effect) -> Vec<String> {
 }
 
 /// The wordings of the move of the cards exiled with ~ to their owners' hands or onto the battlefield.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>> {
     let kind = zm1_exiled_kind(selector)?;
     let mut phrases = Vec::new();
@@ -256,7 +258,7 @@ pub(super) fn zm1_move_wordings(ability: &Ability, texts: &mut Vec<String>) {
                         } else {
                             other.clone()
                         };
-                        found.push(text.replacen(&from, &other, 1));
+                        found.push(text.swap_once(&from, &other));
                     }
                 }
             }

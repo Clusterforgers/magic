@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -72,8 +73,8 @@ fn toll_first(text: &str) -> Option<String> {
     const SHIELD: &str = "If that spell is countered this way, ";
     let body = text.strip_suffix('.')?;
     let (head, shield) = body
-        .split_once(&format!(". {SHIELD}"))
-        .or_else(|| body.split_once(&format!(". Then {}", SHIELD.to_lowercase())))?;
+        .cut_once(&format!(". {SHIELD}"))
+        .or_else(|| body.cut_once(&format!(". Then {}", SHIELD.to_lowercase())))?;
     let at = shield.rfind(" unless ")?;
     let (shield, unless) = shield.split_at(at);
     (!head.contains(". ") && !shield.contains(". ") && unless.contains(" pays "))
@@ -94,8 +95,8 @@ fn choice_then_delayed(_: &Value, effects: &Value) -> bool {
 
 /// "you may A. B." as "you may A. If you do, b.": the text after the choice is two sentences, both in the choice.
 fn if_you_do(text: &str) -> Option<String> {
-    let (head, choice) = text.split_once("you may ")?;
-    let (first, second) = choice.strip_suffix('.')?.split_once(". ")?;
+    let (head, choice) = text.cut_once("you may ")?;
+    let (first, second) = choice.strip_suffix('.')?.cut_once(". ")?;
     let mut letters = second.chars();
     let initial = letters.next().filter(char::is_ascii_uppercase)?;
     (!head.contains("may") && !second.contains(". ") && !second.starts_with("Then ")).then(|| {
@@ -124,8 +125,8 @@ fn damage_then_if_damage(body: &Value, effects: &Value) -> bool {
 
 /// "~ deals A. If X, ~ deals B" as "If X, it deals B": the card named again by a pronoun.
 fn it_deals(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(". If ")?;
-    let (condition, rest) = tail.split_once(", ~ deals ")?;
+    let (head, tail) = text.cut_once(". If ")?;
+    let (condition, rest) = tail.cut_once(", ~ deals ")?;
     (head.starts_with("~ deals ") && !head.contains(". ") && !condition.contains(". "))
         .then(|| format!("{head}. If {condition}, it deals {rest}"))
 }
@@ -142,7 +143,7 @@ fn two_damages(_: &Value, effects: &Value) -> bool {
 
 /// "~ deals 1 damage to A. ~ deals 1 damage to B." as "~ deals 1 damage to A and 1 damage to B.".
 fn one_damage_sentence(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(". ~ deals ")?;
+    let (head, tail) = text.cut_once(". ~ deals ")?;
     let (_, first) = head.rsplit_once("~ deals ")?;
     (!first.contains(". ") && !tail.contains(". ") && tail.ends_with('.'))
         .then(|| format!("{head} and {tail}"))
@@ -153,7 +154,7 @@ fn that_player(text: &str) -> Option<String> {
     const FROM: &str = " target opponent. That opponent ";
     text.contains(FROM)
         .then(|| text.replacen(FROM, " target opponent. That player ", 1))
-        .map(|text| text.replacen("That player also ", "That player ", 1))
+        .map(|text| text.swap_once("That player also ", "That player "))
 }
 
 /// A trigger on the attached permanent going from the battlefield to a graveyard.

@@ -8,6 +8,7 @@ use crate::compile::read::triggers::{pattern_text, subject_text};
 use crate::effect::Effect;
 use crate::modify::{CastPermission, Duration, GameRule};
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, CounterKind, StatKind};
 
@@ -103,6 +104,7 @@ pub(super) fn rmt3_spell_enters_text(effect: &Effect) -> Option<String> {
     let Effect::SpellEntersWith {
         spell: Ref::Triggering,
         count,
+        counter: CounterKind::PlusOnePlusOne,
     } = effect
     else {
         return None;
@@ -150,6 +152,7 @@ pub(super) fn rmt3_next_cast_text(effect: &Effect) -> Option<String> {
         this_turn: true,
         targets: delayed_targets,
         effects,
+        unless_paid: None,
     } = effect
     else {
         return None;
@@ -178,7 +181,7 @@ pub(super) fn rmt3_variants(texts: &mut Vec<String>) {
             (text.contains("counters from target") || text.contains(" counter from target"))
                 && text.contains(" onto a second target ")
         })
-        .map(|text| text.replacen(" onto a second target ", " onto another target ", 1))
+        .map(|text| text.swap_once(" onto a second target ", " onto another target "))
         .collect();
     texts.extend(another);
     // "Each opponent sacrifices an artifact creature and sacrifices a nonartifact creature of their choice." is printed
@@ -188,17 +191,16 @@ pub(super) fn rmt3_variants(texts: &mut Vec<String>) {
         .filter(|text| {
             text.matches(" sacrifices ").count() == 2 && text.contains(" and sacrifices ")
         })
-        .map(|text| text.replacen(" and sacrifices ", " and ", 1))
+        .map(|text| text.swap_once(" and sacrifices ", " and "))
         .collect();
     texts.extend(elided);
     let more: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(" this turn, that creature enters with "))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " this turn, that creature enters with ",
                 " this turn, it enters with ",
-                1,
             )
         })
         .collect();

@@ -8,6 +8,7 @@
 //! ("Activated abilities of lands you control cost {1} less to activate.", "Spells you cast from your graveyard cost {1}
 //! less to cast.").
 
+use crate::seek::Seek as _;
 use serde_json::{Map, Value, json};
 
 use super::twin_json::inner_mut;
@@ -177,7 +178,7 @@ fn one_plus(value: &Value) -> Vec<String> {
     wordings(&plain)
         .iter()
         .filter(|text| text.matches(&said).count() == 1)
-        .map(|text| text.replacen(&said, &meant, 1))
+        .map(|text| text.swap_once(&said, &meant))
         .collect()
 }
 
@@ -792,9 +793,9 @@ fn copies_as(value: &Value) -> Vec<String> {
         }
         for sentence in &said {
             found.push(if text.contains("Draw a card") {
-                text.replacen("Draw a card", &super::super::capitalize(sentence), 1)
+                text.swap_once("Draw a card", &super::super::capitalize(sentence))
             } else {
-                text.replacen("draw a card", sentence, 1)
+                text.swap_once("draw a card", sentence)
             });
         }
     }

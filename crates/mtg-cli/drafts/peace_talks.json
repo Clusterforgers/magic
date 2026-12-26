@@ -14,7 +14,7 @@
                 "Continuous": {
                   "affected": { "Each": [{ "Type": "Creature" }] },
                   "mods": ["CantAttack"],
-                  "duration": "UntilEndOfTurn"
+                  "duration": "Clread23UntilEndOfNextTurn"
                 }
               },
               {
@@ -27,7 +27,7 @@
                       }
                     }
                   },
-                  "duration": "UntilEndOfTurn"
+                  "duration": "Clread23UntilEndOfNextTurn"
                 }
               },
               {
@@ -40,47 +40,7 @@
                       }
                     }
                   },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }] },
-                        "mods": ["CantAttack"],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    },
-                    {
-                      "Rule": {
-                        "rule": {
-                          "Cant": {
-                            "who": "EachPlayer",
-                            "action": {
-                              "BeTargeted": [{ "AnyOf": ["Spell", { "Ability": "Activated" }] }]
-                            }
-                          }
-                        },
-                        "duration": "UntilEndOfTurn"
-                      }
-                    },
-                    {
-                      "Rule": {
-                        "rule": {
-                          "Cant": {
-                            "who": { "Each": [] },
-                            "action": {
-                              "BeTargeted": [{ "AnyOf": ["Spell", { "Ability": "Activated" }] }]
-                            }
-                          }
-                        },
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                  "duration": "Clread23UntilEndOfNextTurn"
                 }
               }
             ]

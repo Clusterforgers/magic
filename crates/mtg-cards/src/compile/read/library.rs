@@ -2,6 +2,7 @@
 //! the wordings of the cards and written back the same way. A search, the move of what it finds and
 //! the shuffle are one sentence on a card and three effects in the data.
 
+use crate::seek::Seek as _;
 use std::fmt::Write;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -855,18 +856,16 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
 pub fn other_wordings(texts: &[String]) -> Vec<String> {
     let mut found = Vec::new();
     for text in texts.iter().filter(|text| text.contains(" library for ")) {
-        let that = text.replacen(
+        let that = text.swap_once(
             ", put it onto the battlefield",
             ", put that card onto the battlefield",
-            1,
         );
         if that != *text {
             found.push(that.clone());
         }
-        let buried = text.replacen(
+        let buried = text.swap_once(
             ", put it into your graveyard",
             ", put that card into your graveyard",
-            1,
         );
         if buried != *text {
             found.push(buried);
@@ -874,12 +873,11 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
         // "put one ... and the rest ...", also with "and put" after "reveal those cards" and the shuffle in a sentence of
         // its own.
         if text.contains(", put one ") && text.contains(" and the other ") {
-            let rest = text.replacen(" and the other ", " and the rest ", 1);
-            found.push(rest.replacen(", put one ", ", and put one ", 1).replacen(
-                ", then shuffle",
-                ". Then shuffle",
-                1,
-            ));
+            let rest = text.swap_once(" and the other ", " and the rest ");
+            found.push(
+                rest.swap_once(", put one ", ", and put one ")
+                    .swap_once(", then shuffle", ". Then shuffle"),
+            );
             found.push(rest);
         }
         // "and/or" for "or" between the kinds of a list of cards.
@@ -887,20 +885,20 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
             let kinds = listed.split(" cards").next().unwrap_or_default();
             if listed.contains(" cards") && kinds.contains(" or ") && !kinds.contains(" and/or ") {
                 let mixed = kinds
-                    .replace(", or ", ", and/or ")
-                    .replace(" or ", " and/or ");
+                    .swap_all(", or ", ", and/or ")
+                    .swap_all(" or ", " and/or ");
                 found.push(text.replacen(kinds, &mixed, 1));
             }
         }
         // "put those cards", or the put in a sentence of its own, after a count that a where clause names.
         if text.contains(", where X is ") {
-            found.push(text.replacen(", put them ", ", put those cards ", 1));
-            found.push(text.replacen(", put them ", ". Put those cards ", 1));
+            found.push(text.swap_once(", put them ", ", put those cards "));
+            found.push(text.swap_once(", put them ", ". Put those cards "));
         }
         for owner in ["That creature's controller", "That land's controller"] {
             if text.contains("Its controller may search") {
-                found.push(text.replacen("Its controller", owner, 1));
-                found.push(that.replacen("Its controller", owner, 1));
+                found.push(text.swap_once("Its controller", owner));
+                found.push(that.swap_once("Its controller", owner));
             }
         }
     }
@@ -978,7 +976,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
         && plural
         && let Some(put) = split_put_text(rest, bind, who)
     {
-        let text = text.replace(", reveal them", ", reveal those cards");
+        let text = text.swap_all(", reveal them", ", reveal those cards");
         return Some((format!("{text}, {put}"), 5));
     }
     match rest {
@@ -991,7 +989,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
             let mut put = destination_text(to)?;
             // Another searcher's card goes to their own hand (70,000 Light-Years from Home).
             if *who != Ref::You {
-                put = put.replace(" your ", " their ");
+                put = put.swap_all(" your ", " their ");
             }
             let _ = write!(text, ", put {pron} {put}, then shuffle");
         }

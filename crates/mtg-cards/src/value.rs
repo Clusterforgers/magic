@@ -247,6 +247,16 @@ pub enum CounterKind {
 }
 
 impl CounterKind {
+    /// A +1/+1 counter, the kind an effect means that names none.
+    pub const fn plus_one() -> Self {
+        CounterKind::PlusOnePlusOne
+    }
+
+    /// Whether it is a +1/+1 counter.
+    pub const fn is_plus_one(&self) -> bool {
+        matches!(self, CounterKind::PlusOnePlusOne)
+    }
+
     /// Whether a counter of this kind is one a player holds (CR 122.1f-h: poison, energy, experience, rad, ticket);
     /// every other kind sits on a permanent or a card.
     pub fn held_by_players(&self) -> bool {

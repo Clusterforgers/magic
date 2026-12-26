@@ -1,6 +1,7 @@
 //! Goal: the decision-quality suite builds every position with a decision for seat 0, has 60 cases or more over every
 //! theme, judges a passive brain as failing its interaction cases, and the levels keep their floor scores (Normal and
-//! Hard here; Very Hard is scored by `examples/bot_suite.rs`).
+//! Hard here; Very Hard is scored by `examples/bot_suite.rs`). A live table asks at every position but those at an
+//! opponent's end step.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::PlayerId;
@@ -9,6 +10,7 @@ use mtg_engine::{Decision, Engine};
 use mtg_testkit::brain::suite::{Theme, cases, run, score};
 use mtg_testkit::brain::{Level, SeatBrain};
 use mtg_testkit::driver::Driver;
+use mtg_testkit::windows::asks;
 use rstest::rstest;
 
 /// A brain that never acts: it passes, attacks with nothing and blocks nothing.
@@ -82,4 +84,26 @@ fn each_level_keeps_its_floor(#[case] level: Level, #[case] floor: f64) {
     #[allow(clippy::cast_precision_loss)]
     let share = (total - failed.len()) as f64 / total as f64;
     assert!(share >= floor, "{level:?} {share:.2}: failed {failed:?}");
+}
+
+/// The positions at an opponent's end step, where a live table asks no seat: they hold what a brain does when it is
+/// asked there.
+const AT_AN_END_STEP: [&str; 4] = [
+    "flash_in_at_the_end_step",
+    "ping_the_x1_at_their_end_step",
+    "make_a_snake_at_their_end_step",
+    "loot_at_their_end_step",
+];
+
+#[test]
+fn a_live_table_asks_at_every_position_but_the_end_steps() {
+    let unasked: Vec<&str> = cases()
+        .iter()
+        .filter(|case| {
+            let engine = (case.build)().unwrap().engine;
+            !asks(engine.state(), engine.decision().unwrap())
+        })
+        .map(|case| case.name)
+        .collect();
+    assert_eq!(unasked, AT_AN_END_STEP);
 }

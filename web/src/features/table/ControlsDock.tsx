@@ -16,7 +16,7 @@ import { ownDecision } from './prompt/ownDecision'
 import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
 import type { DockForm } from './dockLayout'
-import { ChoiceOverlayContext } from './prompt/choiceOverlay'
+import { OverlayPlaceContext } from './prompt/choiceOverlay'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
@@ -88,7 +88,7 @@ function Dock() {
   const lineTaken = phone ? requested : null
   // A question other than priority answered here has the Stops button on its own first line (`PromptLayout`), so it
   // costs the dock no line.
-  const floats = useContext(ChoiceOverlayContext)?.opening === true
+  const floats = useContext(OverlayPlaceContext).floats
   const asking = usePlay((state) => {
     const own = ownDecision(state)
     // Where the opening hand answers in its centred panel the dock keeps its head.

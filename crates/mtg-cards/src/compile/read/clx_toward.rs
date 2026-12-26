@@ -7,6 +7,7 @@
 //! the objects a part names are put in as targets of rare kinds, and their words are changed for the name the clause
 //! uses there (`clx_names`).
 
+use crate::seek::Seek as _;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -754,7 +755,7 @@ impl Script<'_> {
         let number = (AMOUNT + index).to_string();
         let mut found = Vec::new();
         // "X", said by "where X is" at the end.
-        if let Some(mut on) = self.lit(place, &word.replace(&number, "x"))
+        if let Some(mut on) = self.lit(place, &word.swap_all(&number, "x"))
             && on.x.as_ref().is_none_or(|known| known == amount)
         {
             on.x = Some(amount.clone());

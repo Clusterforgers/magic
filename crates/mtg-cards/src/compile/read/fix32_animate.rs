@@ -5,6 +5,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 
 const END: &str = " until end of turn";
 
@@ -22,21 +23,21 @@ pub(super) fn wordings(ability: &Ability, texts: &mut Vec<String>) {
         && let Some(end) = json[start..].find('}')
     {
         let removal = &json[start..=start + end];
-        let given = removal.replace("RemoveKeyword", "AddKeyword");
+        let given = removal.swap_all("RemoveKeyword", "AddKeyword");
         if let Ok(stand) = serde_json::from_str::<Ability>(&json.replace(removal, &given)) {
             for text in super::render::written_variants(&stand) {
                 let cleaned = text
-                    .replace(". It's still a land", "")
-                    .replace(" that's still a land", "");
+                    .swap_all(". It's still a land", "")
+                    .swap_all(" that's still a land", "");
                 more.extend(base_forms(&cleaned, "loses"));
             }
         }
     }
     for text in texts.iter() {
         let cleaned = text
-            .replace(". Then it's still a land", "")
-            .replace(". It's still a land", "")
-            .replace(" that's still a land", "");
+            .swap_all(". Then it's still a land", "")
+            .swap_all(". It's still a land", "")
+            .swap_all(" that's still a land", "");
         if cleaned == *text || !cleaned.contains("artifact creature") {
             continue;
         }
@@ -46,7 +47,7 @@ pub(super) fn wordings(ability: &Ability, texts: &mut Vec<String>) {
     let lines: Vec<String> = more
         .iter()
         .filter(|text| text.contains(", then draw a card."))
-        .map(|text| text.replace(", then draw a card.", ".\nDraw a card."))
+        .map(|text| text.swap_all(", then draw a card.", ".\nDraw a card."))
         .collect();
     texts.extend(more);
     texts.extend(lines);
@@ -54,7 +55,7 @@ pub(super) fn wordings(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The sentence with its size said as "base power and toughness", or after the keywords as "and gains".
 fn base_forms(text: &str, verb: &str) -> Vec<String> {
-    let Some(at) = text.find(" becomes a") else {
+    let Some(at) = text.place_of(" becomes a") else {
         return Vec::new();
     };
     let (subject, rest) = text.split_at(at + " becomes ".len());
@@ -65,7 +66,7 @@ fn base_forms(text: &str, verb: &str) -> Vec<String> {
     if !size.contains('/') || !size.chars().all(|c| c.is_ascii_digit() || c == '/') {
         return Vec::new();
     }
-    let Some((noun, after)) = rest.split_once(" creature") else {
+    let Some((noun, after)) = rest.cut_once(" creature") else {
         return Vec::new();
     };
     let Some(kinds) = noun.strip_suffix("artifact").map(str::trim) else {
@@ -79,7 +80,7 @@ fn base_forms(text: &str, verb: &str) -> Vec<String> {
     }
     let (given, tail) = match after.strip_prefix(" with ") {
         Some(with) => {
-            let end = [with.find(END), with.find('.'), with.find(", then")]
+            let end = [with.find(END), with.find('.'), with.place_of(", then")]
                 .into_iter()
                 .flatten()
                 .min()

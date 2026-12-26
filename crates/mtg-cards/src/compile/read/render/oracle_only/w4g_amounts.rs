@@ -8,6 +8,7 @@ use super::super::equal_text;
 use crate::ability::Ability;
 use crate::effect::{Effect, Produce};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::Amount;
 
@@ -40,7 +41,7 @@ fn w4g_mana_amount(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(&counted))
-        .map(|text| text.replace(&counted, &amount))
+        .map(|text| text.swap_all(&counted, &amount))
         .collect();
     texts.extend(found);
 }

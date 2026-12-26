@@ -3,14 +3,15 @@
 
 use super::clw_phrases::Told;
 use super::subtypes::plural_subtype;
+use crate::seek::Seek as _;
 
 /// "Whenever another creature that has a +1/+1 counter on it dies" as "Whenever another creature dies, if it had a +1/+1
 /// counter on it": a creature that died is looked at as it was.
 pub(super) fn if_it_had(text: &str, _: &Told) -> Vec<String> {
-    let changed = text.split_once(" dies, ").and_then(|(event, effect)| {
+    let changed = text.cut_once(" dies, ").and_then(|(event, effect)| {
         let whenever = event.starts_with("When") && !event.contains([',', '"']);
         let (group, fact) = ["that has ", "that's "].iter().find_map(|word| {
-            let (group, fact) = event.split_once(&format!(" {word}"))?;
+            let (group, fact) = event.cut_once(&format!(" {word}"))?;
             let was = if *word == "that's " { "was" } else { "had" };
             Some((group, format!("{was} {fact}")))
         })?;
@@ -42,11 +43,11 @@ pub(super) fn can_not_if(text: &str, told: &Told) -> Vec<String> {
 
 /// "if ~ is a creature, ~ gets" as "if ~ is a creature, it gets".
 pub(super) fn if_it_is(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once("if ~ ") else {
+    let Some((head, rest)) = text.cut_once("if ~ ") else {
         return Vec::new();
     };
     let changed = rest
-        .split_once(", ~ ")
+        .cut_once(", ~ ")
         .filter(|(fact, _)| !fact.contains([',', '.', '"']));
     changed
         .map(|(fact, does)| format!("{head}if ~ {fact}, it {does}"))
@@ -67,19 +68,19 @@ pub(super) fn the_exiled_card(text: &str, told: &Told) -> Vec<String> {
             )
         })
         .filter(|(old, _)| text.contains(old))
-        .map(|(old, new)| text.replace(&old, &new))
+        .map(|(old, new)| text.swap_all(&old, &new))
         .collect()
 }
 
 /// "there are five or more +1/+1 counters on it" as "it has five or more +1/+1 counters on it".
 pub(super) fn has_counters(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once("there are ") else {
+    let Some((head, rest)) = text.cut_once("there are ") else {
         return Vec::new();
     };
     ["~", "it"]
         .iter()
         .find_map(|object| {
-            let (count, tail) = rest.split_once(&format!(" counters on {object}"))?;
+            let (count, tail) = rest.cut_once(&format!(" counters on {object}"))?;
             let plain = count.contains(" or more ") && !count.contains([',', '.']);
             let ends = tail.starts_with([',', '.', ' ']);
             (plain && ends).then(|| format!("{head}{object} has {count} counters on it{tail}"))
@@ -90,10 +91,10 @@ pub(super) fn has_counters(text: &str, _: &Told) -> Vec<String> {
 
 /// "sacrifice an Egg you control" as "sacrifice an Egg": nobody sacrifices what another controls.
 pub(super) fn sacrifice_own(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once("acrifice a") else {
+    let Some((head, rest)) = text.cut_once("acrifice a") else {
         return Vec::new();
     };
-    let Some((kind, tail)) = rest.split_once(" you control") else {
+    let Some((kind, tail)) = rest.cut_once(" you control") else {
         return Vec::new();
     };
     let plain = !kind.contains([',', '.', '"']) && kind.split(' ').count() <= 3;
@@ -110,7 +111,7 @@ pub(super) fn one_or_more_of(text: &str, _: &Told) -> Vec<String> {
         .iter()
         .find_map(|words| {
             let (head, rest) = text.split_once(words)?;
-            let (kind, tail) = rest.split_once(", ")?;
+            let (kind, tail) = rest.cut_once(", ")?;
             (!kind.contains(' ')).then(|| {
                 format!(
                     "{head}if you control one or more {}, {tail}",
@@ -127,9 +128,9 @@ pub(super) fn prevent_all(text: &str, told: &Told) -> Vec<String> {
     let changed = text
         .strip_prefix("Prevent that damage if ")
         .filter(|_| told.is_static || !text.contains("target"))
-        .and_then(|rest| rest.strip_suffix('.')?.split_once(" would deal "))
+        .and_then(|rest| rest.strip_suffix('.')?.cut_once(" would deal "))
         .and_then(|(source, dealt)| {
-            let (damage, to) = dealt.split_once(" to ")?;
+            let (damage, to) = dealt.cut_once(" to ")?;
             if !matches!(damage, "damage" | "combat damage" | "noncombat damage") {
                 return None;
             }
@@ -162,18 +163,18 @@ fn many(one: &str) -> Option<String> {
     let at = group.split(' ').position(|word| nouns.contains(&word))?;
     let mut words: Vec<String> = group.split(' ').map(str::to_owned).collect();
     words[at] = plural_subtype(&words[at]);
-    Some(words.join(" ").replace(" that's ", " that are "))
+    Some(words.join(" ").swap_all(" that's ", " that are "))
 }
 
 /// "Each spell that's green and/or red you cast" as "Each spell you cast that's red or green".
 pub(super) fn spell_of_colors(text: &str, _: &Told) -> Vec<String> {
     let changed = text
-        .split_once("pell that's ")
-        .and_then(|(head, rest)| Some((head, rest.split_once(" you cast ")?)))
+        .cut_once("pell that's ")
+        .and_then(|(head, rest)| Some((head, rest.cut_once(" you cast ")?)))
         .and_then(|(head, (colors, tail))| {
             let (a, b) = colors
-                .split_once(" and/or ")
-                .or_else(|| colors.split_once(" or "))?;
+                .cut_once(" and/or ")
+                .or_else(|| colors.cut_once(" or "))?;
             (!a.contains(' ') && !b.contains(' ')).then(|| {
                 [
                     format!("{head}pell you cast that's {a} or {b} {tail}"),
@@ -188,7 +189,7 @@ pub(super) fn spell_of_colors(text: &str, _: &Told) -> Vec<String> {
 pub(super) fn verb_once(text: &str, _: &Told) -> Vec<String> {
     let mut out = Vec::new();
     for verb in ["lose ", "loses ", "gain ", "gains ", "have "] {
-        let Some((head, second)) = text.split_once(&format!(" and {verb}")) else {
+        let Some((head, second)) = text.cut_once(&format!(" and {verb}")) else {
             continue;
         };
         let Some((_, first)) = head.rsplit_once(&format!(" {verb}")) else {
@@ -248,10 +249,10 @@ pub(super) fn who_searched(text: &str, _: &Told) -> Vec<String> {
 /// A duration before a change that gives a quoted ability said after the quote: `~ becomes a 1/1 creature with "..."
 /// until end of turn.`
 pub(super) fn turn_after_quote(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once("Until end of turn, ~ becomes ") else {
+    let Some((head, rest)) = text.cut_once("Until end of turn, ~ becomes ") else {
         return Vec::new();
     };
-    let Some((change, tail)) = rest.split_once(".\"") else {
+    let Some((change, tail)) = rest.cut_once(".\"") else {
         return Vec::new();
     };
     let tail = tail.strip_prefix('.').unwrap_or(tail);
@@ -273,10 +274,10 @@ pub(super) fn card_or_card(text: &str, _: &Told) -> Vec<String> {
         let Some((head, rest)) = text.split_once(article) else {
             continue;
         };
-        let Some((kinds, tail)) = rest.split_once(" card") else {
+        let Some((kinds, tail)) = rest.cut_once(" card") else {
             continue;
         };
-        let Some((a, b)) = kinds.split_once(" or ") else {
+        let Some((a, b)) = kinds.cut_once(" or ") else {
             continue;
         };
         if a.contains(' ')

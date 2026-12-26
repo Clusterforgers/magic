@@ -5,6 +5,7 @@ use super::super::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 
 /// The verbs a group can take, beside the plural noun.
 const VERBS: [&str; 4] = ["get", "gain", "have", "lose"];
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|text| text.contains(&plain))
-                    .map(|text| text.replacen(&plain, &all, 1)),
+                    .map(|text| text.swap_once(&plain, &all)),
             );
         }
         texts.extend(found);

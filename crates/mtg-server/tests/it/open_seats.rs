@@ -723,8 +723,8 @@ async fn once_the_game_starts_claims_releases_and_visibility_changes_are_refused
     let created = lobby(&registry, 2, Visibility::Public).await;
     let game = created.id;
     let handle = registry.handle(game).unwrap();
-    let bo = join(&registry, game, guest("Bo")).await.unwrap();
-    let ann = UserId::random();
+    let user = UserId::random();
+    let bo = join(&registry, game, account("Bo", user)).await.unwrap();
     // Bo and the host press Ready: the lobby is over.
     for number in 0..2 {
         handle
@@ -738,9 +738,11 @@ async fn once_the_game_starts_claims_releases_and_visibility_changes_are_refused
         let answer = registry.claim(game, entrance, guest("Cy")).await;
         assert_eq!(answer.unwrap_err(), ClaimError::Started);
     }
-    // Even a signed-in visitor who would be handed a seat of their own is told it began.
-    let answer = join(&registry, game, account("Ann", ann)).await;
+    // An account without a seat is told so too; one that plays the game is handed its seat back.
+    let answer = join(&registry, game, account("Ann", UserId::random())).await;
     assert_eq!(answer.unwrap_err(), ClaimError::Started);
+    let back = join(&registry, game, account("Bo", user)).await.unwrap();
+    assert_eq!((back.seat, back.token.is_none()), (seat(1), true));
     for (by, target) in [(1, 1), (0, 1)] {
         let answer = registry.release(game, seat(target), seat(by)).await;
         assert_eq!(answer, Err(TableError::Started), "by {by}");

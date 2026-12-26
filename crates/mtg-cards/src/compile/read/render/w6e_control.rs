@@ -7,6 +7,7 @@ use crate::compile::read::selectors::{Form, granted_text, phrase_text, spec_text
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 use mtg_core::card::CardType;
 
@@ -136,8 +137,8 @@ pub(super) fn w6e_wordings(texts: &[String]) -> Vec<String> {
     {
         for noun in ["permanent", "artifact"] {
             more.push(
-                text.replace("enchanted creature", &format!("enchanted {noun}"))
-                    .replace("Untap that creature", &format!("Untap that {noun}")),
+                text.swap_all("enchanted creature", &format!("enchanted {noun}"))
+                    .swap_all("Untap that creature", &format!("Untap that {noun}")),
             );
         }
     }
@@ -146,7 +147,7 @@ pub(super) fn w6e_wordings(texts: &[String]) -> Vec<String> {
 
 /// The steps of a target for each opponent in the plural: "Untap those creatures. They gain haste".
 pub(super) fn w6e_plural(text: &str) -> String {
-    text.replace(
+    text.swap_all(
         "Untap that creature. It gains",
         "Untap those creatures. They gain",
     )

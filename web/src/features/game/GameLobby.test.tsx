@@ -74,10 +74,10 @@ describe('who is at the table', () => {
     const h = await renderGame({ script: { game: () => slow } })
     h.join(0, 4)
     expect(rows().map((row) => row.textContent)).toEqual([
-      expect.stringContaining('Seat 1Seat 1'),
-      expect.stringContaining('Seat 2Seat 2'),
-      expect.stringContaining('Seat 3Seat 3'),
-      expect.stringContaining('Seat 4Seat 4'),
+      expect.stringContaining('Seat 1'),
+      expect.stringContaining('Seat 2'),
+      expect.stringContaining('Seat 3'),
+      expect.stringContaining('Seat 4'),
     ])
     answer(jsonResponse(200, info([2], 4)))
     await h.settle()
@@ -120,7 +120,7 @@ describe('who is at the table', () => {
     h.join()
     await h.settle()
     expect(screen.getByText(/could not load the names/i)).toBeInTheDocument()
-    expect(rows()[1]).toHaveTextContent('Seat 2Seat 2')
+    expect(rows()[1]).toHaveTextContent('Seat 2')
     up = true
     await h.advance(LOBBY_POLL_MS)
     await h.settle()

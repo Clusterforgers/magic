@@ -38,7 +38,7 @@ import type { HandLayout } from './handFit'
 import { actingCard, leavingCard } from './handLeaving'
 import { ManaPips } from './ManaPips'
 import { CardWidthContext } from './ImageFace'
-import { HOLD_DRIFT_PX } from './fingerHold'
+import { forgetHold, HOLD_DRIFT_PX } from '@/lib/cardHold'
 import type { BesideZone } from './besideHand'
 import { ZONE_ICON } from './PodParts'
 import { ZONE_NAME } from './podFigures'
@@ -239,9 +239,13 @@ export function HandFan({
     const dock = list.current?.closest('[data-region="hand"]') ?? list.current
     const playable = plays && playableBy(marks, id)
     // The dragged card is in hand: its preview closes, and the cards it passes over open none.
-    preview.hide(id)
-    // A finger that only rests on the card reads it (`fingerHold.ts`): its previews stay open until it moves.
-    if (!isTouch(event.activatorEvent)) keepPreviewsShut()
+    if (isTouch(event.activatorEvent)) preview.hide(id)
+    else preview.dismiss()
+    // A finger that only rests on the card reads it (`lib/cardHold.ts`): its previews stay open until it moves.
+    if (!isTouch(event.activatorEvent)) {
+      forgetHold()
+      keepPreviewsShut()
+    }
     setSnaps(false)
     setDrag({
       id,
@@ -538,6 +542,7 @@ function HandSlot({
       }}
       data-slot="hand-slot"
       data-back={back || undefined}
+      data-lifts={lifts || undefined}
       data-commander={commander || undefined}
       data-library-top={top || undefined}
       data-satchel={satchel || undefined}

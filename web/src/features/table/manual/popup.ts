@@ -44,7 +44,31 @@ export function clampToView(
 }
 
 /**
- * Places the popup at the point asked for, then moves it by what the browser shows so that it lies inside the window.
+ * Where a popup of `width` px at `left` goes so that it leaves the panel of the card it is for in sight: on the nearer
+ * side of `panel` that has the room, else where it was.
+ */
+export function besidePanel(
+  left: number,
+  width: number,
+  panel: { left: number; right: number } | null,
+  view: number,
+  margin = MARGIN,
+): number {
+  if (panel === null || left >= panel.right || left + width <= panel.left) return left
+  const sides = [panel.right + margin, panel.left - margin - width].filter(
+    (side) => side >= margin && side + width + margin <= view,
+  )
+  return sides.sort((a, b) => Math.abs(a - left) - Math.abs(b - left))[0] ?? left
+}
+
+/** The large card that stands pinned beside a popup, or null. */
+function pinnedPanel(): DOMRect | null {
+  const box = document.querySelector('[data-testid="card-preview"][data-pinned]')?.getBoundingClientRect()
+  return box === undefined || box.width === 0 ? null : box
+}
+
+/**
+ * Places the popup at the point asked for, or beside the large card pinned with it, then moves it by what the browser shows so that it lies inside the window.
  * It places again when the popup changes size (its content grows) and when the window is resized.
  */
 export function usePlaced(panel: RefObject<HTMLElement | null>, target: MenuTarget, again?: unknown): void {
@@ -59,7 +83,9 @@ export function usePlaced(panel: RefObject<HTMLElement | null>, target: MenuTarg
       place(target.x, target.y)
       const box = element.getBoundingClientRect()
       if (box.width === 0) return
-      const { left, top } = clampToView(target, box, { width: window.innerWidth, height: window.innerHeight })
+      const view = { width: window.innerWidth, height: window.innerHeight }
+      const { left: point, top } = clampToView(target, box, view)
+      const left = besidePanel(point, box.width, pinnedPanel(), view.width)
       // A container that moves its fixed children shifts them by its own corner.
       place(left + (target.x - box.left), top + (target.y - box.top))
     }

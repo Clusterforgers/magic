@@ -240,7 +240,12 @@ impl<S: EventStore> GameActor<S> {
             return Ok(Vec::new()); // a cast in progress changes nothing worth saving or showing
         }
         let connected = self.seats.connected();
-        let mut viewers: Vec<Viewer> = connected.iter().copied().map(Viewer::from).collect();
+        let mut viewers: Vec<Viewer> = connected
+            .iter()
+            .copied()
+            .filter(|seat| !self.seats.looks_around(*seat))
+            .map(Viewer::from)
+            .collect();
         viewers.extend(self.seats.followed());
         let started = Instant::now();
         let mut batches = if viewers.is_empty() {
@@ -332,6 +337,9 @@ impl<S: EventStore> GameActor<S> {
         };
         let mut queued = Vec::new();
         for viewer in connected.iter().copied() {
+            if self.seats.looks_around(viewer) {
+                continue;
+            }
             for mut message in running.sync_after(viewer, true) {
                 if let ServerMessage::Snapshot { state, .. } = &mut message {
                     presence::stamp(&mut state.table, &connected);

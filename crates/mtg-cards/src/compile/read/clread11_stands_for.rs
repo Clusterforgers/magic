@@ -11,6 +11,7 @@
 //! - A creature kept from blocking while the attacking player has as many permanents of a kind "can't block unless you
 //!   control more lands than attacking player".
 
+use crate::seek::Seek as _;
 use serde_json::{Map, Value, json};
 
 use super::amounts::count_word;
@@ -55,9 +56,9 @@ pub(super) fn clread11_wordings(
 /// "Prevent all damage a source of your choice would deal to you this turn" with the source at its end, and "that damage
 /// is dealt to you instead" with the source as the one that deals it.
 fn other_voice(text: &str) -> Option<String> {
-    if let Some((before, rest)) = text.split_once("revent all damage a") {
-        let (source, rest) = rest.split_once(" would deal")?;
-        let (to, after) = rest.split_once(" this turn")?;
+    if let Some((before, rest)) = text.cut_once("revent all damage a") {
+        let (source, rest) = rest.cut_once(" would deal")?;
+        let (to, after) = rest.cut_once(" this turn")?;
         let plain = source.ends_with("source of your choice") && !source.contains(". ");
         let said = to.is_empty() || (to.starts_with(" to ") && !to.contains(". "));
         return (plain && said).then(|| {
@@ -66,7 +67,7 @@ fn other_voice(text: &str) -> Option<String> {
             )
         });
     }
-    let (before, after) = text.split_once("that damage is dealt to you instead")?;
+    let (before, after) = text.cut_once("that damage is dealt to you instead")?;
     before
         .contains("he next time a")
         .then(|| format!("{before}that source deals that damage to you instead{after}"))
@@ -116,7 +117,7 @@ fn distributed(value: &Value, written: fn(&Ability) -> Vec<String>, made: &mut V
 
 /// "Put four +1/+1 counters on each of up to two target creatures" as "Distribute four +1/+1 counters among" so many.
 fn distributing(text: &str, among: &str) -> Option<String> {
-    let (before, after) = text.split_once(&format!(" counters on each of {}", PLAIN.1))?;
+    let (before, after) = text.cut_once(&format!(" counters on each of {}", PLAIN.1))?;
     let at = before.rfind("ut ")?.checked_sub(1)?;
     let (head, put) = (before.get(..at)?, before.get(at..)?);
     let verb = match put.get(..4)? {
@@ -187,19 +188,19 @@ fn how_many(bounds: &Value, total: &Value) -> Option<Vec<String>> {
 
 /// "When ~ enters, attach any number of Equipment you control to ~." with "it" for the permanent just named.
 fn to_it(text: &str) -> Option<String> {
-    let (before, steps) = text.split_once("ttach any number of ")?;
+    let (before, steps) = text.cut_once("ttach any number of ")?;
     let named = before.contains('~') && !before.contains("target") && !before.contains(". ");
     (named && steps.matches(" to ~").count() == 1).then(|| {
         format!(
             "{before}ttach any number of {}",
-            steps.replacen(" to ~", " to it", 1)
+            steps.swap_once(" to ~", " to it")
         )
     })
 }
 
 /// "Attach any number of Equipment" as "You may attach any number of Equipment": none is a choice too.
 fn may(text: &str) -> Option<String> {
-    let at = text.find("ttach any number of ")? + "ttach".len();
+    let at = text.place_of("ttach any number of ")? + "ttach".len();
     let start = text.get(..at)?.rfind([' ', '\n']).map_or(0, |at| at + 1);
     let (head, verb, rest) = (text.get(..start)?, text.get(start..at)?, text.get(at..)?);
     if head.ends_with("you may ") || head.ends_with("You may ") {

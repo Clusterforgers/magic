@@ -6,6 +6,7 @@ use super::amounts::count_word;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Effect, ValueKind};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The player who chooses and draws, and the most cards, when the two steps are a draw of up to that many.
@@ -47,9 +48,9 @@ pub(super) fn fm2_wordings(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("may draw up to "))
         .map(|text| {
-            text.replace("You may draw up to ", "Draw up to ")
-                .replace("you may draw up to ", "draw up to ")
-                .replace(" may draw up to ", " draws up to ")
+            text.swap_all("You may draw up to ", "Draw up to ")
+                .swap_all("you may draw up to ", "draw up to ")
+                .swap_all(" may draw up to ", " draws up to ")
         })
         .collect();
     texts.add_new(twins);

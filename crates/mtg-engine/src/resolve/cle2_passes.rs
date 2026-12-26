@@ -175,6 +175,7 @@ fn acts(step: &Effect) -> bool {
         | Effect::Tap { .. }
         | Effect::Untap { .. }
         | Effect::Goad { .. }
+        | Effect::EndGoad { .. }
         | Effect::Continuous { .. }
         | Effect::ExileTop { .. }
         | Effect::RevealUntil { .. }

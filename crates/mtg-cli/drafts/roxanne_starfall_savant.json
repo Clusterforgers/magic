@@ -24,16 +24,16 @@
                       "types": ["Artifact"],
                       "abilities": [
                         {
-                          "Activated": {
-                            "cost": ["Tap"],
-                            "effects": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]
-                          }
-                        },
-                        {
                           "Triggered": {
                             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
                             "targets": [{ "what": "AnyTarget" }],
                             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
+                          }
+                        },
+                        {
+                          "Activated": {
+                            "cost": ["Tap"],
+                            "effects": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]
                           }
                         }
                       ]

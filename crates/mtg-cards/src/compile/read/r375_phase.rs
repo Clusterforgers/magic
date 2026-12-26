@@ -9,6 +9,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, GameRule, Prohibited};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The static ability that keeps every permanent from phasing in.
 const NONE_PHASE_IN: &str = "Permanents can't phase in.";
@@ -144,9 +145,9 @@ pub(super) fn r375_held_wordings(
             .iter()
             .filter_map(|text| {
                 let from = format!("All {all_head}");
-                let at = text.find(&from)?;
+                let at = text.place_of(&from)?;
                 let rest = &text[at + from.len()..];
-                let verb = rest.find(" phase out")?;
+                let verb = rest.place_of(" phase out")?;
                 Some(format!(
                     "{}Each {each_head}{} phases out{}",
                     &text[..at],

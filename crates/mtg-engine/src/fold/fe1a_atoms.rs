@@ -277,6 +277,46 @@ fn blocked_by_and_blocks_pair_an_attacker_with_its_blockers(
 }
 
 #[rstest]
+#[case::the_blocker_leaves("Guest 1", true)]
+#[case::the_attacker_leaves("Bear", true)]
+#[case::the_blocker_only_leaves_combat("Guest 1", false)]
+#[case::the_attacker_only_leaves_combat("Bear", false)]
+fn clread24_a_pair_is_read_as_it_was_once_one_of_them_has_left_the_battlefield(
+    #[values(2, 3, 4)] seats: usize,
+    #[case] leaver: &str,
+    #[case] dies: bool,
+) {
+    let mut game = table(seats);
+    let (bear, guest, gone) = (id(&game, "Bear"), id(&game, "Guest 1"), id(&game, leaver));
+    game.combat.attackers.push(Attacker {
+        object: bear,
+        target: AttackTarget::Player(PlayerId(1)),
+        blocked: true,
+        blockers: vec![guest],
+        assignment: None,
+        target_left: false,
+    });
+    // As a source that was sacrificed names itself: the permanent it was.
+    let was = Ref::R111Object(gone);
+    if dies {
+        let owner = if gone == bear { ME } else { PlayerId(1) };
+        moved(&mut game, leaver, Zone::Battlefield, Zone::Graveyard(owner));
+    } else {
+        apply_event(&mut game, &Event::RemovedFromCombat { object: gone }).unwrap();
+    }
+    let (asked, left) = if gone == bear {
+        (Pred::Blocks(was), "Guest 1")
+    } else {
+        (Pred::BlockedBy(was), "Bear")
+    };
+    assert_eq!(holds(&game, asked.clone(), left), dies);
+    assert!(!holds(&game, asked.clone(), "Owl"));
+    // The combat is over: nothing blocked anything any more.
+    apply_event(&mut game, &Event::CombatEnded).unwrap();
+    assert!(!holds(&game, asked, left));
+}
+
+#[rstest]
 #[case::the_target(true, "Bear", true)]
 #[case::another_object(true, "Owl", false)]
 #[case::a_spell_with_no_target(false, "Bear", false)]

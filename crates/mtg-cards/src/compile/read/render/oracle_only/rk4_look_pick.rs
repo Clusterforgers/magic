@@ -5,6 +5,7 @@
 //! cards picked are those of a search for the same cards, the words of a number are those of a draw of as many, and the
 //! steps around the look are written alone.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
@@ -119,7 +120,7 @@ pub(super) fn searched(filter: &[Value], bounds: &Value) -> Vec<String> {
     for text in written_variants(&ability) {
         let phrase = text
             .strip_prefix("Search your library for ")
-            .and_then(|rest| rest.split_once(", reveal "))
+            .and_then(|rest| rest.cut_once(", reveal "))
             .map(|(phrase, _)| phrase.to_owned());
         if let Some(phrase) = phrase
             && !phrase.contains(". ")
@@ -211,7 +212,7 @@ fn picked(choose: &Value, top: &str) -> Option<Pick> {
         let both: Vec<String> = phrases
             .iter()
             .filter(|phrase| phrase.matches(" or ").count() == 1 && !phrase.contains("less"))
-            .map(|phrase| phrase.replacen(" or ", " and/or ", 1))
+            .map(|phrase| phrase.swap_once(" or ", " and/or "))
             .collect();
         phrases.extend(both);
     }
@@ -611,7 +612,7 @@ fn of_choice(ability: &Ability, inner: &[Effect]) -> Vec<String> {
         .unwrap_or_default()
         .iter()
         .filter_map(|text| {
-            let (look, rest) = text.split_once(". ")?;
+            let (look, rest) = text.cut_once(". ")?;
             let sentence = format!("you may {look}. If you do, {}", lowered(rest));
             Some(with_effects(ability, sentence.trim_end_matches('.')))
         })

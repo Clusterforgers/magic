@@ -131,3 +131,31 @@ pub fn table(mode: Mode, seed: u64) -> Result<GameSetup, CorpusError> {
         })),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    //! Goal: every theme finds its cards in the corpus, so that a renamed type shows here and not as a themed deck of
+    //! nothing but filler.
+    #![allow(clippy::unwrap_used)]
+
+    use rstest::rstest;
+
+    use super::Theme;
+    use crate::corpus::corpus;
+
+    #[rstest]
+    #[case::attached(Theme::Attached)]
+    #[case::tokens(Theme::Tokens)]
+    #[case::sacrifice(Theme::Sacrifice)]
+    #[case::reanimator(Theme::Reanimator)]
+    #[case::spells(Theme::Spells)]
+    #[case::control(Theme::Control)]
+    fn a_theme_holds_enough_cards_for_a_deck(#[case] theme: Theme) {
+        let cards = corpus().unwrap();
+        let held = cards
+            .names()
+            .filter(|name| theme.holds(&cards.card(name).unwrap()));
+        let held = held.count();
+        assert!(held >= 1_000, "{theme:?}: {held} cards");
+    }
+}

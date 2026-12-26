@@ -10,6 +10,7 @@ use super::super::variants;
 use super::twin_json::{inner_mut, twin};
 use crate::ability::Ability;
 use crate::refs::Selector;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 /// Adds the attached-to-player and enchanting wordings.
@@ -68,7 +69,7 @@ fn r5515_add(ability: &Ability, texts: &mut Vec<String>) {
     };
     for text in variants(&plain) {
         if text.matches(lead.as_str()).count() == 1 {
-            texts.push(text.replacen(&lead, &format!("{lead} attached to {words}"), 1));
+            texts.push(text.swap_once(&lead, &format!("{lead} attached to {words}")));
         }
     }
 }

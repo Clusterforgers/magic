@@ -2139,6 +2139,10 @@ fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
             | Targetable::R112OpponentChooses(_) => return None,
             Targetable::Another { what, .. } => return another_text(what),
             Targetable::PlayerAmong(among) => return super::r9w_players::r9w_target_text(among),
+            Targetable::Clread23AsChosen(among) => {
+                return super::r9w_players::clread23_as_chosen(among)
+                    .map(|player| format!("target {player}"));
+            }
         });
     }
     if is_total(spec) {

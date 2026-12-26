@@ -14,6 +14,7 @@ use crate::effect::Effect;
 use crate::keyword::Keyword;
 use crate::modify::{Duration, GameRule, Modification, Prohibited, SpellBenefit};
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 use mtg_core::card::CardType;
 use std::ops::Range;
@@ -49,7 +50,10 @@ impl Said<'_> {
                 let spec = self.target(|what| {
                     matches!(
                         what,
-                        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_)
+                        Targetable::Player
+                            | Targetable::Opponent
+                            | Targetable::PlayerAmong(_)
+                            | Targetable::Clread23AsChosen(_)
                     )
                 })?;
                 if self.named {
@@ -277,7 +281,7 @@ fn static_sentences(said: &Said, rule: &GameRule, duration: &Duration) -> Vec<St
             // Two prohibitions of one sentence each say the duration: "you can't lose the game this turn and your
             // opponents can't win the game this turn".
             if text.matches(" can't ").count() == 2
-                && let Some((first, second)) = text.split_once(" and ")
+                && let Some((first, second)) = text.cut_once(" and ")
             {
                 found.push(format!("{first} {after} and {second} {after}"));
             }

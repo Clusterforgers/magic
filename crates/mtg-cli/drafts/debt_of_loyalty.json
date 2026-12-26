@@ -11,14 +11,10 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
-              { "Regenerate": { "what": { "Target": 0 } } },
               {
-                "DelayedTrigger": {
-                  "when": {
-                    "Did": { "action": "Regenerated", "what": [{ "Is": { "Target": 0 } }] }
-                  },
-                  "this_turn": true,
-                  "effects": [
+                "Regenerate": {
+                  "what": { "Target": 0 },
+                  "then": [
                     {
                       "Continuous": {
                         "affected": "Triggering",

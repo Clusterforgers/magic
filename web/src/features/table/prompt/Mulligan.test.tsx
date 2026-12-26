@@ -53,7 +53,7 @@ function renderMulligan(
   const text = (): string =>
     must(table.container.querySelector('[data-slot="prompt-text"]')).textContent ?? ''
   const waiting = (): string | null =>
-    table.container.querySelector('[data-slot="mulligan-waiting"]')?.textContent ?? null
+    table.container.querySelector('[data-slot="mulligan-waiting"]')?.textContent || null
   // The home's answers come first; a window over the boards repeats them.
   const keep = (): HTMLElement => must(screen.getAllByRole('button', { name: 'Keep' })[0])
   const mulligan = (): HTMLElement => must(screen.getAllByRole('button', { name: 'Mulligan' })[0])
@@ -286,6 +286,18 @@ describe('who is still deciding', () => {
   it('never names the viewer', () => {
     expect(renderMulligan(options(), { own: 'Deciding', status: ['Kept'] }).waiting()).toBeNull()
   })
+
+  it.each([
+    ['somebody decides', ['Deciding'], [], true],
+    ['nobody does', ['Kept'], [], true],
+    ['three answers fill the row', ['Deciding'], [9], false],
+  ] as [string, MulliganStatus[], ObjectId[], boolean][])(
+    'holds its place on a phone, so the answers stand still: %s',
+    (_, status, powders, holds) => {
+      const { container } = renderMulligan(options({ r115_powders: powders }), { status })
+      expect(container.querySelector('[data-slot="mulligan-waiting"]') !== null).toBe(holds)
+    },
+  )
 
   it('follows the table as the other seats decide', () => {
     const { waiting, update } = renderMulligan(options(), { status: ['Deciding'] })

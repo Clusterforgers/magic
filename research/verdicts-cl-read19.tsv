@@ -25,8 +25,8 @@ number	slug	verdict	fault	fixed
 3312	viral_spawning	right		
 3314	devouring_greed	right		
 3318	expose_the_culprit	wrong	the cards are turned face down without ward and can not be turned up for their mana cost: they are not cloaked	fixed
-3320	debt_of_loyalty	edge	regenerating by another shield this turn gives control as well	open (clread19a)
-3321	foraging_wickermaw	edge	its mana ability uses the stack	open (gn1e2)
+3320	debt_of_loyalty	edge	regenerating by another shield this turn gives control as well	fixed
+3321	foraging_wickermaw	edge	its mana ability uses the stack	fixed
 3322	aetherborn_marauder	right		
 3323	midnight_oil	right		
 3324	armored_kincaller	right		
@@ -120,7 +120,7 @@ number	slug	verdict	fault	fixed
 3481	nascent_metamorph	right		
 3482	skullcage	right		
 3483	conduit_of_storms_conduit_of_emrakul	right		
-3484	infinite_reflection	edge	copies the creature enchanted as the trigger resolves, not the one it entered attached to	open (clread19e)
+3484	infinite_reflection	edge	copies the creature enchanted as the trigger resolves, not the one it entered attached to	fixed
 3486	obsidian_fireheart	right		
 3487	alpha_brawl	right		
 3493	ray_of_command	right		

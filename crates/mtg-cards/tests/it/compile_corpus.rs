@@ -23,7 +23,8 @@ use mtg_cards::refs::Pred;
 use mtg_cards::support::PrintedCard;
 use mtg_cards::trigger::TriggerPattern;
 
-use common::{ADDING, Corpus, UPDATE, printed};
+use common::kept::Kept;
+use common::{ADDING, Corpus, UPDATE, json_of, printed};
 
 fn hand_written() -> Library {
     Corpus::repo().library()
@@ -66,6 +67,56 @@ fn same_ability(left: &Ability, right: &Ability) -> bool {
     unlabeled(left) == unlabeled(right)
 }
 
+/// An ability as data without the steps at its end that only keep something in mind for a later ability ("that player
+/// gains 6 life"): the card prints none of them, and the compiler, which reads a clause alone, cannot know.
+fn unkept(ability: &Ability) -> Value {
+    let mut value = unlabeled(ability);
+    let body = value
+        .as_object_mut()
+        .and_then(|map| map.values_mut().next());
+    let effects = body
+        .and_then(|body| body.get_mut("effects"))
+        .and_then(Value::as_array_mut);
+    if let Some(effects) = effects {
+        while effects.len() > 1
+            && effects
+                .last()
+                .is_some_and(|step| step.get("Remember").is_some() || step.get("Forget").is_some())
+        {
+            effects.pop();
+        }
+    }
+    value
+}
+
+#[rstest::rstest]
+#[case::kept_for_later(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":6}},{"Forget":{"slot":"seen"}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    true
+)]
+#[case::kept_first(
+    r#"[{"Remember":{"what":{"Target":0},"slot":"seen"}},{"LoseLife":{"who":{"Target":0},"amount":6}}]"#,
+    false
+)]
+#[case::another_amount(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":5}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    false
+)]
+#[case::a_further_step(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":6}},{"Draw":{}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    false
+)]
+fn only_what_is_kept_in_mind_at_the_end_is_passed_over(#[case] effects: &str, #[case] same: bool) {
+    let of = |effects: &str| -> Ability {
+        serde_json::from_str(&format!(
+            r#"{{"Spell":{{"targets":[{{"what":"Player"}}],"effects":{effects}}}}}"#
+        ))
+        .unwrap()
+    };
+    let read = of(r#"[{"LoseLife":{"who":{"Target":0},"amount":6}}]"#);
+    assert_eq!(unkept(&of(effects)) == unlabeled(&read), same);
+}
+
 /// Whether every clause is read and the compiled abilities are the file's, face by face.
 fn reproduces(compiled: &Compiled, by_hand: &Card) -> bool {
     compiled.card.as_ref().is_some_and(|card| {
@@ -95,8 +146,9 @@ fn every_ability_the_compiler_reads_is_in_the_hand_written_file() {
         let by_hand = library.card(&printed.oracle_id).unwrap();
         for (face, ability) in card.abilities() {
             let written = &by_hand.faces[face].abilities;
-            if !ability.is_manual() && !written.iter().any(|written| same_ability(written, ability))
-            {
+            let read = unlabeled(ability);
+            let held = |written: &Ability| unlabeled(written) == read || unkept(written) == read;
+            if !ability.is_manual() && !written.iter().any(held) {
                 strange.push(format!(
                     "{} (face {face}): {} is not in the hand-written file",
                     printed.name,
@@ -397,27 +449,44 @@ fn is_verified(
     report.verdict() == Verdict::Accepted && report.summary() == "ACCEPTED Verified"
 }
 
+/// What the renderer makes of the hand-written abilities of a card: how many it writes, and those not in the text.
+fn rendered(printed: &PrintedCard, by_hand: &Card) -> (usize, Vec<String>) {
+    let (count, misses) = unwritten(printed, &common::compiled(printed), by_hand);
+    // One sentence may stand for several abilities, which only the checker tells apart (`proposal/czb_apart.rs`).
+    if !misses.is_empty()
+        && !is_verified(
+            printed,
+            by_hand,
+            Corpus::repo_library(),
+            common::repo_names(),
+        )
+    {
+        return (count, misses);
+    }
+    (count, Vec::new())
+}
+
 /// Every spell, triggered or mana ability of a hand-written file that the renderer can write is
 /// written as the text of the card: the clauses of its kind, on the same face.
-#[test]
-fn the_renderer_writes_the_hand_written_abilities_as_the_cards_text() {
-    let library = hand_written();
-    let names: BTreeSet<String> = (printed().iter())
-        .map(|card| card.name.to_lowercase())
-        .collect();
-    let mut rendered = 0;
+#[rstest::rstest]
+fn the_renderer_writes_the_hand_written_abilities_as_the_cards_text(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] part: usize,
+) {
+    let kept = Kept::of("renderer", include_str!("compile_corpus.rs"));
+    let mut count = 0;
     let mut missing = Vec::new();
-    for (printed, compiled) in compiled_corpus() {
-        let by_hand = library.card(&printed.oracle_id).unwrap();
-        let (count, misses) = unwritten(&printed, &compiled, by_hand);
-        rendered += count;
-        // One sentence may stand for several abilities, which only the checker tells apart (`proposal/czb_apart.rs`).
-        if !misses.is_empty() && !is_verified(&printed, by_hand, &library, &names) {
-            missing.extend(misses);
-        }
+    for printed in common::part(part) {
+        let by_hand = Corpus::repo_library().card(&printed.oracle_id).unwrap();
+        let (rules, shown) = (json_of(by_hand), json_of(printed));
+        let known = common::repo_known().found_in(&[&rules, &shown]);
+        let (written, misses) = kept.verdict(&printed.name, &[&rules, &shown, &known], || {
+            rendered(printed, by_hand)
+        });
+        count += written;
+        missing.extend(misses);
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
-    assert!(rendered >= 10, "only {rendered} abilities were rendered");
+    assert!(count >= 10, "only {count} abilities were rendered");
 }
 
 /// Aurora Champion's attack trigger with this effect and this count of other Warriors you control.

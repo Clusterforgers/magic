@@ -94,6 +94,7 @@ fn activation(cost: &Cost) -> Ability {
                             bind: None,
                             duration: None,
                         }],
+                        unless_paid: None,
                     },
                 ],
                 otherwise: Vec::new(),

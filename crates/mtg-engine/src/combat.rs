@@ -194,6 +194,9 @@ pub struct CombatState {
     pub(crate) r5081_chosen: Option<Vec<ObjectId>>,
     /// Every (attacker, blocker) pair that blocked this combat, those that left combat included.
     pub(crate) r6400_blocked_by: Vec<(ObjectId, ObjectId)>,
+    /// Every (attacker, blocker) pair one of whom left the battlefield while it blocked the other: what the one that left
+    /// was blocking or blocked by is read as it last was (CR 608.2h).
+    pub(crate) clread24_parted: Vec<(ObjectId, ObjectId)>,
     /// Every (creature, creature it enlisted) of this combat (CR 702.154a), which "it enlisted a creature this combat" reads.
     pub(crate) r114_enlisted: Vec<(ObjectId, ObjectId)>,
     /// The total power each player attacked with this combat, each attacker as it was declared (CR 508.1; pack tactics).
@@ -353,6 +356,17 @@ impl CombatState {
         self.attackers
             .iter()
             .any(|a| a.object == id || a.blockers.contains(&id))
+    }
+
+    /// Keeps whom a creature blocks or is blocked by as it leaves the battlefield (CR 608.2h).
+    pub(crate) fn clread24_part(&mut self, id: ObjectId) {
+        let parted = self.attackers.iter().flat_map(|attacker| {
+            let of = attacker.object;
+            (attacker.blockers.iter())
+                .filter(move |by| of == id || **by == id)
+                .map(move |by| (of, *by))
+        });
+        self.clread24_parted.extend(parted);
     }
 
     /// Removes a creature that left the battlefield from combat (CR 506.4).

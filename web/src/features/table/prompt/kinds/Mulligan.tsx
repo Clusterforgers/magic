@@ -10,11 +10,13 @@ import { OpeningStatus } from '../../OpeningStatus'
 import { OwnAdvice } from '../../TeamConsult'
 import { useOpeningOverlay, useOverlayRoom } from '../choiceOverlay'
 import { decidingText, mulliganText, othersDeciding, shortMulliganText } from '../mulliganText'
+import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
 import { OpeningHand, openingHandIds } from '../OpeningHand'
 import { openingCardPx } from '../openingCard'
 import { PromptLayout } from '../PromptLayout'
 import { useDecisionHome } from '../useDecisionHome'
+import { usePromptKeys } from '../usePromptKeys'
 import { CHOICE_OVER, useRootMark } from '../../useRootMark'
 import type { PromptComponent } from '../types'
 
@@ -50,7 +52,7 @@ function usePanelRest(panel: RefObject<HTMLElement | null>, host: HTMLElement | 
  * mulligan costs and how many were taken, and a short line left of the answers names the other seats still deciding, in
  * place of the strip's list of every seat (`promptBand.css`). Where the table floats
  * the decision (every table off a phone, `useOpeningOverlay`) it stands centred over the whole table (`openingPlace`), the opponents dimmed: the hand in
- * one row of large cards, then the sentence and the buttons, then every seat's progress.
+ * one row of large cards, then the sentence and the buttons, then every seat's progress. K keeps and M takes a new hand.
  */
 export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
   const { answer, name: decision, id } = usePrompt()
@@ -64,19 +66,28 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
   const floating = host !== null
   const panel = useRef<HTMLDivElement>(null)
   const rest = usePanelRest(panel, host)
+  const waiting = others.length === 0 ? '' : decidingText(others.map(name))
+  // Three answers fill a phone's row.
+  const told = !floating && (home === 'bar' ? (options.r115_powders ?? []).length === 0 : others.length > 0)
+  const keep = (): void => void answer({ Mulligan: 'Keep' })
+  const again = (): void => void answer({ Mulligan: 'Mulligan' })
+  usePromptKeys(options.can_mulligan ? { k: keep, m: again } : { k: keep })
   const buttons = (
     <>
-      <Button className="h-10 px-4" {...anchor('opening.keep')} onClick={() => answer({ Mulligan: 'Keep' })}>
+      <Button className="h-10 px-4" aria-keyshortcuts="K" {...anchor('opening.keep')} onClick={keep}>
         Keep
+        <KeyHint>K</KeyHint>
       </Button>
       <Button
         variant="outline"
         className="h-10 px-4"
         disabled={!options.can_mulligan}
+        aria-keyshortcuts="M"
         {...anchor('opening.mulligan')}
-        onClick={() => answer({ Mulligan: 'Mulligan' })}
+        onClick={again}
       >
         Mulligan
+        <KeyHint>M</KeyHint>
       </Button>
       {(options.r115_powders ?? []).slice(0, 1).map((powder) => (
         // Serum Powder: the whole hand is exiled and as many drawn, and the same question is asked of the new hand.
@@ -91,14 +102,15 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
         </Button>
       ))}
       <OwnAdvice />
-      {others.length === 0 || floating ? null : (
-        // Beside the answers on their row, cut with an ellipsis where it is long: whole in its tooltip.
+      {!told ? null : (
+        // Beside the answers on their row, cut with an ellipsis where it is long: whole in its tooltip. A phone keeps its
+        // place once everybody has decided, so the answers never move under the finger.
         <p
           data-slot="mulligan-waiting"
-          title={decidingText(others.map(name))}
+          title={waiting}
           className="min-w-0 truncate text-sm text-muted-foreground"
         >
-          {decidingText(others.map(name))}
+          {waiting}
         </p>
       )}
     </>

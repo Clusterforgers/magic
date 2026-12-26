@@ -11,10 +11,9 @@ import { HelpMenu } from './HelpMenu'
 import { SideSheetButton } from './SideTabs'
 import { ReactButton } from '@/features/chat/ReactButton'
 import { SpectatorCount } from './SpectatorCount'
-import { useWatched } from './watching/useWatched'
 import { TableMenu } from './TableMenu'
 import { TableStanding } from './TableStanding'
-import { TableRules } from './TableRules'
+import { TableRules, useBarExtras } from './TableRules'
 import type { TableMode } from './layout'
 import { TurnBadge } from './TurnBadge'
 import { StepLadder } from './turn/StepLadder'
@@ -42,11 +41,11 @@ function HomeLink({ narrow = false }: { narrow?: boolean }) {
     </>
   )
   return router === undefined || router === null ? (
-    <a href="/" aria-label="Home" className={HOME}>
+    <a href="/" aria-label="Magic, home" className={HOME}>
       {content}
     </a>
   ) : (
-    <Link to="/" aria-label="Home" className={HOME}>
+    <Link to="/" aria-label="Magic, home" className={HOME}>
       {content}
     </Link>
   )
@@ -86,10 +85,10 @@ export const TopBar = memo(function TopBar({
   const [conceding, setConceding] = useState(false)
   // The question goes with the right to concede, such as when the game ends while it is open.
   const allowed = usePlay(canConcede)
-  // The eye takes the place of the help there, whose entries go to the table menu, so whose turn it is stays whole.
+  // What comes into the bar there takes the place of the help, whose entries go to the table menu, so whose turn it is
+  // stays whole and a reaction is always two presses away.
   const upright = useMediaQuery(UPRIGHT, false)
-  const watched = useWatched()
-  const helpInMenu = watched && upright
+  const helpInMenu = useBarExtras() > 0 && upright
   return (
     // The 3 px rule under the bar takes the colour of the phase (`turn/phase.css`). A phone's 44 px buttons lie half of
     // it lower, over the rule, so none is cut by the window's top.

@@ -234,7 +234,7 @@ pub(super) fn did_happened(
         Event::Flipped { object } => found.push(of(Action::Flipped, *object)),
         Event::Unattached { object } => found.push(of(Action::Unattached, *object)),
         Event::Paired { object, .. } => found.push(of(Action::Paired, *object)),
-        Event::Regenerated { object } => found.push(of(Action::Regenerated, *object)),
+        Event::Regenerated { object, .. } => found.push(of(Action::Regenerated, *object)),
         Event::Scried(scried) => {
             found.push(Happened::Did {
                 r113_spent: Vec::new(),

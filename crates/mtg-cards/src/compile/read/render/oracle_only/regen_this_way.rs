@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Targetable};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// Adds the wording that names the creature by the destruction.
@@ -28,10 +29,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(". That creature can't be regenerated"))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 ". That creature can't be regenerated",
                 ". A creature destroyed this way can't be regenerated",
-                1,
             )
         })
         .collect();

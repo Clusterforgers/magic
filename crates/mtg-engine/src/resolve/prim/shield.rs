@@ -389,15 +389,31 @@ fn g11b_chosen_fixed(cx: &Cx<'_>, pred: &Pred) -> Pred {
             Some(Chosen::Name(name)) => Pred::Named(name.clone()),
             _ => pred.clone(),
         },
-        Pred::Not(inner) => Pred::Not(Box::new(g11b_chosen_fixed(cx, inner))),
+        Pred::Not(inner) => Pred::Not(Box::new(clread24_inner_fixed(cx, inner))),
         Pred::AnyOf(parts) => Pred::AnyOf(
             parts
                 .iter()
-                .map(|part| g11b_chosen_fixed(cx, part))
+                .map(|part| clread24_inner_fixed(cx, part))
                 .collect(),
         ),
         _ => pred.clone(),
     }
+}
+
+/// A word inside "other than" or "either" of a shield's sources. A particular object there ("creatures other than target
+/// creature", "it and each creature it's blocking") is fixed as the object it is now (CR 611.2c), as
+/// `c9_fight_fixed_sources` fixes one that stands alone: the target and the names of the resolution are gone later.
+fn clread24_inner_fixed(cx: &Cx<'_>, pred: &Pred) -> Pred {
+    let Pred::Is(named @ (Ref::Target(_) | Ref::Bound(_))) = pred else {
+        return g11b_chosen_fixed(cx, pred);
+    };
+    let now = cx.scope.refs(named).unwrap_or_default();
+    Pred::AnyOf(
+        now.into_iter()
+            .filter_map(Target::object)
+            .map(|object| Pred::Is(Ref::R111Object(object.id)))
+            .collect(),
+    )
 }
 
 /// The shield over the spells `what` names now, each replaced by `by` as it would be put into a graveyard as it resolves

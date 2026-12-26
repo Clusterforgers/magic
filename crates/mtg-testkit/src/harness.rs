@@ -16,7 +16,7 @@ use crate::brain::SeatBrain;
 use crate::invariants::{InvariantChecker, Violation};
 use crate::manual_script::ManualScript;
 use crate::watchdog::Watchdog;
-use crate::windows::{Mode, SeatWindows, Windows};
+use crate::windows::{Mode, SeatWindows, Windows, asks};
 
 /// Whole-state invariants run every this many answers; per-event checks run on every event.
 const FULL_CHECK_EVERY: usize = 25;
@@ -55,7 +55,7 @@ pub struct PlayOptions {
     pub check_offers: u64,
     /// End a game the [`Watchdog`] stops as [`FailureKind::Runaway`] with its report, in place of panicking with it.
     pub runaway_fails: bool,
-    /// Stop the game as a runaway once it has run for this long (checked after each answer); none never.
+    /// Stop the game as a runaway once its thread has used this much processor time (checked after each answer); none never.
     pub time_limit: Option<Duration>,
 }
 
@@ -273,8 +273,8 @@ pub fn play_game_with_bots(
 }
 
 /// Plays `setup` to the end with one [`SeatBrain`] per seat in table order, each handed the engine as its table, while
-/// checking every invariant as [`play_game_with`] does. Every seat is asked at every window (Full Control `Held`); a
-/// table too crowded to grow ([`CROWDED_TABLE`]) only passes priority.
+/// checking every invariant as [`play_game_with`] does. Every seat is asked at every window (Full Control `Held`), with
+/// [`PlayOptions::auto_pass`] at the default windows of a live table; a table too crowded to grow ([`CROWDED_TABLE`]) only passes priority.
 pub fn play_brains(
     setup: GameSetup,
     seed: u64,
@@ -302,7 +302,7 @@ pub fn play_brains(
     let mut engine = Engine::new(setup).map_err(|e| fail(e.into(), &[]))?;
     observe(&mut checker, &engine).map_err(|v| fail(v.into(), engine.events()))?;
     let pass = Answer::Priority(PriorityAction::Pass);
-    let mut answers = 0;
+    let (mut answers, mut auto_passes) = (0, 0);
     while let Some(decision) = engine.decision().cloned() {
         if answers >= options.max_answers {
             return Err(fail(FailureKind::StepLimit(answers), engine.events()));
@@ -311,7 +311,9 @@ pub fn play_brains(
             let message = format!("decision for unknown {:?}", decision.player);
             return Err(fail(FailureKind::BadEnding(message), engine.events()));
         };
-        let answer = if crowded(engine.state(), &decision) {
+        let table_passes = options.auto_pass && !asks(engine.state(), &decision);
+        auto_passes += usize::from(table_passes);
+        let answer = if table_passes || crowded(engine.state(), &decision) {
             pass.clone()
         } else {
             brain.choose(&decision, Some(&engine))
@@ -326,7 +328,8 @@ pub fn play_brains(
         }
         observe(&mut checker, &engine).map_err(|v| fail(v.into(), engine.events()))?;
     }
-    finish(&engine, checker.as_mut(), answers, 0).map_err(|kind| fail(kind, engine.events()))
+    finish(&engine, checker.as_mut(), answers, auto_passes)
+        .map_err(|kind| fail(kind, engine.events()))
 }
 
 /// What a passed cap of the watchdog ends the game with: a failure when the options ask for one, else a panic with the

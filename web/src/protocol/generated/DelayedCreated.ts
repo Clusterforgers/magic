@@ -2,6 +2,7 @@
 import type { AbilitySource } from "./AbilitySource";
 import type { DelayedId } from "./DelayedId";
 import type { Duration } from "./Duration";
+import type { EffectId } from "./EffectId";
 import type { ObjectRef } from "./ObjectRef";
 import type { PlayerId } from "./PlayerId";
 import type { Snapshot } from "./Snapshot";
@@ -59,6 +60,10 @@ effects: unknown,
  * Its intervening "if" (CR 603.4), checked as it would trigger and as it resolves.
  */
 intervening_if?: unknown, 
+/**
+ * The regeneration shield it waits for: it triggers only on that shield being used up ("regenerates this way").
+ */
+shield?: EffectId, 
 /**
  * The names the resolution had bound when it set the trigger up, which the delayed ability reads as they were.
  */

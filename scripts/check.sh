@@ -239,7 +239,7 @@ lint_unit() {
   scope_args "$@"
   jobs=$(lint_jobs "$(current_share)" "$mode")
   add_unit "$cmd" phase "$root" "$jobs" "CARGO_BUILD_JOBS=${build_jobs:-$jobs}"$'\n'"CARGO_TARGET_DIR=$lint_target" \
-    "$(printf '%s\n' cargo "$cmd" "${scope[@]}" --all-targets --quiet --keep-going "${tail[@]}")"
+    "$(printf '%s\n' nice cargo "$cmd" "${scope[@]}" --all-targets --quiet --keep-going "${tail[@]}")"
 }
 
 # script_unit: the script tests side by side as a unit; it fails when one of them fails.
@@ -272,7 +272,7 @@ on_unit_end() {
 
 # build_tests <packages...>: the test binaries of the packages; one that does not build leaves the others to run.
 build_tests() {
-  cargo build "$@" --tests --examples --quiet --keep-going --message-format=json-render-diagnostics >"$json" || {
+  nice cargo build "$@" --tests --examples --quiet --keep-going --message-format=json-render-diagnostics >"$json" || {
     red_build=1
     return 1
   }
@@ -293,14 +293,17 @@ if [[ "$mode" != web ]]; then
   phase "fmt" cargo fmt --all --check
   # The web unit, when it runs, checks every web file; otherwise the staged ones are checked here.
   [[ "$web_sel" != none ]] || phase "web format" staged_web_format
-  # Clippy and the script tests run beside the test build and the tests.
+  # The script tests run a minute of small programs: they begin first and the compiles let them go ahead (nice), since a
+  # program waits its turn at each start.
+  script_unit
+  start_ready
+  # Clippy runs beside the test build and the tests.
   if ((${#clippy_sel[@]})); then
     lint_unit clippy "${clippy_sel[@]}"
   else
     echo "clippy: nothing to do"
     lint_unit check "${check_sel[@]}"
   fi
-  script_unit
   start_ready
 fi
 

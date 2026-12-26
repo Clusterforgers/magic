@@ -8,6 +8,7 @@ use super::{
     Ability, Amount, Effect, Form, Pred, Ref, Selector, Targetable, Writer, ZoneKind, phrase_text,
     points_text,
 };
+use crate::seek::Seek as _;
 use crate::trigger::ReplaceWhen;
 use mtg_core::card::CardType;
 
@@ -336,7 +337,7 @@ pub(super) fn add_players(texts: &mut Vec<String>) {
                 && text.contains(" with flying that player controls")
         })
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 " with flying that player controls",
                 " that player controls with flying",
             )

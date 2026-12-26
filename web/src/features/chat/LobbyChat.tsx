@@ -1,6 +1,7 @@
 import { ChevronUpIcon, MessageSquareIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { usePlay } from '@/features/game/gameContext'
+import { mySeat } from '@/play/store'
 import { useSeatNamer } from '@/features/table/names'
 import { cn } from '@/lib/utils'
 import { isOwnLine } from '@/play/talk'
@@ -10,7 +11,7 @@ import { ChatBox } from './ChatBox'
 
 /** The newest line in one row, or what the row is for while nobody has spoken. */
 function LastLine() {
-  const seat = usePlay((state) => state.seat)
+  const seat = usePlay(mySeat)
   const watcher = usePlay((state) => state.chatSelf)
   const prefs = useTalkPrefs()
   const last = usePlay((state) => heardLines(prefs, state.chat, { seat, watcher }).at(-1))

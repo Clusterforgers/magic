@@ -1,0 +1,58 @@
+{
+  "oracle_id": "0a11a3a8-ee5f-4caf-bf84-c8248e07c825",
+  "name": "Extinction Event",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Extinction Event",
+      "oracle_fingerprint": "b345aee10330e50647993898f9cfe407",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseValue": { "kind": { "Options": ["odd", "even"] }, "as": "parity" } },
+              {
+                "Exile": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      {
+                        "Test": {
+                          "left": {
+                            "Sum": [
+                              { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                              {
+                                "Times": {
+                                  "by": -2,
+                                  "of": {
+                                    "Quotient": {
+                                      "of": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                                      "by": 2,
+                                      "up": false
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "op": "Eq",
+                          "right": {
+                            "When": {
+                              "condition": { "ChosenWord": { "name": "parity", "word": "odd" } },
+                              "then": 1,
+                              "otherwise": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

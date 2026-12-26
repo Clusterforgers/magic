@@ -4,6 +4,7 @@
 //! "can't be blocked except by", "A, B, then C" for "A, B, and C", and the damage of a count "to that player".
 
 use super::subtypes::{is_subtype, plural_subtype, singular_subtype};
+use crate::seek::Seek as _;
 
 /// The verbs whose group of all objects Oracle text names one by one with "each".
 const EACH_VERBS: [&str; 4] = ["untap all ", "Untap all ", "Return all ", "return all "];
@@ -65,7 +66,7 @@ fn each_one(text: &str) -> Vec<String> {
         // One object at a time has one owner: "each creature ... to its owner's hand".
         let said = said
             .join(" ")
-            .replacen(" to their owners' ", " to its owner's ", 1);
+            .swap_once(" to their owners' ", " to its owner's ");
         out.push(format!(
             "{}{}each {said}",
             &text[..at],
@@ -77,7 +78,7 @@ fn each_one(text: &str) -> Vec<String> {
 
 /// "Put a manabond counter on each creature." is "... on all creatures.".
 fn counter_on_all(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(" counter on each ")?;
+    let (head, rest) = text.cut_once(" counter on each ")?;
     let (noun, tail) = rest.split_once('.')?;
     ["creature", "artifact", "land", "permanent"]
         .contains(&noun)
@@ -109,7 +110,7 @@ fn controller_named(text: &str) -> Option<String> {
 /// them.", and "one of them" of the cards looked at is "one of those cards".
 fn named_again(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    if let Some(at) = text.find(". ") {
+    if let Some(at) = text.place_of(". ") {
         let first = &text[..at];
         let one_target = first.matches("target ").count() == 1
             && first.contains("target creature")
@@ -127,17 +128,17 @@ fn named_again(text: &str) -> Vec<String> {
         }
     }
     if text.contains(". Untap those creatures.") {
-        out.push(text.replacen(". Untap those creatures.", ". Untap them.", 1));
+        out.push(text.swap_once(". Untap those creatures.", ". Untap them."));
     }
     if text.contains("Look at the top ") && text.contains(". Put one of them ") {
-        out.push(text.replacen(". Put one of them ", ". Put one of those cards ", 1));
+        out.push(text.swap_once(". Put one of them ", ". Put one of those cards "));
     }
     out
 }
 
 /// "can't block creatures without flying" is "can block only creatures with flying".
 fn block_only(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(" can't block creatures without ")?;
+    let (head, rest) = text.cut_once(" can't block creatures without ")?;
     let (keyword, tail) = rest.split_once('.')?;
     keyword
         .chars()
@@ -163,7 +164,7 @@ fn blocked_except(text: &str) -> Option<String> {
     {
         (is_subtype(kind) && !kind.contains(' ')).then(|| plural_subtype(kind))?
     } else {
-        let (first, second) = group.strip_suffix(" creatures")?.split_once(", ")?;
+        let (first, second) = group.strip_suffix(" creatures")?.cut_once(", ")?;
         let first = first.strip_prefix("non")?;
         let second = second.strip_prefix("non")?;
         let plain = |word: &str| !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase());

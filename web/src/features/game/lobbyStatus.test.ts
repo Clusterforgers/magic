@@ -42,11 +42,7 @@ describe('the Ready button', () => {
       {},
       { label: 'Ready', disabled: false, hint: /^Press Ready when you are set to play\.$/ },
     ],
-    [
-      'no deck',
-      { needsDeck: true },
-      { label: 'Ready', disabled: true, hint: /^Ready needs a deck\. Choose one under Your deck\.$/ },
-    ],
+    ['no deck', { needsDeck: true }, { label: 'Ready', disabled: true, hint: /^Ready needs a deck\.$/ }],
     [
       'no deck, one selected',
       { needsDeck: true, previewing: { name: 'Burn' } },
@@ -58,11 +54,11 @@ describe('the Ready button', () => {
       { label: 'Ready', disabled: true, hint: /^Ready is back when the connection is\.$/ },
     ],
     ['a request out', { busy: true }, { label: 'Ready', disabled: true, hint: /Press Ready/ }],
-    ['ready', { ready: true }, { label: 'Not ready', disabled: false, hint: /^You are ready\./ }],
+    ['ready', { ready: true }, { label: 'Not ready', disabled: false, hint: /^You can take it back/ }],
     [
       'ready without a connection',
       { ready: true, open: false },
-      { label: 'Not ready', disabled: true, hint: /^You are ready\./ },
+      { label: 'Not ready', disabled: true, hint: /^You can take it back/ },
     ],
   ])('with %s', (_what, facts, expected) => {
     const state = readyState({ ...base, ...facts })

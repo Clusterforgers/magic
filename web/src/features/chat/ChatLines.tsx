@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { mySeat } from '@/play/store'
 import { SEAT_LIFE, seatHueStyle } from '@/features/table/PodParts'
 import { useSeatNamer } from '@/features/table/names'
 import { useTabHidden } from '@/hooks/useTabHidden'
@@ -89,7 +90,7 @@ const Line = memo(function Line({
 export function ChatLines({ className }: { className?: string }) {
   const { session } = useGame()
   const everything = usePlay((state) => state.chat)
-  const seat = usePlay((state) => state.seat)
+  const seat = usePlay(mySeat)
   const watcher = usePlay((state) => state.chatSelf)
   const prefs = useTalkPrefs()
   const chat = useMemo(

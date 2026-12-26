@@ -4,6 +4,7 @@
 
 use super::text::json;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The five permanent types a card in a graveyard can have, as the renderers list them.
 const TYPES: &str = "artifact, creature, enchantment, land, or planeswalker card";
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .map(|text| {
             text.replacen(TYPES, "permanent card", 1)
                 .replacen(LIMIT.0, LIMIT.1, 1)
-                .replacen(", where X is its power", "", 1)
+                .swap_once(", where X is its power", "")
         })
         .collect();
     texts.extend(said);

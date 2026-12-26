@@ -5,6 +5,7 @@
 use super::variants;
 use crate::ability::Ability;
 use crate::refs::{Ref, Targetable};
+use crate::seek::Seek as _;
 
 /// The phrases that name the opponent of the stand-in's target, and how the card names the player of the pass.
 const C10_DICE_PLAYER: [(&str, &str); 2] = [
@@ -46,8 +47,8 @@ pub(super) fn c10_dice_variants(ability: &Ability) -> Option<Vec<String>> {
 /// clause that asks for it.
 fn c10_dice_for_each(text: &str) -> Option<String> {
     // A target of each opponent that must be chosen is "target permanent that player controls".
-    let target = text.find("up to one target ").or_else(|| {
-        text.find("control of target ")
+    let target = text.place_of("up to one target ").or_else(|| {
+        text.place_of("control of target ")
             .map(|at| at + "control of ".len())
     })?;
     let (head, tail) = text.split_at(target);

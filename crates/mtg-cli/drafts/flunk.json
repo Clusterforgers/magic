@@ -18,45 +18,35 @@
                     {
                       "ModifyPT": {
                         "power": {
-                          "Times": {
-                            "by": -1,
+                          "AtMost": {
                             "of": {
                               "Sum": [
-                                7,
                                 {
-                                  "Times": {
-                                    "by": -1,
-                                    "of": {
-                                      "Count": [
-                                        { "In": "Hand" },
-                                        { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                                      ]
-                                    }
-                                  }
-                                }
+                                  "Count": [
+                                    { "In": "Hand" },
+                                    { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
+                                  ]
+                                },
+                                -7
                               ]
-                            }
+                            },
+                            "most": 0
                           }
                         },
                         "toughness": {
-                          "Times": {
-                            "by": -1,
+                          "AtMost": {
                             "of": {
                               "Sum": [
-                                7,
                                 {
-                                  "Times": {
-                                    "by": -1,
-                                    "of": {
-                                      "Count": [
-                                        { "In": "Hand" },
-                                        { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                                      ]
-                                    }
-                                  }
-                                }
+                                  "Count": [
+                                    { "In": "Hand" },
+                                    { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
+                                  ]
+                                },
+                                -7
                               ]
-                            }
+                            },
+                            "most": 0
                           }
                         }
                       }

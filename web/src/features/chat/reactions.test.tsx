@@ -113,14 +113,18 @@ describe('the button of the table', () => {
     const { view, objectsById } = store.getState()
     const top = view?.stack.cards?.at(-1)
     expect(top !== undefined).toBe(stacked)
-    const about = top === undefined ? 'the table' : objectsById[top]?.name
-    expect(await screen.findByText(`React to ${about}`)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Wow' })).toBeInTheDocument()
+    // A reaction to the table needs no word.
+    expect(document.querySelector('[data-slot="react-about"]')?.textContent).toBe(
+      top === undefined ? undefined : `React to ${objectsById[top]?.name}`,
+    )
   })
 
   it.each([
     ['nothing else', {}, [], false],
-    ['night', { day_night: 'Night' as const }, [], true],
-    ['the eye of who watches', {}, [{ name: 'Mira' }], true],
+    ['night', { day_night: 'Night' as const }, [], false],
+    ['the eye of who watches', {}, [{ name: 'Mira' }], false],
+    ['night and the eye', { day_night: 'Night' as const }, [{ name: 'Mira' }], true],
   ])('has one place on a phone, the chat while the bar also holds %s', (_name, turn, watchers, full) => {
     renderTable({
       seats: 2,

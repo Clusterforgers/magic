@@ -82,6 +82,8 @@ struct Row {
     step: Step,
     stack: Stack,
     verdict: Verdict,
+    /// Whether the games that measure bots ask here (`mtg_testkit::windows`).
+    measured: bool,
 }
 
 /// A spell a seat casts the first time it holds priority at that turn and step with an empty stack.
@@ -126,6 +128,7 @@ fn walk(
                         step,
                         stack: stack_of(state),
                         verdict: verdict(&decision, stops, &mut yields.clone(), state),
+                        measured: mtg_testkit::windows::asks(state, &decision),
                     });
                 }
                 let scripted = casts.iter().position(|(seat, t, s)| {
@@ -158,14 +161,17 @@ fn walk(
 }
 
 fn plain(emblem: Arc<CardDefinition>, casts: &[Cast], turns: u32) -> Vec<Row> {
-    walk(
-        table(emblem),
-        SPIRIT,
-        &Stops::new(3),
-        &Yields::new(3),
-        casts,
-        turns,
-    )
+    let (stops, yields) = (Stops::new(3), Yields::new(3));
+    let rows = walk(table(emblem), SPIRIT, &stops, &yields, casts, turns);
+    let apart: Vec<_> = rows
+        .iter()
+        .filter(|row| row.measured != (row.verdict == Ask))
+        .collect();
+    assert!(
+        apart.is_empty(),
+        "the bots are measured at these windows: {apart:?}"
+    );
+    rows
 }
 
 /// The `(turn, step)` of the rows with `verdict`, in order.

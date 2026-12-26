@@ -1,7 +1,7 @@
 {
   "oracle_id": "494f8c29-7626-43ed-b0b8-fb9afd4cd5d3",
   "name": "Dust Animus",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Dust Animus",
@@ -9,9 +9,22 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 7, "end": 125 }
+          "Replacement": {
+            "when": { "Enters": { "what": ["This"] } },
+            "by": {
+              "AsEntersWith": {
+                "effects": [{ "PutCounters": { "on": "This", "counter": { "Other": "lifelink" } } }],
+                "counter": "+1/+1",
+                "count": 2
+              }
+            },
+            "condition": {
+              "Compare": {
+                "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }, "Untapped"] },
+                "op": "Ge",
+                "right": 5
+              }
+            }
           }
         },
         { "Keyword": { "Plot": "{1}{W}" } }

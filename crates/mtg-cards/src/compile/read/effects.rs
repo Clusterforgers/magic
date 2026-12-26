@@ -1137,6 +1137,7 @@ fn itself_to_hand(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                 to: Destination::Hand,
                 bind: None,
             }],
+            unless_paid: None,
         },
     ])
 }
@@ -1458,7 +1459,10 @@ fn removal(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         "tap" if either => Effect::TapOrUntap { what },
         "tap" => Effect::Tap { what, bind: None },
         "untap" => Effect::Untap { what },
-        "regenerate" => Effect::Regenerate { what },
+        "regenerate" => Effect::Regenerate {
+            what,
+            then: Vec::new(),
+        },
         "unattach" => Effect::Unattach { what },
         _ => Effect::Counter { what, bind: None },
     }])

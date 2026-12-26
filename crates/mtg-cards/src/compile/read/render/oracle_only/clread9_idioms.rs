@@ -6,6 +6,7 @@
 //! and lose X life, where X is your speed"), a search "for any number of" cards, a card chosen "from that player's graveyard or hand", and spells "that target a
 //! creature you control". Each is written with a stand-in another writer knows, which then makes way for the idiom.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clread5_idioms::{first_step, times};
@@ -115,9 +116,9 @@ fn life_becomes(value: &Value) -> Vec<String> {
 /// "Target player loses 10 life" as "Target player's life total becomes 10", and "you may lose life equal to ..." as "you
 /// may have your life total become ...".
 fn becomes(text: &str, words: Option<&str>) -> Option<String> {
-    let (head, tail, others) = match text.split_once(" loses ") {
+    let (head, tail, others) = match text.cut_once(" loses ") {
         Some((head, tail)) => (head, tail, true),
-        None => text.split_once(" lose ").map(|(h, t)| (h, t, false))?,
+        None => text.cut_once(" lose ").map(|(h, t)| (h, t, false))?,
     };
     if tail.contains(" loses ") || tail.contains(" lose ") {
         return None;
@@ -125,7 +126,7 @@ fn becomes(text: &str, words: Option<&str>) -> Option<String> {
     let amount = match (words, tail.strip_prefix("life equal to ")) {
         (None, Some(amount)) => amount.to_owned(),
         (_, None) => {
-            let (number, rest) = tail.split_once(" life")?;
+            let (number, rest) = tail.cut_once(" life")?;
             if number.is_empty() || !number.bytes().all(|digit| digit.is_ascii_digit()) {
                 return None;
             }
@@ -146,7 +147,7 @@ fn becomes(text: &str, words: Option<&str>) -> Option<String> {
 
 /// "Your life total becomes the number of ..." as "Count the number of ... Your life total becomes that number."
 fn counted_first(text: &str) -> Option<String> {
-    let (head, counted) = text.split_once("our life total becomes the number of ")?;
+    let (head, counted) = text.cut_once("our life total becomes the number of ")?;
     let counted = counted.strip_suffix('.').filter(|c| !c.contains('.'))?;
     let (head, first) = head.split_at(head.len().checked_sub(1)?);
     let count = if first == "Y" { "Count" } else { "count" };
@@ -251,7 +252,7 @@ fn counter_from_among(text: &str) -> Option<String> {
     let mut kinds = Vec::new();
     let mut on = None;
     for step in steps.split(" or put ") {
-        let (counter, target) = step.split_once(" counter on ")?;
+        let (counter, target) = step.cut_once(" counter on ")?;
         let kind = counter
             .strip_prefix("an ")
             .or_else(|| counter.strip_prefix("a "))?;
@@ -388,11 +389,11 @@ fn one_number(value: &Value) -> Vec<String> {
             let said = format!("you draw seven cards and {you}lose {STAND_IN} life.");
             let meant = format!("you draw X cards and {you}lose X life, where X is {words}.");
             if text.matches(&said).count() == 1 {
-                found.push(text.replacen(&said, &meant, 1));
+                found.push(text.swap_once(&said, &meant));
             }
             let (said, meant) = (said.replacen('y', "Y", 1), meant.replacen('y', "Y", 1));
             if text.matches(&said).count() == 1 {
-                found.push(text.replacen(&said, &meant, 1));
+                found.push(text.swap_once(&said, &meant));
             }
         }
     }
@@ -641,7 +642,7 @@ fn that_target(value: &Value) -> Vec<String> {
             "a"
         };
         phrases.push(format!("{article} {phrase}"));
-        if let Some((noun, rest)) = phrase.split_once(" you control")
+        if let Some((noun, rest)) = phrase.cut_once(" you control")
             && !noun.contains(' ')
         {
             phrases.push(format!("one or more {noun}s you control{rest}"));
@@ -662,8 +663,8 @@ fn that_target(value: &Value) -> Vec<String> {
 /// The words that name who casts before what is targeted, with the verb of several spells: "Spells your opponents cast
 /// that target ~ cost {2} more to cast.", "Spells that target ~ cost {2} less to cast."
 fn spells_that_target(text: &str) -> Option<String> {
-    let several = text.replace("pells that targets ~ ", "pells that target ~ ");
-    let placed = several.replace(
+    let several = text.swap_all("pells that targets ~ ", "pells that target ~ ");
+    let placed = several.swap_all(
         "pells that target ~ your opponents cast ",
         "pells your opponents cast that target ~ ",
     );

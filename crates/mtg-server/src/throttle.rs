@@ -52,6 +52,8 @@ enum Key {
     ListAddress(IpAddr),
     /// Requests for the precon list or one precon from one network, answered or not.
     PreconAddress(IpAddr),
+    /// Tables opened again from one network, made or found.
+    AgainAddress(IpAddr),
     /// Crash reports of the web client from one network.
     ClientErrorAddress(IpAddr),
 }
@@ -62,6 +64,7 @@ fn window_of(limits: &AttemptLimits, key: &Key) -> Duration {
         Key::CodeAddress(_) => limits.code_window,
         Key::ListAddress(_)
         | Key::PreconAddress(_)
+        | Key::AgainAddress(_)
         | Key::ReadRequest(_)
         | Key::StatsRequest(_)
         | Key::FeedbackRequest(_)
@@ -218,6 +221,15 @@ impl Throttle {
         let wanted = [(
             Key::PreconAddress(network(address)),
             self.limits.precon_requests_per_ip,
+        )];
+        self.admit(now, &wanted).map(|_| ())
+    }
+
+    /// Counts a press of Play again from `address`, or says to wait. Every press counts, whatever the answer was.
+    pub(crate) fn begin_again(&self, now: Instant, address: IpAddr) -> Result<(), Blocked> {
+        let wanted = [(
+            Key::AgainAddress(network(address)),
+            self.limits.again_per_ip,
         )];
         self.admit(now, &wanted).map(|_| ())
     }
@@ -410,6 +422,7 @@ mod tests {
             code_misses_per_ip: 4,
             lobby_window: LOBBY_WINDOW,
             lobby_requests_per_ip: 6,
+            again_per_ip: 2,
             precon_requests_per_ip: 3,
             favourite_writes_per_user: 3,
             read_requests_per_user: 3,

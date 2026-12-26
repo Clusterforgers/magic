@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// The players a choice can name.
 const PLAYERS: [&str; 2] = ["target player", "target opponent"];
@@ -24,7 +25,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 fn have(text: &str) -> Option<String> {
     PLAYERS.iter().find_map(|player| {
         let from = format!("you may {player} ");
-        let at = text.find(&from)?;
+        let at = text.place_of(&from)?;
         let rest = &text[at + from.len()..];
         let (verb, tail) = rest.split_once(' ')?;
         let base = verb.strip_suffix('s')?;

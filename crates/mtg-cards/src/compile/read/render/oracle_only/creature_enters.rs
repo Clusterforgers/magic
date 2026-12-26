@@ -4,6 +4,7 @@
 
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("that permanent's "))
         .flat_map(|text| {
-            let named = text.replace("that permanent's ", "that creature's ");
+            let named = text.swap_all("that permanent's ", "that creature's ");
             let with_card = named.replacen(group, card, 1);
             [named, with_card]
         })

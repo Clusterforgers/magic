@@ -31,7 +31,12 @@
                     },
                     {
                       "DelayedTrigger": {
-                        "when": { "Did": { "action": "ChangedController", "what": ["This"] } },
+                        "when": {
+                          "AnyOf": [
+                            { "Did": { "action": "ChangedController", "what": ["This"] } },
+                            { "ZoneChange": { "what": ["This"], "from": "Battlefield" } }
+                          ]
+                        },
                         "effects": [
                           { "Sacrifice": { "filter": [{ "Is": { "Bound": "returned" } }] } }
                         ]

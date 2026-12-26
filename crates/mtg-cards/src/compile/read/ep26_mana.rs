@@ -3,6 +3,7 @@
 //! The mana reads "any of the exiled card's colors" (an imprint) and "any of the exiled cards' colors" (every card exiled with it).
 
 use crate::refs::{EXILED_SLOT, Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 
 /// The slot an imprint ability remembers its card in.
 const IMPRINTED: &str = "imprinted";
@@ -104,13 +105,7 @@ pub(super) fn ep26_two_zones_texts(
     super::render::written_variants(first)
         .into_iter()
         .filter(|text| text.contains("from your graveyard"))
-        .map(|text| {
-            text.replacen(
-                "from your graveyard",
-                "from your graveyard or from exile",
-                1,
-            )
-        })
+        .map(|text| text.swap_once("from your graveyard", "from your graveyard or from exile"))
         .collect()
 }
 
@@ -120,7 +115,7 @@ pub(super) fn ep26_cost_heads(cost: &crate::cost::Cost, from: ZoneKind) -> Optio
     let head = super::costs::text(cost)?;
     let at_home = |head: String| {
         if from == ZoneKind::Battlefield {
-            head.replace("Exile ~ from your graveyard", "Exile ~")
+            head.swap_all("Exile ~ from your graveyard", "Exile ~")
         } else {
             head
         }

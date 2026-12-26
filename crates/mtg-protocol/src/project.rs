@@ -1010,7 +1010,7 @@ impl PlayerView {
                     .collect()
             },
             graveyard: zone_view(state, viewer, Zone::Graveyard(seat)),
-            graveyard_goals: mtg_engine::pile_goals::pile_goals(state, seat, viewer.is(seat))
+            graveyard_goals: mtg_engine::pile_goals::pile_goals(state, seat, |of| viewer.is(of))
                 .into_iter()
                 .map(|goal| PileGoalView {
                     what: goal.what,

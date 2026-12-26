@@ -316,10 +316,20 @@ shard_plan() {
       }'
 }
 
+# judging_secs_file: "<test>\t<seconds>" of the tests that keep their verdicts on cards, by the last run that judged most
+# of them (`crates/mtg-cards/tests/it/common/kept.rs`).
+judging_secs_file() {
+  echo "${MTG_VERDICTS_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/mtg-check/verdicts}/judging-secs"
+}
+
 # record_test_secs <history file> <unit>=<libtest log>...: keep the seconds of every test that passed in the logs
-# (tests under half a second are dropped, so the file holds the ones that weigh); the other entries stay.
+# (tests under half a second are dropped, so the file holds the ones that weigh); the other entries stay. A test that
+# keeps its verdicts counts what it takes to judge the cards, also when this run found the verdicts kept: the shards are
+# cut before anyone knows which it will be.
 record_test_secs() {
-  local history="$1" arg tmp
+  local history="$1" arg tmp judging
+  judging=$(judging_secs_file)
+  [[ -f "$judging" ]] || judging=/dev/null
   shift
   mkdir -p "$(dirname "$history")"
   touch "$history"
@@ -328,10 +338,11 @@ record_test_secs() {
     awk -v u="${arg%%=*}" '/^test .* \.\.\. ok <[0-9.]+s>$/ { t = $NF; gsub(/[<>s]/, "", t); printf "%s\t%s\t%s\n", u, $2, t }' \
       "${arg#*=}"
   done >"$tmp.new"
-  awk -F'\t' -v new="$tmp.new" '
-    FILENAME == new { ran[$1 "\t" $2] = $3; next }
+  awk -F'\t' -v new="$tmp.new" -v judging="$judging" '
+    FILENAME == judging { judged[$1] = $2; next }
+    FILENAME == new { ran[$1 "\t" $2] = ($2 in judged && judged[$2] + 0 > $3 + 0) ? judged[$2] : $3; next }
     !(($1 "\t" $2) in ran) { print }
-    END { for (k in ran) if (ran[k] + 0 >= 0.5) print k "\t" ran[k] }' "$tmp.new" "$history" >"$tmp"
+    END { for (k in ran) if (ran[k] + 0 >= 0.5) print k "\t" ran[k] }' "$judging" "$tmp.new" "$history" >"$tmp"
   rm -f "$tmp.new"
   mv "$tmp" "$history"
 }

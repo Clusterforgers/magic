@@ -73,6 +73,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         intervening_if: None,
         kept: None,
         origin: from,
+        shield: None,
     };
     Ok(Run::events(vec![
         Event::DelayedTriggerCreated(Box::new(created)),

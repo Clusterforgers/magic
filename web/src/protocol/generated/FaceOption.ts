@@ -25,4 +25,8 @@ cost?: ManaCost,
 /**
  * Whether the face is a land to play, not a spell to cast.
  */
-land: boolean, };
+land: boolean, 
+/**
+ * Whether `card` is a prepared permanent and the face its spell, cast with `PriorityAction::CastPrepared`.
+ */
+prepared?: boolean, };

@@ -9,6 +9,7 @@ use super::bare::{lowered, with_effects};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 
 /// Adds the wordings of an ability whose last step is a link on the step before it, or a payment with several steps.
@@ -114,7 +115,7 @@ fn and_joined(bodies: Vec<String>) -> Vec<String> {
     let joined: Vec<String> = bodies
         .iter()
         .filter_map(|body| {
-            let (first, second) = body.strip_suffix('.')?.split_once(". ")?;
+            let (first, second) = body.strip_suffix('.')?.cut_once(". ")?;
             (!second.contains(". ")).then(|| format!("{first} and {}.", lowered(second)))
         })
         .collect();
@@ -123,8 +124,8 @@ fn and_joined(bodies: Vec<String>) -> Vec<String> {
 
 /// "remove X flood counters from ~, where X is the number of flood counters on ~" as "remove all flood counters from ~".
 fn remove_all(text: &str) -> Option<String> {
-    let (before, rest) = text.split_once("remove X ")?;
-    let (kind, rest) = rest.split_once(" counters from ~, where X is the number of ")?;
+    let (before, rest) = text.cut_once("remove X ")?;
+    let (kind, rest) = rest.cut_once(" counters from ~, where X is the number of ")?;
     let tail = rest.strip_prefix(kind)?.strip_prefix(" counters on ~")?;
     Some(format!("{before}remove all {kind} counters from ~{tail}"))
 }

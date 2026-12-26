@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
+import { mySeat } from '@/play/store'
 import { useSeatNamer } from '@/features/table/names'
 import { sameWho, selfWho, watchedPeople } from '@/play/talk'
 import type { ChatPerson } from '@/protocol/generated'
@@ -9,7 +10,7 @@ import type { ChatPerson } from '@/protocol/generated'
 /** The people of the table without this page's own; the same list until somebody comes, leaves or is renamed. */
 export function usePeople(): readonly ChatPerson[] {
   const name = useSeatNamer()
-  const seat = usePlay((state) => state.seat)
+  const seat = usePlay(mySeat)
   const watcher = usePlay((state) => state.chatSelf)
   const watchers = usePlay((state) => state.watchers)
   // In the lobby an open seat has no name and nobody to call.

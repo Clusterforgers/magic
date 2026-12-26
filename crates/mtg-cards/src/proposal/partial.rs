@@ -1,5 +1,6 @@
 //! The proof of a partial translation: every printed clause is marked as running automatically or left by hand, or the card is refused by name (`docs/cards-dsl.md`, Partial translations).
 
+use crate::seek::Seek as _;
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -164,9 +165,9 @@ fn clean(text: &str) -> String {
     }
     let mut text = out
         .to_lowercase()
-        .replace("cardname", "~")
-        .replace("nickname", "~")
-        .replace("\\n", " ");
+        .swap_all("cardname", "~")
+        .swap_all("nickname", "~")
+        .swap_all("\\n", " ");
     for noun in [
         "creature",
         "spell",
@@ -180,7 +181,7 @@ fn clean(text: &str) -> String {
         "equipment",
         "vehicle",
     ] {
-        text = text.replace(&format!("this {noun}"), "~");
+        text = text.swap_all(&format!("this {noun}"), "~");
     }
     text
 }

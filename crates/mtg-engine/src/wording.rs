@@ -436,7 +436,9 @@ fn who(by: &Ref) -> (&'static str, &'static str) {
 fn kind_of(what: &Targetable) -> (String, String) {
     match what {
         Targetable::AnyTarget => ("target".to_owned(), String::new()),
-        Targetable::Player | Targetable::PlayerAmong(_) => ("player".to_owned(), String::new()),
+        Targetable::Player | Targetable::PlayerAmong(_) | Targetable::Clread23AsChosen(_) => {
+            ("player".to_owned(), String::new())
+        }
         Targetable::Opponent => ("opponent".to_owned(), String::new()),
         Targetable::Object(selector) => phrase(selector),
         Targetable::PerPlayer { players, what } => {
@@ -507,9 +509,10 @@ pub(crate) fn target_zone(what: &Targetable) -> TargetZone {
     };
     match what {
         Targetable::AnyTarget => TargetZone::Battlefield,
-        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_) => {
-            TargetZone::Player
-        }
+        Targetable::Player
+        | Targetable::Opponent
+        | Targetable::PlayerAmong(_)
+        | Targetable::Clread23AsChosen(_) => TargetZone::Player,
         Targetable::Object(selector) | Targetable::PerPlayer { what: selector, .. } => {
             of_selector(selector)
         }

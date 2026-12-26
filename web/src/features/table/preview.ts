@@ -10,11 +10,13 @@ export interface Anchor {
   height: number
 }
 
-/** The card on show. A pinned preview (from a click or tap) stays until dismissed; hover and focus come and go beside no pin. */
+/** The card on show. A pinned preview (a card held, a right click, the R key) stays until dismissed; hover and focus come and go beside no pin. */
 export interface PreviewTarget {
   id: ObjectId
   anchor: Anchor
   pinned: boolean
+  /** Pinned by a right click with the card's commands open beside it: the panel stays as the hovered one stood. */
+  menu?: boolean
   /** The card as every seat was shown it, for one the view may hold no longer (a revealed card that moved on); drawn instead of the view's. */
   shown?: ObjectView
   /** A custom card of a Delves fight (a boss's innate, phase or relic, a hero's relic), drawn as its framed card. */
@@ -60,8 +62,8 @@ export interface PreviewStore {
   show(id: ObjectId, anchor: Anchor, shown?: ObjectView, custom?: CustomShown): void
   /** The pointer left or focus moved off a card; a pinned preview stays. */
   hide(id: ObjectId): void
-  /** A click or tap: pins the card, or unpins it when it is the pinned one already. */
-  pin(id: ObjectId, anchor: Anchor, shown?: ObjectView, custom?: CustomShown): void
+  /** A hold, a key, or a click that does nothing else: pins the card, or unpins it when it is the pinned one already. `menu`: its commands open beside it. */
+  pin(id: ObjectId, anchor: Anchor, shown?: ObjectView, custom?: CustomShown, menu?: boolean): void
   /** Closes whatever is shown. */
   dismiss(): void
 }
@@ -113,12 +115,12 @@ export function createPreviewStore(): PreviewStore {
     hide(id) {
       if (target !== null && !target.pinned && target.id === id) set(null)
     },
-    pin(id, anchor, shown, custom) {
+    pin(id, anchor, shown, custom, menu = false) {
       if (hold.on) return
       set(
-        target?.pinned === true && target.id === id
+        !menu && target?.pinned === true && target.id === id
           ? null
-          : { id, anchor, pinned: true, ...extra(shown, custom) },
+          : { id, anchor, pinned: true, ...(menu ? { menu } : {}), ...extra(shown, custom) },
       )
     },
     dismiss: () => set(null),

@@ -5,6 +5,7 @@
 //! head, and "Whenever ~ deals damage to a creature, if that creature was dealt excess damage this turn, that creature's
 //! controller sacrifices a noncreature, nonland permanent."
 
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::selectors::{Form, phrase, phrase_text};
@@ -225,7 +226,7 @@ pub(super) fn r403_excess_wordings(
             *intervening_if = None;
         }
         for text in written(&twin) {
-            if let Some((head, body)) = text.split_once(", ") {
+            if let Some((head, body)) = text.cut_once(", ") {
                 more.push(format!("{head}{OPPONENT_EXCESS}, {body}"));
             }
         }

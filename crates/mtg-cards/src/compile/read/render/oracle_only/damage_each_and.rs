@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that join the damage to two groups of the same source and amount.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -29,11 +30,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "S deals X damage to A. Then S deals X damage to B." as "S deals X damage to A and B", when A and B are groups.
 fn joined(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" damage to ")?;
+    let (head, tail) = text.cut_once(" damage to ")?;
     let (first, rest) = tail
-        .split_once(". Then ~ deals ")
-        .or_else(|| tail.split_once(". ~ deals "))?;
-    let (amount, second) = rest.split_once(" damage to ")?;
+        .cut_once(". Then ~ deals ")
+        .or_else(|| tail.cut_once(". ~ deals "))?;
+    let (amount, second) = rest.cut_once(" damage to ")?;
     let deals = head.rsplit_once("deals ")?.1;
     (deals == amount && first.starts_with("each ") && second.starts_with("each "))
         .then(|| format!("{head} damage to {first} and {second}"))

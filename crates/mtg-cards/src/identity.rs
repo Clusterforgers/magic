@@ -6,6 +6,7 @@
 //! text of the clauses it leaves to the table, reminder text excluded), and the mana ability a basic land type gives.
 //! The identity of a card with several faces is that of all its faces.
 
+use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use mtg_core::card::{CardType, Supertype};
@@ -326,6 +327,21 @@ fn color_of(mana: ManaType) -> Option<Color> {
 static TWO_PAIRS: LazyLock<Option<Value>> =
     LazyLock::new(|| serde_json::to_value(crate::effect::Produce::two_pairs_of_colors()).ok());
 
+/// Whether a condition asks for a number of mana "of the same color", which prints no mana symbol: the five colors one
+/// beside the other, each asked about the mana spent.
+fn of_the_same_color(value: &Value) -> bool {
+    let Some(ways) = value.get("Any").and_then(Value::as_array) else {
+        return false;
+    };
+    let mut asked = BTreeSet::new();
+    ways.len() == 5
+        && ways.iter().all(|way| {
+            way.pointer("/Compare/left/ManaSpent/of")
+                .and_then(Value::as_str)
+                .is_some_and(|color| color != "Colorless" && asked.insert(color))
+        })
+}
+
 /// Adds the colors of the mana symbols in the strings of an ability's serialized form, and of the mana an effect
 /// names by type (`Fixed`, `OneOf`, `OneOfLists`, `OrChosenColor`), a tap gives instead (`ManaProduced`), a rule asks
 /// about or counts (`ManaSpent`,
@@ -336,7 +352,7 @@ fn scan(value: &Value, set: &mut ColorSet) {
         Value::Array(items) => items.iter().for_each(|item| scan(item, set)),
         Value::Object(fields) => {
             // "Two mana of any one color and two mana of any other color" prints no mana symbol.
-            if TWO_PAIRS.as_ref().is_some_and(|any| any == value) {
+            if TWO_PAIRS.as_ref().is_some_and(|any| any == value) || of_the_same_color(value) {
                 return;
             }
             for (key, inner) in fields {
@@ -453,6 +469,20 @@ mod tests {
         serde_json::from_str(json).unwrap()
     }
 
+    /// A trigger that asks whether three mana of one of the colors was spent.
+    fn asked_of(colors: &[&str]) -> Ability {
+        let ways: Vec<Value> = colors
+            .iter()
+            .map(|color| serde_json::json!({ "Compare": { "left": { "ManaSpent": { "of": color } }, "op": "Ge", "right": 3 } }))
+            .collect();
+        serde_json::from_value(serde_json::json!({ "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "if": { "Any": ways },
+            "effects": [{ "Draw": {} }]
+        } }))
+        .unwrap()
+    }
+
     fn colors(letters: &str) -> ColorSet {
         letters
             .chars()
@@ -497,6 +527,8 @@ mod tests {
     #[case::any_color_adds_none(costing("{1}").with_rules(rules(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#)), "")]
     #[case::mana_spent_to_cast(costing("{1}").with_rules(rules(r#"{"Triggered":{"when":{"ZoneChange":{"to":"Battlefield","what":["This"]}},"effects":[{"If":{"condition":{"Not":{"ManaSpent":"Green"}},"then":[{"Sacrifice":{"filter":["This"]}}]}}]}}"#)), "G")]
     #[case::mana_spent_counted(costing("{1}").with_rules(rules(r#"{"Spell":{"effects":[{"Draw":{"count":{"ManaSpent":{"of":"Red"}}}}]}}"#)), "R")]
+    #[case::three_mana_of_the_same_color(costing("{3}").with_rules(asked_of(&["White", "Blue", "Black", "Red", "Green"])), "")]
+    #[case::mana_of_some_colors(costing("{3}").with_rules(asked_of(&["White", "Blue"])), "WU")]
     #[case::mana_spent_on_the_trigger_counted(costing("{1}").with_rules(rules(r#"{"Spell":{"effects":[{"Draw":{"count":{"R119SpentOnTriggering":["Black","Red"]}}}]}}"#)), "BR")]
     #[case::a_tap_gives_another_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"OnlyType":"Red"}}}}}"#)), "R")]
     #[case::a_tap_gives_one_mana_of_a_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"One":"Black"}}}}}"#)), "B")]

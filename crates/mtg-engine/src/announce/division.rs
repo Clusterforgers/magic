@@ -84,7 +84,7 @@ pub(super) fn offered(
     spec: &TargetSpec,
     options: &TargetOptions,
 ) -> Option<Box<SharedAmount>> {
-    let total = total_of(ctx, choices, spec.divide.as_ref()?)?;
+    let total = amount(ctx, choices, spec)?;
     if total == 0 || total < options.min {
         return None;
     }
@@ -117,6 +117,11 @@ fn least_lethal(ctx: &Ctx<'_>, target: &Target, deathtouch: bool, total: u32) ->
 fn damages(ctx: &Ctx<'_>, counts: impl Fn(&Effect) -> bool) -> bool {
     ctx.ability
         .is_some_and(|ability| ability.effects().iter().any(counts))
+}
+
+/// The amount the targets of `spec` divide, worked out as `total_of` does; `None` when it divides nothing.
+pub(super) fn amount(ctx: &Ctx<'_>, choices: &Choices, spec: &TargetSpec) -> Option<u32> {
+    total_of(ctx, choices, spec.divide.as_ref()?)
 }
 
 /// The amount to divide, worked out with what has been announced so far (X may be part of it).

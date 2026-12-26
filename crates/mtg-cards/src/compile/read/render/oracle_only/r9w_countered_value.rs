@@ -3,6 +3,7 @@
 //! the target, remembers its mana value and reads the number back; the ability is written with the mana value of the
 //! target in place of the number read back, and "its mana value" is said "that spell's mana value".
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{parts, with_effects};
@@ -73,7 +74,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     for text in with_effects(&value, &steps) {
         if text.matches("its mana value").count() == 1 {
-            texts.push(text.replacen("its mana value", "that spell's mana value", 1));
+            texts.push(text.swap_once("its mana value", "that spell's mana value"));
         }
     }
 }

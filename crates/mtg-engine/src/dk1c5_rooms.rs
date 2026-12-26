@@ -223,6 +223,7 @@ pub(crate) fn dk1c5_unlockable(
                 name: face.name.clone(),
                 cost: Some(cost),
                 land: false,
+                prepared: false,
             })
         })
         .collect()

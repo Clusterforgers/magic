@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that join the two steps after "If you do" by "and".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -19,8 +20,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The text with ", then" between the two steps after "If you do" as " and".
 fn joined(text: &str) -> Option<String> {
-    let at = text.find(". If you do, ")?;
+    let at = text.place_of(". If you do, ")?;
     let (head, steps) = text.split_at(at);
-    let (first, second) = steps.split_once(", then ")?;
+    let (first, second) = steps.cut_once(", then ")?;
     Some(format!("{head}{first} and {second}"))
 }

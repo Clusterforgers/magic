@@ -3,11 +3,13 @@
 //! A restricted mana stays in the pool with what it allows until the pool empties. A payment may use it only for a
 //! spell or an ability its restriction allows, and a source whose mana is restricted is a source of such a payment only.
 
+use std::borrow::Cow;
+
 use mtg_cards::modify::SpendAs;
 use mtg_cards::spend::{ManaLasts, SpecialAction, SpendOn, SpendTraits};
 use mtg_core::card::Subtype;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_core::mana::ManaType;
+use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 use serde::{Deserialize, Serialize};
 
 use crate::characteristics::characteristics;
@@ -58,6 +60,10 @@ pub struct Spend {
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub has_x: bool,
+    /// The cost paid has {C} in it; read off the cost as it is paid ([`Spend::paying`]).
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub has_colorless: bool,
     /// Which mana pays each colored symbol and `{C}` when a rule lets mana be spent as though it were another type
     /// (`r111_spend_as`); each pays its own type when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -153,6 +159,7 @@ impl Spend {
             kind: SpendKind::Spell,
             traits,
             has_x,
+            has_colorless: false,
             r111_pays: en1_spell_pays(state, spell, caster),
             r112_way: None,
             r112_x_one_each: 0,
@@ -210,6 +217,7 @@ impl Spend {
             kind: SpendKind::Ability,
             traits,
             has_x,
+            has_colorless: false,
             r111_pays: state.object(source).and_then(|object| {
                 crate::r111_spend_as::r112_pays_for(
                     state,
@@ -237,6 +245,17 @@ impl Spend {
         self
     }
 
+    /// The payment as one of `cost`: it says whether the cost contains {C}.
+    pub fn paying(&self, cost: &ManaCost) -> Cow<'_, Spend> {
+        if self.has_colorless || !cost.symbols().contains(&ManaSymbol::Colorless) {
+            return Cow::Borrowed(self);
+        }
+        Cow::Owned(Spend {
+            has_colorless: true,
+            ..self.clone()
+        })
+    }
+
     /// Whether mana restricted to `only` may be spent on this; mana with no restriction, or with a rider alone, may be
     /// spent on anything.
     pub fn allows(&self, only: &[SpendOn]) -> bool {
@@ -249,6 +268,7 @@ impl Spend {
                     self.kind == SpendKind::Ability && filter.holds(&self.traits)
                 }
                 SpendOn::CostWithX => self.kind != SpendKind::Other && self.has_x,
+                SpendOn::CostWithColorless => self.has_colorless,
                 // A special action is paid as a cost that is neither a spell's nor an ability's.
                 SpendOn::OtherCosts => matches!(
                     self.kind,

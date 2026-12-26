@@ -136,6 +136,7 @@ export const SeatTile = memo(function SeatTile({
   const low = libraryLevel(counts.library) !== 'plain'
   // Two ways to lose are both worth more than the name of one commander, which the list of the pod says.
   const manyDeaths = threats.length > 1 || low || poison?.level === 'warn' || poison?.level === 'danger'
+  const deaths = threats.length + (poison?.level === 'danger' ? 1 : 0)
   const harmful = <PlayerCounterChips owner={name} player={player} density="tile" harmful />
   return (
     <button
@@ -284,7 +285,12 @@ export const SeatTile = memo(function SeatTile({
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}
               <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
-              <UntappedSources seat={seat} className="shrink-0 flex-nowrap" total />
+              <UntappedSources
+                seat={seat}
+                className="shrink-0 flex-nowrap"
+                total
+                bare={deaths > 1 || (deaths === 1 && 'narrow')}
+              />
               {zones.filter((one) => !['hand', 'library', 'graveyard'].includes(one)).map(zone)}
               <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
               {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}

@@ -1,6 +1,7 @@
 //! A group of cards named by several subtypes that a static ability gives something: the cards say "Merfolk and Druid cards
 //! in your graveyard have retrace" where the writer says "Merfolk or Druid cards".
 
+use crate::seek::Seek as _;
 use mtg_core::card::Subtype;
 
 use crate::ability::Ability;
@@ -45,7 +46,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let found: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(&or))
-            .map(|text| text.replace(&or, &and))
+            .map(|text| text.swap_all(&or, &and))
             .collect();
         texts.extend(found);
     }

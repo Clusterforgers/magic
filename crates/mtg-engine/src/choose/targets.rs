@@ -1,6 +1,8 @@
 //! `ChooseTargets`: who and what a target specification may name, the decision that picks them, and the
 //! recheck on resolution that uses the same rule (CR 115, 608.2b).
 
+use std::borrow::Cow;
+
 use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable,
 };
@@ -21,18 +23,10 @@ use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
 
-/// [`options_for`] before X is chosen: a comparison with X is left out of the specification, since some X may allow
-/// what the rest of it allows. The announcement asks the real question once X is known.
-pub(crate) fn options_before_x(
-    state: &GameState,
-    source: ObjectId,
-    controller: PlayerId,
-    index: usize,
-    spec: &TargetSpec,
-    cause: Option<&Cause>,
-    by: Option<AbilityKind>,
-) -> Option<TargetOptions> {
-    let relaxed = TargetSpec {
+/// `spec` before X is chosen, without what depends on it: a comparison with X is left out, since some X may allow what
+/// the rest of it allows. The announcement asks the real question once X is known.
+fn before_x(spec: &TargetSpec) -> TargetSpec {
+    TargetSpec {
         what: without_x(&spec.what),
         // An exact count of X is not known yet: some X has as many targets as it asks.
         bounds: if reads_x_count(spec) {
@@ -41,22 +35,90 @@ pub(crate) fn options_before_x(
             spec.bounds.clone()
         },
         ..spec.clone()
+    }
+}
+
+/// The most choices of earlier targets [`unmet_in_turn`] tries before it takes the specifications for met.
+const TRIED: usize = 64;
+
+/// The first of `specs` that no choice of the targets before it can meet, `x` being the X announced, if it is (CR 601.2c):
+/// one with too few legal targets, or one that asks for another target, or one that shares something with an earlier
+/// target, where none is left ("target creature onto another target creature" with one creature to target).
+pub(crate) fn unmet_in_turn(
+    state: &GameState,
+    source: ObjectId,
+    controller: PlayerId,
+    specs: &[TargetSpec],
+    cause: Option<&Cause>,
+    x: Option<u32>,
+    by: Option<AbilityKind>,
+) -> Option<usize> {
+    let relaxed: Vec<TargetSpec>;
+    let specs = if x.is_some() {
+        specs
+    } else {
+        relaxed = specs.iter().map(before_x).collect();
+        &relaxed
     };
-    options_for(
-        state,
-        source,
-        controller,
-        index,
-        &relaxed,
-        true,
-        cause,
-        None,
-        None,
-        &[],
-        None,
-        None,
-        by,
-    )
+    let options = |index: usize, earlier: Option<&[Vec<Target>]>| {
+        let spec = specs.get(index)?;
+        options_for(
+            state,
+            source,
+            controller,
+            index,
+            spec,
+            false,
+            cause,
+            x,
+            None,
+            &[],
+            None,
+            earlier,
+            by,
+        )
+    };
+    if let Some(alone) = (0..specs.len()).find(|index| options(*index, None).is_none()) {
+        return Some(alone);
+    }
+    let last = specs
+        .iter()
+        .rposition(|spec| without_earlier_reads(&spec.what) != spec.what)?;
+    // Each choice of the targets so far, the next specification asked with it.
+    let mut open: Vec<Vec<Vec<Target>>> = vec![Vec::new()];
+    let mut furthest = 0;
+    for _ in 0..TRIED {
+        let Some(taken) = open.pop() else {
+            return Some(furthest);
+        };
+        let at = taken.len();
+        if at > last {
+            return None;
+        }
+        furthest = furthest.max(at);
+        let Some(asked) = options(at, Some(&taken)) else {
+            continue;
+        };
+        let fewest = usize::try_from(asked.min).unwrap_or(usize::MAX);
+        let next = |chosen: Vec<Target>| {
+            let mut more = taken.clone();
+            more.push(chosen);
+            more
+        };
+        match fewest {
+            // The rest is asked with one target too, in case it is about that target.
+            0 | 1 => {
+                let one = asked.legal.iter().rev().map(|target| next(vec![*target]));
+                open.extend(one);
+                if fewest == 0 {
+                    open.push(next(Vec::new()));
+                }
+            }
+            // Which of many sets leaves enough is not looked for.
+            _ => return None,
+        }
+    }
+    None
 }
 
 /// The kind of ability that targets with `rules` (hexproof from activated and triggered abilities, CR 702.11d); `None`
@@ -90,24 +152,7 @@ pub(crate) fn targets_met(
     x: Option<u32>,
     by: Option<AbilityKind>,
 ) -> bool {
-    specs.iter().enumerate().all(|(index, spec)| {
-        options_for(
-            state,
-            source,
-            controller,
-            index,
-            spec,
-            false,
-            cause,
-            x,
-            None,
-            &[],
-            None,
-            None,
-            by,
-        )
-        .is_some()
-    })
+    unmet_in_turn(state, source, controller, specs, cause, x, by).is_none()
 }
 
 /// `what` without the comparisons against X among its predicates.
@@ -320,7 +365,7 @@ fn candidates(scope: &Scope<'_>, what: &Targetable) -> Result<Vec<Target>, Resol
             })
             .collect(),
         // The players the reference names now, in seat order: those still in the game.
-        Targetable::PlayerAmong(among) => {
+        Targetable::PlayerAmong(among) | Targetable::Clread23AsChosen(among) => {
             let named = scope.refs(among)?;
             players().filter(|t| named.contains(t)).collect()
         }
@@ -379,6 +424,18 @@ pub fn legal_targets(
     controller: PlayerId,
 ) -> Vec<Target> {
     legal_for(state, spec, source, controller, None, None, None, &[], None)
+}
+
+/// What a target of the specification is rechecked against on resolution (CR 608.2b): the specification itself, or any
+/// player where the choice alone asked for more (`Targetable::Clread23AsChosen`).
+pub(crate) fn clread23_rechecked(spec: &TargetSpec) -> Cow<'_, TargetSpec> {
+    match &spec.what {
+        Targetable::Clread23AsChosen(_) => Cow::Owned(TargetSpec {
+            what: Targetable::Player,
+            ..spec.clone()
+        }),
+        _ => Cow::Borrowed(spec),
+    }
 }
 
 /// [`legal_targets`] for an ability that triggered: what it triggered on is what "that player" in the specification

@@ -5,6 +5,7 @@
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// The verbs replaced, each with its convert wording.
 const VERBS: [(&str, &str); 4] = [
@@ -35,7 +36,7 @@ pub(super) fn r5505_convert_wordings(ability: &Ability, texts: &mut Vec<String>)
         })
         .flat_map(|text| {
             // "Put a +1/+1 counter on ~. Convert it." is printed as one sentence: "... on ~ and convert it."
-            let joined = text.replacen(". Convert it.", " and convert it.", 1);
+            let joined = text.swap_once(". Convert it.", " and convert it.");
             [Some(joined).filter(|joined| *joined != text), Some(text)]
         })
         .flatten()

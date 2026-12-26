@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -55,7 +56,7 @@ fn r409_until_your_next_turn(ability: &Ability, texts: &mut Vec<String>) {
         crate::compile::written_variants(&twin)
             .into_iter()
             .filter(|text| text.matches("Whenever ").count() == 1)
-            .map(|text| text.replacen("Whenever ", "Until your next turn, whenever ", 1)),
+            .map(|text| text.swap_once("Whenever ", "Until your next turn, whenever ")),
     );
     texts.extend(found);
 }
@@ -93,8 +94,8 @@ fn r409_loyalty_twice_this_turn(ability: &Ability, texts: &mut Vec<String>) {
                 return None;
             }
             Some(
-                text.replacen("Draw a card", &capital, 1)
-                    .replacen("draw a card", R409_TWICE, 1),
+                text.swap_once("Draw a card", &capital)
+                    .swap_once("draw a card", R409_TWICE),
             )
         })
         .collect();
@@ -120,7 +121,7 @@ fn r409_source_controller(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let Ok(mut value) =
-        serde_json::from_str::<Value>(&text.replace(&dealer.to_string(), r#"{"Target":0}"#))
+        serde_json::from_str::<Value>(&text.swap_all(&dealer.to_string(), r#"{"Target":0}"#))
     else {
         return;
     };
@@ -135,7 +136,7 @@ fn r409_source_controller(ability: &Ability, texts: &mut Vec<String>) {
             .into_iter()
             .filter(|text| text.starts_with("Whenever a source deals damage to ~, "))
             .filter(|text| text.matches("target opponent").count() == 1)
-            .map(|text| text.replacen("target opponent", "that source's controller", 1)),
+            .map(|text| text.swap_once("target opponent", "that source's controller")),
     );
     texts.extend(found);
 }
@@ -193,7 +194,7 @@ fn r409_equipment_attached(ability: &Ability, texts: &mut Vec<String>) {
         crate::compile::written_variants(&twin)
             .into_iter()
             .filter(|text| text.matches(&twin_words).count() == 1)
-            .map(|text| text.replacen(&twin_words, &words, 1)),
+            .map(|text| text.swap_once(&twin_words, &words)),
     );
     texts.extend(found);
 }

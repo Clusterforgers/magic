@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger whose creature explores.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -13,7 +14,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     )
     .iter()
     .filter(|text| text.contains(", ~ explores."))
-    .map(|text| text.replacen(", ~ explores.", ", it explores.", 1))
+    .map(|text| text.swap_once(", ~ explores.", ", it explores."))
     .collect();
     texts.extend(said);
 }

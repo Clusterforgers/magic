@@ -198,6 +198,7 @@ describe('following the decisions', () => {
     const store = createMarksStore()
     const open = vi.spyOn(store, 'open')
     const stop = followDecisions(store, table.store)
+    open.mockClear()
     act(() => table.store.setState({ pending: { id: 7, decision: decisionFor('Priority') } }))
     expect(store.markOf(land.id)).toBe('dimmed')
     act(() => table.store.setState({ pending: { id: 8, decision: decisionFor('ChooseNumber') } }))
@@ -207,6 +208,20 @@ describe('following the decisions', () => {
     stop()
     act(() => table.store.setState({ pending: { id: 9, decision: decisionFor('Priority') } }))
     expect(open).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([
+    ['marks the cards of a question it finds open', false, 1, 'dimmed'],
+    ['leaves a prompt that was there first its marks', true, 0, 'legal'],
+  ] as const)('%s', (_what, taken, opened, mark) => {
+    const table = renderTable({ fixture, ui: <></> })
+    act(() => table.store.setState({ pending: { id: 7, decision: decisionFor('Priority') } }))
+    const store = createMarksStore()
+    if (taken) store.publish(marks([land.id, 'legal']), vi.fn(), false)
+    const open = vi.spyOn(store, 'open')
+    followDecisions(store, table.store)()
+    expect(open).toHaveBeenCalledTimes(opened)
+    expect(store.markOf(land.id)).toBe(mark)
   })
 
   it('lets a prompt that leaves take away only the marks and notes it wrote', () => {

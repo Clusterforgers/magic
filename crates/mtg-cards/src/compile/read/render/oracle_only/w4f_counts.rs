@@ -4,6 +4,7 @@
 //! was destroyed this way", "Add {B} or {G} for each permanent destroyed this way."
 
 use crate::compile::read::distinct::once;
+use crate::seek::Seek as _;
 
 /// The tokens a count creates, as the renderers word them.
 const W4F_NUMBER: &str = "reate a number of ";
@@ -36,7 +37,7 @@ fn w4f_tokens_for_each(text: &str) -> Vec<String> {
     };
     let (lead, verb) = (&text[..at - 1], &text[at - 1..at]);
     let rest = &text[at + W4F_NUMBER.len()..];
-    let Some((made, counted)) = rest.split_once(" equal to the number of ") else {
+    let Some((made, counted)) = rest.cut_once(" equal to the number of ") else {
         return Vec::new();
     };
     let Some((counted, tail)) = counted.split_once(W4F_DESTROYED) else {
@@ -68,8 +69,8 @@ fn w4f_tokens_for_each(text: &str) -> Vec<String> {
 fn w4f_mana_for_each(text: &str) -> Option<String> {
     let at = text.find(W4F_COMBINATION)?;
     let rest = &text[at + W4F_COMBINATION.len()..];
-    let (colors, counted) = rest.split_once(", where X is the number of ")?;
-    let (first, second) = colors.split_once(" and/or ")?;
+    let (colors, counted) = rest.cut_once(", where X is the number of ")?;
+    let (first, second) = colors.cut_once(" and/or ")?;
     let end = counted.find('.').unwrap_or(counted.len());
     Some(format!(
         "{}{first} or {second} for each {}{}",

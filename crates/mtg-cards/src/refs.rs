@@ -92,7 +92,7 @@ pub enum Ref {
     Dealer,
     /// What the subject of the trigger event went against: the player, planeswalker or battle an attacker attacks, the
     /// player a player attacks, the attacker a creature blocks, the target of a spell that `SingleTarget` or
-    /// `R114TargetsOnlyOne` describes, as it was when the spell was cast; nobody for an event with no such thing.
+    /// `R114TargetsOnlyOne` describes, as it was when the spell was cast, the permanent an attachment entered attached to; nobody for an event with no such thing.
     Against,
     /// What the source is attached to ("enchanted creature", "equipped creature").
     Attached,
@@ -116,7 +116,8 @@ pub enum Ref {
     /// player"); nobody once they have left the game.
     R4700OtherChosen,
     /// The player whose spell or ability caused the event a `TriggerPattern::Caused` matched ("whenever an opponent puts one
-    /// or more counters on a creature they control, they put ..."): as the pattern is matched and as the trigger resolves.
+    /// or more counters on a creature they control, they put ..."): as the pattern is matched and as the trigger resolves. For a `ZoneChange` to the battlefield, the player who
+    /// put the permanent there ("whenever a player puts a Swamp onto the battlefield"), whoever controls it.
     R115Causer,
     /// The player in this seat (0 is the first): written by the engine as a resolution fixes "the chosen player" into a
     /// keyword it grants ("gain protection from the chosen player"), never by a card file.
@@ -961,6 +962,9 @@ pub enum Targetable {
     /// A player the reference names ("target opponent who lost life this turn": a `PlayersWhere`), worked out as the
     /// target is chosen and again on resolution (CR 608.2b).
     PlayerAmong(Ref),
+    /// A player the reference names as the target is chosen only ("target opponent who has more life than you do as you
+    /// activate this ability"): on resolution it is legal while it could be a target player at all.
+    Clread23AsChosen(Ref),
 }
 
 impl Targetable {

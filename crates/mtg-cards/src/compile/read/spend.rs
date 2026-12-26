@@ -1,5 +1,6 @@
 //! "Spend this mana only to cast creature spells.": what the mana a sentence adds may be spent on, one use per sentence.
 
+use crate::seek::Seek as _;
 use std::fmt::Write as _;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -429,7 +430,11 @@ pub(super) fn only(r: &mut Reader<'_>) -> Option<Vec<SpendOn>> {
         }
         r.need(LEAD)?;
         if r.words("on costs that contain") {
-            return (r.symbol()? == "X").then(|| vec![SpendOn::CostWithX]);
+            return match r.symbol()? {
+                "X" => Some(vec![SpendOn::CostWithX]),
+                "C" => Some(vec![SpendOn::CostWithColorless]),
+                _ => None,
+            };
         }
         r.need("to")?;
         if let Some(uses) = r6103_uses(r) {
@@ -663,7 +668,7 @@ pub(super) fn one_spell_text(filter: &SpendFilter) -> Option<String> {
     }
     let kind = kind_text(filter)?;
     // One spell "has" freerunning: "a spell that has freerunning".
-    let qualifier = qualifier_text(filter).replace(" with freerunning", " that has freerunning");
+    let qualifier = qualifier_text(filter).swap_all(" with freerunning", " that has freerunning");
     Some(format!(
         "{} {kind}spell{qualifier}",
         super::triggers::article(&kind),
@@ -671,6 +676,7 @@ pub(super) fn one_spell_text(filter: &SpendFilter) -> Option<String> {
 }
 
 /// The sentence the uses are written as, with its capital and no period; `None` for uses the readers do not write.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 pub(super) fn text(only: &[SpendOn]) -> Option<String> {
     if let Some(text) = super::t15d_spend::t15d_text(only) {
         return Some(text);
@@ -693,6 +699,7 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
         }
         [SpendOn::Enters(bonus)] => enters_text(bonus)?,
         [SpendOn::CostWithX] => "Spend this mana only on costs that contain {X}".to_owned(),
+        [SpendOn::CostWithColorless] => "Spend this mana only on costs that contain {C}".to_owned(),
         [SpendOn::CumulativeUpkeep] => {
             "Spend this mana only to pay cumulative upkeep costs".to_owned()
         }
@@ -738,6 +745,21 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
             format!(
                 "Spend this mana only to cast {kind}spells{CHOSEN_TYPE} or activate an ability of {} {kind}source{CHOSEN_TYPE}",
                 super::triggers::article(&kind)
+            )
+        }
+        // "Spend this mana only to cast a colorless spell, activate an ability of a colorless permanent, or pay a cost that
+        // contains {C}."
+        [
+            SpendOn::Spell(spell),
+            SpendOn::Ability(source),
+            SpendOn::CostWithColorless,
+        ] if spell.facts == [SpendFact::Colorless]
+            && source.facts == [SpendFact::Colorless, SpendFact::OnBattlefield]
+            && !unworded(spell) =>
+        {
+            format!(
+                "Spend this mana only to cast {}, activate an ability of a colorless permanent, or pay a cost that contains {{C}}",
+                one_spell_text(spell)?
             )
         }
         // "Spend this mana only to cast an Assassin spell or a spell that has freerunning, or to activate an ability of an
@@ -932,8 +954,8 @@ pub(super) fn battlefield(spell: &SpendFilter) -> SpendFilter {
 
 /// The wording with one spell in place of spells ("cast creature spells" is "cast a creature spell").
 pub(super) fn singular(text: &str) -> Option<String> {
-    let (head, nouns) = text.split_once("only to cast ")?;
-    let (nouns, tail) = nouns.split_once("spells")?;
+    let (head, nouns) = text.cut_once("only to cast ")?;
+    let (nouns, tail) = nouns.cut_once("spells")?;
     let article = super::triggers::article(nouns);
     Some(format!("{head}only to cast {article} {nouns}spell{tail}"))
 }
@@ -945,7 +967,7 @@ pub(super) fn singular(text: &str) -> Option<String> {
 pub(super) fn more(text: &str) -> Vec<String> {
     if text.contains("If that mana is spent on ") {
         return text
-            .split_once("If that mana")
+            .cut_once("If that mana")
             .map(|(head, _)| head)
             .map_or_else(Vec::new, |head| {
                 enters_forms(&text[head.len()..])
@@ -955,7 +977,7 @@ pub(super) fn more(text: &str) -> Vec<String> {
             });
     }
     // "cast an Equipment spell or activate an equip ability".
-    if let Some((head, tail)) = text.split_once(" or activate equip abilities") {
+    if let Some((head, tail)) = text.cut_once(" or activate equip abilities") {
         return singular(head)
             .map(|one| format!("{one} or activate an equip ability{tail}"))
             .into_iter()
@@ -975,13 +997,13 @@ pub(super) fn more(text: &str) -> Vec<String> {
 /// "cast a Knight spell or an Equipment spell" and "cast a Knight or Equipment spell" for "cast Knight spells or Equipment
 /// spells"; the short form only for two single-word kinds, where "or" cannot join a longer phrase.
 fn pair_forms(text: &str) -> Vec<String> {
-    let Some((head, nouns)) = text.split_once("only to cast ") else {
+    let Some((head, nouns)) = text.cut_once("only to cast ") else {
         return Vec::new();
     };
-    let Some((first, rest)) = nouns.split_once(" spells or ") else {
+    let Some((first, rest)) = nouns.cut_once(" spells or ") else {
         return Vec::new();
     };
-    let Some((second, tail)) = rest.split_once(" spells") else {
+    let Some((second, tail)) = rest.cut_once(" spells") else {
         return Vec::new();
     };
     let plain = |kind: &str| {
@@ -1012,26 +1034,26 @@ fn pair_forms(text: &str) -> Vec<String> {
 /// "cast instant and/or sorcery spells" for "cast instant or sorcery spells", "Vampire, Cleric, and/or Demon spells" for
 /// "Vampire, Cleric, or Demon spells".
 fn and_or(text: &str) -> Option<String> {
-    let (head, nouns) = text.split_once("only to cast ")?;
-    let (kinds, tail) = nouns.split_once(" spells")?;
+    let (head, nouns) = text.cut_once("only to cast ")?;
+    let (kinds, tail) = nouns.cut_once(" spells")?;
     (kinds.contains(" or ") && !kinds.contains("spell") && !kinds.starts_with("a ")).then(|| {
         format!(
             "{head}only to cast {} spells{tail}",
             kinds
-                .replace(", or ", ", and/or ")
-                .replace(" or ", " and/or ")
+                .swap_all(", or ", ", and/or ")
+                .swap_all(" or ", " and/or ")
         )
     })
 }
 
 /// The ways the abilities of the kind of the spells are worded after the spells.
 fn abilities(text: &str) -> Vec<String> {
-    let Some((head, rest)) = text.split_once(" or activate abilities of ") else {
+    let Some((head, rest)) = text.cut_once(" or activate abilities of ") else {
         return Vec::new();
     };
     let (plurals, tail) = rest.find('.').map_or((rest, ""), |at| rest.split_at(at));
     // The kind in the singular, from the spells: "a Time Lord or Alien spell" or "Time Lord or Alien spells".
-    let Some((_, spells)) = head.split_once("only to cast ") else {
+    let Some((_, spells)) = head.cut_once("only to cast ") else {
         return Vec::new();
     };
     let kind = spells

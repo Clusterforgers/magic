@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { MulliganStatus } from '@/protocol/generated'
@@ -5,7 +6,7 @@ import { useSeatNamer } from './names'
 import { TeamConsult } from './TeamConsult'
 import { consultable, declaresAfter } from './consult'
 import { teamLabel } from '@/lib/teams'
-import { useOpeningInOverlay, useOverlayRoom } from './prompt/choiceOverlay'
+import { OverlayPlaceContext, useOpeningInOverlay } from './prompt/choiceOverlay'
 import { describeOpening } from './turnText'
 
 /** How a status groups for the eye: still choosing, done, or going again. */
@@ -28,7 +29,7 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
   const players = usePlay((state) => state.view?.players)
   const view = usePlay((state) => state.view)
   const me = usePlay((state) => state.seat)
-  const phone = useOverlayRoom().phone
+  const phone = useContext(OverlayPlaceContext).phone
   const advise = usePlay((state) => consultable(state).length > 0) && !phone
   // The floating decision carries the list itself; the strip leaves it out while that is open.
   const carried = useOpeningInOverlay()

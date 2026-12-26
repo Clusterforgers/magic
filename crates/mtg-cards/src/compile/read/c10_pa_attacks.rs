@@ -3,6 +3,7 @@
 use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::refs::{Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Who the creature attacks after "attacks": "enchanted player", "the monarch", "one of your opponents", or "you or a
@@ -39,6 +40,6 @@ pub(super) fn c10_pa_wordings(ability: &Ability, texts: &[String]) -> Vec<String
     texts
         .iter()
         .filter(|text| text.contains("that permanent's controller"))
-        .map(|text| text.replace("that permanent's controller", "that creature's controller"))
+        .map(|text| text.swap_all("that permanent's controller", "that creature's controller"))
         .collect()
 }

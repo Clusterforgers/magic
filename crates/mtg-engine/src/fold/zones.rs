@@ -180,6 +180,7 @@ pub(super) fn move_object(
     if from.is_permanent_zone() {
         merged = crate::merged::taken(&mut object.permanent);
         object.permanent = None;
+        state.combat.clread24_part(id);
         state.combat.remove_object(id);
         // Creatures attacking a planeswalker that leaves go on attacking nothing (CR 506.4c).
         state.combat.permanent_left(id);

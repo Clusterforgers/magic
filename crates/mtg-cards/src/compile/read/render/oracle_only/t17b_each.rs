@@ -6,6 +6,7 @@ use super::super::variants;
 use super::w4b_stand::json;
 use crate::ability::Ability;
 use crate::refs::TargetSpec;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 /// The verbs a change of the targets opens with.
@@ -28,7 +29,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             for verb in VERBS {
                 let from = format!("{subject} {verb} ");
                 if text.contains(&from) {
-                    texts.push(text.replacen(&from, &format!("{with_each} {verb} "), 1));
+                    texts.push(text.swap_once(&from, &format!("{with_each} {verb} ")));
                 }
             }
         }

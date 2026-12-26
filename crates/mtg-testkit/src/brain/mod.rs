@@ -23,6 +23,7 @@ pub mod needs;
 pub mod priority;
 mod race;
 pub mod reading;
+pub mod rules;
 pub mod satchel;
 mod searches;
 pub mod seen;
@@ -117,6 +118,8 @@ fn stream(seat: PlayerId) -> u64 {
 #[derive(Debug, Clone)]
 pub struct EasyBrain {
     random: RandomBot,
+    /// Where the seat's triggers were aimed this turn.
+    again: crate::loop_answer::Again,
 }
 
 impl EasyBrain {
@@ -124,6 +127,7 @@ impl EasyBrain {
     pub fn new(seed: u64, seat: PlayerId) -> EasyBrain {
         EasyBrain {
             random: RandomBot::new(seed, stream(seat)),
+            again: crate::loop_answer::Again::default(),
         }
     }
 }
@@ -135,11 +139,18 @@ impl SeatBrain for EasyBrain {
         {
             return Answer::Priority(PriorityAction::PlayLand(*land));
         }
-        match table.and_then(|engine| aim::narrowed(engine, decision)) {
+        if let Some(answer) = table.and_then(|engine| self.again.elsewhere(engine, decision)) {
+            return answer;
+        }
+        let answer = match table.and_then(|engine| aim::narrowed(engine, decision)) {
             Some(aim::Narrowed::Answer(answer)) => answer,
             Some(aim::Narrowed::Decision(decision)) => self.random.choose(&decision),
             None => self.random.choose(decision),
+        };
+        if let Some(engine) = table {
+            self.again.note(engine, decision, &answer);
         }
+        answer
     }
 }
 
@@ -288,6 +299,7 @@ impl HeuristicBot {
         if pending
             && let Some(no) = crate::loop_answer::declined(engine, decision)
                 .or_else(|| self.again.declined(engine, decision))
+                .or_else(|| self.again.elsewhere(engine, decision))
         {
             return no;
         }
@@ -562,9 +574,7 @@ impl HeuristicBot {
             }
             // What a permanent does over many turns shows in no rollout: one that has no reason to wait is cast.
             (Answer::Priority(PriorityAction::Pass), Answer::Priority(play))
-                if follows(Rule::Late)
-                    && (priority::last_chance(&seen, window, play)
-                        || searches::now(&seen, window, play)) =>
+                if follows(Rule::Late) && priority::its_moment(&seen, window, play) =>
             {
                 prior.clone()
             }
@@ -707,6 +717,9 @@ impl SeatBrain for HeuristicBot {
             Some(engine) => self.answer(decision, engine),
             None => self.random.choose(decision),
         };
+        if let Some(engine) = table {
+            self.again.note(engine, decision, &answer);
+        }
         self.payable(decision, answer, table)
     }
 }

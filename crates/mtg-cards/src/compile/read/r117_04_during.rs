@@ -5,6 +5,7 @@
 use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Condition;
 
@@ -54,7 +55,7 @@ pub(super) fn r117_04_during_wordings(ability: &Ability, texts: &mut Vec<String>
         texts
             .iter()
             .filter(|text| text.contains(&from))
-            .map(|text| text.replacen(&from, &to, 1)),
+            .map(|text| text.swap_once(&from, &to)),
     );
     texts.extend(found);
 }

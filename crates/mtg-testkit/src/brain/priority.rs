@@ -2,7 +2,10 @@
 //! beats passing, in the windows where acting pays.
 
 use mtg_cards::ability::{Ability, LoyaltyCost};
+use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
+use mtg_cards::refs::{Pred, Ref};
+use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::Engine;
 use mtg_engine::abilities::{AbilityRef, AbilitySource};
@@ -13,6 +16,7 @@ use mtg_engine::zones::Zone;
 use super::aim;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
+use super::rules;
 use super::searches;
 use super::seen::Seen;
 use super::sim::{Horizon, Search};
@@ -137,28 +141,40 @@ fn wipes_own(seen: &Seen<'_>, id: ObjectId) -> bool {
     ours > theirs && super::combat::crack_back(seen, &Vec::new()) < seen.life(seen.seat())
 }
 
-/// Words of a sweeper that spares a side, a kind or what its caster picks.
-const SPARES: [&str; 6] = [
-    "ControlledBy",
-    "Opponent",
-    "Modal",
-    "Subtype",
-    "Color",
-    "Keyword",
-];
-
 /// Whether `rule` is a spell without a target that destroys, exiles or burns creatures of every kind and side.
 fn sweeps_all(rule: &Ability) -> bool {
     let Ability::Spell { targets, .. } = rule else {
         return false;
     };
-    let text = format!("{:?}", rule.effects());
-    let hits = ["Destroy {", "Exile {", "DealDamage"];
     targets.is_empty()
-        && text.contains("Type(Creature)")
-        && text.contains("Each")
-        && hits.iter().any(|word| text.contains(word))
-        && !SPARES.iter().any(|word| text.contains(word))
+        && !rules::any(rule.effects(), &|effect| {
+            matches!(effect, Effect::Modal { .. })
+        })
+        && rules::any(rule.effects(), &|effect| match rules::removed(effect) {
+            Some(Ref::Each(hit)) => {
+                rules::asks(hit, &|pred| *pred == Pred::Type(CardType::Creature))
+                    && !rules::names(hit, &spares)
+            }
+            _ => false,
+        })
+}
+
+/// Whether `pred` leaves a side or a kind of creature alone.
+fn spares(pred: &Pred) -> bool {
+    matches!(
+        pred,
+        Pred::ControlledBy(_)
+            | Pred::Subtype(_)
+            | Pred::SharesSubtype(_)
+            | Pred::SharesCreatureTypeWithEach(_)
+            | Pred::SharesColor(_)
+            | Pred::Color(_)
+            | Pred::Colorless
+            | Pred::ChosenColor
+            | Pred::ChosenSubtype
+            | Pred::HasKeyword(_)
+            | Pred::HasKeywordNamed(_)
+    )
 }
 
 /// The land to play: the one after which the seat can cast the most of its hand (by mana value), the first on a tie.
@@ -290,9 +306,7 @@ pub fn plan_priority(
         judge_plays(search, engine, &seen, window, &plays, horizon, follow_ups);
     // What a permanent does over many turns shows in no look at the next one: it is judged by the table it makes.
     let late: Vec<PriorityAction> = if follows(Rule::Late) && horizon == Horizon::NextTurn {
-        let last = |play: &&PriorityAction| {
-            last_chance(&seen, window, play) || searches::now(&seen, window, play)
-        };
+        let last = |play: &&PriorityAction| its_moment(&seen, window, play);
         plays.iter().filter(last).cloned().collect()
     } else {
         Vec::new()
@@ -451,11 +465,12 @@ fn cashed_in(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
         return 0.0;
     };
     let spends = |rule: &Ability| {
-        let effects = format!("{:?}", rule.effects());
-        matches!(rule, Ability::Activated { cost, .. } if format!("{cost:?}").contains("SacrificeSelf"))
-            && (effects.contains("Search {") || effects.contains("Draw {"))
+        rules::gives_itself_up(rule)
+            && rules::any(rule.effects(), &|effect| {
+                rules::searches(effect) || rules::draws(effect)
+            })
     };
-    let mut rules = card.rules.iter();
+    let mut held = card.rules.iter();
     let bodies = seen.bodies();
     let own = |other: &&super::seen::Body| {
         other.controller == seen.seat() && (other.is_land() || other.makes_mana)
@@ -465,7 +480,7 @@ fn cashed_in(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
         .rules
         .get(ability.ability)
         .is_some_and(|rule| spends(rule))
-        && rules.all(|rule| spends(rule) || rule.is_mana_ability());
+        && held.all(|rule| spends(rule) || rule.is_mana_ability());
     if idle && !body.is_creature() && !body.is_land() && (plenty || !body.makes_mana) {
         super::eval::permanent_value(&body)
     } else {
@@ -524,6 +539,11 @@ fn small_x(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
 
 /// What each step of X below [`FAIR_X`] costs.
 const SHORT_X: f64 = 3.0;
+
+/// Whether `play` gains nothing by waiting past this window: a permanent, or a search for a land.
+pub(super) fn its_moment(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
+    last_chance(seen, window, play) || searches::now(seen, window, play)
+}
 
 /// What a card in the hand is worth to the evaluation, and a little for what it reads in a permanent wrongly.
 const CARD: f64 = 2.5;

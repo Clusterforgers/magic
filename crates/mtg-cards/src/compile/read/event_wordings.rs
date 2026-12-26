@@ -5,6 +5,7 @@
 
 use super::pronouns::CONTROLLER_VERBS;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The words of a trigger that name a player other than the controller.
 const OTHER_PLAYERS: [&str; 6] = [
@@ -37,7 +38,7 @@ fn you_after_another_player(texts: &[String]) -> Vec<String> {
         .filter_map(|text| {
             let at = CONTROLLER_VERBS
                 .iter()
-                .filter_map(|verb| text.find(&format!(", {verb}")))
+                .filter_map(|verb| text.place_of(&format!(", {verb}")))
                 .min()?;
             let (head, tail) = text.split_at(at + 2);
             OTHER_PLAYERS
@@ -53,7 +54,7 @@ fn that_creature(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| text.contains(", it deals "))
-        .map(|text| text.replacen(", it deals ", ", that creature deals ", 1))
+        .map(|text| text.swap_once(", it deals ", ", that creature deals "))
         .collect()
 }
 

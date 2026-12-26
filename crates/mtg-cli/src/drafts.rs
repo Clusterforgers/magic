@@ -4,11 +4,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::panic::resume_unwind;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use mtg_cards::card::Card;
 use mtg_cards::compile::compile;
+pub use mtg_cards::cores::par_map;
 use mtg_cards::load::{Library, LoadError};
 use mtg_cards::proposal::partial::{LedgerLine, PartialProof};
 use mtg_cards::support::{Support, drifted_support, read_hash, support, written_read_hash};
@@ -205,12 +204,10 @@ pub fn misfits(
 /// [`misfits`] for drafts that may carry a proof: a partial draft loads when its proof backs its by-hand lines.
 pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Vec<Option<Misfit>> {
     // Whether a draft loads reads its structure and its proof, never what it reads back as, so the rows skip the
-    // read-back and are checked one at a time.
-    let left_out = library.drafts_left_out(
-        items
-            .iter()
-            .map(|(printed, card, proof)| loading_row(printed, card, *proof, ReadState::Pending)),
-    );
+    // read-back.
+    let left_out = library.drafts_left_out(items, |(printed, card, proof)| {
+        loading_row(printed, card, *proof, ReadState::Pending)
+    });
     let broken = broken_rows(&left_out);
     // Each draft compiles its printed card again: the drafts share the cores.
     par_map(items, |(printed, card, proof)| {
@@ -234,35 +231,6 @@ pub fn misfits_proved(library: &Library, caps: &Caps, items: &[DraftItem]) -> Ve
         (verified || file_plays || corpus_outranks(library, printed, caps, proof.is_none()))
             .then_some(Misfit::Outranked)
     })
-}
-
-/// `f` over `items` on every core, in the order of `items`; a panic in `f` is raised again in the caller. Each core takes
-/// the next item when it is done with one: a few drafts take a thousand times as long as most.
-pub fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
-    let next = AtomicUsize::new(0);
-    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..threads.min(items.len()).max(1))
-            .map(|_| {
-                scope.spawn(|| {
-                    let mut out = Vec::new();
-                    loop {
-                        let index = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(item) = items.get(index) else {
-                            break out;
-                        };
-                        out.push((index, f(item)));
-                    }
-                })
-            })
-            .collect();
-        workers
-            .into_iter()
-            .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
-            .collect()
-    });
-    done.sort_unstable_by_key(|(index, _)| *index);
-    done.into_iter().map(|(_, result)| result).collect()
 }
 
 /// The definition the engine runs for each draft once a player approved it, in the order of `items`, or why the engine

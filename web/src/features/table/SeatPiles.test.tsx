@@ -69,6 +69,28 @@ describe('the cards of the piles in a pod', () => {
     )
   })
 
+  it.each([
+    ['uses', /^Can be used from here: \S.*\+\d+$/],
+    ['piles', null],
+  ])('of %s that can be used are named on one line of a pod too low for the list', (spec, line) => {
+    const fixture = withPod(buildFixture({ seats: 2 }), `quiet.${spec}`)
+    const { container } = renderTable({
+      fixture,
+      ui: (
+        <SeatPiles
+          owner="Alice"
+          graveyard={spec === 'uses' ? (fixture.view.players[0]?.graveyard.cards ?? []) : []}
+          exile={[]}
+          list={false}
+          names
+        />
+      ),
+    })
+    const names = container.querySelector('[data-slot="pile-names"]')
+    if (line === null) expect(names).toBeNull()
+    else expect(names?.textContent).toMatch(line)
+  })
+
   it('are chips of a line pod only where they can be used', () => {
     const { container, graveyard, allow } = show('quiet.eighty', true)
     const uses = (): number => container.querySelectorAll('[data-slot="pile-use"]').length

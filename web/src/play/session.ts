@@ -43,7 +43,7 @@ import {
 } from './flowPrefs'
 import { mergeLogNames, rememberDeparted } from './rememberNames'
 import { dueLinesAfter, dueLinesAtSnapshot, owesByHand } from './byHand'
-import { appendLog, createPlayStore, mergeHistory } from './store'
+import { appendLog, createPlayStore, mergeHistory, mySeat } from './store'
 import { savedWatchSide, saveWatchSide } from './watchSide'
 import type { PlayState, PlayStore } from './store'
 import { applyBatch, batchEnd, fromFirstBatch, fromSnapshot, indexById, withBank, withPresence } from './view'
@@ -61,6 +61,7 @@ import { hearsPerson, talkPrefs } from './talkPrefs'
 import type { TableReaction } from './talk'
 import { createAwayClocks } from './awayClocks'
 import { asAnswered, asShown } from './jointly'
+import { teamIsOut } from '@/features/table/selectors'
 import { refusalNotice } from '@/features/table/whyWords'
 
 /** What a session needs: which game and seat to join, and optionally fakes for sockets and timers in tests. */
@@ -220,6 +221,8 @@ export function createSession(deps: SessionDeps): Session {
   let resyncTimer: number | null = null
   // The default stops this session gave its seat, until the player sets a stop: an account's own then replace them.
   let givenStops: readonly Stop[] | null = null
+  // How many settings the page sent by itself at the last `Welcome`: the server refuses each for a seat that is out.
+  let unasked = 0
   let lastAnswered: number | null = null
   // The Priority decision this seat asked to yield in. The server passes for it at once, but says so (`Yielding`) only
   // when the yield lasts past the step; the game moving on while it waits is the other sign, since nothing happens then.
@@ -243,6 +246,8 @@ export function createSession(deps: SessionDeps): Session {
   // The side the snapshot under way is seen from (`Watching`), shown with it: one without the other would turn the table
   // to a hand that is not there.
   let nextSide: Of<'Watching'> | null = null
+  // True from a Welcome to the first snapshot after it.
+  let rejoined = false
   const socket = new GameSocket({ ...deps, onEvent, watchSide: () => savedWatchSide(deps.game) })
   const timers = deps.timers ?? browserTimers
   // The clocks of the seats that are away; a snapshot starts them afresh.
@@ -321,6 +326,7 @@ export function createSession(deps: SessionDeps): Session {
   function onMessage(message: ServerMessage): void {
     switch (message.type) {
       case 'Welcome':
+        rejoined = true
         awaitingSnapshot = false
         lastAnswered = null
         yieldedFor = null
@@ -328,6 +334,7 @@ export function createSession(deps: SessionDeps): Session {
         previewsKnown = true
         setState({
           seat: message.player,
+          heldSeat: null,
           seatCount: message.seats,
           // A joining seat is told again who watches, and that it hides its hand.
           watchers: [],
@@ -363,7 +370,9 @@ export function createSession(deps: SessionDeps): Session {
             autoYields: message.auto_yields,
             fullControl: message.full_control,
           }
-          for (const request of welcomeRequests(facts, prefs, takes)) socket.send(request)
+          const requests = welcomeRequests(facts, prefs, takes)
+          unasked = requests.length
+          for (const request of requests) socket.send(request)
         }
         return
       case 'Yielding':
@@ -416,7 +425,7 @@ export function createSession(deps: SessionDeps): Session {
           const line = lineOf(message)
           const called =
             hearsPerson(talkPrefs(), line.by) &&
-            callsSelf(line, { seat: state.seat, watcher: state.chatSelf })
+            callsSelf(line, { seat: mySeat(state), watcher: state.chatSelf })
           return { chat: appendChat(state.chat, line), ...(called ? { chatCalled: line } : {}) }
         })
         return
@@ -427,7 +436,7 @@ export function createSession(deps: SessionDeps): Session {
             missedCall(
               state.chat,
               message.lines.filter((line) => hearsPerson(talkPrefs(), line.by)),
-              { seat: state.seat, watcher: message.you ?? null },
+              { seat: mySeat(state), watcher: message.you ?? null },
             ) ?? state.chatCalled,
           chatReactions: reactionsOf(message.lines),
           chatSelf: message.you ?? null,
@@ -590,10 +599,20 @@ export function createSession(deps: SessionDeps): Session {
     return {
       seat: side ?? state.seatCount,
       watchSide: side,
+      // A player who is out keeps their seat: who they are in the chat and in the result.
+      heldSeat: deps.watch === true ? null : mySeat(state),
       tableOnly: from.table_only === true,
       // What one side knew of a card is not told on another: the history comes anew with the snapshot.
       ...(side === state.watchSide ? {} : { log: [], logNames: {} }),
     }
+  }
+
+  /** A player who is out and had chosen a side watches from there again after a reconnect or a reload. */
+  function lookAgain(): void {
+    if (deps.watch === true || !rejoined) return
+    rejoined = false
+    const side = savedWatchSide(deps.game)
+    if (side !== undefined && teamIsOut(getState())) socket.send({ type: 'WatchFrom', side })
   }
 
   function onSnapshot(message: Of<'Snapshot'>): void {
@@ -638,6 +657,7 @@ export function createSession(deps: SessionDeps): Session {
         lobby: null, // the game is on, so the roster of the table before it is over
       }
     })
+    lookAgain()
   }
 
   function onEvents(batch: Of<'Events'>): void {
@@ -746,6 +766,12 @@ export function createSession(deps: SessionDeps): Session {
     })
   }
 
+  /** Whether this page's seat has left a game that goes on; nothing the page sent by itself counts for it then. */
+  function isOut(): boolean {
+    const { view, seat } = getState()
+    return view?.players.some((player) => player.seat === seat && player.lost !== null) === true
+  }
+
   function onError(message: Of<'Error'>): void {
     // A refusal is the server's word on the answer in flight too: a card it refused goes back to the hand.
     if (getState().answered !== null) setState({ answered: null })
@@ -767,6 +793,10 @@ export function createSession(deps: SessionDeps): Session {
         return
       case 'BadMessage': {
         yieldedFor = null
+        if (unasked > 0 && isOut()) {
+          unasked -= 1
+          return
+        }
         // The oldest question in flight owns the refusal: a manual action sent before the previews is not a preview.
         const owner = manualRefused(message.message, asked[0]?.order)
         if (owner === 'told') return

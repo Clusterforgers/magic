@@ -143,7 +143,7 @@ number	slug	verdict	fault	fixed
 2921	ellywick_tumblestrum	edge	the same dungeon completed twice counts twice	yes
 2922	syr_carah_the_bold	right		
 2923	sculpted_sunburst	right		
-2925	dark_intimations	wrong	the loyalty counter clause is left out	no (clread16a)
+2925	dark_intimations	wrong	the loyalty counter clause is left out	fixed
 2927	vault_13_dwellers_journey	right		
 2928	glimpse_of_tomorrow	right		
 2929	renowned_weaponsmith	right		

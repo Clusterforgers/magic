@@ -268,21 +268,24 @@ A card or player an effect is about to change wears a forecast badge across its 
 #### Hover and focus
 
 - A stack item in the panel, a stack chip or the asking chip, on hover or focus, shows the large preview beside the panel, lights its source and targets and draws its arrows, during every decision; a press pins it on touch.
+- A player reads any card without playing or choosing it, by one rule on every device: hold the card. A right click does the same and brings its commands; R reads the card under the mouse or the focus. A place that shows a card follows the rule whatever a press there does.
+- Reading is still: the question, the boards and the clock stay as they are, the panel stands clear of the question's words and answers, and the press that closes it does nothing else.
 - A legal object rises and its tip says what a press does; a panel row that names a card lights that card.
 
 #### Keys
 
-| Key                | Does                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arrows             | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
-| A                  | moves the focus to the answers in the home                                                                                                        |
-| Tab                | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
-| Enter, Space       | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
-| Escape             | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
-| V                  | shows the table through a window, and the window again                                                                                            |
-| letters on buttons | press that answer                                                                                                                                 |
+| Key             | Does                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrows          | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
+| A               | moves the focus to the answer: the filled button, else the first mode, player or lit card, and what backs out last                                |
+| Tab             | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
+| Enter, Space    | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
+| Escape          | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
+| R               | reads the card under the mouse or the focus, and closes it again                                                                                  |
+| V               | shows the table through a window, and the window again                                                                                            |
+| keys on buttons | press that answer; the players of a target question have 1, 2 and on                                                                              |
 
-Focus starts on the answer the clock would give. Every motion of a decision is still under reduced motion.
+Focus starts on the answer the clock would give. A card keeps the focus only while the new question takes it (`useLetGo`), so Enter presses the main answer and an arrow lands on what is lit. Every motion of a decision is still under reduced motion.
 
 ### Flows of several steps
 
@@ -571,7 +574,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - During a choice on the board a card outside it is dark: a picture at half its light, a text face with its parts at 0.4 and no colour in its frame, its name at full strength.
 - An arrow starts and ends at the card as it is drawn, so at a tapped card and not at the place it stood in.
 - In a seat's corner the count of a pile takes the place of the top card's numbers, and a commander's tax stands above them.
-- What each sign says stands in the help menu under "Signs on the cards" (`CardSigns`); a new sign is a line in `cardSignList.ts`. The key of the arrows is drawn at the strength of the arrows.
+- What each sign says stands in the help menu under "Signs and keys" (`CardSigns`), under the presses and keys; a new sign or key is a line in `cardSignList.ts`. The key of the arrows is drawn at the strength of the arrows.
 - A card under another shows its name line alone, so tapped, counters, "By hand" and "×N" stand at the end of that line (`HeadMarks`).
 
 ## Definition of done

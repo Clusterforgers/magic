@@ -2,6 +2,8 @@
 //! Wolf or a Werewolf" reads as "target Wolf or Werewolf creature"; a subtype an object lacks is also printed after the
 //! noun: "target non-God enchantment card" reads as "target enchantment card that isn't a God".
 
+use crate::seek::Seek as _;
+
 /// The wordings with each "creature that's a Wolf or a Werewolf" said as "Wolf or Werewolf creature", and each "non-God
 /// enchantment card" as "enchantment card that isn't a God".
 pub(super) fn rmt0_kinds_before(texts: &[String]) -> Vec<String> {
@@ -17,7 +19,7 @@ const NOUNS: [&str; 4] = ["card", "creature", "permanent", "spell"];
 
 /// The text with its first "non-God" before a noun said as "that isn't a God" after the noun.
 fn lacking_after(text: &str) -> Option<String> {
-    let at = text.find(" non-")?;
+    let at = text.place_of(" non-")?;
     let rest = &text[at + " non-".len()..];
     let end = rest.find(' ')?;
     let name = &rest[..end];

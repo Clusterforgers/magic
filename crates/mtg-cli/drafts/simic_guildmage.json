@@ -55,7 +55,8 @@
                             "Each": [{ "HasAttached": [{ "Is": { "Target": 0 } }] }]
                           }
                         }
-                      }
+                      },
+                      { "EnchantableBy": { "Target": 0 } }
                     ]
                   },
                   "as": "permanent"

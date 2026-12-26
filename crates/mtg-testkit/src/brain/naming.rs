@@ -9,6 +9,7 @@ use mtg_engine::choose::{ChoiceOption, NameOptions, OptionOptions};
 use mtg_engine::zones::Zone;
 
 use super::knobs::{Rule, follows};
+use super::rules;
 use super::seen::Seen;
 use super::threat;
 
@@ -128,7 +129,7 @@ pub fn own_color(seen: &Seen<'_>, options: &OptionOptions) -> Option<usize> {
         .card()
         .rules
         .iter()
-        .any(|rule| format!("{rule:?}").contains("Protection"));
+        .any(|rule| rules::gives_protection(rule));
     let permanent = !source.card().types.contains(&CardType::Instant)
         && !source.card().types.contains(&CardType::Sorcery);
     if protects || !permanent || source.controller() != seen.seat() {

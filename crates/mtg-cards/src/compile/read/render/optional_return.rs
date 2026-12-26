@@ -51,6 +51,7 @@ impl Writer<'_> {
                 this_turn: false,
                 targets: delayed_targets,
                 effects: later,
+                unless_paid: None,
             },
         ] = then.as_slice()
         else {

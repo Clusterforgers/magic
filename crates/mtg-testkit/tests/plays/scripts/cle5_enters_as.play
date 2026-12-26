@@ -1,0 +1,46 @@
+=== Homura returns flipped and never enters as the Human: the Essence raises the others at once
+players 2
+at 2 0 Main1
+bf 0 Homura, Human Ascendant // Homura's Essence; Grizzly Bears; Swamp*3
+hand 0 Murder
+do
+cast Murder > Homura, Human Ascendant
+settle
+count 0 Homura's Essence 1
+is Homura's Essence Enchantment
+isnt Homura's Essence Creature
+pt Grizzly Bears 4/4
+=== Serene Sleuth: the goaded creatures count, then nobody is goaded any more
+players 3
+at 2 1 Main1
+bf 0 Serene Sleuth; Grizzly Bears
+bf 1 Mountain*4
+hand 1 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 4.Att
+settle
+count 0 Clue 2
+attack -
+=== Serene Sleuth: a creature an Aura goads stays goaded
+players 3
+at 3 0 Main1
+bf 0 Serene Sleuth; Grizzly Bears
+bf 1 Shiny Impetus !a0.1
+do
+until Att
+settle
+count 0 Clue 1
+refuse attack -
+=== Dark Intimations: the planeswalker cast later enters with one loyalty more
+players 2
+at 2 0 Main1
+bf 0 Island*3; Swamp*3; Mountain*3
+gy 0 Dark Intimations
+hand 0 Nicol Bolas, Planeswalker
+do
+cast Nicol Bolas, Planeswalker
+settle
+on Nicol Bolas, Planeswalker loyalty 6
+zone exile Dark Intimations

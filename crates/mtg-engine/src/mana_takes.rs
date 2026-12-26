@@ -13,6 +13,7 @@ use mtg_core::ids::ObjectId;
 
 use crate::mana::{ManaOption, ManaSource, Payment};
 use crate::mana_repeat;
+use crate::parts::{Kind, Part};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -197,6 +198,32 @@ pub(crate) fn leave(sources: &mut Vec<ManaOption>, objects: &[ObjectId]) {
             take.from.retain(|id| !objects.contains(id));
         }
     }
+}
+
+/// Takes out of `sources` what the `parts` of a cost take, `taken` holding what each of them takes in turn. A permanent
+/// the cost sacrifices, returns to a hand or exiles may still be tapped for mana first (CR 601.2g, 601.2h, 602.2b),
+/// unless its mana ability itself takes it away; the payment puts the move after the mana.
+pub(crate) fn r5506_leave_to_parts<'a>(
+    sources: &mut Vec<ManaOption>,
+    parts: impl Iterator<Item = &'a Part>,
+    taken: &[Vec<ObjectId>],
+) {
+    let (mut moved, mut lost) = (Vec::new(), Vec::new());
+    for (part, objects) in parts.zip(taken) {
+        let leaves = matches!(
+            part,
+            Part::Pick(pick)
+                if matches!(pick.kind, Kind::Sacrifice | Kind::Return | Kind::ExilePermanent)
+        );
+        if leaves { &mut moved } else { &mut lost }.extend_from_slice(objects);
+    }
+    lost.extend(moved.iter().copied().filter(|id| {
+        sources
+            .iter()
+            .any(|option| option.source.object == *id && (option.sacrifice || option.exile))
+    }));
+    leave(sources, &lost);
+    r5506_leave_to_other_costs(sources, &[], &moved);
 }
 
 /// Takes out of what the costs of `sources` may take the permanents another cost of the same cast uses: nothing

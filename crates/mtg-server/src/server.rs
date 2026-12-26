@@ -34,8 +34,8 @@ use crate::registry::{Registry, ResumeReport};
 use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
-    api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites, feedback,
-    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats,
+    again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites,
+    feedback, fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats,
     tournaments, tutorial, ws,
 };
 
@@ -525,6 +525,8 @@ fn game_routes() -> Router<AppState> {
         .route("/api/games/{id}/join", post(lobbies::join_game))
         .route("/api/games/{id}/replay", get(api::replay))
         .route("/api/games/{id}/replay/head", get(api::replay_head))
+        .route("/api/games/{id}/next", get(again::next))
+        .route("/api/games/{id}/again", post(again::play_again))
         .route("/api/games/{id}/leave", post(lobbies::leave))
         .route(
             "/api/games/{id}/seats/{seat}/release",

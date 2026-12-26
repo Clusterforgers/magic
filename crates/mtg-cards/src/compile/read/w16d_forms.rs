@@ -2,6 +2,8 @@
 //! word or a digit, "or greater" is "or more", "other target" is "target other", "also" orders nothing, a label in
 //! front of a trigger says nothing, and "that creature" is "it" when the text names one object.
 
+use crate::seek::Seek as _;
+
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
     let mut text = text.to_owned();
@@ -88,7 +90,7 @@ const AFTER_LABEL: [&str; 9] = [
 /// "Survival \u{2014} At the beginning of your second main phase, ..." as "At the beginning ...": a label in front of
 /// a trigger or a condition says nothing, and a chapter number (I, II) is no label.
 fn label(text: &str) -> Option<String> {
-    let (label, rest) = text.split_once(" \u{2014} ")?;
+    let (label, rest) = text.cut_once(" \u{2014} ")?;
     // "Max speed" is a condition on the speed counter, not a name.
     if label.eq_ignore_ascii_case("max speed") {
         return None;
@@ -206,7 +208,7 @@ fn attached_to_itself(text: &str) -> Option<String> {
 /// "If its mana value was 3 or less" and "If X was 7 or more" as "is": the value is the same one when the text is read.
 fn tense(text: &str) -> Option<String> {
     let changed = text
-        .replace(" mana value was ", " mana value is ")
-        .replace("If X was ", "If X is ");
+        .swap_all(" mana value was ", " mana value is ")
+        .swap_all("If X was ", "If X is ");
     (changed != text).then_some(changed)
 }

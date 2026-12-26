@@ -6,6 +6,7 @@
 use super::super::written_variants;
 use super::w4b_stand::{json, stand};
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 const END_OF_TURN: &str = " until end of turn";
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let noun = target_noun(&value);
         for found in variants.iter().filter_map(|text| without_end(text)) {
             if let Some(noun) = &noun {
-                texts.push(found.replacen(". It ", &format!(". That {noun} "), 1));
+                texts.push(found.swap_once(". It ", &format!(". That {noun} ")));
             }
             texts.push(found);
         }
@@ -89,8 +90,8 @@ fn until_next_turn(text: &str) -> Option<String> {
 /// The sentence with "those creatures" for its subject when the sentence before names all of them.
 fn those(head: &str, sentence: &str) -> Option<String> {
     let verb = sentence
-        .find(" can't ")
-        .or_else(|| sentence.find(" don't "))?;
+        .place_of(" can't ")
+        .or_else(|| sentence.place_of(" don't "))?;
     let subject = &sentence[..verb];
     head.contains(&format!("all {subject}")).then_some(())?;
     let noun = subject.split(' ').next()?;

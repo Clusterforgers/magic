@@ -95,6 +95,7 @@ pub(crate) fn options(
                 name,
                 cost,
                 land: false,
+                prepared: true,
             }
         })
         .collect()

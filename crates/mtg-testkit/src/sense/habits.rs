@@ -3,7 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use mtg_cards::ability::Ability;
+use mtg_cards::ability::{Ability, LoyaltyCost};
+use mtg_cards::cost::CostItem;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::{AbilityRef, AbilitySource};
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
@@ -15,6 +16,7 @@ use super::Slip;
 use super::read::{is_equipment, name};
 use crate::brain::eval::creature_value;
 use crate::brain::needs;
+use crate::brain::rules;
 use crate::brain::seen::{Body, Seen};
 use crate::brain::threat::{fast_interaction, traits};
 
@@ -55,15 +57,6 @@ fn rule<'a>(seen: &Seen<'a>, ability: AbilityRef) -> Option<&'a Ability> {
         .then(|| card.rules.get(ability.ability))
         .flatten()
         .map(AsRef::as_ref)
-}
-
-/// What a rule costs, in the words of its items.
-fn cost_text(rule: &Ability) -> String {
-    match rule {
-        Ability::Activated { cost, .. } => format!("{cost:?}"),
-        Ability::Loyalty { cost, .. } => format!("{cost:?}"),
-        _ => String::new(),
-    }
 }
 
 /// The key of an ability: its card and place.
@@ -186,8 +179,7 @@ impl Habits {
 
 /// Whether `rule` gives up its own permanent to search for a card.
 fn fetches(rule: &Ability) -> bool {
-    cost_text(rule).contains("SacrificeSelf")
-        && format!("{:?}", rule.effects()).contains("Search {")
+    rules::gives_itself_up(rule) && rules::any(rule.effects(), &rules::searches)
 }
 
 /// What stands open to the seat as it passes its second main phase.
@@ -227,9 +219,8 @@ fn chances(engine: &Engine, seen: &Seen<'_>, options: &PriorityOptions) -> Vec<(
         if on_table && fetches(rule) && own_lands(seen, &bodies) < 8 {
             open.push((Slip::FetchIdle, name(engine, ability.object)));
         }
-        if let Ability::Loyalty { .. } = rule
-            && !cost_text(rule).contains('-')
-            && !cost_text(rule).contains("Minus")
+        if let Ability::Loyalty { cost, .. } = rule
+            && matches!(cost, LoyaltyCost::Plus(_) | LoyaltyCost::Zero)
         {
             open.push((Slip::WalkerIdle, name(engine, ability.object)));
         }
@@ -287,7 +278,10 @@ fn short_life(engine: &Engine, seen: &Seen<'_>, ability: AbilityRef) -> Option<(
     let life = seen.life(seen.seat());
     let behind = seen.opponents().into_iter().any(|p| seen.life(p) > life);
     let rule = rule(seen, ability)?;
-    let pays = cost_text(rule).contains("PayLife") && !rule.is_mana_ability();
+    let pays = rules::costs(rule)
+        .iter()
+        .any(|item| matches!(item, CostItem::PayLife(_)))
+        && !rule.is_mana_ability();
     (pays && behind && life <= SHORT_LIFE).then(|| {
         let note = format!("{} at {life} life", name(engine, ability.object));
         (Slip::SpendsShortLife, note)

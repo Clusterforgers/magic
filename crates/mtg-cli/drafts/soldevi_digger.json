@@ -12,16 +12,10 @@
             "cost": "{2}",
             "effects": [
               {
-                "Choose": {
-                  "from": {
+                "Move": {
+                  "what": {
                     "Each": ["TopOfGraveyard", { "OwnedBy": "You" }, { "In": "Graveyard" }]
                   },
-                  "as": "picked"
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "picked" },
                   "to": { "Library": { "place": "Bottom" } }
                 }
               }

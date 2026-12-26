@@ -21,11 +21,9 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "R115Causer",
                   "cost": [{ "Blight": 1 }],
-                  "unpaid": [
-                    { "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 3 } }
-                  ]
+                  "unpaid": [{ "DealDamage": { "to": "R115Causer", "amount": 3 } }]
                 }
               }
             ]

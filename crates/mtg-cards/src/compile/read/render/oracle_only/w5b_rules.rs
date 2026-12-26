@@ -3,6 +3,7 @@
 //! an instant or sorcery spell causes ..."), and a rule under a condition is the rule's own sentence with "as long as"
 //! and the condition at its end ("You may cast this card from your graveyard as long as you control ...").
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::as_long_as;
@@ -88,7 +89,7 @@ fn causes(cause: &Value) -> Vec<String> {
                 .strip_prefix("Whenever ")
                 .or_else(|| head.strip_prefix("When "))?
                 .strip_suffix(", ")?;
-            let active = event.replacen(" is dealt ", " being dealt ", 1);
+            let active = event.swap_once(" is dealt ", " being dealt ");
             let words: Vec<&str> = active
                 .split(' ')
                 .map(|word| {
@@ -137,7 +138,7 @@ fn at_least(condition: &Condition) -> Vec<String> {
         };
         found.push(format!("you control {least} or more {group}"));
         if either {
-            let group = group.replacen(" and ", " and/or ", 1);
+            let group = group.swap_once(" and ", " and/or ");
             found.push(format!("you control {least} or more {group}"));
         }
     }

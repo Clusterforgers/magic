@@ -5,6 +5,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// A number no card prints, rendered in place of the amount of the event and then replaced by its words.
@@ -40,7 +41,7 @@ fn c6_eg_that_much_life(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = variants(&fixed)
         .into_iter()
         .filter(|text| text.contains(&mark))
-        .map(|text| text.replace(&mark, "pay that much life"))
+        .map(|text| text.swap_all(&mark, "pay that much life"))
         .collect();
     texts.extend(said);
 }

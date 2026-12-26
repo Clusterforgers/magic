@@ -1,0 +1,61 @@
+{
+  "oracle_id": "bef3fca4-7290-416c-a100-1b7abbe7886e",
+  "name": "Pick the Brain",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Pick the Brain",
+      "oracle_fingerprint": "c7b0ac574a573383cabef140ab493bd9",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              {
+                "Reveal": { "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Hand" }] } }
+              },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "Not": { "Type": "Land" } },
+                      { "In": "Hand" },
+                      { "OwnedBy": { "Target": 0 } }
+                    ]
+                  },
+                  "as": "picked"
+                }
+              },
+              { "Exile": { "what": { "Bound": "picked" }, "as": "exiled2" } },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
+                      "op": "Ge",
+                      "right": 4
+                    }
+                  },
+                  "then": [
+                    {
+                      "Search": {
+                        "of": { "Target": 0 },
+                        "zone": "Graveyard",
+                        "also": ["Hand", "Library"],
+                        "filter": [{ "SharesName": { "Bound": "exiled2" } }],
+                        "count": { "min": 0, "max": null },
+                        "as": "found"
+                      }
+                    },
+                    { "Exile": { "what": { "Bound": "found" } } },
+                    { "Shuffle": { "who": { "Target": 0 } } }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

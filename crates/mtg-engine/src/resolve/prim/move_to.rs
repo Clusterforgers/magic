@@ -413,7 +413,8 @@ fn as_entering(state: &GameState, id: ObjectId, transformed: bool) -> crate::fac
 /// after it for a card that comes in tapped or under a player other than its owner. An Aura that is not cast enters
 /// attached to a permanent its controller chooses among those it may enchant (asked unless there is one), and one with
 /// nothing to enchant stays where it is (CR 303.4g). A card put there transformed comes in with its back face up, as
-/// one `Transformed` after the move (CR 712.14a); a card that is not a transforming double-faced card stays where it is.
+/// one `Transformed` after the move (CR 712.14a), and a flip card flipped, as one `Flipped` (CR 710.2); a card of any
+/// other layout stays where it is.
 #[allow(clippy::too_many_lines)]
 fn onto_battlefield(
     cx: &Cx<'_>,
@@ -439,7 +440,8 @@ fn onto_battlefield(
     let mut snapshots = Vec::new();
     let mut entered = Vec::new();
     for object in objects {
-        if transformed && object.whole_card().layout != Layout::Transform {
+        let flips = object.whole_card().layout == Layout::Flip;
+        if transformed && !flips && object.whole_card().layout != Layout::Transform {
             continue;
         }
         let faced = as_entering(cx.state(), object.id(), transformed);
@@ -525,7 +527,11 @@ fn onto_battlefield(
         ) {
             entered.push(object.id());
         }
-        if transformed {
+        if transformed && flips {
+            events.push(Event::Flipped {
+                object: object.id(),
+            });
+        } else if transformed {
             events.push(Event::Transformed {
                 object: object.id(),
                 face: Some(1),
@@ -1684,6 +1690,21 @@ mod tests {
         assert_eq!(events.len(), 2, "{events:?}");
         assert!(matches!(events[1], Event::CountersChanged(_)));
         assert_eq!(after(&game, &events).object(card).unwrap().face(), None);
+    }
+
+    #[test]
+    fn a_flip_card_put_onto_the_battlefield_transformed_comes_in_flipped() {
+        let (game, card) = card_in_hand(Layout::Flip);
+        let events = entering(&game, card, TRANSFORMED);
+        assert_eq!(
+            events,
+            [
+                to_the_battlefield(card, Zone::Hand(ME)),
+                Event::Flipped { object: card }
+            ]
+        );
+        let folded = after(&game, &events);
+        assert_eq!(folded.object(card).unwrap().face(), Some(1));
     }
 
     #[rstest]

@@ -2,6 +2,7 @@
 //! library." The ability is written with the bottom of the library and the place is swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{swapped, wordings};
@@ -23,12 +24,12 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = wordings(&value)
         .iter()
         .filter(|text| text.matches(" on the bottom of ").count() == 1)
-        .map(|text| text.replacen(" on the bottom of ", " on top of ", 1))
+        .map(|text| text.swap_once(" on the bottom of ", " on top of "))
         .filter_map(|text| {
             if !may {
                 return Some(text);
             }
-            let (head, rest) = text.split_once(", put ")?;
+            let (head, rest) = text.cut_once(", put ")?;
             Some(format!("{head}, you may put {rest}"))
         })
         .collect();

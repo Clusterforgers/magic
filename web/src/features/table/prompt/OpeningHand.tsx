@@ -26,6 +26,7 @@ function OpeningCard({ id }: { id: ObjectId }) {
   return (
     <li
       data-slot="opening-card"
+      data-opening-card={id}
       className="grid h-(--card-h) w-(--card-w) shrink-0 place-items-center"
       {...handlers}
     >

@@ -1,0 +1,95 @@
+// Rounds that look alike and are no loop: something runs out, a hidden card comes into view, a number is drawn at random, or the
+// player chooses something else each time (CR 732.2a). None is offered.
+=== a cost that runs out: Walking Ballista spends its counters
+players 2
+at 5 0 Main1
+bf 0 Walking Ballista !p16
+do
+round
+act Walking Ballista#2 > p1
+settle
+end
+loop none
+=== a cost that runs out: Devoted Druid shrinks
+players 2
+at 5 0 Main1
+bf 0 Devoted Druid !p16
+do
+round
+mana Devoted Druid
+act Devoted Druid
+settle
+end
+loop none
+=== a cost that runs out: creatures fed to Goblin Bombardment
+players 2
+at 5 0 Main1
+bf 0 Goblin Bombardment; Grizzly Bears*16
+do
+round
+act Goblin Bombardment
+cards Grizzly Bears~1
+target p1
+settle
+end
+loop none
+=== a card drawn each round: Niv-Mizzet, the Firemind under Curiosity
+players 2
+at 5 0 Main1
+bf 0 Niv-Mizzet, the Firemind; Curiosity !a0.0
+lib 0 Forest*30
+do
+act Niv-Mizzet, the Firemind
+settle
+round
+target p1
+settle
+y
+settle
+end
+loop none
+=== a hidden choice: a seer who puts the card on the bottom sees another one each round
+players 2
+at 5 0 Main1
+bf 0 Kitchen Finks; Melira, Sylvok Outcast; Viscera Seer
+do
+round
+act Viscera Seer
+cards Kitchen Finks
+settle
+scry Forest
+settle
+end
+loop none
+=== triggers that resolve one after another
+players 3
+at 5 0 Main1
+bf 0 Impact Tremors*9; Swamp
+hand 0 Gravecrawler
+do
+cast Gravecrawler
+settle
+loop none
+=== a turn each round shows a new card: Time Sieve with Thopter Assembly
+players 2
+at 5 0 Main1
+bf 0 Time Sieve; Ornithopter*5; Island*6
+hand 0 Thopter Assembly
+lib 0 Forest*30
+do
+cast Thopter Assembly
+settle
+act Time Sieve
+cards Ornithopter*5
+settle
+round
+until Upkeep
+settle
+until Main1
+cast Thopter Assembly
+settle
+act Time Sieve
+cards Thopter*5
+settle
+end
+loop none

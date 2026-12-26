@@ -4,6 +4,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The free cast of the target, and the return of the target to the hand the renderers write.
 const CAST_TARGET: &str = r#"{"CastFromZone":{"what":{"Target":0},"free":true}}"#;
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .map(|text| {
             format!(
                 "{} Until end of turn, you may play that card without paying its mana cost.",
-                text.replacen(". Exile the top", ". Then exile the top", 1)
+                text.swap_once(". Exile the top", ". Then exile the top")
             )
         })
         .collect();

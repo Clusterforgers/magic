@@ -1,7 +1,7 @@
 {
   "oracle_id": "1a9bfe76-6c74-4393-b04e-461422a29ddb",
   "name": "Fang-Druid Summoner",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Fang-Druid Summoner",
@@ -9,9 +9,35 @@
       "abilities": [
         { "Keyword": "Reach" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 6, "end": 200 }
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Search": {
+                        "also": ["Graveyard"],
+                        "filter": [
+                          { "OwnedBy": "You" },
+                          { "Type": "Creature" },
+                          { "Not": { "HasAbility": "Any" } }
+                        ],
+                        "reveal": true,
+                        "as": "found"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                    {
+                      "If": {
+                        "condition": { "Searched": { "zone": "Library" } },
+                        "then": [{ "Shuffle": {} }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

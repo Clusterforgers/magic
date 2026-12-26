@@ -6,6 +6,7 @@ use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::modify::Modification;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a regeneration of a group and of a keyword given to the members of a kind.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -31,10 +32,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let mut said = Vec::new();
     for text in texts.iter() {
         if regenerates && text.contains("Regenerate all creatures you control") {
-            said.push(text.replacen(
+            said.push(text.swap_once(
                 "Regenerate all creatures you control",
                 "Regenerate each creature you control",
-                1,
             ));
         }
         if gives && let Some(all) = all_gain(text) {
@@ -46,8 +46,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "Until end of turn, each Zombie gains menace" as "All Zombies gain menace until end of turn".
 fn all_gain(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("Until end of turn, each ")?;
-    let (kind, rest) = rest.split_once(" gains ")?;
+    let (head, rest) = text.cut_once("Until end of turn, each ")?;
+    let (kind, rest) = rest.cut_once(" gains ")?;
     if kind.contains(' ') {
         return None;
     }

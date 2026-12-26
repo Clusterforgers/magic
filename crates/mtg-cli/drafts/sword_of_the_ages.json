@@ -30,7 +30,21 @@
                   }
                 }
               },
-              { "Exile": { "what": { "Arrived": { "of": "Paid", "zone": "Graveyard" } } } }
+              {
+                "Exile": {
+                  "what": {
+                    "Each": [
+                      {
+                        "AnyOf": [
+                          { "Is": { "Arrived": { "of": "This", "zone": "Graveyard" } } },
+                          { "Is": { "Arrived": { "of": "Paid", "zone": "Graveyard" } } }
+                        ]
+                      },
+                      { "In": "Graveyard" }
+                    ]
+                  }
+                }
+              }
             ]
           }
         }

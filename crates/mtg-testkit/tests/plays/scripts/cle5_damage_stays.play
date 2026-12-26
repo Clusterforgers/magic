@@ -1,0 +1,83 @@
+=== Whippoorwill: damage to the creature can't be prevented, and it is exiled as it dies
+players 2
+at 2 0 Main1
+bf 0 Whippoorwill; Forest*2; Mountain
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt
+do
+act Whippoorwill > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+zone exile Grizzly Bears
+=== Whippoorwill: a shield that prevents damage to its target does nothing, one on another creature works
+players 2
+at 2 0 Main1
+bf 0 Whippoorwill; Forest*2; Mountain*2
+bf 1 Grizzly Bears; Runeclaw Bear; Samite Healer*2
+hand 0 Lightning Bolt*2
+do
+act Whippoorwill > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+pass
+act Samite Healer~1 > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== Whippoorwill: the damage is not dealt to another creature instead
+players 2
+at 2 0 Main1
+bf 0 Whippoorwill; Forest*2; Mountain
+bf 1 Hill Giant; Nomads en-Kor
+hand 0 Lightning Bolt
+do
+act Whippoorwill > Nomads en-Kor
+settle
+cast Lightning Bolt > Nomads en-Kor
+pass
+act Nomads en-Kor > Hill Giant
+settle
+count 1 Nomads en-Kor 0
+count 1 Hill Giant 1
+damaged Hill Giant 0
+=== without the Whippoorwill the same damage moves
+players 2
+at 2 0 Main1
+bf 0 Mountain
+bf 1 Hill Giant; Nomads en-Kor !p3
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Nomads en-Kor
+pass
+act Nomads en-Kor > Hill Giant
+settle
+count 1 Nomads en-Kor 1
+damaged Hill Giant 1
+=== damage that can't be prevented is still dealt to another creature instead
+players 2
+at 2 0 Main1
+bf 0 Mountain; Leyline of Punishment
+bf 1 Hill Giant; Nomads en-Kor !p3
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Nomads en-Kor
+pass
+act Nomads en-Kor > Hill Giant
+act Nomads en-Kor > Hill Giant
+settle
+count 1 Nomads en-Kor 1
+damaged Hill Giant 2
+=== Lava Burst: a creature is dealt all of it, a player may prevent
+players 2
+at 2 0 Main1
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Samite Healer
+hand 0 Lava Burst
+do
+cast Lava Burst
+num 3
+target Grizzly Bears
+pass
+act Samite Healer > Grizzly Bears
+settle
+count 1 Grizzly Bears 0

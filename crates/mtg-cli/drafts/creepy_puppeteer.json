@@ -13,7 +13,13 @@
             "when": { "Attacks": { "what": ["This"] } },
             "if": {
               "Compare": {
-                "left": { "Count": [{ "Type": "Creature" }, "Attacking", "Other"] },
+                "left": {
+                  "Count": [
+                    { "Type": "Creature" },
+                    "Other",
+                    { "DidThisTurn": { "event": "Attacked", "by": "You", "combat": true } }
+                  ]
+                },
                 "op": "Eq",
                 "right": 1
               }
@@ -24,7 +30,13 @@
                   "effects": [
                     {
                       "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, "Attacking", "Other"] },
+                        "affected": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            "Other",
+                            { "DidThisTurn": { "event": "Attacked", "by": "You", "combat": true } }
+                          ]
+                        },
                         "mods": [{ "SetPT": { "power": 4, "toughness": 3 } }],
                         "duration": "UntilEndOfTurn"
                       }

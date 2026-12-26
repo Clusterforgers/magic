@@ -1,6 +1,7 @@
 //! The seat's answers to every question besides priority and combat: mulligans by land count, the least useful cards
 //! bottomed or discarded, scry by what the seat needs, and the other choices searched among a few candidates.
 
+use mtg_cards::effect::Effect;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
@@ -16,9 +17,24 @@ use super::aim;
 use super::eval::permanent_value;
 use super::knobs::{Rule, follows};
 use super::needs::{self, Goes, Needs, is_land};
+use super::rules;
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use crate::bot::RandomBot;
+
+/// Whether `effect` chooses some cards and does something with the rest.
+fn splits(effect: &Effect) -> bool {
+    matches!(
+        effect,
+        Effect::Choose {
+            rest_as: Some(_),
+            ..
+        } | Effect::ChooseWithin {
+            rest_as: Some(_),
+            ..
+        }
+    )
+}
 
 /// The lands the seat controls.
 fn lands_out(seen: &Seen<'_>) -> usize {
@@ -144,7 +160,7 @@ fn split_evenly(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>
         || !seen.card(options.source).is_some_and(|card| {
             card.rules
                 .iter()
-                .any(|rule| format!("{:?}", rule.effects()).contains("rest_as: Some"))
+                .any(|rule| rules::any(rule.effects(), &splits))
         })
     {
         return None;

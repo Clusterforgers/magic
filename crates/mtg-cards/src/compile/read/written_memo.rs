@@ -150,6 +150,16 @@ fn spent() -> bool {
     LEFT.get() == Some(0)
 }
 
+/// Whether the bounded write under way already holds more wordings than it has work left, which ends it: they are charged
+/// once the writers are through, and each writer still to come goes over all of them.
+pub(super) fn outgrown(wordings: usize) -> bool {
+    let over = LEFT.get().is_some_and(|left| wordings >= left);
+    if over {
+        LEFT.set(Some(0));
+    }
+    over
+}
+
 /// Takes the work of one ability written anew into `wordings` from what is left.
 fn charge(wordings: usize) {
     LEFT.set(

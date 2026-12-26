@@ -10,6 +10,7 @@ import type {
   HouseRules,
   Joined,
   LobbyGame,
+  NextGame,
   PlayerId,
   SeatDeck,
   Teams,
@@ -22,6 +23,8 @@ import {
   readHostInvites,
   readJoined,
   readLobbyList,
+  readNextGame,
+  readNextGameBody,
   readSeatDeck,
   readTeamsBody,
   readVisibility,
@@ -196,6 +199,10 @@ export interface Api {
   leaveGame(game: string, as?: SeatCredential): Promise<void>
   /** `POST /api/games/{id}/seats/{n}/release`: the host removes the player in seat `n` before the game starts. */
   releaseSeat(game: string, seat: number, as?: SeatCredential): Promise<void>
+  /** `GET /api/games/{id}/next`: the table that plays a finished game again; null while nobody opened it. */
+  nextGame(game: string, as?: SeatCredential): Promise<NextGame | null>
+  /** `POST /api/games/{id}/again`: opens the table of a finished game again, or finds the one that is open. */
+  playAgain(game: string, as?: SeatCredential): Promise<NextGame>
   /** `PATCH /api/games/{id}`: the host lists the game or hides it again; resolves with the visibility now in force. */
   setVisibility(game: string, visibility: Visibility, as?: SeatCredential): Promise<Visibility>
   /** `GET /api/games/{id}/invites`: the join code and the seat links, for the host of a game that has not started. */
@@ -425,6 +432,14 @@ export function createApi(options: ApiOptions = {}): Api {
       if (!isCount(seat)) throw new LobbyError('invalid_request', 0, 'That is not a seat number.')
       await lobbyCall(`${game(id)}/seats/${seat}/release`, () => true, change('POST', as), 204)
     },
+    nextGame: async (id, as = {}) =>
+      (
+        await lobbyCall(`${game(id)}/next`, readNextGameBody, {
+          credentials: 'include',
+          headers: bearer(as),
+        })
+      ).next,
+    playAgain: async (id, as = {}) => lobbyCall(`${game(id)}/again`, readNextGame, change('POST', as)),
     // `async` so that a token that cannot go into a header rejects like every other failure.
     setVisibility: async (id, visibility, as = {}) =>
       lobbyCall(game(id), readVisibility, change('PATCH', as, { visibility })),

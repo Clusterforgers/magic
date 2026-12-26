@@ -7,6 +7,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::{DieRow, Effect};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, DieResult};
 
 /// The largest number of faces a die the readers know has.
@@ -210,7 +211,7 @@ pub(super) fn c11e_result_text(which: DieResult) -> String {
 /// A row of the table of a die roll: the totals it holds and the text after the bar. "1—9 | S" (or "1-9 | S"), "20 | S"
 /// (that total only), "15+ | S" (that total and more) and "9 or less | S" (from 1 to that total).
 pub fn die_row(text: &str) -> Option<(u32, Option<u32>, &str)> {
-    let Some((range, body)) = text.split_once(" | ") else {
+    let Some((range, body)) = text.cut_once(" | ") else {
         return r6603_dash_row(text);
     };
     let (from, to) = if let Some(from) = range.strip_suffix('+') {
@@ -229,14 +230,14 @@ pub fn die_row(text: &str) -> Option<(u32, Option<u32>, &str)> {
 /// A row printed "3 \u{2014} S" or "1 or 2 \u{2014} S" (Comet, Stellar Pup): one total, or two totals in a row; any
 /// other words before the dash are an ability word, not a row.
 fn r6603_dash_row(text: &str) -> Option<(u32, Option<u32>, &str)> {
-    let (range, body) = text.split_once(" \u{2014} ")?;
+    let (range, body) = text.cut_once(" \u{2014} ")?;
     let number = |word: &str| -> Option<u32> {
         word.bytes()
             .all(|b| b.is_ascii_digit())
             .then(|| word.parse().ok())
             .flatten()
     };
-    let (from, to) = match range.split_once(" or ") {
+    let (from, to) = match range.cut_once(" or ") {
         Some((from, to)) => (number(from)?, number(to)?),
         None => (number(range)?, number(range)?),
     };

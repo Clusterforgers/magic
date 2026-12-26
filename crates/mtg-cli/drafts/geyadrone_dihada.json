@@ -48,14 +48,14 @@
                 }
               },
               { "Untap": { "what": { "Target": 0 } } },
+              { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "corruption" } } },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [{ "AddKeyword": "Haste" }],
                   "duration": "UntilEndOfTurn"
                 }
-              },
-              { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "corruption" } } }
+              }
             ]
           }
         },

@@ -4,6 +4,7 @@
 //! that card, then draws a card." The steps are written as a plain discard another writer knows, which then makes way
 //! for the sentences.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clread5_idioms::times;
@@ -206,7 +207,7 @@ const HOLDERS: [&str; 4] = [
 
 /// The wording with the look and the choice in place of its one plain discard.
 fn sentences(text: &str, chosen: &Chosen) -> Vec<String> {
-    let Some((before, after)) = text.split_once(" discards ") else {
+    let Some((before, after)) = text.cut_once(" discards ") else {
         return Vec::new();
     };
     let Some((what, limits)) = after.split_once('.') else {
@@ -226,7 +227,7 @@ fn sentences(text: &str, chosen: &Chosen) -> Vec<String> {
     let who = format!("{}{}", first.to_lowercase(), &before[holder.len()..]);
     let look = if first.is_uppercase() { "Look" } else { "look" };
     let (what, meaning) = what
-        .split_once(", where ")
+        .cut_once(", where ")
         .map_or((what, String::new()), |(what, meaning)| {
             (what, format!(", where {meaning}"))
         });

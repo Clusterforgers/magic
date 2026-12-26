@@ -5,6 +5,7 @@ use super::super::super::triggers::article;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, TurnTally};
 
 /// Adds the "for each" wordings of tokens counted by the creatures of every player that died this turn.
@@ -30,9 +31,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The text with its first "create X ... tokens, where X is the number of ... creatures that died" said per creature.
 fn each_wording(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("create X ")?;
-    let (name, tail) = rest.split_once(" tokens, where X is the number of ")?;
-    let each = tail.replacen("creatures that died", "creature that died", 1);
+    let (head, rest) = text.cut_once("create X ")?;
+    let (name, tail) = rest.cut_once(" tokens, where X is the number of ")?;
+    let each = tail.swap_once("creatures that died", "creature that died");
     Some(format!(
         "{head}create {} {name} token for each {each}",
         article(name)

@@ -8,6 +8,7 @@ use crate::ability::Ability;
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The target the first instruction taps or untaps, when it is one of those alone.
 fn r117_tapped(first: &[Effect]) -> Option<Ref> {
@@ -68,7 +69,7 @@ pub(super) fn r117_you_wordings(texts: &[String]) -> Vec<String> {
         .filter_map(|text| {
             let mut found = text.clone();
             for verb in R117_VERBS {
-                let Some(at) = found.find(&format!(". {verb}")) else {
+                let Some(at) = found.place_of(&format!(". {verb}")) else {
                     continue;
                 };
                 let other = found[..at]
@@ -142,7 +143,7 @@ pub(super) fn r117_join_wordings(ability: &Ability) -> Vec<String> {
         .filter_map(|text| {
             // The counters join the sentence of the tap, before any rider after it ("Activate only as a sorcery.").
             let lowered = text.to_lowercase();
-            let at = lowered.find("tap target ")?;
+            let at = lowered.place_of("tap target ")?;
             let end = text[at..].find('.')? + at;
             let (head, tail) = text.split_at(end);
             // Also a sentence of its own ("... controls. Put a stun counter on it."), as the last-resort writer says it.

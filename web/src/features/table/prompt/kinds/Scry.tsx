@@ -62,7 +62,7 @@ function PileCard({
   onDragStart,
   onDropBefore,
 }: CardProps) {
-  const preview = usePreviewHandlers(id)
+  const { onFocus, onBlur, ...look } = usePreviewHandlers(id)
   const other = pile === 'top' ? 'the bottom' : 'the top'
   return (
     <li
@@ -79,8 +79,8 @@ function PileCard({
         event.stopPropagation()
         onDropBefore(id, pile)
       }}
-      onFocus={preview.onFocus}
-      onBlur={preview.onBlur}
+      onFocus={onFocus}
+      onBlur={onBlur}
       className="flex min-w-0 cursor-grab flex-col items-center gap-1"
     >
       <span className="text-xs tabular-nums">
@@ -88,11 +88,7 @@ function PileCard({
         <span className="sr-only"> {label}</span>
       </span>
       {/* A tap reads the card, as a finger has no hover. */}
-      <span
-        onClick={preview.onClick}
-        onPointerEnter={preview.onPointerEnter}
-        onPointerLeave={preview.onPointerLeave}
-      >
+      <span {...look}>
         <PromptPicture
           object={object}
           size={size}

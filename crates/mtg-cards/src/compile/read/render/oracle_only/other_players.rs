@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings with "of their choice" after a sacrifice.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -45,7 +46,7 @@ fn by_opponents(effect: &Effect) -> bool {
 
 /// The text with "of their choice" at the end of the sentence of a sacrifice of one object.
 fn of_their_choice(text: &str) -> Option<String> {
-    let at = text.find(" sacrifices a")?;
+    let at = text.place_of(" sacrifices a")?;
     let end = at + text[at..].find('.')?;
     let sentence = &text[at..end];
     (!sentence.contains(" of their choice"))

@@ -14,6 +14,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::assemble::assemble;
 use mtg_cards::card::Card;
+use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::house::HouseRules;
@@ -36,6 +37,7 @@ use mtg_testkit::corpus::{card, corpus, printed_card};
 use mtg_testkit::scenario::attached_to;
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
+use serde_json::{Value, json};
 
 use crate::common::pid;
 
@@ -459,6 +461,104 @@ fn pooled(name: &str) -> &'static (Arc<CardDefinition>, Aim) {
         .iter()
         .find(|(card, _)| card.name == name)
         .unwrap_or_else(|| panic!("{name} is not in the pool"))
+}
+
+/// The first effect of each kind in the corpus by each field of it that `holds`.
+fn fields(
+    value: &Value,
+    holds: &impl Fn(&Value) -> bool,
+    found: &mut BTreeMap<(String, String), Value>,
+) {
+    match value {
+        Value::Array(items) => items.iter().for_each(|item| fields(item, holds, found)),
+        Value::Object(parts) => {
+            for (kind, part) in parts {
+                if let (1, Value::Object(held)) = (parts.len(), part) {
+                    for (field, inner) in held {
+                        let at = (kind.clone(), field.clone());
+                        if !found.contains_key(&at)
+                            && holds(inner)
+                            && serde_json::from_value::<Effect>(value.clone()).is_ok()
+                        {
+                            found.insert(at, value.clone());
+                        }
+                    }
+                }
+                fields(part, holds, found);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// What a spell with one creature for its target and `effect` does to it, with `inner` in the `field` of the effect;
+/// `None` when the field takes something else.
+fn aim_with(effect: &Value, (kind, field): &(String, String), inner: Value) -> Option<Aim> {
+    let mut effect = effect.clone();
+    effect[kind][field] = inner;
+    // For the seat itself, on the target of the spell and no other.
+    let mut plain = effect.clone();
+    for own in ["who", "targets"] {
+        plain[kind].as_object_mut()?.remove(own);
+    }
+    let read = |effect: &Value| {
+        let spell = json!({"Spell": {
+            "targets": [{"what": {"Object": [{"Type": "Creature"}]}}],
+            "effects": [effect],
+        }});
+        serde_json::from_value::<Ability>(spell).ok()
+    };
+    let spell = read(&plain).or_else(|| read(&effect))?;
+    Some(aim::of_ability(
+        &CardDefinition::new("Any"),
+        &spell,
+        None,
+        0,
+    ))
+}
+
+/// The rules of the corpus as they are written.
+fn written() -> Vec<Value> {
+    let corpus = corpus().unwrap();
+    let cards = corpus.names().map(|name| corpus.card(name).unwrap());
+    cards
+        .flat_map(|card| {
+            card.rules
+                .iter()
+                .map(|rule| serde_json::to_value(rule.as_ref()).unwrap())
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// Every list of effects an effect holds is read for what it does to the target.
+#[test]
+fn an_effect_inside_an_effect_is_read() {
+    let effects = |value: &Value| {
+        value.as_array().is_some_and(|items| {
+            !items.is_empty() && serde_json::from_value::<Vec<Effect>>(value.clone()).is_ok()
+        })
+    };
+    let mut found = BTreeMap::new();
+    for rule in written() {
+        fields(&rule, &effects, &mut found);
+    }
+    let harm = json!({"Destroy": {"what": {"Target": 0}}});
+    let help = json!({"PutCounters": {"on": {"Target": 0}, "counter": "+1/+1", "count": 5}});
+    let unread: Vec<String> = found
+        .iter()
+        .filter(|(at, effect)| {
+            let many = |inner: &Value| Value::Array(vec![inner.clone(); 20]);
+            [(&harm, Aim::Bad), (&help, Aim::Good)]
+                .iter()
+                .any(|(inner, aim)| {
+                    aim_with(effect, at, many(inner)).is_some_and(|read| read != *aim)
+                })
+        })
+        .map(|((kind, field), _)| format!("{kind}.{field}"))
+        .collect();
+    assert!(found.len() > 10, "{found:?}");
+    assert_eq!(unread, Vec::<String>::new(), "of {:?}", found.keys());
 }
 
 /// The aim read from the rules of cards of every kind, the ones whose obvious reading is wrong among them.

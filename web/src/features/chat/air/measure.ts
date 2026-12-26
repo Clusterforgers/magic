@@ -1,6 +1,6 @@
 /** Reads from the page where a person of the chat has room (`place.ts`). */
 import type { ChatWho } from '@/protocol/generated'
-import { barRoom, EDGE_PX, LEAST_PX, LINE_PX, nameRoom } from './place'
+import { barRoom, EDGE_PX, holds, LEAST_PX, LINE_PX, nameRoom, podRoom } from './place'
 import type { Room } from './place'
 
 /** What stands in a pod or tile beside the name: figures, piles, chips and signs. */
@@ -40,6 +40,30 @@ function seatRoom(table: Element, seat: number): Room | null {
     .map((mark) => mark.getBoundingClientRect())
     .filter((box) => box.width > 0)
   return uncovered(pod, nameRoom(plate.getBoundingClientRect(), marks, pod.getBoundingClientRect()))
+}
+
+/** A narrower stretch of the reader's own pod is no better than the name. */
+const OWN_LEAST_PX = 150
+
+/** A window this narrow is a phone held upright. */
+const PHONE_PX = 640
+
+/** The free part of the reader's own pod, right over the hand they think about. */
+function ownRoom(table: Element): Room | null {
+  const pod = [...table.querySelectorAll('[data-seat][data-you="true"]')].find(visible)
+  if (pod === undefined) return null
+  const marks = [...pod.querySelectorAll(MARKS)]
+    .map((mark) => mark.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+  return uncovered(pod, podRoom(pod.getBoundingClientRect(), marks, OWN_LEAST_PX))
+}
+
+/** The room for a line of `letters` letters by `who`: on a phone the reader's own pod where the name is too short for it. */
+export function wordRoom(table: Element, who: ChatWho, letters: number, least: number): Room | null {
+  const room = roomOf(table, who, least)
+  if (window.innerWidth >= PHONE_PX || holds(room, letters)) return room
+  const own = ownRoom(table)
+  return own !== null && own.width * own.lines > (room === null ? 0 : room.width * room.lines) ? own : room
 }
 
 /** The room of `who` on `table`: a player's on their name, a watcher's in the free part of the top bar. */

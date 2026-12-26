@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::token_binds::TOKENS;
@@ -155,9 +156,9 @@ fn replaced(value: &Value, name: &str, by: &Value, kind: &str) -> Value {
 /// The text with the tokens a sentence before created said as "they" or "it" at the start of the next sentence.
 fn they(text: &str) -> Option<String> {
     let changed = text
-        .replace(". Those tokens ", ". They ")
-        .replace(".\" Those tokens ", ".\" They ")
-        .replace(". That token ", ". It ")
-        .replace(".\" That token ", ".\" It ");
+        .swap_all(". Those tokens ", ". They ")
+        .swap_all(".\" Those tokens ", ".\" They ")
+        .swap_all(". That token ", ". It ")
+        .swap_all(".\" That token ", ".\" It ");
     (changed != text).then_some(changed)
 }

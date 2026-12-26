@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// The most sentences of a text whose condition moves; each subset of them is a wording.
@@ -69,10 +70,10 @@ fn trailing(sentence: &str) -> Option<String> {
     } else if let Some(rest) = sentence.strip_prefix("If ") {
         (String::new(), rest)
     } else {
-        let at = sentence.find(", if ")?;
+        let at = sentence.place_of(", if ")?;
         (sentence[..at + 2].to_owned(), &sentence[at + 5..])
     };
-    let (condition, step) = rest.split_once(", ")?;
+    let (condition, step) = rest.cut_once(", ")?;
     if step.starts_with("instead") || condition.contains(',') {
         return None;
     }

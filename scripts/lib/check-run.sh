@@ -314,6 +314,7 @@ shard_done() {
 
 # finished_unit <pid> <exit code>: record a finished unit; a failure is kept for the end, or stops the run (stop_early).
 finished_unit() {
+  # `took`, for a local `secs` would hide the table of that name `on_unit_end` writes in `check.sh`.
   local pid="$1" rc="$2" name took
   name="${running[$pid]}"
   unset "running[$pid]"

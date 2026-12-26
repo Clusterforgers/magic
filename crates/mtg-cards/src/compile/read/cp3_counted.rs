@@ -7,6 +7,7 @@
 //! own words take its place, so every subject, duration and condition the writers have is said around it.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Subtype};
 
 use super::selectors::{Form, phrase_text};
@@ -58,7 +59,7 @@ pub(super) fn cp3_counted_wordings(
             continue;
         };
         let after = &text[at + STAND_IN_EACH.len()..];
-        let (rest, tail) = match after.find(". ") {
+        let (rest, tail) = match after.place_of(". ") {
             Some(stop) => (&after[..stop], &after[stop..]),
             None => (after.trim_end_matches('.'), ""),
         };

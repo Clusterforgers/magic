@@ -468,14 +468,37 @@ export function costNow(object: Pick<ObjectView, 'mana_cost' | 'cost_now'>): Man
   return object.cost_now ?? object.mana_cost
 }
 
-/** Everything a screen reader needs from a card face; `listKey` is the key that lists the clauses left to the table. */
+/** What the face of a card draws in words between its name and its numbers (`cardLabel`). */
+export interface SeenFace {
+  /** The states stand in words, not as signs. */
+  states?: boolean
+  /** The type line and the keywords stand on it. */
+  type?: boolean
+}
+
+/**
+ * Everything a screen reader needs from a card face. It opens with the words seen on the card, in their order, so a
+ * player who speaks to the page finds a card by what it shows; the rest follows. `listKey` is the key that lists the
+ * clauses left to the table.
+ */
 export function cardLabel(
   object: ObjectView,
   role: CombatRole | null,
   links: Links = {},
   listKey?: string,
+  seen: SeenFace = {},
 ): string {
   const parts = [object.name]
+  // The word on the face for a creature that came this turn is "Sick"; its sign says it in full.
+  const sick = seen.states === true ? 'sick' : 'summoning sick'
+  const states = statusWords(object, role, links).map((word) => (word === 'summoning sick' ? sick : word))
+  if (seen.states === true) parts.push(...states)
+  const kind = seen.type === true && object.kind === 'Token' ? 'Token ' : ''
+  const type = [kind + typeLine(object), ...keywordNames(object).map((name) => name.toLowerCase())]
+  if (seen.type === true) parts.push(...type)
+  const numbers = powerToughness(object)
+  if (numbers !== null) parts.push(numbers)
+  if (seen.states !== true) parts.push(...states)
   const cost = costNow(object)
   if (cost !== null) {
     const spoken = (pips: ManaCost) =>
@@ -487,13 +510,8 @@ export function cardLabel(
       parts.push(`printed cost ${spoken(object.mana_cost)}`)
     }
   }
-  parts.push(typeLine(object))
-  if (object.power !== null && object.toughness !== null) {
-    parts.push(`power ${object.power}, toughness ${object.toughness}`)
-  }
-  parts.push(...keywordNames(object).map((name) => name.toLowerCase()))
+  if (seen.type !== true) parts.push(...type)
   parts.push(...object.abilities.map(abilityWords))
-  parts.push(...statusWords(object, role, links))
   parts.push(...counterWords(object), ...linkWords(links))
   if ((object.manual ?? []).length > 0) {
     parts.push(

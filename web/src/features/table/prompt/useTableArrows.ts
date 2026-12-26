@@ -3,6 +3,8 @@
  * so the hand and the board are one key away and not a walk through every pod (`docs/ui-design.md`, Keys).
  */
 import { useEffect } from 'react'
+import { useGame } from '@/features/game/gameContext'
+import type { PlayState } from '@/play/store'
 import { litObjects } from './homeKeys'
 import { isFocusFree } from './usePrimaryKey'
 
@@ -19,6 +21,52 @@ export function landings(): HTMLElement[] {
   const inHand = (card: HTMLElement): boolean => card.closest('[data-area="hand"]') !== null
   const first = priority ? [...lit.filter(inHand), ...lit.filter((card) => !inHand(card))] : lit
   return [...first, ...cardsOf('hand'), ...cardsOf('own'), ...cardsOf('opponents')]
+}
+
+/** How many frames the marks of a new question may take before the focus is judged by them. */
+const MARKED_AFTER = 3
+/** How many frames a question may take to be drawn. */
+const MOST_FRAMES = 120
+
+/**
+ * Lets go of the focus on a card that a new question does not take: the card that asked it, or the target just pressed.
+ * Space then presses the main answer and an arrow lands on what the new question lights. At priority the focus stays,
+ * so a player who reads the hand keeps the place.
+ */
+export function useLetGo(): void {
+  const { session } = useGame()
+  useEffect(() => {
+    let frame = 0
+    // The frames are counted from the one that shows the question `id`, however long a slow page takes to draw it.
+    const look = (id: number, left: number, tries: number): void => {
+      const drawn = document.querySelector(`[data-decision-id="${id}"]`) !== null
+      if (tries > 0 && (left > 0 || !drawn)) {
+        frame = requestAnimationFrame(() => look(id, drawn ? left - 1 : MARKED_AFTER, tries - 1))
+        return
+      }
+      const at = document.activeElement
+      if (
+        at instanceof HTMLElement &&
+        at.matches('[data-area] button[data-object-id]') &&
+        !litObjects().includes(at)
+      )
+        at.blur()
+    }
+    // Watched beside React: the table does not draw for a question.
+    const ask = ({ pending }: PlayState): void => {
+      cancelAnimationFrame(frame)
+      if (pending !== null && !('Priority' in pending.decision.kind))
+        look(pending.id, MARKED_AFTER, MOST_FRAMES)
+    }
+    ask(session.store.getState())
+    const stop = session.store.subscribe((state, before) => {
+      if (state.pending?.id !== before.pending?.id) ask(state)
+    })
+    return () => {
+      stop()
+      cancelAnimationFrame(frame)
+    }
+  }, [session])
 }
 
 /** Lands on a card of the table at a plain arrow key that nothing else has the keyboard for. */

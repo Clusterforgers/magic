@@ -3,6 +3,7 @@
 //! the choice and a stand-in for the condition, so the steps name the target as "it" does; the step's sentence becomes
 //! the choice and the stand-in the quality.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -78,7 +79,7 @@ fn chosen(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Option<Vec
 /// text puts them another way or names the target again after the choice.
 fn said_after_choice<'a>(text: &'a str, verb: &str) -> Option<(String, &'a str)> {
     let lower = text.to_lowercase();
-    let at = lower.find(&format!(". {}", STAND_IN.1))?;
+    let at = lower.place_of(&format!(". {}", STAND_IN.1))?;
     let after = text.get(at + 2 + STAND_IN.1.len()..)?;
     let before = text.get(..at)?;
     if after.to_lowercase().contains("target ") || after.contains("monarch") {

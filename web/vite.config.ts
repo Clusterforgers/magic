@@ -8,6 +8,7 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { chunkGroups } from './vite.chunks.ts'
 import { ownIcons } from './vite.icons.ts'
+import { lastChild } from './vite.lastChild.ts'
 import { preloadPages } from './vite.preload.ts'
 import { scaled } from './src/test-utils/loadFactor.ts'
 
@@ -63,6 +64,7 @@ export default defineConfig({
     ownIcons(),
     react(),
     tailwindcss(),
+    lastChild(),
     preloadFont(),
     preloadPages(),
     precompress(),

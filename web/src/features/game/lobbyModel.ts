@@ -139,10 +139,10 @@ export function readyState(facts: ReadyFacts): { label: string; disabled: boolea
     return {
       label,
       disabled: !open || busy,
-      hint: 'You are ready. You can take it back until the game starts.',
+      hint: 'You can take it back until the game starts.',
     }
   if (needsDeck) {
-    const lead = 'Ready needs a deck. Choose one under Your deck.'
+    const lead = 'Ready needs a deck.'
     const hint = previewing === null ? lead : `${lead} Press ${previewing.name} to take it.`
     return { label, disabled: true, hint }
   }

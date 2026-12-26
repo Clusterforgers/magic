@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a replacement of the tokens created under any player's control.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -21,7 +22,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let said: Vec<String> = variants(&plain)
         .iter()
-        .map(|text| text.replacen(" under your control", "", 1))
+        .map(|text| text.swap_once(" under your control", ""))
         .collect();
     texts.extend(said);
 }

@@ -6,6 +6,7 @@
 use crate::ability::{Ability, CostChange};
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::trigger::ReplaceBy;
 use crate::value::CastWay;
 
@@ -31,7 +32,7 @@ fn listed(texts: &[String]) -> Vec<String> {
         .iter()
         .filter_map(|text| {
             let rest = text.strip_prefix(PREVENTED)?.strip_suffix('.')?;
-            let (first, second) = rest.split_once(". ")?;
+            let (first, second) = rest.cut_once(". ")?;
             (!first.contains(". ") && !second.contains(". ")).then_some(())?;
             let mut letters = second.chars();
             let head = letters.next()?.to_lowercase().collect::<String>();

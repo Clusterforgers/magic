@@ -14,6 +14,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::cost::CostItem;
 use crate::modify::{Blocking, CombatQuirk, GameRule, Modification};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
@@ -244,9 +245,9 @@ fn named_tokens(texts: &[String]) -> Vec<String> {
         let one = format!("a {kind} token named {name}");
         for text in texts {
             if text.contains(&many) {
-                out.push(text.replace(&many, &format!("{name} tokens")));
+                out.push(text.swap_all(&many, &format!("{name} tokens")));
             } else if text.contains(&one) {
-                out.push(text.replace(&one, &format!("a {name} token")));
+                out.push(text.swap_all(&one, &format!("a {name} token")));
             }
         }
     }
@@ -495,7 +496,7 @@ pub(super) fn r303c_wordings(
                 continue;
             }
             for condition in &extra {
-                let text = said.replace("it's your turn", condition);
+                let text = said.swap_all("it's your turn", condition);
                 if !texts.contains(&text) {
                     texts.push(text);
                 }

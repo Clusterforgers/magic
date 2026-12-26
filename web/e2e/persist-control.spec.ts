@@ -31,6 +31,10 @@ async function startGame(players: Player[]): Promise<void> {
   }
 }
 
+/** One of the choices under Sounds in the table menu. */
+const sounds = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Sounds' }).getByRole('button', { name, exact: true })
+
 test('the Full Control settings and Auto-skip triggers carry into the next game', async ({ browser }) => {
   test.setTimeout(3 * 60_000)
   const first = await createAndJoin(browser, [
@@ -52,10 +56,11 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
       await expect(item(page, name)).toHaveAttribute('aria-checked', 'true')
       await page.keyboard.press('Escape')
     }
+    await page.getByRole('button', { name: 'Table menu' }).click()
+    await sounds(page, 'Off').click()
+    await expect(sounds(page, 'Off')).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
     await openMenu(page)
-    await item(page, 'Play sounds').click()
-    if ((await item(page, 'Play sounds').count()) === 0) await openMenu(page)
-    await expect(item(page, 'Play sounds')).toHaveAttribute('aria-checked', 'false')
     await page.getByRole('menuitemradio', { name: /^Held until I turn it off/ }).click()
     await openStops(page)
     await expect(fullControl(page, 'held')).toHaveAttribute('aria-pressed', 'true')
@@ -79,7 +84,9 @@ test('the Full Control settings and Auto-skip triggers carry into the next game'
     await expect(autoSkip(next)).toBeChecked()
     await openMenu(next)
     for (const name of TOGGLED) await expect(item(next, name)).toHaveAttribute('aria-checked', 'true')
-    await expect(item(next, 'Play sounds')).toHaveAttribute('aria-checked', 'false')
+    await next.keyboard.press('Escape')
+    await next.getByRole('button', { name: 'Table menu' }).click()
+    await expect(sounds(next, 'Off')).toHaveAttribute('aria-pressed', 'true')
     await next.keyboard.press('Escape')
 
     // Turning Full Control off is kept too: a reload of the new game leaves it off.

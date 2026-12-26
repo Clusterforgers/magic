@@ -6,6 +6,8 @@ export interface JoinFailure {
   text: string
   /** The seat cannot be had any more (taken, game started or gone): the dialog closes and the list is read again. */
   final: boolean
+  /** The game the code named, once it had started: it can be watched. */
+  game?: string
 }
 
 /**
@@ -39,5 +41,6 @@ export function codeFailure(error: unknown): JoinFailure {
   if (error instanceof LobbyError && error.code === 'not_found') {
     return { text: NO_GAME_WITH_CODE, final: true }
   }
-  return joinFailure(error)
+  const failure = joinFailure(error)
+  return error instanceof LobbyError && error.game !== null ? { ...failure, game: error.game } : failure
 }

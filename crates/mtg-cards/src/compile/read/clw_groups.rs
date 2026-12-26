@@ -3,6 +3,7 @@
 //! name. `clw_phrases` applies the rules.
 
 use super::clw_phrases::{Told, capital, one_of, phrase};
+use crate::seek::Seek as _;
 
 /// The kinds of cards and permanents whose plural only adds an "s".
 const KINDS: [&str; 5] = ["creature", "artifact", "enchantment", "land", "permanent"];
@@ -14,10 +15,10 @@ pub(super) fn one_group(text: &str, _: &Told) -> Vec<String> {
     let Some(rest) = text.strip_prefix("Whenever ") else {
         return Vec::new();
     };
-    let Some((list, third)) = rest.split_once(", or ") else {
+    let Some((list, third)) = rest.cut_once(", or ") else {
         return Vec::new();
     };
-    let Some((first, second)) = list.split_once(", ") else {
+    let Some((first, second)) = list.cut_once(", ") else {
         return Vec::new();
     };
     if second.contains(", ") {
@@ -75,7 +76,7 @@ pub(super) fn that_player_does(text: &str, _: &Told) -> Vec<String> {
         ("mill ", "mills "),
         ("get ", "gets "),
     ];
-    let Some((head, rest)) = text.split_once(" to a player, they ") else {
+    let Some((head, rest)) = text.cut_once(" to a player, they ") else {
         return Vec::new();
     };
     VERBS
@@ -115,7 +116,7 @@ pub(super) fn opponents_control_none(text: &str, _: &Told) -> Vec<String> {
     let changed = KINDS.iter().find_map(|kind| {
         ["a", "an"].iter().find_map(|article| {
             let from = format!("no opponent controls {article} {kind}");
-            let (head, tail) = text.split_once(&from)?;
+            let (head, tail) = text.cut_once(&from)?;
             // "a creature with flying" keeps its words.
             (tail.is_empty() || tail.starts_with([',', '.']))
                 .then(|| format!("{head}your opponents control no {kind}s{tail}"))
@@ -126,24 +127,22 @@ pub(super) fn opponents_control_none(text: &str, _: &Told) -> Vec<String> {
 
 /// "each card that's artifact and/or creature" as "each artifact and creature card".
 pub(super) fn each_card_of_kinds(text: &str, _: &Told) -> Vec<String> {
-    let changed = text
-        .split_once("each card that's ")
-        .and_then(|(head, rest)| {
-            let mut words = rest.splitn(4, ' ');
-            let (a, joint, b, tail) = (words.next()?, words.next()?, words.next()?, words.next()?);
-            (joint == "and/or").then(|| {
-                vec![
-                    format!("{head}each {a} and {b} card {tail}"),
-                    format!("{head}each {b} and {a} card {tail}"),
-                ]
-            })
-        });
+    let changed = text.cut_once("each card that's ").and_then(|(head, rest)| {
+        let mut words = rest.splitn(4, ' ');
+        let (a, joint, b, tail) = (words.next()?, words.next()?, words.next()?, words.next()?);
+        (joint == "and/or").then(|| {
+            vec![
+                format!("{head}each {a} and {b} card {tail}"),
+                format!("{head}each {b} and {a} card {tail}"),
+            ]
+        })
+    });
     changed.unwrap_or_default()
 }
 
 /// "Untap all creatures you control. Each creature you control gains flying" as "They gain flying".
 pub(super) fn all_then_they(text: &str, _: &Told) -> Vec<String> {
-    let Some((first, second)) = text.split_once(". ") else {
+    let Some((first, second)) = text.cut_once(". ") else {
         return Vec::new();
     };
     let second = second.strip_prefix("Then ").unwrap_or(second);
@@ -179,10 +178,10 @@ pub(super) fn static_times(text: &str, told: &Told) -> Vec<String> {
     }
     let mut out = Vec::new();
     if text.contains(" to cast if ") {
-        out.push(text.replacen(" to cast if ", " to cast as long as ", 1));
+        out.push(text.swap_once(" to cast if ", " to cast as long as "));
     }
     if text.contains(" as long as it's your turn") {
-        out.push(text.replacen(" as long as it's your turn", " during your turn", 1));
+        out.push(text.swap_once(" as long as it's your turn", " during your turn"));
     }
     out
 }
@@ -191,7 +190,7 @@ pub(super) fn static_times(text: &str, told: &Told) -> Vec<String> {
 pub(super) fn each_as_all(text: &str, _: &Told) -> Vec<String> {
     let changed = text.strip_prefix("Each ").and_then(|rest| {
         let (kind, rest) = rest.split_once(' ')?;
-        let (group, _) = rest.split_once(" can't ")?;
+        let (group, _) = rest.cut_once(" can't ")?;
         let whole =
             KINDS.contains(&kind) && !group.contains([',', '.', '"']) && !group.contains(" it");
         whole.then(|| format!("{}s {rest}", capital(kind)))
@@ -201,20 +200,18 @@ pub(super) fn each_as_all(text: &str, _: &Told) -> Vec<String> {
 
 /// The quoted ability of a copy after its keyword: "except it has haste and "At the beginning of ..."".
 pub(super) fn keyword_before_quote(text: &str, _: &Told) -> Vec<String> {
-    let changed = text
-        .split_once("except it has \"")
-        .and_then(|(head, rest)| {
-            let (quote, tail) = rest.split_once('"')?;
-            let keyword = tail.strip_prefix(" and it has ")?;
-            let (keyword, tail) = phrase(keyword);
-            let quote = quote.trim_end_matches('.');
-            (!keyword.contains(' ')).then(|| {
-                format!(
-                    "{head}except it has {keyword} and \"{quote}.\"{}",
-                    tail.trim_start_matches('.')
-                )
-            })
-        });
+    let changed = text.cut_once("except it has \"").and_then(|(head, rest)| {
+        let (quote, tail) = rest.split_once('"')?;
+        let keyword = tail.strip_prefix(" and it has ")?;
+        let (keyword, tail) = phrase(keyword);
+        let quote = quote.trim_end_matches('.');
+        (!keyword.contains(' ')).then(|| {
+            format!(
+                "{head}except it has {keyword} and \"{quote}.\"{}",
+                tail.trim_start_matches('.')
+            )
+        })
+    });
     changed.into_iter().collect()
 }
 
@@ -240,7 +237,7 @@ pub(super) fn others_after_you(text: &str, _: &Told) -> Vec<String> {
                 from.contains(&draw)
             };
             if opens {
-                out.push(from.replacen(&draw, &format!("{lead}You draw "), 1));
+                out.push(from.swap_once(&draw, &format!("{lead}You draw ")));
             }
         }
     }
@@ -259,7 +256,7 @@ pub(super) fn still_lands(text: &str, _: &Told) -> Vec<String> {
         "lands",
     ];
     let changed = text
-        .split_once(" have base power and toughness ")
+        .cut_once(" have base power and toughness ")
         .and_then(|(head, rest)| {
             let tail = " and are creatures in addition to their other types";
             let (size, tail) = rest.split_once(tail)?;
@@ -277,7 +274,7 @@ pub(super) fn keyword_before_x(text: &str, _: &Told) -> Vec<String> {
         .iter()
         .find_map(|joint| {
             let (head, rest) = text.split_once(joint)?;
-            let (subject, size) = head.split_once(" gets ")?;
+            let (subject, size) = head.cut_once(" gets ")?;
             let (value, keyword) = rest.trim_end_matches('.').rsplit_once(" and has ")?;
             (!size.contains(' ') && !keyword.contains([' ', ',', '"'])
                 || keyword == "first strike"
@@ -289,14 +286,14 @@ pub(super) fn keyword_before_x(text: &str, _: &Told) -> Vec<String> {
 
 /// "gets +X/+0 ..., where X is the number of Elves you control" as "gets +1/+0 for each Elf you control ...".
 pub(super) fn size_for_each(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once(", where X is the number of ") else {
+    let Some((head, rest)) = text.cut_once(", where X is the number of ") else {
         return Vec::new();
     };
     let (group, tail) = phrase(rest);
     if group.contains(" plus ") || group.contains(" times ") {
         return Vec::new();
     }
-    let one = if let Some((kinds, place)) = group.split_once(" cards ") {
+    let one = if let Some((kinds, place)) = group.cut_once(" cards ") {
         Some(format!("{kinds} card {place}"))
     } else {
         let (noun, place) = group.split_once(' ').unwrap_or((group, ""));

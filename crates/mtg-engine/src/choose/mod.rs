@@ -66,8 +66,8 @@ pub(crate) use mode::{
 };
 pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
-    asks, controls, legal_for, legal_from, of_the_chooser, options_for, r118_kind_of, reads_x,
-    targets_met, without_earlier,
+    asks, clread23_rechecked, controls, legal_for, legal_from, of_the_chooser, options_for,
+    r118_kind_of, reads_x, targets_met, without_earlier,
 };
 pub(crate) use yes_no::{Said, pick_yes_no};
 

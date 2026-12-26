@@ -9,6 +9,7 @@ use super::tokens::Reader;
 use super::where_x;
 use crate::ability::Ability;
 use crate::effect::{Effect, Produce};
+use crate::seek::Seek as _;
 use crate::spend::ManaLasts;
 use crate::value::Amount;
 
@@ -95,7 +96,7 @@ pub(super) fn r116_chosen_color_wordings(ability: &Ability, texts: &mut Vec<Stri
             format!("add X mana of any one color, where X is {equal}"),
         ] {
             for text in texts.iter().filter(|text| text.contains(&from)) {
-                more.extend(intos.iter().map(|into| text.replacen(&from, into, 1)));
+                more.extend(intos.iter().map(|into| text.swap_once(&from, into)));
             }
         }
     }

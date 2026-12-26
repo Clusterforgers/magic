@@ -116,6 +116,9 @@ mod spend_rider;
 #[cfg(test)]
 mod spend_tests;
 mod steps;
+#[cfg(test)]
+#[path = "../../mtg-testkit/src/stopwatch.rs"]
+mod stopwatch;
 mod stun;
 mod teams;
 pub mod tm1d_consult;

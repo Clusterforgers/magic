@@ -4,6 +4,7 @@
 use super::super::twin_json::twin;
 use crate::ability::Ability;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use serde_json::Value;
 
@@ -48,8 +49,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("you discard a card"))
         .flat_map(|text| {
-            let kind = text.replacen("you discard a card", &format!("you discard {card}"), 1);
-            [kind.replacen(", you create ", ", create ", 1), kind]
+            let kind = text.swap_once("you discard a card", &format!("you discard {card}"));
+            [kind.swap_once(", you create ", ", create "), kind]
         })
         .collect();
     texts.extend(said);

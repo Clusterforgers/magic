@@ -447,8 +447,8 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Option<Event> {
     Some(spell_host(state, id)?.attach(id))
 }
 
-/// The permanents an Aura card that enters the battlefield without being cast under `controller` may enchant, in id
-/// order (CR 303.4g); `None` for a card that is not an Aura.
+/// The permanents, or the graveyard cards for an Aura that enchants one there, an Aura card that enters the battlefield
+/// without being cast under `controller` may enchant, in id order (CR 303.4g); `None` for a card that is not an Aura.
 pub(crate) fn hosts_when_entering(
     state: &GameState,
     aura: &GameObject,
@@ -462,12 +462,14 @@ pub(crate) fn hosts_when_entering(
     };
     let scope = Scope::announcing(state, controller, aura.reference());
     let found = scope.matching(&selector).unwrap_or_default();
+    let graveyard_host = dk27_enchants_graveyard(state, aura.id());
     Some(
         found
             .into_iter()
             .filter(|named| {
                 state.object(named.id).is_some_and(|host| {
-                    host.zone() == Zone::Battlefield
+                    (host.zone() == Zone::Battlefield
+                        || (graveyard_host && matches!(host.zone(), Zone::Graveyard(_))))
                         && host.kind() != ObjectKind::Ability
                         && !protects_host(state, aura.id(), named.id)
                 })

@@ -30,12 +30,16 @@ import {
   withShare,
 } from '../shares'
 import type { ShareRule, Shares } from '../shares'
+import { KeyHint } from '../KeyHint'
+import { NUMBER_KEYS, numberKey } from '../choiceText'
+import { usePromptKeys } from '../usePromptKeys'
 import { markCards, useCardMarks } from '../marks'
 import { useOwnCardIds } from '../ownCards'
 import { totalFor } from '../numberChoice'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import {
+  opponentsFirst,
   distinctTargets,
   fitsTotal,
   objectWords,
@@ -210,7 +214,17 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       ),
     [divide, objectIds, byId, badges],
   )
-  const players = useMemo(() => offered.filter((target) => 'Player' in target), [offered])
+  const self = usePlay((state) => state.seat)
+  const allies = useAllies()
+  const players = useMemo(
+    () =>
+      opponentsFirst(
+        offered.flatMap((target) => ('Player' in target ? [target] : [])),
+        self,
+        allies,
+      ),
+    [offered, self, allies],
+  )
   const cardLabels = useMemo(
     () =>
       new Map(
@@ -317,7 +331,6 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
         : sharesSentence(subject, wording, noun, picked, rule)
   const totalText = totalWords(options.legal, total, chosen)
-  const allies = useAllies()
   const quick = quickButtons<Target>({
     legal: offered,
     chosen,
@@ -389,15 +402,28 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
 
   // A phone's bar has no line for a list over its answers. Where a press on a player answers, the players stand among
   // the answers; otherwise the pods and the cards take the presses, say what each has, and Undo takes a press back.
+  // The players take the number keys where no list of cards has them.
+  const keyed = offTable.length === 0
+  usePromptKeys(
+    Object.fromEntries(
+      (keyed ? players : []).slice(0, NUMBER_KEYS.length).flatMap((target, place) => {
+        const key = numberKey(place)
+        const open = has(target) || (!closed && fits(target, chosen))
+        return key === undefined || !open ? [] : [[key, () => choose(target)] as const]
+      }),
+    ),
+  )
   const noRoom = home === 'bar' && offTable.length === 0
-  const playerButtons = players.map((target) => {
+  const playerButtons = players.map((target, place) => {
     const chosenNow = has(target)
+    const key = keyed ? numberKey(place) : undefined
     return (
       <Button
         key={targetKey(target)}
         size="sm"
         variant="outline"
         aria-pressed={chosenNow}
+        aria-keyshortcuts={key}
         disabled={(closed || !fits(target, chosen)) && !chosenNow}
         onClick={() => choose(target)}
         className={chosenNow ? CHOSEN_BUTTON : undefined}
@@ -407,6 +433,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         <span className="min-w-0 truncate">{labelOf(target)}</span>
         {'Player' in target && home === 'bar' && !noRoom ? <TargetSeat seat={target.Player} /> : null}
         {divide !== undefined && chosenNow ? ` · ${shareOf(picked, target)}` : null}
+        {key === undefined ? null : <KeyHint>{key}</KeyHint>}
       </Button>
     )
   })

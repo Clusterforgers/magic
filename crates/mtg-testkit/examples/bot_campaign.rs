@@ -14,6 +14,7 @@ use mtg_testkit::RandomBot;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::harness::{CROWDED_TABLE, PlayOptions, bots_for};
 use mtg_testkit::invariants::InvariantChecker;
+use mtg_testkit::stopwatch::Stopwatch;
 use mtg_testkit::watchdog::Watchdog;
 use mtg_testkit::windows::{Mode, SeatWindows, Windows};
 
@@ -94,14 +95,6 @@ fn resident_mb() -> u64 {
         .map_or(0, |pages| pages * 4 / 1024)
 }
 
-/// The processor time this thread has used, so other programs on the machine make no answer slow.
-fn busy() -> Duration {
-    std::fs::read_to_string("/proc/thread-self/schedstat")
-        .ok()
-        .and_then(|line| line.split_whitespace().next()?.parse().ok())
-        .map_or(Duration::ZERO, Duration::from_nanos)
-}
-
 /// Plays one game as a server table with auto-pass does, listing its slow answers; the answers given, or its fault.
 fn play(seats: usize, seed: u64, limits: Limits) -> Result<usize, String> {
     let setup = mtg_testkit::commander_fuzz_setup(seats, seed).unwrap();
@@ -109,7 +102,7 @@ fn play(seats: usize, seed: u64, limits: Limits) -> Result<usize, String> {
         .map_err(|fault| fault.to_string())?
         .with_full_check_every(25);
     let mut watchdog = Watchdog::for_game(seed, &setup);
-    let begun = busy();
+    let begun = Stopwatch::start();
     let mut bots: Vec<RandomBot> = bots_for(seats, seed, PlayOptions::default());
     let mut engine = Engine::new(setup).map_err(|fault| fault.to_string())?;
     let mut windows = Windows::new(
@@ -138,10 +131,10 @@ fn play(seats: usize, seed: u64, limits: Limits) -> Result<usize, String> {
             .last()
             .and_then(|id| engine.state().object(*id))
             .map(|object| object.card().name.clone());
-        let started = busy();
+        let started = Stopwatch::start();
         let events = apply_answer(&mut engine, &decision, answer.clone())
             .map_err(|fault| format!("{fault}: {answer:?} to {decision:?}"))?;
-        let spent = busy().saturating_sub(started);
+        let spent = started.worked();
         if spent > limits.slow {
             let text = format!(
                 "{} ms at answer {answers}, turn {}, {permanents} permanents, {} events, stack top {top:?}: {} => {answer:?}",
@@ -161,7 +154,7 @@ fn play(seats: usize, seed: u64, limits: Limits) -> Result<usize, String> {
         if let Some(over) = watchdog.tally(state, decision.player, decision.kind.name(), &answer) {
             return Err(over);
         }
-        if busy().saturating_sub(begun) > limits.game {
+        if begun.worked() > limits.game {
             let secs = limits.game.as_secs();
             return Err(format!(
                 "over {secs} s of play at answer {answers}, turn {}, {permanents} permanents",

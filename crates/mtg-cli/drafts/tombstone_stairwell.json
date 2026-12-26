@@ -45,7 +45,7 @@
                               "as": "token2"
                             }
                           },
-                          { "Remember": { "what": { "Bound": "token2" }, "slot": "remembered" } }
+                          { "Remember": { "what": { "Bound": "token2" }, "slot": "tokens" } }
                         ]
                       }
                     }
@@ -67,12 +67,12 @@
               {
                 "Destroy": {
                   "what": {
-                    "Each": [{ "Is": { "Remembered": { "on": "This", "slot": "remembered" } } }]
+                    "Each": [{ "Is": { "Remembered": { "on": "This", "slot": "tokens" } } }]
                   },
                   "regenerate": false
                 }
               },
-              { "Forget": { "slot": "remembered" } }
+              { "Forget": { "slot": "tokens" } }
             ]
           }
         }

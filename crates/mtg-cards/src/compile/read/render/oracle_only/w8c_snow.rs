@@ -2,6 +2,7 @@
 //! with basic in its place, the supertype the selectors word, and the word is swapped back.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 use super::w4d_parts::{swapped, wordings};
@@ -28,7 +29,7 @@ fn w8c_snowed(text: &str) -> Option<String> {
     let words: Vec<String> = text
         .split(' ')
         .map(|word| {
-            let swapped = word.replacen("basic", "snow", 1);
+            let swapped = word.swap_once("basic", "snow");
             let plain = word.trim_start_matches("non");
             if plain.starts_with("basic") {
                 any = true;

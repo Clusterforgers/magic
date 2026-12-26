@@ -7,6 +7,7 @@ use super::tokens::Reader;
 use super::triggers::{article, player_verb};
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// "a nonland card" after "mills": the card a player mills; "one or more creature cards": a batch for each player.
@@ -69,10 +70,10 @@ pub(super) fn w8b_in_graveyard_wordings(texts: &[String]) -> Vec<String> {
         .iter()
         .filter(|text| text.contains("return ~ to its owner's hand"))
         .filter_map(|text| {
-            let (event, tail) = text.split_once(", ")?;
+            let (event, tail) = text.cut_once(", ")?;
             // The card names itself again or as "it" (Blood Operative: "return this card to your hand").
             let forms = ["return it to your hand", "return ~ to your hand"]
-                .map(|back| tail.replace("return ~ to its owner's hand", back));
+                .map(|back| tail.swap_all("return ~ to its owner's hand", back));
             Some(forms.map(|tail| format!("{event}, if ~ is in your graveyard, {tail}")))
         })
         .flatten()

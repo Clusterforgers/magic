@@ -4,6 +4,7 @@
 
 use crate::ability::Ability;
 use crate::refs::ZoneKind;
+use crate::seek::Seek as _;
 
 /// The words that return the card the renderers write, and the words that return it from the graveyard.
 const RETURNS: [(&str, &str); 3] = [
@@ -35,8 +36,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .filter(|text| text.contains(", if this card is in your graveyard, "))
         .flat_map(|text| {
             let bare = text
-                .replacen(", if this card is in your graveyard, ", ", ", 1)
-                .replacen(". Then if you do, ", ". If you do, ", 1);
+                .swap_once(", if this card is in your graveyard, ", ", ")
+                .swap_once(". Then if you do, ", ". If you do, ");
             RETURNS
                 .iter()
                 .filter(|(from, _)| bare.ends_with(from))

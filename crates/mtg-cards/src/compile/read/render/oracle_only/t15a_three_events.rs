@@ -5,6 +5,7 @@
 use super::super::{pattern_text, variants};
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 
@@ -27,10 +28,9 @@ fn t15a_event(event: &TriggerPattern) -> Option<String> {
     let text = text
         .strip_prefix("Whenever ")
         .or_else(|| text.strip_prefix("whenever "))?;
-    Some(text.replacen(
+    Some(text.swap_once(
         "a creature is put into a graveyard",
         "a creature card is put into a graveyard",
-        1,
     ))
 }
 

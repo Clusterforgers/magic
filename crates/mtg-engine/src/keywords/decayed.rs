@@ -59,6 +59,7 @@ impl KeywordRules for Decayed {
                     count: Amount::one(),
                     bind: None,
                 }],
+                unless_paid: None,
             }],
         }]
     }
@@ -100,6 +101,7 @@ mod tests {
                 this_turn: false,
                 targets: _,
                 effects,
+                unless_paid: None,
             },
         ] = effects.as_slice()
         else {

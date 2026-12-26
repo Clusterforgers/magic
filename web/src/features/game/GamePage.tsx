@@ -255,7 +255,11 @@ function SeatedGame({
   } else if (over) {
     // The result closes for a look at the final table and its log, and comes back from the strip above them.
     part = review ? TABLE : GAME_OVER
-    screen = review ? <TABLE.Part /> : <GAME_OVER.Part onReview={() => setReview(true)} />
+    screen = review ? (
+      <TABLE.Part />
+    ) : (
+      <GAME_OVER.Part api={api} token={token} watch={watch} onReview={() => setReview(true)} />
+    )
     title = 'Game over'
   } else if (state.seat !== null && !ended) {
     if (state.phase === 'playing') {
@@ -317,7 +321,7 @@ function SeatedGame({
           {serverNotice === null ? null : <div className="pointer-events-auto">{serverNotice}</div>}
           {looking ? (
             <div className="pointer-events-auto">
-              <ReviewBar onResult={() => setReview(false)} />
+              <ReviewBar api={api} onResult={() => setReview(false)} />
             </div>
           ) : null}
         </div>

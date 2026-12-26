@@ -6,6 +6,10 @@ import type { PlayerId } from "./PlayerId";
  */
 export type CycleAnswer = { 
 /**
+ * The fingerprint of the priority point the answer is given at; none for the answer to another question.
+ */
+at?: number, 
+/**
  * Who answered.
  */
 player: PlayerId, 

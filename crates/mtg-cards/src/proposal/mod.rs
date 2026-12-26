@@ -10,7 +10,10 @@ mod blocks;
 mod clread18_joined;
 mod complete;
 mod czb_apart;
+mod czd_memory;
+mod czd_own_name;
 mod e15c_beheld;
+mod lately;
 mod merge;
 pub(crate) mod pairing;
 pub mod partial;
@@ -289,6 +292,7 @@ fn judge(
     let skipped = ri23_skipped::ri23_skipped(&proposed, &paired.clauses, caps, &file);
     let card = complete::finish(proposed, &paired, printed);
     report.problems = hand_written.check_generated(&card, printed, names);
+    report.problems.extend(czd_memory::unwritten(&card, &file));
     if report.problems.is_empty() {
         report.problems = skipped;
     }

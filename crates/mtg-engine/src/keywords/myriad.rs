@@ -62,6 +62,7 @@ impl KeywordRules for Myriad {
                             bind: None,
                             duration: None,
                         }],
+                        unless_paid: None,
                     }],
                     otherwise: Vec::new(),
                 },

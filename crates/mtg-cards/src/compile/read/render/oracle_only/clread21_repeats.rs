@@ -5,6 +5,7 @@
 //! the pass did sets a flag (`Let` 1, and `Let` 0 otherwise). Steps beside the repeat, another bound and a flag set before
 //! other steps have no such wording: "this process" would be more or less than what is repeated.
 
+use crate::seek::Seek as _;
 use serde_json::{Map, Value, json};
 
 use super::clread5_idioms::times;
@@ -185,7 +186,7 @@ fn shared_color(pass: &[Value], condition: &Value) -> Option<&'static str> {
 /// The text with the words of the next pass in place of the stand-in, and those of its condition.
 fn said(text: &str, again: &str, held: Option<&str>) -> Option<String> {
     let gained = format!("gain {STAND_IN} life");
-    let (before, after) = text.split_once(&gained)?;
+    let (before, after) = text.cut_once(&gained)?;
     if after.contains(&gained) || before.ends_with("also ") || text.contains("hen you do, ") {
         return None;
     }

@@ -4,6 +4,7 @@
 //! that target a group ("Abilities your opponents activate that target a Merfolk you control cost {2} more to activate").
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::article;
@@ -54,7 +55,7 @@ fn times(value: &Value, mana: &Value) -> Vec<String> {
         };
         // "Add {R}. Spend this mana only to ...": the amount goes after the symbols, the sentences after them stay.
         let (symbols, after) = symbols
-            .split_once(". ")
+            .cut_once(". ")
             .map_or((symbols, String::new()), |(symbols, rest)| {
                 (symbols, format!(". {rest}."))
             });
@@ -107,8 +108,9 @@ fn produced_by(value: &Value, mana: &Value) -> Vec<String> {
     for noun in w5b_noun(&Value::Array(among.clone())) {
         for text in with_step(value, &json!({"AddMana": lands})) {
             if text.contains(&land) {
-                found
-                    .push(text.replace(&land, &format!("{} {noun} could produce", article(&noun))));
+                found.push(
+                    text.swap_all(&land, &format!("{} {noun} could produce", article(&noun))),
+                );
             }
         }
     }

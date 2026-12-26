@@ -11,6 +11,7 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
+              { "Bind": { "what": { "Target": 0 }, "as": "it" } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "EndCombat" } },
@@ -21,12 +22,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Creature" },
-                            {
-                              "AnyOf": [
-                                { "Blocks": { "Target": 0 } },
-                                { "BlockedBy": { "Target": 0 } }
-                              ]
-                            }
+                            { "BlockedThisTurn": [{ "Is": { "Bound": "it" } }] }
                           ]
                         }
                       }

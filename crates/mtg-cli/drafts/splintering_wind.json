@@ -33,29 +33,39 @@
                 }
               },
               {
-                "DelayedTrigger": {
-                  "when": {
-                    "ZoneChange": {
-                      "what": [{ "Is": { "Bound": "splinter" } }],
-                      "from": "Battlefield"
-                    }
-                  },
+                "RepeatEach": {
+                  "over": { "Bound": "splinter" },
+                  "as": "each",
                   "effects": [
                     {
-                      "Together": {
+                      "DelayedTrigger": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "Is": { "Bound": "each" } }],
+                            "from": "Battlefield"
+                          }
+                        },
                         "effects": [
                           {
-                            "DealDamage": {
-                              "source": { "Bound": "splinter" },
-                              "to": "You",
-                              "amount": 1
-                            }
-                          },
-                          {
-                            "DealDamage": {
-                              "source": { "Bound": "splinter" },
-                              "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                              "amount": 1
+                            "Together": {
+                              "effects": [
+                                {
+                                  "DealDamage": {
+                                    "source": { "Bound": "each" },
+                                    "to": "You",
+                                    "amount": 1
+                                  }
+                                },
+                                {
+                                  "DealDamage": {
+                                    "source": { "Bound": "each" },
+                                    "to": {
+                                      "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                                    },
+                                    "amount": 1
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]

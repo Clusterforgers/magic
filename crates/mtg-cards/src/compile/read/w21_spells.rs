@@ -6,6 +6,7 @@ use super::render::capitalize;
 use super::selectors::{Form, phrase_text};
 use super::statics::cost_subject_text;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, TallyEvent};
 use mtg_core::card::CardType;
 
@@ -69,7 +70,7 @@ fn group(found: &Spells, cast: bool) -> Option<String> {
         kinds.0.push(Pred::ControlledBy(Ref::You));
         let text = cost_subject_text(&kinds)?;
         // "Spells you cast with mana value 6 or greater": the number comes after who cast them.
-        return Some(match text.split_once(" with ") {
+        return Some(match text.cut_once(" with ") {
             Some((head, number)) => {
                 let number = number.strip_suffix(" you cast")?;
                 format!("{head} you cast{place} with {number}")
@@ -97,7 +98,7 @@ pub(super) fn blockers(selector: &Selector) -> Vec<(String, bool)> {
 
 /// "Each noncreature spell you cast": the group in the singular.
 fn each(text: &str) -> String {
-    format!("Each {}", text.replacen(" spells", " spell", 1))
+    format!("Each {}", text.swap_once(" spells", " spell"))
 }
 
 /// The subjects of a static ability over the spells a selector names, each with whether it is plural.
@@ -148,7 +149,7 @@ pub(super) fn first_subjects(selector: &Selector, condition: &Condition) -> Vec<
         return Vec::new();
     };
     // "The first spell you cast each turn", "The first instant or sorcery spell you cast each turn".
-    let Some((noun, cast)) = text.split_once(" you cast") else {
+    let Some((noun, cast)) = text.cut_once(" you cast") else {
         return Vec::new();
     };
     let Some(noun) = noun.strip_suffix(" spells") else {
@@ -158,7 +159,7 @@ pub(super) fn first_subjects(selector: &Selector, condition: &Condition) -> Vec<
             Vec::new()
         };
     };
-    let kinds = noun.replace(" and ", " or ");
+    let kinds = noun.swap_all(" and ", " or ");
     vec![(
         format!("The first {kinds} spell you cast{cast} each turn"),
         false,

@@ -10,6 +10,7 @@ use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition};
 
@@ -66,7 +67,7 @@ fn r4707_one_or_more_energy(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once("you may pay X life. If you do, create an X/X ")?;
+            let (head, tail) = text.cut_once("you may pay X life. If you do, create an X/X ")?;
             let body = tail.strip_suffix('.')?;
             (!body.contains('.') && !body.contains(" X")).then(|| {
                 format!(
@@ -134,7 +135,7 @@ fn r4707_activated(ability: &Ability, texts: &mut Vec<String>) {
         crate::compile::written_variants(&twin)
             .into_iter()
             .filter(|text| text.matches(&destroyed).count() == 1)
-            .map(|text| text.replace(&destroyed, &sacrificed)),
+            .map(|text| text.swap_all(&destroyed, &sacrificed)),
     );
     texts.extend(found);
 }

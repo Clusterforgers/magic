@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO games (id, status, recipe, visibility, code_digest, follows)\n             VALUES ($1, 'lobby', $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Bytea",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ac7ec21520ae0fb86334ff93e36f9df0b5fa94759162ad172b5e64e1eb493718"
+}

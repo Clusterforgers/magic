@@ -2,6 +2,7 @@
 //! creatures you control. If it was kicked, destroy all other creatures instead." The renderers say "this spell".
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a triggered ability that call the kicked card "it".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -12,8 +13,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.to_lowercase().contains("if this spell was kicked"))
         .map(|text| {
-            text.replace("if this spell was kicked", "if it was kicked")
-                .replace("If this spell was kicked", "If it was kicked")
+            text.swap_all("if this spell was kicked", "if it was kicked")
+                .swap_all("If this spell was kicked", "If it was kicked")
         })
         .collect();
     texts.extend(found);

@@ -125,11 +125,11 @@ export type TextPart =
   | { kind: 'name'; text: string; anchor: AnchorId }
   | { kind: 'term'; text: string }
 
-const TOKENS = /\{@([^}]+)\}|\{look\}|\{menu\}|\[\[([^\]]+)\]\]/g
+const TOKENS = /\{@([^}]+)\}|\{look\}|\{read\}|\{menu\}|\[\[([^\]]+)\]\]/g
 
 /**
  * `text` in parts: `{@anchor}` becomes `words(anchor)`, `{look}` "Hover over" (or "Press and hold" on touch, `coarse`),
- * `{menu}` what opens a card's menu, `[[term]]` a lexicon term. A sentence that starts with `{look}` keeps its capital.
+ * `{read}` how all of a card is read without playing it, `{menu}` what opens a card's menu, `[[term]]` a lexicon term. A sentence that starts with `{look}` keeps its capital.
  */
 export function textParts(text: string, words: (anchor: AnchorId) => string, coarse: boolean): TextPart[] {
   const parts: TextPart[] = []
@@ -144,6 +144,11 @@ export function textParts(text: string, words: (anchor: AnchorId) => string, coa
       const verb = coarse ? 'press and hold' : 'hover over'
       const start = text.slice(0, at).trim() === '' || /[.:!?]\s*$/.test(text.slice(0, at))
       parts.push({ kind: 'text', text: start ? verb.charAt(0).toUpperCase() + verb.slice(1) : verb })
+    } else if (whole === '{read}') {
+      const way = coarse
+        ? 'Holding it never plays it.'
+        : 'Right-click it or hold it to read it all: that never plays it.'
+      parts.push({ kind: 'text', text: way })
     } else if (whole === '{menu}') {
       const way = coarse ? 'press and hold it, then press the three dots' : 'right-click it'
       parts.push({ kind: 'text', text: way })

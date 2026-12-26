@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 /// The characteristic as the card words it.
@@ -45,8 +46,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = variants(&plain)
         .iter()
         .filter_map(|text| {
-            let text = text.replacen("up to two ", "up to X ", 1);
-            let (head, tail) = text.split_once(", put ")?;
+            let text = text.swap_once("up to two ", "up to X ");
+            let (head, tail) = text.cut_once(", put ")?;
             Some(format!("{head}, where X is ~'s {word}, put {tail}"))
         })
         .collect();

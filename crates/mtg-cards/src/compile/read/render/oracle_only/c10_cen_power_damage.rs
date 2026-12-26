@@ -6,6 +6,7 @@ use super::super::alternatives;
 use super::standin::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 /// Adds the wordings of an ability whose one effect is damage equal to the power of its own source.
@@ -70,7 +71,7 @@ fn c10_cen_recipients(ability: &Ability, to: &Value) -> Vec<String> {
         .into_iter()
         .filter_map(|sentences| match sentences.as_slice() {
             [one] => one
-                .split_once(" deals 1 damage to ")
+                .cut_once(" deals 1 damage to ")
                 .map(|(_, rest)| rest.to_owned()),
             _ => None,
         })

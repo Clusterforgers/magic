@@ -23,6 +23,8 @@ use mtg_protocol::rest::{
 };
 use sha2::{Digest, Sha256};
 
+use serde_json::json;
+
 use crate::api::{ApiError, MAX_NAME_CHARS, is_unsafe_in_names, read_json};
 use crate::auth::client_address;
 use crate::deck_choice::{self, Refused};
@@ -38,12 +40,16 @@ use crate::user_id::UserId;
 /// Bytes of the SHA-256 of a listing that its `ETag` keeps: 128 bits.
 const TAG_BYTES: usize = 16;
 
-fn failure(status: StatusCode, code: LobbyErrorCode, message: impl Into<String>) -> ApiError {
+pub(crate) fn failure(
+    status: StatusCode,
+    code: LobbyErrorCode,
+    message: impl Into<String>,
+) -> ApiError {
     ApiError::new(status, code.as_str(), message)
 }
 
 /// 429 with the seconds to wait in `Retry-After`.
-fn turned_away(blocked: Blocked, code: LobbyErrorCode, what: &str) -> ApiError {
+pub(crate) fn turned_away(blocked: Blocked, code: LobbyErrorCode, what: &str) -> ApiError {
     let seconds = blocked.seconds();
     // Quiet on purpose: a client that keeps knocking would fill the log.
     tracing::debug!(retry_after = seconds, what, "a client was turned away");
@@ -63,7 +69,7 @@ fn invalid_name() -> ApiError {
     )
 }
 
-fn shutting_down() -> ApiError {
+pub(crate) fn shutting_down() -> ApiError {
     failure(
         StatusCode::SERVICE_UNAVAILABLE,
         LobbyErrorCode::Unavailable,
@@ -150,7 +156,7 @@ fn forbidden(message: &str) -> ApiError {
 }
 
 /// A game id from a path; a malformed one is a `404`, like an unknown game.
-fn game_of(path: Result<Path<String>, PathRejection>) -> Result<GameId, ApiError> {
+pub(crate) fn game_of(path: Result<Path<String>, PathRejection>) -> Result<GameId, ApiError> {
     let Path(id) = path.map_err(|_| ApiError::not_found())?;
     id.parse().map_err(|_| ApiError::not_found())
 }
@@ -336,7 +342,8 @@ async fn brought(
     }
 }
 
-/// `POST /api/join`: takes a seat of the game a join code names, public or not.
+/// `POST /api/join`: takes a seat of the game a join code names, public or not. A game that has
+/// started is named in the refusal, so that the page can offer to watch it.
 pub(crate) async fn join_by_code(
     State(app): State<AppState>,
     request: Request,
@@ -359,7 +366,17 @@ pub(crate) async fn join_by_code(
     let seated = app
         .registry()
         .claim_with(id, Entrance::Code, claim, deck)
-        .await?;
+        .await
+        .map_err(|error| {
+            let started = matches!(error, ClaimError::Started);
+            let refusal = ApiError::from(error);
+            // Whoever has the code may know the game it names, and watch it (`StartedBody`).
+            if started {
+                refusal.with_field("game", json!(id.to_string()))
+            } else {
+                refusal
+            }
+        })?;
     Ok(joined(seated))
 }
 
@@ -441,7 +458,7 @@ async fn as_host(app: &AppState, headers: &HeaderMap, game: GameId) -> Result<Pl
 }
 /// The token of an `Authorization: Bearer` header. Another scheme (a proxy's basic auth) is not
 /// a seat token and is left alone.
-fn bearer(headers: &HeaderMap) -> Option<&str> {
+pub(crate) fn bearer(headers: &HeaderMap) -> Option<&str> {
     let value = headers.get(AUTHORIZATION)?.to_str().ok()?;
     let (scheme, token) = value.split_once(' ')?;
     scheme.eq_ignore_ascii_case("bearer").then(|| token.trim())

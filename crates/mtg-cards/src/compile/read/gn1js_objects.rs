@@ -9,6 +9,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
 /// The nouns of a subject named by its kind: "this creature", "that land".
@@ -346,8 +347,8 @@ pub(super) fn gn1js_texts(condition: &Condition) -> Vec<String> {
         }
         for form in &forms {
             let text = form
-                .replace("{'}", &gn1js_possessive(subject))
-                .replace("{}", subject);
+                .swap_all("{'}", &gn1js_possessive(subject))
+                .swap_all("{}", subject);
             if let Some(rest) = text.strip_prefix("it is ") {
                 out.push(format!("it's {rest}"));
             }
@@ -630,7 +631,7 @@ pub(super) fn gn1js_paid_named(ability: &Ability, text: &str) -> bool {
     if !matches!(ability, Ability::Activated { .. }) {
         return true;
     }
-    let Some((cost, effect)) = text.split_once(": ") else {
+    let Some((cost, effect)) = text.cut_once(": ") else {
         return true;
     };
     let types = [
@@ -811,11 +812,11 @@ pub(super) fn gn1js_same_wordings(
 pub(super) fn gn1js_those_counters(texts: &mut Vec<String>) {
     let mut more = Vec::new();
     for text in texts.iter() {
-        let Some(at) = text.find("remove all ") else {
+        let Some(at) = text.place_of("remove all ") else {
             continue;
         };
         let (before, rest) = text.split_at(at);
-        let Some((kind, tail)) = rest["remove all ".len()..].split_once(" counters from ~") else {
+        let Some((kind, tail)) = rest["remove all ".len()..].cut_once(" counters from ~") else {
             continue;
         };
         let counted = [" on it", " on ~"]

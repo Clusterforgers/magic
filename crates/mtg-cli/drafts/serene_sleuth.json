@@ -29,7 +29,12 @@
                 }
               },
               { "CreateToken": { "token": { "Named": "clue" }, "count": { "Bound": "goaded" } } },
-              { "Performed": { "action": "Investigated", "times": { "Bound": "goaded" } } }
+              { "Performed": { "action": "Investigated", "times": { "Bound": "goaded" } } },
+              {
+                "EndGoad": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                }
+              }
             ]
           }
         }

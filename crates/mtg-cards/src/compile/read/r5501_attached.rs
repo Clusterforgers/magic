@@ -5,6 +5,7 @@
 use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::refs::{Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{EntersChoice, ReplaceBy, ReplaceWhen};
 
 /// What may be chosen, and its words.
@@ -57,6 +58,6 @@ pub(super) fn r5501_last_chosen(written: &[String]) -> Vec<String> {
     written
         .iter()
         .filter(|text| text.starts_with("Equipped creature") && text.contains("the chosen color"))
-        .map(|text| text.replace("the chosen color", "the last chosen color"))
+        .map(|text| text.swap_all("the chosen color", "the last chosen color"))
         .collect()
 }

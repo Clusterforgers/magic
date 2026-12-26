@@ -23,12 +23,14 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
+use mtg_cards::effect::Effect;
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::events::Event;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::rules;
 use mtg_testkit::brain::threat::traits;
 use mtg_testkit::brain::windows::{Seated, Windows, asked};
 use mtg_testkit::brain::{Level, SeatBrain, Seen, brain, paced_brain};
@@ -217,21 +219,25 @@ fn unasked(
         }
         PriorityAction::Activate(ability) => {
             let rule = seen.card(ability.object)?.rules.get(ability.ability);
-            let text = rule.map_or_default(|rule| format!("{rule:?}"));
+            let does = |look: &dyn Fn(&Effect) -> bool| {
+                rule.is_some_and(|rule| rules::any(rule.effects(), look))
+            };
             let kind = match () {
-                () if text.contains("SacrificeSelf") && text.contains("Search {") => {
+                () if rule.is_some_and(|rule| rules::gives_itself_up(rule))
+                    && does(&rules::searches) =>
+                {
                     "an ability that searches and is gone"
                 }
-                () if text.contains("Draw {") => "an ability that draws",
-                () if text.contains("CreateToken") => "an ability that makes tokens",
-                () if text.contains("PutCounters") => "an ability that adds counters",
-                () if text.contains("Destroy")
-                    || text.contains("DealDamage")
-                    || text.contains("Exile") =>
-                {
-                    "an ability that removes"
+                () if does(&rules::draws) => "an ability that draws",
+                () if does(&rules::makes_tokens) => "an ability that makes tokens",
+                () if does(&|effect| matches!(effect, Effect::PutCounters { .. })) => {
+                    "an ability that adds counters"
                 }
-                () if text.contains("LoseLife") || text.contains("GainLife") => {
+                () if does(&rules::removes) => "an ability that removes",
+                () if does(&|effect| {
+                    matches!(effect, Effect::LoseLife { .. } | Effect::GainLife { .. })
+                }) =>
+                {
                     "an ability that moves life"
                 }
                 () => "another ability",

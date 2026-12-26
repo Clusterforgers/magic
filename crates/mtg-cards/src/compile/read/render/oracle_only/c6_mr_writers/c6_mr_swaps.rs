@@ -2,6 +2,8 @@
 //! planeswalker you don't control", "there are N or more ... counters on ~" in an activation condition, and "deals
 //! damage equal to ... to ..." for "deals X damage to ..., where X is ...".
 
+use crate::seek::Seek as _;
+
 /// A swap: the text the rules must hold, the renderers' words and the card's words.
 type C6MrSwap = (&'static str, &'static str, &'static str);
 
@@ -41,8 +43,8 @@ pub(super) fn add(json: &str, texts: &mut Vec<String>) {
 
 /// "Activate only if there are N or more ... counters on ~." for "Activate only if ~ has N or more ... counters on it."
 fn c6_mr_there_are(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("Activate only if ~ has ")?;
-    let (counters, tail) = rest.split_once(" counters on it.")?;
+    let (head, rest) = text.cut_once("Activate only if ~ has ")?;
+    let (counters, tail) = rest.cut_once(" counters on it.")?;
     Some(format!(
         "{head}Activate only if there are {counters} counters on ~.{tail}"
     ))
@@ -50,9 +52,9 @@ fn c6_mr_there_are(text: &str) -> Option<String> {
 
 /// "deals damage equal to [amount] to [what]." for "deals X damage to [what], where X is [amount]."
 fn c6_mr_equal_to(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("deals X damage to ")?;
-    let (what, rest) = rest.split_once(", where X is ")?;
-    let (amount, tail) = match rest.split_once(". ") {
+    let (head, rest) = text.cut_once("deals X damage to ")?;
+    let (what, rest) = rest.cut_once(", where X is ")?;
+    let (amount, tail) = match rest.cut_once(". ") {
         Some((amount, tail)) => (amount, format!(" {tail}")),
         None => (rest.strip_suffix('.')?, String::new()),
     };

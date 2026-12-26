@@ -2,6 +2,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The size change of a product of -2 and X, and the plain size change the renderers write instead.
 const TWICE: &str =
@@ -14,7 +15,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = twin_variants(ability, TWICE, PLAIN)
         .iter()
         .filter(|text| text.contains(" -X/-X"))
-        .map(|text| text.replace(" -X/-X", " twice -X/-X"))
+        .map(|text| text.swap_all(" -X/-X", " twice -X/-X"))
         .collect();
     texts.extend(said);
 }

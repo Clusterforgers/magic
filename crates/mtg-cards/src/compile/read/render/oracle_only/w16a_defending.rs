@@ -2,6 +2,7 @@
 //! ability is written with each opponent in that place and the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{swapped, wordings};
@@ -18,7 +19,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     for text in wordings(&value) {
         if text.matches("each opponent").count() == 1 && !text.contains("opponents") {
-            texts.push(text.replace("each opponent", "defending player"));
+            texts.push(text.swap_all("each opponent", "defending player"));
         }
     }
 }

@@ -15,6 +15,7 @@ use super::transform;
 use super::triggers;
 use crate::effect::Effect;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, CounterKind};
 
 /// The sentence shapes of this part, tried before those of `effects` (a look at the top card is read with the
@@ -398,7 +399,7 @@ fn sentence_wordings(sentence: &str, later: bool) -> Vec<String> {
         out.push(format!("{head}transform it"));
     }
     if sentence.starts_with("if there are ")
-        && let Some((counted, rest)) = sentence.split_once(", ")
+        && let Some((counted, rest)) = sentence.cut_once(", ")
     {
         let it = |text: &str| text.replace('~', "it");
         out.push(format!("{}, {rest}", it(counted)));
@@ -406,7 +407,7 @@ fn sentence_wordings(sentence: &str, later: bool) -> Vec<String> {
         out.push(format!("{}, {}", it(counted), it(rest)));
     }
     if let Some(rest) = sentence.strip_prefix("if ")
-        && let Some((condition, cast)) = rest.split_once(", you may ")
+        && let Some((condition, cast)) = rest.cut_once(", you may ")
         && cast::is_exiled_card_text(cast)
     {
         out.push(format!("you may {cast} if {condition}"));

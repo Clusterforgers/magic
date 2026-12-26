@@ -2,7 +2,7 @@ number	slug	verdict	fault	fixed
 3544	divine_intervention	edge	asks again as it resolves whether the last counter is gone	fixed
 3546	the_sea_devils	right		
 3548	intercessors_arrest	right		
-3549	homura_human_ascendant_homuras_essence	edge	enters as the Human and flips afterwards	clread20c
+3549	homura_human_ascendant_homuras_essence	edge	enters as the Human and flips afterwards	fixed
 3553	rampaging_growth	right		
 3555	gift_of_the_deity	right		
 3556	sheriff_of_safe_passage	right		
@@ -172,7 +172,7 @@ number	slug	verdict	fault	fixed
 3900	vine_gecko	right		
 3902	earnest_fellowship	right		
 3907	rhystic_cave	right		
-3909	sabertooth_cobra	wrong	{2} is paid as the next upkeep's trigger resolves, not before that step	clread20b
+3909	sabertooth_cobra	wrong	{2} is paid as the next upkeep's trigger resolves, not before that step	fixed
 3910	cellar_door	right		
 3913	case_of_the_pilfered_proof	right		
 3914	bloodbraid_marauder	right		
@@ -203,7 +203,7 @@ number	slug	verdict	fault	fixed
 3956	chong_and_lily_nomads	right		
 3957	xenic_poltergeist	edge	ends as the turn begins, not at the upkeep	fixed
 3958	nick_fury_spymaster	right		
-3960	cultivator_drone	edge	the mana cannot pay a cost that contains {C}	clread20d
+3960	cultivator_drone	edge	the mana cannot pay a cost that contains {C}	fixed
 3962	simic_guildmage	edge	an Aura attached to a player is a target	fixed
 3963	madame_vastra	right		
 3965	distant_memories	right		
@@ -249,7 +249,7 @@ number	slug	verdict	fault	fixed
 4042	idris_soul_of_the_tardis	right		
 4043	fertile_imagination	right		
 4047	death_by_dragons	right		
-4049	serene_sleuth	wrong	the creatures stay goaded	clread20a
+4049	serene_sleuth	wrong	the creatures stay goaded	fixed
 4050	ion_storm	right		
 4052	treacherous_link	right		
 4054	blood_lust	right		

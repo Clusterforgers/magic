@@ -4,6 +4,7 @@
 //! `ReplaceBy::AsCopy` and written back the same way. The exceptions are the changes a copy effect keeps in its
 //! copiable values: a type or subtype, keywords, a quoted ability, colors, a fixed power and toughness.
 
+use crate::seek::Seek as _;
 use std::sync::Arc;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -181,6 +182,7 @@ pub fn token_copy(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             } else {
                 sacrifice_them(copy)
             }],
+            unless_paid: None,
         });
     }
     Some(effects)
@@ -477,6 +479,7 @@ fn populate_later(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             this_turn: false,
             targets: Vec::new(),
             effects: vec![sacrifice_them(token)],
+            unless_paid: None,
         },
     ])
 }
@@ -1217,9 +1220,9 @@ pub(super) fn pronoun_wordings(texts: &[String]) -> Vec<String> {
         let mut bases = vec![text.clone()];
         // "For each of those creatures, create ..." is also "For each of them, create ...".
         if let Some(from) = text
-            .find("For each of those ")
-            .or_else(|| text.find("for each of those "))
-            && let Some(len) = text[from..].find(", create")
+            .place_of("For each of those ")
+            .or_else(|| text.place_of("for each of those "))
+            && let Some(len) = text[from..].place_of(", create")
         {
             let head = &text[..from + "For each of ".len()];
             bases.push(format!("{head}them{}", &text[from + len..]));
@@ -1230,11 +1233,11 @@ pub(super) fn pronoun_wordings(texts: &[String]) -> Vec<String> {
                 for subject in subjects {
                     for object in objects {
                         let swapped = base
-                            .replace(
+                            .swap_all(
                                 &format!(". {} ", render::capitalize(subjects[0])),
                                 &format!(". {} ", render::capitalize(subject)),
                             )
-                            .replace(&format!(" {} at ", objects[0]), &format!(" {object} at "));
+                            .swap_all(&format!(" {} at ", objects[0]), &format!(" {object} at "));
                         if swapped != *text {
                             found.push(swapped);
                         }
@@ -1267,7 +1270,9 @@ pub(super) fn attacking_wordings(texts: &[String]) -> Vec<String> {
     let itself = texts
         .iter()
         .filter(|text| {
-            let named = text.find("copy of ~").or_else(|| text.find("copies of ~"));
+            let named = text
+                .place_of("copy of ~")
+                .or_else(|| text.place_of("copies of ~"));
             named.is_some_and(|at| {
                 let before = text[..at].to_lowercase();
                 before
@@ -1277,8 +1282,8 @@ pub(super) fn attacking_wordings(texts: &[String]) -> Vec<String> {
             })
         })
         .map(|text| {
-            text.replace("copy of ~", "copy of it")
-                .replace("copies of ~", "copies of it")
+            text.swap_all("copy of ~", "copy of it")
+                .swap_all("copies of ~", "copies of it")
         });
     let mut found: Vec<String> = single.chain(itself).collect();
     let entering = entering_wordings(texts)
@@ -1352,6 +1357,7 @@ pub(super) fn delay_text(created: &Effect, delayed: &Effect, plural: bool) -> Op
         this_turn: false,
         targets: delayed_targets,
         effects,
+        unless_paid: None,
     } = delayed
     else {
         return None;

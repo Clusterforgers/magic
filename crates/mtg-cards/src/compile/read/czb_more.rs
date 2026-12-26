@@ -10,12 +10,12 @@ use super::clx_text::{MOVED, Place, Said};
 use super::clx_toward::Script;
 
 /// "Creatures", "lands": the plural of a card type.
-fn kinds(item: &Value) -> Option<String> {
+pub(super) fn kinds(item: &Value) -> Option<String> {
     Some(format!("{}s", item.get("Type")?.as_str()?.to_lowercase()))
 }
 
 /// The same data with one player's name in place of another's.
-fn renamed(value: &Value, from: &Value, to: &Value) -> Value {
+pub(super) fn renamed(value: &Value, from: &Value, to: &Value) -> Value {
     match value {
         value if value == from => to.clone(),
         Value::Object(fields) => fields

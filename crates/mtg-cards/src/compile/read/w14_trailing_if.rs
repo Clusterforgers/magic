@@ -3,6 +3,7 @@
 //! condition last, and a step after ", then" is also worded as a sentence of its own ("Mill two cards. Then return a card.").
 
 use super::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// The most places a condition may end at in one sentence ("if you control a Cleric, Druid, or Wizard, ..." has commas).
 const COMMAS: usize = 3;
@@ -27,7 +28,7 @@ pub(super) fn add(texts: &mut Vec<String>) {
 /// "you may put".
 fn single_may(text: &str) -> Option<String> {
     text.contains("you may you may ")
-        .then(|| text.replace("you may you may ", "you may "))
+        .then(|| text.swap_all("you may you may ", "you may "))
 }
 
 /// The text with one ", then " as a sentence end and "Then": "Mill two cards, then return a card." as "Mill two cards. Then return a card.".
@@ -62,7 +63,7 @@ fn trailing(text: &str) -> Vec<String> {
         let Some(sentence) = text[start..].strip_prefix("If ") else {
             continue;
         };
-        let end = sentence.find(". ").unwrap_or(sentence.len() - 1);
+        let end = sentence.place_of(". ").unwrap_or(sentence.len() - 1);
         let Some(body) = sentence.get(..end) else {
             continue;
         };

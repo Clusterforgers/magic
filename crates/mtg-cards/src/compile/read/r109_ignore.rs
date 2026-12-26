@@ -13,6 +13,7 @@ use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::modify::GameRule;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 
 /// The ways the card names the payer.
@@ -47,7 +48,7 @@ pub(super) fn r109_ignore_read(text: &str, x_free: bool, own: &Own) -> Option<Ve
     {
         return Some(found);
     }
-    let (first, rest) = text.split_once(". ")?;
+    let (first, rest) = text.cut_once(". ")?;
     let mut found = ce29_arrest(&format!("{first}."), x_free, own)?;
     let rest = PAYERS.iter().find_map(|head| rest.strip_prefix(head))?;
     let words = rest.strip_suffix(TAIL)?;
@@ -55,7 +56,7 @@ pub(super) fn r109_ignore_read(text: &str, x_free: bool, own: &Own) -> Option<Ve
     let words = words
         .strip_prefix("pay {")
         .map_or_else(|| words.to_owned(), |mana| format!("{{{mana}"));
-    let words = capitalize(&words.replace(" their ", " your "));
+    let words = capitalize(&words.swap_all(" their ", " your "));
     let tokens = tokenize(&words);
     let mut r = Reader::new(&tokens, false);
     let paid = cost(&mut r)?;
@@ -112,7 +113,7 @@ fn cost_words(cost: &Cost) -> Option<String> {
     {
         return Some("sacrifice a permanent".to_owned());
     }
-    Some(lowered(&cost_text(cost)?).replace(" your ", " their "))
+    Some(lowered(&cost_text(cost)?).swap_all(" your ", " their "))
 }
 
 /// Every wording of the three abilities as the clause; empty for any other three.

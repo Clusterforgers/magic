@@ -459,7 +459,7 @@ describe('special actions are offered as plays', () => {
     ['turn face up', { turnable: [10] }, 'Battlefield', { TurnFaceUp: 10 }],
     [
       'cast prepared',
-      { faces: [{ card: 10, face: 1, name: 'Spell', land: false }] },
+      { faces: [{ card: 10, face: 1, name: 'Spell', land: false, prepared: true }] },
       'Battlefield',
       { CastPrepared: 10 },
     ],

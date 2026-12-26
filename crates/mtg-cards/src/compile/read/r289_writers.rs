@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Adds the wordings of the r28-9 twins.
@@ -24,7 +25,7 @@ pub(super) fn r289_wordings(
     }
     for text in texts.iter() {
         if text.contains("during that player's next turn") {
-            found.push(text.replace("during that player's next turn", "during their next turn"));
+            found.push(text.swap_all("during that player's next turn", "during their next turn"));
         }
     }
     texts.add_new(found);

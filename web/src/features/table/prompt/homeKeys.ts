@@ -1,5 +1,5 @@
 /**
- * The keys of a decision in its home (`docs/ui-design.md`, Keys): A moves the focus to the answers, Enter with nothing
+ * The keys of a decision in its home (`docs/ui-design.md`, Keys): A moves the focus to the answer, Enter with nothing
  * focused presses the primary answer, and during a board choice Tab runs from the answers through the detail to the lit
  * objects of the table (opponents, your board, the hand) and back, skipping what cannot be chosen.
  */
@@ -7,15 +7,28 @@ import { useEffect } from 'react'
 import { isFocusFree } from './usePrimaryKey'
 import { usePromptKeys } from './usePromptKeys'
 
+/** What can be pressed. */
+const ENABLED = ':not(:disabled):not([aria-disabled="true"])'
+
 /** What a Tab can land on. */
 const FOCUSABLE =
   ':is(button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]):not([aria-disabled="true"])'
 
-/** The parts of the page that hold the decision on show, in reading order: its home, and the dock where a payment is answered (`answersInDock`). */
+/** The controls that choose something in a question: its modes, its costs, its players, its cards. */
+const CHOICES = `:is(:is([data-slot="prompt-choices"], [data-slot="player-answers"]) ${FOCUSABLE}, [data-slot="choice-overlay"] button:is([data-object-id], [data-candidate])${ENABLED})`
+
+/**
+ * The parts of the page that hold the decision on show, in reading order: the window its choices stand in where its home
+ * has no room for them, its home (the opening hand's panel has none), and the dock where a payment is answered
+ * (`answersInDock`).
+ */
 const parts = (): HTMLElement[] => {
-  const home = document.querySelector<HTMLElement>('[data-coach="ask"]')
+  const window = document.querySelector<HTMLElement>(
+    '[data-slot="decision-window"], [data-slot="choice-overlay"]:not([data-opening], [hidden])',
+  )
+  const home = document.querySelector<HTMLElement>('[data-coach="ask"], [data-opening]')
   const dock = document.querySelector<HTMLElement>('[data-slot="dock-answers"]')
-  return [home, dock].filter((part) => part !== null)
+  return [window, home, dock].filter((part) => part !== null)
 }
 
 const within = (selector: string): HTMLElement[] =>
@@ -24,17 +37,64 @@ const within = (selector: string): HTMLElement[] =>
 /** The first control of the decision, in its home or the dock, that matches `selector`. */
 export const homeControl = (selector: string): HTMLElement | undefined => within(selector)[0]
 
-/** The home's answers that can be pressed, the primary first. */
+/** The filled button, or a plain Yes or No, which fill neither. */
+const isMain = (button: HTMLElement): boolean =>
+  button.dataset['variant'] === 'default' || button.dataset['answer'] !== undefined
+const goesBack = (button: HTMLElement): boolean => button.dataset['slot'] === 'undo'
+
+/** The home's answers that can be pressed, the primary (the filled button) first. */
 export function answerButtons(): HTMLElement[] {
-  return within('[data-slot="prompt-actions"] > button:not(:disabled)')
+  const buttons = within('[data-slot="prompt-actions"] > button:not(:disabled):not([aria-disabled="true"])')
+  return [...buttons.filter(isMain), ...buttons.filter((button) => !isMain(button))]
 }
 
-/** Moves the focus to the home's primary answer, as the A key does; false when there is none. */
-export function focusAnswers(): boolean {
-  const [first] = answerButtons()
-  first?.focus()
-  return first !== undefined
+/**
+ * Where A may land, best first: the primary answer, the choices of the question, what the question lights on the table,
+ * the other answers, and what backs out last.
+ */
+export function answerStops(): HTMLElement[] {
+  const buttons = answerButtons()
+  return [
+    ...buttons.filter(isMain),
+    ...within(CHOICES),
+    ...(boardChoice() ? litObjects() : []),
+    ...buttons.filter((button) => !isMain(button) && !goesBack(button)),
+    ...buttons.filter(goesBack),
+  ]
 }
+
+/** How many frames A waits for an answer to come where only a way back is there: the choices of a question load apart. */
+const MOST_FRAMES = 120
+
+/**
+ * Moves the focus to the first answer that takes it, as the A key does; false when there is none. While a Confirm waits
+ * for the press before it to be over (`carryOver.ts`), or the choices still load and only a way back is there, it waits
+ * for them: no land that pays and no Cancel is taken in their place.
+ */
+export function focusAnswers(): boolean {
+  const from = document.activeElement
+  const asked = shownDecision()
+  const land = (frames: number): boolean => {
+    const stops = answerStops()
+    const early = within('[data-waiting]').length > 0 || stops.every(goesBack)
+    if (early && frames > 0) {
+      requestAnimationFrame(() => {
+        // Another question, or a focus moved meanwhile, takes the key's place.
+        if (shownDecision() === asked && document.activeElement === from) land(frames - 1)
+      })
+      return stops.length > 0
+    }
+    return stops.some((stop) => {
+      stop.focus()
+      return document.activeElement === stop
+    })
+  }
+  return land(MOST_FRAMES)
+}
+
+/** The id of the decision on show; undefined for none. */
+const shownDecision = (): string | undefined =>
+  document.querySelector<HTMLElement>('[data-decision-id]')?.dataset['decisionId']
 
 /** The objects a board choice lights, in reading order: the opponents, your board, then the hand. */
 export function litObjects(): HTMLElement[] {

@@ -28,6 +28,7 @@ fn spell_of(types: &[CardType], has_x: bool) -> Spend {
         r112_way: None,
         r112_x_one_each: 0,
         snow_any_color: false,
+        has_colorless: false,
     }
 }
 
@@ -40,6 +41,7 @@ fn ability(has_x: bool) -> Spend {
         r112_way: None,
         r112_x_one_each: 0,
         snow_any_color: false,
+        has_colorless: false,
     }
 }
 
@@ -91,6 +93,9 @@ fn tap(object: u64) -> ManaSource {
 #[case::a_cost_with_x_of_a_spell(&[SpendOn::CostWithX], spell_of(&[CardType::Instant], true), true)]
 #[case::a_cost_with_x_of_an_ability(&[SpendOn::CostWithX], ability(true), true)]
 #[case::a_cost_without_x(&[SpendOn::CostWithX], spell_of(&[CardType::Instant], false), false)]
+#[case::a_cost_with_colorless_of_an_effect(&[SpendOn::CostWithColorless], Spend::other().paying(&cost("{1}{C}")).into_owned(), true)]
+#[case::a_cost_with_colorless_of_a_spell(&[SpendOn::CostWithColorless], spell_of(&[CardType::Instant], false).paying(&cost("{C}{G}")).into_owned(), true)]
+#[case::a_generic_cost_has_no_colorless(&[SpendOn::CostWithColorless], spell_of(&[CardType::Instant], true).paying(&cost("{2}{G}")).into_owned(), false)]
 #[case::x_of_neither(&[SpendOn::CostWithX], Spend { has_x: true, ..Spend::other() }, false)]
 #[case::restricted_for_neither(&[SpendOn::Spell(SpendFilter::default())], Spend::other(), false)]
 #[case::a_rider_alone_limits_nothing_for_a_spell(&[rider()], spell_of(&[CardType::Instant], false), true)]
@@ -222,6 +227,19 @@ fn restricted_mana_beside_hybrid_and_phyrexian_symbols_wastes_least() {
     assert_eq!((payment.life, payment.restricted.len()), (0, 1));
     let payment = auto_payment(&phyrexian, &held, &[], LIFE, &instant).unwrap();
     assert_eq!((payment.life, payment.restricted.len()), (2, 0));
+}
+
+#[test]
+fn mana_restricted_to_costs_with_colorless_pays_every_symbol_of_such_a_cost() {
+    let unit = (ManaType::Colorless, vec![SpendOn::CostWithColorless]);
+    let held = pool(&[], &[unit.clone(), unit]);
+    let instant = spell_of(&[CardType::Instant], false);
+    for (price, paid) in [("{1}{C}", true), ("{2}", false), ("{C}{C}{C}", false)] {
+        let price = cost(price);
+        assert_eq!(can_afford(&price, &held, &[], LIFE, &instant), paid);
+        let payment = auto_payment(&price, &held, &[], LIFE, &instant);
+        assert_eq!(payment.is_some_and(|p| p.restricted.len() == 2), paid);
+    }
 }
 
 #[test]

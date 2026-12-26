@@ -1,0 +1,145 @@
+=== Sabertooth Cobra: unpaid, the second poison counter comes at the upkeep
+players 2
+at 2 0 Main1
+bf 0 Sabertooth Cobra; Forest*4
+bf 1 Mountain*2
+do
+until Att
+attack Sabertooth Cobra>1
+until 3.Draw
+counters 1 poison 2
+=== Sabertooth Cobra: paid at instant speed in the turn it hit
+players 2
+at 2 0 Main1
+bf 0 Sabertooth Cobra; Forest*4
+bf 1 Mountain*2
+do
+until Att
+attack Sabertooth Cobra>1
+until 2.Main2
+settle
+counters 1 poison 1
+pass
+calloff Sabertooth Cobra
+tapped Mountain~1
+tapped Mountain~2
+until 3.Draw
+counters 1 poison 1
+=== Sabertooth Cobra: without the mana nobody can pay, and the counter comes
+players 2
+at 2 0 Main1
+bf 0 Sabertooth Cobra
+bf 1 Mountain
+do
+until Att
+attack Sabertooth Cobra>1
+until 2.Main2
+settle
+pass
+refuse calloff Sabertooth Cobra
+until 3.Draw
+counters 1 poison 2
+=== Sabertooth Cobra: the Cobra is gone, and paying still calls the trigger off
+players 2
+at 2 0 Main1
+bf 0 Sabertooth Cobra
+bf 1 Mountain*3
+hand 1 Lightning Bolt
+do
+until Att
+attack Sabertooth Cobra>1
+until 2.Main2
+settle
+pass
+cast Lightning Bolt > Sabertooth Cobra
+settle
+zone gy 0 Sabertooth Cobra
+pass
+calloff Sabertooth Cobra
+until 3.Draw
+counters 1 poison 1
+=== two Sabertooth Cobras: each payment calls one trigger off
+players 2
+at 2 0 Main1
+bf 0 Sabertooth Cobra*2
+bf 1 Mountain*2
+do
+until Att
+attack Sabertooth Cobra>1; Sabertooth Cobra>1
+until 2.Dmg
+order 0,1
+until 2.Main2
+settle
+counters 1 poison 2
+pass
+calloff Sabertooth Cobra~1
+until 3.Draw
+counters 1 poison 3
+=== the player who would lose life is the only one who may pay: Glass Asp at three players
+players 3
+at 3 0 Main1
+bf 0 Glass Asp; Forest*4
+bf 1 Mountain*2
+bf 2 Mountain*2
+do
+until Att
+attack Glass Asp>1
+until 3.Main2
+settle
+refuse calloff Glass Asp
+pass
+calloff Glass Asp
+until 4.Main1
+life 1 18
+=== Glass Asp: unpaid, two life at the draw step
+players 2
+at 2 0 Main1
+bf 0 Glass Asp
+bf 1 Mountain*2
+do
+until Att
+attack Glass Asp>1
+until 3.Main1
+life 1 16
+=== Nafs Asp: one life for one mana, paid
+players 2
+at 2 0 Main1
+bf 0 Nafs Asp
+bf 1 Mountain
+do
+until Att
+attack Nafs Asp>1
+until 2.Main2
+settle
+pass
+calloff Nafs Asp
+until 3.Main1
+life 1 19
+=== Quenchable Fire: the target pays blue in its own turn, once
+players 2
+at 2 0 Main1
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Quenchable Fire
+do
+cast Quenchable Fire > p1
+settle
+life 1 17
+until 3.Main1
+calloff Quenchable Fire
+refuse calloff Quenchable Fire
+until 4.Draw
+life 1 17
+=== Quenchable Fire: unpaid, three more at the next upkeep of its controller, not at the other upkeep
+players 2
+at 2 0 Main1
+bf 0 Mountain*4
+bf 1 Mountain*2
+hand 0 Quenchable Fire
+do
+cast Quenchable Fire > p1
+settle
+until 3.Main1
+life 1 17
+until 4.Draw
+life 1 14

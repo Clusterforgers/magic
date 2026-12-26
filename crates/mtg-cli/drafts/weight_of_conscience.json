@@ -13,9 +13,10 @@
           "Activated": {
             "cost": [
               {
-                "TapPermanents": {
-                  "filter": [{ "Type": "Creature" }, { "SharesSubtype": "This" }],
-                  "count": 2
+                "Clread23TapAlike": {
+                  "filter": [{ "Type": "Creature" }],
+                  "count": 2,
+                  "alike": "R6012ShareCreatureType"
                 }
               }
             ],

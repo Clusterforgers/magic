@@ -29,6 +29,7 @@ use mtg_testkit::corpus::card;
 use mtg_testkit::decks::{
     fuzz_setup, pick_fuzz_setup, spell_fuzz_setup, symbol_fuzz_setup, trigger_fuzz_setup,
 };
+use mtg_testkit::stopwatch::Stopwatch;
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
 use tokio::sync::watch;
@@ -256,8 +257,9 @@ fn a_searching_brain_asked_late_answers_the_stolen_flickerwisp_target_within_the
     let waited = Duration::from_secs(4);
     let asked = std::time::Instant::now().checked_sub(waited).unwrap();
     searching.set_asked(asked);
+    let watch = Stopwatch::start();
     let answer = searching.choose(&decision, Some(driver.engine()));
-    let took = asked.elapsed().saturating_sub(waited);
+    let took = watch.awake();
     assert!(
         took < Duration::from_millis(2500),
         "the brain took {took:?} past the wait"

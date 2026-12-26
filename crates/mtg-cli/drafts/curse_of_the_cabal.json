@@ -44,16 +44,12 @@
               {
                 "May": {
                   "who": "Triggering",
-                  "effects": [
-                    { "Sacrifice": { "who": "Triggering", "filter": [], "as": "sacrificed" } }
-                  ]
+                  "effects": [{ "Sacrifice": { "who": "Triggering", "filter": [] } }]
                 }
               },
               {
                 "If": {
-                  "condition": {
-                    "Compare": { "left": { "Bound": "sacrificed~moved" }, "op": "Gt", "right": 0 }
-                  },
+                  "condition": "Performed",
                   "then": [
                     { "PutCounters": { "on": "This", "counter": { "Other": "time" }, "count": 2 } }
                   ]
