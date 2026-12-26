@@ -16,8 +16,11 @@
               }
             },
             "effects": [
-              { "Destroy": { "what": "Triggering" } },
-              { "Destroy": { "what": "Dealer" } }
+              {
+                "Destroy": {
+                  "what": { "Each": [{ "AnyOf": [{ "Is": "Triggering" }, { "Is": "Dealer" }] }] }
+                }
+              }
             ]
           }
         },
@@ -31,8 +34,11 @@
               }
             },
             "effects": [
-              { "Destroy": { "what": "Triggering" } },
-              { "Destroy": { "what": "Dealer" } }
+              {
+                "Destroy": {
+                  "what": { "Each": [{ "AnyOf": [{ "Is": "Triggering" }, { "Is": "Dealer" }] }] }
+                }
+              }
             ]
           }
         }

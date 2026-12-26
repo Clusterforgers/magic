@@ -14,8 +14,8 @@
           }
         },
         {
-          "Keyword": {
-            "Equip": [
+          "Activated": {
+            "cost": [
               { "Mana": "{10}" },
               {
                 "Changed": {
@@ -24,7 +24,12 @@
                   "per": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
                 }
               }
-            ]
+            ],
+            "timing": "Sorcery",
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+            ],
+            "effects": [{ "Attach": { "what": "This", "to": { "Target": 0 } } }]
           }
         }
       ]

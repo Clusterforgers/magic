@@ -25,8 +25,7 @@
                               "Sacrifice": {
                                 "filter": [
                                   { "Not": { "Is": { "Target": 0 } } },
-                                  { "Not": { "Type": "Land" } },
-                                  "Other"
+                                  { "Not": { "Type": "Land" } }
                                 ]
                               }
                             }

@@ -36,12 +36,7 @@
                     }
                   },
                   "then": [
-                    {
-                      "Let": {
-                        "as": "number2",
-                        "amount": { "Times": { "by": 2, "of": { "Bound": "discarded~moved" } } }
-                      }
-                    },
+                    { "Let": { "as": "number2", "amount": { "Bound": "discarded~moved" } } },
                     {
                       "Reflexive": {
                         "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
@@ -49,7 +44,7 @@
                           {
                             "DealDamage": {
                               "to": { "Target": 0 },
-                              "amount": { "Bound": "number2" }
+                              "amount": { "Times": { "by": 2, "of": { "Bound": "number2" } } }
                             }
                           }
                         ]

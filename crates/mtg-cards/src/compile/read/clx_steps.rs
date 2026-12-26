@@ -354,6 +354,7 @@ impl Script<'_> {
             for on in self.steps(&two, place) {
                 found.push((1, Self::told(&effects[..1], on)));
             }
+            found.extend(self.worded_steps(effects, place));
             return found;
         }
         found.extend(self.once_more(effects, place));

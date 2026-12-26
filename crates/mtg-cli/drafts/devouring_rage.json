@@ -20,13 +20,22 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
+                  "mods": [{ "ModifyPT": { "power": 3, "toughness": 0 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
                   "mods": [
                     {
                       "ModifyPT": {
                         "power": {
                           "Times": {
                             "by": 3,
-                            "of": { "Sum": [{ "CountOf": { "of": "Paid", "filter": [] } }, 1] }
+                            "of": {
+                              "CountOf": { "of": "Paid", "filter": [{ "Subtype": "Spirit" }] }
+                            }
                           }
                         },
                         "toughness": 0

@@ -15,15 +15,7 @@
             "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }, { "AddKeyword": "Reach" }]
           }
         },
-        { "Rule": { "rule": { "Combat": { "who": "Attached", "quirk": "BlockIgnoringShadow" } } } },
-        {
-          "Static": {
-            "affected": {
-              "Each": [{ "Type": "Creature" }, { "Is": "Attached" }, { "HasKeyword": "Shadow" }]
-            },
-            "mods": ["CantBlock"]
-          }
-        }
+        { "Rule": { "rule": { "Combat": { "who": "Attached", "quirk": "BlockIgnoringShadow" } } } }
       ]
     }
   ]

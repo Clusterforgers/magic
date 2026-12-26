@@ -12,19 +12,9 @@
             "effects": [
               { "BecomeDayNight": { "to": "Night" } },
               {
-                "Choose": {
-                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
-                  "count": {
-                    "min": 0,
-                    "max": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] }
-                  },
-                  "as": "chosen"
-                }
-              },
-              {
                 "Discard": {
-                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }, { "In": "Hand" }] },
-                  "filter": [{ "Is": { "Bound": "chosen" } }],
+                  "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "optional": true,
                   "as": "discarded"
                 }
               },

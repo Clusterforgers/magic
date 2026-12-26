@@ -36,9 +36,10 @@
               }
             ],
             "condition": {
-              "Matches": {
-                "subject": "This",
-                "selector": [{ "CounterCount": { "kind": "charge", "op": "Ge", "to": 10 } }]
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 10
               }
             }
           }

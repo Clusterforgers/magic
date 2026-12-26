@@ -10,38 +10,20 @@
         { "Keyword": { "Enchant": [{ "Type": "Creature" }] } },
         {
           "Triggered": {
-            "when": {
-              "Attacks": {
-                "what": [
-                  { "Is": "Attached" },
-                  { "Compare": { "stat": "Power", "op": "Le", "to": 2 } }
-                ]
+            "when": { "Attacks": { "what": [{ "Is": "Attached" }] } },
+            "if": {
+              "Compare": {
+                "left": { "Stat": { "of": "Triggering", "stat": "Power" } },
+                "op": "Le",
+                "right": 2
               }
             },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "CountOf": {
-                          "of": "Triggering",
-                          "filter": [{ "Compare": { "stat": "Power", "op": "Le", "to": 2 } }]
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": "Triggering",
-                        "mods": ["CantBeBlocked"],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                "Continuous": {
+                  "affected": "Triggering",
+                  "mods": ["CantBeBlocked"],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

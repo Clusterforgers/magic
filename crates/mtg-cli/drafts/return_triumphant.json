@@ -22,7 +22,7 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "returned" } },
               {
                 "R6602CreateAttached": {
                   "token": {
@@ -70,7 +70,7 @@
                       ]
                     }
                   },
-                  "to": { "Target": 0 }
+                  "to": { "Bound": "returned" }
                 }
               }
             ]

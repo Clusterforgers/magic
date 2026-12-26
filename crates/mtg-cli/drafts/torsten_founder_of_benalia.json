@@ -17,6 +17,7 @@
                 "Choose": {
                   "from": {
                     "Each": [
+                      { "In": "Library" },
                       { "Is": { "Bound": "top" } },
                       { "AnyOf": [{ "Type": "Creature" }, { "Type": "Land" }] }
                     ]
@@ -30,6 +31,7 @@
                 "Move": {
                   "what": {
                     "Each": [
+                      { "In": "Library" },
                       { "Is": { "Bound": "top" } },
                       { "Not": { "Is": { "Bound": "picked" } } }
                     ]

@@ -17,7 +17,10 @@
         {
           "Rule": {
             "rule": {
-              "Cant": { "who": "Attached", "action": { "BeTargeted": [{ "Type": "Artifact" }] } }
+              "Cant": {
+                "who": "Attached",
+                "action": { "BeTargeted": [{ "Not": "Spell" }, { "Type": "Artifact" }] }
+              }
             }
           }
         },

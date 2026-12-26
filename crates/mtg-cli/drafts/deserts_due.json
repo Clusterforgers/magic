@@ -14,29 +14,26 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
+                  "mods": [{ "ModifyPT": { "power": -2, "toughness": -2 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
                   "mods": [
                     {
                       "ModifyPT": {
                         "power": {
                           "Times": {
                             "by": -1,
-                            "of": {
-                              "Sum": [
-                                { "Count": [{ "Subtype": "Desert" }, { "ControlledBy": "You" }] },
-                                2
-                              ]
-                            }
+                            "of": { "Count": [{ "Subtype": "Desert" }, { "ControlledBy": "You" }] }
                           }
                         },
                         "toughness": {
                           "Times": {
                             "by": -1,
-                            "of": {
-                              "Sum": [
-                                { "Count": [{ "Subtype": "Desert" }, { "ControlledBy": "You" }] },
-                                2
-                              ]
-                            }
+                            "of": { "Count": [{ "Subtype": "Desert" }, { "ControlledBy": "You" }] }
                           }
                         }
                       }

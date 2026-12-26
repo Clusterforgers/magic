@@ -17,23 +17,15 @@
                   "effects": [
                     { "LookAtTop": { "who": { "Target": 0 }, "as": "top" } },
                     {
-                      "Choose": {
-                        "from": { "Bound": "top" },
-                        "count": { "min": 0, "max": null },
-                        "as": "kept2",
-                        "rest_as": "rest3"
-                      }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "kept2" },
-                        "to": { "Library": { "place": "Bottom" } }
-                      }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "rest3" },
-                        "to": { "Library": { "place": "Top", "order": "Chosen" } }
+                      "May": {
+                        "effects": [
+                          {
+                            "Move": {
+                              "what": { "Bound": "top" },
+                              "to": { "Library": { "place": "Bottom" } }
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

@@ -10,17 +10,7 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{W}" }, "Tap"],
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    { "Type": "Enchantment" },
-                    { "Subtype": "Aura" },
-                    { "In": "Graveyard" }
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": [{ "Subtype": "Aura" }, { "In": "Graveyard" }] } }],
             "effects": [
               {
                 "Choose": {

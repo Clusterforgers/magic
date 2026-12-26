@@ -38,8 +38,8 @@
           "CostModifier": {
             "applies_to": ["This"],
             "change": "Reduce",
-            "mana": "{1}",
-            "per": { "When": { "condition": "AdditionalCostPaid", "then": 2, "otherwise": 0 } }
+            "mana": "{2}",
+            "condition": "AdditionalCostPaid"
           }
         }
       ]

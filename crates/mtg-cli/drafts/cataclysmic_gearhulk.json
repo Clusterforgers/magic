@@ -22,7 +22,7 @@
                       { "Type": "Artifact" }
                     ]
                   },
-                  "as": "card2"
+                  "as": "artifact"
                 }
               },
               {
@@ -35,7 +35,7 @@
                       { "Type": "Creature" }
                     ]
                   },
-                  "as": "card3"
+                  "as": "creature"
                 }
               },
               {
@@ -48,7 +48,7 @@
                       { "Type": "Enchantment" }
                     ]
                   },
-                  "as": "card4"
+                  "as": "enchantment"
                 }
               },
               {
@@ -61,48 +61,26 @@
                       { "Type": "Planeswalker" }
                     ]
                   },
-                  "as": "card5"
+                  "as": "planeswalker"
                 }
               },
-              {
-                "Bind": {
-                  "what": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          { "Is": { "Bound": "card2" } },
-                          { "Is": { "Bound": "card3" } },
-                          { "Is": { "Bound": "card4" } },
-                          { "Is": { "Bound": "card5" } }
-                        ]
-                      },
-                      {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
-                      }
-                    ]
-                  },
-                  "as": "picks"
-                }
-              },
-              { "Reveal": { "what": { "Bound": "picks" } } },
               {
                 "Sacrifice": {
                   "who": "EachPlayer",
                   "filter": [
                     { "Not": { "Type": "Land" } },
-                    { "Not": { "Is": { "Bound": "picks" } } }
+                    { "Not": { "Is": { "Bound": "artifact" } } },
+                    { "Not": { "Is": { "Bound": "creature" } } },
+                    { "Not": { "Is": { "Bound": "enchantment" } } },
+                    { "Not": { "Is": { "Bound": "planeswalker" } } }
                   ],
                   "count": {
                     "Count": [
                       { "Not": { "Type": "Land" } },
-                      { "Not": { "Is": { "Bound": "picks" } } }
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } },
+                      { "Not": { "Is": { "Bound": "enchantment" } } },
+                      { "Not": { "Is": { "Bound": "planeswalker" } } }
                     ]
                   }
                 }

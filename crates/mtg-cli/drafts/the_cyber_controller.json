@@ -16,8 +16,8 @@
                 "Move": {
                   "what": {
                     "Each": [
-                      { "Is": { "Bound": "milled" } },
                       { "Type": "Creature" },
+                      { "Is": { "Bound": "milled" } },
                       { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] }
                     ]
                   },

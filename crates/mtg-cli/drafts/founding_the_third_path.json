@@ -17,40 +17,11 @@
                   "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
                   "free": true,
                   "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                     {
                       "AnyOf": [
-                        {
-                          "Not": {
-                            "AnyOf": [
-                              { "Not": { "Type": "Instant" } },
-                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } } }
-                            ]
-                          }
-                        },
-                        {
-                          "Not": {
-                            "AnyOf": [
-                              { "Not": { "Type": "Instant" } },
-                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } } }
-                            ]
-                          }
-                        },
-                        {
-                          "Not": {
-                            "AnyOf": [
-                              { "Not": { "Type": "Sorcery" } },
-                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } } }
-                            ]
-                          }
-                        },
-                        {
-                          "Not": {
-                            "AnyOf": [
-                              { "Not": { "Type": "Sorcery" } },
-                              { "Not": { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } } }
-                            ]
-                          }
-                        }
+                        { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } },
+                        { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } }
                       ]
                     }
                   ]

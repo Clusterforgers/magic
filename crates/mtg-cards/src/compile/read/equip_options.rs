@@ -1,7 +1,7 @@
 //! Equip with options (CR 702.6): the activated abilities that attach an Equipment stand for one keyword line. The line
 //! words each way to pay ("Equip {2} or {B}", "Equip\u{2014}Pay {3} or discard a card."), a limit ("Activate only once each
 //! turn.") and a reduction ("This ability costs {1} less to activate for each other Equipment you control.", "... for
-//! each color of the creature it targets.").
+//! each color of the creature it targets.", "... {X} less to activate, where X is the power of the creature it targets.").
 
 use super::costs::text as cost_text;
 use crate::ability::{Ability, CostChange, Limit, Timing};
@@ -91,6 +91,12 @@ fn reduce(mana: &str, per: &Amount) -> Option<String> {
             stat: StatKind::Colors,
         } => Some(format!(
             "{head} {mana} less to activate for each color of the creature it targets."
+        )),
+        Amount::Stat {
+            of: Ref::Target(0),
+            stat: StatKind::Power,
+        } if mana == "{1}" => Some(format!(
+            "{head} {{X}} less to activate, where X is the power of the creature it targets."
         )),
         Amount::Count(selector) => {
             let [

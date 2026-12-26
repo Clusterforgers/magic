@@ -13,12 +13,11 @@
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],
             "effects": [
-              { "Bind": { "what": { "Target": 0 }, "as": "creature" } },
               {
                 "R6602CreateAttached": {
                   "token": {
                     "Custom": {
-                      "name": "Monster Role",
+                      "name": "Monster",
                       "types": ["Enchantment"],
                       "subtypes": ["Aura", "Role"],
                       "abilities": [
@@ -35,9 +34,10 @@
                       ]
                     }
                   },
-                  "to": { "Bound": "creature" }
+                  "to": { "Target": 0 }
                 }
               },
+              { "Bind": { "what": { "Target": 0 }, "as": "creature" } },
               {
                 "Reflexive": {
                   "targets": [

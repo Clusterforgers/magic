@@ -14,22 +14,7 @@
               { "what": "Player" },
               {
                 "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
-                "bounds": {
-                  "min": {
-                    "When": {
-                      "condition": { "Compare": { "left": "Promised", "op": "Ge", "right": 1 } },
-                      "then": 1,
-                      "otherwise": 0
-                    }
-                  },
-                  "max": {
-                    "When": {
-                      "condition": { "Compare": { "left": "Promised", "op": "Ge", "right": 1 } },
-                      "then": 1,
-                      "otherwise": 0
-                    }
-                  }
-                }
+                "bounds": { "min": 1, "max": "Promised" }
               }
             ],
             "effects": [

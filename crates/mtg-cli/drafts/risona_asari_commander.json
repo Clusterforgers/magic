@@ -10,33 +10,18 @@
         { "Keyword": "Haste" },
         {
           "Triggered": {
-            "when": {
-              "DealsDamage": {
-                "source": ["This", { "Not": { "HasCounter": { "Other": "indestructible" } } }],
-                "to": "EachPlayer",
-                "combat": true
+            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
+            "if": {
+              "Compare": {
+                "left": {
+                  "Count": ["This", { "Not": { "HasCounter": { "Other": "indestructible" } } }]
+                },
+                "op": "Ge",
+                "right": 1
               }
             },
             "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          "This",
-                          { "Not": { "HasCounter": { "Other": "indestructible" } } }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    { "PutCounters": { "on": "This", "counter": { "Other": "indestructible" } } }
-                  ]
-                }
-              }
+              { "PutCounters": { "on": "This", "counter": { "Other": "indestructible" } } }
             ]
           }
         },

@@ -12,71 +12,29 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  { "Type": "Creature" },
-                  "Other",
-                  { "ControlledBy": "You" },
-                  {
-                    "AnyOf": [
-                      {
-                        "Compare": {
-                          "stat": "Power",
-                          "op": "Gt",
-                          "to": { "Stat": { "of": "This", "stat": "Power" } }
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "stat": "Toughness",
-                          "op": "Gt",
-                          "to": { "Stat": { "of": "This", "stat": "Toughness" } }
-                        }
-                      }
-                    ]
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                 "to": "Battlefield"
               }
             },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "CountOf": {
-                          "of": "Triggering",
-                          "filter": [
-                            { "Type": "Creature" },
-                            {
-                              "AnyOf": [
-                                {
-                                  "Compare": {
-                                    "stat": "Power",
-                                    "op": "Gt",
-                                    "to": { "Stat": { "of": "This", "stat": "Power" } }
-                                  }
-                                },
-                                {
-                                  "Compare": {
-                                    "stat": "Toughness",
-                                    "op": "Gt",
-                                    "to": { "Stat": { "of": "This", "stat": "Toughness" } }
-                                  }
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
+            "if": {
+              "Any": [
+                {
+                  "Compare": {
+                    "left": { "Stat": { "of": "Triggering", "stat": "Power" } },
+                    "op": "Gt",
+                    "right": { "Stat": { "of": "This", "stat": "Power" } }
+                  }
+                },
+                {
+                  "Compare": {
+                    "left": { "Stat": { "of": "Triggering", "stat": "Toughness" } },
+                    "op": "Gt",
+                    "right": { "Stat": { "of": "This", "stat": "Toughness" } }
+                  }
                 }
-              }
-            ]
+              ]
+            },
+            "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
           }
         }
       ]

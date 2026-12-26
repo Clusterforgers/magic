@@ -10,36 +10,38 @@
         {
           "Spell": {
             "effects": [
+              { "ChooseValue": { "kind": { "Options": ["land", "nonland"] }, "as": "kind" } },
               {
-                "Either": {
-                  "first": [
+                "If": {
+                  "condition": { "ChosenWord": { "name": "kind", "word": "land" } },
+                  "then": [
                     {
                       "RevealUntil": {
                         "filter": [{ "Type": "Land" }],
                         "as": "found",
-                        "revealed_as": "revealed2"
+                        "revealed_as": "revealed"
                       }
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     {
                       "Move": {
-                        "what": { "Bound": "revealed2" },
+                        "what": { "Bound": "revealed" },
                         "to": { "Library": { "place": "Bottom", "order": "Random" } }
                       }
                     }
                   ],
-                  "second": [
+                  "otherwise": [
                     {
                       "RevealUntil": {
                         "filter": [{ "Not": { "Type": "Land" } }],
-                        "as": "found3",
-                        "revealed_as": "revealed4"
+                        "as": "found",
+                        "revealed_as": "revealed"
                       }
                     },
-                    { "Move": { "what": { "Bound": "found3" }, "to": "Hand" } },
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     {
                       "Move": {
-                        "what": { "Bound": "revealed4" },
+                        "what": { "Bound": "revealed" },
                         "to": { "Library": { "place": "Bottom", "order": "Random" } }
                       }
                     }

@@ -14,14 +14,6 @@
               { "Scry": {} },
               { "LookAtTop": { "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
-              { "Move": { "what": { "Bound": "kept2" }, "to": { "Library": { "place": "Top" } } } },
-              {
-                "Move": {
-                  "what": { "Bound": "rest3" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
-              },
               {
                 "Continuous": {
                   "affected": "This",
@@ -31,23 +23,13 @@
                         "power": {
                           "Times": {
                             "by": -1,
-                            "of": {
-                              "Total": {
-                                "of": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"],
-                                "stat": "ManaValue"
-                              }
-                            }
+                            "of": { "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" } }
                           }
                         },
                         "toughness": {
                           "Times": {
                             "by": -1,
-                            "of": {
-                              "Total": {
-                                "of": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"],
-                                "stat": "ManaValue"
-                              }
-                            }
+                            "of": { "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" } }
                           }
                         }
                       }

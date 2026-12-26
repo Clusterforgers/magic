@@ -57,7 +57,11 @@ const CANT: [&str; 9] = [
 ];
 
 /// The events told together, each with the words it is told alone with.
-const EVENTS: [(&str, [&str; 2]); 6] = [
+const EVENTS: [(&str, [&str; 2]); 7] = [
+    (
+        " blocks or becomes blocked by ",
+        [" blocks ", " becomes blocked by "],
+    ),
     (
         " blocks or becomes blocked",
         [" blocks", " becomes blocked"],
@@ -409,6 +413,35 @@ fn costs_and_mana(text: &str) -> Vec<Vec<String>> {
     found
 }
 
+/// Whether a sentence says what it says without the one before: nothing in it points back.
+fn alone(sentence: &str) -> bool {
+    let main = lead(sentence).1;
+    let back = [
+        " it ",
+        " its ",
+        " that ",
+        " those ",
+        " them",
+        " they ",
+        " this way",
+        " instead",
+        " also ",
+    ];
+    let starts = [
+        "It ",
+        "Its ",
+        "That ",
+        "Those ",
+        "They ",
+        "Then ",
+        "Otherwise",
+        "Repeat ",
+    ];
+    main.starts_with("it enters with ")
+        || !starts.iter().any(|start| sentence.starts_with(start))
+            && !back.iter().any(|word| sentence.contains(word))
+}
+
 /// The later sentences of a clause about the thing the first one names, each as a sentence of its own.
 fn sentences(text: &str) -> Option<Vec<String>> {
     let mut parts: Vec<String> = Vec::new();
@@ -421,7 +454,9 @@ fn sentences(text: &str) -> Option<Vec<String>> {
     if parts.len() < 2 || parts.len() > MOST {
         return None;
     }
-    let who = subject(lead(&parts[0]).1)?.to_owned();
+    let Some(who) = subject(lead(&parts[0]).1).map(str::to_owned) else {
+        return parts[1..].iter().all(|part| alone(part)).then_some(parts);
+    };
     for part in &mut parts[1..] {
         let (head, main) = lead(part);
         let head = head
@@ -550,6 +585,8 @@ mod tests {
     #[case::keywords("Equipped creature has lifelink if you control a Cleric, and flying if you control a Wizard.", &["Equipped creature has lifelink as long as you control a Cleric.", "Equipped creature has flying as long as you control a Wizard."])]
     #[case::colors("Each creature you control has vigilance if it's white, and trample if it's green.", &["Each white creature you control has vigilance.", "Each green creature you control has trample."])]
     #[case::mana("If tapped for mana, Plains produce {R}, and Islands produce {G} instead of any other type.", &["If a Plains is tapped for mana, it produces {R} instead of any other type.", "If an Island is tapped for mana, it produces {G} instead of any other type."])]
+    #[case::blocked_by("Whenever equipped creature blocks or becomes blocked by a creature, you gain 1 life.", &["Whenever equipped creature blocks a creature, you gain 1 life.", "Whenever equipped creature becomes blocked by a creature, you gain 1 life."])]
+    #[case::no_subject("As an additional cost to cast this spell, you may pay {2}. This spell costs {2} less to cast if you control a Rat.", &["As an additional cost to cast this spell, you may pay {2}.", "This spell costs {2} less to cast if you control a Rat."])]
     #[case::later("Equipped creature gets +1/+1. As long as it's legendary, it gets an additional +2/+2.", &["Equipped creature gets +1/+1.", "As long as equipped creature is legendary, it gets +2/+2."])]
     #[case::its("Enchanted permanent doesn't untap during its controller's untap step and its activated abilities can't be activated.", &["Enchanted permanent doesn't untap during its controller's untap step.", "Enchanted permanent's activated abilities can't be activated."])]
     fn a_sentence_is_told_as_several(#[case] text: &str, #[case] wanted: &[&str]) {
@@ -565,6 +602,8 @@ mod tests {
         "This creature has \"Whenever this creature attacks or blocks, you gain 1 life.\""
     )]
     #[case::two_cards("Return an artifact card and a creature card to your hand.")]
+    #[case::points_back("Exile the top card of your library. You may play that card this turn.")]
+    #[case::pronoun("Destroy target artifact. Its controller draws a card.")]
     fn one_statement_stays_whole(#[case] text: &str) {
         assert_eq!(apart(text), Vec::<Vec<String>>::new());
     }

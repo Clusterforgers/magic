@@ -22,12 +22,6 @@
               }
             ]
           }
-        },
-        {
-          "Static": {
-            "affected": { "Each": ["This", { "HasKeyword": "Shadow" }] },
-            "mods": ["CantBlock"]
-          }
         }
       ]
     }

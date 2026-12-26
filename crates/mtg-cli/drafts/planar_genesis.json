@@ -13,59 +13,33 @@
               { "LookAtTop": { "count": 4, "as": "top" } },
               {
                 "Choose": {
-                  "from": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
-                  "as": "card2"
+                  "from": {
+                    "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }, { "Type": "Land" }]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "land"
                 }
               },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "top" },
-                      "selector": [{ "Type": "Land" }, { "Is": { "Bound": "card2" } }],
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "May": {
-                        "effects": [
-                          {
-                            "Move": {
-                              "what": { "Bound": "card2" },
-                              "to": { "Battlefield": { "tapped": true } }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
+                "Move": { "what": { "Bound": "land" }, "to": { "Battlefield": { "tapped": true } } }
               },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "top" },
-                      "selector": [{ "Is": { "Bound": "card2" } }, { "In": "Battlefield" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
+                  "condition": { "Not": "Performed" },
                   "then": [
                     {
-                      "Move": {
-                        "what": { "Each": [{ "Is": { "Bound": "card2" } }, { "In": "Library" }] },
-                        "to": "Hand"
+                      "Choose": {
+                        "from": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
+                        "as": "kept"
                       }
-                    }
+                    },
+                    { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } }
                   ]
                 }
               },
               {
                 "Move": {
-                  "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
+                  "what": { "Bound": "top" },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }
