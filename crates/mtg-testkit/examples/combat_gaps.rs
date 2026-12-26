@@ -22,7 +22,7 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::deep::rollout_settings;
 use mtg_testkit::brain::eval::Weights;
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
-use mtg_testkit::brain::{Horizon, Level, Search, SeatBrain, Seen, brain};
+use mtg_testkit::brain::{Horizon, Level, Search, Seen, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::sense::decks::{Mode, table};
 

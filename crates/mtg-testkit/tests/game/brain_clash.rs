@@ -151,7 +151,7 @@ fn the_engine_takes_the_attack_weighed(#[case] seats: usize) {
 
 #[rstest]
 #[case::five_past_one(5, 1, true)]
-#[case::six_past_two(6, 2, true)]
+#[case::eight_past_two(8, 2, true)]
 #[case::one_into_one(1, 1, false)]
 #[case::two_into_two(2, 2, false)]
 #[case::three_into_four(3, 4, false)]
@@ -190,4 +190,31 @@ fn passed(knobs: Knobs) -> Vec<&'static str> {
             .map(|case| case.name)
             .collect()
     })
+}
+
+/// Each rule alone on top of those before 80, and what it mends.
+#[rstest]
+#[case::whole_attack(80.0, &["swarm_past_the_lone_giant", "no_attack_into_a_double_block", "kill_two_players_at_once",
+    "a_crowded_table_does_not_hold_the_flyer", "the_forced_attacker_goes_where_it_lives", "deal_the_tenth_poison",
+    "finish_with_the_commander"])]
+#[case::other_deaths(81.0, &["block_the_tenth_poison", "chump_the_twenty_first_damage"])]
+#[case::three_blockers(82.0, &["three_blocks_kill_the_colossus"])]
+#[case::regrowth(83.0, &["skeletons_block_and_regenerate"])]
+#[case::openers(84.0, &["tap_the_blocker_first"])]
+#[case::evasion(85.0, &["send_the_unblockable", "protection_walks_past", "menace_past_the_lone_giant",
+    "first_strike_attacks_the_small"])]
+fn a_rule_mends_its_positions_and_breaks_none(#[case] rule: f64, #[case] mended: &[&str]) {
+    let mut knobs = Knobs::TUNED;
+    knobs.sense = 79.0;
+    let before = passed(knobs);
+    knobs.sense = Knobs::TUNED.sense;
+    knobs.only = rule;
+    let after = passed(knobs);
+    for name in mended {
+        assert!(!before.contains(name), "{name} passes without the rule");
+        assert!(after.contains(name), "{name} fails with it");
+    }
+    for name in &before {
+        assert!(after.contains(name), "{name} is lost");
+    }
 }

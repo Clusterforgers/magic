@@ -131,6 +131,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
+- [ ] (ai62a) An attack counts on the trick in hand and on what triggers as creatures attack, for Normal and in simulations (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill` in `brain/suite/clash.rs`)
+- [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
+- [ ] (ai62c) Bots exert, enlist and band (`exert_for_the_second_combat`)
+- [ ] (ai62d) The evaluation reads commander damage dealt and taken, and evasion beyond flying in `eval::pressure`
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves
