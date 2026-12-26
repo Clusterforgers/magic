@@ -387,13 +387,17 @@ fn scan(value: &Value, set: &mut ColorSet) {
                 {
                     named(among, set);
                 }
-                // "Plains produce {R} instead of any other type" names the type a tap gives.
+                // "Plains produce {R} instead of any other type" names the type a tap gives; "instead of white mana"
+                // prints no symbol.
                 if key == "ManaProduced"
                     && let Some(change) = inner.get("change")
                 {
                     match change {
                         Value::Object(kinds) => kinds.values().for_each(|kind| match kind {
-                            Value::Object(ends) => ends.values().for_each(|end| named(end, set)),
+                            Value::Object(ends) => ends
+                                .iter()
+                                .filter(|(end, _)| *end != "from")
+                                .for_each(|(_, end)| named(end, set)),
                             kind => named(kind, set),
                         }),
                         change => named(change, set),
@@ -532,7 +536,7 @@ mod tests {
     #[case::mana_spent_on_the_trigger_counted(costing("{1}").with_rules(rules(r#"{"Spell":{"effects":[{"Draw":{"count":{"R119SpentOnTriggering":["Black","Red"]}}}]}}"#)), "BR")]
     #[case::a_tap_gives_another_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"OnlyType":"Red"}}}}}"#)), "R")]
     #[case::a_tap_gives_one_mana_of_a_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"One":"Black"}}}}}"#)), "B")]
-    #[case::one_type_becomes_another(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"Convert":{"from":"White","to":"Blue"}}}}}}"#)), "WU")]
+    #[case::one_type_becomes_another(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"Convert":{"from":"White","to":"Blue"}}}}}}"#)), "U")]
     #[case::a_tap_gives_colorless(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"OnlyType":"Colorless"}}}}}"#)), "")]
     #[case::a_tap_gives_a_chosen_color(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":"OnlyChosenColor"}}}}"#)), "")]
     #[case::a_tap_gives_twice_as_much(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"Times":2}}}}}"#)), "")]
