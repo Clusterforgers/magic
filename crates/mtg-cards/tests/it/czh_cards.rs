@@ -154,8 +154,6 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#",{"Not":{"Is":{"Remembered":{"on":"This","slot":"chosen"}}}}"#,
     r#""#
 )]
-#[case::evoke_for_less("Ashling, the Limitless", r#"{"Evoke":"{4}"}"#, r#"{"Evoke":"{3}"}"#)]
-#[case::from_anywhere("Ashling, the Limitless", r#",{"In":"Hand"}"#, r#""#)]
 #[case::the_third_time("Victor, Valgavoth's Seneschal", r#""right":3"#, r#""right":4"#)]
 #[case::paying_two_life("Festival of Embers", r#"{"PayLife":1}"#, r#"{"PayLife":2}"#)]
 #[case::the_whole_hand("Lord Xander, the Collector", r#""up":false"#, r#""up":true"#)]

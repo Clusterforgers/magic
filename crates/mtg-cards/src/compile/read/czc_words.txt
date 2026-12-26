@@ -4021,8 +4021,6 @@ step {"Continuous":{"affected":"$o","mods":[{"ModifyPT":{"power":{"Times":{"by":
   <o obj> [gets|get] -x/-x <d time> , where x is <x amt>
 extras [["$c","$n:num"]]
   <n n> additional <c ctr> counters on it
-ability {"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"at_least":"$n:num"}},"if":{"AtTrigger":{"CountOf":{"subject":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},"Attacking"]},"selector":[],"op":"Eq","right":"$n"}}},"effects":"$e"}}
-  [when|whenever] you attack with exactly <n n> creatures , <e steps>
 step [{"Move":{"what":"$a:target","to":"Hand"}},{"Move":{"what":"$b:target","to":"Hand"}},{"Move":{"what":"$c:target","to":"Hand"}},{"Move":{"what":"$d:target","to":"Hand"}},{"Move":{"what":"$e:target","to":"Hand"}}]
   @a {"what":{"Object":["$q..",{"Color":"White"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
   @b {"what":{"Object":["$q..",{"Color":"Blue"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
@@ -4031,7 +4029,9 @@ step [{"Move":{"what":"$a:target","to":"Hand"}},{"Move":{"what":"$b:target","to"
   @e {"what":{"Object":["$q..",{"Color":"Green"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
   for each color , return up to one target <q+=Card single> of that color from your graveyard to your hand
 step {"Clash":{"win":"$w","lose":"$l"}}
-  clash with an opponent . if you win , <w steps> . otherwise , <l steps>
+  clash with an opponent . if you win , <w steps> . <l say otherwise>
+otherwise "$s"
+  otherwise , <s steps>
 clause {"AnyOf":[{"Compare":{"stat":"ManaValue","op":"Eq","to":"$a:num"}},{"Compare":{"stat":"ManaValue","op":"Eq","to":"$b:num"}}]}
   with mana value <a fig> or <b fig>
 step [{"Choose":{"from":{"Each":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":"$n","max":"$n"},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Hand"}}]
@@ -4042,7 +4042,9 @@ step [{"Tap":{"what":"$t:target"}},{"PutCounters":{"on":"$t:target","counter":{"
 step [{"LookAtTop":{"who":"$p","count":2,"as":"$a"}},{"Choose":{"who":"$p","from":{"Bound":"$a"},"as":"$b","rest_as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Graveyard"}},{"Manifest":{"who":"$p"}},{"Performed":{"action":"ManifestedDread","who":"$p","card":{"Bound":"$c"}}}]
   <p who> manifests dread
 step [{"Choose":{"who":"$p","from":{"Each":"$g"},"as":"$x"}},{"Attach":{"what":"This","to":{"Bound":"$x"}}}]
-  <p do attach> ~ to [a|an] <g single> of their choice
+  <p do attach> ~ to <g say theirs>
+theirs "$g"
+  [a|an] <g single> of their choice
 clause {"HasCounter":"$c"}
   with one or more <c ctr> counters on it
 step {"ChooseValue":{"kind":{"CardTypeOf":["$a","$b"]},"as":"$x"}}
@@ -4053,8 +4055,10 @@ amount {"Counters":{"on":"Affected","counter":"$c"}}
   the number of <c ctr> counters on it
 step {"If":{"condition":"$c","then":[{"CopySpell":{"what":"$o","count":2,"new_targets":true}}],"otherwise":[{"CopySpell":{"what":"$o","new_targets":true}}]}}
   copy <o obj> . if <c cond> , copy that spell twice instead . you may choose new targets for the copies
-step {"Destroy":{"what":{"Bound":"$x"}}}
-  destroy each creature chosen this way<x known>
+step {"Destroy":{"what":"$x"}}
+  destroy <x say chosen>
+chosen {"Bound":"$x"}
+  each creature chosen this way<x known>
 step [{"Choose":{"who":"Opponents","from":{"Each":["$q",{"In":"Graveyard"},{"OwnedBy":"You"}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]
   return <q+=Card one> of an opponent 's choice from your graveyard to your hand
 step [{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"AddKeyword":"Haste"}],"duration":"Forever"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Exile":{"what":{"Bound":"$x"}}}]}}]
@@ -4119,18 +4123,6 @@ dealt [{"amount":{"Stat":{"of":"$o","stat":"Power"}}},"$t"]
   <o obj> deals damage equal to its power to <t obj>
 step {"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield"}},{"Did":{"action":"ChangedController","what":["This"]}}]},"effects":"$s"}}
   <s steps> when you lose control of ~
-step [{"Continuous":{"affected":"$a:target","mods":"$m:list","duration":"$d"}},{"Continuous":{"affected":"$e:target","mods":"$n:list","duration":"$d"}},{"Continuous":{"affected":"$h:target","mods":"$o:list","duration":"$d"}}]
-  <d time> , <a obj> gets <m say pumped> , <e say another> gets <n say pumped> , and <h say another> gets <o say pumped>
-another "$u:target"
-  @u {"what":{"Another":{"what":{"Object":"$q"},"earlier":[0]}},"bounds":{"min":0,"max":1}}
-  up to one other target <q single>
-another "$u:target"
-  @u {"what":{"Another":{"what":{"Object":"$q"},"earlier":[0,1]}},"bounds":{"min":0,"max":1}}
-  up to one other target <q single>
-pumped [{"ModifyPT":{"power":"$b","toughness":"$c"}}]
-  <b plus c>
-pumped [{"ModifyPT":{"power":"$b","toughness":0}}]
-  <b minus0>
 step {"DealDamage":{"to":"$t:target","amount":"Divided"}}
   @t {"what":{"Object":"$q"},"bounds":{"min":0,"max":{"Count":"$q"}},"divide":{"Stat":{"of":"This","stat":"Power"}}}
   ~ deals damage equal to its power divided as you choose among any number of target <q many>
@@ -4156,10 +4148,6 @@ step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"May":{"who":{"Bou
   each player may shuffle their hand and graveyard into their library[ , then| .] each player who does draws <n n> cards
 ability {"AltCast":{"way":"Alternative","cost":"$m:str"}}
   you may pay <m mana> rather than pay ~ 's mana cost
-ability {"Static":{"affected":{"Each":"$g"},"mods":[{"AddKeyword":"$k"}]}}
-  <g say casting> gain <k kw> as you cast them
-casting ["$q",{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"In":"Hand"}]
-  <q kind> permanent spells you cast from your hand
 step {"Discard":{"who":"$p","filter":[{"Is":{"Bound":"$x"}}],"by":"You"}}
   you choose one of those cards<x said> . that player discards that card<p said>
 step {"Sacrifice":{"who":"$p","filter":["$rest.."],"count":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":"$p"}]},"up":"$u"}}}}
@@ -4223,8 +4211,10 @@ playable {"what":["$z",{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"
   a land or cast a permanent spell from among <z say arrived>
 origin {"ArrivedFrom":"Library"}
   your library
-step [{"Search":{"filter":"$g","count":{"min":0,"max":{"Bound":"$d~moved"}},"reveal":true,"as":"$f"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Shuffle":{}}]
-  search your library for up to that many <g single> cards , reveal them , put them into your hand , then shuffle<d known>
+step [{"Search":{"reveal":true,"as":"$f","..":"$w"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Shuffle":{}}]
+  search your library for <w say thatmany> , reveal them , put them into your hand , then shuffle
+thatmany {"filter":"$g","count":{"min":0,"max":{"Bound":"$d~moved"}}}
+  up to that many <g single> cards<d known>
 step [{"Choose":{"from":{"Each":["$g..",{"EnchantableBy":"$t:target"}]},"as":"$x"}},{"Move":{"what":"$t","to":{"BattlefieldAttached":{"to":{"Bound":"$x"},"under":"You"}}}}]
   put <t obj> onto the battlefield under your control attached to a <g single>
 step [{"Choose":{"from":{"Each":[{"Type":"Planeswalker"},{"ControlledBy":"$p"}]},"count":{"min":0,"max":1},"as":"$w"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"$w"},"selector":[]}},"then":[{"DealDamage":{"to":{"Bound":"$w"},"amount":"$n"}}],"otherwise":[{"DealDamage":{"to":"$p","amount":"$n"}}]}}]
