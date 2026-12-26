@@ -111,7 +111,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#"{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}"#,
     r#"{"In":"Graveyard"}"#
 )]
-#[case::three_plus("Slime Against Humanity", r#"},2]"#, r#"},3]"#)]
+#[case::three_plus("Slime Against Humanity", "},2]", "},3]")]
 #[case::tapped_or_not(
     "Plargg, Dean of Chaos // Augusta, Dean of Order",
     r#""min":0"#,
@@ -136,7 +136,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#"{"AnyOf":[{"In":"Hand"},{"In":"Graveyard"}]}"#,
     r#"{"In":"Hand"}"#
 )]
-#[case::tapped_treasure("Vraska, the Silencer", r#""tapped":true,"#, r#""#)]
+#[case::tapped_treasure("Vraska, the Silencer", r#""tapped":true,"#, "")]
 #[case::not_yours(
     "Vraska, the Silencer",
     r#"{"ControlledBy":"Opponents"}"#,
@@ -152,7 +152,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 #[case::chosen_before(
     "Rejoin the Fight",
     r#",{"Not":{"Is":{"Remembered":{"on":"This","slot":"chosen"}}}}"#,
-    r#""#
+    ""
 )]
 #[case::the_third_time("Victor, Valgavoth's Seneschal", r#""right":3"#, r#""right":4"#)]
 #[case::paying_two_life("Festival of Embers", r#"{"PayLife":1}"#, r#"{"PayLife":2}"#)]
@@ -172,6 +172,16 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 #[case::at_least_none("Mind Grind", r#""XAtLeast":1"#, r#""XAtLeast":2"#)]
 #[case::your_turn_or_not("Prized Amalgam", r#""tapped":true"#, r#""tapped":false"#)]
 #[case::up_to_one_land("Secret Salvage", r#""max":null"#, r#""max":3"#)]
+#[case::three_less(
+    "Desert's Due",
+    r#""power":-2,"toughness":-2"#,
+    r#""power":-3,"toughness":-2"#
+)]
+#[case::another_type_of_land(
+    "Desert's Due",
+    r#""power":{"Times":{"by":-1,"of":{"Count":[{"Subtype":"Desert"}"#,
+    r#""power":{"Times":{"by":-1,"of":{"Count":[{"Subtype":"Swamp"}"#
+)]
 #[case::creatures_only(
     "Gideon's Sacrifice",
     r#"{"Each":[{"ControlledBy":"You"}]}"#,
@@ -196,22 +206,22 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#"{"Is":{"Bound":"kept2"}}"#
 )]
 #[case::in_any_order("Nael, Avizoa Aeronaut", r#""order":"Random""#, r#""order":"Chosen""#)]
-#[case::paid_for("Living Lore", r#""free":true,"#, r#""#)]
+#[case::paid_for("Living Lore", r#""free":true,"#, "")]
 #[case::another_type(
     "Swindler's Scheme",
     r#"{"SharesType":"Triggering"}"#,
     r#"{"SharesColor":"Triggering"}"#
 )]
-#[case::you_cast_it("Swindler's Scheme", r#","who":"Triggering""#, r#""#)]
-#[case::you_cast_it_free("Allure of the Unknown", r#","who":{"Bound":"opp"}"#, r#""#)]
-#[case::every_time("Raul, Trouble Shooter", r#""once":true,"#, r#""#)]
-#[case::ever_milled("Raul, Trouble Shooter", r#","MilledThisTurn""#, r#""#)]
+#[case::you_cast_it("Swindler's Scheme", r#","who":"Triggering""#, "")]
+#[case::you_cast_it_free("Allure of the Unknown", r#","who":{"Bound":"opp"}"#, "")]
+#[case::every_time("Raul, Trouble Shooter", r#""once":true,"#, "")]
+#[case::ever_milled("Raul, Trouble Shooter", r#","MilledThisTurn""#, "")]
 #[case::from_the_hand(
     "Kagha, Shadow Archdruid",
     r#"{"ArrivedFrom":"Library"}"#,
     r#"{"ArrivedFrom":"Hand"}"#
 )]
-#[case::no_lands("Kagha, Shadow Archdruid", r#""play":true,"#, r#""#)]
+#[case::no_lands("Kagha, Shadow Archdruid", r#""play":true,"#, "")]
 #[case::any_turn(
     "Kagha, Shadow Archdruid",
     r#""once":true"#,
@@ -223,9 +233,9 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#""max":{"Bound":"discarded~moved"}"#,
     r#""max":{"Sum":[{"Bound":"discarded~moved"},1]}"#
 )]
-#[case::any_land("Rites of Spring", r#",{"Supertype":"Basic"}"#, r#""#)]
-#[case::under_its_owner("Nomad Mythmaker", r#","under":"You""#, r#""#)]
-#[case::any_host("Nomad Mythmaker", r#"{"ControlledBy":"You"},"#, r#""#)]
+#[case::any_land("Rites of Spring", r#",{"Supertype":"Basic"}"#, "")]
+#[case::under_its_owner("Nomad Mythmaker", r#","under":"You""#, "")]
+#[case::any_host("Nomad Mythmaker", r#"{"ControlledBy":"You"},"#, "")]
 #[case::only_the_first_card("Lonis, Cryptozoologist", r#""order":"Random""#, r#""order":"Chosen""#)]
 #[case::the_card_taken(
     "Lonis, Cryptozoologist",
@@ -265,7 +275,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 #[case::two_of_each("Doubling Chant", r#""max":1,"min":0"#, r#""max":2,"min":0"#)]
 #[case::must_find("Doubling Chant", r#""max":1,"min":0"#, r#""max":1,"min":1"#)]
 #[case::only_the_last("Doubling Chant", r#"{"Bind":{"adds":true,"#, r#"{"Bind":{"#)]
-#[case::no_shuffle("Doubling Chant", r#",{"Shuffle":{}}"#, r#""#)]
+#[case::no_shuffle("Doubling Chant", r#",{"Shuffle":{}}"#, "")]
 #[case::untapped_too(
     "Clarion Ultimatum",
     r#"{"Battlefield":{"tapped":true}}"#,
@@ -273,7 +283,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 )]
 #[case::four_chosen("Clarion Ultimatum", r#""max":5,"min":5"#, r#""max":4,"min":4"#)]
 #[case::into_the_hand("Clarion Ultimatum", r#"{"Battlefield":{"tapped":true}}"#, r#""Hand""#)]
-#[case::you_gain("Genju of the Fields", r#","who":{"ControllerOf":"This"}"#, r#""#)]
+#[case::you_gain("Genju of the Fields", r#","who":{"ControllerOf":"This"}"#, "")]
 #[case::no_land_any_more(
     "Rampaging Growth",
     r#"{"AddType":"Creature"}"#,
@@ -289,7 +299,7 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#""duration":"Forever""#,
     r#""duration":"UntilEndOfTurn""#
 )]
-#[case::no_trample("Nissa, Worldwaker", r#",{"AddKeyword":"Trample"}"#, r#""#)]
+#[case::no_trample("Nissa, Worldwaker", r#",{"AddKeyword":"Trample"}"#, "")]
 fn a_near_miss_does_not_read_back(#[case] name: &str, #[case] from: &str, #[case] to: &str) {
     let rules = rules(name);
     assert_eq!(verdict(name, &rules), Verdict::Accepted, "{name}");

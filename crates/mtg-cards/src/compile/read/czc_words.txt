@@ -1071,9 +1071,6 @@ amount {"Count":[{"OwnedBy":"You"},{"AnyOf":[{"HasKeywordNamed":"Cycling"},{"Has
   the number of cards with a cycling ability in your graveyard
 step {"CreateToken":{"token":{"Custom":{"name":"$n","colors":["$c"],"supertypes":["Legendary"],"types":["Creature"],"subtypes":["$x","$y"],"power":"$a:num","toughness":"$b:num","abilities":[{"Keyword":"$k"},{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":"$e"}}]}}}}
   create <n name> , a legendary <a pt b> <c kind> <x kind> <y kind> creature token with <k kw> and " whenever <n name> attacks , <e steps> "
-step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$k",{"ControlledBy":"You"}]},"$n:num"]}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$k",{"ControlledBy":"You"}]},"$n:num"]}}}}}],"duration":"UntilEndOfTurn"}}
-  @t {"what":{"Object":["$q"]}}
-  target <q kind> gets -<n fig>/-<n fig> until end of turn . it gets an additional -1/-1 until end of turn for each <k kind> you control
 step {"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Times":{"by":"$n:num","of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}}],"duration":"UntilEndOfTurn"}}
   it gets -<n fig>/-1 until end of turn for each <q kind> blocking it beyond the first
 clause {"AnyOf":[{"HasKeyword":"$a"},{"HasKeyword":"$b"},{"HasKeyword":"$c"},{"HasKeyword":"$d"}]}
