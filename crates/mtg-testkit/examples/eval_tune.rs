@@ -61,7 +61,7 @@ impl SeatBrain for Recorder {
     }
 }
 
-const NAMES: [&str; 14] = [
+const NAMES: [&str; 13] = [
     "defend",
     "press",
     "card",
@@ -71,14 +71,13 @@ const NAMES: [&str; 14] = [
     "late_source",
     "held",
     "strongest",
-    "rivals",
     "lethal_against",
     "lethal_for",
     "power",
     "evasion",
 ];
 
-fn to_vec(w: &Weights) -> [f64; 14] {
+fn to_vec(w: &Weights) -> [f64; 13] {
     [
         w.defend,
         w.press,
@@ -89,7 +88,6 @@ fn to_vec(w: &Weights) -> [f64; 14] {
         w.late_source,
         w.held,
         w.strongest,
-        w.rivals,
         w.lethal_against,
         w.lethal_for,
         w.power,
@@ -97,7 +95,7 @@ fn to_vec(w: &Weights) -> [f64; 14] {
     ]
 }
 
-fn from_vec(v: &[f64; 14]) -> Weights {
+fn from_vec(v: &[f64; 13]) -> Weights {
     Weights {
         defend: v[0],
         press: v[1],
@@ -108,11 +106,10 @@ fn from_vec(v: &[f64; 14]) -> Weights {
         late_source: v[6],
         held: v[7],
         strongest: v[8],
-        rivals: v[9],
-        lethal_against: v[10],
-        lethal_for: v[11],
-        power: v[12],
-        evasion: v[13],
+        lethal_against: v[9],
+        lethal_for: v[10],
+        power: v[11],
+        evasion: v[12],
     }
 }
 

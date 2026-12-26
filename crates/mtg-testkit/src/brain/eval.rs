@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
-use super::beside;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
@@ -18,7 +17,7 @@ const HELD_SHARE: f64 = 1.0;
 pub const DECIDED: f64 = 1_000_000.0;
 
 /// What a card in hand is worth.
-pub const CARD: f64 = 2.2;
+const CARD: f64 = 2.2;
 
 /// Mana sources counted at the higher rate; past them a source is worth [`LATE_SOURCE`].
 const RAMP_SOURCES: usize = 6;
@@ -163,11 +162,8 @@ pub struct Weights {
     pub late_source: f64,
     /// The share of its hold value interaction in the seat's hand counts for.
     pub held: f64,
-    /// How much more the strongest opposing team counts than in full.
+    /// How much more the strongest opposing team counts than the others.
     pub strongest: f64,
-    /// The points that make one opposing team e times as likely to win the game as another: the opposing teams count
-    /// as one, each by its chance among them ([`Terms::opposing`]). 0 counts each in full.
-    pub rivals: f64,
     /// What a lethal attack threatened against the seat's team costs.
     pub lethal_against: f64,
     /// What a lethal attack the seat's team threatens is worth.
@@ -190,7 +186,6 @@ impl Weights {
         late_source: LATE_SOURCE,
         held: HELD_SHARE,
         strongest: 0.5,
-        rivals: 24.0,
         lethal_against: 30.0,
         lethal_for: 8.0,
         power: 0.0,
@@ -214,8 +209,7 @@ pub struct TeamTerms {
     pub late: f64,
     /// [`life_value`] of the team's life (once for a shared total).
     pub life: f64,
-    /// Fixed terms: an empty library, poison counters, what a player has beside cards, permanents and life, and what a
-    /// commander's damage takes from what the life counts for ([`beside`]).
+    /// Fixed terms: an empty library, poison counters.
     pub fixed: f64,
     /// Creature power.
     pub power: f64,
@@ -272,6 +266,16 @@ impl Terms {
         if let Some(won) = self.decided {
             return if won { DECIDED } else { -DECIDED };
         }
+        let mut others = 0.0;
+        let mut strongest = f64::MIN;
+        for team in &self.others {
+            let score = team.score(w);
+            others += score;
+            strongest = strongest.max(score);
+        }
+        if strongest > f64::MIN {
+            others += w.strongest * strongest;
+        }
         let mut balance = 0.0;
         for threat in &self.threats {
             balance -= if threat.against_lethal {
@@ -285,32 +289,14 @@ impl Terms {
                 w.press * threat.ours
             };
         }
-        self.own.score(w) + w.held * self.held - self.opposing(w) + balance
-    }
-
-    /// What the opposing teams' standings count against the seat's. Only one seat wins, so several opponents are as
-    /// hard to outlast as one team of standing `T ln(sum of e^(standing / T))`, `T` being [`Weights::rivals`]: a
-    /// point taken from one of them is worth its chance to win among them, and a point of the seat's own is worth as
-    /// much as one taken from each.
-    fn opposing(&self, w: &Weights) -> f64 {
-        let standings = || self.others.iter().map(|team| team.score(w));
-        let Some(strongest) = standings().max_by(f64::total_cmp) else {
-            return 0.0;
-        };
-        if w.rivals <= 0.0 {
-            return standings().sum::<f64>() + w.strongest * strongest;
-        }
-        let field: f64 = standings()
-            .map(|standing| ((standing - strongest) / w.rivals).exp())
-            .sum();
-        (1.0 + w.strongest) * w.rivals.mul_add(field.ln(), strongest)
+        self.own.score(w) + w.held * self.held - others + balance
     }
 }
 
 /// The position as `seen`'s seat reads it, from its team's side: its team's standing (engines and combo pieces counted
 /// by the threat model, interaction in the seat's hand counted for what keeping it is worth) less the opposing
-/// teams' (as one, counted half again: [`Terms::opposing`]), and the damage each side's creatures threaten the other
-/// with next turn.
+/// teams', the strongest of them counted half again, and the damage each side's creatures threaten the other with next
+/// turn.
 pub fn evaluate(seen: &Seen<'_>) -> f64 {
     evaluate_with(seen, Weights::NORMAL)
 }
@@ -365,17 +351,12 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
         let standing = teams.entry(team).or_default();
         add_standing(seen, player, bodies, standing);
         // Two-Headed Giant: one life total for the team, counted once.
-        let life = seen.life(player);
-        let worth = if flat && team != own_team {
-            flat_life_value
-        } else {
-            life_value
-        };
-        standing.fixed += beside::beside(seen, player)
-            + worth(beside::life_left(seen, player, life))
-            - worth(life);
         if !seen.shares_life() || !life_counted.contains(&team) {
-            standing.life += worth(life);
+            standing.life += if flat && team != own_team {
+                flat_life_value(seen.life(player))
+            } else {
+                life_value(seen.life(player))
+            };
             standing.fixed -= 4.0 * f64::from(seen.poison(player));
             life_counted.push(team);
         }
@@ -501,8 +482,8 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the evaluation ranks bodies by size and keywords, prizes the first mana sources, charges a team for the
-    //! unblocked damage it faces, and counts several opponents by their chances to win.
+    //! Goal: the evaluation ranks bodies by size and keywords, prizes the first mana sources, and charges a team for the
+    //! unblocked damage it faces.
     use mtg_core::ids::ObjectId;
     use rstest::rstest;
 
@@ -570,53 +551,5 @@ mod tests {
     fn a_point_of_life_counts_more_the_lower_the_total(#[case] life: i32, #[case] damage: i32) {
         assert!(life_loss(life, damage) > 0.0);
         assert!(life_loss(life - damage, damage) > life_loss(life, damage));
-    }
-
-    /// The evaluation of a table where the opposing teams have `standings` and the seat nothing.
-    fn against(standings: &[f64]) -> f64 {
-        let team = |life: &f64| TeamTerms {
-            life: *life,
-            ..TeamTerms::default()
-        };
-        let terms = Terms {
-            others: standings.iter().map(team).collect(),
-            ..Terms::default()
-        };
-        terms.score(&Weights::NORMAL)
-    }
-
-    #[rstest]
-    #[case::duel(&[60.0], 0)]
-    #[case::two_even(&[60.0, 60.0], 0)]
-    #[case::a_leader(&[90.0, 60.0, 40.0], 0)]
-    #[case::a_leader_last(&[40.0, 40.0, 41.0], 2)]
-    fn opponents_count_by_their_chances(#[case] standings: &[f64], #[case] leader: usize) {
-        let gain = |hit: &dyn Fn(usize) -> f64| {
-            let after: Vec<f64> = standings
-                .iter()
-                .enumerate()
-                .map(|(at, standing)| standing - hit(at))
-                .collect();
-            against(&after) - against(standings)
-        };
-        let alone: Vec<f64> = (0..standings.len())
-            .map(|at| gain(&|other| f64::from(u8::from(other == at))))
-            .collect();
-        assert!(alone.iter().all(|won| *won > 0.0 && *won <= alone[leader]));
-        // A point from each opponent is worth what a point from the only one is.
-        let all = gain(&|_| 1.0);
-        assert!((all - (against(&[0.0]) - against(&[1.0]))).abs() < 1e-9);
-        assert!((alone.iter().sum::<f64>() - all).abs() < 0.1);
-    }
-
-    #[rstest]
-    fn another_opponent_is_harder_but_not_twice_as_hard(
-        #[values(20.0, 60.0, 200.0)] standing: f64,
-    ) {
-        let one = against(&[standing]);
-        let two = against(&[standing, standing]);
-        assert!(two < one && two > 2.0 * one);
-        // An opponent that is all but beaten hardly counts.
-        assert!((against(&[standing, standing - 200.0]) - one).abs() < 0.1);
     }
 }

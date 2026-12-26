@@ -3,7 +3,6 @@
 mod bot_block_tax;
 mod brain_abilities;
 mod brain_aim;
-mod brain_beside;
 mod brain_clash;
 mod brain_clock;
 mod brain_fleeting;
