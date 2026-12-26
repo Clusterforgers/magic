@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
-use super::aside;
+use super::beside;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
@@ -214,7 +214,7 @@ pub struct TeamTerms {
     /// [`life_value`] of the team's life (once for a shared total).
     pub life: f64,
     /// Fixed terms: an empty library, poison counters, what a player has beside cards, permanents and life, and what a
-    /// commander's damage takes from what the life counts for ([`aside`]).
+    /// commander's damage takes from what the life counts for ([`beside`]).
     pub fixed: f64,
     /// Creature power.
     pub power: f64,
@@ -371,7 +371,7 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
             life_value
         };
         standing.fixed +=
-            aside::aside(seen, player) + worth(aside::life_left(seen, player, life)) - worth(life);
+            beside::beside(seen, player) + worth(beside::life_left(seen, player, life)) - worth(life);
         if !seen.shares_life() || !life_counted.contains(&team) {
             standing.life += worth(life);
             standing.fixed -= 4.0 * f64::from(seen.poison(player));

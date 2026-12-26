@@ -53,7 +53,7 @@ fn after(seats: usize, spell: Arc<CardDefinition>) -> Engine {
 #[case::experience(Rule::Stores, |table: Scenario, seat| table.counters(seat, CounterKind::Other("experience".into()), 5))]
 #[case::emblem(Rule::Crowns, |table: Scenario, seat| table.emblems(seat, vec![card("Phyrexian Arena").unwrap()]))]
 #[case::flashback(Rule::Stores, |table: Scenario, seat| table.graveyard(seat, vec![card("Faithless Looting").unwrap(); 4]))]
-fn what_a_player_has_aside_counts(
+fn what_a_player_has_beside_the_table_counts(
     #[case] rule: Rule,
     #[case] give: fn(Scenario, usize) -> Scenario,
     #[values(2, 4)] seats: usize,

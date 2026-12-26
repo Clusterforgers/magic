@@ -48,7 +48,7 @@ fn works_from_the_grave(keyword: &Keyword) -> bool {
 }
 
 /// What `player` has beside cards in hand, permanents and life.
-pub fn aside(seen: &Seen<'_>, player: PlayerId) -> f64 {
+pub fn beside(seen: &Seen<'_>, player: PlayerId) -> f64 {
     let mut worth = 0.0;
     if follows(Rule::Crowns) {
         worth += crowns(seen, player);
