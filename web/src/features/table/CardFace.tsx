@@ -351,6 +351,9 @@ export function TextFace({
   const hand = number && clausesOf(object).length > 0 ? BY_HAND_PX : 0
   const span = Math.max(0, width - SLOT_SIDES_PX[drawnAs] - taken - hand)
   const nameSides = NAME_SIDES_PX[card && narrow ? 'narrow' : drawnAs]
+  const rows = nameRows(title, NAME_PX[size], width - nameSides)
+  // A narrow token of a short name says what it is in the free second line: "Goblin", "Token" beside "Goblin", "Piker".
+  const kindLine = token && narrow && !turned && rows === 1
   const drawn = faceMarks(
     {
       chips: number ? lowMarks(chips) : chips,
@@ -370,7 +373,7 @@ export function TextFace({
       parts: {
         height,
         namePx: NAME_PX[size],
-        nameLines: turned && size === 'compact' ? 1 : nameRows(title, NAME_PX[size], width - nameSides),
+        nameLines: turned && size === 'compact' ? 1 : kindLine ? 2 : rows,
         costLines: priced
           ? rowsOf(
               costPips(shownCost).map(() => ({ px: PIP_PX - 2 })),
@@ -436,6 +439,11 @@ export function TextFace({
         <span data-name className={cn('block', nameLines)}>
           <Words text={title} single={single} />
         </span>
+        {kindLine && drawn.name === 2 ? (
+          <span data-slot="token-line" className="block truncate font-normal opacity-80">
+            Token
+          </span>
+        ) : null}
       </span>
       {priced && drawn.cost ? (
         <ManaPips
