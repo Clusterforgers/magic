@@ -227,6 +227,28 @@ export function boxesOf(entries: readonly RowEntry[]): number {
   return entries.reduce((sum, entry) => sum + (entry.open ? entry.ids.length : 1), 0)
 }
 
+/** The places a row keeps free for the piles a prompt splits off its stacks. */
+const SPLIT_PLACES = 2
+
+/**
+ * The boxes a row is fitted for while a prompt takes equal cards as `piles`: places for the first piles that split off
+ * are kept free, so choosing one does not wrap the row anew.
+ */
+export function boxesWithPiles(
+  entries: readonly RowEntry[],
+  stacks: readonly StackIds[],
+  piles: Piles,
+): number {
+  const boxes = boxesOf(entries)
+  if (piles.size === 0) return boxes
+  const drawn = new Set(entries.flatMap((entry) => (entry.open ? [] : [entry.ids[0]])))
+  const split = stacks.filter((stack) => stack.ids.length > 1 && stack.ids.every((id) => piles.has(id)))
+  const parts = split.reduce((sum, stack) => sum + stack.ids.filter((id) => drawn.has(id)).length, 0)
+  const members = split.reduce((sum, stack) => sum + stack.ids.length, 0)
+  if (parts === 0) return boxes
+  return boxes - parts + Math.max(parts, Math.min(members, split.length + SPLIT_PLACES))
+}
+
 /**
  * The ids a row draws, in order: the first member of a closed stack, every member of an open one, and after a host
  * the attachments tucked behind it, so the arrow keys reach them.
@@ -368,7 +390,11 @@ export function layoutSeat({
     const lower = fitLanes(box, counts, facing, { ...limits, minWidth: LANE_LIMITS.minWidth })
     return lower.scrolls ? first : lower
   }
-  const plainFit = fit(laneCounts(plain, held))
+  const countsOf = (rows: SeatLayout['rows'], of: RowStacks): LaneCounts => ({
+    ...laneCounts(rows, held),
+    creatures: boxesWithPiles(rows.creatures, of.creatures, piles) || (held?.creatures ?? 0),
+  })
+  const plainFit = fit(countsOf(plain, stacks.plain))
   // A zone that scrolls at a raised floor merges identical cards too: fewer boxes to scroll past.
   if (plainFit.cardWidth >= GROUP_OTHERS_BELOW && !plainFit.scrolls) {
     return { rows: plain, stacks: stacks.plain, merged: false, fit: plainFit }
@@ -378,6 +404,6 @@ export function layoutSeat({
     rows: merged,
     stacks: stacks.merged,
     merged: true,
-    fit: fit(laneCounts(merged, held)),
+    fit: fit(countsOf(merged, stacks.merged)),
   }
 }

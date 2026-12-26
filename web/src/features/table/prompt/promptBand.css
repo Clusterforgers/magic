@@ -698,9 +698,10 @@
   button[data-object-id]:not(
     [data-highlight='legal'],
     [data-highlight='selected'],
+    [data-in-combat],
     :has([data-slot='forecast'])
   ) {
-  /* A card in combat (`forecast`) is what a block is about, so it stays lit. */
+  /* A card in combat (`forecast`, or a pile of attackers) is what a block is about, so it stays lit. */
   filter: saturate(0.5);
   & [data-slot='card-face'] > :not(:has([data-name])) {
     opacity: 0.4;

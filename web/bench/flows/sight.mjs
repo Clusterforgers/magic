@@ -3,7 +3,7 @@
  * the flows of `table.mjs`.
  */
 import { castAt } from '../lib/table.mjs'
-import { answered, bo, duel, last, on } from './told.mjs'
+import { bo, duel, last, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
 const EQUAL_UNASKED = '24caf50a6'

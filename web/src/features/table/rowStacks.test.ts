@@ -17,6 +17,7 @@ import type { Viewport } from './layout'
 import {
   battlefieldStacks,
   boxesOf,
+  boxesWithPiles,
   laneCounts,
   idsOfRows,
   keyOf,
@@ -387,5 +388,33 @@ describe('a raised floor (a phone)', () => {
     expect(layoutSeat({ ...input, box: BIG, least: PHONE_FLOOR_PX })).toEqual(
       layoutSeat({ ...input, box: BIG }),
     )
+  })
+})
+
+describe('boxesWithPiles', () => {
+  const members = (count: number): number[] => Array.from({ length: count }, (_, index) => index + 1)
+
+  it('keeps places for the first two splits of a pile and grows after them', () => {
+    for (const count of [2, 3, 4, 15]) {
+      const ids = members(count)
+      const stacks = [{ key: 'goblins', ids }]
+      const piles = new Map(ids.map((id) => [id, 'unblocked']))
+      for (let alone = 0; alone < count; alone += 1) {
+        const parts = [...ids.slice(0, alone).map((id) => [id]), ids.slice(alone)]
+        const entries = parts.map((part) => ({ ids: part, open: false, held: false }))
+        const boxes = boxesWithPiles(entries, stacks, piles)
+        expect(boxes, `${count} with ${alone} apart`).toBe(Math.max(parts.length, Math.min(count, 3)))
+        expect(boxesWithPiles(entries, stacks, new Map())).toBe(parts.length)
+      }
+    }
+  })
+
+  it('keeps none for a stack the player opened or one outside the piles', () => {
+    const ids = members(4)
+    const stacks = [{ key: 'goblins', ids }]
+    expect(
+      boxesWithPiles([{ ids, open: true, held: false }], stacks, new Map(ids.map((id) => [id, 'a']))),
+    ).toBe(4)
+    expect(boxesWithPiles([{ ids, open: false, held: false }], stacks, new Map([[9, 'a']]))).toBe(1)
   })
 })
