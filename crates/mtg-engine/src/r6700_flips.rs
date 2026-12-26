@@ -50,7 +50,7 @@ pub(crate) fn r6700_heads_won(
 
 /// Whether a static ability keeps the last loyalty counter on the planeswalker `id` against damage that would remove all
 /// of them (`Modification::R6700KeepsLastLoyalty`, Deification).
-pub(crate) fn r6700_keeps_last_loyalty(state: &GameState, id: ObjectId) -> bool {
+pub fn r6700_keeps_last_loyalty(state: &GameState, id: ObjectId) -> bool {
     state.layers().get(id).is_some_and(|held| {
         held.applied.iter().any(|applied| {
             matches!(
