@@ -62,10 +62,6 @@ pub struct Knobs {
     pub only: f64,
     /// The pack of rules that is left out whole, for measuring ([`pack_of`]); 0 for none.
     pub pack: f64,
-    /// Which levels follow [`Rule::Aimed`]: 0 those without a look at the next turn, 1 all of them.
-    pub aimed: f64,
-    /// Whether the brain at play looks at the next turn; the brain sets it.
-    pub looks_ahead: bool,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -223,8 +219,6 @@ pub enum Rule {
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
     Guards = 72,
-    /// With several opponents, the planeswalkers of the player the attack goes at are attacked: [`aims_at_walkers`].
-    Aimed = 73,
     /// A commander's damage takes from what a life total counts for.
     Danger = 74,
     /// The monarch, the initiative and emblems count.
@@ -318,8 +312,6 @@ impl Knobs {
         without: 0.0,
         only: 0.0,
         pack: 0.0,
-        aimed: 0.0,
-        looks_ahead: false,
     };
 
     /// The constants every brain plays with.
@@ -333,12 +325,6 @@ thread_local! {
 /// The constants the current thread plays with.
 pub fn knobs() -> Knobs {
     KNOBS.with(Cell::get)
-}
-
-/// Whether the planeswalkers of the player an attack goes at are attacked with several opponents.
-pub fn aims_at_walkers() -> bool {
-    let knobs = knobs();
-    follows(Rule::Aimed) && (knobs.aimed > 0.5 || !knobs.looks_ahead)
 }
 
 /// Runs `work` with `knobs` on the current thread, then restores the constants it had.
