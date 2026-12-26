@@ -73,24 +73,27 @@ By frequency and cost: double blocks not foreseen (2), evasion and menace misrea
 
 No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of 123, seed 7: Normal 101 to 118, Hard 108 to 113.
 
-Rule 70 is left out on both sides. The final build:
+The final build, rules 70 to 73 as they are on both sides, fresh seeds, sides swapped, no draws:
 
 | Games | Score |
 |---|---|
-| Normal, duels, `DECKS=all`, all seven rules | 55.2 ± 2.0% of 600 |
-| Normal, pods of `tables`, all seven | PODS |
-| Hard at 0.3 of its budget, duels, all seven | HARD |
+| Normal, duels (`DECKS=all`), against `sense=79` | 55.8 ± 2.7% of 400 |
+| Normal, duels, against `without=80` | 52.2 ± 2.4% of 400 (undecided) |
+| Normal, pods of `tables`, against `sense=79` | 50 of 90 won, 56 ± 10% (undecided) |
+| Hard at 0.3 of its budget, duels, against `sense=79` | 52.5 ± 3.4% of 160 (undecided) |
 
-With rule 80 before its last changes (the modelled defender only gathered gangs, and a sure kill could be given up) and without 86:
+The same rules before that merge, without rule 70 on both sides: Normal 55.2 ± 2.0% of 600 duels. Earlier builds of rule 80 (the modelled defender only gathered gangs, a sure kill could be given up), without 86:
 
 | Games | Score |
 |---|---|
 | Normal, duels, rules 80 to 85 | 54.5 ± 2.2% of 600 |
 | Normal, duels, rule 80 alone | 55.8 ± 2.6% of 400 |
 | Normal, duels, rule 85 beside the others | 49.8 ± 0.5% of 400 |
-| Normal, pods, rules 80 to 84, rule 70 on both sides | 51.9 ± 6.1% of 160 |
+| Normal, pods, rules 80 to 84 | 51.9 ± 6.1% of 160 |
 | Normal, pods, rules 80 to 85, one deal unfinished | 82 of 159 |
-| Hard at 0.3 of its budget, duels, rules 80 to 85, rule 70 on both sides | 51.0 ± 3.7% of 200 |
+| Hard at 0.3 of its budget, duels, rules 80 to 85 | 51.0 ± 3.7% of 200 |
+
+Rules 81 to 84 and 86 come up too seldom for a tournament (in 200 duels 82 changed four blocks, 81 and 83 none); they stay for their positions.
 
 Slips per 100 pods (`bot_sense pod normal 60 790000`), before and with the rules: 498 and 280 in all. In combat: `MissesWinningAttack` 10 and 0, `MissesKill` 5 and 0, `RisksEngine` 2 and 0, `ChumpAttack` 0 and 3 (two swarms), `DiesUnblocked` 0 and 2 (a seat that plays on below 0 life). Most of the rest is `ManaSpentEarly` (192 and 45), which comes from few games and is not the rules' doing.
 
@@ -98,10 +101,15 @@ Cost: rule 80 adds one attack to the search's list and to the tree's, and none f
 
 Tried and left out: rule 80 only where it sends more or other creatures (the whole scores 51.7 ± 2.6% against it, undecided), and only where it sends fewer (52.5 ± 1.5%, the whole is better), 400 duels each.
 
+## For the long run
+
+`cargo run --release -p mtg-testkit --example bot_tournament -- normal 'normal*1:sense=79' 1000 tables 900000`, the same with `cpod`, and `veryhard*0.3 'veryhard*0.3:sense=79' 400 1v1 910000`; for one rule `without=<n>` in place of `sense=79`. `cargo run --release -p mtg-testkit --example combat_gaps -- pod 100 920000 4 4` plays each changed declaration on in four worlds.
+
 ## Found on the way
 
+- `combat::r115_note_attack_power` overflowed on several attackers of enormous power: mended.
 - `forecast_score` read a life total past every count as a gain, so nothing was blocked: mended, with a test over sizes.
-- A debug build stops in `fold/mod.rs` ("changed what the layers kept over it make"), with the bots before these rules too: the layers kept over an event differ from those a new pass makes. `SENSE=79 bot_sense pod normal 1 731003 1` shows it; seen at pods 731003 and 731038 and at Commander pods 732024 and 732057 (`combat_gaps cpod 1 <seed> 1 0`).
+- A debug build stops in `fold/mod.rs` ("changed what the layers kept over it make"), with the bots before these rules too: the layers kept over an event differ from those a new pass makes. `SENSE=79 bot_sense pod normal 1 731003 1` shows it; seen at pods 731003, 731038 and 860005 (both sides, `bot_tournament normal 'normal*1:sense=79' 2 tables 860005`) and at Commander pods 732024 and 732057 (`combat_gaps cpod 1 <seed> 1 0`).
 
 ## Unproven
 
