@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import type { ManaCost, ManaType } from '@/protocol/generated'
 import { costPips } from './cardModel'
 import { madeCost } from './manaMade'
-import type { Gives } from './manaMade'
+import type { Gives, MadeBy } from './manaMade'
 import { AnyPip, Pip } from './ManaPips'
 import { andList, costWords, manaName } from './prompt/payText'
 
@@ -25,9 +25,31 @@ function wayWords(made: readonly ManaType[]): string {
   )
 }
 
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+/** A small number as a word, a larger one as figures. */
+const numberWord = (count: number): string => NUMBERS[count] ?? `${count}`
+
+/** Mana of any color in words: "one mana of any color", "two mana of any one color", "one mana of any color and green". */
+export function anyWords({ each }: Gives): string {
+  const { times, beside } = each ?? { times: 1, beside: [] }
+  const chosen = times === 1 ? 'one mana of any color' : `${numberWord(times)} mana of any one color`
+  return beside.length === 0 ? chosen : `${chosen} and ${wayWords(beside)}`
+}
+
+/** Who makes the mana of a tap: "One of its own, one by Overflowing Mana", "one less by Damping Sphere". */
+export function madeByWords({ own, others }: MadeBy): string {
+  const parts = [
+    `${numberWord(own)} of its own`,
+    ...others.map(({ name, more }) => `${numberWord(Math.abs(more))} ${more < 0 ? 'less ' : ''}by ${name}`),
+  ]
+  const [first = '', ...rest] = parts
+  return [first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(', ')
+}
+
 /** What a source gives in words: "2 colorless", "white or blue", "one mana of any color", "pay 1 generic for white and black". */
 export function madeWords(gives: Gives): string {
-  const body = gives.any ? 'one mana of any color' : gives.ways.map((way) => wayWords(way.made)).join(' or ')
+  const body = gives.any ? anyWords(gives) : gives.ways.map((way) => wayWords(way.made)).join(' or ')
   const pay = gives.cost.length > 0 ? `pay ${costWords(gives.cost)} for ` : ''
   return `${pay}${body}${gives.sacrifice ? ', sacrificing it' : ''}`
 }
@@ -96,7 +118,15 @@ export function ManaMade({ gives, sizeClass, words = false, className }: ManaMad
         </>
       )}
       {gives.any ? (
-        <AnyPip sizeClass={sizeClass} />
+        <>
+          <AnyPip sizeClass={sizeClass} />
+          {(gives.each?.times ?? 1) > 1 ? (
+            <span aria-hidden="true" className="font-semibold tabular-nums">
+              ×{gives.each?.times}
+            </span>
+          ) : null}
+          <MadeRun made={gives.each?.beside ?? []} sizeClass={sizeClass} />
+        </>
       ) : (
         gives.ways.map((way, at) => (
           <Fragment key={`${way.made.join('')}-${at}`}>

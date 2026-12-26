@@ -1,4 +1,4 @@
-// Goal: the card preview says each thing once and only what there is to say: a land's tap is one line (its printed rule, or "Taps for" while no printed text is known), an activated ability and a clause played by hand are marks on their printed line, a lone keyword carries its reminder on its line, the state is chips, nothing stands under the picture, and a section with nothing to say is not drawn; pinned, Close gives the focus back to the card and Escape closes.
+// Goal: the card preview says each thing once and only what there is to say: a land's tap is one line (its printed rule, or "Makes" while no printed text is known), an activated ability and a clause played by hand are marks on their printed line, a lone keyword carries its reminder on its line, the state is chips, nothing stands under the picture, and a section with nothing to say is not drawn; pinned, Close gives the focus back to the card and Escape closes.
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CardsApi } from '@/net/cards'
@@ -110,12 +110,12 @@ const count = (panel: HTMLElement, words: string): number =>
 describe('a land in the preview', () => {
   it.each<[string, string | null, string[], boolean]>([
     [
-      'with its printed reminder: the rule, once, and no "Taps for"',
+      'with its printed reminder: the rule, once, and no "Makes"',
       '({T}: Add {G}.)',
       ['{T}: Add {G}.'],
       false,
     ],
-    ['with no printed text: "Taps for", once, and no ability in words', null, [], true],
+    ['with no printed text: "Makes", once, and no ability in words', null, [], true],
     [
       'whose text names no symbol: the rule and what a tap gives now',
       '{T}: Add one mana of any color in your commander’s color identity.',
@@ -133,7 +133,7 @@ describe('a land in the preview', () => {
     )
     expect(lines()).toEqual(rules)
     expect(slot('preview-mana') !== null).toBe(taps)
-    expect(count(panel, 'Taps for')).toBe(taps ? 1 : 0)
+    expect(count(panel, 'Makes')).toBe(taps ? 1 : 0)
     expect(count(panel, 'Add')).toBe(rules.length)
     // The picture's column holds the picture alone.
     expect(must(slot('preview-picture')).children).toHaveLength(1)

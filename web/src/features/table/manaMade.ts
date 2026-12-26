@@ -3,18 +3,22 @@
  * ways of its mana abilities in `ObjectView.activated`): the mana of each way a use can go, what a use costs and whether
  * it sacrifices.
  */
+import { costValue } from './manaSymbols'
 import type {
   ManaCost,
   ManaOption,
+  ManaSourceView,
   ManaSymbol,
   ManaType,
   ManaWayView,
   ObjectView,
-  PlayerId,
 } from '@/protocol/generated'
 
 /** The five colours as a pool counts them. */
 export const COLOURS: readonly ManaType[] = ['White', 'Blue', 'Black', 'Red', 'Green']
+
+/** The kinds in the order of `ManaPool.counts` on the wire. */
+export const KINDS: readonly ManaType[] = [...COLOURS, 'Colorless']
 
 /** One way a use of a source can go: the mana it makes in order, and what it takes. */
 export interface Way {
@@ -23,11 +27,15 @@ export interface Way {
   cost: ManaCost
   /** True when the use sacrifices its source (a Treasure). */
   sacrifice: boolean
+  /** What others add to it, whose mana `made` holds already; left out while it is all the source's own. */
+  by?: readonly ManaSourceView[]
 }
 
-/** What a source gives: one mana of any colour, or the listed ways. */
+/** What a source gives: mana of any one colour, or the listed ways. */
 export interface Gives {
   any: boolean
+  /** How much of the colour chosen, with what comes beside it whatever the choice; left out for one mana alone. */
+  each?: { times: number; beside: readonly ManaType[] }
   ways: readonly Way[]
   cost: ManaCost
   sacrifice: boolean
@@ -71,7 +79,42 @@ function distinct(ways: readonly Way[]): Way[] {
   })
 }
 
-/** True when the ways are one mana each and between them make every colour: the source makes one of any colour. */
+/** `made` without `times` of `colour`, in a fixed order; null when it holds fewer. */
+function without(made: readonly ManaType[], colour: ManaType, times: number): ManaType[] | null {
+  const others = made.filter((mana) => mana !== colour)
+  const left = made.length - others.length - times
+  if (left < 0) return null
+  return [...others, ...Array.from({ length: left }, () => colour)].sort()
+}
+
+/**
+ * How the ways make any colour: a way for each of the five with the same number of it and the same mana beside it
+ * (Command Tower one, a doubled one two, an enchanted one one and `{G}`); null when they do not.
+ */
+function anyOf(ways: readonly Way[]): { times: number; beside: readonly ManaType[] } | null {
+  if (ways.length !== COLOURS.length) return null
+  const size = ways[0]?.made.length ?? 0
+  for (let times = 1; times <= size; times += 1) {
+    const [first, ...others] = COLOURS.map((colour) => {
+      const found = ways
+        .map((way) => without(way.made, colour, times))
+        .filter((beside) => beside !== null && beside.length === size - times)
+      return new Set(found.map((beside) => (beside ?? []).join()))
+    })
+    const shared = [...(first ?? [])].find((beside) => others.every((set) => set.has(beside)))
+    if (shared !== undefined) return { times, beside: shared === '' ? [] : (shared.split(',') as ManaType[]) }
+  }
+  return null
+}
+
+/** The part of `Gives` that says any colour: `each` only where it is more than one mana alone. */
+function anyColour(ways: readonly Way[]): Pick<Gives, 'any' | 'each'> {
+  const each = ways.length > 1 ? anyOf(ways) : null
+  if (each === null) return { any: coversColours(ways) }
+  return each.times === 1 && each.beside.length === 0 ? { any: true } : { any: true, each }
+}
+
+/** True when some ways are one mana each and between them make every colour: the source makes one of any colour. */
 function coversColours(ways: readonly Way[]): boolean {
   return COLOURS.every((colour) => ways.some((way) => way.made.length === 1 && way.made[0] === colour))
 }
@@ -89,17 +132,22 @@ export function givesOfOptions(options: readonly ManaOption[]): Gives {
 
 /** One way of a mana ability as the view sends it (`ActivatedView.ways`). */
 export function wayOfView(way: ManaWayView): Way {
-  return { made: way.mana, cost: way.cost ?? [], sacrifice: way.sacrifice === true }
+  return {
+    made: way.mana,
+    cost: way.cost ?? [],
+    sacrifice: way.sacrifice === true,
+    ...(way.by === undefined ? {} : { by: way.by }),
+  }
 }
 
 /** What the ways of one ability give; a way for each colour gives one mana of any colour. */
 function givesOfWays(all: readonly Way[]): Gives {
   const ways = distinct(all)
-  const any = ways.length > 1 && coversColours(ways)
+  const any = anyColour(ways)
   const [first] = ways
   return {
-    any,
-    ways: any ? [] : ways,
+    ...any,
+    ways: any.any ? [] : ways,
     cost: first?.cost ?? [],
     sacrifice: first?.sacrifice ?? false,
   }
@@ -147,28 +195,72 @@ export function foldGives(abilities: readonly Ability[]): Gives | null {
   const [first] = abilities
   if (first === undefined) return null
   const ways = distinct(abilities.flatMap((ability) => ability.gives.ways))
+  const some = abilities.find((ability) => ability.gives.any)?.gives
   return {
-    any: abilities.some((ability) => ability.gives.any) || coversColours(ways),
+    ...(some === undefined
+      ? anyColour(ways)
+      : { any: true, ...(some.each === undefined ? {} : { each: some.each }) }),
     ways,
     cost: first.gives.cost,
     sacrifice: first.gives.sacrifice,
   }
 }
 
-/** True when the seat may tap the permanent for mana now: theirs, untapped, not a creature that came under their control this turn. */
-export function mayTap(object: ObjectView, seat: PlayerId | null): boolean {
-  const permanent = object.permanent
-  if (seat === null || permanent === null || object.zone !== 'Battlefield') return false
-  if (object.controller !== seat || object.face_down === true || permanent.tapped) return false
-  return !(object.types.includes('Creature') && permanent.summoning_sick)
+/** The ways a tap of a permanent on the table can go, mana abilities that leave it untapped apart. */
+function tapWays(object: ObjectView): Way[] {
+  if (object.activated === undefined)
+    return manaAbilitiesOf(object).flatMap((ability) => (ability.taps ? ability.gives.ways : []))
+  return object.activated
+    .filter((entry) => entry.mana === true)
+    .flatMap((entry) => entry.ways ?? [])
+    .filter((way) => way.tapless !== true)
+    .map(wayOfView)
 }
 
-/** What a tap of the permanent gives the seat now, or null when it cannot be tapped for mana (or the client cannot read the ability). */
-export function givesNow(object: ObjectView, seat: PlayerId | null): Gives | null {
-  if (!mayTap(object, seat)) return null
-  const abilities = manaAbilitiesOf(object).filter((ability) => ability.taps)
-  const gives = foldGives(abilities)
-  return gives === null || (!gives.any && gives.ways.length === 0) ? null : gives
+/** The most mana a tap leaves in the pool, each way less the mana it costs (a filter land makes one). */
+const netOf = (way: Way): number => way.made.length - costValue(way.cost)
+
+/** The most mana one tap of a permanent gives, and the kinds it can be. */
+export interface TapYield {
+  most: number
+  kinds: readonly ManaType[]
+}
+
+/** What a tap of an untapped permanent gives now, whoever holds it; null for a card nobody can tap for mana now. */
+export function tapYield(object: ObjectView): TapYield | null {
+  const permanent = object.permanent
+  if (permanent === null || object.zone !== 'Battlefield' || object.face_down === true) return null
+  if (permanent.tapped || (permanent.summoning_sick && object.types.includes('Creature'))) return null
+  const ways = tapWays(object)
+  if (ways.length === 0) return null
+  const most = Math.max(...ways.map(netOf))
+  const best = ways.filter((way) => netOf(way) === most)
+  return {
+    most: Math.max(0, most),
+    kinds: KINDS.filter((kind) => best.some((way) => way.made.includes(kind))),
+  }
+}
+
+/** What the mark on a permanent says: a tap that gives other than one mana; null for any other card. */
+export function tapMark(object: ObjectView): TapYield | null {
+  const gives = tapYield(object)
+  return gives?.most === 1 ? null : gives
+}
+
+/** Who has a part in the mana of one use: the source's own first, then each that adds to it or takes from it. */
+export interface MadeBy {
+  own: number
+  others: readonly { name: string; more: number }[]
+}
+
+/** Who makes the mana of the fullest way of a tap; null while it is all the source's own. */
+export function makersOf(object: ObjectView): MadeBy | null {
+  const [way] = tapWays(object)
+    .filter((one) => one.by !== undefined)
+    .sort((a, b) => b.made.length - a.made.length)
+  if (way?.by === undefined) return null
+  const others = way.by.map(({ name, more }) => ({ name, more }))
+  return { own: way.made.length - others.reduce((sum, { more }) => sum + more, 0), others }
 }
 
 /** What a tap of a permanent on the battlefield gives, whoever may tap it, for the preview; null for a card that taps for nothing. */

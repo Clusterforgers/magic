@@ -156,11 +156,12 @@ const textsOf = (rules: Rules): string[] => [
 ]
 
 /**
- * Whether the rules already say what a tap of the source gives, so "Taps for" would only repeat them: a line that adds
+ * Whether the rules already say what a tap of the source gives, so "Makes" would only repeat them: a line that adds
  * exactly the symbols of every way (`{T}: Add {G}.`), or "one mana of any color" for a source that gives any.
  */
 export function manaSaid(gives: Gives, rules: Rules): boolean {
   const adds = textsOf(rules).filter((text) => /\bAdd\b/.test(text))
+  if (gives.any && gives.each !== undefined) return false
   if (gives.any) return adds.some((text) => /one mana of any color\.?$/i.test(text.trim()))
   if (gives.ways.length === 0) return false
   return gives.ways.every((way) => adds.some((text) => text.includes(`Add ${costText(madeCost(way.made))}`)))

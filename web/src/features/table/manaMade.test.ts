@@ -5,7 +5,16 @@ import { must } from '@/test-utils/batches'
 import { cost, manaOfLetter } from '@/test-utils/mana'
 import { manaLetter } from './cardModel'
 import { buildFixture } from './dev/fixture'
-import { givesNow, givesOfOptions, madeByOption, manaAbilitiesOf, madeCost } from './manaMade'
+import {
+  givesOfOptions,
+  madeByOption,
+  makersOf,
+  manaAbilitiesOf,
+  madeCost,
+  tapMark,
+  tapsFor,
+} from './manaMade'
+import { madeByWords, madeWords } from './ManaMade'
 
 const option = (letter: string, extra: Partial<ManaOption> = {}, ability = 0): ManaOption => ({
   source: { object: 1, ability },
@@ -137,35 +146,67 @@ describe('manaAbilitiesOf reads the ways of an activated mana ability', () => {
   })
 })
 
-describe('givesNow shows a tap only while the seat may tap it', () => {
+describe('tapMark marks what gives other than one mana, whoever holds it', () => {
   const ring = { activated: [manaAbility('CC')] }
   const tapped = { tapped: true, damage: 0, summoning_sick: false }
   const sick = { tapped: false, damage: 0, summoning_sick: true }
-  it.each<[string, Partial<ObjectView>, number | null, boolean]>([
-    ['an untapped land of the seat', ring, 0, true],
-    ['a tapped land', { ...ring, permanent: tapped }, 0, false],
-    ["another seat's land", ring, 1, false],
-    ['a viewer without a seat', ring, null, false],
-    ['a land in the hand', { ...ring, zone: { Hand: 0 }, permanent: null }, 0, false],
-    ['a face-down permanent', { ...ring, face_down: true }, 0, false],
-    ['a creature that came this turn', { ...ring, types: ['Creature'], permanent: sick }, 0, false],
-    ['a land that came this turn', { ...ring, permanent: sick }, 0, true],
-    ['a land with no mana ability', { activated: [], abilities: [] }, 0, false],
-    ['an ability that does not tap', { activated: [manaAbility('C sac free')] }, 0, false],
-  ])('%s', (_name, change, seat, shown) => {
-    expect(givesNow(permanent({ controller: 0, ...change }), seat) !== null).toBe(shown)
+  it.each<[string, Partial<ObjectView>, string | null]>([
+    ['two of a kind', ring, '2 Colorless'],
+    ['one mana', { activated: [manaAbility('G')] }, null],
+    ['one of several kinds', { activated: [manaAbility('W', 'U')] }, null],
+    ['two of either kind', { activated: [manaAbility('WW', 'UU')] }, '2 White,Blue'],
+    ['the most of several abilities', { activated: [manaAbility('C'), manaAbility('GG')] }, '2 Green'],
+    ['two for one, as a filter land', { activated: [manaAbility('WU +1')] }, null],
+    ['none now', { activated: [manaAbility('')] }, '0 '],
+    ["another seat's", { ...ring, controller: 1 }, '2 Colorless'],
+    ['a tapped one', { ...ring, permanent: tapped }, null],
+    ['one in a hand', { ...ring, zone: { Hand: 0 }, permanent: null }, null],
+    ['a face-down permanent', { ...ring, face_down: true }, null],
+    ['a creature that came this turn', { ...ring, types: ['Creature'], permanent: sick }, null],
+    ['a land that came this turn', { ...ring, permanent: sick }, '2 Colorless'],
+    ['no mana ability', { activated: [], abilities: [] }, null],
+    ['an ability that does not tap', { activated: [manaAbility('CC sac free')] }, null],
+  ])('%s', (_name, change, said) => {
+    const mark = tapMark(permanent({ controller: 0, ...change }))
+    expect(mark === null ? null : `${mark.most} ${mark.kinds.join()}`).toBe(said)
   })
+})
 
-  it('folds two abilities into one set of ways, once each', () => {
-    const gives = must(
-      givesNow(
-        permanent({
-          activated: [manaAbility('G'), manaAbility('G'), manaAbility('W')],
-        }),
-        0,
-      ),
-    )
-    expect(gives.ways.map((way) => letters(way.made))).toEqual(['G', 'W'])
+describe('makersOf says whose the mana is', () => {
+  const by = [{ name: 'Overflowing Mana', more: 1 }]
+  it.each<[string, string, { name: string; more: number }[] | undefined, string | null]>([
+    ['its own', 'GG', undefined, null],
+    ['one of each', 'GG', by, 'One of its own, one by Overflowing Mana'],
+    [
+      'three makers',
+      'GGGG',
+      [...by, { name: 'Wild Growth', more: 2 }],
+      'One of its own, one by Overflowing Mana, two by Wild Growth',
+    ],
+    [
+      'one that takes',
+      'C',
+      [{ name: 'Damping Sphere', more: -1 }],
+      'Two of its own, one less by Damping Sphere',
+    ],
+  ])('%s', (_name, made, others, words) => {
+    const ability = manaAbility(made)
+    const [way] = must(ability.ways)
+    const entry = { ...ability, ways: [{ ...must(way), ...(others === undefined ? {} : { by: others }) }] }
+    const found = makersOf(permanent({ activated: [entry] }))
+    expect(found === null ? null : madeByWords(found)).toBe(words)
+  })
+})
+
+describe('any color in more than one mana', () => {
+  it.each<[string, string[], string]>([
+    ['one', ['W', 'U', 'B', 'R', 'G'], 'one mana of any color'],
+    ['doubled', ['WW', 'UU', 'BB', 'RR', 'GG'], 'two mana of any one color'],
+    ['with a green one', ['WG', 'UG', 'BG', 'RG', 'GG'], 'one mana of any color and green'],
+  ])('%s', (_name, ways, words) => {
+    const gives = must(tapsFor(permanent({ activated: [manaAbility(...ways)] })))
+    expect(gives.any).toBe(true)
+    expect(madeWords(gives)).toBe(words)
   })
 })
 

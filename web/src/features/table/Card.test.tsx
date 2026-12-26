@@ -322,7 +322,7 @@ describe('the preview', () => {
     expect(screen.queryByTestId('card-preview')).toBeNull()
     await user.hover(land)
     const preview = screen.getByTestId('card-preview')
-    expect(preview.querySelector('[data-slot="preview-mana"]')).toHaveTextContent('Taps for')
+    expect(preview.querySelector('[data-slot="preview-mana"]')).toHaveTextContent('Makes')
     expect(preview).toHaveTextContent('Basic Land')
     expect(preview).toHaveTextContent('On the battlefield. Controlled by Bo.')
     await user.unhover(land)

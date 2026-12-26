@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { costPips, costText, typeLine } from './cardModel'
 import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
-import { tapsFor } from './manaMade'
+import { makersOf, tapsFor } from './manaMade'
 import { ManaPips } from './ManaPips'
 import { AbilityLine, RulesText } from './RulesText'
 import { ManaPreviewLine } from './ManaStrip'
@@ -309,7 +309,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const readable = signedIn ? readableOf(object, clausesOf(object).length) : null
   const lights = object.lights ?? []
   const stickers = object.stickers ?? []
-  const showMana = mana !== null && !manaSaid(mana, rules)
+  const showMana = mana !== null && (!manaSaid(mana, rules) || makersOf(object) !== null)
   const hasFacts = object.cost_now !== undefined || showMana || lights.length > 0 || stickers.length > 0
   const read = (): void => {
     if (readable === null) return
@@ -531,7 +531,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
                 />
               </FactRow>
             )}
-            {showMana && mana !== null ? <ManaPreviewLine gives={mana} /> : null}
+            {showMana && mana !== null ? <ManaPreviewLine gives={mana} by={makersOf(object)} /> : null}
             {lights.length === 0 ? null : (
               <FactRow label="Lit up" slot="preview-lights">
                 {lights.join(', ')}
