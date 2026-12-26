@@ -103,14 +103,16 @@ export function SeatMana({
       <PopoverTrigger
         openOnHover
         delay={250}
-        aria-label={spoken}
         {...marks}
         className={cn(
           look,
           FINGER,
-          'cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
+          // Eight px more to press than the line is high.
+          '-my-1 py-1 cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
         )}
       >
+        {/* As text, not a label: what the number says to the eye is another wording of it. */}
+        <span className="sr-only">{spoken}</span>
         {drawn}
       </PopoverTrigger>
       <PopoverContent
