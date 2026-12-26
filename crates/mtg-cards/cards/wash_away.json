@@ -22,7 +22,9 @@
         },
         {
           "Spell": {
-            "targets": [{ "what": { "Object": ["Spell", { "Not": { "CastFrom": "Hand" } }] } }],
+            "targets": [
+              { "what": { "Object": ["Spell", { "Not": { "WasCast": { "from": "Hand" } } }] } }
+            ],
             "effects": [{ "Counter": { "what": { "Target": 0 } } }]
           }
         }

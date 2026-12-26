@@ -62,6 +62,8 @@ mod card_grants;
 mod cast;
 mod ce29_arrest;
 mod ce29_charm;
+mod ce6_being_attacked;
+mod ce6_doubling;
 mod champion;
 mod chance;
 mod changes;
@@ -85,6 +87,8 @@ mod clread18_suspended;
 mod clread20_aimed;
 mod clread24_compared;
 mod clread24_search;
+mod clread27_loyalty;
+mod clread27_returned;
 mod clread5_enters_as;
 mod clw_choose;
 mod clw_clauses;
@@ -215,6 +219,9 @@ mod czd_sized;
 mod cze_picks;
 mod cze_tokens;
 mod czf_frames;
+mod czh_modes;
+mod czh_sizes;
+mod czi_counts;
 mod d14_wordings;
 mod damage;
 mod day_night;
@@ -1107,6 +1114,7 @@ pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Opt
         .or_else(|| clause_read(text, kind, x_free, own))
         .filter(|found| !found.is_manual())
         .map(r117_04_affected::r117_04_affected)
+        .map(|found| ce6_doubling::ce6_marked(text, found))
 }
 
 /// The reading of `clause_with` before the object of a group static is named.

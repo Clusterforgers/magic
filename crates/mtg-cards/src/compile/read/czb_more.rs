@@ -156,6 +156,14 @@ impl Script<'_> {
         let mut plain = body.clone();
         if let Some(custom) = plain["token"]["Custom"].as_object_mut() {
             custom.remove("abilities");
+            // What it has gives it its size, which then stands in the second sentence alone.
+            if abilities.iter().any(super::cze_tokens::sizes) {
+                for size in ["power", "toughness"] {
+                    if custom.remove(size) != Some(json!(0)) {
+                        return Vec::new();
+                    }
+                }
+            }
         }
         let mut places: Vec<Place> = self
             .steps(&[json!({ "CreateToken": plain })], place)

@@ -57,7 +57,7 @@ export function InControlsDock({ children }: { children: ReactNode }) {
  * controls of a Priority prompt ("End turn", the menu of other ways to pass, "Resolve all" in place of "End turn" over
  * a stack of two or more, then the primary button: "Next: Combat", "Resolve Lightning Bolt"). Its head is one quiet
  * line: the "Stops" button, which opens every pace setting (`StopsDock`), at the right edge, and to its left what
- * comes and goes by itself (the seat's "Take back" and "Back to" buttons, a request of the table, the line that says
+ * comes and goes by itself (the seat's "Undo" and "Back to" buttons, a request of the table, the line that says
  * the server is passing for this seat). Off a phone the body fills its cell, the hand row's height, and has one form:
  * the head, a priority sentence and the pass controls fit the lowest cell, so a line that comes or goes moves nothing.
  * It grows upwards over the corner of your board only for a decision that needs more. The pass controls never scroll or

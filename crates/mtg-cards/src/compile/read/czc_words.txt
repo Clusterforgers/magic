@@ -4,7 +4,7 @@
 # "[one|other]" for a choice and "<hole how>" for what stands in a hole (`czc_words.rs`). "= noun, noun" are the nouns of
 # what the row names, "many" after them when it is several. Every hole of the part has to be said.
 # A part is also `clauses` (`clause` of several), `adj`, `cost`, `kw`, `mod`, `group` or `groups`; "@hole {spec}" is the target a
-# row chooses and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
+# row chooses, "?hole {spec}" a target chosen before ("$_" is what goes unsaid of it) and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
 # whole sentence of one card is no row, with holes or without.
 ability {"Rule":{"rule":{"LookAtExiled":{"what":[{"ExiledWith":"This"},{"In":"Exile"}]}}}}
   you may look at cards exiled with ~
@@ -35,8 +35,6 @@ clause {"SharesSubtype":"Paid"}
   that shares a creature type with the sacrificed creature
 clauses {"SharesSubtype":"Paid"}
   that share a creature type with the sacrificed creature
-clause {"SharesColor":"Paid"}
-  that shares a color with the sacrificed creature
 event {"Discarded":{"what":[{"HasKeywordNamed":"$k"}],"by":"You"}}
   you discard a card , if it has <k kind>
 adj {"HasKeywordNamed":"Madness"}
@@ -62,10 +60,6 @@ ability {"Rule":{"rule":{"Combat":{"who":"This","quirk":{"MustBeBlocked":"AtLeas
   as long as <c cond> , ~ must be blocked if able
 event {"BecomesBlocked":{"what":[{"Type":"Creature"}],"by":[{"Type":"Creature"},{"Is":"Attached"}]}}
   enchanted creature blocks
-step {"Rule":{"rule":{"CantBeRegenerated":{"Each":[{"Type":"Creature"},{"DamagedBy":"This"}]}},"duration":"UntilEndOfTurn"}}
-  until end of turn , ~ gains " creatures dealt damage by ~ this turn can't be regenerated this turn "
-amount {"TallyTypes":{"event":"SpellCast","who":"You","filter":[]}}
-  the number of card types among spells you've cast this turn
 each {"TallyTypes":{"event":"SpellCast","who":"You","filter":[]}}
   card type among spells you've cast this turn
 clause {"Not":"Colorless"}
@@ -79,8 +73,6 @@ amount "ResolvedThisTurn"
   the number of times this ability has resolved this turn
 clause {"Not":{"AnyOf":[{"Type":"Artifact"},{"Supertype":"Legendary"},{"Subtype":"Saga"}]}}
   that's not historic
-clauses {"Not":{"AnyOf":[{"Type":"Artifact"},{"Supertype":"Legendary"},{"Subtype":"Saga"}]}}
-  that aren't historic
 step {"ChooseValue":{"kind":{"Number":["$a:num","$b:num"]},"as":"$x"}}
   choose a number between <a fig> and <b fig>
 each {"DamageDealers":{"to":"EachPlayer","by":[{"Type":"Creature"},{"ControlledBy":"You"}],"combat":true}}
@@ -90,8 +82,6 @@ cond {"Compare":{"left":{"ManaSpent":{"of":null}},"op":"Eq","right":0}}
   no mana was spent to cast it
 each {"Quotient":{"of":{"Count":"$g"},"by":"$n:num","up":false}}
   every <n n> <g many>
-event {"Nth":{"event":{"Tapped":{"what":"$g"}},"nth":1}}
-  a <g single> becomes tapped , if it's the first time that creature has become tapped this turn
 step {"CopySpell":{"what":"$o","except":[{"RemoveSupertype":"Legendary"}]}}
   copy <o obj> , except it isn't legendary if the spell is legendary
   copy <o obj> , except the copy isn't legendary
@@ -116,11 +106,9 @@ step {"Either":{"first":[{"Destroy":{"what":"$a:each"}}],"second":[{"Destroy":{"
   destroy all <a many> or all <b many>
 clause {"R114TargetsOnlyOne":"$g"}
   that targets only a single <g single>
-clauses {"R114TargetsOnlyOne":"$g"}
-  that target only a single <g single>
 step {"AddMana":{"mana":{"Fixed":["$c"]},"times":{"Times":{"by":2,"of":"Triggering"}}}}
   add twice that much <c sym>
-event {"Did":{"action":"ActivatedAny","who":"Opponents","what":["$rest..",{"ControlledBy":"Opponents"}]}}
+event {"Did":{"action":"ActivatedAny","who":"Opponents","what":["$rest..",{"ControlledBy":"R115Causer"}]}}
   an opponent activates an ability of <rest one> they control
 cond {"Compare":{"left":{"Count":[{"Type":"Creature"},{"PairedWith":"This"},"$rest.."]},"op":"Ge","right":1}}
   it's paired with a creature <rest clause>
@@ -202,7 +190,7 @@ step {"DelayedTrigger":{"when":{"SpellCast":{"by":"You","what=[]":"$g"}},"this_t
   copy the next <g+=Spell single> you cast this turn when you cast it . you may choose new targets for the copy
 cond {"Compare":{"left":"Kicks","op":"Eq","right":2}}
   it was kicked twice
-clause {"BlockedThisTurnBy":"This"}
+clause {"Ce6BlockedThisCombatBy":"This"}
   it blocked this combat
 ability {"Replacement":{"when":{"Destroyed":{"what":[{"Is":"Attached"}]}},"by":{"Instead":[{"Sacrifice":{"filter":["This"]}},{"Continuous":{"affected":"Attached","mods":[{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}}]}}}
   if enchanted land would be destroyed , instead sacrifice ~ and that land gains <k kw> until end of turn
@@ -239,8 +227,6 @@ object "$t:target"
   @t {"what":"AnyTarget","bounds":{"min":0,"max":"X"}}
   = permanent many
   each of up to x targets
-clause {"Compare":{"stat":"ManaValue","op":"Le","to":{"ManaSpent":{"of":null}}}}
-  with mana value less than or equal to the amount of mana spent to cast ~
 cond {"Compare":{"left":{"Count":[{"ControlledBy":"You"},"RingBearer"]},"op":"Eq","right":0}}
   you don't control a ring-bearer
 step [{"Draw":{"count":{"Stat":{"of":"Paid","stat":"$a"}}}},{"Discard":{"count":{"Stat":{"of":"Paid","stat":"$b"}}}}]
@@ -266,8 +252,6 @@ step {"DelayedTrigger":{"when":{"StepBegins":{"step":"Cleanup"}},"effects":"$e"}
   <e steps> at the beginning of the next cleanup step
 step {"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Adventure"}],"from":"Graveyard","only":"This"}},"duration":"UntilEndOfYourNextTurn"}}
   you may cast it from your graveyard as an adventure until the end of your next turn
-clause {"Not":{"SharesType":"$o"}}
-  that doesn't share a card type with <o obj>
 clauses {"Not":{"SharesType":"$o"}}
   that don't share a card type with <o obj>
 event {"BecomesTarget":{"what":"$g","by":[{"Ability":"Triggered"},{"HasKeywordNamed":"$k"}]}}
@@ -431,8 +415,6 @@ event {"Sacrificed":{"what":[{"Subtype":"$t"},"Token",{"ControlledBy":"You"}]}}
   you sacrifice one or more <t kind> tokens
 step {"DrawGame":{}}
   the game is a draw
-cond {"AtTrigger":{"Compare":{"left":{"Count":[{"Type":"Creature"},{"BlockedBy":"This"}]},"op":"Ge","right":2}}}
-  it blocks two or more creatures
 event {"AnyOf":[{"SpellCast":{"what":[{"Test":{"left":{"Tallied":{"who":"$p","what":"SpellsCast"}},"op":"Gt","right":1}}],"by":"$p"}},{"SpellCopied":{"by":"$p"}}]}
   <p who> casts a spell other than the first spell they cast each turn or copies a spell
 cond {"Compare":{"left":"Triggering","op":"Ge","right":"$n:num"}}
@@ -445,8 +427,6 @@ clause {"AnyOf":["DiscardedThisTurn",{"ArrivedFrom":"Library"}]}
   that was discarded or put there from a library this turn
 event {"Caused":{"inner":{"Did":{"action":"Destroyed","what":["$rest..",{"ControlledBy":"You"}]}},"by":"Opponents"}}
   a spell or ability an opponent controls destroys a <rest single> you control
-step {"Pay":{"who":{"ControllerOf":"Dealer"},"cost":[{"Sacrifice":{"filter":[]}}],"times":"Triggering","unpaid":[{"LoseLife":{"who":{"ControllerOf":"Dealer"},"amount":"Triggering"}}]}}
-  that source 's controller loses that much life unless they sacrifice that many permanents of their choice
 step [{"ChooseAtRandom":{"from":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]
   choose a card at random exiled with ~ and put that card into its owner 's hand
 event {"Batch":{"DealsDamage":{"source":["$rest..",{"Test":{"left":{"Stat":{"of":"Candidate","stat":"Power"}},"op":"Gt","right":{"Stat":{"of":"Candidate","stat":"BasePower"}}}}],"to":"EachPlayer","combat":true}}}
@@ -472,7 +452,7 @@ step [{"Draw":{"who":{"OpponentsOf":{"ControllerOf":"Triggering"}}}},{"GainLife"
   each of its controller 's opponents draws a card and gains <n n> life
 step {"May":{"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":"$n"}}]}}
   you may have ~ deal <n n> damage to that source 's controller
-cond {"Compare":{"left":{"Players":"Attacked"},"op":"Ge","right":"$n:num"}}
+cond {"Compare":{"left":{"Players":"Ce6Attacking"},"op":"Ge","right":"$n:num"}}
   you're attacking <n n> or more opponents
 step {"DealDamage":{"source":"This","to":{"Each":[{"Type":"Creature"},{"ControlledBy":{"ControllerOf":"Triggering"}},{"Not":{"Is":"Triggering"}}]},"amount":"Triggering"}}
   ~ deals that much damage to each other creature defending player controls
@@ -573,7 +553,7 @@ amount {"Total":{"of":[{"Type":"Creature"},{"ControlledBy":"You"},"RingBearer"],
   your ring-bearer 's <s stat>
 step {"LoseLife":{"who":"Triggering","amount":{"Times":{"by":"$n:num","of":"Triggering"}}}}
   that player loses <n n> life for each 1 life they gained
-step {"Draw":{"count":{"Bound":"$x~moved"}}}
+step {"Draw":{"count":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"CountOf":{"subject":{"Bound":"$x"},"selector":[{"OwnedBy":"You"}],"op":"Ge","right":1}}}}}}}
   you draw a card for each opponent who drew a card this way
 clause {"ExiledWith":"This"}
   exiled with ~
@@ -666,8 +646,6 @@ cond {"Compare":{"left":{"DamageDealers":{"to":"Triggering","by":[{"AnyOf":[{"Su
   a <a kind> , <b kind> , or spell you controlled dealt damage to it this turn
 cond {"All":[{"Compare":{"left":{"Count":["$a",{"OwnedBy":"You"},{"In":"Graveyard"}]},"op":"Ge","right":1}},{"Compare":{"left":{"Count":["$b",{"OwnedBy":"You"},{"In":"Graveyard"}]},"op":"Ge","right":1}}]}
   [a|an] <a kind> card and [a|an] <b kind> card are in your graveyard
-step {"May":{"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},"Attacking","Other"]},"mods":[{"SetPT":{"power":"$a:num","toughness":"$b:num"}}],"duration":"UntilEndOfTurn"}}]}}
-  you may have that creature 's base power and toughness become <a pt b> until end of turn
 cond {"Compare":{"left":{"Sum":[{"Tally":{"event":"Entered","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},{"Tally":{"event":"Attacked","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}}]},"op":"Ge","right":1}}
   you attacked with a <q kind> this turn or a <q kind> entered the battlefield under your control this turn
 event {"DealsDamage":{"source":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":"Spell"},{"Not":{"Type":"Instant"}}]}},{"Not":{"AnyOf":[{"Not":"Spell"},{"Not":{"Type":"Sorcery"}}]}},{"Type":"Planeswalker"}]},{"ControlledBy":"You"},{"Color":"$c"}],"to":"Opponents"}}
@@ -821,8 +799,6 @@ step {"DealDamage":{"to":{"Each":"$g"},"amount":{"When":{"condition":"$c","then"
   ~ deals <n n> damage to each <g single> if <c cond>
 step {"CreateToken":{"token":{"Custom":{"name":"$n","supertypes":["Snow"],"types":["$t"],"abilities":["$e"]}}}}
   create a colorless snow <t kind> token named <n name> with <e quote>
-step {"Destroy":{"what":{"Each":[{"Type":"Creature"},"Untapped",{"Not":{"Subtype":"$w"}},{"ControlledBy":"ActivePlayer"},{"Not":"AttackedThisTurn"},{"Not":"SummoningSick"}]}}}
-  destroy all untapped non-<w kind> creatures that player controls that didn't attack , except for creatures the player hasn't controlled continuously since the beginning of the turn
 step [{"ChooseValue":{"kind":"Color","as":"$x"}},{"Rule":{"rule":{"PlayersHave":{"who":"You","keyword":{"Protection":[{"ChosenAs":"$x"}]}}},"duration":"UntilEndOfTurn"}}]
   you gain protection from the color of your choice until end of turn
 step {"RepeatEach":{"over":{"Each":[{"Type":"Creature"},{"Not":"Token"},"Attacking"]},"as":"$x","effects":[{"CreateToken":{"token":{"Named":"clue"}}},{"Performed":{"action":"Investigated"}}]}}
@@ -911,10 +887,6 @@ step {"Sacrifice":{"who":{"PlayersWhere":{"who":"EachPlayer","test":{"Compare":{
   each player who controls the most <q kinds> sacrifices <n n> <q kinds> of their choice
 step {"Continuous":{"affected":{"Each":[{"AnyOf":["$a","$b","$c"]},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":"Triggering","toughness":0}},{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}}
   each <a kind> , <b kind> , and <c kind> you control gains <k kw> and gets +x/+0 until end of turn , where x is the amount of life you gained
-cond {"Compare":{"left":{"Players":{"PlayersWhere":{"who":{"OpponentsOf":"Triggering"},"test":{"Not":{"AttackedThisCombat":"You"}}}}},"op":"Ge","right":1}}
-  that player has another opponent who isn't being attacked
-step {"Shield":{"when":{"Damage":{"to":"You","combat":true}},"by":"Prevent","duration":"UntilEndOfCombat"}}
-  prevent all combat damage that would be dealt to you this combat
 amount {"Count":[{"AnyOf":["$a","$b"]},{"ControlledBy":"You"}]}
   the number of <a kinds> and/or <b kinds> you control
 step {"Exile":{"what":"$t:target","duration":"WhileSourceOnBattlefield"}}
@@ -979,7 +951,7 @@ step {"Move":{"what":{"Arrived":{"of":"This","zone":"Graveyard"}},"to":{"Library
   shuffle ~ into your library from your graveyard
 step [{"Search":{"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"count":{"min":0,"max":"Triggering"},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
   search your library for up to that many basic land cards , put them onto the battlefield tapped , then shuffle
-cond {"Any":[{"Initiative":"You"},{"Initiative":"Attacked"}]}
+cond {"Any":[{"Initiative":"You"},{"Initiative":"Ce6Attacking"}]}
   you or a player you're attacking has the initiative
 cond {"Compare":{"left":{"LowestLife":"Opponents"},"op":"Le","right":"$n:num"}}
   an opponent has <n fig> or less life
@@ -1020,19 +992,12 @@ event {"AttacksPlayer":{"what":["This"],"at":"EachPlayer"}}
   ~ attacks a player
 step [{"Exile":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"Defending"}]},"as":"$x"}},{"Draw":{"who":"Defending","count":{"Bound":"$x~moved"}}}]
   exile all cards from that player 's hand , then they draw that many cards
-step {"Draw":{"who":"$t:target","count":{"Count":[{"Subtype":"Curse"},{"AttachedTo":"AttachedPlayer"}]}}}
-  @t {"what":{"PlayerAmong":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":{"Among":"AttachedPlayer"}}}}},"bounds":{"min":0,"max":{"Players":"EachPlayer"}}}
-  any number of target players other than that player each draw cards equal to the number of curses attached to that player
 event {"ZoneChange":{"what":["$q",{"HasAttached":["$a",{"ControlledBy":"You"}]}],"from":"Battlefield","to":"Graveyard"}}
   a <q kind> dies , if an <a kind> you controlled was attached to it
 step {"Continuous":{"affected":"This","mods":[{"SetPT":{"power":{"Stat":{"of":"Against","stat":"Power"}},"toughness":{"Stat":{"of":"Against","stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}
   ~ 's base power and toughness become equal to that creature 's power and toughness until end of turn
 step {"CreateToken":{"token":{"Custom":{"name":"$k","colors":["White","Blue","Black","Red","Green"],"types":["Creature"],"subtypes":["$k"],"power":"$a:num","toughness":"$b:num"}}}}
   create a <a pt b> <k kind> creature token that's all colors
-step [{"Transform":{"what":"This"}},{"Choose":{"from":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x"}},{"Attach":{"what":"This","to":{"Bound":"$x"}}}]
-  transform ~ , then attach it to a <q kind> you control
-step {"Modal":{"who":"Opponents","modes":[{"effects":[{"PutCounters":{"on":{"Each":["$q",{"ControlledBy":"You"}]},"counter":"$c"}},{"GainLife":{"amount":"$n:num"}}]},{"effects":[{"PutCounters":{"on":{"Each":["$q",{"ControlledBy":"ModesChooser"}]},"counter":"$d"}},{"DealDamage":{"to":"ModesChooser","amount":"$m:num"}}]}]}}
-  an opponent chooses one — • you put a <c ctr> counter on each <q kind> you control and gain <n n> life . • you put a <d ctr> counter on each <q kind> that player controls and ~ deals <m n> damage to that player
 cost {"Sacrifice":{"filter":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":"$a"},{"Not":"Other"}]}},"$b"]}]}}
   sacrifice another <a kind> or an <b kind>
 step [{"Tap":{"what":{"Each":["$q",{"ControlledBy":"ActivePlayer"},"Untapped"]},"as":"$x"}},{"DealDamage":{"to":"Triggering","amount":{"Count":[{"Is":{"Bound":"$x"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]}]}}}]
@@ -1048,8 +1013,6 @@ event {"AnyOf":[{"Cycled":{"what":["This"]}},{"Cycled":{"what":["Other"],"by":"Y
   you cycle ~ or cycle another card while ~ is on the battlefield
 step {"DelayedTrigger":{"when":{"ZoneChange":{"what":["$q",{"Not":{"Is":"This"}}],"from":"Battlefield","to":"Graveyard"}},"once":false,"this_turn":true,"effects":[{"DealDamage":{"source":"This","to":"$w","amount":"$n:num"}}]}}
   until end of turn , whenever another <q kind> dies , ~ deals <n n> damage to <w obj>
-step {"If":{"condition":{"Compare":{"left":{"Stat":{"of":"This","stat":"$s"}},"op":"Eq","right":"$n:num"}},"then":["$r"]}}
-  when its <s stat> becomes <n fig> this way , <r reflex>
 step [{"LookAtTop":{"as":"$x"}},{"Reveal":{"what":{"Bound":"$x"}}},{"CastFromZone":{"what":{"Bound":"$x"},"free":true,"spell":[{"Compare":{"stat":"$s","op":"Lt","to":{"Stat":{"of":"Triggering","stat":"$s"}}}}],"otherwise":[{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]}}]
   reveal the top card of your library . you may cast it without paying its mana cost if it's a spell with lesser <s stat> . if you don't cast it , put it into your hand
 step {"Continuous":{"affected":"This","mods":[{"GrantAbility":{"Static":{"affected":"This","mods":[{"SetPower":"$n:data"}]}}}],"duration":"UntilEndOfTurn"}}
@@ -1059,7 +1022,7 @@ step {"Either":{"first":[{"Continuous":{"affected":"$t:target","mods":[{"RemoveK
   target <q kind> loses <a kw> or <b kw> until end of turn
 cond {"Compare":{"left":{"MostCommon":{"of":[{"Not":{"Type":"Land"}},{"Not":"Token"},{"ControlledBy":"You"}],"stat":"Name"}},"op":"Ge","right":"$n:num"}}
   you control <n n> or more nonland , nontoken permanents with the same name as one another
-step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}]}}
+step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}]}}
   double the toughness of each <q kind> you control until end of turn
 step [{"Choose":{"from":{"Each":[{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Graveyard"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]},{"AnyOf":[{"In":"Battlefield"},{"OwnedBy":"You"}]}]},"count":{"min":"Triggering","max":"Triggering"},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"}}}]
   for each 1 life you lost , exile a permanent you control or a card from your hand or graveyard
@@ -1071,9 +1034,6 @@ amount {"Count":[{"OwnedBy":"You"},{"AnyOf":[{"HasKeywordNamed":"Cycling"},{"Has
   the number of cards with a cycling ability in your graveyard
 step {"CreateToken":{"token":{"Custom":{"name":"$n","colors":["$c"],"supertypes":["Legendary"],"types":["Creature"],"subtypes":["$x","$y"],"power":"$a:num","toughness":"$b:num","abilities":[{"Keyword":"$k"},{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":"$e"}}]}}}}
   create <n name> , a legendary <a pt b> <c kind> <x kind> <y kind> creature token with <k kw> and " whenever <n name> attacks , <e steps> "
-step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$k",{"ControlledBy":"You"}]},"$n:num"]}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$k",{"ControlledBy":"You"}]},"$n:num"]}}}}}],"duration":"UntilEndOfTurn"}}
-  @t {"what":{"Object":["$q"]}}
-  target <q kind> gets -<n fig>/-<n fig> until end of turn . it gets an additional -1/-1 until end of turn for each <k kind> you control
 step {"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Times":{"by":"$n:num","of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}}],"duration":"UntilEndOfTurn"}}
   it gets -<n fig>/-1 until end of turn for each <q kind> blocking it beyond the first
 clause {"AnyOf":[{"HasKeyword":"$a"},{"HasKeyword":"$b"},{"HasKeyword":"$c"},{"HasKeyword":"$d"}]}
@@ -1140,12 +1100,6 @@ step [{"Rule":{"rule":{"MayCast":{"from":"Exile","only":"$x","play":true}},"dura
   you may play that card for as long as it remains exiled<x known>
 step {"ChooseValue":{"kind":"LandType","as":"$x"}}
   choose a land type
-step [{"Bind":{"what":{"SourceOf":"$t:target"},"as":"$x"}},{"Counter":{"what":"$t"}}]
-  @t {"what":{"Object":[{"AnyOf":[{"Ability":"Activated"},{"Ability":"Triggered"}]},{"FromSource":["$q"]}]}}
-  counter target activated or triggered ability from an <q kind> source
-step [{"Bind":{"what":{"SourceOf":"$t:target"},"as":"$x"}},{"Counter":{"what":"$t"}}]
-  @t {"what":{"Object":[{"AnyOf":[{"Ability":"Activated"},{"Ability":"Triggered"}]},{"In":"Stack"}]},"bounds":{"min":0,"max":1}}
-  counter up to one target activated or triggered ability
 cond {"Compare":{"left":{"Destroyed":["$q",{"ControlledBy":"You"}]},"op":"Ge","right":1}}
   a <q kind> you controlled was destroyed this way
 clauses {"Compare":{"stat":"$s","op":"Eq","to":{"ChosenAs":"$n"}}}
@@ -1231,10 +1185,6 @@ each {"Sum":["$n:num",{"Times":{"by":-1,"of":{"Count":[{"In":"Hand"},{"OwnedBy":
   card fewer than <n n> in <p its> hand
 step {"DealDamage":{"to":"$w","amount":{"DieResult":"Only"}}}
   ~ deals that much damage to <w obj>
-cond {"Compare":{"left":{"Tallied":{"who":"EachPlayer","what":"CombatDamageTaken"}},"op":"Ge","right":"$n:num"}}
-  a player was dealt <n n> or more combat damage this turn
-cond {"Compare":{"left":{"Tallied":{"who":"Opponents","what":"CombatDamageTaken"}},"op":"Ge","right":"$n:num"}}
-  an opponent was dealt <n n> or more combat damage this turn
 cond {"Compare":{"left":{"Count":[{"OwnedBy":"You"},{"In":"Library"}]},"op":"Gt","right":{"Count":[{"OwnedBy":"$t:target"},{"In":"Library"}]}}}
   @t {"what":"Opponent"}
   your library has more cards in it than target opponent 's library
@@ -1288,8 +1238,6 @@ object {"Each":[{"Type":"Creature"},{"Not":{"Is":"$x:bound"}}]}
   the rest<x known>
 amount {"Count":[{"Subtype":"$s"},{"Is":"$x:bound"},{"In":"Graveyard"}]}
   the number of <s kinds> put into a graveyard this way<x known>
-step {"Continuous":{"affected":"This","mods":[{"SetController":"$t:target"}],"duration":"Forever"}}
-  they gain control of ~<t known>
 step {"Conjure":{"name":"$n","zone":"Hand"}}
   conjure a card named <n named> into your hand
 object {"Each":[{"TargetedBy":"Triggering"},{"In":"Battlefield"}]}
@@ -1346,8 +1294,6 @@ step {"DealDamage":{"source":"$t","to":"This","amount":{"Stat":{"of":"$t","stat"
 cond {"CountOf":{"subject":"$x:bound","selector":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"ControlledBy":"You"}],"op":"Ge","right":1}}
   you sacrificed a permanent this way<x known>
   you sacrificed a creature this way<x known>
-clause {"AnyOf":[{"HasKeywordNamed":"Cycling"},{"HasKeywordNamed":"Typecycling"}]}
-  with cycling abilities
 step {"Sacrifice":{"who":"$p","filter":[{"Type":"Creature"}],"count":{"Quotient":{"by":10,"of":{"Count":[{"Type":"Creature"},{"ControlledBy":"$p"}]},"up":true}}}}
   sacrifices a tenth of the creatures they control of their choice , rounded up<p known>
 each {"Bound":"$x~moved"}
@@ -1391,8 +1337,6 @@ amount {"Greatest":{"of":["Commander",{"OwnedBy":"$p"},{"AnyOf":[{"In":"Battlefi
   the greatest <s stat> of a commander <p do own> on the battlefield or in the command zone
 player {"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"You","filter":[{"SharesName":"$x:bound"}]}},"op":"Ge","right":1}}}}
   each opponent who cast a spell this turn with the same name as that card<x known>
-amount {"Total":{"of":[{"Is":{"Departed":"$x:bound"}},{"ControlledBy":"$p"}],"stat":"$s"}}
-  the total <s stat> of creatures they controlled that were exiled this way<x known><p known>
 clause {"SharesName":"$t:target"}
   with the same name<t known>
 cond {"CountOf":{"subject":"$x:bound","selector":[{"ControlledBy":"You"}],"op":"Ge","right":1}}
@@ -1428,8 +1372,6 @@ step {"Rule":{"duration":"Forever","rule":{"CantGainLife":"$p"}}}
   they can't gain life for the rest of the game<p known>
 clause {"Test":{"left":{"Sum":[{"Stat":{"of":"Candidate","stat":"Power"}},{"Stat":{"of":"Candidate","stat":"Toughness"}}]},"op":"Eq","right":{"Sum":[{"Stat":{"of":"Triggering","stat":"Power"}},{"Stat":{"of":"Triggering","stat":"Toughness"}}]}}}
   with the same total power and toughness
-amount {"Greatest":{"of":[{"Is":"$x:bound"}],"stat":"$s"}}
-  the greatest <s stat> among the milled cards<x known>
 event {"AnyOf":[{"DealsDamage":{"source":[{"Type":"Creature"},{"Is":"$t:target"}],"to":"EachPlayer","combat":true}},{"DealsDamage":{"source":[{"Type":"Creature"},{"Is":"$t"}],"to":{"Each":[{"Type":"Planeswalker"}]},"combat":true}}]}
   that creature deals combat damage to a player or planeswalker<t known>
 amount {"Count":[{"Type":"Creature"},{"ControlledBy":"$p"},{"ChosenAs":"chosen"}]}
@@ -1438,8 +1380,6 @@ amount {"Destroyed":[{"Type":"Artifact"},{"ControlledBy":"$p"}]}
   the number of artifacts they controlled that were put into a graveyard this way<p known>
 player {"ControllerOf":{"Departed":"$x:bound"}}
   that land 's controller<x known>
-step {"CopySpell":{"what":"$o","who":"$p","new_targets":true}}
-  <p who> copies that spell . that player may choose new targets for the copy<o known>
 step {"CastFromZone":{"what":"$x:bound","who":"$p","free":true,"must":true}}
   <p who> casts it without paying its mana cost if able<x known>
 step {"AddMana":{"mana":{"Fixed":["Colorless"]},"times":"$a"}}
@@ -1447,15 +1387,13 @@ step {"AddMana":{"mana":{"Fixed":["Colorless"]},"times":"$a"}}
 step [{"Search":{"who":"$p","filter":[],"as":"$x"}},{"Shuffle":{"who":"$p"}},{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Top"}}}}]
   <p who> searches their library for a card , then shuffles and puts that card on top
 step {"Move":{"to":{"Library":{"place":"Bottom","order":"Random"}},"what":{"Each":[{"Is":"$x:bound"},{"In":"Library"}]}}}
-  that player puts the rest on the bottom of their library in a random order<x known>
+  that player puts the rest on the bottom of their library in a random order<x done revealed>
 clause {"Test":{"left":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"op":"Eq","right":{"Times":{"by":2,"of":{"Quotient":{"of":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"by":2,"up":false}}}}}}
   with an even mana value
 amount {"Difference":[{"Life":"$t"},{"Life":"$u"}]}
   the difference between those players ' life totals<t known><u known>
 step {"ChooseValue":{"as":"$x","kind":{"Options":["White","Blue","Black","Red","Green"]},"who":"$p"}}
   <p who> chooses a color
-cond {"CountOf":{"subject":"$x:bound","selector":[{"Subtype":"Forest"}],"op":"Eq","right":0}}
-  you don't sacrifice a forest<x known>
 cond {"CountOf":{"subject":"$t:target","selector":[{"Type":"Creature"},{"AnyOf":[{"HasAttached":[{"Subtype":"Aura"}]},{"Type":"Enchantment"}]}],"op":"Ge","right":1}}
   it's an enchanted creature or enchantment creature<t known>
 each "Triggering"
@@ -1527,9 +1465,6 @@ step {"PutCounters":{"on":"$o","counter":"$c","count":"$x"}}
   put a <c ctr> counter on <o obj> <x each>
 step {"Move":{"what":"$t","to":{"Library":{"place":"Shuffled"}}}}
   choose <t obj> . its owner shuffles it into their library
-event {"StepBegins":{"step":"End","whose":"Opponents"}}
-  the beginning of each end step , if it's an opponent 's turn
-  at the beginning of each end step , if it's an opponent 's turn
 object "$t:target"
   @t {"what":{"Object":["$k",{"AnyOf":[{"In":"Battlefield"},{"In":"Graveyard"}]}]}}
   = card, permanent
@@ -1592,10 +1527,6 @@ step {"CopySpell":{"what":"Triggering","new_targets":true}}
   copy that spell and you may choose new targets for the copy
 step {"Continuous":{"affected":"$o","mods":["LoseAbilities"],"duration":"$d"}}
   <o obj> loses all abilities <d time>
-event {"Did":{"action":"Discarded"}}
-  you discard cards
-amount {"Stat":{"of":"$t:target","stat":"$s"}}
-  the <s stat> of the card you exiled <t known>
 step {"RepeatEach":{"over":"$g:each","as":"$x","effects":[{"CastFromZone":{"what":{"Bound":"$x"},"free":true}}]}}
   cast any number of <g many> without paying their mana costs
 step {"ExileHidden":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"$t"}]},"sealed":true,"as":"$x"}}
@@ -1606,9 +1537,6 @@ step {"DealDamage":{"to":"You","amount":{"DieResult":"$k"}}}
   <this obj> deals that much damage to you <k name>
 step {"Exile":{"what":"$o"}}
   exile <o obj>
-event {"StepBegins":{"step":"Main2","whose":"AttachedPlayer"}}
-  the beginning of each of enchanted player 's postcombat main phases
-  at the beginning of each of enchanted player 's postcombat main phases
 step {"AddPhase":{"phases":["$p"]}}
   there is an additional <p kind> phase after this phase
 ability {"Static":{"affected":{"Each":[{"Subtype":"$t"},{"AnyOf":[{"Named":"$a"},{"Named":"$b"},{"Named":"$c"}]}]},"mods":[{"AddKeyword":"$k"}]}}
@@ -1852,7 +1780,7 @@ each {"CountOf":{"of":"$t:target","filter":[{"ControlledBy":"$p"}]}}
   one <p who> gained control of this way<t known>
 cond {"Matches":{"subject":{"Remembered":{"on":"This","slot":"imprinted"}},"selector":[{"Type":"$k"}]}}
   it's a <k kind> card
-step [{"DealDamage":{"to":"Opponents","amount":"$n:num"}},{"CreateEmblem":{"who":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"DamageDealtByTo":{"by":"This","to":"You"}},"op":"Gt","right":0}}}},"abilities":["$a"]}}]
+step [{"DealDamage":{"to":"Opponents","amount":"$n:num"}},{"CreateEmblem":{"who":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"Ce6DealtThisWayTo":"You"},"op":"Gt","right":0}}}},"abilities":["$a"]}}]
   ~ deals <n n> damage to each opponent . each player dealt damage this way gets an emblem with <a quote>
 step {"Move":{"what":"$x:bound","to":{"Battlefield":{"under":{"OwnerOf":"This"},"transformed":true}}}}
   return [her|him|it] to the battlefield transformed under [her|his|its] owner 's control<x known>
@@ -1862,8 +1790,6 @@ event {"State":{"condition":"$c"}}
   <c cond>
 step {"DealDamage":{"to":"You","amount":"$n:num"}}
   this emblem deals <n n> damage to you
-cond {"Not":"Performed"}
-  no player does
 cond {"Compare":{"left":{"Count":["This"]},"op":"Ge","right":1}}
   ~ is still on the battlefield
 ability {"Rule":{"rule":{"SpendManaAs":{"who":"$w:player","spend_as":"AnyColor"}}}}
@@ -1903,8 +1829,6 @@ cond {"Any":[{"Compare":{"left":{"ManaSpent":{"of":"White"}},"op":"Ge","right":"
   at least <n n> mana of the same color was spent to cast [it|~]
 step {"Choose":{"from":"OtherPlayers","as":"$p"}}
   choose another player
-adj {"Not":"Attacking"}
-  nonattacking
 step {"Choose":{"from":"$x:bound","as":"$c"}}
   choose a card exiled this way<x known>
 step [{"Choose":{"from":{"Each":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":{"Bound":"$d~moved"},"max":{"Bound":"$d~moved"}},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Hand"}}]
@@ -1933,8 +1857,6 @@ amount {"Doors":"$g"}
   the number of unlocked doors among <g many>
 step {"AddMana":{"mana":{"Fixed":["$a","$b"]},"only":[{"Spell":{"subtypes":["$k"]}},{"Special":"Unlock"}]}}
   add <a sym> <b sym> . spend this mana only to cast <k kind> spells and unlock doors
-event {"ZoneChange":{"what":[{"Is":{"Remembered":{"on":"This","slot":"tokens"}}}],"from":"Battlefield"}}
-  the token leaves the battlefield
 step [{"Exile":{"what":{"Remembered":{"on":"This","slot":"tokens"}}}},{"Forget":{"slot":"tokens"}}]
   exile the token
 step [{"Sacrifice":{"filter":["This"]}},{"Forget":{"slot":"tokens"}}]
@@ -1974,7 +1896,7 @@ cond {"CountOf":{"subject":"$x:bound","selector":[{"AnyOf":["$a","$b"]}],"op":"G
 step {"ChooseAtRandom":{"from":{"Each":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"as":"$c"}}
   = card
   choose a card at random in your graveyard
-step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}
+step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}
   double the power and toughness of <t obj> until end of turn
 clause {"Not":{"HasAbility":"Any"}}
   with no abilities
@@ -1994,8 +1916,6 @@ cond {"CountOf":{"subject":"$m:bound","selector":[],"op":"Ge","right":"$n:num"}}
   <n n> or more cards were returned to your hand this way<m known>
 step {"Pay":{"cost":[{"PayEnergy":1}],"times":"$n","paid":["$s.."]}}
   you may pay an amount of {e} equal to <n amt> . if you do , <s steps>
-each {"Tallied":{"who":"You","what":"DamageTaken"}}
-  1 damage dealt to you this turn
 step {"Continuous":{"affected":"$t:target","mods":[{"GrantAbility":"$a"}],"duration":{"WhileHasCounter":"$c"}}}
   for as long as that [land|creature|permanent] has a <c ctr> counter on it , it has <a quote><t known>
 cond {"Compare":{"left":{"Distinct":{"of":"$q","stat":"BasicLandTypes"}},"op":"Eq","right":5}}
@@ -2309,8 +2229,6 @@ cond {"CountOf":{"subject":"$t:target","selector":["HasAnyCounter"],"op":"Ge","r
   <t known>that artifact had counters on it
 step [{"Choose":{"from":{"Each":"$g"},"as":"$x"}},{"Either":{"first":[{"PutCounters":{"on":{"Bound":"$x"},"counter":"$a","count":{"AnyCounters":"$t"}}}],"second":[{"PutCounters":{"on":{"Bound":"$x"},"counter":"$b","count":{"AnyCounters":"$t"}}}]}}]
   <t known>put that many <a ctr> counters or <b ctr> counters on <g one>
-cost {"Discard":{"filter":[{"SharesColor":"This"}]}}
-  discard a card that shares a color with that spell
 step {"Conjure":{"name":"$n","zone":"Graveyard"}}
   conjure a card named <n named> into your graveyard
 step {"ChooseAtRandom":{"from":{"Each":["$q",{"EnchantableBy":"This"}]},"as":"$x"}}
@@ -2324,8 +2242,8 @@ step [{"DealDamage":{"to":{"ControllerOf":"Attached"},"amount":"$n"}},{"Destroy"
   destroy enchanted [land|creature|artifact] and ~ deals <n fig> damage to that [land|creature|artifact] 's controller
 cost {"Discard":{"filter":[{"Named":"$n"}]}}
   discard another card named <n named>
-step {"If":{"condition":{"Compare":{"left":{"R119PutThisWay":"$c"},"op":"Ge","right":1}},"then":[{"Goad":{"what":"$t"}}]}}
-  <t known>goad each creature that had a <c ctr> counter put on it this way
+step {"Goad":{"what":{"Ce6GotCounters":{"counter":"$c"}}}}
+  goad each creature that had a <c ctr> counter put on it this way
 step {"Rule":{"rule":{"IgnoreHexproof":{"by":"$p","what":"This","shroud":true}},"duration":"UntilEndOfTurn"}}
   until end of turn , ~ can be the target of spells and abilities controlled by <p who> as though it didn't have shroud
 step {"Continuous":{"affected":"Triggering","mods":[{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}}
@@ -2337,8 +2255,6 @@ amount {"Sum":[{"Stat":{"of":"Triggering","stat":"Power"}},{"Times":{"by":-1,"of
   the difference
 step [{"Choose":{"from":{"Each":["$a",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":0,"max":1},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}},{"Choose":{"from":{"Each":["$b",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":0,"max":1},"as":"$y"}},{"Move":{"what":{"Bound":"$y"},"to":"Hand"}}]
   return up to one <a kind> card and up to one <b kind> card from your graveyard to your hand
-amount {"Stat":{"of":"$t:target","stat":"$s"}}
-  <t known>the <s stat> of the card you exiled
 step [{"Let":{"as":"$n","amount":{"Count":"$g"}}},{"CreateToken":{"token":{"Named":"clue"},"count":{"Bound":"$n"}}},{"Performed":{"action":"Investigated","times":{"Bound":"$n"}}}]
   investigate for each <g single>
 amount {"When":{"condition":{"Compare":{"left":{"Count":["$rest..",{"ControlledBy":"You"}]},"op":"Gt","right":{"Count":["$rest..",{"ControlledBy":"$p"}]}}},"then":{"Difference":[{"Count":["$rest..",{"ControlledBy":"You"}]},{"Count":["$rest..",{"ControlledBy":"$p"}]}]},"otherwise":0}}
@@ -2350,8 +2266,6 @@ step [{"Choose":{"from":{"Each":[{"Not":{"Is":"Triggering"}},{"ControlledBy":"Yo
 step {"Move":{"what":"$t:target","to":"Hand"}}
   @t {"what":{"Object":["$q",{"Not":{"SameCard":"Triggering"}},{"Compare":{"stat":"$s","op":"Lt","to":{"Stat":{"of":"Triggering","stat":"$s"}}}},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
   return up to one other target <q kind> card with lesser <s stat> from your graveyard to your hand
-step {"Continuous":{"affected":"This","mods":[{"SetController":"$p"}],"duration":"Forever"}}
-  <p known>they gain control of ~
 step {"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"FlipCoin":{"lose":"$e"}}]}}
   flip a coin at end of combat . if you lose the flip , <e steps>
 step [{"Choose":{"from":"Opponents","as":"$x"}},{"Continuous":{"affected":"This","mods":[{"SetController":{"Bound":"$x"}}],"duration":"Forever"}}]
@@ -2374,8 +2288,6 @@ amount {"Stat":{"of":{"Bound":"$x"},"stat":"$s"}}
   <x known>the exiled card 's <s stat>
 each {"Count":[{"Is":{"Bound":"$x"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]},{"ChosenAs":"$c"}]}
   <x known>card of the chosen type revealed this way
-event {"State":{"condition":{"Matches":{"subject":"This","selector":[{"Not":{"ControlledBy":{"OwnerOf":"This"}}}]}}}}
-  a player other than ~ 's owner controls it
 event {"AnyOf":[{"Did":{"action":"PlayedLand","who":"You"}},{"SpellCast":{"by":"You"}}]}
   you play a land or cast a spell
 step {"RepeatEach":{"over":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":{"Among":"TriggeringPlayer"}}}},"as":"$p","effects":[{"May":{"who":{"Bound":"$p"},"effects":[{"CopySpell":{"what":"Triggering","who":{"Bound":"$p"},"new_targets":true}}]}}]}}
@@ -2389,9 +2301,13 @@ step {"Move":{"what":"$t:target","to":{"Battlefield":{}}}}
   return another target <q kind> card with lesser <s stat> from your graveyard to the battlefield
 step [{"ChooseObjectsSecretly":{"who":{"Union":["You","$p"]},"from":{"Each":["$q",{"ControlledBy":"$p"}]},"as":"$x"}},{"Sacrifice":{"who":"$p","filter":[{"Is":{"Bound":"$x"}}],"count":{"Count":[{"Is":{"Bound":"$x"}}]}}}]
   you and <p who> each secretly choose a <q kind> that player controls . then those choices are revealed , and that player sacrifices those <q kinds>
-step {"Move":{"what":{"Each":[{"AnyOf":[{"Is":"$t"},{"Not":{"AnyOf":[{"Not":{"Not":{"Is":"$t"}}},{"Not":{"SharesName":"$t"}}]}}]},{"In":"Graveyard"},{"OwnedBy":"You"}]},"to":{"Battlefield":{"tapped":true}}}}
+step {"Move":{"what":{"Each":[{"AnyOf":[{"Is":"$t"},{"Not":{"AnyOf":[{"Not":{"Not":{"Is":"$t"}}},{"Not":{"SharesName":"$t"}}]}}]},{"In":"Graveyard"},{"OwnedBy":"You"}]},"to":"$z"}}
   @t {"what":{"Object":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]}}
-  return target <q kind> card and all other cards with the same name as that card from your graveyard to the battlefield tapped
+  return target <q kind> card and all other cards with the same name as that card from your graveyard <z say landing>
+landing {"Battlefield":{"tapped":true}}
+  to the battlefield tapped
+landing "Hand"
+  to your hand
 step [{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"count":{"min":"$n","max":"$n"},"as":"$x"}},{"ChooseValue":{"kind":{"Options":["Top","Bottom"]},"as":"way2"}},{"If":{"condition":{"ChosenWord":{"name":"way2","word":"Bottom"}},"then":[{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Bottom"}}}}],"otherwise":[{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Top"}}}}]}}]
   put <n n> cards from your hand both on top of your library or both on the bottom of your library
 step {"Move":{"what":{"Each":[{"AnyOf":[{"In":"Graveyard"},{"In":"Hand"}]}]},"to":{"Library":{"place":"Shuffled"}}}}
@@ -2413,17 +2329,10 @@ step [{"Choose":{"from":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"count":
   return <n n> cards exiled with ~ to the battlefield under their owners ' control and put the rest on the bottom of their owners ' libraries
 step [{"Move":{"what":{"Each":[{"OwnedBy":"You"},{"In":"Hand"}]},"to":{"Library":{"place":"Top"}},"as":"$x"}},{"Move":{"what":{"Each":[{"OwnedBy":"You"},{"Not":{"Is":{"Bound":"$x"}}},{"In":"Library"}]},"to":"Hand"}},{"Shuffle":{}}]
   exchange your hand and library , then shuffle
-mod {"AddKeyword":"Indestructible"}
-  is indestructible
-clauses {"Test":{"left":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"op":"Eq","right":{"Times":{"by":2,"of":{"Half":{"of":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"up":false}}}}}}
-  with even mana values
 step {"If":{"condition":{"CountOf":{"subject":"$t:target","selector":[{"SharesType":"Paid"}],"op":"Ge","right":1}},"then":[{"Move":{"what":"$t:target","to":"Hand"}}]}}
   return <t obj> to your hand if it shares a card type with the card exiled this way
 step {"If":{"condition":{"Compare":{"left":{"Count":["This"]},"op":"Ge","right":1}},"then":[{"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield"}},{"Untapped":{"what":["This"]}}]},"until":"Forever","effects":"$e"}}]}}
   when ~ leaves the battlefield or becomes untapped , <e steps>
-object "$t:target"
-  @t {"what":{"ChosenBy":{"who":{"ControllerOf":"Triggering"},"what":{"Object":["$q",{"ControlledBy":{"OpponentsOf":{"ControllerOf":"Triggering"}}}]}}}}
-  target <q kind> one of their opponents controls
 step {"Rule":{"rule":{"MayCast":{"from":"Graveyard","only":"This"}},"duration":"UntilEndOfTurn"}}
   you may cast it from your graveyard this turn
 step {"Regenerate":{"what":{"Each":["$rest..",{"Not":{"Is":"$t:target"}}]}}}
@@ -2484,8 +2393,6 @@ step {"RepeatEach":{"over":"Opponents","as":"$p","effects":[{"Mill":{"as":"$x"}}
   for each opponent , you mill a card , then return that card from your graveyard to your hand unless that player pays <n fig> life
 step {"If":{"condition":{"Compare":{"left":{"Count":["$q",{"ControlledBy":"You"},{"HasCounter":"$c"}]},"op":"Ge","right":2}},"then":[{"May":{"effects":[{"Choose":{"from":{"Each":["$q",{"ControlledBy":"You"},{"HasCounter":"$c"}]},"count":{"min":2,"max":2},"as":"$x"}},{"RemoveCounters":{"from":{"Bound":"$x"},"counter":"$c"}},{"If":{"condition":"Performed","then":"$e"}}]}}]}}
   you may remove a <c ctr> counter from each of two <q kinds> you control . if you do , <e steps>
-each {"CountOf":{"of":{"Bound":"$x"},"filter":[]}}
-  <x known>spell and ability countered this way
 step [{"Continuous":{"affected":"$t","mods":[{"ModifyPT":{"power":"$n","toughness":0}}],"duration":"UntilEndOfTurn"}},{"Continuous":{"affected":"$u","mods":[{"ModifyPT":{"power":0,"toughness":{"Times":{"by":-1,"of":"$n"}}}}],"duration":"UntilEndOfTurn"}}]
   until end of turn , <t obj> gets +x/+0 and <u obj> gets -0/-x , where x is <n amt>
 cond {"Compare":{"left":{"Count":[{"ExiledWith":"This"},{"In":"Exile"}]},"op":"Gt","right":0}}
@@ -2591,9 +2498,6 @@ amount {"Count":[{"AnyOf":["$a","$b"]},{"ControlledBy":"You"}]}
   the number of permanents you control that are <a kinds> and/or <b kinds>
 step {"RollDice":{"sides":6,"results":[{"from":"$n:num","to":"$n:num","effects":"$e"}]}}
   roll a six-sided die . if you roll a <n fig> , <e steps>
-step {"Choose":{"who":{"ControllerOf":"Triggering"},"from":{"Each":["$q","Attacking"]},"as":"$x"}}
-  that player chooses an attacking <q kind>
-  = creature
 step {"Move":{"what":{"Each":[{"Not":"$q"},{"ControlledBy":"$p:target"}]},"to":{"Library":{"place":"Shuffled"}}}}
   <p known>they shuffle each non<q kind> permanent they control into its owner 's library
 step [{"Reveal":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"ControllerOf":"$t:target"}}]}}},{"Exile":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"ControllerOf":"$t:target"}},{"SharesName":"$t:target"}]}}}]
@@ -2612,8 +2516,6 @@ step [{"Choose":{"from":{"Each":["$t",{"In":"Hand"},{"OwnedBy":"You"}]},"count":
   you may reveal a <t kind> card from your hand . if you do or if you control another <t kind> , <e steps>
 step {"Either":{"first":[{"Continuous":{"affected":"This","mods":[{"SetPT":{"power":"$a:num","toughness":"$b:num"}}],"duration":"UntilEndOfTurn"}}],"second":[{"Continuous":{"affected":"This","mods":[{"SetPT":{"power":"$c:num","toughness":"$d:num"}}],"duration":"UntilEndOfTurn"}}]}}
   have ~ 's base power and toughness become <a pt b> or <c pt d> until end of turn
-step [{"Choose":{"who":"TriggeringPlayer","from":{"Each":[{"In":"Hand"},{"OwnedBy":"TriggeringPlayer"}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Top"}}}}]
-  that player puts a card from their hand on top of their library
 step {"DealDamage":{"to":"Triggering","amount":"$n:num"}}
   ~ deals <n n> damage to that player
 cond {"Compare":{"left":{"TallyTo":{"event":"R6100NoncombatDamaged","to":"$t:target"}},"op":"Ge","right":1}}
@@ -2656,32 +2558,17 @@ step {"CastFromZone":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"fr
   you may cast a <q kind> or noncreature spell from among cards exiled with ~ without paying its mana cost
 step [{"Bind":{"what":"Triggering","as":"$x"}},{"Shield":{"when":{"Damage":{"to":{"Bound":"$x"}}},"by":{"Multiply":2},"duration":"UntilYourNextTurn"}},{"Shield":{"when":{"Damage":{"to":{"Each":[{"ControlledBy":{"Bound":"$x"}}]}}},"by":{"Multiply":2},"duration":"UntilYourNextTurn"}}]
   until your next turn , if a source would deal damage to that player or a permanent that player controls , it deals double that damage instead
-step {"RemoveAllCounters":{"from":"$t:target"}}
-  @t {"what":{"Either":[{"Object":[]},"Opponent"]},"bounds":{"min":0,"max":1}}
-  remove all counters from up to one target permanent or opponent
 step [{"Let":{"as":"$x","amount":{"AnyCounters":"$t"}}},{"RemoveAllCounters":{"from":"$t"}}]
   remove all counters from <t obj>
   = counter
-object "$t:target"
-  @t {"what":{"Either":[{"Object":[]},"Opponent"]},"bounds":{"min":0,"max":1}}
-  up to one target permanent or opponent
 step [{"Move":{"what":"$t","to":{"Library":{"place":"Bottom"}},"as":"$x"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"$x"},"selector":[],"op":"Ge","right":1}},"then":"$e"}}]
   put <t obj> on the bottom of their library . if you do , <e steps>
-step {"Continuous":{"affected":"This","mods":[{"SetPT":{"power":"$p:num","toughness":"$h:num"}},{"AddKeyword":"$k"}],"duration":"Forever"}}
-  ~ enters as a <p pt h> creature with <k kw>
 step {"PutCounters":{"on":{"Each":["$t",{"ControlledBy":"You"}]},"counter":"$c"}}
   put a <c ctr> counter on each <t kind> you control
 step {"Move":{"what":{"Each":[{"In":"Graveyard"},{"OwnedBy":"Defending"},{"Type":"Creature"},"TopCreatureOfGraveyard"]},"to":{"Battlefield":{"under":"You"}}}}
   put the top creature card of defending player 's graveyard onto the battlefield under your control
-object "$t:target"
-  @t {"what":{"Object":[{"In":"Exile"},{"Is":"$x:bound"},"$q"]},"bounds":{"min":0,"max":1}}
-  = card
-  <x known>up to one target <q kind> card exiled this way
 step {"ExtraTurn":{}}
   take an extra turn after this one
-object "$t:target"
-  @t {"what":{"Object":["$q",{"ControlledBy":"Opponents"},{"Compare":{"stat":"Power","op":"Gt","to":{"Stat":{"of":"This","stat":"Power"}}}}]}}
-  target <q kind> an opponent controls with greater power
 step {"Rule":{"rule":{"Cant":{"who":"TriggeringPlayer","action":{"R118Attack":{"you":true,"walkers":true}}}},"duration":"TheirNextTurn"}}
   that player can't attack you or permanents you control during their next turn
 step {"Pay":{"who":"EachPlayer","cost":[{"PayLife":"$n:num"}],"unpaid":[{"Move":{"what":{"Each":[{"Is":"$x:bound"},{"In":"Graveyard"}]},"to":{"Battlefield":{}}}}]}}
@@ -2732,8 +2619,6 @@ step {"ExileTop":{"who":"Triggering","as":"$x"}}
   = card many
 step {"Rule":{"rule":{"MayCast":{"from":"Exile","only":"$x:bound","play":true,"spend_as":"AnyColor"}},"duration":"UntilEndOfTurn"}}
   <x known>you may play those cards this turn , and you may spend mana as though it were mana of any color to cast those spells
-step {"Move":{"what":{"Each":[{"Is":"$x:bound"},{"OwnedBy":"You"},{"In":"Exile"}]},"to":"Graveyard"}}
-  <x known>put all cards exiled this way that weren't cast into your graveyard
 step {"CastFromZone":{"what":{"Each":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"spell":[{"AnyOf":["$a","$b","$c"]}],"as":"$x"}}
   cast an <a kind> , <b kind> , or <c kind> spell from your graveyard
   = spell
@@ -2796,8 +2681,6 @@ step [{"Attach":{"what":"This","to":"$t","as":"$x"}},{"If":{"condition":{"CountO
   attach it to <t obj> . if you do , <e steps>
 step [{"Continuous":{"affected":"$t:target","mods":[{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}},{"Rule":{"rule":{"Combat":{"who":"$t:target","quirk":{"MustBeBlocked":"AtLeastOne"}}},"duration":"UntilEndOfTurn"}}]
   <t known>that creature gains <k kw> until end of turn and must be blocked this turn if able
-step {"Exile":{"what":{"Each":["$q",{"ControlledBy":{"ControllerOf":"$t:target"}},{"AnyOf":[{"Is":"$t:target"},{"SharesName":"$t:target"}]}]}}}
-  exile <t obj> and all other <q kinds> its controller controls with the same name as that <q kind>
 step {"Rule":{"rule":{"MayCast":{"from":"Exile","only":"$x:bound","play":true}},"duration":"$d"}}
   <x known><d time> , you may play those cards
 step [{"Move":{"what":"$a:target","to":"Hand"}},{"Move":{"what":"$b:target","to":"Hand"}}]
@@ -2816,8 +2699,6 @@ step [{"DealDamage":{"to":"Triggering","amount":{"Count":[{"In":"Hand"},{"OwnedB
   it deals damage to defending player equal to the number of cards in their hand and you gain 1 life for each card in your hand
 step {"Pay":{"cost":[{"PayLife":"$n:num"},{"ExileFromGraveyard":{"filter":[{"Is":{"Arrived":{"of":"Triggering","zone":"Graveyard"}}}],"any_player":true}}],"paid":"$e"}}
   you may pay <n fig> life and exile it . if you do , <e steps>
-amount {"Sum":[{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":[]}},1]}
-  one plus the number of spells cast this turn
 step {"If":{"condition":{"Compare":{"left":"ResolvedThisTurn","op":"Le","right":2}},"then":[{"CreateToken":{"token":{"Named":"$k"}}}],"otherwise":"$e"}}
   create a <k named> token if this is the first or second time this ability has resolved this turn . otherwise , <e steps>
 step {"Continuous":{"affected":"$t:target","mods":[{"SetPT":{"power":"$p:num","toughness":"$h:num"}},{"AddType":"Artifact"},{"AddType":"Creature"},{"AddKeyword":"$k"}],"duration":"$d"}}
@@ -2843,10 +2724,6 @@ step {"RepeatEach":{"over":"Opponents","as":"$p","effects":[{"VillainousChoice":
   each opponent faces a villainous choice — that opponent discards all the cards in their hand , then draws that many cards minus one , or ~ deals damage to that player equal to the number of cards in their hand
 step {"Either":{"first":[{"Continuous":{"affected":"This","mods":[{"AddKeyword":"$a"}],"duration":"$d"}},{"Continuous":{"affected":"$t:target","mods":[{"AddKeyword":"$a"}],"duration":"$d"}}],"second":[{"Continuous":{"affected":"This","mods":[{"AddKeyword":"$b"}],"duration":"$d"}},{"Continuous":{"affected":"$t:target","mods":[{"AddKeyword":"$b"}],"duration":"$d"}}]}}
   ~ and <t obj> both gain your choice of <a kw> or <b kw> <d time>
-object "$t:target"
-  @t {"what":{"Object":[{"Supertype":"Legendary"},{"AnyOf":["$a","$b"]},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
-  = card
-  up to one target legendary <a kind> card or legendary <b kind> card from a graveyard
 step {"PutCounters":{"on":"$x:bound","counter":"$c"}}
   <x known>put a <c ctr> counter on it
 step {"Goad":{"what":"$x:bound"}}
@@ -2884,8 +2761,6 @@ step {"Draw":{"count":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"Com
   draw a card for each opponent who drew <n n> or more cards this turn
 step {"CreateToken":{"token":{"Named":"$k"},"count":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"Tally":{"event":"Entered","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},"op":"Ge","right":"$n:num"}}}}}}}
   create a <k named> token for each opponent who had <n n> or more <q kinds> enter the battlefield under their control this turn
-step {"May":{"effects":[{"BecomeCopy":{"what":"This","of":"$t:target","except":["ThisAbility"],"duration":"Forever"}}]}}
-  <t known>you may have ~ become a copy of it , except it has this ability
 step {"DealDamage":{"to":"$t:target","amount":{"Sum":[{"CountOf":{"of":"$x:bound","filter":[]}},"$n:num"]}}}
   @t {"what":{"Either":[{"Object":[{"Type":"Creature"},"Other"]},"Player",{"Object":[{"Type":"Planeswalker"},"Other"]},{"Object":[{"Type":"Battle"},"Other"]}]}}
   <x known>~ deals x plus <n fig> damage to any other target , where x is the number of cards revealed this way
@@ -2911,8 +2786,6 @@ step {"CastFromZone":{"what":"$t:target","free":true}}
   you may cast target non<q kind> card from defending player 's graveyard without paying its mana cost
 cond {"Compare":{"left":{"Count":["$q",{"GreatestAmong":{"stat":"$s","group":["$q"]}},{"Not":{"ControlledBy":"You"}}]},"op":"Eq","right":0}}
   you control each <q kind> on the battlefield with the greatest <s stat>
-ability {"Triggered":{"when":{"ZoneChange":{"what":["$q","Other"],"from":"Battlefield","to":"Graveyard"}},"if":{"AtTrigger":{"Compare":{"left":{"DamageDealers":{"to":"Triggering","by":["$b",{"ControlledBy":"You"}]}},"op":"Ge","right":1}}},"effects":"$e"}}
-  whenever another <q kind> dealt damage this turn by a <b kind> you controlled dies , <e steps>
 step [{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":"$x:bound"},{"SharesSubtype":"This"}]},"count":{"min":0,"max":1},"as":"$y"}},{"Reveal":{"what":{"Bound":"$y"}}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"$y"},"selector":[],"op":"Eq","right":1}},"then":"$e"}}]
   <x known>if it shares a creature type with ~ , you may reveal it . if you do , <e steps>
 step {"CastFromZone":{"what":{"Each":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary"]},"free":true,"play":true}}
@@ -2945,15 +2818,10 @@ step {"Continuous":{"affected":"$x:bound","mods":[{"AddKeyword":"$k"}],"duration
   <x known>they gain <k kw> <d time>
 step {"Choose":{"who":"Opponents","from":"$t:target","as":"$x","rest_as":"$y"}}
   <t known>an opponent chooses one of them
-step [{"ChooseAtRandom":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"Triggering"}]},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"},"as":"$y"}}]
-  that player exiles a card at random from their hand
-  = card
 step {"If":{"condition":{"Compare":{"left":{"Bound":"$n~moved"},"op":"Gt","right":0}},"then":[{"RevealUntil":{"filter":["$q",{"OwnedBy":"You"}],"count":{"Bound":"$n~moved"},"as":"$x","revealed_as":"$y"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{}}}},{"Move":{"what":{"Bound":"$y"},"to":{"Library":{"place":"Top"}}}},{"Shuffle":{}}]}}
   reveal cards from the top of your library until you reveal that many <q kind> cards , put all <q kind> cards revealed this way onto the battlefield , then shuffle the rest of the revealed cards into your library
 step [{"Search":{"filter":["$q",{"CanEnchant":"This"},{"Compare":{"stat":"$s","op":"Le","to":{"Stat":{"of":"Triggering","stat":"$s"}}}},{"Not":{"SharesName":{"Each":["$q",{"ControlledBy":"You"}]}}}],"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"BattlefieldAttached":{"to":"This"}}}},{"Shuffle":{}}]
   search your library for an <q kind> card with <s stat> less than or equal to that <q kind> and with a different name than each <q kind> you control , put that card onto the battlefield attached to ~ , then shuffle
-event {"AttacksPlayer":{"what":["This"],"at":{"PlayersWhere":{"who":"EachPlayer","test":{"Compare":{"left":{"Count":["$q",{"ControlledBy":"You"}]},"op":"Ge","right":"$n:num"}}}}}}
-  ~ attacks a player who controls <n n> or more <q kinds>
 step [{"Search":{"filter":["$q",{"Supertype":"Basic"},{"SharesName":"$x:bound"}],"count":{"min":0,"max":"$n:num"},"as":"$y"}},{"Move":{"what":{"Bound":"$y"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
   <x known>search your library for up to <n n> basic <q kind> cards which have the same name as the chosen land , put them onto the battlefield tapped , then shuffle
 step {"May":{"effects":[{"Fight":{"what":"This","with":"$t"}}]}}
@@ -2968,8 +2836,6 @@ step {"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Sacrif
   <x known>sacrifice it at the beginning of the next end step
 amount {"Greatest":{"of":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":"$q"},{"Not":{"OwnedBy":"You"}},{"Not":"Other"},{"Not":{"In":"Graveyard"}}]}},{"Not":{"AnyOf":[{"Not":"$q"},{"Not":{"ControlledBy":"You"}},{"Not":"Other"},{"Not":{"In":"Battlefield"}}]}}]}],"stat":"$s"}}
   the greatest <s stat> among other <q kinds> you control and <q kind> cards in your graveyard
-step [{"Exile":{"what":"This","as":"$x"}},{"PutCounters":{"on":{"Bound":"$x"},"counter":"$c","count":"$n:num"}},{"GainSuspend":{"what":{"Bound":"$x"},"unless_has":true}}]
-  exile it and put <n n> <c ctr> counters on it
 step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"If":{"condition":{"Compare":{"left":{"Count":["$q",{"ControlledBy":{"Bound":"$p"}}]},"op":"Lt","right":{"Largest":{"who":"EachPlayer","of":["$q",{"ControlledBy":"You"}]}}}},"then":[{"Search":{"who":{"Bound":"$p"},"filter":["$q",{"Supertype":"Basic"}],"count":{"min":0,"max":{"Sum":[{"Largest":{"who":"EachPlayer","of":["$q",{"ControlledBy":"You"}]}},{"Times":{"by":-1,"of":{"Count":["$q",{"ControlledBy":{"Bound":"$p"}}]}}}]}},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{"who":{"Bound":"$p"}}}]}}]}}
   each player who controls fewer <q kinds> than the player who controls the most <q kinds> searches their library for a number of basic <q kind> cards less than or equal to the difference , puts those cards onto the battlefield tapped , then shuffles
 cond {"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":[{"ControlledBy":"Opponents"},{"AnyOf":["$a","$b"]}]}},"op":"Ge","right":1}}
@@ -2984,8 +2850,6 @@ step {"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Exile"
   <x known>exile them at the beginning of the next end step
 step [{"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"Choose":{"who":{"Bound":"$p"},"from":{"Each":["$q",{"ControlledBy":{"Bound":"$p"}}]},"count":{"min":0,"max":1},"as":"$x"}},{"Bind":{"what":{"Bound":"$x"},"as":"$y","adds":true}},{"If":{"condition":{"Compare":{"left":{"Count":[{"Is":{"Bound":"$x"}}]},"op":"Ge","right":1}},"then":[{"Bind":{"what":{"Bound":"$p"},"as":"$z","adds":true}}]}}]}},{"PutCounters":{"on":{"Bound":"$y"},"counter":"$c","count":"$n:num"}},{"Continuous":{"affected":{"Each":["$q",{"ControlledBy":{"Bound":"$z"}}]},"mods":[{"CantAttackYou":"Both"}],"duration":"$d"}}]
   each player may put <n n> <c ctr> counters on a <q kind> they control . if a player does , <q kinds> that player controls can't attack you or planeswalkers you control <d time>
-step {"If":{"condition":{"CountOf":{"subject":"$x:bound","selector":[],"op":"Ge","right":1}},"then":[{"Reflexive":"$r"}]}}
-  <x known>when you do , <r reflex>
 step {"DealDamage":{"source":"This","to":"Opponents","amount":{"Times":{"by":"$n:num","of":{"CountOf":{"of":"$x:bound","filter":[{"In":"Exile"}]}}}}}}
   <x known>~ deals <n n> damage to each opponent for each of those cards that are still exiled
 step {"Search":{"filter":["$q",{"AnyOf":[{"Subtype":"Plains"},{"Subtype":"Island"},{"Subtype":"Swamp"},{"Subtype":"Mountain"},{"Subtype":"Forest"}]}],"count":{"min":0,"max":"$n:num"},"as":"$x"}}
@@ -2998,47 +2862,19 @@ amount {"Tally":{"event":"Entered","who":"EachPlayer","filter":[{"AnyOf":["$a","
   the number of <a kinds> and/or <b kinds> that entered the battlefield under your control this turn
 step [{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"$x"}},"$q"]},"count":{"min":0,"max":1},"as":"$y"}},{"Reveal":{"what":{"Bound":"$y"}}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"$y"},"selector":["$q"],"op":"Eq","right":1}},"then":"$e"}}]
   <x known>if it's a <q kind> card , you may reveal it and <e steps>
-cond {"All":[{"Not":"YourTurn"},"BeforeAttackers",{"Not":"InCombat"}]}
-  during an opponent 's turn and only before combat
-step {"If":{"condition":{"Compare":{"left":{"Bound":"$x"},"op":"Gt","right":0}},"then":[{"Reflexive":"$r"}]}}
-  <x known>when it deals excess damage this way , <r reflex>
-object "$t:target"
-  @t {"what":{"Object":[{"AnyOf":["$a","$b"]},{"ControlledBy":"Opponents"},{"Compare":{"stat":"ManaValue","op":"Le","to":"$x:bound"}}]}}
-  <x known>target <a kind> or <b kind> an opponent controls with mana value less than or equal to that amount of excess damage
 amount {"Greatest":{"of":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":"Commander"},{"Not":{"OwnedBy":"You"}},{"Not":{"In":"Battlefield"}}]}},{"Not":{"AnyOf":[{"Not":"Commander"},{"Not":{"OwnedBy":"You"}},{"Not":{"In":"Command"}}]}}]}],"stat":"$s"}}
   the greatest <s stat> of a commander you own on the battlefield or in the command zone
-amount {"Players":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"Tallied":{"who":"You","what":"Drawn"}},"op":"Ge","right":"$n:num"}}}}}
-  the number of opponents who drew <n n> or more cards this turn
-object "$t:target"
-  @t {"what":{"Object":[{"AnyOf":[{"Not":{"AnyOf":[{"Not":"Spell"},{"Not":"$a"}]}},{"Not":{"AnyOf":[{"Not":"Spell"},{"Not":"$b"}]}},{"Not":{"AnyOf":[{"Not":"$a"},{"Not":{"In":"Battlefield"}}]}},{"Not":{"AnyOf":[{"Not":"$b"},{"Not":{"In":"Battlefield"}}]}}]}]}}
-  = spell, permanent
-  target spell or permanent that's <a kind> or <b kind>
 step [{"CreateToken":{"who":"$t:target","token":{"CopyOf":{"of":"Triggering"}}}},{"If":{"condition":{"Compare":{"left":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"Among":"$t:target"}}}},"op":"Ge","right":1}},"then":"$e"}}]
   @t {"what":{"PlayerAmong":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":{"Among":{"ControllerOf":"Triggering"}}}}}}}
   have target player other than its controller create a token that's a copy of it , then <e steps> if an opponent created a token this way
 event {"AnyOf":[{"Nth":{"event":{"SpellCast":{"what":["$a"],"by":"You"}},"nth":1}},{"Nth":{"event":{"SpellCast":{"what":["$b"],"by":"You"}},"nth":1}},{"Nth":{"event":{"SpellCast":{"what":["$c",{"Not":{"Named":"Alania, Divergent Storm"}}],"by":"You"}},"nth":1}}]}
   you cast a spell , if it's the first <a kind> spell , the first <b kind> spell , or the first <c kind> spell other than ~ you've cast this turn
-object "$t:target"
-  @t {"what":{"Object":["$q",{"Not":{"SameCard":"Triggering"}},{"Compare":{"stat":"ManaValue","op":"Le","to":{"AnyCounters":"Triggering"}}},{"In":"Graveyard"},{"OwnedBy":"You"}]}}
-  = card
-  another target <q kind> card with mana value less than or equal to the number of counters on that creature from your graveyard
-amount {"Tally":{"event":"Died","who":"EachPlayer","filter":["$q",{"Not":"Token"},{"ControlledBy":"You"}]}}
-  the number of nontoken <q kinds> that died under your control this turn
-  for each nontoken <q kind> that died under your control this turn
 cond {"CountOf":{"subject":"$t:target","selector":[{"GreatestAmong":{"stat":"$s","group":["$q"]}}],"op":"Ge","right":1}}
   <t known>no other <q kind> has greater <s stat>
-step {"CreateToken":{"token":{"CopyOf":{"of":"$t:target","except":[{"AddType":"Artifact"},{"AddKeyword":"$k"},{"GrantAbility":{"Triggered":{"when":{"SpellCast":{}},"effects":"$e"}}},{"GrantAbility":{"Triggered":{"when":{"Attacks":{"what":["$q"]}},"effects":"$e"}}}]}}}}
-  create a token that's a copy of <t obj> , except it's an artifact in addition to its other types , gains <k kw> , and has " whenever a player casts a spell or a <q kind> attacks , <e steps> "
-cond {"Compare":{"left":{"Sum":[{"Count":["$q",{"ControlledBy":"You"}]},{"Count":[{"Is":"$x:bound"},{"AnyOf":[{"In":"Battlefield"},{"In":"Graveyard"},{"In":"Hand"},{"In":"Library"},{"In":"Exile"},{"In":"Stack"},{"In":"Command"}]},"$q"]}]},"op":"Gt","right":0}}
-  <x known>you control a <q kind> or returned a <q kind> card to your hand this way
 cond {"CountOf":{"subject":"$x:bound","selector":[{"ChosenAs":"$n"}],"op":"Ge","right":1}}
   <x known>a card with the chosen name is revealed this way
 cond {"Any":[{"Step":"Upkeep"},{"Step":"Draw"},{"Step":"Main1"},{"Step":"BeginCombat"},{"Step":"DeclareAttackers"}]}
   before blockers are declared
-step {"If":{"condition":{"Compare":{"left":{"Bound":"$x"},"op":"Gt","right":0}},"then":[{"Reflexive":"$r"}]}}
-  <x known>when excess damage is dealt to the creature an opponent controls this way , <r reflex>
-step {"If":{"condition":{"CountOf":{"subject":"$x:bound","selector":["$q"],"op":"Eq","right":0}},"then":"$e"}}
-  <x known>if you don't sacrifice a <q kind> , <e steps>
 ability {"Static":{"affected":{"Each":["$rest..",{"Not":{"Is":"Attached"}}]},"mods":[{"ModifyPT":{"power":"$a","toughness":"$b"}}]}}
   other <rest many> get <a pt b>
 ability {"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"$c","count":"$n:num"}},"condition":"$w"}}
@@ -3105,8 +2941,6 @@ step [{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":"$x:bound"},{"AnyOf":["$
   <x known>you may reveal a <a kind> or legendary <b kind> card from among them and put it into your hand . put the rest on the bottom of your library in a random order
 step {"DelayedTrigger":{"when":{"StepBegins":{"step":"EndCombat"}},"effects":[{"Exile":{"what":"$x:bound"}}]}}
   <x known>exile it at end of combat
-step {"PayAnyTimes":{"cost":"$c"}}
-  you may pay <c mana> up to three times
 step {"RepeatEach":{"over":{"Each":[{"Is":"$x:bound"},{"ExiledWith":"This"},{"In":"Exile"}]},"as":"$c","effects":[{"CopyCard":{"what":{"Bound":"$c"},"as":"$y"}},{"CastFromZone":{"what":{"Bound":"$y"},"free":true}}]}}
   <x known>copy that card . you may cast the copy without paying its mana cost
 step {"RepeatEach":{"over":{"PlayersWhere":{"who":"EachPlayer","test":{"Searched":{"zone":"Library"}}}},"as":"$p","effects":[{"Shuffle":{"who":{"Bound":"$p"}}}]}}
@@ -3240,9 +3074,9 @@ turns [{"SetPT":{"power":"$p","toughness":"$q"}},{"SetCreatureTypes":["$s"]},{"A
   becomes a <s name> with base power and toughness <p pt q> and <k kw>
 step {"Continuous":{"affected":"$t","mods":["$p",{"AddKeyword":"$k"}],"duration":"$d"}}
   <d ahead> <p say doubled> and <t obj> gains <k kw>
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":0}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":0}}
   double <t its> power
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}
   double <t its> power and toughness
 step {"PutCounters":{"on":"$o","counter":"$c","count":"$n"}}
   put <c ctr> counters on <o obj> equal to <n amt>
@@ -3330,8 +3164,8 @@ ability {"Activated":{"cost":"$m","from":"Hand","effects":"$e"}}
   <m costs> : <e say thrown>
 thrown [{"Move":{"what":"This","to":{"Battlefield":{}}}}]
   put ~ from your hand onto the battlefield
-when {"when":{"AnyOf":[{"BecomesSaddled":{"what":["$a"]}},{"BecomesCrewed":{"what":["$b"]}}]},"if":{"All":[{"AtTrigger":"YourTurn"},{"AtTrigger":{"Any":[{"Step":"Main1"},{"Step":"Main2"}]}},{"Any":[{"Matches":{"subject":"This","selector":[{"Saddled":"Triggering"}]}},{"Matches":{"subject":"This","selector":[{"Crewed":"Triggering"}]}}]}]}}
-  whenever ~ saddles a <a kind> or crews a <b kind> during your main phase
+when {"when":{"AnyOf":[{"Ce6Crews":{"what":["This"],"saddle":true}},{"Ce6Crews":{"what":["This"]}}]},"if":{"All":[{"AtTrigger":"YourTurn"},{"AtTrigger":{"Any":[{"Step":"Main1"},{"Step":"Main2"}]}}]}}
+  whenever ~ saddles a Mount or crews a Vehicle during your main phase
 later {"when":{"DealsDamage":{"source":[{"Type":"Creature"},{"Is":"$t:target"}],"to":"EachPlayer","combat":true}},"once":false,"this_turn":true}
   <t known>whenever that creature deals combat damage to a player this turn
 would {"Draw":{"who":"EachPlayer"}}
@@ -3495,8 +3329,6 @@ wiped {"Each":[{"In":"Graveyard"}]}
   all cards from all graveyards
 wiped {"Each":[{"In":"Hand"}]}
   all cards from all hands
-object {"Remembered":{"on":"This","slot":"chosen"}}
-  the chosen creature
 step {"Sacrifice":{"who":"$p","filter":"$g","count":{"Half":{"of":{"Largest":{"who":"$p","of":"$h"}},"up":false}}}}
   <p do sacrifice> half the <g+h say halved> they control of their choice , rounded down
 halved [{"ControlledBy":"You"}]
@@ -3604,18 +3436,12 @@ chosenname {"ChosenAs":"$x"}
   with the chosen name
 step {"Rule":{"rule":{"MayCast":{"from":"Library","play":true}},"duration":"UntilEndOfTurn"}}
   you may play lands and cast spells from the top of your library
-cond {"Not":"Performed"}
-  no player does
 would {"Discarded":{"what":[{"OwnedBy":"You"}],"by":"Opponents"}}
   a spell or ability an opponent controls causes you to discard a card
 ability {"Replacement":{"when":"$w","by":"$b"}}
   if <w say would> , <b say done>
 ability {"Replacement":{"when":{"Damage":{"source":["$c","$t"]}},"by":{"Multiply":2}}}
   if a source <c clause> <t clause> would deal damage to a permanent or player , it deals double that damage to that permanent or player instead
-clause {"Test":{"left":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"op":"Ne","right":{"Times":{"by":2,"of":{"Quotient":{"of":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"by":2,"up":false}}}}}}
-  with an odd mana value
-step {"Pay":{"who":{"ControllerOf":"Dealer"},"cost":[{"Sacrifice":{"filter":[]}}],"times":"Triggering","unpaid":[{"LoseLife":{"who":{"ControllerOf":"Dealer"},"amount":"Triggering"}}]}}
-  that source 's controller loses that much life unless they sacrifice that many permanents of their choice
 cond {"Compare":{"left":{"Tally":{"event":"Died","who":"EachPlayer","filter":["$t","$n"]}},"op":"Ge","right":1}}
   a <n kind> <t kind> died this turn
 ability {"Rule":{"rule":{"MayCast":{"what":["This"],"from":"$z","riders":["$c"]}},"condition":"$i","from":"$z"}}
@@ -3646,8 +3472,6 @@ yours "Command"
   the command zone
 step {"Choose":{"who":"Opponents","from":{"Bound":"$x"},"as":"$y"}}
   an opponent chooses one of them
-step {"Move":{"what":{"Bound":"$x"},"to":"Hand"}}
-  you put that card into your hand
 step {"Rule":{"rule":{"MayCast":{"rather":[{"PayLife":{"Stat":{"of":"This","stat":"ManaValue"}}}],"..":"$w"}},"duration":"$d"}}
   you may <w say plays> <d time> . if you cast a spell this way , pay life equal to its mana value rather than pay its mana cost
 step {"DealDamage":{"to":"$t","amount":{"Tallied":{"who":"You","what":"Sacrificed"}}}}
@@ -3750,7 +3574,7 @@ arrived "$z"
   cards in your graveyard that were put there from <z say origin> this turn
 origin {"Not":{"ArrivedFrom":"Battlefield"}}
   anywhere other than the battlefield
-mod {"GainAbilitiesOf":{"Each":"$g"}}
+mod {"R6702GainActivatedAndTriggeredOf":{"Each":"$g"}}
   has all activated and triggered abilities of the <g say heldcard>
 heldcard [{"ExiledWith":"This"},{"In":"Exile"}]
   exiled card
@@ -3782,6 +3606,8 @@ step {"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"$p:target"}]},"to":{"Lib
   <p do put> the cards from their hand on top of their library
 step {"Rule":{"rule":{"NoLegendRule":"$p"},"duration":"UntilEndOfTurn"}}
   <p say nolegend> this turn
+step {"Rule":{"rule":{"Ce6OthersGraveyardsAsOwn":"You"},"duration":"UntilEndOfTurn"}}
+  you may play lands and cast spells from other players' graveyards this turn as though those cards were in your graveyard
 nolegend "You"
   the " legend rule " doesn't apply to permanents you control
 step {"Rule":{"rule":{"MayCast":{"from":"Exile","only":"$x:bound","play":true,"spend_as":"$s"}},"duration":"Forever"}}
@@ -3847,8 +3673,6 @@ amount {"Distinct":{"of":"$g","stat":"Colors"}}
   the number of colors among <g those>
 amount {"Total":{"of":"$g","stat":"$s"}}
   their total <s stat> <g said>
-step {"Rule":{"rule":{"MayCast":{"from":"Exile","free":true,"only":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"limit":1}},"duration":"$d"}}
-  <d ahead> you may cast a spell from among cards exiled with ~ without paying its mana cost
 step {"SpellEntersWith":{"spell":"This","count":"$n"}}
   ~ enters with x +1/+1 counters on it , where x is <n amt>
 amount {"Total":{"of":[{"Is":{"Bound":"$m"}},{"In":"Library"}],"stat":"$s"}}
@@ -3920,7 +3744,7 @@ step {"OneOf":{"options":[[{"Continuous":{"affected":"$g","mods":[{"AddKeyword":
   choose <a kw> , <b kw> , or <c kw> . <g obj> gain that ability <d time>
 step {"Sacrifice":{"who":"$p","filter":"$f","count":{"Half":{"of":{"Largest":{"who":"$p","of":["$f..",{"ControlledBy":"You"}]}},"up":false}}}}
   <p do sacrifice> half the <f many> they control of their choice , rounded down
-step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
+step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
   double the power of each <g single> <d time> . those creatures gain <k kw> <d time>
 step {"AddPhase":{"phases":["Combat","Main"]}}
   there is an additional combat phase after this phase followed by an additional main phase
@@ -3954,3 +3778,515 @@ step {"RepeatWhile":{"condition":{"Compare":{"left":0,"op":"Eq","right":0}},"eff
   <n each> , <s steps>
 step {"Rule":{"rule":{"MayCast":{"from":"Graveyard","only":{"Bound":"$m"},"limit":1}},"duration":"$d"}}
   <d ahead> you may cast a spell from among those cards <m known>
+ability {"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Each":["$q","TopOfLibrary",{"OwnedBy":"You"},{"In":"Library"}]}}],"condition":{"Compare":{"left":{"Count":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary","$q"]},"op":"Ge","right":1}}}}
+  as long as the top card of your library is <q+=Card one> , ~ has all activated abilities of that card
+ability {"Rule":{"rule":{"CantLoseGame":{"who":"$p:player","opponents_cant_win":true}}}}
+  <p say nowin> and <p say noloss>
+nowin "$p"
+  <p say rivals> can't win the game
+noloss "$p"
+  <p who> can't lose the game
+rivals "Opponents"
+  you
+ability {"Replacement":{"when":{"Damage":{"to":"$o","source":["$q"]}},"by":"Prevent"}}
+  prevent all damage that would be dealt to <o obj> by <q kind> sources
+ability {"Rule":{"rule":{"Cant":{"who":"$o","action":{"BeTargeted":[{"Not":"Spell"},"$q"]}}}}}
+  <o obj> can't be the target of abilities from <q kind> sources
+kw {"Renown":"$n:num"}
+  renown <n fig>
+adj "Renowned"
+  renowned
+with {"WithCounters":{"counter":"$c","count":"$n"}}
+  an additional <n+c say heap>
+heap ["X","$c"]
+  x <c ctr> counters on it
+heap ["$n","$c"]
+  x <c ctr> counters on it , where x is <n amt>
+statof "$s"
+  the <s stat>
+step {"Destroy":{"what":{"Each":[{"AnyOf":[{"Is":"Triggering"},{"Is":"Dealer"}]}]}}}
+  destroy both creatures
+paying [{"RemoveCountersAmong":{"from":"$g"}}]
+  removing <g say plucked>
+plucked "$g"
+  a counter from <g one> you control
+ability {"Rule":{"rule":{"MayCast":{"additional":"$a","..":"$w"}},"condition":"YourTurn"}}
+  during your turn , you may cast <w say castable> by <a say besides>
+besides "$a"
+  <a say paying> in addition to [its|their] other costs
+ability {"Rule":{"rule":{"Combat":{"who":"$o","quirk":"BlockIgnoringShadow"}}}}
+  <o obj> can block creatures with shadow as though they didn't have shadow
+step {"Shield":{"when":{"Damage":{"to":"$g"}},"by":{"Redirect":{"to":"$x"}},"duration":"$d"}}
+  <d ahead> all damage that would be dealt to <g obj> is dealt to <x obj> instead
+step [{"ChooseValue":{"kind":{"Options":["land","nonland"]},"as":"kind"}},{"If":{"condition":{"ChosenWord":{"name":"kind","word":"land"}},"then":[{"RevealUntil":{"filter":[{"Type":"Land"}],"as":"$f","revealed_as":"$r"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Move":{"what":{"Bound":"$r"},"to":{"Library":"$b"}}}],"otherwise":[{"RevealUntil":{"filter":[{"Not":{"Type":"Land"}}],"as":"$f","revealed_as":"$r"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Move":{"what":{"Bound":"$r"},"to":{"Library":"$b"}}}]}}]
+  choose land or nonland [.|and] reveal cards from the top of your library until you reveal a card of the chosen kind . put that card into your hand and <b say others>
+others {"place":"Bottom","order":"Random"}
+  the rest on the bottom of your library in a random order
+  put all other cards revealed this way on the bottom of your library in a random order
+each {"Count":[{"Is":"$x:bound"},{"In":"Graveyard"}]}
+  card put into your graveyard this way<x said>
+with {"WithCounters":{"counter":"$c","count":"X"}}
+  x <c ctr> counters on it
+cond {"Any":[{"Compare":{"left":{"Stat":{"of":"$t","stat":"Power"}},"op":"Gt","right":{"Stat":{"of":"$o","stat":"Power"}}}},{"Compare":{"left":{"Stat":{"of":"$t","stat":"Toughness"}},"op":"Gt","right":{"Stat":{"of":"$o","stat":"Toughness"}}}}]}
+  <t obj> has greater power or toughness than <o obj>
+each {"CountOf":{"of":"Paid","filter":["$q"]}}
+  <q kind> sacrificed this way
+step {"Continuous":{"affected":"$o","mods":[{"ModifyPT":{"power":{"Times":{"by":"$a:num","of":"$x"}},"toughness":0}}],"duration":"$d"}}
+  <x each> , <o obj> gets an additional <a plus0> <d time>
+step [{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$a"]},"as":"$e"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$b"]},"as":"$f"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$c"]},"as":"$g"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$d"]},"as":"$h"}},{"Sacrifice":{"who":"$p","filter":[{"Not":{"Type":"Land"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}],"count":{"Count":[{"Not":{"Type":"Land"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}]}}}]
+  <p do choose> <a+b+c+d say fourof> from among the nonland permanents they control , then <p do sacrifice> the rest
+fourof ["$a","$b","$c","$d"]
+  [a|an] <a kind> , [a|an] <b kind> , [a|an] <c kind> , and [a|an] <d kind>
+step {"Continuous":{"affected":"$o","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":"$x"}},"toughness":{"Times":{"by":-1,"of":"$x"}}}}],"duration":"$d"}}
+  <o obj> [gets|get] -x/-x <d time> , where x is <x amt>
+extras [["$c","$n:num"]]
+  <n n> additional <c ctr> counters on it
+step [{"Move":{"what":"$a:target","to":"Hand"}},{"Move":{"what":"$b:target","to":"Hand"}},{"Move":{"what":"$c:target","to":"Hand"}},{"Move":{"what":"$d:target","to":"Hand"}},{"Move":{"what":"$e:target","to":"Hand"}}]
+  @a {"what":{"Object":["$q..",{"Color":"White"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
+  @b {"what":{"Object":["$q..",{"Color":"Blue"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
+  @c {"what":{"Object":["$q..",{"Color":"Black"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
+  @d {"what":{"Object":["$q..",{"Color":"Red"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
+  @e {"what":{"Object":["$q..",{"Color":"Green"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
+  for each color , return up to one target <q+=Card single> of that color from your graveyard to your hand
+clause {"AnyOf":[{"Compare":{"stat":"ManaValue","op":"Eq","to":"$a:num"}},{"Compare":{"stat":"ManaValue","op":"Eq","to":"$b:num"}}]}
+  with mana value <a fig> or <b fig>
+step [{"Choose":{"from":{"Each":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":"$n","max":"$n"},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Hand"}}]
+  return <q+=Card one> from your graveyard to your hand <n each>
+step [{"Tap":{"what":"$t:target"}},{"PutCounters":{"on":"$t:target","counter":{"Other":"stun"}}}]
+  @t {"what":{"Object":"$g"},"bounds":{"min":1,"max":"Promised"}}
+  tap target <g single> and put a stun counter on it
+step [{"LookAtTop":{"who":"$p","count":2,"as":"$a"}},{"Choose":{"who":"$p","from":{"Bound":"$a"},"as":"$b","rest_as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Graveyard"}},{"Manifest":{"who":"$p"}},{"Performed":{"action":"ManifestedDread","who":"$p","card":{"Bound":"$c"}}}]
+  <p who> manifests dread
+step [{"Choose":{"who":"$p","from":{"Each":"$g"},"as":"$x"}},{"Attach":{"what":"This","to":{"Bound":"$x"}}}]
+  <p do attach> ~ to <g say theirs>
+theirs "$g"
+  [a|an] <g single> of their choice
+clause {"HasCounter":"$c"}
+  with one or more <c ctr> counters on it
+step {"ChooseValue":{"kind":{"CardTypeOf":["$a","$b"]},"as":"$x"}}
+  choose <a name> or <b name>
+each {"Count":[{"Is":"$t:target"},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]},{"Type":"Creature"},{"DamagedBy":"This"}]}
+  creature dealt damage this way<t known>
+amount {"Counters":{"on":"Affected","counter":"$c"}}
+  the number of <c ctr> counters on it
+step {"If":{"condition":"$c","then":[{"CopySpell":{"what":"$o","count":2,"new_targets":true}}],"otherwise":[{"CopySpell":{"what":"$o","new_targets":true}}]}}
+  copy <o obj> . if <c cond> , copy that spell twice instead . you may choose new targets for the copies
+step {"Destroy":{"what":"$x"}}
+  destroy <x say chosen>
+chosen {"Bound":"$x"}
+  each creature chosen this way<x known>
+step [{"Choose":{"who":"Opponents","from":{"Each":["$q",{"In":"Graveyard"},{"OwnedBy":"You"}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]
+  return <q+=Card one> of an opponent 's choice from your graveyard to your hand
+step [{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"AddKeyword":"Haste"}],"duration":"Forever"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Exile":{"what":{"Bound":"$x"}}}]}}]
+  it gains haste . exile it at the beginning of the next end step
+clause {"SharesType":"$t:target"}
+  that shares a card type with that permanent<t known>
+cond {"Compare":{"left":{"Stat":{"of":"Triggering","stat":"ManaValue"}},"op":"Ge","right":"$n:num"}}
+  that spell 's mana value is <n n> or greater
+step {"ExileTop":{"who":"Triggering","as":"$x"}}
+  that player exiles the top card of their library
+step {"LookAtTop":{"count":{"ChosenAs":"$n"},"as":"$x"}}
+  look at that many cards from the top of your library
+step [{"Choose":{"from":{"Each":["$q",{"In":"Hand"},{"OwnedBy":"$t:target"}]},"count":{"min":0,"max":1},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"},"as":"$y"}}]
+  you may choose <q+=Card one> from it . if you do , that player exiles that card<t said>
+step {"If":{"condition":{"Compare":{"left":"ResolvedThisTurn","op":"Eq","right":3}},"then":"$e"}}
+  if it's the third time , <e steps>
+step {"If":{"condition":{"Matches":{"subject":"$t:target","selector":["SingleTarget",{"Targeting":["$o"]}]}},"then":[{"ChangeTargets":{"what":"$t","to":"Clread22AnotherCreature"}}]}}
+  if <t obj> has only one target and that target is <o obj> , change that spell 's target to another creature
+step {"Draw":{}}
+  draw another card
+event {"AnyOf":[{"ZoneChange":{"what":["This"],"to":"Battlefield"}},{"BecomesTarget":{"what":"$w","by":"$b"}}]}
+  ~ enters or <w say struck> the target of <b one>
+struck ["This"]
+  becomes
+struck [{"Type":"Creature"},{"Is":"Attached"}]
+  enchanted creature becomes
+step {"Rule":{"rule":{"MayCast":{"from":"Exile","free":true,"only":{"Bound":"$m"},"play":true,"limit":1}},"duration":"$d"}}
+  <d ahead> you may play one of those cards<m said> without paying its mana cost
+step {"If":{"condition":"$c","then":[{"Move":{"what":"$o","to":{"Battlefield":{"counters":[["$k","$n"]],"..":"$w"}}}}],"otherwise":[{"Move":{"what":"$o","to":{"Battlefield":"$w"}}}]}}
+  <o+w say laid> . if <c cond> , [it|that creature] enters with <n+k say extra>
+laid ["$o",{"under":"You"}]
+  put <o obj> onto the battlefield under your control
+extra [1,"$k"]
+  an additional <k ctr> counter on it
+extra ["$n","$k"]
+  <n n> additional <k ctr> counters on it
+step {"AddMana":{"lasts":"Combat","..":"$w"}}
+  <w say added> . until end of combat , you don't lose this mana as steps end
+added {"mana":{"Fixed":["Red"]},"times":"$n"}
+  add an amount of {r} equal to <n amt>
+step {"ExileTop":{"who":"Opponents","as":"$x"}}
+  exile the top card of each opponent 's library
+step {"Draw":{"count":{"Sum":[{"Bound":"$x"},1]}}}
+  draw that many cards plus one<x known>
+step {"If":{"condition":"$c","then":[{"Move":{"what":"$o","to":{"Battlefield":{"counters":[["$k","$n"]]}}}}],"otherwise":[{"Move":{"what":"$o","to":{"Battlefield":{}}}}]}}
+  return <o obj> to the battlefield . if <c cond> , [it|that creature] enters with <n+k say extra>
+step [{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"LoseLife":{"who":{"Bound":"$e"},"amount":{"Half":{"of":{"Life":{"Bound":"$e"}},"up":"$u"}}}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$d","adds":true}}]}},{"Discard":{"who":"EachPlayer","count":{"Count":[{"Is":{"Bound":"$d"}},{"In":"Hand"}]},"filter":[{"Is":{"Bound":"$d"}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$c","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$c"}}],"count":{"Count":[{"Is":{"Bound":"$c"}}]}}}]
+  each player loses half their life , then discards half the cards in their hand , then sacrifices half the <rest many> they control of their choice . <u say rounding>
+rounding true
+  round up each time
+rounding false
+  round down each time
+step {"CreateToken":{"token":{"Custom":{"name":"Stangg Twin","colors":["Red","Green"],"supertypes":["Legendary"],"types":["Creature"],"subtypes":["Human","Warrior"],"power":3,"toughness":4}},"as":"$x"}}
+  create ~ twin , a legendary 3/4 red and green human warrior creature token
+step [{"Search":{"filter":"$q","count":{"min":0,"max":"$n"},"as":"$f"}},{"Move":{"what":{"Bound":"$f"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
+  search your library for up to x <q+=Card many> , where x is <n amt> , put those cards onto the battlefield tapped , then shuffle
+step {"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Is":{"Bound":"$x"}}],"from":"Battlefield"}},"effects":"$s"}}
+  <s steps> when that token leaves the battlefield<x said>
+step {"DealDamage":{"to":"$t:target","excess":{"to":{"ControllerOf":"$t:target"}},"..":"$w"}}
+  <w+t say dealt> . excess damage is dealt to that creature 's controller instead
+dealt [{"amount":{"Stat":{"of":"$o","stat":"Power"}}},"$t"]
+  <o obj> deals damage equal to its power to <t obj>
+step {"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield"}},{"Did":{"action":"ChangedController","what":["This"]}}]},"effects":"$s"}}
+  <s steps> when you lose control of ~
+step {"DealDamage":{"to":"$t:target","amount":"Divided"}}
+  @t {"what":{"Object":"$q"},"bounds":{"min":0,"max":{"Count":"$q"}},"divide":{"Stat":{"of":"This","stat":"Power"}}}
+  ~ deals damage equal to its power divided as you choose among any number of target <q many>
+ability {"Static":{"affected":"Attached","mods":[{"SetTypes":["Artifact"]},{"Cle2SetArtifactTypes":["Treasure"]},"LoseAbilities","$g"]}}
+  enchanted permanent is <g say treasured> abilities
+treasured {"GrantAbility":{"Activated":{"cost":["Tap","SacrificeSelf"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}}
+  a treasure artifact with " {t} , sacrifice ~ : add one mana of any color , " and it loses all other
+step {"Move":{"what":"$x","to":{"R6502BattlefieldAs":{"becomes":[{"SetTypes":["Artifact"]},{"Cle2SetArtifactTypes":["Treasure"]},"$g"],"under":"You","tapped":"$y"}}}}
+  return <x say triggered> <y say undermine> . it's <g say treasured> card types
+triggered "Triggering"
+  that card
+undermine true
+  to the battlefield tapped under your control
+step [{"Forget":{"slot":"chosen"}},{"RepeatEach":{"over":"Opponents","as":"$o","effects":[{"Choose":{"who":{"Bound":"$o"},"from":{"Each":"$g"},"as":"$p"}},{"Remember":{"what":{"Bound":"$p"},"slot":"chosen"}}]}}]
+  starting with the next opponent in turn order , each opponent chooses <g say unpicked>
+unpicked ["$rest..",{"Not":{"Is":{"Remembered":{"on":"This","slot":"chosen"}}}}]
+  <rest one> that hasn't been chosen
+object {"Remembered":{"on":"This","slot":"chosen"}}
+  each card chosen this way
+step {"Pay":{"cost":["ExileSelf",{"ExileFromGraveyard":{"filter":[{"Named":"~"}],"count":4}}],"paid":"$s"}}
+  you may exile ~ and four cards named ~ from your graveyard . if you do , <s steps>
+step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"May":{"who":{"Bound":"$p"},"effects":[{"Move":{"what":{"Each":[{"AnyOf":[{"In":"Hand"},{"In":"Graveyard"}]},{"OwnedBy":{"Bound":"$p"}}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{"who":{"Bound":"$p"},"count":"$n"}}]}}]}}
+  each player may shuffle their hand and graveyard into their library[ , then| .] each player who does draws <n n> cards
+ability {"AltCast":{"way":"Alternative","cost":"$m:str"}}
+  you may pay <m mana> rather than pay ~ 's mana cost
+step {"Discard":{"who":"$p","filter":[{"Is":{"Bound":"$x"}}],"by":"You"}}
+  you choose one of those cards<x said> . that player discards that card<p said>
+step {"Sacrifice":{"who":"$p","filter":["$rest.."],"count":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":"$p"}]},"up":"$u"}}}}
+  <p do sacrifice> half the <rest many> they control of their choice , <u say rounded>
+rounded true
+  rounded up
+rounded false
+  rounded down
+step {"Discard":{"who":"$p","count":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":"$p"}]},"up":"$u"}}}}
+  <p do discard> half the cards in their hand , <u say rounded>
+step ["$c",{"Move":{"what":"$o:target","to":{"BattlefieldAttached":{"to":"$x"}}}}]
+  return <o obj> to the battlefield <c+x+o say host>
+host [{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},{"EnchantableBy":"$o"}]},"as":"$x"}},{"Bound":"$x"},"$o"]
+  attached to a creature you control<o said>
+amount {"Count":[{"AnyOf":[{"Subtype":"$s"},{"Named":"~"}]},{"OwnedBy":"You"},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}]}
+  the total number of cards you own in exile and in your graveyard that are <s kinds> or are named ~
+event {"DealsDamage":{"source":["$q",{"ControlledBy":"You"}],"to":"$o:target","combat":true}}
+  a <q kind> you control deals combat damage to <o who>
+step [{"Choose":{"from":{"Each":"$e"},"count":{"min":0,"max":null},"as":"$c"}},{"Tap":{"what":{"Bound":"$c"}}}]
+  tap any number of <e many>
+step {"R6602CreateAttached":{"token":{"Custom":{"name":"$n","colors":["$c"],"types":["Enchantment"],"subtypes":["Aura"],"abilities":"$a"}},"to":"$o:target"}}
+  create a <c kind> aura enchantment token named <n name> attached to <o obj> . <a say auratext>
+auratext [{"Keyword":{"Enchant":["$q"]}},"$a"]
+  [it|the token|that token] has enchant <q kind> and <a quote>
+cond {"Compare":{"left":{"CountOf":{"of":"Triggering","filter":[{"AttackingPlayer":"Opponents"}]}},"op":"Ge","right":1}}
+  it's attacking one of your opponents
+step {"VillainousChoice":{"who":"$p","first":"$a","second":"$b"}}
+  <p do face> a villainous choice — <a steps> , or <b steps>
+step {"Move":{"what":"$o:target","to":{"Battlefield":{"counters":"$c"}}}}
+  return <o obj> to the battlefield <c say twocounters>
+twocounters [["$a",1],["$b",1]]
+  with [a|an] <a ctr> counter and [a|an] <b ctr> counter on it
+amount {"Total":{"of":[{"Is":"$t:target"}],"stat":"$s"}}
+  the total <s stat> of those cards<t said>
+step {"Move":{"what":"$r","to":{"Library":{"place":"Bottom","order":"Chosen"}}}}
+  <r obj> on the bottom in any order
+step {"Move":{"what":"$r","to":{"Library":{"place":"Bottom","order":"Random"}}}}
+  <r obj> on the bottom in a random order
+step {"CastFromZone":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"free":true}}
+  you may cast the exiled card without paying its mana cost
+step [{"Shield":{"when":{"Damage":{"to":"You"}},"by":{"Redirect":{"to":"$x"}},"duration":"$d"}},{"Shield":{"when":{"Damage":{"to":{"Each":"$g"}}},"by":{"Redirect":{"to":"$x"}},"duration":"$d"}}]
+  <d ahead> all damage that would be dealt to you and <g many> is dealt to <x obj> instead
+  all damage that would be dealt <d time> to you and <g many> is dealt to <x obj> instead
+step {"PutCountersOf":{"of":"$x","on":"$o"}}
+  put <x its> counters on <o obj>
+cond {"CountOf":{"subject":"$x","selector":[{"SharesType":"$y"}],"op":"Ge","right":1}}
+  <x obj> shares a card type with <y obj>
+step {"CastFromZone":{"who":"$w","what":{"Arrived":{"of":"$e","zone":"Exile"}},"free":true}}
+  <w who> may cast the exiled card<e done exiled> without paying its mana cost
+step {"CastFromZone":{"who":"Triggering","what":"$e","free":true}}
+  that [player|opponent] may cast <e obj> without paying its mana cost
+granted {"what":[{"Not":{"Type":"Land"}},"$z"]}
+  a spell from among cards in your graveyard <z say milled>
+milled "MilledThisTurn"
+  that were milled this turn
+ability {"Rule":{"rule":{"MayCast":{"from":"Graveyard","once":true,"play":true,"..":"$w"}}}}
+  once during each of your turns , you may play <w say playable>
+playable {"what":["$z",{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]}]}
+  a land or cast a permanent spell from among <z say arrived>
+origin {"ArrivedFrom":"Library"}
+  your library
+step [{"Search":{"reveal":true,"as":"$f","..":"$w"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Shuffle":{}}]
+  search your library for <w say thatmany> , reveal them , put them into your hand , then shuffle
+thatmany {"filter":"$g","count":{"min":0,"max":{"Bound":"$d~moved"}}}
+  up to that many <g single> cards<d known>
+step [{"Choose":{"from":{"Each":["$g..",{"EnchantableBy":"$t:target"}]},"as":"$x"}},{"Move":{"what":"$t","to":{"BattlefieldAttached":{"to":{"Bound":"$x"},"under":"You"}}}}]
+  put <t obj> onto the battlefield under your control attached to a <g single>
+step [{"Choose":{"from":{"Each":[{"Type":"Planeswalker"},{"ControlledBy":"$p"}]},"count":{"min":0,"max":1},"as":"$w"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"$w"},"selector":[]}},"then":[{"DealDamage":{"to":{"Bound":"$w"},"amount":"$n"}}],"otherwise":[{"DealDamage":{"to":"$p","amount":"$n"}}]}}]
+  ~ deals <n n> damage to <p who> or a planeswalker that player controls
+each {"Tally":{"event":"Entered","who":"EachPlayer","filter":["$rest..",{"ControlledBy":"You"}]}}
+  <rest single> you had enter the battlefield under your control this turn
+step [{"Search":{"filter":["$q..",{"SharesName":"$x:bound"}],"count":{"min":0,"max":1},"as":"$f"}},{"Bind":{"what":{"Bound":"$f"},"as":"$c","adds":true}}]
+  you may search your library for a <q single> card with the same name as <x obj>
+step [{"Search":{"filter":[{"SharesName":"$x:bound"}],"count":{"min":0,"max":1},"as":"$f"}},{"Bind":{"what":{"Bound":"$f"},"as":"$c","adds":true}}]
+  you may search your library for a card with the same name as <x obj>
+step [{"Move":{"what":"$c:bound","to":{"Battlefield":{}}}},{"Shuffle":{}}]
+  put those cards onto the battlefield , then shuffle<c known>
+step [{"Move":{"what":"$c:bound","to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
+  put those cards onto the battlefield tapped , then shuffle<c known>
+step {"May":{"who":"$p","effects":[{"Search":{"who":"$p","filter":"$f","count":{"min":0,"max":{"Bound":"$n"}},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{"who":"$p"}}]}}
+  <p who> may search their library for <n say manyof> <f+=Card many as x> <you say laidtapped>
+manyof "$n"
+  that many<n known>
+laidtapped "You"
+  , put those cards onto the battlefield tapped , then shuffle
+step [{"Search":{"of":"$p","filter":"$f","count":{"min":0,"max":"$n"},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"}}}]
+  search <p who> 's library <you say forupto> <f+=Card many as x> <n say wherex> <you say andexile>
+forupto "You"
+  for up to x
+wherex "$n"
+  , where x is <n amt>
+andexile "You"
+  , and exile them
+step {"CopySpell":{"what":"$t:target","who":{"ControllerOf":"$t"},"new_targets":true}}
+  the controller of <t obj> <you say copiesit> . that player <you say newcopy>
+copiesit "You"
+  copies it
+newcopy "You"
+  may choose new targets for the copy
+step {"Rule":{"rule":{"MayCast":{"from":"Exile","free":true,"only":{"Bound":"$x"},"play":true}},"duration":"Forever"}}
+  you may play it<x known> <you say freely> <you say whileexiled>
+freely "You"
+  without paying its mana cost
+whileexiled "You"
+  for as long as it remains exiled
+ability {"Static":{"affected":"This","mods":[{"SetPT":{"power":"$p","toughness":"$h"}},{"AddType":"Creature"},{"AddSubtype":"$s"},{"AddKeyword":"$k"}],"condition":{"Not":"YourTurn"}}}
+  during turns other than yours , ~ <p+h say isa> <s say artifactwith> <k kw>
+isa ["$p","$h"]
+  is a <p pt h>
+artifactwith "$s"
+  <s kind> artifact creature with
+step {"AddMana":{"who":"$w","mana":{"Fixed":["$a","$b","$c"]},"lasts":"Turn"}}
+  <w do add> <a sym> <b sym> <c sym> . until end of turn , they <you say keepmana>
+keepmana "You"
+  don't lose this mana as steps and phases end
+step {"AddMana":{"who":"$p","mana":{"AnyColor":"$n:num"}}}
+  <p do add> <n n> mana of any one color <you say theychoose>
+theychoose "You"
+  they choose
+step {"Pay":{"who":"$p","cost":"$m","unpaid":[{"Move":{"what":"$o","to":"Hand"}}]}}
+  return <o obj> to <p who> 's hand <p+m say unlesspays>
+unlesspays ["$p","$m"]
+  unless that player<p known> pays <m mana>
+ability {"AdditionalCost":{"cost":[{"TapPermanents":{"filter":"$f","count":"X"}}],"required":true}}
+  as an additional cost to cast ~ , <f say tapany>
+tapany "$f"
+  tap any number of untapped <f many> you control
+step {"Continuous":{"affected":"$t:target","mods":[{"SetPT":{"power":"$p","toughness":"$h"}},{"AddType":"Artifact"},{"AddType":"Creature"}],"duration":"WhileSourceTapped"}}
+  <t obj> becomes a <p pt h> artifact creature <you say whiletapped>
+whiletapped "You"
+  for as long as ~ remains tapped
+step {"If":{"condition":{"Matches":{"subject":"$o","selector":"$q"}},"then":[{"Continuous":{"affected":"$o","mods":[{"AddSubtype":"$s"}],"duration":"Forever"}}]}}
+  if it's<o said> a <q single> , it becomes <s say anisland> <you say addtypes>
+addtypes "You"
+  in addition to its other types
+anisland "$s"
+  [a|an] <s kind>
+ability {"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"$c","count":{"When":{"condition":{"Compare":{"left":"X","op":"Lt","right":"$n:num"}},"then":"X","otherwise":{"Times":{"by":2,"of":"X"}}}}}}}}
+  <c say entersx> . <n say xormore> , <c say morex>
+morex "$c"
+  it enters with an additional <c say xon>
+xon "$c"
+  x <c ctr> counters on it
+entersx "$c"
+  ~ enters with x <c ctr> counters on it
+xormore "$n"
+  if x is <n fig> or more
+step [{"May":{"effects":[{"Exile":{"what":"$o","as":"$x"}},{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"$x"},"play":true}},"duration":"UntilEndOfTurn"}}]}}]
+  you may exile <o obj> . <you say playthat> <you say fromexile>
+playthat "You"
+  you may play that card
+fromexile "You"
+  from exile this turn
+step [{"Let":{"as":"$n","amount":"$a"}},{"Draw":{"who":"$p","count":{"Bound":"$n"}}},{"Discard":{"who":"$p","count":{"Bound":"$n"}}}]
+  <p do draw> cards equal to <a amt p> , <you say thendiscard>
+thendiscard "You"
+  then discards <you say thatnum>
+thatnum "You"
+  that many cards
+step [{"RepeatEach":{"over":"$p:player","as":"$x","effects":[{"Sacrifice":{"who":{"Bound":"$x"},"filter":"$f"}},{"If":{"condition":{"Not":"Performed"},"then":"$s"}}]}}]
+  <p do sacrifice> a <f single> of their choice . <p say eachcant> <s by x>
+eachcant "$p"
+  <p who> who can't
+step [{"RepeatEach":{"over":"$p:player","as":"$x","effects":[{"If":{"condition":{"Compare":{"left":{"Count":["$q..",{"ControlledBy":{"Bound":"$x"}}]},"op":"Ge","right":1}},"then":[{"Sacrifice":{"who":{"Bound":"$x"},"filter":["$q.."]}}],"otherwise":"$s"}}]}}]
+  <p do sacrifice> a <q single> of their choice . <p say eachcant> <s by x>
+ability {"Rule":{"rule":{"MayCast":{"what":["$q"],"flash":true}},"condition":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},"op":"Eq","right":0}}}}
+  you may cast <q say firstspell> as though it had flash
+firstspell "$q"
+  the first <q kind> spell you cast each turn
+event {"ZoneChange":{"what":[{"Is":"$t:target"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}}
+  it<t known> dies <you say underyou>
+underyou "You"
+  under your control
+step {"Rule":{"rule":{"MayCast":{"what":[{"ExiledWith":"This"},{"OwnedBy":"You"}],"from":"Exile","play":true}},"duration":"$d"}}
+  <d ahead> you may play <you say ownexiled>
+ownexiled "You"
+  cards you own exiled with ~
+step {"PutCounters":{"on":{"Each":["$q..",{"ControlledBy":"You"},{"Not":{"Is":"$t:target"}}]},"counter":"$c"}}
+  also put a <c ctr> counter on <you say eachother> <q say ofyours><t known>
+  also put a <c ctr> counter on <you say eachother> <q say ofyours><t said>
+eachother "You"
+  each other
+ofyours ["$a"]
+  <a kind> you control
+step {"ChangeTargets":{"what":"$t:target","to":"Choose","r115_who":{"ControllerOf":"$t"}}}
+  <t say thespell> 's controller <you say newtargets>
+thespell "$t"
+  ?t {"what":{"Object":["Spell","$_.."]}}
+  the spell
+newtargets "You"
+  may choose new targets for it
+event {"ZoneChange":{"what":[{"Is":"$t:target"}],"from":"Battlefield"}}
+  the creature<t said> <you say leavesplay>
+leavesplay "You"
+  leaves the battlefield
+step [{"Choose":{"from":{"Each":["$g",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":{"Bound":"$n"},"max":{"Bound":"$n"}},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":{"Battlefield":{}}}}]
+  return <n say manyof> <g+=Card many> <you say fromgrave>
+fromgrave "You"
+  from your graveyard to the battlefield
+step {"ExileHidden":{"what":"$o:bound","held":true}}
+  exile it<o known> face down
+step {"BecomeCopy":{"what":"$g:each","of":"$o","duration":"$d"}}
+  <o known><g obj> become copies of <o say former> <d time>
+former "$o"
+  that creature<o said>
+step [{"Tap":{"what":{"Each":"$g"}}},{"Continuous":{"affected":{"Each":"$g"},"mods":["DoesntUntap"],"duration":"NextUntapStep"}}]
+  tap all <g many> . <you say sleepers>
+sleepers "You"
+  those creatures don't untap during their controller 's next untap step
+event {"Blocks":{"what":[]}}
+  = creature
+  @it ["Dealer"]
+  a creature blocks
+object "$x"
+  the <x noun> exiled this way<x done exiled>
+step [{"Exile":{"what":"$r","as":"$e"}},{"PutCounters":{"on":{"Bound":"$e"},"counter":"$c"}}]
+  exile <r obj> with a <c ctr> counter on it
+step {"EndGoad":{"what":"$g"}}
+  <g obj> [is|are] no longer <you say ungoaded>
+ungoaded "You"
+  goaded
+ability {"Rule":{"rule":{"Cant":{"who":"$p","action":{"Trigger":{"ZoneChange":{"what":"$w","to":"Battlefield"}}}}}}}
+  <w many> entering don't cause abilities <p say theirs3> <you say totrigger>
+totrigger "You"
+  to trigger
+theirs3 "$p"
+  of permanents <p who> control
+step {"Sacrifice":{"who":{"ControllerOf":"$t:target"},"filter":[{"Is":"$t"}]}}
+  ?t {"what":"$_","bounds":{"min":2,"max":2}}
+  that player<t known> sacrifices <you say oneofthem> <you say theirpick>
+oneofthem "You"
+  one of them
+theirpick "You"
+  of their choice
+step {"Discard":{"who":"$p","filter":"$f","by":"You","optional":true}}
+  you may choose <f+=Card one> from it<p hand> . that player discards that card
+step {"Rule":{"rule":{"SpellCost":{"applies_to":["Spell",{"AnyOf":["$a","$b","$c"]},{"ControlledBy":"$p"}],"change":"Reduce","mana":"$m"}},"duration":"$d"}}
+  <d ahead> <a kind> , <b kind> , and <c kind> spells <p say caster3> cost <m mana> less to cast
+caster3 "$p"
+  that player casts<p known>
+object "$t"
+  ?t {"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}
+  the creature an opponent controls
+step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Times":{"by":2,"of":{"Stat":{"of":"$t","stat":"Power"}}}},"toughness":{"Times":{"by":2,"of":{"Stat":{"of":"$t","stat":"Toughness"}}}}}}],"duration":"$d"}}
+  triple <t say bothstats> <d time>
+bothstats "$t"
+  <t obj> 's power and toughness
+step {"Move":{"what":{"Each":["$q",{"Is":{"Bound":"$d"}},{"In":"Graveyard"}]},"to":{"Battlefield":{"tapped":true}}}}
+  if you discard a <q kind> card this way<d done discarded> , <you say putthere>
+putthere "You"
+  put it <you say gravetapped>
+gravetapped "You"
+  from your graveyard onto the battlefield tapped
+step {"Rule":{"rule":{"MayCast":{"what":["$q"],"from":"Exile","free":true,"only":{"Bound":"$x"}}},"duration":"UntilEndOfTurn"}}
+  you may cast <q kind> <x say thisway> <you say freelys>
+thisway "$x"
+  spells this way<x said>
+freelys "You"
+  without paying their mana costs
+step {"CastFromZone":{"what":{"Each":[{"OwnedBy":"$p:target"},{"In":"Hand"}]},"free":true,"spell":"$s"}}
+  you may cast <s+=Spell one> from among those cards<p known> without paying its mana cost
+each "Triggering"
+  1 damage prevented this way
+step {"Move":{"what":{"Each":[{"Is":{"Bound":"$x"}},{"In":"Exile"}]},"to":{"Library":{"place":"Bottom","order":"Random"}}}}
+  put the exiled cards not cast this way<x done exiled> on the bottom of your library in a random order
+step {"If":{"condition":{"CountOf":{"subject":{"Bound":"$m"},"selector":[],"op":"Eq","right":0}},"then":[{"Move":{"what":"$o","to":"Hand"}}]}}
+  if you don't put it<o known> onto the battlefield , put it into your hand
+object {"Each":["$q",{"ControlledBy":{"ControllerOf":"$t:target"}},{"Not":{"Is":"$t"}}]}
+  each other <q kind> that player controls<t said>
+amount {"Total":{"of":[{"Is":"R6702CraftedWith"},{"In":"Exile"}],"stat":"$s"}}
+  the total <s stat> of the exiled cards used to craft it
+step {"CopySpell":{"what":"$o","except":[{"AddKeyword":"$k"},{"GrantAbility":"$a"}]}}
+  <o say copyit> . <k+a say copygains>
+copyit "$o"
+  copy <o obj>
+copygains ["$k","$a"]
+  the copy gains <k kw> and <a quote>
+step {"OneOf":{"who":"$p","options":[[{"Pay":{"who":"$p","cost":[{"Sacrifice":{"filter":[{"Not":{"Is":"$t:target"}},{"Not":{"Type":"Land"}}]}}],"unpaid":[{"LoseLife":{"who":"$p","amount":"$n:num"}}]}}],[{"Pay":{"who":"$p","cost":[{"Discard":{}}],"unpaid":[{"LoseLife":{"who":"$p","amount":"$n"}}]}}]]}}
+  <p who> loses <n n> life unless they sacrifice <t say otherthan> nonland permanent <you say ordiscard>
+otherthan "$t"
+  another<t said>
+ordiscard "You"
+  of their choice or discard a card
+step {"Continuous":{"affected":"$t:target","mods":["DoesntUntap"],"duration":"NextUntapStep"}}
+  ?t {"what":{"Object":[{"ControlledBy":"You"},"$_.."]}}
+  it<t known> doesn't untap during your next untap step
+step {"If":{"condition":{"Not":{"Matches":{"subject":"This","selector":["RingBearer",{"ControlledBy":"You"}]}}},"then":"$s"}}
+  <s steps> unless <you say bearer>
+bearer "You"
+  ~ is your ring-bearer
+step {"GainLife":{"amount":"Triggering"}}
+  you gain life <you say thatdamage>
+thatdamage "You"
+  equal to that damage
+step {"Continuous":{"affected":"$t:target","mods":["Goaded"],"duration":"Forever"}}
+  it's<t known> <you say goadedon>
+goadedon "You"
+  goaded for the rest of the game
+step [{"Bind":{"what":{"Each":"$g"},"as":"$x"}},{"Tap":{"what":{"Bound":"$x"}}},{"Continuous":{"affected":{"Bound":"$x"},"mods":["DoesntUntap"],"duration":"WhileSourceTapped"}}]
+  tap all <g many> . they <you say stayso> <you say whiletapped>
+stayso "You"
+  don't untap during their controllers ' untap steps
+group ["$q..",{"ControlledBy":{"PlayersWhere":{"who":"EachPlayer","test":{"Matches":{"subject":"This","selector":[{"DidThisTurn":{"event":"Damaged","to":"You","combat":true}}]}}}}}]
+  <q single> whose controller <you say wasdealt>
+wasdealt "You"
+  was dealt combat damage by ~ this turn
+ability {"Rule":{"rule":{"MustAttackPlayers":{"who":{"Each":"$f"},"players":"$p"}}}}
+  all <f many> attack <p who> <you say eachcombat>
+eachcombat "You"
+  each combat if able
+ability {"Static":{"affected":{"Each":["$q",{"ControlledBy":"You"},{"In":"Stack"}]},"mods":[{"AddKeyword":"$k"}],"condition":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},"op":"Eq","right":0}}}}
+  <q say firstspell> has <k kw>
+amount {"CardTypes":[{"Is":{"Bound":"$x"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]}]}
+  the number of card types <x done discarded><you say thediscarded> has
+thediscarded "You"
+  the discarded card
+step [{"PhaseOut":{"what":"$a"}},{"PhaseOut":{"what":"This"}}]
+  ~ and <a obj> <you say bothout>
+bothout "You"
+  phase out
+step [{"Bind":{"what":{"Each":["$q","Tapped"]},"as":"$a"}},{"Bind":{"what":{"Each":["$q","Untapped"]},"as":"$b"}},{"Together":{"effects":[{"Untap":{"what":{"Bound":"$a"}}},{"Tap":{"what":{"Bound":"$b"}}}]}}]
+  simultaneously <q say untapall> and <q say tapall>
+untapall "$q"
+  untap all tapped <q kinds>
+tapall "$q"
+  tap all untapped <q kinds>

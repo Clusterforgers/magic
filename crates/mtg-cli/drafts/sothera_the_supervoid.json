@@ -31,10 +31,11 @@
                         "as": "chosen"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "chosen" } } }
+                    { "Bind": { "what": { "Bound": "chosen" }, "as": "all", "adds": true } }
                   ]
                 }
-              }
+              },
+              { "Exile": { "what": { "Bound": "all" } } }
             ]
           }
         },

@@ -66,12 +66,14 @@ export const INFO_COLUMN_PX = 284
 /** The share of a wide window's width a pinned panel with its text column may take; a wider one keeps its text under the picture. */
 export const INFO_SHARE = 0.6
 
-/** What a pinned preview asks beyond the hovered one's fit. */
+/** What a preview asks beyond the fit of a hovered card on the table: a pinned one, one of a question's window. */
 export interface FitRoom {
   /** The width of a text column beside the picture of a side panel, in px. */
   info?: number
   /** A tall narrow window's panel becomes a sheet over the hand. */
   sheet?: boolean
+  /** A side panel keeps to its least width, beside the cards of a question's window. */
+  slim?: boolean
 }
 
 /** The widest the picture goes for a height the panel may take: what the text lines leave of it. */
@@ -195,13 +197,14 @@ export function previewFit(anchor: Anchor, viewport: Viewport): PreviewFit {
 }
 
 /**
- * The fit of a pinned preview from the hovered one's: the picture keeps its size, a side panel grows by the text column
- * where `INFO_SHARE` of the window holds both, and a tall narrow window's panel becomes a sheet that rises from above
+ * The fit of a preview with what it asks beyond the hovered one's (`FitRoom`): the picture keeps its size, or the least
+ * for `slim`; a side panel grows by the text column where `INFO_SHARE` of the window holds both; and a tall narrow window's panel becomes a sheet that rises from above
  * the hand through the whole band under the top bar.
  */
 export function roomyFit(fit: PreviewFit, viewport: Viewport, room: FitRoom): PreviewFit {
   const info = room.info ?? 0
   if (fit.width !== null) {
+    if (room.slim === true) return { ...fit, picture: PICTURE_FLOOR.side, width: PANEL_MIN_PX }
     return info > 0 && fit.width + info <= viewport.width * INFO_SHARE
       ? { ...fit, width: fit.width + info, info }
       : fit

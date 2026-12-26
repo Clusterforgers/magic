@@ -1,0 +1,47 @@
+{
+  "oracle_id": "8bcb0f45-902d-41d6-a10c-60bc27befd30",
+  "name": "Putrid Cyclops",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Putrid Cyclops",
+      "oracle_fingerprint": "b1fe70a0e9917637be557574e780b9f4",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              { "Scry": {} },
+              { "LookAtTop": { "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
+              {
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [
+                    {
+                      "ModifyPT": {
+                        "power": {
+                          "Times": {
+                            "by": -1,
+                            "of": { "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" } }
+                          }
+                        },
+                        "toughness": {
+                          "Times": {
+                            "by": -1,
+                            "of": { "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" } }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

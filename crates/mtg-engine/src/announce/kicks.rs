@@ -75,6 +75,8 @@ struct Walk {
     number: Option<(u32, Option<u32>)>,
     /// The costs offered in `ChooseCosts`, by index.
     offered: Vec<usize>,
+    /// The costs shown there that cannot be paid, by index.
+    barred: Vec<usize>,
     paying: Option<PayOptions>,
     pending: Pending,
 }
@@ -86,6 +88,7 @@ fn walk(game: &GameState, costs: &[usize], times: u32) -> Walk {
         asked: Vec::new(),
         number: None,
         offered: Vec::new(),
+        barred: Vec::new(),
         paying: None,
         pending: pending.clone(),
     };
@@ -104,6 +107,7 @@ fn walk(game: &GameState, costs: &[usize], times: u32) -> Walk {
                 let answer = match kind {
                     DecisionKind::ChooseCosts(options) => {
                         walk.offered = options.optional.iter().map(|cost| cost.index).collect();
+                        walk.barred = options.barred.iter().map(|cost| cost.index).collect();
                         Answered::Costs(costs.to_vec())
                     }
                     DecisionKind::ChooseNumber(options) => {
@@ -128,18 +132,14 @@ const MULTIKICKER: fn() -> Keyword = || Keyword::Multikicker(mana("{1}"));
 #[case::the_kicker_cannot_be_paid(1, &[])]
 #[case::the_kicker_can_be_paid(2, &[0])]
 #[case::with_mana_to_spare(5, &[0])]
-fn a_kicker_is_offered_only_when_the_player_can_pay_for_it(
+fn a_kicker_is_always_asked_and_barred_when_the_player_cannot_pay_for_it(
     #[case] lands: usize,
     #[case] offered: &[usize],
 ) {
     let walk = walk(&table(instant("{1}", vec![KICKER()]), lands), &[], 0);
     assert_eq!(walk.offered, offered);
-    let asked: &[&str] = if offered.is_empty() {
-        &["pay-mana"]
-    } else {
-        &["choose-costs", "pay-mana"]
-    };
-    assert_eq!(walk.asked, asked);
+    assert_eq!(walk.barred.is_empty(), !offered.is_empty());
+    assert_eq!(walk.asked, ["choose-costs", "pay-mana"]);
 }
 
 #[rstest]
@@ -205,7 +205,8 @@ fn a_hybrid_symbol_stays_in_the_total_beside_the_kicker(
     #[case] kicked: bool,
 ) {
     let card = instant("{G/W}", vec![Keyword::Kicker(mana("{G}"))]);
-    let walk = walk(&table(card, lands), &[0], 0);
+    let costs: &[usize] = if kicked { &[0] } else { &[] };
+    let walk = walk(&table(card, lands), costs, 0);
     assert_eq!(walk.offered.is_empty(), !kicked);
     let cost = walk.paying.unwrap().cost;
     assert_eq!(cost.symbols().len(), if kicked { 2 } else { 1 });

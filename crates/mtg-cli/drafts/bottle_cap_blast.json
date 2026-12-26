@@ -14,10 +14,19 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 5, "excess": { "as": "excess" } } },
               {
-                "CreateToken": {
-                  "token": { "Named": "treasure" },
-                  "count": { "Bound": "excess" },
-                  "tapped": true
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "Bound": "excess" }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "CreateToken": {
+                        "token": { "Named": "treasure" },
+                        "count": { "Bound": "excess" },
+                        "tapped": true
+                      }
+                    }
+                  ]
                 }
               }
             ]

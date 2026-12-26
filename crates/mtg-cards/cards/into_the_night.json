@@ -1,0 +1,28 @@
+{
+  "oracle_id": "58c131f3-c623-4324-b061-9535018676b6",
+  "name": "Into the Night",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Into the Night",
+      "oracle_fingerprint": "dbd4a89214de6c836dd46e18b9c1f891",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "BecomeDayNight": { "to": "Night" } },
+              {
+                "Discard": {
+                  "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "optional": true,
+                  "as": "discarded"
+                }
+              },
+              { "Draw": { "count": { "Sum": [{ "Bound": "discarded~moved" }, 1] } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

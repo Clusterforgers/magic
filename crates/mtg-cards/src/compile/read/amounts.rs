@@ -1,6 +1,7 @@
 //! Amounts: counts of cards, points of life, damage or scrying, and the characteristic of an
 //! object, read from their words and written back the same way.
 
+use super::ce6_being_attacked::{ce6_being_attacked, ce6_each_text};
 use super::counters;
 use super::defining;
 use super::selectors::{Form, phrase, phrase_text};
@@ -212,6 +213,9 @@ fn for_each_one(r: &mut Reader<'_>) -> Option<Amount> {
                 who: Ref::You,
                 what: TurnTally::R116Dilemmas,
             });
+        }
+        if r.words("player being attacked") {
+            return Some(ce6_being_attacked(Ref::EachPlayer));
         }
         if r.words("opponent you attacked this turn") {
             return Some(Amount::Players(Ref::AttackedThisTurn));
@@ -426,7 +430,9 @@ pub fn for_each_text(counted: &Amount) -> Option<String> {
             "unspent {} mana you have",
             super::selectors::color_name(mana.color()?)
         ),
-        Amount::Players(Ref::PlayersWhere { .. }) => super::r9w_players::r9w_each_text(counted)?,
+        Amount::Players(Ref::PlayersWhere { .. }) => {
+            ce6_each_text(counted).or_else(|| super::r9w_players::r9w_each_text(counted))?
+        }
         Amount::Players(Ref::Bound(_)) => super::vote::w2d_tally_text(counted, false)?,
         Amount::Party(Ref::You) => "creature in your party".to_owned(),
         Amount::CardTypes(of) => format!("card type among {}", defining::counted_text(of)?),

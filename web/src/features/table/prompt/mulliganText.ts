@@ -3,66 +3,36 @@ import type { PlayState } from '@/play/store'
 import type { MulliganOptions, PlayerId } from '@/protocol/generated'
 import { cards } from './countedText'
 
-/**
- * The question, the mulligans so far and how many cards keeping or another mulligan puts on the bottom of the
- * library. The counts come from the engine's options (the format decides which mulligans are free); nothing is
- * worked out here.
- */
-export function mulliganText(options: MulliganOptions): string {
-  const { hand, mulligans_taken: taken, can_mulligan: can } = options
-  const { bottom_if_keep: keep, bottom_if_mulligan: next, free_mulligans: freeAllowed } = options
-  const size = hand.length
-  const newSize = options.hand_if_mulligan ?? size
-  const scryKeep = options.scry_if_keep ?? 0
-  const scryNext = options.scry_if_mulligan ?? 0
-  const scried = (count: number): string => (count === 0 ? '' : ` then scries ${count}`)
-  const thisHand = size === 0 ? 'this hand' : `this hand of ${cards(size)}`
-  const free = Math.min(taken, freeAllowed)
-  const soFar =
-    taken === 0
-      ? 'You have not taken a mulligan yet.'
-      : `You have taken ${taken} ${taken === 1 ? 'mulligan' : 'mulligans'} so far${free === 0 ? '' : ` (${free} free)`}.`
-  const keeping =
-    (keep === 0 ? '' : ` Keeping it puts ${cards(keep)} on the bottom of your library.`) +
-    (scryKeep === 0 ? '' : ` Keeping it also scries ${scryKeep}.`)
-  if (!can) return `Keep ${thisHand}? ${soFar}${keeping} You cannot take another.`
-  const drawn = newSize === 0 ? 'a new hand' : `${newSize} new ${newSize === 1 ? 'card' : 'cards'}`
-  const another = taken === 0 ? 'A' : 'Another'
-  const cost =
-    newSize < size
-      ? `${another} mulligan deals a smaller hand of ${cards(newSize)} and puts nothing on the bottom of your library${scried(scryNext)}.`
-      : next > keep
-        ? `${another} mulligan draws ${drawn}, then puts ${cards(next)} on the bottom of your library${scried(scryNext)}.`
-        : `${another} mulligan is free: it draws ${drawn} and adds no card to the bottom of your library${scried(scryNext)}.`
-  return `Keep ${thisHand}, or take a mulligan? ${soFar}${keeping} ${cost}`
+/** What an opening hand leaves to play with: "6 cards (7 dealt, 1 to the bottom), then scry 1". */
+function leaves(dealt: number, bottom: number, scry: number): string {
+  const left = `${cards(Math.max(0, dealt - bottom))}${bottom === 0 ? '' : ` (${dealt} dealt, ${bottom} to the bottom)`}`
+  return `${left}${scry === 0 ? '' : `, then scry ${scry}`}`
 }
 
 /**
- * The same question for a phone's bar, which has two lines: what keeping this hand and one more mulligan cost, without
- * the count so far.
+ * The question, and how many cards keeping and another mulligan leave to play with. The counts come from the engine's
+ * options (the format decides which mulligans are free); nothing is worked out here but what is left of a hand.
  */
-export function shortMulliganText(options: MulliganOptions): string {
+export function mulliganText(options: MulliganOptions): string {
   const { hand, mulligans_taken: taken, can_mulligan: can } = options
   const { bottom_if_keep: keep, bottom_if_mulligan: next } = options
-  const size = hand.length
-  const newSize = options.hand_if_mulligan ?? size
-  const scryKeep = options.scry_if_keep ?? 0
-  const scryNext = options.scry_if_mulligan ?? 0
-  const kept = [
-    ...(keep === 0 ? [] : [`put ${cards(keep)} on the bottom`]),
-    ...(scryKeep === 0 ? [] : [`scry ${scryKeep}`]),
-  ]
-  const question = `Keep ${size === 0 ? 'this hand' : cards(size)}${kept.map((cost) => ` and ${cost}`).join('')}?`
+  const kept = `Keep: you play with ${leaves(hand.length, keep, options.scry_if_keep ?? 0)}.`
+  if (!can) return `Keep this hand? ${kept} You cannot take another mulligan.`
+  const size = options.hand_if_mulligan ?? hand.length
+  const free = size >= hand.length && next <= keep ? 'free, ' : ''
+  const another = taken === 0 ? 'a mulligan' : `mulligan ${taken + 1}`
+  return `Keep this hand, or take ${another}? ${kept} Mulligan: ${free}you play with ${leaves(size, next, options.scry_if_mulligan ?? 0)}.`
+}
+
+/** The same question for a phone's bar, which has two lines: how many cards each answer leaves. */
+export function shortMulliganText(options: MulliganOptions): string {
+  const { hand, can_mulligan: can, bottom_if_keep: keep, bottom_if_mulligan: next } = options
+  const scries = (count: number): string => (count === 0 ? '' : ` (scry ${count})`)
+  const question = `Keep and play with ${cards(Math.max(0, hand.length - keep))}${scries(options.scry_if_keep ?? 0)}?`
   if (!can) return `${question} You cannot take another mulligan.`
-  const another = taken === 0 ? 'A mulligan' : 'Another mulligan'
-  const scried = scryNext === 0 ? '' : `, then scries ${scryNext}`
-  const cost =
-    newSize < size
-      ? `deals ${cards(newSize)}${scried}`
-      : next > keep
-        ? `puts ${cards(next)} on the bottom${scried}`
-        : `is free${scried}`
-  return `${question} ${another} ${cost}.`
+  const size = options.hand_if_mulligan ?? hand.length
+  const free = size >= hand.length && next <= keep ? ' is free and' : ''
+  return `${question} A mulligan${free} leaves ${Math.max(0, size - next)}${scries(options.scry_if_mulligan ?? 0)}.`
 }
 
 /** The other seats that have not finished the opening hand: still deciding to keep, or choosing cards to bottom. */

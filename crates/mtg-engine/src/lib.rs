@@ -69,6 +69,7 @@ mod mana_scale_tests;
 mod mana_snow;
 #[cfg(test)]
 mod mana_snow_tests;
+mod mana_sole;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;
@@ -139,6 +140,8 @@ pub mod abilities;
 pub mod ability_reader;
 mod c9_emerge_ways;
 pub mod caps;
+mod ce6_as_own;
+mod ce6_linked;
 pub mod characteristics;
 mod checked;
 pub mod choose;

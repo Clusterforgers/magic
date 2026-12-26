@@ -10,23 +10,32 @@
         {
           "Triggered": {
             "when": {
-              "Batch": {
-                "Attacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "GroupAttacks": {
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                "at_least": 2
               }
             },
             "if": {
               "AtTrigger": {
-                "Compare": {
-                  "left": {
-                    "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
+                "CountOf": {
+                  "subject": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
                   },
+                  "selector": [],
                   "op": "Eq",
                   "right": 2
                 }
               }
             },
             "effects": [
-              { "Bind": { "what": "Triggering", "as": "pair" } },
+              {
+                "Bind": {
+                  "what": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
+                  },
+                  "as": "pair"
+                }
+              },
               {
                 "Continuous": {
                   "affected": { "Bound": "pair" },

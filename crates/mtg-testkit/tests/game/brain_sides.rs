@@ -388,7 +388,7 @@ fn cast_wrong(asked: &[Asked]) -> Vec<(Asked, String)> {
 }
 
 /// The cards a level may still cast at the other side, each with why.
-const EXCEPTIONS: [(&str, &str); 2] = [
+const EXCEPTIONS: [(&str, &str); 4] = [
     (
         "Corrupted Conscience",
         "it gives the seat's own creature infect, which the search finds worth the card",
@@ -396,6 +396,14 @@ const EXCEPTIONS: [(&str, &str); 2] = [
     (
         "Unwilling Recruit",
         "it gives the seat's own attacker +X/+0, which the search finds worth the card with nothing in the way",
+    ),
+    (
+        "Goblin Negotiation",
+        "with all of twenty lands in X the damage beyond the seat's own creature makes a horde of Goblins",
+    ),
+    (
+        "Attempted Murder",
+        "with all of twenty lands in X every other die makes a flyer for the seat's one creature",
     ),
 ];
 

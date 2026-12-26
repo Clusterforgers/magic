@@ -614,7 +614,7 @@ pub struct GameObject {
     /// The spell a card in exile was, kept by `Effect::R707ExileSpell` for `Effect::R707PutBack` (CR 707.10): its choices and
     /// the player who controlled it; a zone change clears it.
     pub(crate) r707_kept: Option<Box<(Choices, PlayerId)>>,
-    /// The spell was cast from its owner's hand (rebound reads it); a zone change clears it.
+    /// The spell was cast from its caster's own hand (rebound reads it); a zone change clears it.
     pub(crate) cast_from_hand: bool,
     /// The spell was cast from a graveyard (aftermath reads it); a zone change clears it.
     pub(crate) cast_from_graveyard: bool,

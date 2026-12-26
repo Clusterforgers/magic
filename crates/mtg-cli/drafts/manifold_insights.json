@@ -12,7 +12,7 @@
             "effects": [
               { "LookAtTop": { "count": 10, "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
-              { "Forget": { "slot": "picked" } },
+              { "Forget": { "slot": "chosen" } },
               {
                 "RepeatEach": {
                   "over": "Opponents",
@@ -27,26 +27,26 @@
                             { "Is": { "Bound": "top" } },
                             { "Not": { "Type": "Land" } },
                             {
-                              "Not": { "Is": { "Remembered": { "on": "This", "slot": "picked" } } }
+                              "Not": { "Is": { "Remembered": { "on": "This", "slot": "chosen" } } }
                             }
                           ]
                         },
                         "as": "pick"
                       }
                     },
-                    { "Remember": { "what": { "Bound": "pick" }, "slot": "picked" } }
+                    { "Remember": { "what": { "Bound": "pick" }, "slot": "chosen" } }
                   ]
                 }
               },
               {
                 "Move": {
-                  "what": { "Remembered": { "on": "This", "slot": "picked" } },
+                  "what": { "Remembered": { "on": "This", "slot": "chosen" } },
                   "to": "Hand"
                 }
               },
               {
                 "Move": {
-                  "what": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
+                  "what": { "Bound": "top" },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

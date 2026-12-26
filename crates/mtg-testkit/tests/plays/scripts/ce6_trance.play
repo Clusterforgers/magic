@@ -1,0 +1,57 @@
+=== Shaman's Trance: flashback of another graveyard's card, never a card without it (609.4a)
+players 4
+bf 0 Mountain*5; Island*3
+hand 0 Shaman's Trance
+gy 1 Think Twice; Lightning Bolt; Forest
+gy 2 Grizzly Bears
+gy 0 Shock
+do
+cast Shaman's Trance
+settle
+can Think Twice
+cannot Lightning Bolt
+cannot Forest
+cannot Grizzly Bears
+cannot Shock
+cast Think Twice
+settle
+zone exile Think Twice
+size hand 0 1
+=== Shaman's Trance with a permission about your graveyard (Yawgmoth's Will)
+players 2
+bf 0 Mountain*5; Swamp*5
+hand 0 Shaman's Trance; Yawgmoth's Will
+gy 1 Lightning Bolt; Forest
+do
+cast Shaman's Trance
+settle
+cannot Lightning Bolt
+cast Yawgmoth's Will
+settle
+can Lightning Bolt
+can Forest
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Shaman's Trance: the others can't cast from their own graveyards
+players 2
+bf 0 Mountain*3
+bf 1 Island*3
+hand 0 Shaman's Trance
+gy 1 Think Twice
+do
+cast Shaman's Trance
+settle
+pass
+cannot Think Twice
+=== Underworld Breach gives escape to what lies in another graveyard under Shaman's Trance
+players 2
+bf 0 Mountain*5; Underworld Breach
+hand 0 Shaman's Trance
+gy 0 Forest*4
+gy 1 Lightning Bolt
+do
+cannot Lightning Bolt
+cast Shaman's Trance
+settle
+can Lightning Bolt

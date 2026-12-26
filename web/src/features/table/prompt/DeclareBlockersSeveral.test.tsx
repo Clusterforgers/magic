@@ -46,7 +46,7 @@ describe('a creature that may block several attackers', () => {
     await t.user.click(t.card(t.a))
     await t.user.click(t.card(first))
     await t.user.click(t.card(t.a))
-    expect(t.text()).toBe('1 blocker on 1 attacker.')
+    expect(t.text()).toMatch(/^1 blocker on 1 attacker\. Not blocked yet: [^:]+\.$/)
     // Chosen again, it gives the first attacker back and takes the second.
     await t.user.click(t.card(t.a))
     await t.user.click(t.card(first))

@@ -146,6 +146,7 @@ fn clread21_pick_decider(ctx: &Ctx<'_>, work: &Work<'_>, modal: &Modal<'_>) -> O
     let seats = clread21_deciders(ctx, modal);
     (seats.len() > 1).then(|| {
         ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source: ctx.source,
             options: seats.into_iter().map(ChoiceOption::Player).collect(),
             text: "Choose the player who chooses the mode.".to_owned(),

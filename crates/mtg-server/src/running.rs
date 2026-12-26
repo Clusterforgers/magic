@@ -188,6 +188,8 @@ pub(crate) struct Running {
     told_deciding: Vec<DecidingView>,
     /// The seats whose deck list is public whatever the house rules say: an unchanged precon.
     public_lists: Vec<PlayerId>,
+    /// The answers seats gave for groups of equal triggers (`same.rs`).
+    same: Vec<same::SameAnswer>,
 }
 
 pub(crate) fn count(len: usize) -> u64 {
@@ -211,6 +213,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
 mod manual;
 mod opening;
 mod resting;
+mod same;
 mod team;
 
 #[cfg(test)]
@@ -239,6 +242,7 @@ impl Running {
             deferred: VecDeque::new(),
             clock_kept: false,
             stepped: None,
+            same: Vec::new(),
             told_deciding: Vec::new(),
             public_lists: Vec::new(),
         }
@@ -401,6 +405,7 @@ impl Running {
         // A yield to the ability on top passes at once, whatever the seat holds: the pace shows the choice alone.
         if auto_yields::passes_for(decision, stops, self.engine.state())
             || stack_stops::passes_for(decision, stops, self.engine.state())
+            || self.same_passes(decision)
         {
             return (Verdict::Pass, None);
         }
@@ -433,12 +438,26 @@ impl Running {
             .then_some(Answer::PayMana(mtg_engine::decision::PayChoice::Auto))
     }
 
+    /// Pays for an announced spell or ability at once when it can be paid for in one way only
+    /// ([`mtg_engine::Engine::pays_one_way`]), unless the seat wants to see every payment
+    /// ([`AutoChoices::show_payment`]).
+    fn pays_one_way(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
+        let asked = stops.auto_choices(decision.player).show_payment;
+        (!asked && self.engine.pays_one_way())
+            .then_some(Answer::PayMana(mtg_engine::decision::PayChoice::Auto))
+    }
+
     /// The answer the table gives for `decision` when its seat is out of Full Control, which asks every question: the
     /// engine's when the rules leave one ([`mtg_engine::choose::sole_answer`]), else the payment of nothing
-    /// ([`pays_nothing`](Self::pays_nothing)), else the seat's rule for its own triggers
+    /// ([`pays_nothing`](Self::pays_nothing)) and the payment that can be made in one way only
+    /// ([`pays_one_way`](Self::pays_one_way)), else the seat's rule for its own triggers
     /// ([`auto_skips`]), else the plain answer of a kind the seat
     /// lets the server answer ([`AutoChoices`]).
     fn auto_answer(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
+        // The seat asked for it with the question before it, whatever it plays by hand.
+        if let Some(answer) = self.same_answer(decision) {
+            return Some(answer);
+        }
         let off = stops.full_control(decision.player) == FullControlMode::Off;
         if !off || pace::is_priority(decision) {
             return None;
@@ -446,6 +465,7 @@ impl Running {
         let state = self.engine.state();
         mtg_engine::choose::sole_answer(state, decision)
             .or_else(|| self.pays_nothing(decision))
+            .or_else(|| self.pays_one_way(decision, stops))
             .or_else(|| auto_skips::answer(decision, stops, state))
             .or_else(|| chosen_answer(decision, stops.auto_choices(decision.player)))
     }
@@ -959,6 +979,7 @@ impl Running {
         self.banks.watch(self.engine.state());
         self.watch_times();
         let cut = self.engine.cut_since(&checkpoint);
+        self.forget_same(cut.is_some());
         let from_seq = count(cut.unwrap_or(self.engine.events().len() - events.len()));
         Ok(Step {
             before,

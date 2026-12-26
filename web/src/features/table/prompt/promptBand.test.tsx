@@ -48,7 +48,7 @@ describe('a board choice', () => {
     expect(rule).toMatch(/filter:\s*saturate\(0\.5\)[\s\S]*opacity:\s*0\.4/)
     expect(css).toContain(":is([data-area='opponents'], [data-area='own'], [data-area='hand'])")
     expect(css.replace(/\s+/g, ' ')).toContain(
-      ":not( [data-highlight='legal'], [data-highlight='selected'], :has([data-slot='forecast']) )",
+      ":not( [data-highlight='legal'], [data-highlight='selected'], [data-in-combat], :has([data-slot='forecast']) )",
     )
   })
 

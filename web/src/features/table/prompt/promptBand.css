@@ -93,6 +93,14 @@
   &[data-home='bar'] > [data-slot='prompt-meter'] {
     grid-area: reading;
   }
+  /* For how many equal triggers the answer stands: on the reading's line, which has room for both, at the right. */
+  &[data-home='bar'] > [data-slot='same-answer'] {
+    grid-area: reading;
+    justify-self: end;
+    /* Its press areas reach over the lines beside it. */
+    position: relative;
+    z-index: 1;
+  }
   &[data-home='dock'] > [data-slot='response-clock'],
   &[data-home='bar'] > [data-slot='response-clock'] {
     grid-area: clock;
@@ -304,6 +312,27 @@
   &[data-home='panel'] > [data-slot='prompt-actions'] > button {
     min-height: 2.75rem;
   }
+  /* With a line more, for how many triggers the answer stands, the first line is lower; its press areas keep their height. */
+  &[data-home='bar']:has(> [data-slot='same-answer'])
+    > :is([data-slot='prompt-asker'], [data-slot='bar-stack'], [data-slot='home-stops']) {
+    min-height: 2rem;
+    &:is(button),
+    & button {
+      position: relative;
+      height: 2rem;
+      min-height: 0;
+      &::before {
+        content: '';
+        position: absolute;
+        /* Down over the question, whose words take no press: the bar's edge cuts what stands above. */
+        inset: 1px 0 -0.8125rem;
+      }
+    }
+  }
+  &[data-home='bar']:has(> [data-slot='same-answer']) [data-slot='prompt-text'] {
+    font-size: 0.875rem;
+    line-height: 1.0625rem;
+  }
   /* A yes and a no share the row, or have one each. */
   &[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {
     flex-grow: 1;
@@ -362,6 +391,23 @@
   }
 
   /*
+   * How many of a pile attack takes the line of the other helpers and of the total, so the prompt keeps its height; a
+   * press on another creature brings them back.
+   */
+  &:is([data-home='bar'], [data-home='dock'])
+    > [data-slot='combat-bar']
+    [data-slot='prompt-actions']:has(> [data-slot='attack-share']) {
+    & > button:not([data-answers], [data-slot='attack-split']),
+    & > [data-slot='combat-meter'] {
+      display: none;
+    }
+    & > [data-slot='attack-at'] {
+      flex: 1 1 0;
+      gap: 0.25rem;
+    }
+  }
+
+  /*
    * The dock with a choice of whom to attack needs two lines: what helps to choose, then the answers with the main one
    * at the right end, where the pass button comes next.
    */
@@ -413,6 +459,14 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+}
+
+/* Words too long for two lines of a phone's bar take three smaller ones in nearly the same room. */
+.decision-home[data-home='bar'] [data-slot='prompt-sentence'][data-long] .prompt-sentence-clamp {
+  font-size: 0.8125rem;
+  line-height: 0.9375rem;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 /*
@@ -644,9 +698,10 @@
   button[data-object-id]:not(
     [data-highlight='legal'],
     [data-highlight='selected'],
+    [data-in-combat],
     :has([data-slot='forecast'])
   ) {
-  /* A card in combat (`forecast`) is what a block is about, so it stays lit. */
+  /* A card in combat (`forecast`, or a pile of attackers) is what a block is about, so it stays lit. */
   filter: saturate(0.5);
   & [data-slot='card-face'] > :not(:has([data-name])) {
     opacity: 0.4;

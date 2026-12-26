@@ -13,13 +13,40 @@
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
-                "Pay": {
-                  "cost": [
+                "May": {
+                  "effects": [
                     {
                       "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } }
                     }
-                  ],
-                  "paid": [{ "Draw": { "count": { "Players": "Attacked" } } }]
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [
+                    {
+                      "Draw": {
+                        "count": {
+                          "Players": {
+                            "PlayersWhere": {
+                              "who": "EachPlayer",
+                              "test": {
+                                "CountOf": {
+                                  "subject": {
+                                    "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                                  },
+                                  "selector": [],
+                                  "op": "Gt",
+                                  "right": 0
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]

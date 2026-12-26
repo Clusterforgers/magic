@@ -378,6 +378,12 @@ pub(super) enum Happened {
         nth: u32,
         creatures: u32,
     },
+    /// A creature was tapped to pay the cost of a crew (saddle) ability of `of` (CR 702.122b, 702.171c).
+    Ce6Crews {
+        creature: ObjectId,
+        of: ObjectId,
+        saddle: bool,
+    },
     /// A Mount became saddled, the `nth` time of the turn.
     Saddled {
         object: ObjectId,
@@ -2437,6 +2443,19 @@ fn matching_player_action(
                 .ok()?
                 .then(|| counted(state, vec![Target::Object(mentored)], 1))
         }
+        (
+            TriggerPattern::Ce6Crews { what, saddle },
+            Happened::Ce6Crews {
+                creature,
+                of,
+                saddle: saddled,
+            },
+        ) => {
+            let of = state.object(*of).map(GameObject::reference)?;
+            let creature = state.object(*creature).map(GameObject::reference)?;
+            (saddle == saddled && scope.selects(what, creature).ok()?)
+                .then(|| counted(state, vec![Target::Object(of)], 1))
+        }
         (TriggerPattern::W11cCrime { who }, Happened::W11cCrime { player }) => {
             by(who, player).then(|| counted(state, vec![Target::Player(*player)], 0))
         }
@@ -3724,23 +3743,7 @@ fn object_triggers(
                     continue;
                 }
             }
-            // "Do this only once each turn" triggers each time until it was done; one done this turn would do nothing.
-            if *limit == Some(Limit::OncePerTurnDone)
-                && state.limit_spent(
-                    Limit::OncePerTurnDone,
-                    source,
-                    address.source,
-                    address.ability,
-                )
-            {
-                continue;
-            }
-            if let Some(once @ (Limit::OncePerTurn | Limit::OncePerGame)) = *limit
-                && (state.limit_spent(once, source, address.source, address.ability)
-                    || !used
-                        .limits
-                        .insert((source, address.source, address.ability)))
-            {
+            if ce6_spent(state, *limit, source, address, used) {
                 continue;
             }
             if shot.is_none() {
@@ -3767,7 +3770,15 @@ fn object_triggers(
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
             // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
             if limit.is_none() {
-                for _ in 0..repeats(state, happened, &trigger.cause, controller, source) {
+                let by_the_act = ce6_by_the_act(when, happened, &scope);
+                for _ in 0..repeats(
+                    state,
+                    happened,
+                    &trigger.cause,
+                    controller,
+                    source,
+                    by_the_act,
+                ) {
                     found.push(trigger.clone());
                 }
             }
@@ -3867,6 +3878,48 @@ fn triggered_among(
     }
 }
 
+/// Whether the ability triggered as often as its limit allows; one that triggers only once is marked as it does.
+fn ce6_spent(
+    state: &GameState,
+    limit: Option<Limit>,
+    source: ObjectRef,
+    address: AbilityRef,
+    used: &mut Used,
+) -> bool {
+    let spent = |limit| state.limit_spent(limit, source, address.source, address.ability);
+    match limit {
+        // "Do this only once each turn" triggers each time until it was done; one done this turn would do nothing.
+        Some(Limit::OncePerTurnDone) => spent(Limit::OncePerTurnDone),
+        Some(once @ (Limit::OncePerTurn | Limit::OncePerGame)) => {
+            spent(once)
+                || !used
+                    .limits
+                    .insert((source, address.source, address.ability))
+        }
+        _ => false,
+    }
+}
+
+/// Whether an ability triggers on a sacrifice and on nothing that comes of it: "whenever you sacrifice a creature" is not
+/// caused by the creature dying (the Teysa Karlov and Drivnod rulings on CR 603.2d).
+fn ce6_by_the_act(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> bool {
+    match pattern {
+        TriggerPattern::Sacrificed { .. } => true,
+        TriggerPattern::Batch(inner) | TriggerPattern::AllPlayers(inner) => {
+            ce6_by_the_act(inner, happened, scope)
+        }
+        TriggerPattern::Nth { event: inner, .. }
+        | TriggerPattern::R6701WhileActivating { inner, .. }
+        | TriggerPattern::R109WhileCasting { inner, .. }
+        | TriggerPattern::Caused { inner, .. } => ce6_by_the_act(inner, happened, scope),
+        TriggerPattern::AnyOf(patterns) => patterns
+            .iter()
+            .filter(|inner| matching(inner, happened, scope).is_some())
+            .all(|inner| matches!(inner, TriggerPattern::Sacrificed { .. })),
+        _ => false,
+    }
+}
+
 /// How many additional times a triggered ability of a permanent `controller` controls triggers on `happened`: once for
 /// each rule in force that says so and whose event this is.
 fn repeats(
@@ -3875,10 +3928,14 @@ fn repeats(
     triggered: &Cause,
     controller: PlayerId,
     watcher: ObjectRef,
+    by_the_act: bool,
 ) -> usize {
     triggers_again(state)
         .iter()
         .filter(|again| again.controller == controller)
+        .filter(|again| {
+            !by_the_act || matches!(again.cause, None | Some(TriggerPattern::Sacrificed { .. }))
+        })
         .filter(|again| again_watches(state, again.from.as_ref(), watcher))
         .filter(|again| {
             again.from.as_ref().is_none_or(|from| {

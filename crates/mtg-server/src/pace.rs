@@ -360,7 +360,7 @@ pub(crate) fn fallback(decision: &Decision) -> Option<Answer> {
         DecisionKind::ChooseCosts(options) => Some(Answer::ChooseCosts(if options.can_cancel {
             CostsChoice::Cancel
         } else {
-            CostsChoice::Costs(Vec::new())
+            options.least()
         })),
         DecisionKind::DivideAmount(options) => even_division(options).map(Answer::DivideAmount),
         // A cost that takes any number of creatures for their power (crew) is taken back, as the cast of a spell is:
@@ -1069,6 +1069,7 @@ mod tests {
     fn options(count: usize, can_cancel: bool) -> DecisionKind {
         DecisionKind::ChooseOption(OptionOptions {
             can_cancel,
+            barred: Vec::new(),
             source: ObjectId(1),
             options: (0..count)
                 .map(|n| ChoiceOption::Label(format!("Option {n}")))
@@ -1131,6 +1132,8 @@ mod tests {
                     label: format!("Kicker {index}"),
                 })
                 .collect(),
+            barred: Vec::new(),
+            without: None,
             can_cancel,
             totals: Vec::new(),
         })

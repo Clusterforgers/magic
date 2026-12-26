@@ -260,21 +260,17 @@ describe('the first split', () => {
 describe('the words', () => {
   it('say whose damage is divided and among whom', () => {
     const { text } = renderAssign(options(5, [b1, b2]))
-    expect(text()).toBe(
-      `Divide the 5 combat damage of ${attacker.name} among its blockers: ${nameOf(b1)} and ${nameOf(b2)}.`,
-    )
+    expect(text()).toBe(`Divide the 5 combat damage of ${attacker.name} among its blockers.`)
   })
 
   it('list three blockers with commas', () => {
     const { text } = renderAssign(options(5, [b1, b2, b3]))
-    expect(text()).toBe(
-      `Divide the 5 combat damage of ${attacker.name} among its blockers: ${nameOf(b1)}, ${nameOf(b2)} and ${nameOf(b3)}.`,
-    )
+    expect(text()).toBe(`Divide the 5 combat damage of ${attacker.name} among its blockers.`)
   })
 
   it('say "to its blocker" for one', () => {
     const { text } = renderAssign(options(3, [b1]))
-    expect(text()).toBe(`Assign the 3 combat damage of ${attacker.name} to its blocker: ${nameOf(b1)}.`)
+    expect(text()).toBe(`Assign the 3 combat damage of ${attacker.name} to its blocker.`)
   })
 
   it('give each row its toughness, damage marked and lethal damage', () => {
@@ -308,7 +304,8 @@ describe('the words', () => {
     const { text } = renderAssign(options(4, [b1, b2]), {
       stats: { [b1]: { name: 'Grizzly Bears' }, [b2]: { name: 'Grizzly Bears' } },
     })
-    expect(text()).toContain('Grizzly Bears (1 of 2) and Grizzly Bears (2 of 2)')
+    expect(text()).toBe(`Divide the 4 combat damage of Grizzly Bears among its blockers.`)
+    expect(screen.getByRole('spinbutton', { name: 'Damage to Grizzly Bears (1 of 2)' })).toBeInTheDocument()
     expect(screen.getByRole('spinbutton', { name: 'Damage to Grizzly Bears (2 of 2)' })).toBeInTheDocument()
   })
 
@@ -321,9 +318,7 @@ describe('the words', () => {
 
   it('cope with creatures the table does not know', () => {
     const { text, amounts, rows } = renderAssign({ attacker: 9000, power: 4, blockers: [9001, 9002] })
-    expect(text()).toBe(
-      'Divide the 4 combat damage of the attacker among its blockers: Blocker (1 of 2) and Blocker (2 of 2).',
-    )
+    expect(text()).toBe('Divide the 4 combat damage of the attacker among its blockers.')
     expect(amounts()).toEqual([0, 4])
     expect(rows().map((row) => row.querySelector('[data-slot="damage-facts"]')?.textContent)).toEqual([
       'No toughness',
@@ -748,7 +743,7 @@ describe('an attacker with trample', () => {
     expect(status()).toBe('Assigned 4 of 6. The other 2 goes to Bo. Ready to confirm.')
     expect(container.querySelector('[data-slot="damage-excess"]')).toHaveTextContent('Bo takes the rest: 2.')
     expect(text()).toBe(
-      `Divide the 6 combat damage of ${attacker.name} among its blockers: ${nameOf(b1)} and ${nameOf(b2)}. Damage not given to a blocker goes to Bo, once every blocker has lethal damage.`,
+      `Divide the 6 combat damage of ${attacker.name} among its blockers. Damage not given to a blocker goes to Bo, once every blocker has lethal damage.`,
     )
     await user.click(confirm())
     expect(answer.mock.calls).toEqual([[sharesOf([b1, b2], [2, 2])]])

@@ -425,14 +425,13 @@ bf 0 Forest*5
 hand 0 Hamlet Glutton
 do
 cannot Hamlet Glutton
-=== Hamlet Glutton not bargained with five lands: the cast is taken back
+=== Hamlet Glutton not bargained with five lands: that answer is refused
 players 4
 bf 0 Forest*5; Memnite
 hand 0 Hamlet Glutton
 do
 cast Hamlet Glutton
-costs -
-zone hand 0 Hamlet Glutton
+refuse costs -
 count 0 Memnite 1
 taps 0 0
 === Johann's Stopgap: two less and no other pays

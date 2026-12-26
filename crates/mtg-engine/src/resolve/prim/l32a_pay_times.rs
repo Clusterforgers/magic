@@ -68,6 +68,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::PayAnyTimes {
         who,
         cost,
+        most: limit,
         bind: named,
     } = effect
     else {
@@ -94,7 +95,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 kind: DecisionKind::ChooseNumber(NumberOptions {
                     source: cx.scope.source.id,
                     min: 0,
-                    max: Some(most(cx, player, cost)?),
+                    max: Some(most(cx, player, cost)?.min(limit.unwrap_or(u32::MAX))),
                     except: Vec::new(),
                     text: format!("{}: how many times?", cost_words(cx, cost)?),
                     can_cancel: false,
@@ -107,6 +108,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some((_, Choice::Number(times))) => *times,
         Some((_, other)) => return Err(unexpected(other, player)),
     };
+    if limit.is_some_and(|limit| times > limit) {
+        return Err(ResolveError::Invalid(format!(
+            "the cost may not be paid {times} times"
+        )));
+    }
     if times == 0 {
         return Ok(done(cx, (0, named.as_deref()), Vec::new()));
     }

@@ -760,15 +760,14 @@ fn into_libraries(
         let (cards, tokens): (Vec<&GameObject>, Vec<&GameObject>) =
             group.iter().partition(|object| object.kind().is_card());
         let mut ids: Vec<ObjectId> = cards.iter().map(|object| object.id()).collect();
-        // The other cards of a merged permanent go with it as cards of their own (CR 729.3); on top they go where the
-        // permanent goes, put on the bottom or shuffled in they are among the cards ordered or shuffled.
-        if place != Place::Top {
-            ids.extend(
-                group
-                    .iter()
-                    .flat_map(|object| crate::merged::cards_apart(object)),
-            );
-        }
+        // The other cards of a merged permanent go with it as cards of their own (CR 729.3): they are among the cards
+        // ordered or shuffled.
+        let apart: Vec<ObjectId> = group
+            .iter()
+            .flat_map(|object| crate::merged::cards_apart(object))
+            .collect();
+        let parted = !apart.is_empty();
+        ids.extend(apart);
         let drawn = random && matches!(place, Place::Bottom | Place::Top) && ids.len() > 1;
         if drawn {
             ids = shuffled(state, shuffles, ids);
@@ -803,6 +802,12 @@ fn into_libraries(
             }
         }
         match place {
+            // The cards of a merged permanent arrive together, so the order is set once all of them are there.
+            Place::Top if parted && ids.len() > 1 => events.push(Event::LibraryInserted {
+                player: *owner,
+                cards: ids,
+                below: 0,
+            }),
             Place::Top => {}
             Place::Bottom | Place::Below(_) if ids.is_empty() => {}
             Place::Bottom => events.push(Event::LibraryBottomed {

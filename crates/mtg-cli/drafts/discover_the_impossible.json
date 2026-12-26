@@ -26,10 +26,10 @@
                   "spell": [
                     { "Type": "Instant" },
                     { "Compare": { "stat": "ManaValue", "op": "Le", "to": 2 } }
-                  ]
+                  ],
+                  "otherwise": [{ "Move": { "what": { "Bound": "exiled4" }, "to": "Hand" } }]
                 }
-              },
-              { "Move": { "what": { "Bound": "exiled4" }, "to": "Hand" } }
+              }
             ]
           }
         }

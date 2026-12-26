@@ -14,7 +14,12 @@
             ],
             "effects": [
               { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
-              { "MultiplyCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }
+              {
+                "MultiplyCounters": {
+                  "on": { "Ce6GotCounters": { "counter": "+1/+1" } },
+                  "counter": "+1/+1"
+                }
+              }
             ]
           }
         },

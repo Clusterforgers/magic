@@ -18,16 +18,7 @@
                     "Player"
                   ]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Sum": [
-                      { "Count": [{ "Type": "Creature" }] },
-                      { "Count": [{ "Type": "Planeswalker" }] },
-                      { "Players": "EachPlayer" }
-                    ]
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [

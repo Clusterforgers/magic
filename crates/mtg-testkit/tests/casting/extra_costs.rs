@@ -1,7 +1,7 @@
 //! Goal: the optional costs beyond kicker's mana and the keyword costs with parts other than mana play whole: buyback returns the spell to its owner's hand only as it resolves (not when it is countered or fizzles), entwine chooses every mode and asks none, "as an additional cost, you may" and a kicker with a sacrifice are offered only when the parts can be paid, ask their picks and pay them before the spell is cast, flashback pays life and evoke exiles a card from the hand, what a kicked permanent paid is read by its trigger after a state-based action took the permanent away, every game replays to the same state, and the answers of a player who cannot pay are not offered.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use crate::common::casting::{choose_way, lands, pay, resolve};
+use crate::common::casting::{choose_way, decline_barred, lands, pay, resolve, ways};
 use crate::common::{names, pid};
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{CardsChoice, CostsChoice, ModeChoice, Target};
@@ -126,7 +126,7 @@ fn buyback_returns_the_spell_to_the_hand_only_when_it_resolves(
             assert_eq!(options.optional[0].label, "Buyback {3}");
             kick(&mut driver, if paid { &[0] } else { &[] })?;
         }
-        None => driver.expect_decision(0, "choose-targets")?,
+        None => decline_barred(&mut driver, "Buyback {3}")?,
     }
     let bear = driver.target_named("Bear")?;
     driver.choose_targets(&[bear])?;
@@ -223,6 +223,8 @@ fn entwine_chooses_every_mode_and_asks_none(
         };
         assert_eq!(options.optional[0].label, "Entwine {1}");
         kick(&mut driver, if paid { &[0] } else { &[] })?;
+    } else {
+        decline_barred(&mut driver, "Entwine {1}")?;
     }
     if both {
         // Every mode is chosen: a target for each, in the order they print, and no mode is asked.
@@ -263,7 +265,7 @@ fn surge_table(artifacts: usize, creatures: usize) -> Scenario {
 #[case::declined(2, true, false)]
 #[case::paid_with_a_pick(2, true, true)]
 #[case::the_only_artifact_needs_no_pick(1, true, true)]
-fn an_optional_additional_cost_is_offered_only_when_its_part_can_be_paid(
+fn an_optional_additional_cost_is_open_only_when_its_part_can_be_paid(
     #[case] artifacts: usize,
     #[case] offered: bool,
     #[case] paid: bool,
@@ -282,7 +284,7 @@ fn an_optional_additional_cost_is_offered_only_when_its_part_can_be_paid(
             driver.answer(Answer::ChooseCards(CardsChoice(vec![id])))?;
         }
     } else {
-        driver.expect_decision(0, "choose-targets")?;
+        decline_barred(&mut driver, "Sacrifice an artifact")?;
     }
     let giant = driver.target_named("Giant")?;
     driver.choose_targets(&[giant])?;
@@ -365,7 +367,7 @@ fn a_kicker_that_sacrifices_a_creature_asks_which_and_pays_it_before_the_cast(
 }
 
 #[test]
-fn the_kicker_that_sacrifices_is_not_offered_to_a_player_with_no_creature_to_give()
+fn the_kicker_that_sacrifices_is_barred_for_a_player_with_no_creature_to_give()
 -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
         Scenario::new(2)
@@ -374,6 +376,7 @@ fn the_kicker_that_sacrifices_is_not_offered_to_a_player_with_no_creature_to_giv
             .battlefield(1, [ready(free_creature("Ogre", 5, 5))]),
     )?;
     driver.begin_cast("Vicious Offering")?;
+    decline_barred(&mut driver, "Kicker Sacrifice a creature")?;
     driver.expect_decision(0, "choose-targets")?;
     Ok(())
 }
@@ -491,11 +494,12 @@ fn evoke_exiles_a_card_from_the_hand_and_the_permanent_is_sacrificed(
 }
 
 #[test]
-fn evoke_with_a_card_to_exile_is_not_offered_when_the_hand_has_no_other_green_card()
+fn evoke_with_a_card_to_exile_is_no_answer_when_the_hand_has_no_other_green_card()
 -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(endurance_table(&["Lightning Bolt"]))?;
     driver.begin_cast("Endurance")?;
-    // Only the mana cost: no question about the way.
+    assert_eq!(ways(&driver)?.len(), 1);
+    choose_way(&mut driver, "Cast for")?;
     assert_eq!(driver.pay_options()?.cost.mana_value(), 3);
     Ok(())
 }

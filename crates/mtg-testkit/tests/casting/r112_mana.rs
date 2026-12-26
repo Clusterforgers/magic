@@ -214,7 +214,8 @@ fn r112_security_rhox_mana_cost_takes_any_mana(
     }
     let mut driver = Driver::from_scenario(scenario)?;
     driver.begin_cast("Security Rhox")?;
-    // Only the mana cost is payable, so no way is asked.
+    // Only the mana cost is payable.
+    driver.take_what_is_open()?;
     pay_auto(&mut driver)?;
     assert_eq!(driver.state().zone(Zone::Stack).len(), 1);
     Ok(())

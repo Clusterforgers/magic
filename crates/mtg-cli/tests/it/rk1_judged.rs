@@ -328,10 +328,11 @@ fn plumb_the_forbidden_is_copied_for_each_creature_sacrificed(
             DecisionKind::ChooseNumber(options) => {
                 Answer::ChooseNumber(NumberChoice::Number(options.max.unwrap_or(0)))
             }
+            // Without a creature the cost is shown, and cannot be chosen.
             DecisionKind::ChooseCosts(options) => {
-                let mut options = options.clone();
-                options.can_cancel = false;
-                panic!("{options:?}")
+                assert_eq!((sacrificed, options.optional.len()), (0, 0));
+                assert_eq!(options.barred.len(), 1);
+                Answer::ChooseCosts(options.least())
             }
             _ => eager(&driver),
         };

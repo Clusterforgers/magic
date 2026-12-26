@@ -157,7 +157,7 @@ for (const { width, height } of SIZES) {
       await expect(chooser.getByRole('menuitem', { name: 'Activate Plainscycling 2' })).toBeVisible()
     })
 
-    test('a card with only its cycling to offer returns from the board; a click still cycles it', async ({
+    test('a card with only its cycling to offer returns from the board; a click shows the cycling beside the cast', async ({
       page,
     }) => {
       await open(page, `${DEV_WEB_URL}/dev/table?seats=2&prompt=priority-cycling-only`)
@@ -171,8 +171,11 @@ for (const { width, height } of SIZES) {
       await expect(page.locator(FACE)).toHaveCount(0)
       await expect(page.locator('[data-slot="ability-chooser"]')).toHaveCount(0)
       await expect(page.locator('[data-decision]')).not.toHaveCount(0)
-      // The click's own offer is untouched: the one play there is, the Plainscycling, is taken.
+      // The click shows both: the Plainscycling to press, and the cast with what it lacks.
       await angel.click()
+      const chooser = page.locator('[data-slot="ability-chooser"]')
+      await expect(chooser).toContainText('Cast Angel of the Ruins')
+      await chooser.getByRole('menuitem', { name: /Plainscycling/ }).click()
       await expect(page.locator('[data-decision]')).toHaveCount(0)
     })
 

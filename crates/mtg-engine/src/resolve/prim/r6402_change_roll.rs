@@ -191,6 +191,7 @@ pub(crate) fn r6402_change_in(
                 return Ok(Err(Run::Ask(Decision {
                     player,
                     kind: DecisionKind::ChooseOption(OptionOptions {
+                        barred: Vec::new(),
                         source: changer.source.id,
                         options,
                         text: format!(
@@ -298,6 +299,7 @@ fn r113_exchange(
                 return Ok(Err(Run::Ask(Decision {
                     player,
                     kind: DecisionKind::ChooseOption(OptionOptions {
+                        barred: Vec::new(),
                         source: exchanger.source.id,
                         options: r113_options(&changed.results, &stored, &offers),
                         text: "You may exchange one result with a stored number".to_owned(),

@@ -201,7 +201,7 @@ impl Ledger {
 #[case::teams_apart_second_player(TeamMode::Teams, vec![0, 1, 0, 1], &[2], 1, false)]
 #[case::teams_apart_first_player(TeamMode::Teams, vec![0, 1, 0, 1], &[0], 1, false)]
 #[case::teams_side_by_side(TeamMode::Teams, vec![0, 0, 1, 1], &[1], 1, false)]
-#[case::teams_side_by_side_a_creature_back_at_a_turn_boundary(TeamMode::Teams, vec![0, 0, 1, 1], &[1], 183, true)]
+#[case::teams_side_by_side_a_creature_back_at_a_turn_boundary(TeamMode::Teams, vec![0, 0, 1, 1], &[1], 26, true)]
 #[case::teams_three_v_three(TeamMode::Teams, vec![0, 1, 0, 1, 0, 1], &[2, 4], 1, false)]
 #[case::giant_first_head(TeamMode::TwoHeadedGiant, vec![0, 0, 1, 1], &[0], 1, false)]
 #[case::giant_second_head(TeamMode::TwoHeadedGiant, vec![0, 0, 1, 1], &[1], 1, false)]

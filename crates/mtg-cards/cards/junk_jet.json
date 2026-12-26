@@ -26,7 +26,9 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Stat": { "of": "Attached", "stat": "Power" } },
+                        "power": {
+                          "Ce6Doubling": { "Stat": { "of": "Attached", "stat": "Power" } }
+                        },
                         "toughness": 0
                       }
                     }

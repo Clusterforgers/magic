@@ -13,15 +13,8 @@
             "effects": [
               { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "double strike" } } },
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "R119PutThisWay": { "Other": "double strike" } },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Goad": { "what": { "Target": 0 } } }]
+                "Goad": {
+                  "what": { "Ce6GotCounters": { "counter": { "Other": "double strike" } } }
                 }
               }
             ]

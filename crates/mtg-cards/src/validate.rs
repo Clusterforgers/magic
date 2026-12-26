@@ -472,6 +472,9 @@ struct Walker<'a> {
     path: Vec<String>,
     scope: Scope,
     has_kicker: bool,
+    /// The card may be cast for a cost of its own named `Alternative`: what `CastWith` that way asks for. A `FreeCast`
+    /// with a cost is another way.
+    czh_has_alternative: bool,
     /// The effects under the walk are those of a trigger on the source leaving the battlefield: nothing is attached by then.
     mp5_left: bool,
     /// The card has a Devour keyword: what `Amount::Devoured` reads.
@@ -567,6 +570,7 @@ impl<'a> Walker<'a> {
             path: Vec::new(),
             scope: Scope::default(),
             has_kicker: false,
+            czh_has_alternative: false,
             mp5_left: false,
             w7e_has_devour: false,
             kickers: Vec::new(),
@@ -795,6 +799,9 @@ impl<'a> Walker<'a> {
             self.at("of", |w| w.reference(of, Kind::Object));
             self.at("by", |w| w.reference(by, Kind::Object));
         }
+        if matches!(r, Ref::Ce6GotCounters { .. }) {
+            self.uses("Ref", "Ce6GotCounters");
+        }
         if let Ref::R111LastDamagedYou(by) = r {
             self.uses("Ref", "R111LastDamagedYou");
             self.at("R111LastDamagedYou", |w| w.selector(by));
@@ -814,6 +821,7 @@ impl<'a> Walker<'a> {
             | Ref::Chosen
             | Ref::Promised
             | Ref::Attacked
+            | Ref::Ce6Attacking
             | Ref::AttackedThisTurn
             | Ref::R6601HighestRollers
             | Ref::MostLife
@@ -832,6 +840,7 @@ impl<'a> Walker<'a> {
             | Ref::Attached
             | Ref::Granter
             | Ref::Convoked
+            | Ref::Ce6GotCounters { .. }
             | Ref::CleMaker
             | Ref::R111Object(_)
             | Ref::R6072Source { .. } => {
@@ -991,6 +1000,21 @@ impl<'a> Walker<'a> {
         }
     }
 
+    /// The atoms over a creature's blocks of this combat and over who played a permanent.
+    fn ce6_pred(&mut self, pred: &Pred) {
+        match pred {
+            Pred::Ce6BlockedThisCombatBy(who) => {
+                self.uses("Pred", "Ce6BlockedThisCombatBy");
+                self.reference(who, Kind::Object);
+            }
+            Pred::Ce6PlayedBy(who) => {
+                self.uses("Pred", "Ce6PlayedBy");
+                self.reference(who, Kind::Player);
+            }
+            _ => {}
+        }
+    }
+
     /// The atoms over how a spell was cast, library position, combat, targeting, a greatest characteristic and suspend.
     fn fe1a_pred(&mut self, pred: &Pred) {
         match pred {
@@ -1023,6 +1047,7 @@ impl<'a> Walker<'a> {
                 self.uses("Pred", "BlockedThisTurnBy");
                 self.reference(who, Kind::Object);
             }
+            Pred::Ce6BlockedThisCombatBy(_) | Pred::Ce6PlayedBy(_) => self.ce6_pred(pred),
             Pred::CastBefore(who) => {
                 self.uses("Pred", "CastBefore");
                 self.reference(who, Kind::Object);
@@ -1284,6 +1309,8 @@ impl<'a> Walker<'a> {
             | Pred::TopCreatureOfGraveyard
             | Pred::BlockedBy(_)
             | Pred::BlockedThisTurnBy(_)
+            | Pred::Ce6BlockedThisCombatBy(_)
+            | Pred::Ce6PlayedBy(_)
             | Pred::CastBefore(_)
             | Pred::BandedWith(_)
             | Pred::Blocks(_)
@@ -1796,6 +1823,14 @@ impl<'a> Walker<'a> {
                 self.uses("Amount", "R117GreatestOf");
                 self.at("of", |w| w.reference(of, Kind::Object));
             }
+            Amount::Ce6Doubling(inner) => {
+                self.uses("Amount", "Ce6Doubling");
+                self.at("inner", |w| w.amount(inner));
+            }
+            Amount::Ce6DealtThisWayTo(to) => {
+                self.uses("Amount", "Ce6DealtThisWayTo");
+                self.at("to", |w| w.reference(to, Kind::Either));
+            }
             Amount::CountedAsCast(inner) => {
                 self.uses("Amount", "CountedAsCast");
                 self.at("inner", |w| w.amount(inner));
@@ -2151,7 +2186,14 @@ impl<'a> Walker<'a> {
             Condition::Kicked | Condition::KickedWith(_) | Condition::AdditionalCostPaid => {
                 self.paid_condition(condition);
             }
-            Condition::CastWith(_) => self.uses("Condition", "CastWith"),
+            Condition::CastWith(way) => {
+                self.uses("Condition", "CastWith");
+                if *way == CastWay::Alternative && !self.czh_has_alternative {
+                    self.problem(
+                        "`CastWith` `Alternative` needs an `AltCast` of that way on the card",
+                    );
+                }
+            }
             Condition::R7018WouldDestroy { spell, what } => {
                 self.uses("Condition", "R7018WouldDestroy");
                 self.at("spell", |w| w.reference(spell, Kind::Object));
@@ -3868,6 +3910,7 @@ impl<'a> Walker<'a> {
             | TriggerPattern::BecomesRenowned { what }
             | TriggerPattern::Exploits { what }
             | TriggerPattern::BecomesCrewed { what }
+            | TriggerPattern::Ce6Crews { what, .. }
             | TriggerPattern::BecomesSaddled { what }
             | TriggerPattern::Exerted { what }
             | TriggerPattern::BecomesLevel { what, .. }
@@ -4081,6 +4124,7 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::BecomesRenowned { .. }
                 | TriggerPattern::Exploits { .. }
                 | TriggerPattern::BecomesCrewed { .. }
+                | TriggerPattern::Ce6Crews { .. }
                 | TriggerPattern::BecomesSaddled { .. }
                 | TriggerPattern::Exerted { .. }
                 | TriggerPattern::BecomesLevel { .. }
@@ -4684,6 +4728,7 @@ impl Walker<'_> {
             | Ref::Chosen
             | Ref::Promised
             | Ref::Attacked
+            | Ref::Ce6Attacking
             | Ref::AttackedThisTurn
             | Ref::R6601HighestRollers
             | Ref::MostLife
@@ -4717,6 +4762,7 @@ impl Walker<'_> {
             | Ref::Granter
             | Ref::Paid
             | Ref::Convoked
+            | Ref::Ce6GotCounters { .. }
             | Ref::Arrived { .. }
             | Ref::Departed(_)
             | Ref::SourceOf(_)
@@ -7000,7 +7046,15 @@ impl Walker<'_> {
                     w.at("as", |w| w.bind(name, Kind::Player));
                 }
             }
-            Effect::PayAnyTimes { who, cost, bind } => {
+            Effect::PayAnyTimes {
+                who,
+                cost,
+                most,
+                bind,
+            } => {
+                if *most == Some(0) {
+                    w.at("most", |w| w.problem("a cost paid up to no times is not paid"));
+                }
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("cost", |w| w.c6_eg_paid_cost(cost, who));
                 if let Some(bind) = bind {
@@ -8132,6 +8186,7 @@ impl Walker<'_> {
             | GameRule::ControlSearches(_)
             | GameRule::ExileFound(_)
             | GameRule::NoLegendRule(_)
+            | GameRule::Ce6OthersGraveyardsAsOwn(_)
             | GameRule::NoLegendRuleFor(_)
             | GameRule::AbilitiesAsThoughHaste(_)
             | GameRule::Clread13LoyaltyAnyTimeOf(_)
@@ -8192,6 +8247,7 @@ impl Walker<'_> {
                 self.scope = saved;
             }
             GameRule::NoLegendRule(who)
+            | GameRule::Ce6OthersGraveyardsAsOwn(who)
             | GameRule::ControlSearches(who)
             | GameRule::ExileFound(who) => self.at(tag, |w| w.reference(who, Kind::Player)),
             GameRule::NoLegendRuleFor(what)
@@ -9693,6 +9749,15 @@ fn walk<'a>(card: &Card, tokens: &'a BTreeSet<String>) -> Walker<'a> {
     walker.has_kicker = card
         .abilities()
         .any(|(_, a)| matches!(a, Ability::Keyword(k) if k.is_kicker()));
+    walker.czh_has_alternative = card.abilities().any(|(_, a)| {
+        matches!(
+            a,
+            Ability::AltCast {
+                way: CastWay::Alternative,
+                ..
+            }
+        )
+    });
     walker.kickers = card
         .abilities()
         .filter_map(|(_, a)| match a {
@@ -11567,6 +11632,10 @@ mod tests {
     #[case::divided_without_division(
         r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":"Divided"}}]}}"#,
         "`Divided` needs a target specification with `divide`"
+    )]
+    #[case::czh_a_cost_paid_the_card_does_not_offer(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CastWith":"Alternative"},"then":[{"Draw":{}}]}}]}}"#,
+        "needs an `AltCast` of that way"
     )]
     #[case::kicked_without_kicker(
         r#"{"Spell":{"effects":[{"If":{"condition":"Kicked","then":[{"Draw":{}}]}}]}}"#,

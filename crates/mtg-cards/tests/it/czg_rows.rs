@@ -115,7 +115,7 @@ fn pieces(way: &str) -> Vec<String> {
             last.push_str(before);
         }
         // What the text has said before has no words here.
-        if !hole.ends_with(" known") {
+        if !hole.ends_with(" known") && !hole.ends_with(" said") && !hole.contains(" done ") {
             pieces.push(String::new());
         }
         rest = behind;
@@ -202,7 +202,7 @@ fn rows(table: &str) -> Vec<(usize, Vec<String>)> {
         if !line.starts_with(' ') {
             rows.push((at + 1, Vec::new()));
         } else if let Some((_, ways)) = rows.last_mut()
-            && !line.trim().starts_with(['@', '='])
+            && !line.trim().starts_with(['@', '=', '?'])
         {
             ways.extend(choices(line.trim()));
         }

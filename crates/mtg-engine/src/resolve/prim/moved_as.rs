@@ -6,9 +6,7 @@ use mtg_core::ids::ObjectId;
 use crate::choose::Target;
 use crate::events::Event;
 use crate::object::ObjectRef;
-use crate::resolve::{Cx, LET, Next, Run};
-
-const MOVED: &str = "~moved";
+use crate::resolve::{Cx, LET, MOVED, Next, Run};
 
 /// The entry that keeps how many objects the step named `name` moved, for `Amount::Bound("<name>~moved")`.
 pub(super) fn count_entry(name: &str, moved: usize) -> (String, Vec<Target>) {

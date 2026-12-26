@@ -1,7 +1,7 @@
 //! The detail of an announcement taken back (`AnnouncementRewound.why`, `docs/engine.md`, Refusals), read off the step
 //! that could not be met.
 
-use super::{Ctx, What, Work, total, x};
+use super::{Ctx, Work, total, x};
 use crate::choose::Choices;
 use crate::decision::{Unplayable, Why};
 
@@ -57,16 +57,5 @@ fn short(ctx: &Ctx<'_>, mut choices: Choices) -> Option<Why> {
     if total::affordable(ctx, &total) {
         return None;
     }
-    let cost = total.mana.clone()?;
-    let pool = ctx.state.player(ctx.player)?.mana();
-    // The commander tax is in the total unless it is paid in life (CR 903.8).
-    let tax = match ctx.what {
-        What::Spell(spell)
-            if crate::r5500_tax_life::r5500_tax_life(ctx.state, *spell).is_none() =>
-        {
-            crate::commanders::tax_for(ctx.state, *spell)
-        }
-        _ => 0,
-    };
-    Some(crate::why::mana(cost, pool, &total.sources, tax))
+    super::barred::why_mana(ctx, &total)
 }

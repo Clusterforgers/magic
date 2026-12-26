@@ -21,10 +21,10 @@ const WORDING: (&str, &str) = (
     include_str!("../../../mtg-cli/drafts/fixtures/sauron_dino_devotee.json"),
 );
 
-/// A Forge draft that leaves out a clause ("can block creatures with shadow"), so it is no candidate.
+/// A Forge draft that leaves out a clause ("Return up to X cards from among cards exiled with this artifact"), so it is no candidate.
 const DROPS: (&str, &str) = (
-    include_str!("../../../mtg-cli/drafts/aether_web.json"),
-    include_str!("../../../mtg-cli/drafts/fixtures/aether_web.json"),
+    include_str!("../../../mtg-cli/drafts/bag_of_devouring.json"),
+    include_str!("../../../mtg-cli/drafts/fixtures/bag_of_devouring.json"),
 );
 
 /// Imports the card records and stores each draft as its card's pending draft marked `differs`; returns their keys.

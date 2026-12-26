@@ -1,0 +1,84 @@
+{
+  "oracle_id": "a0e85762-e433-4a23-bbee-69daeebb5898",
+  "name": "Plargg, Dean of Chaos // Augusta, Dean of Order",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Plargg, Dean of Chaos",
+      "oracle_fingerprint": "6f601ae816121b0a42960c6e1782bca7",
+      "abilities": [
+        { "Activated": { "cost": ["Tap", { "Discard": {} }], "effects": [{ "Draw": {} }] } },
+        {
+          "Activated": {
+            "cost": [{ "Mana": "{4}{R}" }, "Tap"],
+            "effects": [
+              {
+                "RevealUntil": {
+                  "filter": [
+                    { "Not": { "Supertype": "Legendary" } },
+                    { "Not": { "Type": "Land" } },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
+                  ],
+                  "as": "found",
+                  "revealed_as": "revealed"
+                }
+              },
+              { "CastFromZone": { "what": { "Bound": "found" }, "free": true } },
+              {
+                "Move": {
+                  "what": { "Bound": "revealed" },
+                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Augusta, Dean of Order",
+      "oracle_fingerprint": "3348574112d5dd56be4d5dd259a14daa",
+      "abilities": [
+        {
+          "Static": {
+            "affected": {
+              "Each": [{ "Type": "Creature" }, "Tapped", "Other", { "ControlledBy": "You" }]
+            },
+            "mods": [{ "ModifyPT": { "power": 1, "toughness": 0 } }]
+          }
+        },
+        {
+          "Static": {
+            "affected": {
+              "Each": [{ "Type": "Creature" }, "Untapped", "Other", { "ControlledBy": "You" }]
+            },
+            "mods": [{ "ModifyPT": { "power": 0, "toughness": 1 } }]
+          }
+        },
+        {
+          "Triggered": {
+            "when": {
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+            },
+            "effects": [
+              {
+                "Untap": { "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+              },
+              {
+                "Choose": {
+                  "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "count": {
+                    "min": 0,
+                    "max": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                  },
+                  "as": "to_tap"
+                }
+              },
+              { "Tap": { "what": { "Bound": "to_tap" } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

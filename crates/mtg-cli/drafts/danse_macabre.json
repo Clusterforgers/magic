@@ -42,7 +42,18 @@
                         {
                           "Choose": {
                             "from": {
-                              "Arrived": { "of": { "Bound": "sacrificed" }, "zone": "Graveyard" }
+                              "Each": [
+                                { "Type": "Creature" },
+                                {
+                                  "Is": {
+                                    "Arrived": {
+                                      "of": { "Bound": "sacrificed" },
+                                      "zone": "Graveyard"
+                                    }
+                                  }
+                                },
+                                { "In": "Graveyard" }
+                              ]
                             },
                             "as": "card"
                           }
@@ -61,7 +72,18 @@
                         {
                           "Choose": {
                             "from": {
-                              "Arrived": { "of": { "Bound": "sacrificed" }, "zone": "Graveyard" }
+                              "Each": [
+                                { "Type": "Creature" },
+                                {
+                                  "Is": {
+                                    "Arrived": {
+                                      "of": { "Bound": "sacrificed" },
+                                      "zone": "Graveyard"
+                                    }
+                                  }
+                                },
+                                { "In": "Graveyard" }
+                              ]
                             },
                             "count": { "min": 0, "max": 2 },
                             "as": "cards"

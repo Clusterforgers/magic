@@ -95,7 +95,7 @@ function expectScreenToMatch(container: HTMLElement, state: PlayState, step: str
   else {
     // A round of passes is one line, and a seat receiving priority none: the count is that of the folded log.
     const seats = view.players.filter((each) => each.lost === null).map((each) => each.seat)
-    const folded = foldLog(state.log, { seat: String, card: String }, { seats })
+    const folded = foldLog(state.log, { seat: String, card: String }, { seats, viewer })
     expect(log.querySelectorAll('li'), `${step}: log`).toHaveLength(folded.length)
   }
   // The opening-hand decision floats in the centre overlay, out of the strip's decision line.

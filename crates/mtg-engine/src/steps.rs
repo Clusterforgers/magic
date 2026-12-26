@@ -229,7 +229,10 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
                 && !asleep.contains(*id)
                 && (controller_of(state, **id).is_some_and(|c| actives.contains(&c))
                     || during.contains(*id))
-                && !crate::characteristics::doesnt_untap(state, **id)
+                // It is held during its controller's untap step and not during another player's (the Seedborn Muse and
+                // Prophet of Kruphix rulings).
+                && !(controller_of(state, **id).is_some_and(|c| actives.contains(&c))
+                    && crate::characteristics::doesnt_untap(state, **id))
                 && crate::r112_untap_type::r112_allows(state, **id, &actives)
                 && state
                     .object(**id)

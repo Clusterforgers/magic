@@ -14,63 +14,47 @@
                 "Choose": {
                   "who": "EachPlayer",
                   "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Artifact" }] },
-                  "as": "card2"
+                  "as": "artifact"
                 }
               },
               {
                 "Choose": {
                   "who": "EachPlayer",
                   "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Creature" }] },
-                  "as": "card3"
+                  "as": "creature"
                 }
               },
               {
                 "Choose": {
                   "who": "EachPlayer",
                   "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Enchantment" }] },
-                  "as": "card4"
+                  "as": "enchantment"
                 }
               },
               {
                 "Choose": {
                   "who": "EachPlayer",
                   "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Land" }] },
-                  "as": "card5"
+                  "as": "land"
                 }
               },
-              {
-                "Bind": {
-                  "what": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          { "Is": { "Bound": "card2" } },
-                          { "Is": { "Bound": "card3" } },
-                          { "Is": { "Bound": "card4" } },
-                          { "Is": { "Bound": "card5" } }
-                        ]
-                      },
-                      {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
-                      }
-                    ]
-                  },
-                  "as": "picks"
-                }
-              },
-              { "Reveal": { "what": { "Bound": "picks" } } },
               {
                 "Sacrifice": {
                   "who": "EachPlayer",
-                  "filter": [{ "Not": { "Is": { "Bound": "picks" } } }],
-                  "count": { "Count": [{ "Not": { "Is": { "Bound": "picks" } } }] }
+                  "filter": [
+                    { "Not": { "Is": { "Bound": "artifact" } } },
+                    { "Not": { "Is": { "Bound": "creature" } } },
+                    { "Not": { "Is": { "Bound": "enchantment" } } },
+                    { "Not": { "Is": { "Bound": "land" } } }
+                  ],
+                  "count": {
+                    "Count": [
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } },
+                      { "Not": { "Is": { "Bound": "enchantment" } } },
+                      { "Not": { "Is": { "Bound": "land" } } }
+                    ]
+                  }
                 }
               }
             ]

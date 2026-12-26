@@ -102,7 +102,7 @@ fn equip_options_line(#[case] abilities: &[String], #[case] line: &str, #[case] 
 #[case::two_ways_with_a_limit(&[equip(r#""{2}""#, ONCE), equip(r#""{B}""#, ONCE)])]
 #[case::reduction_by_one_not_the_count(&[equip(LESS, "").replace("\"Other\"", "\"Tapped\"")])]
 #[case::colors_of_the_equipment(&[equip(&COLORS.replace(r#"{"Target":0}"#, r#""This""#), "")])]
-#[case::power_of_its_target(&[equip(&COLORS.replace("Colors", "Power"), "")])]
+#[case::toughness_of_its_target(&[equip(&COLORS.replace("Colors", "Toughness"), "")])]
 #[case::colors_of_its_target_cost_more(&[equip(&COLORS.replace("Reduce", "Increase"), "")])]
 fn equip_options_not_a_line(#[case] abilities: &[String]) {
     assert_eq!(equip_text(abilities), None);

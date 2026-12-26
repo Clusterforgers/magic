@@ -154,6 +154,14 @@ async fn join_and_ready(handle: &GameHandle) -> Vec<Client> {
 
 /// Seat 0 casts its Bolt at the Victim; the Victim dies and whatever it set off is put on the stack.
 async fn burn_the_victim(handle: &GameHandle, clients: &mut [Client], victim: ObjectId) {
+    // The one Mountain is the one way to pay, which is not asked otherwise.
+    let choices = AutoChoices {
+        show_payment: true,
+        ..AutoChoices::default()
+    };
+    clients[0]
+        .say(handle, ClientMessage::AutoChoices { choices })
+        .await;
     let (id, decision, _) = decision_of(&mut clients[0]).await;
     let DecisionKind::Priority(options) = &decision.kind else {
         panic!("seat 0 holds priority");

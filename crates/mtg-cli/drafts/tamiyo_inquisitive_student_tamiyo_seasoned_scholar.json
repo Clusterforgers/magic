@@ -21,16 +21,11 @@
           "Triggered": {
             "when": { "Nth": { "event": { "Drew": { "who": "You" } }, "nth": 3 } },
             "effects": [
-              { "Exile": { "what": "This", "as": "tamiyo" } },
+              { "Exile": { "what": "This", "as": "exiled" } },
               {
                 "Move": {
-                  "what": { "Bound": "tamiyo" },
-                  "to": {
-                    "Battlefield": {
-                      "under": { "OwnerOf": { "Bound": "tamiyo" } },
-                      "transformed": true
-                    }
-                  }
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "transformed": true } }
                 }
               }
             ]
@@ -82,13 +77,15 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
+              { "Move": { "what": { "Target": 0 }, "to": "Hand", "as": "moved" } },
               {
                 "If": {
                   "condition": {
-                    "Matches": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Color": "Green" }, { "In": "Hand" }]
+                    "CountOf": {
+                      "subject": { "Bound": "moved" },
+                      "selector": [{ "Color": "Green" }],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]

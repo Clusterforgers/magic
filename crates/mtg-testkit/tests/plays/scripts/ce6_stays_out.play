@@ -1,0 +1,71 @@
+=== 303.4g: a copied Aura with nothing to enchant goes to the graveyard without entering
+players 2
+bf 0 Island*3; Goldenhide Ox; Anti-Magic Aura !a0.3
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+cards Anti-Magic Aura
+settle
+zone gy 0 Estrid's Invocation
+stack 0
+count 0 Anti-Magic Aura 1
+noevent Entered
+=== 303.4g under Rest in Peace: it is exiled instead
+players 2
+bf 0 Island*3; Goldenhide Ox; Anti-Magic Aura !a0.3
+bf 1 Rest in Peace
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+cards Anti-Magic Aura
+settle
+zone exile Estrid's Invocation
+size gy 0 0
+=== 303.4f: with another creature the copied Aura enters on it
+players 2
+bf 0 Island*3; Goldenhide Ox; Anti-Magic Aura !a0.3; Grizzly Bears
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+cards Anti-Magic Aura
+settle
+count 0 Anti-Magic Aura 2
+size gy 0 0
+=== 608.3e: Clone as a land under Worms of the Earth can't enter
+players 3
+bf 0 Island*7
+bf 1 Dryad Arbor
+bf 2 Worms of the Earth
+hand 0 Clone; Divination
+do
+cast Clone
+settle
+cards Dryad Arbor
+settle
+zone gy 0 Clone
+can Divination
+count 0 Dryad Arbor 0
+=== Clone as another creature enters under Worms of the Earth
+players 3
+bf 0 Island*4
+bf 1 Grizzly Bears
+bf 2 Worms of the Earth
+hand 0 Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== a token that would be a land is not created under Worms of the Earth
+players 3
+bf 0 Island*3; Dryad Arbor
+bf 2 Worms of the Earth
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Dryad Arbor
+settle
+count 0 Dryad Arbor 1

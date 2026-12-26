@@ -1,0 +1,95 @@
+=== 506.4: a player whose attacker is gone is not being attacked (Nemesis Phoenix)
+players 4
+bf 0 Grizzly Bears*2; Mountain*6
+bf 1 Swamp*2
+gy 0 Nemesis Phoenix
+hand 1 Doom Blade
+do
+until Att
+attack Grizzly Bears>1; Grizzly Bears>2
+can gy:Nemesis Phoenix
+pass
+cast Doom Blade > Grizzly Bears~1
+resolve
+cannot gy:Nemesis Phoenix
+=== Nemesis Phoenix joins while two players are attacked
+players 4
+bf 0 Grizzly Bears*2; Mountain*6
+gy 0 Nemesis Phoenix
+do
+until Att
+attack Grizzly Bears>1; Grizzly Bears>2
+act gy:Nemesis Phoenix
+settle
+count 0 Nemesis Phoenix 1
+=== Apothecary White: the players attacked as the trigger resolves
+players 4
+bf 0 Apothecary White; Grizzly Bears
+bf 1 Swamp*2
+hand 1 Doom Blade
+do
+until Att
+attack Apothecary White>1; Grizzly Bears>2
+pass
+cast Doom Blade > Grizzly Bears
+settle
+count 0 Food 1
+=== Apothecary White: one Food for each player, however many creatures attack each
+players 4
+bf 0 Apothecary White; Grizzly Bears*3
+do
+until Att
+attack Apothecary White>1; Grizzly Bears>1; Grizzly Bears>2; Grizzly Bears>3
+settle
+count 0 Food 3
+=== Amber Gristle O'Maul with all attackers gone draws nothing
+players 2
+bf 0 Amber Gristle O'Maul
+bf 1 Swamp*2
+hand 0 Forest*2
+hand 1 Doom Blade
+do
+until Att
+attack Amber Gristle O'Maul>1
+pass
+cast Doom Blade > Amber Gristle O'Maul
+resolve
+resolve
+y
+settle
+size hand 0 0
+=== Astral Confrontation: the opponents you're attacking, not those another player attacks
+players 4
+bf 0 Grizzly Bears*2
+bf 1 Plains*3; Craw Wurm
+bf 2 Plains*5
+hand 1 Astral Confrontation
+hand 2 Astral Confrontation
+do
+until Att
+attack Grizzly Bears>2; Grizzly Bears>3
+pass
+cannot hand:Astral Confrontation@1
+pass
+can hand:Astral Confrontation@2
+=== Astral Confrontation costs {1} less for each opponent you attack
+players 4
+bf 0 Grizzly Bears*2; Plains*3
+bf 1 Craw Wurm
+hand 0 Astral Confrontation
+do
+cannot hand:Astral Confrontation
+until Att
+attack Grizzly Bears>2; Grizzly Bears>3
+cast Astral Confrontation > Craw Wurm
+settle
+zone exile Craw Wurm
+=== an attacked planeswalker is no player being attacked
+players 4
+bf 0 Apothecary White; Grizzly Bears
+bf 2 Jace Beleren
+do
+until Att
+attack Apothecary White>1; Grizzly Bears>Jace Beleren
+settle
+count 0 Food 1

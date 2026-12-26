@@ -116,7 +116,7 @@ describe('what an answer is called', () => {
 
 describe('how many modes', () => {
   it.each([
-    [1, 1, 'one mode'],
+    [1, 1, 'one'],
     [2, 2, 'two modes'],
     [0, 2, 'up to two modes'],
     [1, 3, '1 to three modes'],
@@ -126,7 +126,7 @@ describe('how many modes', () => {
   })
 
   it.each([
-    [{ min: 1, max: 1, repeat: false, chosen: 0 }, 'Charm: choose one mode.'],
+    [{ min: 1, max: 1, repeat: false, chosen: 0 }, 'Charm: choose one.'],
     [{ min: 2, max: 2, repeat: false, chosen: 0 }, 'Charm: choose two modes.'],
     [{ min: 0, max: 2, repeat: false, chosen: 0 }, 'Charm: choose up to two modes, or none.'],
     [{ min: 1, max: 3, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose one or more modes.'],

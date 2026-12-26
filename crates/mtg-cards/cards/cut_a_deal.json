@@ -11,7 +11,25 @@
           "Spell": {
             "effects": [
               { "Draw": { "who": "Opponents", "as": "d" } },
-              { "Draw": { "count": { "Bound": "d~moved" } } }
+              {
+                "Draw": {
+                  "count": {
+                    "Players": {
+                      "PlayersWhere": {
+                        "who": "Opponents",
+                        "test": {
+                          "CountOf": {
+                            "subject": { "Bound": "d" },
+                            "selector": [{ "OwnedBy": "You" }],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             ]
           }
         }

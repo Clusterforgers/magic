@@ -432,6 +432,11 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
     if !source_may_leave(state, player, cx.scope.source, price.leaves) {
         return false;
     }
+    // "Spells and abilities your opponents control can't cause you to sacrifice permanents": not as a price either.
+    if price.ce6_sacrifices() && crate::rules::ep24_spared_sacrifice(state, player, cx.controller())
+    {
+        return false;
+    }
     let Some(claimed) = price.claimed(state, player, cx.scope.source.id) else {
         return false;
     };

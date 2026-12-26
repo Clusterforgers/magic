@@ -38,6 +38,7 @@ mod queue;
 mod r116_dilemma;
 mod r120_random;
 mod reads_x;
+mod same;
 mod state;
 mod w11c_crime;
 mod w15b_join;
@@ -72,10 +73,13 @@ pub use mp5_miracle_reveal::unrevealed_miracle;
 pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, public_cause};
 pub(crate) use r116_dilemma::r116_note_dilemma;
 pub(crate) use reads_x::read as x_read;
+pub use same::SameQuestion;
 pub(crate) use w11c_crime::g10c_note_crime;
 
 pub(crate) use delayed::{fold_created, fold_expired};
-pub(crate) use queue::{fold_ordered, fold_removed, fold_triggered, next as sweep, removing, take};
+pub(crate) use queue::{
+    fold_ordered, fold_removed, fold_triggered, gone, next as sweep, removing, take,
+};
 pub(crate) use state::detect as state_triggers;
 
 /// A triggered ability that triggered and waits to be put on the stack: what the `AbilityTriggered` event says.

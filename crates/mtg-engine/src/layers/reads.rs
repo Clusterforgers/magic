@@ -88,6 +88,7 @@ pub(crate) fn writes(modification: &Modification) -> Traits {
         // An ability that is given adds effects (the pass finds them as they come) and changes none that exist.
         // A name read by no other effect of the engine's: words added to it change nothing another effect reads.
         Modification::AddNameWords(_)
+ | Modification::Ce6AddNameWords { .. }
         | Modification::SetName(_)
         | Modification::R2013AllCreatureNames
         | Modification::GrantText(_)
@@ -327,6 +328,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::Promised
         | Ref::Defending
         | Ref::Attacked
+        | Ref::Ce6Attacking
         | Ref::AttackedThisTurn
         | Ref::R6601HighestRollers
         | Ref::MostLife
@@ -343,6 +345,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::Candidate
         | Ref::Paid
         | Ref::Convoked
+        | Ref::Ce6GotCounters { .. }
         | Ref::Delved
         | Ref::R114ChosenObject
         | Ref::R6702CraftedWith
@@ -479,6 +482,8 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         Pred::Is(who)
         | Pred::BlockedBy(who)
         | Pred::BlockedThisTurnBy(who)
+        | Pred::Ce6BlockedThisCombatBy(who)
+        | Pred::Ce6PlayedBy(who)
         | Pred::CastBefore(who)
         | Pred::BandedWith(who)
         | Pred::Blocks(who)
@@ -648,6 +653,7 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         Amount::Count(selector) => reads_of_selector(selector),
         Amount::Stat { of, stat } => reads_of_ref(of).or(reads_of_stat(*stat)),
         Amount::Life(who)
+        | Amount::Ce6DealtThisWayTo(who)
         | Amount::SourcesDealtDamage(who)
         | Amount::MostDamageBySource(who)
         | Amount::GreatestCast { who, .. }
@@ -679,7 +685,9 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         }
         Amount::CountOf { of, filter } => reads_of_ref(of).or(reads_of_selector(filter)),
         // A copy that was not cast reads the inner amount now.
-        Amount::EvenShare(total) | Amount::CountedAsCast(total) => reads_of_amount(total),
+        Amount::EvenShare(total) | Amount::CountedAsCast(total) | Amount::Ce6Doubling(total) => {
+            reads_of_amount(total)
+        }
         Amount::Times { of, .. }
         | Amount::Half { of, .. }
         | Amount::TwoToThe(of)

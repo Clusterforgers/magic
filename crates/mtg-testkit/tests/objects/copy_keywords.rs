@@ -185,6 +185,7 @@ fn squad_makes_a_token_copy_for_each_time_its_cost_was_paid_and_the_copies_make_
     let mut driver =
         Driver::from_scenario(table(seats, &["Galadhrim Brigade"], lands(forests, forest)))?;
     driver.begin_cast("Galadhrim Brigade")?;
+    driver.take_what_is_open()?;
     if let Some(most) = most {
         let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
             panic!("the times to pay squad come first");

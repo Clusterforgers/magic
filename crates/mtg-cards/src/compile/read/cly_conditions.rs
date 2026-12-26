@@ -1003,6 +1003,21 @@ impl Script<'_> {
                 && count.get("right")? == &json!(1))
                 .then(|| quality.get("CastWith"))?
         });
+        // "The {1}{B} cost was paid": the one cost the spell may be cast for instead; its own line says the amount.
+        if way == Some(&json!("Alternative")) {
+            let named = self.lit(place, "the").and_then(|on| {
+                let mana = |on: &Place| self.words.get(on.at).is_some_and(|w| w.starts_with('{'));
+                let mut end = on.clone();
+                while mana(&end) {
+                    end = end.on(1);
+                }
+                (end.at > on.at).then_some(end)
+            });
+            let that = self.lit(place, "that");
+            for on in [named, that].into_iter().flatten() {
+                found.extend(self.lit(&on, &format!("cost {was} paid")));
+            }
+        }
         if let Some(way) = way
             .and_then(Value::as_str)
             .filter(|way| *way != "Alternative")

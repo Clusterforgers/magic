@@ -1512,6 +1512,9 @@ pub enum GameRule {
     ExileFound(Ref),
     /// The legend rule (CR 704.5j) does not apply to the legendary permanents of the players.
     NoLegendRule(Ref),
+    /// The players may play lands and cast spells from other players' graveyards as though those cards were in their own
+    /// (CR 609.4a): only what would let them do so from their own graveyard, flashback for one, lets them.
+    Ce6OthersGraveyardsAsOwn(Ref),
     /// The legend rule (CR 704.5j) does not apply to the permanents the selector picks, judged for the rule's controller:
     /// "the legend rule doesn't apply to tokens you control".
     NoLegendRuleFor(Selector),
@@ -2272,6 +2275,10 @@ mod tests {
     #[case(
         GameRule::NoLegendRule(Ref::EachPlayer),
         r#"{"NoLegendRule":"EachPlayer"}"#
+    )]
+    #[case(
+        GameRule::Ce6OthersGraveyardsAsOwn(Ref::You),
+        r#"{"Ce6OthersGraveyardsAsOwn":"You"}"#
     )]
     #[case(
         GameRule::UntapDuring { what: Selector::this(), whose: Ref::Opponents },

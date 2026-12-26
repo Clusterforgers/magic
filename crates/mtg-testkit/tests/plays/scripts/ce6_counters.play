@@ -1,0 +1,131 @@
+=== Etched Slith: once for each counter really put
+players 2
+bf 0 Etched Slith; Doubling Season
+bf 1 Grizzly Bears !p3
+do
+until Att
+attack Etched Slith>1
+until Dmg
+stack 1
+resolve
+pt Etched Slith 3/3
+order 0,1
+target Grizzly Bears
+target Grizzly Bears
+stack 2
+=== Etched Slith without a doubler triggers once
+players 2
+bf 0 Etched Slith
+bf 1 Grizzly Bears !p3
+do
+until Att
+attack Etched Slith>1
+until Dmg
+stack 1
+resolve
+target Grizzly Bears
+stack 1
+settle
+y
+settle
+pt Grizzly Bears 4/4
+=== Etched Slith under Solemnity: no counter was put, so nothing triggers
+players 2
+bf 0 Etched Slith; Solemnity
+bf 1 Grizzly Bears !p3
+do
+until Att
+attack Etched Slith>1
+until Dmg
+stack 1
+resolve
+stack 0
+=== Craig Boone: once for every two counters put
+players 4
+bf 0 Craig Boone, Novac Guard; Grizzly Bears; Doubling Season
+bf 1 Hill Giant
+do
+until Att
+attack Craig Boone, Novac Guard>1; Grizzly Bears>2
+stack 1
+resolve
+order 0,1
+target Hill Giant
+target Hill Giant
+stack 2
+=== Craig Boone: three counters are one time two
+players 4
+bf 0 Craig Boone, Novac Guard; Grizzly Bears; Winding Constrictor
+bf 1 Hill Giant
+do
+until Att
+attack Craig Boone, Novac Guard>1; Grizzly Bears>2
+stack 1
+resolve
+target Hill Giant
+stack 1
+=== Spectacular Showdown goads only a creature that got the counter
+players 3
+bf 0 Mountain*7
+bf 1 Grizzly Bears; Tatterkite
+hand 0 Spectacular Showdown
+do
+cast Spectacular Showdown
+opt Overload
+settle
+until 2.Att
+refuse attack -
+refuse attack Tatterkite>2
+attack Grizzly Bears>2
+=== Spectacular Showdown on a target that takes no counter goads nothing
+players 3
+bf 0 Mountain*2
+bf 1 Tatterkite
+hand 0 Spectacular Showdown
+do
+cast Spectacular Showdown > Tatterkite
+settle
+until 2.Att
+attack -
+=== Agitator Ant goads each creature that got its counters
+players 4
+bf 0 Agitator Ant
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Tatterkite
+do
+until End
+settle
+n
+y
+cards Grizzly Bears
+y
+n
+settle
+pt Grizzly Bears 4/4
+until 2.Att
+refuse attack -
+attack Grizzly Bears>2
+=== Fangs of Kalonia doubles only where a counter went
+players 2
+bf 0 Forest*7; Grizzly Bears; Hill Giant !p2; Tatterkite
+hand 0 Fangs of Kalonia
+do
+cast Fangs of Kalonia
+opt Overload
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 9/9
+pt Tatterkite 2/1
+=== Ripples of Potential phases out only what got a counter by it
+players 2
+bf 0 Island*2; Grizzly Bears !p1; Hill Giant !p1
+bf 1 Tatterkite
+hand 0 Ripples of Potential
+do
+cast Ripples of Potential
+settle
+cards Grizzly Bears
+cards Grizzly Bears
+settle
+pt Hill Giant 4/4
+count 0 Grizzly Bears 0

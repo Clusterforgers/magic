@@ -7,11 +7,14 @@ import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './e
 import { branchLine, countedLine, describeEvent, joinWords, triggeredTimes } from './eventText'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
+import { payingEvents } from './logPaying'
+import { foldRepeats } from './logRepeats'
+import { sinceLastTurn } from './sinceTurn'
 import { STEP_LABEL } from './turnText'
 import { speak, voiced } from './speech'
 
-/** What a line is: the head of a turn, the name of a step something happened in, or a line of play. */
-export type LineKind = 'turn' | 'step' | 'play'
+/** What a line is: the head of a turn, the summary under it, the name of a step something happened in, or a line of play. */
+export type LineKind = 'turn' | 'since' | 'step' | 'play'
 
 /** One line of the folded log. */
 export interface FoldedLine {
@@ -61,7 +64,7 @@ export interface FoldOptions {
 /**
  * The lines of a log: one sentence for every event, except that a seat receiving priority says nothing and the passes
  * of a round of priority are one line naming the seats ("All pass", or "Bo and Cy pass" when an action cut the round
- * short). A round in which everybody passed with nothing to resolve (a step that went by) is left out, since the next
+ * short). What only paid for a play is left out (`payingEvents`). A round in which everybody passed with nothing to resolve (a step that went by) is left out, since the next
  * step says it; so is a round that has no event after it yet, which waits for that event to say what it was.
  */
 export function foldLog(log: readonly LogEntry[], given: EventNames, options: FoldOptions): FoldedLine[] {
@@ -98,6 +101,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     log.map((entry) => entry.event),
     options.players ?? [],
   )
+  const paying = payingEvents(log)
   const contexts = eventContexts(log.map((entry) => entry.event))
   // The events after a manual action that its sentence already tells.
   let told = 0
@@ -131,6 +135,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       told -= 1
       return
     }
+    if (paying.has(index)) return
     const view = 'Public' in event ? event.Public : null
     if (view !== null && typeof view !== 'string' && 'PriorityGranted' in view) return
     // The cast line before it says how the spell was paid.
@@ -217,6 +222,11 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     if (triggered) trigger = { at: lines.length, text: line.text, count: 1 }
     else if (!line.minor) trigger = null
     lines.push(lineOf(seq, line.text, line.minor, turn ? 'turn' : 'play'))
+    if (turn && options.viewer != null && view.TurnBegan.active === options.viewer) {
+      const since = sinceLastTurn(log, index, names, options.viewer)
+      if (since.length > 0) lines.push(lineOf(seq + 0.01, 'Since your last turn', false, 'since'))
+      since.forEach((text, place) => lines.push(lineOf(seq + 0.02 + place / 1000, text, false, 'since')))
+    }
     if (view !== null && typeof view !== 'string' && 'ResolutionBegan' in view) {
       began = view.ResolutionBegan.object
       stepStart = lines.length
@@ -228,7 +238,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
   })
   flush(undefined)
-  return withoutEmptySteps(lines).map((line) => ({
+  return foldRepeats(withoutEmptySteps(lines)).map((line) => ({
     ...line,
     text: speak(line.text),
     spoken: speak(line.spoken),

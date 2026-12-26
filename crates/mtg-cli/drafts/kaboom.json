@@ -12,12 +12,7 @@
             "targets": [
               {
                 "what": { "Either": ["Player", { "Object": [{ "Type": "Planeswalker" }] }] },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Sum": [{ "Players": "EachPlayer" }, { "Count": [{ "Type": "Planeswalker" }] }]
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [

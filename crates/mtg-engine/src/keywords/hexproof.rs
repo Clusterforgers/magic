@@ -406,6 +406,7 @@ mod tests {
             let specs = [spec.clone()];
             let bindings = crate::resolve::Bindings::new();
             let scope = Scope {
+                ce6_land_played: None,
                 state: game,
                 controller: PlayerId(0),
                 source: reference,

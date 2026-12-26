@@ -28,7 +28,7 @@
               "Did": {
                 "action": "ActivatedAny",
                 "who": "Opponents",
-                "what": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }]
+                "what": [{ "Type": "Artifact" }, { "ControlledBy": "R115Causer" }]
               }
             },
             "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 1 } }]

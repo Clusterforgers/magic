@@ -18,7 +18,9 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Stat": { "of": "Triggering", "stat": "Power" } },
+                        "power": {
+                          "Ce6Doubling": { "Stat": { "of": "Triggering", "stat": "Power" } }
+                        },
                         "toughness": 0
                       }
                     }

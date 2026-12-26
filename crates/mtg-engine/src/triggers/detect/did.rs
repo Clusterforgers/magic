@@ -4,6 +4,7 @@
 use mtg_cards::ability::{Ability, LoyaltyCost};
 use mtg_cards::assemble::mana_shape;
 use mtg_cards::did::Action;
+use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -60,6 +61,39 @@ fn activated_on_stack(
                     && ability.origin() == origin
             })
     })
+}
+
+/// The creatures tapped to pay the cost of the crew or saddle ability just activated: each crews (saddles) as it is
+/// tapped, before the ability resolves (CR 702.122b, 702.171c).
+fn ce6_crewing(
+    post: &GameState,
+    source: ObjectId,
+    index: usize,
+    origin: AbilitySource,
+) -> Vec<Happened> {
+    let activated = activated_on_stack(post, source, index, origin).and_then(|id| post.object(id));
+    let Some((activated, saddle)) = activated.and_then(|activated| {
+        let Ability::Activated { effects, .. } = activated.ability()?.rules() else {
+            return None;
+        };
+        effects.iter().find_map(|effect| match effect {
+            Effect::Crewed { saddle } => Some((activated, *saddle)),
+            _ => None,
+        })
+    }) else {
+        return Vec::new();
+    };
+    activated
+        .choices()
+        .cost_picks()
+        .iter()
+        .flatten()
+        .map(|creature| Happened::Ce6Crews {
+            creature: *creature,
+            of: source,
+            saddle,
+        })
+        .collect()
 }
 
 /// The use of a permission that works once each turn, by the cast or land play of the card `object`, judged where
@@ -158,7 +192,10 @@ pub(super) fn did_happened(
             source,
             ability,
             origin,
-        } => found.extend(activated(pre, post, *player, source.id, *ability, *origin)),
+        } => {
+            found.extend(activated(pre, post, *player, source.id, *ability, *origin));
+            found.extend(ce6_crewing(post, source.id, *ability, *origin));
+        }
         Event::Fought { object, .. } => found.push(of(Action::Fought, *object)),
         Event::Enlisted { object, player, .. } => {
             found.push(did(Action::Enlisted, Some(*player), Some(*object)));
@@ -196,6 +233,7 @@ pub(super) fn did_happened(
             object,
             sheet,
             sticker,
+            ..
         } => {
             let at = crate::un34_stickers::StickerAt {
                 player: *player,
@@ -513,7 +551,16 @@ pub(super) fn matching_did(
         return None;
     }
     let reference = object.and_then(|id| state.object(id).map(GameObject::reference));
-    if !chosen(scope, what, reference)? {
+    // "An ability of an artifact they control": the player who did it is the one the selector's `R115Causer` names.
+    let caused = scope.caused.or_else(|| {
+        player.map(|player| crate::triggers::CausedBy {
+            player,
+            object: None,
+            activating: None,
+            r109_casting: None,
+        })
+    });
+    if !chosen(&scope.clone().with_caused(caused), what, reference)? {
         return None;
     }
     let mut subjects: Vec<Target> = player

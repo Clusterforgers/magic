@@ -40,11 +40,11 @@ fn c9_fight_choices_read_with_their_bounds_and_write_back(
 )]
 #[case::double_both(
     "Double target creature's power and toughness until end of turn.",
-    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":{"Stat":{"of":{"Target":0},"stat":"Power"}},"toughness":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}]}}"#
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Target":0},"stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}]}}"#
 )]
 #[case::double_power(
     "Double target creature's power until end of turn.",
-    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":{"Stat":{"of":{"Target":0},"stat":"Power"}},"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}"#
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Target":0},"stat":"Power"}}},"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}"#
 )]
 fn c9_fight_mode_sentences_read_into_the_dsl(#[case] text: &str, #[case] json: &str) {
     reads_as(text, ClauseKind::Spell, false, json);

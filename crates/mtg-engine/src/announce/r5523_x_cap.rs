@@ -2,10 +2,13 @@
 //! `AdditionalCost`, Open the Way), read as the spell is announced.
 
 use mtg_cards::ability::Ability;
-use mtg_cards::cost::CostItem;
+use mtg_cards::cost::{Cost, CostItem};
+use mtg_core::ids::PlayerId;
 
 use super::{Ctx, What};
+use crate::object::GameObject;
 use crate::resolve::Scope;
+use crate::state::GameState;
 
 /// The least of the caps the spell's required additional costs set on X, never below 0; `None` without one or for
 /// anything but a spell.
@@ -37,14 +40,8 @@ pub(super) fn r5523_spell_cap(ctx: &Ctx<'_>) -> Option<u32> {
 /// announced; `None` when no player-free X is named.
 pub(super) fn r6503_fixed_x(ctx: &Ctx<'_>) -> Option<u32> {
     let object = ctx.state.object(ctx.source)?;
-    let scope = Scope::announcing(ctx.state, ctx.player, object.reference());
-    let fixed = |cost: &mtg_cards::cost::Cost| {
-        cost.0.iter().find_map(|item| match item {
-            CostItem::XIs(amount) => scope.amount(amount).ok(),
-            _ => None,
-        })
-    };
-    let value = match (ctx.what, ctx.ability) {
+    let fixed = |cost: &Cost| fixed_of(ctx.state, ctx.player, object, cost);
+    match (ctx.what, ctx.ability) {
         (What::Spell(_), _) => {
             crate::ability_reader::printed_rules(object.card()).find_map(|rule| match &**rule {
                 Ability::AdditionalCost {
@@ -57,7 +54,22 @@ pub(super) fn r6503_fixed_x(ctx: &Ctx<'_>) -> Option<u32> {
         }
         (What::Ability(_), Some(Ability::Activated { cost, .. })) => fixed(cost),
         _ => None,
-    }?;
+    }
+}
+
+/// The X `cost` of `object` defines (`CostItem::XIs`) as `player` would announce it now, never below 0; `None` when it
+/// defines none or reads the targets.
+pub(crate) fn fixed_of(
+    state: &GameState,
+    player: PlayerId,
+    object: &GameObject,
+    cost: &Cost,
+) -> Option<u32> {
+    let scope = Scope::announcing(state, player, object.reference());
+    let value = cost.0.iter().find_map(|item| match item {
+        CostItem::XIs(amount) => scope.amount(amount).ok(),
+        _ => None,
+    })?;
     Some(u32::try_from(value.max(0)).unwrap_or(u32::MAX))
 }
 

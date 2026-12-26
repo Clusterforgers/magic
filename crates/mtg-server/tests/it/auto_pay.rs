@@ -121,6 +121,8 @@ async fn always_pay_automatically_skips_the_payment_prompt(
 ) {
     let choices = AutoChoices {
         auto_pay: on,
+        // The one Mountain is the one way to pay, which is not asked otherwise.
+        show_payment: true,
         ..AutoChoices::default()
     };
     let (handle, mut clients) = seated(choices, mode).await;

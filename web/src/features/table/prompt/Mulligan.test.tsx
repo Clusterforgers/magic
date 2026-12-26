@@ -1,4 +1,4 @@
-/** Goal: for every number of mulligans taken and every opening-hand progress of the other seats, the Mulligan prompt says in plain words what the hand is, how many mulligans were taken and how many cards the next one puts on the bottom, names the seats still deciding, and answers Keep or Mulligan by click or key (Mulligan only while allowed) without hiding or marking the hand strip, while the hand is drawn large under the buttons. */
+/** Goal: for every number of mulligans taken and every opening-hand progress of the other seats, the Mulligan prompt says in plain words how many cards keeping and another mulligan leave to play with, names the seats still deciding, and answers Keep or Mulligan by click or key (Mulligan only while allowed) without hiding or marking the hand strip, while the hand is drawn large under the buttons. */
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, MulliganOptions, MulliganStatus, ObjectId } from '@/protocol/generated'
@@ -61,147 +61,70 @@ function renderMulligan(
 }
 
 describe('the words', () => {
-  const HEAD = 'Keep this hand of 7 cards, or take a mulligan?'
-  const FREE_NEXT = 'mulligan is free: it draws 7 new cards and adds no card to the bottom of your library.'
-
-  // The counts are the engine's: each row is what a format sends, and the sentence repeats it.
-  it.each([
+  // The counts are the engine's; the sentence says how many cards each answer leaves to play with.
+  it.each<[string, Partial<MulliganOptions>, string]>([
     [
-      0,
-      0,
-      1,
-      `${HEAD} You have not taken a mulligan yet. A mulligan draws 7 new cards, then puts 1 card on the bottom of your library.`,
+      'the first hand',
+      {},
+      'Keep this hand, or take a mulligan? Keep: you play with 7 cards. Mulligan: you play with 6 cards (7 dealt, 1 to the bottom).',
     ],
     [
-      1,
-      1,
-      2,
-      `${HEAD} You have taken 1 mulligan so far. Keeping it puts 1 card on the bottom of your library. Another mulligan draws 7 new cards, then puts 2 cards on the bottom of your library.`,
+      'the hand after one',
+      { mulligans_taken: 1, bottom_if_keep: 1, bottom_if_mulligan: 2 },
+      'Keep this hand, or take mulligan 2? Keep: you play with 6 cards (7 dealt, 1 to the bottom). Mulligan: you play with 5 cards (7 dealt, 2 to the bottom).',
     ],
     [
-      2,
-      2,
-      3,
-      `${HEAD} You have taken 2 mulligans so far. Keeping it puts 2 cards on the bottom of your library. Another mulligan draws 7 new cards, then puts 3 cards on the bottom of your library.`,
+      'the hand after six',
+      { mulligans_taken: 6, bottom_if_keep: 6, bottom_if_mulligan: 7 },
+      'Keep this hand, or take mulligan 7? Keep: you play with 1 card (7 dealt, 6 to the bottom). Mulligan: you play with 0 cards (7 dealt, 7 to the bottom).',
     ],
     [
-      6,
-      6,
-      7,
-      `${HEAD} You have taken 6 mulligans so far. Keeping it puts 6 cards on the bottom of your library. Another mulligan draws 7 new cards, then puts 7 cards on the bottom of your library.`,
-    ],
-  ])(
-    'with no free mulligan, after %i taken, keeping bottoms %i and the next mulligan %i',
-    (taken, keep, next, words) => {
-      const text = mulliganText(
-        options({
-          mulligans_taken: taken,
-          free_mulligans: 0,
-          bottom_if_keep: keep,
-          bottom_if_mulligan: next,
-        }),
-      )
-      expect(text).toBe(words)
-    },
-  )
-
-  // A format whose first mulligan is free (Commander's, CR 103.5c).
-  it.each([
-    [0, 0, 0, `${HEAD} You have not taken a mulligan yet. A ${FREE_NEXT}`],
-    [
-      1,
-      0,
-      1,
-      `${HEAD} You have taken 1 mulligan so far (1 free). Another mulligan draws 7 new cards, then puts 1 card on the bottom of your library.`,
+      'a free first one',
+      { free_mulligans: 1, bottom_if_mulligan: 0 },
+      'Keep this hand, or take a mulligan? Keep: you play with 7 cards. Mulligan: free, you play with 7 cards.',
     ],
     [
-      2,
-      1,
-      2,
-      `${HEAD} You have taken 2 mulligans so far (1 free). Keeping it puts 1 card on the bottom of your library. Another mulligan draws 7 new cards, then puts 2 cards on the bottom of your library.`,
-    ],
-  ])(
-    'with one free mulligan, after %i taken, keeping bottoms %i and the next mulligan %i',
-    (taken, keep, next, words) => {
-      const text = mulliganText(
-        options({
-          mulligans_taken: taken,
-          free_mulligans: 1,
-          bottom_if_keep: keep,
-          bottom_if_mulligan: next,
-        }),
-      )
-      expect(text).toBe(words)
-    },
-  )
-
-  it('calls a mulligan free when it adds no card to the bottom, even after another free one', () => {
-    const text = mulliganText(
-      options({ mulligans_taken: 1, free_mulligans: 2, bottom_if_keep: 0, bottom_if_mulligan: 0 }),
-    )
-    expect(text).toBe(`${HEAD} You have taken 1 mulligan so far (1 free). Another ${FREE_NEXT}`)
-  })
-
-  it('never says more free mulligans were taken than the format allows', () => {
-    const text = mulliganText(
-      options({ mulligans_taken: 3, free_mulligans: 1, bottom_if_keep: 2, bottom_if_mulligan: 3 }),
-    )
-    expect(text).toContain('You have taken 3 mulligans so far (1 free).')
-  })
-
-  it.each([
-    [0, 'Keep this hand of 7 cards? You have taken 7 mulligans so far. You cannot take another.'],
-    [
-      7,
-      'Keep this hand of 7 cards? You have taken 7 mulligans so far. Keeping it puts 7 cards on the bottom of your library. You cannot take another.',
-    ],
-  ])('says a mulligan is no longer possible when it is not (keeping bottoms %i)', (keep, words) => {
-    const text = mulliganText(
-      options({
-        mulligans_taken: 7,
-        can_mulligan: false,
-        bottom_if_keep: keep,
-        bottom_if_mulligan: keep + 1,
-      }),
-    )
-    expect(text).toBe(words)
-  })
-
-  it.each([
-    [
-      0,
-      'Keep this hand, or take a mulligan? You have not taken a mulligan yet. A mulligan draws a new hand, then puts 1 card on the bottom of your library.',
+      'the hand after the free one',
+      { mulligans_taken: 1, free_mulligans: 1 },
+      'Keep this hand, or take mulligan 2? Keep: you play with 7 cards. Mulligan: you play with 6 cards (7 dealt, 1 to the bottom).',
     ],
     [
-      1,
-      'Keep this hand of 1 card, or take a mulligan? You have not taken a mulligan yet. A mulligan draws 1 new card, then puts 1 card on the bottom of your library.',
+      'the last hand',
+      { mulligans_taken: 7, can_mulligan: false, bottom_if_keep: 7 },
+      'Keep this hand? Keep: you play with 0 cards (7 dealt, 7 to the bottom). You cannot take another mulligan.',
     ],
-    [
-      5,
-      'Keep this hand of 5 cards, or take a mulligan? You have not taken a mulligan yet. A mulligan draws 5 new cards, then puts 1 card on the bottom of your library.',
-    ],
-  ])('writes a hand of %i cards', (size, words) => {
-    expect(mulliganText(options({ hand: hand.slice(0, size) }))).toBe(words)
-  })
-
-  it.each([
     [
       'a Paris mulligan',
       { hand_if_mulligan: 6, bottom_if_mulligan: 0 },
-      'A mulligan deals a smaller hand of 6 cards and puts nothing on the bottom of your library.',
+      'Keep this hand, or take a mulligan? Keep: you play with 7 cards. Mulligan: you play with 6 cards.',
     ],
     [
       'a Vancouver mulligan that scries',
       { hand_if_mulligan: 6, bottom_if_mulligan: 0, scry_if_keep: 1, scry_if_mulligan: 1 },
-      'Keeping it also scries 1. A mulligan deals a smaller hand of 6 cards and puts nothing on the bottom of your library then scries 1.',
+      'Keep this hand, or take a mulligan? Keep: you play with 7 cards, then scry 1. Mulligan: you play with 6 cards, then scry 1.',
     ],
     [
-      'a London mulligan that scries on keeping',
-      { scry_if_keep: 2 },
-      'Keeping it also scries 2. A mulligan draws 7 new cards, then puts 1 card on the bottom of your library.',
+      'no hand',
+      { hand: [], hand_if_mulligan: 0 },
+      'Keep this hand, or take a mulligan? Keep: you play with 0 cards. Mulligan: you play with 0 cards (0 dealt, 1 to the bottom).',
     ],
-  ])('names the hand and the scry of %s', (_style, over, tail) => {
-    expect(mulliganText(options(over))).toContain(tail)
+  ])('of %s', (_name, over, words) => {
+    expect(mulliganText(options(over))).toBe(words)
+  })
+
+  it.each([0, 1, 2, 3, 4, 5, 6])('never call mulligan %i free when it leaves a card less', (taken) => {
+    for (const freeAllowed of [0, 1, 2]) {
+      const [keep, next] = [Math.max(0, taken - freeAllowed), Math.max(0, taken + 1 - freeAllowed)]
+      const text = mulliganText(
+        options({
+          mulligans_taken: taken,
+          free_mulligans: freeAllowed,
+          bottom_if_keep: keep,
+          bottom_if_mulligan: next,
+        }),
+      )
+      expect(text.includes('free')).toBe(taken < freeAllowed)
+    }
   })
 
   it('is one polite live sentence under the name of the decision', () => {
@@ -215,24 +138,32 @@ describe('the words', () => {
 
 describe('the question in a phone`s two lines', () => {
   it.each([
-    ['a first London mulligan', {}, 'Keep 7 cards? A mulligan puts 1 card on the bottom.'],
-    ['a free one', { free_mulligans: 1, bottom_if_mulligan: 0 }, 'Keep 7 cards? A mulligan is free.'],
+    ['a first London mulligan', {}, 'Keep and play with 7 cards? A mulligan leaves 6.'],
+    [
+      'a free one',
+      { free_mulligans: 1, bottom_if_mulligan: 0 },
+      'Keep and play with 7 cards? A mulligan is free and leaves 7.',
+    ],
     [
       'the second London mulligan',
       { mulligans_taken: 1, bottom_if_keep: 1, bottom_if_mulligan: 2 },
-      'Keep 7 cards and put 1 card on the bottom? Another mulligan puts 2 cards on the bottom.',
+      'Keep and play with 6 cards? A mulligan leaves 5.',
     ],
     [
       'the last one',
       { mulligans_taken: 7, bottom_if_keep: 7, can_mulligan: false },
-      'Keep 7 cards and put 7 cards on the bottom? You cannot take another mulligan.',
+      'Keep and play with 0 cards? You cannot take another mulligan.',
     ],
     [
       'a Vancouver mulligan',
       { hand_if_mulligan: 6, bottom_if_mulligan: 0, scry_if_keep: 1, scry_if_mulligan: 1 },
-      'Keep 7 cards and scry 1? A mulligan deals 6 cards, then scries 1.',
+      'Keep and play with 7 cards (scry 1)? A mulligan leaves 6 (scry 1).',
     ],
-    ['no hand', { hand: [], can_mulligan: false }, 'Keep this hand? You cannot take another mulligan.'],
+    [
+      'no hand',
+      { hand: [], can_mulligan: false },
+      'Keep and play with 0 cards? You cannot take another mulligan.',
+    ],
   ] as [string, Partial<MulliganOptions>, string][])('of %s', (_name, over, words) => {
     expect(shortMulliganText(options(over))).toBe(words)
   })
@@ -388,7 +319,7 @@ describe('Keep and Mulligan', () => {
 describe('a new decision', () => {
   it('shows the new hand and count when the engine asks again after a mulligan', () => {
     const { text, update, answer } = renderMulligan(options())
-    expect(text()).toBe('Keep 7 cards? A mulligan puts 1 card on the bottom.')
+    expect(text()).toBe('Keep and play with 7 cards? A mulligan leaves 6.')
     update(() => ({
       pending: {
         id: 4,
@@ -398,8 +329,7 @@ describe('a new decision', () => {
         },
       },
     }))
-    expect(text()).toContain('Keep 7 cards and put 1 card on the bottom?')
-    expect(text()).toContain('puts 2 cards on the bottom')
+    expect(text()).toBe('Keep and play with 6 cards? A mulligan leaves 5.')
     expect(answer).not.toHaveBeenCalled()
   })
 

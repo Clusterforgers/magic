@@ -173,8 +173,8 @@ pub fn asks(state: &GameState, decision: &Decision) -> bool {
     }
 }
 
-/// Whether `state` is a default window of `seat`.
-fn is_default(state: &GameState, seat: PlayerId) -> bool {
+/// Whether `state` is a default window of `seat`: one it is asked at when it can act.
+pub fn is_default(state: &GameState, seat: PlayerId) -> bool {
     let turn = state.turn();
     let own = state.is_active(seat);
     let controllers = || {

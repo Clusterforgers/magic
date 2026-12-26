@@ -18,7 +18,11 @@
                   "what": { "Bound": "top" },
                   "to": {
                     "R6502BattlefieldAs": {
-                      "becomes": [{ "AddType": "Artifact" }, { "AddSubtype": "Cyberman" }],
+                      "becomes": [
+                        { "SetPT": { "power": 2, "toughness": 2 } },
+                        { "AddType": "Artifact" },
+                        { "AddSubtype": "Cyberman" }
+                      ],
                       "under": "You",
                       "face_down": true
                     }

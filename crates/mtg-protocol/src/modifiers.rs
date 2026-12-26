@@ -630,7 +630,9 @@ fn add(phrase: &mut Phrase, modification: &Modification, host: &str, owner: Play
         Modification::AddAllCreatureTypes => "Is every creature type".to_owned(),
         Modification::SetColors(set) => format!("Is {}", colors(*set)),
         Modification::AddColors(set) => format!("Is also {}", colors(*set)),
-        Modification::AddNameWords(words) => format!("Name adds \u{201c}{words}\u{201d}"),
+        Modification::AddNameWords(words) | Modification::Ce6AddNameWords { words, .. } => {
+            format!("Name adds \u{201c}{words}\u{201d}")
+        }
         Modification::SetName(name) => format!("Named {name}"),
         Modification::R2013AllCreatureNames => {
             "Has every nonlegendary creature card's name".to_owned()

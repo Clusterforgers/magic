@@ -14,16 +14,14 @@
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] } },
               {
-                "what": { "Object": [{ "Type": "Creature" }, { "Not": { "Is": { "Target": 0 } } }] },
+                "what": {
+                  "Another": { "what": { "Object": [{ "Type": "Creature" }] }, "earlier": [0] }
+                },
                 "bounds": { "min": 0, "max": 1 }
               },
               {
                 "what": {
-                  "Object": [
-                    { "Type": "Creature" },
-                    { "Not": { "Is": { "Target": 0 } } },
-                    { "Not": { "Is": { "Target": 1 } } }
-                  ]
+                  "Another": { "what": { "Object": [{ "Type": "Creature" }] }, "earlier": [0, 1] }
                 },
                 "bounds": { "min": 0, "max": 1 }
               }

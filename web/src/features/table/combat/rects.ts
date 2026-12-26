@@ -29,7 +29,9 @@ export function selectorsOf(anchor: Anchor): string[] {
   if (anchor.kind === 'stack')
     return [`[data-stack-chip="${anchor.id}"]`, `[data-stack-members~="${anchor.id}"]`]
   const card = `button[data-object-id="${anchor.id}"]`
-  return anchor.seat === undefined ? [card] : [card, ...seat(anchor.seat)]
+  // One of a pile of equal cards is drawn by the pile.
+  const pile = `button[data-pile~="${anchor.id}"]`
+  return anchor.seat === undefined ? [card, pile] : [card, pile, ...seat(anchor.seat)]
 }
 
 // A tapped card lies on its side inside its box, so the face (whose bounding box is the card as seen) is measured,

@@ -123,6 +123,11 @@ fn a_compiled_sticker_changes_the_permanent_for_its_tickets(
     while !driver.state().stack().is_empty() {
         let decision = driver.decision()?.clone();
         if let DecisionKind::ChooseOption(options) = &decision.kind {
+            // A name sticker goes before the name (CR 123.6b).
+            if options.text == "Choose where in the name the sticker goes." {
+                driver.answer(Answer::ChooseOption(OptionChoice(0)))?;
+                continue;
+            }
             let wanted = format!("{name}: {label}");
             let at = options
                 .options

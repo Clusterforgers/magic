@@ -47,3 +47,69 @@ bf 0 Swamp; Bog Witch
 hand 0 Harvest Hand // Scrounged Scythe
 do
 refuse cast Harvest Hand
+=== Kaervek's Spite: the lands it sacrifices pay for it first
+players 3
+bf 0 Swamp*3; Grizzly Bears; Sol Ring
+hand 0 Kaervek's Spite; Memnite*2
+do
+cast Kaervek's Spite > p1
+settle
+life 1 15
+life 2 20
+count 0 Swamp 0
+count 0 Grizzly Bears 0
+size hand 0 0
+=== Kaervek's Spite: too few black sources, no offer
+players 2
+bf 0 Swamp*2; Forest
+hand 0 Kaervek's Spite
+do
+cannot cast Kaervek's Spite
+=== Ghostfire Blade: a colorless creature of an opponent makes no equip cheaper
+players 2
+bf 0 Forest; Ghostfire Blade; Grizzly Bears
+bf 1 Memnite
+do
+cannot Ghostfire Blade
+=== Ghostfire Blade: a colorless creature costs one, a green one three
+players 2
+bf 0 Forest; Ghostfire Blade; Memnite; Grizzly Bears
+do
+act Ghostfire Blade > Memnite
+settle
+attached Ghostfire Blade to Memnite
+=== Timely Ward: no flash while no commander is there to target
+players 2
+at 5 1 Main1
+bf 0 Plains*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Timely Ward
+do
+pass
+cannot cast Timely Ward
+=== Timely Ward: its own turn asks for no commander
+players 2
+at 5 0 Main1
+bf 0 Plains*3; Grizzly Bears
+hand 0 Timely Ward
+do
+cast Timely Ward > Grizzly Bears
+settle
+attached Timely Ward to Grizzly Bears
+=== Timely Ward: flash for a commander on the battlefield
+players 2
+commander
+at 5 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*6; Grizzly Bears
+hand 0 Timely Ward
+lib 0 Plains*5
+lib 1 Plains*5
+do
+cast Isamaru, Hound of Konda
+settle
+until 6.Main1
+pass
+cast Timely Ward > Isamaru, Hound of Konda
+settle
+attached Timely Ward to Isamaru, Hound of Konda

@@ -15,6 +15,7 @@ use mtg_cards::generated::{Generation, generate};
 use mtg_cards::load::{GeneratedRules, Library};
 use mtg_cards::support::{Support, read_hash};
 use mtg_cards::{CardDefinition, PrintedCard, builtin};
+use mtg_core::card::CardType;
 use mtg_engine::GameSetup;
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
@@ -273,10 +274,70 @@ pub fn seats(seed: u64, seats: usize) -> Vec<usize> {
     order[first..first + seats].to_vec()
 }
 
-/// The game of `seed` between `decks`, each with its commanders.
+/// The planeswalkers of all the precons that the engine plays whole, by oracle id.
+fn walkers() -> &'static Vec<Arc<CardDefinition>> {
+    static WALKERS: OnceLock<Vec<Arc<CardDefinition>>> = OnceLock::new();
+    WALKERS.get_or_init(|| {
+        let (pool, caps) = (pool(), mtg_engine::caps());
+        let named = |card: &PrintedCard| {
+            let front = card.faces.first();
+            front.is_some_and(|face| face.type_line.contains("Planeswalker"))
+        };
+        let printed: BTreeMap<_, _> = pool.printed.iter().filter(|(_, c)| named(c)).collect();
+        printed
+            .into_values()
+            .map(|card| pool.library.assemble(card, &caps))
+            .filter(|made| {
+                let support = made.support.support;
+                !matches!(
+                    support,
+                    Support::Manual | Support::Partial | Support::Stale | Support::Unplayable
+                )
+            })
+            .map(|made| Arc::new(made.definition))
+            .collect()
+    })
+}
+
+/// `deck` with up to `count` of its spells that are no creatures swapped for planeswalkers of its colours, drawn by
+/// `seed` from those of all the precons: tables where a planeswalker is often there to attack.
+fn with_walkers(mut deck: Precon, count: usize, seed: u64) -> Precon {
+    let ours = |colour| {
+        let mut commanders = deck.commanders.iter();
+        commanders.any(|card| card.color_identity().contains(colour))
+    };
+    let mut fitting: Vec<Arc<CardDefinition>> = walkers()
+        .iter()
+        .filter(|card| card.color_identity().iter().all(ours))
+        .filter(|card| deck.commanders.iter().all(|held| held.name != card.name))
+        .cloned()
+        .collect();
+    let mut spells: Vec<usize> = (0..deck.cards.len())
+        .filter(|at| {
+            let kept = [CardType::Land, CardType::Creature, CardType::Planeswalker];
+            let types = &deck.cards[*at].types;
+            !kept.iter().any(|kind| types.contains(kind))
+        })
+        .collect();
+    let mut rng = GameRng::substream(seed, 20_700);
+    rng.shuffle(&mut fitting);
+    rng.shuffle(&mut spells);
+    for (at, walker) in spells.into_iter().zip(fitting).take(count) {
+        deck.cards[at] = walker;
+    }
+    deck
+}
+
+/// The game of `seed` between `decks`, each with its commanders. `WALKERS=<n>` swaps spells of each for planeswalkers.
 pub fn pod(seed: u64, decks: Vec<Precon>) -> GameSetup {
+    let count: usize = std::env::var("WALKERS").map_or(0, |n| n.parse().unwrap());
     let (cards, commanders) = decks
         .into_iter()
+        .zip(0..)
+        .map(|(deck, at)| match count {
+            0 => deck,
+            count => with_walkers(deck, count, seed * 8 + at),
+        })
         .map(|deck| (deck.cards, deck.commanders))
         .unzip();
     let mut setup = GameSetup::new(Arc::new(Commander), seed, cards).with_commanders(commanders);

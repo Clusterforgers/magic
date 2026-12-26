@@ -283,7 +283,7 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::AnyOf(any)
                 if any
                     .iter()
-                    .all(|p| matches!(p, Pred::Type(_) | Pred::Subtype(_))) =>
+                    .all(|p| matches!(p, Pred::Type(_) | Pred::Subtype(_) | Pred::Token)) =>
             {
                 nouns.push(any_of_noun(any, nonland_said));
             }
@@ -334,7 +334,7 @@ fn on_the_stack(any: &[Pred]) -> Option<String> {
     Some(words.join(" or "))
 }
 
-/// The noun of a list of card types and subtypes: "permanent" or "nonland permanent" for the types of a permanent,
+/// The noun of a list of card types, subtypes and tokens: "permanent" or "nonland permanent" for the types of a permanent,
 /// else "artifact or creature".
 fn any_of_noun(any: &[Pred], nonland_said: bool) -> String {
     let types: Vec<CardType> = any
@@ -354,6 +354,7 @@ fn any_of_noun(any: &[Pred], nonland_said: bool) -> String {
         .filter_map(|p| match p {
             Pred::Type(card_type) => Some(lower(card_type)),
             Pred::Subtype(subtype) => Some(subtype.0.clone()),
+            Pred::Token => Some("token".to_owned()),
             _ => None,
         })
         .collect();
@@ -1179,6 +1180,18 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
         ),
         TriggerPattern::R6401Mentors { what } => (
             format!("{} mentors a creature", subject(what)),
+            what.0 == [Pred::This],
+        ),
+        TriggerPattern::Ce6Crews { what, saddle } => (
+            format!(
+                "{} {}",
+                subject(what),
+                if *saddle {
+                    "saddles a Mount"
+                } else {
+                    "crews a Vehicle"
+                }
+            ),
             what.0 == [Pred::This],
         ),
         TriggerPattern::BecomesMonstrous { what } => (

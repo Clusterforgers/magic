@@ -10,7 +10,9 @@
 //! seat's candidate answers that a level's settings may add.
 
 pub mod aim;
+mod aside;
 pub mod choices;
+pub mod clash;
 pub mod clock;
 pub mod combat;
 pub mod deep;
@@ -21,6 +23,7 @@ pub mod knobs;
 pub mod naming;
 pub mod needs;
 pub mod priority;
+pub mod questions;
 mod race;
 pub mod reading;
 pub mod rules;
@@ -33,6 +36,8 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod tried;
+pub mod walkers;
 pub mod wanted;
 pub mod windows;
 
@@ -197,6 +202,9 @@ const ENDGAME_TIME: std::time::Duration = std::time::Duration::from_millis(400);
 /// How often one play (an ability, say) may be made in a turn.
 const REPEATS: usize = 3;
 
+/// How often an ability that costs mana may be used in a turn.
+const SINKS: usize = 10;
+
 /// The redealt worlds in which an ability that changes nothing is read.
 const WORLDS: u64 = 3;
 
@@ -283,8 +291,12 @@ impl HeuristicBot {
             }
         }
         for play in &self.played {
-            if self.played.iter().filter(|p| *p == play).count() >= REPEATS && !held.contains(play)
-            {
+            let most = if priority::spends_mana(engine.state(), play) {
+                SINKS
+            } else {
+                REPEATS
+            };
+            if self.played.iter().filter(|p| *p == play).count() >= most && !held.contains(play) {
                 held.push(play.clone());
             }
         }
@@ -292,8 +304,24 @@ impl HeuristicBot {
         held
     }
 
-    /// The answer to `decision`, pending in `engine`.
+    /// The answer to `decision`, pending in `engine`: what [`HeuristicBot::weighed`] finds, or in place of ending the turn
+    /// what the mana left over still buys ([`aside::left_over`]).
     fn answer(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+        let answer = self.weighed(decision, engine);
+        if answer == Answer::Priority(PriorityAction::Pass)
+            && let DecisionKind::Priority(options) = &decision.kind
+            && self.played.len() < TURN_PLAYS
+            && let Some(play) = aside::left_over(&Seen::new(engine.state(), self.seat), options)
+            && !self.held(engine).contains(&play)
+        {
+            self.played.push(play.clone());
+            return Answer::Priority(play);
+        }
+        answer
+    }
+
+    /// The answer the heuristics and the searches find for `decision`.
+    fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
         let turn = engine.state().turn().number();
         if turn != self.turn {
             self.turn = turn;
@@ -337,6 +365,14 @@ impl HeuristicBot {
                 | DecisionKind::DeclareBlockers(_)
                 | DecisionKind::ChooseTargets(_)
         );
+        // A live table shows no pause at the end step before the seat's turn: the quick look alone answers there.
+        if pending && windows::before_its_turn(engine.state(), decision) {
+            let kept = self.settings;
+            self.settings = kept.quick();
+            let answer = self.heuristic(decision, engine, key, pending);
+            self.settings = kept;
+            return answer;
+        }
         if pending && matters && self.settings.votes > 1 {
             return self.voted(decision, engine);
         }
@@ -443,6 +479,9 @@ impl HeuristicBot {
             | DecisionKind::ChooseCards(_)
             | DecisionKind::ChooseCosts(_)
             | DecisionKind::DivideAmount(_)
+            | DecisionKind::OrderTriggers(_)
+            | DecisionKind::ChooseReplacement(_)
+            | DecisionKind::OrderCards(_)
                 if pending =>
             {
                 choices::searched_choice(&mut search, engine, decision, &mut self.random)
@@ -469,7 +508,7 @@ impl HeuristicBot {
                 return sets.swap_remove(0);
             }
             return search
-                .best(engine, sets, Horizon::Settle)
+                .best(engine, sets, choices::moment(engine))
                 .map_or(fallback, |(answer, _)| answer);
         }
         let ranked = targets::rank_targets(&seen, options);
@@ -500,7 +539,7 @@ impl HeuristicBot {
             return fallback;
         }
         search
-            .best(engine, tries, Horizon::Settle)
+            .best(engine, tries, choices::moment(engine))
             .map_or(fallback, |(answer, _)| answer)
     }
 
@@ -696,7 +735,7 @@ impl HeuristicBot {
             .iter()
             .map(|answer| match answer {
                 Answer::Priority(play) => {
-                    priority::hold_cost(self.settings.careful, &seen, window, play)
+                    priority::hold_cost(&self.settings, &seen, window, play)
                         + aim::misaim_cost(&seen, play)
                         - priority::ramp_bonus(&mut ramp, &world, window, play)
                 }

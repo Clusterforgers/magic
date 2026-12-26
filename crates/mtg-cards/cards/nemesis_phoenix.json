@@ -13,7 +13,7 @@
             "cost": "{2}{R}",
             "condition": {
               "All": [
-                { "Compare": { "left": { "Players": "Attacked" }, "op": "Ge", "right": 2 } },
+                { "Compare": { "left": { "Players": "Ce6Attacking" }, "op": "Ge", "right": 2 } },
                 { "Step": "DeclareAttackers" }
               ]
             },

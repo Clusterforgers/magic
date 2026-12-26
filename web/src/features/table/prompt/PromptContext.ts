@@ -30,6 +30,8 @@ export interface PromptApi {
    */
   answer(answer: Answer): boolean
   selection: Selection
+  /** Set while equal triggers wait behind the one that asks: how many ask, and whether the answer stands for them all. */
+  same?: { times: number; all: boolean; choose: (all: boolean) => void }
 }
 
 /** Provided by `PromptHost` around the prompt of the decision this seat faces. */

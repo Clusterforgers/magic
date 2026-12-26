@@ -21,7 +21,6 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "EndCombat" } },
-                  "this_turn": true,
                   "effects": [
                     {
                       "Sacrifice": {

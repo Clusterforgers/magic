@@ -497,6 +497,7 @@ mod tests {
             toughness: Some(toughness),
             abilities: Vec::new(),
             name_words: Vec::new(),
+            ce6_name_after: Vec::new(),
             name_set: None,
         };
         chars.power = Some(power);

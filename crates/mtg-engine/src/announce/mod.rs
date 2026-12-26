@@ -10,6 +10,7 @@ mod again;
 mod alternative;
 mod anchor;
 pub(crate) mod assist;
+pub(crate) mod barred;
 mod c9_emerge_reduce;
 pub(crate) mod companion;
 mod division;
@@ -47,6 +48,7 @@ mod r121_02_x_per_opponent;
 mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
+pub(crate) use r5523_x_cap::fixed_of;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;
 pub(crate) mod r6400_combat_costs;
@@ -84,7 +86,7 @@ use crate::triggers::{PendingTrigger, Triggered};
 use crate::ways::Way;
 use anchor::Anchor;
 
-pub(crate) use modifiers::{c11a_reduced, cheapest, floored};
+pub(crate) use modifiers::{c11a_reduced, cheapest, floored, possible_specs};
 pub(crate) use optional::{
     Optional, kicked, kicked_with, optional_costs_of, payments, printed_names, r117_paid_with,
 };

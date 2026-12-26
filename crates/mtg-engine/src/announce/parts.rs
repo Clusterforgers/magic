@@ -191,6 +191,7 @@ fn r109_opponent(ctx: &Ctx<'_>, work: &mut Work<'_>, price: &Price) -> Option<Ne
             (_, None) => {
                 return Some(
                     ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+                        barred: Vec::new(),
                         source: ctx.source,
                         options: opponents
                             .iter()

@@ -45,9 +45,9 @@ describe.each([...KNOWN, 'unknown-kind'])('?prompt=%s', (prompt) => {
         else expect(ids.has(target.Object.id)).toBe(true)
       }
     } else if ('ChooseCosts' in kind) {
-      const { source, optional } = kind.ChooseCosts
+      const { source, optional, barred = [] } = kind.ChooseCosts
       expect(ids.has(source)).toBe(true)
-      expect(optional.length).toBeGreaterThan(0)
+      expect(optional.length + barred.length).toBeGreaterThan(0)
       for (const cost of optional.filter((o) => o.index >= SEAT_BASE)) {
         expect(cost.index - SEAT_BASE).toBeLessThan(seats)
         expect(cost.index - SEAT_BASE).not.toBe(0)
@@ -62,7 +62,7 @@ describe('drawn and answered on the dev table', () => {
   it.each([
     ['divide', 'DivideAmount', 'Confirm'],
     ['divide-three', 'DivideAmount', 'Confirm'],
-    ['costs', 'ChooseCosts', 'Confirm costs'],
+    ['costs', 'ChooseCosts', 'Cast without extras'],
   ])('%s: the prompt of %s and %s clears it', async (prompt, name, button) => {
     const game = table(2, prompt)
     const user = userEvent.setup()
@@ -78,7 +78,7 @@ describe('drawn and answered on the dev table', () => {
     await user.click(screen.getByRole('button', { name: 'Gift a card to Bo' }))
     await user.click(screen.getByRole('button', { name: 'Gift a card to Cy' }))
     expect(document.querySelector('[data-slot="costs-problem"]')).not.toBeNull()
-    await user.click(must(screen.getAllByRole('button', { name: 'Confirm costs' })[0]))
+    await user.click(must(screen.getAllByRole('button', { name: 'Cast with a gift to Bo' })[0]))
     expect(game.session.store.getState().pending).toBeNull()
   })
 

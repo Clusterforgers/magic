@@ -1,0 +1,23 @@
+what	drafts	printed_cards	written_already
+frame: NUM — NUM | (a line of a dice table)	8		yes
+frame: NUM or more / for each TYPE	8		yes
+frame: at the beginning of	5		yes
+frame: the top TYPE of	5		yes
+frame: for as long as	5		yes
+frame: that PLAYER or that TYPE's PLAYER	3	22	yes
+frame: searches their ZONE for	3	15	yes
+frame: clash with PLAYER	2	19	yes
+frame: , where NUM is the number of	2		yes
+drafts with one open clause that lack 1 piece	47		
+drafts with one open clause that lack 2 pieces	105		
+drafts with one open clause that lack 3 pieces	176		
+drafts with one open clause that lack 4 pieces	163		
+drafts with one open clause that lack 5 pieces	130		
+drafts with one open clause that lack 6 pieces	87		
+drafts with one open clause that lack 7 pieces	45		
+drafts with one open clause that lack 8 pieces	56		
+drafts with one open clause that lack 9 or more pieces	84		
+open clauses whose frame stands on three or more other cards	242		
+open clauses whose frame stands on two other cards	42		
+open clauses whose frame stands on one other cards	84		
+open clauses whose frame stands on no other cards	728		

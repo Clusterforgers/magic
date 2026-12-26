@@ -16,6 +16,8 @@
 //! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
 //! `loop bounded` that the loop offered ends by itself, and `rounds N` runs an offered loop N more times.
 //!
+//! A way to cast, a cost or a side that is the only one open is taken without a line; `opt` and `costs` answer the rest.
+//!
 //! A card is any of the corpus, of `cards.jsonl` or of the drafts of `mtg-cli` (`drafts/`, with `drafts/fixtures/`); a
 //! card without a proved reading plays with its draft, as a player's read would run it.
 
@@ -622,10 +624,16 @@ impl Table {
             .map_err(|error| error.to_string())
     }
 
+    /// Gives the answer, then takes the one way or cost that is open where the others cannot be chosen now.
     fn give(&mut self, answer: Answer) -> Outcome<()> {
         self.driver
             .answer(answer)
-            .map(drop)
+            .map_err(|error| error.to_string())?;
+        if self.driver.decision().is_err() {
+            return Ok(());
+        }
+        self.driver
+            .take_what_is_open()
             .map_err(|error| error.to_string())
     }
 

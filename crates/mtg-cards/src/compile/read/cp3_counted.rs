@@ -346,7 +346,7 @@ fn own_each(counted: &Amount, affected: &Ref, it: &str) -> Option<String> {
         ),
         Amount::Tally {
             event: TallyEvent::Attacked,
-            who: Ref::You,
+            who: Ref::EachPlayer,
             filter: Selector(filter),
         } if filter.as_slice() == [Pred::Is(Ref::Affected)] => {
             format!("time {it} has attacked this turn")

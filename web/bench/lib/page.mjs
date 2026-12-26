@@ -4,7 +4,7 @@
 export function instrument() {
   const OVERLAYS =
     '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-slot="choice-overlay"],[data-slot="decision-window"],[data-slot="decision-sheet"],[data-slot="ability-chooser"]'
-  const bench = { opened: 0, shift: 0, pressedAt: null, changedAt: null, quietSince: 0 }
+  const bench = { opened: 0, shift: 0, slow: 0, pressedAt: null, changedAt: null, quietSince: 0 }
   window.__bench = bench
   try {
     localStorage.setItem('table-tour', 'seen')
@@ -47,6 +47,10 @@ export function instrument() {
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) bench.shift += entry.value
   }).observe({ type: 'layout-shift', buffered: true })
+  // A long task holds the page for more than 50 ms: no frame is drawn while it runs.
+  new PerformanceObserver((list) => {
+    bench.slow += list.getEntries().length
+  }).observe({ type: 'longtask' })
   const pressed = () => {
     bench.pressedAt = performance.now()
     bench.changedAt = null

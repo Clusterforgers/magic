@@ -98,6 +98,12 @@ pub fn process(
     })
 }
 
+/// Whether the ability is an effect about the entering of the permanent that has it.
+pub(crate) fn clread27_own_entering(rules: &Ability) -> bool {
+    matches!(rules, Ability::Replacement { when, .. }
+        if matches!(when, ReplaceWhen::Enters { .. }) && is_self(when))
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
@@ -176,6 +182,7 @@ fn replaced(
             draws_changed: false,
             pulled: Vec::new(),
             r109_replaced: Vec::new(),
+            clread27_exiled: Vec::new(),
             activated: Vec::new(),
             putter: crate::triggers::cause_of(state, &original, state)
                 .map(|cause| (cause.player, state.resolving().is_some())),
@@ -1072,6 +1079,8 @@ enum Action {
     Replace(ReplaceBy),
     /// The permanent is tapped, loses its damage and leaves combat instead of being destroyed (CR 701.19).
     Regenerate,
+    /// The cards of a merged token go to the zone, and not the token (`ce6_token_piles`).
+    Ce6CardsTo(ZoneKind),
 }
 
 impl Action {
@@ -1195,6 +1204,8 @@ struct Pass<'a> {
     draws_changed: bool,
     /// The players whose draws a replacement took the place of in this batch, once for each draw.
     r109_replaced: Vec<PlayerId>,
+    /// What the replacement of a permanent sent into exile, each with that permanent.
+    clread27_exiled: Vec<(ObjectRef, ObjectId)>,
     /// The commanders put into the command zone in place of being drawn: the draws after them take the cards below.
     pulled: Vec<ObjectId>,
     /// The objects that activated an ability in this batch: what they pay is a cost, not an effect.
@@ -1743,9 +1754,14 @@ impl Pass<'_> {
                 let Some(reference) = self.reference(*entered) else {
                     return Ok(false);
                 };
-                match self.mp6_selects_entered((controller, object), bound, what, *entered)? {
-                    Some(selected) => selected,
-                    None => scope.selects(what, reference)?,
+                if let Some(selected) =
+                    self.mp6_selects_entered((controller, object), bound, what, *entered)?
+                {
+                    selected
+                } else {
+                    let mut scope = scope.clone();
+                    scope.ce6_land_played = self.ce6_land_played(*entered);
+                    scope.selects(what, reference)?
                 }
             }
             (ReplaceWhen::ZoneChange { .. }, Unit::Enter { object, .. }) => {
@@ -1840,7 +1856,8 @@ impl Pass<'_> {
                     }))
                 || (unpreventable && Action::Replace(by.clone()).prevents())
                 || matches!(by, ReplaceBy::Dredge(cards) if !step.can_dredge(at, source.object.id, *cards))
-                || !step.c6_blk_matches(at, source, when, &unit)?
+                || !(step.c6_blk_matches(at, source, when, &unit)?
+                    || step.ce6_takes_the_cards(at, source, &unit)?)
                 || !step.r1193_reaches(at, when, &unit)
                 || !step.r5517_caused_own(at, when, &unit)
                 || (r5515_returns_as_new(step.state, source, &unit)
@@ -1868,11 +1885,17 @@ impl Pass<'_> {
             let Some(by) = step.r304c_fixed(at, by, source)? else {
                 return Ok(());
             };
+            let action = match by {
+                ReplaceBy::MoveTo(kind) if step.ce6_takes_the_cards(at, source, &unit)? => {
+                    Action::Ce6CardsTo(kind)
+                }
+                by => Action::Replace(by),
+            };
             found.push(Candidate {
                 origin,
                 object: source.object,
                 controller: source.controller,
-                action: Action::Replace(by),
+                action,
                 is_self: is_self(when),
             });
             Ok(())
@@ -2759,6 +2782,7 @@ impl Pass<'_> {
         }
         let text = match &candidate.action {
             Action::Regenerate => "Regenerate the permanent instead (~).".to_owned(),
+            Action::Ce6CardsTo(_) => "The cards of the token go elsewhere instead (~).".to_owned(),
             Action::Replace(ReplaceBy::Prevent) => "Prevent that damage (~).".to_owned(),
             Action::Replace(ReplaceBy::PreventUpTo(left)) => {
                 format!("Prevent the next {left} of that damage (~).")
@@ -2971,6 +2995,7 @@ impl Pass<'_> {
                 player,
                 kind: DecisionKind::ChooseOption(OptionOptions {
                     can_cancel: false,
+                    barred: Vec::new(),
                     source: chosen.object.id,
                     options,
                     text: format!("Choose the damage {maker} prevents first."),
@@ -3039,6 +3064,11 @@ impl Pass<'_> {
         r35_mills::r35_fresh_mills(self.state, &mut events);
         en1_damage::en1_damage_before_leaving(&mut events);
         g12a_library::g12a_order_shuffles(self.state, &mut events);
+        events.extend(clread27_exiled_with::remembered(
+            self.state,
+            &self.clread27_exiled,
+            &events,
+        ));
         events.extend(
             self.r109_replaced
                 .iter()
@@ -3064,6 +3094,17 @@ impl Pass<'_> {
         let by = match &candidate.action {
             Action::Regenerate => {
                 self.regenerate(at, candidate);
+                return Ok(Applied::Done);
+            }
+            Action::Ce6CardsTo(kind) => {
+                if let Unit::Move {
+                    object, from, to, ..
+                } = unit
+                    && let Some(moving) = self.state.object(object)
+                {
+                    let instead = Self::ce6_zone_for(moving, *kind);
+                    self.ce6_part_cards(at, (object, from, to), instead, &applied);
+                }
                 return Ok(Applied::Done);
             }
             // A printed regeneration is not used up as a shield is.
@@ -3199,6 +3240,9 @@ impl Pass<'_> {
                 };
                 self.slots[at].applied.clone_from(&applied);
                 if destination != *to {
+                    if *kind == ZoneKind::Exile {
+                        self.clread27_exiled.push((candidate.object, *object));
+                    }
                     self.redirect(at, *object, *from, destination, &applied);
                 }
             }
@@ -4961,6 +5005,7 @@ impl Pass<'_> {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source,
                             options,
                             text,
@@ -5185,8 +5230,11 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod ce6_stays_out;
+mod ce6_token_piles;
 mod clread19_redirect;
 mod clread21_next_time;
+mod clread27_exiled_with;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;

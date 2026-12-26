@@ -56,8 +56,26 @@ pub struct Knobs {
     /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
     /// (`main-<level>` of `examples/bot_tournament.rs`).
     pub sense: f64,
+    /// The number of one common-sense rule that is left out alone; 0 for none.
+    pub without: f64,
+    /// The number of one rule past 79 that plays alone beside those before; 0 plays all.
+    pub only: f64,
 }
 
+/// Defines the rules and [`names_rule`], which knows the number of each.
+macro_rules! numbered {
+    ($(#[$about:meta])* pub enum $rule:ident { $($(#[$doc:meta])* $name:ident = $number:literal,)* }) => {
+        $(#[$about])*
+        pub enum $rule { $($(#[$doc])* $name = $number,)* }
+
+        /// Whether `number` is that of a rule, so a tool can refuse one that leaves nothing out.
+        pub fn names_rule(number: f64) -> bool {
+            [$($number),*].into_iter().any(|rule: u8| (f64::from(rule) - number).abs() < 0.5)
+        }
+    };
+}
+
+numbered! {
 /// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
 /// keeps those up to its number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -164,11 +182,76 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// A card is put aside for a later turn (foretold, plotted, suspended) with mana nothing else uses, and the spell of
+    /// a prepared permanent and the payments an effect offers are plays like others.
+    Aside = 53,
+    /// Two or three spells that use the mana better than the best single one are cast in its place.
+    Pairs = 54,
+    /// A spell that makes mana is judged by the best permanent its mana casts.
+    Rituals = 55,
+    /// An ability that costs mana is used as often as the mana allows, not three times a turn.
+    Sinks = 56,
+    /// What grows as a land enters is cast before the land when the mana is there without it.
+    Growing = 57,
+    /// A card worth less to the seat than an unseen one is cycled with mana left over.
+    Cycles = 59,
+    /// An amount shared among targets goes where it kills most, not at one target or by chance.
+    Shares = 60,
+    /// A gift is promised to the opponent it helps least and joins no set of the other costs.
+    Promises = 61,
+    /// A simulation and the tree look at the modes and extra costs of a play, and puts all the mana there is into X.
+    Looks = 62,
+    /// Triggers, replacement effects and cards put back go in the better order.
+    Orders = 63,
+    /// What a permanent enters as a copy of, and which of two of a legend stays, is what is worth most.
+    Gained = 64,
+    /// A question of a play made in combat is judged once the combat is over.
+    Moments = 65,
+    /// A target chosen before the seat's own combat is judged by the attack it leads to.
+    Ahead = 66,
+    /// Of cards given up or paid with the least and the most valuable ones are tried, none by chance.
+    Swaps = 68,
+    /// Burn goes at what it kills before what it only scratches, and at a player before that when it kills nothing.
+    Burnt = 69,
+    /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
+    Walkers = 70,
+    /// A block counts what the planeswalker under attack is worth.
+    Guards = 72,
+    /// The attack is weighed as a whole ([`super::clash`]): numbers, real evasion, blocks by several, splits.
+    Clash = 80,
+    /// Twenty-one damage of one commander and ten poison counters are deaths a block is made against.
+    OtherDeaths = 81,
+    /// Three creatures block together when that kills and two do not.
+    Triples = 82,
+    /// A creature that regenerates itself for mana the seat has blocks as one that lives.
+    Regrowth = 83,
+    /// An ability or instant for this turn alone is judged by the attack it makes, as a sorcery is.
+    Openers = 84,
+    /// Who may block whom is asked of the rules (protection, menace, "can't be blocked"), not read off flying alone.
+    Evasion = 85,
+    /// A seat whose blocks leave it dead looks at more of them than its budget of forecasts allows.
+    LastStand = 86,
+    /// Of two spells the mana pays for, the one the other profits from is cast first.
+    Order = 90,
+    /// Without a land to play, a spell that finds cards is cast before the others the mana still pays for.
+    Finders = 91,
+    /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
+    /// pay for what else the seat holds.
+    LandFaces = 92,
+    /// An Equipment is moved before combat for the attack it makes, not only for the creature it leaves.
+    Equips = 93,
+    /// Without a look at the next turn, a play that takes the mana of an answer in hand has to beat half the answer's
+    /// worth, not all of it.
+    Tempo = 94,
+}
 }
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
-    knobs().sense >= f64::from(rule as u8)
+    let (knobs, number) = (knobs(), f64::from(rule as u8));
+    // Rules are whole numbers: half a step tells two apart.
+    let alone = knobs.only < 0.5 || number < 80.0 || (knobs.only - number).abs() < 0.5;
+    knobs.sense >= number && (knobs.without - number).abs() > 0.5 && alone
 }
 
 impl Knobs {
@@ -198,6 +281,8 @@ impl Knobs {
         rival: 0.4,
         spread: 0.2,
         sense: 99.0,
+        without: 0.0,
+        only: 0.0,
     };
 
     /// The constants every brain plays with.
@@ -223,7 +308,8 @@ pub fn with_knobs<T>(knobs: Knobs, work: impl FnOnce() -> T) -> T {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a thread plays with the tuned constants unless a tuner swaps others in for a while.
+    //! Goal: a thread plays with the tuned constants unless a tuner swaps others in for a while, and the rule named is
+    //! left out alone.
     use super::*;
 
     #[test]
@@ -234,5 +320,31 @@ mod tests {
         let seen = with_knobs(other, knobs);
         assert_eq!(seen, other);
         assert_eq!(knobs(), Knobs::TUNED);
+    }
+
+    #[test]
+    fn a_rule_is_followed_up_to_the_sense_unless_it_is_left_out() {
+        let plays = |sense: f64, without: f64| {
+            let mut knobs = Knobs::TUNED;
+            (knobs.sense, knobs.without) = (sense, without);
+            let rules = [Rule::SureKill, Rule::Rounds, Rule::Walkers];
+            with_knobs(knobs, || rules.map(follows))
+        };
+        assert_eq!(plays(99.0, 0.0), [true, true, true]);
+        assert_eq!(plays(52.0, 0.0), [true, true, false]);
+        assert_eq!(plays(99.0, 52.0), [true, false, true]);
+        assert_eq!(plays(52.0, 2.0), [false, true, false]);
+    }
+
+    #[test]
+    fn a_number_without_a_rule_is_known() {
+        let missing = [0.0, 3.0, 67.0, 71.5, 200.0, -1.0];
+        assert!(missing.into_iter().all(|number| !names_rule(number)));
+        let rules = [Rule::OwnBlockers, Rule::Rounds, Rule::Walkers];
+        assert!(
+            rules
+                .into_iter()
+                .all(|rule| names_rule(f64::from(rule as u8)))
+        );
     }
 }

@@ -63,10 +63,14 @@ toughness: number | null,
  */
 abilities: Array<AbilityDef>, 
 /**
- * The words name stickers added to its name, in the order they were put on (layer 3); the name is these words
- * and the printed name after them.
+ * The words name stickers added to its name, in the order they were put on (layer 3), each before the
+ * name or where `ce6_name_after` says.
  */
 name_words?: Array<string>, 
+/**
+ * After how many words of the name it found each of `name_words` goes (CR 123.6b).
+ */
+ce6_name_after?: Array<number>, 
 /**
  * The name an effect gave it in place of its printed one ("named Legitimate Businessperson", layer 3).
  */

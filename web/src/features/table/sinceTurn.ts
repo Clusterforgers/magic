@@ -1,0 +1,102 @@
+/** What the others did since the viewer's last turn, in a line for each of them and one for the viewer's losses. */
+import type { LogEntry } from '@/play/store'
+import type { Event, ObjectId, PlayerId } from '@/protocol/generated'
+import { countedNames } from './eventText'
+import type { EventNames } from './eventText'
+
+/** The most different names one line says; the rest is a number. */
+const NAMES_MOST = 4
+
+/** What one seat did. */
+interface Deeds {
+  cast: ObjectId[]
+  /** The creatures it attacked the viewer with. */
+  attacked: ObjectId[]
+  out: boolean
+}
+
+/** The public event of an entry, when it has fields. */
+const told = (entry: LogEntry | undefined): Exclude<Event, string> | null =>
+  entry !== undefined && 'Public' in entry.event && typeof entry.event.Public !== 'string'
+    ? entry.event.Public
+    : null
+
+/** The names of `ids`, equal ones counted: "Goblin ×15, Krenko and 3 more". */
+function namesOf(ids: readonly ObjectId[], names: EventNames): string {
+  const all = ids.map((id) => names.card(id))
+  const kinds = [...new Set(all)]
+  if (kinds.length <= NAMES_MOST) return countedNames(all)
+  const shown = all.filter((name) => kinds.indexOf(name) < NAMES_MOST - 1)
+  return `${countedNames(shown, ', ')} and ${all.length - shown.length} more`
+}
+
+/**
+ * The summary for the turn of `viewer` that begins at `at` in `log`: what each other seat cast and attacked the viewer
+ * with, who is out, and what the viewer lost, since the viewer's turn before it. It tells public events only. Empty
+ * before the viewer's second turn, unless the log no longer reaches back to the first, and in an extra turn.
+ */
+export function sinceLastTurn(
+  log: readonly LogEntry[],
+  at: number,
+  names: EventNames,
+  viewer: PlayerId,
+): string[] {
+  let from = at - 1
+  for (; from >= 0; from -= 1) {
+    const event = told(log[from])
+    if (event !== null && 'TurnBegan' in event && event.TurnBegan.active === viewer) break
+  }
+  if (from < 0 && (log[0]?.seq ?? 0) === 0) return []
+  const seats = new Map<PlayerId, Deeds>()
+  const deedsOf = (seat: PlayerId): Deeds => {
+    const known = seats.get(seat) ?? { cast: [], attacked: [], out: false }
+    seats.set(seat, known)
+    return known
+  }
+  let between = false
+  let life = 0
+  const lost: ObjectId[] = []
+  // The viewer's own turn is no news: the summary starts with the turn after it.
+  let mine = from >= 0
+  for (const entry of log.slice(Math.max(from + 1, 0), at)) {
+    const event = told(entry)
+    if (event === null) continue
+    if ('TurnBegan' in event) {
+      mine = false
+      between = true
+    }
+    if (mine) continue
+    if ('SpellCast' in event && event.SpellCast.player !== viewer)
+      deedsOf(event.SpellCast.player).cast.push(event.SpellCast.object)
+    if ('AttackersDeclared' in event && event.AttackersDeclared.player !== viewer)
+      deedsOf(event.AttackersDeclared.player).attacked.push(
+        ...event.AttackersDeclared.attackers
+          .filter(([, target]) => 'Player' in target && target.Player === viewer)
+          .map(([id]) => id),
+      )
+    if ('PlayerLost' in event && event.PlayerLost.player !== viewer)
+      deedsOf(event.PlayerLost.player).out = true
+    if ('LifeLost' in event && event.LifeLost.player === viewer) life -= event.LifeLost.amount
+    if ('LifeGained' in event && event.LifeGained.player === viewer) life += event.LifeGained.amount
+    if (
+      'ZoneChanged' in event &&
+      event.ZoneChanged.from === 'Battlefield' &&
+      names.owner?.(event.ZoneChanged.object) === viewer
+    )
+      lost.push(event.ZoneChanged.object)
+  }
+  const lines = [...seats].flatMap(([seat, { cast, attacked, out }]) => {
+    const did = [
+      ...(cast.length === 0 ? [] : [`cast ${namesOf(cast, names)}`]),
+      ...(attacked.length === 0 ? [] : [`attacked you with ${namesOf(attacked, names)}`]),
+      ...(out ? ['is out of the game'] : []),
+    ]
+    return did.length === 0 ? [] : [`${names.seat(seat)}: ${did.join('; ')}`]
+  })
+  const own = [
+    ...(life === 0 ? [] : [`${life > 0 ? '+' : '−'}${Math.abs(life)} life`]),
+    ...(lost.length === 0 ? [] : [`lost ${namesOf(lost, names)}`]),
+  ]
+  if (own.length > 0) lines.push(`You: ${own.join('; ')}`)
+  return lines.length === 0 && between ? ['No spells, and nobody attacked you'] : lines
+}

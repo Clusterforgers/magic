@@ -1,4 +1,4 @@
-/** Goal: every kind of stack-forecast change reads in the fewest words ("+3/+3 → 7/7", "3 damage · dies", "−3 → 37"), signs carry a true minus, and a card or seat with no change has no words. */
+/** Goal: every kind of stack-forecast change reads in the fewest words ("+3/+3 → 7/7", "3 damage · dies", "−3 → 37"), signs carry a true minus, a counter that the new power and toughness already say is left out, and a card or seat with no change has no words. */
 import { describe, expect, it } from 'vitest'
 import type { Change } from '@/protocol/generated'
 import { changeWords, forecastWords, signed } from './forecastWords'
@@ -37,6 +37,32 @@ describe('one change', () => {
 })
 
 describe('a card or seat', () => {
+  it.each<[string, Change[], string]>([
+    [
+      'the counter that is the whole change is said once',
+      [{ Stats: { power: [8, 9], toughness: [8, 9] } }, { Counters: { kind: '+1/+1', count: [0, 1] } }],
+      '+1/+1 → 9/9',
+    ],
+    [
+      'so are three of them',
+      [{ Stats: { power: [2, 5], toughness: [2, 5] } }, { Counters: { kind: '+1/+1', count: [1, 4] } }],
+      '+3/+3 → 5/5',
+    ],
+    [
+      'a counter beside another pump is said',
+      [{ Stats: { power: [2, 5], toughness: [2, 5] } }, { Counters: { kind: '+1/+1', count: [0, 1] } }],
+      '+3/+3 → 5/5 · +1 +1/+1 counter',
+    ],
+    [
+      'a counter of another kind is said',
+      [{ Stats: { power: [2, 3], toughness: [2, 3] } }, { Counters: { kind: 'loyalty', count: [0, 1] } }],
+      '+1/+1 → 3/3 · +1 loyalty counter',
+    ],
+    ['a counter alone is said', [{ Counters: { kind: '+1/+1', count: [0, 1] } }], '+1 +1/+1 counter'],
+  ])('%s', (_what, changes, words) => {
+    expect(forecastWords(changes)).toBe(words)
+  })
+
   it('joins its changes in the engine order', () => {
     expect(forecastWords([{ Damage: { amount: 3 } }, { Leaves: { fate: 'Dies' } }])).toBe('3 damage · dies')
   })

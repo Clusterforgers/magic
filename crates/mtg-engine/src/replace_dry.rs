@@ -205,6 +205,7 @@ mod tests {
             player: PlayerId(0),
             kind: DecisionKind::ChooseOption(OptionOptions {
                 can_cancel: false,
+                barred: Vec::new(),
                 source: ObjectId(1),
                 options: vec![
                     ChoiceOption::Label("a".into()),

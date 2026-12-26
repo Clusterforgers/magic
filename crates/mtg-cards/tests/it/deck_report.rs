@@ -199,6 +199,24 @@ fn pairing_specs() -> Vec<Spec> {
             "Legendary Artifact Creature \u{2014} Golem",
             "",
         ),
+        Spec {
+            text: "Rulebreaker \u{2014} A deck with this commander can have any land cards.",
+            ..spec(
+                40,
+                "Land Breaker",
+                "Legendary Creature \u{2014} Minotaur",
+                "W",
+            )
+        },
+        Spec {
+            text: "Rulebreaker \u{2014} A deck with this commander has no maximum deck size.",
+            ..spec(
+                41,
+                "Size Breaker",
+                "Legendary Creature \u{2014} Homunculus",
+                "U",
+            )
+        },
     ]
 }
 
@@ -453,6 +471,26 @@ fn sixty(extra: &[DeckLine]) -> Vec<DeckLine> {
 #[case::a_companion_outside_the_identity(
     atraxa(50, 49, &[line(Companion, "Lightning Bolt", 1)]),
     vec![IssueCode::ColorIdentity]
+)]
+#[case::a_rulebreaker_lets_the_lands_in(
+    vec![line(Commander, "Land Breaker", 1), line(Main, "Forest", 50), line(Main, "Island", 49)],
+    vec![]
+)]
+#[case::a_rulebreaker_lets_in_only_what_it_names(
+    vec![line(Commander, "Land Breaker", 1), line(Main, "Forest", 98), line(Main, "Lightning Bolt", 1)],
+    vec![IssueCode::ColorIdentity]
+)]
+#[case::a_rulebreaker_says_nothing_of_a_companion(
+    vec![line(Commander, "Land Breaker", 1), line(Main, "Forest", 99), line(Companion, "Lightning Bolt", 1)],
+    vec![IssueCode::ColorIdentity]
+)]
+#[case::no_maximum_size(
+    vec![line(Commander, "Size Breaker", 1), line(Main, "Island", 240)],
+    vec![]
+)]
+#[case::no_maximum_size_has_a_minimum(
+    vec![line(Commander, "Size Breaker", 1), line(Main, "Island", 98)],
+    vec![IssueCode::DeckSize]
 )]
 fn commander_decks(#[case] lines: Vec<DeckLine>, #[case] expected: Vec<IssueCode>) {
     let found = report("commander", &lines);

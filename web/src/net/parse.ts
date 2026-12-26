@@ -169,6 +169,8 @@ function isWhy(value: unknown): value is Why {
       return Array.isArray(inner.cost) && isCount(inner.at_hand)
     case 'ForbiddenBy':
       return inner.name === undefined || isText(inner.name)
+    case 'Part':
+      return isText(inner.needs)
     case 'Counters':
       return isText(inner.counter) && isCount(inner.needs) && isCount(inner.has)
     case 'SplitSecond':
@@ -659,7 +661,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one, places } = value
+  const { clause, cause, run, steps, as_one, places, same } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -669,7 +671,8 @@ function isAsking(value: unknown): value is AskingView {
       (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry))) &&
     (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
     (places === undefined || isListOf(places, isText)) &&
-    (as_one === undefined || isAsOne(as_one))
+    (as_one === undefined || isAsOne(as_one)) &&
+    (same === undefined || isCount(same))
   )
 }
 
@@ -707,6 +710,7 @@ function isAutoChoices(value: unknown): value is SentAutoChoices {
     (value.skip_triggers === undefined || isFlag(value.skip_triggers)) &&
     (value.auto_pay === undefined || isFlag(value.auto_pay)) &&
     (value.auto_pay_all === undefined || isFlag(value.auto_pay_all)) &&
+    (value.show_payment === undefined || isFlag(value.show_payment)) &&
     (value.stack_stops === undefined || ['All', 'Opponents', 'Aimed'].includes(value.stack_stops as string))
   )
 }

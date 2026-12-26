@@ -13,7 +13,7 @@ const R287_WHOLES: [(&str, &str); 45] = [
     ),
     // agitator_ant
     (
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"May":{"who":{"Bound":"player"},"effects":[{"Choose":{"who":{"Bound":"player"},"from":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Bound":"player"}}]},"as":"creature"}},{"PutCounters":{"on":{"Bound":"creature"},"counter":"+1/+1","count":2}},{"Goad":{"what":{"Bound":"creature"}}}]}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"May":{"who":{"Bound":"player"},"effects":[{"Choose":{"who":{"Bound":"player"},"from":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Bound":"player"}}]},"as":"creature"}},{"PutCounters":{"on":{"Bound":"creature"},"counter":"+1/+1","count":2}}]}}]}},{"Goad":{"what":{"Ce6GotCounters":{}}}}]}}"#,
         r"At the beginning of your end step, each player may put two +1/+1 counters on a creature they control. Goad each creature that had counters put on it this way.",
     ),
     // angel_of_destiny

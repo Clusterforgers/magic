@@ -10,7 +10,7 @@ use mtg_core::mana::ManaCost;
 
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
-use crate::choose::{Choices, CostsOptions, CostsTotal, OptionalCost};
+use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
 use crate::mana_takes::r5506_leave_to_parts;
@@ -335,10 +335,11 @@ pub(super) fn mana_of(ctx: &Ctx<'_>, choices: &Choices) -> Option<ManaCost> {
 }
 
 /// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs, none
-/// and each alone of many. A total that cannot be worked out is left out.
+/// and each alone of many, then each of the `barred` ones alone. A total that cannot be worked out is left out.
 pub(super) fn with_each(
     ctx: &Ctx<'_>,
     offered: &[OptionalCost],
+    barred: &[BarredCost],
     with: impl Fn(&[usize]) -> Choices,
 ) -> Vec<CostsTotal> {
     let sets: Vec<Vec<usize>> = if offered.len() > CostsOptions::SETS {
@@ -357,6 +358,7 @@ pub(super) fn with_each(
             .collect()
     };
     sets.into_iter()
+        .chain(barred.iter().map(|cost| vec![cost.index]))
         .filter_map(|costs| {
             let mana = mana_of(ctx, &with(&costs))?;
             Some(CostsTotal { costs, mana })

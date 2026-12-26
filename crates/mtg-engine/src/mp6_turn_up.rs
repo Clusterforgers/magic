@@ -101,40 +101,19 @@ pub(crate) fn chosen(state: &GameState, id: ObjectId, choices: &Choices) -> Opti
         .nth(usize::from(choices.cost_variant()))
 }
 
-/// The ways `player` can pay to turn `id` face up, each with its place among [`turn_ups`].
-pub(crate) fn payable(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<(u8, TurnUp)> {
-    let ways = turn_ups(state, id);
-    if ways.len() < 2 {
-        return (0..).zip(ways).collect();
-    }
-    let Some(seat) = state.player(player) else {
-        return Vec::new();
+/// What the question which cost turns the permanent face up calls `up`.
+pub(crate) fn label(up: &TurnUp) -> ChoiceOption {
+    let word = match (up.megamorph, up.morph, up.disguise) {
+        (true, ..) => "megamorph cost",
+        (_, true, _) => "morph cost",
+        (.., true) => "disguise cost",
+        _ => "mana cost",
     };
-    let sources = crate::priority::mana_options(state, player);
-    let funds = (seat.mana(), sources.as_slice(), seat.life());
-    (0..)
-        .zip(ways)
-        .filter(|(_, up)| can_pay(state, (player, id), up, funds))
-        .collect()
-}
-
-/// The answers of the question which cost turns the permanent face up.
-pub(crate) fn labels(ways: &[(u8, TurnUp)]) -> Vec<ChoiceOption> {
-    ways.iter()
-        .map(|(_, up)| {
-            let word = match (up.megamorph, up.morph, up.disguise) {
-                (true, ..) => "megamorph cost",
-                (_, true, _) => "morph cost",
-                (.., true) => "disguise cost",
-                _ => "mana cost",
-            };
-            let x = "{X}".repeat(usize::try_from(up.x).unwrap_or(0));
-            let mana = format!("{x}{}", up.mana);
-            ChoiceOption::Label(if mana.is_empty() {
-                format!("Pay its {word}")
-            } else {
-                format!("Pay its {word}, {mana}")
-            })
-        })
-        .collect()
+    let x = "{X}".repeat(usize::try_from(up.x).unwrap_or(0));
+    let mana = format!("{x}{}", up.mana);
+    ChoiceOption::Label(if mana.is_empty() {
+        format!("Pay its {word}")
+    } else {
+        format!("Pay its {word}, {mana}")
+    })
 }

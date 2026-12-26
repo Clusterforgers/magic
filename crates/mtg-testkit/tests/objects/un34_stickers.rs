@@ -1,4 +1,4 @@
-//! Goal: stickers (CR 123) play at tables of two to four seats: a seat puts a sticker of one of its sheets on a permanent it owns for the sticker's tickets, a name sticker adds its words to the name the game reads (layer 3), an ability sticker gives its ability (layer 6) and a power/toughness sticker sets both (layer 7b); a sticker is used once, one the seat cannot pay for is not offered, the card keeps its stickers when it leaves but they change nothing there, the other seats are untouched and the log replays to the same state. Claiming the prize of an Attraction triggers its prize ability and "whenever you claim the prize", and each Attraction visited triggers "whenever you visit an Attraction".
+//! Goal: stickers (CR 123) play at tables of two to four seats: a seat puts a sticker of one of its sheets on a permanent it owns for the sticker's tickets, a name sticker adds its words to the name the game reads where its player puts them (layer 3), an ability sticker gives its ability (layer 6) and a power/toughness sticker sets both (layer 7b); a sticker is used once, one the seat cannot pay for is not offered, the card keeps its stickers when it leaves but they change nothing there, the other seats are untouched and the log replays to the same state. Claiming the prize of an Attraction triggers its prize ability and "whenever you claim the prize", and each Attraction visited triggers "whenever you visit an Attraction".
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -74,12 +74,19 @@ fn bear_of(driver: &Driver, seat: usize) -> ObjectId {
         .unwrap()
 }
 
+/// The question where in the name a name sticker goes (CR 123.6b): before it, after its first word and so on.
+const PLACE: &str = "Choose where in the name the sticker goes.";
+
 /// Casts the Stickerer and picks the sticker whose words begin with `pick`, when asked.
 fn put(driver: &mut Driver, pick: &str) -> Result<(), ScriptError> {
     driver.cast("Stickerer")?;
     while !driver.state().stack().is_empty() {
         let decision = driver.decision()?.clone();
         if let DecisionKind::ChooseOption(options) = &decision.kind {
+            if options.text == PLACE {
+                driver.answer(Answer::ChooseOption(OptionChoice(1)))?;
+                continue;
+            }
             // The offered stickers follow the sheet: the name, the flying and the 5/5 sticker.
             let wanted = ["Wicked", "Flying", "5/5"]
                 .iter()
@@ -117,7 +124,7 @@ fn a_sticker_changes_the_permanent_it_is_put_on(
     let chars = mtg_engine::characteristics::characteristics(state, bear).unwrap();
     let name = state.name_of(bear).unwrap();
     match pick {
-        "Wicked" => assert_eq!(name, "Wicked Grizzly Bears"),
+        "Wicked" => assert_eq!(name, "Grizzly Wicked Bears"),
         "Flying" => {
             assert_eq!(name, "Grizzly Bears");
             assert!(mtg_engine::keywords::has_keyword(
@@ -150,7 +157,9 @@ fn only_the_stickers_the_seat_can_pay_for_are_offered(
     driver.cast("Stickerer")?;
     let mut asked = None;
     while !driver.state().stack().is_empty() {
-        if let DecisionKind::ChooseOption(options) = &driver.decision()?.kind {
+        if let DecisionKind::ChooseOption(options) = &driver.decision()?.kind
+            && options.text != PLACE
+        {
             asked = Some(options.options.len());
         }
         driver.answer_passively()?;
@@ -177,7 +186,7 @@ fn a_sticker_is_used_once_and_stays_on_the_card() -> Result<(), ScriptError> {
     put(&mut driver, "Flying")?;
     let state = driver.state();
     assert_eq!(state.stickers_on(bear).len(), 2);
-    assert_eq!(state.name_of(bear).unwrap(), "Wicked Grizzly Bears");
+    assert_eq!(state.name_of(bear).unwrap(), "Grizzly Wicked Bears");
     // The name sticker is used: a third put offers only the 5/5, which the seat cannot pay for any more.
     let used: Vec<_> = state
         .sticker_sheets(pid(0))

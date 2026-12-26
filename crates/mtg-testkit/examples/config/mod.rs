@@ -1,12 +1,12 @@
 //! Levels with changed settings, by name: `<level>*<share>[:<setting>=<value>,...]` thinks what the level's clock buys
 //! at a live table (`Settings::paced`) times `share`, whatever the machine's load; `@` in place of `*` thinks on the
 //! clock times `share`. The settings are those of the tree search and the policy constants (`veryhard*0.5:doubt=0.5`);
-//! `windows=all` seats it at a table that asks at every priority.
+//! `windows=all` seats it at a table that asks at every priority, `windows=bare` at one that asks it no end step.
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine};
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, names_rule, with_knobs};
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 
@@ -40,6 +40,12 @@ pub fn make(config: &Config, seed: u64, seat: PlayerId) -> Box<dyn SeatBrain> {
     })
 }
 
+/// `number` as the rule a tool leaves out (`Knobs::without`); one that names no rule would measure nothing.
+pub fn left_out(number: f64) -> f64 {
+    assert!(names_rule(number), "no rule has the number {number}");
+    number
+}
+
 /// The config called `name`; `None` when it is a level's plain name.
 pub fn named(name: &str) -> Option<Config> {
     let (level, rest) = name.split_once(['*', '@'])?;
@@ -67,6 +73,14 @@ pub fn named(name: &str) -> Option<Config> {
         let value: f64 = value.parse().unwrap();
         match name {
             "sense" => knobs.sense = value,
+            "without" => knobs.without = left_out(value),
+            "only" => knobs.only = value,
+            "margin" => knobs.margin = value,
+            "tap_out" => knobs.tap_out = value,
+            "reactive" => knobs.reactive = value,
+            "hold_base" => knobs.hold_base = value,
+            "instant_wait" => knobs.instant_wait = value,
+            "flash_wait" => knobs.flash_wait = value,
             "sims" => settings.sims = value as u32,
             "combat" => settings.combat_search = value > 0.0,
             "lookahead" => settings.lookahead = value > 0.0,

@@ -7,7 +7,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Activators, Limit, Timing};
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::refs::{Pred, Ref, Selector, Targetable, ZoneKind};
-use mtg_cards::value::Amount;
+use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -22,7 +22,7 @@ use mtg_engine::rules::Rule;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_testkit::cards::{cost, draw, forest, gain_life, island, mountain, one_target, swamp};
-use mtg_testkit::{Driver, Scenario, ScriptError, ready, sick, tapped};
+use mtg_testkit::{Driver, Scenario, ScriptError, ready, sick, tapped, with_counters};
 use rstest::rstest;
 
 fn card(name: &str) -> Arc<CardDefinition> {
@@ -354,6 +354,8 @@ fn split_second_names_the_spell_for_cards_and_abilities(#[values(2, 3, 4)] playe
 #[case::sorcery_speed(|| vec![ready(engine_with("Slow", vec![CostItem::Tap], Timing::Sorcery, None, None))], "Slow", Step::Upkeep, Unplayable::Timing, Some(Why::SorcerySpeed))]
 #[case::no_spell_to_target(|| vec![ready(engine_with("Redirector", vec![CostItem::Tap], Timing::Instant, None, Some(Targetable::Object(Selector(vec![Pred::Spell])))))], "Redirector", Step::Main1, Unplayable::Targets, Some(target("a spell on the stack", TargetZone::Stack)))]
 #[case::too_little_mana(|| vec![ready(engine_with("Pricey", vec![CostItem::Mana("{3}{R}".parse().unwrap())], Timing::Instant, None, None)), ready(mountain())], "Pricey", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(3, &[Color::Red]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
+#[case::an_x_the_text_defines(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 1), ready(mountain())], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
+#[case::an_x_the_text_defines_with_no_mana(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 3)], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(6, &[]), at_hand: 0, missing: Vec::new(), tax: 0 }))]
 fn an_ability_says_why_in_detail(
     #[values(2, 3, 4)] players: usize,
     #[case] mine: Permanents,

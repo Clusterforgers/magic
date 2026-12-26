@@ -247,6 +247,7 @@ fn more_than_meets_the_eye_casts_the_back_face_from_a_hand(
     let setup = starscream_table(seats, 3).setup()?;
     let mut driver = Driver::from_scenario(starscream_table(seats, 3))?;
     driver.begin_cast("Starscream, Power Hungry")?;
+    driver.take_what_is_open()?;
     driver.expect_decision(0, "pay-mana")?;
     assert_eq!(driver.pay_options()?.cost.to_string(), "{2}{B}");
     driver.answer(Answer::PayMana(mtg_engine::decision::PayChoice::Auto))?;

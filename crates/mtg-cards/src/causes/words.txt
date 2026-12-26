@@ -58,7 +58,7 @@ comparison | half | Half Quotient Times PreventHalf HalfUp PreventHalfNext
 comparison | rounded up | up PreventHalf
 comparison | twice | Times Twice Product Multiply Double limit count=2 by=2 Sum Proliferate When LoyaltyTwice BoastTwice LossTimes Incubate R112RollStore Kicks P158LoyaltyTwiceThis Think+Twice Conjure Devour
 may_or_must | may cast | MayCast CastFromZone P160CastWithin FreeCast AlternativeCost Rule>rule AltCast FlashSacrifice
-may_or_must | may play | MayCast CastFromZone AdditionalLandPlays P160CastWithin ControlSearches
+may_or_must | may play | MayCast CastFromZone AdditionalLandPlays P160CastWithin ControlSearches Ce6OthersGraveyardsAsOwn
 may_or_must | you may | May may optional min=0 MayCast Pay P160CastWithin FreeCast AlternativeCost Rule>rule Reveal AdditionalCost CastFromZone MayStayTapped Either ChooseWithin R6500MayPay CopySpell choose CopyAbility Outside OpeningHand AltCast Exert OpeningReveal TapOrUntap ask Reflexive AsCopy MultiKicker FlashSacrifice Attach R109EntersAttached FreeActivation InstantActivation ChangeTargets all_if RevealOrTapped R6007RevealOrControl PayLifeOrTapped BeholdOrTapped R110MayPreventAmount MayPlusOneInstead R112RerollStored R612MayExchangeTextBoxes MayAddAmount OpeningHandWith R6702MayAttach Crewed CreaturesHelpPay TappedForCounters Reattack MayInstead R115MulliganExile R7071ExileTwoAsCopy AsEnters SacrificeUpTo R6051PlayerGains Instead Redirect Devour r406_held_by
 may_or_must | up to | min=0 max optional up_to ChooseValue most repeatable UpToInDeck BlocksAdditional AdditionalLandPlays R119CanBeBeamedUp SacrificeUpTo
 may_or_must | any number of | min=0 max X min free SacrificeUpTo optional BlocksAdditional AnyNumberInDeck within ask among Times up_to Devour Step Number per R109AssignsAmongDefenders R112RerollStored R6701RemoveAmong PayAnyTimes ExileCardTypes R6501RedistributeLife ChangeTargets ExileFromGraveyard TapPower
@@ -109,7 +109,7 @@ clause_missing | modified | Modified
 clause_missing | enchanted creature | Attached HasAttached
 clause_missing | equipped creature | Attached HasAttached
 clause_missing | blocking | Clread22BlockingAlone Blocking BlockedBy Blocks BecomesBlocked blocking BlockTax CanBlock Step R109DefenderAssigns
-clause_missing | attacking | Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
+clause_missing | attacking | Attacking Ce6Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
 clause_missing | you own | OwnedBy owner In R6012ChooseOrExiled
 clause_missing | under your control | under You controller TokenCreation Performed BattlefieldUnderYours RestartGame
 clause_missing | can't be countered | CantBeCountered Uncounterable BeCountered

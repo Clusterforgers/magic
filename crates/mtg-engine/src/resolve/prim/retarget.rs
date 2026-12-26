@@ -5,18 +5,19 @@ use std::slice::Iter;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::refs::TargetSpec;
+use mtg_cards::value::Amount;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::abilities::Cause;
 use crate::characteristics::{characteristics, controller_of};
 use crate::choose::{
-    Choice, Choices, Target, TargetOptions, YesNoOptions, announced_specs, legal_from, set_rules,
-    spec_bases,
+    Choice, Choices, Target, TargetOptions, YesNoOptions, announced_specs, ce6_kept_total,
+    legal_from, set_rules, spec_bases,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::ObjectRef;
-use crate::resolve::{Cx, ResolveError};
+use crate::resolve::{Cx, ResolveError, Scope};
 use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
@@ -202,6 +203,27 @@ impl<'a> Chain<'a> {
         )
     }
 
+    /// What an amount of a specification is for the object, with the X it was announced with.
+    fn amount(&self, amount: &Amount, choices: &Choices) -> Option<u32> {
+        let mut scope = Scope::announcing(self.state, self.judged, self.original.origin);
+        scope.choices = choices;
+        scope.cause = self.original.cause;
+        Some(u32::try_from(scope.amount(amount).ok()?).unwrap_or(0))
+    }
+
+    /// Whether the targets `changed` has at `at` keep to the total of the specification, for one that has one.
+    fn within_total(&self, at: usize, changed: &Choices) -> bool {
+        let set = &changed.targets[at];
+        ce6_kept_total(
+            self.state,
+            self.specs[at],
+            set.clone(),
+            set.len(),
+            |amount| self.amount(amount, changed),
+        )
+        .is_some()
+    }
+
     /// Whether the targets before `at` are those the object was announced with.
     fn unmoved(&self, at: usize, choices: &Choices) -> bool {
         self.earlier(at, choices) == self.earlier(at, self.original.choices)
@@ -360,6 +382,12 @@ pub(super) fn ask(
         let count = kept.len();
         let wanted = u32::try_from(count).unwrap_or(u32::MAX);
         let keeps = keeps && settled;
+        let Some((within, total)) = ce6_kept_total(cx.state(), spec, legal, count, |amount| {
+            chain.amount(amount, &copy)
+        }) else {
+            continue;
+        };
+        legal = within;
         let set = set_rules(cx.state(), spec, &legal);
         if !keeps && set.available < count {
             continue;
@@ -379,7 +407,7 @@ pub(super) fn ask(
                         triggered: false,
                         apart: set.apart,
                         together: set.together,
-                        total: None,
+                        total,
                         paid: Box::default(),
                         mode: None,
                         divide: None,
@@ -478,6 +506,7 @@ pub(super) fn one_to(
                 }
                 set_rules(state, chain.specs[at], &changed.targets[at]).available
                     >= changed.targets[at].len()
+                    && chain.within_total(at, &changed)
                     && (at + 1..chain.specs.len()).all(|later| chain.keeps_legal(later, &changed))
             }));
         }

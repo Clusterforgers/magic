@@ -1,7 +1,7 @@
 /** Goal: for lists of 1 to 11 options (colors with their symbol, players with the viewer's own seat named, labels, equal labels) the prompt asks in the card's words, draws a button per option with its number key for the first ten, answers the index from a click or its key exactly once, starts with focus on the first option (the one the clock takes), and leaves the keys to a text field. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { ChoiceOption } from '@/protocol/generated'
+import type { BarredOption, ChoiceOption } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 
@@ -206,4 +206,33 @@ describe('a long list', () => {
     await user.keyboard('1')
     expect(answer.mock.calls).toEqual([[{ ChooseOption: 12 }]])
   })
+})
+
+describe('an option that cannot be chosen', () => {
+  const EVOKE: BarredOption = {
+    at: 0,
+    option: { Label: '{4}{B}' },
+    why: { Mana: { cost: [{ Generic: 4 }, { Colored: 'Black' }], at_hand: 2 } },
+    short: [{ Generic: 3 }],
+  }
+  it.each([1, 2, 4])(
+    'stands at its place beside %i others, takes no key and is not pressed',
+    async (count) => {
+      const table = renderDecision(
+        { ChooseOption: { source, options: labels(count), text: 'Cast it how?', barred: [EVOKE] } },
+        { seats: 2 },
+      )
+      const { user, answer, container } = table
+      const list = screen.getByRole('group', { name: 'Options' })
+      expect(list.firstElementChild).toHaveTextContent('{4}{B}, not now: Needs {3} more')
+      expect(list).toHaveAccessibleDescription(/needs \{3\} more/iu)
+      const usable = within(list).getAllByRole('button')
+      expect(usable).toHaveLength(count)
+      expect(usable[0]).toHaveFocus()
+      await user.click(must(container.querySelector('[data-slot="barred-line"]')))
+      expect(answer).not.toHaveBeenCalled()
+      await user.keyboard('1')
+      expect(answer.mock.calls).toEqual([[{ ChooseOption: 0 }]])
+    },
+  )
 })

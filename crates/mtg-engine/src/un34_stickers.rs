@@ -1,7 +1,7 @@
 //! Stickers (CR 123): the sticker sheets a seat brings, three of them chosen at random as the game begins; putting a
 //! sticker on a permanent or card its player owns for the sticker's ticket cost; and the stickers each card has, which
 //! stay on it in every zone. While it is on the battlefield each sticker's change applies as a continuous effect
-//! derived with the layers (a name sticker in layer 3, an ability sticker in layer 6, a power/toughness sticker in
+//! derived with the layers (a name sticker in layer 3, at the place in the name its player chose, an ability sticker in layer 6, a power/toughness sticker in
 //! layer 7b), timestamped when the sticker was put on or the permanent entered, whichever is later.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -66,6 +66,8 @@ pub struct Stickers {
     pub(crate) used: BTreeSet<StickerAt>,
     pub(crate) on: BTreeMap<ObjectId, Vec<StickerAt>>,
     pub(crate) put_at: BTreeMap<StickerAt, u64>,
+    /// After how many words of the name a name sticker was put, when it was not put before them all (CR 123.6b).
+    pub(crate) ce6_after: BTreeMap<StickerAt, u32>,
 }
 
 impl Hash for Stickers {
@@ -80,6 +82,7 @@ impl Hash for Stickers {
         self.used.hash(state);
         self.on.hash(state);
         self.put_at.hash(state);
+        self.ce6_after.hash(state);
     }
 }
 
@@ -295,11 +298,26 @@ impl GameState {
     }
 }
 
-/// A printed name with the words name stickers gave it before it.
-pub fn name_with(words: &[String], printed: &str) -> String {
-    let mut parts: Vec<&str> = words.iter().map(String::as_str).collect();
-    parts.push(printed);
+/// A printed name with the words name stickers gave it, each put after as many words of the name it found as `after`
+/// says, before them all by default (CR 123.6b).
+pub fn name_with(words: &[String], after: &[u32], printed: &str) -> String {
+    let mut parts: Vec<&str> = printed.split(' ').collect();
+    for (at, added) in words.iter().enumerate() {
+        let after = after.get(at).map_or(0, |after| *after as usize);
+        let place = after.min(parts.len());
+        parts.splice(place..place, added.split(' '));
+    }
     parts.join(" ")
+}
+
+/// The name the object would have with the words put after each number of its words, from none to all.
+pub(crate) fn ce6_places(state: &GameState, on: ObjectId, words: &str) -> Vec<String> {
+    let name = state.name_of(on).unwrap_or_default();
+    let count = u32::try_from(name.split(' ').count()).unwrap_or(0);
+    let added = [words.to_owned()];
+    (0..=count)
+        .map(|after| name_with(&added, &[after], &name))
+        .collect()
 }
 
 /// The unused stickers of the sheets the player plays with, whatever their ticket cost.
@@ -376,9 +394,16 @@ fn capitalized(text: &str) -> String {
 }
 
 /// The change a sticker makes to the permanent it is on; an art sticker makes none.
-fn modification(sticker: &Sticker) -> Option<Modification> {
+fn modification(sticker: &Sticker, after: u32) -> Option<Modification> {
     match sticker {
-        Sticker::Name { words, .. } => Some(Modification::AddNameWords(words.clone())),
+        Sticker::Name { words, .. } => Some(if after == 0 {
+            Modification::AddNameWords(words.clone())
+        } else {
+            Modification::Ce6AddNameWords {
+                words: words.clone(),
+                after,
+            }
+        }),
         Sticker::Ability { ability, .. } => {
             Some(Modification::GrantAbility(Arc::new((**ability).clone())))
         }
@@ -393,8 +418,14 @@ fn modification(sticker: &Sticker) -> Option<Modification> {
 }
 
 /// The events of putting the sticker `at` on `on`: the tickets paid, unless it is put on without paying them, and the
-/// sticker put on.
-pub(crate) fn put_events(state: &GameState, at: StickerAt, on: ObjectRef, pay: bool) -> Vec<Event> {
+/// sticker put on, a name sticker `after` so many words of the name.
+pub(crate) fn put_events(
+    state: &GameState,
+    at: StickerAt,
+    on: ObjectRef,
+    pay: bool,
+    after: u32,
+) -> Vec<Event> {
     let Some(sticker) = state.sticker(at) else {
         return Vec::new();
     };
@@ -412,6 +443,7 @@ pub(crate) fn put_events(state: &GameState, at: StickerAt, on: ObjectRef, pay: b
         object: on.id,
         sheet: at.sheet,
         sticker: at.sticker,
+        ce6_after: after,
     });
     events
 }
@@ -468,6 +500,7 @@ pub(crate) fn fold_put(
     state: &mut GameState,
     at: StickerAt,
     object: ObjectId,
+    after: u32,
 ) -> Result<(), EngineError> {
     let playing = state
         .un34
@@ -482,6 +515,9 @@ pub(crate) fn fold_put(
     }
     state.un34.on.entry(object).or_default().push(at);
     state.un34.put_at.insert(at, state.next_timestamp);
+    if after > 0 {
+        state.un34.ce6_after.insert(at, after);
+    }
     state.next_timestamp += 1;
     Ok(())
 }
@@ -518,7 +554,9 @@ pub(crate) fn effects(state: &GameState) -> Vec<ContinuousEffect> {
             .permanent()
             .map_or(0, crate::object::PermanentState::timestamp);
         for (index, at) in stickers.iter().enumerate() {
-            let Some(modification) = state.sticker(*at).and_then(modification) else {
+            let Some(modification) = state.sticker(*at).and_then(|sticker| {
+                modification(sticker, state.un34.ce6_after.get(at).copied().unwrap_or(0))
+            }) else {
                 continue;
             };
             let put = state.un34.put_at.get(at).copied().unwrap_or(0);
@@ -550,6 +588,22 @@ mod tests {
 
     use super::*;
     use crate::fixtures::setup;
+
+    #[rstest]
+    #[case::before(&["Wicked"], &[0], "Wicked Grizzly Bears")]
+    #[case::between(&["Wicked"], &[1], "Grizzly Wicked Bears")]
+    #[case::after(&["Wicked"], &[2], "Grizzly Bears Wicked")]
+    #[case::the_second_counts_the_words_of_the_first(&["Hot Dog", "Wicked"], &[1, 2], "Grizzly Hot Wicked Dog Bears")]
+    #[case::no_further_than_the_end(&["Wicked"], &[9], "Grizzly Bears Wicked")]
+    #[case::before_when_nothing_is_said(&["Wicked"], &[], "Wicked Grizzly Bears")]
+    fn a_name_sticker_goes_where_its_player_puts_it(
+        #[case] words: &[&str],
+        #[case] after: &[u32],
+        #[case] expected: &str,
+    ) {
+        let words: Vec<String> = words.iter().map(|word| (*word).to_owned()).collect();
+        assert_eq!(name_with(&words, after, "Grizzly Bears"), expected);
+    }
 
     fn sheet(at: usize) -> Arc<CardDefinition> {
         Arc::new(

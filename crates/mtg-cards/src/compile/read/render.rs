@@ -230,6 +230,9 @@ pub fn variants(ability: &Ability) -> Vec<String> {
 
 /// [`variants`] without the table of abilities written already.
 fn variants_anew(ability: &Ability) -> Vec<String> {
+    if let Some(texts) = super::ce6_doubling::ce6_texts(ability, variants) {
+        return texts;
+    }
     if let Some(plain) = from_graveyard::without_is_there(ability) {
         let mut texts = variants(&plain);
         texts.retain(|text| text.contains("is in your graveyard, "));
@@ -677,6 +680,9 @@ fn produced_wordings(texts: &mut Vec<String>) {
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
         super::table_work::anew(ability, |ability| {
+            if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
+                return texts;
+            }
             if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
                 return texts;
             }
@@ -685,6 +691,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+                super::ce6_doubling::ce6_keep(ability, &mut texts);
             }
             texts
         })
@@ -735,6 +742,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
     super::clread5_enters_as::clread5_keep(ability, &mut texts);
+    super::clread27_returned::clread27_returned(ability, &mut texts);
     oracle_only::clread21_keep_process(ability, &mut texts);
     super::czd_joints::keep_apart(ability, &mut texts);
     texts
@@ -4377,6 +4385,7 @@ impl Writer<'_> {
         prevention::effect_text(effect)
             .or_else(|| Self::w22_move(effect))
             .or_else(|| lands::effect_text(effect))
+            .or_else(|| super::clread27_loyalty::clread27_loyalty_effect(effect))
             .or_else(|| super::attack_tax::effect_text(effect))
             .or_else(|| super::g12f_taxes::g12f_x_tax_text(effect))
             .or_else(|| super::w14a_limits::w14a_block_limit_each_text(effect))
@@ -4702,7 +4711,8 @@ impl Writer<'_> {
         if *who == Ref::You {
             return Some(added);
         }
-        if matches!(mana, Produce::Instead { .. }) {
+        // "You don't lose this mana" is said of your own.
+        if matches!(mana, Produce::Instead { .. }) || !lasts.is_step() {
             return None;
         }
         let rest = added.strip_prefix("add ")?;

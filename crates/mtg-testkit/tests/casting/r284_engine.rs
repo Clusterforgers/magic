@@ -155,8 +155,8 @@ fn life(driver: &Driver, seat: usize) -> i32 {
 /// Whether the pending decision offers costs to choose.
 fn offers_costs(driver: &Driver) -> bool {
     matches!(
-        driver.decision().unwrap().kind,
-        DecisionKind::ChooseCosts(_)
+        &driver.decision().unwrap().kind,
+        DecisionKind::ChooseCosts(options) if !options.optional.is_empty()
     )
 }
 

@@ -242,7 +242,6 @@ export function damageSentence(
   power: number,
   source: DamageSource,
   labels: readonly string[],
-  joined: string,
   defender?: string,
 ): string {
   if (labels.length === 0) return `${source.name} has no blocker to assign its ${power} combat damage to.`
@@ -255,7 +254,7 @@ export function damageSentence(
   const where = labels.length === 1 ? 'to' : 'among'
   const why = source.banding ? 'Banding: ' : ''
   return (
-    `${why}${verb} the ${power} combat damage of ${source.name} ${where} ${among}: ${joined}.` +
+    `${why}${verb} the ${power} combat damage of ${source.name} ${where} ${among}.` +
     (defender === undefined
       ? ''
       : ` Damage not given to a blocker goes to ${defender}, once every blocker has lethal damage.`)

@@ -21,8 +21,6 @@ impl Engine {
         // The cards a question offers the viewer lie where it saw them.
         let offered = crate::sight::offered_to(self.state(), viewer);
         let state = self.state_mut();
-        // The world is changed by hand, not by events: what was worked out of the real table is not its own.
-        state.forget_readings();
         let players: Vec<PlayerId> = state
             .players()
             .iter()
@@ -83,6 +81,9 @@ impl Engine {
             state.zones.set(hand, hand_ids);
             state.zones.set(library, library_ids);
         }
+        // The world is changed by hand, not by events: what was worked out of the real table, by the questions above
+        // too, is not its own.
+        state.forget_readings();
         // Replaced, never mixed, so the world's random stream says nothing of the game's.
         state.seed = GameRng::substream(seed, 0x0005_EED5).next_u64();
     }
@@ -108,6 +109,61 @@ mod tests {
         };
         Engine::new(setup(vec![hand(0), hand(1)], vec![Vec::new(), Vec::new()]))
             .expect("the fixture game starts")
+    }
+
+    /// A permanent of seat 0 that gives something to the cards of every hand is read of the hands dealt, not of those
+    /// before: as the layers hold the cards of a hand, a world that kept them would give it to cards in a library.
+    #[rstest]
+    fn a_world_reads_its_own_hands(
+        #[values(1, 2, 3, 99)] seed: u64,
+        #[values(2, 3, 4)] seats: u32,
+        #[values(false, true)] top_revealed: bool,
+    ) {
+        use crate::characteristics::characteristics;
+
+        let hand = |seat: u32| {
+            (0..3)
+                .map(|n| creature(&format!("Hand {seat} {n}"), 2, 2))
+                .collect::<Vec<_>>()
+        };
+        let rules = |json: &str| serde_json::from_str(json).unwrap();
+        let mut giver = mtg_cards::CardDefinition::new("Giver")
+            .with_type(mtg_core::card::CardType::Enchantment)
+            .with_rules(rules(
+                r#"{"Static":{"affected":{"Each":[{"In":"Hand"}]},"mods":[{"AddKeyword":"Flash"}]}}"#,
+            ));
+        if top_revealed {
+            // Whether a card is seen is then read off the rules in force, and those off the layers.
+            giver = giver.with_rules(rules(r#"{"Rule":{"rule":{"RevealTop":"You"}}}"#));
+        }
+        let mut permanents = vec![Vec::new(); seats as usize];
+        permanents[0].push(std::sync::Arc::new(giver));
+        let engine = Engine::new(setup((0..seats).map(hand).collect(), permanents))
+            .expect("the fixture game starts");
+        let mut world = engine.clone();
+        world.redeal(PlayerId(0), seed);
+        // A plain clone works out its own.
+        let fresh = world.state().clone();
+        for object in world.state().objects() {
+            let read = characteristics(world.state(), object.id());
+            assert_eq!(
+                read,
+                characteristics(&fresh, object.id()),
+                "{:?}",
+                object.zone()
+            );
+            let flash = crate::keywords::has_keyword(
+                world.state(),
+                object.id(),
+                &mtg_cards::keyword::Keyword::Flash,
+            );
+            assert_eq!(
+                flash,
+                matches!(object.zone(), Zone::Hand(_)),
+                "{:?}",
+                object.zone()
+            );
+        }
     }
 
     fn cards(engine: &Engine, zone: Zone) -> Vec<ObjectId> {

@@ -615,6 +615,7 @@ fn game_rule() -> impl Strategy<Value = GameRule> {
         }),
         (reference(), amount()).prop_map(|(who, size)| GameRule::MaxHandSize { who, size }),
         reference().prop_map(GameRule::NoLegendRule),
+        reference().prop_map(GameRule::Ce6OthersGraveyardsAsOwn),
         (selector(), reference()).prop_map(|(what, whose)| GameRule::UntapDuring { what, whose }),
         (reference(), prohibited()).prop_map(|(who, action)| GameRule::Cant { who, action }),
     ]

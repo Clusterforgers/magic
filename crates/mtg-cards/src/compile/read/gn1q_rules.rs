@@ -94,6 +94,8 @@ pub(super) fn gn1q_rule_texts(rule: &GameRule) -> Vec<String> {
                 .into_iter()
                 .collect()
         }
-        _ => Vec::new(),
+        rule => super::clread27_loyalty::clread27_loyalty_rule(rule)
+            .into_iter()
+            .collect(),
     }
 }

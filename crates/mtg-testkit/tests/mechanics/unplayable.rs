@@ -106,10 +106,6 @@ fn offered(options: &PriorityOptions) -> BTreeSet<ObjectId> {
         .playable_lands
         .iter()
         .chain(&options.castable)
-        .chain(options.faces.iter().map(|face| &face.card))
-        .chain(&options.suspendable)
-        .chain(&options.foretellable)
-        .chain(&options.plottable)
         .copied()
         .collect()
 }
@@ -248,14 +244,13 @@ fn check_game(setup: GameSetup, seed: u64, players: usize) -> Result<(), String>
     Ok(())
 }
 
-/// Seed 4480833978398789509 of the command-zone fuzz left a plottable Plan the Heist neither offered nor explained: the
-/// check did not count `plottable` as offered.
+/// A card with another play than its cast (plot, a land side) says why the cast is out of reach.
 #[test]
-fn a_card_that_can_only_be_plotted_is_offered_not_explained() {
+fn a_card_that_can_only_be_plotted_says_why_it_is_not_cast() {
     let lands = vec![forest(), forest(), forest(), island()];
     let driver = table(Step::Main1, vec![card("Plan the Heist")], lands, Vec::new());
     assert_eq!(options(&driver).plottable.len(), 1);
-    assert_eq!(reason_of(&driver, "Plan the Heist"), None);
+    assert_eq!(reason_of(&driver, "Plan the Heist"), Some(Unplayable::Mana));
     let driver = table(
         Step::Main1,
         vec![card("Plan the Heist")],

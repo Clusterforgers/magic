@@ -87,6 +87,7 @@ fn r307c_cistern_counts_the_card_types_milled(
     }
     let mut driver = Driver::from_scenario(scenario)?;
     driver.begin_cast(R307C_ROOM)?;
+    driver.take_what_is_open()?;
     pay(&mut driver)?;
     r307c_settle(&mut driver)?;
     let before: Vec<i32> = (0..seats).map(|seat| r307c_life(&driver, seat)).collect();

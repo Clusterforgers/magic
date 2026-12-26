@@ -40,34 +40,7 @@
                     { "In": "Graveyard" }
                   ]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Largest": {
-                      "who": { "ControllerOf": "Triggering" },
-                      "of": [
-                        { "OwnedBy": "You" },
-                        {
-                          "AnyOf": [
-                            { "HasKeywordNamed": "Cycling" },
-                            { "HasKeywordNamed": "Typecycling" }
-                          ]
-                        },
-                        {
-                          "AnyOf": [
-                            { "Type": "Artifact" },
-                            { "Type": "Battle" },
-                            { "Type": "Creature" },
-                            { "Type": "Enchantment" },
-                            { "Type": "Land" },
-                            { "Type": "Planeswalker" }
-                          ]
-                        },
-                        { "In": "Graveyard" }
-                      ]
-                    }
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]

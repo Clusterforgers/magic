@@ -11,122 +11,28 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
+              { "RollDice": { "sides": 6, "results": [], "count": "X" } },
               {
-                "RepeatWhile": {
-                  "condition": { "Compare": { "left": 0, "op": "Eq", "right": 0 } },
-                  "effects": [
-                    {
-                      "RollDice": {
-                        "sides": 6,
-                        "results": [
-                          {
-                            "from": 1,
-                            "to": 1,
-                            "effects": [
-                              {
-                                "CreateToken": {
-                                  "token": {
-                                    "Custom": {
-                                      "name": "Storm Crow",
-                                      "colors": ["Blue"],
-                                      "types": ["Creature"],
-                                      "subtypes": ["Bird"],
-                                      "power": 1,
-                                      "toughness": 2,
-                                      "abilities": [{ "Keyword": "Flying" }]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "from": 2,
-                            "to": 2,
-                            "effects": [
-                              {
-                                "PutCounters": {
-                                  "on": { "Target": 0 },
-                                  "counter": "-1/-1",
-                                  "count": 2
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "from": 3,
-                            "to": 3,
-                            "effects": [
-                              {
-                                "CreateToken": {
-                                  "token": {
-                                    "Custom": {
-                                      "name": "Storm Crow",
-                                      "colors": ["Blue"],
-                                      "types": ["Creature"],
-                                      "subtypes": ["Bird"],
-                                      "power": 1,
-                                      "toughness": 2,
-                                      "abilities": [{ "Keyword": "Flying" }]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "from": 4,
-                            "to": 4,
-                            "effects": [
-                              {
-                                "PutCounters": {
-                                  "on": { "Target": 0 },
-                                  "counter": "-1/-1",
-                                  "count": 2
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "from": 5,
-                            "to": 5,
-                            "effects": [
-                              {
-                                "CreateToken": {
-                                  "token": {
-                                    "Custom": {
-                                      "name": "Storm Crow",
-                                      "colors": ["Blue"],
-                                      "types": ["Creature"],
-                                      "subtypes": ["Bird"],
-                                      "power": 1,
-                                      "toughness": 2,
-                                      "abilities": [{ "Keyword": "Flying" }]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "from": 6,
-                            "to": 6,
-                            "effects": [
-                              {
-                                "PutCounters": {
-                                  "on": { "Target": 0 },
-                                  "counter": "-1/-1",
-                                  "count": 2
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      }
+                "PutCounters": {
+                  "on": { "Target": 0 },
+                  "counter": "-1/-1",
+                  "count": { "Times": { "by": 2, "of": { "DieResult": "Even" } } }
+                }
+              },
+              {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Storm Crow",
+                      "colors": ["Blue"],
+                      "types": ["Creature"],
+                      "subtypes": ["Bird"],
+                      "power": 1,
+                      "toughness": 2,
+                      "abilities": [{ "Keyword": "Flying" }]
                     }
-                  ],
-                  "most": 1000,
-                  "times": "X"
+                  },
+                  "count": { "DieResult": "Odd" }
                 }
               }
             ]

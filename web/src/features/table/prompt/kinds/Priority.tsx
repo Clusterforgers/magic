@@ -86,10 +86,12 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
     }
     // A card of the hand that makes mana and can be cast (a Spirit Guide) asks which, as a card with an ability does.
     const playable = options.castable.includes(id) || options.playable_lands.includes(id)
-    if (abilities.has(id) || (playable && mana.has(id))) {
+    // What the card cannot do now is told where it has something it can: nobody plays one half unaware of the other.
+    const blocked = blockedPlays(id, options, objectsById)
+    if (abilities.has(id) || (playable && (mana.has(id) || blocked.length > 0))) {
       const all = playsFor(id)
       const [only] = all
-      if (all.length === 1 && only !== undefined) answer({ Priority: only.action })
+      if (all.length === 1 && only !== undefined && blocked.length === 0) answer({ Priority: only.action })
       else if (asking?.id === id) setAsking(null)
       else {
         const element = elementOf(id, from)

@@ -442,6 +442,7 @@ fn break_the_ice_targets_snow_or_colorless_lands(#[case] seats: usize) -> Result
     let forest = driver.target_named("Forest")?;
     let wastes = driver.target_named("Wastes")?;
     driver.begin_cast("Break the Ice")?;
+    driver.take_what_is_open()?;
     let DecisionKind::ChooseTargets(options) = &driver.decision()?.kind else {
         panic!("the target is asked");
     };

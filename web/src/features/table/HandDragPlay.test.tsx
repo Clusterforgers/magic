@@ -180,7 +180,7 @@ describe('a hand card with an ability', () => {
   }
   const chooser = (): HTMLElement | null => document.querySelector('[data-slot="ability-chooser"]')
 
-  it('returns when its cast is too dear, while a click still cycles it', async () => {
+  it('returns when its cast is too dear, while a click shows the cycling beside it', async () => {
     const { answer, angel } = cycling('priority-cycling-only')
     expect(button(angel)).toHaveAttribute('data-highlight', 'legal')
     carry(angel, 0, -200)
@@ -190,7 +190,8 @@ describe('a hand card with an ability', () => {
     expect(answer).not.toHaveBeenCalled()
     expect(chooser()).toBeNull()
     act(() => button(angel).click())
-    expect(answer.mock.calls).toEqual([[{ Priority: { Activate: { object: angel, ability: 1 } } }]])
+    expect(answer).not.toHaveBeenCalled()
+    expect(chooser()).toHaveTextContent('Plainscycling')
   })
 
   it('is cast by the drop when it can be cast or cycled, while a click asks which', async () => {

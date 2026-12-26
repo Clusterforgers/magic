@@ -77,9 +77,12 @@ async function cast(player: Player, name: string, target?: string): Promise<void
       .first()
       .click()
   }
-  // The game's payment is laid out; Confirm sends it.
-  await player.page.locator('[data-slot="pay-confirm"]').click()
-  await expect(sentence(player)).toContainText(`Responding to your ${name}`)
+  // A payment with one way is made at once; any other is laid out and Confirm sends it.
+  const confirm = player.page.locator('[data-slot="pay-confirm"]')
+  const cast = sentence(player).filter({ hasText: `Responding to your ${name}` })
+  await expect(confirm.or(cast).first()).toBeVisible()
+  if (await confirm.isVisible()) await confirm.click()
+  await expect(cast).toBeVisible()
 }
 
 test('a counterspell, a combat trick and a sacrifice by hand, both seats reading each step', async ({

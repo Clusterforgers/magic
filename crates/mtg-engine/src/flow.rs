@@ -96,6 +96,11 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if settling.is_some() {
         return settling;
     }
+    // Before anybody is asked anything, so that no question finds a trigger of a player who is gone.
+    let gone = triggers::gone(state);
+    if !gone.is_empty() {
+        return Some(Progress::Events(gone));
+    }
     // The legend rule is a state-based action that asks (CR 704.5j); it waits for the end of the game and the removal of
     // the objects of players who left, so it never asks about a permanent that is gone.
     if let Some(decision) = legend::decision(state) {

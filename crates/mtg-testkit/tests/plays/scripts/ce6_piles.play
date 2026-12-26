@@ -1,0 +1,95 @@
+=== 731.3e: the cards of a merged token are exiled, the token goes to the graveyard (Leyline of the Void)
+players 4
+bf 0 Forest*8; Island*3; Grizzly Bears
+bf 1 Leyline of the Void; Sol Ring; Swamp*2
+hand 0 Cackling Counterpart; Gemrazer
+hand 1 Doom Blade
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Gemrazer
+opt 1
+target Grizzly Bears~2
+settle
+n
+settle
+target Sol Ring
+settle
+pass
+cast Doom Blade > Grizzly Bears~2
+settle
+zone exile Cackling Counterpart; Gemrazer
+count 0 Grizzly Bears 1
+=== 731.3e: the card on top of a token, and the token goes on alone
+players 4
+bf 0 Forest*8; Island*3; Grizzly Bears
+bf 1 Leyline of the Void; Sol Ring; Swamp*3
+hand 0 Cackling Counterpart; Gemrazer
+hand 1 Murder
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Gemrazer
+opt 1
+target Grizzly Bears~2
+settle
+y
+target Sol Ring
+settle
+pass
+cast Murder > Gemrazer
+settle
+zone exile Cackling Counterpart; Gemrazer
+count 0 Gemrazer 0
+count 0 Grizzly Bears 1
+=== 731.3f: the owner orders the cards of a pile put on top (Submerge)
+players 2
+lib 0 Forest*3
+bf 0 Forest*8; Colossal Dreadmaw
+bf 1 Island*5; Sol Ring
+hand 0 Gemrazer
+hand 1 Submerge
+do
+cast Gemrazer
+opt 1
+target Colossal Dreadmaw
+settle
+y
+target Sol Ring
+settle
+pass
+cast Submerge
+opt 1
+target Gemrazer
+settle
+ask order-cards 0
+cards Gemrazer; #3
+settle
+size lib 0 5
+until 3.Main1
+zone hand 0 Colossal Dreadmaw
+=== 731.3f: the owner orders the cards of a pile put on top, the other way round
+players 2
+lib 0 Forest*3
+bf 0 Forest*8; Colossal Dreadmaw
+bf 1 Island*5; Sol Ring
+hand 0 Gemrazer
+hand 1 Submerge
+do
+cast Gemrazer
+opt 1
+target Colossal Dreadmaw
+settle
+y
+target Sol Ring
+settle
+pass
+cast Submerge
+opt 1
+target Gemrazer
+settle
+ask order-cards 0
+cards #3; Gemrazer
+settle
+until 3.Main1
+zone hand 0 Gemrazer

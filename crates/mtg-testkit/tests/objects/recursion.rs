@@ -319,10 +319,10 @@ fn a_spell_cast_for_its_mana_cost_asks_for_no_land_and_changes_none(
 fn the_awaken_cost_is_offered_only_with_the_mana_for_it() -> Result<(), ScriptError> {
     let mut driver = awaken_table(2, "Clutch of Currents", 3)?;
     driver.begin_cast("Clutch of Currents")?;
-    assert!(
-        matches!(driver.decision()?.kind, DecisionKind::ChooseTargets(_)),
-        "one way is paid, so no way is asked"
-    );
+    let DecisionKind::ChooseOption(options) = &driver.decision()?.kind else {
+        panic!("the way is asked");
+    };
+    assert_eq!((options.options.len(), options.barred.len()), (1, 1));
     Ok(())
 }
 

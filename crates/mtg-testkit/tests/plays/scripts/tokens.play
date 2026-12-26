@@ -154,3 +154,18 @@ settle
 life 1 19
 count 0 Soldier 2
 attacking Soldier>1
+=== 111.8 a token copy of Jeskai Infiltrator that hits: the token ceases to exist, the top card alone is manifested
+players 2
+at 5 0 Main1
+bf 0 Jeskai Infiltrator; Island*3
+lib 0 Island*8
+lib 1 Island*8
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Jeskai Infiltrator
+settle
+until 7.Att
+attack Jeskai Infiltrator~1>1
+until 7.Main2
+count 0 Jeskai Infiltrator 1
+size lib 0 6

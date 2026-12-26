@@ -1184,6 +1184,12 @@ pub enum Amount {
     /// The inner amount for the caster as the spell was cast ("for each creature you controlled as you cast this spell"); a
     /// copy that was not cast reads it now.
     CountedAsCast(Box<Amount>),
+    /// As much again: what a doubling of power or toughness adds, which keeps an amount below zero where every other
+    /// change counts it as 0 (CR 107.1b, 701.10b).
+    Ce6Doubling(Box<Amount>),
+    /// The damage the resolution in progress has dealt to what the reference names so far, after prevention ("each player
+    /// dealt damage this way"); zero outside a resolution.
+    Ce6DealtThisWayTo(Ref),
     /// A number a booster draft noted for cards of this name; 0 in a game without a draft.
     Drafted(crate::r4711_noted::DraftNote),
     /// The number the first player `by` names chose in the resolution's `ChooseNumbers` remembered under the name; 0
@@ -1524,6 +1530,8 @@ enum Tagged {
     Difference(Box<Amount>, Box<Amount>),
     R374AtMost(Box<Amount>, u32),
     CountedAsCast(Box<Amount>),
+    Ce6Doubling(Box<Amount>),
+    Ce6DealtThisWayTo(Ref),
     Drafted(crate::r4711_noted::DraftNote),
     R112NumberChosen {
         name: String,
@@ -1803,6 +1811,8 @@ enum TaggedRef<'a> {
     Difference(&'a Amount, &'a Amount),
     R374AtMost(&'a Amount, u32),
     CountedAsCast(&'a Amount),
+    Ce6Doubling(&'a Amount),
+    Ce6DealtThisWayTo(&'a Ref),
     Drafted(crate::r4711_noted::DraftNote),
     R112NumberChosen {
         name: &'a String,
@@ -1972,6 +1982,8 @@ impl From<Tagged> for Amount {
             Tagged::Difference(left, right) => Amount::Difference(left, right),
             Tagged::R374AtMost(inner, most) => Amount::R374AtMost(inner, most),
             Tagged::CountedAsCast(inner) => Amount::CountedAsCast(inner),
+            Tagged::Ce6Doubling(inner) => Amount::Ce6Doubling(inner),
+            Tagged::Ce6DealtThisWayTo(to) => Amount::Ce6DealtThisWayTo(to),
             Tagged::Drafted(note) => Amount::Drafted(note),
             Tagged::R112NumberChosen { name, by } => Amount::R112NumberChosen { name, by },
             Tagged::R112MostAlike { on, slot } => Amount::R112MostAlike { on, slot },
@@ -2245,6 +2257,8 @@ impl Serialize for Amount {
                 TaggedRef::R374AtMost(inner, *most).serialize(serializer)
             }
             Amount::CountedAsCast(inner) => TaggedRef::CountedAsCast(inner).serialize(serializer),
+            Amount::Ce6Doubling(inner) => TaggedRef::Ce6Doubling(inner).serialize(serializer),
+            Amount::Ce6DealtThisWayTo(to) => TaggedRef::Ce6DealtThisWayTo(to).serialize(serializer),
             Amount::Drafted(note) => TaggedRef::Drafted(*note).serialize(serializer),
             Amount::R112NumberChosen { name, by } => {
                 TaggedRef::R112NumberChosen { name, by }.serialize(serializer)

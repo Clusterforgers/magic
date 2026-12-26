@@ -10,7 +10,7 @@
         { "Keyword": "Deathtouch" },
         {
           "Activated": {
-            "cost": "{B}",
+            "cost": [{ "Mana": "{B}" }, { "RevealFromHand": { "filter": ["This"] } }],
             "condition": "YourTurn",
             "from": "Hand",
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],

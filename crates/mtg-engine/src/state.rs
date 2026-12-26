@@ -89,6 +89,9 @@ pub(crate) struct Possible {
     /// Some card has a static ability that changes the types, colors or abilities of permanents, so a permanent may enter
     /// as something else than its card (CR 614.12).
     pub(crate) mp6_changes: bool,
+    /// Some card has a static ability that gives permanents an effect about their own entering ("Commander creatures you own
+    /// have \"This creature enters with ...\""), which works as they enter (CR 614.12).
+    pub(crate) clread27_grants: bool,
     /// Some card has daybound or nightbound, so the day and night are watched.
     pub(crate) day_night: bool,
     /// Some card has ascend, so the city's blessing is watched.
