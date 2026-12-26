@@ -15,6 +15,7 @@ use mtg_cards::generated::{Generation, generate};
 use mtg_cards::load::{GeneratedRules, Library};
 use mtg_cards::support::{Support, read_hash};
 use mtg_cards::{CardDefinition, PrintedCard, builtin};
+use mtg_core::card::CardType;
 use mtg_engine::GameSetup;
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
@@ -273,10 +274,114 @@ pub fn seats(seed: u64, seats: usize) -> Vec<usize> {
     order[first..first + seats].to_vec()
 }
 
-/// The game of `seed` between `decks`, each with its commanders.
+/// The kinds of card a table can be given more of, by the variable that says how many each deck gets.
+const KINDS: [&str; 3] = ["WALKERS", "CROWNS", "STORES"];
+
+/// Whether `card` is of `KINDS[kind]`: a planeswalker; one that makes a monarch, gives the initiative or an emblem; one
+/// that gives energy or experience or is used from the graveyard.
+fn is_kind(card: &PrintedCard, kind: usize) -> bool {
+    let says = |words: &[&str]| {
+        let mut texts = card.faces.iter().map(|face| face.oracle_text.as_str());
+        texts.any(|text| words.iter().any(|word| text.contains(word)))
+    };
+    let has = |words: &[&str]| {
+        card.keywords
+            .iter()
+            .any(|word| words.contains(&word.as_str()))
+    };
+    match KINDS[kind] {
+        "WALKERS" => {
+            let front = card.faces.first();
+            front.is_some_and(|face| face.type_line.contains("Planeswalker"))
+        }
+        "CROWNS" => says(&[
+            "become the monarch",
+            "becomes the monarch",
+            "take the initiative",
+            "an emblem",
+        ]),
+        _ => {
+            says(&["you get {E}", "an experience counter"])
+                || has(&[
+                    "Flashback",
+                    "Escape",
+                    "Unearth",
+                    "Disturb",
+                    "Jump-start",
+                    "Retrace",
+                ])
+                || has(&["Embalm", "Eternalize", "Encore", "Scavenge"])
+        }
+    }
+}
+
+/// The cards of `KINDS[kind]` in all the precons that the engine plays whole, by oracle id.
+fn of_kind(kind: usize) -> &'static Vec<Arc<CardDefinition>> {
+    static FOUND: [OnceLock<Vec<Arc<CardDefinition>>>; 3] = [const { OnceLock::new() }; 3];
+    FOUND[kind].get_or_init(|| {
+        let (pool, caps) = (pool(), mtg_engine::caps());
+        let named = |card: &PrintedCard| is_kind(card, kind);
+        let printed: BTreeMap<_, _> = pool.printed.iter().filter(|(_, c)| named(c)).collect();
+        printed
+            .into_values()
+            .map(|card| pool.library.assemble(card, &caps))
+            .filter(|made| {
+                let support = made.support.support;
+                !matches!(
+                    support,
+                    Support::Manual | Support::Partial | Support::Stale | Support::Unplayable
+                )
+            })
+            .map(|made| Arc::new(made.definition))
+            .collect()
+    })
+}
+
+/// `deck` with up to `count` of its spells that are no creatures swapped for cards of `KINDS[kind]` in its colours, drawn
+/// by `seed` from those of all the precons: tables where such a card is often there.
+fn with_kind(mut deck: Precon, kind: usize, count: usize, seed: u64) -> Precon {
+    let ours = |colour| {
+        let mut commanders = deck.commanders.iter();
+        commanders.any(|card| card.color_identity().contains(colour))
+    };
+    let mut fitting: Vec<Arc<CardDefinition>> = of_kind(kind)
+        .iter()
+        .filter(|card| card.color_identity().iter().all(ours))
+        .filter(|card| {
+            let mut held = deck.commanders.iter().chain(&deck.cards);
+            held.all(|held| held.name != card.name)
+        })
+        .cloned()
+        .collect();
+    let mut spells: Vec<usize> = (0..deck.cards.len())
+        .filter(|at| {
+            let kept = [CardType::Land, CardType::Creature, CardType::Planeswalker];
+            let types = &deck.cards[*at].types;
+            !kept.iter().any(|kind| types.contains(kind))
+        })
+        .collect();
+    let mut rng = GameRng::substream(seed, 20_700);
+    rng.shuffle(&mut fitting);
+    rng.shuffle(&mut spells);
+    for (at, card) in spells.into_iter().zip(fitting).take(count) {
+        deck.cards[at] = card;
+    }
+    deck
+}
+
+/// The game of `seed` between `decks`, each with its commanders. `WALKERS=<n>`, `CROWNS=<n>` and `STORES=<n>` swap spells of
+/// each for cards of that kind ([`KINDS`]).
 pub fn pod(seed: u64, decks: Vec<Precon>) -> GameSetup {
+    let counts = KINDS.map(|kind| std::env::var(kind).map_or(0, |n| n.parse::<usize>().unwrap()));
     let (cards, commanders) = decks
         .into_iter()
+        .zip(0..)
+        .map(|(deck, at)| {
+            (0..KINDS.len()).fold(deck, |deck, kind| match counts[kind] {
+                0 => deck,
+                count => with_kind(deck, kind, count, seed * 8 + at),
+            })
+        })
         .map(|deck| (deck.cards, deck.commanders))
         .unzip();
     let mut setup = GameSetup::new(Arc::new(Commander), seed, cards).with_commanders(commanders);

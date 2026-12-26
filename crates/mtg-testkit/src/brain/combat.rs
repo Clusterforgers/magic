@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
-use mtg_engine::combat::AttackTarget;
+use mtg_engine::combat::{AttackTarget, defending_player};
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
@@ -14,6 +14,7 @@ use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use super::threat;
+use super::walkers::{self, Prize};
 use crate::bot::{affordable_attack, apply_answer};
 
 /// A declaration of attackers.
@@ -345,6 +346,9 @@ pub fn focus(
 fn aimed(seen: &Seen<'_>, options: &AttackOptions, at: Option<PlayerId>) -> Attack {
     let opposing = |target: &AttackTarget| match target {
         AttackTarget::Player(player) => !seen.is_teammate(*player),
+        AttackTarget::Planeswalker(object) if follows(Rule::Walkers) => {
+            walkers::prize(seen, &seen.bodies(), *object).is_some()
+        }
         AttackTarget::Planeswalker(object) => seen
             .controller(*object)
             .is_some_and(|p| !seen.is_teammate(p)),
@@ -437,27 +441,76 @@ fn offered_players(options: &AttackOptions) -> Vec<PlayerId> {
     players
 }
 
-/// The attack read off the battlefield alone: every creature that no untapped defender can block, kill and survive,
-/// and every creature when together they deal lethal damage past the defenders' blockers.
-pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
-    let bodies = bodies_by_id(seen);
-    let at = aim_of(seen, &bodies, options);
-    let all = aimed(seen, options, at);
-    // Only the creatures of the attacked player's team block, and of the heroes only the one a boss aims at.
-    let defenders: Vec<&Body> = bodies
-        .values()
-        .filter(|body| body.is_creature() && !body.tapped && !seen.is_teammate(body.controller))
-        .collect();
-    let boss = super::spotlight::boss_seat(seen);
-    let blocks_for = |target: Option<PlayerId>, body: &Body| {
-        target.is_none_or(|target| {
-            if boss {
+/// Whether the untapped creature `body` of an opponent blocks for `target`: only the creatures of the attacked player's
+/// team do, and of the heroes only the one a boss aims at; any may while nobody is named.
+fn blocks_for(seen: &Seen<'_>, target: Option<PlayerId>, body: &Body) -> bool {
+    body.is_creature()
+        && !body.tapped
+        && !seen.is_teammate(body.controller)
+        && target.is_none_or(|target| {
+            if super::spotlight::boss_seat(seen) {
                 body.controller == target
             } else {
                 !follows(Rule::OwnBlockers) || seen.same_team(body.controller, target)
             }
         })
+}
+
+/// Whether `attacker` deals damage and no creature that blocks for `target` makes its attack a loss.
+fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<PlayerId>) -> bool {
+    let worth = |body: &Body| worth_in_fight(seen, body, field);
+    attacker.power() > 0
+        && !field
+            .iter()
+            .any(|b| blocks_for(seen, target, b) && punishes(b, attacker, worth))
+}
+
+/// The attack read off the battlefield alone ([`open_attack`]), the fewest creatures that take out an opposing
+/// planeswalker worth more than their damage turned at it ([`walkers::turned`]) unless it kills a player.
+pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
+    let attack = open_attack(seen, options);
+    at_prizes(seen, options, attack, |_| true)
+}
+
+/// The planeswalkers and battles worth attacking and every permanent, when there are such.
+fn prizes(seen: &Seen<'_>, options: &AttackOptions) -> Option<(Vec<Body>, Vec<Prize>)> {
+    let offered = options.attackers.iter().any(|option| {
+        let mut targets = option.defenders.iter();
+        targets.any(|target| matches!(target, AttackTarget::Planeswalker(_)))
+    });
+    if !offered || !follows(Rule::Walkers) {
+        return None;
+    }
+    let field = seen.bodies();
+    let at = aim_of(seen, &bodies_by_id(seen), options);
+    let found = walkers::prizes(seen, options, &field, at);
+    (!found.is_empty()).then_some((field, found))
+}
+
+/// `attack` with creatures turned at the planeswalkers worth it, unless it kills a player; one it leaves at home joins
+/// while `kept` allows it.
+fn at_prizes(
+    seen: &Seen<'_>,
+    options: &AttackOptions,
+    attack: Attack,
+    kept: impl Fn(&Attack) -> bool,
+) -> Attack {
+    let Some((field, found)) = prizes(seen, options) else {
+        return attack;
     };
+    if lethal(seen, &attack) {
+        return attack;
+    }
+    let may = |body: &Body, holder| unpunished(seen, &field, body, Some(holder));
+    walkers::turned(seen, options, &field, &found, attack, may, kept)
+}
+
+/// The attack at players read off the battlefield alone: every creature that no untapped defender can block, kill and
+/// survive, and every creature when together they deal lethal damage past the defenders' blockers.
+fn open_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
+    let bodies = bodies_by_id(seen);
+    let at = aim_of(seen, &bodies, options);
+    let all = aimed(seen, options, at);
     let attacking: Vec<&Body> = all.iter().filter_map(|(id, _)| bodies.get(id)).collect();
     if let Some(target) = at {
         let mut powers: Vec<i32> = attacking
@@ -465,7 +518,7 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
             .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
-        let walls = defenders.iter().filter(|body| blocks_for(at, body)).count();
+        let walls = bodies.values().filter(|b| blocks_for(seen, at, b)).count();
         let through: i32 = powers.iter().skip(walls).sum();
         let life = seen.life(target);
         let sure = || {
@@ -482,18 +535,11 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
         }
     }
     let field: Vec<Body> = bodies.values().cloned().collect();
-    let worth = |body: &Body| worth_in_fight(seen, body, &field);
     let free_at = |id: &ObjectId, target: &AttackTarget| {
-        let defending = match target {
-            AttackTarget::Player(player) => Some(*player),
-            AttackTarget::Planeswalker(walker) => seen.controller(*walker),
-        };
-        bodies.get(id).is_some_and(|attacker| {
-            attacker.power() > 0
-                && !defenders
-                    .iter()
-                    .any(|b| blocks_for(defending, b) && punishes(b, attacker, worth))
-        })
+        let defending = defending_player(seen.state(), *target);
+        bodies
+            .get(id)
+            .is_some_and(|attacker| unpunished(seen, &field, attacker, defending))
     };
     let attack: Attack = all
         .iter()
@@ -573,10 +619,20 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
     attack
 }
 
-/// [`quick_attack`] that keeps enough creatures home to survive the opposing teams' next attacks
-/// ([`crack_back`]), its best blockers first, unless the attack is lethal itself.
+/// The attack at players that keeps enough creatures home ([`guarded_attack`]), with creatures turned at the
+/// planeswalkers worth it as in [`quick_attack`]; one from home joins as long as the opposing teams' next attacks take
+/// less than half the seat's life.
 pub fn safe_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
-    let mut attack = quick_attack(seen, options);
+    let attack = guarded_attack(seen, options);
+    at_prizes(seen, options, attack, |attack| {
+        2 * crack_back(seen, attack) < seen.life(seen.seat())
+    })
+}
+
+/// [`open_attack`] that keeps enough creatures home to survive the opposing teams' next attacks
+/// ([`crack_back`]), its best blockers first, unless the attack is lethal itself.
+fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
+    let mut attack = open_attack(seen, options);
     let life = seen.life(seen.seat());
     if lethal(seen, &attack) {
         return attack;
@@ -802,6 +858,12 @@ fn forecast_score(
             .is_some_and(|p| seen.is_teammate(p));
         score += if ours { -value } else { value };
     }
+    if follows(Rule::Guards) && !forecast.attacked.is_empty() {
+        let field = seen.bodies();
+        for hit in forecast.attacked.iter().filter(|hit| hit.damage > 0) {
+            score += walkers::damage_gain(seen, &field, hit.object, hit.damage, hit.dies);
+        }
+    }
     for player in &forecast.players {
         let change = life_value(player.life_after) - life_value(player.life);
         if seen.is_teammate(player.player) {
@@ -985,9 +1047,22 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
     }
 }
 
+/// The attacks at the planeswalkers and battles worth it ([`walkers::candidates`]) and the attack at players alone; none
+/// while nothing of the kind is offered.
+fn prize_candidates(seen: &Seen<'_>, options: &AttackOptions, all: &Attack) -> Vec<Attack> {
+    let Some((field, found)) = prizes(seen, options) else {
+        return Vec::new();
+    };
+    let open = open_attack(seen, options);
+    let may = |body: &Body, holder| unpunished(seen, &field, body, Some(holder));
+    let mut attacks = walkers::candidates(seen, options, &field, &found, (&open, all), may);
+    attacks.push(open);
+    attacks
+}
+
 /// Attacks worth comparing for the seat, each accepted and different, the likeliest first: the safe attack
 /// ([`safe_attack`]), the quick attack, every creature at the focused opponent, no attack, every creature at each
-/// other opponent, and the quick attack with one creature more or less.
+/// other opponent, those at a planeswalker or battle, and the quick attack with one creature more or less.
 pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack> {
     let bodies = bodies_by_id(seen);
     let offered = offered_players(options);
@@ -1007,6 +1082,7 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
     {
         candidates.push(aimed(seen, options, Some(other)));
     }
+    candidates.extend(prize_candidates(seen, options, &all));
     for pick in &all {
         let toggled: Attack = if quick.iter().any(|(id, _)| *id == pick.0) {
             quick
@@ -1088,12 +1164,16 @@ fn engines_home(seen: &Seen<'_>, options: &AttackOptions, attack: Attack) -> Att
     let field = seen.bodies();
     let mut safe = attack.clone();
     safe.retain(|(id, target)| {
-        let AttackTarget::Player(player) = target else {
-            return true;
+        let player = match target {
+            AttackTarget::Player(player) => Some(*player),
+            target if follows(Rule::Walkers) => defending_player(seen.state(), *target),
+            AttackTarget::Planeswalker(_) => None,
         };
         let sent = field.iter().find(|body| body.id == *id);
         options.required.contains(id)
-            || sent.is_none_or(|sent| risked(seen, &field, sent, *player).is_none())
+            || player.is_none_or(|player| {
+                sent.is_none_or(|sent| risked(seen, &field, sent, player).is_none())
+            })
     });
     if options.accepts(&safe) { safe } else { attack }
 }
@@ -1148,6 +1228,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
             candidates.push(aimed(&seen, options, Some(other)));
         }
     }
+    candidates.extend(prize_candidates(&seen, options, &all));
     keep_fair(&seen, &mut candidates);
     keep_bound(&seen, options, &mut candidates);
     let mut tried: Vec<Attack> = Vec::new();
@@ -1295,5 +1376,42 @@ mod tests {
             blockers
         );
         assert_eq!(shares.iter().map(|(_, s)| *s).collect::<Vec<_>>(), expected);
+    }
+
+    /// An engine sent at a planeswalker behind a small creature that trades with it.
+    #[rstest]
+    fn an_engine_stays_home_from_a_guarded_planeswalker_too(
+        #[values(true, false)] guarded: bool,
+        #[values(true, false)] rule: bool,
+    ) {
+        use crate::cards::creature;
+        use crate::corpus::card;
+        let ready = crate::ready;
+        let mut theirs = vec![ready(card("Jace Beleren").unwrap())];
+        if guarded {
+            theirs.push(ready(creature("Bear", 2, &[], 2, 2)));
+        }
+        let engine = crate::Scenario::new(2)
+            .at(7, 0, mtg_engine::turn::Step::DeclareAttackers)
+            .battlefield(0, [ready(card("Archmage Emeritus").unwrap())])
+            .battlefield(1, theirs)
+            .build()
+            .unwrap();
+        let decision = engine.decision().unwrap();
+        let mtg_engine::decision::DecisionKind::DeclareAttackers(options) = &decision.kind else {
+            panic!("no attack");
+        };
+        let sent = &options.attackers[0];
+        let at = |target: &&AttackTarget| matches!(target, AttackTarget::Planeswalker(_));
+        let walker = *sent.defenders.iter().find(at).unwrap();
+        let mut knobs = super::super::knobs::Knobs::TUNED;
+        if !rule {
+            knobs.without = 70.0;
+        }
+        let seen = Seen::new(engine.state(), decision.player);
+        let kept = super::super::knobs::with_knobs(knobs, || {
+            engines_home(&seen, options, vec![(sent.object, walker)])
+        });
+        assert_eq!(kept.is_empty(), guarded && rule);
     }
 }

@@ -6,7 +6,7 @@
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine};
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, names_rule, with_knobs};
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 
@@ -40,6 +40,12 @@ pub fn make(config: &Config, seed: u64, seat: PlayerId) -> Box<dyn SeatBrain> {
     })
 }
 
+/// `number` as the rule a tool leaves out (`Knobs::without`); one that names no rule would measure nothing.
+pub fn left_out(number: f64) -> f64 {
+    assert!(names_rule(number), "no rule has the number {number}");
+    number
+}
+
 /// The config called `name`; `None` when it is a level's plain name.
 pub fn named(name: &str) -> Option<Config> {
     let (level, rest) = name.split_once(['*', '@'])?;
@@ -67,9 +73,9 @@ pub fn named(name: &str) -> Option<Config> {
         let value: f64 = value.parse().unwrap();
         match name {
             "sense" => knobs.sense = value,
+            "without" => knobs.without = left_out(value),
             "sims" => settings.sims = value as u32,
             "rivals" => settings.weights.rivals = value,
-            "aside" => settings.weights.aside = value,
             "strongest" => settings.weights.strongest = value,
             "life" => settings.weights.life = value,
             "card" => settings.weights.card = value,

@@ -162,8 +162,6 @@ pub struct Weights {
     pub late_source: f64,
     /// The share of its hold value interaction in the seat's hand counts for.
     pub held: f64,
-    /// How much what players have beside cards, permanents and life counts ([`aside`]).
-    pub aside: f64,
     /// How much more the strongest opposing team counts than in full.
     pub strongest: f64,
     /// The points that make one opposing team e times as likely to win the game as another: the opposing teams count
@@ -190,7 +188,6 @@ impl Weights {
         early_source: EARLY_SOURCE,
         late_source: LATE_SOURCE,
         held: HELD_SHARE,
-        aside: 1.0,
         strongest: 0.5,
         rivals: 24.0,
         lethal_against: 30.0,
@@ -216,10 +213,9 @@ pub struct TeamTerms {
     pub late: f64,
     /// [`life_value`] of the team's life (once for a shared total).
     pub life: f64,
-    /// Fixed terms: an empty library, poison counters.
+    /// Fixed terms: an empty library, poison counters, what a player has beside cards, permanents and life, and what a
+    /// commander's damage takes from what the life counts for ([`aside`]).
     pub fixed: f64,
-    /// What its players have beside all that, less what a commander's damage puts in danger ([`aside`]).
-    pub aside: f64,
     /// Creature power.
     pub power: f64,
     /// Evasive creature power.
@@ -235,7 +231,6 @@ impl TeamTerms {
             + w.late_source * self.late
             + w.life * self.life
             + self.fixed
-            + w.aside * self.aside
             + w.power * self.power
             + w.evasion * self.evasion
     }
@@ -375,8 +370,8 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
         } else {
             life_value
         };
-        standing.aside += aside::aside(seen, player)
-            - (worth(life) - worth(aside::life_left(seen, player, life)));
+        standing.fixed +=
+            aside::aside(seen, player) + worth(aside::life_left(seen, player, life)) - worth(life);
         if !seen.shares_life() || !life_counted.contains(&team) {
             standing.life += worth(life);
             standing.fixed -= 4.0 * f64::from(seen.poison(player));

@@ -2,7 +2,7 @@
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
 //! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating), `cpod` (a pod of
 //! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks). Games are untimed, so
-//! each result replays with its seed (`TIMED=1` times them). `DECKS` picks the decks: `2` (default, the creature
+//! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
@@ -425,6 +425,7 @@ fn main() {
         "1v1" => (2, None),
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
+        "precon" if std::env::var("DUEL").is_ok() => (2, None),
         "4ffa" | "pod" | "cpod" | "tables" | "precon" => (4, None),
         other => panic!("unknown mode {other}"),
     };

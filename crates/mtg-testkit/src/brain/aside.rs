@@ -5,10 +5,12 @@ use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::PlayerId;
-use mtg_engine::object::ObjectKind;
+use mtg_engine::object::{GameObject, ObjectKind};
+use mtg_engine::player::Player;
 use mtg_engine::zones::Zone;
 
 use super::eval::CARD;
+use super::knobs::{Rule, follows};
 use super::seen::Seen;
 
 /// The monarch draws a card a turn, for the two turns or so until another player takes it.
@@ -47,43 +49,58 @@ fn works_from_the_grave(keyword: &Keyword) -> bool {
 
 /// What `player` has beside cards in hand, permanents and life.
 pub fn aside(seen: &Seen<'_>, player: PlayerId) -> f64 {
-    let state = seen.state();
     let mut worth = 0.0;
+    if follows(Rule::Crowns) {
+        worth += crowns(seen, player);
+    }
+    if follows(Rule::Stores) {
+        worth += stores(seen, player);
+    }
+    worth
+}
+
+/// What the monarch, the initiative and emblems are worth to `player`.
+fn crowns(seen: &Seen<'_>, player: PlayerId) -> f64 {
+    let state = seen.state();
+    let emblems = state.zone(Zone::Command(player)).iter().filter(|id| {
+        let object = state.object(**id);
+        object.is_some_and(|object| object.kind() == ObjectKind::Emblem)
+    });
+    let mut worth = EMBLEM * f64::from(u32::try_from(emblems.count()).unwrap_or(u32::MAX));
     if state.monarch() == Some(player) {
         worth += MONARCH;
     }
     if state.w15a_initiative() == Some(player) {
         worth += INITIATIVE;
     }
-    for (kind, count) in state.player(player).into_iter().flat_map(|p| p.counters()) {
-        if let CounterKind::Other(name) = kind {
-            worth += match name.as_str() {
-                "energy" => ENERGY * f64::from(count.min(MOST_ENERGY)),
-                "experience" => EXPERIENCE * f64::from(count),
-                _ => 0.0,
-            };
-        }
-    }
-    let emblems = state.zone(Zone::Command(player)).iter();
-    let emblems = emblems.filter(|id| {
-        let object = state.object(**id);
-        object.is_some_and(|object| object.kind() == ObjectKind::Emblem)
+    worth
+}
+
+/// What energy, experience and the cards used from the graveyard are worth to `player`.
+fn stores(seen: &Seen<'_>, player: PlayerId) -> f64 {
+    let state = seen.state();
+    let counters = state.player(player).into_iter().flat_map(Player::counters);
+    let kept = counters.map(|(kind, count)| match kind {
+        CounterKind::Other(name) if name == "energy" => ENERGY * f64::from(count.min(MOST_ENERGY)),
+        CounterKind::Other(name) if name == "experience" => EXPERIENCE * f64::from(count),
+        _ => 0.0,
     });
-    worth += EMBLEM * f64::from(u32::try_from(emblems.count()).unwrap_or(u32::MAX));
     let again = state.zone(Zone::Graveyard(player)).iter().filter(|id| {
-        let rules = state.object(**id).map(|object| &object.card().rules);
-        rules.into_iter().flatten().any(
-            |rule| matches!(rule.as_ref(), Ability::Keyword(keyword) if works_from_the_grave(keyword)),
-        )
+        let card = state.object(**id).map(GameObject::card);
+        card.is_some_and(|card| {
+            card.rules.iter().any(|rule| {
+                matches!(rule.as_ref(), Ability::Keyword(keyword) if works_from_the_grave(keyword))
+            })
+        })
     });
     let again = u32::try_from(again.take(MOST_AGAIN).count()).unwrap_or(u32::MAX);
-    worth + AGAIN * f64::from(again)
+    kept.sum::<f64>() + AGAIN * f64::from(again)
 }
 
 /// The `life` of `player` as the commander damage of the commander that has hurt them most leaves it ([`endangered`]).
 pub fn life_left(seen: &Seen<'_>, player: PlayerId, life: i32) -> i32 {
     let state = seen.state();
-    let Some(lethal) = state.commander_lethal() else {
+    let Some(lethal) = state.commander_lethal().filter(|_| follows(Rule::Danger)) else {
         return life;
     };
     let dealt = state

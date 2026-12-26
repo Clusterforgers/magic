@@ -153,6 +153,21 @@ pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, sp
     verdict(reader.good, reader.bad)
 }
 
+/// What one use of `ability` brings the player who uses it, in the worth the aims are read in: what it gives them
+/// whatever it aims at, and the most it does for or to a target.
+pub fn use_worth(ability: &Ability) -> f64 {
+    let read = |mark: Mark, creature: bool| {
+        let mut reader = Reader::new(mark, creature);
+        reader.effects(ability.effects());
+        (reader.yours, reader.good.max(reader.bad))
+    };
+    let specs = ability.targets().iter().zip(0_u8..);
+    let (own, _) = read(Mark::Target(0), false);
+    let aimed =
+        specs.map(|(spec, index)| read(Mark::Target(index), targets_creature(&spec.what)).1);
+    own + aimed.sum::<f64>()
+}
+
 /// Whether the selector selects creatures, among others perhaps.
 fn may_be_creature(selector: &Selector) -> bool {
     let mut narrowed = false;
