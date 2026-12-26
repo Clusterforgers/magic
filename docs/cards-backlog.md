@@ -255,7 +255,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread27b) "You draw a card during each opponent's draw step" is a turn-based draw after that player's own, without a trigger (emblem of Teferi, Who Slows the Sunset)
 - [ ] (clread27c) "After this main phase, there is an additional combat phase" does nothing for a spell cast outside a main phase (Full Throttle, Seize the Day, Overpowering Attack)
 - [ ] (cze6) Answers that make a cast unpayable or unlawful are barred as they are chosen, with the reason: more targets than the mana at hand pays for (Fireball, Setessan Tactics), a creature too cheap for emerge (Adipose Offspring), a target that gives no flash (Timely Ward)
-- [ ] (cze7) The offer counts the least X a spell takes (Ertai's Meddling, Spoils of War) and an extra cost its flash asks for (Quantum Reduction): `MTG_FUZZ_GAMES=600` on `cle5_offers`, seeds 303, 326 and 245
 - [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
 - [ ] (czh1) Scheming Fence takes the activated abilities of the chosen permanent without its loyalty abilities: `GainAbilitiesOf` says which abilities it leaves out

@@ -113,3 +113,49 @@ pass
 cast Timely Ward > Isamaru, Hound of Konda
 settle
 attached Timely Ward to Isamaru, Hound of Konda
+=== Ertai's Meddling: X can't be 0, so two mana at least
+players 2
+bf 0 Island
+bf 1 Mountain
+hand 0 Ertai's Meddling
+hand 1 Shock
+at 5 1 Main1
+do
+cast Shock > p0
+pass
+cannot cast Ertai's Meddling
+=== Ertai's Meddling: with two mana
+players 2
+bf 0 Island*2
+bf 1 Mountain
+hand 0 Ertai's Meddling
+hand 1 Shock
+at 5 1 Main1
+do
+cast Shock > p0
+pass
+can Ertai's Meddling
+=== Spoils of War: three creature cards in the one opposing graveyard ask for four mana
+players 2
+bf 0 Swamp*3; Grizzly Bears
+gy 1 Grizzly Bears*3
+hand 0 Spoils of War
+do
+cannot cast Spoils of War
+=== Spoils of War: the smallest count of several opponents is enough
+players 3
+bf 0 Swamp*3; Grizzly Bears
+gy 1 Grizzly Bears*3
+gy 2 Grizzly Bears*2; Shock
+hand 0 Spoils of War
+do
+can Spoils of War
+=== Quantum Reduction: no flash without creatures of power 2 to tap
+players 2
+bf 0 Island*4; Ornithopter
+bf 1 Hill Giant
+hand 0 Quantum Reduction
+at 5 1 Main1
+do
+pass
+cannot cast Quantum Reduction

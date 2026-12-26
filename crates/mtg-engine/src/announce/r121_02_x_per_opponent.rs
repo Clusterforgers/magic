@@ -5,18 +5,21 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
 use mtg_cards::refs::{Pred, Selector, ZoneKind};
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Ctx, What};
 use crate::resolve::Scope;
+use crate::state::GameState;
 use crate::zones::Zone;
 
 /// The values X may take: for each opponent of the caster still in the game, the number of cards in their graveyard
 /// the spell's selector names, sorted and each once; `None` for anything without such a cost.
-pub(super) fn r121_x_per_opponent(ctx: &Ctx<'_>) -> Option<Vec<u32>> {
-    let What::Spell(spell) = ctx.what else {
-        return None;
-    };
-    let object = ctx.state.object(*spell)?;
+pub(super) fn r121_x_per_opponent(
+    state: &GameState,
+    caster: PlayerId,
+    spell: ObjectId,
+) -> Option<Vec<u32>> {
+    let object = state.object(spell)?;
     let filter =
         crate::ability_reader::printed_rules(object.card()).find_map(|rule| match &**rule {
             Ability::AdditionalCost {
@@ -29,20 +32,19 @@ pub(super) fn r121_x_per_opponent(ctx: &Ctx<'_>) -> Option<Vec<u32>> {
             }),
             _ => None,
         })?;
-    let scope = Scope::announcing(ctx.state, ctx.player, object.reference());
+    let scope = Scope::announcing(state, caster, object.reference());
     let mut selector = filter.0;
     selector.push(Pred::In(ZoneKind::Graveyard));
     let found = scope.matching(&Selector(selector)).ok()?;
-    let mut counts: Vec<u32> = ctx
-        .state
-        .turn_order_from(ctx.player)
+    let mut counts: Vec<u32> = state
+        .turn_order_from(caster)
         .into_iter()
-        .filter(|player| ctx.state.is_alive(*player) && ctx.state.is_opponent(ctx.player, *player))
+        .filter(|player| state.is_alive(*player) && state.is_opponent(caster, *player))
         .map(|player| {
             let held = found
                 .iter()
                 .filter(|named| {
-                    ctx.state
+                    state
                         .object(named.id)
                         .is_some_and(|card| card.zone() == Zone::Graveyard(player))
                 })
@@ -62,7 +64,10 @@ pub(super) fn r121_except_others(
     (min, max): (u32, u32),
     except: &mut Vec<u32>,
 ) -> bool {
-    let Some(allowed) = r121_x_per_opponent(ctx) else {
+    let What::Spell(spell) = ctx.what else {
+        return true;
+    };
+    let Some(allowed) = r121_x_per_opponent(ctx.state, ctx.player, *spell) else {
         return true;
     };
     if !(min..=max).any(|x| allowed.contains(&x)) {

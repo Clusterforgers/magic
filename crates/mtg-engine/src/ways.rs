@@ -2118,6 +2118,14 @@ fn w17c_cast_only_holds(state: &GameState, player: PlayerId, card: &GameObject) 
     })
 }
 
+/// Whether `player` could pay one of the optional costs of the card `id`, its mana left aside: "you may cast this spell
+/// as though it had flash if its additional cost was paid" asks for one.
+pub(crate) fn may_pay_more(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
+    announce::optional_costs_of(state, id)
+        .iter()
+        .any(|cost| cost.offerable && parts_payable(state, player, id, &cost.parts))
+}
+
 /// The least X the keyword cost of the way `way` lets the caster of the card `id` announce ("Flashback—{3}{R}, Remove X
 /// loyalty counters from among planeswalkers you control. If you cast this spell this way, X can't be 0.", CR 107.3,
 /// 601.2b); 0 for the mana cost and a way whose cost sets no least X.
