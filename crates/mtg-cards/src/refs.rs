@@ -576,7 +576,7 @@ pub enum Pred {
     Drafted(crate::r4711_noted::DraftNote),
     /// Is in the zone (without it, the battlefield).
     In(ZoneKind),
-    /// Is a spell cast from the zone, a hand, a graveyard or exile (the spell being cast included).
+    /// Is a spell cast from the zone, the caster's own hand, a graveyard or exile (the spell being cast included).
     CastFrom(ZoneKind),
     /// Has the keyword.
     HasKeyword(Keyword),
@@ -763,7 +763,8 @@ pub enum Pred {
     /// turn"); an object that moved again counts only for its latest move, and a token made there came from nowhere.
     ArrivedThisTurn,
     /// Is a spell cast, or a permanent that entered as a spell cast, by one of the players `by` names (anyone when absent)
-    /// from the kind of zone `from` (anywhere when absent); a copy or a token was never cast.
+    /// from the kind of zone `from` (anywhere when absent, the caster's own hand when `by` is given); a copy or a token was
+    /// never cast.
     WasCast {
         /// The players who cast it.
         #[serde(default, skip_serializing_if = "Option::is_none")]

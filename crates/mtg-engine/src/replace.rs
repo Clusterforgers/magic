@@ -176,6 +176,7 @@ fn replaced(
             draws_changed: false,
             pulled: Vec::new(),
             r109_replaced: Vec::new(),
+            clread27_exiled: Vec::new(),
             activated: Vec::new(),
             putter: crate::triggers::cause_of(state, &original, state)
                 .map(|cause| (cause.player, state.resolving().is_some())),
@@ -1195,6 +1196,8 @@ struct Pass<'a> {
     draws_changed: bool,
     /// The players whose draws a replacement took the place of in this batch, once for each draw.
     r109_replaced: Vec<PlayerId>,
+    /// What the replacement of a permanent sent into exile, each with that permanent.
+    clread27_exiled: Vec<(ObjectRef, ObjectId)>,
     /// The commanders put into the command zone in place of being drawn: the draws after them take the cards below.
     pulled: Vec<ObjectId>,
     /// The objects that activated an ability in this batch: what they pay is a cost, not an effect.
@@ -3039,6 +3042,11 @@ impl Pass<'_> {
         r35_mills::r35_fresh_mills(self.state, &mut events);
         en1_damage::en1_damage_before_leaving(&mut events);
         g12a_library::g12a_order_shuffles(self.state, &mut events);
+        events.extend(clread27_exiled_with::remembered(
+            self.state,
+            &self.clread27_exiled,
+            &events,
+        ));
         events.extend(
             self.r109_replaced
                 .iter()
@@ -3199,6 +3207,9 @@ impl Pass<'_> {
                 };
                 self.slots[at].applied.clone_from(&applied);
                 if destination != *to {
+                    if *kind == ZoneKind::Exile {
+                        self.clread27_exiled.push((candidate.object, *object));
+                    }
                     self.redirect(at, *object, *from, destination, &applied);
                 }
             }
@@ -5187,6 +5198,7 @@ fn zone_word(zone: Zone) -> &'static str {
 
 mod clread19_redirect;
 mod clread21_next_time;
+mod clread27_exiled_with;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;

@@ -50,6 +50,7 @@
                         "to": {
                           "R6502BattlefieldAs": {
                             "becomes": [],
+                            "under": "You",
                             "r110_counters": [[{ "Other": "revival" }, { "Bound": "n" }]]
                           }
                         }

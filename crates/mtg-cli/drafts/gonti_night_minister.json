@@ -10,10 +10,31 @@
         {
           "Triggered": {
             "when": {
-              "SpellCast": { "what": [{ "Not": { "OwnedBy": { "ControllerOf": "Triggering" } } }] }
+              "SpellCast": {}
+            },
+            "if": {
+              "AtTrigger": {
+                "Matches": {
+                  "subject": "Triggering",
+                  "selector": [
+                    {
+                      "Not": {
+                        "OwnedBy": "TriggeringPlayer"
+                      }
+                    }
+                  ]
+                }
+              }
             },
             "effects": [
-              { "CreateToken": { "who": "TriggeringPlayer", "token": { "Named": "treasure" } } }
+              {
+                "CreateToken": {
+                  "who": "TriggeringPlayer",
+                  "token": {
+                    "Named": "treasure"
+                  }
+                }
+              }
             ]
           }
         },
@@ -21,7 +42,11 @@
           "Triggered": {
             "when": {
               "DealsDamage": {
-                "source": [{ "Type": "Creature" }],
+                "source": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
                 "to": "Opponents",
                 "combat": true
               }
@@ -31,16 +56,22 @@
                 "ExileTop": {
                   "who": "TriggeringPlayer",
                   "as": "card",
-                  "r406_held_by": { "ControllerOf": "Dealer" }
+                  "r406_held_by": {
+                    "ControllerOf": "Dealer"
+                  }
                 }
               },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "who": { "ControllerOf": "Dealer" },
+                      "who": {
+                        "ControllerOf": "Dealer"
+                      },
                       "from": "Exile",
-                      "only": { "Bound": "card" },
+                      "only": {
+                        "Bound": "card"
+                      },
                       "play": true,
                       "spend_as": "AnyType"
                     }

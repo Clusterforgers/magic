@@ -632,7 +632,8 @@ fn spell_cast(
     // The face cast is the card a spell is from now on: its buyback and flashback below are those of the face.
     if let Some(spell) = state.objects.get_mut(&object) {
         spell.choices.clone_from(choices);
-        spell.cast_from_hand = matches!(from, Zone::Hand(_));
+        // "Your hand" is the caster's own: a spell cast from another player's hand was cast from elsewhere.
+        spell.cast_from_hand = from == Zone::Hand(player);
         spell.cast_from_graveyard = matches!(from, Zone::Graveyard(_));
         spell.cast = Some((crate::resolve::zone_kind(from), player));
         spell.off_sorcery_timing = off_sorcery_timing;

@@ -395,6 +395,28 @@ pub(crate) fn exiled_by(source: ObjectRef, events: &[Event], state: &GameState) 
         .flatten()
 }
 
+/// [`exiled_by`] for one move whatever its cause: a permanent remembers what its replacement sent into exile in place of a
+/// graveyard, a death or a discard (CR 607.2a, 614.6).
+pub(crate) fn clread27_exiled_by(
+    source: ObjectRef,
+    moved: &Event,
+    state: &GameState,
+) -> Option<Event> {
+    let Event::ZoneChanged {
+        object, from, to, ..
+    } = moved
+    else {
+        return None;
+    };
+    let exiled = Event::ZoneChanged {
+        object: *object,
+        from: *from,
+        to: *to,
+        cause: ZoneCause::Exiled,
+    };
+    exiled_by(source, &[exiled], state)
+}
+
 /// What `events` exile, remembered by `source`: for a permanent still to enter, what its own ability exiled as it entered
 /// ("As ~ enters, exile a creature card from a graveyard", CR 607.2a, 614.12).
 pub(crate) fn clread17_exiled_with(
