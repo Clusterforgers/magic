@@ -156,6 +156,7 @@ Wire protocol of `mtg-protocol`: messages, per-seat views, hidden information an
 ### Auto-skips
 
 - `AutoChoices.skip_triggers` passes at once with any triggered ability on top of the stack, out of Full Control; it reads the stack alone.
+- `AutoChoices.show_payment` asks also a payment that can be made in one way only, which is made at once otherwise ([server.md](server.md), Windows).
 - `AutoChoices.auto_pay` answers `PayMana` with `Auto` whenever plain mana pays ([server.md](server.md), Windows); otherwise `PayOptions.asked` (`AskedWhy`) says what more it needs (`NoPayment` when none). `auto_pay_all` pays those too unless it would take the last life (`pace::paid_anyway`).
 - `AutoChoices.stack_stops` (`StackStops`, default `All`) picks the top objects the seat is asked at: `All`, `Opponents`, or `Aimed` (an opponent's that targets the seat, a teammate or what they control or own). It reads controller and targets only (`stack_stops.rs`).
 - `AutoYield { object }` passes for the rest of the game while an ability with that key (source name and words) is on top ([server.md](server.md), Stops, Full Control and yields).

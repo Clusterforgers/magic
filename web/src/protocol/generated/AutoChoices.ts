@@ -36,6 +36,11 @@ auto_pay?: boolean,
  */
 auto_pay_all?: boolean, 
 /**
+ * "Always show the payment": a payment of the seat's own spell or ability that can be made in one way only is asked
+ * like every other; left out (false) it is made at once, out of Full Control.
+ */
+show_payment?: boolean, 
+/**
  * Which objects on top of the stack the seat is asked at; left out when it is asked at all of them.
  */
 stack_stops?: StackStops, };

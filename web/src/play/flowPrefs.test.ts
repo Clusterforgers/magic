@@ -33,6 +33,7 @@ const OFF = {
   skip_triggers: false,
   auto_pay: false,
   auto_pay_all: false,
+  show_payment: false,
 }
 const BOTH = {
   order_triggers: true,
@@ -41,6 +42,7 @@ const BOTH = {
   skip_triggers: true,
   auto_pay: true,
   auto_pay_all: true,
+  show_payment: true,
 }
 
 beforeEach(() => {
@@ -307,6 +309,7 @@ describe('every auto choice', () => {
     'skip_triggers',
     'auto_pay',
     'auto_pay_all',
+    'show_payment',
   ] as const
 
   it.each(FLAGS)('keeps %s alone across a reload and sends it when the server holds it off', (flag) => {

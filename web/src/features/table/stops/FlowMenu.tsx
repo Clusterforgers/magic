@@ -80,6 +80,15 @@ export function FlowMenuItems() {
       >
         Even with life, sacrifices and other costs
       </DropdownMenuCheckboxItem>
+      {/* A payment only one kind of land can make is made at once; "Always pay for me" pays it either way. */}
+      <DropdownMenuCheckboxItem
+        data-slot="show-payment"
+        checked={auto.auto_pay !== true && auto.show_payment === true}
+        disabled={!online || auto.auto_pay === true}
+        onCheckedChange={(on) => session.setAutoChoices({ ...auto, show_payment: on })}
+      >
+        Always show the payment
+      </DropdownMenuCheckboxItem>
       {yields.length === 0 ? null : (
         <>
           <DropdownMenuSeparator />

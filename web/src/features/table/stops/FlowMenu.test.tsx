@@ -46,12 +46,15 @@ describe('auto choices', () => {
     'Stop where my permanents can act': 'smart_stops',
     'Always pay for me': 'auto_pay',
     'Even with life, sacrifices and other costs': 'auto_pay_all',
+    'Always show the payment': 'show_payment',
   } as const
   it.each([
     ['Order my triggers by timestamp', none, { ...none, order_triggers: true }],
     ['Assign combat damage for me', none, { ...none, assign_damage: true }],
     ['Stop where my permanents can act', none, { ...none, smart_stops: true }],
     ['Always pay for me', none, { ...none, auto_pay: true }],
+    ['Always show the payment', none, { ...none, show_payment: true }],
+    ['Always show the payment', { ...none, show_payment: true }, { ...none, show_payment: false }],
     ['Order my triggers by timestamp', all, { ...all, order_triggers: false }],
     ['Assign combat damage for me', all, { ...all, assign_damage: false }],
     ['Stop where my permanents can act', all, { ...all, smart_stops: false }],
@@ -88,6 +91,26 @@ describe('auto choices', () => {
     const item = await screen.findByRole('menuitemcheckbox', {
       name: 'Even with life, sacrifices and other costs',
     })
+    expect(item).toHaveAttribute('aria-disabled', 'true')
+    expect(item).toHaveAttribute('aria-checked', 'false')
+  })
+})
+
+describe('Always show the payment', () => {
+  it('is off and out of reach while everything is paid for the seat', async () => {
+    const { user } = await renderTableWithStops({
+      state: withState({
+        autoChoices: {
+          order_triggers: false,
+          assign_damage: false,
+          smart_stops: false,
+          auto_pay: true,
+          show_payment: true,
+        },
+      }),
+    })
+    await user.click(trigger())
+    const item = await screen.findByRole('menuitemcheckbox', { name: 'Always show the payment' })
     expect(item).toHaveAttribute('aria-disabled', 'true')
     expect(item).toHaveAttribute('aria-checked', 'false')
   })

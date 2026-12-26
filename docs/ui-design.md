@@ -340,6 +340,7 @@ Confirm therefore comes once in a cast, at the payment, where it means the same 
 
 - A question with one legal answer that every player can see is answered at once (`sole_answer`). One whose single answer a hidden card decides is always asked.
 - A payment of nothing is made at once out of Full Control when it is the first thing asked or follows the press on one target, one way or one cost: that press was the decision, and nothing hidden shows by it. After cards given up for a cost, modes, a number or several targets it keeps its Confirm ("Cast Solitude"), the only one of the cast.
+- A payment that can be made in one way only, whatever was asked before it, is made at once out of Full Control: every set of lands that pays is the same to the player. Undo stands until the next player answers or something is revealed. "Always show the payment" keeps the question.
 - What a card offers is always seen: a way, a face, an extra cost or an ability that cannot be chosen now stands at its usual place, greyed, with why in a few words ("Needs {2} more"), so a player learns what the card could do. One press on the only possible option is enough. The other seats see nothing of it.
 - A single legal target of a spell is still asked for, as in Arena: the press says that the player saw it.
 

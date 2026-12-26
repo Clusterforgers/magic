@@ -21,7 +21,7 @@ const noticeText = (notice: TakeBackNotice, seat: SeatNamer): string =>
   'refused' in notice ? REFUSAL_WORDS[notice.refused] : outcomeWords(notice.offer, notice.outcome, seat)
 
 /**
- * Take-backs at the table: "Take back casting Shock" while the seat has something to take back; while a request is
+ * Take-backs at the table: "Undo Shock" while the seat has something to take back; while a request is
  * open, Allow and Decline with the time left for a seat the table waits on, and "Waiting for the table…" for the
  * others; then a short notice of how it ended or why it was refused, which goes by itself.
  */
@@ -128,7 +128,7 @@ export const TakeBackControls = memo(function TakeBackControls() {
           disabled={!online}
           onClick={() => session.takeBack()}
         >
-          <span className="min-w-0 truncate">Take back {takeBackLabel(offer.kind, offer.name)}</span>
+          <span className="min-w-0 truncate">Undo {takeBackLabel(offer.kind, offer.name)}</span>
         </Button>
       )}
     </div>

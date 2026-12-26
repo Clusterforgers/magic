@@ -146,6 +146,7 @@ mod miracle;
 mod miracle_spells;
 mod mode_picks;
 mod modes_both;
+mod one_way_to_pay;
 mod own_cost;
 mod p158_cards;
 mod p158_limited_plays;

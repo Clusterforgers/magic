@@ -903,7 +903,7 @@ fn mode_welcomes() -> [ServerMessage; 3] {
 }
 
 /// Every combination of the auto choices.
-fn auto_choices() -> [AutoChoices; 192] {
+fn auto_choices() -> [AutoChoices; 384] {
     std::array::from_fn(|bits| AutoChoices {
         order_triggers: bits & 1 != 0,
         assign_damage: bits & 2 != 0,
@@ -911,7 +911,8 @@ fn auto_choices() -> [AutoChoices; 192] {
         skip_triggers: bits & 8 != 0,
         auto_pay: bits & 16 != 0,
         auto_pay_all: bits & 32 != 0,
-        stack_stops: [StackStops::All, StackStops::Opponents, StackStops::Aimed][bits / 64],
+        show_payment: bits & 64 != 0,
+        stack_stops: [StackStops::All, StackStops::Opponents, StackStops::Aimed][bits / 128],
     })
 }
 
@@ -1434,8 +1435,8 @@ fn every_event_view_variant_round_trips() {
     json!({"type": "EndTurnByHand", "on": true})
 )]
 #[case(
-    ClientMessage::AutoChoices { choices: AutoChoices { order_triggers: false, assign_damage: true, smart_stops: true, skip_triggers: false, auto_pay: true, auto_pay_all: true, stack_stops: StackStops::Aimed } },
-    json!({"type": "AutoChoices", "choices": {"order_triggers": false, "assign_damage": true, "smart_stops": true, "auto_pay": true, "auto_pay_all": true, "stack_stops": "Aimed"}})
+    ClientMessage::AutoChoices { choices: AutoChoices { order_triggers: false, assign_damage: true, smart_stops: true, skip_triggers: false, auto_pay: true, auto_pay_all: true, show_payment: true, stack_stops: StackStops::Aimed } },
+    json!({"type": "AutoChoices", "choices": {"order_triggers": false, "assign_damage": true, "smart_stops": true, "auto_pay": true, "auto_pay_all": true, "show_payment": true, "stack_stops": "Aimed"}})
 )]
 #[case(
     ClientMessage::AutoYield { object: ObjectId(12) },
@@ -1494,7 +1495,7 @@ fn client_wire_shape_is_flat_and_tagged(
     ServerMessage::Welcome {
         protocol_version: 1, game: "g".into(), player: PlayerId(2), seats: 4, auto_pass: true, yielding: None,
         stops: vec![], full_control: FullControlMode::Off, end_turn_by_hand: false,
-        auto_choices: AutoChoices { order_triggers: true, assign_damage: false, smart_stops: false, skip_triggers: false, auto_pay: false, auto_pay_all: false, stack_stops: StackStops::All },
+        auto_choices: AutoChoices { order_triggers: true, assign_damage: false, smart_stops: false, skip_triggers: false, auto_pay: false, auto_pay_all: false, show_payment: false, stack_stops: StackStops::All },
         auto_yields: vec![AutoYield { name: "Soul Warden".into(), text: "Whenever another creature enters, you gain 1 life.".into() }],
         auto_skips: auto_skips(),
     },
@@ -1571,7 +1572,7 @@ fn client_wire_shape_is_flat_and_tagged(
     json!({"type": "EndTurnByHand", "on": false})
 )]
 #[case(
-    ServerMessage::AutoChoices { choices: AutoChoices { order_triggers: true, assign_damage: true, smart_stops: false, skip_triggers: false, auto_pay: false, auto_pay_all: false, stack_stops: StackStops::All } },
+    ServerMessage::AutoChoices { choices: AutoChoices { order_triggers: true, assign_damage: true, smart_stops: false, skip_triggers: false, auto_pay: false, auto_pay_all: false, show_payment: false, stack_stops: StackStops::All } },
     json!({"type": "AutoChoices", "choices": {"order_triggers": true, "assign_damage": true, "smart_stops": false}})
 )]
 #[case(
@@ -2329,8 +2330,8 @@ fn the_question_of_a_yes_no_or_option_decision_is_left_out_while_empty_and_a_mod
     assert_eq!(
         shape(DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
-            source,
             barred: Vec::new(),
+            source,
             options: vec![ChoiceOption::Color(Color::Red)],
             text: String::new(),
         })),
