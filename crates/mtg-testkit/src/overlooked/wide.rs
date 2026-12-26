@@ -50,7 +50,10 @@ pub fn wide(engine: &Engine, decision: &Decision, chosen: &Answer, most: usize, 
     let mut rng = GameRng::substream(seed, RANDOM);
     let mut families = families(decision, chosen, &mut rng);
     let mut random = RandomBot::new(seed, RANDOM + 1);
-    families.push((0..RANDOMS).map(|_| random.choose(decision)).collect());
+    let mut drawn: Vec<Answer> = (0..RANDOMS).map(|_| random.choose(decision)).collect();
+    // Mana made for nothing only has the policy asked once more: what looks like its gain is the play made then.
+    drawn.retain(|answer| !matches!(answer, Answer::Priority(PriorityAction::ActivateMana(_))));
+    families.push(drawn);
     let mut keys = vec![key(state, chosen)];
     let mut kept = vec![chosen.clone()];
     let mut found = 1;

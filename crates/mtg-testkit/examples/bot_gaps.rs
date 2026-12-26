@@ -18,6 +18,9 @@
 //! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`,
 //! ranks them by what they gain there and writes every line to `OUT`.
 //!
+//! `SENSE=n ... mended <file>...` checks the finder with planted gaps: for each finding in games of Normal played with the
+//! rules up to `n` alone it says which later rule changes the bot's answer there, and whether to the one found.
+//!
 //! `... <mode> <level> cost <seed>` prints what a game played on takes by each policy.
 //!
 //! A level is one of `bot_sense`'s: `normal`, `hard` (paced) or a changed one (`hard*0.3`).
@@ -40,7 +43,6 @@ use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
-use mtg_engine::decision::Answer;
 use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Level, SeatBrain, Settings, brain, paced_brain};
@@ -356,6 +358,51 @@ fn confirm(files: &[String]) {
     tell(&records, games);
 }
 
+/// The number of the last common-sense rule.
+const RULES: u32 = 52;
+
+/// Says for each finding in `files`, played with the rules `SENSE` names, which further rule changes the bot's answer
+/// there and whether to the one found.
+fn mended(files: &[String]) {
+    let (_, records) = read(files);
+    let base: f64 = var("SENSE", 0.0);
+    let (mut found, mut changed, mut all) = (0, 0, 0);
+    for record in records.iter().filter(|record| record.proven()) {
+        let mut seated = brains(&record.mode, &record.level, record.seed);
+        let game = dealt(&record.mode, record.seed);
+        let Some(spot) = find(game, &mut seated, limits(), record.nth) else {
+            continue;
+        };
+        let decision = spot.engine.decision().unwrap().clone();
+        let better = record.better.as_ref().unwrap();
+        let answers = |sense: u32| {
+            let mut knobs = Knobs::TUNED;
+            knobs.sense = f64::from(sense);
+            let inner = brain(Level::Normal, record.seed, decision.player, false);
+            let answer = config::Knobbed { inner, knobs }.choose(&decision, Some(&spot.engine));
+            show::words(&spot.engine, &answer)
+        };
+        all += 1;
+        let first = answers(base as u32);
+        let by = (base as u32 + 1..=RULES).find(|sense| answers(*sense) != first);
+        let last = answers(RULES);
+        let word = if last == better.answer {
+            found += 1;
+            "plays what was found"
+        } else if last != better.chosen {
+            changed += 1;
+            "plays something else"
+        } else {
+            "plays the same"
+        };
+        println!(
+            "{word}, first changed by rule {by:?}: {}",
+            finding(record).unwrap()
+        );
+    }
+    println!("of {all} findings the rules mend {found} as found and answer {changed} otherwise");
+}
+
 /// Prints the seconds and answers a game played on takes from decisions of the game of `seed`, by each policy.
 fn cost(mode: &str, level: &str, seed: u64) {
     let mut seated = brains(mode, level, seed);
@@ -408,6 +455,9 @@ fn main() {
     }
     if args.first().is_some_and(|first| first == "confirm") {
         return confirm(&args[1..]);
+    }
+    if args.first().is_some_and(|first| first == "mended") {
+        return mended(&args[1..]);
     }
     let number = |at: usize, default: u64| args.get(at).map_or(default, |a| a.parse().unwrap());
     let (mode, level) = (args[0].as_str(), args[1].as_str());

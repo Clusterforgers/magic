@@ -1,7 +1,7 @@
 //! Hand-made positions for gaps the finder of overlooked moves names (`examples/bot_gaps.rs`), and whether each level
 //! plays the better move there:
 //!
-//! `cargo run --release -p mtg-testkit --example gap_positions`
+//! `cargo run --release -p mtg-testkit --example gap_positions` (`VERBOSE=1` prints every answer too)
 #![allow(clippy::unwrap_used, clippy::print_stdout, clippy::pedantic)]
 
 use std::sync::Arc;
@@ -13,6 +13,7 @@ use mtg_core::card::Supertype;
 use mtg_core::house::{CommanderDamageLimit, HouseRules};
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
+use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::format::Commander;
@@ -24,6 +25,7 @@ use mtg_testkit::cards::{
     forest, free_creature, island, keyworded, keyworded_creature, mountain, plains,
 };
 use mtg_testkit::corpus::card;
+use mtg_testkit::overlooked::show::words;
 use mtg_testkit::overlooked::wide::attack_of;
 use mtg_testkit::{Scenario, ready, with_counters};
 
@@ -56,6 +58,9 @@ fn plays(position: &Position, level: Level) -> bool {
         } else {
             Answer::Priority(PriorityAction::Pass)
         };
+        if decision.player == PlayerId(0) && std::env::var_os("VERBOSE").is_some() {
+            println!("  {level:?} {}: {}", position.name, words(&table, &answer));
+        }
         if decision.player == PlayerId(0) && (position.better)(&table, &answer) {
             return true;
         }
@@ -199,10 +204,48 @@ fn besieged() -> Engine {
         .unwrap()
 }
 
+/// Seat 0 holds `bolts` Lightning Bolts and the mana for them, seat 1 has `life` and a wall of creatures.
+fn bolts(bolts: usize, life: i32) -> Engine {
+    Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .library(0, vec![plains(); 30])
+        .library(1, vec![plains(); 30])
+        .hand(0, vec![card("Lightning Bolt").unwrap(); bolts])
+        .battlefield(0, vec![ready(mountain()); 6])
+        .battlefield(1, vec![ready(free_creature("Foe", 3, 3)); 3])
+        .life(1, life)
+        .build()
+        .unwrap()
+}
+
+/// Seat 0 at 9 life holds one removal spell; seat 1 has a wall that never attacks and a flyer that does.
+fn wall_and_flyer() -> Engine {
+    Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .library(0, vec![plains(); 30])
+        .library(1, vec![plains(); 30])
+        .hand(0, vec![card("Swords to Plowshares").unwrap()])
+        .battlefield(0, vec![ready(plains()); 1])
+        .battlefield(
+            1,
+            vec![
+                ready(keyworded("Wall", 0, 5, &[Keyword::Defender])),
+                ready(keyworded("Flyer", 1, 2, &[Keyword::Flying])),
+            ],
+        )
+        .life(0, 9)
+        .build()
+        .unwrap()
+}
+
 fn main() {
     let blocks =
         |_: &Engine, answer: &Answer| matches!(answer, Answer::DeclareBlockers(b) if !b.is_empty());
     let attacks = |_: &Engine, answer: &Answer| !attack_of(answer).is_empty();
+    let burns = |_: &Engine, answer: &Answer| {
+        matches!(answer, Answer::ChooseTargets(TargetChoice::Targets(at))
+            if at.contains(&Target::Player(PlayerId(1))))
+    };
     let positions = [
         Position {
             name: "blocks a 5/5 commander whose damage becomes lethal, at 40 life",
@@ -232,6 +275,38 @@ fn main() {
                     .iter()
                     .any(|(_, at)| matches!(at, AttackTarget::Planeswalker(_)))
             },
+        },
+        Position {
+            name: "(control) one Lightning Bolt at 3 life opposite",
+            table: bolts(1, 3),
+            better: burns,
+        },
+        Position {
+            name: "two Lightning Bolts at 5 life opposite, 6 lands",
+            table: bolts(2, 5),
+            better: burns,
+        },
+        Position {
+            name: "three Lightning Bolts at 9 life opposite, 6 lands",
+            table: bolts(3, 9),
+            better: burns,
+        },
+        Position {
+            name: "removal hits the 1/2 flyer, not the 0/5 wall with defender",
+            table: wall_and_flyer(),
+            better: |table, answer| {
+                matches!(answer, Answer::ChooseTargets(TargetChoice::Targets(at))
+                    if at.iter().any(|at| matches!(at, Target::Object(object)
+                        if table.state().object(object.id).is_some_and(|o| o.card().name == "Flyer"))))
+            },
+        },
+        Position {
+            name: "cycles with mana to spare and nothing else to do (Colossal Collision, four lands)",
+            table: idle_with(
+                "Colossal Collision",
+                vec![mountain(), forest(), mountain(), forest()],
+            ),
+            better: |_, answer| matches!(answer, Answer::Priority(PriorityAction::Activate(_))),
         },
         Position {
             name: "foretells with nothing else to do (Behold the Multiverse, two lands)",

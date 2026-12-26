@@ -11,7 +11,7 @@ use mtg_engine::choose::{
     CardsChoice, ModeChoice, NumberChoice, Target, TargetChoice, YesNoChoice,
 };
 use mtg_engine::combat::AttackTarget;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
@@ -75,6 +75,9 @@ pub fn kind(engine: &Engine, decision: &Decision, chosen: &Answer, better: &Answ
         .to_owned(),
         (DecisionKind::YesNo(_), _, Answer::YesNo(YesNoChoice(yes))) => {
             if *yes { "says yes" } else { "says no" }.to_owned()
+        }
+        (DecisionKind::PayMana(_), _, Answer::PayMana(PayChoice::Cancel)) => {
+            "takes back the play it is paying for".to_owned()
         }
         (DecisionKind::PayMana(_), ..) => "pays with other sources".to_owned(),
         (DecisionKind::ChooseOption(_), ..) => "chooses another option".to_owned(),

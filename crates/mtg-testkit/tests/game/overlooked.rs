@@ -20,6 +20,9 @@ use mtg_testkit::overlooked::{Care, Cause, Examined, Sort, Spot, examine, wide};
 use mtg_testkit::{Scenario, ready, with_counters};
 use rstest::rstest;
 
+/// What a list of cards offers with each of them.
+type Play = fn(ObjectId) -> PriorityAction;
+
 /// A comparison that finds a big gain in a second or two.
 fn care() -> Care {
     Care {
@@ -132,7 +135,7 @@ fn every_attack_and_every_play_offered_is_compared(
             }
             DecisionKind::Priority(options) => {
                 let mut offered = vec![PriorityAction::Pass];
-                let lists: [(&Vec<ObjectId>, fn(ObjectId) -> PriorityAction); 6] = [
+                let lists: [(&Vec<ObjectId>, Play); 6] = [
                     (&options.playable_lands, PriorityAction::PlayLand),
                     (&options.castable, PriorityAction::CastSpell),
                     (&options.suspendable, PriorityAction::Suspend),

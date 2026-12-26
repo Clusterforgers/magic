@@ -366,6 +366,6 @@ mod tests {
         assert!((groups[0].cost - 1000.0).abs() < 1e-6, "{}", groups[0].cost);
         assert!((groups[0].often - 100.0).abs() < 1e-6);
         assert_eq!(groups[2].proven, 0);
-        assert!(table(&groups).lines().count() == 5);
+        assert_eq!(table(&groups).lines().count(), 5);
     }
 }
