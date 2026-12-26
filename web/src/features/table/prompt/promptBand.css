@@ -362,6 +362,23 @@
   }
 
   /*
+   * How many of a pile attack takes the line of the other helpers and of the total, so the prompt keeps its height; a
+   * press on another creature brings them back.
+   */
+  &:is([data-home='bar'], [data-home='dock'])
+    > [data-slot='combat-bar']
+    [data-slot='prompt-actions']:has(> [data-slot='attack-share']) {
+    & > button:not([data-answers], [data-slot='attack-split']),
+    & > [data-slot='combat-meter'] {
+      display: none;
+    }
+    & > [data-slot='attack-at'] {
+      flex: 1 1 0;
+      gap: 0.25rem;
+    }
+  }
+
+  /*
    * The dock with a choice of whom to attack needs two lines: what helps to choose, then the answers with the main one
    * at the right end, where the pass button comes next.
    */

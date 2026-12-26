@@ -1,6 +1,5 @@
-import { Minus, Plus, Split } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { BarButton } from './CombatBar'
 
 /** Props of `AttackShare`. */
 export interface AttackShareProps {
@@ -22,7 +21,8 @@ export interface AttackShareProps {
 
 /**
  * How many of a group of equal creatures attack the defender chosen now, with a step each way, and a button that shares
- * the whole group among the players.
+ * the whole group among the players. While it stands in the bar or the dock it takes the line of the other helpers
+ * (`promptBand.css`), so the prompt keeps its height.
  */
 export function AttackShare({ name, total, at, count, full, onLess, onMore, onShare }: AttackShareProps) {
   const step = 'size-8 pointer-coarse:size-11'
@@ -44,7 +44,7 @@ export function AttackShare({ name, total, at, count, full, onLess, onMore, onSh
         >
           <Minus aria-hidden="true" />
         </Button>
-        <span aria-live="polite" className="min-w-14 text-center text-sm whitespace-nowrap tabular-nums">
+        <span aria-live="polite" className="min-w-12 text-center text-sm whitespace-nowrap tabular-nums">
           <span className="font-semibold">{count}</span> of {total}
         </span>
         <Button
@@ -59,13 +59,17 @@ export function AttackShare({ name, total, at, count, full, onLess, onMore, onSh
         </Button>
       </div>
       {onShare === undefined ? null : (
-        <BarButton
+        <Button
+          size="sm"
           variant="outline"
-          icon={Split}
-          label={`Split the ${total} evenly between the players`}
-          word="Split evenly"
+          data-slot="attack-split"
+          className="px-2 pointer-coarse:h-11"
+          aria-label={`Split the ${total} evenly between the players`}
+          title={`Split the ${total} evenly between the players`}
           onClick={onShare}
-        />
+        >
+          Split
+        </Button>
       )}
     </>
   )

@@ -597,7 +597,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           ))}
         </NativeSelect>
       ) : null}
-      {aim === undefined || group.length < 2 ? null : (
+      {aim === undefined || group.length < 2 || building !== null ? null : (
         <AttackShare
           name={groupCreature?.name ?? 'creature'}
           total={group.length}
