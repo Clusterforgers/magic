@@ -182,8 +182,9 @@ pub(crate) fn unplayable(
                 Some(reason) => ways::why_now(state, player, card, reason, at_hand, restricted),
                 None => None,
             };
-            // A rule that stops every cast says it once.
-            let options = if land || reason.is_none() || reason == Some(Unplayable::Restricted) {
+            // A rule or a time that stops every cast says it once.
+            let once = [None, Some(Unplayable::Restricted), Some(Unplayable::Timing)];
+            let options = if land || once.contains(&reason) {
                 Vec::new()
             } else {
                 crate::announce::barred::options_of_unplayable(state, player, card, at_hand)
