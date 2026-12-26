@@ -1,5 +1,6 @@
 //! Goal: a payment with a most ("up to three times") and the choice of up to that many modes after it are said by those
-//! rules alone, and so is "its owner's hand"; the forms that leave one of them out are refused.
+//! rules alone, and so are "its owner's hand", a return under your control and loyalty
+//! abilities at instant speed; the forms that leave one of them out are refused.
 use super::czb_toward::{Swaps, refused};
 use super::*;
 
@@ -48,6 +49,46 @@ use super::*;
         (r#"{"WasCast":{"from":"Hand"}}"#, r#"{"WasCast":{"by":"You","from":"Hand"}}"#),
         (r#"{"Not":{"WasCast":{"from":"Hand"}}}"#, r#"{"WasCast":{"from":"Hand"}}"#),
         (r#""from":"Hand""#, r#""from":"Graveyard""#),
+    ],
+)]
+#[case::loyalty_of_itself(
+    r#"{"InstantActivation":{"kind":"Loyalty"}}"#,
+    "You may activate loyalty abilities of ~ on any player's turn any time you could cast an instant.",
+    &[
+        ("on any player's turn any time", "any time"),
+        ("loyalty abilities", "equip abilities"),
+        ("of ~", "of planeswalkers you control"),
+    ],
+    &[
+        (r#""Loyalty""#, r#""Equip""#),
+        (r#""kind":"Loyalty""#, r#""kind":"Loyalty","condition":"YourTurn""#),
+    ],
+)]
+#[case::loyalty_of_a_group_this_turn(
+    r#"{"Spell":{"effects":[{"Rule":{"rule":{"Clread13LoyaltyAnyTimeOf":[{"Type":"Planeswalker"},{"Subtype":"Jace"},{"ControlledBy":"You"}]},"duration":"UntilEndOfTurn"}}]}}"#,
+    "Until end of turn, you may activate loyalty abilities of Jace planeswalkers you control on any player's turn any time you could cast an instant.",
+    &[
+        ("Until end of turn, you", "You"),
+        ("Jace planeswalkers", "planeswalkers"),
+        ("Jace", "Liliana"),
+        ("planeswalkers you control", "planeswalkers"),
+    ],
+    &[
+        (r#""UntilEndOfTurn""#, r#""UntilYourNextTurn""#),
+        (r#"{"Subtype":"Jace"},"#, r#""#),
+        (r#",{"ControlledBy":"You"}"#, r#""#),
+    ],
+)]
+#[case::returned_under_your_control(
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":"This","to":{"Battlefield":{"under":"You","tapped":true}}}}]}}"#,
+    "When this creature dies, return it to the battlefield tapped.",
+    &[
+        ("battlefield tapped", "battlefield tapped under its owner's control"),
+        ("battlefield tapped", "battlefield"),
+    ],
+    &[
+        (r#""under":"You","#, r#""#),
+        (r#","tapped":true"#, r#""#),
     ],
 )]
 fn clread27_what_is_left_out_is_refused(

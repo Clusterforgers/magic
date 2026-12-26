@@ -85,6 +85,7 @@ mod clread18_suspended;
 mod clread20_aimed;
 mod clread24_compared;
 mod clread24_search;
+mod clread27_loyalty;
 mod clread27_returned;
 mod clread5_enters_as;
 mod clw_choose;

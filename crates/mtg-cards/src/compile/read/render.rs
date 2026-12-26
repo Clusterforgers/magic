@@ -4378,6 +4378,7 @@ impl Writer<'_> {
         prevention::effect_text(effect)
             .or_else(|| Self::w22_move(effect))
             .or_else(|| lands::effect_text(effect))
+            .or_else(|| super::clread27_loyalty::clread27_loyalty_effect(effect))
             .or_else(|| super::attack_tax::effect_text(effect))
             .or_else(|| super::g12f_taxes::g12f_x_tax_text(effect))
             .or_else(|| super::w14a_limits::w14a_block_limit_each_text(effect))
