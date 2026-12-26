@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use mtg_cards::value::CounterKind;
+use mtg_cards::value::{CounterKind, TallyEvent};
 use serde::{Deserialize, Serialize};
 
 use crate::choose::Target;
@@ -102,19 +102,12 @@ pub(crate) fn fold(state: &mut GameState, event: &CountersChanged) -> Result<(),
                         .or_insert(0);
                     *put = put.saturating_add(1);
                 }
-                state.record(
-                    mtg_cards::value::TallyEvent::CountersPut,
-                    by,
-                    (named.id, None),
-                    event.delta.unsigned_abs(),
-                );
-                if event.counter == CounterKind::PlusOnePlusOne {
-                    state.record(
-                        mtg_cards::value::TallyEvent::PlusOneCountersPut,
-                        by,
-                        (named.id, None),
-                        event.delta.unsigned_abs(),
-                    );
+                if state.possible.counter_log {
+                    let put = event.delta.unsigned_abs();
+                    state.record(TallyEvent::CountersPut, by, (named.id, None), put);
+                    if event.counter == CounterKind::PlusOnePlusOne {
+                        state.record(TallyEvent::PlusOneCountersPut, by, (named.id, None), put);
+                    }
                 }
             }
         }

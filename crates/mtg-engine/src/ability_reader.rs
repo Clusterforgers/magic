@@ -434,6 +434,19 @@ pub(crate) fn r5523_static_reads_pool(definition: &CardDefinition) -> bool {
     })
 }
 
+/// Whether a card with this definition reads the counters put this turn from the turn's log
+/// (`TallyEvent::CountersPut`, `TallyEvent::PlusOneCountersPut`), whichever part of it does.
+pub(crate) fn definition_reads_counter_log(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules).is_ok_and(|text| {
+            ["\"CountersPut\"", "\"PlusOneCountersPut\""]
+                .iter()
+                // A key of that name is a trigger or a replacement, not the log.
+                .any(|name| text.split(name).skip(1).any(|rest| !rest.starts_with(':')))
+        })
+    })
+}
+
 /// Whether a card with this definition has a static ability that makes it the color chosen for it as a commander.
 pub(crate) fn definition_sets_commander_color(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| {

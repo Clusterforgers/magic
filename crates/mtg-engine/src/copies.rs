@@ -663,6 +663,9 @@ pub(crate) fn note_definition(state: &mut GameState, definition: &CardDefinition
     if crate::ability_reader::definition_has_protection(definition) {
         state.possible.protection = true;
     }
+    if crate::ability_reader::definition_reads_counter_log(definition) {
+        state.possible.counter_log = true;
+    }
     if crate::ability_reader::definition_works_elsewhere(definition) {
         state.possible.elsewhere = true;
     }

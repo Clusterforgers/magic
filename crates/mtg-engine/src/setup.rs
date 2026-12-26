@@ -806,51 +806,21 @@ impl GameState {
 
     /// Whether some card has an activated ability that players other than its controller may activate.
     fn others_may_activate(&self) -> bool {
-        self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_lets_others_activate)
-        })
+        self.any_face(crate::ability_reader::definition_lets_others_activate)
     }
 
     /// Whether any card of the game can trigger something or has a static ability, which the state then watches for.
     fn note_what_cards_can_do(&mut self) {
-        let triggers = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_triggers)
-        });
-        let statics = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_has_static)
-        });
+        let triggers = self.any_face(crate::ability_reader::definition_triggers);
+        let statics = self.any_face(crate::ability_reader::definition_has_static);
         self.triggers_possible = triggers;
         self.statics_possible = statics;
-        let rules = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_has_rule)
-        });
+        let rules = self.any_face(crate::ability_reader::definition_has_rule);
         self.rules_possible = rules;
-        let elsewhere = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_works_elsewhere)
-        });
+        let elsewhere = self.any_face(crate::ability_reader::definition_works_elsewhere);
         self.possible.elsewhere = elsewhere;
         self.possible.others_activate = self.others_may_activate();
-        let states = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_has_state_trigger)
-        });
+        let states = self.any_face(crate::ability_reader::definition_has_state_trigger);
         self.possible.states = states;
         let counters = self.objects().any(|object| {
             object.permanent().is_some_and(|permanent| {
@@ -886,23 +856,21 @@ impl GameState {
         self.possible.supertypes = supertypes;
         self.possible.pools = self.any_face(crate::ability_reader::r5523_static_reads_pool);
         self.possible.legends = legends || supertypes;
-        let costs = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_has_cost_modifier)
-        });
+        let costs = self.any_face(crate::ability_reader::definition_has_cost_modifier);
         // A rule in force that changes costs counts too, as it did when it began.
         self.possible.costs = costs || self.rule_effects.iter().any(changes_costs);
-        let replacements = self.objects().any(|object| {
-            object
-                .def
-                .each_face()
-                .any(crate::ability_reader::definition_has_replacement)
-        });
+        let replacements = self.any_face(crate::ability_reader::definition_has_replacement);
         self.possible.replacements = replacements || self.holds_finality();
         // Copies of a card share a name and a definition, so each name is read once.
         let mut read = std::collections::BTreeSet::new();
+        let counter_log = self.objects().any(|object| {
+            read.insert(object.def.name.as_str())
+                && object
+                    .def
+                    .each_face()
+                    .any(crate::ability_reader::definition_reads_counter_log)
+        });
+        read.clear();
         let protection = self.objects().any(|object| {
             read.insert(object.def.name.as_str())
                 && object
@@ -916,6 +884,7 @@ impl GameState {
                 .any(|keyword| matches!(keyword, mtg_cards::keyword::Keyword::Protection(_)))
         });
         self.possible.protection = protection;
+        self.possible.counter_log = counter_log;
         self.note_ability_stickers();
         self.note_designations();
     }
@@ -942,6 +911,7 @@ impl GameState {
         self.possible.costs |= reader::definition_has_cost_modifier(&stuck);
         self.possible.replacements |= reader::definition_has_replacement(&stuck);
         self.possible.protection |= reader::definition_has_protection(&stuck);
+        self.possible.counter_log |= reader::definition_reads_counter_log(&stuck);
     }
 
     /// Notes whether some card sets who controls a permanent or can bring day and night, the city's blessing, an
