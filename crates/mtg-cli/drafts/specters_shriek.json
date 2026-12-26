@@ -12,19 +12,15 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               {
-                "Bind": {
-                  "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Hand" }] },
-                  "as": "revealed"
-                }
+                "Reveal": { "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] } }
               },
-              { "Reveal": { "what": { "Bound": "revealed" } } },
               {
                 "Choose": {
                   "from": {
                     "Each": [
                       { "Not": { "Type": "Land" } },
-                      { "Is": { "Bound": "revealed" } },
-                      { "In": "Hand" }
+                      { "In": "Hand" },
+                      { "OwnedBy": { "Target": 0 } }
                     ]
                   },
                   "count": { "min": 0, "max": 1 },

@@ -22,13 +22,7 @@
                   "times": { "CountOf": { "of": { "Bound": "discarded" }, "filter": [] } }
                 }
               },
-              {
-                "Draw": {
-                  "count": {
-                    "Sum": [{ "CountOf": { "of": { "Bound": "discarded" }, "filter": [] } }, 1]
-                  }
-                }
-              },
+              { "Draw": { "count": { "Sum": [{ "Bound": "discarded~moved" }, 1] } } },
               { "Vote": { "options": { "Named": ["planeswalk", "chaos"] } } },
               {
                 "If": {

@@ -9,39 +9,26 @@
       "abilities": [
         { "Keyword": "Station" },
         {
-          "Static": {
-            "affected": "This",
-            "mods": [
-              {
-                "GrantAbility": {
-                  "Triggered": {
-                    "when": {
-                      "GroupAttacks": {
-                        "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                      }
-                    },
-                    "targets": [
-                      {
-                        "what": {
-                          "Object": [
-                            { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }
-                          ]
-                        },
-                        "bounds": { "min": 0, "max": 1 }
-                      }
-                    ],
-                    "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 100 } }]
-                  }
-                }
-              }
-            ],
-            "condition": {
+          "Triggered": {
+            "when": {
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+            },
+            "if": {
               "Compare": {
                 "left": { "Counters": { "on": "This", "counter": "charge" } },
                 "op": "Ge",
                 "right": 10
               }
-            }
+            },
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 100 } }]
           }
         },
         {

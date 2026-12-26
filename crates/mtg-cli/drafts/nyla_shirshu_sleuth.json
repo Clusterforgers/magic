@@ -35,14 +35,14 @@
                       "LoseLife": {
                         "amount": { "Stat": { "of": { "Bound": "exiled" }, "stat": "ManaValue" } }
                       }
+                    },
+                    {
+                      "CreateToken": {
+                        "token": { "Named": "clue" },
+                        "count": { "Stat": { "of": { "Bound": "exiled" }, "stat": "ManaValue" } }
+                      }
                     }
                   ]
-                }
-              },
-              {
-                "CreateToken": {
-                  "token": { "Named": "clue" },
-                  "count": { "Stat": { "of": { "Bound": "exiled" }, "stat": "ManaValue" } }
                 }
               }
             ]

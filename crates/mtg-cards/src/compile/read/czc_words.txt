@@ -2391,9 +2391,13 @@ step {"Move":{"what":"$t:target","to":{"Battlefield":{}}}}
   return another target <q kind> card with lesser <s stat> from your graveyard to the battlefield
 step [{"ChooseObjectsSecretly":{"who":{"Union":["You","$p"]},"from":{"Each":["$q",{"ControlledBy":"$p"}]},"as":"$x"}},{"Sacrifice":{"who":"$p","filter":[{"Is":{"Bound":"$x"}}],"count":{"Count":[{"Is":{"Bound":"$x"}}]}}}]
   you and <p who> each secretly choose a <q kind> that player controls . then those choices are revealed , and that player sacrifices those <q kinds>
-step {"Move":{"what":{"Each":[{"AnyOf":[{"Is":"$t"},{"Not":{"AnyOf":[{"Not":{"Not":{"Is":"$t"}}},{"Not":{"SharesName":"$t"}}]}}]},{"In":"Graveyard"},{"OwnedBy":"You"}]},"to":{"Battlefield":{"tapped":true}}}}
+step {"Move":{"what":{"Each":[{"AnyOf":[{"Is":"$t"},{"Not":{"AnyOf":[{"Not":{"Not":{"Is":"$t"}}},{"Not":{"SharesName":"$t"}}]}}]},{"In":"Graveyard"},{"OwnedBy":"You"}]},"to":"$z"}}
   @t {"what":{"Object":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]}}
-  return target <q kind> card and all other cards with the same name as that card from your graveyard to the battlefield tapped
+  return target <q kind> card and all other cards with the same name as that card from your graveyard <z say landing>
+landing {"Battlefield":{"tapped":true}}
+  to the battlefield tapped
+landing "Hand"
+  to your hand
 step [{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"count":{"min":"$n","max":"$n"},"as":"$x"}},{"ChooseValue":{"kind":{"Options":["Top","Bottom"]},"as":"way2"}},{"If":{"condition":{"ChosenWord":{"name":"way2","word":"Bottom"}},"then":[{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Bottom"}}}}],"otherwise":[{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Top"}}}}]}}]
   put <n n> cards from your hand both on top of your library or both on the bottom of your library
 step {"Move":{"what":{"Each":[{"AnyOf":[{"In":"Graveyard"},{"In":"Hand"}]}]},"to":{"Library":{"place":"Shuffled"}}}}

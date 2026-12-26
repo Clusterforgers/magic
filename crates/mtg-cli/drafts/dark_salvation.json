@@ -14,10 +14,9 @@
               { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": 1 } }
             ],
             "effects": [
-              { "Bind": { "what": { "Target": 0 }, "as": "player" } },
               {
                 "CreateToken": {
-                  "who": { "Bound": "player" },
+                  "who": { "Target": 0 },
                   "token": {
                     "Custom": {
                       "name": "Zombie",
@@ -43,7 +42,7 @@
                             "of": {
                               "Count": [
                                 { "Subtype": "Zombie" },
-                                { "ControlledBy": { "Bound": "player" } }
+                                { "ControlledBy": { "Target": 0 } }
                               ]
                             }
                           }
@@ -54,7 +53,7 @@
                             "of": {
                               "Count": [
                                 { "Subtype": "Zombie" },
-                                { "ControlledBy": { "Bound": "player" } }
+                                { "ControlledBy": { "Target": 0 } }
                               ]
                             }
                           }

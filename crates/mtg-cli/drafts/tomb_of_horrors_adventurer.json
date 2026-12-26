@@ -23,22 +23,18 @@
             },
             "effects": [
               {
-                "CopySpell": {
-                  "what": "Triggering",
-                  "count": {
-                    "When": {
-                      "condition": {
-                        "Compare": {
-                          "left": { "Tallied": { "who": "You", "what": "DungeonsCompleted" } },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      "then": 2,
-                      "otherwise": 1
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Tallied": { "who": "You", "what": "DungeonsCompleted" } },
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "new_targets": true
+                  "then": [
+                    { "CopySpell": { "what": "Triggering", "count": 2, "new_targets": true } }
+                  ],
+                  "otherwise": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }]
                 }
               }
             ]

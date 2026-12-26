@@ -13,7 +13,7 @@
               "AnyOf": [
                 {
                   "ZoneChange": {
-                    "what": [{ "Type": "Creature" }, { "OwnedBy": "You" }, "Other"],
+                    "what": [{ "Type": "Creature" }, { "OwnedBy": "You" }],
                     "from": "Graveyard",
                     "to": "Battlefield"
                   }
@@ -22,10 +22,8 @@
                   "ZoneChange": {
                     "what": [
                       { "Type": "Creature" },
-                      { "OwnedBy": "You" },
-                      { "ControlledBy": "You" },
-                      "Other",
-                      { "WasCast": { "from": "Graveyard" } }
+                      { "WasCast": { "by": "You", "from": "Graveyard" } },
+                      { "OwnedBy": "You" }
                     ],
                     "to": "Battlefield"
                   }

@@ -17,19 +17,11 @@
                   "mods": [
                     { "ModifyPT": { "power": 4, "toughness": 4 } },
                     { "AddKeyword": "Trample" },
-                    { "AddKeyword": "Wither" }
-                  ],
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [
+                    { "AddKeyword": "Wither" },
                     {
                       "GrantAbility": {
                         "Triggered": {
-                          "when": { "Attacks": { "what": [{ "Type": "Creature" }, "This"] } },
+                          "when": { "Attacks": { "what": ["This"] } },
                           "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
                           "effects": [
                             {

@@ -44,8 +44,8 @@
                 "DelayedTrigger": {
                   "when": {
                     "AnyOf": [
-                      { "Did": { "action": "ChangedController", "what": ["This"] } },
-                      { "ZoneChange": { "what": ["This"], "from": "Battlefield" } }
+                      { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+                      { "Did": { "action": "ChangedController", "what": ["This"] } }
                     ]
                   },
                   "effects": [

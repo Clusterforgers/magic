@@ -27,8 +27,8 @@
                     { "SetPT": { "power": 4, "toughness": 3 } },
                     { "AddSubtype": "Insect" },
                     { "AddType": "Creature" },
-                    { "AddKeyword": "Haste" },
-                    { "AddKeyword": "Reach" }
+                    { "AddKeyword": "Reach" },
+                    { "AddKeyword": "Haste" }
                   ],
                   "duration": "UntilEndOfTurn"
                 }

@@ -14,29 +14,8 @@
             "mods": [{ "ModifyPT": { "power": 2, "toughness": 2 } }]
           }
         },
-        {
-          "Rule": {
-            "rule": {
-              "MustAttack": {
-                "Each": [
-                  {
-                    "AnyOf": [
-                      "This",
-                      {
-                        "Not": {
-                          "AnyOf": [
-                            { "Not": { "Type": "Creature" } },
-                            { "Not": { "Is": "Attached" } }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
+        { "Rule": { "rule": { "MustAttack": "This" } } },
+        { "Rule": { "rule": { "MustAttack": "Attached" } } }
       ]
     }
   ]

@@ -24,30 +24,10 @@
                       {
                         "If": {
                           "condition": {
-                            "CountOf": {
-                              "subject": "This",
-                              "selector": [
-                                { "Type": "Creature" },
-                                { "Not": { "Subtype": "Wizard" } }
-                              ],
-                              "op": "Ge",
-                              "right": 1
-                            }
+                            "Matches": { "subject": "This", "selector": [{ "Subtype": "Wizard" }] }
                           },
-                          "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
-                        }
-                      },
-                      {
-                        "If": {
-                          "condition": {
-                            "CountOf": {
-                              "subject": "This",
-                              "selector": [{ "Subtype": "Wizard" }],
-                              "op": "Ge",
-                              "right": 1
-                            }
-                          },
-                          "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
+                          "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }],
+                          "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
                         }
                       }
                     ]

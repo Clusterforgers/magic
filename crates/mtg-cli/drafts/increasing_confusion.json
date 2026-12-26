@@ -12,25 +12,19 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               {
-                "Mill": {
-                  "who": { "Target": 0 },
-                  "count": {
-                    "Product": [
-                      "X",
-                      {
-                        "When": {
-                          "condition": {
-                            "Matches": {
-                              "subject": "This",
-                              "selector": [{ "WasCast": { "from": "Graveyard" } }]
-                            }
-                          },
-                          "then": 2,
-                          "otherwise": 1
-                        }
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "This", "selector": [{ "CastFrom": "Graveyard" }] }
+                  },
+                  "then": [
+                    {
+                      "Mill": {
+                        "who": { "Target": 0 },
+                        "count": { "Times": { "by": 2, "of": "X" } }
                       }
-                    ]
-                  }
+                    }
+                  ],
+                  "otherwise": [{ "Mill": { "who": { "Target": 0 }, "count": "X" } }]
                 }
               }
             ]

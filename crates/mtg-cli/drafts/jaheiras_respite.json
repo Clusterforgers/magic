@@ -12,7 +12,7 @@
             "effects": [
               {
                 "Search": {
-                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                  "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
                   "count": {
                     "min": 0,
                     "max": { "Count": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] }

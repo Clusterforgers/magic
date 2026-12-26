@@ -22,7 +22,6 @@
                   "what": {
                     "Each": [
                       { "Type": "Creature" },
-                      { "Not": "Token" },
                       { "ArrivedFrom": "Battlefield" },
                       { "In": "Graveyard" }
                     ]

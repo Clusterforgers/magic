@@ -17,27 +17,31 @@
                   "then": [
                     { "Choose": { "from": "Opponents", "as": "opp" } },
                     {
-                      "Choose": {
-                        "who": { "Bound": "opp" },
-                        "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "opp" } }] },
-                        "count": {
-                          "min": 0,
-                          "max": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "opp" } }] }
-                        },
-                        "as": "cards"
-                      }
-                    },
-                    {
                       "Discard": {
                         "who": { "Bound": "opp" },
-                        "count": { "CountOf": { "of": { "Bound": "cards" }, "filter": [] } },
-                        "filter": [{ "Is": { "Bound": "cards" } }]
+                        "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "opp" } }] },
+                        "optional": true,
+                        "as": "discarded"
                       }
                     },
                     {
                       "Draw": {
                         "who": { "Bound": "opp" },
-                        "count": { "CountOf": { "of": { "Bound": "cards" }, "filter": [] } }
+                        "count": {
+                          "Count": [
+                            { "Is": { "Bound": "discarded" } },
+                            {
+                              "AnyOf": [
+                                { "In": "Battlefield" },
+                                { "In": "Hand" },
+                                { "In": "Library" },
+                                { "In": "Graveyard" },
+                                { "In": "Exile" },
+                                { "In": "Stack" }
+                              ]
+                            }
+                          ]
+                        }
                       }
                     }
                   ]

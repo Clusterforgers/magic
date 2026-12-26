@@ -28,7 +28,11 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
-                  "mods": [{ "SetPT": { "power": 4, "toughness": 4 } }, { "AddType": "Creature" }],
+                  "mods": [
+                    { "SetPT": { "power": 4, "toughness": 4 } },
+                    { "AddType": "Artifact" },
+                    { "AddType": "Creature" }
+                  ],
                   "duration": "WhileSourceTapped"
                 }
               }

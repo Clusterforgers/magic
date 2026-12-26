@@ -31,9 +31,7 @@
                   "win": [
                     {
                       "Continuous": {
-                        "affected": {
-                          "Each": [{ "Type": "Creature" }, { "Is": { "Bound": "token" } }]
-                        },
+                        "affected": { "Bound": "token" },
                         "mods": [{ "AddKeyword": "Deathtouch" }],
                         "duration": "UntilEndOfTurn"
                       }

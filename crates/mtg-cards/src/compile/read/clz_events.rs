@@ -547,13 +547,16 @@ impl Script<'_> {
                     continue;
                 }
                 let words = if first.contains(&mine) {
-                    "it entered from your graveyard or you cast it from your graveyard"
+                    vec!["it entered from your graveyard or you cast it from your graveyard"]
                 } else {
-                    "it entered from a graveyard or you cast it from a graveyard"
+                    vec![
+                        "it entered from a graveyard or you cast it from a graveyard",
+                        "that creature entered from a graveyard or you cast it from a graveyard",
+                    ]
                 };
                 let what = less(first, std::slice::from_ref(&mine));
                 let event = json!({ "ZoneChange": { "what": what, "to": "Battlefield" } });
-                starts.push((event, vec![words]));
+                starts.push((event, words));
             }
         }
         // "One or more other creatures you control enter, if they entered or were cast from a graveyard".

@@ -21,8 +21,8 @@
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [
-                    { "AddKeyword": { "HexproofFrom": [{ "ChosenAs": "chosen" }] } },
-                    { "AddKeyword": { "Toxic": 1 } }
+                    { "AddKeyword": { "Toxic": 1 } },
+                    { "AddKeyword": { "HexproofFrom": [{ "ChosenAs": "chosen" }] } }
                   ],
                   "duration": "UntilEndOfTurn"
                 }

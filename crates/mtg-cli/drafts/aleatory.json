@@ -32,22 +32,15 @@
                         "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
                         "duration": "UntilEndOfTurn"
                       }
-                    },
-                    {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "Upkeep" } },
-                        "effects": [{ "Draw": {} }]
-                      }
                     }
                   ],
-                  "lose": [
-                    {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "Upkeep" } },
-                        "effects": [{ "Draw": {} }]
-                      }
-                    }
-                  ]
+                  "lose": []
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "Upkeep" } },
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

@@ -43,25 +43,22 @@
             ],
             "effects": [
               {
-                "ChooseValue": {
+                "OneOf": {
                   "who": { "OwnerOf": { "Target": 0 } },
-                  "kind": { "Options": ["Top", "Bottom"] },
-                  "as": "way"
-                }
-              },
-              {
-                "If": {
-                  "condition": { "ChosenWord": { "name": "way", "word": "Bottom" } },
-                  "then": [
-                    {
-                      "Move": {
-                        "what": { "Target": 0 },
-                        "to": { "Library": { "place": "Bottom" } }
+                  "options": [
+                    [
+                      {
+                        "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Top" } } }
                       }
-                    }
-                  ],
-                  "otherwise": [
-                    { "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Top" } } } }
+                    ],
+                    [
+                      {
+                        "Move": {
+                          "what": { "Target": 0 },
+                          "to": { "Library": { "place": "Bottom" } }
+                        }
+                      }
+                    ]
                   ]
                 }
               }

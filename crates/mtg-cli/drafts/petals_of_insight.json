@@ -14,11 +14,10 @@
               {
                 "Either": {
                   "first": [
-                    { "LookAtTop": { "count": 3, "as": "top2" } },
                     {
                       "Move": {
-                        "what": { "Bound": "top2" },
-                        "to": { "Library": { "place": "Bottom" } }
+                        "what": { "Bound": "top" },
+                        "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                       }
                     },
                     { "Move": { "what": "This", "to": "Hand" } }

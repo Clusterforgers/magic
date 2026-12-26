@@ -27,7 +27,7 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Each": ["This"] },
+                  "affected": "This",
                   "mods": [
                     {
                       "GrantAbility": {

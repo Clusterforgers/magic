@@ -13,34 +13,25 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Bind": {
-                  "what": {
-                    "PlayersWhere": {
-                      "who": "Opponents",
-                      "test": {
-                        "Compare": {
-                          "left": {
-                            "Count": [
-                              { "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Vehicle" }] },
-                              { "ControlledBy": "You" }
-                            ]
-                          },
-                          "op": "Eq",
-                          "right": 0
-                        }
+                "RepeatEach": {
+                  "over": "Opponents",
+                  "as": "player",
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "who": { "Bound": "player" },
+                        "filter": [{ "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Vehicle" }] }]
+                      }
+                    },
+                    {
+                      "If": {
+                        "condition": { "Not": "Performed" },
+                        "then": [{ "Discard": { "who": { "Bound": "player" } } }]
                       }
                     }
-                  },
-                  "as": "cant"
+                  ]
                 }
-              },
-              {
-                "Sacrifice": {
-                  "who": "Opponents",
-                  "filter": [{ "AnyOf": [{ "Type": "Creature" }, { "Subtype": "Vehicle" }] }]
-                }
-              },
-              { "Discard": { "who": { "Bound": "cant" } } }
+              }
             ]
           }
         },

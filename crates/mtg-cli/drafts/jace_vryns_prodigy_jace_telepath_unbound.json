@@ -22,13 +22,15 @@
                       "right": 5
                     }
                   },
-                  "then": [{ "Exile": { "what": "This", "as": "exiled" } }]
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "exiled" },
-                  "to": { "Battlefield": { "transformed": true } }
+                  "then": [
+                    { "Exile": { "what": "This", "as": "exiled" } },
+                    {
+                      "Move": {
+                        "what": { "Bound": "exiled" },
+                        "to": { "Battlefield": { "transformed": true } }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -74,14 +76,7 @@
             "effects": [
               {
                 "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "what": [{ "Not": { "Type": "Land" } }],
-                      "from": "Graveyard",
-                      "only": { "Target": 0 },
-                      "play": true
-                    }
-                  },
+                  "rule": { "MayCast": { "from": "Graveyard", "only": { "Target": 0 } } },
                   "duration": "UntilEndOfTurn"
                 }
               },

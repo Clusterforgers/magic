@@ -7,7 +7,7 @@
       "name": "Devastating Mastery",
       "oracle_fingerprint": "6f9f418dafb5f32392d81eaff4a23db6",
       "abilities": [
-        { "FreeCast": { "cost": "{2}{W}{W}" } },
+        { "AltCast": { "way": "Alternative", "cost": "{2}{W}{W}" } },
         {
           "Spell": {
             "effects": [

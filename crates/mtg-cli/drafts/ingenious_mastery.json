@@ -7,7 +7,7 @@
       "name": "Ingenious Mastery",
       "oracle_fingerprint": "7f8ff3d529283db0317098f8fd8efccf",
       "abilities": [
-        { "FreeCast": { "cost": "{2}{U}" } },
+        { "AltCast": { "way": "Alternative", "cost": "{2}{U}" } },
         {
           "Spell": {
             "effects": [

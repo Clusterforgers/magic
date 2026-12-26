@@ -27,7 +27,7 @@
                   "effects": [{ "GainLife": { "amount": 3 } }]
                 }
               },
-              { "Fight": { "what": { "Target": 0 }, "with": { "Target": 1 } } }
+              { "Fight": { "what": { "Target": 1 }, "with": { "Target": 0 } } }
             ]
           }
         }

@@ -28,21 +28,11 @@
             ],
             "effects": [
               { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
-              {
-                "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, { "Is": { "Bound": "moved" } }] },
-                  "as": "card2"
-                }
-              },
+              { "Choose": { "from": { "Each": [{ "Is": { "Bound": "moved" } }] }, "as": "card2" } },
               {
                 "PutCounters": { "on": { "Bound": "card2" }, "counter": { "Other": "deathtouch" } }
               },
-              {
-                "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, { "Is": { "Bound": "moved" } }] },
-                  "as": "card3"
-                }
-              },
+              { "Choose": { "from": { "Each": [{ "Is": { "Bound": "moved" } }] }, "as": "card3" } },
               { "PutCounters": { "on": { "Bound": "card3" }, "counter": { "Other": "menace" } } }
             ]
           }

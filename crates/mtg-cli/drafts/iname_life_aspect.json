@@ -27,17 +27,10 @@
               }
             ],
             "effects": [
-              { "May": { "effects": [{ "Exile": { "what": "This", "as": "exiled" } }] } },
+              { "May": { "effects": [{ "Exile": { "what": "This" } }] } },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
+                  "condition": "Performed",
                   "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
                 }
               }
