@@ -79,6 +79,7 @@ describe('a hand card whose only play is its ability', () => {
     const chooser = must(document.querySelector('[data-slot="ability-chooser"]'))
     const blocked = must(chooser.querySelector<HTMLElement>('[data-blocked="cast"]'))
     expect(blocked).toHaveTextContent('Cast Angel of the Ruins')
+    expect(blocked.querySelector('[data-symbol]'), 'the mana it needs is drawn').not.toBeNull()
     expect(blocked).toHaveAttribute('aria-disabled', 'true')
     act(() => blocked.click())
     expect(answer).not.toHaveBeenCalled()

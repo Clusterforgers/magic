@@ -159,8 +159,12 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
             data-blocked={line.key}
             className="flex w-full min-w-0 flex-col rounded-md px-3 py-1.5 text-left text-sm outline-none select-none focus-visible:bg-accent pointer-coarse:min-h-11 pointer-coarse:justify-center"
           >
-            <span className="break-words text-muted-foreground">{line.label}</span>
-            <span className="text-xs break-words text-muted-foreground">{line.line}</span>
+            <span className="break-words text-muted-foreground">
+              <SymbolText text={line.label} />
+            </span>
+            <span className="text-xs break-words text-muted-foreground">
+              <SymbolText text={line.line} />
+            </span>
           </div>
         ))}
       </div>
