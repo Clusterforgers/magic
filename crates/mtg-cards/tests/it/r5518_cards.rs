@@ -147,7 +147,7 @@ fn r5518_reads_back_whole(#[case] name: &str) {
     r#""Battlefield""#
 )]
 #[case::druid_or_less_from_two("Druid of the Emerald Grove", r#""from": 1"#, r#""from": 2"#)]
-#[case::mastiff_one_die("Iron Mastiff", r#""highest": { "Players": "Ce6Attacking" },"#, "")]
+#[case::mastiff_every_player("Iron Mastiff", r#""op": "Gt""#, r#""op": "Ge""#)]
 #[case::mastiff_defending_not_you("Iron Mastiff", r#""to": "You""#, r#""to": "Defending""#)]
 #[case::druid_class_without_haste("Druid Class", r#"{ "AddKeyword": "Haste" },"#, "")]
 #[case::druid_class_lands_of_anyone(

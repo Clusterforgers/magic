@@ -30,7 +30,7 @@ const ZUKO_TEXT: &str = "Whenever you cast a spell from exile and whenever a per
 
 const SINGLE: &str = r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"Subtype":"Ninja"},{"ControlledBy":"You"}],"to":"EachPlayer","combat":true}},"effects":[{"PutCounters":{"on":"Dealer","counter":"+1/+1"}},{"Draw":{}}]}}"#;
 
-const STRANDCATCHER: &str = r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"Surveil":{"count":{"Players":"Ce6Attacking"}}}]}}"#;
+const STRANDCATCHER: &str = r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"effects":[{"Surveil":{"count":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"CountOf":{"subject":{"Each":[{"Type":"Creature"},{"AttackingPlayer":"You"}]},"selector":[],"op":"Gt","right":0}}}}}}}]}}"#;
 
 const STRANDCATCHER_TEXT: &str =
     "Whenever you attack, surveil X, where X is the number of opponents being attacked.";
@@ -90,8 +90,8 @@ fn r307c_shapes_read_as_the_card(#[case] json: &str, #[case] text: &str) {
 #[case::from_a_graveyard(&ZUKO.replace(r#"{"CastFrom":"Exile"}"#, r#"{"CastFrom":"Graveyard"}"#), ZUKO_TEXT)]
 #[case::any_permanent(&ZUKO.replace(r#""what":[{"ControlledBy":"You"}]"#, r#""what":[]"#), ZUKO_TEXT)]
 #[case::to_a_hand(&ZUKO.replace(r#""to":"Battlefield""#, r#""to":"Hand""#), ZUKO_TEXT)]
-#[case::every_opponent(&STRANDCATCHER.replace(r#""Ce6Attacking""#, r#""Opponents""#), STRANDCATCHER_TEXT)]
-#[case::players_attacked(&STRANDCATCHER.replace(r#""Ce6Attacking""#, r#"{"PlayersWhere":{"who":"Opponents","test":{"AttackedThisCombat":"You"}}}"#), STRANDCATCHER_TEXT)]
+#[case::every_opponent(&STRANDCATCHER.replace(r#""op":"Gt""#, r#""op":"Ge""#), STRANDCATCHER_TEXT)]
+#[case::players_attacked(&STRANDCATCHER.replace(r#""who":"Opponents""#, r#""who":"EachPlayer""#), STRANDCATCHER_TEXT)]
 #[case::types_on_the_battlefield(&CISTERN.replace(r#"{"In":"Graveyard"},"#, ""), CISTERN_TEXT)]
 #[case::types_in_any_graveyard(&CISTERN.replace(r#",{"Is":"Triggering"}"#, ""), CISTERN_TEXT)]
 #[case::exiled_any_turn(&KETRAMOSE.replace(r#""if":{"AtTrigger":"YourTurn"},"#, ""), KETRAMOSE_TEXT)]
