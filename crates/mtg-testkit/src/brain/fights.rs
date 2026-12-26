@@ -25,7 +25,7 @@ type Shape = Vec<(usize, Vec<usize>)>;
 pub struct Fights<'a> {
     engine: &'a Engine,
     seen: Seen<'a>,
-    bodies: Vec<Body>,
+    reckoning: Reckoning<'a>,
     options: &'a BlockOptions,
     /// What each creature is worth in the fight.
     values: BTreeMap<ObjectId, f64>,
@@ -54,10 +54,13 @@ impl<'a> Fights<'a> {
             bodies.iter().filter(|body| fighting.contains(&body.id)),
             &values,
         );
+        let worth = |id: ObjectId| values.get(&id).copied().unwrap_or_default();
+        let kind = |id: ObjectId| kind_in(&kinds, id);
+        let reckoning = Reckoning::of(seen, options, &bodies, worth, kind);
         Fights {
             engine,
             seen,
-            bodies,
+            reckoning,
             options,
             values,
             kinds,
@@ -77,9 +80,7 @@ impl<'a> Fights<'a> {
 
     /// The best blocks by arithmetic ([`Reckoning`]).
     pub fn reckoned(&self) -> Blocks {
-        let worth = |id: ObjectId| self.values.get(&id).copied().unwrap_or_default();
-        let kind = |id: ObjectId| self.kind(id);
-        Reckoning::of(&self.seen, self.options, &self.bodies, worth, kind).blocks()
+        self.reckoning.blocks()
     }
 
     /// What `blocks` are worth to the seat, for one of the forecasts left in `budget`; `None` without one, for blocks the
@@ -89,7 +90,9 @@ impl<'a> Fights<'a> {
             return None;
         }
         *budget -= 1;
-        let ordered = follows(Rule::Divided).then(|| self.as_divided(blocks));
+        let ordered = follows(Rule::Divided)
+            .then(|| self.reckoning.in_order(blocks))
+            .filter(|ordered| ordered.len() == blocks.len());
         let blocks = ordered.as_ref().unwrap_or(blocks);
         let shape = self.shape(blocks);
         if let Some(known) = self.known.get(&shape) {
@@ -102,24 +105,6 @@ impl<'a> Fights<'a> {
             .map(|forecast| forecast_score(&self.seen, &self.values, &forecast));
         self.known.insert(shape, worth);
         worth
-    }
-
-    /// `blocks` in the order in which the attacker's player kills them, which the forecast takes from the declaration: what
-    /// is worth most for its damage first.
-    fn as_divided(&self, blocks: &Blocks) -> Blocks {
-        let price = |blocker: ObjectId, attacker: ObjectId| {
-            let body = |id: ObjectId| self.bodies.iter().find(|body| body.id == id);
-            let touch = body(attacker).is_some_and(|body| body.keys.deathtouch);
-            let needed =
-                body(blocker).map_or(1, |body| if touch { 1 } else { body.toughness().max(1) });
-            self.values.get(&blocker).copied().unwrap_or_default() / f64::from(needed)
-        };
-        let mut ordered = blocks.clone();
-        ordered.sort_by(|a, b| {
-            a.1.cmp(&b.1)
-                .then_with(|| price(b.0, b.1).total_cmp(&price(a.0, a.1)))
-        });
-        ordered
     }
 
     fn shape(&self, blocks: &Blocks) -> Shape {
@@ -139,11 +124,16 @@ impl<'a> Fights<'a> {
         shape
     }
 
-    /// The kind of `creature`; one that was not told apart is its own.
+    /// The kind of `creature`.
     fn kind(&self, creature: ObjectId) -> usize {
-        let own = || usize::try_from(creature.0).unwrap_or(0) + self.kinds.len();
-        self.kinds.get(&creature).copied().unwrap_or_else(own)
+        kind_in(&self.kinds, creature)
     }
+}
+
+/// The kind of `creature` among `kinds`; one that was not told apart is its own.
+fn kind_in(kinds: &BTreeMap<ObjectId, usize>, creature: ObjectId) -> usize {
+    let own = || usize::try_from(creature.0).unwrap_or(0) + kinds.len();
+    kinds.get(&creature).copied().unwrap_or_else(own)
 }
 
 /// What a fight reads of a creature nothing else on the table points at.
@@ -250,13 +240,31 @@ mod tests {
     use crate::driver::Driver;
     use crate::scenario::{Scenario, attached_to, damaged, ready, with_counters};
 
-    /// Six creatures of three kinds, some with damage or a counter, and an Equipment on the first now and then.
-    fn board(rng: &mut GameRng, seat: usize) -> Vec<PresetPermanent> {
-        let kinds: [(i32, i32, &[Keyword]); 3] = [
-            (1, 1, &[]),
-            (2, 3, &[Keyword::Trample]),
-            (3, 3, &[Keyword::FirstStrike]),
-        ];
+    /// Power, toughness and keywords.
+    type Kind = (i32, i32, &'static [Keyword]);
+
+    const FEW: &[Kind] = &[
+        (1, 1, &[]),
+        (2, 3, &[Keyword::Trample]),
+        (3, 3, &[Keyword::FirstStrike]),
+    ];
+
+    /// Every keyword a fight turns on.
+    const MANY: &[Kind] = &[
+        (2, 2, &[]),
+        (4, 3, &[Keyword::Trample]),
+        (3, 1, &[Keyword::FirstStrike]),
+        (2, 4, &[Keyword::DoubleStrike]),
+        (1, 2, &[Keyword::Deathtouch]),
+        (3, 2, &[Keyword::Lifelink]),
+        (2, 2, &[Keyword::Indestructible]),
+        (4, 4, &[Keyword::DoubleStrike, Keyword::Trample]),
+        (2, 1, &[Keyword::Deathtouch, Keyword::Trample]),
+        (3, 3, &[Keyword::Menace]),
+    ];
+
+    /// Six creatures of `kinds`, some with damage or a counter, and an Equipment on the first now and then.
+    fn board(rng: &mut GameRng, seat: usize, kinds: &[Kind]) -> Vec<PresetPermanent> {
         let mut board: Vec<PresetPermanent> = (0..6)
             .map(|_| {
                 let at = rng.index(kinds.len());
@@ -277,11 +285,11 @@ mod tests {
 
     /// Seat 0 attacks with all it has, at every other seat in turn; the first of them has to block. With `shield`, one of
     /// the attackers takes no damage this turn.
-    fn attacked(seats: usize, seed: u64, shield: bool) -> Option<Driver> {
+    fn attacked(seats: usize, seed: u64, shield: bool, kinds: &[Kind]) -> Option<Driver> {
         let mut rng = GameRng::substream(seed, 0xF1);
         let mut table = Scenario::new(seats).at(6, 0, Step::Main1);
         for seat in 0..seats {
-            let mut board = board(&mut rng, seat);
+            let mut board = board(&mut rng, seat, kinds);
             board.push(ready(plains()));
             let life = i32::try_from(4 + rng.below(20)).unwrap();
             table = table.battlefield(seat, board).life(seat, life);
@@ -323,7 +331,7 @@ mod tests {
     ) {
         let (mut asked, mut forecasts) = (0, 0);
         for seed in 0..25 {
-            let Some(driver) = attacked(seats, seed, shield) else {
+            let Some(driver) = attacked(seats, seed, shield, FEW) else {
                 continue;
             };
             let engine = driver.engine();
@@ -334,13 +342,7 @@ mod tests {
             let mut rng = GameRng::substream(seed, 0xF2);
             let mut fights = Fights::of(engine, decision.player, options);
             for _ in 0..60 {
-                let mut blocks = Blocks::new();
-                for option in &options.blockers {
-                    if rng.below(3) == 0 {
-                        let at = rng.index(option.can_block.len());
-                        blocks.push((option.object, option.can_block[at]));
-                    }
-                }
+                let blocks = some_blocks(options, &mut rng);
                 let alone = Fights::of(engine, decision.player, options).score(&blocks, &mut 1);
                 let told = fights.score(&blocks, &mut 1);
                 let close = |(a, b): (f64, f64)| (a - b).abs() < 1e-9;
@@ -356,5 +358,98 @@ mod tests {
             asked > 500 && forecasts < asked * 9 / 10,
             "{asked}, {forecasts}"
         );
+    }
+
+    /// Up to one block for each creature of `options`, at random.
+    fn some_blocks(options: &BlockOptions, rng: &mut GameRng) -> Blocks {
+        let mut blocks = Blocks::new();
+        for option in &options.blockers {
+            if rng.below(3) == 0 {
+                let at = rng.index(option.can_block.len());
+                blocks.push((option.object, option.can_block[at]));
+            }
+        }
+        blocks
+    }
+
+    /// Without triggers and shields the fights are arithmetic: what it says of any blocks is what the engine forecasts.
+    #[rstest]
+    fn arithmetic_says_what_the_forecast_says(#[values(2, 4)] seats: usize) {
+        let mut asked = 0;
+        for seed in 100..160 {
+            let Some(driver) = attacked(seats, seed, false, MANY) else {
+                continue;
+            };
+            let engine = driver.engine();
+            let decision = engine.decision().unwrap();
+            let DecisionKind::DeclareBlockers(options) = &decision.kind else {
+                panic!("{decision:?}");
+            };
+            let mut rng = GameRng::substream(seed, 0xF3);
+            let mut fights = Fights::of(engine, decision.player, options);
+            // The damage between the others is no matter of the blocks, and a death to first strikes ends the count early.
+            let bare = Blocks::new();
+            let none = fights.score(&bare, &mut 1).unwrap();
+            let none = (none, fights.reckoning.told(&bare));
+            if none.0 < -400.0 {
+                continue;
+            }
+            for _ in 0..40 {
+                let blocks = some_blocks(options, &mut rng);
+                let Some(told) = fights.score(&blocks, &mut 1) else {
+                    continue;
+                };
+                let (told, reckoned) = (told - none.0, fights.reckoning.told(&blocks) - none.1);
+                assert!(
+                    (told - reckoned).abs() < 1e-6,
+                    "seed {seed}: {blocks:?} are worth {told}, by arithmetic {reckoned}"
+                );
+                asked += 1;
+            }
+        }
+        assert!(asked > 300, "{asked}");
+    }
+
+    /// The blocks arithmetic finds keep the rules and come out no worse than none, any one block and most random ones.
+    #[rstest]
+    fn reckoned_blocks_are_the_better_ones(#[values(2, 4)] seats: usize) {
+        let (mut asked, mut worse) = (0, 0);
+        for seed in 200..240 {
+            let Some(driver) = attacked(seats, seed, false, MANY) else {
+                continue;
+            };
+            let engine = driver.engine();
+            let decision = engine.decision().unwrap();
+            let DecisionKind::DeclareBlockers(options) = &decision.kind else {
+                panic!("{decision:?}");
+            };
+            let mut rng = GameRng::substream(seed, 0xF4);
+            let mut fights = Fights::of(engine, decision.player, options);
+            let found = fights.reckoned();
+            assert!(options.accepts(&found), "seed {seed}: {found:?}");
+            let held = fights.score(&found, &mut 1).unwrap();
+            if held < -400.0 {
+                continue;
+            }
+            let one = |o: &mtg_engine::decision::BlockerOption| {
+                let at = o.can_block.iter().map(|at| vec![(o.object, *at)]);
+                at.collect::<Vec<_>>()
+            };
+            let singles = options.blockers.iter().flat_map(one);
+            for blocks in singles.chain([Blocks::new()]) {
+                let other = fights.score(&blocks, &mut 1).unwrap_or(f64::MIN);
+                assert!(
+                    other <= held + 1e-6,
+                    "seed {seed}: {blocks:?} {other}, {found:?} {held}"
+                );
+            }
+            for _ in 0..40 {
+                let blocks = some_blocks(options, &mut rng);
+                let other = fights.score(&blocks, &mut 1).unwrap_or(f64::MIN);
+                asked += 1;
+                worse += usize::from(other > held + 1e-6);
+            }
+        }
+        assert!(asked > 800 && worse * 100 < asked, "{worse} of {asked}");
     }
 }

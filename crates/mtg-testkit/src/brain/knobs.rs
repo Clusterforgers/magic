@@ -269,10 +269,11 @@ pub fn follows(rule: Rule) -> bool {
 }
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89); 0 for the rules before them.
+/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89), 5 blocks by arithmetic (73 and 74); 0 for the rules before them.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
+        73 | 74 => 5.0,
         70..=79 => 3.0,
         80..=89 => 4.0,
         53.. => 1.0,
@@ -371,7 +372,6 @@ mod tests {
             Rule::Tempo,
             Rule::Burnt,
             Rule::Guards,
-            Rule::Reckoned,
             Rule::Divided,
             Rule::Clash,
         ];
@@ -380,11 +380,12 @@ mod tests {
             knobs.pack = pack;
             with_knobs(knobs, || rules.map(follows))
         };
-        assert_eq!(plays(0.0), [true; 6]);
-        assert_eq!(plays(1.0), [true, false, false, true, true, true]);
-        assert_eq!(plays(2.0), [true, true, true, false, true, true]);
-        assert_eq!(plays(3.0), [true, true, true, true, false, true]);
-        assert_eq!(plays(4.0), [true, true, true, true, true, false]);
+        assert_eq!(plays(0.0), [true; 7]);
+        assert_eq!(plays(1.0), [true, false, false, true, true, true, true]);
+        assert_eq!(plays(2.0), [true, true, true, false, true, true, true]);
+        assert_eq!(plays(3.0), [true, true, true, true, false, true, true]);
+        assert_eq!(plays(4.0), [true, true, true, true, true, true, false]);
+        assert_eq!(plays(5.0), [true, true, true, true, true, false, true]);
     }
 
     #[test]

@@ -59,7 +59,7 @@ type Step = Vec<(usize, Vec<usize>)>;
 
 /// The fights of one declaration of blockers, by arithmetic.
 pub struct Reckoning<'a> {
-    seen: &'a Seen<'a>,
+    seen: Seen<'a>,
     options: &'a BlockOptions,
     sent: Vec<Sent>,
     walls: Vec<Wall>,
@@ -73,7 +73,7 @@ pub struct Reckoning<'a> {
 impl<'a> Reckoning<'a> {
     /// The fights `options` offers, each creature worth what `worth` says and of the kind `kind` says.
     pub fn of(
-        seen: &'a Seen<'a>,
+        seen: Seen<'a>,
         options: &'a BlockOptions,
         field: &[Body],
         worth: impl Fn(ObjectId) -> f64,
@@ -81,9 +81,7 @@ impl<'a> Reckoning<'a> {
     ) -> Self {
         let fighter = |id: ObjectId| {
             let body = field.iter().find(|body| body.id == id)?;
-            let mut fighter = Fighter::of(seen, body, field);
-            fighter.worth = worth(id);
-            Some(fighter)
+            Some(Fighter::of(&seen, body, worth(id)))
         };
         let whole = |count: u32| i32::try_from(count).unwrap_or(i32::MAX / 4);
         let attackers = seen.state().combat().attackers().iter();
@@ -95,8 +93,8 @@ impl<'a> Reckoning<'a> {
                         let known = prizes.iter().position(|(held, ..)| *held == id);
                         Some(known.unwrap_or_else(|| {
                             let left = field.iter().find(|body| body.id == id);
-                            let left = left.map_or(1, |body| stake(seen, body).1);
-                            prizes.push((id, -damage_gain(seen, field, id, 0, true), left.max(1)));
+                            let left = left.map_or(1, |body| stake(&seen, body).1);
+                            prizes.push((id, -damage_gain(&seen, field, id, 0, true), left.max(1)));
                             prizes.len() - 1
                         }))
                     }
@@ -143,16 +141,7 @@ impl<'a> Reckoning<'a> {
     /// The best blocks found: from what the rules ask for, one creature more, moved or taken back at a time, and then two
     /// together, as long as that gains.
     pub fn blocks(&self) -> Blocks {
-        let place = |id: ObjectId| self.walls.iter().position(|wall| wall.fighter.id == id);
-        let asked = self.options.legal_blocks();
-        let mut on: Vec<Vec<usize>> = self
-            .sent
-            .iter()
-            .map(|sent| {
-                let held = asked.iter().filter(|(_, at)| *at == sent.fighter.id);
-                held.filter_map(|(wall, _)| place(*wall)).collect()
-            })
-            .collect();
+        let mut on = self.on(&self.options.legal_blocks());
         let mut ends: Vec<Outcome> = (0..on.len()).map(|at| self.outcome(at, &on[at])).collect();
         let mut held = self.worth(&ends);
         while !super::clock::stopped() {
@@ -286,11 +275,10 @@ impl<'a> Reckoning<'a> {
     /// What comes of the attacker `at` with `walls` in front of it.
     fn outcome(&self, at: usize, walls: &[usize]) -> Outcome {
         let sent = &self.sent[at].fighter;
-        let gains = |fighter: &Fighter| if fighter.lifelink { fighter.hits() } else { 0 };
         if walls.is_empty() {
             return Outcome {
                 past: sent.hits(),
-                drained: gains(sent),
+                drained: if sent.lifelink { sent.hits() } else { 0 },
                 ..Outcome::default()
             };
         }
@@ -302,9 +290,42 @@ impl<'a> Reckoning<'a> {
         Outcome {
             traded: if end.lost { sent.worth } else { 0.0 } - end.killed,
             past: end.past,
-            drained: gains(sent),
-            healed: walls.iter().map(|wall| gains(wall)).sum(),
+            drained: end.drained,
+            healed: end.healed,
         }
+    }
+
+    /// What `blocks` are worth to the seat by arithmetic.
+    #[cfg(test)]
+    pub fn told(&self, blocks: &Blocks) -> f64 {
+        let on = self.on(blocks);
+        let ends: Vec<Outcome> = (0..on.len()).map(|at| self.outcome(at, &on[at])).collect();
+        self.worth(&ends)
+    }
+
+    /// The blockers `blocks` put in front of each attacker, by place.
+    fn on(&self, blocks: &Blocks) -> Vec<Vec<usize>> {
+        let place = |id: ObjectId| self.walls.iter().position(|wall| wall.fighter.id == id);
+        let blockers = self.sent.iter().map(|sent| {
+            let held = blocks.iter().filter(|(_, at)| *at == sent.fighter.id);
+            held.filter_map(|(wall, _)| place(*wall)).collect()
+        });
+        blockers.collect()
+    }
+
+    /// `blocks` in the order in which the attacker's player deals the damage ([`fight`]), which the engine's forecast
+    /// takes from the declaration.
+    pub fn in_order(&self, blocks: &Blocks) -> Blocks {
+        let on = self.on(blocks).into_iter().enumerate();
+        let ordered = on.map(|(at, walls)| {
+            let there: Vec<&Fighter> = walls
+                .iter()
+                .map(|wall| &self.walls[*wall].fighter)
+                .collect();
+            let order = fight(&self.sent[at].fighter, &there).order;
+            order.into_iter().map(|nth| walls[nth]).collect()
+        });
+        self.declared(&ordered.collect::<Vec<_>>())
     }
 
     /// What the fights `ends` are worth to the seat.

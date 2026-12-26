@@ -67,8 +67,8 @@ pub(super) struct Fighter {
 }
 
 impl Fighter {
-    /// `body` as it fights.
-    pub(super) fn of(seen: &Seen<'_>, body: &Body, field: &[Body]) -> Fighter {
+    /// `body`, worth `worth`, as it fights.
+    pub(super) fn of(seen: &Seen<'_>, body: &Body, worth: f64) -> Fighter {
         let (mut infect, mut toxic) = (false, 0);
         for keyword in keywords_of(seen.state(), body.id) {
             match keyword {
@@ -82,11 +82,17 @@ impl Fighter {
             let attacking = rules.filter(|rule| of_attacking(rule)).count();
             TRIGGER * f64::from(u32::try_from(attacking).unwrap_or(0))
         });
+        let marked = seen
+            .state()
+            .object(body.id)
+            .and_then(|object| object.permanent());
+        let marked = marked.filter(|_| follows(Rule::Reckoned));
+        let damage = marked.map_or(0, |marked| i32::try_from(marked.damage()).unwrap_or(HUGE));
         Fighter {
             id: body.id,
             power: body.power().min(HUGE),
-            toughness: body.toughness().min(HUGE),
-            worth: creature_value(body) + threat::engine_value(seen, body, field),
+            toughness: (body.toughness() - damage).min(HUGE),
+            worth,
             first: body.keys.first_strike || body.keys.double_strike,
             double: body.keys.double_strike,
             deathtouch: body.keys.deathtouch,
@@ -115,6 +121,11 @@ impl Fighter {
     }
 }
 
+/// What `body` is worth beside the others of `field`: its size, its keywords and what it does turn after turn.
+fn fighting_worth(seen: &Seen<'_>, body: &Body, field: &[Body]) -> f64 {
+    creature_value(body) + threat::engine_value(seen, body, field)
+}
+
 /// Whether `rule` triggers as its creature attacks.
 fn of_attacking(rule: &Ability) -> bool {
     matches!(rule, Ability::Triggered { when, .. } if matches!(when,
@@ -127,7 +138,7 @@ fn of_attacking(rule: &Ability) -> bool {
 }
 
 /// What becomes of one attacker and those that block it.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 pub(super) struct Fight {
     /// Whether the attacker dies.
     pub(super) lost: bool,
@@ -135,11 +146,75 @@ pub(super) struct Fight {
     pub(super) killed: f64,
     /// The damage that tramples past the blockers.
     pub(super) past: i32,
+    /// Life the attacker's player gains by it, and the blockers' player.
+    pub(super) drained: i32,
+    pub(super) healed: i32,
+    /// The blockers, by place, in the order in which the attacker's player deals the damage.
+    pub(super) order: Vec<usize>,
+}
+
+/// The order in which the player of `sent` deals `power` damage to `walls`, by place, and who falls to it: what is worth
+/// most for the damage it takes, as long as that kills, and then the others.
+fn divided(sent: &Fighter, walls: &[&Fighter], mut power: i32) -> Vec<(usize, bool)> {
+    let price = |at: usize| walls[at].worth / f64::from(sent.needed(walls[at]));
+    let mut order: Vec<usize> = (0..walls.len()).collect();
+    order.sort_by(|a, b| price(*b).total_cmp(&price(*a)));
+    let mut order: Vec<(usize, bool)> = order
+        .into_iter()
+        .map(|at| {
+            let needed = sent.needed(walls[at]);
+            let falls = needed <= power && !walls[at].lasting;
+            power -= if falls { needed } else { 0 };
+            (at, falls)
+        })
+        .collect();
+    order.sort_by_key(|(_, falls)| !falls);
+    order
 }
 
 /// The fight of `sent` with the blockers `walls`: who strikes first strikes, and the attacker kills what is worth most
 /// for its damage.
 pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
+    if !follows(Rule::Reckoned) {
+        return fight_before(sent, walls);
+    }
+    let deadly = |dealt: &[i32]| {
+        let touched = walls
+            .iter()
+            .zip(dealt)
+            .any(|(wall, dealt)| wall.deathtouch && *dealt > 0);
+        !sent.lasting && (dealt.iter().sum::<i32>() >= sent.toughness || touched)
+    };
+    // What each wall deals: with the first strikes at first, and in all once it is known who falls to those.
+    let strikes = |wall: &&Fighter| if wall.first { wall.power.max(0) } else { 0 };
+    let mut dealt: Vec<i32> = walls.iter().map(strikes).collect();
+    let early = deadly(&dealt);
+    let mut first = if sent.first { sent.power } else { 0 };
+    let power = if early { first } else { sent.hits() }.max(0);
+    let mut fight = Fight::default();
+    for (at, falls) in divided(sent, walls, power) {
+        fight.order.push(at);
+        let needed = sent.needed(walls[at]);
+        fight.killed += if falls { walls[at].worth } else { 0.0 };
+        let gone = falls && needed <= first;
+        first -= if gone { needed } else { 0 };
+        if !gone && !early {
+            dealt[at] = walls[at].hits().max(0);
+        }
+    }
+    fight.lost = early || deadly(&dealt);
+    if sent.trample {
+        let all: i32 = walls.iter().map(|wall| sent.needed(wall)).sum();
+        fight.past = (power - all).max(0);
+    }
+    fight.drained = if sent.lifelink { power } else { 0 };
+    let healing = walls.iter().zip(&dealt).filter(|(wall, _)| wall.lifelink);
+    fight.healed = healing.map(|(_, dealt)| *dealt).sum();
+    fight
+}
+
+/// [`fight`] as it was, for measuring.
+fn fight_before(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     let mut fight = Fight::default();
     let deadly = |walls: &mut dyn Iterator<Item = &&Fighter>| {
         let mut dealt = 0;
@@ -159,18 +234,14 @@ pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
         let price = |wall: &Fighter| wall.worth / f64::from(sent.needed(wall));
         price(b).total_cmp(&price(a))
     });
-    // What falls to the first of two strikes deals no damage; what falls to the second has dealt its own.
-    let (mut power, mut first) = (sent.hits(), if sent.first { sent.power } else { 0 });
+    let mut power = sent.hits();
     let mut fallen: Vec<ObjectId> = Vec::new();
     for wall in &order {
         let needed = sent.needed(wall);
         if needed <= power && !wall.lasting {
             power -= needed;
             fight.killed += wall.worth;
-            if needed <= first {
-                first -= needed;
-                fallen.push(wall.id);
-            }
+            fallen.push(wall.id);
         }
     }
     if sent.trample {
@@ -180,7 +251,7 @@ pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     fight.lost = deadly(
         &mut walls
             .iter()
-            .filter(|wall| wall.first || !fallen.contains(&wall.id)),
+            .filter(|wall| wall.first || !(sent.first && fallen.contains(&wall.id))),
     );
     fight
 }
@@ -223,7 +294,7 @@ impl Front {
         blocking.truncate(READ);
         let walls: Vec<Fighter> = blocking
             .iter()
-            .map(|body| Fighter::of(seen, body, field))
+            .map(|body| Fighter::of(seen, body, fighting_worth(seen, body, field)))
             .collect();
         let able = sent
             .iter()
@@ -329,7 +400,7 @@ impl<'a> Clash<'a> {
         offered.truncate(READ);
         let sent: Vec<Fighter> = offered
             .iter()
-            .map(|body| Fighter::of(seen, body, &field))
+            .map(|body| Fighter::of(seen, body, fighting_worth(seen, body, &field)))
             .collect();
         let several = threat::many_opponents(seen);
         let fronts = players
@@ -683,7 +754,10 @@ fn at_home(
         .filter_map(|body| {
             let team = seen.team_of(body.controller);
             let at = teams.iter().position(|other| *other == team)?;
-            Some((at, Fighter::of(seen, body, field)))
+            Some((
+                at,
+                Fighter::of(seen, body, fighting_worth(seen, body, field)),
+            ))
         })
         .collect();
     coming.sort_by_key(|(_, foe)| (std::cmp::Reverse(foe.hits()), foe.id));
@@ -697,7 +771,7 @@ fn at_home(
                 && seen.team_of(body.controller) == own
         })
         .map(|body| {
-            let guard = Fighter::of(seen, body, field);
+            let guard = Fighter::of(seen, body, fighting_worth(seen, body, field));
             let holds = (0..coming.len()).filter(|at| {
                 let foe = &coming[*at].1;
                 let end = fight(foe, &[&guard]);
