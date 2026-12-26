@@ -7,11 +7,11 @@ use mtg_cards::modify::Duration;
 use mtg_cards::refs::{Pred, Ref};
 use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
-use mtg_engine::Engine;
 use mtg_engine::abilities::{AbilityRef, AbilitySource};
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
+use mtg_engine::{Engine, GameState};
 
 use super::aim;
 use super::knobs::{Rule, follows};
@@ -428,23 +428,21 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
 /// Whether `ability` takes nothing the turn could still use: a loyalty ability that removes no counters, and after the
 /// combat the equip ability of an Equipment on nothing.
 fn costs_nothing(seen: &Seen<'_>, ability: AbilityRef) -> bool {
-    let rule = (ability.source == AbilitySource::Printed)
-        .then(|| seen.card(ability.object)?.rules.get(ability.ability))
-        .flatten();
-    if let Some(Ability::Loyalty { cost, .. }) = rule.map(AsRef::as_ref) {
+    if let Some(Ability::Loyalty { cost, .. }) = rules::printed(seen, ability) {
         return matches!(cost, LoyaltyCost::Plus(_) | LoyaltyCost::Zero);
     }
-    let lying = seen.state().object(ability.object).is_some_and(|object| {
-        object
-            .card()
-            .subtypes
-            .iter()
-            .any(|kind| kind.0 == "Equipment")
-            && object
-                .permanent()
-                .is_some_and(|on| on.attached_to().is_none())
-    });
-    lying && seen.turn().step() == Step::Main2
+    equipment(seen.state(), ability.object) == Some(false) && seen.turn().step() == Step::Main2
+}
+
+/// Whether the Equipment `object` is attached to something; `None` for anything else.
+pub fn equipment(state: &GameState, object: ObjectId) -> Option<bool> {
+    let object = state.object(object)?;
+    let kinds = &object.card().subtypes;
+    let held = object.permanent()?.attached_to().is_some();
+    kinds
+        .iter()
+        .any(|kind| kind.0 == "Equipment")
+        .then_some(held)
 }
 
 /// Mana sources past which another is a spare.

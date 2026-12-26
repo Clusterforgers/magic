@@ -68,6 +68,10 @@ pub fn named(name: &str) -> Option<Config> {
         match name {
             "sense" => knobs.sense = value,
             "sims" => settings.sims = value as u32,
+            "combat" => settings.combat_search = value > 0.0,
+            "lookahead" => settings.lookahead = value > 0.0,
+            "sequences" => settings.sequences = value > 0.0,
+            "depth" => settings.depth = value as u8,
             _ => {
                 if let Some(deep) = &mut settings.deep {
                     change(deep, name, value);
