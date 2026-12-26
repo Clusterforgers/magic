@@ -2714,3 +2714,28 @@ Zone|Stack
 + Modification|Ce6AddNameWords.after: number # a new variant: no older page holds one
 + Modification|Ce6AddNameWords.words: string # a new variant: no older page holds one
 + Rule|Ce6OthersGraveyardsAsOwn: Array<PlayerId> # a new variant: no older page holds one
++ ManaFromView|Bonus # a new type: no older page holds one
++ ManaFromView|Creatures # a new type: no older page holds one
++ ManaFromView|Lands # a new type: no older page holds one
++ ManaFromView|Named # a new type: no older page holds one
++ ManaFromView|Pool # a new type: no older page holds one
++ ManaNowView # a new type: no older page holds one
++ ManaNowView.kinds: [number, number, number, number, number, number] # a new type: no older page holds one
++ ManaNowView.parts: Array<ManaPartView> # a new type: no older page holds one
++ ManaNowView.total: number # a new type: no older page holds one
++ ManaPartView # a new type: no older page holds one
++ ManaPartView.count?: number # a new type: no older page holds one
++ ManaPartView.from: ManaFromView # a new type: no older page holds one
++ ManaPartView.id?: ObjectId # a new type: no older page holds one
++ ManaPartView.mana: number # a new type: no older page holds one
++ ManaPartView.name?: string # a new type: no older page holds one
++ ManaPartView.only?: Array<SpendOn> # a new type: no older page holds one
++ ManaSourceView # a new type: no older page holds one
++ ManaSourceView.id?: ObjectId # a new type: no older page holds one
++ ManaSourceView.mana?: Array<ManaType> # a new type: no older page holds one
++ ManaSourceView.more: number # a new type: no older page holds one
++ ManaSourceView.name: string # a new type: no older page holds one
++ ManaWayView.by?: Array<ManaSourceView> # optional: older pages leave it out
++ PlayerView.mana_now?: ManaNowView # optional: older pages leave it out
++ Why|Part # a new variant: no older page holds one
++ Why|Part.needs: string # a new variant: no older page holds one

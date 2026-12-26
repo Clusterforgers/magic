@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { AbilityRef, ManaOption, ManaType, ObjectId } from '@/protocol/generated'
+import { SymbolText } from '../../SymbolText'
 import { abilityKey, abilityLine, keywordDoing, spoken } from '../activations'
 import { LIFE_PER_SYMBOL, manaWords } from '../../manaSymbols'
 import { SideContext } from '../../sideContext'
@@ -437,17 +438,24 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
           )
         })
       : null
+  // The dock draws no column either to say why the cost is another and what stays in the pool: the meter's line does.
+  const aside = home === 'dock' ? [left, why].filter((part) => part !== '').join(' ') : ''
   return (
     <PromptLayout
       text={text}
       quiet
       doing={doing}
       meter={
-        dockActivate === null ? (
+        dockActivate === null && aside === '' ? (
           <PayMeter slots={slots} />
         ) : (
           <>
             <PayMeter slots={slots} />
+            {aside === '' ? null : (
+              <span data-slot="pay-aside" title={spoken(aside)} className="min-w-0 flex-1 truncate text-xs">
+                <SymbolText text={aside} />
+              </span>
+            )}
             {dockActivate}
           </>
         )

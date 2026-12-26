@@ -56,7 +56,10 @@ function badgeRules({ id, label, tone }: BoardBadge): string {
     `padding:0 0.5rem;border-radius:999px;background:${edge};color:${ink};font-weight:700;font-size:0.75rem;line-height:1rem;` +
     `white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px oklch(0 0 0/.4)}` +
     `${card(id)}${CORNER}::after{bottom:clamp(0.1875rem,(${besideFrom(label)}rem - var(--card-w)) * 99,1.5rem)}` +
-    (tone === 'proposed' ? `${card(id)} [data-slot='mana-strip']{visibility:hidden}` : '')
+    // A land that makes one mana has no symbol there: its type line ends above the badge all the same.
+    (tone === 'proposed'
+      ? `${card(id)} [data-slot='mana-strip']{visibility:hidden}${card(id)} [data-slot='card-foot']{min-height:1.25rem}`
+      : '')
   )
 }
 

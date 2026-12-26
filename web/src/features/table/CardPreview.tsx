@@ -19,6 +19,7 @@ import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
 import { makersOf, tapsFor } from './manaMade'
 import { ManaPips } from './ManaPips'
 import { AbilityLine, RulesText } from './RulesText'
+import { madeByWords } from './ManaMade'
 import { ManaPreviewLine } from './ManaStrip'
 import { PreviewCard } from './PreviewCard'
 import { usePreviewFaces } from './usePreviewFaces'
@@ -309,7 +310,8 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const readable = signedIn ? readableOf(object, clausesOf(object).length) : null
   const lights = object.lights ?? []
   const stickers = object.stickers ?? []
-  const showMana = mana !== null && (!manaSaid(mana, rules) || makersOf(object) !== null)
+  const makers = other ? null : makersOf(object)
+  const showMana = mana !== null && (!manaSaid(mana, rules) || makers !== null)
   const hasFacts = object.cost_now !== undefined || showMana || lights.length > 0 || stickers.length > 0
   const read = (): void => {
     if (readable === null) return
@@ -344,9 +346,10 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const under = !wide && !beside
   const tiles = ability ? NO_HOLDS : holds
   const room = holdsRoom(tiles)
-  // Below the card's name: what changes it, the rules of a token, which stand nowhere else, and the doors of a Room.
+  // Below the card's name: what changes it, who adds to its mana, the rules of a token, which stand nowhere else, and the doors of a Room.
   const below = [
     ...changes.map((line) => `${line.effect} · ${line.source}`),
+    ...(makers === null ? [] : ['Makes', madeByWords(makers)]),
     ...(other || ability ? [] : (object.token_rules ?? [])),
     ...(doors ?? []).map(doorWord),
   ]
@@ -531,7 +534,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
                 />
               </FactRow>
             )}
-            {showMana && mana !== null ? <ManaPreviewLine gives={mana} by={makersOf(object)} /> : null}
+            {showMana && mana !== null ? <ManaPreviewLine gives={mana} by={makers} /> : null}
             {lights.length === 0 ? null : (
               <FactRow label="Lit up" slot="preview-lights">
                 {lights.join(', ')}

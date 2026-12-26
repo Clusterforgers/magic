@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
+import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { tapMark } from './manaMade'
 import type { Gives, MadeBy, TapYield } from './manaMade'
@@ -47,7 +48,7 @@ export function YieldMark({ mark }: { mark: TapYield }) {
  * text) whose tap gives other than one mana: its symbol and the number, whoever holds the permanent. A land
  * that makes one and a tapped one wear nothing; under another card the mark stands on the name line (`HeadMarks`). Decoration without a pointer; the preview says the same in words.
  */
-export const ManaStrip = memo(function ManaStrip({ id }: { id: ObjectId }) {
+export const ManaStrip = memo(function ManaStrip({ id, className }: { id: ObjectId; className?: string }) {
   const object = usePlay((state) => state.objectsById[id])
   const mark = useMemo(() => (object === undefined ? null : tapMark(object)), [object])
   if (mark === null) return null
@@ -56,7 +57,10 @@ export const ManaStrip = memo(function ManaStrip({ id }: { id: ObjectId }) {
       aria-hidden="true"
       data-slot="mana-strip"
       data-most={mark.most}
-      className="pointer-events-none absolute bottom-[1.5%] left-[3%] z-10 flex items-center gap-0.5 rounded-full bg-background/85 py-px pr-1 pl-0.5 text-xs leading-none font-semibold text-foreground tabular-nums"
+      className={cn(
+        'pointer-events-none absolute bottom-[1.5%] left-[3%] z-10 flex items-center gap-0.5 rounded-full bg-background/85 py-px pr-1 pl-0.5 text-xs leading-none font-semibold text-foreground tabular-nums',
+        className,
+      )}
     >
       <YieldMark mark={mark} />
     </span>
