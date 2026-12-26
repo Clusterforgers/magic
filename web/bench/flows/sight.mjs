@@ -12,7 +12,7 @@ const EQUAL_UNASKED = '24caf50a6'
 const ONE_ANSWER = '4b2224198'
 
 /** From here a seat whose only answer is a draw that waits is not stopped at another's object. */
-const DRAW_WAITS = '15c0d6887'
+const DRAW_WAITS = 'd5d92466a'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
