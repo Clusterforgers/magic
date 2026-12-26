@@ -130,6 +130,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
+- [ ] (ai62a) Normal pays for all the levels of a creature although a single one changes nothing (`level_up_with_all_the_mana`, `brain/suite/plays.rs`)
+- [ ] (ai62b) A second play is scored at the same horizon as the first (`best_sequence` in `brain/priority.rs`)
+- [ ] (ai62c) The colours a payment leaves open for the next spell are weighed (`PayChoice::Auto` in `brain/sim.rs`)
+- [ ] (ai62d) Bots discard cards at will and pay to end or ignore an effect where that gains something (`plays` in `brain/priority.rs`)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 

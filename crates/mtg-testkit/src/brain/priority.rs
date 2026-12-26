@@ -258,6 +258,9 @@ pub(super) fn land_plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<Prio
     plays
 }
 
+/// How lands compare: stays on the table, casts reached, a colour lacked, no other use in hand, enters tapped.
+type LandKey = (bool, u32, bool, bool, bool);
+
 /// The land to play as the seat thinks a turn ahead: one that stays on the table, then the one after which it can cast
 /// the most, then a colour its cards lack, then one that enters tapped while nothing is lost by it.
 fn best_land(
@@ -268,7 +271,7 @@ fn best_land(
     let decision = engine.decision()?;
     let seen = Seen::new(engine.state(), search.seat());
     let needs = Needs::of(&seen);
-    let mut best: Option<((bool, u32, bool, bool, bool), PriorityAction)> = None;
+    let mut best: Option<(LandKey, PriorityAction)> = None;
     let mut names: Vec<(&str, u8)> = Vec::new();
     for play in lands {
         let (land, face) = match play {
@@ -726,19 +729,13 @@ fn judge_plays(
     horizon: Horizon,
     follow_ups: bool,
 ) -> Judged {
-    let pass = Answer::Priority(PriorityAction::Pass);
     // A pass that would settle an empty stack leaves the table as it stands; played on, the last seat's would be scored
     // in the next step or turn, after other untaps and attacks than the plays beside it.
     let stands = horizon == Horizon::Settle
         && engine.state().stack().is_empty()
         && follows(Rule::PassStands);
     search.roll(0);
-    let passed = if stands {
-        Some(search.stands(engine))
-    } else {
-        search.outcome(engine, pass.clone(), horizon)
-    };
-    let Some(baseline) = passed else {
+    let Some(baseline) = passed(search, engine, horizon, stands) else {
         return Judged::new(PriorityAction::Pass, true);
     };
     let mut best: Option<(f64, PriorityAction)> = None;
@@ -783,26 +780,19 @@ fn judge_plays(
         if attacks_only {
             // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes
             // deals damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
-            if !(strikes(seen, play)
-                || before_combat && new_attacker(engine, &after, search.seat()))
-            {
+            let attacker = before_combat && new_attacker(engine, &after, search.seat());
+            if !attacker && !strikes(seen, play) {
                 continue;
             }
-            let Some(gain) = attacks_gain(search, engine, play, &mut pass_through, &mut complete)
-            else {
-                continue;
-            };
-            outcome.score = baseline.score + gain;
         }
         // An Equipment on a creature shows little until the creature has attacked with it.
-        if before_combat
-            && !attacks_only
-            && follows(Rule::Equips)
-            && matches!(play, PriorityAction::Activate(ability)
-                if equipment(engine.state(), ability.object).is_some())
-            && let Some(gain) = attacks_gain(search, engine, play, &mut pass_through, &mut complete)
-        {
-            outcome.score = outcome.score.max(baseline.score + gain);
+        if attacks_only || before_combat && moves_equipment(engine.state(), play) {
+            match attacks_gain(search, engine, play, &mut pass_through, &mut complete) {
+                Some(gain) if attacks_only => outcome.score = baseline.score + gain,
+                Some(gain) => outcome.score = outcome.score.max(baseline.score + gain),
+                None if attacks_only => continue,
+                None => {}
+            }
         }
         let knobs = super::knobs::knobs();
         let gained = count(outcome.sources.saturating_sub(baseline.sources));
@@ -831,24 +821,69 @@ fn judge_plays(
         }
         let ties = spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
-        // Cards found are worth a little less than they cost here and are cast at the end of the turn all the same.
-        let finds = |id| seen.card(id).is_some_and(|card| threat::traits(card).finds);
-        if let PriorityAction::CastSpell(id) = play
-            && (wins || score > baseline.score && follows(Rule::Finders) && finds(*id))
-            && !attacks_only
-        {
-            gains.push(aside::Gain {
-                id: *id,
-                cost: seen.mana_value(*id),
-                gain: score - baseline.score,
-                permanent: aside::stands_alone(seen, *id),
-            });
-        }
+        let gain = gain_of(seen, play, score - baseline.score, wins);
+        gains.extend(gain.filter(|_| !attacks_only));
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
             beyond = (!attacks_only).then_some(score - outcome.score);
         }
     }
+    let weighed = Weighed {
+        best,
+        beyond,
+        scored,
+        gains,
+        complete,
+    };
+    let how = (window, horizon, follow_ups);
+    settled(search, engine, seen, how, baseline, stands, weighed)
+}
+
+/// What passing leads to at the `horizon`, or the table as it `stands`.
+fn passed(
+    search: &mut Search,
+    engine: &Engine,
+    horizon: Horizon,
+    stands: bool,
+) -> Option<super::sim::Outcome> {
+    if stands {
+        return Some(search.stands(engine));
+    }
+    search.outcome(engine, Answer::Priority(PriorityAction::Pass), horizon)
+}
+
+/// What [`judge_plays`] found.
+struct Weighed {
+    /// The best play that wins, with its score.
+    best: Option<(f64, PriorityAction)>,
+    /// What it is worth beyond its outcome; none when it was judged by the end of the turn.
+    beyond: Option<f64>,
+    /// The plays judged, for those that may follow them.
+    scored: Vec<(f64, PriorityAction, Engine)>,
+    /// The spells that gain something.
+    gains: Vec<aside::Gain>,
+    /// Whether the budget lasted for every play.
+    complete: bool,
+}
+
+/// The play made of what was found in the `window` at the `horizon`: the best one if it wins over more rolls too, what
+/// goes before it, or, with `follow_ups`, the first of the best two.
+fn settled(
+    search: &mut Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    (window, horizon, follow_ups): (Window, Horizon, bool),
+    baseline: super::sim::Outcome,
+    stands: bool,
+    weighed: Weighed,
+) -> Judged {
+    let Weighed {
+        mut best,
+        beyond,
+        scored,
+        gains,
+        complete,
+    } = weighed;
     // A play that won with the dice in the game has to win over more rolls than one.
     if !follow_ups
         && follows(Rule::SameLuck)
@@ -864,17 +899,8 @@ fn judge_plays(
     }
     if window == Window::Main
         && horizon == Horizon::Settle
-        && follows(Rule::Pairs)
         && let Some((_, PriorityAction::CastSpell(id))) = &best
-        && let Some(first) = first_of_set(search, engine, seen, &gains, *id)
-    {
-        return Judged::new(PriorityAction::CastSpell(first), !complete);
-    }
-    if window == Window::Main
-        && horizon == Horizon::Settle
-        && !follow_ups
-        && let Some((_, PriorityAction::CastSpell(id))) = &best
-        && let Some(first) = first_in_order(search, engine, seen, &gains, *id)
+        && let Some(first) = cast_before(search, engine, seen, &gains, *id, !follow_ups)
     {
         return Judged::new(PriorityAction::CastSpell(first), !complete);
     }
@@ -888,6 +914,50 @@ fn judge_plays(
     }
     let play = best.map_or(PriorityAction::Pass, |(_, play)| play);
     Judged::new(play, !complete)
+}
+
+/// Whether `play` moves an Equipment, judged by the attack it makes too.
+fn moves_equipment(state: &GameState, play: &PriorityAction) -> bool {
+    follows(Rule::Equips)
+        && matches!(play, PriorityAction::Activate(ability)
+            if equipment(state, ability.object).is_some())
+}
+
+/// The spell `play` that gains `worth`, when it `wins` or finds cards: those are worth a little less than they cost here
+/// and are cast at the end of the turn all the same.
+fn gain_of(seen: &Seen<'_>, play: &PriorityAction, worth: f64, wins: bool) -> Option<aside::Gain> {
+    let PriorityAction::CastSpell(id) = play else {
+        return None;
+    };
+    let finds = || {
+        seen.card(*id)
+            .is_some_and(|card| threat::traits(card).finds)
+    };
+    (wins || worth > 0.0 && follows(Rule::Finders) && finds()).then(|| aside::Gain {
+        id: *id,
+        cost: seen.mana_value(*id),
+        worth,
+        permanent: aside::stands_alone(seen, *id),
+    })
+}
+
+/// The spell to cast in place of `best`: the first of a better set, else, with `ordered`, one that goes before it.
+fn cast_before(
+    search: &mut Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    gains: &[aside::Gain],
+    best: ObjectId,
+    ordered: bool,
+) -> Option<ObjectId> {
+    let set = follows(Rule::Pairs)
+        .then(|| first_of_set(search, engine, seen, gains, best))
+        .flatten();
+    set.or_else(|| {
+        ordered
+            .then(|| first_in_order(search, engine, seen, gains, best))
+            .flatten()
+    })
 }
 
 /// What a spell that makes mana must gain beyond the margin with what its mana casts: two cards are spent, and one
@@ -1003,10 +1073,10 @@ fn first_in_order(
         .filter(|gain| gain.permanent)
         .copied()
         .collect();
-    others.sort_by(|a, b| b.gain.total_cmp(&a.gain));
-    let cast = |id| Answer::Priority(PriorityAction::CastSpell(id));
+    others.sort_by(|a, b| b.worth.total_cmp(&a.worth));
+    let casting = |id| Answer::Priority(PriorityAction::CastSpell(id));
     let mut both = |first, second| {
-        let (_, mut after) = search.played(engine, cast(first), Horizon::Settle)?;
+        let (_, mut after) = search.played(engine, casting(first), Horizon::Settle)?;
         after.read_all();
         let next = after.decision().filter(|next| next.player == seen.seat())?;
         let DecisionKind::Priority(options) = &next.kind else {
@@ -1016,7 +1086,7 @@ fn first_in_order(
             return None;
         }
         search
-            .outcome(&after, cast(second), Horizon::Settle)
+            .outcome(&after, casting(second), Horizon::Settle)
             .map(|outcome| outcome.score)
     };
     let mut first = None;

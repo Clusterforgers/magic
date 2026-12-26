@@ -11,8 +11,8 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, PresetPermanent};
 
 use super::{
-    NONE, SuiteError, Table, Until, beast, body, count_named, in_hand, lands, on_battlefield,
-    outcome, own_main, real, table,
+    Case, NONE, SuiteError, Table, Theme, Until, beast, body, count_named, in_hand, lands,
+    on_battlefield, outcome, own_main, real, table,
 };
 use crate::cards::{forest, island, mountain, plains, swamp};
 use crate::driver::Driver;
@@ -67,7 +67,7 @@ fn counters(engine: &Engine, name: &str) -> u32 {
 }
 
 /// Two mana with nothing else to do make next turn's card cheaper.
-pub(super) fn foretell_with_mana_left_over() -> Result<Table, SuiteError> {
+fn foretell_with_mana_left_over() -> Result<Table, SuiteError> {
     let name = "Behold the Multiverse";
     own_turn(
         vec![real(name)?],
@@ -78,7 +78,7 @@ pub(super) fn foretell_with_mana_left_over() -> Result<Table, SuiteError> {
 }
 
 /// A creature that can be cast is cast, not put aside.
-pub(super) fn cast_rather_than_foretell() -> Result<Table, SuiteError> {
+fn cast_rather_than_foretell() -> Result<Table, SuiteError> {
     let name = "Augury Raven";
     own_turn(
         vec![real(name)?],
@@ -89,7 +89,7 @@ pub(super) fn cast_rather_than_foretell() -> Result<Table, SuiteError> {
 }
 
 /// The mana goes to a creature first and to a foretold card when it is left over.
-pub(super) fn develop_rather_than_foretell() -> Result<Table, SuiteError> {
+fn develop_rather_than_foretell() -> Result<Table, SuiteError> {
     let guard = beast("Tidal Guard", 1, Color::Blue, 3, 3, NONE);
     own_turn(
         vec![real("Behold the Multiverse")?, guard],
@@ -100,7 +100,7 @@ pub(super) fn develop_rather_than_foretell() -> Result<Table, SuiteError> {
 }
 
 /// A card that can only be suspended is suspended.
-pub(super) fn suspend_on_the_first_turn() -> Result<Table, SuiteError> {
+fn suspend_on_the_first_turn() -> Result<Table, SuiteError> {
     let name = "Ancestral Vision";
     own_turn(
         vec![real(name)?],
@@ -111,7 +111,7 @@ pub(super) fn suspend_on_the_first_turn() -> Result<Table, SuiteError> {
 }
 
 /// A creature far out of reach is on its way for one mana.
-pub(super) fn suspend_what_is_out_of_reach() -> Result<Table, SuiteError> {
+fn suspend_what_is_out_of_reach() -> Result<Table, SuiteError> {
     let name = "Durkwood Baloth";
     own_turn(
         vec![real(name)?],
@@ -122,7 +122,7 @@ pub(super) fn suspend_what_is_out_of_reach() -> Result<Table, SuiteError> {
 }
 
 /// The same creature is cast once the mana is there.
-pub(super) fn cast_rather_than_suspend() -> Result<Table, SuiteError> {
+fn cast_rather_than_suspend() -> Result<Table, SuiteError> {
     let name = "Durkwood Baloth";
     own_turn(
         vec![real(name)?],
@@ -133,7 +133,7 @@ pub(super) fn cast_rather_than_suspend() -> Result<Table, SuiteError> {
 }
 
 /// A plot cost that can be paid before the mana cost is paid with mana nothing else uses.
-pub(super) fn plot_what_is_out_of_reach() -> Result<Table, SuiteError> {
+fn plot_what_is_out_of_reach() -> Result<Table, SuiteError> {
     let name = "Blacksnag Buzzard";
     own_turn(
         vec![real(name)?],
@@ -144,7 +144,7 @@ pub(super) fn plot_what_is_out_of_reach() -> Result<Table, SuiteError> {
 }
 
 /// The spell of a prepared creature is cast with the mana left.
-pub(super) fn cast_the_prepared_spell() -> Result<Table, SuiteError> {
+fn cast_the_prepared_spell() -> Result<Table, SuiteError> {
     let name = "Adventurous Eater // Have a Bite";
     own_turn(vec![real(name)?], lands(swamp, 4), lands(forest, 4), |e| {
         life(e, 0) == 21
@@ -152,7 +152,7 @@ pub(super) fn cast_the_prepared_spell() -> Result<Table, SuiteError> {
 }
 
 /// Two creatures for all the mana are better than one a little bigger for most of it.
-pub(super) fn two_spells_for_the_price_of_one() -> Result<Table, SuiteError> {
+fn two_spells_for_the_price_of_one() -> Result<Table, SuiteError> {
     let hand = vec![
         beast("Stout Rhino", 4, Color::Green, 4, 5, NONE),
         beast("Elk A", 2, Color::Green, 3, 3, NONE),
@@ -164,7 +164,7 @@ pub(super) fn two_spells_for_the_price_of_one() -> Result<Table, SuiteError> {
 }
 
 /// One great creature is better than two small ones for the same mana.
-pub(super) fn one_spell_that_is_worth_two() -> Result<Table, SuiteError> {
+fn one_spell_that_is_worth_two() -> Result<Table, SuiteError> {
     let hand = vec![
         beast(
             "Elder Wurm",
@@ -183,7 +183,7 @@ pub(super) fn one_spell_that_is_worth_two() -> Result<Table, SuiteError> {
 }
 
 /// A land that lets a great attacker past a wall of blockers is used before the attack.
-pub(super) fn open_the_way_for_the_attacker() -> Result<Table, SuiteError> {
+fn open_the_way_for_the_attacker() -> Result<Table, SuiteError> {
     let mine = with(
         lands(forest, 4),
         vec![
@@ -203,7 +203,7 @@ pub(super) fn open_the_way_for_the_attacker() -> Result<Table, SuiteError> {
 }
 
 /// Nothing is spent on a way that is open: the mana casts a creature.
-pub(super) fn the_way_is_open_already() -> Result<Table, SuiteError> {
+fn the_way_is_open_already() -> Result<Table, SuiteError> {
     let mine = with(
         lands(forest, 4),
         vec![
@@ -218,7 +218,7 @@ pub(super) fn the_way_is_open_already() -> Result<Table, SuiteError> {
 }
 
 /// Mana made by a spell casts what the lands alone do not.
-pub(super) fn a_ritual_for_the_dragon() -> Result<Table, SuiteError> {
+fn a_ritual_for_the_dragon() -> Result<Table, SuiteError> {
     let dragon = beast(
         "Ember Dragon",
         4,
@@ -236,7 +236,7 @@ pub(super) fn a_ritual_for_the_dragon() -> Result<Table, SuiteError> {
 }
 
 /// Mana with nothing to spend it on is not made.
-pub(super) fn keep_the_ritual() -> Result<Table, SuiteError> {
+fn keep_the_ritual() -> Result<Table, SuiteError> {
     let far = beast("Distant Titan", 8, Color::Red, 9, 9, NONE);
     own_turn(
         vec![real("Seething Song")?, far],
@@ -247,7 +247,7 @@ pub(super) fn keep_the_ritual() -> Result<Table, SuiteError> {
 }
 
 /// What grows as a land enters comes before the land when the mana is there without it.
-pub(super) fn the_land_waits_for_the_tracker() -> Result<Table, SuiteError> {
+fn the_land_waits_for_the_tracker() -> Result<Table, SuiteError> {
     let hand = vec![real("Tireless Tracker")?, forest()];
     own_turn(hand, lands(forest, 3), lands(mountain, 3), |e| {
         on_battlefield(e, "Clue") || life(e, 0) == 0
@@ -255,7 +255,7 @@ pub(super) fn the_land_waits_for_the_tracker() -> Result<Table, SuiteError> {
 }
 
 /// The land comes first when it pays for the creature.
-pub(super) fn the_land_pays_for_the_tracker() -> Result<Table, SuiteError> {
+fn the_land_pays_for_the_tracker() -> Result<Table, SuiteError> {
     let hand = vec![real("Tireless Tracker")?, forest()];
     own_turn(hand, lands(forest, 2), lands(mountain, 3), |e| {
         on_battlefield(e, "Tireless Tracker")
@@ -263,7 +263,7 @@ pub(super) fn the_land_pays_for_the_tracker() -> Result<Table, SuiteError> {
 }
 
 /// An ability is used as often as the mana allows when nothing else wants it.
-pub(super) fn level_up_with_all_the_mana() -> Result<Table, SuiteError> {
+fn level_up_with_all_the_mana() -> Result<Table, SuiteError> {
     let mine = with(lands(plains, 7), vec![ready(real("Student of Warfare")?)]);
     own_turn(vec![], mine, lands(mountain, 4), |e| {
         counters(e, "Student of Warfare") >= 7
@@ -271,7 +271,7 @@ pub(super) fn level_up_with_all_the_mana() -> Result<Table, SuiteError> {
 }
 
 /// The mana casts the better creature before it raises a level.
-pub(super) fn a_creature_before_a_level() -> Result<Table, SuiteError> {
+fn a_creature_before_a_level() -> Result<Table, SuiteError> {
     let mine = with(
         lands(plains, 5),
         vec![with_counters(
@@ -294,7 +294,7 @@ pub(super) fn a_creature_before_a_level() -> Result<Table, SuiteError> {
 }
 
 /// A land too many is cycled with mana left over.
-pub(super) fn cycle_the_spare_land() -> Result<Table, SuiteError> {
+fn cycle_the_spare_land() -> Result<Table, SuiteError> {
     let hand = vec![real("Barren Moor")?, swamp()];
     own_turn(hand, lands(swamp, 9), lands(mountain, 4), |e| {
         !in_hand(e, "Barren Moor") && !on_battlefield(e, "Barren Moor")
@@ -302,7 +302,7 @@ pub(super) fn cycle_the_spare_land() -> Result<Table, SuiteError> {
 }
 
 /// A land that is needed is played, not cycled.
-pub(super) fn play_the_needed_land() -> Result<Table, SuiteError> {
+fn play_the_needed_land() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Barren Moor")?,
         beast("Stout Rhino", 4, Color::Black, 4, 5, NONE),
@@ -313,7 +313,7 @@ pub(super) fn play_the_needed_land() -> Result<Table, SuiteError> {
 }
 
 /// A creature that is dying anyway pays for two cards.
-pub(super) fn sacrifice_the_doomed_for_cards() -> Result<Table, SuiteError> {
+fn sacrifice_the_doomed_for_cards() -> Result<Table, SuiteError> {
     let scenario = crate::Scenario::new(2)
         .at(6, 1, mtg_engine::turn::Step::Main1)
         .hand(0, [real("Village Rites")?])
@@ -328,7 +328,7 @@ pub(super) fn sacrifice_the_doomed_for_cards() -> Result<Table, SuiteError> {
 }
 
 /// A creature nobody threatens is not given up for two cards when it is worth more.
-pub(super) fn keep_the_healthy_creature() -> Result<Table, SuiteError> {
+fn keep_the_healthy_creature() -> Result<Table, SuiteError> {
     let mine = with(lands(swamp, 1), vec![body("Our Ogre", 5, 5, NONE)]);
     own_turn(
         vec![real("Village Rites")?],
@@ -339,7 +339,7 @@ pub(super) fn keep_the_healthy_creature() -> Result<Table, SuiteError> {
 }
 
 /// A creature in the graveyard that comes back as a token does so with mana left over.
-pub(super) fn embalm_with_mana_left_over() -> Result<Table, SuiteError> {
+fn embalm_with_mana_left_over() -> Result<Table, SuiteError> {
     let scenario = own_main(vec![], lands(plains, 2), lands(mountain, 3), 4)
         .graveyard(0, [real("Sacred Cat")?]);
     let driver = Driver::from_scenario(scenario)?;
@@ -350,7 +350,7 @@ pub(super) fn embalm_with_mana_left_over() -> Result<Table, SuiteError> {
 }
 
 /// A card is cast from the graveyard with mana left over.
-pub(super) fn flashback_with_mana_left_over() -> Result<Table, SuiteError> {
+fn flashback_with_mana_left_over() -> Result<Table, SuiteError> {
     let scenario = own_main(vec![], lands(forest, 7), lands(mountain, 3), 4)
         .graveyard(0, [real("Grizzly Fate")?]);
     let driver = Driver::from_scenario(scenario)?;
@@ -361,7 +361,7 @@ pub(super) fn flashback_with_mana_left_over() -> Result<Table, SuiteError> {
 }
 
 /// A creature out of reach comes down face down.
-pub(super) fn cast_it_face_down() -> Result<Table, SuiteError> {
+fn cast_it_face_down() -> Result<Table, SuiteError> {
     own_turn(
         vec![real("Exalted Angel")?],
         lands(plains, 3),
@@ -371,7 +371,7 @@ pub(super) fn cast_it_face_down() -> Result<Table, SuiteError> {
 }
 
 /// The commander comes back for two more mana when there is nothing better to do.
-pub(super) fn cast_the_commander_again() -> Result<Table, SuiteError> {
+fn cast_the_commander_again() -> Result<Table, SuiteError> {
     let leader = crate::commander_cards::legend("Old King", 2, &[Color::White], 4, 4);
     let scenario = crate::Scenario::new(3)
         .format(Arc::new(mtg_engine::format::Commander))
@@ -386,7 +386,7 @@ pub(super) fn cast_the_commander_again() -> Result<Table, SuiteError> {
 }
 
 /// What draws a card for each great creature is cast before the creature when the mana pays for both.
-pub(super) fn the_payoff_before_what_it_sees() -> Result<Table, SuiteError> {
+fn the_payoff_before_what_it_sees() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Elemental Bond")?,
         beast("Stout Rhino", 4, Color::Green, 6, 6, NONE),
@@ -404,7 +404,7 @@ pub(super) fn the_payoff_before_what_it_sees() -> Result<Table, SuiteError> {
 }
 
 /// With mana for one of them the creature comes first.
-pub(super) fn the_creature_before_its_payoff() -> Result<Table, SuiteError> {
+fn the_creature_before_its_payoff() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Elemental Bond")?,
         beast("Stout Rhino", 4, Color::Green, 6, 6, NONE),
@@ -415,7 +415,7 @@ pub(super) fn the_creature_before_its_payoff() -> Result<Table, SuiteError> {
 }
 
 /// Without a land in hand the cards are drawn first: a land among them pays for something better.
-pub(super) fn draw_before_the_creature() -> Result<Table, SuiteError> {
+fn draw_before_the_creature() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Funeral Rites")?,
         beast("Small Rhino", 2, Color::Black, 3, 3, NONE),
@@ -431,7 +431,7 @@ pub(super) fn draw_before_the_creature() -> Result<Table, SuiteError> {
 }
 
 /// With mana for one of them the creature comes before the cards.
-pub(super) fn the_creature_before_the_cards() -> Result<Table, SuiteError> {
+fn the_creature_before_the_cards() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Funeral Rites")?,
         beast("Stout Rhino", 3, Color::Black, 4, 5, NONE),
@@ -442,7 +442,7 @@ pub(super) fn the_creature_before_the_cards() -> Result<Table, SuiteError> {
 }
 
 /// A card that is a spell or a land is the spell once the lands pay for everything in hand.
-pub(super) fn the_spell_not_the_land() -> Result<Table, SuiteError> {
+fn the_spell_not_the_land() -> Result<Table, SuiteError> {
     let hand = vec![real("Hagra Mauling // Hagra Broodpit")?];
     let theirs = with(lands(mountain, 6), vec![body("Their Giant", 7, 7, NONE)]);
     own_turn(hand, lands(swamp, 7), theirs, |e| {
@@ -451,7 +451,7 @@ pub(super) fn the_spell_not_the_land() -> Result<Table, SuiteError> {
 }
 
 /// The same card is the land while the hand waits for one.
-pub(super) fn the_land_not_the_spell() -> Result<Table, SuiteError> {
+fn the_land_not_the_spell() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Hagra Mauling // Hagra Broodpit")?,
         beast("Stout Rhino", 4, Color::Black, 5, 5, NONE),
@@ -462,7 +462,7 @@ pub(super) fn the_land_not_the_spell() -> Result<Table, SuiteError> {
 }
 
 /// A land with two sides is played on the side whose mana the hand asks for.
-pub(super) fn the_other_side_of_the_land() -> Result<Table, SuiteError> {
+fn the_other_side_of_the_land() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Hengegate Pathway // Mistgate Pathway")?,
         beast("Blue Rhino", 3, Color::Blue, 5, 5, NONE),
@@ -491,17 +491,17 @@ fn equip_or_cast(
 }
 
 /// The Equipment that makes the attack lethal goes on before a creature takes its mana.
-pub(super) fn equip_for_the_last_points() -> Result<Table, SuiteError> {
+fn equip_for_the_last_points() -> Result<Table, SuiteError> {
     equip_or_cast(4, |e| life(e, 1) <= 0)
 }
 
 /// Two more damage are worth less than a creature.
-pub(super) fn a_creature_before_the_equipment() -> Result<Table, SuiteError> {
+fn a_creature_before_the_equipment() -> Result<Table, SuiteError> {
     equip_or_cast(20, |e| on_battlefield(e, "Stout Rhino"))
 }
 
 /// A solid creature is worth the mana of a counterspell that may find nothing to counter.
-pub(super) fn tap_out_for_a_solid_creature() -> Result<Table, SuiteError> {
+fn tap_out_for_a_solid_creature() -> Result<Table, SuiteError> {
     let hand = vec![
         real("Counterspell")?,
         beast("Stout Serpent", 2, Color::Blue, 3, 3, NONE),
@@ -509,4 +509,55 @@ pub(super) fn tap_out_for_a_solid_creature() -> Result<Table, SuiteError> {
     own_turn(hand, lands(island, 4), lands(mountain, 4), |e| {
         on_battlefield(e, "Stout Serpent")
     })
+}
+
+/// The cases of the overlooked plays.
+pub(super) fn cases() -> Vec<Case> {
+    macro_rules! case {
+        ($build:ident) => {
+            Case {
+                name: stringify!($build),
+                theme: Theme::Play,
+                build: $build,
+            }
+        };
+    }
+    vec![
+        case!(foretell_with_mana_left_over),
+        case!(cast_rather_than_foretell),
+        case!(develop_rather_than_foretell),
+        case!(suspend_on_the_first_turn),
+        case!(suspend_what_is_out_of_reach),
+        case!(cast_rather_than_suspend),
+        case!(plot_what_is_out_of_reach),
+        case!(cast_the_prepared_spell),
+        case!(two_spells_for_the_price_of_one),
+        case!(one_spell_that_is_worth_two),
+        case!(open_the_way_for_the_attacker),
+        case!(the_way_is_open_already),
+        case!(a_ritual_for_the_dragon),
+        case!(keep_the_ritual),
+        case!(the_land_waits_for_the_tracker),
+        case!(the_land_pays_for_the_tracker),
+        case!(level_up_with_all_the_mana),
+        case!(a_creature_before_a_level),
+        case!(cycle_the_spare_land),
+        case!(play_the_needed_land),
+        case!(sacrifice_the_doomed_for_cards),
+        case!(keep_the_healthy_creature),
+        case!(embalm_with_mana_left_over),
+        case!(flashback_with_mana_left_over),
+        case!(cast_it_face_down),
+        case!(cast_the_commander_again),
+        case!(the_payoff_before_what_it_sees),
+        case!(the_creature_before_its_payoff),
+        case!(draw_before_the_creature),
+        case!(the_creature_before_the_cards),
+        case!(the_spell_not_the_land),
+        case!(the_land_not_the_spell),
+        case!(the_other_side_of_the_land),
+        case!(equip_for_the_last_points),
+        case!(a_creature_before_the_equipment),
+        case!(tap_out_for_a_solid_creature),
+    ]
 }

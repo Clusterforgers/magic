@@ -137,7 +137,7 @@ pub(super) struct Gain {
     /// Its mana value.
     pub cost: u32,
     /// What casting it alone gains over a pass.
-    pub gain: f64,
+    pub worth: f64,
     /// Whether it is a permanent that needs nothing of the others.
     pub permanent: bool,
 }
@@ -152,7 +152,7 @@ const WEIGHED: usize = 8;
 /// that holds `best`; at most one of them is no permanent, since two answers may be for one threat.
 pub(super) fn better_set(gains: &[Gain], best: ObjectId, open: u32) -> Option<Vec<Gain>> {
     let mut sorted = gains.to_vec();
-    sorted.sort_by(|a, b| b.gain.total_cmp(&a.gain));
+    sorted.sort_by(|a, b| b.worth.total_cmp(&a.worth));
     sorted.truncate(WEIGHED);
     let (mut with_best, mut others) = (0.0, (0.0, 0_u32));
     for set in 1_u32..1 << sorted.len() {
@@ -166,7 +166,7 @@ pub(super) fn better_set(gains: &[Gain], best: ObjectId, open: u32) -> Option<Ve
         {
             continue;
         }
-        let worth: f64 = held().map(|gain| gain.gain).sum();
+        let worth: f64 = held().map(|gain| gain.worth).sum();
         if held().any(|gain| gain.id == best) {
             with_best = f64::max(with_best, worth);
         } else if worth > others.0 {
@@ -198,28 +198,28 @@ mod tests {
 
     use super::*;
 
-    fn gain(at: u32, cost: u32, gain: f64, permanent: bool) -> Gain {
+    fn gain(at: u64, cost: u32, worth: f64, permanent: bool) -> Gain {
         Gain {
             id: ObjectId(at),
             cost,
-            gain,
+            worth,
             permanent,
         }
     }
 
     #[rstest]
-    #[case::two_for_all_the_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 6, Some(&[2, 3]))]
-    #[case::the_one_leaves_room(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 8, None)]
-    #[case::too_little_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 5, None)]
-    #[case::one_great_spell(&[(6, 20.0, true), (3, 7.0, true), (3, 6.0, true)], 6, None)]
-    #[case::two_answers(&[(5, 9.0, true), (3, 7.0, false), (3, 6.0, false)], 6, None)]
-    #[case::an_answer_and_a_body(&[(5, 9.0, true), (3, 6.0, false), (3, 7.0, true)], 6, Some(&[3, 2]))]
-    #[case::three_small_ones(&[(6, 9.0, true), (2, 4.0, true), (2, 4.5, true), (2, 5.0, true)], 6, Some(&[4, 3, 2]))]
-    #[case::hardly_better(&[(5, 9.0, true), (3, 4.8, true), (3, 4.6, true)], 6, None)]
+    #[case::two_for_all_the_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 6, &[2, 3])]
+    #[case::the_one_leaves_room(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 8, &[])]
+    #[case::too_little_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 5, &[])]
+    #[case::one_great_spell(&[(6, 20.0, true), (3, 7.0, true), (3, 6.0, true)], 6, &[])]
+    #[case::two_answers(&[(5, 9.0, true), (3, 7.0, false), (3, 6.0, false)], 6, &[])]
+    #[case::an_answer_and_a_body(&[(5, 9.0, true), (3, 6.0, false), (3, 7.0, true)], 6, &[3, 2])]
+    #[case::three_small_ones(&[(6, 9.0, true), (2, 4.0, true), (2, 4.5, true), (2, 5.0, true)], 6, &[4, 3, 2])]
+    #[case::hardly_better(&[(5, 9.0, true), (3, 4.8, true), (3, 4.6, true)], 6, &[])]
     fn sets_beat_the_best_spell_only_when_they_gain_more(
         #[case] spells: &[(u32, f64, bool)],
         #[case] open: u32,
-        #[case] chosen: Option<&[u32]>,
+        #[case] chosen: &[u64],
     ) {
         let gains: Vec<Gain> = (1..)
             .zip(spells)
@@ -227,6 +227,6 @@ mod tests {
             .collect();
         let found = better_set(&gains, ObjectId(1), open)
             .map(|set| set.iter().map(|gain| gain.id.0).collect::<Vec<_>>());
-        assert_eq!(found.as_deref(), chosen);
+        assert_eq!(found.unwrap_or_default(), chosen);
     }
 }

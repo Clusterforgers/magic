@@ -3,7 +3,7 @@
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `--timed` gives each thought that share of the live clock instead of counting
-//! iterations.
+//! iterations. `--normal` asks Normal instead, `SENSE=n` thinks by the rules up to that number (`brain::knobs`).
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
 use std::collections::hash_map::DefaultHasher;
@@ -77,6 +77,9 @@ fn main() {
         settings = settings.untimed();
         settings.deep.as_mut().unwrap().iterations = u32::try_from(number(3, 48)).unwrap();
     }
+    if args.iter().any(|a| a == "--normal") {
+        settings = Settings::NORMAL.untimed();
+    }
     let taken: Vec<Engine> = (first..first + games)
         .flat_map(|seed| positions(seed, usize::try_from(most).unwrap()))
         .collect();
@@ -92,11 +95,16 @@ fn main() {
     if args.iter().any(|a| a == "--setup") {
         return;
     }
+    let mut knobs = mtg_testkit::brain::knobs::knobs();
+    if let Ok(sense) = std::env::var("SENSE") {
+        knobs.sense = sense.parse().unwrap();
+    }
     let mut digest = DefaultHasher::new();
     deep::reset_tally();
     let (from, started) = (applied(), Instant::now());
     for engine in &taken {
-        let answer = thought(engine, settings, timed.unwrap_or(1.0));
+        let think = || thought(engine, settings, timed.unwrap_or(1.0));
+        let answer = mtg_testkit::brain::knobs::with_knobs(knobs, think);
         if args.iter().any(|a| a == "--show") {
             println!("{answer}");
         }
