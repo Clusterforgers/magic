@@ -745,6 +745,7 @@ fn judge_plays(
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
     let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
+    let mut gains: Vec<aside::Gain> = Vec::new();
     let mut complete = true;
     let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
     // The pass played through the combat, once a play needs it ([`new_attacker`]).
@@ -807,6 +808,17 @@ fn judge_plays(
         }
         let ties = spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
+        if let PriorityAction::CastSpell(id) = play
+            && wins
+            && !attacks_only
+        {
+            gains.push(aside::Gain {
+                id: *id,
+                cost: seen.mana_value(*id),
+                gain: score - baseline.score,
+                permanent: aside::stands_alone(seen, *id),
+            });
+        }
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
             beyond = (!attacks_only).then_some(score - outcome.score);
@@ -825,6 +837,14 @@ fn judge_plays(
             best = None;
         }
     }
+    if window == Window::Main
+        && horizon == Horizon::Settle
+        && follows(Rule::Pairs)
+        && let Some((_, PriorityAction::CastSpell(id))) = &best
+        && let Some(first) = first_of_set(search, engine, seen, &gains, *id)
+    {
+        return Judged::new(PriorityAction::CastSpell(first), !complete);
+    }
     if follow_ups {
         best = best_sequence(
             search,
@@ -835,6 +855,39 @@ fn judge_plays(
     }
     let play = best.map_or(PriorityAction::Pass, |(_, play)| play);
     Judged::new(play, !complete)
+}
+
+/// The first spell of the set that uses the mana better than `best` and what fits beside it ([`aside::better_set`]), as far
+/// as the rest of the set can still be cast after it.
+fn first_of_set(
+    search: &mut Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    gains: &[aside::Gain],
+    best: ObjectId,
+) -> Option<ObjectId> {
+    let open = open_and_pool(seen);
+    let set = aside::better_set(gains, best, open)?;
+    let (first, rest) = set.split_first()?;
+    if rest.is_empty() {
+        return None;
+    }
+    let cast = Answer::Priority(PriorityAction::CastSpell(first.id));
+    let (_, mut after) = search.played(engine, cast, Horizon::Settle)?;
+    after.read_all();
+    let next = after.decision().filter(|next| next.player == seen.seat())?;
+    let DecisionKind::Priority(options) = &next.kind else {
+        return None;
+    };
+    rest.iter()
+        .all(|gain| options.castable.contains(&gain.id))
+        .then_some(first.id)
+}
+
+/// The mana the seat can still make and what floats.
+fn open_and_pool(seen: &Seen<'_>) -> u32 {
+    let player = seen.state().player(seen.seat());
+    threat::open_mana(seen, &seen.bodies()) + player.map_or(0, |player| player.mana().total())
 }
 
 /// What `play` is worth beside its outcome: what the simulation cannot see of holding back, aiming and X.

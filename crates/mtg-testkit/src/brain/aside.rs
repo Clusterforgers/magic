@@ -6,6 +6,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
+use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::ability_reader;
 use mtg_engine::decision::{PriorityAction, PriorityOptions};
@@ -126,4 +127,106 @@ fn mana(cost: &Cost) -> u32 {
         _ => 0,
     };
     cost.0.iter().map(of).sum()
+}
+
+/// A spell the seat can pay for now and what it gains over keeping it.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Gain {
+    /// The card.
+    pub id: ObjectId,
+    /// Its mana value.
+    pub cost: u32,
+    /// What casting it alone gains over a pass.
+    pub gain: f64,
+    /// Whether it is a permanent that needs nothing of the others.
+    pub permanent: bool,
+}
+
+/// How much better than the best single spell, and what still fits beside it, a set has to be.
+const BETTER: f64 = 0.5;
+
+/// Spells a set is chosen from, the ones that gain most.
+const WEIGHED: usize = 8;
+
+/// The spells of `gains` that together gain most for `open` mana, the one that gains most first, when they beat every set
+/// that holds `best`; at most one of them is no permanent, since two answers may be for one threat.
+pub(super) fn better_set(gains: &[Gain], best: ObjectId, open: u32) -> Option<Vec<Gain>> {
+    let mut sorted = gains.to_vec();
+    sorted.sort_by(|a, b| b.gain.total_cmp(&a.gain));
+    sorted.truncate(WEIGHED);
+    let (mut with_best, mut others) = (0.0, (0.0, 0_u32));
+    for set in 1_u32..1 << sorted.len() {
+        let held = || {
+            let each = sorted.iter().enumerate();
+            each.filter(move |(at, _)| set & (1 << at) != 0)
+                .map(|(_, gain)| gain)
+        };
+        if held().map(|gain| gain.cost).sum::<u32>() > open
+            || held().filter(|gain| !gain.permanent).count() > 1
+        {
+            continue;
+        }
+        let worth: f64 = held().map(|gain| gain.gain).sum();
+        if held().any(|gain| gain.id == best) {
+            with_best = f64::max(with_best, worth);
+        } else if worth > others.0 {
+            others = (worth, set);
+        }
+    }
+    (others.0 > with_best + BETTER).then(|| {
+        let each = sorted.iter().enumerate();
+        each.filter(|(at, _)| others.1 & (1 << at) != 0)
+            .map(|(_, gain)| *gain)
+            .collect()
+    })
+}
+
+/// Whether the card `id` is a permanent that can be weighed beside others: no answer to one threat, no Aura on one host.
+pub(super) fn stands_alone(seen: &Seen<'_>, id: ObjectId) -> bool {
+    seen.card(id).is_some_and(|card| {
+        let read = threat::traits(card);
+        read.permanent && !read.removal && !card.subtypes.iter().any(|kind| kind.0 == "Aura")
+            || card.types.contains(&CardType::Creature) && !read.removal
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a set of spells is cast in place of the best one only when it gains more for the mana there is, never
+    //! with two answers in it, and with the spell that gains most first.
+    use rstest::rstest;
+
+    use super::*;
+
+    fn gain(at: u32, cost: u32, gain: f64, permanent: bool) -> Gain {
+        Gain {
+            id: ObjectId(at),
+            cost,
+            gain,
+            permanent,
+        }
+    }
+
+    #[rstest]
+    #[case::two_for_all_the_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 6, Some(&[2, 3]))]
+    #[case::the_one_leaves_room(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 8, None)]
+    #[case::too_little_mana(&[(5, 9.0, true), (3, 7.0, true), (3, 6.0, true)], 5, None)]
+    #[case::one_great_spell(&[(6, 20.0, true), (3, 7.0, true), (3, 6.0, true)], 6, None)]
+    #[case::two_answers(&[(5, 9.0, true), (3, 7.0, false), (3, 6.0, false)], 6, None)]
+    #[case::an_answer_and_a_body(&[(5, 9.0, true), (3, 6.0, false), (3, 7.0, true)], 6, Some(&[3, 2]))]
+    #[case::three_small_ones(&[(6, 9.0, true), (2, 4.0, true), (2, 4.5, true), (2, 5.0, true)], 6, Some(&[4, 3, 2]))]
+    #[case::hardly_better(&[(5, 9.0, true), (3, 4.8, true), (3, 4.6, true)], 6, None)]
+    fn sets_beat_the_best_spell_only_when_they_gain_more(
+        #[case] spells: &[(u32, f64, bool)],
+        #[case] open: u32,
+        #[case] chosen: Option<&[u32]>,
+    ) {
+        let gains: Vec<Gain> = (1..)
+            .zip(spells)
+            .map(|(at, (cost, worth, permanent))| gain(at, *cost, *worth, *permanent))
+            .collect();
+        let found = better_set(&gains, ObjectId(1), open)
+            .map(|set| set.iter().map(|gain| gain.id.0).collect::<Vec<_>>());
+        assert_eq!(found.as_deref(), chosen);
+    }
 }
