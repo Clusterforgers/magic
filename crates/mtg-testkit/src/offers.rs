@@ -97,7 +97,9 @@ fn table_of(engine: &Engine, player: PlayerId) -> String {
         .filter_map(|id| state.object(*id))
         .filter(|object| object.controller() == player)
         .map(|object| {
-            let tapped = object.permanent().is_some_and(|held| held.tapped());
+            let tapped = object
+                .permanent()
+                .is_some_and(mtg_engine::object::PermanentState::tapped);
             format!("{}{}", object.card().name, if tapped { "*" } else { "" })
         })
         .collect();

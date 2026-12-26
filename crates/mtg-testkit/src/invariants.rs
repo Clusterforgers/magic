@@ -1438,9 +1438,15 @@ impl InvariantChecker {
         } else if (!walker || creature) && form != DamageForm::CountersApart {
             *self.expected_damage.entry(object).or_default() += amount;
         }
+        // "Instead all but one of those counters are removed" (Deification).
+        let least = i64::from(
+            walker
+                && !battle
+                && mtg_engine::r6700_flips::r6700_keeps_last_loyalty(&self.shadow, object),
+        );
         if walker && let Some(held) = self.expected_object_counters.get_mut(&object) {
             if let Some(loyalty) = held.get_mut(&counter) {
-                *loyalty = (*loyalty - i64::from(amount)).max(0);
+                *loyalty = (*loyalty - i64::from(amount)).max(least.min(*loyalty));
                 if *loyalty == 0 {
                     held.remove(&counter);
                 }

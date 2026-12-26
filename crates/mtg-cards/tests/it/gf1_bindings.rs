@@ -25,6 +25,7 @@ use crate::common;
 #[case::attacks(json!({"Attacks": {"what": [{"Type": "Creature"}]}}), [true, true, false, true])]
 #[case::blocks(json!({"Blocks": {"what": [{"Type": "Creature"}]}}), [true, true, true, true])]
 #[case::damage_to_a_player(json!({"DealsDamage": {"source": [{"Type": "Creature"}], "to": "EachPlayer", "combat": true}}), [true, false, true, false])]
+#[case::damage_to_a_named_one(json!({"DealsDamage": {"source": [{"Type": "Creature"}], "to": {"Bound": "?target0"}, "combat": true}}), [true, true, true, false])]
 #[case::spell_cast(json!({"SpellCast": {"by": "Opponents"}}), [true, true, false, false])]
 #[case::step(json!({"StepBegins": {"step": "Upkeep"}}), [true, false, false, false])]
 fn a_trigger_names_what_its_event_binds(#[case] when: Value, #[case] bound: [bool; 4]) {

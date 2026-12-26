@@ -301,3 +301,53 @@ settle
 cannot Teferi, Master of Time
 size gy 0 2
 size hand 0 2
+=== Deification: with a creature of mine damage leaves one loyalty counter, and a second hit takes nothing more
+bf 0 Ajani, Caller of the Pride !l3; Memnite; Plains*2
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Deification
+lib 0 Plains*3
+lib 1 Forest*3
+do
+cast Deification
+settle
+opt Ajani
+settle
+until 2.Att
+attack Grizzly Bears>Ajani, Caller of the Pride; Hill Giant>Ajani, Caller of the Pride
+until 2.Main2
+on Ajani, Caller of the Pride loyalty 1
+until 4.Att
+attack Hill Giant>Ajani, Caller of the Pride
+until 4.Main2
+on Ajani, Caller of the Pride loyalty 1
+=== Deification: without a creature of mine the planeswalker dies
+bf 0 Ajani, Caller of the Pride !l3; Plains*2
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Deification
+lib 0 Plains*3
+lib 1 Forest*3
+do
+cast Deification
+settle
+opt Ajani
+settle
+until 2.Att
+attack Grizzly Bears>Ajani, Caller of the Pride; Hill Giant>Ajani, Caller of the Pride
+until 2.Main2
+zone gy 0 Ajani, Caller of the Pride
+=== Deification: a planeswalker of another type dies
+bf 0 Gideon Blackblade !l3; Ajani, Caller of the Pride !l3; Memnite; Plains*2
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Deification
+lib 0 Plains*3
+lib 1 Forest*3
+do
+cast Deification
+settle
+opt Ajani
+settle
+until 2.Att
+attack Grizzly Bears>Gideon Blackblade; Hill Giant>Gideon Blackblade
+until 2.Main2
+zone gy 0 Gideon Blackblade
+on Ajani, Caller of the Pride loyalty 3

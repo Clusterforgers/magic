@@ -85,12 +85,12 @@ fn recipient(to: Option<&Ref>) -> Binds {
         ..Binds::OBJECT
     };
     match to {
-        Some(Ref::Each(_) | Ref::This | Ref::Attached | Ref::Granter | Ref::Bound(_)) => {
-            Binds::OBJECT
-        }
+        Some(Ref::Each(_) | Ref::This | Ref::Attached | Ref::Granter) => Binds::OBJECT,
+        // A name an earlier step bound is a player's as well as an object's ("deals combat damage to that player").
         None
         | Some(
             Ref::Union(_)
+            | Ref::Bound(_)
             | Ref::Target(_)
             | Ref::Triggering
             | Ref::TriggeringFirst
