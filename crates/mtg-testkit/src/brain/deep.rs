@@ -433,6 +433,11 @@ pub fn ismcts(
     if root.len() < 2 {
         return root.first().cloned();
     }
+    if let Some(decision) = engine.decision() {
+        for answer in root {
+            super::tried::note(decision, answer);
+        }
+    }
     let base = evaluate_with(&Seen::new(engine.state(), seat), weights);
     let settings = rollout_settings(weights);
     let root_keys: Vec<String> = root.iter().map(|a| answer_key(engine, a)).collect();

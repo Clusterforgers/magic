@@ -35,6 +35,7 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod tried;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
