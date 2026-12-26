@@ -492,11 +492,11 @@ impl HeuristicBot {
 }
 
 /// Whether the answer to `decision` may come from a simulation, and so from a table whose hidden cards are redealt: not in
-/// a window the seat always passes, for a payment that pays itself or for damage it deals out.
+/// a window the seat always passes or has no play for, for a payment that pays itself or for damage it deals out.
 fn looks_ahead(engine: &Engine, decision: &Decision) -> bool {
     match &decision.kind {
-        DecisionKind::Priority(_) => {
-            priority::window(&Seen::new(engine.state(), decision.player)) != priority::Window::Idle
+        DecisionKind::Priority(options) => {
+            priority::has_plays(&Seen::new(engine.state(), decision.player), options)
         }
         DecisionKind::PayMana(options) => !options.auto_available,
         DecisionKind::AssignDamage(_) => false,

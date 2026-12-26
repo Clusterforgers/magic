@@ -83,6 +83,15 @@ fn aimed_at_us(seen: &Seen<'_>, id: ObjectId) -> bool {
     })
 }
 
+/// Whether the seat has a play or a land to weigh in this window; without one it passes, whatever the table looks like.
+pub fn has_plays(seen: &Seen<'_>, options: &PriorityOptions) -> bool {
+    match window(seen) {
+        Window::Idle => false,
+        Window::Main if !land_plays(seen, options).is_empty() => true,
+        _ => !plays(seen, options).is_empty(),
+    }
+}
+
 /// The plays the seat may make now, likeliest worth first (the costliest spells).
 pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> {
     let mut casts: Vec<ObjectId> = options.castable.clone();

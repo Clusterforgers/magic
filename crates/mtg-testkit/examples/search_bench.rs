@@ -5,7 +5,8 @@
 //! at the end of the game (the truth under the rollout policy). Each config `<work>[:<setting>=<value>,...]` (or `<n>ms`) then
 //! searches each position (`RUNS` times) and is credited what its pick gains over the heuristic answer in those worlds.
 //! With `PRIORS=1` the configs are those of a bot (`hard*1:lookahead=0`) and what is compared are their heuristic
-//! answers, without the tree search, each credited what it gains over the first config's.
+//! answers, without the tree search, each credited what it gains over the first config's; with `PRIORS=2` the answers
+//! of the whole bots, with the answers their simulations applied and the time they took.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -61,15 +62,15 @@ impl SeatBrain for Sampler {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         let answer = self.inner.choose(decision, table);
         let Some(engine) = table else { return answer };
-        if !asked(engine.state(), decision, Windows::Live) {
+        if !asked(engine.state(), decision, Windows::Live)
+            || std::env::var("KIND").is_ok_and(|only| only != kind_of(decision))
+        {
             return answer;
         }
-        let kind = match &decision.kind {
-            DecisionKind::Priority(_) => "priority",
-            DecisionKind::DeclareAttackers(_) => "attack",
-            DecisionKind::DeclareBlockers(_) => "block",
-            _ => return answer,
-        };
+        let kind = kind_of(decision);
+        if kind.is_empty() {
+            return answer;
+        }
         if mtg_testkit::brain::deep::candidates(engine, self.seat, decision, &[], 40, 4).len() < 2 {
             return answer;
         }
@@ -94,6 +95,15 @@ impl SeatBrain for Sampler {
             });
         }
         answer
+    }
+}
+
+fn kind_of(decision: &Decision) -> &'static str {
+    match &decision.kind {
+        DecisionKind::Priority(_) => "priority",
+        DecisionKind::DeclareAttackers(_) => "attack",
+        DecisionKind::DeclareBlockers(_) => "block",
+        _ => "",
     }
 }
 
@@ -161,22 +171,31 @@ fn played(position: &Position, at: usize, key: u64, base: f64, to_end: bool) -> 
 fn priors(positions: &[Position], names: &[String], rounds: u64, end: u64, threads: usize) {
     let bots: Vec<config::Config> = names.iter().map(|n| config::named(n).unwrap()).collect();
     // By position: its kind, and by bot whether its answer differs and what it gains, at the horizon and at the end.
-    type Row = (&'static str, Vec<(bool, f64, f64)>);
+    type Row = (&'static str, Vec<[f64; 5]>);
+    let whole = number("PRIORS", 0) > 1;
     let rows: Mutex<Vec<Row>> = Mutex::default();
-    let at = AtomicUsize::new(0);
+    let (at, started) = (AtomicUsize::new(0), Instant::now());
     std::thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
                 while let Some(position) = positions.get(at.fetch_add(1, Ordering::SeqCst)) {
                     let decision = position.engine.decision().cloned().unwrap();
+                    let mut spent: Vec<[f64; 2]> = Vec::new();
                     let answers: Vec<Answer> = bots
                         .iter()
                         .map(|bot| {
-                            with_knobs(bot.knobs, || {
-                                HeuristicBot::new(9, position.seat, bot.settings)
-                                    .roots(&decision, &position.engine, 0x5EED)
-                                    .0
-                            })
+                            let (work, begun) = (mtg_testkit::bot::applied(), Instant::now());
+                            let answer = with_knobs(bot.knobs, || {
+                                let mut bot = HeuristicBot::new(9, position.seat, bot.settings);
+                                if whole {
+                                    bot.choose(&decision, Some(&position.engine))
+                                } else {
+                                    bot.roots(&decision, &position.engine, 0x5EED).0
+                                }
+                            });
+                            let work = mtg_testkit::bot::applied() - work;
+                            spent.push([work as f64, begun.elapsed().as_secs_f64()]);
+                            answer
                         })
                         .collect();
                     let mut told: Vec<(Answer, f64, f64)> = Vec::new();
@@ -213,12 +232,22 @@ fn priors(positions: &[Position], names: &[String], rounds: u64, end: u64, threa
                     let first = worth(&answers[0]);
                     let row = answers
                         .iter()
-                        .map(|answer| {
+                        .zip(&spent)
+                        .map(|(answer, [work, time])| {
                             let (near, far) = worth(answer);
-                            (*answer != answers[0], near - first.0, far - first.1)
+                            let differs = f64::from(u8::from(*answer != answers[0]));
+                            [differs, near - first.0, far - first.1, *work, *time]
                         })
                         .collect();
-                    rows.lock().unwrap().push((position.kind, row));
+                    let mut rows = rows.lock().unwrap();
+                    rows.push((position.kind, row));
+                    if rows.len().is_multiple_of(20) {
+                        println!(
+                            "{} done, {:.0} s",
+                            rows.len(),
+                            started.elapsed().as_secs_f64()
+                        );
+                    }
                 }
             });
         }
@@ -233,19 +262,24 @@ fn priors(positions: &[Position], names: &[String], rounds: u64, end: u64, threa
             "== {kind}: {} positions; points (of 100) gained a decision",
             some.len()
         );
-        for (at, name) in names.iter().enumerate().skip(1) {
-            let told = |of: &dyn Fn(&(bool, f64, f64)) -> f64| {
-                let all: Vec<f64> = some.iter().map(|row| of(&row.1[at])).collect();
+        for (at, name) in names.iter().enumerate() {
+            let mean = |of: usize| {
+                some.iter().map(|row| row.1[at][of]).sum::<f64>() / some.len().max(1) as f64
+            };
+            let told = |of: usize| {
+                let all: Vec<f64> = some.iter().map(|row| row.1[at][of]).collect();
                 let n = all.len().max(1) as f64;
                 let mean = all.iter().sum::<f64>() / n;
                 let spread = (all.iter().map(|v| (v - mean).powi(2)).sum::<f64>()).sqrt() / n;
                 format!("{:.2} ± {:.2}", 100.0 * mean, 196.0 * spread)
             };
-            let differ = some.iter().filter(|row| row.1[at].0).count();
             println!(
-                "{name:<44} at the horizon {}, at the end {}; differs in {differ}",
-                told(&|r| r.1),
-                told(&|r| r.2)
+                "{name:<44} at the horizon {}, at the end {}; differs in {:.0}%, {:.0} answers applied, {:.0} ms",
+                told(1),
+                told(2),
+                100.0 * mean(0),
+                mean(3),
+                1000.0 * mean(4)
             );
         }
     }
