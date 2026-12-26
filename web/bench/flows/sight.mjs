@@ -2,7 +2,7 @@
  * Questions a fresh reader is asked to answer at first sight (docs/ui-measure.md, Moments), played to their end. Shaped as
  * the flows of `table.mjs`.
  */
-import { castAt } from '../lib/table.mjs'
+import { attackSeat, castAt } from '../lib/table.mjs'
 import { bo, duel, last, life, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
@@ -78,6 +78,27 @@ export const SIGHT = [
     touch: ['button Bo*', 'css [data-answer=yes]'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => life(view, 1) === 19,
+  },
+  {
+    id: 'their-attack',
+    goal: 'Another player attacks. Do nothing about it and let the game go on.',
+    asks: /attack/i,
+    weight: 3,
+    kinds: ['Priority'],
+    table: {
+      at: [6, 2, 'BeginCombat'],
+      seats: [
+        { hand: ['Lightning Bolt', 'Serra Angel'], battlefield: ['Mountain*4', 'Hill Giant'] },
+        { hand: ['Forest'], battlefield: ['Forest*4', 'Grizzly Bears'] },
+        { hand: ['Island'], battlefield: ['Plains*5', 'Serra Angel', 'Silvercoat Lion'] },
+        { hand: ['Swamp'], battlefield: ['Swamp*4', 'Goblin Piker'] },
+      ],
+    },
+    across: { 2: [attackSeat(1)] },
+    lead: { until: { kind: 'Priority', step: 'DeclareAttackers' } },
+    steps: ['button Continue', 'button Continue'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => life(view, 1) < 20,
   },
   {
     id: 'waiting-draw',
