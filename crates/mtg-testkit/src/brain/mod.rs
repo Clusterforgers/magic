@@ -11,6 +11,7 @@
 
 pub mod aim;
 pub mod choices;
+pub mod clash;
 pub mod clock;
 pub mod combat;
 pub mod deep;

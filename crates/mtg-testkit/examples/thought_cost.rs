@@ -3,7 +3,7 @@
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `--timed` gives each thought that share of the live clock instead of counting
-//! iterations.
+//! iterations. `SENSE=<n>` keeps the common-sense rules up to n.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
 use std::collections::hash_map::DefaultHasher;
@@ -12,6 +12,7 @@ use std::time::Instant;
 
 use mtg_engine::Engine;
 use mtg_testkit::bot::{applied, apply_answer};
+use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain, deep};
 
 /// The first turn whose decisions are taken: every seat has had two.
@@ -95,8 +96,12 @@ fn main() {
     let mut digest = DefaultHasher::new();
     deep::reset_tally();
     let (from, started) = (applied(), Instant::now());
+    let mut knobs = Knobs::TUNED;
+    if let Some(sense) = std::env::var("SENSE").ok().and_then(|n| n.parse().ok()) {
+        knobs.sense = sense;
+    }
     for engine in &taken {
-        let answer = thought(engine, settings, timed.unwrap_or(1.0));
+        let answer = with_knobs(knobs, || thought(engine, settings, timed.unwrap_or(1.0)));
         if args.iter().any(|a| a == "--show") {
             println!("{answer}");
         }

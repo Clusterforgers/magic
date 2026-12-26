@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
-use mtg_engine::combat::{AttackTarget, defending_player};
+use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_may_block};
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
@@ -201,7 +201,12 @@ pub fn sure_damage(
         .iter()
         .map(|attacker| {
             (0..blockers.len())
-                .filter(|at| attacker.blockable_by(blockers[*at]))
+                .filter(|at| {
+                    let wall = blockers[*at];
+                    attacker.blockable_by(wall)
+                        && (!follows(Rule::Evasion)
+                            || pair_may_block(seen.state(), attacker.id, wall.id))
+                })
                 .collect()
         })
         .collect();
@@ -459,10 +464,30 @@ fn blocks_for(seen: &Seen<'_>, target: Option<PlayerId>, body: &Body) -> bool {
 /// Whether `attacker` deals damage and no creature that blocks for `target` makes its attack a loss.
 fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<PlayerId>) -> bool {
     let worth = |body: &Body| worth_in_fight(seen, body, field);
-    attacker.power() > 0
-        && !field
-            .iter()
-            .any(|b| blocks_for(seen, target, b) && punishes(b, attacker, worth))
+    let mut walls = field.iter().filter(|b| blocks_for(seen, target, b));
+    if attacker.power() < 1 {
+        return false;
+    }
+    if !follows(Rule::Evasion) {
+        return !walls.any(|b| punishes(b, attacker, worth));
+    }
+    let may = |b: &Body| pair_may_block(seen.state(), attacker.id, b.id);
+    // Striking first, it kills a small blocker before that deals damage.
+    let first = |b: &Body| {
+        attacker.keys.first_strike
+            && !b.keys.first_strike
+            && !b.keys.double_strike
+            && kills(attacker, b)
+    };
+    let mut punished = field
+        .iter()
+        .filter(|b| blocks_for(seen, target, b))
+        .filter(|b| punishes(b, attacker, worth) && !first(b) && may(b));
+    if punished.next().is_none() {
+        return true;
+    }
+    let needs = blockers_needed(seen.state(), attacker.id);
+    needs > 1 && walls.filter(|b| may(b)).count() < needs
 }
 
 /// The attack read off the battlefield alone ([`open_attack`]), the fewest creatures that take out an opposing
@@ -746,6 +771,7 @@ pub fn sure_kill(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
         }
     }
     let attack = surplus(seen, options, &field, attack, player);
+    let attack = super::clash::another_kill(seen, options, attack);
     (crack_back(seen, &attack) < seen.life(seen.seat())).then_some(attack)
 }
 
@@ -858,11 +884,15 @@ fn forecast_score(
     for player in &forecast.players {
         let change = life_value(player.life_after) - life_value(player.life);
         if seen.is_teammate(player.player) {
-            if player.lethal || player.life_after <= 0 {
+            if player.lethal
+                || player.life_after <= 0
+                || (follows(Rule::OtherDeaths)
+                    && super::clash::other_death(seen, forecast, player.player))
+            {
                 score -= super::knobs::knobs().lethal_hit;
                 // The less past lethal the better: one more block may be enough.
                 if follows(Rule::Survive) {
-                    score -= 5.0 * f64::from(player.life_after.min(0).abs().min(60));
+                    score -= 5.0 * f64::from(player.life_after.clamp(-60, 0).abs());
                 }
             } else {
                 score += change;
@@ -897,10 +927,14 @@ fn scored_blocks(
 ) -> (f64, Blocks) {
     let seen = Seen::new(engine.state(), player);
     let bodies = seen.bodies();
-    let values: BTreeMap<ObjectId, f64> = bodies
+    let mut values: BTreeMap<ObjectId, f64> = bodies
         .iter()
         .map(|body| (body.id, worth_in_fight(&seen, body, &bodies)))
         .collect();
+    // What the seat regenerates once it blocks is not lost.
+    for saved in super::clash::regrown(&seen, &bodies) {
+        values.insert(saved, 0.0);
+    }
     let mut score = |blocks: &Blocks| -> Option<f64> {
         if *budget == 0 || super::clock::stopped() || !options.accepts(blocks) {
             return None;
@@ -953,6 +987,16 @@ fn scored_blocks(
                 }
             }
         }
+        if improved.is_none() && gangs && follows(Rule::Triples) {
+            for candidate in super::clash::threes(&seen, options, &blocks) {
+                if let Some(value) = score(&candidate)
+                    && value > best + 0.01
+                    && improved.as_ref().is_none_or(|(held, _)| value > *held)
+                {
+                    improved = Some((value, candidate));
+                }
+            }
+        }
         match improved {
             Some((value, better)) => {
                 best = value;
@@ -988,6 +1032,7 @@ pub fn block_candidates(
     let greedy = greedy_blocks(engine, seat, options, &mut first, true);
     let mut second = budget - half;
     let plain = greedy_blocks(engine, seat, options, &mut second, false);
+    let plain = last_stand(engine, seat, options, plain);
     let mut candidates: Vec<Blocks> = vec![greedy.clone(), plain, options.legal_blocks()];
     for at in 0..greedy.len() {
         let mut fewer = greedy.clone();
@@ -1004,6 +1049,38 @@ pub fn block_candidates(
         unique.push(greedy);
     }
     unique
+}
+
+/// The forecasts a seat about to die looks at besides its budget.
+const LAST_STAND: u32 = 400;
+
+/// Whether `blocks` leave `seat` dead by the forecast.
+fn dies(engine: &Engine, seat: PlayerId, blocks: &Blocks) -> bool {
+    let seen = Seen::new(engine.state(), seat);
+    let answer = Answer::DeclareBlockers(blocks.clone());
+    engine
+        .preview_forecast(seat, &answer)
+        .is_ok_and(|forecast| {
+            let mut own = forecast.players.iter().filter(|p| p.player == seat);
+            own.any(|p| p.lethal || p.life_after <= 0)
+                || super::clash::other_death(&seen, &forecast, seat)
+        })
+}
+
+/// `blocks`, or when they leave `seat` dead blocks that do not, found with more forecasts: a wide combat uses up the
+/// budget before every attacker is met.
+fn last_stand(engine: &Engine, seat: PlayerId, options: &BlockOptions, blocks: Blocks) -> Blocks {
+    if !follows(Rule::LastStand) || !dies(engine, seat, &blocks) {
+        return blocks;
+    }
+    let mut left = LAST_STAND;
+    for gangs in [false, true] {
+        let more = greedy_blocks(engine, seat, options, &mut left, gangs);
+        if options.accepts(&more) && !dies(engine, seat, &more) {
+            return more;
+        }
+    }
+    blocks
 }
 
 /// The seat's blocks: [`greedy_blocks`] within the search's forecast budget. A search that looks ahead also blocks with
@@ -1024,7 +1101,8 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
         let (alone, single) = scored_blocks(engine, seat, options, &mut half, false);
         let mut rest = budget / 2 + half;
         let (together, pairs) = scored_blocks(engine, seat, options, &mut rest, true);
-        return if together > alone { pairs } else { single };
+        let blocks = if together > alone { pairs } else { single };
+        return last_stand(engine, seat, options, blocks);
     }
     let candidates = block_candidates(engine, seat, options, budget);
     let fallback = candidates[0].clone();
@@ -1066,6 +1144,8 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
         all.clone(),
         options.legal_attack(),
     ];
+    let held = candidates[0].clone();
+    candidates.insert(1, super::clash::better_attack(seen, options, held));
     for other in offered
         .iter()
         .copied()
@@ -1187,7 +1267,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     }
     if !search.settings().combat_search {
         let attack = if search.settings().careful {
-            safe_attack(&seen, options)
+            super::clash::better_attack(&seen, options, safe_attack(&seen, options))
         } else {
             quick_attack(&seen, options)
         };
@@ -1208,7 +1288,9 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
         quick_attack(&seen, options),
     ];
     if search.settings().careful {
-        candidates.insert(0, safe_attack(&seen, options));
+        let safe = safe_attack(&seen, options);
+        candidates.insert(0, safe.clone());
+        candidates.insert(0, super::clash::better_attack(&seen, options, safe));
     }
     if search.settings().lookahead {
         for other in offered

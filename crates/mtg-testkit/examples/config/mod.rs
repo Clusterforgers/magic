@@ -74,6 +74,7 @@ pub fn named(name: &str) -> Option<Config> {
         match name {
             "sense" => knobs.sense = value,
             "without" => knobs.without = left_out(value),
+            "only" => knobs.only = value,
             "sims" => settings.sims = value as u32,
             "combat" => settings.combat_search = value > 0.0,
             "lookahead" => settings.lookahead = value > 0.0,

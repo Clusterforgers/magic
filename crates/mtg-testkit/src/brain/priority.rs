@@ -841,9 +841,16 @@ fn first_and_more_rolls(
     gain / rolls
 }
 
-/// Whether `play` casts a sorcery while the seat has a creature to attack with: when nothing of it lasts, what it does
-/// (a stronger team, another combat, blockers held off) is for this turn's attack.
+/// Whether `play` casts a sorcery while the seat has a creature to attack with, or uses an ability before combat that
+/// takes a blocker out of the way: when nothing of it lasts, what it does (a stronger team, another combat, blockers
+/// held off) is for this turn's attack.
 fn strikes(seen: &Seen<'_>, play: &PriorityAction) -> bool {
+    if let PriorityAction::Activate(ability) = play {
+        return follows(Rule::Openers)
+            && seen.turn().step() == Step::Main1
+            && rules::printed(seen, *ability)
+                .is_some_and(|rule| rules::any(rule.effects(), &rules::clears_the_way));
+    }
     let PriorityAction::CastSpell(id) = play else {
         return false;
     };

@@ -254,7 +254,7 @@ pub(crate) fn r115_note_attack_power(state: &mut GameState, player: PlayerId, at
         .map_or(0, |power| u32::try_from(power).unwrap_or(0));
     let totals = &mut state.combat.r115_attack_power;
     match totals.iter_mut().find(|(who, _)| *who == player) {
-        Some((_, total)) => *total += power,
+        Some((_, total)) => *total = total.saturating_add(power),
         None => totals.push((player, power)),
     }
 }
@@ -896,6 +896,28 @@ fn block_pairs(
         })
         .collect();
     (candidates, able)
+}
+
+/// Whether the rules on the pair let `blocker` block `attacker` (evasion, protection, "can't be blocked by"), as both
+/// are now, attacking or not: neither is asked whether it is tapped or how many blockers the attacker needs.
+pub fn pair_may_block(state: &GameState, attacker: ObjectId, blocker: ObjectId) -> bool {
+    let (sent, wall) = (
+        keywords::Combatant::of(state, attacker),
+        keywords::Combatant::of(state, blocker),
+    );
+    let (sent_side, wall_side) = (
+        BlockSide::of(state, attacker),
+        BlockSide::of(state, blocker),
+    );
+    !keywords::stops_block_between(state, &sent, &wall)
+        && !cant_be_blocked_between(state, &sent_side, &wall_side)
+        && !cant_block_between(state, &wall_side, &sent_side)
+        && !cant_block(state, blocker)
+}
+
+/// How many creatures must block `attacker` together if any do (menace), read before it attacks.
+pub fn blockers_needed(state: &GameState, attacker: ObjectId) -> usize {
+    keywords::min_blockers(state, attacker)
 }
 
 /// The attacking creatures `blocker` could block now, as its controller's blocks are judged one by one (CR 509.1b-c

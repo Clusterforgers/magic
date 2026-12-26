@@ -58,6 +58,8 @@ pub struct Knobs {
     pub sense: f64,
     /// The number of one common-sense rule that is left out alone; 0 for none.
     pub without: f64,
+    /// The number of one rule past 79 that plays alone beside those before; 0 plays all.
+    pub only: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -184,6 +186,20 @@ pub enum Rule {
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
     Guards = 72,
+    /// The attack is weighed as a whole ([`super::clash`]): numbers, real evasion, blocks by several, splits.
+    Clash = 80,
+    /// Twenty-one damage of one commander and ten poison counters are deaths a block is made against.
+    OtherDeaths = 81,
+    /// Three creatures block together when that kills and two do not.
+    Triples = 82,
+    /// A creature that regenerates itself for mana the seat has blocks as one that lives.
+    Regrowth = 83,
+    /// An ability or instant for this turn alone is judged by the attack it makes, as a sorcery is.
+    Openers = 84,
+    /// Who may block whom is asked of the rules (protection, menace, "can't be blocked"), not read off flying alone.
+    Evasion = 85,
+    /// A seat whose blocks leave it dead looks at more of them than its budget of forecasts allows.
+    LastStand = 86,
 }
 }
 
@@ -191,7 +207,8 @@ pub enum Rule {
 pub fn follows(rule: Rule) -> bool {
     let (knobs, number) = (knobs(), f64::from(rule as u8));
     // Rules are whole numbers: half a step tells two apart.
-    knobs.sense >= number && (knobs.without - number).abs() > 0.5
+    let alone = knobs.only < 0.5 || number < 80.0 || (knobs.only - number).abs() < 0.5;
+    knobs.sense >= number && (knobs.without - number).abs() > 0.5 && alone
 }
 
 impl Knobs {
@@ -222,6 +239,7 @@ impl Knobs {
         spread: 0.2,
         sense: 99.0,
         without: 0.0,
+        only: 0.0,
     };
 
     /// The constants every brain plays with.
