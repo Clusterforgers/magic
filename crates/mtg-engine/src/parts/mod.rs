@@ -1011,32 +1011,17 @@ impl Part {
                     pick.r122_crew,
                 )
             }
-            // Cards of one graveyard: the first owner who has enough of them.
-            Part::Pick(pick) if pick.alike == Some(mtg_cards::cost::Alike::R112SameOwner) => {
-                let found = pick.candidates(payer);
-                found.iter().find_map(|first| {
-                    let owner = payer
-                        .state
-                        .object(*first)
-                        .map(crate::object::GameObject::owner)?;
-                    let same: Vec<ObjectId> = found
-                        .iter()
-                        .copied()
-                        .filter(|id| {
-                            payer
-                                .state
-                                .object(*id)
-                                .map(crate::object::GameObject::owner)
-                                == Some(owner)
-                        })
-                        .take(pick.count)
-                        .collect();
-                    (same.len() >= pick.count).then_some(same)
-                })
-            }
+            // "Up to three": none is a pick too.
+            Part::Pick(pick) if pick.up_to => Some(Vec::new()),
             Part::Pick(pick) => {
                 let mut found = pick.candidates(payer);
                 found.sort_by_key(|id| spare.contains(id));
+                if let Some(alike) = pick.alike {
+                    return r5518_alike::set(payer.state, &found, pick.count, alike);
+                }
+                let mut groups = pick.r4709_groups(payer.state, &found).into_iter();
+                let mut taken = std::collections::BTreeSet::new();
+                found.retain(|_| groups.next().is_none_or(|group| taken.insert(group)));
                 (found.len() >= pick.count).then(|| found.into_iter().take(pick.count).collect())
             }
             // Craft takes at least the fewest materials its pick holds before X is announced.
@@ -1418,6 +1403,9 @@ impl Pick {
             | Kind::Behold(true) => crate::prohibit::may_exile(payer.state, *id),
             _ => true,
         });
+        if let Some(alike) = self.alike {
+            r5518_alike::keep_in_sets(payer.state, &mut found, self.count, alike);
+        }
         found
     }
 
