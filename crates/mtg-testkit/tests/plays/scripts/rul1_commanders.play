@@ -1,0 +1,201 @@
+=== Jaheira 1, 2: a Clue makes mana at once, a Soldier token only once it has been here since the turn began
+players 2
+bf 0 Jaheira, Friend of the Forest; Plains*4; Forest
+hand 0 Raise the Alarm; Confront the Unknown
+do
+cast Confront the Unknown > Jaheira, Friend of the Forest
+settle
+cast Raise the Alarm
+settle
+refuse mana Soldier for G
+mana Clue for G
+pool 0 G
+tapped Clue
+until 3.Main1
+mana Soldier for G
+pool 0 G
+=== Jaheira 6: a commander without its abilities is still the commander
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest
+bf 0 Forest*3; Plains*2
+bf 1 Humility; Swamp*3
+hand 1 Murder
+hand 0 Flawless Maneuver; Savannah Lions
+do
+cast cmd:Jaheira, Friend of the Forest
+settle
+cast Savannah Lions
+taps 0 4
+settle
+pass
+cast Murder > Jaheira, Friend of the Forest
+pass
+cast Flawless Maneuver
+taps 0 4
+settle
+count 0 Jaheira, Friend of the Forest 1
+=== Jaheira 6: a commander without abilities goes back to the command zone when it dies
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest
+bf 0 Forest*5
+bf 1 Humility; Swamp*3
+hand 1 Murder
+do
+cast cmd:Jaheira, Friend of the Forest
+settle
+pass
+cast Murder > Jaheira, Friend of the Forest
+settle
+y
+settle
+zone cmd 0 Jaheira, Friend of the Forest
+=== Jaheira 7: the tax of each of two commanders is its own
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Cloakwood Hermit
+bf 0 Forest*12; Swamp*3
+hand 0 Murder
+do
+cast cmd:Jaheira, Friend of the Forest
+settle
+cast Murder > Jaheira, Friend of the Forest
+settle
+y
+settle
+taps 0 6
+cast cmd:Cloakwood Hermit
+taps 0 9
+settle
+cast cmd:Jaheira, Friend of the Forest
+taps 0 14
+=== Jaheira 7: the combat damage of two commanders is not added up
+players 2
+commander
+life 1 60
+cmd 0 Rograkh, Son of Rohgahh; Tymna the Weaver
+bf 0 Swamp*3; Plains*3; Glorious Anthem*10
+do
+cast cmd:Rograkh, Son of Rohgahh
+settle
+cast cmd:Tymna the Weaver
+settle
+until Main2
+settle
+n
+settle
+until 3.Att
+attack Rograkh, Son of Rohgahh>1; Tymna the Weaver>1
+until EndC
+life 1 38
+alive 1
+until Main2
+settle
+n
+settle
+until 5.Att
+alive 1
+attack Tymna the Weaver>1
+until Dmg
+left 1
+=== Jaheira 8: Command Beacon takes the commander its player chooses
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Cloakwood Hermit
+bf 0 Command Beacon
+do
+act Command Beacon
+settle
+cards Cloakwood Hermit
+settle
+n
+zone hand 0 Cloakwood Hermit
+zone cmd 0 Jaheira, Friend of the Forest
+=== Jaheira 9: one of two commanders on the battlefield is control of a commander, a Background too
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Cloakwood Hermit
+bf 0 Forest*3
+hand 0 Flawless Maneuver
+do
+cannot Flawless Maneuver
+cast cmd:Cloakwood Hermit
+settle
+cast Flawless Maneuver
+taps 0 3
+stack 1
+=== Jaheira 11: a Background is no commander creature until something makes it one
+players 2
+commander
+cmd 0 Cloakwood Hermit; Jaheira, Friend of the Forest
+bf 0 Forest*3; Plains*4
+gy 0 -
+hand 0 Opalescence; Grizzly Bears
+do
+cast cmd:Cloakwood Hermit
+settle
+cast Opalescence
+settle
+is Cloakwood Hermit Creature
+pt Cloakwood Hermit 3/3
+until 5.Main1
+cast Grizzly Bears
+until End
+stack 0
+until 9.Main1
+=== Jaheira 11: a Background that became a creature has what commander creatures get
+players 2
+commander
+cmd 0 Raised by Giants; Jaheira, Friend of the Forest
+bf 0 Forest*6; Plains*4
+hand 0 Opalescence
+do
+cast cmd:Raised by Giants
+settle
+isnt Raised by Giants Giant
+cast Opalescence
+settle
+is Raised by Giants Creature
+is Raised by Giants Giant
+=== Lae'zel 4: without abilities it is still the commander
+players 2
+commander
+cmd 0 Lae'zel, Vlaakith's Champion
+bf 0 Plains*3
+bf 1 Humility
+hand 0 Flawless Maneuver
+do
+cast cmd:Lae'zel, Vlaakith's Champion
+settle
+pt Lae'zel, Vlaakith's Champion 1/1
+cast Flawless Maneuver
+taps 0 3
+=== Sword Coast Sailor 11: a commander creature that lost its abilities still gets those of the Background
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Raised by Giants
+bf 0 Forest*10
+do
+cast cmd:Raised by Giants
+settle
+cast cmd:Jaheira, Friend of the Forest
+settle
+pt Jaheira, Friend of the Forest 10/10
+is Jaheira, Friend of the Forest Giant
+
+=== Road of Return 8: of two commanders its player chooses one
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Cloakwood Hermit
+bf 0 Forest*2
+hand 0 Road of Return
+do
+cast Road of Return
+mode 1
+settle
+cards Cloakwood Hermit
+settle
+n
+zone hand 0 Cloakwood Hermit
+zone cmd 0 Jaheira, Friend of the Forest

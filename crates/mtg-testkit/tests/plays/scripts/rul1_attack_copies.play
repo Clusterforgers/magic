@@ -1,0 +1,194 @@
+=== Blade of Selves 1: two instances of myriad trigger apart
+players 3
+bf 0 Blade of Selves !a0.1; Broodbirth Viper
+do
+until Att
+attack Broodbirth Viper>1
+stack 2
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Broodbirth Viper 3
+=== Blade of Selves 3, 10: of the tokens of a legendary creature one stays, all of them entered
+players 4
+bf 0 Blade of Selves !a0.1; Brimaz, King of Oreskos; Soul Warden; Zulaport Cutthroat
+do
+until Att
+attack Brimaz, King of Oreskos>1
+order 0,1
+settle
+opt 0
+opt 0
+cards Brimaz, King of Oreskos~1
+settle
+opt 0
+settle
+count 0 Brimaz, King of Oreskos 1
+life 0 25
+life 1 18
+life 2 18
+=== Blade of Selves 5: with one opponent there is no token
+players 2
+bf 0 Blade of Selves !a0.1; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+ask priority 0
+count 0 Grizzly Bears 1
+=== Blade of Selves 6: a token may attack the planeswalker, chosen as it is made
+players 3
+bf 0 Blade of Selves !a0.1; Grizzly Bears
+bf 2 Jace Beleren !l5
+do
+until Att
+attack Grizzly Bears>1
+settle
+opt Jace
+settle
+attacking Grizzly Bears~2>Jace Beleren
+tapped Grizzly Bears~2
+=== Blade of Selves 8, 10: the tokens enter together, each one sees the others and its own trigger works
+players 4
+bf 0 Blade of Selves !a0.1; Wall of Omens; Soul Warden; High Alert
+lib 0 Forest*9
+do
+until Att
+attack Wall of Omens>1
+settle
+opt 0
+opt 0
+settle
+count 0 Wall of Omens 3
+size hand 0 2
+life 0 22
+
+=== Broodbirth Viper 8: the tokens enter tapped and attacking, are exiled at the end of combat
+players 4
+bf 0 Broodbirth Viper; Soul Warden
+lib 0 Forest*9
+do
+until Att
+attack Broodbirth Viper>1
+settle
+opt 0
+opt 0
+settle
+count 0 Broodbirth Viper 3
+life 0 22
+tapped Broodbirth Viper~2
+attacking Broodbirth Viper~2>2
+attacking Broodbirth Viper~3>3
+until Dmg
+settle
+n
+settle
+n
+settle
+n
+settle
+life 1 17
+life 2 17
+life 3 17
+until Main2
+count 0 Broodbirth Viper 1
+=== Impulsive Pilferer 2, 7: a token for each opponent still in the game, each must attack its own
+players 4
+bf 0 Mountain*4
+gy 0 Impulsive Pilferer
+do
+concede 3
+act gy:Impulsive Pilferer
+settle
+count 0 Impulsive Pilferer 2
+until Att
+refuse attack Impulsive Pilferer~1>1
+refuse attack Impulsive Pilferer~1>1; Impulsive Pilferer>1
+attack Impulsive Pilferer~1>1; Impulsive Pilferer>2
+until Main2
+life 1 19
+life 2 19
+=== Impulsive Pilferer 3: the tokens are as the card is printed
+players 2
+bf 0 Mountain*4; Swamp*3; Impulsive Pilferer !p3
+hand 0 Murder
+do
+cast Murder > Impulsive Pilferer
+settle
+act gy:Impulsive Pilferer
+settle
+pt Impulsive Pilferer 1/1
+is Impulsive Pilferer Haste
+until End
+settle
+count 0 Impulsive Pilferer 0
+count 0 Treasure 2
+=== Impulsive Pilferer 4: the card is exiled as a cost, before anyone may answer
+players 2
+bf 0 Mountain*4
+bf 1 Tormod's Crypt
+gy 0 Impulsive Pilferer
+do
+act gy:Impulsive Pilferer
+zone exile Impulsive Pilferer
+stack 1
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Impulsive Pilferer 1
+=== Impulsive Pilferer 1, 5: with a price on the attack the token may stay home
+players 2
+bf 0 Mountain*8
+bf 1 Propaganda
+gy 0 Impulsive Pilferer
+do
+act gy:Impulsive Pilferer
+settle
+until Att
+attack -
+untapped Impulsive Pilferer
+=== Impulsive Pilferer 1: a token that can't attack its player may attack another
+players 3
+bf 0 Mountain*4
+bf 1 Propaganda
+gy 0 Impulsive Pilferer
+do
+act gy:Impulsive Pilferer
+settle
+until Att
+attack Impulsive Pilferer~1>2; Impulsive Pilferer>2
+=== Impulsive Pilferer 6: a token under another's control is not sacrificed
+players 2
+bf 0 Mountain*8
+gy 0 Impulsive Pilferer
+hand 0 Harmless Offering
+do
+act gy:Impulsive Pilferer
+settle
+cast Harmless Offering > p1 | Impulsive Pilferer
+settle
+until 2.Main1
+count 1 Impulsive Pilferer 1
+
+=== Blade of Selves 2: the copies of an animated land enter, attack nobody and are exiled
+players 3
+bf 0 Blade of Selves; Mutavault; Wastes*6
+do
+act Mutavault#0
+settle
+act Blade of Selves > Mutavault
+settle
+until Att
+attack Mutavault>1
+settle
+opt 0
+settle
+count 0 Mutavault 2
+until Main2
+settle
+count 0 Mutavault 1
+life 1 18
+life 2 20
+

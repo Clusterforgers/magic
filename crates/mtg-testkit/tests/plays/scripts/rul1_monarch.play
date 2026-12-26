@@ -1,0 +1,120 @@
+=== Court of Grace 1: no monarch at the start, then one, the older one no longer
+players 2
+bf 0 Plains*4
+bf 1 Plains*4
+hand 0 Court of Grace
+hand 1 Palace Jailer
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Court of Grace
+settle
+until 2.Upkeep
+size hand 0 1
+until 2.Main1
+cast Palace Jailer
+settle
+settle
+until 3.Upkeep
+settle
+count 0 Spirit 1
+count 0 Angel 0
+size hand 1 2
+=== Court of Grace 1: the monarch gets an Angel instead of the Spirit
+players 2
+bf 0 Plains*4
+hand 0 Court of Grace
+do
+cast Court of Grace
+settle
+until 3.Upkeep
+settle
+count 0 Angel 1
+count 0 Spirit 0
+=== Court of Grace 2: combat damage to the monarch hands the title on, other damage does not
+players 2
+bf 0 Plains*4
+bf 1 Memnite; Mountain
+hand 0 Court of Grace
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Court of Grace
+settle
+until 2.Main1
+size hand 0 1
+cast Shock > p0
+settle
+until Att
+attack Memnite>0
+until Blk
+until EndC
+settle
+until 3.Upkeep
+size hand 1 2
+settle
+count 0 Spirit 1
+=== Court of Grace 3: the player draws though another became the monarch in response
+players 2
+bf 0 Plains*4
+bf 1 Island; Plains*4; Leyline of Anticipation
+hand 0 Court of Grace
+hand 1 Palace Jailer
+lib 0 Forest*9
+do
+cast Court of Grace
+settle
+until End
+pass
+cast Palace Jailer
+settle
+settle
+size hand 0 1
+until 3.Upkeep
+settle
+count 0 Spirit 1
+=== Court of Grace 4: the monarch leaves in another's turn, that player is the monarch
+players 3
+bf 0 Plains*4
+hand 0 Court of Grace
+lib 1 Forest*9
+do
+cast Court of Grace
+settle
+until 2.Main1
+size hand 1 1
+concede 0
+until 3.Upkeep
+size hand 1 2
+=== Court of Grace 4: the monarch leaves in the own turn, the next player is the monarch
+players 3
+bf 0 Plains*4
+hand 0 Court of Grace
+lib 1 Forest*9
+do
+cast Court of Grace
+settle
+concede 0
+until 2.Main1
+size hand 1 1
+until 3.Upkeep
+size hand 1 2
+=== Court of Grace 5: the monarch dies of the combat damage, the attacker's controller is the monarch by the turn
+players 3
+at 5 0 Main1
+life 1 1
+bf 0 Memnite; Plains*4
+bf 1 Plains*4
+lib 0 Forest*9
+hand 1 Court of Grace
+do
+until 6.Main1
+cast Court of Grace
+settle
+until 8.Att
+attack Memnite>1
+until 8.EndC
+left 1
+until 9.Upkeep
+size hand 0 2

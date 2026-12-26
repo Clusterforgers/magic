@@ -1,0 +1,160 @@
+=== Coruscation Mage 2: offspring is paid once however much mana there is
+players 2
+bf 0 Mountain*8
+hand 0 Coruscation Mage
+do
+cast Coruscation Mage
+costs 0
+taps 0 4
+settle
+count 0 Coruscation Mage 2
+
+=== Coruscation Mage 3: countered there is no token
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Coruscation Mage
+hand 1 Counterspell
+do
+cast Coruscation Mage
+costs 0
+pass
+cast Counterspell > stack:Coruscation Mage
+settle
+count 0 Coruscation Mage 0
+
+=== Coruscation Mage 4: the creature dies in response, the token comes all the same
+players 2
+bf 0 Mountain*4
+bf 1 Mountain
+hand 0 Coruscation Mage
+hand 1 Shock
+do
+cast Coruscation Mage
+costs 0
+resolve
+stack 1
+pass
+cast Shock > Coruscation Mage
+settle
+count 0 Coruscation Mage 1
+pt Coruscation Mage 1/1
+zone gy 0 Coruscation Mage
+
+=== Coruscation Mage 5: the token has neither the counter nor the pump of the creature
+players 2
+bf 0 Mountain*4; Forest*6
+hand 0 Coruscation Mage; Battlegrowth; Giant Growth
+do
+cast Coruscation Mage
+costs 0
+resolve
+cast Battlegrowth > Coruscation Mage
+resolve
+resolve
+cast Giant Growth > Coruscation Mage
+resolve
+resolve
+pt Coruscation Mage 6/6
+settle
+count 0 Coruscation Mage 2
+pt Coruscation Mage~2 1/1
+on Coruscation Mage~2 +1/+1 0
+
+=== Coruscation Mage 6: the creature copies another, the token is a 1/1 of that one
+players 2
+bf 0 Mountain*4; Breeding Pool*6
+bf 1 Air Elemental
+hand 0 Coruscation Mage; Cytoshape
+do
+cast Coruscation Mage
+costs 0
+resolve
+cast Cytoshape
+target Coruscation Mage
+resolve
+resolve
+cards Air Elemental
+settle
+count 0 Air Elemental 2
+pt Air Elemental~3 1/1
+
+=== Coruscation Mage 8: the token of an enters ability triggers it
+players 2
+bf 0 Plains*8
+hand 0 Intrepid Rabbit
+do
+cast Intrepid Rabbit
+costs 0
+resolve
+order
+settle
+target Intrepid Rabbit
+settle
+target Intrepid Rabbit~2
+settle
+pt Intrepid Rabbit~1 4/3
+pt Intrepid Rabbit~2 2/2
+
+=== Coruscation Mage 9: the token is not cast
+players 2
+bf 0 Mountain*4; Beast Whisperer
+hand 0 Coruscation Mage
+lib 0 Forest*5
+do
+cast Coruscation Mage
+costs 0
+settle
+count 0 Coruscation Mage 2
+size hand 0 1
+
+=== Coruscation Mage 10: without its abilities as it enters there is no token though it was paid
+players 2
+bf 0 Mountain*4; Humility
+hand 0 Coruscation Mage
+do
+cast Coruscation Mage
+costs 0
+settle
+count 0 Coruscation Mage 1
+
+=== Helm of the Host 1: the copy of a token is that token as it was made
+players 2
+bf 0 Helm of the Host; Plains*2; Wastes*5; Glorious Anthem
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Helm of the Host > Soldier
+settle
+until Att
+count 0 Soldier 3
+pt Soldier~3 2/2
+
+=== Helm of the Host 3: the token has no counters and is not legendary
+players 2
+bf 0 Helm of the Host !a0.1; Isamaru, Hound of Konda; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 3/3
+until Att
+count 0 Isamaru, Hound of Konda 2
+pt Isamaru, Hound of Konda~2 2/2
+
+=== Galadhrim Brigade 6: the tokens of squad are copies of what the creature became
+players 2
+bf 0 Forest*7; Breeding Pool*4
+bf 1 Air Elemental
+hand 0 Galadhrim Brigade; Cytoshape
+do
+cast Galadhrim Brigade
+num 2
+resolve
+cast Cytoshape
+target Galadhrim Brigade
+resolve
+cards Air Elemental
+settle
+count 0 Air Elemental 3

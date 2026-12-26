@@ -1,0 +1,191 @@
+=== Gyre Sage 1: a creature no greater in either does not trigger evolve
+players 2
+bf 0 Gyre Sage
+hand 0 Memnite
+do
+cast Memnite
+resolve
+stack 0
+on Gyre Sage +1/+1 0
+
+=== Gyre Sage 2: greater in toughness at first, in power later, evolve still counts
+players 2
+bf 0 Gyre Sage; Plains*2; Swamp*4
+hand 0 Wall of Omens; Maggot Therapy
+do
+cast Wall of Omens
+resolve
+order
+resolve
+cast Maggot Therapy > Wall of Omens
+resolve
+pt Wall of Omens 2/2
+settle
+on Gyre Sage +1/+1 1
+
+=== Gyre Sage 3: no longer greater as it resolves, no counter
+players 2
+bf 0 Gyre Sage; Forest*2; Mountain
+bf 1 Swamp
+hand 0 Grizzly Bears
+hand 1 Disfigure
+do
+cast Grizzly Bears
+resolve
+stack 1
+pass
+cast Disfigure > Grizzly Bears
+settle
+on Gyre Sage +1/+1 0
+
+=== Gyre Sage 3: gone, the creature counts as it last was
+players 2
+bf 0 Gyre Sage; Forest*2
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast Grizzly Bears
+resolve
+stack 1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+on Gyre Sage +1/+1 1
+
+=== Gyre Sage 4: power is compared to power, toughness to toughness
+players 2
+bf 0 Gyre Sage !p2; Ornithopter
+hand 0 Ornithopter; Memnite
+do
+pt Gyre Sage 3/4
+cast Ornithopter
+resolve
+stack 0
+
+=== Gyre Sage 5: the counters a creature enters with count
+players 2
+bf 0 Gyre Sage; Forest*3
+hand 0 Endless One
+do
+cast Endless One
+num 3
+resolve
+stack 1
+settle
+on Gyre Sage +1/+1 1
+
+=== Gyre Sage 6: of two creatures at once the second finds the Sage grown
+players 2
+bf 0 Gyre Sage; Forest*5
+hand 0 Bestial Menace
+do
+cast Bestial Menace
+resolve
+stack 2
+resolve
+stack 1
+settle
+on Gyre Sage +1/+1 1
+
+=== Gyre Sage 7: the mana ability can't be answered
+players 2
+bf 0 Gyre Sage !p2; Mountain
+hand 0 Grizzly Bears
+do
+mana Gyre Sage
+stack 0
+pool 0 GG
+cast Grizzly Bears
+taps 0 0
+
+=== Relic Seeker 3: gone before renown resolves nothing becomes renowned
+players 2
+bf 0 Relic Seeker
+bf 1 Mountain
+hand 1 Shock
+lib 0 Bonesplitter*5
+do
+until Att
+attack Relic Seeker>1
+until Dmg
+stack 1
+pass
+cast Shock > Relic Seeker
+settle
+size hand 0 0
+
+=== Hidden Gibbons 1: the spell finds a creature as it resolves
+players 2
+bf 0 Hidden Gibbons
+bf 1 Mountain
+hand 1 Shock
+do
+until 2.Main1
+cast Shock > p0
+stack 2
+resolve
+is Hidden Gibbons Creature
+pt Hidden Gibbons 4/4
+stack 1
+
+=== Hidden Gibbons 2: here since the last turn it attacks at once, new it does not
+players 2
+bf 0 Hidden Gibbons; Forest
+bf 1 Mountain
+hand 0 Hidden Gibbons
+hand 1 Shock
+do
+cast Hidden Gibbons
+settle
+pass
+cast Shock > p0
+settle
+is Hidden Gibbons~1 Creature
+is Hidden Gibbons~2 Creature
+until Att
+attack Hidden Gibbons>1
+
+=== Pride Sovereign 1: the damage becomes lethal as another Cat goes
+players 2
+bf 0 Pride Sovereign; Savannah Lions; Mountain*2
+hand 0 Shock; Shock
+do
+pt Pride Sovereign 3/3
+cast Shock > Pride Sovereign
+settle
+count 0 Pride Sovereign 1
+cast Shock > Savannah Lions
+settle
+count 0 Pride Sovereign 0
+
+=== Pride Sovereign 2: exerted twice it stays tapped in one untap step alone
+players 2
+bf 0 Pride Sovereign; Plains*2; Aphetto Alchemist
+do
+act Pride Sovereign
+settle
+act Aphetto Alchemist > Pride Sovereign
+settle
+act Pride Sovereign
+settle
+count 0 Cat 4
+until 3.Main1
+tapped Pride Sovereign
+until 5.Main1
+untapped Pride Sovereign
+
+=== Pride Sovereign 3: a creature another spell keeps tapped is not exerted
+players 2
+bf 0 Trueheart Twins; Memnite
+bf 1 Island*4
+hand 1 Decision Paralysis
+do
+pass
+cast Decision Paralysis > Trueheart Twins; Memnite
+settle
+stack 0
+pt Memnite 1/1
+until 3.Main1
+tapped Trueheart Twins

@@ -1,0 +1,86 @@
+=== Meathook Massacre II 1: a card that left the graveyard does not come back, paid or not
+players 2
+bf 0 Meathook Massacre II; Grizzly Bears; Swamp*3; Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+resolve
+stack 1
+act Tormod's Crypt > p0
+resolve
+settle
+y
+settle
+count 0 Grizzly Bears 0
+zone exile Grizzly Bears; Murder; Tormod's Crypt
+=== Meathook Massacre II 4, 5: with a finality counter it goes to the hand as ever, and dies into exile even without abilities
+players 2
+bf 0 Grizzly Bears !kfinality=1; Runeclaw Bear !kfinality=2; Humility; Island*2; Swamp*3
+hand 0 Boomerang; Murder
+do
+cast Boomerang > Grizzly Bears
+settle
+zone hand 0 Grizzly Bears; Murder
+cast Murder > Runeclaw Bear
+settle
+zone exile Runeclaw Bear
+=== Meathook Massacre II 1: mine come back for 3 life, with the counter they are exiled the second time
+players 2
+bf 0 Meathook Massacre II; Grizzly Bears; Swamp*6
+hand 0 Murder; Murder
+do
+cast Murder > Grizzly Bears
+settle
+y
+settle
+life 0 17
+on Grizzly Bears finality 1
+cast Murder > Grizzly Bears
+settle
+zone exile Grizzly Bears
+=== Starfield of Nyx 2: an Aura returned may go to a creature with hexproof
+players 2
+at 4 1 Main1
+bf 0 Starfield of Nyx
+bf 1 Slippery Bogle
+gy 0 Pacifism
+do
+until 5.Upkeep
+target gy:Pacifism
+settle
+y
+count 0 Pacifism 1
+size gy 0 0
+=== Loyal Retainers 1: before the attack of the first combat alone
+players 2
+bf 0 Loyal Retainers; Aurelia, the Warleader; Memnite
+gy 0 Brimaz, King of Oreskos
+do
+can Loyal Retainers
+until Begin
+can Loyal Retainers
+until Att
+attack Aurelia, the Warleader>1
+cannot Loyal Retainers
+settle
+until Main2
+cannot Loyal Retainers
+=== Loyal Retainers 1: not in the second beginning of combat
+players 2
+bf 0 Loyal Retainers; Aurelia, the Warleader; Memnite
+gy 0 Brimaz, King of Oreskos
+do
+until Att
+attack Aurelia, the Warleader>1
+settle
+until EndC
+until Begin
+cannot Loyal Retainers
+=== Loyal Retainers 1: not in the turn of another
+players 2
+bf 0 Loyal Retainers
+gy 0 Brimaz, King of Oreskos
+do
+until 2.Upkeep
+pass
+cannot Loyal Retainers

@@ -1,0 +1,36 @@
+=== Doc Aurlock 1, 2: two generic less from the graveyard, the mana value stays, colored mana is paid
+players 2
+bf 0 Doc Aurlock, Grizzled Genius; Mountain*4
+gy 0 Faithless Looting
+lib 0 Forest*5
+do
+cast gy:Faithless Looting
+taps 0 1
+mv stack:Faithless Looting 1
+=== Doc Aurlock 2, 3, 5: plotting for the colored part, then cast for nothing on a later turn alone
+players 2
+bf 0 Doc Aurlock, Grizzled Genius; Mountain*3
+hand 0 Highway Robbery; Longhorn Sharpshooter; Shock
+lib 0 Forest*5
+do
+cast Shock > p1
+refuse plot Highway Robbery
+settle
+plot Highway Robbery
+taps 0 2
+stack 0
+cannot exile:Highway Robbery
+until 2.Main1
+pass
+cannot exile:Highway Robbery
+until 3.Main1
+cast exile:Highway Robbery
+taps 0 0
+mv stack:Highway Robbery 2
+=== Doc Aurlock 2: from the hand nothing is less
+players 2
+bf 0 Doc Aurlock, Grizzled Genius; Mountain*3
+hand 0 Longhorn Sharpshooter
+do
+cast Longhorn Sharpshooter
+taps 0 3

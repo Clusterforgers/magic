@@ -895,13 +895,7 @@ fn face_options(
 ) -> Vec<FaceOption> {
     let mut found = Vec::new();
     let hand = state.zone(Zone::Hand(player));
-    // A permission to play a card lets its land face be played from where it lies (CR 712.8a).
-    let elsewhere: Vec<ObjectId> = if may_play_land {
-        ways::land_faces_elsewhere(state, player)
-    } else {
-        Vec::new()
-    };
-    for &card in hand.iter().chain(&elsewhere).chain(castable) {
+    for &card in hand.iter().chain(castable) {
         if !faces::is_multi_face(state, card) || found.iter().any(|o: &FaceOption| o.card == card) {
             continue;
         }
@@ -916,10 +910,7 @@ fn face_options(
                 prepared: false,
             }
         };
-        if may_play_land
-            && (hand.contains(&card) || elsewhere.contains(&card))
-            && land_card_open(state, player, card)
-        {
+        if may_play_land && hand.contains(&card) && land_card_open(state, player, card) {
             found.extend(
                 faces::land_faces(state, card)
                     .into_iter()
@@ -933,6 +924,23 @@ fn face_options(
                     .map(|face| listed(face, false)),
             );
         }
+    }
+    // A permission to play a card lets its land face be played from where it lies (CR 712.8a).
+    if may_play_land {
+        let open = ways::land_faces_elsewhere(state, player)
+            .into_iter()
+            .filter(|(card, _)| land_card_open(state, player, *card));
+        found.extend(open.map(|(card, face)| {
+            let (name, _) = faces::describe(state, card, face);
+            FaceOption {
+                card,
+                face: face.unwrap_or(0),
+                name,
+                cost: None,
+                land: true,
+                prepared: false,
+            }
+        }));
     }
     found
 }

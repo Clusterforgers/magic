@@ -1,0 +1,66 @@
+=== Sanctum Lurker 3: a planeswalker with no loyalty stays and may be activated for more
+players 2
+bf 0 Sanctum Lurker; Jace Beleren !l1; Forest
+bf 1 Mountain
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Jace Beleren#1 > p0
+settle
+count 0 Jace Beleren 1
+on Jace Beleren loyalty 0
+until 3.Main1
+refuse act Jace Beleren#1 > p0
+act Jace Beleren#0
+settle
+on Jace Beleren loyalty 2
+=== Sanctum Lurker 3: once the Lurker is gone the planeswalker goes
+players 2
+bf 0 Sanctum Lurker; Jace Beleren !l1; Swamp*3
+hand 0 Murder
+lib 0 Forest*9
+do
+act Jace Beleren#1 > p0
+settle
+cast Murder > Sanctum Lurker
+settle
+count 0 Jace Beleren 0
+zone gy 0 Jace Beleren; Murder; Sanctum Lurker
+=== Sanctum Lurker 1: a Jace card is no Jace token, a new token is made
+players 2
+bf 0 Jace Beleren !l3; Swamp*3
+hand 0 Sanctum Lurker
+do
+cast Sanctum Lurker
+settle
+on Jace Beleren loyalty 3
+count 0 Jace 1
+on Jace loyalty 1
+=== No Admittance 2: with the target gone no Jace is empowered
+players 2
+bf 0 Mountain*2
+bf 1 Viscera Seer; Grizzly Bears
+lib 1 Forest*5
+hand 0 No Admittance
+do
+cast No Admittance > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+settle
+count 0 Jace 0
+=== Sanctum Lurker 4: the Jace token that is there gets the counters
+players 2
+bf 0 Swamp*3; Mountain*2
+hand 0 Sanctum Lurker; No Admittance
+do
+cast Sanctum Lurker
+settle
+count 0 Jace 1
+cast No Admittance > p1
+settle
+count 0 Jace 1
+on Jace loyalty 2

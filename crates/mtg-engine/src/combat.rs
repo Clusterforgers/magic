@@ -661,9 +661,17 @@ pub(crate) fn attack_options(state: &GameState, player: PlayerId) -> AttackOptio
                 return None;
             }
             let paired = paired_defenders(state, object, &allowed);
-            let defenders = (!paired.is_empty())
+            let asked = (!paired.is_empty())
                 .then_some(paired)
-                .or_else(|| goaded_defenders(state, object, &allowed))
+                .or_else(|| goaded_defenders(state, object, &allowed));
+            // A requirement never makes a player pay (CR 508.1d): while each defender it asks for costs something, the
+            // creature may attack any other as well.
+            let defenders = asked
+                .filter(|asked| {
+                    asked
+                        .iter()
+                        .any(|target| attack_tax::is_free(state, object, *target))
+                })
                 .unwrap_or(allowed);
             Some(AttackerOption {
                 exert: crate::w11a_exert::w11a_may_exert(state, object),
@@ -717,7 +725,9 @@ pub(crate) fn attack_options(state: &GameState, player: PlayerId) -> AttackOptio
                 && !crate::r286_joins::r286_bound(&options.joins, option.object)
                 && (must_attack(state, option.object)
                     || !goaded_by(state, option.object).is_empty()
-                    || !paired_defenders(state, option.object, &defenders).is_empty())
+                    || paired_defenders(state, option.object, &defenders)
+                        .into_iter()
+                        .any(|target| attack_tax::is_free(state, option.object, target)))
         })
         .map(|option| option.object)
         .collect();

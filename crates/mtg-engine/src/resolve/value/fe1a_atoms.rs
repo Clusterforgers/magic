@@ -182,12 +182,12 @@ impl Scope<'_> {
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
-                crate::announce::kicked(card.card(), paid, card.choices())
+                crate::announce::kicked(card.cast_card(), paid, card.choices())
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
-                payments(card.card(), paid, OptionalKind::Additional)
-                    + payments(card.card(), paid, OptionalKind::Gift)
+                payments(card.cast_card(), paid, OptionalKind::Additional)
+                    + payments(card.cast_card(), paid, OptionalKind::Gift)
                     > 0
             }),
             Pred::GreatestAmong { stat, group } => self.fe1a_greatest(*stat, group, seen, false)?,

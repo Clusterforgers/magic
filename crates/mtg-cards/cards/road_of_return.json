@@ -39,13 +39,14 @@
                     {
                       "effects": [
                         {
-                          "Move": {
-                            "what": {
+                          "Choose": {
+                            "from": {
                               "Each": ["Commander", { "OwnedBy": "You" }, { "In": "Command" }]
                             },
-                            "to": "Hand"
+                            "as": "picked"
                           }
-                        }
+                        },
+                        { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
                       ]
                     }
                   ]

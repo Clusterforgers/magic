@@ -47,7 +47,13 @@ pub(crate) fn played(
     let Some(card) = state.object(land) else {
         return Vec::new();
     };
-    let riders = crate::rules::r401_cast_riders(state, player, land, card.zone(), None);
+    let riders = crate::rules::r401_cast_riders(
+        state,
+        player,
+        land,
+        card.zone(),
+        crate::rules::PlayedAs::Spell(None),
+    );
     given(state, card.reference(), player, &riders, before)
 }
 

@@ -1,0 +1,154 @@
+=== Clever Concealment 1: convoke helps to pay an alternative cost
+players 2
+bf 0 Fist of Suns; Savannah Lions; Merfolk Looter; Typhoid Rats; Goblin Piker; Grizzly Bears
+hand 0 Clever Concealment
+do
+cast Clever Concealment
+target Fist of Suns
+settle
+count 0 Fist of Suns 0
+count 0 Grizzly Bears 1
+=== Stoke the Flames 1: convoke pays the five colors of Fist of Suns
+players 2
+bf 0 Fist of Suns; Savannah Lions; Merfolk Looter; Typhoid Rats; Goblin Piker; Grizzly Bears
+hand 0 Stoke the Flames
+do
+cast Stoke the Flames
+target p1
+tapped Grizzly Bears
+tapped Typhoid Rats
+settle
+life 1 16
+=== Clever Concealment 2: a creature of two colors pays for white
+players 2
+bf 0 Boros Swiftblade; Boros Swiftblade; Grizzly Bears; Grizzly Bears
+hand 0 Clever Concealment
+do
+cast Clever Concealment > -
+stack 1
+tapped Boros Swiftblade~1
+tapped Boros Swiftblade~2
+=== Clever Concealment 2: a creature of two colors pays for the color of its choice, no other
+players 2
+bf 0 Boros Swiftblade; Grizzly Bears; Grizzly Bears; Grizzly Bears
+hand 0 Clever Concealment
+do
+cannot Clever Concealment
+=== Clever Concealment 5: Thalia's increase can be convoked, the mana value stays 4
+players 2
+bf 0 Boros Swiftblade; Savannah Lions; Grizzly Bears; Grizzly Bears; Grizzly Bears
+bf 1 Thalia, Guardian of Thraben
+hand 0 Clever Concealment
+do
+cast Clever Concealment > -
+mv stack:Clever Concealment 4
+tapped Grizzly Bears~1
+tapped Grizzly Bears~2
+tapped Grizzly Bears~3
+=== Clever Concealment 8: control for as long as Mind Flayer is controlled ends as it phases out
+players 2
+bf 0 Island*7
+bf 1 Grizzly Bears
+hand 0 Mind Flayer; Reality Ripple
+do
+cast Mind Flayer
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Reality Ripple > Mind Flayer
+settle
+count 0 Mind Flayer 0
+count 1 Grizzly Bears 1
+until 3.Main1
+count 0 Mind Flayer 1
+count 1 Grizzly Bears 1
+=== Clever Concealment 9, 13: Aura, Equipment and counters come back with the creature, untapped and ready to attack
+players 2
+bf 0 Plains*4; Grizzly Bears !t !p2 !s; Rancor !a0.4; Bonesplitter !a0.4
+hand 0 Clever Concealment
+do
+cast Clever Concealment > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 0 Rancor 0
+count 0 Bonesplitter 0
+until 3.Main1
+attached Rancor to Grizzly Bears
+attached Bonesplitter to Grizzly Bears
+pt Grizzly Bears 8/4
+untapped Grizzly Bears
+until Att
+attack Grizzly Bears>1
+=== Clever Concealment 13: a creature that phased in may pay a tap cost
+players 2
+bf 0 Plains*4; Merfolk Looter !s
+hand 0 Clever Concealment
+do
+cast Clever Concealment > Merfolk Looter
+settle
+until 3.Upkeep
+act Merfolk Looter
+stack 1
+=== Clever Concealment 10: a phased out permanent has no effect, no trigger and is no target
+players 2
+bf 0 Plains*4; Glorious Anthem; Grizzly Bears; Soul Warden
+bf 1 Mountain
+hand 0 Clever Concealment; Memnite
+hand 1 Shock
+do
+cast Clever Concealment > Glorious Anthem; Soul Warden
+settle
+pt Grizzly Bears 2/2
+cast Memnite
+settle
+life 0 20
+pass
+refuse cast Shock > Soul Warden
+=== Clever Concealment 11: phasing is no leaving and no entering
+players 2
+bf 0 Plains*4; Wall of Omens; Fiend Hunter; Soul Warden
+hand 0 Clever Concealment
+lib 0 Forest*9
+do
+cast Clever Concealment > Wall of Omens; Fiend Hunter
+settle
+stack 0
+life 0 20
+size hand 0 0
+until 3.Upkeep
+stack 0
+life 0 20
+count 0 Wall of Omens 1
+size hand 0 0
+=== Clever Concealment 12: the type chosen is remembered as it phases in
+players 2
+bf 0 Plains*4; Wastes*3; Grizzly Bears
+hand 0 Clever Concealment; Adaptive Automaton
+do
+cast Adaptive Automaton
+settle
+opt Label("Bear")
+settle
+pt Grizzly Bears 3/3
+cast Clever Concealment > Adaptive Automaton
+settle
+pt Grizzly Bears 2/2
+until 3.Main1
+pt Grizzly Bears 3/3
+is Adaptive Automaton Bear
+
+=== Sower of Temptation 8: control for as long as it is on the battlefield ends as it phases out
+players 2
+bf 0 Island*6
+bf 1 Grizzly Bears
+hand 0 Sower of Temptation; Reality Ripple
+do
+cast Sower of Temptation
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Reality Ripple > Sower of Temptation
+settle
+count 1 Grizzly Bears 1

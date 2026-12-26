@@ -1,0 +1,29 @@
+=== Barren Moor 1: cycling is an activated ability that Stifle counters
+players 2
+bf 0 Swamp
+bf 1 Island*3
+hand 0 Barren Moor
+hand 1 Stifle; Counterspell
+lib 0 Forest*5
+do
+act hand:Barren Moor
+stack 1
+pass
+refuse cast Counterspell
+cast Stifle > stack:ability of Barren Moor
+settle
+size hand 0 0
+zone gy 0 Barren Moor
+=== Krosan Tusker 1: an effect against activated abilities of creatures' cards does not see a spell in cycling
+players 2
+bf 0 Forest*3; Young Pyromancer
+bf 1 Drannith Magistrate; Lavinia, Azorius Renegade
+hand 0 Krosan Tusker
+lib 0 Forest*5
+do
+act hand:Krosan Tusker
+settle
+n
+settle
+size hand 0 1
+count 0 Elemental 0

@@ -31,22 +31,20 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     };
-    // A permanent it names on the battlefield, else a player it names who is still in the game ("attached to target
-    // opponent").
-    let host = match cx
+    // The permanents it names on the battlefield, each of which gets its own token (both cards of a melded permanent
+    // returned at once), else a player it names who is still in the game ("attached to target opponent").
+    let mut hosts: Vec<Option<Host>> = cx
         .scope
         .live_objects(to)?
         .into_iter()
-        .find(|object| object.zone() == Zone::Battlefield)
-    {
-        Some(object) => Some(Host::Object(object.id())),
-        None => cx
-            .scope
-            .players(to)?
-            .into_iter()
-            .find(|player| state.is_alive(*player))
-            .map(Host::Player),
-    };
+        .filter(|object| object.zone() == Zone::Battlefield)
+        .map(|object| Some(Host::Object(object.id())))
+        .collect();
+    if hosts.is_empty() {
+        let player = cx.scope.players(to)?;
+        let player = player.into_iter().find(|player| state.is_alive(*player));
+        hosts.push(player.map(Host::Player));
+    }
     let controller = cx
         .scope
         .players(who)?
@@ -57,26 +55,28 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let mut events = Vec::new();
     let mut next = first;
-    for made in made_from(cx, token)? {
-        let object = ObjectId(next);
-        let token = made.token(object, controller);
-        let is_aura = token.shown().subtypes.iter().any(|kind| kind.0 == "Aura");
-        let created = Event::TokenCreated(token);
-        // The token is judged as it would stand on the battlefield: its enchant ability and the host's protection.
-        let mut judged = state.clone();
-        let legal = crate::fold::apply_event(&mut judged, &created).is_ok()
-            && match host {
-                Some(Host::Object(on)) => crate::attach::legal_host(&judged, object, on),
-                Some(Host::Player(player)) => {
-                    crate::attach::legal_player_host(&judged, object, player)
-                }
-                None => false,
-            };
-        // An Equipment that can't be attached enters unattached (CR 301.5); an Aura is not created (CR 303.4i).
-        if legal || !is_aura {
-            events.push(created);
-            events.extend(host.filter(|_| legal).map(|host| host.attach(object)));
-            next += 1;
+    for host in hosts {
+        for made in made_from(cx, token)? {
+            let object = ObjectId(next);
+            let token = made.token(object, controller);
+            let is_aura = token.shown().subtypes.iter().any(|kind| kind.0 == "Aura");
+            let created = Event::TokenCreated(token);
+            // The token is judged as it would stand on the battlefield: its enchant ability and the host's protection.
+            let mut judged = state.clone();
+            let legal = crate::fold::apply_event(&mut judged, &created).is_ok()
+                && match host {
+                    Some(Host::Object(on)) => crate::attach::legal_host(&judged, object, on),
+                    Some(Host::Player(player)) => {
+                        crate::attach::legal_player_host(&judged, object, player)
+                    }
+                    None => false,
+                };
+            // An Equipment that can't be attached enters unattached (CR 301.5); an Aura is not created (CR 303.4i).
+            if legal || !is_aura {
+                events.push(created);
+                events.extend(host.filter(|_| legal).map(|host| host.attach(object)));
+                next += 1;
+            }
         }
     }
     let made = next - first;
@@ -87,7 +87,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 mod tests {
     //! Goal: an Aura token enters attached to the named permanent of any player at two to four seats, under the player
     //! the effect names; a host that is gone, one the token's enchant ability does not allow and one with protection
-    //! from it get no token at all (CR 303.4i).
+    //! from it get no token at all (CR 303.4i); each of several permanents named gets its own token.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -132,15 +132,18 @@ mod tests {
     /// The events of creating the role, for `who`, attached to the permanent named `host` (bound as "h"; none when
     /// empty).
     fn created(game: &GameState, who: &str, host: &str) -> Vec<Event> {
+        let hosts = Some(host).filter(|host| !host.is_empty());
+        created_on(game, who, hosts.as_slice())
+    }
+
+    /// As [`created`], with every permanent in `hosts` bound.
+    fn created_on(game: &GameState, who: &str, hosts: &[&str]) -> Vec<Event> {
         let source = game.object(id(game, "Bear0")).unwrap();
         let mut resolving = Resolving::begin(source.id());
-        let named = if host.is_empty() {
-            Vec::new()
-        } else {
-            vec![Target::Object(
-                game.object(id(game, host)).unwrap().reference(),
-            )]
-        };
+        let named = hosts
+            .iter()
+            .map(|host| Target::Object(game.object(id(game, host)).unwrap().reference()))
+            .collect();
         resolving.bindings.insert("h".into(), named);
         let cx = Cx {
             scope: Scope {
@@ -176,6 +179,31 @@ mod tests {
             crate::fold::apply_event(&mut folded, event).unwrap();
         }
         assert_eq!(folded.host_of(token.object), Some(id(&game, host)));
+    }
+
+    #[rstest]
+    #[case::one(&["Bear0"], 1)]
+    #[case::two(&["Bear0", "Bear1"], 2)]
+    #[case::one_of_two_is_legal(&["Bear0", "Land"], 1)]
+    #[case::none_is_legal(&["Land", "Warded"], 0)]
+    fn each_permanent_named_gets_its_own_token(#[case] hosts: &[&str], #[case] made: usize) {
+        let game = game(2);
+        let events = created_on(&game, r#""You""#, hosts);
+        let mut folded = game.clone();
+        for event in &events {
+            crate::fold::apply_event(&mut folded, event).unwrap();
+        }
+        let tokens: Vec<ObjectId> = events
+            .iter()
+            .filter_map(|event| match event {
+                Event::TokenCreated(token) => Some(token.object),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(tokens.len(), made);
+        for (token, host) in tokens.iter().zip(hosts) {
+            assert_eq!(folded.host_of(*token), Some(id(&game, host)));
+        }
     }
 
     #[rstest]

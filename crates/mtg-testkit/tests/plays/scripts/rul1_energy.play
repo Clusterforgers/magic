@@ -1,0 +1,100 @@
+=== Guide of Souls 1, 6, 8: the target comes with the second trigger, three of six energy are paid once
+players 2
+bf 0 Guide of Souls; Grizzly Bears; Island*6
+bf 1 Mountain
+hand 0 Aethertide Whale
+hand 1 Shock
+do
+cast Aethertide Whale
+settle
+counters 0 energy 7
+until 3.Att
+attack Grizzly Bears>1
+stack 1
+resolve
+y
+target Grizzly Bears
+counters 0 energy 4
+stack 1
+pass
+cast Shock > Grizzly Bears
+settle
+counters 0 energy 4
+count 0 Grizzly Bears 0
+stack 0
+=== Guide of Souls 6: with two energy the three can't be paid
+players 2
+bf 0 Guide of Souls; Grizzly Bears
+hand 0 Memnite; Memnite
+do
+cast Memnite
+settle
+cast Memnite
+settle
+counters 0 energy 2
+until Att
+attack Grizzly Bears>1
+settle
+refuse y
+n
+stack 0
+counters 0 energy 2
+=== Guide of Souls 4, 7: energy stays with the player when the Guide is gone and the turns go by
+players 2
+bf 0 Guide of Souls; Swamp*3
+hand 0 Memnite; Murder
+do
+cast Memnite
+settle
+cast Murder > Guide of Souls
+settle
+counters 0 energy 1
+until 5.Main1
+counters 0 energy 1
+pool 0 -
+=== Guide of Souls 6: an effect that adds a counter of each kind gives energy
+players 2
+bf 0 Guide of Souls; Island*2
+hand 0 Memnite; Contentious Plan
+do
+cast Memnite
+settle
+cast Contentious Plan
+settle
+y
+settle
+counters 0 energy 2
+=== Guide of Souls 9: what follows if you do comes at once, no priority between
+players 2
+bf 0 Voltaic Brawler; Guide of Souls
+hand 0 Memnite
+do
+cast Memnite
+settle
+until Att
+attack Voltaic Brawler>1
+order 1,0
+resolve
+y
+stack 1
+pt Voltaic Brawler 4/3
+is Voltaic Brawler Trample
+counters 0 energy 0
+=== Harnessed Lightning 10: with the target gone no energy is got and none can be paid
+players 2
+bf 0 Mountain*2; Guide of Souls
+bf 1 Viscera Seer; Grizzly Bears
+lib 1 Forest*5
+hand 0 Harnessed Lightning; Memnite
+do
+cast Memnite
+settle
+cast Harnessed Lightning > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+ask priority 0
+counters 0 energy 1

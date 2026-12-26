@@ -599,6 +599,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         }
         spend_as_any(&permissions, &mut ways, printed);
     }
+    ways.extend(prototype_instead(state, player, id, instant));
     ep24_rule_costs(state, player, id, &mut ways, printed);
     ways
 }
@@ -833,6 +834,73 @@ fn free_way(instant: bool) -> Way {
         variant: 0,
         parts: Vec::new(),
     }
+}
+
+/// The mark in `Way::variant` of a prototyped spell cast without paying its mana cost (CR 718.3b).
+pub(crate) const PROTOTYPE_FREE: u8 = 1 << 7;
+
+/// The mark in `Way::variant` of a prototyped spell cast for a cost a permission puts in place of its mana cost.
+pub(crate) const PROTOTYPE_RATHER: u8 = PROTOTYPE_FREE | 1 << 6;
+
+/// The way of casting a card with prototype as a prototyped spell without paying its mana cost: that is no alternative cost
+/// of its own, so a free cast is one of the card or of its prototype (CR 718.3b).
+fn prototype_free_way(state: &GameState, id: ObjectId, instant: bool) -> Option<Way> {
+    keywords_of(state, id)
+        .into_iter()
+        .any(|keyword| matches!(keyword, Keyword::Prototype { .. }))
+        .then(|| Way {
+            alternative: Some(CastWay::Prototype),
+            label: "Prototype without paying its mana cost".to_owned(),
+            variant: PROTOTYPE_FREE,
+            ..free_way(instant)
+        })
+}
+
+/// The ways of casting the card as a prototyped spell through the permissions that cover that spell and put another cost in
+/// place of its mana cost: for nothing, with what they add, or for the cost they name (As Foretold, Fist of Suns).
+fn prototype_instead(state: &GameState, player: PlayerId, id: ObjectId, instant: bool) -> Vec<Way> {
+    let permissions = cast_permissions(state);
+    if !permissions
+        .iter()
+        .any(|cast| cast.free || cast.instead.is_some() || cast.rather.is_some())
+    {
+        return Vec::new();
+    }
+    let Some(way) = prototype_free_way(state, id, instant) else {
+        return Vec::new();
+    };
+    let Some(view) = as_cast(state, id, way.alternative) else {
+        return Vec::new();
+    };
+    let (Some(spell), Some(card)) = (view.object(id), state.object(id)) else {
+        return Vec::new();
+    };
+    let open: Vec<&Cast> = permissions
+        .iter()
+        .filter(|permission| permission.covers(&view, player, spell))
+        .collect();
+    let free: Vec<&Cast> = open
+        .iter()
+        .copied()
+        .filter(|permission| permission.free)
+        .collect();
+    let mut ways = Vec::new();
+    if !free.is_empty() {
+        let instant = instant || free.iter().any(|permission| permission.flash);
+        ways.extend(
+            permit_costs::added(free)
+                .map(|added| added.onto(Way { instant, ..way }, card.card().mana_cost.as_ref())),
+        );
+    }
+    ways.extend(
+        rather_way(&view, player, spell, &open, instant).map(|way| Way {
+            alternative: Some(CastWay::Prototype),
+            label: way.label.replacen("Cast", "Prototype", 1),
+            variant: PROTOTYPE_RATHER,
+            ..way
+        }),
+    );
+    ways
 }
 
 /// The printed alternative cost of the card that is open to `player` now (CR 118.9): "you may cast this spell without
@@ -1237,7 +1305,7 @@ pub(crate) fn granted_ways(
 /// The state with the card `id` as the spell it is when cast in `way`, for the rules that ask about the spell (CR 601.3e): an Aura when
 /// bestowed, a 2/2 creature when face down, with the prototype values when prototyped. `None` for a way that leaves the
 /// card as it is.
-fn as_cast(state: &GameState, id: ObjectId, way: Option<CastWay>) -> Option<GameState> {
+pub(crate) fn as_cast(state: &GameState, id: ObjectId, way: Option<CastWay>) -> Option<GameState> {
     match way? {
         CastWay::FaceDown => face_down::laid_down(state, id),
         way @ (CastWay::Bestow | CastWay::Prototype) => {
@@ -1365,14 +1433,18 @@ fn granted_before_required(
             .collect();
     }
     if free {
-        return vec![Way {
+        let whole = Way {
             alternative: Some(way.unwrap_or(CastWay::Free)),
-            label: "Cast without paying its mana cost".to_owned(),
-            mana: Some(ManaCost::default()),
-            instant: true,
-            variant: 0,
-            parts: Vec::new(),
-        }];
+            ..free_way(true)
+        };
+        let prototype = (way.is_none() && granted.allows_form(Granted::PROTOTYPE))
+            .then(|| prototype_free_way(state, id, true))
+            .flatten();
+        return (prototype.is_none() || granted.allows_form(None))
+            .then_some(whole)
+            .into_iter()
+            .chain(prototype)
+            .collect();
     }
     card.card()
         .mana_cost
@@ -1458,6 +1530,9 @@ pub(crate) fn can_suspend(
     if card.kind() != ObjectKind::Card
         || card.base_types().contains(CardType::Land)
         || card.zone() != Zone::Hand(player)
+        // A card that can't be cast can't be suspended either (CR 702.62a).
+        || keywords::split_second_on_stack(state)
+        || crate::w17b_statics::w17b_cant_cast(state, player)
         || cast_ban(state, player, id).is_some()
     {
         return false;
@@ -2115,9 +2190,13 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
         .collect()
 }
 
-/// The cards outside `player`'s hand with a land among their faces that a permission lets them play (CR 712.8a). A face
-/// that fits what the permission covers is enough: "play lands from your graveyard" opens the land behind a spell.
-pub(crate) fn land_faces_elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
+/// The land faces of the cards with several faces outside the hand of `player` that a permission to play lands covers, each
+/// with its card (`None` the front): "play lands from your graveyard" opens the land behind a spell as that face alone
+/// (CR 712.12).
+pub(crate) fn land_faces_elsewhere(
+    state: &GameState,
+    player: PlayerId,
+) -> Vec<(ObjectId, Option<u8>)> {
     let permissions: Vec<_> = cast_permissions(state)
         .iter()
         .filter(|permission| permission.play)
@@ -2125,22 +2204,25 @@ pub(crate) fn land_faces_elsewhere(state: &GameState, player: PlayerId) -> Vec<O
     if permissions.is_empty() {
         return Vec::new();
     }
-    elsewhere(state, player)
-        .into_iter()
-        .filter(|id| {
-            let covered = |face: Option<u8>| {
-                let view = state.with_face(*id, face);
-                view.object(*id).is_some_and(|card| {
-                    card.kind() == ObjectKind::Card
-                        && permissions
-                            .iter()
-                            .any(|permission| permission.plays(&view, player, card))
-                })
-            };
-            let lands = faces::land_faces(state, *id);
-            !lands.is_empty() && (covered(None) || lands.into_iter().any(covered))
-        })
-        .collect()
+    let mut found = Vec::new();
+    for id in elsewhere(state, player) {
+        if !faces::is_multi_face(state, id) {
+            continue;
+        }
+        for face in faces::land_faces(state, id) {
+            let view = state.with_face(id, face);
+            let covered = view.object(id).is_some_and(|card| {
+                card.kind() == ObjectKind::Card
+                    && permissions
+                        .iter()
+                        .any(|permission| permission.plays(&view, player, card))
+            });
+            if covered && !found.contains(&(id, face)) {
+                found.push((id, face));
+            }
+        }
+    }
+    found
 }
 
 /// Whether every "Cast this spell only ..." of the card holds for `player` now (CR 601.3): "only during combat", "only

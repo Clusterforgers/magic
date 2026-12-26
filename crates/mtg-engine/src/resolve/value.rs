@@ -2439,13 +2439,20 @@ impl<'a> Scope<'a> {
     /// the one zone change since the reference was taken, or each card of a merged permanent (CR 713.8c). Empty for any
     /// other reference.
     pub(crate) fn followed_cards(&self, reference: &Ref) -> Vec<&'a GameObject> {
-        let (Ref::Triggering, Some(cause)) = (reference, self.cause) else {
+        let Some(cause) = self.cause else {
             return Vec::new();
+        };
+        let source = match reference {
+            Ref::Triggering => None,
+            // "Return it to the battlefield" of a melded or merged permanent that died finds every card it was (CR 729.3).
+            Ref::This if self.cls2_found_again(self.source).is_some() => Some(self.source),
+            _ => return Vec::new(),
         };
         cause
             .snapshots
             .iter()
             .filter(|shot| shot.zone == Zone::Battlefield)
+            .filter(|shot| source.is_none_or(|source| shot.reference() == source))
             .flat_map(|shot| {
                 std::iter::once((shot.id, shot.counter + 1))
                     .chain(shot.apart.iter().map(|card| (card.id, card.counter)))
@@ -4859,14 +4866,14 @@ impl<'a> Scope<'a> {
     /// How many times the cost of `keyword` was paid for the spell the source is, or the permanent it became.
     fn keyword_paid(&self, keyword: mtg_cards::value::PaidKeyword) -> usize {
         self.state.object(self.source.id).map_or(0, |source| {
-            crate::mp1_given_costs::paid_for(source.card(), self.paid_costs(), keyword)
+            crate::mp1_given_costs::paid_for(source.cast_card(), self.paid_costs(), keyword)
         })
     }
 
     /// How many times the spell the source is, or the permanent it became, paid its "you may" additional cost `cost`.
     fn r117_paid_with(&self, cost: &mtg_cards::cost::Cost) -> usize {
         self.state.object(self.source.id).map_or(0, |source| {
-            r117_paid_with(source.card(), self.paid_costs(), cost)
+            r117_paid_with(source.cast_card(), self.paid_costs(), cost)
         })
     }
 
@@ -4884,7 +4891,7 @@ impl<'a> Scope<'a> {
             .copied()
             .filter(|index| !stickers.contains(index))
             .collect();
-        payments(source.card(), &own, kind)
+        payments(source.cast_card(), &own, kind)
     }
 
     /// Whether the spell the source is, or the permanent it became, was cast off sorcery timing, while it is still the
@@ -5232,7 +5239,7 @@ impl<'a> Scope<'a> {
             Condition::KickedWith(cost) => self
                 .state
                 .object(self.source.id)
-                .is_some_and(|source| kicked_with(source.card(), self.paid_costs(), cost)),
+                .is_some_and(|source| kicked_with(source.cast_card(), self.paid_costs(), cost)),
             Condition::AdditionalCostPaid => {
                 self.payments(OptionalKind::Additional) + self.payments(OptionalKind::Gift) > 0
             }

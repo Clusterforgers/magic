@@ -1,0 +1,73 @@
+=== The Celestus 4: neither day nor night until something makes it so, then day
+players 2
+bf 0 Wastes*3
+hand 0 The Celestus
+do
+noevent Day
+cast The Celestus
+settle
+life 0 20
+event Day
+=== The Celestus 3, 5: a turn without a spell makes it night before the untap
+players 2
+bf 0 The Celestus; Tovolar's Huntmaster // Tovolar's Packleader !t
+bf 1 Memnite
+hand 1 Ornithopter; Ornithopter; Memnite
+do
+pt Tovolar's Huntmaster 6/6
+until 2.Upkeep
+count 0 Tovolar's Packleader 1
+stack 1
+settle
+n
+settle
+life 0 21
+until 2.Main1
+cast Ornithopter
+settle
+cast Ornithopter
+settle
+until 3.Upkeep
+count 0 Tovolar's Huntmaster 1
+untapped Tovolar's Huntmaster
+settle
+n
+settle
+life 0 22
+
+=== The Celestus 1: one spell in the turn before is not enough to end the night
+players 2
+bf 0 The Celestus; Tovolar's Huntmaster // Tovolar's Packleader
+hand 1 Ornithopter; Ornithopter
+do
+until 2.Upkeep
+settle
+n
+settle
+count 0 Tovolar's Packleader 1
+until 2.Main1
+cast Ornithopter
+settle
+until 3.Upkeep
+count 0 Tovolar's Packleader 1
+stack 0
+
+=== The Celestus 2: a draw that something else replaces still asks for the discard
+players 2
+bf 0 Wastes*3
+bf 1 Notion Thief
+hand 0 The Celestus; Memnite; Ornithopter
+do
+cast The Celestus
+settle
+until 3.Upkeep
+stack 1
+settle
+y
+settle
+cards Memnite
+settle
+size hand 0 1
+size gy 0 1
+size hand 1 2
+

@@ -1,4 +1,4 @@
-//! Goal: a copy of a prototyped permanent, or of its last-known form after it left, has the prototype's mana cost, power, toughness and colors (CR 718.3c); a card cast for its full cost copies the printed values.
+//! Goal: a copy of a prototyped permanent, or of its last-known form after it left, has the prototype's mana cost, power, toughness and colors (CR 718.3c); a card cast for its full cost copies the printed values; a permission to cast for nothing opens both forms, or the one it covers.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -96,4 +96,31 @@ fn a_prototyped_permanent_that_left_is_copied_by_its_last_known_form() {
     let values = copiable_values(&game, reference, Some(&shot)).unwrap();
     assert_eq!((values.power, values.toughness), (Some(2), Some(1)));
     assert_eq!(values.mana_value(), 2);
+}
+
+/// The ways the beast in hand is cast without paying, with a permission to cast for nothing what `covers` says.
+#[rstest]
+#[case::any_spell("", &[Some(CastWay::Free), Some(CastWay::Prototype)])]
+#[case::small_spells(r#","what":[{"Compare":{"stat":"ManaValue","op":"Le","to":3}}]"#, &[Some(CastWay::Prototype)])]
+#[case::spells_no_larger_than_none(r#","what":[{"Compare":{"stat":"ManaValue","op":"Le","to":1}}]"#, &[])]
+#[case::red_spells(r#","what":[{"Color":"Red"}]"#, &[Some(CastWay::Prototype)])]
+fn a_free_cast_is_one_of_the_card_or_of_its_prototype(
+    #[case] covers: &str,
+    #[case] free: &[Option<CastWay>],
+) {
+    let rule =
+        format!(r#"{{"Rule":{{"rule":{{"MayCast":{{"from":"Hand","free":true{covers}}}}}}}}}"#);
+    let giver = Arc::new(
+        CardDefinition::new("Free Spells")
+            .with_type(CardType::Enchantment)
+            .with_rules(serde_json::from_str(&rule).unwrap()),
+    );
+    let game = state(vec![vec![beast()], vec![]], vec![vec![giver], vec![]]);
+    let id = game.zone(Zone::Hand(ME))[0];
+    let ways: Vec<_> = crate::ways::of(&game, ME, id)
+        .into_iter()
+        .filter(|way| way.cost(None) == Some(ManaCost::default()))
+        .map(|way| way.alternative)
+        .collect();
+    assert_eq!(ways, free);
 }

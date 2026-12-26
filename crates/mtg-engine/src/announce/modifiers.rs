@@ -540,6 +540,14 @@ fn changes(
     choices: &Choices,
     judging: Option<&[TargetSpec]>,
 ) -> Option<Changes> {
+    // A modifier is asked about the spell the way of casting makes of the card: an Aura when bestowed (CR 601.3e, 702.103d).
+    let view = (choices.way == Some(CastWay::Bestow)
+        && state
+            .object(spell)
+            .is_some_and(|card| card.cast_way() != choices.way))
+    .then(|| crate::ways::as_cast(state, spell, choices.way))
+    .flatten();
+    let state = view.as_ref().unwrap_or(state);
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
     let mut colored = ManaCost::ZERO;
     let (mut life, mut total) = (0u32, 0u32);

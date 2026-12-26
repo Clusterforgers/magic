@@ -1,0 +1,87 @@
+=== Magnus the Red 2: the card is gone from the graveyard, unearth does nothing
+players 2
+bf 0 Mountain*2
+bf 1 Tormod's Crypt
+gy 0 Hellspark Elemental
+do
+act gy:Hellspark Elemental
+pass
+act Tormod's Crypt
+target p0
+settle
+count 0 Hellspark Elemental 0
+zone exile Hellspark Elemental
+
+=== Magnus the Red 3: unearth is an ability and no spell
+players 2
+bf 0 Mountain*2
+bf 1 Island*3
+gy 0 Hellspark Elemental
+hand 1 Counterspell; Stifle
+do
+act gy:Hellspark Elemental
+pass
+cannot Counterspell
+cast Stifle
+settle
+count 0 Hellspark Elemental 0
+zone gy 0 Hellspark Elemental
+
+=== Magnus the Red 4: returned to a hand it is exiled instead
+players 2
+bf 0 Mountain*4; Island*2
+gy 0 Hellspark Elemental
+hand 0 Boomerang
+do
+act gy:Hellspark Elemental
+settle
+cast Boomerang > Hellspark Elemental
+settle
+zone exile Hellspark Elemental
+size hand 0 0
+
+=== Magnus the Red 4: exiled and returned it is a new creature and stays
+players 2
+bf 0 Swamp; Plains
+gy 0 Dregscape Zombie
+hand 0 Cloudshift
+do
+act gy:Dregscape Zombie
+settle
+cast Cloudshift > Dregscape Zombie
+settle
+until 2.Main1
+count 0 Dregscape Zombie 1
+
+=== Magnus the Red 5: the end step trigger countered, it stays until it leaves and is exiled then
+players 2
+bf 0 Swamp; Island; Mountain
+gy 0 Dregscape Zombie
+hand 0 Stifle; Shock
+do
+act gy:Dregscape Zombie
+settle
+until End
+cast Stifle
+target stack:ability of Dregscape Zombie
+settle
+until 3.Main1
+count 0 Dregscape Zombie 1
+cast Shock > Dregscape Zombie
+settle
+zone exile Dregscape Zombie
+
+=== Magnus the Red 6: without its abilities it is exiled all the same
+players 2
+bf 0 Swamp; Island*4
+gy 0 Dregscape Zombie
+hand 0 Turn to Frog
+do
+act gy:Dregscape Zombie
+settle
+is Dregscape Zombie Haste
+cast Turn to Frog > Dregscape Zombie
+settle
+isnt Dregscape Zombie Haste
+until 2.Main1
+zone exile Dregscape Zombie

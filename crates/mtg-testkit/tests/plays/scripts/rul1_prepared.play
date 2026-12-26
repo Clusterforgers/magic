@@ -1,0 +1,251 @@
+=== Grave Researcher 3: in the graveyard a creature card with mana value 3, no sorcery
+players 2
+bf 0 Mountain*2
+gy 0 Grave Researcher // Reanimate
+hand 0 Flood of Recollection
+do
+mv gy:Grave Researcher 3
+isnt gy:Grave Researcher Sorcery
+cannot Flood of Recollection
+=== Grave Researcher 4, 12, 18: prepared once, the copy waits in exile and is gone after its cast
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until 7.Upkeep
+settle
+cards -
+settle
+until 7.Main1
+cast Reanimate > gy:Grizzly Bears
+settle
+life 0 18
+count 0 Grizzly Bears 1
+refuse cast Reanimate
+size gy 0 3
+=== Grave Researcher 4: the copy is gone when the prepared creature leaves
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3
+bf 1 Swamp*3
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+hand 1 Murder
+do
+until 5.Upkeep
+settle
+cards -
+settle
+pass
+cast Murder > Grave Researcher
+settle
+until Main1
+refuse cast Reanimate
+=== Grave Researcher 5: a copy of a prepared creature is not prepared, but may become so
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3; Island*4
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+hand 0 Clone
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until Main1
+cast Clone
+resolve
+cards Grave Researcher
+settle
+count 0 Grave Researcher 2
+until 7.Upkeep
+settle
+cards -
+settle
+cards -
+settle
+=== Reanimate 7: the creature is there as the life is lost, Platinum Emperion keeps it
+players 2
+bf 0 Swamp
+gy 0 Platinum Emperion
+hand 0 Reanimate
+do
+cast Reanimate > gy:Platinum Emperion
+settle
+count 0 Platinum Emperion 1
+life 0 20
+=== Grave Researcher 8: from the hand only the creature is cast
+players 2
+bf 0 Swamp
+gy 0 Memnite
+hand 0 Grave Researcher // Reanimate
+do
+cannot Grave Researcher
+refuse cast Reanimate
+=== Grave Researcher 10: only the one who controls the prepared creature now casts the copy
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3
+bf 1 Mountain*3; Swamp*3
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+hand 1 Act of Treason
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until 6.Main1
+cast Act of Treason > Grave Researcher
+settle
+count 1 Grave Researcher 1
+cast Reanimate > gy:Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+life 1 18
+life 0 20
+=== Grave Researcher 11: the spell that finds no target does nothing, the creature stays unprepared
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3
+bf 1 Tormod's Crypt
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until Main1
+cast Reanimate > gy:Grizzly Bears
+pass
+act Tormod's Crypt > p0
+settle
+life 0 20
+count 0 Grizzly Bears 0
+refuse cast Reanimate
+=== Reanimate 14: the life lost goes by the card in the graveyard, not by what it became
+players 2
+bf 0 Swamp
+bf 1 Colossal Dreadmaw
+gy 0 Clone
+hand 0 Reanimate
+do
+cast Reanimate > gy:Clone
+settle
+cards Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+life 0 16
+=== Reanimate 15: the creature is exiled when the one who reanimated it leaves the game
+players 3
+bf 0 Swamp
+gy 1 Grizzly Bears
+hand 0 Reanimate
+do
+cast Reanimate > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+concede 0
+zone exile Grizzly Bears
+=== Grave Researcher 16: As Foretold casts the copy for nothing
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3; As Foretold !ktime=3
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until Main1
+cast Reanimate
+opt {0}
+target gy:Grizzly Bears
+taps 0 0
+=== Grave Researcher 17: without its abilities it stays prepared
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Swamp*3; Island*2
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+hand 0 Dress Down
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until Main1
+cast Dress Down
+settle
+cast Reanimate > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Grave Researcher 20: the name of the prepare spell can be named, the creature is still cast
+players 2
+at 5 0 Main1
+bf 0 Plains; Island
+bf 1 Swamp*5; Grave Researcher // Reanimate
+gy 1 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+hand 0 Meddling Mage
+hand 1 Grave Researcher // Reanimate
+do
+cast Meddling Mage
+settle
+name Reanimate
+until 6.Upkeep
+settle
+cards -
+settle
+until Main1
+refuse cast Reanimate
+cast Grave Researcher
+
+=== Grave Researcher 16: Fist of Suns may pay for the copy
+players 2
+at 4 1 Main1
+bf 0 Grave Researcher // Reanimate; Plains; Island; Swamp; Mountain; Forest; Fist of Suns
+gy 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear
+lib 0 Forest*9
+do
+until 5.Upkeep
+settle
+cards -
+settle
+until Main1
+cast Reanimate
+opt {W}{U}{B}{R}{G}
+target gy:Grizzly Bears
+taps 0 5
+
+=== Destined // Lead 16: the aftermath half may be paid for with Fist of Suns too
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest; Fist of Suns; Grizzly Bears
+gy 0 Destined // Lead
+do
+cast gy:Destined // Lead
+opt {W}{U}{B}{R}{G}
+target Grizzly Bears
+taps 0 5
+settle
+zone exile Destined // Lead
+
+=== Grave Researcher 6: a creature without a prepare spell does not become prepared
+players 2
+bf 0 Swamp*4; Grizzly Bears
+hand 0 Biblioplex Tomekeeper
+do
+cast Biblioplex Tomekeeper
+settle
+mode 0
+target Grizzly Bears
+settle
+size exile 0

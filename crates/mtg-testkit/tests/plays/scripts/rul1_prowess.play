@@ -1,0 +1,155 @@
+=== Monastery Mentor 1: prowess and the other ability in the order I choose
+players 2
+bf 0 Monastery Mentor; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+order 1,0
+resolve
+count 0 Monk 0
+pt Monastery Mentor 3/3
+
+=== Monastery Mentor 1: the other order
+players 2
+bf 0 Monastery Mentor; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+order 0,1
+resolve
+count 0 Monk 1
+pt Monastery Mentor 2/2
+
+=== Monastery Mentor 2: the Monk made by a spell does not grow for that spell
+players 2
+bf 0 Monastery Mentor; Mountain*2
+hand 0 Shock; Shock
+do
+cast Shock > p1
+order
+settle
+pt Monk 1/1
+pt Monastery Mentor 3/3
+cast Shock > p1
+order
+settle
+pt Monastery Mentor 4/4
+pt Monk~1 2/2
+
+=== Monastery Mentor 4: a spell of two types is one spell for prowess
+players 2
+bf 0 Monastery Mentor; Mountain
+hand 0 Tarfire
+do
+cast Tarfire > p1
+order
+settle
+pt Monastery Mentor 3/3
+count 0 Monk 1
+
+=== Monastery Mentor 5: prowess resolves before the spell, the damage does not kill
+players 2
+bf 0 Monastery Mentor; Mountain
+hand 0 Shock
+do
+cast Shock > Monastery Mentor
+order
+settle
+count 0 Monastery Mentor 1
+damaged Monastery Mentor 2
+
+=== Coruscation Mage 1: the ability resolves before the spell and though the spell is countered
+players 2
+bf 0 Coruscation Mage; Island*3
+bf 1 Island*2
+hand 0 Divination
+hand 1 Counterspell
+do
+cast Divination
+stack 2
+pass
+cast Counterspell > stack:Divination
+settle
+life 1 19
+size hand 0 0
+
+=== Shark Typhoon 3: the Shark comes before the spell and though the spell is countered
+players 2
+bf 0 Shark Typhoon; Island*3
+bf 1 Island*2
+hand 0 Divination
+hand 1 Counterspell
+lib 0 Forest*5
+do
+cast Divination
+stack 2
+pass
+cast Counterspell > stack:Divination
+settle
+count 0 Shark 1
+pt Shark 3/3
+size hand 0 0
+
+=== Shark Typhoon 2: a spell can't be countered that is none
+players 2
+bf 0 Island*4
+bf 1 Island*3
+hand 0 Shark Typhoon
+hand 1 Counterspell
+lib 0 Forest*5
+do
+act hand:Shark Typhoon
+num 2
+pass
+cannot Counterspell
+settle
+count 0 Shark 1
+size hand 0 1
+
+=== Shark Typhoon 4: the cycling countered, the Shark still comes
+players 2
+bf 0 Island*4
+bf 1 Island*3
+hand 0 Shark Typhoon
+hand 1 Stifle
+lib 0 Forest*5
+do
+act hand:Shark Typhoon
+num 2
+stack 2
+pass
+cast Stifle
+target stack:ability of Shark Typhoon~1
+settle
+count 0 Shark 1
+pt Shark 2/2
+size hand 0 0
+
+=== Shark Typhoon 5: the Shark is there before the draw
+players 2
+bf 0 Island*4
+hand 0 Shark Typhoon
+lib 0 Forest*5
+do
+act hand:Shark Typhoon
+num 2
+resolve
+count 0 Shark 1
+size hand 0 0
+resolve
+size hand 0 1
+
+=== Drannith Stinger 5: an ability for each cycled card resolves before the draw
+players 2
+bf 0 Drannith Stinger; Island*4
+hand 0 Shark Typhoon
+lib 0 Forest*5
+do
+act hand:Shark Typhoon
+num 2
+order
+resolve
+resolve
+life 1 19
+count 0 Shark 1
+size hand 0 0

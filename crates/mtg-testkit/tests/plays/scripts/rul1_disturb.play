@@ -1,0 +1,79 @@
+=== Lunarch Veteran 1: countered after disturb it is exiled
+players 2
+bf 0 Plains*2
+bf 1 Island*2
+gy 0 Lunarch Veteran // Luminous Phantom
+hand 1 Counterspell
+do
+cast gy:Lunarch Veteran
+zone stack Luminous Phantom
+pass
+cast Counterspell > stack:Luminous Phantom
+settle
+zone exile Lunarch Veteran
+=== Lunarch Veteran 1, 5: it enters as the back face and is exiled when it dies
+players 2
+bf 0 Plains*2; Swamp*3; Grizzly Bears
+gy 0 Lunarch Veteran // Luminous Phantom
+hand 0 Murder
+do
+cast gy:Lunarch Veteran
+settle
+count 0 Luminous Phantom 1
+is Luminous Phantom Flying
+is Luminous Phantom Spirit
+isnt Luminous Phantom Human
+cast Murder > Luminous Phantom
+settle
+zone exile Lunarch Veteran
+=== Lunarch Veteran 2: a copy of the spell is a token of the back face
+players 2
+bf 0 Plains*2; Forest; Island
+gy 0 Lunarch Veteran // Luminous Phantom
+hand 0 Double Major
+do
+cast gy:Lunarch Veteran
+cast Double Major > stack:Luminous Phantom
+settle
+count 0 Luminous Phantom 2
+=== Lunarch Veteran 3, 4, 6: the mana value is the front face's, the increase is paid, the characteristics are the back face's
+players 2
+bf 0 Plains*3
+bf 1 Sphere of Resistance
+gy 0 Lunarch Veteran // Luminous Phantom
+do
+cast gy:Lunarch Veteran
+taps 0 3
+mv stack:Luminous Phantom 1
+is stack:Luminous Phantom Spirit
+isnt stack:Luminous Phantom Human
+settle
+mv Luminous Phantom 1
+=== Baithook Angler 3, 4: disturb costs its cost, the mana value is 2
+players 2
+bf 0 Island*2
+gy 0 Baithook Angler // Hook-Haunt Drifter
+do
+cast gy:Baithook Angler
+taps 0 2
+mv stack:Hook-Haunt Drifter 2
+settle
+pt Hook-Haunt Drifter 1/2
+is Hook-Haunt Drifter Flying
+=== Baithook Angler 6: from the hand only the front face is cast
+players 2
+bf 0 Island*2
+hand 0 Baithook Angler // Hook-Haunt Drifter
+do
+cast Baithook Angler
+zone stack Baithook Angler
+=== Baithook Angler 1: milled from the library the card is not exiled, its front face counts
+players 2
+bf 0 Island*3
+lib 0 Baithook Angler // Hook-Haunt Drifter; Forest*5
+hand 0 Tome Scour
+do
+cast Tome Scour > p0
+settle
+size exile 0
+can gy:Baithook Angler

@@ -1,0 +1,269 @@
+=== My Precious 3: from exile it is cast in a main phase only
+players 2
+bf 0 Swamp*2; Memnite; Mountain*3
+hand 0 My Precious // Allure of Power
+lib 0 Forest*9
+do
+cast My Precious
+opt Allure
+settle
+size hand 0 2
+zone exile My Precious
+until 2.Main1
+pass
+cannot My Precious
+until 3.Upkeep
+cannot My Precious
+until 3.Main1
+cast exile:My Precious
+settle
+count 0 My Precious 1
+
+=== My Precious 10: a creature card with an Adventure counts though it was never on one
+players 2
+bf 0 Forest*2; Plains; Edgewall Innkeeper
+hand 0 Faerie Guidemother // Gift of the Fae
+lib 0 Forest*5
+do
+cast Faerie Guidemother
+opt Faerie Guidemother
+settle
+size hand 0 1
+
+=== My Precious 12: the name of the Adventure is a card name
+players 2
+bf 0 Swamp*2; Memnite; Mountain; Plains; Island; Wastes*3
+hand 0 Meddling Mage; My Precious // Allure of Power
+do
+cast Meddling Mage
+settle
+name Allure of Power
+settle
+cannot Allure of Power
+cast My Precious
+settle
+count 0 My Precious 1
+
+=== Rampant Growth 2: nothing need be found
+players 2
+bf 0 Forest*2
+lib 0 Forest*5
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+resolve
+cards -
+settle
+count 0 Forest 2
+size lib 0 5
+
+=== Spawning Bed 1, 2: three 1/1 tokens, each an Eldrazi and a Scion
+players 2
+bf 0 Spawning Bed; Wastes*6
+do
+act Spawning Bed#0
+settle
+count 0 Eldrazi Scion 3
+pt Eldrazi Scion 1/1
+is Eldrazi Scion Eldrazi
+is Eldrazi Scion Scion
+
+=== Spawning Bed 3: a Scion's mana does not use the stack
+players 2
+bf 0 Spawning Bed; Wastes*6
+do
+act Spawning Bed#0
+settle
+mana Eldrazi Scion
+pool 0 C
+count 0 Eldrazi Scion 2
+
+=== Spawning Bed 4: with the targets gone there is no Scion
+players 2
+bf 0 Island*4
+bf 1 Mogg Fanatic
+hand 0 Adverse Conditions
+do
+cast Adverse Conditions > Mogg Fanatic
+pass
+act Mogg Fanatic
+target p0
+settle
+count 0 Eldrazi Scion 0
+life 0 19
+
+=== Neheb, the Eternal 3, 5: no attack, and life gained since does not matter
+players 2
+bf 0 Neheb, the Eternal; Mountain
+bf 1 Plains
+hand 0 Shock
+hand 1 Healing Salve
+do
+cast Shock > p1
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 21
+until Main2
+settle
+pool 0 RR
+
+=== Neheb, the Eternal 4: gone before that phase it adds nothing
+players 2
+bf 0 Neheb, the Eternal; Mountain; Plains
+hand 0 Shock; Swords to Plowshares
+do
+cast Shock > p1
+settle
+cast Swords to Plowshares > Neheb, the Eternal
+settle
+until Main2
+settle
+pool 0 -
+
+=== Neheb, the Eternal 10: afflict ends the game before lifelink helps
+players 2
+bf 0 Neheb, the Eternal
+bf 1 Vampire Nighthawk
+life 1 3
+do
+until Att
+attack Neheb, the Eternal>1
+until Blk
+block Vampire Nighthawk>Neheb, the Eternal
+settle
+left 1
+
+=== Neheb, the Eternal 11: the life of a player who lost since counts
+players 3
+bf 0 Neheb, the Eternal; Mountain
+life 1 2
+hand 0 Shock
+do
+cast Shock > p1
+settle
+left 1
+until Main2
+settle
+pool 0 RR
+
+=== Sun Titan 1: a land comes back, an instant does not
+players 2
+bf 0 Sun Titan
+gy 0 Shock; Forest; Memnite
+do
+until Att
+attack Sun Titan>1
+refuse target gy:Shock
+target gy:Forest
+settle
+y
+settle
+count 0 Forest 1
+
+=== Kozilek, Butcher of Truth 1: countered, the four cards are drawn all the same
+players 2
+bf 0 Omniscience
+bf 1 Island*2
+hand 0 Kozilek, Butcher of Truth
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Kozilek, Butcher of Truth
+pass
+cast Counterspell > stack:Kozilek, Butcher of Truth
+settle
+size hand 0 4
+size gy 0 0
+size lib 0 6
+
+=== Kozilek, Butcher of Truth 2: what was sacrificed does not block
+players 2
+bf 0 Kozilek, Butcher of Truth
+bf 1 Grizzly Bears; Memnite*4
+do
+until Att
+attack Kozilek, Butcher of Truth>1
+settle
+cards Grizzly Bears; Memnite; Memnite; Memnite
+settle
+until Blk
+count 1 Memnite 1
+count 1 Grizzly Bears 0
+block Memnite>Kozilek, Butcher of Truth
+until End
+life 1 20
+
+=== Kiora Bests the Sea God 3: what comes after the second chapter untaps
+players 2
+bf 0 Kiora Bests the Sea God !klore=1; Island
+bf 1 Sol Ring; Plains*2
+hand 0 Twiddle
+hand 1 Raise the Alarm
+at 3 0 Upkeep
+do
+until Main1
+target p1
+resolve
+pass
+cast Raise the Alarm
+settle
+tapped Sol Ring
+cast Twiddle > Soldier~1
+resolve
+y
+opt Tap
+settle
+tapped Soldier~1
+until 4.Main1
+tapped Sol Ring
+untapped Soldier~1
+untapped Plains
+
+=== Kiora Bests the Sea God 9: with the Saga gone the chapter does what it says
+players 2
+bf 0 Island*7; Plains*2
+hand 0 Kiora Bests the Sea God; Disenchant
+do
+cast Kiora Bests the Sea God
+resolve
+cast Disenchant > Kiora Bests the Sea God
+resolve
+count 0 Kiora Bests the Sea God 0
+settle
+count 0 Kraken 1
+
+=== Sun Quan, Lord of Wu 1: it has horsemanship itself
+players 2
+bf 0 Sun Quan, Lord of Wu; Memnite
+bf 1 Grizzly Bears
+do
+is Sun Quan, Lord of Wu Horsemanship
+until Att
+attack Sun Quan, Lord of Wu>1
+until Blk
+refuse block Grizzly Bears>Sun Quan, Lord of Wu
+
+=== Hidden Stockpile 1: nothing left, no Servo
+players 2
+bf 0 Hidden Stockpile
+do
+until End
+settle
+count 0 Servo 0
+
+=== Hidden Stockpile 1: what left before it came counts
+players 2
+bf 0 Plains; Swamp; Mountain; Memnite
+hand 0 Hidden Stockpile; Shock
+do
+cast Shock > Memnite
+settle
+cast Hidden Stockpile
+settle
+until End
+settle
+count 0 Servo 1

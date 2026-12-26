@@ -144,6 +144,7 @@ fn replaced(
                 || exiles_by_rebound(state, &item)
                 || exiles_by_paradigm(state, &item)
                 || moves_by_a_rule(state, event)
+                || shield_counter::saved_by_shield_counter(state, event)
                 || r401_riders::r401_exiled_instead(state, event)
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
@@ -345,6 +346,9 @@ enum Origin {
     /// A permanent with a finality counter that would be put into a graveyard from the battlefield, which is exiled instead
     /// (CR 122.1g).
     Finality,
+    /// A permanent with a shield counter that an effect would destroy or that would be dealt damage, which loses a shield
+    /// counter instead (CR 122.1c).
+    ShieldCounter,
     /// The rider at this index of the permission a spell was cast through ("If you cast a spell this way, that artifact
     /// enters tapped").
     R401Rider(usize),
@@ -1083,6 +1087,8 @@ enum Action {
     Replace(ReplaceBy),
     /// The permanent is tapped, loses its damage and leaves combat instead of being destroyed (CR 701.19).
     Regenerate,
+    /// The permanent loses a shield counter in place of the destruction or the damage (`shield_counter`).
+    ShieldCounter,
     /// The cards of a merged token go to the zone, and not the token (`ce6_token_piles`).
     Ce6CardsTo(ZoneKind),
 }
@@ -1111,7 +1117,6 @@ impl Action {
                     | ReplaceBy::R110MayPreventAmount(_)
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
-                    | ReplaceBy::PreventRemovingCounter(_)
                     | ReplaceBy::PreventAnd(_)
                     | ReplaceBy::PreventCountedAnd { .. }
                     | ReplaceBy::PreventAllBut(_)
@@ -1937,6 +1942,7 @@ impl Pass<'_> {
                 }
             }
         }
+        found.extend(self.shield_counter_candidate(slot, &unit));
         if let Some(regeneration) = regeneration {
             found.push(regeneration);
             found.sort_by_key(|candidate| candidate.origin);
@@ -2748,6 +2754,9 @@ impl Pass<'_> {
             Origin::Finality => {
                 "If ~ has a finality counter and would be put into a graveyard from the battlefield, exile it instead."
             }
+            Origin::ShieldCounter => {
+                "If ~ would be dealt damage or destroyed by an effect, remove a shield counter from it instead."
+            }
             Origin::Commander(_) => {
                 "If ~ would be put into a hand or library, its owner may put it into the command zone instead."
             }
@@ -2800,7 +2809,7 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::Multiply(times)) => {
                 format!("{times} times that much damage instead (~).")
             }
-            Action::Replace(_) => "The replacement effect of ~.".to_owned(),
+            Action::Replace(_) | Action::ShieldCounter => "The replacement effect of ~.".to_owned(),
         };
         self.named(&text, candidate.object.id)
     }
@@ -3100,6 +3109,10 @@ impl Pass<'_> {
                 self.regenerate(at, candidate);
                 return Ok(Applied::Done);
             }
+            Action::ShieldCounter => {
+                self.spend_shield_counter(at, candidate, &unit, applied);
+                return Ok(Applied::Done);
+            }
             Action::Ce6CardsTo(kind) => {
                 if let Unit::Move {
                     object, from, to, ..
@@ -3146,8 +3159,7 @@ impl Pass<'_> {
                 }
             }
             (ReplaceBy::PreventRemovingCounter(kind), Unit::Damage { .. }) => {
-                self.prevent(at, candidate, &ReplaceBy::Prevent, applied.clone());
-                self.lose_counter(at, candidate, kind, applied);
+                self.prevent_losing_counter(at, candidate, kind, &unit, applied);
             }
             (ReplaceBy::Prevent | ReplaceBy::PreventUpTo(_), _) => {
                 if matches!(
@@ -5348,6 +5360,7 @@ mod r6503_resolves;
 
 mod finality;
 mod r401_riders;
+mod shield_counter;
 
 /// The event that keeps how many permanents `object` devoured as it entered, which its abilities read once it is on
 /// the battlefield; none when it devoured nothing.

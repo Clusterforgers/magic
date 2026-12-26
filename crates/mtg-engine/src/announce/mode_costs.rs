@@ -10,7 +10,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 use rstest::rstest;
 
-use crate::choose::{ModeChoice, ModeOptions};
+use crate::choose::{ModeChoice, ModeOptions, OptionChoice};
 use crate::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use crate::engine::Engine;
 use crate::error::{EngineError, IllegalAnswer};

@@ -1,0 +1,727 @@
+card	ruling	play	result
+Everflowing Chalice	2 put onto the battlefield without a cast it can't be kicked	rul1_kicker.play	as expected
+Everflowing Chalice	2 reanimated it is not kicked (Kavu Titan)	rul1_kicker.play	as expected
+Everflowing Chalice	3 the kicks are added, then the reduction taken away, the mana value stays 0	rul1_kicker.play	as expected
+Everflowing Chalice	3 an increase counts once, the mana value of the kicked spell stays 1 (Burst Lightning)	rul1_kicker.play	as expected
+Everflowing Chalice	4 the copy of a kicked spell is kicked (Burst Lightning)	rul1_kicker.play	as expected
+Everflowing Chalice	4 the token of a copied kicked creature spell is kicked (Kavu Titan)	rul1_kicker.play	as expected
+Everflowing Chalice	4 the token of a copied Chalice counts the kicks	rul1_kicker.play	as expected
+Everflowing Chalice	5 kicker is paid once however much mana there is (Burst Lightning)	rul1_kicker.play	as expected
+Everflowing Chalice	6 a kicked spell triggers what waits for one, an unkicked does not	rul1_kicker.play	as expected
+Everflowing Chalice	7 cast without a kick it enters without counters and makes no mana	rul1_kicker.play	as expected
+Everflowing Chalice	7 one charge counter makes one mana, two make two	rul1_kicker.play	as expected
+Jaheira, Friend of the Forest	1 a Clue makes mana at once, a Soldier token only once it has been here since the turn began	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	2 a Clue makes mana at once, a Soldier token only once it has been here since the turn began	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	3 a Background beside a "choose a Background" commander		no play: speaks of building a deck
+Jaheira, Friend of the Forest	5 both commanders start in the command zone, the rest is the library		no play: speaks of a deck
+Jaheira, Friend of the Forest	6 a commander without its abilities is still the commander	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	6 a commander without abilities goes back to the command zone when it dies	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	7 the tax of each of two commanders is its own	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	7 the combat damage of two commanders is not added up	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	8 Command Beacon takes the commander its player chooses	rul1_commanders.play	otherwise (both commanders went to the hand); mended, Road of Return too
+Jaheira, Friend of the Forest	8 of two commanders its player chooses one (Road of Return)	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	9 one of two commanders on the battlefield is control of a commander, a Background too	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	10 two commanders of the same colors		no play: speaks of building a deck
+Jaheira, Friend of the Forest	11 a Background is no commander creature until something makes it one	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	11 a Background that became a creature has what commander creatures get	rul1_commanders.play	as expected
+Jaheira, Friend of the Forest	11 a commander creature that lost its abilities still gets those of the Background (Sword Coast Sailor)	rul1_commanders.play	as expected
+Rishkar's Expertise	2 the greatest power is counted as the spell resolves	rul1_free_casts.play	as expected
+Rishkar's Expertise	2 a creature that dies in response is not counted (Return of the Wildspeaker)	rul1_free_casts.play	as expected
+Rishkar's Expertise	8 the additional cost of a spell cast for nothing is paid	rul1_free_casts.play	as expected
+Rishkar's Expertise	8 without the cards to discard Cathartic Reunion is not cast	rul1_free_casts.play	as expected
+Rishkar's Expertise	8 no overload for a spell cast for nothing (Omniscience)	rul1_free_casts.play	as expected
+Rishkar's Expertise	8 a kicker is paid for a spell cast for nothing (Omniscience)	rul1_free_casts.play	as expected
+Midgar, City of Mako // Reactor Raid	1 in the graveyard an adventurer land is a land card and no sorcery	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	1 in the graveyard it is a creature card and no instant (Bonecrusher Giant)	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	3 the copy of the Adventure is gone, the card alone waits in exile	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	3 the copy of a land's Adventure can't be played as the land	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	4 exiled in any other way the land can't be played	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	5 a creature spell that has an Adventure counts though it never went on it	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	5 a permanent that has an Adventure enters with the counter	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	5 on an adventure the creature is cast from exile for five colors (Bonecrusher Giant)	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	6 the name of the Adventure may be named, it stops the Adventure alone	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	6 the name of the land's Adventure stops it, the land can be played	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	7 on the stack the Adventure has its own mana value and color, countered it is the land again	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	8 the land in exile takes the land play of the turn and its timing	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	9 an Adventure on the stack is no spell that has an Adventure	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	10 from the top the land may be played and its Adventure not cast	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	11 an effect that lets me cast for nothing lets me cast the Adventure for nothing	rul1_adventure.play	as expected
+Midgar, City of Mako // Reactor Raid	12 Town means nothing by itself		no play: explains a word
+Midgar, City of Mako // Reactor Raid	13 a copy has the Adventure too, and back in the hand it is a Clone	rul1_adventure.play	otherwise (the copy lost the Adventure); mended for copies of permanents and cards
+Guide of Souls	1 the target comes with the second trigger, three of six energy are paid once	rul1_energy.play	as expected
+Guide of Souls	3 {E} is one energy counter		no play: explains a word
+Guide of Souls	4 energy stays with the player when the Guide is gone and the turns go by	rul1_energy.play	as expected
+Guide of Souls	5 how to keep track of energy		no play: speaks of the table
+Guide of Souls	6 the target comes with the second trigger, three of six energy are paid once	rul1_energy.play	as expected
+Guide of Souls	6 with two energy the three can't be paid	rul1_energy.play	as expected
+Guide of Souls	6 an effect that adds a counter of each kind gives energy	rul1_energy.play	as expected
+Guide of Souls	7 energy stays with the player when the Guide is gone and the turns go by	rul1_energy.play	as expected
+Guide of Souls	8 the target comes with the second trigger, three of six energy are paid once	rul1_energy.play	as expected
+Guide of Souls	9 what follows if you do comes at once, no priority between	rul1_energy.play	as expected
+Guide of Souls	10 with the target gone no energy is got and none can be paid (Harnessed Lightning)	rul1_energy.play	as expected
+Clever Concealment	1 convoke helps to pay an alternative cost	rul1_convoke_phasing.play	as expected
+Clever Concealment	1 convoke pays the five colors of Fist of Suns (Stoke the Flames)	rul1_convoke_phasing.play	as expected
+Clever Concealment	2 a creature of two colors pays for white	rul1_convoke_phasing.play	as expected
+Clever Concealment	2 a creature of two colors pays for the color of its choice, no other	rul1_convoke_phasing.play	as expected
+Clever Concealment	5 Thalia's increase can be convoked, the mana value stays 4	rul1_convoke_phasing.play	as expected
+Clever Concealment	8 control for as long as Mind Flayer is controlled ends as it phases out	rul1_convoke_phasing.play	otherwise (the control went on while the source was phased out); mended for every "for as long as you control"
+Clever Concealment	8 control for as long as it is on the battlefield ends as it phases out (Sower of Temptation)	rul1_convoke_phasing.play	as expected
+Clever Concealment	9 Aura, Equipment and counters come back with the creature, untapped and ready to attack	rul1_convoke_phasing.play	as expected
+Clever Concealment	10 a phased out permanent has no effect, no trigger and is no target	rul1_convoke_phasing.play	as expected
+Clever Concealment	11 phasing is no leaving and no entering	rul1_convoke_phasing.play	as expected
+Clever Concealment	12 the type chosen is remembered as it phases in	rul1_convoke_phasing.play	as expected
+Clever Concealment	13 Aura, Equipment and counters come back with the creature, untapped and ready to attack	rul1_convoke_phasing.play	as expected
+Clever Concealment	13 a creature that phased in may pay a tap cost	rul1_convoke_phasing.play	as expected
+Tireless Tracker	1 a land played and a land put by a spell both trigger landfall	rul1_landfall.play	as expected
+Tireless Tracker	1 a land put onto the battlefield by a spell counts, one of an opponent does not (Lotus Cobra)	rul1_landfall.play	as expected
+Tireless Tracker	2 the landfall abilities are ordered by their controller, the last put on the stack first	rul1_landfall.play	as expected
+Tireless Tracker	2 and the other way round	rul1_landfall.play	as expected
+Tireless Tracker	3 a permanent that becomes a land triggers no landfall	rul1_landfall.play	as expected
+Tireless Tracker	4 Clue is an artifact type		no play: explains a word
+Tireless Tracker	5 with the target gone there is no Clue (Jace's Scrutiny)	rul1_landfall.play	as expected
+Tireless Tracker	5 with the target gone nobody investigates (Fateful Absence)	rul1_landfall.play	as expected
+Profane Tutor	2 exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown	rul1_suspend.play	as expected
+Profane Tutor	4 exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown	rul1_suspend.play	as expected
+Profane Tutor	5 exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown	rul1_suspend.play	as expected
+Profane Tutor	6 the target is chosen at the cast, a creature that came later may be it (Rift Bolt)	rul1_suspend.play	as expected
+Profane Tutor	7 a card without time counters is no suspended card (Shivan Sand-Mage)	rul1_suspend.play	as expected
+Profane Tutor	7 a card in exile with suspend and counters is one (Shivan Sand-Mage)	rul1_suspend.play	as expected
+Profane Tutor	8 the removal of a counter countered waits for the next upkeep	rul1_suspend.play	as expected
+Profane Tutor	9 exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown	rul1_suspend.play	as expected
+Profane Tutor	9 the last two counters gone at once by Shivan Sand-Mage let me cast it	rul1_suspend.play	as expected
+Profane Tutor	10 the cast countered, the card stays in exile without counters	rul1_suspend.play	as expected
+Profane Tutor	11 not cast it stays in exile for good	rul1_suspend.play	as expected
+Profane Tutor	12 a spell that suspend casts has its additional cost paid (Jhoira)	rul1_suspend.play	as expected
+Profane Tutor	12 a spell with overload is cast by suspend without it (Jhoira)	rul1_suspend.play	as expected
+Profane Tutor	13 X is 0 for a spell cast by suspend (Jhoira)	rul1_suspend.play	as expected
+Profane Tutor	14 the mana value of the spell is that of its cost (Rift Bolt)	rul1_suspend.play	as expected
+Profane Tutor	14 a spell without a mana cost has mana value 0	rul1_suspend.play	as expected
+Profane Tutor	15 without a cost to pay it can't be cast from the hand	rul1_suspend.play	as expected
+Profane Tutor	15 As Foretold casts it, for {0} instead of the cost it has not	rul1_suspend.play	as expected
+Profane Tutor	16 exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown	rul1_suspend.play	as expected
+Profane Tutor	16 a tutor that says so shows its card (Personal Tutor)	rul1_suspend.play	as expected
+Karn's Bastion	1 what gets a counter is chosen as the ability resolves	rul1_proliferate.play	as expected
+Karn's Bastion	2 some of them, an opponent's and a player too	rul1_proliferate.play	as expected
+Karn's Bastion	2 none at all may be chosen	rul1_proliferate.play	as expected
+Karn's Bastion	3 +1/+1 and -1/-1 counters go in pairs	rul1_proliferate.play	as expected
+Karn's Bastion	4 one more of each kind it has	rul1_proliferate.play	as expected
+Karn's Bastion	5 with none chosen the player has proliferated (Ezuri)	rul1_proliferate.play	as expected
+Karn's Bastion	5 with nothing to choose the player has proliferated (Ezuri)	rul1_proliferate.play	as expected
+Karn's Bastion	6 some of them, an opponent's and a player too	rul1_proliferate.play	as expected
+Karn's Bastion	6 a suspended card gets no counter	rul1_proliferate.play	as expected
+Kozilek, the Broken Reality	1 turned face up a tapped creature stays tapped	rul1_colossi.play	as expected
+Kozilek, the Broken Reality	5 the trigger of a countered Kozilek manifests and draws	rul1_colossi.play	as expected
+Kozilek, the Broken Reality	13 face-down cards are told apart		no play: speaks of the table
+Virtue of Persistence // Locthwain Scorn	2 the Adventure's mana value is 2, its copy ceases to exist	rul1_adventure.play	as expected
+Virtue of Persistence // Locthwain Scorn	4 the Adventure that fails to resolve goes to the graveyard	rul1_adventure.play	as expected
+Virtue of Persistence // Locthwain Scorn	4 the Adventure that resolves waits in exile and is cast as the enchantment	rul1_adventure.play	as expected
+Virtue of Persistence // Locthwain Scorn	5 exiled in any other way the enchantment can't be cast	rul1_adventure.play	as expected
+Virtue of Persistence // Locthwain Scorn	7 the Adventure's mana value is 2, its copy ceases to exist	rul1_adventure.play	as expected
+Virtue of Persistence // Locthwain Scorn	8 a creature spell that has an Adventure counts though it never went on it (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Virtue of Persistence // Locthwain Scorn	8 a permanent that has an Adventure enters with the counter (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Virtue of Persistence // Locthwain Scorn	8 on an adventure the creature is cast from exile for five colors (Bonecrusher Giant)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Virtue of Persistence // Locthwain Scorn	9 an Adventure on the stack is no spell that has an Adventure (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 9
+Virtue of Persistence // Locthwain Scorn	10 a copy has the Adventure too, and back in the hand it is a Clone (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 13
+Grave Researcher // Reanimate	3 in the graveyard a creature card with mana value 3, no sorcery	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	4 prepared once, the copy waits in exile and is gone after its cast	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	4 the copy is gone when the prepared creature leaves	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	5 a copy of a prepared creature is not prepared, but may become so	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	6 a creature without a prepare spell does not become prepared	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	7 the creature is there as the life is lost, Platinum Emperion keeps it	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	8 from the hand only the creature is cast	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	10 only the one who controls the prepared creature now casts the copy	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	11 the spell that finds no target does nothing, the creature stays unprepared	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	12 prepared once, the copy waits in exile and is gone after its cast	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	14 the life lost goes by the card in the graveyard, not by what it became	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	15 the creature is exiled when the one who reanimated it leaves the game	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	16 As Foretold casts the copy for nothing	rul1_prepared.play	otherwise (As Foretold and Fist of Suns did not see the copy in exile); mended for prepared copies, cards on an adventure and aftermath halves
+Grave Researcher // Reanimate	16 Fist of Suns may pay for the copy	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	16 the aftermath half may be paid for with Fist of Suns too (Destined // Lead)	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	17 without its abilities it stays prepared	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	18 prepared once, the copy waits in exile and is gone after its cast	rul1_prepared.play	as expected
+Grave Researcher // Reanimate	20 the name of the prepare spell can be named, the creature is still cast	rul1_prepared.play	as expected
+Sink into Stupor // Soporific Springs	1 a spell that can't be countered goes back to the hand	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	2 a copy of a spell returned to the hand is gone	rul1_modal_faces.play	otherwise (the copy stayed on the stack); mended for a copy that any effect moves off the stack
+Sink into Stupor // Soporific Springs	2 Unsubstantiate and a copy of a spell	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	3 where no creature spell may be cast the land side is still played	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	5 lands may be played from the graveyard, the spell side not cast	rul1_modal_faces.play	otherwise (the land side was not offered outside the hand); mended for every permission to play lands, limited ones too
+Sink into Stupor // Soporific Springs	5 the land side is played from the top of the library (Malakir Rebirth)	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	5 the land side uses up a permission that works once a turn (Malakir Rebirth)	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	6 put by an effect it counts as its front face, no land	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	6 put onto the battlefield it enters with the front face up (Glasspool Mimic)	rul1_modal_faces.play	as expected
+Sink into Stupor // Soporific Springs	8 a modal card is not transformed (Selfless Glyphweaver)	rul1_modal_faces.play	as expected
+Emrakul, the World Anew	1 the trigger of a countered Emrakul takes the creatures for good	rul1_colossi.play	as expected
+Emrakul, the World Anew	1 the trigger resolves before Emrakul, the creatures are kept	rul1_colossi.play	as expected
+Emrakul, the World Anew	2 the trigger resolves before Emrakul, the creatures are kept	rul1_colossi.play	as expected
+Emrakul, the World Anew	3 discarded it goes to exile and may be cast for its madness cost	rul1_madness.play	as expected
+Emrakul, the World Anew	3 not cast it goes to the graveyard and can't be cast later (Fiery Temper)	rul1_madness.play	as expected
+Emrakul, the World Anew	6 discarded into exile it was discarded all the same (Fiery Temper)	rul1_madness.play	as expected
+Emrakul, the World Anew	6 a creature card with madness was a creature card discarded (Basking Rootwalla)	rul1_madness.play	as expected
+Emrakul, the World Anew	7 cast for madness it can be countered, and goes to the graveyard (Fiery Temper)	rul1_madness.play	as expected
+Emrakul, the World Anew	7 cast for madness it can be copied (Fiery Temper)	rul1_madness.play	as expected
+Emrakul, the World Anew	8 a creature is cast in the opponent's turn (Basking Rootwalla)	rul1_madness.play	as expected
+Emrakul, the World Anew	9 not cast it goes to the graveyard and can't be cast later (Fiery Temper)	rul1_madness.play	as expected
+Emrakul, the World Anew	10 the madness trigger and its spell come before what the discard paid for	rul1_madness.play	as expected
+Necrogoyf	1 a card milled is no card discarded	rul1_madness.play	as expected
+Necrogoyf	9 a card discarded as a trigger resolves is in exile, its madness waits for the end	rul1_madness.play	as expected
+Necrogoyf	9 Tormenting Voice draws before the madness is cast	rul1_madness.play	as expected
+Barren Moor	1 cycling is an activated ability that Stifle counters	rul1_cycling.play	as expected
+Barren Moor	1 an effect against activated abilities of creatures' cards does not see a spell in cycling (Krosan Tusker)	rul1_cycling.play	as expected
+Monster Manual // Zoological Study	1 an artifact card with mana value 4 in the graveyard	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	1 Refurbish returns it as the artifact	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	3 with no artifact spells allowed the Adventure is cast	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	4 from exile the artifact is cast, and only with sorcery timing	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	4 countered the Adventure goes to the graveyard	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	5 exiled from the graveyard it can't be cast	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	6 from exile the artifact is cast, and only with sorcery timing	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	7 the copy of the Adventure is gone	rul1_adventure.play	as expected
+Monster Manual // Zoological Study	8 a creature spell that has an Adventure counts though it never went on it (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Monster Manual // Zoological Study	8 a permanent that has an Adventure enters with the counter (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Monster Manual // Zoological Study	8 on an adventure the creature is cast from exile for five colors (Bonecrusher Giant)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 5
+Monster Manual // Zoological Study	9 a copy has the Adventure too, and back in the hand it is a Clone (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 13
+Monster Manual // Zoological Study	10 the name of the Adventure may be named, it stops the Adventure alone (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 6
+Monster Manual // Zoological Study	10 the name of the land's Adventure stops it, the land can be played (Midgar)	rul1_adventure.play	as expected, the same ruling as Midgar, City of Mako 6
+Monster Manual // Zoological Study	11 Fist of Suns pays for the Adventure	rul1_adventure.play	as expected
+Mockingbird	1 all the mana spent counts, not X alone	rul1_spell_copies.play	as expected
+Mockingbird	1 a creature beyond the mana spent can't be copied	rul1_spell_copies.play	as expected
+Mockingbird	1 the mana for an increase is mana spent	rul1_spell_copies.play	as expected
+Urza, Lord High Artificer	1 the Construct counts itself and grows with each artifact	rul1_spell_copies.play	as expected
+Expansion // Explosion	1 with one target gone the other is affected	rul1_spell_copies.play	as expected
+Expansion // Explosion	2 a copy keeps its targets unless new ones are chosen, a spell without targets is copied	rul1_spell_copies.play	as expected
+Expansion // Explosion	3 the copy has the mode of the spell	rul1_spell_copies.play	as expected
+Expansion // Explosion	4 the copy has the X of the spell	rul1_spell_copies.play	as expected
+Expansion // Explosion	5 the division stays, the targets may change	rul1_spell_copies.play	as expected
+Expansion // Explosion	6 a copy counts the kicker that was paid	rul1_spell_copies.play	as expected
+Expansion // Explosion	7 what is chosen as the spell resolves is chosen for the copy anew	rul1_spell_copies.play	as expected
+Expansion // Explosion	9 a copy keeps its targets unless new ones are chosen, a spell without targets is copied	rul1_spell_copies.play	as expected
+Expansion // Explosion	9 a spell without targets is copied	rul1_spell_copies.play	as expected
+Expansion // Explosion	9 a spell of mana value 5 is no target	rul1_spell_copies.play	as expected
+Apex Devastator	3 of an adventurer card the side that costs too much is not cast (Bloodbraid Elf)	rul1_library_top.play	as expected
+Apex Devastator	4 the mana value of the cascade spell does not go by what was paid (Bloodbraid Elf)	rul1_library_top.play	as expected
+Apex Devastator	5 the card is exiled face up, its spell resolves before the Elf (Bloodbraid Elf)	rul1_library_top.play	as expected
+Apex Devastator	8 the card is exiled face up, its spell resolves before the Elf (Bloodbraid Elf)	rul1_library_top.play	as expected
+Apex Devastator	11 each cascade resolves with its spell before the next one	rul1_library_top.play	as expected
+Apex Devastator	11 the second cascade comes after the first spell (Maelstrom Wanderer)	rul1_library_top.play	as expected
+Temple of Silence	1 the card may stay on top or go to the bottom	rul1_library_top.play	as expected
+Temple of Silence	1 one stays, the other goes, then the draw (Preordain)	rul1_library_top.play	as expected
+Temple of Silence	1 surveil, then the draws (Notion Rain)	rul1_library_top.play	as expected
+Temple of Silence	2 one stays, the other goes, then the draw (Preordain)	rul1_library_top.play	as expected
+Temple of Silence	2 two cards go to the bottom in the order I choose (Preordain)	rul1_library_top.play	as expected
+Temple of Silence	2 the sacrifice is part of the cast (Deadly Dispute)	rul1_library_top.play	as expected
+Temple of Silence	3 one stays, the other goes, then the draw (Preordain)	rul1_library_top.play	as expected
+Temple of Silence	4 with the target gone there is no scry (Chain to Memory)	rul1_library_top.play	as expected
+Bolas's Citadel	4 a land from the top takes the land play of the turn	rul1_library_top.play	as expected
+Bolas's Citadel	5 X is 0 for a spell from the top	rul1_library_top.play	as expected
+Bolas's Citadel	7 it may be sacrificed to its own ability	rul1_library_top.play	as expected
+Springheart Nantuko	1 unattached it makes an Insect without a payment	rul1_landfall.play	as expected
+Springheart Nantuko	2 a creature that becomes a land triggers no landfall	rul1_landfall.play	as expected
+Springheart Nantuko	3 two landfall abilities go on the stack in the order I choose	rul1_landfall.play	as expected
+Springheart Nantuko	3 the other order	rul1_landfall.play	as expected
+Springheart Nantuko	5 unattached it makes an Insect without a payment	rul1_landfall.play	as expected
+Springheart Nantuko	5 attached and not paid it makes an Insect	rul1_landfall.play	as expected
+Springheart Nantuko	5 attached to an opponent's creature it only makes an Insect	rul1_landfall.play	as expected
+Springheart Nantuko	6 the Aura of a tapped creature is untapped when it comes off	rul1_landfall.play	as expected
+Springheart Nantuko	6 the Aura of a tapped creature is untapped when it comes off (Boon Satyr)	rul1_landfall.play	as expected
+Hero of Iroas	1 the increase is added first, then the reduction, the mana value stays	rul1_costs.play	as expected
+Hero of Iroas	2 a cost of colored mana alone is not reduced	rul1_costs.play	as expected
+Hero of Iroas	2 a generic part is	rul1_costs.play	as expected
+Hero of Iroas	3 a card cast for bestow is an Aura spell and costs one less	rul1_costs.play	otherwise (the reduction looked at the creature card); mended for all 24 cards with bestow
+Hero of Iroas	3 the same card cast as a creature costs the whole	rul1_costs.play	as expected
+Walk-In Closet // Forgotten Cellar	1 one land a turn from the graveyard, in my main phase	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	2 a land in the graveyard is not cycled	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	4 on the stack only the door cast counts	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	5 discarded a Room is one card	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	7 a permission by mana value goes by the door that is cast	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	9 with both doors open the mana value is the sum, with one door that door's	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	10 the token of a copied Room spell has the door that was cast unlocked	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	11 put onto the battlefield both doors are locked, it has no name and no ability	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	12 put onto the battlefield both doors are locked, it has no name and no ability	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	13 unlocking is a special action in my main phase with an empty stack	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	14 Panharmonicon does not double the trigger of the door unlocked as the Room enters	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	16 a Room with both doors locked may be the target, no door is locked (Marina Vendrell)	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	17 the door is unlocked without a target for its trigger (Roaring Furnace)	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	18 the second door fully unlocks the Room, the first does not	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	20 spells from the graveyard are paid in full, cards that would go there are exiled, a token is not	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	20 a token dies as ever	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	21 spells from the graveyard are paid in full, cards that would go there are exiled, a token is not	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	21 an additional cost is paid, without it the spell is not cast	rul1_rooms.play	as expected
+Walk-In Closet // Forgotten Cellar	21 overload from the graveyard, and exile	rul1_rooms.play	as expected
+Hunted Bonebrute	2 face down on the stack it has mana value 0 and costs 3	rul1_face_down.play	as expected
+Hunted Bonebrute	4 turned face up without the stack, and nothing enters	rul1_face_down.play	as expected
+Hunted Bonebrute	7 turned face up without the stack, and nothing enters	rul1_face_down.play	as expected
+Hunted Bonebrute	7 cast face up it does enter	rul1_face_down.play	as expected
+Hunted Bonebrute	9 the spell aimed at it and the Aura on it stay as it turns face up	rul1_face_down.play	as expected
+Hunted Bonebrute	9 Doom Blade fails as the face-down creature turns up black	rul1_face_down.play	as expected
+Hunted Bonebrute	12 face-down cards are told apart		no play: speaks of the table
+Personal Tutor	1 a player who searches for a sorcery need not find it	rul1_library_top.play	as expected
+Lae'zel, Vlaakith's Champion	4 without abilities it is still the commander	rul1_commanders.play	as expected
+Lae'zel, Vlaakith's Champion	8 two commanders of the same colors		no play: speaks of building a deck
+Muraganda Raceway	1 speed 1 comes at once without the stack, for its controller alone	rul1_speed.play	as expected
+Muraganda Raceway	1 control of it gives speed to the one who took it (The Speed Demon)	rul1_speed.play	as expected
+Muraganda Raceway	2 speed stays without the permanent, goes up once in each of my turns, 4 is the most	rul1_speed.play	as expected
+Muraganda Raceway	2 speed is kept when the permanent has gone	rul1_speed.play	as expected
+Muraganda Raceway	3 speed 1 comes at once without the stack, for its controller alone	rul1_speed.play	as expected
+Muraganda Raceway	4 speed counts 0 for a player without one (The Speed Demon)	rul1_speed.play	as expected
+Muraganda Raceway	5 speed stays without the permanent, goes up once in each of my turns, 4 is the most	rul1_speed.play	as expected
+Muraganda Raceway	6 speed stays without the permanent, goes up once in each of my turns, 4 is the most	rul1_speed.play	as expected
+Muraganda Raceway	6 below max speed it makes one mana	rul1_speed.play	as expected
+Court of Grace	1 no monarch at the start, then one, the older one no longer	rul1_monarch.play	as expected
+Court of Grace	1 the monarch gets an Angel instead of the Spirit	rul1_monarch.play	as expected
+Court of Grace	2 combat damage to the monarch hands the title on, other damage does not	rul1_monarch.play	otherwise (who is the monarch is right, but the draw and the change of the title do not use the stack); left as (rul1a)
+Court of Grace	3 the player draws though another became the monarch in response	rul1_monarch.play	otherwise (the draw does not use the stack, so nobody can respond); left as (rul1a)
+Court of Grace	4 the monarch leaves in another's turn, that player is the monarch	rul1_monarch.play	as expected
+Court of Grace	4 the monarch leaves in the own turn, the next player is the monarch	rul1_monarch.play	as expected
+Court of Grace	5 the monarch dies of the combat damage, the attacker's controller is the monarch by the turn	rul1_monarch.play	as expected
+Nadaar, Selfless Paladin	1 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	2 the first room is entered and its ability triggers	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	3 the first room is entered and its ability triggers	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	4 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	5 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	6 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	7 dungeons are not part of a deck		no play: speaks of a deck
+Nadaar, Selfless Paladin	8 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	9 the last room completes the dungeon, a Nadaar that comes later counts it, the next venture starts anew	rul1_dungeons.play	as expected
+Nadaar, Selfless Paladin	10 a venture while the ability of a room waits goes on in the same dungeon	rul1_dungeons.play	as expected
+Underworld Breach	1 a creature sacrificed to the spell is not exiled for it, the cards are chosen among the graveyard as it is	rul1_escape.play	as expected
+Underworld Breach	3 a spell that resolved is cast again at once, three others exiled	rul1_escape.play	as expected
+Underworld Breach	3 with two other cards it can't be cast	rul1_escape.play	as expected
+Underworld Breach	4 the Adventure escapes for its own cost	rul1_escape.play	as expected
+Underworld Breach	4 the half of a split card escapes for its own cost	rul1_escape.play	as expected
+Underworld Breach	5 a sorcery escapes only with sorcery timing	rul1_escape.play	as expected
+Underworld Breach	7 flashback or escape, one of them	rul1_escape.play	as expected
+Underworld Breach	8 no overload with escape, a kicker is paid	rul1_escape.play	as expected
+Underworld Breach	8 no overload	rul1_escape.play	as expected
+Underworld Breach	10 a card without a mana cost can't escape	rul1_escape.play	as expected
+Badgermole Cub	1 a creature tapped for its own mana gives one more, without the stack	rul1_earthbend.play	as expected
+Badgermole Cub	3 a land that is a creature already is earthbent again, colorless	rul1_earthbend.play	as expected
+Badgermole Cub	4 returned to the hand the land stays there	rul1_earthbend.play	as expected
+Badgermole Cub	4 dead or exiled it comes back tapped	rul1_earthbend.play	as expected
+Badgermole Cub	5 a creature tapped for its own mana gives one more, without the stack	rul1_earthbend.play	as expected
+Badgermole Cub	5 a creature tapped for another object's ability gives nothing more	rul1_earthbend.play	as expected
+Badgermole Cub	6 the land gone in response, nothing is earthbent	rul1_earthbend.play	as expected
+Badgermole Cub	7 a land that is a creature already is earthbent again, colorless	rul1_earthbend.play	as expected
+Not Dead After All	2 both halves of a melded creature come back, each with a Role	rul1_roles.play	otherwise (one card came back, with one Role); mended for "return it" of melded and merged permanents and for tokens made attached to several
+Not Dead After All	2 both cards of a melded land creature come back tapped (Supernatural Stamina)	rul1_roles.play	as expected
+Not Dead After All	3 a Role is a colorless Aura enchantment	rul1_roles.play	as expected
+Not Dead After All	4 of two Roles of one player the older goes	rul1_roles.play	as expected
+Not Dead After All	5 two at once under Doubling Season, one is kept	rul1_roles.play	as expected
+Not Dead After All	6 a Role of each of two players may stay	rul1_roles.play	as expected
+Not Dead After All	8 protection from enchantments, no Role is made	rul1_roles.play	as expected
+Not Dead After All	9 hexproof does not keep a Role away	rul1_roles.play	as expected
+Not Dead After All	9 the hexproof it gives does not stop its Role (Royal Treatment)	rul1_roles.play	as expected
+Not Dead After All	10 which sets make which Roles		no play: lists cards
+Saw It Coming	1 foretold in answer to a spell in my turn, without the stack	rul1_foretell.play	as expected
+Saw It Coming	1 not in another's turn, cast there from exile	rul1_foretell.play	as expected
+Saw It Coming	1 another's turn is no time to foretell	rul1_foretell.play	as expected
+Saw It Coming	2 not in another's turn, cast there from exile	rul1_foretell.play	as expected
+Saw It Coming	2 a creature foretold is cast in my next turn, not in another's (Augury Raven)	rul1_foretell.play	as expected
+Saw It Coming	3 cast for the foretell cost no other alternative cost is open	rul1_foretell.play	as expected
+Grim Haruspex	1 face down for three, up for its cost at once	rul1_face_down.play	as expected
+Grim Haruspex	2 face down for three, up for its cost at once	rul1_face_down.play	as expected
+Grim Haruspex	4 face down for three, up for its cost at once	rul1_face_down.play	as expected
+Grim Haruspex	6 an Aura and a spell aimed at it stay as it turns face up	rul1_face_down.play	as expected
+Grim Haruspex	7 I may look at my face-down cards, not at others'		no play: the plays harness has no word for what a seat sees
+Grim Haruspex	8 face-down cards are told apart		no play: speaks of the table
+Grim Haruspex	9 a face-down permanent that leaves the battlefield is shown	rul1_face_down.play	as expected
+Sanctum Lurker	1 a Jace card is no Jace token, a new token is made	rul1_walkers.play	as expected
+Sanctum Lurker	2 with the target gone no Jace is empowered (No Admittance)	rul1_walkers.play	as expected
+Sanctum Lurker	3 a planeswalker with no loyalty stays and may be activated for more	rul1_walkers.play	as expected
+Sanctum Lurker	3 once the Lurker is gone the planeswalker goes	rul1_walkers.play	as expected
+Sanctum Lurker	4 the Jace token that is there gets the counters	rul1_walkers.play	as expected
+Baton of Morale	1 the damage of the blocker is divided by the attacker's controller	rul1_banding.play	as expected
+Baton of Morale	1 a blocker with banding divides the attacker's damage	rul1_banding.play	as expected
+Baton of Morale	2 one creature without banding may join, not two	rul1_banding.play	as expected
+Baton of Morale	2 many with banding and one without make one band	rul1_banding.play	as expected
+Baton of Morale	3 one creature without banding may join, not two	rul1_banding.play	as expected
+Baton of Morale	4 a band attacks one player	rul1_banding.play	as expected
+Baton of Morale	4 a band attacks one planeswalker, not the player beside it	rul1_banding.play	as expected
+Diabolic Intent	2 the creature is gone before anyone may answer, exactly one	rul1_library_top.play	as expected
+Diabolic Intent	3 the creature is gone before anyone may answer, exactly one	rul1_library_top.play	as expected
+Diabolic Intent	3 without a creature it can't be cast	rul1_library_top.play	as expected
+Dualcaster Mage	5 the copy keeps the mode	rul1_classes.play	as expected
+Caretaker's Talent	2 the new token has neither the counters nor the Equipment nor the size of the old one	rul1_classes.play	as expected
+Caretaker's Talent	4 level by level, each keeps what the ones before gave	rul1_classes.play	as expected
+Caretaker's Talent	4 the trigger of level 2 comes as the level is reached, the level ability is answered on the stack (Wizard Class)	rul1_classes.play	as expected
+Caretaker's Talent	5 level by level, each keeps what the ones before gave	rul1_classes.play	as expected
+Caretaker's Talent	5 the second level can't be skipped (Ranger Class)	rul1_classes.play	as expected
+Caretaker's Talent	6 level by level, each keeps what the ones before gave	rul1_classes.play	as expected
+Caretaker's Talent	7 level by level, each keeps what the ones before gave	rul1_classes.play	as expected
+Caretaker's Talent	7 the trigger of level 2 comes as the level is reached, the level ability is answered on the stack (Wizard Class)	rul1_classes.play	as expected
+Caretaker's Talent	8 level by level, each keeps what the ones before gave	rul1_classes.play	as expected
+Caretaker's Talent	8 the second level can't be skipped (Ranger Class)	rul1_classes.play	as expected
+Disrupt Decorum	2 goaded by two of three opponents it attacks the third	rul1_goad.play	as expected
+Disrupt Decorum	2 goaded by each opponent it attacks any one	rul1_goad.play	as expected
+Disrupt Decorum	3 a creature that can't attack stays home	rul1_goad.play	as expected
+Disrupt Decorum	3 nobody is made to pay for an attack	rul1_goad.play	otherwise (a goaded creature that could attack one player for nothing stayed home because another asked a price); mended with encore
+Disrupt Decorum	3 with a cost for every player it may stay home	rul1_goad.play	as expected
+Disrupt Decorum	4 without abilities it is still goaded	rul1_goad.play	as expected
+Disrupt Decorum	5 in a second combat it attacks again	rul1_goad.play	as expected
+Disrupt Decorum	6 a creature that comes later is not goaded	rul1_goad.play	as expected
+Blade of Selves	1 two instances of myriad trigger apart	rul1_attack_copies.play	as expected
+Blade of Selves	2 the copies of an animated land enter, attack nobody and are exiled	rul1_attack_copies.play	as expected
+Blade of Selves	3 of the tokens of a legendary creature one stays, all of them entered	rul1_attack_copies.play	as expected
+Blade of Selves	5 with one opponent there is no token	rul1_attack_copies.play	as expected
+Blade of Selves	6 a token may attack the planeswalker, chosen as it is made	rul1_attack_copies.play	as expected
+Blade of Selves	8 the tokens enter together, each one sees the others and its own trigger works	rul1_attack_copies.play	as expected
+Blade of Selves	8 the tokens enter tapped and attacking, are exiled at the end of combat (Broodbirth Viper)	rul1_attack_copies.play	as expected
+Blade of Selves	10 of the tokens of a legendary creature one stays, all of them entered	rul1_attack_copies.play	as expected
+Blade of Selves	10 the tokens enter together, each one sees the others and its own trigger works	rul1_attack_copies.play	as expected
+Suspend	2 a sorcery is suspended only when a sorcery could be cast	rul1_suspend.play	as expected
+Suspend	2 with Leyline of Anticipation it is suspended in another's turn	rul1_suspend.play	as expected
+Suspend	2 Meddling Mage keeps the named card from being suspended	rul1_suspend.play	otherwise (a card that no rule lets me cast was suspended); mended for every "can't cast" and split second
+Suspend	2 a creature card of which the kind can't be cast is not suspended	rul1_suspend.play	as expected
+Gudul Lurker	1 turned face up after the block it stays blocked	rul1_face_down.play	as expected
+Gudul Lurker	2 face down on the stack it has mana value 0, no color and no name (Exalted Angel)	rul1_face_down.play	as expected
+Gudul Lurker	2 the counter comes with the turning, not on the stack (Stratus Dancer)	rul1_face_down.play	as expected
+Gudul Lurker	3 a manifested one turned up for its mana cost gets no counter	rul1_face_down.play	as expected
+The Celestus	1 one spell in the turn before is not enough to end the night	rul1_day_night.play	as expected
+The Celestus	2 a draw that something else replaces still asks for the discard	rul1_day_night.play	as expected
+The Celestus	3 a turn without a spell makes it night before the untap	rul1_day_night.play	as expected
+The Celestus	4 neither day nor night until something makes it so, then day	rul1_day_night.play	as expected
+The Celestus	5 a turn without a spell makes it night before the untap	rul1_day_night.play	as expected
+Meathook Massacre II	1 a card that left the graveyard does not come back, paid or not	rul1_afterlife.play	as expected
+Meathook Massacre II	1 mine come back for 3 life, with the counter they are exiled the second time	rul1_afterlife.play	as expected
+Meathook Massacre II	4 with a finality counter it goes to the hand as ever, and dies into exile even without abilities	rul1_afterlife.play	as expected
+Meathook Massacre II	5 with a finality counter it goes to the hand as ever, and dies into exile even without abilities	rul1_afterlife.play	as expected
+Meathook Massacre II	6 two finality counters exile it once, as one does	rul1_unearth_phyrexian.play	as expected
+Starfield of Nyx	2 an Aura returned may go to a creature with hexproof	rul1_afterlife.play	as expected
+Stinkdrinker Bandit	2 the unblocked Rogue keeps the bonus though it becomes blocked	rul1_unblocked.play	as expected
+Stinkdrinker Bandit	2 a blocked Rogue gets nothing	rul1_unblocked.play	as expected
+Loyal Retainers	1 before the attack of the first combat alone	rul1_afterlife.play	as expected
+Loyal Retainers	1 not in the second beginning of combat	rul1_afterlife.play	as expected
+Loyal Retainers	1 not in the turn of another	rul1_afterlife.play	as expected
+Doc Aurlock, Grizzled Genius	1 two generic less from the graveyard, the mana value stays, colored mana is paid	rul1_costs_from_elsewhere.play	as expected
+Doc Aurlock, Grizzled Genius	2 two generic less from the graveyard, the mana value stays, colored mana is paid	rul1_costs_from_elsewhere.play	as expected
+Doc Aurlock, Grizzled Genius	2 plotting for the colored part, then cast for nothing on a later turn alone	rul1_costs_from_elsewhere.play	as expected
+Doc Aurlock, Grizzled Genius	2 from the hand nothing is less	rul1_costs_from_elsewhere.play	as expected
+Doc Aurlock, Grizzled Genius	3 plotting for the colored part, then cast for nothing on a later turn alone	rul1_costs_from_elsewhere.play	as expected
+Doc Aurlock, Grizzled Genius	5 plotting for the colored part, then cast for nothing on a later turn alone	rul1_costs_from_elsewhere.play	as expected
+Impulsive Pilferer	1 with a price on the attack the token may stay home	rul1_attack_copies.play	as expected
+Impulsive Pilferer	1 a token that can't attack its player may attack another	rul1_attack_copies.play	otherwise (a token whose own player asks a price kept every token from having to attack); mended for encore and goad
+Impulsive Pilferer	2 a token for each opponent still in the game, each must attack its own	rul1_attack_copies.play	as expected
+Impulsive Pilferer	3 the tokens are as the card is printed	rul1_attack_copies.play	as expected
+Impulsive Pilferer	4 the card is exiled as a cost, before anyone may answer	rul1_attack_copies.play	as expected
+Impulsive Pilferer	5 with a price on the attack the token may stay home	rul1_attack_copies.play	as expected
+Impulsive Pilferer	6 a token under another's control is not sacrificed	rul1_attack_copies.play	as expected
+Impulsive Pilferer	7 a token for each opponent still in the game, each must attack its own	rul1_attack_copies.play	as expected
+Storm-Kiln Artist	1 a trigger for the cast and one for each copy	rul1_magecraft.play	as expected
+Storm-Kiln Artist	2 draws for each cast and for the copy (Archmage Emeritus)	rul1_magecraft.play	as expected
+Storm-Kiln Artist	3 the copy of a card in exile triggers as it is cast, once (Archmage Emeritus)	rul1_magecraft.play	as expected
+Storm-Kiln Artist	4 a trigger for the cast and one for each copy	rul1_magecraft.play	as expected
+Storm-Kiln Artist	4 draws for each cast and for the copy (Archmage Emeritus)	rul1_magecraft.play	as expected
+Pippin, Warden of Isengard	3 a Food sacrificed pays one cost	rul1_costs.play	as expected
+Pippin, Warden of Isengard	5 both commanders start in the command zone		no play: speaks of a deck
+Pippin, Warden of Isengard	8 one of two commanders on the battlefield is control of a commander, a Background too (Jaheira)	rul1_commanders.play	as expected, the same ruling as Jaheira, Friend of the Forest 9
+Dancing from Dark to Dawn	4 with another landfall the order is chosen	rul1_landfall.play	as expected
+Consider	1 the card looked at is put into the graveyard before the draw	rul1_library_top.play	as expected
+Lunarch Veteran // Luminous Phantom	1 countered after disturb it is exiled	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	1 it enters as the back face and is exiled when it dies	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	1 milled from the library the card is not exiled, its front face counts (Baithook Angler)	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	2 a copy of the spell is a token of the back face	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	3 the mana value is the front face's, the increase is paid, the characteristics are the back face's	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	3 disturb costs its cost, the mana value is 2 (Baithook Angler)	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	4 the mana value is the front face's, the increase is paid, the characteristics are the back face's	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	4 disturb costs its cost, the mana value is 2 (Baithook Angler)	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	5 it enters as the back face and is exiled when it dies	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	6 the mana value is the front face's, the increase is paid, the characteristics are the back face's	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	6 from the hand only the front face is cast (Baithook Angler)	rul1_disturb.play	as expected
+Lunarch Veteran // Luminous Phantom	7 disturb stands on front faces		no play: speaks of the cards printed
+Splinter's Technique	1 the creature enters tapped and attacking the player the returned one attacked, and was not declared (Elektra)	rul1_unblocked.play	as expected
+Splinter's Technique	2 the creature enters tapped and attacking the player the returned one attacked, and was not declared (Elektra)	rul1_unblocked.play	as expected
+Splinter's Technique	3 sneak only in the declare blockers step	rul1_unblocked.play	as expected
+Desperate Ritual	1 two cards spliced at once, each with its own target, not onto itself	rul1_overload_splice.play	as expected
+Desperate Ritual	2 two cards spliced at once, each with its own target, not onto itself	rul1_overload_splice.play	as expected
+Desperate Ritual	3 two cards spliced at once, each with its own target, not onto itself	rul1_overload_splice.play	as expected
+Desperate Ritual	4 with every target gone nothing happens (Glacial Ray)	rul1_overload_splice.play	as expected
+Cyclonic Rift	1 cast for nothing it has one target (Vandalblast)	rul1_overload_splice.play	as expected
+Cyclonic Rift	2 overloaded it has no target and takes permanents with hexproof and protection	rul1_overload_splice.play	as expected
+Cyclonic Rift	2 for its mana cost it has one target, not one with hexproof	rul1_overload_splice.play	as expected
+Cyclonic Rift	3 overloaded it has no target and takes permanents with hexproof and protection	rul1_overload_splice.play	as expected
+Cyclonic Rift	3 for its mana cost it has one target, not one with hexproof	rul1_overload_splice.play	as expected
+Cyclonic Rift	4 the overload cost takes the increase, the mana value is 2	rul1_overload_splice.play	as expected
+Fallen Shinobi	1 of the cards exiled the sorcery waits for the main phase, the land takes the land play	rul1_ninjas.play	as expected
+Fallen Shinobi	1 the next turn the cards are out of reach	rul1_ninjas.play	as expected
+Fallen Shinobi	4 ninjutsu once blocks are declared, attacking the same player	rul1_ninjas.play	as expected
+Fallen Shinobi	6 ninjutsu once blocks are declared, attacking the same player	rul1_ninjas.play	as expected
+Fallen Shinobi	6 attacking the same planeswalker (Ninja of the Deep Hours)	rul1_ninjas.play	as expected
+Fallen Shinobi	8 in the damage step it comes too late for damage (Ninja of the Deep Hours)	rul1_ninjas.play	as expected
+K-9, Mark I	1 which two commanders Doctor's companion allows		no play: speaks of building a deck
+K-9, Mark I	4 both commanders start in the command zone		no play: speaks of a deck
+K-9, Mark I	5 the tax of each of two commanders is its own (Jaheira)	rul1_commanders.play	as expected, the same ruling as Jaheira, Friend of the Forest 7
+K-9, Mark I	5 the combat damage of two commanders is not added up (Jaheira)	rul1_commanders.play	as expected, the same ruling as Jaheira, Friend of the Forest 7
+Archpriest of Shadows	1 backup on itself gives the counter alone	rul1_backup.play	as expected
+Archpriest of Shadows	2 another creature gets the abilities, the Archpriest keeps them	rul1_backup.play	as expected
+Archpriest of Shadows	3 a copy of it has backup too	rul1_backup.play	as expected
+Archpriest of Shadows	4 an ability it was given is not handed on (Saiba Cryptomancer)	rul1_backup.play	as expected
+Archpriest of Shadows	5 losing its abilities in response changes nothing (Boon-Bringer Valkyrie)	rul1_backup.play	as expected
+Glen Elendra Archmage	1 persist works for a permanent that is no creature	rul1_persist.play	as expected
+Glen Elendra Archmage	2 with a -1/-1 counter as it died it stays dead, without one it is back (Kitchen Finks)	rul1_persist.play	as expected
+Glen Elendra Archmage	3 a second instance does nothing (Kitchen Finks)	rul1_persist.play	as expected
+Glen Elendra Archmage	4 a token does not come back (Kitchen Finks)	rul1_persist.play	as expected
+Glen Elendra Archmage	5 the returned creature is a new object (Kitchen Finks)	rul1_persist.play	as expected
+Glen Elendra Archmage	6 the opponent's creatures come back first, one at a time (Kitchen Finks)	rul1_persist.play	as expected
+Glen Elendra Archmage	7 +1/+1 counters and enough -1/-1 counters at once: persist sees the -1/-1 counter (Kitchen Finks)	rul1_persist.play	as expected
+Diamond City	1 a permanent with a shield counter may be sacrificed	rul1_shields.play	as expected
+Diamond City	5 marked damage as great as the toughness destroys it when the toughness falls	rul1_shields.play	as expected
+Diamond City	5 a shield counter does not help against 0 toughness	rul1_shields.play	as expected
+Diamond City	6 without abilities the counter still protects	rul1_shields.play	otherwise (a shield counter did nothing); mended, shield counters are a rule of the engine now, 27 cards
+Diamond City	6 damage takes the counter off and does nothing	rul1_shields.play	as expected
+Diamond City	6 the land itself keeps its shield against destruction	rul1_shields.play	as expected
+Diamond City	6 damage that can't be prevented is dealt and still takes the counter off (Rhox Pummeler)	rul1_shields.play	as expected
+Diamond City	6 the damage takes the counter off, and with it the control (Shield Broker)	rul1_shields.play	as expected
+Hydra Broodmaster	2 monstrous once	rul1_shields.play	as expected
+Smuggler's Copter	1 no creature until crewed, then 3/3 without a creature type	rul1_vehicles.play	as expected
+Smuggler's Copter	2 an effect that sets the size wins over the printed one, crewing later does not change it	rul1_vehicles.play	as expected
+Smuggler's Copter	3 no creature until crewed, then 3/3 without a creature type	rul1_vehicles.play	as expected
+Smuggler's Copter	4 the crew is tapped before anyone may answer	rul1_vehicles.play	as expected
+Smuggler's Copter	5 a creature that just came may crew, and more than needed	rul1_vehicles.play	as expected
+Smuggler's Copter	6 a creature that just came may crew, and more than needed	rul1_vehicles.play	as expected
+Smuggler's Copter	7 what happens to the Vehicle does not touch its crew	rul1_vehicles.play	as expected
+Smuggler's Copter	8 a Vehicle that came this turn can't attack	rul1_vehicles.play	as expected
+Smuggler's Copter	8 crewed in the beginning of combat it attacks, in the attack step it blocks	rul1_vehicles.play	as expected
+Smuggler's Copter	9 an effect that sets the size wins over the printed one, crewing later does not change it	rul1_vehicles.play	as expected
+Smuggler's Copter	10 crewed in the beginning of combat it attacks, in the attack step it blocks	rul1_vehicles.play	as expected
+Smuggler's Copter	11 a Vehicle that becomes a creature has not entered	rul1_vehicles.play	as expected
+Smuggler's Copter	12 a copy of a crewed Vehicle is no creature	rul1_vehicles.play	as expected
+High Perfect Morcant	2 what looks at the counters of the dead creature sees them all	rul1_persist.play	as expected
+High Perfect Morcant	3 proliferate: an opponent's creature, every kind it has	rul1_persist.play	as expected
+High Perfect Morcant	5 the counter goes on one creature, though it dies of it	rul1_persist.play	as expected
+High Perfect Morcant	7 the counter goes on one creature, though it dies of it	rul1_persist.play	as expected
+High Perfect Morcant	8 proliferate: an opponent's creature, every kind it has	rul1_persist.play	as expected
+High Perfect Morcant	11 three +1/+1 and two -1/-1 leave one +1/+1	rul1_persist.play	as expected
+Incubation Druid	3 colorless is a type, the Druid makes it (Reflecting Pool)	rul1_unearth_phyrexian.play	as expected
+Incubation Druid	4 the restriction on a land's mana is not handed on	rul1_unearth_phyrexian.play	as expected
+Molten Gatekeeper	2 unearth is no cast and can be countered as an ability	rul1_unearth_phyrexian.play	as expected
+Molten Gatekeeper	4 without abilities it is still exiled at the end step and when it leaves	rul1_unearth_phyrexian.play	as expected
+Molten Gatekeeper	4 returned to the hand it is exiled instead (Dregscape Zombie)	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	2 paid with life its mana value is 1 and it hits another of the kind	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	2 three for its two Phyrexian symbols and the generic one (Dismember)	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	4 with 1 life the 2 life can't be paid	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	5 Phyrexian mana is no color		no play: explains a word
+Mental Misstep	6 X counts as chosen on the stack	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	6 with X as 1 the spell is out of reach	rul1_unearth_phyrexian.play	as expected
+Mental Misstep	7 paid with life its mana value is 1 and it hits another of the kind	rul1_unearth_phyrexian.play	as expected
+Analyze the Pollen	2 with mana value 7 in the graveyard evidence 8 can't be collected	rul1_evidence_delve.play	as expected
+Analyze the Pollen	3 the evidence is gone before anyone may answer the spell	rul1_evidence_delve.play	as expected
+Ocelot Pride	4 ten permanents for a moment give the city's blessing	rul1_historic.play	as expected
+Ocelot Pride	9 the copies of tokens have no counters	rul1_historic.play	as expected
+Monastery Mentor	1 prowess and the other ability in the order I choose	rul1_prowess.play	as expected
+Monastery Mentor	1 the other order	rul1_prowess.play	as expected
+Monastery Mentor	2 the Monk made by a spell does not grow for that spell	rul1_prowess.play	as expected
+Monastery Mentor	4 a spell of two types is one spell for prowess	rul1_prowess.play	as expected
+Monastery Mentor	5 prowess resolves before the spell, the damage does not kill	rul1_prowess.play	as expected
+Excalibur, Sword of Eden	2 the cost is fixed before an artifact is sacrificed for mana	rul1_historic.play	as expected
+Excalibur, Sword of Eden	4 a legendary artifact counts once, a creature that is neither not at all	rul1_historic.play	as expected
+Excalibur, Sword of Eden	5 the draw for a historic spell comes though the spell is countered	rul1_historic.play	as expected
+Excalibur, Sword of Eden	7 a legendary land that is played is no historic spell	rul1_historic.play	as expected
+Matzalantli, the Great Door // The Core	1 transformed it is still tapped and never left	rul1_historic.play	as expected
+Matzalantli, the Great Door // The Core	4 with three permanent cards the ability does not trigger, a fourth in response would come too late	rul1_historic.play	as expected
+Matzalantli, the Great Door // The Core	4 with four it triggers, and does nothing when they are gone	rul1_historic.play	as expected
+Struggle for Project Purity	1 an attacker that is gone still counts	rul1_rad.play	as expected
+Struggle for Project Purity	2 with no choice made it does nothing	rul1_rad.play	as expected
+Struggle for Project Purity	3 a player's counters stay from turn to turn while lands are milled	rul1_rad.play	as expected
+Struggle for Project Purity	4 how to keep track of rad counters		no play: speaks of the table
+Struggle for Project Purity	5 a player's counters stay from turn to turn while lands are milled	rul1_rad.play	as expected
+Struggle for Project Purity	7 one trigger for each player of a team		no play: shared team turns are no format here
+Struggle for Project Purity	8 proliferate adds a rad counter	rul1_rad.play	as expected
+Struggle for Project Purity	10 a library smaller than the counters is milled whole	rul1_rad.play	as expected
+Dig Through Time	1 only the six generic mana are paid with cards	rul1_evidence_delve.play	as expected
+Dig Through Time	1 an increase can be delved too	rul1_evidence_delve.play	as expected
+Dig Through Time	1 the blue mana can't be delved	rul1_evidence_delve.play	as expected
+Dig Through Time	2 delve pays for flashback	rul1_evidence_delve.play	as expected
+Dig Through Time	3 delved the spell has mana value 8	rul1_evidence_delve.play	as expected
+Dig Through Time	3 delved the spell has mana value 8 (Treasure Cruise)	rul1_evidence_delve.play	as expected
+Bloodline Recollector // Ancestral Craving	3 a copy of a prepared creature is not prepared	rul1_werewolves.play	as expected
+Bloodline Recollector // Ancestral Craving	4 prepared it becomes a copy of another creature and its spell can still be cast	rul1_werewolves.play	as expected
+Bloodline Recollector // Ancestral Craving	7 in the graveyard it is a creature card, no instant with mana value 1	rul1_werewolves.play	as expected
+Starting Town	1 Town means nothing by itself		no play: explains a word
+Shark Typhoon	2 a spell can't be countered that is none	rul1_prowess.play	as expected
+Shark Typhoon	3 the Shark comes before the spell and though the spell is countered	rul1_prowess.play	as expected
+Shark Typhoon	4 the cycling countered, the Shark still comes	rul1_prowess.play	as expected
+Shark Typhoon	5 the Shark is there before the draw	rul1_prowess.play	as expected
+Shark Typhoon	5 an ability for each cycled card resolves before the draw (Drannith Stinger)	rul1_prowess.play	as expected
+Coveted Prize	1 with a full party a sorcery is cast as the Prize resolves, its additional cost paid	rul1_realmwalker.play	as expected
+Coveted Prize	3 with a full party a sorcery is cast as the Prize resolves, its additional cost paid	rul1_realmwalker.play	as expected
+Coveted Prize	5 a Cleric and a Cleric Wizard are two of the party	rul1_realmwalker.play	as expected
+Coveted Prize	6 a Cleric and a Cleric Wizard are two of the party	rul1_realmwalker.play	as expected
+Coveted Prize	10 the cost is fixed before one of the party is sacrificed for mana	rul1_realmwalker.play	as expected
+Heartwood Crafter // Soul Tether	4 unprepared the copy is gone	rul1_werewolves.play	as expected
+Arid Archway	2 Desert means nothing by itself		no play: explains a word
+Artful Dodge	2 a sorcery is cast with flashback only when a sorcery can be	rul1_evidence_delve.play	as expected
+Artful Dodge	3 the increase comes on top of the flashback cost, the mana value stays 1	rul1_evidence_delve.play	as expected
+Artful Dodge	5 milled, never cast, it has flashback	rul1_evidence_delve.play	as expected
+The Key to the Vault	1 a sorcery is cast as the ability resolves	rul1_realmwalker.play	as expected
+The Key to the Vault	3 X is 0	rul1_realmwalker.play	as expected
+Smothering Abomination	7 alone it is the creature sacrificed, and I draw for it	rul1_infect.play	as expected
+Outland Liberator // Frenzied Trapbreaker	1 as it becomes night in a main phase it transforms at once	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	2 night after a turn without a spell, day after a turn with two	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	2 one spell each turn leaves it night	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	3 night after a turn without a spell, day after a turn with two	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	8 a daybound and a nightbound permanent at once make it day	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	9 cast at night it is the day side on the stack and enters with the night side	rul1_werewolves.play	otherwise (entering with its other face up counted as transforming); mended for every trigger on transforming, 31 cards
+Outland Liberator // Frenzied Trapbreaker	9 returned transformed it enters as the other face and does not transform (Befriending the Moths)	rul1_werewolves.play	as expected
+Outland Liberator // Frenzied Trapbreaker	9 one that turns on the battlefield does transform	rul1_werewolves.play	as expected
+Coruscation Mage	1 the ability resolves before the spell and though the spell is countered	rul1_prowess.play	as expected
+Coruscation Mage	2 offspring is paid once however much mana there is	rul1_offspring.play	as expected
+Coruscation Mage	3 countered there is no token	rul1_offspring.play	as expected
+Coruscation Mage	4 the creature dies in response, the token comes all the same	rul1_offspring.play	as expected
+Coruscation Mage	5 the token has neither the counter nor the pump of the creature	rul1_offspring.play	as expected
+Coruscation Mage	6 the creature copies another, the token is a 1/1 of that one	rul1_offspring.play	otherwise (what was paid was forgotten); mended for offspring, squad, kicker and every additional cost
+Coruscation Mage	6 the tokens of squad are copies of what the creature became (Galadhrim Brigade)	rul1_offspring.play	as expected
+Coruscation Mage	7 "this creature" beside the name		no play: explains a word
+Coruscation Mage	8 the token of an enters ability triggers it	rul1_offspring.play	as expected
+Coruscation Mage	9 the token is not cast	rul1_offspring.play	as expected
+Coruscation Mage	10 without its abilities as it enters there is no token though it was paid	rul1_offspring.play	as expected
+First Day of Class	1 to learn is no duty	rul1_werewolves.play	as expected
+First Day of Class	2 which cards may come from outside a limited game		no play: speaks of a tournament
+First Day of Class	3 a card from outside the game stays		no play: the plays harness has no cards outside the game
+First Day of Class	4 which cards may come from outside a constructed game		no play: speaks of a tournament
+Relic Seeker	3 gone before renown resolves nothing becomes renowned	rul1_evolve.play	as expected
+Blightsteel Colossus	1 infect gives poison to a player, counters to a creature, loyalty loss to a planeswalker	rul1_infect.play	as expected
+Blightsteel Colossus	1 poison and no loss of life	rul1_infect.play	as expected
+Blightsteel Colossus	1 a creature gets -1/-1 counters and no damage is marked	rul1_infect.play	as expected
+Blightsteel Colossus	3 the counters stay after the turn and through regeneration	rul1_infect.play	as expected
+Blightsteel Colossus	4 infect with lifelink gains life, prevented there is no poison	rul1_infect.play	as expected
+Blightsteel Colossus	4 prevented there is no poison	rul1_infect.play	as expected
+Helm of the Host	1 the copy of a token is that token as it was made	rul1_offspring.play	as expected
+Helm of the Host	3 the token has no counters and is not legendary	rul1_offspring.play	as expected
+Realmwalker	1 the top card is not in the hand, it can't be foretold or cycled	rul1_realmwalker.play	as expected
+Realmwalker	1 foretell from the top	rul1_realmwalker.play	as expected
+Realmwalker	3 a card type is no creature type	rul1_realmwalker.play	as expected
+Realmwalker	6 a changeling on top of the library is of the chosen type	rul1_realmwalker.play	as expected
+Realmwalker	6 a creature of another type is not cast	rul1_realmwalker.play	as expected
+Realmwalker	9 made a Frog a changeling is a Frog alone	rul1_realmwalker.play	as expected
+Realmwalker	9 with the type overwritten and the ability kept it is still that type alone	rul1_realmwalker.play	as expected
+Gyre Sage	1 a creature no greater in either does not trigger evolve	rul1_evolve.play	as expected
+Gyre Sage	2 greater in toughness at first, in power later, evolve still counts	rul1_evolve.play	as expected
+Gyre Sage	3 no longer greater as it resolves, no counter	rul1_evolve.play	as expected
+Gyre Sage	3 gone, the creature counts as it last was	rul1_evolve.play	as expected
+Gyre Sage	4 power is compared to power, toughness to toughness	rul1_evolve.play	as expected
+Gyre Sage	5 the counters a creature enters with count	rul1_evolve.play	as expected
+Gyre Sage	6 of two creatures at once the second finds the Sage grown	rul1_evolve.play	as expected
+Gyre Sage	7 the mana ability can't be answered	rul1_evolve.play	as expected
+Hidden Gibbons	1 the spell finds a creature as it resolves	rul1_evolve.play	as expected
+Hidden Gibbons	2 here since the last turn it attacks at once, new it does not	rul1_evolve.play	as expected
+Pride Sovereign	1 the damage becomes lethal as another Cat goes	rul1_evolve.play	as expected
+Pride Sovereign	2 exerted twice it stays tapped in one untap step alone	rul1_evolve.play	as expected
+Pride Sovereign	3 a creature another spell keeps tapped is not exerted	rul1_evolve.play	as expected
+Twinning Staff	9 both copies of a modal spell keep its mode	rul1_copied_modes.play	as expected
+Three Steps Ahead	1 with every target gone nothing of it happens	rul1_copied_modes.play	as expected
+Three Steps Ahead	1 with one target left the other modes happen	rul1_copied_modes.play	as expected
+Three Steps Ahead	2 the token has no counters and is not tapped	rul1_copied_modes.play	as expected
+Three Steps Ahead	5 a copy of a copy is what that one copied	rul1_copied_modes.play	as expected
+Three Steps Ahead	7 without one of its added costs it can't be cast	rul1_copied_modes.play	as expected
+Three Steps Ahead	14 its mana value is 1 whatever was paid	rul1_copied_modes.play	as expected
+Three Steps Ahead	15 what triggers on one mode waits until the last	rul1_copied_modes.play	as expected
+Three Steps Ahead	16 the copy has the same modes	rul1_copied_modes.play	as expected
+Three Steps Ahead	18 cast for nothing its modes are paid for	rul1_copied_modes.play	otherwise (the prices of the modes were not weighed in a free cast); mended for every spree card, as cl-rul3 does
+Vivi Ornitier	1 its ability resolves though the spell is countered	rul1_vivi_macar.play	as expected
+Steel Seraph	1 the creature is chosen on the stack, the ability as it resolves	rul1_prototype.play	as expected
+Steel Seraph	2 in a graveyard it is a colorless card of mana value 6	rul1_prototype.play	as expected
+Steel Seraph	3 a prototype on the stack and the battlefield, itself again in the graveyard	rul1_prototype.play	as expected
+Steel Seraph	5 it is cast as a prototype from the library as well	rul1_prototype.play	as expected
+Steel Seraph	5 it is cast as a prototype from the library as well (Blitz Automaton)	rul1_prototype.play	as expected
+Steel Seraph	6 a prototype for nothing	rul1_prototype.play	otherwise (only the card itself was offered); mended for every free cast, every other cost a permission names and every limit on the spell, 14 cards with prototype
+Steel Seraph	6 a card cast by an effect for nothing may be a prototype (Blitz Automaton)	rul1_prototype.play	as expected
+Steel Seraph	7 only a prototype is red, so only a prototype may be cast	rul1_prototype.play	otherwise (only the card itself was offered); mended for every free cast, every other cost a permission names and every limit on the spell, 14 cards with prototype
+Steel Seraph	7 once each turn a spell of mana value 3 for nothing, which only the prototype is	rul1_prototype.play	as expected
+Steel Seraph	7 an effect casts a spell of mana value 4 or less for nothing, which only the prototype is	rul1_prototype.play	as expected
+Steel Seraph	8 a copy of a prototype spell and of a prototype permanent	rul1_prototype.play	as expected
+Chomping Changeling	4 made one type it is that type alone and still has changeling	rul1_prototype.play	as expected
+Desecrate Reality	1 a land has mana value 0, which is even	rul1_prototype.play	as expected
+Desecrate Reality	3 cast for nothing by an effect no mana can be paid, so no adamant	rul1_prototype.play	as expected
+Sheltered by Ghosts	2 Auras on the exiled permanent die, Equipment stays, counters are gone	rul1_vivi_macar.play	as expected
+King Macar, the Gold-Cursed	4 entering is not becoming untapped	rul1_vivi_macar.play	as expected
+King Macar, the Gold-Cursed	4 entering is not becoming untapped (Aerie Worshippers)	rul1_vivi_macar.play	as expected
+King Macar, the Gold-Cursed	5 the choice is made as it resolves, though Macar is gone	rul1_vivi_macar.play	as expected
+King Macar, the Gold-Cursed	5 the cost is paid as it resolves, though the creature is gone (Aerie Worshippers)	rul1_vivi_macar.play	as expected
+Witherbloom Apprentice	4 two copies made at once are two triggers	rul1_vivi_macar.play	as expected
+Witherbloom Apprentice	4 two copies made at once are two cards (Archmage Emeritus)	rul1_vivi_macar.play	as expected
+Consuming Aberration	1 its power is counted in the graveyard and the hand	rul1_vivi_macar.play	as expected
+Consuming Aberration	2 its ability resolves though the spell is countered	rul1_vivi_macar.play	as expected
+Varragoth, Bloodsky Sire	1 from the attack to the end step, not before it	rul1_boast.play	as expected
+Varragoth, Bloodsky Sire	1 before blockers too (Dragonkin Berserker)	rul1_boast.play	as expected
+Varragoth, Bloodsky Sire	2 who takes it after its attack may boast with it	rul1_boast.play	as expected
+Varragoth, Bloodsky Sire	3 put onto the battlefield attacking it did not attack	rul1_boast.play	as expected
+Varragoth, Bloodsky Sire	4 a second attack gives no second boast	rul1_boast.play	as expected
+Jadar, Ghoulcaller of Nephalia	1 a creature with decayed that came this turn stays home	rul1_boast.play	as expected
+Jadar, Ghoulcaller of Nephalia	2 without its abilities it is sacrificed at end of combat all the same	rul1_boast.play	as expected
+Jadar, Ghoulcaller of Nephalia	3 decayed can't block	rul1_boast.play	as expected
+Jadar, Ghoulcaller of Nephalia	4 decayed need not attack	rul1_boast.play	as expected
+Cut Your Losses	1 the copy resolves first, the spell mills half of what is left	rul1_casualty.play	as expected
+Cut Your Losses	2 a creature of less power does not pay for it	rul1_casualty.play	as expected
+Cut Your Losses	3 one creature and one copy	rul1_casualty.play	as expected
+Cut Your Losses	4 the copy resolves first, the spell mills half of what is left	rul1_casualty.play	as expected
+Champions of the Perfect	1 a card that makes Elves is no Elf card	rul1_casualty.play	as expected
+Champions of the Perfect	3 countered, the Elf stays in exile	rul1_casualty.play	as expected
+Champions of the Perfect	4 a card already revealed is beheld	rul1_casualty.play	as expected
+The Last Agni Kai	2 damage already on the creature counts for the excess	rul1_vivi_macar.play	as expected
+Gempalm Incinerator	2 its trigger countered, the card is drawn all the same	rul1_vivi_macar.play	as expected
+Ripjaw Raptor	2 three blockers deal damage at once, one card	rul1_vivi_macar.play	as expected
+Ripjaw Raptor	2 two blockers deal damage at once, one land (Ranging Raptors)	rul1_vivi_macar.play	as expected
+My Precious // Allure of Power	3 from exile it is cast in a main phase only	rul1_neheb.play	as expected
+My Precious // Allure of Power	10 a creature card with an Adventure counts though it was never on one	rul1_neheb.play	as expected
+My Precious // Allure of Power	12 the name of the Adventure is a card name	rul1_neheb.play	as expected
+Rampant Growth	2 nothing need be found	rul1_neheb.play	as expected
+Spawning Bed	1 three 1/1 tokens, each an Eldrazi and a Scion	rul1_neheb.play	as expected
+Spawning Bed	2 three 1/1 tokens, each an Eldrazi and a Scion	rul1_neheb.play	as expected
+Spawning Bed	3 a Scion's mana does not use the stack	rul1_neheb.play	as expected
+Spawning Bed	4 with the targets gone there is no Scion	rul1_neheb.play	as expected
+The Reality Chip	2 a spell cast from the library goes on without it	rul1_reconfigure.play	as expected
+The Reality Chip	3 the top card is not in the hand and is not cycled	rul1_reconfigure.play	as expected
+The Reality Chip	4 attached it is no creature, no Jellyfish; unattached it is again	rul1_reconfigure.play	as expected
+The Reality Chip	5 attached it is no creature, no Jellyfish; unattached it is again	rul1_reconfigure.play	as expected
+The Reality Chip	6 it is not tapped by the attack and blocks once it is taken off	rul1_reconfigure.play	as expected
+The Reality Chip	7 tapped it is attached and stays tapped	rul1_reconfigure.play	as expected
+The Reality Chip	8 without its abilities it still is no creature while attached	rul1_reconfigure.play	as expected
+The Reality Chip	11 reconfigure is not made faster with equip	rul1_reconfigure.play	as expected
+The Reality Chip	12 it is not attached to itself	rul1_reconfigure.play	as expected
+The Reality Chip	13 a creature after all, it comes off at once	rul1_reconfigure.play	otherwise (it stayed attached); mended for every permanent with reconfigure
+Neheb, the Eternal	3 no attack, and life gained since does not matter	rul1_neheb.play	as expected
+Neheb, the Eternal	4 gone before that phase it adds nothing	rul1_neheb.play	as expected
+Neheb, the Eternal	5 no attack, and life gained since does not matter	rul1_neheb.play	as expected
+Neheb, the Eternal	10 afflict ends the game before lifelink helps	rul1_neheb.play	as expected
+Neheb, the Eternal	11 the life of a player who lost since counts	rul1_neheb.play	as expected
+Sun Titan	1 a land comes back, an instant does not	rul1_neheb.play	as expected
+Kozilek, Butcher of Truth	1 turned face up a tapped creature stays tapped	rul1_colossi.play	as expected
+Kozilek, Butcher of Truth	1 countered, the four cards are drawn all the same	rul1_neheb.play	as expected
+Kozilek, Butcher of Truth	2 what was sacrificed does not block	rul1_neheb.play	as expected
+Kiora Bests the Sea God	3 what comes after the second chapter untaps	rul1_neheb.play	as expected
+Kiora Bests the Sea God	9 with the Saga gone the chapter does what it says	rul1_neheb.play	as expected
+Sun Quan, Lord of Wu	1 it has horsemanship itself	rul1_neheb.play	as expected
+Hidden Stockpile	1 nothing left, no Servo	rul1_neheb.play	as expected
+Hidden Stockpile	1 what left before it came counts	rul1_neheb.play	as expected
+Magnus the Red	2 the card is gone from the graveyard, unearth does nothing	rul1_unearth.play	as expected
+Magnus the Red	3 unearth is an ability and no spell	rul1_unearth.play	as expected
+Magnus the Red	4 returned to a hand it is exiled instead	rul1_unearth.play	as expected
+Magnus the Red	4 exiled and returned it is a new creature and stays	rul1_unearth.play	as expected
+Magnus the Red	5 the end step trigger countered, it stays until it leaves and is exiled then	rul1_unearth.play	as expected
+Magnus the Red	6 without its abilities it is exiled all the same	rul1_unearth.play	as expected
+Crypt Ghast	1 paid once as it resolves, before the spell and though the spell is countered	rul1_extort.play	as expected
+Crypt Ghast	1 two extort abilities are paid for one by one	rul1_extort.play	as expected
+Crypt Ghast	2 the life gained is what was lost, three opponents of whom one can't lose life	rul1_extort.play	otherwise (life was gained for an opponent whose life total can't change); mended for all 13 cards with extort
+Crypt Ghast	3 it targets nobody	rul1_extort.play	as expected
+Crypt Ghast	4 paid once as it resolves, before the spell and though the spell is countered	rul1_extort.play	as expected
+Wear // Tear	1 from a graveyard only one half is cast	rul1_fuse.play	as expected
+Wear // Tear	2 fused it costs both, has both mana values and both colors	rul1_fuse.play	as expected
+Wear // Tear	3 both halves may name one permanent	rul1_fuse.play	as expected
+Wear // Tear	4 one target gone, the other half does its part	rul1_fuse.play	as expected
+Wear // Tear	5 the left half first, so what it mills can come back (Breaking // Entering)	rul1_fuse.play	as expected
+Wear // Tear	6 one half alone has its own mana value and color	rul1_fuse.play	as expected
+Wear // Tear	7 fused it costs both, has both mana values and both colors	rul1_fuse.play	as expected
+Wear // Tear	8 a half that is multicolored is a multicolored spell (Ready // Willing)	rul1_fuse.play	as expected
+Wear // Tear	9 the name of one half names the card	rul1_fuse.play	as expected
+Wear // Tear	10 for nothing from a hand it is fused as well	rul1_fuse.play	as expected
+Augur of Autumn	3 the additional cost of a spell from the library is paid	rul1_augur.play	as expected
+Augur of Autumn	5 two of one power are not three different ones	rul1_augur.play	as expected
+Augur of Autumn	7 the top card is not in the hand and is not cycled	rul1_augur.play	as expected
+Augur of Autumn	8 two of one power are not three different ones	rul1_augur.play	as expected
+Murderous Redcap	3 with a -1/-1 counter it does not come back	rul1_augur.play	as expected
+Murderous Redcap	4 a second persist does nothing more	rul1_augur.play	as expected
+Murderous Redcap	5 a token with persist is gone for good	rul1_augur.play	as expected
+Murderous Redcap	7 the creature of the player whose turn it is comes back last	rul1_augur.play	as expected
+Murderous Redcap	8 its power counts as the ability resolves	rul1_augur.play	as expected
+Murderous Redcap	8 gone by then, what it was counts	rul1_augur.play	as expected
+Wall of Shards	2 each age counter may name another opponent	rul1_augur.play	as expected
+Inventors' Fair	4 other artifacts than those that were there will do	rul1_augur.play	as expected
+Inventors' Fair	4 with two left as it resolves there is no life	rul1_augur.play	as expected

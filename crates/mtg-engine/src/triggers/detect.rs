@@ -4094,6 +4094,8 @@ pub(crate) fn needs_before(events: &[Event]) -> bool {
         | Event::Unattached { .. }
         // "Becomes untapped during your untap step" reads the step the untap happened in.
         | Event::PermanentUntapped { .. }
+        // A permanent spell that enters with its back face up does not transform.
+        | Event::Transformed { .. }
         | Event::ObjectLeftGame { .. } => true,
         // An arrival can change who controls a permanent already there, as a departure can (`did::controller_changes`).
         Event::ZoneChanged { from, to, .. } => {
@@ -5330,6 +5332,7 @@ mod tests {
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
     #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
+    #[case::a_card_turned_over(vec![Event::Transformed { object: ObjectId(1), face: Some(1) }], true)]
     #[case::nothing(Vec::new(), false)]
     fn only_a_batch_that_looks_back_needs_the_state_before_it(
         #[case] events: Vec<Event>,

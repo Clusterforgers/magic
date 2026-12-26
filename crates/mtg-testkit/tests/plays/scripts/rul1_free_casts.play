@@ -1,0 +1,70 @@
+=== Rishkar's Expertise 2: the greatest power is counted as the spell resolves
+players 2
+bf 0 Forest*7; Grizzly Bears
+hand 0 Rishkar's Expertise; Giant Growth
+do
+cast Rishkar's Expertise
+cast Giant Growth > Grizzly Bears
+resolve
+resolve
+size hand 0 5
+=== Return of the Wildspeaker 2: a creature that dies in response is not counted
+players 2
+bf 0 Forest*7; Grizzly Bears; Craw Wurm
+bf 1 Swamp*3
+hand 0 Return of the Wildspeaker
+hand 1 Murder
+do
+cast Return of the Wildspeaker
+mode 0
+pass
+cast Murder > Craw Wurm
+settle
+size hand 0 2
+=== Rishkar's Expertise 8: the additional cost of a spell cast for nothing is paid
+players 2
+bf 0 Forest*6; Grizzly Bears
+lib 0 Island*8
+hand 0 Rishkar's Expertise; Cathartic Reunion
+do
+cast Rishkar's Expertise
+settle
+y
+size gy 0 3
+settle
+size gy 0 4
+size hand 0 3
+=== Rishkar's Expertise 8: without the cards to discard Cathartic Reunion is not cast
+players 2
+bf 0 Forest*6; Memnite
+lib 0 Island*8
+hand 0 Rishkar's Expertise; Cathartic Reunion
+do
+cast Rishkar's Expertise
+settle
+size hand 0 2
+size gy 0 1
+=== Omniscience 8: no overload for a spell cast for nothing
+players 2
+bf 0 Omniscience; Island
+bf 1 Memnite; Grizzly Bears
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+target Memnite
+settle
+count 1 Grizzly Bears 1
+count 1 Memnite 0
+taps 0 0
+=== Omniscience 8: a kicker is paid for a spell cast for nothing
+players 2
+bf 0 Omniscience; Mountain*4
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+opt without
+costs 0
+target p1
+taps 0 4
+settle
+life 1 16

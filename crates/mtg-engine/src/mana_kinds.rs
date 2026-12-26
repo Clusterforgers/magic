@@ -264,8 +264,12 @@ fn types_of(
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {
+    if state.rules().mana.is_empty() {
+        return unreplaced_types_of(state, id, all, visiting, found);
+    }
+    // A type left out before the replacements may be what one of them makes another of.
     let mut own = Vec::new();
-    unreplaced_types_of(state, id, visiting, &mut own);
+    unreplaced_types_of(state, id, &ManaType::ALL, visiting, &mut own);
     found.extend(crate::mana_replace::types_after(state, id, own));
 }
 
@@ -273,6 +277,7 @@ fn types_of(
 fn unreplaced_types_of(
     state: &GameState,
     id: ObjectId,
+    all: &[ManaType],
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {

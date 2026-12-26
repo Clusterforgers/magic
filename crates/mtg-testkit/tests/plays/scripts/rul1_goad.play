@@ -1,0 +1,121 @@
+=== Disrupt Decorum 2: goaded by two of three opponents it attacks the third
+players 4
+bf 0 Mountain*4
+bf 1 Mountain*4
+bf 3 Grizzly Bears
+hand 0 Disrupt Decorum
+hand 1 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Main1
+cast Disrupt Decorum
+settle
+until 4.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>1
+attack Grizzly Bears>2
+=== Disrupt Decorum 2: goaded by each opponent it attacks any one
+players 3
+bf 0 Mountain*4
+bf 1 Mountain*4
+bf 2 Grizzly Bears
+hand 0 Disrupt Decorum
+hand 1 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Main1
+cast Disrupt Decorum
+settle
+until 3.Att
+refuse attack -
+attack Grizzly Bears>0
+=== Disrupt Decorum 3: a creature that can't attack stays home
+players 3
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Pacifism !a1.0; Merfolk Looter
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Main1
+act Merfolk Looter
+settle
+cards Forest
+settle
+until 2.EndC
+untapped Grizzly Bears
+life 2 20
+=== Disrupt Decorum 3: nobody is made to pay for an attack
+players 3
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Forest*2
+bf 2 Propaganda
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack -
+attack Grizzly Bears>0
+settle
+taps 1 0
+
+=== Disrupt Decorum 3: with a cost for every player it may stay home
+players 3
+bf 0 Mountain*4; Propaganda
+bf 1 Grizzly Bears; Forest*2
+bf 2 Propaganda
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+attack -
+untapped Grizzly Bears
+
+=== Disrupt Decorum 4: without abilities it is still goaded
+players 3
+bf 0 Mountain*4; Humility
+bf 1 Grizzly Bears
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+=== Disrupt Decorum 5: in a second combat it attacks again
+players 3
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Aggravated Assault; Mountain*5
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+attack Grizzly Bears>2
+until 2.Main2
+act Aggravated Assault
+settle
+until Att
+refuse attack -
+attack Grizzly Bears>2
+=== Disrupt Decorum 6: a creature that comes later is not goaded
+players 3
+bf 0 Mountain*4
+bf 1 Mountain*4
+hand 0 Disrupt Decorum
+hand 1 Raging Goblin
+do
+cast Disrupt Decorum
+settle
+until 2.Main1
+cast Raging Goblin
+settle
+until 2.Att
+attack -
+untapped Raging Goblin

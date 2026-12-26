@@ -1,0 +1,57 @@
+=== Hero of Iroas 1: the increase is added first, then the reduction, the mana value stays
+players 2
+bf 0 Forest*3; Plains; Hero of Iroas
+bf 1 Sphere of Resistance
+hand 0 Rancor
+do
+cast Rancor > Hero of Iroas
+taps 0 1
+mv stack:Rancor 1
+settle
+on Hero of Iroas +1/+1 1
+=== Hero of Iroas 2: a cost of colored mana alone is not reduced
+players 2
+bf 0 Forest*3; Hero of Iroas
+hand 0 Rancor
+do
+cast Rancor > Hero of Iroas
+taps 0 1
+=== Hero of Iroas 2: a generic part is
+players 2
+bf 0 Plains*3; Hero of Iroas
+bf 1 Grizzly Bears
+hand 0 Pacifism
+do
+cast Pacifism > Grizzly Bears
+taps 0 1
+mv stack:Pacifism 2
+=== Hero of Iroas 3: a card cast for bestow is an Aura spell and costs one less
+players 2
+bf 0 Forest*5; Hero of Iroas
+hand 0 Boon Satyr
+do
+cast Boon Satyr
+opt 1
+target Hero of Iroas
+taps 0 4
+settle
+on Hero of Iroas +1/+1 1
+=== Hero of Iroas 3: the same card cast as a creature costs the whole
+players 2
+bf 0 Forest*5; Hero of Iroas
+hand 0 Boon Satyr
+do
+cast Boon Satyr
+opt 0
+taps 0 3
+=== Pippin, Warden of Isengard 3: a Food sacrificed pays one cost
+players 2
+bf 0 Gilded Goose; Maraleaf Rider; Forest*2
+hand 0 Gilded Goose
+do
+cast Gilded Goose
+settle
+count 0 Food 1
+act Maraleaf Rider > Maraleaf Rider
+count 0 Food 0
+refuse act Food

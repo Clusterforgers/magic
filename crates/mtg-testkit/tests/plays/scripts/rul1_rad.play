@@ -1,0 +1,96 @@
+=== Struggle for Project Purity 1: an attacker that is gone still counts
+players 2
+bf 0 Island*4; Mountain
+bf 1 Memnite; Ornithopter
+hand 0 Struggle for Project Purity; Shock
+lib 1 Forest*20
+do
+cast Struggle for Project Purity
+settle
+opt Enclave
+settle
+until 2.Att
+attack Memnite>0; Ornithopter>0
+stack 1
+pass
+cast Shock > Memnite
+settle
+counters 1 rad 4
+
+=== Struggle for Project Purity 2: with no choice made it does nothing
+players 2
+bf 0 Struggle for Project Purity
+bf 1 Memnite
+do
+until 2.Att
+attack Memnite>0
+stack 0
+until EndC
+life 0 19
+counters 1 rad 0
+
+=== Struggle for Project Purity 3, 5: a player's counters stay from turn to turn while lands are milled
+players 2
+bf 0 Island*4
+bf 1 Memnite
+hand 0 Struggle for Project Purity
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Struggle for Project Purity
+settle
+opt Enclave
+settle
+until 2.Att
+attack Memnite>0
+settle
+counters 1 rad 2
+until 4.Main1
+settle
+counters 1 rad 2
+size gy 1 2
+life 1 20
+
+=== Struggle for Project Purity 8: proliferate adds a rad counter
+players 2
+bf 0 Island*5
+bf 1 Memnite
+hand 0 Struggle for Project Purity; Steady Progress
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Struggle for Project Purity
+settle
+opt Enclave
+settle
+until 2.Att
+attack Memnite>0
+settle
+until 3.Main1
+cast Steady Progress
+settle
+y
+settle
+counters 1 rad 3
+
+=== Struggle for Project Purity 10: a library smaller than the counters is milled whole
+players 2
+bf 0 Island*4
+bf 1 Memnite; Ornithopter; Ornithopter
+hand 0 Struggle for Project Purity
+lib 0 Forest*20
+lib 1 Memnite*4
+do
+cast Struggle for Project Purity
+settle
+opt Enclave
+settle
+until 2.Att
+attack Memnite>0; Ornithopter~1>0; Ornithopter>0
+settle
+counters 1 rad 6
+until 4.Main1
+settle
+size lib 1 0
+counters 1 rad 4
+life 1 18

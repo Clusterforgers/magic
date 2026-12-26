@@ -4701,18 +4701,36 @@ pub(crate) fn grants_look(state: &GameState, viewer: PlayerId, card: &GameObject
 }
 
 /// Whether `player` may cast `card` without a permission that opens no zone: from their hand, as their commander from
-/// their command zone, or from a zone another permission opens for its mana cost.
+/// their command zone, from where a rule lets them, or from a zone another permission opens for its mana cost.
 fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
     match card.zone() {
         Zone::Hand(owner) => owner == player,
         Zone::Command(owner) => {
             owner == player && (state.is_commander(card.id()) || state.in_satchel(card.id()))
         }
-        zone => cast_permissions(state).iter().any(|other| {
-            !other.opens_no_zone
-                && other.adds_to_printed(crate::resolve::zone_kind(zone))
-                && other.covers(state, player, card)
-        }),
+        zone => {
+            opens_by_itself(state, player, card)
+                || cast_permissions(state).iter().any(|other| {
+                    !other.opens_no_zone
+                        && other.adds_to_printed(crate::resolve::zone_kind(zone))
+                        && other.covers(state, player, card)
+                })
+        }
+    }
+}
+
+/// Whether a rule lets `player` cast `card` for its mana cost from where it lies outside the hand: a creature card on an
+/// adventure, the spell of their prepared permanent, or a half with aftermath in their graveyard (CR 702.127a, 715.3d).
+fn opens_by_itself(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+    match card.zone() {
+        Zone::Exile => {
+            (card.on_adventure() == Some(player) && card.face().is_none())
+                || (card.owner() == player && crate::prepared::permanent_of(state, card).is_some())
+        }
+        Zone::Graveyard(owner) => {
+            owner == player && crate::keywords::aftermath::has(state, card.id())
+        }
+        _ => false,
     }
 }
 
@@ -4745,10 +4763,49 @@ pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events
 /// How a card leaves its zone to be played: what tells the permission it goes through.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum PlayedAs {
-    /// Played as a land.
-    Land,
+    /// Played as a land, by the face given (none for the card itself).
+    Land(Option<u8>),
     /// Cast, in the way chosen; none for its mana cost.
     Spell(Option<mtg_cards::value::CastWay>),
+    /// Cast as a prototyped spell without paying its mana cost.
+    PrototypeFree,
+    /// Cast as a prototyped spell for a cost a permission puts in place of its mana cost.
+    PrototypeRather,
+}
+
+impl PlayedAs {
+    /// How the spell announced with `choices` is cast.
+    pub(crate) fn cast(choices: &crate::choose::Choices) -> Self {
+        let mark = choices.cost_variant() & crate::ways::PROTOTYPE_RATHER;
+        if choices.way != Some(mtg_cards::value::CastWay::Prototype) {
+            return Self::Spell(choices.way);
+        }
+        match mark {
+            crate::ways::PROTOTYPE_FREE => Self::PrototypeFree,
+            crate::ways::PROTOTYPE_RATHER => Self::PrototypeRather,
+            _ => Self::Spell(choices.way),
+        }
+    }
+
+    /// Whether the spell is cast without paying its mana cost.
+    fn is_free(self) -> bool {
+        matches!(
+            self,
+            Self::PrototypeFree | Self::Spell(Some(mtg_cards::value::CastWay::Free))
+        )
+    }
+
+    /// The state with `card` as the spell it is when cast like this, when that is another one than the card.
+    fn view(self, state: &GameState, card: ObjectId) -> Option<GameState> {
+        use mtg_cards::value::CastWay;
+        match self {
+            Self::PrototypeFree | Self::PrototypeRather => {
+                crate::ways::as_cast(state, card, Some(CastWay::Prototype))
+            }
+            Self::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
+            _ => None,
+        }
+    }
 }
 
 /// Whether a cast for `way` works in any zone the card can be cast from for its mana cost, so it goes through the
@@ -4777,20 +4834,23 @@ fn counted_permission(
     let casts = cast_permissions(state);
     let zone = crate::resolve::zone_kind(from);
     let away = !cle3_starts_at_home(player, from);
-    let laid = match kind {
-        PlayedAs::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
-        _ => None,
+    let laid = kind.view(state, card);
+    let faced = match kind {
+        PlayedAs::Land(face) => state.with_face(card, face),
+        PlayedAs::Spell(_) | PlayedAs::PrototypeFree | PlayedAs::PrototypeRather => {
+            state.with_face(card, None)
+        }
     };
-    let judged = laid.as_ref().unwrap_or(state);
+    let judged = laid.as_ref().unwrap_or(&faced);
     let card = judged.object(card)?;
     let covering = casts
         .iter()
         .filter(|cast| cast.covers(judged, player, card));
     let through = match kind {
-        PlayedAs::Land if away => {
+        PlayedAs::Land(_) if away => {
             first_uncounted(covering.filter(|cast| cast.play && cast.from == Some(zone)))
         }
-        PlayedAs::Spell(Some(CastWay::Free)) => first_uncounted(covering.filter(|cast| cast.free)),
+        _ if kind.is_free() => first_uncounted(covering.filter(|cast| cast.free)),
         PlayedAs::Spell(way) => {
             let covering: Vec<&Cast> = covering.collect();
             let rather = covering
@@ -4809,7 +4869,10 @@ fn counted_permission(
                 None
             }
         }
-        PlayedAs::Land => None,
+        PlayedAs::PrototypeRather => covering
+            .into_iter()
+            .find(|cast| cast.instead.is_some() || cast.rather.is_some()),
+        PlayedAs::Land(_) | PlayedAs::PrototypeFree => None,
     }?;
     through.counted().then_some(through)
 }
@@ -4853,18 +4916,20 @@ pub(crate) fn r401_cast_riders(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Vec<CastRider> {
-    let free = way == Some(mtg_cards::value::CastWay::Free);
+    let free = kind.is_free();
+    let way = match kind {
+        PlayedAs::Spell(way) => way,
+        PlayedAs::PrototypeRather => Some(mtg_cards::value::CastWay::Alternative),
+        PlayedAs::Land(_) | PlayedAs::PrototypeFree => None,
+    };
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
-    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
     if (!free && !opened_with_its_zone(way)) || cle3_starts_at_home(player, from) {
         return Vec::new();
     }
-    let view = down
-        .then(|| crate::face_down::laid_down(state, card))
-        .flatten();
+    let view = kind.view(state, card);
     let judged = view.as_ref().unwrap_or(state);
     let Some(card) = judged.object(card) else {
         return Vec::new();
