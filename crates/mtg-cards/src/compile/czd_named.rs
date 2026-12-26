@@ -64,9 +64,15 @@ impl Found {
                     damage.insert("source".to_owned(), json!("Granter"));
                     self.dealt += 1;
                 }
-                map.values_mut().for_each(|inner| self.name(inner, deals));
+                for inner in map.values_mut() {
+                    self.name(inner, deals);
+                }
             }
-            Value::Array(items) => items.iter_mut().for_each(|inner| self.name(inner, deals)),
+            Value::Array(items) => {
+                for inner in items {
+                    self.name(inner, deals);
+                }
+            }
             _ => {}
         }
     }
@@ -84,7 +90,11 @@ fn in_granted(value: &mut Value, change: &mut impl FnMut(&mut Value)) {
                 }
             }
         }
-        Value::Array(items) => items.iter_mut().for_each(|inner| in_granted(inner, change)),
+        Value::Array(items) => {
+            for inner in items {
+                in_granted(inner, change);
+            }
+        }
         _ => {}
     }
 }

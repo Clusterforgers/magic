@@ -57,13 +57,15 @@ fn without_memory(value: &mut Value, slots: &mut BTreeSet<String>) {
                 }
                 None => true,
             });
-            items
-                .iter_mut()
-                .for_each(|item| without_memory(item, slots));
+            for item in items {
+                without_memory(item, slots);
+            }
         }
-        Value::Object(map) => map
-            .values_mut()
-            .for_each(|inner| without_memory(inner, slots)),
+        Value::Object(map) => {
+            for inner in map.values_mut() {
+                without_memory(inner, slots);
+            }
+        }
         _ => {}
     }
 }
