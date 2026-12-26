@@ -35,6 +35,7 @@ Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-
 A flow is one thing a player wants: a start, a goal in plain words, the steps, the fewest presses and a check that the goal was reached in the game itself (the view of the seat across or the answers the page sent). The pages beside the table are checked by their address, the state of a control or the words that say it is done.
 
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
+- `flows/mana.mjs`: lands that make more than one mana (a boss's modifier, an enchanted land, a changing one), mana left over, a raised cost and kickers that cannot both be paid. A seat's `boss` puts a fight's emblems and sheet on a real game.
 - `flows/options.mjs`: cards that offer more than can be paid for.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.

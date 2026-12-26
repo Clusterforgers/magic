@@ -19,6 +19,7 @@ import {
 import { ABILITIES } from './abilities.mjs'
 import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
 import { LATE } from './late.mjs'
+import { MANA } from './mana.mjs'
 import { OPTIONS } from './options.mjs'
 import { paidAtOnce } from './paid.mjs'
 import { READING } from './reading.mjs'
@@ -1496,6 +1497,7 @@ export const TABLE = [
   ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys),
   ...ABILITIES,
   ...ASKS,
+  ...MANA,
   ...OPTIONS,
   ...READING,
   ...SIGHT,

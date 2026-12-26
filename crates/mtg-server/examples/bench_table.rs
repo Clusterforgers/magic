@@ -15,6 +15,7 @@ use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity, builtin};
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
+use mtg_engine::boss_sheet::{BossSheet, SheetCard};
 use mtg_engine::setup::{GameSetup, PlayerSetup, PresetPermanent, Start};
 use mtg_engine::turn::Step;
 use mtg_import::scryfall::cards;
@@ -56,6 +57,45 @@ struct Seat {
     library: Vec<String>,
     #[serde(default)]
     commanders: Vec<String>,
+    /// The seat is the boss of a Delves fight.
+    boss: Option<Boss>,
+}
+
+/// What a boss brings to its fight, by id in the campaign's content.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Boss {
+    innate: Option<String>,
+    modifier: Option<String>,
+    #[serde(default)]
+    relics: Vec<String>,
+}
+
+impl Boss {
+    /// The seat `player` with these cards as emblems and on its public sheet, as a fight sets it up.
+    fn seated(&self, mut player: PlayerSetup) -> Result<PlayerSetup, Failure> {
+        let content = mtg_campaign::content()?;
+        let line = |id: &String| -> Result<SheetCard, Failure> {
+            let card = content.card(id)?;
+            Ok(SheetCard {
+                name: card.name.clone(),
+                text: card.text.clone(),
+            })
+        };
+        let level = |id: &String| content.card(id).map(|card| card.level);
+        let brought = self.innate.iter().chain(&self.modifier).chain(&self.relics);
+        for id in brought {
+            player.emblems.push(content.card(id)?.definition());
+        }
+        player.boss_sheet = Some(Arc::new(BossSheet {
+            innate: self.innate.as_ref().map(line).transpose()?,
+            level: self.innate.as_ref().map(level).transpose()?.unwrap_or(0),
+            modifier: self.modifier.as_ref().map(line).transpose()?,
+            relics: self.relics.iter().map(line).collect::<Result<_, _>>()?,
+            phases: Vec::new(),
+        }));
+        Ok(player)
+    }
 }
 
 /// The table asked for. Without `at` it starts at the opening hands, dealt from the libraries in order.
@@ -130,7 +170,7 @@ impl Pile {
 
     fn player(&self, seat: &Seat) -> Result<PlayerSetup, Failure> {
         let battlefield = seat.battlefield.iter().map(|one| self.permanent(one));
-        Ok(PlayerSetup {
+        let player = PlayerSetup {
             library: self.all(&seat.library)?,
             hand: self.all(&seat.hand)?,
             battlefield: battlefield.collect::<Result<_, _>>()?,
@@ -138,7 +178,10 @@ impl Pile {
             commanders: self.all(&seat.commanders)?,
             life: seat.life,
             ..PlayerSetup::default()
-        })
+        };
+        seat.boss
+            .as_ref()
+            .map_or(Ok(player.clone()), |boss| boss.seated(player))
     }
 }
 
