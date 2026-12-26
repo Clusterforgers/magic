@@ -14,7 +14,8 @@ use mtg_testkit::brain::{Level, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::cards::{free_creature, plains};
 use mtg_testkit::corpus::card;
-use mtg_testkit::overlooked::sample::{Limits, find, sample};
+use mtg_testkit::overlooked::cause::cause;
+use mtg_testkit::overlooked::sample::{Limits, find, picked, sample};
 use mtg_testkit::overlooked::wide::{attack_of, key};
 use mtg_testkit::overlooked::{Care, Cause, Examined, Sort, Spot, examine, wide};
 use mtg_testkit::{Scenario, ready, with_counters};
@@ -213,6 +214,61 @@ fn a_kill_left_lying_is_found() {
     assert!(proven(&seen), "{seen:?}");
     let answer = seen.better.unwrap().finalist;
     assert!(answer.wins.mean() > 0.9);
+}
+
+/// The letter of the cause: an attack no list holds, one Normal has listed but compares with nothing, one it simulated
+/// and judged lower, one it simulated and judged better by the evaluation without playing it.
+#[rstest]
+#[case::no_list(at_walker, false, [Some(3.0), Some(3.0)], 'A')]
+#[case::not_compared(at_player, false, [Some(3.0), Some(3.0)], 'C')]
+#[case::judged_lower(at_player, true, [Some(-1.0), Some(3.0)], 'B')]
+#[case::judged_better(at_player, true, [Some(3.0), Some(3.0)], 'C')]
+#[case::not_simulated_now(at_player, true, [None, Some(3.0)], 'B')]
+fn a_better_move_has_one_cause(
+    #[case] at: fn(&AttackTarget) -> bool,
+    #[case] simulated: bool,
+    #[case] gains: [Option<f64>; 2],
+    #[case] letter: char,
+) {
+    let table = besieged(2, 20, 4, 20);
+    let better = all_at(&table, at);
+    let tried = if simulated {
+        vec![better.clone()]
+    } else {
+        Vec::new()
+    };
+    let decision = table.decision().unwrap().clone();
+    assert_eq!(
+        cause(&table, &decision, &better, &tried, gains).letter(),
+        letter
+    );
+}
+
+/// The decisions a caller asks for are picked, no more than it wants, each where [`find`] finds it again.
+#[test]
+fn picked_decisions_are_those_asked_for() {
+    let game = || duel_setup(&[Duel::ALL[0], Duel::ALL[1]], 3, HouseRules::default()).unwrap();
+    let brains = || -> Vec<_> {
+        (0..2)
+            .map(|at| brain(Level::Easy, 3, PlayerId::from_index(at), false))
+            .collect()
+    };
+    let limits = Limits {
+        answers: 4_000,
+        windows: Windows::Live,
+        from_turn: 1,
+    };
+    let attack = |answer: &Answer| !attack_of(answer).is_empty();
+    let picked = picked(game(), &mut brains(), limits, 3, 3, |_, _, answer| {
+        attack(answer)
+    })
+    .unwrap();
+    assert!((1..=3).contains(&picked.len()));
+    for spot in &picked {
+        assert!(attack(&spot.chosen));
+        let again = find(game(), &mut brains(), limits, spot.nth).unwrap();
+        assert_eq!(again.chosen, spot.chosen);
+    }
 }
 
 #[rstest]
