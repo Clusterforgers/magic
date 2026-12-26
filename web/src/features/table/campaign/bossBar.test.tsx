@@ -1,4 +1,4 @@
-// Goal: the boss's abilities bar stays one compact row (each chip its icon and name, the phases first, the rules on press), and the boss's pod under it leaves out what the bar shows (its phase and emblems) so it keeps room for its life, zones and corner; without the bar (Grid) the pod keeps its phase chip.
+// Goal: the boss's abilities bar stays one compact row (the rule of the fight first with its meaning in view, the others by icon and name with the rules on press), and the boss's pod under it leaves out what the bar shows (its phase and emblems) so it keeps room for its life, zones and corner; without the bar (Grid) the pod keeps its phase chip.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
@@ -33,7 +33,7 @@ describe('barOrder', () => {
   it.each([
     [
       ['relic', 'next-phase', 'innate', 'modifier', 'phase'],
-      ['phase', 'next-phase', 'innate', 'modifier', 'relic'],
+      ['phase', 'next-phase', 'modifier', 'innate', 'relic'],
     ],
     [
       ['relic', 'relic', 'phase'],
@@ -62,13 +62,18 @@ describe('withoutBossBar', () => {
 })
 
 describe('the abilities bar at the table', () => {
-  it('is one row of chips with names only', () => {
+  it('is one row of chips: the rule of the fight first with its meaning, then the others by name', () => {
     fight()
     const bar = screen.getByRole('list', { name: /abilities$/ })
     expect(bar).toHaveClass('h-7', 'overflow-hidden')
     const chips = within(bar).getAllByRole('button')
-    expect(chips[0]).toHaveAttribute('data-kind', 'innate')
-    for (const chip of chips) {
+    const [rule, ...others] = chips
+    expect(rule).toHaveAttribute('data-kind', 'modifier')
+    const said = rule?.querySelector('[data-slot="boss-arena-rule"]')
+    expect(said?.classList.contains('sr-only')).toBe(false)
+    expect(said?.textContent).toMatch(/^\S.* \S.*\.$/)
+    expect(others[0]).toHaveAttribute('data-kind', 'innate')
+    for (const chip of others) {
       const visible = [...chip.querySelectorAll('span')].filter((span) => !span.classList.contains('sr-only'))
       expect(visible.map((span) => span.textContent)).toHaveLength(1)
     }
