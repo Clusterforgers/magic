@@ -440,7 +440,7 @@ export function stepOf(line) {
   return typed === null ? { target: line } : { target: typed[1], text: typed[2] }
 }
 
-async function reached(flow, page, seen, within = 4000) {
+async function reached(flow, page, seen, within = Math.max(4000, flow.comes ?? 0)) {
   const until = Date.now() + within
   for (;;) {
     const [seat] = seen.across
