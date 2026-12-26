@@ -10,27 +10,43 @@
         {
           "Triggered": {
             "when": { "Blocks": { "what": ["This"] } },
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }, { "BlockedBy": "This" }] } }],
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }, { "BlockedBy": "This" }] } }
+            ],
             "effects": [
-              { "Let": { "as": "mine", "amount": { "Stat": { "of": "This", "stat": "Power" } } } },
               {
-                "Let": {
-                  "as": "theirs",
-                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": "This",
-                  "mods": [{ "SetPower": { "Bound": "theirs" } }],
-                  "duration": "UntilEndOfCombat"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [{ "SetPower": { "Bound": "mine" } }],
-                  "duration": "UntilEndOfCombat"
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
+                    {
+                      "Let": {
+                        "as": "mine",
+                        "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                      }
+                    },
+                    {
+                      "Let": {
+                        "as": "theirs",
+                        "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                      }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [{ "SetPower": { "Bound": "theirs" } }],
+                        "duration": "UntilEndOfCombat"
+                      }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "SetPower": { "Bound": "mine" } }],
+                        "duration": "UntilEndOfCombat"
+                      }
+                    }
+                  ]
                 }
               }
             ]

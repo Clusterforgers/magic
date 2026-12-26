@@ -11,7 +11,12 @@
         { "Keyword": "Vigilance" },
         {
           "Triggered": {
-            "when": { "SpellCast": { "what": [{ "Targeting": [] }], "by": "You" } },
+            "when": {
+              "SpellCast": {
+                "what": [{ "AnyOf": [{ "Targeting": [] }, { "TargetsPlayer": "EachPlayer" }] }],
+                "by": "You"
+              }
+            },
             "effects": [{ "Draw": { "count": "TriggeringTargets" } }]
           }
         }

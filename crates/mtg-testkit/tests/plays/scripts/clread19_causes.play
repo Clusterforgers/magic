@@ -141,7 +141,7 @@ cast Shock > p1
 settle
 cast Grizzly Bears
 settle
-until 5.End
+until 1.End
 settle
 size hand 0 2
 === Parnesse: a permanent becomes the target

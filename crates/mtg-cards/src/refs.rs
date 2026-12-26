@@ -695,7 +695,8 @@ pub enum Pred {
         /// who put the counters); anyone when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         by: Option<Ref>,
-        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent.
+        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent. What `Each` describes is
+        /// judged as it was then, gone or not.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<Ref>,
         /// Only in the combat phase now going on or the latest one; of damage, only combat damage, in any combat of the turn.

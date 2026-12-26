@@ -1061,7 +1061,8 @@ impl<'a> Scope<'a> {
         Ok(i64::try_from(colors.len()).unwrap_or(i64::MAX))
     }
 
-    /// How many targets the spell that triggered the ability has, each specification's targets counted.
+    /// How many targets the spell that triggered the ability has, each specification's targets counted; of one that has
+    /// left the stack, how many it had (CR 608.2h).
     fn triggering_targets(&self) -> Result<i64, ResolveError> {
         let cause = self
             .cause
@@ -1070,10 +1071,10 @@ impl<'a> Scope<'a> {
             .subjects
             .iter()
             .filter_map(|subject| match subject {
-                Target::Object(object) => self.state.object(object.id),
+                Target::Object(object) => self.clread26_announced(*object),
                 Target::Player(_) => None,
             })
-            .map(|spell| spell.choices().targets.iter().flatten().count())
+            .map(|choices| choices.targets.iter().flatten().count())
             .next()
             .unwrap_or(0);
         Ok(i64::try_from(count).unwrap_or(i64::MAX))

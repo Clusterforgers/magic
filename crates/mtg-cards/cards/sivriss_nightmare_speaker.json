@@ -39,7 +39,16 @@
                       "Pay": {
                         "who": { "Bound": "each" },
                         "cost": [{ "PayLife": 3 }],
-                        "unpaid": [{ "Move": { "what": { "Bound": "milled2" }, "to": "Hand" } }]
+                        "unpaid": [
+                          {
+                            "Move": {
+                              "what": {
+                                "Each": [{ "Is": { "Bound": "milled2" } }, { "In": "Graveyard" }]
+                              },
+                              "to": "Hand"
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

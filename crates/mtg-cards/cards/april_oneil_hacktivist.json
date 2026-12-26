@@ -13,9 +13,7 @@
             "effects": [
               {
                 "Draw": {
-                  "count": {
-                    "CardTypes": [{ "DidThisTurn": { "event": "SpellCast", "by": "You" } }]
-                  }
+                  "count": { "TallyTypes": { "event": "SpellCast", "who": "You", "filter": [] } }
                 }
               }
             ]

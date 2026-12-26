@@ -71,7 +71,7 @@
                           {
                             "Move": {
                               "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                              "to": { "Battlefield": {} }
+                              "to": { "Battlefield": { "under": "You" } }
                             }
                           }
                         ],

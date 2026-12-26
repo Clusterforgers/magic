@@ -11,15 +11,11 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "if": {
-              "Compare": {
-                "left": {
-                  "Sum": [
-                    { "Tally": { "event": "Entered", "who": "EachPlayer", "filter": ["This"] } },
-                    { "Count": ["This", "AttackedThisTurn"] }
-                  ]
-                },
-                "op": "Eq",
-                "right": 0
+              "Not": {
+                "Matches": {
+                  "subject": "This",
+                  "selector": [{ "AnyOf": ["AttackedThisTurn", "Clread21NewToController"] }]
+                }
               }
             },
             "effects": [{ "Sacrifice": { "filter": ["This"] } }]

@@ -344,22 +344,19 @@ fn printed_keyword_names(card: &CardDefinition) -> Vec<String> {
 }
 
 /// What the card prints, then what effects gave it, less what effects took away; nothing for an ability on the stack.
-fn shown_subtypes(
-    card: &CardDefinition,
-    (now, removed): (&[Subtype], &[Subtype]),
-    printed: bool,
-) -> Vec<Subtype> {
+fn shown_subtypes(card: &CardDefinition, chars: &Characteristics, printed: bool) -> Vec<Subtype> {
     if !printed {
         return Vec::new();
     }
     let mut all = card.subtypes.clone();
-    let given: Vec<Subtype> = now
+    let given: Vec<Subtype> = chars
+        .subtypes
         .iter()
         .filter(|subtype| !all.contains(subtype))
         .cloned()
         .collect();
     all.extend(given);
-    all.retain(|subtype| !removed.contains(subtype));
+    all.retain(|subtype| chars.has_subtype(&card.subtypes, subtype));
     all
 }
 
@@ -794,7 +791,7 @@ impl ObjectView {
                 .filter(|_| printed)
                 .collect(),
             types: type_list(chars.types),
-            subtypes: shown_subtypes(card, (&chars.subtypes, &chars.subtypes_removed), printed),
+            subtypes: shown_subtypes(card, &chars, printed),
             colors: chars.colors.iter().collect(),
             power: chars.power,
             toughness: chars.toughness,

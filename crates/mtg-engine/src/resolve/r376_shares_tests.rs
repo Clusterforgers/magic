@@ -18,11 +18,14 @@ use crate::fixtures::setup;
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// A 1/1 creature with these creature types, a changeling when the list is `["Changeling"]`.
+/// A 1/1 creature with these subtypes, a land too when it is a Forest, a changeling when the list is `["Changeling"]`.
 fn creature(name: &str, types: &[&str]) -> Arc<CardDefinition> {
     let mut card = CardDefinition::new(name)
         .with_type(CardType::Creature)
         .with_power_toughness(1, 1);
+    if types.contains(&"Forest") {
+        card = card.with_type(CardType::Land);
+    }
     for kind in types {
         card = if *kind == "Changeling" {
             card.with_rules(Ability::Keyword(Keyword::Changeling))

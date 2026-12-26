@@ -117,7 +117,9 @@ fn the_starting_player_is_the_first_seat(#[case] who: &str, #[case] expected: bo
 fn the_triggering_spell_has_its_targets(#[case] targets: Vec<Target>, #[case] expected: i64) {
     let mut game = game(vec![]);
     let spell = game.objects.values().next().unwrap().reference();
-    game.objects.get_mut(&spell.id).unwrap().choices = Choices {
+    let object = game.objects.get_mut(&spell.id).unwrap();
+    object.zone = crate::zones::Zone::Stack;
+    object.choices = Choices {
         targets: vec![targets],
         ..Choices::default()
     };

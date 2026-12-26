@@ -228,7 +228,12 @@ fn loop_game(order: &[&str]) -> GameState {
         r#"{"Each":[{"Subtype":"Elf"}]}"#,
         r#"[{"AddType":"Creature"}]"#,
     );
-    let gem = card("Gem", CardType::Artifact, None);
+    // Kindred, so that it can have a creature type (CR 205.3d).
+    let gem = Arc::new(
+        CardDefinition::new("Gem")
+            .with_type(CardType::Artifact)
+            .with_type(CardType::Kindred),
+    );
     let golem = Arc::new(
         CardDefinition::new("Golem")
             .with_type(CardType::Artifact)

@@ -32,6 +32,19 @@ impl<'a> Scope<'a> {
         kept.or_else(|| on_stack.map(GameObject::choices))
     }
 
+    /// What the spell announced: as it is on the stack, or as the turn kept it when it left.
+    pub(super) fn clread26_announced(&self, spell: ObjectRef) -> Option<&'a Choices> {
+        let on_stack = self
+            .state
+            .object(spell.id)
+            .filter(|object| object.reference() == spell && object.zone() == Zone::Stack);
+        let kept = || {
+            let mut left = self.state.tallies.left_spells.iter().rev();
+            left.find(|kept| kept.of == spell).map(|kept| &kept.choices)
+        };
+        on_stack.map(GameObject::choices).or_else(kept)
+    }
+
     /// Whether every target of the spell is one object the selector names, in one place or several.
     pub(super) fn r114_targets_only_one(
         &self,

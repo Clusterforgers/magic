@@ -87,7 +87,90 @@ pub enum Supertype {
 #[serde(transparent)]
 pub struct Subtype(pub String);
 
-/// The subtypes that are not creature types: land, artifact, enchantment, spell and battle types (CR 205.3g to 205.3q).
+/// The planeswalker types (CR 205.3j).
+const PLANESWALKER_TYPES: &[&str] = &[
+    "Ajani",
+    "Aminatou",
+    "Angrath",
+    "Arlinn",
+    "Ashiok",
+    "Bahamut",
+    "Basri",
+    "Bolas",
+    "Calix",
+    "Chandra",
+    "Comet",
+    "Dack",
+    "Dakkon",
+    "Daretti",
+    "Davriel",
+    "Dihada",
+    "Domri",
+    "Dovin",
+    "Ellywick",
+    "Elminster",
+    "Elspeth",
+    "Estrid",
+    "Freyalise",
+    "Garruk",
+    "Gideon",
+    "Grist",
+    "Guff",
+    "Huatli",
+    "Jace",
+    "Jared",
+    "Jaya",
+    "Jeska",
+    "Kaito",
+    "Karn",
+    "Kasmina",
+    "Kaya",
+    "Kiora",
+    "Koth",
+    "Liliana",
+    "Lolth",
+    "Lukka",
+    "Minsc",
+    "Mordenkainen",
+    "Nahiri",
+    "Narset",
+    "Niko",
+    "Nissa",
+    "Nixilis",
+    "Oko",
+    "Quintorius",
+    "Ral",
+    "Rowan",
+    "Saheeli",
+    "Samut",
+    "Sarkhan",
+    "Serra",
+    "Sivitri",
+    "Sorin",
+    "Szat",
+    "Tamiyo",
+    "Tasha",
+    "Teferi",
+    "Teyo",
+    "Tezzeret",
+    "Tibalt",
+    "Tyvar",
+    "Ugin",
+    "Urza",
+    "Venser",
+    "Vivien",
+    "Vraska",
+    "Vronos",
+    "Will",
+    "Windgrace",
+    "Wrenn",
+    "Xenagos",
+    "Yanggu",
+    "Yanling",
+    "Zariel",
+];
+
+/// The subtypes that are not creature or planeswalker types: land, artifact, enchantment, spell and battle types (CR 205.3g to 205.3q).
 const OTHER_TYPES: &[&str] = &[
     "Plains",
     "Island",
@@ -135,6 +218,7 @@ const OTHER_TYPES: &[&str] = &[
     "Curse",
     "Role",
     "Room",
+    "Rune",
     "Saga",
     "Shrine",
     "Arcane",
@@ -204,7 +288,8 @@ impl Subtype {
 
     /// Whether the subtype is a creature type, which an effect that sets creature types replaces (CR 205.1b).
     pub fn is_creature_type(&self) -> bool {
-        !OTHER_TYPES.contains(&self.0.as_str())
+        let name = self.0.as_str();
+        !OTHER_TYPES.contains(&name) && !PLANESWALKER_TYPES.contains(&name)
     }
 
     /// Whether the subtype is an artifact type, which an effect that sets artifact types replaces (CR 205.3g).
@@ -240,8 +325,26 @@ mod tests {
         for creature in ["Elf", "Weird", "Angel", "Equipment-Golem"] {
             assert!(Subtype(creature.into()).is_creature_type(), "{creature}");
         }
-        for other in ["Forest", "Equipment", "Aura", "Treasure", "Saga", "Siege"] {
+        for other in [
+            "Forest",
+            "Equipment",
+            "Aura",
+            "Treasure",
+            "Saga",
+            "Siege",
+            "Rune",
+            "Jace",
+        ] {
             assert!(!Subtype(other.into()).is_creature_type(), "{other}");
+        }
+    }
+
+    #[test]
+    fn clread26_the_planeswalker_types_are_known_and_no_creature_types() {
+        for name in PLANESWALKER_TYPES {
+            let kind = Subtype((*name).into());
+            assert!(kind.is_known(), "{name}");
+            assert!(!kind.is_creature_type(), "{name}");
         }
     }
 

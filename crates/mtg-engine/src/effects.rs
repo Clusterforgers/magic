@@ -1157,6 +1157,9 @@ mod tests {
         let kinds = |names: &[&str]| names.iter().map(|name| Subtype((*name).into())).collect();
         let (printed, set): (Vec<Subtype>, Vec<Subtype>) = (kinds(printed), kinds(set));
         let mut chars = Characteristics {
+            types: [CardType::Artifact, CardType::Creature]
+                .into_iter()
+                .collect(),
             subtypes: printed.clone(),
             ..Characteristics::empty()
         };
