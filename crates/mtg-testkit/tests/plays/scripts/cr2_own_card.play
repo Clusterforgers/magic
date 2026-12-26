@@ -151,7 +151,6 @@ cards Azusa's Many Journeys
 settle
 count 0 Azusa's Many Journeys 2
 until 3.Main1
-order
 settle
 until 5.Main1
 order
