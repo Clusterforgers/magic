@@ -14,8 +14,8 @@ import {
   turnBegan,
 } from '@/test-utils/turnEvents'
 import type { TurnAt } from '@/test-utils/turnEvents'
-import type { EventView, Stage } from '@/protocol/generated'
-import { deriveFeed, OWN_REASON, skipNote } from './feed'
+import type { EventView, Stage, Step } from '@/protocol/generated'
+import { deriveFeed, OWN_REASON, skipNote, skipShorter } from './feed'
 import type { Feed, TickerKind } from './feed'
 
 // A table of two seats: the round is every second turn.
@@ -70,7 +70,11 @@ const cases: Case[] = [
       banner: { yours: false, who: "Bo's turn", turn: 6, round: 3 },
       skipped: ['Upkeep', 'Draw'],
       lines: [
-        { kind: 'skipped', text: 'Skipped Upkeep, Draw' },
+        {
+          kind: 'skipped',
+          text: 'Skipped Upkeep, Draw',
+          short: ['Skipped Upkeep and 1 more', 'Skipped 2 steps'],
+        },
         { kind: 'event', text: 'Bo draws a card' },
       ],
       announcement: "Bo's turn, round 3, turn 6. Skipped Upkeep, Draw",
@@ -106,7 +110,10 @@ const cases: Case[] = [
       begin('EndCombat'),
       grant(1),
     ],
-    expected: { skipped: ['BeginCombat'], lines: [{ kind: 'skipped', text: 'Skipped Beginning of combat' }] },
+    expected: {
+      skipped: ['BeginCombat'],
+      lines: [{ kind: 'skipped', text: 'Skipped Beginning of combat', short: ['Skipped a step'] }],
+    },
   },
   {
     name: 'another seat with the same turn number takes the turn',
@@ -283,5 +290,25 @@ describe('what the viewer alone could see', () => {
       }),
     ]
     expect(draws(events)).toEqual([`${card.name} is destroyed`])
+  })
+})
+
+describe('the note of skipped steps in less room', () => {
+  it.each<[Step[], string[]]>([
+    [['Upkeep'], ['Skipped a step']],
+    [
+      ['Upkeep', 'Draw'],
+      ['Skipped Upkeep and 1 more', 'Skipped 2 steps'],
+    ],
+    [
+      ['End', 'Upkeep', 'Draw'],
+      ['Skipped End step, Upkeep and 1 more', 'Skipped End step and 2 more', 'Skipped 3 steps'],
+    ],
+    [
+      ['End', 'Upkeep', 'Draw', 'Main1', 'BeginCombat'],
+      ['Skipped End step, Upkeep and 3 more', 'Skipped End step and 4 more', 'Skipped 5 steps'],
+    ],
+  ])('%j', (steps, forms) => {
+    expect(skipShorter(steps)).toEqual(forms)
   })
 })

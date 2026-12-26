@@ -6,7 +6,7 @@ import { orderRule } from '../../autoSkips'
 import { RulesText } from '../../RulesText'
 import { useCoarsePointer } from '../../useCoarsePointer'
 import { ArtDisc, LeadChip } from '../detail/AskerChip'
-import { usePreviewHandlers } from '../../usePreviewHandlers'
+import { usePreviewHandlers, useReadKey } from '../../usePreviewHandlers'
 import { lightHandlers, publishBadges } from '../detail/boardBadges'
 import type { BoardBadge } from '../detail/boardBadges'
 import { Kicker } from '../detail/DecisionDetail'
@@ -107,6 +107,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const { answer } = usePrompt()
   const { session } = useGame()
   const touch = useCoarsePointer()
+  const readKey = useReadKey()
   const [always, setAlways] = useState(false)
   const entries = options.triggers
   const count = entries.length
@@ -233,6 +234,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               aria-label={`${label}, resolves ${whichWord(place, drawn.length)}`}
               className="detail-row outline-offset-2 outline-primary focus-visible:outline-2"
               onClick={() => pick(row)}
+              onKeyDown={readKey(sources[index]?.id)}
               {...lightHandlers(sources[index]?.id)}
             >
               <span className="detail-number" data-tone={picked ? 'placed' : 'open'}>
@@ -272,6 +274,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
             data-interactive=""
             data-dragging={dragged === entry || undefined}
             className="detail-row cursor-grab"
+            onKeyDown={readKey(sources[entry]?.id)}
             onDragStart={(event) => {
               event.dataTransfer.effectAllowed = 'move'
               event.dataTransfer.setData('text/plain', String(entry))

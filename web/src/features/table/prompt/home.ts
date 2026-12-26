@@ -2,6 +2,7 @@
  * Where a decision is answered (`docs/ui-design.md`, Decisions): its home (the Stack panel, the controls dock or a
  * phone's bar) and where its detail stands in that home. Pure: `useDecisionHome` joins it with the table.
  */
+import type { ObjectId } from '@/protocol/generated'
 import type { SideKind } from '../layout'
 import type { SideTab } from '../sideCounts'
 
@@ -62,8 +63,21 @@ export function inlineOptions(home: Home | null): number {
   return home === 'card' || home === 'bar' ? 0 : INLINE_OPTIONS
 }
 
-/** More cards than this are chosen in a window wherever the home is. */
+/** Up to this many cards a choice is made on the table even where a board has to scroll. */
 export const WINDOW_FROM = 12
+
+/**
+ * The cards of a choice that stand in a window of pictures: the ones the table does not draw (`away`); past
+ * `WINDOW_FROM` none while the table shows every one at once (`inSight`), else all of them, so there is one place to look.
+ */
+export function windowCards(
+  ids: readonly ObjectId[],
+  away: readonly ObjectId[],
+  inSight: boolean,
+): readonly ObjectId[] {
+  if (ids.length <= WINDOW_FROM) return away
+  return inSight ? [] : ids
+}
 
 /** The decisions answered by pressing the table: everything else on it dims while they wait. */
 const BOARD_CHOICES: ReadonlySet<string> = new Set([
@@ -92,13 +106,20 @@ export function decisionHome(kind: string, side: SideView | null, plan: HomePlan
 
 /**
  * Where the detail of a decision of `kind` stands in `home`, for `count` things to choose among (options, cards),
- * `offTable` when the cards are not on the table (a graveyard, a library, revealed cards).
+ * `offTable` when the cards are not on the table (a graveyard, a library, revealed cards), `inSight` when the table
+ * shows every one of them at once.
  */
-export function detailPlace(kind: string, home: Home, count: number, offTable = false): DetailPlace {
+export function detailPlace(
+  kind: string,
+  home: Home,
+  count: number,
+  offTable = false,
+  inSight = false,
+): DetailPlace {
   if (home === 'card') return 'inline'
   if (kind === 'PayMana') return home === 'bar' ? 'sheet' : home === 'panel' ? 'list' : 'inline'
   if (kind === 'ChooseTargets' || kind === 'ChooseCards' || kind === 'Discard' || kind === 'BottomCards') {
-    return offTable || count > WINDOW_FROM ? 'window' : 'inline'
+    return offTable || (count > WINDOW_FROM && !inSight) ? 'window' : 'inline'
   }
   if (kind === 'ChooseNumber' && home === 'bar') return 'window'
   if (INLINE.has(kind) || !askedByCard(kind)) return 'inline'

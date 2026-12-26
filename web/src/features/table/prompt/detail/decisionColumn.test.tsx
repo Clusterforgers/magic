@@ -243,6 +243,9 @@ describe('ordering triggers', () => {
     const marks = table.one('[data-slot="ask-marks"]').textContent ?? ''
     expect(marks).toContain("content:'2'")
     expect(marks).toContain("content:'just entered'")
+    // A word longer than a number leaves the box of the power and toughness free on more of the narrow cards.
+    const from = [...marks.matchAll(/clamp\(0\.1875rem,\(([\d.]+)rem/g)].map((found) => Number(found[1]))
+    expect(Math.max(...from)).toBeGreaterThan(Math.min(...from))
     await table.user.click(within(band).getByRole('button', { name: 'Confirm order' }))
     // The list is the order they resolve; the answer the order they go on the stack.
     expect(table.answer).toHaveBeenCalledWith({ OrderTriggers: [1, 2, 0, 3] })

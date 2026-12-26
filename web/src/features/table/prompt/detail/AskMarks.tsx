@@ -26,7 +26,16 @@ const OWN_RING = 'var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 
 /** Words safe inside a CSS string. */
 const quoted = (words: string): string => `'${words.replace(/[\\']/g, '').replace(/[\n\r]/g, ' ')}'`
 
-/** The style rules of one badge: a ring in its tone and its word in the card's lower left corner, where no board edge cuts it. */
+/** The box a card's lower right corner holds: its power and toughness, or its loyalty or defense. */
+const CORNER = ":has([data-slot='card-pt'],[data-slot='card-loyalty'],[data-slot='card-defense'])"
+
+/** The width of a card, in rem, from which `label` fits beside the box in its corner: 0.45 rem a letter and the two boxes' own. */
+const besideFrom = (label: string): number => 3.25 + 0.45 * label.length
+
+/**
+ * The style rules of one badge: a ring in its tone and its word in the card's lower left corner, where no board edge
+ * cuts it. On a card too narrow for the word beside its numbers the word stands above them.
+ */
 function badgeRules({ id, label, tone }: BoardBadge): string {
   const { edge, ink, line = edge } = TONE[tone]
   // The glow keeps the card's own ring: one `box-shadow` takes the place of another, and the asker may be legal too.
@@ -46,6 +55,7 @@ function badgeRules({ id, label, tone }: BoardBadge): string {
     `${card(id)}::after{content:${quoted(label)};position:absolute;bottom:0.1875rem;left:0.1875rem;z-index:4;max-width:calc(100% - 0.375rem);overflow:hidden;text-overflow:ellipsis;` +
     `padding:0 0.5rem;border-radius:999px;background:${edge};color:${ink};font-weight:700;font-size:0.75rem;line-height:1rem;` +
     `white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px oklch(0 0 0/.4)}` +
+    `${card(id)}${CORNER}::after{bottom:clamp(0.1875rem,(${besideFrom(label)}rem - var(--card-w)) * 99,1.5rem)}` +
     (tone === 'proposed' ? `${card(id)} [data-slot='mana-strip']{visibility:hidden}` : '')
   )
 }

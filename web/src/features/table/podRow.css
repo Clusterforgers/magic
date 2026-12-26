@@ -36,6 +36,11 @@
   }
 }
 
+/* The same for "+N more". */
+[data-slot='pod-chips'][data-more='word']:not([data-lines]) {
+  padding-inline-end: 4rem;
+}
+
 [data-slot='tile-figures'][data-more] {
   padding-inline-end: 1.75rem;
 }
@@ -92,4 +97,10 @@
   @media (pointer: coarse) {
     min-height: 2.75rem;
   }
+}
+
+/* The sign of a zone stands where its word has no room. */
+[data-terse][data-short] > [data-words],
+[data-terse]:not([data-short]) > [data-sign] {
+  display: none;
 }

@@ -123,7 +123,7 @@ describe('moving a card', () => {
     expect(text()).toContain(`${nameOf(d)} is now 3rd of 4.`)
     await user.click(move(d, 'up'))
     await user.click(move(d, 'up'))
-    expect(text()).toContain(`${nameOf(d)} is now 1st of 4, first.`)
+    expect(text()).toContain(`${nameOf(d)} is now first of 4.`)
   })
 
   it('keeps focus on the button pressed, also when the row moves', async () => {

@@ -50,12 +50,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (rd1) A card of the opening hand in the floating panel and a row of the triggers to order take the keyboard's focus, so R reads them without a mouse (`OpeningHand.tsx`, `OrderTriggers.tsx`)
-- [ ] (rd2) A press on a relic in a pod opens its card: `custom-cards.spec.ts` finds none for Lantern of Embers, and on a phone the turn badge is cut beside the phase pill
-- [ ] (rd3) The scroll bar of a crowded hand takes the pointer as soon as the hand is drawn: `hand-pick.spec.ts` finds a card over it on a phone, and in a third of its runs at 1644x947
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
@@ -115,13 +111,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
-- [ ] (us12) What the strip says of skipped steps and of a cast ends in whole words on a phone ("Skipped Beginning of c…")
-- [ ] (us13) More than twelve targets that all stand on the table are chosen on the table: the window of pictures (`WINDOW_FROM`) covers the board they stand on
 - [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us15) The marks of a tile say what they count to a new player: readers take the graveyard's skull for poison or deaths and find no meaning in the crown, the exile sign and "+6"
-- [ ] (us16) A press beside a reveal, a die or a coin on a phone, where they cover the boards, ends them
-- [ ] (us17) `keyboard-turn.spec.ts` finds a by-hand mark in sight to judge its contrast: the first one of its table is hidden
+- [ ] (us18) Equal triggers of several equal cards ask for no order: two Rhystic Studies ask on every spell of an opponent (`triggers/queue.rs`, `order_matters`)
+- [ ] (us19) An ally's tile at the boss table says hand and library once, not in its line and again as chips
+- [ ] (us20) The line of a player who is out says why in whole at 1280x720 on the boss table, where your board's foot cuts it
+- [ ] (us21) A choice between two piles shows the cards of each on a phone, where two buttons list their names (Fact or Fiction)
+- [ ] (us22) A choice of an opponent says what the opponent does ("Choose an opponent." of Fact or Fiction does not say that they split the cards)
+- [ ] (us23) The graveyard on the first line of your pod on a phone is pressed over 44 px, where the line below takes 3 of them
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

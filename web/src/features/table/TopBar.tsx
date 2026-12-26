@@ -28,16 +28,16 @@ const HOME = cn(
 )
 
 /**
- * Home: a router link where there is a router, a plain one where there is none (a table drawn on its own); `narrow`
- * keeps its word for a wide window.
+ * Home: a router link where there is a router, a plain one where there is none (a table drawn on its own). A crowded bar
+ * keeps the word for its full width, which the open side column takes from a wide window too.
  */
-function HomeLink({ narrow = false }: { narrow?: boolean }) {
+function HomeLink() {
   // The router's context is null outside a router.
   const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | null | undefined
   const content = (
     <>
       <SparklesIcon aria-hidden="true" className="text-primary" />
-      <span className={narrow ? 'max-xl:sr-only' : 'max-sm:sr-only'}>Magic</span>
+      <span className="max-sm:sr-only group-data-crowded/bar:@max-[72rem]/bar:sr-only">Magic</span>
     </>
   )
   return router === undefined || router === null ? (
@@ -85,10 +85,11 @@ export const TopBar = memo(function TopBar({
   const [conceding, setConceding] = useState(false)
   // The question goes with the right to concede, such as when the game ends while it is open.
   const allowed = usePlay(canConcede)
-  // What comes into the bar there takes the place of the help, whose entries go to the table menu, so whose turn it is
+  // What comes into the bar there, a boss's phase pill too, takes the place of the help, whose entries go to the table menu, so whose turn it is
   // stays whole and a reaction is always two presses away.
   const upright = useMediaQuery(UPRIGHT, false)
-  const helpInMenu = useBarExtras() > 0 && upright
+  const extras = useBarExtras() > 0
+  const helpInMenu = (extras || bossFight) && upright
   return (
     // The 3 px rule under the bar takes the colour of the phase (`turn/phase.css`). A phone's 44 px buttons lie half of
     // it lower, over the rule, so none is cut by the window's top.
@@ -96,10 +97,11 @@ export const TopBar = memo(function TopBar({
       data-region="bar"
       data-phase-tokens=""
       data-themed=""
-      className="relative flex min-h-0 min-w-0 items-center gap-2 border-b-[3px] border-phase bg-surface px-2 max-sm:gap-1 max-sm:px-1 max-sm:[&>button]:relative max-sm:[&>button]:top-[1.5px]"
+      data-crowded={bossFight || extras || undefined}
+      className="group/bar @container/bar relative flex min-h-0 min-w-0 items-center gap-2 border-b-[3px] border-phase bg-surface px-2 max-sm:gap-1 max-sm:px-1 max-sm:[&>button]:relative max-sm:[&>button]:top-[1.5px]"
     >
-      {/* A boss fight spends the room of the word on the phase pill below a wide window. */}
-      <HomeLink narrow={bossFight} />
+      {/* A phase pill or a button of what goes on takes the room of the word in all but a wide bar. */}
+      <HomeLink />
       <TurnBadge narrow={bossFight} />
       <BossPhasePill />
       <StepLadder />

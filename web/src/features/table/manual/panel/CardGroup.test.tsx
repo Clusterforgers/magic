@@ -9,7 +9,7 @@ import { card } from '@/test-utils/cards'
 import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from '../../Card'
 import { buildFixture } from '../../dev/fixture'
-import { ManualMenuProvider } from '../ManualMenu'
+import { ManualMenuProvider } from '../ManualMenuProvider'
 import { CommandsPanel } from './CommandsPanel'
 
 // The panel draws in the first pass once its code is in.

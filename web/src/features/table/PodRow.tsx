@@ -5,11 +5,15 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import type { CoachMark } from '@/features/learn/anchors'
 import { cn } from '@/lib/utils'
 import './podRow.css'
-import { fitRow } from './rowFit'
+import { fitRow, sameFit } from './rowFit'
+import type { RowFit } from './rowFit'
 
 /** The width kept for "+N" in px: `min-w-8`, a finger's 44 under a coarse pointer. */
 const MORE_PX = 32
 const MORE_COARSE_PX = 44
+/** The width kept for "+N more" in px, and for each further digit of N. */
+const MORE_WORD_PX = 62
+const DIGIT_PX = 8
 /** The gap between chips in px (`gap-1`). */
 const GAP_PX = 4
 
@@ -20,14 +24,22 @@ function chipsOf(row: Element): HTMLElement[] {
   )
 }
 
+/** How many chips a row counts at its end, and whether the word "more" stands there. */
+export interface RowMore {
+  count: number
+  worded: boolean
+}
+
+const NOTHING_MORE: RowMore = { count: 0, worded: false }
+
 /**
  * Hides the chips of `row` that its width does not hold whole (`data-past`) and counts them; before that a chip with a
  * shorter form (`data-terse`) takes it (`data-short`, `podRow.css`). It measures again whenever
  * the row or any chip in it changes its size and whenever chips come, go or change their words, before the next paint.
- * `sign` is the width in px of a count that is no button.
+ * `sign` is the width in px of a count that is no button; without it `worded` says that "+N more" fits as well as "+N".
  */
-export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1, sign?: number): number {
-  const [more, setMore] = useState(0)
+export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1, sign?: number): RowMore {
+  const [more, setMore] = useState<RowMore>(NOTHING_MORE)
   useLayoutEffect(() => {
     const element = row.current
     if (element === null) return
@@ -57,28 +69,31 @@ export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1, sign?: 
       const shorts = new Map(terse.map((chip) => [chip, widthOf(chip)]))
       for (const chip of terse) delete chip.dataset['short']
       const coarse = over && window.matchMedia('(pointer: coarse)').matches
-      const found = fitRow(
-        drawn.map((chip, at) => {
-          const short = shorts.get(chip)
-          return {
-            width: widths[at] ?? 0,
-            ...(short === undefined ? {} : { short }),
-            give: Number(chip.dataset['give'] ?? 0),
-            empty: chip.dataset['none'] !== undefined,
-          }
-        }),
-        room,
-        GAP_PX,
-        sign ?? (coarse ? MORE_COARSE_PX : MORE_PX),
-        lines,
-      )
+      const items = drawn.map((chip, at) => {
+        const short = shorts.get(chip)
+        return {
+          width: widths[at] ?? 0,
+          ...(short === undefined ? {} : { short }),
+          give: Number(chip.dataset['give'] ?? 0),
+          empty: chip.dataset['none'] !== undefined,
+        }
+      })
+      const fitting = (reserve: number): RowFit => fitRow(items, room, GAP_PX, reserve, lines)
+      const found = fitting(sign ?? (coarse ? MORE_COARSE_PX : MORE_PX))
+      const worded =
+        sign === undefined &&
+        found.more > 0 &&
+        sameFit(found, fitting(MORE_WORD_PX + DIGIT_PX * (String(found.more).length - 1)))
       delete element.dataset['measuring']
-      element.toggleAttribute('data-more', found.more > 0)
+      if (found.more > 0) element.dataset['more'] = worded ? 'word' : ''
+      else delete element.dataset['more']
       drawn.forEach((chip, at) => {
         if (found.kept[at] !== true) chip.dataset['past'] = ''
         if (found.short[at] === true) chip.dataset['short'] = ''
       })
-      setMore(found.more)
+      setMore((now) =>
+        now.count === found.more && now.worded === worded ? now : { count: found.more, worded },
+      )
     }
     const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
     const watch = (): void => {
@@ -172,7 +187,7 @@ export function PodRow({
   children: ReactNode
 }) {
   const row = useRef<HTMLDivElement>(null)
-  const more = useRowFit(row, lines)
+  const { count: more, worded } = useRowFit(row, lines)
   return (
     <div
       {...coach}
@@ -201,7 +216,7 @@ export function PodRow({
         <PodList
           slot="pod-row-more"
           owner={owner}
-          label={`${more} more about ${owner}, shows them all`}
+          label={`+${more} more about ${owner}, shows them all`}
           title={`${more} more: show them all`}
           // A finger presses a box of 44 px around the sign, moved as every press area of its row is (`--hit-shift`).
           className={cn(
@@ -214,8 +229,13 @@ export function PodRow({
           )}
           list={children}
         >
-          <span className="relative top-[calc(-1*var(--hit-shift,0px))] flex h-6 min-w-full items-center justify-center rounded-lg border border-border-strong bg-background text-xs font-semibold tabular-nums pointer-coarse:h-8">
-            +{more}
+          <span
+            className={cn(
+              'relative top-[calc(-1*var(--hit-shift,0px))] flex h-6 min-w-full items-center justify-center rounded-lg border border-border-strong bg-background text-xs font-semibold tabular-nums pointer-coarse:h-8',
+              worded && 'px-1.5',
+            )}
+          >
+            +{more} {worded ? <span className="ml-1 font-medium">more</span> : null}
           </span>
         </PodList>
       )}

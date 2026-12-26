@@ -242,7 +242,7 @@ test.describe('the opening hand', () => {
           .toEqual([])
         const seen = await page.evaluate(() => {
           const keep = [...document.querySelectorAll('[data-decision="Mulligan"] button')].find(
-            (each) => each.textContent?.trim() === 'Keep',
+            (each) => each.textContent?.trim().startsWith('Keep') === true,
           )
           const box = keep?.getBoundingClientRect()
           const hit =

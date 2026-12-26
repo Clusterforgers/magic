@@ -742,6 +742,7 @@ export const SeatPanel = memo(function SeatPanel({
                 zone={zone}
                 ids={ids}
                 count={count}
+                sign
                 coach={zone === 'graveyard' ? graveyardCoach : undefined}
               />
             ),

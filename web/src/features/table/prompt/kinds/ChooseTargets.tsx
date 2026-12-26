@@ -57,9 +57,9 @@ import { TargetSeat } from '../TargetSeat'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
-import { answersOnPress, answersWhenFull, WINDOW_FROM } from '../home'
+import { answersOnPress, answersWhenFull, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
-import { useDrawnCards } from '../drawnCards'
+import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { useTargetTips } from '../targetTip'
 import { usePublishDefenders } from '../../combat/defender'
 import { quickButtons } from '../quickSelect'
@@ -200,10 +200,15 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const labelOf = (target: Target): string => labels.get(targetKey(target)) ?? 'a target'
   // Targets on the table are pressed there; only the ones it does not draw (a graveyard, the stack, exile) are pictures here.
   const drawn = useDrawnCards(objectIds)
-  // More than twelve are chosen in a window wherever they are (`detailPlace`).
+  const inSight = useAllInSight(objectIds)
   const offTable = useMemo(
-    () => (objectIds.length > WINDOW_FROM ? objectIds : objectIds.filter((id) => !drawn.has(id))),
-    [objectIds, drawn],
+    () =>
+      windowCards(
+        objectIds,
+        objectIds.filter((id) => !drawn.has(id)),
+        inSight,
+      ),
+    [objectIds, drawn, inSight],
   )
   // Twins are numbered over every legal object, as the labels are, so a picture and its label agree.
   const twins = useMemo(

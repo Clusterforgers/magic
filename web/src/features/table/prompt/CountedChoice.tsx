@@ -2,12 +2,15 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Answer, ObjectId } from '@/protocol/generated'
+import { useHandKeys } from './handKeys'
+import { pressedByKey } from '../pointerRest'
 import { countedText, refusalText } from './countedText'
 import { markCards, useCardMarks } from './marks'
 import { useOwnCardIds } from './ownCards'
 import { usePrompt } from './PromptContext'
 import { PromptLayout } from './PromptLayout'
 import { useRestingPreview } from './restingPreview'
+import { usePrimaryKey } from './usePrimaryKey'
 
 /** Props of `CountedChoice`. */
 export interface CountedChoiceProps {
@@ -58,8 +61,12 @@ export function CountedChoice({ offered, count, what, intro, answerWith, extra }
     setRefusal((current) => (current.shown ? { ...current, shown: false } : current))
     latest.current = now.includes(id) ? now.filter((card) => card !== id) : [...now, id]
     selection.set(latest.current)
+    // The last card lets go of the keyboard, so a fresh Enter presses Confirm; a key held down does not.
+    if (latest.current.length === need && pressedByKey() && document.activeElement instanceof HTMLElement)
+      document.activeElement.blur()
   }
   useCardMarks(marks, choose, { toggles: true })
+  useHandKeys(offeredSet, choose)
   // The cards are the hand's, already on the screen: the last one chosen rests large at the side.
   useRestingPreview(chosen)
 
@@ -67,6 +74,7 @@ export function CountedChoice({ offered, count, what, intro, answerWith, extra }
   const confirm = (): void => {
     if (ready) answer(answerWith(chosen))
   }
+  usePrimaryKey({ space: () => undefined, enter: confirm }, ready)
   const text = (
     <>
       {countedText(need, chosen.length, what, intro)}

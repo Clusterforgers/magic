@@ -69,3 +69,10 @@ export function fitRow(
   const more = rest.filter((item) => kept[item.at] !== true).length
   return { kept, short: short.map((is, at) => is && kept[at] === true), more }
 }
+
+/** Whether two fits show the same chips in the same form. */
+export function sameFit(one: RowFit, other: RowFit): boolean {
+  const same = (left: readonly boolean[], right: readonly boolean[]): boolean =>
+    left.every((is, at) => is === right[at])
+  return same(one.kept, other.kept) && same(one.short, other.short)
+}

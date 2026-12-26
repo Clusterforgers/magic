@@ -24,7 +24,7 @@ export const ZONE_SHORT: Record<ZoneKey, string> = {
   library: 'Lib',
   graveyard: 'Grave',
   exile: 'Exile',
-  command: 'Cmd',
+  command: 'Cmdr',
   satchel: 'Sat',
   attractions: 'Attr',
   contraptions: 'Contr',
@@ -75,6 +75,12 @@ export function zoneTitle(zone: ZoneKey, count: number, legal: number, top?: str
 export function zoneOpenLabel(zone: ZoneKey, count: number, legal: number): string {
   const label = zoneLabel(zone, count)
   return legal === 0 ? `${label}, opens the list` : `${label}, ${legalWords(legal)}, opens the list`
+}
+
+/** `label` with what a chip shows beside its count when that is a short word, so a player who speaks to the page is understood: "…, Grave 5". */
+export function spokenLabel(zone: ZoneKey, count: number, label: string): string {
+  const shown = `${ZONE_SHORT[zone]} ${count}`
+  return label.startsWith(shown) ? label : `${label}, ${shown}`
 }
 
 /** The cards in each zone of a pod. */

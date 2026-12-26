@@ -20,7 +20,9 @@ export function landings(): HTMLElement[] {
   const priority = document.querySelector('[data-decision="Priority"]') !== null
   const inHand = (card: HTMLElement): boolean => card.closest('[data-area="hand"]') !== null
   const first = priority ? [...lit.filter(inHand), ...lit.filter((card) => !inHand(card))] : lit
-  return [...first, ...cardsOf('hand'), ...cardsOf('own'), ...cardsOf('opponents')]
+  // The floating panel of an opening hand holds the hand's one copy.
+  const opening = [...document.querySelectorAll<HTMLElement>('button[data-opening-card]')]
+  return [...opening, ...first, ...cardsOf('hand'), ...cardsOf('own'), ...cardsOf('opponents')]
 }
 
 /** How many frames the marks of a new question may take before the focus is judged by them. */

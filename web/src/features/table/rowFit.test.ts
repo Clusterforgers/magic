@@ -1,6 +1,6 @@
 // Goal: a row of chips never shows half a chip: what fits stands whole, the rest is counted, empty zones give way first and uncounted, and the count's own room is part of the answer.
 import { describe, expect, test } from 'vitest'
-import { fitRow } from './rowFit'
+import { fitRow, sameFit } from './rowFit'
 import type { RowItem } from './rowFit'
 
 const chip = (width: number, give = 0, empty = false): RowItem => ({ width, give, empty })
@@ -98,5 +98,22 @@ describe('a block of several lines', () => {
       before = kept
     }
     expect(before).toBe(widths.length)
+  })
+})
+
+describe('sameFit', () => {
+  const row = [chip(40), chip(40), chip(40), chip(20)]
+  test.each<[string, number, boolean]>([
+    ['a wider count takes the room of no chip', 134, true],
+    ['a wider count would hide a chip', 120, false],
+  ])('%s', (_, room, same) => {
+    expect(fitRow(row, room, 4, 32).more).toBeGreaterThan(0)
+    expect(sameFit(fitRow(row, room, 4, 32), fitRow(row, room, 4, 44))).toBe(same)
+  })
+
+  test('the words of a chip count as much as the chip', () => {
+    const fit = { kept: [true, true], short: [false, false], more: 1 }
+    expect(sameFit(fit, { ...fit, short: [false, true] })).toBe(false)
+    expect(sameFit(fit, { ...fit })).toBe(true)
   })
 })

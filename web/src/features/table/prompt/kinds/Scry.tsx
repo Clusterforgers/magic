@@ -176,8 +176,9 @@ export const ScryPrompt: PromptComponent<'Scry'> = ({ options }) => {
     const pile = pileOfCard(next, id)
     if (pile === null) return
     const list = next[pile]
+    const place = cardPlaceWords(list.indexOf(id), list.length)
     setNote(
-      `${nameOf(id)} is ${pile === 'top' ? 'on top' : 'on the bottom'}, ${cardPlaceWords(list.indexOf(id), list.length)}.`,
+      `${nameOf(id)} is ${pile === 'top' ? 'on top' : 'on the bottom'}${place === '' ? '' : `, ${place}`}.`,
     )
   }
   const move = (id: ObjectId, by: -1 | 1): void =>

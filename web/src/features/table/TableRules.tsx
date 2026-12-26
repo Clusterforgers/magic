@@ -45,7 +45,7 @@ export function RulesInStanding() {
 
 /**
  * The house rules of this game that differ from its format's own, in the top bar: a button with the count that opens
- * the list. Nothing is shown when the game plays by its format's rules, nor on a phone while the list of what is in
+ * the list, without its words in a narrow bar. Nothing is shown when the game plays by its format's rules, nor on a phone while the list of what is in
  * effect has a button (`TableStanding`), which tells them there.
  */
 export function TableRules() {
@@ -66,7 +66,7 @@ export function TableRules() {
         }
       >
         <ScrollTextIcon aria-hidden="true" />
-        <span aria-hidden="true" className="max-sm:sr-only">
+        <span aria-hidden="true" className="max-sm:sr-only @max-[72rem]/bar:sr-only">
           House rules
         </span>
         <span aria-hidden="true" className="rounded bg-foreground/15 px-1 text-xs leading-4">

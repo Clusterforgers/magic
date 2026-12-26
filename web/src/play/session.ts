@@ -732,7 +732,8 @@ export function createSession(deps: SessionDeps): Session {
     lastAnswered = pending.id
     sentCount += 1
     answeredAt = sentCount
-    setState({ pending: null, answered: answer, preview: null })
+    // Whoever answers the next question has seen the notice; it lies over the players at the top until it goes.
+    setState({ pending: null, answered: answer, preview: null, notice: null })
     return true
   }
 

@@ -1,4 +1,4 @@
-/** Goal: the order of cards going back on a library is drawn as pictures from the top down with the end of the library named from the engine's words, the line under it previews the result, Alt with the arrow keys (up or left, down or right) and the buttons move a card, a number key goes to the card at that place, and Confirm sends every card once for 0, 1, 2, 3 and 5 cards, whether they come from a scry, a surveil or a hand. */
+/** Goal: the order of cards going back on a library is drawn as pictures from the top down with the end of the library named from the engine's words, the line under it previews the result, Alt with the arrow keys (up or left, down or right) and the buttons move a card, a number key goes to the card at that place, a press on a picture (or Enter there) puts that card first and keeps the order of the others, and Confirm sends every card once for 0, 1, 2, 3 and 5 cards, whether they come from a scry, a surveil or a hand. */
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, ObjectId } from '@/protocol/generated'
@@ -32,7 +32,7 @@ function mount(cards: ObjectId[], text = TOP) {
     [...root.querySelectorAll('[data-slot="card-order"] > li')].map((li) =>
       Number(li.getAttribute('data-card')),
     )
-  const move = (id: ObjectId, way: 'up' | 'down'): HTMLElement =>
+  const move = (id: ObjectId, way: 'up' | 'down' | 'first'): HTMLElement =>
     must(root.querySelector<HTMLElement>(`button[data-card="${id}"][data-move="${way}"]`))
   const preview = (): string | null => root.querySelector('[data-slot="order-preview"]')?.textContent ?? null
   const pile = (): string => must(root.querySelector('[data-slot="order-pile"]')).textContent ?? ''
@@ -42,8 +42,8 @@ function mount(cards: ObjectId[], text = TOP) {
 
 describe('the strip', () => {
   it.each([
-    [TOP, 'top', 'Going on top of your library: first on the left'],
-    [BOTTOM, 'bottom', 'Going on the bottom of your library: first on the left'],
+    [TOP, 'top', 'Going on top of your library. Press a card to put it first.'],
+    [BOTTOM, 'bottom', 'Going on the bottom of your library. Press a card to put it first.'],
   ])('for the words "%s" names the %s end of the library', (words, end, heading) => {
     const { pile, root } = mount(library.slice(0, 3), words)
     expect(pile()).toBe(heading)
@@ -116,12 +116,30 @@ describe('the keys', () => {
 
   it.each([
     ['1', a, 'down'],
-    ['3', c, 'up'],
-    ['4', d, 'up'],
+    ['3', c, 'first'],
+    ['4', d, 'first'],
   ] as const)('the number key %s goes to the card at that place', async (key, id, button) => {
     const { move, user } = mount([a, b, c, d])
     await user.keyboard(key)
     expect(move(id, button)).toHaveFocus()
+  })
+
+  it.each([
+    [0, [a, b, c, d]],
+    [1, [b, a, c, d]],
+    [3, [d, a, b, c]],
+  ] as const)('a press on the card at %i puts it first', async (at, expected) => {
+    const { move, user, shown } = mount([a, b, c, d])
+    const pressed = [a, b, c, d][at] as ObjectId
+    await user.click(move(pressed, 'first'))
+    expect(shown()).toEqual(expected)
+  })
+
+  it('puts a card first from the keyboard and keeps the focus on it', async () => {
+    const { move, user, shown } = mount([a, b, c, d])
+    await user.keyboard('4{Enter}')
+    expect(shown()).toEqual([d, a, b, c])
+    expect(move(d, 'first')).toHaveFocus()
   })
 
   it('ignores a number past the last card and leaves the digits to a text field', async () => {

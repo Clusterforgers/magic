@@ -168,10 +168,10 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   </span>
                 ) : null}
                 {away.length === 0 ? null : (
-                  <span data-slot="away-note">
+                  <span data-slot="away-note" className="max-sm:sr-only">
                     {' · '}
                     <AwayMark className="mr-1" />
-                    {/* The seconds tick away to the eye; the live line speaks only who is away, once. */}
+                    {/* A phone says it on the pod alone. The seconds tick away to the eye; the live line speaks only who is away, once. */}
                     <span aria-hidden="true">{awayText(away, name)}</span>
                     <span className="sr-only">{awayText(untimed(away), name)}</span>
                   </span>
@@ -190,7 +190,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
               className="ms-auto shrink-0 items-end"
             />
           </div>
-          <div className="max-w-[40%] min-w-0 shrink">
+          <div className="max-w-[40%] min-w-0 shrink-0 max-sm:max-w-1/2">
             <TurnTicker />
           </div>
         </div>

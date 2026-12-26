@@ -2,13 +2,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
+import { FOCUS_RING } from '../../cardSize'
 import { usePreviewHandlers } from '../../usePreviewHandlers'
 import { cardPlaceWords, ORDER_KEYS, orderSentence, orderTitle } from '../cardsText'
 import { askerWords, numberKey } from '../choiceText'
 import { uniqueNames } from '../combatText'
 import { orderPreview, pileHeading, pileOf } from '../lookText'
-import { moved } from '../orderText'
+import { moved, putFirst } from '../orderText'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import { PromptPicture } from '../PromptPicture'
@@ -16,7 +18,7 @@ import type { PromptComponent } from '../types'
 import { useObjects } from '../useCombatNames'
 import { usePromptKeys } from '../usePromptKeys'
 
-type Move = 'up' | 'down'
+type Move = 'up' | 'down' | 'first'
 
 /** Up to this many cards are drawn with their cost and type line; more use the compact face. */
 const NORMAL_UP_TO = 5
@@ -32,11 +34,12 @@ interface OrderRowProps {
   count: number
   size: 'normal' | 'compact'
   onMove(place: number, by: -1 | 1): void
+  onFirst(place: number): void
 }
 
-/** One card of the strip: its place, its picture and the two buttons that move it. Hover and focus preview the card. */
-function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowProps) {
-  const { onFocus, onBlur, ...look } = usePreviewHandlers(id)
+/** One card of the strip: its place, its picture and the two buttons that move it. A press on the picture puts the card first; hover, focus and a hold read it. */
+function OrderRow({ id, object, label, place, count, size, onMove, onFirst }: OrderRowProps) {
+  const { onFocus, onBlur, ...look } = usePreviewHandlers(id, () => onFirst(place))
   return (
     <li data-card={id} onFocus={onFocus} onBlur={onBlur} className="flex min-w-0 flex-col items-center gap-1">
       <span className="text-xs tabular-nums">
@@ -45,10 +48,18 @@ function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowPro
         {place === 0 ? <span className="text-muted-foreground"> (first)</span> : null}
         {place === count - 1 && count > 1 ? <span className="text-muted-foreground"> (last)</span> : null}
       </span>
-      {/* A tap reads the card, as a finger has no hover. */}
-      <span {...look}>
+      <button
+        type="button"
+        data-card={id}
+        data-move="first"
+        aria-label={`Put ${label} first`}
+        title="Put first"
+        aria-disabled={place === 0 || undefined}
+        className={cn('rounded-md outline-offset-3', FOCUS_RING, place === 0 && 'cursor-default')}
+        {...look}
+      >
         <PromptPicture object={object} size={size} />
-      </span>
+      </button>
       <span className="flex shrink-0 gap-1 pointer-coarse:w-full">
         <Button
           size="icon-xs"
@@ -85,7 +96,7 @@ function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowPro
 
 /**
  * OrderCards: the cards of a scry, a put-back or a bottoming, as pictures in a strip the player puts in order, the card
- * nearest the top of the library first (left). The buttons beside each card move it one place toward the top or the
+ * nearest the top of the library first (left). A press on a card puts it first; the buttons beside each card move it one place toward the top or the
  * bottom; Alt with the arrow keys does the same from the focused card and a number key goes to the card at that place.
  * A moved card keeps focus on the button pressed, the sentence says where it went and a line under the strip gives the
  * result from the top down. Original order puts the list back and Confirm order sends every card once, the top of the
@@ -118,7 +129,14 @@ export const OrderCardsPrompt: PromptComponent<'OrderCards'> = ({ options }) => 
     if (id === undefined || to < 0 || to >= count) return
     pressed.current = { id, move: by === -1 ? 'up' : 'down' }
     setShown(moved(shown, place, by))
-    setNote(`${labels.get(id) ?? 'The card'} is ${cardPlaceWords(to, count)}.`)
+    setNote(`${labels.get(id) ?? 'The card'} is now ${cardPlaceWords(to, count)}.`)
+  }
+  const first = (place: number): void => {
+    const id = shown[place]
+    if (id === undefined || place === 0) return
+    pressed.current = { id, move: 'first' }
+    setShown(putFirst(shown, place))
+    setNote(`${labels.get(id) ?? 'The card'} is now ${cardPlaceWords(0, count)}.`)
   }
   // A moved row is a new place in the page, which can drop focus; it goes back to the button just pressed.
   useEffect(() => {
@@ -167,11 +185,8 @@ export const OrderCardsPrompt: PromptComponent<'OrderCards'> = ({ options }) => 
       }
       choices={
         <>
-          <p
-            data-slot="order-pile"
-            className="min-w-0 basis-full truncate text-xs font-medium text-muted-foreground"
-          >
-            {pileHeading(pile)}: first on the left
+          <p data-slot="order-pile" className="min-w-0 basis-full text-xs font-medium text-muted-foreground">
+            {pileHeading(pile)}.{count > 1 ? ' Press a card to put it first.' : null}
           </p>
           <ol
             ref={list}
@@ -192,6 +207,7 @@ export const OrderCardsPrompt: PromptComponent<'OrderCards'> = ({ options }) => 
                 count={count}
                 size={size}
                 onMove={move}
+                onFirst={first}
               />
             ))}
           </ol>

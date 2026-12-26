@@ -206,10 +206,10 @@ describe('the order', () => {
   })
 
   it.each([
-    [0, 3, 'now 1st of 3, first'],
-    [1, 3, 'now 2nd of 3'],
-    [2, 3, 'now 3rd of 3, last'],
-    [0, 1, 'now 1st of 1, first'],
+    [0, 3, 'first of 3'],
+    [1, 3, '2nd of 3'],
+    [2, 3, 'last of 3'],
+    [0, 1, ''],
   ])('place %i of %i reads "%s"', (place, count, words) => {
     expect(cardPlaceWords(place, count)).toBe(words)
   })

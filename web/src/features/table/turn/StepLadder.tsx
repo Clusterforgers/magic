@@ -271,6 +271,8 @@ export function StepLadder({ place = 'bar' }: { place?: 'bar' | 'panel' | 'zoom'
           : interactive || zooms
             ? 'flex'
             : 'hidden lg:flex',
+        // A bar with more in it than usual, narrow beside the open column: the word goes, whose phase the lit icon names.
+        place === 'bar' && 'group-data-crowded/bar:@max-[72rem]/bar:gap-1',
       )}
       onFocus={interactive ? onFocus : undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
@@ -291,7 +293,14 @@ export function StepLadder({ place = 'bar' }: { place?: 'bar' | 'panel' | 'zoom'
               className={cn('size-4 shrink-0', lit ? 'text-phase' : 'text-muted-foreground')}
             />
             {lit && (place === 'bar' || !interactive) ? (
-              <span className="text-xs font-medium text-foreground">{run.phase.name}</span>
+              <span
+                className={cn(
+                  'text-xs font-medium text-foreground',
+                  place === 'bar' && 'group-data-crowded/bar:@max-[72rem]/bar:sr-only',
+                )}
+              >
+                {run.phase.name}
+              </span>
             ) : null}
             <ol
               aria-label={run.phase.name}

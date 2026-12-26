@@ -1,4 +1,4 @@
-// Goal: the keys of a decision work in its home: A moves the focus to the answers, Enter with nothing focused presses the primary answer, Escape hides a window before it cancels, a Tab ring runs answers → detail → lit objects and round; and a player target is pressed on its pod, which wears the legal mark, while a pointed stack item lights its source and targets.
+// Goal: the keys of a decision work in its home: A moves the focus to the answers, Enter with nothing focused presses the primary answer, Space on a chosen card does too, Escape hides a window before it cancels, a Tab ring runs answers → detail → lit objects and round; and a player target is pressed on its pod, which wears the legal mark, while a pointed stack item lights its source and targets.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -45,6 +45,25 @@ describe('the keys of a decision', () => {
     act(() => (document.activeElement as HTMLElement).blur())
     await user.keyboard('{Enter}')
     expect(answer).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['an attack', 'attack', true],
+    // Two cards are asked for: with one the answer is not open.
+    ['an unfinished discard', 'discard', false],
+  ])('takes Space on a chosen card as the answer of %s where it is open', async (_what, prompt, open) => {
+    const { answer, user } = table(prompt)
+    const card = must(litObjects().find((one) => one.closest('[data-area="opponents"]') === null))
+    const now = () =>
+      must(document.querySelector<HTMLElement>(`button[data-object-id="${must(card.dataset['objectId'])}"]`))
+    act(() => card.focus())
+    await user.keyboard(' ')
+    expect(now().dataset['highlight']).toBe('selected')
+    expect(answer).not.toHaveBeenCalled()
+    act(() => now().focus())
+    await user.keyboard(' ')
+    expect(answer).toHaveBeenCalledTimes(open ? 1 : 0)
+    if (!open) expect(now().dataset['highlight']).toBe('legal')
   })
 
   it.each([

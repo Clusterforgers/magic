@@ -17,6 +17,7 @@ import {
   Shield,
   Sparkles,
 } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -189,10 +190,13 @@ export function PlayerEffectChips({
   player,
   density = 'line',
   terse = false,
+  pickable = false,
 }: {
   owner: string
   player: PlayerView
   density?: ChipDensity
+  /** The seat of a tile can be picked now: a press on a relic picks it too. */
+  pickable?: boolean
   /** A pod of two lines: where the row is full an effect stands as its sign, so what hinders is never the one left out. */
   terse?: boolean
 }) {
@@ -223,19 +227,57 @@ export function PlayerEffectChips({
           <DrawnColors colors={drawn.colors} />
         </span>
       )}
-      {first === undefined ? null : <TileEffect effect={first} />}
+      {first === undefined ? null : <TileEffect effect={first} pickable={pickable} />}
       {rest.map((effect) => (
-        <TileEffect key={effect.key} effect={effect} later />
+        <TileEffect key={effect.key} effect={effect} pickable={pickable} later />
       ))}
     </>
   )
 }
 
-/** One effect of a tile in its few words; all but the first are the first of the row to give way (`later`). */
-function TileEffect({ effect, later = false }: { effect: EffectFacts; later?: boolean }) {
+interface TileEffectProps {
+  effect: EffectFacts
+  /** All but the first of a tile, the first of the row to give way. */
+  later?: boolean
+  /** The tile's seat can be picked now, so a press anywhere on it picks the seat. */
+  pickable: boolean
+}
+
+/** One effect of a tile in its few words. A press on an emblem or a relic opens its card. */
+function TileEffect({ effect, later, pickable }: TileEffectProps) {
+  return effect.object === undefined || pickable ? (
+    <TileEffectMark effect={effect} later={later} />
+  ) : (
+    <TileEmblem effect={effect} object={effect.object} later={later} />
+  )
+}
+
+/** An emblem or relic of a tile: hover shows its card and a press pins it, while the rest of the tile shows the seat's board. */
+function TileEmblem({ effect, object, later }: Omit<TileEffectProps, 'pickable'> & { object: ObjectId }) {
+  const { onFocus: _focus, onBlur: _blur, ...handlers } = usePreviewHandlers(object)
+  return (
+    <TileEffectMark
+      effect={effect}
+      later={later}
+      {...handlers}
+      data-object-id={object}
+      onClick={(event) => {
+        event.stopPropagation()
+        handlers.onClick(event)
+      }}
+    />
+  )
+}
+
+function TileEffectMark({
+  effect,
+  later = false,
+  ...mark
+}: Omit<TileEffectProps, 'pickable'> & ComponentProps<'span'>) {
   const Icon = ICON[effect.icon]
   return (
     <span
+      {...mark}
       role="img"
       aria-label={spokenEffect(effect)}
       title={effect.detail}

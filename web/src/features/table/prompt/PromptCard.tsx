@@ -1,3 +1,4 @@
+import { CornerKey } from './KeyHint'
 import { Crosshair, Minus } from 'lucide-react'
 import { useRef } from 'react'
 import type { Ref } from 'react'
@@ -189,15 +190,7 @@ export function PromptCard({
       )}
       {chosen ? <ChosenMark /> : null}
       {/* The minus stands where the key was. */}
-      {hotkey === undefined || (onLess !== undefined && taken > 0) ? null : (
-        <kbd
-          aria-hidden="true"
-          data-slot="key-hint"
-          className="absolute bottom-1 left-1 inline-flex min-w-5 items-center justify-center rounded border border-border-strong bg-background px-1 font-mono text-xs text-foreground pointer-coarse:hidden"
-        >
-          {hotkey}
-        </kbd>
-      )}
+      {hotkey === undefined || (onLess !== undefined && taken > 0) ? null : <CornerKey>{hotkey}</CornerKey>}
     </button>
   )
   if (onLess === undefined) return tile

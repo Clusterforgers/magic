@@ -21,7 +21,7 @@ for (const object of fixture.view.objects)
 
 /** Copies of the first permanents in seat 0's graveyard: cards the table does not draw one by one. */
 const firstFree = Math.max(...fixture.view.objects.map((object) => object.id)) + 1
-const yard = permanents.slice(0, 14).map((id, at) => {
+const yard = permanents.slice(0, 20).map((id, at) => {
   const object = must(fixture.view.objects.find((one) => one.id === id))
   fixture.view.objects.push({ ...object, id: firstFree + at, zone: { Graveyard: 0 }, permanent: null })
   return firstFree + at
@@ -294,17 +294,17 @@ describe('the number keys', () => {
   })
 
   it('reach the first ten of a long list, with 0 for the tenth', async () => {
-    const { user, chosen } = mount(permanents.slice(0, 14), 0, 14)
+    const { user, chosen } = mount(yard.slice(0, 14), 0, 14)
     await user.keyboard('10')
-    expect(chosen()).toEqual([permanents[0], permanents[9]])
+    expect(chosen()).toEqual([yard[0], yard[9]])
   })
 
   it('pick from an empty search box too, and are typed once it holds words', async () => {
-    const { user, chosen } = mount(permanents.slice(0, 14), 0, 14)
+    const { user, chosen } = mount(yard.slice(0, 14), 0, 14)
     const field = screen.getByRole('searchbox', { name: 'Filter cards' })
     await user.click(field)
     await user.keyboard('1')
-    expect(chosen()).toEqual([permanents[0]])
+    expect(chosen()).toEqual([yard[0]])
     expect(field).toHaveValue('')
     await user.keyboard('a1')
     expect(field).toHaveValue('a1')
@@ -336,7 +336,7 @@ describe('the keys that move along the cards', () => {
 })
 
 describe('a long list', () => {
-  const long = permanents.slice(0, 20)
+  const long = yard
 
   it('gets a filter box from thirteen cards, and a short one gets none', () => {
     mount(permanents.slice(0, 12), 1, 1)
@@ -382,10 +382,7 @@ describe('a long list', () => {
     [13, 'normal'],
     [20, 'normal'],
   ])('draws %i cards on offer as %s tiles (a long list whole in the overlay)', (count, size) => {
-    expect(mount((count > 12 ? permanents : yard).slice(0, count), 0, 3).card(0)).toHaveAttribute(
-      'data-size',
-      size,
-    )
+    expect(mount(yard.slice(0, count), 0, 3).card(0)).toHaveAttribute('data-size', size)
   })
 })
 
@@ -400,6 +397,14 @@ describe('the table', () => {
     await user.click(tableCard(mine[1] as ObjectId))
     expect(sent()).toEqual({ ChooseCards: [mine[1]] })
     expect(answer).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes as many permanents as it shows at once, past the length of a long list', async () => {
+    const { container, user, tableCard, confirm, sent } = mount(permanents.slice(0, 20), 0, 2)
+    expect(container.querySelectorAll('[data-candidate]')).toHaveLength(0)
+    await user.click(tableCard(permanents[19] as ObjectId))
+    await user.click(confirm())
+    expect(sent()).toEqual({ ChooseCards: [permanents[19]] })
   })
 
   it('has a None beside a pick of up to one', async () => {

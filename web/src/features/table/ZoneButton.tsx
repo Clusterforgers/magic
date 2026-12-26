@@ -5,9 +5,17 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { cn } from '@/lib/utils'
 import type { BossSatchelView, ObjectId } from '@/protocol/generated'
 import { lazyPart } from './lazyPart'
-import { CountChip, LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
+import { CountChip, LEGAL_RING, LegalBadge, ZoneMark } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { cardCount, legalWords, zoneLabel, zoneOpenLabel, zoneTitle, ZONE_NAME } from './podFigures'
+import {
+  cardCount,
+  legalWords,
+  zoneLabel,
+  spokenLabel,
+  zoneOpenLabel,
+  zoneTitle,
+  ZONE_NAME,
+} from './podFigures'
 import type { ZoneKey } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
@@ -149,7 +157,6 @@ export function ZoneButton({
   coach,
 }: ZoneButtonProps) {
   const [open, setOpen] = useState(false)
-  const Icon = ZONE_ICON[zone]
   // A hand listed here is another seat's: none of its cards is the viewer's to play.
   const legal = useLegalCount(zone === 'command' || zone === 'hand' ? NONE : ids)
   const line = density === 'line'
@@ -160,7 +167,11 @@ export function ZoneButton({
         size="xs"
         disabled={ids.length === 0}
         aria-haspopup="dialog"
-        aria-label={ids.length === 0 ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)}
+        aria-label={spokenLabel(
+          zone,
+          ids.length,
+          ids.length === 0 ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal),
+        )}
         title={zoneTitle(zone, ids.length, legal)}
         data-zone={zone}
         data-none={ids.length === 0 ? '' : undefined}
@@ -177,7 +188,7 @@ export function ZoneButton({
         )}
       >
         {thumbs === false ? null : <Thumbs zone={zone} ids={ids} wide={thumbs === 'wide'} />}
-        <Icon aria-hidden="true" className={line ? 'size-3.5' : 'size-4'} />
+        <ZoneMark zone={zone} className={line ? 'size-3.5' : 'size-4'} />{' '}
         <span aria-hidden="true" className="tabular-nums">
           {ids.length}
         </span>
@@ -193,11 +204,14 @@ export function ZoneFigure({
   zone,
   ids,
   count,
+  sign = false,
   coach,
 }: {
   zone: ZoneKey
   ids: readonly ObjectId[]
   count: number
+  /** Its sign without the word. */
+  sign?: boolean
   coach?: CoachMark | undefined
 }) {
   const legal = useLegalCount(zone === 'command' ? NONE : ids)
@@ -207,6 +221,7 @@ export function ZoneFigure({
         zone={zone}
         count={count}
         density="tile"
+        sign={sign}
         className={cn(legal > 0 && cn('rounded-sm', LEGAL_RING))}
       />
       {legal > 0 ? <LegalBadge /> : null}

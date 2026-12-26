@@ -1,9 +1,9 @@
-// Goal: the reach gate. At every screen of `SCREENS` (short and small laptops, a 1920x1080 desktop zoomed to 125 to 200 %, windows under browser bars, high-DPI, 16:10, 3:2, ultrawide, a tablet and a phone each way up) every control a page draws can be seen and pressed, and no line of text is cut across: nothing is outside the window or cut off by a box that does not scroll, nothing is covered by another element, the page never scrolls sideways, and a page meant to fit never scrolls down. Held for the table in every mode (grid, duel, focus, teams, Two-Headed Giant, a boss fight) at every decision that has a home of its own, with its menus, popovers and dialogs open, for the game-over screen, and for the pages (Play, Create, Learn, sign-in, a lobby, the builder, precons, the review screens, Accounts, a delve in every state). The table at the decisions that crowd its dock most (priority, the combat declarations, targets, a payment, the opening hand, a boss fight) is held to every screen, the other stops to the `core` ones.
+// Goal: the reach gate. At every screen of `SCREENS` (short and small laptops, a 1920x1080 desktop zoomed to 125 to 200 %, windows under browser bars, high-DPI, 16:10, 3:2, ultrawide, a tablet and a phone each way up) every control a page draws can be seen and pressed, and no line of text is cut across: nothing is outside the window or cut off by a box that does not scroll, nothing is covered by another element, the page never scrolls sideways, and a page meant to fit never scrolls down. Held for the table in every mode (grid, duel, focus, teams, Two-Headed Giant, a boss fight) at every decision that has a home of its own, with its menus, popovers and dialogs open, for the game-over screen, and for the pages (Play, Create, Learn, sign-in, a lobby, the builder, precons, the review screens, Accounts, a delve in every state); with `E2E_DATABASE_URL` also the pages of an account on the accounts server, empty and with games, a tournament and a delve in them (Decks, My games, Tournaments, Delves, Settings). The table at the decisions that crowd its dock most (priority, the combat declarations, targets, a payment, the opening hand, a boss fight) is held to every screen, the other stops to the `core` ones.
 import { expect, test } from './test'
-import type { CDPSession, Page } from '@playwright/test'
+import type { BrowserContext, CDPSession, Page } from '@playwright/test'
 import { reach, SCREENS } from './reachAudit'
 import type { Reach, ReachAsk, Screen } from './reachAudit'
-import { DEV_WEB_URL } from './ports'
+import { ACCOUNTS_DATABASE_URL, ACCOUNTS_WEB_URL, DEV_WEB_URL } from './ports'
 
 /** A page of the gate and the way to it. */
 interface Stop {
@@ -158,6 +158,7 @@ const STOPS: readonly Stop[] = [
   ),
   dev('the deck builder', '/dev/builder', 'main'),
   dev('the precons', '/dev/precons'),
+  dev('Decks, with a list of them', '/dev/decks'),
   dev('the cards to check', '/dev/unvalidated?view=reads'),
   dev('the review screen', '/dev/read', 'main'),
   dev('the review dialog from the table', '/dev/read?view=dialog', '[role="dialog"]'),
@@ -215,47 +216,117 @@ async function settled(page: Page, ask: ReachAsk, timeoutMs = 4_000): Promise<Re
 // A trace of every resize of every stop costs more than the gate itself; a failure names the screen and the control.
 test.use({ trace: 'off' })
 
+/** Opens the stop and holds it to its screens: nothing out of reach at any, and no error thrown. */
+async function holds(page: Page, stop: Stop): Promise<void> {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const session = await page.context().newCDPSession(page)
+  if (stop.account === true) {
+    // The server of this run has no accounts; the header asks only who is signed in.
+    await page.route('**/api/auth/me', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'reach', username: 'Reach', is_admin: false }),
+      }),
+    )
+  }
+  await page.goto(stop.url)
+  await page.locator(stop.ready).first().waitFor()
+  if (stop.account === true) await page.locator('nav[aria-label="Account"] button').waitFor()
+  // The dev route's own tools are for looking at the table, not part of it.
+  await page.addStyleTag({ content: '[data-dev-tool] { display: none !important; }' })
+  const ask: ReachAsk = {
+    exempt: TABLE_CARDS,
+    overlays: OVERLAYS,
+    scrolls: !stop.fits,
+  }
+  const broken: string[] = []
+  let judged = 0
+  const held = SCREENS.filter((one) => stop.every === true || one.core === true)
+  for (const screen of held) {
+    await show(session, screen)
+    await opened(page, stop)
+    const found = await settled(page, ask)
+    judged += found.controls
+    if (found.findings.length > 0) broken.push(`${screen.name}: ${found.findings.join('; ')}`)
+  }
+  expect(judged, 'controls judged').toBeGreaterThan(0)
+  expect(broken, stop.name).toEqual([])
+  expect(errors, 'uncaught exceptions').toEqual([])
+}
+
 for (const stop of STOPS) {
   test(`${stop.name}: every control is in reach at every screen`, async ({ page }) => {
     test.setTimeout(240_000)
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    const session = await page.context().newCDPSession(page)
-    if (stop.account === true) {
-      // The server of this run has no accounts; the header asks only who is signed in.
-      await page.route('**/api/auth/me', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ id: 'reach', username: 'Reach', is_admin: false }),
-        }),
-      )
-    }
-    await page.goto(stop.url)
-    await page.locator(stop.ready).first().waitFor()
-    if (stop.account === true) await page.locator('nav[aria-label="Account"] button').waitFor()
-    // The dev route's own tools are for looking at the table, not part of it.
-    await page.addStyleTag({ content: '[data-dev-tool] { display: none !important; }' })
-    const ask: ReachAsk = {
-      exempt: TABLE_CARDS,
-      overlays: OVERLAYS,
-      scrolls: !stop.fits,
-    }
-    const broken: string[] = []
-    let judged = 0
-    const held = SCREENS.filter((one) => stop.every === true || one.core === true)
-    for (const screen of held) {
-      await show(session, screen)
-      await opened(page, stop)
-      const found = await settled(page, ask)
-      judged += found.controls
-      if (found.findings.length > 0) broken.push(`${screen.name}: ${found.findings.join('; ')}`)
-    }
-    expect(judged, 'controls judged').toBeGreaterThan(0)
-    expect(broken, stop.name).toEqual([])
-    expect(errors, 'uncaught exceptions').toEqual([])
+    await holds(page, stop)
   })
 }
+
+const asAccount = { headers: { origin: ACCOUNTS_WEB_URL } }
+
+/** Registers an account in the context, which then holds its session; a full one has games, a tournament and a delve. */
+async function signUp(context: BrowserContext, full: boolean): Promise<string[]> {
+  const send = async (path: string, data: object): Promise<unknown> => {
+    const made = await context.request.post(path, { ...asAccount, data })
+    expect(made.ok(), `${path}: ${await made.text()}`).toBe(true)
+    return made.json()
+  }
+  const name = `reach_long_account_name_${Math.random().toString(36).slice(2, 8)}`
+  await send('/api/auth/register', { username: name, password: 'correct horse battery' })
+  if (!full) return []
+  const games: string[] = []
+  for (const seats of [2, 4, 6]) {
+    const made = await send('/api/games', {
+      format: 'normal',
+      visibility: 'public',
+      held: 1,
+      seats: Array.from({ length: seats }, (_, index) => ({
+        name: index === 0 ? name : `Bartholomew-the-Long-Name-${index}`,
+        deck: index % 2 === 0 ? 'mono-green' : 'mono-red',
+      })),
+    })
+    games.push((made as { game: string }).game)
+  }
+  for (const title of ['Friday', `The ${'Konstantinopolitanische'.repeat(2)} Cup`])
+    await send('/api/tournaments', { name: title, format: 'commander_1v1', structure: 'swiss' })
+  await send('/api/delves', { heat: 1 })
+  return games
+}
+
+test.describe('the pages of an account', () => {
+  test.skip(
+    ACCOUNTS_DATABASE_URL === undefined,
+    'set E2E_DATABASE_URL to an empty scratch database to run this',
+  )
+  for (const full of [false, true]) {
+    test(`${full ? 'with games, tournaments and a delve in them' : 'with nothing in them'}: every control is in reach at every screen`, async ({
+      browser,
+    }) => {
+      test.setTimeout(600_000)
+      const context = await browser.newContext({ baseURL: ACCOUNTS_WEB_URL })
+      const games = await signUp(context, full)
+      try {
+        for (const [name, path, ready] of [
+          ['Decks', '/decks', '#decks-title'],
+          ['My games', '/games', full ? 'main [data-game]' : 'main h1'],
+          ['Tournaments', '/tournaments', 'main form'],
+          ['Delves', '/delves', 'main form'],
+          ['Settings', '/settings', 'main form'],
+        ] as const)
+          await test.step(name, async () => {
+            const open = await context.newPage()
+            await holds(open, page(name, path, ready))
+            await open.close()
+          })
+      } finally {
+        // Stored lobbies come back when the server starts, which holds at most 100.
+        for (const game of games) await context.request.delete(`/api/games/${game}`, asAccount)
+        await context.close()
+      }
+    })
+  }
+})
 
 test.describe('the gate itself', () => {
   const ask = (scrolls: boolean): ReachAsk => ({

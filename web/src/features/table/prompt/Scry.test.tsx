@@ -82,7 +82,7 @@ describe('the controls', () => {
     const [a, b] = cards as [ObjectId, ObjectId, ObjectId]
     await user.click(button(b, 'cross'))
     expect(button(b, 'cross')).toHaveFocus()
-    expect(container).toHaveTextContent(`${nameOf(b)} is on the bottom, now 1st of 1`)
+    expect(container).toHaveTextContent(`${nameOf(b)} is on the bottom.`)
     await user.click(button(a, 'cross'))
     expect(shown('bottom')).toEqual([b, a])
     await user.click(button(b, 'cross'))

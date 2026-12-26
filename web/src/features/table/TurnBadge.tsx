@@ -20,7 +20,8 @@ const ON_PHASE = {
 /** The party's seats from their joined form, which a shallow selector compares as one string. */
 const partySeats = (joined: string): number[] => (joined === '' ? [] : joined.split(',').map(Number))
 
-const WHO = 'max-w-48 min-w-0 truncate'
+/** Whose turn it is; a long name ends early in a crowded bar beside the open column, before a button leaves it. */
+const WHO = 'max-w-48 min-w-0 truncate sm:group-data-crowded/bar:@max-[72rem]/bar:max-w-24'
 
 /**
  * Measures the words against the badge's room and drops whole pieces, never half a word. The badge may grow to the width
@@ -45,6 +46,7 @@ function useBadgeFit(pieces: readonly string[]) {
         pill.getBoundingClientRect().left -
         box.getBoundingClientRect().left +
         edges.reduce((sum, edge) => sum + (Number.parseFloat(edge) || 0), 0)
+      box.style.setProperty('--turn-who', `${Math.ceil(frame + who)}px`)
       const all = frame + who + widths.reduce((sum, width) => sum + width, 0)
       const kept = piecesThatFit(
         restPieces(words),
@@ -77,7 +79,7 @@ function useBadgeFit(pieces: readonly string[]) {
  * Declare blockers" (the turn number is in its tooltip and in `data-turn`), and what the game is doing before and after
  * its turns ("Opening hands"). During the turns the phase's icon and name stand at its left in the phase's colour (`PhaseTag`): filled for your own turn, tinted for another's.
  * A replay names every turn in the third person and tints it, whatever seat it is seen from, as its strip does.
- * `narrow`: a boss fight's phase pill stands beside it, so on a phone the icon leaves its room to whose turn it is.
+ * `narrow`: a boss fight's phase pill stands beside it, so on a phone the icon and then the pill's words leave their room to whose turn it is.
  * Where the bar has no room for every word the round goes first and then the step (`useBadgeFit`), each whole.
  * The heading of the table's moment, plain text and not a live region; `data-slot="banner"` is where scripts read it.
  */
@@ -113,7 +115,11 @@ export function TurnBadge({ narrow = false }: { narrow?: boolean }) {
       ref={badge}
       data-slot="turn-badge"
       {...anchor('turn.badge')}
-      className="relative flex h-7 max-w-max grow-[999] basis-0 items-center max-sm:min-w-0"
+      className={cn(
+        'relative flex h-7 max-w-max grow-[999] basis-0 items-center max-sm:min-w-0',
+        // Beside a phase pill, which falls to its icon first, whose turn it is keeps its words up to a long name.
+        narrow && 'max-sm:min-w-[min(var(--turn-who,0px),9rem)]',
+      )}
     >
       {phase === null ? null : <PhaseTag phase={phase} yours={yours} narrow={narrow} />}
       <h2

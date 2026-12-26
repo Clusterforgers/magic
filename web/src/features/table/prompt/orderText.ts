@@ -27,6 +27,12 @@ export function moved<Row>(shown: readonly Row[], place: number, by: -1 | 1): Ro
   return next
 }
 
+/** The list with the row at `place` put first and the rows before it one place down. */
+export function putFirst<Row>(shown: readonly Row[], place: number): Row[] {
+  const row = shown.slice(place, place + 1)
+  return [...row, ...shown.filter((_, at) => at !== place)]
+}
+
 /** Whether `shown` is the default order of its triggers. */
 export function isDefaultOrder(shown: readonly number[]): boolean {
   const normal = defaultOrder(shown.length)

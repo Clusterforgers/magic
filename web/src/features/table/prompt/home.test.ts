@@ -9,6 +9,7 @@ import {
   isBoardChoice,
   WINDOW_FROM,
   answersWhenFull,
+  windowCards,
 } from './home'
 import type { Home, HomePlan, SideView } from './home'
 import { PROMPTS } from './registry'
@@ -110,6 +111,19 @@ describe('decision homes', () => {
     ['YesNo', 'bar', 2, false, 'inline'],
   ] as const)('%s in the %s with %i (off the table: %s) is %s', (kind, home, count, off, place) => {
     expect(detailPlace(kind, home, count, off)).toBe(place)
+  })
+
+  it.each([
+    ['a few, some off the table', WINDOW_FROM, 2, false, 2],
+    ['a few, a board to scroll', WINDOW_FROM, 0, false, 0],
+    ['many, all in sight', WINDOW_FROM + 1, 0, true, 0],
+    ['many, a board to scroll', WINDOW_FROM + 1, 0, false, WINDOW_FROM + 1],
+    ['many, some off the table', WINDOW_FROM + 1, 1, false, WINDOW_FROM + 1],
+  ])('puts the right cards of a choice in the window: %s', (_, count, away, inSight, shown) => {
+    const ids = Array.from({ length: count }, (_none, at) => at + 1)
+    expect(windowCards(ids, ids.slice(0, away), inSight)).toHaveLength(shown)
+    const place = detailPlace('ChooseTargets', 'dock', count, away > 0, inSight)
+    expect(place).toBe(shown > 0 ? 'window' : 'inline')
   })
 
   it.each([

@@ -87,7 +87,8 @@ interface SeatTileProps {
  * A compact stand-in for an opponent in focus mode, two lines high: the seat's dot, name and life, then the chips of its
  * zones and the mana floating. A press shows that seat's board large. The marks of the turn (`data-state`) are carried
  * like a pod's: the active seat has its name on a plate and a 3 px edge inside the tile, and a seat that holds priority without the turn has a
- * dot beside its name. The chips are not buttons, as a tile has no button of its own inside.
+ * dot beside its name. The chips are not buttons, as a tile has no button of its own inside; a press on a relic
+ * or an emblem still opens its card.
  */
 export const SeatTile = memo(function SeatTile({
   seat,
@@ -103,7 +104,7 @@ export const SeatTile = memo(function SeatTile({
   const button = useRef<HTMLButtonElement>(null)
   useKeepInView(button, focused)
   const figures = useRef<HTMLSpanElement>(null)
-  const more = useRowFit(figures, 1, TILE_MORE_PX)
+  const { count: more } = useRowFit(figures, 1, TILE_MORE_PX)
   const player = usePlay((state) => playerOf(state, seat))
   const exile = usePlay((state) => exileOf(state, seat).length)
   const flags = usePlay(
@@ -280,7 +281,12 @@ export const SeatTile = memo(function SeatTile({
               {low ? zone('library') : null}
               {zone('hand')}
               {poison?.level === 'danger' ? null : harmful}
-              <PlayerEffectChips owner={name} player={player} density="tile" />
+              <PlayerEffectChips
+                owner={name}
+                player={player}
+                density="tile"
+                pickable={defender.state !== undefined}
+              />
               {low ? null : zone('library')}
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}

@@ -222,18 +222,21 @@ Every decision has one home that holds its question and answers; who asks and th
 
 #### Detail and windows
 
-| Detail                                                                                     | Panel is the home                       | Dock or bar is the home                                                           |
-| ------------------------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------- |
-| yes or no, a mana colour                                                                   | buttons                                 | buttons                                                                           |
-| a number, up to four options                                                               | buttons                                 | buttons; a phone's window, since its bar has no row for them                      |
-| modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name | a list under the question               | a window over the dock; a sheet on a phone                                        |
-| a payment                                                                                  | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
-| cards on the table                                                                         | pressed on the table                    | pressed on the table                                                              |
-| cards not on the table, or more than twelve                                                | a window                                | a window                                                                          |
+| Detail                                                                                            | Panel is the home                       | Dock or bar is the home                                                           |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| yes or no, a mana colour                                                                          | buttons                                 | buttons                                                                           |
+| a number, up to four options                                                                      | buttons                                 | buttons; a phone's window, since its bar has no row for them                      |
+| modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name        | a list under the question               | a window over the dock; a sheet on a phone                                        |
+| a payment                                                                                         | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
+| cards on the table, any number while all of them are in sight, up to twelve where a board scrolls | pressed on the table                    | pressed on the table                                                              |
+| cards not on the table, or more than twelve that do not all stand in sight                        | a window                                | a window                                                                          |
 
-- A window groups cards by owner, dims what cannot be chosen and carries the question in its foot (not on a phone, whose bar says it right below); on a table too low for it over the dock it stands beside the dock, without the question; no combat or target line runs across a window; the answers stay in the home, so View table (V) hides it without losing them. Pick on board (V) hands the choice to the table; copies of one card carry the same number in the window and on the table.
+- A window groups cards by owner, dims what cannot be chosen and carries the question in its foot (not on a phone, whose bar says it right below); on a table too low for it over the dock it stands beside the dock, without the question; no combat or target line runs across a window; the answers stay in the home, so View table (V) hides it without losing them. Pick on board (V) hands the choice to the table; copies of one card carry the same number in the window and on the table. A board that scrolls says how many cards of a question lie below its edge; a press on it scrolls to them.
 - When a press answers and when Confirm does: [Flows of several steps](#flows-of-several-steps), rule 3.
 - A payment opens laid out: its sources stand dashed with "pays U" and Confirm pays it; Clear empties it, and "Pay for me" lays it out again.
+- A mark on a card never covers its numbers: the word of an asking card stands beside the box of power and toughness, above it on a narrow card. A question draws the symbols of what it asks for.
+- A notice of the server goes with the next answer. What a hidden window leaves on the table ("Show the window") has a surface of its own.
+- A bar with a boss's phase, a list of effects or house rules in it is crowded: in less than 72 rem it drops the words "Magic", "House rules" and the step's phase, then the end of a long name, before a button leaves the window.
 - A run of triggers shows done entries ticked, the asking one expanded, the next numbered; "Always Yes", "Always No" and "Always use this order" stand under the answers.
 - An answer never changes place between prompts of one kind; No keeps the right end and the focus.
 
@@ -279,11 +282,11 @@ A card or player an effect is about to change wears a forecast badge across its 
 | Arrows          | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
 | A               | moves the focus to the answer: the filled button, else the first mode, player or lit card, and what backs out last                                |
 | Tab             | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
-| Enter, Space    | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
+| Enter, Space    | on a lit object chooses it; Enter with nothing focused, and Space on a card already chosen, press the primary answer                              |
 | Escape          | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
 | R               | reads the card under the mouse or the focus, and closes it again                                                                                  |
 | V               | shows the table through a window, and the window again                                                                                            |
-| keys on buttons | press that answer; the players of a target question have 1, 2 and on                                                                              |
+| keys on buttons | press that answer; the players of a target question have 1, 2 and on; a discard numbers the cards of the hand, and Enter confirms                 |
 
 Focus starts on the answer the clock would give. A card keeps the focus only while the new question takes it (`useLetGo`), so Enter presses the main answer and an arrow lands on what is lit. Every motion of a decision is still under reduced motion.
 

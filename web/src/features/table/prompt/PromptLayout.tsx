@@ -177,17 +177,17 @@ function Sentence({
 
 /**
  * `text` without the asker's name at its start ("Grizzly Bears: Draw a card?"), which the chip beside it shows: the
- * name stays for a screen reader, and the sentence draws its first letter as a capital (`Sentence`'s `lead`).
+ * name stays for a screen reader, and the sentence draws its first letter as a capital (`Sentence`'s `lead`). Its
+ * symbols in braces are drawn ("Pay {1}?").
  */
 function withoutAsker(text: ReactNode, name: string): ReactNode {
-  if (name === '') return text
   const lead = `${name}: `
   if (typeof text === 'string') {
-    if (!text.startsWith(lead)) return text
+    if (name === '' || !text.startsWith(lead)) return <SymbolText text={text} />
     return (
       <>
         <span className="sr-only">{lead}</span>
-        {text.slice(lead.length)}
+        <SymbolText text={text.slice(lead.length)} />
       </>
     )
   }
@@ -327,7 +327,8 @@ function DecisionWindow({
           variant="ghost"
           size="sm"
           data-slot="view-table"
-          className="ms-auto"
+          // With the window away the way back lies over cards and pods: a surface of its own keeps it readable.
+          className={cn('ms-auto', peek && 'border-brass bg-card shadow-e3 hover:bg-accent')}
           aria-pressed={peek}
           aria-keyshortcuts="V"
           onClick={() => setPeek((was) => !was)}
@@ -492,7 +493,7 @@ export function PromptLayout({
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
       <StepChips>{meterBySteps ? meter : null}</StepChips>
       <Sentence
-        text={named && home !== null ? withoutAsker(text, asker.shown) : text}
+        text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
         quiet={quiet && side !== null}
         capital={named && home !== null}
         coach={home !== null}

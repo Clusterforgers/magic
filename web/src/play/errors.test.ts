@@ -41,6 +41,18 @@ describe('server errors', () => {
     },
   )
 
+  it.each(['StaleDecision', 'IllegalAnswer', 'BadMessage', 'Internal', 'Unfinished'] as const)(
+    '%s: the notice goes with the answer to the next question',
+    (code) => {
+      const h = connected()
+      h.deliver({ type: 'Error', code, message: 'detail' })
+      h.deliver(priorityDecision(8))
+      expect(h.state().notice).not.toBeNull()
+      h.session.answer({ Priority: 'Pass' })
+      expect(h.state().notice).toBeNull()
+    },
+  )
+
   it('shows the reason of a refused manual action and keeps the pending decision', () => {
     const h = connected()
     expect(h.session.manual({ Tap: { object: 3 } })).toBe(true)

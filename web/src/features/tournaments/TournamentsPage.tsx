@@ -131,11 +131,11 @@ export function CreateTournamentForm({ client }: { client: TournamentsApi }) {
 function TournamentRow({ tournament }: { tournament: TournamentSummary }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0">
-      <div className="grid gap-0.5">
+      <div className="grid min-w-0 gap-0.5">
         <Link
           to="/tournaments/$tournamentId"
           params={{ tournamentId: tournament.id }}
-          className="font-medium underline-offset-4 hover:underline"
+          className="font-medium [overflow-wrap:anywhere] underline-offset-4 hover:underline"
         >
           {tournament.name}
         </Link>

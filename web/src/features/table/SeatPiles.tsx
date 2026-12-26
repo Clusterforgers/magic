@@ -14,8 +14,8 @@ import { holdersOf } from './exileGroups'
 import { useSeatNamer, useViewerSeat } from './names'
 import { fitPile, pileRows } from './pileRows'
 import type { PileRow, PileZone } from './pileRows'
-import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
-import { ZONE_NAME, zoneLabel, zoneOpenLabel, zoneTitle } from './podFigures'
+import { LEGAL_RING, LegalBadge, ZoneMark } from './PodParts'
+import { spokenLabel, ZONE_NAME, zoneLabel, zoneOpenLabel, zoneTitle } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalIds, useMarksStore } from './prompt/marks'
 import { useCoarsePointer } from './useCoarsePointer'
@@ -134,14 +134,16 @@ interface PileCountProps {
 function PileCount({ zone, ids, legal, word = false, figure, words, coach, open }: PileCountProps) {
   const top = ids.at(-1)
   const name = usePlay((state) => (top === undefined ? undefined : state.objectsById[top]?.name))
-  const Icon = ZONE_ICON[zone]
   const none = ids.length === 0
+  const label = none ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)
   return (
     <button
       type="button"
       disabled={none}
       aria-haspopup="dialog"
-      aria-label={none ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)}
+      aria-label={
+        figure !== undefined ? `${label}, Tax ${figure}` : word ? label : spokenLabel(zone, ids.length, label)
+      }
       title={[zoneTitle(zone, ids.length, legal, name), words].filter(Boolean).join('. ')}
       data-zone={zone}
       data-legal={legal > 0 ? legal : undefined}
@@ -166,7 +168,7 @@ function PileCount({ zone, ids, legal, word = false, figure, words, coach, open 
           zone === 'graveyard' && !none && 'in-data-defender:pointer-events-auto',
         )}
       >
-        {word ? ZONE_NAME[zone] : <Icon className="size-3.5 shrink-0" />}
+        {word ? ZONE_NAME[zone] : figure === undefined ? <ZoneMark zone={zone} /> : 'Tax'}
       </span>{' '}
       {figure ?? ids.length}
       {legal > 0 ? <LegalBadge /> : null}

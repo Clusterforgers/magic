@@ -1,5 +1,6 @@
 import { useSeatAnchor } from '@/features/learn/seatAnchors'
 import { coachZone } from '@/features/learn/anchors'
+import { ArrowDown } from 'lucide-react'
 import { memo, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { usePlay } from '@/features/game/gameContext'
@@ -33,6 +34,7 @@ import type { RowEntry, SeatLayout } from './rowStacks'
 import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useEdgeFade } from './useEdgeFade'
+import { useLitBelow } from './useLitBelow'
 import { useMarkedIds } from './useMarkedIds'
 import { useStable } from './useStable'
 import { useContentBox, useStillOnResize } from './useZoneFit'
@@ -303,6 +305,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
     })
   }, [])
   const { fit } = layout
+  const lit = useLitBelow(zone, asking && marked.size > 0, fit)
   useLayoutEffect(() => {
     hold.current = fit === null || fit.scrolls ? null : { width: fit.cardWidth, shape: fit.shape }
   }, [fit])
@@ -383,7 +386,22 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
           )
         })}
       </div>
-      {fit !== null && fit.scrolls && fit.hidden > 0 ? (
+      {lit.count > 0 ? (
+        // Its cards are in the tab order and come into view as the focus reaches them.
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          data-slot="lit-below"
+          onClick={lit.show}
+          className="absolute right-2 bottom-1 flex items-end pointer-coarse:h-11"
+        >
+          <span className="flex items-center gap-1 rounded-full bg-primary px-2 text-xs font-semibold text-on-primary tabular-nums pointer-coarse:py-1">
+            {lit.count} more below
+            <ArrowDown className="size-3.5" />
+          </span>
+        </button>
+      ) : fit !== null && fit.scrolls && fit.hidden > 0 ? (
         <span
           aria-hidden="true"
           data-slot="more-hidden"
