@@ -11,10 +11,14 @@ const EQUAL_UNASKED = '24caf50a6'
 /** The commit from which one answer stands for equal triggers that ask the same. */
 const ONE_ANSWER = '4b2224198'
 
+/** From here a seat whose only answer is a draw that waits is not stopped at another's object. */
+const DRAW_WAITS = '15c0d6887'
+
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
 // A flow is checked in the view of a seat across, which sees no hand but yours by its count.
 const inYard = (view, name) => view.objects.some((one) => one.name === name && one.zone?.Graveyard === 0)
+
 /** Four seats of which Bo has `theirs`. */
 const pod = (you, theirs, rest = {}) => ({
   seats: [
@@ -88,7 +92,14 @@ export const SIGHT = [
     ),
     across: { 1: Array(3).fill(castAt('Grizzly Bears')).flat() },
     comes: 15_000,
-    steps: ['button Resolve', 'button Resolve', 'button Resolve', 'hand Island'],
+    ways: [
+      {
+        name: 'each creature is let resolve',
+        until: DRAW_WAITS,
+        steps: ['button Resolve', 'button Resolve', 'button Resolve', 'hand Island'],
+      },
+      { name: 'a draw that waits stops nobody', since: DRAW_WAITS, steps: ['hand Island'] },
+    ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => on(view, 'Island', 0).length === 4,
   },
