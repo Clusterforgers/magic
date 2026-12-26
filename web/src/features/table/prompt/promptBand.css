@@ -325,7 +325,7 @@
         content: '';
         position: absolute;
         /* Down over the question, whose words take no press: the bar's edge cuts what stands above. */
-        inset: -0.125rem 0 -0.625rem;
+        inset: 1px 0 -0.8125rem;
       }
     }
   }
