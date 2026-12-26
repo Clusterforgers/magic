@@ -60,10 +60,9 @@ pub(super) fn craft_candidates(payer: &Payer<'_>, filter: &Selector) -> Vec<Obje
         .iter()
         .copied()
         .filter(|id| {
-            payer
-                .state
-                .object(*id)
-                .is_some_and(|object| object.controller() == payer.player)
+            payer.state.object(*id).is_some_and(|object| {
+                crate::characteristics::controller_of_object(payer.state, object) == payer.player
+            })
         });
     let graveyard = payer
         .state

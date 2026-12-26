@@ -30,7 +30,7 @@ impl Pass<'_> {
         Some(Candidate {
             origin: Origin::Finality,
             object: permanent.reference(),
-            controller: permanent.controller(),
+            controller: crate::characteristics::controller_of_object(self.state, permanent),
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
             // The rule is no effect of the permanent, so a replacement of the graveyard move (Rest in Peace) is ordered with it (CR 616.1).
             is_self: false,

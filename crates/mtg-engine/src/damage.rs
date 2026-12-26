@@ -312,15 +312,13 @@ pub(crate) fn pending_assignment(
             Division::Fixed(_) => None,
         }
     });
-    attacker_division.or_else(|| banded_blocker_division(state, pass))
+    attacker_division.or_else(|| blocker_division(state, pass))
 }
 
-/// The first blocker of several attackers whose damage the active player divides in `pass`, because one of the attackers
-/// bands (CR 702.22k), and the choice it gives: the attackers it blocks take the place of blockers.
-fn banded_blocker_division(
-    state: &GameState,
-    pass: DamagePass,
-) -> Option<(PlayerId, DamageOptions)> {
+/// The first blocker of several attackers whose damage is to be divided in `pass`, and the choice it gives: the attackers
+/// it blocks take the place of blockers. Its controller divides it as they like (CR 510.1d), the active player when one of
+/// the attackers bands (CR 702.22k).
+fn blocker_division(state: &GameState, pass: DamagePass) -> Option<(PlayerId, DamageOptions)> {
     let mut blocked: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
     for attacker in state.combat().attackers() {
         for blocker in attacker.blockers() {
@@ -334,7 +332,9 @@ fn banded_blocker_division(
         if attackers.len() < 2 || state.combat().blocker_assignment(blocker).is_some() {
             return None;
         }
-        let divider = banding::divides_blocker(state, &attackers)?;
+        let divider = banding::divides_blocker(state, &attackers)
+            .or_else(|| controller_of(state, blocker))
+            .filter(|divider| state.is_alive(*divider))?;
         let power = strike_power(state, blocker, pass).filter(|power| *power > 0)?;
         let deathtouch = keywords::damage_rules(state, blocker).deathtouch;
         let lethal = attackers

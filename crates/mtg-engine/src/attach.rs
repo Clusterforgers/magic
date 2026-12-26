@@ -634,10 +634,9 @@ pub(crate) fn state_based(state: &GameState, leaving: &[ObjectId]) -> Vec<Event>
         return events;
     }
     for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state
-            .object(id)
-            .filter(|object| state.is_alive(object.controller()) && !leaving.contains(&id))
-        else {
+        let Some(object) = state.object(id).filter(|object| {
+            crate::characteristics::held_by_the_living(state, object) && !leaving.contains(&id)
+        }) else {
             continue;
         };
         let attached = object.permanent().is_some_and(|permanent| {

@@ -39,7 +39,7 @@ fn swap(cx: &Cx<'_>) -> Result<Run, Stop> {
         object.counter() == source.counter
             && object.zone() == Zone::Battlefield
             && object.owner() == player
-            && object.controller() == player
+            && crate::characteristics::controller_of_object(state, object) == player
     }) else {
         return Ok(Run::events(Vec::new()));
     };

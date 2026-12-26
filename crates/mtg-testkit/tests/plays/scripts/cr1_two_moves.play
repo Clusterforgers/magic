@@ -1,0 +1,87 @@
+=== 400.6: the player whose life is replaced chooses exile for the Archangel that dies with it
+players 2
+life 0 1
+bf 0 Exquisite Archangel !d4; Pestilence; Swamp
+do
+act Pestilence
+resolve
+ask yes-no 0
+y
+settle
+life 0 20
+zone exile Exquisite Archangel
+=== 400.6: at four seats, in another player's turn, the graveyard
+players 4
+at 6 2 Main1
+life 0 1
+bf 0 Exquisite Archangel !d4
+bf 2 Pestilence; Swamp
+do
+act Pestilence
+resolve
+ask yes-no 0
+n
+settle
+life 0 20
+zone gy 0 Exquisite Archangel
+=== 400.6: The Golden Throne and an Archangel: one of them replaces the loss
+players 2
+life 0 1
+bf 0 Exquisite Archangel !d4; The Golden Throne; Pestilence; Swamp
+do
+act Pestilence
+resolve
+replace 1
+settle
+life 0 1
+zone gy 0 Exquisite Archangel
+zone exile The Golden Throne
+=== 303.4f: an Aura copied as it enters is attached to what its new controller chooses
+players 2
+bf 0 Island*3; Runeclaw Bear
+bf 1 Grizzly Bears; Pacifism !a1.0
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Pacifism
+settle
+cards Runeclaw Bear
+settle
+attached Pacifism@0 to Runeclaw Bear
+=== 303.4f: an Aura copied as it enters is attached to what its controller chooses
+players 3
+bf 0 Island*3; Runeclaw Bear; Memnite
+bf 1 Grizzly Bears; Pacifism !a1.0
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Pacifism
+cards Memnite
+settle
+attached Pacifism@0 to Memnite
+=== 303.4f: a copied Control Magic takes the creature chosen, a copied Curse goes to a player
+players 4
+bf 0 Island*6; Runeclaw Bear
+bf 1 Grizzly Bears; Control Magic !a0.6; Curse of Opulence !a1.0
+bf 2 Craw Wurm
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Control Magic
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+=== 303.4g: a copied Aura with nothing to enchant is in the graveyard
+players 2
+bf 0 Island*3; Pestilence; Swamp
+bf 1 Grizzly Bears !d1; Pacifism !a1.0
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards -
+settle
+count 0 Copy Enchantment 1

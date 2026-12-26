@@ -289,7 +289,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (t13e) A cost item that wraps an effect (`CostItem::Do`) and one rule node for "X can't happen" (can't be cast, can't win or lose, triggers don't fire, untap in another player's untap step); about 65 tail cards
 - [ ] (r4d-e) A count of transformed permanents (Mutagen Connoisseur)
 - [ ] (r4d-f) Alternative costs past a "you control" condition: "If the {1}{B} cost was paid" (Baleful Mastery), the other Traps
-- [ ] (r4d-g) A blocker of several attackers: its controller divides its damage and "Whenever ~ blocks" triggers once
 - [ ] (r4d-i) Writers left for valid r4c proposals: "Enchant red or green creature" in the keyword reader (Controlled Instincts), "creatures that are still lands" (Living Lands); Elite Inquisitor and Oversoul of Dusk need new proposals
 - [ ] (r4b-e) Writers left for valid r4a proposals: "the difference" (Balance of Power), "chooses three permanents, then sacrifices the rest" (Razia's Purification)
 - [ ] (r4e-a) Writers left for valid r4e proposals: protection from three colors or subtypes in the keyword reader, "twice X" (Sanguine Sacrament), a counter on "it" after a return (Miraculous Recovery), a chosen creature put on top of its library (Nulltread Gargantuan)
@@ -313,6 +312,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (cls2c) "Move any number of counters" and "attach any number of Equipment" choose first and act at once (Forgotten Ancient, Goldwardens' Gambit)
 - [ ] (cls2d) Flash of a card holds wherever it may be cast from (Graveyard Shift cast from a graveyard); a `MayCast` of the card itself names one zone
 - [ ] (cls2e) "Instead of putting it into your graveyard" leaves a spell another player owns alone (Feather, the Redeemed)
+- [ ] (cr1a) A copied Aura with nothing to enchant goes to the graveyard without entering the battlefield (CR 303.4g): `Pass::attach_copied_auras` takes the entry out of the batch, so nothing that waits for an enchantment to enter triggers (6 cards, Copy Enchantment)
+- [ ] (cr1b) New targets keep to a total: "with total power 4 or less" is weighed over all targets when some of them are changed, as `retarget::Chain` weighs the other rules of a set
+- [ ] (cr1c) A token named by its subtypes has the word "Token" in its name (CR 111.4), so it does not share the name of a card called Homarid or Camel; the client keeps showing the short name
 - [ ] (cls2f) `Arrived { of: This }` follows the card after any zone change; it keeps the links of `resolve/cls2_new_object.rs`
 - [ ] (cls2g) The walk that takes every offered play (`cle5_offers`, seed 4 at 2 seats) picks more strive targets than the mana pays for and rewinds Harness by Force: the walk picks targets it can pay, or the offer says how many it can
 - [ ] (cls2h) Red suites are green: `brain_loops::a_loop_that_wins` wants a loop the engine does not see, `crowded_turn` meets a loop that is not offered, Debt of Loyalty is read as Good, Clockwork Servant has five colors of identity; `assemble` and `proposal` name cards that are accepted (Fang-Druid Summoner, Maralen), the merge doubles the enter trigger of Soul Scourge and Laquatus's Champion

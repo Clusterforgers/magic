@@ -115,7 +115,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let now = (!attacker.attacks_nothing()).then_some(attacker.target);
         attackers.push((
             object.id(),
-            choices(state, object.controller(), now, *players),
+            choices(
+                state,
+                crate::characteristics::controller_of_object(state, object),
+                now,
+                *players,
+            ),
         ));
     }
     let choosers: Vec<OptionChooser> = attackers

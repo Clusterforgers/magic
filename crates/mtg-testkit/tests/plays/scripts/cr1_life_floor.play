@@ -1,0 +1,82 @@
+=== 120.4: life gained by a prevention in the same event keeps Worship from applying
+players 2
+at 4 1 Main1
+life 0 2
+bf 0 Grizzly Bears; Worship; Plains
+bf 1 Craw Wurm !m1; Craw Wurm !m1
+hand 0 Awe Strike
+do
+until Att
+attack Craw Wurm>0; Craw Wurm>0
+until Blk
+block -
+pass
+cast Awe Strike > Craw Wurm~1
+settle
+until Main2
+life 0 2
+=== 120.4: the life of a blocker with lifelink counts before the floor
+players 2
+at 4 1 Main1
+life 0 2
+bf 0 Vampire Nighthawk; Worship
+bf 1 Craw Wurm; Grizzly Bears
+do
+until Att
+attack Craw Wurm>0; Grizzly Bears>0
+until Blk
+block Vampire Nighthawk>Grizzly Bears
+until Main2
+life 0 1
+=== 120.4: more life gained than lost, and the floor is never reached
+players 2
+at 4 1 Main1
+life 0 2
+bf 0 Vampire Nighthawk !p6; Worship
+bf 1 Craw Wurm; Grizzly Bears
+do
+until Att
+attack Craw Wurm>0; Grizzly Bears>0
+until Blk
+block Vampire Nighthawk>Grizzly Bears
+until Main2
+life 0 4
+=== 120.4: an attacker with lifelink gains its own player the life, the floor holds the other's
+players 3
+at 4 1 Main1
+life 0 2
+bf 0 Grizzly Bears !t; Worship
+bf 1 Vampire Nighthawk; Craw Wurm
+bf 2 Memnite
+do
+until Att
+attack Craw Wurm>0; Vampire Nighthawk>0
+until Main2
+life 0 1
+life 1 22
+=== 120.4: the doubled life counts too
+players 4
+at 4 1 Main1
+life 0 2
+bf 0 Vampire Nighthawk; Worship; Boon Reflection
+bf 1 Craw Wurm; Grizzly Bears
+do
+until Att
+attack Craw Wurm>0; Grizzly Bears>0
+until Blk
+block Vampire Nighthawk>Grizzly Bears
+until Main2
+life 0 1
+=== 120.4: the doubled life of a bigger blocker
+players 4
+at 4 1 Main1
+life 0 2
+bf 0 Vampire Nighthawk !p2; Worship; Boon Reflection
+bf 1 Craw Wurm; Grizzly Bears
+do
+until Att
+attack Craw Wurm>0; Grizzly Bears>0
+until Blk
+block Vampire Nighthawk>Grizzly Bears
+until Main2
+life 0 4

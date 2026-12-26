@@ -3703,7 +3703,7 @@ impl<'a> Scope<'a> {
         card.face_down = None;
         let seen = Seen {
             owner: card.owner(),
-            controller: card.controller(),
+            controller: crate::characteristics::controller_of_object(self.state, object),
             zone: card.zone(),
             kind: card.kind(),
             chars: Cow::Owned(crate::characteristics::base(&card)),

@@ -76,6 +76,7 @@ pub enum Processed {
 /// The events of a batch without what goes past a cap, the counters its arriving permanents can't have and the draws
 /// past a limit.
 fn mp3_within_limits(state: &GameState, events: Vec<Event>) -> Vec<Event> {
+    let events = cr1_damage_as_one::gains_first(state, events);
     let events = crate::r6500_caps::r6500_capped(state, events);
     let events = crate::mp3_entering_counters::kept(state, events);
     mp3_draw_limit::capped(state, events)
@@ -2865,7 +2866,7 @@ impl Pass<'_> {
         }
         // Answers left over belong to the reveals of first draws after the replacements (`r4708_reveal`), which refuse
         // any they do not ask for.
-        Ok(Run::Done)
+        self.cr1_after_all()
     }
 
     /// The slot a prevention shield that stops a given amount is applied to when it is chosen for the slot at `at`: the
@@ -5085,6 +5086,8 @@ mod clread21_next_time;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;
+mod cr1_after_all;
+mod cr1_damage_as_one;
 mod damage_counters;
 mod day;
 mod r304_as_enters;

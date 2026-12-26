@@ -1521,6 +1521,11 @@ struct Unpreventable {
 }
 
 impl RulesInForce {
+    /// The players with a total damage can't take their life below.
+    pub(crate) fn floored_players(&self) -> impl Iterator<Item = PlayerId> + '_ {
+        self.life_floors.keys().copied()
+    }
+
     /// Keeps the least limit on the attacks at each of the defenders.
     fn w14a_limit_attacks_at(&mut self, most: u32, at: &[AttackTarget]) {
         for target in at {

@@ -1983,6 +1983,12 @@ pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
     format!("Choose {up_to}{most} {}.", join(&plural(&head), &tail))
 }
 
+/// Where a permanent goes that two events of one moment move: "Put Exquisite Archangel into exile? Otherwise it goes to a
+/// graveyard."
+pub(crate) fn which_move(name: &str, to: &str, instead: &str) -> String {
+    format!("Put {name} into {to}? Otherwise it goes to {instead}.")
+}
+
 /// What a permanent that enters as a copy asks: "Choose a creature for this to enter as a copy of."
 pub(crate) fn enters_as_copy(of: &Selector) -> String {
     format!("Choose {} for this to enter as a copy of.", subject(of))

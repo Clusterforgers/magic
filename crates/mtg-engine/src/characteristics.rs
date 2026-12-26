@@ -255,6 +255,12 @@ pub(crate) fn controller_of_object(state: &GameState, object: &GameObject) -> Pl
         .map_or_else(|| object.controller(), |held| held.controller)
 }
 
+/// Whether the player who controls the permanent now is still in the game: the one it entered under may have left after
+/// another player took it (CR 800.4a).
+pub(crate) fn held_by_the_living(state: &GameState, object: &GameObject) -> bool {
+    state.is_alive(object.controller()) || state.is_alive(controller_of_object(state, object))
+}
+
 /// Whether an effect that applies to `id` says it can't attack: the one place the attack rules read this restriction.
 pub(crate) fn cant_attack(state: &GameState, id: ObjectId) -> bool {
     restricted(state, id, |modification| {

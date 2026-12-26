@@ -138,8 +138,8 @@ pub(crate) fn w14c_distinct_blockers(answer: &[(ObjectId, ObjectId)]) -> Vec<Obj
 }
 
 /// The share of combat damage each blocker that blocks several attackers deals to each of them, keyed by (blocker,
-/// attacker): lethal damage to each attacker in the order they attack and the rest to the last (CR 510.1d). A blocker
-/// that blocks one attacker is left out: it deals all its damage to it.
+/// attacker): the recorded division (CR 510.1d, 702.22k), else lethal damage to each attacker in the order they attack and
+/// the rest to the last. A blocker that blocks one attacker is left out: it deals all its damage to it.
 pub(crate) fn w14c_blocker_shares(
     state: &GameState,
     attackers: &[Attacker],
@@ -156,7 +156,6 @@ pub(crate) fn w14c_blocker_shares(
         let Some(mut left) = power(blocker) else {
             continue;
         };
-        // A division its controller's opponent chose for a banding attacker (CR 702.22k).
         if let Some(recorded) = state.combat().blocker_assignment(blocker) {
             for attacker in &attacked {
                 let share = recorded

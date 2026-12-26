@@ -501,6 +501,8 @@ attack Whipgrass Entangler>1; Kitsune Palliator>1
 until Blk
 block Palace Guard>Whipgrass Entangler; Palace Guard>Kitsune Palliator
 settle
+until Dmg
+damage Whipgrass Entangler=1; Kitsune Palliator=0
 until EndC
 settle
 until Main2

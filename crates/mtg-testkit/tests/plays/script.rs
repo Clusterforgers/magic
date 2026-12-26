@@ -8,7 +8,7 @@
 //! After `do`, a name is a card's (in any case) with `@SEAT` for its controller, `~N` for the Nth of them and `zone:` for
 //! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
 //! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
-//! effect, `calloff NAME` to call off the delayed trigger that card set up and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
+//! effect, `calloff NAME` to call off the delayed trigger that card set up `mv NAME N` is the mana value of an object and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
 //! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
 //! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
@@ -1204,6 +1204,13 @@ impl Table {
                     wanted,
                     rest,
                 )
+            }
+            // `mv NAME n`: the mana value of an object.
+            "mv" => {
+                let (name, wanted) = split()?;
+                let id = self.find(name)?;
+                let got = state.object(id).ok_or("no such object")?.mana_value();
+                Table::holds(&got.to_string(), wanted, rest)
             }
             // `on NAME kind n`: counters on a permanent.
             "on" => {

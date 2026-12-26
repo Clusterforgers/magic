@@ -164,7 +164,7 @@ pub(crate) fn check(state: &GameState) -> Vec<Event> {
         let Some(object) = state.object(id) else {
             continue;
         };
-        if !state.is_alive(object.controller()) {
+        if !crate::characteristics::held_by_the_living(state, object) {
             continue;
         }
         let Some(chars) = characteristics(state, id) else {

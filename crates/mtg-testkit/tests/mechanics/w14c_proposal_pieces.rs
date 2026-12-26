@@ -1,6 +1,6 @@
 //! Goal: the corpus cards of the proposal pieces play through the engine at two to four seats: Two-Headed Giant of
 //! Foriys and the creatures of Brave the Sands block two attackers (named once for each, never twice for one, never for
-//! a third) and divide their damage with lethal damage first; bots under Brave the Sands block two attackers with one
+//! a third) and their controller divides their damage; bots under Brave the Sands block two attackers with one
 //! creature and the log replays; Crash is cast by sacrificing a Mountain and Snuff Out by paying 4 life beside their mana
 //! cost, each only while what it asks is there; every log replays to the state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -93,16 +93,20 @@ fn w14c_one_creature_blocks_two_attackers_and_divides_its_damage(
         "a refusal left a trace"
     );
     driver.block(&[(giant, "Wolf"), (giant, "Fox")])?;
+    w8a_until(&mut driver, defender, "assign-damage")?;
+    let DecisionKind::AssignDamage(options) = &driver.decision()?.kind else {
+        panic!("not dividing damage");
+    };
+    let power = options.power;
+    assert!(
+        driver.assign_damage(&[("Wolf", 2), ("Fox", 0)]).is_err(),
+        "all of the damage is dealt"
+    );
+    driver.assign_damage(&[("Wolf", 2), ("Fox", power - 2)])?;
     driver.idle_until(2, Step::Main2)?;
     let state = driver.state();
-    assert!(
-        on_battlefield(state, "Wolf").is_none(),
-        "lethal damage first"
-    );
-    assert!(
-        on_battlefield(state, "Fox").is_none(),
-        "the rest on the last"
-    );
+    assert!(on_battlefield(state, "Wolf").is_none(), "the first share");
+    assert!(on_battlefield(state, "Fox").is_none(), "the second share");
     assert!(on_battlefield(state, giant).is_some());
     assert_eq!(state.player(pid(defender)).unwrap().life(), 19);
     replays(&driver, &setup);

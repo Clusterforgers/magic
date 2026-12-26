@@ -981,7 +981,7 @@ fn c10_dice_apart(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> Vec
             Target::Player(player) => *player,
             Target::Object(object) => state.object(object.id).map_or(PlayerId(0), |o| {
                 if o.zone() == Zone::Battlefield {
-                    o.controller()
+                    crate::characteristics::controller_of_object(state, o)
                 } else {
                     o.owner()
                 }
@@ -1042,7 +1042,7 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
     match rule {
         TargetSet::SameController | TargetSet::DifferentControllers => {
             let who = if object.zone() == Zone::Battlefield {
-                object.controller()
+                crate::characteristics::controller_of_object(state, object)
             } else {
                 object.owner()
             };
@@ -1113,6 +1113,39 @@ fn share_a_type(state: &GameState, legal: &[Target]) -> (Vec<Target>, Option<Tog
         bits: true,
     };
     (legal, Some(together), count)
+}
+
+/// What the targets of one specification must have in common, asked again when new ones are chosen (CR 115.7e).
+pub(crate) struct SetRules {
+    /// The legal targets, the ones that may be chosen together in front.
+    pub(crate) legal: Vec<Target>,
+    /// `TargetOptions::apart`.
+    pub(crate) apart: Vec<PlayerId>,
+    /// `TargetOptions::together`.
+    pub(crate) together: Option<Together>,
+    /// How many can be chosen together.
+    pub(crate) available: usize,
+}
+
+/// The rules `spec` has for its targets as a set, over the legal targets given.
+pub(crate) fn set_rules(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> SetRules {
+    let (legal, apart) = c10_dice_first_of_each(legal, c10_dice_apart(state, spec, legal));
+    let mut owners = apart.clone();
+    owners.sort_unstable();
+    owners.dedup();
+    let available = if apart.is_empty() {
+        legal.len()
+    } else {
+        owners.len()
+    };
+    let available = u32::try_from(available).unwrap_or(u32::MAX);
+    let (legal, together, available) = group_together(state, spec, legal, available);
+    SetRules {
+        legal,
+        apart,
+        together,
+        available: usize::try_from(available).unwrap_or(usize::MAX),
+    }
 }
 
 /// The legal targets of a `Together` specification with the ones that can be chosen together in front (the largest
