@@ -317,6 +317,8 @@ impl Scope<'_> {
             return Ok(false);
         }
         match by {
+            // "If you cast it from your hand": the hand is the caster's own, and a card lies in no hand but its owner's.
+            Some(_) if from == Some(ZoneKind::Hand) && card.owner() != caster => Ok(false),
             Some(named) => Ok(self.players(named)?.contains(&caster)),
             None => Ok(true),
         }

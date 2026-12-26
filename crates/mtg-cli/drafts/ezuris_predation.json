@@ -17,26 +17,66 @@
                 }
               },
               {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Phyrexian Beast",
+                      "colors": ["Green"],
+                      "types": ["Creature"],
+                      "subtypes": ["Phyrexian", "Beast"],
+                      "power": 4,
+                      "toughness": 4
+                    }
+                  },
+                  "count": { "Count": [{ "Is": { "Bound": "prey" } }] },
+                  "as": "beasts"
+                }
+              },
+              {
                 "RepeatEach": {
                   "over": { "Bound": "prey" },
-                  "as": "victim",
+                  "as": "none",
                   "effects": [
                     {
-                      "CreateToken": {
-                        "token": {
-                          "Custom": {
-                            "name": "Phyrexian Beast",
-                            "colors": ["Green"],
-                            "types": ["Creature"],
-                            "subtypes": ["Phyrexian", "Beast"],
-                            "power": 4,
-                            "toughness": 4
-                          }
+                      "Bind": {
+                        "what": {
+                          "Each": [{ "Is": { "Bound": "prey" } }, { "Is": { "Bound": "beasts" } }]
                         },
-                        "as": "beast"
+                        "as": "fighting",
+                        "adds": true
                       }
-                    },
-                    { "Fight": { "what": { "Bound": "beast" }, "with": { "Bound": "victim" } } }
+                    }
+                  ]
+                }
+              },
+              {
+                "Together": {
+                  "effects": [
+                    {
+                      "RepeatEach": {
+                        "over": { "Bound": "prey" },
+                        "as": "victim",
+                        "effects": [
+                          {
+                            "ChooseAtRandom": {
+                              "from": {
+                                "Each": [
+                                  { "Is": { "Bound": "beasts" } },
+                                  { "Not": { "Is": { "Bound": "fighting" } } }
+                                ]
+                              },
+                              "as": "beast"
+                            }
+                          },
+                          {
+                            "Bind": { "what": { "Bound": "beast" }, "as": "fighting", "adds": true }
+                          },
+                          {
+                            "Fight": { "what": { "Bound": "beast" }, "with": { "Bound": "victim" } }
+                          }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

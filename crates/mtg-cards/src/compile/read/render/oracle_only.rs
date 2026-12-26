@@ -86,6 +86,7 @@ mod clread21_repeats;
 mod clread22_chosen_source;
 mod clread22_hand_choice;
 mod clread22_unpreventable;
+mod clread27_counted;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
@@ -522,6 +523,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     any_token_maker::add(ability, texts);
     pass(texts);
     are_and_or::add(ability, texts);
+    pass(texts);
+    clread27_counted::add(ability, texts);
     pass(texts);
     as_it_enters::add(ability, texts);
     pass(texts);

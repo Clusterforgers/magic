@@ -11,7 +11,7 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
-              { "PayAnyTimes": { "cost": "{G}" } },
+              { "PayAnyTimes": { "cost": "{G}", "most": 3 } },
               {
                 "Reflexive": {
                   "effects": [

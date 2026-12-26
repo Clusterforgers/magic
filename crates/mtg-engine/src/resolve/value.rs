@@ -4943,7 +4943,8 @@ impl<'a> Scope<'a> {
     }
 
     /// Whether `seen` is a spell cast from a zone of this kind: a spell being announced still lies there, one on the
-    /// stack remembers a hand, a graveyard or exile.
+    /// stack remembers a hand, a graveyard or exile. A hand is the caster's own ("a spell from anywhere other than your
+    /// hand"); `Pred::WasCast` without a caster takes any.
     fn cast_from(&self, seen: &Seen<'_>, kind: ZoneKind) -> bool {
         let Some(spell) = seen
             .card
@@ -4951,8 +4952,9 @@ impl<'a> Scope<'a> {
         else {
             return false;
         };
-        if self.casting.is_some_and(|(cast, _)| cast == spell.id()) {
-            return zone_kind(spell.zone()) == kind;
+        if let Some((_, caster)) = self.casting.filter(|(cast, _)| *cast == spell.id()) {
+            return zone_kind(spell.zone()) == kind
+                && (kind != ZoneKind::Hand || spell.zone() == Zone::Hand(caster));
         }
         match kind {
             ZoneKind::Hand => spell.cast_from_hand(),

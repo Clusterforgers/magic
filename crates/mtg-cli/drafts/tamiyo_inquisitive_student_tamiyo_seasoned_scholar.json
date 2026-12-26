@@ -77,13 +77,15 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
+              { "Move": { "what": { "Target": 0 }, "to": "Hand", "as": "moved" } },
               {
                 "If": {
                   "condition": {
-                    "Matches": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Color": "Green" }, { "In": "Hand" }]
+                    "CountOf": {
+                      "subject": { "Bound": "moved" },
+                      "selector": [{ "Color": "Green" }],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [{ "AddMana": { "mana": { "AnyColor": 1 } } }]

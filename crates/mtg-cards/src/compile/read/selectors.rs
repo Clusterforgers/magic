@@ -675,6 +675,14 @@ fn others_control(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     }
 }
 
+/// A spell cast from a hand, whoever cast it.
+const fn cast_from_a_hand() -> Pred {
+    Pred::WasCast {
+        by: None,
+        from: Some(ZoneKind::Hand),
+    }
+}
+
 pub(super) fn suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     if let Some(pred) = r.attempt(|r| super::t17b_attached::suffix(r, form)) {
         return Some(pred);
@@ -692,9 +700,9 @@ pub(super) fn suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     {
         return Some(not(Pred::Subtype(Subtype(name))));
     }
-    // A card in a hand is in its owner's hand, so the spell was not cast from a hand (CR 400.3).
+    // A card in a hand is in its owner's hand, whoever casts it (CR 400.3); `CastFrom` asks for the caster's own hand.
     if form == Form::Target && r.words("that wasn't cast from its owner's hand") {
-        return Some(not(Pred::CastFrom(ZoneKind::Hand)));
+        return Some(not(cast_from_a_hand()));
     }
     if let Some(pred) = others_control(r, form) {
         return Some(pred);
@@ -904,9 +912,10 @@ fn suffix_text_main(pred: &Pred, form: Form) -> Option<String> {
         Pred::HasAnyCounter => "with a counter on it".to_owned(),
         Pred::Not(inner) => match &**inner {
             Pred::HasKeyword(keyword) => format!("without {}", keyword_text(keyword)?),
-            Pred::CastFrom(ZoneKind::Hand) if form == Form::Target => {
-                "that wasn't cast from its owner's hand".to_owned()
-            }
+            Pred::WasCast {
+                by: None,
+                from: Some(ZoneKind::Hand),
+            } if form == Form::Target => "that wasn't cast from its owner's hand".to_owned(),
             Pred::CastFrom(ZoneKind::Hand) => "from anywhere other than your hand".to_owned(),
             Pred::EnteredThisTurn => "that didn't enter this turn".to_owned(),
             _ => {

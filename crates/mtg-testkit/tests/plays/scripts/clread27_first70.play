@@ -1,0 +1,1681 @@
+=== Arcane Denial: both draw at the next upkeep, the countered one chooses how many, four seats
+players 4
+bf 0 Island*2
+bf 2 Mountain
+hand 0 Arcane Denial
+hand 2 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+at 1 2 Main1
+do
+cast Shock > p3
+pass
+pass
+cast Arcane Denial > stack:Shock
+settle
+life 3 20
+size hand 0 0
+until 2.Upkeep
+settle
+ask choose-number 2
+num 1
+settle
+size hand 0 1
+size hand 2 1
+
+=== Guardian Project: first of its name draws, the second does not
+players 2
+bf 0 Guardian Project; Forest*8
+hand 0 Grizzly Bears*2
+lib 0 Island*9
+do
+cast Grizzly Bears
+settle
+size hand 0 2
+cast Grizzly Bears
+settle
+size hand 0 1
+
+=== Guardian Project: a bestowed Aura of the name is no creature, the draw comes
+players 2
+bf 0 Guardian Project; Forest*8; Elvish Mystic
+hand 0 Springheart Nantuko*2
+lib 0 Island*9
+do
+cast Springheart Nantuko
+opt 1
+target Elvish Mystic
+settle
+attached Springheart Nantuko to Elvish Mystic
+size hand 0 1
+cast Springheart Nantuko
+opt 0
+settle
+size hand 0 1
+
+=== Guardian Project: killed in response its own card is in the graveyard
+players 2
+bf 0 Guardian Project; Forest*8
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Shock
+lib 0 Island*9
+do
+cast Grizzly Bears
+resolve
+pass
+cast Shock > Grizzly Bears
+settle
+size hand 0 0
+
+=== Guardian Project: a creature card of its name in the graveyard stops it, a token never triggers
+players 2
+bf 0 Guardian Project; Forest*8
+hand 0 Grizzly Bears
+gy 0 Grizzly Bears
+lib 0 Island*9
+do
+cast Grizzly Bears
+settle
+size hand 0 0
+
+=== Veil of Summer: draws once for a blue spell, spells cannot be countered, hexproof from blue
+players 2
+bf 0 Forest*5; Memnite
+bf 1 Island*8
+hand 0 Veil of Summer; Grizzly Bears
+hand 1 Opt; Counterspell; Unsummon
+lib 0 Forest*5
+lib 1 Forest*5
+do
+pass
+cast Opt
+settle
+ask scry 1
+scry -
+cast Veil of Summer
+settle
+size hand 0 2
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+refuse cast Unsummon > Memnite
+
+=== Springheart Nantuko: bestowed, land, paid copy; unpaid Insect
+players 2
+bf 0 Forest*5; Elvish Mystic
+hand 0 Springheart Nantuko; Forest
+do
+cast Springheart Nantuko
+opt 1
+target Elvish Mystic
+settle
+pt Elvish Mystic 2/2
+land Forest
+settle
+y
+settle
+count 0 Elvish Mystic 2
+count 0 Insect 0
+
+=== Liliana: two creatures each at once, hers draw
+players 4
+bf 0 Liliana, Dreadhorde General !l5; Memnite; Ornithopter; Grizzly Bears
+bf 1 Memnite; Grizzly Bears; Ornithopter
+bf 3 Grizzly Bears
+lib 0 Forest*9
+do
+act Liliana, Dreadhorde General#2
+settle
+ask choose-cards 0
+cards Memnite; Ornithopter
+ask choose-cards 1
+count 0 Memnite 1
+cards Memnite; Ornithopter
+settle
+size hand 0 2
+count 1 Grizzly Bears 1
+count 3 Grizzly Bears 0
+
+=== Inkshield: an Inkling for each damage to the player alone
+players 2
+bf 0 Plains*3; Swamp*2; Liliana, Dreadhorde General !l6
+bf 1 Grizzly Bears; Hill Giant; Memnite
+hand 0 Inkshield
+at 1 1 Begin
+do
+pass
+cast Inkshield
+settle
+until 1.Att
+attack Grizzly Bears>0; Hill Giant>0; Memnite>Liliana, Dreadhorde General
+until 1.EndC
+life 0 20
+count 0 Inkling 5
+on Liliana, Dreadhorde General loyalty 5
+is Inkling White
+is Inkling Black
+is Inkling Flying
+
+=== Beseech the Mirror: bargained, a cheap card is cast free
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Forest; Grizzly Bears; Liliana, Dreadhorde General
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Sol Ring 0
+size hand 0 0
+
+=== Tainted Pact: refused, then a second Forest ends it
+players 2
+bf 0 Swamp*2
+hand 0 Tainted Pact
+lib 0 Forest; Island; Forest; Swamp
+do
+cast Tainted Pact
+settle
+n
+n
+settle
+size exile 3
+size hand 0 0
+size lib 0 1
+
+=== Tainted Pact: the library runs out
+players 2
+bf 0 Swamp*2
+hand 0 Tainted Pact
+lib 0 Forest; Island
+do
+cast Tainted Pact
+settle
+n
+y
+settle
+zone hand 0 Island
+size exile 1
+
+=== Myr Battlesphere: taps X at resolution, also when it is gone
+players 2
+bf 0 Myr Battlesphere; Palladium Myr*2 !s; Memnite
+bf 1 Swamp*3
+hand 1 Murder
+at 1 0 Begin
+do
+until 1.Att
+attack Myr Battlesphere>1
+pass
+cast Murder > Myr Battlesphere
+settle
+y
+cards Palladium Myr; Palladium Myr
+settle
+life 1 18
+
+=== Myr Battlesphere: the bonus and the damage to a planeswalker
+players 2
+bf 0 Myr Battlesphere; Palladium Myr*2
+bf 1 Liliana, Dreadhorde General !l6
+at 1 0 Begin
+do
+until 1.Att
+attack Myr Battlesphere>Liliana, Dreadhorde General
+settle
+y
+cards Palladium Myr
+settle
+pt Myr Battlesphere 5/7
+on Liliana, Dreadhorde General loyalty 5
+
+=== Necromancy at instant speed: sacrificed at cleanup, the creature with it
+players 2
+bf 0 Swamp*3
+gy 1 Hill Giant
+hand 0 Necromancy
+at 1 1 Main1
+do
+pass
+cast Necromancy
+settle
+target Hill Giant
+settle
+attached Necromancy to Hill Giant
+count 0 Hill Giant 1
+until 2.Upkeep
+count 0 Hill Giant 0
+zone gy 0 Necromancy
+zone gy 1 Hill Giant
+
+=== Necromancy as a sorcery stays, a stolen creature is sacrificed by its thief
+players 2
+bf 0 Swamp*3; Plains*2
+bf 1 Mountain*3
+gy 1 Hill Giant
+hand 0 Necromancy; Disenchant
+hand 1 Act of Treason
+do
+cast Necromancy
+settle
+target Hill Giant
+settle
+until 2.Main1
+count 0 Hill Giant 1
+cast Act of Treason > Hill Giant
+settle
+pass
+cast Disenchant > Necromancy
+settle
+count 1 Hill Giant 0
+zone gy 1 Act of Treason; Hill Giant
+
+=== Necromancy answered before its trigger brings nothing back
+players 2
+bf 0 Swamp*3
+bf 1 Plains*2
+gy 1 Hill Giant
+hand 0 Necromancy
+hand 1 Disenchant
+do
+cast Necromancy
+resolve
+target Hill Giant
+pass
+cast Disenchant > Necromancy
+settle
+count 0 Hill Giant 0
+
+=== Sakashima copies, keeps the legend rule away and partner
+players 2
+bf 0 Island*4; Isamaru, Hound of Konda
+hand 0 Sakashima of a Thousand Faces
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+
+=== Muldrotha: one of each type, a land, not on another's turn
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*8
+gy 0 Forest; Grizzly Bears; Llanowar Elves; Sol Ring; Yeva, Nature's Herald; Shock
+do
+land gy:Forest
+cast gy:Grizzly Bears
+settle
+cannot gy:Llanowar Elves
+cast gy:Sol Ring
+settle
+cannot gy:Shock
+until 2.Main1
+pass
+cannot gy:Yeva, Nature's Herald
+
+=== Ezuri's Predation: a Beast for each, all fight at once
+players 4
+bf 0 Forest*8
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Craw Wurm
+bf 3 Memnite
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 0 Phyrexian Beast 3
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+count 2 Craw Wurm 0
+count 3 Memnite 0
+
+=== Ezuri's Predation with doubled tokens: the extra Beasts fight nothing
+players 2
+bf 0 Forest*8; Doubling Season
+bf 1 Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 1 Craw Wurm 0
+count 0 Phyrexian Beast 1
+
+=== Steel Hellkite: only of the player it hit, of exactly X
+players 4
+bf 0 Steel Hellkite; Forest*4; Grizzly Bears
+bf 1 Grizzly Bears; Memnite; Forest
+bf 2 Grizzly Bears
+at 1 0 Begin
+do
+until 1.Att
+attack Steel Hellkite>1
+until 1.Main2
+act Steel Hellkite#2
+num 2
+settle
+count 1 Grizzly Bears 0
+count 1 Memnite 1
+count 2 Grizzly Bears 1
+count 0 Grizzly Bears 1
+
+=== Full Throttle: two more combats and an untap at each
+players 2
+bf 0 Mountain*6; Grizzly Bears
+hand 0 Full Throttle
+do
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+cast Full Throttle
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+until 1.Att
+attack Grizzly Bears>1
+until 1.End
+life 1 14
+
+=== Valgavoth: a card of an opponent, not one you control, not a token
+players 2
+bf 0 Valgavoth, Terror Eater; Swamp*6
+bf 1 Grizzly Bears; Forest
+hand 0 Murder
+hand 1 Hill Giant
+do
+cast Murder > Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone gy 1 -
+cast exile:Grizzly Bears
+settle
+life 0 18
+count 0 Grizzly Bears 1
+
+=== Scroll Rack: hidden cards swap, order chosen, short library
+players 2
+bf 0 Scroll Rack; Forest
+hand 0 Shock; Opt; Murder
+lib 0 Island; Swamp
+do
+act Scroll Rack
+settle
+cards Shock; Opt
+settle
+zone hand 0 Murder; Swamp; Island
+cards Opt; Shock
+settle
+size lib 0 2
+size exile 0
+
+=== Finale of Revelation at ten
+players 2
+bf 0 Island*12
+hand 0 Finale of Revelation
+gy 0 Shock*3
+lib 0 Forest*20
+do
+cast Finale of Revelation
+num 10
+settle
+ask choose-cards 0
+cards Island*5
+settle
+size gy 0 0
+size hand 0 10
+size exile 1
+size lib 0 13
+until 2.Upkeep
+size hand 0 10
+
+=== Finale of Revelation at three
+players 2
+bf 0 Island*5
+hand 0 Finale of Revelation
+gy 0 Shock*3
+lib 0 Forest*20
+do
+cast Finale of Revelation
+num 3
+settle
+size gy 0 3
+size hand 0 3
+taps 0 5
+
+=== Carpet of Flowers: declined in the first main phase, asked in the second
+players 2
+bf 0 Carpet of Flowers
+bf 1 Island*3
+at 1 0 Draw
+do
+until 1.Main1
+target p1
+settle
+n
+until 1.Main2
+target p1
+settle
+y
+opt Blue
+pool 0 UUU
+
+=== Carpet of Flowers: used once
+players 2
+bf 0 Carpet of Flowers
+bf 1 Island*3
+at 1 0 Draw
+do
+until 1.Main1
+target p1
+settle
+y
+opt Blue
+pool 0 UUU
+until 1.Main2
+stack 0
+
+=== Avatar's Wrath: all but the target, two mana for them, only from hands
+players 2
+bf 0 Plains*4; Memnite
+bf 1 Hill Giant; Forest*4
+hand 0 Avatar's Wrath
+hand 1 Grizzly Bears
+do
+cast Avatar's Wrath > Memnite
+settle
+zone exile Avatar's Wrath; Hill Giant
+count 0 Memnite 1
+until 2.Main1
+can Grizzly Bears
+cannot exile:Hill Giant
+until 4.Main1
+cast exile:Hill Giant
+settle
+taps 1 2
+
+=== Shatterskull Smashing: twice X divided at six
+players 2
+bf 0 Mountain*8
+bf 1 Craw Wurm; Hill Giant
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+cast Shatterskull Smashing
+num 6
+target Craw Wurm; Hill Giant
+divide Craw Wurm=9; Hill Giant=3
+settle
+count 1 Craw Wurm 0
+count 1 Hill Giant 0
+
+=== Cloud: an Equipment trigger twice
+players 2
+bf 0 Plains*4; Memnite
+bf 1 Memnite
+hand 0 Cloud, Midgar Mercenary
+lib 0 Forest; Bonesplitter; Forest
+do
+cast Cloud, Midgar Mercenary
+settle
+ask choose-cards 0
+cards Bonesplitter
+settle
+zone hand 0 Bonesplitter
+
+=== Void Winnower: even spells and even blockers
+players 2
+bf 0 Void Winnower; Memnite
+bf 1 Grizzly Bears; Hill Giant; Llanowar Elves; Forest*5
+hand 1 Ornithopter; Elvish Mystic; Grizzly Bears
+at 1 0 Begin
+do
+until 1.Att
+attack Memnite>1
+until 1.Blk
+refuse block Grizzly Bears>Memnite
+refuse block Hill Giant>Memnite
+block Llanowar Elves>Memnite
+until 2.Main1
+can Elvish Mystic
+cannot Ornithopter
+cannot Grizzly Bears
+
+=== Replicating Ring: eight Rings at the eighth counter
+players 2
+bf 0 Replicating Ring !knight=7
+at 2 1 End
+do
+until 3.Draw
+count 0 Replicated Ring 8
+on Replicating Ring night 0
+is Replicated Ring Snow
+
+=== Replicating Ring: more than eight are all removed
+players 2
+bf 0 Replicating Ring !knight=11
+at 2 1 End
+do
+until 3.Draw
+count 0 Replicated Ring 8
+on Replicating Ring night 0
+
+=== Delina: a token attacks and is gone after combat
+players 4
+seed 1
+bf 0 Delina, Wild Mage; Isamaru, Hound of Konda
+at 1 0 Begin
+do
+until 1.Att
+attack Delina, Wild Mage>1
+target Isamaru, Hound of Konda
+settle
+opt 1
+count 0 Isamaru, Hound of Konda 2
+until 1.Main2
+count 0 Isamaru, Hound of Konda 1
+
+=== Wedding Ring: the opponent's draw and life on their own turn
+players 4
+bf 0 Plains*4
+bf 1 Plains
+hand 0 Wedding Ring
+hand 1 Healing Salve
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Wedding Ring
+settle
+target p1
+settle
+count 1 Wedding Ring 1
+until 2.Main1
+size hand 0 1
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23
+life 0 23
+until 3.Main1
+size hand 0 1
+
+=== Wedding Ring: not cast, no token
+players 2
+bf 0 Plains*4; Wedding Ring
+hand 0 Flicker
+do
+cast Flicker > Wedding Ring
+settle
+count 1 Wedding Ring 0
+count 0 Wedding Ring 1
+
+=== Hit the Mother Lode: the difference in Treasures, in hand as well
+players 2
+bf 0 Mountain*7
+hand 0 Hit the Mother Lode
+lib 0 Forest; Hill Giant; Island
+do
+cast Hit the Mother Lode
+settle
+n
+settle
+count 0 Treasure 6
+tapped Treasure
+zone hand 0 Hill Giant
+
+=== Hit the Mother Lode: cast free, a library of lands makes nothing
+players 2
+bf 0 Mountain*7
+hand 0 Hit the Mother Lode
+lib 0 Forest; Island
+do
+cast Hit the Mother Lode
+settle
+count 0 Treasure 0
+size lib 0 2
+
+=== The Last Agni Kai: excess is red mana that stays
+players 2
+bf 0 Mountain*2; Craw Wurm
+bf 1 Grizzly Bears !d1
+hand 0 The Last Agni Kai
+do
+cast The Last Agni Kai > Craw Wurm | Grizzly Bears
+settle
+pool 0 RRRRR
+until 1.Main2
+pool 0 RRRRR
+until 2.Upkeep
+pool 0 -
+
+=== Mutational Advantage: those with counters now
+players 2
+bf 0 Forest; Island; Plains; Grizzly Bears !p1; Hill Giant
+bf 1 Mountain*4; Memnite !m0
+hand 0 Mutational Advantage
+hand 1 Pyroclasm; Shock
+do
+cast Mutational Advantage
+settle
+cards Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+is Grizzly Bears Indestructible
+isnt Hill Giant Hexproof
+pass
+refuse cast Shock > Grizzly Bears
+
+=== The Council of Four: second draw and second spell in their own turn
+players 4
+bf 0 The Council of Four
+bf 1 Island*4; Mountain*2
+hand 1 Opt; Shock*2
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 End
+do
+until 2.Main1
+size hand 0 0
+cast Opt
+settle
+scry -
+settle
+size hand 0 1
+count 0 Knight 0
+cast Shock > p2
+settle
+count 0 Knight 1
+cast Shock > p2
+settle
+count 0 Knight 1
+size hand 0 1
+
+=== Selvala: a stack ability for the whole table
+players 4
+bf 0 Selvala, Explorer Returned
+lib 0 Shock; Forest
+lib 1 Forest*2
+lib 2 Opt; Forest
+lib 3 Murder; Forest
+do
+act Selvala, Explorer Returned
+settle
+pool 0 GGG
+life 0 23
+zone hand 0 Shock
+zone hand 1 Forest
+zone hand 2 Opt
+zone hand 3 Murder
+
+=== Teferi, Master of Time: on another turn, once, two extra turns
+players 4
+bf 0 Teferi, Master of Time !l10
+bf 2 Grizzly Bears
+hand 0 Shock
+lib 0 Forest*9
+do
+act Teferi, Master of Time#1
+settle
+cards Shock
+settle
+size hand 0 1
+cannot Teferi, Master of Time
+until 2.Main1
+pass
+pass
+pass
+act Teferi, Master of Time#2 > Grizzly Bears
+settle
+count 2 Grizzly Bears 0
+until 3.Main1
+count 2 Grizzly Bears 1
+
+=== Teferi, Master of Time: ten for two turns
+players 4
+bf 0 Teferi, Master of Time !l10
+do
+act Teferi, Master of Time#3
+settle
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 1
+
+=== Leyline Tyrant: red stays, dying it pays into a reflexive trigger
+players 2
+bf 0 Leyline Tyrant; Mountain*4
+bf 1 Swamp*3
+hand 1 Murder
+do
+mana Mountain
+mana Mountain
+until 1.Main2
+pool 0 RR
+pass
+cast Murder > Leyline Tyrant
+settle
+
+=== Deep Gnome Terramancer: a fetched land, not a played one, once
+players 4
+bf 0 Deep Gnome Terramancer
+bf 1 Forest*3; Forest
+hand 1 Rampant Growth; Forest
+lib 0 Plains*3
+lib 1 Forest*5
+at 1 1 Main1
+do
+land Forest
+stack 0
+cast Rampant Growth
+settle
+cards Forest
+settle
+y
+cards Plains
+settle
+count 0 Plains 1
+tapped Plains@0
+
+=== Nine-Lives Familiar: one fewer each time, a token copy stays dead
+players 2
+bf 0 Swamp*3
+bf 1 Swamp*3
+hand 0 Nine-Lives Familiar
+hand 1 Murder
+do
+cast Nine-Lives Familiar
+settle
+on Nine-Lives Familiar revival 8
+pass
+cast Murder > Nine-Lives Familiar
+settle
+count 0 Nine-Lives Familiar 0
+until 1.End
+settle
+on Nine-Lives Familiar revival 7
+
+=== Nine-Lives Familiar stolen comes back to the thief
+players 2
+bf 0 Nine-Lives Familiar !krevival=8
+bf 1 Mountain*3; Swamp*6
+hand 1 Act of Treason; Murder
+at 2 1 Main1
+do
+cast Act of Treason > Nine-Lives Familiar
+settle
+cast Murder > Nine-Lives Familiar
+settle
+until 2.End
+settle
+count 1 Nine-Lives Familiar 1
+
+=== Gonti: the controller of the creature holds the card, any mana
+players 4
+bf 0 Gonti, Night Minister
+bf 1 Grizzly Bears; Swamp*2
+lib 2 Shock; Forest*5
+at 1 1 Begin
+do
+until 1.Att
+attack Grizzly Bears>2
+until 1.Main2
+size exile 1
+can exile:Shock
+cast exile:Shock > p2
+settle
+count 1 Treasure 1
+
+=== Gonti: damage to its controller does nothing
+players 2
+bf 0 Gonti, Night Minister
+bf 1 Grizzly Bears
+at 1 1 Begin
+do
+until 1.Att
+attack Grizzly Bears>0
+until 1.Main2
+size exile 0
+
+=== Turntimber Symbiosis: small creature with three counters
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Shock*3; Grizzly Bears; Craw Wurm; Forest*4
+do
+cast Turntimber Symbiosis
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+size lib 0 8
+
+=== Emrakul: takes all creatures of a player, protected this turn, leaves with yours
+players 4
+bf 0 Wastes*12; Memnite
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Plains*4
+hand 0 Emrakul, the World Anew
+hand 2 Wrath of God
+do
+cast Emrakul, the World Anew
+target p1
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+count 0 Emrakul, the World Anew 1
+until 2.Main1
+count 0 Grizzly Bears 1
+
+=== Emrakul dies: the creatures go with it
+players 2
+bf 0 Emrakul, the World Anew; Memnite; Hill Giant; Sol Ring
+bf 1 Swamp*2; Plains*4
+hand 1 Imperial Edict
+at 1 1 Main1
+do
+cast Imperial Edict > p0
+settle
+cards Emrakul, the World Anew
+settle
+count 0 Memnite 0
+count 0 Hill Giant 0
+count 0 Sol Ring 1
+
+=== Aminatou's Augury: a land now, one spell of each type
+players 2
+bf 0 Island*8
+hand 0 Aminatou's Augury
+lib 0 Forest; Island; Grizzly Bears; Hill Giant; Ornithopter; Shock; Opt; Sol Ring; Forest
+do
+cast Aminatou's Augury
+settle
+cards Forest
+settle
+count 0 Forest 1
+cast exile:Grizzly Bears
+settle
+cannot exile:Hill Giant
+can exile:Ornithopter
+can exile:Sol Ring
+cast exile:Shock > p1
+settle
+cannot exile:Opt
+cannot exile:Island
+until 2.Main1
+cannot exile:Sol Ring
+
+=== Expropriate: time and money of four
+players 4
+bf 0 Island*9
+bf 1 Grizzly Bears; Forest
+bf 2 Sol Ring
+hand 0 Expropriate
+do
+cast Expropriate
+settle
+opt time
+opt money
+opt money
+opt time
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Sol Ring 1
+zone exile Expropriate
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 1
+
+=== Shadrix: two modes, two players
+players 4
+bf 0 Shadrix Silverquill; Memnite
+lib 1 Forest*3
+do
+until 1.Begin
+mode 0
+target p0
+target p1
+settle
+count 0 Inkling 1
+life 1 19
+size hand 1 1
+
+=== Tinybones: the opponent's card with a stash counter, played on your turn
+players 4
+bf 0 Tinybones, Bauble Burglar; Swamp*8
+hand 1 Shock
+hand 2 Forest
+hand 3 Fiery Temper; Memnite
+do
+act Tinybones, Bauble Burglar
+settle
+cards Memnite
+settle
+on exile:Shock stash 1
+land exile:Forest
+cast exile:Shock > p3
+settle
+life 3 18
+can exile:Memnite
+until 2.Main1
+pass
+cannot exile:Memnite
+
+=== Tinybones: madness in the opponent's own turn, its trigger resolves first and finds no card in the graveyard
+players 2
+bf 0 Tinybones, Bauble Burglar; Swamp*8
+bf 1 Mountain*8
+hand 1 Fiery Temper; Tormenting Voice
+lib 1 Forest*5
+at 1 1 Main1
+do
+cast Tormenting Voice
+resolve
+count 0 Forest 0
+zone exile Fiery Temper
+on exile:Fiery Temper stash 0
+
+=== Gonti: a spell of its own owner makes none
+players 4
+bf 0 Gonti, Night Minister
+bf 1 Mountain
+hand 1 Shock
+at 1 1 Main1
+do
+cast Shock > p0
+settle
+count 1 Treasure 0
+
+=== Radagast: first creature two less and at instant speed, the second not
+players 2
+bf 0 Radagast of Rhosgobel; Forest*6
+hand 0 Hill Giant; Craw Wurm; Grizzly Bears
+at 2 1 Main1
+do
+pass
+cast Craw Wurm
+settle
+taps 0 4
+pass
+cannot Grizzly Bears
+
+=== Mutable Explorer: a tapped Mutavault that wakes
+players 2
+bf 0 Forest*4
+hand 0 Mutable Explorer
+do
+cast Mutable Explorer
+settle
+tapped Mutavault
+is Mutavault Land
+is Mutable Explorer Goblin
+until 3.Main1
+act Mutavault#0
+settle
+pt Mutavault 2/2
+is Mutavault Goblin
+is Mutavault Land
+
+=== Strong Back: Auras and equips on the creature three less
+players 2
+bf 0 Grizzly Bears; Strong Back !a0.0; Forest*5; Bonesplitter; Hill Giant
+hand 0 Snake Umbra
+do
+pt Grizzly Bears 4/4
+cast Snake Umbra > Grizzly Bears
+taps 0 1
+settle
+act Bonesplitter > Grizzly Bears
+settle
+taps 0 1
+attached Bonesplitter to Grizzly Bears
+pt Grizzly Bears 11/9
+
+=== Serra Paragon: one a turn, exiled when it dies
+players 2
+bf 0 Serra Paragon; Plains*4; Mountain
+gy 0 Plains; Memnite; Hill Giant
+hand 0 Shock
+do
+cannot gy:Hill Giant
+cast gy:Memnite
+settle
+cannot gy:Plains
+cast Shock > Memnite
+settle
+life 0 22
+zone exile Memnite
+
+=== Serra Paragon: a land from the graveyard uses it up
+players 2
+bf 0 Serra Paragon; Plains*4
+gy 0 Plains; Memnite
+do
+land gy:Plains
+cannot gy:Memnite
+
+=== Nissa's Pilgrimage: three with spell mastery
+players 2
+bf 0 Forest*3
+hand 0 Nissa's Pilgrimage
+gy 0 Shock; Opt
+lib 0 Forest*5
+do
+cast Nissa's Pilgrimage
+settle
+cards Forest*3
+settle
+cards Forest
+settle
+count 0 Forest 4
+size hand 0 2
+
+=== Nissa's Pilgrimage: itself is no spell in the graveyard, one found is put down
+players 2
+bf 0 Forest*3
+hand 0 Nissa's Pilgrimage
+gy 0 Shock
+lib 0 Forest*5
+do
+cast Nissa's Pilgrimage
+settle
+refuse cards Forest*3
+cards Forest
+settle
+count 0 Forest 4
+size hand 0 0
+
+=== Communal Brewing: a counter for each card drawn and one more
+players 4
+bf 0 Forest*9; Communal Brewing !kingredient=1
+hand 0 Communal Brewing; Grizzly Bears
+do
+cast Communal Brewing
+settle
+target p1; p2
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+size hand 3 0
+
+=== Garruk: a Wolf dying feeds him, the draw comes for an indestructible target
+players 2
+bf 0 Garruk, Cursed Huntsman !l5; Mountain
+bf 1 Darksteel Myr
+hand 0 Shock
+lib 0 Forest*3
+do
+act Garruk, Cursed Huntsman#0
+settle
+count 0 Wolf 2
+cast Shock > Wolf
+settle
+on Garruk, Cursed Huntsman loyalty 6
+until 3.Main1
+act Garruk, Cursed Huntsman#1 > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+size hand 0 2
+
+=== Garruk: the emblem
+players 2
+bf 0 Garruk, Cursed Huntsman !l6; Memnite
+do
+act Garruk, Cursed Huntsman#2
+settle
+pt Memnite 4/4
+is Memnite Trample
+
+=== Sorcerer Class: levels, mana, damage counted on resolution
+players 4
+bf 0 Island*8; Mountain*8; Memnite
+hand 0 Sorcerer Class; Shock*2; Opt
+lib 0 Forest*9
+do
+cast Sorcerer Class
+settle
+cards Forest*2
+settle
+act Sorcerer Class
+settle
+act Sorcerer Class
+settle
+cast Shock > p1
+cast Shock > p2
+settle
+life 1 14
+life 2 14
+life 3 16
+
+=== Aang's Journey kicked: a basic and a Shrine
+players 2
+bf 0 Forest*4
+hand 0 Aang's Journey
+lib 0 Forest; Sanctum of All; Shock
+do
+cast Aang's Journey
+costs 0
+settle
+cards Forest
+settle
+cards Sanctum of All
+settle
+life 0 22
+size hand 0 2
+
+=== The Millennium Calendar: untapped permanents of the untap step in one trigger
+players 2
+bf 0 The Millennium Calendar; Forest*5 !t; Memnite !t; Island*2
+bf 1 Forest*2 !t
+at 1 1 End
+do
+until 2.Draw
+on The Millennium Calendar time 6
+act The Millennium Calendar
+settle
+on The Millennium Calendar time 12
+
+=== The Millennium Calendar at a thousand
+players 4
+bf 0 The Millennium Calendar !ktime=500; Forest*2
+do
+act The Millennium Calendar
+settle
+left 1
+left 2
+left 3
+
+=== Lolth: the difference once for each player hit
+players 4
+bf 0 Lolth, Spider Queen !l8; Grizzly Bears; Memnite; Hill Giant
+do
+act Lolth, Spider Queen#3
+settle
+until 1.Att
+attack Grizzly Bears>1; Memnite>1; Hill Giant>2
+until 1.EndC
+life 1 12
+life 2 12
+life 3 20
+
+=== Lolth: a death of your creature
+players 2
+bf 0 Lolth, Spider Queen !l4; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+on Lolth, Spider Queen loyalty 5
+act Lolth, Spider Queen#2
+settle
+count 0 Spider 2
+is Spider Menace
+
+=== Teferi, Who Slows the Sunset: untap yours, tap theirs
+players 2
+bf 0 Teferi, Who Slows the Sunset !l4; Sol Ring !t
+bf 1 Grizzly Bears; Forest
+do
+act Teferi, Who Slows the Sunset#0 > Sol Ring | Grizzly Bears | Forest
+settle
+untapped Sol Ring
+tapped Grizzly Bears
+tapped Forest
+life 0 22
+
+=== Teferi, Who Slows the Sunset: the emblem in each opponent's turn
+players 4
+bf 0 Teferi, Who Slows the Sunset !l7; Forest*2 !t
+lib 0 Island*9
+do
+act Teferi, Who Slows the Sunset#2
+settle
+until 2.Main1
+size hand 0 1
+taps 0 0
+until 3.Main1
+size hand 0 2
+
+=== Teferi, Who Slows the Sunset: look at three
+players 2
+bf 0 Teferi, Who Slows the Sunset !l4
+lib 0 Shock; Opt; Murder; Forest
+do
+act Teferi, Who Slows the Sunset#1
+settle
+cards Opt
+settle
+zone hand 0 Opt
+size lib 0 3
+on Teferi, Who Slows the Sunset loyalty 2
+
+=== Gyruda: an even creature of any graveyard under you
+players 4
+bf 0 Island*6
+hand 0 Gyruda, Doom of Depths
+lib 0 Forest*8
+lib 1 Hill Giant; Craw Wurm; Forest*8
+lib 2 Memnite; Llanowar Elves; Forest*8
+lib 3 Forest*8
+do
+cast Gyruda, Doom of Depths
+settle
+ask choose-cards 0
+refuse cards Llanowar Elves
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+size gy 1 3
+
+=== Master Chef: the commander and the others with a counter
+players 2
+commander
+bf 0 Master Chef; Forest*9; Mountain*9
+cmd 0 Yeva, Nature's Herald
+hand 0 Grizzly Bears
+do
+cast cmd:Yeva, Nature's Herald
+settle
+pt Yeva, Nature's Herald 5/5
+cast Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+
+=== Sin: counters of all kinds become its own, handed on when it dies
+players 2
+bf 0 Forest*7; Memnite !p2; Sol Ring !c3; Hill Giant; Swamp*3; Island*2
+bf 1 Grizzly Bears !p1
+hand 0 Sin, Unending Cataclysm; Murder
+do
+cast Sin, Unending Cataclysm
+settle
+cards Memnite; Sol Ring; Grizzly Bears
+settle
+pt Sin, Unending Cataclysm 17/17
+pt Memnite 1/1
+cast Murder > Sin, Unending Cataclysm
+settle
+target Hill Giant
+settle
+pt Hill Giant 15/15
+size gy 0 1
+
+=== Sothera: opponents exile, then the end step brings one back
+players 4
+bf 0 Sothera, the Supervoid; Memnite; Mountain
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Craw Wurm
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+cards Grizzly Bears
+settle
+until 1.End
+settle
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+
+=== Ashling: discard to draw, transform by blue, mana for big spells
+players 2
+bf 0 Mountain*2; Island*3
+hand 0 Ashling, Rekindled // Ashling, Rimebound; Shock; Hill Giant
+lib 0 Forest*5
+do
+cast Ashling, Rekindled
+settle
+y
+cards Shock
+settle
+size hand 0 2
+until 1.Main2
+until 3.Main1
+
+=== Astrologian's Planisphere: noncreature spell and third draw
+players 2
+bf 0 Island*6
+hand 0 Astrologian's Planisphere; Opt; Divination
+lib 0 Forest*9
+do
+cast Astrologian's Planisphere
+settle
+attached Astrologian's Planisphere to Hero
+is Hero Wizard
+cast Opt
+settle
+scry -
+settle
+pt Hero 2/2
+until 3.Main1
+cast Divination
+settle
+pt Hero 4/4
+
+=== Gale: the other type from the graveyard, exiled after
+players 2
+bf 0 Gale, Waterdeep Prodigy; Island*4; Mountain*4
+hand 0 Shock
+gy 0 Divination; Shock
+lib 0 Forest*5
+do
+cast Shock > p1
+target Divination
+settle
+y
+settle
+zone exile Divination
+size hand 0 2
+taps 0 4
+
+=== Akroma: one for each listed keyword
+players 2
+bf 0 Akroma, Vision of Ixidor; Serra Angel; Memnite; Sakashima of a Thousand Faces; White Knight; Slippery Bogbonder
+do
+until 1.Begin
+settle
+pt Serra Angel 6/6
+pt Memnite 1/1
+pt Sakashima of a Thousand Faces 4/2
+pt White Knight 4/4
+pt Slippery Bogbonder 4/4
+pt Akroma, Vision of Ixidor 6/6
+
+=== Doors of Durin: an Elf attacks hexproof
+players 4
+bf 0 Doors of Durin; Memnite
+lib 0 Shock; Llanowar Elves; Forest*3
+at 1 0 Begin
+do
+until 1.Att
+attack Memnite>1
+settle
+scry Shock
+settle
+y
+opt 0
+settle
+is Llanowar Elves Hexproof
+tapped Llanowar Elves
+
+=== Aetherflux Conduit: energy by mana spent, spells for nothing
+players 2
+bf 0 Aetherflux Conduit; Forest*4
+hand 0 Grizzly Bears; Ornithopter
+do
+cast Grizzly Bears
+settle
+counters 0 energy 2
+cast Ornithopter
+settle
+counters 0 energy 2
+
+=== Case of the Uneaten Feast: solved, sacrificed, cast from the graveyard
+players 2
+bf 0 Case of the Uneaten Feast; Plains*4; Forest*4; Mountain
+hand 0 Healing Salve*2; Memnite; Shock
+gy 0 Grizzly Bears
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Memnite
+settle
+life 0 27
+until 1.End
+settle
+until 3.Main1
+act Case of the Uneaten Feast
+settle
+can gy:Grizzly Bears
+
+=== Beseech the Mirror: too dear goes to hand
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Forest; Grizzly Bears; Liliana, Dreadhorde General
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Liliana, Dreadhorde General
+settle
+zone hand 0 Liliana, Dreadhorde General
+
+=== Shatterskull Smashing: five is X once
+players 2
+bf 0 Mountain*7
+bf 1 Craw Wurm; Hill Giant
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+cast Shatterskull Smashing
+num 5
+target Craw Wurm; Hill Giant
+divide Craw Wurm=2; Hill Giant=3
+settle
+damaged Craw Wurm 2
+count 1 Hill Giant 0
+
+=== Warden of the Grove: gone it still counts
+players 2
+bf 0 Warden of the Grove !p2; Forest*2
+bf 1 Swamp*3
+hand 0 Grizzly Bears
+hand 1 Murder
+do
+cast Grizzly Bears
+resolve
+pass
+cast Murder > Warden of the Grove
+settle
+opt 0
+settle
+pt Grizzly Bears 4/4
+
+=== Sothera: each opponent has chosen before any creature goes
+players 4
+bf 0 Sothera, the Supervoid; Memnite; Mountain
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Craw Wurm; Memnite
+hand 0 Shock
+do
+cast Shock > Memnite@0
+settle
+cards Grizzly Bears
+count 1 Grizzly Bears 1
+cards Craw Wurm
+settle
+count 1 Grizzly Bears 0
+count 2 Craw Wurm 0
+until 1.End
+count 0 Craw Wurm 0
+
+=== Aurora Awakener: two colours, the rest and what was passed over at the bottom
+players 2
+bf 0 Forest*7; Goblin Piker
+hand 0 Aurora Awakener
+lib 0 Shock; Grizzly Bears; Opt; Forest; Island; Island
+do
+cast Aurora Awakener
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size lib 0 5
+
+=== Terastodon: nothing but the wish to destroy
+players 4
+bf 0 Forest*8
+bf 1 Forest; Darksteel Citadel
+bf 2 Sol Ring
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+target Forest@1; Darksteel Citadel; Sol Ring
+settle
+y
+settle
+count 1 Elephant 1
+count 2 Elephant 1
+count 1 Darksteel Citadel 1
+
+=== The Mycotyrant: a Fungus of its own, tokens for what was milled
+players 2
+bf 0 The Mycotyrant; Mountain; Memnite
+hand 0 Shock
+do
+pt The Mycotyrant 1/1
+cast Shock > Memnite
+settle
+until 1.End
+settle
+count 0 Fungus 1
+pt The Mycotyrant 2/2
+
+=== Eternal Flame: half rounded up to you, a planeswalker as well
+players 2
+bf 0 Mountain*5
+bf 1 Liliana, Dreadhorde General !l6
+hand 0 Eternal Flame
+do
+cast Eternal Flame > Liliana, Dreadhorde General
+settle
+on Liliana, Dreadhorde General loyalty 1
+life 0 17
+
+=== Faerie Slumber Party: an opponent whose only creature is a token
+players 4
+bf 0 Island*6; Memnite
+bf 1 Grizzly Bears; Grizzly Bears
+bf 2 Terastodon
+hand 0 Faerie Slumber Party
+do
+cast Faerie Slumber Party
+settle
+count 0 Faerie 4
+size hand 1 2
+size hand 0 1
+
+=== Tibalt's Trickery: another name, free cast, the rest under the library
+players 2
+seed 3
+bf 0 Mountain*2
+bf 1 Mountain
+hand 0 Tibalt's Trickery
+hand 1 Shock
+lib 1 Forest*3; Shock; Memnite; Forest*3
+at 1 1 Main1
+do
+cast Shock > p0
+pass
+cast Tibalt's Trickery > stack:Shock
+settle
+y
+settle
+count 1 Memnite 1
+zone gy 1 Shock; Forest
+size exile 0
+
+=== Warden of the Grove: a creature killed before endure gives a Spirit
+players 2
+bf 0 Warden of the Grove !p2; Forest*2
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Shock
+do
+cast Grizzly Bears
+resolve
+pass
+cast Shock > Grizzly Bears
+settle
+pt Spirit 2/2
+pt Warden of the Grove 4/4
+
+=== Containment Construct: a card in exile by madness is not in the graveyard
+players 2
+bf 0 Containment Construct; Mountain*8
+hand 0 Fiery Temper; Tormenting Voice
+lib 0 Forest*5
+do
+cast Tormenting Voice
+order 0,1
+resolve
+zone exile Fiery Temper
+size gy 0 0
+
+=== Slippery Bogbonder moves chosen counters
+players 2
+bf 0 Forest*4; Grizzly Bears !p2; Memnite !p1 !kflying=1; Hill Giant
+hand 0 Slippery Bogbonder
+do
+cast Slippery Bogbonder
+settle
+target Hill Giant
+settle
+on Memnite +1/+1 1
+on Memnite flying 1
+on Grizzly Bears +1/+1 2
+on Hill Giant hexproof 1
+
+=== The Deck of Many Things: cards in hand counted once
+players 2
+seed 1
+bf 0 The Deck of Many Things; Forest*2
+hand 0 Shock*5
+gy 0 Memnite
+lib 0 Forest*5
+do
+act The Deck of Many Things
+settle
+events 0
+zone gy 0 Memnite; Shock; Shock; Shock; Shock; Shock
+
+=== Springheart Nantuko: unpaid Insect
+players 2
+bf 0 Springheart Nantuko; Forest*2
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Insect 1
+
+=== Liliana: last ability, each opponent keeps one of each type
+players 4
+bf 0 Liliana, Dreadhorde General !l9; Memnite*2
+bf 1 Grizzly Bears*2; Forest*2; Sol Ring
+bf 2 Memnite; Swamp
+do
+act Liliana, Dreadhorde General#3
+settle
+cards Grizzly Bears
+cards Forest
+settle
+count 1 Grizzly Bears 1
+count 1 Forest 1
+count 1 Sol Ring 1
+count 2 Memnite 1
+count 0 Memnite 2

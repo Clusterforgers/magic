@@ -9,8 +9,9 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "Batch": { "Untapped": { "what": [{ "ControlledBy": "You" }] } } },
-            "if": { "AtTrigger": { "All": ["YourTurn", { "Step": "Untap" }] } },
+            "when": {
+              "Batch": { "Untapped": { "what": [{ "ControlledBy": "You" }], "untap_step": true } }
+            },
             "effects": [
               {
                 "PutCounters": {

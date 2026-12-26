@@ -113,13 +113,17 @@
               { "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } } },
               {
                 "Move": {
-                  "what": { "Bound": "unkept" },
-                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "revealed" },
+                  "what": {
+                    "Each": [
+                      { "In": "Library" },
+                      {
+                        "AnyOf": [
+                          { "Is": { "Bound": "unkept" } },
+                          { "Is": { "Bound": "revealed" } }
+                        ]
+                      }
+                    ]
+                  },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

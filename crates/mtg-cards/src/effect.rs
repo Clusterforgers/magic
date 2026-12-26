@@ -3024,6 +3024,9 @@ pub enum Effect {
         who: Ref,
         /// The cost of one payment.
         cost: Cost,
+        /// The most times it may be paid ("up to three times"); as often as they can when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        most: Option<u32>,
         /// The name the number of payments is also kept under, which `Amount::Bound` reads in the steps after it ("X is
         /// the amount of mana that player paid this way").
         #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]

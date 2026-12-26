@@ -10,6 +10,7 @@ mod as_one;
 pub mod asked;
 pub(crate) mod cle2_passes;
 mod clread12_eminence;
+mod clread27_still;
 pub(crate) mod cls2_new_object;
 mod counted;
 #[cfg(test)]
@@ -656,8 +657,7 @@ fn run_step(
             intervening_if: Some(condition),
             ..
         } = rules
-        && !matches!(condition, mtg_cards::value::Condition::AtTrigger(_))
-        && !scope.holds(condition)?
+        && !clread27_still::holds(&scope, condition)?
     {
         return Ok(Progress::Done(vec![Event::ResolutionEnded {
             object: object.id(),

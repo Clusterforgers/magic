@@ -17,41 +17,50 @@
               }
             ],
             "effects": [
-              { "Destroy": { "what": { "Target": 0 } } },
               {
-                "Together": {
+                "May": {
                   "effects": [
+                    { "Destroy": { "what": { "Target": 0 } } },
                     {
-                      "RepeatEach": {
-                        "over": { "Target": 0 },
-                        "as": "each",
+                      "Together": {
                         "effects": [
                           {
-                            "If": {
-                              "condition": {
-                                "CountOf": {
-                                  "subject": {
-                                    "Arrived": { "of": { "Bound": "each" }, "zone": "Graveyard" }
-                                  },
-                                  "selector": [],
-                                  "op": "Ge",
-                                  "right": 1
-                                }
-                              },
-                              "then": [
+                            "RepeatEach": {
+                              "over": { "Target": 0 },
+                              "as": "each",
+                              "effects": [
                                 {
-                                  "CreateToken": {
-                                    "who": { "ControllerOf": { "Bound": "each" } },
-                                    "token": {
-                                      "Custom": {
-                                        "name": "Elephant",
-                                        "colors": ["Green"],
-                                        "types": ["Creature"],
-                                        "subtypes": ["Elephant"],
-                                        "power": 3,
-                                        "toughness": 3
+                                  "If": {
+                                    "condition": {
+                                      "CountOf": {
+                                        "subject": {
+                                          "Arrived": {
+                                            "of": { "Bound": "each" },
+                                            "zone": "Graveyard"
+                                          }
+                                        },
+                                        "selector": [],
+                                        "op": "Ge",
+                                        "right": 1
                                       }
-                                    }
+                                    },
+                                    "then": [
+                                      {
+                                        "CreateToken": {
+                                          "who": { "ControllerOf": { "Bound": "each" } },
+                                          "token": {
+                                            "Custom": {
+                                              "name": "Elephant",
+                                              "colors": ["Green"],
+                                              "types": ["Creature"],
+                                              "subtypes": ["Elephant"],
+                                              "power": 3,
+                                              "toughness": 3
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               ]

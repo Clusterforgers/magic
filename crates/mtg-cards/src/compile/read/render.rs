@@ -742,6 +742,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
     super::clread5_enters_as::clread5_keep(ability, &mut texts);
+    super::clread27_returned::clread27_returned(ability, &mut texts);
     oracle_only::clread21_keep_process(ability, &mut texts);
     super::czd_joints::keep_apart(ability, &mut texts);
     texts
@@ -4384,6 +4385,7 @@ impl Writer<'_> {
         prevention::effect_text(effect)
             .or_else(|| Self::w22_move(effect))
             .or_else(|| lands::effect_text(effect))
+            .or_else(|| super::clread27_loyalty::clread27_loyalty_effect(effect))
             .or_else(|| super::attack_tax::effect_text(effect))
             .or_else(|| super::g12f_taxes::g12f_x_tax_text(effect))
             .or_else(|| super::w14a_limits::w14a_block_limit_each_text(effect))

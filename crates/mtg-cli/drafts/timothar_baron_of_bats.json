@@ -64,7 +64,7 @@
                           {
                             "Move": {
                               "what": { "Bound": "exiled" },
-                              "to": { "Battlefield": { "tapped": true } }
+                              "to": { "Battlefield": { "tapped": true, "under": "You" } }
                             }
                           }
                         ]

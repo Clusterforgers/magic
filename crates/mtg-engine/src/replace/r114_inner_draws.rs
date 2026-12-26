@@ -55,6 +55,7 @@ impl Pass<'_> {
             draws_changed: false,
             pulled: self.pulled.clone(),
             r109_replaced: Vec::new(),
+            clread27_exiled: Vec::new(),
             activated: self.activated.clone(),
             putter: self.putter,
             r109_tokens: self.r109_tokens.clone(),
