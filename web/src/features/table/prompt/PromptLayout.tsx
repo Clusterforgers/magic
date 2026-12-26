@@ -116,7 +116,7 @@ function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): { clampe
  * The sentence of the band: one line (three beside choices, `promptBand.css`), cut with an ellipsis where it does not
  * fit, and a button that opens it whole. The live region holds every word, so a screen reader hears the whole sentence.
  */
-function Sentence({
+export function PromptSentence({
   text,
   quiet = false,
   capital = false,
@@ -508,7 +508,7 @@ export function PromptLayout({
       ) : null}
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
       <StepChips asked={typeof text === 'string' ? text : undefined}>{meterBySteps ? meter : null}</StepChips>
-      <Sentence
+      <PromptSentence
         text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
         quiet={quiet && side !== null}
         capital={named && home !== null}

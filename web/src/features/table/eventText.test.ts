@@ -1195,6 +1195,13 @@ describe('events with more than one shape', () => {
     ).toBe('Cy attacks Ana with Grizzly Bears and Hill Giant; Jace Beleren with Serra Angel')
   })
 
+  it('counts attackers of one name', () => {
+    const attackers = [1, 2, 1, 1].map((id): [number, { Player: number }] => [id, { Player: 0 }])
+    expect(say({ AttackersDeclared: { player: 2, attackers } })).toBe(
+      'Cy attacks Ana with Grizzly Bears ×3 and Hill Giant',
+    )
+  })
+
   it('lists several blocks', () => {
     expect(
       say({

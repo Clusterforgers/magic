@@ -111,14 +111,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us24) On a phone a target's sentence keeps its last words: a long one ("where X is the number of Swamps you control") is cut after two lines (`PromptLayout.tsx`)
-- [ ] (us26) The forecast on a card says a counter once: "+1/+1 → 9/9 · +1 +1/+1 counter" repeats it
-- [ ] (us27) Priority with a land or a spell to play names what its buttons do: "or pass" stands over "Next: Combat" and "End turn" (`priorityText.ts`)
-- [ ] (us28) Dividing combat damage asks without the list of blockers, which the rows below show (`AssignDamage.tsx`)
-- [ ] (us29) The large picture of a pointed card leaves the other cards of a search in sight at 1400 px
-- [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
-- [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
-- [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
