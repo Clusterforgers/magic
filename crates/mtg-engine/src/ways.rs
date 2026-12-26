@@ -440,6 +440,11 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
             mp5_two_costs::add(&mut ways, &costs, keyword, way);
         }
     }
+    // A way that makes another spell of the card is open when a permission covers that spell (CR 601.3e, 702.103d): it is
+    // asked below. One the card opens by itself follows and stays.
+    if !own {
+        ways.retain(|way| !way.alternative.is_some_and(remakes));
+    }
     r282_ways(state, player, id, here, instant, &mut ways);
     // The back face of a card with disturb is cast from its graveyard (CR 702.146a).
     ways.extend(keywords::disturb::way(state, id, instant));
@@ -451,8 +456,23 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
             .collect();
     }
     if !own {
-        ways.retain(|way| way.alternative != Some(CastWay::FaceDown));
-        ways.extend(cle2_face_down_permitted(state, player, card, instant));
+        ways.extend(permitted_as(
+            state,
+            player,
+            card,
+            face_down_ways(state, id, instant),
+        ));
+        for keyword in keywords_of(state, id) {
+            ways.extend(permitted_as(
+                state,
+                player,
+                card,
+                keyword_way(state, player, id, keyword, true, instant).filter(|way| {
+                    way.alternative
+                        .is_some_and(|way| way != CastWay::FaceDown && remakes(way))
+                }),
+            ));
+        }
         spend_as_any(&permissions, &mut ways, printed);
     }
     ep24_rule_costs(state, player, id, &mut ways, printed);
@@ -887,15 +907,11 @@ fn keyword_way(
 /// permission.
 fn face_down_only(state: &GameState, player: PlayerId, card: &GameObject) -> Vec<Way> {
     if card.zone() == Zone::Hand(player) {
-        return if lies_down(state, card.id()) {
-            vec![face_down_way(false)]
-        } else {
-            Vec::new()
-        };
+        return face_down_ways(state, card.id(), false)
+            .into_iter()
+            .collect();
     }
-    cle2_face_down_permitted(state, player, card, false)
-        .into_iter()
-        .collect()
+    permitted_as(state, player, card, face_down_ways(state, card.id(), false))
 }
 
 /// Whether the card has a keyword that lets it be cast face down.
@@ -908,35 +924,48 @@ fn lies_down(state: &GameState, id: ObjectId) -> bool {
     })
 }
 
-/// The way of casting the card face down from a zone a permission opens for its mana cost: the permission is asked about the
-/// spell as it will lie, a colorless creature spell with no name and mana value 0 (CR 708.4), and what it adds is paid.
-fn cle2_face_down_permitted(
+/// The way of casting the card face down, when a keyword gives it one.
+fn face_down_ways(state: &GameState, id: ObjectId, instant: bool) -> Option<Way> {
+    lies_down(state, id).then(|| face_down_way(instant))
+}
+
+/// Whether the spell cast in `way` is another one than the card: a colorless 2/2 creature face down, an Aura bestowed, of
+/// other cost, color and size prototyped (CR 708.4, 702.103d, 718.3a).
+const fn remakes(way: CastWay) -> bool {
+    matches!(
+        way,
+        CastWay::FaceDown | CastWay::Bestow | CastWay::Prototype
+    )
+}
+
+/// `way`, which remakes the spell, through the permissions that open the card's zone for its mana cost: each is asked
+/// about the spell the way makes, and what they add is paid.
+fn permitted_as(
     state: &GameState,
     player: PlayerId,
     card: &GameObject,
-    instant: bool,
-) -> Option<Way> {
-    let zone = zone_kind(card.zone());
-    let open: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|permission| permission.adds_to_printed(zone))
-        .collect();
-    if open.is_empty() || !lies_down(state, card.id()) {
-        return None;
-    }
-    let view = crate::face_down::laid_down(state, card.id())?;
-    let lying = view.object(card.id())?;
-    let through: Vec<&Cast> = open
-        .into_iter()
-        .filter(|permission| permission.covers(&view, player, lying))
-        .collect();
-    let added = permit_costs::added(through.iter().copied())?;
-    let printed = card.card().mana_cost.as_ref();
-    Some(crate::mp1_ways_anywhere::through(
-        face_down_way(instant),
-        &added,
-        printed,
-    ))
+    way: Option<Way>,
+) -> Vec<Way> {
+    let through = || {
+        let way = way?;
+        let zone = zone_kind(card.zone());
+        let open: Vec<&Cast> = cast_permissions(state)
+            .iter()
+            .filter(|permission| permission.adds_to_printed(zone))
+            .collect();
+        if open.is_empty() {
+            return None;
+        }
+        let view = as_cast(state, card.id(), way.alternative)?;
+        let spell = view.object(card.id())?;
+        let added = permit_costs::added(
+            open.into_iter()
+                .filter(|permission| permission.covers(&view, player, spell)),
+        )?;
+        let printed = card.card().mana_cost.as_ref();
+        Some(crate::mp1_ways_anywhere::through(way, &added, printed))
+    };
+    through().into_iter().collect()
 }
 
 /// The way of casting a card with morph, megamorph or disguise face down as a 2/2 creature spell for {3} (CR 702.37c, 702.168a).
@@ -1506,7 +1535,7 @@ pub(crate) fn grantable_as_is(
     let all = mana_options(state, player);
     let sources = for_card(state, &all, id);
     let spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
-    let base = help::offered(state, player, id, &[]);
+    let base = help::offered(state, player, id, &[], None);
     granted_ways(state, player, id, granted).iter().any(|way| {
         let help = help_in(state, player, id, &base, &way.parts);
         announceable_in(state, player, id, way.alternative)
@@ -1688,7 +1717,7 @@ fn hindrance_noting(
     let all_sources = sources;
     let no_pool = ManaPool::default();
     let no_mana = crate::r400_no_mana::r400_no_mana(state, id);
-    let base = help::offered(state, player, id, &[]);
+    let base = help::offered(state, player, id, &[], None);
     let timing = sorcery_timing(state, player);
     // The checks of one way, cheapest first within the order of `Unplayable`.
     let hindrance = |way: &Way| {

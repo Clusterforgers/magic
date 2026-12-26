@@ -716,7 +716,8 @@ pub enum Pred {
     /// has dealt damage to this game"): the permanent as it is now, so one that left and came back is another.
     R6100DamagedThisGameBy(Selector),
     /// Is the card one of the objects the reference names is, in whatever zone it is now: a card that went to a graveyard is a
-    /// new object there (CR 400.7), and this finds it again by its card.
+    /// new object there (CR 400.7), and this finds it again by its card, or by each of its cards when it was a merged
+    /// permanent (CR 713.8c).
     SameCard(Ref),
     /// Is the Ring-bearer of its controller (CR 701.54).
     RingBearer,

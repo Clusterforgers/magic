@@ -818,13 +818,6 @@ pub enum Rule {
         /// The ventures each turn.
         per_turn: u32,
     },
-    /// The players' devotion is greater by `by`: `GameRule::DevotionIncreased`.
-    DevotionIncreased {
-        /// Whose devotion.
-        who: Vec<PlayerId>,
-        /// By how much.
-        by: u32,
-    },
     /// The players and objects can't do the action (CR 101.2): `GameRule::Cant`.
     Cant {
         /// The players and objects it is about.
@@ -2241,7 +2234,6 @@ impl RulesInForce {
             | Rule::CantCastSpells { .. }
             | Rule::ToughnessAssignsDamage(_)
             | Rule::LethalByPower(_)
-            | Rule::DevotionIncreased { .. }
             | Rule::DamageAsInfect(_)
             | Rule::VentureLimit { .. } => self.w17b.w17b_put(rule, source),
         }
@@ -2861,6 +2853,10 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::R7011CastWhileSearching => {
             return Err(ResolveError::Unsupported("Rule.R7011CastWhileSearching"));
         }
+        // Read where devotion is counted, within the layers (`Scope::devotion`).
+        GameRule::DevotionIncreased { .. } => {
+            return Err(ResolveError::Unsupported("Rule.DevotionIncreased"));
+        }
         GameRule::CantSpendMana => return Err(ResolveError::Unsupported("Rule.CantSpendMana")),
         // The cost of the cast reads it from the card (`r5500_tax_life`); it is no rule of the game.
         GameRule::TaxAsLife(_) => return Err(ResolveError::Unsupported("Rule.TaxAsLife")),
@@ -2883,7 +2879,6 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         | GameRule::CantCastSpells { .. }
         | GameRule::ToughnessAssignsDamage(_)
         | GameRule::LethalByPower(_)
-        | GameRule::DevotionIncreased { .. }
         | GameRule::DamageAsInfect(_)
         | GameRule::VentureLimit { .. }
         | GameRule::CountersRemain => crate::w17b_statics::w17b_lower(scope, wanted)?,
@@ -3100,7 +3095,6 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::CantCastSpells { .. }
         | Rule::ToughnessAssignsDamage(_)
         | Rule::LethalByPower(_)
-        | Rule::DevotionIncreased { .. }
         | Rule::DamageAsInfect(_)
         | Rule::VentureLimit { .. } => crate::w17b_statics::w17b_names_nothing(rule),
     }

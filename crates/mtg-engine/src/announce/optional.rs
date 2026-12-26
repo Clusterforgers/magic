@@ -11,7 +11,7 @@
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
-use mtg_cards::cost::Cost;
+use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CastWay;
 use mtg_core::mana::ManaCost;
@@ -122,6 +122,18 @@ fn additional(ability: &Ability) -> Option<Printed> {
     }
 }
 
+/// The optional costs of `card` that `chosen` names by their index, as printed.
+pub(super) fn costs_paid(card: &CardDefinition, chosen: &[usize]) -> Vec<Cost> {
+    if chosen.is_empty() {
+        return Vec::new();
+    }
+    printed(card)
+        .enumerate()
+        .filter(|(index, _)| chosen.contains(index))
+        .map(|(_, printed)| printed.cost)
+        .collect()
+}
+
 /// What `printed` costs: the mana, the parts and whether the engine pays them as a spell is announced.
 fn read_cost(printed: Printed) -> Optional {
     let Printed {
@@ -148,6 +160,15 @@ fn read_cost(printed: Printed) -> Optional {
             ..none(name.to_owned())
         };
     }
+    // "You may waterbend {6}" is {6} the caster's artifacts and creatures may help pay (`help::offered`).
+    let waterbends = cost
+        .0
+        .iter()
+        .any(|item| matches!(item, CostItem::Waterbend(_)));
+    let name = if waterbends { "Waterbend" } else { name };
+    let Some(cost) = super::required::r109_waterbend_as_mana(&cost) else {
+        return none(name.to_owned());
+    };
     let Ok(price) = Price::announced(&cost) else {
         return none(name.to_owned());
     };

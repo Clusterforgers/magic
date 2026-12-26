@@ -39,7 +39,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         .filter(|(_, card)| {
             let mut trial = work.choices.clone();
             trial.set_spliced(vec![card.card]);
-            super::mp6_paid_less::mp6_affordable(ctx, &trial) && claimable(ctx, &trial)
+            super::alternative::in_some_way(ctx, &trial, |trial| {
+                super::mp6_paid_less::mp6_affordable(ctx, trial) && claimable(ctx, trial)
+            })
         })
         .map(|(index, card)| OptionalCost {
             index,

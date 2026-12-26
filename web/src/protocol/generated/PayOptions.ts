@@ -87,6 +87,10 @@ convoke?: Array<ConvokeOption>,
  */
 improvise?: Array<ObjectId>, 
 /**
+ * The most of `improvise` that may be tapped: they pay only for the waterbend part of the cost (CR 701.67b); left out means any number.
+ */
+improvise_most?: number, 
+/**
  * Cards in the payer's graveyard that may be exiled, each paying {1} of the generic part of the cost (delve); left out means none.
  */
 delve?: Array<ObjectId>, };

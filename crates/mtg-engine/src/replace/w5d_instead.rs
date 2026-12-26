@@ -215,6 +215,14 @@ impl Pass<'_> {
                         ..
                     },
                 ) => Some(event),
+                // A land played from a library is no card on top of it while it enters (CR 614.13b).
+                Item::One(event @ Event::LandPlayed { object, .. }) => self
+                    .state
+                    .object(*object)
+                    .is_some_and(|land| {
+                        matches!(land.zone(), Zone::Library(_) | Zone::Graveyard(_))
+                    })
+                    .then_some(event),
                 // Nor are the cards another one draws drawn twice (two gains under Nefarious Lich).
                 Item::One(event @ Event::CardDrawn { .. }) if !slot.applied.is_empty() => {
                     Some(event)

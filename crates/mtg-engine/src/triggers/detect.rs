@@ -658,20 +658,30 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
     })
 }
 
-/// The card of a permanent that moved, as it arrives in the zone it went to.
-const fn arrived(moved: &Happened) -> Option<Happened> {
-    match moved {
-        Happened::Moved {
-            object,
-            from: Zone::Battlefield,
-            to,
-            ..
-        } if !matches!(to, Zone::Battlefield) => Some(Happened::Arrived {
-            object: *object,
-            to: *to,
-        }),
-        _ => None,
+/// The card of a permanent that moved, as it arrives in the zone it went to: each card of a merged or melded one (CR
+/// 713.8, 730.3).
+fn arrived(pre: &GameState, post: &GameState, moved: &Happened) -> Vec<Happened> {
+    let Happened::Moved {
+        object,
+        from: Zone::Battlefield,
+        to,
+        ..
+    } = *moved
+    else {
+        return Vec::new();
+    };
+    if to == Zone::Battlefield {
+        return Vec::new();
     }
+    let others = pre
+        .object(object)
+        .map_or_else(Vec::new, crate::merged::cards_apart)
+        .into_iter()
+        .filter(|card| post.object(*card).is_some_and(|card| card.zone() == to));
+    std::iter::once(object)
+        .chain(others)
+        .map(|object| Happened::Arrived { object, to })
+        .collect()
 }
 
 /// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
@@ -726,7 +736,9 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
         let start = found.len();
         let look = Look::at(pre, post, events, at);
         let moved = moved(pre, event, post);
-        found.extend(moved.as_ref().and_then(arrived));
+        if let Some(moved) = &moved {
+            found.extend(arrived(pre, post, moved));
+        }
         found.extend(moved);
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));

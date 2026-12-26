@@ -231,10 +231,9 @@ pub struct CardDefinition {
     /// rules do not see it.
     #[serde(skip)]
     pub identity: Option<CardIdentity>,
-    /// The color identity of the cards a meld result melds from, which its own identity takes in (CR 903.4); set by whoever
-    /// holds the whole meld group ([`CardDefinition::with_meld_identity`]), never serialized.
+    /// What the card has to do with a meld group (CR 713); never serialized.
     #[serde(skip)]
-    pub meld_identity: MeldIdentity,
+    pub meld: Meld,
     /// The printed line of each rule whose line is certain, for the rules the card writer cannot word; never serialized.
     #[serde(skip)]
     pub printed: PrintedLines,
@@ -257,20 +256,26 @@ impl std::hash::Hash for Shown {
     fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
 }
 
-/// The colors of the cards a meld result melds from: equal to any other and hashed as nothing, since only a deck check
-/// reads it, so it changes no state hash.
+/// A card of a meld group: equal to any other and hashed as nothing, since the printed card decides it, so it changes no
+/// state hash.
 #[derive(Debug, Clone, Copy, Default)]
-pub struct MeldIdentity(pub ColorSet);
+pub struct Meld {
+    /// Whether the card is a meld card, which can't be turned face down (CR 713.7).
+    pub card: bool,
+    /// The color identity of the cards a meld result melds from, which its own identity takes in (CR 903.4); set by whoever
+    /// holds the whole meld group ([`CardDefinition::with_meld_identity`]).
+    pub identity: ColorSet,
+}
 
-impl PartialEq for MeldIdentity {
+impl PartialEq for Meld {
     fn eq(&self, _: &Self) -> bool {
         true
     }
 }
 
-impl Eq for MeldIdentity {}
+impl Eq for Meld {}
 
-impl std::hash::Hash for MeldIdentity {
+impl std::hash::Hash for Meld {
     fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
 }
 
@@ -300,7 +305,7 @@ impl CardDefinition {
             identity: None,
             pairing: Vec::new(),
             activated: false,
-            meld_identity: MeldIdentity::default(),
+            meld: Meld::default(),
             printed: PrintedLines::default(),
         }
     }
@@ -332,6 +337,41 @@ impl CardDefinition {
     /// The face `index` of a card with several faces, or the card itself when it has none.
     pub fn face(&self, index: u8) -> &CardDefinition {
         self.faces.get(usize::from(index)).unwrap_or(self)
+    }
+
+    /// The names the card has: both halves' for a split card that is no single half (CR 709.4a), else its one.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        let halves: &[CardDefinition] = if self.layout == Layout::Split {
+            &self.faces
+        } else {
+            &[]
+        };
+        halves
+            .is_empty()
+            .then_some(self.name.as_str())
+            .into_iter()
+            .chain(halves.iter().map(|half| half.name.as_str()))
+    }
+
+    /// Whether the card is a double-faced one, whose second face is its back (CR 712): it can be turned over.
+    pub const fn turns_over(&self) -> bool {
+        matches!(self.layout, Layout::Transform | Layout::ModalDfc)
+    }
+
+    /// Whether a permanent copies the card with its second part: the bottom half of a flip card, which a status and no
+    /// copiable value turns up, or a prepare spell (CR 710.1c, 723.2b).
+    pub const fn copies_whole(&self) -> bool {
+        matches!(self.layout, Layout::Flip | Layout::Prepare)
+    }
+
+    /// The faces an exception of a copy effect changes with the card: every one but a prepare spell (CR 723.3c).
+    pub fn faces_excepted(&mut self) -> impl Iterator<Item = &mut CardDefinition> {
+        let most = if self.layout == Layout::Prepare {
+            1
+        } else {
+            self.faces.len()
+        };
+        self.faces.iter_mut().take(most)
     }
 
     /// Whether the card is a Room (CR 709.5): a split card whose halves are doors a permanent locks and unlocks.
@@ -385,7 +425,7 @@ impl CardDefinition {
     /// identity of the group it comes from, as Scryfall gives it).
     #[must_use]
     pub fn with_meld_identity(mut self, pieces: ColorSet) -> Self {
-        self.meld_identity = MeldIdentity(pieces.iter().fold(self.meld_identity.0, ColorSet::with));
+        self.meld.identity = pieces.iter().fold(self.meld.identity, ColorSet::with);
         self
     }
 
@@ -688,12 +728,13 @@ impl CardDefinition {
 
     /// The copiable values of this face (CR 707.2): what it prints, as a card of one face. A copy of a face of a card
     /// with several faces has the values of that face alone (CR 707.8); a Room keeps both doors, since which half each
-    /// characteristic is in is a copiable value of its own (CR 709.5a), and a flip card both halves, since a copy of it can
-    /// be flipped and whether it is flipped is no copiable value (CR 707.2, 710.1c).
+    /// characteristic is in is a copiable value of its own (CR 709.5a), a flip card both halves, since a copy of it can
+    /// be flipped and whether it is flipped is no copiable value (CR 707.2, 710.1c), and a preparation card its prepare
+    /// spell (CR 723.2b).
     #[must_use]
     pub fn copiable(&self) -> CardDefinition {
         let mut values = self.clone();
-        if values.is_room() || values.layout == Layout::Flip {
+        if values.is_room() || values.copies_whole() {
             return values;
         }
         values.layout = Layout::Normal;
@@ -705,14 +746,9 @@ impl CardDefinition {
     /// keyword or an ability, colours set or added, a fixed power and toughness. False, with nothing changed, for any other
     /// modification.
     pub fn except(&mut self, modification: &Modification) -> bool {
-        // Each door of a copy of a Room, and each half of a flip card, is what the exception makes of it.
-        let doors = if self.is_room() || self.layout == Layout::Flip {
-            self.faces.as_mut_slice()
-        } else {
-            &mut []
-        };
-        for door in doors {
-            if !door.except(modification) {
+        // Each door of a copy of a Room, half of a flip card and face of a double-faced one is what the exception makes of it.
+        for face in self.faces_excepted() {
+            if !face.except(modification) {
                 return false;
             }
         }

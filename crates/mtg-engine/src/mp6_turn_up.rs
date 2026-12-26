@@ -1,6 +1,6 @@
 //! The ways to turn a face-down permanent face up: which its controller can pay and which one they chose (CR 708.7).
 
-use mtg_cards::definition::Layout;
+use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::spend::SpecialAction;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -13,7 +13,7 @@ use crate::face_down::{TurnUp, turn_ups};
 use crate::keywords::keywords_of;
 use crate::mana::{ManaOption, ManaPool, can_afford};
 use crate::mana_takes::for_card;
-use crate::object::{FaceDown, GameObject};
+use crate::object::{FaceDown, GameObject, ObjectKind, PermanentState};
 use crate::spend::Spend;
 use crate::state::GameState;
 
@@ -49,12 +49,17 @@ pub(crate) fn keeps_its_keyword(state: &GameState, id: ObjectId) -> bool {
         })
 }
 
-/// Whether a card or token of two faces is the permanent, whatever it copies: it can't be turned face down (CR 712.15).
-pub(crate) fn is_double_faced(object: &GameObject) -> bool {
-    matches!(
-        object.own_card().layout,
-        Layout::Transform | Layout::ModalDfc
-    )
+/// Whether the permanent can't be turned face down, whatever it copies: a double-faced card or token, a meld card, a
+/// melded permanent, or a merged one with such a card in it (CR 712.13, 713.7, 731.2j).
+pub(crate) fn stays_face_up(object: &GameObject) -> bool {
+    let two_faced = |card: &CardDefinition| {
+        card.turns_over() || (card.meld.card && object.kind() != ObjectKind::Token)
+    };
+    two_faced(object.own_card())
+        || object
+            .permanent()
+            .and_then(PermanentState::merged)
+            .is_some_and(|merged| merged.cards().any(two_faced))
 }
 
 /// What the payment of `up` for the permanent `id` is to restricted mana.

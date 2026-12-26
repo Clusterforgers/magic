@@ -41,7 +41,7 @@ pub use cards::{CardsChoice, CardsOptions, CardsTotal};
 pub use costs::{CostsChoice, CostsOptions, CostsTotal, OptionalCost};
 pub use divide::{DivideChoice, DivideOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
-pub use name::{MAX_NAME_LEN, NameChoice, NameOptions, is_name};
+pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
 pub use option::{ChoiceOption, CoinSide, OptionChoice, OptionOptions};
 pub use order::{OrderChoice, OrderOptions};

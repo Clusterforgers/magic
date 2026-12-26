@@ -124,6 +124,14 @@ fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> 
                 .map(|card| Target::Object(card.reference()))
         });
         named.push(became.unwrap_or(subject));
+        // A merged permanent became more cards than one (CR 713.8c).
+        let apart = subject.object().map(|object| cx.scope.apart_of(object));
+        named.extend(
+            apart
+                .into_iter()
+                .flatten()
+                .map(|card| Target::Object(card.reference())),
+        );
     }
     Ok(Some(named))
 }
@@ -270,16 +278,13 @@ fn kept(cx: &Cx<'_>, effects: &[Effect]) -> Option<Box<KeptSpell>> {
     }
     let mut choices = spell.choices().clone();
     choices.forget_cost_picks();
-    if crate::copies::cle_whole_room(spell).is_none() {
+    let (definition, parts) = crate::copies::spell_values(spell);
+    if !parts {
         choices.face = None;
     }
     Some(Box::new(KeptSpell {
         of: spell.reference(),
-        definition: Arc::new(
-            crate::copies::cle_whole_room(spell)
-                .unwrap_or(spell.card())
-                .copiable(),
-        ),
+        definition: Arc::new(definition),
         choices,
     }))
 }

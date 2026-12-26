@@ -10,6 +10,7 @@ block Palace Guard>Colossal Dreadmaw~1; Palace Guard>Colossal Dreadmaw~2
 until Dmg
 damage Palace Guard=4
 damage Palace Guard=0
+damage Colossal Dreadmaw~1=1; Colossal Dreadmaw~1=0
 until Main2
 life 2 12
 === 702.19b one damage of a creature with deathtouch is lethal: the one with trample owes nothing
@@ -23,6 +24,7 @@ until Blk
 block Palace Guard>Typhoid Rats; Palace Guard>Colossal Dreadmaw
 until Dmg
 damage Palace Guard=0
+damage Typhoid Rats=0; Colossal Dreadmaw=1
 until Main2
 life 3 14
 === 614.15 Lapse of Certainty under Leyline of the Void: on top of its owner's library

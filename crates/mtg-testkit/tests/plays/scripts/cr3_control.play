@@ -1,0 +1,241 @@
+// Worked examples of the rules, chapters 7 and 8: another player's decisions, restarts, loops, leavers and teams.
+=== 724.5 the controller casts, aims and answers for another
+players 2
+bf 0 Mindslaver; Swamp*4
+bf 1 Mountain*3; Grizzly Bears
+hand 0 Memnite
+hand 1 Shock; Thrill of Possibility
+do
+act Mindslaver > p1
+settle
+until 2.Main1
+ask priority 0
+cast Shock > Grizzly Bears
+settle
+cast Thrill of Possibility
+settle
+zone gy 1 Shock; Grizzly Bears; Forest; Thrill of Possibility
+zone hand 0 Memnite
+size hand 1 2
+=== 733.2a a loop of one's own ability and another's trigger is offered with a number
+players 2
+bf 0 Runeclaw Bear; Presence of Gond !a0.0
+bf 1 Intruder Alarm
+do
+round
+act Runeclaw Bear
+settle
+end
+loop offered 0
+=== 733.5 nobody has to end a loop with a card outside of it
+players 2
+at 5 0 Main1
+bf 0 Swamp*2
+bf 1 Seal of Cleansing
+gy 0 Worldgorger Dragon
+hand 0 Animate Dead
+do
+cast Animate Dead > gy:Worldgorger Dragon
+settle
+loop offered 1
+=== 800.4d a delayed trigger of a player who left does not bring the creature back
+players 3
+bf 0 Hypnotic Specter
+bf 1 Astral Slide; Plains*2; Swamp*2
+hand 1 Renewed Faith
+do
+pass
+act hand:Renewed Faith
+settle
+target Hypnotic Specter
+settle
+y
+settle
+y
+settle
+zone exile Hypnotic Specter
+concede 1
+until 2.Upkeep
+zone exile Hypnotic Specter
+=== 810.8a a team at 0 life goes on while one of it can't lose for it
+players 4
+teams two_headed_giant
+life 0 2
+life 1 2
+bf 0 Transcendence; Mountain*2
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 0 0
+alive 0
+alive 1
+=== 810.8a a draw from an empty library loses for the whole team
+players 4
+teams two_headed_giant
+lib 0 -
+do
+until 3.Upkeep
+pass
+pass
+pass
+pass
+left 0
+left 1
+alive 2
+=== 810.9 damage to each player is dealt twice to each team
+players 4
+teams two_headed_giant
+bf 0 Mountain*2
+hand 0 Flame Rift
+do
+cast Flame Rift
+settle
+life 0 22
+life 2 22
+=== 810.9a the life of a player is the team's: doubled
+players 4
+teams two_headed_giant
+life 0 17
+bf 0 Plains*6
+hand 0 Beacon of Immortality
+do
+cast Beacon of Immortality > p0
+settle
+life 0 34
+=== 810.9a the life of a player is the team's: fifty
+players 4
+teams two_headed_giant
+life 0 50
+life 1 50
+at 4 2 End
+bf 0 Test of Endurance
+do
+until 5.Upkeep
+settle
+left 2
+left 3
+alive 1
+=== 810.9a the life of a player is the team's: half of it paid
+players 4
+teams two_headed_giant
+life 0 11
+bf 0 Lurking Evil
+do
+act Lurking Evil
+settle
+life 0 5
+=== 810.9d a life total set for each player is set for one of a team
+players 4
+teams two_headed_giant
+life 0 7
+life 2 13
+bf 0 Swamp*7
+hand 0 Repay in Kind
+do
+cast Repay in Kind
+resolve
+opt 1
+opt 0
+settle
+life 0 7
+life 1 7
+life 2 7
+=== 903.3 a commander turned face down is still the commander
+players 2
+commander
+bf 0 Island*5; Swamp*3; Plains
+cmd 0 Isamaru, Hound of Konda
+hand 0 Ixidron; Murder
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Ixidron
+resolve
+resolve
+cast Murder > ?Isamaru, Hound of Konda
+settle
+ask yes-no 0
+y
+zone cmd 0 Isamaru, Hound of Konda
+=== 724.5 the controller attacks for another and deals out its damage
+players 2
+bf 0 Mindslaver; Swamp*4; Memnite; Wall of Omens
+bf 1 Craw Wurm; Grizzly Bears
+do
+act Mindslaver > p1
+settle
+until 2.Att
+ask declare-attackers 0
+attack Craw Wurm>0
+until Blk
+block Memnite>Craw Wurm; Wall of Omens>Craw Wurm
+until Dmg
+=== 810.8a neither of a team loses while one of it can't lose, and the others can't win
+players 4
+teams two_headed_giant
+life 0 1
+life 1 1
+bf 0 Platinum Angel
+bf 2 Mountain*2
+hand 2 Shock*2
+do
+until 2.Main1
+cast Shock > p1
+settle
+alive 0
+alive 1
+=== 903.3 a commander that is a copy of another card is still the commander
+players 2
+commander
+bf 0 Island; Forest*2; Swamp*3; Plains; Grizzly Bears
+cmd 0 Isamaru, Hound of Konda
+hand 0 Cytoshape; Murder
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Cytoshape > Isamaru, Hound of Konda
+settle
+cast Murder > Grizzly Bears~2
+settle
+ask yes-no 0
+y
+zone cmd 0 Isamaru, Hound of Konda
+=== 903.3 a copy of a commander is no commander
+players 2
+commander
+bf 0 Island*5; Swamp*3; Plains
+cmd 0 Isamaru, Hound of Konda
+hand 0 Body Double; Murder*2
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Murder > Isamaru, Hound of Konda
+settle
+n
+until 3.Main1
+cast Body Double
+resolve
+cards gy:Isamaru, Hound of Konda
+settle
+cast Murder > Isamaru, Hound of Konda
+settle
+size gy 0 4
+zone cmd 0 -
+=== 800.4a the tokens made under a leaver leave, those made under others stay, though the leaver's card made them
+players 3
+bf 0 Genesis Chamber
+hand 0 Memnite
+hand 1 Memnite
+do
+cast Memnite
+settle
+until 2.Main1
+cast Memnite
+settle
+count 0 Myr 1
+count 1 Myr 1
+concede 0
+left 0
+count 1 Myr 1
+count 0 Myr 0

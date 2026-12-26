@@ -778,6 +778,15 @@ impl GameObject {
         self.kind
     }
 
+    /// Whether the object is a token to the rules and effects: a merged permanent is what its topmost card or token is,
+    /// whatever it was before (CR 731.2d).
+    pub fn is_token(&self) -> bool {
+        match self.merged() {
+            Some(merged) => merged.top().is_token(),
+            None => self.kind == ObjectKind::Token,
+        }
+    }
+
     /// What was announced for the spell or ability while it is on the stack; empty elsewhere.
     pub const fn choices(&self) -> &Choices {
         &self.choices
@@ -933,15 +942,16 @@ impl GameObject {
 
     /// Whether the object is a double-faced card, whose second face is its back and no bottom half.
     pub(crate) fn turns_over(&self) -> bool {
-        matches!(self.def.layout, Layout::Transform | Layout::ModalDfc)
+        self.def.turns_over()
     }
 
-    /// The half of the copied values `shown` in use: the bottom one of a flip card while the permanent is flipped.
+    /// The part of the copied values `shown` in use: the bottom half of a flip card while the permanent is flipped, and the
+    /// face that is up of a token that is a copy of a double-faced permanent (CR 707.8a).
     fn half_of<'a>(&self, shown: &'a CardDefinition) -> &'a CardDefinition {
-        if shown.layout == Layout::Flip && self.flipped() {
-            shown.face(1)
-        } else {
-            shown
+        match shown.layout {
+            Layout::Flip if self.flipped() => shown.face(1),
+            Layout::Transform | Layout::ModalDfc => shown.face(self.face().unwrap_or(0)),
+            _ => shown,
         }
     }
 

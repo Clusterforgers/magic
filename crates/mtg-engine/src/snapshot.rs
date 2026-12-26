@@ -107,6 +107,15 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub merged: Option<Arc<CardDefinition>>,
+    /// The other cards of a merged permanent as the objects they become when it leaves (CR 729.3, 713.8c): "that card" then
+    /// names them too; empty for any other object.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub apart: Vec<ObjectRef>,
+    /// Whether it was a token, for a merged permanent (CR 731.2d); absent for any other object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub merged_token: Option<bool>,
     /// How many times it had mutated when it left (CR 702.140), which "the number of times this creature has mutated"
     /// reads; absent for an object that never merged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -208,6 +217,8 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             Some(copy) => Arc::new(copy.shown().clone()),
             None => cards.shared(),
         }),
+        apart: crate::merged::become_apart(object),
+        merged_token: object.merged().map(|_| object.is_token()),
         mutations: object.merged().map(crate::merged::Merged::mutations),
         host: (object.zone() == Zone::Battlefield)
             .then(|| {

@@ -91,6 +91,7 @@ mod tests {
                 blocking: None,
                 definition: Arc::new(definition),
                 copy_of: None,
+                back_up: false,
             }),
         )
         .unwrap();

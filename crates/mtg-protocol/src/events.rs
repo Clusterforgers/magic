@@ -1772,6 +1772,7 @@ mod tests {
     #[test]
     fn the_rest_of_the_pipeline_is_public() {
         let t = table();
+        let object = ObjectId(900);
         let source = t.state.object(t.creature).unwrap().reference();
         let events = [
             Event::AbilityPutOnStack(Box::new(PutOnStack {
@@ -1805,11 +1806,9 @@ mod tests {
                 order: vec![1, 0],
             },
             Event::DelayedTriggerExpired { id: DelayedId(0) },
-            Event::ResolutionBegan {
-                object: ObjectId(900),
-            },
+            Event::ResolutionBegan { object },
             Event::ResolutionEnded {
-                object: ObjectId(900),
+                object,
                 outcome: ResolutionOutcome::Fizzled,
             },
             Event::LifeGained {
@@ -1828,6 +1827,7 @@ mod tests {
             Event::TokenCreated(TokenCreated {
                 object: ObjectId(901),
                 copy_of: None,
+                back_up: false,
                 controller: OWNER,
                 name: "Treasure".into(),
                 tapped: false,

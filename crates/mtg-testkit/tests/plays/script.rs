@@ -3,7 +3,8 @@
 //! `=== title` opens a play. Before `do`: `players N`, `commander`, `teams MODE` (two even teams), `companion SEAT card`,
 //! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N`, `know CARD` (a melded card) and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
 //! first card of `lib` is on top; `lib SEAT -` is empty). A permanent takes `!t` tapped, `!s` summoning sick, `!dN`
-//! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty, `!cN` charge counters and `!aSEAT.PLACE` attached to that seat's permanent.
+//! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty, `!cN` charge counters, `!kKIND=N` counters of any
+//! kind and `!aSEAT.PLACE` attached to that seat's permanent.
 //!
 //! After `do`, a name is a card's (in any case) with `@SEAT` for its controller, `~N` for the Nth of them and `zone:` for
 //! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
@@ -218,6 +219,10 @@ fn permanent(name: &str, marks: &[String]) -> Outcome<PresetPermanent> {
                 .push((CounterKind::MinusOneMinusOne, number(rest)?)),
             "l" => made.counters.push((CounterKind::Loyalty, number(rest)?)),
             "c" => made.counters.push((CounterKind::Charge, number(rest)?)),
+            "k" => {
+                let (kind, count) = rest.split_once('=').ok_or("!kKIND=N")?;
+                made.counters.push((counter(kind), number(count)?));
+            }
             "a" => {
                 let (seat, place) = rest.split_once('.').ok_or("!aSEAT.PLACE")?;
                 made.attached_to = Some((number(seat)?, number(place)?));
@@ -856,8 +861,17 @@ impl Table {
                 self.priority(PriorityAction::PlayLand(id))?;
             }
             "cast" => {
-                let id = self.pick(&holding()?.castable, name)?;
-                self.priority(PriorityAction::CastSpell(id))?;
+                // The spell of a prepared permanent goes by its own name.
+                let options = holding()?;
+                let prepared = options
+                    .faces
+                    .iter()
+                    .find(|face| face.prepared && face.name.eq_ignore_ascii_case(name));
+                let action = match prepared {
+                    Some(face) => PriorityAction::CastPrepared(face.card),
+                    None => PriorityAction::CastSpell(self.pick(&options.castable, name)?),
+                };
+                self.priority(action)?;
                 self.announce(targets)?;
             }
             "act" => {

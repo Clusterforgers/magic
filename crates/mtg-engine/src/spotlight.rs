@@ -12,7 +12,7 @@ use mtg_core::personality::Personality;
 
 use crate::combat::DamageTarget;
 use crate::events::Event;
-use crate::object::ObjectKind;
+use crate::object::GameObject;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -430,9 +430,7 @@ pub(crate) fn note(state: &mut GameState, event: &Event) {
             let Some(owner) = crate::characteristics::controller_of(state, *object) else {
                 return;
             };
-            let token = state
-                .object(*object)
-                .is_some_and(|o| o.kind() == ObjectKind::Token);
+            let token = state.object(*object).is_some_and(GameObject::is_token);
             (owner, if token { 1 } else { REMOVED })
         }
         Event::LifeGained { player, amount } => {

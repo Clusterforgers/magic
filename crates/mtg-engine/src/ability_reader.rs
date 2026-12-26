@@ -1296,6 +1296,7 @@ mod tests {
         let created = TokenCreated {
             object,
             copy_of: None,
+            back_up: false,
             controller: ME,
             name: "Gem".into(),
             tapped: false,

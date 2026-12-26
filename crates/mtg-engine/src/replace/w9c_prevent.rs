@@ -77,7 +77,7 @@ impl Pass<'_> {
         for token in run {
             let key: Vec<bool> = kinds
                 .iter()
-                .map(|what| w9c_token_is(&token.definition, what))
+                .map(|what| w9c_token_is(token.shown(), what))
                 .collect();
             let event = Event::TokenCreated(token.clone());
             match groups.iter_mut().find(|(seen, _)| *seen == key) {
@@ -109,9 +109,9 @@ impl Pass<'_> {
             return true;
         };
         match &self.slots[at].item {
-            Item::Tokens(run) if !what.is_empty() => run
-                .iter()
-                .all(|token| w9c_token_is(&token.definition, what)),
+            Item::Tokens(run) if !what.is_empty() => {
+                run.iter().all(|token| w9c_token_is(token.shown(), what))
+            }
             _ => true,
         }
     }
@@ -348,6 +348,7 @@ mod tests {
             blocking: None,
             definition: Arc::new(definition),
             copy_of: None,
+            back_up: false,
         })
     }
 

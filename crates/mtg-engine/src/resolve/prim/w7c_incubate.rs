@@ -68,6 +68,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         events.push(Event::TokenCreated(TokenCreated {
             object: ObjectId(id),
             copy_of: None,
+            back_up: false,
             controller,
             name: definition.name.clone(),
             tapped: false,

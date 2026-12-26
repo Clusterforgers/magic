@@ -39,7 +39,7 @@ impl Pass<'_> {
             })
             .flat_map(|looked| looked.cards.iter())
             .filter_map(|id| self.state.object(*id))
-            .map(|card| card.card().name.clone())
+            .flat_map(|card| super::r4702_names::r4702_kinds(choice).names(card.card()))
             .collect();
         let asked = if matches!(
             choice,

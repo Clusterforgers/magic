@@ -1330,8 +1330,8 @@ fn set_prepared(state: &mut GameState, id: ObjectId, prepared: bool) -> Result<(
         .objects
         .get_mut(&id)
         .ok_or_else(|| invalid(format!("{id:?} does not exist")))?;
-    if object.def.layout != mtg_cards::definition::Layout::Prepare {
-        return Err(invalid(format!("{id:?} is not a prepare card")));
+    if object.whole_card().layout != mtg_cards::definition::Layout::Prepare {
+        return Err(invalid(format!("{id:?} has no prepare spell")));
     }
     let perm = object
         .permanent
@@ -1481,6 +1481,11 @@ fn set_face(state: &mut GameState, id: ObjectId, face: Option<u8>) -> Result<(),
         .permanent
         .as_mut()
         .ok_or_else(|| invalid(format!("{id:?} is not a permanent")))?;
+    if permanent.face != face
+        && let Some(merged) = permanent.merged.as_mut()
+    {
+        *merged = merged.turned_over();
+    }
     permanent.face = face;
     Ok(())
 }

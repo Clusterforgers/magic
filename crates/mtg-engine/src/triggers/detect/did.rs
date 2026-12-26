@@ -376,10 +376,7 @@ pub(super) fn did_happened(
             object,
             sacrificed,
             player,
-        } if pre
-            .object(*sacrificed)
-            .is_some_and(|o| o.kind() != crate::object::ObjectKind::Token) =>
-        {
+        } if pre.object(*sacrificed).is_some_and(|o| !o.is_token()) => {
             found.push(did(Action::ExploitedNontoken, Some(*player), Some(*object)));
             found.extend(r5510_non_human(pre, *object, *sacrificed, *player));
         }

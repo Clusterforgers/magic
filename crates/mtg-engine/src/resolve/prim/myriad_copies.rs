@@ -10,7 +10,6 @@ use crate::combat::{AttackTarget, defending_player};
 use crate::events::Event;
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, Next, ResolveError, Run};
-use crate::tokens::TokenCreated;
 
 /// The opponents of the controller who are still in the game and are not `defending`, in turn order.
 fn others(cx: &Cx<'_>, defending: Option<PlayerId>) -> Vec<PlayerId> {
@@ -68,7 +67,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let Some(copy) = copy_of_object(cx, named, &[], false)? else {
             continue;
         };
-        let name = &copy.0.name;
+        let name = &copy.definition.name;
         for opponent in others(cx, defending) {
             let theirs: Vec<_> = targets
                 .iter()
@@ -101,17 +100,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let events: Vec<Event> = made
         .iter()
         .zip(first..)
-        .map(|(((definition, copy_of), target), id)| {
-            Event::TokenCreated(TokenCreated {
-                object: ObjectId(id),
-                copy_of: *copy_of,
-                controller,
-                name: definition.name.clone(),
-                tapped: true,
-                attacking: Some(*target),
-                blocking: None,
-                definition: definition.clone(),
-            })
+        .map(|((copy, target), id)| {
+            let mut token = copy.token(ObjectId(id), controller);
+            token.tapped = true;
+            token.attacking = Some(*target);
+            Event::TokenCreated(token)
         })
         .collect();
     // A token is a new object: its zone-change counter starts at 0.

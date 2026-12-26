@@ -3,7 +3,8 @@
 //! A state trigger triggers as soon as its state is true, and not again until its ability has left the stack
 //! (resolved, been countered or been removed); then, if its source is still where it works from and the state is still
 //! true, it triggers again. They are looked for where a player would receive priority, after state-based actions
-//! (`flow`), and are logged as `AbilityTriggered` like any other, so a replay folds them and detects nothing.
+//! (`flow`), and after each batch of events within a resolution (`Engine::fold_and_log`), since a hand that was empty for
+//! a moment counts. They are logged as `AbilityTriggered` like any other, so a replay folds them and detects nothing.
 
 use std::sync::Arc;
 

@@ -333,6 +333,7 @@ export type { MyGameStatus } from "./MyGameStatus";
 export type { MyGames } from "./MyGames";
 export type { MyRead } from "./MyRead";
 export type { NameChoice } from "./NameChoice";
+export type { NameKinds } from "./NameKinds";
 export type { NameOptions } from "./NameOptions";
 export type { Needs } from "./Needs";
 export type { NewDeckGroup } from "./NewDeckGroup";

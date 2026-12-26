@@ -10,7 +10,6 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
-use mtg_cards::definition::Layout;
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
@@ -694,19 +693,18 @@ pub(crate) fn copiable_values(
         .object(reference.id)
         .filter(|object| object.counter() == reference.counter)
     {
-        // A merged permanent has the values of its topmost card and the abilities of every card, or the values of the
-        // copy effect it is under (CR 613.2a, 729.2a).
-        let printed = match (object.merged(), object.copy_effect()) {
-            (_, Some(copy)) => copy.shown(),
-            (Some(merged), None) => merged.copiable_card(),
-            (None, None) => object.card(),
+        // A merged permanent has the values of its topmost card and the abilities of every card; one under a copy effect the
+        // values of that; and any that is face down the 2/2 it is (CR 613.2a, 707.2, 729.2a).
+        let printed = match object.merged() {
+            Some(merged) if object.copy_effect().is_none() => merged.copiable_card(),
+            _ => object.card(),
         };
         // A prototyped permanent or spell has its prototype values as copiable values (CR 718.3c).
         let prototyped = object.copy_effect().is_none()
             && object.merged().is_none()
             && object.prototype().is_some();
         let printed = cle_whole_room(object)
-            .or_else(|| whole_flip(object))
+            .or_else(|| copied_whole(object))
             .unwrap_or(printed);
         return may_be_copied(object).then(|| {
             let values = printed.copiable();
@@ -718,21 +716,26 @@ pub(crate) fn copiable_values(
         });
     }
     let shot = shot.filter(|shot| shot.reference() == reference)?;
-    if let Some(copy) = &shot.copy {
-        return Some(copy.copiable());
-    }
-    // A face-down permanent was the 2/2 of CR 708.2a, not its card.
+    // A face-down permanent was the 2/2 of CR 708.2a, not its card and not what it copies.
     if let Some(shown) = shot
         .face_down
         .and_then(crate::object::FaceDown::characteristics)
     {
         return Some(shown.copiable());
     }
+    if let Some(copy) = &shot.copy {
+        let shown = if copy.turns_over() {
+            copy.face(shot.face.unwrap_or(0))
+        } else {
+            &**copy
+        };
+        return Some(shown.copiable());
+    }
     let card = state
         .source_object(reference.id)
         .filter(|card| card.kind() != ObjectKind::Ability)?;
     let whole = card.whole_card();
-    let values = if whole.is_room() || whole.layout == Layout::Flip {
+    let values = if whole.is_room() || whole.copies_whole() {
         whole.copiable()
     } else {
         whole.face(shot.face.unwrap_or(0)).copiable()
@@ -744,19 +747,84 @@ pub(crate) fn copiable_values(
     })
 }
 
+/// What a token that is a copy of the object `reference` names is, and whether it enters with its back face up: a token
+/// copy of a double-faced card or token has both its faces and the same one up (CR 707.8a), any other the values of
+/// `copiable_values`.
+pub(crate) fn token_values(
+    state: &GameState,
+    reference: ObjectRef,
+    shot: Option<&Snapshot>,
+) -> Option<(CardDefinition, bool)> {
+    let live = state
+        .object(reference.id)
+        .filter(|object| object.counter() == reference.counter);
+    let shot = shot.filter(|shot| shot.reference() == reference);
+    let faced = match (live, shot) {
+        (Some(object), _) => both_faces(object).map(|values| (values, object.face() == Some(1))),
+        (None, Some(shot)) if shot.face_down.is_none() && shot.merged.is_none() => state
+            .source_object(reference.id)
+            .filter(|card| card.kind() != ObjectKind::Ability && card.def.turns_over())
+            .map(|card| {
+                (
+                    faces_of(&card.def, shot.copy.as_deref()),
+                    shot.face == Some(1),
+                )
+            }),
+        _ => None,
+    };
+    faced.or_else(|| Some((copiable_values(state, reference, shot)?, false)))
+}
+
+/// The copiable values of both faces of a double-faced card or token, for a token or a spell that is a copy of it (CR
+/// 707.8a, 707.10g); `None` for any other object and for one that is face down.
+pub(crate) fn both_faces(object: &GameObject) -> Option<CardDefinition> {
+    let faced = may_be_copied(object)
+        && object.def.turns_over()
+        && object.face_down().is_none()
+        && object.merged().is_none();
+    faced.then(|| faces_of(&object.def, object.copy_effect().map(CopyEffect::shown)))
+}
+
+/// The copiable values of the spell for a copy of it, and whether they hold more than the part it was cast as, so that the
+/// copy is in use as the same part: both doors of a Room and both faces of a double-faced spell (CR 709.5, 707.10g).
+pub(crate) fn spell_values(spell: &GameObject) -> (CardDefinition, bool) {
+    cle_whole_room(spell)
+        .map(CardDefinition::copiable)
+        .or_else(|| both_faces(spell))
+        .map_or_else(|| (spell.card().copiable(), false), |whole| (whole, true))
+}
+
+/// Both faces of the double-faced card `own`; a copy effect gives each the values of the same face of what it copies, or
+/// those of the one face that has.
+fn faces_of(own: &CardDefinition, copied: Option<&CardDefinition>) -> CardDefinition {
+    let face = |index| {
+        match copied {
+            Some(shown) if !shown.turns_over() => shown,
+            Some(shown) => shown.face(index),
+            None => own.face(index),
+        }
+        .copiable()
+    };
+    let front = face(0);
+    front.clone().with_faces(own.layout, vec![front, face(1)])
+}
+
 /// The whole Room the object is, in any zone and whichever doors are unlocked: both halves, and which half each
 /// characteristic is in, are copiable values of a Room, and that a door is unlocked is not (CR 709.5a, 707.2).
 pub(crate) fn cle_whole_room(object: &GameObject) -> Option<&CardDefinition> {
-    let hidden = object.copy_effect().is_none()
-        && (object.face_down().is_some() || object.merged().is_some());
-    Some(object.whole_card()).filter(|whole| !hidden && whole.is_room())
+    whole_of(object).filter(|whole| whole.is_room())
 }
 
-/// The whole flip card the object is or copies, both halves: that it is flipped is no copiable value (CR 707.2, 710.1c).
-fn whole_flip(object: &GameObject) -> Option<&CardDefinition> {
-    let hidden = object.copy_effect().is_none()
-        && (object.face_down().is_some() || object.merged().is_some());
-    Some(object.whole_card()).filter(|whole| !hidden && whole.layout == Layout::Flip)
+/// The whole flip or preparation card the object is or copies, with both its parts (CR 707.2, 710.1c, 723.2b).
+fn copied_whole(object: &GameObject) -> Option<&CardDefinition> {
+    whole_of(object).filter(|whole| whole.copies_whole())
+}
+
+/// The whole card the object shows a part of; `None` for one that is face down or merged and no copy.
+fn whole_of(object: &GameObject) -> Option<&CardDefinition> {
+    let hidden = object.face_down().is_some()
+        || (object.copy_effect().is_none() && object.merged().is_some());
+    (!hidden).then(|| object.whole_card())
 }
 
 mod r707_static;

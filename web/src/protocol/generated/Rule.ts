@@ -636,15 +636,7 @@ who: Array<PlayerId>,
 /**
  * The ventures each turn.
  */
-per_turn: number, } } | { "DevotionIncreased": { 
-/**
- * Whose devotion.
- */
-who: Array<PlayerId>, 
-/**
- * By how much.
- */
-by: number, } } | { "Cant": { 
+per_turn: number, } } | { "Cant": { 
 /**
  * The players and objects it is about.
  */

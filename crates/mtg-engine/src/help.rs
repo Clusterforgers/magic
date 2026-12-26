@@ -16,6 +16,7 @@ use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 use serde::{Deserialize, Serialize};
 
 use crate::characteristics::{Characteristics, characteristics, controller_of};
+use crate::choose::Choices;
 use crate::error::PaymentError;
 use crate::keywords::has_keyword;
 use crate::mana::ManaOption;
@@ -96,6 +97,10 @@ pub struct Offered {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
     pub improvise: Vec<ObjectId>,
+    /// The most of `improvise` that may be tapped: they pay only for the waterbend part of the cost (CR 701.67b); left out means any number.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub improvise_most: Option<u32>,
     /// Cards in the payer's graveyard that may be exiled, each paying {1} of the generic part of the cost (delve); left out means none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
@@ -131,6 +136,7 @@ impl Offered {
         Help {
             convoke: &self.convoke,
             improvise: &self.improvise,
+            improvise_most: self.improvise_most,
             delve: &self.delve,
         }
     }
@@ -143,6 +149,8 @@ pub struct Help<'a> {
     pub convoke: &'a [ConvokeOption],
     /// Artifacts that may be tapped.
     pub improvise: &'a [ObjectId],
+    /// The most of them that may be; `None` is any number.
+    pub improvise_most: Option<u32>,
     /// Cards in the graveyard that may be exiled.
     pub delve: &'a [ObjectId],
 }
@@ -152,12 +160,19 @@ impl Help<'_> {
     pub const NONE: Help<'static> = Help {
         convoke: &[],
         improvise: &[],
+        improvise_most: None,
         delve: &[],
     };
 
     /// Whether nothing can help.
     pub fn is_empty(&self) -> bool {
         self.convoke.is_empty() && self.improvise.is_empty() && self.delve.is_empty()
+    }
+
+    /// Whether that many artifacts may be tapped.
+    fn taps_as_many(&self, artifacts: usize) -> bool {
+        self.improvise_most
+            .is_none_or(|most| artifacts <= most as usize)
     }
 }
 
@@ -190,12 +205,13 @@ fn untapped<T>(
 /// untapped artifacts when it has improvise and the cards in their graveyard when it has delve (the spell itself is on
 /// its way to the stack, not a card to exile). A static ability of a permanent may give the spell the keyword
 /// (`spell_keywords`). The objects in `taken`, which the additional cost of the spell sacrifices, taps, returns or
-/// exiles, are not offered: a payment cannot use them twice.
+/// exiles, are not offered: a payment cannot use them twice. `choices` are those announced so far, `None` before any is.
 pub(crate) fn offered(
     state: &GameState,
     player: PlayerId,
     spell: ObjectId,
     taken: &[ObjectId],
+    choices: Option<&Choices>,
 ) -> Offered {
     let mut offer = Offered::default();
     let given = given_to_spell(state, player, spell);
@@ -213,12 +229,15 @@ pub(crate) fn offered(
             chars.types.contains(CardType::Artifact).then_some(artifact)
         });
     }
-    // A spell that must waterbend to be cast: each untapped artifact and creature may pay {1}, as one that improvises does.
-    if state
+    // A waterbend cost of the spell: each untapped artifact and creature may pay {1} of it, and of nothing else.
+    if let Some(part) = state
         .object(spell)
-        .is_some_and(|card| crate::announce::required::r109_waterbends_to_cast(card.card()))
+        .and_then(|card| crate::announce::required::waterbend_part(card.card(), choices))
     {
-        let waterbenders = waterbend(state, player, &[], Helpers::Waterbend).improvise;
+        let waterbenders = waterbend(state, player, &[], Helpers::Waterbend, None).improvise;
+        if offer.improvise.is_empty() {
+            offer.improvise_most = Some(part);
+        }
         offer.improvise.extend(waterbenders);
         offer.improvise.sort_unstable();
         offer.improvise.dedup();
@@ -246,14 +265,16 @@ pub(crate) enum Helpers {
 
 /// What may help pay a waterbend cost (Avatar): the untapped artifacts and creatures `player` controls, each paying {1} as an
 /// improvising artifact does, except the objects in `taken`, which the rest of the cost taps or gives up; only the creatures
-/// when `helpers` says so (`CostItem::CreaturesHelpPay`).
+/// when `helpers` says so (`CostItem::CreaturesHelpPay`), and at most `most` of them.
 pub(crate) fn waterbend(
     state: &GameState,
     player: PlayerId,
     taken: &[ObjectId],
     helpers: Helpers,
+    most: Option<u32>,
 ) -> Offered {
     Offered {
+        improvise_most: most,
         improvise: untapped(state, player, |id, chars| {
             (chars.is_creature()
                 || (helpers == Helpers::Waterbend && chars.types.contains(CardType::Artifact)))
@@ -313,6 +334,9 @@ fn check_improvise(
     unusable: &[ObjectId],
     tapped_for_mana: &[ObjectId],
 ) -> Result<(), PaymentError> {
+    if !help.taps_as_many(used.improvise.len()) {
+        return Err(PaymentError::HelpedTooMuch);
+    }
     for (at, &artifact) in used.improvise.iter().enumerate() {
         if !help.improvise.contains(&artifact) {
             return Err(PaymentError::NotOffered(artifact));
@@ -535,6 +559,9 @@ pub(crate) fn variants(
         let (artifacts, creatures): (Vec<Convoked>, Vec<Convoked>) = chosen
             .iter()
             .partition(|tapped| improvising.contains(&tapped.creature));
+        if !help.taps_as_many(kept.improvise.len() + artifacts.len()) {
+            continue;
+        }
         let most = cards.len().min(left.1 as usize);
         for delved in 0..=most {
             let after = (left.0, left.1 - u32::try_from(delved).unwrap_or(0));
@@ -628,6 +655,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &[],
+            improvise_most: None,
             delve: &cards(graveyard),
         };
         let found = variants(&cost(text), help, &Used::default(), &[], &[]);
@@ -657,6 +685,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &[],
+            improvise_most: None,
             delve: &[],
         };
         let found = variants(&cost("{G}{G}"), help, &Used::default(), &[], &[source]);
@@ -706,6 +735,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &[],
+            improvise_most: None,
             delve: &[],
         };
         let found = variants(&cost(text), help, &Used::default(), &[], &sources);
@@ -730,6 +760,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &[],
+            improvise_most: None,
             delve: &[],
         };
         let found = variants(&cost("{G}"), help, &Used::default(), &[], &sources);
@@ -754,6 +785,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &cards(artifacts),
+            improvise_most: None,
             delve: &[],
         };
         let found = variants(&cost(text), help, &Used::default(), &[], &[]);
@@ -786,6 +818,7 @@ mod tests {
         let help = Help {
             convoke: &[],
             improvise: &cards(&[10, 11]),
+            improvise_most: None,
             delve: &[],
         };
         let found = variants(&cost("{2}"), help, &Used::default(), &[], &[source]);
@@ -817,6 +850,33 @@ mod tests {
     }
 
     #[rstest]
+    #[case::any_number("{3}{R}", None, 3)]
+    #[case::the_waterbend_part("{3}{R}", Some(2), 2)]
+    #[case::none_of_it("{3}{R}", Some(0), 0)]
+    #[case::more_than_there_are("{3}{R}", Some(5), 3)]
+    fn helpers_of_a_part_of_the_cost_pay_for_no_more_than_it(
+        #[case] text: &str,
+        #[case] most: Option<u32>,
+        #[case] expected: usize,
+    ) {
+        let artifacts = cards(&[1, 2, 3]);
+        let help = Help {
+            improvise: &artifacts,
+            improvise_most: most,
+            ..Help::NONE
+        };
+        let found = variants(&cost(text), help, &Used::default(), &[], &[]);
+        assert_eq!(found.iter().map(|v| v.used.count()).max(), Some(expected));
+        for number in 0..=artifacts.len() {
+            let used = Used {
+                improvise: artifacts[..number].to_vec(),
+                ..Used::default()
+            };
+            assert_eq!(check(&used, help, &[], &[]).is_ok(), number <= expected);
+        }
+    }
+
+    #[rstest]
     #[case::fine(&[1], &[], &[], Ok(()))]
     #[case::not_offered(&[9], &[], &[], Err(PaymentError::NotOffered(ObjectId(9))))]
     #[case::twice(&[1, 1], &[], &[], Err(PaymentError::HelpedTwice(ObjectId(1))))]
@@ -831,6 +891,7 @@ mod tests {
         let help = Help {
             convoke: &[],
             improvise: &cards(&[1]),
+            improvise_most: None,
             delve: &[],
         };
         let used = Used {
@@ -849,6 +910,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &cards(&[1]),
+            improvise_most: None,
             delve: &[],
         };
         let used = Used {
@@ -916,6 +978,7 @@ mod tests {
         let help = Help {
             convoke: &offer,
             improvise: &[],
+            improvise_most: None,
             delve: &cards(&[7]),
         };
         let used = Used {
@@ -953,6 +1016,7 @@ mod tests {
         let offer = Offered {
             convoke: vec![creature(1, &[Color::Red]), creature(2, &[])],
             improvise: cards(&[2, 3]),
+            improvise_most: None,
             delve: cards(&[4, 5, 6]),
         };
         assert_eq!(offer.objects().len(), 7);

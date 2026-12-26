@@ -373,6 +373,7 @@ fn token(id: u64, controller: PlayerId, attacking: Option<AttackTarget>) -> Toke
     TokenCreated {
         object: ObjectId(id),
         copy_of: None,
+        back_up: false,
         controller,
         name: "Treasure".into(),
         tapped: false,

@@ -89,6 +89,21 @@ pub fn process(
     proposed: Vec<Event>,
     journal: &[(PlayerId, Choice)],
 ) -> Result<Processed, EngineError> {
+    let (proposed, turned) = night::turned(state, proposed);
+    Ok(match replaced(state, proposed, journal)? {
+        Processed::Events(events) => {
+            Processed::Events(night::copies_turned(state, events, &turned))
+        }
+        asked @ Processed::Ask { .. } => asked,
+    })
+}
+
+/// `process` once the faces the entering permanents have up are known.
+fn replaced(
+    state: &GameState,
+    proposed: Vec<Event>,
+    journal: &[(PlayerId, Choice)],
+) -> Result<Processed, EngineError> {
     let proposed = crate::prohibit::filter(state, proposed);
     let proposed = crate::r6008_face_down::r6008_turned_up_first(state, proposed);
     if !(state.possible.replacements
@@ -4124,7 +4139,7 @@ impl Pass<'_> {
                                     beyond: 0,
                                 }),
                                 applied: Vec::new(),
-                                frozen: true,
+                                frozen: false,
                             },
                         );
                         // The enter event moved one place on.
@@ -4188,7 +4203,7 @@ impl Pass<'_> {
                     controller,
                     object,
                     (of, *must),
-                    (except, except_if),
+                    except,
                     embalmed,
                 )? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
@@ -4203,6 +4218,7 @@ impl Pass<'_> {
                     }
                     let copied = copy.of;
                     self.begin_copy(at, copy, &applied);
+                    self.conditional_exceptions(candidate, object, copied, except_if)?;
                     self.r707_when_you_do(
                         at + 1,
                         candidate,
@@ -4380,10 +4396,19 @@ impl Pass<'_> {
 
     /// Puts the copy right after the entering at `at`, so the effects of the copied values apply to its entering.
     fn begin_copy(&mut self, at: usize, copy: BecameCopy, applied: &[Origin]) {
-        // Of two copy effects on one entering the one applied last says what it is.
-        self.slots.retain(|slot| {
-            !matches!(&slot.item, Item::One(Event::BecameCopy(earlier)) if earlier.object == copy.object)
+        // Of two copy effects on one entering the one applied last says what it is, and the counters of the earlier one's
+        // exception are not put (CR 707.9e).
+        let earlier = self.slots.iter().position(|slot| {
+            matches!(&slot.item, Item::One(Event::BecameCopy(earlier)) if earlier.object == copy.object)
         });
+        if let Some(earlier) = earlier {
+            let through = self.slots.remove(earlier).applied;
+            self.slots.retain(|slot| {
+                !matches!(&slot.item, Item::One(Event::CountersChanged(change))
+                    if change.on.object().is_some_and(|on| on.id == copy.object)
+                        && through.iter().all(|origin| slot.applied.contains(origin)))
+            });
+        }
         let mut inherited = applied.to_vec();
         inherited.dedup();
         let (object, definition) = (copy.object, copy.definition.clone());
@@ -4411,7 +4436,7 @@ impl Pass<'_> {
         controller: PlayerId,
         entering: ObjectId,
         (of, must): (&Selector, bool),
-        (except, except_if): (&[Modification], &[mtg_cards::trigger::CopyExceptIf]),
+        except: &[Modification],
         embalmed: Option<&[Modification]>,
     ) -> Result<Asked<Option<BecameCopy>>, EngineError> {
         let scope = Scope {
@@ -4435,11 +4460,7 @@ impl Pass<'_> {
                 Some((of, values)) if must => {
                     let copy = (*of, (**values).clone());
                     Ok(Asked::Got(Some(Self::r109_copy_of(
-                        &scope,
-                        entering,
-                        copy,
-                        (except, except_if),
-                        embalmed,
+                        &scope, entering, copy, except, embalmed,
                     )?)))
                 }
                 _ => Ok(Asked::Got(None)),
@@ -4493,26 +4514,21 @@ impl Pass<'_> {
             &scope,
             entering,
             (of, values),
-            (except, except_if),
+            except,
             embalmed,
         )?)))
     }
 
-    /// The copy effect that makes `entering` a copy of `of` with these copiable values and the exceptions that apply to
-    /// it.
+    /// The copy effect that makes `entering` a copy of `of` with these copiable values and the exceptions that always
+    /// apply.
     fn r109_copy_of(
         scope: &Scope<'_>,
         entering: ObjectId,
         (of, mut values): (ObjectRef, mtg_cards::CardDefinition),
-        (except, except_if): (&[Modification], &[mtg_cards::trigger::CopyExceptIf]),
+        except: &[Modification],
         embalmed: Option<&[Modification]>,
     ) -> Result<BecameCopy, EngineError> {
         let mut applying: Vec<&Modification> = except.iter().collect();
-        for entry in except_if {
-            if scope.selects(&entry.of, of)? {
-                applying.extend(&entry.except);
-            }
-        }
         applying.extend(embalmed.into_iter().flatten());
         for modification in applying {
             let modification = r6104_worked_out(scope, modification)?;
@@ -4538,6 +4554,75 @@ impl Pass<'_> {
             r115_until_face_down: false,
             r513_until_end_step: false,
         })
+    }
+
+    /// Gives the copy `object` enters as the exceptions of `except_if` whose condition the copy meets.
+    fn conditional_exceptions(
+        &mut self,
+        candidate: &Candidate,
+        object: ObjectId,
+        copied: ObjectRef,
+        except_if: &[mtg_cards::trigger::CopyExceptIf],
+    ) -> Result<(), EngineError> {
+        let mut applying: Vec<&Modification> = Vec::new();
+        for entry in except_if {
+            if self.copy_is(candidate, object, copied, &entry.of)? {
+                applying.extend(&entry.except);
+            }
+        }
+        if applying.is_empty() {
+            return Ok(());
+        }
+        let Some(mut values) = self
+            .entering_copy(object)
+            .map(|copy| (*copy.definition).clone())
+        else {
+            return Ok(());
+        };
+        let scope = Scope::announcing(self.state, candidate.controller, candidate.object);
+        for modification in applying {
+            let modification = r6104_worked_out(&scope, modification)?;
+            if !values.except(&modification) {
+                return Err(Self::invalid(format!(
+                    "{modification:?} is no exception of a copy effect"
+                )));
+            }
+        }
+        self.mp6_change_copy(object, values);
+        Ok(())
+    }
+
+    /// Whether `what` selects the copy `object` enters as, judged as the permanent it will be before the exceptions and
+    /// counters that hang on the answer (CR 707.9f): a land that is a creature for a turn is copied as a land. Who controls
+    /// it is no characteristic (CR 109.3) and is asked of the permanent copied: "if you control that creature".
+    fn copy_is(
+        &self,
+        candidate: &Candidate,
+        object: ObjectId,
+        copied: ObjectRef,
+        what: &Selector,
+    ) -> Result<bool, EngineError> {
+        let judge = |state: &GameState, what: &Selector, named: ObjectRef| {
+            Scope::announcing(state, candidate.controller, candidate.object).selects(what, named)
+        };
+        let (control, copy): (Vec<Pred>, Vec<Pred>) = what
+            .0
+            .iter()
+            .cloned()
+            .partition(|pred| matches!(pred, Pred::ControlledBy(_)));
+        if !control.is_empty() && !judge(self.state, &Selector(control), copied)? {
+            return Ok(false);
+        }
+        let copy = Selector(copy);
+        let entered = self.mp6_as_entered(object);
+        let holds = match entered
+            .as_ref()
+            .and_then(|after| Some((after, after.object(object)?.reference())))
+        {
+            Some((after, named)) => judge(after, &copy, named)?,
+            None => judge(self.state, &copy, copied)?,
+        };
+        Ok(holds)
     }
 
     /// Whether the effect that was picked applies: the optional ones ask their player first (the commander rule, dredge).
@@ -4709,8 +4794,8 @@ impl Pass<'_> {
         })
     }
 
-    /// The counters a permanent entering as a copy of `copied` enters with: each entry whose selector the copied
-    /// permanent matches as it is copied.
+    /// The counters a permanent entering as a copy of `copied` enters with: each entry whose selector the copy
+    /// matches (CR 707.9f).
     fn r305c_copy_counters(
         &mut self,
         at: usize,
@@ -4721,8 +4806,7 @@ impl Pass<'_> {
         applied: &[Origin],
     ) -> Result<(), EngineError> {
         for entry in counters {
-            let scope = Scope::announcing(self.state, candidate.controller, candidate.object);
-            if !entry.of.is_empty() && !scope.selects(&entry.of, copied)? {
+            if !entry.of.is_empty() && !self.copy_is(candidate, object, copied, &entry.of)? {
                 continue;
             }
             self.enter_with_counters(at, candidate, object, &entry.counter, &entry.count, applied)?;
@@ -5233,6 +5317,7 @@ mod ep28_under;
 mod mp3_draw_limit;
 mod mp3_kept_out;
 mod mp6_entering;
+mod night;
 mod r111_names;
 mod r4702_names;
 mod r6f_redirect;

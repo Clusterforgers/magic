@@ -1619,11 +1619,7 @@ mod tests {
         DecisionKind::ChooseName(mtg_engine::choose::NameOptions {
             source: ObjectId(1),
             text: String::new(),
-            nonland: true,
-            noncreature: false,
-            nonbasic_land: false,
-            r111_not_basic_land: false,
-            r121_creature: false,
+            kinds: mtg_engine::choose::NameKinds::default(),
             looked: Vec::new(),
         }),
         Some(Answer::ChooseName(mtg_engine::choose::NameChoice(String::new())))

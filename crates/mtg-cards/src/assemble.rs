@@ -155,6 +155,7 @@ pub(crate) fn assemble_record(
     };
     definition.pairing = crate::identity::pairing_keywords(printed);
     definition.activated = crate::identity::has_activated_ability(printed);
+    definition.meld.card = printed.layout == "meld";
     Assembled {
         definition,
         support: record,
@@ -1331,7 +1332,7 @@ fn printed_side(face: &PrintedFace) -> CardDefinition {
         identity: None,
         pairing: Vec::new(),
         activated: false,
-        meld_identity: crate::definition::MeldIdentity::default(),
+        meld: crate::definition::Meld::default(),
         printed: PrintedLines::default(),
     }
 }

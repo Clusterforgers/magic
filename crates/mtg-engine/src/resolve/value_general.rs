@@ -156,6 +156,7 @@ fn make_token(game: &mut GameState, id: u64, controller: PlayerId, creature: boo
     let event = Event::TokenCreated(TokenCreated {
         object: ObjectId(id),
         copy_of: None,
+        back_up: false,
         controller,
         name: "Token".into(),
         tapped: false,

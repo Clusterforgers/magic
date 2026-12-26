@@ -120,6 +120,7 @@ until Blk
 block Palace Guard>Memnite; Palace Guard>Colossal Dreadmaw
 until Dmg
 damage Palace Guard=3
+damage Memnite=0; Colossal Dreadmaw=1
 until Main2
 life 1 17
 zone gy 1 Palace Guard

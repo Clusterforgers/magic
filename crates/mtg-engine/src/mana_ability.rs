@@ -1120,6 +1120,7 @@ mod tests {
         let entered = crate::tokens::TokenCreated {
             object: game.next_object(),
             copy_of: None,
+            back_up: false,
             controller: ME,
             name: "Gem Elf".into(),
             tapped: false,

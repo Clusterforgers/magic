@@ -107,8 +107,12 @@ fn a_name_is_taken_only_when_its_kind_allows(
     let DecisionKind::ChooseName(options) = until_asked(&mut driver)? else {
         panic!("a name is asked");
     };
-    assert_eq!(options.noncreature, choice == "NoncreatureNonlandCardName");
-    assert_eq!(options.nonbasic_land, choice == "NonbasicLandCardName");
+    let kinds = &options.kinds;
+    assert_eq!(
+        kinds.isnt.contains(&CardType::Creature),
+        choice == "NoncreatureNonlandCardName"
+    );
+    assert_eq!(kinds.nonbasic, choice == "NonbasicLandCardName");
     let answered = driver.answer(named(name));
     assert_eq!(answered.is_ok(), taken, "{name} for {choice}");
     if taken {

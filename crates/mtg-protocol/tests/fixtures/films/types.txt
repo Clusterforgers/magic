@@ -2704,3 +2704,7 @@ Zone|Stack
 + SpendOn|CostWithColorless # a new variant: no older page holds one
 + Event|FailedDrawsChecked # a new variant: no older page holds one
 + Event|FailedDrawsChecked.player: PlayerId # a new variant: no older page holds one
+- Rule|DevotionIncreased # only a static ability gave it, and those rules are derived: no page holds one
+- Rule|DevotionIncreased.by: number # only a static ability gave it, and those rules are derived: no page holds one
+- Rule|DevotionIncreased.who: Array<PlayerId> # only a static ability gave it, and those rules are derived: no page holds one
++ TokenCreated.back_up?: boolean # optional: older pages leave it out

@@ -25,7 +25,7 @@ pub(crate) fn transform(
     let object = named(state, player, id)?;
     if object.zone() != Zone::Battlefield
         || object.face_down().is_some()
-        || object.whole_card().layout != Layout::Transform
+        || object.own_card().layout != Layout::Transform
     {
         return Err(ManualRefusal::NotTransformable(id));
     }

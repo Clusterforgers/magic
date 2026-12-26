@@ -968,6 +968,7 @@ fn token(game: &mut GameState, json: Option<&str>) {
     let created = crate::tokens::TokenCreated {
         object,
         copy_of: None,
+        back_up: false,
         controller: ME,
         name: "Gem".into(),
         tapped: false,

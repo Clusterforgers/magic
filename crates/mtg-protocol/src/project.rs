@@ -438,8 +438,8 @@ fn merged_view(object: &GameObject) -> Vec<MergedCardView> {
 /// the activated ones have fields of their own.
 fn token_rules(object: &GameObject, card: &CardDefinition) -> Vec<String> {
     let itself = match object.kind() {
-        ObjectKind::Token => "this token",
         ObjectKind::Emblem => "this emblem",
+        _ if object.is_token() => "this token",
         _ => return Vec::new(),
     };
     if card.identity.is_some() {
@@ -759,7 +759,7 @@ impl ObjectView {
         let creature = chars.is_creature();
         // An ability on the stack is named after its source and has nothing else of the source's printed side.
         let printed = object.kind() != ObjectKind::Ability;
-        let is_token = object.kind() == ObjectKind::Token && !behind;
+        let is_token = object.is_token() && !behind;
         // An ability on the stack tells whether its source's card is owed when it resolves wherever it names the source,
         // so a client holds the seat across batches without the source in its view.
         let rules_text = stack_text(object, &name, granter);

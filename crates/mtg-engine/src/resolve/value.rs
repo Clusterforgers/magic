@@ -11,6 +11,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::definition::Layout;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::GameRule;
 use mtg_cards::refs::{
     AbilityKind, HeldAbility, Pred, Ref, Selector, TargetSpec, Targetable, ZoneKind,
 };
@@ -236,6 +237,26 @@ impl<'a> Seen<'a> {
         self.printed().filter(|_| face_down.is_none())
     }
 
+    /// Whether it is or was a token: a merged permanent by its topmost card or token (CR 731.2d).
+    fn is_token(&self) -> bool {
+        match self.shot {
+            Some(shot) => shot.merged_token.unwrap_or(self.kind == ObjectKind::Token),
+            None => self
+                .card
+                .map_or(self.kind == ObjectKind::Token, GameObject::is_token),
+        }
+    }
+
+    /// Whether `name` is a name the object has or had: either half's of a split card (CR 709.4a), and none of a face-down
+    /// one (CR 708.2a) but one an effect set.
+    fn bears(&self, name: &str) -> bool {
+        let named = |printed: &str| self.chars.name_for(printed) == name;
+        match self.face_up() {
+            Some(card) => named(&card.name) || (!card.faces.is_empty() && card.names().any(named)),
+            None => self.chars.name_set.is_some() && named(""),
+        }
+    }
+
     /// The mana cost it has or had, the prototype's for a prototyped one.
     pub(super) fn mana_cost(&self) -> Option<&'a ManaCost> {
         let Some(shot) = self.shot else {
@@ -363,28 +384,17 @@ fn on_the_stack(pred: &Pred) -> bool {
     }
 }
 
-/// Whether `seen` is a double-faced card (CR 712.1), and with `back` a transforming one whose back face is up (CR 701.28):
-/// an ability or a permanent that is a copy is neither, and a face-down object shows no faces.
+/// Whether `seen` is a double-faced card or token, whatever it copies (CR 712.1, 707.8a), and with `back` one on the
+/// battlefield with its back face up (CR 701.27h): a merged permanent is neither (CR 731.2i), and a face-down object shows
+/// no faces.
 fn double_faced(seen: &Seen<'_>, back: bool) -> bool {
-    use mtg_cards::definition::Layout;
-    let Some(card) = seen
-        .card
-        .filter(|card| card.kind != ObjectKind::Ability && card.face_down.is_none())
-    else {
-        return false;
-    };
-    let live = match seen.counters {
-        Counted::Live(held) => Some(held),
-        _ => None,
-    };
-    if live.is_some_and(|held| held.copy.is_some()) {
-        return false;
-    }
-    if back {
-        return card.def.layout == Layout::Transform
-            && live.is_some_and(|held| held.face.is_some());
-    }
-    matches!(card.def.layout, Layout::Transform | Layout::ModalDfc)
+    seen.card.is_some_and(|card| {
+        card.kind != ObjectKind::Ability
+            && card.face_down.is_none()
+            && card.def.turns_over()
+            && card.merged().is_none()
+            && (!back || matches!(seen.counters, Counted::Live(held) if held.face.is_some()))
+    })
 }
 
 /// The abilities the object `id` has now; while the layers are worked out (`layered`), those it has so far.
@@ -2248,8 +2258,8 @@ impl<'a> Scope<'a> {
     }
 
     /// The objects the reference named that have moved once since and are now in `zone`: the card they became (CR 400.7).
-    /// A permanent a move of this resolution put there under a name that follows it counts as it is. An object that moved
-    /// twice, moved to another zone or is gone is nobody.
+    /// A permanent a move of this resolution put there under a name that follows it counts as it is, and a merged permanent
+    /// became each of its cards (CR 729.3). An object that moved twice, moved to another zone or is gone is nobody.
     fn arrived(&self, of: &Ref, zone: ZoneKind) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
         // A name a move of this resolution renewed already names the permanent that arrived.
@@ -2276,8 +2286,32 @@ impl<'a> Scope<'a> {
             {
                 found.push(Target::Object(now.reference()));
             }
+            for card in self.apart_of(named) {
+                let now = Target::Object(card.reference());
+                if zone_kind(card.zone()) == zone && !found.contains(&now) {
+                    found.push(now);
+                }
+            }
         }
         Ok(found)
+    }
+
+    /// The other cards of the merged permanent `named`, which left it when it left the battlefield and have stayed where
+    /// that put them (CR 729.3); none for any other object.
+    pub(crate) fn apart_of(&self, named: ObjectRef) -> Vec<&'a GameObject> {
+        let held = self.cause.into_iter().flat_map(|cause| &cause.snapshots);
+        self.departed
+            .iter()
+            .chain(held)
+            .find(|shot| shot.id == named.id && shot.counter == named.counter)
+            .into_iter()
+            .flat_map(|shot| &shot.apart)
+            .filter_map(|card| {
+                self.state
+                    .object(card.id)
+                    .filter(|now| now.counter() == card.counter)
+            })
+            .collect()
     }
 
     /// The objects the reference named that moved once since, each as the object it was before the move, when the
@@ -2345,7 +2379,8 @@ impl<'a> Scope<'a> {
 
     /// The objects `Triggering` names that left the battlefield by the triggering event and are still where that put
     /// them ("put that card onto the battlefield" after a sacrifice): the card that object became (CR 400.7), found by
-    /// the one zone change since the reference was taken. Empty for any other reference.
+    /// the one zone change since the reference was taken, or each card of a merged permanent (CR 713.8c). Empty for any
+    /// other reference.
     pub(crate) fn followed_cards(&self, reference: &Ref) -> Vec<&'a GameObject> {
         let (Ref::Triggering, Some(cause)) = (reference, self.cause) else {
             return Vec::new();
@@ -2354,10 +2389,12 @@ impl<'a> Scope<'a> {
             .snapshots
             .iter()
             .filter(|shot| shot.zone == Zone::Battlefield)
-            .filter_map(|shot| {
-                self.state
-                    .object(shot.id)
-                    .filter(|now| now.counter() == shot.counter + 1)
+            .flat_map(|shot| {
+                std::iter::once((shot.id, shot.counter + 1))
+                    .chain(shot.apart.iter().map(|card| (card.id, card.counter)))
+            })
+            .filter_map(|(id, counter)| {
+                self.state.object(id).filter(|now| now.counter() == counter)
             })
             .filter(|now| now.kind() != ObjectKind::Ability && now.zone() != Zone::Battlefield)
             .collect()
@@ -2797,7 +2834,7 @@ impl<'a> Scope<'a> {
                 .chars
                 .colors
                 .is_subset_of(crate::commanders::dk25_identity(state, self.controller)),
-            Pred::Token => seen.kind == ObjectKind::Token,
+            Pred::Token => seen.is_token(),
             Pred::Commander => state.is_commander(reference.id),
             Pred::Spell => seen.zone == Zone::Stack && seen.kind != ObjectKind::Ability,
             Pred::R702185Warped => crate::r702185_warped::r702185_warped(state, reference),
@@ -2931,10 +2968,13 @@ impl<'a> Scope<'a> {
                     || state.damaged_by_departed(reference, *source)
                     || state.clread24_damaged_before_it_died(reference, *source)
             }),
-            Pred::SameCard(named) => self
-                .objects(named)?
-                .iter()
-                .any(|card| card.id == reference.id),
+            Pred::SameCard(named) => self.objects(named)?.into_iter().any(|card| {
+                card.id == reference.id
+                    || self
+                        .apart_of(card)
+                        .iter()
+                        .any(|part| part.id() == reference.id)
+            }),
             Pred::Targeting(inner) => self.targets_match(inner, reference, seen)?,
             Pred::R6104TargetsOnly(inner) => self.r6104_targets_only(inner, reference, seen)?,
             Pred::CardIs(inner) => self.cle3_card_is(inner, reference)?,
@@ -2975,8 +3015,7 @@ impl<'a> Scope<'a> {
                 op.holds(i64::from(seen.counters.of(kind)), i64::from(*to))
             }
             Pred::Named(name) => {
-                seen.printed()
-                    .is_some_and(|c| seen.chars.name_for(&c.name) == *name)
+                seen.bears(name)
                     || self.r4703_counts_as_named(name, seen)
                     || (seen.chars.r2013_names.all()
                         && crate::r2013_names::r2013_creature_name(self.state, name))
@@ -4004,22 +4043,10 @@ impl<'a> Scope<'a> {
             | Chosen::R6700PlaneswalkerType(subtype) => has_subtype(subtype),
             Chosen::LandTypes(types) => types.iter().any(has_subtype),
             Chosen::CardType(kind) => seen.chars.types.contains(*kind),
-            Chosen::Name(name) => seen
-                .printed()
-                .is_some_and(|c| seen.chars.name_for(&c.name) == *name),
-            Chosen::R111PlayerAndName(_, name) => seen
-                .printed()
-                .is_some_and(|c| seen.chars.name_for(&c.name) == *name),
-            Chosen::R111Names(names) => seen
-                .printed()
-                .is_some_and(|c| names.contains(&seen.chars.name_for(&c.name))),
+            Chosen::Name(name) | Chosen::R111PlayerAndName(_, name) => seen.bears(name),
+            Chosen::R111Names(names) => names.iter().any(|name| seen.bears(name)),
             // A name and a type chosen together: an object of either has what was chosen.
-            Chosen::R121NameAndType(name, subtype) => {
-                has_subtype(subtype)
-                    || seen
-                        .printed()
-                        .is_some_and(|c| seen.chars.name_for(&c.name) == *name)
-            }
+            Chosen::R121NameAndType(name, subtype) => has_subtype(subtype) || seen.bears(name),
             Chosen::Player(_)
             | Chosen::Players(_)
             | Chosen::Chapter(_)
@@ -4204,8 +4231,9 @@ impl<'a> Scope<'a> {
     }
 
     /// The controller's devotion to the colors (CR 700.5): the mana symbols of at least one of them among the mana costs of
-    /// the permanents they control, a symbol of two of the colors counted once. A permanent has the copiable mana cost
-    /// of its card, a copy's that of what it copies, and a face-down one has none (CR 707.2, 708.2).
+    /// the permanents they control, a symbol of two of the colors counted once, and what those permanents add to it. A
+    /// permanent has the copiable mana cost of its card, a copy's that of what it copies, and a face-down one has none (CR
+    /// 707.2, 708.2). It is counted before abilities are lost (CR 700.5a), so the layers read it and no rule in force.
     fn devotion(&self, colors: &[Color]) -> Result<i64, ResolveError> {
         let mine = Selector(vec![
             Pred::In(ZoneKind::Battlefield),
@@ -4217,19 +4245,30 @@ impl<'a> Scope<'a> {
             if self.state.mp6_judged == Some(object.id) {
                 continue;
             }
-            let cost = self.seen(object).and_then(|seen| seen.mana_cost());
-            let symbols = cost.map_or(&[][..], ManaCost::symbols);
+            let Some(seen) = self.seen(object) else {
+                continue;
+            };
+            let symbols = seen.mana_cost().map_or(&[][..], ManaCost::symbols);
             let counted = symbols
                 .iter()
                 .filter(|symbol| colors.iter().any(|color| symbol.colors().contains(*color)))
                 .count();
-            total += i64::try_from(counted).unwrap_or(i64::MAX);
+            let added: u32 = seen
+                .card
+                .iter()
+                .filter(|object| object.face_down().is_none())
+                .flat_map(|object| crate::ability_reader::printed(object))
+                .filter_map(|(_, rules)| match &**rules {
+                    Ability::Rule {
+                        rule: GameRule::DevotionIncreased { who: Ref::You, by },
+                        ..
+                    } => Some(*by),
+                    _ => None,
+                })
+                .sum();
+            total += i64::try_from(counted).unwrap_or(i64::MAX) + i64::from(added);
         }
-        Ok(total
-            + i64::from(crate::w17b_statics::r377_devotion_bonus(
-                self.state,
-                self.controller,
-            )))
+        Ok(total)
     }
 
     /// The mana symbols of `color` in the mana costs of the objects `of` names (chroma): a hybrid symbol counts once.
