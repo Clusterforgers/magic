@@ -1,6 +1,9 @@
 //! Attacks at permanents: which opposing planeswalkers, and which battles of the seat's own side, are worth creatures
 //! that would else hit a player, and the fewest creatures that take one out.
 
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
@@ -18,8 +21,12 @@ use super::threat;
 const LIFE_SHARE: f64 = 0.5;
 /// What defeating a battle is worth beside its mana value: its other face is cast for nothing.
 const DEFEATED: f64 = 3.0;
-/// The share of its worth a planeswalker keeps when its next use is its last.
-const LAST_USE: f64 = 0.3;
+/// The uses of a planeswalker's ability that count, a turn each.
+const USES: f64 = 3.0;
+/// The least a use of an ability counts for: one that reads as nothing still does something.
+const LEAST_USE: f64 = 1.0;
+/// The most a planeswalker counts for: no reading of a card is sure enough for more.
+const MOST: f64 = 20.0;
 /// The permanents an attack is planned at, the most valuable first.
 const PRIZES: usize = 2;
 
@@ -48,24 +55,44 @@ fn hits(body: &Body) -> i32 {
     body.power().max(0) * if body.keys.double_strike { 2 } else { 1 }
 }
 
-/// Whether the planeswalker `body` with `left` loyalty is gone with its next use: no ability of it adds loyalty or
-/// costs none, and the cheapest takes the last.
-fn last_use(seen: &Seen<'_>, body: &Body, left: i32) -> bool {
-    let changes = seen.card(body.id).map_or_default(|card| {
-        let costs = card.rules.iter().filter_map(|rule| match rule.as_ref() {
-            Ability::Loyalty { cost, .. } => Some(cost.change().unwrap_or(-1)),
-            _ => None,
-        });
-        costs.collect::<Vec<i32>>()
-    });
-    changes
+/// What the planeswalker `card` with `left` loyalty still does for its controller: the best of its abilities over the
+/// next [`USES`] turns, one that takes loyalty as often as that lasts.
+pub fn uses_worth(card: &CardDefinition, left: i32) -> f64 {
+    let worth = |rule: &Arc<Ability>| {
+        let Ability::Loyalty { cost, .. } = rule.as_ref() else {
+            return 0.0;
+        };
+        let change = cost.change().unwrap_or(-1);
+        let times = if change < 0 {
+            f64::from(left / -change).min(USES)
+        } else {
+            USES
+        };
+        times * super::aim::use_worth(rule).max(LEAST_USE)
+    };
+    let best = card.rules.iter().map(worth).fold(0.0, f64::max);
+    best.min(MOST)
+}
+
+/// The part of what the opponents' `body` is worth that taking it out brings the seat: all of a battle, which its side
+/// casts, and of a planeswalker its share among the opposing sides, since each other side gains as much and the seat's
+/// creatures alone pay.
+fn share(seen: &Seen<'_>, body: &Body) -> f64 {
+    if body.chars.types.contains(CardType::Battle) {
+        return 1.0;
+    }
+    let mut teams: Vec<_> = seen
+        .opponents()
         .into_iter()
-        .max()
-        .is_some_and(|best| best < 0 && left + best <= 0)
+        .map(|player| seen.team_of(player))
+        .collect();
+    teams.sort_unstable();
+    teams.dedup();
+    1.0 / f64::from(u32::try_from(teams.len().max(1)).unwrap_or(u32::MAX))
 }
 
 /// What the attacked permanent `body` is worth to the side that wants it gone, with the damage that takes it out.
-fn stake(seen: &Seen<'_>, body: &Body, field: &[Body]) -> (f64, i32) {
+fn stake(seen: &Seen<'_>, body: &Body) -> (f64, i32) {
     let counters = |kind: &CounterKind| {
         seen.state()
             .object(body.id)
@@ -77,22 +104,25 @@ fn stake(seen: &Seen<'_>, body: &Body, field: &[Body]) -> (f64, i32) {
         return (DEFEATED + 0.6 * f64::from(body.mana_value), left);
     }
     let left = i32::try_from(body.loyalty).unwrap_or(i32::MAX);
-    let worth = threat::object_threat(seen, body, field);
-    let share = if last_use(seen, body, left) {
-        LAST_USE
-    } else {
-        1.0
-    };
-    (share * worth, left)
+    let worth = seen
+        .card(body.id)
+        .map_or(0.0, |card| uses_worth(card, left));
+    (worth, left)
 }
 
-/// What an attacked permanent loses its holder's side when it takes `damage`: all it is worth once it is gone, else a
-/// share for each point.
-pub fn damage_cost(seen: &Seen<'_>, field: &[Body], id: ObjectId, damage: u32, gone: bool) -> f64 {
+/// What it brings the seat that an attacked permanent takes `damage`, below 0 when its own side holds it: all it is
+/// worth once it is gone, else a part for each point.
+pub fn damage_gain(seen: &Seen<'_>, field: &[Body], id: ObjectId, damage: u32, gone: bool) -> f64 {
     let Some(body) = field.iter().find(|body| body.id == id) else {
         return 0.0;
     };
-    let (worth, left) = stake(seen, body, field);
+    let (worth, left) = stake(seen, body);
+    let holder = defending_player(seen.state(), AttackTarget::Planeswalker(id));
+    let worth = if holder.is_some_and(|holder| seen.is_teammate(holder)) {
+        -worth
+    } else {
+        share(seen, body) * worth
+    };
     if gone {
         worth
     } else {
@@ -110,12 +140,12 @@ pub fn prize(seen: &Seen<'_>, field: &[Body], id: ObjectId) -> Option<Prize> {
     if seen.is_teammate(holder) || (battle && !seen.is_teammate(body.controller)) {
         return None;
     }
-    let (worth, left) = stake(seen, body, field);
+    let (worth, left) = stake(seen, body);
     (left > 0).then_some(Prize {
         id,
         holder,
         left,
-        worth,
+        worth: share(seen, body) * worth,
     })
 }
 
@@ -252,7 +282,7 @@ pub fn turned(
             let joins = next.len() > attack.len();
             (prize.worth > spared(seen, field, &attack, &group)
                 && options.accepts(&next)
-                && (!joins || kept(&next)))
+                && (!joins || (follows(Rule::Joins) && kept(&next))))
             .then_some(next)
         });
         if let Some(next) = better {

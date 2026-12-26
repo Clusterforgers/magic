@@ -182,6 +182,10 @@ pub enum Rule {
     Rounds = 52,
     /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
     Walkers = 70,
+    /// A block counts what the planeswalker under attack is worth.
+    Guards = 72,
+    /// A creature kept home joins an attack at a planeswalker.
+    Joins = 73,
 }
 }
 
