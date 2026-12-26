@@ -84,13 +84,21 @@ function LiveText({
     </p>
   )
 }
-/** Follows whether `ref`'s text is cut by its clamp, as the band and the words change. */
-function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): boolean {
+/**
+ * Follows whether `ref`'s text is cut by its clamp, as the band and the words change. Words that were cut once are
+ * `long` until other words come: a phone's bar draws them smaller on one line more (`promptBand.css`).
+ */
+function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): { clamped: boolean; long: boolean } {
   const [clamped, setClamped] = useState(false)
+  const [longWords, setLongWords] = useState<string | null>(null)
   useLayoutEffect(() => {
     const box = ref.current
     if (box === null || open) return undefined
-    const check = (): void => setClamped(isClamped(box))
+    const check = (): void => {
+      const cut = isClamped(box)
+      setClamped(cut)
+      setLongWords((was) => (cut || was === box.textContent ? box.textContent : null))
+    }
     check()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null
     observer?.observe(box)
@@ -101,7 +109,7 @@ function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): boolean 
       words?.disconnect()
     }
   }, [ref, open])
-  return clamped
+  return { clamped, long: longWords !== null }
 }
 
 /**
@@ -126,11 +134,12 @@ function Sentence({
 }) {
   const [open, setOpen] = useState(false)
   const words = useRef<HTMLParagraphElement>(null)
-  const clamped = useClamped(words, open)
+  const { clamped, long } = useClamped(words, open)
   const id = useId()
   return (
     <div
       data-slot="prompt-sentence"
+      data-long={long || undefined}
       data-open={open || undefined}
       data-quiet={quiet || undefined}
       className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only')}

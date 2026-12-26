@@ -187,10 +187,16 @@ describe('a run of triggers', () => {
     expect(detail.querySelector('[data-slot="detail-kicker"]')).toHaveTextContent(
       'Brago, King Eternal · trigger 2 of 3',
     )
-    const rows = [...detail.querySelectorAll<HTMLElement>('[data-slot="run"] > li')]
+    expect(detail.querySelector('[data-slot="ask-entry"]')).toHaveTextContent(
+      /Asking · 2 of 3.*Suture Priest/,
+    )
+    // The question comes right under the asking card, before the rest of the run.
+    const run = must(detail.querySelector('[data-slot="run"]'))
+    const panel = must(detail.querySelector('[data-slot="decision-panel"]'))
+    expect(panel.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const rows = [...run.querySelectorAll<HTMLElement>(':scope > li')]
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/✓.*Soul's Attendant.*Done/),
-      expect.stringMatching(/Asking · 2 of 3.*Suture Priest/),
       expect.stringMatching(/3.*Mentor of the Meek.*Next · You may pay \{1\}\. If you do, draw a card\./),
     ])
     expect(rows[0]).toHaveAttribute('data-done')

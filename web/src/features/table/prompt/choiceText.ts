@@ -115,6 +115,8 @@ export const numberWord = (n: number): string => WORDS[n] ?? String(n)
 
 /** How many modes are asked for: "one mode", "two modes", "up to two modes", "1 to 3 modes". */
 export function modeBounds(min: number, max: number, offered = Infinity): string {
+  // One is asked as the card does, "choose one".
+  if (min === 1 && max === 1) return 'one'
   const modes = (n: number): string => `${numberWord(n)} ${n === 1 ? 'mode' : 'modes'}`
   if (min === max) return modes(max)
   if (min === 0) return `up to ${modes(max)}`

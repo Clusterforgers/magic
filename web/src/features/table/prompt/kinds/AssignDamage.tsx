@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
-import { joinWords } from '../../eventText'
 import { useSeatNamer } from '../../names'
 import {
   clampedAmount,
@@ -229,7 +228,6 @@ export const AssignDamagePrompt: PromptComponent<'AssignDamage'> = ({ options })
     power,
     { name: attackerName, blocking, banding: blocking || theirs },
     labels,
-    joinWords(labels),
     defender,
   )
 

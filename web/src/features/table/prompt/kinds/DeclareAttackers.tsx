@@ -505,7 +505,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
                   names,
                 )}.${several && heldTarget !== undefined ? ` Choose what ${held.length > 1 ? `these ${held.length} attack` : `${heldCreature?.name ?? 'it'} attacks`}.` : ''}`
               : several && aim !== undefined
-                ? `Choose a creature, then what it attacks (${names.short(aim)} until then).`
+                ? `Press creatures to attack ${names.short(aim)}. Press a player to switch.`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
   const [groupCreature] = useObjects(group.slice(0, 1))
   // One of the two "Attack with all" is drawn at a time: the main button, or the helper beside a choice begun.

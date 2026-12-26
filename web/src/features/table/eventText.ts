@@ -1137,13 +1137,20 @@ function focusShiftReason(
 }
 
 // One clause per target, in the order the targets first appear: "Bo with A and B; Cy with C".
+/** Names with equal ones counted, in the order they first came: "Goblin ×15 and Krenko". */
+function countedNames(names: readonly string[]): string {
+  const counts = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return joinWords([...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name)))
+}
+
 function attackClauses(attackers: readonly [ObjectId, AttackTarget][], n: EventNames): string {
   const byTarget = new Map<string, string[]>()
   for (const [id, target] of attackers) {
     const key = attackTarget(target, n)
     byTarget.set(key, [...(byTarget.get(key) ?? []), n.card(id)])
   }
-  return [...byTarget].map(([target, names]) => `${target} with ${joinWords(names)}`).join('; ')
+  return [...byTarget].map(([target, names]) => `${target} with ${countedNames(names)}`).join('; ')
 }
 
 function describePublic(event: Event, n: EventNames, context?: EventContext): LogLine {

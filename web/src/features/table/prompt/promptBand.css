@@ -93,6 +93,11 @@
   &[data-home='bar'] > [data-slot='prompt-meter'] {
     grid-area: reading;
   }
+  /* For how many equal triggers the answer stands: on the reading's line, which has room for both, at the right. */
+  &[data-home='bar'] > [data-slot='same-answer'] {
+    grid-area: reading;
+    justify-self: end;
+  }
   &[data-home='dock'] > [data-slot='response-clock'],
   &[data-home='bar'] > [data-slot='response-clock'] {
     grid-area: clock;
@@ -430,6 +435,14 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+}
+
+/* Words too long for two lines of a phone's bar take three smaller ones in nearly the same room. */
+.decision-home[data-home='bar'] [data-slot='prompt-sentence'][data-long] .prompt-sentence-clamp {
+  font-size: 0.8125rem;
+  line-height: 0.9375rem;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 /*

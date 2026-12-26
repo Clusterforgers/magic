@@ -117,6 +117,8 @@ const PAY = 'button Confirm*'
 /** The next Goblin token of yours that is not in the attack. */
 const HOME = 'css [data-seat-area="0"] button[aria-label^="Goblin,"][aria-pressed="false"]'
 /** The next Centaur Courser of yours that blocks nothing. */
+const BLOCKER_PILE = 'css [data-seat-area="0"] button[aria-label*="Centaur Courser"][aria-pressed="false"]'
+const ATTACKER_PILE = 'css [data-seat-area="1"] button[data-pile][aria-label*="× Goblin, "]'
 const BLOCKER = 'css [data-seat-area="0"] button[aria-label^="Centaur Courser"][aria-pressed="false"]'
 const mine = (answers) => last(answers, 'DeclareAttackers') ?? []
 const at = (attackers, player) => attackers.filter(([, target]) => target.Player === player).length
@@ -286,15 +288,7 @@ export const LATE = [
       {
         name: 'one of a pile',
         since: PILES,
-        steps: [
-          'card 4 × Centaur Courser',
-          'card 15 × Goblin',
-          'card 3 × Centaur Courser',
-          'card 14 × Goblin',
-          'card 2 × Centaur Courser',
-          'card 13 × Goblin',
-          'button Confirm*',
-        ],
+        steps: [...Array(3).fill([BLOCKER_PILE, ATTACKER_PILE]).flat(), 'button Confirm*'],
       },
     ],
     fewest: { clicks: 7, questions: 1 },

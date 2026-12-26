@@ -40,7 +40,7 @@ export function SameAnswer() {
           aria-checked={same.all === all}
           tabIndex={same.all === all ? 0 : -1}
           className={cn(
-            'h-7 rounded-sm px-2.5 text-xs font-medium whitespace-nowrap tabular-nums outline-offset-2 outline-primary focus-visible:outline-2 pointer-coarse:h-11',
+            'relative h-7 rounded-sm px-2.5 text-xs font-medium whitespace-nowrap tabular-nums outline-offset-2 outline-primary focus-visible:outline-2 pointer-coarse:h-8 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.5',
             same.all === all
               ? 'bg-primary/20 text-foreground ring-1 ring-primary'
               : 'text-muted-foreground hover:text-foreground',

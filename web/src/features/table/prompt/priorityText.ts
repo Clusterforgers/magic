@@ -34,7 +34,7 @@ export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names
 }
 
 /**
- * What the player may do in a sentence short enough for the narrow dock ("Play a land or cast a spell, or pass."), led
+ * What the player may do in a sentence short enough for the narrow dock ("Play a land or cast a spell, or go on."), led
  * over a non-empty stack by the spell they respond to ("Responding to Bo's Giant Growth: cast a spell, or let it
  * resolve."). Tapping for mana is named only where it is all there is to do: a spell or an ability says it. `byHand` (the card the seat is
  * held at its by-hand window for, `PlayState.byHand`) says what is left to do by hand instead.
@@ -65,10 +65,10 @@ export function priorityText(
   const can =
     acts.length === 0 && options.mana_abilities.length > 0 && !options.can_pass ? ['tap for mana'] : acts
   // The primary button beside the sentence names what passing does ("Resolve Lightning Bolt").
-  const pass = top === null ? 'pass' : 'let it resolve'
+  const pass = top === null ? 'go on' : 'let it resolve'
   if (can.length === 0) {
     return options.can_pass
-      ? say(top === null ? 'nothing to play; pass to go on.' : `nothing to play; ${pass}.`)
+      ? say(top === null ? 'nothing to play; go on.' : `nothing to play; ${pass}.`)
       : say('no legal move.')
   }
   return options.can_pass ? say(`${orList(can)}, or ${pass}.`) : say(`${orList(can)}.`)

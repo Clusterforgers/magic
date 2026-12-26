@@ -260,16 +260,12 @@ describe('the first split', () => {
 describe('the words', () => {
   it('say whose damage is divided and among whom', () => {
     const { text } = renderAssign(options(5, [b1, b2]))
-    expect(text()).toBe(
-      `Divide the 5 combat damage of ${attacker.name} among its blockers: ${nameOf(b1)} and ${nameOf(b2)}.`,
-    )
+    expect(text()).toBe(`Divide the 5 combat damage of ${attacker.name} among its blockers.`)
   })
 
   it('list three blockers with commas', () => {
     const { text } = renderAssign(options(5, [b1, b2, b3]))
-    expect(text()).toBe(
-      `Divide the 5 combat damage of ${attacker.name} among its blockers: ${nameOf(b1)}, ${nameOf(b2)} and ${nameOf(b3)}.`,
-    )
+    expect(text()).toBe(`Divide the 5 combat damage of ${attacker.name} among its blockers.`)
   })
 
   it('say "to its blocker" for one', () => {

@@ -276,7 +276,7 @@ describe('the words', () => {
 
   it('says what may be done when the stack is empty', () => {
     const { container } = renderPriority(options({ playable_lands: [play1] }), { emptyStack: true })
-    expect(text(container)).toBe('Play a land, or pass.')
+    expect(text(container)).toBe('Play a land, or go on.')
   })
 
   it('is one polite live region under the name of the decision', () => {
