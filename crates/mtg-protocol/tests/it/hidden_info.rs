@@ -280,9 +280,12 @@ pub(crate) fn leaks(value: &Value, hidden: &BTreeMap<ObjectId, String>) -> Vec<S
                         && (map.contains_key("timestamp") || map.contains_key("turn")));
                 // Control given by hand names the seat that gains it, a player id.
                 let gives_to_seat = key == "GiveControl";
+                // An option that cannot be chosen stands with its place among the options (`BarredOption.at`).
+                let barred_option = ["at", "option", "why"].iter().all(|k| map.contains_key(*k));
                 map.iter()
                     .filter(|(k, _)| !(names_an_effect && *k == "id"))
                     .filter(|(k, _)| !(gives_to_seat && *k == "to"))
+                    .filter(|(k, _)| !(barred_option && *k == "at"))
                     .for_each(|(k, v)| walk(v, k, hidden, out));
             }
             Value::Null | Value::Bool(_) => {}
