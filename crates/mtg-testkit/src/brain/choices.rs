@@ -566,22 +566,26 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         DecisionKind::ChooseMode(options)
             if follows(Rule::Looks) && options.cheapest.is_empty() && !options.repeat =>
         {
-            let fit = questions::fitting(&seen, options);
-            let mut fitting = options.clone();
-            fitting.modes.retain(|mode| fit.contains(&mode.index));
-            fitting.max = fitting
-                .max
-                .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
-            let narrowed = Decision {
-                player: decision.player,
-                kind: DecisionKind::ChooseMode(fitting),
-            };
-            random.choose_in(&narrowed, engine.state())
+            random.choose_in(&fitting_modes(&seen, options), engine.state())
         }
         DecisionKind::OrderCards(options) if follows(Rule::Orders) => {
             questions::ordered(&seen, options)
         }
         _ => random.choose_in(decision, engine.state()),
+    }
+}
+
+/// The question for modes with only those that fit the seat ([`questions::fitting`]).
+fn fitting_modes(seen: &Seen<'_>, options: &ModeOptions) -> Decision {
+    let fit = questions::fitting(seen, options);
+    let mut fitting = options.clone();
+    fitting.modes.retain(|mode| fit.contains(&mode.index));
+    fitting.max = fitting
+        .max
+        .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
+    Decision {
+        player: seen.seat(),
+        kind: DecisionKind::ChooseMode(fitting),
     }
 }
 

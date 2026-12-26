@@ -4,6 +4,7 @@ import type { HostBy } from "./HostBy";
 import type { ManaCost } from "./ManaCost";
 import type { ManaType } from "./ManaType";
 import type { ObjectId } from "./ObjectId";
+import type { ShortMana } from "./ShortMana";
 import type { TargetZone } from "./TargetZone";
 
 /**
@@ -31,6 +32,11 @@ at_hand: number,
  * The kinds of mana the cost asks that nothing at hand makes.
  */
 missing?: Array<ManaType>, 
+/**
+ * The kinds of mana the cost asks more of than can be made, with how much of each can, where that is less than
+ * `at_hand`.
+ */
+short?: Array<ShortMana>, 
 /**
  * The commander tax the cost includes (CR 903.8), for a commander cast from the command zone.
  */

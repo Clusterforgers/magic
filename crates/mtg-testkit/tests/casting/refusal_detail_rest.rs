@@ -133,6 +133,7 @@ fn a_loyalty_ability_short_of_its_added_mana_names_it(
         cost: cost(2, &[]),
         at_hand: 1,
         missing: Vec::new(),
+        short: Vec::new(),
         tax: 0,
     };
     assert_eq!(

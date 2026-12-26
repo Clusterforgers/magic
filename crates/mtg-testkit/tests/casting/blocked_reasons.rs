@@ -175,6 +175,7 @@ fn a_commander_short_of_mana_shows_the_tax_in_its_cost(#[values(2, 3, 4)] player
                 cost: cost(3, &[Color::Red]),
                 at_hand: 1,
                 missing: Vec::new(),
+                short: Vec::new(),
                 tax: 2,
             })
         ))
@@ -183,7 +184,7 @@ fn a_commander_short_of_mana_shows_the_tax_in_its_cost(#[values(2, 3, 4)] player
 
 #[rstest]
 #[case::flashback_in_upkeep(Step::Upkeep, 2, Unplayable::Timing, Some(Why::SorcerySpeed))]
-#[case::flashback_short_of_mana(Step::Main1, 1, Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Blue]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
+#[case::flashback_short_of_mana(Step::Main1, 1, Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Blue]), at_hand: 1, missing: Vec::new(), short: Vec::new(), tax: 0 }))]
 fn a_graveyard_card_with_flashback_says_why_and_a_spent_spell_says_nothing(
     #[values(2, 3, 4)] players: usize,
     #[case] step: Step,

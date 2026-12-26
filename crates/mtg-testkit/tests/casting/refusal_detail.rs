@@ -222,7 +222,7 @@ fn an_ability_of_another_zone_says_why_and_a_refusal_carries_it(
     #[values(ZoneKind::Graveyard, ZoneKind::Exile, ZoneKind::Command)] zone: ZoneKind,
     #[values(
         (Step::Upkeep, 2, Unplayable::Timing, Some(Why::SorcerySpeed)),
-        (Step::Main1, 1, Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[]), at_hand: 1, missing: Vec::new(), tax: 0 })),
+        (Step::Main1, 1, Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[]), at_hand: 1, missing: Vec::new(), short: Vec::new(), tax: 0 })),
         (Step::Main1, 2, Unplayable::Timing, None)
     )]
     case: (Step, usize, Unplayable, Option<Why>),
@@ -271,8 +271,8 @@ fn graveyard_keywords_say_why(
     #[values(2, 3, 4)] players: usize,
     #[values(
         ("Sacred Cat", Step::Upkeep, 1, plains as fn() -> Arc<CardDefinition>, Unplayable::Timing, Some(Why::SorcerySpeed)),
-        ("Dregscape Zombie", Step::Main1, 0, swamp as fn() -> Arc<CardDefinition>, Unplayable::Mana, Some(Why::Mana { cost: cost(0, &[Color::Black]), at_hand: 0, missing: vec![ManaType::Black], tax: 0 })),
-        ("Deadbridge Goliath", Step::Main1, 2, forest as fn() -> Arc<CardDefinition>, Unplayable::Mana, Some(Why::Mana { cost: cost(4, &[Color::Green, Color::Green]), at_hand: 2, missing: Vec::new(), tax: 0 }))
+        ("Dregscape Zombie", Step::Main1, 0, swamp as fn() -> Arc<CardDefinition>, Unplayable::Mana, Some(Why::Mana { cost: cost(0, &[Color::Black]), at_hand: 0, missing: vec![ManaType::Black], short: Vec::new(), tax: 0 })),
+        ("Deadbridge Goliath", Step::Main1, 2, forest as fn() -> Arc<CardDefinition>, Unplayable::Mana, Some(Why::Mana { cost: cost(4, &[Color::Green, Color::Green]), at_hand: 2, missing: Vec::new(), short: Vec::new(), tax: 0 }))
     )]
     case: KeywordCase,
 ) {
@@ -366,6 +366,7 @@ fn a_cast_taken_back_for_its_mana_names_the_total(
         cost: total,
         at_hand: u32::try_from(count).unwrap(),
         missing: Vec::new(),
+        short: Vec::new(),
         tax: 0,
     };
     assert!(

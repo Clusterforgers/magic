@@ -475,6 +475,7 @@ export type { ServerMessage } from "./ServerMessage";
 export type { SetMatchOutcome } from "./SetMatchOutcome";
 export type { SharedAmount } from "./SharedAmount";
 export type { ShopItem } from "./ShopItem";
+export type { ShortMana } from "./ShortMana";
 export type { SkipFirstDraw } from "./SkipFirstDraw";
 export type { Snapshot } from "./Snapshot";
 export type { Span } from "./Span";

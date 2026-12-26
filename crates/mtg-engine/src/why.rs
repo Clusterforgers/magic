@@ -9,7 +9,7 @@ use mtg_cards::value::{Amount, CastWay, Cmp, Condition};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 
-use crate::decision::{HostBy, Why};
+use crate::decision::{HostBy, ShortMana, Why};
 use crate::mana::{ManaOption, ManaPool};
 use crate::object::{GameObject, ObjectRef};
 use crate::state::GameState;
@@ -97,25 +97,39 @@ pub(crate) fn split_second(state: &GameState) -> Option<Why> {
 }
 
 /// `cost` against the mana at hand: the pool and one use of each source, and the kinds of mana the cost asks for by a
-/// symbol of one kind that neither the pool nor any source makes; `tax` is the commander tax `cost` includes.
+/// symbol of one kind that neither the pool nor any source makes, or makes too little of; `tax` is the commander tax
+/// `cost` includes.
 pub(crate) fn mana(cost: ManaCost, pool: &ManaPool, sources: &[ManaOption], tax: u32) -> Why {
     let at_hand = at_hand(pool, sources, None);
-    let mut missing: Vec<ManaType> = Vec::new();
+    let mut asked: Vec<(ManaType, u32)> = Vec::new();
     for symbol in cost.symbols() {
         let kind = match symbol {
             ManaSymbol::Colored(color) => ManaType::from(*color),
             ManaSymbol::Colorless => ManaType::Colorless,
             _ => continue,
         };
-        let made = pool.get(kind) > 0 || sources.iter().any(|option| option.amount_of(kind) > 0);
-        if !made && !missing.contains(&kind) {
-            missing.push(kind);
+        match asked.iter_mut().find(|(asked, _)| *asked == kind) {
+            Some((_, times)) => *times += 1,
+            None => asked.push((kind, 1)),
+        }
+    }
+    let mut missing: Vec<ManaType> = Vec::new();
+    let mut short: Vec<ShortMana> = Vec::new();
+    for (kind, times) in asked {
+        match self::at_hand(pool, sources, Some(kind)) {
+            0 => missing.push(kind),
+            made if made < times && made < at_hand => short.push(ShortMana {
+                kind,
+                at_hand: made,
+            }),
+            _ => {}
         }
     }
     Why::Mana {
         cost,
         at_hand,
         missing,
+        short,
         tax,
     }
 }
