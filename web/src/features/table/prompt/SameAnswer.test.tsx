@@ -38,18 +38,21 @@ describe('a question of equal triggers', () => {
     expect(answer.mock.calls).toEqual([[{ ChooseOption: 1 }, true]])
   })
 
-  it.each([yesNo, option])('is answered one by one when the player says so, until the group is done', async (kind) => {
-    const first = renderDecision(kind, { asking: asked(3) })
-    await first.user.click(each())
-    await first.user.keyboard('yn1')
-    expect(must(first.answer.mock.calls[0])).toHaveLength(1)
-    first.unmount()
-    const next = renderDecision(kind, { asking: asked(2) })
-    expect(each()).toHaveAttribute('aria-checked', 'true')
-    next.unmount()
-    renderDecision(kind, { asking: asked(2, 'Another rule.') })
-    expect(all(2)).toHaveAttribute('aria-checked', 'true')
-  })
+  it.each([yesNo, option])(
+    'is answered one by one when the player says so, until the group is done',
+    async (kind) => {
+      const first = renderDecision(kind, { asking: asked(3) })
+      await first.user.click(each())
+      await first.user.keyboard('yn1')
+      expect(must(first.answer.mock.calls[0])).toHaveLength(1)
+      first.unmount()
+      const next = renderDecision(kind, { asking: asked(2) })
+      expect(each()).toHaveAttribute('aria-checked', 'true')
+      next.unmount()
+      renderDecision(kind, { asking: asked(2, 'Another rule.') })
+      expect(all(2)).toHaveAttribute('aria-checked', 'true')
+    },
+  )
 
   it('takes a target for the one that asks until the player says all', async () => {
     const { user, answer, button } = renderDecision(target, { asking: asked(15) })

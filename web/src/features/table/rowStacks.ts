@@ -102,7 +102,11 @@ function stacksOfRows(rows: BattlefieldRows, objects: Objects, view: StateView):
       const role = combatRoleOf(view.combat, id)
       const attacks = role === 'attacking' ? attacked.get(id) : undefined
       const waits = waiting.has(id)
-      list.push(role === null && !waits ? object : { ...object, role, waits, ...(attacks === undefined ? {} : { attacks }) })
+      list.push(
+        role === null && !waits
+          ? object
+          : { ...object, role, waits, ...(attacks === undefined ? {} : { attacks }) },
+      )
     }
     return list
   }
@@ -304,7 +308,7 @@ function entriesOfRows(
   marked: ReadonlySet<ObjectId>,
   piles: Piles,
 ): Record<RowKind, RowEntry[]> {
-  const entries = (row: readonly StackIds[]): RowEntry[] => 
+  const entries = (row: readonly StackIds[]): RowEntry[] =>
     row.flatMap((stack) => entriesOf(stack, opened, marked, piles))
   return { creatures: entries(rows.creatures), other: entries(rows.other), lands: entries(rows.lands) }
 }

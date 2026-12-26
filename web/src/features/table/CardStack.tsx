@@ -69,9 +69,7 @@ export const CardStack = memo(function CardStack({
   const chosen = highlight === 'selected'
   const picks = chosen || highlight === 'legal'
   // A click opens the stack and pins nothing: it is an act, not a request to look.
-  const handlers = usePreviewHandlers(id, (from) =>
-    picks ? marks.select(id, from, members) : onOpen(id),
-  )
+  const handlers = usePreviewHandlers(id, (from) => (picks ? marks.select(id, from, members) : onOpen(id)))
   if (object === undefined) return null
   const words = [
     ...(picks && !(chosen && toggles) ? [MARK_WORDS[highlight]] : []),

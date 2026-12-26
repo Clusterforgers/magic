@@ -128,6 +128,20 @@ export function blockSummary(blockers: number, attackers: number): string {
   return `${countOf(blockers, 'blocker')} on ${countOf(attackers, 'attacker')}`
 }
 
+/** The most names of attackers without a blocker the prompt says; the rest is a number. */
+const UNBLOCKED_NAMES = 3
+
+/** The attackers nobody blocks yet, equal names counted: "Not blocked yet: Goblin ×12, Orc."; nothing when none is left. */
+export function unblockedText(names: readonly string[]): string {
+  if (names.length === 0) return ''
+  const counts = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  const said = [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name))
+  const rest = said.length - UNBLOCKED_NAMES
+  const list = rest > 1 ? [...said.slice(0, UNBLOCKED_NAMES), `${rest} more`] : said
+  return ` Not blocked yet: ${list.join(', ')}.`
+}
+
 /** The blockers of each attacker, in the order the pairs were made; a pair is a blocker and its attacker. */
 export function blockersByAttacker(
   pairs: Iterable<readonly [ObjectId, ObjectId]>,

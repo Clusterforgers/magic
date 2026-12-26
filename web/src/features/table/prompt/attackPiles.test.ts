@@ -16,7 +16,14 @@ const ids = (count: number): ObjectId[] => Array.from({ length: count }, (_, ind
 
 describe('piles', () => {
   it('stand by place in the attack', () => {
-    const piles = pilesOf([10, 11, 12, 13].map((id) => able(id)), [], new Map([[12, BO], [13, CY]]))
+    const piles = pilesOf(
+      [10, 11, 12, 13].map((id) => able(id)),
+      [],
+      new Map([
+        [12, BO],
+        [13, CY],
+      ]),
+    )
     expect(piles.get(10)).toBe(piles.get(11))
     expect(new Set(piles.values()).size).toBe(3)
   })
@@ -31,7 +38,7 @@ describe('piles', () => {
 
   it.each<[string, Partial<AttackerOption>]>([
     ['other players', { defenders: [BO] }],
-    ['a price in mana', { tax: [[BO, { symbols: [{ Generic: 2 }] }]] } as Partial<AttackerOption>],
+    ['a price in mana', { tax: [[BO, [{ Generic: 2 }]]] }],
     ['a price in life', { life: [[BO, 2]] }],
   ])('keep apart what attacks at %s', (_name, more) => {
     const piles = pilesOf([able(10), able(11, more)], [], new Map())
@@ -65,7 +72,14 @@ describe('sharing', () => {
   it('steps to every share there is', () => {
     const group = ids(15)
     const chosen = shared(group, ALL)
-    for (const [target, want] of [[BO, 6], [CY, 5], [DI, 4], [BO, 15], [CY, 3], [DI, 0]] as const) {
+    for (const [target, want] of [
+      [BO, 6],
+      [CY, 5],
+      [DI, 4],
+      [BO, 15],
+      [CY, 3],
+      [DI, 0],
+    ] as const) {
       while (countAt(group, chosen, target) < want) {
         const id = oneMore(group, chosen, target, ALL)
         if (id === undefined) throw new Error('nobody left')

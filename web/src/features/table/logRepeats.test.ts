@@ -26,7 +26,13 @@ describe('foldRepeats', () => {
   })
 
   it.each([3, 15])('says a resolution once for %i', (count) => {
-    const group = [passes, quiet('begins'), line('Bo loses 1 life'), line('You gain 1 life'), quiet('finishes')]
+    const group = [
+      passes,
+      quiet('begins'),
+      line('Bo loses 1 life'),
+      line('You gain 1 life'),
+      quiet('finishes'),
+    ]
     expect(texts([line('Before'), ...times(count, group), line('After')])).toEqual([
       'Before',
       'All pass',

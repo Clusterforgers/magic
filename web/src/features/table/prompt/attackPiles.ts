@@ -1,8 +1,8 @@
 /**
- * Equal creatures in an attack: which of them the table may draw as one pile while the attack is declared, and how a
- * group of them is shared among the players it may attack.
+ * Equal creatures in combat: which of them the table may draw as one pile while attackers or blockers are declared, and
+ * how a group of them is shared among the players it may attack.
  */
-import type { AttackerOption, AttackTarget, ObjectId } from '@/protocol/generated'
+import type { AttackerOption, AttackTarget, BlockerOption, ObjectId } from '@/protocol/generated'
 import { targetKey } from './combatText'
 
 /** The pile each creature stands in: the creatures of one stack with the same pile are drawn and pressed as one. */
@@ -14,9 +14,7 @@ export const NO_PILES: Piles = new Map()
 /** What sets a creature apart from its equals in the declaration; null when it is always chosen alone. */
 function kindOf(option: AttackerOption): string | null {
   const alone = option.exert === true || option.banding === true || (option.r114_enlist ?? []).length > 0
-  return alone
-    ? null
-    : JSON.stringify([option.defenders.map(targetKey), option.tax ?? [], option.life ?? []])
+  return alone ? null : JSON.stringify([option.defenders.map(targetKey), option.tax ?? [], option.life ?? []])
 }
 
 /**
@@ -37,6 +35,31 @@ export function pilesOf(
     const target = chosen.get(option.object)
     piles.set(option.object, `${target === undefined ? 'home' : targetKey(target)} ${kind}`)
   }
+  return piles
+}
+
+/** The blocks a declaration has so far, as its piles need them. */
+export interface BlocksSoFar {
+  /** The creatures that block, are blocked, are being asked about or carry a rule of their own: each stands alone. */
+  alone: ReadonlySet<ObjectId>
+  /** The attackers the blocker chosen now may block. */
+  choices: readonly ObjectId[]
+}
+
+/**
+ * The pile of each creature while blockers are declared: the free ones that may block the same attackers, and the
+ * attackers nobody blocks yet, by whether they can be chosen now.
+ */
+export function blockPilesOf(
+  blockers: readonly BlockerOption[],
+  attackers: readonly ObjectId[],
+  { alone, choices }: BlocksSoFar,
+): Piles {
+  const piles = new Map<ObjectId, string>()
+  for (const id of attackers)
+    piles.set(id, alone.has(id) ? `#${id}` : choices.includes(id) ? 'to block' : 'unblocked')
+  for (const { object, can_block } of blockers)
+    piles.set(object, alone.has(object) ? `#${object}` : `free ${can_block.join()}`)
   return piles
 }
 

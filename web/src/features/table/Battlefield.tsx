@@ -35,7 +35,6 @@ import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useEdgeFade } from './useEdgeFade'
 import { useLitBelow } from './useLitBelow'
-import { NO_PILES } from './prompt/attackPiles'
 import { useMarkedIds, usePiles } from './useMarkedIds'
 import { useStable } from './useStable'
 import { useContentBox, useStillOnResize } from './useZoneFit'
@@ -194,9 +193,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   const notch = useDockNotch(zone, own && facing === 'near', content)
   const permanents = useMemo(() => idsOfRows(stacks.plain), [stacks])
   const marked = useMarkedIds(permanents)
-  const allPiles = usePiles()
-  // Only your own creatures attack for you, so no other board fits again as the attack changes.
-  const piles = own ? allPiles : NO_PILES
+  const piles = usePiles()
   const [opened, setOpened] = useState<ReadonlySet<string>>(NONE)
   // An opponent's lands fold into its pod's lands chip, so its creatures and other permanents get the board's room; the
   // chip lays them out, and a prompt that marks one of them lays them out while it waits.

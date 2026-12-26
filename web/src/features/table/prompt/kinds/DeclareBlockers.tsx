@@ -12,8 +12,9 @@ import { usePublishPending } from '../../combat/pending'
 import { usePreviewRequest } from '../../combat/usePreviewRequest'
 import { useSeatNamer } from '../../names'
 import { NO_IDS } from '../../selectors'
-import { blockersByAttacker, blockersNeeded, blockSummary, uniqueNames } from '../combatText'
+import { blockersByAttacker, blockersNeeded, blockSummary, unblockedText, uniqueNames } from '../combatText'
 import { BarButton } from '../CombatBar'
+import { blockPilesOf } from '../attackPiles'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { useOwnCardIds } from '../ownCards'
@@ -315,7 +316,21 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     }
     if (choosing !== undefined && choices.includes(id)) pair(choosing, id)
   }
-  useCardMarks(marks, choose, { toggles: true })
+  const piles = useMemo(
+    () =>
+      blockPilesOf(options.blockers, attackersShown, {
+        alone: new Set([
+          ...blocked.keys(),
+          ...blockerLists.keys(),
+          ...required,
+          ...unserved,
+          ...(choosing === undefined ? [] : [choosing]),
+        ]),
+        choices,
+      }),
+    [options.blockers, attackersShown, blocked, blockerLists, required, unserved, choosing, choices],
+  )
+  useCardMarks(marks, choose, { toggles: true, piles })
   useCardNotes(notes)
 
   // Escape lets go of the blocker that was chosen.
@@ -361,7 +376,11 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
               ? `${attackerName(firstShort[0])} needs ${blockersNeeded(firstShort[1])}. Choose another creature to block it, or take its block back.`
               : pairs.size === 0
                 ? 'Choose a blocker, then the attacker it blocks.'
-                : `${blockSummary(blocked.size, blockerLists.size)}.`)
+                : `${blockSummary(blocked.size, blockerLists.size)}.${unblockedText(
+                    attackers
+                      .filter((id) => !blockerLists.has(id))
+                      .map((id) => byId.get(id)?.name ?? 'an attacker'),
+                  )}`)
 
   return (
     <PromptLayout
