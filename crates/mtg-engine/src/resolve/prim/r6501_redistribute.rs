@@ -75,6 +75,7 @@ fn question(cx: &Cx<'_>, player: PlayerId, offered: &[i64]) -> Decision {
         player: cx.controller(),
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options: offered
                 .iter()

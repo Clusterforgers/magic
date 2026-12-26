@@ -190,6 +190,7 @@ fn a_cost_increase_still_applies_to_a_free_cast(
         return Ok(());
     }
     driver.begin_cast("Deadly Rollick")?;
+    choose_way(&mut driver, "Cast without")?;
     let targets = named(&driver, "Grizzly Bears");
     driver.choose_targets(&targets)?;
     assert_eq!(driver.pay_options()?.cost, cost("{1}"));

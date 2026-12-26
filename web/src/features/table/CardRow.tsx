@@ -243,6 +243,7 @@ export function CardRow({
                 <CardStack
                   id={item}
                   count={entry.ids.length}
+                  members={entry.ids}
                   size={size}
                   fit={fit}
                   tabbable={tabbable}

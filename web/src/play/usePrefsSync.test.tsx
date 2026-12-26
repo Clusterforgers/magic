@@ -41,6 +41,7 @@ const none: UserPrefs = {
     skip_triggers: false,
     auto_pay: false,
     auto_pay_all: false,
+    show_payment: false,
   },
   auto_yields: [],
   hand_sort: DEFAULT_HAND_SORT,

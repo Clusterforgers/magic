@@ -43,6 +43,7 @@ pub(super) fn w2f_run(ctx: &Ctx<'_>, work: &mut Work<'_>, price: &Price) -> Opti
                 let name = ctx.state.object(object)?.card().name.clone();
                 return Some(
                     ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+                        barred: Vec::new(),
                         source: ctx.source,
                         options: kinds
                             .iter()

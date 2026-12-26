@@ -72,6 +72,7 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::CleMaker => "the permanent that made this token".to_owned(),
         Ref::Defending => "the defending player".to_owned(),
         Ref::Attacked => "the attacked player".to_owned(),
+        Ref::Ce6Attacking => "the player you're attacking".to_owned(),
         Ref::AttackedThisTurn => "each opponent you attacked this turn".to_owned(),
         Ref::R6601HighestRollers => "each player who had the highest result".to_owned(),
         Ref::MostLife => "the player with the most life".to_owned(),
@@ -85,6 +86,9 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::ModesChooser => "the player who chose the modes".to_owned(),
         Ref::Bound(name) => format!("\u{201c}{name}\u{201d}"),
         Ref::Paid => "what was paid".to_owned(),
+        Ref::Ce6GotCounters { .. } => {
+            "the objects that had counters put on them this way".to_owned()
+        }
         Ref::Convoked => "the creatures that convoked it".to_owned(),
         Ref::Affected => "the object it applies to".to_owned(),
         Ref::Candidate => "the object being judged".to_owned(),

@@ -32,7 +32,8 @@ const W6D_TYPES: [CardType; 9] = [
 
 /// The name of the object as it was seen: none while it lies face down (CR 708.2a).
 fn w6d_name(seen: &Seen<'_>) -> Option<String> {
-    seen.face_up().map(|card| seen.chars.name_for(&card.name))
+    seen.face_up()
+        .map(|card| seen.chars.name_for(&card.rules_name()))
 }
 
 impl Scope<'_> {

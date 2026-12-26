@@ -42,6 +42,8 @@ fn table(seats: usize, pins: u32, mana: usize, tapped_doll: bool) -> Scenario {
 #[rstest]
 #[case::two_seats_two_pins(2, 2, 4, true)]
 #[case::three_seats_three_pins_short(3, 3, 5, false)]
+#[case::two_seats_one_pin_without_mana(2, 1, 0, false)]
+#[case::three_seats_no_pin(3, 0, 0, true)]
 #[case::four_seats_one_pin(4, 1, 2, true)]
 fn the_ping_costs_twice_the_pins_and_asks_no_x(
     #[case] seats: usize,
@@ -51,12 +53,8 @@ fn the_ping_costs_twice_the_pins_and_asks_no_x(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, pins, mana, false))?;
     let abilities = driver.offered_abilities("Voodoo Doll")?;
-    assert!(abilities.contains(&PING), "{abilities:?}");
+    assert_eq!(abilities.contains(&PING), offered, "{abilities:?}");
     if !offered {
-        // Twice the pins can't be paid: the announcement backs out and nothing is paid (CR 601.2h, 602.2).
-        let _ = driver.begin_ability("Voodoo Doll", PING);
-        assert_eq!(driver.state().stack().len(), 0);
-        assert!(matches!(driver.decision()?.kind, DecisionKind::Priority(_)));
         return Ok(());
     }
     let before = driver.state().player(pid(seats - 1)).unwrap().life();

@@ -120,7 +120,7 @@ clauses {"R114TargetsOnlyOne":"$g"}
   that target only a single <g single>
 step {"AddMana":{"mana":{"Fixed":["$c"]},"times":{"Times":{"by":2,"of":"Triggering"}}}}
   add twice that much <c sym>
-event {"Did":{"action":"ActivatedAny","who":"Opponents","what":["$rest..",{"ControlledBy":"Opponents"}]}}
+event {"Did":{"action":"ActivatedAny","who":"Opponents","what":["$rest..",{"ControlledBy":"R115Causer"}]}}
   an opponent activates an ability of <rest one> they control
 cond {"Compare":{"left":{"Count":[{"Type":"Creature"},{"PairedWith":"This"},"$rest.."]},"op":"Ge","right":1}}
   it's paired with a creature <rest clause>
@@ -202,7 +202,7 @@ step {"DelayedTrigger":{"when":{"SpellCast":{"by":"You","what=[]":"$g"}},"this_t
   copy the next <g+=Spell single> you cast this turn when you cast it . you may choose new targets for the copy
 cond {"Compare":{"left":"Kicks","op":"Eq","right":2}}
   it was kicked twice
-clause {"BlockedThisTurnBy":"This"}
+clause {"Ce6BlockedThisCombatBy":"This"}
   it blocked this combat
 ability {"Replacement":{"when":{"Destroyed":{"what":[{"Is":"Attached"}]}},"by":{"Instead":[{"Sacrifice":{"filter":["This"]}},{"Continuous":{"affected":"Attached","mods":[{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}}]}}}
   if enchanted land would be destroyed , instead sacrifice ~ and that land gains <k kw> until end of turn
@@ -472,7 +472,7 @@ step [{"Draw":{"who":{"OpponentsOf":{"ControllerOf":"Triggering"}}}},{"GainLife"
   each of its controller 's opponents draws a card and gains <n n> life
 step {"May":{"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":"$n"}}]}}
   you may have ~ deal <n n> damage to that source 's controller
-cond {"Compare":{"left":{"Players":"Attacked"},"op":"Ge","right":"$n:num"}}
+cond {"Compare":{"left":{"Players":"Ce6Attacking"},"op":"Ge","right":"$n:num"}}
   you're attacking <n n> or more opponents
 step {"DealDamage":{"source":"This","to":{"Each":[{"Type":"Creature"},{"ControlledBy":{"ControllerOf":"Triggering"}},{"Not":{"Is":"Triggering"}}]},"amount":"Triggering"}}
   ~ deals that much damage to each other creature defending player controls
@@ -573,7 +573,7 @@ amount {"Total":{"of":[{"Type":"Creature"},{"ControlledBy":"You"},"RingBearer"],
   your ring-bearer 's <s stat>
 step {"LoseLife":{"who":"Triggering","amount":{"Times":{"by":"$n:num","of":"Triggering"}}}}
   that player loses <n n> life for each 1 life they gained
-step {"Draw":{"count":{"Bound":"$x~moved"}}}
+step {"Draw":{"count":{"Players":{"PlayersWhere":{"who":"Opponents","test":{"CountOf":{"subject":{"Bound":"$x"},"selector":[{"OwnedBy":"You"}],"op":"Ge","right":1}}}}}}}
   you draw a card for each opponent who drew a card this way
 clause {"ExiledWith":"This"}
   exiled with ~
@@ -979,7 +979,7 @@ step {"Move":{"what":{"Arrived":{"of":"This","zone":"Graveyard"}},"to":{"Library
   shuffle ~ into your library from your graveyard
 step [{"Search":{"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"count":{"min":0,"max":"Triggering"},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
   search your library for up to that many basic land cards , put them onto the battlefield tapped , then shuffle
-cond {"Any":[{"Initiative":"You"},{"Initiative":"Attacked"}]}
+cond {"Any":[{"Initiative":"You"},{"Initiative":"Ce6Attacking"}]}
   you or a player you're attacking has the initiative
 cond {"Compare":{"left":{"LowestLife":"Opponents"},"op":"Le","right":"$n:num"}}
   an opponent has <n fig> or less life
@@ -1059,7 +1059,7 @@ step {"Either":{"first":[{"Continuous":{"affected":"$t:target","mods":[{"RemoveK
   target <q kind> loses <a kw> or <b kw> until end of turn
 cond {"Compare":{"left":{"MostCommon":{"of":[{"Not":{"Type":"Land"}},{"Not":"Token"},{"ControlledBy":"You"}],"stat":"Name"}},"op":"Ge","right":"$n:num"}}
   you control <n n> or more nonland , nontoken permanents with the same name as one another
-step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}]}}
+step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}]}}
   double the toughness of each <q kind> you control until end of turn
 step [{"Choose":{"from":{"Each":[{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Graveyard"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]},{"AnyOf":[{"In":"Battlefield"},{"OwnedBy":"You"}]}]},"count":{"min":"Triggering","max":"Triggering"},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"}}}]
   for each 1 life you lost , exile a permanent you control or a card from your hand or graveyard
@@ -1849,7 +1849,7 @@ each {"CountOf":{"of":"$t:target","filter":[{"ControlledBy":"$p"}]}}
   one <p who> gained control of this way<t known>
 cond {"Matches":{"subject":{"Remembered":{"on":"This","slot":"imprinted"}},"selector":[{"Type":"$k"}]}}
   it's a <k kind> card
-step [{"DealDamage":{"to":"Opponents","amount":"$n:num"}},{"CreateEmblem":{"who":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"DamageDealtByTo":{"by":"This","to":"You"}},"op":"Gt","right":0}}}},"abilities":["$a"]}}]
+step [{"DealDamage":{"to":"Opponents","amount":"$n:num"}},{"CreateEmblem":{"who":{"PlayersWhere":{"who":"Opponents","test":{"Compare":{"left":{"Ce6DealtThisWayTo":"You"},"op":"Gt","right":0}}}},"abilities":["$a"]}}]
   ~ deals <n n> damage to each opponent . each player dealt damage this way gets an emblem with <a quote>
 step {"Move":{"what":"$x:bound","to":{"Battlefield":{"under":{"OwnerOf":"This"},"transformed":true}}}}
   return [her|him|it] to the battlefield transformed under [her|his|its] owner 's control<x known>
@@ -1971,7 +1971,7 @@ cond {"CountOf":{"subject":"$x:bound","selector":[{"AnyOf":["$a","$b"]}],"op":"G
 step {"ChooseAtRandom":{"from":{"Each":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"as":"$c"}}
   = card
   choose a card at random in your graveyard
-step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}
+step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}
   double the power and toughness of <t obj> until end of turn
 clause {"Not":{"HasAbility":"Any"}}
   with no abilities
@@ -2321,8 +2321,8 @@ step [{"DealDamage":{"to":{"ControllerOf":"Attached"},"amount":"$n"}},{"Destroy"
   destroy enchanted [land|creature|artifact] and ~ deals <n fig> damage to that [land|creature|artifact] 's controller
 cost {"Discard":{"filter":[{"Named":"$n"}]}}
   discard another card named <n named>
-step {"If":{"condition":{"Compare":{"left":{"R119PutThisWay":"$c"},"op":"Ge","right":1}},"then":[{"Goad":{"what":"$t"}}]}}
-  <t known>goad each creature that had a <c ctr> counter put on it this way
+step {"Goad":{"what":{"Ce6GotCounters":{"counter":"$c"}}}}
+  goad each creature that had a <c ctr> counter put on it this way
 step {"Rule":{"rule":{"IgnoreHexproof":{"by":"$p","what":"This","shroud":true}},"duration":"UntilEndOfTurn"}}
   until end of turn , ~ can be the target of spells and abilities controlled by <p who> as though it didn't have shroud
 step {"Continuous":{"affected":"Triggering","mods":[{"AddKeyword":"$k"}],"duration":"UntilEndOfTurn"}}
@@ -3241,9 +3241,9 @@ turns [{"SetPT":{"power":"$p","toughness":"$q"}},{"SetCreatureTypes":["$s"]},{"A
   becomes a <s name> with base power and toughness <p pt q> and <k kw>
 step {"Continuous":{"affected":"$t","mods":["$p",{"AddKeyword":"$k"}],"duration":"$d"}}
   <d ahead> <p say doubled> and <t obj> gains <k kw>
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":0}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":0}}
   double <t its> power
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}
   double <t its> power and toughness
 step {"PutCounters":{"on":"$o","counter":"$c","count":"$n"}}
   put <c ctr> counters on <o obj> equal to <n amt>
@@ -3331,8 +3331,8 @@ ability {"Activated":{"cost":"$m","from":"Hand","effects":"$e"}}
   <m costs> : <e say thrown>
 thrown [{"Move":{"what":"This","to":{"Battlefield":{}}}}]
   put ~ from your hand onto the battlefield
-when {"when":{"AnyOf":[{"BecomesSaddled":{"what":["$a"]}},{"BecomesCrewed":{"what":["$b"]}}]},"if":{"All":[{"AtTrigger":"YourTurn"},{"AtTrigger":{"Any":[{"Step":"Main1"},{"Step":"Main2"}]}},{"Any":[{"Matches":{"subject":"This","selector":[{"Saddled":"Triggering"}]}},{"Matches":{"subject":"This","selector":[{"Crewed":"Triggering"}]}}]}]}}
-  whenever ~ saddles a <a kind> or crews a <b kind> during your main phase
+when {"when":{"AnyOf":[{"Ce6Crews":{"what":["This"],"saddle":true}},{"Ce6Crews":{"what":["This"]}}]},"if":{"All":[{"AtTrigger":"YourTurn"},{"AtTrigger":{"Any":[{"Step":"Main1"},{"Step":"Main2"}]}}]}}
+  whenever ~ saddles a Mount or crews a Vehicle during your main phase
 later {"when":{"DealsDamage":{"source":[{"Type":"Creature"},{"Is":"$t:target"}],"to":"EachPlayer","combat":true}},"once":false,"this_turn":true}
   <t known>whenever that creature deals combat damage to a player this turn
 would {"Draw":{"who":"EachPlayer"}}
@@ -3783,6 +3783,8 @@ step {"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"$p:target"}]},"to":{"Lib
   <p do put> the cards from their hand on top of their library
 step {"Rule":{"rule":{"NoLegendRule":"$p"},"duration":"UntilEndOfTurn"}}
   <p say nolegend> this turn
+step {"Rule":{"rule":{"Ce6OthersGraveyardsAsOwn":"You"},"duration":"UntilEndOfTurn"}}
+  you may play lands and cast spells from other players' graveyards this turn as though those cards were in your graveyard
 nolegend "You"
   the " legend rule " doesn't apply to permanents you control
 step {"Rule":{"rule":{"MayCast":{"from":"Exile","only":"$x:bound","play":true,"spend_as":"$s"}},"duration":"Forever"}}
@@ -3921,7 +3923,7 @@ step {"OneOf":{"options":[[{"Continuous":{"affected":"$g","mods":[{"AddKeyword":
   choose <a kw> , <b kw> , or <c kw> . <g obj> gain that ability <d time>
 step {"Sacrifice":{"who":"$p","filter":"$f","count":{"Half":{"of":{"Largest":{"who":"$p","of":["$f..",{"ControlledBy":"You"}]}},"up":false}}}}
   <p do sacrifice> half the <f many> they control of their choice , rounded down
-step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
+step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
   double the power of each <g single> <d time> . those creatures gain <k kw> <d time>
 step {"AddPhase":{"phases":["Combat","Main"]}}
   there is an additional combat phase after this phase followed by an additional main phase

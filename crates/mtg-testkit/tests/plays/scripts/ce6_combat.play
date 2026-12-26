@@ -1,0 +1,152 @@
+=== Cathedral Membrane leaves alone what it blocked in an earlier combat
+players 2
+bf 0 Grizzly Bears; Hill Giant; Aggravated Assault; Mountain*5
+bf 1 Cathedral Membrane
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Cathedral Membrane>Grizzly Bears
+until Main2
+act Aggravated Assault
+settle
+until Att
+attack Hill Giant>1
+until Blk
+block Cathedral Membrane>Hill Giant
+settle
+until Main2
+zone gy 0 Hill Giant
+zone gy 1 Cathedral Membrane
+count 0 Grizzly Bears 1
+=== Moraug counts the attack a creature made under another player
+players 2
+bf 0 Grizzly Bears
+bf 1 Moraug, Fury of Akoum; Island*4
+hand 1 Ray of Command
+do
+until Att
+attack Grizzly Bears>1
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+pt Grizzly Bears 3/2
+=== Avalanche of Sector 7: only the artifact's own controller is burnt
+players 4
+bf 0 Avalanche of Sector 7
+bf 1 Infinite Hourglass; Island*3
+bf 2 Island*3
+at 2 1 Upkeep
+do
+pass
+act Infinite Hourglass
+settle
+life 1 20
+life 2 20
+=== Avalanche of Sector 7 burns the opponent who uses an own artifact
+players 4
+bf 0 Avalanche of Sector 7
+bf 1 Sol Ring
+bf 2 Sol Ring
+at 2 1 Main1
+do
+mana Sol Ring@1
+settle
+life 1 19
+life 2 20
+=== Uphill Battle: creatures played by an opponent enter tapped, a land too
+players 3
+bf 0 Uphill Battle
+bf 1 Forest*2
+hand 1 Dryad Arbor; Grizzly Bears
+at 2 1 Main1
+do
+land Dryad Arbor
+tapped Dryad Arbor
+cast Grizzly Bears
+settle
+tapped Grizzly Bears
+=== Uphill Battle: what is put onto the battlefield was not played
+players 3
+bf 0 Uphill Battle
+bf 1 Swamp; Plains*2
+hand 1 Reanimate; Raise the Alarm
+gy 1 Dryad Arbor
+at 2 1 Main1
+do
+cast Reanimate > gy:Dryad Arbor
+settle
+untapped Dryad Arbor
+cast Raise the Alarm
+settle
+untapped Soldier~1
+=== Uphill Battle: the player's own creatures and an opponent's plain land enter untapped
+players 3
+bf 0 Uphill Battle; Forest*2
+hand 0 Grizzly Bears; Dryad Arbor
+do
+land Dryad Arbor
+untapped Dryad Arbor
+cast Grizzly Bears
+settle
+untapped Grizzly Bears
+=== Mirror Golem is protected from each card type of the exiled card
+players 2
+bf 0 Island*6
+bf 1 Mountain*2; Hill Giant
+gy 1 Tatterkite
+hand 0 Mirror Golem
+hand 1 Shock
+do
+cast Mirror Golem
+settle
+target gy:Tatterkite
+settle
+y
+settle
+pass
+cast Shock > Mirror Golem
+settle
+damaged Mirror Golem 2
+until 2.Att
+attack Hill Giant>0
+until Blk
+block Mirror Golem>Hill Giant
+until Main2
+damaged Mirror Golem 0
+zone gy 1 Shock; Hill Giant
+=== Mirror Golem with a land exiled is not protected from instants
+players 2
+bf 0 Island*6
+bf 1 Mountain*2
+gy 1 Island
+hand 0 Mirror Golem
+hand 1 Shock
+do
+cast Mirror Golem
+settle
+target gy:Island
+settle
+y
+settle
+pass
+cast Shock > Mirror Golem
+settle
+damaged Mirror Golem 2
+=== Mirror Golem with an instant exiled: instants can't target it
+players 2
+bf 0 Island*6
+bf 1 Mountain*2
+gy 1 Shock
+hand 0 Mirror Golem
+hand 1 Shock
+do
+cast Mirror Golem
+settle
+target gy:Shock
+settle
+y
+settle
+pass
+refuse cast Shock > Mirror Golem

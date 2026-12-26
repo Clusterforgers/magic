@@ -16,7 +16,8 @@ use crate::triggers::{DelayedCreated, DelayedId, Triggered};
 
 /// When the step before it was carried out (a step that reports nothing counts as done), the trigger is set up and
 /// triggers at once; it goes on the stack, with its targets chosen then, the next time a player would receive priority,
-/// and is removed when a target it needs has no legal choice (CR 603.3d). It sees the names this resolution bound. With
+/// and is removed when a target it needs has no legal choice (CR 603.3d). After a step that puts counters it triggers
+/// once for each such number of counters really put (`ce6_each_counter`). It sees the names this resolution bound. With
 /// an intervening "if" it triggers only while the condition holds, and does nothing if it no longer holds as it resolves.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Reflexive {
@@ -27,7 +28,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("Reflexive"));
     };
-    if !before_was_done(cx) {
+    let times = if before_was_done(cx) {
+        super::ce6_each_counter::times(cx)?
+    } else {
+        0
+    };
+    if times == 0 {
         return Ok(Run::events(Vec::new()));
     }
     // An intervening "if" is read now, and again as the trigger resolves (CR 603.4).
@@ -55,9 +61,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if !targets.is_empty() {
         bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
     }
-    let id = DelayedId(cx.state().next_delayed);
+    let first = cx.state().next_delayed;
     let created = DelayedCreated {
-        id,
+        id: DelayedId(first),
         source,
         snapshot: snapshot.clone(),
         controller: cx.controller(),
@@ -75,29 +81,42 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         origin: from,
         shield: None,
     };
-    Ok(Run::events(vec![
-        Event::DelayedTriggerCreated(Box::new(created)),
-        Event::AbilityTriggered(Box::new(Triggered {
-            source,
-            ability,
-            origin: from,
-            controller: cx.controller(),
-            // What the earlier steps took away (a sacrificed creature) stays readable as it was (CR 608.2h).
-            cause: Cause {
-                snapshots: cx.resolving.snapshots().to_vec(),
-                amount: amount_before(cx),
-                r111_paid: cx
-                    .resolving
-                    .bindings()
-                    .get(crate::resolve::R5520_PAID)
-                    .cloned()
-                    .unwrap_or_default(),
-                ..Cause::default()
-            },
-            snapshot,
-            delayed: Some(id),
-        })),
-    ]))
+    let triggered = Triggered {
+        source,
+        ability,
+        origin: from,
+        controller: cx.controller(),
+        // What the earlier steps took away (a sacrificed creature) stays readable as it was (CR 608.2h).
+        cause: Cause {
+            snapshots: cx.resolving.snapshots().to_vec(),
+            amount: amount_before(cx),
+            r111_paid: cx
+                .resolving
+                .bindings()
+                .get(crate::resolve::R5520_PAID)
+                .cloned()
+                .unwrap_or_default(),
+            ..Cause::default()
+        },
+        snapshot,
+        delayed: None,
+    };
+    let events = (first..first.saturating_add(u64::from(times)))
+        .map(DelayedId)
+        .flat_map(|id| {
+            [
+                Event::DelayedTriggerCreated(Box::new(DelayedCreated {
+                    id,
+                    ..created.clone()
+                })),
+                Event::AbilityTriggered(Box::new(Triggered {
+                    delayed: Some(id),
+                    ..triggered.clone()
+                })),
+            ]
+        })
+        .collect();
+    Ok(Run::events(events))
 }
 
 /// The targets with the names this resolution bound written in ("target creature with power less than or equal to that

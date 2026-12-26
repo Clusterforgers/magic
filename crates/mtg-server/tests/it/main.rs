@@ -156,6 +156,7 @@ mod response_clock;
 mod response_clock_effects;
 mod rest;
 mod resume;
+mod same_answer;
 mod seat_decks;
 mod seat_http;
 mod shutdown;

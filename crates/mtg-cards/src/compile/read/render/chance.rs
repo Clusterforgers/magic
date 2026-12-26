@@ -1,5 +1,6 @@
 //! The sentences of a coin flip with its branches and of a die roll (the rows of its table are lines of their own).
 
+use super::super::ce6_being_attacked::ce6_being_attacked;
 use super::super::repeat::bound_name;
 use super::super::vote::{VOTER, more_votes};
 use super::{Effect, Writer};
@@ -170,7 +171,7 @@ impl Writer<'_> {
                 highest: Some(highest),
                 count: None,
                 ..
-            } if plus.is_zero() && **highest == Amount::Players(Ref::Attacked) => Some((
+            } if plus.is_zero() && **highest == ce6_being_attacked(Ref::EachPlayer) => Some((
                 vec![format!(
                     "roll a d{sides} for each player being attacked and ignore all but the highest roll"
                 )],

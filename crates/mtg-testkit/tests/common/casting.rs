@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
-use mtg_engine::choose::{CardsChoice, ChoiceOption, OptionChoice};
+use mtg_engine::choose::{CardsChoice, ChoiceOption, CostsChoice, OptionChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::{Event, PresetPermanent};
 use mtg_testkit::{Driver, ScriptError, ready};
@@ -65,6 +65,18 @@ pub fn choose_way(driver: &mut Driver, label: &str) -> Result<(), ScriptError> {
         .position(|found| found.starts_with(label))
         .unwrap_or_else(|| panic!("no way {label}: {:?}", ways(driver)));
     driver.answer(Answer::ChooseOption(OptionChoice(at)))?;
+    Ok(())
+}
+
+/// Declines the costs of the pending question, which must hold `label` alone as a cost that cannot be paid.
+pub fn decline_barred(driver: &mut Driver, label: &str) -> Result<(), ScriptError> {
+    let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
+        panic!("the cost is shown: {}", driver.decision()?.kind.name());
+    };
+    assert_eq!(options.optional, []);
+    let barred: Vec<_> = options.barred.iter().map(|cost| &*cost.label).collect();
+    assert_eq!(barred, [label]);
+    driver.answer(Answer::ChooseCosts(CostsChoice::Costs(Vec::new())))?;
     Ok(())
 }
 

@@ -259,6 +259,7 @@ const TRIGGERS: Record<string, string> = {
   Exploits: 'Exploit',
   R6401Mentors: 'Mentor',
   BecomesCrewed: 'Crew',
+  Ce6Crews: 'Crew',
   BecomesSaddled: 'Saddle',
   Exerted: 'Exert',
   TurnedFaceUp: 'Turn face up',

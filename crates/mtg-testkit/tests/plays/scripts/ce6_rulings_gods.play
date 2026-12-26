@@ -1,0 +1,237 @@
+=== Thassa, Deep-Dwelling 1: the creature comes back as a new object, without counters, Aura and Equipment
+players 2
+bf 0 Thassa, Deep-Dwelling; Grizzly Bears !p2; Bonesplitter !a0.1; Rancor !a0.1
+do
+until End
+target Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+on Grizzly Bears +1/+1 0
+zone gy 0 -
+size hand 0 1
+count 0 Bonesplitter 1
+attached Bonesplitter to nothing
+=== Thassa 2, 3, 5: a token does not come back, a creature held until end of turn stays with its new controller
+players 4
+bf 0 Thassa, Deep-Dwelling; Mountain*3
+bf 2 Grizzly Bears
+hand 0 Act of Treason
+do
+cast Act of Treason > Grizzly Bears
+settle
+until End
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+count 0 Grizzly Bears 1
+count 2 Grizzly Bears 0
+=== Thassa 5: a creature kept by Thassa is exiled when its controller leaves
+players 4
+bf 0 Thassa, Deep-Dwelling; Mountain*3
+bf 2 Grizzly Bears
+hand 0 Act of Treason
+do
+cast Act of Treason > Grizzly Bears
+settle
+until End
+target Grizzly Bears
+settle
+until 2.Main1
+concede 0
+zone exile Grizzly Bears
+=== Thassa 2: a token ceases to exist
+players 2
+bf 0 Thassa, Deep-Dwelling; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+until End
+target Soldier~1
+settle
+count 0 Soldier 1
+size exile 0
+=== Thassa 6: generic symbols and those of other colors do not count
+players 2
+bf 0 Thassa, Deep-Dwelling; Boggart Ram-Gang; Mulldrifter
+do
+isnt Thassa, Deep-Dwelling Creature
+=== Thassa 4: a hybrid symbol of blue counts
+players 2
+bf 0 Thassa, Deep-Dwelling; Nightveil Specter; Mulldrifter
+do
+is Thassa, Deep-Dwelling Creature
+=== Thassa 9: an Aura on an opponent's permanent counts for its controller
+players 2
+bf 0 Thassa, Deep-Dwelling; Mulldrifter; Mulldrifter; Claustrophobia !a1.0
+bf 1 Grizzly Bears
+do
+is Thassa, Deep-Dwelling Creature
+=== Thassa 10: a God is a creature spell and a creature card whatever the devotion
+players 2
+bf 0 Island*6; Beast Whisperer
+hand 0 Thassa, Deep-Dwelling
+do
+cast Thassa, Deep-Dwelling
+stack 2
+resolve
+size hand 0 1
+settle
+isnt Thassa, Deep-Dwelling Creature
+=== Thassa 11: a God under Authority of the Consuls does not enter tapped, its symbols do not count yet
+players 2
+bf 0 Island*6; Mulldrifter; Mulldrifter; Claustrophobia !a1.1
+bf 1 Authority of the Consuls; Grizzly Bears
+hand 0 Thassa, Deep-Dwelling
+do
+cast Thassa, Deep-Dwelling
+settle
+is Thassa, Deep-Dwelling Creature
+untapped Thassa, Deep-Dwelling
+life 1 21
+=== Thassa 12: a God that is no creature enters without a creature entering
+players 2
+bf 0 Island*6; Soul Warden
+hand 0 Thassa, Deep-Dwelling
+do
+cast Thassa, Deep-Dwelling
+settle
+life 0 20
+=== Thassa 13: a God that is no creature has no creature type and stays a legendary enchantment
+players 2
+bf 0 Thassa, Deep-Dwelling
+do
+isnt Thassa, Deep-Dwelling God
+is Thassa, Deep-Dwelling Enchantment
+is Thassa, Deep-Dwelling Legendary
+=== Thassa 14, 16: the tap ability works without a creature, counters stay
+players 2
+bf 0 Thassa, Deep-Dwelling !p2; Island*4
+bf 1 Grizzly Bears
+do
+on Thassa, Deep-Dwelling +1/+1 2
+act Thassa, Deep-Dwelling > Grizzly Bears
+settle
+tapped Grizzly Bears
+=== Xenagos 4: a God that stops being a creature leaves the combat and does not rejoin it
+players 2
+bf 0 Xenagos, God of Revels; Burning-Tree Emissary; Burning-Tree Emissary; Burning-Tree Emissary
+bf 1 Swamp*4
+hand 1 Murder
+do
+is Xenagos, God of Revels Creature
+until Begin
+target Burning-Tree Emissary~1
+settle
+until Att
+attack Xenagos, God of Revels>1
+attacking Xenagos, God of Revels>1
+pass
+cast Murder > Burning-Tree Emissary~1
+settle
+isnt Xenagos, God of Revels Creature
+attacking Xenagos, God of Revels>no
+=== Thassa 15: a God that stops being a creature stops blocking, the attacker stays blocked
+players 2
+at 2 1 Main1
+bf 0 Thassa, Deep-Dwelling; Nightveil Specter; Mulldrifter
+bf 1 Grizzly Bears; Swamp*3
+hand 1 Murder
+do
+until Att
+attack Grizzly Bears>0
+until Blk
+block Thassa, Deep-Dwelling>Grizzly Bears
+cast Murder > Nightveil Specter
+settle
+isnt Thassa, Deep-Dwelling Creature
+until Main2
+count 1 Grizzly Bears 1
+life 0 20
+=== Xenagos 5: a symbol of both colors counts once
+players 2
+bf 0 Xenagos, God of Revels; Burning-Tree Emissary; Burning-Tree Emissary
+do
+isnt Xenagos, God of Revels Creature
+=== Xenagos 3: without abilities it is still no creature
+players 2
+bf 0 Xenagos, God of Revels; Humility
+do
+isnt Xenagos, God of Revels Creature
+=== Xenagos 3: Dress Down takes the abilities away and leaves the God an enchantment
+players 2
+bf 0 Xenagos, God of Revels; Island*2
+bf 1 Dress Down
+do
+isnt Xenagos, God of Revels Creature
+=== Xenagos 10: X is counted once, as the ability resolves
+players 2
+bf 0 Xenagos, God of Revels; Grizzly Bears; Forest*2
+hand 0 Giant Growth; Giant Growth
+do
+until Begin
+target Grizzly Bears
+cast Giant Growth > Grizzly Bears
+resolve
+pt Grizzly Bears 5/5
+settle
+pt Grizzly Bears 10/10
+is Grizzly Bears Haste
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 13/13
+=== Xenagos 1, 7: its own symbols count for a creature entering and not for entering tapped
+players 2
+bf 0 Forest*3; Mountain*3; Burning-Tree Emissary; Burning-Tree Emissary; Rancor !a0.6
+bf 1 Authority of the Consuls
+hand 0 Xenagos, God of Revels
+do
+cast Xenagos, God of Revels
+settle
+is Xenagos, God of Revels Creature
+untapped Xenagos, God of Revels
+life 1 21
+=== Thassa's Oracle 1: no devotion and no library wins
+players 2
+bf 0 Island*2; Swamp*2
+lib 0 -
+hand 0 Thassa's Oracle; Go for the Throat
+do
+cast Thassa's Oracle
+resolve
+cast Go for the Throat > Thassa's Oracle
+settle
+left 1
+=== Thassa's Oracle 1: no devotion looks at nothing and wins nothing
+players 2
+bf 0 Island*2; Swamp*2
+lib 0 Forest*3
+hand 0 Thassa's Oracle; Go for the Throat
+do
+cast Thassa's Oracle
+resolve
+cast Go for the Throat > Thassa's Oracle
+settle
+alive 1
+size lib 0 3
+=== Thassa's Oracle 5, 6: devotion is counted as the ability resolves, an Aura on an opponent's creature with it
+players 2
+bf 0 Island*2; Claustrophobia !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest; Plains; Swamp; Mountain
+hand 0 Thassa's Oracle
+do
+cast Thassa's Oracle
+settle
+cards Plains
+settle
+left 1
+=== Nykthos 1, 4: a mana ability that counts hybrid and Phyrexian symbols
+players 2
+bf 0 Nykthos, Shrine to Nyx; Forest*2; Burning-Tree Emissary; Burning-Tree Emissary; Birthing Pod
+do
+mana Nykthos, Shrine to Nyx for G
+stack 0
+pool 0 GGGGG

@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
-import type { ObjectView, RunEntryView } from '@/protocol/generated'
+import type { ObjectView, RunEntryView, RunView } from '@/protocol/generated'
 import { CardFace } from '../../CardFace'
 import { RulesText } from '../../RulesText'
 import { SideContext } from '../../sideContext'
@@ -115,14 +115,19 @@ function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
   )
 }
 
-/** A done or waiting trigger of the run: its number or tick, its picture, its name and what it did or does. */
+/**
+ * A done or waiting trigger of the run: its number or tick, its picture, its name and what it did or does. Equal ones
+ * after each other are one row with their count.
+ */
 function RunRow({
   entry,
+  count,
   place,
   index,
   outcome,
 }: {
   entry: RunEntryView
+  count: number
   place: number
   index: number
   outcome: string | undefined
@@ -145,7 +150,10 @@ function RunRow({
       </span>
       <ArtDisc object={object} name={name} className="size-8 rounded-md" />
       <span className="grid min-w-0">
-        <span className="truncate text-[0.8125rem] leading-[1.125rem] font-semibold">{name}</span>
+        <span className="flex min-w-0 gap-1 text-[0.8125rem] leading-[1.125rem] font-semibold">
+          <span className="truncate">{name}</span>
+          {count > 1 ? <span className="shrink-0 tabular-nums">×{count}</span> : null}
+        </span>
         <span
           // Two lines that wrap: nothing in the column is cut sideways.
           className={cn('line-clamp-2 text-xs leading-4', done ? 'text-success' : 'text-muted-foreground')}
@@ -159,39 +167,53 @@ function RunRow({
   )
 }
 
-/** What asks: the kicker, then the asking card, inside its run when it is one of several triggers. */
+/** What asks: the kicker, then the asking card with its place when it is one of several triggers. */
 function Asking({ asker }: { asker: ShownAsker }) {
   const { lead, rest } = askKicker(asker)
   const run = asker.run
   return (
     <>
       <Kicker lead={lead} rest={rest} />
-      {run === undefined ? (
-        <AskEntry asker={asker} tag="Asking you" />
-      ) : (
-        <ol
-          data-slot="run"
-          aria-label={`Your triggers, ${run.index} of ${run.entries.length}`}
-          className="grid list-none gap-1.5"
-        >
-          {run.entries.map((entry, place) =>
-            place === run.index - 1 ? (
-              <li key={place}>
-                <AskEntry asker={asker} tag={`Asking · ${run.index} of ${run.entries.length}`} />
-              </li>
-            ) : (
-              <RunRow
-                key={place}
-                entry={entry}
-                place={place}
-                index={run.index}
-                outcome={outcomeOf(run.id, place + 1)}
-              />
-            ),
-          )}
-        </ol>
-      )}
+      <AskEntry
+        asker={asker}
+        tag={run === undefined ? 'Asking you' : `Asking · ${run.index} of ${run.entries.length}`}
+      />
     </>
+  )
+}
+
+/**
+ * The other triggers of the run, done and waiting, under the question: however many there are, the question and its
+ * answers keep their place right under the asking card.
+ */
+function RunRest({ run }: { run: RunView }) {
+  const rows: { entry: RunEntryView; place: number; count: number; words: string }[] = []
+  for (const [place, entry] of run.entries.entries()) {
+    if (place === run.index - 1) continue
+    const done = place < run.index - 1
+    const outcome = outcomeOf(run.id, place + 1)
+    const words = JSON.stringify([entry.name, done, done ? outcome : entry.text])
+    const last = rows.at(-1)
+    if (last !== undefined && last.words === words) last.count += 1
+    else rows.push({ entry, place, count: 1, words })
+  }
+  return (
+    <ol
+      data-slot="run"
+      aria-label={`Your other triggers, ${run.index} of ${run.entries.length} asks now`}
+      className="grid list-none gap-1.5"
+    >
+      {rows.map(({ entry, place, count }) => (
+        <RunRow
+          key={place}
+          entry={entry}
+          count={count}
+          place={place}
+          index={run.index}
+          outcome={outcomeOf(run.id, place + 1)}
+        />
+      ))}
+    </ol>
   )
 }
 
@@ -200,8 +222,8 @@ const OWN_HEAD: ReadonlySet<string> = new Set(['PayMana'])
 
 /**
  * The detail of the decision this seat must answer, for the Stack column and the sheet over the hand: the asking card
- * with its rules text and the asked clause, the run of triggers around it, and under them the element the prompt draws
- * what it chooses among into (`PromptLayout` portals its choices here). `where` sizes the card.
+ * with its rules text and the asked clause, under it the element the prompt draws what it chooses among into
+ * (`PromptLayout` portals its choices here), and then the other triggers of its run. `where` sizes the card.
  */
 export function DecisionDetail({ where, children }: { where: 'column' | 'sheet'; children?: ReactNode }) {
   const side = useContext(SideContext)
@@ -230,6 +252,7 @@ export function DecisionDetail({ where, children }: { where: 'column' | 'sheet';
           className="grid min-w-0 content-start gap-2 empty:hidden"
         />
       )}
+      {asker?.run === undefined || OWN_HEAD.has(kind) ? null : <RunRest run={asker.run} />}
       {children}
     </section>
   )

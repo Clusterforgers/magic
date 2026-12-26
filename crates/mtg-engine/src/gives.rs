@@ -121,6 +121,7 @@ impl Gives {
             Modification::SetPower(_)
             | Modification::SetToughness(_)
             | Modification::AddNameWords(_)
+            | Modification::Ce6AddNameWords { .. }
             | Modification::SetName(_)
             | Modification::R2013AllCreatureNames
             | Modification::LoseAbility(_)

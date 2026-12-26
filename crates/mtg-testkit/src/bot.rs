@@ -542,16 +542,16 @@ pub fn rmt1_within_total(
             .iter()
             .position(|legal| legal == target)
             .and_then(|at| total.values.get(at).copied())
-            .unwrap_or(u32::MAX)
+            .unwrap_or(i32::MAX)
     };
     let mut sorted = picked;
     sorted.sort_by_key(value);
-    let mut sum = 0u32;
+    let mut sum = 0i64;
     sorted
         .into_iter()
         .take_while(|target| {
-            sum = sum.saturating_add(value(target));
-            sum <= total.most
+            sum += i64::from(value(target));
+            sum <= i64::from(total.most)
         })
         .collect()
 }
@@ -1470,6 +1470,9 @@ impl RandomBot {
             keep
         });
         chosen.sort_unstable();
+        if chosen.is_empty() {
+            return Answer::ChooseCosts(options.least());
+        }
         Answer::ChooseCosts(CostsChoice::Costs(chosen))
     }
 

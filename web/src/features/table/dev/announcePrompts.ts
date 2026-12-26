@@ -1,4 +1,4 @@
-/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
+/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `costs-hand-barred`, `costs-hand-several`, `way-hand-barred`, `way-hand-five`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
 import type { PendingDecision } from '@/play/store'
 import type {
   AnnouncedStep,
@@ -163,6 +163,68 @@ const oneCost: DevPrompt = (fixture) =>
     ChooseCosts: { source: 0, optional: KICKERS.slice(0, 1), totals: TOTALS.slice(0, 2), can_cancel: true },
   })
 
+/** The same kicker with too little mana for it: it stands barred beside the plain cast. */
+const costBarred: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseCosts: {
+      source: 0,
+      optional: [],
+      barred: [
+        {
+          index: 0,
+          label: 'Kicker {2}{R}',
+          why: { Mana: { cost: red(2, 2), at_hand: 2 } },
+          short: [{ Generic: 2 }],
+        },
+      ],
+      totals: TOTALS.slice(0, 2),
+      can_cancel: true,
+    },
+  })
+
+/** A kicker that can be paid among costs that cannot: too little mana, and nothing to sacrifice. */
+const costsBarred: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseCosts: {
+      source: 0,
+      optional: KICKERS.slice(0, 1),
+      barred: [
+        {
+          index: 1,
+          label: 'Buyback {3}',
+          why: { Mana: { cost: red(3, 1), at_hand: 3 } },
+          short: [{ Generic: 1 }],
+        },
+        {
+          index: 2,
+          label: 'Bargain',
+          why: { Part: { needs: 'Sacrifice an artifact, enchantment, or token' } },
+        },
+      ],
+      totals: TOTALS.slice(0, 2),
+      can_cancel: true,
+    },
+  })
+
+/** `count` ways to cast, all but one barred for its mana, the one that can be chosen last. */
+const waysBarred =
+  (count: number): DevPrompt =>
+  (fixture) =>
+    decision(fixture, {
+      ChooseOption: {
+        source: 0,
+        options: [{ Label: 'Evoke {1}{B}' }],
+        barred: Array.from({ length: count - 1 }, (_, at) => ({
+          at,
+          option: { Label: at === 0 ? '{4}{B}' : `Way ${at + 1} {${at + 4}}{B}` },
+          why: { Mana: { cost: [{ Generic: at + 4 }, { Colored: 'Black' } as const], at_hand: 2 } },
+          short: [{ Generic: at + 3 }],
+        })),
+        text: 'Choose how to cast it.',
+        can_cancel: true,
+      },
+    })
+
 /** Two of four modes. */
 const modes: DevPrompt = (fixture) =>
   decision(fixture, {
@@ -305,6 +367,10 @@ export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   way,
   'way-hand': fromHand(way),
   'costs-hand': fromHand(oneCost),
+  'costs-hand-barred': fromHand(costBarred),
+  'costs-hand-several': fromHand(costsBarred),
+  'way-hand-barred': fromHand(waysBarred(2)),
+  'way-hand-five': fromHand(waysBarred(5)),
   'x-hand': fromHand(x),
   'modes-hand': fromHand(modes),
   'sacrifice-cost': sacrificeCost,

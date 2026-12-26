@@ -65,6 +65,7 @@ fn r110_each_player_sacrifices_one_of_each_type(#[values(2, 3, 4)] seats: usize)
         })
         .collect();
     driver.begin_cast("Catch // Release").unwrap();
+    driver.take_what_is_open().unwrap();
     driver.answer(Answer::PayMana(PayChoice::Auto)).unwrap();
     while !driver.state().stack().is_empty() {
         let decision = driver.decision().unwrap().clone();
@@ -100,6 +101,7 @@ fn r110_an_artifact_creature_fills_one_slot(#[values(2, 4)] seats: usize) {
         .hand(0, [card("Catch // Release").unwrap()]);
     let mut driver = Driver::from_scenario(scenario).unwrap();
     driver.begin_cast("Catch // Release").unwrap();
+    driver.take_what_is_open().unwrap();
     driver.answer(Answer::PayMana(PayChoice::Auto)).unwrap();
     while !driver.state().stack().is_empty() {
         let decision = driver.decision().unwrap().clone();

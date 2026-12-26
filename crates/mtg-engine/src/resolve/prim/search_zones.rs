@@ -140,6 +140,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             places.push(place);
             for id in super::search::r6013_searched(state, player, place) {
                 if let Some(card) = state.object(*id)
+                    && !cx.resolving.found.contains(&card.reference())
                     && cx.scope.selects(filter, card.reference())?
                 {
                     matches.push(*id);

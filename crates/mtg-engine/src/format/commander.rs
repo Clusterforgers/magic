@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::ce6_rulebreaker::{DeckCard, Rulebreaker, outside_identity, rulebreakers};
 use mtg_core::color::{Color, ColorSet};
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
@@ -136,7 +137,12 @@ impl FormatRules for Commander {
         check_commanders(commanders, rules)?;
         let size = deck.len() + commanders.len();
         let expected = rules.deck_size(COMMANDER_DECK);
-        if size != expected {
+        let broken: Vec<Rulebreaker> = commanders
+            .iter()
+            .flat_map(|card| rulebreakers(card))
+            .collect();
+        let endless = broken.iter().any(|rule| rule.no_maximum);
+        if size != expected && !(endless && size > expected) {
             return Err(DeckError::WrongSize {
                 expected,
                 got: size,
@@ -163,8 +169,11 @@ impl FormatRules for Commander {
             return Ok(());
         }
         let identity = identity_of(commanders);
-        deck.iter()
-            .try_for_each(|card| inside_identity(card, identity))
+        let held: Vec<DeckCard> = deck.iter().map(|card| DeckCard::of(card)).collect();
+        outside_identity(&broken, &held, identity)
+            .first()
+            .and_then(|at| deck.get(*at))
+            .map_or(Ok(()), |card| inside_identity(card, identity))
     }
 
     fn deck_minimum(&self, rules: &RuleSet<'_>) -> usize {
@@ -291,6 +300,54 @@ mod tests {
 
     fn red_leader() -> Vec<Arc<CardDefinition>> {
         vec![leader("Red Leader", "{1}{R}")]
+    }
+
+    #[rstest]
+    #[case::the_kind_it_names(
+        "A deck with this commander can have creature cards with mana value 7 or greater of any color identity and any basic land cards",
+        "{6}{G}",
+        98,
+        true
+    )]
+    #[case::under_the_value(
+        "A deck with this commander can have creature cards with mana value 7 or greater of any color identity and any basic land cards",
+        "{5}{G}",
+        98,
+        false
+    )]
+    #[case::no_maximum(
+        "A deck with this commander has no maximum deck size",
+        "{R}",
+        150,
+        true
+    )]
+    #[case::still_a_minimum(
+        "A deck with this commander has no maximum deck size",
+        "{R}",
+        97,
+        false
+    )]
+    #[case::the_size_says_nothing_of_colors(
+        "A deck with this commander has no maximum deck size",
+        "{G}",
+        98,
+        false
+    )]
+    fn a_rulebreaker_commander_lets_in_what_it_names(
+        #[case] sentence: &str,
+        #[case] cost: &str,
+        #[case] others: usize,
+        #[case] legal: bool,
+    ) {
+        let rule: Ability = serde_json::from_str(&format!(
+            r#"{{"Rule":{{"rule":{{"R116Rulebreaker":"{sentence}"}}}}}}"#
+        ))
+        .unwrap();
+        let breaker = (*leader("Breaker", "{R}")).clone().with_rules(rule);
+        let mut deck = spells(others);
+        deck.push(card("The Other", cost));
+        let checked = under(&HouseRules::default(), &deck, &[Arc::new(breaker)]);
+        assert_eq!(checked.is_ok(), legal, "{checked:?}");
     }
 
     #[rstest]

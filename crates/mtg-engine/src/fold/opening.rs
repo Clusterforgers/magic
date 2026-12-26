@@ -47,6 +47,10 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             // A shuffled library is known to nobody: the cards looked at by hand are not told apart any more.
             state.looked_by_hand.retain(|(seat, _)| seat != player);
             crate::sight::forget_revealed(state, *player);
+            // Shuffled in with the others, what a search found is a card of the library again.
+            if let Some(resolving) = state.resolving.as_mut() {
+                resolving.found.retain(|card| !order.contains(&card.id));
+            }
         }
         Event::FailedDrawsChecked { player } => player_mut(state, *player)?.failed_draws = 0,
         Event::LibraryRefilled { player, order } => {

@@ -274,8 +274,9 @@ pub fn spec_words(spec: &TargetSpec) -> String {
 pub struct Total {
     /// The most the values (mana values or powers) may add up to.
     pub most: u32,
-    /// The value of each legal target, in the order of `legal`.
-    pub values: Vec<u32>,
+    /// The value of each legal target, in the order of `legal`; a power below zero takes from the total (the Slaughter
+    /// the Strong ruling).
+    pub values: Vec<i32>,
 }
 
 /// How the targets chosen for one specification relate: a key per legal target, in the order of `legal`.
@@ -732,31 +733,33 @@ pub(crate) fn options_for(
     })
 }
 
-/// The legal targets of a specification whose mana values may add up to at most `most`, without those over it alone,
-/// with the mana value of each and how many can be chosen together; `None` when not even the `min` smallest fit.
+/// The legal targets of a specification whose values may add up to at most `most`, without those over it beside every
+/// value below zero, with the value of each and how many can be chosen together; `None` when not even the `min` smallest
+/// fit.
 fn totalled(
     state: &GameState,
     legal: Vec<Target>,
     most: u32,
     min: u32,
-    stat: fn(&GameState, ObjectId) -> u32,
+    stat: fn(&GameState, ObjectId) -> i32,
 ) -> Option<(Vec<Target>, Option<Total>, u32)> {
     let value = |target: &Target| target.object().map_or(0, |object| stat(state, object.id));
-    let (legal, values): (Vec<Target>, Vec<u32>) = legal
+    let below: i64 = legal
+        .iter()
+        .map(|target| i64::from(value(target).min(0)))
+        .sum();
+    let (legal, values): (Vec<Target>, Vec<i32>) = legal
         .into_iter()
-        .map(|target| {
-            let mana = value(&target);
-            (target, mana)
-        })
-        .filter(|(_, mana)| *mana <= most)
+        .map(|target| (target, value(&target)))
+        .filter(|(_, value)| i64::from(*value) + below <= i64::from(most))
         .unzip();
     let mut sorted = values.clone();
     sorted.sort_unstable();
-    let mut sum = 0u32;
+    let mut sum = 0i64;
     let mut together = 0u32;
-    for mana in sorted {
-        sum = sum.saturating_add(mana);
-        if sum > most {
+    for value in sorted {
+        sum += i64::from(value);
+        if sum > i64::from(most) {
             break;
         }
         together += 1;
@@ -768,16 +771,42 @@ fn totalled(
 }
 
 /// The mana value of the object, 0 when it is gone.
-fn rmt1_mana_value(state: &GameState, id: ObjectId) -> u32 {
-    state.object(id).map_or(0, GameObject::mana_value)
+fn rmt1_mana_value(state: &GameState, id: ObjectId) -> i32 {
+    state.object(id).map_or(0, |object| {
+        i32::try_from(object.mana_value()).unwrap_or(i32::MAX)
+    })
 }
 
-/// The power of the object as it is now (a card outside the battlefield has its printed power), 0 when it has none or
-/// a negative one, so a total over powers counts it as nothing.
-fn rmt1_power(state: &GameState, id: ObjectId) -> u32 {
+/// The power of the object as it is now (a card outside the battlefield has its printed power), 0 when it has none.
+fn rmt1_power(state: &GameState, id: ObjectId) -> i32 {
     crate::characteristics::characteristics(state, id)
         .and_then(|chars| chars.power)
-        .map_or(0, |power| u32::try_from(power).unwrap_or(0))
+        .unwrap_or(0)
+}
+
+/// The total the targets of a specification keep to, for new targets of one on the stack (CR 115.7e): `legal` cut to
+/// those that can be part of a choice of `count`, with the value of each. `None` when `count` of them never fit, and no
+/// total for a specification without one. `most` counts the amount of the specification.
+pub(crate) fn ce6_kept_total(
+    state: &GameState,
+    spec: &TargetSpec,
+    legal: Vec<Target>,
+    count: usize,
+    most: impl Fn(&Amount) -> Option<u32>,
+) -> Option<(Vec<Target>, Option<Total>)> {
+    let (amount, stat): (_, fn(&GameState, ObjectId) -> i32) = match &spec.what {
+        Targetable::Together {
+            rule: TargetSet::TotalManaValueAtMost(amount),
+            ..
+        } => (amount, rmt1_mana_value),
+        Targetable::Together {
+            rule: TargetSet::TotalPowerAtMost(amount),
+            ..
+        } => (amount, rmt1_power),
+        _ => return Some((legal, None)),
+    };
+    let min = u32::try_from(count).unwrap_or(u32::MAX);
+    totalled(state, legal, most(amount)?, min, stat).map(|(legal, total, _)| (legal, total))
 }
 
 /// The power of a creature as a key, negative values kept apart from positive ones.
@@ -828,6 +857,8 @@ fn without_earlier_reads(what: &Targetable) -> Targetable {
             | Pred::SharesColor(by)
             | Pred::SharesManaValue(by)
             | Pred::BlockedThisTurnBy(by)
+            | Pred::Ce6BlockedThisCombatBy(by)
+            | Pred::Ce6PlayedBy(by)
             | Pred::BlockedBy(by)
             | Pred::Blocks(by) => reads(by),
             Pred::Not(inner) => earlier(inner),
@@ -1056,7 +1087,9 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentManaValues | TargetSet::TotalManaValueAtMost(_) => {
             u64::from(object.mana_value())
         }
-        TargetSet::TotalPowerAtMost(_) => u64::from(rmt1_power(state, object.id())),
+        TargetSet::TotalPowerAtMost(_) => {
+            u64::try_from(rmt1_power(state, object.id())).unwrap_or(0)
+        }
         TargetSet::DifferentPowers => r4709_power_key(state, object.id()),
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
@@ -1259,13 +1292,13 @@ fn check_total(options: &TargetOptions, targets: &[Target]) -> Result<(), Engine
     let Some(total) = &options.total else {
         return Ok(());
     };
-    let sum: u64 = targets
+    let sum: i64 = targets
         .iter()
         .filter_map(|target| options.legal.iter().position(|legal| legal == target))
         .filter_map(|at| total.values.get(at))
-        .map(|mana| u64::from(*mana))
+        .map(|value| i64::from(*value))
         .sum();
-    if sum > u64::from(total.most) {
+    if sum > i64::from(total.most) {
         return Err(IllegalAnswer::NotOffered("targets over the total mana value").into());
     }
     Ok(())

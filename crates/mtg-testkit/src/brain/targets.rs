@@ -1,8 +1,10 @@
 //! Target ranking: the likeliest targets of a spell or ability first, so a search tries them first and a quick answer
 //! takes the first. Teammates count as the seat's own side.
 
+use mtg_core::card::CardType;
 use mtg_engine::choose::{Target, TargetChoice, TargetOptions};
 use mtg_engine::decision::Answer;
+use mtg_engine::object::{GameObject, PermanentState};
 use mtg_engine::zones::Zone;
 
 use super::aim;
@@ -12,7 +14,7 @@ use super::seen::Seen;
 use crate::bot::rmt1_within_total;
 
 /// What `target` is worth to whoever holds it, as the seat reads it, and whether that is an opponent.
-fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
+pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
     match target {
         Target::Player(player) => {
             // A boss's side reads the spotlight; at a table of several opponents the threat counts, never low life alone;
@@ -85,11 +87,58 @@ fn threat_factor(seen: &Seen<'_>, controller: mtg_core::ids::PlayerId) -> f64 {
 /// hitting, and so on alternating, then the seat's side's players; removal and burn keep only opposing targets while
 /// there are any.
 pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
-    let ranked = aim::of_options(seen, options).wants_own().map_or_else(
+    let ranked = burnt(seen, options, sides_ranked(seen, options));
+    spotlit(seen, options, ranked)
+}
+
+/// Whether `amount` damage takes the permanent `target` off the table; `false` for a player.
+fn dies(seen: &Seen<'_>, target: Target, amount: u32) -> bool {
+    let Some(body) = target.object().and_then(|object| seen.body(object.id)) else {
+        return false;
+    };
+    let marked = seen
+        .state()
+        .object(body.id)
+        .and_then(GameObject::permanent)
+        .map_or(0, PermanentState::damage);
+    let left = i64::from(body.toughness()) - i64::from(marked);
+    let creature = body.is_creature();
+    let walker = body.chars.types.contains(CardType::Planeswalker);
+    (creature && !body.keys.indestructible && left <= i64::from(amount))
+        || (walker && body.loyalty <= amount)
+}
+
+/// `ranked` with the opposing permanents a burn kills before the opposing players, and those it leaves alive behind them,
+/// each group in its order; as it is for anything else than burn of a known amount.
+fn burnt(seen: &Seen<'_>, options: &TargetOptions, mut ranked: Vec<Target>) -> Vec<Target> {
+    if !follows(Rule::Burnt) || aim::of_options(seen, options).wants_own() == Some(true) {
+        return ranked;
+    }
+    let Some((least, most)) = aim::burn(seen, options) else {
+        return ranked;
+    };
+    ranked.sort_by_cached_key(|target| {
+        if aim::own(seen, *target) {
+            4
+        } else if target.player().is_some() {
+            2
+        } else if dies(seen, *target, least) {
+            0
+        } else if dies(seen, *target, most) {
+            1
+        } else {
+            3
+        }
+    });
+    ranked
+}
+
+/// The targets of [`rank_targets`] by side and worth alone.
+fn sides_ranked(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
+    aim::of_options(seen, options).wants_own().map_or_else(
         || alternating(seen, options),
         |own| sided(seen, options, own),
-    );
-    spotlit(seen, options, ranked)
+    )
 }
 
 /// The targets on the right side, the seat's own when `own`, best first; the least valuable others after them only as
@@ -312,8 +361,13 @@ pub fn likely(seen: &Seen<'_>, options: &TargetOptions, most: usize) -> Vec<Answ
 
 /// The sets of targets worth trying when more than one may be chosen: every one on the right side, or where either may
 /// be right the likeliest few alone, every one of the seat's side, every opposing one, and none where none is needed.
-/// Empty for a specification of one target or one whose targets share an amount or a trait.
+/// Targets that share an amount come with their shares ([`super::questions::shared`]). Empty for a specification of one
+/// target or one whose targets share a trait.
 pub fn target_sets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Answer> {
+    let shared = super::questions::shared(seen, options);
+    if !shared.is_empty() {
+        return shared;
+    }
     let plain = options.max > 1
         && options.together.is_none()
         && options.divide.is_none()

@@ -110,16 +110,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us24) On a phone a target's sentence keeps its last words: a long one ("where X is the number of Swamps you control") is cut after two lines (`PromptLayout.tsx`)
-- [ ] (us26) The forecast on a card says a counter once: "+1/+1 → 9/9 · +1 +1/+1 counter" repeats it
-- [ ] (us27) Priority with a land or a spell to play names what its buttons do: "or pass" stands over "Next: Combat" and "End turn" (`priorityText.ts`)
-- [ ] (us28) Dividing combat damage asks without the list of blockers, which the rows below show (`AssignDamage.tsx`)
-- [ ] (us29) The large picture of a pointed card leaves the other cards of a search in sight at 1400 px
-- [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
-- [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
-- [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
-- [ ] (us33) Equal triggers that wait together are answered once and resolve as one: 27 copies that enter beside 18 of their kind ask 486 times (`triggers/alike.rs`)
+- [ ] (us34) An opponent's spell does not stop a seat whose only answer is a card-draw ability of its board (a Clue, a Mind Stone), without showing the others that it had none (`windows.rs`)
+- [ ] (us35) A permanent that came, grew or changed hands since your last turn wears a quiet mark until your first play (`sinceTurn.ts`, `Card.tsx`)
+- [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
+- [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
+- [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
+- [ ] (us39) A pile of tokens is found at first sight among cards whose cut names begin alike: fresh readers press the first "Goblin…" instead of "Goblin ×15" (`CardStack.tsx`, flow `late-attack`)
+- [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
@@ -127,6 +124,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai60) The evaluation names the winner of a duel in 65% or more of the positions from turn 12 on, 57% now (`examples/probe`, `brain/eval.rs`)
 - [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
+- [ ] (ai64a) The evaluation counts energy, experience counters, emblems, the monarch, the initiative, and cards playable from a graveyard, all 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
+- [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
+- [ ] (ai64c) Yes or no, cards and options before the seat's own combat are judged by the attack where that gains, settled over 200 Commander pods (`examples/question_bench.rs`, `choices::moment`)
+- [ ] (ai64d) Which creature, Treasure or life pays is compared where it matters (`choices::quick_choice` takes `PayChoice::Auto`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
@@ -139,6 +140,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
 - [ ] (ai62c) Bots exert, enlist and band (`exert_for_the_second_combat`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken, and evasion beyond flying in `eval::pressure`
+- [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves

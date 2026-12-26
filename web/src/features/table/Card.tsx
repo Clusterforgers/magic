@@ -3,7 +3,7 @@ import { memo } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
-import { cardLabel } from './cardModel'
+import { cardLabel, MARK_WORDS } from './cardModel'
 import type { Highlight } from './cardModel'
 import { ABILITY_ONLY, FOCUS_RING, HIGHLIGHT, NARROW_PX, PICKED, SIZE, SOURCE_LIT } from './cardSize'
 import type { CardSize } from './cardSize'
@@ -58,13 +58,6 @@ export interface CardProps {
 
 /** What the picked mark adds to a card's spoken name. */
 const PICKED_WORDS = 'picked in the Commands panel'
-
-/** What a mark adds to a card's spoken name; a selection that reads as pressed needs no extra word. */
-const MARK_WORDS: Record<Highlight, string> = {
-  legal: 'available',
-  dimmed: 'not available',
-  selected: 'selected',
-}
 
 /**
  * One card of the table. It subscribes to its own object, combat role and prompt mark only and is memoised, so a

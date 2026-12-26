@@ -60,6 +60,7 @@ const AUTO_FLAGS = [
   'skip_triggers',
   'auto_pay',
   'auto_pay_all',
+  'show_payment',
 ] as const
 
 const listeners = new Set<() => void>()
@@ -135,6 +136,7 @@ function readAuto(): AutoChoices {
     skip_triggers: flags.skip_triggers === true,
     auto_pay: flags.auto_pay === true,
     auto_pay_all: flags.auto_pay_all === true,
+    show_payment: flags.show_payment === true,
     // Left out unless a level other than the first was stored.
     ...(isStackStops(flags.stack_stops) && flags.stack_stops !== 'All'
       ? { stack_stops: flags.stack_stops }

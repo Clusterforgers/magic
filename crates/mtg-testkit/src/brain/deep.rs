@@ -16,6 +16,7 @@ use mtg_engine::{Decision, Engine};
 
 use super::clock::Budget;
 use super::eval::{DECIDED, Weights, evaluate_with};
+use super::knobs::{Rule, follows};
 use super::race::Race;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Settings, Start, minimal, reached};
@@ -433,6 +434,11 @@ pub fn ismcts(
     if root.len() < 2 {
         return root.first().cloned();
     }
+    if let Some(decision) = engine.decision() {
+        for answer in root {
+            super::tried::note(decision, answer);
+        }
+    }
     let base = evaluate_with(&Seen::new(engine.state(), seat), weights);
     let settings = rollout_settings(weights);
     let root_keys: Vec<String> = root.iter().map(|a| answer_key(engine, a)).collect();
@@ -525,6 +531,9 @@ pub fn ismcts(
                                 deep.forecasts,
                                 deep.targets,
                             );
+                            if offered.is_empty() && follows(Rule::Looks) {
+                                offered = super::choices::looked(&world, &decision);
+                            }
                             let view = Seen::new(world.state(), seat);
                             offered.retain(|answer| {
                         !matches!(answer, Answer::Priority(play) if super::aim::misaimed(&view, play))

@@ -481,6 +481,7 @@ pub(crate) fn hosts_when_entering(
                         || (graveyard_host && matches!(host.zone(), Zone::Graveyard(_))))
                         && host.kind() != ObjectKind::Ability
                         && !protects_host(state, aura.id(), named.id)
+                        && !crate::prohibit::attach_banned(state, aura.id(), *named)
                 })
             })
             .map(|named| named.id)

@@ -3,6 +3,7 @@
 
 use crate::common;
 
+use common::casting::decline_barred;
 use common::{names, pid};
 use mtg_engine::choose::{CostsChoice, NumberChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
@@ -101,7 +102,7 @@ fn burst_lightning_deals_four_when_kicked_and_two_when_not_and_the_kicker_is_off
             assert!(options.can_cancel);
             kick(&mut driver, if kicked { &[0] } else { &[] })?;
         }
-        None => driver.expect_decision(0, "choose-targets")?,
+        None => decline_barred(&mut driver, "Kicker {4}")?,
     }
     let foe = driver.target_player(1);
     driver.choose_targets(&[foe])?;
@@ -169,6 +170,8 @@ fn gatekeeper_of_malakir_makes_a_player_sacrifice_a_creature_only_when_kicked(
     driver.begin_cast("Gatekeeper of Malakir")?;
     if let Some(kicked) = kicked {
         kick(&mut driver, if kicked { &[0] } else { &[] })?;
+    } else {
+        decline_barred(&mut driver, "Kicker {B}")?;
     }
     pay(&mut driver)?;
     resolve(&mut driver)?;
@@ -218,6 +221,8 @@ fn wolfbriar_elemental_makes_a_wolf_for_each_time_it_was_kicked_and_asks_up_to_w
         );
         assert!(options.can_cancel);
         times(&mut driver, kicks)?;
+    } else {
+        decline_barred(&mut driver, "Multikicker {G}")?;
     }
     let paid = driver.pay_options()?.cost.mana_value();
     assert_eq!(paid, 4 + kicks);

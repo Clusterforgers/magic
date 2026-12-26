@@ -2,8 +2,9 @@
 //! Normal bots, has the Very Hard brain answer each and prints its rollouts and applied answers with a digest of the
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
-//! nothing (the cost to subtract), `--timed` gives each thought that share of the live clock instead of counting
-//! iterations. `--normal` asks Normal instead, `SENSE=n` thinks by the rules up to that number (`brain::knobs`).
+//! nothing (the cost to subtract), `LEVEL=normal` has Normal answer decisions of every kind instead, `SENSE=n` thinks
+//! with the common-sense rules up to n alone (`Knobs::sense`), `--timed` gives each thought that share of the live clock instead of counting
+//! iterations.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
 use std::collections::hash_map::DefaultHasher;
@@ -12,7 +13,7 @@ use std::time::Instant;
 
 use mtg_engine::Engine;
 use mtg_testkit::bot::{applied, apply_answer};
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{knobs, with_knobs};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain, deep};
 
 /// The first turn whose decisions are taken: every seat has had two.
@@ -20,6 +21,11 @@ const FROM_TURN: u32 = 9;
 
 /// Every how many decisions worth a search one is taken.
 const STRIDE: usize = 5;
+
+/// Whether Normal's answers are counted instead of Very Hard's.
+fn normal() -> bool {
+    std::env::var("LEVEL").is_ok_and(|level| level == "normal")
+}
 
 /// Up to `most` decisions worth a search of the game `seed`.
 fn positions(seed: u64, most: usize) -> Vec<Engine> {
@@ -41,9 +47,12 @@ fn positions(seed: u64, most: usize) -> Vec<Engine> {
             break;
         }
         if turn >= FROM_TURN
-            && !deep::candidates(&engine, decision.player, &decision, &[], 40, 4).is_empty()
+            && (normal()
+                || !deep::candidates(&engine, decision.player, &decision, &[], 40, 4).is_empty())
         {
-            if met % STRIDE == 0 {
+            // Normal's are cheap and most ask for nothing: each one counts.
+            let stride = if normal() { 1 } else { STRIDE };
+            if met % stride == 0 {
                 found.push(engine.clone());
             }
             met += 1;
@@ -73,13 +82,16 @@ fn main() {
         .position(|a| a == "--timed")
         .and_then(|at| args.get(at + 1))
         .and_then(|share| share.parse::<f64>().ok());
-    let mut settings = Settings::VERY_HARD;
+    let mut settings = if normal() {
+        Settings::NORMAL
+    } else {
+        Settings::VERY_HARD
+    };
     if timed.is_none() {
         settings = settings.untimed();
-        settings.deep.as_mut().unwrap().iterations = u32::try_from(number(3, 48)).unwrap();
-    }
-    if args.iter().any(|a| a == "--normal") {
-        settings = Settings::NORMAL.untimed();
+        if let Some(deep) = settings.deep.as_mut() {
+            deep.iterations = u32::try_from(number(3, 48)).unwrap();
+        }
     }
     let taken: Vec<Engine> = (first..first + games)
         .flat_map(|seed| positions(seed, usize::try_from(most).unwrap()))
@@ -96,15 +108,15 @@ fn main() {
     if args.iter().any(|a| a == "--setup") {
         return;
     }
+    let mut rules = knobs();
+    if let Ok(sense) = std::env::var("SENSE") {
+        rules.sense = sense.parse().unwrap();
+    }
     let mut digest = DefaultHasher::new();
     deep::reset_tally();
     let (from, started) = (applied(), Instant::now());
-    let mut knobs = Knobs::TUNED;
-    if let Some(sense) = std::env::var("SENSE").ok().and_then(|n| n.parse().ok()) {
-        knobs.sense = sense;
-    }
     for engine in &taken {
-        let answer = with_knobs(knobs, || thought(engine, settings, timed.unwrap_or(1.0)));
+        let answer = with_knobs(rules, || thought(engine, settings, timed.unwrap_or(1.0)));
         if args.iter().any(|a| a == "--show") {
             println!("{answer}");
         }

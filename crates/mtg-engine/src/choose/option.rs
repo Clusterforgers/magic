@@ -5,11 +5,12 @@
 
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use serde::{Deserialize, Serialize};
 
 use super::Choice;
 use crate::answers::Outcome;
-use crate::decision::{Decision, DecisionKind};
+use crate::decision::{Decision, DecisionKind, Why};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError};
@@ -45,6 +46,22 @@ pub enum CoinSide {
     Tails,
 }
 
+/// An option that is there but cannot be chosen now, shown to the player with why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BarredOption {
+    /// Its place among all the options, those that can be chosen and the barred ones together.
+    pub at: usize,
+    /// The option.
+    pub option: ChoiceOption,
+    /// Why it cannot be chosen.
+    pub why: Why,
+    /// The least mana that would pay for it on top of what the player has, when mana is what it lacks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub short: Option<ManaCost>,
+}
+
 /// The things a player may choose between.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -53,6 +70,10 @@ pub struct OptionOptions {
     pub source: ObjectId,
     /// The things to choose between.
     pub options: Vec<ChoiceOption>,
+    /// The options that cannot be chosen now, by their place: an answer never names one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredOption>>", optional))]
+    pub barred: Vec<BarredOption>,
     /// What is chosen, in the words of the card ("Choose a color."); empty when the engine gave none.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<String>", optional))]
@@ -154,6 +175,7 @@ pub(crate) fn mp5_pick_options_after(
                         player: chooser.player,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source: cx.scope.source.id,
                             options: chooser.options.clone(),
                             text: chooser.text.clone(),
@@ -223,6 +245,7 @@ mod tests {
     fn options(list: Vec<ChoiceOption>) -> OptionOptions {
         OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: ObjectId(99),
             options: list,
             text: "Choose one.".into(),

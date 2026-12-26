@@ -23,6 +23,7 @@ pub mod knobs;
 pub mod naming;
 pub mod needs;
 pub mod priority;
+pub mod questions;
 mod race;
 pub mod reading;
 pub mod rules;
@@ -35,6 +36,7 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod tried;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
@@ -477,6 +479,9 @@ impl HeuristicBot {
             | DecisionKind::ChooseCards(_)
             | DecisionKind::ChooseCosts(_)
             | DecisionKind::DivideAmount(_)
+            | DecisionKind::OrderTriggers(_)
+            | DecisionKind::ChooseReplacement(_)
+            | DecisionKind::OrderCards(_)
                 if pending =>
             {
                 choices::searched_choice(&mut search, engine, decision, &mut self.random)
@@ -503,7 +508,7 @@ impl HeuristicBot {
                 return sets.swap_remove(0);
             }
             return search
-                .best(engine, sets, Horizon::Settle)
+                .best(engine, sets, choices::moment(engine))
                 .map_or(fallback, |(answer, _)| answer);
         }
         let ranked = targets::rank_targets(&seen, options);
@@ -534,7 +539,7 @@ impl HeuristicBot {
             return fallback;
         }
         search
-            .best(engine, tries, Horizon::Settle)
+            .best(engine, tries, choices::moment(engine))
             .map_or(fallback, |(answer, _)| answer)
     }
 

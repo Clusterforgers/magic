@@ -14,11 +14,11 @@ const seat = (n: number): Anchor => ({ kind: 'seat', seat: n })
 
 describe('selectorsOf', () => {
   it.each<[string, Anchor, string[]]>([
-    ['a card', card(12), ['button[data-object-id="12"]']],
+    ['a card', card(12), ['button[data-object-id="12"]', 'button[data-pile~="12"]']],
     [
       'a card with a controller',
       card(12, 3),
-      ['button[data-object-id="12"]', '[data-seat="3"]', '[data-tile-seat="3"]'],
+      ['button[data-object-id="12"]', 'button[data-pile~="12"]', '[data-seat="3"]', '[data-tile-seat="3"]'],
     ],
     ['a seat', seat(2), ['[data-seat="2"]', '[data-tile-seat="2"]']],
     ['seat 0', seat(0), ['[data-seat="0"]', '[data-tile-seat="0"]']],

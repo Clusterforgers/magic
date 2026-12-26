@@ -1,7 +1,7 @@
 //! Goal: devour, casualty and offspring play whole at tables of two, three and four seats: devour asks which of the controller's own permanents of its kind to sacrifice (never the opponents', never another kind, nobody when there are none) and the creature enters with its counters for each; casualty offers its sacrifice only when a creature of power N or more can pay it and copies the spell once when the cost is paid, without a second copy for the copy; offspring offers its cost only when the lands can pay it and makes one 1/1 token copy when it enters, none for the token itself; and every game replays to the same state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use crate::common::casting::lands;
+use crate::common::casting::{decline_barred, lands};
 use crate::common::{name_of, pid};
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::ObjectId;
@@ -224,12 +224,7 @@ fn cast_join_the_maestros(
     let mut driver = Driver::from_scenario(table(seats, &["Join the Maestros"], permanents))?;
     driver.begin_cast("Join the Maestros")?;
     match pays {
-        None => {
-            assert!(
-                !matches!(driver.decision()?.kind, DecisionKind::ChooseCosts(_)),
-                "no creature can pay casualty 2"
-            );
-        }
+        None => decline_barred(&mut driver, "Casualty 2")?,
         Some(paid) => {
             let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
                 panic!("casualty is asked: {}", driver.decision()?.kind.name());
@@ -340,10 +335,7 @@ fn cast_charger(seats: usize, mountains: usize, pays: Option<bool>) -> Result<Dr
     ))?;
     driver.begin_cast("Steampath Charger")?;
     match pays {
-        None => assert!(
-            !matches!(driver.decision()?.kind, DecisionKind::ChooseCosts(_)),
-            "the lands cannot pay offspring"
-        ),
+        None => decline_barred(&mut driver, "Offspring {2}")?,
         Some(paid) => {
             let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
                 panic!("offspring is asked: {}", driver.decision()?.kind.name());
