@@ -18,6 +18,7 @@ pub mod combat;
 pub mod deep;
 pub mod endgame;
 pub mod eval;
+mod fights;
 pub mod haunt;
 pub mod knobs;
 pub mod naming;

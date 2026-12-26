@@ -10,6 +10,7 @@ use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
 use super::eval::{creature_value, life_value, pressure};
+use super::fights::Fights;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
@@ -131,7 +132,7 @@ fn kills(attacker: &Body, blocker: &Body) -> bool {
 }
 
 /// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
-fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
+pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     let beyond = if follows(Rule::Keepers) {
         threat::engine_value(seen, body, bodies)
     } else {
@@ -862,7 +863,7 @@ pub fn payable_kill(engine: &Engine, seen: &Seen<'_>, options: &AttackOptions) -
 
 /// What a combat forecast is worth to `seen`'s team: the values of opposing creatures that die less its own, the life
 /// its players lose (a lethal hit weighing like a lost game) and half of what its opponents lose.
-fn forecast_score(
+pub(super) fn forecast_score(
     seen: &Seen<'_>,
     values: &BTreeMap<ObjectId, f64>,
     forecast: &CombatForecast,
@@ -914,39 +915,14 @@ pub fn greedy_blocks(
     budget: &mut u32,
     gangs: bool,
 ) -> Blocks {
-    scored_blocks(engine, player, options, budget, gangs).1
+    scored_blocks(&mut Fights::of(engine, player, options), budget, gangs).1
 }
 
-/// [`greedy_blocks`] with what their forecast is worth.
-fn scored_blocks(
-    engine: &Engine,
-    player: PlayerId,
-    options: &BlockOptions,
-    budget: &mut u32,
-    gangs: bool,
-) -> (f64, Blocks) {
-    let seen = Seen::new(engine.state(), player);
-    let bodies = seen.bodies();
-    let mut values: BTreeMap<ObjectId, f64> = bodies
-        .iter()
-        .map(|body| (body.id, worth_in_fight(&seen, body, &bodies)))
-        .collect();
-    // What the seat regenerates once it blocks is not lost.
-    for saved in super::clash::regrown(&seen, &bodies) {
-        values.insert(saved, 0.0);
-    }
-    let mut score = |blocks: &Blocks| -> Option<f64> {
-        if *budget == 0 || super::clock::stopped() || !options.accepts(blocks) {
-            return None;
-        }
-        *budget -= 1;
-        let forecast = engine
-            .preview_forecast(player, &Answer::DeclareBlockers(blocks.clone()))
-            .ok()?;
-        Some(forecast_score(&seen, &values, &forecast))
-    };
+/// [`greedy_blocks`] among `fights`, with what their forecast is worth.
+fn scored_blocks(fights: &mut Fights<'_>, budget: &mut u32, gangs: bool) -> (f64, Blocks) {
+    let options = fights.options();
     let mut blocks = options.legal_blocks();
-    let mut best = score(&blocks).unwrap_or(f64::MIN);
+    let mut best = fights.score(&blocks, budget).unwrap_or(f64::MIN);
     loop {
         let mut improved: Option<(f64, Blocks)> = None;
         for option in &options.blockers {
@@ -978,7 +954,7 @@ fn scored_blocks(
                     }
                 }
                 for candidate in tries {
-                    if let Some(value) = score(&candidate)
+                    if let Some(value) = fights.score(&candidate, budget)
                         && value > best + 0.01
                         && improved.as_ref().is_none_or(|(held, _)| value > *held)
                     {
@@ -988,8 +964,8 @@ fn scored_blocks(
             }
         }
         if improved.is_none() && gangs && follows(Rule::Triples) {
-            for candidate in super::clash::threes(&seen, options, &blocks) {
-                if let Some(value) = score(&candidate)
+            for candidate in super::clash::threes(fights.seen(), options, &blocks) {
+                if let Some(value) = fights.score(&candidate, budget)
                     && value > best + 0.01
                     && improved.as_ref().is_none_or(|(held, _)| value > *held)
                 {
@@ -1029,9 +1005,10 @@ pub fn block_candidates(
 ) -> Vec<Blocks> {
     let half = budget / 2;
     let mut first = half;
-    let greedy = greedy_blocks(engine, seat, options, &mut first, true);
+    let mut fights = Fights::of(engine, seat, options);
+    let greedy = scored_blocks(&mut fights, &mut first, true).1;
     let mut second = budget - half;
-    let plain = greedy_blocks(engine, seat, options, &mut second, false);
+    let plain = scored_blocks(&mut fights, &mut second, false).1;
     let plain = last_stand(engine, seat, options, plain);
     let mut candidates: Vec<Blocks> = vec![greedy.clone(), plain, options.legal_blocks()];
     for at in 0..greedy.len() {
@@ -1074,8 +1051,9 @@ fn last_stand(engine: &Engine, seat: PlayerId, options: &BlockOptions, blocks: B
         return blocks;
     }
     let mut left = LAST_STAND;
+    let mut fights = Fights::of(engine, seat, options);
     for gangs in [false, true] {
-        let more = greedy_blocks(engine, seat, options, &mut left, gangs);
+        let more = scored_blocks(&mut fights, &mut left, gangs).1;
         if options.accepts(&more) && !dies(engine, seat, &more) {
             return more;
         }
@@ -1097,10 +1075,11 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
             return greedy_blocks(engine, seat, options, &mut budget, false);
         }
         // Two on the best attacker may leave the others none: both ways are built and the better one stands.
+        let mut fights = Fights::of(engine, seat, options);
         let mut half = budget.div_ceil(2);
-        let (alone, single) = scored_blocks(engine, seat, options, &mut half, false);
+        let (alone, single) = scored_blocks(&mut fights, &mut half, false);
         let mut rest = budget / 2 + half;
-        let (together, pairs) = scored_blocks(engine, seat, options, &mut rest, true);
+        let (together, pairs) = scored_blocks(&mut fights, &mut rest, true);
         let blocks = if together > alone { pairs } else { single };
         return last_stand(engine, seat, options, blocks);
     }
