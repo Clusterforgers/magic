@@ -1,6 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { cardsApi } from '@/net/cards'
+import { devNews } from './newsScene'
 import { useDevTalk } from '@/features/chat/dev/talkScene'
 import { GameContext } from '@/features/game/gameContext'
 import { GameOver } from '@/features/game/GameOver'
@@ -115,6 +116,7 @@ export function DevTableRoute() {
     hides,
     watched,
     takeback,
+    news,
     goback,
     decks,
     cards,
@@ -266,6 +268,9 @@ export function DevTableRoute() {
       goBackOffer: { player: view.viewer, step: 'Main1', active: view.viewer, at: 0 },
     })
   }, [takeback, game, view])
+  useEffect(() => {
+    if (news === true && view !== null) game.session.store.setState({ since: devNews(view.objects) })
+  }, [news, game, view])
   useEffect(() => {
     if (goback === undefined || view === null) return
     const seats = view.players.map((player) => player.seat)

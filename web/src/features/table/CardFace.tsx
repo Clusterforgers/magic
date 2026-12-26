@@ -18,7 +18,7 @@ import {
   statusChips,
   typeLine,
 } from './cardModel'
-import type { CombatRole, Frame, Links, StatusChip } from './cardModel'
+import type { ChipTone, CombatRole, Frame, Links, StatusChip } from './cardModel'
 import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
 import { faceMarks } from './faceMarks'
 import type { LaterMark } from './faceMarks'
@@ -289,6 +289,12 @@ function LinkMark({
   )
 }
 
+const CHIP_LOOK: Record<ChipTone, string> = {
+  plain: 'bg-foreground text-background',
+  danger: 'bg-destructive text-background',
+  quiet: 'bg-background/70 text-foreground ring-1 ring-foreground/50 ring-inset',
+}
+
 interface TextFaceProps extends CardFaceProps {
   /** Draw it as a card: the face of a token whose picture the server has none of. */
   card?: boolean
@@ -320,7 +326,7 @@ export function TextFace({
   const turned = object.permanent?.tapped === true && !upright
   const frame = frameOf(object)
   const full = size !== 'compact' && !turned
-  const chips = statusChips(object, role)
+  const chips = statusChips(object, role, links?.news)
   const keywords = keywordLine(object)
   const pt = powerToughness(object)
   const stat = statCounterOf(object)
@@ -364,8 +370,7 @@ export function TextFace({
       parts: {
         height,
         namePx: NAME_PX[size],
-        nameLines:
-          turned && size === 'compact' ? 1 : nameRows(title, NAME_PX[size], width - nameSides),
+        nameLines: turned && size === 'compact' ? 1 : nameRows(title, NAME_PX[size], width - nameSides),
         costLines: priced
           ? rowsOf(
               costPips(shownCost).map(() => ({ px: PIP_PX - 2 })),
@@ -420,7 +425,14 @@ export function TextFace({
       )}
     >
       {/* The name plate of a narrow token gives its margins to the name. */}
-      <span className={cn(classes.name, parts.name, card && narrow && 'mx-0 border-0 px-px', 'leading-tight font-semibold')}>
+      <span
+        className={cn(
+          classes.name,
+          parts.name,
+          card && narrow && 'mx-0 border-0 px-px',
+          'leading-tight font-semibold',
+        )}
+      >
         <span data-name className={cn('block', nameLines)}>
           <Words text={title} single={single} />
         </span>
@@ -453,7 +465,7 @@ export function TextFace({
       >
         {drawn.chips.map(({ chip, sign }) => {
           const { label, tone } = chip
-          const back = tone === 'danger' ? 'bg-destructive' : 'bg-foreground'
+          const back = CHIP_LOOK[tone]
           if (sign)
             return (
               <GlyphMark
@@ -461,7 +473,7 @@ export function TextFace({
                 glyph={statusGlyph(chip)}
                 slot="card-status"
                 tone={tone}
-                className={cn('font-medium text-background', back, classes.text)}
+                className={cn('font-medium', back, classes.text)}
               />
             )
           return (
@@ -469,11 +481,7 @@ export function TextFace({
               key={label}
               data-slot="card-status"
               data-tone={tone}
-              className={cn(
-                'h-4 rounded-sm px-1 font-medium whitespace-nowrap text-background',
-                back,
-                classes.text,
-              )}
+              className={cn('h-4 rounded-sm px-1 font-medium whitespace-nowrap', back, classes.text)}
             >
               {label}
             </span>

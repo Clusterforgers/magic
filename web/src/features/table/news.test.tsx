@@ -1,0 +1,84 @@
+// Goal: what is new about a permanent since the player's last turn is drawn on its text face, over its picture and on a pile, in the word itself at every width, once and beside its other states; it is spoken in full, a pile says how many of its cards are new, and the mark is gone with the player's first play.
+import { screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { describe, expect, it } from 'vitest'
+import type { SinceTurn } from '@/play/sinceTurn'
+import { indexById } from '@/play/view'
+import type { ObjectView } from '@/protocol/generated'
+import { clone, must } from '@/test-utils/batches'
+import { card } from '@/test-utils/cards'
+import { renderTable } from '@/test-utils/tableHarness'
+import { Card } from './Card'
+import { cardLabel, newsLabel, statusChips } from './cardModel'
+import type { CardNews } from './cardModel'
+import { CardStack } from './CardStack'
+import { signPx, statusGlyph } from './narrowMarks'
+
+const bear = (over: Partial<ObjectView> = {}): ObjectView => card({ name: 'Grizzly Bears', ...over })
+const sick = bear({ permanent: { tapped: false, damage: 0, summoning_sick: true } })
+
+describe('the news on a card', () => {
+  it.each<[CardNews, string, string]>([
+    [{ what: 'New' }, 'New', 'new since your last turn'],
+    [{ what: 'Grew' }, 'Grew', 'grew since your last turn'],
+    [{ what: 'Taken' }, 'Taken', 'changed hands since your last turn'],
+    [{ what: 'New', count: 3 }, '3 new', '3 of them new since your last turn'],
+  ])('%o is drawn as "%s" and spoken in full', (news, label, words) => {
+    expect(newsLabel(news)).toBe(label)
+    const [chip] = statusChips(bear(), null, news)
+    expect(chip).toEqual({ label, tone: 'quiet', kind: 'news' })
+    // The sign of it is the word, so a narrow card has nothing to learn.
+    expect(chip === undefined ? null : statusGlyph(chip).text).toBe(label)
+    expect(chip === undefined ? 0 : signPx(statusGlyph(chip), 12)).toBeLessThan(48)
+    expect(cardLabel(bear(), null, { news })).toContain(words)
+  })
+
+  it.each<[string, CardNews | undefined, string[]]>([
+    ['no news', undefined, ['Sick']],
+    ['new, its controller having no turn', { what: 'New', idle: true }, ['New']],
+    ['new under the player whose turn it is', { what: 'New', idle: false }, ['Sick', 'New']],
+    ['grown', { what: 'Grew', idle: true }, ['Sick', 'Grew']],
+  ])('of a summoning sick creature: %s', (_what, news, labels) => {
+    expect(statusChips(sick, null, news).map((chip) => chip.label)).toEqual(labels)
+  })
+})
+
+/** The bears `ids` on the table of a seat whose last turn left `then`. */
+const show = (ui: ReactElement, ids: readonly number[], since: SinceTurn) =>
+  renderTable({
+    ui,
+    state: (state) => {
+      const view = clone(must(state.view))
+      view.objects = [...view.objects, ...ids.map((id) => ({ ...bear(), id }))]
+      return { ...state, view, objectsById: indexById(view.objects), since }
+    },
+  })
+const known = (...ids: number[]): SinceTurn['then'] =>
+  new Map(ids.map((id) => [id, { controller: bear().controller, size: 99 }]))
+const news = (container: HTMLElement) => container.querySelector('[data-tone="quiet"]')?.textContent
+
+describe('the news on the table', () => {
+  it.each<[string, boolean, string | undefined]>([
+    ['until the first play', true, 'New'],
+    ['and no longer', false, undefined],
+  ])('stands on a card %s', (_what, open, mark) => {
+    const { container } = show(<Card id={900} />, [900], { open, then: known() })
+    expect(news(container)).toBe(mark)
+    expect(screen.getByRole('button').getAttribute('aria-label')?.includes('new since')).toBe(open)
+  })
+
+  it.each<[string, number[], string | undefined, string]>([
+    ['all of them', [], 'New', 'new since your last turn'],
+    ['some of them', [900, 902], '1 new', '1 of them new since your last turn'],
+    ['none of them', [900, 901, 902], undefined, 'Grizzly Bears'],
+  ])('says of a pile that %s are new', (_what, old, mark, words) => {
+    const pile = [900, 901, 902]
+    const { container } = show(
+      <CardStack id={900} count={3} members={pile} onOpen={() => undefined} />,
+      pile,
+      { open: true, then: known(...old) },
+    )
+    expect(news(container)).toBe(mark)
+    expect(screen.getByRole('button')).toHaveAccessibleName(expect.stringContaining(words))
+  })
+})

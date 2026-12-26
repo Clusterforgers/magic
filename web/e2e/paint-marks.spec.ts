@@ -66,6 +66,7 @@ const SCENES: [string, string, MarkName[]][] = [
   ['a boss fight', 'boss=0&rework=2', ['turnFrame']],
   ['a pod with all it can say', 'seats=2&pod=uses.exile.effects.damage', ['pileUse', 'podMark', 'podDamage']],
   ['cards that hold something', 'seats=2&holds=1', ['status', 'doing', 'grant', 'foreign']],
+  ['what is new since your last turn', 'seats=4&turn=you&news=1', ['news', 'turnFrame']],
   ['cards that are doing something', 'seats=4&doing=1', ['status', 'doing', 'counter', 'pile']],
 ]
 

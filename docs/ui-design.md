@@ -577,6 +577,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - A counter is its kind in words and how many; what has no room is "3 more", since a plus and a number beside counters reads as a bonus.
 - What the card is doing (attacking, blocking) comes before who checked its rules.
 - During a choice on the board a card outside it is dark: a picture at half its light, a text face with its parts at 0.4 and no colour in its frame, its name at full strength.
+- What is new since your last turn ("New", "Grew", "Taken") is no state: a dark mark with a thin line, no ring and no colour, so it is never taken for chosen, attacking or a target. It goes with your first play.
 - An arrow starts and ends at the card as it is drawn, so at a tapped card and not at the place it stood in.
 - In a seat's corner the count of a pile takes the place of the top card's numbers, and a commander's tax stands above them.
 - What each sign says stands in the help menu under "Signs and keys" (`CardSigns`), under the presses and keys; a new sign or key is a line in `cardSignList.ts`. The key of the arrows is drawn at the strength of the arrows.

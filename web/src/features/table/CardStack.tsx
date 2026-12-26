@@ -10,6 +10,7 @@ import { ChosenMark } from './ChosenMark'
 import { useDrawnWidth } from './ImageFace'
 import { useCardMark, useMarksStore } from './prompt/marks'
 import { combatRoleIn } from './selectors'
+import { useNews } from './useLinks'
 import { usePreviewHandlers } from './usePreviewHandlers'
 
 /** A card this wide (px) has room for the count of its pile in larger figures. */
@@ -87,6 +88,7 @@ export const CardStack = memo(function CardStack({
   const marks = useMarksStore()
   const drawnWidth = useDrawnWidth(size, fit)
   const role = usePlay((state) => combatRoleIn(state, id))
+  const news = useNews(members)
   const chosen = highlight === 'selected'
   const picks = chosen || highlight === 'legal'
   // A click opens the stack and pins nothing: it is an act, not a request to look.
@@ -110,7 +112,7 @@ export const CardStack = memo(function CardStack({
       data-in-combat={role === null ? undefined : true}
       data-size={size}
       data-tapped={tapped || undefined}
-      aria-label={`${count} × ${cardLabel(object, role)}, stacked${words}`}
+      aria-label={`${count} × ${cardLabel(object, role, news === undefined ? {} : { news })}, stacked${words}`}
       aria-expanded={picks ? undefined : false}
       aria-pressed={picks && toggles ? chosen : undefined}
       tabIndex={tabbable ? 0 : -1}
@@ -123,7 +125,15 @@ export const CardStack = memo(function CardStack({
         chosen ? PILE_MARK.selected : picks ? PILE_MARK.legal : null,
       )}
     >
-      <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked={!picks} />
+      <CardFace
+        object={object}
+        role={role}
+        size={size}
+        fit={fit}
+        note={note}
+        stacked={!picks}
+        links={news === undefined ? undefined : { news }}
+      />
       {covered ? null : (
         <StackCount
           count={count}

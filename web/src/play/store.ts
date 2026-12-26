@@ -42,6 +42,7 @@ import { hostFromWire, hostsBefore } from './hosts'
 import { namesToRemember, ownersToRemember, revealedViews } from './rememberNames'
 import type { HostRef } from './hosts'
 import type { PreviewState } from './preview'
+import type { SinceTurn } from './sinceTurn'
 
 /** How many of the most recent events `log` keeps. */
 export const LOG_LIMIT = 500
@@ -138,6 +139,8 @@ export interface PlayState {
    * `LOG_NAMES_LIMIT`, the newest objects.
    */
   logNames: Readonly<Record<ObjectId, string>>
+  /** The battlefield as this seat's last turn left it, while its turn asks what is new (`sinceTurn.ts`); null before that. */
+  since: SinceTurn | null
   /** How many snapshots the session has applied: a state that jumped with one is no batch, whatever its log holds. */
   snapshots: number
   /** The most recent chat lines (at most `CHAT_LIMIT`), oldest first. */
@@ -318,6 +321,7 @@ export function initialPlayState(): PlayState {
     clock: null,
     log: [],
     logNames: {},
+    since: null,
     chat: [],
     chatSelf: null,
     chatCalled: null,
