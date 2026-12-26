@@ -5,14 +5,17 @@
 //! decision looked at; `OUT=<file>` adds the lines to a file. `MINUTES=n` starts no game after that many. `QUOTA`
 //! names the decisions looked at in a game (`attack=2,main=2,reply=0.5`; sorts: attack, block, main, reply, other,
 //! target, choice, small, opening), `SENSE=n` plays the bots by the common-sense rules up to `n` alone while the games
-//! played on follow them all, `SCREEN=normal` narrows the field by Normal's games too, `FIELD=n` bounds the answers
-//! compared and `WINDOWS=all` asks at every priority.
+//! played on follow them all, `PROOF=normal` proves by Normal's games, `FIELD=n` bounds the answers
+//! compared, `RACE=n` the seconds for one race and `WINDOWS=all` asks at every priority.
+//!
+//! `VERBOSE=1` prints a line for each decision as it is done.
 //!
 //! `... <mode> <level> show <seed> <nth>` plays the game to that answer again and prints the table, the answers the bot
-//! simulated and the comparison in new worlds (`WORLDS=n`, 96); `AGAINST=<text>` compares the first answer that holds
-//! the text instead of the best one.
+//! simulated, the comparison and the best answer compared again by Normal's games in new worlds (`WORLDS=n`, 48);
+//! `AGAINST=<text>` does so for the first answer that holds the text.
 //!
-//! `... rank <file>...` ranks the kinds of move in such files, `SHOW=n` with up to n findings of each kind.
+//! `... rank <file>...` ranks the kinds of move in such files, `SHOW=n` with up to n findings of each kind, and `... confirm
+//! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`.
 //!
 //! `... <mode> <level> cost <seed>` prints what a game played on takes by each policy.
 //!
@@ -36,13 +39,16 @@ use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
+use mtg_engine::decision::Answer;
 use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Level, SeatBrain, Settings, brain, paced_brain};
 use mtg_testkit::overlooked::playout::play_on;
 use mtg_testkit::overlooked::report::{Record, finding, ranked, table as ranking};
 use mtg_testkit::overlooked::sample::{Limits, Quota, find, sample};
-use mtg_testkit::overlooked::{Care, Policy, Sort, examine, judge, show, wide};
+use mtg_testkit::overlooked::{
+    Bounds, Care, Finalist, Policy, Sort, Spot, examine, judge, show, wide,
+};
 use mtg_testkit::sense::decks::{Mode, table};
 
 /// The value of the variable `name`.
@@ -108,7 +114,7 @@ fn limits() -> Limits {
 /// The decisions looked at in a game.
 fn quota() -> Quota {
     let named = std::env::var("QUOTA").unwrap_or_else(|_| {
-        "attack=2,block=1,main=2,reply=1,other=1,target=1,choice=1,small=0.25,opening=0.25".into()
+        "attack=2,block=1,main=3,reply=1,other=1,target=1,choice=1,small=0.25,opening=0.25".into()
     });
     named
         .split(',')
@@ -123,8 +129,9 @@ fn quota() -> Quota {
 fn care() -> Care {
     let mut care = Care::usual();
     care.field = var("FIELD", care.field);
-    if std::env::var("SCREEN").is_ok_and(|v| v == "normal") {
-        care.screen = Policy::Bots(Settings::NORMAL.untimed());
+    care.seconds = var("RACE", care.seconds);
+    if std::env::var("PROOF").is_ok_and(|v| v == "normal") {
+        care.proof = Policy::Bots(Settings::NORMAL.untimed());
     }
     care
 }
@@ -162,14 +169,27 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
                     let took = begun.elapsed().as_secs_f64();
                     let mut lines = String::new();
                     let mut records = Vec::new();
-                    let (mut played, mut undecided) = (0, 0);
+                    let (mut played, mut undecided, mut given_up) = (0, 0, 0);
                     for spot in &game.spots {
+                        let looked = Instant::now();
                         let Some(seen) = examine(spot, &care, worlds_of(seed, spot.nth)) else {
                             continue;
                         };
                         played += seen.played;
                         undecided += seen.undecided;
+                        given_up += usize::from(seen.given_up);
                         let record = Record::of(mode, level, seed, &seen);
+                        if var("VERBOSE", 0) > 0 {
+                            eprintln!(
+                                "  {seed} {}: {:?}, turn {}, {} answers, {} played on, {:.1} s",
+                                seen.nth,
+                                seen.sort,
+                                seen.turn,
+                                seen.found,
+                                seen.played,
+                                looked.elapsed().as_secs_f64()
+                            );
+                        }
                         lines += &format!("{}\n", record.line());
                         records.push(record);
                     }
@@ -179,7 +199,7 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
                         .map(|(sort, n)| format!("{sort:?} {n}"))
                         .collect();
                     eprintln!(
-                        "seed {seed}: {:?}, turn {}, {took:.1} s, {}; {} looked at, {played} played on, {undecided} undecided, {:.1} s",
+                        "seed {seed}: {:?}, turn {}, {took:.1} s, {}; {} looked at, {played} played on, {undecided} undecided, {given_up} given up, {:.1} s",
                         game.result,
                         game.turns,
                         met.join(" "),
@@ -207,8 +227,9 @@ fn tell(records: &[Record], games: usize) {
     let groups = ranked(records, games);
     let proven = records.iter().filter(|record| record.proven()).count();
     println!(
-        "{games} games, {} decisions looked at, {proven} with a better move\n",
-        records.len()
+        "{games} games, {} decisions looked at, {proven} with a better move, {} given up for their cost\n",
+        records.len(),
+        records.iter().filter(|record| record.given_up).count()
     );
     println!("{}", ranking(&groups));
     for group in &groups {
@@ -218,8 +239,8 @@ fn tell(records: &[Record], games: usize) {
     }
 }
 
-/// Ranks what the files hold.
-fn rank(files: &[String]) {
+/// The games counted in `files` and their records.
+fn read(files: &[String]) -> (usize, Vec<Record>) {
     let (mut games, mut records) = (0, Vec::new());
     for file in files {
         for line in std::fs::read_to_string(file).unwrap().lines() {
@@ -229,7 +250,7 @@ fn rank(files: &[String]) {
             }
         }
     }
-    tell(&records, games);
+    (games, records)
 }
 
 /// Shows the decision `nth` of the game of `seed` and compares its answers again.
@@ -243,34 +264,107 @@ fn shown(mode: &str, level: &str, seed: u64, nth: usize) {
         println!("  simulated: {}", show::words(&spot.engine, tried));
     }
     let mut care = care();
+    care.seconds = f64::INFINITY;
     let key = worlds_of(seed, nth);
-    let against = std::env::var("AGAINST").ok();
-    if let Some(text) = against {
-        let field = wide(&spot.engine, &decision, &spot.chosen, 400, key);
-        let better = field
-            .answers
-            .iter()
-            .skip(1)
-            .find(|answer| show::words(&spot.engine, answer).contains(&text))
-            .expect("no such answer")
-            .clone();
-        care.rounds = vec![(1, 1)];
-        care.looks = vec![var("WORLDS", 96)];
-        // One world of the race never drops the answer asked about.
-        let pair = [spot.chosen.clone(), better];
-        let judged = judge(&spot.engine, decision.player, &pair, &care, key ^ 0xF5E5);
-        println!(
-            "against {}: {judged:?}",
-            show::words(&spot.engine, &pair[1])
-        );
-        return;
-    }
-    let worlds: usize = var("WORLDS", 96);
-    care.looks = vec![worlds / 2, worlds];
     let seen = examine(&spot, &care, key).unwrap();
-    let record = Record::of(mode, level, seed, &seen);
+    let mut record = Record::of(mode, level, seed, &seen);
     println!("{} answers, {} games played on", seen.found, seen.played);
     println!("{}", finding(&record).unwrap_or("nothing better".into()));
+    if let Some(better) = &mut record.better {
+        if let Ok(text) = std::env::var("AGAINST") {
+            better.answer = text;
+        }
+        match again(&spot, &better.answer, var("WORLDS", 48), key) {
+            Some((answer, sure)) => println!("by Normal's games: {answer} {}", told(&sure)),
+            None => println!("no such answer"),
+        }
+    }
+}
+
+/// A gain in words.
+fn told(sure: &Finalist) -> String {
+    format!(
+        "+{:.0} ± {:.0} of 100 over {} worlds (won {:+.0})",
+        100.0 * sure.fresh.mean(),
+        196.0 * sure.fresh.error(),
+        sure.fresh.worlds,
+        100.0 * sure.wins.mean()
+    )
+}
+
+/// Compares the answer to `spot` whose words hold `text` with the bot's in `worlds` new worlds, by Normal's games.
+fn again(spot: &Spot, text: &str, worlds: usize, key: u64) -> Option<(String, Finalist)> {
+    let decision = spot.engine.decision()?.clone();
+    let table = judge::redealt(&spot.engine, decision.player, key, 0);
+    let field = wide(&table, &decision, &spot.chosen, 400, key);
+    let words: Vec<String> = field
+        .answers
+        .iter()
+        .map(|answer| show::words(&spot.engine, answer))
+        .collect();
+    let at = words.iter().skip(1).position(|word| word == text);
+    let at = at.or_else(|| words.iter().skip(1).position(|word| word.contains(text)))?;
+    let better = field.answers.get(at + 1)?.clone();
+    let named = show::words(&spot.engine, &better);
+    let pair = [spot.chosen.clone(), better];
+    let care = Care::sure(worlds);
+    let judged = judge(&spot.engine, decision.player, &pair, &care, key ^ 0xF5E5);
+    Some((named, judged.finalist?))
+}
+
+/// Compares the findings in `files` again by Normal's games in new worlds, the dearest kinds first.
+fn confirm(files: &[String]) {
+    let (_, records) = read(files);
+    let mut proven: Vec<Record> = records.into_iter().filter(Record::proven).collect();
+    proven.sort_by(|a, b| {
+        let sure = |r: &Record| {
+            r.better
+                .as_ref()
+                .map_or(0.0, |b| b.fresh.mean() / b.fresh.error())
+        };
+        sure(b).total_cmp(&sure(a))
+    });
+    let (next, started) = (AtomicU64::new(0), Instant::now());
+    let minutes: f64 = var("MINUTES", f64::INFINITY);
+    let counts = Mutex::new((0, 0, 0));
+    std::thread::scope(|scope| {
+        for _ in 0..var("THREADS", 4) {
+            scope.spawn(|| {
+                while started.elapsed().as_secs_f64() < 60.0 * minutes {
+                    let at = next.fetch_add(1, Ordering::SeqCst) as usize;
+                    let Some(record) = proven.get(at) else {
+                        break;
+                    };
+                    let (mode, seed) = (record.mode.as_str(), record.seed);
+                    let mut seated = brains(mode, &record.level, seed);
+                    let spot = find(dealt(mode, seed), &mut seated, limits(), record.nth);
+                    let better = record.better.as_ref().unwrap();
+                    let key = worlds_of(seed, record.nth);
+                    let sure =
+                        spot.and_then(|spot| again(&spot, &better.answer, var("WORLDS", 48), key));
+                    let mut counts = counts.lock().unwrap();
+                    let Some((_, sure)) = sure else {
+                        println!("? {}", finding(record).unwrap());
+                        continue;
+                    };
+                    let fresh = sure.fresh;
+                    let verdict = if fresh.mean() >= 2.0 * fresh.error() {
+                        counts.0 += 1;
+                        "holds"
+                    } else if fresh.mean() > 0.0 {
+                        counts.1 += 1;
+                        "ahead"
+                    } else {
+                        counts.2 += 1;
+                        "falls"
+                    };
+                    println!("{verdict} {} | {}", told(&sure), finding(record).unwrap());
+                }
+            });
+        }
+    });
+    let (holds, ahead, falls) = counts.into_inner().unwrap();
+    println!("{holds} hold beyond luck, {ahead} are ahead, {falls} fall");
 }
 
 /// Prints the seconds and answers a game played on takes from decisions of the game of `seed`, by each policy.
@@ -286,17 +380,22 @@ fn cost(mode: &str, level: &str, seed: u64) {
             spot.sort,
             spot.engine.state().turn().number()
         );
-        let sparse = Settings {
-            sims: 12,
-            forecasts: 40,
-            ..Settings::NORMAL.untimed()
+        let seats = spot.engine.state().players().len() as u32;
+        let near = Bounds {
+            turns: care.ahead * seats,
+            ..care.bounds
         };
-        for policy in [Policy::Quick, Policy::Bots(sparse), care.proof] {
+        for (policy, bounds) in [
+            (Policy::Plain, near),
+            (Policy::Quick, near),
+            (Policy::Quick, care.bounds),
+            (Policy::Bots(Settings::NORMAL.untimed()), care.bounds),
+        ] {
             let begun = Instant::now();
             let ends: Vec<_> = (0..4)
                 .filter_map(|world| {
                     let table = judge::redealt(&spot.engine, seat, seed, world);
-                    play_on(table, spot.chosen.clone(), seat, policy, seed, care.bounds)
+                    play_on(table, spot.chosen.clone(), seat, policy, seed, bounds)
                 })
                 .collect();
             let answers: usize = ends.iter().map(|end| end.answers).sum();
@@ -315,7 +414,11 @@ fn cost(mode: &str, level: &str, seed: u64) {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|first| first == "rank") {
-        return rank(&args[1..]);
+        let (games, records) = read(&args[1..]);
+        return tell(&records, games);
+    }
+    if args.first().is_some_and(|first| first == "confirm") {
+        return confirm(&args[1..]);
     }
     let number = |at: usize, default: u64| args.get(at).map_or(default, |a| a.parse().unwrap());
     let (mode, level) = (args[0].as_str(), args[1].as_str());

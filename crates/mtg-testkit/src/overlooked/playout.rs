@@ -1,6 +1,8 @@
 //! A game played on from an answer to its end, with the bots' policy at every seat, and who came out of it.
 
+use mtg_cards::value::CounterKind;
 use mtg_core::ids::PlayerId;
+use mtg_engine::characteristics::characteristics;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameResult, GameState, Reading};
@@ -19,6 +21,8 @@ use crate::windows::{asks, is_default};
 pub enum Policy {
     /// The quick answers of the bots' own rollouts, each cast judged by trying it: cheap, and blind to most abilities.
     Quick,
+    /// The same with each spell cast as soon as it can be: the cheapest.
+    Plain,
     /// Normal, with the settings given; asked at the windows of a live table.
     Bots(Settings),
 }
@@ -40,6 +44,9 @@ pub struct Ended {
     /// The share of the opponents its team outlasted: 1 for a won game; an undecided game counts half of those still
     /// in it with the seat.
     pub share: f64,
+    /// The share, with a game still open counted by who stands better: what each living side has in life, power,
+    /// loyalty, permanents and cards in hand. Rough, and used to narrow a field alone.
+    pub standing: f64,
     /// Whether its team won.
     pub won: bool,
     /// Whether the game ended, or the seat's part in it.
@@ -76,15 +83,16 @@ pub fn play_on(
     bounds: Bounds,
 ) -> Option<Ended> {
     let first = world.state().turn().number();
-    let mut rollout = Search::new(seat, rollout_settings(Weights::NORMAL), key).judged(true);
+    let mut rollout =
+        Search::new(seat, rollout_settings(Weights::NORMAL), key).judged(policy == Policy::Quick);
     let mut brains: Vec<HeuristicBot> = match policy {
-        Policy::Quick => Vec::new(),
+        Policy::Quick | Policy::Plain => Vec::new(),
         Policy::Bots(settings) => (0..world.state().players().len())
             .map(|at| HeuristicBot::new(key, PlayerId::from_index(at), settings))
             .collect(),
     };
     world.set_reading(Some(match policy {
-        Policy::Quick => crate::brain::reading::rollout(seat),
+        Policy::Quick | Policy::Plain => crate::brain::reading::rollout(seat),
         Policy::Bots(_) => Reading { seat, reads: live },
     }));
     // The answer judged is given as it is: one the engine would have changed first is not the one asked about.
@@ -103,7 +111,7 @@ pub fn play_on(
         }
         let priority = matches!(decision.kind, DecisionKind::Priority(_));
         let answer = match policy {
-            Policy::Quick => offers
+            Policy::Quick | Policy::Plain => offers
                 .refused(&world, &decision, SIMULATED_OFFERS)
                 .unwrap_or_else(|| rollout.quick(&world, &decision)),
             Policy::Bots(_) if priority && !asks(state, &decision) => {
@@ -119,6 +127,40 @@ pub fn play_on(
         answers += 1;
     }
     Some(ended(&world, seat, answers))
+}
+
+/// What the team of `seat` has, by the head, and what the opponents still in the game have together.
+fn strengths(state: &GameState, seat: PlayerId) -> (f64, f64) {
+    let (mut own, mut mates, mut others) = (0.0, 0.0, 0.0);
+    for player in state.players() {
+        let id = player.id();
+        if !state.is_alive(id) {
+            continue;
+        }
+        let life = f64::from(player.life().max(0)) * 20.0
+            / f64::from(state.ruleset().starting_life(id).max(1));
+        let mut has = life / 2.0 + 1.5 * super::judge::count(state.zone(Zone::Hand(id)).len());
+        for permanent in state.zone(Zone::Battlefield) {
+            let Some(object) = state.object(*permanent) else {
+                continue;
+            };
+            if Option::<PlayerId>::from(object.controller()) != Some(id) {
+                continue;
+            }
+            let loyalty = object
+                .permanent()
+                .map_or(0, |held| held.counters_of(&CounterKind::Loyalty));
+            let power = characteristics(state, *permanent).and_then(|chars| chars.power);
+            has += 1.0 + f64::from(power.unwrap_or(0).max(0)) + f64::from(loyalty);
+        }
+        if id == seat || state.are_teammates(id, seat) {
+            own += has;
+            mates += 1.0;
+        } else {
+            others += has;
+        }
+    }
+    (own / f64::max(mates, 1.0), others)
 }
 
 /// How `world` stands for `seat` after `answers`.
@@ -139,8 +181,15 @@ fn ended(world: &Engine, seat: PlayerId, answers: usize) -> Ended {
     } else {
         (out + left / 2.0) / all.max(1.0)
     };
+    let standing = if decided {
+        share
+    } else {
+        let (own, others) = strengths(state, seat);
+        (out + left * own / (own + others / left.max(1.0)).max(1.0)) / all.max(1.0)
+    };
     Ended {
         share,
+        standing,
         won,
         decided,
         answers,

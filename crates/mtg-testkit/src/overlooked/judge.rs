@@ -1,6 +1,9 @@
 //! Which of many answers wins more often than the one a bot gave. Every answer is played on in the same redealt worlds,
 //! so two are compared by their differences; answers clearly behind drop out, and those left are played again in worlds
-//! the choice did not see, since the best of many noisy ones looks good by luck.
+//! the choice did not see, since the best of many noisy ones looks good by luck. The race plays a few rounds of the table
+//! on and asks who stands better; the proof plays to the end of the game and asks who won.
+
+use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
@@ -15,7 +18,10 @@ pub struct Care {
     pub field: usize,
     /// Who plays on while the field is narrowed.
     pub screen: Policy,
-    /// The worlds after which at most so many others are still compared, in rising order; the last ends the race.
+    /// The rounds of the table a game is played on for while the field is narrowed, then told by who stands better.
+    pub ahead: u32,
+    /// The worlds after which at most so many others are still compared, in rising order; the last ends the race. None
+    /// where there is no race: the first of the others is the finalist.
     pub rounds: Vec<(usize, usize)>,
     /// Who plays on in the fresh worlds.
     pub proof: Policy,
@@ -24,6 +30,9 @@ pub struct Care {
     pub looks: Vec<usize>,
     /// Where a game played on stops.
     pub bounds: Bounds,
+    /// The seconds after which a race is given up, and the proof ends with the worlds it has; a crowded table costs
+    /// more than it tells. Infinite where the same answer has to come out again.
+    pub seconds: f64,
 }
 
 /// The standard errors by which an answer behind the bot's drops out of the race.
@@ -31,6 +40,9 @@ const CLEAR: f64 = 2.0;
 
 /// The worlds after which answers that never came out differently are taken for equal.
 const SAME: usize = 8;
+
+/// The standard errors a finalist has to stay ahead by at each look at the fresh worlds.
+const HOPE: f64 = 0.5;
 
 /// The standard errors by which a finalist has to win in the fresh worlds to be a finding.
 pub const PROVEN: f64 = 2.5;
@@ -116,12 +128,14 @@ pub struct Finalist {
 pub struct Judged {
     /// The answer that beat the bot's in the race, retested; none when none was ahead.
     pub finalist: Option<Finalist>,
-    /// The share of the opponents the bot's own answer outlasted in the race.
+    /// How the seat stood on average at the end of the race after the bot's own answer, 1 for a won game.
     pub base: f64,
     /// Games played on.
     pub played: usize,
-    /// How many of them came to no end.
+    /// How many of those in the fresh worlds came to no end.
     pub undecided: usize,
+    /// Whether the race took too long and named no answer.
+    pub given_up: bool,
 }
 
 /// The seed of the redealt world number `world` of the comparison `key`.
@@ -143,7 +157,15 @@ const FRESH: usize = 1 << 20;
 /// Compares the first of `answers`, the one `seat` gave to the decision pending in `engine`, with the others.
 pub fn judge(engine: &Engine, seat: PlayerId, answers: &[Answer], care: &Care, key: u64) -> Judged {
     let mut judged = Judged::default();
-    let play = |world: usize, at: usize, policy: Policy| -> Option<Ended> {
+    let begun = Instant::now();
+    let late = |times: f64| begun.elapsed().as_secs_f64() > times * care.seconds;
+    let mut given_up = false;
+    let seats = u32::try_from(engine.state().players().len()).unwrap_or(2);
+    let near = Bounds {
+        turns: care.ahead * seats,
+        ..care.bounds
+    };
+    let play = |world: usize, at: usize, policy: Policy, bounds: Bounds| -> Option<Ended> {
         let table = redealt(engine, seat, key, world);
         play_on(
             table,
@@ -151,30 +173,37 @@ pub fn judge(engine: &Engine, seat: PlayerId, answers: &[Answer], care: &Care, k
             seat,
             policy,
             deal(key, world),
-            care.bounds,
+            bounds,
         )
     };
     let mut open: Vec<(usize, Gain)> = (1..answers.len()).map(|at| (at, Gain::default())).collect();
     let mut base = Gain::default();
+    let (mut played, mut undecided) = (0, 0);
     let mut count_game = |ended: Ended| {
-        judged.played += 1;
-        judged.undecided += usize::from(!ended.decided);
+        played += 1;
         ended
     };
     let mut from = 0;
     for (until, keep) in &care.rounds {
         for world in from..*until {
-            let Some(own) = play(world, 0, care.screen).map(&mut count_game) else {
+            given_up |= late(1.0);
+            if given_up {
+                break;
+            }
+            let Some(own) = play(world, 0, care.screen, near).map(&mut count_game) else {
                 continue;
             };
-            base.add(own.share);
+            base.add(own.standing);
             for (at, gain) in &mut open {
-                if let Some(other) = play(world, *at, care.screen).map(&mut count_game) {
-                    gain.add(other.share - own.share);
+                if let Some(other) = play(world, *at, care.screen, near).map(&mut count_game) {
+                    gain.add(other.standing - own.standing);
                 }
             }
         }
         from = *until;
+        if given_up {
+            open.clear();
+        }
         // A game that is won or lost whatever is answered tells nothing for more worlds.
         if from >= SAME && open.iter().all(|(_, gain)| gain.squares == 0.0) {
             break;
@@ -186,22 +215,24 @@ pub fn judge(engine: &Engine, seat: PlayerId, answers: &[Answer], care: &Care, k
             break;
         }
     }
-    let best = open.first().filter(|(_, gain)| gain.mean() > 0.0).copied();
+    let ahead = |(_, gain): &&(usize, Gain)| gain.worlds == 0 || gain.mean() > gain.error();
+    let best = open.first().filter(ahead).copied();
     let finalist = best.map(|(at, race)| {
         let (mut fresh, mut wins) = (Gain::default(), Gain::default());
         let mut from = 0;
         for until in &care.looks {
             for world in from..*until {
-                let own = play(FRESH + world, 0, care.proof).map(&mut count_game);
-                let other = play(FRESH + world, at, care.proof).map(&mut count_game);
+                let own = play(FRESH + world, 0, care.proof, care.bounds).map(&mut count_game);
+                let other = play(FRESH + world, at, care.proof, care.bounds).map(&mut count_game);
                 if let (Some(own), Some(other)) = (own, other) {
+                    undecided += usize::from(!own.decided) + usize::from(!other.decided);
                     fresh.add(other.share - own.share);
                     let won = |ended: Ended| f64::from(u8::from(ended.won));
                     wins.add(won(other) - won(own));
                 }
             }
             from = *until;
-            if fresh.mean() < 0.5 * fresh.error() {
+            if fresh.mean() < HOPE * fresh.error() || late(3.0) {
                 break;
             }
         }
@@ -213,6 +244,9 @@ pub fn judge(engine: &Engine, seat: PlayerId, answers: &[Answer], care: &Care, k
         }
     });
     judged.base = base.mean();
+    judged.played = played;
+    judged.undecided = undecided;
+    judged.given_up = given_up;
     judged.finalist = finalist;
     judged
 }

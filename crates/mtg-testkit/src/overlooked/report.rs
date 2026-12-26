@@ -27,6 +27,8 @@ pub struct Record {
     pub weight: f64,
     /// Different legal answers found.
     pub found: usize,
+    /// Whether the race was given up for its cost.
+    pub given_up: bool,
     /// The better answer, if one was ahead in the race.
     pub better: Option<Better>,
 }
@@ -82,6 +84,7 @@ impl Record {
             sort: format!("{:?}", examined.sort),
             weight: examined.weight,
             found: examined.found,
+            given_up: examined.given_up,
             better,
         }
     }
@@ -104,6 +107,7 @@ impl Record {
         json!({
             "mode": self.mode, "level": self.level, "seed": self.seed, "nth": self.nth,
             "turn": self.turn, "sort": self.sort, "weight": self.weight, "found": self.found,
+            "given_up": self.given_up,
             "better": better,
         })
         .to_string()
@@ -141,6 +145,10 @@ impl Record {
             sort: words(&value, "sort")?,
             weight: value.get("weight")?.as_f64()?,
             found: whole(value.get("found")?)?,
+            given_up: value
+                .get("given_up")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
             better,
         })
     }
@@ -157,8 +165,8 @@ pub struct Group {
     pub proven: usize,
     /// The proven ones a hundred games hold.
     pub often: f64,
-    /// What every one ahead in the race gains in fresh worlds, in hundredths of a win over a hundred games: the choice
-    /// did not see those worlds, so luck adds nothing to it on average.
+    /// What the proven ones gain in hundredths of a win over a hundred games, each counted at a standard error below
+    /// its mean: those that passed the proof were lucky on average.
     pub cost: f64,
     /// The standard error of `cost`, from one decision to the next.
     pub error: f64,
@@ -185,11 +193,12 @@ pub fn ranked(records: &[Record], games: usize) -> Vec<Group> {
             };
             (group, 0.0)
         });
-        let given_up = record.weight * better.fresh.mean() * 100.0;
         group.ahead += 1;
-        group.cost += given_up * per_hundred;
-        *squares += (given_up * per_hundred).powi(2);
         if record.proven() {
+            let sure = better.fresh.mean() - better.fresh.error();
+            let lost = record.weight * sure * 100.0 * per_hundred;
+            group.cost += lost;
+            *squares += lost.powi(2);
             group.proven += 1;
             group.often += record.weight * per_hundred;
             *group.letters.entry(better.letter).or_default() += 1;
@@ -277,7 +286,8 @@ pub fn finding(record: &Record) -> Option<String> {
 #[cfg(test)]
 mod tests {
     //! Goal: a record reads back from its line, and the ranking counts each decision for the ones it stands for, puts the
-    //! dearest kind first and lets a kind that gains nothing in fresh worlds sink.
+    //! dearest kind first and counts nothing for a kind that gains nothing in fresh worlds.
+    #![allow(clippy::expect_used)]
     use rstest::rstest;
 
     use super::*;
@@ -293,6 +303,7 @@ mod tests {
             sort: "Attack".into(),
             weight,
             found: 9,
+            given_up: false,
             better: Some(Better {
                 kind: kind.into(),
                 letter: 'A',
@@ -320,8 +331,8 @@ mod tests {
     #[test]
     fn the_dearest_kind_comes_first() {
         let records = [
-            record("rare and dear", 1.0, 96, 0.5, 0.05),
-            record("common and cheap", 10.0, 96, 0.1, 0.03),
+            record("rare and dear", 1.0, 96, 0.55, 0.05),
+            record("common and cheap", 10.0, 96, 0.13, 0.03),
             record("luck", 30.0, 12, -0.02, 0.1),
         ];
         let groups = ranked(&records, 10);

@@ -27,21 +27,34 @@ pub use wide::wide;
 use crate::brain::Settings;
 
 impl Care {
-    /// A comparison that takes a few seconds in a duel: the field is narrowed by quick games, the winner proven by
-    /// Normal's.
+    /// A comparison that takes some ten seconds in a duel and a minute in a pod: the field is narrowed by the plainest
+    /// games, the winner proven by quick ones. What it finds is worth a look by Normal's games ([`Care::sure`]).
     pub fn usual() -> Care {
-        let normal = Policy::Bots(Settings::NORMAL.untimed());
         Care {
-            field: 20,
-            screen: Policy::Quick,
-            rounds: vec![(4, 8), (8, 4), (16, 2), (24, 1)],
-            proof: normal,
+            field: 24,
+            screen: Policy::Plain,
+            ahead: 3,
+            rounds: vec![(4, 10), (8, 5), (16, 2), (24, 1)],
+            proof: Policy::Quick,
             looks: vec![12, 24, 48, 96],
             bounds: Bounds {
                 answers: 6_000,
                 turns: 80,
                 permanents: 160,
             },
+            seconds: 40.0,
+        }
+    }
+
+    /// The comparison of one answer with the bot's over `worlds` new worlds, Normal at every seat, whatever it takes.
+    pub fn sure(worlds: usize) -> Care {
+        Care {
+            field: 1,
+            rounds: Vec::new(),
+            proof: Policy::Bots(Settings::NORMAL.untimed()),
+            looks: vec![worlds.div_ceil(3), worlds],
+            seconds: f64::INFINITY,
+            ..Care::usual()
         }
     }
 }
@@ -78,9 +91,11 @@ pub struct Examined {
     pub found: usize,
     /// Games played on.
     pub played: usize,
-    /// How many of them came to no end.
+    /// How many of those in the fresh worlds came to no end.
     pub undecided: usize,
-    /// The share of the opponents the bot's own answer outlasted in the race.
+    /// Whether the race was given up for its cost.
+    pub given_up: bool,
+    /// How the seat stood on average at the end of the race after the bot's own answer, 1 for a won game.
     pub base: f64,
     /// The move that was ahead, if any.
     pub better: Option<Overlooked>,
@@ -120,6 +135,7 @@ pub fn examine(spot: &Spot, care: &Care, seed: u64) -> Option<Examined> {
         found: wide.found,
         played: judged.played,
         undecided: judged.undecided,
+        given_up: judged.given_up,
         base: judged.base,
         better,
     })
