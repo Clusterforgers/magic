@@ -27,6 +27,13 @@ export function StackCount({ count, className }: { count: number; className?: st
   )
 }
 
+/** The edges of a pile the prompt takes whole, in the colour of its mark, so the mark is not lost behind them. */
+const PILE_MARK = {
+  legal:
+    'shadow-[2px_2px_0_3px_var(--background),3px_3px_0_3px_var(--primary),0_0_12px_color-mix(in_oklch,var(--primary)_55%,transparent)]',
+  selected: 'shadow-[2px_2px_0_4px_var(--background),3px_3px_0_4px_var(--selected)]',
+}
+
 /** Props of a closed stack. */
 export interface CardStackProps {
   /** The permanent drawn on top of the pile: the stack's first member. */
@@ -99,10 +106,13 @@ export const CardStack = memo(function CardStack({
         FOCUS_RING,
         fit ? null : SIZE[size].vars,
         highlight === undefined ? null : HIGHLIGHT[highlight],
+        chosen ? PILE_MARK.selected : picks ? PILE_MARK.legal : null,
       )}
     >
-      <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked />
-      {covered ? null : <StackCount count={count} />}
+      <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked={!picks} />
+      {covered ? null : (
+        <StackCount count={count} className={picks ? 'px-2 text-sm leading-5 font-bold' : undefined} />
+      )}
       {chosen ? <ChosenMark /> : null}
     </button>
   )
