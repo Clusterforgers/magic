@@ -3,7 +3,7 @@
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `LEVEL=normal` has Normal answer decisions of every kind instead, `SENSE=n` thinks
-//! with the common-sense rules up to n alone (`Knobs::sense`), `--timed` gives each thought that share of the live clock instead of counting
+//! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `--timed` gives each thought that share of the live clock instead of counting
 //! iterations.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
@@ -111,6 +111,9 @@ fn main() {
     let mut rules = knobs();
     if let Ok(sense) = std::env::var("SENSE") {
         rules.sense = sense.parse().unwrap();
+    }
+    if let Ok(without) = std::env::var("WITHOUT") {
+        rules.without = without.parse().unwrap();
     }
     let mut digest = DefaultHasher::new();
     deep::reset_tally();

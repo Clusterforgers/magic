@@ -918,19 +918,25 @@ pub fn greedy_blocks(
     scored_blocks(&mut Fights::of(engine, player, options), budget, gangs).1
 }
 
-/// [`greedy_blocks`] among `fights`, with what their forecast is worth.
-fn scored_blocks(fights: &mut Fights<'_>, budget: &mut u32, gangs: bool) -> (f64, Blocks) {
-    let options = fights.options();
-    let mut blocks = options.legal_blocks();
-    let mut best = fights.score(&blocks, budget).unwrap_or(f64::MIN);
+/// The blocks to better: those the rules ask for or, when the forecast likes them more, those of arithmetic.
+fn first_blocks(fights: &mut Fights<'_>, budget: &mut u32) -> (f64, Blocks) {
+    let plain = fights.options().legal_blocks();
+    let held = fights.score(&plain, budget).unwrap_or(f64::MIN);
     if follows(Rule::Reckoned) {
         let reckoned = fights.reckoned();
         if let Some(worth) = fights.score(&reckoned, budget)
-            && worth > best
+            && worth > held
         {
-            (best, blocks) = (worth, reckoned);
+            return (worth, reckoned);
         }
     }
+    (held, plain)
+}
+
+/// [`greedy_blocks`] among `fights`, with what their forecast is worth.
+fn scored_blocks(fights: &mut Fights<'_>, budget: &mut u32, gangs: bool) -> (f64, Blocks) {
+    let options = fights.options();
+    let (mut best, mut blocks) = first_blocks(fights, budget);
     loop {
         let mut improved: Option<(f64, Blocks)> = None;
         for option in &options.blockers {
@@ -999,12 +1005,33 @@ pub fn quick_blocks(
     options: &BlockOptions,
     budget: u32,
 ) -> Blocks {
-    let mut budget = budget.max(4);
-    // Arithmetic has looked at the whole combat; the forecast only says whether to block so at all.
     if follows(Rule::Reckoned) {
-        budget = 2;
+        return reckoned_blocks(engine, player, options);
     }
+    let mut budget = budget.max(4);
     greedy_blocks(engine, player, options, &mut budget, false)
+}
+
+/// Forecasts for the creatures damage does not reach.
+const SHIELDED: u32 = 6;
+
+/// The blocks arithmetic finds for `player` over the whole combat. The forecast only says whether to block so at all, and
+/// which attacker a creature takes that damage does not reach.
+fn reckoned_blocks(engine: &Engine, player: PlayerId, options: &BlockOptions) -> Blocks {
+    let mut fights = Fights::of(engine, player, options);
+    let (mut best, mut blocks) = first_blocks(&mut fights, &mut 2);
+    let mut budget = SHIELDED;
+    for (wall, attacker) in fights.shielded() {
+        let mut moved = blocks.clone();
+        moved.retain(|(held, _)| *held != wall);
+        moved.push((wall, attacker));
+        if let Some(worth) = fights.score(&moved, &mut budget)
+            && worth > best + 0.01
+        {
+            (best, blocks) = (worth, moved);
+        }
+    }
+    blocks
 }
 
 /// Block sets worth comparing for `seat`, the greedy blocks with gangs first: those, the greedy blocks without gangs,

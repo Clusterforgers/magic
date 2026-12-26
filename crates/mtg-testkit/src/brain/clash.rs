@@ -191,17 +191,23 @@ pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     let early = deadly(&dealt);
     let mut first = if sent.first { sent.power } else { 0 };
     let power = if early { first } else { sent.hits() }.max(0);
-    let mut fight = Fight::default();
+    let (mut fight, mut after) = (Fight::default(), Vec::new());
     for (at, falls) in divided(sent, walls, power) {
-        fight.order.push(at);
         let needed = sent.needed(walls[at]);
         fight.killed += if falls { walls[at].worth } else { 0.0 };
         let gone = falls && needed <= first;
-        first -= if gone { needed } else { 0 };
-        if !gone && !early {
+        if gone {
+            first -= needed;
+            fight.order.push(at);
+            continue;
+        }
+        after.push(at);
+        if !early {
             dealt[at] = walls[at].hits().max(0);
         }
     }
+    // Who falls to the first strikes takes them first.
+    fight.order.append(&mut after);
     fight.lost = early || deadly(&dealt);
     if sent.trample {
         let all: i32 = walls.iter().map(|wall| sent.needed(wall)).sum();
