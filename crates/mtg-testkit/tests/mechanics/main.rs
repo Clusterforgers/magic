@@ -51,6 +51,7 @@ mod decayed;
 mod delves_modifiers;
 mod demonstrate;
 mod detain_play;
+mod dies_with_a_commander;
 mod divided_resolution;
 mod dk1a_rune_of_sustenance;
 mod dk1a_shardmages_rescue;

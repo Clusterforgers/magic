@@ -439,6 +439,20 @@ fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
         && (same_ability || one.rules() == other.rules())
 }
 
+/// The removal of each waiting trigger of a player who left the game, or of an object that left with them (CR 800.4a).
+pub(crate) fn gone(state: &GameState) -> Vec<Event> {
+    let left = |waiting: &&PendingTrigger| {
+        let trigger = &waiting.trigger;
+        !state.is_alive(trigger.controller) || state.source_object(trigger.source.id).is_none()
+    };
+    state
+        .pending_triggers
+        .iter()
+        .filter(left)
+        .map(removing)
+        .collect()
+}
+
 /// What the engine does next about the triggers waiting for the stack, if any are.
 ///
 /// Called where a player would receive priority, after state-based actions (CR 117.5, 603.3): the active player's
@@ -447,12 +461,6 @@ fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
 pub(crate) fn next(state: &GameState) -> Option<Progress> {
     if state.pending_triggers.is_empty() {
         return None;
-    }
-    // A trigger of a player who left the game, or of an object that left with them, is gone.
-    if let Some(gone) = state.pending_triggers.iter().find(|e| {
-        !state.is_alive(e.trigger.controller) || state.source_object(e.trigger.source.id).is_none()
-    }) {
-        return Some(Progress::Events(vec![removing(gone)]));
     }
     // Nobody receives priority in the untap step, so what triggers there waits for the upkeep (CR 502.4).
     if state.turn().step() == Step::Untap {
@@ -809,6 +817,7 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(next(&state), Some(Progress::Put(_))));
+        assert_eq!(gone(&state), []);
         apply_event(
             &mut state,
             &Event::PlayerLost {
@@ -817,12 +826,7 @@ mod tests {
             },
         )
         .unwrap();
-        match next(&state) {
-            Some(Progress::Events(events)) => {
-                assert!(matches!(events[..], [Event::TriggerRemoved { .. }]));
-            }
-            other => panic!("{other:?}"),
-        }
+        assert!(matches!(gone(&state)[..], [Event::TriggerRemoved { .. }]));
     }
 
     #[rstest]

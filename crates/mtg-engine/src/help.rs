@@ -522,17 +522,60 @@ fn reach(
     reached
 }
 
-/// Every way helpers can pay for part of the plain `cost`, fewest helpers first; the first is always "no more helpers".
-///
-/// `kept` is what the payment already names (the creatures, artifacts and cards are not offered again, and `cost` is
-/// what is left after them), `occupied` the permanents already tapped for mana. A creature or artifact that is also a
-/// mana source in `sources` is tapped for one or the other, so the states keep which of them were used. Each state is
-/// reached by its fewest helpers, so a variant is a way to pay, not an order to tap in.
+/// Whether `tapper` pays at least as much with its own mana as by helping: an activation that costs nothing and keeps its
+/// source makes one mana or more, of every colour it could pay by convoke. Helping with it only takes one helper more.
+fn pays_by_mana(tapper: &Tapper, sources: &[ManaOption]) -> bool {
+    let makes = |wanted: Option<ManaType>| {
+        sources.iter().any(|option| {
+            option.source.object == tapper.object
+                && option.is_free()
+                && wanted.is_none_or(|mana| option.made().contains(&mana))
+        })
+    };
+    makes(None)
+        && tapper
+            .colors
+            .iter()
+            .all(|color| makes(Some((*color).into())))
+}
+
+/// The ways helpers can pay for part of the plain `cost` that a payment has a use for, fewest helpers first; the first is
+/// always "no more helpers". A permanent whose own mana pays as much ([`pays_by_mana`]) is left to its mana: a table full
+/// of different mana rocks has more mixes of the two than can be looked at.
 pub(crate) fn variants(
     cost: &ManaCost,
     help: Help<'_>,
     kept: &Used,
     occupied: &[ObjectId],
+    sources: &[ManaOption],
+) -> Vec<Variant> {
+    let mut tappers = tappers(help, kept, occupied);
+    tappers.retain(|tapper| !pays_by_mana(tapper, sources));
+    variants_of(cost, help, kept, &tappers, sources)
+}
+
+/// Every way `help` can pay for part of `cost`, those a source's own mana makes needless among them.
+#[cfg(test)]
+pub(crate) fn every_variant(
+    cost: &ManaCost,
+    help: Help<'_>,
+    sources: &[ManaOption],
+) -> Vec<Variant> {
+    let none = Used::default();
+    variants_of(cost, help, &none, &tappers(help, &none, &[]), sources)
+}
+
+/// Every way `tappers` and the cards of `help` can pay for part of the plain `cost`, fewest helpers first.
+///
+/// `kept` is what the payment already names (the creatures, artifacts and cards are not offered again, and `cost` is
+/// what is left after them). A creature or artifact that is also a
+/// mana source in `sources` is tapped for one or the other, so the states keep which of them were used. Each state is
+/// reached by its fewest helpers, so a variant is a way to pay, not an order to tap in.
+fn variants_of(
+    cost: &ManaCost,
+    help: Help<'_>,
+    kept: &Used,
+    tappers: &[Tapper],
     sources: &[ManaOption],
 ) -> Vec<Variant> {
     if help.is_empty() {
@@ -541,8 +584,7 @@ pub(crate) fn variants(
             used: Used::default(),
         }];
     }
-    let tappers = tappers(help, kept, occupied);
-    let reached = reach(left_of(cost), &tappers, sources);
+    let reached = reach(left_of(cost), tappers, sources);
     let improvising: Vec<ObjectId> = tappers
         .iter()
         .filter(|tapper| tapper.improvise)
@@ -688,7 +730,7 @@ mod tests {
             improvise_most: None,
             delve: &[],
         };
-        let found = variants(&cost("{G}{G}"), help, &Used::default(), &[], &[source]);
+        let found = every_variant(&cost("{G}{G}"), help, &[source]);
         // {G}{G} with two green creatures: the dork or the other one stays untapped, and both states are told apart.
         let paid_two: Vec<&Variant> = found.iter().filter(|v| v.used.count() == 2).collect();
         assert_eq!(paid_two.len(), 1);
@@ -738,7 +780,7 @@ mod tests {
             improvise_most: None,
             delve: &[],
         };
-        let found = variants(&cost(text), help, &Used::default(), &[], &sources);
+        let found = every_variant(&cost(text), help, &sources);
         assert!(found.len() <= most, "{} variants", found.len());
         let whole = cost(text).mana_value() as usize;
         assert!(
@@ -763,7 +805,7 @@ mod tests {
             improvise_most: None,
             delve: &[],
         };
-        let found = variants(&cost("{G}"), help, &Used::default(), &[], &sources);
+        let found = every_variant(&cost("{G}"), help, &sources);
         // Convoking with the Llanowar Elves leaves the same mana whichever is tapped; with a red one it does not.
         assert_eq!(found.iter().filter(|v| v.used.count() == 1).count(), ways);
     }
@@ -821,7 +863,7 @@ mod tests {
             improvise_most: None,
             delve: &[],
         };
-        let found = variants(&cost("{2}"), help, &Used::default(), &[], &[source]);
+        let found = every_variant(&cost("{2}"), help, &[source]);
         // Both artifacts improvise (the source stays untapped for nothing), or one of them does and the other is a source.
         let both: Vec<&Variant> = found.iter().filter(|v| v.used.count() == 2).collect();
         assert_eq!(both.len(), 1);

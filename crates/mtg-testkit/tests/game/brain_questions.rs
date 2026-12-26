@@ -45,6 +45,7 @@ fn a_rule_finds_the_answer(#[case] name: &str, #[case] rule: f64) {
 #[case("all_of_the_arc_for_the_win")]
 #[case("promise_the_gift_to_save_the_board")]
 #[case("no_gift_where_the_spell_is_enough")]
+#[case("leave_the_kicker_for_the_creature")]
 #[case("the_charm_that_wins")]
 #[case("copy_their_better_one")]
 #[case("sacrifice_the_least_one")]

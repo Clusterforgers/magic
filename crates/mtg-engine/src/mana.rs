@@ -637,6 +637,16 @@ impl ManaOption {
         !self.cost.symbols().is_empty()
     }
 
+    /// Whether using it costs nothing and keeps its source, whatever else it does.
+    pub fn is_free(&self) -> bool {
+        self.count > 0
+            && !self.gives_up()
+            && self.life == 0
+            && self.energy == 0
+            && self.takes.is_empty()
+            && !self.is_costly()
+    }
+
     /// All the mana one activation adds, in order: `count` of `produces`, then `also`.
     pub fn made(&self) -> Vec<ManaType> {
         let mut made = vec![self.produces; self.count as usize];
@@ -1016,20 +1026,7 @@ fn simple_can_afford(cost: &ManaCost, pool: &Floating, sources: &[ManaOption]) -
 /// The payment of the plain `cost` when some source adds several mana or is sacrificed: floating mana first, then the
 /// sources [`plan`] chooses.
 fn planned_auto(cost: &ManaCost, pool: &Floating, sources: &[ManaOption]) -> Option<Payment> {
-    // No payment makes more than every permanent's largest use and all its uses that do not tap, before the mana
-    // their own costs take.
-    let mut most: BTreeMap<ObjectId, usize> = BTreeMap::new();
-    let mut tapless = 0;
-    for option in sources {
-        if option.tapless {
-            tapless += option.made().len();
-        } else {
-            let slot = most.entry(option.source.object).or_default();
-            *slot = (*slot).max(option.made().len());
-        }
-    }
-    let made: usize = tapless + most.values().sum::<usize>();
-    let supply = u64::from(pool.total()) + made as u64;
+    let supply = u64::from(pool.total()) + most_made(sources) as u64;
     if supply < u64::from(cost.mana_value()) {
         return None;
     }
@@ -1369,6 +1366,30 @@ fn can_afford_snow(
         .any(|c| can_afford_plain(&rest, &c.pool, &c.sources, help, life, spend))
 }
 
+/// Whether the plain `cost` is no more than what floats, every permanent's largest use, all its uses that do not tap and
+/// every helper make together: a bound that is quick to count, before the ways to pay are looked at.
+fn within_supply(cost: &ManaCost, pool: &Floating, sources: &[ManaOption], help: Help<'_>) -> bool {
+    let helpers = help.convoke.len() + help.improvise.len() + help.delve.len();
+    let supply = u64::from(pool.total()) + (most_made(sources) + helpers) as u64;
+    supply >= u64::from(cost.mana_value())
+}
+
+/// The most mana `sources` make: every permanent's largest use and all its uses that do not tap, before the mana their
+/// own costs take.
+fn most_made(sources: &[ManaOption]) -> usize {
+    let mut most: BTreeMap<ObjectId, usize> = BTreeMap::new();
+    let mut tapless = 0;
+    for option in sources {
+        if option.tapless {
+            tapless += option.made().len();
+        } else {
+            let slot = most.entry(option.source.object).or_default();
+            *slot = (*slot).max(option.made().len());
+        }
+    }
+    tapless + most.values().sum::<usize>()
+}
+
 /// [`can_afford_with`] for a cost without `{S}`.
 fn can_afford_plain(
     cost: &ManaCost,
@@ -1385,6 +1406,7 @@ fn can_afford_plain(
             .iter()
             .any(|r| {
                 can_pay_life(life, r.life)
+                    && within_supply(&r.cost, &floating, sources, help)
                     && help::variants(&r.cost, help, &Used::default(), &[], sources)
                         .iter()
                         .any(|v| {
@@ -3949,5 +3971,111 @@ mod tests {
             );
             prop_assert_eq!(can_afford(cost, &pool, sources, *life), plain_can_afford(cost, &pool.floating(&Spend::other()), sources));
         }
+    }
+
+    /// The kinds of permanent a random board holds: what each makes, and what that costs.
+    fn rock(kind: u64, id: u64) -> Vec<ManaOption> {
+        let source = ManaSource {
+            object: ObjectId(id),
+            ability: 0,
+        };
+        let one = |mana| ManaOption::new(source, mana);
+        match kind {
+            0 => vec![],
+            1 => vec![one(ManaType::Colorless)],
+            2 => vec![one(ManaType::Red)],
+            3 => vec![ManaOption {
+                count: 2,
+                ..one(ManaType::Colorless)
+            }],
+            4 => vec![ManaOption {
+                also: vec![ManaType::Blue],
+                cost: ManaCost::parse("{1}").unwrap(),
+                ..one(ManaType::White)
+            }],
+            5 => vec![ManaOption {
+                sacrifice: true,
+                ..one(ManaType::Green)
+            }],
+            6 => vec![ManaOption {
+                life: 1,
+                ..one(ManaType::Black)
+            }],
+            _ => vec![
+                one(ManaType::White),
+                ManaOption {
+                    source: ManaSource {
+                        ability: 1,
+                        ..source
+                    },
+                    ..one(ManaType::Green)
+                },
+            ],
+        }
+    }
+
+    // A permanent whose own mana pays as much is left out of the helpers: the answer is the one of every way to pay.
+    #[test]
+    fn helpers_left_to_their_mana_change_no_answer() {
+        const COSTS: [&str; 8] = [
+            "{1}",
+            "{3}",
+            "{5}",
+            "{G}",
+            "{2}{G}",
+            "{1}{W}{U}",
+            "{4}{R}",
+            "{2}{G}{G}",
+        ];
+        let mut answers = [0, 0];
+        for seed in 0_u64..4_000 {
+            // Digits of a number that visits every mix: a kind for each permanent, and who helps.
+            let mut digits = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 8;
+            let mut next = |of: u64| {
+                let digit = digits % of;
+                digits /= of;
+                digit
+            };
+            let cost = ManaCost::parse(COSTS[usize::try_from(next(8)).unwrap()]).unwrap();
+            let board: Vec<(u64, u64, u64)> =
+                (0..next(5)).map(|id| (id, next(8), next(4))).collect();
+            let sources: Vec<ManaOption> = board
+                .iter()
+                .flat_map(|(id, kind, _)| rock(*kind, *id))
+                .collect();
+            let improvise: Vec<ObjectId> = board
+                .iter()
+                .filter(|(.., helps)| *helps == 1)
+                .map(|(id, ..)| ObjectId(*id))
+                .collect();
+            let convoke: Vec<crate::help::ConvokeOption> = board
+                .iter()
+                .filter(|(.., helps)| *helps > 1)
+                .map(|(id, _, helps)| crate::help::ConvokeOption {
+                    creature: ObjectId(*id),
+                    colors: vec![[Color::Green, Color::White][usize::try_from(helps % 2).unwrap()]],
+                })
+                .collect();
+            let help = Help {
+                convoke: &convoke,
+                improvise: &improvise,
+                improvise_most: None,
+                delve: &[],
+            };
+            let floating = ManaPool::default().floating(&Spend::other());
+            let every = crate::help::every_variant(&cost, help, &sources)
+                .iter()
+                .any(|way| {
+                    let left = help::without_tapped(&sources, &way.used, &Used::default());
+                    plain_can_afford(&way.cost, &floating, &left)
+                });
+            let pool = ManaPool::default();
+            let told = can_afford_with(&cost, &pool, &sources, help, 20, &Spend::other());
+            assert_eq!(told, every, "{cost} of {board:?}");
+            let paid = auto_payment_with(&cost, &pool, &sources, help, 20, &Spend::other());
+            assert_eq!(paid.is_some(), every, "a payment of {cost} by {board:?}");
+            answers[usize::from(every)] += 1;
+        }
+        assert!(answers.iter().all(|count| *count > 500), "{answers:?}");
     }
 }
