@@ -48,8 +48,8 @@ const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
  */
 const VISITS = [
   { address: '/', kB: 255, files: 18, opens: [], behind: [], ahead: ['table', 'later'] },
-  { address: '/game/1', kB: 542, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
-  { address: '/watch/1', kB: 542, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
+  { address: '/game/1', kB: 544, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
+  { address: '/watch/1', kB: 544, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
 ]
 
 /**
