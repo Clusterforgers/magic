@@ -1,6 +1,5 @@
 //! Goal: every atom of the filter grammar that round 20 maps reads as its selector, reads back as the Oracle text that
-//! says it, and is `Mismatch` or `Invalid` beside a text with a narrower or wider selector (a kicked target
-//! spell has no writer yet and stays `Unchecked`, never `Accepted`); every atom of the table of gaps stays a
+//! says it, and is `Mismatch` or `Invalid` beside a text with a narrower or wider selector; every atom of the table of gaps stays a
 //! gap named by its row.
 use std::collections::BTreeSet;
 
@@ -350,7 +349,7 @@ const KASSANDRA: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ DamageDone | Val
     Verdict::Mismatch
 )]
 #[case::every_creature(FAVOR, "Enchantment", "Each creature has flying.", Verdict::Invalid)]
-#[case::kicked(KICKED, "Instant", "Counter target kicked spell.", Verdict::Unchecked)]
+#[case::kicked(KICKED, "Instant", "Counter target kicked spell.", Verdict::Accepted)]
 #[case::any_spell(KICKED, "Instant", "Counter target spell.", Verdict::Unchecked)]
 #[case::multicolored_spell(
     KICKED,

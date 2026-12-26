@@ -111,6 +111,8 @@ const SCALAR_KEYS: &[&str] = &[
     "Bottoming",
     "protocol_version",
     "player",
+    // The effect that regenerated a permanent or that a prevention belongs to (`Regenerated`, `DelayedCreated`): an effect id.
+    "shield",
     // The seats a triggered ability on the stack triggered on (`TriggerView.players`).
     "players",
     "owner",

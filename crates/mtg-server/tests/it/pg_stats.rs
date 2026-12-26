@@ -320,16 +320,14 @@ async fn the_kinds_of_games_are_kept_apart(pool: PgPool) {
     store(&pool, 3, &[Account(&ann), Bot]).await;
     store(&pool, 4, &[Account(&ann), Bot, Bot]).await;
     store(&pool, 5, &[Account(&ann), Account(&bo), Bot]).await;
-    // Nothing tells the server of games stored behind its back, so they wait and say of which kind they are.
+    // Nothing tells the server of games stored behind its back: they wait, but for one its first look after the start may
+    // still find. Counted or waiting, each says of which kind it is.
     let count = async |which: &str| {
         let path = format!("/api/stats/players/Ann?games={which}");
         let stats: PlayerStats = read(&server, &ann, &path).await;
-        (stats.games, stats.waiting)
+        stats.games + stats.waiting
     };
-    assert_eq!(
-        (count("people").await, count("bots").await),
-        ((0, 3), (0, 2))
-    );
+    assert_eq!((count("people").await, count("bots").await), (3, 2));
     let mut server = server;
     server.shutdown();
     server.finished().await.unwrap();
