@@ -3743,23 +3743,7 @@ fn object_triggers(
                     continue;
                 }
             }
-            // "Do this only once each turn" triggers each time until it was done; one done this turn would do nothing.
-            if *limit == Some(Limit::OncePerTurnDone)
-                && state.limit_spent(
-                    Limit::OncePerTurnDone,
-                    source,
-                    address.source,
-                    address.ability,
-                )
-            {
-                continue;
-            }
-            if let Some(once @ (Limit::OncePerTurn | Limit::OncePerGame)) = *limit
-                && (state.limit_spent(once, source, address.source, address.ability)
-                    || !used
-                        .limits
-                        .insert((source, address.source, address.ability)))
-            {
+            if ce6_spent(state, *limit, source, address, used) {
                 continue;
             }
             if shot.is_none() {
@@ -3891,6 +3875,28 @@ fn triggered_among(
             found,
             used,
         );
+    }
+}
+
+/// Whether the ability triggered as often as its limit allows; one that triggers only once is marked as it does.
+fn ce6_spent(
+    state: &GameState,
+    limit: Option<Limit>,
+    source: ObjectRef,
+    address: AbilityRef,
+    used: &mut Used,
+) -> bool {
+    let spent = |limit| state.limit_spent(limit, source, address.source, address.ability);
+    match limit {
+        // "Do this only once each turn" triggers each time until it was done; one done this turn would do nothing.
+        Some(Limit::OncePerTurnDone) => spent(Limit::OncePerTurnDone),
+        Some(once @ (Limit::OncePerTurn | Limit::OncePerGame)) => {
+            spent(once)
+                || !used
+                    .limits
+                    .insert((source, address.source, address.ability))
+        }
+        _ => false,
     }
 }
 

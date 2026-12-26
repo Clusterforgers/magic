@@ -1496,7 +1496,11 @@ sheet: number,
 /**
  * The sticker, as an index among the stickers of the sheet.
  */
-sticker: number, } } | { "CoinFlipped": { 
+sticker: number, 
+/**
+ * After how many words of the name a name sticker goes, before them all when absent (CR 123.6b).
+ */
+ce6_after?: number, } } | { "CoinFlipped": { 
 /**
  * Who flipped.
  */

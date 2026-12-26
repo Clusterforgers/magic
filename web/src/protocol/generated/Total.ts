@@ -9,6 +9,7 @@ export type Total = {
  */
 most: number, 
 /**
- * The value of each legal target, in the order of `legal`.
+ * The value of each legal target, in the order of `legal`; a power below zero takes from the total (the Slaughter
+ * the Strong ruling).
  */
 values: Array<number>, };

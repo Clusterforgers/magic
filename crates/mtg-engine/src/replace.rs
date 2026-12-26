@@ -1745,13 +1745,14 @@ impl Pass<'_> {
                 let Some(reference) = self.reference(*entered) else {
                     return Ok(false);
                 };
-                match self.mp6_selects_entered((controller, object), bound, what, *entered)? {
-                    Some(selected) => selected,
-                    None => {
-                        let mut scope = scope.clone();
-                        scope.ce6_land_played = self.ce6_land_played(*entered);
-                        scope.selects(what, reference)?
-                    }
+                if let Some(selected) =
+                    self.mp6_selects_entered((controller, object), bound, what, *entered)?
+                {
+                    selected
+                } else {
+                    let mut scope = scope.clone();
+                    scope.ce6_land_played = self.ce6_land_played(*entered);
+                    scope.selects(what, reference)?
                 }
             }
             (ReplaceWhen::ZoneChange { .. }, Unit::Enter { object, .. }) => {

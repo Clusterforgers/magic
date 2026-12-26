@@ -141,7 +141,7 @@ mod tests {
     #[case(false)]
     fn a_doubling_and_a_bonus_are_told_apart(#[case] mark: bool) {
         let texts = super::super::render::written_variants(&pump(mark));
-        assert!(!texts.is_empty());
+        assert_ne!(texts.len(), 0);
         for text in &texts {
             assert_eq!(doubles(text), mark, "{text}");
         }

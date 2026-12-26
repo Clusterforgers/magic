@@ -535,47 +535,58 @@ fn commander(deck: &Deck, cards: &Cards, issues: &mut Vec<Issue>) {
     );
 
     if seats > 0 {
-        let identity = known.iter().fold(ColorSet::EMPTY, |all, (_, facts)| {
-            facts.color_identity.iter().fold(all, ColorSet::with)
-        });
-        let main: Vec<_> = cards_in(deck, cards, &[DeckZone::Main, DeckZone::Companion])
-            .into_iter()
-            .filter_map(|(zone, id, _, facts)| Some((zone, id, facts?)))
-            .collect();
-        let held: Vec<DeckCard> = main
-            .iter()
-            .map(|(_, _, facts)| ce6_deck_card(facts))
-            .collect();
-        let outside = outside_identity(&rules, &held, identity);
-        for (at, (zone, id, facts)) in main.into_iter().enumerate() {
-            // The sentence is about the deck, and a companion is not in it.
-            let breaks = match zone {
-                DeckZone::Companion => !facts.color_identity.is_subset_of(identity),
-                _ => outside.contains(&at),
-            };
-            if breaks {
-                let outside: ColorSet = facts
-                    .color_identity
-                    .iter()
-                    .filter(|color| !identity.contains(*color))
-                    .collect();
-                issues.push(Issue::card(
-                    IssueCode::ColorIdentity,
-                    zone,
-                    id,
-                    Some(facts),
-                    format!(
-                        "{} has {} in its color identity, outside the commander's ({})",
-                        facts.printed.name,
-                        letters(outside),
-                        letters(identity)
-                    ),
-                ));
-            }
-        }
+        ce6_identity(deck, cards, &known, &rules, issues);
     }
     legal_in_format(deck, cards, "commander", issues);
     companions(deck, issues);
+}
+
+/// Names the cards outside the color identity of the commanders, except those a Rulebreaker sentence lets in.
+fn ce6_identity(
+    deck: &Deck,
+    cards: &Cards,
+    known: &[(&str, &CardFacts)],
+    rules: &[Rulebreaker],
+    issues: &mut Vec<Issue>,
+) {
+    let identity = known.iter().fold(ColorSet::EMPTY, |all, (_, facts)| {
+        facts.color_identity.iter().fold(all, ColorSet::with)
+    });
+    let main: Vec<_> = cards_in(deck, cards, &[DeckZone::Main, DeckZone::Companion])
+        .into_iter()
+        .filter_map(|(zone, id, _, facts)| Some((zone, id, facts?)))
+        .collect();
+    let held: Vec<DeckCard> = main
+        .iter()
+        .map(|(_, _, facts)| ce6_deck_card(facts))
+        .collect();
+    let outside = outside_identity(rules, &held, identity);
+    for (at, (zone, id, facts)) in main.into_iter().enumerate() {
+        // The sentence is about the deck, and a companion is not in it.
+        let breaks = match zone {
+            DeckZone::Companion => !facts.color_identity.is_subset_of(identity),
+            _ => outside.contains(&at),
+        };
+        if breaks {
+            let outside: ColorSet = facts
+                .color_identity
+                .iter()
+                .filter(|color| !identity.contains(*color))
+                .collect();
+            issues.push(Issue::card(
+                IssueCode::ColorIdentity,
+                zone,
+                id,
+                Some(facts),
+                format!(
+                    "{} has {} in its color identity, outside the commander's ({})",
+                    facts.printed.name,
+                    letters(outside),
+                    letters(identity)
+                ),
+            ));
+        }
+    }
 }
 
 fn constructed(deck: &Deck, cards: &Cards, format: &str, issues: &mut Vec<Issue>) {

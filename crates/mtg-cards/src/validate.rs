@@ -996,6 +996,21 @@ impl<'a> Walker<'a> {
         }
     }
 
+    /// The atoms over a creature's blocks of this combat and over who played a permanent.
+    fn ce6_pred(&mut self, pred: &Pred) {
+        match pred {
+            Pred::Ce6BlockedThisCombatBy(who) => {
+                self.uses("Pred", "Ce6BlockedThisCombatBy");
+                self.reference(who, Kind::Object);
+            }
+            Pred::Ce6PlayedBy(who) => {
+                self.uses("Pred", "Ce6PlayedBy");
+                self.reference(who, Kind::Player);
+            }
+            _ => {}
+        }
+    }
+
     /// The atoms over how a spell was cast, library position, combat, targeting, a greatest characteristic and suspend.
     fn fe1a_pred(&mut self, pred: &Pred) {
         match pred {
@@ -1028,14 +1043,7 @@ impl<'a> Walker<'a> {
                 self.uses("Pred", "BlockedThisTurnBy");
                 self.reference(who, Kind::Object);
             }
-            Pred::Ce6BlockedThisCombatBy(who) => {
-                self.uses("Pred", "Ce6BlockedThisCombatBy");
-                self.reference(who, Kind::Object);
-            }
-            Pred::Ce6PlayedBy(who) => {
-                self.uses("Pred", "Ce6PlayedBy");
-                self.reference(who, Kind::Player);
-            }
+            Pred::Ce6BlockedThisCombatBy(_) | Pred::Ce6PlayedBy(_) => self.ce6_pred(pred),
             Pred::CastBefore(who) => {
                 self.uses("Pred", "CastBefore");
                 self.reference(who, Kind::Object);
