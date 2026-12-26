@@ -33,6 +33,7 @@ Report (max 15 lines): files added, public API one line each, test counts, decis
 - Dependencies: after a round, `cargo update --dry-run`; the (dep) piece updates alone, since `Cargo.lock` changes rebuild every worktree.
 - Corpus fixtures (`crates/mtg-cards/tests/fixtures/corpus/*.json`) are trimmed Scryfall records from `~/.cache/mtg-cli/scryfall`; ids, set, number and date are real.
 - Coverage pieces measure in a scratch database (`ingest`, `compile`, `coverage` with `--database-url`), never in `magic`.
+- A piece that adds or rewrites drafts runs `cargo test -p mtg-testkit --test plays`: a reworded rule that reads the same can play differently.
 - Never chain checks through pipes without `set -o pipefail`. Validate parsers and importers against real data.
 - A check failing with `E0514` crossed a toolchain update: run it again; after an update run `docker compose up -d db` and `scripts/agent-status.sh`.
 - Edit roadmap lines by their id, never by a line number in a shell variable.
