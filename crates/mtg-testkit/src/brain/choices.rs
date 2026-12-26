@@ -803,19 +803,18 @@ fn numbers(options: &NumberOptions) -> Vec<Answer> {
     numbers.into_iter().map(answer).collect()
 }
 
-/// The sets of optional costs worth trying. Nothing paid comes first and wins a tie: an optional cost is paid for what
-/// it changes.
+/// The sets of optional costs worth trying. The fewest that can be paid come first and win a tie: an optional cost is
+/// paid for what it changes.
 fn costs_tried(engine: &Engine, decision: &Decision, options: &CostsOptions) -> Vec<Answer> {
     if follows(Rule::Promises) {
         return questions::cost_sets(&Seen::new(engine.state(), decision.player), options);
     }
-    let count = options.optional.len().min(4);
-    let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
-    answers.extend((0..count).map(|at| Answer::ChooseCosts(CostsChoice::Costs(vec![at]))));
-    if count > 1 {
-        answers.push(Answer::ChooseCosts(CostsChoice::Costs(
-            (0..count).collect(),
-        )));
+    let costs: Vec<usize> = options.optional.iter().take(4).map(|c| c.index).collect();
+    let mut answers = vec![Answer::ChooseCosts(options.least())];
+    let alone = |cost: &usize| Answer::ChooseCosts(CostsChoice::Costs(vec![*cost]));
+    answers.extend(costs.iter().map(alone));
+    if costs.len() > 1 {
+        answers.push(Answer::ChooseCosts(CostsChoice::Costs(costs)));
     }
     answers
 }

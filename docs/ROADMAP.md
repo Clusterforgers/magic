@@ -110,16 +110,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us24) On a phone a target's sentence keeps its last words: a long one ("where X is the number of Swamps you control") is cut after two lines (`PromptLayout.tsx`)
-- [ ] (us26) The forecast on a card says a counter once: "+1/+1 → 9/9 · +1 +1/+1 counter" repeats it
-- [ ] (us27) Priority with a land or a spell to play names what its buttons do: "or pass" stands over "Next: Combat" and "End turn" (`priorityText.ts`)
-- [ ] (us28) Dividing combat damage asks without the list of blockers, which the rows below show (`AssignDamage.tsx`)
-- [ ] (us29) The large picture of a pointed card leaves the other cards of a search in sight at 1400 px
-- [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
-- [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
-- [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
-- [ ] (us33) Equal triggers that wait together are answered once and resolve as one: 27 copies that enter beside 18 of their kind ask 486 times (`triggers/alike.rs`)
+- [ ] (us34) An opponent's spell does not stop a seat whose only answer is a card-draw ability of its board (a Clue, a Mind Stone), without showing the others that it had none (`windows.rs`)
+- [ ] (us35) A permanent that came, grew or changed hands since your last turn wears a quiet mark until your first play (`sinceTurn.ts`, `Card.tsx`)
+- [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
+- [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
+- [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
+- [ ] (us39) A pile of tokens is found at first sight among cards whose cut names begin alike: fresh readers press the first "Goblin…" instead of "Goblin ×15" (`CardStack.tsx`, flow `late-attack`)
+- [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

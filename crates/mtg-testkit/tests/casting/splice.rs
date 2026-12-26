@@ -159,8 +159,12 @@ fn a_card_is_offered_only_onto_its_kind_and_for_mana_there_is(
     let offers = onto == SpliceOnto::InstantOrSorcery;
     let mut driver = start(&table(2, cast, onto, mountains));
     driver.begin_cast(&name).expect("the cast begins");
-    assert_eq!(offered(&driver).is_some(), offers);
+    assert_eq!(
+        offered(&driver).is_some_and(|costs| !costs.is_empty()),
+        offers
+    );
     if !offers {
+        driver.take_what_is_open().expect("the cast goes on");
         assert!(matches!(
             driver.decision().expect("a decision").kind,
             DecisionKind::ChooseTargets(_)

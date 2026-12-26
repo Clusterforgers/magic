@@ -638,7 +638,10 @@ impl<S: EventStore> GameActor<S> {
             ClientMessage::Ready => return self.ready(seat).await,
             ClientMessage::NotReady => self.not_ready(seat),
             ClientMessage::Answer { decision, answer } => {
-                return self.timed_answer(seat, decision, answer).await;
+                return self.timed_answer(seat, decision, answer, false).await;
+            }
+            ClientMessage::AnswerSame { decision, answer } => {
+                return self.timed_answer(seat, decision, answer, true).await;
             }
             ClientMessage::Preview { decision, answer } => self.preview(seat, decision, &answer),
             ClientMessage::Concede => return self.concede(seat).await,

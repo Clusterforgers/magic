@@ -1138,6 +1138,14 @@ function focusShiftReason(
   return `${n.seat(instead)}'s creatures could kill ${n.seat(why.Deadly.boss)}`
 }
 
+/** Names with equal ones counted, in the order they first came: "Goblin ×15 and Krenko"; with `join`, between all of them. */
+export function countedNames(names: readonly string[], join?: string): string {
+  const counts = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  const said = [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name))
+  return join === undefined ? joinWords(said) : said.join(join)
+}
+
 // One clause per target, in the order the targets first appear: "Bo with A and B; Cy with C".
 function attackClauses(attackers: readonly [ObjectId, AttackTarget][], n: EventNames): string {
   const byTarget = new Map<string, string[]>()
@@ -1145,7 +1153,7 @@ function attackClauses(attackers: readonly [ObjectId, AttackTarget][], n: EventN
     const key = attackTarget(target, n)
     byTarget.set(key, [...(byTarget.get(key) ?? []), n.card(id)])
   }
-  return [...byTarget].map(([target, names]) => `${target} with ${joinWords(names)}`).join('; ')
+  return [...byTarget].map(([target, names]) => `${target} with ${countedNames(names)}`).join('; ')
 }
 
 function describePublic(event: Event, n: EventNames, context?: EventContext): LogLine {

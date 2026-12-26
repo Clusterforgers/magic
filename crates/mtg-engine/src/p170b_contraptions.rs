@@ -279,6 +279,7 @@ pub(crate) fn reassembly_question(state: &GameState) -> Option<Decision> {
     Some(Decision {
         player,
         kind: DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source,
             options,
             text: "You may reassemble one of your Contraptions onto another sprocket.".to_owned(),

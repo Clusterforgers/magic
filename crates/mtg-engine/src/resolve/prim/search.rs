@@ -150,6 +150,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let mut matches: Vec<ObjectId> = Vec::new();
         for id in r6013_searched(state, player, place) {
             if let Some(card) = state.object(*id)
+                && !cx.resolving.found.contains(&card.reference())
                 && cx.scope.selects(filter, card.reference())?
             {
                 matches.push(*id);

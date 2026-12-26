@@ -230,7 +230,7 @@ export async function open(room, servers, flow, size) {
   const heard = (socket) => {
     socket.on('framesent', ({ payload }) => {
       const message = JSON.parse(String(payload))
-      if (message.type === 'Answer') {
+      if (message.type === 'Answer' || message.type === 'AnswerSame') {
         seen.answers.push(message.answer)
         seen.waits = true
       } else if (message.type !== 'Join' && message.type !== 'Preview') seen.answers.push(message)
@@ -440,7 +440,7 @@ export function stepOf(line) {
   return typed === null ? { target: line } : { target: typed[1], text: typed[2] }
 }
 
-async function reached(flow, page, seen, within = 4000) {
+async function reached(flow, page, seen, within = Math.max(4000, flow.comes ?? 0)) {
   const until = Date.now() + within
   for (;;) {
     const [seat] = seen.across
@@ -527,6 +527,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
           now.changedAt > 0 && now.pressedAt !== null ? Math.max(0, now.changedAt - now.pressedAt) : null,
         opened: now.opened - marks.opened,
         shift: now.shift - marks.shift,
+        slow: now.slow - marks.slow,
         moved: jump.count,
         words: newWords(before.words, after.words),
       })

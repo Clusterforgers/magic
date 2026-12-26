@@ -416,8 +416,14 @@ fn show_learned(state: &mut GameState, event: &Event) {
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
             sight::show(state, Some(found.player), &found.cards);
+            let cards: Vec<_> = found
+                .cards
+                .iter()
+                .filter_map(|id| state.object(*id).map(GameObject::reference))
+                .collect();
             if let Some(resolving) = state.resolving.as_mut() {
                 resolving.searched.push((found.player, found.zone));
+                resolving.found.extend(cards);
             }
         }
         Event::Revealed(revealed) => {

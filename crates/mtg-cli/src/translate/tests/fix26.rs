@@ -180,10 +180,12 @@ fn lita(name: &str) -> Value {
     }}}}]}}])
 }
 
+/// What doubles a power is an amount of its own: one below zero falls further (CR 701.10c), where another amount added
+/// counts as 0.
 fn mightform(target: &Value) -> Value {
     json!([{"Triggered": {
         "effects": [{"Continuous": {"affected": {"Target": 0}, "duration": "UntilEndOfTurn", "mods": [
-            {"ModifyPT": {"power": {"Stat": {"of": {"Target": 0}, "stat": "Power"}}, "toughness": 0}}
+            {"ModifyPT": {"power": {"Ce6Doubling": {"Stat": {"of": {"Target": 0}, "stat": "Power"}}}, "toughness": 0}}
         ]}}],
         "targets": [{"what": {"Object": target}}],
         "when": {"ZoneChange": {"to": "Battlefield", "what": [{"Type": "Land"}, {"ControlledBy": "You"}]}}

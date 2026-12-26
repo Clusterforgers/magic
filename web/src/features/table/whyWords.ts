@@ -172,6 +172,7 @@ function detailLine(subject: Subject, why: Why): string {
     }
   }
   if ('Target' in why) return `${name} needs a target: ${why.Target.needs}.`
+  if ('Part' in why) return `You can't pay its cost: ${why.Part.needs.toLowerCase()}.`
   if ('Host' in why) return hostLine(name, why.Host.needs, why.Host.by)
   if ('XTarget' in why) {
     const { needs, least, most } = why.XTarget

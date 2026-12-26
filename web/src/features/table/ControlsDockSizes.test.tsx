@@ -318,7 +318,7 @@ describe('the pass button', () => {
     expect(dock().querySelector('[data-slot="secondary-action"]')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'More ways to pass' }))
     const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-    expect(items).toEqual(['End turn', 'Pass until my next turn'])
+    expect(items).toEqual(['End turn', 'Pass until my turn'])
     await user.click(await screen.findByRole('menuitem', { name: 'End turn' }))
     expect(yieldUntil).toHaveBeenCalledExactlyOnceWith('EndOfTurn')
   })

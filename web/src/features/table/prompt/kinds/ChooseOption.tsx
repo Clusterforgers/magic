@@ -1,11 +1,13 @@
 import { Coins } from 'lucide-react'
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useId, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from '../../names'
 import { ManaDot } from '../../ManaPool'
 import { askerWords, numberKey, numberKeysWords, optionLabel, optionSentence } from '../choiceText'
+import { BarredLine } from '../BarredLine'
+import { withBarred } from '../barredText'
 import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -30,6 +32,7 @@ const FILTER_FROM = 12
  * carries its mana symbol and the viewer's own seat says so. The list scrolls inside the strip when it is long, and a
  * list of more than 12 options (a card name, a creature type) has a filter field above it that narrows the buttons by
  * their words, and starts with the types of the viewer's own cards. A
+ * way or face that cannot be used now stands at its place with why (`BarredLine`). A
  * choice made while a spell or ability is announced (the face or the way to cast it) has Undo, and Escape, to back out.
  */
 const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
@@ -47,6 +50,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     voted.find((object) => object?.id === id)?.name ?? 'a permanent'
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
+  const idBase = useId()
 
   const [filter, setFilter] = useState('')
   const filtering = options.options.length > FILTER_FROM
@@ -73,6 +77,12 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     ...own.flatMap((place) => all[place] ?? []),
     ...all.filter(({ index }) => !own.includes(index)),
   ].filter((choice) => !filtering || choice.label.toLowerCase().includes(needle))
+  // What the card has and cannot be chosen now stands at its place among the others, with why, and takes no key.
+  const barred = filtering ? [] : (options.barred ?? [])
+  const lines = withBarred(
+    choices.map((choice, place) => ({ ...choice, place })),
+    barred,
+  )
   const choose = (index: number) => () => void answer({ ChooseOption: index })
   usePromptKeys(
     Object.fromEntries(
@@ -89,7 +99,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
           <span className="sr-only"> {numberKeysWords(choices.length)}</span>
         </>
       }
-      inline={!filtering && choices.length <= inlineOptions(home)}
+      inline={!filtering && lines.length <= inlineOptions(home)}
       choices={
         <>
           {filtering ? (
@@ -106,10 +116,22 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
           <div
             role="group"
             aria-label="Options"
+            aria-describedby={barred.map((entry) => `${idBase}-${entry.at}`).join(' ') || undefined}
             data-slot="option-list"
             className="flex max-h-44 basis-full flex-wrap items-center gap-2 overflow-y-auto p-0.5"
           >
-            {choices.map(({ option, index, label }, place) => {
+            {lines.map((line) => {
+              if ('why' in line)
+                return (
+                  <BarredLine
+                    key={`barred-${line.at}`}
+                    id={`${idBase}-${line.at}`}
+                    label={optionLabel(line.option, seatName, me, objectName)}
+                    why={line.why}
+                    short={line.short}
+                  />
+                )
+              const { option, index, label, place } = line
               const key = numberKey(place)
               return (
                 <Fragment key={index}>

@@ -303,6 +303,29 @@ cards Memnite
 settle
 count 0 Forest 4
 count 0 Memnite 3
+=== Two creatures of one name find two cards, never one card twice: Doubling Chant
+players 2
+bf 0 Forest*6; Memnite*2
+lib 0 Memnite; Shock; Memnite
+hand 0 Doubling Chant
+do
+cast Doubling Chant
+settle
+cards Memnite
+cards Memnite
+settle
+count 0 Memnite 4
+=== The second of two creatures of one name finds nothing where one card is left: Doubling Chant
+players 2
+bf 0 Forest*6; Memnite*2
+lib 0 Memnite; Shock; Shock
+hand 0 Doubling Chant
+do
+cast Doubling Chant
+settle
+cards Memnite
+settle
+count 0 Memnite 3
 === What blocked it this turn, once that has died: Sea Troll
 players 2
 bf 0 Sea Troll; Island; Mountain

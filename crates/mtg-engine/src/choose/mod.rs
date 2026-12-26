@@ -18,7 +18,7 @@ mod replacement;
 mod scry;
 mod sole;
 mod targets;
-pub(crate) use targets::{ce6_kept_total, object_key, set_rules, together_key};
+pub(crate) use targets::{ce6_kept_total, object_key, set_rules, together_key, unmet_in_turn};
 mod triggers;
 pub(crate) mod values;
 mod yes_no;
@@ -38,12 +38,12 @@ pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
 
 pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
-pub use costs::{CostsChoice, CostsOptions, CostsTotal, OptionalCost};
+pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, OptionalCost};
 pub use divide::{DivideChoice, DivideOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
 pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
-pub use option::{ChoiceOption, CoinSide, OptionChoice, OptionOptions};
+pub use option::{BarredOption, ChoiceOption, CoinSide, OptionChoice, OptionOptions};
 pub use order::{OrderChoice, OrderOptions};
 pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOptions};
 pub use scry::{ScryChoice, ScryOptions};

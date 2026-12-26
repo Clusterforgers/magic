@@ -210,7 +210,7 @@ pub fn divided(seen: &Seen<'_>, options: &DivideOptions) -> Vec<(Target, u32)> {
     shares
 }
 
-/// The sets of optional costs worth trying: none, each alone, all but the gifts together, and a gift promised to the
+/// The sets of optional costs worth trying: the fewest that can be paid, each alone, all but the gifts together, and a gift promised to the
 /// opponent it helps least.
 pub fn cost_sets(seen: &Seen<'_>, options: &CostsOptions) -> Vec<Answer> {
     let (gifts, plain): (Vec<usize>, Vec<usize>) = options
@@ -218,7 +218,7 @@ pub fn cost_sets(seen: &Seen<'_>, options: &CostsOptions) -> Vec<Answer> {
         .iter()
         .map(|cost| cost.index)
         .partition(|index| *index >= gift::SEAT_BASE);
-    let mut sets = vec![Vec::new()];
+    let mut sets = Vec::new();
     sets.extend(plain.iter().take(COSTS).map(|index| vec![*index]));
     let bodies = seen.bodies();
     let least = gifts.into_iter().min_by(|a, b| {
@@ -232,7 +232,9 @@ pub fn cost_sets(seen: &Seen<'_>, options: &CostsOptions) -> Vec<Answer> {
         sets.push(plain);
     }
     let answer = |set| Answer::ChooseCosts(CostsChoice::Costs(set));
-    sets.into_iter().map(answer).collect()
+    std::iter::once(Answer::ChooseCosts(options.least()))
+        .chain(sets.into_iter().map(answer))
+        .collect()
 }
 
 /// The most single costs tried.

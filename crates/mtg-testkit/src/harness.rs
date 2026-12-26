@@ -4,7 +4,7 @@ use std::fmt;
 use std::time::Duration;
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::manual::ManualAction;
 use mtg_engine::state::{GameState, Stage};
 use mtg_engine::zones::Zone;
@@ -84,7 +84,7 @@ pub struct GameOutcome {
     pub result: GameResult,
     /// Answers given.
     pub answers: usize,
-    /// Passes the windows made for seats instead of asking their bots (0 unless [`PlayOptions::auto_pass`] or
+    /// Windows passed and payments made for seats instead of asking their bots (0 unless [`PlayOptions::auto_pass`] or
     /// [`PlayOptions::bot_windows`] lets a seat out of Full Control); they count in `answers` too.
     pub auto_passes: usize,
     /// The turn it ended on.
@@ -239,6 +239,10 @@ pub fn play_game_with_bots(
         let answer = if table_passes {
             auto_passes += 1;
             pass.clone()
+        } else if windows.mode(decision.player) == Mode::Off && engine.pays_one_way() {
+            // The table makes a payment with one way for a seat that is out of Full Control.
+            auto_passes += 1;
+            Answer::PayMana(PayChoice::Auto)
         } else if let Some(action) = scripted {
             manual_actions += 1;
             Answer::Priority(PriorityAction::Manual(action))

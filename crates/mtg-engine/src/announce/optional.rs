@@ -2,8 +2,9 @@
 //! buyback, entwine and "As an additional cost to cast this spell, you may ...".
 //!
 //! A cost that may be paid once is offered with the others in `ChooseCosts`; one that may be paid any number of times
-//! (multikicker) is asked afterwards with `ChooseNumber`. Only what the player can pay for with the rest of the total
-//! cost is offered: the mana, the life and the objects the parts take. The costs chosen are kept in
+//! (multikicker) is asked afterwards with `ChooseNumber`. What the player can pay for with the rest of the total
+//! cost (the mana, the life and the objects the parts take) may be chosen; a cost they cannot pay is named beside it, barred,
+//! with why. The costs chosen are kept in
 //! `Choices.optional_costs`, a repeatable cost once for each payment, their mana joins the total cost, their parts are
 //! picked and paid with the others (`parts.rs`), and the spell, the permanent it becomes and their abilities remember
 //! them. A spell with entwine asks its costs before its modes, since paying entwine chooses them all, and so does one
@@ -13,15 +14,17 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
+use mtg_cards::refs::TargetSpec;
 use mtg_cards::value::CastWay;
 use mtg_core::mana::ManaCost;
 
 use super::{Ctx, Next, What, Work, targets, total};
 use crate::ability_reader;
 use crate::choose::{
-    Choices, CostsOptions, NumberOptions, OptionalCost, every_mode_is_legal, modal_of, options_for,
+    BarredCost, Choices, CostsOptions, NumberOptions, OptionalCost, every_mode_is_legal, modal_of,
+    options_for, unmet_in_turn,
 };
-use crate::decision::DecisionKind;
+use crate::decision::{DecisionKind, Why};
 use crate::keywords::{self, OptionalKind, gift};
 use crate::object::{GameObject, ObjectRef};
 use crate::parts::Part;
@@ -427,21 +430,27 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         return None;
     }
     if work.done.repeated.is_none() {
-        let offered = offered_once(ctx, work.choices);
-        if offered.is_empty() {
+        let (offered, barred) = offers(ctx, work.choices);
+        if offered.is_empty() && barred.is_empty() {
             work.done.repeated = Some(0);
         } else {
-            let totals = total::with_each(ctx, &offered, |costs| {
+            let totals = total::with_each(ctx, &offered, &barred, |costs| {
                 let mut trial = work.choices.clone();
                 trial.optional_costs.extend_from_slice(costs);
                 trial
             });
-            return Some(ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
-                source: ctx.source,
-                optional: offered,
-                can_cancel: ctx.can_cancel(),
-                totals,
-            })));
+            return Some(
+                ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
+                    source: ctx.source,
+                    without: (!offered.is_empty())
+                        .then(|| short_without(ctx, work))
+                        .flatten(),
+                    optional: offered,
+                    barred,
+                    can_cancel: ctx.can_cancel(),
+                    totals,
+                })),
+            );
         }
     }
     let mut settled = work.done.repeated.unwrap_or(0);
@@ -518,65 +527,113 @@ pub(super) fn add(ctx: &Ctx<'_>, choices: &Choices, mana: Option<ManaCost>) -> O
     Some(ManaCost::from_symbols(symbols))
 }
 
-/// The costs that may be paid once and that the player can pay for with the rest of the total cost, by index.
-fn offered_once(ctx: &Ctx<'_>, choices: &Choices) -> Vec<OptionalCost> {
+/// Why the spell cannot be cast with none of its optional costs paid, when one of them makes it cheaper and only then can
+/// it be paid for (`mp6_paid_less`).
+fn short_without(ctx: &Ctx<'_>, work: &Work<'_>) -> Option<Why> {
+    let choices = &*work.choices;
+    let paid = if work.done.alternative {
+        affordable(ctx, choices, &[])
+    } else {
+        super::alternative::in_some_way(ctx, choices, |trial| affordable(ctx, trial, &[]))
+    };
+    let repeats = |index| most_times(ctx, choices, index) > 0;
+    (!paid && !ctx.needs.repeatable().any(repeats)).then(|| super::barred::unpaid(ctx, choices).why)
+}
+
+/// The costs that may be paid once and that the player can pay for with the rest of the total cost, by index, and the
+/// costs they cannot pay now, each with why; one that may be paid any number of times is barred when not even once.
+fn offers(ctx: &Ctx<'_>, choices: &Choices) -> (Vec<OptionalCost>, Vec<BarredCost>) {
     let mut offered = Vec::new();
+    let mut barred = Vec::new();
     for (index, cost) in ctx.needs.optional.iter().enumerate() {
-        if !cost.offerable || cost.repeatable {
+        if !cost.offerable {
             continue;
         }
         if cost.kind == OptionalKind::Gift {
-            offered.extend(gifts(ctx, choices, cost));
-        } else if (cost.kind != OptionalKind::Entwine || every_mode_legal(ctx))
-            && affordable(ctx, choices, &[index])
-        {
-            offered.push(OptionalCost {
-                index,
-                label: cost.label.clone(),
-            });
+            gifts(ctx, choices, cost, (&mut offered, &mut barred));
+            continue;
         }
+        let modes_short = if cost.kind == OptionalKind::Entwine {
+            mode_short(ctx)
+        } else {
+            None
+        };
+        let bar = match modes_short {
+            Some(why) => why.into(),
+            None if affordable(ctx, choices, &[index]) => {
+                if !cost.repeatable {
+                    offered.push(OptionalCost {
+                        index,
+                        label: cost.label.clone(),
+                    });
+                }
+                continue;
+            }
+            None => {
+                let mut trial = choices.clone();
+                trial.optional_costs.push(index);
+                super::barred::unpaid(ctx, &trial)
+            }
+        };
+        barred.push(BarredCost {
+            index,
+            label: cost.label.clone(),
+            why: bar.why,
+            short: bar.short,
+        });
     }
-    offered
+    (offered, barred)
 }
 
 /// The promise of a gift to each opponent still in the game, as the spell could still be cast with it: the targets the
 /// spell needs with the gift promised must exist. It is offered as `gift::promise(opponent)`; one promise at most is
 /// chosen (`choose::costs`).
-fn gifts(ctx: &Ctx<'_>, choices: &Choices, cost: &Optional) -> Vec<OptionalCost> {
+fn gifts(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    cost: &Optional,
+    (offered, barred): (&mut Vec<OptionalCost>, &mut Vec<BarredCost>),
+) {
     if choices
         .optional_costs
         .iter()
         .any(|paid| *paid >= gift::SEAT_BASE)
     {
-        return Vec::new();
+        return;
     }
-    ctx.state
+    let opponents = ctx
+        .state
         .turn_order_from(ctx.player)
         .into_iter()
-        .filter(|opponent| ctx.state.is_opponent(ctx.player, *opponent))
-        .filter(|opponent| {
-            let mut trial = choices.clone();
-            trial.optional_costs.push(gift::promise(*opponent));
-            targets_remain(ctx, &trial)
-        })
-        .map(|opponent| OptionalCost {
-            index: gift::promise(opponent),
-            label: format!("{} to player {}", cost.label, opponent.index() + 1),
-        })
-        .collect()
+        .filter(|opponent| ctx.state.is_opponent(ctx.player, *opponent));
+    for opponent in opponents {
+        let index = gift::promise(opponent);
+        let label = format!("{} to player {}", cost.label, opponent.index() + 1);
+        let mut trial = choices.clone();
+        trial.optional_costs.push(index);
+        match target_short(ctx, &trial) {
+            None => offered.push(OptionalCost { index, label }),
+            Some(why) => barred.push(BarredCost {
+                index,
+                label,
+                why,
+                short: None,
+            }),
+        }
+    }
 }
 
-/// Whether every target specification of the spell can still be met with the costs `choices` pays.
-fn targets_remain(ctx: &Ctx<'_>, choices: &Choices) -> bool {
+/// The first target specification of the spell that has no legal choice with the costs `choices` pays.
+fn target_short(ctx: &Ctx<'_>, choices: &Choices) -> Option<Why> {
     targets::specs(ctx, choices)
         .iter()
         .enumerate()
-        .all(|(index, spec)| {
+        .find(|(index, spec)| {
             options_for(
                 ctx.state,
                 ctx.source,
                 ctx.player,
-                index,
+                *index,
                 spec,
                 false,
                 ctx.cause(),
@@ -587,15 +644,38 @@ fn targets_remain(ctx: &Ctx<'_>, choices: &Choices) -> bool {
                 None,
                 ctx.r118_by(),
             )
-            .is_some()
+            .is_none()
         })
+        .map(|(_, spec)| why_target(spec))
 }
 
-/// Whether the spell is modal and every one of its modes has the targets it needs, which entwine asks for.
-fn every_mode_legal(ctx: &Ctx<'_>) -> bool {
-    ctx.ability.and_then(modal_of).is_some_and(|modal| {
-        every_mode_is_legal(ctx.state, ctx.source, ctx.player, &modal, ctx.cause())
-    })
+/// The target `spec` asks for, in words.
+fn why_target(spec: &TargetSpec) -> Why {
+    let (needs, zone) = crate::wording::target_need(spec);
+    Why::Target { needs, zone }
+}
+
+/// The target a mode of the spell lacks, so that not every mode can be chosen, which entwine asks for.
+fn mode_short(ctx: &Ctx<'_>) -> Option<Why> {
+    let Some(modal) = ctx.ability.and_then(modal_of) else {
+        return Some(Why::OwnCondition);
+    };
+    if every_mode_is_legal(ctx.state, ctx.source, ctx.player, &modal, ctx.cause()) {
+        return None;
+    }
+    let short = modal.modes.iter().find_map(|mode| {
+        unmet_in_turn(
+            ctx.state,
+            ctx.source,
+            ctx.player,
+            &mode.targets,
+            ctx.cause(),
+            None,
+            ctx.r118_by(),
+        )
+        .and_then(|at| mode.targets.get(at))
+    });
+    Some(short.map_or(Why::OwnCondition, why_target))
 }
 
 /// The most times the player can pay the repeatable cost `index` on top of what is chosen.

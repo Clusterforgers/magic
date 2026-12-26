@@ -13,6 +13,8 @@ import { fitHeld } from './holdFit'
 import type { FitHold } from './holdFit'
 import { LANE_LIMITS, fitLanes } from './laneFit'
 import type { LaneCounts, LaneFit } from './laneFit'
+import { NO_PILES } from './prompt/attackPiles'
+import type { Piles } from './prompt/attackPiles'
 import { splitBattlefield } from './selectors'
 import type { BattlefieldRows } from './selectors'
 
@@ -89,14 +91,22 @@ function stacksOfRows(rows: BattlefieldRows, objects: Objects, view: StateView):
       ),
     )
   const waiting = new Set((view.lasting ?? []).flatMap((entry) => entry.about ?? []))
+  const attacked = new Map(
+    view.combat.attackers.map((attacker) => [attacker.object, JSON.stringify(attacker.target)]),
+  )
   const permanents = (row: RowKind): Groupable[] => {
     const list: Groupable[] = []
     for (const id of rows[row]) {
       const object = objects[id]
       if (object === undefined || isTucked(objects, id)) continue
       const role = combatRoleOf(view.combat, id)
+      const attacks = role === 'attacking' ? attacked.get(id) : undefined
       const waits = waiting.has(id)
-      list.push(role === null && !waits ? object : { ...object, role, waits })
+      list.push(
+        role === null && !waits
+          ? object
+          : { ...object, role, waits, ...(attacks === undefined ? {} : { attacks }) },
+      )
     }
     return list
   }
@@ -186,19 +196,57 @@ export interface RowEntry {
   tucked?: readonly ObjectId[]
 }
 
-function entryOf(stack: StackIds, opened: ReadonlySet<string>, marked: ReadonlySet<ObjectId>): RowEntry {
+function entriesOf(
+  stack: StackIds,
+  opened: ReadonlySet<string>,
+  marked: ReadonlySet<ObjectId>,
+  piles: Piles,
+): RowEntry[] {
   if (stack.ids.length < 2) {
     return stack.tucked === undefined
-      ? { ids: stack.ids, open: false, held: false }
-      : { ids: stack.ids, open: false, held: false, tucked: stack.tucked }
+      ? [{ ids: stack.ids, open: false, held: false }]
+      : [{ ids: stack.ids, open: false, held: false, tucked: stack.tucked }]
+  }
+  // A prompt that takes equal cards as piles splits the stack into them; one the player opened stays open.
+  if (stack.ids.every((id) => piles.has(id)) && !opened.has(stack.key)) {
+    const parts = new Map<string, ObjectId[]>()
+    for (const id of stack.ids) {
+      const pile = piles.get(id) ?? ''
+      const part = parts.get(pile)
+      if (part === undefined) parts.set(pile, [id])
+      else part.push(id)
+    }
+    return [...parts.values()].map((ids) => ({ ids, open: false, held: false }))
   }
   const held = stack.ids.some((id) => marked.has(id))
-  return { ids: stack.ids, open: held || opened.has(stack.key), held }
+  return [{ ids: stack.ids, open: held || opened.has(stack.key), held }]
 }
 
 /** The boxes a row of entries takes: one for a closed stack or a lone permanent, one per member for an open stack. */
 export function boxesOf(entries: readonly RowEntry[]): number {
   return entries.reduce((sum, entry) => sum + (entry.open ? entry.ids.length : 1), 0)
+}
+
+/** The places a row keeps free for the piles a prompt splits off its stacks. */
+const SPLIT_PLACES = 2
+
+/**
+ * The boxes a row is fitted for while a prompt takes equal cards as `piles`: places for the first piles that split off
+ * are kept free, so choosing one does not wrap the row anew.
+ */
+export function boxesWithPiles(
+  entries: readonly RowEntry[],
+  stacks: readonly StackIds[],
+  piles: Piles,
+): number {
+  const boxes = boxesOf(entries)
+  if (piles.size === 0) return boxes
+  const drawn = new Set(entries.flatMap((entry) => (entry.open ? [] : [entry.ids[0]])))
+  const split = stacks.filter((stack) => stack.ids.length > 1 && stack.ids.every((id) => piles.has(id)))
+  const parts = split.reduce((sum, stack) => sum + stack.ids.filter((id) => drawn.has(id)).length, 0)
+  const members = split.reduce((sum, stack) => sum + stack.ids.length, 0)
+  if (parts === 0) return boxes
+  return boxes - parts + Math.max(parts, Math.min(members, split.length + SPLIT_PLACES))
 }
 
 /**
@@ -250,6 +298,8 @@ export interface SeatLayoutInput {
   opened: ReadonlySet<string>
   /** The permanents a prompt marks as legal or selected: a stack holding one is held open. */
   marked: ReadonlySet<ObjectId>
+  /** The marked permanents that stay in a pile with their equals (`Piles`); none when left out. */
+  piles?: Piles
   /** The ghosts in each lane (`useGhosts`); a lane left empty holds its place while they play. */
   held?: Held
   /** The widest card the fit may take, in px (one size for a grid of boards); the ladder's top when left out. */
@@ -278,8 +328,10 @@ function entriesOfRows(
   rows: RowStacks,
   opened: ReadonlySet<string>,
   marked: ReadonlySet<ObjectId>,
+  piles: Piles,
 ): Record<RowKind, RowEntry[]> {
-  const entries = (row: readonly StackIds[]): RowEntry[] => row.map((stack) => entryOf(stack, opened, marked))
+  const entries = (row: readonly StackIds[]): RowEntry[] =>
+    row.flatMap((stack) => entriesOf(stack, opened, marked, piles))
   return { creatures: entries(rows.creatures), other: entries(rows.other), lands: entries(rows.lands) }
 }
 
@@ -312,12 +364,13 @@ export function layoutSeat({
   facing,
   opened,
   marked,
+  piles = NO_PILES,
   held,
   most,
   least,
   hold,
 }: SeatLayoutInput): SeatLayout {
-  const plain = entriesOfRows(stacks.plain, opened, marked)
+  const plain = entriesOfRows(stacks.plain, opened, marked, piles)
   if (box === null) return { rows: plain, stacks: stacks.plain, merged: false, fit: null }
   const floor =
     least == null || !Number.isFinite(least) ? LANE_LIMITS.minWidth : Math.max(LANE_LIMITS.minWidth, least)
@@ -337,16 +390,20 @@ export function layoutSeat({
     const lower = fitLanes(box, counts, facing, { ...limits, minWidth: LANE_LIMITS.minWidth })
     return lower.scrolls ? first : lower
   }
-  const plainFit = fit(laneCounts(plain, held))
+  const countsOf = (rows: SeatLayout['rows'], of: RowStacks): LaneCounts => ({
+    ...laneCounts(rows, held),
+    creatures: boxesWithPiles(rows.creatures, of.creatures, piles) || (held?.creatures ?? 0),
+  })
+  const plainFit = fit(countsOf(plain, stacks.plain))
   // A zone that scrolls at a raised floor merges identical cards too: fewer boxes to scroll past.
   if (plainFit.cardWidth >= GROUP_OTHERS_BELOW && !plainFit.scrolls) {
     return { rows: plain, stacks: stacks.plain, merged: false, fit: plainFit }
   }
-  const merged = entriesOfRows(stacks.merged, opened, marked)
+  const merged = entriesOfRows(stacks.merged, opened, marked, piles)
   return {
     rows: merged,
     stacks: stacks.merged,
     merged: true,
-    fit: fit(laneCounts(merged, held)),
+    fit: fit(countsOf(merged, stacks.merged)),
   }
 }

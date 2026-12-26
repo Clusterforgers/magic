@@ -61,6 +61,7 @@ fn a_fox_pays_part_of_the_patron_at_instant_speed(#[case] seats: usize) -> Resul
     let mut driver = Driver::from_scenario(table(seats, 4, creature("Fox", "Fox", "{1}{W}")))?;
     to_seat_zero(&mut driver)?;
     driver.begin_cast("Patron of the Kitsune")?;
+    driver.take_what_is_open()?;
     let options = driver.pay_options()?;
     assert_eq!(options.cost.mana_value(), 4, "{}", options.cost);
     assert_eq!(options.cost.required(mtg_core::mana::ManaType::White), 1);

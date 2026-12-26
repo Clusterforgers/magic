@@ -140,8 +140,8 @@ fn count(events: &[Event], pattern: impl Fn(&Event) -> bool) -> usize {
 #[rstest]
 #[case::both_ways("Boon Satyr", (5, 0, 0), true, &["Cast for {1}{G}{G}", "Bestow {3}{G}{G}"])]
 #[case::both_ways_by_a_white_card("Celestial Archon", (0, 7, 0), true, &["Cast for {3}{W}{W}", "Bestow {5}{W}{W}"])]
-#[case::too_little_mana_to_bestow("Boon Satyr", (4, 0, 0), true, &[])]
-#[case::no_creature_to_enchant("Boon Satyr", (5, 0, 0), false, &[])]
+#[case::too_little_mana_to_bestow("Boon Satyr", (4, 0, 0), true, &["Cast for {1}{G}{G}"])]
+#[case::no_creature_to_enchant("Boon Satyr", (5, 0, 0), false, &["Cast for {1}{G}{G}"])]
 fn bestow_is_offered_beside_the_mana_cost_only_with_a_creature_and_the_mana(
     #[values(2, 3, 4)] seats: usize,
     #[case] name: &str,
@@ -151,12 +151,7 @@ fn bestow_is_offered_beside_the_mana_cost_only_with_a_creature_and_the_mana(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, &[name], lands, creatures))?;
     driver.begin_cast(name)?;
-    if offered.is_empty() {
-        // Only the mana cost is left, so nothing is asked but the payment.
-        assert!(matches!(driver.decision()?.kind, DecisionKind::PayMana(_)));
-    } else {
-        assert_eq!(ways(&driver)?, offered);
-    }
+    assert_eq!(ways(&driver)?, offered);
     Ok(())
 }
 

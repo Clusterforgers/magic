@@ -3,6 +3,7 @@
  * `table.mjs`.
  */
 import { castAt } from '../lib/table.mjs'
+import { ALL_SHOWN } from './options.mjs'
 import { bo, duel, gone, life, on, tapped } from './told.mjs'
 
 /** How much to pay is asked with whether to pay. */
@@ -336,8 +337,22 @@ export const ASKS = [
       },
       {
         since: SHARES_ANSWER,
+        until: ALL_SHOWN,
         steps: [
           'hand Fury',
+          PAY,
+          'card Llanowar Elves @1',
+          'card Centaur Courser @1',
+          'css [data-slot=give-rest]',
+          'button Confirm targets',
+          'pass',
+        ],
+      },
+      {
+        since: ALL_SHOWN,
+        steps: [
+          'hand Fury',
+          'css [data-slot=option-list] button',
           PAY,
           'card Llanowar Elves @1',
           'card Centaur Courser @1',

@@ -99,7 +99,7 @@ fn others(kind: &DecisionKind) -> Vec<Answer> {
             all
         }
         DecisionKind::ChooseCosts(options) => {
-            let mut all = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
+            let mut all = vec![Answer::ChooseCosts(options.least())];
             if options.can_cancel {
                 all.push(Answer::ChooseCosts(CostsChoice::Cancel));
             }

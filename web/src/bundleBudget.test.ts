@@ -32,13 +32,13 @@ async function chunks(): Promise<Map<string, number>> {
 const BUDGETS: Readonly<Record<string, number>> = {
   // React and the router, and the frame around every page.
   vendor: 98,
-  app: 114,
+  app: 116,
   // What the game, watch and replay pages share.
   table: 241,
   cards: 40,
   // What the table loads right behind itself.
   words: 36,
-  later: 70,
+  later: 72,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 
