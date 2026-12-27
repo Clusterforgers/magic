@@ -12,7 +12,6 @@ use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
-use mtg_engine::choose::Target;
 use mtg_engine::decision::{
     Answer, DecisionKind, HostBy, PriorityAction, PriorityOptions, TargetZone, Unplayable, Why,
 };

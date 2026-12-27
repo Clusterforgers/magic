@@ -94,6 +94,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf6d) What a permanent was as it left is noted once for creatures alike that die together (14% of a playout of a raid; `last_seen::before`)
 - [ ] (pf6e) The views of a move that makes hundreds of tokens send what they share once, measured by the example `board_views`, and `mtg-testkit`'s `cost` family bounds the boards of many permanents alike; the instructions of a dealt bot game (`docs/performance.md`, Profile, row 2) are counted again
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
+- [ ] (pf5b) The page of a game asks for 535 kB again (550 now): the prompts that rarely come and the dialogs of the log load behind the table, ready before they are asked for (`bundleBudget.test.ts`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
