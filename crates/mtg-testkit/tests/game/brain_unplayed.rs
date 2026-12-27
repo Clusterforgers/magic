@@ -1,11 +1,13 @@
 //! Goal: a bot uses the kinds of card and ability that `examples/unplayed.rs` found it never used, where a player would.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use mtg_engine::PresetPermanent;
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
-use mtg_testkit::brain::{Level, brain};
+use mtg_testkit::brain::tried::refusals;
+use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain};
 use mtg_testkit::cards::free_creature;
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
@@ -15,7 +17,7 @@ use rstest::rstest;
 use crate::common::pid;
 
 /// Ten lands, two of each colour.
-fn lands() -> Vec<mtg_engine::PresetPermanent> {
+fn lands() -> Vec<PresetPermanent> {
     let names = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
     let both = names.iter().chain(&names);
     both.map(|land| ready(card(land).unwrap())).collect()
@@ -73,6 +75,75 @@ fn an_answer_is_cast_in_a_fight_that_costs_life_anyway(#[case] name: &str) {
     };
     assert_eq!(used(table(), 6, 100.0), Vec::<String>::new());
     assert_eq!(used(table(), 6, 0.0), [name]);
+}
+
+/// The damage on the stack that nothing stops is no price of a counterspell for what is under it.
+#[test]
+fn a_spell_is_countered_under_damage_that_comes_anyway() {
+    let countered = |without: f64| {
+        let mut knobs = Knobs::TUNED;
+        knobs.without = without;
+        let hand = ["Serra Angel", "Urza's Rage"].map(|name| card(name).unwrap());
+        let table = Scenario::new(2)
+            .at(6, 1, Step::Main1)
+            .life(0, 8)
+            .hand(0, [card("Counterspell").unwrap()])
+            .hand(1, hand)
+            .battlefield(0, lands())
+            .battlefield(1, lands())
+            .library(0, (0..9).map(|_| free_creature("Card", 1, 1)))
+            .library(1, (0..9).map(|_| free_creature("Card", 1, 1)));
+        let mut driver = Driver::from_scenario(table).unwrap();
+        driver.cast("Serra Angel").unwrap();
+        let face = driver.target_player(0);
+        driver.cast_at("Urza's Rage", &[face]).unwrap();
+        while driver.decision().unwrap().player != pid(0) {
+            driver.pass().unwrap();
+        }
+        let mut bot = brain(Level::Normal, 1, pid(0), false);
+        let decision = driver.decision().unwrap().clone();
+        with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())))
+            != Answer::Priority(PriorityAction::Pass)
+    };
+    assert_eq!((countered(0.0), countered(100.0)), (true, false));
+}
+
+/// Hard, which looks a turn ahead, casts a creature at low life though the attack that comes costs life all the same.
+#[rstest]
+#[case::a_flier("Serra Angel")]
+#[case::one_that_only_blocks("Elvish Visionary")]
+fn a_creature_is_cast_before_an_attack_that_costs_life_anyway(#[case] name: &str) {
+    // Whether it is cast, and whether no play was put aside.
+    let judged = |without: f64| {
+        let mut knobs = Knobs::TUNED;
+        knobs.without = without;
+        let army = [6, 6, 3].map(|size| ready(free_creature("Giant", size, size)));
+        let table = Scenario::new(2)
+            .at(7, 0, Step::Main2)
+            .life(0, 14)
+            .hand(0, [card(name).unwrap()])
+            .battlefield(0, lands())
+            .battlefield(1, army)
+            .library(0, (0..9).map(|_| free_creature("Card", 1, 1)))
+            .library(1, (0..9).map(|_| free_creature("Card", 1, 1)));
+        let driver = Driver::from_scenario(table).unwrap();
+        // The search that judges plays, without the tree that follows it.
+        let settings = Settings {
+            deep: None,
+            ..Settings::HARD
+        }
+        .untimed();
+        let mut bot = HeuristicBot::new(1, pid(0), settings);
+        let decision = driver.decision().unwrap().clone();
+        let work = || bot.choose(&decision, Some(driver.engine()));
+        let (answer, refused) = refusals(|| with_knobs(knobs, work));
+        (
+            answer != Answer::Priority(PriorityAction::Pass),
+            refused.is_empty(),
+        )
+    };
+    assert_eq!(judged(0.0), (true, true));
+    assert!(!judged(100.0).1, "nothing is refused without the rule");
 }
 
 /// Where seat 0 has the card it may use.
@@ -268,4 +339,29 @@ fn a_creature_leaves_for_a_while_rather_than_die(#[case] name: &str) {
         driver.id_of("Serra Angel").is_ok()
     };
     assert_eq!((blinked(0.0), blinked(109.0)), (true, false));
+}
+
+/// A creature that cannot attack yet charges a Spacecraft, though it takes more than one turn to its next step.
+#[rstest]
+#[case::for_a_land_more("Exploration Broodship")]
+#[case::for_a_flier("Wurmwall Sweeper")]
+#[case::a_planet("Adagia, Windswept Bastion")]
+fn a_creature_that_cannot_attack_charges_a_ship(#[case] name: &str) {
+    let recruited = || {
+        let recruit = PresetPermanent {
+            summoning_sick: true,
+            ..ready(free_creature("Recruit", 3, 3))
+        };
+        table(name, Place::Field, 2).battlefield(0, [recruit])
+    };
+    let (with, without) = uses(name, recruited, 5, 101.0);
+    assert!(with > 0 && without == 0, "{with} and {without}");
+}
+
+/// Another player's next turn in the seat's hands is a turn that player loses.
+#[rstest]
+#[case::by_an_artifact("Mindslaver", Place::Field)]
+#[case::by_a_sorcery("Worst Fears", Place::Hand)]
+fn the_next_turn_of_another_is_taken_over(#[case] name: &str, #[case] place: Place) {
+    assert_eq!(uses(name, || table(name, place, 2), 5, 110.0), (1, 0));
 }

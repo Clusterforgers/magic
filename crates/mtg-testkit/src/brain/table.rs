@@ -10,9 +10,8 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameState};
 
-use super::due;
+use super::later;
 use super::seen::Seen;
-use super::stages;
 
 /// Whether what outlasts the turn is alike in `before` and `after` for `seat`: life, counters, the count of every zone
 /// (its own hand and graveyard together), the turns on top that wait and every permanent by name. A token that took another number is the same.
@@ -121,7 +120,7 @@ fn players(engine: &Engine, seat: PlayerId) -> Vec<(i32, bool, [usize; 4], Strin
             player.life(),
             player.is_in_game(),
             counts,
-            format!("{counters:?} {}", due::on_top(state, id)),
+            format!("{counters:?} {}", later::set_up(state, id)),
         )
     };
     state.players().iter().map(of).collect()
@@ -140,7 +139,7 @@ fn permanents(engine: &Engine) -> Vec<String> {
             "{} {:?} {counters:?} {host:?} {:?}",
             object.card().name,
             object.controller(),
-            stages::reached(state, *id)
+            later::became(state, *id)
         ))
     };
     state

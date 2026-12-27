@@ -1,7 +1,8 @@
 //! Which of the most played cards a bot never uses: `unplayed [cards] [config] [threads]` holds each card in hand at five
 //! tables (`mtg_testkit::unplayed`), lays each permanent on the table at the same five, and lists by what the rules do
 //! how many cards were never cast and how many abilities never used where they could be. `SHOW=n` names n cards of each
-//! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone.
+//! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone,
+//! `RATCHET=1` writes the ratchet `tests/game/unplayed.rs` holds.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::pedantic)]
 
 #[allow(dead_code)]
@@ -23,7 +24,8 @@ use mtg_testkit::brain::table::alike;
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::corpus;
 use mtg_testkit::unplayed::{
-    Place, Printed, STANDS, Watched, by_tag, popular, stays, table, tags, waits, watch,
+    Made, Place, Printed, STANDS, Watched, at_every_table, by_tag, popular, ratchet_file, stays,
+    table, tags, waits, watch,
 };
 use serde_json::json;
 
@@ -109,7 +111,7 @@ fn weigh(engine: &Engine, decision: &Decision, answer: &Answer, name: &str) {
         Horizon::Settle
     };
     let pass = Answer::Priority(PriorityAction::Pass);
-    let stands = combat
+    let stands = (combat || !state.stack().is_empty())
         .then(|| search.outcome(engine, pass, horizon))
         .flatten();
     let stands = stands.unwrap_or_else(|| search.stands(engine));
@@ -161,14 +163,7 @@ fn opened(before: &PriorityOptions, after: &mut Engine) -> String {
 
 fn row(card: &Printed, config: &str) -> Row {
     let definition = corpus::card(&card.name).unwrap();
-    let play = |place: Place| -> Vec<Watched> {
-        let tables = STANDS
-            .iter()
-            .filter_map(|stand| table(card, *stand, place).ok());
-        tables
-            .filter_map(|table| watch(table, &card.name, &mut seats(config), &mut |_, _, _| {}))
-            .collect()
-    };
+    let play = |place: Place| at_every_table(card, place, &|| seats(config));
     Row {
         tags: tags(&definition),
         waits: waits(&definition),
@@ -232,6 +227,12 @@ fn main() {
         }
     });
     let rows: Vec<Row> = rows.into_inner().unwrap().into_values().collect();
+    if std::env::var("RATCHET").is_ok() {
+        let lines = rows
+            .iter()
+            .map(|row| Made::of(&row.card.name, &row.hand, &row.table).line() + "\n");
+        std::fs::write(ratchet_file(), lines.collect::<String>()).unwrap();
+    }
     if let Ok(path) = std::env::var("OUT") {
         let mut out = std::fs::File::create(path).unwrap();
         for row in &rows {

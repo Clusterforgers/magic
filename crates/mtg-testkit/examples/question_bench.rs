@@ -4,7 +4,8 @@
 //! one in `EVERY` (8) is judged: the bot's answer and `TRIES` (10) random legal ones are played out in the same
 //! `WORLDS` (8) redealt worlds. The best of them in one half of the worlds is scored in the other half, so chance alone
 //! gains nothing. With `VERSUS=<config>` a second bot is asked every decision of the first instead, and where the two
-//! differ both answers are played out in `WORLDS` worlds: what the first one's gain. `SHOW=n` lists the n questions with the most to gain, `ONLY=<kind>` judges one kind, `BY=1` sums by
+//! differ both answers are played out in `WORLDS` worlds: what the first one's gain. With `REFUSED=1` every play the bot put
+//! aside by a rule of its own and passed is played out against the pass: what each such rule loses. `SHOW=n` lists the n questions with the most to gain, `ONLY=<kind>` judges one kind, `BY=1` sums by
 //! the asking card's question.
 #![allow(
     clippy::unwrap_used,
@@ -19,11 +20,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::decision::{Answer, DecisionKind};
+use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::bot::RandomBot;
 use mtg_testkit::brain::deep::{reward, rollout_settings};
 use mtg_testkit::brain::eval::{Weights, evaluate_with};
+use mtg_testkit::brain::tried::{Refusal, refusals};
 use mtg_testkit::brain::{Deep, Horizon, Search, SeatBrain, Seen};
 use mtg_testkit::harness::{PlayOptions, play_brains};
 use mtg_testkit::sense::decks::{Mode, table};
@@ -237,10 +239,60 @@ impl Watched {
     }
 }
 
+impl Watched {
+    /// Notes what the best play put aside by each rule gains over the pass that was given.
+    fn weigh_refused(&mut self, engine: &Engine, refused: Vec<Refusal>) {
+        let mut best: BTreeMap<&'static str, Refusal> = BTreeMap::new();
+        for refusal in refused {
+            let held = best.get(refusal.why);
+            if held.is_none_or(|held| refusal.gain > held.gain) {
+                best.insert(refusal.why, refusal);
+            }
+        }
+        let base = evaluate_with(&Seen::new(engine.state(), self.seat), Weights::NORMAL);
+        let worlds = number("WORLDS", 8);
+        let mean = |play: PriorityAction| {
+            let answer = Answer::Priority(play);
+            let of = |w: u64| played(engine, self.seat, &answer, 0xABCD_0000 + w * 7919, base);
+            (0..worlds).map(of).sum::<f64>() / worlds as f64
+        };
+        let turn = engine.state().turn();
+        for (why, refusal) in best {
+            *self.found.lock().unwrap().counts.entry(why).or_default() += 1;
+            self.met += 1;
+            if !self.met.is_multiple_of(number("EVERY", 1)) {
+                continue;
+            }
+            let gain = 100.0 * (mean(refusal.play.clone()) - mean(PriorityAction::Pass));
+            let shown = named(engine, &Answer::Priority(refusal.play));
+            let row = Row {
+                kind: why,
+                asked: shown.clone(),
+                gain,
+                note: format!(
+                    "{} t{} {:?} seat {} judged {:+.1}",
+                    self.seed,
+                    turn.number(),
+                    turn.step(),
+                    self.seat.index(),
+                    refusal.gain
+                ),
+            };
+            self.found.lock().unwrap().rows.push(row);
+        }
+    }
+}
+
 impl SeatBrain for Watched {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
-        let answer = self.inner.choose(decision, table);
+        let (answer, refused) = refusals(|| self.inner.choose(decision, table));
         let Some(engine) = table else { return answer };
+        if number("REFUSED", 0) > 0 {
+            if answer == Answer::Priority(PriorityAction::Pass) {
+                self.weigh_refused(engine, refused);
+            }
+            return answer;
+        }
         if self.versus.is_some() {
             self.compare(engine, decision, &answer);
             return answer;
@@ -348,7 +400,7 @@ fn main() {
             let mean = gains.iter().sum::<f64>() / n;
             let spread = 1.96 * gains.iter().map(|g| (g - mean).powi(2)).sum::<f64>().sqrt() / n;
             // Beside another bot every difference is judged, else a share of the questions.
-            let of = if versus.is_some() {
+            let of = if versus.is_some() && number("REFUSED", 0) == 0 {
                 gains.len() as u64
             } else {
                 *count

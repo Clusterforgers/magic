@@ -7,11 +7,9 @@ use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::characteristics::goaded_by;
 
-use super::back;
-use super::due;
 use super::knobs::{Rule, follows};
+use super::later;
 use super::seen::{Body, Seen};
-use super::stages;
 use super::threat::{engine_value, held_interaction};
 
 /// The share of its [`super::threat::hold_value`] a piece of interaction in the seat's hand counts for.
@@ -381,12 +379,12 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     if seen.library_size(player) == 0 {
         terms.fixed -= 30.0;
     }
-    terms.fixed += due::worth(seen.state(), player) + back::worth(seen, player);
+    terms.fixed += later::worth(seen, player);
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
         terms.board += permanent_value(body) + engine_value(seen, body, bodies);
         if follows(Rule::Stages) {
-            terms.fixed += stages::worth(seen, body);
+            terms.fixed += later::abilities(seen, body);
         }
         if body.source {
             sources += 1;

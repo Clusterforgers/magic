@@ -18,9 +18,9 @@ use mtg_engine::{Decision, Engine};
 use super::aim;
 use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
-use super::due;
 use super::eval::{Weights, evaluate_with};
 use super::knobs::{Rule, follows};
+use super::later;
 use super::openings;
 use super::seen::Seen;
 use super::targets::{likely, rank_targets, target_answer, target_sets};
@@ -907,7 +907,7 @@ pub(crate) fn reached(
     let turn = state.turn().number();
     let stack = state.stack().len();
     let (active, seats) = start.active;
-    let last = |turns: u32| start.turn + turns + due::beyond(state, (start.turn, active, seats));
+    let last = |turns: u32| start.turn + turns + later::beyond(state, (start.turn, active, seats));
     match horizon {
         Horizon::Settle => turn != start.turn || stack == 0,
         Horizon::EndOfCombat => {
@@ -951,7 +951,7 @@ pub(crate) fn minimal(decision: &Decision) -> Option<Answer> {
 
 /// A fingerprint of what outlasts the turn, read as `seat` sees it: life, poison, the counts of every hidden zone, the
 /// seat's own hand and graveyard counted together (a card cast from hand into the graveyard changes nothing), the
-/// other zones' counts, the turns on top that wait, and every permanent with its controller,
+/// other zones' counts, what waits for them, and every permanent with its controller,
 /// counters and attachment. Pumps and other effects that end with the turn leave it as it was.
 pub fn durable(engine: &Engine, seat: PlayerId) -> u64 {
     use std::hash::{Hash, Hasher};
@@ -961,7 +961,7 @@ pub fn durable(engine: &Engine, seat: PlayerId) -> u64 {
         let id = player.id();
         player.life().hash(&mut hasher);
         player.is_in_game().hash(&mut hasher);
-        super::due::on_top(state, id).hash(&mut hasher);
+        later::set_up(state, id).hash(&mut hasher);
         let hand = state.zone(Zone::Hand(id)).len();
         let grave = state.zone(Zone::Graveyard(id)).len();
         if id == seat {
@@ -981,7 +981,7 @@ pub fn durable(engine: &Engine, seat: PlayerId) -> u64 {
         if let Some(object) = state.object(*id) {
             object.controller().hash(&mut hasher);
             if let Some(permanent) = object.permanent() {
-                super::stages::reached(state, *id).hash(&mut hasher);
+                later::became(state, *id).hash(&mut hasher);
                 for (kind, count) in permanent.counters() {
                     (format!("{kind:?}"), count).hash(&mut hasher);
                 }

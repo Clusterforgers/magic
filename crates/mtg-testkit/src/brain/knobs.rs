@@ -262,11 +262,12 @@ pub enum Rule {
     /// Without a look at the next turn, a play that takes the mana of an answer in hand has to beat half the answer's
     /// worth, not all of it.
     Tempo = 94,
-    /// A turn that is added or skipped and a loss that is set count before they come ([`super::due`]).
+    /// A turn that is added or skipped and a loss that is set count before they come ([`super::later`]).
     Due = 98,
     /// The life a fight costs anyway is no price of a trick or an answer cast in it.
     FightLife = 100,
-    /// A Class gains levels and a stone is harnessed ([`super::stages`]).
+    /// The abilities of a permanent that wait for a state of its own count as the state comes: the level of a Class, a
+    /// stone that is harnessed, the charge of a Spacecraft ([`super::later`]).
     Stages = 101,
     /// A play that lets the seat cast a card from its graveyard, exile or library is judged with that card cast.
     Permits = 102,
@@ -282,8 +283,16 @@ pub enum Rule {
     Goads = 107,
     /// A trick that draws a card and a spell that takes one back from the graveyard are cast with mana that is left over.
     Recalls = 108,
-    /// What leaves for a while and comes back at the end of the turn is not lost ([`super::back`]).
-    Away = 109,
+    /// What a trigger that waits for a step will do counts, and what it brings back is not lost ([`super::later`]).
+    Waits = 109,
+    /// A turn of another player that the seat will control is worth a turn ([`super::later`]).
+    Reins = 110,
+    /// The monarch, the initiative, emblems, energy and experience count ([`super::later`]).
+    Holds = 111,
+    /// Only a creature that lessens the attacks to come stays home for them ([`super::combat::safe_attack`]).
+    VainGuard = 112,
+    /// Where the attacks to come are lethal whatever stays home, nothing stays home for them.
+    Doomed = 113,
 }
 }
 
@@ -298,19 +307,22 @@ pub fn follows(rule: Rule) -> bool {
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
-pub const PACKS: f64 = 7.0;
+pub const PACKS: f64 = 9.0;
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89), 5 blocks by arithmetic (73 and 74), 6 what a play
-/// gives up or sets for later (87 to 89 and 98), 7 plays nobody saw a bot make (from 100); 0 for the rules before them.
+/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89, 112 and 113), 5 blocks by arithmetic (73 and 74), 6 what a play
+/// gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102
+/// and 105 to 107), 9 what no zone shows (103, 104 and 108); 0 for the rules before them.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
         70..=79 => 3.0,
-        80..=89 => 4.0,
-        100.. => 7.0,
+        80..=89 | 112 | 113 => 4.0,
+        101 | 109..=111 => 7.0,
+        103 | 104 | 108 => 9.0,
+        100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
     }

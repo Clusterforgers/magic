@@ -300,6 +300,18 @@ pub struct Watched {
     pub used: BTreeSet<String>,
 }
 
+impl Watched {
+    /// What became of the card in the hand.
+    pub fn hand(&self) -> Hand {
+        match (self.castable, self.cast, self.gone) {
+            (_, true, _) => Hand::Cast,
+            (_, _, true) => Hand::Gone,
+            (true, ..) => Hand::Held,
+            _ => Hand::Dead,
+        }
+    }
+}
+
 /// Plays `scenario` to the end of the seat's next turn, seat by seat with `brains`, and notes what the first one does with
 /// the card called `name`, whose answers `see` is shown; none when the table cannot be set up.
 pub fn watch(
@@ -486,4 +498,192 @@ pub fn by_tag<'a>(
 /// Whether `card` is a permanent card.
 pub fn stays(card: &CardDefinition) -> bool {
     !card.types.contains(&CardType::Instant) && !card.types.contains(&CardType::Sorcery)
+}
+
+/// What a bot made of one card at every table: a line of the ratchet ([`ratchet_file`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Made {
+    /// The card's full name.
+    pub name: String,
+    /// What became of it in the hand, the best of the tables.
+    pub hand: Hand,
+    /// What its abilities do that the bot used.
+    pub used: BTreeSet<String>,
+    /// What those do that it was offered and never used.
+    pub idle: BTreeSet<String>,
+}
+
+/// What became of a card in the hand.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Hand {
+    /// It could never be cast.
+    #[default]
+    Dead,
+    /// It could be cast and was not.
+    Held,
+    /// It left the hand another way.
+    Gone,
+    /// It was cast.
+    Cast,
+}
+
+impl Hand {
+    /// Every one, by the word the ratchet writes.
+    const WORDS: [(Hand, &'static str); 4] = [
+        (Hand::Dead, "-"),
+        (Hand::Held, "held"),
+        (Hand::Gone, "gone"),
+        (Hand::Cast, "cast"),
+    ];
+}
+
+/// What the brains of `seats` make of `card`, in the hand and, when it is a permanent, on the table.
+pub fn made(
+    card: &Printed,
+    seats: &dyn Fn() -> Vec<Box<dyn SeatBrain>>,
+) -> Result<Made, CorpusError> {
+    let on_table = if stays(crate::corpus::card(&card.name)?.as_ref()) {
+        at_every_table(card, Place::Table, seats)
+    } else {
+        Vec::new()
+    };
+    Ok(Made::of(
+        &card.name,
+        &at_every_table(card, Place::Hand, seats),
+        &on_table,
+    ))
+}
+
+/// What the brains of `seats` do with `card` in its `place`, table by table.
+pub fn at_every_table(
+    card: &Printed,
+    place: Place,
+    seats: &dyn Fn() -> Vec<Box<dyn SeatBrain>>,
+) -> Vec<Watched> {
+    let tables = STANDS
+        .iter()
+        .filter_map(|stand| table(card, *stand, place).ok());
+    tables
+        .filter_map(|table| watch(table, &card.name, &mut seats(), &mut |_, _, _| {}))
+        .collect()
+}
+
+impl Made {
+    /// What was made of the card called `name` in the `hand` and on the `table`.
+    pub fn of(name: &str, hand: &[Watched], table: &[Watched]) -> Made {
+        let all = |pick: fn(&Watched) -> &BTreeSet<String>| -> BTreeSet<String> {
+            table.iter().flat_map(pick).cloned().collect()
+        };
+        let (offered, used) = (
+            all(|watched| &watched.offered),
+            all(|watched| &watched.used),
+        );
+        Made {
+            name: name.to_owned(),
+            hand: hand.iter().map(Watched::hand).max().unwrap_or_default(),
+            idle: offered.difference(&used).cloned().collect(),
+            used,
+        }
+    }
+
+    /// What the bot did with the card as `self` tells and no longer does in `now`.
+    pub fn lost(&self, now: &Made) -> Vec<String> {
+        let mut lost = Vec::new();
+        if self.hand == Hand::Cast && now.hand != Hand::Cast {
+            lost.push(format!("{} is no longer cast", self.name));
+        }
+        for ability in self.used.difference(&now.used) {
+            lost.push(format!("{}: {ability} is no longer used", self.name));
+        }
+        lost
+    }
+
+    /// The line of the ratchet: name, hand, abilities used and abilities left alone, tabs between them.
+    pub fn line(&self) -> String {
+        let word = Hand::WORDS.iter().find(|(hand, _)| *hand == self.hand);
+        let list = |of: &BTreeSet<String>| of.iter().cloned().collect::<Vec<_>>().join("; ");
+        let word = word.map_or("-", |(_, word)| word);
+        format!(
+            "{}\t{word}\t{}\t{}",
+            self.name,
+            list(&self.used),
+            list(&self.idle)
+        )
+    }
+
+    /// The card a line of the ratchet tells of.
+    pub fn read(line: &str) -> Option<Made> {
+        let mut parts = line.split('\t');
+        let name = parts.next()?.to_owned();
+        let word = parts.next()?;
+        let (hand, _) = Hand::WORDS.iter().find(|(_, known)| *known == word)?;
+        let mut list = || -> BTreeSet<String> {
+            let part = parts.next().unwrap_or_default();
+            let names = part.split("; ").filter(|name| !name.is_empty());
+            names.map(str::to_owned).collect()
+        };
+        let (used, idle) = (list(), list());
+        Some(Made {
+            name,
+            hand: *hand,
+            used,
+            idle,
+        })
+    }
+}
+
+/// The ratchet: one line for each of the most played cards, most played first, with what Normal made of it
+/// (`examples/unplayed.rs` writes it, `tests/game/unplayed.rs` holds it).
+pub fn ratchet_file() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/unplayed.tsv")
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: the bench builds a table where a card can be cast or used, sees what a seat does with it, and its lines tell
+    //! what was lost since they were written and read back as they were written.
+    use rstest::rstest;
+
+    use super::*;
+    use crate::brain::{Level, brain};
+
+    /// The card called `name` as the bench reads it.
+    fn named_card(name: &str) -> Printed {
+        let cards = popular(usize::MAX).unwrap();
+        cards.into_iter().find(|card| card.name == name).unwrap()
+    }
+
+    fn normal() -> Vec<Box<dyn SeatBrain>> {
+        let seats = (1_u64..).zip((0..4).map(PlayerId::from_index));
+        seats
+            .map(|(seed, seat)| brain(Level::Normal, seed, seat, false))
+            .collect()
+    }
+
+    #[rstest]
+    #[case::a_spell("Rampant Growth", Hand::Cast, false)]
+    #[case::a_creature("Eternal Witness", Hand::Cast, false)]
+    #[case::an_artifact_that_draws("Mind Stone", Hand::Cast, true)]
+    #[case::a_spell_without_a_target_of_its_kind("Coalition Victory", Hand::Held, false)]
+    fn a_card_is_watched_at_every_table(
+        #[case] name: &str,
+        #[case] hand: Hand,
+        #[case] uses: bool,
+    ) {
+        let made = made(&named_card(name), &normal).unwrap();
+        assert_eq!((made.hand, !made.used.is_empty()), (hand, uses), "{made:?}");
+    }
+
+    #[rstest]
+    #[case::the_same("A\tcast\tDraw\tScry", "A\tcast\tDraw\tScry", 0)]
+    #[case::better("A\theld\t\tDraw", "A\tcast\tDraw\t", 0)]
+    #[case::held_now("A\tcast\t\t", "A\theld\t\t", 1)]
+    #[case::left_the_hand_another_way("A\tcast\t\t", "A\tgone\t\t", 1)]
+    #[case::one_ability_left_alone("A\tcast\tDraw; Scry\t", "A\tcast\tScry\tDraw", 1)]
+    #[case::never_castable("A\t-\t\t", "A\t-\t\t", 0)]
+    fn a_line_tells_what_was_lost(#[case] then: &str, #[case] now: &str, #[case] lost: usize) {
+        let (then, now) = (Made::read(then).unwrap(), Made::read(now).unwrap());
+        assert_eq!(then.lost(&now).len(), lost);
+        assert_eq!(Made::read(&then.line()), Some(then));
+    }
 }

@@ -23,6 +23,7 @@ use super::seen::Seen;
 use super::sim::{Horizon, Search, Settings};
 use super::table::alike;
 use super::threat;
+use super::tried;
 use super::untold;
 use crate::bot::apply_answer;
 
@@ -130,9 +131,13 @@ pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> 
         plays.push(PriorityAction::BringCompanion);
     }
     plays.retain(|play| {
+        let sweeps = matches!(play, PriorityAction::CastSpell(id) if wipes_own(seen, *id));
+        if sweeps {
+            tried::refuse(play, "sweeps the own side", 1.0);
+        }
         !super::spotlight::held_back(seen, play)
             && !super::satchel::holds(seen, options, play)
-            && !matches!(play, PriorityAction::CastSpell(id) if wipes_own(seen, *id))
+            && !sweeps
     });
     plays
 }
@@ -369,7 +374,13 @@ pub fn plan_priority(
     }
     let plays: Vec<PriorityAction> = plays(&seen, options)
         .into_iter()
-        .filter(|play| !held.contains(play))
+        .filter(|play| {
+            let again = held.contains(play);
+            if again {
+                tried::refuse(play, "was made this turn", 1.0);
+            }
+            !again
+        })
         .collect();
     if plays.is_empty() {
         return PriorityAction::Pass;
@@ -753,77 +764,45 @@ fn judge_plays(
     let Some((baseline, left)) = passed(search, engine, horizon, stands) else {
         return Judged::new(PriorityAction::Pass, true);
     };
-    // What the fight costs the seat anyway is no price of a play.
-    let stood = (window == Window::Combat && follows(Rule::FightLife)).then_some(left);
+    let mut against = Against {
+        seen,
+        window,
+        horizon,
+        stands,
+        baseline,
+        // What the fight or a spell on the stack costs the seat anyway is no price of a play.
+        stood: follows(Rule::FightLife).then_some(left),
+        pass_through: None,
+        complete: true,
+    };
+    let knobs = super::knobs::knobs();
     let mut best: Option<(f64, PriorityAction)> = None;
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
     let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
     let mut gains: Vec<aside::Gain> = Vec::new();
-    let mut complete = true;
-    let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
-    // The pass played through the combat, once a play needs it ([`new_attacker`]).
-    let mut pass_through: Option<super::sim::Outcome> = None;
     for play in plays {
         if !search.can_simulate() {
-            complete = false;
+            against.complete = false;
             break;
         }
-        let Some((mut outcome, mut after)) =
-            search.played(engine, Answer::Priority(play.clone()), horizon)
-        else {
+        let Some(led) = led_to(search, engine, play, &mut against) else {
             continue;
         };
-        if pays_short_life(engine, &after, search.seat(), stood) {
-            continue;
-        }
-        // What a spell makes mana for is judged in its place: the mana itself shows in no table.
-        if window == Window::Main
-            && let Some(outcome) = paid_for(search, engine, play, &mut after)
-        {
-            let score = outcome.score + beside(&search.settings(), seen, window, play);
-            if score > baseline.score + super::knobs::knobs().margin + RITUAL
-                && best.as_ref().is_none_or(|(held, _)| score > *held)
-            {
+        let Led {
+            score,
+            mut after,
+            way,
+            ..
+        } = led;
+        let better = best.as_ref().is_none_or(|(held, _)| score > *held);
+        if way == Way::Mana {
+            if better && score > baseline.score + knobs.margin + RITUAL {
                 best = Some((score, play.clone()));
                 beyond = None;
             }
             continue;
         }
-        let mut exiled = from_exile(window, engine, &after, search.seat());
-        let used = permitted(search, engine, window, &mut after)
-            .filter(|used| used.score > outcome.score + exiled);
-        if let Some(used) = used {
-            (outcome, exiled) = (used, 0.0);
-        }
-        let unchanged = outcome.lasting == baseline.lasting
-            || used.is_none()
-                && (stands && follows(Rule::SameTable) && alike(engine, &after, search.seat()));
-        let told = exiled + untold::worth(seen, window, play);
-        // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes
-        // deals damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
-        let fleeting = window != Window::Combat && unchanged && told <= 0.0;
-        let attacks_only = fleeting
-            && (before_combat && new_attacker(engine, &after, search.seat())
-                || strikes(seen, play));
-        if fleeting && !attacks_only && !guards(&after, seen) {
-            continue;
-        }
-        // An Equipment on a creature shows little until the creature has attacked with it.
-        if attacks_only || before_combat && moves_equipment(engine.state(), play) {
-            match attacks_gain(search, engine, play, &mut pass_through, &mut complete) {
-                Some(gain) if attacks_only => outcome.score = baseline.score + gain,
-                Some(gain) => outcome.score = outcome.score.max(baseline.score + gain),
-                None if attacks_only => continue,
-                None => {}
-            }
-        }
-        let knobs = super::knobs::knobs();
-        let gained = count(outcome.sources.saturating_sub(baseline.sources));
-        let score = outcome.score
-            + told
-            + ramp_worth(seen, window, baseline.sources, gained)
-            + beside(&search.settings(), seen, window, play);
         // A source that gives back the mana it took costs nothing: whatever comes next has at least as much.
         if window == Window::Main
             && follows(Rule::SpareMana)
@@ -833,7 +812,7 @@ fn judge_plays(
             return Judged::new(play.clone(), false);
         }
         // A permanent the evaluation reads little in (a tax, a clock) still beats a hand it never leaves.
-        let score = if last_chance(seen, window, play) && outcome.score + CARD > baseline.score {
+        let score = if last_chance(seen, window, play) && led.outcome + CARD > baseline.score {
             score.max(baseline.score + knobs.margin + 0.01)
         } else {
             score
@@ -845,13 +824,18 @@ fn judge_plays(
         }
         let ties = spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
+        if !wins {
+            let gain = led.outcome - baseline.score - knobs.margin;
+            tried::refuse(play, "costs what is held for it", gain);
+        }
         let gain = gain_of(seen, play, score - baseline.score, wins);
-        gains.extend(gain.filter(|_| !attacks_only));
+        gains.extend(gain.filter(|_| way == Way::Table));
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
-            beyond = (!attacks_only).then_some(score - outcome.score);
+            beyond = (way == Way::Table).then_some(score - led.outcome);
         }
     }
+    let complete = against.complete;
     let weighed = Weighed {
         best,
         beyond,
@@ -861,6 +845,119 @@ fn judge_plays(
     };
     let how = (window, horizon, follow_ups);
     settled(search, engine, seen, how, baseline, stands, weighed)
+}
+
+/// What the plays of one question are judged against, and what they share.
+struct Against<'a> {
+    seen: &'a Seen<'a>,
+    window: Window,
+    horizon: Horizon,
+    /// Whether a pass leaves the table as it is.
+    stands: bool,
+    /// What the pass leads to.
+    baseline: super::sim::Outcome,
+    /// The life the seat has after it.
+    stood: Option<i32>,
+    /// The pass played through the combat, once a play needs it ([`new_attacker`]).
+    pass_through: Option<super::sim::Outcome>,
+    /// Whether the budget lasted for every play.
+    complete: bool,
+}
+
+/// What a play is worth by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Way {
+    /// The table it leaves.
+    Table,
+    /// The attack it makes this turn.
+    Attack,
+    /// The spell its mana pays for.
+    Mana,
+}
+
+/// What a play leads to.
+struct Led {
+    /// What it is worth, with what the evaluation does not see.
+    score: f64,
+    /// What the evaluation makes of it.
+    outcome: f64,
+    after: Engine,
+    way: Way,
+}
+
+/// What `play` leads to; none when it cannot be made or a rule puts it aside.
+fn led_to(
+    search: &mut Search,
+    engine: &Engine,
+    play: &PriorityAction,
+    against: &mut Against<'_>,
+) -> Option<Led> {
+    let (seen, window, baseline) = (against.seen, against.window, against.baseline);
+    let (mut outcome, mut after) =
+        search.played(engine, Answer::Priority(play.clone()), against.horizon)?;
+    let gain = outcome.score - baseline.score;
+    if pays_short_life(engine, &after, search.seat(), against.stood) {
+        tried::refuse(play, "pays the last life", gain);
+        return None;
+    }
+    let beside = beside(&search.settings(), seen, window, play);
+    // What a spell makes mana for is judged in its place: the mana itself shows in no table.
+    if window == Window::Main
+        && let Some(paid) = paid_for(search, engine, play, &mut after)
+    {
+        return Some(Led {
+            score: paid.score + beside,
+            outcome: paid.score,
+            after,
+            way: Way::Mana,
+        });
+    }
+    let mut exiled = from_exile(window, engine, &after, search.seat());
+    let used = permitted(search, engine, window, &mut after)
+        .filter(|used| used.score > outcome.score + exiled);
+    let permits = used.is_some();
+    if let Some(used) = used {
+        (outcome, exiled) = (used, 0.0);
+    }
+    let same = against.stands && follows(Rule::SameTable);
+    let unchanged = outcome.lasting == baseline.lasting
+        || !permits && same && alike(engine, &after, search.seat());
+    let told = exiled + untold::worth(seen, window, play);
+    // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes deals
+    // damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
+    let fleeting = window != Window::Combat && unchanged && told <= 0.0;
+    let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
+    let attacks_only = fleeting
+        && (before_combat && new_attacker(engine, &after, search.seat()) || strikes(seen, play));
+    if fleeting && !attacks_only && !guards(&after, seen) {
+        tried::refuse(play, "changes nothing that lasts", gain);
+        return None;
+    }
+    // An Equipment on a creature shows little until the creature has attacked with it.
+    if attacks_only || before_combat && moves_equipment(engine.state(), play) {
+        let shared = (&mut against.pass_through, &mut against.complete);
+        match attacks_gain(search, engine, play, shared.0, shared.1) {
+            Some(gain) if attacks_only => outcome.score = baseline.score + gain,
+            Some(gain) => outcome.score = outcome.score.max(baseline.score + gain),
+            None if attacks_only => {
+                tried::refuse(play, "gains nothing by the attack", gain);
+                return None;
+            }
+            None => {}
+        }
+    }
+    let gained = count(outcome.sources.saturating_sub(baseline.sources));
+    let ramp = ramp_worth(seen, window, baseline.sources, gained);
+    Some(Led {
+        score: outcome.score + told + ramp + beside,
+        outcome: outcome.score,
+        after,
+        way: if attacks_only {
+            Way::Attack
+        } else {
+            Way::Table
+        },
+    })
 }
 
 /// What passing leads to at the `horizon`, or the table as it `stands`, with the life the seat has there.
@@ -936,6 +1033,7 @@ fn settled(
         let first = score - baseline.score;
         let gain = first_and_more_rolls(search, engine, play, horizon, stood, (first, beyond));
         if gain < needed(seen, window, play) {
+            tried::refuse(play, "gains nothing with other dice", first);
             best = None;
         }
     }

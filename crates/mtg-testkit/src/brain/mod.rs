@@ -11,18 +11,17 @@
 
 pub mod aim;
 mod aside;
-mod back;
 pub mod choices;
 pub mod clash;
 pub mod clock;
 pub mod combat;
 pub mod deep;
-mod due;
 pub mod endgame;
 pub mod eval;
 pub mod fights;
 pub mod haunt;
 pub mod knobs;
+mod later;
 mod leavings;
 pub mod naming;
 pub mod needs;
@@ -38,7 +37,6 @@ mod searches;
 pub mod seen;
 pub mod sim;
 pub mod spotlight;
-mod stages;
 pub mod suite;
 pub mod table;
 pub mod targets;
@@ -313,6 +311,10 @@ impl HeuristicBot {
             }
         }
         held.extend(self.again.used_up(engine, self.seat));
+        if let Some(DecisionKind::Priority(options)) = engine.decision().map(|asked| &asked.kind) {
+            let plays = priority::plays(&seen, options).into_iter();
+            held.extend(plays.filter(|play| later::stations_early(&seen, play)));
+        }
         held
     }
 

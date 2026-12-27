@@ -275,14 +275,17 @@ pub fn seats(seed: u64, seats: usize) -> Vec<usize> {
 }
 
 /// The kinds of card a table can be given more of, by the variable that says how many each deck gets.
-const KINDS: [&str; 7] = [
-    "WALKERS", "CROWNS", "STORES", "LEAVES", "STURDY", "TURNS", "TRUCES",
+const KINDS: [&str; 11] = [
+    "WALKERS", "CROWNS", "STORES", "LEAVES", "STURDY", "TURNS", "TRUCES", "STAGES", "OPENERS",
+    "TOPS", "AGAINS",
 ];
 
 /// Whether `card` is of `KINDS[kind]`: a planeswalker; one that makes a monarch, gives the initiative or an emblem; one
 /// that gives energy or experience or is used from the graveyard; a creature that leaves something when it dies; one that
 /// makes creatures deal damage by their toughness; one that gives an extra turn; one that offers something for the attack
-/// at its controller.
+/// at its controller; one that grows by levels, charge or a state of its own or does something at a step to come; one that
+/// lets cards be cast from elsewhere; one that puts a card on top or takes one back; one that gives a second combat or
+/// goads.
 fn is_kind(card: &PrintedCard, kind: usize) -> bool {
     let says = |words: &[&str]| {
         let mut texts = card.faces.iter().map(|face| face.oracle_text.as_str());
@@ -318,6 +321,33 @@ fn is_kind(card: &PrintedCard, kind: usize) -> bool {
         }
         "STURDY" => says(&["damage equal to its toughness"]),
         "TURNS" => says(&["extra turn after this one"]),
+        "STAGES" => {
+            has(&["Station"])
+                || says(&[
+                    "Level 2",
+                    "harnessed",
+                    "To solve",
+                    "quest counters on",
+                    "at the beginning of the next end step",
+                    "at the beginning of the next turn's upkeep",
+                    "You control target",
+                ])
+        }
+        "OPENERS" => says(&[
+            "Until end of turn, you may cast",
+            "Until end of turn, you may play",
+            "you may play that card this turn",
+            "you may play those cards this turn",
+            "you may cast that card this turn",
+            "You may cast that card",
+        ]),
+        "TOPS" => says(&[
+            "then shuffle and put that card on top",
+            "put that card on top",
+            "put them back in any order",
+            "from your graveyard to your hand",
+        ]),
+        "AGAINS" => says(&["additional combat phase", "Goad ", "goad "]),
         "TRUCES" => says(&[
             "does can't attack you",
             "If they do, that player can't attack you",

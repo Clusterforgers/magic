@@ -91,7 +91,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf6a) Tokens created together enter as one batch for the layers: a hundred of them cost one pass, not a hundred (Redoubled Stormsinger, Rionya)
+- [ ] (pf6a) Tokens created together enter as one batch for the layers: a hundred of them cost one pass, not a hundred (Redoubled Stormsinger, Rionya); Scute Swarm with Ashaya doubles from 256 to 1,536 landfall triggers in one turn, about five minutes of engine work (deal 1820467 of `bot_tournament normal*1 normal*1 2 precon`, for bots without `Rule::Truce`)
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
@@ -134,7 +134,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (ai63a) Normal pays for all the levels of a creature although a single one changes nothing (`level_up_with_all_the_mana`, `brain/suite/plays.rs`)
 - [ ] (ai63b) A second play is scored at the same horizon as the first (`best_sequence` in `brain/priority.rs`)
 - [ ] (ai63c) The colours a payment leaves open for the next spell are weighed (`PayChoice::Auto` in `brain/sim.rs`)
 - [ ] (ai63d) Bots discard cards at will and pay to end or ignore an effect where that gains something (`plays` in `brain/priority.rs`)
@@ -145,6 +144,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai62c) Bots exert, enlist and band (`exert_for_the_second_combat`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken, and evasion beyond flying in `eval::pressure`
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
+- [ ] (ai65a) A play that keeps the seat's lands tapped or its next spells unspoken ("your lands don't untap", "you can't cast spells") costs what they would have done (11 cards, `brain/later.rs`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves

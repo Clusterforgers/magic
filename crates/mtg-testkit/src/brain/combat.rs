@@ -608,7 +608,7 @@ pub fn crack_back(seen: &Seen<'_>, attack: &Attack) -> i32 {
 }
 
 /// `attack` with the creatures it leaves home sent at other opponents none of whose untapped creatures punishes them,
-/// each as long as the opposing teams' next attacks take less than half the seat's life.
+/// each as long as the opposing teams' next attacks take less than half the seat's life, or no more than without it.
 fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> Attack {
     if !follows(Rule::OpenPlayer) || super::spotlight::boss_seat(seen) {
         return attack;
@@ -641,8 +641,10 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
             .map(|player| (threat::aim_worth(seen, player, &field), player))
             .max_by(|a, b| a.0.total_cmp(&b.0));
         let Some((_, player)) = target else { continue };
+        let before = follows(Rule::VainGuard).then(|| crack_back(seen, &attack));
         attack.push((option.object, AttackTarget::Player(player)));
-        let kept = 2 * crack_back(seen, &attack) < seen.life(seen.seat());
+        let now = crack_back(seen, &attack);
+        let kept = 2 * now < seen.life(seen.seat()) || before.is_some_and(|before| now <= before);
         if !kept || !options.accepts(&attack) {
             attack.pop();
         }
@@ -668,6 +670,10 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     if crack_back(seen, &attack) < life {
         return at_the_open(seen, options, attack);
     }
+    if follows(Rule::Doomed) && crack_back(seen, &options.legal_attack()) >= life {
+        return attack;
+    }
+    let open = attack.clone();
     let bodies = bodies_by_id(seen);
     let mut keep: Vec<(i32, ObjectId)> = attack
         .iter()
@@ -679,17 +685,46 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
         })
         .collect();
     keep.sort_by_key(|(worth, id)| (std::cmp::Reverse(*worth), *id));
-    for (_, id) in keep {
-        attack.retain(|(attacker, _)| *attacker != id);
+    for (_, id) in &keep {
+        attack.retain(|(attacker, _)| attacker != id);
         if crack_back(seen, &attack) < life {
             break;
         }
+    }
+    if follows(Rule::VainGuard) {
+        let least_first = keep.iter().rev();
+        let held = least_first.filter_map(|(_, id)| open.iter().find(|(sent, _)| sent == id));
+        attack = without_vain_guards(seen, attack, held, life);
     }
     if options.accepts(&attack) {
         attack
     } else {
         options.legal_attack()
     }
+}
+
+/// `attack` with those of the `held` sent as well whose staying home saves nothing: the attacks to come stay below
+/// `life`, or no larger than they are without them.
+fn without_vain_guards<'a>(
+    seen: &Seen<'_>,
+    mut attack: Attack,
+    held: impl Iterator<Item = &'a (ObjectId, AttackTarget)>,
+    life: i32,
+) -> Attack {
+    let mut back = crack_back(seen, &attack);
+    for pick in held {
+        if attack.contains(pick) {
+            continue;
+        }
+        attack.push(*pick);
+        let now = crack_back(seen, &attack);
+        if now < life || now <= back {
+            back = now;
+        } else {
+            attack.pop();
+        }
+    }
+    attack
 }
 
 /// Whether `attack` kills a defending player outright if each of that player's team's untapped creatures blocks one of
