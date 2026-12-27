@@ -36,7 +36,10 @@
               "Tap",
               {
                 "XIs": {
-                  "Total": { "of": [{ "ExiledWith": "This" }, { "In": "Exile" }], "stat": "ManaValue" }
+                  "Total": {
+                    "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
+                    "stat": "ManaValue"
+                  }
                 }
               }
             ],
