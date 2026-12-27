@@ -686,6 +686,7 @@ mod tests {
     use super::*;
     use crate::characteristics::characteristics;
     use crate::combat::AttackTarget;
+    use crate::events::ZoneCause;
     use crate::fixtures::{creature, state};
     use crate::fold::apply_event;
     use crate::turn::Step;
@@ -817,6 +818,13 @@ mod tests {
             vec![vec![creature("Held", 1, 1)], vec![]],
             vec![vec![source(flash)], vec![]],
         );
+        let exiled = Event::ZoneChanged {
+            object: named(&game, "Held"),
+            from: Zone::Hand(ME),
+            to: Zone::Exile,
+            cause: ZoneCause::Moved,
+        };
+        apply_event(&mut game, &exiled).unwrap();
         let held = game.object(named(&game, "Held")).unwrap().reference();
         let before = game.layers().get(held.id).cloned();
         assert!(before.is_some());
