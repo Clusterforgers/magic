@@ -131,6 +131,9 @@ fn kills(attacker: &Body, blocker: &Body) -> bool {
         && (attacker.keys.deathtouch || attacker.power() >= blocker.toughness())
 }
 
+/// The least share of its worth a creature that dies takes with it, whatever it leaves.
+const LOST_ANYWAY: f64 = 0.2;
+
 /// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
 pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     let beyond = if follows(Rule::Keepers) {
@@ -138,7 +141,15 @@ pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f
     } else {
         0.0
     };
-    creature_value(body) + beyond
+    fought(seen, body, creature_value(body) + beyond)
+}
+
+/// `worth`, that of `body`, less what the creature leaves when it dies; some of it is lost in any case.
+pub(super) fn fought(seen: &Seen<'_>, body: &Body, worth: f64) -> f64 {
+    if !follows(Rule::Leavings) {
+        return worth;
+    }
+    (worth - super::leavings::leavings(seen, body)).max(LOST_ANYWAY * worth)
 }
 
 /// Whether `blocker` can block `attacker`, kill it and live, or be worth far less by `worth`: the block that makes an

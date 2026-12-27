@@ -126,7 +126,8 @@ impl Fighter {
 
 /// What `body` is worth beside the others of `field`: its size, its keywords and what it does turn after turn.
 fn fighting_worth(seen: &Seen<'_>, body: &Body, field: &[Body]) -> f64 {
-    creature_value(body) + threat::engine_value(seen, body, field)
+    let worth = creature_value(body) + threat::engine_value(seen, body, field);
+    super::combat::fought(seen, body, worth)
 }
 
 /// Whether `rule` triggers as its creature attacks.

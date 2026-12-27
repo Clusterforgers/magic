@@ -89,7 +89,7 @@ pub(super) struct Reader<'a> {
 const UNKNOWN: f64 = 2.0;
 
 /// How much `amount` is, by its sign and roughly its size.
-pub(super) fn size(amount: &Amount) -> f64 {
+pub(in crate::brain) fn size(amount: &Amount) -> f64 {
     match amount {
         Amount::Fixed(n) => f64::from(*n),
         Amount::Times { by, of } => f64::from(by.signum()) * size(of).abs().max(1.0),
