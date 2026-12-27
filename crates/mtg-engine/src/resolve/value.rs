@@ -51,6 +51,8 @@ mod w6d_shares;
 // deck-auras
 
 #[cfg(test)]
+mod cls3_left;
+#[cfg(test)]
 mod da_attached_auras;
 use super::still_there;
 use crate::abilities::Cause;
@@ -219,6 +221,20 @@ pub(super) struct Seen<'a> {
     base_pt: Option<(Option<i32>, Option<i32>)>,
     /// The snapshot it is read from once it is another object: what was spent to cast it is only held there.
     shot: Option<&'a crate::snapshot::Snapshot>,
+}
+
+/// Whether a selector asks what its source is like ("if ~ is a Phyrexian") and not whether it is still there ("if ~ is on
+/// the battlefield") or whose it is: a source that left is judged as it last was (CR 608.2h).
+fn cls3_reads_the_source(of: &Selector) -> bool {
+    fn quality(pred: &Pred) -> bool {
+        match pred {
+            Pred::In(_) | Pred::OwnedBy(_) | Pred::ControlledBy(_) | Pred::This => false,
+            Pred::Not(inner) => quality(inner),
+            Pred::AnyOf(any) => any.iter().all(quality),
+            _ => true,
+        }
+    }
+    of.0.len() > 1 && of.0.iter().all(|pred| *pred == Pred::This || quality(pred))
 }
 
 impl<'a> Seen<'a> {
@@ -1157,20 +1173,19 @@ impl<'a> Scope<'a> {
             .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| shot));
         let mut count = 0i64;
         for (kind, player, shot) in &self.state.tallies.logged {
-            if *kind == event
-                && players.contains(player)
-                && scope.selects(
-                    filter,
-                    ObjectRef {
-                        id: shot.id,
-                        counter: shot.counter,
-                    },
-                )?
-            {
-                count += 1;
+            if *kind != event || !players.contains(player) {
+                continue;
             }
+            scope.cls3_judge_by(shot);
+            count += i64::from(scope.selects(filter, shot.reference())?);
         }
         Ok(count)
+    }
+
+    /// Reads the object of `shot` as it was at that event: the log also holds it as it was at its other events, such as
+    /// a creature that entered, got a counter and died in one turn.
+    pub(crate) fn cls3_judge_by(&mut self, shot: &'a crate::snapshot::Snapshot) {
+        self.snapshots.insert(0, shot);
     }
 
     /// Whether the sticker whose putting on triggered the ability is of the kind.
@@ -1198,7 +1213,11 @@ impl<'a> Scope<'a> {
                 id: shot.id,
                 counter: shot.counter,
             };
-            if *kind != event || !players.contains(player) || !scope.selects(filter, reference)? {
+            if *kind != event || !players.contains(player) {
+                continue;
+            }
+            scope.cls3_judge_by(shot);
+            if !scope.selects(filter, reference)? {
                 continue;
             }
             total += match stat {
@@ -1891,14 +1910,14 @@ impl<'a> Scope<'a> {
             Ref::R115Causer => self.r115_causer(),
             Ref::Defending => self.defending().into_iter().map(Target::Player).collect(),
             Ref::Attacked => self
-                .attacked_opponents()
+                .attacked_opponents(false)
                 .into_iter()
                 .map(Target::Player)
                 .collect(),
             Ref::Ce6Attacking => self.ce6_attacking().map(Target::Player).collect(),
             Ref::R6601HighestRollers => self.r6601_highest_rollers(),
             Ref::AttackedThisTurn => self
-                .r5523_attacked_this_turn()
+                .r5523_attacked_this_turn(false)
                 .into_iter()
                 .map(Target::Player)
                 .collect(),
@@ -2142,26 +2161,6 @@ impl<'a> Scope<'a> {
             .map(crate::combat::Attacker::target)
             .or_else(|| combat.left_attacking(attacker))?;
         crate::combat::defending_player(self.state, target)
-    }
-
-    /// The opponents of the controller their creatures attacked this combat, in turn order: the players themselves, not
-    /// those whose planeswalkers and battles alone were attacked (CR 508.6).
-    fn attacked_opponents(&self) -> Vec<PlayerId> {
-        let combat = self.state.combat();
-        let attacked: Vec<PlayerId> = combat
-            .attackers()
-            .iter()
-            .map(crate::combat::Attacker::target)
-            .chain(combat.left.iter().map(|(_, target)| *target))
-            .filter_map(crate::combat::AttackTarget::player)
-            .collect();
-        self.state
-            .turn_order_from(self.state.turn().active())
-            .into_iter()
-            .filter(|player| {
-                self.state.is_opponent(self.controller, *player) && attacked.contains(player)
-            })
-            .collect()
     }
 
     /// The players the controller's creatures are attacking now, in turn order (`Ref::Ce6Attacking`).
@@ -3610,7 +3609,7 @@ impl<'a> Scope<'a> {
             Amount::TallyTypes { event, who, filter } => {
                 self.r4703_logged_types(*event, &self.players(who)?, filter)?
             }
-            Amount::Players(who) => i64::try_from(self.players(who)?.len())
+            Amount::Players(who) => i64::try_from(self.players_counted(who)?)
                 .map_err(|_| ResolveError::Invalid("too many players".into()))?,
             Amount::LowestLife(who) => self.lives(who)?.min().unwrap_or(i64::from(i32::MAX)),
             Amount::HighestLife(who) => self.lives(who)?.max().unwrap_or(i64::from(i32::MIN)),
@@ -4304,6 +4303,17 @@ impl<'a> Scope<'a> {
                 }
                 continue;
             }
+            if matches!(pred, Pred::This) && cls3_reads_the_source(of) {
+                let source = self.source;
+                let was = self.snapshot_of(source).map(|shot| shot.zone);
+                if was == Some(Zone::Battlefield)
+                    && !found.iter().any(|one| one.id == source.id)
+                    && self.selects(of, source)?
+                {
+                    found.push(source);
+                }
+                continue;
+            }
             let Pred::Is(named) = pred else {
                 continue;
             };
@@ -4472,7 +4482,11 @@ impl<'a> Scope<'a> {
                 id: shot.id,
                 counter: shot.counter,
             };
-            if *kind == event && players.contains(player) && scope.selects(filter, reference)? {
+            if *kind != event || !players.contains(player) {
+                continue;
+            }
+            scope.cls3_judge_by(shot);
+            if scope.selects(filter, reference)? {
                 seen.extend(scope.seen(reference).map(|one| one.chars.types));
             }
         }

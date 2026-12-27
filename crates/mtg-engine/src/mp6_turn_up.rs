@@ -86,7 +86,7 @@ pub(crate) fn can_pay(
             .is_some();
     parts_paid
         && can_afford(
-            &up.mana,
+            &crate::rules::ep24_life_for_mana(state, player, up.mana.clone()),
             pool,
             &for_card(state, sources, id),
             life,

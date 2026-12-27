@@ -234,8 +234,8 @@ pub enum Modification {
         to: crate::text_change::TextWord,
     },
     /// The two objects the effect changes exchange their text boxes (layer 3, CR 612.1): each takes the rules text the
-    /// other's copiable values give it, worked out as the layer applies (`R612TextBoxOf`); with any other number of
-    /// objects it changes nothing.
+    /// other's copiable values gave it as the exchange began (`R612TextBoxOf`), whatever becomes of the other; with any
+    /// other number of objects it changes nothing.
     R612ExchangeTextBoxes,
     /// The object's text box is the one the donor's copiable values give (layer 3, CR 612.1): its own printed abilities,
     /// keywords and plain mana abilities give way to the donor's. Worked out from `R612ExchangeTextBoxes` by the layers.

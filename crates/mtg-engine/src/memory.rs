@@ -118,6 +118,15 @@ pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
     {
         r113_note_exiled(state, *object);
     }
+    if let Event::ZoneChanged {
+        object,
+        from: Zone::Battlefield,
+        ..
+    }
+    | Event::CreatureDied { object, .. } = event
+    {
+        state.cls3_forget_given(*object);
+    }
     if state.memory.is_empty() {
         return;
     }

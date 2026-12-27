@@ -94,6 +94,7 @@ impl GameState {
             limits_spent: _,
             game_limits_spent: _,
             r5515_power_ups: _,
+            cls3_text_boxes: _,
             loyalty_used: _,
             modes_ever: _,
             r6703_ignored: _,

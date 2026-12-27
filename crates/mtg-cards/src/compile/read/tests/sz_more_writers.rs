@@ -233,16 +233,20 @@ fn a_target_other_than_the_source_does_not_read_as_another_target(
     assert!(!written(&sorcerer(toughness, duration), clause), "{clause}");
 }
 
-fn snap(count: u32, kind: &str) -> String {
+fn snap(count: u32, kind: &str, more: &str) -> String {
     format!(
-        r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"Move":{{"what":{{"Target":0}},"to":"Hand"}}}},{{"Choose":{{"from":{{"Each":[{{"Type":"{kind}"}},{{"ControlledBy":"You"}}]}},"count":{{"min":0,"max":{count}}},"as":"lands"}}}},{{"Untap":{{"what":{{"Bound":"lands"}}}}}}]}}}}"#
+        r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"Move":{{"what":{{"Target":0}},"to":"Hand"}}}},{{"Choose":{{"from":{{"Each":[{{"Type":"{kind}"}}{more}]}},"count":{{"min":0,"max":{count}}},"as":"lands"}}}},{{"Untap":{{"what":{{"Bound":"lands"}}}}}}]}}}}"#
     )
 }
 
 #[test]
-fn an_untap_of_lands_leaves_out_who_controls_them() {
+fn an_untap_of_lands_says_who_controls_them_when_the_rules_do() {
     let clause = "Return target creature to its owner's hand. Untap up to two lands.";
-    assert!(written(&snap(2, "Land"), clause));
+    let of_yours = "Return target creature to its owner's hand. Untap up to two lands you control.";
+    let yours = snap(2, "Land", r#",{"ControlledBy":"You"}"#);
+    let any = snap(2, "Land", "");
+    assert!(written(&any, clause) && !written(&any, of_yours));
+    assert!(written(&yours, of_yours) && !written(&yours, clause));
 }
 
 #[rstest]
@@ -261,7 +265,7 @@ fn an_untap_of_lands_does_not_read_as_another_untap(
     #[case] kind: &str,
     #[case] clause: &str,
 ) {
-    assert!(!written(&snap(count, kind), clause), "{clause}");
+    assert!(!written(&snap(count, kind, ""), clause), "{clause}");
 }
 
 fn fae(count: &str) -> String {

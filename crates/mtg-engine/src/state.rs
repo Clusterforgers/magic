@@ -409,6 +409,8 @@ pub struct GameState {
     pub(crate) game_limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     /// How many times each power-up ability was activated, for the object that has it; a new turn keeps them.
     pub(crate) r5515_power_ups: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
+    /// The text box each object took from the other as an exchange of text boxes began, by the effect that keeps it.
+    pub(crate) cls3_text_boxes: BTreeMap<mtg_core::ids::EffectId, crate::layers::Cls3TextBoxes>,
     /// The planeswalkers that had a loyalty ability activated this turn: no more than one for each (CR 606.3).
     pub(crate) loyalty_used: BTreeMap<ObjectRef, u32>,
     /// The modes the abilities that choose a mode not yet chosen chose, in any turn, as (source, where the ability comes
@@ -825,6 +827,19 @@ impl GameState {
         }
     }
 
+    /// The permanent `gone` leaves: when it returns it is a new object (CR 400.7), and what it gives to others then is a
+    /// new ability, whose limit no use of the one before has spent.
+    pub(crate) fn cls3_forget_given(&mut self, gone: ObjectId) {
+        type Key = (ObjectRef, AbilitySource, usize);
+        let stays = |(_, origin, _): &Key| origin.cls3_given_by() != Some(gone);
+        self.limits_spent.retain(stays);
+        self.game_limits_spent.retain(stays);
+        self.r5515_power_ups.retain(|key, _| stays(key));
+        if self.tallies.limit_uses.keys().any(|key| !stays(key)) {
+            self.tallies.limit_uses.retain(|key, _| stays(key));
+        }
+    }
+
     /// A new turn begins: the abilities used once each turn and the planeswalkers that activated a loyalty ability are free again.
     pub(crate) fn clear_turn_uses(&mut self) {
         self.limits_spent.clear();
@@ -1215,6 +1230,9 @@ impl Hash for GameState {
         // A game with no power-up ability activated hashes as it did before they existed.
         if !self.r5515_power_ups.is_empty() {
             self.r5515_power_ups.hash(state);
+        }
+        if !self.cls3_text_boxes.is_empty() {
+            self.cls3_text_boxes.hash(state);
         }
         // A game with no planeswalker hashes as it did before they existed.
         if !self.loyalty_used.is_empty() {

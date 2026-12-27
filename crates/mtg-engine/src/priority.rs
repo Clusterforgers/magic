@@ -503,7 +503,7 @@ pub(crate) fn activation(
             SpendAs::AnyColor => mana.paid_by_any_color(),
             SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
         };
-        let mana = &mana;
+        let mana = &crate::rules::ep24_life_for_mana(state, player, mana);
         // What the other parts of the cost tap is not there to make mana or to be taken by a mana ability's cost (a
         // Cadaverous Bloom), and the life they pay is not there to spend.
         r5506_leave_to_parts(&mut sources, price.parts.iter(), &claimed_by);
@@ -531,7 +531,10 @@ pub(crate) fn activation(
             return Hindered(Unplayable::Mana, Some(why));
         }
     }
-    let picks_by_x = price.parts.iter().any(crate::parts::Part::r301_picks_by_x);
+    let picks_by_x = price
+        .parts
+        .iter()
+        .any(|part| part.r301_picks_by_x() || part.r6702_totals_x());
     let affords = |x: u32| {
         (x == 0 && !picks_by_x)
             || ((price.x > 0 || price.counted())
@@ -687,6 +690,7 @@ fn loyalty_mana_short(
 ) -> Option<Why> {
     let (mana, price) =
         crate::c11a_less::loyalty_mana(state, player, (object.id(), address, rules), None)?;
+    let mana = crate::rules::ep24_life_for_mana(state, player, mana);
     let sources = price.sources(state, player, object.id());
     let seat = state.player(player)?;
     let spend = Spend::for_ability(state, object.id(), false);
@@ -710,6 +714,7 @@ fn can_pay_x(
     };
     let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
     let mana = crate::price::with_x(mana, x.saturating_mul(price.x), price.x_color);
+    let mana = crate::rules::ep24_life_for_mana(state, player, mana);
     let mut sources = price.at(x).sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, price.parts.iter(), claimed);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(

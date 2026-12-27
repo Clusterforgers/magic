@@ -1,4 +1,4 @@
-//! Goal: the writers of the proposal checker give the oracle wording of a step on a comparison of the creature of an event with the card and the step taken otherwise ("put a +1/+1 counter on that creature if its power is less than ~'s power. Otherwise, ..."), of a choice of two modes of one target that differ in a phrase ("target creature gets +2/-2 or -2/+2 until end of turn") and of a bigger step on a second count ("If seven or more creatures died this turn, instead ..."), and a wrong relation, characteristic, step, count, target or duration never reads back.
+//! Goal: the writers of the proposal checker give the oracle wording of a step on a comparison of the creature of an event with the card and the step taken otherwise ("put a +1/+1 counter on that creature if its power is less than ~'s power. Otherwise, ..."), of a choice of two options on one target that differ in a phrase ("target creature gets +2/-2 or -2/+2 until end of turn") and of a bigger step on a second count ("If seven or more creatures died this turn, instead ..."), and a wrong relation, characteristic, step, count, target or duration never reads back.
 use super::*;
 
 fn died(count: u32) -> String {
@@ -107,9 +107,9 @@ fn a_step_on_a_comparison_does_not_read_as_another_comparison_or_step(#[case] cl
     assert!(!written(&json, clause), "{clause}");
 }
 
-fn either_mode(second: &str, second_target: &str, duration: &str) -> String {
+fn either_bonus(second: &str, target: &str, duration: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"TurnedFaceUp":{{"what":["This"]}}}},"effects":[{{"Modal":{{"modes":[{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":2,"toughness":-2}}}}],"duration":"UntilEndOfTurn"}}}}]}},{{"targets":[{{"what":{{"Object":[{second_target}]}}}}],"effects":[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{second}}}],"duration":"{duration}"}}}}]}}]}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"TurnedFaceUp":{{"what":["This"]}}}},"targets":[{{"what":{{"Object":[{target}]}}}}],"effects":[{{"OneOf":{{"options":[[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":2,"toughness":-2}}}}],"duration":"UntilEndOfTurn"}}}}],[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{second}}}],"duration":"{duration}"}}}}]]}}}}]}}}}"#
     )
 }
 
@@ -119,9 +119,9 @@ const EITHER: &str =
     "When this creature is turned face up, target creature gets +2/-2 or -2/+2 until end of turn.";
 
 #[test]
-fn two_modes_of_one_target_that_differ_in_a_phrase_are_one_sentence() {
+fn two_options_on_one_target_that_differ_in_a_phrase_are_one_sentence() {
     assert!(written(
-        &either_mode(MINUS_PLUS, CREATURE, "UntilEndOfTurn"),
+        &either_bonus(MINUS_PLUS, CREATURE, "UntilEndOfTurn"),
         EITHER
     ));
 }
@@ -142,8 +142,8 @@ fn two_modes_of_one_target_that_differ_in_a_phrase_are_one_sentence() {
 #[case::another_target(
     "When this creature is turned face up, target creature you control gets +2/-2 or -2/+2 until end of turn."
 )]
-fn two_modes_of_one_target_do_not_read_as_another_choice(#[case] clause: &str) {
-    let json = either_mode(MINUS_PLUS, CREATURE, "UntilEndOfTurn");
+fn two_options_on_one_target_do_not_read_as_another_choice(#[case] clause: &str) {
+    let json = either_bonus(MINUS_PLUS, CREATURE, "UntilEndOfTurn");
     assert!(!written(&json, clause), "{clause}");
 }
 
@@ -154,5 +154,8 @@ fn two_modes_with_another_target_or_duration_are_not_one_sentence(
     #[case] target: &str,
     #[case] duration: &str,
 ) {
-    assert!(!written(&either_mode(MINUS_PLUS, target, duration), EITHER));
+    assert!(!written(
+        &either_bonus(MINUS_PLUS, target, duration),
+        EITHER
+    ));
 }

@@ -1021,6 +1021,9 @@ impl Part {
             Part::Pick(pick) => {
                 let mut found = pick.candidates(payer);
                 found.sort_by_key(|id| spare.contains(id));
+                if pick.r6702_total {
+                    return r6702_summing_to(payer.state, &found, pick.count);
+                }
                 if let Some(alike) = pick.alike {
                     return r5518_alike::set(payer.state, &found, pick.count, alike);
                 }
@@ -1239,7 +1242,9 @@ impl Payer<'_> {
         from.filter(|id| !self.barred.contains(id) && keep(*id))
             .filter(|id| {
                 self.state.object(*id).is_some_and(|object| {
-                    named.iter().all(|only| only.contains(&object.reference()))
+                    let it = object.reference();
+                    named.only.iter().all(|only| only.contains(&it))
+                        && !named.others.iter().any(|others| others.contains(&it))
                         && scope.selects(&filter, object.reference()).unwrap_or(false)
                 })
             })
@@ -1247,12 +1252,9 @@ impl Payer<'_> {
     }
 
     /// The objects each name in `filter` stands for while a resolution asks for the payment ("you may exile it": the
-    /// card that died), and the rest of the filter; a cost of announcing names nothing a resolution does.
-    fn clread16_named<'f>(
-        &self,
-        filter: &'f Selector,
-    ) -> (Vec<Vec<ObjectRef>>, std::borrow::Cow<'f, Selector>) {
-        let mut named = Vec::new();
+    /// card that died), those it keeps out ("another nonland permanent"), and the rest of the filter; a cost of announcing names nothing a resolution does.
+    fn clread16_named<'f>(&self, filter: &'f Selector) -> (Named, std::borrow::Cow<'f, Selector>) {
+        let mut named = Named::default();
         if self.pays != crate::r4707_pay_costs::PaysFor::Effect {
             return (named, std::borrow::Cow::Borrowed(filter));
         }
@@ -1260,15 +1262,19 @@ impl Payer<'_> {
             .0
             .iter()
             .filter(|pred| {
+                let (is, named_in) = match pred {
+                    Pred::Not(inner) => (&**inner, &mut named.others),
+                    pred => (*pred, &mut named.only),
+                };
                 let Pred::Is(
                     name @ (Ref::Arrived { .. } | Ref::Triggering | Ref::Bound(_) | Ref::Target(_)),
-                ) = pred
+                ) = is
                 else {
                     return true;
                 };
                 match crate::resolve::clread16_named_now(self.state, name) {
                     Some(objects) => {
-                        named.push(objects);
+                        named_in.push(objects);
                         false
                     }
                     None => true,
@@ -1276,11 +1282,20 @@ impl Payer<'_> {
             })
             .cloned()
             .collect();
-        if named.is_empty() {
+        if named.only.is_empty() && named.others.is_empty() {
             return (named, std::borrow::Cow::Borrowed(filter));
         }
         (named, std::borrow::Cow::Owned(Selector(rest)))
     }
+}
+
+/// What the names in the filter of a payment stand for while a resolution asks for it.
+#[derive(Default)]
+struct Named {
+    /// The objects of each name the pick must be among.
+    only: Vec<Vec<ObjectRef>>,
+    /// The objects of each name the pick must not be among.
+    others: Vec<Vec<ObjectRef>>,
 }
 
 /// The largest X a pick whose filter reads X is tried with: more than any mana value or count a game has.
@@ -1370,9 +1385,8 @@ impl Pick {
             Kind::Reveal => reveal::candidates(payer, &self.filter),
             Kind::Tap => tap::candidates(payer, &self.filter),
             Kind::TapPower => tap::crew_candidates(payer, &self.filter),
-            Kind::Return | Kind::Blight(_) | Kind::ExilePermanent => {
-                bounce::candidates(payer, &self.filter)
-            }
+            Kind::Return | Kind::Blight(_) => bounce::candidates(payer, &self.filter),
+            Kind::ExilePermanent => bounce::exile_candidates(payer, &self.filter),
             Kind::ExileSpell => r5512_exile_spell::candidates(payer, &self.filter),
             Kind::Untap => untap::candidates(payer, &self.filter),
             Kind::Counter => c11c_counter_picks::c11c_candidates(payer, &self.filter),
@@ -1421,7 +1435,7 @@ impl Pick {
             return false;
         }
         if self.r6702_total {
-            return !r6702_sums_to(state, candidates, self.count);
+            return r6702_summing_to(state, candidates, self.count).is_none();
         }
         if let Some(alike) = self.alike {
             return !r5518_alike::r5518_has_set(state, candidates, self.count, alike);
@@ -1787,24 +1801,33 @@ fn r286_others_gain(state: &GameState, payer: PlayerId, amount: u32) -> Vec<Even
         .collect()
 }
 
-/// Whether some of `candidates`, at least one, have mana values that add up to exactly `total` (a subset sum).
-fn r6702_sums_to(state: &GameState, candidates: &[ObjectId], total: usize) -> bool {
-    let mut reachable = vec![false; total + 1];
-    let mut any = false;
-    for value in candidates.iter().map(|id| evidence::value_of(state, *id)) {
-        let Ok(value) = usize::try_from(value) else {
+/// Some of `candidates`, at least one, whose mana values add up to exactly `total`, those named first if they do (a
+/// subset sum); none if no choice does.
+fn r6702_summing_to(
+    state: &GameState,
+    candidates: &[ObjectId],
+    total: usize,
+) -> Option<Vec<ObjectId>> {
+    let mut reached: Vec<Option<Vec<ObjectId>>> = vec![None; total + 1];
+    for id in candidates {
+        let Ok(value) = usize::try_from(evidence::value_of(state, *id)) else {
             continue;
         };
-        if value > total {
-            continue;
-        }
         for at in (value..=total).rev() {
-            if reachable[at - value] {
-                reachable[at] = true;
+            if reached[at].is_some() {
+                continue;
             }
+            let mut with = if at == value {
+                Vec::new()
+            } else {
+                let Some(before) = reached[at - value].clone() else {
+                    continue;
+                };
+                before
+            };
+            with.push(*id);
+            reached[at] = Some(with);
         }
-        reachable[value] = true;
-        any |= value == total;
     }
-    any || reachable[total]
+    reached.pop().flatten()
 }

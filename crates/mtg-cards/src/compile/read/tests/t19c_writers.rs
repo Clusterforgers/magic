@@ -1,4 +1,4 @@
-//! Goal: a choice of several cards of the hand put onto the battlefield and a choice of one of two modes without a target give the oracle wording of the data, and another count, zone, player, kind or phrase never reads back.
+//! Goal: a choice of several cards of the hand put onto the battlefield and a choice of one of two changes as the ability resolves give the oracle wording of the data, and another count, zone, player, kind or phrase never reads back.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -199,10 +199,24 @@ fn aura_ability(first: &str, second: &str, choose: &str) -> String {
     )
 }
 
+/// The same choice, made as the ability resolves.
+fn aura_choice(first: &str, second: &str) -> String {
+    format!(
+        r#"{{"Activated":{{"cost":"{{1}}","effects":[{{"OneOf":{{"options":[[{}],[{}]]}}}}]}}}}"#,
+        change("Attached", first),
+        change("Attached", second)
+    )
+}
+
 /// A mode that changes `affected` until end of turn with the modification.
 fn mode(affected: &str, mods: &str) -> String {
+    format!(r#"{{"effects":[{}]}}"#, change(affected, mods))
+}
+
+/// The step that makes that change.
+fn change(affected: &str, mods: &str) -> String {
     format!(
-        r#"{{"effects":[{{"Continuous":{{"affected":"{affected}","duration":"UntilEndOfTurn","mods":[{mods}]}}}}]}}"#
+        r#"{{"Continuous":{{"affected":"{affected}","duration":"UntilEndOfTurn","mods":[{mods}]}}}}"#
     )
 }
 
@@ -233,7 +247,7 @@ fn one_of_two_changes_of_the_enchanted_creature_is_written_with_or(
     #[case] second: &str,
     #[case] text: &str,
 ) {
-    let json = aura_ability(first, second, "");
+    let json = aura_choice(first, second);
     assert!(
         written(&json, text),
         "{text}: {:?}",
@@ -273,15 +287,16 @@ fn another_phrase_or_order_is_not_the_text(
     #[case] second: &str,
     #[case] text: &str,
 ) {
-    let json = aura_ability(first, second, "");
+    let json = aura_choice(first, second);
     assert!(!written(&json, text), "{text}");
 }
 
 #[rstest]
+#[case::one_mode("")]
 #[case::two_of_two(r#""choose":{"min":2,"max":2},"#)]
 #[case::one_or_both(r#""choose":{"min":1,"max":2},"#)]
 #[case::at_random(r#""at_random":true,"#)]
-fn a_choice_of_more_than_one_mode_is_not_worded_with_or(#[case] choose: &str) {
+fn a_choice_of_modes_is_not_worded_with_or(#[case] choose: &str) {
     let json = aura_ability(UP, DOWN, choose);
     assert!(!written(
         &json,

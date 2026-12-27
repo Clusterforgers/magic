@@ -302,6 +302,7 @@ pub(crate) fn payment_decision(
     can_cancel: bool,
     reserved_life: u32,
 ) -> Option<PayOptions> {
+    let cost = crate::rules::ep24_life_for_mana(state, player, cost);
     let told = match spend.paying(&cost) {
         std::borrow::Cow::Owned(told) => Some(told),
         std::borrow::Cow::Borrowed(_) => None,

@@ -2193,7 +2193,7 @@ impl<'a> Pass<'a> {
                     modification: foot.modification.clone(),
                 });
         }
-        let exchanged = self.r612_text_boxes(&foot);
+        let exchanged = self.r612_text_boxes(&foot, cand.origin);
         self.counts.written(writes_of(cand));
         for id in &foot.set {
             if kept.contains(id) {
@@ -2248,36 +2248,20 @@ impl<'a> Pass<'a> {
         kept
     }
 
-    /// The text box each of the two objects of an exchange takes from the other (CR 612.1), read from their copiable values
-    /// as they are now; none unless the effect changes exactly two objects.
-    fn r612_text_boxes(&self, foot: &Foot) -> BTreeMap<ObjectId, Modification> {
-        let mut taken = BTreeMap::new();
-        if !matches!(foot.modification, Modification::R612ExchangeTextBoxes) {
-            return taken;
-        }
-        let &[first, second] = foot.set.iter().copied().collect::<Vec<_>>().as_slice() else {
-            return taken;
+    /// The text box each object of an exchange has taken from the other (CR 612.1), as the state keeps them since the
+    /// exchange began: nothing that happens to one of the two changes the text box of the other.
+    fn r612_text_boxes(&self, foot: &Foot, origin: Grant) -> BTreeMap<ObjectId, Modification> {
+        let (Modification::R612ExchangeTextBoxes, Grant::Effect(effect)) =
+            (&foot.modification, origin)
+        else {
+            return BTreeMap::new();
         };
-        for (taker, donor) in [(first, second), (second, first)] {
-            let Some(object) = self.state.object(donor) else {
-                return BTreeMap::new();
-            };
-            let rules = printed(object)
-                .map(|(address, body)| crate::effects::Borrowed {
-                    donor,
-                    index: address.ability,
-                    body: Arc::clone(body),
-                    r111_current: false,
-                })
-                .collect();
-            let text = crate::effects::R612TextBox {
-                donor,
-                given: rules,
-                mana: base(object).abilities,
-            };
-            taken.insert(taker, Modification::R612TextBoxOf(text));
-        }
-        taken
+        let Some(kept) = self.state.cls3_text_boxes.get(&effect) else {
+            return BTreeMap::new();
+        };
+        kept.iter()
+            .map(|(taker, text)| (*taker, Modification::R612TextBoxOf(text.clone())))
+            .collect()
     }
 
     /// A keyword a static ability gives to a player or takes from them (layer 6).
@@ -2479,6 +2463,52 @@ fn writes_of(cand: &Cand<'_>) -> Traits {
             _ => Traits::NONE,
         },
     }
+}
+
+/// The objects of an exchange of text boxes, each with the text box it took.
+pub(crate) type Cls3TextBoxes = Vec<(ObjectId, crate::effects::R612TextBox)>;
+
+/// Keeps the text boxes that `effect`, an exchange of them that begins, gives its two objects: what the copiable values of
+/// each say then (CR 612.1). The ones of exchanges that have ended are forgotten.
+pub(crate) fn cls3_keep_text_boxes(
+    state: &mut GameState,
+    effect: &crate::effects::ContinuousEffect,
+) {
+    if !matches!(effect.modification, Modification::R612ExchangeTextBoxes) {
+        return;
+    }
+    let ids: Vec<_> = state.effects.iter().map(|kept| kept.id).collect();
+    state.cls3_text_boxes.retain(|id, _| ids.contains(id));
+    let Selector::Objects(objects) = &effect.selector else {
+        return;
+    };
+    let &[first, second] = objects.as_slice() else {
+        return;
+    };
+    let mut boxes = Vec::new();
+    for (taker, donor) in [(first, second), (second, first)] {
+        let Some(object) = state
+            .object(donor.id)
+            .filter(|object| object.reference() == donor)
+        else {
+            return;
+        };
+        let given = printed(object)
+            .map(|(address, body)| crate::effects::Borrowed {
+                donor: donor.id,
+                index: address.ability,
+                body: Arc::clone(body),
+                r111_current: false,
+            })
+            .collect();
+        let text = crate::effects::R612TextBox {
+            donor: donor.id,
+            given,
+            mana: base(object).abilities,
+        };
+        boxes.push((taker.id, text));
+    }
+    state.cls3_text_boxes.insert(effect.id, boxes);
 }
 
 /// The characteristics of an object that is not on the battlefield: the ones its card prints, changed by the

@@ -182,6 +182,7 @@ fn forget_the_old_game(state: &mut GameState) {
         limits_spent,
         game_limits_spent,
         r5515_power_ups,
+        cls3_text_boxes,
         loyalty_used,
         modes_ever,
         tallies,
@@ -241,6 +242,7 @@ fn forget_the_old_game(state: &mut GameState) {
     limits_spent.clear();
     game_limits_spent.clear();
     r5515_power_ups.clear();
+    cls3_text_boxes.clear();
     loyalty_used.clear();
     modes_ever.clear();
     *tallies = Shared::default();

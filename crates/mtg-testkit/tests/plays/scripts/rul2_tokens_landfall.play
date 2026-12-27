@@ -5,7 +5,7 @@ hand 0 Forest
 do
 land Forest
 settle
-mode 0
+opt Create a Food
 settle
 is Food Food
 is Food Artifact
@@ -21,7 +21,7 @@ hand 0 Forest
 do
 land Forest
 settle
-mode 0
+opt Create a Food
 settle
 can Food
 can Maraleaf Rider

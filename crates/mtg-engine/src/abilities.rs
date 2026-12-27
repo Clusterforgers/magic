@@ -115,6 +115,19 @@ impl AbilitySource {
         }
     }
 
+    /// The permanent the ability, or the keyword that adds it, hangs on when another object gives it: the one with the
+    /// static ability that gives it, or the one whose ability it is.
+    pub(crate) const fn cls3_given_by(&self) -> Option<ObjectId> {
+        match self {
+            AbilitySource::Granted(grant) | AbilitySource::GrantedKeyword(grant) => match grant {
+                Grant::Static { source, .. } => Some(*source),
+                Grant::Borrowed { donor, .. } | Grant::R111Lent { donor, .. } => Some(*donor),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// Whether the object has the ability, or the keyword that adds it, because an effect says it has the abilities of
     /// another object ("~ has all activated abilities of all creatures your opponents control").
     pub const fn is_lent(&self) -> bool {

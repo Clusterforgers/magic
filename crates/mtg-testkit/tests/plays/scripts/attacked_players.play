@@ -31,7 +31,7 @@ attack Kurn, Son of Mogh>1; Memnite>2; Runeclaw Bear>Jace Beleren
 settle
 size hand 0 2
 life 0 18
-=== an opponent attacked first and out of the game does not count
+=== an opponent attacked first and out of the game since still counts (Korok, ruling 2)
 players 4
 bf 0 Aggravated Assault; Mountain*5; Korok, Liberated Rage; Memnite
 do
@@ -44,4 +44,4 @@ settle
 until Att
 attack Korok, Liberated Rage>2
 settle
-pt Korok, Liberated Rage 3/3
+pt Korok, Liberated Rage 4/4

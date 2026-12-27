@@ -711,6 +711,7 @@ impl GameState {
             limits_spent: BTreeSet::new(),
             game_limits_spent: BTreeSet::new(),
             r5515_power_ups: BTreeMap::new(),
+            cls3_text_boxes: BTreeMap::new(),
             loyalty_used: BTreeMap::new(),
             modes_ever: BTreeSet::new(),
             tallies: crate::shared_objects::Shared::default(),

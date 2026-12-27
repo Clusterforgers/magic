@@ -140,14 +140,43 @@ impl Scope<'_> {
     /// Whether the permanent is modified (CR 700.9): it holds a counter, or an Equipment or an Aura its controller
     /// controls is attached to it.
     fn w21a_modified(&self, seen: &Seen<'_>) -> Result<bool, ResolveError> {
-        let Some(host) = seen.card.filter(|_| seen.zone == Zone::Battlefield) else {
+        if seen.zone != Zone::Battlefield {
             return Ok(false);
-        };
+        }
         if seen.counters.c10_any_total() > 0 {
             return Ok(true);
         }
         let equipment = Selector(vec![Pred::Subtype(Subtype("Equipment".to_owned()))]);
         let aura = Selector(vec![Pred::Subtype(Subtype("Aura".to_owned()))]);
+        // A permanent that left is read with what was attached to it then, a token that ceased to exist too (CR 608.2h).
+        if let Some(host) = seen.shot {
+            for id in &host.attachments {
+                let was = self
+                    .snapshots
+                    .iter()
+                    .find(|shot| shot.id == *id && shot.zone == Zone::Battlefield)
+                    .map(|shot| (shot.reference(), shot.controller));
+                let now = || {
+                    self.state.object(*id).map(|object| {
+                        let controller =
+                            crate::characteristics::controller_of_object(self.state, object);
+                        (GameObject::reference(object), controller)
+                    })
+                };
+                let Some((attached, controller)) = was.or_else(now) else {
+                    continue;
+                };
+                if self.selects(&equipment, attached)?
+                    || (controller == seen.controller && self.selects(&aura, attached)?)
+                {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
+        }
+        let Some(host) = seen.card else {
+            return Ok(false);
+        };
         for id in self.state.attachments_of(host.id()) {
             let Some(object) = self.state.object(id) else {
                 continue;

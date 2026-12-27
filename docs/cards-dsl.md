@@ -179,6 +179,7 @@ State is the fold of events; the engine is a pure function from state to `Progre
 | New primitive | `resolve/prim/<effect>.rs` holds one file per `Effect` variant. A task replaces its stub and adds its name to `RUNS` in `caps.rs` and to the list of `the_capabilities_name_exactly_the_effects_that_run` in `resolve/prim/mod.rs` (skipped by the fast check: run `cargo test -p mtg-engine --lib`). |
 | Each player | A `RepeatEach` over players whose steps players can do at once runs side by side (CR 101.4): all choose in turn order up to the next action, then those actions are one batch. Mana is paid as each player chooses to. A flip, a roll or a cast in the body keeps the players one after another. |
 | Differing qualities | `Search.differ` takes cards of different values of a stat, beside `distinct` for names. `PutCountersOf` with `PerKind::Cle2OnOneOfThem` puts each kind on one of the named objects, chosen for each kind. |
+| Choice on resolution | "Your choice of A or B" and "A or B" are `OneOf`, chosen as the ability resolves; `Modal` is for texts that say "Choose one" with bullets, and the checker holds each to its own words (`cls3_choice_or_mode.rs`). |
 | Artifact types | `Cle2SetArtifactTypes` replaces the artifact types of an object and no other subtype (CR 205.1a). |
 
 ### Decisions the effects need

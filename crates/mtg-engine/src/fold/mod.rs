@@ -966,6 +966,7 @@ pub(crate) fn create_effect(
     if state.effects.iter().any(|e| e.id == effect.id) {
         return Err(invalid(format!("duplicate effect {:?}", effect.id)));
     }
+    crate::layers::cls3_keep_text_boxes(state, effect);
     state.next_effect = state.next_effect.max(effect.id.0 + 1);
     state.next_timestamp = state.next_timestamp.max(effect.timestamp + 1);
     // A card given an ability that works outside the battlefield ("That nonland card gains 'Exile a card from your hand:

@@ -317,7 +317,6 @@ mod triggering_pump;
 mod twin_json;
 mod uncounterable_group;
 mod unless;
-mod untap_lands;
 mod untapped_cost;
 mod w12a_exactly;
 mod w12a_is_this;
@@ -1481,8 +1480,6 @@ fn add_more_rest(ability: &Ability, texts: &mut Vec<String>) {
     that_player::add(ability, texts);
     pass(texts);
     that_spells::add(ability, texts);
-    pass(texts);
-    untap_lands::add(ability, texts);
     pass(texts);
     paid_steps::add(ability, texts);
     pass(texts);

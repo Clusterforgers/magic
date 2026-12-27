@@ -3,7 +3,7 @@
 //! arrive after it began among them (CR 611.2c).
 //!
 //! What the resolution chose or counted (a target, a bound player, X) is written into the group as it begins, since no
-//! later reader can name it. A group that names objects by what happened to them ("dealt damage this way", "attacking")
+//! later reader can name it. A group that names objects by what happened to them ("destroyed this way", "attacking")
 //! or by a name the resolution bound ("those creatures") is fixed as it is.
 
 use mtg_cards::modify::{Duration, GameRule};
@@ -81,7 +81,10 @@ fn written(scope: &Scope<'_>, selector: &Selector, negated: bool) -> Option<Sele
 
 fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
     Some(match pred {
-        Pred::Type(_)
+        // "Creatures dealt damage by ~ this turn": the turn is read whenever the group is, so a creature dealt damage
+        // after the resolution joins it.
+        Pred::DamagedBy(Ref::This)
+        | Pred::Type(_)
         | Pred::Supertype(_)
         | Pred::Subtype(_)
         | Pred::Color(_)
