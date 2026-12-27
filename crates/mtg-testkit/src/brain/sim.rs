@@ -21,6 +21,7 @@ use super::deep::Deep;
 use super::due;
 use super::eval::{Weights, evaluate_with};
 use super::knobs::{Rule, follows};
+use super::openings;
 use super::seen::Seen;
 use super::targets::{likely, rank_targets, target_answer, target_sets};
 use super::threat;
@@ -432,19 +433,17 @@ impl Search {
         candidates: Vec<Answer>,
         horizon: Horizon,
     ) -> Option<(Answer, Outcome)> {
-        let mut best: Option<(Answer, Outcome)> = None;
+        let mut best: Option<(f64, Answer, Outcome)> = None;
         for candidate in candidates {
-            let Some(outcome) = self.outcome(engine, candidate.clone(), horizon) else {
+            let Some(mut played) = self.played(engine, candidate.clone(), horizon) else {
                 continue;
             };
-            if best
-                .as_ref()
-                .is_none_or(|(_, held)| outcome.score > held.score)
-            {
-                best = Some((candidate, outcome));
+            let worth = played.0.score + openings::left_open(engine, &mut played.1, self.seat);
+            if best.as_ref().is_none_or(|(held, _, _)| worth > *held) {
+                best = Some((worth, candidate, played.0));
             }
         }
-        best
+        best.map(|(_, answer, outcome)| (answer, outcome))
     }
 
     /// Plays `engine` on from `start` to `horizon` and scores where it stops.
@@ -534,7 +533,7 @@ impl Search {
         horizon: Horizon,
         depth: u8,
     ) -> Option<(Outcome, Engine)> {
-        let mut best: Option<(Outcome, Engine)> = None;
+        let mut best: Option<(f64, (Outcome, Engine))> = None;
         for answer in answers {
             if !self.can_simulate() {
                 break;
@@ -544,15 +543,15 @@ impl Search {
             if apply_answer(&mut sim, decision, answer).is_err() {
                 continue;
             }
-            if let Some(played) = self.settle(sim, start, horizon, depth)
-                && best
-                    .as_ref()
-                    .is_none_or(|held| played.0.score > held.0.score)
-            {
-                best = Some(played);
+            let Some(mut played) = self.settle(sim, start, horizon, depth) else {
+                continue;
+            };
+            let worth = played.0.score + openings::left_open(engine, &mut played.1, self.seat);
+            if best.as_ref().is_none_or(|(held, _)| worth > *held) {
+                best = Some((worth, played));
             }
         }
-        best
+        best.map(|(_, played)| played)
     }
 
     /// Rolls the luck of the simulations from here on anew, as roll `roll` of this search; whether the ones since the

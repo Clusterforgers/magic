@@ -19,6 +19,7 @@ use super::aim;
 use super::eval::permanent_value;
 use super::knobs::{Rule, follows};
 use super::needs::{self, Goes, Needs, is_land};
+use super::openings;
 use super::questions;
 use super::rules;
 use super::seen::{Body, Seen};
@@ -1079,11 +1080,12 @@ pub fn searched_choice(
     let horizon = moment(engine);
     let mut best: Option<(Answer, f64)> = None;
     for answer in answers {
-        let Some((outcome, after)) = search.played(engine, answer.clone(), horizon) else {
+        let Some((outcome, mut after)) = search.played(engine, answer.clone(), horizon) else {
             continue;
         };
         // The evaluation sees no attack that is given up.
-        let score = outcome.score - truce::cost(engine, &after, decision.player);
+        let given_up = truce::cost(engine, &after, decision.player);
+        let score = openings::next_cast(search, &outcome, &mut after) - given_up;
         if best.as_ref().is_none_or(|(_, held)| score > *held) {
             best = Some((answer, score));
         }
