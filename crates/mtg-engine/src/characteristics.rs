@@ -340,7 +340,7 @@ const fn protects(attacked: Attacked, walker: bool) -> bool {
 
 /// The players that goad the creature `id` (CR 701.15), by an effect that applies to it or by a static ability, in the
 /// order the effects applied: the one place the attack declaration reads this requirement.
-pub(crate) fn goaded_by(state: &GameState, id: ObjectId) -> Vec<PlayerId> {
+pub fn goaded_by(state: &GameState, id: ObjectId) -> Vec<PlayerId> {
     state
         .object(id)
         .filter(|object| object.zone() == Zone::Battlefield)

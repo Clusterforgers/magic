@@ -43,6 +43,7 @@ pub mod targets;
 pub mod threat;
 pub mod tried;
 mod truce;
+mod untold;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
@@ -296,8 +297,11 @@ impl HeuristicBot {
                 held.push(play.clone());
             }
         }
+        let seen = Seen::new(engine.state(), self.seat);
         for play in &self.played {
-            let most = if priority::spends_mana(engine.state(), play) {
+            let most = if untold::looks(&seen, play) {
+                1
+            } else if priority::spends_mana(engine.state(), play) {
                 SINKS
             } else {
                 REPEATS

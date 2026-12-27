@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
+use mtg_engine::characteristics::goaded_by;
 
 use super::due;
 use super::knobs::{Rule, follows};
@@ -406,6 +407,17 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
 /// menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its attackers stay
 /// tapped through the other team's turn); otherwise its creatures untap first.
 pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32) -> i32 {
+    // A creature goaded by the defender attacks another player if there is one.
+    let elsewhere = follows(Rule::Goads)
+        && seen
+            .alive()
+            .into_iter()
+            .any(|player| ![attackers, defender].contains(&seen.team_of(player)));
+    let goaded = |body: &Body| {
+        let by = goaded_by(seen.state(), body.id);
+        by.into_iter()
+            .any(|player| seen.team_of(player) == defender)
+    };
     let mut attacking: Vec<&Body> = bodies
         .iter()
         .filter(|body| {
@@ -413,6 +425,7 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
                 && !body.keys.defender
                 && !body.cant_attack
                 && seen.team_of(body.controller) == attackers
+                && !(elsewhere && goaded(body))
         })
         .collect();
     attacking.sort_by_key(|body| std::cmp::Reverse(body.strength()));

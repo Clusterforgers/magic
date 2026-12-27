@@ -23,6 +23,7 @@ use super::seen::Seen;
 use super::sim::{Horizon, Search, Settings};
 use super::table::alike;
 use super::threat;
+use super::untold;
 use crate::bot::apply_answer;
 
 /// When the seat acts at priority, if at all.
@@ -798,7 +799,9 @@ fn judge_plays(
         let unchanged = outcome.lasting == baseline.lasting
             || used.is_none()
                 && (stands && follows(Rule::SameTable) && alike(engine, &after, search.seat()));
-        let attacks_only = window != Window::Combat && unchanged && exiled <= 0.0;
+        let told = exiled + untold::worth(seen, window, play);
+        let stands_guard = guards(&after, seen);
+        let attacks_only = window != Window::Combat && unchanged && told <= 0.0 && !stands_guard;
         if attacks_only {
             // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes
             // deals damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
@@ -819,7 +822,7 @@ fn judge_plays(
         let knobs = super::knobs::knobs();
         let gained = count(outcome.sources.saturating_sub(baseline.sources));
         let score = outcome.score
-            + exiled
+            + told
             + ramp_worth(seen, window, baseline.sources, gained)
             + beside(&search.settings(), seen, window, play);
         // A source that gives back the mana it took costs nothing: whatever comes next has at least as much.
@@ -876,6 +879,20 @@ fn passed(
     let pass = Answer::Priority(PriorityAction::Pass);
     let (outcome, after) = search.played(engine, pass, horizon)?;
     Some((outcome, life(&after)))
+}
+
+/// Whether the seat has a creature untapped in `after` that is tapped now, after its attack: it blocks in the
+/// opponents' turns.
+fn guards(after: &Engine, seen: &Seen<'_>) -> bool {
+    if !follows(Rule::Wakes) || seen.turn().step() != Step::Main2 {
+        return false;
+    }
+    let then = Seen::new(after.state(), seen.seat());
+    let own = seen.bodies().into_iter().filter(|body| {
+        body.controller == seen.seat() && body.is_creature() && body.tapped && !body.cant_block
+    });
+    own.into_iter()
+        .any(|body| then.body(body.id).is_some_and(|now| !now.tapped))
 }
 
 /// What [`judge_plays`] found.
@@ -1292,14 +1309,18 @@ fn first_and_more_rolls(
 }
 
 /// Whether `play` casts a sorcery while the seat has a creature to attack with, or uses an ability before combat that
-/// takes a blocker out of the way: when nothing of it lasts, what it does (a stronger team, another combat, blockers
+/// takes a blocker out of the way, or one that adds a combat: when nothing of it lasts, what it does (a stronger team, another combat, blockers
 /// held off) is for this turn's attack.
 fn strikes(seen: &Seen<'_>, play: &PriorityAction) -> bool {
     if let PriorityAction::Activate(ability) = play {
-        return follows(Rule::Openers)
+        let Some(rule) = rules::printed(seen, *ability) else {
+            return false;
+        };
+        let opens = follows(Rule::Openers)
             && seen.turn().step() == Step::Main1
-            && rules::printed(seen, *ability)
-                .is_some_and(|rule| rules::any(rule.effects(), &rules::clears_the_way));
+            && rules::any(rule.effects(), &rules::clears_the_way);
+        let again = |effect: &Effect| matches!(effect, Effect::AddPhase { .. });
+        return opens || follows(Rule::Again) && rules::any(rule.effects(), &again);
     }
     let PriorityAction::CastSpell(id) = play else {
         return false;

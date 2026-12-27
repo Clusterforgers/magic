@@ -140,7 +140,7 @@ fn permanents(engine: &Engine) -> Vec<String> {
             "{} {:?} {counters:?} {host:?} {:?}",
             object.card().name,
             object.controller(),
-            stages::reached(on)
+            stages::reached(state, *id)
         ))
     };
     state

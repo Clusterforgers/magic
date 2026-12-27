@@ -270,6 +270,16 @@ pub enum Rule {
     Stages = 101,
     /// A play that lets the seat cast a card from its graveyard, exile or library is judged with that card cast.
     Permits = 102,
+    /// A card is searched onto the top of the library when nothing better is there to do ([`super::untold`]).
+    OnTop = 103,
+    /// Mana that is left over looks at the next draws ([`super::untold`]).
+    Peeks = 104,
+    /// An ability that adds a combat is judged by the end of the turn.
+    Again = 105,
+    /// After the attack a creature is untapped to block with it.
+    Wakes = 106,
+    /// A creature the seat goaded attacks another player ([`super::eval::pressure`]).
+    Goads = 107,
 }
 }
 
