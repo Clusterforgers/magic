@@ -1,4 +1,4 @@
-//! Goal: the helpers a spell offers (convoke creatures, improvise artifacts, delve cards) never include an object its own additional cost takes, whatever the cost does with it (sacrifice, tap, return to hand, exile from the graveyard) and whether the keyword is printed or given by a permanent (Inspiring Statuary), at two to four seats: a spell whose cost would take the only helper is not offered, the pick for the cost leaves the other helpers and no more, a payment that names a taken object is refused by the payment check with the log unchanged, the bots pay with what is offered, and the log replays to the state.
+//! Goal: the helpers a spell offers (convoke creatures, improvise artifacts, delve cards) include a permanent its own additional cost sacrifices or returns to hand, which is tapped first (CR 601.2h, the rulings of Inspiring Statuary), and never an object the cost taps or exiles from the graveyard, whether the keyword is printed or given by a permanent (Inspiring Statuary), at two to four seats: a spell is offered exactly when the helpers that are left pay for it, a payment that names an object the cost used up is refused by the payment check with the log unchanged, the bots pay with what is offered, and the log replays to the state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -31,6 +31,14 @@ enum Part {
     Tap,
     Return,
     Exile,
+}
+
+impl Part {
+    /// Whether the permanent can be tapped for the spell before the cost takes it: costs are paid in any order
+    /// (CR 601.2h), so one that leaves the battlefield helps first, and one that the cost taps cannot be tapped twice.
+    fn helps_first(self) -> bool {
+        matches!(self, Part::Sacrifice | Part::Return)
+    }
 }
 
 /// The helper a keyword uses.
@@ -204,22 +212,22 @@ fn placed<'a>(help: Help, names: &[&'a str]) -> (Vec<&'a str>, Vec<&'a str>) {
 }
 
 #[rstest]
-#[case::the_only_object_is_taken_by_the_cost(1, false)]
-#[case::an_object_beside_the_one_taken(2, true)]
-fn a_spell_whose_cost_takes_the_only_helper_is_not_offered(
+#[case::the_only_object_is_taken_by_the_cost(1)]
+#[case::an_object_beside_the_one_taken(2)]
+fn a_spell_whose_cost_uses_up_the_only_helper_is_not_offered(
     #[values(2, 3, 4)] seats: usize,
     #[values(0, 1, 2, 3, 4, 5, 6)] at: usize,
     #[case] objects: usize,
-    #[case] expected: bool,
 ) {
     let (help, part) = PARTS[at];
+    let expected = objects > 1 || part.helps_first();
     let (mine, grave) = placed(help, &pair(help)[..objects]);
     let (driver, _) = table(seats, spell(help, part), &mine, &grave);
     assert_eq!(castable(&driver), expected, "{help:?} with {part:?}");
 }
 
 #[rstest]
-fn a_pick_for_the_cost_leaves_the_other_helper_and_the_taken_one_is_refused(
+fn a_pick_for_the_cost_leaves_the_other_helper_and_the_taken_one_when_it_is_tapped_first(
     #[values(2, 3, 4)] seats: usize,
     #[values(0, 1, 2, 3, 4, 5, 6)] at: usize,
     #[values(0, 1)] picked: usize,
@@ -233,6 +241,25 @@ fn a_pick_for_the_cost_leaves_the_other_helper_and_the_taken_one_is_refused(
     let taken_id = find(&driver, taken);
     driver.expect_decision(0, "choose-cards")?;
     driver.answer(Answer::ChooseCards(CardsChoice(vec![taken_id])))?;
+    if part.helps_first() {
+        let mut both = vec![left.to_owned(), taken.to_owned()];
+        both.sort();
+        assert_eq!(offered(&driver, help), both, "{help:?}");
+        driver.answer(Answer::PayMana(PayChoice::Manual(naming(help, taken_id))))?;
+        assert_eq!(driver.state().stack().len(), 1, "the spell is on the stack");
+        let left_id = find(&driver, left);
+        let tapped = |id| {
+            driver
+                .state()
+                .object(id)
+                .and_then(|o| o.permanent())
+                .map(|p| p.tapped())
+        };
+        assert_eq!(tapped(left_id), Some(false), "the other one is spared");
+        assert_eq!(tapped(taken_id), None, "the cost took it");
+        replays(&driver, &scenario);
+        return Ok(());
+    }
     assert_eq!(offered(&driver, help), vec![left.to_owned()], "{help:?}");
     // The check every payment goes through refuses the object the cost took, and nothing changes.
     let (hash, log) = (driver.engine().state_hash(), driver.engine().events().len());
@@ -290,10 +317,11 @@ fn an_object_the_cost_does_not_touch_still_helps(
 const RELIC: &str = "Pricey Relic";
 
 #[rstest]
-#[case::the_statuary_is_the_only_artifact(&["Mountain", "Mountain", "Inspiring Statuary"], false)]
-#[case::two_artifacts_are_one_short(&["Mountain", "Inspiring Statuary", "Trinket"], false)]
-#[case::three_artifacts_pay_after_one_is_sacrificed(&["Mountain", "Inspiring Statuary", "Trinket", "Gadget"], true)]
-fn a_sacrificed_statuary_does_not_improvise_the_spell_it_was_sacrificed_for(
+#[case::the_statuary_is_the_only_artifact(&["Mountain", "Mountain", "Inspiring Statuary"], true)]
+#[case::the_statuary_is_one_short(&["Mountain", "Inspiring Statuary"], false)]
+#[case::two_artifacts_pay_and_one_is_sacrificed(&["Mountain", "Inspiring Statuary", "Trinket"], true)]
+#[case::two_artifacts_pay_no_red(&["Inspiring Statuary", "Trinket", "Gadget"], false)]
+fn a_sacrificed_artifact_improvises_the_spell_it_is_sacrificed_for(
     #[values(2, 3, 4)] seats: usize,
     #[case] mine: &[&str],
     #[case] expected: bool,
@@ -304,7 +332,7 @@ fn a_sacrificed_statuary_does_not_improvise_the_spell_it_was_sacrificed_for(
 }
 
 #[rstest]
-fn the_artifact_sacrificed_for_the_cost_is_not_among_the_artifacts_offered(
+fn the_artifact_sacrificed_for_the_cost_is_among_the_artifacts_offered(
     #[values(2, 3, 4)] seats: usize,
     #[values("Inspiring Statuary", "Trinket", "Gadget")] sacrificed: &str,
 ) -> Result<(), ScriptError> {
@@ -319,15 +347,10 @@ fn the_artifact_sacrificed_for_the_cost_is_not_among_the_artifacts_offered(
         let target = Target::Object(driver.state().object(relic).unwrap().reference());
         driver.choose_targets(&[target])?;
     }
-    let mut expected: Vec<String> = ["Inspiring Statuary", "Trinket", "Gadget"]
-        .iter()
-        .filter(|name| **name != sacrificed)
-        .map(|name| (*name).to_owned())
-        .collect();
-    expected.sort();
+    let expected = ["Gadget", "Inspiring Statuary", "Trinket"];
     assert_eq!(offered(&driver, Help::Improvise), expected);
-    let helpers: Vec<&str> = expected.iter().map(String::as_str).collect();
-    driver.pay_helped_by(&["Mountain"], &[], &helpers, &[], 0)?;
+    let other = expected.iter().find(|name| **name != sacrificed).unwrap();
+    driver.pay_helped_by(&["Mountain"], &[], &[sacrificed, other], &[], 0)?;
     assert_eq!(driver.state().stack().len(), 1);
     replays(&driver, &scenario);
     Ok(())

@@ -150,7 +150,7 @@ fn turns_and_priority_skip_eliminated_players(
 }
 
 #[test]
-fn an_attacker_aimed_at_an_eliminated_player_leaves_combat() -> Result<(), ScriptError> {
+fn an_attacker_aimed_at_an_eliminated_player_goes_on_attacking_nobody() -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
         Scenario::new(3)
             .at(2, 0, Step::DeclareAttackers)
@@ -175,13 +175,14 @@ fn an_attacker_aimed_at_an_eliminated_player_leaves_combat() -> Result<(), Scrip
         },
     )
     .map_err(ScriptError::Engine)?;
-    let remaining: Vec<AttackTarget> = state
+    // No rule removes them from combat (CR 506.4); their damage is not assigned (CR 800.4e).
+    let aimed: Vec<Option<AttackTarget>> = state
         .combat()
         .attackers()
         .iter()
-        .map(mtg_engine::combat::Attacker::target)
+        .map(|attacker| (!attacker.attacks_nothing()).then(|| attacker.target()))
         .collect();
-    assert_eq!(remaining, [AttackTarget::Player(pid(2))]);
+    assert_eq!(aimed, [None, Some(AttackTarget::Player(pid(2)))]);
     Ok(())
 }
 

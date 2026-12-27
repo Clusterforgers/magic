@@ -451,7 +451,8 @@ fn r112_night_soil_is_offered_with_two_in_one_graveyard(
 fn r112_night_soil_refuses_cards_of_two_graveyards(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
-    let mut driver = r112_night_soil(seats, &[(0, "Mine A"), (0, "Mine B"), (1, "Theirs A")])?;
+    let graves = [(0, "Mine A"), (0, "Mine B"), (0, "Mine C"), (1, "Theirs A")];
+    let mut driver = r112_night_soil(seats, &graves)?;
     driver.begin_activation("Night Soil")?;
     assert!(r112_pick(&mut driver, &["Mine A", "Theirs A"]).is_err());
     r112_pick(&mut driver, &["Mine A", "Mine B"])?;
