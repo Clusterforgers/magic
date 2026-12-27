@@ -670,9 +670,6 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     if crack_back(seen, &attack) < life {
         return at_the_open(seen, options, attack);
     }
-    if follows(Rule::Doomed) && crack_back(seen, &options.legal_attack()) >= life {
-        return attack;
-    }
     let open = attack.clone();
     let bodies = bodies_by_id(seen);
     let mut keep: Vec<(i32, ObjectId)> = attack

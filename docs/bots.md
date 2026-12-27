@@ -202,6 +202,17 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Half the toughness of a wall (`Rule::Walls`, 79) | Commander pods, from 1710000 | 49.6 ± 1.4% | 49.8 ± 0.9% | 400 |
 | The same | duels, from 1730000 | 50.1 ± 0.6% | | 400 |
 
+- Blocks by arithmetic (`Rule` 73 and 74: one attacker's damage is shared out and each strike counted instead of played out, `brain/reckon.rs`), against the same bots with the former reading (`pack=5`), fresh precon pods and duels. The same strength at a tenth of the work on crowded boards: the bound set beforehand for that was a lower end of 49% outlasted in the first two rows, their middle at 49% won, and no row wholly below even. The last row has the lowest middle; the three pod rows weighed together give 49.9 ± 0.7% outlasted.
+
+| Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- |
+| Normal, pods, from 1820000 | 49.4 ± 1.4% | 49.8 ± 0.8% | 599 (one without an end left out on both sides) |
+| Hard (`hard*0.3`), pods, from 1830000 | 50.8 ± 3.3% | 51.7 ± 2.0% | 300 |
+| Normal, duels, from 1850000 | 49.4 ± 1.2% | | 400 |
+| Hard on the live clock, pods, from 1840000 | 47.8 ± 4.2% | 47.9 ± 2.5% | 200 |
+
+  - Where the two block differently, both played out in redealt worlds (points of a hundred): 2.6 ± 0.8 on 740 declarations of the 119 games the code was improved on, 1.6 ± 0.8 on 667 of 120 fresh games (from 1860000). On the fresh ones: up to 9 pairs of attacker and blocker −0.1 ± 0.5, 10 to 29 pairs 7.9 ± 3.7, 30 and more 14.0 ± 9.1.
+  - A quick declaration on a playout board costs 251 M instructions instead of 3,533 M (big board), 106 M instead of 1,077 M (tokens) and 23 M as before (mana rocks).
 - What a creature leaves, toughness that deals damage, truces and turns to come (`Rule` 87 to 89 and 98), against the same level without the rule. A rule stays when neither share lies below even with its whole interval and the lower end of the opponents outlasted is above 48%; it is a gain when a share lies above even with its whole interval. "Swapped in": that many cards of the kind in each precon (`LEAVES`, `STURDY`, `TRUCES`, `TURNS` of the tournament).
 
 | Rule | Games | Won | Opponents outlasted | Deals | |

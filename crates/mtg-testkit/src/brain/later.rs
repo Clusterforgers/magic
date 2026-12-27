@@ -113,17 +113,20 @@ pub fn set_up(state: &GameState, player: PlayerId) -> usize {
 }
 
 /// What a permanent has become for good that no counter shows: its level, whether it is harnessed, solved or monstrous,
-/// and how many players goaded it.
-pub fn became(state: &GameState, id: ObjectId) -> (u32, [bool; 3], usize) {
+/// and whether `seat` goads it. What others goad is no gain of the seat's, whoever controls it.
+pub fn became(state: &GameState, id: ObjectId, seat: PlayerId) -> (u32, [bool; 3], bool) {
     let permanent = state.object(id).and_then(|object| object.permanent());
-    permanent.map_or((0, [false; 3], 0), |permanent| {
+    let stages = permanent.filter(|_| follows(Rule::Stages));
+    let (level, is) = stages.map_or((0, [false; 3]), |permanent| {
         let is = [
             permanent.harnessed(),
             permanent.solved(),
             permanent.monstrous(),
         ];
-        (permanent.level(), is, goaded_by(state, id).len())
-    })
+        (permanent.level(), is)
+    });
+    let goaded = follows(Rule::Goads) && goaded_by(state, id).contains(&seat);
+    (level, is, goaded)
 }
 
 /// What the coming turns of `player` add to a position's worth for them.
@@ -510,6 +513,28 @@ mod tests {
         }
         assert!(value(&driver, 0.0) > before[0]);
         assert!(value(&driver, 111.0) < before[1]);
+    }
+
+    /// A creature that another player goads has become nothing the seat wants, one it goads itself has.
+    #[test]
+    fn only_the_seat_that_goads_gains_by_it() {
+        let mountains = (0..4).map(|_| card("Mountain").unwrap());
+        let table = Scenario::new(3)
+            .at(6, 1, Step::Main1)
+            .hand(1, [card("Disrupt Decorum").unwrap()])
+            .battlefield(0, [ready(card("Serra Angel").unwrap())])
+            .battlefield(1, mountains.map(ready));
+        let mut driver = Driver::from_scenario(table).unwrap();
+        let angel = driver.id_of("Serra Angel").unwrap();
+        driver.cast("Disrupt Decorum").unwrap();
+        while !driver.state().stack().is_empty() {
+            driver.pass().unwrap();
+        }
+        let goaded = |seat| {
+            let seat = PlayerId::from_index(seat);
+            with_knobs(Knobs::TUNED, || became(driver.state(), angel, seat).2)
+        };
+        assert_eq!([0, 1, 2].map(goaded), [false, true, false]);
     }
 
     #[test]

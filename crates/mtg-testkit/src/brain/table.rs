@@ -16,7 +16,8 @@ use super::seen::Seen;
 /// Whether what outlasts the turn is alike in `before` and `after` for `seat`: life, counters, the count of every zone
 /// (its own hand and graveyard together), the turns on top that wait and every permanent by name. A token that took another number is the same.
 pub fn alike(before: &Engine, after: &Engine, seat: PlayerId) -> bool {
-    players(before, seat) == players(after, seat) && permanents(before) == permanents(after)
+    players(before, seat) == players(after, seat)
+        && permanents(before, seat) == permanents(after, seat)
 }
 
 /// Whether nothing a player would see differs between `idle` and `done` but the seat's own mana, taps and spent card.
@@ -127,7 +128,7 @@ fn players(engine: &Engine, seat: PlayerId) -> Vec<(i32, bool, [usize; 4], Strin
 }
 
 /// Every permanent by its name, controller, counters, what it is attached to and what it has become.
-fn permanents(engine: &Engine) -> Vec<String> {
+fn permanents(engine: &Engine, seat: PlayerId) -> Vec<String> {
     let state = engine.state();
     let name = |id: ObjectId| state.object(id).map(|object| object.card().name.as_str());
     let of = |id: &ObjectId| {
@@ -139,7 +140,7 @@ fn permanents(engine: &Engine) -> Vec<String> {
             "{} {:?} {counters:?} {host:?} {:?}",
             object.card().name,
             object.controller(),
-            later::became(state, *id)
+            later::became(state, *id, seat)
         ))
     };
     state

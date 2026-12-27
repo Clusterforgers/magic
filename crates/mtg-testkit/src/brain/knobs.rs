@@ -291,8 +291,6 @@ pub enum Rule {
     Holds = 111,
     /// Only a creature that lessens the attacks to come stays home for them ([`super::combat::safe_attack`]).
     VainGuard = 112,
-    /// Where the attacks to come are lethal whatever stays home, nothing stays home for them.
-    Doomed = 113,
 }
 }
 
@@ -301,25 +299,32 @@ pub fn follows(rule: Rule) -> bool {
     let (knobs, number) = (knobs(), f64::from(rule as u8));
     // Rules are whole numbers: half a step tells two apart.
     let alone = knobs.only < 0.5 || number < 80.0 || (knobs.only - number).abs() < 0.5;
+    let is = |pack: f64| (knobs.pack - pack).abs() < 0.5;
     let left_out = (knobs.without - number).abs() < 0.5
-        || (knobs.pack > 0.5 && (knobs.pack - pack_of(rule)).abs() < 0.5);
+        || knobs.pack > 0.5 && (is(pack_of(rule)) || is(PACKS) && new(rule));
     knobs.sense >= number && !left_out && alone
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
-pub const PACKS: f64 = 9.0;
+pub const PACKS: f64 = 10.0;
+
+/// Whether `rule` came after the last release: together they are the last pack, which plays as the released bots do.
+fn new(rule: Rule) -> bool {
+    matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
+}
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89, 112 and 113), 5 blocks by arithmetic (73 and 74), 6 what a play
+/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89 and 112), 5 blocks by arithmetic (73 and 74), 6 what a play
 /// gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102
-/// and 105 to 107), 9 what no zone shows (103, 104 and 108); 0 for the rules before them.
+/// and 105 to 107), 9 what no zone shows (103, 104 and 108); 0 for the rules before them. The last pack is those that are
+/// new since the last release, whatever else they belong to.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
         70..=79 => 3.0,
-        80..=89 | 112 | 113 => 4.0,
+        80..=89 | 112 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
         100.. => 8.0,
@@ -433,6 +438,7 @@ mod tests {
         assert_eq!(plays(3.0), [true, true, true, true, false, true, true]);
         assert_eq!(plays(4.0), [true, true, true, true, true, true, false]);
         assert_eq!(plays(5.0), [true, true, true, true, true, false, true]);
+        assert_eq!(plays(PACKS), plays(5.0));
     }
 
     #[test]
