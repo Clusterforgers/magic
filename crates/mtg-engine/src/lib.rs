@@ -317,6 +317,7 @@ pub use caps::caps;
 pub use characteristics::{Characteristics, characteristics};
 pub use day_night::DayNight;
 pub use decision::{Answer, Decision, DecisionKind, FaceOption};
+pub use engine::anyway::LeftOut;
 pub use engine::reading::Reading;
 pub use engine::{Checkpoint, Engine, replay};
 pub use error::{EngineError, PreviewError};

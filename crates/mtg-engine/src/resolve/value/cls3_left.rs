@@ -6,7 +6,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::refs::Selector;
-use mtg_cards::value::CounterKind;
+use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::{CardType, Subtype};
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -149,4 +149,164 @@ fn a_fact_is_the_same_live_and_right_after_everything_has_left(
         let left = scope.selects(&selector, shot.reference()).unwrap();
         assert_eq!(left, live, "{fact} of {name}");
     }
+}
+
+/// A game after everything on its battlefield has died at once, and the snapshot of each permanent from right before.
+fn emptied(mut state: GameState) -> (GameState, Vec<Snapshot>) {
+    let ids: Vec<ObjectId> = state.zone(Zone::Battlefield).to_vec();
+    let shots = ids
+        .iter()
+        .map(|id| snapshot(&state, *id).unwrap())
+        .collect();
+    for id in ids {
+        let owner = state.object(id).unwrap().owner();
+        let moved = Event::ZoneChanged {
+            object: id,
+            from: Zone::Battlefield,
+            to: Zone::Graveyard(owner),
+            cause: ZoneCause::Destroyed,
+        };
+        apply_event(&mut state, &moved).unwrap();
+    }
+    (state, shots)
+}
+
+#[rstest]
+fn an_amount_of_the_source_is_the_same_live_and_after_everything_has_left(
+    #[values(
+        r#"{"Stat":{"of":"This","stat":"Power"}}"#,
+        r#"{"Stat":{"of":"This","stat":"Toughness"}}"#,
+        r#"{"Stat":{"of":"This","stat":"BasePower"}}"#,
+        r#"{"Stat":{"of":"This","stat":"BaseToughness"}}"#,
+        r#"{"Stat":{"of":"This","stat":"ManaValue"}}"#,
+        r#"{"Stat":{"of":"This","stat":"Colors"}}"#,
+        r#"{"Stat":{"of":"This","stat":"ColoredManaSymbols"}}"#,
+        r#"{"Stat":{"of":"This","stat":"CounterKinds"}}"#,
+        r#"{"Stat":{"of":"This","stat":"Subtypes"}}"#,
+        r#"{"Counters":{"on":"This","counter":"+1/+1"}}"#,
+        r#"{"AnyCounters":"This"}"#,
+        r#"{"R6702CardTypesOf":"This"}"#,
+        r#"{"Half":{"of":{"Stat":{"of":"This","stat":"Toughness"}},"up":true}}"#,
+        r#"{"Sum":[{"Stat":{"of":"This","stat":"Power"}},{"AnyCounters":"This"}]}"#
+    )]
+    amount: &str,
+) {
+    let wanted: Amount = serde_json::from_str(amount).unwrap();
+    let state = game();
+    let sources: Vec<_> = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .map(|id| state.object(*id).unwrap().reference())
+        .collect();
+    let live: Vec<i64> = sources
+        .iter()
+        .map(|source| {
+            let scope = Scope::announcing(&state, PlayerId(0), *source);
+            scope.amount(&wanted).unwrap()
+        })
+        .collect();
+    let (state, shots) = emptied(state);
+    for (source, live) in sources.into_iter().zip(live) {
+        let scope = Scope {
+            snapshots: shots.iter().collect(),
+            ..Scope::announcing(&state, PlayerId(0), source)
+        };
+        let name = &state.object(source.id).unwrap().card().name;
+        assert_eq!(scope.amount(&wanted).unwrap(), live, "{amount} of {name}");
+    }
+}
+
+#[rstest]
+fn an_amount_of_a_player_is_the_same_once_they_have_left_the_game(
+    #[values(
+        r#"{"Life":{"ControllerOf":"This"}}"#,
+        r#"{"Speed":{"ControllerOf":"This"}}"#,
+        r#"{"CommanderCasts":{"ControllerOf":"This"}}"#,
+        r#"{"Stat":{"of":"This","stat":"Power"}}"#
+    )]
+    amount: &str,
+) {
+    let wanted: Amount = serde_json::from_str(amount).unwrap();
+    let mut table = setup(vec![Vec::new(); 3], vec![Vec::new(); 3]);
+    table.players[1].battlefield = vec![PresetPermanent::new(creature("Theirs", 2, 2))];
+    let state = GameState::from_setup(&table).unwrap();
+    let source = state.object(named(&state, "Theirs")).unwrap().reference();
+    let live = Scope::announcing(&state, PlayerId(0), source)
+        .amount(&wanted)
+        .unwrap();
+    let shot = snapshot(&state, source.id).unwrap();
+    let mut state = state;
+    let lost = Event::PlayerLost {
+        player: PlayerId(1),
+        reason: crate::player::LossReason::Conceded,
+    };
+    apply_event(&mut state, &lost).unwrap();
+    apply_event(&mut state, &Event::ObjectLeftGame { object: source.id }).unwrap();
+    let scope = Scope {
+        snapshots: vec![&shot],
+        ..Scope::announcing(&state, PlayerId(0), source)
+    };
+    assert_eq!(scope.amount(&wanted).unwrap(), live, "{amount}");
+}
+
+/// What a permanent keeps of its cast, asked of the source while it is there and after it has left (CR 608.2h).
+#[rstest]
+#[case::held(r#"{"AsCast":"YourTurn"}"#, true)]
+#[case::did_not_hold(r#"{"AsCast":{"Not":"YourTurn"}}"#, false)]
+#[case::off_sorcery_timing(r#""CastOffSorceryTiming""#, true)]
+fn a_condition_of_the_cast_is_the_same_live_and_after_the_source_has_left(
+    #[case] condition: &str,
+    #[case] expected: bool,
+) {
+    use mtg_cards::value::Condition;
+    let asked: Condition = serde_json::from_str(condition).unwrap();
+    let counted: Amount = serde_json::from_str(r#"{"Count":[{"Type":"Land"}]}"#).unwrap();
+    let mut state = game();
+    let id = named(&state, "Plain");
+    let source = state.object(id).unwrap().reference();
+    let card = state.objects.get_mut(&id).unwrap();
+    card.held_as_cast = vec![Condition::YourTurn];
+    card.counted_as_cast = vec![(counted.clone(), 7)];
+    card.off_sorcery_timing = true;
+    let wanted = Amount::CountedAsCast(Box::new(counted));
+    let live = Scope::announcing(&state, PlayerId(0), source);
+    assert_eq!(live.holds(&asked).unwrap(), expected);
+    assert_eq!(live.amount(&wanted).unwrap(), 7);
+    let (state, shots) = emptied(state);
+    let left = Scope {
+        snapshots: shots.iter().collect(),
+        ..Scope::announcing(&state, PlayerId(0), source)
+    };
+    assert_eq!(left.holds(&asked).unwrap(), expected);
+    assert_eq!(left.amount(&wanted).unwrap(), 7);
+}
+
+/// "Enchanted creature" of an Aura or Equipment is what it was attached to, once the attachment has left.
+#[rstest]
+#[case::aura("Veil", "Enchanted")]
+#[case::equipment("Sword", "Equipped")]
+fn what_an_attachment_was_on_is_known_after_it_has_left(#[case] name: &str, #[case] host: &str) {
+    let selector: Selector = serde_json::from_str(r#"[{"HasAttached":["This"]}]"#).unwrap();
+    let mut state = game();
+    let source = state.object(named(&state, name)).unwrap().reference();
+    let shot = snapshot(&state, source.id).unwrap();
+    let moved = Event::ZoneChanged {
+        object: source.id,
+        from: Zone::Battlefield,
+        to: Zone::Graveyard(PlayerId(0)),
+        cause: ZoneCause::Destroyed,
+    };
+    apply_event(&mut state, &moved).unwrap();
+    let scope = Scope {
+        snapshots: vec![&shot],
+        ..Scope::announcing(&state, PlayerId(0), source)
+    };
+    let found: Vec<&str> = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .map(|id| state.object(*id).unwrap())
+        .filter(|object| scope.selects(&selector, object.reference()).unwrap())
+        .map(|object| object.card().name.as_str())
+        .collect();
+    assert_eq!(found, [host]);
 }

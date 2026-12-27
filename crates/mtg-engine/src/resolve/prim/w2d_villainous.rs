@@ -38,7 +38,7 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
             other => other,
         };
     }
-    let asked = wording::may(effects);
+    let asked = wording::may_whole(effects);
     let sentence = || {
         let spell = |effects: Vec<Effect>| {
             table_words(&Ability::Spell {

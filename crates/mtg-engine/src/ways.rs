@@ -580,6 +580,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
+    mp5_two_costs::tell_apart(&mut ways, CastWay::Emerge);
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
         if let Some(way) = keyword_way(state, player, id, keyword, (here, closed), instant) {

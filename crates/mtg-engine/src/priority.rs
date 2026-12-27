@@ -844,6 +844,67 @@ pub(crate) fn abilities_now(
     abilities_where(state, player, |_| true)
 }
 
+/// Whether `player` is among those who may activate the ability `rules` of the permanent `object`, which `controller`
+/// controls (CR 602.2).
+fn may_use(
+    state: &GameState,
+    player: PlayerId,
+    (object, controller): (&GameObject, PlayerId),
+    address: AbilityRef,
+    rules: &Ability,
+) -> bool {
+    let by = match rules {
+        Ability::Activated { by, .. } => *by,
+        _ => Activators::Controller,
+    };
+    match by {
+        Activators::Controller => controller == player,
+        Activators::Anyone => true,
+        Activators::Opponents => state.is_opponent(controller, player),
+        Activators::Owner => object.owner() == player,
+        Activators::R113AttachedController => state
+            .host_of(object.id())
+            .is_some_and(|host| controller_of(state, host) == Some(player)),
+        Activators::R6022Granter => {
+            crate::abilities::effect_controller(state, address.source) == Some(player)
+        }
+    }
+}
+
+/// The activated and loyalty abilities of the battlefield that `player` may use and cannot activate now, each with the
+/// offer's reason, `None` for one it does not name (`Engine::left_out`).
+pub(crate) fn abilities_left_out(
+    state: &GameState,
+    player: PlayerId,
+) -> Vec<(AbilityRef, Option<Unplayable>)> {
+    let mut found = Vec::new();
+    for &id in state.zone(Zone::Battlefield) {
+        let Some(object) = state.object(id) else {
+            continue;
+        };
+        let controller = controller_of_object(state, object);
+        for (address, rules) in abilities_of(state, id) {
+            let here = match &*rules {
+                Ability::Activated { from, .. } => *from == zone_kind(object.zone()),
+                Ability::Loyalty { .. } => true,
+                _ => false,
+            };
+            if !here
+                || rules.is_mana_ability()
+                || !may_use(state, player, (object, controller), address, &rules)
+            {
+                continue;
+            }
+            match activation(state, player, object, address, &rules) {
+                Activation::Ready => {}
+                Activation::Hindered(reason, _) => found.push((address, Some(reason))),
+                Activation::Never => found.push((address, None)),
+            }
+        }
+    }
+    found
+}
+
 /// [`abilities_now`] of the abilities `wanted` lets through: what an ability says is read before whether it can be activated
 /// is judged, which costs a hundred times as much.
 pub(crate) fn abilities_where(
@@ -865,22 +926,7 @@ pub(crate) fn abilities_where(
             if !wanted(&rules) {
                 continue;
             }
-            let by = match &*rules {
-                Ability::Activated { by, .. } => *by,
-                _ => Activators::Controller,
-            };
-            let allowed = match by {
-                Activators::Controller => controller == player,
-                Activators::Anyone => true,
-                Activators::Opponents => state.is_opponent(controller, player),
-                Activators::Owner => object.owner() == player,
-                Activators::R113AttachedController => state
-                    .host_of(id)
-                    .is_some_and(|host| controller_of(state, host) == Some(player)),
-                Activators::R6022Granter => {
-                    crate::abilities::effect_controller(state, address.source) == Some(player)
-                }
-            };
+            let allowed = may_use(state, player, (object, controller), address, &rules);
             if !allowed {
                 continue;
             }

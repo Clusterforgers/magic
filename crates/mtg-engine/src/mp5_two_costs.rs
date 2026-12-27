@@ -121,6 +121,18 @@ pub(crate) fn add(ways: &mut Vec<Way>, costs: &[(CastWay, Cost)], keyword: &Keyw
     }
 }
 
+/// Marks the ways `way` among `ways`, which bring their cost along, with their instance: a card with an emerge cost of its
+/// own that a static ability gives another ("Each creature spell you cast has emerge") is cast for either.
+pub(crate) fn tell_apart(ways: &mut [Way], way: CastWay) {
+    let same = ways
+        .iter_mut()
+        .filter(|had| had.alternative == Some(way))
+        .take(MOST);
+    for (had, instance) in same.zip(0_u8..) {
+        had.variant |= instance << SHIFT;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: each different cost of a keyword is a way of its own whose mark names its cost again, and an equal cost is one way.
@@ -146,6 +158,31 @@ mod tests {
         );
         let id = game.zone(Zone::Hand(PlayerId(0)))[0];
         (game, id)
+    }
+
+    #[rstest]
+    #[case::one(1, &[0])]
+    #[case::two(2, &[0, 1])]
+    #[case::more_than_are_told_apart(9, &[0, 1, 2, 3, 4, 5, 6, 7, 0])]
+    fn ways_with_a_cost_of_their_own_are_told_apart(#[case] ways: usize, #[case] instances: &[u8]) {
+        let plain = Way {
+            alternative: Some(CastWay::Emerge),
+            label: String::new(),
+            mana: None,
+            instant: true,
+            variant: 0,
+            parts: Vec::new(),
+        };
+        let other = Way {
+            alternative: Some(CastWay::Evoke),
+            ..plain.clone()
+        };
+        let mut offered = vec![plain; ways];
+        offered.insert(1, other);
+        tell_apart(&mut offered, CastWay::Emerge);
+        assert_eq!(offered.remove(1).variant, 0);
+        let found: Vec<u8> = offered.iter().map(|way| way.variant >> SHIFT).collect();
+        assert_eq!(found, instances);
     }
 
     #[rstest]

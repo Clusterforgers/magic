@@ -695,6 +695,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
                 super::ce6_doubling::ce6_keep(ability, &mut texts);
                 super::cls3_choice_or_mode::keep(ability, &mut texts);
+                super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
             }
             texts
         })

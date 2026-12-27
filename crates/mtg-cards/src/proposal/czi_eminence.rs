@@ -15,9 +15,9 @@ pub(super) fn from_both(field: &Ability, command: &Ability) -> Option<Ability> {
     let trigger = whole.get_mut("Triggered")?.as_object_mut()?;
     let from = other.get_mut("Triggered")?.as_object_mut()?.remove("from");
     let here = json!({ "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 } });
-    if trigger.get("if") == Some(&here) {
-        // It is on the battlefield still.
-        trigger.remove("if");
+    // The trigger from the battlefield says itself that its card must still be there; the engine asks it of the other one.
+    if trigger.remove("if") != Some(here) {
+        return None;
     }
     if from != Some(json!("Command")) || whole != other {
         return None;
@@ -34,7 +34,8 @@ pub(super) fn anywhere(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     //! Goal: the sentence of an eminence trigger is two triggers that differ in their zone alone; another zone, condition,
-    //! event or effect of one of them is no such pair, and other words for where the card is are none of its sentence.
+    //! event or effect of one of them, or none that its card is still in play, is no such pair, and other words for where
+    //! the card is are none of its sentence.
     use rstest::rstest;
 
     use super::{anywhere, from_both};
@@ -52,13 +53,13 @@ mod tests {
     }
 
     #[rstest]
-    #[case::two_zones(upkeep(2, ""), upkeep(2, THERE), true)]
+    #[case::not_asked_again(upkeep(2, ""), upkeep(2, THERE), false)]
     #[case::still_there(upkeep(2, HERE), upkeep(2, THERE), true)]
     #[case::the_same_zone(upkeep(2, ""), upkeep(2, ""), false)]
     #[case::twice_from_command(upkeep(2, THERE), upkeep(2, THERE), false)]
     #[case::the_other_order(upkeep(2, THERE), upkeep(2, ""), false)]
-    #[case::from_a_graveyard(upkeep(2, ""), upkeep(2, r#","from":"Graveyard""#), false)]
-    #[case::another_number(upkeep(2, ""), upkeep(3, THERE), false)]
+    #[case::from_a_graveyard(upkeep(2, HERE), upkeep(2, r#","from":"Graveyard""#), false)]
+    #[case::another_number(upkeep(2, HERE), upkeep(3, THERE), false)]
     #[case::another_condition(upkeep(2, r#","if":"YourTurn""#), upkeep(2, THERE), false)]
     fn two_triggers_of_one_sentence(
         #[case] field: Ability,

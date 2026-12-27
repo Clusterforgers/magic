@@ -349,11 +349,26 @@ pub(crate) fn paid_for_x(
     cost: &ManaCost,
     pays: impl Fn(&ManaCost) -> bool,
 ) -> XPaid {
-    let Some(cost) = super::price::floor(state, player, id, cost) else {
-        return XPaid::Short;
-    };
-    let cost = &*cost;
-    let alone = pays;
+    let mut said = XPaid::Short;
+    for total in super::price::floors(state, player, id, cost) {
+        match paid_in_full(state, player, id, (fixed, way), &total, &pays) {
+            XPaid::Paid => return XPaid::Paid,
+            XPaid::Short => {}
+            other => said = other,
+        }
+    }
+    said
+}
+
+/// [`paid_for_x`] with the modes the spell must choose in `cost`.
+fn paid_in_full(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    (fixed, way): (bool, Option<CastWay>),
+    cost: &ManaCost,
+    alone: impl Fn(&ManaCost) -> bool,
+) -> XPaid {
     // A spell with assist may be paid for with the help of another player (CR 702.132a).
     let pays = |total: &ManaCost| {
         alone(total)

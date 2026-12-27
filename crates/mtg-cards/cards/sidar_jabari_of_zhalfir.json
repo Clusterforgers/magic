@@ -12,6 +12,7 @@
             "when": {
               "GroupAttacks": { "what": [{ "Subtype": "Knight" }, { "ControlledBy": "You" }] }
             },
+            "if": { "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 } },
             "effects": [{ "Draw": {} }, { "Discard": {} }]
           }
         },

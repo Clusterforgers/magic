@@ -147,6 +147,36 @@ fn a_spree_offers_the_modes_the_player_pays_for_and_the_castable_list_agrees(
     }
 }
 
+// The mode of the least mana value asks for a color the player lacks and a dearer one does not: the castable list and the
+// cast both take the dearer one (CR 601.2f).
+#[rstest]
+#[case::one_color_missing(&["{U}", "{2}"], 1, 3, true)]
+#[case::too_few_lands_for_the_other(&["{U}", "{2}"], 1, 2, false)]
+#[case::every_mode_asks_for_it(&["{U}", "{2}{U}"], 1, 5, false)]
+#[case::two_modes_with_one_out_of_reach(&["{U}", "{1}", "{2}"], 2, 4, true)]
+#[case::two_modes_too_dear(&["{U}", "{1}", "{2}"], 2, 3, false)]
+#[case::two_modes_and_only_one_payable(&["{U}", "{U}", "{2}"], 2, 9, false)]
+fn a_dearer_mode_the_mana_fits_makes_the_spell_castable(
+    #[case] costs: &[&str],
+    #[case] min: u32,
+    #[case] lands: usize,
+    #[case] expected: bool,
+) {
+    let spell = Spell {
+        costs: (0..3)
+            .map(|at| mana(costs.get(at).unwrap_or(&"{U}")))
+            .collect(),
+        extra: None,
+        min,
+        max: None,
+    };
+    let (mut engine, card) = spell.engine(lands, 0);
+    assert_eq!(castable(&engine, card), expected);
+    if expected {
+        assert!(cast(&mut engine, card).is_some());
+    }
+}
+
 // Escalate: three free modes and {1} for each beyond the first, or a discarded card.
 #[rstest]
 #[case::mana_one_forest_one_mode(Some(mana("{1}")), 1, 0, 1)]

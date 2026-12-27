@@ -1,5 +1,6 @@
 //! The public driver: advance until a player must decide, then validate and apply answers.
 
+pub(crate) mod anyway;
 mod give_up;
 mod loop_run;
 mod preview_targets;

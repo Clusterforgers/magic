@@ -1,0 +1,304 @@
+//! Goal: the game a walk plays a card in (this is not a test module itself): the card is cast or in play, a busy turn and
+//! the next ones go by, and what waits on the stack is handed to the check each time.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
+use mtg_core::card::CardType;
+use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::combat::AttackTarget;
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::manual::{ManualAction, ManualZone};
+use mtg_engine::object::GameObject;
+use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
+use mtg_engine::{Engine, Event};
+use mtg_testkit::RandomBot;
+use mtg_testkit::bot::{apply_answer, w11a_declaration};
+
+use crate::boards::busy_table;
+
+/// Answers one card's whole script may take.
+const SCRIPT_ANSWERS: usize = 900;
+
+/// Looks one ability gets in a script.
+const LOOKS: u32 = 2;
+
+/// What a walk checks when a player may act.
+#[derive(Clone, Copy)]
+pub struct Check {
+    /// What on top of the stack is to be judged, by a name of its own among those of the card called so.
+    pub on: fn(&Engine, &str) -> Option<String>,
+    /// What is wrong with it.
+    pub wrong: fn(&Engine, &str) -> Option<String>,
+}
+
+/// Answers the question of `engine`: a pass at priority, the least payment, else what `bot` picks.
+pub fn answer(engine: &mut Engine, bot: &mut RandomBot) -> Option<Vec<Event>> {
+    let decision = engine.decision()?.clone();
+    let given = match &decision.kind {
+        DecisionKind::Priority(_) => Answer::Priority(PriorityAction::Pass),
+        DecisionKind::PayMana(options) if options.auto_available => {
+            Answer::PayMana(PayChoice::Auto)
+        }
+        _ => match bot.choose_in(&decision, engine.state()) {
+            Answer::PayMana(PayChoice::Cancel) => Answer::PayMana(PayChoice::Auto),
+            other => other,
+        },
+    };
+    apply_answer(engine, &decision, given).ok()
+}
+
+/// The game of a card: what waits on the stack is checked as it goes.
+struct Walk<'a> {
+    name: &'a str,
+    engine: Engine,
+    bot: RandomBot,
+    check: Check,
+    found: BTreeMap<String, String>,
+    seen: BTreeMap<String, u32>,
+    left: usize,
+}
+
+impl Walk<'_> {
+    /// Hands the game to the check, [`LOOKS`] times at most for each ability.
+    fn look(&mut self) {
+        let Some(ability) = (self.check.on)(&self.engine, self.name) else {
+            return;
+        };
+        let looks = self.seen.entry(ability.clone()).or_default();
+        *looks += 1;
+        if *looks <= LOOKS
+            && let Some(wrong) = (self.check.wrong)(&self.engine, self.name)
+        {
+            self.found.entry(ability).or_insert(wrong);
+        }
+    }
+
+    /// Answers one question; `false` once the game or the script is over.
+    fn step(&mut self) -> bool {
+        self.left = self.left.saturating_sub(1);
+        if self.left == 0 {
+            return false;
+        }
+        if matches!(
+            self.engine.decision().map(|asked| &asked.kind),
+            Some(DecisionKind::Priority(_))
+        ) {
+            self.look();
+        }
+        let attack = match self
+            .engine
+            .decision()
+            .map(|asked| (&asked.kind, asked.player))
+        {
+            Some((DecisionKind::DeclareAttackers(options), PlayerId(0))) => {
+                let all: Vec<(ObjectId, AttackTarget)> = options
+                    .attackers
+                    .iter()
+                    .filter_map(|one| Some((one.object, *one.defenders.first()?)))
+                    .collect();
+                options.accepts(&all).then_some(all)
+            }
+            _ => None,
+        };
+        if let Some(all) = attack {
+            let decision = self.engine.decision().cloned();
+            return decision.is_some_and(|decision| {
+                apply_answer(
+                    &mut self.engine,
+                    &decision,
+                    w11a_declaration(all, Vec::new()),
+                )
+                .is_ok()
+            });
+        }
+        answer(&mut self.engine, &mut self.bot).is_some()
+    }
+
+    /// Answers until the stack is empty and seat 0 holds priority.
+    fn settle(&mut self) -> bool {
+        loop {
+            let state = self.engine.state();
+            let free = state.stack().is_empty() && state.resolving().is_none();
+            match self.engine.decision() {
+                Some(asked) if free && matches!(asked.kind, DecisionKind::Priority(_)) => {
+                    return true;
+                }
+                Some(_) => {}
+                None => return false,
+            }
+            if !self.step() {
+                return false;
+            }
+        }
+    }
+
+    /// Passes to `step` of the turn `turn`.
+    fn until(&mut self, turn: u32, step: Step) -> bool {
+        while self.engine.state().turn().number() < turn
+            || (self.engine.state().turn().number() == turn
+                && self.engine.state().turn().step() != step)
+        {
+            if !self.step() {
+                return false;
+            }
+        }
+        self.settle()
+    }
+
+    /// Takes `action` when it is offered, and settles.
+    fn act(&mut self, action: &PriorityAction) -> bool {
+        if self.engine.apply(Answer::Priority(action.clone())).is_err() {
+            return true;
+        }
+        self.settle()
+    }
+
+    /// What a player does by hand, and settles; a refusal changes nothing.
+    fn by_hand(&mut self, action: &ManualAction) -> bool {
+        let _ = self.engine.manual(PlayerId(0), action);
+        self.settle()
+    }
+
+    /// The first permanent `wanted` picks.
+    fn find(&self, wanted: impl Fn(&GameObject) -> bool) -> Option<ObjectId> {
+        let state = self.engine.state();
+        state
+            .zone(Zone::Battlefield)
+            .iter()
+            .copied()
+            .find(|id| state.object(*id).is_some_and(&wanted))
+    }
+
+    /// Each ability of the card that is offered, activated on a copy.
+    fn activate(&mut self) {
+        let Some(DecisionKind::Priority(options)) = self.engine.decision().map(|asked| &asked.kind)
+        else {
+            return;
+        };
+        let state = self.engine.state();
+        let ours: Vec<PriorityAction> = options
+            .abilities
+            .iter()
+            .filter(|ability| {
+                state
+                    .object(ability.object)
+                    .is_some_and(|object| object.own_card().name == self.name)
+            })
+            .map(|ability| PriorityAction::Activate(*ability))
+            .collect();
+        for action in ours {
+            for attempt in 0..3 {
+                let mut copy = Walk {
+                    name: self.name,
+                    engine: self.engine.clone(),
+                    bot: RandomBot::new(attempt, 3),
+                    check: self.check,
+                    found: BTreeMap::new(),
+                    seen: BTreeMap::new(),
+                    left: 40,
+                };
+                if copy.engine.apply(Answer::Priority(action.clone())).is_ok() {
+                    while copy.seen.is_empty() && copy.step() {}
+                }
+                if !copy.seen.is_empty() {
+                    self.found.append(&mut copy.found);
+                    break;
+                }
+            }
+        }
+    }
+
+    /// What a turn can bring, one thing after another.
+    fn busy(&mut self) -> bool {
+        let creature = |of: usize| {
+            move |object: &GameObject| {
+                object.controller() == PlayerId::from_index(of)
+                    && object.card().is_type(CardType::Creature)
+                    && object.card().name.starts_with("Plain")
+            }
+        };
+        self.activate();
+        let life = |player: usize, delta: i32| ManualAction::Life {
+            player: PlayerId::from_index(player),
+            delta,
+        };
+        for action in [
+            life(0, 2),
+            life(0, -1),
+            life(1, -1),
+            ManualAction::Draw { count: 1 },
+        ] {
+            if !self.by_hand(&action) {
+                return false;
+            }
+        }
+        for seat in [1, 0] {
+            if let Some(object) = self.find(creature(seat))
+                && !self.by_hand(&ManualAction::Move {
+                    object,
+                    to: ManualZone::Graveyard,
+                })
+            {
+                return false;
+            }
+        }
+        let hand: Vec<ObjectId> = self.engine.state().zone(Zone::Hand(PlayerId(0))).to_vec();
+        for card in hand {
+            let land = self
+                .engine
+                .state()
+                .object(card)
+                .is_some_and(|object| object.card().is_type(CardType::Land));
+            let action = if land {
+                PriorityAction::PlayLand(card)
+            } else {
+                PriorityAction::CastSpell(card)
+            };
+            if !self.act(&action) {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// What `check` finds wrong with `card`, by ability: the card in play through a busy turn and the next, then cast.
+pub fn walked(card: &Arc<CardDefinition>, check: Check) -> BTreeMap<String, String> {
+    let mut found = BTreeMap::new();
+    for cast in [false, true] {
+        let Ok(engine) = busy_table(card, cast) else {
+            continue;
+        };
+        let mut walk = Walk {
+            name: card.name.as_str(),
+            engine,
+            bot: RandomBot::new(17, 1),
+            check,
+            found: std::mem::take(&mut found),
+            seen: BTreeMap::new(),
+            left: SCRIPT_ANSWERS,
+        };
+        if cast {
+            // The first card of the hand is the one walked.
+            let hand = walk.engine.state().zone(Zone::Hand(PlayerId(0)));
+            if let Some(own) = hand.first().copied() {
+                walk.act(&if card.is_type(CardType::Land) {
+                    PriorityAction::PlayLand(own)
+                } else {
+                    PriorityAction::CastSpell(own)
+                });
+            }
+        } else {
+            let _ = walk.busy()
+                && walk.until(6, Step::BeginCombat)
+                && walk.until(6, Step::End)
+                && walk.until(7, Step::Main1)
+                && walk.until(8, Step::Main1);
+        }
+        found = walk.found;
+    }
+    found
+}

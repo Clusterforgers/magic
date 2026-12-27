@@ -4,7 +4,7 @@
 //! A mode is offered only when the spell can still be paid for with its cost on top of the rest of the total cost, and
 //! the most modes offered are those the cheapest of them pay for, so a choice the player cannot pay is never offered. The
 //! answer is checked again as a whole (`Pending::check_modes`), and the castable list judges a spell with the cheapest
-//! modes it must choose (`floor`).
+//! modes it must choose, whichever of them (`floors`).
 
 use std::borrow::Cow;
 
@@ -204,50 +204,59 @@ pub(super) fn affordable_set(ctx: &Ctx<'_>, choices: &Choices, modes: &[usize]) 
     })
 }
 
-/// `cost` with the mana the cheapest modes add that the spell must choose, which the castable list judges against the
-/// mana the player has; `None` when fewer modes than the fewest to choose can be paid for at all.
-pub(crate) fn floor<'a>(
+/// `cost` with the mana the fewest modes the spell must choose add, once for each such choice and the cheapest first: the
+/// castable list judges a spell by every one of them, for the mode of the least mana value may ask for a color the player
+/// lacks. Empty when fewer modes than the fewest to choose can be paid for at all.
+pub(crate) fn floors<'a>(
     state: &GameState,
     player: PlayerId,
     spell: ObjectId,
     cost: &'a ManaCost,
-) -> Option<Cow<'a, ManaCost>> {
+) -> Vec<Cow<'a, ManaCost>> {
+    let as_it_is = || vec![Cow::Borrowed(cost)];
     let Some((_, rules)) = spell_ability(state, spell) else {
-        return Some(Cow::Borrowed(cost));
+        return as_it_is();
     };
     let Some(costs) = ModeCosts::of(Some(&rules)) else {
-        return Some(Cow::Borrowed(cost));
+        return as_it_is();
     };
     let Some(modal) = modal_of(&rules) else {
-        return Some(Cow::Borrowed(cost));
+        return as_it_is();
     };
     let Some(options) = mode_options(state, spell, player, &modal, true, None) else {
-        return Some(Cow::Borrowed(cost));
+        return as_it_is();
     };
-    let mut cheapest: Vec<usize> = options
+    let payable = options
         .modes
         .iter()
         .map(|mode| mode.index)
-        .filter(|index| costs.payable(*index))
-        .collect();
-    cheapest.sort_by_key(|index| {
-        let paid = costs.charged(&[*index]);
-        (
-            paid.first().map_or(0, |paid| paid.mana.mana_value()),
-            *index,
-        )
-    });
-    if cheapest.len() < usize::try_from(options.min).unwrap_or(usize::MAX) {
-        return None;
+        .filter(|index| costs.payable(*index));
+    // Every choice of the fewest modes, built one mode at a time in the order of the card.
+    let fewest = usize::try_from(options.min).unwrap_or(usize::MAX);
+    let mut choices: Vec<Vec<usize>> = vec![Vec::new()];
+    for index in payable {
+        let longer: Vec<Vec<usize>> = choices
+            .iter()
+            .filter(|chosen| chosen.len() < fewest)
+            .map(|chosen| chosen.iter().copied().chain([index]).collect())
+            .collect();
+        choices.extend(longer);
     }
-    cheapest.truncate(usize::try_from(options.min).unwrap_or(usize::MAX));
-    let paid = costs.charged(&cheapest);
-    if paid.is_empty() {
-        return Some(Cow::Borrowed(cost));
+    choices.retain(|chosen| chosen.len() == fewest);
+    let mut found: Vec<Cow<'a, ManaCost>> = Vec::new();
+    for chosen in &choices {
+        let paid = costs.charged(chosen);
+        let total = if paid.is_empty() {
+            Cow::Borrowed(cost)
+        } else {
+            let added = paid.iter().flat_map(|paid| paid.mana.symbols());
+            let symbols = cost.symbols().iter().chain(added).copied();
+            Cow::Owned(ManaCost::from_symbols(symbols))
+        };
+        if !found.contains(&total) {
+            found.push(total);
+        }
     }
-    let symbols = cost.symbols().iter().copied().chain(
-        paid.iter()
-            .flat_map(|paid| paid.mana.symbols().iter().copied()),
-    );
-    Some(Cow::Owned(ManaCost::from_symbols(symbols)))
+    found.sort_by_key(|total| total.mana_value());
+    found
 }

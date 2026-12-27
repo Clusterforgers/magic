@@ -11,6 +11,13 @@ mtg-testkit::fuzz !determinism_replay::
 mtg-testkit::fuzz !checkpoint::
 mtg-testkit::fuzz_mz
 
+# Every card and draft on made boards (docs/testing.md, Card walks); the checks of the walks themselves always run.
+mtg-testkit::walks
+mtg-testkit::walks !leaves::an_ability_knows
+mtg-testkit::walks !offered::the_announcement_by_hand
+mtg-testkit::walks !offered::the_offer_tries
+mtg-testkit::walks !doubled::every_token
+
 mtg-testkit::game house_commander::
 mtg-testkit::game house_rules::
 mtg-testkit::game house_table::

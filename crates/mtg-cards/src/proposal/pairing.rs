@@ -2468,6 +2468,7 @@ mod shared_tests {
     const TOP: &str = r#"{"Rule":{"rule":{"LookAtTopAnyTime":"You"}}}"#;
     const FACE_DOWN: &str = r#"{"Rule":{"rule":{"LookAtFaceDown":{"what":[{"Type":"Creature"},{"Not":{"ControlledBy":"You"}}]}}}}"#;
     const EMINENCE: &str = "Eminence — Whenever you cast another Vampire spell, if ~ is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.";
+    const HERE: &str = r#","if":{"Compare":{"left":{"Count":["This"]},"op":"Ge","right":1}}"#;
     const LENS: &str = "You may look at the top card of your library and at face-down creatures you don't control any time.";
 
     fn ability(json: &str) -> Ability {
@@ -2479,7 +2480,8 @@ mod shared_tests {
     }
 
     #[rstest]
-    #[case::eminence(vampire(""), vampire(r#","from":"Command""#), Some(EMINENCE))]
+    #[case::eminence(vampire(HERE), vampire(r#","from":"Command""#), Some(EMINENCE))]
+    #[case::eminence_that_asks_nothing(vampire(""), vampire(r#","from":"Command""#), None)]
     #[case::two_looks(TOP.to_owned(), FACE_DOWN.to_owned(), Some(LENS))]
     #[case::the_same_ability_twice(vampire(""), vampire(""), None)]
     #[case::nothing_in_common(TOP.to_owned(), vampire(""), None)]

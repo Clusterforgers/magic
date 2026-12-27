@@ -228,8 +228,39 @@ fn written_form(text: &str) -> String {
     // The card's names are `~` and "enters" has its one wording before the wordings are normalized: "this Equipment"
     // in a printed text is the "~" of a written one, and no step reads it as another object.
     symbols_sorted(without_period(&canonical(&super::w16_wordings::normal(
-        &super::e16c_attacks::normal(&super::w15_wordings::normal(&canonical(text))),
+        &super::e16c_attacks::normal(&super::w15_wordings::normal(&canonical(&then_of_choice(
+            text,
+        )))),
     ))))
+}
+
+/// The form [`same_written_text`] compares, kept as it keeps it.
+pub(super) fn written_key(text: &str) -> std::rc::Rc<str> {
+    forms::form(&forms::WRITTEN, written_form, text)
+}
+
+/// The text with each ", then" of a sentence that says "may" marked, so that no form takes the step for a sentence of its
+/// own: "you may draw a card, then discard a card" does both or neither, and after "you may draw a card." the player
+/// discards either way.
+fn then_of_choice(text: &str) -> String {
+    const THEN: &str = ", then ";
+    if !text.contains(THEN) || !text.contains(" may ") {
+        return text.to_owned();
+    }
+    let mut out = String::with_capacity(text.len() + 4);
+    let mut rest = text;
+    while let Some((before, after)) = rest.cut_once(THEN) {
+        out.push_str(before);
+        let sentence = out.rsplit(['.', ':', '\n', '•']).next();
+        out.push_str(if sentence.is_some_and(|said| said.contains(" may ")) {
+            ", then\u{2} "
+        } else {
+            THEN
+        });
+        rest = after;
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The text with the symbols of each run of adjacent mana symbols in one fixed order: a cost has no order, and the

@@ -321,6 +321,11 @@ impl Scope<'_> {
             }
             return Ok(false);
         }
+        // "Enchanted creature" of an Aura or Equipment that has left is what it was attached to (CR 113.7a, 608.2h).
+        let of_source = matches!(attached.0.as_slice(), [Pred::This]);
+        if of_source && self.snapshot_of(self.source).is_some() {
+            return Ok(self.host().is_some_and(|named| named.id == host.id()));
+        }
         for id in self.state.attachments_of(host.id()) {
             let Some(reference) = self.state.object(id).map(GameObject::reference) else {
                 continue;

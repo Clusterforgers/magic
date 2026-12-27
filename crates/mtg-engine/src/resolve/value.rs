@@ -1247,13 +1247,20 @@ impl<'a> Scope<'a> {
         Ok(total)
     }
 
-    /// How many permanents the source devoured as it entered (CR 702.82); zero once it is a new object.
+    /// How many permanents the source devoured as it entered (CR 702.82), also once it has left (CR 608.2h).
     fn w7e_devoured(&self) -> i64 {
-        self.state
+        let live = self
+            .state
             .object(self.source.id)
             .filter(|held| held.counter() == self.source.counter)
-            .and_then(GameObject::permanent)
-            .map_or(0, |permanent| i64::from(permanent.devoured()))
+            .and_then(GameObject::permanent);
+        if let Some(permanent) = live {
+            return i64::from(permanent.devoured());
+        }
+        let kept = self.state.r5522.r6500_devoured.iter();
+        kept.filter(|(held, _)| *held == self.source)
+            .map(|(_, shots)| i64::try_from(shots.len()).unwrap_or(i64::MAX))
+            .sum()
     }
 
     /// The number the objects `of` names station with (CR 702.184a): each one's power, or its toughness while a rule says
@@ -1772,7 +1779,9 @@ impl<'a> Scope<'a> {
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
             .and_then(|object| object.permanent.as_ref())
-            .map_or_default(|permanent| permanent.r6702_crafted.clone())
+            .map(|permanent| permanent.r6702_crafted.clone())
+            .or_else(|| self.came_by().map(|kept| kept.crafted.clone()))
+            .unwrap_or_default()
             .into_iter()
             .filter(|card| {
                 self.state.object(card.id).is_some_and(|object| {
@@ -1910,11 +1919,7 @@ impl<'a> Scope<'a> {
             Ref::Dealer => self.dealer(),
             Ref::Against => self.against(),
             Ref::Attached => self.host().map(Target::Object).into_iter().collect(),
-            Ref::AttachedPlayer => state
-                .player_host_of(self.source.id)
-                .map(Target::Player)
-                .into_iter()
-                .collect(),
+            Ref::AttachedPlayer => self.host_player().map(Target::Player).into_iter().collect(),
             Ref::Granter => self
                 .granter_player
                 .map(Target::Player)
@@ -2244,6 +2249,22 @@ impl<'a> Scope<'a> {
         });
         // A host that left with it is read as it last existed.
         (there || self.snapshot_of(host).is_some()).then_some(host)
+    }
+
+    /// The player the source is attached to: now, or, once the source has left, as its last known information names them
+    /// while they are in the game (CR 113.7a, 608.2h).
+    pub(crate) fn host_player(&self) -> Option<PlayerId> {
+        let state = self.state;
+        if let Some(player) = state.player_host_of(self.source.id) {
+            return Some(player);
+        }
+        let gone = state
+            .object(self.source.id)
+            .is_none_or(|object| object.counter() != self.source.counter);
+        (self.snapshots.iter())
+            .filter(|shot| gone && shot.reference() == self.source)
+            .find_map(|shot| shot.host_player)
+            .filter(|player| state.is_alive(*player))
     }
 
     /// The permanent whose static ability gave the running ability, while it is on the battlefield, or the spell that gave
@@ -4858,7 +4879,14 @@ impl<'a> Scope<'a> {
         self.state
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
-            .map_or(&[], GameObject::paid_costs)
+            .map(GameObject::paid_costs)
+            .or_else(|| self.snapshot_of(self.source).map(|shot| &shot.paid[..]))
+            .unwrap_or_default()
+    }
+
+    /// What the source kept of its cast or its craft as it left (CR 608.2h).
+    fn came_by(&self) -> Option<&'a crate::snapshot::CameBy> {
+        self.snapshot_of(self.source)?.came_by.as_deref()
     }
 
     /// The player the source chose as it entered, while they are still in the game.
@@ -4938,7 +4966,10 @@ impl<'a> Scope<'a> {
         self.state
             .object(self.source.id)
             .filter(|source| source.counter() == self.source.counter)
-            .is_some_and(GameObject::cast_off_sorcery_timing)
+            .map_or_else(
+                || self.came_by().is_some_and(|kept| kept.off_sorcery_timing),
+                GameObject::cast_off_sorcery_timing,
+            )
     }
 
     /// Whether `inner` held as the spell the source is, or the permanent it became, was cast, while it is still the object
@@ -4947,7 +4978,10 @@ impl<'a> Scope<'a> {
         self.state
             .object(self.source.id)
             .filter(|source| source.counter() == self.source.counter)
-            .is_some_and(|source| source.held_as_cast(inner))
+            .map_or_else(
+                || self.came_by().is_some_and(|kept| kept.held.contains(inner)),
+                |source| source.held_as_cast(inner),
+            )
     }
 
     /// What `inner` counted as the spell the source is, or the permanent it became, was cast; `None` for a copy that was
@@ -4956,7 +4990,16 @@ impl<'a> Scope<'a> {
         self.state
             .object(self.source.id)
             .filter(|source| source.counter() == self.source.counter)
-            .and_then(|source| source.counted_as_cast(inner))
+            .map_or_else(
+                || {
+                    let counted = self.came_by()?.counted.iter();
+                    counted
+                        .filter(|(amount, _)| amount == inner)
+                        .map(|(_, number)| *number)
+                        .next()
+                },
+                |source| source.counted_as_cast(inner),
+            )
     }
 
     /// Whether an ability of the source's own card is resolving: the source is cast by it ("you may cast it. It costs {4}

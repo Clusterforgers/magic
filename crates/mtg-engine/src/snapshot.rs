@@ -5,7 +5,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::ZoneKind;
-use mtg_cards::value::{CastWay, CounterKind};
+use mtg_cards::value::{Amount, CastWay, Condition, CounterKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 use serde::{Deserialize, Serialize};
@@ -24,6 +24,20 @@ pub struct CastRecord {
     pub from: ZoneKind,
     /// Who cast it.
     pub by: PlayerId,
+}
+
+/// What a permanent keeps of how it came to be: facts of the cast or the craft its abilities read after it has left
+/// (CR 608.2h).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct CameBy {
+    /// The conditions that held as it was cast (`Condition::AsCast`).
+    pub held: Vec<Condition>,
+    /// The amounts counted as it was cast (`Amount::CountedAsCast`), each with its number.
+    pub counted: Vec<(Amount, i64)>,
+    /// Whether it was cast at a time its caster couldn't have cast a sorcery.
+    pub off_sorcery_timing: bool,
+    /// The cards exiled to craft it (CR 702.167c).
+    pub crafted: Vec<ObjectRef>,
 }
 
 /// An object as it was at one moment; the engine keeps one in the places listed in `docs/cards-dsl.md` only.
@@ -127,6 +141,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub host: Option<ObjectRef>,
+    /// The player it was attached to: what "enchanted player" names once the Aura has left (CR 113.7a, 608.2h).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub host_player: Option<PlayerId>,
     /// Whether it was suspected (CR 701.60): "if the sacrificed creature was suspected" reads it after it has left.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(skip))]
@@ -162,6 +180,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub mana_value: Option<u32>,
+    /// What it kept of its cast or its craft; absent when there was nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub came_by: Option<Box<CameBy>>,
 }
 
 impl Snapshot {
@@ -232,6 +254,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
                     .and_then(crate::object::PermanentState::attached_to)
             })
             .flatten(),
+        host_player: state.player_host_of(id),
         tapped: object
             .permanent()
             .is_some_and(crate::object::PermanentState::tapped),
@@ -252,6 +275,26 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             .cloned(),
         shown: shown(object),
         mana_value: Some(object.mana_value()),
+        came_by: came_by(object),
+    })
+}
+
+/// What the object keeps of its cast or its craft, when there is anything.
+fn came_by(object: &crate::object::GameObject) -> Option<Box<CameBy>> {
+    let crafted = object
+        .permanent()
+        .map_or(&[][..], |permanent| &permanent.r6702_crafted);
+    let nothing = object.held_as_cast.is_empty()
+        && object.counted_as_cast.is_empty()
+        && !object.off_sorcery_timing
+        && crafted.is_empty();
+    (!nothing).then(|| {
+        Box::new(CameBy {
+            held: object.held_as_cast.clone(),
+            counted: object.counted_as_cast.clone(),
+            off_sorcery_timing: object.off_sorcery_timing,
+            crafted: crafted.to_vec(),
+        })
     })
 }
 

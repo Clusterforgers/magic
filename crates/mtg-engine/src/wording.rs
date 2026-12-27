@@ -9,7 +9,7 @@ use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind,
 };
 use mtg_cards::trigger::{Step, TriggerPattern};
-use mtg_cards::value::{Amount, CastWay, Cmp, Condition, DayNight, StatKind};
+use mtg_cards::value::{Amount, CastWay, Cmp, Condition, CounterKind, DayNight, StatKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
@@ -1843,9 +1843,18 @@ fn pairing(effects: &[Effect]) -> Option<&'static str> {
     }
 }
 
+/// The question of a "you may": every step in words, else what its first step takes or gives.
+pub(crate) fn may(effects: &[Effect]) -> String {
+    let whole = may_whole(effects);
+    if whole.is_empty() {
+        return step(effects).unwrap_or_default();
+    }
+    whole
+}
+
 /// The question of a "may": what the effects do as a card says it ("Draw a card?", "Draw a card and gain 3 life?").
 /// It is empty when an effect has no phrase yet, and the prompt then asks in general words.
-pub(crate) fn may(effects: &[Effect]) -> String {
+pub(crate) fn may_whole(effects: &[Effect]) -> String {
     if let Some(question) = pairing(effects) {
         return question.to_owned();
     }
@@ -1895,6 +1904,136 @@ pub(crate) fn may(effects: &[Effect]) -> String {
         first.make_ascii_uppercase();
     }
     format!("{text}?")
+}
+
+/// "a loyalty counter" or "3 +1/+1 counters".
+fn some_counters(kind: &CounterKind, count: i32) -> String {
+    let noun = format!("{} counter", kind.name());
+    if count == 1 {
+        one(&noun)
+    } else {
+        format!("{count} {noun}s")
+    }
+}
+
+/// The question of a "you may" whose first step says what is taken or given, whatever follows from it: "Put a land card from
+/// your hand onto the battlefield?", "Sacrifice a creature?", "Tap or untap the target?"
+fn step(effects: &[Effect]) -> Option<String> {
+    chosen_step(effects).or_else(|| first_step(effects))
+}
+
+/// [`step`] for a card or permanent chosen first, then moved or given counters.
+fn chosen_step(effects: &[Effect]) -> Option<String> {
+    Some(match effects {
+        [
+            Effect::Choose {
+                who: Ref::You,
+                from: Ref::Each(from),
+                bind,
+                ..
+            },
+            Effect::Move {
+                what: Ref::Bound(moved),
+                to: Destination::Battlefield { tapped, .. },
+                ..
+            },
+            rest @ ..,
+        ] if moved == bind && from.0.contains(&Pred::In(ZoneKind::Hand)) => {
+            let (kind, _) = card_phrase(from);
+            let attacks = matches!(rest, [Effect::JoinAttack { .. }, ..]);
+            let how = match (tapped, attacks) {
+                (true, true) => " tapped and attacking",
+                (true, false) => " tapped",
+                (false, _) => "",
+            };
+            format!(
+                "Put {} from your hand onto the battlefield{how}?",
+                one(&kind)
+            )
+        }
+        [
+            Effect::Choose {
+                who: Ref::You,
+                from: Ref::Each(from),
+                bind,
+                ..
+            },
+            Effect::PutCounters {
+                on: Ref::Bound(on),
+                counter,
+                count: Amount::Fixed(count),
+            },
+        ] if on == bind => {
+            format!(
+                "Put {} on {}?",
+                some_counters(counter, *count),
+                subject(from)
+            )
+        }
+        _ => return None,
+    })
+}
+
+/// [`step`] for a step that names what it is done to.
+fn first_step(effects: &[Effect]) -> Option<String> {
+    Some(match effects {
+        [
+            Effect::Move {
+                what: Ref::Target(_),
+                to: Destination::Hand,
+                ..
+            },
+        ] => "Return the target to its owner's hand?".to_owned(),
+        [
+            Effect::Move {
+                what: Ref::Triggering,
+                to:
+                    Destination::Library {
+                        place: Place::Below(above),
+                        ..
+                    },
+                ..
+            },
+        ] => format!(
+            "Put it into its owner's library under the top {}?",
+            cards(i32::try_from(*above).unwrap_or(i32::MAX))
+        ),
+        [
+            Effect::TapOrUntap {
+                what: Ref::Target(_),
+            },
+        ] => "Tap or untap the target?".to_owned(),
+        [
+            Effect::RemoveCounters {
+                from: Ref::This,
+                counter: Some(counter),
+                count: Amount::Fixed(count),
+                ..
+            },
+            ..,
+        ] => format!(
+            "Remove {} from this permanent?",
+            some_counters(counter, *count)
+        ),
+        [
+            Effect::MoveCounters {
+                from: Ref::This,
+                to: Ref::Triggering,
+                ..
+            },
+        ] => "Move a counter from this permanent onto the other one?".to_owned(),
+        [Effect::PutSticker { on, .. }] => format!("Put a sticker on {}?", subject(on)),
+        [
+            Effect::Sacrifice {
+                who: Ref::You,
+                filter,
+                count: Amount::Fixed(1),
+                ..
+            },
+            ..,
+        ] => format!("Sacrifice {}?", subject(filter)),
+        _ => return None,
+    })
 }
 
 /// The question of a payment an effect offers, as a card says it, from the parts of its cost: "Pay {2}?", "Pay {1}, discard
@@ -2721,6 +2860,50 @@ mod tests {
     #[case::an_amount_that_is_not_a_number("[{\"Draw\":{\"count\":\"X\"}}]", "")]
     #[case::one_effect_without_words("[{\"Draw\":{}},{\"Untap\":{\"what\":\"This\"}}]", "")]
     #[case::no_effect("[]", "")]
+    #[case::a_land_from_the_hand(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Type":"Land"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{}}}}]"#,
+        "Put a land card from your hand onto the battlefield?"
+    )]
+    #[case::into_the_attack(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Type":"Creature"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{"tapped":true}},"as":"m"}},{"JoinAttack":{"what":{"Bound":"m"}}}]"#,
+        "Put a creature card from your hand onto the battlefield tapped and attacking?"
+    )]
+    #[case::another_card_is_moved(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"as":"c"}},{"Move":{"what":{"Bound":"d"},"to":{"Battlefield":{}}}}]"#,
+        ""
+    )]
+    #[case::a_counter_on_a_chosen_one(
+        r#"[{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"c"}},{"PutCounters":{"on":{"Bound":"c"},"counter":"loyalty"}}]"#,
+        "Put a loyalty counter on a creature you control?"
+    )]
+    #[case::back_to_the_hand(
+        r#"[{"Move":{"what":{"Target":0},"to":"Hand"}}]"#,
+        "Return the target to its owner's hand?"
+    )]
+    #[case::third_from_the_top(
+        r#"[{"Move":{"what":"Triggering","to":{"Library":{"place":{"Below":2}}}}}]"#,
+        "Put it into its owner's library under the top 2 cards?"
+    )]
+    #[case::tap_or_untap(
+        r#"[{"TapOrUntap":{"what":{"Target":0}}}]"#,
+        "Tap or untap the target?"
+    )]
+    #[case::a_counter_removed(
+        r#"[{"RemoveCounters":{"from":"This","counter":{"Other":"menace"}}},{"Draw":{}}]"#,
+        "Remove a menace counter from this permanent?"
+    )]
+    #[case::a_counter_moved(
+        r#"[{"MoveCounters":{"from":"This","to":"Triggering"}}]"#,
+        "Move a counter from this permanent onto the other one?"
+    )]
+    #[case::a_sticker(
+        r#"[{"PutSticker":{"on":[{"Not":{"Type":"Land"}},{"OwnedBy":"You"}]}}]"#,
+        "Put a sticker on a nonland permanent you own?"
+    )]
+    #[case::a_sacrifice_first(
+        r#"[{"Sacrifice":{"filter":[{"Type":"Creature"}],"as":"s"}},{"BecomeMonarch":{}}]"#,
+        "Sacrifice a creature?"
+    )]
     #[case::pairing_with_the_creature_that_entered(
         r#"[{"Pair":{"what":"This","with":"Triggering"}}]"#,
         "Pair this creature with the creature that entered?"
