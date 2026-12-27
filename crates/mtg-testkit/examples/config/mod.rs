@@ -6,7 +6,7 @@
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine};
-use mtg_testkit::brain::knobs::{Knobs, names_rule, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, PACKS, names_rule, with_knobs};
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 
@@ -77,7 +77,7 @@ pub fn named(name: &str) -> Option<Config> {
             "only" => knobs.only = value,
             "pack" => {
                 assert!(
-                    (1.0..=4.0).contains(&value),
+                    (1.0..=PACKS).contains(&value),
                     "no pack has the number {value}"
                 );
                 knobs.pack = value;
