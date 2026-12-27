@@ -1,0 +1,12 @@
+=== Aerid Konstrari 1: the Heartwood is a red and green artifact that makes either mana
+players 2
+bf 0 Mountain; Forest*3
+hand 0 Aerid Konstrari
+do
+cast Aerid Konstrari
+settle
+is Heartwood Red
+is Heartwood Green
+is Heartwood Artifact
+mana Heartwood for R
+pool 0 R

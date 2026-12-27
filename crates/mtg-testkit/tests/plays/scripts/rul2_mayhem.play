@@ -1,0 +1,38 @@
+=== Chameleon, Master of Disguise 1: discarded in the turn of another it cannot be cast there
+players 2
+at 2 1 Main1
+bf 0 Island*3; Zombie Infestation
+hand 0 Chameleon, Master of Disguise; Shock
+do
+pass
+act Zombie Infestation
+settle
+refuse cast gy:Chameleon, Master of Disguise
+=== Chameleon, Master of Disguise 1: discarded in the own turn it is cast for its mayhem cost
+players 2
+bf 0 Island*3; Zombie Infestation
+hand 0 Chameleon, Master of Disguise; Shock
+do
+act Zombie Infestation
+settle
+cast gy:Chameleon, Master of Disguise
+settle
+cards -
+settle
+count 0 Chameleon, Master of Disguise 1
+taps 0 3
+=== Chameleon, Master of Disguise 2: a tax is paid on top of the mayhem cost
+players 2
+bf 0 Island*3; Zombie Infestation
+bf 1 Thalia, Heretic Cathar; Thorn of Amethyst; Sphere of Resistance
+hand 0 Chameleon, Master of Disguise; Shock
+do
+act Zombie Infestation
+settle
+refuse cast gy:Chameleon, Master of Disguise
+=== Chameleon, Master of Disguise 1: not discarded this turn it stays in the graveyard
+players 2
+bf 0 Island*3
+gy 0 Chameleon, Master of Disguise
+do
+refuse cast gy:Chameleon, Master of Disguise

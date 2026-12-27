@@ -1,0 +1,40 @@
+=== Werefox Bodyguard 1: sacrificed with its trigger on the stack it exiles nothing
+players 2
+bf 0 Plains*5
+bf 1 Hill Giant
+hand 0 Werefox Bodyguard
+do
+cast Werefox Bodyguard
+settle
+target Hill Giant
+act Werefox Bodyguard
+settle
+count 1 Hill Giant 1
+life 0 22
+=== Werefox Bodyguard 1: sacrificed later the creature comes back
+players 2
+bf 0 Plains*5
+bf 1 Hill Giant
+hand 0 Werefox Bodyguard
+do
+cast Werefox Bodyguard
+settle
+target Hill Giant
+settle
+zone exile Hill Giant
+act Werefox Bodyguard
+settle
+count 1 Hill Giant 1
+=== Consuming Corruption 1: the Swamps are counted once, as it resolves
+players 2
+bf 0 Swamp*4
+bf 1 Mountain*3; Craw Wurm; Vedalken Orrery
+hand 0 Consuming Corruption
+hand 1 Stone Rain
+do
+cast Consuming Corruption > Craw Wurm
+pass
+cast Stone Rain > Swamp~1
+settle
+damaged Craw Wurm 3
+life 0 23

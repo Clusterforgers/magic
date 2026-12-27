@@ -33,7 +33,7 @@ pub(crate) fn preview_forecast(
         Err(EngineError::Illegal(illegal)) => return Err(PreviewError::Illegal(illegal)),
         Err(other) => return Err(PreviewError::Engine(other)),
     };
-    let mut scratch = state.clone();
+    let mut scratch = state.twin();
     let events =
         settle(&mut scratch, &events, &mut Picks::default()).map_err(PreviewError::Engine)?;
     for event in &events {

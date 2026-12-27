@@ -1,0 +1,388 @@
+=== Goblin Electromancer 1, 2: a tax first, only generic mana less
+players 2
+bf 0 Goblin Electromancer; Mountain; Island
+bf 1 Thalia, Guardian of Thraben
+hand 0 Lightning Bolt; Divination
+do
+cast Lightning Bolt > p1
+settle
+taps 0 1
+life 1 17
+cannot Divination
+=== Goblin Electromancer 1: the mana value stays
+players 2
+bf 0 Goblin Electromancer; Island*2
+hand 0 Divination
+do
+cast Divination
+taps 0 2
+mv stack:Divination 3
+=== Aggravated Assault 1, 2: twice in a turn, two more combats
+players 2
+bf 0 Aggravated Assault; Mountain*10; Hill Giant
+do
+until Att
+attack Hill Giant>1
+until Main2
+tapped Hill Giant
+act Aggravated Assault
+settle
+untapped Hill Giant
+act Aggravated Assault
+settle
+until Att
+attack Hill Giant>1
+until Main2
+tapped Hill Giant
+until 2.Upkeep
+=== Chasm Skulker 1: a trigger each card drawn
+players 2
+bf 0 Chasm Skulker; Island*3
+hand 0 Divination
+lib 0 Forest*4
+do
+cast Divination
+resolve
+stack 2
+settle
+on Chasm Skulker +1/+1 2
+=== Chasm Skulker 2: the counters it had before the -1/-1 counters
+players 2
+bf 0 Chasm Skulker !p2; Swamp*2
+hand 0 Skinrender
+bf 0 Swamp*2
+do
+cast Skinrender
+settle
+target Chasm Skulker
+settle
+count 0 Squid 2
+=== Fact or Fiction 1: a pile may be empty
+players 2
+bf 0 Island*4
+hand 0 Fact or Fiction
+lib 0 Forest*5
+do
+cast Fact or Fiction
+settle
+cards -
+settle
+y
+settle
+size hand 0 0
+size gy 0 6
+=== Dualcaster Mage 1, 2: a spell without targets of another, no cast trigger
+players 2
+bf 0 Mountain*3; Young Pyromancer
+bf 1 Island*3
+hand 0 Dualcaster Mage
+hand 1 Divination
+lib 0 Forest*4
+at 6 1 Main1
+do
+cast Divination
+pass
+cast Dualcaster Mage
+resolve
+settle
+target stack:Divination
+settle
+size hand 0 2
+size hand 1 2
+count 0 Elemental 0
+=== Dualcaster Mage 3: the same targets unless changed
+players 2
+bf 0 Mountain*4
+hand 0 Dualcaster Mage; Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Dualcaster Mage
+resolve
+target stack:Lightning Bolt
+resolve
+n
+settle
+life 1 14
+=== Dualcaster Mage 4: the kicker paid for the original counts for the copy
+players 2
+bf 0 Mountain*9
+bf 1 Craw Wurm; Serra Angel
+hand 0 Dualcaster Mage; Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+cast Dualcaster Mage
+resolve
+target stack:Burst Lightning
+resolve
+n
+settle
+life 1 12
+=== Dualcaster Mage 6: the same X
+players 2
+bf 0 Mountain*8
+hand 0 Dualcaster Mage; Blaze
+do
+cast Blaze
+num 4
+target p1
+cast Dualcaster Mage
+resolve
+target stack:Blaze
+resolve
+n
+settle
+life 1 12
+=== Dualcaster Mage 7: you is the controller of the copy
+players 2
+bf 0 Mountain*3
+bf 1 Swamp*2
+hand 0 Dualcaster Mage
+hand 1 Sign in Blood; Forest
+lib 0 Forest*4
+lib 1 Forest*4
+at 6 1 Main1
+do
+cast Sign in Blood > p1
+pass
+cast Dualcaster Mage
+resolve
+target stack:Sign in Blood
+resolve
+y
+target p0
+settle
+life 0 18
+life 1 18
+=== Dualcaster Mage 7: the opponent of the copy's controller
+players 2
+bf 0 Mountain*3
+bf 1 Swamp*5; Swamp*2
+hand 0 Dualcaster Mage
+hand 1 Exsanguinate
+at 6 1 Main1
+do
+cast Exsanguinate
+num 3
+pass
+cast Dualcaster Mage
+resolve
+target stack:Exsanguinate
+settle
+life 1 20
+life 0 20
+=== Chain Reaction 1: the creatures as it resolves
+players 2
+bf 0 Mountain*4; Memnite; Memnite; Memnite; Ashnod's Altar
+bf 1 Craw Wurm
+hand 0 Chain Reaction
+do
+cast Chain Reaction
+act Ashnod's Altar
+cards Memnite
+settle
+damaged Craw Wurm 3
+=== Springheart Nantuko 4: unattached it stays and may attack
+players 2
+bf 0 Grizzly Bears; Forest*2; Ashnod's Altar
+hand 0 Springheart Nantuko
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+isnt Springheart Nantuko Creature
+until 3.Main1
+act Ashnod's Altar
+settle
+is Springheart Nantuko Creature
+until Att
+attack Springheart Nantuko>1
+=== Howling Mine 1, 3: a draw of its own after the first
+players 2
+bf 0 Howling Mine
+lib 0 Forest*5
+at 6 1 End
+do
+until 7.Draw
+size hand 0 1
+stack 1
+resolve
+size hand 0 2
+=== Howling Mine 2: untapped as it left it still gives the card
+players 2
+bf 0 Howling Mine; Krark-Clan Ironworks
+lib 0 Forest*5
+at 6 1 End
+do
+until 7.Draw
+act Krark-Clan Ironworks
+cards Howling Mine
+settle
+size hand 0 2
+=== Sphere of Safety 1: one that must attack may stay home
+players 2
+bf 0 Juggernaut; Mountain*4
+bf 1 Sphere of Safety
+do
+until Att
+attack -
+life 1 20
+=== Narset's Reversal 2: the copy is not cast, the spell goes back
+players 2
+bf 0 Island*2; Young Pyromancer
+bf 1 Mountain
+hand 0 Narset's Reversal
+hand 1 Lightning Bolt
+at 6 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Narset's Reversal > stack:Lightning Bolt
+settle
+target p1
+settle
+life 1 17
+life 0 20
+count 0 Elemental 1
+size hand 1 1
+=== Narset's Reversal 4: the copy has the same modes
+players 2
+bf 0 Island*2
+bf 1 Swamp*2; Forest; Craw Wurm
+hand 0 Narset's Reversal
+hand 1 Golgari Charm
+at 6 1 Main1
+do
+cast Golgari Charm
+mode 0
+pass
+cast Narset's Reversal > stack:Golgari Charm
+settle
+pt Craw Wurm 5/3
+size hand 1 1
+=== Narset's Reversal 5: the copy has the same X
+players 2
+bf 0 Island*2
+bf 1 Mountain*6
+hand 0 Narset's Reversal
+hand 1 Blaze
+at 6 1 Main1
+do
+cast Blaze
+num 5
+target p0
+pass
+cast Narset's Reversal > stack:Blaze
+settle
+target p1
+settle
+life 1 15
+life 0 20
+=== Narset's Reversal 6: the division stays, the targets may change
+players 2
+bf 0 Island*2; Grizzly Bears; Hill Giant
+bf 1 Mountain*3; Craw Wurm; Serra Angel
+hand 0 Narset's Reversal
+hand 1 Arc Lightning
+at 6 1 Main1
+do
+cast Arc Lightning
+target Grizzly Bears; Hill Giant
+divide Grizzly Bears=2; Hill Giant=1
+pass
+cast Narset's Reversal > stack:Arc Lightning
+settle
+y
+target Craw Wurm; Serra Angel
+settle
+damaged Craw Wurm 2
+damaged Serra Angel 1
+=== Narset's Reversal 7: the kicker paid counts for the copy
+players 2
+bf 0 Island*2
+bf 1 Mountain*5
+hand 0 Narset's Reversal
+hand 1 Burst Lightning
+at 6 1 Main1
+do
+cast Burst Lightning
+costs 0
+target p0
+pass
+cast Narset's Reversal > stack:Burst Lightning
+settle
+target p1
+settle
+life 1 16
+life 0 20
+=== Narset's Reversal 9: a spell that cannot be countered goes back too
+players 2
+bf 0 Island*2; Hill Giant
+bf 1 Mountain; Forest; Grizzly Bears
+hand 0 Narset's Reversal
+hand 1 Combust
+bf 1 Mountain
+at 6 1 Main1
+do
+cannot Combust
+=== Narset's Reversal 10: a copy sent back is gone
+players 2
+bf 0 Island*4; Mountain
+hand 0 Narset's Reversal*2; Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Narset's Reversal > stack:Lightning Bolt
+resolve
+n
+cast Narset's Reversal > stack:Lightning Bolt
+settle
+target -
+settle
+life 1 17
+size hand 0 1
+=== Opal Palace 1: the first cast gives one counter
+players 2
+commander
+cmd 0 Thalia, Guardian of Thraben
+bf 0 Opal Palace; Plains*2
+do
+mana Opal Palace#1
+cast Thalia, Guardian of Thraben
+settle
+on Thalia, Guardian of Thraben +1/+1 1
+=== Opal Palace 2: the colours of both commanders
+players 2
+commander
+cmd 0 Tymna the Weaver; Kraum, Ludevic's Opus
+bf 0 Opal Palace; Plains
+do
+mana Opal Palace for R
+pool 0 R
+=== Opal Palace 3: two mana of it give two counters for each cast
+players 2
+commander
+cmd 0 Thalia, Guardian of Thraben
+bf 0 Opal Palace; Plains; Mana Reflection
+do
+mana Opal Palace#1
+pool 0 WWW
+cast Thalia, Guardian of Thraben
+settle
+on Thalia, Guardian of Thraben +1/+1 2
+=== Opal Palace 4: without a commander no mana
+players 2
+bf 0 Opal Palace; Plains
+do
+refuse mana Opal Palace#1
+pool 0 -
+=== Opal Palace 5: a commander without colours, no mana
+players 2
+commander
+cmd 0 Kozilek, Butcher of Truth
+bf 0 Opal Palace; Plains
+do
+refuse mana Opal Palace#1
+pool 0 -

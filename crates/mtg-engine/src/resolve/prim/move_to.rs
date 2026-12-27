@@ -42,7 +42,8 @@ fn movers<'a>(
             && cx.scope.cause.is_some()
             && cx.scope.cls2_found_again(named).is_some();
         // A spell that moves itself as it resolves ("shuffle ~ into its owner's library") and the spell a cast trigger names
-        // ("return that spell to its owner's hand") leave the stack; a copy of a spell is no card and stays.
+        // ("return that spell to its owner's hand") leave the stack; a copy of a spell another effect moves goes too and
+        // ceases to exist there (CR 707.10a), one that moves itself does so as it resolves.
         let spell_by_name = stack_ok
             && match what {
                 Ref::This => named.id == cx.resolving.object(),
@@ -53,7 +54,10 @@ fn movers<'a>(
             (object.counter() == named.counter || followed)
                 && object.kind() != ObjectKind::Ability
                 && match object.zone() {
-                    Zone::Stack => spell_by_name && object.kind() == ObjectKind::Card,
+                    Zone::Stack => {
+                        spell_by_name
+                            && (object.kind() == ObjectKind::Card || !matches!(what, Ref::This))
+                    }
                     Zone::PhasedOut => false,
                     _ => true,
                 }

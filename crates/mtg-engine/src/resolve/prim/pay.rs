@@ -5,6 +5,7 @@ use std::iter::Peekable;
 
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
 use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
@@ -56,7 +57,11 @@ pub(super) fn asked_order(
 /// before paying has not paid.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Pay {
-        who, cost, times, ..
+        who,
+        cost,
+        times,
+        unpaid,
+        ..
     } = effect
     else {
         return Err(wrong_effect("Pay"));
@@ -72,7 +77,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     {
         return super::r281_pay_one_of::run(cx, who, &alternatives);
     }
-    // A cost paid no times is paid, and nobody is asked.
+    let free = free_mana(cost, times, unpaid).filter(|_| !upkeep_of_what_left(cx));
+    let (cost, times) = free.as_ref().map_or((cost, times), |free| (free, 1));
+    // Any other cost paid no times is paid, and nobody is asked.
     if times == 0 {
         return Ok(Run::Done {
             next: Next::Enter(0),
@@ -153,11 +160,43 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
+/// The {0} that a cost of mana paid no times comes to, which a player may still refuse to pay (CR 118.5) where a refusal
+/// does something; nothing for any other cost.
+fn free_mana(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
+    let mana = cost.0.iter().all(|item| matches!(item, CostItem::Mana(_)));
+    (times == 0 && mana && !unpaid.is_empty())
+        .then(|| Cost::mana(mtg_cards::mana::ManaCostX::new(0, ManaCost::ZERO)))
+}
+
 /// What the payment is for: a cumulative upkeep cost when the resolving ability is the trigger of cumulative upkeep (its
 /// payment is logged as `PaidCumulativeUpkeep`, CR 702.24a), else a cost that is neither a spell's nor an ability's.
 fn r5512_spend(cx: &Cx<'_>) -> Spend {
-    let cumulative = cx
-        .state()
+    if is_cumulative_upkeep(cx) {
+        Spend::cumulative_upkeep()
+    } else {
+        Spend::other()
+    }
+}
+
+/// Whether the resolving ability is the cumulative upkeep of a permanent that has left the battlefield, which asks for
+/// nothing, not even a payment of {0} (CR 702.24a, "if this permanent is on the battlefield").
+fn upkeep_of_what_left(cx: &Cx<'_>) -> bool {
+    let state = cx.state();
+    let here = |named: &ObjectRef| {
+        state
+            .object(named.id)
+            .is_some_and(|now| now.zone() == Zone::Battlefield && now.reference() == *named)
+    };
+    is_cumulative_upkeep(cx)
+        && !cx
+            .scope
+            .objects(&Ref::This)
+            .is_ok_and(|named| named.iter().any(here))
+}
+
+/// Whether the resolving ability is the trigger of cumulative upkeep.
+fn is_cumulative_upkeep(cx: &Cx<'_>) -> bool {
+    cx.state()
         .object(cx.resolving.object())
         .and_then(|object| object.ability())
         .is_some_and(|ability| {
@@ -167,12 +206,7 @@ fn r5512_spend(cx: &Cx<'_>) -> Spend {
                     Effect::Performed { action: mtg_cards::did::Action::PaidCumulativeUpkeep, .. }
                 )))
             })
-        });
-    if cumulative {
-        Spend::cumulative_upkeep()
-    } else {
-        Spend::other()
-    }
+        })
 }
 
 /// Whether the cost pays the mana cost of an object that has none, or of no object: having no mana cost is an unpayable
@@ -1066,8 +1100,10 @@ mod tests {
     }
 
     #[rstest]
-    #[case::none_asks_nothing_and_has_paid("{1}", "0", 0, &[], PAID)]
-    #[case::none_of_a_cost_nobody_can_pay("{9}", "0", 0, &[], PAID)]
+    #[case::none_is_a_cost_of_nothing("{1}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
+    #[case::none_of_a_cost_nobody_can_pay("{9}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
+    #[case::nothing_refused("{9}", "0", 0, &[(0, false)], UNPAID)]
+    #[case::none_of_another_cost_has_paid("[{\"PayLife\":1}]", "0", 0, &[], PAID)]
     #[case::once("{1}", "1", 2, &[], Said::Asks(0, "Pay {1}?".into()))]
     #[case::twice("{1}", "2", 2, &[], Said::Asks(0, "Pay {2}?".into()))]
     #[case::three_times_with_two_lands("{1}", "3", 2, &[], Said::Declines(0, "Pay {3}?".into()))]
@@ -1078,7 +1114,7 @@ mod tests {
     #[case::yes_to_twice("{1}", "2", 2, &[(0, true)], Said::Pays(0, "{2}".into(), false))]
     #[case::paid_twice("{1}", "2", 2, &[(0, true), (0, true)], PAID)]
     #[case::declined("{1}", "2", 2, &[(0, false)], UNPAID)]
-    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_none_is_paid_without_a_question(
+    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_mana_paid_no_times_as_zero(
         #[case] cost: &str,
         #[case] times: &str,
         #[case] lands: usize,
@@ -1095,6 +1131,12 @@ mod tests {
         ));
         let game = game(&[lands, 0]);
         assert_eq!(said(run_with(&game, given, &effect)), said_);
+    }
+
+    #[test]
+    fn mana_paid_no_times_is_not_asked_about_when_a_refusal_does_nothing() {
+        let effect = effect(r#"{"Pay":{"cost":"{1}","times":0,"paid":[{"Draw":{}}]}}"#);
+        assert_eq!(said(run_with(&game(&[0, 0]), &[], &effect)), PAID);
     }
 
     #[rstest]

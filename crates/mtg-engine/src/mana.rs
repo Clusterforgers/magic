@@ -10,6 +10,7 @@
 //! rest is left out, so every function agrees on what can be spent. The mana a payment names is then told apart again,
 //! restricted mana first, so as little of it as possible is wasted when the pool empties.
 
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
@@ -729,7 +730,18 @@ pub struct Payment {
 
 /// The sources a payment for `spend` by a payer with `life` may tap: the ones whose mana it may spend, and the ones
 /// that pay life only while the payer keeps some after every such source is used, so no payment takes the payer to 0.
-pub(crate) fn usable(sources: &[ManaOption], spend: &Spend, life: i32) -> Vec<ManaOption> {
+pub(crate) fn usable<'a>(
+    sources: &'a [ManaOption],
+    spend: &Spend,
+    life: i32,
+) -> Cow<'a, [ManaOption]> {
+    // Most sources ask nothing of the payment, so the list stands as it is.
+    let as_it_is = |o: &ManaOption| {
+        o.life == 0 && o.r120_restricted.is_empty() && !o.r120_folded && spend.allows(&o.only)
+    };
+    if sources.iter().all(as_it_is) {
+        return Cow::Borrowed(sources);
+    }
     let mut costs: BTreeMap<ObjectId, u32> = BTreeMap::new();
     for option in sources.iter().filter(|o| spend.allows(&o.only)) {
         let slot = costs.entry(option.source.object).or_default();
@@ -758,7 +770,7 @@ const ENERGY_PERMANENTS: usize = 10;
 /// payment has used already (their energy is spent). It is one list while every source that pays energy can be tapped
 /// together, else one for each largest set of permanents the energy covers; a permanent outside the set keeps only the
 /// abilities that pay none.
-fn within_energy(sources: &[ManaOption], taps: &[ManaSource]) -> Vec<Vec<ManaOption>> {
+fn within_energy<'a>(sources: &'a [ManaOption], taps: &[ManaSource]) -> Vec<Cow<'a, [ManaOption]>> {
     let used = |option: &ManaOption| taps.iter().any(|tap| tap.object == option.source.object);
     let spent: u32 = taps
         .iter()
@@ -776,7 +788,7 @@ fn within_energy(sources: &[ManaOption], taps: &[ManaSource]) -> Vec<Vec<ManaOpt
     }
     let held = held.saturating_sub(spent);
     if cost.values().sum::<u32>() <= held {
-        return vec![sources.to_vec()];
+        return vec![Cow::Borrowed(sources)];
     }
     let permanents: Vec<(ObjectId, u32)> = cost.into_iter().take(ENERGY_PERMANENTS).collect();
     let mut lists = Vec::new();
@@ -1017,23 +1029,50 @@ fn match_needs_on_lands(
 fn plain_can_afford(cost: &ManaCost, pool: &Floating, sources: &[ManaOption]) -> bool {
     if !sources.iter().all(ManaOption::is_simple) {
         // What the sources of one mana each pay, all of them do: a match answers that at once on a crowded board.
-        let simple: Vec<ManaOption> = sources.iter().filter(|o| o.is_simple()).cloned().collect();
-        return simple_can_afford(cost, pool, &simple)
+        return simple_can_afford(cost, pool, sources.iter().filter(|o| o.is_simple()))
             || planned_auto(cost, pool, sources).is_some();
     }
-    simple_can_afford(cost, pool, sources)
+    simple_can_afford(cost, pool, sources.iter())
 }
 
-/// [`plain_can_afford`] when every source adds one mana and keeps its source: a match of the colored needs to permanents.
-fn simple_can_afford(cost: &ManaCost, pool: &Floating, sources: &[ManaOption]) -> bool {
-    let groups = by_permanent(sources);
-    let mut needs = Vec::new();
-    for mana in ManaType::ALL {
-        let missing = cost.required(mana).saturating_sub(pool.get(mana));
-        needs.extend(std::iter::repeat_n(mana, missing as usize));
+/// [`plain_can_afford`] when every source adds one mana and keeps its source: each colored need finds a permanent of its
+/// own exactly when, for every set of the types needed, enough permanents make one of the set (Hall's theorem).
+fn simple_can_afford<'a>(
+    cost: &ManaCost,
+    pool: &Floating,
+    sources: impl Iterator<Item = &'a ManaOption>,
+) -> bool {
+    // The types each permanent makes, a bit for each.
+    let mut made: Vec<(ObjectId, usize)> = sources
+        .map(|option| (option.source.object, 1 << option.produces.index()))
+        .collect();
+    made.sort_unstable();
+    made.dedup_by(|later, kept| {
+        let same = later.0 == kept.0;
+        if same {
+            kept.1 |= later.1;
+        }
+        same
+    });
+    let supply = u64::from(pool.total()) + made.len() as u64;
+    if supply < u64::from(cost.mana_value()) {
+        return false;
     }
-    let supply = u64::from(pool.total()) + groups.len() as u64;
-    supply >= u64::from(cost.mana_value()) && match_needs(&needs, &groups).is_some()
+    let needs = ManaType::ALL.map(|mana| cost.required(mana).saturating_sub(pool.get(mana)));
+    let wanted: usize = ManaType::ALL
+        .iter()
+        .filter(|mana| needs[mana.index()] > 0)
+        .map(|mana| 1 << mana.index())
+        .sum();
+    (1..=wanted).filter(|set| set & wanted == *set).all(|set| {
+        let needed: u32 = ManaType::ALL
+            .iter()
+            .filter(|mana| set >> mana.index() & 1 == 1)
+            .map(|mana| needs[mana.index()])
+            .sum();
+        let makers = made.iter().filter(|(_, types)| types & set != 0).count();
+        makers as u64 >= u64::from(needed)
+    })
 }
 
 /// The payment of the plain `cost` when some source adds several mana or is sacrificed: floating mana first, then the
@@ -1390,17 +1429,22 @@ fn within_supply(cost: &ManaCost, pool: &Floating, sources: &[ManaOption], help:
 /// The most mana `sources` make: every permanent's largest use and all its uses that do not tap, before the mana their
 /// own costs take.
 fn most_made(sources: &[ManaOption]) -> usize {
-    let mut most: BTreeMap<ObjectId, usize> = BTreeMap::new();
+    let mut most: Vec<(ObjectId, usize)> = Vec::with_capacity(sources.len());
     let mut tapless = 0;
     for option in sources {
         if option.tapless {
-            tapless += option.made().len();
+            tapless += option.count as usize + option.also.len();
         } else {
-            let slot = most.entry(option.source.object).or_default();
-            *slot = (*slot).max(option.made().len());
+            most.push((
+                option.source.object,
+                option.count as usize + option.also.len(),
+            ));
         }
     }
-    tapless + most.values().sum::<usize>()
+    // The largest use of each permanent comes first among its own.
+    most.sort_unstable_by_key(|(id, made)| (*id, Reverse(*made)));
+    most.dedup_by_key(|(id, _)| *id);
+    tapless + most.iter().map(|(_, made)| made).sum::<usize>()
 }
 
 /// [`can_afford_with`] for a cost without `{S}`.
@@ -1413,7 +1457,8 @@ fn can_afford_plain(
     spend: &Spend,
 ) -> bool {
     let floating = pool.floating(spend);
-    let sources = usable(&mana_repeat::expand(sources, cost), spend, life);
+    let sources = mana_repeat::expand(sources, cost);
+    let sources = usable(&sources, spend, life);
     within_energy(&sources, &[]).iter().any(|sources| {
         crate::r112_x_colors::r112_resolutions(cost, spend)
             .iter()
@@ -1573,7 +1618,8 @@ fn auto_plain(
     spend: &Spend,
 ) -> Option<Payment> {
     let floating = pool.floating(spend);
-    let usable_sources = usable(&mana_repeat::expand(sources, cost), spend, life);
+    let sources = mana_repeat::expand(sources, cost);
+    let usable_sources = usable(&sources, spend, life);
     let mut best = None;
     for sources in within_energy(&usable_sources, &[]) {
         for resolution in crate::r112_x_colors::r112_resolutions(cost, spend) {
@@ -1674,7 +1720,11 @@ fn split_spent(spent: Vec<ManaType>, payment: &Payment, sources: &[ManaOption]) 
         }
         // A tap's restricted extra is spent as the restricted mana it is added as.
         if let Some(option) = sources.iter().find(|o| o.source == *tap && o.r120_folded) {
-            for part in &option.r120_restricted {
+            for part in option
+                .r120_restricted
+                .iter()
+                .filter(|part| !part.only.is_empty())
+            {
                 units.extend(part.mana.iter().map(|mana| Restricted {
                     mana: *mana,
                     only: part.only.clone(),

@@ -469,16 +469,19 @@ pub fn is_two_word_land(first: &str, second: &str) -> bool {
         .is_some()
 }
 
-/// Whether the word is a subtype, as it is written (capitalized).
-/// The creature types, sorted: the subtypes that are neither land types nor other non-creature types.
+/// The creature types, sorted: the subtypes that are neither land types nor other non-creature types. "Time Lord" is one
+/// type of two words (CR 205.3m).
 pub fn creature_types() -> Vec<&'static str> {
     SUBTYPES
         .iter()
         .copied()
         .filter(|word| mtg_core::card::Subtype((*word).to_owned()).is_creature_type())
+        .filter(|word| *word != "Lord")
+        .map(|word| if word == "Time" { "Time Lord" } else { word })
         .collect()
 }
 
+/// Whether the word is a subtype, as it is written (capitalized).
 pub fn is_subtype(word: &str) -> bool {
     SUBTYPES.binary_search(&word).is_ok()
 }
@@ -577,6 +580,17 @@ mod tests {
     #[test]
     fn the_list_is_sorted_and_free_of_duplicates() {
         assert!(SUBTYPES.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[rstest]
+    #[case::two_words("Time Lord", true)]
+    #[case::its_second_word("Lord", false)]
+    #[case::its_first_word("Time", false)]
+    #[case::one_word("Merfolk", true)]
+    #[case::a_land_type("Forest", false)]
+    #[case::an_artifact_type("Equipment", false)]
+    fn the_creature_types_are_whole(#[case] word: &str, #[case] listed: bool) {
+        assert_eq!(creature_types().contains(&word), listed);
     }
 
     #[rstest]

@@ -1,0 +1,49 @@
+=== Batterskull 2: a creature of 0/0 enters before it is equipped
+players 2
+bf 0 Swamp*5; Mentor of the Meek; Plains
+hand 0 Batterskull
+lib 0 Forest*5
+do
+cast Batterskull
+settle
+y
+settle
+pt Phyrexian Germ 4/4
+size hand 0 1
+=== Batterskull 3: equipped to another the Germ dies
+players 2
+bf 0 Swamp*10; Grizzly Bears
+hand 0 Batterskull
+do
+cast Batterskull
+settle
+count 0 Phyrexian Germ 1
+act Batterskull#0 > Grizzly Bears
+settle
+count 0 Phyrexian Germ 0
+pt Grizzly Bears 6/6
+=== Batterskull 4: the Germ destroyed the Equipment stays
+players 2
+bf 0 Swamp*5
+bf 1 Plains*4
+hand 0 Batterskull
+hand 1 Wrath of God
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Batterskull
+settle
+until 2.Main1
+cast Wrath of God
+settle
+count 0 Germ 0
+count 0 Batterskull 1
+=== Batterskull 5: of two Germs one is equipped and the other dies
+players 2
+bf 0 Swamp*5; Doubling Season
+hand 0 Batterskull
+do
+cast Batterskull
+settle
+count 0 Phyrexian Germ 1
+pt Phyrexian Germ 4/4

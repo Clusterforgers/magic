@@ -1,0 +1,19 @@
+=== Bonehoard Dracosaur 3: a land and another card give a Dinosaur and a Treasure
+players 2
+at 1 1 Main2
+bf 0 Bonehoard Dracosaur
+lib 0 Forest; Shock; Forest*5
+lib 1 Forest*3
+do
+until 2.Main1
+count 0 Dinosaur 1
+count 0 Treasure 1
+=== Bonehoard Dracosaur 3: two lands give one Dinosaur and no Treasure
+players 2
+at 1 1 Main2
+bf 0 Bonehoard Dracosaur
+lib 0 Forest*7
+do
+until 2.Main1
+count 0 Dinosaur 1
+count 0 Treasure 0

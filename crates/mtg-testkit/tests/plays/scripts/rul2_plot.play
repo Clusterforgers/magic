@@ -1,0 +1,118 @@
+=== Aven Interrupter 1, 8: a plotted instant is cast only in a later main phase with the stack empty
+players 2
+bf 0 Plains*3
+bf 1 Mountain*3
+hand 0 Aven Interrupter
+hand 1 Shock
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Shock > p0
+pass
+cast Aven Interrupter
+settle
+target stack:Shock
+settle
+zone exile Shock
+life 0 20
+cannot exile:Shock
+until 3.Main1
+pass
+cannot exile:Shock
+until 4.Upkeep
+cannot exile:Shock
+until 4.Main1
+cast exile:Shock > p0
+taps 1 2
+settle
+life 0 18
+=== Aven Interrupter 3, 4: plotting is no spell and no ability, in the own main phase alone
+players 2
+bf 0 Mountain*3
+hand 0 Slickshot Show-Off; Shock
+do
+plot Slickshot Show-Off
+stack 0
+zone exile Slickshot Show-Off
+taps 0 2
+cannot exile:Slickshot Show-Off
+=== Aven Interrupter 3: not with a spell on the stack
+players 2
+bf 0 Mountain*3
+hand 0 Slickshot Show-Off; Shock
+do
+cast Shock > p1
+refuse plot Slickshot Show-Off
+=== Aven Interrupter 5: a spell that cannot be countered is exiled
+players 2
+at 2 1 Main1
+bf 0 Plains*3
+bf 1 Mountain*2
+hand 0 Aven Interrupter
+hand 1 Vexing Shusher
+do
+cast Vexing Shusher
+pass
+cast Aven Interrupter
+settle
+target stack:Vexing Shusher
+settle
+count 1 Vexing Shusher 0
+zone exile Vexing Shusher
+=== Aven Interrupter 6: the plotted spell may be kicked
+players 2
+bf 0 Plains*3; Mountain*5
+hand 0 Aven Interrupter; Burst Lightning
+lib 0 Forest*5
+do
+cast Burst Lightning
+costs -
+target p1
+cast Aven Interrupter
+settle
+target stack:Burst Lightning
+settle
+until 3.Main1
+cast exile:Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+taps 0 4
+=== Aven Interrupter 6: the plotted spell is not overloaded
+players 2
+bf 0 Plains*3; Mountain*6
+bf 1 Sol Ring; Helm of Awakening
+hand 0 Aven Interrupter; Vandalblast
+lib 0 Forest*5
+do
+cast Vandalblast
+opt 0
+target Sol Ring
+cast Aven Interrupter
+settle
+target stack:Vandalblast
+settle
+until 3.Main1
+cast exile:Vandalblast > Sol Ring
+settle
+taps 0 0
+count 1 Helm of Awakening 1
+=== Aven Interrupter 6: a mandatory additional cost is paid
+players 2
+bf 0 Plains*3; Mountain*2
+hand 0 Aven Interrupter; Thrill of Possibility; Shock; Forest
+lib 0 Forest*5
+do
+cast Thrill of Possibility
+cards Shock
+cast Aven Interrupter
+settle
+target stack:Thrill of Possibility
+settle
+until 3.Main1
+size gy 0 1
+cast exile:Thrill of Possibility
+cards Forest
+settle
+size gy 0 3

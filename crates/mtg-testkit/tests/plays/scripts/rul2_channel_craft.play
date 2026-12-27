@@ -1,0 +1,115 @@
+=== Boseiju, Who Endures 1: it is discarded as the ability is activated
+players 2
+bf 0 Forest*2
+bf 1 Sol Ring
+lib 1 Forest; Shock
+hand 0 Boseiju, Who Endures
+do
+act hand:Boseiju, Who Endures > Sol Ring
+zone gy 0 Boseiju, Who Endures
+stack 1
+settle
+y
+cards Forest
+settle
+count 1 Sol Ring 0
+count 1 Forest 1
+=== Boseiju, Who Endures 2: without a target it is not activated
+players 2
+bf 0 Forest*2; Sol Ring
+bf 1 Mountain
+hand 0 Boseiju, Who Endures
+do
+refuse act hand:Boseiju, Who Endures
+zone hand 0 Boseiju, Who Endures
+=== Otawara, Soaring City 2: without a target it is not activated
+players 2
+bf 0 Island*4
+hand 0 Otawara, Soaring City
+do
+refuse act hand:Otawara, Soaring City
+=== Saheeli's Lattice 1, 2: Dinosaurs of the battlefield and of the graveyard, their powers added
+players 2
+bf 0 Saheeli's Lattice // Mastercraft Raptor; Trumpeting Carnosaur; Mountain*5
+gy 0 Marauding Raptor
+do
+act Saheeli's Lattice
+num 2
+settle
+pt Mastercraft Raptor 9/4
+size exile 2
+=== Tithing Blade 3: a token may be exiled for it
+players 2
+bf 0 Tithing Blade // Consuming Sepulcher; Swamp*5; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Tithing Blade
+cards Soldier
+settle
+count 0 Consuming Sepulcher 1
+count 0 Soldier 1
+size exile 0
+=== Tithing Blade 4: a copy that is no double-faced card stays in exile
+players 2
+bf 0 Tithing Blade // Consuming Sepulcher; Mirage Mirror; Swamp*7; Grizzly Bears
+do
+act Mirage Mirror > Tithing Blade
+settle
+act Tithing Blade~2
+settle
+zone exile Mirage Mirror; Grizzly Bears
+count 0 Consuming Sepulcher 0
+=== Song of Freyalise 1: a creature that comes later gains nothing
+players 2
+bf 0 Song of Freyalise !klore=2; Grizzly Bears; Forest*3
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Llanowar Elves
+do
+settle
+on Grizzly Bears +1/+1 1
+is Grizzly Bears Indestructible
+cast Llanowar Elves
+settle
+on Llanowar Elves +1/+1 0
+isnt Llanowar Elves Trample
+=== Song of Freyalise 3, 4: the third counter triggers the third chapter alone
+players 2
+bf 0 Song of Freyalise !klore=2; Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+do
+stack 1
+settle
+refuse mana Grizzly Bears for G
+count 0 Song of Freyalise 0
+=== Song of Freyalise 5, 8: the chapter resolves although the Saga is destroyed
+players 2
+bf 0 Song of Freyalise !klore=2; Grizzly Bears
+bf 1 Plains*2
+lib 0 Forest*5
+lib 1 Forest*5
+hand 1 Disenchant
+do
+pass
+cast Disenchant > Song of Freyalise
+settle
+on Grizzly Bears +1/+1 1
+=== Song of Freyalise 7: a counter removed and put back triggers its chapter again
+players 2
+at 1 0 Main2
+bf 0 Song of Freyalise !klore=1; Power Conduit; Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Power Conduit
+mode 1
+target Grizzly Bears
+settle
+stack 0
+refuse mana Grizzly Bears for G
+until 3.Main1
+settle
+mana Grizzly Bears for G

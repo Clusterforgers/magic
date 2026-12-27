@@ -1,0 +1,21 @@
+=== Ashaya, Soul of the Wild 4: a creature card is cast, not played as a land
+players 2
+bf 0 Ashaya, Soul of the Wild; Forest*3
+hand 0 Grizzly Bears
+do
+refuse land Grizzly Bears
+cast Grizzly Bears
+settle
+is Grizzly Bears Forest
+is Grizzly Bears Land
+pt Ashaya, Soul of the Wild 5/5
+=== Ashaya, Soul of the Wild 4: the creature that enters is a land that enters
+players 2
+bf 0 Ashaya, Soul of the Wild; Forest*2; Lotus Cobra
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt Green
+settle
+pool 0 G

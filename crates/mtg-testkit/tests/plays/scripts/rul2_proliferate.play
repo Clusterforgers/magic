@@ -1,0 +1,39 @@
+=== Dreamtide Whale 5: a creature with two kinds of counters gets one of each
+players 2
+bf 0 Dreamtide Whale !ktime=2; Grizzly Bears !p1 !kcharge=2
+hand 0 Memnite; Memnite
+do
+cast Memnite
+settle
+cast Memnite
+resolve
+cards Grizzly Bears; Dreamtide Whale
+settle
+on Grizzly Bears +1/+1 2
+on Grizzly Bears charge 3
+on Dreamtide Whale time 3
+=== Flux Channeler 1: both kinds of counters grow
+players 2
+bf 0 Flux Channeler; Grizzly Bears !p1 !kcharge=2; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+cards Grizzly Bears
+on Grizzly Bears +1/+1 2
+on Grizzly Bears charge 3
+stack 1
+=== Ripples of Potential 3: permanents and players of the opponent can be chosen
+players 2
+poison 1 2
+bf 0 Island*2; Grizzly Bears !p1
+bf 1 Hill Giant !m1
+hand 0 Ripples of Potential
+do
+cast Ripples of Potential
+settle
+cards Hill Giant
+y
+counters 1 poison 3
+on Hill Giant -1/-1 2
+on Grizzly Bears +1/+1 1

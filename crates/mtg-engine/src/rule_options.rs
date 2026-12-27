@@ -1,4 +1,4 @@
-//! Goal: the rule options of a game behave as their parameters say: permanents untap in the untap steps of the players a rule names, the least maximum hand size in force limits the hand at cleanup, the legend rule stops for the players a rule names, and a trigger repeats only for the permanents the rule's selector picks and the event it names (any event when none).
+//! Goal: the rule options of a game behave as their parameters say: permanents untap in the untap steps of the players a rule names, the hand size rules in force limit the hand at cleanup, applied in the order they came, the legend rule stops for the players a rule names, and a trigger repeats only for the permanents the rule's selector picks and the event it names (any event when none).
 
 use std::sync::Arc;
 
@@ -98,10 +98,14 @@ fn permanents_untap_in_the_untap_steps_of_the_players_the_rule_names(
 #[rstest]
 #[case::default_limit_is_seven(&[], 9, 2)]
 #[case::a_smaller_size(&[r#"{"MaxHandSize":{"who":"You","size":4}}"#], 9, 5)]
-#[case::the_least_size_wins(&[r#"{"MaxHandSize":{"who":"You","size":4}}"#, r#"{"MaxHandSize":{"who":"You","size":2}}"#], 9, 7)]
+#[case::the_later_size_wins(&[r#"{"MaxHandSize":{"who":"You","size":4}}"#, r#"{"MaxHandSize":{"who":"You","size":2}}"#], 9, 7)]
 #[case::a_larger_size(&[r#"{"MaxHandSize":{"who":"You","size":10}}"#], 9, 0)]
 #[case::another_players_size_is_ignored(&[r#"{"MaxHandSize":{"who":"Opponents","size":1}}"#], 9, 2)]
 #[case::no_maximum_beats_a_size(&[r#"{"MaxHandSize":{"who":"You","size":1}}"#, r#"{"NoMaxHandSize":"You"}"#], 9, 0)]
+#[case::a_size_after_no_maximum(&[r#"{"NoMaxHandSize":"You"}"#, r#"{"MaxHandSize":{"who":"You","size":4}}"#], 9, 5)]
+#[case::the_last_size_counts(&[r#"{"MaxHandSize":{"who":"You","size":2}}"#, r#"{"MaxHandSize":{"who":"You","size":4}}"#], 9, 5)]
+#[case::a_change_before_a_size_is_lost(&[r#"{"HandSizeChange":{"who":"You","by":-3}}"#, r#"{"MaxHandSize":{"who":"You","size":5}}"#], 9, 4)]
+#[case::a_change_of_no_maximum(&[r#"{"NoMaxHandSize":"You"}"#, r#"{"HandSizeChange":{"who":"You","by":-3}}"#], 9, 0)]
 #[case::zero(&[r#"{"MaxHandSize":{"who":"You","size":0}}"#], 3, 3)]
 #[case::a_bigger_hand(&[r#"{"HandSizeChange":{"who":"You","by":2}}"#], 9, 0)]
 #[case::a_smaller_hand(&[r#"{"HandSizeChange":{"who":"You","by":-3}}"#], 9, 5)]

@@ -1,7 +1,7 @@
 // Goal: the log and the ticker name commander damage: only combat damage of a commander to a player counts (dealt at the start of a combat damage step, before priority), each hit carries the total it brought the player to, counted back from the view so a log cut short still adds up, and the folded log and the ticker read "Atraxa deals 7 commander damage to Bo (14/21)".
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
-import type { Event, EventView, PlayerView } from '@/protocol/generated'
+import type { Event, EventView, PlayerView, Zone } from '@/protocol/generated'
 import { commanderHits } from './commanderLog'
 import { describeEvent } from './eventText'
 import { foldLog } from './logFold'
@@ -115,6 +115,20 @@ describe('the folded log', () => {
     card: (id: number) => (id === ATRAXA ? 'Atraxa' : id === KRENKO ? 'Krenko' : 'Bear'),
   }
   const entries = (events: EventView[]): LogEntry[] => events.map((event, seq) => ({ seq, event }))
+
+  it.each<[string, Zone | null, string]>([
+    ['in the graveyard', { Graveyard: 0 }, 'Atraxa stays in the graveyard'],
+    ['in exile', 'Exile', 'Atraxa stays in exile'],
+    ['where the log was not told of', null, 'Atraxa stays out of the command zone'],
+  ])('says that a commander is left %s', (_, to, text) => {
+    const went: EventView[] =
+      to === null
+        ? []
+        : [{ Public: { ZoneChanged: { object: ATRAXA, from: 'Battlefield', to, cause: 'Destroyed' } } }]
+    const stayed: EventView = { Public: { CommanderStayed: { object: ATRAXA } } }
+    const lines = foldLog(entries([...went, stayed]), names, { seats: [0, 1], players: PLAYERS })
+    expect(lines.at(-1)?.text).toBe(text)
+  })
 
   it.each<[string, PlayerView[], string]>([
     ['with a lethal amount', PLAYERS, 'Atraxa deals 7 commander damage to Bo (14/21)'],

@@ -134,6 +134,7 @@ export const Card = memo(function Card({
       type="button"
       data-object-id={id}
       data-highlight={highlight}
+      data-news={links?.news?.what}
       data-cue={note?.cue}
       data-play={abilityOnly ? 'ability' : undefined}
       data-picked={picked || undefined}

@@ -1,0 +1,115 @@
+=== Adagia, Windswept Bastion 1, 14: with a counter less than twelve the ability is gone
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Power Conduit; Plains*4; Grizzly Bears
+do
+can Adagia, Windswept Bastion
+is Adagia, Windswept Bastion Land
+act Adagia, Windswept Bastion#2 > Power Conduit
+settle
+count 0 Power Conduit 2
+=== Adagia, Windswept Bastion 14: a counter taken off takes the ability
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Power Conduit; Plains*4; Grizzly Bears
+do
+act Power Conduit
+mode 1
+target Grizzly Bears
+settle
+on Adagia, Windswept Bastion charge 11
+refuse act Adagia, Windswept Bastion#2 > Power Conduit
+=== Adagia, Windswept Bastion 16: it may be stationed above twelve
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Grizzly Bears
+do
+act Adagia, Windswept Bastion
+settle
+on Adagia, Windswept Bastion charge 14
+=== Deep Space 9 3: a creature of negative power changes no counters
+players 2
+bf 0 Deep Space 9 !c3; Ornithopter !m1
+do
+pt Ornithopter -1/1
+act Deep Space 9
+settle
+on Deep Space 9 charge 3
+=== Deep Space 9 4: the power counts as the ability resolves
+players 2
+bf 0 Deep Space 9; Grizzly Bears; Forest
+hand 0 Giant Growth
+do
+act Deep Space 9
+cast Giant Growth > Grizzly Bears
+settle
+on Deep Space 9 charge 5
+=== Deep Space 9 4: gone, its last power counts
+players 2
+bf 0 Deep Space 9; Grizzly Bears !p2
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Deep Space 9
+pass
+cast Murder > Grizzly Bears
+settle
+on Deep Space 9 charge 4
+=== Deep Space 9 5: a copy has the abilities, not the counters
+players 2
+bf 0 Deep Space 9 !c9; Mirage Mirror; Island*2; Grizzly Bears
+do
+pt Grizzly Bears 5/5
+act Mirage Mirror > Deep Space 9
+settle
+cards Deep Space 9~2
+settle
+=== Deep Space 9 5: a copy with counters of its own has the bonus
+players 2
+bf 0 Mirage Mirror !c9; Island*2; Grizzly Bears
+bf 1 Deep Space 9; Llanowar Elves
+do
+pt Llanowar Elves 1/1
+act Mirage Mirror > Deep Space 9
+settle
+pt Grizzly Bears 5/5
+pt Llanowar Elves 1/1
+=== Deep Space 9 6, 7: a new creature may station, only as a sorcery, and nine turn the bonus on
+players 2
+bf 0 Deep Space 9 !c7; Grizzly Bears !s; Llanowar Elves
+do
+act Deep Space 9
+cards Grizzly Bears
+tapped Grizzly Bears
+cannot Deep Space 9
+settle
+on Deep Space 9 charge 9
+pt Llanowar Elves 4/4
+until Begin
+cannot Deep Space 9
+=== Uthros Research Craft 8, 9: made a creature otherwise it does not use its printed size
+players 2
+bf 0 Uthros Research Craft; Karn, Silver Golem; Wastes
+do
+isnt Uthros Research Craft Creature
+act Karn, Silver Golem > Uthros Research Craft
+settle
+pt Uthros Research Craft 3/3
+=== Uthros Research Craft 9, 11: with twelve counters it is a creature of its printed size
+players 2
+bf 0 Uthros Research Craft !c12; Sol Ring
+do
+is Uthros Research Craft Creature
+is Uthros Research Craft Artifact
+is Uthros Research Craft Flying
+pt Uthros Research Craft 2/8
+=== Exploration Broodship 12, 13: proliferate reaches the next symbol, losing a counter leaves it
+players 2
+bf 0 Exploration Broodship !c7; Karn's Bastion; Wastes*4; Power Conduit; Grizzly Bears
+do
+isnt Exploration Broodship Creature
+act Karn's Bastion
+settle
+cards Exploration Broodship
+settle
+pt Exploration Broodship 4/4
+act Exploration Broodship
+settle
+on Exploration Broodship charge 10

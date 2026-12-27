@@ -1,0 +1,128 @@
+=== Bayek of Siwa 3: legendary, artifact and Saga are historic, others are not, in the own turn
+players 2
+bf 0 Bayek of Siwa; Memnite; Grizzly Bears; Summon: Bahamut; Kediss, Emberclaw Familiar
+lib 0 Forest*5
+do
+is Memnite DoubleStrike
+is Summon: Bahamut DoubleStrike
+is Kediss, Emberclaw Familiar DoubleStrike
+isnt Grizzly Bears DoubleStrike
+settle
+target -
+settle
+until 2.Main1
+isnt Memnite DoubleStrike
+is Bayek of Siwa DoubleStrike
+=== Bayek of Siwa 1, 14: turned up it does not enter and stays tapped
+players 2
+bf 0 Soul Warden; Plains*4; Mountain*2
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Bayek of Siwa
+do
+cast Bayek of Siwa
+opt 1
+settle
+life 0 21
+until 3.Att
+attack ?Bayek of Siwa>1
+faceup Bayek of Siwa
+settle
+life 0 21
+tapped Bayek of Siwa
+until Main2
+life 1 14
+=== Bayek of Siwa 2: two face-down creatures do not share a name
+players 2
+bf 0 Plains*4; Mountain*2
+bf 1 Island*6
+hand 0 Bayek of Siwa; Willbender
+hand 1 Echoing Truth
+do
+cast Bayek of Siwa
+opt 1
+settle
+cast Willbender
+settle
+pass
+cast Echoing Truth > ?Bayek of Siwa
+settle
+y
+settle
+count 0 ?Bayek of Siwa 0
+count 0 ?Willbender 1
+=== Bayek of Siwa 8: face down it is a spell of value 0 and costs three
+players 2
+bf 0 Plains*4; Mountain*2
+bf 1 Chalice of the Void
+hand 0 Bayek of Siwa
+do
+cast Bayek of Siwa
+opt 1
+taps 0 3
+mv stack:?Bayek of Siwa 0
+stack 2
+settle
+zone gy 0 Bayek of Siwa
+=== Jhoira, Weatherlight Captain 4: the ability resolves first, and though the spell is countered
+players 2
+bf 0 Jhoira, Weatherlight Captain; Wastes*2
+bf 1 Island*2
+lib 0 Forest*5
+hand 0 Helm of Awakening
+hand 1 Counterspell
+do
+cast Helm of Awakening
+stack 2
+pass
+cast Counterspell > stack:Helm of Awakening
+settle
+size hand 0 1
+zone gy 0 Helm of Awakening
+=== Jhoira, Weatherlight Captain 5: a historic card put onto the battlefield is not cast
+players 2
+bf 0 Jhoira, Weatherlight Captain; Swamp
+gy 0 Memnite
+hand 0 Reanimate
+lib 0 Forest*5
+do
+cast Reanimate > gy:Memnite
+settle
+count 0 Memnite 1
+size hand 0 0
+=== Teshar, Ancestor's Apostle 2: an artifact and a legendary spell trigger it, another does not
+players 2
+bf 0 Teshar, Ancestor's Apostle; Forest*2
+gy 0 Memnite; Soul Warden
+hand 0 Sol Ring; Grizzly Bears; Kediss, Emberclaw Familiar
+do
+cast Grizzly Bears
+stack 1
+settle
+count 0 Soul Warden 0
+=== Teshar, Ancestor's Apostle 3: the creature comes back before the spell and though it is countered
+players 2
+bf 0 Teshar, Ancestor's Apostle; Forest
+bf 1 Island*2
+gy 0 Soul Warden
+hand 0 Sol Ring
+hand 1 Counterspell
+do
+cast Sol Ring
+target gy:Soul Warden
+resolve
+count 0 Soul Warden 1
+stack 1
+pass
+cast Counterspell > stack:Sol Ring
+settle
+zone gy 0 Sol Ring
+=== Teshar, Ancestor's Apostle 4: a legendary land that is played triggers nothing
+players 2
+bf 0 Teshar, Ancestor's Apostle
+gy 0 Soul Warden
+hand 0 Urborg, Tomb of Yawgmoth
+do
+land Urborg, Tomb of Yawgmoth
+stack 0
+count 0 Soul Warden 0

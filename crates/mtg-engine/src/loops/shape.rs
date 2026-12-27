@@ -34,7 +34,8 @@ pub(crate) enum Measure {
     Other,
 }
 
-/// The counts of a priority point, sorted by key.
+/// The counts of a priority point, whose key may stand more than once, each with a part of the count ([`delta`] adds them
+/// up); or a change of them, each key once and sorted.
 pub(crate) type Counts = Vec<((Measure, u64), i64)>;
 
 fn hash_of(value: impl Hash) -> u64 {
@@ -74,8 +75,13 @@ pub(crate) fn stack_names(state: &GameState) -> Vec<String> {
 /// permanent (name, controller, owner, token, tapped, damaged, face down, attached) how many there are and the counters
 /// on them; the exile, the delayed triggers and the effects in force.
 pub(crate) fn counts(state: &GameState) -> Counts {
-    let mut counts: Counts = Vec::new();
-    let mut add = |measure: Measure, key: u64, value: i64| counts.push(((measure, key), value));
+    let mut counts: Counts =
+        Vec::with_capacity(8 * state.players().len() + state.zone(Zone::Battlefield).len() + 8);
+    // Equal tokens stand side by side, so most of what repeats is one entry.
+    let mut add = |measure: Measure, key: u64, value: i64| match counts.last_mut() {
+        Some((last, sum)) if *last == (measure, key) => *sum += value,
+        _ => counts.push(((measure, key), value)),
+    };
     for player in state.players() {
         let id = player.id;
         add(Measure::Life, key_of(("life", id)), i64::from(player.life));
@@ -143,14 +149,6 @@ pub(crate) fn counts(state: &GameState) -> Counts {
             i64::try_from(size).unwrap_or(i64::MAX),
         );
     }
-    counts.sort_unstable_by_key(|(key, _)| *key);
-    counts.dedup_by(|later, earlier| {
-        let same = later.0 == earlier.0;
-        if same {
-            earlier.1 += later.1;
-        }
-        same
-    });
     counts
 }
 

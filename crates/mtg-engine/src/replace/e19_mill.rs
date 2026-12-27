@@ -51,7 +51,7 @@ impl Pass<'_> {
         player: PlayerId,
     ) -> Result<Vec<Candidate>, EngineError> {
         let mut found: Vec<Candidate> = Vec::new();
-        for source in &self.sources {
+        for source in self.sources.iter() {
             let Ability::Replacement {
                 when: ReplaceWhen::Mill { who },
                 by: by @ (ReplaceBy::Multiply(_) | ReplaceBy::Add(_)),

@@ -1,0 +1,48 @@
+=== Aetherflux Conduit 2, 4: the player has the energy, the permanent gone it stays
+players 2
+bf 0 Aetherflux Conduit; Forest*2; Plains*2
+hand 0 Grizzly Bears; Disenchant
+do
+cast Grizzly Bears
+settle
+counters 0 energy 2
+cast Disenchant > Aetherflux Conduit
+settle
+counters 0 energy 4
+count 0 Aetherflux Conduit 0
+=== Harnessed Lightning 4, 6: as much as one has is paid, no more
+players 2
+bf 0 Mountain*2
+bf 1 Serra Angel
+hand 0 Harnessed Lightning
+do
+cast Harnessed Lightning > Serra Angel
+settle
+y
+refuse num 4
+num 3
+settle
+damaged Serra Angel 3
+counters 0 energy 0
+=== Harnessed Lightning 8: without its target no energy comes
+players 2
+bf 0 Mountain*2
+bf 1 Serra Angel; Swamp*3
+hand 0 Harnessed Lightning
+hand 1 Murder
+do
+cast Harnessed Lightning > Serra Angel
+pass
+cast Murder > Serra Angel
+settle
+counters 0 energy 0
+=== Entity Tracker 1: it triggers for each enchantment that enters with it
+players 2
+bf 0 Swamp*9
+gy 0 Entity Tracker; Eidolon of Blossoms; Eidolon of Countless Battles
+lib 0 Forest*9
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+settle
+size hand 0 4

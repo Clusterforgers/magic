@@ -569,6 +569,38 @@ async fn a_seat_that_is_not_stopped_for_its_waiting_draw_looks_like_one_that_thi
     assert_eq!(asked(&with_a_play).len(), asked(&without).len() + 1);
 }
 
+/// `run` as far as the batch that ends turn `number`, that one included.
+fn through_turn(mut run: Run, number: u32) -> Run {
+    for heard in &mut run.others {
+        let next = heard.iter().position(|(_, message)| {
+            matches!(message, ServerMessage::Events(batch) if batch.table.turn.number > number)
+        });
+        heard.truncate(next.expect("the turn ends") + 1);
+    }
+    run
+}
+
+/// Seat 1 lives through the attack and can draw a card with its Mind Stone after it as well, so with the card it
+/// cannot cast it is passed for until the turn is over, after the wait it would take to answer with the one it can.
+#[tokio::test(start_paused = true)]
+async fn a_seat_that_is_not_stopped_at_an_attack_for_its_waiting_draw_looks_like_one_that_thinks() {
+    let game = |card| {
+        let stone = mtg_testkit::corpus::card("Mind Stone").unwrap();
+        quiet()
+            .at(2, 0, Step::DeclareAttackers)
+            .battlefield(0, [ready(free_creature("Raider", 2, 2))])
+            .hand(1, [trick(card)])
+            .battlefield(1, [ready(stone), ready(forest())])
+            .setup()
+            .unwrap()
+    };
+    let with_a_play = play(game(Card::Castable), 1, Dwell::DEFAULT).await;
+    let without = play(game(Card::Unaffordable), 1, Dwell::DEFAULT).await;
+    assert!(asked(&with_a_play).len() > asked(&without).len());
+    let [with_a_play, without] = [with_a_play, without].map(|run| through_turn(run, 2));
+    assert_eq!(differences(&with_a_play, &without), Vec::<String>::new());
+}
+
 #[rstest]
 #[case::a_spell_waits_on_the_stack(false)]
 #[case::a_spell_and_then_its_trigger_wait_on_the_stack(true)]

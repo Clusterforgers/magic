@@ -71,7 +71,7 @@ attack Grizzly Bears>3
 until 5.Main1
 until 6.Att
 attack -
-=== goad and an attack tax: no one is made to pay
+=== goad and an attack tax: no one is made to pay, and the free player is attacked
 players 3
 bf 0 Shiny Impetus !a2.0
 bf 1 Propaganda
@@ -79,4 +79,8 @@ bf 2 Grizzly Bears; Forest*2
 at 3 2 Main1
 do
 until Att
-attack -
+refuse attack -
+attack Grizzly Bears>0
+until Main2
+life 0 16
+taps 2 0

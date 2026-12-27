@@ -1,0 +1,13 @@
+=== Ob Nixilis, Captive Kingpin 3: the card is played after Ob Nixilis is gone
+players 2
+bf 0 Ob Nixilis, Captive Kingpin; Prodigal Sorcerer; Swamp*3
+hand 0 Murder
+lib 0 Forest*3
+do
+act Prodigal Sorcerer > p1
+settle
+size exile 1
+cast Murder > Ob Nixilis, Captive Kingpin
+settle
+land exile:Forest
+count 0 Forest 1

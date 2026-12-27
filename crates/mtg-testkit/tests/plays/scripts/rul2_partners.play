@@ -1,0 +1,96 @@
+=== Kodama of the East Tree 1: X of the entering permanent counts 0
+players 2
+bf 0 Kodama of the East Tree; Forest*4
+hand 0 Hangarback Walker; Llanowar Elves; Plains
+do
+cast Hangarback Walker
+num 2
+settle
+y
+settle
+count 0 Plains 1
+count 0 Llanowar Elves 0
+=== Kodama of the East Tree 1: X of a card in the hand counts 0
+players 2
+bf 0 Kodama of the East Tree
+hand 0 Hangarback Walker; Forest
+do
+land Forest
+settle
+y
+settle
+zone gy 0 Hangarback Walker
+=== Kodama of the East Tree 6: with two commanders Command Beacon takes one of them
+players 2
+commander
+cmd 0 Kodama of the East Tree; Kediss, Emberclaw Familiar
+bf 0 Command Beacon
+do
+act Command Beacon
+settle
+cards Kediss, Emberclaw Familiar
+n
+settle
+zone hand 0 Kediss, Emberclaw Familiar
+zone cmd 0 Kodama of the East Tree
+=== Kodama of the East Tree 7: one commander on the battlefield is enough for lieutenant
+players 2
+commander
+cmd 0 Kodama of the East Tree; Kediss, Emberclaw Familiar
+bf 0 Mountain*2; Loyal Apprentice
+do
+cast Kediss, Emberclaw Familiar
+settle
+until Begin
+settle
+count 0 Thopter 1
+=== Kodama of the East Tree 7: one commander on the battlefield is enough for a free spell
+players 2
+commander
+cmd 0 Kodama of the East Tree; Kediss, Emberclaw Familiar
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Mountain; Llanowar Elves
+hand 0 Deflecting Swat
+hand 1 Shock
+do
+cannot Deflecting Swat
+cast Kediss, Emberclaw Familiar
+settle
+pass
+cast Shock > Grizzly Bears
+pass
+cast Deflecting Swat > stack:Shock
+settle
+target Llanowar Elves
+settle
+count 1 Llanowar Elves 0
+count 0 Grizzly Bears 1
+=== Toothy, Imaginary Friend 5: a player who may not search finds nothing
+players 2
+bf 0 Island*4
+bf 1 Stranglehold
+hand 0 Toothy, Imaginary Friend
+lib 0 Pir, Imaginative Rascal; Forest*2
+do
+cast Toothy, Imaginary Friend
+settle
+target p0
+settle
+y
+settle
+size hand 0 0
+size lib 0 3
+=== Toothy, Imaginary Friend 5: without the ban the partner comes to the hand
+players 2
+bf 0 Island*4
+hand 0 Toothy, Imaginary Friend
+lib 0 Pir, Imaginative Rascal; Forest*2
+do
+cast Toothy, Imaginary Friend
+settle
+target p0
+settle
+y
+cards Pir, Imaginative Rascal
+settle
+zone hand 0 Pir, Imaginative Rascal

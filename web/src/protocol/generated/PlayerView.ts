@@ -5,6 +5,7 @@ import type { CommanderView } from "./CommanderView";
 import type { CompanionView } from "./CompanionView";
 import type { CounterKind } from "./CounterKind";
 import type { DungeonView } from "./DungeonView";
+import type { Fall } from "./Fall";
 import type { LossReason } from "./LossReason";
 import type { ManaNowView } from "./ManaNowView";
 import type { ManaPool } from "./ManaPool";
@@ -33,6 +34,14 @@ life: number,
  * Why the player lost, once they have.
  */
 lost: LossReason | null, 
+/**
+ * By whom and by what they fell; left out while they play and where the reason says it all.
+ */
+fall?: Fall, 
+/**
+ * The number of the turn in which they lost; left out while they play.
+ */
+lost_turn?: number, 
 /**
  * Mana floating in the pool.
  */

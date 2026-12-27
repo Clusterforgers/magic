@@ -3,6 +3,8 @@ import type { FoldedLine } from './logFold'
 
 /** How many times something is said before the log counts it instead. */
 const TIMES_FROM = 3
+/** How many times one line is said before the log counts it. */
+const LINE_FROM = 2
 /** The most lines that are read as one thing said again: a round of passes, a resolution and what it did. */
 const LINES_MOST = 8
 
@@ -24,8 +26,14 @@ function timesFrom(lines: readonly FoldedLine[], from: number, period: number): 
   return Math.floor((at - from) / period)
 }
 
-/** `text` with how often it happened. */
-export const counted = (text: string, times: number): string => `${text} (${times} times)`
+/** `text` with how often it happened: in the words of the number where the line counts one thing. */
+export function counted(text: string, times: number): string {
+  const drawn = /^(.+ draws?) a card$/u.exec(text)
+  if (drawn !== null) return `${drawn[1]} ${times} cards`
+  const made = /^(.+? creates?) an? (.+) token$/u.exec(text)
+  if (made !== null) return `${made[1]} ${times} ${made[2]} tokens`
+  return times === 2 ? `${text} (twice)` : `${text} (${times} times)`
+}
 
 /**
  * `lines` with every run of equal lines, or of equal groups of lines, drawn once: what it tells carries the number, and
@@ -36,9 +44,11 @@ export function foldRepeats(lines: readonly FoldedLine[]): FoldedLine[] {
   let at = 0
   while (at < lines.length) {
     let best = { period: 1, times: 1 }
-    for (let period = 1; period <= LINES_MOST && at + period * TIMES_FROM <= lines.length; period += 1) {
+    for (let period = 1; period <= LINES_MOST; period += 1) {
+      const least = period === 1 ? LINE_FROM : TIMES_FROM
+      if (at + period * least > lines.length) break
       const times = timesFrom(lines, at, period)
-      if (times >= TIMES_FROM && times * period > best.times * best.period) best = { period, times }
+      if (times >= least && times * period > best.times * best.period) best = { period, times }
     }
     const { period, times } = best
     const group = lines.slice(at, at + period)

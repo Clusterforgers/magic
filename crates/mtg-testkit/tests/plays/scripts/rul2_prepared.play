@@ -1,0 +1,14 @@
+=== Dirgur Focusmage 18: the copy costs its mana, X chosen, less one for the Focusmage
+players 2
+bf 0 Dirgur Focusmage // Braingeyser; Island*13
+hand 0 Tidings
+lib 0 Forest*12
+do
+cast Tidings
+settle
+size hand 0 4
+cast Braingeyser
+num 3
+target p0
+settle
+size hand 0 7

@@ -1,0 +1,104 @@
+=== Sephiroth, Fabled SOLDIER 2: reanimated its front face is up
+players 2
+bf 0 Swamp
+gy 0 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel
+hand 0 Reanimate
+do
+cast Reanimate > gy:Sephiroth, Fabled SOLDIER
+settle
+life 0 17
+pt Sephiroth, Fabled SOLDIER 3/3
+=== Sephiroth, Fabled SOLDIER 3: it dies with five others and each one triggers
+players 2
+bf 0 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel; Grizzly Bears*3; Swamp*4
+bf 1 Hill Giant*2
+hand 0 Damnation
+do
+cast Damnation
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+life 1 15
+life 0 25
+zone gy 0 Sephiroth, Fabled SOLDIER; Grizzly Bears*3; Damnation
+=== Sephiroth, Fabled SOLDIER 7: transformed it keeps the value of its front, and has its emblem
+players 2
+bf 0 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel; Mountain*2; Swamp*3
+bf 1 Llanowar Elves*4; Grizzly Bears
+hand 0 Pyroclasm; Murder
+do
+cast Pyroclasm
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+pt Sephiroth, One-Winged Angel 5/5
+mv Sephiroth, One-Winged Angel 3
+life 1 15
+=== Sephiroth, Fabled SOLDIER 6, 9: a token of the back enters with its back up and without an emblem
+players 2
+bf 0 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel; Mountain*4
+bf 1 Llanowar Elves*4; Island*4; Swamp*3; Mirror Gallery
+hand 0 Pyroclasm
+hand 1 Rite of Replication; Murder
+do
+cast Pyroclasm
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+life 1 16
+until 2.Main1
+cast Rite of Replication > Sephiroth, One-Winged Angel
+settle
+count 1 Sephiroth, One-Winged Angel 1
+pt Sephiroth, One-Winged Angel@1 5/5
+cast Murder > Sephiroth, One-Winged Angel@1
+settle
+target p1
+settle
+life 1 15
+life 0 25
+=== Liliana, Heretical Healer 10: a Clone of her is no double-faced card and stays in exile
+players 2
+bf 0 Island*4; Grizzly Bears; Swamp*3
+bf 1 Liliana, Heretical Healer // Liliana, Defiant Necromancer
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Liliana, Heretical Healer
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Liliana, Heretical Healer 0
+zone exile Clone
+=== Liliana, Heretical Healer 13: in the graveyard her mana value is three
+players 2
+bf 0 Swamp
+gy 0 Liliana, Heretical Healer // Liliana, Defiant Necromancer
+hand 0 Unearth
+do
+cast Unearth > gy:Liliana, Heretical Healer
+settle
+count 0 Liliana, Heretical Healer 1

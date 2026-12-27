@@ -422,6 +422,9 @@ fn end(state: &mut GameState, id: ObjectId, outcome: ResolutionOutcome) -> Resul
     }
     if resolving_it {
         state.resolving = None;
+        if !on_stack && let Some(card) = state.objects.get_mut(&id) {
+            card.choices = crate::choose::Choices::default();
+        }
         crate::rules::cle2_end_counter_shields(state);
     }
     let keeps = crate::r281_mana_at_priority::r281_keeps_priority(state, id);

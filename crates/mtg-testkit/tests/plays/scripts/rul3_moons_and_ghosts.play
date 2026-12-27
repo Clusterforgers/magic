@@ -1,0 +1,347 @@
+=== The Soul Stone 1: harnessed is not copied
+players 2
+bf 0 The Soul Stone; Swamp*10; Memnite; Mirror Gallery
+hand 0 Sculpting Steel
+gy 0 Grizzly Bears
+do
+act The Soul Stone
+settle
+cast Sculpting Steel
+settle
+cards The Soul Stone
+settle
+count 0 The Soul Stone 2
+until 3.Upkeep
+target Grizzly Bears
+stack 1
+=== The Soul Stone 3: before it is harnessed it does nothing
+players 2
+bf 0 The Soul Stone
+gy 0 Grizzly Bears
+at 6 1 End
+do
+until 7.Upkeep
+stack 0
+=== The Soul Stone 2: harnessed it returns a creature each upkeep
+players 2
+bf 0 The Soul Stone; Swamp*7; Memnite
+gy 0 Grizzly Bears
+do
+act The Soul Stone
+settle
+until 3.Upkeep
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Imprisoned in the Moon 1: a planeswalker tapped for mana may act once free
+players 2
+bf 0 Ajani, Caller of the Pride !l4; Imprisoned in the Moon !a0.0; Plains*2; Grizzly Bears
+hand 0 Disenchant
+do
+mana Ajani, Caller of the Pride
+cannot Ajani, Caller of the Pride#0
+cast Disenchant > Imprisoned in the Moon
+settle
+tapped Ajani, Caller of the Pride
+act Ajani, Caller of the Pride#0 > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== Imprisoned in the Moon 2: an ability gained afterwards works
+players 2
+bf 0 Forest*3; Serra Angel; Imprisoned in the Moon !a0.3
+do
+isnt Serra Angel Flying
+isnt Serra Angel Creature
+is Serra Angel Land
+mana Serra Angel
+pool 0 C
+=== Imprisoned in the Moon 3: other auras fall off, equipment stays unattached
+players 2
+bf 0 Island*3; Hill Giant !p1; Rancor !a0.3; Bonesplitter !a0.3
+hand 0 Imprisoned in the Moon
+do
+cast Imprisoned in the Moon > Hill Giant
+settle
+count 0 Rancor 0
+count 0 Bonesplitter 1
+on Hill Giant +1/+1 1
+=== Imprisoned in the Moon 4: it stays legendary
+players 2
+bf 0 Island*3
+bf 1 Thalia, Guardian of Thraben; Imprisoned in the Moon !a1.0
+do
+is Thalia, Guardian of Thraben Legendary
+isnt Thalia, Guardian of Thraben Creature
+=== Imprisoned in the Moon 5: a Plains stays a Plains but makes only colorless
+players 2
+bf 0 Plains; Imprisoned in the Moon !a0.0
+do
+is Plains Plains
+mana Plains
+pool 0 C
+=== Steel Overseer 1: itself too
+players 2
+bf 0 Steel Overseer; Memnite; Grizzly Bears
+do
+act Steel Overseer
+settle
+pt Steel Overseer 2/2
+pt Memnite 2/2
+pt Grizzly Bears 2/2
+=== Twinflame Tyrant 1: the same source deals it
+players 2
+bf 0 Twinflame Tyrant; Vampire Nighthawk
+do
+until Att
+attack Vampire Nighthawk>1
+until Main2
+life 1 16
+life 0 24
+=== Twinflame Tyrant 2: all prevented there is nothing to double
+players 2
+bf 0 Twinflame Tyrant; Mountain
+bf 1 Samite Healer
+hand 0 Shock
+do
+cast Shock > p1
+pass
+act Samite Healer > p1
+resolve
+pass
+pass
+ask choose-replacement 1
+replace 0
+life 1 17
+=== Twinflame Tyrant 2: the order the player prefers
+players 2
+bf 0 Twinflame Tyrant; Mountain
+bf 1 Samite Healer
+hand 0 Shock
+do
+cast Shock > p1
+pass
+act Samite Healer > p1
+resolve
+pass
+pass
+ask choose-replacement 1
+replace 1
+life 1 18
+=== Twinflame Tyrant 3: assigned first, then doubled
+players 2
+bf 0 Twinflame Tyrant; Craw Wurm; Rancor !a0.1
+bf 1 Grizzly Bears
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 8
+=== Noble Hierarch 1: each exalted triggers
+players 2
+bf 0 Noble Hierarch; Noble Hierarch; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 4/4
+=== Noble Hierarch 2: two attackers trigger none, though they attack apart
+players 3
+bf 0 Noble Hierarch; Memnite; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1; Memnite>2
+stack 0
+=== Noble Hierarch 3: one put in attacking does not matter
+players 2
+bf 0 Noble Hierarch; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 2
+pt Hero of Bladehold 4/5
+=== Noble Hierarch 4: a teammate's exalted does not trigger
+players 4
+teams two_headed_giant
+bf 0 Grizzly Bears; Noble Hierarch
+bf 1 Noble Hierarch
+do
+until Att
+attack Grizzly Bears>2
+attack -
+settle
+pt Grizzly Bears 3/3
+=== Oran-Rief, the Vastwood 1, 2: every green creature that entered, as it is now
+players 2
+bf 0 Oran-Rief, the Vastwood; Forest*3
+hand 0 Grizzly Bears; Memnite
+bf 1 Llanowar Elves
+do
+cast Grizzly Bears
+settle
+cast Memnite
+settle
+act Oran-Rief, the Vastwood
+settle
+pt Grizzly Bears 3/3
+pt Memnite 1/1
+pt Llanowar Elves 1/1
+=== Oran-Rief, the Vastwood 2: turned green after it entered
+players 2
+bf 0 Oran-Rief, the Vastwood; Forest*2
+hand 0 Memnite; Kenrith's Transformation
+do
+cast Memnite
+settle
+cast Kenrith's Transformation > Memnite
+settle
+act Oran-Rief, the Vastwood
+settle
+pt Memnite 4/4
+=== Kenrith's Transformation 1: the target gone, no card
+players 2
+bf 0 Forest*2; Grizzly Bears; Ashnod's Altar
+hand 0 Kenrith's Transformation
+lib 0 Forest*2
+do
+cast Kenrith's Transformation > Grizzly Bears
+act Ashnod's Altar
+settle
+size hand 0 0
+=== Kenrith's Transformation 2: an ability gained later stays
+players 2
+bf 0 Forest*3; Serra Angel
+hand 0 Kenrith's Transformation; Rancor
+do
+cast Kenrith's Transformation > Serra Angel
+settle
+isnt Serra Angel Flying
+cast Rancor > Serra Angel
+settle
+is Serra Angel Trample
+=== Kenrith's Transformation 3: a later base power wins, an earlier one is lost
+players 2
+bf 0 Forest*3; Craw Wurm; Island*2
+hand 0 Kenrith's Transformation; Sudden Spoiling
+bf 0 Swamp*3
+do
+cast Kenrith's Transformation > Craw Wurm
+settle
+pt Craw Wurm 3/3
+cast Sudden Spoiling > p0
+settle
+pt Craw Wurm 0/2
+=== Kenrith's Transformation 4: counters and changes from before count
+players 2
+bf 0 Forest*3; Craw Wurm !p2
+hand 0 Kenrith's Transformation; Giant Growth
+do
+cast Giant Growth > Craw Wurm
+settle
+cast Kenrith's Transformation > Craw Wurm
+settle
+pt Craw Wurm 8/8
+=== Kenrith's Transformation 5: a green Elk, still legendary, no artifact
+players 2
+bf 0 Forest*2; Traxos, Scourge of Kroog
+hand 0 Kenrith's Transformation
+do
+cast Kenrith's Transformation > Traxos, Scourge of Kroog
+settle
+is Traxos, Scourge of Kroog Legendary
+isnt Traxos, Scourge of Kroog Artifact
+is Traxos, Scourge of Kroog Elk
+isnt Traxos, Scourge of Kroog Construct
+is Traxos, Scourge of Kroog Green
+=== Kenrith's Transformation 6: a creature for a turn stays an Elk
+players 2
+bf 0 Forest*4; Mutavault
+hand 0 Kenrith's Transformation
+do
+act Mutavault
+settle
+cast Kenrith's Transformation > Mutavault
+settle
+until 3.Main1
+is Mutavault Creature
+is Mutavault Elk
+isnt Mutavault Land
+pt Mutavault 3/3
+=== Kaya's Ghostform 1: a token does not return
+players 2
+bf 0 Swamp; Plains*2; Ashnod's Altar
+hand 0 Raise the Alarm; Kaya's Ghostform
+do
+cast Raise the Alarm
+settle
+cast Kaya's Ghostform > Soldier~1
+settle
+act Ashnod's Altar
+cards Soldier~1
+settle
+count 0 Soldier 1
+=== Kaya's Ghostform 2: the aura stays in the graveyard
+players 2
+bf 0 Grizzly Bears; Kaya's Ghostform !a0.0; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Kaya's Ghostform
+=== Kaya's Ghostform 3: exiled and back at once, it stays as it is
+players 2
+bf 0 Elvish Visionary; Kaya's Ghostform !a0.0; Plains
+hand 0 Cloudshift
+lib 0 Forest*5
+do
+cast Cloudshift > Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+size hand 0 1
+=== Kaya's Ghostform 4: another controller, and the aura goes
+players 2
+bf 0 Swamp
+bf 1 Island*4
+bf 0 Grizzly Bears; Kaya's Ghostform !a0.1
+hand 1 Control Magic
+at 6 1 Main1
+do
+cast Control Magic > Grizzly Bears
+settle
+count 0 Kaya's Ghostform 0
+zone gy 0 Kaya's Ghostform
+=== Kaya's Ghostform 5: gone from the graveyard first it stays away
+players 2
+bf 0 Grizzly Bears; Kaya's Ghostform !a0.0; Ashnod's Altar
+bf 1 Swamp; Deathrite Shaman; Forest*2
+hand 1 Cremate
+do
+act Ashnod's Altar
+pass
+cast Cremate > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+size exile 1
+=== Kaya's Ghostform 6: both destroyed together it still returns
+players 2
+bf 0 Grizzly Bears; Kaya's Ghostform !a0.0; Swamp; Plains*3; Forest*3
+hand 0 Vona's Hunger; Wrath of God; Akroma's Vengeance
+do
+cast Akroma's Vengeance
+settle
+count 0 Grizzly Bears 1
+=== Kaya's Ghostform 7: a creature of another returns under yours
+players 2
+bf 0 Control Magic !a1.0; Swamp; Ashnod's Altar
+bf 1 Grizzly Bears
+hand 0 Kaya's Ghostform
+do
+cast Kaya's Ghostform > Grizzly Bears
+settle
+act Ashnod's Altar
+settle
+count 0 Grizzly Bears 1

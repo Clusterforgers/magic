@@ -666,6 +666,9 @@ pub(crate) fn note_definition(state: &mut GameState, definition: &CardDefinition
     if crate::ability_reader::definition_reads_counter_log(definition) {
         state.possible.counter_log = true;
     }
+    if crate::triggers::waits_by_hand(definition) {
+        state.possible.by_hand = true;
+    }
     if crate::ability_reader::definition_works_elsewhere(definition) {
         state.possible.elsewhere = true;
     }
@@ -818,9 +821,14 @@ pub(crate) fn cle_whole_room(object: &GameObject) -> Option<&CardDefinition> {
     whole_of(object).filter(|whole| whole.is_room())
 }
 
-/// The whole flip or preparation card the object is or copies, with both its parts (CR 707.2, 710.1c, 723.2b).
+/// The whole flip, preparation or Adventure card the object is or copies, with both its parts (CR 707.2, 710.1c, 715.2b,
+/// 723.2b); a spell cast as an Adventure is copied as that alone.
 fn copied_whole(object: &GameObject) -> Option<&CardDefinition> {
-    whole_of(object).filter(|whole| whole.copies_whole())
+    whole_of(object).filter(|whole| {
+        whole.copies_whole()
+            && !(whole.layout == mtg_cards::definition::Layout::Adventure
+                && object.zone() == Zone::Stack)
+    })
 }
 
 /// The whole card the object shows a part of; `None` for one that is face down or merged and no copy.

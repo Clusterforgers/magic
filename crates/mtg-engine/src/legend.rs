@@ -36,9 +36,7 @@ pub(crate) fn groups(state: &GameState) -> Vec<Group> {
         let Some(object) = state.object(id) else {
             continue;
         };
-        if !crate::characteristics::has_supertype(state, id, Supertype::Legendary)
-            && !crate::ring::is_legendary_bearer(state, id)
-        {
+        if !crate::characteristics::has_supertype(state, id, Supertype::Legendary) {
             continue;
         }
         let controller = controller_of_object(state, object);
@@ -97,32 +95,58 @@ pub(crate) fn decision(state: &GameState) -> Option<Decision> {
     })
 }
 
-/// The answer to that question: the permanents not chosen are put into their owners' graveyards, all together. They are
-/// not destroyed.
+/// The question asked before permanents die in the same pass, so that all leave at once (CR 704.3). A pass that takes a
+/// player out of the game goes first: nobody who is gone is asked.
+pub(crate) fn with_deaths(state: &GameState, actions: &[Event]) -> Option<Decision> {
+    let leaves = actions.iter().any(|event| left_play(event).is_some());
+    let lost = actions
+        .iter()
+        .any(|event| matches!(event, Event::PlayerLost { .. }));
+    (leaves && !lost).then(|| decision(state)).flatten()
+}
+
+/// The permanent an action of the pass takes from the battlefield.
+fn left_play(event: &Event) -> Option<ObjectId> {
+    match event {
+        Event::CreatureDied { object, .. }
+        | Event::ZoneChanged {
+            object,
+            from: Zone::Battlefield,
+            ..
+        } => Some(*object),
+        _ => None,
+    }
+}
+
+/// The answer to that question: the permanents not chosen are put into their owners' graveyards, all together and with
+/// whatever else the pass does. They are not destroyed.
 pub(crate) fn answer(
     state: &GameState,
     options: &CardsOptions,
     choice: &CardsChoice,
 ) -> Result<Outcome, EngineError> {
     check_cards(options, &choice.0)?;
-    let events = options
+    let gone = |id: &ObjectId| options.from.contains(id) && !choice.0.contains(id);
+    let mut events = crate::sba::check(state);
+    events.retain(|event| !left_play(event).is_some_and(|id| gone(&id)));
+    let ruled = options
         .from
         .iter()
-        .filter(|id| !choice.0.contains(id))
+        .filter(|id| gone(id))
         .filter_map(|id| state.object(*id))
         .map(|object| Event::ZoneChanged {
             object: object.id(),
             from: Zone::Battlefield,
             to: Zone::Graveyard(object.owner()),
             cause: ZoneCause::StateBased(StateRule::LegendRule),
-        })
-        .collect();
+        });
+    events.extend(ruled);
     Ok(Outcome::Events(events))
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a group is two or more legendary permanents of one name that one player controls, found for each player and name and ordered by turn order from the active player and then by name; copies of other players, a single legend, permanents that are not legendary and players who left make none; the question asks the first group's controller for one permanent among them; and the answer puts every other one into its owner's graveyard as a state-based action, refusing an answer that does not name exactly one of them.
+    //! Goal: a group is two or more legendary permanents of one name that one player controls, found for each player and name and ordered by turn order from the active player and then by name; copies of other players, a single legend, permanents that are not legendary and players who left make none; the question asks the first group's controller for one permanent among them; and the answer puts every other one into its owner's graveyard as a state-based action, refusing an answer that does not name exactly one of them; permanents that die in the same pass leave in the same batch, each once.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -276,6 +300,45 @@ mod tests {
             })
             .collect();
         assert_eq!(events, expected);
+    }
+
+    #[rstest]
+    #[case::the_dying_one_is_kept(0, 2)]
+    #[case::the_dying_one_goes_by_the_rule(1, 1)]
+    fn what_dies_in_the_pass_goes_with_the_answer(#[case] kept: usize, #[case] gone: usize) {
+        let mut game = game(&["Ana Ana", ""], 0);
+        let dying = game.zone(Zone::Battlefield)[0];
+        let damage = Event::DamageDealt {
+            source: dying,
+            target: crate::combat::DamageTarget::Object(dying),
+            amount: 99,
+            deathtouch: false,
+            form: crate::combat::DamageForm::Normal,
+            toxic: 0,
+            unpreventable: false,
+        };
+        crate::fold::apply_event(&mut game, &damage).unwrap();
+        let actions = crate::sba::check(&game);
+        let Some(Decision {
+            kind: DecisionKind::ChooseCards(options),
+            ..
+        }) = with_deaths(&game, &actions)
+        else {
+            panic!("the rule asks before the death");
+        };
+        let choice = CardsChoice(vec![options.from[kept]]);
+        let Ok(Outcome::Events(events)) = answer(&game, &options, &choice) else {
+            panic!("a legal answer is events");
+        };
+        let left: Vec<ObjectId> = events.iter().filter_map(left_play).collect();
+        assert_eq!(left.len(), gone);
+        assert!(left.contains(&dying));
+        let lost = Event::PlayerLost {
+            player: PlayerId(1),
+            reason: crate::player::LossReason::ZeroLife,
+        };
+        let with_a_loss = [actions, vec![lost]].concat();
+        assert!(with_deaths(&game, &with_a_loss).is_none());
     }
 
     #[rstest]

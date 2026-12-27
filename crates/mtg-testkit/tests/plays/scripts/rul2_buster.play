@@ -1,0 +1,29 @@
+=== Buster Sword 1: a sorcery is cast as the ability resolves, in combat
+players 2
+bf 0 Buster Sword !a0.1; Hill Giant
+hand 0 Divination
+lib 0 Forest*9
+do
+until Att
+attack Hill Giant>1
+until Dmg
+resolve
+y
+settle
+size hand 0 3
+=== Buster Sword 2: X is 0 for a spell cast this way
+players 2
+bf 0 Buster Sword !a0.1; Hill Giant; Mountain*4
+hand 0 Blaze
+lib 0 Forest*9
+do
+until Att
+attack Hill Giant>1
+until Dmg
+resolve
+y
+target p1
+settle
+life 1 14
+untapped Mountain
+zone gy 0 Blaze

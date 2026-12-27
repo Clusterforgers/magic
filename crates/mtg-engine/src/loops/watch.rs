@@ -165,6 +165,8 @@ pub(crate) struct Watch {
     turn: u32,
     /// Iterations run by shortcuts this turn.
     pub run: u32,
+    /// Triggers that bring each other back without a priority point between them.
+    pub(super) circle: super::circle::Circle,
 }
 
 impl Watch {
@@ -180,6 +182,23 @@ impl Watch {
         self.in_step = 0;
         self.taken.clear();
         self.dropped = 0;
+        self.circle = super::circle::Circle::default();
+    }
+
+    /// The cards of triggers that bring each other back without end, once an answer given `how` brought `events` and no
+    /// player got priority (`circle.rs`).
+    pub(crate) fn circles(
+        &mut self,
+        state: &GameState,
+        how: How,
+        events: &[crate::events::Event],
+    ) -> Option<Vec<String>> {
+        self.circle.note(state, how, events)
+    }
+
+    /// Forgets the triggers put on the stack: a player has priority.
+    pub(crate) fn uncircled(&mut self) {
+        self.circle = super::circle::Circle::default();
     }
 
     /// Notes an answer given.
@@ -260,6 +279,15 @@ impl Watch {
         if marks[last].log == marks[last - period].log || marks[last].rng != marks[first].rng {
             return None;
         }
+        // Each cycle makes as many objects as the one before.
+        let ids = marks[last].next_object - marks[last - period].next_object;
+        let made = |k: usize| {
+            let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
+            to.next_object - from.next_object
+        };
+        if (0..CYCLES).any(|k| made(k) != ids) {
+            return None;
+        }
         let [oldest, older, delta] = [0, 1, 2].map(|k| {
             let from = first + k * period;
             shape::delta(&marks[from].counts, &marks[from + period].counts)
@@ -275,14 +303,10 @@ impl Watch {
         {
             return None;
         }
-        let ids = marks[last].next_object - marks[last - period].next_object;
         let window = marks[first].next_object;
         let mut answers: Option<Vec<Value>> = None;
         for k in 0..CYCLES {
             let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
-            if to.next_object - from.next_object != ids {
-                return None;
-            }
             let cycle: Vec<Value> = self
                 .answers(from, to)?
                 .iter()

@@ -16,7 +16,7 @@ use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaType;
 
 use crate::abilities::Cause;
-use crate::ability_reader::abilities_of;
+use crate::ability_reader::each_ability_of;
 use crate::characteristics::controller_of_object;
 use crate::choose::Target;
 use crate::mana::ManaOption;
@@ -26,6 +26,7 @@ use crate::mana_tally::Traced;
 use crate::object::{Chosen, GameObject, ObjectRef, PermanentState};
 use crate::resolve::Scope;
 use crate::state::GameState;
+use crate::triggers::Watchers;
 use crate::zones::Zone;
 
 /// The distance between the source numbers of the variants a trigger's pick makes of one option: variant `n` of the
@@ -46,41 +47,40 @@ struct Trigger {
 /// in the command zones (a Delves modifier), seat by seat.
 fn triggers(state: &GameState) -> Vec<Trigger> {
     let mut found = Vec::new();
-    let emblems = state.players().iter().flat_map(|player| {
-        state
-            .zone(Zone::Command(player.id()))
-            .iter()
-            .copied()
-            .filter(|id| {
-                state
-                    .object(*id)
-                    .is_some_and(|object| object.kind() == crate::object::ObjectKind::Emblem)
-            })
-    });
-    let sources: Vec<_> = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .copied()
-        .chain(emblems)
-        .collect();
-    for &id in &sources {
-        let Some(object) = state.object(id) else {
-            continue;
-        };
-        for (_, body) in abilities_of(state, id) {
-            let home = if object.zone() == Zone::Battlefield {
-                ZoneKind::Battlefield
-            } else {
-                ZoneKind::Command
-            };
-            let works = matches!(&*body, Ability::Triggered { from, .. } if *from == home);
-            if works && mana_trigger(&body).is_some() {
-                found.push(Trigger {
-                    source: object.reference(),
-                    controller: controller_of_object(state, object),
-                    body,
-                });
+    let mut hears = |object: &GameObject, home: ZoneKind, body: &Arc<Ability>| {
+        let works = matches!(&**body, Ability::Triggered { from, .. } if *from == home);
+        if works && mana_trigger(body).is_some() {
+            found.push(Trigger {
+                source: object.reference(),
+                controller: controller_of_object(state, object),
+                body: Arc::clone(body),
+            });
+        }
+    };
+    // A pass of the layers that asks reads the permanents as far as it has come, which is not kept.
+    let so_far;
+    let watching = if crate::layers::settled() {
+        state.watching_permanents()
+    } else {
+        so_far = Watchers::permanents(state);
+        &so_far
+    };
+    for (id, abilities) in watching.iter() {
+        if let Some(object) = state.object(id) {
+            for (_, body) in abilities {
+                hears(object, ZoneKind::Battlefield, body);
             }
+        }
+    }
+    for player in state.players() {
+        let command = state.zone(Zone::Command(player.id())).iter();
+        for emblem in command
+            .filter_map(|id| state.object(*id))
+            .filter(|object| object.kind() == crate::object::ObjectKind::Emblem)
+        {
+            each_ability_of(state, emblem, |_, body| {
+                hears(emblem, ZoneKind::Command, body);
+            });
         }
     }
     // "Until end of turn, whenever a player taps an Island for mana" waits as a delayed trigger (CR 605.1b, 603.7).
@@ -232,7 +232,8 @@ fn with(mut option: ManaOption, added: &[ManaType]) -> ManaOption {
     option
 }
 
-/// `option` with `added` mana that may be spent only on `only` made by the same tap; no mana leaves it as it is.
+/// `option` with `added` mana that may be spent only on `only` made by the same tap, on anything with nothing listed; no
+/// mana leaves it as it is.
 fn restricted(
     mut option: ManaOption,
     added: Vec<ManaType>,
@@ -288,7 +289,8 @@ fn expand(
                     .enumerate()
                     .map(|(pick, mana)| {
                         let mut next = traced.clone();
-                        if shape.only.is_empty() {
+                        // The restriction of the tap's own mana does not go with the mana added (CR 106.6).
+                        if shape.only.is_empty() && next.option.only.is_empty() {
                             next.option = with(next.option, &mana);
                             next.adds(trigger.source.id, mana);
                         } else {

@@ -1,0 +1,36 @@
+=== Regal Behemoth 2, 5: with a monarch a tapped land adds one mana at once
+players 2
+bf 0 Forest*10
+hand 0 Regal Behemoth
+do
+cast Regal Behemoth
+resolve
+mana Forest for G
+stack 1
+pool 0 G
+settle
+mana Forest#1
+stack 0
+pool 0 UGG
+=== Queen Marchesa 3: the monarch draws in the end step, and damage in combat takes the crown
+players 2
+bf 0 Mountain; Plains; Swamp; Mountain
+bf 1 Serra Angel
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Queen Marchesa
+do
+cast Queen Marchesa
+settle
+until End
+settle
+size hand 0 1
+until 2.Att
+attack Serra Angel>0
+until 2.Main2
+until 2.End
+settle
+size hand 1 2
+until 3.Upkeep
+settle
+count 0 Assassin 1

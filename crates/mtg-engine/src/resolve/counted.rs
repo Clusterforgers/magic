@@ -3,29 +3,143 @@
 
 use std::cell::RefCell;
 
-use mtg_cards::value::Amount;
+use mtg_cards::refs::Ref;
+use mtg_cards::value::{Amount, TurnTally};
 use mtg_core::ids::ObjectId;
 
 use super::{Cx, Resolving, Scope, prim, rules_of, scope_of, tree};
+use crate::choose::Target;
 use crate::events::Counted;
 use crate::object::ObjectRef;
 use crate::state::GameState;
+use crate::zones::Zone;
 
 /// The most amounts one step notes; a step that counts more says the first ones.
 const MOST: usize = 4;
 
-/// Notes that `amount` stood for `value`, once, when it varies and reads nothing hidden.
-pub(super) fn note(noted: &RefCell<Vec<Counted>>, amount: &Amount, value: i64) {
+/// Notes that `amount` stood for `value` in `scope`, once, when it varies, reads nothing hidden and has words for the table.
+pub(super) fn note(scope: &Scope<'_>, noted: &RefCell<Vec<Counted>>, amount: &Amount, value: i64) {
     if !varies(amount) || reads_hidden(amount) {
         return;
     }
-    let counted = Counted {
-        value,
-        reason: mtg_cards::read::amount_words(amount),
+    let words = mtg_cards::read::amount_words(amount);
+    let Some(reason) = table_words(scope, &words).or_else(|| tallied_words(amount)) else {
+        return;
     };
+    let reason = match (amount, reason.strip_prefix("its ")) {
+        // "Its" is the target here, not the source of the ability.
+        (
+            Amount::Stat {
+                of: of @ Ref::Target(_),
+                ..
+            },
+            Some(stat),
+        ) => match pointed(scope, of) {
+            name if name == "it" || name == "they" => reason,
+            name => format!("{name}'s {stat}"),
+        },
+        _ => reason,
+    };
+    // "-1 times the number of Swamps" is how a card shrinks something: the table counts the Swamps.
+    let (reason, value) = match reason.strip_prefix("-1 times ") {
+        Some(counted) => (counted.to_owned(), value.saturating_neg()),
+        None => (reason, value),
+    };
+    let counted = Counted { value, reason };
     let mut list = noted.borrow_mut();
     if list.len() < MOST && !list.contains(&counted) {
         list.push(counted);
+    }
+}
+
+/// The words of the card reader as a player says them: what an ability points at goes by its name ("Regisaur Alpha's
+/// toughness" for "toughness of the triggering object"). None where they show how the card is written down (a bound
+/// name, a condition spelled out) or only that an event had an amount, which the line of that event has said.
+fn table_words(scope: &Scope<'_>, words: &str) -> Option<String> {
+    const INNER: [&str; 4] = ["\u{201c}", "bound ", "(", "the triggering event"];
+    if INNER.iter().any(|inner| words.contains(inner)) {
+        return None;
+    }
+    let mut said = words.replace("attacking player ", "attacking ");
+    let mut point = |phrase: &str, reference: &Ref| {
+        if !said.contains(phrase) {
+            return;
+        }
+        let name = pointed(scope, reference);
+        for stat in ["power", "toughness", "mana value"] {
+            said = said.replace(&format!("{stat} of {phrase}"), &format!("{name}'s {stat}"));
+        }
+        said = said.replace(phrase, &name);
+    };
+    point("the first triggering object", &Ref::TriggeringFirst);
+    point("the triggering object", &Ref::Triggering);
+    point("the triggering player", &Ref::TriggeringPlayer);
+    point("what was paid", &Ref::Paid);
+    for index in (0..MOST_TARGETS).rev() {
+        point(
+            &format!("target {}", u16::from(index) + 1),
+            &Ref::Target(index),
+        );
+    }
+    Some(said.replace("it's ", "its ").replace("they's ", "their "))
+}
+
+/// What a count of the turn is called where the card reader has no words for it ("the damage dealt to your opponents
+/// this turn"), of you, your opponents or everybody; none for the counts few cards read.
+fn tallied_words(amount: &Amount) -> Option<String> {
+    let Amount::Tallied { who, what } = amount else {
+        return None;
+    };
+    let (seat, have) = match who {
+        Ref::You => ("you", "you've"),
+        Ref::Opponents => ("your opponents", "your opponents have"),
+        Ref::EachPlayer => ("players", "players have"),
+        _ => return None,
+    };
+    let said = match what {
+        TurnTally::DamageTaken => format!("the damage dealt to {seat}"),
+        TurnTally::CombatDamageTaken => format!("the combat damage dealt to {seat}"),
+        TurnTally::NoncombatDamageTaken => format!("the noncombat damage dealt to {seat}"),
+        TurnTally::Attackers => format!("the number of creatures {have} attacked with"),
+        TurnTally::LifeGained => format!("the number of times {have} gained life"),
+        TurnTally::LifeGainedTotal => format!("the life {have} gained"),
+        TurnTally::LifeLost | TurnTally::LifeLostMost => format!("the life {have} lost"),
+        TurnTally::SpellsCast => format!("the number of spells {have} cast"),
+        TurnTally::InstantsAndSorceriesCast => {
+            format!("the number of instant and sorcery spells {have} cast")
+        }
+        TurnTally::NoncreatureSpellsCast => {
+            format!("the number of noncreature spells {have} cast")
+        }
+        TurnTally::CreatureSpellsCast => format!("the number of creature spells {have} cast"),
+        TurnTally::Discarded => format!("the number of cards {have} discarded"),
+        TurnTally::Drawn => format!("the number of cards {have} drawn"),
+        TurnTally::LandsPlayed => format!("the number of lands {have} played"),
+        TurnTally::Sacrificed => format!("the number of permanents {have} sacrificed"),
+        _ => return None,
+    };
+    Some(format!("{said} this turn"))
+}
+
+/// How many target specifications a card's words may number.
+const MOST_TARGETS: u8 = 12;
+
+/// What the table calls the one thing `reference` stands for: the name of a card everybody sees, "that player" for a
+/// player, else "it", and "they" for several.
+fn pointed(scope: &Scope<'_>, reference: &Ref) -> String {
+    let found = scope.refs(reference).unwrap_or_default();
+    match found.as_slice() {
+        [Target::Object(one)] => scope
+            .state
+            .object(one.id)
+            .filter(|object| {
+                object.face_down().is_none()
+                    && !matches!(object.zone(), Zone::Hand(_) | Zone::Library(_))
+            })
+            .map_or_else(|| "it".to_owned(), |object| object.card().name.clone()),
+        [Target::Player(_)] => "that player".to_owned(),
+        [_, _, ..] => "they".to_owned(),
+        [] => "it".to_owned(),
     }
 }
 

@@ -1,0 +1,24 @@
+=== Trollbred Guardian 2: without its counters it adapts again
+players 2
+bf 0 Trollbred Guardian; Forest*7; Vampire Hexmage
+do
+act Trollbred Guardian
+settle
+pt Trollbred Guardian 7/7
+act Trollbred Guardian
+settle
+pt Trollbred Guardian 7/7
+act Vampire Hexmage > Trollbred Guardian
+settle
+pt Trollbred Guardian 5/5
+=== Trollbred Guardian 2: once more after the counters are gone
+players 2
+bf 0 Trollbred Guardian; Forest*6; Vampire Hexmage
+do
+act Trollbred Guardian
+settle
+act Vampire Hexmage > Trollbred Guardian
+settle
+act Trollbred Guardian
+settle
+pt Trollbred Guardian 7/7

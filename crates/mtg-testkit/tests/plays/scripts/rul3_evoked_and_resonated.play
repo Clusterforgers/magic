@@ -1,0 +1,345 @@
+=== Mulldrifter 2: the cards first, a spell, then the sacrifice
+players 2
+bf 0 Island*3; Mountain
+hand 0 Mulldrifter
+lib 0 Lightning Bolt*4
+do
+mana Island
+mana Island
+mana Island
+cast Mulldrifter
+resolve
+order 1, 0
+resolve
+size hand 0 2
+count 0 Mulldrifter 1
+cast Lightning Bolt > p1
+resolve
+life 1 17
+resolve
+count 0 Mulldrifter 0
+=== Hydroelectric Specimen 3: a target that would be illegal is not changed
+players 2
+at 6 1 Main1
+bf 0 Island*3; Grizzly Bears; Hill Giant
+bf 1 Swamp*2; Mountain
+hand 0 Hydroelectric Specimen // Hydroelectric Laboratory
+hand 1 Doom Blade
+do
+cast Doom Blade > Grizzly Bears
+pass
+cast Hydroelectric Specimen
+resolve
+target stack:Doom Blade
+settle
+y
+settle
+count 0 Hydroelectric Specimen 0
+count 0 Grizzly Bears 1
+=== Hydroelectric Specimen 3: it stays where the creature is no legal target
+players 2
+at 6 1 Main1
+bf 0 Island*3; Mind Stone
+bf 1 Mountain*2; Forest
+hand 0 Hydroelectric Specimen // Hydroelectric Laboratory
+hand 1 Naturalize
+do
+cast Naturalize > Mind Stone
+pass
+cast Hydroelectric Specimen
+resolve
+target stack:Naturalize
+settle
+y
+settle
+count 0 Hydroelectric Specimen 1
+count 0 Mind Stone 0
+=== Hydroelectric Specimen 5: with creature spells forbidden the land is still played
+players 2
+bf 0 Island*3; Aether Storm
+hand 0 Hydroelectric Specimen // Hydroelectric Laboratory
+do
+cannot Hydroelectric Specimen
+land Hydroelectric Laboratory
+settle
+n
+settle
+count 0 Hydroelectric Laboratory 1
+=== Vernal Fen 1: not a basic land
+players 2
+bf 0 Evolving Wilds; Polluted Delta
+lib 0 Vernal Fen; Mountain; Craw Wurm*4
+do
+act Evolving Wilds
+settle
+refuse cards Vernal Fen
+cards Mountain
+settle
+act Polluted Delta
+settle
+cards Vernal Fen
+settle
+count 0 Vernal Fen 1
+=== Mangara, the Diplomat 3: an attacker that died is still counted
+players 2
+at 6 1 Main1
+bf 0 Mangara, the Diplomat; Mountain
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Lightning Bolt
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 1
+=== Mangara, the Diplomat 3: one removed from combat is not
+players 2
+at 6 1 Main1
+bf 0 Mangara, the Diplomat
+bf 1 Grizzly Bears; Hill Giant; Reconnaissance
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+stack 1
+act Reconnaissance > Grizzly Bears
+settle
+size hand 0 0
+=== Mangara, the Diplomat 4: the second spell countered, the card is drawn before it
+players 2
+at 6 1 Main1
+bf 0 Mangara, the Diplomat; Island*2
+bf 1 Mountain*2
+hand 0 Counterspell
+hand 1 Shock; Lightning Bolt
+lib 0 Forest*5
+do
+cast Shock > p0
+settle
+size hand 0 1
+cast Lightning Bolt > p0
+stack 2
+resolve
+stack 1
+size hand 0 2
+=== Mangara, the Diplomat 5: three attackers draw one card
+players 2
+at 6 1 Main1
+bf 0 Mangara, the Diplomat
+bf 1 Grizzly Bears; Hill Giant; Memnite
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>0; Hill Giant>0; Memnite>0
+settle
+size hand 0 1
+=== Trouble in Pairs 1, 3: an extra turn is skipped, one from before is not lost when it is gone
+players 2
+at 6 1 Main1
+bf 0 Trouble in Pairs; Forest
+bf 1 Island*5
+hand 1 Time Warp
+do
+cast Time Warp > p1
+settle
+until 7.Main1
+taps 1 5
+=== Trouble in Pairs 2, 4: a countered first spell counts, cast before it was there
+players 2
+at 6 1 Main1
+bf 0 Trouble in Pairs; Island*2
+bf 1 Mountain*2
+hand 0 Counterspell
+hand 1 Shock; Lightning Bolt
+lib 0 Forest*5
+do
+cast Shock > p0
+pass
+cast Counterspell > stack:Shock
+settle
+cast Lightning Bolt > p0
+stack 2
+settle
+size hand 0 1
+=== Trouble in Pairs 5: three times in a turn
+players 2
+at 6 1 Main1
+bf 0 Trouble in Pairs
+bf 1 Mountain*2; Island*3; Grizzly Bears; Hill Giant
+hand 1 Divination; Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Divination
+settle
+size hand 0 1
+cast Shock > p0
+settle
+size hand 0 2
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+settle
+size hand 0 3
+=== Trouble in Pairs 6: in each combat
+players 2
+at 6 1 Main1
+bf 0 Trouble in Pairs
+bf 1 Mountain*4; Grizzly Bears; Hill Giant
+hand 1 Relentless Assault
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+settle
+size hand 0 1
+until Main2
+cast Relentless Assault
+settle
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+settle
+size hand 0 2
+=== Strionic Resonator 2: Elite Arcanist with two cards, both are copied
+players 2
+bf 0 Strionic Resonator; Island*4; Wastes*8
+hand 0 Elite Arcanist; Lightning Bolt; Shock
+do
+mana Island
+mana Island
+mana Island
+mana Island
+cast Elite Arcanist
+resolve
+act Strionic Resonator
+target stack:ability of Elite Arcanist
+resolve
+resolve
+y
+cards Lightning Bolt
+settle
+y
+until 3.Main1
+act Elite Arcanist
+settle
+taps 0 2
+cards Shock
+target p1
+y
+target p1
+settle
+life 1 15
+=== Strionic Resonator 4: the mode is copied
+players 2
+bf 0 Strionic Resonator; Wastes*2; Swamp*4; Forest
+bf 1 Memnite; Craw Wurm
+gy 0 Grizzly Bears
+hand 0 Ravenous Chupacabra
+do
+cast Ravenous Chupacabra
+resolve
+target Memnite
+act Strionic Resonator
+target stack:ability of Ravenous Chupacabra
+resolve
+y
+target Craw Wurm
+settle
+count 1 Memnite 0
+count 1 Craw Wurm 0
+=== Strionic Resonator 6: Bogardan Hellkite's division is copied
+players 2
+bf 0 Strionic Resonator; Wastes*2; Mountain*8
+bf 1 Hill Giant; Craw Wurm
+hand 0 Bogardan Hellkite
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast Bogardan Hellkite
+resolve
+target Hill Giant; p1
+divide Hill Giant=3; p1=2
+act Strionic Resonator
+target stack:ability of Bogardan Hellkite
+resolve
+y
+refuse target Craw Wurm
+target Craw Wurm; p1
+settle
+life 1 16
+count 1 Hill Giant 0
+damaged Craw Wurm 3
+=== Strionic Resonator 7, 8: the same source, the choice made again
+players 2
+bf 0 Strionic Resonator; Wastes*2; Mayhem Devil; Evolving Wilds
+lib 0 Forest*5
+do
+act Evolving Wilds
+target p1
+act Strionic Resonator
+target stack:ability of Mayhem Devil
+resolve
+n
+settle
+life 1 18
+=== Elspeth, Storm Slayer 1: the additional tokens are tapped and attacking
+players 2
+bf 0 Elspeth, Storm Slayer !l5; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 4
+tapped Soldier~4
+attacking Soldier~4>1
+=== Ophiomancer 1, 2: with a Snake it does not trigger, whoever made it
+players 2
+bf 0 Ophiomancer; Realmwalker
+do
+until 2.Upkeep
+stack 0
+until 2.Main1
+count 0 Snake 0
+=== Ophiomancer 3: a Snake in response
+players 2
+bf 0 Ophiomancer; Ophiomancer
+do
+until 2.Upkeep
+order
+stack 2
+settle
+count 0 Snake 1
+=== Realmwalker 4: without abilities it is still every type
+players 2
+bf 0 Realmwalker; Forest*2; Humility
+do
+is Realmwalker Goblin
+is Realmwalker Snake
+pt Realmwalker 1/1
+=== Realmwalker 5: with no type chosen no creature is cast from the library
+players 2
+bf 0 Realmwalker; Forest*2
+lib 0 Grizzly Bears; Forest
+do
+cannot lib:Grizzly Bears
+=== Realmwalker 10: all costs are paid
+players 2
+bf 0 Forest*5
+hand 0 Realmwalker
+lib 0 Grizzly Bears; Forest
+do
+cast Realmwalker
+settle
+opt Bear
+settle
+cast lib:Grizzly Bears
+taps 0 5
+settle
+count 0 Grizzly Bears 1

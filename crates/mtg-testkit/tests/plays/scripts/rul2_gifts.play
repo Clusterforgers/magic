@@ -1,0 +1,254 @@
+=== Galvanic Iteration 1: put into the graveyard in the own turn it is cast again at once
+players 2
+bf 0 Island*3; Mountain*3
+hand 0 Galvanic Iteration; Shock
+do
+cast Galvanic Iteration
+settle
+cast gy:Galvanic Iteration
+settle
+zone exile Galvanic Iteration
+cast Shock > p1
+settle
+n
+settle
+n
+settle
+life 1 14
+=== Dreadhorde Invasion 5, 6: among two Armies one is chosen and becomes a Zombie
+players 2
+at 2 1 Main1
+bf 0 Dreadhorde Invasion; Changeling Outcast; Island*3
+lib 0 Forest*5
+hand 0 Treason of Isengard
+do
+until 3.Upkeep
+settle
+count 0 Zombie Army 0
+on Changeling Outcast +1/+1 1
+=== Dreadhorde Invasion 6: an Orc Army becomes a Zombie too
+players 2
+bf 0 Island*3; Swamp*2
+lib 0 Forest*5
+hand 0 Treason of Isengard; Dreadhorde Invasion
+do
+cast Treason of Isengard
+settle
+cast Dreadhorde Invasion
+settle
+until 3.Main1
+settle
+count 0 Orc Army 1
+is Orc Army Zombie
+is Orc Army Orc
+pt Orc Army 3/3
+=== Dreadhorde Invasion 9: power five as it attacks is too little, a bonus comes too late
+players 2
+bf 0 Island*2; Forest; Glorious Anthem*3; Dreadhorde Invasion; Memnite
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Callous Dismissal; Giant Growth
+do
+cast Callous Dismissal > Memnite
+settle
+until 3.Main1
+settle
+pt Zombie Army 5/5
+until Att
+attack Zombie Army>1
+stack 0
+cast Giant Growth > Zombie Army
+settle
+until Main2
+life 1 12
+life 0 19
+=== Dreadhorde Invasion 9: power six as it attacks is enough
+players 2
+bf 0 Island*2; Forest; Glorious Anthem*4; Dreadhorde Invasion; Memnite
+lib 0 Forest*5
+lib 1 Forest*5
+hand 0 Callous Dismissal
+do
+cast Callous Dismissal > Memnite
+settle
+until 3.Main1
+settle
+pt Zombie Army 6/6
+until Att
+attack Zombie Army>1
+stack 1
+until Main2
+life 1 14
+life 0 25
+=== Dawn's Truce 1, 3: the opponent chosen draws as the spell resolves
+players 4
+bf 0 Plains*2; Grizzly Bears
+hand 0 Dawn's Truce
+lib 2 Forest*3
+do
+cast Dawn's Truce
+costs 65538
+size hand 2 0
+settle
+size hand 2 1
+size hand 1 0
+is Grizzly Bears Hexproof
+is Grizzly Bears Indestructible
+=== Dawn's Truce 5: the gift is promised once
+players 2
+bf 0 Plains*2; Grizzly Bears
+hand 0 Dawn's Truce
+do
+cast Dawn's Truce
+refuse costs 0,0
+costs 65537
+=== Dawn's Truce 4: countered, no gift is given
+players 2
+bf 0 Plains*2; Grizzly Bears
+bf 1 Island*2
+hand 0 Dawn's Truce
+hand 1 Counterspell
+lib 1 Forest*3
+do
+cast Dawn's Truce
+costs 65537
+pass
+cast Counterspell > stack:Dawn's Truce
+settle
+size hand 1 0
+isnt Grizzly Bears Hexproof
+=== Wear Down 4: without its targets no gift is given
+players 2
+bf 0 Forest*2
+bf 1 Sol Ring; Helm of Awakening; Plains; Island*2
+hand 0 Wear Down
+hand 1 Hurkyl's Recall
+lib 1 Forest*3
+do
+cast Wear Down
+costs 65537
+target Sol Ring
+target Helm of Awakening
+pass
+cast Hurkyl's Recall > p1
+settle
+size hand 1 2
+=== Wear Down 6: the copy gives the gift too
+players 2
+bf 0 Forest*2; Mountain*2
+bf 1 Darksteel Myr; Helm of Awakening
+hand 0 Wear Down; Reverberate
+lib 1 Forest*3
+do
+cast Wear Down
+costs 65537
+target Darksteel Myr
+target Helm of Awakening
+cast Reverberate > stack:Wear Down
+resolve
+n
+target Helm of Awakening
+resolve
+size hand 1 1
+settle
+size hand 1 2
+count 1 Darksteel Myr 1
+count 1 Helm of Awakening 0
+=== Dawn's Truce 6: the copy gives the gift too
+players 2
+bf 0 Plains*2; Mountain*4
+hand 0 Dawn's Truce; Reverberate
+lib 1 Forest*3
+do
+cast Dawn's Truce
+costs 65537
+cast Reverberate > stack:Dawn's Truce
+settle
+size hand 1 2
+=== Wear Down 7: without the promise it has one target
+players 2
+bf 0 Forest*2
+bf 1 Sol Ring; Helm of Awakening
+hand 0 Wear Down
+do
+cast Wear Down
+costs -
+refuse target Sol Ring; Helm of Awakening
+target Sol Ring
+settle
+count 1 Helm of Awakening 1
+count 1 Sol Ring 0
+=== Scrapshooter 2, 7: a permanent gives its gift by a trigger, promised without a target too
+players 2
+bf 0 Forest*3
+hand 0 Scrapshooter
+lib 1 Forest*3
+do
+cast Scrapshooter
+costs 65537
+resolve
+size hand 1 0
+settle
+size hand 1 1
+count 0 Scrapshooter 1
+=== Scrapshooter 6: a copy of it has promised nothing
+players 2
+bf 0 Forest*3; Island*4
+bf 1 Sol Ring; Helm of Awakening
+hand 0 Scrapshooter; Clone
+lib 1 Forest*3
+do
+cast Scrapshooter
+costs 65537
+resolve
+order 0,1
+target Sol Ring
+settle
+size hand 1 1
+count 1 Sol Ring 0
+cast Clone
+settle
+cards Scrapshooter
+settle
+size hand 1 1
+count 1 Helm of Awakening 1
+=== Into the Flood Maw 4: countered it gives no Fish
+players 2
+bf 0 Island
+bf 1 Island*2; Sol Ring
+hand 0 Into the Flood Maw
+hand 1 Counterspell
+do
+cast Into the Flood Maw
+costs 65537
+target Sol Ring
+pass
+cast Counterspell > stack:Into the Flood Maw
+settle
+count 1 Fish 0
+count 1 Sol Ring 1
+=== Into the Flood Maw 4: with the gift an artifact returns and a tapped Fish comes
+players 2
+bf 0 Island
+bf 1 Sol Ring
+hand 0 Into the Flood Maw
+do
+cast Into the Flood Maw
+costs 65537
+target Sol Ring
+settle
+count 1 Fish 1
+tapped Fish
+zone hand 1 Sol Ring
+=== Into the Flood Maw 5: without the gift an artifact is no target
+players 2
+bf 0 Island
+bf 1 Sol Ring; Grizzly Bears
+hand 0 Into the Flood Maw
+do
+cast Into the Flood Maw
+costs -
+refuse target Sol Ring
+target Grizzly Bears
+settle
+zone hand 1 Grizzly Bears

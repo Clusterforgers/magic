@@ -1,0 +1,361 @@
+=== Negate 1: an artifact creature is a creature spell
+players 2
+bf 0 Island*2
+hand 0 Negate
+hand 1 Ornithopter; Sol Ring
+bf 1 Forest*4
+at 6 1 Main1
+do
+cast Ornithopter
+pass
+cannot Negate
+settle
+cast Sol Ring
+pass
+can Negate
+=== Swan Song 1: the target cannot be countered, the Bird comes
+players 2
+bf 0 Island; Grizzly Bears
+bf 1 Swamp; Forest
+hand 0 Swan Song
+hand 1 Abrupt Decay
+do
+pass
+cast Abrupt Decay > Grizzly Bears
+pass
+cast Swan Song > stack:Abrupt Decay
+settle
+count 1 Bird 1
+count 0 Grizzly Bears 0
+=== Toxic Deluge 1: later creatures and a land animated later stay whole
+players 2
+bf 0 Swamp*4; Mutavault; Hill Giant
+hand 0 Toxic Deluge; Vampire of the Dire Moon
+do
+cast Toxic Deluge
+num 1
+settle
+life 0 19
+pt Hill Giant 2/2
+cast Vampire of the Dire Moon
+settle
+pt Vampire of the Dire Moon 1/1
+=== Toxic Deluge 1: a land that becomes a creature later
+players 2
+bf 0 Swamp*4; Mutavault
+hand 0 Toxic Deluge
+do
+cast Toxic Deluge
+num 2
+settle
+act Mutavault
+settle
+pt Mutavault 2/2
+=== Toxic Deluge 2: without its mana cost X is still chosen and paid
+players 2
+bf 0 Omniscience; Hill Giant
+hand 0 Toxic Deluge
+do
+cast Toxic Deluge
+num 2
+settle
+life 0 18
+pt Hill Giant 1/1
+=== Generous Gift 1: no target, no Elephant
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Generous Gift
+do
+cast Generous Gift > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Elephant 0
+count 0 Elephant 0
+=== Generous Gift 1: an indestructible target still brings the Elephant
+players 2
+bf 0 Plains*3
+bf 1 Darksteel Citadel
+hand 0 Generous Gift
+do
+cast Generous Gift > Darksteel Citadel
+settle
+count 1 Darksteel Citadel 1
+count 1 Elephant 1
+=== Pongify 1: no target, no Ape
+players 2
+bf 0 Island
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Pongify
+do
+cast Pongify > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Ape 0
+count 0 Ape 0
+=== Pongify 1: an indestructible target still brings the Ape
+players 2
+bf 0 Island
+bf 1 Darksteel Myr
+hand 0 Pongify
+do
+cast Pongify > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+count 1 Ape 1
+=== Anguished Unmaking 1: no target, no life lost
+players 2
+bf 0 Swamp; Plains*2
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Anguished Unmaking
+do
+cast Anguished Unmaking > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+life 0 20
+zone gy 0 Anguished Unmaking
+=== Assassin's Trophy 1: an indestructible target still lets its controller search
+players 2
+bf 0 Swamp; Forest
+bf 1 Darksteel Citadel
+hand 0 Assassin's Trophy
+lib 1 Island; Grizzly Bears
+do
+cast Assassin's Trophy > Darksteel Citadel
+settle
+ask yes-no 1
+y
+cards Island
+settle
+count 1 Darksteel Citadel 1
+untapped Island
+=== Assassin's Trophy 2: no target, no search
+players 2
+bf 0 Swamp; Forest
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Assassin's Trophy
+lib 1 Island; Grizzly Bears
+do
+cast Assassin's Trophy > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+ask priority 0
+noevent LibraryShuffled
+=== Assassin's Trophy 3: no search, no shuffle
+players 2
+bf 0 Swamp; Forest
+bf 1 Grizzly Bears
+hand 0 Assassin's Trophy
+lib 1 Island; Grizzly Bears
+do
+cast Assassin's Trophy > Grizzly Bears
+settle
+n
+settle
+noevent LibraryShuffled
+count 1 Island 0
+=== Feed the Swarm 1: X is 0
+players 2
+bf 0 Swamp*2
+bf 1 Walking Ballista !p3
+hand 0 Feed the Swarm
+do
+cast Feed the Swarm > Walking Ballista
+settle
+life 0 20
+count 1 Walking Ballista 0
+=== Feed the Swarm 2: the mana value the permanent had, a copy's
+players 2
+at 6 1 Main1
+bf 0 Swamp*2; Grizzly Bears
+bf 1 Island*4
+hand 1 Clone
+hand 0 Feed the Swarm
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+until 7.Main1
+cast Feed the Swarm > Grizzly Bears@1
+settle
+life 0 18
+zone gy 1 Clone
+=== Feed the Swarm 3: no target, no life lost
+players 2
+bf 0 Swamp*2
+bf 1 Hill Giant; Viscera Seer
+hand 0 Feed the Swarm
+do
+cast Feed the Swarm > Hill Giant
+pass
+act Viscera Seer
+cards Hill Giant
+settle
+scry -
+settle
+life 0 20
+=== Feed the Swarm 3: an indestructible target costs its mana value
+players 2
+bf 0 Swamp*2
+bf 1 Darksteel Myr
+hand 0 Feed the Swarm
+do
+cast Feed the Swarm > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+life 0 17
+=== Mana Drain 1: the target is gone, no mana
+players 2
+bf 0 Island*3
+bf 1 Mountain
+hand 0 Mana Drain; An Offer You Can't Refuse
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast Mana Drain > stack:Lightning Bolt
+cast An Offer You Can't Refuse > stack:Lightning Bolt
+settle
+until Main2
+settle
+pool 0 -
+=== Mana Drain 1: a spell that cannot be countered still gives its mana
+players 2
+bf 0 Island*2; Grizzly Bears
+bf 1 Swamp; Forest
+hand 0 Mana Drain
+hand 1 Abrupt Decay
+do
+pass
+cast Abrupt Decay > Grizzly Bears
+pass
+cast Mana Drain > stack:Abrupt Decay
+settle
+count 0 Grizzly Bears 0
+until Main2
+settle
+pool 0 CC
+=== Mana Drain 2: on the opponent's turn it waits for the next first main phase
+players 2
+at 6 1 Main1
+bf 0 Island*2
+bf 1 Forest*2
+hand 0 Mana Drain
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Mana Drain > stack:Grizzly Bears
+settle
+until 6.Main2
+stack 0
+until 7.Main1
+settle
+pool 0 CC
+=== Deflecting Swat 1, 4: one target stays one, two keep their shares
+players 2
+commander
+cmd 1 Grizzly Bears
+bf 0 Mountain*3; Hill Giant; Llanowar Elves
+bf 1 Mountain*2; Hill Giant; Llanowar Elves
+hand 0 Deflecting Swat
+hand 1 Twin Bolt
+do
+pass
+cast Twin Bolt
+target Llanowar Elves@0; p0
+divide Llanowar Elves=1; p0=1
+pass
+cast Deflecting Swat > stack:Twin Bolt
+settle
+y
+target Llanowar Elves@1; p1
+settle
+life 0 40
+life 1 39
+count 1 Llanowar Elves 0
+count 0 Llanowar Elves 1
+=== Deflecting Swat 1: the number of targets cannot change
+players 2
+bf 0 Mountain*3; Llanowar Elves
+bf 1 Mountain*2; Hill Giant; Llanowar Elves
+hand 0 Deflecting Swat
+hand 1 Twin Bolt
+do
+pass
+cast Twin Bolt > p0
+pass
+cast Deflecting Swat > stack:Twin Bolt
+settle
+refuse target Llanowar Elves@1; p1
+target Llanowar Elves@1
+settle
+life 0 20
+count 1 Llanowar Elves 0
+=== Deflecting Swat 2: another player's commander will do
+players 2
+commander
+at 6 1 Main1
+cmd 1 Grizzly Bears
+bf 1 Forest*2
+bf 0 Mountain*4
+hand 0 Act of Treason; Lightning Bolt; Deflecting Swat
+do
+cast Grizzly Bears
+settle
+until 7.Main1
+cast Act of Treason > Grizzly Bears
+settle
+cast Lightning Bolt > p1
+taps 0 4
+cast Deflecting Swat > stack:Lightning Bolt
+settle
+=== Deflecting Swat 2: one of two commanders is enough
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Forest; Island; Mountain
+hand 0 Lightning Bolt; Deflecting Swat
+do
+cast Thrasios, Triton Hero
+settle
+cast Lightning Bolt > p1
+taps 0 3
+can Deflecting Swat
+=== Deflecting Swat 5: the new target must be legal for the spell
+players 2
+bf 0 Mountain*3; Grizzly Bears; Slippery Bogle
+bf 1 Swamp*3; Llanowar Elves; Darksteel Citadel
+hand 0 Deflecting Swat
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+pass
+cast Deflecting Swat > stack:Murder
+settle
+refuse target p1
+refuse target Darksteel Citadel
+refuse target Slippery Bogle
+target Llanowar Elves
+settle
+count 1 Llanowar Elves 0
+count 0 Grizzly Bears 1

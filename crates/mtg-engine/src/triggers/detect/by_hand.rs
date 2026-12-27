@@ -23,6 +23,11 @@ pub struct ByHandDue {
     pub text: String,
 }
 
+/// Whether a line of the card is played by hand each time an event happens.
+pub(crate) fn waits_by_hand(definition: &mtg_cards::CardDefinition) -> bool {
+    definition.manual.iter().any(|clause| clause.when.is_some())
+}
+
 /// The by-hand lines of the permanents that wait for `happened`, judged against `state`, in battlefield order.
 fn lines_due(
     state: &GameState,
@@ -62,7 +67,7 @@ fn lines_due(
 /// event happens, then once for the events of the batch together. What leaves the battlefield is judged against `pre`
 /// as a trigger is (CR 603.10a), the rest against `post`.
 pub fn due(pre: &GameState, events: &[Event], post: &GameState) -> Vec<ByHandDue> {
-    if !post.watches() {
+    if !post.possible.by_hand || !post.watches() {
         return Vec::new();
     }
     let caused = crate::triggers::cause_of(pre, events, post);

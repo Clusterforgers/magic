@@ -1,0 +1,41 @@
+=== Phantasmal Image 1: no counters, no tap, and it is an Illusion too
+players 2
+bf 0 Island*2
+bf 1 Hill Giant !p2 !t
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Hill Giant
+settle
+pt Hill Giant@0 3/3
+untapped Hill Giant@0
+is Hill Giant@0 Illusion
+is Hill Giant@0 Giant
+=== Phantasmal Image 1: a target makes the copy go
+players 2
+bf 0 Island*2
+bf 1 Hill Giant; Mountain
+hand 0 Phantasmal Image
+hand 1 Shock
+do
+cast Phantasmal Image
+settle
+cards Hill Giant
+settle
+pass
+cast Shock > Hill Giant@0
+resolve
+count 0 Hill Giant 0
+=== Phantasmal Image 3: a copy of a creature with X has X 0
+players 2
+bf 0 Island*2
+bf 1 Hangarback Walker !p3
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Hangarback Walker
+settle
+count 0 Hangarback Walker 0
+zone gy 0 Phantasmal Image

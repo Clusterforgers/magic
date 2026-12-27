@@ -9,6 +9,7 @@ node web/bench/run.mjs --a origin/main --b HEAD          # both versions, every 
 node web/bench/run.mjs --a origin/main                   # one version: its numbers and its worst flows
 node web/bench/readers.mjs prepare --run <dir>           # the pictures and goals for fresh readers
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
+node web/bench/words.mjs <films> <out> [seat|watch]      # how often each line of the log comes up in recorded bot games
 ```
 
 How fast the pages load and answer is measured by `web/bench/speed.mjs` ([performance.md](performance.md), Web client).
@@ -109,6 +110,10 @@ Readers are a stand-in for people: language models that see one picture and one 
 ### Moments
 
 `web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
+
+### What happened
+
+`web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.
 
 ### Crowded tables
 

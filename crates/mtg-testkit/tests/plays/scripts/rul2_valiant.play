@@ -1,0 +1,40 @@
+=== Heartfire Hero 2: the counter comes before the spell
+players 2
+bf 0 Heartfire Hero; Mountain
+hand 0 Shock
+do
+cast Shock > Heartfire Hero
+resolve
+pt Heartfire Hero 2/2
+stack 1
+settle
+life 1 18
+=== Heartfire Hero 4: a copy that targets it triggers, once a turn
+players 2
+bf 0 Heartfire Hero !p3; Mountain*3
+hand 0 Shock; Reverberate
+do
+cast Shock > p1
+cast Reverberate > stack:Shock
+resolve
+y
+target Heartfire Hero
+stack 3
+resolve
+pt Heartfire Hero 5/5
+settle
+life 1 18
+=== Heartfire Hero 3: a spell turned to it triggers
+players 2
+bf 0 Heartfire Hero !p3; Mountain; Island*2
+hand 0 Shock; Redirect
+do
+cast Shock > p1
+cast Redirect > stack:Shock
+resolve
+target Heartfire Hero
+stack 2
+resolve
+pt Heartfire Hero 5/5
+settle
+life 1 20

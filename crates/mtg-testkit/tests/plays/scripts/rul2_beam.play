@@ -1,0 +1,45 @@
+=== Federation Resupply 4: beamed up and countered it is exiled
+players 2
+bf 0 Plains*4; Grizzly Bears
+bf 1 Island*2
+gy 0 Federation Resupply
+hand 1 Counterspell
+do
+cast gy:Federation Resupply
+pass
+cast Counterspell > stack:Federation Resupply
+settle
+zone exile Federation Resupply
+zone hand 0 Grizzly Bears
+=== Federation Resupply 5: never cast before it is beamed up, and then exiled
+players 2
+bf 0 Plains*4; Grizzly Bears
+gy 0 Federation Resupply
+lib 0 Forest; Bonesplitter; Forest
+do
+cast gy:Federation Resupply
+settle
+cards Bonesplitter
+settle
+zone exile Federation Resupply
+zone hand 0 Grizzly Bears; Bonesplitter
+=== Federation Resupply 3: without a creature to return it is not cast
+players 2
+bf 0 Plains*4
+gy 0 Federation Resupply
+do
+refuse cast gy:Federation Resupply
+=== Federation Resupply 6: put there in the own turn it is cast before anyone else acts
+players 2
+bf 0 Plains*4; Grizzly Bears; Zombie Infestation
+bf 1 Relic of Progenitus
+hand 0 Federation Resupply; Shock
+lib 0 Forest*3
+do
+act Zombie Infestation
+settle
+cast gy:Federation Resupply
+settle
+cards Zombie
+settle
+zone exile Federation Resupply

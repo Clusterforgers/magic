@@ -1,0 +1,74 @@
+=== Inspiring Statuary 4: the artifact tapped for the cost is then sacrificed
+players 2
+bf 0 Inspiring Statuary !t; Memnite; Swamp
+lib 0 Forest*5
+hand 0 Altar's Reap
+do
+cast Altar's Reap
+settle
+size hand 0 2
+zone gy 0 Altar's Reap; Memnite
+=== Inspiring Statuary 5, 6: X first, then the artifacts pay their share, the value stays
+players 2
+bf 0 Inspiring Statuary; Helm of Awakening !t; Memnite; Mountain*3
+hand 0 Blaze
+do
+cast Blaze
+num 5
+target p1
+taps 0 3
+settle
+life 1 15
+=== Kappa Cannoneer 8, 10: tapped Equipment leaves its creature untapped and its bonus on
+players 2
+bf 0 Bonesplitter !a0.1; Grizzly Bears; Island*5
+hand 0 Kappa Cannoneer
+do
+cast Kappa Cannoneer
+tapped Bonesplitter
+untapped Grizzly Bears
+pt Grizzly Bears 4/2
+=== Inspiring Statuary 11: an artifact tapped for mana does not pay again
+players 2
+bf 0 Inspiring Statuary !t; Sol Ring; Mountain
+hand 0 Blaze
+do
+cast Blaze
+refuse num 3
+num 2
+target p1
+settle
+life 1 18
+=== Mosswort Bridge 3, 4: one of four cards is exiled face down, played free with enough power
+players 2
+bf 0 Forest; Serra Angel; Serra Angel; Hill Giant
+lib 0 Forest; Hill Giant; Shock; Plains; Island
+hand 0 Mosswort Bridge
+do
+land Mosswort Bridge
+tapped Mosswort Bridge
+settle
+cards Hill Giant
+settle
+size exile 1
+size lib 0 4
+until 3.Main1
+act Mosswort Bridge
+settle
+y
+settle
+count 0 Hill Giant 2
+=== Archway of Innovation 5: improvise pays for a flashback
+players 2
+bf 0 Archway of Innovation; Island*2; Memnite*3; Mountain
+gy 0 Faithless Looting
+lib 0 Forest*5
+hand 0 Shock; Opt
+do
+act Archway of Innovation
+settle
+cast gy:Faithless Looting
+settle
+cards Shock; Opt
+settle
+zone exile Faithless Looting

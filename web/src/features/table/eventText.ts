@@ -6,6 +6,8 @@ import type {
   AttackTarget,
   Cause,
   Choice,
+  ChoiceOption,
+  Choices,
   ContinuousEffect,
   Chosen,
   Counted,
@@ -14,6 +16,7 @@ import type {
   DeathCause,
   Event,
   EventView,
+  Fall,
   Granter,
   HiddenEvent,
   ManaCost,
@@ -65,6 +68,8 @@ export interface EventNames {
   granter?(id: ObjectId): Granter | undefined
   /** The name of a door (0 or 1) of a Room, when the viewer knows it. */
   door?(id: ObjectId, door: number): string | undefined
+  /** By whom and by what a seat that lost fell, when the viewer knows it. */
+  fall?(seat: PlayerId): Fall | undefined
   /** The name of the boss whose command zone holds `id` (one of its boss abilities), else undefined. */
   boss?(id: ObjectId): string | undefined
 }
@@ -114,8 +119,8 @@ function chosenWords(chosen: Chosen, n: EventNames): string {
 }
 
 /**
- * A spell or ability on the stack by name: a spell as its card is named, an ability as "an ability of" its source
- * (capitalised at the start of a sentence), so a trigger is never mistaken for the card it comes from; an ability that
+ * A spell or ability on the stack by name: a spell as its card is named, an ability as its source's ("Soul
+ * Warden's ability"), so a trigger is never mistaken for the card it comes from; an ability that
  * no object gives its source (the Ring's) is named after what gives it.
  */
 function stackName(n: EventNames, id: ObjectId, start: boolean): string {
@@ -123,7 +128,15 @@ function stackName(n: EventNames, id: ObjectId, start: boolean): string {
   if (granter !== undefined) return granterAbility(granter, start)
   const source = n.ability?.(id)
   if (source === undefined) return n.card(id)
-  return `${start ? 'An' : 'an'} ability of ${n.card(source)}`
+  return abilityOf(n.card(source))
+}
+
+/** The ability of `card`: "Soul Warden's ability", "Scavenger Grounds' ability". */
+const abilityOf = (card: string): string => `${card}${card.endsWith('s') ? "'" : "'s"} ability`
+
+/** What a triggered ability put on the stack targets, after the line that it triggers: " targeting Hill Giant". */
+export function triggerTargets(put: { choices?: Choices }, n: EventNames): string {
+  return targetingWords(put.choices?.targets?.flat(), n)
 }
 
 /** The ability's owner in the words of a line about a trigger: the card, or what gives its source the ability. */
@@ -135,6 +148,9 @@ function abilityOwner(n: EventNames, source: ObjectId, origin: AbilitySource | u
 const cards = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
 /** What a search found: "no cards" for none, so an empty search reads as one. */
 const found = (count: number): string => (count === 0 ? 'no cards' : cards(count))
+
+/** "a" or "an" before `word`. */
+const article = (word: string): string => (/^[aeiou]/i.test(word) ? 'an' : 'a')
 
 /** The longest clause the log quotes whole. */
 const QUOTE_CHARS = 160
@@ -828,6 +844,15 @@ function askedWords(choice: Choice, resolving: ObjectId | undefined, n: EventNam
   return `${'YesNo' in choice ? ' to' : ' for'} ${name}`
 }
 
+/** An option as the log names what a player chose: a colour, a player or the words of the card. */
+function optionWords(option: ChoiceOption, n: EventNames): string {
+  if ('Player' in option) return n.seat(option.Player)
+  if ('Color' in option) return option.Color.toLowerCase()
+  if ('Label' in option) return /\s/.test(option.Label) ? `“${option.Label}”` : option.Label
+  if ('Side' in option) return option.Side.toLowerCase()
+  return 'in secret'
+}
+
 /** What a player's answer to a question of a spell or ability says, after their name. */
 function describeChoice(choice: Choice, n: EventNames): string {
   if ('Number' in choice) return `chooses ${choice.Number}`
@@ -837,7 +862,7 @@ function describeChoice(choice: Choice, n: EventNames): string {
   if ('Order' in choice) return `puts ${cards(choice.Order.length)} in order`
   if ('YesNo' in choice) return choice.YesNo ? 'answers yes' : 'answers no'
   if ('Option' in choice) return `chooses option ${choice.Option + 1}`
-  if ('Vote' in choice) return `votes for option ${choice.Vote + 1}`
+  if ('Vote' in choice) return 'chooses in secret'
   if ('SecretNumber' in choice) return `secretly chooses ${choice.SecretNumber}`
   return 'chooses which effect applies first'
 }
@@ -878,7 +903,7 @@ const BECAUSE: Record<
 const STATE_RULE: Record<Exclude<StateRule, { Died: unknown }>, string> = {
   ZeroLoyalty: ' (0 loyalty)',
   LegendRule: ' (legend rule)',
-  UnattachedAura: ' (Aura not attached)',
+  UnattachedAura: ', attached to nothing',
   ZeroDefense: ' (0 defense)',
   ExtraRole: ' (a newer Role)',
   Unnamed: '',
@@ -895,7 +920,7 @@ function objectCause(cause: Extract<ZoneCause, object>, to: Zone, n: EventNames)
   if ('StateBased' in cause) {
     const rule = cause.StateBased
     const where = typeof to !== 'string' && 'Graveyard' in to ? 'the graveyard' : zoneWord(to, n)
-    return `is put into ${where}${typeof rule === 'object' ? STATE_DEATH[rule.Died] : STATE_RULE[rule]}`
+    return `goes to ${where}${typeof rule === 'object' ? STATE_DEATH[rule.Died] : STATE_RULE[rule]}`
   }
   if ('Hideaway' in cause || 'Held' in cause || 'Sealed' in cause) return 'is exiled face down'
   if ('Encoded' in cause) return 'is exiled encoded on a creature'
@@ -917,6 +942,7 @@ const PIPELINE = [
   'DelayedTriggerExpired',
   'ResolutionBegan',
   'ChoiceMade',
+  'OptionTaken',
   'StepDone',
   'R115Continued',
   'Remembered',
@@ -967,9 +993,9 @@ function byResolving(
   return bounced ? `${stackName(n, resolving, true)} returns ${name} to ${zoneWord(to, n)}` : null
 }
 
-/** The ability whose triggering made a trigger trigger, " on an ability of Soul Warden triggering" (CR 603.2). */
+/** The ability whose triggering made a trigger trigger, " as Soul Warden's ability triggers" (CR 603.2). */
 function r111TriggeringWords(cause: Cause, n: EventNames): string {
-  return cause.ability === undefined ? '' : ` on an ability of ${n.card(cause.ability.object)} triggering`
+  return cause.ability === undefined ? '' : ` as ${abilityOf(n.card(cause.ability.object))} triggers`
 }
 
 /**
@@ -987,9 +1013,11 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     const { source, cause, choices, origin } = event.AbilityPutOnStack
     const targeting = cause === undefined ? '' : targetingWords(choices?.targets?.flat(), n)
     const granter = granterOfOrigin(origin)
-    const text = `${granter === undefined ? `An ability of ${n.card(source.id)}` : granterAbility(granter, true)} goes on the stack${targeting}`
+    const named = granter === undefined ? abilityOf(n.card(source.id)) : granterAbility(granter, true)
     // A triggered ability names its targets here; an activated one named them in its own line.
-    return targeting === '' ? quiet(text) : line(text)
+    return targeting === ''
+      ? quiet(`${named} goes on the stack`)
+      : line(`${named} goes on the stack${targeting}`)
   }
   if ('AbilityActivated' in event) {
     const { player, source, ability } = event.AbilityActivated
@@ -997,9 +1025,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     if (haunt !== undefined) {
       return line(`${n.seat(player)} haunts the fight: ${haunt}${targetingWords(context?.targets, n)}`)
     }
-    return line(
-      `${n.seat(player)} activates an ability of ${n.card(source.id)}${targetingWords(context?.targets, n)}`,
-    )
+    return line(`${n.seat(player)} activates ${n.card(source.id)}${targetingWords(context?.targets, n)}`)
   }
   if ('AbilityTriggered' in event) {
     const { source, cause, origin, controller, delayed } = event.AbilityTriggered
@@ -1020,7 +1046,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     // A copy of a creature and the creature itself trigger on their own damage, so the line names which one and whom it hurt.
     const copy = n.copy?.(id) === true ? ' (token copy)' : ''
     return line(
-      `An ability of ${n.card(id)}${copy} triggers${damageWords(cause, n)}${r111TriggeringWords(cause, n)}`,
+      `${abilityOf(n.card(id))}${copy} triggers${damageWords(cause, n)}${r111TriggeringWords(cause, n)}`,
     )
   }
   if ('TriggersOrdered' in event) {
@@ -1035,14 +1061,19 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     return line(`A delayed ability of ${abilityOwner(n, source.id, origin)} is set up`)
   }
   if ('DelayedTriggerExpired' in event) return quiet('A delayed ability ends without triggering')
-  if ('ResolutionBegan' in event)
-    return quiet(`${stackName(n, event.ResolutionBegan.object, true)} begins to resolve`)
+  if ('ResolutionBegan' in event) return quiet(`${stackName(n, event.ResolutionBegan.object, true)} resolves`)
   if ('ChoiceMade' in event) {
     const { player, choice } = event.ChoiceMade
     const coin = context?.coin
     if (coin !== undefined && 'Option' in choice)
       return quiet(`${n.seat(player)} ${coinChoiceWords(coin, choice.Option)}`)
     return quiet(`${n.seat(player)} ${describeChoice(choice, n)}${askedWords(choice, context?.resolving, n)}`)
+  }
+  if ('OptionTaken' in event) {
+    const { player, option } = event.OptionTaken
+    const by = context?.resolving
+    const why = by === undefined ? '' : ` for ${stackName(n, by, false)}`
+    return quiet(`${n.seat(player)} chooses ${optionWords(option, n)}${why}`)
   }
   if ('Remembered' in event)
     return quiet(
@@ -1090,7 +1121,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     }
     return line(
       cause === 'Moved'
-        ? `${n.card(object)} moves to ${zoneWord(to, n)}`
+        ? `${n.card(object)} ${to === 'Battlefield' ? 'enters' : 'goes to'} ${zoneWord(to, n)}`
         : `${n.card(object)} ${typeof cause === 'object' ? objectCause(cause, to, n) : BECAUSE[cause]}`,
     )
   }
@@ -1105,7 +1136,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
   if ('TokenCreated' in event) {
     const { controller, name, blocking } = event.TokenCreated
     const blocks = blocking === undefined ? '' : ` blocking ${n.card(blocking)}`
-    return line(`${n.seat(controller)} creates a ${name} token${blocks}`)
+    return line(`${n.seat(controller)} creates ${article(name)} ${name} token${blocks}`)
   }
   if ('CardConjured' in event) {
     const { owner, name, zone } = event.CardConjured
@@ -1161,14 +1192,24 @@ export function countedNames(names: readonly string[], join?: string): string {
   return join === undefined ? joinWords(said) : said.join(join)
 }
 
-// One clause per target, in the order the targets first appear: "Bo with A and B; Cy with C".
+// One clause per target, in the order the targets first appear: "Bo with A and B; and Cy with C".
 function attackClauses(attackers: readonly [ObjectId, AttackTarget][], n: EventNames): string {
   const byTarget = new Map<string, string[]>()
   for (const [id, target] of attackers) {
     const key = attackTarget(target, n)
     byTarget.set(key, [...(byTarget.get(key) ?? []), n.card(id)])
   }
-  return [...byTarget].map(([target, names]) => `${target} with ${countedNames(names)}`).join('; ')
+  return [...byTarget].map(([target, names]) => `${target} with ${countedNames(names)}`).join('; and ')
+}
+
+// One clause per attacker, in the order they are first blocked: "Hill Giant with A and B; and Craw Wurm with C".
+function blockClauses(blocks: readonly [ObjectId, ObjectId][], n: EventNames): string {
+  const byAttacker = new Map<ObjectId, string[]>()
+  for (const [blocker, attacker] of blocks)
+    byAttacker.set(attacker, [...(byAttacker.get(attacker) ?? []), n.card(blocker)])
+  return [...byAttacker]
+    .map(([attacker, names]) => `${n.card(attacker)} with ${countedNames(names)}`)
+    .join('; and ')
 }
 
 function describePublic(event: Event, n: EventNames, context?: EventContext): LogLine {
@@ -1213,7 +1254,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(event.HandDealt.player)} is dealt ${cards(event.HandDealt.cards.length)}`)
   }
   if ('MulliganDeclared' in event) return line(`${n.seat(event.MulliganDeclared.player)} decides to mulligan`)
-  if ('MulliganTaken' in event) return line(`${n.seat(event.MulliganTaken.player)} takes a mulligan`)
+  if ('MulliganTaken' in event) return line(`${n.seat(event.MulliganTaken.player)} mulligans`)
   if ('R115HandExiled' in event) {
     const { player, exiled } = event.R115HandExiled
     return line(`${n.seat(player)} exiles their hand and draws ${cards(exiled.length)}`)
@@ -1570,7 +1611,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.card(event.AttachedToPlayer.object)} enchants ${n.seat(event.AttachedToPlayer.player)}`)
   }
   if ('Unattached' in event) {
-    return line(`${n.card(event.Unattached.object)} becomes unattached`)
+    return line(`${n.card(event.Unattached.object)} comes off`)
   }
   if ('Paired' in event) {
     return line(`${n.card(event.Paired.object)} is paired with ${n.card(event.Paired.with)}`)
@@ -1670,7 +1711,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     const castChoice = choices?.cost_taken?.r110_chosen
     const chose = castChoice === undefined ? '' : chosenWords(castChoice, n)
     return line(
-      `${n.seat(player)} casts ${n.card(object)}${castWith(context?.paid)}${chose}${targetingWords(choices?.targets?.flat(), n)}`,
+      `${n.seat(player)} casts ${n.card(object)}${chose}${targetingWords(choices?.targets?.flat(), n)}${castWith(context?.paid)}`,
     )
   }
   if ('SpellPaid' in event) {
@@ -1734,7 +1775,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   }
   if ('AttackersDeclared' in event) {
     const { player, attackers } = event.AttackersDeclared
-    if (attackers.length === 0) return quiet(`${n.seat(player)} declares no attackers`)
+    if (attackers.length === 0) return quiet(`${n.seat(player)} doesn't attack`)
     return line(`${n.seat(player)} attacks ${attackClauses(attackers, n)}`)
   }
   if ('AttackersChosen' in event) {
@@ -1768,9 +1809,8 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   }
   if ('BlockersDeclared' in event) {
     const { player, blocks } = event.BlockersDeclared
-    if (blocks.length === 0) return quiet(`${n.seat(player)} declares no blockers`)
-    const pairs = blocks.map(([blocker, attacker]) => `${n.card(blocker)} blocks ${n.card(attacker)}`)
-    return line(`${n.seat(player)} declares blockers: ${joinWords(pairs)}`)
+    if (blocks.length === 0) return quiet(`${n.seat(player)} doesn't block`)
+    return line(`${n.seat(player)} blocks ${blockClauses(blocks, n)}`)
   }
   if ('DamageAssigned' in event) {
     const { attacker, assignment } = event.DamageAssigned
@@ -1796,11 +1836,11 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   }
   if ('CreatureDied' in event) {
     const HOW: Record<DeathCause, string> = {
-      LethalDamage: 'from lethal damage',
-      Deathtouch: 'from deathtouch',
-      ZeroToughness: 'with zero toughness',
+      LethalDamage: '',
+      Deathtouch: ' to deathtouch',
+      ZeroToughness: ' with 0 toughness',
     }
-    return line(`${n.card(event.CreatureDied.object)} dies ${HOW[event.CreatureDied.cause]}`)
+    return line(`${n.card(event.CreatureDied.object)} dies${HOW[event.CreatureDied.cause]}`)
   }
   if ('BecameSpirit' in event) {
     return line(`${n.seat(event.BecameSpirit.player)} fell and rises as a Spirit`)
@@ -1818,7 +1858,8 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(player)} sets ${n.card(emblem)} in motion`)
   }
   if ('PlayerLost' in event) {
-    return line(`${n.seat(event.PlayerLost.player)} ${describeLoss(event.PlayerLost.reason)}`)
+    const { player, reason } = event.PlayerLost
+    return line(`${n.seat(player)} ${describeLoss(reason, n.fall?.(player), { seat: player, name: n.seat })}`)
   }
   if ('ObjectLeftGame' in event) return quiet(`${n.card(event.ObjectLeftGame.object)} leaves the game`)
   if ('GameEnded' in event) {
@@ -1862,6 +1903,9 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   return line(String(unhandled))
 }
 
+/** `text` as the start of a sentence. */
+const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
 /** The name of the source of a hidden ability, or "a hidden card" when the viewer cannot identify it. */
 function unseen(source: ObjectRef | null | undefined, n: EventNames): string {
   return source ? n.card(source.id) : 'a hidden card'
@@ -1883,7 +1927,7 @@ function describeHidden(event: HiddenEvent, n: EventNames): LogLine {
   if ('LibraryRefilled' in event) {
     return quiet(`${n.seat(event.LibraryRefilled.player)} shuffles their graveyard into their library`)
   }
-  if ('MulliganTaken' in event) return line(`${n.seat(event.MulliganTaken.player)} takes a mulligan`)
+  if ('MulliganTaken' in event) return line(`${n.seat(event.MulliganTaken.player)} mulligans`)
   if ('R115HandExiled' in event) {
     const { player, exiled } = event.R115HandExiled
     return line(`${n.seat(player)} exiles their hand and draws ${cards(exiled.length)}`)
@@ -1928,19 +1972,19 @@ function describeHidden(event: HiddenEvent, n: EventNames): LogLine {
     if (cause === 'Foretold' && typeof from === 'object' && 'Hand' in from) {
       return line(`${n.seat(from.Hand)} foretells a card`)
     }
-    return quiet(`A card moves to ${zoneWord(to, n)}`)
+    return quiet(`A card goes to ${zoneWord(to, n)}`)
   }
   if ('ChoiceMade' in event) return quiet(`${n.seat(event.ChoiceMade.player)} chooses`)
   if ('AbilityTriggered' in event) {
-    return line(`An ability of ${unseen(event.AbilityTriggered.source, n)} triggers`)
+    return line(`${sentence(abilityOf(unseen(event.AbilityTriggered.source, n)))} triggers`)
   }
   if ('AbilityPutOnStack' in event) {
-    return quiet(`An ability of ${unseen(event.AbilityPutOnStack.source, n)} goes on the stack`)
+    return quiet(`${sentence(abilityOf(unseen(event.AbilityPutOnStack.source, n)))} goes on the stack`)
   }
   if ('AbilityLeftToTable' in event) {
     const { source, controller } = event.AbilityLeftToTable
     return line(
-      `An ability of ${unseen(source, n)} could not be run by the game: ${n.seat(controller)} applies it by hand`,
+      `${sentence(abilityOf(unseen(source, n)))} could not be run by the game: ${n.seat(controller)} applies it by hand`,
     )
   }
   if ('TriggerRemoved' in event) {
@@ -2017,8 +2061,9 @@ export function describeEvent(
 export function fromSide(reason: string, whose: string | undefined): string {
   if (whose === undefined) return reason
   return reason.replace(
-    /\byou(r| have| control| own)?\b/g,
-    (_, rest = '') => whose + (rest === 'r' ? "'s" : rest === ' have' ? ' has' : rest && `${rest}s`),
+    /\byou(r|'ve| have| control| own)?\b/g,
+    (_, rest = '') =>
+      whose + (rest === 'r' ? "'s" : rest === ' have' || rest === "'ve" ? ' has' : rest && `${rest}s`),
   )
 }
 
@@ -2028,8 +2073,8 @@ export function countedWords(counted: Counted, whose?: string): string {
 }
 
 /**
- * The line of the variable amounts a step of a resolution worked out, named by what resolves: "An ability of Oreskos
- * Explorer: the number of players who control more lands than you is 0". Null when the step counted nothing. `whose`
+ * The line of the variable amounts a step of a resolution worked out, named by what resolves: "Oreskos Explorer's
+ * ability: the number of players who control more lands than you is 0". Null when the step counted nothing. `whose`
  * names the controller for a viewer who is not it (`fromSide`).
  */
 export function countedLine(
@@ -2057,7 +2102,7 @@ export function branchLine(branch: string, tally: Readonly<Record<string, number
   return done.length === 0 ? branch : `${branch} (${done.join(', ')})`
 }
 
-/** A trigger line for an ability that triggered `count` times in a row: "An ability of Soul Warden triggers 3 times". */
+/** A trigger line for an ability that triggered `count` times in a row: "Soul Warden's ability triggers 3 times". */
 export function triggeredTimes(text: string, count: number): string {
   return count < 2 ? text : text.replace(' triggers', ` triggers ${count} times`)
 }

@@ -1,0 +1,132 @@
+=== Glen Elendra Archmage 1: persist works for a permanent that is no creature
+players 2
+bf 0 Glen Elendra Archmage; Forest*3; Blood Artist
+hand 0 Song of the Dryads
+bf 1 Swamp; Forest
+hand 1 Assassin's Trophy
+do
+cast Song of the Dryads > Glen Elendra Archmage
+settle
+isnt Glen Elendra Archmage Creature
+pass
+cast Assassin's Trophy > Glen Elendra Archmage
+=== Kitchen Finks 2: with a -1/-1 counter as it died it stays dead, without one it is back
+players 2
+bf 0 Kitchen Finks; Kitchen Finks !m1; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+count 0 Kitchen Finks 1
+size gy 0 2
+life 0 22
+on Kitchen Finks -1/-1 1
+=== Kitchen Finks 3: a second instance does nothing
+players 2
+bf 0 Kitchen Finks; Swamp*3; Cauldron of Souls
+hand 0 Murder
+do
+act Cauldron of Souls > Kitchen Finks
+settle
+cast Murder > Kitchen Finks
+resolve
+stack 2
+settle
+count 0 Kitchen Finks 1
+on Kitchen Finks -1/-1 1
+=== Kitchen Finks 4: a token does not come back
+players 2
+bf 0 Kitchen Finks; Island*3; Swamp*3
+hand 0 Quasiduplicate; Murder
+do
+cast Quasiduplicate > Kitchen Finks
+settle
+cast Murder > Kitchen Finks~2
+resolve
+stack 1
+settle
+count 0 Kitchen Finks 1
+on Kitchen Finks -1/-1 0
+=== Kitchen Finks 5: the returned creature is a new object
+players 2
+bf 0 Kitchen Finks !p2; Bonesplitter !a0.0; Swamp*3; Memnite
+hand 0 Murder
+do
+cast Murder > Kitchen Finks
+settle
+on Kitchen Finks +1/+1 0
+on Kitchen Finks -1/-1 1
+attached Bonesplitter to nothing
+life 0 22
+=== Kitchen Finks 6: the opponent's creatures come back first, one at a time
+players 2
+bf 0 Kitchen Finks; Swamp*4; Soul Warden
+bf 1 Murderous Redcap
+hand 0 Damnation
+do
+cast Damnation
+resolve
+stack 2
+resolve
+target p0
+count 1 Murderous Redcap 1
+count 0 Kitchen Finks 0
+settle
+count 0 Kitchen Finks 1
+life 0 21
+=== Kitchen Finks 7: +1/+1 counters and enough -1/-1 counters at once: persist sees the -1/-1 counter
+players 2
+bf 0 Kitchen Finks !p1; Swamp*6
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 4
+settle
+count 0 Kitchen Finks 0
+size gy 0 1
+=== High Perfect Morcant 11: three +1/+1 and two -1/-1 leave one +1/+1
+players 2
+bf 0 Grizzly Bears !p3; Swamp*6
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 2
+settle
+on Grizzly Bears +1/+1 1
+on Grizzly Bears -1/-1 0
+=== High Perfect Morcant 5, 7: the counter goes on one creature, though it dies of it
+players 2
+bf 0 High Perfect Morcant; Forest
+bf 1 Memnite; Hill Giant
+hand 0 Elvish Mystic
+do
+cast Elvish Mystic
+settle
+ask choose-cards 1
+cards Memnite
+settle
+count 1 Memnite 0
+on Hill Giant -1/-1 0
+=== High Perfect Morcant 3, 8: proliferate: an opponent's creature, every kind it has
+players 2
+bf 0 High Perfect Morcant; Elvish Mystic; Llanowar Elves
+bf 1 Hill Giant !m1 !kflying=1
+poison 1 2
+do
+act High Perfect Morcant
+settle
+cards Hill Giant
+y
+settle
+on Hill Giant -1/-1 2
+on Hill Giant flying 2
+counters 1 poison 3
+=== High Perfect Morcant 2: what looks at the counters of the dead creature sees them all
+players 2
+bf 0 Hooded Hydra !p5; Swamp*9
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 5
+settle
+count 0 Snake 5

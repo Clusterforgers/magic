@@ -1,0 +1,30 @@
+=== Plea for Power 2, 5: a tied vote draws three cards
+players 2
+bf 0 Island*4
+hand 0 Plea for Power
+lib 0 Forest*6
+lib 1 Forest*6
+do
+cast Plea for Power
+settle
+opt time
+opt knowledge
+settle
+size hand 0 3
+until 2.Main1
+turn 2 1
+=== Plea for Power 5: more votes for time give a turn and no card
+players 3
+bf 0 Island*4
+hand 0 Plea for Power
+lib 0 Forest*6
+do
+cast Plea for Power
+settle
+opt time
+opt knowledge
+opt time
+settle
+size hand 0 0
+until 2.Main1
+turn 2 0

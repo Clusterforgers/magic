@@ -14,10 +14,10 @@ use crate::refs::{Ref, Targetable};
 use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, CounterKind};
 
-/// The counters whose effect the rules of the game give and the engine does not play (CR 122.1: exalted and decayed
-/// counters, shield; the lore counters of Sagas and the defense counters of Battles; stun and finality counters are played,
-/// CR 122.1d and 122.1g, by `stun.rs` and the finality replacement of the engine); the data holds a
-/// counter as a name only, so a clause that puts, removes or moves one stays with the table. The other keyword counters
+/// The counters the rules of the game give an effect (CR 122.1) whose clauses stay with the table: exalted and decayed
+/// counters, which the engine does not play; shield counters, which `replace/shield_counter.rs` of the engine plays and no
+/// clause here reads; the lore counters of Sagas and the defense counters of Battles. Stun and finality counters are
+/// played and read (CR 122.1d, 122.1g). The other keyword counters
 /// are read: the layers give their keyword (`CounterKind::keyword`).
 const RULES_COUNTERS: [&str; 5] = ["decayed", "exalted", "shield", "defense", "lore"];
 

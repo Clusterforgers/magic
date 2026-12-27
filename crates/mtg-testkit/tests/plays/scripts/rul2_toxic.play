@@ -1,0 +1,74 @@
+=== Skrelv, Defector Mite 1: the tenth poison counter ends it at once
+players 2
+poison 1 9
+bf 0 Skrelv, Defector Mite
+bf 1 Mountain
+hand 1 Shock
+do
+until Att
+attack Skrelv, Defector Mite>1
+until Dmg
+left 1
+=== Skrelv, Defector Mite 2, 3: damage, poison and lifelink
+players 2
+life 0 10
+bf 0 Skrelv, Defector Mite; Shadowspear !a0.0
+do
+until Att
+attack Skrelv, Defector Mite>1
+until Main2
+life 1 18
+counters 1 poison 1
+life 0 12
+=== Crawling Chorus 4: damage to a blocker poisons nobody
+players 2
+bf 0 Crawling Chorus
+bf 1 Hill Giant
+do
+until Att
+attack Crawling Chorus>1
+until Blk
+block Hill Giant>Crawling Chorus
+until Main2
+counters 1 poison 0
+=== Skrelv, Defector Mite 4: damage to a planeswalker poisons nobody
+players 2
+bf 0 Skrelv, Defector Mite
+bf 1 Jace Beleren !l5
+do
+until Att
+attack Skrelv, Defector Mite>Jace Beleren
+until Main2
+on Jace Beleren loyalty 4
+counters 1 poison 0
+=== Skrelv, Defector Mite 5: doubled damage gives one counter
+players 2
+bf 0 Skrelv, Defector Mite; Gratuitous Violence
+do
+until Att
+attack Skrelv, Defector Mite>1
+until Main2
+life 1 18
+counters 1 poison 1
+=== Crawling Chorus 6: doubled counters
+players 2
+bf 0 Crawling Chorus; Vorinclex, Monstrous Raider
+do
+until Att
+attack Crawling Chorus>1
+until Main2
+life 1 19
+counters 1 poison 2
+=== Skrelv, Defector Mite 7: toxic 1 given to a creature with toxic 1
+players 2
+bf 0 Skrelv, Defector Mite; Crawling Chorus; Plains
+do
+act Skrelv, Defector Mite > Crawling Chorus
+settle
+opt White
+settle
+until Att
+attack Crawling Chorus>1
+until Main2
+life 1 19
+counters 1 poison 2

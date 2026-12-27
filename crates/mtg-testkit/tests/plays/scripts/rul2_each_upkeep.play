@@ -1,0 +1,32 @@
+=== Verdant Force 1: a Saproling in the upkeep of each player
+players 3
+bf 0 Verdant Force
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until 2.Main1
+count 0 Saproling 1
+until 3.Main1
+count 0 Saproling 2
+until 4.Main1
+count 0 Saproling 3
+=== Tendershoot Dryad 3: with the blessing the Saproling enters as a 3/3
+players 2
+bf 0 Tendershoot Dryad; Forest*9; Elemental Bond
+lib 0 Forest*9
+lib 1 Forest*5
+do
+until 2.Main1
+pt Saproling 3/3
+size hand 0 1
+=== Tendershoot Dryad 3: as the tenth permanent the Saproling is a 3/3 too
+players 2
+bf 0 Tendershoot Dryad; Forest*7; Elemental Bond
+lib 0 Forest*9
+lib 1 Forest*5
+do
+until 2.Main1
+pt Saproling 3/3
+settle
+size hand 0 1

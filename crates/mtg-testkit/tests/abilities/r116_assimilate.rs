@@ -88,6 +88,47 @@ fn game(seats: usize, zone: &str) -> Result<Driver, ScriptError> {
     Driver::from_scenario(scenario)
 }
 
+/// A land creature keeps its land type beside the types assimilate gives it (CR 205.1b).
+#[rstest]
+#[case::a_forest_dryad(&[CardType::Land, CardType::Creature], &["Forest", "Dryad"], &["Forest", "Borg"])]
+#[case::a_shrine_god(&[CardType::Enchantment, CardType::Creature], &["Shrine", "God"], &["Shrine", "Borg"])]
+fn r116_assimilate_keeps_the_other_types(
+    #[case] types: &[CardType],
+    #[case] subtypes: &[&str],
+    #[case] after: &[&str],
+) -> Result<(), ScriptError> {
+    let named = |words: &[&str]| -> Vec<Subtype> {
+        words
+            .iter()
+            .map(|word| Subtype((*word).to_owned()))
+            .collect()
+    };
+    let mut bears = CardDefinition::new("Grizzly Bears").with_power_toughness(2, 2);
+    for kind in types {
+        bears = bears.with_type(*kind);
+    }
+    bears.subtypes = named(subtypes);
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .hand(0, vec![assimilation("battlefield")])
+            .battlefield(1, vec![ready(Arc::new(bears))]),
+    )?;
+    driver.begin_cast("Assimilation")?;
+    settle(&mut driver)?;
+    let chars = characteristics(driver.state(), driver.id_of("Grizzly Bears")?).unwrap();
+    assert!(types.iter().all(|kind| chars.types.contains(*kind)));
+    assert!(chars.types.contains(CardType::Artifact));
+    let printed = named(subtypes);
+    let kept: Vec<Subtype> = printed
+        .iter()
+        .chain(&named(&["Borg"]))
+        .filter(|subtype| chars.has_subtype(&printed, subtype))
+        .cloned()
+        .collect();
+    assert_eq!(kept, named(after));
+    Ok(())
+}
+
 /// Answers the decisions until the stack is empty again, aiming at the Grizzly Bears.
 fn settle(driver: &mut Driver) -> Result<(), ScriptError> {
     for _ in 0..12 {

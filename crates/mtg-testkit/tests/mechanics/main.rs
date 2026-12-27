@@ -289,6 +289,7 @@ mod rmt5_engine;
 mod rmt7_keyword_kinds;
 mod rmt8_mechanics;
 mod round_phases;
+mod rul2_protector;
 mod runed_crown;
 mod rw2_other_graveyards;
 mod same_question;

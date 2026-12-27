@@ -567,6 +567,52 @@ fn x_is_announced_before_the_targets_it_counts_and_each_can_be_asked_again() {
     );
 }
 
+/// The spell `name` with the mana for an X of `most`, at the question for X; the creatures of the other seat are its
+/// targets.
+fn asking_for_x(name: &str, land: &str, others: usize, most: usize) -> Engine {
+    let spell = card(name).unwrap();
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [spell])
+        .battlefield(0, (0..others + most).map(|_| ready(card(land).unwrap())))
+        .battlefield(1, (0..4).map(|_| ready(card("Grizzly Bears").unwrap())))
+        .library(0, (0..9).map(|_| forest()))
+        .library(1, (0..9).map(|_| forest()))
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(3, 0).favouring(name);
+    for _ in 0..40 {
+        let decision = engine.decision().unwrap().clone();
+        if matches!(decision.kind, DecisionKind::ChooseNumber(_)) {
+            return engine;
+        }
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    }
+    panic!("{name} never asked for X");
+}
+
+#[rstest]
+#[case::damage_to_one("Blaze", "Mountain", 1, false)]
+#[case::damage_that_exiles("Disintegrate", "Mountain", 1, false)]
+#[case::one_player_draws("Stroke of Genius", "Island", 3, false)]
+#[case::x_creatures("Curse of the Swine", "Island", 2, true)]
+#[case::x_creatures_tapped("Icy Blast", "Island", 1, true)]
+fn only_targets_that_x_counts_stand_for_it(
+    #[case] name: &str,
+    #[case] land: &str,
+    #[case] others: usize,
+    #[case] counts: bool,
+    #[values(1, 2, 3)] most: usize,
+) {
+    let engine = asking_for_x(name, land, others, most);
+    let with_targets = engine
+        .as_one()
+        .and_then(|run| run.then)
+        .is_some_and(|then| matches!(*then, Then::Targets(_)));
+    assert_eq!(with_targets, counts, "{name} with X up to {most}");
+}
+
 #[rstest]
 #[case::nothing_to_pay_with(1, false)]
 #[case::one_mana(2, true)]
@@ -704,7 +750,11 @@ fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
             }
             played.apply(answer).unwrap();
         }
-        let now = serde_json::to_value(played.events()).unwrap();
+        // Which option was taken is a note the log keeps since.
+        let known: Vec<&Event> = (played.events().iter())
+            .filter(|event| !matches!(event, Event::OptionTaken { .. }))
+            .collect();
+        let now = serde_json::to_value(known).unwrap();
         assert_eq!(unlike(&stored, &now, "log"), None, "{name}");
         // The loaded game goes on as the played one does: the same questions, whatever is answered.
         let mut bot = RandomBot::new(seed, 0);

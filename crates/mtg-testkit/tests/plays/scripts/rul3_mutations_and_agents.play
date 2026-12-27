@@ -1,0 +1,455 @@
+=== Puresteel Paladin 1: the other equip ability stays open
+players 2
+bf 0 Puresteel Paladin; Bonesplitter; Bonesplitter; Bonesplitter; Wastes
+do
+act Bonesplitter~1##0 > Puresteel Paladin
+settle
+taps 0 1
+=== Puresteel Paladin 2: without the Paladin the free equip still resolves
+players 2
+bf 0 Puresteel Paladin; Bonesplitter; Ornithopter; Ornithopter; Ornithopter
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act Bonesplitter > Ornithopter~1
+pass
+cast Lightning Bolt > Puresteel Paladin
+settle
+taps 0 0
+count 0 Puresteel Paladin 0
+pt Ornithopter~1 2/2
+=== Crucible of Worlds 1: one land a turn, with an empty stack
+players 2
+bf 0 Crucible of Worlds; Mountain
+gy 0 Forest; Island
+hand 0 Shock
+do
+cast Shock > p1
+refuse land gy:Forest
+settle
+land gy:Forest
+refuse land gy:Island
+=== Darksteel Mutation 1: an Equipment creature stays an Equipment, a Shrine is none any more
+players 2
+bf 0 Go-Shintai of Shared Purpose; Darksteel Mutation !a0.0; Lizard Blades; Darksteel Mutation !a0.2
+do
+isnt Go-Shintai of Shared Purpose Shrine
+is Go-Shintai of Shared Purpose Insect
+is Lizard Blades Equipment
+isnt Lizard Blades Lizard
+=== Darksteel Mutation 2: a size its own ability defines is overwritten
+players 2
+bf 0 Adeline, Resplendent Cathar; Darksteel Mutation !a0.0; Grizzly Bears
+do
+pt Adeline, Resplendent Cathar 0/1
+=== Darksteel Mutation 3: no other card type is left
+players 2
+bf 0 Courser of Kruphix; Darksteel Mutation !a0.0
+do
+isnt Courser of Kruphix Enchantment
+is Courser of Kruphix Artifact
+is Courser of Kruphix Creature
+isnt Courser of Kruphix Centaur
+is Courser of Kruphix Insect
+=== Darksteel Mutation 4: bonuses and counters stay
+players 2
+bf 0 Grizzly Bears !p2; Darksteel Mutation !a0.0; Glorious Anthem; Forest
+hand 0 Giant Growth
+do
+pt Grizzly Bears 3/4
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 6/7
+=== Darksteel Mutation 5: the color stays
+players 2
+bf 0 Watchwolf; Darksteel Mutation !a0.0
+do
+is Watchwolf Green
+is Watchwolf White
+=== Darksteel Mutation 6: a legend stays one
+players 2
+bf 0 Isamaru, Hound of Konda; Darksteel Mutation !a0.0; Plains
+hand 0 Isamaru, Hound of Konda
+do
+is Isamaru, Hound of Konda Legendary
+cast Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Darksteel Mutation 7: what it gains later works
+players 2
+bf 0 Wind Drake; Plains*2; Island
+hand 0 Darksteel Mutation; Leap
+lib 0 Forest*3
+do
+cast Darksteel Mutation > Wind Drake
+settle
+isnt Wind Drake Flying
+cast Leap > Wind Drake
+settle
+is Wind Drake Flying
+=== Darksteel Mutation 8: a size set before is overwritten, one set after works
+players 2
+bf 0 Grizzly Bears; Hill Giant; Plains*2; Island*4
+hand 0 Ovinize; Darksteel Mutation; Ovinize
+do
+cast Darksteel Mutation > Grizzly Bears
+settle
+pt Grizzly Bears 0/1
+mana Island
+mana Island
+cast Ovinize > Grizzly Bears
+settle
+pt Grizzly Bears 0/1
+isnt Grizzly Bears Indestructible
+=== Growing Rites of Itlimoc 1: three creatures as the step begins do not trigger it
+players 2
+bf 0 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun; Grizzly Bears*3
+do
+until End
+stack 0
+count 0 Growing Rites of Itlimoc 1
+=== Growing Rites of Itlimoc 1: one of four gone in response
+players 2
+bf 0 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun; Grizzly Bears*4
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+until End
+stack 1
+pass
+cast Lightning Bolt > Grizzly Bears~1
+settle
+count 0 Growing Rites of Itlimoc 1
+=== Growing Rites of Itlimoc 2: a creature that leaves in this step still counts
+players 2
+bf 0 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun; Grizzly Bears*3; Mountain*3
+hand 0 Ball Lightning
+do
+cast Ball Lightning
+settle
+until End
+order 1, 0
+settle
+count 0 Itlimoc, Cradle of the Sun 1
+count 0 Ball Lightning 0
+=== Growing Rites of Itlimoc 3: a creature until end of turn is one in the end step
+players 2
+bf 0 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun; Grizzly Bears*3; Mutavault; Wastes
+do
+act Mutavault#0
+settle
+until End
+settle
+count 0 Itlimoc, Cradle of the Sun 1
+=== Cloud Key 1: colored mana is not reduced
+players 2
+bf 0 Wastes*3; Forest*2; Mountain
+hand 0 Cloud Key; Llanowar Elves; Grizzly Bears
+do
+mana Wastes
+mana Wastes
+mana Wastes
+cast Cloud Key
+settle
+opt Creature
+settle
+cast Llanowar Elves
+settle
+taps 0 4
+cast Grizzly Bears
+taps 0 5
+=== Cloud Key 2: kicker added, then the reduction, the mana value stays
+players 2
+bf 0 Wastes*3; Mountain*4
+hand 0 Cloud Key; Burst Lightning
+do
+mana Wastes
+mana Wastes
+mana Wastes
+cast Cloud Key
+settle
+opt Instant
+settle
+cast Burst Lightning
+costs 0
+target p1
+mv stack:Burst Lightning 1
+taps 0 7
+settle
+life 1 16
+=== Ghostly Flicker 1: targets of two types
+players 2
+bf 0 Island*3; Elvish Visionary; Mind Stone !t
+hand 0 Ghostly Flicker
+do
+cast Ghostly Flicker > Elvish Visionary; Mind Stone
+settle
+size hand 0 1
+untapped Mind Stone
+=== Emry, Lurker of the Loch 6: the blue mana is still paid
+players 2
+bf 0 Ornithopter*5; Island*3
+hand 0 Emry, Lurker of the Loch
+do
+cast Emry, Lurker of the Loch
+taps 0 1
+=== Emry, Lurker of the Loch 7: an artifact with flash at any time, another only in the main phase
+players 2
+bf 0 Emry, Lurker of the Loch; Wastes*2
+gy 0 Mind Stone
+do
+act Emry, Lurker of the Loch > gy:Mind Stone
+settle
+can gy:Mind Stone
+until End
+cannot gy:Mind Stone
+=== Tibalt's Trickery 1: with no other nonland card the library stays the same size
+players 2
+at 6 1 Main1
+bf 0 Mountain*2
+bf 1 Mountain
+hand 0 Tibalt's Trickery
+hand 1 Lightning Bolt
+lib 1 Lightning Bolt; Mountain*9
+do
+cast Lightning Bolt > p0
+pass
+cast Tibalt's Trickery > stack:Lightning Bolt
+settle
+life 0 20
+size exile 0
+=== Tibalt's Trickery 2, 3: a kicker may be paid, X is 0
+players 2
+at 6 1 Main1
+bf 0 Mountain*2
+bf 1 Mountain*5
+hand 0 Tibalt's Trickery
+hand 1 Lightning Bolt
+lib 1 Burst Lightning*9
+do
+mana Mountain
+cast Lightning Bolt > p0
+pass
+cast Tibalt's Trickery > stack:Lightning Bolt
+settle
+y
+costs 0
+target p0
+settle
+life 0 16
+=== Tibalt's Trickery 3: a free Blaze has no X
+players 2
+at 6 1 Main1
+bf 0 Mountain*2
+bf 1 Mountain*5
+hand 0 Tibalt's Trickery
+hand 1 Lightning Bolt
+lib 1 Blaze*9
+do
+cast Lightning Bolt > p0
+pass
+cast Tibalt's Trickery > stack:Lightning Bolt
+settle
+y
+target p0
+settle
+life 0 20
+taps 1 1
+=== Tibalt's Trickery 4: the back face may be cast
+players 2
+at 6 1 Main1
+bf 0 Mountain*2
+bf 1 Mountain*5
+hand 0 Tibalt's Trickery
+hand 1 Lightning Bolt
+lib 1 Birgi, God of Storytelling // Harnfel, Horn of Bounty*9
+do
+cast Lightning Bolt > p0
+pass
+cast Tibalt's Trickery > stack:Lightning Bolt
+settle
+y
+opt Harnfel
+settle
+count 1 Harnfel, Horn of Bounty 1
+=== Tibalt's Trickery 5: a spell that can't be countered, and the rest happens
+players 2
+at 6 1 Main1
+bf 0 Mountain*2
+bf 1 Forest*4
+hand 0 Tibalt's Trickery
+hand 1 Toski, Bearer of Secrets
+lib 1 Grizzly Bears*9
+do
+cast Toski, Bearer of Secrets
+pass
+cast Tibalt's Trickery > stack:Toski, Bearer of Secrets
+settle
+y
+settle
+count 1 Toski, Bearer of Secrets 1
+count 1 Grizzly Bears 1
+=== Champion of Lambholt 1: it need not attack itself
+players 2
+bf 0 Champion of Lambholt !p3; Grizzly Bears
+bf 1 Hill Giant; Craw Wurm
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+block Craw Wurm>Grizzly Bears
+=== Champion of Lambholt 2: later sizes change no block
+players 2
+bf 0 Champion of Lambholt; Grizzly Bears; Forest
+bf 1 Hill Giant
+hand 0 Giant Growth
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+cast Giant Growth > Champion of Lambholt
+settle
+until Main2
+life 1 20
+count 0 Grizzly Bears 0
+=== Culling Ritual 1: the colors are mixed
+players 2
+bf 0 Swamp; Forest*3; Grizzly Bears
+bf 1 Llanowar Elves; Memnite; Craw Wurm
+hand 0 Culling Ritual
+do
+cast Culling Ritual
+settle
+opt 0
+opt 1
+opt 1
+pool 0 BGG
+=== Access Tunnel 1: a blocked creature stays blocked
+players 2
+bf 0 Access Tunnel; Wastes*3; Grizzly Bears
+bf 1 Wall of Omens
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Wall of Omens>Grizzly Bears
+act Access Tunnel > Grizzly Bears
+settle
+until Main2
+life 1 20
+=== Access Tunnel 2: grown in response it does nothing
+players 2
+bf 0 Access Tunnel; Wastes*3; Grizzly Bears; Forest
+bf 1 Wall of Omens
+hand 0 Giant Growth
+do
+mana Wastes
+mana Wastes
+mana Wastes
+act Access Tunnel > Grizzly Bears
+cast Giant Growth > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+block Wall of Omens>Grizzly Bears
+=== Access Tunnel 2: grown afterwards it can't be blocked
+players 2
+bf 0 Access Tunnel; Wastes*3; Grizzly Bears; Forest
+bf 1 Wall of Omens
+hand 0 Giant Growth
+do
+mana Wastes
+mana Wastes
+mana Wastes
+act Access Tunnel > Grizzly Bears
+settle
+cast Giant Growth > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 15
+=== Opposition Agent 1, 6: the card is exiled, the rest happens, the land uses the land play
+players 2
+at 6 1 Main1
+bf 0 Opposition Agent
+hand 0 Forest
+bf 1 Polluted Delta
+lib 1 Swamp; Island; Forest*5
+do
+act Polluted Delta
+settle
+ask choose-cards 0
+cards Island
+settle
+life 1 19
+zone exile Island
+count 1 Island 0
+until 7.Main1
+land exile:Island
+refuse land hand:Forest
+=== Opposition Agent 4: with a quality nothing need be found
+players 2
+at 6 1 Main1
+bf 0 Opposition Agent
+bf 1 Polluted Delta
+lib 1 Swamp; Island; Forest*5
+do
+act Polluted Delta
+settle
+cards -
+settle
+size exile 0
+=== Opposition Agent 4: without a quality a card must be found
+players 2
+at 6 1 Main1
+bf 0 Opposition Agent
+bf 1 Swamp*2
+hand 1 Demonic Tutor
+lib 1 Swamp; Island; Forest*5
+do
+cast Demonic Tutor
+settle
+refuse cards -
+cards Island
+settle
+zone exile Island
+=== Opposition Agent 10: the spell costs its mana, of any color, and its additional cost
+players 2
+at 6 1 Main1
+bf 0 Opposition Agent; Wastes; Memnite
+bf 1 Swamp*2
+hand 1 Demonic Tutor
+lib 1 Altar's Reap; Village Rites; Forest*5
+do
+cast Demonic Tutor
+settle
+cards Village Rites
+settle
+until 7.Main1
+cast exile:Village Rites
+cards Memnite
+taps 0 1
+count 0 Memnite 0
+=== Corrupted Conviction 1: one creature, no more and no fewer
+players 2
+bf 0 Swamp; Memnite; Ornithopter
+hand 0 Corrupted Conviction
+do
+cast Corrupted Conviction
+refuse cards Memnite; Ornithopter
+cards Memnite
+settle
+count 0 Ornithopter 1
+size hand 0 2
+=== Corrupted Conviction 1: without a creature it is not cast
+players 2
+bf 0 Swamp; Mind Stone
+hand 0 Corrupted Conviction
+do
+cannot Corrupted Conviction

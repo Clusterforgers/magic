@@ -1,0 +1,16 @@
+=== Delney, Streetwise Lookout 6: two of them make three triggers, three make four
+players 2
+bf 0 Delney, Streetwise Lookout*3; Mirror Gallery; Soul Warden; Memnite
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 0 24
+=== Delney, Streetwise Lookout 6: two of them make three triggers
+players 2
+bf 0 Delney, Streetwise Lookout*2; Mirror Gallery; Soul Warden
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 0 23

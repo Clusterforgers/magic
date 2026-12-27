@@ -1,0 +1,81 @@
+=== Painful Truths 1: a cheaper spell takes fewer colors
+players 2
+bf 0 Helm of Awakening; Swamp; Forest; Plains; Island
+lib 0 Forest*5
+hand 0 Painful Truths
+do
+cast Painful Truths
+taps 0 2
+settle
+life 0 18
+size hand 0 2
+=== Painful Truths 2: an additional cost adds a color
+players 2
+bf 0 Thorn of Amethyst; Swamp; Forest; Plains; Island
+lib 0 Forest*5
+hand 0 Painful Truths
+do
+cast Painful Truths
+settle
+life 0 16
+size hand 0 4
+=== Painful Truths 3: colorless mana is no color
+players 2
+bf 0 Swamp; Wastes*2
+lib 0 Forest*5
+hand 0 Painful Truths
+do
+cast Painful Truths
+settle
+life 0 19
+size hand 0 1
+=== Painful Truths 4: a copy counts none
+players 2
+bf 0 Swamp; Forest; Plains; Mountain*4
+lib 0 Forest*9
+hand 0 Painful Truths; Reverberate
+do
+mana Swamp for B
+mana Forest for G
+mana Plains for W
+cast Painful Truths
+cast Reverberate > stack:Painful Truths
+settle
+life 0 17
+size hand 0 3
+=== Radiant Flames 4: a copy counts none
+players 2
+bf 0 Forest; Plains; Mountain*5; Grizzly Bears
+hand 0 Radiant Flames; Reverberate
+do
+mana Forest for G
+mana Plains for W
+mana Mountain for R
+cast Radiant Flames
+cast Reverberate > stack:Radiant Flames
+resolve
+resolve
+count 0 Grizzly Bears 1
+settle
+count 0 Grizzly Bears 0
+=== Painful Truths 5: cast without paying it counts none
+players 2
+bf 0 Chimil, the Inner Sun
+lib 0 Painful Truths; Forest*5
+do
+until End
+settle
+y
+settle
+life 0 20
+size hand 0 0
+zone gy 0 Painful Truths
+=== Wildgrowth Archaic 4: put onto the battlefield without a cast it has no colours
+players 2
+bf 0 Swamp
+gy 0 Wildgrowth Archaic
+hand 0 Reanimate
+do
+cast Reanimate > gy:Wildgrowth Archaic
+settle
+zone gy 0 Wildgrowth Archaic; Reanimate

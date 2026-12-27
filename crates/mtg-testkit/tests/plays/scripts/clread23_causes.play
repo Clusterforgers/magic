@@ -109,8 +109,7 @@ players 2
 bf 0 Plains; Grizzly Bears; Hill Giant; Weight of Conscience !a1.0
 bf 1 Hill Giant
 do
-act Weight of Conscience
-stack 0
+cannot act Weight of Conscience
 count 1 Hill Giant 1
 === Magnanimous Magistrate: five counters do not pay for a Craw Wurm
 players 2

@@ -89,7 +89,7 @@ describe('the Ring names the abilities it gives', () => {
 
   it('keeps the name of the card for an ability the card prints or any other grant gives', () => {
     for (const origin of [undefined, 'Printed', { Granted: { Effect: 12 } }, { PrintedKeyword: 0 }]) {
-      expect(describeEvent(pub(triggered(origin)), names).text).toBe('An ability of Nazgûl triggers')
+      expect(describeEvent(pub(triggered(origin)), names).text).toBe("Nazgûl's ability triggers")
     }
   })
 
@@ -103,7 +103,6 @@ describe('the Ring names the abilities it gives', () => {
     ])
     expect(lines).toEqual([
       "The Ring's ability triggers (Nazgûl, Ana's Ring-bearer): draw a card, then discard a card",
-      "The Ring's ability begins to resolve",
       'Ana draws Forest',
     ])
   })
@@ -119,10 +118,7 @@ describe('the Ring names the abilities it gives', () => {
         granter: (id) => (id === ABILITY ? { Ring: { level: 2 } } : undefined),
       },
     )
-    expect(lines).toEqual([
-      "The Ring's ability begins to resolve",
-      "The Ring's ability does nothing: its targets are gone",
-    ])
+    expect(lines).toEqual(["The Ring's ability does nothing: its targets are gone"])
   })
 
   it('names what a Ring ability does to a card as the Ring does it', () => {

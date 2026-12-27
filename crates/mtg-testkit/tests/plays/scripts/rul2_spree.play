@@ -1,0 +1,18 @@
+=== Lively Dirge 9: no mode twice
+players 2
+bf 0 Swamp*6
+gy 0 Grizzly Bears; Memnite; Soul Warden
+hand 0 Lively Dirge
+lib 0 Forest*3
+do
+cast Lively Dirge
+refuse mode 0,0
+mode 0,1
+settle
+cards Forest
+settle
+refuse cards Grizzly Bears; Memnite; Soul Warden
+cards Grizzly Bears; Soul Warden
+settle
+count 0 Soul Warden 1
+zone gy 0 Memnite; Forest; Lively Dirge

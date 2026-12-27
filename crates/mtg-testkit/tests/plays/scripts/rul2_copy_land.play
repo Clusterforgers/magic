@@ -1,0 +1,11 @@
+=== Shore Leave Planet 1: the copy has no counter and is a Robot, not legendary, still untapped
+players 2
+bf 0 Shore Leave Planet; Island*5; Isamaru, Hound of Konda !p2
+do
+act Shore Leave Planet > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda~1 2/2
+is Isamaru, Hound of Konda~1 Robot
+is Isamaru, Hound of Konda~1 Artifact
+isnt Isamaru, Hound of Konda~1 Legendary
+isnt Isamaru, Hound of Konda~1 Land

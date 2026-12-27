@@ -1,0 +1,76 @@
+=== Ephemerate 3: not cast again it stays in exile and is not offered later
+players 2
+bf 0 Plains; Grizzly Bears
+hand 0 Ephemerate
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Ephemerate > Grizzly Bears
+settle
+zone exile Ephemerate
+until 3.Upkeep
+settle
+n
+settle
+zone exile Ephemerate
+until 5.Upkeep
+stack 0
+cannot exile:Ephemerate
+=== Ephemerate 3: without a creature it stays in exile
+players 2
+bf 0 Plains; Grizzly Bears
+bf 1 Swamp*3
+hand 0 Ephemerate
+hand 1 Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Ephemerate > Grizzly Bears
+settle
+until 2.Main1
+cast Murder > Grizzly Bears
+settle
+until 3.Upkeep
+settle
+stack 0
+zone exile Ephemerate
+=== Ephemerate 3: cast again it goes to the graveyard
+players 2
+bf 0 Plains; Mulldrifter
+hand 0 Ephemerate
+lib 0 Forest*9
+lib 1 Forest*5
+do
+cast Ephemerate > Mulldrifter
+settle
+size hand 0 2
+until 3.Upkeep
+settle
+y
+target Mulldrifter
+settle
+size hand 0 4
+zone gy 0 Ephemerate
+taps 0 0
+=== Staggershock 3: cast again it goes to the graveyard, refused it stays
+players 2
+bf 0 Mountain*6
+hand 0 Staggershock; Staggershock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Staggershock > p1
+settle
+cast Staggershock > p1
+settle
+life 1 16
+until 3.Upkeep
+settle
+y
+target p1
+settle
+n
+settle
+life 1 14
+zone gy 0 Staggershock
+zone exile Staggershock

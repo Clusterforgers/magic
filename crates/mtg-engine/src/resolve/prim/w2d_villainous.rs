@@ -4,6 +4,8 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::table_words;
 use mtg_cards::effect::Effect;
+use mtg_cards::modify::Modification;
+use mtg_cards::refs::Ref;
 use mtg_core::ids::PlayerId;
 
 use super::repeat_each::{clear_pass, repeat_at};
@@ -57,11 +59,58 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
             text
         }),
     };
-    ChoiceOption::Label(if text.is_empty() {
-        fallback.to_owned()
+    let text = if text.is_empty() {
+        either_label(effects)
+            .or_else(|| gained_label(effects))
+            .unwrap_or_else(|| fallback.to_owned())
     } else {
         text
-    })
+    };
+    ChoiceOption::Label(text)
+}
+
+/// The words of an option that is a choice itself ("your choice of flying, vigilance, or lifelink" asks twice): both of
+/// its options.
+fn either_label(effects: &[Effect]) -> Option<String> {
+    let [Effect::Either { first, second, .. }] = effects else {
+        return None;
+    };
+    let words = |effects: &[Effect]| match w2d_label(effects, "") {
+        ChoiceOption::Label(text) if !text.is_empty() => Some(text),
+        _ => None,
+    };
+    Some(format!("{}, or {}", words(first)?, words(second)?))
+}
+
+/// The words of keywords a target of the ability gains: "Gains flying until end of turn".
+fn gained_label(effects: &[Effect]) -> Option<String> {
+    let [
+        Effect::Continuous {
+            affected: Ref::Target(_),
+            mods,
+            duration,
+        },
+    ] = effects
+    else {
+        return None;
+    };
+    if !mods
+        .iter()
+        .all(|change| matches!(change, Modification::AddKeyword(_)))
+    {
+        return None;
+    }
+    let of_source = Effect::Continuous {
+        affected: Ref::This,
+        mods: mods.clone(),
+        duration: duration.clone(),
+    };
+    let text = table_words(&Ability::Spell {
+        targets: Vec::new(),
+        effects: vec![of_source],
+    })?;
+    let (_, gains) = text.trim_end_matches('.').split_once("gains ")?;
+    Some(format!("Gains {gains}"))
 }
 
 /// The effects a player reads: the entries for the log that something was done (`Effect::Performed`) say nothing.
@@ -273,6 +322,23 @@ mod tests {
     fn the_option_chosen_is_entered(#[case] picked: usize) {
         let run = play(&game(), vec![(PlayerId(1), Choice::Option(picked))], FACED).unwrap();
         assert!(matches!(run, Run::Done { next: Next::Enter(n), .. } if n == picked));
+    }
+
+    #[rstest]
+    #[case::a_keyword_of_a_target(
+        r#"[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Flying"}],"duration":"UntilEndOfTurn"}}]"#,
+        "Gains flying until end of turn"
+    )]
+    #[case::a_choice_within(
+        r#"[{"Either":{"first":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Vigilance"}],"duration":"UntilEndOfTurn"}}],"second":[{"Draw":{}}]}}]"#,
+        "Gains vigilance until end of turn, or Draw a card"
+    )]
+    fn an_option_says_what_the_target_gains(#[case] effects: &str, #[case] said: &str) {
+        let effects: Vec<Effect> = serde_json::from_str(effects).unwrap();
+        assert_eq!(
+            w2d_label(&effects, "The first option"),
+            ChoiceOption::Label(said.to_owned())
+        );
     }
 
     #[test]

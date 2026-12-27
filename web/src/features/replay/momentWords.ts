@@ -14,6 +14,7 @@ import {
   UsersIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { shortCard } from '@/lib/shortCard'
 import { winningSeats } from '@/lib/teams'
 import type { GameResult, MomentKind, PlayerId, ReplayMoment, Teams } from '@/protocol/generated'
 
@@ -51,13 +52,6 @@ export function winnerText(
 ): string | null {
   const names = winningSeats(result, teams).map(name)
   return names.length <= 1 ? (names[0] ?? null) : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-}
-
-/** The front name of a card, as people say it: "Atraxa" for "Atraxa, Praetors' Voice". */
-export function shortCard(card: string): string {
-  const front = card.split(' // ')[0] ?? card
-  const comma = front.indexOf(', ')
-  return comma > 0 ? front.slice(0, comma) : front
 }
 
 /** A moment in one short sentence without a full stop. */

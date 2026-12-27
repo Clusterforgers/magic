@@ -2743,3 +2743,25 @@ Zone|Stack
 + ShortMana.at_hand: number # a new type: no older page holds one
 + ShortMana.kind: ManaType # a new type: no older page holds one
 + Why|Mana.short?: Array<ShortMana> # optional: older pages leave it out
++ Fall # a new type: no older page holds one
++ Fall.amount: number # a new type: no older page holds one
++ Fall.by: PlayerId # a new type: no older page holds one
++ Fall.card?: string # a new type: no older page holds one
++ Fall.how: FallBy # a new type: no older page holds one
++ FallBy|Attack # a new type: no older page holds one
++ FallBy|Commander # a new type: no older page holds one
++ FallBy|Effect # a new type: no older page holds one
++ FallBy|Payment # a new type: no older page holds one
++ FallBy|Poison # a new type: no older page holds one
++ PlayerView.fall?: Fall # optional: older pages leave it out
++ PlayerView.lost_turn?: number # optional: older pages leave it out
++ ChoiceOption|Color: Color # a new type: no older page holds one
++ ChoiceOption|Label: string # a new type: no older page holds one
++ ChoiceOption|Player: PlayerId # a new type: no older page holds one
++ ChoiceOption|Secret: string # a new type: no older page holds one
++ ChoiceOption|SecretObject: ObjectId # a new type: no older page holds one
++ ChoiceOption|SecretPlayer: PlayerId # a new type: no older page holds one
++ ChoiceOption|Side: CoinSide # a new type: no older page holds one
++ Event|OptionTaken # a new variant: no older page holds one
++ Event|OptionTaken.option: ChoiceOption # a new variant: no older page holds one
++ Event|OptionTaken.player: PlayerId # a new variant: no older page holds one

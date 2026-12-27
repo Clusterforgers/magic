@@ -1,0 +1,80 @@
+=== Life from the Loam 1, 6: each card of a draw of two may be dredged
+players 2
+bf 0 Island*3
+gy 0 Life from the Loam; Stinkweed Imp
+lib 0 Forest*9
+hand 0 Divination
+do
+cast Divination
+settle
+y
+y
+settle
+zone hand 0 Life from the Loam; Stinkweed Imp
+size lib 0 1
+=== Life from the Loam 6: a card the first dredge milled replaces the second draw
+players 2
+bf 0 Island*3
+gy 0 Life from the Loam
+lib 0 Stinkweed Imp; Forest*9
+hand 0 Divination
+do
+cast Divination
+settle
+y
+y
+settle
+zone hand 0 Life from the Loam; Stinkweed Imp
+size lib 0 2
+=== Life from the Loam 2: a card taken without the word draw is not dredged
+players 2
+bf 0 Forest*3
+gy 0 Life from the Loam
+lib 0 Forest*9
+hand 0 Nissa's Pilgrimage
+do
+cast Nissa's Pilgrimage
+settle
+cards Forest; Forest
+settle
+cards Forest
+settle
+zone gy 0 Life from the Loam; Nissa's Pilgrimage
+size hand 0 1
+=== Life from the Loam 3: one draw is dredged once
+players 2
+gy 0 Life from the Loam
+bf 0 Archivist
+lib 0 Forest*9
+do
+act Archivist
+settle
+y
+settle
+size hand 0 1
+=== Life from the Loam 4: with two cards in the library it cannot dredge
+players 2
+gy 0 Life from the Loam
+bf 0 Archivist
+lib 0 Forest*2
+do
+act Archivist
+settle
+zone gy 0 Life from the Loam
+zone hand 0 Forest
+size lib 0 1
+=== Nissa's Pilgrimage 2: with spell mastery one of three Forests enters and two come to the hand
+players 2
+bf 0 Forest*3
+gy 0 Shock; Opt
+lib 0 Forest*9
+hand 0 Nissa's Pilgrimage
+do
+cast Nissa's Pilgrimage
+settle
+cards Forest; Forest; Forest
+settle
+cards Forest
+settle
+count 0 Forest 4
+size hand 0 2

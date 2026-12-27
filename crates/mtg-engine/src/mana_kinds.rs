@@ -10,7 +10,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 
 use crate::ability_reader::abilities_of;
-use crate::characteristics::{characteristics, controller_of_object};
+use crate::characteristics::controller_of_object;
 use crate::choose::Target;
 use crate::object::{Chosen, PermanentState};
 use crate::resolve::Scope;
@@ -118,7 +118,7 @@ pub(crate) fn identity_types(state: &GameState, player: PlayerId) -> Vec<ManaTyp
 pub(crate) fn colors_among(scope: &Scope<'_>, among: &Selector) -> Vec<ManaType> {
     let mut colors = mtg_core::color::ColorSet::EMPTY;
     for object in scope.matching(among).unwrap_or_default() {
-        if let Some(chars) = characteristics(scope.state, object.id) {
+        if let Some(chars) = crate::characteristics::borrowed(scope.state, object.id) {
             for color in Color::ALL {
                 if chars.colors.contains(color) {
                     colors = colors.with(color);
@@ -163,18 +163,28 @@ pub(crate) fn producible_types(
 ) -> Vec<ManaType> {
     let mut visiting = vec![(source, place.unwrap_or(usize::MAX))];
     let mut found = Vec::new();
-    collect(state, player, source, among, &mut visiting, &mut found);
-    let all = COLORS
-        .into_iter()
-        .chain(colorless.then_some(ManaType::Colorless));
-    all.filter(|mana| found.contains(mana)).collect()
+    let mut all = COLORS.to_vec();
+    all.extend(colorless.then_some(ManaType::Colorless));
+    collect(
+        state,
+        (player, source),
+        among,
+        &all,
+        &mut visiting,
+        &mut found,
+    );
+    all.into_iter()
+        .filter(|mana| found.contains(mana))
+        .collect()
 }
 
+/// Adds to `found` the types the permanents that match `among`, as `source` of `player` reads it, could produce, up to the
+/// first that leaves no type of `all` out.
 fn collect(
     state: &GameState,
-    player: PlayerId,
-    source: ObjectId,
+    (player, source): (PlayerId, ObjectId),
     among: &Selector,
+    all: &[ManaType],
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {
@@ -182,26 +192,23 @@ fn collect(
         return;
     };
     let scope = Scope::announcing(state, player, origin.reference());
-    let candidates: Vec<ObjectId> = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .copied()
-        .filter(|id| {
-            state
-                .object(*id)
-                .is_some_and(|o| scope.selects(among, o.reference()).unwrap_or(false))
-        })
-        .collect();
-    for id in candidates {
-        types_of(state, id, visiting, found);
+    for &id in state.zone(Zone::Battlefield) {
+        if all.iter().all(|mana| found.contains(mana)) {
+            return;
+        }
+        if state
+            .object(id)
+            .is_some_and(|o| scope.selects(among, o.reference()).unwrap_or(false))
+        {
+            types_of(state, id, all, visiting, found);
+        }
     }
 }
 
-/// Adds to `found` the types the permanent `id` could produce.
 /// The types of mana the permanent `id` could produce with its mana abilities, costs and restrictions ignored (CR 106.7).
 pub(crate) fn could_produce(state: &GameState, id: ObjectId) -> Vec<ManaType> {
     let mut found = Vec::new();
-    types_of(state, id, &mut Vec::new(), &mut found);
+    types_of(state, id, &ManaType::ALL, &mut Vec::new(), &mut found);
     found
 }
 
@@ -216,7 +223,7 @@ pub(crate) fn paid_types(scope: &Scope<'_>, colorless: bool) -> Vec<ManaType> {
         };
         match scope.snapshot_of(paid) {
             Some(shot) => left_types(state, shot, &mut found),
-            None => types_of(state, paid.id, &mut Vec::new(), &mut found),
+            None => types_of(state, paid.id, &ManaType::ALL, &mut Vec::new(), &mut found),
         }
     }
     let all = COLORS
@@ -234,7 +241,7 @@ fn left_types(state: &GameState, shot: &Snapshot, found: &mut Vec<ManaType>) {
     if shot.characteristics.land_types_set {
         return;
     }
-    types_of(state, shot.id, &mut Vec::new(), found);
+    types_of(state, shot.id, &ManaType::ALL, &mut Vec::new(), found);
     if let Some(Chosen::Color(color)) = shot.chosen
         && abilities_of(state, shot.id).iter().any(|(_, rules)| {
             mana_shape(rules).is_some_and(|shape| {
@@ -249,13 +256,35 @@ fn left_types(state: &GameState, shot: &Snapshot, found: &mut Vec<ManaType>) {
     }
 }
 
+/// Adds to `found` the types the permanent `id` could produce, with the replacements in force applied to them (CR 106.7).
 fn types_of(
     state: &GameState,
     id: ObjectId,
+    all: &[ManaType],
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {
-    let (Some(object), Some(chars)) = (state.object(id), characteristics(state, id)) else {
+    if state.rules().mana.is_empty() {
+        return unreplaced_types_of(state, id, all, visiting, found);
+    }
+    // A type left out before the replacements may be what one of them makes another of.
+    let mut own = Vec::new();
+    unreplaced_types_of(state, id, &ManaType::ALL, visiting, &mut own);
+    found.extend(crate::mana_replace::types_after(state, id, own));
+}
+
+/// Adds to `found` the types the mana abilities of `id` add before any replacement changes them.
+fn unreplaced_types_of(
+    state: &GameState,
+    id: ObjectId,
+    all: &[ManaType],
+    visiting: &mut Vec<(ObjectId, usize)>,
+    found: &mut Vec<ManaType>,
+) {
+    let (Some(object), Some(chars)) = (
+        state.object(id),
+        crate::characteristics::borrowed(state, id),
+    ) else {
         return;
     };
     for def in &chars.abilities {
@@ -334,7 +363,7 @@ fn types_of(
                 }
                 visiting.push((id, place));
                 let mut inner = Vec::new();
-                collect(state, controller, id, among, visiting, &mut inner);
+                collect(state, (controller, id), among, all, visiting, &mut inner);
                 visiting.pop();
                 found.extend(
                     inner

@@ -1,0 +1,81 @@
+=== Blightsteel Colossus 1: infect gives poison to a player, counters to a creature, loyalty loss to a planeswalker
+players 2
+bf 0 Glistener Elf; Memnite
+bf 1 Jace Beleren
+do
+until Att
+attack Glistener Elf>Jace Beleren
+until EndC
+on Jace Beleren loyalty 2
+counters 1 poison 0
+life 1 20
+
+=== Blightsteel Colossus 1: poison and no loss of life
+players 2
+bf 0 Glistener Elf
+do
+until Att
+attack Glistener Elf>1
+until EndC
+life 1 20
+counters 1 poison 1
+
+=== Blightsteel Colossus 1: a creature gets -1/-1 counters and no damage is marked
+players 2
+bf 0 Glistener Elf
+bf 1 Colossal Dreadmaw
+do
+until Att
+attack Glistener Elf>1
+until Blk
+block Colossal Dreadmaw>Glistener Elf
+until EndC
+on Colossal Dreadmaw -1/-1 1
+damaged Colossal Dreadmaw 0
+
+=== Blightsteel Colossus 3: the counters stay after the turn and through regeneration
+players 2
+bf 0 Glistener Elf; Mountain
+bf 1 Drudge Skeletons; Colossal Dreadmaw
+do
+until Att
+attack Glistener Elf>1
+until Blk
+block Colossal Dreadmaw>Glistener Elf
+until 3.Main1
+on Colossal Dreadmaw -1/-1 1
+pt Colossal Dreadmaw 5/5
+
+=== Blightsteel Colossus 4: infect with lifelink gains life, prevented there is no poison
+players 2
+bf 0 Glistener Elf; Basilisk Collar !a0.0; Memnite
+do
+until Att
+attack Glistener Elf>1
+until EndC
+life 0 21
+counters 1 poison 1
+
+=== Blightsteel Colossus 4: prevented there is no poison
+players 2
+bf 0 Glistener Elf
+bf 1 Forest
+hand 1 Fog
+do
+until Att
+attack Glistener Elf>1
+pass
+cast Fog
+settle
+until EndC
+counters 1 poison 0
+
+=== Smothering Abomination 7: alone it is the creature sacrificed, and I draw for it
+players 2
+bf 0 Smothering Abomination
+lib 0 Forest*9
+do
+until 3.Upkeep
+settle
+count 0 Smothering Abomination 0
+size hand 0 1

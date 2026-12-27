@@ -138,7 +138,7 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
 
   it.each<[LossReason, string]>([
     ['ZeroLife', 'Eliminated: ran out of life'],
-    ['EmptyLibrary', 'Eliminated: could not draw from an empty library'],
+    ['EmptyLibrary', 'Eliminated: had to draw from an empty library'],
     ['Conceded', 'Eliminated: conceded'],
     [{ Format: 'commander damage' }, 'Eliminated: lost: commander damage'],
   ])('says why a player is out: %j', (reason, text) => {

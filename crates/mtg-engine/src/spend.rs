@@ -12,7 +12,6 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 use serde::{Deserialize, Serialize};
 
-use crate::characteristics::characteristics;
 use crate::mana::ManaSource;
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -333,7 +332,10 @@ pub(crate) fn traits_of(state: &GameState, id: ObjectId) -> SpendTraits {
 
 /// [`traits_of`], worked out afresh.
 fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
-    let (Some(object), Some(chars)) = (state.object(id), characteristics(state, id)) else {
+    let (Some(object), Some(chars)) = (
+        state.object(id),
+        crate::characteristics::borrowed(state, id),
+    ) else {
         return SpendTraits::default();
     };
     let card = object.card();
@@ -343,9 +345,9 @@ fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
         .filter(|subtype| chars.has_subtype(&card.subtypes, subtype))
         .cloned()
         .collect();
-    for subtype in chars.subtypes {
-        if !subtypes.contains(&subtype) {
-            subtypes.push(subtype);
+    for subtype in &chars.subtypes {
+        if !subtypes.contains(subtype) {
+            subtypes.push(subtype.clone());
         }
     }
     let keywords = crate::keywords::keywords_of(state, id);
@@ -377,7 +379,10 @@ fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
 
 /// The creature types `id` has now, and whether it has every one (a changeling).
 fn creature_types(state: &GameState, id: ObjectId) -> Option<(Vec<Subtype>, bool)> {
-    let (object, chars) = (state.object(id)?, characteristics(state, id)?);
+    let (object, chars) = (
+        state.object(id)?,
+        crate::characteristics::borrowed(state, id)?,
+    );
     let card = object.card();
     let mut types: Vec<Subtype> = Vec::new();
     let printed = card

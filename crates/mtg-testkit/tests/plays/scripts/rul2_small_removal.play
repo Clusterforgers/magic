@@ -1,0 +1,135 @@
+=== Fatal Push 1: a large creature may be the target and is not destroyed
+players 2
+bf 0 Swamp
+bf 1 Serra Angel
+hand 0 Fatal Push
+do
+cast Fatal Push > Serra Angel
+settle
+count 1 Serra Angel 1
+zone gy 0 Fatal Push
+=== Fatal Push 1: the value counts as it resolves, with revolt four
+players 2
+bf 0 Swamp; Vampire Hexmage; Sol Ring
+bf 1 Hill Giant
+hand 0 Fatal Push
+do
+cast Fatal Push > Hill Giant
+act Vampire Hexmage > Sol Ring
+settle
+count 1 Hill Giant 0
+=== The Everflowing Well 3: the permanent that copies a spell with X has the value of X 0
+players 2
+bf 0 The Everflowing Well // The Myriad Pools; Wastes*3; Grizzly Bears !p1
+gy 0 Forest*8
+lib 0 Plains*5
+hand 0 Hangarback Walker
+do
+until 3.Main1
+settle
+count 0 The Myriad Pools 1
+mana The Myriad Pools for U
+cast Hangarback Walker
+num 2
+settle
+target Grizzly Bears
+settle
+count 0 Hangarback Walker 2
+mv Hangarback Walker~1 0
+mv Hangarback Walker~2 0
+=== Chord of Calling 1: X first, then the creatures pay their share
+players 2
+bf 0 Forest*2; Grizzly Bears; Llanowar Elves; Hill Giant; Goblin Raider
+lib 0 Forest; Elvish Visionary; Runeclaw Bear; Serra Angel
+hand 0 Chord of Calling
+do
+cast Chord of Calling
+num 3
+settle
+taps 0 2
+tapped Hill Giant
+cards Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+=== Panharmonicon 3: a choice made as an artifact enters is made once
+players 2
+bf 0 Panharmonicon; Wastes*5
+hand 0 Gauntlet of Power
+do
+cast Gauntlet of Power
+settle
+opt Red
+settle
+ask priority 0
+stack 0
+=== Panharmonicon 7: its own arrival triggers an additional time
+players 2
+bf 0 Reckless Fireweaver; Wastes*4
+hand 0 Panharmonicon
+do
+cast Panharmonicon
+settle
+life 1 18
+=== Path of Discovery 3: gone it explores still
+players 2
+bf 0 Path of Discovery; Forest*2; Wildgrowth Walker
+bf 1 Mountain
+lib 0 Divination; Forest
+hand 0 Grizzly Bears
+hand 1 Shock
+do
+cast Grizzly Bears
+resolve
+pass
+cast Shock > Grizzly Bears
+settle
+cards Divination
+settle
+zone gy 0 Grizzly Bears; Divination
+life 0 23
+=== Quicksilver Elemental 8: turned face down with a borrowed ability it stays down
+players 2
+bf 0 Quicksilver Elemental; Island*8; Wall of Deceit
+do
+act Quicksilver Elemental > Wall of Deceit
+settle
+act Quicksilver Elemental##1
+settle
+pt ?Quicksilver Elemental 2/2
+refuse faceup Quicksilver Elemental
+=== Terrain Generator 2: the land drop is still open
+players 2
+bf 0 Terrain Generator; Plains*2
+hand 0 Forest; Island
+do
+act Terrain Generator
+settle
+y
+cards Forest
+settle
+tapped Forest
+land Island
+count 0 Island 1
+=== Inquisition of Kozilek 1: aimed at oneself the own card is discarded
+players 2
+bf 0 Swamp
+hand 0 Inquisition of Kozilek; Shock; Serra Angel
+do
+cast Inquisition of Kozilek > p0
+settle
+settle
+zone gy 0 Inquisition of Kozilek; Shock
+=== Renegade Tactics 1: without its target no card is drawn
+players 2
+bf 0 Mountain; Forest
+bf 1 Grizzly Bears; Island
+hand 0 Renegade Tactics
+hand 1 Unsummon
+lib 0 Forest*3
+do
+cast Renegade Tactics > Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+size hand 0 0
+size lib 0 3

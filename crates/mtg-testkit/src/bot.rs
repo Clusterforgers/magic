@@ -1159,7 +1159,7 @@ impl RandomBot {
             let used = self.random_help(&way.cost, options);
             let rest = reduce(&way.cost, &used).ok()?;
             let mut open = options.clone();
-            open.sources = without_tapped(&options.sources, &used, &Used::default());
+            open.sources = without_tapped(&options.sources, &used, &Used::default()).into_owned();
             let mut payment = self.random_payment(&rest, &open)?;
             payment.life = way.life;
             payment.convoke = used.convoke;

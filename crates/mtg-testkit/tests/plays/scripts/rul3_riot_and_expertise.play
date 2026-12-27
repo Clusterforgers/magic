@@ -1,0 +1,226 @@
+=== Malakir Rebirth 1: no target, no life lost
+players 2
+bf 0 Swamp; Grizzly Bears
+bf 1 Mountain
+hand 0 Malakir Rebirth // Malakir Mire
+hand 1 Lightning Bolt
+do
+cast Malakir Rebirth > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+life 0 20
+zone gy 0 Grizzly Bears; Malakir Rebirth
+=== Malakir Rebirth 7: the front in the hand, the land on the battlefield
+players 2
+hand 0 Malakir Rebirth // Malakir Mire
+do
+mv hand:Malakir Rebirth 1
+land Malakir Mire
+mv Malakir Mire 0
+=== Rhythm of the Wild 1: gone as the creature enters, riot still applies
+players 2
+bf 0 Rhythm of the Wild; Island*4
+hand 0 Rescuer Sphinx
+do
+cast Rescuer Sphinx
+settle
+y
+opt 0
+settle
+zone hand 0 Rhythm of the Wild
+on Rescuer Sphinx +1/+1 2
+=== Rhythm of the Wild 2, 5: haste stays past the turn, a new controller and the enchantment
+players 2
+bf 0 Rhythm of the Wild; Mountain*4
+bf 1 Mountain*3; Plains*2
+hand 0 Hill Giant
+hand 1 Act of Treason; Disenchant
+do
+cast Hill Giant
+settle
+opt 1
+settle
+is Hill Giant Haste
+pass
+cast Disenchant > Rhythm of the Wild
+settle
+is Hill Giant Haste
+until 2.Main1
+is Hill Giant Haste
+cast Act of Treason > Hill Giant
+settle
+until 3.Main1
+is Hill Giant Haste
+on Hill Giant +1/+1 0
+=== Rhythm of the Wild 3: the choice is made while the spell resolves
+players 2
+bf 0 Rhythm of the Wild; Mountain*4
+bf 1 Mountain
+hand 0 Hill Giant
+hand 1 Lightning Bolt
+do
+cast Hill Giant
+settle
+ask choose-option 0
+count 0 Hill Giant 0
+opt 0
+on Hill Giant +1/+1 1
+ask priority 0
+=== Rhythm of the Wild 4: a creature that can have no counters gains haste
+players 2
+bf 0 Rhythm of the Wild; Forest*5
+hand 0 Melira's Keepers
+do
+cast Melira's Keepers
+settle
+is Melira's Keepers Haste
+on Melira's Keepers +1/+1 0
+=== Rhythm of the Wild 6: the spell stays, what else the counterspell does happens
+players 2
+bf 0 Rhythm of the Wild; Mountain*4
+bf 1 Island*3
+hand 0 Hill Giant
+hand 1 Exclude
+do
+cast Hill Giant
+pass
+cast Exclude > stack:Hill Giant
+settle
+opt 0
+settle
+count 0 Hill Giant 1
+size hand 1 1
+=== Rhythm of the Wild 7: a card that enters as a creature has riot
+players 2
+bf 0 Rhythm of the Wild; Wastes*4; Ornithopter*3
+hand 0 Rusted Relic
+do
+cast Rusted Relic
+settle
+opt 0
+settle
+pt Rusted Relic 6/6
+=== Rhythm of the Wild 7: a God that enters as no creature has none
+players 2
+bf 0 Rhythm of the Wild; Island*3
+hand 0 Thassa, God of the Sea
+do
+cast Thassa, God of the Sea
+settle
+ask priority 0
+isnt Thassa, God of the Sea Creature
+on Thassa, God of the Sea +1/+1 0
+=== Rhythm of the Wild 8: a land that becomes a creature comes too late
+players 2
+bf 0 Rhythm of the Wild; Mutavault; Wastes
+do
+act Mutavault
+settle
+ask priority 0
+pt Mutavault 2/2
+isnt Mutavault Haste
+=== Rhythm of the Wild 9: riot twice, two counters
+players 2
+bf 0 Rhythm of the Wild; Mountain; Forest
+hand 0 Zhur-Taa Goblin
+do
+cast Zhur-Taa Goblin
+settle
+opt 0
+opt 0
+settle
+on Zhur-Taa Goblin +1/+1 2
+=== Rhythm of the Wild 9: riot twice, one of each
+players 2
+bf 0 Rhythm of the Wild; Mountain; Forest
+hand 0 Zhur-Taa Goblin
+do
+cast Zhur-Taa Goblin
+settle
+opt 0
+opt 1
+settle
+on Zhur-Taa Goblin +1/+1 1
+is Zhur-Taa Goblin Haste
+=== Rishkar's Expertise 1: a split card counts both halves
+players 2
+bf 0 Forest*6; Grizzly Bears
+hand 0 Rishkar's Expertise; Boom // Bust; Fire // Ice
+do
+cast Rishkar's Expertise
+settle
+refuse cards Boom // Bust
+y
+
+=== Rishkar's Expertise 3, 5: a card just drawn may be cast, a land may not
+players 2
+bf 0 Forest*6; Grizzly Bears
+hand 0 Rishkar's Expertise; Ancient Tomb
+lib 0 Hill Giant; Forest; Forest
+do
+cast Rishkar's Expertise
+settle
+refuse cards Forest
+refuse cards Ancient Tomb
+y
+settle
+count 0 Hill Giant 1
+size hand 0 2
+=== Rishkar's Expertise 4: X is 0
+players 2
+bf 0 Forest*8; Glorious Anthem
+hand 0 Rishkar's Expertise; Walking Ballista
+do
+cast Rishkar's Expertise
+settle
+y
+settle
+on Walking Ballista +1/+1 0
+pt Walking Ballista 1/1
+=== Rishkar's Expertise 6: without a creature nothing is drawn, a card is still cast
+players 2
+bf 0 Forest*6
+hand 0 Rishkar's Expertise; Hill Giant
+do
+cast Rishkar's Expertise
+settle
+size hand 0 1
+y
+settle
+count 0 Hill Giant 1
+=== Rishkar's Expertise 7: it is not in the graveyard yet
+players 2
+bf 0 Forest*6
+hand 0 Rishkar's Expertise; Regrowth; Hill Giant
+do
+cast Rishkar's Expertise
+settle
+refuse cards Regrowth
+size gy 0 0
+y
+settle
+=== Rishkar's Expertise 9: what the draws trigger waits for the free spell
+players 2
+bf 0 Forest*6; Grizzly Bears; Psychosis Crawler
+hand 0 Rishkar's Expertise; Hill Giant
+do
+cast Rishkar's Expertise
+settle
+stack 1
+life 1 20
+y
+stack 3
+settle
+life 1 18
+count 0 Hill Giant 1
+=== Rishkar's Expertise 10: the printed mana value counts, not what the spell would cost
+players 2
+bf 0 Forest*6; Ornithopter*7
+hand 0 Rishkar's Expertise; Myr Enforcer; Hill Giant
+do
+cast Rishkar's Expertise
+settle
+refuse cards Myr Enforcer
+y
+settle

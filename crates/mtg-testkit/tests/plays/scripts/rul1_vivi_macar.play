@@ -1,0 +1,213 @@
+=== Vivi Ornitier 1: its ability resolves though the spell is countered
+players 2
+bf 0 Mountain; Vivi Ornitier
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+resolve
+count 0 Vivi Ornitier 1
+settle
+pt Vivi Ornitier 1/4
+life 1 19
+
+=== Consuming Aberration 1: its power is counted in the graveyard and the hand
+players 2
+gy 0 Consuming Aberration
+gy 1 Forest*3
+hand 0 Consuming Aberration
+do
+pt gy:Consuming Aberration 3/3
+pt hand:Consuming Aberration 3/3
+
+=== Consuming Aberration 2: its ability resolves though the spell is countered
+players 2
+bf 0 Mountain; Consuming Aberration
+bf 1 Island*2
+gy 1 Forest
+hand 0 Shock
+hand 1 Counterspell
+lib 1 Memnite; Forest; Island
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+zone gy 1 Memnite; Forest; Forest; Counterspell
+life 1 20
+
+=== Sheltered by Ghosts 2: Auras on the exiled permanent die, Equipment stays, counters are gone
+players 2
+bf 0 Plains*2; Memnite; Mountain
+bf 1 Grizzly Bears !p2; Pacifism !a1.0; Bonesplitter !a1.0
+hand 0 Sheltered by Ghosts; Shock
+do
+cast Sheltered by Ghosts > Memnite
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone gy 1 Pacifism
+count 1 Bonesplitter 1
+cast Shock > Memnite
+settle
+count 1 Grizzly Bears 1
+pt Grizzly Bears 2/2
+
+=== King Macar, the Gold-Cursed 4: entering is not becoming untapped
+players 2
+bf 0 Swamp
+bf 1 Hill Giant
+gy 0 King Macar, the Gold-Cursed
+hand 0 Reanimate
+do
+cast Reanimate > gy:King Macar, the Gold-Cursed
+settle
+count 0 King Macar, the Gold-Cursed 1
+count 0 Gold 0
+count 1 Hill Giant 1
+
+=== King Macar, the Gold-Cursed 5: the choice is made as it resolves, though Macar is gone
+players 2
+bf 0 Island; King Macar, the Gold-Cursed !t
+bf 1 Hill Giant; Swamp*3
+hand 0 Twiddle
+hand 1 Murder
+do
+cast Twiddle > King Macar, the Gold-Cursed
+resolve
+y
+opt Untap
+target Hill Giant
+pass
+cast Murder > King Macar, the Gold-Cursed
+resolve
+count 0 King Macar, the Gold-Cursed 0
+resolve
+y
+settle
+count 0 Gold 1
+zone exile Hill Giant
+
+=== Aerie Worshippers 5: the cost is paid as it resolves, though the creature is gone
+players 2
+bf 0 Island*4; Aerie Worshippers !t
+bf 1 Swamp*3
+hand 0 Twiddle
+hand 1 Murder
+do
+cast Twiddle > Aerie Worshippers
+resolve
+y
+opt Untap
+pass
+cast Murder > Aerie Worshippers
+resolve
+count 0 Aerie Worshippers 0
+resolve
+y
+settle
+count 0 Bird 1
+taps 0 4
+
+=== Aerie Worshippers 4: entering is not becoming untapped
+players 2
+bf 0 Island*7
+hand 0 Aerie Worshippers
+do
+cast Aerie Worshippers
+settle
+count 0 Bird 0
+taps 0 4
+
+=== Witherbloom Apprentice 4: two copies made at once are two triggers
+players 2
+bf 0 Plains*6; Witherbloom Apprentice; Thousand-Year Storm
+hand 0 Raise the Alarm*3
+do
+cast Raise the Alarm
+settle
+cast Raise the Alarm
+order
+settle
+cast Raise the Alarm
+order
+settle
+count 0 Soldier 12
+life 1 14
+life 0 26
+
+=== Archmage Emeritus 4: two copies made at once are two cards
+players 2
+bf 0 Plains*4; Mountain*2; Archmage Emeritus; Twinning Staff
+lib 0 Forest*9
+hand 0 Raise the Alarm; Reverberate
+do
+cast Raise the Alarm
+cast Reverberate > stack:Raise the Alarm
+settle
+size hand 0 4
+
+=== The Last Agni Kai 2: damage already on the creature counts for the excess
+players 2
+bf 0 Mountain*2; Colossal Dreadmaw
+bf 1 Hill Giant !d2
+hand 0 The Last Agni Kai
+do
+cast The Last Agni Kai > Colossal Dreadmaw | Hill Giant
+settle
+pool 0 RRRRR
+
+=== Gempalm Incinerator 2: its trigger countered, the card is drawn all the same
+players 2
+bf 0 Mountain*2; Goblin Piker
+bf 1 Hill Giant; Island
+hand 0 Gempalm Incinerator
+hand 1 Stifle
+lib 0 Forest*3
+do
+act hand:Gempalm Incinerator
+target Hill Giant
+pass
+cast Stifle
+target stack:ability of Gempalm Incinerator~2
+settle
+size hand 0 1
+damaged Hill Giant 0
+
+=== Ripjaw Raptor 2: three blockers deal damage at once, one card
+players 2
+bf 0 Ripjaw Raptor
+bf 1 Memnite*3
+lib 0 Forest*5
+do
+until Att
+attack Ripjaw Raptor>1
+until Blk
+block Memnite>Ripjaw Raptor; Memnite>Ripjaw Raptor; Memnite>Ripjaw Raptor
+until Dmg
+damage Memnite=1; Memnite=1; Memnite=2
+settle
+size hand 0 1
+
+=== Ranging Raptors 2: two blockers deal damage at once, one land
+players 2
+bf 0 Ranging Raptors !p2
+bf 1 Memnite*2
+lib 0 Forest*5
+do
+until Att
+attack Ranging Raptors>1
+until Blk
+block Memnite>Ranging Raptors; Memnite>Ranging Raptors
+until Dmg
+damage Memnite=1; Memnite=3
+resolve
+y
+cards Forest~1
+settle
+count 0 Forest 1
+size lib 0 4

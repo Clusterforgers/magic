@@ -1,0 +1,30 @@
+=== Ulamog's Nullifier 2: it is colourless on the stack, in the hand and in play
+players 2
+bf 0 Island*2; Swamp*2
+hand 0 Ulamog's Nullifier
+do
+isnt hand:Ulamog's Nullifier Blue
+cast Ulamog's Nullifier
+isnt stack:Ulamog's Nullifier Black
+settle
+isnt Ulamog's Nullifier Blue
+isnt Ulamog's Nullifier Black
+is Ulamog's Nullifier Creature
+=== Fathom Feeder 2: it is colourless, devoid
+players 2
+bf 0 Fathom Feeder
+do
+isnt Fathom Feeder Blue
+isnt Fathom Feeder Black
+=== Fathom Feeder 3: painted red it is red only
+players 2
+bf 0 Fathom Feeder; Forest*2
+hand 0 Painter's Servant
+do
+cast Painter's Servant
+settle
+opt Red
+settle
+is Fathom Feeder Red
+isnt Fathom Feeder Blue
+isnt Fathom Feeder Black

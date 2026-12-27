@@ -1,0 +1,117 @@
+=== Smuggler's Copter 1, 3: no creature until crewed, then 3/3 without a creature type
+players 2
+bf 0 Smuggler's Copter; Memnite
+do
+isnt Smuggler's Copter Creature
+act Smuggler's Copter
+settle
+is Smuggler's Copter Creature
+is Smuggler's Copter Vehicle
+pt Smuggler's Copter 3/3
+tapped Memnite
+=== Smuggler's Copter 2, 9: an effect that sets the size wins over the printed one, crewing later does not change it
+players 2
+bf 0 Smuggler's Copter; Memnite; Island*2
+hand 0 Ensoul Artifact
+do
+cast Ensoul Artifact > Smuggler's Copter
+settle
+pt Smuggler's Copter 5/5
+act Smuggler's Copter
+settle
+pt Smuggler's Copter 5/5
+=== Smuggler's Copter 4: the crew is tapped before anyone may answer
+players 2
+bf 0 Smuggler's Copter; Memnite
+bf 1 Mountain
+hand 1 Shock
+do
+act Smuggler's Copter
+tapped Memnite
+stack 1
+pass
+cast Shock > Memnite
+settle
+is Smuggler's Copter Creature
+count 0 Memnite 0
+=== Smuggler's Copter 5, 6: a creature that just came may crew, and more than needed
+players 2
+bf 0 Smuggler's Copter; Memnite !s; Grizzly Bears !s
+do
+act Smuggler's Copter
+cards Memnite; Grizzly Bears
+settle
+tapped Memnite
+tapped Grizzly Bears
+is Smuggler's Copter Creature
+=== Smuggler's Copter 7: what happens to the Vehicle does not touch its crew
+players 2
+bf 0 Smuggler's Copter; Memnite; Swamp*3
+hand 0 Murder
+do
+act Smuggler's Copter
+settle
+cast Murder > Smuggler's Copter
+settle
+count 0 Smuggler's Copter 0
+count 0 Memnite 1
+=== Smuggler's Copter 8: a Vehicle that came this turn can't attack
+players 2
+bf 0 Wastes*2; Memnite; Smuggler's Copter
+hand 0 Heart of Kiran
+do
+cast Heart of Kiran
+settle
+act Smuggler's Copter
+settle
+act Heart of Kiran
+settle
+is Heart of Kiran Creature
+tapped Smuggler's Copter
+until Att
+=== Smuggler's Copter 8, 10: crewed in the beginning of combat it attacks, in the attack step it blocks
+players 2
+bf 0 Smuggler's Copter; Memnite
+bf 1 Smuggler's Copter; Memnite
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Begin
+act Smuggler's Copter
+settle
+until Att
+attack Smuggler's Copter>1
+settle
+n
+settle
+pass
+act Smuggler's Copter@1
+settle
+until Blk
+block Smuggler's Copter@1>Smuggler's Copter
+settle
+n
+settle
+until Main2
+count 0 Smuggler's Copter 0
+count 1 Smuggler's Copter 0
+=== Smuggler's Copter 11: a Vehicle that becomes a creature has not entered
+players 2
+bf 0 Smuggler's Copter; Memnite; Soul Warden
+do
+act Smuggler's Copter
+settle
+life 0 20
+=== Smuggler's Copter 12: a copy of a crewed Vehicle is no creature
+players 2
+bf 0 Smuggler's Copter; Memnite; Island*4
+hand 0 Phyrexian Metamorph
+do
+act Smuggler's Copter
+settle
+cast Phyrexian Metamorph
+settle
+cards Smuggler's Copter
+settle
+count 0 Smuggler's Copter 2
+isnt Smuggler's Copter~2 Creature

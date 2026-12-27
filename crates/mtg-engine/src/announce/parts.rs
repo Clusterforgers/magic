@@ -177,13 +177,17 @@ pub(super) fn r6012h_moved(ctx: &Ctx<'_>, choices: &Choices) -> Vec<ObjectId> {
 /// Settles the opponent of each part that has one gain life ("have an opponent gain 3 life"), or asks the payer for the
 /// next one with `ChooseOption`; `None` once each has its opponent. A lone opponent is taken without asking.
 fn r109_opponent(ctx: &Ctx<'_>, work: &mut Work<'_>, price: &Price) -> Option<Next> {
-    let wanted = price
+    let wanted: Vec<u32> = price
         .parts
         .iter()
-        .filter(|part| matches!(part, Part::OpponentGainsLife(_)))
-        .count();
-    while work.choices.cost_players().len() < wanted {
-        let opponents = crate::parts::r109_opponent_life::r109_opponents(ctx.state, ctx.player);
+        .filter_map(|part| match part {
+            Part::OpponentGainsLife(amount) => Some(*amount),
+            _ => None,
+        })
+        .collect();
+    while let Some(amount) = wanted.get(work.choices.cost_players().len()) {
+        let opponents =
+            crate::parts::r109_opponent_life::r109_opponents(ctx.state, ctx.player, *amount);
         let index = match (opponents.len(), work.done.w2f_kind_picked.take()) {
             (0, _) => return Some(Next::Drop),
             (1, _) => 0,

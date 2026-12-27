@@ -103,6 +103,7 @@ pub mod part_cards;
 pub mod party_cards;
 pub mod pay_cards;
 pub mod player_keyword_cards;
+pub mod playout_boards;
 pub mod prepare_cards;
 pub mod prevent_cards;
 pub mod protect_cards;

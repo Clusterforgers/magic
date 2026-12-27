@@ -1,0 +1,34 @@
+=== Collective Resistance 4: nothing happens between its modes, the creature is saved all the same
+players 2
+bf 0 Forest*4; Grizzly Bears; Zulaport Cutthroat
+bf 1 Hangarback Walker !p2; Sphere of Resistance; Ghostly Prison
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+mode 0,1
+target Hangarback Walker
+target Ghostly Prison
+resolve
+count 1 Hangarback Walker 0
+count 1 Ghostly Prison 0
+stack 1
+count 1 Thopter 0
+settle
+count 1 Thopter 2
+=== Collective Effort 1, 8: a creature tapped for a second mode leaves the mana value, no mode twice
+players 2
+bf 0 Plains*3; Grizzly Bears; Soul Warden
+bf 1 Craw Wurm
+hand 0 Collective Effort
+do
+cast Collective Effort
+refuse mode 0,0
+mode 0,2
+cards Soul Warden
+target Craw Wurm
+target p0
+mv stack:Collective Effort 3
+settle
+count 1 Craw Wurm 0
+pt Grizzly Bears 3/3
+tapped Soul Warden

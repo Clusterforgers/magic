@@ -55,7 +55,7 @@ mod da_attached_auras;
 use super::still_there;
 use crate::abilities::Cause;
 use crate::announce::{kicked_with, payments, r117_paid_with};
-use crate::characteristics::{Characteristics, characteristics, controller_of, seen_as};
+use crate::characteristics::{Characteristics, controller_of, seen_as};
 use crate::choose::{Choices, Target};
 use crate::choose::{clread23_rechecked, legal_from};
 use crate::keywords::{self, OptionalKind, gift};
@@ -1352,7 +1352,7 @@ impl<'a> Scope<'a> {
                 controller,
                 zone,
                 kind: object.kind(),
-                chars: Cow::Owned(chars),
+                chars,
                 tapped,
                 card: Some(object),
                 keywords: None,
@@ -1380,7 +1380,7 @@ impl<'a> Scope<'a> {
             zone: shot.zone,
             kind: live.map_or(ObjectKind::Card, GameObject::kind),
             chars: Cow::Borrowed(&shot.characteristics),
-            tapped: None,
+            tapped: (shot.zone == Zone::Battlefield).then_some(shot.tapped),
             card: live,
             keywords: Some(shot.keywords.as_slice()),
             counters: Counted::Shot(&shot.counters),
@@ -2220,12 +2220,11 @@ impl<'a> Scope<'a> {
         let host = (self.snapshots.iter())
             .filter(|shot| gone && shot.reference() == self.source)
             .find_map(|shot| shot.host)?;
-        state
-            .object(host.id)
-            .is_some_and(|object| {
-                object.counter() == host.counter && object.zone() == Zone::Battlefield
-            })
-            .then_some(host)
+        let there = state.object(host.id).is_some_and(|object| {
+            object.counter() == host.counter && object.zone() == Zone::Battlefield
+        });
+        // A host that left with it is read as it last existed.
+        (there || self.snapshot_of(host).is_some()).then_some(host)
     }
 
     /// The permanent whose static ability gave the running ability, while it is on the battlefield, or the spell that gave
@@ -2440,13 +2439,20 @@ impl<'a> Scope<'a> {
     /// the one zone change since the reference was taken, or each card of a merged permanent (CR 713.8c). Empty for any
     /// other reference.
     pub(crate) fn followed_cards(&self, reference: &Ref) -> Vec<&'a GameObject> {
-        let (Ref::Triggering, Some(cause)) = (reference, self.cause) else {
+        let Some(cause) = self.cause else {
             return Vec::new();
+        };
+        let source = match reference {
+            Ref::Triggering => None,
+            // "Return it to the battlefield" of a melded or merged permanent that died finds every card it was (CR 729.3).
+            Ref::This if self.cls2_found_again(self.source).is_some() => Some(self.source),
+            _ => return Vec::new(),
         };
         cause
             .snapshots
             .iter()
             .filter(|shot| shot.zone == Zone::Battlefield)
+            .filter(|shot| source.is_none_or(|source| shot.reference() == source))
             .flat_map(|shot| {
                 std::iter::once((shot.id, shot.counter + 1))
                     .chain(shot.apart.iter().map(|card| (card.id, card.counter)))
@@ -2556,6 +2562,20 @@ impl<'a> Scope<'a> {
             }
         }
         self.matching_in(selector, &zones)
+    }
+
+    /// The objects of [`Scope::matching`] one by one, by zone, for a selector that can always be judged; an object it
+    /// cannot be judged of is left out.
+    pub(crate) fn each_matching<'s>(
+        &'s self,
+        selector: &'s Selector,
+    ) -> impl Iterator<Item = ObjectRef> + 's {
+        self.zones_of(selector)
+            .into_iter()
+            .flat_map(|zone| self.state.zone(zone))
+            .filter_map(|id| self.state.object(*id))
+            .map(GameObject::reference)
+            .filter(|object| self.selects(selector, *object).unwrap_or(false))
     }
 
     /// Every object in these zones the selector matches, in id order.
@@ -2905,10 +2925,14 @@ impl<'a> Scope<'a> {
             }
             Pred::Color(color) => seen.chars.colors.contains(*color),
             Pred::Colorless => seen.chars.colors.is_empty(),
-            Pred::OutsideCommanderIdentity => !seen
-                .chars
-                .colors
-                .is_subset_of(crate::commanders::dk25_identity(state, self.controller)),
+            // Without a commander no color is outside the undefined identity (CR 903.4f).
+            Pred::OutsideCommanderIdentity => {
+                crate::commanders::r9034f_has_commander(state, self.controller)
+                    && !seen
+                        .chars
+                        .colors
+                        .is_subset_of(crate::commanders::dk25_identity(state, self.controller))
+            }
             Pred::Token => seen.is_token(),
             Pred::Commander => state.is_commander(reference.id),
             Pred::Spell => seen.zone == Zone::Stack && seen.kind != ObjectKind::Ability,
@@ -3380,7 +3404,7 @@ impl<'a> Scope<'a> {
     pub fn amount(&self, amount: &Amount) -> Result<i64, ResolveError> {
         let value = self.amount_of(amount, None)?;
         if let Some(noted) = self.noted {
-            super::counted::note(noted, amount, value);
+            super::counted::note(self, noted, amount, value);
         }
         Ok(value)
     }
@@ -4842,14 +4866,14 @@ impl<'a> Scope<'a> {
     /// How many times the cost of `keyword` was paid for the spell the source is, or the permanent it became.
     fn keyword_paid(&self, keyword: mtg_cards::value::PaidKeyword) -> usize {
         self.state.object(self.source.id).map_or(0, |source| {
-            crate::mp1_given_costs::paid_for(source.card(), self.paid_costs(), keyword)
+            crate::mp1_given_costs::paid_for(source.cast_card(), self.paid_costs(), keyword)
         })
     }
 
     /// How many times the spell the source is, or the permanent it became, paid its "you may" additional cost `cost`.
     fn r117_paid_with(&self, cost: &mtg_cards::cost::Cost) -> usize {
         self.state.object(self.source.id).map_or(0, |source| {
-            r117_paid_with(source.card(), self.paid_costs(), cost)
+            r117_paid_with(source.cast_card(), self.paid_costs(), cost)
         })
     }
 
@@ -4867,7 +4891,7 @@ impl<'a> Scope<'a> {
             .copied()
             .filter(|index| !stickers.contains(index))
             .collect();
-        payments(source.card(), &own, kind)
+        payments(source.cast_card(), &own, kind)
     }
 
     /// Whether the spell the source is, or the permanent it became, was cast off sorcery timing, while it is still the
@@ -5215,7 +5239,7 @@ impl<'a> Scope<'a> {
             Condition::KickedWith(cost) => self
                 .state
                 .object(self.source.id)
-                .is_some_and(|source| kicked_with(source.card(), self.paid_costs(), cost)),
+                .is_some_and(|source| kicked_with(source.cast_card(), self.paid_costs(), cost)),
             Condition::AdditionalCostPaid => {
                 self.payments(OptionalKind::Additional) + self.payments(OptionalKind::Gift) > 0
             }
@@ -5361,7 +5385,7 @@ impl<'a> Scope<'a> {
         self.state
             .object(object.id)
             .filter(|o| o.counter() == object.counter && o.zone() == Zone::Battlefield)
-            .and_then(|o| characteristics(self.state, o.id()))
+            .and_then(|o| crate::characteristics::borrowed(self.state, o.id()))
             .is_some_and(|chars| {
                 [CardType::Creature, CardType::Planeswalker, CardType::Battle]
                     .into_iter()
@@ -5602,6 +5626,32 @@ mod tests {
             .unwrap();
         }
         assert_eq!(host(&game), Vec::<String>::new());
+    }
+
+    #[rstest]
+    #[case::both_left_together(true, true)]
+    #[case::the_host_is_not_held(false, false)]
+    fn a_host_that_left_with_the_source_is_read_as_it_was(#[case] held: bool, #[case] found: bool) {
+        let mut setup = crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![vec![bear(), relic()], vec![ogre()]],
+        );
+        setup.players[0].battlefield[1].attached_to = Some((1, 0));
+        let mut game = GameState::from_setup(&setup).unwrap();
+        let (relic, ogre) = (named(&game, "Relic", 0), named(&game, "Ogre", 1));
+        let shots = [relic, ogre].map(|named| crate::snapshot::snapshot(&game, named.id).unwrap());
+        for (gone, seat) in [(relic, 0), (ogre, 1)] {
+            let left = Event::ZoneChanged {
+                object: gone.id,
+                from: Zone::Battlefield,
+                to: Zone::Graveyard(PlayerId(seat)),
+                cause: crate::events::ZoneCause::Destroyed,
+            };
+            apply_event(&mut game, &left).unwrap();
+        }
+        let mut scope = Scope::announcing(&game, PlayerId(0), relic);
+        scope.snapshots = shots.iter().take(1 + usize::from(held)).collect();
+        assert_eq!(scope.host(), found.then_some(ogre));
     }
 
     #[test]

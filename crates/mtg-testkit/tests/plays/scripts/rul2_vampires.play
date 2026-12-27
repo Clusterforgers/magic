@@ -1,0 +1,13 @@
+=== Forerunner of the Legion 1: only a card with the subtype is found
+players 2
+bf 0 Plains*3
+hand 0 Forerunner of the Legion
+lib 0 Forest; Grizzly Bears; Vampire Nighthawk; Forest
+do
+cast Forerunner of the Legion
+settle
+y
+refuse cards Grizzly Bears
+cards Vampire Nighthawk
+settle
+size lib 0 4

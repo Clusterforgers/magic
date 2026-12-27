@@ -57,7 +57,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .into_iter()
         .flat_map(|(on, share)| damage::dealt_by(state, &dealer, DamageTarget::Object(on), share))
         .collect();
-    Ok(Run::events(events))
+    Ok(Run::events(damage::one_gain_a_source(events)))
 }
 
 #[cfg(test)]

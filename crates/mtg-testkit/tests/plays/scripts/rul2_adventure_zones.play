@@ -1,0 +1,41 @@
+=== Beanstalk Giant 5: countered, the Adventure goes to the graveyard and the Giant is not open
+players 2
+bf 0 Forest*10
+bf 1 Island*2
+hand 0 Beanstalk Giant // Fertile Footsteps
+hand 1 Counterspell
+do
+cast Beanstalk Giant
+opt Fertile Footsteps
+pass
+cast Counterspell > stack:Fertile Footsteps
+settle
+zone gy 0 Beanstalk Giant
+cannot gy:Beanstalk Giant
+=== Bonecrusher Giant 5: without its target the Adventure goes to the graveyard
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Bonecrusher Giant // Stomp
+hand 1 Murder
+do
+cast Bonecrusher Giant
+opt Stomp
+target Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+zone gy 0 Bonecrusher Giant
+cannot gy:Bonecrusher Giant
+=== Beanstalk Giant 6: exiled by another effect it is not open
+players 2
+bf 0 Forest*10; Beanstalk Giant // Fertile Footsteps
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+pass
+cast Swords to Plowshares > Beanstalk Giant
+settle
+life 0 30
+zone exile Beanstalk Giant
+cannot exile:Beanstalk Giant

@@ -12,6 +12,7 @@ import type { CardType } from "./CardType";
 import type { CardsFound } from "./CardsFound";
 import type { Cause } from "./Cause";
 import type { Choice } from "./Choice";
+import type { ChoiceOption } from "./ChoiceOption";
 import type { Choices } from "./Choices";
 import type { Chosen } from "./Chosen";
 import type { CoinSide } from "./CoinSide";
@@ -830,7 +831,15 @@ player: PlayerId,
 /**
  * The answer.
  */
-choice: Choice, } } | { "StepDone": { 
+choice: Choice, } } | { "OptionTaken": { 
+/**
+ * Who chose.
+ */
+player: PlayerId, 
+/**
+ * What they chose.
+ */
+option: ChoiceOption, } } | { "StepDone": { 
 /**
  * Where the next step runs.
  */

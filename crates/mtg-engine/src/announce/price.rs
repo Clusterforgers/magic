@@ -144,12 +144,15 @@ pub(super) fn add(ctx: &Ctx<'_>, choices: &Choices, mana: Option<ManaCost>) -> O
     Some(ManaCost::from_symbols(symbols))
 }
 
-/// Whether the spell can be paid for with only the modes `modes` chosen.
+/// Whether the spell can be paid for with only the modes `modes` chosen in some way it can be cast: the way is chosen
+/// after the modes, and the modes cost the same when it is cast without paying its mana cost (CR 601.2b, 601.2f).
 fn fits(ctx: &Ctx<'_>, choices: &Choices, modes: &[usize]) -> bool {
     let mut trial = choices.clone();
     trial.modes = modes.to_vec();
     trial.modes.sort_unstable();
-    super::mp6_paid_less::mp6_affordable(ctx, &trial)
+    super::alternative::in_some_way(ctx, &trial, |trial| {
+        super::mp6_paid_less::mp6_affordable(ctx, trial)
+    })
 }
 
 /// Narrows the modes offered to those the player can pay for, and the most to choose to what the cheapest pay for.

@@ -1,0 +1,18 @@
+=== Etali, Primal Storm 6: what is not cast stays exiled, also at the next attack
+players 2
+bf 0 Etali, Primal Storm; Mountain
+lib 0 Shock; Forest*3
+lib 1 Forest*5
+do
+until Att
+attack Etali, Primal Storm>1
+settle
+cards -
+settle
+zone exile Shock; Forest
+until 3.Main1
+refuse cast exile:Shock > p1
+until 3.Att
+attack Etali, Primal Storm>1
+settle
+zone exile Shock; Forest*3

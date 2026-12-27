@@ -64,6 +64,11 @@ pub(crate) fn life_of(state: &GameState, object: ObjectId, target: AttackTarget)
     in_force(state, object, target).fold(0, |sum, taxing| sum.saturating_add(taxing.tax.life))
 }
 
+/// Whether `object` attacks `target` for nothing.
+pub(crate) fn is_free(state: &GameState, object: ObjectId, target: AttackTarget) -> bool {
+    in_force(state, object, target).next().is_none()
+}
+
 /// The taxes in force that protect the player attacked, or the player who controls the planeswalker attacked, and tax
 /// the creature `object`.
 fn in_force(

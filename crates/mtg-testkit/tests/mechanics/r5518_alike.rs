@@ -2,7 +2,8 @@
 //! one, at two to four seats: Sphinx of the Chimes discards two nonland cards with the same name (two lands of one name
 //! or two different names do not do), Illuminated Folio reveals two cards that share a color (colorless cards share
 //! none), Craft with two that share a card type refuses an instant and a creature, and a bot pick refused as not alike
-//! (a card type or a creature type not shared included) tries every set, those before it too.
+//! (a card type or a creature type not shared included) tries every set, those before it too. Only cards of such a set
+//! are offered, so each hand holds two of them.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -69,7 +70,7 @@ fn r5518_settle(driver: &mut Driver) -> Result<(), ScriptError> {
 }
 
 #[rstest]
-#[case::same_name(&["Lightning Bolt", "Lightning Bolt", "Giant Growth"], true)]
+#[case::same_name(&["Lightning Bolt", "Lightning Bolt", "Giant Growth", "Giant Growth"], true)]
 #[case::different_names(&["Lightning Bolt", "Giant Growth", "Grizzly Bears"], false)]
 #[case::lands_of_one_name(&["Forest", "Forest", "Lightning Bolt"], false)]
 fn r5518_sphinx_discards_two_nonland_cards_with_the_same_name(
@@ -120,13 +121,13 @@ fn r5518_sphinx_discards_two_nonland_cards_with_the_same_name(
     driver.answer(Answer::ChooseCards(CardsChoice(bolts)))?;
     r5518_settle(&mut driver)?;
     let me = PlayerId::from_index(0);
-    assert_eq!(driver.state().zone(Zone::Hand(me)).len(), 1 + 4);
+    assert_eq!(driver.state().zone(Zone::Hand(me)).len(), 2 + 4);
     assert_eq!(r5518_in_hand(&driver, "Lightning Bolt").len(), 0);
     Ok(())
 }
 
 #[rstest]
-#[case::two_green(&["Llanowar Elves", "Grizzly Bears", "Lightning Bolt"], true)]
+#[case::two_green(&["Llanowar Elves", "Grizzly Bears", "Lightning Bolt", "Balduvian Rage"], true)]
 #[case::no_shared_color(&["Llanowar Elves", "Lightning Bolt", "Forest"], false)]
 fn r5518_folio_reveals_two_cards_that_share_a_color(
     #[values(2, 3, 4)] seats: usize,
@@ -174,7 +175,7 @@ fn r5518_folio_reveals_two_cards_that_share_a_color(
     let me = PlayerId::from_index(0);
     assert_eq!(
         driver.state().zone(Zone::Hand(me)).len(),
-        3 + 1,
+        4 + 1,
         "the revealed cards stay"
     );
     Ok(())
@@ -186,8 +187,9 @@ fn r5515_a_refused_pick_wraps_to_the_alike_set_before_it(
 ) -> Result<(), ScriptError> {
     let hand = vec![
         card("Llanowar Elves").unwrap(),
-        card("Grizzly Bears").unwrap(),
         card("Lightning Bolt").unwrap(),
+        card("Grizzly Bears").unwrap(),
+        card("Balduvian Rage").unwrap(),
         forest(),
     ];
     let mut driver = r5518_table(
@@ -204,7 +206,7 @@ fn r5515_a_refused_pick_wraps_to_the_alike_set_before_it(
         r5518_in_hand(&driver, "Llanowar Elves")[0],
         r5518_in_hand(&driver, "Grizzly Bears")[0],
     ];
-    // The last pair in offered order is not the green pair, so the only set that pays comes before the first pick.
+    // The last pair in offered order is not the green pair, so the sets that pay come before the first pick.
     let last = options.from[options.from.len() - 2..].to_vec();
     assert!(!alike.iter().all(|id| last.contains(id)), "{options:?}");
     let mut engine = driver.engine().clone();
@@ -237,6 +239,7 @@ fn r702_a_refused_pick_for_craft_tries_the_sets_that_share_a_card_type(
                 card("Lightning Bolt").unwrap(),
                 card("Grizzly Bears").unwrap(),
                 card("Giant Growth").unwrap(),
+                card("Llanowar Elves").unwrap(),
             ],
         )
         .at(1, 0, Step::Main1);
@@ -303,6 +306,7 @@ fn r6012_a_refused_pick_tries_the_sets_that_share_a_creature_type(
         card("Grizzly Bears").unwrap(),
         card("Llanowar Elves").unwrap(),
         card("Elvish Visionary").unwrap(),
+        card("Exuberant Wolfbear").unwrap(),
     ];
     let mut driver = r5518_table(seats, vec![r6012_folio(), mountain()], hand)?;
     driver.begin_activation("Illuminated Folio")?;

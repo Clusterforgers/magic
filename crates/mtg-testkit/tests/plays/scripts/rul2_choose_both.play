@@ -1,0 +1,38 @@
+=== Jeska's Will 5: a commander of another player is enough for both
+players 2
+commander
+cmd 1 Isamaru, Hound of Konda
+bf 0 Mountain*6
+bf 1 Plains
+hand 0 Jeska's Will; Act of Treason
+hand 1 Forest*3
+lib 0 Forest*2; Shock; Mountain; Forest*4
+lib 1 Forest*5
+do
+until 2.Main1
+cast Isamaru, Hound of Konda
+settle
+until 3.Main1
+cast Act of Treason > Isamaru, Hound of Konda
+settle
+cast Jeska's Will
+mode 0,1
+target p1
+settle
+pool 0 RRRR
+size exile 3
+=== Jeska's Will 1: a card not played stays exiled
+players 2
+bf 0 Mountain*3
+hand 0 Jeska's Will
+lib 0 Shock; Grizzly Bears; Mountain; Forest*4
+lib 1 Forest*5
+do
+cast Jeska's Will
+refuse mode 0,1
+mode 1
+settle
+land exile:Mountain
+until 3.Main1
+size exile 2
+refuse cast exile:Shock > p1

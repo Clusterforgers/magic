@@ -1,0 +1,71 @@
+=== Archpriest of Shadows 1: backup on itself gives the counter alone
+players 2
+bf 0 Swamp*5
+hand 0 Archpriest of Shadows
+do
+cast Archpriest of Shadows
+settle
+target Archpriest of Shadows
+settle
+pt Archpriest of Shadows 5/5
+is Archpriest of Shadows Deathtouch
+=== Archpriest of Shadows 2: another creature gets the abilities, the Archpriest keeps them
+players 2
+bf 0 Swamp*5; Grizzly Bears
+gy 0 Memnite
+hand 0 Archpriest of Shadows
+do
+cast Archpriest of Shadows
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Deathtouch
+is Archpriest of Shadows Deathtouch
+pt Grizzly Bears 3/3
+until Att
+attack Grizzly Bears>1
+until Dmg
+target gy:Memnite
+settle
+count 0 Memnite 1
+until 3.Main1
+isnt Grizzly Bears Deathtouch
+pt Grizzly Bears 3/3
+=== Archpriest of Shadows 3: a copy of it has backup too
+players 2
+bf 0 Island*4; Archpriest of Shadows; Grizzly Bears
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Archpriest of Shadows
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Deathtouch
+pt Grizzly Bears 3/3
+=== Saiba Cryptomancer 4: an ability it was given is not handed on
+players 2
+bf 0 Island*2; Grizzly Bears
+hand 0 Saiba Cryptomancer
+do
+cast Saiba Cryptomancer
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Hexproof
+=== Boon-Bringer Valkyrie 5: losing its abilities in response changes nothing
+players 2
+bf 0 Plains*5; Island*2; Grizzly Bears
+hand 0 Boon-Bringer Valkyrie; Dress Down
+do
+cast Boon-Bringer Valkyrie
+settle
+target Grizzly Bears
+cast Dress Down
+resolve
+resolve
+isnt Boon-Bringer Valkyrie Flying
+settle
+pt Grizzly Bears 3/3
+is Grizzly Bears Flying

@@ -540,6 +540,14 @@ fn changes(
     choices: &Choices,
     judging: Option<&[TargetSpec]>,
 ) -> Option<Changes> {
+    // A modifier is asked about the spell the way of casting makes of the card: an Aura when bestowed (CR 601.3e, 702.103d).
+    let view = (choices.way == Some(CastWay::Bestow)
+        && state
+            .object(spell)
+            .is_some_and(|card| card.cast_way() != choices.way))
+    .then(|| crate::ways::as_cast(state, spell, choices.way))
+    .flatten();
+    let state = view.as_ref().unwrap_or(state);
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
     let mut colored = ManaCost::ZERO;
     let (mut life, mut total) = (0u32, 0u32);
@@ -627,6 +635,40 @@ pub fn cost_changes_by_source(
     found
 }
 
+/// The game with the card `spell` out of the zone it is cast from, when a modifier may count that zone: the card is on
+/// the stack before its cost is worked out (CR 601.2a, 601.2f), so it is no card in the hand or the graveyard, and a
+/// creature as large as its controller's hand is one smaller. The card still knows the zone it is cast from.
+fn as_on_stack(state: &GameState, spell: ObjectId, modifiers: &[Modifier]) -> Option<GameState> {
+    let zone = state.object(spell)?.zone();
+    let counted = match zone {
+        Zone::Hand(_) => "\"Hand\"",
+        Zone::Graveyard(_) => "\"Graveyard\"",
+        Zone::Exile => "\"Exile\"",
+        _ => return None,
+    };
+    let reads = |modifier: &Modifier| {
+        let Ability::CostModifier { per, condition, .. } = &*modifier.ability else {
+            return false;
+        };
+        if matches!(per, Amount::Fixed(_)) && condition.is_none() {
+            return false;
+        }
+        // The words of the data: the zone itself, or a size that may be counted from it.
+        serde_json::to_string(&(per, condition)).is_ok_and(|words| {
+            [counted, "\"Power\"", "\"Toughness\""]
+                .iter()
+                .any(|word| words.contains(word))
+        })
+    };
+    if !modifiers.iter().any(reads) {
+        return None;
+    }
+    let mut view = state.clone();
+    view.zones.remove(zone, spell);
+    view.layers.reset();
+    Some(view)
+}
+
 /// Calls `found` with each modifier that applies to `spell`, which `player` casts with `choices` announced: what it does,
 /// the mana it changes the cost by, the least mana a reduction leaves or an increase asks for and the life an increase adds. `None` when the
 /// spell is gone.
@@ -643,7 +685,10 @@ fn each_change(
         .object(spell)
         .map(crate::object::GameObject::reference)?;
     let announced = Choices::default();
-    for modifier in gathered(state, spell, player) {
+    let gathered = gathered(state, spell, player);
+    let on_stack = as_on_stack(state, spell, &gathered);
+    let state = on_stack.as_ref().unwrap_or(state);
+    for modifier in gathered {
         let Ability::CostModifier {
             targeting: None,
             applies_to,
@@ -890,6 +935,76 @@ mod tests {
             Some(cost("{5}{B}")),
             None,
         );
+        assert_eq!(found, Some(cost(expected)));
+    }
+
+    /// A spell of {9} with `per` or `condition` for its own reduction, one of three cards in the zone it is cast from,
+    /// beside a creature as large as its controller's hand.
+    #[rstest]
+    #[case::cards_in_hand(r#""per":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}"#, false, "{7}")]
+    #[case::the_graveyard_from_the_hand(
+        r#""per":{"Count":[{"In":"Graveyard"},{"OwnedBy":"You"}]}"#,
+        false,
+        "{9}"
+    )]
+    #[case::cards_in_the_graveyard(
+        r#""per":{"Count":[{"In":"Graveyard"},{"OwnedBy":"You"}]}"#,
+        true,
+        "{7}"
+    )]
+    #[case::the_hand_from_the_graveyard(
+        r#""per":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}"#,
+        true,
+        "{9}"
+    )]
+    #[case::the_greatest_power(
+        r#""per":{"Greatest":{"of":[{"Type":"Creature"},{"In":"Battlefield"}],"stat":"Power"}}"#,
+        false,
+        "{7}"
+    )]
+    #[case::three_cards_there(r#""condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"op":"Ge","right":3}}"#, false, "{9}")]
+    #[case::two_cards_there(r#""condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"op":"Ge","right":2}}"#, false, "{8}")]
+    fn the_spell_is_no_card_of_the_zone_it_is_cast_from(
+        #[case] reads: &str,
+        #[case] graveyard: bool,
+        #[case] expected: &str,
+    ) {
+        let own = format!(
+            r#"{{"CostModifier":{{"applies_to":["This"],"change":"Reduce","mana":"{{1}}",{reads}}}}}"#
+        );
+        let spell = mtg_cards::CardDefinition::new("Spell")
+            .with_type(mtg_core::card::CardType::Creature)
+            .with_power_toughness(1, 1)
+            .with_rules(serde_json::from_str(&own).unwrap());
+        let size = r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"toughness":9}}]}}"#;
+        let sized = mtg_cards::CardDefinition::new("Sized")
+            .with_type(mtg_core::card::CardType::Creature)
+            .with_power_toughness(0, 9)
+            .with_rules(serde_json::from_str(size).unwrap());
+        let other = |n: usize| crate::fixtures::creature(&format!("Other {n}"), 1, 1);
+        let mut game = crate::fixtures::state(
+            vec![vec![std::sync::Arc::new(spell), other(1), other(2)], vec![]],
+            vec![vec![std::sync::Arc::new(sized)], vec![]],
+        );
+        let me = PlayerId(0);
+        if graveyard {
+            for id in game.zone(Zone::Hand(me)).to_vec() {
+                let event = crate::events::Event::ZoneChanged {
+                    object: id,
+                    from: Zone::Hand(me),
+                    to: Zone::Graveyard(me),
+                    cause: crate::events::ZoneCause::Moved,
+                };
+                crate::fold::apply_event(&mut game, &event).unwrap();
+            }
+        }
+        let id = game
+            .objects()
+            .find(|object| object.card().name == "Spell")
+            .unwrap()
+            .id();
+        let choices = Choices::default();
+        let found = modified(&game, me, id, &[], &choices, Some(cost("{9}")), None);
         assert_eq!(found, Some(cost(expected)));
     }
 }

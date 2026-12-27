@@ -1,0 +1,47 @@
+=== Wayward Swordtooth 1: tokens and lands count among the ten
+players 2
+bf 0 Wayward Swordtooth; Forest*8; Mountain
+lib 0 Forest*5
+do
+until Att
+attack Wayward Swordtooth>1
+until Main2
+life 1 15
+=== Wayward Swordtooth 1: nine permanents and a spell on the stack are not ten
+players 2
+bf 0 Wayward Swordtooth; Forest*7; Grizzly Bears
+hand 0 Llanowar Elves
+do
+until Att
+refuse attack Wayward Swordtooth>1
+=== Wayward Swordtooth 3: two of them allow three lands
+players 2
+bf 0 Wayward Swordtooth*2
+hand 0 Forest*4
+do
+land Forest
+land Forest
+land Forest
+refuse land Forest
+=== Wayward Swordtooth 5: ten permanents without ascend are no blessing afterwards
+players 2
+bf 0 Forest*10; Llanowar Elves
+hand 0 Wayward Swordtooth
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > Llanowar Elves
+settle
+count 0 Llanowar Elves 0
+=== Wayward Swordtooth 6: the tenth permanent is a land and the blessing is there at once
+players 2
+bf 0 Wayward Swordtooth; Forest*7; Llanowar Elves
+hand 0 Mountain
+do
+land Mountain
+stack 0
+until Att
+attack Wayward Swordtooth>1
+until Main2
+life 1 15

@@ -1,4 +1,4 @@
-//! Goal: an Equipment that is also a creature is attached to nothing unless it has reconfigure (CR 301.5c, 704.5n), at tables of two, three and four seats: one that becomes a creature while attached comes off in the pass of state-based actions that follows the change (whatever animates it and for as long as it lasts), keeps its place on the battlefield and is attached again by an equip ability once it is no creature; one that is a creature already stays unattached when an equip ability resolves, while a creature Equipment is still a creature another Equipment may equip; an Equipment with reconfigure is no creature while it is attached and stays there, stays attached and keeps its bonus when an effect makes it a creature again, and comes off a host that stops being a creature; an Aura that is a creature, or on what is no longer a creature it may enchant, is the existing rule and goes to the graveyard; and the log of such games replays to the live state.
+//! Goal: an Equipment that is also a creature is attached to nothing (CR 301.5c, 704.5n, 704.5p), at tables of two, three and four seats: one that becomes a creature while attached comes off in the pass of state-based actions that follows the change (whatever animates it and for as long as it lasts), keeps its place on the battlefield and is attached again by an equip ability once it is no creature; one that is a creature already stays unattached when an equip ability resolves, while a creature Equipment is still a creature another Equipment may equip; an Equipment with reconfigure is no creature while it is attached and stays there, but comes off and gives its bonus no more when an effect makes it a creature again, and comes off a host that stops being a creature; an Aura that is a creature, or on what is no longer a creature it may enchant, is the existing rule and goes to the graveyard; and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -320,7 +320,7 @@ const GIVES: [(&str, (i32, i32), &str); 3] = [
 ];
 
 #[rstest]
-fn an_equipment_with_reconfigure_that_is_a_creature_again_while_attached_stays_and_keeps_its_bonus(
+fn an_equipment_with_reconfigure_that_is_a_creature_again_while_attached_comes_off(
     #[values(2, 3, 4)] seats: usize,
     #[values(GIVES[0], GIVES[1], GIVES[2])] gives: (&str, (i32, i32), &str),
 ) -> Result<(), ScriptError> {
@@ -328,29 +328,30 @@ fn an_equipment_with_reconfigure_that_is_a_creature_again_while_attached_stays_a
     let scenario = table(seats, &[card(name).unwrap()], true, 3);
     let mut driver = Driver::from_scenario(scenario.clone())?;
     assert!(!is_creature(&driver, name));
+    assert_eq!(stats(&driver, "Wolf"), (3 + power, 3 + toughness));
+    assert!(has_keyword(&driver, "Wolf", keyword));
     // An effect with a later timestamp than the layer 4 effect of the static ability makes it a creature while it is
-    // attached, which reconfigure allows (CR 301.5c).
+    // attached: reconfigure lets it become attached (CR 301.5c), not stay so (CR 704.5p).
     animate(&mut driver, name, Duration::Forever)?;
     for _ in 0..2 {
         assert!(is_creature(&driver, name));
-        assert_eq!(host_name(&driver, name).as_deref(), Some("Wolf"));
-        assert_eq!(stats(&driver, "Wolf"), (3 + power, 3 + toughness));
-        assert!(has_keyword(&driver, "Wolf", keyword));
+        assert_eq!(host_name(&driver, name), None);
+        assert_eq!(stats(&driver, "Wolf"), (3, 3));
+        assert!(!has_keyword(&driver, "Wolf", keyword));
         driver.pass()?;
     }
-    assert_eq!(unattachments(&driver), 0);
+    assert_eq!(unattachments(&driver), 1);
     replays(&driver, &scenario.setup()?);
     Ok(())
 }
 
 #[rstest]
-fn an_equipment_with_reconfigure_that_is_a_creature_comes_off_a_host_that_stops_being_one(
+fn an_equipment_with_reconfigure_comes_off_a_host_that_stops_being_a_creature(
     #[values(2, 3, 4)] seats: usize,
     #[values(GIVES[0], GIVES[1], GIVES[2])] gives: (&str, (i32, i32), &str),
 ) -> Result<(), ScriptError> {
     let (name, _, keyword) = gives;
     let mut driver = Driver::from_scenario(table(seats, &[card(name).unwrap()], true, 3))?;
-    animate(&mut driver, name, Duration::Forever)?;
     let wolf = driver.id_of("Wolf")?;
     driver.add_effect(
         driver.on(wolf),

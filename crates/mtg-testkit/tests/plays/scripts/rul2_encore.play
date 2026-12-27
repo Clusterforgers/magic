@@ -1,0 +1,23 @@
+=== Jubilation 1: the card is exiled as a cost, before anyone can answer
+players 3
+bf 0 Forest*9
+gy 0 Jubilation
+do
+act gy:Jubilation
+zone exile Jubilation
+stack 1
+settle
+count 0 Jubilation 2
+=== Jubilation 2: a player whose creature tax is not paid is not attacked
+players 3
+bf 0 Forest*9
+bf 1 Propaganda
+gy 0 Jubilation
+do
+act gy:Jubilation
+settle
+until Att
+attack Jubilation~2>2
+until Main2
+life 1 20
+left 9

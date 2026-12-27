@@ -1,0 +1,23 @@
+=== The Mechanist, Aerial Artisan 3: a Clue that was there attacks, one made this turn does not
+players 2
+bf 0 The Mechanist, Aerial Artisan; Mountain*2; Grizzly Bears
+hand 0 Shock; Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Shock > p1
+settle
+count 0 Clue 1
+act The Mechanist, Aerial Artisan > Clue
+settle
+pt Clue 3/1
+until Att
+refuse attack Clue>1
+attack -
+until 3.Main1
+act The Mechanist, Aerial Artisan > Clue
+settle
+until 3.Att
+attack Clue>1
+until 3.Main2
+life 1 15

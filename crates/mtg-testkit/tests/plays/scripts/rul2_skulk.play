@@ -1,0 +1,24 @@
+=== Behind the Scenes 1: a pump after blocks leaves the creature blocked
+players 2
+bf 0 Behind the Scenes; Grizzly Bears; Plains*5
+bf 1 Soul Warden; Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+block Soul Warden>Grizzly Bears
+act Behind the Scenes
+settle
+until Main2
+life 1 20
+=== Behind the Scenes 2: a power below zero is compared as it is
+players 2
+bf 0 Behind the Scenes; Ornithopter; Weakness !a0.1
+bf 1 Ornithopter; Memnite
+do
+until Att
+attack Ornithopter>1
+until Blk
+refuse block Memnite>Ornithopter
+refuse block Ornithopter>Ornithopter

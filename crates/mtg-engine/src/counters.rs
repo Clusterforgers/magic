@@ -29,11 +29,17 @@ pub(crate) fn changes_characteristics(kind: &CounterKind) -> bool {
     kind.power_toughness() != (0, 0) || kind.keyword().is_some() || crate::layers::is_hone(kind)
 }
 
+/// Whether the rules give a counter of this kind a replacement effect: a shield counter saves its permanent, a finality
+/// counter exiles it in place of a graveyard (CR 122.1c, 122.1h).
+pub(crate) fn replaces_events(kind: &CounterKind) -> bool {
+    matches!(kind, CounterKind::Other(word) if word == "finality" || word == "shield")
+}
+
 /// Folds the event. Only a permanent on the battlefield, the very object that was named (CR 400.7), and a player who is
 /// still in the game hold counters; a change of nothing, and a removal of more counters than there are, cannot happen.
 pub(crate) fn fold(state: &mut GameState, event: &CountersChanged) -> Result<(), EngineError> {
-    if event.delta > 0 && event.counter == CounterKind::Other("finality".to_owned()) {
-        // The exile in place of the graveyard (CR 122.1g) is a replacement the game must look for.
+    if event.delta > 0 && replaces_events(&event.counter) {
+        // What the counter does (CR 122.1c, 122.1h) is a replacement the game must look for.
         state.possible.replacements = true;
     }
     match event.on {

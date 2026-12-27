@@ -1,0 +1,101 @@
+=== Reflection of Kiki-Jiki 2: X is 0 for the copy
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Hangarback Walker !p3
+do
+act Kiki-Jiki, Mirror Breaker > Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+=== Fable of the Mirror-Breaker 2, 3, 5: the token copies what the Clone copies, and enters with its trigger
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Island*4
+bf 1 Elvish Visionary
+lib 0 Forest*5
+hand 0 Clone
+do
+cast Clone
+settle
+cards Elvish Visionary
+settle
+size hand 0 1
+act Kiki-Jiki, Mirror Breaker > Elvish Visionary@0
+settle
+count 0 Elvish Visionary 2
+size hand 0 2
+=== Fable of the Mirror-Breaker 10, 11: the back has the value of the front and is red
+players 2
+bf 0 Fable of the Mirror-Breaker // Reflection of Kiki-Jiki !klore=2; Elvish Visionary; Wastes*2
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 3.Main1
+settle
+mv Reflection of Kiki-Jiki 3
+is Reflection of Kiki-Jiki Red
+is Reflection of Kiki-Jiki Creature
+until 5.Main1
+act Reflection of Kiki-Jiki > Elvish Visionary
+settle
+count 0 Elvish Visionary 2
+is Elvish Visionary~2 Haste
+until End
+settle
+count 0 Elvish Visionary 1
+=== Rootborn Defenses 2, 7: the token just made may be copied, and it alone of the later ones is indestructible
+players 2
+bf 0 Plains*5; Forest*4; Grizzly Bears
+hand 0 Raise the Alarm; Rootborn Defenses; Llanowar Elves
+do
+cast Raise the Alarm
+settle
+cast Rootborn Defenses
+settle
+cards Soldier
+settle
+count 0 Soldier 3
+is Soldier~3 Indestructible
+is Grizzly Bears Indestructible
+cast Llanowar Elves
+settle
+isnt Llanowar Elves Indestructible
+=== Trostani, Selesnya's Voice 3, 6: a token that copies a creature is copied as that creature, and triggers
+players 2
+bf 0 Trostani, Selesnya's Voice; Kiki-Jiki, Mirror Breaker; Elvish Visionary; Forest*2; Plains
+lib 0 Forest*5
+do
+act Kiki-Jiki, Mirror Breaker > Elvish Visionary
+settle
+size hand 0 1
+act Trostani, Selesnya's Voice
+settle
+count 0 Elvish Visionary 3
+size hand 0 2
+life 0 22
+until End
+settle
+count 0 Elvish Visionary 2
+=== Rootborn Defenses 4: without a token the creatures are indestructible and nothing is made
+players 2
+bf 0 Plains*3; Grizzly Bears
+hand 0 Rootborn Defenses
+do
+cast Rootborn Defenses
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Indestructible
+=== Rootborn Defenses 5: counters, tapping, Equipment and other effects are not copied
+players 2
+bf 0 Plains*5; Mountain; Forest; Bonesplitter
+hand 0 Raise the Alarm; Rootborn Defenses; Giant Growth
+do
+cast Raise the Alarm
+settle
+act Bonesplitter > Soldier~1
+settle
+cast Giant Growth > Soldier~1
+settle
+pt Soldier~1 6/4
+cast Rootborn Defenses
+settle
+cards Soldier~1
+settle
+pt Soldier~3 1/1

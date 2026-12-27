@@ -1,0 +1,40 @@
+=== Fiery Confluence 5: three times two damage is prevented one each time
+players 2
+bf 0 Mountain*4
+bf 1 Guardian Seraph
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 1,1,1
+settle
+life 1 17
+=== Fiery Confluence 6: with its only target gone nothing of it happens
+players 2
+bf 0 Mountain*4
+bf 1 Sol Ring; Island*2; Forest
+hand 0 Fiery Confluence
+hand 1 Hurkyl's Recall
+do
+cast Fiery Confluence
+mode 1,1,2
+target Sol Ring
+pass
+cast Hurkyl's Recall > p1
+settle
+life 1 20
+=== Fiery Confluence 6: with one target left the rest happens
+players 2
+bf 0 Mountain*4
+bf 1 Sol Ring; Helm of Awakening; Forest*2
+hand 0 Fiery Confluence
+hand 1 Naturalize
+do
+cast Fiery Confluence
+mode 1,2,2
+target Sol Ring
+target Helm of Awakening
+pass
+cast Naturalize > Sol Ring
+settle
+life 1 18
+count 1 Helm of Awakening 0

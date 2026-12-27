@@ -1,0 +1,19 @@
+=== Master of Cruelties 5: the life lost is seen by other cards
+players 2
+bf 0 Master of Cruelties; Exquisite Blood
+do
+until Att
+attack Master of Cruelties>1
+until Main2
+life 1 1
+life 0 39
+=== Master of Cruelties 5: a player at one loses nothing
+players 2
+life 1 1
+bf 0 Master of Cruelties; Exquisite Blood
+do
+until Att
+attack Master of Cruelties>1
+until Main2
+life 1 1
+life 0 20

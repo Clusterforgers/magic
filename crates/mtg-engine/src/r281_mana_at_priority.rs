@@ -84,14 +84,13 @@ pub(crate) fn r281_while_paying(
         .zone(crate::zones::Zone::Hand(player))
         .len()
         .saturating_sub(r281_spare(state, player, aside));
-    crate::priority::abilities_now(state, player)
+    crate::priority::abilities_where(state, player, r281_at_priority)
         .0
         .into_iter()
         .filter(|address| Some(*address) != paying)
         .filter(|address| {
-            ability_reader::ability(state, *address).is_some_and(|rules| {
-                r281_at_priority(&rules) && r281_discards(&rules).is_none_or(|count| count <= hand)
-            })
+            ability_reader::ability(state, *address)
+                .is_some_and(|rules| r281_discards(&rules).is_none_or(|count| count <= hand))
         })
         .collect()
 }

@@ -151,6 +151,26 @@ pub fn pending_combat_forecast(state: &GameState) -> Option<CombatForecast> {
     pending.then(|| combat_forecast(state))
 }
 
+/// The state once the combat damage still ahead has been dealt and no one has done anything about it; `None` outside the
+/// steps where attackers and blockers are declared, with something on the stack, and when a question of the damage would
+/// decide it.
+pub(crate) fn after_combat(state: &GameState) -> Option<GameState> {
+    let ahead = matches!(
+        state.turn().step(),
+        Step::DeclareAttackers | Step::DeclareBlockers
+    );
+    if state.stage() != Stage::Turns
+        || !ahead
+        || !state.stack().is_empty()
+        || state.combat().attackers().is_empty()
+    {
+        return None;
+    }
+    let run = Run::of(state, Vec::new());
+    let open = run.picks.asked().iter().any(|&options| options > 1);
+    (!open).then_some(run.after)
+}
+
 /// What combat damage would do if dealt now, from the declared attackers and blockers.
 ///
 /// Meaningful while an attack is declared and damage has not been dealt; see
@@ -261,9 +281,14 @@ const MAX_SETTLE_ROUNDS: usize = 64;
 impl Run {
     /// Plays the steps; `script` answers the questions of the replacement step (see [`Picks`]).
     fn of(state: &GameState, script: Vec<usize>) -> Run {
-        let mut after = state.clone();
         // Combat damage is dealt with nothing resolving; a spell that waits for an answer is not part of the step.
-        after.resolving = None;
+        let after = if state.resolving.is_none() {
+            state.twin()
+        } else {
+            let mut after = state.clone();
+            after.resolving = None;
+            after
+        };
         let mut run = Run {
             after,
             dealt: BTreeMap::new(),

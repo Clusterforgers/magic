@@ -23,7 +23,7 @@ use mtg_core::mana::ManaType;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, each_ability_of};
-use crate::characteristics::{characteristics, controller_of_object};
+use crate::characteristics::controller_of_object;
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
 use crate::keywords;
@@ -220,7 +220,8 @@ fn r120_pin(mut takes: Vec<Take>, pinned: Option<(usize, ObjectId)>) -> Vec<Take
 
 /// The mana abilities among the abilities of `id` that the engine activates at priority (`mana_shape`), for an object
 /// with `printed` plain mana abilities. The number of mana is counted now, so Gaea's Cradle offers as many as there are
-/// creatures; an ability whose condition does not hold or whose cost cannot be paid is not offered.
+/// creatures; an ability whose condition does not hold or whose cost cannot be paid is not offered, nor one with {T} in
+/// its cost unless the source `may_tap`.
 ///
 /// The source of the `variant`th option of the ability at position `place` among those the reader lists is numbered
 /// `printed + place * 6 + variant`: the printed abilities come first and each ability has a slot for every type, so
@@ -233,6 +234,7 @@ fn rule_mana(
     id: ObjectId,
     printed: usize,
     here: bool,
+    may_tap: bool,
 ) -> Vec<RuleMana> {
     let Some(object) = state.object(id) else {
         return Vec::new();
@@ -243,6 +245,9 @@ fn rule_mana(
         let Some(shape) = mana_shape(&rules) else {
             continue;
         };
+        if shape.tap && !may_tap {
+            continue;
+        }
         // A payment uses only the abilities that work where the card is; a view previews a hand card's ways too.
         if here && shape.from != crate::resolve::zone_kind(object.zone()) {
             continue;
@@ -561,14 +566,17 @@ fn rule_mana(
 /// The mana abilities in the rules of `id` for a view, in any zone (a hand card previews its ways), by address, each with an option for every
 /// way to use it as the payment offers it: the mana counted now, the chosen colour, the mana it costs.
 pub fn mana_ways(state: &GameState, id: ObjectId) -> Vec<(AbilityRef, Vec<ManaOption>)> {
-    let (Some(object), Some(chars)) = (state.object(id), characteristics(state, id)) else {
+    let (Some(object), Some(chars)) = (
+        state.object(id),
+        crate::characteristics::borrowed(state, id),
+    ) else {
         return Vec::new();
     };
     let player = controller_of_object(state, object);
     if mana_forbidden(state, player, id, false) {
         return Vec::new();
     }
-    rule_mana(state, player, id, chars.abilities.len(), false)
+    rule_mana(state, player, id, chars.abilities.len(), false, true)
         .into_iter()
         .map(|mana| (mana.address, mana.options))
         .collect()
@@ -629,7 +637,7 @@ pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption
         if mana_forbidden(state, player, id, false) {
             continue;
         }
-        let Some(chars) = characteristics(state, id) else {
+        let Some(chars) = crate::characteristics::borrowed(state, id) else {
             continue;
         };
         if others && !chars.types.contains(CardType::Land) {
@@ -674,7 +682,7 @@ pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption
                 found.push(option);
             }
         }
-        for mana in rule_mana(state, player, id, chars.abilities.len(), true) {
+        for mana in rule_mana(state, player, id, chars.abilities.len(), true, can_tap) {
             if (!mana.tap && !others) || (mana.tap && can_tap) {
                 found.extend(mana.options);
             }
@@ -725,8 +733,9 @@ fn hand_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
         if !works || mana_forbidden(state, player, id, false) {
             continue;
         }
-        let printed = characteristics(state, id).map_or(0, |chars| chars.abilities.len());
-        for mana in rule_mana(state, player, id, printed, true) {
+        let printed =
+            crate::characteristics::borrowed(state, id).map_or(0, |chars| chars.abilities.len());
+        for mana in rule_mana(state, player, id, printed, true, true) {
             found.extend(mana.options);
         }
     }
@@ -744,7 +753,7 @@ pub(crate) fn r6051_emblem_options(state: &GameState, player: PlayerId) -> Vec<M
         if !emblem || mana_forbidden(state, player, id, false) {
             continue;
         }
-        for mana in rule_mana(state, player, id, 0, true) {
+        for mana in rule_mana(state, player, id, 0, true, true) {
             found.extend(mana.options);
         }
     }
@@ -825,10 +834,11 @@ pub(crate) fn activation(
     let object = state
         .object(id)
         .ok_or_else(|| EngineError::InvalidEvent("a mana ability of nothing".into()))?;
-    let printed = characteristics(state, id).map_or(0, |chars| chars.abilities.len());
+    let printed =
+        crate::characteristics::borrowed(state, id).map_or(0, |chars| chars.abilities.len());
     // The variants a triggered mana ability's pick makes of an option are numbered past the ability's own sources.
     let base = option.source.ability % mana_bonus::STRIDE;
-    let rule = rule_mana(state, player, id, printed, true)
+    let rule = rule_mana(state, player, id, printed, true, true)
         .into_iter()
         .find(|mana| {
             mana.options

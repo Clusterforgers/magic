@@ -33,6 +33,7 @@ const names: EventNames = {
 type VariantName<E> = E extends string ? E : E extends object ? keyof E : never
 
 const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
+  OptionTaken: [{ OptionTaken: { player: 1, option: { Label: 'time' } } }, 'Bo chooses time'],
   FirstPlayerChosen: [{ FirstPlayerChosen: { player: 1 } }, 'Bo goes first'],
   CommanderColorChosen: [
     { CommanderColorChosen: { player: 1, object: 3, color: 'Blue' } },
@@ -62,7 +63,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
     'Ana exiles their hand and draws 3 cards',
   ],
   MulliganDeclared: [{ MulliganDeclared: { player: 1 } }, 'Bo decides to mulligan'],
-  MulliganTaken: [{ MulliganTaken: { player: 1, library_order: [] } }, 'Bo takes a mulligan'],
+  MulliganTaken: [{ MulliganTaken: { player: 1, library_order: [] } }, 'Bo mulligans'],
   MulliganKept: [{ MulliganKept: { player: 0 } }, 'Ana keeps their hand'],
   OpeningCardsPlayed: [
     { OpeningCardsPlayed: { player: 0, cards: [] } },
@@ -109,7 +110,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
     'Forest reveals its secret choice: Bo',
   ],
   AttachedToPlayer: [{ AttachedToPlayer: { object: 3, player: 1 } }, 'Forest enchants Bo'],
-  Unattached: [{ Unattached: { object: 3 } }, 'Forest becomes unattached'],
+  Unattached: [{ Unattached: { object: 3 } }, 'Forest comes off'],
   Paired: [{ Paired: { object: 3, with: 1 } }, 'Forest is paired with Grizzly Bears'],
   Unpaired: [{ Unpaired: { object: 3, with: 1 } }, 'Forest is no longer paired with Grizzly Bears'],
   JoinedAttack: [{ JoinedAttack: { object: 3, target: { Player: 0 } } }, 'Forest enters attacking Ana'],
@@ -459,7 +460,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   ],
   BlockersDeclared: [
     { BlockersDeclared: { player: 0, blocks: [[2, 1]] } },
-    'Ana declares blockers: Hill Giant blocks Grizzly Bears',
+    'Ana blocks Grizzly Bears with Hill Giant',
   ],
   DamageAssigned: [
     {
@@ -500,10 +501,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
     { DamagePrevented: { source: 4, target: { Player: 1 }, amount: 3 } },
     '3 damage Lightning Bolt would deal to Bo is prevented',
   ],
-  CreatureDied: [
-    { CreatureDied: { object: 1, cause: 'LethalDamage' } },
-    'Grizzly Bears dies from lethal damage',
-  ],
+  CreatureDied: [{ CreatureDied: { object: 1, cause: 'LethalDamage' } }, 'Grizzly Bears dies'],
   PlayerLost: [{ PlayerLost: { player: 1, reason: 'ZeroLife' } }, 'Bo ran out of life'],
   BecameSpirit: [{ BecameSpirit: { player: 1, emblem: 9 } }, 'Bo fell and rises as a Spirit'],
   SpiritRevived: [{ SpiritRevived: { player: 1, life: 10 } }, 'Bo returns to life with 10 life'],
@@ -521,11 +519,11 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
         controller: 1,
       },
     },
-    'An ability of Serra Angel goes on the stack',
+    "Serra Angel's ability goes on the stack",
   ],
   AbilityActivated: [
     { AbilityActivated: { player: 1, source: { id: 5, counter: 0 }, ability: 0 } },
-    'Bo activates an ability of Serra Angel',
+    'Bo activates Serra Angel',
   ],
   AbilityTriggered: [
     {
@@ -537,7 +535,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
         snapshot: snapshotOf(6),
       },
     },
-    'An ability of Jace Beleren triggers',
+    "Jace Beleren's ability triggers",
   ],
   TriggersOrdered: [
     { TriggersOrdered: { player: 1, order: [1, 0] } },
@@ -567,7 +565,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
     'A delayed ability of Jace Beleren is set up',
   ],
   DelayedTriggerExpired: [{ DelayedTriggerExpired: { id: 0 } }, 'A delayed ability ends without triggering'],
-  ResolutionBegan: [{ ResolutionBegan: { object: 4 } }, 'Lightning Bolt begins to resolve'],
+  ResolutionBegan: [{ ResolutionBegan: { object: 4 } }, 'Lightning Bolt resolves'],
   ChoiceMade: [
     { ChoiceMade: { player: 0, choice: { Cards: [1, 2] } } },
     'Ana chooses Grizzly Bears and Hill Giant',
@@ -680,9 +678,9 @@ const MORE: [Event, string][] = [
   ],
   [
     { ZoneChanged: { object: 3, from: { Library: 0 }, to: { Hand: 0 }, cause: 'Moved' } },
-    "Forest moves to Ana's hand",
+    "Forest goes to Ana's hand",
   ],
-  [{ ZoneChanged: { object: 3, from: 'Battlefield', to: 'Exile', cause: 'Moved' } }, 'Forest moves to exile'],
+  [{ ZoneChanged: { object: 3, from: 'Battlefield', to: 'Exile', cause: 'Moved' } }, 'Forest goes to exile'],
   [{ ZoneChanged: { object: 3, from: { Hand: 0 }, to: 'Exile', cause: 'Foretold' } }, 'Forest is foretold'],
   [{ ZoneChanged: { object: 3, from: { Hand: 0 }, to: 'Exile', cause: 'Plotted' } }, 'Forest is plotted'],
   [
@@ -755,13 +753,13 @@ const MORE: [Event, string][] = [
   ],
   [
     { ZoneChanged: { object: 3, from: 'Stack', to: 'Battlefield', cause: 'Moved' } },
-    'Forest moves to the battlefield',
+    'Forest enters the battlefield',
   ],
   [{ ChoiceMade: { player: 1, choice: { Cards: [] } } }, 'Bo chooses nothing'],
   [{ ChoiceMade: { player: 1, choice: { Number: 3 } } }, 'Bo chooses 3'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: true } } }, 'Bo answers yes'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: false } } }, 'Bo answers no'],
-  [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo votes for option 2'],
+  [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo chooses in secret'],
   [{ ChoiceMade: { player: 1, choice: { SecretNumber: 4 } } }, 'Bo secretly chooses 4'],
   [{ ChoiceMade: { player: 1, choice: { Order: [1, 2] } } }, 'Bo puts 2 cards in order'],
   [{ ChoiceMade: { player: 1, choice: { Option: 0 } } }, 'Bo chooses option 1'],
@@ -826,7 +824,7 @@ const MORE: [Event, string][] = [
       ['Unnamed', ''],
       ['ZeroLoyalty', ' (0 loyalty)'],
       ['LegendRule', ' (legend rule)'],
-      ['UnattachedAura', ' (Aura not attached)'],
+      ['UnattachedAura', ', attached to nothing'],
       ['ZeroDefense', ' (0 defense)'],
       ['ExtraRole', ' (a newer Role)'],
       [{ Died: 'ZeroToughness' }, ' (0 toughness)'],
@@ -835,7 +833,7 @@ const MORE: [Event, string][] = [
     ] satisfies [StateRule, string][]
   ).map(([rule, why]): [Event, string] => [
     { ZoneChanged: { object: 1, from: 'Battlefield', to: { Graveyard: 0 }, cause: { StateBased: rule } } },
-    `Grizzly Bears is put into the graveyard${why}`,
+    `Grizzly Bears goes to the graveyard${why}`,
   ]),
   [
     {
@@ -846,7 +844,7 @@ const MORE: [Event, string][] = [
         cause: { StateBased: { Died: 'LethalDamage' } },
       },
     },
-    'Grizzly Bears is put into exile (lethal damage)',
+    'Grizzly Bears goes to exile (lethal damage)',
   ],
 ]
 
@@ -883,7 +881,7 @@ const HIDDEN: Record<VariantName<HiddenEvent>, [HiddenEvent, string]> = {
     { LibraryRefilled: { player: 1, count: 5 } },
     'Bo shuffles their graveyard into their library',
   ],
-  MulliganTaken: [{ MulliganTaken: { player: 1 } }, 'Bo takes a mulligan'],
+  MulliganTaken: [{ MulliganTaken: { player: 1 } }, 'Bo mulligans'],
   CardsBottomed: [
     { CardsBottomed: { player: 1, count: 1 } },
     'Bo puts 1 card on the bottom of their library',
@@ -902,7 +900,7 @@ const HIDDEN: Record<VariantName<HiddenEvent>, [HiddenEvent, string]> = {
   Surveilled: [{ Surveilled: { player: 1, top: 1, graveyard: 2 } }, 'Bo surveils 3'],
   ZoneChanged: [
     { ZoneChanged: { from: { Library: 1 }, to: { Hand: 1 }, cause: 'Moved' } },
-    "A card moves to Bo's hand",
+    "A card goes to Bo's hand",
   ],
   ChoiceMade: [{ ChoiceMade: { player: 1 } }, 'Bo chooses'],
   ManualMove: [
@@ -920,15 +918,15 @@ const HIDDEN: Record<VariantName<HiddenEvent>, [HiddenEvent, string]> = {
   StepDone: [{ StepDone: { position: [2] } }, 'A step of the resolution is done'],
   AbilityTriggered: [
     { AbilityTriggered: { source: { id: 6, counter: 0 }, ability: 1, controller: 0 } },
-    'An ability of Jace Beleren triggers',
+    "Jace Beleren's ability triggers",
   ],
   AbilityPutOnStack: [
     { AbilityPutOnStack: { object: 90, source: { id: 6, counter: 0 }, controller: 0 } },
-    'An ability of Jace Beleren goes on the stack',
+    "Jace Beleren's ability goes on the stack",
   ],
   AbilityLeftToTable: [
     { AbilityLeftToTable: { source: { id: 6, counter: 0 }, controller: 1 } },
-    'An ability of Jace Beleren could not be run by the game: Bo applies it by hand',
+    "Jace Beleren's ability could not be run by the game: Bo applies it by hand",
   ],
   TriggerRemoved: [
     { TriggerRemoved: { source: { id: 6, counter: 0 }, ability: 1 } },
@@ -993,7 +991,7 @@ describe('describeEvent', () => {
         snapshot: snapshotOf(6),
       },
     }
-    expect(say(event)).toBe('An ability of Jace Beleren triggers on an ability of Serra Angel triggering')
+    expect(say(event)).toBe("Jace Beleren's ability triggers as Serra Angel's ability triggers")
   })
 
   it('says a control of a player that lasts while a spell resolves', () => {
@@ -1176,8 +1174,8 @@ describe('events with more than one shape', () => {
   })
 
   it('says when nobody attacks or blocks', () => {
-    expect(say({ AttackersDeclared: { player: 1, attackers: [] } })).toBe('Bo declares no attackers')
-    expect(say({ BlockersDeclared: { player: 0, blocks: [] } })).toBe('Ana declares no blockers')
+    expect(say({ AttackersDeclared: { player: 1, attackers: [] } })).toBe("Bo doesn't attack")
+    expect(say({ BlockersDeclared: { player: 0, blocks: [] } })).toBe("Ana doesn't block")
   })
 
   it('groups attackers by what they attack, in the order the targets appear', () => {
@@ -1192,7 +1190,7 @@ describe('events with more than one shape', () => {
           ],
         },
       }),
-    ).toBe('Cy attacks Ana with Grizzly Bears and Hill Giant; Jace Beleren with Serra Angel')
+    ).toBe('Cy attacks Ana with Grizzly Bears and Hill Giant; and Jace Beleren with Serra Angel')
   })
 
   it('counts attackers of one name', () => {
@@ -1213,26 +1211,26 @@ describe('events with more than one shape', () => {
           ],
         },
       }),
-    ).toBe('Ana declares blockers: Hill Giant blocks Grizzly Bears and Serra Angel blocks Grizzly Bears')
+    ).toBe('Ana blocks Grizzly Bears with Hill Giant and Serra Angel')
   })
 
   it('says a creature with no toughness left died of that', () => {
     expect(say({ CreatureDied: { object: 1, cause: 'ZeroToughness' } })).toBe(
-      'Grizzly Bears dies with zero toughness',
+      'Grizzly Bears dies with 0 toughness',
     )
   })
 
   it.each([
-    ['LethalDamage', 'Grizzly Bears dies from lethal damage'],
-    ['Deathtouch', 'Grizzly Bears dies from deathtouch'],
-    ['ZeroToughness', 'Grizzly Bears dies with zero toughness'],
+    ['LethalDamage', 'Grizzly Bears dies'],
+    ['Deathtouch', 'Grizzly Bears dies to deathtouch'],
+    ['ZeroToughness', 'Grizzly Bears dies with 0 toughness'],
   ] as const)('says why a creature died of %s', (cause, text) => {
     expect(say({ CreatureDied: { object: 1, cause } })).toBe(text)
   })
 
   it.each([
     ['ZeroLife', 'Bo ran out of life'],
-    ['EmptyLibrary', 'Bo could not draw from an empty library'],
+    ['EmptyLibrary', 'Bo had to draw from an empty library'],
     ['Poison', 'Bo had too many poison counters'],
     ['Conceded', 'Bo conceded'],
     ['OpponentReachedLife', 'Bo lost to a player at the winning life total'],
@@ -1940,7 +1938,7 @@ describe('an attachment that moves', () => {
     ['from a player to another', onPlayer, { player: 0 }, 'Forest moves from Ana to Bo'],
     ['from nothing to a player', onPlayer, null, 'Forest enchants Bo'],
     ['to the same player again', onPlayer, { player: 1 }, 'Forest enchants Bo'],
-    ['and loses its host', { Unattached: { object: 3 } }, { card: 1 }, 'Forest becomes unattached'],
+    ['and loses its host', { Unattached: { object: 3 } }, { card: 1 }, 'Forest comes off'],
   ])('says an attachment that moves %s', (_name, event, was, text) => {
     expect(say(event, was)).toBe(text)
   })

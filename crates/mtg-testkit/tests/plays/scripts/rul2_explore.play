@@ -1,0 +1,104 @@
+=== Get Lost 1, 7: a Map finds a land for the hand, and only as a sorcery
+players 2
+bf 0 Plains*2
+bf 1 Hill Giant; Grizzly Bears; Forest*2
+lib 1 Plains; Forest; Shock; Forest
+hand 0 Get Lost
+do
+cast Get Lost > Hill Giant
+settle
+count 1 Map 2
+is Map Map
+is Map Artifact
+isnt Map Red
+pass
+cannot Map
+until 2.Main1
+act Map > Grizzly Bears
+settle
+size hand 1 2
+on Grizzly Bears +1/+1 0
+act Map > Grizzly Bears
+settle
+cards Shock
+settle
+on Grizzly Bears +1/+1 1
+zone gy 1 Hill Giant; Shock
+=== Get Lost 3: with an empty library the counter comes
+players 2
+bf 0 Merfolk Branchwalker; Forest*2; Plains*2
+lib 0 -
+hand 0 Merfolk Branchwalker
+do
+cast Merfolk Branchwalker
+settle
+on Merfolk Branchwalker~2 +1/+1 1
+=== Merfolk Branchwalker 4: gone it explores still, a nonland card may go to the graveyard
+players 2
+bf 0 Wildgrowth Walker; Forest*2
+bf 1 Mountain
+lib 0 Divination; Forest
+hand 0 Merfolk Branchwalker
+hand 1 Shock
+do
+cast Merfolk Branchwalker
+resolve
+pass
+cast Shock > Merfolk Branchwalker
+settle
+ask choose-cards 0
+cards Divination
+settle
+zone gy 0 Merfolk Branchwalker; Divination
+pt Wildgrowth Walker 2/4
+life 0 23
+=== Get Lost 4: a Map whose target is gone does nothing
+players 2
+bf 0 Wildgrowth Walker; Plains*3; Grizzly Bears; Pacifism !a0.4
+bf 1 Mountain; Mountain
+lib 0 Forest*3
+hand 0 Get Lost
+hand 1 Shock
+do
+cast Get Lost > Pacifism
+settle
+act Map > Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+stack 0
+size hand 0 0
+pt Wildgrowth Walker 1/3
+life 0 20
+=== Jadelight Ranger 5: left on top the same card is revealed again
+players 2
+bf 0 Forest*3
+lib 0 Shock; Forest
+hand 0 Jadelight Ranger
+do
+cast Jadelight Ranger
+settle
+cards -
+settle
+cards Shock
+settle
+on Jadelight Ranger +1/+1 2
+zone gy 0 Shock
+size hand 0 0
+=== Defossilize 6: a God that is no creature explores and takes the counters
+players 2
+bf 0 Swamp*5
+lib 0 Shock; Divination; Forest
+gy 0 Thassa, Deep-Dwelling
+hand 0 Defossilize
+do
+cast Defossilize > gy:Thassa, Deep-Dwelling
+settle
+cards Shock
+settle
+cards Divination
+settle
+isnt Thassa, Deep-Dwelling Creature
+on Thassa, Deep-Dwelling +1/+1 2
+size gy 0 3

@@ -1,0 +1,110 @@
+=== The Reality Chip 2: a spell cast from the library goes on without it
+players 2
+bf 0 Grizzly Bears; The Reality Chip !a0.0; Forest*2
+bf 1 Mountain
+lib 0 Runeclaw Bear; Forest
+hand 1 Shock
+do
+cast lib:Runeclaw Bear
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 0 Runeclaw Bear 1
+
+=== The Reality Chip 3: the top card is not in the hand and is not cycled
+players 2
+bf 0 Grizzly Bears; The Reality Chip !a0.0; Forest*4
+lib 0 Krosan Tusker; Forest
+do
+refuse act lib:Krosan Tusker
+
+=== The Reality Chip 4, 5: attached it is no creature, no Jellyfish; unattached it is again
+players 2
+bf 0 Grizzly Bears; The Reality Chip; Island*6
+do
+is The Reality Chip Creature
+is The Reality Chip Jellyfish
+act The Reality Chip
+refuse target The Reality Chip
+target Grizzly Bears
+settle
+attached The Reality Chip to Grizzly Bears
+isnt The Reality Chip Creature
+isnt The Reality Chip Jellyfish
+is The Reality Chip Equipment
+act The Reality Chip#1
+settle
+is The Reality Chip Creature
+is The Reality Chip Jellyfish
+
+=== The Reality Chip 6: it is not tapped by the attack and blocks once it is taken off
+players 2
+bf 0 Grizzly Bears; The Reality Chip !a0.0; Island*3
+bf 1 Memnite
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+untapped The Reality Chip
+tapped Grizzly Bears
+act The Reality Chip
+settle
+until 2.Att
+attack Memnite>0
+until Blk
+block The Reality Chip>Memnite
+until End
+life 0 20
+
+=== The Reality Chip 7: tapped it is attached and stays tapped
+players 2
+bf 0 Grizzly Bears; The Reality Chip !t; Island*3
+do
+act The Reality Chip
+target Grizzly Bears
+settle
+attached The Reality Chip to Grizzly Bears
+tapped The Reality Chip
+
+=== The Reality Chip 8: without its abilities it still is no creature while attached
+players 2
+bf 0 Grizzly Bears; The Reality Chip !a0.0; Immovable Rod; Plains*4
+do
+act Immovable Rod
+target The Reality Chip
+settle
+isnt The Reality Chip Creature
+attached The Reality Chip to Grizzly Bears
+
+=== The Reality Chip 11: reconfigure is not made faster with equip
+players 2
+bf 0 Grizzly Bears; The Reality Chip; Bonesplitter; Leonin Shikari; Island*4
+at 2 1 Main1
+do
+pass
+act Bonesplitter
+target Grizzly Bears
+settle
+attached Bonesplitter to Grizzly Bears
+refuse act The Reality Chip
+
+=== The Reality Chip 12: it is not attached to itself
+players 2
+bf 0 The Reality Chip; Mountain
+hand 0 Magnetic Theft
+do
+cast Magnetic Theft > The Reality Chip | The Reality Chip
+settle
+is The Reality Chip Creature
+count 0 The Reality Chip 1
+
+=== The Reality Chip 13: a creature after all, it comes off at once
+players 2
+bf 0 Grizzly Bears; The Reality Chip; March of the Machines; Island*3
+do
+act The Reality Chip
+target Grizzly Bears
+settle
+is The Reality Chip Creature
+attached The Reality Chip to nothing

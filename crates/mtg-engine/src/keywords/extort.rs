@@ -39,10 +39,10 @@ impl KeywordRules for Extort {
                         who: Ref::Opponents,
                         amount: Amount::one(),
                     },
-                    // Nothing prevents the loss, so the life lost is one for each opponent still in the game.
+                    // A player whose life total can't change loses none, one who loses twice as much loses 2.
                     Effect::GainLife {
                         who: Ref::You,
-                        amount: Amount::Players(Ref::Opponents),
+                        amount: Amount::LifeLostThisWay,
                     },
                 ],
                 unpaid: Vec::new(),

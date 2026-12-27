@@ -865,8 +865,17 @@ impl Table {
                     .map_err(|error| error.to_string())?;
             }
             "land" => {
-                let id = self.pick(&holding()?.playable_lands, name)?;
-                self.priority(PriorityAction::PlayLand(id))?;
+                // The land face of a double-faced card goes by its own name.
+                let options = holding()?;
+                let face = options
+                    .faces
+                    .iter()
+                    .find(|face| face.land && face.name.eq_ignore_ascii_case(name));
+                let action = match face {
+                    Some(face) => PriorityAction::PlayLandFace(face.card, face.face),
+                    None => PriorityAction::PlayLand(self.pick(&options.playable_lands, name)?),
+                };
+                self.priority(action)?;
             }
             "cast" => {
                 // The spell of a prepared permanent goes by its own name.
@@ -875,11 +884,29 @@ impl Table {
                     .faces
                     .iter()
                     .find(|face| face.prepared && face.name.eq_ignore_ascii_case(name));
-                let action = match prepared {
-                    Some(face) => PriorityAction::CastPrepared(face.card),
-                    None => PriorityAction::CastSpell(self.pick(&options.castable, name)?),
+                // So does the spell on the back of a double-faced card: the card is cast, then the face chosen.
+                let back = options.faces.iter().find(|face| {
+                    !face.land
+                        && !face.prepared
+                        && face.face != 0
+                        && !face.name.contains(" // ")
+                        && face.name.eq_ignore_ascii_case(name)
+                });
+                let action = match (prepared, back) {
+                    (Some(face), _) => PriorityAction::CastPrepared(face.card),
+                    (None, Some(face)) => PriorityAction::CastSpell(face.card),
+                    (None, None) => PriorityAction::CastSpell(self.pick(&options.castable, name)?),
                 };
+                let back = back.map(|face| face.name.clone());
                 self.priority(action)?;
+                if let (Some(back), Ok(DecisionKind::ChooseOption(asked))) = (back, self.kind()) {
+                    let at = asked
+                        .options
+                        .iter()
+                        .position(|option| format!("{option:?}").contains(&back))
+                        .ok_or("the face is not offered")?;
+                    self.give(Answer::ChooseOption(OptionChoice(at)))?;
+                }
                 self.announce(targets)?;
             }
             "act" => {
@@ -1169,6 +1196,20 @@ impl Table {
                 let alive = state.is_alive(seat()?);
                 Table::holds(&alive.to_string(), &(word == "alive").to_string(), rest)
             }
+            // `fell SEAT how by amount card`, no card for several: what brought the player down; `fell SEAT -` for no more
+            // than the reason.
+            "fell" => {
+                let got = state.fall(seat()?).map_or_else(
+                    || "-".to_owned(),
+                    |fall| {
+                        let card = fall.card.as_deref().unwrap_or_default();
+                        let said =
+                            format!("{:?} {} {} {card}", fall.how, fall.by.index(), fall.amount);
+                        said.trim_end().to_owned()
+                    },
+                );
+                Table::holds(&got, after, rest)
+            }
             // `count SEAT name n`: how many the seat controls.
             "count" => {
                 let (name, count) = after.rsplit_once(' ').ok_or("count SEAT NAME N")?;
@@ -1386,14 +1427,16 @@ impl Table {
                 let DecisionKind::Priority(options) = self.kind()? else {
                     return Err(format!("no priority: {}", self.pending()));
                 };
-                let ids: Vec<ObjectId> = options
-                    .castable
-                    .iter()
-                    .copied()
-                    .chain(options.abilities.iter().map(|a| a.object))
-                    .chain(options.playable_lands.iter().copied())
-                    .collect();
-                let found = self.pick(&ids, rest).is_ok();
+                let casts = options.castable.iter().copied();
+                let acts = options.abilities.iter().map(|a| a.object);
+                let lands = options.playable_lands.iter().copied();
+                let (ids, named): (Vec<ObjectId>, &str) = match rest.split_once(' ') {
+                    Some(("cast", name)) => (casts.collect(), name),
+                    Some(("act", name)) => (acts.collect(), name),
+                    Some(("land", name)) => (lands.collect(), name),
+                    _ => (casts.chain(acts).chain(lands).collect(), rest),
+                };
+                let found = self.pick(&ids, named).is_ok();
                 Table::holds(&found.to_string(), &(word == "can").to_string(), rest)
             }
             // `excess NAME|pN`: where trample puts the rest at the pending assignment.

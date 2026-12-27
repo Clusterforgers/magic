@@ -1,0 +1,15 @@
+=== Mizzix's Mastery 6: the copy is cast free and its kicker can be paid
+players 2
+bf 0 Mountain*8
+gy 0 Burst Lightning
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery
+opt 0
+target gy:Burst Lightning
+settle
+y
+costs 0
+target p1
+settle
+life 1 16

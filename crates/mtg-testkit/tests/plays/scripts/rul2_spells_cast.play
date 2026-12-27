@@ -1,0 +1,99 @@
+=== Shu Yun, the Silent Tempest 2: an artifact creature is no noncreature spell, a tribal-like instant of two types triggers once
+players 2
+bf 0 Shu Yun, the Silent Tempest; Monastery Swiftspear; Island*3
+hand 0 Memnite; Shock; Sol Ring
+do
+cast Memnite
+settle
+pt Shu Yun, the Silent Tempest 3/2
+pt Monastery Swiftspear 1/2
+=== Shu Yun, the Silent Tempest 4: a countered spell still gives prowess
+players 2
+bf 0 Shu Yun, the Silent Tempest; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+order 0,1
+target Shu Yun, the Silent Tempest
+pass
+cast Counterspell > stack:Shock
+settle
+n
+settle
+life 1 20
+pt Shu Yun, the Silent Tempest 4/3
+=== Sai, Master Thopterist 1: the Thopter comes before the artifact and for a countered one
+players 2
+bf 0 Sai, Master Thopterist; Island
+bf 1 Island*2
+hand 0 Sol Ring
+hand 1 Counterspell
+do
+cast Sol Ring
+resolve
+count 0 Thopter 1
+stack 1
+pass
+cast Counterspell > stack:Sol Ring
+settle
+count 0 Thopter 1
+zone gy 0 Sol Ring
+=== Withering Boon 2: the life is lost though the spell is countered
+players 2
+bf 0 Grizzly Bears; Island*2; Forest*2
+bf 1 Swamp*2
+hand 0 Hill Giant; Counterspell; Grizzly Bears
+hand 1 Withering Boon
+do
+mana Forest for G
+mana Forest for G
+cast Grizzly Bears
+pass
+cast Withering Boon > stack:Grizzly Bears
+life 1 17
+pass
+cast Counterspell > stack:Withering Boon
+settle
+life 1 17
+count 0 Grizzly Bears 2
+=== Withering Boon 2: with two life it is not cast
+players 2
+life 1 2
+bf 0 Forest*2
+bf 1 Swamp*2
+hand 0 Grizzly Bears
+hand 1 Withering Boon
+do
+cast Grizzly Bears
+pass
+refuse cast Withering Boon > stack:Grizzly Bears
+=== Sram, Senior Edificer 1: the card comes before the Equipment, and for a countered one
+players 2
+bf 0 Sram, Senior Edificer; Mountain
+bf 1 Island*2
+hand 0 Bonesplitter
+hand 1 Counterspell
+lib 0 Forest*3
+do
+cast Bonesplitter
+resolve
+size hand 0 1
+stack 1
+pass
+cast Counterspell > stack:Bonesplitter
+settle
+size hand 0 1
+zone gy 0 Bonesplitter
+=== Runaway Steam-Kin 1: its own cast gives it no counter
+players 2
+bf 0 Mountain*3
+hand 0 Runaway Steam-Kin; Shock
+do
+cast Runaway Steam-Kin
+settle
+pt Runaway Steam-Kin 1/1
+cast Shock > p1
+settle
+pt Runaway Steam-Kin 2/2

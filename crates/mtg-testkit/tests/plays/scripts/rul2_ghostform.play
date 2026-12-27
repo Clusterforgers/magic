@@ -1,0 +1,19 @@
+=== Kaya the Inexorable 2: two counters of it make two Spirits and one return
+players 2
+bf 0 Kaya the Inexorable !l5; Grizzly Bears; Swamp*3
+hand 0 Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Kaya the Inexorable#0
+target Grizzly Bears
+settle
+until 3.Main1
+act Kaya the Inexorable#0
+target Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+stack 1
+settle
+count 0 Spirit 2
+zone gy 0 Murder

@@ -1,0 +1,118 @@
+=== Wear // Tear 1: from a graveyard only one half is cast
+players 2
+bf 0 Mountain*2; Plains*2; Kess, Dissident Mage
+bf 1 Sol Ring; Pacifism !a0.4
+gy 0 Wear // Tear
+do
+cast gy:Wear // Tear
+opt Tear
+target Pacifism
+settle
+count 1 Pacifism 0
+count 1 Sol Ring 1
+
+=== Wear // Tear 2, 7: fused it costs both, has both mana values and both colors
+players 2
+bf 0 Mountain*2; Plains
+bf 1 Sol Ring; Glorious Anthem
+hand 0 Wear // Tear
+do
+is hand:Wear // Tear Red
+is hand:Wear // Tear White
+cast Wear // Tear
+opt Wear // Tear
+target Sol Ring | Glorious Anthem
+mv stack:Wear // Tear 3
+is stack:Wear // Tear Red
+is stack:Wear // Tear White
+taps 0 3
+
+=== Wear // Tear 3: both halves may name one permanent
+players 2
+bf 0 Mountain*2; Plains
+bf 1 Bident of Thassa
+hand 0 Wear // Tear
+do
+cast Wear // Tear
+opt Wear // Tear
+target Bident of Thassa | Bident of Thassa
+settle
+count 1 Bident of Thassa 0
+
+=== Wear // Tear 4: one target gone, the other half does its part
+players 2
+bf 0 Mountain*2; Plains; Memnite
+bf 1 Tormod's Crypt; Glorious Anthem
+hand 0 Wear // Tear
+do
+cast Wear // Tear
+opt Wear // Tear
+target Tormod's Crypt | Glorious Anthem
+pass
+act Tormod's Crypt
+target p0
+settle
+count 1 Glorious Anthem 0
+
+=== Breaking // Entering 5: the left half first, so what it mills can come back
+players 2
+bf 0 Island; Swamp*2; Mountain; Wastes*4
+lib 1 Forest*7; Colossal Dreadmaw; Forest*3
+hand 0 Breaking // Entering
+do
+cast Breaking // Entering
+opt Breaking // Entering
+target p1
+settle
+count 0 Colossal Dreadmaw 1
+is Colossal Dreadmaw Haste
+size gy 1 7
+
+=== Wear // Tear 6: one half alone has its own mana value and color
+players 2
+bf 0 Plains
+bf 1 Glorious Anthem
+hand 0 Wear // Tear
+do
+cast Wear // Tear
+target Glorious Anthem
+mv stack:Tear 1
+is stack:Tear White
+isnt stack:Tear Red
+
+=== Ready // Willing 8: a half that is multicolored is a multicolored spell
+players 2
+bf 0 Forest; Plains*2; Hero of Precinct One
+hand 0 Ready // Willing
+do
+cast Ready // Willing
+settle
+count 0 Human 1
+
+=== Wear // Tear 9: the name of one half names the card
+players 2
+bf 0 Swamp*4
+hand 1 Wear // Tear; Memnite
+hand 0 Cranial Extraction
+do
+cast Cranial Extraction
+target p1
+settle
+name Tear
+settle
+cards Wear // Tear
+settle
+zone hand 1 Memnite
+
+=== Wear // Tear 10: for nothing from a hand it is fused as well
+players 2
+bf 0 Omniscience
+bf 1 Sol Ring; Glorious Anthem
+hand 0 Wear // Tear
+do
+cast Wear // Tear
+opt Wear // Tear
+target Sol Ring | Glorious Anthem
+settle
+count 1 Sol Ring 0
+count 1 Glorious Anthem 0

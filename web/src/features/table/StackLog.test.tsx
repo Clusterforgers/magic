@@ -110,7 +110,7 @@ describe('stack panel', () => {
 describe('log panel', () => {
   const log = () => screen.getByRole('log', { name: 'Game log' })
 
-  it('prints a line for every event worth one and one for each round of passes', () => {
+  it("prints a line for every event worth one, and nothing for a round everybody passed or the game's own housekeeping", () => {
     const { store } = renderTable({ seats: 4, ui: <LogPanel /> })
     const events = store.getState().log
     expect(events.length).toBeGreaterThanOrEqual(50)
@@ -118,12 +118,12 @@ describe('log panel', () => {
       ({ event }) => 'Public' in event && /^Priority/.test(Object.keys(event.Public)[0] ?? ''),
     )
     expect(priority.length).toBeGreaterThan(0)
-    // Every grant and every pass leaves the log, and a round of them comes back as one line.
+    // Every grant and every pass leaves the log.
     const lines = within(log()).getAllByRole('listitem')
     const steps = events.filter(
       ({ event }) => 'Public' in event && typeof event.Public !== 'string' && 'StepBegan' in event.Public,
     )
-    expect(lines.length).toBeGreaterThanOrEqual(events.length - priority.length - steps.length)
+    expect(lines.length).toBeGreaterThanOrEqual((events.length - priority.length - steps.length) / 2)
     expect(lines.length).toBeLessThan(events.length)
     expect(log()).not.toHaveTextContent(/receives priority|passes priority/)
   })
@@ -156,23 +156,23 @@ describe('log panel', () => {
   it('writes the events as sentences with the seats named by the lookup', () => {
     renderTable({ seats: 4, ui: <LogPanel /> })
     expect(log()).toHaveTextContent('Bo attacks you with')
-    expect(log()).toHaveTextContent('You declare blockers:')
+    expect(log()).toHaveTextContent(/You block .+ with/)
     expect(log()).toHaveTextContent('You cast Lightning Bolt')
-    expect(log()).toHaveTextContent('Grizzly Bears dies from lethal damage')
+    expect(log()).toHaveTextContent('Grizzly Bears dies')
     expect(log()).toHaveTextContent('You shuffle your library')
   })
 
-  it('draws a round of passes quietly, with the passing seats as colour dots and named for a screen reader', () => {
-    renderTable({ seats: 4, ui: <LogPanel /> })
-    const passes = within(log()).getAllByText(/^All pass$/)
-    expect(passes.length).toBeGreaterThan(0)
-    for (const text of passes) {
-      const line = must(text.closest('li'))
-      expect(line).toHaveClass('text-muted-foreground')
-      expect(line.querySelectorAll('[data-slot="seat-dot"]')).toHaveLength(4)
-      expect(line).toHaveTextContent(/^All pass: .+ pass$/)
-      for (const name of ['you', 'Bo', 'Cy', 'Dee']) expect(line).toHaveTextContent(name)
-    }
+  it('draws a round of passes an action cut short quietly, with the passing seats as colour dots', () => {
+    const { update } = renderTable({ seats: 4, ui: <LogPanel /> })
+    const cut: EventView[] = [
+      { Public: { PriorityPassed: { player: 0 } } },
+      { Public: { PriorityPassed: { player: 1 } } },
+      { Public: { TurnBegan: { number: 6, active: 0 } } },
+    ]
+    update((state) => ({ log: appendLog(state.log, state.log.length, cut) }))
+    const line = must(within(log()).getByText('You and Bo pass').closest('li'))
+    expect(line).toHaveClass('text-muted-foreground')
+    expect(line.querySelectorAll('[data-slot="seat-dot"]')).toHaveLength(2)
     expect(within(log()).getByText('You cast Lightning Bolt')).not.toHaveClass('text-muted-foreground')
   })
 
@@ -204,7 +204,7 @@ describe('log panel', () => {
     update((state) => ({
       log: appendLog(state.log, state.log.length, [{ Public: { PermanentTapped: { object: 424242 } } }]),
     }))
-    expect(within(log()).getAllByRole('listitem').at(-1)).toHaveTextContent('a card becomes tapped')
+    expect(within(log()).getAllByRole('listitem').at(-1)).toHaveTextContent('A card becomes tapped')
   })
 
   it('can be scrolled with the keyboard', () => {

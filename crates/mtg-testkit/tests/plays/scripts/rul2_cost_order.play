@@ -1,0 +1,28 @@
+=== Otepec Huntmaster 2: a tax and the reduction, the mana value stays
+players 2
+bf 0 Otepec Huntmaster; Mountain*2; Plains*3; Sphere of Resistance
+hand 0 Trapjaw Tyrant
+do
+cast Trapjaw Tyrant
+taps 0 5
+mv stack:Trapjaw Tyrant 5
+settle
+mv Trapjaw Tyrant 5
+=== Sami, Wildcat Captain 1: a tax first, then affinity down to nothing
+players 2
+bf 0 Sami, Wildcat Captain; Memnite*3; Mountain; Sphere of Resistance
+hand 0 Hill Giant
+do
+cast Hill Giant
+taps 0 1
+mv stack:Hill Giant 4
+=== Blasphemous Act 3: a creature sacrificed for the mana does not raise the cost
+players 2
+bf 0 Mountain*4; Blood Pet; Grizzly Bears; Hill Giant; Soul Warden
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+settle
+count 0 Grizzly Bears 0
+taps 0 4
+zone gy 0 Blood Pet; Grizzly Bears; Hill Giant; Soul Warden; Blasphemous Act

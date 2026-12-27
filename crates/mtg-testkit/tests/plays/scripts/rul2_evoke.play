@@ -1,0 +1,14 @@
+=== Ingot Chewer 1: its two triggers are ordered by the player
+players 2
+bf 0 Mountain
+bf 1 Sol Ring
+hand 0 Ingot Chewer
+do
+cast Ingot Chewer
+resolve
+order 1,0
+target Sol Ring
+stack 2
+settle
+count 1 Sol Ring 0
+zone gy 0 Ingot Chewer

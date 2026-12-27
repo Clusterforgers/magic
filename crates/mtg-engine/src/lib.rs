@@ -14,6 +14,7 @@ mod batch_ids;
 pub mod battle;
 pub mod block_tax;
 pub mod boss_sheet;
+mod by_id;
 mod c10_xp_copy_ends;
 mod c11a_less;
 mod c7_untap;
@@ -34,6 +35,7 @@ mod encoded;
 mod exile_return;
 mod face_down;
 mod faces;
+pub mod fall;
 #[cfg(test)]
 mod fixtures;
 mod flow;

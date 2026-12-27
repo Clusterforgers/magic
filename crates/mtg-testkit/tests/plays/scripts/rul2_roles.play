@@ -1,0 +1,46 @@
+=== Return Triumphant 1, 2: the newer Role of the same player stays alone
+players 2
+bf 0 Plains*2; Mountain
+gy 0 Grizzly Bears
+hand 0 Return Triumphant; Monstrous Rage
+do
+cast Return Triumphant > gy:Grizzly Bears
+settle
+count 0 Young Hero 1
+is Young Hero Role
+is Young Hero Aura
+isnt Young Hero White
+attached Young Hero to Grizzly Bears
+cast Monstrous Rage > Grizzly Bears
+settle
+count 0 Young Hero 0
+count 0 Monster 1
+pt Grizzly Bears 5/3
+=== Return Triumphant 4: Roles of two players stay beside each other
+players 2
+bf 0 Plains*2
+bf 1 Mountain
+gy 0 Grizzly Bears
+hand 0 Return Triumphant
+hand 1 Monstrous Rage
+do
+cast Return Triumphant > gy:Grizzly Bears
+settle
+pass
+cast Monstrous Rage > Grizzly Bears
+settle
+count 0 Young Hero 1
+count 1 Monster 1
+=== Return Triumphant 5: without its target no Role comes
+players 2
+bf 0 Plains*2
+bf 1 The Ooze
+gy 0 Grizzly Bears
+hand 0 Return Triumphant
+do
+cast Return Triumphant > gy:Grizzly Bears
+pass
+act The Ooze > gy:Grizzly Bears
+settle
+count 0 Young Hero 0
+zone exile Grizzly Bears

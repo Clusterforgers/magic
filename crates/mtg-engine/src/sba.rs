@@ -5,7 +5,7 @@ use mtg_core::card::CardType;
 use mtg_core::house::EmptyLibrary;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::characteristics::{characteristics, controller_of_object};
+use crate::characteristics::controller_of_object;
 use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::events::{DeathCause, Event, StateRule, ZoneCause};
@@ -179,7 +179,7 @@ pub(crate) fn check(state: &GameState) -> Vec<Event> {
         if !crate::characteristics::held_by_the_living(state, object) {
             continue;
         }
-        let Some(chars) = characteristics(state, id) else {
+        let Some(chars) = crate::characteristics::borrowed(state, id) else {
             continue;
         };
         // A planeswalker with no loyalty is put into its owner's graveyard (CR 704.5i); one that is a creature too

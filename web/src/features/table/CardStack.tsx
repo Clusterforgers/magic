@@ -114,6 +114,7 @@ export const CardStack = memo(function CardStack({
       data-pile={members.join(' ')}
       data-cue={note?.cue}
       data-highlight={highlight}
+      data-news={news?.what}
       data-in-combat={role === null ? undefined : true}
       data-size={size}
       data-tapped={tapped || undefined}

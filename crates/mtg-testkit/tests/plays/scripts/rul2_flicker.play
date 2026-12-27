@@ -1,0 +1,51 @@
+=== Ghostway 1: Auras fall off, Equipment stays, counters are gone
+players 2
+bf 0 Grizzly Bears !p2; Frog Tongue !a0.0; Bonesplitter !a0.0; Plains*3
+hand 0 Ghostway
+lib 1 Forest*5
+do
+cast Ghostway
+settle
+zone exile Grizzly Bears
+zone gy 0 Frog Tongue; Ghostway
+count 0 Bonesplitter 1
+until 2.Main1
+pt Grizzly Bears 2/2
+=== Cloudshift 1: a spell that targeted the creature does not reach the returned card
+players 2
+bf 0 Grizzly Bears; Plains
+bf 1 Mountain
+hand 0 Cloudshift
+hand 1 Shock
+do
+pass
+cast Shock > Grizzly Bears
+pass
+cast Cloudshift > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Phelia, Exuberant Shepherd 3: the returned permanent is new, without its counters
+players 2
+bf 0 Phelia, Exuberant Shepherd; Grizzly Bears !p3; Bonesplitter !a0.1; Frog Tongue !a0.1
+lib 1 Forest*5
+do
+until Att
+attack Phelia, Exuberant Shepherd>1
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone gy 0 Frog Tongue
+until 2.Main1
+pt Grizzly Bears 2/2
+pt Phelia, Exuberant Shepherd 3/3
+=== Personify 5: Auras fall off, Equipment stays, counters are gone
+players 2
+bf 0 Grizzly Bears !p2; Frog Tongue !a0.0; Bonesplitter !a0.0; Plains*2
+hand 0 Personify
+do
+cast Personify > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+zone gy 0 Frog Tongue; Personify
+count 0 Bonesplitter 1
+count 0 Shapeshifter 1

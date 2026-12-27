@@ -1,0 +1,10 @@
+=== Rune of Protection: White 1: a white creature that deals nothing is chosen too
+players 2
+bf 0 Rune of Protection: White; Plains
+bf 1 Soul Warden; Hill Giant
+do
+act Rune of Protection: White
+settle
+cards Soul Warden
+settle
+stack 0

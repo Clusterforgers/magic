@@ -1,0 +1,13 @@
+=== Ashiok's Reaper 1: an enchantment token that dies draws a card
+players 2
+bf 0 Ashiok's Reaper; Endless Foot Assault; Forest*2; Plains*5
+hand 0 Endless Foot Assault; Naturalize
+lib 0 Forest*5
+do
+cast Endless Foot Assault
+num 1
+settle
+count 0 Endless Foot Assault 3
+cast Naturalize > Endless Foot Assault~3
+settle
+size hand 0 1

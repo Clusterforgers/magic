@@ -1,0 +1,44 @@
+=== Raging Battle Mouse 2: as the second spell it is not cheaper itself
+players 2
+bf 0 Mountain*2
+hand 0 Shock; Raging Battle Mouse
+do
+cast Shock > p1
+settle
+refuse cast Raging Battle Mouse
+=== Raging Battle Mouse 1: on the battlefield for the second spell it reduces it, having come as the first
+players 2
+bf 0 Mountain*5
+hand 0 Raging Battle Mouse; Hill Giant
+do
+cast Raging Battle Mouse
+settle
+cast Hill Giant
+settle
+taps 0 5
+count 0 Hill Giant 1
+=== Raging Battle Mouse 6, 8: three permanents give the bonus once
+players 2
+bf 0 Raging Battle Mouse
+hand 0 Memnite; Memnite; Memnite
+do
+cast Memnite
+settle
+cast Memnite
+settle
+cast Memnite
+settle
+until Begin
+target Raging Battle Mouse
+settle
+pt Raging Battle Mouse 3/2
+=== Raging Battle Mouse 6: a land and one creature are not enough
+players 2
+bf 0 Raging Battle Mouse
+hand 0 Memnite; Forest
+do
+cast Memnite
+settle
+land Forest
+until Att
+pt Raging Battle Mouse 2/1

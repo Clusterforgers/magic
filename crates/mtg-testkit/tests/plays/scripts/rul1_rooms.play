@@ -1,0 +1,221 @@
+=== Walk-In Closet 1: one land a turn from the graveyard, in my main phase
+players 2
+bf 0 Forest*3
+gy 0 Swamp; Island
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cannot gy:Swamp
+cast Walk-In Closet // Forgotten Cellar
+settle
+land gy:Swamp
+cannot gy:Island
+until 2.Main1
+cannot gy:Island
+until 3.Main1
+land gy:Island
+=== Walk-In Closet 2: a land in the graveyard is not cycled
+players 2
+bf 0 Forest*4
+gy 0 Tranquil Thicket
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+settle
+refuse act gy:Tranquil Thicket
+land gy:Tranquil Thicket
+=== Walk-In Closet 4: on the stack only the door cast counts
+players 2
+bf 0 Forest*5
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+mv stack:Forgotten Cellar 5
+is stack:Forgotten Cellar Room
+=== Walk-In Closet 5: discarded a Room is one card
+players 2
+bf 0 Putrid Imp
+bf 1 Megrim
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+mv hand:Walk-In Closet // Forgotten Cellar 8
+act Putrid Imp
+settle
+size gy 0 1
+life 0 18
+=== Walk-In Closet 7: a permission by mana value goes by the door that is cast
+players 2
+bf 0 Mountain*2; Island*6; Lurrus of the Dream-Den
+bf 1 Grizzly Bears
+gy 0 Roaring Furnace // Steaming Sauna
+do
+cast gy:Roaring Furnace // Steaming Sauna
+stack 1
+zone stack Roaring Furnace
+=== Walk-In Closet 9: with both doors open the mana value is the sum, with one door that door's
+players 2
+bf 0 Forest*8
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 0
+settle
+mv Walk-In Closet 3
+unlock Forgotten Cellar
+settle
+taps 0 8
+mv Walk-In Closet // Forgotten Cellar 8
+=== Walk-In Closet 10: the token of a copied Room spell has the door that was cast unlocked
+players 2
+bf 0 Forest*3; Lithoform Engine; Wastes*4
+gy 0 Swamp
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 0
+act Lithoform Engine##0 > stack:Walk-In Closet
+settle
+count 0 Walk-In Closet 2
+mv Walk-In Closet~1 3
+mv Walk-In Closet~2 3
+=== Walk-In Closet 11, 12: put onto the battlefield both doors are locked, it has no name and no ability
+players 2
+at 4 1 Main1
+bf 0 Starfield of Nyx; Plains
+gy 0 Walk-In Closet // Forgotten Cellar; Swamp
+do
+until 5.Upkeep
+target gy:Walk-In Closet // Forgotten Cellar
+settle
+y
+settle
+until 5.Main1
+count 0 Walk-In Closet 0
+count 0 Forgotten Cellar 0
+cannot gy:Swamp
+size gy 0 1
+=== Walk-In Closet 13: unlocking is a special action in my main phase with an empty stack
+players 2
+bf 0 Forest*8; Mountain
+bf 1 Island*2
+hand 0 Walk-In Closet // Forgotten Cellar; Shock
+hand 1 Counterspell
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 0
+settle
+cast Shock > p1
+refuse unlock Forgotten Cellar
+settle
+unlock Forgotten Cellar
+stack 1
+ask priority 0
+=== Walk-In Closet 14: Panharmonicon does not double the trigger of the door unlocked as the Room enters
+players 2
+bf 0 Forest*8; Panharmonicon
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+resolve
+stack 1
+=== Marina Vendrell 16: a Room with both doors locked may be the target, no door is locked
+players 2
+at 4 1 Main1
+bf 0 Starfield of Nyx; Marina Vendrell
+gy 0 Walk-In Closet // Forgotten Cellar
+do
+until 5.Upkeep
+target gy:Walk-In Closet // Forgotten Cellar
+settle
+y
+settle
+until 5.Main1
+act Marina Vendrell
+ask choose-targets 0
+=== Roaring Furnace 17: the door is unlocked without a target for its trigger
+players 2
+bf 0 Island*5; Mountain*2
+hand 0 Roaring Furnace // Steaming Sauna; Memnite
+do
+cast Roaring Furnace // Steaming Sauna
+opt 1
+settle
+unlock Roaring Furnace
+stack 0
+mv Roaring Furnace // Steaming Sauna 7
+=== Walk-In Closet 18: the second door fully unlocks the Room, the first does not
+players 2
+bf 0 Forest*8; Entity Tracker
+lib 0 Forest*9
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 0
+settle
+size hand 0 1
+unlock Forgotten Cellar
+settle
+size hand 0 2
+=== Forgotten Cellar 20, 21: spells from the graveyard are paid in full, cards that would go there are exiled, a token is not
+players 2
+bf 0 Forest*5; Mountain*5; Krenko, Mob Boss
+bf 1 Memnite; Ornithopter
+gy 0 Burst Lightning; Shock
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+act Krenko, Mob Boss
+settle
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+settle
+cast gy:Burst Lightning
+costs 0
+target p1
+taps 0 10
+settle
+life 1 16
+zone exile Burst Lightning
+=== Forgotten Cellar 21: an additional cost is paid, without it the spell is not cast
+players 2
+bf 0 Forest*5; Mountain*2
+gy 0 Cathartic Reunion
+lib 0 Forest*9
+hand 0 Walk-In Closet // Forgotten Cellar; Memnite
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+settle
+refuse cast gy:Cathartic Reunion
+=== Forgotten Cellar 21: overload from the graveyard, and exile
+players 2
+bf 0 Forest*5; Island*7
+bf 1 Memnite; Ornithopter
+gy 0 Cyclonic Rift
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+settle
+cast gy:Cyclonic Rift
+opt 1
+settle
+count 1 Memnite 0
+count 1 Ornithopter 0
+zone exile Cyclonic Rift
+=== Forgotten Cellar 20: a token dies as ever
+players 2
+bf 0 Forest*5; Goblin Chieftain; Krenko, Mob Boss; Mountain*5; Blood Artist
+hand 0 Walk-In Closet // Forgotten Cellar; Shock
+do
+act Krenko, Mob Boss
+settle
+cast Walk-In Closet // Forgotten Cellar
+opt 1
+settle
+cast Shock > Goblin~1
+settle
+target p1
+settle
+life 1 19
+size exile 1

@@ -175,13 +175,6 @@ fn the_pool_amounts_count_the_mana_held(
 #[case::second(0b10, 1)]
 #[case::both(0b11, 2)]
 fn doors_counts_the_unlocked_doors_of_rooms(#[case] unlocked: u8, #[case] expected: i64) {
-    let mut game = game();
-    let room = game
-        .objects
-        .values()
-        .find(|object| object.zone() == Zone::Battlefield)
-        .unwrap()
-        .reference();
     let half = |name: &str| {
         CardDefinition::new(name)
             .with_type(CardType::Enchantment)
@@ -190,8 +183,10 @@ fn doors_counts_the_unlocked_doors_of_rooms(#[case] unlocked: u8, #[case] expect
     let mut whole = half("Hall // Attic");
     whole.layout = Layout::Split;
     whole.faces = vec![half("Hall"), half("Attic")];
-    let object = game.objects.get_mut(&room.id).unwrap();
-    object.def = Arc::new(whole);
+    let boards = vec![vec![Arc::new(whole)], vec![]];
+    let mut game = GameState::from_setup(&setup(vec![vec![], vec![]], boards)).unwrap();
+    let room = game.zone(Zone::Battlefield)[0];
+    let object = game.objects.get_mut(&room).unwrap();
     object.permanent.as_mut().unwrap().doors = Doors(0x80 | unlocked);
     assert_eq!(value(&game, r#"{"Doors":[{"Subtype":"Room"}]}"#), expected);
 }

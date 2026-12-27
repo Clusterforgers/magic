@@ -145,12 +145,13 @@ pub(crate) fn sacrifices(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(|object| !gone.contains(&object.id()) && held_by_the_living(state, object))
         .filter(|object| {
             let held = object
                 .permanent()
                 .map_or(0, |permanent| permanent.counters_of(&lore));
             held > 0
+                && !gone.contains(&object.id())
+                && held_by_the_living(state, object)
                 && final_chapter(state, object.id()).is_some_and(|last| held >= last)
                 && !has_chapter_waiting(state, object.reference())
         })

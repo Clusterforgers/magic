@@ -1,0 +1,80 @@
+=== Baton of Morale 1: the damage of the blocker is divided by the attacker's controller
+players 2
+bf 0 Baton of Morale; Forest*2; Grizzly Bears; Runeclaw Bear
+bf 1 Colossal Dreadmaw
+do
+act Baton of Morale > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>1 band Grizzly Bears; Runeclaw Bear
+until Blk
+block Colossal Dreadmaw>Runeclaw Bear
+pass
+pass
+ask assign-damage 0
+damage Grizzly Bears=6
+until Main2
+count 0 Grizzly Bears 0
+count 0 Runeclaw Bear 1
+=== Baton of Morale 1: a blocker with banding divides the attacker's damage
+players 2
+bf 0 Colossal Dreadmaw
+bf 1 Baton of Morale; Forest*2; Grizzly Bears; Runeclaw Bear
+do
+until Begin
+pass
+act Baton of Morale > Grizzly Bears
+settle
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw; Runeclaw Bear>Colossal Dreadmaw
+pass
+pass
+ask assign-damage 1
+damage Runeclaw Bear=6
+until Main2
+count 1 Grizzly Bears 1
+count 1 Runeclaw Bear 0
+=== Baton of Morale 2, 3: one creature without banding may join, not two
+players 2
+bf 0 Baton of Morale; Mesa Pegasus; Grizzly Bears; Runeclaw Bear
+bf 1 Memnite
+do
+until Att
+refuse attack Mesa Pegasus>1; Grizzly Bears>1; Runeclaw Bear>1 band Mesa Pegasus; Grizzly Bears; Runeclaw Bear
+attack Mesa Pegasus>1; Grizzly Bears>1; Runeclaw Bear>1 band Mesa Pegasus; Grizzly Bears
+until Blk
+block Memnite>Grizzly Bears
+until Dmg
+damage Grizzly Bears=1
+until Main2
+life 1 18
+=== Baton of Morale 2: many with banding and one without make one band
+players 2
+bf 0 Mesa Pegasus*3; Grizzly Bears
+bf 1 Memnite
+do
+until Att
+attack Mesa Pegasus>1; Mesa Pegasus>1; Mesa Pegasus>1; Grizzly Bears>1 band Mesa Pegasus; Mesa Pegasus; Mesa Pegasus; Grizzly Bears
+until Blk
+block Memnite>Grizzly Bears
+until Dmg
+damage Grizzly Bears=1
+until Main2
+life 1 20
+=== Baton of Morale 4: a band attacks one player
+players 3
+bf 0 Mesa Pegasus; Grizzly Bears
+do
+until Att
+refuse attack Mesa Pegasus>1; Grizzly Bears>2 band Mesa Pegasus; Grizzly Bears
+attack Mesa Pegasus>2; Grizzly Bears>2 band Mesa Pegasus; Grizzly Bears
+=== Baton of Morale 4: a band attacks one planeswalker, not the player beside it
+players 2
+bf 0 Mesa Pegasus; Grizzly Bears
+bf 1 Jace Beleren !l5
+do
+until Att
+refuse attack Mesa Pegasus>1; Grizzly Bears>Jace Beleren band Mesa Pegasus; Grizzly Bears
+attack Mesa Pegasus>Jace Beleren; Grizzly Bears>Jace Beleren band Mesa Pegasus; Grizzly Bears

@@ -252,6 +252,8 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - Multi-face cards (`CardDefinition.layout`, `faces`), face-down objects (`GameObject::face_down`), merged permanents (`merged.rs`; mutate and meld; "that card" after one left finds each of its cards, `Snapshot::apart`, CR 713.8c; each is a card put into the zone, `tally_card` and `Happened::Arrived`, CR 713.8e; transforming turns its double-faced cards over, CR 731.2i; it is a token as its topmost card is one, `GameObject::is_token`, CR 731.2d), flip, prepare and Rooms (`dk1c5_rooms.rs`) are modelled in the files named; `announce/face.rs` asks which face to cast (601.2a). `Effect::LockOrUnlockDoor`, `TurnFaceDown` and `Harness` have their own events.
 - An ability whose cost or target is measured by X (`XCost::Parts`) offers the X for which both a cost and a target exist.
 - What a permanent remembers "as it enters" is written to the permanent it becomes, whatever zone it enters from (`replace/r304_as_enters.rs`).
+- A battle whose protector left the game, or a Siege its protector controls now, gets another (`battle.rs`, `reprotect`, CR 704.5w, 704.5x): at once when one player can be it, else its controller chooses. A battle with no subtype is protected by its controller.
+- A spell that moves itself off the stack as it resolves keeps its announced choices until the resolution ends (`fold/resolution.rs`), so what follows "Exile ~" still reads its targets, modes and kickers.
 - An Aura whose enchant restriction names a graveyard (Animate Dead) targets a card there and resolves attached to it (`fold_attached`, `host_of`, `legal_host`); on the battlefield the rest of its restriction applies. An Aura spell announces the one target it enchants (`attach::cast_target`, CR 303.4a); one cast face down targets nothing (CR 708.2a).
 - A new mechanic enters through one seam: an `Effect` variant with its `resolve/prim` file and `Caps` entry, a keyword file, or an `Event` with its fold and a `redact` rule.
 
@@ -350,7 +352,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - `layers.rs` derives every permanent at once and caches until the next event (`LayersCache`, kept across `layers::leaves_alone` events); dependencies (CR 613.8) are re-chosen after each effect. A layer with no reads between its effects skips the dependency search (`Pass::independent`).
 - A static ability naming another zone affects cards there (`layers::ep22_zones_named`); characteristic-defining abilities work everywhere; copy is the first layer.
 - Kept over events (`layers/still.rs`): the layers of a state stand over an event that no effect in play reads. Each effect names what it reads besides the permanents (whose turn, what is tapped, the combat, the cards elsewhere, what happened before) and each event what it writes; an effect, amount or selector that is not listed reads everything, and a debug build compares every kept result with a fresh pass.
-- Incremental layers, the model beyond that: a pass still runs whole. 3,738 of the 4,000 passes of a bot game give what the pass before gave, and 2,273 of the 3,051 static abilities of the rules files have no condition, so the unit to keep is the effect, as a query cache keeps each query with its inputs. An effect's set and amount hang on the traits they read (`layers/reads.rs` names them for the dependencies of CR 613.8, `layers/counts.rs` for counts); an event names the objects and the traits it writes; an effect none of whose reads were written keeps both. A layer runs again from the first effect that lost its result, for the permanents whose record differs, and a permanent that enters or leaves is one more or less in the sets that name it. The order in a layer (timestamps, dependencies) is part of the key: a change of it runs the layer whole.
+- Worked out again for a few (`still::Left::Except`): an event names the permanents it changes. While no effect in play reads any permanent but the one it applies to, the next reading works out those permanents alone and takes the rest from the layers before the event (`still::patched`), and a run of such events is one reading. An effect that counts or picks by what others are (a Coat of Arms, a characteristic-defining count) makes the next pass whole. A permanent that reads something else for itself alone (the graveyards of a Lhurgoyf) is changed by the events that write it (`still::Standing::own`). A permanent that prints an ability for others counts as reaching them even once it lost it, since the ability applied in the layers before (CR 613.6), and a pass in which one effect may depend on another (CR 613.8) is never patched (`Layers::contested`): any permanent may decide their order. Debug builds compare each patched result with a whole pass.
+- The model beyond that: the unit to keep is the effect, as a query cache keeps each query with its inputs. An effect's set and amount hang on the traits they read (`layers/reads.rs` names them for the dependencies of CR 613.8, `layers/counts.rs` for counts); an event names the objects and the traits it writes; an effect none of whose reads were written keeps both. A layer runs again from the first effect that lost its result, for the permanents whose record differs. The order in a layer (timestamps, dependencies) is part of the key: a change of it runs the layer whole.
 - `controller_of` is the controller after layer 2; `GameObject::controller` the one it entered under. A rule about what a player controls reads the first (`controller_of_object`).
 - A granted ability fixes each `Pred::SameCard` to its object as it begins (`Ref::R111Object`).
 - Text changes (CR 612, `text_change.rs`): `Modification::ChangeText {from, to}` in layer 3; `R612ExchangeTextBoxes` swaps two permanents' text.
@@ -423,6 +426,7 @@ Loops follow CR 104.4b and 732 (`loops/`, `engine/loop_run.rs`).
 - Answers compare by what they name: an id made in the cycle counts from the cycle's first (`relative`), and an `ObjectRef` keeps its id with the counter it has when the answer is given, so a permanent that is blinked each round is the same piece. The rest of the stack may grow; a cycle that only empties it is none.
 - Wear (`shape::wear`): a permanent that loses counters, or comes closer to dying of damage or -1/-1 counters, in every one of the three cycles pays a cost that runs out.
 - A loop is mandatory when nobody chose and nobody passed while able to act; bounded when some count falls each cycle, or poison rises.
+- Triggers that bring each other back before any resolves have no priority point between them (`loops/circle.rs`): twenty rounds of forced answers draw the game.
 - A mandatory unbounded loop draws the game (CR 104.4b): `LoopDrawn {cards}`, `GameEnded { Draw }`. One that piles counters or damage on a permanent first runs `LOOP_PROOF` (200) rounds, as an ability may wait for them. A mandatory bounded one runs to its end as a shortcut.
 - A loop that shows cards of a library is no shortcut (CR 732.2a), unless its driver mills them.
 - Any other loop is offered as `DecisionKind::Loop` (`LoopOptions`) to the first chooser in turn order (CR 732.4); loops spending anything but life are not offered. Answers: `LoopAnswer::Repeat(n)`, `Stop` (`LoopStopped`) or, when allowed, `Draw`. The offer is logged (`LoopOffered`) and held until the next event, so a rebuilt engine asks it again.
@@ -475,14 +479,24 @@ The turn is a fixed run of steps (`turn.rs`, `steps.rs`) with two queues (CR 500
 - None past `MAX_WORK` (events folded times permanents on the battlefield), so a sweep of a crowded table holds nobody up.
 - `Engine::preview_targets(seat, &answer)` (`engine/preview_targets.rs`) gives the same list for a spell's `ChooseTargets` answer.
 
+### Losing
+
+Who and what a player fell to is kept with the loss (`fall.rs`, `GameState::fall`, `PlayerView.fall`), so the end of a game, the log and a pod name it.
+
+- A `Fall` has how (`Attack`, `Effect`, `Commander`, `Poison`, `Payment`), by which player, how much, and the card where one card did it. The combat damage of one player is one attack ("Cy's attack for 24"), with a card only when one creature dealt it all; commander damage and poison count what gathered over the game.
+- `Hurts` gathers what took life or gave poison since the last check of state-based actions and starts anew with the next hurt after priority was given; a loss reads it. An empty library, a concession and a leader's fall have no `Fall`: the reason says all.
+- The card is named to a viewer only while its object is not hidden from them (`project.rs`, `fall_view`).
+- `PlayerView.lost_turn` is the turn of the loss: the end of a long game tells the last falls and the viewer's own.
+
 ### Counted amounts
 
-A step that works out a variable amount says so: `StepDone.amounts` lists `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`).
+A step that works out a variable amount says so: `StepDone.amounts` lists `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`). The object a trigger saw, a target and what was paid are named (`counted.rs`, `table_words`: "Regisaur Alpha's toughness"), only by a public name; words of the rules' own workings are left out.
 
 - `Scope.noted` (`resolve/counted.rs`) records each amount that is not a printed number or announced share, at most four per step; amounts inside conditions or other amounts are not noted, nor any that reads a hand or library.
 - `resolve::amounts_ahead(state, id)` previews them for `ObjectView.amounts`: each effect of the rules, and for a `Modal` the effects of the modes chosen, in the order chosen.
 - Amounts stay on a hidden `StepDone` (`HiddenEvent::StepDone.amounts`).
 - A `SpellPaid` note after `SpellCast` words the alternative and optional costs paid and each mode chosen that has a cost of its own (Spree, Tiered: `paying {1} for "Destroy target artifact"`, the text cut at 80 letters; `announce/paid_words.rs`); an `If` on how the source was cast says so on `StepDone.branch`.
+- An option chosen is told in its words by an `OptionTaken` after its `ChoiceMade`; a vote or a pick made in secret has none before it is shown.
 - The web words a reason from the viewer's side ("the number of creatures Bo controls").
 
 ## Verification
@@ -511,7 +525,7 @@ Deviations from the Comprehensive Rules:
 
 Readings of the rules:
 
-- The legend rule asks one question per name and player, so two names are two batches (CR 704.3 makes them simultaneous).
+- The legend rule asks one question per name and player, before the deaths of its pass, which leave with the permanents not kept; two names are two batches (CR 704.3 makes them simultaneous).
 - An Aura spell is rechecked with the targeting rule; an Aura entering uncast may enchant a hexproof creature. An Aura that enters as a copy is attached as the last step of its batch, and of two moves of one permanent in a batch its controller chooses one (`replace/cr1_after_all.rs`, CR 303.4f, 400.6).
 - A state trigger (CR 603.8) is looked for where a player would receive priority and after each batch of events within a resolution (`Engine::fold_and_log`), not while a spell is cast or a cost paid.
 - A card off the battlefield has only its printed abilities. A static ability working from another zone has timestamp 0; an ability from a hand or library names its source as it goes on the stack ([protocol.md](protocol.md), Visibility).

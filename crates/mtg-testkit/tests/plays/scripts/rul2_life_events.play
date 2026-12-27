@@ -1,0 +1,48 @@
+=== Defiant Bloodlord 1: a gain of many is one trigger
+players 2
+bf 0 Defiant Bloodlord; Swamp*4
+hand 0 Consuming Corruption
+bf 1 Hill Giant
+do
+cast Consuming Corruption > Hill Giant
+settle
+target p1
+settle
+life 0 24
+life 1 16
+=== Defiant Bloodlord 2: two creatures with lifelink are two gains
+players 2
+bf 0 Defiant Bloodlord; Vampire Nighthawk*2
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Dmg
+target p1
+target p1
+stack 2
+settle
+life 0 24
+life 1 12
+=== Exemplar of Light 4: one gain of many is one counter
+players 2
+bf 0 Exemplar of Light; Swamp*4
+bf 1 Hill Giant
+hand 0 Consuming Corruption
+lib 0 Forest*5
+do
+cast Consuming Corruption > Hill Giant
+settle
+pt Exemplar of Light 4/4
+size hand 0 1
+=== Exemplar of Light 6: a counter put on it by another card draws too, once a turn
+players 2
+bf 0 Exemplar of Light; Power Conduit; Dreamtide Whale !ktime=2; Calix, Guided by Fate; Forest
+hand 0 Frog Tongue; Memnite
+lib 0 Forest*5
+do
+cast Frog Tongue > Calix, Guided by Fate
+settle
+target Exemplar of Light
+settle
+pt Exemplar of Light 4/4
+size hand 0 3

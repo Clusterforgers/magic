@@ -1,0 +1,11 @@
+=== Sarkhan, Dragon Ascendant 2: the Dragon beheld on the battlefield can go afterwards
+players 2
+bf 0 Mountain*2
+hand 0 Sarkhan, Dragon Ascendant; Shivan Dragon
+do
+cast Sarkhan, Dragon Ascendant
+settle
+y
+settle
+count 0 Treasure 1
+zone hand 0 Shivan Dragon

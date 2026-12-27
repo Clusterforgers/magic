@@ -1,0 +1,11 @@
+=== Frog Tongue 1: a creature with reach blocks a flying one
+players 2
+at 2 1 Main1
+bf 0 Grizzly Bears; Hill Giant; Frog Tongue !a0.0
+bf 1 Serra Angel
+do
+until 2.Att
+attack Serra Angel>0
+until 2.Blk
+refuse block Hill Giant>Serra Angel
+block Grizzly Bears>Serra Angel

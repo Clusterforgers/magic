@@ -1,0 +1,210 @@
+=== Command Tower 1: two commanders give their colors together
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Command Tower
+do
+refuse mana Command Tower for R
+mana Command Tower for G
+pool 0 G
+=== Command Tower 2: no commander, no mana
+players 2
+commander
+bf 0 Command Tower
+do
+refuse mana Command Tower for W
+refuse mana Command Tower for C
+pool 0 -
+=== Command Tower 3: a commander without colors gives no mana, not colorless either
+players 2
+commander
+cmd 0 Kozilek, Butcher of Truth
+bf 0 Command Tower
+do
+refuse mana Command Tower for C
+refuse mana Command Tower for G
+pool 0 -
+=== Exotic Orchard 1: colors alone, never colorless
+players 2
+bf 0 Exotic Orchard
+bf 1 Shivan Reef
+do
+refuse mana Exotic Orchard for C
+refuse mana Exotic Orchard for G
+mana Exotic Orchard for R
+pool 0 R
+=== Exotic Orchard 1: a colorless land alone gives nothing
+players 2
+bf 0 Exotic Orchard
+bf 1 Ancient Tomb
+do
+refuse mana Exotic Orchard for C
+=== Exotic Orchard 2: the restriction of Ancient Ziggurat does not come along
+players 2
+bf 0 Exotic Orchard
+bf 1 Ancient Ziggurat
+hand 0 Lightning Bolt
+do
+mana Exotic Orchard for R
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Exotic Orchard 3: a replacement of the mana counts
+players 2
+bf 0 Exotic Orchard; Contamination
+bf 1 Ancient Tomb
+do
+refuse mana Exotic Orchard for C
+mana Exotic Orchard for B
+pool 0 B
+=== Exotic Orchard 4: costs and a tapped land do not matter
+players 2
+bf 0 Exotic Orchard
+bf 1 Vivid Crag !t
+do
+mana Exotic Orchard for G
+pool 0 G
+=== Exotic Orchard 5: lands that look at each other give nothing
+players 2
+bf 0 Exotic Orchard
+bf 1 Exotic Orchard; Reflecting Pool
+do
+refuse mana Exotic Orchard for G
+refuse mana Exotic Orchard for C
+=== Exotic Orchard 5: one Forest feeds the whole ring
+players 2
+bf 0 Exotic Orchard; Forest
+bf 1 Exotic Orchard; Reflecting Pool
+do
+mana Exotic Orchard for G
+pool 0 G
+pass
+refuse mana Reflecting Pool for R
+mana Reflecting Pool for G
+mana Exotic Orchard for G
+pool 1 GG
+=== Fellwar Stone 1: under Contamination the opponent's Forest could only make black
+players 2
+bf 0 Fellwar Stone; Contamination
+bf 1 Forest
+do
+refuse mana Fellwar Stone for G
+mana Fellwar Stone for B
+pool 0 B
+=== Fellwar Stone 2: the cost of Vivid Crag is not looked at
+players 2
+bf 0 Fellwar Stone
+bf 1 Vivid Crag !t
+do
+mana Fellwar Stone for W
+pool 0 W
+=== Fellwar Stone 3: never colorless
+players 2
+bf 0 Fellwar Stone
+bf 1 Ancient Tomb
+do
+refuse mana Fellwar Stone for C
+=== Fellwar Stone 5: one mana where the land makes two
+players 2
+bf 0 Fellwar Stone
+bf 1 Selesnya Sanctuary
+do
+mana Fellwar Stone for G
+pool 0 G
+=== Path of Ancestry 1: the commander's types are those of the cast, not of the activation
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Forest*2; Mountain; Island; Path of Ancestry; Unnatural Selection
+hand 0 Llanowar Elves
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+settle
+act Unnatural Selection > Grizzly Bears
+mana Path of Ancestry for G
+settle
+opt Elf
+settle
+cast Llanowar Elves
+stack 2
+settle
+ask scry 0
+=== Path of Ancestry 1: a creature that no longer shares the type does not scry
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Forest*2; Mountain*2; Path of Ancestry; Unnatural Selection
+hand 0 Runeclaw Bear
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+settle
+act Unnatural Selection > Grizzly Bears
+mana Path of Ancestry for G
+settle
+opt Elf
+settle
+cast Runeclaw Bear
+stack 1
+=== Path of Ancestry 2: either of two commanders will do
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Path of Ancestry; Path of Ancestry
+hand 0 Savannah Lions; Cursecatcher; Elite Vanguard
+do
+mana Path of Ancestry for U
+cast Cursecatcher
+stack 2
+settle
+scry -
+settle
+mana Path of Ancestry for W
+cast Elite Vanguard
+stack 2
+settle
+ask scry 0
+=== Path of Ancestry 4: casting the commander itself
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Path of Ancestry; Forest
+do
+cast Grizzly Bears
+stack 2
+settle
+scry -
+settle
+count 0 Grizzly Bears 1
+=== Path of Ancestry 6: a commander without creature types shares none, not even with a changeling
+players 2
+commander
+cmd 0 Daretti, Scrap Savant
+bf 0 Path of Ancestry
+hand 0 Universal Automaton
+do
+mana Path of Ancestry for R
+cast Universal Automaton
+stack 1
+=== Path of Ancestry 7: two mana of Mana Reflection scry 1 twice
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Path of Ancestry; Mana Reflection
+hand 0 Runeclaw Bear
+do
+mana Path of Ancestry for G
+pool 0 GG
+cast Runeclaw Bear
+ask order-triggers 0
+settle
+scry -
+settle
+ask scry 0
+scry -
+settle
+stack 0
+count 0 Runeclaw Bear 1

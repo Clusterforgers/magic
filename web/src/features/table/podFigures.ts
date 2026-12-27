@@ -152,6 +152,8 @@ export interface TileFacts {
   eliminated: boolean
   /** No client is connected to the seat (it is still in the game). */
   away?: boolean
+  /** How many permanents came to its board since the viewer's last turn. */
+  came?: number
   focused: boolean
   /** The commander tax and damage chips in words; none by default. */
   commander?: readonly string[]
@@ -174,6 +176,7 @@ export function tileName(facts: TileFacts): string {
     team?.sharedWith === undefined
       ? `Life ${facts.life}`
       : `Life ${facts.life}, shared with ${team.sharedWith}`,
+    facts.came === undefined || facts.came === 0 ? null : `${facts.came} new since your last turn`,
     ...(facts.counters ?? []),
     `${cardCount(counts.hand)} in hand`,
     libraryLevel(counts.library) !== 'plain'

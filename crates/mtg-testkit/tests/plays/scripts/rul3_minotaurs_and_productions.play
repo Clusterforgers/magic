@@ -1,0 +1,321 @@
+=== Field of Ruin 1: indestructible, and still everyone searches
+players 2
+bf 0 Field of Ruin; Forest*2
+bf 1 Darksteel Citadel
+lib 0 Swamp*3
+lib 1 Island*3
+do
+act Field of Ruin > Darksteel Citadel
+settle
+cards Swamp
+settle
+cards Island
+settle
+count 1 Darksteel Citadel 1
+count 0 Swamp 1
+count 1 Island 1
+=== Field of Ruin 1: the target gone nobody searches
+players 2
+bf 0 Field of Ruin; Forest*2
+bf 1 Steam Vents; Zuran Orb
+lib 0 Swamp*3
+lib 1 Island*3
+do
+act Field of Ruin > Steam Vents
+pass
+act Zuran Orb
+settle
+size lib 0 3
+size lib 1 3
+=== Moraug, Fury of Akoum 1, 2: attacks count from the first, before it was there too
+players 2
+bf 0 Hill Giant; Moraug, Fury of Akoum
+do
+until Att
+attack Hill Giant>1
+pt Hill Giant 4/3
+until Main2
+life 1 16
+pt Hill Giant 4/3
+pt Moraug, Fury of Akoum 6/6
+=== Moraug, Fury of Akoum 1: it counts attacks from before it came
+players 2
+bf 0 Hill Giant; Mountain*6
+hand 0 Moraug, Fury of Akoum
+do
+until Att
+attack Hill Giant>1
+until Main2
+pt Hill Giant 3/3
+cast Moraug, Fury of Akoum
+settle
+pt Hill Giant 4/3
+=== Moraug, Fury of Akoum 3: what enters attacking has not attacked
+players 2
+bf 0 Moraug, Fury of Akoum; Brimaz, King of Oreskos
+do
+until Att
+attack Brimaz, King of Oreskos>1
+settle
+pt Brimaz, King of Oreskos 4/4
+pt Cat Soldier 1/1
+=== Moraug, Fury of Akoum 4: two consecutive combats after the second main phase
+players 2
+bf 0 Moraug, Fury of Akoum; Hill Giant; Exploration
+hand 0 Forest*2
+do
+until Att
+attack Hill Giant>1
+until Main2
+land Forest
+settle
+land Forest
+settle
+until Att
+untapped Hill Giant
+attack Hill Giant>1
+until Dmg
+life 1 11
+until Att
+untapped Hill Giant
+attack Hill Giant>1
+until 1.End
+life 1 5
+=== Moraug, Fury of Akoum 5: before the regular combat, which untaps nothing
+players 2
+bf 0 Moraug, Fury of Akoum; Hill Giant; Memnite
+hand 0 Forest
+do
+land Forest
+settle
+until Att
+attack Hill Giant>1
+until Dmg
+life 1 16
+until Att
+tapped Hill Giant
+attack Memnite>1
+until Main2
+life 1 14
+=== Krenko, Tin Street Kingpin 1: gone, its last power counts
+players 2
+bf 0 Krenko, Tin Street Kingpin !p2; Ashnod's Altar
+do
+until Att
+attack Krenko, Tin Street Kingpin>1
+act Ashnod's Altar
+settle
+count 0 Goblin 3
+=== Krenko, Tin Street Kingpin 2: the tokens do not attack
+players 2
+bf 0 Krenko, Tin Street Kingpin
+do
+until Att
+attack Krenko, Tin Street Kingpin>1
+settle
+count 0 Goblin 2
+until Main2
+life 1 18
+=== Excalibur, Sword of Eden 1: its mana value stays twelve
+players 2
+bf 0 Darksteel Forge; Forest*3
+hand 0 Excalibur, Sword of Eden
+do
+cast Excalibur, Sword of Eden
+mv stack:Excalibur, Sword of Eden 12
+taps 0 3
+=== Excalibur, Sword of Eden 6: historic, but not cast
+players 2
+bf 0 Jhoira, Weatherlight Captain; Plains*6
+gy 0 Memnite
+hand 0 Open the Vaults
+lib 0 Forest*3
+do
+cast Open the Vaults
+settle
+count 0 Memnite 1
+size hand 0 0
+=== Devoted Druid 1: no counters possible, no activation
+players 2
+bf 0 Devoted Druid; Solemnity
+do
+mana Devoted Druid
+cannot act Devoted Druid
+=== Devoted Druid 1: a counter less is still paid
+players 2
+bf 0 Devoted Druid; Vizier of Remedies
+do
+mana Devoted Druid
+act Devoted Druid
+on Devoted Druid -1/-1 0
+settle
+untapped Devoted Druid
+=== Devoted Druid 2: the second counter kills it before it untaps
+players 2
+bf 0 Devoted Druid
+do
+mana Devoted Druid
+act Devoted Druid
+settle
+on Devoted Druid -1/-1 1
+mana Devoted Druid
+act Devoted Druid
+count 0 Devoted Druid 0
+settle
+pool 0 GG
+=== All Is Dust 4, 5: neither lands nor artifacts, and nothing indestructible or regenerated saves it
+players 2
+bf 0 Forest*7
+bf 1 Darksteel Myr; Forest; Hill Giant; Serra Angel; Bear Umbra !a1.3; Darksteel Forge; Stuffy Doll; Heliod, Sun-Crowned
+hand 0 All Is Dust
+do
+cast All Is Dust
+settle
+count 1 Hill Giant 0
+count 1 Serra Angel 0
+count 1 Bear Umbra 0
+count 1 Heliod, Sun-Crowned 0
+count 1 Forest 1
+count 1 Darksteel Myr 1
+=== Teleportation Circle 1: a new object without its counters, Auras and Equipment
+players 2
+bf 0 Teleportation Circle; Hill Giant !p2; Rancor !a0.1; Bonesplitter !a0.1
+do
+until 1.End
+target Hill Giant
+settle
+pt Hill Giant 3/3
+count 0 Bonesplitter 1
+size hand 0 1
+=== Ojer Taq, Deepest Foundation 1: tapped and attacking, all three
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 6
+until Main2
+life 1 5
+=== Ojer Taq, Deepest Foundation 2: a clone stays dead
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Island*4; Mirror Gallery; Ashnod's Altar
+hand 0 Clone
+do
+cast Clone
+settle
+cards Ojer Taq, Deepest Foundation
+settle
+act Ashnod's Altar
+cards Ojer Taq, Deepest Foundation~2
+settle
+zone gy 0 Clone
+act Ashnod's Altar
+settle
+count 0 Temple of Civilization 1
+tapped Temple of Civilization
+=== Agadeem's Awakening 3: an X in the graveyard is zero
+players 2
+bf 0 Swamp*3
+gy 0 Hangarback Walker; Hill Giant
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+cast Agadeem's Awakening
+target Hangarback Walker
+settle
+count 0 Hangarback Walker 0
+size gy 0 3
+=== Irenicus's Vile Duplication 1: flying though it was not legendary
+players 2
+bf 0 Hill Giant; Island*4
+hand 0 Irenicus's Vile Duplication
+do
+cast Irenicus's Vile Duplication
+target Hill Giant
+settle
+is Hill Giant~2 Flying
+isnt Hill Giant~1 Flying
+=== Irenicus's Vile Duplication 1: a legend's copy is none
+players 2
+bf 0 Isamaru, Hound of Konda; Island*4
+hand 0 Irenicus's Vile Duplication
+do
+cast Irenicus's Vile Duplication
+target Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+isnt Isamaru, Hound of Konda~2 Legendary
+=== Jaheira, Friend of the Forest 12: a Background gives its ability to every commander you own
+players 2
+commander
+cmd 0 Jaheira, Friend of the Forest; Raised by Giants
+bf 0 Forest*9
+do
+cast Raised by Giants
+settle
+cast Jaheira, Friend of the Forest
+settle
+pt Jaheira, Friend of the Forest 10/10
+=== Stormcatch Mentor 1: only generic mana
+players 2
+bf 0 Stormcatch Mentor; Island
+hand 0 Counterspell; Opt; Memnite
+do
+cannot cast Counterspell
+cast Opt
+taps 0 1
+=== Bloodghast 1: the abilities in the order you choose
+players 2
+bf 0 Lotus Cobra; Omnath, Locus of Rage
+gy 0 Bloodghast
+hand 0 Forest
+do
+land Forest
+settle
+y
+settle
+count 0 Bloodghast 1
+count 0 Elemental 1
+stack 1
+opt 4
+settle
+pool 0 G
+=== Ichor Wellspring 1: gone before its first ability resolves
+players 2
+bf 0 Forest*2; Krark-Clan Ironworks
+hand 0 Ichor Wellspring
+lib 0 Forest*5
+do
+cast Ichor Wellspring
+resolve
+stack 1
+act Krark-Clan Ironworks
+cards Ichor Wellspring
+stack 2
+settle
+size hand 0 2
+=== Restoration Magic 7: cast for free one mode is still chosen and paid
+players 2
+bf 0 Omniscience; Plains*2; Memnite
+hand 0 Restoration Magic
+do
+cast Restoration Magic
+mode 1
+opt 1
+target Memnite
+settle
+life 0 23
+taps 0 1
+is Memnite Indestructible
+=== Coat of Arms 1, 2, 3: creatures are counted, not types
+players 2
+bf 0 Coat of Arms; Goblin Piledriver; Goblin Piker; Goblin Matron
+bf 1 Elvish Visionary; Llanowar Elves; Fyndhorn Elder; Universal Automaton; Hill Giant
+do
+pt Goblin Piledriver 4/5
+pt Goblin Piker 5/4
+pt Goblin Matron 4/4
+pt Llanowar Elves 4/4
+pt Elvish Visionary 4/4
+pt Hill Giant 4/4
+pt Universal Automaton 8/8

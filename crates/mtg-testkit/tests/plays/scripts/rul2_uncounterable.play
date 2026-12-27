@@ -1,0 +1,17 @@
+=== Dovin's Veto 1: it is a target, is not countered, and the rest of the spell happens
+players 2
+bf 0 Mountain; Island*3
+bf 1 Plains; Island
+hand 0 Shock; Dismiss
+hand 1 Dovin's Veto
+lib 0 Forest*3
+bf 0 Island
+do
+cast Shock > p1
+pass
+cast Dovin's Veto > stack:Shock
+pass
+cast Dismiss > stack:Dovin's Veto
+settle
+life 1 20
+size hand 0 1

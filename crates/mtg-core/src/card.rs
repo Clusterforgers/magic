@@ -234,6 +234,22 @@ const OTHER_TYPES: &[&str] = &[
     "Phenomenon",
 ];
 
+/// The enchantment types (CR 205.3h).
+const ENCHANTMENT_TYPES: [&str; 12] = [
+    "Aura",
+    "Background",
+    "Cartouche",
+    "Case",
+    "Class",
+    "Curse",
+    "Role",
+    "Room",
+    "Rune",
+    "Saga",
+    "Shard",
+    "Shrine",
+];
+
 /// The artifact types (CR 205.3g).
 const ARTIFACT_TYPES: [&str; 20] = [
     "Attraction",
@@ -295,6 +311,16 @@ impl Subtype {
     /// Whether the subtype is an artifact type, which an effect that sets artifact types replaces (CR 205.3g).
     pub fn is_artifact_type(&self) -> bool {
         ARTIFACT_TYPES.contains(&self.0.as_str())
+    }
+
+    /// Whether the subtype is an enchantment type, which goes with the card type enchantment (CR 205.3h).
+    pub fn is_enchantment_type(&self) -> bool {
+        ENCHANTMENT_TYPES.contains(&self.0.as_str())
+    }
+
+    /// Whether the subtype is a planeswalker type, which goes with the card type planeswalker (CR 205.3j).
+    pub fn is_planeswalker_type(&self) -> bool {
+        PLANESWALKER_TYPES.contains(&self.0.as_str())
     }
 
     /// The two land types a name of two words stands for: "Urza's Mine" is the types "Urza's" and "Mine" (CR 205.3i),

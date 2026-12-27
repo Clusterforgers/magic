@@ -40,6 +40,7 @@ mod r120_random;
 mod reads_x;
 mod same;
 mod state;
+mod team_steps;
 mod w11c_crime;
 mod w15b_join;
 #[cfg(test)]
@@ -66,8 +67,8 @@ use crate::snapshot::Snapshot;
 
 pub(crate) use cause_of::{CausedBy, cause_of};
 pub use delayed::{Delayed, DelayedCreated, DelayedId};
-pub(crate) use detect::Watchers;
 pub use detect::{ByHandDue, detect, due};
+pub(crate) use detect::{Watchers, waits_by_hand};
 pub(crate) use detect::{needs_before, r603_targeting, step_matches};
 pub use mp5_miracle_reveal::unrevealed_miracle;
 pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, public_cause};

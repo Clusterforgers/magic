@@ -1,0 +1,109 @@
+=== Dusk 1, 10: Dusk resolves and Dawn is cast at once, it is on the stack and no longer in the graveyard
+players 2
+bf 0 Plains*9; Serra Angel
+gy 0 Grizzly Bears; Hill Giant
+hand 0 Dusk // Dawn
+do
+cast Dusk // Dawn
+settle
+count 0 Serra Angel 0
+ask priority 0
+cast gy:Dusk // Dawn
+zone gy 0 Grizzly Bears; Hill Giant; Serra Angel
+stack 1
+settle
+zone hand 0 Grizzly Bears
+zone exile Dusk // Dawn
+=== Dusk 2: on the stack a half has its own value
+players 2
+bf 0 Plains*9
+hand 0 Dusk // Dawn
+do
+mv hand:Dusk // Dawn 9
+cast Dusk // Dawn
+taps 0 4
+mv stack:Dusk 4
+=== Dusk 3: a split card in the graveyard counts once
+players 2
+bf 0 Island*6
+gy 0 Dusk // Dawn; Fire // Ice
+hand 0 Rise from the Tides
+do
+cast Rise from the Tides
+settle
+count 0 Zombie 2
+=== Dusk 4: the name of one half does not stop the other
+players 2
+bf 0 Plains*3
+bf 1 Plains*5; Grizzly Bears
+gy 1 Dusk // Dawn; Llanowar Elves
+hand 1 Dusk // Dawn
+hand 0 Nevermore
+do
+cast Nevermore
+settle
+name Dusk
+settle
+until 2.Main1
+cannot hand:Dusk // Dawn
+cast gy:Dusk // Dawn
+settle
+zone exile Dusk // Dawn
+=== Fire // Ice 5: in the hand its value is that of both halves
+players 2
+bf 0 Swamp
+hand 1 Fire // Ice; Shock
+hand 0 Inquisition of Kozilek
+do
+cast Inquisition of Kozilek > p1
+settle
+settle
+zone gy 1 Shock
+=== Cut // Ribbons 7: from exile the half with aftermath is not cast
+players 2
+bf 0 Chimil, the Inner Sun
+bf 1 Grizzly Bears
+lib 0 Cut // Ribbons; Forest*3
+do
+until End
+settle
+y
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+zone gy 0 Cut // Ribbons
+=== Dusk 8: with leave to cast from the graveyard either half may be cast
+players 2
+bf 0 Plains*9; Swamp; Serra Angel
+gy 0 Dusk // Dawn; Dusk // Dawn
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Dusk // Dawn
+opt Dusk
+settle
+count 0 Serra Angel 0
+zone exile Dusk // Dawn; Serra Angel; Yawgmoth's Will
+=== Dusk 9: countered with Remand it is exiled
+players 2
+bf 0 Plains*5
+bf 1 Island*2
+gy 0 Dusk // Dawn
+hand 1 Remand
+do
+cast gy:Dusk // Dawn
+pass
+cast Remand > stack:Dawn
+settle
+zone exile Dusk // Dawn
+size hand 0 0
+=== The Second Doctor 1, 2, 3: Time Lord is one creature type, Time and Lord are none
+players 2
+bf 0 Mountain*3; The Second Doctor
+hand 0 Herald's Horn
+do
+cast Herald's Horn
+settle
+refuse opt "Time"
+opt Time Lord

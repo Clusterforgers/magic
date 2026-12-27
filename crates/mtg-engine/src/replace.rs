@@ -144,6 +144,7 @@ fn replaced(
                 || exiles_by_rebound(state, &item)
                 || exiles_by_paradigm(state, &item)
                 || moves_by_a_rule(state, event)
+                || shield_counter::saved_by_shield_counter(state, event)
                 || r401_riders::r401_exiled_instead(state, event)
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
@@ -158,19 +159,15 @@ fn replaced(
     // step runs again with the view holding the tokens a replacement adds to the batch.
     let mut more_tokens: Vec<Event> = Vec::new();
     for _ in 0..r109_tokens_enter::R109_RERUNS {
-        let token_view = r109_tokens_enter::r109_token_view(
-            state,
-            &proposed,
-            &more_tokens,
-            (&sources, &shields),
-        );
+        let token_view =
+            r109_tokens_enter::r109_token_view(state, &proposed, &more_tokens, (sources, &shields));
         let (read, r109_tokens) = match &token_view {
             Some((view, made)) => (view, made.clone()),
             None => (state, Vec::new()),
         };
         let mut step = Pass {
             state: read,
-            sources: sources.clone(),
+            sources: sources.into(),
             shields: shields.clone(),
             left: left.clone(),
             touched: Vec::new(),
@@ -205,6 +202,7 @@ fn replaced(
                 cost_counters::resettle(&original, &mut events);
                 let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events);
+                drawn_names::renamed(state, &original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -348,6 +346,9 @@ enum Origin {
     /// A permanent with a finality counter that would be put into a graveyard from the battlefield, which is exiled instead
     /// (CR 122.1g).
     Finality,
+    /// A permanent with a shield counter that an effect would destroy or that would be dealt damage, which loses a shield
+    /// counter instead (CR 122.1c).
+    ShieldCounter,
     /// The rider at this index of the permission a spell was cast through ("If you cast a spell this way, that artifact
     /// enters tapped").
     R401Rider(usize),
@@ -592,8 +593,8 @@ fn destroyed(item: &Item) -> Option<ObjectId> {
 }
 
 /// A replacement effect of an object in play, with whose it is.
-#[derive(Debug, Clone)]
-struct Source {
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Source {
     address: AbilityRef,
     ability: Arc<Ability>,
     controller: PlayerId,
@@ -603,8 +604,15 @@ struct Source {
 }
 
 /// The replacement effects that work now: those of the permanents (printed, granted, added by a keyword) and of
-/// objects in the zone an ability says it works from.
-fn gather(state: &GameState) -> Vec<Source> {
+/// objects in the zone an ability says it works from, listed once for as long as the layers are kept.
+fn gather(state: &GameState) -> &[Source] {
+    let kept = state.replacing(|| gathered(state));
+    debug_assert!(*kept == *gathered(state), "a replacement effect changed");
+    kept
+}
+
+/// [`gather`], listed afresh.
+fn gathered(state: &GameState) -> Vec<Source> {
     let mut found = Vec::new();
     for id in state.working_objects().iter() {
         let Some(object) = state.object(*id) else {
@@ -1079,6 +1087,8 @@ enum Action {
     Replace(ReplaceBy),
     /// The permanent is tapped, loses its damage and leaves combat instead of being destroyed (CR 701.19).
     Regenerate,
+    /// The permanent loses a shield counter in place of the destruction or the damage (`shield_counter`).
+    ShieldCounter,
     /// The cards of a merged token go to the zone, and not the token (`ce6_token_piles`).
     Ce6CardsTo(ZoneKind),
 }
@@ -1107,7 +1117,6 @@ impl Action {
                     | ReplaceBy::R110MayPreventAmount(_)
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
-                    | ReplaceBy::PreventRemovingCounter(_)
                     | ReplaceBy::PreventAnd(_)
                     | ReplaceBy::PreventCountedAnd { .. }
                     | ReplaceBy::PreventAllBut(_)
@@ -1115,6 +1124,12 @@ impl Action {
                     | ReplaceBy::PreventAllButNext(_)
             )
         )
+    }
+
+    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter,
+    /// which it still removes (CR 615.12).
+    fn idle_on_unpreventable(&self) -> bool {
+        self.prevents() && !matches!(self, Action::Replace(ReplaceBy::PreventRemovingCounter(_)))
     }
 }
 
@@ -1188,7 +1203,7 @@ struct Putting {
 /// The step's working state.
 struct Pass<'a> {
     state: &'a GameState,
-    sources: Vec<Source>,
+    sources: std::borrow::Cow<'a, [Source]>,
     shields: Vec<RuleEffect>,
     /// What the prevention shields that prevent a given amount still prevent, as the batch has used them so far.
     left: BTreeMap<EffectId, u32>,
@@ -1811,9 +1826,12 @@ impl Pass<'_> {
         if unit == Unit::Other || slot.frozen {
             return Ok(Vec::new());
         }
-        // A destruction is replaced by a regeneration shield before anything else applies to the permanent's move, but
+        // A destruction is replaced by a regeneration shield or a shield counter before anything else applies to the permanent's move, but
         // for umbra armor, which is the other way to save it (CR 616.1).
         let regeneration = self.regeneration_candidate(&slot.item);
+        let shield_counter = self.shield_counter_candidate(slot, &unit);
+        let saved = regeneration.is_some()
+            || (shield_counter.is_some() && !matches!(unit, Unit::Damage { .. }));
         let unpreventable = self.unpreventable(slot, &unit);
         if !unpreventable
             && let Unit::Damage { source, target, .. } = &unit
@@ -1847,14 +1865,13 @@ impl Pass<'_> {
                 || slot.applied.contains(&origin)
                 || found.iter().any(|c| c.origin == origin)
                 || !applies_to(by, &unit)
-                || (regeneration.is_some()
-                    && !matches!(by, ReplaceBy::UmbraArmor | ReplaceBy::Regenerate))
+                || (saved && !matches!(by, ReplaceBy::UmbraArmor | ReplaceBy::Regenerate))
                 || (matches!(by, ReplaceBy::Regenerate)
                     // A permanent that is buried can't be regenerated (CR 701.19c).
                     && destroyed(&slot.item).is_none_or(|object| {
                         crate::rules::cant_be_regenerated(step.state, object)
                     }))
-                || (unpreventable && Action::Replace(by.clone()).prevents())
+                || (unpreventable && Action::Replace(by.clone()).idle_on_unpreventable())
                 || matches!(by, ReplaceBy::Dredge(cards) if !step.can_dredge(at, source.object.id, *cards))
                 || !(step.c6_blk_matches(at, source, when, &unit)?
                     || step.ce6_takes_the_cards(at, source, &unit)?)
@@ -1900,7 +1917,7 @@ impl Pass<'_> {
             });
             Ok(())
         };
-        for source in &self.sources {
+        for source in self.sources.iter() {
             consider(self, source, false)?;
         }
         for own in self.r6603_turned_up(&unit) {
@@ -1933,14 +1950,15 @@ impl Pass<'_> {
                 }
             }
         }
-        if let Some(regeneration) = regeneration {
-            found.push(regeneration);
+        found.extend(shield_counter);
+        if saved {
+            found.extend(regeneration);
             found.sort_by_key(|candidate| candidate.origin);
             return Ok(found);
         }
         // A shield that deals the damage elsewhere prevents nothing, so it works on damage that can't be prevented.
         let mut shields = self.shield_candidates(slot, &unit)?;
-        shields.retain(|shield| !unpreventable || !shield.action.prevents());
+        shields.retain(|shield| !unpreventable || !shield.action.idle_on_unpreventable());
         found.extend(shields);
         if self.stays(&unit) {
             found.retain(|candidate| !candidate.action.moves_damage());
@@ -2744,6 +2762,9 @@ impl Pass<'_> {
             Origin::Finality => {
                 "If ~ has a finality counter and would be put into a graveyard from the battlefield, exile it instead."
             }
+            Origin::ShieldCounter => {
+                "If ~ would be dealt damage or destroyed by an effect, remove a shield counter from it instead."
+            }
             Origin::Commander(_) => {
                 "If ~ would be put into a hand or library, its owner may put it into the command zone instead."
             }
@@ -2796,6 +2817,7 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::Multiply(times)) => {
                 format!("{times} times that much damage instead (~).")
             }
+            Action::ShieldCounter => "Remove a shield counter instead (~).".to_owned(),
             Action::Replace(_) => "The replacement effect of ~.".to_owned(),
         };
         self.named(&text, candidate.object.id)
@@ -3096,6 +3118,10 @@ impl Pass<'_> {
                 self.regenerate(at, candidate);
                 return Ok(Applied::Done);
             }
+            Action::ShieldCounter => {
+                self.spend_shield_counter(at, candidate, &unit, applied);
+                return Ok(Applied::Done);
+            }
             Action::Ce6CardsTo(kind) => {
                 if let Unit::Move {
                     object, from, to, ..
@@ -3142,8 +3168,7 @@ impl Pass<'_> {
                 }
             }
             (ReplaceBy::PreventRemovingCounter(kind), Unit::Damage { .. }) => {
-                self.prevent(at, candidate, &ReplaceBy::Prevent, applied.clone());
-                self.lose_counter(at, candidate, kind, applied);
+                self.prevent_losing_counter(at, candidate, kind, &unit, applied);
             }
             (ReplaceBy::Prevent | ReplaceBy::PreventUpTo(_), _) => {
                 if matches!(
@@ -3794,22 +3819,34 @@ impl Pass<'_> {
             .collect()
     }
 
-    /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now.
+    /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now: the one gain
+    /// for all it deals in the batch comes after the last of that damage (`damage::one_gain_a_source`).
     fn follow_lifelink(&mut self, at: usize, source: ObjectId, before: u32, now: u32) {
-        let Some(Slot {
-            item: Item::One(Event::LifeGained { player, amount }),
-            ..
-        }) = self.slots.get_mut(at + 1)
-        else {
-            return;
-        };
         let dealer = crate::damage::Dealer::live(self.state, source);
-        if *amount != before || !dealer.lifelink_for(*player) {
-            return;
+        let mut dealt = Some(source);
+        let mut gain = None;
+        for (place, slot) in self.slots.iter().enumerate().skip(at + 1) {
+            match &slot.item {
+                Item::One(Event::DamageDealt { source: next, .. }) => dealt = Some(*next),
+                Item::One(Event::LifeGained { player, amount })
+                    if dealt == Some(source)
+                        && *amount >= before
+                        && dealer.lifelink_for(*player) =>
+                {
+                    gain = Some(place);
+                    break;
+                }
+                Item::One(Event::DamagePrevented { .. }) => {}
+                // Only the gain that follows the damage of the source at once is its own.
+                _ => dealt = None,
+            }
         }
-        *amount = now;
-        if now == 0 {
-            self.slots.remove(at + 1);
+        let Some(place) = gain else { return };
+        if let Item::One(Event::LifeGained { amount, .. }) = &mut self.slots[place].item {
+            *amount = *amount - before + now;
+            if *amount == 0 {
+                self.slots.remove(place);
+            }
         }
     }
 
@@ -4287,6 +4324,17 @@ impl Pass<'_> {
         Ok(Applied::Done)
     }
 
+    /// Whether the batch takes the permanent `id` off the battlefield already: what one card sacrifices as it enters,
+    /// another that enters with it cannot sacrifice too (CR 702.82a).
+    fn leaves_already(&self, id: ObjectId) -> bool {
+        self.slots.iter().any(|slot| {
+            matches!(
+                &slot.item,
+                Item::One(Event::ZoneChanged { object, from: Zone::Battlefield, .. }) if *object == id
+            )
+        })
+    }
+
     /// Devours as the card enters (CR 702.82): `controller` picks any number of the permanents they control that the
     /// keyword names, each is sacrificed before the card enters, and it enters with the counters for each. Nobody is
     /// asked when there is nothing to sacrifice.
@@ -4314,6 +4362,7 @@ impl Pass<'_> {
                         .object(*id)
                         .is_some_and(|permanent| permanent.zone() == Zone::Battlefield)
                     && crate::characteristics::controller_of(self.state, *id) == Some(controller)
+                    && !self.leaves_already(*id)
             })
             .collect();
         let chosen: Vec<ObjectId> = if options.is_empty() {
@@ -5332,6 +5381,7 @@ mod r6503_resolves;
 
 mod finality;
 mod r401_riders;
+mod shield_counter;
 
 /// The event that keeps how many permanents `object` devoured as it entered, which its abilities read once it is on
 /// the battlefield; none when it devoured nothing.
@@ -5373,6 +5423,7 @@ mod w13a_moved;
 mod w5d_instead;
 
 mod after_prevention;
+mod drawn_names;
 mod mp1_named_tokens;
 mod r109_tokens_enter;
 mod r110_may_prevent;

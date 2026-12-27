@@ -874,6 +874,13 @@ pub enum Event {
         /// The answer.
         choice: Choice,
     },
+    /// The option the `ChoiceMade` right before it names by its place; a note for the log, never of a choice made in secret.
+    OptionTaken {
+        /// Who chose.
+        player: PlayerId,
+        /// What they chose.
+        option: crate::choose::ChoiceOption,
+    },
     /// One step of the resolution is done: the effect at the old position happened.
     StepDone {
         /// Where the next step runs.
@@ -2150,6 +2157,7 @@ impl Event {
             | Event::DelayedTriggerExpired { .. }
             | Event::ResolutionBegan { .. }
             | Event::ChoiceMade { .. }
+            | Event::OptionTaken { .. }
             | Event::StepDone { .. }
             | Event::R115Continued { .. }
             | Event::ResolutionEnded { .. }

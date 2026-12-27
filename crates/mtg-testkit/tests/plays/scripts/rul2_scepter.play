@@ -1,0 +1,38 @@
+=== Isochron Scepter 1: the Scepter gone the copy is still made and cast
+players 2
+bf 0 Wastes*4
+bf 1 Forest*2
+hand 0 Isochron Scepter; Lightning Bolt
+hand 1 Naturalize
+do
+cast Isochron Scepter
+settle
+y
+cards Lightning Bolt
+settle
+act Isochron Scepter
+pass
+cast Naturalize > Isochron Scepter
+resolve
+resolve
+y
+target p1
+settle
+life 1 17
+=== Isochron Scepter 2: a copy not cast is gone
+players 2
+bf 0 Wastes*4
+hand 0 Isochron Scepter; Lightning Bolt
+do
+cast Isochron Scepter
+settle
+y
+cards Lightning Bolt
+settle
+act Isochron Scepter
+settle
+n
+settle
+stack 0
+life 1 20
+zone exile Lightning Bolt

@@ -153,7 +153,7 @@ fn table_answer(
     }
 }
 
-/// The answer to a choice among options: the untap step's choice of a card type (`r112_untap_type`), the end step's
+/// The answer to a choice among options: another protector of a battle (`battle`), the untap step's choice of a card type (`r112_untap_type`), the end step's
 /// reassembly of a Contraption, else a question of the announcement or the resolution.
 fn option_or_untap(
     state: &GameState,
@@ -162,7 +162,9 @@ fn option_or_untap(
     choice: choose::OptionChoice,
     announcing: bool,
 ) -> Result<Outcome, EngineError> {
-    if !announcing && crate::r112_untap_type::r112_asks(state) {
+    if !announcing && crate::battle::asks(state, options) {
+        crate::battle::answer(state, choice).map(Outcome::Events)
+    } else if !announcing && crate::r112_untap_type::r112_asks(state) {
         crate::r112_untap_type::r112_answer(state, player, choice).map(Outcome::Events)
     } else if !announcing && crate::p170b_contraptions::asks_reassembly(state) {
         crate::p170b_contraptions::reassembly_answer(state, player, choice).map(Outcome::Events)

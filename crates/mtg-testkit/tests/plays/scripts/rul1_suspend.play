@@ -1,0 +1,284 @@
+=== Profane Tutor 2, 4, 5, 9, 16: exiled face up without a cast, a counter an upkeep, then cast as the last goes, the card found not shown
+players 2
+bf 0 Swamp*2; Young Pyromancer
+lib 0 Memnite; Forest*9
+hand 0 Profane Tutor
+do
+suspend Profane Tutor
+stack 0
+taps 0 2
+count 0 Elemental 0
+zone exile Profane Tutor
+on exile:Profane Tutor time 2
+until 2.Upkeep
+stack 0
+until 3.Upkeep
+stack 1
+settle
+on exile:Profane Tutor time 1
+until 5.Upkeep
+stack 1
+resolve
+stack 1
+resolve
+y
+count 0 Elemental 0
+stack 2
+settle
+cards Forest
+settle
+count 0 Elemental 1
+zone gy 0 Profane Tutor
+noevent Reveal
+=== Rift Bolt 6: the target is chosen at the cast, a creature that came later may be it
+players 2
+bf 0 Mountain
+hand 0 Rift Bolt
+hand 1 Memnite
+do
+suspend Rift Bolt
+until 2.Main1
+cast Memnite
+settle
+until 3.Upkeep
+settle
+y
+target Memnite
+settle
+count 1 Memnite 0
+=== Shivan Sand-Mage 7: a card without time counters is no suspended card
+players 2
+bf 0 Mountain*9; Island; Tormod's Crypt
+gy 0 Durkwood Baloth
+hand 0 Shivan Sand-Mage
+do
+act Tormod's Crypt > p0
+settle
+cast Shivan Sand-Mage
+settle
+mode 0
+refuse target exile:Durkwood Baloth
+=== Shivan Sand-Mage 7: a card in exile with suspend and counters is one
+players 2
+bf 0 Mountain*9; Forest
+hand 0 Shivan Sand-Mage; Durkwood Baloth
+do
+suspend Durkwood Baloth
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Durkwood Baloth
+settle
+on exile:Durkwood Baloth time 3
+=== Profane Tutor 8: the removal of a counter countered waits for the next upkeep
+players 2
+bf 0 Swamp*2
+bf 1 Island
+hand 0 Profane Tutor
+hand 1 Stifle
+do
+suspend Profane Tutor
+until 3.Upkeep
+pass
+cast Stifle > stack:ability of Profane Tutor
+settle
+on exile:Profane Tutor time 2
+until 5.Upkeep
+settle
+on exile:Profane Tutor time 1
+=== Profane Tutor 9: the last two counters gone at once by Shivan Sand-Mage let me cast it
+players 2
+bf 0 Mountain*4; Swamp*2
+lib 0 Memnite; Forest*9
+hand 0 Shivan Sand-Mage; Profane Tutor
+do
+suspend Profane Tutor
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Profane Tutor
+settle
+y
+settle
+cards Memnite
+settle
+zone hand 0 Memnite
+=== Profane Tutor 10: the cast countered, the card stays in exile without counters
+players 2
+bf 0 Mountain*4; Swamp*2
+bf 1 Island
+hand 0 Shivan Sand-Mage; Profane Tutor
+hand 1 Stifle
+do
+suspend Profane Tutor
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Profane Tutor
+resolve
+pass
+cast Stifle > stack:ability of Profane Tutor
+settle
+zone exile Profane Tutor
+on exile:Profane Tutor time 0
+until 3.Main1
+zone exile Profane Tutor
+=== Profane Tutor 11: not cast it stays in exile for good
+players 2
+bf 0 Mountain*4; Swamp*2
+hand 0 Shivan Sand-Mage; Profane Tutor
+do
+suspend Profane Tutor
+cast Shivan Sand-Mage
+settle
+mode 0
+target exile:Profane Tutor
+settle
+n
+settle
+until 3.Main1
+zone exile Profane Tutor
+cannot exile:Profane Tutor
+=== Jhoira 12: a spell that suspend casts has its additional cost paid
+players 2
+bf 0 Jhoira of the Ghitu; Island*2
+lib 0 Forest*9
+hand 0 Cathartic Reunion; Memnite; Ornithopter
+do
+act Jhoira of the Ghitu
+cards Cathartic Reunion
+settle
+on exile:Cathartic Reunion time 4
+until 9.Upkeep
+settle
+y
+cards Memnite; Ornithopter
+settle
+zone gy 0 Cathartic Reunion; Memnite; Ornithopter
+=== Jhoira 12: a spell with overload is cast by suspend without it
+players 2
+bf 0 Jhoira of the Ghitu; Island*10
+bf 1 Memnite; Ornithopter
+hand 0 Cyclonic Rift
+do
+act Jhoira of the Ghitu
+settle
+until 9.Upkeep
+settle
+y
+target Memnite
+settle
+count 1 Ornithopter 1
+count 1 Memnite 0
+=== Jhoira 13: X is 0 for a spell cast by suspend
+players 2
+bf 0 Jhoira of the Ghitu; Mountain*9
+hand 0 Blaze
+do
+act Jhoira of the Ghitu
+settle
+until 9.Upkeep
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Blaze
+taps 0 0
+=== Rift Bolt 14: the mana value of the spell is that of its cost
+players 2
+bf 0 Mountain; Forest*3
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+until 3.Upkeep
+settle
+y
+target p1
+mv stack:Rift Bolt 3
+=== Profane Tutor 14: a spell without a mana cost has mana value 0
+players 2
+bf 0 Swamp*2; Omniscience
+hand 0 Profane Tutor
+do
+cast Profane Tutor
+mv stack:Profane Tutor 0
+=== Profane Tutor 15: without a cost to pay it can't be cast from the hand
+players 2
+bf 0 Swamp*8
+hand 0 Profane Tutor
+do
+refuse cast Profane Tutor
+suspend Profane Tutor
+=== Profane Tutor 15: As Foretold casts it, for {0} instead of the cost it has not
+players 2
+bf 0 As Foretold
+hand 0 Profane Tutor
+do
+cast Profane Tutor
+stack 1
+=== Personal Tutor 16: a tutor that says so shows its card
+players 2
+bf 0 Island
+hand 0 Personal Tutor
+lib 0 Forest*5; Divination
+do
+cast Personal Tutor
+settle
+cards Divination
+settle
+event Reveal
+=== Suspend 2: a sorcery is suspended only when a sorcery could be cast
+players 2
+bf 0 Mountain; Island
+hand 0 Rift Bolt; Opt
+lib 0 Forest*5
+do
+cast Opt
+refuse suspend Rift Bolt
+settle
+scry -
+settle
+suspend Rift Bolt
+=== Suspend 2: with Leyline of Anticipation it is suspended in another's turn
+players 2
+bf 0 Mountain; Leyline of Anticipation
+hand 0 Rift Bolt
+do
+until 2.Upkeep
+pass
+suspend Rift Bolt
+=== Suspend 2: Meddling Mage keeps the named card from being suspended
+players 2
+bf 0 Plains; Island
+bf 1 Mountain; Forest
+hand 0 Meddling Mage
+hand 1 Rift Bolt; Durkwood Baloth
+do
+cast Meddling Mage
+settle
+name Rift Bolt
+until 2.Main1
+refuse suspend Rift Bolt
+suspend Durkwood Baloth
+=== Suspend 2: a creature card of which the kind can't be cast is not suspended
+players 2
+bf 0 Forest; Steel Golem
+hand 0 Durkwood Baloth
+do
+refuse suspend Durkwood Baloth
+=== Suspend: the creature exiled comes back with haste two upkeeps later
+players 2
+bf 0 Island
+bf 1 Grizzly Bears
+hand 0 Suspend
+do
+cast Suspend > Grizzly Bears
+settle
+on exile:Grizzly Bears time 2
+until 4.Upkeep
+settle
+y
+settle
+count 1 Grizzly Bears 1
+is Grizzly Bears Haste

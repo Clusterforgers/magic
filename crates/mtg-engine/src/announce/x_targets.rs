@@ -40,7 +40,16 @@ impl Pending {
         let least = options.min.max(1);
         let same = options.except.is_empty()
             && (least == most || asked(least).is_some_and(|fewer| fewer.legal == whole.legal));
-        (plain && same).then_some(TargetOptions {
+        // One target whatever X is ("X damage to any target") looks like X targets while X is 1 at most.
+        let counted = || {
+            let mut trial = self.clone();
+            trial.accept(Answered::Number(0)).is_err()
+                || !matches!(
+                    announce(state, &mut trial),
+                    Next::Ask(decision) if matches!(&decision.kind, DecisionKind::ChooseTargets(targets) if targets.max > 0)
+                )
+        };
+        (plain && same && (most > 1 || counted())).then_some(TargetOptions {
             min: options.min,
             ..whole
         })

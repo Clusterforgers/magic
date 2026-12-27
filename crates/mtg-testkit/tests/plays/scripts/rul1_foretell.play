@@ -1,0 +1,67 @@
+=== Saw It Coming 1: foretold in answer to a spell in my turn, without the stack
+players 2
+bf 0 Island*3
+bf 1 Mountain
+hand 0 Saw It Coming; Opt
+do
+cast Opt
+foretell Saw It Coming
+stack 1
+taps 0 3
+size exile 1
+=== Saw It Coming 1, 2: not in another's turn, cast there from exile
+players 2
+bf 0 Island*4
+bf 1 Mountain
+hand 0 Saw It Coming
+hand 1 Lava Spike
+do
+foretell Saw It Coming
+cannot exile:Saw It Coming
+until 2.Main1
+cast Lava Spike > p0
+pass
+cast exile:Saw It Coming > stack:Lava Spike
+taps 0 4
+settle
+life 0 20
+=== Saw It Coming 1: another's turn is no time to foretell
+players 2
+bf 0 Island*4
+hand 0 Saw It Coming
+do
+until 2.Upkeep
+pass
+refuse foretell Saw It Coming
+=== Augury Raven 2: a creature foretold is cast in my next turn, not in another's
+players 2
+bf 0 Island*4
+hand 0 Augury Raven
+lib 0 Forest*9
+do
+foretell Augury Raven
+until 2.Main1
+pass
+refuse cast exile:Augury Raven
+until 3.Main1
+cast exile:Augury Raven
+taps 0 2
+settle
+count 0 Augury Raven 1
+
+=== Saw It Coming 3: cast for the foretell cost no other alternative cost is open
+players 2
+bf 0 Plains; Island*2; Swamp; Mountain; Forest; Fist of Suns
+bf 1 Island*3
+hand 0 Saw It Coming
+hand 1 Divination
+lib 1 Forest*9
+do
+foretell Saw It Coming
+until 2.Main1
+cast Divination
+pass
+cast exile:Saw It Coming > stack:Divination
+taps 0 4
+settle
+zone gy 1 Divination

@@ -1,0 +1,98 @@
+=== Galadhrim Brigade 1, 3: paid twice it brings two tokens, no spells cast
+players 2
+bf 0 Forest*7; Beast Whisperer
+lib 0 Plains*5
+hand 0 Galadhrim Brigade
+do
+cast Galadhrim Brigade
+num 2
+settle
+count 0 Galadhrim Brigade 3
+pt Galadhrim Brigade 4/4
+size hand 0 1
+=== Galadhrim Brigade 2: countered it brings none
+players 2
+bf 0 Forest*5
+bf 1 Island*2
+hand 0 Galadhrim Brigade
+hand 1 Counterspell
+do
+cast Galadhrim Brigade
+num 1
+pass
+cast Counterspell > stack:Galadhrim Brigade
+settle
+count 0 Galadhrim Brigade 0
+=== The Weatherseed Treaty 3: started at the second chapter the first does not trigger
+players 2
+bf 0 Forest*3
+lib 0 Plains*5
+hand 0 The Weatherseed Treaty
+do
+cast The Weatherseed Treaty
+resolve
+opt 1
+stack 1
+on The Weatherseed Treaty lore 2
+settle
+count 0 Saproling 1
+count 0 Plains 0
+=== Unbound Flourishing 14: two of them, X four times as large
+players 2
+bf 0 Unbound Flourishing; Unbound Flourishing; Forest*4
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 2
+settle
+pt Hangarback Walker 8/8
+=== Unbound Flourishing 14: two of them, a spell with X copied twice
+players 2
+bf 0 Unbound Flourishing; Unbound Flourishing; Mountain*3
+hand 0 Blaze
+do
+cast Blaze
+num 2
+target p1
+settle
+n
+settle
+n
+settle
+life 1 14
+=== Smokestack 1: with fewer permanents than counters all are sacrificed
+players 2
+bf 0 Smokestack !ksoot=3
+bf 1 Forest; Grizzly Bears
+lib 1 Forest*5
+do
+until 2.Upkeep
+settle
+size gy 1 2
+until 2.Main1
+=== Endless Foot Assault 6: gone before its squad ability resolves the copies still come
+players 2
+bf 0 Plains*5
+bf 1 Vedalken Orrery; Forest*2
+hand 0 Endless Foot Assault
+hand 1 Naturalize
+do
+cast Endless Foot Assault
+num 1
+resolve
+stack 1
+pass
+cast Naturalize > Endless Foot Assault
+settle
+zone gy 0 Endless Foot Assault
+count 0 Endless Foot Assault 1
+=== Ultramarines Honour Guard 3: two times squad make two tokens that help each other
+players 2
+bf 0 Plains*8
+hand 0 Ultramarines Honour Guard
+do
+cast Ultramarines Honour Guard
+num 2
+settle
+count 0 Ultramarines Honour Guard 3
+pt Ultramarines Honour Guard 4/4

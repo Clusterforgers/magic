@@ -1,0 +1,130 @@
+=== Sink into Stupor 1: a spell that can't be countered goes back to the hand
+players 2
+bf 0 Island*3
+bf 1 Plains*2; Island*2; Memnite
+hand 0 Sink into Stupor // Soporific Springs
+hand 1 Supreme Verdict
+do
+until 2.Main1
+cast Supreme Verdict
+pass
+cast Sink into Stupor > stack:Supreme Verdict
+settle
+zone hand 1 Supreme Verdict; Forest
+count 1 Memnite 1
+=== Sink into Stupor 2: a copy of a spell returned to the hand is gone
+players 2
+bf 0 Island*3
+bf 1 Mountain; Island*2
+hand 0 Sink into Stupor // Soporific Springs
+hand 1 Lightning Bolt; Twincast
+do
+until 2.Main1
+cast Lightning Bolt > p0
+cast Twincast > stack:Lightning Bolt
+resolve
+n
+pass
+cast Sink into Stupor > stack:Lightning Bolt~2
+resolve
+size hand 1 1
+stack 1
+settle
+life 0 17
+=== Sink into Stupor 3: where no creature spell may be cast the land side is still played
+players 2
+bf 0 Island*3; Steel Golem; Grizzly Bears
+hand 0 Glasspool Mimic // Glasspool Shore
+do
+refuse cast Glasspool Mimic
+land Glasspool Shore
+settle
+count 0 Glasspool Shore 1
+=== Sink into Stupor 5: lands may be played from the graveyard, the spell side not cast
+players 2
+bf 0 Island*3; Crucible of Worlds
+bf 1 Memnite
+gy 0 Sink into Stupor // Soporific Springs
+do
+refuse cast gy:Sink into Stupor
+land Soporific Springs
+y
+settle
+count 0 Soporific Springs 1
+life 0 17
+untapped Soporific Springs
+=== Sink into Stupor 6: put by an effect it counts as its front face, no land
+players 2
+bf 0 Island; Forest
+lib 0 Memnite*3
+hand 0 Growth Spiral; Sink into Stupor // Soporific Springs
+do
+cast Growth Spiral
+settle
+size hand 0 2
+count 0 Soporific Springs 0
+=== Glasspool Mimic 6: put onto the battlefield it enters with the front face up
+players 2
+bf 0 Swamp; Hill Giant
+gy 0 Glasspool Mimic // Glasspool Shore
+hand 0 Reanimate
+do
+cast Reanimate > gy:Glasspool Mimic
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 2
+=== Selfless Glyphweaver 8: a modal card is not transformed
+players 2
+bf 0 Forest*2; Selfless Glyphweaver // Deadly Vanity; Thraben Inspector
+hand 0 Moonmist
+do
+cast Moonmist
+settle
+count 0 Selfless Glyphweaver 1
+
+=== Sink into Stupor 2: Unsubstantiate and a copy of a spell
+players 2
+bf 0 Island*3
+bf 1 Mountain*4; Island*4
+hand 0 Unsubstantiate
+hand 1 Shock; Twincast
+do
+until 2.Main1
+cast Shock > p0
+cast Twincast > stack:Shock
+resolve
+n
+pass
+cast Unsubstantiate > stack:Shock~2
+resolve
+stack 1
+size hand 1 1
+settle
+life 0 18
+
+=== Malakir Rebirth 5: the land side is played from the top of the library
+players 2
+bf 0 Courser of Kruphix
+lib 0 Malakir Rebirth // Malakir Mire; Forest
+do
+refuse cast lib:Malakir Rebirth
+land Malakir Mire
+settle
+count 0 Malakir Mire 1
+tapped Malakir Mire
+life 0 21
+
+=== Malakir Rebirth 5: the land side uses up a permission that works once a turn
+players 2
+bf 0 Serra Paragon
+gy 0 Malakir Rebirth // Malakir Mire; Memnite
+do
+land Malakir Mire
+settle
+count 0 Malakir Mire 1
+cannot gy:Memnite
+until 3.Main1
+cast gy:Memnite
+settle
+count 0 Memnite 1

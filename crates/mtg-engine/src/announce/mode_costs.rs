@@ -316,3 +316,70 @@ fn the_cast_names_the_modes_paid_for(
         .unwrap_or_default();
     assert_eq!(said, expected);
 }
+
+// Cast without paying its mana cost, a spell with Spree still asks for its modes and their costs (CR 702.172a): the lands
+// that pay for them need not pay the printed cost too.
+#[rstest]
+#[case::one_mode(1, vec![0], 1)]
+#[case::two_modes(3, vec![0, 1], 3)]
+#[case::nothing_to_pay_with(0, vec![], 0)]
+fn a_spree_spell_cast_for_free_still_pays_for_its_modes(
+    #[case] forests: usize,
+    #[case] chosen: Vec<usize>,
+    #[case] tapped: usize,
+) {
+    let spell = Spell {
+        costs: vec![mana("{1}"), mana("{2}"), mana("{1}")],
+        extra: None,
+        min: 1,
+        max: None,
+    };
+    let dear = CardDefinition {
+        mana_cost: Some(ManaCost::parse("{9}").unwrap()),
+        ..(*spell.card()).clone()
+    };
+    let free = CardDefinition::new("Free Spells")
+        .with_type(CardType::Enchantment)
+        .with_rules(
+            serde_json::from_str(r#"{"Rule":{"rule":{"MayCast":{"from":"Hand","free":true}}}}"#)
+                .unwrap(),
+        );
+    let mut board: Vec<Arc<CardDefinition>> = (0..forests)
+        .map(|_| Arc::new(CardDefinition::basic_land(Some(Color::Green))))
+        .collect();
+    board.push(Arc::new(free));
+    let mut engine = Engine::new(setup(
+        vec![vec![Arc::new(dear)], vec![]],
+        vec![board, vec![]],
+    ))
+    .unwrap();
+    let card = engine.state().zone(Zone::Hand(SEAT))[0];
+    assert_eq!(castable(&engine, card), !chosen.is_empty());
+    if chosen.is_empty() {
+        return;
+    }
+    cast(&mut engine, card).expect("modes to choose");
+    engine
+        .apply(Answer::ChooseMode(ModeChoice::Modes(chosen)))
+        .unwrap();
+    // The way is chosen after the modes: for its mana cost, which the lands do not pay, or for free.
+    if let Some(DecisionKind::ChooseOption(options)) = engine.decision().map(|d| d.kind.clone()) {
+        let free = options.options.len() - 1;
+        engine
+            .apply(Answer::ChooseOption(crate::choose::OptionChoice(free)))
+            .unwrap();
+    }
+    engine.apply(Answer::PayMana(PayChoice::Auto)).unwrap();
+    let state = engine.state();
+    let used = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter(|id| {
+            state
+                .object(**id)
+                .and_then(|o| o.permanent())
+                .is_some_and(crate::object::PermanentState::tapped)
+        })
+        .count();
+    assert_eq!(used, tapped);
+}

@@ -1,12 +1,15 @@
 //! Times the wordings of every ability of the corpus and the drafts and fingerprints them, so a change to the writers
 //! shows what it costs and whether any set of wordings changed.
 //!
-//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG] [--table | --asked]`
+//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG] [--table | --asked | --words]`
 //!
 //! `--table` times the words the table shows (`rules_words`) instead of every wording, `--asked` the clauses its questions
 //! mark in them (`asked_clause` for every effect of its first and second level).
 //!
-//! Each line of `OUT.tsv`: card, face and ability; milliseconds; wordings; distinct wordings; the hash of the sorted
+//! `--words` writes the words the table shows themselves after the milliseconds, for a comparison of two versions of
+//! the writer.
+//!
+//! Each line of `OUT.tsv` otherwise: card, face and ability; milliseconds; wordings; distinct wordings; the hash of the sorted
 //! distinct wordings; the hash of the distinct wordings in the order written; the work it took (abilities written anew
 //! and their wordings). An ability over the limit, or whose
 //! process dies, has `over` or `died` for its wordings.
@@ -70,7 +73,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 /// The flag that says what is timed, every wording without one.
 fn mode(args: &[String]) -> Option<&'static str> {
-    ["--table", "--asked"]
+    ["--table", "--asked", "--words"]
         .into_iter()
         .find(|flag| args.iter().any(|arg| arg == flag))
 }
@@ -213,6 +216,12 @@ fn work(table: Option<&'static str>) {
             continue;
         };
         let start = Instant::now();
+        if table == Some("--words") {
+            let words = rules_words(&ability).unwrap_or_else(|| "-".to_owned());
+            let ms = start.elapsed().as_secs_f64() * 1e3;
+            println!("{ms:.2}\t{}", words.replace('\n', " / "));
+            continue;
+        }
         let (texts, work) = match table {
             Some("--table") => (rules_words(&ability).into_iter().collect(), 0),
             Some(_) => (clauses(&ability), 0),

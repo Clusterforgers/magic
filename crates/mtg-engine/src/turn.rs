@@ -251,6 +251,15 @@ impl Hash for TurnState {
 }
 
 impl TurnState {
+    /// The players who left the game and whose turn would have begun as this turn began (CR 800.4m).
+    pub(crate) fn departed_now(&self) -> Vec<PlayerId> {
+        self.passed
+            .iter()
+            .filter(|(_, turn)| *turn == self.number)
+            .map(|(player, _)| *player)
+            .collect()
+    }
+
     /// The turn state before the first turn, with `first` as the active player.
     pub(crate) const fn pregame(first: PlayerId) -> TurnState {
         TurnState {

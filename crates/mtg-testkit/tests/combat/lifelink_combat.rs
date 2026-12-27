@@ -120,7 +120,8 @@ fn lifelink_gains_the_combat_damage_dealt(
             CounterKind::Loyalty,
             5,
         )),
-        Victim::Battle => theirs.push(protected_by(
+        // An opponent of its controller protects a Siege (CR 310.11).
+        Victim::Battle => mine.push(protected_by(
             with_counters(ready(card(SIEGE).unwrap()), CounterKind::defense(), 5),
             1,
         )),

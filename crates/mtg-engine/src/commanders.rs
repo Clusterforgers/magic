@@ -295,14 +295,18 @@ pub(crate) fn r9034f_has_commander(state: &GameState, player: PlayerId) -> bool 
 
 /// The most combat damage any one commander has dealt to `player`.
 pub(crate) fn damage_dealt_to(state: &GameState, player: PlayerId) -> u32 {
+    deadliest(state, player).map_or(0, |(_, amount)| amount)
+}
+
+/// The commander that has dealt `player` the most combat damage, with how much.
+pub(crate) fn deadliest(state: &GameState, player: PlayerId) -> Option<(ObjectId, u32)> {
     state
         .commanders
         .damage
         .iter()
         .filter(|((_, hit), _)| *hit == player)
-        .map(|(_, amount)| *amount)
-        .max()
-        .unwrap_or(0)
+        .map(|((commander, _), amount)| (*commander, *amount))
+        .max_by_key(|(_, amount)| *amount)
 }
 
 /// The generic mana the spell `spell` costs more because it is a commander cast from the command zone.

@@ -606,6 +606,25 @@ fn parted(options: &CardsOptions, asked: &Asked<'_>) -> Option<String> {
         return None;
     };
     let lands = |name: &str| rest.iter().find_map(|effect| moved_to(effect, name));
+    let hides = |name: &str| {
+        rest.iter().any(|effect| {
+            matches!(effect, Effect::ExileHidden { what: Ref::Bound(what), .. } if what == name)
+        })
+    };
+    // Hideaway: what is chosen lies face down in exile.
+    if hides(bind) {
+        let head = match (options.min, options.max) {
+            (1, 1) => "Choose a card".to_owned(),
+            (0, max) => format!("Choose up to {max} cards"),
+            (_, max) => format!("Choose {max} cards"),
+        };
+        return Some(
+            match lands(others).and_then(|left| place(left, asked.own)) {
+                Some(left) => format!("{head} to exile face down; the rest go {left}."),
+                None => format!("{head} to exile face down."),
+            },
+        );
+    }
     match (lands(bind), lands(others)) {
         (Some(chosen), Some(left)) => {
             let text = options.text.trim_end_matches('.');
@@ -1114,6 +1133,16 @@ mod tests {
         (2, 2, 5),
         r#"[{"Move":{"what":{"Bound":"a"},"to":"Hand"}},{"Move":{"what":{"Bound":"b"},"to":{"Library":{"place":"Bottom"}}}}]"#,
         Some("Choose 2 cards to put into your hand; the rest go on the bottom of the library.")
+    )]
+    #[case::one_hidden_in_exile(
+        (1, 1, 4),
+        r#"[{"ExileHidden":{"what":{"Bound":"a"}}},{"Move":{"what":{"Bound":"b"},"to":{"Library":{"place":"Bottom"}}}}]"#,
+        Some("Choose a card to exile face down; the rest go on the bottom of the library.")
+    )]
+    #[case::two_hidden_in_exile(
+        (2, 2, 4),
+        r#"[{"ExileHidden":{"what":{"Bound":"a"}}}]"#,
+        Some("Choose 2 cards to exile face down.")
     )]
     #[case::one_part_stays((1, 1, 2), r#"[{"Move":{"what":{"Bound":"a"},"to":"Hand"}}]"#, None)]
     #[case::nothing_moves((1, 1, 2), r#"[{"GainLife":{"who":"You","amount":1}}]"#, None)]

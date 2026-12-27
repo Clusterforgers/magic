@@ -32,10 +32,22 @@ impl Engine {
             self.watch.clear();
             return Ok(());
         }
+        let how = taken.how;
         self.watch.take(taken);
         let Some(decision) = self.decision.as_ref() else {
             return Ok(());
         };
+        if matches!(decision.kind, DecisionKind::Priority(_)) {
+            self.watch.uncircled();
+        } else if self.held.is_none()
+            && self.state.stage() == Stage::Turns
+            && let Some(cards) = self.watch.circles(&self.state, how, events)
+        {
+            // The trigger whose target is asked for goes with the game.
+            self.pending = None;
+            events.extend(self.draw_by_loop(&cards)?);
+            return Ok(());
+        }
         if !matches!(decision.kind, DecisionKind::Priority(_))
             || self.pending.is_some()
             || self.held.is_some()

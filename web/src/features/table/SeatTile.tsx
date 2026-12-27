@@ -7,7 +7,8 @@ import type { PlayerId } from '@/protocol/generated'
 import { LifeFx } from './fx/LifeFx'
 import { LiveManaPool } from './LiveManaPool'
 import { SeatMana } from './SeatMana'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useVoicedNamer } from './names'
+import { speak } from './speech'
 import { CrownMarks } from './CrownMarks'
 import { DamageChips, TaxChips, nearLethal, useCommanderChips } from './CommanderChips'
 import { useEnchantChips } from './enchantChips'
@@ -40,6 +41,7 @@ import { PlayerCounterChips } from './PlayerCounterChips'
 import { playerCounterChips, poisonFacts } from './playerCounters'
 import { RevealedFigure } from './RevealedChip'
 import { revealedLabel, revealedOf } from './revealed'
+import { useNewCount } from './useLinks'
 import { exileOf, holdsPriority, isActiveSeat, playerOf } from './selectors'
 import { BlessingWord, PlayerEffectChips } from './PlayerEffectChips'
 import { seatEffects } from './playerEffects'
@@ -104,6 +106,7 @@ export const SeatTile = memo(function SeatTile({
 }: SeatTileProps) {
   const coach = useSeatAnchor(seat, 'pod')
   const namer = useSeatNamer()
+  const voicedName = useVoicedNamer()
   const name = namer(seat)
   const button = useRef<HTMLButtonElement>(null)
   useKeepInView(button, focused)
@@ -126,6 +129,8 @@ export const SeatTile = memo(function SeatTile({
   const effects = usePlay(
     useStable((state) => (player === undefined ? [] : seatEffects(player, state.objectsById, name, namer))),
   )
+  // The board a press opens has permanents the viewer has not seen in a turn of their own.
+  const came = useNewCount(seat)
   const poison = usePlay(useStable((state) => poisonFacts(state.view, seat)))
   // The tile is one button, so its name carries the mark's words too.
   const replay = useIsReplay()
@@ -177,6 +182,7 @@ export const SeatTile = memo(function SeatTile({
           priority: flags.priority,
           eliminated,
           away,
+          came: focused ? 0 : came,
           focused,
           commander: [...chips.tax, ...chips.damage].map((chip) => chip.words),
           enchanted: enchants.map((chip) => chip.words),
@@ -277,13 +283,20 @@ export const SeatTile = memo(function SeatTile({
           ) : (
             <>
               {player.lost === null ? (
-                <DamageChips chips={threats} density="tile" terse={manyDeaths} />
+                <DamageChips chips={threats} density="tile" terse={manyDeaths || (came > 0 && !focused)} />
               ) : (
-                <span className="text-destructive">{describeLoss(player.lost)}</span>
+                <span className="text-destructive">
+                  {speak(describeLoss(player.lost, player.fall, { seat, name: voicedName }))}
+                </span>
               )}
               {/* What may end its game, then what the seat holds back: its hand, its other poison, what binds it, what it could pay. */}
               {poison?.level === 'danger' ? harmful : null}
               {low ? zone('library') : null}
+              {came === 0 || focused ? null : (
+                <span data-slot="tile-news" className="font-semibold text-foreground">
+                  {came} new
+                </span>
+              )}
               {zonesBeside && chipped.hand ? null : zone('hand')}
               {poison?.level === 'danger' ? null : harmful}
               <PlayerEffectChips

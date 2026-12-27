@@ -1,0 +1,41 @@
+=== Knacksaw Clique 1: untapped it cannot pay the untap symbol
+players 2
+bf 0 Knacksaw Clique; Island*4
+lib 1 Forest*5
+do
+refuse act Knacksaw Clique
+=== Knacksaw Clique 1: tapped it can
+players 2
+bf 0 Knacksaw Clique !t; Island*4
+lib 1 Forest*5
+do
+act Knacksaw Clique > p1
+settle
+untapped Knacksaw Clique
+land exile:Forest
+count 0 Forest 1
+=== Knacksaw Clique 2: one that came this turn cannot
+players 2
+bf 0 Knacksaw Clique !t !s; Island*4
+lib 1 Forest*5
+do
+refuse act Knacksaw Clique
+=== Pili-Pala 4: untapped for mana, Mana Reflection gives nothing more
+players 2
+bf 0 Pili-Pala !t; Mana Reflection; Wastes
+do
+mana Wastes for C
+pool 0 CC
+act Pili-Pala
+opt Green
+pool 0 G
+untapped Pili-Pala
+=== Umbral Mantle 1: an untapped creature cannot use it, a tapped one can
+players 2
+bf 0 Umbral Mantle !a0.1; Grizzly Bears !t; Wastes*6
+do
+act Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+untapped Grizzly Bears
+refuse act Grizzly Bears

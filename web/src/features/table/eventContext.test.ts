@@ -67,17 +67,17 @@ describe('activating and triggering at targets', () => {
 
   it('names the targets in the activation line from the ability that goes on the stack next', () => {
     expect(lines([activated, { ManaSpent: { player: 0, mana: ['Black'] } }, put([[on(1)]])])).toEqual([
-      'Ana activates an ability of Gravedigger targeting Grizzly Bears',
+      'Ana activates Gravedigger targeting Grizzly Bears',
       'Ana spends {B}',
-      'An ability of Gravedigger goes on the stack',
+      "Gravedigger's ability goes on the stack",
     ])
   })
 
   it('keeps the activation line as it was when the ability has no target or the log ends first', () => {
-    expect(lines([activated, put([])])[0]).toBe('Ana activates an ability of Gravedigger')
-    expect(lines([activated])[0]).toBe('Ana activates an ability of Gravedigger')
+    expect(lines([activated, put([])])[0]).toBe('Ana activates Gravedigger')
+    expect(lines([activated])[0]).toBe('Ana activates Gravedigger')
     expect(lines([activated, { PriorityGranted: { player: 0 } }, put([[on(1)]])])[0]).toBe(
-      'Ana activates an ability of Gravedigger',
+      'Ana activates Gravedigger',
     )
   })
 
@@ -85,7 +85,7 @@ describe('activating and triggering at targets', () => {
     const [triggered] = view([put([[on(2)]], { cause: { subjects: [], snapshots: [] } })])
     const line = describeEvent(triggered as EventView, names)
     expect(line).toEqual({
-      text: 'An ability of Gravedigger goes on the stack targeting Hill Giant',
+      text: "Gravedigger's ability goes on the stack targeting Hill Giant",
       minor: false,
     })
   })
@@ -106,7 +106,7 @@ describe('what a resolving spell does', () => {
         { ResolutionEnded: { object: 5, outcome: 'Resolved' } },
       ]),
     ).toEqual([
-      'Counterspell begins to resolve',
+      'Counterspell resolves',
       'Counterspell counters Lightning Bolt',
       'Counterspell finishes resolving',
     ])
@@ -137,7 +137,7 @@ describe('what a resolving spell does', () => {
   it('says who returned a permanent to a hand, and keeps the plain line for a move nothing caused', () => {
     const bounce: Event = { ZoneChanged: { object: 2, from: 'Battlefield', to: { Hand: 1 }, cause: 'Moved' } }
     expect(lines(resolving(bounce))[1]).toBe("Swords to Plowshares returns Hill Giant to Bo's hand")
-    expect(lines([bounce])).toEqual(["Hill Giant moves to Bo's hand"])
+    expect(lines([bounce])).toEqual(["Hill Giant goes to Bo's hand"])
     const discard: Event = {
       ZoneChanged: { object: 2, from: { Hand: 1 }, to: { Graveyard: 1 }, cause: 'Discarded' },
     }

@@ -22,7 +22,7 @@ pub(crate) fn r111_plottable_top(state: &GameState, player: PlayerId) -> Option<
 /// Whether `player` may plot the card `id` from their library: it is the top card and a rule of a permanent they control
 /// picks it.
 pub(crate) fn r111_may_plot_from_top(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
-    let Some(card) = state.object(id) else {
+    let Some(card) = state.object(id).filter(|_| state.rules_possible) else {
         return false;
     };
     if card.zone() != Zone::Library(player)

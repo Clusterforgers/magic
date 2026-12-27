@@ -1,0 +1,65 @@
+=== Nelly Borca, Impulsive Accuser 1, 2, 6: a suspected creature may be the target, the others stay suspected
+players 2
+bf 0 Nelly Borca, Impulsive Accuser
+bf 1 Hill Giant; Repeat Offender; Swamp*3
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+act Repeat Offender
+settle
+is Repeat Offender Menace
+until 3.Att
+attack Nelly Borca, Impulsive Accuser>1
+target Hill Giant
+settle
+is Hill Giant Menace
+is Repeat Offender Menace
+until 3.Blk
+until 4.Main1
+until 5.Att
+attack Nelly Borca, Impulsive Accuser>1
+target Hill Giant
+settle
+is Hill Giant Menace
+=== Repeat Offender 3: without its abilities it stays suspected
+players 2
+bf 0 Repeat Offender; Swamp*9; Island*2
+lib 0 Forest*5
+hand 0 Dress Down
+do
+act Repeat Offender
+settle
+is Repeat Offender Menace
+cast Dress Down
+settle
+isnt Repeat Offender Menace
+until 2.Main1
+is Repeat Offender Menace
+pass
+act Repeat Offender
+settle
+pt Repeat Offender 3/2
+=== Repeat Offender 4: a copy is not suspected
+players 2
+bf 0 Repeat Offender; Swamp*3; Island*4
+hand 0 Clone
+do
+act Repeat Offender
+settle
+cast Clone
+settle
+cards Repeat Offender
+settle
+isnt Repeat Offender~2 Menace
+is Repeat Offender~1 Menace
+=== Sharding Sphinx 1: a blue artifact is blue in the hand
+players 2
+bf 0 Forest*2
+hand 0 Grizzly Bears
+hand 1 Force of Will; Sharding Sphinx
+do
+cast Grizzly Bears
+pass
+cast Force of Will > stack:Grizzly Bears
+zone exile Sharding Sphinx

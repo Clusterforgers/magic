@@ -1,0 +1,183 @@
+=== Steel Seraph 1: the creature is chosen on the stack, the ability as it resolves
+players 2
+bf 0 Steel Seraph; Hill Giant
+do
+until Begin
+target Hill Giant
+resolve
+opt lifelink
+opt lifelink
+settle
+is Hill Giant Lifelink
+isnt Hill Giant Flying
+
+=== Steel Seraph 2: in a graveyard it is a colorless card of mana value 6
+players 2
+bf 0 Plains*2
+gy 0 Steel Seraph; Memnite
+hand 0 Recommission
+do
+cast Recommission
+refuse target gy:Steel Seraph
+mv gy:Steel Seraph 6
+isnt gy:Steel Seraph White
+
+=== Steel Seraph 3: a prototype on the stack and the battlefield, itself again in the graveyard
+players 2
+bf 0 Plains*3; Swamp*3
+hand 0 Steel Seraph; Murder
+do
+cast Steel Seraph
+opt Prototype
+mv stack:Steel Seraph 3
+is stack:Steel Seraph White
+settle
+pt Steel Seraph 3/3
+mv Steel Seraph 3
+cast Murder > Steel Seraph
+settle
+mv gy:Steel Seraph 6
+isnt gy:Steel Seraph White
+
+=== Steel Seraph 5: it is cast as a prototype from the library as well
+players 2
+bf 0 Plains*3; Mystic Forge
+lib 0 Steel Seraph; Forest
+do
+cast lib:Steel Seraph
+settle
+pt Steel Seraph 3/3
+
+=== Blitz Automaton 5: it is cast as a prototype from the library as well
+players 2
+bf 0 Mountain*3; Mystic Forge
+lib 0 Blitz Automaton; Forest
+do
+cast lib:Blitz Automaton
+settle
+pt Blitz Automaton 3/2
+
+=== Steel Seraph 6: a prototype for nothing
+players 2
+bf 0 Omniscience
+hand 0 Steel Seraph
+do
+cast Steel Seraph
+opt Prototype
+taps 0 0
+settle
+pt Steel Seraph 3/3
+
+=== Steel Seraph 7: only a prototype is red, so only a prototype may be cast
+players 2
+bf 0 Mountain*10; Chandra, Dressed to Kill !l7
+lib 0 Blitz Automaton; Shock; Mountain*8
+do
+act Chandra, Dressed to Kill#2
+settle
+cast exile:Blitz Automaton
+target p1
+settle
+pt Blitz Automaton 3/2
+
+=== Steel Seraph 8: a copy of a prototype spell and of a prototype permanent
+players 2
+bf 0 Plains*3; Forest; Island*5
+hand 0 Steel Seraph; Double Major; Clone
+do
+cast Steel Seraph
+opt Prototype
+cast Double Major > stack:Steel Seraph
+settle
+count 0 Steel Seraph 2
+pt Steel Seraph~1 3/3
+pt Steel Seraph~2 3/3
+mv Steel Seraph~2 3
+cast Clone
+settle
+cards Steel Seraph~1
+settle
+count 0 Steel Seraph 3
+pt Steel Seraph~3 3/3
+is Steel Seraph~3 White
+
+=== Chomping Changeling 4: made one type it is that type alone and still has changeling
+players 2
+bf 0 Chomping Changeling; Unnatural Selection; Island*2
+do
+act Unnatural Selection
+target Chomping Changeling
+settle
+opt Goblin
+settle
+is Chomping Changeling Goblin
+isnt Chomping Changeling Elf
+is Chomping Changeling Changeling
+
+=== Desecrate Reality 1: a land has mana value 0, which is even
+players 2
+bf 0 Wastes*7
+bf 1 Forest; Grizzly Bears; Hill Giant
+gy 0 Memnite; Goblin Chieftain
+hand 0 Desecrate Reality
+do
+cast Desecrate Reality
+target Forest
+settle
+zone exile Forest
+count 0 Goblin Chieftain 1
+count 0 Memnite 0
+
+=== Desecrate Reality 3: cast for nothing by an effect no mana can be paid, so no adamant
+players 2
+bf 0 Mountain*4; Wastes*7
+bf 1 Grizzly Bears
+gy 0 Desecrate Reality; Goblin Chieftain
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery
+opt 0
+target gy:Desecrate Reality
+settle
+y
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 0 Goblin Chieftain 0
+taps 0 4
+
+=== Blitz Automaton 6: a card cast by an effect for nothing may be a prototype
+players 2
+bf 0 Etali, Primal Storm
+lib 0 Blitz Automaton; Forest*3
+do
+until Att
+attack Etali, Primal Storm>1
+resolve
+cards Blitz Automaton
+opt Prototype
+settle
+pt Blitz Automaton 3/2
+
+=== Steel Seraph 7: once each turn a spell of mana value 3 for nothing, which only the prototype is
+players 2
+bf 0 As Foretold !ktime=3
+hand 0 Steel Seraph; Steel Seraph
+do
+cast Steel Seraph
+settle
+pt Steel Seraph 3/3
+cannot Steel Seraph
+
+=== Steel Seraph 7: an effect casts a spell of mana value 4 or less for nothing, which only the prototype is
+players 2
+bf 0 Island*5
+bf 1 Memnite
+hand 0 Steel Seraph; Baral's Expertise
+do
+cast Baral's Expertise
+target Memnite
+settle
+y
+settle
+pt Steel Seraph 3/3

@@ -1,0 +1,122 @@
+=== Molten Gatekeeper 2: unearth is no cast and can be countered as an ability
+players 2
+bf 0 Mountain
+bf 1 Island*3
+gy 0 Molten Gatekeeper
+hand 1 Counterspell; Stifle
+do
+act gy:Molten Gatekeeper
+zone gy 0 Molten Gatekeeper
+pass
+refuse cast Counterspell
+cast Stifle > stack:ability of Molten Gatekeeper
+settle
+zone gy 0 Molten Gatekeeper
+=== Molten Gatekeeper 4: without abilities it is still exiled at the end step and when it leaves
+players 2
+bf 0 Mountain; Humility
+gy 0 Molten Gatekeeper
+do
+act gy:Molten Gatekeeper
+settle
+until 2.Upkeep
+zone exile Molten Gatekeeper
+=== Dregscape Zombie 4: returned to the hand it is exiled instead
+players 2
+bf 0 Swamp; Island*2
+gy 0 Dregscape Zombie
+hand 0 Boomerang
+do
+act gy:Dregscape Zombie
+settle
+is Dregscape Zombie Haste
+cast Boomerang > Dregscape Zombie
+settle
+zone exile Dregscape Zombie
+=== Mental Misstep 2, 7: paid with life its mana value is 1 and it hits another of the kind
+players 2
+bf 1 Mountain
+hand 0 Mental Misstep
+hand 1 Lava Spike; Mental Misstep
+do
+until 2.Main1
+cast Lava Spike > p0
+pass
+cast Mental Misstep > stack:Lava Spike
+life 0 18
+mv stack:Mental Misstep 1
+pass
+cast Mental Misstep > stack:Mental Misstep
+settle
+life 1 18
+life 0 15
+=== Mental Misstep 4: with 1 life the 2 life can't be paid
+players 2
+life 0 1
+bf 1 Mountain
+hand 0 Mental Misstep
+hand 1 Lava Spike
+do
+until 2.Main1
+cast Lava Spike > p0
+pass
+refuse cast Mental Misstep
+=== Dismember 2: three for its two Phyrexian symbols and the generic one
+players 2
+bf 0 Wastes
+bf 1 Hill Giant
+hand 0 Dismember
+do
+cast Dismember > Hill Giant
+mv stack:Dismember 3
+life 0 16
+=== Mental Misstep 6: X counts as chosen on the stack
+players 2
+bf 0 Mountain*2
+hand 0 Blaze
+hand 1 Mental Misstep; Mental Misstep
+do
+cast Blaze
+num 0
+target p1
+pass
+cast Mental Misstep > stack:Blaze
+settle
+zone gy 0 Blaze
+=== Mental Misstep 6: with X as 1 the spell is out of reach
+players 2
+bf 0 Mountain*2
+hand 0 Blaze
+hand 1 Mental Misstep
+do
+cast Blaze
+num 1
+target p1
+pass
+refuse cast Mental Misstep
+=== Incubation Druid 4: the restriction on a land's mana is not handed on
+players 2
+bf 0 Incubation Druid; Cavern of Souls !t
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 18
+
+=== Reflecting Pool 3: colorless is a type, the Druid makes it
+players 2
+bf 0 Incubation Druid !p3; Wastes
+do
+mana Incubation Druid for C
+pool 0 CCC
+
+=== Meathook Massacre II 6: two finality counters exile it once, as one does
+players 2
+bf 0 Grizzly Bears !kfinality=2; Mountain
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+size gy 0 1
+size exile 1
+zone exile Grizzly Bears

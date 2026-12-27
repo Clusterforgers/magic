@@ -61,5 +61,6 @@ impl GameState {
         self.layers.reset();
         self.rules_cache.reset();
         self.checked.reset();
+        self.offered.reset();
     }
 }

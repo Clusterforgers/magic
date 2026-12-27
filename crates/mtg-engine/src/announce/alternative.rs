@@ -219,7 +219,7 @@ fn open_ways<'a>(
         .enumerate()
         .filter(move |(_, way)| way.instant || timing)
         .filter(|(_, way)| {
-            ways::announceable_in(ctx.state, ctx.player, ctx.source, way.alternative)
+            ways::targets_open(ctx.state, ctx.player, ctx.source, way.alternative, |_| true)
         })
         .map(|(index, way)| (index, taking(choices, way)))
 }

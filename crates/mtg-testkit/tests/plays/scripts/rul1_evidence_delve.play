@@ -1,0 +1,144 @@
+=== Analyze the Pollen 2: with mana value 7 in the graveyard evidence 8 can't be collected
+players 2
+bf 0 Forest
+gy 0 Shark Typhoon; Memnite; Savannah Lions
+lib 0 Forest*3; Grizzly Bears; Forest*3
+hand 0 Analyze the Pollen
+do
+cast Analyze the Pollen
+stack 1
+size exile 0
+settle
+refuse cards Grizzly Bears
+cards Forest
+settle
+size hand 0 1
+
+=== Analyze the Pollen 3: the evidence is gone before anyone may answer the spell
+players 2
+bf 0 Forest
+bf 1 Tormod's Crypt
+gy 0 Shark Typhoon; Runeclaw Bear
+lib 0 Forest*3; Grizzly Bears; Forest*3
+hand 0 Analyze the Pollen
+do
+cast Analyze the Pollen
+costs 0
+stack 1
+size exile 2
+settle
+cards Grizzly Bears
+settle
+zone hand 0 Grizzly Bears
+
+=== Dig Through Time 1: only the six generic mana are paid with cards
+players 2
+bf 0 Island*2
+gy 0 Memnite*9
+lib 0 Forest*9
+hand 0 Dig Through Time
+do
+cast Dig Through Time
+size exile 6
+taps 0 2
+settle
+cards Forest~1; Forest~2
+settle
+size hand 0 2
+
+=== Dig Through Time 1: an increase can be delved too
+players 2
+bf 0 Island*2; Thalia, Guardian of Thraben
+gy 0 Memnite*9
+lib 0 Forest*9
+hand 0 Dig Through Time
+do
+cast Dig Through Time
+size exile 7
+taps 0 2
+
+=== Dig Through Time 2: delve pays for flashback
+players 2
+bf 0 Island*4
+gy 0 Memnite*7; Dig Through Time
+lib 0 Forest; Island
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target gy:Dig Through Time
+settle
+cast gy:Dig Through Time
+size exile 6
+taps 0 4
+settle
+size exile 7
+size hand 0 2
+
+=== Dig Through Time 3: delved the spell has mana value 8
+players 2
+bf 0 Island*2
+bf 1 Island; Swamp*3
+gy 0 Memnite*6
+lib 0 Forest*9
+hand 0 Dig Through Time
+hand 1 Spell Snare
+do
+cast Dig Through Time
+pass
+cannot Spell Snare
+mv stack:Dig Through Time 8
+
+=== Treasure Cruise 3: delved the spell has mana value 8
+players 2
+bf 0 Island
+gy 0 Memnite*7
+lib 0 Forest*9
+hand 0 Treasure Cruise
+do
+cast Treasure Cruise
+mv stack:Treasure Cruise 8
+size exile 7
+settle
+size hand 0 3
+
+=== Artful Dodge 2: a sorcery is cast with flashback only when a sorcery can be
+players 2
+bf 0 Island; Memnite
+gy 0 Artful Dodge
+do
+until 3.Upkeep
+cannot gy:Artful Dodge
+until Main1
+cast gy:Artful Dodge > Memnite
+settle
+zone exile Artful Dodge
+
+=== Artful Dodge 3: the increase comes on top of the flashback cost, the mana value stays 1
+players 2
+bf 0 Island*2; Memnite; Thalia, Guardian of Thraben
+gy 0 Artful Dodge
+do
+cast gy:Artful Dodge > Memnite
+taps 0 2
+mv stack:Artful Dodge 1
+
+=== Artful Dodge 5: milled, never cast, it has flashback
+players 2
+bf 0 Island*2; Memnite
+hand 0 Thought Scour
+lib 0 Artful Dodge; Forest*8
+do
+cast Thought Scour > p0
+settle
+cast gy:Artful Dodge > Memnite
+settle
+zone exile Artful Dodge
+
+=== Dig Through Time 1: the blue mana can't be delved
+players 2
+bf 0 Island; Mountain
+gy 0 Memnite*9
+hand 0 Dig Through Time
+do
+cannot Dig Through Time

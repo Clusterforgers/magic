@@ -555,7 +555,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 
 - Windows: a seat is asked at the default windows (its own main phases, declare attackers and blockers, another seat's object on the stack) and at its stops; elsewhere it is passed for at once.
 - `can_act`: a land to drop, a spell to cast, a payable non-mana ability or a special action. A mana ability never is one.
-- A draw that waits (a Clue, a Mind Stone) is no reason to stop a seat at another's object: it is passed for as one that cannot act, after the same dwell. It is asked where the draw would be lost (its source, its mana or its game goes, or the outcome is open) and, with an empty hand, at the end step before its own turn.
+- A draw that waits (a Clue, a Mind Stone) is no reason to stop a seat at another's object or attack: it is passed for as one that cannot act, after the same dwell. It is asked where the draw would be lost (its source, its mana or its game goes, or the outcome is open) and, with an empty hand, at the end step before its own turn.
 - Dwell: at a default window a seat that cannot act waits 250 to 700 ms (`MTG_DWELL_MS`, 0 = off) and passes as a batch of its own, so others see the same stream. Yields, Full Control and its own empty main phase are exempt. Only the wall clock changes.
 - Full Control: the seat is asked at every window and never passed for. A stop is asked whether or not the seat can act.
 - The client never paces steps.

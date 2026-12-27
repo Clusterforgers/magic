@@ -29,7 +29,7 @@ fn rest(count: &str) -> String {
     )
 }
 
-const COMMANDER: &str = r#"{"Spell":{"effects":[{"Move":{"what":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"to":"Hand"}}]}}"#;
+const COMMANDER: &str = r#"{"Spell":{"effects":[{"Choose":{"from":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"as":"picked"}},{"Move":{"what":{"Bound":"picked"},"to":"Hand"}}]}}"#;
 
 /// A permission to cast with flash.
 fn flash(duration: &str, from: &str) -> String {
@@ -37,6 +37,9 @@ fn flash(duration: &str, from: &str) -> String {
         r#"{{"Activated":{{"cost":[{{"Mana":"{{G}}{{U}}"}},"Tap"],"effects":[{{"Rule":{{"rule":{{"MayCast":{{{from}"flash":true}}}},"duration":"{duration}"}}}}]}}}}"#
     )
 }
+
+/// Every commander you own in the command zone at once, which the sentence for one of them does not say.
+const COMMANDERS: &str = r#"{"Spell":{"effects":[{"Move":{"what":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"to":"Hand"}}]}}"#;
 
 /// The card and a graveyard shuffled into a library.
 fn shuffled(graveyard: &str) -> String {
@@ -115,6 +118,7 @@ fn the_steps_of_the_second_sample_read_back(#[case] json: &str, #[case] clause: 
     COMMANDER,
     "Put your commander into your graveyard from the command zone."
 )]
+#[case::every_commander(COMMANDERS, "Put your commander into your hand from the command zone.")]
 #[case::an_opponents_commander(
     COMMANDER,
     "Put each opponent's commander into your hand from the command zone."

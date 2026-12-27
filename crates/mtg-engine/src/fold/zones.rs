@@ -173,7 +173,11 @@ pub(super) fn move_object(
     } else {
         Vec::new()
     };
-    if from == Zone::Stack {
+    // A spell that puts itself elsewhere as it resolves keeps its choices for the effects that follow ("Exile ~. If it was
+    // kicked ..."): `resolution::end` forgets them.
+    let resolving_on =
+        to != Zone::Battlefield && state.resolving.as_ref().is_some_and(|r| r.object == id);
+    if from == Zone::Stack && !resolving_on {
         object.choices = Choices::default();
     }
     let mut merged = Vec::new();
@@ -457,7 +461,7 @@ fn land_played(
     if from != Zone::Hand(player) {
         state.tally(player, Tally::R5522PlayedNotFromHand);
     }
-    note_permission_used(state, player, object, from, PlayedAs::Land);
+    note_permission_used(state, player, object, from, PlayedAs::Land(face));
     move_object(state, object, Zone::Battlefield, Placement::Top)?;
     set_controller(state, object, player);
     if let Some(permanent) = state
@@ -610,8 +614,9 @@ fn spell_cast(
     let r112_gained = crate::r112_spells_gain::r112_gained_as_cast(state, player, object);
     let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
     // Read before the tally below closes a permission that works once each turn.
-    let riders = crate::rules::r401_cast_riders(state, player, object, from, choices.way);
-    note_permission_used(state, player, object, from, PlayedAs::Spell(choices.way));
+    let riders =
+        crate::rules::r401_cast_riders(state, player, object, from, PlayedAs::cast(choices));
+    note_permission_used(state, player, object, from, PlayedAs::cast(choices));
     // The tax counts casts from the command zone (CR 903.8).
     state.commanders.cast(object, from);
     state.satchels.cast(object, from);

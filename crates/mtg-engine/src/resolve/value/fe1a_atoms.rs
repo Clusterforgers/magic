@@ -120,7 +120,7 @@ impl Scope<'_> {
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
             Pred::AttackingPlayer(who) => self.attacks_one_of(who, reference, seen)?,
             Pred::AttackingPlaneswalkerOf(who) => {
-                self.g13a_attacking_planeswalker_of(who, reference)?
+                self.g13a_attacking_planeswalker_of(who, reference, seen)?
             }
             // What it was while it was in combat is what counts once it has left, whoever died with it (CR 608.2h).
             Pred::AttackingAlone => seen.shot.map_or_else(
@@ -132,7 +132,7 @@ impl Scope<'_> {
                 |shot| shot.alone && shot.blocking,
             ),
             Pred::AttackingPlayerOrPlaneswalker(who) => {
-                self.g13d_attacking_player_or_planeswalker(who, reference)?
+                self.g13d_attacking_player_or_planeswalker(who, reference, seen)?
             }
             Pred::AttackingBattle => self.rmt8_attacking_battle(reference)?,
             Pred::Blocking => seen.shot.map_or_else(
@@ -182,12 +182,12 @@ impl Scope<'_> {
             }
             Pred::Kicked => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
-                crate::announce::kicked(card.card(), paid, card.choices())
+                crate::announce::kicked(card.cast_card(), paid, card.choices())
             }),
             Pred::AdditionalCostPaid => Self::fe1a_cast_object(seen).is_some_and(|card| {
                 let paid = self.paid_as_it_was(reference, card);
-                payments(card.card(), paid, OptionalKind::Additional)
-                    + payments(card.card(), paid, OptionalKind::Gift)
+                payments(card.cast_card(), paid, OptionalKind::Additional)
+                    + payments(card.cast_card(), paid, OptionalKind::Gift)
                     > 0
             }),
             Pred::GreatestAmong { stat, group } => self.fe1a_greatest(*stat, group, seen, false)?,
@@ -408,26 +408,20 @@ impl Scope<'_> {
         &self,
         who: &Ref,
         reference: ObjectRef,
+        seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
-        let players = self.players(who)?;
-        let planeswalker = Selector(vec![Pred::Type(CardType::Planeswalker)]);
-        for a in self.state.combat().attackers() {
-            let AttackTarget::Planeswalker(attacked) = a.target() else {
-                continue;
-            };
-            let Some(object) = self.state.object(attacked) else {
-                continue;
-            };
-            if a.object() == reference.id
-                && players.contains(&crate::characteristics::controller_of_object(
-                    self.state, object,
-                ))
-                && self.selects(&planeswalker, object.reference())?
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        let Some(AttackTarget::Planeswalker(attacked)) = self.mp6_attacked(reference, seen) else {
+            return Ok(false);
+        };
+        let Some(object) = self.state.object(attacked) else {
+            return Ok(false);
+        };
+        let controller = crate::characteristics::controller_of_object(self.state, object);
+        Ok(self.players(who)?.contains(&controller)
+            && self.selects(
+                &Selector(vec![Pred::Type(CardType::Planeswalker)]),
+                object.reference(),
+            )?)
     }
 
     /// Whether the creature attacks one of the players the reference names, or a planeswalker one of them controls. A
@@ -436,13 +430,12 @@ impl Scope<'_> {
         &self,
         who: &Ref,
         reference: ObjectRef,
+        seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
-        let players = self.players(who)?;
-        let at_player = self.state.combat().attackers().iter().any(|a| {
-            a.object() == reference.id
-                && matches!(a.target(), AttackTarget::Player(player) if players.contains(&player))
-        });
-        Ok(at_player || self.g13a_attacking_planeswalker_of(who, reference)?)
+        if let Some(AttackTarget::Player(player)) = self.mp6_attacked(reference, seen) {
+            return Ok(self.players(who)?.contains(&player));
+        }
+        self.g13a_attacking_planeswalker_of(who, reference, seen)
     }
 
     /// Whether the object is a target of a spell or ability on the stack that the reference names.

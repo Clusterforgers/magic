@@ -1,0 +1,81 @@
+=== Cyclonic Rift 2, 3: overloaded it has no target and takes permanents with hexproof and protection
+players 2
+bf 0 Island*7
+bf 1 Slippery Bogle; Memnite; Forest; Animar, Soul of Elements
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt 1
+ask priority 0
+settle
+count 1 Slippery Bogle 0
+count 1 Memnite 0
+count 1 Forest 1
+=== Cyclonic Rift 2, 3: for its mana cost it has one target, not one with hexproof
+players 2
+bf 0 Island*7
+bf 1 Slippery Bogle; Memnite
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt 0
+refuse target Slippery Bogle
+target Memnite
+settle
+count 1 Slippery Bogle 1
+=== Cyclonic Rift 4: the overload cost takes the increase, the mana value is 2
+players 2
+bf 0 Island*8
+bf 1 Memnite; Sphere of Resistance
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+opt 1
+taps 0 8
+mv stack:Cyclonic Rift 2
+=== Vandalblast 1: cast for nothing it has one target
+players 2
+bf 0 Omniscience; Mountain*5
+bf 1 Memnite; Ornithopter
+hand 0 Vandalblast
+do
+cast Vandalblast
+opt without
+target Memnite
+settle
+count 1 Ornithopter 1
+taps 0 0
+=== Desperate Ritual 1, 2, 3: two cards spliced at once, each with its own target, not onto itself
+players 2
+bf 0 Mountain*6
+bf 1 Memnite
+hand 0 Lava Spike; Glacial Ray; Desperate Ritual
+do
+cast Lava Spike
+costs 0,1
+target p1
+target Memnite
+taps 0 5
+zone hand 0 Glacial Ray; Desperate Ritual
+settle
+life 1 17
+count 1 Memnite 0
+pool 0 RRR
+=== Glacial Ray 4: with every target gone nothing happens
+players 2
+bf 0 Mountain*4
+bf 1 Memnite; Viscera Seer
+lib 1 Forest*5
+hand 0 Glacial Ray; Desperate Ritual
+do
+cast Glacial Ray
+costs 0
+target Memnite
+pass
+act Viscera Seer
+cards Memnite
+settle
+scry -
+settle
+zone gy 0 Glacial Ray
+pool 0 -

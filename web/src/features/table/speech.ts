@@ -91,3 +91,6 @@ export function speak(text: string): string {
   }
   return out + rest
 }
+
+/** `text` with a capital first letter. */
+export const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)

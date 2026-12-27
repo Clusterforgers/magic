@@ -1,0 +1,115 @@
+=== Underworld Breach 1: a creature sacrificed to the spell is not exiled for it, the cards are chosen among the graveyard as it is
+players 2
+bf 0 Underworld Breach; Swamp*2; Memnite
+gy 0 Diabolic Intent; Shock; Divination; Opt
+lib 0 Forest*5
+do
+cast gy:Diabolic Intent
+zone gy 0 Memnite
+zone exile Shock; Divination; Opt
+settle
+cards Forest
+settle
+size hand 0 1
+=== Underworld Breach 3: a spell that resolved is cast again at once, three others exiled
+players 2
+bf 0 Underworld Breach; Mountain*2
+gy 0 Memnite*3
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+ask priority 0
+cast gy:Lightning Bolt
+target p1
+settle
+life 1 14
+size gy 0 1
+size exile 3
+=== Underworld Breach 3: with two other cards it can't be cast
+players 2
+bf 0 Underworld Breach; Mountain*2
+gy 0 Memnite*2; Lightning Bolt
+do
+cannot gy:Lightning Bolt
+=== Underworld Breach 4: the Adventure escapes for its own cost
+players 2
+bf 0 Underworld Breach; Mountain*2
+gy 0 Memnite*3; Bonecrusher Giant // Stomp
+do
+cast gy:Bonecrusher Giant
+target p1
+taps 0 2
+settle
+life 1 18
+size exile 4
+size gy 0 0
+=== Underworld Breach 4: the half of a split card escapes for its own cost
+players 2
+bf 0 Underworld Breach; Mountain*2
+bf 1 Memnite
+gy 0 Memnite*3; Fire // Ice
+do
+cast gy:Fire // Ice
+target p1
+taps 0 2
+settle
+life 1 18
+size exile 3
+size gy 0 1
+=== Underworld Breach 5: a sorcery escapes only with sorcery timing
+players 2
+bf 0 Underworld Breach; Mountain; Island*4
+bf 1 Memnite
+gy 0 Memnite*3; Divination
+hand 0 Opt
+lib 0 Forest*9
+do
+cast Opt
+cannot gy:Divination
+settle
+scry -
+settle
+can gy:Divination
+=== Underworld Breach 7: flashback or escape, one of them
+players 2
+bf 0 Underworld Breach; Mountain*3
+gy 0 Memnite*3; Faithless Looting
+lib 0 Forest*9
+do
+cast gy:Faithless Looting
+opt Escape
+taps 0 1
+settle
+size exile 3
+zone gy 0 Faithless Looting; Forest; Forest
+=== Underworld Breach 8: no overload with escape, a kicker is paid
+players 2
+bf 0 Underworld Breach; Mountain*5
+gy 0 Memnite*3; Burst Lightning
+do
+cast gy:Burst Lightning
+costs 0
+target p1
+settle
+taps 0 5
+life 1 16
+size exile 3
+=== Underworld Breach 8: no overload
+players 2
+bf 0 Underworld Breach; Island*9
+bf 1 Memnite; Ornithopter
+gy 0 Memnite*3; Cyclonic Rift
+do
+cast gy:Cyclonic Rift
+target Memnite@1
+taps 0 2
+settle
+count 1 Ornithopter 1
+count 1 Memnite 0
+=== Underworld Breach 10: a card without a mana cost can't escape
+players 2
+bf 0 Underworld Breach; Swamp*4
+gy 0 Memnite*3; Profane Tutor
+do
+cannot gy:Profane Tutor

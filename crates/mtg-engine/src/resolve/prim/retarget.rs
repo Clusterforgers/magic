@@ -165,16 +165,20 @@ struct Chain<'a> {
     original: Original<'a>,
     specs: Vec<&'a TargetSpec>,
     bases: Vec<usize>,
+    /// Whether the targets are new ones of the original itself, which is no legal target for itself (CR 115.5); a copy of
+    /// it may target it.
+    itself: bool,
 }
 
 impl<'a> Chain<'a> {
-    fn new(state: &'a GameState, judged: PlayerId, original: Original<'a>) -> Chain<'a> {
+    fn new(state: &'a GameState, judged: PlayerId, original: Original<'a>, way: Way) -> Chain<'a> {
         Chain {
             state,
             judged,
             original,
             specs: announced_specs(original.ability, &original.choices.modes),
             bases: spec_bases(original.ability, &original.choices.modes),
+            itself: way != Way::ChooseCopy,
         }
     }
 
@@ -189,7 +193,7 @@ impl<'a> Chain<'a> {
         let Some(spec) = self.specs.get(at) else {
             return Vec::new();
         };
-        legal_from(
+        let mut legal = legal_from(
             self.state,
             spec,
             self.original.origin,
@@ -200,7 +204,13 @@ impl<'a> Chain<'a> {
             self.original.choices.modes_chooser(),
             self.earlier(at, choices),
             crate::choose::r118_kind_of(Some(self.original.ability)),
-        )
+        );
+        if self.itself {
+            legal.retain(
+                |target| !matches!(target, Target::Object(object) if object.id == self.original.id),
+            );
+        }
+        legal
     }
 
     /// What an amount of a specification is for the object, with the X it was announced with.
@@ -278,7 +288,7 @@ fn changeable_targets(
 ) -> Vec<(usize, String, Vec<Target>)> {
     let random = matches!(way, Way::Random | Way::R113RandomNotYours);
     let state = cx.state();
-    let chain = Chain::new(state, judged, original);
+    let chain = Chain::new(state, judged, original, way);
     let mut changeable = Vec::new();
     let single = original.choices.targets.iter().flatten().count() == 1;
     for (at, spec) in chain.specs.iter().enumerate() {
@@ -360,7 +370,7 @@ pub(super) fn ask(
     {
         return Ok(done);
     }
-    let chain = Chain::new(cx.state(), judged, original);
+    let chain = Chain::new(cx.state(), judged, original, way);
     for (at, spec) in chain.specs.iter().enumerate() {
         let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
             continue;
@@ -486,7 +496,7 @@ pub(super) fn one_to(
     onto: Target,
 ) -> Result<Retargeted, ResolveError> {
     let state = cx.state();
-    let chain = Chain::new(state, judged, original);
+    let chain = Chain::new(state, judged, original, Way::Another);
     let mut copy = original.choices.clone();
     let mut changeable: Vec<(usize, Target)> = Vec::new();
     for at in 0..chain.specs.len() {

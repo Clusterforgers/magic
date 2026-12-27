@@ -462,6 +462,7 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::LandPlayed { .. }
         | Event::SpellCast { .. }
         | Event::SpellPaid { .. }
+        | Event::OptionTaken { .. }
         | Event::SpellResolved { .. }
         | Event::PermanentTapped { .. }
         | Event::PermanentUntapped { .. }
@@ -922,7 +923,7 @@ fn redact_triggers(before: &GameState, event: &Event, viewer: Viewer) -> Option<
 
 /// Whether `viewer` may identify the object in the state it is in before the event; an object that is not
 /// there is not known.
-fn knows(before: &GameState, object: ObjectId, viewer: Viewer) -> bool {
+pub(crate) fn knows(before: &GameState, object: ObjectId, viewer: Viewer) -> bool {
     before
         .object(object)
         .is_some_and(|o| identified_in(before, object, o.zone(), viewer))
