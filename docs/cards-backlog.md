@@ -108,8 +108,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Keywords and cast ways
 
-- [ ] (rul2b) The monarch's draw in the end step and the crown that combat damage passes on are triggered abilities on the stack (CR 724.2), as `w15a_initiative.rs` does for the initiative, with a view of their sourceless object and its web support; 55 cards
-- [ ] (rul2c) Myriad tokens that a replacement multiplies each choose the opponent or a planeswalker they control on their own (CR 702.116a); 23 cards beside Doubling Season
 - [ ] (c2g) Keywords given to spells beyond convoke, improvise and delve, and keywords with a cost given to cards in a hand or graveyard; frees about 20 cards (Ghost Ark, Past in Flames)
 - [ ] (c2d) The cards that print scavenge, transmute, awaken, gravestorm or sunburst and wait on another wording; frees about 15 cards (Brainspoil, Dodgy Jalopy)
 - [ ] (r2da-c-k) A delayed trigger reads the targets of the resolution that set it up by last known information: "at the beginning of your next main phase, you may add an amount of {C} equal to that spell's mana value" after a won clash (Scattering Stroke)
@@ -331,8 +329,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce6e) A merged permanent with a token among its parts keeps to an effect that puts cards elsewhere "instead" (Rayami, Dauthi Voidwalker, Kalitas, Wheel of Sun and Moon): `replace/ce6_token_piles.rs` parts them for a plain move alone
 - [ ] (ce6f) A replacement that exiles instead (`replace/w5d_instead.rs`) links the card to the ability that did it when a permanent gained or copied that ability (CR 607.5), as `ce6_linked` does for the steps of abilities
 - [ ] (rul3a) "Enters tapped" on a land and "lands you control enter untapped" are ordered by the land's controller (CR 616.1: Spelunking); `replace.rs` takes the untapped one last without asking
-- [ ] (rul3b) The tokens a replacement effect adds to a myriad copy each choose the player or planeswalker they attack (CR 508.4: Blade of Selves with Doubling Season); they attack what the first one does
-- [ ] (rul1a) The monarch's draw, the change of the title by combat damage and the raise of the speed are triggered abilities on the stack (CR 725.2, 702.179d) that can be answered and countered, as `w15a_initiative.rs` does for the initiative
+- [ ] (rul3b) The tokens a replacement effect adds to a myriad copy each choose the player or planeswalker they attack (CR 508.4, 702.116a: Blade of Selves with Doubling Season); they attack what the first one does; 24 cards
+- [ ] (rul1a) The monarch's draw, the change of the title by combat damage and the raise of the speed are triggered abilities on the stack (CR 725.2, 702.179d) that can be answered and countered, as `w15a_initiative.rs` does for the initiative, with a view of their sourceless object and its web support; 55 cards
 - [ ] (rul1b) "Until ~ leaves the battlefield" on a continuous effect is a duration of its own that goes on while the source is phased out (CR 702.26f ends only "for as long as"): Gaea's Liege, Graceful Antelope
 - [ ] (rul1c) An upkeep cost in which a player is chosen ("An opponent gains 1 life", Wall of Shards) is offered by its own words, not as "Option 1"
 - [ ] (cls2f) `Arrived { of: This }` follows the card after any zone change; it keeps the links of `resolve/cls2_new_object.rs`
