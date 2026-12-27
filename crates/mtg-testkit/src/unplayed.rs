@@ -662,7 +662,7 @@ mod tests {
 
     #[rstest]
     #[case::a_spell("Rampant Growth", Hand::Cast, false)]
-    #[case::a_creature("Eternal Witness", Hand::Cast, false)]
+    #[case::a_creature("Elvish Visionary", Hand::Cast, false)]
     #[case::an_artifact_that_draws("Mind Stone", Hand::Cast, true)]
     #[case::a_spell_without_a_target_of_its_kind("Coalition Victory", Hand::Held, false)]
     fn a_card_is_watched_at_every_table(
