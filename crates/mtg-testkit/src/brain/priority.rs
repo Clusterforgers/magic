@@ -149,9 +149,9 @@ fn wipes_own(seen: &Seen<'_>, id: ObjectId) -> bool {
     let (mut ours, mut theirs) = (0, 0);
     for body in seen.bodies().iter().filter(|body| body.is_creature()) {
         if seen.is_teammate(body.controller) {
-            ours += body.power().max(0);
+            ours += body.strength().max(0);
         } else {
-            theirs += body.power().max(0);
+            theirs += body.strength().max(0);
         }
     }
     ours > theirs && super::combat::crack_back(seen, &Vec::new()) < seen.life(seen.seat())

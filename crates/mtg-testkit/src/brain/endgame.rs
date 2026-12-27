@@ -31,7 +31,7 @@ pub fn in_reach(seen: &Seen<'_>) -> bool {
     let power: i32 = bodies
         .iter()
         .filter(|body| body.is_creature() && seen.is_teammate(body.controller))
-        .map(|body| body.power().max(0) * if body.keys.double_strike { 2 } else { 1 })
+        .map(|body| body.strength().max(0) * if body.keys.double_strike { 2 } else { 1 })
         .sum();
     let burn = seen
         .own_hand()

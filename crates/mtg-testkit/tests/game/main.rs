@@ -17,6 +17,7 @@ mod brain_repeats;
 mod brain_searches;
 mod brain_sense;
 mod brain_sides;
+mod brain_sturdy;
 mod brain_suite;
 mod brain_unseen;
 mod brain_walkers;

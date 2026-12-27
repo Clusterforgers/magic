@@ -52,7 +52,7 @@ impl Prize {
 
 /// The damage a creature deals when nothing blocks it.
 fn hits(body: &Body) -> i32 {
-    body.power().max(0) * if body.keys.double_strike { 2 } else { 1 }
+    body.strength().max(0) * if body.keys.double_strike { 2 } else { 1 }
 }
 
 /// What the planeswalker `card` with `left` loyalty still does for its controller: the best of its abilities over the

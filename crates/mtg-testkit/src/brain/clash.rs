@@ -92,7 +92,7 @@ impl Fighter {
         let damage = marked.map_or(0, |marked| i32::try_from(marked.damage()).unwrap_or(HUGE));
         Fighter {
             id: body.id,
-            power: body.power().min(HUGE),
+            power: body.strength().min(HUGE),
             toughness: (body.toughness() - damage).min(HUGE),
             worth,
             first: body.keys.first_strike || body.keys.double_strike,
@@ -126,7 +126,8 @@ impl Fighter {
 
 /// What `body` is worth beside the others of `field`: its size, its keywords and what it does turn after turn.
 fn fighting_worth(seen: &Seen<'_>, body: &Body, field: &[Body]) -> f64 {
-    creature_value(body) + threat::engine_value(seen, body, field)
+    let worth = creature_value(body) + threat::engine_value(seen, body, field);
+    super::combat::fought(seen, body, worth)
 }
 
 /// Whether `rule` triggers as its creature attacks.
@@ -330,7 +331,7 @@ impl Front {
                     && seen.same_team(body.controller, player)
             })
             .collect();
-        blocking.sort_by_key(|body| (std::cmp::Reverse(body.power()), body.id));
+        blocking.sort_by_key(|body| (std::cmp::Reverse(body.strength()), body.id));
         blocking.truncate(READ);
         let walls: Vec<Fighter> = blocking
             .iter()
@@ -436,7 +437,7 @@ impl<'a> Clash<'a> {
             .iter()
             .filter(|body| options.attackers.iter().any(|o| o.object == body.id))
             .collect();
-        offered.sort_by_key(|body| (std::cmp::Reverse(body.power()), body.id));
+        offered.sort_by_key(|body| (std::cmp::Reverse(body.strength()), body.id));
         offered.truncate(READ);
         let sent: Vec<Fighter> = offered
             .iter()
@@ -789,7 +790,7 @@ fn at_home(
     let mut coming: Vec<(usize, Fighter)> = field
         .iter()
         .filter(|body| {
-            body.is_creature() && body.power() > 0 && !body.keys.defender && !body.cant_attack
+            body.is_creature() && body.strength() > 0 && !body.keys.defender && !body.cant_attack
         })
         .filter_map(|body| {
             let team = seen.team_of(body.controller);
@@ -1028,7 +1029,7 @@ pub fn threes(seen: &Seen<'_>, options: &BlockOptions, blocks: &Blocks) -> Vec<B
                     && !blocks.iter().any(|(held, _)| *held == option.object)
             })
             .map(|option| {
-                let power = seen.body(option.object).map_or(0, |body| body.power());
+                let power = seen.body(option.object).map_or(0, |body| body.strength());
                 (power, option.object)
             })
             .collect();

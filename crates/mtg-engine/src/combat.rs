@@ -12,9 +12,9 @@ use crate::characteristics::{
     BlockSide, blocker_limits, cant_attack, cant_attack_defender, cant_be_blocked_between,
     cant_block, cant_block_between, characteristics, controller_of, goaded_by,
 };
+pub use crate::combat_quirks::attacks_despite_defender;
 use crate::combat_quirks::{
-    attacks_despite_defender, blocks_while_tapped, cant_attack_alone, cant_block_alone,
-    must_be_blocked, provoked_attackers,
+    blocks_while_tapped, cant_attack_alone, cant_block_alone, must_be_blocked, provoked_attackers,
 };
 use crate::decision::{AttackOptions, AttackerOption, BlockOptions, BlockerOption};
 use crate::error::IllegalAnswer;

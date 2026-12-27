@@ -115,7 +115,7 @@ fn incoming(state: &GameState, seen: &Seen<'_>) -> i32 {
         .iter()
         .filter(|a| !a.blocked() && a.defender(state).is_some_and(|p| seen.is_teammate(p)))
         .filter_map(|a| seen.body(a.object()))
-        .map(|body| body.power().max(0))
+        .map(|body| body.strength().max(0))
         .sum()
 }
 
