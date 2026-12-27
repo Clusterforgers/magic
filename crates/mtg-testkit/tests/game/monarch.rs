@@ -50,7 +50,7 @@ fn changes(driver: &Driver) -> Vec<usize> {
         .events()
         .iter()
         .filter_map(|event| match event {
-            Event::MonarchChanged { player } => Some(player.index()),
+            Event::MonarchChanged { player, .. } => Some(player.index()),
             _ => None,
         })
         .collect()

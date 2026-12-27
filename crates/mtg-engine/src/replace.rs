@@ -186,6 +186,7 @@ fn replaced(
             r109_tokens,
             r114_settled: Vec::new(),
             prevented: Vec::new(),
+            ce7_added: Vec::new(),
         };
         step.prime();
         match step.run()? {
@@ -1091,6 +1092,8 @@ enum Action {
     ShieldCounter,
     /// The cards of a merged token go to the zone, and not the token (`ce6_token_piles`).
     Ce6CardsTo(ZoneKind),
+    /// The effects happen for the cards of a merged token, and the token goes where it was going (`ce6_token_piles`).
+    Ce7CardsInstead(Vec<mtg_cards::effect::Effect>),
 }
 
 impl Action {
@@ -1220,7 +1223,7 @@ struct Pass<'a> {
     /// The players whose draws a replacement took the place of in this batch, once for each draw.
     r109_replaced: Vec<PlayerId>,
     /// What the replacement of a permanent sent into exile, each with that permanent.
-    clread27_exiled: Vec<(ObjectRef, ObjectId)>,
+    clread27_exiled: Vec<(ObjectRef, ObjectId, Option<crate::ce6_linked::Origin>)>,
     /// The commanders put into the command zone in place of being drawn: the draws after them take the cards below.
     pulled: Vec<ObjectId>,
     /// The objects that activated an ability in this batch: what they pay is a cost, not an effect.
@@ -1234,6 +1237,8 @@ struct Pass<'a> {
     r114_settled: Vec<Event>,
     /// The damage prevented so far whose steps are still to come (`follow_prevention`).
     prevented: Vec<after_prevention::Prevented>,
+    /// The attacking tokens an effect added to the batch (`ce7_added_attackers`).
+    ce7_added: Vec<ObjectId>,
 }
 
 impl Pass<'_> {
@@ -1905,6 +1910,9 @@ impl Pass<'_> {
             let action = match by {
                 ReplaceBy::MoveTo(kind) if step.ce6_takes_the_cards(at, source, &unit)? => {
                     Action::Ce6CardsTo(kind)
+                }
+                ReplaceBy::Instead(effects) if step.ce6_takes_the_cards(at, source, &unit)? => {
+                    Action::Ce7CardsInstead(effects)
                 }
                 by => Action::Replace(by),
             };
@@ -2803,7 +2811,9 @@ impl Pass<'_> {
         }
         let text = match &candidate.action {
             Action::Regenerate => "Regenerate the permanent instead (~).".to_owned(),
-            Action::Ce6CardsTo(_) => "The cards of the token go elsewhere instead (~).".to_owned(),
+            Action::Ce6CardsTo(_) | Action::Ce7CardsInstead(_) => {
+                "The cards of the token go elsewhere instead (~).".to_owned()
+            }
             Action::Replace(ReplaceBy::Prevent) => "Prevent that damage (~).".to_owned(),
             Action::Replace(ReplaceBy::PreventUpTo(left)) => {
                 format!("Prevent the next {left} of that damage (~).")
@@ -2888,14 +2898,14 @@ impl Pass<'_> {
                     .iter()
                     .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
                 let apart = pool.iter().all(|c| enters_apart(&c.action));
-                // Entering untapped comes last: its controller orders it after an effect that would tap the permanent,
-                // the order they choose (CR 616.1).
-                let last =
-                    |c: &&&Candidate| !matches!(c.action, Action::Replace(ReplaceBy::Untapped));
+                // What taps the permanent and what has it enter untapped undo each other: whatever is applied last
+                // holds, in the order its controller chooses (CR 616.1, the Spelunking ruling).
+                let pool = ce7_tap_order::contested(pool, &candidates);
+                let contested = ce7_tap_order::is_contested(&pool);
                 if let [only, ..] = pool.as_slice()
-                    && (pool.len() == 1 || alike || apart)
+                    && (pool.len() == 1 || alike || (apart && !contested))
                 {
-                    (*pool.iter().find(last).unwrap_or(only)).clone()
+                    (*only).clone()
                 } else {
                     let unit = self.unit(&self.slots[at].item);
                     let player = self.affected(&unit);
@@ -3133,6 +3143,10 @@ impl Pass<'_> {
                 }
                 return Ok(Applied::Done);
             }
+            Action::Ce7CardsInstead(effects) => {
+                let asked = self.ce7_cards_instead(at, candidate, effects, &unit, &applied);
+                return Ok(asked.map_or(Applied::Done, Applied::Ask));
+            }
             // A printed regeneration is not used up as a shield is.
             Action::Replace(ReplaceBy::Regenerate) => {
                 if let Some(object) = destroyed(&self.slots[at].item) {
@@ -3266,7 +3280,9 @@ impl Pass<'_> {
                 self.slots[at].applied.clone_from(&applied);
                 if destination != *to {
                     if *kind == ZoneKind::Exile {
-                        self.clread27_exiled.push((candidate.object, *object));
+                        let origin = ce7_linked::origin(self.state, candidate);
+                        self.clread27_exiled
+                            .push((candidate.object, *object, origin));
                     }
                     self.redirect(at, *object, *from, destination, &applied);
                 }
@@ -3698,6 +3714,9 @@ impl Pass<'_> {
                         ..token.clone()
                     };
                     step.next_id += 1;
+                    if token.attacking.is_some() {
+                        step.ce7_added.push(fresh.object);
+                    }
                     twins.push((token.object, fresh.object));
                     fresh
                 };
@@ -5281,6 +5300,9 @@ fn zone_word(zone: Zone) -> &'static str {
 
 mod ce6_stays_out;
 mod ce6_token_piles;
+mod ce7_added_attackers;
+mod ce7_linked;
+mod ce7_tap_order;
 mod clread19_redirect;
 mod clread21_next_time;
 mod clread27_exiled_with;

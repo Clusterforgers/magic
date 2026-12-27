@@ -254,6 +254,20 @@ pub struct TargetOptions {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub keeps: bool,
+    /// Why fewer targets are offered than the card allows; `None` when nothing is left out for the cast.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub ce7_why: Option<Ce7Fewer>,
+}
+
+/// Why a spell being cast is offered fewer targets than its card allows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub enum Ce7Fewer {
+    /// The player can pay for this many targets at most.
+    PaidFor(u8),
+    /// Only with these targets can the spell be cast now.
+    OnlyNow,
 }
 
 /// An amount the targets of one specification share, each at least one (CR 601.2d).
@@ -881,6 +895,7 @@ pub(crate) fn options_for(
         mode: None,
         divide: None,
         keeps: false,
+        ce7_why: None,
     })
 }
 
@@ -1707,6 +1722,7 @@ mod tests {
             mode: None,
             divide: None,
             keeps: false,
+            ce7_why: None,
         }
     }
 

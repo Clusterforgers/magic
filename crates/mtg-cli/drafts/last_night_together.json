@@ -26,7 +26,7 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "AddPhase": { "phases": ["Combat"] } },
+              { "AddPhase": { "phases": ["Combat"], "ce7_after_main": true } },
               {
                 "Continuous": {
                   "affected": {

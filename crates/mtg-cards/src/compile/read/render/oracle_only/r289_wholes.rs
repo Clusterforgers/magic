@@ -73,7 +73,7 @@ const R289_WHOLES: [(&str, &str); 23] = [
     ),
     // graceful_antelope
     (
-        r#"{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"targets":[{"what":{"Object":[{"Type":"Land"}]}}],"effects":[{"May":{"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetLandTypes":["Plains"]}],"duration":"WhileSourceOnBattlefield"}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"targets":[{"what":{"Object":[{"Type":"Land"}]}}],"effects":[{"May":{"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetLandTypes":["Plains"]}],"duration":"Ce7UntilSourceLeaves"}}]}}]}}"#,
         r"Whenever this creature deals combat damage to a player, you may have target land become a Plains until this creature leaves the battlefield.",
     ),
     // amalia_benavides_aguirre

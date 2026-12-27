@@ -513,6 +513,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                 lethal: vec![None, Some(2)],
             })),
             keeps: false,
+            ce7_why: Some(mtg_engine::choose::Ce7Fewer::PaidFor(2)),
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -2118,6 +2119,7 @@ fn w2f_cost_taken(
                 sheet: 2,
                 sticker: 3,
             }),
+            ce7_after: Some(1),
         }],
         r6012f_paid: vec![2, 2],
     }
@@ -2393,6 +2395,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             mode: None,
             divide: None,
             keeps: false,
+            ce7_why: None,
         }),
     };
     assert_eq!(

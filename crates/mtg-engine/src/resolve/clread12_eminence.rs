@@ -18,8 +18,10 @@ pub(super) fn lapsed(state: &GameState, object: &GameObject, rules: &Ability) ->
         return false;
     };
     let source = ability.source();
+    // A card stays an object wherever it goes; what is gone was a title or a dungeon, whose ability needs it no more (CR
+    // 113.7a: the monarch's draw once another player is the monarch).
     let Some(card) = state.object(source.id) else {
-        return *from == ZoneKind::Command;
+        return false;
     };
     card.reference() != source
         && (*from == ZoneKind::Command || printed(card).any(|(_, other)| is_twin(other, rules)))

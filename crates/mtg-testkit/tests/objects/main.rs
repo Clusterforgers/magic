@@ -10,6 +10,7 @@ mod c11e_dice_results;
 mod c6_blk_aura;
 mod c6_blk_draws;
 mod c8_kwq_counters;
+mod ce7_games;
 mod class;
 mod cle_cost_and_target_by_x;
 mod cle_meld_attacking;

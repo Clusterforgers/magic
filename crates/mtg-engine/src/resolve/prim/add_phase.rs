@@ -17,12 +17,23 @@ const fn first_step(phase: PhaseKind) -> Step {
 }
 
 /// The phases begin after the current one, in the order the effect lists them and before any added earlier. Nothing is
-/// added once the ending phase has begun, because no phase follows it, or before the first turn.
+/// added once the ending phase has begun, because no phase follows it, or before the first turn. Phases that come "after this main phase" are not added in another phase.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::AddPhase { phases } = effect else {
+    let Effect::AddPhase {
+        phases,
+        ce7_after_main,
+    } = effect
+    else {
         return Err(wrong_effect("AddPhase"));
     };
     let turn = cx.state().turn();
+    let main = matches!(
+        turn.step().phase(),
+        Phase::PrecombatMain | Phase::PostcombatMain
+    );
+    if *ce7_after_main && !main {
+        return Ok(Run::events(Vec::new()));
+    }
     if turn.number() == 0 || turn.step().phase() == Phase::Ending || phases.is_empty() {
         return Ok(Run::events(Vec::new()));
     }

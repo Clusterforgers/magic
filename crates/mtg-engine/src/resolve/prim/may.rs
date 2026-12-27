@@ -60,6 +60,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let asked = players.get(cx.journal().len()).copied();
     let text = asked
         .and_then(|player| super::chooser_words::may_for(cx, player, effects))
+        .or_else(|| asked.and_then(|_| super::w2d_villainous::ce7_either_question(effects)))
         .unwrap_or_else(|| wording::may(effects));
     Ok(match pick_yes_no(cx, &players, &text)? {
         Said::Ask(decision) => Run::Ask(decision),

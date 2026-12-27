@@ -3,4 +3,4 @@
 /**
  * What a game object is.
  */
-export type ObjectKind = "Card" | "Token" | "Ability" | "Emblem" | "Dungeon" | "Initiative";
+export type ObjectKind = "Card" | "Token" | "Ability" | "Emblem" | "Dungeon" | "Initiative" | "Monarch" | "Speed";

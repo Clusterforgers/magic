@@ -14,23 +14,24 @@ use crate::state::GameState;
 /// Which of a donor's activated abilities an object gains.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Lend {
-    /// Its activated abilities that are no loyalty abilities, mana abilities included ("has all activated abilities of").
-    Activated,
-    /// Its activated abilities that are no loyalty or mana abilities ("except mana abilities").
+    /// Its activated abilities that are no loyalty abilities, mana abilities included ("except for loyalty abilities").
+    Ce7NonLoyalty,
+    /// Its activated abilities that are no mana abilities ("except mana abilities").
     NonMana,
     /// Its loyalty abilities only ("has all loyalty abilities of all other planeswalkers").
     P160Loyalty,
-    /// Every one of them: the way a lent ability is found again by its place.
+    /// Every one of them, loyalty and mana abilities included ("has all activated abilities of", CR 605.1a, 606.1); also the
+    /// way a lent ability is found again by its place.
     P160Any,
 }
 
 impl Lend {
     /// Whether an activated or loyalty ability is given.
-    fn gives(self, body: &Ability) -> bool {
+    pub(crate) fn gives(self, body: &Ability) -> bool {
         let loyalty = matches!(body, Ability::Loyalty { .. });
         match self {
-            Lend::Activated => !loyalty,
-            Lend::NonMana => !loyalty && !body.is_mana_ability(),
+            Lend::Ce7NonLoyalty => !loyalty,
+            Lend::NonMana => !body.is_mana_ability(),
             Lend::P160Loyalty => loyalty,
             Lend::P160Any => true,
         }
@@ -38,7 +39,7 @@ impl Lend {
 
     /// Whether the plain mana abilities are given.
     const fn gives_mana(self) -> bool {
-        matches!(self, Lend::Activated | Lend::P160Any)
+        matches!(self, Lend::Ce7NonLoyalty | Lend::P160Any)
     }
 }
 

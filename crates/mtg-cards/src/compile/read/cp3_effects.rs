@@ -600,6 +600,7 @@ fn backs(duration: &Duration) -> Vec<String> {
         Duration::UntilEndOfCombat => &[" this combat", " until end of combat"],
         Duration::WhileYouControlSource => &[" for as long as you control ~"],
         Duration::WhileSourceOnBattlefield => &[" for as long as ~ remains on the battlefield"],
+        Duration::Ce7UntilSourceLeaves => &[" until ~ leaves the battlefield"],
         Duration::WhileSourceTapped => &[" for as long as ~ remains tapped"],
         Duration::WhileHasCounter(counter) => {
             let Some(kind) = super::counters::kind_text(counter) else {

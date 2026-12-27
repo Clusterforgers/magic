@@ -406,6 +406,10 @@ function durationWords(
     UntilEndOfCombatOnYourNextTurn: " until end of combat on their controller's next turn",
     WhileSourceOnBattlefield:
       source === null ? ' while its source stays' : ` while ${n.card(source.id)} stays`,
+    Ce7UntilSourceLeaves:
+      source === null
+        ? ' until its source leaves the battlefield'
+        : ` until ${n.card(source.id)} leaves the battlefield`,
     WhileSourceAttached:
       source === null ? ' while its source stays attached' : ` while ${n.card(source.id)} stays attached`,
     WhileYouControlSource:

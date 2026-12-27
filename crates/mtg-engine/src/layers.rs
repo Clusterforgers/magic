@@ -1336,6 +1336,7 @@ fn layer_of(wanted: &Wanted, defining: bool) -> Option<Layer> {
         | Wanted::GainAbilitiesOf(_)
         | Wanted::GainAbilitiesOfOnceEachTurn(_)
         | Wanted::R111GainNonManaAbilitiesOf(_)
+        | Wanted::Ce7GainNonLoyaltyAbilitiesOf(_)
         | Wanted::P160GainLoyaltyAbilitiesOf(_)
         | Wanted::R6702GainActivatedAndTriggeredOf(_)
         | Wanted::R114StickerAbilitiesOf(_)

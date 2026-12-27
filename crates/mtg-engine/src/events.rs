@@ -1239,6 +1239,10 @@ pub enum Event {
     MonarchChanged {
         /// The new monarch.
         player: PlayerId,
+        /// The object that stands for the title in their command zone; none in a log that names none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        object: Option<ObjectId>,
     },
     /// The Ring tempted a player (CR 701.54): their Ring level rose to `level`, and they chose `bearer`, if they controlled a creature.
     RingTempted {
@@ -1263,6 +1267,10 @@ pub enum Event {
         player: PlayerId,
         /// The new speed, 1 to 4.
         speed: u8,
+        /// The object that stands for their speed in their command zone; none in a log that names none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        object: Option<ObjectId>,
     },
     /// A player got the city's blessing (CR 702.131): a designation they keep for the rest of the game.
     CitysBlessingGained {

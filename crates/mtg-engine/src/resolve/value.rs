@@ -1715,6 +1715,7 @@ impl<'a> Scope<'a> {
                         what: Ref::Target(index),
                         slot: kept,
                         per: None,
+                        ce7_on: None,
                     } if kept == slot => Some(usize::from(*index)),
                     _ => None,
                 })?;
@@ -6548,7 +6549,14 @@ mod tests {
         let mut game = game();
         if let Some(seat) = monarch {
             let player = PlayerId::from_index(seat);
-            crate::fold::apply_event(&mut game, &Event::MonarchChanged { player }).unwrap();
+            crate::fold::apply_event(
+                &mut game,
+                &Event::MonarchChanged {
+                    player,
+                    object: None,
+                },
+            )
+            .unwrap();
         }
         let condition: Condition = serde_json::from_str(json).unwrap();
         assert_eq!(scope(&game).holds(&condition), Ok(holds));

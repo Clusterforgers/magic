@@ -739,7 +739,13 @@ fn r114_sticker_kicks(
             delta: 1,
         }));
         if let Some(at) = kick.sticker {
-            events.extend(crate::un34_stickers::put_events(state, at, on, true, 0));
+            events.extend(crate::un34_stickers::put_events(
+                state,
+                at,
+                on,
+                true,
+                kick.ce7_after.unwrap_or(0),
+            ));
         }
     }
     events
@@ -1075,17 +1081,29 @@ fn pay_with(
         PayChoice::Cancel => return Err(IllegalAnswer::NotOffered("cancel").into()),
         PayChoice::Activate(_) => return Err(IllegalAnswer::NotOffered("mana ability").into()),
         PayChoice::Manual(payment) => payment,
-        PayChoice::Complete(partial) => complete_payment_with(
-            &options.cost,
-            &options.pool,
-            &options.sources,
-            options.help(),
-            tapped,
-            options.life,
-            &options.spend,
-            &partial,
-        )
-        .map_err(IllegalAnswer::from)?,
+        PayChoice::Complete(partial) => {
+            let complete = |cost: &ManaCost| {
+                complete_payment_with(
+                    cost,
+                    &options.pool,
+                    &options.sources,
+                    options.help(),
+                    tapped,
+                    options.life,
+                    &options.spend,
+                    &partial,
+                )
+            };
+            let base = complete(&options.cost).map_err(IllegalAnswer::from)?;
+            crate::mana_plain::wished(
+                &options.cost,
+                &options.sources,
+                &options.spend,
+                &base,
+                |cost| complete(cost).ok(),
+            )
+            .unwrap_or(base)
+        }
         PayChoice::Auto => crate::mana::propose(
             &options.cost,
             &options.pool,

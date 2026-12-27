@@ -20,7 +20,7 @@
                       "Continuous": {
                         "affected": { "Target": 0 },
                         "mods": [{ "SetLandTypes": ["Plains"] }],
-                        "duration": "WhileSourceOnBattlefield"
+                        "duration": "Ce7UntilSourceLeaves"
                       }
                     }
                   ]

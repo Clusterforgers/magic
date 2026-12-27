@@ -130,6 +130,7 @@ mod tests {
             mode: None,
             divide: None,
             keeps: false,
+            ce7_why: None,
         })
     }
 

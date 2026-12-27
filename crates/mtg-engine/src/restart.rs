@@ -204,6 +204,7 @@ fn forget_the_old_game(state: &mut GameState) {
         rmt8_lives,
         rmt8_upkeeps,
         monarch,
+        ce7_monarch_object,
         citys_blessing,
         enduring_story,
         speeds,
@@ -268,6 +269,7 @@ fn forget_the_old_game(state: &mut GameState) {
     rmt8_lives.clear();
     rmt8_upkeeps.clear();
     *monarch = None;
+    *ce7_monarch_object = None;
     citys_blessing.clear();
     enduring_story.clear();
     *speeds = crate::speed::Speeds::default();

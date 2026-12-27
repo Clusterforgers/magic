@@ -522,6 +522,8 @@ pub enum Rule {
     /// The players choose artifact, creature or land during their untap steps and untap only permanents of that type
     /// (CR 502.3).
     R112UntapChosenType(Vec<PlayerId>),
+    /// The controller draws a card during the draw steps of the players, after their own draw (CR 504.1).
+    Ce7DrawDuring(Vec<PlayerId>),
     /// The players can't untap more than `count` of their permanents the selector picks during their untap steps (CR
     /// 502.3).
     UntapLimit {
@@ -1277,6 +1279,8 @@ pub(crate) struct RulesInForce {
     untap_limits: Vec<crate::rmt4_untap_limit::UntapLimit>,
     /// The players who choose the card type they untap during their untap steps (`Rule::R112UntapChosenType`).
     r112_untap_chosen: Vec<(PlayerId, ObjectId)>,
+    /// Who draws a card during whose draw steps, once for each rule (`Rule::Ce7DrawDuring`).
+    ce7_draw_during: Vec<(PlayerId, Vec<PlayerId>)>,
     unpreventable: Vec<Unpreventable>,
     casts: Vec<Cast>,
     taxes: Vec<Taxing>,
@@ -2130,6 +2134,9 @@ impl RulesInForce {
                     .map(|id| (id, counter.clone(), *most)),
             ),
             Rule::R6500ZeroLoyaltyStays(players) => self.r6500_zero_loyalty.extend(players),
+            Rule::Ce7DrawDuring(whose) => {
+                self.ce7_draw_during.push((controller, whose.clone()));
+            }
             Rule::R112UntapChosenType(players) => {
                 if let Some(source) = source {
                     self.r112_untap_chosen
@@ -2816,6 +2823,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             only: only.clone(),
         },
         GameRule::R112UntapChosenType(who) => Rule::R112UntapChosenType(scope.players(who)?),
+        GameRule::Ce7DrawDuring(whose) => Rule::Ce7DrawDuring(scope.players(whose)?),
         GameRule::UntapLimit { who, what, count } => Rule::UntapLimit {
             who: scope.players(who)?,
             what: what.clone(),
@@ -3133,6 +3141,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::LookAtFaceDown { who, .. }
         | Rule::UntapLimit { who, .. }
         | Rule::R112UntapChosenType(who)
+        | Rule::Ce7DrawDuring(who)
         | Rule::PlayersHave { who, .. }
         | Rule::ManaProduced { who, .. } => who.is_empty(),
         Rule::Cant { who, .. } => who.is_empty(),
@@ -3440,6 +3449,7 @@ static NONE: RulesInForce = RulesInForce {
     untap_during: Vec::new(),
     untap_limits: Vec::new(),
     r112_untap_chosen: Vec::new(),
+    ce7_draw_during: Vec::new(),
     unpreventable: Vec::new(),
     casts: Vec::new(),
     taxes: Vec::new(),
@@ -5097,6 +5107,25 @@ pub(crate) fn r112_untap_chosen(state: &GameState) -> &[(PlayerId, ObjectId)] {
 
 pub(crate) fn untap_limits(state: &GameState) -> &[crate::rmt4_untap_limit::UntapLimit] {
     &state.rules().untap_limits
+}
+
+/// The players who draw a card during the draw step of `active` besides it, once for each rule that says so, in turn order.
+pub(crate) fn ce7_draws_during(state: &GameState, active: PlayerId) -> Vec<PlayerId> {
+    let rules = &state.rules().ce7_draw_during;
+    if rules.is_empty() {
+        return Vec::new();
+    }
+    let drawing = |player: PlayerId| {
+        rules
+            .iter()
+            .filter(move |(who, whose)| *who == player && whose.contains(&active))
+            .map(move |_| player)
+    };
+    state
+        .turn_order_from(active)
+        .into_iter()
+        .flat_map(drawing)
+        .collect()
 }
 
 /// The permanents that untap during the untap step of `active` besides its own: those each rule in force selects among

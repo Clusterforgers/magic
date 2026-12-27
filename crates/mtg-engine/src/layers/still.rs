@@ -570,7 +570,10 @@ fn of_mod(change: &Mod) -> Reads {
 fn of_effect(state: &GameState, effect: &ContinuousEffect) -> Reads {
     let lasts = matches!(
         effect.duration,
-        Duration::UntilEndOfTurn | Duration::Forever | Duration::WhileSourceOnBattlefield
+        Duration::UntilEndOfTurn
+            | Duration::Forever
+            | Duration::WhileSourceOnBattlefield
+            | Duration::Ce7UntilSourceLeaves
     );
     let picks_permanents = match &effect.selector {
         // A card elsewhere the pass holds is read there.

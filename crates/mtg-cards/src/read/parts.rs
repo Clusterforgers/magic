@@ -497,6 +497,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
             phrase::selectors(ctx, what),
             phrase::who(ctx, whose)
         ),
+        GameRule::Ce7DrawDuring(whose) => format!(
+            "you draw a card during the draw step of {}",
+            phrase::who(ctx, whose)
+        ),
         GameRule::UntapLimit { who, what, count } => format!(
             "{} can't untap more than {count} of {} during their untap steps",
             phrase::who(ctx, who),

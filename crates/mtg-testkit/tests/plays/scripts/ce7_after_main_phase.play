@@ -1,0 +1,67 @@
+=== Seize the Day in a main phase: a combat and a main phase follow it
+players 2
+at 5 0 Main2
+bf 0 Grizzly Bears !t; Mountain*4
+hand 0 Seize the Day
+do
+cast Seize the Day > Grizzly Bears
+settle
+untapped Grizzly Bears
+until Att
+attack Grizzly Bears>1
+until Dmg
+life 1 18
+=== Seize the Day outside a main phase untaps the creature and adds nothing
+players 2
+at 5 0 End
+bf 0 Grizzly Bears !t; Mountain*4; Leyline of Anticipation
+hand 0 Seize the Day
+do
+cast Seize the Day > Grizzly Bears
+settle
+untapped Grizzly Bears
+pass
+pass
+turn 6 1
+=== Seize the Day in the beginning of combat adds no second combat
+players 2
+at 5 0 Begin
+bf 0 Grizzly Bears; Mountain*4; Leyline of Anticipation
+hand 0 Seize the Day
+do
+cast Seize the Day > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+until End
+life 1 18
+=== Seize the Day in an opponent's main phase: that opponent attacks once more
+players 4
+at 5 1 Main2
+bf 0 Mountain*4; Leyline of Anticipation
+bf 1 Grizzly Bears !t
+hand 0 Seize the Day
+do
+pass
+pass
+pass
+cast Seize the Day > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>2
+until Dmg
+life 2 18
+=== Full Throttle outside a main phase adds no combat, its second ability holds
+players 2
+at 5 0 Begin
+bf 0 Grizzly Bears; Mountain*6; Leyline of Anticipation
+hand 0 Full Throttle
+do
+cast Full Throttle
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+until End
+life 1 18

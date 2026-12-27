@@ -15,7 +15,7 @@
               {
                 "Untap": { "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
               },
-              { "AddPhase": { "phases": ["Combat", "Main"] } }
+              { "AddPhase": { "phases": ["Combat", "Main"], "ce7_after_main": true } }
             ]
           }
         }

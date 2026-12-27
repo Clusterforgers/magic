@@ -634,6 +634,7 @@ pub fn target_question(
     let wanted = specs.get(mode.map_or(spec, |(_, at)| usize::from(at)))?;
     let options = TargetOptions {
         keeps: false,
+        ce7_why: None,
         source: ObjectId(0),
         spec,
         legal: Vec::new(),
@@ -1054,6 +1055,7 @@ mod tests {
         let index = place.map_or(spec, |(_, index)| index);
         let options = TargetOptions {
             keeps: false,
+            ce7_why: None,
             source: ObjectId(1),
             spec,
             legal: Vec::new(),

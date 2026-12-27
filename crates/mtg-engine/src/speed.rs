@@ -2,17 +2,17 @@
 //! on each of its player's turns when an opponent loses life.
 //!
 //! A player who controls a permanent with start your engines! and has no speed gets speed 1 with the state-based
-//! actions. A player with speed has the inherent trigger "Whenever one or more opponents lose life during your turn, if
-//! your speed is less than 4, increase your speed by 1. This ability triggers only once each turn." (CR 702.179d): the
-//! life loss marks the rise as due while it folds, and the state-based actions give it, so like the monarch's draw it
-//! does not wait on the stack. Speed stays when the permanent leaves.
+//! actions, and with it an object in their command zone (`ce7_titles`) whose triggered ability is the inherent one of
+//! CR 702.179d: "Whenever one or more opponents lose life during your turn, if your speed is less than 4, increase your
+//! speed by 1. This ability triggers only once each turn." It uses the stack. Speed stays when the permanent leaves.
 
 use std::collections::BTreeMap;
 
 use mtg_cards::keyword::Keyword;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::characteristics::controller_of_object;
+use crate::error::EngineError;
 use crate::events::Event;
 use crate::keywords::has_keyword;
 use crate::state::GameState;
@@ -21,15 +21,11 @@ use crate::zones::Zone;
 /// The highest speed (CR 702.179b): max speed.
 pub const MAX_SPEED: u8 = 4;
 
-/// Each player's speed and the rise the turn owes.
+/// Each player's speed.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub(crate) struct Speeds {
     /// The speed of each player who has one.
     levels: BTreeMap<PlayerId, u8>,
-    /// The turn whose speed trigger has triggered: it triggers once each turn.
-    triggered_on: Option<u32>,
-    /// The active player whose speed rises at the next state-based check.
-    due: Option<PlayerId>,
 }
 
 impl Speeds {
@@ -51,44 +47,24 @@ impl GameState {
     }
 }
 
-/// Folds a player's new speed; a rise that was due is given.
-pub(crate) fn set(state: &mut GameState, player: PlayerId, speed: u8) {
-    let rises = speed > state.speed(player);
+/// Folds a player's new speed; `object`, when one is named, stands for it from now on.
+pub(crate) fn set(
+    state: &mut GameState,
+    player: PlayerId,
+    speed: u8,
+    object: Option<ObjectId>,
+) -> Result<(), EngineError> {
     state.speeds.levels.insert(player, speed.min(MAX_SPEED));
-    // A reduction (`Effect::ReduceSpeed`) leaves a rise that is due for later.
-    if rises && state.speeds.due == Some(player) {
-        state.speeds.due = None;
+    match object {
+        Some(object) => crate::ce7_titles::put_speed(state, player, object),
+        None => Ok(()),
     }
-}
-
-/// Marks the rise of the active player's speed as due when `player` losing `amount` life triggers it: an opponent of
-/// the active player lost life on their turn, the active player has speed below 4, and it has not triggered this turn.
-pub(crate) fn on_life_lost(state: &mut GameState, player: PlayerId, amount: u32) {
-    let active = state.turn.active;
-    let turn = state.turn.number;
-    let speed = state.speed(active);
-    if amount == 0
-        || player == active
-        || speed == 0
-        || speed >= MAX_SPEED
-        || state.speeds.triggered_on == Some(turn)
-    {
-        return;
-    }
-    state.speeds.triggered_on = Some(turn);
-    state.speeds.due = Some(active);
 }
 
 /// What one pass of the state-based actions gives: speed 1 to each player with none who controls a permanent with
-/// start your engines!, and the rise that is due.
+/// start your engines!.
 pub(crate) fn sync(state: &GameState) -> Vec<Event> {
     let mut events = Vec::new();
-    if let Some(player) = state.speeds.due
-        && state.is_alive(player)
-    {
-        let speed = (state.speed(player) + 1).min(MAX_SPEED);
-        events.push(Event::SpeedChanged { player, speed });
-    }
     if !state.possible.engines {
         return events;
     }
@@ -102,17 +78,18 @@ pub(crate) fn sync(state: &GameState) -> Vec<Event> {
         .collect();
     starting.sort_unstable();
     starting.dedup();
-    events.extend(
-        starting
-            .into_iter()
-            .map(|player| Event::SpeedChanged { player, speed: 1 }),
-    );
+    let mut next = state.next_object;
+    events.extend(starting.into_iter().map(|player| Event::SpeedChanged {
+        player,
+        speed: 1,
+        object: Some(crate::ce7_titles::take_id(&mut next)),
+    }));
     events
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: start your engines! gives its controller speed 1 once; an opponent's life loss on your turn raises your speed once that turn and never past 4; your own loss, a loss on another turn and a player without speed raise nothing.
+    //! Goal: start your engines! gives its controller speed 1 once with the object that carries its triggered ability, two players at once an object each, a permanent without the keyword gives none, and a speed never passes 4.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -148,11 +125,6 @@ mod tests {
         }
     }
 
-    fn lose(game: &mut GameState, player: PlayerId, amount: u32) {
-        apply_event(game, &Event::LifeLost { player, amount }).unwrap();
-        settle(game);
-    }
-
     #[test]
     fn start_your_engines_gives_speed_one_once() {
         let mut game = state(vec![vec![], vec![]], vec![vec![racer(), racer()], vec![]]);
@@ -160,7 +132,8 @@ mod tests {
             sync(&game),
             [Event::SpeedChanged {
                 player: ME,
-                speed: 1
+                speed: 1,
+                object: Some(ObjectId(game.next_object)),
             }]
         );
         settle(&mut game);
@@ -177,57 +150,24 @@ mod tests {
         assert_eq!(sync(&game), []);
     }
 
-    #[rstest]
-    #[case::an_opponent_loses_life(1, FOE, 1, 2)]
-    #[case::your_own_loss(1, ME, 3, 1)]
-    #[case::no_speed_rises_nothing(0, FOE, 1, 0)]
-    #[case::max_speed_stays(4, FOE, 1, 4)]
-    fn a_loss_on_your_turn_raises_your_speed(
-        #[case] start: u8,
-        #[case] loser: PlayerId,
-        #[case] amount: u32,
-        #[case] expected: u8,
-    ) {
-        let mut game = state(vec![vec![], vec![]], vec![vec![], vec![]]);
-        if start > 0 {
-            set(&mut game, ME, start);
-        }
-        lose(&mut game, loser, amount);
-        assert_eq!(game.speed(ME), expected);
-    }
-
     #[test]
-    fn the_rise_triggers_once_each_turn() {
-        let mut game = state(vec![vec![], vec![]], vec![vec![], vec![]]);
-        set(&mut game, ME, 1);
-        lose(&mut game, FOE, 1);
-        lose(&mut game, FOE, 2);
-        assert_eq!(game.speed(ME), 2);
-        game.turn.number += 1;
-        lose(&mut game, FOE, 1);
-        assert_eq!(game.speed(ME), 3);
-    }
-
-    #[test]
-    fn a_loss_on_an_opponents_turn_raises_nothing() {
-        let mut game = state(vec![vec![], vec![]], vec![vec![], vec![]]);
-        set(&mut game, FOE, 1);
-        lose(&mut game, ME, 1);
-        assert_eq!(game.speed(FOE), 1);
-    }
-
-    #[test]
-    fn speed_gained_after_the_loss_does_not_rise_that_turn() {
-        let mut game = state(vec![vec![], vec![]], vec![vec![racer()], vec![]]);
-        apply_event(
-            &mut game,
-            &Event::LifeLost {
-                player: FOE,
-                amount: 2,
-            },
-        )
-        .unwrap();
+    fn two_players_who_start_together_get_an_object_each() {
+        let mut game = state(vec![vec![], vec![]], vec![vec![racer()], vec![racer()]]);
         settle(&mut game);
-        assert_eq!(game.speed(ME), 1);
+        assert_eq!((game.speed(ME), game.speed(FOE)), (1, 1));
+        for player in [ME, FOE] {
+            assert_eq!(game.zone(Zone::Command(player)).len(), 1);
+        }
+    }
+
+    #[rstest]
+    #[case(1, 1)]
+    #[case(4, 4)]
+    #[case(5, 4)]
+    fn a_speed_never_passes_the_highest(#[case] to: u8, #[case] is: u8) {
+        let mut game = state(vec![vec![], vec![]], vec![vec![], vec![]]);
+        set(&mut game, ME, to, None).unwrap();
+        assert_eq!(game.speed(ME), is);
+        assert_eq!(game.has_max_speed(ME), is == MAX_SPEED);
     }
 }

@@ -38,7 +38,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .into_iter()
         .filter(|player| cx.state().is_alive(*player))
         .collect();
-    let (candidates, mut own) = candidates_of(cx, from, &choosers)?;
+    let (mut candidates, mut own) = candidates_of(cx, from, &choosers)?;
+    super::ce7_hosts::keep(cx, bind, &mut candidates, &mut own);
     let total = candidates.len();
     let min = at_most(cx, &count.min, total)?;
     let most = match &count.max {

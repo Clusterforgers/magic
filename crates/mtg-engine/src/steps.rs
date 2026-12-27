@@ -19,7 +19,7 @@ use crate::flow::Progress;
 use crate::object::{GameObject, PermanentState};
 use crate::player::Player;
 use crate::priority::all_passed;
-use crate::rules::{cant_draw, max_hand_size, skips_draw_step, untap_during};
+use crate::rules::{cant_draw, ce7_draws_during, max_hand_size, skips_draw_step, untap_during};
 use crate::stack::resolve_top;
 use crate::state::{GameResult, GameState};
 use crate::turn::{ExtraTurn, Step};
@@ -64,6 +64,10 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
                 for player in state.active_players() {
                     events.extend(draw(state, player, state.ruleset().draw_step_cards()));
                 }
+                // "You draw a card during each opponent's draw step" comes after that player's own draw.
+                if let Some(active) = active {
+                    events.extend(ce7_more_draws(state, active, &events));
+                }
             }
             events.push(grant(state));
             Progress::Events(events)
@@ -78,9 +82,7 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
             if let Some(decision) = crate::p170b_contraptions::reassembly_question(state) {
                 return Progress::Decide(decision);
             }
-            let mut events = crate::monarch::end_step_draw(state);
-            events.push(grant(state));
-            Progress::Events(events)
+            Progress::Events(vec![grant(state)])
         }
         // The Sagas of the active player get a lore counter as the precombat main phase begins (CR 714.3b), and
         // the rad counters of the active player mill (CR 725.2), then they roll to visit their Attractions (CR 505.5).
@@ -348,6 +350,25 @@ pub(crate) fn draw_exact(state: &GameState, player: PlayerId, count: usize) -> V
         .collect()
 }
 
+/// The draws other players make during the draw step of `active`, after those already `drawn`.
+fn ce7_more_draws(state: &GameState, active: PlayerId, drawn: &[Event]) -> Vec<Event> {
+    let mut more: Vec<Event> = Vec::new();
+    let mut before: Vec<PlayerId> = Vec::new();
+    for player in ce7_draws_during(state, active) {
+        // The cards below those this player draws in the same step.
+        let nth = before.iter().filter(|earlier| **earlier == player).count()
+            + drawn
+                .iter()
+                .filter(
+                    |event| matches!(event, Event::CardDrawn { player: who, .. } if *who == player),
+                )
+                .count();
+        more.extend(draw(state, player, nth + 1).into_iter().skip(nth));
+        before.push(player);
+    }
+    more
+}
+
 fn declare_attackers(state: &GameState) -> Progress {
     let seat = state.turn().active();
     if !state.combat().attackers_declared() {
@@ -479,8 +500,6 @@ fn combat_damage(state: &GameState, pass: DamagePass) -> Progress {
         });
     }
     let mut events = damage_events(state, pass);
-    events.extend(crate::monarch::taken_by_combat(state, &events));
-    events.extend(crate::w15a_initiative::w15a_taken_by_combat(state, &events));
     events.push(grant(state));
     Progress::Events(events)
 }

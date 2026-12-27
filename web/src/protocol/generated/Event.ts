@@ -1164,7 +1164,11 @@ r513_end_step?: boolean, } } | { "MonarchChanged": {
 /**
  * The new monarch.
  */
-player: PlayerId, } } | { "RingTempted": { 
+player: PlayerId, 
+/**
+ * The object that stands for the title in their command zone; none in a log that names none.
+ */
+object?: ObjectId, } } | { "RingTempted": { 
 /**
  * The tempted player.
  */
@@ -1188,7 +1192,11 @@ player: PlayerId,
 /**
  * The new speed, 1 to 4.
  */
-speed: number, } } | { "CitysBlessingGained": { 
+speed: number, 
+/**
+ * The object that stands for their speed in their command zone; none in a log that names none.
+ */
+object?: ObjectId, } } | { "CitysBlessingGained": { 
 /**
  * Who got it.
  */

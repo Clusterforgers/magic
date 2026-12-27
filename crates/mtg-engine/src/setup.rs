@@ -750,6 +750,7 @@ impl GameState {
             rivalry: crate::rivalry::Rivalry::default(),
             last_turn_of: None,
             monarch: None,
+            ce7_monarch_object: None,
             player_controls: Vec::new(),
             citys_blessing: std::collections::BTreeSet::new(),
             enduring_story: std::collections::BTreeSet::new(),

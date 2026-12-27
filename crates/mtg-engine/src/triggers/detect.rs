@@ -16,6 +16,7 @@ use mtg_cards::value::{CounterKind, DayNight, TallyEvent};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
+mod ce7_token_dies;
 mod did;
 mod l293_discards;
 mod r111_on_trigger;
@@ -746,7 +747,7 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
         if let Some(moved) = &moved {
             found.extend(arrived(pre, post, moved));
         }
-        found.extend(moved);
+        found.extend(moved.map(|moved| ce7_token_dies::as_the_token(pre, events, moved)));
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));
         found.extend(r288_final_chapter::r288_happened(pre, event, post));
@@ -1616,7 +1617,9 @@ fn about_players_and_permanents(
             player: *player,
             bearer: *bearer,
         }),
-        Event::MonarchChanged { player } => found.push(Happened::BecameMonarch { player: *player }),
+        Event::MonarchChanged { player, .. } => {
+            found.push(Happened::BecameMonarch { player: *player });
+        }
         Event::InitiativeTaken { player, .. } => {
             found.push(Happened::TookInitiative { player: *player });
         }

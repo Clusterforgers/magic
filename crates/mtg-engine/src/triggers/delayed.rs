@@ -186,6 +186,17 @@ impl Delayed {
         &self.duration
     }
 
+    /// The player the name was bound to as it was set up; none for any other reference.
+    fn bound_player(&self, who: &mtg_cards::refs::Ref) -> Option<PlayerId> {
+        let mtg_cards::refs::Ref::Bound(name) = who else {
+            return None;
+        };
+        self.bindings
+            .get(name)?
+            .iter()
+            .find_map(|target| target.player())
+    }
+
     /// Whether its duration has run out in `state`, so it no longer waits for anything.
     ///
     /// A delayed trigger of a player who has left the game is gone with them.
@@ -229,18 +240,7 @@ impl Delayed {
             }
             // Ends once the player the name was bound to has finished a turn after the one it was set up in.
             Duration::R6700UntilEndOfTheirNextTurn(who) => {
-                let player = match who {
-                    mtg_cards::refs::Ref::Bound(name) => {
-                        self.bindings.get(name).and_then(|bound| {
-                            bound.iter().find_map(|target| match target {
-                                crate::choose::Target::Player(player) => Some(*player),
-                                crate::choose::Target::Object(_) => None,
-                            })
-                        })
-                    }
-                    _ => None,
-                };
-                player.is_none_or(|player| {
+                self.bound_player(who).is_none_or(|player| {
                     !state.is_alive(player)
                         || state
                             .r379_since
@@ -249,18 +249,10 @@ impl Delayed {
                 })
             }
             // Ends once the player the name was bound to has no counter of the kind, and does not come back.
-            Duration::R122WhilePlayerHasCounter(who, counter) => {
-                let player = match who {
-                    mtg_cards::refs::Ref::Bound(name) => self
-                        .bindings
-                        .get(name)
-                        .and_then(|bound| bound.iter().find_map(|target| target.player())),
-                    _ => None,
-                };
-                player
-                    .and_then(|player| state.player(player))
-                    .is_none_or(|player| player.counters_of(counter) == 0)
-            }
+            Duration::R122WhilePlayerHasCounter(who, counter) => self
+                .bound_player(who)
+                .and_then(|player| state.player(player))
+                .is_none_or(|player| player.counters_of(counter) == 0),
             Duration::WhileSourceOnBattlefield => !state.object(self.source.id).is_some_and(|o| {
                 o.counter() == self.source.counter && o.zone().is_permanent_zone()
             }),
@@ -271,6 +263,7 @@ impl Delayed {
             | Duration::R109ThatCombat(_)
             | Duration::DuringItsControllersNextTurn
             | Duration::UntilItsControllersNextCombatEnds
+            | Duration::Ce7UntilSourceLeaves
             | Duration::WhileYouControlSource
             | Duration::WhileSourceTapped
             | Duration::WhileSourceAttached

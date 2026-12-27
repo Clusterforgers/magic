@@ -50,7 +50,7 @@ impl Seen {
                 Event::TokenCreated(token) if token.name == "Servo" => self.servos += 1,
                 Event::Learned { .. } => self.learns += 1,
                 Event::CitysBlessingGained { .. } => self.blessings += 1,
-                Event::MonarchChanged { player } => {
+                Event::MonarchChanged { player, .. } => {
                     self.monarchs += 1;
                     self.taken_from_another += u64::from(monarch.is_some_and(|was| was != *player));
                     monarch = Some(*player);

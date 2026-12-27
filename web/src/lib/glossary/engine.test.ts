@@ -95,6 +95,7 @@ const EFFECTS: Record<string, string> = {
   ControlPlayer: 'Control another player',
   RestartGame: 'Restart the game',
   ReduceSpeed: 'Speed',
+  IncreaseSpeed: 'Speed',
   BecomeMonarch: 'Monarch',
   RingTempts: 'The Ring tempts you',
   TakeInitiative: 'Initiative',

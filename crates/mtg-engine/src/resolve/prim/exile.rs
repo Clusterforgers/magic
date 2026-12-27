@@ -2,13 +2,14 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
-use mtg_cards::refs::Ref;
+use mtg_cards::refs::{EXILED_SLOT, Ref};
 
 use super::moved_as::count_entry;
 use super::wrong_effect;
-use crate::choose::Target;
+use crate::choose::{Questions, Stop, Target};
 use crate::events::{Event, ZoneCause};
-use crate::object::{ObjectKind, ObjectRef};
+use crate::memory::Remembered;
+use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::snapshot::snapshot;
 use crate::zones::Zone;
@@ -61,6 +62,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut events = Vec::new();
     let mut snapshots = Vec::new();
     let mut exiled = Vec::new();
+    let mut piles = Vec::new();
     let mut named = cx.scope.live_objects(what)?;
     // "Exile that card" / "exile ~" after it died: the card it became in the graveyard, one zone change on (CR 400.7e), as
     // `Move` finds it.
@@ -102,6 +104,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             to: Zone::Exile,
             cause,
         });
+        piles.push(object);
         exiled.push(Target::Object(ObjectRef {
             id: object.id(),
             counter: object.counter() + 1,
@@ -112,6 +115,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .into_iter()
                 .map(Target::Object),
         );
+    }
+    match ce7_last_of_piles(cx, &piles) {
+        Ok(ordered) => events.extend(ordered),
+        Err(stop) => return Stop::settle(Err(stop)),
     }
     Ok(Run::Done {
         events,
@@ -127,6 +134,47 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots,
         next: Next::Sibling,
     })
+}
+
+/// The cards of each merged or melded permanent among `piles` in the order in which the ability's controller has them
+/// exiled, remembered by a source that asks which was the last (CR 613.7m; the Duplicant ruling): nothing for any other
+/// source, and no question for a permanent of one card.
+fn ce7_last_of_piles(cx: &Cx<'_>, piles: &[&GameObject]) -> Result<Vec<Event>, Stop> {
+    let source = cx.scope.source;
+    let state = cx.state();
+    let mut questions = Questions::new(cx);
+    let mut events = Vec::new();
+    for object in piles.iter().filter(|object| object.merged().is_some()) {
+        let cards = crate::merged::ce6_cards_in(object);
+        let asks = cards.len() > 1
+            && state.object(source.id).is_some_and(|by| {
+                by.counter() == source.counter
+                    && by.zone() == Zone::Battlefield
+                    && crate::ability_reader::ce7_reads_last_exiled(by.card())
+            });
+        if !asks {
+            continue;
+        }
+        let mut became = crate::merged::become_apart(object);
+        became.push(ObjectRef {
+            id: object.id(),
+            counter: object.counter() + 1,
+        });
+        let text = "Put the exiled cards in order: the last one counts as exiled last.";
+        let order = questions.order(cx.controller(), cards, text.to_owned())?;
+        let objects: Vec<ObjectRef> = order
+            .iter()
+            .filter_map(|id| became.iter().find(|card| card.id == *id).copied())
+            .collect();
+        events.push(Event::Remembered(Box::new(Remembered {
+            source,
+            slot: EXILED_SLOT.to_owned(),
+            objects,
+            values: Vec::new(),
+            replace: false,
+        })));
+    }
+    Ok(events)
 }
 
 #[cfg(test)]

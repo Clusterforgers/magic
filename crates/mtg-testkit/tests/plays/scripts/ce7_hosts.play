@@ -1,0 +1,45 @@
+=== Stonehewer Giant: the Equipment goes on a creature it can equip (Goblin Brawler is none)
+players 2
+bf 0 Stonehewer Giant; Goblin Brawler; Grizzly Bears; Plains*2
+lib 0 Swiftfoot Boots; Forest*3
+do
+act Stonehewer Giant
+settle
+cards Swiftfoot Boots
+settle
+refuse cards Goblin Brawler
+cards Grizzly Bears
+settle
+attached Swiftfoot Boots to Grizzly Bears
+=== Stonehewer Giant: with one creature it can equip nothing is asked
+players 2
+bf 0 Stonehewer Giant; Goblin Brawler; Plains*2
+lib 0 Swiftfoot Boots; Forest*3
+do
+act Stonehewer Giant
+settle
+cards Swiftfoot Boots
+settle
+attached Swiftfoot Boots to Stonehewer Giant
+=== Reins of the Vinesteed does not go on a creature with protection from green
+players 2
+bf 0 Grizzly Bears; Reins of the Vinesteed !a0.0; Swamp*3
+bf 1 Runeclaw Bear; Blightbeetle
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+y
+settle
+attached Reins of the Vinesteed to Runeclaw Bear
+=== Reins of the Vinesteed stays in the graveyard when no creature can carry it
+players 2
+bf 0 Dunerider Outlaw; Llanowar Elves; Elvish Visionary; Reins of the Vinesteed !a0.1; Swamp*3
+bf 1 Goblin Brawler
+hand 0 Murder
+do
+cast Murder > Llanowar Elves
+settle
+y
+settle
+attached Reins of the Vinesteed to Elvish Visionary

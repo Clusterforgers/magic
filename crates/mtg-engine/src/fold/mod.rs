@@ -439,17 +439,23 @@ fn show_learned(state: &mut GameState, event: &Event) {
 }
 
 /// The designations of the game: day or night (CR 726), the monarch (CR 724) and the city's blessing (CR 702.131).
-fn designate(state: &mut GameState, event: &Event) {
+fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     match event {
         Event::DayNightChanged { to } => state.day_night = Some(*to),
-        Event::MonarchChanged { player } => crate::monarch::set(state, Some(*player)),
+        Event::MonarchChanged { player, object } => {
+            crate::monarch::set(state, *player, *object)?;
+        }
         Event::CitysBlessingGained { player } => {
             state.citys_blessing.insert(*player);
         }
         Event::EnduringStoryGained { player } => {
             state.enduring_story.insert(*player);
         }
-        Event::SpeedChanged { player, speed } => crate::speed::set(state, *player, *speed),
+        Event::SpeedChanged {
+            player,
+            speed,
+            object,
+        } => crate::speed::set(state, *player, *speed, *object)?,
         Event::RingBearerLost { player } => {
             if let Some(ring) = state.ring.get_mut(player) {
                 ring.bearer = None;
@@ -471,6 +477,7 @@ fn designate(state: &mut GameState, event: &Event) {
         }
         _ => {}
     }
+    Ok(())
 }
 
 /// The permanents of the players whose turn begins (the active player, and in Two-Headed Giant their teammate, CR 805.3).
@@ -795,7 +802,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::RingBearerLost { .. }
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
-        | Event::SpeedChanged { .. } => designate(state, event),
+        | Event::SpeedChanged { .. } => designate(state, event)?,
 
         Event::PermanentTapped { object } => {
             set_tapped(state, *object, true)?;
@@ -954,6 +961,7 @@ pub(crate) fn create_effect(
     if matches!(
         effect.duration,
         mtg_cards::modify::Duration::WhileSourceOnBattlefield
+            | mtg_cards::modify::Duration::Ce7UntilSourceLeaves
             | mtg_cards::modify::Duration::WhileYouControlSource
             | mtg_cards::modify::Duration::WhileSourceTapped
             | mtg_cards::modify::Duration::WhileYouControlSourceTapped
@@ -1564,10 +1572,6 @@ fn player_lost(
     player.status = PlayerStatus::Lost(reason.clone());
     player.failed_draws = 0;
     state.combat.player_left(id);
-    if state.monarch == Some(id) {
-        let successor = crate::monarch::successor(state, id);
-        crate::monarch::set(state, successor);
-    }
     let successor = state.next_alive_after(id);
     if let Some(priority) = &mut state.priority {
         priority.passed.remove(&id);

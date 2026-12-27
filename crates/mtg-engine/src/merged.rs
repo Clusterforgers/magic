@@ -494,6 +494,16 @@ pub(crate) fn ce6_cards_in(object: &GameObject) -> Vec<ObjectId> {
     })
 }
 
+/// The ids of the tokens a merged permanent is made of besides its first part.
+pub(crate) fn ce7_tokens_under(object: &GameObject) -> Vec<ObjectId> {
+    object.merged().map_or_else(Vec::new, |merged| {
+        (merged.others().iter())
+            .filter(|part| part.is_token())
+            .map(Component::id)
+            .collect()
+    })
+}
+
 /// The cards that leave with `object` as the objects they become in the next zone (CR 400.7, 729.3).
 pub(crate) fn become_apart(object: &GameObject) -> Vec<ObjectRef> {
     object

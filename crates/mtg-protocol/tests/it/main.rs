@@ -27,6 +27,7 @@ mod card_grants_games_hidden;
 mod card_grants_hidden;
 mod cast_hidden;
 mod ce29_player_rules_view;
+mod ce7_titles_view;
 mod chosen_view;
 mod cipher_view;
 mod coin_call_wire;

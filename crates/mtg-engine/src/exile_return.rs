@@ -257,7 +257,14 @@ mod tests {
             .object(game.zone(Zone::Battlefield)[1])
             .unwrap()
             .reference();
-        apply_event(&mut game, &Event::MonarchChanged { player: ME }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: ME,
+                object: None,
+            },
+        )
+        .unwrap();
         apply_event(
             &mut game,
             &Event::ZoneChanged {
@@ -294,6 +301,7 @@ mod tests {
             &mut game,
             &Event::MonarchChanged {
                 player: PlayerId::from_index(becomes),
+                object: None,
             },
         )
         .unwrap();
@@ -320,9 +328,23 @@ mod tests {
     #[test]
     fn a_released_card_still_returns_after_the_designation_moves_on() {
         let (mut game, bear) = jailed(2);
-        apply_event(&mut game, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_eq!(returns(&game).len(), 1);
-        apply_event(&mut game, &Event::MonarchChanged { player: ME }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: ME,
+                object: None,
+            },
+        )
+        .unwrap();
         // The designation back with its exiler does not take the release back.
         assert_eq!(returns(&game).len(), 1);
         assert_eq!(game.object(bear.id).unwrap().zone(), Zone::Exile);
@@ -336,6 +358,9 @@ mod tests {
             reason: crate::player::LossReason::Conceded,
         };
         apply_event(&mut game, &lost).unwrap();
+        // The state-based check gives the title on (CR 725.4).
+        let passed = crate::monarch::sba(&game).unwrap();
+        apply_event(&mut game, &passed).unwrap();
         assert_eq!(game.monarch(), Some(FOE));
         assert_eq!(returns(&game).len(), 1);
         assert_eq!(game.object(bear.id).unwrap().zone(), Zone::Exile);
@@ -354,7 +379,14 @@ mod tests {
             },
         )
         .unwrap();
-        apply_event(&mut game, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_eq!(returns(&game).len(), 0);
     }
 
@@ -363,7 +395,14 @@ mod tests {
         let (waiting, _) = jailed(2);
         let (mut released, _) = jailed(2);
         assert_eq!(waiting.state_hash(), released.state_hash());
-        apply_event(&mut released, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut released,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_ne!(waiting.state_hash(), released.state_hash());
     }
 }

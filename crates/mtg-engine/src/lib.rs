@@ -146,6 +146,8 @@ mod c9_emerge_ways;
 pub mod caps;
 mod ce6_as_own;
 mod ce6_linked;
+pub mod ce7_spend_wishes;
+pub mod ce7_titles;
 pub mod characteristics;
 mod checked;
 pub mod choose;

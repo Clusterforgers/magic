@@ -163,7 +163,7 @@ fn leaves(game: &mut GameState, name: &str) {
 }
 
 /// The modifications the engine runs.
-const MODIFICATIONS: [&str; 39] = [
+const MODIFICATIONS: [&str; 40] = [
     r#"{"ModifyPT":{"power":2,"toughness":-1}}"#,
     r#"{"SetPT":{"power":5,"toughness":1}}"#,
     r#""SwitchPT""#,
@@ -200,6 +200,7 @@ const MODIFICATIONS: [&str; 39] = [
     r#""R6700KeepsLastLoyalty""#,
     r#"{"R111GainNonManaAbilitiesOf":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
     r#"{"P160GainLoyaltyAbilitiesOf":{"Each":[{"Type":"Planeswalker"},"Other"]}}"#,
+    r#"{"Ce7GainNonLoyaltyAbilitiesOf":{"Each":[{"Type":"Planeswalker"}]}}"#,
     r#""R119CantBeBeamedUp""#,
     r#""R2013AllCreatureNames""#,
     r#"{"GainAbilitiesOfOnceEachTurn":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#,
@@ -312,6 +313,7 @@ fn the_table_of_modifications_has_every_variant_of_the_dsl() {
             | mtg_cards::modify::Modification::GainAbilitiesOf(_)
             | mtg_cards::modify::Modification::GainAbilitiesOfOnceEachTurn(_)
             | mtg_cards::modify::Modification::R111GainNonManaAbilitiesOf(_)
+            | mtg_cards::modify::Modification::Ce7GainNonLoyaltyAbilitiesOf(_)
             | mtg_cards::modify::Modification::P160GainLoyaltyAbilitiesOf(_)
             | mtg_cards::modify::Modification::R6702GainActivatedAndTriggeredOf(_)
             // The stickers on other objects (`r114_04_stickers` tests it).

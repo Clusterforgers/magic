@@ -39,6 +39,10 @@ pub enum ObjectKind {
     Dungeon,
     /// The initiative in its holder's command zone (CR 725).
     Initiative,
+    /// The monarch's title in its holder's command zone (CR 725.2).
+    Monarch,
+    /// A player's speed in their command zone (CR 702.179d).
+    Speed,
 }
 
 impl ObjectKind {

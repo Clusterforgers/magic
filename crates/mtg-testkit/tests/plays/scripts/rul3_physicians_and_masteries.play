@@ -253,6 +253,7 @@ until Att
 attack Hill Giant>1
 settle
 opt 1
+opt 1
 settle
 count 0 Hill Giant 3
 until Main2

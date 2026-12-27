@@ -807,7 +807,9 @@ fn doings(state: &GameState, event: &Event) -> Vec<Doing> {
         } => found.push(Doing::PhaseOut { object: *object }),
         Event::PermanentUntapped { object } => found.push(Doing::Untap { object: *object }),
         Event::Suspected { object } => found.push(Doing::BecomeSuspected { object: *object }),
-        Event::MonarchChanged { player } => found.push(Doing::BecomeMonarch { player: *player }),
+        Event::MonarchChanged { player, .. } => {
+            found.push(Doing::BecomeMonarch { player: *player });
+        }
         _ => {}
     }
     found

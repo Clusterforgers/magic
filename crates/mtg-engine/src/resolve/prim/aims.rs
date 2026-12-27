@@ -5,9 +5,7 @@ use mtg_core::ids::PlayerId;
 
 use crate::choose::{ChoiceOption, Questions, Stop};
 use crate::combat::AttackTarget;
-
-/// The option that has every creature asked for on its own.
-const EACH: &str = "Choose for each of them";
+use crate::tokens::AIM_EACH as EACH;
 
 /// What each of the creatures `named` attacks, chosen by `player` among `targets`; nothing for any of them while there is
 /// nothing to attack. `all` names them together ("the tokens").

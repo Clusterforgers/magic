@@ -482,6 +482,7 @@ const RUNS: &[&str] = &[
     "Effect.BecomeMonarch",
     "Effect.Revive",
     "Effect.ReduceSpeed",
+    "Effect.IncreaseSpeed",
     "Effect.ControlPlayer",
     "Effect.R6701ControlCombat",
     "Effect.ControlPlayer.By",
@@ -619,6 +620,7 @@ const RUNS: &[&str] = &[
     "Duration.WhileSourceTapped",
     "Duration.R113While",
     "Duration.WhileYouControlSourceTapped",
+    "Duration.Ce7UntilSourceLeaves",
     "Duration.R109ThatCombat",
     "Duration.DuringItsControllersNextTurn",
     "Duration.WhileHasCounter",
@@ -768,6 +770,7 @@ const RUNS: &[&str] = &[
     "Rule.UntapDuring",
     "Rule.UntapLimit",
     "Rule.R112UntapChosenType",
+    "Rule.Ce7DrawDuring",
     "Rule.SkipDrawStep",
     "Rule.R6007ExhaustAgain",
     "Rule.R122CascadeLand",
@@ -884,6 +887,7 @@ const RUNS: &[&str] = &[
     "Mod.R6702GainActivatedAndTriggeredOf",
     "Mod.R114StickerAbilitiesOf",
     "Mod.R111GainNonManaAbilitiesOf",
+    "Mod.Ce7GainNonLoyaltyAbilitiesOf",
     "Mod.P160GainLoyaltyAbilitiesOf",
     "Mod.LoseAbilities",
     "Mod.LoseAbilitiesExceptMana",
@@ -1778,6 +1782,8 @@ mod tests {
         "Duration.WhileYouControlSourceTapped",
         true
     )]
+    #[case::ce7_continuous_until_the_source_leaves("Duration.Ce7UntilSourceLeaves", true)]
+    #[case::ce7_a_rule_until_the_source_leaves("Rule.Duration.Ce7UntilSourceLeaves", false)]
     #[case::a_rule_while_you_control_the_tapped_source(
         "Rule.Duration.WhileYouControlSourceTapped",
         false
@@ -1828,6 +1834,7 @@ mod tests {
     #[case::the_color_chosen_for_a_commander("Mod.SetCommanderColor", true)]
     #[case::granted_abilities("Mod.GrantAbility", true)]
     #[case::abilities_of_other_cards("Mod.GainAbilitiesOf", true)]
+    #[case::all_but_loyalty_abilities("Mod.Ce7GainNonLoyaltyAbilitiesOf", true)]
     #[case::lost_abilities("Mod.LoseAbilities", true)]
     #[case::changes_of_control("Mod.SetController", true)]
     #[case::attack_restrictions("Mod.CantAttack", true)]

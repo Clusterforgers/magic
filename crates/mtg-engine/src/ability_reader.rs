@@ -50,30 +50,24 @@ pub(crate) fn printed(object: &GameObject) -> impl Iterator<Item = (AbilityRef, 
 }
 
 /// The activated abilities a card lends to a permanent that gains the abilities of it, each with its index: the activated
-/// rules in order, then the plain mana abilities the card has (a basic land's own) numbered after the rules.
+/// rules in order (loyalty abilities among them, CR 606.1), then the plain mana abilities the card has (a basic land's own) numbered after the rules.
 pub(crate) fn lendable(card: &CardDefinition) -> Vec<(usize, Arc<Ability>)> {
     let rules = card
         .rules
         .iter()
         .enumerate()
-        .filter(|(_, rules)| matches!(***rules, Ability::Activated { .. }))
+        .filter(|(_, rules)| {
+            matches!(
+                ***rules,
+                Ability::Activated { .. } | Ability::Loyalty { .. }
+            )
+        })
         .map(|(index, rules)| (index, Arc::clone(rules)));
     let mana = card.abilities.iter().enumerate().map(|(at, def)| {
         let AbilityDef::Mana(mana) = def;
         (card.rules.len() + at, tap_for_mana(mana.produces))
     });
     rules.chain(mana).collect()
-}
-
-/// The loyalty abilities printed on a card, each with its index among its rules, which an object that has "all loyalty
-/// abilities of" it gains (`Modification::P160GainLoyaltyAbilitiesOf`).
-pub(crate) fn p160_loyalty_lendable(card: &CardDefinition) -> Vec<(usize, Arc<Ability>)> {
-    card.rules
-        .iter()
-        .enumerate()
-        .filter(|(_, rules)| matches!(***rules, Ability::Loyalty { .. }))
-        .map(|(index, rules)| (index, Arc::clone(rules)))
-        .collect()
 }
 
 /// The plain mana abilities printed on a card (a basic land's own), which a permanent that has its abilities lends
@@ -420,6 +414,13 @@ pub(crate) fn clread27_reads_exiled(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| {
         serde_json::to_string(&**rules)
             .is_ok_and(|text| ASKS.iter().any(|asks| text.contains(asks)))
+    })
+}
+
+/// Whether a card with this definition asks which card was exiled with it last (`Ref::LastExiledWith`).
+pub(crate) fn ce7_reads_last_exiled(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules).is_ok_and(|text| text.contains("\"LastExiledWith\""))
     })
 }
 

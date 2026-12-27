@@ -12,6 +12,7 @@ mod anchor;
 pub(crate) mod assist;
 pub(crate) mod barred;
 mod c9_emerge_reduce;
+mod ce7_payable;
 pub(crate) mod companion;
 mod division;
 mod dk1c5_unlock;

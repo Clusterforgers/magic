@@ -50,7 +50,7 @@ fn says(json: &str, text: &str) -> bool {
     "Whenever ~ attacks, create a tapped colorless land token named Everywhere that is every basic land type."
 )]
 #[case::becomes_a_plains(
-    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Land"}]}}],"effects":[{"May":{"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetLandTypes":["Plains"]}],"duration":"WhileSourceOnBattlefield"}}]}}]}}"#,
+    r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Land"}]}}],"effects":[{"May":{"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetLandTypes":["Plains"]}],"duration":"Ce7UntilSourceLeaves"}}]}}]}}"#,
     "Whenever ~ attacks, you may have target land become a Plains until ~ leaves the battlefield."
 )]
 #[case::with_your_commander(

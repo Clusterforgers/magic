@@ -1,18 +1,16 @@
-//! The monarch (CR 724): the designation, the card its player draws at the end step and the way combat damage takes it.
+//! The monarch (CR 725): the designation, who takes it and who has it once its holder has left the game.
 //!
-//! One player at most is the monarch. A card makes a player the monarch with `Effect::BecomeMonarch`; the monarch draws
-//! a card at the beginning of their end step (CR 724.2a), and the controller of a creature that deals combat damage to
-//! the monarch becomes the monarch (CR 724.2b). Both are done by the engine as the step begins and the damage is dealt,
-//! so neither waits on the stack. When the monarch leaves the game the active player becomes the monarch, or the next
-//! player in turn order when the active player is the one leaving (CR 724.4).
+//! One player at most is the monarch. A card makes a player the monarch with `Effect::BecomeMonarch`. The two inherent
+//! triggered abilities of CR 725.2, the draw at the monarch's end step and the title for the controller of a creature that
+//! deals combat damage to the monarch, belong to the object that stands for the title in the monarch's command zone
+//! (`ce7_titles`), so both use the stack. When the monarch leaves the game the active player becomes the monarch, or the
+//! next player in turn order when the active player is the one leaving (CR 725.4).
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::characteristics::controller_of;
-use crate::combat::DamageTarget;
+use crate::error::EngineError;
 use crate::events::Event;
 use crate::state::GameState;
-use crate::steps::draw;
 use crate::zones::Zone;
 
 impl GameState {
@@ -27,15 +25,24 @@ impl GameState {
     }
 }
 
-/// Makes `player` the monarch, or nobody, and releases the cards exiled until an opponent of their exiler becomes the
-/// monarch (their exile ends the moment the designation moves, CR 610.3).
-pub(crate) fn set(state: &mut GameState, player: Option<PlayerId>) {
-    state.monarch = player;
-    let Some(player) = player else {
-        return;
-    };
+/// Makes `player` the monarch: the title's object of the monarch before leaves the game and `object`, when one is named, stands for it
+/// in their command zone. The cards exiled until an opponent of their exiler becomes the monarch are released (their exile
+/// ends the moment the designation moves, CR 610.3).
+pub(crate) fn set(
+    state: &mut GameState,
+    player: PlayerId,
+    object: Option<ObjectId>,
+) -> Result<(), EngineError> {
+    if let (Some(before), Some(held)) = (state.monarch, state.ce7_monarch_object.take()) {
+        crate::ce7_titles::drop_from(state, before, held);
+    }
+    state.monarch = Some(player);
+    if let Some(object) = object {
+        crate::ce7_titles::put_monarch(state, player, object)?;
+        state.ce7_monarch_object = Some(object);
+    }
     if !state.possible.linked_exile {
-        return;
+        return Ok(());
     }
     for id in state.zone(Zone::Exile).to_vec() {
         if let Some(object) = state.objects.get_mut(&id)
@@ -45,43 +52,22 @@ pub(crate) fn set(state: &mut GameState, player: Option<PlayerId>) {
             *released = true;
         }
     }
+    Ok(())
 }
 
 /// The event that makes `player` the monarch; none when they already are.
 pub(crate) fn become_monarch(state: &GameState, player: PlayerId) -> Option<Event> {
-    (state.monarch != Some(player)).then_some(Event::MonarchChanged { player })
+    (state.monarch != Some(player)).then_some(Event::MonarchChanged {
+        player,
+        object: Some(ObjectId(state.next_object)),
+    })
 }
 
-/// The monarch's draw at the beginning of their end step: one card, when the end step is theirs.
-pub(crate) fn end_step_draw(state: &GameState) -> Vec<Event> {
-    match (state.monarch, state.active_player()) {
-        (Some(monarch), Some(active)) if monarch == active => draw(state, monarch, 1),
-        _ => Vec::new(),
-    }
-}
-
-/// Who becomes the monarch after `events` of combat damage: the controller of a creature that dealt damage to the
-/// monarch. When several players' creatures did, the first in turn order from the active player wins, since their
-/// trigger goes on the stack first and resolves last.
-pub(crate) fn taken_by_combat(state: &GameState, events: &[Event]) -> Option<Event> {
-    let monarch = state.monarch?;
-    let hit_by: Vec<PlayerId> = events
-        .iter()
-        .filter_map(|event| match event {
-            Event::DamageDealt {
-                source,
-                target: DamageTarget::Player(hurt),
-                ..
-            } if *hurt == monarch => controller_of(state, *source),
-            _ => None,
-        })
-        .collect();
-    let start = state.active_player().unwrap_or(monarch);
-    state
-        .turn_order_from(start)
-        .into_iter()
-        .find(|player| hit_by.contains(player))
-        .and_then(|player| become_monarch(state, player))
+/// The state-based check of CR 725.4: when the monarch has left the game, the active player becomes the monarch, or the
+/// next player in turn order when the active player is the one who left.
+pub(crate) fn sba(state: &GameState) -> Option<Event> {
+    let lost = state.monarch.filter(|holder| !state.is_alive(*holder))?;
+    become_monarch(state, successor(state, lost)?)
 }
 
 /// The monarch after `lost` has left the game: the active player, else the next living player after the one leaving.
@@ -94,8 +80,7 @@ pub(crate) fn successor(state: &GameState, lost: PlayerId) -> Option<PlayerId> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the monarch draws a card at the beginning of their own end step and at no other seat's, combat damage to the monarch passes the designation to the controller of the creature (the first in turn order from the active player when several hit, none when the damage is to someone else or nobody is the monarch), and a monarch who leaves the game gives it to the active player or, when that is the one leaving, to the next player in turn order.
-    use mtg_core::ids::ObjectId;
+    //! Goal: the title moves with the object that stands for it in the holder's command zone, a monarch who leaves the game gives it to the active player or, when that is the one leaving, to the next player in turn order, and the monarch as the turn began is told.
     use rstest::rstest;
 
     use super::*;
@@ -116,75 +101,52 @@ mod tests {
         );
         if let Some(seat) = monarch {
             let player = PlayerId::from_index(seat);
-            apply_event(&mut game, &Event::MonarchChanged { player }).unwrap();
+            apply_event(
+                &mut game,
+                &Event::MonarchChanged {
+                    player,
+                    object: None,
+                },
+            )
+            .unwrap();
         }
         game
     }
 
-    fn creature_of(game: &GameState, seat: usize) -> ObjectId {
-        *game
-            .zone(Zone::Battlefield)
-            .iter()
-            .find(|id| controller_of(game, **id) == Some(PlayerId::from_index(seat)))
-            .unwrap()
+    /// Folds the state-based check of the title until it gives nothing.
+    fn settle(game: &mut GameState) {
+        while let Some(event) = sba(game) {
+            apply_event(game, &event).unwrap();
+        }
     }
 
-    fn hits(game: &GameState, hurt: &[(usize, usize)]) -> Vec<Event> {
-        hurt.iter()
-            .map(|(by, player)| Event::DamageDealt {
-                source: creature_of(game, *by),
-                target: DamageTarget::Player(PlayerId::from_index(*player)),
-                amount: 1,
-                deathtouch: false,
-                form: crate::combat::DamageForm::Normal,
-                toxic: 0,
-                unpreventable: false,
+    /// The seats with a title's object in their command zone.
+    fn stands_for(game: &GameState) -> Vec<usize> {
+        (0..3)
+            .filter(|seat| {
+                !game
+                    .zone(Zone::Command(PlayerId::from_index(*seat)))
+                    .is_empty()
             })
             .collect()
     }
 
-    #[rstest]
-    #[case::one_creature_hits_the_monarch(Some(0), &[(1, 0)], Some(1))]
-    #[case::the_first_in_turn_order_from_the_active_player_wins(Some(0), &[(2, 0), (1, 0)], Some(1))]
-    #[case::damage_to_someone_else_changes_nothing(Some(0), &[(1, 2)], None)]
-    #[case::nobody_is_the_monarch(None, &[(1, 0)], None)]
-    #[case::the_active_player_hits_the_monarch(Some(1), &[(0, 1), (2, 1)], Some(0))]
-    #[case::the_next_after_the_active_player_hits(Some(0), &[(2, 0)], Some(2))]
-    fn combat_damage_to_the_monarch_passes_the_designation_to_the_controller_of_the_creature(
-        #[case] monarch: Option<usize>,
-        #[case] hurt: &[(usize, usize)],
-        #[case] becomes: Option<usize>,
-    ) {
-        let game = game(monarch);
-        let events = hits(&game, hurt);
-        assert_eq!(
-            taken_by_combat(&game, &events),
-            becomes.map(|seat| Event::MonarchChanged {
-                player: PlayerId::from_index(seat)
-            })
-        );
+    #[test]
+    fn the_title_moves_with_the_object_that_stands_for_it() {
+        let mut game = game(None);
+        for seat in [0, 2, 1] {
+            let event = become_monarch(&game, PlayerId::from_index(seat)).unwrap();
+            apply_event(&mut game, &event).unwrap();
+            assert_eq!(stands_for(&game), [seat]);
+            assert_eq!(become_monarch(&game, PlayerId::from_index(seat)), None);
+        }
     }
 
-    #[rstest]
-    #[case::the_monarch_has_the_turn(Some(0), true)]
-    #[case::another_seat_is_the_monarch(Some(1), false)]
-    #[case::nobody_is_the_monarch(None, false)]
-    fn only_the_monarch_whose_turn_it_is_draws_at_the_end_step(
-        #[case] monarch: Option<usize>,
-        #[case] draws: bool,
-    ) {
-        let game = game(monarch);
-        let events = end_step_draw(&game);
-        assert_eq!(events.len(), usize::from(draws));
-        if draws {
-            assert!(matches!(
-                events[0],
-                Event::CardDrawn {
-                    player: PlayerId(0),
-                    ..
-                }
-            ));
-        }
+    #[test]
+    fn a_log_without_the_object_still_names_the_monarch() {
+        let game = game(Some(1));
+        assert_eq!(game.monarch(), Some(PlayerId(1)));
+        assert_eq!(stands_for(&game).len(), 0);
     }
 
     #[rstest]
@@ -200,7 +162,9 @@ mod tests {
             reason: LossReason::Conceded,
         };
         apply_event(&mut game, &event).unwrap();
+        settle(&mut game);
         assert_eq!(game.monarch(), Some(PlayerId::from_index(expected)));
+        assert_eq!(stands_for(&game), [expected]);
     }
 
     #[test]
@@ -227,7 +191,14 @@ mod tests {
         let mut game = game(None);
         let seat = |n: usize| PlayerId::from_index(n);
         if let Some(n) = before {
-            apply_event(&mut game, &Event::MonarchChanged { player: seat(n) }).unwrap();
+            apply_event(
+                &mut game,
+                &Event::MonarchChanged {
+                    player: seat(n),
+                    object: None,
+                },
+            )
+            .unwrap();
         }
         apply_event(
             &mut game,
@@ -239,7 +210,14 @@ mod tests {
         )
         .unwrap();
         if let Some(n) = during {
-            apply_event(&mut game, &Event::MonarchChanged { player: seat(n) }).unwrap();
+            apply_event(
+                &mut game,
+                &Event::MonarchChanged {
+                    player: seat(n),
+                    object: None,
+                },
+            )
+            .unwrap();
         }
         assert_eq!(game.monarch_at_turn_start(), began.map(seat));
         // The next turn starts from what this one ended with.

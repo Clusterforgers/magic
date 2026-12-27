@@ -24,6 +24,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 (speed > 1).then(|| Event::SpeedChanged {
                     player,
                     speed: speed - 1,
+                    object: None,
                 })
             })
             .collect(),
@@ -57,6 +58,7 @@ mod tests {
                 &Event::SpeedChanged {
                     player: PlayerId::from_index(seat),
                     speed: *speed,
+                    object: None,
                 },
             )
             .unwrap();

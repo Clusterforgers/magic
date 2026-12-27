@@ -521,13 +521,8 @@ fn borrowed(
                 ));
             }
             Some(None) => {
-                let printed = if lend == Lend::P160Loyalty {
-                    crate::ability_reader::p160_loyalty_lendable(object.card())
-                } else {
-                    crate::ability_reader::lendable(object.card())
-                };
-                for (index, body) in printed {
-                    if lend != Lend::NonMana || !body.is_mana_ability() {
+                for (index, body) in crate::ability_reader::lendable(object.card()) {
+                    if lend.gives(&body) {
                         found.push(Borrowed {
                             donor: donor.id,
                             index,
@@ -559,7 +554,7 @@ fn r6702_borrowed_with_triggers(
     scope: &Scope<'_>,
     from: &mtg_cards::refs::Ref,
 ) -> Result<Vec<Borrowed>, ResolveError> {
-    let mut found = borrowed(scope, from, Lend::Activated)?;
+    let mut found = borrowed(scope, from, Lend::P160Any)?;
     for donor in scope.objects(from)? {
         let Some(object) = scope.state.object(donor.id) else {
             continue;
@@ -772,16 +767,19 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
             return Err(not_resolving());
         }
         Wanted::GainAbilitiesOf(from) => {
-            Modification::GainAbilities(borrowed(scope, from, Lend::Activated)?)
+            Modification::GainAbilities(borrowed(scope, from, Lend::P160Any)?)
         }
         Wanted::GainAbilitiesOfOnceEachTurn(from) => Modification::GainAbilities(
-            borrowed(scope, from, Lend::Activated)?
+            borrowed(scope, from, Lend::P160Any)?
                 .into_iter()
                 .map(once_each_turn)
                 .collect(),
         ),
         Wanted::R111GainNonManaAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::NonMana)?)
+        }
+        Wanted::Ce7GainNonLoyaltyAbilitiesOf(from) => {
+            Modification::GainAbilities(borrowed(scope, from, Lend::Ce7NonLoyalty)?)
         }
         Wanted::P160GainLoyaltyAbilitiesOf(from) => {
             Modification::GainAbilities(borrowed(scope, from, Lend::P160Loyalty)?)

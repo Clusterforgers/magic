@@ -61,6 +61,7 @@ impl Pass<'_> {
             r109_tokens: self.r109_tokens.clone(),
             r114_settled: Vec::new(),
             prevented: Vec::new(),
+            ce7_added: Vec::new(),
         };
         let ran = pass
             .run()

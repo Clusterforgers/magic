@@ -15,6 +15,9 @@ use crate::object::{Designations, GameObject, ObjectKind, ObjectRef, PermanentSt
 use crate::state::{GameState, Tally};
 use crate::zones::{Placement, Zone};
 
+/// The option that has every token that enters attacking asked for on its own.
+pub(crate) const AIM_EACH: &str = "Choose for each of them";
+
 /// Whether a flag is off, so serialization can leave it out (serde hands over a reference).
 #[allow(clippy::trivially_copy_pass_by_ref)]
 const fn is_false(flag: &bool) -> bool {

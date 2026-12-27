@@ -481,6 +481,8 @@ pub struct GameState {
     pub(crate) rmt8_upkeeps: BTreeMap<PlayerId, [u32; 2]>,
     /// The monarch (CR 724): at most one player, from the first card that makes one.
     pub(crate) monarch: Option<PlayerId>,
+    /// The object that stands for the monarch's title (`ce7_titles`).
+    pub(crate) ce7_monarch_object: Option<ObjectId>,
     /// The players who have the city's blessing (CR 702.131), for the rest of the game.
     pub(crate) citys_blessing: std::collections::BTreeSet<PlayerId>,
     /// The players who have an enduring story (storied), for the rest of the game.
@@ -864,7 +866,6 @@ impl GameState {
     pub(crate) fn tally_loss(&mut self, player: PlayerId, amount: u32) {
         self.tally_by(player, Tally::Lost, amount);
         self.tally(player, Tally::Losses);
-        crate::speed::on_life_lost(self, player, amount);
     }
 
     /// How many permanents were put into a graveyard from the battlefield this turn, whoever owned them.

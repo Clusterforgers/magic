@@ -76,12 +76,7 @@
                 "CreateEmblem": {
                   "abilities": [
                     { "Rule": { "rule": { "UntapDuring": { "what": [], "whose": "Opponents" } } } },
-                    {
-                      "Triggered": {
-                        "when": { "StepBegins": { "step": "Draw", "whose": "Opponents" } },
-                        "effects": [{ "Draw": {} }]
-                      }
-                    }
+                    { "Rule": { "rule": { "Ce7DrawDuring": "Opponents" } } }
                   ]
                 }
               }

@@ -48,7 +48,9 @@ pub use order::{OrderChoice, OrderOptions};
 pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOptions};
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
-pub use targets::{SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words};
+pub use targets::{
+    Ce7Fewer, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words,
+};
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
 
@@ -266,6 +268,10 @@ pub struct R114StickerKick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub sticker: Option<crate::un34_stickers::StickerAt>,
+    /// After how many words of the name a name sticker goes (CR 123.6b), before them all when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub ce7_after: Option<u32>,
 }
 
 /// Whether a number of counters is 0, so serialization can leave it out.
@@ -460,6 +466,17 @@ impl Choices {
             .get_or_insert_with(Box::default)
             .r114_stickers
             .push(kick);
+    }
+
+    /// Keeps where in the name the name sticker of the last sticker kicker goes.
+    pub(crate) fn ce7_place_kick(&mut self, after: u32) {
+        if let Some(kick) = self
+            .cost_taken
+            .as_mut()
+            .and_then(|taken| taken.r114_stickers.last_mut())
+        {
+            kick.ce7_after = Some(after);
+        }
     }
 
     /// Adds the player chosen for the next part of the cost that names one.

@@ -1,0 +1,21 @@
+=== the emblem of Teferi, Who Slows the Sunset: a card in each opponent's draw step, without a trigger
+players 4
+at 5 0 Main1
+bf 0 Teferi, Who Slows the Sunset !l7
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Teferi, Who Slows the Sunset#2
+settle
+size hand 0 0
+until 6.Draw
+stack 0
+size hand 0 1
+size hand 1 1
+until 7.Draw
+stack 0
+size hand 0 2
+size hand 2 1
+until 9.Draw
+size hand 0 4
