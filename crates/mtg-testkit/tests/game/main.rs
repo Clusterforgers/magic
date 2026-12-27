@@ -19,6 +19,7 @@ mod brain_sense;
 mod brain_sides;
 mod brain_sturdy;
 mod brain_suite;
+mod brain_truce;
 mod brain_unseen;
 mod brain_walkers;
 mod c10_vp_planar_votes;

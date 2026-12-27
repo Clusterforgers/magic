@@ -310,7 +310,7 @@ pub(crate) fn cant_attack(state: &GameState, id: ObjectId) -> bool {
 /// Whether an effect that applies to `id` says it can't attack `defender`, the player attacked or the controller of the
 /// planeswalker attacked (`walker`): the one place the attack rules read "can't attack you or planeswalkers you
 /// control".
-pub(crate) fn cant_attack_defender(
+pub fn cant_attack_defender(
     state: &GameState,
     id: ObjectId,
     defender: PlayerId,

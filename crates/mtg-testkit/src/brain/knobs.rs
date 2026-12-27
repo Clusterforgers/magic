@@ -247,6 +247,9 @@ pub enum Rule {
     Leavings = 87,
     /// A creature that deals damage by its toughness fights with that, and one that attacks despite defender attacks.
     Sturdy = 88,
+    /// An answer that keeps the seat's creatures from attacking a player costs what that attack is worth
+    /// ([`super::truce`]).
+    Truce = 89,
     /// Of two spells the mana pays for, the one the other profits from is cast first.
     Order = 90,
     /// Without a land to play, a spell that finds cards is cast before the others the mana still pays for.

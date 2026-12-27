@@ -40,6 +40,7 @@ pub mod table;
 pub mod targets;
 pub mod threat;
 pub mod tried;
+mod truce;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
