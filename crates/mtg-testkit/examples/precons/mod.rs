@@ -275,11 +275,14 @@ pub fn seats(seed: u64, seats: usize) -> Vec<usize> {
 }
 
 /// The kinds of card a table can be given more of, by the variable that says how many each deck gets.
-const KINDS: [&str; 5] = ["WALKERS", "CROWNS", "STORES", "LEAVES", "STURDY"];
+const KINDS: [&str; 7] = [
+    "WALKERS", "CROWNS", "STORES", "LEAVES", "STURDY", "TURNS", "TRUCES",
+];
 
 /// Whether `card` is of `KINDS[kind]`: a planeswalker; one that makes a monarch, gives the initiative or an emblem; one
 /// that gives energy or experience or is used from the graveyard; a creature that leaves something when it dies; one that
-/// makes creatures deal damage by their toughness.
+/// makes creatures deal damage by their toughness; one that gives an extra turn; one that offers something for the attack
+/// at its controller.
 fn is_kind(card: &PrintedCard, kind: usize) -> bool {
     let says = |words: &[&str]| {
         let mut texts = card.faces.iter().map(|face| face.oracle_text.as_str());
@@ -314,6 +317,12 @@ fn is_kind(card: &PrintedCard, kind: usize) -> bool {
             dies || has(&["Undying", "Persist", "Afterlife"])
         }
         "STURDY" => says(&["damage equal to its toughness"]),
+        "TURNS" => says(&["extra turn after this one"]),
+        "TRUCES" => says(&[
+            "does can't attack you",
+            "If they do, that player can't attack you",
+            "creatures that player controls can't attack you",
+        ]),
         _ => {
             says(&["you get {E}", "an experience counter"])
                 || has(&[

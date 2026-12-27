@@ -2,7 +2,7 @@
 //! later is used while the game is open; one that wins now is.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_testkit::brain::{Level, brain};
 use mtg_testkit::cards::free_creature;

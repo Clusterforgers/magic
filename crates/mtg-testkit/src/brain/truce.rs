@@ -114,10 +114,10 @@ pub fn cost(before: &Engine, after: &Engine, seat: PlayerId) -> f64 {
         body.controller == seat && attacks(body) && (rested || !now)
     };
     let army: Vec<ObjectId> = bodies.iter().filter(ready).map(|body| body.id).collect();
-    let sent = |player: PlayerId, left: bool| -> Vec<ObjectId> {
+    let going = |player: PlayerId, left: bool| -> Vec<ObjectId> {
         let goes = |id: &ObjectId| {
-            !cant_attack_defender(before.state(), *id, player, false)
-                && !(left && barred.bars(*id, player))
+            let kept = left && barred.bars(*id, player);
+            !kept && !cant_attack_defender(before.state(), *id, player, false)
         };
         army.iter().copied().filter(goes).collect()
     };
@@ -132,7 +132,7 @@ pub fn cost(before: &Engine, after: &Engine, seat: PlayerId) -> f64 {
     let best = |left: bool| {
         let worths = foes
             .iter()
-            .map(|player| worth(*player, &sent(*player, left)));
+            .map(|player| worth(*player, &going(*player, left)));
         worths.fold(0.0, f64::max)
     };
     (best(false) - best(true)).max(0.0)
