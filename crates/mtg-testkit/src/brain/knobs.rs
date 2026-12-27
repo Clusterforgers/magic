@@ -266,6 +266,10 @@ pub enum Rule {
     Due = 98,
     /// The life a fight costs anyway is no price of a trick or an answer cast in it.
     FightLife = 100,
+    /// A Class gains levels and a stone is harnessed ([`super::stages`]).
+    Stages = 101,
+    /// A play that lets the seat cast a card from its graveyard, exile or library is judged with that card cast.
+    Permits = 102,
 }
 }
 

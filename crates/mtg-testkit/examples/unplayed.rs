@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::brain::priority;
 use mtg_testkit::brain::seen::Seen;
@@ -116,8 +116,8 @@ fn weigh(engine: &Engine, decision: &Decision, answer: &Answer, name: &str) {
     for play in plays {
         let text = format!("{play:?}");
         match search.played(engine, Answer::Priority(play), horizon) {
-            Some((outcome, after)) => println!(
-                "  {when} {}: {:+.2}{}{}",
+            Some((outcome, mut after)) => println!(
+                "  {when} {}: {:+.2}{}{}{}",
                 &text[..text.len().min(110)],
                 outcome.score - stands.score,
                 if outcome.lasting == stands.lasting {
@@ -130,12 +130,32 @@ fn weigh(engine: &Engine, decision: &Decision, answer: &Answer, name: &str) {
                 } else {
                     ""
                 },
+                opened(options, &mut after),
             ),
             None => println!("  {when} {text}: refused"),
         }
     }
     if !matches!(answer, Answer::Priority(PriorityAction::Pass)) {
         println!("  {when} -> {answer:?}");
+    }
+}
+
+/// The cards that can be cast in `after` and are not in `before`.
+fn opened(before: &PriorityOptions, after: &mut Engine) -> String {
+    after.read_all();
+    let Some(DecisionKind::Priority(now)) = after.decision().map(|asked| &asked.kind) else {
+        return String::new();
+    };
+    let new = now
+        .castable
+        .iter()
+        .filter(|id| !before.castable.contains(id));
+    let names = new.filter_map(|id| Some(after.state().object(*id)?.card().name.as_str()));
+    let names: Vec<&str> = names.collect();
+    if names.is_empty() {
+        String::new()
+    } else {
+        format!(" opens {}", names.join(", "))
     }
 }
 

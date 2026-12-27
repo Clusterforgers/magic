@@ -12,6 +12,7 @@ use mtg_engine::{Engine, GameState};
 
 use super::due;
 use super::seen::Seen;
+use super::stages;
 
 /// Whether what outlasts the turn is alike in `before` and `after` for `seat`: life, counters, the count of every zone
 /// (its own hand and graveyard together), the turns on top that wait and every permanent by name. A token that took another number is the same.
@@ -126,7 +127,7 @@ fn players(engine: &Engine, seat: PlayerId) -> Vec<(i32, bool, [usize; 4], Strin
     state.players().iter().map(of).collect()
 }
 
-/// Every permanent by its name, controller, counters and what it is attached to.
+/// Every permanent by its name, controller, counters, what it is attached to and what it has become.
 fn permanents(engine: &Engine) -> Vec<String> {
     let state = engine.state();
     let name = |id: ObjectId| state.object(id).map(|object| object.card().name.as_str());
@@ -136,9 +137,10 @@ fn permanents(engine: &Engine) -> Vec<String> {
         let counters: Vec<_> = on.counters().collect();
         let host = on.attached_to().and_then(|host| name(host.id));
         Some(format!(
-            "{} {:?} {counters:?} {host:?}",
+            "{} {:?} {counters:?} {host:?} {:?}",
             object.card().name,
-            object.controller()
+            object.controller(),
+            stages::reached(on)
         ))
     };
     state

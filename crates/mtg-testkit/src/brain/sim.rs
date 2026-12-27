@@ -982,6 +982,7 @@ pub fn durable(engine: &Engine, seat: PlayerId) -> u64 {
         if let Some(object) = state.object(*id) {
             object.controller().hash(&mut hasher);
             if let Some(permanent) = object.permanent() {
+                super::stages::reached(permanent).hash(&mut hasher);
                 for (kind, count) in permanent.counters() {
                     (format!("{kind:?}"), count).hash(&mut hasher);
                 }

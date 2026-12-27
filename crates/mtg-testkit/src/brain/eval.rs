@@ -9,6 +9,7 @@ use mtg_core::ids::PlayerId;
 use super::due;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
+use super::stages;
 use super::threat::{engine_value, held_interaction};
 
 /// The share of its [`super::threat::hold_value`] a piece of interaction in the seat's hand counts for.
@@ -382,6 +383,9 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
         terms.board += permanent_value(body) + engine_value(seen, body, bodies);
+        if follows(Rule::Stages) {
+            terms.fixed += stages::worth(seen, body);
+        }
         if body.source {
             sources += 1;
         }

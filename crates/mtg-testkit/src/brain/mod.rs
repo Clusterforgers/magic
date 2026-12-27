@@ -36,6 +36,7 @@ mod searches;
 pub mod seen;
 pub mod sim;
 pub mod spotlight;
+mod stages;
 pub mod suite;
 pub mod table;
 pub mod targets;
