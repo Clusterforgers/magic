@@ -345,7 +345,7 @@ until Att
 attack Hero of Bladehold>1
 order 0,1
 resolve
-ask choose-option 0
+ask divide-amount 0
 === Hero of Bladehold 3: the tokens were not declared
 players 2
 bf 0 Hero of Bladehold; Hellrider

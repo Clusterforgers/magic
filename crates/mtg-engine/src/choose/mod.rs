@@ -75,7 +75,7 @@ pub(crate) use yes_no::{Said, pick_yes_no};
 
 pub(crate) use cards::answer as cards_answer;
 pub(crate) use costs::answer as costs_answer;
-pub(crate) use divide::answer as divide_answer;
+pub(crate) use divide::{answer as divide_answer, check as divide_check};
 pub(crate) use mode::answer as mode_answer;
 pub(crate) use name::answer as name_answer;
 pub(crate) use number::answer as number_answer;

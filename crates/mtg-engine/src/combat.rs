@@ -12,6 +12,7 @@ use crate::characteristics::{
     BlockSide, blocker_limits, cant_attack, cant_attack_defender, cant_be_blocked_between,
     cant_block, cant_block_between, characteristics, controller_of, goaded_by,
 };
+use crate::choose::Target;
 use crate::combat_quirks::{
     attacks_despite_defender, blocks_while_tapped, cant_attack_alone, cant_block_alone,
     must_be_blocked, provoked_attackers,
@@ -20,6 +21,7 @@ use crate::decision::{AttackOptions, AttackerOption, BlockOptions, BlockerOption
 use crate::error::IllegalAnswer;
 use crate::events::Event;
 use crate::keywords;
+use crate::object::{GameObject, ObjectRef};
 use crate::rules::{
     attack_limit, block_limit, must_attack, must_attack_players, must_block, w10a_attack_limits_at,
 };
@@ -45,6 +47,18 @@ impl AttackTarget {
         match self {
             AttackTarget::Player(player) => Some(player),
             AttackTarget::Planeswalker(_) => None,
+        }
+    }
+
+    /// The player or permanent attacked as what an answer names.
+    pub(crate) fn named(self, state: &GameState) -> Target {
+        match self {
+            AttackTarget::Player(seat) => Target::Player(seat),
+            AttackTarget::Planeswalker(id) => Target::Object(
+                state
+                    .object(id)
+                    .map_or(ObjectRef { id, counter: 0 }, GameObject::reference),
+            ),
         }
     }
 }

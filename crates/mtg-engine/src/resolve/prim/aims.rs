@@ -4,10 +4,12 @@
 
 use mtg_core::ids::PlayerId;
 
-use crate::choose::{AimedTokens, ChoiceOption, Questions, Stop, Target};
+use crate::choose::{AimedTokens, ChoiceOption, Questions, Stop};
 use crate::combat::AttackTarget;
 use crate::state::GameState;
-use crate::tokens::AIM_EACH as EACH;
+
+/// The option that has every creature asked for on its own.
+const EACH: &str = "Choose for each of them";
 
 /// The option that has every kind of token asked for on its own.
 const KINDS: &str = "Choose for each kind of token";
@@ -61,7 +63,7 @@ pub(super) fn shared(
         let shares = questions.aimed(
             player,
             total,
-            targets.iter().map(|(at, _)| named(state, *at)).collect(),
+            targets.iter().map(|(at, _)| at.named(state)).collect(),
             format!("Choose how many of the {total} {name} tokens attack each."),
             tokens.clone(),
         )?;
@@ -74,17 +76,6 @@ pub(super) fn shared(
         }
     }
     Ok(aims)
-}
-
-/// The player or planeswalker to attack as what an answer names.
-fn named(state: &GameState, target: AttackTarget) -> Target {
-    match target {
-        AttackTarget::Player(seat) => Target::Player(seat),
-        AttackTarget::Planeswalker(id) => Target::Object(state.object(id).map_or(
-            crate::object::ObjectRef { id, counter: 0 },
-            crate::object::GameObject::reference,
-        )),
-    }
 }
 
 /// What each of the creatures `named` attacks, chosen by `player` among `targets`; nothing for any of them while there is

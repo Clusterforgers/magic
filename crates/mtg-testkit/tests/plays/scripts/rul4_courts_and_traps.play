@@ -232,6 +232,7 @@ attack Hill Giant>3
 until Main2
 left 3
 until End
+settle
 size hand 0 2
 === Confirm Suspicions 4: its target gone it does nothing at all
 players 2

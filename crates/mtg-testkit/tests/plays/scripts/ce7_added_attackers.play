@@ -31,7 +31,7 @@ until EndC
 life 1 18
 life 2 16
 life 3 16
-=== Hero of Bladehold with Doubling Season: one answer aims the added Soldiers (CR 508.4)
+=== Hero of Bladehold with Doubling Season: one question aims the added Soldiers (CR 508.4)
 players 3
 at 5 0 Main1
 bf 0 Hero of Bladehold; Doubling Season
@@ -39,13 +39,13 @@ do
 until Att
 attack Hero of Bladehold>1
 settle
-opt PlayerId(1)
-opt PlayerId(2)
+divide p1=2
+divide p2=2
 settle
 count 0 Soldier 4
 attacking Soldier~1>1
 attacking Soldier~4>2
-=== Hero of Bladehold with Doubling Season: each added Soldier is asked for
+=== Hero of Bladehold with Doubling Season: the added Soldiers attack two players
 players 3
 at 5 0 Main1
 bf 0 Hero of Bladehold; Doubling Season
@@ -53,12 +53,12 @@ do
 until Att
 attack Hero of Bladehold>1
 settle
-opt PlayerId(1)
-opt Choose for each
-opt PlayerId(1)
-opt PlayerId(2)
+divide p1=2
+divide p1=1; p2=1
 settle
 count 0 Soldier 4
+attacking Soldier~3>1
+attacking Soldier~4>2
 === Hero of Bladehold with two seats: nothing is asked
 players 2
 at 5 0 Main1

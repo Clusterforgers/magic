@@ -279,9 +279,7 @@ do
 until Att
 attack Voice of Victory>1
 settle
-opt Choose for each
-opt Dovin Baan
-opt 0
+divide Dovin Baan=1; p1=1
 settle
 count 0 Warrior 2
 until Main2

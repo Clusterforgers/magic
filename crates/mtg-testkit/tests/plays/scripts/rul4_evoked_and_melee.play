@@ -152,7 +152,7 @@ until Att
 attack Grenzo's Ruffians>1; Hero of Bladehold>1
 order 0,1,2
 settle
-opt 1
+divide p2=2
 settle
 pt Grenzo's Ruffians 4/3
 settle

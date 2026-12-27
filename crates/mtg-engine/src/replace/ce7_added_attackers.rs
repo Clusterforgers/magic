@@ -3,17 +3,24 @@
 //!
 //! What the choice is among comes from the effect that resolves: the player a myriad copy was made for and the
 //! planeswalkers they control, the same where the effect names "that player or a planeswalker they control", anything its
-//! controller could attack where it names nothing. A token made to attack one named player has no choice.
+//! controller could attack where it names nothing. A token made to attack one named player has no choice. Added tokens alike
+//! are aimed by one question, how many attack whom, as those of the effect are.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde_json::Value;
 
 use super::{Item, Pass};
-use crate::choose::{Choice, ChoiceOption, OptionOptions};
+use crate::choose::{
+    AimedTokens, Choice, ChoiceOption, DivideOptions, OptionOptions, divide_check,
+};
 use crate::combat::{AttackTarget, defenders_for, defending_player};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
-use crate::tokens::{AIM_EACH as EACH, TokenCreated};
+use crate::state::GameState;
+use crate::tokens::TokenCreated;
 
 /// What an added token may attack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,6 +31,74 @@ enum Among {
     OnePlayer,
     /// Whatever its controller could attack.
     Any,
+}
+
+/// Added tokens alike with the same choice.
+struct Alike {
+    controller: PlayerId,
+    /// What each may attack.
+    targets: Vec<AttackTarget>,
+    /// The first of them, for what they are.
+    shown: TokenCreated,
+    tokens: Vec<ObjectId>,
+}
+
+impl Alike {
+    /// Whether `token`, with the choice among `targets`, is one of them.
+    fn holds(&self, token: &TokenCreated, targets: &[AttackTarget]) -> bool {
+        self.controller == token.controller
+            && self.targets == targets
+            && self.shown.back_up == token.back_up
+            && (Arc::ptr_eq(&self.shown.definition, &token.definition)
+                || self.shown.definition == token.definition)
+    }
+
+    /// The question how many of them attack whom.
+    fn division(&self, state: &GameState, source: ObjectId) -> DivideOptions {
+        let total = u32::try_from(self.tokens.len()).unwrap_or(u32::MAX);
+        let shown = self.shown.shown();
+        DivideOptions {
+            source,
+            total,
+            among: self.targets.iter().map(|at| at.named(state)).collect(),
+            text: format!(
+                "Choose how many of the {total} added {} tokens attack each.",
+                shown.name
+            ),
+            can_cancel: false,
+            aimed: Some(AimedTokens {
+                name: shown.name.clone(),
+                power: shown.power.unwrap_or(0),
+            }),
+        }
+    }
+
+    /// The question what they attack: one for the only token, how many attack whom for several.
+    fn question(&self, state: &GameState, source: ObjectId) -> Decision {
+        let kind = if self.tokens.len() > 1 {
+            DecisionKind::DivideAmount(self.division(state, source))
+        } else {
+            let options = self.targets.iter().map(|target| match target {
+                AttackTarget::Player(seat) => ChoiceOption::Player(*seat),
+                AttackTarget::Planeswalker(walker) => ChoiceOption::Label(
+                    state
+                        .object(*walker)
+                        .map_or_else(String::new, |o| o.card().name.clone()),
+                ),
+            });
+            DecisionKind::ChooseOption(OptionOptions {
+                can_cancel: false,
+                barred: Vec::new(),
+                source,
+                options: options.collect(),
+                text: format!("Choose what the added {} token attacks.", self.shown.name),
+            })
+        };
+        Decision {
+            player: self.controller,
+            kind,
+        }
+    }
 }
 
 /// What the attacking tokens of an effect are chosen among, read off the written form of the rules that resolve.
@@ -77,57 +152,62 @@ impl Pass<'_> {
         if among == Among::Same {
             return Ok(None);
         }
-        // Tokens of one player with the same choice are aimed by one answer, or one after the other when that is asked.
-        let mut groups: Vec<(PlayerId, Vec<AttackTarget>, Vec<ObjectId>)> = Vec::new();
-        for object in self.ce7_added.clone() {
-            let Some(token) = self.ce7_token(object).cloned() else {
-                continue;
+        let mut aims = BTreeMap::new();
+        for group in self.ce7_alike(among) {
+            let Some(chosen) = self.ce7_answer(resolving, &group)? else {
+                return Ok(Some(group.question(self.state, resolving)));
             };
-            let Some(held) = token.attacking else {
-                continue;
-            };
-            let targets = self.ce7_targets(among, token.controller, held);
-            if targets.len() < 2 {
-                continue;
-            }
-            match groups
-                .iter_mut()
-                .find(|(who, same, _)| *who == token.controller && *same == targets)
-            {
-                Some((_, _, tokens)) => tokens.push(object),
-                None => groups.push((token.controller, targets, vec![object])),
-            }
+            aims.extend(group.tokens.into_iter().zip(chosen));
         }
-        for (player, targets, tokens) in groups {
-            if tokens.len() > 1 {
-                match self.ce7_answer(player, targets.len() + 1)? {
-                    None => {
-                        return Ok(Some(self.ce7_question(resolving, &tokens, &targets)));
-                    }
-                    Some(index) => {
-                        if let Some(chosen) = targets.get(index) {
-                            for object in tokens {
-                                self.ce7_aim(object, *chosen);
-                            }
-                            continue;
-                        }
-                    }
-                }
-            }
-            for object in tokens {
-                match self.ce7_answer(player, targets.len())? {
-                    None => {
-                        return Ok(Some(self.ce7_question(resolving, &[object], &targets)));
-                    }
-                    Some(index) => {
-                        if let Some(chosen) = targets.get(index) {
-                            self.ce7_aim(object, *chosen);
-                        }
+        for slot in &mut self.slots {
+            if let Item::Tokens(run) = &mut slot.item {
+                for token in run {
+                    if let Some(chosen) = aims.get(&token.object) {
+                        token.attacking = Some(*chosen);
                     }
                 }
             }
         }
         Ok(None)
+    }
+
+    /// The added tokens with more than one thing to attack, those alike together, in the order they are made.
+    fn ce7_alike(&self, among: Among) -> Vec<Alike> {
+        let added: BTreeSet<ObjectId> = self.ce7_added.iter().copied().collect();
+        let mut tokens: Vec<&TokenCreated> = self
+            .slots
+            .iter()
+            .filter_map(|slot| match &slot.item {
+                Item::Tokens(run) => Some(run),
+                Item::One(_) => None,
+            })
+            .flatten()
+            .filter(|token| added.contains(&token.object))
+            .collect();
+        tokens.sort_by_key(|token| token.object);
+        let mut choices: BTreeMap<(PlayerId, AttackTarget), Vec<AttackTarget>> = BTreeMap::new();
+        let mut groups: Vec<Alike> = Vec::new();
+        for token in tokens {
+            let Some(held) = token.attacking else {
+                continue;
+            };
+            let targets = choices
+                .entry((token.controller, held))
+                .or_insert_with(|| self.ce7_targets(among, token.controller, held));
+            if targets.len() < 2 {
+                continue;
+            }
+            match groups.iter_mut().find(|group| group.holds(token, targets)) {
+                Some(group) => group.tokens.push(token.object),
+                None => groups.push(Alike {
+                    controller: token.controller,
+                    targets: targets.clone(),
+                    shown: token.clone(),
+                    tokens: vec![token.object],
+                }),
+            }
+        }
+        groups
     }
 
     /// What a token of `controller` that would attack `held` may attack instead.
@@ -149,78 +229,36 @@ impl Pass<'_> {
             .collect()
     }
 
-    /// The next answer, an option below `most` by `player`; none when it is not given yet.
-    fn ce7_answer(&mut self, player: PlayerId, most: usize) -> Result<Option<usize>, EngineError> {
+    /// What each token of `group` attacks by the next answer; none when it is not given yet.
+    fn ce7_answer(
+        &mut self,
+        source: ObjectId,
+        group: &Alike,
+    ) -> Result<Option<Vec<AttackTarget>>, EngineError> {
+        let division = group.division(self.state, source);
         match self.answer() {
             None => Ok(None),
-            Some((who, Choice::Option(index))) if *who == player && *index < most => {
-                Ok(Some(*index))
+            Some((who, Choice::Option(index)))
+                if *who == group.controller
+                    && group.tokens.len() == 1
+                    && *index < group.targets.len() =>
+            {
+                Ok(Some(vec![group.targets[*index]]))
+            }
+            Some((who, Choice::Division(shares)))
+                if *who == group.controller
+                    && group.tokens.len() > 1
+                    && divide_check(&division, shares).is_ok() =>
+            {
+                let each = shares.iter().zip(&group.targets);
+                Ok(Some(
+                    each.flat_map(|((_, share), at)| std::iter::repeat_n(*at, *share as usize))
+                        .collect(),
+                ))
             }
             Some(other) => Err(Self::invalid(format!(
                 "{other:?} is no answer to what an added token attacks as it enters"
             ))),
-        }
-    }
-
-    /// Has the token attack `chosen`.
-    fn ce7_aim(&mut self, object: ObjectId, chosen: AttackTarget) {
-        if let Some(token) = self.ce7_token(object) {
-            token.attacking = Some(chosen);
-        }
-    }
-
-    /// The token `object` of the batch.
-    fn ce7_token(&mut self, object: ObjectId) -> Option<&mut TokenCreated> {
-        self.slots.iter_mut().find_map(|slot| match &mut slot.item {
-            Item::Tokens(run) => run.iter_mut().find(|token| token.object == object),
-            Item::One(_) => None,
-        })
-    }
-
-    /// Asks what the tokens attack; several may each be asked for.
-    fn ce7_question(
-        &mut self,
-        source: ObjectId,
-        tokens: &[ObjectId],
-        targets: &[AttackTarget],
-    ) -> Decision {
-        let active = self.state.turn().active();
-        let (player, name) = tokens
-            .first()
-            .and_then(|first| self.ce7_token(*first))
-            .map_or_else(
-                || (active, String::new()),
-                |token| (token.controller, token.name.clone()),
-            );
-        let mut options: Vec<ChoiceOption> = targets
-            .iter()
-            .map(|target| match target {
-                AttackTarget::Player(seat) => ChoiceOption::Player(*seat),
-                AttackTarget::Planeswalker(walker) => ChoiceOption::Label(
-                    self.state
-                        .object(*walker)
-                        .map_or_else(String::new, |o| o.card().name.clone()),
-                ),
-            })
-            .collect();
-        let text = if tokens.len() > 1 {
-            options.push(ChoiceOption::Label(EACH.to_owned()));
-            format!(
-                "Choose what the {} added {name} tokens attack.",
-                tokens.len()
-            )
-        } else {
-            format!("Choose what the added {name} token attacks.")
-        };
-        Decision {
-            player,
-            kind: DecisionKind::ChooseOption(OptionOptions {
-                can_cancel: false,
-                barred: Vec::new(),
-                source,
-                options,
-                text,
-            }),
         }
     }
 }
