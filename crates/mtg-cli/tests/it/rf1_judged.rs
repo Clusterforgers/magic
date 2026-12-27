@@ -286,6 +286,8 @@ fn ixidors_will_counts_every_wizard_on_the_battlefield(
         }
         let answer = match &driver.decision()?.kind {
             DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
+            // Without a Wizard {0} is asked, which its controller may still refuse (CR 118.5).
+            DecisionKind::YesNo(asked) if !asked.only_no => Answer::YesNo(YesNoChoice(true)),
             _ => Driver::passive_answer(&driver.decision()?.clone()),
         };
         driver.answer(answer)?;

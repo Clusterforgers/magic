@@ -120,6 +120,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us43) The own low pod of a crowded boss table keeps the number of its mana in view while mana floats (`SeatPanel`, `fitRow`)
 - [ ] (us52) Tokens alike that enter attacking are asked about together, how many attack whom, instead of one question each (260 for one trigger of Redoubled Stormsinger)
 - [ ] (us53) The log names a permanent that has left ("Bo activates a card", "Tangleweave Armor is attached to a card") and tells the rules to apply by hand of a spell once, not at its cast and again as it resolves (`eventText.ts`, `logFold.ts`)
+- [ ] (us54) The number of a seat's mana is a press area of 44 px under a finger, 20 px now (`SeatMana.tsx`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
