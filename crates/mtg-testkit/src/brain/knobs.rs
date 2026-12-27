@@ -264,6 +264,8 @@ pub enum Rule {
     Tempo = 94,
     /// A turn that is added or skipped and a loss that is set count before they come ([`super::due`]).
     Due = 98,
+    /// The life a fight costs anyway is no price of a trick or an answer cast in it.
+    FightLife = 100,
 }
 }
 
@@ -278,11 +280,11 @@ pub fn follows(rule: Rule) -> bool {
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
-pub const PACKS: f64 = 6.0;
+pub const PACKS: f64 = 7.0;
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
 /// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89), 5 blocks by arithmetic (73 and 74), 6 what a play
-/// gives up or sets for later (87 to 89 and 98); 0 for the rules before them.
+/// gives up or sets for later (87 to 89 and 98), 7 plays nobody saw a bot make (from 100); 0 for the rules before them.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
@@ -290,6 +292,7 @@ fn pack_of(rule: Rule) -> f64 {
         87..=89 | 98 => 6.0,
         70..=79 => 3.0,
         80..=89 => 4.0,
+        100.. => 7.0,
         53.. => 1.0,
         _ => 0.0,
     }
@@ -321,7 +324,7 @@ impl Knobs {
         archenemy: 1.0,
         rival: 0.4,
         spread: 0.2,
-        sense: 99.0,
+        sense: 119.0,
         without: 0.0,
         only: 0.0,
         pack: 0.0,

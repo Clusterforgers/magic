@@ -195,28 +195,37 @@ fn creatures(count: usize, tribe: &str) -> Vec<PresetPermanent> {
     all.into_iter().take(count).collect()
 }
 
-/// What both sides have beside their creatures, in their graveyards and, in turn with lands, in their libraries.
-const BESIDE: [&str; 2] = ["Fellwar Stone", "Phyrexian Arena"];
-const DEAD: [&str; 5] = [
+/// What the seat has beside its creatures, and what each opponent has.
+const BESIDE: [[&str; 2]; 2] = [
+    ["Fellwar Stone", "Phyrexian Arena"],
+    ["Gilded Lotus", "Rhystic Study"],
+];
+/// What lies in each graveyard.
+const DEAD: [&str; 6] = [
     "Serra Angel",
     "Lightning Bolt",
     "Rampant Growth",
     "Mind Stone",
     "Glorious Anthem",
+    "Elvish Visionary",
 ];
-const DECK: [&str; 7] = [
-    "Serra Angel",
-    "Murder",
+/// What the libraries hold in turn with lands.
+const DECK: [&str; 10] = [
     "Rampant Growth",
+    "Eternal Witness",
     "Mind Stone",
+    "Solemn Simulacrum",
+    "Murder",
+    "Serra Angel",
+    "Ajani Goldmane",
+    "Acidic Slime",
     "Glorious Anthem",
     "Gurmag Angler",
-    "Ajani Goldmane",
 ];
 
 /// A table where the first seat has `card` in its `place` and stands as `stand` says. Every side has creatures, an
 /// artifact, an enchantment and a graveyard with a card of each kind; the watched seat holds a land and a creature it can
-/// only pay with mana from elsewhere, each opponent the mana and the cards to cast a large creature and to kill one.
+/// only pay with mana from elsewhere, each opponent five cards and the mana to cast a large creature and to kill one.
 pub fn table(card: &Printed, stand: Stand, place: Place) -> Result<Scenario, CorpusError> {
     let watched = crate::corpus::card(&card.name)?;
     let (own, other, life, theirs) = match stand {
@@ -252,20 +261,22 @@ pub fn table(card: &Printed, stand: Stand, place: Place) -> Result<Scenario, Cor
         scenario = scenario
             .hand(
                 seat,
-                [trampler, crate::corpus::card("Murder")?, land(Color::Black)],
+                [trampler, crate::corpus::card("Murder")?]
+                    .into_iter()
+                    .chain((0..3).map(|_| land(Color::Black))),
             )
             .battlefield(seat, six.map(|color| ready(land(*color))))
             .battlefield(seat, creatures(other, "Zombie"))
             .life(seat, theirs);
     }
     for seat in 0..seats {
-        let mut library: Vec<_> = (0..4).map(|_| land(Color::White)).collect();
-        for _ in 0..4 {
-            library.extend(named(&DECK));
-            library.push(land(Color::Green));
+        let mut library = Vec::new();
+        for (at, card) in named(&DECK).into_iter().cycle().take(40).enumerate() {
+            library.extend([land(Color::ALL[at % Color::ALL.len()]), card]);
         }
+        let beside = BESIDE[seat.min(1)];
         if stand != Stand::Early {
-            scenario = scenario.battlefield(seat, named(&BESIDE).into_iter().map(ready));
+            scenario = scenario.battlefield(seat, named(&beside).into_iter().map(ready));
         }
         scenario = scenario
             .graveyard(seat, named(&DEAD).into_iter().chain([land(Color::Red)]))
@@ -290,8 +301,13 @@ pub struct Watched {
 }
 
 /// Plays `scenario` to the end of the seat's next turn, seat by seat with `brains`, and notes what the first one does with
-/// the card called `name`; none when the table cannot be set up.
-pub fn watch(scenario: Scenario, name: &str, brains: &mut [Box<dyn SeatBrain>]) -> Option<Watched> {
+/// the card called `name`, whose answers `see` is shown; none when the table cannot be set up.
+pub fn watch(
+    scenario: Scenario,
+    name: &str,
+    brains: &mut [Box<dyn SeatBrain>],
+    see: &mut dyn FnMut(&Engine, &Decision, &Answer),
+) -> Option<Watched> {
     let mut engine = scenario.build().ok()?;
     let mut watched = Watched::default();
     let holds = held(&engine, name);
@@ -312,6 +328,7 @@ pub fn watch(scenario: Scenario, name: &str, brains: &mut [Box<dyn SeatBrain>]) 
         };
         if decision.player == PlayerId::from_index(0) {
             note(&mut watched, &engine, &decision, &answer, name);
+            see(&engine, &decision, &answer);
         }
         if apply_answer(&mut engine, &decision, answer).is_err() {
             break;

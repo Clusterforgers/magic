@@ -601,9 +601,14 @@ fn cashed_in(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
 /// The life below which the seat pays none for a play, whatever stands against it.
 const LAST_LIFE: i32 = 5;
 
-/// Whether the seat lost two life or more between `engine` and `after`, no opponent more, and what is left does not
-/// outlast the opponents' next attacks.
-fn pays_short_life(engine: &Engine, after: &Engine, seat: mtg_core::ids::PlayerId) -> bool {
+/// Whether the seat lost two life or more between `engine` and `after`, or below the life `stood` it has there when it
+/// passes, no opponent more, and what is left does not outlast the opponents' next attacks.
+fn pays_short_life(
+    engine: &Engine,
+    after: &Engine,
+    seat: mtg_core::ids::PlayerId,
+    stood: Option<i32>,
+) -> bool {
     if !follows(Rule::ShortLife) {
         return false;
     }
@@ -611,7 +616,7 @@ fn pays_short_life(engine: &Engine, after: &Engine, seat: mtg_core::ids::PlayerI
         Seen::new(engine.state(), seat),
         Seen::new(after.state(), seat),
     );
-    let paid = before.life(seat) - then.life(seat);
+    let paid = stood.unwrap_or(before.life(seat)) - then.life(seat);
     let dealt = before
         .opponents()
         .into_iter()
@@ -744,9 +749,11 @@ fn judge_plays(
         && engine.state().stack().is_empty()
         && follows(Rule::PassStands);
     search.roll(0);
-    let Some(baseline) = passed(search, engine, horizon, stands) else {
+    let Some((baseline, left)) = passed(search, engine, horizon, stands) else {
         return Judged::new(PriorityAction::Pass, true);
     };
+    // What the fight costs the seat anyway is no price of a play.
+    let stood = (window == Window::Combat && follows(Rule::FightLife)).then_some(left);
     let mut best: Option<(f64, PriorityAction)> = None;
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
@@ -766,7 +773,7 @@ fn judge_plays(
         else {
             continue;
         };
-        if pays_short_life(engine, &after, search.seat()) {
+        if pays_short_life(engine, &after, search.seat(), stood) {
             continue;
         }
         // What a spell makes mana for is judged in its place: the mana itself shows in no table.
@@ -848,17 +855,21 @@ fn judge_plays(
     settled(search, engine, seen, how, baseline, stands, weighed)
 }
 
-/// What passing leads to at the `horizon`, or the table as it `stands`.
+/// What passing leads to at the `horizon`, or the table as it `stands`, with the life the seat has there.
 fn passed(
     search: &mut Search,
     engine: &Engine,
     horizon: Horizon,
     stands: bool,
-) -> Option<super::sim::Outcome> {
+) -> Option<(super::sim::Outcome, i32)> {
+    let seat = search.seat();
+    let life = |engine: &Engine| Seen::new(engine.state(), seat).life(seat);
     if stands {
-        return Some(search.stands(engine));
+        return Some((search.stands(engine), life(engine)));
     }
-    search.outcome(engine, Answer::Priority(PriorityAction::Pass), horizon)
+    let pass = Answer::Priority(PriorityAction::Pass);
+    let (outcome, after) = search.played(engine, pass, horizon)?;
+    Some((outcome, life(&after)))
 }
 
 /// What [`judge_plays`] found.

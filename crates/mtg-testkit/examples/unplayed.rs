@@ -1,7 +1,7 @@
 //! Which of the most played cards a bot never uses: `unplayed [cards] [config] [threads]` holds each card in hand at five
 //! tables (`mtg_testkit::unplayed`), lays each permanent on the table at the same five, and lists by what the rules do
 //! how many cards were never cast and how many abilities never used where they could be. `SHOW=n` names n cards of each
-//! group, `OUT=<file>` writes one JSON line a card.
+//! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::pedantic)]
 
 #[allow(dead_code)]
@@ -14,6 +14,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::{Decision, Engine};
+use mtg_testkit::brain::priority;
+use mtg_testkit::brain::seen::Seen;
+use mtg_testkit::brain::sim::{Horizon, Search, Settings};
+use mtg_testkit::brain::table::alike;
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::corpus;
 use mtg_testkit::unplayed::{
@@ -30,20 +36,117 @@ struct Row {
     table: Vec<Watched>,
 }
 
-fn row(card: &Printed, config: &str) -> Row {
-    let seat = |at: u64, seed: u64| -> Box<dyn SeatBrain> {
-        match config::named(config) {
-            Some(config) if at == 0 => config::make(&config, seed, PlayerId(0)),
-            _ => brain(Level::Normal, seed, PlayerId(at), false),
+/// The watched seat by `config` and three more by Normal.
+fn seats(config: &str) -> Vec<Box<dyn SeatBrain>> {
+    let first = config::named(config).map(|config| config::make(&config, 1, PlayerId(0)));
+    let others = (1..4).map(|at| brain(Level::Normal, at + 1, PlayerId(at), false));
+    first.into_iter().chain(others).collect()
+}
+
+/// Prints what each play of `card` is worth beside the pass wherever it is offered, and what the seat does.
+fn why(card: &Printed, config: &str) {
+    for place in [Place::Hand, Place::Table] {
+        if place == Place::Table && !stays(&corpus::card(&card.name).unwrap()) {
+            continue;
         }
+        for stand in STANDS {
+            println!("== {} ({}) {place:?} {stand:?}", card.name, card.rank);
+            let Ok(table) = table(card, stand, place) else {
+                continue;
+            };
+            watch(
+                table,
+                &card.name,
+                &mut seats(config),
+                &mut |engine, decision, answer| {
+                    weigh(engine, decision, answer, &card.name);
+                },
+            );
+        }
+    }
+}
+
+/// Prints the plays of the card called `name` that `decision` offers with their worth, and `answer`.
+fn weigh(engine: &Engine, decision: &Decision, answer: &Answer, name: &str) {
+    let state = engine.state();
+    let seen = Seen::new(state, decision.player);
+    let when = format!(
+        "t{} {:?} stack {}",
+        state.turn().number(),
+        state.turn().step(),
+        state.stack().len()
+    );
+    let DecisionKind::Priority(options) = &decision.kind else {
+        if !matches!(decision.kind, DecisionKind::PayMana(_)) {
+            let text = format!("{answer:?}");
+            println!(
+                "  {when} {}: {}",
+                decision.kind.name(),
+                &text[..text.len().min(110)]
+            );
+        }
+        return;
     };
+    if priority::window(&seen) == priority::Window::Idle {
+        return;
+    }
+    let called = |id| {
+        state
+            .object(id)
+            .is_some_and(|object| object.card().name == name)
+    };
+    let mut plays = priority::plays(&seen, options);
+    plays.retain(|play| match play {
+        PriorityAction::CastSpell(id) => called(*id),
+        PriorityAction::Activate(ability) => called(ability.object),
+        _ => false,
+    });
+    let mut search = Search::new(decision.player, Settings::NORMAL, 1);
+    let combat = priority::window(&seen) == priority::Window::Combat;
+    let horizon = if combat {
+        Horizon::EndOfTurn
+    } else {
+        Horizon::Settle
+    };
+    let pass = Answer::Priority(PriorityAction::Pass);
+    let stands = combat
+        .then(|| search.outcome(engine, pass, horizon))
+        .flatten();
+    let stands = stands.unwrap_or_else(|| search.stands(engine));
+    for play in plays {
+        let text = format!("{play:?}");
+        match search.played(engine, Answer::Priority(play), horizon) {
+            Some((outcome, after)) => println!(
+                "  {when} {}: {:+.2}{}{}",
+                &text[..text.len().min(110)],
+                outcome.score - stands.score,
+                if outcome.lasting == stands.lasting {
+                    " nothing lasts"
+                } else {
+                    ""
+                },
+                if alike(engine, &after, decision.player) {
+                    " alike"
+                } else {
+                    ""
+                },
+            ),
+            None => println!("  {when} {text}: refused"),
+        }
+    }
+    if !matches!(answer, Answer::Priority(PriorityAction::Pass)) {
+        println!("  {when} -> {answer:?}");
+    }
+}
+
+fn row(card: &Printed, config: &str) -> Row {
     let definition = corpus::card(&card.name).unwrap();
     let play = |place: Place| -> Vec<Watched> {
         let tables = STANDS
             .iter()
             .filter_map(|stand| table(card, *stand, place).ok());
         tables
-            .filter_map(|table| watch(table, &card.name, &mut [seat(0, 1), seat(1, 2)]))
+            .filter_map(|table| watch(table, &card.name, &mut seats(config), &mut |_, _, _| {}))
             .collect()
     };
     Row {
@@ -84,6 +187,15 @@ fn main() {
     let threads: usize = args.get(2).map_or(4, |n| n.parse().unwrap());
     let show: usize = std::env::var("SHOW").map_or(4, |n| n.parse().unwrap());
     let cards = popular(count).unwrap();
+    if let Ok(names) = std::env::var("WHY") {
+        for card in cards
+            .iter()
+            .filter(|card| names.split(';').any(|name| name == card.name))
+        {
+            why(card, config);
+        }
+        return;
+    }
     let begun = Instant::now();
     let (next, rows) = (AtomicUsize::new(0), Mutex::new(BTreeMap::new()));
     std::thread::scope(|scope| {
