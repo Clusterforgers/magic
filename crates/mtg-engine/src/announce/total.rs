@@ -135,6 +135,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let help = match ctx.what {
         What::Spell(spell) => {
             help::offered(ctx.state, ctx.player, *spell, &printed.taken, Some(choices))
+                .leaving_first(&printed.leaving)
         }
         What::Ability(_) if printed.waterbend => help::waterbend(
             ctx.state,
@@ -183,8 +184,10 @@ struct Printed {
     sources: Vec<ManaOption>,
     /// The life the other parts pay.
     life: u32,
-    /// The objects the other parts sacrifice, tap, return or exile: no source of mana and no helper.
+    /// The objects the other parts tap or exile from a graveyard: no source of mana and no helper.
     taken: Vec<ObjectId>,
+    /// The permanents the other parts of a spell's cost sacrifice, return or exile, which may help pay first.
+    leaving: Vec<ObjectId>,
     /// The cost holds a waterbend part: artifacts and creatures may tap to pay for it.
     waterbend: bool,
     /// How much of the mana they may pay.
@@ -200,6 +203,7 @@ impl Printed {
             sources,
             life,
             taken: Vec::new(),
+            leaving: Vec::new(),
             waterbend: false,
             helped_most: None,
             helpers: crate::help::Helpers::Waterbend,
@@ -251,19 +255,20 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
             if price.parts.is_empty() {
                 return Some(Printed::new(cost, sources, 0));
             }
-            let taken: Vec<ObjectId> = if choices.cost_picks().is_empty() {
+            let (leaving, taken) = if choices.cost_picks().is_empty() {
                 let helpers =
                     help::offered(ctx.state, ctx.player, *spell, &[], Some(choices)).objects();
                 let parts = price.r5506_claimed_parts(ctx.state, ctx.player, *spell, &helpers)?;
                 r5506_leave_to_parts(&mut sources, price.parts.iter(), &parts);
-                split_by_leaving(price.parts.iter(), &parts).1
+                split_by_leaving(price.parts.iter(), &parts)
             } else {
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
-                split_by_leaving(picks_of(&price), choices.cost_picks()).1
+                split_by_leaving(picks_of(&price), choices.cost_picks())
             };
             reserve_energy(&mut sources, price.energy());
             Some(Printed {
                 taken,
+                leaving,
                 ..Printed::new(cost, sources, price.life())
             })
         }
