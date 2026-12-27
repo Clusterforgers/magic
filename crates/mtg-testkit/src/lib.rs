@@ -136,6 +136,7 @@ pub mod trigger_cards;
 pub mod triggered_cards;
 pub mod turn_cards;
 pub mod umbra_cards;
+pub mod unplayed;
 pub mod upkeep_cards;
 pub mod vehicle_cards;
 pub mod vote_cards;
