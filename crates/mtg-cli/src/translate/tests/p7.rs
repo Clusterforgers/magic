@@ -241,7 +241,7 @@ fn an_untap_rule_that_is_not_known_stays_a_named_gap(#[case] line: &str, #[case]
 #[rstest]
 #[case::second_main(
     "Mode$ Phase | Phase$ Main | PhaseCount$ 2 | ValidPlayer$ You",
-    "Main2"
+    "SecondMain"
 )]
 #[case::first_main(
     "Mode$ Phase | Phase$ Main | PhaseCount$ 1 | ValidPlayer$ You",

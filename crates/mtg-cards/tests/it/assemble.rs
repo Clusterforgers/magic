@@ -5,7 +5,9 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use mtg_cards::assemble::{FACES, Lowered, PLAIN_MANA_ABILITY, X_COST, assemble, lower};
+use mtg_cards::assemble::{
+    FACES, Lowered, PLAIN_MANA_ABILITY, X_COST, as_printed, assemble, lower,
+};
 use mtg_cards::load::Library;
 use mtg_cards::mana::ManaCostX;
 use mtg_cards::support::{Caps, Support};
@@ -280,7 +282,11 @@ fn rules_are_attached_only_when_the_support_record_says_the_engine_runs_them() {
                 };
                 let lowered: Vec<Lowered> = rules.faces[..faces]
                     .iter()
-                    .flat_map(|face| face.abilities.iter().filter_map(lower))
+                    .zip(&printed.faces)
+                    .flat_map(|(face, print)| {
+                        let played = |ability| lower(&as_printed(ability, &print.oracle_text));
+                        face.abilities.iter().filter_map(played)
+                    })
                     .collect();
                 assert!(
                     carried

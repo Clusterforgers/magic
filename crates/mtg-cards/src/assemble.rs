@@ -128,12 +128,7 @@ pub(crate) fn assemble_record(
                 if !runs(ability) {
                     continue;
                 }
-                let ability = if at_once.none() {
-                    Cow::Borrowed(ability)
-                } else {
-                    joined(ability, at_once)
-                };
-                match lower(&ability) {
+                match lower(&joined_where(ability, at_once)) {
                     Some(Lowered::Mana(mana)) => {
                         definition.abilities.push(AbilityDef::Mana(mana));
                     }
@@ -1047,6 +1042,19 @@ const SIEGE_PROTECTOR: &str =
 /// When a Siege is defeated, it is exiled and its controller casts it transformed without paying its mana cost (CR
 /// 310.11b): the last defense counter has left it.
 const SIEGE_DEFEATED: &str = r#"{"Triggered":{"when":{"CountersRemoved":{"what":["This"],"counter":{"Other":"defense"}}},"if":{"Compare":{"left":{"Counters":{"on":"This","counter":{"Other":"defense"}}},"op":"Eq","right":0}},"effects":[{"Exile":{"what":"This","as":"siege"}},{"CastFromZone":{"what":{"Bound":"siege"},"free":true,"transformed":true}}]}}"#;
+
+fn joined_where(ability: &Ability, at_once: AtOnce) -> Cow<'_, Ability> {
+    if at_once.none() {
+        Cow::Borrowed(ability)
+    } else {
+        joined(ability, at_once)
+    }
+}
+
+/// `ability` of a rules file as a card with `oracle_text` plays it: the tokens and the damage of one sentence come at once.
+pub fn as_printed<'a>(ability: &'a Ability, oracle_text: &str) -> Cow<'a, Ability> {
+    joined_where(ability, AtOnce::of(oracle_text))
+}
 
 /// The rules a Siege has by its subtype (CR 310.11): the protector it enters with and what its defeat does. The reminder
 /// text of the card says so, and no rules file repeats them; like the rules of a file they are attached to a card the

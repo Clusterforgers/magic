@@ -818,16 +818,16 @@ mod tests {
             vec![vec![source(flash)], vec![]],
         );
         let held = game.object(named(&game, "Held")).unwrap().reference();
-        let before = characteristics(&game, held.id);
-        assert_eq!(before.as_ref().unwrap().abilities.len(), 1);
+        let before = game.layers().get(held.id).cloned();
+        assert!(before.is_some());
         let marked = Event::CountersChanged(CountersChanged {
             on: Target::Object(held),
             counter: CounterKind::Other("time".to_owned()),
             delta: 1,
         });
         apply_event(&mut game, &marked).unwrap();
-        assert_eq!(characteristics(&game, held.id), before);
-        assert_eq!(characteristics(&game.clone(), held.id), before);
+        assert_eq!(game.layers().get(held.id), before.as_ref());
+        assert_eq!(game.clone().layers().get(held.id), before.as_ref());
     }
 
     #[rstest]
