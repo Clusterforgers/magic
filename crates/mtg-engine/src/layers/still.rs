@@ -268,6 +268,19 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     {
         return None;
     }
+    // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
+    let here = state.zone(Zone::Battlefield);
+    let present = |id: ObjectId| {
+        state
+            .object(id)
+            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
+    };
+    // A card elsewhere that an effect may reach is held by a whole pass alone.
+    if state.layers_read().all.meets(Reads::ELSEWHERE)
+        && changed.iter().any(|id| present(*id).is_none())
+    {
+        return None;
+    }
     let registered: Vec<&ContinuousEffect> = state
         .effects
         .iter()
@@ -277,13 +290,6 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     if super::nothing_applies(state, &registered, &[]) {
         return Some(Layers::bare());
     }
-    // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
-    let here = state.zone(Zone::Battlefield);
-    let present = |id: ObjectId| {
-        state
-            .object(id)
-            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
-    };
     let sources = before
         .held
         .iter()
@@ -802,6 +808,26 @@ mod tests {
         #[case] times: u64,
     ) {
         assert_eq!(passes(table(ability)), times);
+    }
+
+    #[test]
+    fn a_card_elsewhere_stays_as_it_is_made_after_a_change_to_it_alone() {
+        let flash = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"OwnedBy":"You"},{"Not":{"In":"Battlefield"}}]},"mods":[{"AddKeyword":"Flash"}]}}"#;
+        let mut game = state(
+            vec![vec![creature("Held", 1, 1)], vec![]],
+            vec![vec![source(flash)], vec![]],
+        );
+        let held = game.object(named(&game, "Held")).unwrap().reference();
+        let before = characteristics(&game, held.id);
+        assert_eq!(before.as_ref().unwrap().abilities.len(), 1);
+        let marked = Event::CountersChanged(CountersChanged {
+            on: Target::Object(held),
+            counter: CounterKind::Other("time".to_owned()),
+            delta: 1,
+        });
+        apply_event(&mut game, &marked).unwrap();
+        assert_eq!(characteristics(&game, held.id), before);
+        assert_eq!(characteristics(&game.clone(), held.id), before);
     }
 
     #[rstest]

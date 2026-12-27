@@ -1,6 +1,6 @@
 //! Goal: "Lands you control enter untapped" plays at tables of two to four seats: a land of its controller that enters
-//! tapped by its own effect, or that an effect puts onto the battlefield tapped, enters untapped with no question asked,
-//! a land of another player still enters tapped, and the log replays to the live state.
+//! tapped by its own effect enters untapped or tapped as its controller orders the two (CR 616.1), also when an effect puts
+//! it onto the battlefield tapped, a land of another player still enters tapped, and the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -8,7 +8,8 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
-use mtg_engine::decision::DecisionKind;
+use mtg_engine::choose::ReplacementChoice;
+use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::replay;
 use mtg_engine::zones::Zone;
 use mtg_testkit::trigger_cards::artifact_with;
@@ -64,6 +65,7 @@ fn lands_you_control_enter_untapped(
     #[values(2, 3, 4)] seats: usize,
     #[values(true, false)] guided: bool,
     #[values(true, false)] by_effect: bool,
+    #[values(0, 1)] first: usize,
 ) -> Result<(), ScriptError> {
     let mut mine = vec![ready(putter())];
     if guided {
@@ -83,17 +85,22 @@ fn lands_you_control_enter_untapped(
             {
                 break;
             }
-            assert!(!matches!(decision.kind, DecisionKind::ChooseReplacement(_)));
+            if matches!(decision.kind, DecisionKind::ChooseReplacement(_)) {
+                break;
+            }
             driver.answer(Driver::passive_answer(&decision))?;
         }
     } else {
         driver.play_land("Slow Land")?;
     }
-    assert!(!matches!(
-        driver.decision()?.kind,
-        DecisionKind::ChooseReplacement(_)
-    ));
-    assert_eq!(tapped_lands(&driver, 0), vec![!guided]);
+    // Its own "enters tapped" and the Guide apply in the order its controller picks (CR 616.1): the one picked first has
+    // no say in the end.
+    let asked = matches!(driver.decision()?.kind, DecisionKind::ChooseReplacement(_));
+    assert_eq!(asked, guided);
+    if asked {
+        driver.answer(Answer::ChooseReplacement(ReplacementChoice(first)))?;
+    }
+    assert_eq!(tapped_lands(&driver, 0), vec![!guided || first == 1]);
     let replayed = replay(&setup, driver.engine().events()).unwrap();
     assert_eq!(replayed.state_hash(), driver.state().state_hash());
     Ok(())

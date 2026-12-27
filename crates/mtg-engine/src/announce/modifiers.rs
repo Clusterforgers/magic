@@ -28,7 +28,7 @@ use crate::characteristics::controller_of_object;
 use crate::choose::Choices;
 use crate::keywords::affinity;
 use crate::object::{ObjectKind, ObjectRef};
-use crate::resolve::{CastTargets, Scope};
+use crate::resolve::{CastTargets, Judging, Scope};
 use crate::rules::Rule;
 use crate::spell_keywords::given_to_spell;
 use crate::state::GameState;
@@ -708,6 +708,16 @@ fn each_change(
         let own = modifier.source.id == spell;
         // "That spell" and "its controller" of a modifier name the spell being cast (`Ref::Affected`).
         let read = std::cell::Cell::new(false);
+        let raises = *change == CostChange::Increase;
+        let judging = judging.map(|specs| Judging {
+            // Another mode may do without the targets of this one.
+            specs: if raises && mode_is_open(state, spell, choices) {
+                &[]
+            } else {
+                specs
+            },
+            least: raises,
+        });
         let scope = Scope {
             casting: Some((spell, player)),
             cast_targets: Some(CastTargets { choices, judging }),
@@ -738,6 +748,13 @@ fn each_change(
         found(&modifier, *change, part, *least, life);
     }
     Some(())
+}
+
+/// Whether `spell` has modes and none is chosen yet.
+fn mode_is_open(state: &GameState, spell: ObjectId, choices: &Choices) -> bool {
+    choices.modes.is_empty()
+        && crate::resolve::spell_ability(state, spell)
+            .is_some_and(|(_, rules)| crate::choose::modal_of(&rules).is_some())
 }
 
 /// `cost` less `less`, as a spell's reductions take it (an activated ability's own reductions, `c11a_less`).

@@ -233,16 +233,16 @@ fn strive_adds_its_cost_for_each_target_beyond_the_first(
 }
 
 #[rstest]
-fn a_target_that_makes_the_total_unaffordable_rewinds_the_announcement(
+fn a_target_that_makes_the_total_unaffordable_is_not_offered(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     // Five Forests pay {2}{G} for one target; a second target makes it {4}{G}{G}.
     let mut driver = Driver::from_scenario(strive_table(seats, 5))?;
-    let before = (driver.engine().events().len(), driver.engine().state_hash());
     driver.begin_cast("Consign to Dust")?;
     let two: Vec<_> = named(&driver, "Sol Ring").into_iter().take(2).collect();
-    driver.choose_targets(&two)?;
-    driver.expect_decision(0, "priority")?;
-    crate::common::casting::assert_rewound(&driver, before, mtg_engine::decision::Unplayable::Mana);
+    assert!(driver.choose_targets(&two).is_err());
+    crate::common::casting::assert_paid_for(&driver, 1);
+    driver.choose_targets(&two[..1])?;
+    driver.expect_decision(0, "pay-mana")?;
     Ok(())
 }

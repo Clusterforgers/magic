@@ -39,6 +39,7 @@ mod r374_counts;
 mod r402_cast;
 pub(crate) mod r5520_atoms;
 mod r5523_attacked;
+pub(crate) use r402_cast::Judging;
 pub(crate) use r5520_atoms::{R5520_PAID, r5520_took};
 mod r114_targets;
 mod r115_colors;
@@ -193,9 +194,9 @@ pub(crate) type Cle3Ability = (ObjectRef, crate::abilities::AbilitySource, usize
 pub(crate) struct CastTargets<'a> {
     /// The choices announced.
     pub(crate) choices: &'a Choices,
-    /// The targets are not announced yet: the cost is judged as if the spell found a target among the legal targets of
-    /// these specifications (the priority decision, the steps before the targets).
-    pub(crate) judging: Option<&'a [TargetSpec]>,
+    /// The targets are not announced yet: the cost is judged by those the spell may take (the priority decision, the steps
+    /// before the targets).
+    pub(crate) judging: Option<Judging<'a>>,
 }
 
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
@@ -1023,17 +1024,25 @@ impl<'a> Scope<'a> {
     }
 
     /// Whether the spell `spell` being cast, its targets not announced yet, could target an object `inner` selects: one
-    /// of the legal targets of `specs` other than the spell itself. A spell with no target specification finds none.
+    /// of the legal targets of `judging` other than the spell itself, or must where the least is asked. A spell with no
+    /// target specification finds none.
     fn judged_target(
         &self,
         inner: &Selector,
         spell: ObjectRef,
-        specs: &[TargetSpec],
+        judging: Judging<'_>,
     ) -> Result<bool, ResolveError> {
         let Some((_, caster)) = self.casting else {
             return Ok(false);
         };
-        for spec in specs {
+        if judging.least {
+            let named = |target: &Target| match target {
+                Target::Object(object) if object.id != spell.id => self.targeted_as(inner, *object),
+                _ => Ok(false),
+            };
+            return Ok(self.least_targets(judging.specs, named)? > 0);
+        }
+        for spec in judging.specs {
             for target in crate::choose::legal_targets(self.state, spec, spell.id, caster) {
                 if let Target::Object(object) = target
                     && object.id != spell.id
@@ -1086,9 +1095,9 @@ impl<'a> Scope<'a> {
         }
         let chosen: Vec<ObjectRef> = match self.cast_targets {
             Some(CastTargets {
-                judging: Some(specs),
+                judging: Some(judging),
                 ..
-            }) if casting => return self.judged_target(inner, reference, specs),
+            }) if casting => return self.judged_target(inner, reference, judging),
             Some(CastTargets { choices, .. }) if casting => choices.targeted_objects(),
             _ => self
                 .r114_stack_choices(reference, seen)

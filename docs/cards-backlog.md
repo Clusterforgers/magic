@@ -317,6 +317,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (cls2e) "Instead of putting it into your graveyard" leaves a spell another player owns alone (Feather, the Redeemed)
 - [ ] (ce7g) The owner orders the cards of a merged permanent put into a graveyard together (CR 404.3, 731.3f), asked when a card in the game reads the order of a graveyard
 - [ ] (ce7h) An order of the cards of a merged permanent (Submerge, Duplicant) names each card by its own print in the page: the one whose id the permanent keeps is shown by the name of the pile
+- [ ] (ce7i) A target whose tax the player cannot pay ("spells that target this cost {2} more") is left out of the question with the reason, as the targets beyond the mana are (`ce7_payable.rs`); now the cast is taken back at the payment, which names the total.
 - [ ] (ce7a) The cards of a merged token go to the bottom of the library one by one under "if a card would be put into that graveyard ... instead" (Wheel of Sun and Moon, `ReplaceBy::IntoLibrary`): `replace/ce6_token_piles.rs` parts them for a move and for steps
 - [ ] (ce7c) Rad counters mill through a triggered ability on the stack (CR 728.1), as the titles do (`ce7_titles.rs`); `w7b_rad.rs` acts on its own
 - [ ] (ce7d) Creatures of two teammates that hit the monarch together trigger for each creature, each with its own controller (`queue.rs::of_one_source`)

@@ -330,17 +330,16 @@ fn an_x_ability_names_the_target_no_payable_x_has(
 }
 
 #[rstest]
-#[case::consign_to_dust("Consign to Dust", 5, forest as fn() -> Arc<CardDefinition>, "Sol Ring", cost(4, &[Color::Green, Color::Green]))]
-#[case::ajanis_presence("Ajani's Presence", 3, plains as fn() -> Arc<CardDefinition>, "Grizzly Bears", cost(2, &[Color::White, Color::White]))]
+#[case::one_land("Lightning Bolt", 1, mountain as fn() -> Arc<CardDefinition>, cost(2, &[Color::Red]))]
+#[case::two_lands("Swords to Plowshares", 2, plains as fn() -> Arc<CardDefinition>, cost(2, &[Color::White]))]
 fn a_cast_taken_back_for_its_mana_names_the_total(
     #[values(2, 3, 4)] players: usize,
     #[case] name: &str,
     #[case] count: usize,
     #[case] land: fn() -> Arc<CardDefinition>,
-    #[case] targets: &str,
     #[case] total: mtg_core::mana::ManaCost,
 ) {
-    // The targets are seat 1's, so they make no mana for seat 0.
+    // A spell of seat 0 at the Scion costs {2} more; it may be cast at the bear.
     let scenario = table(
         players,
         Step::Main1,
@@ -348,19 +347,15 @@ fn a_cast_taken_back_for_its_mana_names_the_total(
         lands(count, land),
         Vec::new(),
     )
-    .battlefield(1, [ready(card(targets)), ready(card(targets))]);
+    .battlefield(
+        1,
+        [ready(card("Elderwood Scion")), ready(card("Grizzly Bears"))],
+    );
     let mut driver = Driver::from_scenario(scenario).unwrap();
     let before = driver.engine().events().len();
     driver.begin_cast(name).unwrap();
-    let state = driver.state();
-    let two: Vec<Target> = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .filter(|object| object.card().name == targets)
-        .map(|object| Target::Object(object.reference()))
-        .collect();
-    driver.choose_targets(&two).unwrap();
+    let taxed = driver.target_named("Elderwood Scion").unwrap();
+    driver.choose_targets(&[taxed]).unwrap();
     let logged = &driver.engine().events()[before..];
     let expected = Why::Mana {
         cost: total,

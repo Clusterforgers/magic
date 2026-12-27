@@ -997,9 +997,12 @@ fn difference(state: &GameState, kept: &Layers, made: &Layers) -> Option<String>
         .chain(made.held.ids())
         .find(|id| kept.held.get(**id) != made.held.get(**id));
     if let Some(id) = permanent {
-        let name = state.object(*id).map(|object| object.card().name.clone());
+        let name = state
+            .object(*id)
+            .map(|object| (object.card().name.clone(), object.zone()));
         return Some(format!(
-            "{name:?} was {:?}, is {:?}",
+            "{name:?} (cards held elsewhere: {:?}) was {:?}, is {:?}",
+            outside_zones(state, &statics_elsewhere(state)),
             kept.held.get(*id),
             made.held.get(*id)
         ));

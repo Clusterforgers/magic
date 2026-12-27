@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
-use mtg_engine::choose::{CardsChoice, ChoiceOption, CostsChoice, OptionChoice};
+use mtg_engine::choose::{CardsChoice, Ce7Fewer, ChoiceOption, CostsChoice, OptionChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::{Event, PresetPermanent};
 use mtg_testkit::{Driver, ScriptError, ready};
@@ -28,6 +28,17 @@ pub fn assert_rewound(
         "only the rewind is logged: {logged:?}"
     );
     assert_eq!(driver.engine().state_hash(), hash, "nothing was paid");
+}
+
+/// The question for the targets of the spell being cast offers `most` at most, as the player can pay for no more.
+pub fn assert_paid_for(driver: &Driver, most: u8) {
+    let DecisionKind::ChooseTargets(options) = &driver.decision().unwrap().kind else {
+        panic!("the targets are still asked for");
+    };
+    assert_eq!(
+        (options.max, options.ce7_why),
+        (u32::from(most), Some(Ce7Fewer::PaidFor(most)))
+    );
 }
 
 /// Both players pass: the top of the stack resolves.

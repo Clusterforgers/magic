@@ -1,10 +1,10 @@
 //! Goal: a card that may be cast as though it had flash if a condition on the spell holds ("if X is 3 or less", "if it
 //! targets a permanent you control") begins its cast on another player's turn, goes on to its payment when the announced
-//! X or target meets the condition and is rewound to its owner's hand when it does not, and on its owner's main phase is
+//! X or target meets the condition, is rewound to its owner's hand when X does not and offers no target that does not, and on its owner's main phase is
 //! cast whatever was announced; at tables of two, three and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mtg_engine::choose::{NumberChoice, TargetChoice};
+use mtg_engine::choose::{Ce7Fewer, NumberChoice, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -109,22 +109,25 @@ fn r401_flash_photography_is_cast_on_another_turn_only_at_your_permanent(
     };
     let wanted = if own_target { holder } else { 0 };
     let state = driver.state();
-    let target = *options
-        .legal
-        .iter()
-        .find(|target| {
-            target.object().is_some_and(|object| {
-                state
-                    .object(object.id)
-                    .map(mtg_engine::object::GameObject::controller)
-                    == Some(crate::common::pid(wanted))
-            })
+    let target = options.legal.iter().copied().find(|target| {
+        target.object().is_some_and(|object| {
+            state
+                .object(object.id)
+                .map(mtg_engine::object::GameObject::controller)
+                == Some(crate::common::pid(wanted))
         })
-        .expect("a permanent of the seat");
+    });
+    // A permanent with which the cast is not allowed now is not offered, and the question says so.
+    assert_eq!(target.is_some(), cast);
+    assert_eq!(options.ce7_why, (!own_turn).then_some(Ce7Fewer::OnlyNow));
+    let Some(target) = target else {
+        return Ok(());
+    };
     driver.answer(Answer::ChooseTargets(TargetChoice::Targets(vec![target])))?;
-    assert_eq!(
-        r401_reached_payment(&mut driver, holder, "Flash Photography")?,
-        cast
-    );
+    assert!(r401_reached_payment(
+        &mut driver,
+        holder,
+        "Flash Photography"
+    )?);
     Ok(())
 }
