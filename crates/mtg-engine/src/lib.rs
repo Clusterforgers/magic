@@ -307,6 +307,7 @@ mod r112_spells_gain;
 mod r112_untap_type;
 mod r1136j_zones;
 mod r702185_warped;
+mod rul5_world;
 #[cfg(test)]
 mod w9c_saturation;
 

@@ -93,6 +93,8 @@ pub enum StateRule {
     ZeroDefense,
     /// A newer Role of the same controller was on the same permanent (CR 704.5y).
     ExtraRole,
+    /// A newer world permanent was on the battlefield (CR 704.5k).
+    WorldRule,
     /// A state-based action the event does not name.
     Unnamed,
 }

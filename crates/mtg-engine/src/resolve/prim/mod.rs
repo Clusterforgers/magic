@@ -187,11 +187,11 @@ mod r5509_face_down_pile;
 mod r5509_foretold;
 mod r6102_random_counter;
 mod r6400_block;
-/// The engine's step for the step a card names.
 pub(crate) use r306_add_step::engine_step as r115_engine_step;
 mod ce7_chosen_words;
 mod ce7_hosts;
 mod ce7_increase_speed;
+pub(crate) use win_game::OPPONENT_WON;
 mod p170b_assemble;
 mod r116_assimilate;
 mod r119_02_drain;

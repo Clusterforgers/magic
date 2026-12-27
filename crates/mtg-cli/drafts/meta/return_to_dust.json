@@ -1,5 +1,3 @@
 {
-  "source": "forge",
-  "oracle_matches": true,
-  "differs": true
+  "source": "sweep"
 }

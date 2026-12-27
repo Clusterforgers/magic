@@ -1,0 +1,835 @@
+=== Glasspool Mimic 10: only the played face counts
+players 2
+bf 0 Void Winnower; Island*3
+bf 1 Island*4; Void Winnower
+hand 0 Glasspool Mimic // Glasspool Shore
+do
+land Glasspool Shore
+settle
+count 0 Glasspool Shore 1
+tapped Glasspool Shore
+=== Glasspool Mimic 11: a permission to cast from the graveyard, no land
+players 2
+bf 0 Island*3; Lurrus of the Dream-Den
+gy 0 Glasspool Mimic // Glasspool Shore
+do
+cannot land Glasspool Shore
+cannot cast Glasspool Mimic
+=== Glasspool Mimic 11: a play of an exiled card opens both faces
+players 2
+bf 0 Island*3; Mountain*3
+lib 0 Glasspool Mimic // Glasspool Shore; Forest*3
+hand 0 Light Up the Stage
+do
+cast Light Up the Stage
+settle
+land Glasspool Shore
+settle
+count 0 Glasspool Shore 1
+=== Brainsurge 1: cards of the hand may go back
+players 2
+bf 0 Island*3
+lib 0 Forest*6
+hand 0 Brainsurge; Grizzly Bears; Hill Giant
+do
+cast Brainsurge
+settle
+cards Grizzly Bears; Hill Giant
+settle
+cards Hill Giant; Grizzly Bears
+settle
+size hand 0 4
+until 3.Main1
+size hand 0 5
+=== Augur of Autumn 1: a land from the top at the usual time, once
+players 2
+bf 0 Augur of Autumn; Forest*2
+lib 0 Forest; Island; Forest*3
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+cannot land lib:Forest
+settle
+land lib:Forest
+cannot land lib:Island
+until 2.Upkeep
+cannot land lib:Island
+=== Augur of Autumn 9: a creature with flash in the turn of another
+players 2
+at 2 1 Main1
+bf 0 Augur of Autumn; Memnite; Hill Giant; Forest*2
+lib 0 Ambush Viper; Grizzly Bears; Forest*3
+do
+pass
+cast lib:Ambush Viper
+settle
+count 0 Ambush Viper 1
+cannot cast lib:Grizzly Bears
+=== Augur of Autumn 9: without three powers none
+players 2
+bf 0 Augur of Autumn; Memnite; Forest*2
+lib 0 Ambush Viper; Forest*3
+do
+cannot cast lib:Ambush Viper
+=== Augur of Autumn 6: coven as it triggers and as it resolves
+players 2
+bf 0 Dawnhart Wardens; Memnite; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+do
+until Begin
+stack 1
+pass
+cast Shock > Memnite
+settle
+pt Grizzly Bears 2/2
+=== Augur of Autumn 6: other creatures at the resolution
+players 2
+bf 0 Dawnhart Wardens; Memnite; Grizzly Bears; Hill Giant; Forest*2
+bf 1 Mountain
+hand 0 Giant Growth
+hand 1 Shock
+do
+until Begin
+stack 1
+pass
+cast Shock > Memnite
+resolve
+cast Giant Growth > Hill Giant
+resolve
+settle
+pt Hill Giant 7/6
+=== Moonshaker Cavalry 1: X as it resolves, for those there then
+players 2
+bf 0 Plains*10; Grizzly Bears
+hand 0 Moonshaker Cavalry; Raise the Alarm
+do
+cast Moonshaker Cavalry
+settle
+pt Grizzly Bears 4/4
+pt Moonshaker Cavalry 8/8
+cast Raise the Alarm
+settle
+pt Grizzly Bears 4/4
+pt Soldier 1/1
+isnt Soldier Flying
+=== Recruiter of the Guard 1: a counted toughness counts in the library
+players 2
+bf 0 Plains*3
+lib 0 Nethergoyf; Grizzly Bears; Forest
+gy 0 Sol Ring; Memnite; Shock
+hand 0 Recruiter of the Guard
+do
+cast Recruiter of the Guard
+settle
+y
+settle
+refuse cards Nethergoyf
+cards Grizzly Bears
+=== Recruiter of the Guard 1: with one type among the graveyard it is found
+players 2
+bf 0 Plains*3
+lib 0 Nethergoyf; Grizzly Bears; Forest
+gy 0 Shock
+hand 0 Recruiter of the Guard
+do
+cast Recruiter of the Guard
+settle
+y
+settle
+cards Nethergoyf
+settle
+zone hand 0 Nethergoyf
+=== Triumph of the Hordes 1: infect twice is infect once
+players 2
+bf 0 Forest*4; Glistener Elf
+hand 0 Triumph of the Hordes
+do
+cast Triumph of the Hordes
+settle
+until Att
+attack Glistener Elf>1
+until Dmg
+counters 1 poison 2
+life 1 20
+=== Twilight Prophet 1: a land has mana value 0
+players 2
+at 2 1 End
+bf 0 Twilight Prophet; Forest*9
+lib 0 Island; Hurricane; Forest*4
+do
+until 3.Upkeep
+settle
+zone hand 0 Island
+life 0 20
+life 1 20
+life 0 20
+until 3.Draw
+size hand 0 2
+=== Twilight Prophet 7: the blessing stays
+players 2
+bf 0 Twilight Prophet; Forest*7; Zuran Orb
+lib 0 Hill Giant*4
+hand 0 Memnite
+do
+cast Memnite
+settle
+act Zuran Orb
+cards Forest
+act Zuran Orb
+cards Forest
+settle
+life 0 24
+until 3.Upkeep
+settle
+life 1 16
+life 0 28
+=== Revel in Riches 1: nine as the upkeep begins do nothing
+players 2
+at 2 1 End
+bf 0 Revel in Riches
+do
+until 3.Upkeep
+stack 0
+alive 1
+=== Revel in Riches 3: destroyed at the same time as the creature
+players 2
+bf 0 Revel in Riches; Plains*6
+bf 1 Grizzly Bears*2
+hand 0 Akroma's Vengeance
+do
+cast Akroma's Vengeance
+settle
+count 0 Treasure 2
+zone gy 0 Revel in Riches; Akroma's Vengeance
+=== Dreamtide Whale 1: the sacrifice countered, it stays for good
+players 2
+at 2 1 End
+bf 0 Dreamtide Whale !ktime=1; Island
+hand 0 Stifle
+do
+until 3.Upkeep
+resolve
+stack 1
+cast Stifle > stack:ability of Dreamtide Whale
+settle
+count 0 Dreamtide Whale 1
+until 5.Upkeep
+stack 0
+until 5.Main1
+count 0 Dreamtide Whale 1
+=== Dreamtide Whale 4: only those chosen
+players 2
+bf 0 Dreamtide Whale !ktime=1; Grizzly Bears !p1; Hill Giant !m1
+hand 0 Memnite; Ornithopter
+do
+cast Memnite
+settle
+cast Ornithopter
+settle
+cards Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+on Hill Giant -1/-1 1
+on Dreamtide Whale time 1
+=== Dreamtide Whale 4: or none at all
+players 2
+bf 0 Dreamtide Whale !ktime=1; Grizzly Bears !p1
+hand 0 Memnite; Ornithopter
+do
+cast Memnite
+settle
+cast Ornithopter
+settle
+cards -
+settle
+on Grizzly Bears +1/+1 1
+=== Soul Shatter 1: in turn order, sacrificed together
+players 4
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Hill Giant; Hurloon Minotaur
+bf 2 Serra Angel; Shivan Dragon
+bf 3 Hill Giant; Hurloon Minotaur; Jace, Wielder of Mysteries !l4; Air Elemental
+hand 0 Soul Shatter
+do
+cast Soul Shatter
+settle
+zone gy 1 Hill Giant
+zone gy 2 Shivan Dragon
+zone gy 3 Air Elemental
+=== The Black Gate 1: the most life as it resolves, whoever comes later
+players 2
+bf 0 The Black Gate; Swamp*2; Grizzly Bears
+bf 1 Forest*3; Mountain
+life 1 21
+hand 1 Ambush Viper; Shock
+do
+act The Black Gate > Grizzly Bears
+settle
+pass
+cast Ambush Viper
+settle
+until Att
+attack Grizzly Bears>1
+pass
+cast Shock > p1
+settle
+life 1 19
+until Dmg
+life 1 17
+=== Tyrite Sanctum 1: a God may be the target
+players 2
+bf 0 Tyrite Sanctum; Wastes*2; Heliod, Sun-Crowned; Glorious Anthem*2
+do
+act Tyrite Sanctum > Heliod, Sun-Crowned
+settle
+on Heliod, Sun-Crowned +1/+1 1
+is Heliod, Sun-Crowned God
+=== Tyrite Sanctum 2: the counter makes it indestructible
+players 2
+bf 0 Tyrite Sanctum; Wastes*4; Swamp*3; Marit Lage's Slumber
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+refuse act Tyrite Sanctum#1 > Grizzly Bears
+=== Tyrite Sanctum 2: the counter on a God
+players 2
+bf 0 Tyrite Sanctum; Wastes*4; Swamp*6
+bf 1 Kroxa, Titan of Death's Hunger; Oketra the True; Anax, Hardened in the Forge; Mogis, God of Slaughter; The Scarab God
+hand 0 Murder
+do
+act Tyrite Sanctum#1 > The Scarab God
+settle
+on The Scarab God indestructible 1
+is The Scarab God Indestructible
+cast Murder > The Scarab God
+settle
+count 1 The Scarab God 1
+=== Clever Impersonator 1: one of two legends stays
+players 2
+bf 0 Island*4; Krenko, Mob Boss
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards Krenko, Mob Boss
+settle
+ask choose-cards 0
+cards Krenko, Mob Boss
+settle
+count 0 Krenko, Mob Boss 1
+=== Clever Impersonator 2: the printed loyalty
+players 2
+bf 0 Island*4
+bf 1 Jace, Wielder of Mysteries !l7
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards Jace, Wielder of Mysteries
+settle
+on Jace, Wielder of Mysteries@0 loyalty 4
+=== Clever Impersonator 3: no counters, no Auras, not tapped, no boosts
+players 2
+bf 0 Island*4; Forest
+bf 1 Grizzly Bears !p2 !t; Rancor !a1.0; Bonesplitter !a1.0
+hand 0 Clever Impersonator; Giant Growth
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Clever Impersonator
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears@0 2/2
+untapped Grizzly Bears@0
+pt Grizzly Bears@1 11/7
+=== Clever Impersonator 4: X is 0
+players 2
+bf 0 Island*4
+bf 1 Everflowing Chalice !c3; Voracious Hydra !p3
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards Voracious Hydra
+settle
+mode 0
+settle
+on Voracious Hydra@0 +1/+1 0
+=== Clever Impersonator 5: what enters and what is chosen as it enters
+players 2
+bf 0 Island*8
+bf 1 Mulldrifter; Coldsteel Heart
+hand 0 Clever Impersonator*2
+do
+cast Clever Impersonator
+settle
+cards Mulldrifter
+settle
+size hand 0 3
+cast Clever Impersonator
+settle
+cards Coldsteel Heart
+settle
+ask choose-option 0
+opt 0
+settle
+tapped Coldsteel Heart@0
+=== Clever Impersonator 6: a copy of nothing dies
+players 2
+bf 0 Island*4
+bf 1 Grizzly Bears
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards -
+settle
+zone gy 0 Clever Impersonator
+=== Clever Impersonator 7: what cannot be a target can be copied
+players 2
+bf 0 Island*4
+bf 1 Slippery Bogle; Forest
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+refuse cards Forest
+cards Slippery Bogle
+settle
+count 0 Slippery Bogle 1
+=== Clever Impersonator 9: of a token, itself no token
+players 2
+bf 0 Island*4; Plains*2
+hand 0 Clever Impersonator; Raise the Alarm; Boomerang
+do
+cast Raise the Alarm
+settle
+cast Clever Impersonator
+settle
+cards Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+=== Clever Impersonator 9: back to the hand as a card
+players 2
+bf 0 Island*4; Plains*2
+bf 1 Island*2
+hand 0 Clever Impersonator; Raise the Alarm
+hand 1 Boomerang
+do
+cast Raise the Alarm
+settle
+cast Clever Impersonator
+settle
+cards Soldier
+settle
+pass
+cast Boomerang > Soldier~3
+settle
+zone hand 0 Clever Impersonator
+=== Clever Impersonator 10: not of one that enters with it
+players 2
+bf 0 Swamp*9
+bf 1 Memnite
+gy 0 Clever Impersonator; Serra Angel
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+settle
+refuse cards Serra Angel
+cards Memnite
+settle
+count 0 Memnite 1
+=== Painful Quandary 1: before the spell
+players 2
+at 2 1 Main1
+bf 0 Painful Quandary
+bf 1 Mountain
+hand 1 Shock; Forest
+do
+cast Shock > p0
+stack 2
+resolve
+ask yes-no 1
+n
+life 1 15
+life 0 20
+stack 1
+=== Forge Anew 1: an equip Human costs nothing, a reconfigure does
+players 2
+bf 0 Forge Anew; Dúnedain Blade; Bonesplitter; Lizard Blades; Elite Vanguard; Grizzly Bears
+do
+cannot act Lizard Blades
+act Dúnedain Blade##0 > Elite Vanguard
+settle
+attached Dúnedain Blade to Elite Vanguard
+cannot act Bonesplitter
+=== Magus of the Wheel 1: no one has seven cards, a draw
+players 2
+bf 0 Magus of the Wheel; Mountain*2
+lib 0 Forest*6
+lib 1 Forest*3
+do
+act Magus of the Wheel
+settle
+left 0
+left 1
+=== Shark Typhoon 6: X = 0
+players 2
+bf 0 Island*2; Glorious Anthem
+hand 0 Shark Typhoon
+do
+act hand:Shark Typhoon
+settle
+count 0 Shark 1
+pt Shark 1/1
+size hand 0 1
+=== Shark Typhoon 6: and dies at once without help
+players 2
+bf 0 Island*2
+hand 0 Shark Typhoon
+do
+act hand:Shark Typhoon
+settle
+event TokenCreated
+count 0 Shark 0
+=== Secret Tunnel 1: the type is looked up as the other left
+players 2
+bf 0 Secret Tunnel; Wastes*4; Goblin Piker; Raging Goblin
+bf 1 Mountain; Grizzly Bears
+hand 1 Shock
+do
+act Secret Tunnel > Goblin Piker | Raging Goblin
+pass
+cast Shock > Goblin Piker
+settle
+until Att
+attack Raging Goblin>1
+until Dmg
+life 1 19
+=== Secret Tunnel 2: an artifact is no creature type
+players 2
+bf 0 Secret Tunnel; Wastes*4; Memnite; Ornithopter; Raging Goblin
+do
+refuse act Secret Tunnel > Memnite | Raging Goblin
+=== Steel Hellkite 1: exactly X, only the player it hit
+players 3
+bf 0 Steel Hellkite; Wastes*2; Grizzly Bears
+bf 1 Grizzly Bears; Hill Giant; Raging Goblin; Forest
+bf 2 Grizzly Bears
+do
+until Att
+attack Steel Hellkite>1
+until Dmg
+act Steel Hellkite#2
+num 2
+settle
+zone gy 1 Grizzly Bears
+count 0 Grizzly Bears 1
+count 2 Grizzly Bears 1
+=== Steel Hellkite 2: who controls it now counts, and when it came does not
+players 2
+bf 0 Steel Hellkite; Wastes*2
+bf 1 Forest*2
+hand 1 Ambush Viper
+do
+until Att
+attack Steel Hellkite>1
+until Dmg
+pass
+cast Ambush Viper
+settle
+act Steel Hellkite#2
+num 2
+settle
+zone gy 1 Ambush Viper
+=== Steel Hellkite 3: without a hit it does nothing
+players 2
+bf 0 Steel Hellkite; Wastes*2
+bf 1 Grizzly Bears
+do
+act Steel Hellkite#2
+num 2
+settle
+count 1 Grizzly Bears 1
+cannot act Steel Hellkite#2
+=== Steel Hellkite 4: X = 0 takes tokens and Memnites, no land
+players 2
+bf 0 Steel Hellkite; Wastes
+bf 1 Memnite; Forest; Everflowing Chalice !c1; Plains*2; Clone
+hand 1 Raise the Alarm
+do
+until Att
+attack Steel Hellkite>1
+pass
+cast Raise the Alarm
+settle
+until Dmg
+act Steel Hellkite#2
+num 0
+settle
+count 1 Soldier 0
+count 1 Memnite 0
+count 1 Everflowing Chalice 0
+count 1 Forest 1
+count 1 Clone 0
+=== Steel Hellkite 6: a copy has the mana value of what it copies
+players 2
+bf 0 Steel Hellkite; Wastes*2
+bf 1 Grizzly Bears; Island*4; Sculpting Steel
+hand 1 Clone
+at 2 1 Main1
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+until 3.Att
+attack Steel Hellkite>1
+until 3.Dmg
+act Steel Hellkite#2
+num 2
+settle
+zone gy 1 Grizzly Bears; Clone
+=== Mount Doom 1: chosen, no targets
+players 2
+bf 0 Mount Doom; Wastes*5; Swamp; Mountain; Mox Opal; Grizzly Bears; Hill Giant
+bf 1 Slippery Bogle; Serra Angel
+do
+act Mount Doom#2
+settle
+cards Slippery Bogle; Grizzly Bears
+settle
+count 1 Slippery Bogle 1
+count 0 Grizzly Bears 1
+count 0 Hill Giant 0
+count 1 Serra Angel 0
+=== Siren Stormtamer 1: one of several targets is enough
+players 2
+bf 0 Siren Stormtamer; Island; Grizzly Bears
+bf 1 Mountain*3; Hill Giant
+hand 1 Arc Lightning
+at 2 1 Main1
+do
+cast Arc Lightning > Grizzly Bears; Hill Giant
+divide Grizzly Bears=2; Hill Giant=1
+pass
+act Siren Stormtamer > stack:Arc Lightning
+settle
+count 0 Grizzly Bears 1
+damaged Hill Giant 0
+=== Siren Stormtamer 2: the creature gone, no target any more
+players 2
+bf 0 Siren Stormtamer; Island; Grizzly Bears; Viscera Seer
+bf 1 Mountain*3; Hill Giant
+hand 1 Arc Lightning
+at 2 1 Main1
+do
+cast Arc Lightning > Grizzly Bears; Hill Giant
+divide Grizzly Bears=2; Hill Giant=1
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+refuse act Siren Stormtamer > stack:Arc Lightning
+=== Siren Stormtamer 2: hexproof, but still pointed at
+players 2
+bf 0 Siren Stormtamer; Island; Grizzly Bears; Forest
+bf 1 Mountain
+hand 0 Ranger's Guile
+hand 1 Shock
+at 2 1 Main1
+do
+cast Shock > Grizzly Bears
+pass
+cast Ranger's Guile > Grizzly Bears
+resolve
+pass
+act Siren Stormtamer > stack:Shock
+settle
+zone gy 0 Ranger's Guile; Siren Stormtamer
+=== Notion Thief 1: the discard still comes
+players 2
+at 2 1 Main1
+bf 0 Notion Thief
+bf 1 Merfolk Looter
+hand 1 Forest
+do
+act Merfolk Looter
+settle
+size hand 0 1
+size hand 1 0
+size gy 1 1
+=== Notion Thief 3: two of them give the draw back
+players 2
+at 2 1 Main1
+bf 0 Notion Thief
+bf 1 Notion Thief; Island*3
+hand 1 Divination
+do
+cast Divination
+settle
+size hand 1 2
+size hand 0 0
+=== Amphibian Downpour 2: spells countered and spells from the graveyard count
+players 2
+bf 0 Island*3; Mountain
+bf 1 Island*2; Grizzly Bears; Hill Giant; Serra Angel
+gy 0 Faithless Looting
+hand 0 Amphibian Downpour; Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+cast Amphibian Downpour > Serra Angel
+settle
+y
+target Grizzly Bears
+settle
+y
+target Hill Giant
+settle
+is Grizzly Bears Frog
+is Hill Giant Frog
+is Serra Angel Frog
+isnt Serra Angel Flying
+=== Amphibian Downpour 4: the storm countered
+players 2
+bf 0 Island*3
+bf 1 Island; Grizzly Bears; Serra Angel
+hand 0 Amphibian Downpour; Memnite
+hand 1 Stifle
+do
+cast Memnite
+settle
+cast Amphibian Downpour > Serra Angel
+pass
+cast Stifle > stack:ability of Amphibian Downpour
+settle
+count 0 Amphibian Downpour 1
+isnt Grizzly Bears Frog
+=== Amphibian Downpour 9: over the sizes before, under those after
+players 2
+bf 0 Island*3; Mirror Entity; Wastes*3; Plains*3
+hand 0 Amphibian Downpour
+do
+act Mirror Entity
+num 3
+settle
+pt Mirror Entity 3/3
+cast Amphibian Downpour > Mirror Entity
+settle
+pt Mirror Entity 1/1
+=== Amphibian Downpour 9: a size set afterwards
+players 2
+bf 0 Island*3; Mirror Entity; Wastes*3; Grizzly Bears
+hand 0 Amphibian Downpour
+do
+cast Amphibian Downpour > Grizzly Bears
+settle
+pt Grizzly Bears 1/1
+act Mirror Entity
+num 3
+settle
+pt Grizzly Bears 3/3
+=== Amphibian Downpour 11: a crewed Vehicle stays a Frog
+players 2
+bf 0 Island*3; Smuggler's Copter; Grizzly Bears
+hand 0 Amphibian Downpour
+do
+act Smuggler's Copter
+settle
+cast Amphibian Downpour > Smuggler's Copter
+settle
+until 2.Upkeep
+is Smuggler's Copter Creature
+is Smuggler's Copter Frog
+pt Smuggler's Copter 1/1
+=== Amulet of Vigor 1: the second untaps it again
+players 2
+bf 0 Amulet of Vigor*2
+hand 0 Tranquil Cove
+do
+land Tranquil Cove
+resolve
+order
+resolve
+resolve
+untapped Tranquil Cove
+mana Tranquil Cove for W
+tapped Tranquil Cove
+resolve
+untapped Tranquil Cove
+=== Amulet of Vigor 2: tapped later does not count
+players 2
+bf 0 Amulet of Vigor
+hand 0 Forest
+do
+land Forest
+stack 0
+mana Forest
+settle
+tapped Forest
+=== Skyclave Apparition 2: a creature with X has 0 there
+players 2
+bf 0 Plains*3; Swamp*2
+bf 1 Voracious Hydra !p5
+hand 0 Skyclave Apparition; Go for the Throat
+do
+cast Skyclave Apparition
+settle
+target Voracious Hydra
+settle
+cast Go for the Throat > Skyclave Apparition
+settle
+pt Illusion 2/2
+count 1 Illusion 1
+=== Skyclave Apparition 3: gone before, it still exiles, for good
+players 2
+bf 0 Plains*3; Swamp*2
+bf 1 Grizzly Bears
+hand 0 Skyclave Apparition; Go for the Throat
+do
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+cast Go for the Throat > Skyclave Apparition
+settle
+zone exile Grizzly Bears
+count 1 Illusion 0
+=== Skyclave Apparition 4: two cards, one token of the sum
+players 2
+bf 0 Plains*3; Swamp*2; Panharmonicon
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Skyclave Apparition; Go for the Throat
+do
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+size exile 2
+cast Go for the Throat > Skyclave Apparition
+settle
+count 1 Illusion 1
+pt Illusion 6/6
+=== Glasspool Mimic 16: the name of one face alone
+players 2
+bf 0 Plains; Island
+bf 1 Island*3
+hand 0 Meddling Mage
+hand 1 Glasspool Mimic // Glasspool Shore
+do
+cast Meddling Mage
+settle
+name Glasspool Mimic
+settle
+until 2.Main1
+cannot cast Glasspool Mimic
+land Glasspool Shore
+settle
+count 1 Glasspool Shore 1

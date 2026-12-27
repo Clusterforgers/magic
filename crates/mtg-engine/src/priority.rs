@@ -11,7 +11,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use crate::abilities::AbilityRef;
-use crate::ability_reader::{abilities_of, provided_here, working_here};
+use crate::ability_reader::{abilities_of, provided_here, rul5_kept_here};
 use crate::announce::some_x_has_targets;
 use crate::answers::Outcome;
 use crate::characteristics::{characteristics, controller_of, controller_of_object};
@@ -226,17 +226,10 @@ pub(crate) fn land_play_left(state: &GameState, player: PlayerId) -> bool {
                 .saturating_add(crate::rules::extra_land_plays(state, player))
 }
 
-/// Whether `player` could play a land card now while the ability `resolving` resolves (CR 305.1, 702.75a): it is their
-/// turn and a main phase, nothing else is on the stack and they have a land play left.
-pub(crate) fn may_play_land_while_resolving(
-    state: &GameState,
-    player: PlayerId,
-    resolving: ObjectId,
-) -> bool {
-    state.is_active(player)
-        && state.turn().step().is_main()
-        && state.stack().iter().all(|id| *id == resolving)
-        && land_play_left(state, player)
+/// Whether an effect that has `player` play a land as it resolves can do so (CR 305.3): it is their turn and they have a
+/// land play left. When a land may be played otherwise, a main phase with the stack empty, does not bind it.
+pub(crate) fn may_play_land_while_resolving(state: &GameState, player: PlayerId) -> bool {
+    state.is_active(player) && land_play_left(state, player)
 }
 
 /// Whether no rule forbids `player` to play the land card `card` where it is ("You can't play lands from your hand.").
@@ -498,12 +491,7 @@ pub(crate) fn activation(
         let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
         let chosen_only = spend_as == SpendAs::Normal
             && cost.0.contains(&mtg_cards::cost::CostItem::ChosenColorOnly);
-        let mana = match spend_as {
-            SpendAs::AnyType => mana.paid_by_any_mana(),
-            SpendAs::AnyColor => mana.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
-        };
-        let mana = &crate::rules::ep24_life_for_mana(state, player, mana);
+        let mana = &rul5_spent_as(state, player, spend_as, mana);
         // What the other parts of the cost tap is not there to make mana or to be taken by a mana ability's cost (a
         // Cadaverous Bloom), and the life they pay is not there to spend.
         r5506_leave_to_parts(&mut sources, price.parts.iter(), &claimed_by);
@@ -539,17 +527,38 @@ pub(crate) fn activation(
         (x == 0 && !picks_by_x)
             || ((price.x > 0 || price.counted())
                 && price.at(x).claimed(state, player, object.id()).is_some()
-                && can_pay_x(state, player, object, &price, &claimed_by, x))
+                && can_pay_x(
+                    state,
+                    player,
+                    (object, address, rules),
+                    &price,
+                    &claimed_by,
+                    x,
+                ))
     };
     // "X can't be 0": the least X must be paid for.
     let least = crate::announce::least_of(&cost);
     // An X the text defines is no choice: what it comes to now is what is paid (CR 107.3c).
     let fixed = crate::announce::fixed_of(state, player, object, &cost).unwrap_or(0);
     if fixed != 0 && !affords(fixed) {
-        return x_short(state, player, object, &price, fixed, Short::Fixed);
+        return x_short(
+            state,
+            player,
+            (object, address, rules),
+            &price,
+            fixed,
+            Short::Fixed,
+        );
     }
     if least != 0 && !affords(least) {
-        return x_short(state, player, object, &price, least, Short::Least);
+        return x_short(
+            state,
+            player,
+            (object, address, rules),
+            &price,
+            least,
+            Short::Least,
+        );
     }
     if !announceable(state, player, object.id(), rules) {
         return targets();
@@ -583,7 +592,7 @@ enum Short {
 fn x_short(
     state: &GameState,
     player: PlayerId,
-    object: &GameObject,
+    (object, address, rules): (&GameObject, AbilityRef, &Ability),
     price: &Price,
     least: u32,
     short: Short,
@@ -600,8 +609,7 @@ fn x_short(
     let Some(seat) = state.player(player) else {
         return Activation::Never;
     };
-    let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
-    let mana = crate::price::with_x(mana, least.saturating_mul(price.x), price.x_color);
+    let mana = rul5_mana_at(state, player, (object, address, rules), price, least);
     let mut sources = at.sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, at.parts.iter(), &claimed);
     let why = match short {
@@ -694,9 +702,50 @@ fn loyalty_mana_short(
     let sources = price.sources(state, player, object.id());
     let seat = state.player(player)?;
     let spend = Spend::for_ability(state, object.id(), false);
+    let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
+    let mana = rul5_spent_as(state, player, spend_as, mana);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
     (!can_afford(&mana, seat.mana(), &sources, life, &spend))
         .then(|| crate::why::mana(mana, seat.mana(), &sources, 0))
+}
+
+/// The mana of the total cost of the ability with `x` announced: the X first, then what cost modifiers change (CR 601.2f).
+fn rul5_mana_at(
+    state: &GameState,
+    player: PlayerId,
+    (object, address, rules): (&GameObject, AbilityRef, &Ability),
+    price: &Price,
+    x: u32,
+) -> ManaCost {
+    let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
+    let price = Price {
+        mana: Some(crate::price::with_x(
+            mana,
+            x.saturating_mul(price.x),
+            price.x_color,
+        )),
+        ..price.at(x)
+    };
+    let source = (object.id(), address, rules);
+    let mana = crate::c11a_less::c11a_mana(state, player, source, &price, None);
+    let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
+    rul5_spent_as(state, player, spend_as, mana.unwrap_or(ManaCost::ZERO))
+}
+
+/// `mana` of an ability as `player` may pay it: with mana spent as though of another kind, or with life for a color
+/// (`announce/total.rs` does the same).
+fn rul5_spent_as(
+    state: &GameState,
+    player: PlayerId,
+    spend_as: SpendAs,
+    mana: ManaCost,
+) -> ManaCost {
+    let mana = match spend_as {
+        SpendAs::AnyType => mana.paid_by_any_mana(),
+        SpendAs::AnyColor => mana.paid_by_any_color(),
+        SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
+    };
+    crate::rules::ep24_life_for_mana(state, player, mana)
 }
 
 /// Whether `player` can pay the mana of `price` with `x` more generic mana for each `{X}`, as `can_activate` judges the
@@ -704,7 +753,7 @@ fn loyalty_mana_short(
 fn can_pay_x(
     state: &GameState,
     player: PlayerId,
-    object: &GameObject,
+    (object, address, rules): (&GameObject, AbilityRef, &Ability),
     price: &Price,
     claimed: &[Vec<ObjectId>],
     x: u32,
@@ -712,9 +761,7 @@ fn can_pay_x(
     let Some(seat) = state.player(player) else {
         return false;
     };
-    let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
-    let mana = crate::price::with_x(mana, x.saturating_mul(price.x), price.x_color);
-    let mana = crate::rules::ep24_life_for_mana(state, player, mana);
+    let mana = rul5_mana_at(state, player, (object, address, rules), price, x);
     let mut sources = price.at(x).sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, price.parts.iter(), claimed);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(
@@ -759,7 +806,7 @@ fn stack_abilities(
             continue;
         };
         let controller = controller_of_object(state, object);
-        for (address, rules) in working_here(object) {
+        for (address, rules) in rul5_kept_here(state, object) {
             let allowed = match &**rules {
                 Ability::Activated { by, .. } => match by {
                     Activators::Controller => controller == player,
@@ -849,7 +896,8 @@ pub(crate) fn abilities_where(
     }
     if state.possible.elsewhere {
         for object in own_cards_elsewhere(state, player) {
-            let printed = working_here(object).map(|(address, rules)| (address, Arc::clone(rules)));
+            let printed =
+                rul5_kept_here(state, object).map(|(address, rules)| (address, Arc::clone(rules)));
             for (address, rules) in printed.chain(provided_here(state, object)) {
                 if !wanted(&rules) {
                     continue;
@@ -1335,6 +1383,7 @@ mod tests {
     //! Goal: an activated ability is offered when its whole price can be paid now: a `{T}` needs an untapped source, mana needs floating mana or untapped mana sources (the source of an ability that taps it is none of them), an `{X}` is offered when X = 0 can be paid, and a part the engine does not pay is never offered.
     use std::sync::Arc;
 
+    use crate::turn::Step;
     use mtg_cards::AbilityDef;
     use mtg_cards::CardDefinition;
     use mtg_cards::definition::ManaAbility;
@@ -1367,6 +1416,46 @@ mod tests {
 
     fn offered(game: &GameState) -> bool {
         !other_abilities(game, PlayerId(0)).is_empty()
+    }
+
+    #[rstest]
+    #[case::main_phase(Step::Main1, PlayerId(0), 0, true, true)]
+    #[case::another_step(Step::DeclareAttackers, PlayerId(0), 0, false, true)]
+    #[case::the_land_play_is_used(Step::Main1, PlayerId(0), 1, false, false)]
+    #[case::the_turn_of_another(Step::Main1, PlayerId(1), 0, false, false)]
+    fn a_land_played_by_a_resolving_effect_needs_the_turn_and_a_land_play_alone(
+        #[case] step: Step,
+        #[case] player: PlayerId,
+        #[case] played: u32,
+        #[case] with_priority: bool,
+        #[case] resolving: bool,
+    ) {
+        let mut game = state(vec![vec![forest()]; 2], vec![vec![forest()]; 2]);
+        apply_event(
+            &mut game,
+            &Event::TurnBegan {
+                number: 1,
+                active: PlayerId(0),
+                extra: false,
+            },
+        )
+        .unwrap();
+        apply_event(&mut game, &Event::StepBegan { step }).unwrap();
+        for object in 0..played {
+            let object = ObjectId(u64::from(object));
+            apply_event(
+                &mut game,
+                &Event::LandPlayed {
+                    player,
+                    object,
+                    face: None,
+                },
+            )
+            .unwrap();
+        }
+        let timely = sorcery_timing(&game, player) && land_play_left(&game, player);
+        assert_eq!(timely, with_priority);
+        assert_eq!(may_play_land_while_resolving(&game, player), resolving);
     }
 
     #[rstest]

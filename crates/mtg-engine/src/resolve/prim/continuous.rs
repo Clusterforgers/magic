@@ -19,6 +19,7 @@ use crate::events::Event;
 use crate::object::{Chosen, GameObject, ObjectRef};
 use crate::r111_lent::Lend;
 use crate::resolve::{Cx, ResolveError, Run, Scope};
+use crate::state::GameState;
 use crate::text_change::TextWord;
 use crate::zones::Zone;
 
@@ -157,6 +158,30 @@ fn named_objects(
         .collect())
 }
 
+/// The objects of `named` that can have what `modification` gives: no effect begins that gives a keyword to an object that
+/// can't have it, so the object is without it once the lock ends too (CR 113.11).
+fn rul5_can_have(
+    state: &GameState,
+    named: &[ObjectRef],
+    modification: &Modification,
+) -> Vec<ObjectRef> {
+    let Modification::AddKeyword(given) = modification else {
+        return named.to_vec();
+    };
+    let locked = |object: &ObjectRef| {
+        state.layers().get(object.id).is_some_and(|held| {
+            held.applied.iter().any(|applied| {
+                matches!(&applied.modification, Modification::LockKeyword(keyword) if keyword == given)
+            })
+        })
+    };
+    named
+        .iter()
+        .filter(|object| !locked(object))
+        .copied()
+        .collect()
+}
+
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Continuous {
         affected,
@@ -235,6 +260,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     for (player, objects) in clread15_each_alone(duration, l294_turn_holders(cx, duration, &named))
     {
         for (modification, open) in &modifications {
+            let objects = rul5_can_have(state, &objects, modification);
             if objects.is_empty() && open.is_none() {
                 continue;
             }
@@ -243,7 +269,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     ContinuousEffect::new(
                         EffectId(state.next_effect + made),
                         open.map_or_else(
-                            || Selector::Objects(objects.clone()),
+                            || Selector::Objects(objects),
                             |group| Selector::Arriving(Box::new(group.clone())),
                         ),
                         modification.clone(),
@@ -998,6 +1024,35 @@ mod tests {
                 other => panic!("only effects begin, got {other:?}"),
             })
             .collect()
+    }
+
+    /// A lock on flying is in play as a pump that also gives a keyword begins: what the effect gives stays the same after
+    /// the lock is gone, so what it can't give never begins.
+    #[rstest]
+    #[case::the_locked_keyword("Bear", r#"{"AddKeyword":"Flying"}"#, 1)]
+    #[case::another_keyword("Bear", r#"{"AddKeyword":"Haste"}"#, 2)]
+    #[case::no_keyword("Bear", r#"{"AddType":"Artifact"}"#, 2)]
+    #[case::a_creature_without_the_lock("Ogre", r#"{"AddKeyword":"Flying"}"#, 2)]
+    fn a_keyword_the_object_cannot_have_is_never_given(
+        #[case] target: &str,
+        #[case] given: &str,
+        #[case] effects: usize,
+    ) {
+        let mut game = game();
+        let bear = Target::Object(named(&game, "Bear"));
+        let lock = r#"{"Continuous":{"affected":{"Target":0},"mods":[{"LockKeyword":"Flying"}],"duration":"UntilEndOfTurn"}}"#;
+        for begun in begun(run_with(&game, vec![bear], &effect(lock)).unwrap()) {
+            let created = Event::EffectCreated {
+                effect: Box::new(begun),
+            };
+            crate::fold::apply_event(&mut game, &created).unwrap();
+        }
+        let pump = format!(
+            r#"{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":1,"toughness":0}}}},{given}],"duration":"UntilEndOfTurn"}}}}"#
+        );
+        let target = Target::Object(named(&game, target));
+        let made = begun(run_with(&game, vec![target], &effect(&pump)).unwrap());
+        assert_eq!(made.len(), effects);
     }
 
     const GROWTH: &str = r#"{"Continuous":{"affected":{"Target":0},"mods":[{"ModifyPT":{"power":3,"toughness":3}}],"duration":"UntilEndOfTurn"}}"#;

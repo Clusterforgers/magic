@@ -14,7 +14,7 @@ use mtg_cards::trigger::TriggerPattern;
 
 use super::Triggered;
 use crate::abilities::{AbilityRef, Cause};
-use crate::ability_reader::{each_ability_of, working_here};
+use crate::ability_reader::{each_ability_of, rul5_kept_here};
 use crate::characteristics::controller_of_object;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Scope, zone_kind};
@@ -141,7 +141,8 @@ pub(crate) fn detect(state: &GameState) -> Vec<Triggered> {
             let Some(object) = state.object(*id).filter(|o| o.zone() != Zone::Battlefield) else {
                 continue;
             };
-            let here = working_here(object).map(|(address, rules)| (address, Arc::clone(rules)));
+            let here =
+                rul5_kept_here(state, object).map(|(address, rules)| (address, Arc::clone(rules)));
             triggers_of(state, object, zone_kind(object.zone()), here, &mut found);
         }
     }

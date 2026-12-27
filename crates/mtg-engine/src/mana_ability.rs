@@ -821,8 +821,7 @@ pub(crate) fn logged_activation(
 }
 
 /// The events of `player` using the mana ability `option` stands for: the payment of its cost (life, energy, counters,
-/// the tap and the sacrifice), the mana added to their pool, and what it does besides (a painland's damage, an egg's
-/// draw), all at once (CR 605.3b).
+/// the tap and the sacrifice), the mana added to their pool, and what it does besides (a painland's damage), all at once (CR 605.3b).
 #[allow(clippy::too_many_lines)] // one step for every part of the cost
 pub(crate) fn activation(
     state: &GameState,
@@ -1024,7 +1023,7 @@ mod walks;
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a mana ability in the rules of a permanent is offered as one source for each type of mana it can add, only while its cost can be paid, with the number of mana counted now; using it taps, sacrifices, adds that many mana and runs what else it does (a painland's damage, an egg's draw) in one batch without the stack, and the plain tap-for-mana of a land is unchanged.
+    //! Goal: a mana ability in the rules of a permanent is offered as one source for each type of mana it can add, only while its cost can be paid, with the number of mana counted now; using it taps, sacrifices, adds that many mana and runs what else it does (a painland's damage) in one batch without the stack, an ability that draws as well is none (CR 605.1a), and the plain tap-for-mana of a land is unchanged.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;

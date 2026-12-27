@@ -408,6 +408,50 @@ pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {
     })
 }
 
+/// The batches the events of the step under way are: cards exiled "until" one matches leave the library one at a time
+/// (CR 701.57a, 702.85a), so what triggers on one or more cards being exiled triggers for each; any other step is one.
+pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<Event>> {
+    let exiled = |event: &Event| {
+        matches!(
+            event,
+            Event::ZoneChanged {
+                from: Zone::Library(_),
+                to: Zone::Exile,
+                ..
+            }
+        )
+    };
+    if !state.watches() || events.iter().filter(|event| exiled(event)).nth(1).is_none() {
+        return vec![events];
+    }
+    let until = state.resolving().is_some_and(|resolving| {
+        let position = resolving.position();
+        state.object(resolving.object).is_some_and(|object| {
+            rules_of(state, object).is_some_and(|rules| {
+                let chosen = &object.choices().modes;
+                matches!(
+                    tree::effect_at(rules.effects(), chosen, position),
+                    Some(Effect::ExileUntil { .. })
+                ) && !tree::inside_together(rules.effects(), chosen, position)
+            })
+        })
+    });
+    if !until {
+        return vec![events];
+    }
+    let mut batches: Vec<Vec<Event>> = vec![Vec::new()];
+    let mut begun = false;
+    for event in events {
+        if exiled(&event) && std::mem::replace(&mut begun, true) {
+            batches.push(Vec::new());
+        }
+        if let Some(batch) = batches.last_mut() {
+            batch.push(event);
+        }
+    }
+    batches
+}
+
 /// Whether the resolution stands inside a `Together` batch.
 pub(crate) fn together_open(state: &GameState) -> bool {
     state

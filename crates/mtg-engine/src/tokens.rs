@@ -169,6 +169,7 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
             assignment: None,
             target_left: false,
         });
+        crate::combat::rul5_note_attacked(state);
     }
     // A creature put onto the battlefield blocking blocks that attacker, which is blocked from then on (CR 509.1h).
     if let Some(attacker) = event.blocking

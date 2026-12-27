@@ -8,7 +8,7 @@ use crate::player::LossReason;
 use crate::resolve::{Cx, ResolveError, Run};
 
 /// Why the opponents of a winner lose: the rules read a win by an effect as the last opponent leaving (CR 104.2a).
-const OPPONENT_WON: &str = "an opponent won the game";
+pub(crate) const OPPONENT_WON: &str = "an opponent won the game";
 
 /// Every opponent of each player the effect names, who is in the game, loses at once, in turn order from the
 /// active player; the engine's check after the resolution then ends the game when one player is left (and as a draw

@@ -910,6 +910,7 @@ const STATE_RULE: Record<Exclude<StateRule, { Died: unknown }>, string> = {
   UnattachedAura: ', attached to nothing',
   ZeroDefense: ' (0 defense)',
   ExtraRole: ' (a newer Role)',
+  WorldRule: ' (a newer world)',
   Unnamed: '',
 }
 

@@ -1,0 +1,932 @@
+=== Light Up the Stage 3: spectacle, then the increase, the mana value stays
+players 2
+bf 0 Mountain*3; Thalia, Guardian of Thraben
+hand 0 Light Up the Stage; Shock
+do
+cast Shock > p1
+settle
+taps 0 2
+cannot cast Light Up the Stage
+=== Light Up the Stage 3: spectacle with the increase
+players 2
+bf 0 Mountain*2; Thalia, Guardian of Thraben; Prodigal Pyromancer
+hand 0 Light Up the Stage
+do
+act Prodigal Pyromancer > p1
+settle
+cast Light Up the Stage
+mv stack:Light Up the Stage 3
+taps 0 2
+=== Full Throttle 1: two combats in a row, the attackers untap
+players 2
+bf 0 Omniscience; Grizzly Bears
+hand 0 Full Throttle
+do
+until Main2
+cast Full Throttle
+settle
+until Att
+attack Grizzly Bears>1
+until EndC
+until Begin
+settle
+until Att
+untapped Grizzly Bears
+attack Grizzly Bears>1
+until End
+life 1 16
+turn 1 0
+noevent Step(Main1)
+=== Full Throttle 2: in the turn of another, that player attacks
+players 2
+at 2 1 Main1
+bf 0 Omniscience; Vedalken Orrery
+bf 1 Grizzly Bears
+hand 0 Full Throttle
+do
+pass
+cast Full Throttle
+settle
+until Att
+ask declare-attackers 1
+until Att
+attack Grizzly Bears>0
+until Begin
+until Att
+attack Grizzly Bears>0
+until Begin
+until Att
+attack Grizzly Bears>0
+until Main2
+life 0 14
+=== Full Throttle 2: outside a main phase no combat is added
+players 2
+bf 0 Omniscience; Vedalken Orrery; Grizzly Bears
+hand 0 Full Throttle
+do
+until Upkeep
+until 3.Upkeep
+cast Full Throttle
+settle
+until 3.Att
+attack Grizzly Bears>1
+until 3.Main2
+life 1 18
+until 4.Upkeep
+life 1 18
+=== Haliya, Guided by Light 1: life gained, not the difference
+players 2
+bf 0 Haliya, Guided by Light; Plains*2; Mountain
+life 0 10
+hand 0 Healing Salve; Lightning Bolt
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Lightning Bolt > p0
+settle
+life 0 10
+until End
+settle
+size hand 0 1
+=== Kogla, the Titan Ape 1: Kogla gone, no fight
+players 2
+bf 0 Omniscience
+bf 1 Grizzly Bears !p5; Island*2
+hand 0 Kogla, the Titan Ape
+hand 1 Boomerang
+do
+cast Kogla, the Titan Ape
+settle
+target Grizzly Bears
+pass
+cast Boomerang > Kogla, the Titan Ape
+settle
+damaged Grizzly Bears 0
+=== Kogla, the Titan Ape 2: the Human gone, no indestructible
+players 2
+bf 0 Kogla, the Titan Ape; Forest*2; Elite Vanguard
+bf 1 Mountain
+hand 1 Shock
+do
+act Kogla, the Titan Ape > Elite Vanguard
+pass
+cast Shock > Elite Vanguard
+settle
+isnt Kogla, the Titan Ape Indestructible
+=== Sheltered by Ghosts 1: gone before, nothing is exiled
+players 2
+bf 0 Plains*2; Grizzly Bears
+bf 1 Hill Giant; Plains*4
+hand 0 Sheltered by Ghosts
+hand 1 Disenchant
+do
+cast Sheltered by Ghosts > Grizzly Bears
+settle
+target Hill Giant
+pass
+cast Disenchant > Sheltered by Ghosts
+settle
+size exile 0
+count 1 Hill Giant 1
+=== Chromatic Orrery 1: five at most
+players 2
+bf 0 Chromatic Orrery; Wastes*5; Grizzly Bears; Llanowar Elves; Memnite; Hill Giant
+do
+act Chromatic Orrery
+settle
+size hand 0 2
+=== Valakut, the Molten Pinnacle 1: the target when it triggers, the choice as it resolves
+players 2
+bf 0 Valakut, the Molten Pinnacle; Mountain*5
+hand 0 Mountain
+do
+land Mountain
+ask choose-targets 0
+target p1
+stack 1
+resolve
+ask yes-no 0
+n
+settle
+life 1 20
+=== Valakut, the Molten Pinnacle 2: two Mountains at once see each other
+players 2
+bf 0 Valakut, the Molten Pinnacle; Mountain*4; Forest*4
+hand 0 Ranger's Path
+lib 0 Stomping Ground*2; Forest*3
+do
+cast Ranger's Path
+settle
+cards Stomping Ground; Stomping Ground
+settle
+n
+n
+settle
+target p1
+target p1
+settle
+y
+settle
+y
+settle
+life 1 14
+=== Valakut, the Molten Pinnacle 3: four others are too few
+players 2
+bf 0 Valakut, the Molten Pinnacle; Mountain*4
+hand 0 Mountain
+do
+land Mountain
+stack 0
+=== Valakut, the Molten Pinnacle 4: another Mountain leaves, nothing
+players 2
+bf 0 Valakut, the Molten Pinnacle; Mountain*5; Zuran Orb
+hand 0 Mountain
+do
+land Mountain
+target p1
+act Zuran Orb
+cards Mountain
+settle
+life 1 20
+=== Valakut, the Molten Pinnacle 4: the one that came leaves, it still counts
+players 2
+bf 0 Valakut, the Molten Pinnacle; Mountain*5; Zuran Orb
+hand 0 Stomping Ground
+do
+land Stomping Ground
+settle
+n
+settle
+target p1
+act Zuran Orb
+cards Stomping Ground
+settle
+y
+settle
+life 1 17
+=== Primal Vigor 1: the added tokens attack too
+players 2
+bf 0 Primal Vigor; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 4
+attacking Soldier~4>1
+tapped Soldier~4
+=== Primal Vigor 2: for every player
+players 2
+at 2 1 Main1
+bf 0 Primal Vigor
+bf 1 Plains*2; Llanowar Elves; Forest*2
+hand 1 Raise the Alarm; Battlegrowth
+do
+cast Raise the Alarm
+settle
+count 1 Soldier 4
+cast Battlegrowth > Llanowar Elves
+settle
+on Llanowar Elves +1/+1 2
+=== Primal Vigor 3: entering with counters
+players 2
+bf 0 Primal Vigor; Forest*5
+hand 0 Voracious Hydra
+do
+cast Voracious Hydra
+num 3
+settle
+mode 0
+settle
+on Voracious Hydra +1/+1 18
+=== Duelist's Heritage 1: another player's attack
+players 3
+at 2 1 Main1
+bf 0 Duelist's Heritage
+bf 1 Grizzly Bears
+do
+until Att
+attack Grizzly Bears>2
+target Grizzly Bears
+settle
+y
+settle
+until EndC
+life 2 16
+=== Vexing Bauble 1: countered, yet cast and counted
+players 2
+bf 0 Vexing Bauble; Monastery Swiftspear; Dreamtide Whale !ktime=1
+hand 0 Ornithopter*2; Mox Opal
+do
+cast Mox Opal
+settle
+zone gy 0 Mox Opal
+pt Monastery Swiftspear 2/3
+cast Ornithopter
+settle
+cards Dreamtide Whale
+settle
+on Dreamtide Whale time 2
+size gy 0 2
+=== Gleaming Splendor 1: it did not see the first draw
+players 2
+bf 0 Plains*2
+bf 1 Island*2
+hand 0 Gleaming Splendor
+hand 1 Opt*3
+do
+pass
+cast Opt
+settle
+scry
+settle
+cast Gleaming Splendor
+settle
+pass
+cast Opt
+settle
+scry
+settle
+count 0 Treasure 1
+=== Gleaming Splendor 1: once for each opponent
+players 3
+bf 0 Gleaming Splendor
+bf 1 Island*3
+bf 2 Island*2
+hand 1 Opt*3
+hand 2 Opt*2
+do
+pass
+cast Opt
+settle
+scry
+settle
+pass
+cast Opt
+settle
+scry
+settle
+pass
+cast Opt
+settle
+scry
+settle
+count 0 Treasure 1
+pass
+pass
+cast Opt
+settle
+scry
+settle
+pass
+pass
+cast Opt
+settle
+scry
+settle
+count 0 Treasure 2
+=== Gleaming Splendor 2: two different players
+players 2
+bf 0 Gleaming Splendor; Plains*3
+do
+act Gleaming Splendor
+refuse target p0; p0
+target p0; p1
+settle
+size hand 0 1
+size hand 1 1
+=== Past in Flames 4: flashback with an increase and a reduction
+players 2
+bf 0 Baral, Chief of Compliance; Thalia, Guardian of Thraben; Mountain*4; Island*6
+gy 0 Divination
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+taps 0 4
+cast gy:Divination
+mv stack:Divination 3
+taps 0 7
+settle
+zone exile Divination
+=== Peer into the Abyss 1: both rounded up
+players 2
+bf 0 Swamp*7
+life 1 7
+lib 1 Forest*9
+hand 0 Peer into the Abyss
+do
+cast Peer into the Abyss > p1
+settle
+life 1 3
+size hand 1 5
+size lib 1 4
+=== Peer into the Abyss 2: the count first, then other replacements
+players 2
+bf 0 Swamp*7; Teferi's Ageless Insight
+lib 0 Forest*20
+hand 0 Peer into the Abyss
+do
+cast Peer into the Abyss > p0
+settle
+size hand 0 20
+life 0 10
+=== Balefire Dragon 1: no combat damage
+players 2
+bf 0 Balefire Dragon
+bf 1 Grizzly Bears; Jolrael, Voice of Zhalfir
+do
+until Att
+attack Balefire Dragon>1
+until Dmg
+settle
+life 1 14
+zone gy 1 Grizzly Bears; Jolrael, Voice of Zhalfir
+event Damage
+=== Valgavoth, Terror Eater 1: a sorcery at sorcery time, in the own turn
+players 2
+bf 0 Valgavoth, Terror Eater; Forest
+bf 1 Island*3; Mountain
+hand 1 Divination; Shock
+at 2 1 Main1
+do
+cast Divination
+settle
+size exile 1
+until 3.Upkeep
+cannot cast exile:Divination
+until 3.Main1
+cast exile:Divination
+life 0 17
+taps 0 0
+=== Valgavoth, Terror Eater 2: life, and mana for the kicker
+players 2
+bf 0 Valgavoth, Terror Eater; Mountain*4
+bf 1 Mountain
+hand 1 Burst Lightning
+at 2 1 Main1
+do
+cast Burst Lightning > p0
+settle
+until 3.Main1
+cast exile:Burst Lightning
+costs 0
+target p1
+life 0 17
+taps 0 4
+settle
+life 1 16
+=== Aven Mindcensor 1: four cards and no more
+players 2
+at 2 1 Main1
+bf 0 Aven Mindcensor
+bf 1 Forest*2
+lib 1 Island; Swamp; Mountain; Plains; Forest; Forest
+hand 1 Rampant Growth
+do
+cast Rampant Growth
+settle
+refuse cards Forest
+cards Island
+settle
+count 1 Island 1
+size lib 1 5
+=== Aven Mindcensor 2: it is still a search
+players 2
+at 2 1 Main1
+bf 0 Aven Mindcensor; Wan Shi Tong, Librarian
+bf 1 Forest*2
+hand 1 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+on Wan Shi Tong, Librarian +1/+1 1
+=== Aven Mindcensor 3: the same four for two cards
+players 2
+at 2 1 Main1
+bf 0 Aven Mindcensor
+bf 1 Forest*4
+lib 1 Forest; Swamp; Mountain; Plains; Forest; Forest
+hand 1 Ranger's Path
+do
+cast Ranger's Path
+settle
+refuse cards Forest; Forest
+cards Forest
+settle
+count 1 Forest 5
+=== Aven Mindcensor 4: the whole library is shuffled
+players 2
+seed 3
+at 2 1 Main1
+bf 0 Aven Mindcensor
+bf 1 Forest*2
+lib 1 Grizzly Bears*4; Forest*20
+hand 1 Rampant Growth
+do
+cast Rampant Growth
+settle
+event Shuffled
+=== Martial Coup 1: no time between the tokens and the destruction
+players 2
+bf 0 Plains*7; Viscera Seer; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Martial Coup
+do
+cast Martial Coup
+num 5
+resolve
+ask priority 0
+count 0 Soldier 5
+count 0 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Martial Coup 3: the chosen X, not the mana spent
+players 2
+bf 0 Plains*6; Sapphire Medallion; Baral, Chief of Compliance; Grizzly Bears
+hand 0 Martial Coup
+do
+cast Martial Coup
+num 5
+taps 0 6
+settle
+count 0 Soldier 5
+count 0 Grizzly Bears 0
+=== Alexios, Deimos of Kosmos 1: a tax need not be paid, a tapped one stays home
+players 3
+at 2 1 Main1
+bf 0 Alexios, Deimos of Kosmos
+bf 1 Forest*2
+bf 2 Propaganda
+do
+until 3.Upkeep
+settle
+count 2 Alexios, Deimos of Kosmos 1
+untapped Alexios, Deimos of Kosmos
+on Alexios, Deimos of Kosmos +1/+1 1
+=== Alexios, Deimos of Kosmos 2: it is never sacrificed
+players 2
+bf 0 Alexios, Deimos of Kosmos; Viscera Seer
+bf 1 Swamp*2
+hand 1 Diabolic Edict
+do
+act Viscera Seer
+settle
+scry
+settle
+pass
+cast Diabolic Edict > p0
+settle
+count 0 Alexios, Deimos of Kosmos 1
+=== Alexios, Deimos of Kosmos 2: nor for a cost
+players 2
+bf 0 Alexios, Deimos of Kosmos; Ashnod's Altar
+do
+refuse mana Ashnod's Altar
+=== Alexios, Deimos of Kosmos 3: another one must go
+players 2
+bf 0 Alexios, Deimos of Kosmos; Grizzly Bears
+bf 1 Swamp*2
+hand 1 Diabolic Edict
+do
+pass
+cast Diabolic Edict > p0
+settle
+count 0 Alexios, Deimos of Kosmos 1
+zone gy 0 Grizzly Bears
+=== Alexios, Deimos of Kosmos 4: a planeswalker of its owner may be attacked
+players 2
+bf 0 Alexios, Deimos of Kosmos; Jace, Wielder of Mysteries !l4
+do
+until 2.Upkeep
+settle
+count 1 Alexios, Deimos of Kosmos 1
+until 2.Att
+refuse attack Alexios, Deimos of Kosmos>0
+attack Alexios, Deimos of Kosmos>Jace, Wielder of Mysteries
+until 2.Dmg
+count 0 Jace, Wielder of Mysteries 0
+=== Alexios, Deimos of Kosmos 5: its controller leaves, back to the last one before
+players 3
+bf 0 Alexios, Deimos of Kosmos
+do
+until 2.Upkeep
+settle
+until 2.Att
+attack Alexios, Deimos of Kosmos>2
+until 3.Upkeep
+settle
+count 2 Alexios, Deimos of Kosmos 1
+concede 2
+count 1 Alexios, Deimos of Kosmos 1
+=== Alexios, Deimos of Kosmos 6: its owner leaves with it
+players 3
+bf 0 Alexios, Deimos of Kosmos
+do
+until 2.Upkeep
+settle
+concede 0
+count 1 Alexios, Deimos of Kosmos 0
+=== Key to the City 1: no target is needed
+players 2
+bf 0 Key to the City
+hand 0 Forest
+do
+act Key to the City
+settle
+size gy 0 1
+tapped Key to the City
+=== Key to the City 2: with the triggers of the upkeep, in any order
+players 2
+at 2 1 End
+bf 0 Key to the City !t; Phyrexian Arena; Wastes*2 !t
+do
+until 3.Upkeep
+ask order-triggers 0
+order 1,0
+stack 2
+settle
+y
+settle
+size hand 0 2
+=== Key to the City 3: a block already made stays
+players 2
+bf 0 Key to the City; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Forest
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+act Key to the City > Hill Giant
+settle
+until EndC
+life 1 20
+zone gy 1 Grizzly Bears
+=== Key to the City 4: two mana once
+players 2
+at 2 1 End
+bf 0 Key to the City !t; Wastes*6 !t
+do
+until 3.Upkeep
+settle
+y
+settle
+taps 0 2
+size hand 0 1
+=== Wandering Archaic 1: the choice before the spell, the copy before the original
+players 2
+at 2 1 Main1
+bf 0 Wandering Archaic // Explore the Vastlands
+bf 1 Mountain*3; Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p0
+stack 2
+resolve
+ask yes-no 1
+n
+settle
+ask yes-no 0
+y
+y
+target Grizzly Bears
+stack 2
+resolve
+zone gy 1 Grizzly Bears
+stack 1
+life 0 20
+settle
+life 0 17
+=== Kiki-Jiki, Mirror Breaker 1: no counters, no Auras, haste
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Grizzly Bears !p2 !t; Rancor !a0.1
+do
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+pt Grizzly Bears~2 2/2
+untapped Grizzly Bears~2
+is Grizzly Bears~2 Haste
+isnt Grizzly Bears~2 Trample
+until End
+settle
+count 0 Grizzly Bears 1
+=== Kiki-Jiki, Mirror Breaker 1: of a land that is a creature now, a land
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Mishra's Factory; Wastes
+do
+act Mishra's Factory
+settle
+act Kiki-Jiki, Mirror Breaker > Mishra's Factory
+settle
+count 0 Mishra's Factory 2
+isnt Mishra's Factory~2 Creature
+=== Kiki-Jiki, Mirror Breaker 2: X is 0
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Voracious Hydra !p3
+do
+act Kiki-Jiki, Mirror Breaker > Voracious Hydra
+settle
+pt Voracious Hydra~2 0/1
+=== Kiki-Jiki, Mirror Breaker 4: of a token
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Kiki-Jiki, Mirror Breaker > Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+is Soldier~3 Haste
+=== Kiki-Jiki, Mirror Breaker 5: what enters triggers
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Mulldrifter
+do
+act Kiki-Jiki, Mirror Breaker > Mulldrifter
+settle
+size hand 0 2
+=== Kiki-Jiki, Mirror Breaker 6: a copy of the token has haste and stays
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Grizzly Bears; Island*4
+hand 0 Clone
+do
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears~2
+settle
+is Grizzly Bears~3 Haste
+until End
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears~2 Haste
+=== Kiki-Jiki, Mirror Breaker 7: both tokens are sacrificed
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Grizzly Bears; Doubling Season
+do
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+count 0 Grizzly Bears 3
+until End
+settle
+count 0 Grizzly Bears 1
+=== Saryth, the Viper's Fang 1: whether she is tapped or not
+players 2
+bf 0 Saryth, the Viper's Fang !t; Grizzly Bears; Hill Giant !t
+do
+is Grizzly Bears Hexproof
+isnt Grizzly Bears Deathtouch
+is Hill Giant Deathtouch
+isnt Hill Giant Hexproof
+isnt Saryth, the Viper's Fang Deathtouch
+=== Ulamog, the Ceaseless Hunger 1: countered, the trigger still resolves, and first
+players 2
+bf 0 Wastes*10
+bf 1 Island*2; Grizzly Bears; Hill Giant
+hand 0 Ulamog, the Ceaseless Hunger
+hand 1 Counterspell
+do
+cast Ulamog, the Ceaseless Hunger
+target Grizzly Bears; Hill Giant
+pass
+cast Counterspell > stack:Ulamog, the Ceaseless Hunger
+settle
+zone exile Grizzly Bears; Hill Giant
+zone gy 0 Ulamog, the Ceaseless Hunger
+=== Ulamog, the Ceaseless Hunger 3: fewer than twenty cards, no loss yet
+players 2
+bf 0 Ulamog, the Ceaseless Hunger
+lib 1 Forest*7
+do
+until Att
+attack Ulamog, the Ceaseless Hunger>1
+settle
+size exile 7
+alive 1
+until 2.Upkeep
+alive 1
+=== Guildless Commons 1: it returns itself when alone
+players 2
+hand 0 Guildless Commons
+do
+land Guildless Commons
+settle
+zone hand 0 Guildless Commons
+=== Simic Ascendancy 1: counters it enters with
+players 2
+bf 0 Simic Ascendancy; Forest*5
+hand 0 Voracious Hydra
+do
+cast Voracious Hydra
+num 3
+settle
+mode 0
+settle
+on Simic Ascendancy growth 6
+=== Simic Ascendancy 2: fewer than twenty as it resolves
+players 2
+at 2 1 End
+bf 0 Simic Ascendancy !kgrowth=20; Hex Parasite; Wastes; Swamp
+do
+until 3.Upkeep
+stack 1
+act Hex Parasite
+num 1
+target Simic Ascendancy
+settle
+opt growth
+settle
+alive 1
+until 3.Main1
+alive 1
+=== Simic Ascendancy 3: gone, its last count wins
+players 2
+at 2 1 End
+bf 0 Simic Ascendancy !kgrowth=20
+bf 1 Plains*2
+hand 1 Disenchant
+do
+until 3.Upkeep
+stack 1
+pass
+cast Disenchant > Simic Ascendancy
+settle
+left 1
+=== Molten Gatekeeper 1: gone from the graveyard, nothing returns
+players 2
+bf 0 Mountain
+bf 1 Tormod's Crypt
+gy 0 Molten Gatekeeper
+do
+act gy:Molten Gatekeeper
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Molten Gatekeeper 0
+zone exile Molten Gatekeeper
+=== Molten Gatekeeper 3: the exile countered, it stays, and is exiled as it leaves
+players 2
+bf 0 Mountain*2
+bf 1 Island; Mountain
+gy 0 Molten Gatekeeper
+hand 0 Lightning Bolt
+hand 1 Stifle
+do
+act gy:Molten Gatekeeper
+settle
+until End
+stack 1
+pass
+cast Stifle > stack:ability of Molten Gatekeeper
+settle
+until 3.Upkeep
+count 0 Molten Gatekeeper 1
+until 3.End
+stack 0
+count 0 Molten Gatekeeper 1
+cast Lightning Bolt > Molten Gatekeeper
+settle
+zone exile Molten Gatekeeper
+=== Molten Gatekeeper 5: exiled and returned, it stays
+players 2
+bf 0 Mountain; Plains*1
+gy 0 Molten Gatekeeper
+hand 0 Cloudshift
+do
+act gy:Molten Gatekeeper
+settle
+cast Cloudshift > Molten Gatekeeper
+settle
+isnt Molten Gatekeeper Haste
+until 3.Upkeep
+count 0 Molten Gatekeeper 1
+=== Pristine Talisman 1: a mana ability
+players 2
+bf 0 Pristine Talisman
+do
+mana Pristine Talisman
+stack 0
+life 0 21
+pool 0 C
+=== Dragonlord's Servant 1: the total cost alone, the generic part alone, after the additions
+players 2
+bf 0 Dragonlord's Servant*5; Thalia, Guardian of Thraben; Mountain*2
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+mv stack:Shivan Dragon 6
+taps 0 2
+=== Dragonlord's Servant 5: an alternative cost
+players 2
+bf 0 Dragonlord's Servant*2; Mountain*2; Swamp
+hand 0 Kolaghan, the Storm's Fury
+do
+cast Kolaghan, the Storm's Fury
+opt Dash
+mv stack:Kolaghan, the Storm's Fury 5
+taps 0 3
+settle
+is Kolaghan, the Storm's Fury Haste
+=== Shimmer Myr 1: removed after the cast, the spell goes on
+players 2
+at 2 1 Main1
+bf 0 Shimmer Myr; Wastes*2
+bf 1 Mountain
+hand 0 Mind Stone
+hand 1 Shock
+do
+pass
+cast Mind Stone
+pass
+cast Shock > Shimmer Myr
+settle
+count 0 Mind Stone 1
+zone gy 0 Shimmer Myr
+=== Shimmer Myr 2: no artifact land
+players 2
+at 2 1 Main1
+bf 0 Shimmer Myr
+hand 0 Darksteel Citadel
+do
+pass
+cannot land Darksteel Citadel
+=== Sephara, Sky's Blade 1: creatures that just came may be tapped
+players 2
+bf 0 Plains; Ornithopter*4 !s
+hand 0 Sephara, Sky's Blade
+do
+cast Sephara, Sky's Blade
+settle
+count 0 Sephara, Sky's Blade 1
+tapped Ornithopter~4
+taps 0 1
+=== Sephara, Sky's Blade 3: the damage kills when she leaves
+players 2
+bf 0 Sephara, Sky's Blade; Wind Drake; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Boomerang
+do
+cast Shock > Wind Drake
+settle
+damaged Wind Drake 2
+pass
+cast Boomerang > Sephara, Sky's Blade
+settle
+zone gy 0 Shock; Wind Drake
+=== Baral, Chief of Compliance 1: generic mana alone, the mana value stays
+players 2
+bf 0 Baral, Chief of Compliance; Island*4
+hand 0 Counterspell; Divination
+do
+cast Divination
+taps 0 2
+mv stack:Divination 3
+settle
+refuse cast Memnite

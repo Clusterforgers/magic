@@ -1,0 +1,409 @@
+=== As Foretold 2: a card without a mana cost
+players 2
+bf 0 As Foretold !ktime=1
+hand 0 Ancestral Vision
+do
+cast Ancestral Vision > p0
+settle
+size hand 0 3
+=== As Foretold 3: only the half that is cast is compared
+players 2
+bf 0 As Foretold !ktime=2; Island
+hand 0 Fire // Ice
+do
+cast Ice
+target Island
+settle
+size hand 0 1
+=== As Foretold 5: one spell for each of them
+players 2
+bf 0 As Foretold !ktime=2; As Foretold !ktime=2
+hand 0 Grizzly Bears*3
+do
+cast Grizzly Bears
+settle
+cast Grizzly Bears
+settle
+cannot cast Grizzly Bears
+=== As Foretold 7: X is 0
+players 2
+bf 0 As Foretold !ktime=5
+hand 0 Blaze
+do
+cast Blaze > p1
+settle
+life 1 20
+zone gy 0 Blaze
+=== Starscape Cleric 3: countered, no offspring
+players 2
+bf 0 Swamp*5
+bf 1 Island*2
+hand 0 Starscape Cleric
+hand 1 Counterspell
+do
+cast Starscape Cleric
+costs 0
+taps 0 5
+pass
+cast Counterspell > stack:Starscape Cleric
+settle
+stack 0
+count 0 Starscape Cleric 0
+=== Leaf-Crowned Visionary 1: a card for a spell that is countered
+players 2
+bf 0 Leaf-Crowned Visionary; Forest*2
+bf 1 Island*2
+hand 0 Llanowar Elves
+hand 1 Counterspell
+do
+cast Llanowar Elves
+stack 2
+pass
+cast Counterspell > stack:Llanowar Elves
+resolve
+zone gy 0 Llanowar Elves
+settle
+y
+settle
+size hand 0 1
+=== Teferi's Puzzle Box 1: the draw of the step comes first
+players 2
+at 3 0 Upkeep
+bf 1 Teferi's Puzzle Box
+hand 0 Memnite
+lib 0 Forest; Shock; Shock; Shock
+do
+until Draw
+stack 1
+zone hand 0 Memnite; Forest
+settle
+size hand 0 2
+=== Teferi's Puzzle Box 2: two of them trigger apart
+players 2
+at 1 0 Upkeep
+bf 1 Teferi's Puzzle Box*2
+hand 0 Memnite
+do
+until Draw
+order
+stack 2
+=== Crystal Barricade 1: it dies and protects all the same
+players 2
+bf 0 Mountain*2
+bf 1 Crystal Barricade !d2; Grizzly Bears
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+count 1 Crystal Barricade 0
+count 1 Grizzly Bears 1
+=== Bloodline Pretender 5: a new creature type alone
+players 2
+bf 0 Bloodline Pretender; Island*2
+hand 0 Turn to Frog
+do
+is Bloodline Pretender Goblin
+cast Turn to Frog > Bloodline Pretender
+settle
+is Bloodline Pretender Frog
+isnt Bloodline Pretender Goblin
+=== Bloodline Pretender 6: every type without the ability
+players 2
+bf 0 Bloodline Pretender; Humility
+do
+is Bloodline Pretender Goblin
+isnt Bloodline Pretender Changeling
+=== Walk-In Closet // Forgotten Cellar 3: one half cast, its door unlocked
+players 2
+bf 0 Forest*8
+gy 0 Forest
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Walk-In Closet // Forgotten Cellar
+opt 0
+settle
+land gy:Forest
+unlock Forgotten Cellar
+taps 0 8
+=== Walk-In Closet // Forgotten Cellar 19: whatever would go to the graveyard
+players 2
+bf 0 Forest*5; Memnite; Viscera Seer
+hand 0 Walk-In Closet // Forgotten Cellar
+do
+cast Forgotten Cellar
+settle
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size gy 0 0
+size exile 1
+=== Angel of Vitality 1: two of them add two
+players 2
+bf 0 Angel of Vitality*2; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 25
+pt Angel of Vitality 4/4
+=== Angel of Vitality 4: once for each lifelinker
+players 2
+bf 0 Angel of Vitality; Vampire Nighthawk*2
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Main2
+life 0 26
+=== Angel of Vitality 5: the life of the same damage saves it
+players 2
+life 0 24
+bf 0 Angel of Vitality; Vampire Nighthawk
+bf 1 Wind Drake
+do
+until Att
+attack Vampire Nighthawk>1; Angel of Vitality>1
+until Blk
+block Wind Drake>Angel of Vitality
+until Main2
+life 0 27
+count 0 Angel of Vitality 1
+damaged Angel of Vitality 2
+=== Angel of Vitality 6: damage becomes lethal below 25
+players 2
+life 0 25
+bf 0 Angel of Vitality !d2
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+settle
+count 0 Angel of Vitality 0
+=== Angel of Vitality 7: not a teammate's gain, 9 the team's life counts
+teams two_headed_giant
+players 4
+bf 0 Angel of Vitality
+bf 1 Plains
+hand 1 Healing Salve
+do
+pt Angel of Vitality 4/4
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+=== Sunbird's Invocation 1: X of the revealed card is 0
+players 2
+bf 0 Sunbird's Invocation; Mountain*4
+lib 0 Blaze; Forest*5
+hand 0 Hill Giant
+do
+cast Hill Giant
+resolve
+y
+target p1
+settle
+life 1 20
+zone gy 0 Blaze
+=== Sunbird's Invocation 4: not for itself
+players 2
+bf 0 Mountain*6
+hand 0 Sunbird's Invocation
+do
+cast Sunbird's Invocation
+stack 1
+=== Sunbird's Invocation 5: before the spell and though it is countered
+players 2
+bf 0 Sunbird's Invocation; Mountain*4
+bf 1 Island*2
+lib 0 Memnite; Forest*5
+hand 0 Hill Giant
+hand 1 Counterspell
+do
+cast Hill Giant
+stack 2
+pass
+cast Counterspell > stack:Hill Giant
+resolve
+zone gy 0 Hill Giant
+settle
+y
+settle
+count 0 Memnite 1
+=== Sunbird's Invocation 8: the half that is cast is small enough
+players 2
+bf 0 Sunbird's Invocation; Forest*2
+lib 0 Fire // Ice; Forest*5
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+y
+opt Ice
+target Sunbird's Invocation
+settle
+zone gy 0 Fire // Ice
+size hand 0 1
+=== Lathril, Blade of the Elves 1: new Elves may tap for her
+players 2
+bf 0 Lathril, Blade of the Elves; Llanowar Elves*10 !s
+do
+act Lathril, Blade of the Elves
+settle
+life 0 30
+life 1 10
+=== Lathril, Blade of the Elves 1: but she must have been there
+players 2
+bf 0 Lathril, Blade of the Elves !s; Llanowar Elves*10
+do
+cannot act Lathril, Blade of the Elves
+=== Port Razer 1: a planeswalker of the player it attacked
+players 2
+bf 0 Port Razer
+bf 1 Chandra, Torch of Defiance !l4
+do
+until Att
+attack Port Razer>1
+until EndC
+until Att
+refuse attack Port Razer>1
+attack Port Razer>Chandra, Torch of Defiance
+until Main2
+life 1 16
+count 1 Chandra, Torch of Defiance 0
+=== Port Razer 2: no duty to attack again
+players 2
+bf 0 Port Razer
+bf 1 Chandra, Torch of Defiance !l4
+do
+until Att
+attack Port Razer>1
+until EndC
+until Main2
+life 1 16
+count 1 Chandra, Torch of Defiance 1
+=== Urabrask // The Great Work 1: the mana uses the stack
+players 2
+bf 0 Urabrask // The Great Work; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+target p1
+stack 2
+pool 0 -
+resolve
+pool 0 R
+life 1 19
+=== Urabrask // The Great Work 2: a copy was not cast
+players 2
+bf 0 Urabrask // The Great Work; Mountain*5
+hand 0 Shock*2; Reverberate
+do
+cast Shock > p1
+target p1
+cast Reverberate > stack:Shock
+target p1
+settle
+n
+settle
+cannot act Urabrask
+cast Shock > p1
+target p1
+settle
+can act Urabrask
+=== Drana and Linvala 1: activated abilities alone, 2 she is the source
+players 2
+bf 0 Drana and Linvala
+bf 1 Prodigal Sorcerer; Child of Night
+do
+isnt Drana and Linvala Lifelink
+act Drana and Linvala > p1
+settle
+tapped Drana and Linvala
+untapped Prodigal Sorcerer
+life 1 19
+=== Drana and Linvala 3: the ability on the stack stays
+players 2
+bf 0 Drana and Linvala; Mountain
+bf 1 Prodigal Sorcerer
+hand 0 Shock
+do
+act Drana and Linvala > p1
+cast Shock > Prodigal Sorcerer
+settle
+count 1 Prodigal Sorcerer 0
+life 1 19
+=== Temur Sabertooth 1: chosen as it resolves, without a target
+players 2
+bf 0 Temur Sabertooth; Forest*2; Blurred Mongoose
+do
+act Temur Sabertooth
+stack 1
+resolve
+y
+settle
+zone hand 0 Blurred Mongoose
+is Temur Sabertooth Indestructible
+=== Nighthawk Scavenger 2: everywhere, 3 types and not cards
+players 2
+hand 0 Nighthawk Scavenger
+gy 1 Memnite*3; Grizzly Bears*2
+do
+pt hand:Nighthawk Scavenger 3/3
+=== Abundance 1: an empty library is no loss, 3 each draw apart
+players 2
+bf 0 Abundance; Island*3
+lib 0 Shock
+hand 0 Divination
+do
+cast Divination
+resolve
+opt 0
+opt 2
+settle
+alive 0
+zone hand 0 Shock
+=== Abundance 2: no draw, no trigger
+players 2
+bf 0 Abundance; Horizon Chimera; Island*3
+hand 0 Divination
+do
+cast Divination
+resolve
+opt 1
+settle
+opt 0
+settle
+size hand 0 2
+life 0 21
+=== Abundance 4: no such card, nothing to the hand
+players 2
+bf 0 Abundance; Island
+lib 0 Forest*4
+hand 0 Opt
+do
+cast Opt
+settle
+scry
+opt 2
+settle
+size hand 0 0
+size lib 0 4
+=== Insidious Fungus 1: a second land, for it is not played
+players 2
+bf 0 Insidious Fungus; Wastes*2
+hand 0 Forest*2
+lib 0 Shock*3
+do
+land Forest
+act Insidious Fungus
+mode 2
+settle
+y
+settle
+count 0 Forest 2

@@ -4,6 +4,7 @@
 //! Design record: `docs/cards-dsl.md`, "Printed side and rules". The definition is that of the front
 //! face, or the whole card with its faces for the layouts the engine plays; any other card with several faces is `Manual`.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -21,6 +22,7 @@ use crate::mana::ManaCostX;
 use crate::modify::Modification;
 use crate::printed_lines::{PrintedLines, printed_lines};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::rul5_tokens_together::{AtOnce, joined};
 use crate::spend::{SpendOn, WhenSpent};
 use crate::support::{
     Caps, Clause, PrintedCard, PrintedFace, Support, SupportRecord, support, whole_text,
@@ -121,11 +123,17 @@ pub(crate) fn assemble_record(
                 &face.abilities,
             );
             let mut kept = Vec::new();
+            let at_once = AtOnce::of(&printed.faces[index].oracle_text);
             for (ability, line) in face.abilities.iter().zip(lines) {
                 if !runs(ability) {
                     continue;
                 }
-                match lower(ability) {
+                let ability = if at_once.none() {
+                    Cow::Borrowed(ability)
+                } else {
+                    joined(ability, at_once)
+                };
+                match lower(&ability) {
                     Some(Lowered::Mana(mana)) => {
                         definition.abilities.push(AbilityDef::Mana(mana));
                     }

@@ -1,0 +1,512 @@
+=== Oversold Cemetery 1: three as the upkeep begins, nothing
+players 2
+at 2 1 End
+bf 0 Oversold Cemetery; Viscera Seer; Memnite
+gy 0 Grizzly Bears; Ornithopter; Llanowar Elves
+do
+until 3.Upkeep
+stack 0
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+until 3.Main1
+size gy 0 4
+=== Oversold Cemetery 1: four then, three as it resolves
+players 2
+at 2 1 End
+bf 0 Oversold Cemetery; Mountain
+gy 0 Grizzly Bears; Ornithopter; Llanowar Elves; Memnite
+hand 0 Shock
+bf 1 Withered Wretch; Swamp
+do
+pass
+pass
+target Grizzly Bears
+stack 1
+pass
+act Withered Wretch > gy:Ornithopter
+settle
+zone gy 0 Grizzly Bears; Llanowar Elves; Memnite
+=== Return to Dust 1: the copy takes the first target alone
+players 2
+bf 0 Plains*4; Island*4
+bf 1 Glorious Anthem; Memnite; Ornithopter; Bonesplitter
+hand 0 Return to Dust; Twincast
+do
+cast Return to Dust > Glorious Anthem | Memnite
+cast Twincast > stack:Return to Dust
+resolve
+y
+target Ornithopter | Bonesplitter
+settle
+size exile 3
+=== Return to Dust 2: a second target outside the main phase stays
+players 2
+at 2 1 Main1
+bf 0 Plains*4
+bf 1 Glorious Anthem; Memnite
+hand 0 Return to Dust
+do
+pass
+cast Return to Dust > Glorious Anthem | Memnite
+settle
+zone exile Glorious Anthem
+count 1 Memnite 1
+count 1 Glorious Anthem 0
+=== Call the Coppercoats 1: who is no target any more is not counted
+players 3
+bf 0 Plains*5
+bf 1 Memnite; Plains; Grizzly Bears
+bf 2 Ornithopter
+hand 0 Call the Coppercoats
+hand 1 Blossoming Calm
+do
+cast Call the Coppercoats > p1; p2
+pass
+cast Blossoming Calm
+settle
+count 0 Human Soldier 1
+=== Call the Coppercoats 2: no target, none twice
+players 3
+bf 0 Plains*5
+bf 1 Memnite
+hand 0 Call the Coppercoats
+do
+cast Call the Coppercoats
+refuse target p1; p1
+target -
+settle
+count 0 Human Soldier 0
+taps 0 3
+=== Call the Coppercoats 3: the mana value stays 3
+players 3
+bf 0 Plains*5
+bf 1 Memnite
+hand 0 Call the Coppercoats
+do
+cast Call the Coppercoats > p1; p2
+mv stack:Call the Coppercoats 3
+taps 0 5
+=== Call the Coppercoats 4: the copy has as many targets
+players 4
+bf 0 Plains*3; Island*4
+bf 1 Memnite
+bf 2 Ornithopter; Grizzly Bears
+hand 0 Call the Coppercoats; Twincast
+do
+cast Call the Coppercoats > p1
+cast Twincast > stack:Call the Coppercoats
+resolve
+y
+refuse target p1; p2
+target p2
+settle
+count 0 Human Soldier 3
+=== Electrostatic Field 2: before the spell, and though it is countered
+players 2
+bf 0 Electrostatic Field; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+stack 2
+resolve
+life 1 19
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 19
+=== The Skullspore Nexus 1: a power less as the card leaves the hand
+players 2
+bf 0 Psychosis Crawler; Forest*4
+hand 0 The Skullspore Nexus; Forest*3
+do
+pt Psychosis Crawler 4/4
+refuse cast The Skullspore Nexus
+=== The Skullspore Nexus 1: enough for the power left
+players 2
+bf 0 Psychosis Crawler; Forest*5
+hand 0 The Skullspore Nexus; Forest*4
+do
+land Forest
+pt Psychosis Crawler 4/4
+cast The Skullspore Nexus
+taps 0 5
+=== The Skullspore Nexus 3: the power they had last
+players 2
+bf 0 The Skullspore Nexus; Grizzly Bears !p1; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Fungus Dinosaur 1
+pt Fungus Dinosaur 4/4
+=== The Skullspore Nexus 4: plus what it is as it resolves
+players 2
+bf 0 The Skullspore Nexus; Grizzly Bears; Forest*3
+hand 0 Giant Growth
+do
+act The Skullspore Nexus > Grizzly Bears
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 10/5
+=== Allosaurus Shepherd 1: a target all the same, and the rest happens
+players 2
+bf 0 Allosaurus Shepherd; Forest*2
+bf 1 Island*4
+hand 0 Grizzly Bears
+hand 1 Dismiss
+do
+cast Grizzly Bears
+pass
+cast Dismiss > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 1 1
+=== Allosaurus Shepherd 3: counters and pumps still count, 4 abilities stay
+players 2
+bf 0 Allosaurus Shepherd; Llanowar Elves !p1; Glorious Anthem; Forest*6
+do
+act Allosaurus Shepherd
+settle
+pt Llanowar Elves 7/7
+is Llanowar Elves Dinosaur
+mana Llanowar Elves
+pool 0 G
+=== Runaway Steam-Kin 2: the counter first, and though the spell is countered
+players 2
+bf 0 Runaway Steam-Kin; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+resolve
+on Runaway Steam-Kin +1/+1 1
+pass
+cast Counterspell > stack:Shock
+settle
+on Runaway Steam-Kin +1/+1 1
+=== Runaway Steam-Kin 3: three already, no trigger
+players 2
+bf 0 Runaway Steam-Kin !p3; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+stack 1
+=== Runaway Steam-Kin 3: three as it resolves
+players 2
+bf 0 Runaway Steam-Kin !p2; Mountain; Forest
+hand 0 Shock; Battlegrowth
+do
+cast Shock > p1
+stack 2
+cast Battlegrowth > Runaway Steam-Kin
+resolve
+on Runaway Steam-Kin +1/+1 3
+settle
+on Runaway Steam-Kin +1/+1 3
+=== Gingerbrute 1: a Food like any other
+players 2
+bf 0 Gingerbrute; Maraleaf Rider; Memnite
+bf 1 Grizzly Bears
+do
+act Maraleaf Rider > Grizzly Bears
+settle
+count 0 Gingerbrute 0
+count 0 Memnite 1
+=== The Walls of Ba Sing Se 3: loyalty goes, and at 0 the planeswalker too
+players 2
+at 2 1 Main1
+bf 0 The Walls of Ba Sing Se; Nissa, Who Shakes the World !l3
+bf 1 Memnite*2; Mountain
+hand 1 Lightning Bolt
+do
+until Att
+attack Memnite>Nissa, Who Shakes the World
+until Main2
+on Nissa, Who Shakes the World loyalty 2
+cast Lightning Bolt > Nissa, Who Shakes the World
+settle
+count 0 Nissa, Who Shakes the World 0
+=== Fathom Mage 2: power with power, toughness with toughness
+players 2
+bf 0 Fathom Mage !p1; Forest
+hand 0 Ornithopter; Memnite
+do
+cast Ornithopter
+stack 1
+resolve
+stack 0
+on Fathom Mage +1/+1 1
+=== Fathom Mage 3: neither greater, no trigger
+players 2
+bf 0 Fathom Mage; Forest
+hand 0 Llanowar Elves
+do
+cast Llanowar Elves
+resolve
+stack 0
+=== Druid Class 1: a land put there by an effect
+players 2
+bf 0 Druid Class; Forest*2
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+life 0 21
+=== Druid Class 4: one level after the other
+players 2
+bf 0 Druid Class; Forest*8
+hand 0 Forest*3
+do
+land Forest
+settle
+cannot land Forest
+act Druid Class
+settle
+land Forest
+settle
+act Druid Class
+settle
+target Forest
+settle
+is Forest Creature
+=== Mirror Box 1: face down it has no name
+players 2
+bf 0 Mirror Box; Forest*6
+hand 0 Hooded Hydra*2
+do
+cast Hooded Hydra
+opt 1
+settle
+cast Hooded Hydra
+opt 1
+settle
+pt ?Hooded Hydra 2/2
+=== Mirror Box 2: the token counts for the nontoken one
+players 2
+bf 0 Mirror Box; Grizzly Bears; Island*3
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+pt Grizzly Bears~2 2/2
+=== Mirror Box 3: any number of one legend, 5 until the Box is gone
+players 2
+bf 0 Mirror Box; Isamaru, Hound of Konda*3; Plains*2
+hand 0 Disenchant
+do
+count 0 Isamaru, Hound of Konda 3
+pt Isamaru, Hound of Konda 5/5
+cast Disenchant > Mirror Box
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Poison-Tip Archer 1: dying together
+players 3
+bf 0 Poison-Tip Archer; Plains*4
+bf 1 Memnite
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 1 19
+life 2 19
+=== Poison-Tip Archer 2: two life from a team
+teams two_headed_giant
+players 4
+bf 0 Poison-Tip Archer; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+life 2 28
+=== Nissa, Who Shakes the World 1: a creature still next turn
+players 2
+bf 0 Nissa, Who Shakes the World !l5; Forest
+do
+act Nissa, Who Shakes the World > Forest
+settle
+pt Forest 3/3
+until 2.Main1
+pt Forest 3/3
+is Forest Creature
+is Forest Vigilance
+=== Ilysian Caryatid 1: no stack, no answer
+players 2
+bf 0 Ilysian Caryatid; Craw Wurm
+do
+mana Ilysian Caryatid for G
+stack 0
+ask priority 0
+pool 0 GG
+=== Flame of Anor 1: the Wizard dead, both modes still
+players 2
+bf 0 Island*2; Mountain*2; Prodigal Sorcerer; Viscera Seer
+bf 1 Serra Angel
+hand 0 Flame of Anor
+do
+cast Flame of Anor
+mode 0,2
+target p0 | Serra Angel
+act Viscera Seer
+cards Prodigal Sorcerer
+settle
+scry
+settle
+count 1 Serra Angel 0
+size hand 0 2
+=== Winds of Rath 1: any Aura will do, an Equipment won't
+players 2
+bf 0 Plains*5; Memnite; Bonesplitter !a0.5
+bf 1 Grizzly Bears; Pacifism !a1.0
+hand 0 Winds of Rath
+do
+cast Winds of Rath
+settle
+count 0 Memnite 0
+count 1 Grizzly Bears 1
+=== Moonsilver Key 1: neither kind is left out
+players 2
+bf 0 Moonsilver Key; Forest
+lib 0 Gauntlet of Power; Sol Ring; Forest; Bonesplitter; Tropical Island; Shock
+do
+act Moonsilver Key
+settle
+refuse cards Bonesplitter
+refuse cards Tropical Island
+cards Gauntlet of Power
+settle
+zone hand 0 Gauntlet of Power
+=== Moonsilver Key 2: an activated one
+players 2
+bf 0 Moonsilver Key; Forest
+lib 0 Gauntlet of Power; Sol Ring; Forest; Bonesplitter
+do
+act Moonsilver Key
+settle
+cards Sol Ring
+settle
+zone hand 0 Sol Ring
+=== Daxos, Blessed by the Sun 4: generic and colorless count nothing, 6 hybrid and Phyrexian do
+players 2
+bf 0 Daxos, Blessed by the Sun; Memnite; Mind Stone
+do
+pt Daxos, Blessed by the Sun 2/2
+=== Daxos, Blessed by the Sun 6: hybrid and Phyrexian symbols
+players 2
+bf 0 Daxos, Blessed by the Sun; Kitchen Finks; Porcelain Legionnaire
+do
+pt Daxos, Blessed by the Sun 2/5
+=== Daxos, Blessed by the Sun 9: symbols in the rules text don't
+players 2
+bf 0 Daxos, Blessed by the Sun; Oketra's Monument; Plains*2
+do
+pt Daxos, Blessed by the Sun 2/2
+=== Overrun 1: who comes later gets nothing
+players 2
+bf 0 Forest*7; Memnite
+hand 0 Overrun; Grizzly Bears
+do
+cast Overrun
+settle
+cast Grizzly Bears
+settle
+pt Memnite 4/4
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Trample
+=== Kami of the Crescent Moon 1: after the draw of the turn
+players 2
+at 2 1 Upkeep
+bf 0 Kami of the Crescent Moon
+do
+until 2.Draw
+size hand 1 1
+stack 1
+settle
+size hand 1 2
+=== Profane Tutor 1: no mana cost, no flashback
+players 2
+bf 0 Mountain*2; Swamp*4
+gy 0 Profane Tutor
+hand 0 Flashback
+do
+cast Flashback > gy:Profane Tutor
+settle
+cannot cast gy:Profane Tutor
+=== Jaxis, the Troublemaker 2: X is 0
+players 2
+bf 0 Jaxis, the Troublemaker; Hangarback Walker !p2; Glorious Anthem; Mountain
+hand 0 Forest
+do
+act Jaxis, the Troublemaker > Hangarback Walker
+settle
+pt Hangarback Walker~2 1/1
+=== Jaxis, the Troublemaker 9: dead and back before the end, it stays
+players 2
+bf 0 Mountain*2; Mountain; Plains
+hand 0 Jaxis, the Troublemaker; Cloudshift
+do
+cast Jaxis, the Troublemaker
+opt Blitz
+settle
+cast Cloudshift > Jaxis, the Troublemaker
+settle
+until 2.Main1
+count 0 Jaxis, the Troublemaker 1
+=== Jaxis, the Troublemaker 10: it need not attack
+players 2
+bf 0 Mountain*2
+bf 1 Memnite
+hand 0 Jaxis, the Troublemaker
+do
+cast Jaxis, the Troublemaker
+settle
+until 1.Att
+attack -
+until 2.Main1
+zone gy 0 Jaxis, the Troublemaker
+size hand 0 1
+=== Supernatural Stamina 1: once only
+players 2
+bf 0 Memnite; Swamp; Viscera Seer
+hand 0 Supernatural Stamina
+do
+cast Supernatural Stamina > Memnite
+settle
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+count 0 Memnite 1
+tapped Memnite
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+zone gy 0 Supernatural Stamina; Memnite
+=== Fathom Mage 1: two bigger ones, only the first grows it
+players 2
+bf 0 Fathom Mage !p1; Forest*7
+hand 0 Tooth and Nail; Hill Giant*2
+do
+cast Tooth and Nail
+mode 1
+settle
+cards Hill Giant; Hill Giant
+settle
+y
+settle
+on Fathom Mage +1/+1 2
+size hand 0 1

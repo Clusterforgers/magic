@@ -64,11 +64,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
     ),
     ("Hedron Alignment", "number 4", "four zones, each listed"),
     ("Planequake", "number 10", "a number outside the game"),
-    (
-        "Return to Dust",
-        "you may",
-        "`up to one` more target is the choice",
-    ),
     ("Kamigawa Charm", "reach", "a word of a card's name"),
     ("Sift Through Sands", "reach", "a word of a card's name"),
     (

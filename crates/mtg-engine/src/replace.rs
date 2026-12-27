@@ -36,7 +36,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource};
-use crate::ability_reader::{each_ability_of, provided_here, working_here};
+use crate::ability_reader::{each_ability_of, provided_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
 use crate::choose::values;
@@ -90,8 +90,12 @@ pub fn process(
     journal: &[(PlayerId, Choice)],
 ) -> Result<Processed, EngineError> {
     let (proposed, turned) = night::turned(state, proposed);
+    let several_draw = rul5_first_win::several_draw(&proposed);
     Ok(match replaced(state, proposed, journal)? {
-        Processed::Events(events) => {
+        Processed::Events(mut events) => {
+            if several_draw {
+                events = rul5_first_win::only(state, events);
+            }
             Processed::Events(night::copies_turned(state, events, &turned))
         }
         asked @ Processed::Ask { .. } => asked,
@@ -655,7 +659,7 @@ fn gathered(state: &GameState) -> Vec<Source> {
                 .filter(|(_, rules)| {
                     crate::ability_reader::works_from(rules) != Some(zone_kind(zone))
                 });
-            working_here(object)
+            crate::ability_reader::rul5_kept_here(state, object)
                 .chain(anywhere)
                 .for_each(|(address, rules)| note(address, rules));
             for (address, rules) in provided_here(state, object) {
@@ -5465,6 +5469,7 @@ mod r6008_library;
 mod r6603_draws;
 mod r6603_transforms;
 mod r6703_onto_battlefield;
+mod rul5_first_win;
 mod w9c_prevent;
 
 /// The counters for each permanent devoured: "Devour X, where X is the number of creatures devoured this way" is

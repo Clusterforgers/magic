@@ -28,7 +28,7 @@ pub use by_hand::{ByHandDue, due};
 
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
-use crate::ability_reader::{provided_here, working_here};
+use crate::ability_reader::{provided_here, rul5_kept_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
@@ -695,7 +695,7 @@ fn arrived(pre: &GameState, post: &GameState, moved: &Happened) -> Vec<Happened>
 /// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
 /// anywhere"): that is no ability of what leaves the battlefield (CR 603.6c), so the card is judged as it lies in that
 /// zone, by the abilities there are once it does. A pattern that names an object ("~", "that creature") follows it from
-/// where it was.
+/// where it was, but for the card's own ability of the graveyard (`rul5_own_arrival`).
 fn of_arrivals(pattern: &TriggerPattern) -> bool {
     let TriggerPattern::ZoneChange {
         what,
@@ -707,6 +707,15 @@ fn of_arrivals(pattern: &TriggerPattern) -> bool {
     };
     *to != ZoneKind::Battlefield
         && !(what.0.iter()).any(|pred| matches!(pred, Pred::This | Pred::Is(_)))
+}
+
+/// Whether the ability is of its own card put into a graveyard from anywhere and works from there ("When Vigor is put
+/// into a graveyard from anywhere"): it is judged by what the card has in the graveyard and never looks back at the
+/// battlefield (CR 603.6c).
+fn rul5_own_arrival(when: &TriggerPattern, from: ZoneKind) -> bool {
+    from == ZoneKind::Graveyard
+        && matches!(when, TriggerPattern::ZoneChange { what, from: None, to: Some(ZoneKind::Graveyard) }
+            if what.0.contains(&Pred::This))
 }
 
 /// What happened in `events`, in order. `pre` is the state before them and `post` the state after.
@@ -3685,6 +3694,27 @@ fn mp5_done_elsewhere(rules: &Ability) -> bool {
     mana_trigger(rules).is_some() || crate::cle_resolution_riders::cle_done_by_the_spell(rules)
 }
 
+/// What `happened` causes for a trigger of `scope`'s source in `zone`: the card's own arrival in a graveyard is judged
+/// there and nowhere else (CR 603.6c).
+fn rul5_causes(
+    (when, from): (&TriggerPattern, ZoneKind),
+    happened: &Happened,
+    scope: &Scope<'_>,
+    zone: ZoneKind,
+) -> Vec<Cause> {
+    if !rul5_own_arrival(when, from) {
+        return causes(when, happened, scope);
+    }
+    match happened {
+        Happened::Arrived { object, .. } => (!zone.is_battlefield() && *object == scope.source.id)
+            .then(|| cause(scope.state, vec![Target::Object(scope.source)]))
+            .into_iter()
+            .collect(),
+        _ if zone.is_battlefield() => Vec::new(),
+        _ => causes(when, happened, scope),
+    }
+}
+
 /// The triggered abilities of `object`, which is in the zone `zone`, that trigger on `happened`: `abilities` are those
 /// that work there. A permanent's abilities may trigger again (`repeats`); a card elsewhere's do not.
 fn object_triggers(
@@ -3729,7 +3759,7 @@ fn object_triggers(
         let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
-        let causes = causes(when, happened, &scope);
+        let causes = rul5_causes((when, *from), happened, &scope, zone);
         let causes = super::team_steps::for_each_player(causes, (when, &rules), &scope);
         let condition = intervening_if.as_ref();
         for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {
@@ -3841,7 +3871,7 @@ impl Watchers {
                 .filter_map(|id| state.object(*id))
                 .filter(|object| object.zone() != Zone::Battlefield)
                 .map(|object| {
-                    let here = working_here(object)
+                    let here = rul5_kept_here(state, object)
                         .map(|(address, rules)| (address, Arc::clone(rules)))
                         .chain(provided_here(state, object));
                     (object.id(), here.collect())
@@ -4126,6 +4156,13 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     if !post.watches() {
         return Vec::new();
     }
+    // The steps of one instruction are one batch, so a source that deals damage in two of them gains its controller life
+    // once (CR 119.9).
+    let joined = (events.iter())
+        .filter(|event| matches!(event, Event::LifeGained { .. }))
+        .nth(1)
+        .map(|_| crate::damage::one_gain_a_source(events.to_vec()));
+    let events = joined.as_deref().unwrap_or(events);
     let mut found = Vec::new();
     let mut used = Used {
         caused: super::cause_of(pre, events, post),
@@ -4139,7 +4176,7 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
             .collect(),
         ..Used::default()
     };
-    match super::counter_putters::by_putter(used.caused, events) {
+    match super::counter_putters::by_putter(used.caused, events, post) {
         None => detect_caused(pre, events, post, &mut found, &mut used),
         Some((rest, others)) => {
             detect_caused(pre, &rest, post, &mut found, &mut used);
@@ -4173,10 +4210,20 @@ fn detect_caused(
         // What was activated is looked up as it was, for its cost may have taken it; what watches must be there once the
         // cost is paid, when the ability counts as activated (CR 602.2b, 603.10).
         if matches!(happened, Happened::Did { action, .. } if action.is_activation()) {
-            let there = |source: ObjectRef| {
+            let same = |source: ObjectRef| {
                 post.object(source.id)
                     .is_some_and(|object| object.reference() == source)
             };
+            // What was attached to a source that the cost took is attached to nothing (Illusionist's Bracers).
+            let host_lost = |source: ObjectRef| {
+                (pre.object(source.id))
+                    .and_then(|object| object.permanent()?.attached_to())
+                    .is_some_and(|host| {
+                        !same(host)
+                            && matches!(happened, Happened::Did { object, .. } if *object == Some(host.id))
+                    })
+            };
+            let there = |source: ObjectRef| same(source) && !host_lost(source);
             let judged = found.split_off(first);
             found.extend(
                 judged
@@ -4654,6 +4701,37 @@ mod tests {
             before.counter,
             "it is a new object in the graveyard now"
         );
+    }
+
+    #[rstest]
+    #[case::of_the_graveyard(
+        r#","from":"Graveyard""#,
+        r#""to":"Graveyard""#,
+        Some(Zone::Graveyard(ME))
+    )]
+    #[case::of_the_battlefield("", r#""to":"Graveyard""#, Some(Zone::Battlefield))]
+    #[case::dies(
+        "",
+        r#""from":"Battlefield","to":"Graveyard""#,
+        Some(Zone::Battlefield)
+    )]
+    #[case::to_another_zone(r#","from":"Graveyard""#, r#""to":"Exile""#, None)]
+    fn a_card_put_into_a_graveyard_from_anywhere_is_judged_there(
+        #[case] from: &str,
+        #[case] zones: &str,
+        #[case] judged: Option<Zone>,
+    ) {
+        let own = serde_json::from_str(&format!(
+            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],{zones}}}}}{from},"effects":[{{"Draw":{{}}}}]}}}}"#
+        ));
+        let pre = board(with("Watcher", vec![own.unwrap()]));
+        let (post, found) = fire(&pre, &[died(&pre, "Watcher")]);
+        let seen: Vec<Zone> = found.iter().map(|new| new.snapshot.zone).collect();
+        assert_eq!(seen, judged.into_iter().collect::<Vec<_>>());
+        for new in &found {
+            let now = reference(&post, "Watcher") == new.source;
+            assert_eq!(now, judged != Some(Zone::Battlefield));
+        }
     }
 
     #[rstest]

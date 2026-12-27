@@ -323,12 +323,11 @@ fn modified_as(
     }
     #[cfg(test)]
     WALKS.with(|walks| walks.set(walks.get() + 1));
-    let Some(target) = state
-        .object(source)
-        .map(crate::object::GameObject::reference)
-    else {
+    let Some(target) = state.object(source) else {
         return mana;
     };
+    let in_play = target.zone() == Zone::Battlefield;
+    let target = target.reference();
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
     for id in state.zone(Zone::Battlefield).iter().copied() {
         let Some(holder) = state.object(id) else {
@@ -361,7 +360,9 @@ fn modified_as(
             else {
                 continue;
             };
-            if !is_kind(*kind, own) {
+            if !is_kind(*kind, own)
+                || (!in_play && crate::prohibit::rul5_names_permanents(applies_to))
+            {
                 continue;
             }
             let scope = Scope::announcing(state, controller, holder.reference());

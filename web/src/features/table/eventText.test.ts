@@ -827,6 +827,7 @@ const MORE: [Event, string][] = [
       ['UnattachedAura', ', attached to nothing'],
       ['ZeroDefense', ' (0 defense)'],
       ['ExtraRole', ' (a newer Role)'],
+      ['WorldRule', ' (a newer world)'],
       [{ Died: 'ZeroToughness' }, ' (0 toughness)'],
       [{ Died: 'LethalDamage' }, ' (lethal damage)'],
       [{ Died: 'Deathtouch' }, ' (deathtouch)'],

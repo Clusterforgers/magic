@@ -100,7 +100,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = optional::add(ctx, choices, mana);
     let mana = super::splice::add(ctx, choices, mana);
     let mana = price::add(ctx, choices, mana);
-    let mana = x::add(ctx, choices, mana);
+    let mana = match ctx.what {
+        What::Ability(_) => mana,
+        _ => x::add(ctx, choices, mana),
+    };
     let mana = modifiers::apply(ctx, choices, mana);
     let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
     let mana = r301_offering_reduce(ctx, choices, mana);
@@ -285,6 +288,11 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 )
                 .ok()?
                 .at(x);
+                // The X is a part of the cost before anything changes it (CR 601.2f).
+                let price = Price {
+                    mana: x::add(ctx, choices, price.mana.clone()),
+                    ..price
+                };
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;

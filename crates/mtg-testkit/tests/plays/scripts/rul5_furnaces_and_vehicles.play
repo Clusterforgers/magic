@@ -1,0 +1,450 @@
+=== Mana Reflection 3: the doubled mana keeps its restriction
+players 2
+bf 0 Mana Reflection; Vedalken Engineer
+hand 0 Shock; Memnite
+do
+mana Vedalken Engineer for R
+pool 0 RRRR
+cannot cast Shock
+can cast Memnite
+=== Nyxbloom Ancient 3: the tripled mana keeps its restriction
+players 2
+bf 0 Nyxbloom Ancient; Vedalken Engineer
+hand 0 Shock
+do
+mana Vedalken Engineer for R
+pool 0 RRRRRR
+cannot cast Shock
+=== Touch the Spirit Realm 5: the card is the cost
+players 2
+bf 0 Plains*2
+bf 1 Memnite
+hand 0 Touch the Spirit Realm
+do
+act hand:Touch the Spirit Realm > Memnite
+size hand 0 0
+stack 1
+=== Touch the Spirit Realm 6: without a target not at all
+players 2
+bf 0 Plains*2
+hand 0 Touch the Spirit Realm
+do
+cannot act hand:Touch the Spirit Realm
+=== Inkmoth Nexus 1: new this turn, mana until it is a creature
+players 2
+bf 0 Inkmoth Nexus !s; Forest
+do
+act Inkmoth Nexus
+settle
+is Inkmoth Nexus Creature
+refuse mana Inkmoth Nexus for C
+=== Inkmoth Nexus 1: not yet a creature, mana
+players 2
+bf 0 Inkmoth Nexus !s
+do
+mana Inkmoth Nexus for C
+pool 0 C
+=== Inkmoth Nexus 2: there since the turn began, it attacks
+players 2
+bf 0 Inkmoth Nexus; Forest
+do
+act Inkmoth Nexus
+settle
+until Att
+attack Inkmoth Nexus>1
+until Main2
+counters 1 poison 1
+life 1 20
+=== Training Grounds 2: X is paid for less
+players 2
+bf 0 Training Grounds; Drana, Kalastria Bloodchief; Swamp*5
+bf 1 Craw Wurm
+do
+act Drana, Kalastria Bloodchief
+num 5
+target Craw Wurm
+settle
+taps 0 5
+count 1 Craw Wurm 0
+=== Training Grounds 6: the coloured part stays
+players 2
+bf 0 Training Grounds; Drana, Kalastria Bloodchief; Swamp*2
+bf 1 Craw Wurm
+do
+act Drana, Kalastria Bloodchief
+num 2
+target Craw Wurm
+settle
+taps 0 2
+=== Sythis, Harvest's Hand 1: not for itself
+players 2
+bf 0 Forest; Plains
+hand 0 Sythis, Harvest's Hand
+do
+cast Sythis, Harvest's Hand
+stack 1
+settle
+life 0 20
+=== Tezzeret, Cruel Captain 1: a crewed Vehicle stays 0/0 with the counters, 4 it keeps its abilities
+players 2
+bf 0 Tezzeret, Cruel Captain !l7; Smuggler's Copter; Grizzly Bears
+do
+act Tezzeret, Cruel Captain##2
+settle
+until Begin
+target Smuggler's Copter
+settle
+pt Smuggler's Copter 3/3
+act Smuggler's Copter
+settle
+pt Smuggler's Copter 3/3
+is Smuggler's Copter Flying
+is Smuggler's Copter Vehicle
+=== Gisela, Blade of Goldnight 2: the damaged player orders the doubling and the halving
+players 2
+bf 0 Furnace of Rath; Mountain
+bf 1 Gisela, Blade of Goldnight
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+ask choose-replacement 1
+replace 1
+life 1 18
+=== Nightscape Familiar 10: the lower cost is no choice
+players 2
+bf 0 Nightscape Familiar; Island*3
+hand 0 Divination
+do
+cast Divination
+taps 0 2
+=== Kalonian Hydra 1: doubling puts counters, so one more comes with it
+players 2
+bf 0 Kalonian Hydra !p4; Hardened Scales
+do
+until Att
+attack Kalonian Hydra>1
+settle
+on Kalonian Hydra +1/+1 9
+=== Electro, Assaulting Battery 3: red mana stays, turn after turn
+players 2
+bf 0 Electro, Assaulting Battery; Mountain; Forest
+do
+mana Mountain for R
+mana Forest for G
+until 2.Main1
+pool 0 R
+=== Electro, Assaulting Battery 4: the restriction stays with the mana
+players 2
+bf 0 Electro, Assaulting Battery; Vedalken Engineer
+hand 0 Shock
+do
+mana Vedalken Engineer for R
+until Main2
+pool 0 RR
+cannot cast Shock
+=== Neheb, the Eternal 2: the mana uses the stack
+players 2
+bf 0 Neheb, the Eternal; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+until Main2
+stack 1
+settle
+pool 0 RR
+=== Zopandrel, Hunger Dominus 3: two of them double twice
+players 2
+bf 0 Zopandrel, Hunger Dominus*2; Mirror Gallery; Grizzly Bears
+do
+until Begin
+settle
+pt Grizzly Bears 8/8
+=== Astral Cornucopia 2: a mana ability without the stack
+players 2
+bf 0 Astral Cornucopia !c2
+do
+mana Astral Cornucopia for G
+stack 0
+pool 0 GG
+=== Mikaeus, the Unhallowed 2: he dies with the damage and the Human is destroyed
+players 2
+at 2 1 Main1
+bf 0 Mikaeus, the Unhallowed
+bf 1 Craw Wurm; Elite Vanguard
+do
+until Att
+attack Craw Wurm>0; Elite Vanguard>0
+until Blk
+block Mikaeus, the Unhallowed>Craw Wurm
+until Main2
+count 0 Mikaeus, the Unhallowed 0
+count 1 Elite Vanguard 0
+life 0 18
+=== Chandra, Torch of Defiance 2: a land is not cast
+players 2
+bf 0 Chandra, Torch of Defiance !l4
+lib 0 Forest*3
+do
+act Chandra, Torch of Defiance##0
+settle
+life 1 18
+count 0 Forest 0
+size exile 1
+=== Reverberate 4: the copy has the same mode, 3 and the same target
+players 2
+bf 0 Mountain*2; Plains
+hand 0 Healing Salve; Reverberate
+do
+cast Healing Salve
+mode 0
+target p0
+cast Reverberate > stack:Healing Salve
+resolve
+n
+settle
+life 0 26
+=== Thousand-Year Storm 8: the division stays, 5 other targets though
+players 2
+bf 0 Thousand-Year Storm; Mountain*4
+bf 1 Craw Wurm; Colossal Dreadmaw
+hand 0 Shock; Arc Lightning
+do
+cast Shock > p1
+settle
+cast Arc Lightning
+target Craw Wurm; p1
+divide Craw Wurm=2; p1=1
+resolve
+y
+target Colossal Dreadmaw; p1
+settle
+damaged Colossal Dreadmaw 2
+damaged Craw Wurm 2
+life 1 16
+=== Miirym, Sentinel Wyrm 2: a Dragon that is a copy
+players 2
+bf 0 Miirym, Sentinel Wyrm; Shivan Dragon; Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Shivan Dragon
+settle
+count 0 Shivan Dragon 3
+=== Rankle, Master of Pranks 1: no mode at all, 2 none of them twice
+players 2
+bf 0 Rankle, Master of Pranks
+do
+until Att
+attack Rankle, Master of Pranks>1
+until Dmg
+refuse mode 1,1
+mode -
+settle
+life 0 20
+life 1 17
+count 0 Rankle, Master of Pranks 1
+=== Rankle, Master of Pranks 7: each team loses twice
+teams two_headed_giant
+players 4
+bf 0 Rankle, Master of Pranks
+do
+until Att
+attack Rankle, Master of Pranks>2
+until Dmg
+mode 1
+settle
+life 0 28
+life 2 25
+=== Comet Storm 4: the copy is kicked too
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears
+hand 0 Comet Storm; Reverberate
+do
+cast Comet Storm
+num 1
+num 1
+target p1; Grizzly Bears
+cast Reverberate > stack:Comet Storm
+resolve
+n
+settle
+life 1 18
+count 1 Grizzly Bears 0
+=== Treasure Nabber 2: gone with the mana, nothing to nab
+players 2
+at 2 1 Main1
+bf 0 Treasure Nabber
+bf 1 Lotus Petal
+do
+mana Lotus Petal for G
+settle
+count 0 Lotus Petal 0
+zone gy 1 Lotus Petal
+=== Treasure Nabber 6: three players hand it round
+players 3
+bf 0 Sol Ring
+bf 1 Treasure Nabber
+bf 2 Treasure Nabber
+do
+mana Sol Ring for C
+settle
+count 1 Sol Ring 1
+until 3.Main1
+count 2 Sol Ring 1
+until 4.Main1
+count 0 Sol Ring 1
+=== Treasure Nabber 7: its new controller leaves the game
+players 3
+bf 0 Sol Ring
+bf 1 Treasure Nabber
+do
+mana Sol Ring for C
+settle
+count 1 Sol Ring 1
+concede 1
+count 0 Sol Ring 1
+=== It That Betrays 4: one's own card sacrificed by an opponent
+players 2
+bf 0 It That Betrays; Memnite
+bf 1 Control Magic !a0.1; Claws of Gix; Forest
+do
+pass
+act Claws of Gix
+cards Memnite
+settle
+count 0 Memnite 1
+=== Eerie Ultimatum 4: an Aura not onto what arrives with it
+players 2
+bf 0 Plains*2; Swamp*3; Forest*2
+gy 0 Rancor; Grizzly Bears
+hand 0 Eerie Ultimatum
+do
+cast Eerie Ultimatum
+resolve
+cards gy:Rancor; gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Rancor 0
+=== Morophon, the Boundless 5: damage becomes lethal as it leaves
+players 2
+bf 0 Wastes*7; Raging Goblin
+bf 1 Swamp*3; Prodigal Pyromancer
+hand 0 Morophon, the Boundless
+hand 1 Murder
+do
+cast Morophon, the Boundless
+settle
+opt Goblin
+settle
+pt Raging Goblin 2/2
+pass
+act Prodigal Pyromancer > Raging Goblin
+settle
+count 0 Raging Goblin 1
+pass
+cast Murder > Morophon, the Boundless
+settle
+count 0 Raging Goblin 0
+=== Starfield Vocalist 7: a target of its own for each
+players 2
+bf 0 Starfield Vocalist; Mountain*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Flametongue Kavu
+do
+cast Flametongue Kavu
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Jin-Gitaxias, Core Augur 1: the hand is checked in one's own cleanup alone
+players 2
+bf 0 Jin-Gitaxias, Core Augur
+hand 1 Forest*7
+do
+until 2.Main1
+size hand 1 8
+until 3.Upkeep
+size hand 1 0
+=== Commandeer 4: copies by storm belong to who cast it
+players 2
+at 2 1 Main1
+bf 1 Mountain*3
+hand 0 Commandeer; Ponder; Opt
+hand 1 Shock; Grapeshot
+do
+cast Shock > p0
+settle
+cast Grapeshot > p0
+pass
+cast Commandeer > stack:Grapeshot
+resolve
+target p1
+resolve
+ask choose-targets 1
+=== Ondu Spiritdancer 2: two at once, one copy
+players 2
+bf 0 Ondu Spiritdancer; Plains*4
+gy 0 Glorious Anthem*2
+hand 0 Replenish
+do
+cast Replenish
+settle
+y
+settle
+count 0 Glorious Anthem 3
+=== Humble Defector 3: back to the last one still there
+players 3
+bf 0 Humble Defector
+do
+act Humble Defector > p1
+settle
+count 1 Humble Defector 1
+until 2.Main1
+act Humble Defector > p2
+settle
+count 2 Humble Defector 1
+concede 2
+count 1 Humble Defector 1
+=== Korvold, Fae-Cursed King 2: the legend rule is no sacrifice
+players 2
+bf 0 Korvold, Fae-Cursed King; Isamaru, Hound of Konda; Plains
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda
+settle
+zone gy 0 Isamaru, Hound of Konda
+pt Korvold, Fae-Cursed King 4/4
+size hand 0 0
+=== Emrakul, the Promised End 18: the player loses in that turn, no extra turn
+players 3
+bf 0 Wastes*13
+hand 0 Emrakul, the Promised End
+do
+cast Emrakul, the Promised End
+target p1
+settle
+until 2.Main1
+concede 1
+until 3.Main1
+ask priority 2
+=== Captain Lannery Storm 3: Treasures spent on herself do nothing
+players 2
+bf 0 Mountain*3
+hand 0 Captain Lannery Storm; Strike It Rich*2
+do
+cast Strike It Rich
+settle
+cast Strike It Rich
+settle
+cast Captain Lannery Storm
+settle
+count 0 Treasure 0
+pt Captain Lannery Storm 2/2

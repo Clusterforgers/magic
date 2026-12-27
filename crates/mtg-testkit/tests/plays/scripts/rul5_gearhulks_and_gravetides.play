@@ -1,0 +1,735 @@
+=== Enchantress's Presence 1: before the spell, 2 countered or not
+players 2
+bf 0 Enchantress's Presence; Plains
+bf 1 Island*2
+hand 0 Deafening Silence
+hand 1 Counterspell
+do
+cast Deafening Silence
+stack 2
+pass
+cast Counterspell > stack:Deafening Silence
+settle
+count 0 Deafening Silence 0
+size hand 0 1
+=== Tezzeret, Cruel Captain 2: X is 0
+players 2
+bf 0 Tezzeret, Cruel Captain !l4
+lib 0 Forest; Walking Ballista; Sol Ring; Hill Giant
+do
+act Tezzeret, Cruel Captain##0
+settle
+cards lib:Walking Ballista
+settle
+zone hand 0 Walking Ballista
+=== Slip Out the Back 7: a choice made as it entered is remembered
+players 2
+bf 0 Island*4; Grizzly Bears
+hand 0 Adaptive Automaton; Slip Out the Back
+do
+cast Adaptive Automaton
+settle
+opt Bear
+cast Slip Out the Back > Adaptive Automaton
+settle
+pt Grizzly Bears 2/2
+until 3.Main1
+pt Grizzly Bears 3/3
+is Adaptive Automaton Bear
+=== Blackcleave Cliffs 2: with another land at the same time, which does not count
+players 2
+bf 0 Forest*2
+hand 0 Blackcleave Cliffs
+do
+land Blackcleave Cliffs
+untapped Blackcleave Cliffs
+=== Karlach, Fury of Avernus 1: no other main phase between
+players 2
+bf 0 Karlach, Fury of Avernus
+do
+until Att
+attack Karlach, Fury of Avernus>1
+settle
+untapped Karlach, Fury of Avernus
+until EndC
+until Begin
+until Att
+attack Karlach, Fury of Avernus>1
+until Main2
+life 1 10
+=== Oketra's Monument 1: cheaper for one color, a Warrior for any
+players 2
+bf 0 Oketra's Monument; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+taps 0 2
+settle
+count 0 Warrior 1
+=== Destiny Spinner 2: a target all the same, and the rest happens
+players 2
+bf 0 Destiny Spinner; Forest*2
+bf 1 Island*3
+hand 0 Grizzly Bears
+hand 1 Refute
+lib 1 Mountain*3
+do
+cast Grizzly Bears
+pass
+cast Refute > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 1 Refute; Mountain
+=== Destiny Spinner 4: the last X counts, 5 tapped stays tapped
+players 2
+bf 0 Destiny Spinner; Forest*9; Mountain !t; Plains
+hand 0 Deafening Silence
+do
+act Destiny Spinner > Mountain
+settle
+pt Mountain 1/1
+tapped Mountain
+cast Deafening Silence
+settle
+act Destiny Spinner > Mountain
+settle
+pt Mountain 2/2
+=== Destiny Spinner 6: no enchantment left as it resolves
+players 2
+bf 0 Destiny Spinner; Forest*4; Mountain*2
+hand 0 Shock*2
+do
+act Destiny Spinner > Mountain
+cast Shock > Destiny Spinner
+settle
+count 0 Destiny Spinner 1
+=== Destiny Spinner 6: shot in response, the land is 0/0
+players 2
+bf 0 Destiny Spinner; Forest*4; Mountain*2
+hand 0 Lightning Bolt
+do
+act Destiny Spinner > Mountain
+cast Lightning Bolt > Destiny Spinner
+settle
+count 0 Mountain 1
+=== Secret Rendezvous 1: a hexproof opponent, nobody draws
+players 2
+bf 0 Plains*3
+bf 1 Vedalken Orrery; Plains*4
+hand 0 Secret Rendezvous
+hand 1 Aegis of the Gods
+do
+cast Secret Rendezvous > p1
+pass
+cast Aegis of the Gods
+settle
+size hand 0 0
+size hand 1 0
+=== Ocelot Pride 1: the blessing stays, 7 the Cat as tenth permanent
+players 2
+bf 0 Ocelot Pride; Plains*8
+hand 0 Rest for the Weary
+do
+cast Rest for the Weary > p0
+settle
+until End
+settle
+count 0 Cat 2
+=== Ocelot Pride 2: spells and nine permanents are not ten
+players 2
+bf 0 Ocelot Pride; Plains*7
+hand 0 Rest for the Weary
+do
+cast Rest for the Weary > p0
+settle
+until End
+settle
+count 0 Cat 1
+=== Ocelot Pride 6: the life gained before it was there
+players 2
+bf 0 Plains*3
+hand 0 Rest for the Weary; Ocelot Pride
+do
+cast Rest for the Weary > p0
+settle
+cast Ocelot Pride
+settle
+until End
+settle
+count 0 Cat 1
+=== Ocelot Pride 10: a copy of a token that is a copy, 11 with its trigger of entering
+players 2
+bf 0 Ocelot Pride; Plains*4; Island*8; Elvish Visionary
+hand 0 Rest for the Weary; Three Steps Ahead
+do
+cast Rest for the Weary > p0
+settle
+cast Three Steps Ahead
+mode 1
+target Elvish Visionary
+settle
+size hand 0 1
+until End
+settle
+count 0 Elvish Visionary 3
+count 0 Cat 2
+size hand 0 2
+=== Ram Through 1: a target gone, no damage at all
+players 2
+bf 0 Colossal Dreadmaw; Forest*2
+bf 1 Memnite; Viscera Seer
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Memnite
+pass
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+life 1 20
+=== Ram Through 2: marked damage counts, 4 both at once
+players 2
+bf 0 Colossal Dreadmaw; Forest*2; Mountain
+bf 1 Hill Giant
+hand 0 Ram Through; Shock
+do
+cast Shock > Hill Giant
+settle
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+settle
+life 1 15
+count 1 Hill Giant 0
+=== Ram Through 3: with deathtouch 1 is enough
+players 2
+bf 0 Colossal Dreadmaw; Forest*2; Basilisk Collar !a0.0
+bf 1 Craw Wurm
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Craw Wurm
+settle
+life 1 15
+count 1 Craw Wurm 0
+life 0 26
+=== Stoneforge Mystic 1: any Equipment, not attached
+players 2
+bf 0 Stoneforge Mystic; Plains*2
+hand 0 Bonesplitter
+do
+act Stoneforge Mystic
+settle
+y
+settle
+count 0 Bonesplitter 1
+pt Stoneforge Mystic 1/2
+=== Setessan Champion 3: an Aura without its target
+players 2
+bf 0 Setessan Champion; Memnite; Viscera Seer; Forest
+hand 0 Rancor
+do
+cast Rancor > Memnite
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+on Setessan Champion +1/+1 0
+size hand 0 0
+=== Muldrotha, the Gravetide 1: an artifact creature as either, one of each type
+players 2
+bf 0 Muldrotha, the Gravetide
+gy 0 Memnite; Ornithopter; Bone Saw; Phyrexian Walker
+do
+cast gy:Memnite
+settle
+cast gy:Ornithopter
+settle
+cannot cast gy:Phyrexian Walker
+=== Muldrotha, the Gravetide 5: the cost is paid, 7 the usual time
+players 2
+at 1 0 Upkeep
+bf 0 Muldrotha, the Gravetide; Forest*2
+gy 0 Grizzly Bears; Forest*2
+do
+cannot cast gy:Grizzly Bears
+cannot land gy:Forest
+until Main1
+cast gy:Grizzly Bears
+taps 0 2
+settle
+land gy:Forest
+cannot land gy:Forest
+=== Muldrotha, the Gravetide 6: gone before the spell resolves
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*2; Island*4
+gy 0 Grizzly Bears
+hand 0 Boomerang
+do
+cast gy:Grizzly Bears
+cast Boomerang > Muldrotha, the Gravetide
+settle
+count 0 Grizzly Bears 1
+=== Muldrotha, the Gravetide 2: a new one gives anew
+players 2
+bf 0 Muldrotha, the Gravetide; Plains
+gy 0 Forest*3
+hand 0 Cloudshift; Exploration
+do
+land gy:Forest
+cast Exploration
+settle
+cannot land gy:Forest
+=== Marvin, Murderous Mimic 1: activated abilities alone
+players 2
+bf 0 Marvin, Murderous Mimic; Prodigal Pyromancer; Serra Angel
+do
+isnt Marvin, Murderous Mimic Flying
+act Marvin, Murderous Mimic > p1
+settle
+life 1 19
+tapped Marvin, Murderous Mimic
+=== Marvin, Murderous Mimic 2: the name means Marvin
+players 2
+bf 0 Marvin, Murderous Mimic; Shivan Dragon; Mountain*2
+do
+act Marvin, Murderous Mimic
+settle
+pt Marvin, Murderous Mimic 3/2
+pt Shivan Dragon 5/5
+=== Marvin, Murderous Mimic 3: the other gone in response
+players 2
+bf 0 Marvin, Murderous Mimic; Prodigal Pyromancer; Viscera Seer
+do
+act Marvin, Murderous Mimic > p1
+act Viscera Seer
+cards Prodigal Pyromancer
+settle
+scry
+settle
+life 1 19
+=== The Reality Chip 1: a land at its time, once
+players 2
+at 1 0 Upkeep
+bf 0 The Reality Chip !a0.1; Memnite
+lib 0 Forest*5
+do
+cannot land lib:Forest
+until Main1
+land lib:Forest
+settle
+cannot land lib:Forest
+=== The Reality Chip 1: costs are paid
+players 2
+bf 0 The Reality Chip !a0.1; Memnite; Forest*2
+lib 0 Grizzly Bears; Forest*5
+do
+cast lib:Grizzly Bears
+taps 0 2
+=== The Reality Chip 9: what was attached to it falls off
+players 2
+bf 0 The Reality Chip; Memnite; Island*3; Bonesplitter !a0.0; Pacifism !a0.0
+do
+act The Reality Chip > Memnite
+settle
+attached The Reality Chip to Memnite
+zone gy 0 Pacifism
+count 0 Bonesplitter 1
+pt Memnite 1/1
+=== Prismari Command 2: one target left
+players 2
+bf 0 Island*3; Mountain
+bf 1 Memnite; Viscera Seer
+hand 0 Prismari Command
+do
+cast Prismari Command
+mode 0,2
+target Memnite
+target p0
+pass
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+count 0 Treasure 1
+=== City of Traitors 1: put there is not played, 2 itself neither
+players 2
+bf 0 Forest*2; Mountain
+hand 0 City of Traitors; Rampant Growth
+do
+land City of Traitors
+settle
+count 0 City of Traitors 1
+cast Rampant Growth
+settle
+cards lib:Forest
+settle
+count 0 City of Traitors 1
+until 3.Main1
+land hand:Forest
+settle
+count 0 City of Traitors 0
+=== Teferi, Time Raveler 1: the ban beats the leave
+players 2
+bf 0 Teferi, Time Raveler !l4; Forest*3
+bf 1 Teferi, Time Raveler !l4; Forest*3
+hand 0 Lay of the Land; Opt
+do
+act Teferi, Time Raveler@0##0
+settle
+until 2.Main1
+pass
+cannot cast Lay of the Land
+=== Teferi, Time Raveler 2: without a target a card
+players 2
+bf 0 Teferi, Time Raveler !l4
+bf 1 Memnite
+do
+act Teferi, Time Raveler##1
+target -
+settle
+size hand 0 1
+=== Teferi, Time Raveler 2: a target gone, no card
+players 2
+bf 0 Teferi, Time Raveler !l4
+bf 1 Memnite; Viscera Seer
+do
+act Teferi, Time Raveler##1
+target Memnite
+pass
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size hand 0 0
+=== Gisela, Blade of Goldnight 1: also from the opponent's own source
+players 2
+bf 0 Gisela, Blade of Goldnight
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p1
+settle
+life 1 16
+=== Gisela, Blade of Goldnight 1: to her side half, rounded up prevented
+players 2
+bf 0 Gisela, Blade of Goldnight
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+settle
+life 0 19
+=== Gisela, Blade of Goldnight 3: divided first, doubled then
+players 2
+bf 0 Gisela, Blade of Goldnight; Colossal Dreadmaw
+bf 1 Grizzly Bears
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+settle
+life 1 12
+=== Drakuseth, Maw of Flames 1: its planeswalker gone, no damage to the player
+players 2
+bf 0 Drakuseth, Maw of Flames
+bf 1 Karn, Scion of Urza !l4
+do
+until Att
+attack Drakuseth, Maw of Flames>Karn, Scion of Urza
+target Karn, Scion of Urza
+target -
+settle
+count 1 Karn, Scion of Urza 0
+until Main2
+life 1 20
+=== Drakuseth, Maw of Flames 2: three targets apart
+players 2
+bf 0 Drakuseth, Maw of Flames
+bf 1 Memnite
+do
+until Att
+attack Drakuseth, Maw of Flames>1
+target p1
+refuse target p1
+target Memnite
+settle
+life 1 16
+=== Crackle with Power 1: X of 2 is 8 mana, two targets of 10
+players 2
+bf 0 Mountain*8
+bf 1 Craw Wurm !p3
+hand 0 Crackle with Power
+do
+cast Crackle with Power
+num 2
+target p1; Craw Wurm
+taps 0 8
+settle
+life 1 10
+count 1 Craw Wurm 0
+=== Anim Pakal, Thousandth Moon 1: it need not attack itself, 3 the Gnomes were not declared
+players 2
+bf 0 Anim Pakal, Thousandth Moon; Memnite; Hellrider
+do
+until Att
+attack Memnite>1
+order
+settle
+life 1 19
+count 0 Gnome 1
+until Main2
+life 1 17
+=== Anim Pakal, Thousandth Moon 2: whom the Gnome attacks
+players 3
+bf 0 Anim Pakal, Thousandth Moon; Memnite
+do
+until Att
+attack Memnite>1
+settle
+opt 1
+until Main2
+life 1 19
+life 2 19
+=== Anim Pakal, Thousandth Moon 4: gone, the counters it had
+players 2
+bf 0 Anim Pakal, Thousandth Moon !p2; Memnite; Viscera Seer
+do
+until Att
+attack Memnite>1
+act Viscera Seer
+cards Anim Pakal, Thousandth Moon
+settle
+scry
+settle
+count 0 Gnome 2
+=== Haven of the Spirit Dragon 1: kicker of a Dragon creature too
+players 2
+bf 0 Haven of the Spirit Dragon*2
+hand 0 Shock
+do
+cannot cast Shock
+=== Plumb the Forbidden 1: a trigger for each copy, 2 none of the one sacrificed
+players 2
+bf 0 Archmage Emeritus; Memnite*2; Swamp*2
+hand 0 Plumb the Forbidden
+do
+cast Plumb the Forbidden
+num 2
+cards Memnite
+cards Memnite
+order
+settle
+size hand 0 6
+life 0 17
+=== Firebrand Archer 1: before the spell, countered or not
+players 2
+bf 0 Firebrand Archer; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 19
+=== Firebrand Archer 2: 2 to the team
+teams two_headed_giant
+players 4
+bf 0 Firebrand Archer; Mountain
+bf 2 Memnite
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+life 2 28
+=== Nezahal, Primal Tide 1: back before the cleanup, no maximum
+players 2
+bf 0 Nezahal, Primal Tide
+hand 0 Forest*11
+do
+act Nezahal, Primal Tide
+cards Forest; Forest; Forest
+settle
+count 0 Nezahal, Primal Tide 0
+until 2.Main1
+size hand 0 8
+tapped Nezahal, Primal Tide
+=== Nezahal, Primal Tide 2: before the spell, 3 with time to use the card
+players 2
+bf 0 Nezahal, Primal Tide; Island*2
+bf 1 Mountain
+lib 0 Counterspell; Forest*3
+hand 1 Shock
+do
+pass
+cast Shock > p0
+resolve
+size hand 0 1
+stack 1
+cast Counterspell > stack:Shock
+settle
+life 0 20
+=== Nezahal, Primal Tide 4: a new object
+players 2
+bf 0 Nezahal, Primal Tide !p2; Bonesplitter !a0.0
+hand 0 Forest*3
+do
+act Nezahal, Primal Tide
+settle
+until 2.Main1
+pt Nezahal, Primal Tide 7/7
+=== Luminous Broodmoth 2: a token triggers it and stays away
+players 2
+bf 0 Luminous Broodmoth; Plains*2; Viscera Seer
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Viscera Seer
+cards Soldier
+stack 2
+settle
+scry
+settle
+count 0 Soldier 1
+=== Luminous Broodmoth 4: dead together
+players 2
+bf 0 Luminous Broodmoth; Grizzly Bears; Serra Angel; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Grizzly Bears 1
+on Grizzly Bears flying 1
+count 0 Luminous Broodmoth 0
+count 0 Serra Angel 0
+=== Mirrormade 1: without counters and still a creature no matter what
+players 2
+bf 0 Island*3
+bf 1 Thassa, God of the Sea; Sol Ring !c2 !t
+hand 0 Mirrormade
+do
+cast Mirrormade
+settle
+cards Sol Ring
+settle
+untapped Sol Ring@0
+on Sol Ring@0 charge 0
+=== Mirrormade 2: X is 0
+players 2
+bf 0 Island*3; Glorious Anthem
+bf 1 Walking Ballista !p3
+hand 0 Mirrormade
+do
+cast Mirrormade
+settle
+cards Walking Ballista
+settle
+pt Walking Ballista@0 1/1
+=== Mirrormade 5: its trigger of entering
+players 2
+bf 0 Island*3
+bf 1 Omen of the Sea
+hand 0 Mirrormade
+do
+cast Mirrormade
+settle
+cards Omen of the Sea
+settle
+scry
+settle
+size hand 0 1
+=== Mirrormade 7: an Aura onto a hexproof creature, protection stops it
+players 2
+bf 0 Island*3; Memnite
+bf 1 Rancor !a0.3; Slippery Bogle; Sylvan Safekeeper
+hand 0 Mirrormade
+do
+cast Mirrormade
+settle
+cards Rancor
+settle
+cards Slippery Bogle
+settle
+pt Slippery Bogle 3/1
+=== Nightscape Familiar 2: regenerated from what destroys and from lethal damage, 4 in advance
+players 2
+bf 0 Nightscape Familiar; Swamp*2
+bf 1 Mountain
+hand 1 Shock
+do
+act Nightscape Familiar
+settle
+pass
+cast Shock > Nightscape Familiar
+settle
+count 0 Nightscape Familiar 1
+tapped Nightscape Familiar
+=== Nightscape Familiar 9: two of them
+players 2
+bf 0 Nightscape Familiar*2; Mountain*4
+hand 0 Hill Giant
+do
+cast Hill Giant
+taps 0 2
+=== Aerith Gainsborough 6: one source, two recipients, one gain
+players 2
+bf 0 Aerith Gainsborough; Prodigal Pyromancer; Orcish Artillery; Basilisk Collar !a0.2
+do
+act Orcish Artillery > p1
+settle
+life 0 22
+life 1 18
+on Aerith Gainsborough +1/+1 1
+=== Drakuseth, Maw of Flames 2: three at one time
+players 2
+bf 0 Drakuseth, Maw of Flames; Basilisk Collar !a0.0; Aerith Gainsborough
+bf 1 Memnite; Craw Wurm
+do
+until Att
+attack Drakuseth, Maw of Flames>1
+target p1
+target Memnite; Craw Wurm
+settle
+life 0 30
+on Aerith Gainsborough +1/+1 1
+=== Luminous Broodmoth 3: without flying it comes back itself
+players 2
+bf 0 Luminous Broodmoth; Viscera Seer; Forest
+hand 0 Canopy Claws
+do
+cast Canopy Claws > Luminous Broodmoth
+settle
+act Viscera Seer
+cards Luminous Broodmoth
+settle
+scry
+settle
+count 0 Luminous Broodmoth 1
+on Luminous Broodmoth flying 1
+=== Nightscape Familiar 7: sacrificed for the cost, the reduction still applies
+players 2
+bf 0 Nightscape Familiar; Mountain
+hand 0 Fling
+do
+cast Fling
+target p1
+settle
+zone gy 0 Nightscape Familiar; Fling
+life 1 19
+=== Nightscape Familiar 9: two add up
+players 2
+bf 0 Nightscape Familiar*2; Island
+hand 0 Divination
+do
+cast Divination
+settle
+size hand 0 2

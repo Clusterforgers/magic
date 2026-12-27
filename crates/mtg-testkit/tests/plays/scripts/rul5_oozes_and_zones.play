@@ -1,0 +1,513 @@
+=== Eldrazi Conscription 4: two instances trigger apart
+players 2
+bf 0 Ulamog's Crusher; Eldrazi Conscription !a0.0
+bf 1 Forest*6
+do
+until Att
+attack Ulamog's Crusher>1
+stack 2
+settle
+cards Forest; Forest
+settle
+cards Forest; Forest
+settle
+count 1 Forest 2
+=== Case of the Locked Hothouse 5: unsolved, the library is not open
+players 2
+bf 0 Case of the Locked Hothouse; Forest*7
+lib 0 Grizzly Bears; Forest*5
+do
+cannot cast lib:Grizzly Bears
+until End
+settle
+until 3.Main1
+size hand 0 1
+=== Ugin, Eye of the Storms 1: not the counter of another time
+players 2
+bf 0 Ugin, Eye of the Storms !l5
+bf 1 Grizzly Bears
+hand 0 Memnite
+do
+cast Memnite
+target Grizzly Bears
+stack 2
+settle
+count 1 Grizzly Bears 0
+zone exile Grizzly Bears
+=== Scavenging Ooze 1: the same card twice, one counter
+players 2
+bf 0 Scavenging Ooze; Forest*2
+gy 1 Memnite
+do
+act Scavenging Ooze > gy:Memnite
+act Scavenging Ooze > gy:Memnite
+settle
+on Scavenging Ooze +1/+1 1
+life 0 21
+=== The Gaffer 2: gained before it was there, and more lost
+players 2
+bf 0 Plains*4; Swamp
+hand 0 Healing Salve; The Gaffer; Bump in the Night
+bf 1 Mountain*2
+hand 1 Lightning Bolt*2
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast The Gaffer
+settle
+pass
+cast Lightning Bolt > p0
+settle
+pass
+cast Lightning Bolt > p0
+settle
+until End
+settle
+size hand 0 2
+=== The Gaffer 3: two are too few
+players 2
+bf 0 The Gaffer; Soul Warden; Forest
+hand 0 Memnite*2
+do
+cast Memnite
+settle
+cast Memnite
+settle
+life 0 22
+until End
+stack 0
+=== Smuggler's Surprise 11: creatures from the hand, then the protection; triggers wait
+players 2
+bf 0 Forest*7; Soul Warden
+hand 0 Smuggler's Surprise; Craw Wurm; Colossal Dreadmaw
+do
+cast Smuggler's Surprise
+mode 1,2
+settle
+cards Craw Wurm; Colossal Dreadmaw
+settle
+life 0 22
+is Craw Wurm Indestructible
+is Colossal Dreadmaw Hexproof
+=== Felidar Sovereign 1: 39 as the upkeep begins, no trigger
+players 2
+at 1 0 Untap
+life 0 39
+bf 0 Felidar Sovereign
+do
+until Upkeep
+stack 0
+=== Felidar Sovereign 1: 40, but fewer as it resolves
+players 2
+at 1 0 Untap
+life 0 40
+bf 0 Felidar Sovereign
+bf 1 Prodigal Sorcerer
+do
+until Upkeep
+stack 1
+act Prodigal Sorcerer > p0
+settle
+life 0 39
+alive 1
+=== Felidar Sovereign 2: the team's life counts
+teams two_headed_giant
+players 4
+at 1 0 Untap
+life 0 40
+bf 0 Felidar Sovereign
+do
+until Upkeep
+stack 1
+=== Uro, Titan of Nature's Wrath 6: escaped it stays, and goes to the graveyard later
+players 2
+bf 0 Forest*2; Island*2; Swamp*3
+gy 0 Uro, Titan of Nature's Wrath; Memnite*5
+hand 0 Murder
+do
+cast gy:Uro, Titan of Nature's Wrath
+settle
+n
+settle
+count 0 Uro, Titan of Nature's Wrath 1
+life 0 23
+cast Murder > Uro, Titan of Nature's Wrath
+settle
+zone gy 0 Uro, Titan of Nature's Wrath; Murder
+=== Horizon Explorer 1: a land's own tapped entry is ordered by its controller
+players 2
+bf 0 Horizon Explorer
+hand 0 Azorius Guildgate
+do
+land Azorius Guildgate
+settle
+untapped Azorius Guildgate
+=== Horizon Explorer 1: put onto the battlefield tapped it enters untapped
+players 2
+bf 0 Horizon Explorer; Forest*2
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards lib:Forest
+settle
+untapped Forest~3
+=== Horizon Explorer 2: a trigger for each player attacked
+players 3
+bf 0 Horizon Explorer; Memnite; Ornithopter
+do
+until Att
+attack Memnite>1; Ornithopter>2; Horizon Explorer>1
+settle
+count 0 Lander 2
+=== Consuming Aberration 3: without a land the whole library goes
+players 3
+bf 0 Consuming Aberration
+gy 1 Shock
+lib 1 Memnite*4
+lib 2 Memnite; Forest; Memnite
+hand 0 Ornithopter
+do
+cast Ornithopter
+settle
+size lib 1 0
+size gy 1 5
+size gy 2 2
+pt Consuming Aberration 7/7
+=== Morophon, the Boundless 2: up to one of each color
+players 2
+bf 0 Wastes*7; Plains*2
+hand 0 Morophon, the Boundless; White Knight
+do
+cast Morophon, the Boundless
+settle
+opt Human
+settle
+cast White Knight
+settle
+taps 0 8
+=== March of Swirling Mist 9: never less than the blue
+players 2
+bf 0 Island*3
+bf 1 Memnite
+hand 0 March of Swirling Mist; Divination*2
+do
+cast March of Swirling Mist
+num 2
+cards Divination
+num 1
+target Memnite
+settle
+taps 0 1
+size hand 0 0
+=== Alesha, Who Laughs at Fate 1: X is 0, 2 her power fell, nothing happens
+players 2
+bf 0 Alesha, Who Laughs at Fate
+gy 0 Walking Ballista; Craw Wurm; Grizzly Bears
+do
+until Att
+attack Alesha, Who Laughs at Fate>1
+settle
+on Alesha, Who Laughs at Fate +1/+1 1
+until End
+refuse target gy:Craw Wurm
+target gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Alesha, Who Laughs at Fate 2: her power fell
+players 2
+bf 0 Alesha, Who Laughs at Fate
+bf 1 Mountain; Swamp
+gy 0 Grizzly Bears; Centaur Courser
+hand 1 Disfigure
+do
+until Att
+attack Alesha, Who Laughs at Fate>1
+settle
+until End
+target gy:Centaur Courser
+pass
+cast Disfigure > Alesha, Who Laughs at Fate
+settle
+count 0 Centaur Courser 0
+=== Masterwork of Ingenuity 1: it enters unattached
+players 2
+bf 0 Memnite; Bonesplitter !a0.0; Forest
+hand 0 Masterwork of Ingenuity
+do
+cast Masterwork of Ingenuity
+settle
+cards Bonesplitter
+settle
+count 0 Bonesplitter 2
+pt Memnite 3/1
+=== Kazuul's Fury 3: the creature is gone before anybody responds
+players 2
+bf 0 Mountain*3; Craw Wurm
+hand 0 Kazuul's Fury // Kazuul's Cliffs
+do
+cast Kazuul's Fury
+target p1
+count 0 Craw Wurm 0
+stack 1
+settle
+life 1 14
+=== Kazuul's Fury 5: as a land it is played as one
+players 2
+bf 0 Mountain*3
+hand 0 Kazuul's Fury // Kazuul's Cliffs; Forest
+do
+land Kazuul's Cliffs
+settle
+tapped Kazuul's Cliffs
+cannot land Forest
+=== Marionette Master 1: the power it has as it resolves
+players 2
+bf 0 Marionette Master; Krark-Clan Ironworks; Forest; Memnite
+hand 0 Giant Growth
+do
+act Krark-Clan Ironworks
+cards Memnite
+target p1
+stack 1
+cast Giant Growth > Marionette Master
+settle
+life 1 16
+=== Marionette Master 7: gone before it is made, only Servos
+players 2
+bf 0 Swamp*6
+bf 1 Mountain
+hand 0 Marionette Master
+hand 1 Lightning Bolt
+do
+cast Marionette Master
+resolve
+pass
+cast Lightning Bolt > Marionette Master
+settle
+count 0 Servo 3
+count 0 Marionette Master 0
+=== Marionette Master 4: a token sacrificed counts, 1 with the power as it resolves
+players 2
+bf 0 Marionette Master; Viscera Seer; Forest; Swamp*6; Solemn Simulacrum
+hand 0 Giant Growth
+do
+act Viscera Seer
+cards Solemn Simulacrum
+order
+target p1
+cast Giant Growth > Marionette Master
+settle
+n
+settle
+scry
+settle
+life 1 16
+=== Marionette Master 6: it enters without counters, 7 gone by then, three Servos all the same
+players 2
+bf 0 Swamp*6; Viscera Seer
+hand 0 Marionette Master
+do
+cast Marionette Master
+resolve
+pt Marionette Master 1/3
+act Viscera Seer
+cards Marionette Master
+settle
+scry
+settle
+count 0 Servo 3
+=== Wild-Magic Sorcerer 1: the first from exile, though not the first spell, 7 the cards must be exiled
+players 2
+bf 0 Wild-Magic Sorcerer; Mountain*6
+lib 0 Raging Goblin; Forest; Forest; Memnite; Forest*3
+hand 0 Memnite; Reckless Impulse
+do
+cast Memnite
+settle
+cast Reckless Impulse
+settle
+cast exile:Raging Goblin
+stack 2
+resolve
+ask yes-no 0
+n
+settle
+size lib 0 5
+count 0 Memnite 1
+=== End-Raze Forerunners 1: not for later ones
+players 2
+bf 0 Forest*8; Memnite; Plains*2
+hand 0 End-Raze Forerunners; Raise the Alarm
+do
+cast End-Raze Forerunners
+settle
+pt Memnite 3/3
+cast Raise the Alarm
+settle
+pt Soldier 1/1
+isnt Soldier Trample
+=== Battle Hymn 1: counted as it resolves
+players 2
+bf 0 Mountain*2; Memnite; Ornithopter; Viscera Seer
+hand 0 Battle Hymn
+do
+cast Battle Hymn
+stack 1
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+pool 0 RR
+=== Illusionist's Bracers 1: a mana ability is not copied
+players 2
+bf 0 Llanowar Elves; Illusionist's Bracers !a0.0
+do
+mana Llanowar Elves for G
+stack 0
+pool 0 G
+=== Illusionist's Bracers 5: the creature sacrificed for the cost, no copy
+players 2
+bf 0 Mogg Fanatic; Illusionist's Bracers !a0.0
+do
+act Mogg Fanatic > p1
+stack 1
+settle
+life 1 19
+=== Illusionist's Bracers 6: on another's creature the copy is one's own
+players 2
+bf 0 Illusionist's Bracers !a1.0; Memnite
+bf 1 Prodigal Sorcerer
+do
+pass
+act Prodigal Sorcerer > p0
+resolve
+ask choose-targets 0
+y
+target p1
+settle
+life 1 19
+life 0 19
+=== Twinning Staff 1: the copies keep X, 4 a second Staff, one more
+players 2
+bf 0 Twinning Staff*2; Mountain*7
+hand 0 Blaze; Reverberate
+do
+cast Blaze
+num 2
+target p1
+cast Reverberate > stack:Blaze
+settle
+n
+settle
+n
+settle
+n
+settle
+life 1 12
+=== Twinning Staff 6: its own ability on a spell without targets, two copies
+players 2
+bf 0 Twinning Staff; Island*10
+hand 0 Divination
+do
+cast Divination
+act Twinning Staff > stack:Divination
+settle
+size hand 0 6
+=== Unleash Fury 1: the power as it applies, later changes are not doubled
+players 2
+bf 0 Mountain*2; Forest; Grizzly Bears
+hand 0 Unleash Fury; Giant Growth
+do
+cast Unleash Fury > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 7/5
+=== Unleash Fury 1: a negative power is doubled downwards
+players 2
+bf 0 Mountain*2; Swamp*2; Ornithopter
+hand 0 Unleash Fury; Wither and Bloom; Weakness
+do
+cast Weakness > Ornithopter
+settle
+pt Ornithopter -2/1
+cast Unleash Fury > Ornithopter
+settle
+pt Ornithopter -4/1
+=== Starfield Vocalist 2: two of them, three triggers
+players 2
+bf 0 Starfield Vocalist*2; Soul Warden
+hand 0 Memnite
+do
+cast Memnite
+resolve
+stack 3
+settle
+life 0 23
+=== Starfield Vocalist 5: counters it enters with are no trigger, 6 its own entering counts
+players 2
+bf 0 Island*4; Soul Warden
+hand 0 Starfield Vocalist
+do
+cast Starfield Vocalist
+opt 0
+settle
+life 0 22
+=== Run Away Together 1: one gone, the other returns
+players 2
+bf 0 Island*2; Grizzly Bears; Viscera Seer
+bf 1 Hill Giant
+hand 0 Run Away Together
+do
+cast Run Away Together
+target Grizzly Bears; Hill Giant
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+zone hand 1 Hill Giant
+=== Run Away Together 2: both with one player by then
+players 2
+bf 0 Island*2; Grizzly Bears; Forest
+bf 1 Hill Giant
+hand 0 Run Away Together
+do
+cast Run Away Together
+refuse target Grizzly Bears; Grizzly Bears
+target Grizzly Bears; Hill Giant
+settle
+size hand 0 1
+=== Eldrazi Temple 1: not for an Eldrazi card in the hand
+players 2
+bf 0 Eldrazi Temple; Island
+hand 0 Drownyard Lurker
+do
+cannot act hand:Drownyard Lurker
+=== Eldrazi Temple 1: a colorless Eldrazi spell though
+players 2
+bf 0 Eldrazi Temple; Island*5
+hand 0 Drownyard Lurker
+do
+can cast Drownyard Lurker
+can act hand:Drownyard Lurker
+=== Blast Zone 2: a token has 0, 3 X in a cost is 0
+players 2
+bf 0 Blast Zone !kCharge=0; Forest*3
+bf 1 Walking Ballista !p2; Memnite; Grizzly Bears; Plains*2
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+act Blast Zone##1
+settle
+count 1 Walking Ballista 0
+count 1 Memnite 0
+count 1 Soldier 0
+count 1 Grizzly Bears 1

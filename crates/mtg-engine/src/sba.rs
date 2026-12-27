@@ -231,6 +231,8 @@ pub(crate) fn check(state: &GameState) -> Vec<Event> {
             .collect()
     };
     let died = leaving(&events);
+    events.extend(crate::rul5_world::state_based(state, &died));
+    let died = leaving(&events);
     events.extend(crate::saga::sacrifices(state, &died));
     let died = leaving(&events);
     events.extend(crate::same_name::sacrifices(state, &died));

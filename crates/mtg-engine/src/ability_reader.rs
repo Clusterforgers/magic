@@ -299,6 +299,18 @@ pub(crate) fn working_here(
     })
 }
 
+/// The abilities of [`working_here`] the card still has: an effect that reaches the zone it is in may have taken them
+/// ("Cards in graveyards lose all abilities").
+pub(crate) fn rul5_kept_here<'a>(
+    state: &'a GameState,
+    object: &'a GameObject,
+) -> impl Iterator<Item = (AbilityRef, &'a Arc<Ability>)> {
+    let held = state.layers().get(object.id());
+    working_here(object).filter(move |(address, _)| {
+        held.is_none_or(|held| held.abilities.iter().any(|kept| kept.address == *address))
+    })
+}
+
 /// Whether a card with this definition prints a static ability or a keyword that adds one (`GameState::statics_possible`).
 pub(crate) fn definition_has_static(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| match &**rules {

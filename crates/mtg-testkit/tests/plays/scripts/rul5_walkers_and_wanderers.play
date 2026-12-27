@@ -1,0 +1,723 @@
+=== Hangarback Walker 2: the counters it had before the -1/-1 ones
+players 2
+bf 0 Hangarback Walker !p1; Swamp*2
+hand 0 Grim Affliction
+bf 1 Swamp*3
+hand 1 Grim Affliction
+at 2 1 Main1
+do
+cast Grim Affliction > Hangarback Walker
+settle
+cards -
+settle
+count 0 Thopter 1
+=== Thalia, Heretic Cathar 1: tapped though its condition is met
+players 2
+at 2 1 Main1
+bf 0 Thalia, Heretic Cathar
+bf 1 Plains
+hand 1 Monumental Henge
+do
+land Monumental Henge
+settle
+tapped Monumental Henge
+=== Thalia, Heretic Cathar 2: entering together she changes nothing
+players 2
+bf 0 Swamp; Plains*6
+gy 0 Thalia, Heretic Cathar
+gy 1 Memnite
+hand 0 Living Death
+bf 0 Swamp*5
+do
+cast Living Death
+settle
+untapped Memnite
+count 0 Thalia, Heretic Cathar 1
+=== Terastodon 1: an indestructible one gives nothing, 2 of several players
+players 3
+bf 0 Forest*8
+bf 1 Darksteel Citadel; Island
+bf 2 Mountain
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+target Darksteel Citadel; Island; Mountain
+settle
+y
+settle
+count 1 Elephant 1
+count 2 Elephant 1
+count 1 Darksteel Citadel 1
+=== Terastodon 1: exiled instead, no Elephant
+players 2
+bf 0 Forest*8; Rest in Peace
+bf 1 Island
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+target Island
+settle
+y
+settle
+count 1 Island 0
+count 1 Elephant 0
+=== Caduceus, Staff of Hermes 1: the damage is not prevented, but it is indestructible in time
+players 2
+at 2 0 Main1
+life 0 28
+bf 0 Grizzly Bears; Caduceus, Staff of Hermes !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Main2
+life 0 30
+count 0 Grizzly Bears 1
+pt Grizzly Bears 7/7
+damaged Grizzly Bears 3
+=== Koma, Cosmos Serpent 2: not itself, 3 a tapped target, 5 its mana ability too
+players 2
+bf 0 Koma, Cosmos Serpent
+bf 1 Sol Ring !t; Llanowar Elves
+do
+cannot act Koma, Cosmos Serpent
+until 2.Upkeep
+settle
+pass
+act Koma, Cosmos Serpent
+mode 0
+target Llanowar Elves
+settle
+until 2.Main1
+tapped Llanowar Elves
+cannot mana Llanowar Elves for G
+=== Miirym, Sentinel Wyrm 1: no counters and no bonus copied
+players 2
+bf 0 Miirym, Sentinel Wyrm; Forest*8; Mountain*2; Master Biomancer
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+settle
+pt Shivan Dragon 7/7
+pt Shivan Dragon~2 7/7
+count 0 Shivan Dragon 2
+=== Odric, Lunarch Marshal 1: hexproof from a color is shared as such, 3 not later ones
+players 2
+bf 0 Odric, Lunarch Marshal; Serra Angel; Grizzly Bears; Knight of Grace; Plains*5
+hand 0 Raise the Alarm
+do
+until Begin
+settle
+is Grizzly Bears Flying
+is Grizzly Bears Vigilance
+isnt Grizzly Bears Hexproof
+cast Raise the Alarm
+settle
+isnt Soldier Flying
+=== Odric, Lunarch Marshal 2: on another's combat too
+players 2
+at 2 1 Main1
+bf 0 Odric, Lunarch Marshal; Serra Angel; Grizzly Bears
+do
+until 2.Begin
+settle
+is Grizzly Bears Flying
+=== Odric, Lunarch Marshal 3: the giver gone, the abilities stay
+players 2
+bf 0 Odric, Lunarch Marshal; Serra Angel; Grizzly Bears; Swamp*3
+hand 0 Murder
+do
+until Begin
+settle
+cast Murder > Serra Angel
+settle
+is Grizzly Bears Flying
+=== Apex Altisaur 2: one fight after another
+players 2
+bf 0 Forest*9
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Apex Altisaur
+do
+cast Apex Altisaur
+settle
+target Grizzly Bears
+settle
+target Hill Giant
+settle
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+damaged Apex Altisaur 5
+=== Apex Altisaur 1: gone by then, no damage to the target
+players 2
+bf 0 Forest*9; Viscera Seer
+bf 1 Craw Wurm
+hand 0 Apex Altisaur
+do
+cast Apex Altisaur
+settle
+target Craw Wurm
+act Viscera Seer
+cards Apex Altisaur
+settle
+scry
+settle
+damaged Craw Wurm 0
+=== Treasure Nabber 3: it stays tapped, 4 kept until the end of the next turn of one's own
+players 2
+bf 0 Treasure Nabber
+bf 1 Sol Ring
+do
+pass
+mana Sol Ring for C
+settle
+count 0 Sol Ring 1
+tapped Sol Ring
+until 3.Main1
+count 0 Sol Ring 1
+until 4.Main1
+count 0 Sol Ring 0
+count 1 Sol Ring 1
+=== Treasure Nabber 1: improvise is no tapping for mana
+players 2
+at 2 1 Main1
+bf 0 Treasure Nabber
+bf 1 Island*2; Bonesplitter*2; Darksteel Relic
+hand 1 Reverse Engineer
+do
+cast Reverse Engineer
+settle
+size hand 1 3
+count 1 Bonesplitter 2
+count 1 Darksteel Relic 1
+taps 1 2
+=== Final Fortune 1: two, the later turn first, and it ends in the first loss
+players 3
+bf 0 Mountain*4
+hand 0 Final Fortune*2
+do
+cast Final Fortune
+settle
+cast Final Fortune
+settle
+until 2.Upkeep
+order
+until 2.Main1
+alive 0
+until 2.End
+settle
+left 0
+alive 2
+=== Time Wipe 1: chosen as it resolves, 2 without creatures only the rest
+players 2
+bf 0 Plains*4; Island*2
+bf 1 Memnite
+hand 0 Time Wipe
+do
+cast Time Wipe
+settle
+count 1 Memnite 0
+size hand 0 0
+=== Time Wipe 1: the one returned is not destroyed
+players 2
+bf 0 Plains*4; Island*2; Memnite; Grizzly Bears
+hand 0 Time Wipe
+do
+cast Time Wipe
+stack 1
+resolve
+cards Grizzly Bears
+settle
+zone hand 0 Grizzly Bears
+zone gy 0 Memnite; Time Wipe
+=== Twitching Doll 1: a mana ability with a counter
+players 2
+bf 0 Twitching Doll
+do
+mana Twitching Doll for G
+stack 0
+on Twitching Doll nest 1
+pool 0 G
+=== Coastal Piracy 1: a card each creature
+players 2
+bf 0 Coastal Piracy; Craw Wurm; Memnite
+do
+until Att
+attack Craw Wurm>1; Memnite>1
+until Dmg
+settle
+y
+settle
+y
+settle
+size hand 0 2
+=== Artist's Talent 6: the source of the damage deals the 2 more, 10 the first ability stays
+players 2
+bf 0 Artist's Talent; Mountain*7
+hand 0 Shock; Forest
+do
+act Artist's Talent
+settle
+act Artist's Talent
+settle
+cast Shock > p1
+resolve
+y
+settle
+life 1 16
+size hand 0 1
+=== Mazirek, Kraul Death Priest 1: the legend rule sacrifices nothing
+players 2
+bf 0 Mazirek, Kraul Death Priest; Swamp*4; Forest*4; Isamaru, Hound of Konda; Plains
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda
+settle
+on Mazirek, Kraul Death Priest +1/+1 0
+count 0 Isamaru, Hound of Konda 1
+=== Mazirek, Kraul Death Priest 3: a cost's sacrifice, before the ability
+players 2
+bf 0 Mazirek, Kraul Death Priest; Viscera Seer; Memnite
+do
+act Viscera Seer
+cards Memnite
+stack 2
+resolve
+on Mazirek, Kraul Death Priest +1/+1 1
+on Viscera Seer +1/+1 1
+stack 1
+=== Mazirek, Kraul Death Priest 2: sacrificed with the others, it triggers for them
+players 2
+bf 0 Mazirek, Kraul Death Priest; Memnite; Ornithopter; Swamp*4
+hand 0 Living Death
+bf 0 Swamp
+do
+cast Living Death
+resolve
+stack 2
+=== Rhox Faithmender 1: two are four times, 2 a total set is doubled in the difference
+players 2
+bf 0 Rhox Faithmender*2; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 32
+=== Rhox Faithmender 2: ten from three makes seventeen
+players 2
+life 0 3
+bf 0 Rhox Faithmender; Swamp*4; Plains*5
+hand 0 Blessed Wind
+do
+cast Blessed Wind > p0
+settle
+life 0 37
+=== Rhox Faithmender 3: a teammate's gain is not doubled
+teams two_headed_giant
+players 4
+bf 0 Rhox Faithmender
+bf 1 Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+=== Fell the Mighty 1: the power as it resolves, 2 the target stays, hexproof is no matter
+players 2
+bf 0 Plains*5; Grizzly Bears; Forest
+bf 1 Hill Giant; Gladecover Scout; Craw Wurm; Troll Ascetic
+hand 0 Fell the Mighty; Giant Growth
+do
+cast Fell the Mighty > Grizzly Bears
+cast Giant Growth > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 1 Hill Giant 1
+count 1 Craw Wurm 0
+=== Fell the Mighty 1: one that cannot be a target dies
+players 2
+bf 0 Plains*5; Grizzly Bears
+bf 1 Troll Ascetic; Hill Giant
+hand 0 Fell the Mighty
+do
+cast Fell the Mighty > Grizzly Bears
+settle
+count 1 Troll Ascetic 0
+count 1 Hill Giant 0
+=== Fell the Mighty 3: the target gone, nothing dies
+players 2
+bf 0 Plains*5; Grizzly Bears; Viscera Seer
+bf 1 Hill Giant
+hand 0 Fell the Mighty
+do
+cast Fell the Mighty > Grizzly Bears
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+count 1 Hill Giant 1
+=== Ojer Axonil, Deepest Might 1: the undivided damage is divided
+players 3
+bf 0 Ojer Axonil, Deepest Might // Temple of Power; Mountain*3
+hand 0 Chandra's Pyrohelix
+do
+cast Chandra's Pyrohelix
+target p1; p2
+divide p1=1; p2=1
+settle
+life 1 16
+life 2 16
+=== Ojer Axonil, Deepest Might 4: a copy does not come back
+players 2
+bf 0 Ojer Axonil, Deepest Might // Temple of Power; Island*4; Swamp*3
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Ojer Axonil, Deepest Might
+settle
+cards Ojer Axonil, Deepest Might~2
+settle
+count 0 Temple of Power 0
+zone gy 0 Clone
+=== Ojer Axonil, Deepest Might 6: several red sources together, 3 and 1
+players 2
+bf 0 Ojer Axonil, Deepest Might // Temple of Power; Mountain*7; Swamp*3; Prodigal Pyromancer
+bf 1 Craw Wurm
+hand 0 Lightning Bolt; Murder
+do
+cast Murder > Ojer Axonil, Deepest Might
+settle
+tapped Temple of Power
+until 3.Main1
+cast Lightning Bolt > Craw Wurm
+settle
+cannot act Temple of Power
+act Prodigal Pyromancer > p1
+settle
+act Temple of Power
+settle
+count 0 Ojer Axonil, Deepest Might 1
+=== Snake Umbra 2: not against a toughness of 0
+players 2
+bf 0 Grizzly Bears; Snake Umbra !a0.0; Swamp*3
+hand 0 Dismember
+do
+cast Dismember > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 0 Snake Umbra 0
+=== Snake Umbra 2: sacrificed it is no help
+players 2
+bf 0 Grizzly Bears; Snake Umbra !a0.0; Viscera Seer
+do
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+count 0 Grizzly Bears 0
+count 0 Snake Umbra 0
+=== Monastery Mentor 3: not an artifact creature nor a land, 6 countered or not
+players 2
+bf 0 Monastery Mentor; Mountain
+bf 1 Island*2
+hand 0 Memnite; Forest; Shock
+hand 1 Counterspell
+do
+cast Memnite
+stack 1
+settle
+land Forest
+stack 0
+cast Shock > p1
+order
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+pt Monastery Mentor 3/3
+count 0 Monk 1
+=== Archfiend of Depravity 1: none spared, all go, 2 chosen as it resolves
+players 2
+at 2 1 Main1
+bf 0 Archfiend of Depravity
+bf 1 Memnite; Ornithopter; Grizzly Bears
+do
+until 2.End
+stack 1
+resolve
+ask choose-cards 1
+cards -
+settle
+size gy 1 3
+=== It That Betrays 1: gone before the blocks, 6 back under the attacker's control
+players 2
+bf 0 It That Betrays
+bf 1 Memnite; Hill Giant
+do
+until Att
+attack It That Betrays>1
+settle
+settle
+count 0 Memnite 1
+count 0 Hill Giant 1
+until Main2
+life 1 9
+=== It That Betrays 2: the planeswalker sacrificed, it deals no combat damage
+players 2
+bf 0 It That Betrays
+bf 1 Karn, Scion of Urza !l5; Forest
+do
+until Att
+attack It That Betrays>Karn, Scion of Urza
+settle
+until Main2
+life 1 20
+count 0 Karn, Scion of Urza 1
+=== It That Betrays 3: any sacrifice, 5 back before the ability it paid for
+players 2
+bf 0 It That Betrays
+bf 1 Viscera Seer; Memnite
+do
+pass
+act Viscera Seer
+cards Memnite
+stack 2
+resolve
+count 0 Memnite 1
+stack 1
+=== It That Betrays 7: an Aura goes onto a creature with shroud
+players 2
+bf 0 It That Betrays; Blurred Mongoose
+bf 1 Zombie Infestation; Pacifism !a0.1; Claws of Gix; Forest*2
+do
+pass
+act Claws of Gix
+cards Pacifism
+resolve
+cards Blurred Mongoose
+settle
+attached Pacifism to Blurred Mongoose
+count 0 Pacifism 1
+=== It That Betrays 8: gone from the graveyard, nothing comes
+players 2
+bf 0 It That Betrays; Tormod's Crypt
+bf 1 Viscera Seer; Memnite
+do
+pass
+act Viscera Seer
+cards Memnite
+pass
+act Tormod's Crypt > p1
+settle
+scry
+settle
+count 0 Memnite 0
+zone exile Memnite
+=== Codsworth, Handy Helper 2: not for an equip cost
+players 2
+bf 0 Codsworth, Handy Helper; Bonesplitter
+do
+mana Codsworth, Handy Helper for W
+cannot act Bonesplitter
+=== Codsworth, Handy Helper 3: an Aura on another's creature moves to one's own
+players 2
+bf 0 Codsworth, Handy Helper; Grizzly Bears; Holy Strength !a1.0
+bf 1 Hill Giant
+do
+act Codsworth, Handy Helper
+target Holy Strength
+target Grizzly Bears
+settle
+attached Holy Strength to Grizzly Bears
+=== Codsworth, Handy Helper 5: a creature it cannot be on, it does not move
+players 2
+bf 0 Codsworth, Handy Helper; White Knight; Grizzly Bears; Unholy Strength !a0.2
+do
+act Codsworth, Handy Helper
+target Unholy Strength
+target White Knight
+settle
+attached Unholy Strength to Grizzly Bears
+=== Ugin, the Spirit Dragon 1: X in a cost is 0, 2 a token's mana value is 0
+players 2
+bf 0 Ugin, the Spirit Dragon !l7; Forest*2; Mountain*2
+bf 1 Primordial Hydra !p3; Grizzly Bears; Hill Giant; Memnite
+hand 1 Raise the Alarm
+bf 1 Plains*2
+do
+pass
+cast Raise the Alarm
+settle
+act Ugin, the Spirit Dragon##1
+num 2
+settle
+count 1 Primordial Hydra 0
+count 1 Soldier 0
+count 1 Memnite 1
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1
+=== Kozilek, the Great Distortion 1: seven in hand, no trigger
+players 2
+bf 0 Wastes*10
+hand 0 Kozilek, the Great Distortion; Forest*7
+do
+cast Kozilek, the Great Distortion
+stack 1
+=== Kozilek, the Great Distortion 2: a card of the same mana value alone, 4 X counts on the stack
+players 2
+bf 0 Kozilek, the Great Distortion
+bf 1 Mountain*4
+hand 0 Grizzly Bears; Hill Giant
+hand 1 Blaze
+at 2 1 Main1
+do
+cast Blaze
+num 3
+target p0
+pass
+act Kozilek, the Great Distortion
+target stack:Blaze
+settle
+zone gy 0 Hill Giant
+zone gy 1 Blaze
+life 0 20
+=== Kozilek, the Great Distortion 2: none of that mana value, not to be activated
+players 2
+bf 0 Kozilek, the Great Distortion
+bf 1 Mountain*4
+hand 0 Grizzly Bears; Blaze
+hand 1 Blaze
+at 2 1 Main1
+do
+cast Blaze
+num 3
+target p0
+pass
+cannot act Kozilek, the Great Distortion
+=== Phelia, Exuberant Shepherd 2: back at the end step, too late for its own end step trigger
+players 2
+bf 0 Phelia, Exuberant Shepherd; Dreadhorde Invasion; Ball Lightning
+do
+until Att
+attack Phelia, Exuberant Shepherd>1
+settle
+target Ball Lightning
+settle
+until End
+settle
+count 0 Ball Lightning 1
+on Phelia, Exuberant Shepherd +1/+1 1
+until 2.Main1
+count 0 Ball Lightning 1
+=== Izzet Charm 1: two drawn and two discarded without a pause
+players 2
+bf 0 Island*2; Mountain
+hand 0 Izzet Charm; Memnite
+do
+cast Izzet Charm
+mode 2
+resolve
+ask choose-cards 0
+size hand 0 3
+=== Maelstrom Wanderer 1: haste for itself, 3 one cascade after another
+players 2
+bf 0 Forest*3; Island*3; Mountain*3
+lib 0 Memnite; Ornithopter; Forest*3
+hand 0 Maelstrom Wanderer
+do
+cast Maelstrom Wanderer
+stack 3
+resolve
+y
+stack 3
+resolve
+count 0 Memnite 1
+size exile 0
+resolve
+y
+settle
+count 0 Ornithopter 1
+is Maelstrom Wanderer Haste
+=== Maelstrom Wanderer 2: the second looks below 8 whatever the first cast
+players 2
+bf 0 Forest*3; Island*3; Mountain*3
+lib 0 Memnite; Colossal Dreadmaw; Forest*3
+hand 0 Maelstrom Wanderer
+do
+cast Maelstrom Wanderer
+resolve
+y
+resolve
+resolve
+y
+settle
+count 0 Colossal Dreadmaw 1
+=== Eerie Ultimatum 2: one card alone, 3 an Aura on what is there already
+players 2
+bf 0 Plains*2; Swamp*3; Forest*3; Blurred Mongoose
+gy 0 Rancor; Memnite*2; Shock
+hand 0 Eerie Ultimatum
+do
+cast Eerie Ultimatum
+resolve
+refuse cards gy:Memnite; gy:Memnite
+cards gy:Rancor; gy:Memnite
+settle
+attached Rancor to Blurred Mongoose
+count 0 Memnite 1
+=== Malcolm, Alluring Scoundrel 1: cast at once, 2 no land
+players 2
+bf 0 Malcolm, Alluring Scoundrel !kchorus=3
+lib 0 Forest*3
+hand 0 Memnite
+do
+until Att
+attack Malcolm, Alluring Scoundrel>1
+until Dmg
+resolve
+cards Memnite
+y
+settle
+count 0 Memnite 1
+=== Malcolm, Alluring Scoundrel 2: a land is not played
+players 2
+bf 0 Malcolm, Alluring Scoundrel !kchorus=3
+lib 0 Forest*3
+do
+until Att
+attack Malcolm, Alluring Scoundrel>1
+until Dmg
+resolve
+settle
+size gy 0 1
+count 0 Forest 0
+=== Malcolm, Alluring Scoundrel 4: X is 0
+players 2
+bf 0 Malcolm, Alluring Scoundrel !kchorus=3; Mountain*4
+lib 0 Forest*3
+hand 0 Blaze
+do
+until Att
+attack Malcolm, Alluring Scoundrel>1
+until Dmg
+resolve
+cards Blaze
+y
+settle
+life 1 18
+taps 0 0
+zone gy 0 Blaze

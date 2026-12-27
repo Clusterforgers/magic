@@ -1,0 +1,899 @@
+=== Aerith Gainsborough 4: once for each gain, however much
+players 2
+bf 0 Aerith Gainsborough; Plains*2
+hand 0 Rest for the Weary
+do
+cast Rest for the Weary > p0
+settle
+life 0 24
+on Aerith Gainsborough +1/+1 1
+=== Aerith Gainsborough 5: life for each of something is one gain
+players 2
+bf 0 Aerith Gainsborough; Memnite*3; Plains*4
+hand 0 Congregate
+do
+cast Congregate > p0
+settle
+on Aerith Gainsborough +1/+1 1
+=== Aerith Gainsborough 6: each creature with lifelink is a gain of its own
+players 2
+bf 0 Aerith Gainsborough; Vampire Nighthawk
+do
+until Att
+attack Aerith Gainsborough>1; Vampire Nighthawk>1
+until Main2
+life 0 24
+on Aerith Gainsborough +1/+1 2
+=== Gix, Yawgmoth Praetor 1: now or never, 2 the land drop of the turn, 3 X is 0
+players 2
+bf 0 Gix, Yawgmoth Praetor; Swamp*7
+hand 0 Memnite*2; Forest
+lib 1 Blaze; Island; Island; Hill Giant; Forest*3
+do
+act Gix, Yawgmoth Praetor
+num 2
+cards Memnite; Memnite
+target p1
+settle
+cards exile:Blaze
+target p1
+y
+settle
+count 0 Island 1
+life 1 20
+cannot land hand:Forest
+=== Aven Interrupter 2: choices of the first cast are gone, 7 X is 0
+players 2
+bf 1 Plains*3
+bf 0 Mountain*4
+hand 1 Aven Interrupter
+hand 0 Blaze
+do
+cast Blaze
+num 3
+target p1
+pass
+cast Aven Interrupter
+settle
+target stack:Blaze
+settle
+zone exile Blaze
+until 3.Main1
+cast exile:Blaze
+target p1
+settle
+life 1 20
+taps 0 2
+=== Hostage Taker 1: never itself
+players 2
+bf 0 Island*2; Swamp*2
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+settle
+stack 0
+count 0 Hostage Taker 1
+=== Hostage Taker 2: gone in response, nothing is exiled
+players 2
+bf 0 Island*2; Swamp*2; Viscera Seer
+bf 1 Memnite
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+resolve
+target Memnite
+act Viscera Seer
+cards Hostage Taker
+settle
+scry
+settle
+count 1 Memnite 1
+=== Hostage Taker 4: a token is gone for good
+players 2
+at 3 0 Main1
+bf 0 Island*2; Swamp*5
+bf 1 Raise the Alarm; Plains*2
+hand 0 Hostage Taker; Murder
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Hostage Taker
+settle
+target Soldier
+settle
+cannot cast exile:Soldier
+size exile 0
+cast Murder > Hostage Taker
+settle
+count 1 Soldier 1
+=== Hostage Taker 6: the taker's owner leaves, the card comes back
+players 3
+bf 0 Island*2; Swamp*2
+bf 1 Memnite
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+settle
+target Memnite
+settle
+count 1 Memnite 0
+concede 0
+count 1 Memnite 1
+=== Hostage Taker 7: the one who cast the card leaves with it
+players 3
+bf 0 Island*4; Swamp*2
+bf 1 Grizzly Bears
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+concede 0
+count 1 Grizzly Bears 0
+=== Hostage Taker 8: cast it is another object
+players 2
+bf 0 Island*4; Swamp*5
+bf 1 Grizzly Bears
+hand 0 Hostage Taker; Murder
+do
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+cast exile:Grizzly Bears
+settle
+cast Murder > Hostage Taker
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 0
+=== Thassa, God of the Sea 8: its abilities work though it is no creature
+players 2
+at 1 0 Untap
+bf 0 Thassa, God of the Sea; Memnite; Island*2
+do
+isnt Thassa, God of the Sea Creature
+until Upkeep
+settle
+scry
+settle
+act Thassa, God of the Sea > Memnite
+settle
+=== Venser, Shaper Savant 1: a spell with flashback is exiled
+players 2
+bf 0 Island*3
+bf 1 Island*4
+gy 0 Think Twice
+hand 1 Venser, Shaper Savant
+do
+cast gy:Think Twice
+pass
+cast Venser, Shaper Savant
+settle
+target stack:Think Twice
+settle
+zone exile Think Twice
+size hand 0 0
+=== Harvester of Souls 1: dead at the same time
+players 2
+bf 0 Harvester of Souls; Plains*4
+bf 1 Memnite; Ornithopter
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+y
+settle
+y
+settle
+size hand 0 2
+=== Wound Reflection 1: before it was there too, 2 the gain is no matter
+players 2
+bf 0 Swamp*6; Mountain*2; Swamp
+bf 1 Forest*3
+hand 0 Wound Reflection; Lightning Bolt
+hand 1 Rest for the Weary
+do
+cast Lightning Bolt > p1
+settle
+cast Wound Reflection
+settle
+until End
+settle
+life 1 14
+=== Wound Reflection 2: more gained than lost
+players 2
+bf 0 Wound Reflection; Mountain
+bf 1 Plains*2
+hand 0 Lightning Bolt
+hand 1 Rest for the Weary
+do
+cast Lightning Bolt > p1
+settle
+pass
+cast Rest for the Weary > p1
+settle
+life 1 21
+until End
+settle
+life 1 18
+=== Wound Reflection 3: life lost after it is not counted
+players 2
+bf 0 Wound Reflection; Mountain*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+until End
+resolve
+life 1 14
+cast Lightning Bolt > p1
+settle
+life 1 11
+until 2.Upkeep
+life 1 11
+=== Wound Reflection 4: two of them, one after the other
+players 2
+bf 0 Wound Reflection*2; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+until End
+settle
+life 1 12
+=== Witness Protection 1: what sets it earlier is overwritten, 2 what adds is not
+players 2
+bf 0 Island*5; Forest
+bf 1 Grizzly Bears !p1
+hand 0 Turn to Frog; Witness Protection; Giant Growth
+do
+cast Turn to Frog > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+cast Witness Protection > Grizzly Bears
+settle
+pt Legitimate Businessperson 2/2
+is Legitimate Businessperson Citizen
+isnt Legitimate Businessperson Bear
+is Legitimate Businessperson White
+cast Giant Growth > Legitimate Businessperson
+settle
+pt Legitimate Businessperson 5/5
+=== Witness Protection 1: what sets it later counts
+players 2
+bf 0 Island*5
+bf 1 Hill Giant
+hand 0 Diminish; Witness Protection; Lignify
+do
+cast Witness Protection > Hill Giant
+settle
+pt Legitimate Businessperson 1/1
+=== Witness Protection 3: an Equipment no more
+players 2
+bf 0 Island*3
+bf 1 Lion Sash
+hand 0 Witness Protection
+do
+cast Witness Protection > Lion Sash
+settle
+isnt Legitimate Businessperson Equipment
+isnt Legitimate Businessperson Artifact
+=== Garruk's Packleader 1: counters it enters with and what adds, later is late
+players 2
+bf 0 Garruk's Packleader; Forest*4
+hand 0 Grizzly Bears; Giant Growth
+do
+cast Grizzly Bears
+settle
+stack 0
+cast Giant Growth > Grizzly Bears
+settle
+size hand 0 0
+=== Garruk's Packleader 1: with an anthem it is 3
+players 2
+bf 0 Garruk's Packleader; Forest*2; Glorious Anthem
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+y
+settle
+size hand 0 1
+=== Garruk's Packleader 2: smaller by the time it resolves
+players 2
+bf 0 Garruk's Packleader; Mountain*5
+hand 0 Hill Giant; Lightning Bolt
+do
+cast Hill Giant
+resolve
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+size hand 0 1
+=== Hero of Bladehold 1: the tokens first
+players 2
+bf 0 Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1
+settle
+until Main2
+life 1 13
+=== Hero of Bladehold 1: battle cry first
+players 2
+bf 0 Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 1,0
+settle
+until Main2
+life 1 15
+=== Hero of Bladehold 2: whom each token attacks
+players 3
+bf 0 Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1
+resolve
+ask choose-option 0
+=== Hero of Bladehold 3: the tokens were not declared
+players 2
+bf 0 Hero of Bladehold; Hellrider
+do
+until Att
+attack Hero of Bladehold>1
+order
+settle
+life 1 19
+=== Teshar, Ancestor's Apostle 5: put there without a cast
+players 2
+bf 0 Teshar, Ancestor's Apostle; Stoneforge Mystic; Plains*2
+hand 0 Bonesplitter
+gy 0 Memnite
+do
+act Stoneforge Mystic
+settle
+y
+settle
+settle
+count 0 Bonesplitter 1
+count 0 Memnite 0
+=== Diregraf Colossus 1: from the graveyard it counts itself
+players 2
+bf 0 Swamp
+gy 0 Diregraf Colossus; Walking Corpse
+hand 0 Reanimate
+do
+cast Reanimate > gy:Diregraf Colossus
+settle
+on Diregraf Colossus +1/+1 2
+=== Diregraf Colossus 2: not for itself
+players 2
+bf 0 Swamp*3
+hand 0 Diregraf Colossus
+do
+cast Diregraf Colossus
+settle
+count 0 Zombie 0
+=== Maha, Its Feathers Night 1: what sets the toughness later counts, 2 counters add
+players 2
+bf 0 Maha, Its Feathers Night; Island*2
+bf 1 Craw Wurm; Grizzly Bears !p2
+hand 0 Turn to Frog
+do
+pt Craw Wurm 6/1
+pt Grizzly Bears 4/3
+cast Turn to Frog > Craw Wurm
+settle
+pt Craw Wurm 1/1
+=== Maha, Its Feathers Night 1: a base toughness set afterwards
+players 2
+bf 0 Maha, Its Feathers Night
+bf 1 Grizzly Bears; Island*3; Giant Growth
+hand 1 Square Up
+do
+pt Grizzly Bears 2/1
+pass
+cast Square Up > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+=== Manifold Key 1: blocked is blocked
+players 2
+bf 0 Manifold Key; Forest*3; Grizzly Bears
+bf 1 Memnite
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Memnite>Grizzly Bears
+act Manifold Key##1 > Grizzly Bears
+settle
+until Main2
+life 1 20
+=== Windborn Muse 1: planeswalkers are free
+players 2
+at 2 1 Main1
+bf 0 Windborn Muse; Karn, Scion of Urza !l5
+bf 1 Grizzly Bears
+do
+until Att
+attack Grizzly Bears>Karn, Scion of Urza
+until 2.Main2
+on Karn, Scion of Urza loyalty 3
+=== Eerie Interlude 2: a token does not return
+players 2
+bf 0 Plains*5; Memnite
+hand 0 Raise the Alarm; Eerie Interlude
+do
+cast Raise the Alarm
+settle
+cast Eerie Interlude > Soldier; Memnite
+settle
+count 0 Soldier 1
+count 0 Memnite 0
+until 2.Main1
+count 0 Memnite 1
+count 0 Soldier 1
+=== Fumigate 1: exiled instead of the graveyard counts, 2 indestructible does not
+players 2
+bf 0 Plains*5; Memnite; Rest in Peace
+bf 1 Darksteel Myr; Ornithopter
+hand 0 Fumigate
+do
+cast Fumigate
+settle
+life 0 22
+count 1 Darksteel Myr 1
+zone exile Memnite; Ornithopter; Fumigate
+=== Kardur, Doomscourge 1: one that comes later, 3 and another player if able
+players 3
+bf 0 Swamp*2; Mountain*2
+bf 1 Mountain*3
+hand 0 Kardur, Doomscourge
+hand 1 Goblin Chieftain
+do
+cast Kardur, Doomscourge
+settle
+until 2.Main1
+cast Goblin Chieftain
+settle
+until Att
+refuse attack -
+refuse attack Goblin Chieftain>0
+attack Goblin Chieftain>2
+=== Kardur, Doomscourge 2: a cost to attack is never forced
+players 3
+bf 0 Swamp*2; Mountain*2
+bf 1 Memnite; Plains*8
+bf 2 Propaganda
+hand 0 Kardur, Doomscourge
+do
+cast Kardur, Doomscourge
+settle
+until 2.Att
+refuse attack -
+attack Memnite>0
+=== Kardur, Doomscourge 3: nobody else to attack
+players 2
+bf 0 Swamp*2; Mountain*2
+bf 1 Memnite
+hand 0 Kardur, Doomscourge
+do
+cast Kardur, Doomscourge
+settle
+until 2.Att
+refuse attack -
+attack Memnite>0
+=== Kardur, Doomscourge 5: whoever attacked
+players 3
+at 2 1 Main1
+bf 0 Kardur, Doomscourge
+bf 1 Memnite
+bf 2 Grizzly Bears
+do
+until Att
+attack Memnite>2
+until Blk
+block Grizzly Bears>Memnite
+until 2.Main2
+life 0 21
+life 1 19
+life 2 19
+=== Serra Ascendant 1: the life of the same damage keeps it alive
+players 2
+bf 0 Serra Ascendant
+life 0 29
+bf 1 Grizzly Bears
+do
+until Att
+attack Serra Ascendant>1
+until Blk
+block Grizzly Bears>Serra Ascendant
+until Main2
+life 0 30
+pt Serra Ascendant 6/6
+=== Serra Ascendant 2: the life of the team
+teams two_headed_giant
+players 4
+bf 0 Serra Ascendant
+do
+pt Serra Ascendant 6/6
+=== Badgermole Cub 2: the Forest still gives green
+players 2
+bf 0 Forest; Island*2; Swamp
+hand 0 Badgermole Cub
+do
+cast Badgermole Cub
+settle
+target Swamp
+settle
+is Swamp Creature
+is Swamp Swamp
+mana Swamp for B
+pool 0 BG
+=== Badgermole Cub 8: dead it comes back tapped
+players 2
+bf 0 Forest*2; Mountain; Mountain
+hand 0 Badgermole Cub; Shock
+do
+cast Badgermole Cub
+settle
+target Mountain
+settle
+cast Shock > Mountain
+settle
+count 0 Mountain 2
+=== Nettlecyst 2: both types, once
+players 2
+bf 0 Nettlecyst !a0.1; Grizzly Bears; Courser of Kruphix; Thassa, God of the Sea
+do
+pt Grizzly Bears 5/5
+=== Nettlecyst 2: an artifact that is an enchantment too
+players 2
+bf 0 Nettlecyst !a0.1; Grizzly Bears; Bronze Guardian; Bident of Thassa
+do
+pt Grizzly Bears 5/5
+=== Nettlecyst 6: two Germs, one of them bare
+players 2
+bf 0 Doubling Season; Forest*3
+hand 0 Nettlecyst
+do
+cast Nettlecyst
+settle
+settle
+count 0 Phyrexian Germ 1
+=== Training Grounds 1: not in another zone
+players 2
+bf 0 Training Grounds; Island; Swamp*2; Plains
+gy 0 Yoked Plowbeast
+hand 0 Yoked Plowbeast
+do
+act hand:Yoked Plowbeast
+taps 0 2
+=== Training Grounds 3: with what is more expensive first
+players 2
+bf 0 Training Grounds; Suppression Field; Shivan Dragon; Mountain*2
+do
+act Shivan Dragon
+taps 0 1
+=== Training Grounds 4: no generic part, no change
+players 2
+bf 0 Training Grounds; Prodigal Pyromancer; Mountain
+do
+act Prodigal Pyromancer > p1
+settle
+life 1 19
+taps 0 0
+=== Training Grounds 7: at least one mana
+players 2
+bf 0 Training Grounds; Adaptive Automaton; Walking Ballista !p1; Mountain*4
+do
+act Walking Ballista##0
+taps 0 2
+=== Moldervine Reclamation 1: gone together with the creatures
+players 2
+bf 0 Moldervine Reclamation; Memnite; Ornithopter; Plains*6
+hand 0 Planar Cleansing
+do
+cast Planar Cleansing
+settle
+life 0 22
+size hand 0 2
+=== Moldervine Reclamation 2: too late at 0 life
+players 2
+bf 0 Moldervine Reclamation; Memnite
+life 0 2
+bf 1 Mountain*4
+hand 1 Pyroclasm; Earthquake
+do
+pass
+size hand 1 2
+=== Nyxbloom Ancient 4: nine times with two
+players 2
+bf 0 Nyxbloom Ancient*2; Forest
+do
+mana Forest
+pool 0 GGGGGGGGG
+=== Nyxbloom Ancient 2: the mana of a trigger is not tripled
+players 2
+bf 0 Nyxbloom Ancient; Forest; Wild Growth !a0.1
+do
+mana Forest
+pool 0 GGGG
+=== Decimate 1: one permanent for two of the words
+players 2
+bf 0 Mountain*2; Forest*2
+bf 1 Memnite; Glorious Anthem; Island
+hand 0 Decimate
+do
+cast Decimate > Memnite | Memnite | Glorious Anthem | Island
+settle
+count 1 Memnite 0
+count 1 Island 0
+=== Decimate 1: without an enchantment it can't be cast
+players 2
+bf 0 Mountain*2; Forest*2
+bf 1 Memnite; Island
+hand 0 Decimate
+do
+cannot cast Decimate
+=== Combustible Gearhulk 2: three cards of two
+players 2
+bf 0 Mountain*6
+lib 0 Forest*2
+hand 0 Combustible Gearhulk
+do
+cast Combustible Gearhulk
+settle
+target p1
+settle
+opt 0
+settle
+left 0
+=== Combustible Gearhulk 3: X is 0
+players 2
+bf 0 Mountain*6
+lib 0 Blaze; Hill Giant; Forest*4
+hand 0 Combustible Gearhulk
+do
+cast Combustible Gearhulk
+settle
+target p1
+settle
+opt 1
+settle
+life 1 15
+=== Dictate of Erebos 1: all chosen, then all at once, 2 hexproof is no matter
+players 3
+bf 0 Dictate of Erebos; Memnite; Viscera Seer
+bf 1 Slippery Bogle; Ornithopter
+bf 2 Grizzly Bears; Hill Giant
+do
+act Viscera Seer
+cards Memnite
+settle
+ask choose-cards 1
+cards Slippery Bogle
+count 1 Slippery Bogle 1
+ask choose-cards 2
+cards Hill Giant
+count 1 Slippery Bogle 0
+count 2 Hill Giant 0
+=== Dictate of Erebos 3: once for each
+players 2
+bf 0 Dictate of Erebos; Memnite*2; Plains*4
+bf 1 Darksteel Myr*3
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+cards Darksteel Myr
+settle
+cards Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+=== Dictate of Erebos 4: two of them, two creatures
+players 2
+bf 0 Dictate of Erebos*2; Memnite; Viscera Seer
+bf 1 Ornithopter*3
+do
+act Viscera Seer
+cards Memnite
+settle
+cards Ornithopter
+settle
+cards Ornithopter
+settle
+count 1 Ornithopter 1
+=== Dictate of Erebos 5: a chain of two of them
+players 2
+bf 0 Dictate of Erebos; Memnite*2; Viscera Seer
+bf 1 Dictate of Erebos; Ornithopter*2
+do
+act Viscera Seer
+cards Memnite
+settle
+cards Ornithopter
+settle
+cards Memnite
+settle
+count 0 Memnite 0
+count 1 Ornithopter 0
+count 0 Viscera Seer 0
+=== Three Steps Ahead 4: a token copied as it was made
+players 2
+bf 0 Island*4; Plains*2; Forest
+hand 0 Raise the Alarm; Three Steps Ahead; Battlegrowth
+do
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier
+settle
+cast Three Steps Ahead
+mode 1
+target Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+=== Three Steps Ahead 6: entering triggers of the copy
+players 2
+bf 0 Island*4; Elvish Visionary
+hand 0 Three Steps Ahead
+do
+cast Three Steps Ahead
+mode 1
+target Elvish Visionary
+settle
+size hand 0 1
+=== Herald of Secret Streams 1: a counter too late
+players 2
+bf 0 Herald of Secret Streams; Memnite; Forest
+bf 1 Ornithopter
+hand 0 Battlegrowth
+do
+until Att
+attack Memnite>1
+until Blk
+block Ornithopter>Memnite
+cast Battlegrowth > Memnite
+settle
+until Main2
+life 1 20
+=== Herald of Secret Streams 1: with one before the blocks
+players 2
+bf 0 Herald of Secret Streams; Memnite !p1
+bf 1 Ornithopter
+do
+until Att
+attack Memnite>1
+until Blk
+refuse block Ornithopter>Memnite
+=== Noxious Gearhulk 1: indestructible, no life
+players 2
+bf 0 Swamp*6
+bf 1 Darksteel Myr
+hand 0 Noxious Gearhulk
+do
+cast Noxious Gearhulk
+settle
+target Darksteel Myr
+settle
+y
+settle
+life 0 20
+=== Noxious Gearhulk 1: destroyed but exiled, 2 with the toughness it had
+players 2
+bf 0 Swamp*6; Rest in Peace
+bf 1 Craw Wurm !p2
+hand 0 Noxious Gearhulk
+do
+cast Noxious Gearhulk
+settle
+target Craw Wurm
+settle
+y
+settle
+life 0 26
+=== Spellskite 1: not a legal target, or no target at all
+players 2
+bf 0 Forest; Mountain; Memnite; Island
+bf 1 Spellskite; Glorious Anthem
+hand 0 Naturalize; Opt
+do
+cast Opt
+pass
+act Spellskite > stack:Opt
+settle
+scry
+settle
+count 1 Spellskite 1
+size hand 0 2
+=== Spellskite 1: a land's destroyer keeps its target
+players 2
+bf 0 Mountain*3
+bf 1 Spellskite; Forest
+hand 0 Stone Rain
+do
+cast Stone Rain > Forest
+pass
+act Spellskite > stack:Stone Rain
+settle
+count 1 Spellskite 1
+count 1 Forest 0
+=== Spellskite 2: gone before its ability resolves
+players 2
+bf 0 Mountain*2
+bf 1 Spellskite; Memnite
+hand 0 Shock; Smash to Smithereens
+do
+cast Shock > Memnite
+pass
+act Spellskite > stack:Shock
+settle
+count 1 Memnite 1
+damaged Spellskite 2
+=== Spellskite 4: with two words target, one of them of one's choice
+players 2
+bf 0 Mountain*2
+bf 1 Spellskite; Memnite; Grizzly Bears
+hand 0 Arc Trail
+do
+cast Arc Trail > Grizzly Bears | Memnite
+pass
+act Spellskite > stack:Arc Trail
+resolve
+target Memnite
+settle
+damaged Spellskite 1
+count 1 Memnite 1
+count 1 Grizzly Bears 0
+=== Jhoira, Weatherlight Captain 1: twice historic, one card
+players 2
+bf 0 Jhoira, Weatherlight Captain; Island*5
+hand 0 Traxos, Scourge of Kroog; Opt
+do
+cast Traxos, Scourge of Kroog
+settle
+size hand 0 2
+cast Opt
+stack 1
+=== Garruk's Packleader 3: at the same time
+players 2
+bf 0 Forest*7
+hand 0 Tooth and Nail; Garruk's Packleader; Hill Giant
+do
+cast Tooth and Nail
+mode 1
+settle
+cards Garruk's Packleader; Hill Giant
+settle
+y
+settle
+size hand 0 1
+=== Spellskite 6: no more targets than before
+players 2
+bf 0 Mountain*2
+bf 1 Spellskite; Memnite; Grizzly Bears
+hand 0 Chandra's Pyrohelix
+do
+cast Chandra's Pyrohelix
+target Memnite; Grizzly Bears
+divide Memnite=1; Grizzly Bears=1
+pass
+act Spellskite > stack:Chandra's Pyrohelix
+resolve
+target Memnite
+settle
+damaged Spellskite 1
+damaged Grizzly Bears 1
+count 1 Memnite 1

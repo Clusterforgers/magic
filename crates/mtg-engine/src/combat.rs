@@ -168,6 +168,14 @@ impl Attacker {
         self.blocked
     }
 
+    /// The planeswalker or battle it attacks, while that is there to be attacked.
+    fn rul5_permanent_attacked(&self) -> Option<ObjectId> {
+        match self.target {
+            AttackTarget::Planeswalker(id) if !self.target_left => Some(id),
+            _ => None,
+        }
+    }
+
     /// Creatures currently blocking it.
     pub fn blockers(&self) -> &[ObjectId] {
         &self.blockers
@@ -208,6 +216,9 @@ pub struct CombatState {
     /// The attackers and blockers that had first strike or double strike as the first combat damage step began, which is
     /// what decides who strikes in the second (CR 510.4).
     pub(crate) first_strikers: Vec<ObjectId>,
+    /// Who controlled each planeswalker and battle attacked when it was first attacked this combat: under another
+    /// controller it leaves combat (CR 506.4).
+    pub(crate) rul5_attacked_under: Vec<(ObjectId, PlayerId)>,
 }
 
 /// Notes who strikes in the first combat damage step as it begins.
@@ -370,8 +381,10 @@ impl CombatState {
         self.clread24_parted.extend(parted);
     }
 
-    /// Removes a creature that left the battlefield from combat (CR 506.4).
+    /// Removes a creature that left the battlefield from combat (CR 506.4), and what attacked it goes on attacking nothing
+    /// if it was a planeswalker or a battle (CR 506.4c).
     pub(crate) fn remove_object(&mut self, id: ObjectId) {
+        self.permanent_left(id);
         if let Some(attacker) = self.attackers.iter().find(|a| a.object == id) {
             let target = attacker.target;
             self.left.push((id, target));
@@ -395,11 +408,41 @@ impl CombatState {
         }
     }
 
+    /// Notes who controls each planeswalker and battle that is newly attacked.
+    fn rul5_attacked_now(&self, state: &GameState) -> Vec<(ObjectId, PlayerId)> {
+        let mut noted: Vec<(ObjectId, PlayerId)> = Vec::new();
+        for id in self
+            .attackers
+            .iter()
+            .filter_map(Attacker::rul5_permanent_attacked)
+        {
+            let known = self.rul5_attacked_under.iter().chain(&noted);
+            if !known.into_iter().any(|(other, _)| *other == id)
+                && let Some(controller) = controller_of(state, id)
+            {
+                noted.push((id, controller));
+            }
+        }
+        noted
+    }
+
+    /// The planeswalkers and battles attacked that another player controls now (CR 506.4).
+    fn rul5_changed_hands(&self, state: &GameState) -> impl Iterator<Item = ObjectId> {
+        self.attackers
+            .iter()
+            .filter_map(Attacker::rul5_permanent_attacked)
+            .filter(|id| {
+                self.rul5_attacked_under
+                    .iter()
+                    .any(|(other, under)| other == id && controller_of(state, *id) != Some(*under))
+            })
+    }
+
     /// The attackers and blockers whose controller changed sides since they were declared (CR 506.4): an attacker no
     /// longer controlled by a player whose turn it is (any teammate under shared team turns, CR 805.3), a blocker no
     /// longer controlled by a player defending against its attacker (either head of an attacked Two-Headed Giant team).
     fn w7d_changed_sides(&self, state: &GameState) -> Vec<ObjectId> {
-        let mut changed = Vec::new();
+        let mut changed: Vec<ObjectId> = self.rul5_changed_hands(state).collect();
         for attacker in &self.attackers {
             if !controller_of(state, attacker.object).is_some_and(|c| state.is_active(c)) {
                 changed.push(attacker.object);
@@ -415,7 +458,7 @@ impl CombatState {
     }
 
     /// The attackers and blockers that are no creatures any more leave combat (CR 506.4): a God whose devotion fell, an
-    /// attacker that became a copy of a land. Asked with the state-based actions, not after each event.
+    /// attacker that became a copy of a land; so does what is attacked and is neither a planeswalker nor a battle now. Asked with the state-based actions, not after each event.
     pub(crate) fn ce6_no_creatures(&self, state: &GameState) -> Vec<Event> {
         self.attackers
             .iter()
@@ -426,10 +469,24 @@ impl CombatState {
                     .is_some_and(|object| object.zone() == Zone::Battlefield)
                     && !characteristics(state, **id).is_some_and(|c| c.is_creature())
             })
+            .copied()
+            .chain(self.rul5_no_defenders(state))
             .collect::<BTreeSet<_>>()
             .into_iter()
-            .map(|id| Event::RemovedFromCombat { object: *id })
+            .map(|id| Event::RemovedFromCombat { object: id })
             .collect()
+    }
+
+    /// The permanents attacked that are neither a planeswalker nor a battle now.
+    fn rul5_no_defenders(&self, state: &GameState) -> impl Iterator<Item = ObjectId> {
+        self.attackers
+            .iter()
+            .filter_map(Attacker::rul5_permanent_attacked)
+            .filter(|id| {
+                characteristics(state, *id).is_some_and(|c| {
+                    !c.types.contains(CardType::Planeswalker) && !c.types.contains(CardType::Battle)
+                })
+            })
     }
 
     /// The player `id` left the game: the creatures attacking them go on attacking nothing, and deal no combat damage
@@ -508,9 +565,15 @@ pub(crate) fn can_attack(state: &GameState, id: ObjectId, player: PlayerId) -> b
         && is_untapped_creature(state, id)
 }
 
-/// Removes from combat each creature that changed controller since it was declared an attacker or a blocker
-/// (CR 506.4); the fold calls it after every event that can change control, while an effect sets a controller or a card
-/// of the game has a static ability that does.
+/// Notes who controls each planeswalker and battle attacked, as an attack is declared, joined or turned to it.
+pub(crate) fn rul5_note_attacked(state: &mut GameState) {
+    let attacked = state.combat.rul5_attacked_now(state);
+    state.combat.rul5_attacked_under.extend(attacked);
+}
+
+/// Removes from combat each creature that changed controller since it was declared an attacker or a blocker, and each
+/// planeswalker and battle that did since it was attacked (CR 506.4); the fold calls it after every event that can change
+/// control, while an effect sets a controller or a card of the game has a static ability that does.
 pub(crate) fn w7d_leave_on_control_change(state: &mut GameState) {
     if state.combat.attackers.is_empty() {
         return;

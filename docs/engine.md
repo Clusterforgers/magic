@@ -125,6 +125,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 - An ended duration stops applying at once; the later `EffectExpired` only prunes.
 - `FailedDrawsChecked` closes the failed draws of a player in the check that reads them, so one lasts for one check (CR 704.5b, 704.7).
 - A state-based move to the graveyard names its rule (`ZoneCause::StateBased(StateRule)`, `sba_rule_tests.rs`); a stored bare `"StateBased"` reads as `StateRule::Unnamed`.
+- World rule (`rul5_world.rs`, CR 704.5k): of several permanents with the supertype World the one with the newest timestamp stays, whoever controls them.
 
 ### Take-backs
 
@@ -345,6 +346,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Removal from combat (CR 506.4) and changed blocks (`resolve/prim/r115_blocks.rs`) fold into the combat state; `CombatState::r6400_blocked_by` keeps every blocking pair.
 - Enlist (`r114_enlist.rs`) and banding (`keywords/banding.rs`, `CombatState::bands`) are chosen with the attack declaration.
 - An attacker or blocker that changed controller leaves combat as the event that did it folds (`w7d_leave_on_control_change`), one that is no creature any more with the housekeeping after state-based actions (`CombatState::ce6_no_creatures`).
+- A planeswalker or battle that changed controller leaves combat the same way; its attackers go on attacking nothing (CR 506.4).
 - A token entering attacking or blocking (CR 508.4) is never declared and triggers nothing.
 
 ## Continuous effects
