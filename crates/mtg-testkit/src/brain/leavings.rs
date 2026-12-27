@@ -90,3 +90,54 @@ fn left_by(rule: &Ability, body: &Body) -> f64 {
     });
     aim::use_worth(rule) + more.sum::<f64>()
 }
+
+#[cfg(test)]
+mod tests {
+    //! Goal: what a creature leaves when it dies is read from its keywords and from its own death triggers, by the body
+    //! it dies with, and from nothing else it does.
+    use mtg_core::ids::PlayerId;
+    use rstest::rstest;
+
+    use super::*;
+    use crate::corpus::card;
+    use crate::scenario::{Scenario, ready, with_counters};
+
+    /// What `name` leaves, with `counters` on it, and what it is worth as a creature.
+    fn left(name: &str, counters: Option<(CounterKind, u32)>) -> (f64, f64) {
+        let mut one = ready(card(name).unwrap());
+        if let Some((kind, number)) = counters {
+            one = with_counters(one, kind, number);
+        }
+        let engine = Scenario::new(2).battlefield(0, [one]).build().unwrap();
+        let seen = Seen::new(engine.state(), PlayerId(0));
+        let body = seen.bodies().into_iter().next().unwrap();
+        (leavings(&seen, &body), creature_value(&body))
+    }
+
+    #[rstest]
+    #[case::nothing("Grizzly Bears", None, 0.0)]
+    #[case::a_card("Solemn Simulacrum", None, 2.0)]
+    #[case::two_spirits("Ministrant of Obligation", None, 2.0 * SPIRIT)]
+    #[case::as_many_as_its_power("Termagant Swarm", Some((CounterKind::PlusOnePlusOne, 3)), 6.0)]
+    #[case::what_any_death_brings("Blood Artist", None, 0.0)]
+    fn the_trigger_of_its_death_is_read(
+        #[case] name: &str,
+        #[case] counters: Option<(CounterKind, u32)>,
+        #[case] leaves: f64,
+    ) {
+        let (left, _) = left(name, counters);
+        assert!((left - leaves).abs() < 1e-9, "{name} leaves {left}");
+    }
+
+    #[rstest]
+    #[case::undying("Young Wolf", CounterKind::PlusOnePlusOne, 1.0)]
+    #[case::persist("Kitchen Finks", CounterKind::MinusOneMinusOne, BACK)]
+    fn it_comes_back_once(#[case] name: &str, #[case] spent: CounterKind, #[case] share: f64) {
+        let (whole, worth) = left(name, None);
+        assert!(
+            (whole - share * worth).abs() < 1e-9,
+            "{name} leaves {whole} of {worth}"
+        );
+        assert!(left(name, Some((spent, 1))).0.abs() < 1e-9);
+    }
+}

@@ -6,11 +6,13 @@ use mtg_cards::value::CounterKind;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of, sidelined};
+use mtg_engine::combat::attacks_despite_defender;
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::GameObject;
 use mtg_engine::sight::offered_to;
 use mtg_engine::state::{GameResult, GameState};
 use mtg_engine::turn::TurnState;
+use mtg_engine::w17b_statics::w17b_by_toughness;
 use mtg_engine::zones::Zone;
 
 use super::knobs::{Rule, follows};
@@ -53,6 +55,8 @@ pub struct Body {
     pub cant_attack: bool,
     /// Whether effects keep it from blocking.
     pub cant_block: bool,
+    /// Whether it deals combat damage by its toughness.
+    pub by_toughness: bool,
 }
 
 /// The combat keywords of a permanent.
@@ -117,6 +121,15 @@ impl Body {
     /// Its power, at least 0; 0 for a permanent without one.
     pub fn power(&self) -> i32 {
         self.chars.power.unwrap_or(0).max(0)
+    }
+
+    /// The damage it deals with one strike, at least 0: its power, or its toughness where a rule says so.
+    pub fn strength(&self) -> i32 {
+        if self.by_toughness {
+            self.toughness()
+        } else {
+            self.power()
+        }
     }
 
     /// Its toughness, at least 0.
@@ -355,6 +368,9 @@ impl<'a> Seen<'a> {
             .permanent()
             .map_or(0, |permanent| permanent.counters_of(&CounterKind::Loyalty));
         let (cant_attack, cant_block) = sidelined(self.state, id);
+        let mut keys = Keys::of(&keywords_of(self.state, id));
+        let sturdy = follows(Rule::Sturdy);
+        keys.defender &= !(sturdy && attacks_despite_defender(self.state, id));
         Some(Body {
             id,
             controller,
@@ -369,9 +385,10 @@ impl<'a> Seen<'a> {
                     && (!follows(Rule::Sources) || !chars.abilities.is_empty()),
             aura: !hidden && card.subtypes.iter().any(|kind| kind.0 == "Aura"),
             loyalty,
-            keys: Keys::of(&keywords_of(self.state, id)),
+            keys,
             cant_attack,
             cant_block,
+            by_toughness: sturdy && w17b_by_toughness(self.state, id),
             chars,
         })
     }

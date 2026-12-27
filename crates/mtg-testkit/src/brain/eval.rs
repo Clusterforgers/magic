@@ -51,7 +51,7 @@ pub fn life_loss(life: i32, damage: i32) -> f64 {
 
 /// What a creature is worth: its body, its combat keywords, its other rules and its cost.
 pub fn creature_value(body: &Body) -> f64 {
-    let power = f64::from(body.power());
+    let power = f64::from(body.strength());
     let toughness = f64::from(body.toughness());
     let keys = body.keys;
     let mut value = 1.0 + 1.5 * power + toughness;
@@ -384,7 +384,7 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
             sources += 1;
         }
         if body.is_creature() && !body.keys.defender && !body.cant_attack {
-            let power = f64::from(body.power().max(0));
+            let power = f64::from(body.strength().max(0));
             terms.power += power;
             if body.keys.flying || body.keys.menace || body.keys.trample {
                 terms.evasion += power;
@@ -409,7 +409,7 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
                 && seen.team_of(body.controller) == attackers
         })
         .collect();
-    attacking.sort_by_key(|body| std::cmp::Reverse(body.power()));
+    attacking.sort_by_key(|body| std::cmp::Reverse(body.strength()));
     let defending_now = bodies
         .iter()
         .find(|body| seen.team_of(body.controller) == defender)
@@ -438,7 +438,7 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
                 blockers.remove(at);
             }
         } else {
-            through += attacker.power() * if attacker.keys.double_strike { 2 } else { 1 };
+            through += attacker.strength() * if attacker.keys.double_strike { 2 } else { 1 };
         }
     }
     through
@@ -525,6 +525,7 @@ mod tests {
             keys,
             cant_attack: false,
             cant_block: false,
+            by_toughness: false,
         }
     }
 

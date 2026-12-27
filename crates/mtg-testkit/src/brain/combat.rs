@@ -127,8 +127,8 @@ pub fn assign_damage(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId,
 /// Whether `attacker` kills `blocker` in a fight between the two.
 fn kills(attacker: &Body, blocker: &Body) -> bool {
     !blocker.keys.indestructible
-        && attacker.power() > 0
-        && (attacker.keys.deathtouch || attacker.power() >= blocker.toughness())
+        && attacker.strength() > 0
+        && (attacker.keys.deathtouch || attacker.strength() >= blocker.toughness())
 }
 
 /// The least share of its worth a creature that dies takes with it, whatever it leaves.
@@ -192,7 +192,7 @@ pub fn sure_damage(
     attackers: &[ObjectId],
     player: PlayerId,
 ) -> i32 {
-    let hits = |body: &Body| body.power().max(0) * if body.keys.double_strike { 2 } else { 1 };
+    let hits = |body: &Body| body.strength().max(0) * if body.keys.double_strike { 2 } else { 1 };
     let mut attacking: Vec<&Body> = bodies
         .iter()
         .filter(|body| body.is_creature() && !body.cant_attack && attackers.contains(&body.id))
@@ -477,7 +477,7 @@ fn blocks_for(seen: &Seen<'_>, target: Option<PlayerId>, body: &Body) -> bool {
 fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<PlayerId>) -> bool {
     let worth = |body: &Body| worth_in_fight(seen, body, field);
     let mut walls = field.iter().filter(|b| blocks_for(seen, target, b));
-    if attacker.power() < 1 {
+    if attacker.strength() < 1 {
         return false;
     }
     if !follows(Rule::Evasion) {
@@ -546,7 +546,7 @@ fn open_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     if let Some(target) = at {
         let mut powers: Vec<i32> = attacking
             .iter()
-            .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
+            .map(|body| body.strength() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
         let walls = bodies.values().filter(|b| blocks_for(seen, at, b)).count();
@@ -627,7 +627,7 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
         let Some(sent) = field.iter().find(|body| body.id == option.object) else {
             continue;
         };
-        if sent.power() < 1 || attack.iter().any(|(id, _)| *id == option.object) {
+        if sent.strength() < 1 || attack.iter().any(|(id, _)| *id == option.object) {
             continue;
         }
         let target = option
@@ -675,7 +675,7 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
         .filter_map(|(id, _)| {
             bodies
                 .get(id)
-                .map(|body| (body.toughness() + body.power(), *id))
+                .map(|body| (body.toughness() + body.strength(), *id))
         })
         .collect();
     keep.sort_by_key(|(worth, id)| (std::cmp::Reverse(*worth), *id));
@@ -726,7 +726,7 @@ pub fn lethal(seen: &Seen<'_>, attack: &Attack) -> bool {
             .iter()
             .filter(|(_, target)| *target == AttackTarget::Player(player))
             .filter_map(|(id, _)| bodies.get(id))
-            .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
+            .map(|body| body.strength() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
         powers.iter().skip(blockers).sum::<i32>() >= seen.life(player)
@@ -815,7 +815,7 @@ fn surplus(
         .iter()
         .filter(|body| attack.iter().any(|(id, _)| *id == body.id))
         .collect();
-    order.sort_by_key(|body| (body.power(), body.id));
+    order.sort_by_key(|body| (body.strength(), body.id));
     let sent_at = |other: PlayerId, all: bool| -> Attack {
         let mut split = attack.clone();
         for body in &order {
