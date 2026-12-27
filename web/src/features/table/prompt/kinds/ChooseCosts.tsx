@@ -6,6 +6,7 @@ import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { useSeatNamer } from '../../names'
 import { ManaPips } from '../../ManaPips'
+import { SymbolText } from '../../SymbolText'
 import { askerWords, numberKey, numberKeysWords } from '../choiceText'
 import {
   confirmCosts,
@@ -20,6 +21,7 @@ import {
   onlyGifts,
   printedCosts,
   refusal,
+  tooMuch,
   wholeCost,
   withCostLine,
   withoutCostLine,
@@ -222,6 +224,8 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
   // A spell that can be cast only with one of its costs waits for one (`CostsOptions.without`).
   const short = options.without !== undefined && chosen.length === 0
   const none = extra.mana.length === 0 && extra.others.length === 0
+  // Costs each within reach, but not together: said while they are chosen, since the cast would only be taken back.
+  const over = tooMuch(options, chosen)
 
   return (
     <PromptLayout
@@ -277,9 +281,14 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
               )
             })}
           </div>
-          {problem === undefined ? null : (
-            <p role="status" data-slot="costs-problem" className="basis-full text-sm text-muted-foreground">
-              {problem}
+          {(problem ?? over) === undefined ? null : (
+            <p
+              role="status"
+              id={`${idBase}-problem`}
+              data-slot="costs-problem"
+              className="basis-full text-sm text-muted-foreground"
+            >
+              <SymbolText text={problem ?? over ?? ''} />
             </p>
           )}
         </>
@@ -289,7 +298,8 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
         ref={confirm}
         className="h-10 px-4"
         data-slot="costs-confirm"
-        disabled={short}
+        disabled={short || over !== undefined}
+        aria-describedby={over === undefined ? undefined : `${idBase}-problem`}
         focusableWhenDisabled
         onClick={() => answer({ ChooseCosts: { Costs: costsAnswer(chosen) } })}
       >

@@ -23,12 +23,20 @@ export function mergeLogNames(held: Names, given: readonly LogName[] = []): Name
   return newest(merged)
 }
 
-/** `held` with the names of the objects a batch took from the view (`gone`), read from the objects before it. */
-export function rememberDeparted(held: Names, before: Objects, gone: readonly ObjectId[]): Names {
+/**
+ * `held` with the names of the objects a batch took from the view (`gone`), read from the objects before it, and of the
+ * cards it showed that the view does not hold (`shown`: the card an explore reveals and leaves on the library).
+ */
+export function rememberDeparted(
+  held: Names,
+  before: Objects,
+  gone: readonly ObjectId[],
+  shown: readonly ObjectView[] = [],
+): Names {
   const merged: Record<ObjectId, string> = { ...held }
   let added = false
-  for (const id of gone) {
-    const name = before[id]?.name
+  const left = gone.map((id) => [id, before[id]?.name] as const)
+  for (const [id, name] of [...left, ...shown.map((card) => [card.id, card.name] as const)]) {
     if (name === undefined || name === '' || merged[id] === name) continue
     merged[id] = name
     added = true

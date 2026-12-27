@@ -13,6 +13,7 @@ import type {
   PlayerView,
   StateView,
 } from '@/protocol/generated'
+import { withManaNow } from './devManaNow'
 import type { Fixture } from './fixture'
 
 /** What a case may change: the players and the table in place, the objects through `put`. */
@@ -381,5 +382,6 @@ export function withPod(fixture: Fixture, spec: string): Fixture {
     for (const player of view.players)
       change?.(scene, player, (player.seat - view.viewer + view.players.length) % view.players.length)
   }
+  view.players = withManaNow(view.players, view.objects)
   return { ...fixture, view, names }
 }

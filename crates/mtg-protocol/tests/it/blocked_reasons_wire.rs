@@ -19,6 +19,7 @@ fn mana(cost: &str, tax: u32) -> Why {
         cost: ManaCost::parse(cost).unwrap(),
         at_hand: 1,
         missing: Vec::new(),
+        short: Vec::new(),
         tax,
     }
 }

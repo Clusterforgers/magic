@@ -53,7 +53,7 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
   it('draws no mana pool while nothing floats, and lists each kind held, in words, when it does', () => {
     const { unmount } = show(2, undefined, variant)
     expect(within(panel('Cy')).queryByRole('group', { name: 'Mana pool' })).toBeNull()
-    expect(panel('Cy')).not.toHaveTextContent(/mana|empty/i)
+    expect(panel('Cy')).not.toHaveTextContent(/pool|empty/i)
     unmount()
     show(
       0,
@@ -372,7 +372,7 @@ describe('the rows of a line pod', () => {
 })
 
 describe('the panel', () => {
-  it('keeps a line for the untapped sources and one for the mana pool, so nothing moves when a land taps or mana floats', () => {
+  it('keeps a line for the mana the seat can make and one for the mana pool, so nothing moves when a land taps or mana floats', () => {
     show(2)
     const mana = must(panel('Cy').querySelector<HTMLElement>('[data-slot="pod-mana"]'))
     const [sources, pool] = [...mana.children]

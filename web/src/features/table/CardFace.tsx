@@ -18,7 +18,7 @@ import {
   statusChips,
   typeLine,
 } from './cardModel'
-import type { CombatRole, Frame, Links, StatusChip } from './cardModel'
+import type { ChipTone, CombatRole, Frame, Links, StatusChip } from './cardModel'
 import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
 import { faceMarks } from './faceMarks'
 import type { LaterMark } from './faceMarks'
@@ -67,8 +67,7 @@ interface CardFaceProps {
 }
 
 /** The lines of name a face can spare: a face on its side is low, and a compact one has no type line (nor a cost, unless asked). */
-function nameLinesOf(turned: boolean, full: boolean, size: CardSize, narrow: boolean): string {
-  if (narrow) return 'line-clamp-1'
+function nameLinesOf(turned: boolean, full: boolean, size: CardSize): string {
   if (turned) return size === 'compact' ? 'line-clamp-1' : 'line-clamp-2'
   return full ? 'line-clamp-2' : 'line-clamp-3'
 }
@@ -105,7 +104,7 @@ const SLOT_SIDES_PX = { plain: 8, card: 10 }
 // The by-hand mark of a low face with its gap.
 const BY_HAND_PX = 18
 // What the borders of a face and the padding of its name take from the width of a line of its name or its cost.
-const NAME_SIDES_PX = { plain: 14, card: 20 }
+const NAME_SIDES_PX = { plain: 14, card: 20, narrow: 8 }
 // What the plates of a token drawn as a card add to its height, and the one of its rules.
 const PLATES_PX = 12
 const RULES_PLATE_PX = 6
@@ -290,6 +289,12 @@ function LinkMark({
   )
 }
 
+const CHIP_LOOK: Record<ChipTone, string> = {
+  plain: 'bg-foreground text-background',
+  danger: 'bg-destructive text-background',
+  quiet: 'bg-background/70 text-foreground ring-1 ring-foreground/50 ring-inset',
+}
+
 interface TextFaceProps extends CardFaceProps {
   /** Draw it as a card: the face of a token whose picture the server has none of. */
   card?: boolean
@@ -321,7 +326,7 @@ export function TextFace({
   const turned = object.permanent?.tapped === true && !upright
   const frame = frameOf(object)
   const full = size !== 'compact' && !turned
-  const chips = statusChips(object, role)
+  const chips = statusChips(object, role, links?.news)
   const keywords = keywordLine(object)
   const pt = powerToughness(object)
   const stat = statCounterOf(object)
@@ -345,7 +350,10 @@ export function TextFace({
   const taken = number ? statWidth(String(statText)) - (card ? 4 : 10) : 0
   const hand = number && clausesOf(object).length > 0 ? BY_HAND_PX : 0
   const span = Math.max(0, width - SLOT_SIDES_PX[drawnAs] - taken - hand)
-  const nameSides = NAME_SIDES_PX[drawnAs]
+  const nameSides = NAME_SIDES_PX[card && narrow ? 'narrow' : drawnAs]
+  const rows = nameRows(title, NAME_PX[size], width - nameSides)
+  // A narrow token of a short name says what it is in the free second line: "Goblin", "Token" beside "Goblin", "Piker".
+  const kindLine = token && narrow && !turned && rows === 1
   const drawn = faceMarks(
     {
       chips: number ? lowMarks(chips) : chips,
@@ -365,8 +373,7 @@ export function TextFace({
       parts: {
         height,
         namePx: NAME_PX[size],
-        nameLines:
-          narrow || (turned && size === 'compact') ? 1 : nameRows(title, NAME_PX[size], width - nameSides),
+        nameLines: turned && size === 'compact' ? 1 : kindLine ? 2 : rows,
         costLines: priced
           ? rowsOf(
               costPips(shownCost).map(() => ({ px: PIP_PX - 2 })),
@@ -389,10 +396,12 @@ export function TextFace({
   )
   const later = (mark: LaterMark): boolean => drawn.later.has(mark)
   const signed = (mark: LaterMark): boolean => drawn.later.get(mark) === 'sign'
+  // A narrow face writes a second line of its name where its marks leave the room: names that begin alike differ there.
+  const single = narrow && (turned || drawn.name === 1)
   const nameLines =
-    drawn.name === 1 && !narrow && size !== 'compact'
+    single || (drawn.name === 1 && size !== 'compact')
       ? 'line-clamp-1'
-      : nameLinesOf(turned, full || (cost && shownCost !== null), size, narrow)
+      : nameLinesOf(turned, narrow || full || (cost && shownCost !== null), size)
   // A compact turned face pads its stat box less, so a 50 px creature keeps room for one mark beside it.
   const statClass = cn(
     classes.name,
@@ -418,10 +427,23 @@ export function TextFace({
         dark ? cn(TOKEN_BORDER[frame], 'bg-card-back text-white') : FRAME[frame],
       )}
     >
-      <span className={cn(classes.name, parts.name, 'leading-tight font-semibold')}>
+      {/* The name plate of a narrow token gives its margins to the name. */}
+      <span
+        className={cn(
+          classes.name,
+          parts.name,
+          card && narrow && 'mx-0 border-0 px-px',
+          'leading-tight font-semibold',
+        )}
+      >
         <span data-name className={cn('block', nameLines)}>
-          <Words text={title} single={narrow} />
+          <Words text={title} single={single} />
         </span>
+        {kindLine && drawn.name === 2 ? (
+          <span data-slot="token-line" className="block truncate font-normal opacity-80">
+            Token
+          </span>
+        ) : null}
       </span>
       {priced && drawn.cost ? (
         <ManaPips
@@ -451,7 +473,7 @@ export function TextFace({
       >
         {drawn.chips.map(({ chip, sign }) => {
           const { label, tone } = chip
-          const back = tone === 'danger' ? 'bg-destructive' : 'bg-foreground'
+          const back = CHIP_LOOK[tone]
           if (sign)
             return (
               <GlyphMark
@@ -459,7 +481,7 @@ export function TextFace({
                 glyph={statusGlyph(chip)}
                 slot="card-status"
                 tone={tone}
-                className={cn('font-medium text-background', back, classes.text)}
+                className={cn('font-medium', back, classes.text)}
               />
             )
           return (
@@ -467,11 +489,7 @@ export function TextFace({
               key={label}
               data-slot="card-status"
               data-tone={tone}
-              className={cn(
-                'h-4 rounded-sm px-1 font-medium whitespace-nowrap text-background',
-                back,
-                classes.text,
-              )}
+              className={cn('h-4 rounded-sm px-1 font-medium whitespace-nowrap', back, classes.text)}
             >
               {label}
             </span>

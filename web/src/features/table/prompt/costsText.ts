@@ -7,6 +7,7 @@ import type {
   BarredCost,
   Color,
   CostsOptions,
+  CostsTotal,
   ManaCost,
   ManaSymbol,
   OptionalCost,
@@ -100,11 +101,14 @@ export function labelPieces(label: string): LabelPiece[] {
   return pieces
 }
 
+const totalOf = (options: CostsOptions, chosen: readonly number[]): CostsTotal | undefined =>
+  options.totals?.find(
+    (total) => total.costs.length === chosen.length && total.costs.every((cost) => chosen.includes(cost)),
+  )
+
 /** The whole mana cost with exactly the costs `chosen`, where the server worked it out. */
 export function wholeCost(options: CostsOptions, chosen: readonly number[]): ManaCost | undefined {
-  return options.totals?.find(
-    (total) => total.costs.length === chosen.length && total.costs.every((cost) => chosen.includes(cost)),
-  )?.mana
+  return totalOf(options, chosen)?.mana
 }
 
 /** A run of mana symbols in a label, and the name before it. */
@@ -222,6 +226,17 @@ export function refusal(
   return held === undefined
     ? undefined
     : `Only one gift can be promised: take back "${held.label}" to choose "${cost.label}".`
+}
+
+/**
+ * Why the costs `chosen` cannot all be paid now, though each alone can, or undefined when they can: the whole cost and
+ * the way out of it.
+ */
+export function tooMuch(options: CostsOptions, chosen: readonly number[]): string | undefined {
+  const total = totalOf(options, chosen)
+  if (total?.unpaid !== true) return undefined
+  const all = chosen.length === 2 ? 'both' : `all ${chosen.length}`
+  return `You cannot pay for ${all}: ${costText(total.mana)} in all. Take one back.`
 }
 
 /** The indices of the chosen costs, in ascending order, as the answer lists them. */

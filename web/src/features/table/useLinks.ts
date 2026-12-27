@@ -4,11 +4,14 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { LastingView, ObjectId, ObjectView } from '@/protocol/generated'
 import { attachedWords, attachesOf } from './attachMarks'
-import type { Links } from './cardModel'
+import type { CardNews, Links } from './cardModel'
+import { newsOf } from '@/play/sinceTurn'
+import type { News } from '@/play/sinceTurn'
 import { doingOf } from './doing'
 import type { Doing } from './doing'
 import { useSeatNamer, useViewerSeat } from './names'
 import { useFrontFaceName } from './printed'
+import { isActiveSeat } from './selectors'
 import { useDoors } from './useDoors'
 import { useStable } from './useStable'
 
@@ -19,6 +22,39 @@ function partnerName(partner: ObjectView | undefined): string {
 
 const NO_WAITS: readonly LastingView[] = []
 const NO_DOING: readonly Doing[] = []
+const NO_IDS: readonly ObjectId[] = []
+
+/**
+ * What is new about the card or pile `ids` since the viewer's last turn, until their first play: the news most of them
+ * share, with their number where the rest have none. The same object until it changes.
+ */
+export function useNews(ids: readonly ObjectId[]): CardNews | undefined {
+  const key = usePlay((state) => {
+    if (state.since?.open !== true) return ''
+    const counts = new Map<News, number>()
+    for (const id of ids) {
+      const object = state.objectsById[id]
+      const news = object === undefined ? null : newsOf(state.since, object)
+      if (news !== null) counts.set(news, (counts.get(news) ?? 0) + 1)
+    }
+    const [most] = [...counts].sort(([, a], [, b]) => b - a)
+    const seat = state.objectsById[ids[0] ?? -1]?.controller
+    const idle = seat !== undefined && !isActiveSeat(state, seat)
+    return most === undefined
+      ? ''
+      : `${most[0]} ${most[1] === ids.length ? '' : most[1]} ${idle ? 'idle' : ''}`
+  })
+  return useMemo(() => {
+    const [what, count, idle] = key.split(' ')
+    return what === undefined || what === ''
+      ? undefined
+      : {
+          what: what as News,
+          count: count === undefined || count === '' ? undefined : Number(count),
+          idle: idle === 'idle',
+        }
+  }, [key])
+}
 
 /** What resolved abilities left on `object` (`doing.ts`); the same list until its words change. */
 function useDoing(object: ObjectView | undefined): readonly Doing[] {
@@ -87,8 +123,9 @@ export function useLinks(object: ObjectView | undefined): Links {
   const protectorSeat = object?.protector
   const protector = protectorSeat === undefined ? undefined : namer(protectorSeat)
   const doing = useDoing(object)
+  const news = useNews(object === undefined ? NO_IDS : [object.id])
   return useMemo(
-    () => ({ host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing }),
-    [host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing],
+    () => ({ host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing, news }),
+    [host, attaches, spoken, copyOf, frontFace, partner, doors, protector, doing, news],
   )
 }

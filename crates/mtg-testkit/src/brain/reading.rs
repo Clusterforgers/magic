@@ -13,6 +13,7 @@ use mtg_engine::zones::Zone;
 
 use super::priority::{Window, window};
 use super::seen::Seen;
+use super::sim::Horizon;
 use super::threat;
 
 /// What the quick answers of a rollout for `seat` read ([`super::sim::Search::quick`]).
@@ -30,6 +31,23 @@ pub const fn tree(seat: PlayerId) -> Reading {
         seat,
         reads: tree_reads,
     }
+}
+
+/// What a simulation for `seat` played on to `horizon` reads: what a rollout does, but nothing at the empty stack where
+/// one that settles ends, and nothing at all while no seat makes `plays` of its own.
+pub const fn simulation(seat: PlayerId, horizon: Horizon, plays: bool) -> Reading {
+    Reading {
+        seat,
+        reads: match horizon {
+            _ if !plays => |_, _, _| false,
+            Horizon::Settle => settling_reads,
+            _ => rollout_reads,
+        },
+    }
+}
+
+fn settling_reads(state: &GameState, seat: PlayerId, asked: PlayerId) -> bool {
+    !state.stack().is_empty() && rollout_reads(state, seat, asked)
 }
 
 fn tree_reads(state: &GameState, seat: PlayerId, asked: PlayerId) -> bool {
@@ -90,13 +108,13 @@ mod tests {
     use rstest::rstest;
 
     use mtg_engine::Engine;
-    use mtg_engine::decision::Answer;
+    use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 
     use super::*;
     use crate::bot::apply_answer;
     use crate::brain::deep::rollout_settings;
     use crate::brain::eval::Weights;
-    use crate::brain::sim::Search;
+    use crate::brain::sim::{Search, Settings, Start, reached};
     use crate::brain_decks::{Duel, duel_setup};
     use crate::commander_cards::commander_fuzz_setup;
 
@@ -136,5 +154,77 @@ mod tests {
         let engine = Engine::new(commander_fuzz_setup(4, seed).unwrap()).unwrap();
         let whole = played(engine.clone(), seed, 1_200, false);
         assert_eq!(played(engine, seed, 1_200, true), whole);
+    }
+
+    /// The state a simulation of `answer` leaves at `horizon`, with the options `reading` names worked out.
+    fn left_by(
+        engine: &Engine,
+        answer: Answer,
+        settings: Settings,
+        horizon: Horizon,
+        reading: Option<Reading>,
+    ) -> Option<u64> {
+        let mut sim = engine.clone();
+        let mut policy = Search::new(PlayerId::from_index(0), settings, 5);
+        let start = Start {
+            turn: sim.state().turn().number(),
+        };
+        sim.set_reading(reading);
+        let decision = sim.decision()?.clone();
+        apply_answer(&mut sim, &decision, answer).ok()?;
+        policy.prime(&sim);
+        for step in 0..400 {
+            let Some(decision) = sim.decision().cloned() else {
+                break;
+            };
+            if reached(&sim, &decision, start, horizon, step) {
+                break;
+            }
+            let answer = policy.quick(&sim, &decision);
+            apply_answer(&mut sim, &decision, answer).ok()?;
+        }
+        Some(sim.state_hash())
+    }
+
+    #[rstest]
+    fn a_simulation_ends_where_it_would_with_every_option_read(
+        #[values(Settings::NORMAL, Settings::HARD)] settings: Settings,
+        #[values(Horizon::Settle, Horizon::EndOfTurn)] horizon: Horizon,
+        #[values(11, 12)] seed: u64,
+    ) {
+        let seat = PlayerId::from_index(0);
+        let mut engine = Engine::new(commander_fuzz_setup(4, seed).unwrap()).unwrap();
+        let mut policy = Search::new(seat, rollout_settings(Weights::NORMAL), seed).judged(true);
+        policy.prime(&engine);
+        let mut tried = 0;
+        for _ in 0..1_200 {
+            let Some(decision) = engine.decision().cloned() else {
+                break;
+            };
+            if let DecisionKind::Priority(options) = &decision.kind
+                && decision.player == seat
+            {
+                let casts = options.castable.iter().take(2);
+                let casts = casts.map(|id| Answer::Priority(PriorityAction::CastSpell(*id)));
+                for answer in casts.chain([Answer::Priority(PriorityAction::Pass)]) {
+                    let plays = settings.lookahead || settings.fair;
+                    let left_out = Some(simulation(seat, horizon, plays));
+                    let left = |reading| {
+                        left_by(
+                            &engine,
+                            answer.clone(),
+                            settings.untimed(),
+                            horizon,
+                            reading,
+                        )
+                    };
+                    assert_eq!(left(left_out), left(None), "{answer:?}");
+                    tried += 1;
+                }
+            }
+            let answer = policy.quick(&engine, &decision);
+            apply_answer(&mut engine, &decision, answer).unwrap();
+        }
+        assert!(tried > 40, "{tried}");
     }
 }

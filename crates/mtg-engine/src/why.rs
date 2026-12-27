@@ -9,7 +9,7 @@ use mtg_cards::value::{Amount, CastWay, Cmp, Condition};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 
-use crate::decision::{HostBy, Why};
+use crate::decision::{HostBy, ShortMana, Why};
 use crate::mana::{ManaOption, ManaPool};
 use crate::object::{GameObject, ObjectRef};
 use crate::state::GameState;
@@ -97,38 +97,54 @@ pub(crate) fn split_second(state: &GameState) -> Option<Why> {
 }
 
 /// `cost` against the mana at hand: the pool and one use of each source, and the kinds of mana the cost asks for by a
-/// symbol of one kind that neither the pool nor any source makes; `tax` is the commander tax `cost` includes.
+/// symbol of one kind that neither the pool nor any source makes, or makes too little of; `tax` is the commander tax
+/// `cost` includes.
 pub(crate) fn mana(cost: ManaCost, pool: &ManaPool, sources: &[ManaOption], tax: u32) -> Why {
     let at_hand = at_hand(pool, sources, None);
-    let mut missing: Vec<ManaType> = Vec::new();
+    let mut asked: Vec<(ManaType, u32)> = Vec::new();
     for symbol in cost.symbols() {
         let kind = match symbol {
             ManaSymbol::Colored(color) => ManaType::from(*color),
             ManaSymbol::Colorless => ManaType::Colorless,
             _ => continue,
         };
-        let made = pool.get(kind) > 0 || sources.iter().any(|option| option.produces == kind);
-        if !made && !missing.contains(&kind) {
-            missing.push(kind);
+        match asked.iter_mut().find(|(asked, _)| *asked == kind) {
+            Some((_, times)) => *times += 1,
+            None => asked.push((kind, 1)),
+        }
+    }
+    let mut missing: Vec<ManaType> = Vec::new();
+    let mut short: Vec<ShortMana> = Vec::new();
+    for (kind, times) in asked {
+        match self::at_hand(pool, sources, Some(kind)) {
+            0 => missing.push(kind),
+            made if made < times && made < at_hand => short.push(ShortMana {
+                kind,
+                at_hand: made,
+            }),
+            _ => {}
         }
     }
     Why::Mana {
         cost,
         at_hand,
         missing,
+        short,
         tax,
     }
 }
 
-/// The most mana `pool` and one use of each of `sources` make, of the kind `kind` alone when it is given.
+/// The most mana `pool` and one use of each of `sources` make, of the kind `kind` alone when it is given: all a tap adds,
+/// what others add to it too, less the mana the use costs.
 fn at_hand(pool: &ManaPool, sources: &[ManaOption], kind: Option<ManaType>) -> u32 {
     let mut best: BTreeMap<ObjectId, u32> = BTreeMap::new();
-    for option in sources
-        .iter()
-        .filter(|option| kind.is_none_or(|kind| option.produces == kind))
-    {
+    for option in sources {
+        let made = kind.map_or_else(
+            || option.amount().saturating_sub(option.cost.mana_value()),
+            |kind| option.amount_of(kind),
+        );
         let most = best.entry(option.source.object).or_default();
-        *most = (*most).max(option.count.max(1));
+        *most = (*most).max(made);
     }
     let floating = kind.map_or_else(|| pool.total(), |kind| pool.get(kind));
     floating.saturating_add(best.values().sum::<u32>())

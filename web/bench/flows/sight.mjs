@@ -2,8 +2,8 @@
  * Questions a fresh reader is asked to answer at first sight (docs/ui-measure.md, Moments), played to their end. Shaped as
  * the flows of `table.mjs`.
  */
-import { castAt } from '../lib/table.mjs'
-import { bo, duel, last, on } from './told.mjs'
+import { attackSeat, castAt } from '../lib/table.mjs'
+import { bo, duel, last, life, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
 const EQUAL_UNASKED = '24caf50a6'
@@ -11,10 +11,14 @@ const EQUAL_UNASKED = '24caf50a6'
 /** The commit from which one answer stands for equal triggers that ask the same. */
 const ONE_ANSWER = '4b2224198'
 
+/** From here a seat whose only answer is a draw that waits is not stopped at another's object. */
+const DRAW_WAITS = 'd5d92466a'
+
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
 // A flow is checked in the view of a seat across, which sees no hand but yours by its count.
 const inYard = (view, name) => view.objects.some((one) => one.name === name && one.zone?.Graveyard === 0)
+
 /** Four seats of which Bo has `theirs`. */
 const pod = (you, theirs, rest = {}) => ({
   seats: [
@@ -56,6 +60,70 @@ export const SIGHT = [
     fewest: { clicks: 1, questions: 1 },
     // Two cards drawn, by the count the seats across see, and nothing left to answer.
     done: ({ view }) => view.players.find((one) => one.seat === 0)?.hand.count >= 3,
+  },
+  {
+    id: 'died-and-asks',
+    goal: 'Bo destroyed your Goblin Arsonist. Let its trigger deal 1 damage to Bo.',
+    asks: /arsonist|damage|target/i,
+    weight: 2,
+    kinds: ['ChooseTargets', 'YesNo'],
+    table: pod(
+      { hand: ['Serra Angel'], battlefield: ['Mountain*4', 'Goblin Arsonist'] },
+      { hand: ['Lightning Bolt'], battlefield: ['Mountain*4'] },
+      { at: [5, 1, 'Main1'] },
+    ),
+    across: { 1: castAt('Lightning Bolt', 'Goblin Arsonist') },
+    lead: { until: { kind: 'ChooseTargets' } },
+    steps: ['player 1', 'css [data-answer=yes]'],
+    also: ['css [role=group][aria-label=Players] button >> nth=0'],
+    touch: ['button Bo*', 'css [data-answer=yes]'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => life(view, 1) === 19,
+  },
+  {
+    id: 'their-attack',
+    goal: 'Another player attacks. Do nothing about it and let the game go on.',
+    asks: /attack/i,
+    weight: 3,
+    kinds: ['Priority'],
+    table: {
+      at: [6, 2, 'BeginCombat'],
+      seats: [
+        { hand: ['Lightning Bolt', 'Serra Angel'], battlefield: ['Mountain*4', 'Hill Giant'] },
+        { hand: ['Forest'], battlefield: ['Forest*4', 'Grizzly Bears'] },
+        { hand: ['Island'], battlefield: ['Plains*5', 'Serra Angel', 'Silvercoat Lion'] },
+        { hand: ['Swamp'], battlefield: ['Swamp*4', 'Goblin Piker'] },
+      ],
+    },
+    across: { 2: [attackSeat(1)] },
+    lead: { until: { kind: 'Priority', step: 'DeclareAttackers' } },
+    steps: ['button Continue', 'button Continue'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => life(view, 1) < 20,
+  },
+  {
+    id: 'waiting-draw',
+    goal: 'Play your Island on your own turn.',
+    asks: /resolve|respond|draw|wait|land|play/i,
+    weight: 3,
+    kinds: ['Priority'],
+    table: duel(
+      { hand: ['Island', 'Serra Angel'], battlefield: ['Island*3', 'Mind Stone'] },
+      { hand: ['Grizzly Bears*3'], battlefield: ['Forest*6'] },
+      { at: [6, 1, 'Main1'] },
+    ),
+    across: { 1: Array(3).fill(castAt('Grizzly Bears')).flat() },
+    comes: 15_000,
+    ways: [
+      {
+        name: 'each creature is let resolve',
+        until: DRAW_WAITS,
+        steps: ['button Resolve', 'button Resolve', 'button Resolve', 'hand Island'],
+      },
+      { name: 'a draw that waits stops nobody', since: DRAW_WAITS, steps: ['hand Island'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => on(view, 'Island', 0).length === 4,
   },
   {
     id: 'scry-two',

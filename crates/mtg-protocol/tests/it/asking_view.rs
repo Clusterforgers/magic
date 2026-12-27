@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardIdentity;
 use mtg_cards::effect::Effect;
-use mtg_cards::refs::Ref;
+use mtg_cards::refs::{Ref, Targetable};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{NumberChoice, Target, TargetChoice, YesNoChoice};
@@ -14,8 +14,8 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Answer, Decision, DecisionKind};
 use mtg_protocol::{AskingView, DecidingView, DecisionName};
-use mtg_testkit::cards::{burn, creature, forest, free_creature, gain_life, mountain};
-use mtg_testkit::trigger_cards::{watcher, when};
+use mtg_testkit::cards::{burn, creature, damage, forest, free_creature, gain_life, mountain};
+use mtg_testkit::trigger_cards::{aimed_at, creature_with, trigger, watcher, when};
 use mtg_testkit::x_cards::blaze;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
@@ -196,6 +196,42 @@ fn a_source_that_left_keeps_the_card_it_last_was(#[case] identity: Option<CardId
     pass_to_question(&mut driver);
     let asking = asking(&driver).unwrap();
     assert_eq!(asking.source, None);
+    assert_eq!(asking.identity, identity);
+}
+
+/// The Martyr of [`martyr_table`], which deals 1 damage to a target instead: it asks before it is on the stack.
+#[rstest]
+#[case::printed(Some(printed()))]
+#[case::a_token(None)]
+fn a_source_that_left_before_its_trigger_is_on_the_stack_keeps_its_name_and_card(
+    #[case] identity: Option<CardIdentity>,
+) {
+    let mut martyr = (*creature_with(
+        "Martyr",
+        vec![aimed_at(
+            trigger(when::this_dies(), vec![damage(Ref::Target(0), 1)]),
+            Targetable::AnyTarget,
+        )],
+    ))
+    .clone();
+    martyr.identity = identity.clone();
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .battlefield(0, [ready(Arc::new(martyr)), ready(mountain())])
+            .hand(0, [burn("Bolt", 3)]),
+    )
+    .unwrap();
+    let martyr = driver
+        .state()
+        .object(driver.id_of("Martyr").unwrap())
+        .unwrap()
+        .reference();
+    driver.cast_at("Bolt", &[Target::Object(martyr)]).unwrap();
+    pass_to_question(&mut driver);
+    let decision = driver.decision().unwrap();
+    let asking = AskingView::in_game(driver.engine(), decision.player, decision).unwrap();
+    assert_eq!((asking.stack, asking.source), (None, None));
+    assert_eq!(asking.name, "Martyr");
     assert_eq!(asking.identity, identity);
 }
 

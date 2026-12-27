@@ -24,6 +24,7 @@ use super::rules;
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use crate::bot::RandomBot;
+use crate::loop_answer::piled_on_top;
 
 /// Whether `effect` chooses some cards and does something with the rest.
 fn splits(effect: &Effect) -> bool {
@@ -554,24 +555,37 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
             Answer::ChooseNumber(NumberChoice::Number(*most))
         }
         DecisionKind::ChooseMode(options)
-            if follows(Rule::Looks) && options.cheapest.is_empty() && !options.repeat =>
+            if follows(Rule::Priced) && !options.cheapest.is_empty() && options.min <= 1 =>
         {
             let fit = questions::fitting(&seen, options);
-            let mut fitting = options.clone();
-            fitting.modes.retain(|mode| fit.contains(&mode.index));
-            fitting.max = fitting
-                .max
-                .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
-            let narrowed = Decision {
-                player: decision.player,
-                kind: DecisionKind::ChooseMode(fitting),
-            };
-            random.choose_in(&narrowed, engine.state())
+            let mut cheap = options.cheapest.iter();
+            let mode = cheap.find(|mode| fit.contains(mode));
+            let mode = *mode.unwrap_or(&options.cheapest[0]);
+            Answer::ChooseMode(ModeChoice::Modes(vec![mode]))
+        }
+        DecisionKind::ChooseMode(options)
+            if follows(Rule::Looks) && options.cheapest.is_empty() && !options.repeat =>
+        {
+            random.choose_in(&fitting_modes(&seen, options), engine.state())
         }
         DecisionKind::OrderCards(options) if follows(Rule::Orders) => {
             questions::ordered(&seen, options)
         }
         _ => random.choose_in(decision, engine.state()),
+    }
+}
+
+/// The question for modes with only those that fit the seat ([`questions::fitting`]).
+fn fitting_modes(seen: &Seen<'_>, options: &ModeOptions) -> Decision {
+    let fit = questions::fitting(seen, options);
+    let mut fitting = options.clone();
+    fitting.modes.retain(|mode| fit.contains(&mode.index));
+    fitting.max = fitting
+        .max
+        .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
+    Decision {
+        player: seen.seat(),
+        kind: DecisionKind::ChooseMode(fitting),
     }
 }
 
@@ -679,11 +693,13 @@ const MODES: usize = 6;
 const MODE_SETS: usize = 14;
 
 /// The sets of modes worth trying, larger ones first: none with a target only on the wrong side while others are
-/// enough, and with modes that cost mana the cheapest ones together.
+/// enough. With modes that cost mana the cheapest ones together come first: the mana pays for them, and the engine
+/// refuses a simulation the sets it does not pay for.
 fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec<Answer> {
     let (least, most) = (options.min.max(1) as usize, options.max.max(1) as usize);
     let modes = |set: Vec<usize>| Answer::ChooseMode(ModeChoice::Modes(set));
-    if !options.cheapest.is_empty() {
+    let costed = !options.cheapest.is_empty();
+    if costed && !follows(Rule::Priced) {
         let sizes = least..=most.min(options.cheapest.len());
         return sizes
             .rev()
@@ -712,6 +728,12 @@ fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec
         .filter(|set: &Vec<usize>| (least..=most).contains(&set.len()))
         .collect();
     sets.sort_by_key(|set| std::cmp::Reverse(set.len()));
+    if costed {
+        sets.insert(
+            0,
+            options.cheapest[..most.min(options.cheapest.len())].to_vec(),
+        );
+    }
     sets.into_iter().take(MODE_SETS).map(modes).collect()
 }
 
@@ -894,6 +916,9 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
             }
         }
         DecisionKind::OrderTriggers(options) if follows(Rule::Orders) => {
+            if let Some(piled) = piled_on_top(engine, decision.player, options) {
+                return vec![piled];
+            }
             answers.extend(questions::trigger_orders(options));
         }
         DecisionKind::ChooseReplacement(options) if follows(Rule::Orders) => {
@@ -948,12 +973,17 @@ pub(super) fn moment(engine: &Engine) -> Horizon {
     }
     .and_then(|id| engine.state().object(id))
     .is_some_and(|object| object.card().types.contains(&CardType::Instant));
-    let ahead = matches!(turn.step(), Step::Main1 | Step::BeginCombat)
-        && matches!(kind, Some(DecisionKind::ChooseTargets(_)))
+    let before_combat = match kind {
+        Some(DecisionKind::ChooseTargets(_)) => follows(Rule::Ahead),
+        Some(DecisionKind::ChooseNumber(options)) => options.cost.is_some() && follows(Rule::Reach),
+        _ => false,
+    };
+    let ahead = before_combat
+        && matches!(turn.step(), Step::Main1 | Step::BeginCombat)
         && engine
             .decision()
             .is_some_and(|decision| engine.state().is_active(decision.player));
-    if ((fighting || instant) && follows(Rule::Moments)) || (ahead && follows(Rule::Ahead)) {
+    if ((fighting || instant) && follows(Rule::Moments)) || ahead {
         Horizon::EndOfTurn
     } else {
         Horizon::Settle
@@ -1048,4 +1078,45 @@ pub fn searched_choice(
     search
         .best(engine, answers, moment(engine))
         .map_or(fallback, |(answer, _)| answer)
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: an X is judged by the combat ahead while the seat still has one, and once the stack has settled after it.
+    use mtg_core::ids::PlayerId;
+    use rstest::rstest;
+
+    use super::super::knobs::{Knobs, knobs, with_knobs};
+    use super::*;
+    use crate::cards::island;
+    use crate::corpus::card;
+    use crate::driver::Driver;
+    use crate::{Scenario, ready};
+
+    #[rstest]
+    #[case::before_the_attack(Step::Main1, 0, 0.0, Horizon::EndOfTurn)]
+    #[case::after_it(Step::Main2, 0, 0.0, Horizon::Settle)]
+    #[case::in_the_turn_of_another(Step::Main1, 1, 0.0, Horizon::Settle)]
+    #[case::without_the_rule(Step::Main1, 0, 78.0, Horizon::Settle)]
+    fn an_x_is_judged_by_the_combat_ahead(
+        #[case] step: Step,
+        #[case] active: usize,
+        #[case] without: f64,
+        #[case] expected: Horizon,
+    ) {
+        let lands = (0..4).map(|_| ready(island()));
+        let scenario = Scenario::new(2)
+            .at(5, active, step)
+            .hand(0, [card("Blue Sun's Zenith").unwrap()])
+            .battlefield(0, lands);
+        let mut driver = Driver::from_scenario(scenario).unwrap();
+        while driver.decision().unwrap().player != PlayerId::from_index(0) {
+            driver.pass().unwrap();
+        }
+        driver.begin_cast("Blue Sun's Zenith").unwrap();
+        let asked = driver.decision().unwrap();
+        assert!(matches!(asked.kind, DecisionKind::ChooseNumber(_)));
+        let judged = with_knobs(Knobs { without, ..knobs() }, || moment(driver.engine()));
+        assert_eq!(judged, expected);
+    }
 }

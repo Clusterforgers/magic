@@ -6,6 +6,7 @@ import { card, permanent } from '@/test-utils/cards'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { CardRow } from './CardRow'
+import { CardStack } from './CardStack'
 import { HeadMarks } from './HeadMarks'
 
 const ID = 900
@@ -37,6 +38,46 @@ describe('HeadMarks', () => {
     const words = [...marks.querySelectorAll('[title]')].map((mark) => mark.getAttribute('title'))
     const pile = /×\d+/.exec(marks.querySelector('[data-slot="head-count"]')?.textContent ?? '')?.[0]
     expect([...words, ...(pile === undefined ? [] : [pile])].join(' ')).toBe(said)
+  })
+
+  it.each<[string, Partial<ObjectView>, string | null]>([
+    ['one mana', {}, null],
+    [
+      'two mana',
+      { activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: ['Green', 'Green'] }] }] },
+      'G2',
+    ],
+    ['no mana now', { activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: [] }] }] }, '0'],
+    [
+      'two mana, tapped',
+      {
+        permanent: TAPPED,
+        activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: ['Green', 'Green'] }] }],
+      },
+      null,
+    ],
+  ])('marks a land whose tap gives %s only where that is not one', (_name, object, said) => {
+    const forest = { types: ['Land'], abilities: [{ Mana: { produces: 'Green' } }], ...object }
+    const land = card({
+      ...(forest as Partial<ObjectView>),
+      id: ID,
+      permanent: object.permanent ?? permanent({}).permanent,
+    })
+    const box = show(<HeadMarks id={ID} />, [land])
+    expect(box.querySelector('[data-slot="head-mana"]')?.textContent ?? null).toBe(said)
+  })
+
+  it.each([
+    ['in view beside its count', false, 'G2'],
+    ['on the name line of a covered one instead', true, null],
+  ])('says what a land of a pile makes: %s', (_name, covered, said) => {
+    const ways = [{ mana: ['Green' as const, 'Green' as const] }]
+    const lands = [906, 907].map((id) =>
+      card({ id, types: ['Land'], activated: [{ cost: '{T}', effect: '', mana: true, ways }] }),
+    )
+    const stack = <CardStack id={906} members={[906, 907]} count={2} covered={covered} onOpen={() => {}} />
+    const strip = show(stack, lands).querySelector('[data-slot="mana-strip"]')
+    expect(strip?.textContent ?? null).toBe(said)
   })
 
   it('stands on every covered card of a fanned pile and on no other', () => {

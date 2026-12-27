@@ -9,7 +9,9 @@ use std::hash::{Hash, Hasher};
 use mtg_core::card::Supertype;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::AbilityRef;
-use mtg_engine::choose::{CardsChoice, Target, TargetChoice, YesNoChoice};
+use mtg_engine::choose::{
+    CardsChoice, Target, TargetChoice, TriggersChoice, TriggersOptions, YesNoChoice,
+};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use mtg_engine::hash::StableHasher;
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopStep};
@@ -208,10 +210,11 @@ struct Aimed {
 
 impl Again {
     /// The answer that ends a loop where `decision` would go on with one: an offer turned down ([`declined`],
-    /// [`Self::declined`]) or an object of another name taken ([`Self::elsewhere`]).
+    /// [`Self::declined`]) or another object taken ([`circling`], [`Self::elsewhere`]).
     pub fn ended(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         declined(engine, decision)
             .or_else(|| self.declined(engine, decision))
+            .or_else(|| circling(engine, decision))
             .or_else(|| self.elsewhere(engine, decision))
     }
 
@@ -254,32 +257,7 @@ impl Again {
         let spent = |object: ObjectId| {
             aimed(object).is_some_and(|aimed| aimed.worn || aimed.rounds >= OFFERS)
         };
-        let worn = open.iter().copied().find(|object| spent(*object))?;
-        let seen = Seen::new(engine.state(), decision.player);
-        let side = |object: ObjectId| {
-            engine
-                .state()
-                .object(object)
-                .map(|object| seen.is_teammate(object.controller()))
-        };
-        let left = |object: ObjectId| !spent(object) && side(object) == side(worn);
-        match &decision.kind {
-            DecisionKind::ChooseTargets(options) => {
-                let mut options = options.clone();
-                options
-                    .legal
-                    .retain(|target| matches!(target, Target::Object(object) if left(object.id)));
-                let best = rank_targets(&seen, &options).first().copied()?;
-                Some(target_answer(&options, vec![best]))
-            }
-            DecisionKind::ChooseCards(options) => {
-                let mut options = options.clone();
-                options.from.retain(|card| left(*card));
-                let any = !options.from.is_empty();
-                any.then(|| Answer::ChooseCards(CardsChoice(pick_cards(&seen, &options))))
-            }
-            _ => None,
-        }
+        other_than(engine, decision, &open, spent)
     }
 
     /// The activations that would go on with a loop by hand: an ability tokens made this turn have used [`FEW`] times,
@@ -400,6 +378,80 @@ impl Again {
     }
 }
 
+/// Another target for a trigger that comes back while the ones before it still wait on the stack (two Black Bolts, Inhuman
+/// King that aim at each other), once [`AGAIN`] of them are aimed at one of the objects it may take: nothing resolves
+/// between them, and no player gets priority to end it.
+fn circling(engine: &Engine, decision: &Decision) -> Option<Answer> {
+    if !matches!(decision.kind, DecisionKind::ChooseTargets(_)) {
+        return None;
+    }
+    let (id, open) = forced(decision)?;
+    let source = name(engine, id)?;
+    other_than(engine, decision, &open, |object| {
+        waves(engine, decision.player, source, object) >= AGAIN
+    })
+}
+
+/// How many times abilities of sources called `source` went on the stack under `player`'s control and wait there aimed at
+/// `object`, those that lie together counted once.
+fn waves(engine: &Engine, player: PlayerId, source: &str, object: ObjectId) -> usize {
+    let state = engine.state();
+    let (mut waves, mut counted) = (0, false);
+    for waits in state.stack().iter().filter_map(|id| state.object(*id)) {
+        let ability = waits
+            .ability()
+            .filter(|_| waits.controller() == player)
+            .filter(|ability| name(engine, ability.source().id) == Some(source));
+        if ability.is_none() {
+            counted = false;
+            continue;
+        }
+        let mut targets = waits.choices().targets.iter().flatten();
+        let aimed = |target: &Target| matches!(target, Target::Object(at) if at.id == object);
+        if !counted && targets.any(aimed) {
+            waves += 1;
+            counted = true;
+        }
+    }
+    waves
+}
+
+/// The best answer to `decision` among the objects of `open` that are not `spent`, on the side of the first that is;
+/// `None` when none is spent or no other is left.
+fn other_than(
+    engine: &Engine,
+    decision: &Decision,
+    open: &[ObjectId],
+    spent: impl Fn(ObjectId) -> bool,
+) -> Option<Answer> {
+    let worn = open.iter().copied().find(|object| spent(*object))?;
+    let seen = Seen::new(engine.state(), decision.player);
+    let side = |object: ObjectId| {
+        engine
+            .state()
+            .object(object)
+            .map(|object| seen.is_teammate(object.controller()))
+    };
+    let left = |object: ObjectId| !spent(object) && side(object) == side(worn);
+    match &decision.kind {
+        DecisionKind::ChooseTargets(options) => {
+            let mut options = options.clone();
+            options
+                .legal
+                .retain(|target| matches!(target, Target::Object(object) if left(object.id)));
+            let best = rank_targets(&seen, &options).first().copied()?;
+            Some(target_answer(&options, vec![best]))
+        }
+        DecisionKind::ChooseCards(options) => {
+            let mut options = options.clone();
+            options.from.retain(|card| left(*card));
+            let any = !options.from.is_empty();
+            any.then(|| Answer::ChooseCards(CardsChoice(pick_cards(&seen, &options))))
+        }
+        _ => None,
+    }
+}
+
 /// Whether `object` is in play.
 fn stands(engine: &Engine, object: ObjectId) -> bool {
     let object = engine.state().object(object);
@@ -474,7 +526,11 @@ impl Offers {
     /// counted, unless the opponents have less left to lose than ever before: a loop that kills runs to its end. An
     /// offer that taking one brings back is refused as soon as the player has what it can use of what it makes, a round
     /// costs too much of its life or library ([`Stand::worn`]) or [`WAITING`] of them wait on the stack.
+    /// A trigger that circles takes another target ([`circling`]).
     pub fn refused(&mut self, engine: &Engine, decision: &Decision, most: usize) -> Option<Answer> {
+        if let Some(other) = circling(engine, decision) {
+            return Some(other);
+        }
         let (source, no) = refusal(decision)?;
         let (player, source) = (decision.player, name(engine, source)?);
         let left = left_to_lose(engine, player);
@@ -566,6 +622,23 @@ fn waiting(engine: &Engine, player: PlayerId, source: &str) -> usize {
         .filter_map(|object| object.ability())
         .filter(|ability| name(engine, ability.source().id) == Some(source))
         .count()
+}
+
+/// The order of `player`'s triggers that puts on top what [`AGAIN`] sources of its name wait for on the stack already:
+/// a loop that always brings itself back first never gets to what it is run for. `None` while nothing piles up.
+pub fn piled_on_top(
+    engine: &Engine,
+    player: PlayerId,
+    options: &TriggersOptions,
+) -> Option<Answer> {
+    let piled = |at: &usize| {
+        let source = name(engine, options.triggers[*at].source.id);
+        source.map_or(0, |source| waiting(engine, player, source))
+    };
+    let mut order: Vec<usize> = (0..options.triggers.len()).collect();
+    order.sort_by_cached_key(piled);
+    let most = order.last().map_or(0, piled);
+    (most >= AGAIN).then_some(Answer::OrderTriggers(TriggersChoice(order)))
 }
 
 /// Whether `player` wants more of the tokens `round` made for it ([`wanted`]); `None` when it made none.

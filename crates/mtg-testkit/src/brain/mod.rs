@@ -418,7 +418,7 @@ impl HeuristicBot {
             Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
         let world;
         // Every level: the real table's hidden cards and coming coins are not the seat's to know.
-        let engine = if pending {
+        let engine = if pending && looks_ahead(engine, decision) {
             let mut redealt = engine.clone();
             redealt.redeal(self.seat, key);
             world = redealt;
@@ -488,6 +488,19 @@ impl HeuristicBot {
             }
             _ => search.quick(engine, decision),
         }
+    }
+}
+
+/// Whether the answer to `decision` may come from a simulation, and so from a table whose hidden cards are redealt: not in
+/// a window the seat always passes, for a payment that pays itself or for damage it deals out.
+fn looks_ahead(engine: &Engine, decision: &Decision) -> bool {
+    match &decision.kind {
+        DecisionKind::Priority(_) => {
+            priority::window(&Seen::new(engine.state(), decision.player)) != priority::Window::Idle
+        }
+        DecisionKind::PayMana(options) => !options.auto_available,
+        DecisionKind::AssignDamage(_) => false,
+        _ => true,
     }
 }
 

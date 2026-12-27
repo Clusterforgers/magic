@@ -96,7 +96,8 @@ pub fn creature_value(body: &Body) -> f64 {
         // It only stands there: what is left is its rules.
         return 0.5 + rules_value(body) * 0.5;
     }
-    if body.cant_block {
+    let idle = keys.defender || body.cant_attack || power <= 0.0;
+    if body.cant_block || (idle && follows(Rule::Walls)) {
         value -= 0.5 * toughness;
     }
     value + rules_value(body)

@@ -7,6 +7,7 @@ use std::fmt;
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event};
 
 use crate::bot::{RandomBot, priority_actions};
@@ -31,14 +32,16 @@ pub struct Unanswered {
     pub name: String,
     /// How the last try ended: the answer refused, or the question it was left at.
     pub why: String,
+    /// The seat's permanents, a tapped one with a `*`, for a scenario that shows the same.
+    pub table: String,
 }
 
 impl fmt::Display for Unanswered {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{:?} on turn {}: {:?} ({}): {}",
-            self.player, self.turn, self.action, self.name, self.why
+            "{:?} on turn {}: {:?} ({}): {}; controls {}",
+            self.player, self.turn, self.action, self.name, self.why, self.table
         )
     }
 }
@@ -79,9 +82,28 @@ pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswere
                 name: name_of(engine, &action),
                 action,
                 why,
+                table: table_of(engine, decision.player),
             })
         })
         .collect()
+}
+
+/// The permanents `player` controls by name, a tapped one with a `*`.
+fn table_of(engine: &Engine, player: PlayerId) -> String {
+    let state = engine.state();
+    let names: Vec<String> = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| state.object(*id))
+        .filter(|object| object.controller() == player)
+        .map(|object| {
+            let tapped = object
+                .permanent()
+                .is_some_and(mtg_engine::object::PermanentState::tapped);
+            format!("{}{}", object.card().name, if tapped { "*" } else { "" })
+        })
+        .collect();
+    names.join("; ")
 }
 
 /// The name of the object `action` is about.

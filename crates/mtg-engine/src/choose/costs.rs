@@ -85,6 +85,10 @@ pub struct CostsTotal {
     pub costs: Vec<usize>,
     /// The mana to pay with them.
     pub mana: ManaCost,
+    /// Whether the costs of the set cannot all be paid now, though each alone can.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub unpaid: bool,
 }
 
 /// The answer to a costs decision.

@@ -358,22 +358,29 @@ pub(crate) fn paid_for_x(
             .object(id)
             .is_some_and(|card| card.card().x_in_cost > 0)
         && symbols > 0;
+    let least = if symbols == 0 {
+        0
+    } else {
+        spell_floor(state, player, id)
+    };
+    let color = state
+        .object(id)
+        .and_then(|card| crate::price::spell_x_color(card.card()));
     if rules.is_none() && !limited {
-        return if pays(&cheapest(state, player, id, way, cost)) {
+        let total = crate::price::with_x(cost.clone(), least.saturating_mul(symbols), color);
+        return if pays(&cheapest(state, player, id, way, &total)) {
             XPaid::Paid
         } else {
             XPaid::Short
         };
     }
-    let color = state
-        .object(id)
-        .and_then(|card| crate::price::spell_x_color(card.card()));
-    let most = if symbols == 0 { 0 } else { MOST_X };
+    let most = if symbols == 0 { 0 } else { MOST_X.max(least) };
     let mut barred = false;
-    for x in 0..=most {
+    for x in least..=most {
         let total = crate::price::with_x(cost.clone(), x.saturating_mul(symbols), color);
         if !pays(&cheapest(state, player, id, way, &total)) {
             return match x.checked_sub(1) {
+                _ if x == least => XPaid::Short,
                 Some(_) if barred => XPaid::Forbidden,
                 Some(most) => XPaid::NoTarget { most },
                 None => XPaid::Short,
@@ -511,15 +518,15 @@ fn least_x_chosen(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
         );
         return super::optional::chosen_least_x(ctx, choices)
             .max(way)
-            .max(r107_spell_least_x(ctx));
+            .max(r107_spell_least_x(ctx.state, ctx.source));
     };
     least_of(cost)
 }
 
 /// The least X a spell's required additional cost sets ("X can't be 0.", Ertai's Meddling): it holds for every way the
 /// spell is cast, so a cast without paying its mana cost, which sets X to 0, is not offered (CR 107.3).
-fn r107_spell_least_x(ctx: &Ctx<'_>) -> u32 {
-    let Some(card) = ctx.state.object(ctx.source) else {
+fn r107_spell_least_x(state: &GameState, spell: ObjectId) -> u32 {
+    let Some(card) = state.object(spell) else {
         return 0;
     };
     crate::ability_reader::printed_rules(card.card())
@@ -533,6 +540,29 @@ fn r107_spell_least_x(ctx: &Ctx<'_>) -> u32 {
         })
         .max()
         .unwrap_or(0)
+}
+
+/// The least X the spell `id` can be cast with whatever way pays for it: the one its required costs set, the one its
+/// text defines, or the smallest count of an opponent.
+fn spell_floor(state: &GameState, player: PlayerId, id: ObjectId) -> u32 {
+    let Some(card) = state.object(id) else {
+        return 0;
+    };
+    let defined = crate::ability_reader::printed_rules(card.card())
+        .filter_map(|rule| match &**rule {
+            Ability::AdditionalCost {
+                cost,
+                required: true,
+                ..
+            } => super::fixed_of(state, player, card, cost),
+            _ => None,
+        })
+        .max()
+        .unwrap_or(0);
+    let counted = super::r121_02_x_per_opponent::r121_x_per_opponent(state, player, id)
+        .and_then(|counts| counts.first().copied())
+        .unwrap_or(0);
+    r107_spell_least_x(state, id).max(defined).max(counted)
 }
 
 /// The least X the activated ability's `cost` allows (`least_x`).

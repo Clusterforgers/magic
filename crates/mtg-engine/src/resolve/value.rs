@@ -5083,13 +5083,21 @@ impl<'a> Scope<'a> {
     }
 
     /// A condition on the spell as it is announced: one judged as the announcement ends (`announce/r401_flash.rs`) holds
-    /// before then, so the cast may begin, unless the spell can target nothing of what it must; "it targets" reads the
-    /// targets announced.
+    /// before then, so the cast may begin, unless the spell can target nothing of what it must or none of its additional
+    /// costs can be paid; "it targets" reads the targets announced.
     fn r401_on_cast(&self, condition: &Condition) -> Result<bool, ResolveError> {
-        if let Condition::R401OnCast(inner) = condition
-            && let Condition::R401Targets(what) = &**inner
-        {
-            return self.may_target(what);
+        if let Condition::R401OnCast(inner) = condition {
+            match &**inner {
+                Condition::R401Targets(what) => return self.may_target(what),
+                Condition::AdditionalCostPaid => {
+                    return Ok(crate::ways::may_pay_more(
+                        self.state,
+                        self.controller,
+                        self.source.id,
+                    ));
+                }
+                _ => {}
+            }
         }
         let Condition::R401Targets(what) = condition else {
             return Ok(true);

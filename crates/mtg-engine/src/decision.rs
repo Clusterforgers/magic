@@ -324,6 +324,16 @@ pub struct Refusal {
     pub why: Option<Why>,
 }
 
+/// A kind of mana a cost asks more of than the player can make ([`Why::Mana`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct ShortMana {
+    /// The kind.
+    pub kind: ManaType,
+    /// The most of it the pool and the untapped sources can make.
+    pub at_hand: u32,
+}
+
 /// The detail of an [`Unplayable`] reason, for the player's words (`docs/engine.md`, Refusals). It is worked out by the
 /// same checks that decide the reason.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -347,6 +357,11 @@ pub enum Why {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ManaType>>", optional))]
         missing: Vec<ManaType>,
+        /// The kinds of mana the cost asks more of than can be made, with how much of each can, where that is less than
+        /// `at_hand`.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ShortMana>>", optional))]
+        short: Vec<ShortMana>,
         /// The commander tax the cost includes (CR 903.8), for a commander cast from the command zone.
         #[serde(default, skip_serializing_if = "is_zero")]
         #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]

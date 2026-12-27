@@ -74,6 +74,9 @@ export function statusGlyph(chip: StatusChip): Glyph {
   if (level !== null) return { icon: null, text: `L${countText(Number(level[1]))}`, words }
   const sprocket = /^Sprocket (\d)$/.exec(chip.label)?.[1]
   if (sprocket !== undefined) return { icon: Cog, text: sprocket, words: `On sprocket ${sprocket}` }
+  // A short word that says itself needs no sign to learn.
+  if (chip.kind === 'news')
+    return { icon: null, text: chip.label, words: `${chip.label} since your last turn` }
   return { icon: STATUS_ICON[chip.label] ?? CircleDot, text: '', words }
 }
 

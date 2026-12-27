@@ -103,10 +103,8 @@ describe('the Ring names the abilities it gives', () => {
     ])
     expect(lines).toEqual([
       "The Ring's ability triggers (Nazgûl, Ana's Ring-bearer): draw a card, then discard a card",
-      "The Ring's ability goes on the stack",
       "The Ring's ability begins to resolve",
       'Ana draws Forest',
-      "The Ring's ability finishes resolving",
     ])
   })
 

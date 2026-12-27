@@ -386,6 +386,31 @@ export function covers(cost: ManaCost, spends: readonly Spend[], life: LifeSymbo
   return !spare(cost, spends, life)
 }
 
+/** Mana a payment makes and does not use: how much, and its kind where it can only be one. */
+export interface LeftOver {
+  count: number
+  kind: ManaType | null
+}
+
+/** What stays in the pool once a payment that covers the cost is made (CR 106.4); null where nothing does. */
+export function leftOver(cost: ManaCost, spends: readonly Spend[], life: LifeSymbols = []): LeftOver | null {
+  const readings = netMana(spends).flatMap((have) =>
+    resolutions(cost, life).flatMap((units) => {
+      const { owed, genericOwed, waste } = place(cost, units, have)
+      return owed.length > 0 || genericOwed > 0 ? [] : [{ have, units, waste }]
+    }),
+  )
+  const count = Math.min(...readings.map(({ waste }) => waste))
+  if (readings.length === 0 || count === 0) return null
+  const kinds = new Set(
+    readings.flatMap(({ have, units }) =>
+      MANA_TYPES.filter((type, at) => (have[at] ?? 0) > units.filter((unit) => unit.need === type).length),
+    ),
+  )
+  const [kind = null] = kinds
+  return { count, kind: kinds.size === 1 ? kind : null }
+}
+
 /** True when some way of reading the payment meets the cost with nothing owed and nothing over. */
 function exact(cost: ManaCost, spends: readonly Spend[], life: LifeSymbols): boolean {
   return candidates(cost, spends, life).some(

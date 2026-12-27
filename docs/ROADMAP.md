@@ -110,13 +110,19 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us34) An opponent's spell does not stop a seat whose only answer is a card-draw ability of its board (a Clue, a Mind Stone), without showing the others that it had none (`windows.rs`)
-- [ ] (us35) A permanent that came, grew or changed hands since your last turn wears a quiet mark until your first play (`sinceTurn.ts`, `Card.tsx`)
-- [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
-- [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
-- [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
-- [ ] (us39) A pile of tokens is found at first sight among cards whose cut names begin alike: fresh readers press the first "Goblin…" instead of "Goblin ×15" (`CardStack.tsx`, flow `late-attack`)
-- [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
+- [ ] (us41) The number of a seat's mana counts sources whose mana ability is announced (Vexing Puzzlebox, `ManaShape` announced) where their least is known (`mana_tally.rs`)
+- [ ] (us42) Costs that cannot be paid together say so while an X is open and among more than four extra costs too (`CostsOptions.totals`)
+- [ ] (us43) The own low pod of a crowded boss table keeps the number of its mana in view while mana floats (`SeatPanel`, `fitRow`)
+- [ ] (us34a) Another seat's declared attackers do not stop a seat whose only answer is a draw that waits: 34 of 235 such stops in seeded four-seat games (`windows::verdict`, `draw_answers.rs`)
+- [ ] (us35a) On a phone the tile of an opponent and the "+N" of a full row say that a permanent new since your last turn is behind them (`sinceTurn.ts`)
+- [ ] (us44) The log says what was counted of a trigger's object in plain words, "toughness of Regisaur Alpha is 4" instead of "of the triggering object" (`Ref::Triggering` in `read/phrase.rs`)
+- [ ] (us45) A trigger that "may" have its source do something reads "you may have Goblin Arsonist deal 1 damage", not "you may Goblin Arsonist deals" (the asking card's text)
+- [ ] (us46) The end of the game and a player's fall say by whom and by what ("Cy's attack for 24"), not only "ran out of life"
+- [ ] (us47) The question whether a commander goes to the command zone says what killed or exiled it
+- [ ] (us48) The log says the option chosen or voted for in its words, not "option 2" (`describeChoice`)
+- [ ] (us49) An activated ability's "goes on the stack" repeats the line of its activation (`logFold.ts`)
+- [ ] (us50) A modal spell of which no mode has a legal target (Destroy Evil) is not offered as castable
+- [ ] (us51) The stack chip of an ability with no written text (Mosswort Bridge) says what it does
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
@@ -135,6 +141,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai63b) A second play is scored at the same horizon as the first (`best_sequence` in `brain/priority.rs`)
 - [ ] (ai63c) The colours a payment leaves open for the next spell are weighed (`PayChoice::Auto` in `brain/sim.rs`)
 - [ ] (ai63d) Bots discard cards at will and pay to end or ignore an effect where that gains something (`plays` in `brain/priority.rs`)
+- [ ] (ai63e) Burn spells in hand count together for a kill, the mana of a counterspell is spent while no opponent can cast what it would stop, and cards are plotted (`examples/gap_positions.rs`)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai62a) An attack counts on the trick in hand and on what triggers as creatures attack, for Normal and in simulations (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill` in `brain/suite/clash.rs`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)

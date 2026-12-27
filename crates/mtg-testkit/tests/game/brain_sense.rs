@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 
 use mtg_cards::keyword::Keyword;
+use mtg_engine::choose::{NumberChoice, Target, TargetChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PriorityAction};
 use mtg_engine::rng::GameRng;
@@ -17,7 +18,7 @@ use mtg_testkit::brain::choices::keep;
 use mtg_testkit::brain::combat::sure_damage;
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::{Horizon, Level, Search, Seen, Settings, brain};
-use mtg_testkit::cards::{creature, forest, keyworded, mountain, swamp};
+use mtg_testkit::cards::{creature, forest, island, keyworded, mountain, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
 use mtg_testkit::scenario::tapped;
@@ -543,6 +544,69 @@ fn a_creature_that_must_attack_does_not_wait_on_a_tax_no_one_can_pay(
     let answer = brain(level, 7, pid(0), false).choose(&decision, Some(&engine));
     let refused = apply_answer(&mut engine.clone(), &decision, answer.clone()).err();
     assert!(refused.is_none(), "{answer:?}: {refused:?}");
+}
+
+/// The one untapped blocker is worth less than the giant, and with it gone the attack wins: a target before the own combat
+/// is no slip when the combat says otherwise, and after it the same target is.
+#[rstest]
+#[case::before_the_attack(Step::Main1, 5, false)]
+#[case::the_attack_does_not_win(Step::Main1, 30, true)]
+#[case::after_it(Step::Main2, 5, true)]
+fn a_target_is_judged_by_the_combat_ahead(
+    #[case] step: Step,
+    #[case] life: i32,
+    #[case] slip: bool,
+) {
+    let mut mine: Vec<PresetPermanent> = (0..3).map(|_| ready(swamp())).collect();
+    mine.push(ready(creature("Ours", 3, &[], 5, 5)));
+    let theirs = [
+        ready(creature("Blocker", 2, &[], 2, 2)),
+        tapped(creature("Giant", 6, &[], 7, 7)),
+    ];
+    let scenario = Scenario::new(2)
+        .at(5, 0, step)
+        .hand(0, [card("Murder").unwrap()])
+        .battlefield(0, mine)
+        .battlefield(1, theirs)
+        .life(1, life);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.begin_cast("Murder").unwrap();
+    let decision = driver.decision().unwrap().clone();
+    let DecisionKind::ChooseTargets(options) = &decision.kind else {
+        panic!("no target");
+    };
+    let engine = driver.engine();
+    let named = |target: &&Target| {
+        let object = target.object().and_then(|at| engine.state().object(at.id));
+        object.is_some_and(|object| object.card().name == "Blocker")
+    };
+    let blocker = *options.legal.iter().find(named).unwrap();
+    let answer = Answer::ChooseTargets(TargetChoice::Targets(vec![blocker]));
+    let found = read(engine, &answer);
+    assert_eq!(found.contains(&Slip::WorsePick), slip, "{found:?}");
+}
+
+/// An X that counts targets is no smaller than it can be with one creature to aim at.
+#[rstest]
+#[case::one_creature(1, 1, false)]
+#[case::a_second_is_left_out(2, 1, true)]
+#[case::none_of_one(1, 0, true)]
+fn an_x_is_as_big_as_its_targets_allow(
+    #[case] creatures: usize,
+    #[case] x: u32,
+    #[case] slip: bool,
+) {
+    let mut mine: Vec<PresetPermanent> = (0..6).map(|_| ready(island())).collect();
+    mine.extend((0..creatures).map(|_| ready(creature("Ours", 3, &[], 3, 3))));
+    let scenario = Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .hand(0, [card("Open into Wonder").unwrap()])
+        .battlefield(0, mine);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.begin_cast("Open into Wonder").unwrap();
+    let engine = driver.engine();
+    let found = read(engine, &Answer::ChooseNumber(NumberChoice::Number(x)));
+    assert_eq!(found.contains(&Slip::ZeroForX), slip, "{found:?}");
 }
 
 /// Several triggers that each ask for a life are answered one by one: the last life is never among what is paid.

@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { ManaStrip } from './ManaStrip'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
@@ -7,18 +8,35 @@ import { FOCUS_RING, HIGHLIGHT, SIZE } from './cardSize'
 import type { CardSize } from './cardSize'
 import { CardFace } from './CardFace'
 import { ChosenMark } from './ChosenMark'
+import { useDrawnWidth } from './ImageFace'
 import { useCardMark, useMarksStore } from './prompt/marks'
 import { combatRoleIn } from './selectors'
+import { useNews } from './useLinks'
 import { usePreviewHandlers } from './usePreviewHandlers'
 
-/** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say. */
-export function StackCount({ count, className }: { count: number; className?: string }) {
+/** A card this wide (px) has room for the count of its pile in larger figures. */
+const BIG_COUNT_PX = 56
+
+/** Where the mana mark of a pile stands, clear of a count of one figure and of two. */
+const STRIP_LEFT = { small: ['left-7', 'left-9'], big: ['left-8', 'left-10'] } as const
+
+/** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say; `big` where it has room. */
+export function StackCount({
+  count,
+  big = false,
+  className,
+}: {
+  count: number
+  big?: boolean
+  className?: string
+}) {
   return (
     <span
       aria-hidden="true"
       data-slot="stack-count"
       className={cn(
-        'absolute -bottom-1 -left-1 rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums',
+        'absolute -bottom-1 -left-1 rounded-full bg-foreground px-1.5 text-background tabular-nums',
+        big ? 'text-sm leading-5 font-bold' : 'text-xs leading-4 font-semibold',
         className,
       )}
     >
@@ -72,7 +90,10 @@ export const CardStack = memo(function CardStack({
   // A stack with a member the prompt needs is open unless the prompt takes it whole, as a pile.
   const { highlight, toggles, note } = useCardMark(id)
   const marks = useMarksStore()
+  const drawnWidth = useDrawnWidth(size, fit)
+  const big = drawnWidth >= BIG_COUNT_PX
   const role = usePlay((state) => combatRoleIn(state, id))
+  const news = useNews(members)
   const chosen = highlight === 'selected'
   const picks = chosen || highlight === 'legal'
   // A click opens the stack and pins nothing: it is an act, not a request to look.
@@ -96,7 +117,7 @@ export const CardStack = memo(function CardStack({
       data-in-combat={role === null ? undefined : true}
       data-size={size}
       data-tapped={tapped || undefined}
-      aria-label={`${count} × ${cardLabel(object, role)}, stacked${words}`}
+      aria-label={`${count} × ${cardLabel(object, role, news === undefined ? {} : { news })}, stacked${words}`}
       aria-expanded={picks ? undefined : false}
       aria-pressed={picks && toggles ? chosen : undefined}
       tabIndex={tabbable ? 0 : -1}
@@ -109,12 +130,25 @@ export const CardStack = memo(function CardStack({
         chosen ? PILE_MARK.selected : picks ? PILE_MARK.legal : null,
       )}
     >
-      <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked={!picks} />
+      <CardFace
+        object={object}
+        role={role}
+        size={size}
+        fit={fit}
+        note={note}
+        stacked={!picks}
+        links={news === undefined ? undefined : { news }}
+      />
       {covered ? null : (
-        <StackCount
-          count={count}
-          className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
-        />
+        <>
+          <StackCount
+            count={count}
+            big={big}
+            className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
+          />
+          {/* What one of them gives, beside how many there are. */}
+          <ManaStrip id={id} className={STRIP_LEFT[big ? 'big' : 'small'][count > 9 ? 1 : 0]} />
+        </>
       )}
       {chosen ? <ChosenMark /> : null}
     </button>

@@ -42,6 +42,7 @@ import {
   welcomeRequests,
 } from './flowPrefs'
 import { mergeLogNames, rememberDeparted } from './rememberNames'
+import { sinceAfter, sinceSnapshot } from './sinceTurn'
 import { dueLinesAfter, dueLinesAtSnapshot, owesByHand } from './byHand'
 import { appendLog, createPlayStore, mergeHistory, mySeat } from './store'
 import { savedWatchSide, saveWatchSide } from './watchSide'
@@ -655,6 +656,13 @@ export function createSession(deps: SessionDeps): Session {
         preview: null,
         log: mergeHistory(state.log, message.seq, message.log, message.hosts, message.rewound === true),
         logNames: mergeLogNames(state.logNames, message.names),
+        since: sinceSnapshot(
+          state.since,
+          { view: state.view, objects: state.objectsById },
+          { view, objects: objectsById },
+          { history: message.log ?? [], rewound: message.rewound === true },
+          state.seat,
+        ),
         snapshots: state.snapshots + 1,
         phase: state.result === null ? 'playing' : 'over',
         lobby: null, // the game is on, so the roster of the table before it is over
@@ -694,7 +702,14 @@ export function createSession(deps: SessionDeps): Session {
       byHand: owesByHand(state.byHand, batch.events, state.seat, state.objectsById, objectsById),
       dueLines: dueLinesAfter(state.dueLines, batch.events, state.seat, state.objectsById, objectsById),
       log: appendLog(state.log, batch.from_seq, batch.events, state.objectsById, objectsById, batch.shown),
-      logNames: rememberDeparted(state.logNames, state.objectsById, batch.gone),
+      since: sinceAfter(
+        state.since,
+        { view: state.view, objects: state.objectsById },
+        view,
+        batch.events,
+        state.seat,
+      ),
+      logNames: rememberDeparted(state.logNames, state.objectsById, batch.gone, batch.shown),
       phase: state.result === null ? 'playing' : 'over',
       lobby: null,
       answered: null,

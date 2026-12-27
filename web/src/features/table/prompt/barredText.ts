@@ -4,6 +4,7 @@
  */
 import type { BarredOption, ManaCost, Why } from '@/protocol/generated'
 import { costText } from '../cardModel'
+import { shortOfKind } from '../whyWords'
 import { optionLabel } from './choiceText'
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1)
@@ -36,7 +37,9 @@ export function barredWords(why: Why, short: ManaCost | undefined): string {
         return "It can't be cast from here"
     }
   }
-  if ('Mana' in why) return `Costs ${costText(why.Mana.cost)}: you have ${why.Mana.at_hand} mana`
+  if ('Mana' in why) {
+    return `Costs ${costText(why.Mana.cost)}: you have ${why.Mana.at_hand} mana${shortOfKind(why.Mana)}`
+  }
   if ('Part' in why) return partWords(why.Part.needs)
   if ('Target' in why) return `No target: needs ${why.Target.needs}`
   if ('Host' in why) return `Needs ${why.Host.needs}${why.Host.by === 'Mutate' ? '' : ' to enchant'}`

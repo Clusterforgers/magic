@@ -11,6 +11,7 @@ use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaType;
 
 use crate::mana::ManaOption;
+use crate::mana_tally::Traced;
 use crate::resolve::Scope;
 use crate::rules::ManaRule;
 use crate::state::GameState;
@@ -32,14 +33,31 @@ pub(crate) fn fold(
     player: PlayerId,
     options: Vec<ManaOption>,
 ) -> Vec<ManaOption> {
+    if state.rules().mana.is_empty() {
+        return options;
+    }
+    let traced = fold_traced(
+        state,
+        player,
+        options.into_iter().map(Traced::new).collect(),
+    );
+    traced.into_iter().map(|one| one.option).collect()
+}
+
+/// [`fold`] with each replacement noted on the option it changed.
+pub(crate) fn fold_traced(
+    state: &GameState,
+    player: PlayerId,
+    options: Vec<Traced>,
+) -> Vec<Traced> {
     let rules = &state.rules().mana;
     if rules.is_empty() {
         return options;
     }
-    let mut found: Vec<ManaOption> = Vec::with_capacity(options.len());
+    let mut found: Vec<Traced> = Vec::with_capacity(options.len());
     for option in options {
         for made in orders(state, player, rules, option) {
-            if !found.contains(&made) {
+            if !found.iter().any(|kept| kept.option == made.option) {
                 found.push(made);
             }
         }
@@ -48,19 +66,14 @@ pub(crate) fn fold(
 }
 
 /// The options one option becomes, one for each order of the replacements that makes different mana.
-fn orders(
-    state: &GameState,
-    player: PlayerId,
-    rules: &[ManaRule],
-    option: ManaOption,
-) -> Vec<ManaOption> {
-    if option.tapless {
-        return vec![option];
+fn orders(state: &GameState, player: PlayerId, rules: &[ManaRule], traced: Traced) -> Vec<Traced> {
+    if traced.option.tapless {
+        return vec![traced];
     }
-    let Some(tapped) = state.object(option.source.object) else {
-        return vec![option];
+    let Some(tapped) = state.object(traced.option.source.object) else {
+        return vec![traced];
     };
-    let changes: Vec<ManaChange> = rules
+    let applying: Vec<&ManaRule> = rules
         .iter()
         .filter(|rule| rule.who.contains(&player))
         .filter(|rule| {
@@ -70,25 +83,25 @@ fn orders(
                     .unwrap_or(false)
             })
         })
-        .map(|rule| rule.change)
         .collect();
+    let changes: Vec<ManaChange> = applying.iter().map(|rule| rule.change).collect();
     let ordered = changes.len().min(MOST_ORDERED);
-    let mut found: Vec<ManaOption> = Vec::new();
+    let mut found: Vec<Traced> = Vec::new();
     for changes in r5511_chosen(&changes) {
         for order in permutations(ordered) {
-            let mut next = option.clone();
-            for at in order {
-                change(&mut next, changes[at]);
-            }
+            let mut next = traced.clone();
             // Replacements past the limit apply last, in the order of the rules.
-            for &how in &changes[ordered..] {
-                change(&mut next, how);
+            for at in order.into_iter().chain(ordered..changes.len()) {
+                let before = next.option.amount();
+                change(&mut next.option, changes[at]);
+                next.changed(applying[at].source.id, before);
             }
-            let same = |kept: &ManaOption| {
+            let same = |kept: &Traced| {
+                let (kept, next) = (&kept.option, &next.option);
                 (kept.produces, kept.count, &kept.also) == (next.produces, next.count, &next.also)
             };
             if !found.iter().any(same) {
-                next.source.ability += found.len() * ORDER_STRIDE;
+                next.option.source.ability += found.len() * ORDER_STRIDE;
                 found.push(next);
             }
         }

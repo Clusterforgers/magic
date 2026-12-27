@@ -75,6 +75,13 @@ pub fn named(name: &str) -> Option<Config> {
             "sense" => knobs.sense = value,
             "without" => knobs.without = left_out(value),
             "only" => knobs.only = value,
+            "pack" => {
+                assert!(
+                    (1.0..=4.0).contains(&value),
+                    "no pack has the number {value}"
+                );
+                knobs.pack = value;
+            }
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,

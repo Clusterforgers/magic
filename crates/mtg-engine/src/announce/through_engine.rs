@@ -175,6 +175,7 @@ fn a_cast_that_cannot_go_on_is_taken_back_with_a_logged_reason_and_nothing_else(
                 cost: ManaCost::parse("{9}").unwrap(),
                 at_hand: 4,
                 missing: Vec::new(),
+                short: Vec::new(),
                 tax: 0,
             }),
             activated: false,

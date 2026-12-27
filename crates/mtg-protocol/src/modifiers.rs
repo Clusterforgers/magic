@@ -162,7 +162,11 @@ pub(crate) fn modifier_views(
 }
 
 /// The name the viewer reads for the source `id`, with the id when the viewer sees it on the table.
-fn source_name(state: &GameState, sight: &Sight<'_>, id: ObjectId) -> (String, Option<ObjectId>) {
+pub(crate) fn source_name(
+    state: &GameState,
+    sight: &Sight<'_>,
+    id: ObjectId,
+) -> (String, Option<ObjectId>) {
     let Some(source) = state.object(id) else {
         return ("A card that left the game".to_owned(), None);
     };
@@ -258,7 +262,7 @@ fn add_up(lines: Vec<Line>) -> Vec<ModifierView> {
 
 /// What changes the cost the owner of `object` pays for it now, each change with its source (`ObjectView.modifiers`):
 /// the increases and reductions of cost modifiers and the colors a rule draws anew. Only for a card the viewer sees
-/// whole in a hand or a command zone, where it waits to be cast; `name` is the name the viewer reads on it.
+/// whole in a hand or a command zone, where it waits to be cast, and for a spell on the stack while it is paid for; `name` is the name the viewer reads on it.
 pub(crate) fn cost_views(
     state: &GameState,
     sight: &Sight<'_>,
@@ -266,14 +270,21 @@ pub(crate) fn cost_views(
     look: Look,
     name: &str,
 ) -> Vec<ModifierView> {
-    let waiting = matches!(object.zone(), Zone::Hand(_) | Zone::Command(_));
-    if look != Look::Whole || !waiting || object.kind() != ObjectKind::Card {
+    let priced = matches!(
+        object.zone(),
+        Zone::Hand(_) | Zone::Command(_) | Zone::Stack
+    );
+    if look != Look::Whole || !priced || object.kind() != ObjectKind::Card {
         return Vec::new();
     }
     let Some(printed) = object.card().mana_cost.as_ref() else {
         return Vec::new();
     };
-    let owner = object.owner();
+    let owner = if object.zone() == Zone::Stack {
+        object.controller()
+    } else {
+        object.owner()
+    };
     let named = |source: ObjectId| {
         if source == object.id() {
             (name.to_owned(), Some(source))

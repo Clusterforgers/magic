@@ -126,6 +126,19 @@ pub struct ForecastChange {
 /// when nothing resolves next, when nothing public changes or when the result is not the public state's alone (see the
 /// module docs).
 pub fn stack_forecast(state: &GameState) -> Option<Vec<ForecastChange>> {
+    let run = play_out(state)?;
+    let changes = changes(state, &run, *state.stack().last()?);
+    (!changes.is_empty()).then_some(changes)
+}
+
+/// The state once the top item of the stack has resolved, when the public state alone decides it (see the module docs);
+/// `None` otherwise and when nothing resolves next.
+pub(crate) fn after_top(state: &GameState) -> Option<GameState> {
+    play_out(state).map(|run| run.after)
+}
+
+/// The resolution of the top item of the stack, when the public state alone decides it.
+fn play_out(state: &GameState) -> Option<Resolution> {
     if state.stage() != Stage::Turns || state.resolving().is_some() {
         return None;
     }
@@ -137,15 +150,11 @@ pub fn stack_forecast(state: &GameState) -> Option<Vec<ForecastChange>> {
     run.commit(&crate::stack::resolve_top(state)?)?;
     run.resolve()?;
     run.settle()?;
-    if run.picks.asked().iter().any(|&options| options > 1)
+    let open = run.picks.asked().iter().any(|&options| options > 1)
         || run.after.rng_index() != state.rng_index()
         || run.events.iter().any(|event| hidden(state, event))
-        || hidden_zone_changed(state, &run.after)
-    {
-        return None;
-    }
-    let changes = changes(state, &run, top);
-    (!changes.is_empty()).then_some(changes)
+        || hidden_zone_changed(state, &run.after);
+    (!open).then_some(run)
 }
 
 /// The resolution played out on a copy of the state.

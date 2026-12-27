@@ -60,6 +60,8 @@ pub struct Knobs {
     pub without: f64,
     /// The number of one rule past 79 that plays alone beside those before; 0 plays all.
     pub only: f64,
+    /// The pack of rules that is left out whole, for measuring ([`pack_of`]); 0 for none.
+    pub pack: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -217,6 +219,12 @@ pub enum Rule {
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
     Guards = 72,
+    /// Modes that cost mana are compared as the others are: each one and every set the mana pays for.
+    Priced = 77,
+    /// An X asked for before the seat's own combat is judged by the attack it leads to, as a target is.
+    Reach = 78,
+    /// Of a creature that cannot attack, or deals no damage, half the toughness counts.
+    Walls = 79,
     /// The attack is weighed as a whole ([`super::clash`]): numbers, real evasion, blocks by several, splits.
     Clash = 80,
     /// Twenty-one damage of one commander and ten poison counters are deaths a block is made against.
@@ -251,7 +259,21 @@ pub fn follows(rule: Rule) -> bool {
     let (knobs, number) = (knobs(), f64::from(rule as u8));
     // Rules are whole numbers: half a step tells two apart.
     let alone = knobs.only < 0.5 || number < 80.0 || (knobs.only - number).abs() < 0.5;
-    knobs.sense >= number && (knobs.without - number).abs() > 0.5 && alone
+    let left_out = (knobs.without - number).abs() < 0.5
+        || (knobs.pack > 0.5 && (knobs.pack - pack_of(rule)).abs() < 0.5);
+    knobs.sense >= number && !left_out && alone
+}
+
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
+/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89); 0 for the rules before them.
+fn pack_of(rule: Rule) -> f64 {
+    match rule as u8 {
+        60..=69 => 2.0,
+        70..=79 => 3.0,
+        80..=89 => 4.0,
+        53.. => 1.0,
+        _ => 0.0,
+    }
 }
 
 impl Knobs {
@@ -283,6 +305,7 @@ impl Knobs {
         sense: 99.0,
         without: 0.0,
         only: 0.0,
+        pack: 0.0,
     };
 
     /// The constants every brain plays with.
@@ -334,6 +357,28 @@ mod tests {
         assert_eq!(plays(52.0, 0.0), [true, true, false]);
         assert_eq!(plays(99.0, 52.0), [true, false, true]);
         assert_eq!(plays(52.0, 2.0), [false, true, false]);
+    }
+
+    #[test]
+    fn a_pack_is_left_out_whole() {
+        let rules = [
+            Rule::Rounds,
+            Rule::Pairs,
+            Rule::Tempo,
+            Rule::Burnt,
+            Rule::Guards,
+            Rule::Clash,
+        ];
+        let plays = |pack: f64| {
+            let mut knobs = Knobs::TUNED;
+            knobs.pack = pack;
+            with_knobs(knobs, || rules.map(follows))
+        };
+        assert_eq!(plays(0.0), [true; 6]);
+        assert_eq!(plays(1.0), [true, false, false, true, true, true]);
+        assert_eq!(plays(2.0), [true, true, true, false, true, true]);
+        assert_eq!(plays(3.0), [true, true, true, true, false, true]);
+        assert_eq!(plays(4.0), [true, true, true, true, true, false]);
     }
 
     #[test]
