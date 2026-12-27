@@ -1,0 +1,331 @@
+=== Dragonskull Summit 1 & Glacial Fortress 1 & Rootbound Crag 2: lands entering together do not see each other
+players 2
+at 5 0 Upkeep
+bf 0 The Mending of Dominaria !klore=2
+gy 0 Dragonskull Summit; Swamp; Glacial Fortress; Plains; Rootbound Crag
+do
+until Main1
+settle
+count 0 Swamp 1
+untapped Swamp
+tapped Dragonskull Summit
+tapped Glacial Fortress
+tapped Rootbound Crag
+=== Dragonskull Summit 2: a nonbasic Mountain will do
+players 2
+bf 0 Stomping Ground
+hand 0 Dragonskull Summit
+do
+land Dragonskull Summit
+untapped Dragonskull Summit
+=== Dragonskull Summit 2: a land without the type does not help
+players 2
+bf 0 Shivan Reef; Forest
+bf 1 Swamp
+hand 0 Dragonskull Summit
+do
+land Dragonskull Summit
+tapped Dragonskull Summit
+=== Drowned Catacomb 2: a nonbasic Swamp will do
+players 2
+bf 0 Blood Crypt
+hand 0 Drowned Catacomb
+do
+land Drowned Catacomb
+untapped Drowned Catacomb
+=== Sunpetal Grove 1: a nonbasic Plains will do
+players 2
+bf 0 Hallowed Fountain
+hand 0 Sunpetal Grove
+do
+land Sunpetal Grove
+untapped Sunpetal Grove
+=== Sunken Hollow 1: it is an Island for what names Islands
+players 2
+bf 0 Forest*5
+bf 1 Sunken Hollow; Canopy Vista; Swamp
+hand 0 Tsunami
+do
+cast Tsunami
+settle
+count 1 Sunken Hollow 0
+count 1 Canopy Vista 1
+=== Sunken Hollow 2: basics that enter with it are not counted
+players 2
+at 5 0 Upkeep
+bf 0 The Mending of Dominaria !klore=2
+gy 0 Sunken Hollow; Swamp; Plains; Forest
+do
+until Main1
+settle
+count 0 Forest 1
+tapped Sunken Hollow
+=== Sunken Hollow 3 & Canopy Vista 2: two of them are no basics
+players 2
+bf 0 Sunken Hollow; Canopy Vista
+hand 0 Canopy Vista
+do
+land Canopy Vista
+tapped Canopy Vista~2
+=== Sunken Hollow 3: two basics are
+players 2
+bf 0 Forest; Forest
+hand 0 Sunken Hollow
+do
+land Sunken Hollow
+untapped Sunken Hollow
+=== Stomping Ground 3: found tapped it stays tapped, life paid or not
+players 2
+bf 0 Forest*2
+hand 0 Farseek
+lib 0 Stomping Ground; Forest
+do
+cast Farseek
+settle
+cards Stomping Ground
+y
+settle
+life 0 18
+tapped Stomping Ground
+=== Temple Garden 3: it is no basic land, but a Forest
+players 2
+bf 0 Forest*4
+hand 0 Rampant Growth; Nature's Lore
+lib 0 Temple Garden; Island
+do
+cast Rampant Growth
+settle
+refuse cards Temple Garden
+cards -
+settle
+cast Nature's Lore
+settle
+cards Temple Garden
+n
+settle
+tapped Temple Garden
+=== Morphic Pool 1 & Rejuvenating Springs 1: opponents who left are not counted
+players 3
+bf 0 Forest
+hand 0 Morphic Pool; Rejuvenating Springs
+do
+concede 2
+land Morphic Pool
+tapped Morphic Pool
+until 3.Main1
+land Rejuvenating Springs
+tapped Rejuvenating Springs
+=== Rejuvenating Springs 1: two opponents left
+players 4
+hand 0 Rejuvenating Springs
+do
+concede 2
+land Rejuvenating Springs
+untapped Rejuvenating Springs
+=== Rejuvenating Springs 2: put there tapped it is tapped
+players 3
+bf 0 Forest*4
+gy 0 Rejuvenating Springs
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+tapped Rejuvenating Springs
+=== Urborg, Tomb of Yawgmoth 1, 2: no land outside the battlefield is a Swamp, itself neither
+players 2
+bf 0 Forest*2; Urborg, Tomb of Yawgmoth
+hand 0 Farseek
+lib 0 Urborg, Tomb of Yawgmoth; Forest; Ancient Tomb
+do
+cast Farseek
+settle
+size lib 0 3
+size hand 0 0
+count 0 Forest 2
+=== Urborg, Tomb of Yawgmoth 3: a land gains the type and the mana, nothing else changes
+players 2
+bf 0 Forest; Urborg, Tomb of Yawgmoth; Ancient Tomb
+do
+is Forest Swamp
+is Forest Forest
+is Forest Basic
+isnt Ancient Tomb Basic
+isnt Ancient Tomb Legendary
+mana Forest for B
+mana Ancient Tomb for C
+pool 0 BCC
+=== Urborg, Tomb of Yawgmoth 4: Blood Moon first
+players 2
+bf 0 Blood Moon; Urborg, Tomb of Yawgmoth; Forest
+do
+is Urborg, Tomb of Yawgmoth Mountain
+isnt Urborg, Tomb of Yawgmoth Swamp
+isnt Forest Swamp
+=== Urborg, Tomb of Yawgmoth 4: Blood Moon last
+players 2
+bf 0 Urborg, Tomb of Yawgmoth; Forest; Blood Moon
+do
+is Urborg, Tomb of Yawgmoth Mountain
+isnt Urborg, Tomb of Yawgmoth Swamp
+isnt Forest Swamp
+=== Yavimaya, Cradle of Growth 1, 2: no land outside the battlefield is a Forest, itself neither
+players 2
+bf 0 Forest*2; Yavimaya, Cradle of Growth
+hand 0 Nature's Lore
+lib 0 Yavimaya, Cradle of Growth; Island; Ancient Tomb
+do
+cast Nature's Lore
+settle
+size lib 0 3
+count 0 Island 0
+=== Yavimaya, Cradle of Growth 3: a land gains the type and the mana, nothing else changes
+players 2
+bf 0 Island; Yavimaya, Cradle of Growth; Ancient Tomb
+do
+is Island Forest
+is Island Island
+is Island Basic
+mana Island for G
+mana Ancient Tomb for G
+pool 0 GG
+=== Chromatic Lantern 1: lands keep their abilities and types
+players 2
+bf 0 Chromatic Lantern; Ancient Tomb; Forest
+do
+isnt Ancient Tomb Swamp
+is Forest Forest
+isnt Forest Swamp
+mana Ancient Tomb for C
+mana Forest for U
+pool 0 UCC
+life 0 18
+=== City of Brass 1: tapped by an opponent it deals its damage
+players 2
+bf 0 City of Brass
+bf 1 Icy Manipulator; Wastes
+do
+pass
+act Icy Manipulator > City of Brass
+settle
+tapped City of Brass
+life 0 19
+=== City of Brass 2: a spell cast with its mana in response resolves first
+players 2
+bf 0 City of Brass
+hand 0 Lightning Bolt
+do
+mana City of Brass for R
+stack 1
+cast Lightning Bolt > p1
+stack 2
+resolve
+life 1 17
+life 0 20
+settle
+life 0 19
+=== City of Brass 3: tapped while casting, its trigger is above the spell
+players 2
+bf 0 City of Brass
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+stack 2
+resolve
+life 0 19
+life 1 20
+settle
+life 1 17
+=== Shivan Reef 1: the damage is part of the mana ability
+players 2
+bf 0 Shivan Reef
+do
+mana Shivan Reef for U
+stack 0
+life 0 19
+pool 0 U
+=== Shivan Reef 2: the land is a colorless source
+players 2
+bf 0 Shivan Reef; Urza's Armor
+do
+isnt Shivan Reef Red
+isnt Shivan Reef Blue
+mana Shivan Reef for R
+life 0 20
+=== Reflecting Pool 1: costs and conditions are not looked at
+players 2
+bf 0 Reflecting Pool; Spire of Industry !t
+do
+mana Reflecting Pool for G
+pool 0 G
+=== Reflecting Pool 2: two Pools do not help each other
+players 2
+bf 0 Reflecting Pool; Reflecting Pool; Urborg, Tomb of Yawgmoth
+bf 1 Blood Moon
+do
+is Reflecting Pool Mountain
+mana Reflecting Pool for R
+pool 0 R
+=== Reflecting Pool 2: only Pools, no mana
+players 2
+bf 0 Reflecting Pool; Reflecting Pool
+do
+refuse mana Reflecting Pool for G
+refuse mana Reflecting Pool for C
+=== Reflecting Pool 4: colorless is a type
+players 2
+bf 0 Reflecting Pool; Ancient Tomb
+do
+mana Reflecting Pool for C
+pool 0 C
+life 0 20
+=== Reflecting Pool 5: no restriction comes along
+players 2
+bf 0 Reflecting Pool; Ancient Ziggurat
+hand 0 Lightning Bolt
+do
+mana Reflecting Pool for R
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Commander's Sphere 1: no commander, no mana
+players 2
+commander
+bf 0 Commander's Sphere
+do
+refuse mana Commander's Sphere for W
+refuse mana Commander's Sphere for C
+=== Commander's Sphere 2: two commanders give their colors together
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Commander's Sphere
+do
+refuse mana Commander's Sphere for R
+mana Commander's Sphere for U
+pool 0 U
+=== War Room 1: the colors of the identity, not those of the card
+players 2
+commander
+cmd 0 Alesha, Who Smiles at Death
+bf 0 War Room; Wastes*3
+do
+act War Room
+settle
+life 0 37
+size hand 0 1
+=== War Room 2: no commander, no draw
+players 2
+commander
+bf 0 War Room; Wastes*3
+do
+cannot War Room
+=== War Room 3: a commander without colors costs no life
+players 2
+commander
+cmd 0 Kozilek, Butcher of Truth
+bf 0 War Room; Wastes*3
+do
+act War Room
+settle
+life 0 40
+size hand 0 1

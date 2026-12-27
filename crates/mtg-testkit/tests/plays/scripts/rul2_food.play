@@ -1,0 +1,40 @@
+=== The Cabbage Merchant 2: an artifact creature that is a Food pays as one
+players 2
+bf 0 Bosco, Just a Bear; Gingerbrute; Forest*3
+do
+act Bosco, Just a Bear
+settle
+count 0 Gingerbrute 0
+pt Bosco, Just a Bear 6/6
+=== The Cabbage Merchant 2: two Foods tapped, one of them a creature, make mana
+players 2
+bf 0 The Cabbage Merchant; Gingerbrute; Tough Cookie
+hand 0 Llanowar Elves
+do
+act The Cabbage Merchant#2
+opt Green
+stack 0
+pool 0 G
+tapped Gingerbrute
+tapped Tough Cookie
+=== The Cabbage Merchant 5: without its target Bake into a Pie makes no Food
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant; Swamp*3
+hand 0 Bake into a Pie
+hand 1 Murder
+do
+cast Bake into a Pie > Hill Giant
+pass
+cast Murder > Hill Giant
+settle
+count 0 Food 0
+=== The Cabbage Merchant 5: with its target it does
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant
+hand 0 Bake into a Pie
+do
+cast Bake into a Pie > Hill Giant
+settle
+count 0 Food 1

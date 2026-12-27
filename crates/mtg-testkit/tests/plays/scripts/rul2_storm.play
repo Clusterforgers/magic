@@ -1,0 +1,132 @@
+=== Doom Whisperer 1: Notion Rain surveils first, then draws
+players 2
+bf 0 Island*2; Swamp*2
+lib 0 Shock; Forest; Plains; Mountain
+hand 0 Notion Rain
+do
+cast Notion Rain
+settle
+cards Shock; Forest
+settle
+zone hand 0 Plains; Mountain
+life 0 18
+zone gy 0 Notion Rain; Shock; Forest
+=== Doom Whisperer 1: the ability costs two life and may bin both cards
+players 2
+bf 0 Doom Whisperer
+lib 0 Shock; Forest; Plains; Mountain
+do
+act Doom Whisperer
+life 0 18
+settle
+cards Forest
+size lib 0 3
+zone gy 0 Forest
+=== Flusterstorm 1: a countered spell and one from the graveyard count for storm
+players 2
+bf 0 Mountain*3; Island*3
+bf 1 Island*2
+gy 0 Think Twice
+lib 0 Forest*5
+hand 0 Shock; Grapeshot
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+cast gy:Think Twice
+settle
+cast Grapeshot > p1
+stack 2
+resolve
+n
+n
+n
+settle
+life 1 16
+=== Flusterstorm 2: each copy may have a target of its own
+players 2
+bf 0 Mountain*4
+bf 1 Llanowar Elves; Birds of Paradise
+hand 0 Shock; Shock; Grapeshot
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+cast Grapeshot > p1
+resolve
+y
+target Llanowar Elves
+y
+target Birds of Paradise
+settle
+count 1 Llanowar Elves 0
+count 1 Birds of Paradise 0
+life 1 15
+=== Flusterstorm 3: copies are no spells cast for a later storm
+players 2
+bf 0 Mountain*5
+hand 0 Shock; Grapeshot; Grapeshot
+do
+cast Shock > p1
+settle
+cast Grapeshot > p1
+settle
+n
+settle
+life 1 16
+cast Grapeshot > p1
+settle
+n
+n
+settle
+life 1 13
+=== Flusterstorm 4: with the trigger countered there is no copy
+players 2
+bf 0 Mountain*3
+bf 1 Island
+hand 0 Shock; Grapeshot
+hand 1 Stifle
+do
+cast Shock > p1
+settle
+cast Grapeshot > p1
+pass
+cast Stifle > stack:ability of Grapeshot
+settle
+life 1 17
+=== Flusterstorm 5: the copies stay though the spell is countered
+players 2
+bf 0 Mountain*3
+bf 1 Island*2
+hand 0 Shock; Grapeshot
+hand 1 Counterspell
+do
+cast Shock > p1
+settle
+cast Grapeshot > p1
+resolve
+n
+stack 2
+pass
+cast Counterspell > stack:Grapeshot~1
+settle
+life 1 17
+=== Flusterstorm 5: each copy asks its price
+players 2
+bf 0 Mountain*2; Sol Ring
+bf 1 Island
+hand 0 Lightning Bolt
+hand 1 Flusterstorm
+do
+cast Lightning Bolt > p1
+pass
+cast Flusterstorm > stack:Lightning Bolt
+settle
+n
+settle
+y
+settle

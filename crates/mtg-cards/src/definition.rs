@@ -359,14 +359,17 @@ impl CardDefinition {
     }
 
     /// Whether a permanent copies the card with its second part: the bottom half of a flip card, which a status and no
-    /// copiable value turns up, or a prepare spell (CR 710.1c, 723.2b).
+    /// copiable value turns up, a prepare spell or an Adventure (CR 710.1c, 715.2b, 723.2b).
     pub const fn copies_whole(&self) -> bool {
-        matches!(self.layout, Layout::Flip | Layout::Prepare)
+        matches!(
+            self.layout,
+            Layout::Flip | Layout::Prepare | Layout::Adventure
+        )
     }
 
-    /// The faces an exception of a copy effect changes with the card: every one but a prepare spell (CR 723.3c).
+    /// The faces an exception of a copy effect changes with the card: every one but a prepare spell or an Adventure (CR 723.3c).
     pub fn faces_excepted(&mut self) -> impl Iterator<Item = &mut CardDefinition> {
-        let most = if self.layout == Layout::Prepare {
+        let most = if matches!(self.layout, Layout::Prepare | Layout::Adventure) {
             1
         } else {
             self.faces.len()

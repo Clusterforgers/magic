@@ -1,0 +1,154 @@
+=== Twinning Staff 9: both copies of a modal spell keep its mode
+players 2
+bf 0 Island*3; Mountain*3; Twinning Staff
+bf 1 Hill Giant; Colossal Dreadmaw
+hand 0 Izzet Charm; Reverberate
+lib 0 Forest*5
+do
+cast Izzet Charm
+mode 1
+target Colossal Dreadmaw
+cast Reverberate > stack:Izzet Charm
+settle
+target Hill Giant
+settle
+n
+settle
+damaged Hill Giant 2
+damaged Colossal Dreadmaw 4
+
+=== Three Steps Ahead 1: with every target gone nothing of it happens
+players 2
+bf 0 Island*8
+bf 1 Mountain
+hand 0 Three Steps Ahead; Counterspell
+hand 1 Shock
+lib 0 Forest*5
+at 2 1 Main1
+do
+cast Shock > p0
+pass
+cast Three Steps Ahead
+mode 0,2
+target stack:Shock
+cast Counterspell > stack:Shock
+settle
+size hand 0 0
+life 0 20
+
+=== Three Steps Ahead 1: with one target left the other modes happen
+players 2
+bf 0 Island*11; Hill Giant
+bf 1 Mountain
+hand 0 Three Steps Ahead; Counterspell
+hand 1 Shock
+lib 0 Forest*5
+at 2 1 Main1
+do
+cast Shock > p0
+pass
+cast Three Steps Ahead
+mode 0,1,2
+target stack:Shock | Hill Giant
+cast Counterspell > stack:Shock
+settle
+cards Forest~1
+settle
+count 0 Hill Giant 2
+size hand 0 1
+
+=== Three Steps Ahead 2: the token has no counters and is not tapped
+players 2
+bf 0 Island*4; Grizzly Bears !p2 !t
+hand 0 Three Steps Ahead
+do
+cast Three Steps Ahead
+mode 1
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+pt Grizzly Bears~1 4/4
+pt Grizzly Bears~2 2/2
+tapped Grizzly Bears~1
+untapped Grizzly Bears~2
+
+=== Three Steps Ahead 5: a copy of a copy is what that one copied
+players 2
+bf 0 Island*8
+bf 1 Hill Giant
+hand 0 Three Steps Ahead; Clone
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Three Steps Ahead
+mode 1
+target Hill Giant@0
+settle
+count 0 Hill Giant 2
+
+=== Three Steps Ahead 7: without one of its added costs it can't be cast
+players 2
+bf 0 Island*2
+hand 0 Three Steps Ahead
+do
+cannot Three Steps Ahead
+
+=== Three Steps Ahead 14: its mana value is 1 whatever was paid
+players 2
+bf 0 Island*6; Hill Giant
+hand 0 Three Steps Ahead
+do
+cast Three Steps Ahead
+mode 1,2
+target Hill Giant
+mv stack:Three Steps Ahead 1
+taps 0 6
+
+=== Three Steps Ahead 15: what triggers on one mode waits until the last
+players 2
+bf 0 Island*6; Elvish Visionary
+hand 0 Three Steps Ahead
+lib 0 Forest*5
+do
+cast Three Steps Ahead
+mode 1,2
+target Elvish Visionary
+resolve
+cards Forest~1
+size hand 0 1
+count 0 Elvish Visionary 2
+settle
+size hand 0 2
+
+=== Three Steps Ahead 16: the copy has the same modes
+players 2
+bf 0 Island*5
+hand 0 Three Steps Ahead; Twincast
+lib 0 Forest*7
+do
+cast Three Steps Ahead
+mode 2
+cast Twincast > stack:Three Steps Ahead
+settle
+cards Forest~1
+settle
+cards Forest~1
+settle
+size hand 0 2
+size gy 0 4
+
+=== Three Steps Ahead 18: cast for nothing its modes are paid for
+players 2
+bf 0 Island*2; Omniscience
+hand 0 Three Steps Ahead
+lib 0 Forest*5
+do
+cast Three Steps Ahead
+mode 2
+taps 0 2
+settle
+cards Forest~1
+settle
+size hand 0 1

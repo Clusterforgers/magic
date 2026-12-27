@@ -1,0 +1,19 @@
+=== Mystifying Maze 3: with the land gone the creature comes back tapped
+players 2
+at 2 1 Main1
+bf 0 Mystifying Maze; Wastes*4
+bf 1 Hill Giant; Wasteland
+lib 0 Forest*5
+do
+until 2.Att
+attack Hill Giant>0
+pass
+act Mystifying Maze > Hill Giant
+settle
+zone exile Hill Giant
+act Wasteland > Mystifying Maze
+settle
+count 0 Mystifying Maze 0
+until 3.Main1
+count 1 Hill Giant 1
+tapped Hill Giant

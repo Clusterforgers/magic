@@ -39,7 +39,7 @@ impl Scope<'_> {
             zone: shot.zone,
             kind: ObjectKind::Card,
             chars: Cow::Borrowed(&shot.characteristics),
-            tapped: None,
+            tapped: (shot.zone == Zone::Battlefield).then_some(shot.tapped),
             card: None,
             keywords: Some(shot.keywords.as_slice()),
             counters: Counted::Shot(&shot.counters),

@@ -1,0 +1,110 @@
+=== Not Dead After All 2: both halves of a melded creature come back, each with a Role
+players 2
+at 5 0 Main1
+know Brisela, Voice of Nightmares
+bf 0 Bruna, the Fading Light; Gisela, the Broken Blade; Swamp*4
+hand 0 Not Dead After All; Hero's Downfall
+do
+until End
+settle
+count 0 Brisela, Voice of Nightmares 1
+cast Not Dead After All > Brisela, Voice of Nightmares
+settle
+cast Hero's Downfall > Brisela, Voice of Nightmares
+settle
+count 0 Bruna, the Fading Light 1
+count 0 Gisela, the Broken Blade 1
+count 0 Wicked Role 2
+tapped Bruna, the Fading Light
+=== Not Dead After All 3: a Role is a colorless Aura enchantment
+players 2
+bf 0 Mountain; Grizzly Bears
+hand 0 Monstrous Rage
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+is Monster Aura
+is Monster Role
+is Monster Enchantment
+isnt Monster Red
+attached Monster to Grizzly Bears
+=== Not Dead After All 4: of two Roles of one player the older goes
+players 2
+bf 0 Mountain; Grizzly Bears; Forest
+hand 0 Monstrous Rage; Royal Treatment
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+cast Royal Treatment > Grizzly Bears
+settle
+count 0 Monster 0
+count 0 Royal 1
+pt Grizzly Bears 5/3
+=== Not Dead After All 5: two at once under Doubling Season, one is kept
+players 2
+bf 0 Mountain; Grizzly Bears; Doubling Season
+hand 0 Monstrous Rage
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+count 0 Monster 1
+pt Grizzly Bears 5/3
+=== Not Dead After All 6: a Role of each of two players may stay
+players 2
+bf 0 Mountain; Grizzly Bears
+bf 1 Mountain
+hand 0 Monstrous Rage
+hand 1 Monstrous Rage
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+pass
+cast Monstrous Rage > Grizzly Bears
+settle
+count 0 Monster 1
+count 1 Monster 1
+pt Grizzly Bears 8/4
+=== Not Dead After All 8: protection from enchantments, no Role is made
+players 2
+bf 0 Mountain; Azorius First-Wing
+hand 0 Monstrous Rage
+do
+cast Monstrous Rage > Azorius First-Wing
+settle
+count 0 Monster 0
+pt Azorius First-Wing 4/2
+=== Not Dead After All 9: hexproof does not keep a Role away
+players 2
+bf 0 Plains*3; Forest; Mountain
+hand 0 Cursed Courtier
+bf 1 Island
+do
+cast Cursed Courtier
+settle
+pt Cursed Courtier 1/1
+=== Royal Treatment 9: the hexproof it gives does not stop its Role
+players 2
+bf 0 Forest; Grizzly Bears
+hand 0 Royal Treatment
+do
+cast Royal Treatment > Grizzly Bears
+settle
+is Grizzly Bears Hexproof
+attached Royal to Grizzly Bears
+
+=== Supernatural Stamina 2: both cards of a melded land creature come back tapped
+players 2
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Hanweir Garrison; Mountain*8; Swamp*8
+hand 0 Supernatural Stamina; Hero's Downfall
+do
+act Hanweir Battlements#1
+settle
+count 0 Hanweir, the Writhing Township 1
+cast Supernatural Stamina > Hanweir, the Writhing Township
+settle
+cast Hero's Downfall > Hanweir, the Writhing Township
+settle
+count 0 Hanweir Garrison 1
+count 0 Hanweir Battlements 1
+tapped Hanweir Garrison

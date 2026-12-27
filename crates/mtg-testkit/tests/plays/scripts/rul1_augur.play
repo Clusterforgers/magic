@@ -1,0 +1,162 @@
+=== Augur of Autumn 3: the additional cost of a spell from the library is paid
+players 2
+bf 0 Augur of Autumn; Memnite; Hill Giant; Llanowar Elves; Forest*4
+lib 0 Champions of the Perfect; Forest
+do
+cast lib:Champions of the Perfect
+zone exile Llanowar Elves
+settle
+count 0 Champions of the Perfect 1
+count 0 Llanowar Elves 0
+
+=== Augur of Autumn 5, 8: two of one power are not three different ones
+players 2
+bf 0 Augur of Autumn; Memnite; Grizzly Bears; Forest*4
+lib 0 Runeclaw Bear; Forest
+hand 0 Giant Growth
+do
+cannot lib:Runeclaw Bear
+cast Giant Growth > Grizzly Bears
+settle
+cast lib:Runeclaw Bear
+settle
+count 0 Runeclaw Bear 1
+
+=== Augur of Autumn 7: the top card is not in the hand and is not cycled
+players 2
+bf 0 Augur of Autumn; Memnite; Hill Giant; Forest*4
+lib 0 Krosan Tusker; Forest
+do
+refuse act lib:Krosan Tusker
+
+=== Murderous Redcap 3: with a -1/-1 counter it does not come back
+players 2
+bf 0 Swamp*3; Murderous Redcap !m1
+hand 0 Murder
+do
+cast Murder > Murderous Redcap
+settle
+count 0 Murderous Redcap 0
+zone gy 0 Murder; Murderous Redcap
+
+=== Murderous Redcap 4: a second persist does nothing more
+players 2
+bf 0 Swamp*3; Murderous Redcap; Cauldron of Souls
+hand 0 Murder
+do
+act Cauldron of Souls
+target Murderous Redcap
+settle
+cast Murder > Murderous Redcap
+settle
+target p1
+settle
+count 0 Murderous Redcap 1
+pt Murderous Redcap 1/1
+life 1 19
+
+=== Murderous Redcap 5: a token with persist is gone for good
+players 2
+bf 0 Swamp*3; Memnite; Cauldron of Souls; Plains*2
+hand 0 Murder; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Cauldron of Souls
+target Soldier~1
+settle
+cast Murder > Soldier~1
+settle
+count 0 Soldier 1
+
+=== Murderous Redcap 7: the creature of the player whose turn it is comes back last
+players 2
+bf 0 Mountain*2; Murderous Redcap
+bf 1 Murderous Redcap
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+resolve
+resolve
+count 1 Murderous Redcap 1
+count 0 Murderous Redcap 0
+target p0
+settle
+target p1
+settle
+life 0 19
+life 1 19
+count 0 Murderous Redcap 1
+
+=== Murderous Redcap 8: its power counts as the ability resolves
+players 2
+bf 0 Swamp*4; Forest
+hand 0 Murderous Redcap; Giant Growth
+do
+cast Murderous Redcap
+resolve
+target p1
+cast Giant Growth > Murderous Redcap
+settle
+life 1 15
+
+=== Murderous Redcap 8: gone by then, what it was counts
+players 2
+bf 0 Swamp*4
+bf 1 Swamp*3
+hand 0 Murderous Redcap
+hand 1 Murder
+do
+cast Murderous Redcap
+resolve
+target p1
+pass
+cast Murder > Murderous Redcap
+settle
+target p0
+settle
+life 1 18
+life 0 19
+
+=== Wall of Shards 2: each age counter may name another opponent
+players 4
+bf 0 Wall of Shards !kage=1
+at 4 3 Main1
+bf 1 Memnite
+do
+until 5.Upkeep
+resolve
+opt 0
+opt 0
+opt 1
+settle
+count 0 Wall of Shards 1
+life 1 21
+life 2 21
+life 3 20
+
+=== Inventors' Fair 4: other artifacts than those that were there will do
+players 2
+bf 0 Inventors' Fair; Memnite*3; Mountain*3
+at 4 1 Main1
+hand 0 Shock; Ancestors' Aid
+do
+until 5.Upkeep
+cast Ancestors' Aid > Memnite~1
+resolve
+cast Shock > Memnite~1
+resolve
+count 0 Memnite 2
+count 0 Treasure 1
+settle
+life 0 21
+
+=== Inventors' Fair 4: with two left as it resolves there is no life
+players 2
+bf 0 Inventors' Fair; Memnite*3; Mountain
+hand 0 Shock
+do
+until 3.Upkeep
+cast Shock > Memnite~1
+settle
+life 0 20

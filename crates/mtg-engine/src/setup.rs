@@ -726,9 +726,12 @@ impl GameState {
             rules_possible: false,
             rules_cache: RulesCache::default(),
             checked: crate::checked::Checked::default(),
+            offered: crate::sight::Offered::default(),
             possible: Possible::default(),
             result: None,
             loop_draw: None,
+            hurts: crate::fall::Hurts::default(),
+            falls: Vec::new(),
             loop_offer: None,
             day_night: None,
             seat_turns: crate::shared_objects::Shared::default(),
@@ -793,14 +796,13 @@ impl GameState {
         Ok(game)
     }
 
-    /// Whether a permanent holds a finality counter, which exiles it in place of a graveyard (CR 122.1g).
-    fn holds_finality(&self) -> bool {
-        let finality = CounterKind::Other("finality".to_owned());
+    /// Whether a permanent holds a counter with a replacement effect of its own (shield, finality).
+    fn holds_replacing_counter(&self) -> bool {
         self.objects().any(|object| {
-            object
-                .permanent
-                .as_ref()
-                .is_some_and(|held| held.counters_of(&finality) > 0)
+            object.permanent.as_ref().is_some_and(|held| {
+                held.counters()
+                    .any(|(kind, _)| crate::counters::replaces_events(kind))
+            })
         })
     }
 
@@ -820,6 +822,7 @@ impl GameState {
         let elsewhere = self.any_face(crate::ability_reader::definition_works_elsewhere);
         self.possible.elsewhere = elsewhere;
         self.possible.others_activate = self.others_may_activate();
+        self.possible.by_hand = self.any_face(crate::triggers::waits_by_hand);
         let states = self.any_face(crate::ability_reader::definition_has_state_trigger);
         self.possible.states = states;
         let counters = self.objects().any(|object| {
@@ -860,7 +863,7 @@ impl GameState {
         // A rule in force that changes costs counts too, as it did when it began.
         self.possible.costs = costs || self.rule_effects.iter().any(changes_costs);
         let replacements = self.any_face(crate::ability_reader::definition_has_replacement);
-        self.possible.replacements = replacements || self.holds_finality();
+        self.possible.replacements = replacements || self.holds_replacing_counter();
         // Copies of a card share a name and a definition, so each name is read once.
         let mut read = std::collections::BTreeSet::new();
         let counter_log = self.objects().any(|object| {

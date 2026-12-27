@@ -1,0 +1,55 @@
+=== Fall of the Titans 1, 5: cast for surge its mana value counts X twice
+players 2
+bf 0 Mountain*6
+hand 0 Shock; Fall of the Titans
+do
+cast Shock > p1
+settle
+cast Fall of the Titans
+opt 1
+num 4
+target p1
+taps 0 6
+mv stack:Fall of the Titans 1
+settle
+life 1 14
+=== Fall of the Titans 3: a countered spell allows surge
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Shock; Fall of the Titans
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+cast Fall of the Titans
+opt 1
+num 2
+target p1
+settle
+life 1 18
+=== Fall of the Titans 3: a spell still on the stack allows surge
+players 2
+bf 0 Mountain*4
+hand 0 Shock; Fall of the Titans
+do
+cast Shock > p1
+cast Fall of the Titans
+opt 1
+num 2
+target p1
+settle
+life 1 16
+=== Fall of the Titans 3: without another spell there is no surge
+players 2
+bf 0 Mountain*3
+hand 0 Fall of the Titans
+do
+cast Fall of the Titans
+refuse num 2
+num 1
+target p1
+settle
+life 1 19

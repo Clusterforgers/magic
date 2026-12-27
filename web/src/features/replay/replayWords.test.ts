@@ -1,7 +1,8 @@
 // Goal: every kind of moment has a sentence a friend would say, with the names, the amount and the short card it has and none it lacks; an address holds a place and gives it back, leaves out what makes no sense, and finds the moment a record names even where it is told as a loss or the end.
 import { describe, expect, it } from 'vitest'
 import type { ReplayMoment } from '@/protocol/generated'
-import { MOMENT_ICON, isKnownKind, momentText, shortCard } from './momentWords'
+import { shortCard } from '@/lib/shortCard'
+import { MOMENT_ICON, isKnownKind, momentText } from './momentWords'
 import { askedMoment, momentSearch, parseReplaySearch, replayPath } from './place'
 
 const NAMES = ['Ada', 'Bo', 'Cy']

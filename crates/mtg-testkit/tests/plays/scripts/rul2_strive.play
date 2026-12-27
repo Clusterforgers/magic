@@ -1,0 +1,83 @@
+=== Twinflame 1, 2: a token of a Clone is what the Clone is
+players 2
+bf 0 Island*4; Mountain*2
+bf 1 Elvish Visionary
+lib 0 Forest*5
+hand 0 Clone; Twinflame
+do
+cast Clone
+settle
+cards Elvish Visionary
+settle
+cast Twinflame > Elvish Visionary@0
+settle
+count 0 Elvish Visionary 2
+size hand 0 2
+is Elvish Visionary@0~2 Haste
+until End
+settle
+count 0 Elvish Visionary 1
+=== Twinflame 2: Doubling Season's second token goes too, a copy of the token stays with haste
+players 2
+bf 0 Mountain*2; Island*4; Doubling Season; Grizzly Bears
+hand 0 Twinflame; Clone
+do
+cast Twinflame > Grizzly Bears
+settle
+count 0 Grizzly Bears 3
+cast Clone
+settle
+cards Grizzly Bears~3
+settle
+is Grizzly Bears~4 Haste
+until End
+settle
+count 0 Grizzly Bears 2
+=== Twinflame 6: with no target it is cast for its cost, a target is not named twice
+players 2
+bf 0 Mountain*8; Grizzly Bears; Hill Giant
+hand 0 Twinflame; Twinflame
+do
+cast Twinflame > Grizzly Bears; Hill Giant
+taps 0 5
+settle
+count 0 Hill Giant 2
+cast Twinflame
+target -
+taps 0 7
+=== Twinflame 7: only the target left is copied
+players 2
+bf 0 Mountain*5; Grizzly Bears; Hill Giant
+bf 1 Mountain
+hand 0 Twinflame
+hand 1 Shock
+do
+cast Twinflame > Grizzly Bears; Hill Giant
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 0 Hill Giant 2
+=== Twinflame 10: cast free each further target is paid
+players 2
+bf 0 Omniscience; Mountain*3; Grizzly Bears; Hill Giant
+hand 0 Twinflame
+do
+cast Twinflame
+opt 1
+target Grizzly Bears; Hill Giant
+taps 0 3
+=== Twinflame 12: the copy has as many targets
+players 2
+bf 0 Mountain*7; Grizzly Bears; Hill Giant; Serra Angel
+hand 0 Twinflame; Reverberate
+do
+cast Twinflame > Grizzly Bears; Hill Giant
+cast Reverberate > stack:Twinflame
+settle
+y
+target Serra Angel; Hill Giant
+settle
+count 0 Serra Angel 2
+count 0 Hill Giant 3
+count 0 Grizzly Bears 2

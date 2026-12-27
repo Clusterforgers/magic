@@ -1,0 +1,49 @@
+=== Protection Magic 1: of two shield counters one is removed
+players 2
+bf 0 Disciplined Duelist !kshield=2
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > Disciplined Duelist
+settle
+on Disciplined Duelist shield 1
+damaged Disciplined Duelist 0
+=== Protection Magic 4: a creature that cannot be regenerated is saved
+players 2
+bf 0 Grizzly Bears; Hill Giant; Plains*4
+hand 0 Protection Magic; Wrath of God
+bf 1 Plains*4; Serra Angel
+lib 0 Plains*5
+hand 1 Wrath of God
+do
+cast Protection Magic > Grizzly Bears; Hill Giant
+settle
+until 2.Main1
+cast Wrath of God
+settle
+count 0 Grizzly Bears 1
+count 1 Serra Angel 0
+on Grizzly Bears shield 0
+=== Elspeth Resplendent 7: without its abilities the shield protects still
+players 2
+bf 0 Disciplined Duelist !kshield=1; Humility
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > Disciplined Duelist
+settle
+count 0 Disciplined Duelist 1
+=== Elspeth Resplendent 1: both counters come together
+players 2
+bf 0 Elspeth Resplendent !l5; Grizzly Bears
+do
+act Elspeth Resplendent#0
+settle
+target Grizzly Bears
+settle
+opt 0
+settle
+pt Grizzly Bears 3/3
+is Grizzly Bears Flying

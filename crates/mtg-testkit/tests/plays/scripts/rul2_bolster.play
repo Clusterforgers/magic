@@ -1,0 +1,15 @@
+=== Elite Scaleguard 2: the creature is found as the ability resolves
+players 2
+bf 0 Plains*5; Memnite; Hill Giant
+bf 1 Mountain
+hand 0 Elite Scaleguard
+hand 1 Shock
+do
+cast Elite Scaleguard
+resolve
+pass
+cast Shock > Memnite
+settle
+cards Hill Giant
+settle
+on Hill Giant +1/+1 2

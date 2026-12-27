@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import type { AutoYield, NumberOptions, ObjectView } from '@/protocol/generated'
 import { commanderDestination, returnDetail, returnNoLabel, returnQuestion } from '../../commander'
+import { useDownfall } from '../../useDownfall'
 import { SymbolText } from '../../SymbolText'
 import { askerWords, howMuch, NO_KEY, payWords, YES_NO_KEYS, yesNoLabels, yesNoSentence } from '../choiceText'
 import { rememberOutcome } from '../detail/runMemory'
@@ -223,7 +224,8 @@ function PlainYesNo({
 
 /**
  * The return choice of a commander that would go to a graveyard, exile, a hand or a library: "Return Atraxa to the
- * command zone?", with the place a no leaves it in. Returning is what a player almost always wants, so it is the
+ * command zone?", with what took it from the battlefield (`downfall`), or the place a no leaves it in, which its button
+ * names too, where the log no longer tells. Returning is what a player almost always wants, so it is the
  * primary button and has the focus; Y and N answer as for any question.
  */
 function CommanderReturn({ source, text }: { source: ObjectView; text: string }) {
@@ -234,12 +236,13 @@ function CommanderReturn({ source, text }: { source: ObjectView; text: string })
   usePromptKeys({ y: say(true), n: say(false) })
   const destination = commanderDestination(text, source.zone)
   const noLabel = returnNoLabel(destination)
+  const why = useDownfall(source.id, text.includes('instead of') ? destination : null)
   return (
     <PromptLayout
       text={
         <span data-slot="commander-return">
           {returnQuestion(source.name)}{' '}
-          <span className="text-muted-foreground">{returnDetail(destination)}</span>
+          <span className="text-muted-foreground">{why ?? returnDetail(destination)}</span>
           <span className="sr-only"> {YES_NO_KEYS}</span>
         </span>
       }

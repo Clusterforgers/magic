@@ -1,0 +1,81 @@
+=== Scab-Clan Berserker 1: damage to a planeswalker makes no renown
+players 2
+bf 0 Scab-Clan Berserker
+bf 1 Jace Beleren !l5
+do
+until Att
+attack Scab-Clan Berserker>Jace Beleren
+until Main2
+on Scab-Clan Berserker +1/+1 0
+=== Scab-Clan Berserker 1: combat damage to a player does, and renowned it triggers
+players 2
+bf 0 Scab-Clan Berserker
+bf 1 Mountain
+hand 1 Shock
+do
+until Att
+attack Scab-Clan Berserker>1
+until Main2
+on Scab-Clan Berserker +1/+1 1
+pass
+cast Shock > p0
+settle
+life 1 16
+=== Scab-Clan Berserker 3: gone before the ability resolves it is not renowned
+players 2
+bf 0 Scab-Clan Berserker; Swamp*3; Soul Warden
+bf 1 Mountain
+hand 1 Shock; Shock
+do
+until Att
+attack Scab-Clan Berserker>1
+until Dmg
+stack 1
+pass
+cast Shock > Scab-Clan Berserker
+settle
+zone gy 0 Scab-Clan Berserker
+life 1 18
+=== Game Plan 2: the blue symbol is paid by the caster alone
+players 2
+bf 0 Forest*6
+bf 1 Island*6
+hand 0 Game Plan
+do
+cannot Game Plan
+=== Game Plan 4: another player pays the generic part, a tax with it
+players 2
+bf 0 Island; Thorn of Amethyst
+bf 1 Island*6
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Game Plan
+do
+cast Game Plan
+opt 1
+num 6
+pay
+settle
+size hand 0 7
+size hand 1 7
+taps 0 1
+taps 1 6
+=== Ninja Pizza 4: a Food that is no token has the mana ability
+players 2
+bf 0 Ninja Pizza; Gingerbrute
+do
+mana Gingerbrute for R
+pool 0 R
+count 0 Gingerbrute 0
+=== Mulldrifter 1: a reduction lowers the evoke cost, the value stays
+players 2
+bf 0 Helm of Awakening; Island*2
+lib 0 Forest*5
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+taps 0 2
+mv stack:Mulldrifter 5
+settle
+size hand 0 2
+zone gy 0 Mulldrifter

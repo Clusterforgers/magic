@@ -1,0 +1,53 @@
+=== Ledger Shredder 1: it is the first spell, the next one is the second
+players 2
+bf 0 Island*2; Mountain
+lib 0 Shock; Forest*3
+hand 0 Ledger Shredder; Shock
+do
+cast Ledger Shredder
+settle
+cast Shock > p1
+settle
+settle
+on Ledger Shredder +1/+1 1
+=== Ledger Shredder 1: a spell of an opponent is no second spell of one's own
+players 2
+bf 0 Ledger Shredder; Mountain
+bf 1 Mountain
+hand 0 Shock
+hand 1 Shock
+do
+cast Shock > p1
+pass
+cast Shock@1 > p0
+settle
+on Ledger Shredder +1/+1 0
+stack 0
+=== Ledger Shredder 4: without a draw and a hand no counter comes
+players 2
+bf 0 Ledger Shredder; Omen Machine; Mountain*2
+hand 0 Shock; Shock
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+on Ledger Shredder +1/+1 0
+=== Ledger Shredder 5: gone, its controller draws and discards still
+players 2
+bf 0 Ledger Shredder; Mountain*2
+bf 1 Swamp*3
+lib 0 Forest; Plains
+hand 0 Shock; Shock; Divination
+hand 1 Murder
+do
+cast Shock > p1
+settle
+cast Shock > p1
+pass
+cast Murder > Ledger Shredder
+settle
+cards Divination
+settle
+zone hand 0 Forest
+size gy 0 4

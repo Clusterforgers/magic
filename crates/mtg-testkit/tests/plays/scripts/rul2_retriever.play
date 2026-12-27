@@ -1,0 +1,36 @@
+=== Chakram Retriever 1, 2: the untap comes before the spell and the creature is used before it
+players 2
+bf 0 Chakram Retriever; Llanowar Elves !t; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+target Llanowar Elves
+resolve
+stack 1
+untapped Llanowar Elves
+mana Llanowar Elves for G
+settle
+life 1 18
+=== Chakram Retriever 1: not in the turn of another
+players 2
+at 2 1 Main1
+bf 0 Chakram Retriever; Llanowar Elves !t; Mountain
+hand 0 Shock
+do
+pass
+cast Shock > p1
+stack 1
+=== Chakram Retriever 3: the target player finds the partner
+players 2
+bf 0 Island*5
+hand 0 Chakram Retriever
+lib 0 Forest*2; Chakram Slinger; Forest
+do
+cast Chakram Retriever
+settle
+target p0
+settle
+y
+cards Chakram Slinger
+settle
+zone hand 0 Chakram Slinger

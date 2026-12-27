@@ -1,0 +1,127 @@
+=== Varragoth, Bloodsky Sire 1: from the attack to the end step, not before it
+players 2
+bf 0 Swamp*2; Varragoth, Bloodsky Sire
+lib 0 Forest*3; Memnite
+do
+refuse act Varragoth, Bloodsky Sire
+until Att
+attack Varragoth, Bloodsky Sire>1
+until End
+act Varragoth, Bloodsky Sire
+target p0
+settle
+cards Memnite
+settle
+until 3.Main1
+zone hand 0 Memnite
+
+=== Dragonkin Berserker 1: before blockers too
+players 2
+bf 0 Mountain*5; Dragonkin Berserker
+do
+refuse act Dragonkin Berserker
+until Att
+attack Dragonkin Berserker>1
+act Dragonkin Berserker
+settle
+count 0 Dragon 1
+
+=== Varragoth, Bloodsky Sire 2: who takes it after its attack may boast with it
+players 2
+bf 0 Varragoth, Bloodsky Sire
+bf 1 Island*4; Swamp*2
+hand 1 Ray of Command
+lib 1 Forest*3; Memnite
+do
+until Att
+attack Varragoth, Bloodsky Sire>1
+pass
+cast Ray of Command > Varragoth, Bloodsky Sire
+resolve
+pass
+act Varragoth, Bloodsky Sire
+target p1
+settle
+cards Memnite
+settle
+until 2.Main1
+zone hand 1 Memnite
+
+=== Varragoth, Bloodsky Sire 3: put onto the battlefield attacking it did not attack
+players 2
+bf 0 Kaalia of the Vast; Swamp*2
+hand 0 Varragoth, Bloodsky Sire
+do
+until Att
+attack Kaalia of the Vast>1
+settle
+y
+settle
+count 0 Varragoth, Bloodsky Sire 1
+until Main2
+refuse act Varragoth, Bloodsky Sire
+
+=== Varragoth, Bloodsky Sire 4: a second attack gives no second boast
+players 2
+bf 0 Varragoth, Bloodsky Sire; Swamp*4; Mountain*5; Aggravated Assault
+lib 0 Forest*3
+do
+until Att
+attack Varragoth, Bloodsky Sire>1
+act Varragoth, Bloodsky Sire
+target p0
+resolve
+cards Forest~1
+settle
+until Main2
+act Aggravated Assault
+settle
+until Att
+attack Varragoth, Bloodsky Sire>1
+refuse act Varragoth, Bloodsky Sire
+
+=== Jadar, Ghoulcaller of Nephalia 1: a creature with decayed that came this turn stays home
+players 2
+bf 0 Swamp; Memnite
+hand 0 Rotten Reunion
+do
+cast Rotten Reunion
+settle
+count 0 Zombie 1
+until Att
+refuse attack Zombie>1
+attack Memnite>1
+
+=== Jadar, Ghoulcaller of Nephalia 2: without its abilities it is sacrificed at end of combat all the same
+players 2
+bf 0 Jadar, Ghoulcaller of Nephalia; Island*2
+hand 0 Dress Down
+lib 0 Forest*5
+do
+until 3.Att
+attack Zombie>1
+cast Dress Down
+settle
+isnt Zombie Decayed
+until Main2
+count 0 Zombie 0
+
+=== Jadar, Ghoulcaller of Nephalia 3: decayed can't block
+players 2
+bf 0 Jadar, Ghoulcaller of Nephalia
+bf 1 Grizzly Bears
+do
+until 2.Att
+attack Grizzly Bears>0
+until Blk
+refuse block Zombie>Grizzly Bears
+
+=== Jadar, Ghoulcaller of Nephalia 4: decayed need not attack
+players 2
+bf 0 Jadar, Ghoulcaller of Nephalia
+do
+until 3.Att
+attack -
+until 3.End
+settle
+count 0 Zombie 1

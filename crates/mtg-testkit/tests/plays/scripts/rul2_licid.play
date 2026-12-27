@@ -1,0 +1,27 @@
+=== Tempting Licid 1: ending the effect uses no stack
+players 2
+bf 0 Tempting Licid; Grizzly Bears; Forest*2
+do
+act Tempting Licid > Grizzly Bears
+settle
+attached Tempting Licid to Grizzly Bears
+isnt Tempting Licid Creature
+calloff Tempting Licid
+stack 0
+is Tempting Licid Creature
+isnt Tempting Licid Aura
+=== Tempting Licid 2: ended in response, a spell on an enchantment fizzles
+players 2
+bf 0 Tempting Licid; Grizzly Bears; Forest*2
+bf 1 Plains*2
+hand 1 Disenchant
+do
+act Tempting Licid > Grizzly Bears
+settle
+pass
+cast Disenchant > Tempting Licid
+pass
+calloff Tempting Licid
+settle
+count 0 Tempting Licid 1
+zone gy 1 Disenchant

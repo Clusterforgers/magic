@@ -217,7 +217,9 @@ fn refusal(event: &Event, player: PlayerId) -> Option<GoBackRefusal> {
         | Event::R5081AttackersChosen { .. }
         | Event::BlockersDeclared { .. }
         | Event::AttackersBlocked { .. } => G::Declared,
-        Event::ChoiceMade { .. } | Event::TriggersOrdered { .. } => G::Chose,
+        Event::ChoiceMade { .. } | Event::OptionTaken { .. } | Event::TriggersOrdered { .. } => {
+            G::Chose
+        }
         Event::GameEnded { .. } | Event::PlayerLost { .. } => G::MovedOn,
         _ => G::Changed,
     })

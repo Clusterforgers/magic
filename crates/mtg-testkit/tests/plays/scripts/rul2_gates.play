@@ -1,0 +1,17 @@
+=== Simic Guildgate 1: other cards see a Gate
+players 2
+bf 0 Simic Guildgate; Azorius Guildgate; Gatebreaker Ram
+do
+pt Gatebreaker Ram 4/4
+=== Simic Guildgate 2: no basic land type, it is not found as one
+players 2
+bf 0 Simic Guildgate; Forest*3
+bf 1 Wasteland
+do
+isnt Simic Guildgate Forest
+isnt Simic Guildgate Island
+isnt Simic Guildgate Basic
+pass
+act Wasteland > Simic Guildgate
+settle
+count 0 Simic Guildgate 0

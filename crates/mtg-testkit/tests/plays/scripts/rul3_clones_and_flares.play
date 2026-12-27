@@ -1,0 +1,407 @@
+=== Enduring Innocence 3: a token copy does not return
+players 2
+bf 0 Enduring Innocence; Island*4; Ashnod's Altar; Ashnod's Altar
+hand 0 Quasiduplicate; Fated Infatuation
+bf 0 Island*2
+do
+cast Fated Infatuation > Enduring Innocence
+settle
+scry -
+settle
+count 0 Enduring Innocence 2
+act Ashnod's Altar
+cards Enduring Innocence~2
+settle
+count 0 Enduring Innocence 1
+is Enduring Innocence Creature
+=== Enduring Innocence 4: a clone returns as an enchantment
+players 2
+bf 0 Enduring Innocence; Island*4; Ashnod's Altar
+hand 0 Clone
+do
+cast Clone
+settle
+cards Enduring Innocence
+settle
+count 0 Enduring Innocence 2
+act Ashnod's Altar
+cards Enduring Innocence~2
+settle
+cards -
+settle
+count 0 Clone 1
+isnt Clone Creature
+is Clone Enchantment
+=== Cloudshift 2: a new object, nothing stays attached
+players 2
+bf 0 Plains; Hill Giant !p2 !d2; Bonesplitter !a0.1; Rancor !a0.1
+hand 0 Cloudshift
+do
+cast Cloudshift > Hill Giant
+settle
+pt Hill Giant 3/3
+damaged Hill Giant 0
+count 0 Bonesplitter 1
+count 0 Rancor 0
+=== Cloudshift 3: a token does not come back
+players 2
+bf 0 Plains*4
+hand 0 Raise the Alarm; Cloudshift
+do
+cast Raise the Alarm
+settle
+cast Cloudshift > Soldier~1
+settle
+count 0 Soldier 1
+=== Mockingbird 2: what is printed, a Bird that flies
+players 2
+bf 0 Island*4; Hill Giant !p2 !t; Glorious Anthem
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 3
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 2
+pt Hill Giant~2 4/4
+untapped Hill Giant~2
+is Hill Giant~2 Bird
+is Hill Giant~2 Flying
+=== Mockingbird 2: the mana spent limits what it copies
+players 2
+bf 0 Island*3; Hill Giant; Grizzly Bears
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 2
+settle
+refuse cards Hill Giant
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+=== Mockingbird 3: the X of the copied creature is zero
+players 2
+bf 0 Island; Hangarback Walker !p3
+hand 0 Mockingbird
+do
+cast Mockingbird
+settle
+cards Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+=== Mockingbird 4: a token as its effect made it
+players 2
+bf 0 Island*4; Plains*2
+hand 0 Mockingbird; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Mockingbird
+num 0
+settle
+cards Soldier~1
+settle
+count 0 Soldier 3
+is Soldier~3 Flying
+=== Mockingbird 5: the copy of a copy
+players 2
+bf 0 Island*8; Hill Giant
+hand 0 Mockingbird; Clone
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Mockingbird
+num 3
+settle
+cards Hill Giant~2
+settle
+count 0 Hill Giant 3
+=== Mockingbird 6: the enter abilities work, also as it enters
+players 2
+bf 0 Island*7; Elvish Visionary; Mossborn Hydra
+hand 0 Mockingbird*2
+lib 0 Forest*3
+do
+cast Mockingbird
+num 2
+settle
+cards Elvish Visionary
+settle
+size hand 0 2
+=== Mockingbird 7: it may stay itself
+players 2
+bf 0 Island*3; Grizzly Bears
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 2
+settle
+cards -
+settle
+pt Mockingbird 1/1
+is Mockingbird Flying
+=== Mossborn Hydra 1: doubling puts counters, which others add to
+players 2
+bf 0 Mossborn Hydra !p2; Ozolith, the Shattered Spire
+hand 0 Forest
+do
+land Forest
+settle
+on Mossborn Hydra +1/+1 5
+=== Mossborn Hydra 3: a land put into play counts too
+players 2
+bf 0 Mossborn Hydra !p2; Forest*3
+hand 0 Rampant Growth
+lib 0 Forest*2
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+on Mossborn Hydra +1/+1 4
+=== Spelunking 1: a land put into play tapped comes untapped
+players 2
+bf 0 Spelunking; Forest*2
+hand 0 Rampant Growth
+lib 0 Swamp; Forest
+do
+cast Rampant Growth
+settle
+cards Swamp
+settle
+untapped Swamp
+=== Spelunking 1: a land that enters tapped may enter untapped
+players 2
+bf 0 Spelunking
+hand 0 Tranquil Thicket
+do
+land Tranquil Thicket
+settle
+untapped Tranquil Thicket
+=== Flare of Fortitude 2: no life can be paid
+players 2
+bf 0 Plains*4; Swamp*2; Greed
+hand 0 Flare of Fortitude
+lib 0 Forest*2
+do
+cast Flare of Fortitude
+settle
+cannot Greed
+=== Flare of Fortitude 3: the damage is dealt, lifelink gains for the other
+players 2
+bf 0 Plains*4
+bf 1 Vampire Nighthawk
+hand 0 Flare of Fortitude
+at 6 1 Main1
+do
+until Att
+attack Vampire Nighthawk>0
+pass
+cast Flare of Fortitude
+until Main2
+life 0 20
+life 1 22
+=== Flare of Fortitude 3: your own lifelink gains nothing
+players 2
+bf 0 Plains*4; Vampire Nighthawk
+hand 0 Flare of Fortitude
+do
+cast Flare of Fortitude
+settle
+until Att
+attack Vampire Nighthawk>1
+until Main2
+life 0 20
+life 1 18
+=== Flare of Fortitude 4: what triggers on damage to you triggers
+players 2
+bf 0 Plains*4
+bf 1 Scroll Thief; Forest
+hand 0 Flare of Fortitude
+lib 1 Forest*3
+at 6 1 Main1
+do
+until Att
+attack Scroll Thief>0
+pass
+cast Flare of Fortitude
+until Main2
+life 0 20
+size hand 1 1
+=== Flare of Fortitude 7: life set to a number does nothing
+players 2
+bf 0 Plains*8
+hand 0 Flare of Fortitude; Blessed Wind
+bf 0 Plains*5
+do
+cast Flare of Fortitude
+settle
+cast Blessed Wind > p0
+settle
+life 0 20
+=== Flare of Fortitude 9: the damage of commanders is still counted
+players 2
+commander
+cmd 1 Ghalta, Primal Hunger
+bf 0 Plains*4
+bf 1 Forest*2
+at 6 1 Main1
+hand 0 Flare of Fortitude
+do
+until 7.Upkeep
+life 0 40
+=== Warstorm Surge 1: the creature deals the damage
+players 2
+bf 0 Warstorm Surge; Swamp*3
+bf 1 Craw Wurm
+hand 0 Vampire Nighthawk
+do
+cast Vampire Nighthawk
+settle
+target Craw Wurm
+settle
+life 0 22
+count 1 Craw Wurm 0
+=== Warstorm Surge 1: one protected from red cannot be the target
+players 2
+bf 0 Warstorm Surge; Forest*2
+bf 1 White Knight; Silver Knight
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+refuse target Silver Knight
+target White Knight
+settle
+count 1 White Knight 0
+=== Warstorm Surge 2: the power it has now, or had as it left
+players 2
+bf 0 Warstorm Surge; Forest*3; Ashnod's Altar
+hand 0 Grizzly Bears; Giant Growth
+do
+cast Grizzly Bears
+settle
+target p1
+cast Giant Growth > Grizzly Bears
+resolve
+act Ashnod's Altar
+settle
+life 1 15
+=== Collective Resistance 1, 2: all modes at once, none twice
+players 2
+bf 0 Forest*3
+bf 1 Sol Ring; Glorious Anthem; Mox Pearl
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+refuse mode 0, 0
+mode 0, 1
+target Sol Ring
+target Glorious Anthem
+taps 0 3
+settle
+count 1 Sol Ring 0
+count 1 Glorious Anthem 0
+=== Collective Resistance 5: one target gone, the other is still destroyed
+players 2
+bf 0 Forest*3
+bf 1 Krark-Clan Ironworks; Glorious Anthem
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+mode 0, 1
+target Krark-Clan Ironworks
+target Glorious Anthem
+pass
+act Krark-Clan Ironworks
+settle
+count 1 Glorious Anthem 0
+=== Collective Resistance 6: cast for free the escalate cost stays
+players 2
+bf 0 Forest; Omniscience
+bf 1 Sol Ring; Glorious Anthem
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+mode 0, 1
+target Sol Ring
+target Glorious Anthem
+settle
+taps 0 1
+count 1 Sol Ring 0
+count 1 Glorious Anthem 0
+=== Collective Resistance 7: a copy has the same modes
+players 2
+bf 0 Forest*2; Mountain*3
+bf 1 Sol Ring; Mox Pearl; Glorious Anthem
+hand 0 Collective Resistance; Reverberate
+do
+mana Forest
+mana Forest
+cast Collective Resistance
+mode 0
+target Sol Ring
+cast Reverberate > stack:Collective Resistance
+resolve
+y
+refuse target Glorious Anthem
+target Mox Pearl
+settle
+count 1 Mox Pearl 0
+count 1 Sol Ring 0
+=== Mirari's Wake 1: marked damage becomes lethal when it leaves
+players 2
+bf 0 Mirari's Wake; Hill Giant !d3; Plains*2
+hand 0 Disenchant
+do
+count 0 Hill Giant 1
+cast Disenchant > Mirari's Wake
+settle
+count 0 Hill Giant 0
+=== Mirari's Wake 2: colorless is a type of mana too
+players 2
+bf 0 Mirari's Wake; Darksteel Citadel
+do
+mana Darksteel Citadel
+pool 0 CC
+=== Mirari's Wake 4: a restriction does not go with the added mana
+players 2
+bf 0 Mirari's Wake; Castle Garenbrig; Forest*2; Craw Wurm
+hand 0 Giant Growth
+do
+mana Castle Garenbrig#1
+pool 0 GGGGGGG
+cast Giant Growth > Craw Wurm
+settle
+pool 0 GGGGGG
+pt Craw Wurm 10/8
+
+=== Loyal Apprentice 1: the commander gone as it resolves
+players 2
+commander
+cmd 0 Thalia, Guardian of Thraben
+bf 0 Loyal Apprentice; Plains*2; Ashnod's Altar
+do
+cast Thalia, Guardian of Thraben
+settle
+until Begin
+stack 1
+act Ashnod's Altar
+cards Thalia, Guardian of Thraben
+y
+settle
+count 0 Thopter 0
+=== Loyal Apprentice 2, 3: once though there are two commanders, one is enough
+players 2
+commander
+cmd 0 Tymna the Weaver; Kraum, Ludevic's Opus
+bf 0 Loyal Apprentice; Plains*2; Swamp
+do
+cast Tymna the Weaver
+settle
+until Begin
+settle
+count 0 Thopter 1

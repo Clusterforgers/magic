@@ -2,7 +2,7 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
-import type { LastingView, ObjectId, ObjectView } from '@/protocol/generated'
+import type { LastingView, ObjectId, ObjectView, PlayerId } from '@/protocol/generated'
 import { attachedWords, attachesOf } from './attachMarks'
 import type { CardNews, Links } from './cardModel'
 import { newsOf } from '@/play/sinceTurn'
@@ -55,6 +55,16 @@ export function useNews(ids: readonly ObjectId[]): CardNews | undefined {
         }
   }, [key])
 }
+
+/** How many permanents came to `seat`'s board since the viewer's last turn, until their first play. */
+export const useNewCount = (seat: PlayerId): number =>
+  usePlay((state) =>
+    state.since?.open === true
+      ? Object.values(state.objectsById).filter(
+          (object) => object.controller === seat && newsOf(state.since, object) === 'New',
+        ).length
+      : 0,
+  )
 
 /** What resolved abilities left on `object` (`doing.ts`); the same list until its words change. */
 function useDoing(object: ObjectView | undefined): readonly Doing[] {

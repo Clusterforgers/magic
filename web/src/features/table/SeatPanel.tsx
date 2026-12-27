@@ -22,7 +22,8 @@ import { LifeFx } from './fx/LifeFx'
 import { LiveManaPool } from './LiveManaPool'
 import { SeatMana } from './SeatMana'
 import { usePodRoom } from './podRoom'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useVoicedNamer } from './names'
+import { speak } from './speech'
 import { BankMark } from './BankMark'
 import { CrownMarks } from './CrownMarks'
 import { CommanderPortrait } from './CommanderPortrait'
@@ -211,6 +212,7 @@ export const SeatPanel = memo(function SeatPanel({
   fold = false,
 }: SeatPanelProps) {
   const owner = useSeatNamer()(seat)
+  const fallNames = { seat, name: useVoicedNamer() }
   const [unfolded, setUnfolded] = useState(false)
   const folded = fold && oneRow && !unfolded
   const player = usePlay((state) => playerOf(state, seat))
@@ -312,8 +314,10 @@ export const SeatPanel = memo(function SeatPanel({
       {player.boss && !barred ? <BossTrack boss={player.boss} /> : null}
       {player.lost === null ? null : (
         <p className="rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
-          <span className="sr-only">Eliminated: {describeLoss(player.lost)}</span>
-          <span aria-hidden="true">{lossNote(player.lost)}</span>
+          <span className="sr-only">
+            Eliminated: {speak(describeLoss(player.lost, player.fall, fallNames))}
+          </span>
+          <span aria-hidden="true">{speak(lossNote(player.lost, player.fall, fallNames))}</span>
         </p>
       )}
       {flags.mulligan ? (

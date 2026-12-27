@@ -1,0 +1,54 @@
+=== Twisted Image 1: the switch comes after a later bonus
+players 2
+bf 0 Island; Mountain*2; Llanowar Elves; Bonesplitter; Willbender
+hand 0 Twisted Image
+lib 0 Forest*3
+do
+cast Twisted Image > Willbender
+settle
+pt Willbender 2/1
+act Bonesplitter > Willbender
+settle
+pt Willbender 2/3
+=== Twisted Image 2: a 3/4 with three damage dies as a 4/3
+players 2
+bf 0 Island; Mountain
+bf 1 Linvala, Keeper of Silence
+hand 0 Lightning Bolt; Twisted Image
+lib 0 Forest*3
+do
+cast Lightning Bolt > Linvala, Keeper of Silence
+settle
+damaged Linvala, Keeper of Silence 3
+cast Twisted Image > Linvala, Keeper of Silence
+settle
+count 1 Linvala, Keeper of Silence 0
+=== Twisted Image 3: twice switched it is as before
+players 2
+bf 0 Island*2; Linvala, Keeper of Silence
+hand 0 Twisted Image; Twisted Image
+lib 0 Forest*3
+do
+cast Twisted Image > Linvala, Keeper of Silence
+settle
+pt Linvala, Keeper of Silence 4/3
+cast Twisted Image > Linvala, Keeper of Silence
+settle
+pt Linvala, Keeper of Silence 3/4
+=== Kappa Cannoneer 1: each ward asks, one left unpaid counters the spell
+players 2
+bf 0 Mountain*7
+bf 1 Kappa Cannoneer; Kappa Cannoneer
+hand 0 Arc Lightning
+do
+cast Arc Lightning
+target Kappa Cannoneer; Kappa Cannoneer
+divide Kappa Cannoneer=1; Kappa Cannoneer~2=2
+settle
+y
+settle
+n
+settle
+damaged Kappa Cannoneer~1 0
+damaged Kappa Cannoneer~2 0
+zone gy 0 Arc Lightning

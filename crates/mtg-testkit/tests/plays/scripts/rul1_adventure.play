@@ -1,0 +1,355 @@
+=== Midgar 1: in the graveyard an adventurer land is a land card and no sorcery
+players 2
+bf 0 Mountain*6
+gy 0 Midgar, City of Mako // Reactor Raid
+hand 0 Flood of Recollection
+do
+mv gy:Midgar, City of Mako 0
+is gy:Midgar, City of Mako Land
+isnt gy:Midgar, City of Mako Sorcery
+cannot Flood of Recollection
+=== Bonecrusher Giant 1: in the graveyard it is a creature card and no instant
+players 2
+bf 0 Mountain*6
+gy 0 Bonecrusher Giant // Stomp
+hand 0 Flood of Recollection
+do
+mv gy:Bonecrusher Giant 3
+cannot Flood of Recollection
+=== Midgar 3: the copy of the Adventure is gone, the card alone waits in exile
+players 2
+bf 0 Mountain*4; Snow-Covered Island*4
+hand 0 Bonecrusher Giant // Stomp; Twincast
+do
+cast Bonecrusher Giant
+opt Stomp
+target p1
+cast Twincast > stack:Stomp
+settle
+n
+settle
+life 1 16
+size exile 1
+zone exile Bonecrusher Giant
+=== Midgar 3: the copy of a land's Adventure can't be played as the land
+players 2
+bf 0 Swamp*3; Swamp*3; Snow-Covered Island*4; Memnite; Ornithopter
+hand 0 Midgar, City of Mako // Reactor Raid; Twincast
+lib 0 Forest*9
+do
+cast Midgar, City of Mako
+cast Twincast > stack:Reactor Raid
+resolve
+resolve
+y
+cards Memnite
+settle
+y
+settle
+size exile 1
+size hand 0 4
+land exile:Midgar, City of Mako
+settle
+count 0 Midgar, City of Mako 1
+size exile 0
+=== Midgar 4: exiled in any other way the land can't be played
+players 2
+bf 0 Tormod's Crypt; Swamp*3
+gy 0 Midgar, City of Mako // Reactor Raid
+do
+act Tormod's Crypt > p0
+settle
+zone exile Midgar, City of Mako; Tormod's Crypt
+cannot exile:Midgar, City of Mako
+=== Virtue of Persistence 5: exiled in any other way the enchantment can't be cast
+players 2
+bf 0 Tormod's Crypt; Swamp*9
+gy 0 Virtue of Persistence // Locthwain Scorn
+do
+act Tormod's Crypt > p0
+settle
+zone exile Virtue of Persistence; Tormod's Crypt
+cannot exile:Virtue of Persistence
+=== Midgar 5: a creature spell that has an Adventure counts though it never went on it
+players 2
+bf 0 Mountain*3; Edgewall Innkeeper
+lib 0 Forest*5
+hand 0 Bonecrusher Giant // Stomp; Grizzly Bears
+do
+cast Bonecrusher Giant
+opt 0
+stack 2
+settle
+size hand 0 2
+
+=== Midgar 5: a permanent that has an Adventure enters with the counter
+players 2
+bf 0 Swamp*3; Mysterious Pathlighter
+gy 0 Bonecrusher Giant // Stomp
+hand 0 Reanimate
+do
+cast Reanimate > gy:Bonecrusher Giant
+settle
+on Bonecrusher Giant +1/+1 1
+=== Midgar 6: the name of the Adventure may be named, it stops the Adventure alone
+players 2
+bf 0 Plains; Island
+bf 1 Mountain*5
+hand 0 Meddling Mage
+hand 1 Bonecrusher Giant // Stomp
+do
+cast Meddling Mage
+settle
+name Stomp
+until 2.Main1
+cast Bonecrusher Giant
+zone stack Bonecrusher Giant
+=== Midgar 6: the name of the land's Adventure stops it, the land can be played
+players 2
+bf 0 Plains; Island
+bf 1 Swamp*5
+hand 0 Meddling Mage
+hand 1 Midgar, City of Mako // Reactor Raid
+do
+cast Meddling Mage
+settle
+name Reactor Raid
+until 2.Main1
+refuse cast Midgar, City of Mako
+land Midgar, City of Mako
+count 1 Midgar, City of Mako 1
+=== Midgar 7: on the stack the Adventure has its own mana value and color, countered it is the land again
+players 2
+bf 0 Swamp*3
+bf 1 Island*2
+hand 0 Midgar, City of Mako // Reactor Raid
+hand 1 Counterspell
+do
+cast Midgar, City of Mako
+mv stack:Reactor Raid 3
+is stack:Reactor Raid Black
+is stack:Reactor Raid Sorcery
+isnt stack:Reactor Raid Land
+pass
+cast Counterspell > stack:Reactor Raid
+settle
+zone gy 0 Midgar, City of Mako
+is gy:Midgar, City of Mako Land
+mv gy:Midgar, City of Mako 0
+=== Virtue of Persistence 2, 7: the Adventure's mana value is 2, its copy ceases to exist
+players 2
+bf 0 Swamp*2; Snow-Covered Island*4
+bf 1 Colossal Dreadmaw
+hand 0 Virtue of Persistence // Locthwain Scorn; Twincast
+do
+cast Virtue of Persistence > Colossal Dreadmaw
+mv stack:Locthwain Scorn 2
+is stack:Locthwain Scorn Sorcery
+isnt stack:Locthwain Scorn Enchantment
+cast Twincast > stack:Locthwain Scorn
+settle
+life 0 24
+count 1 Colossal Dreadmaw 0
+zone exile Virtue of Persistence
+=== Virtue of Persistence 4: the Adventure that fails to resolve goes to the graveyard
+players 2
+bf 0 Swamp*12
+bf 1 Memnite; Mountain
+hand 0 Virtue of Persistence // Locthwain Scorn
+hand 1 Shock
+do
+cast Virtue of Persistence
+opt Scorn
+target Memnite
+pass
+cast Shock > Memnite
+settle
+life 0 20
+size exile 0
+zone gy 0 Virtue of Persistence
+=== Virtue of Persistence 4: the Adventure that resolves waits in exile and is cast as the enchantment
+players 2
+bf 0 Swamp*9
+bf 1 Memnite
+hand 0 Virtue of Persistence // Locthwain Scorn
+do
+cast Virtue of Persistence
+opt Scorn
+target Memnite
+settle
+life 0 22
+until 3.Main1
+cast exile:Virtue of Persistence
+settle
+count 0 Virtue of Persistence 1
+=== Midgar 8: the land in exile takes the land play of the turn and its timing
+players 2
+bf 0 Swamp*3; Memnite
+lib 0 Forest*9
+hand 0 Midgar, City of Mako // Reactor Raid; Forest
+do
+cast Midgar, City of Mako
+settle
+y
+settle
+land Forest
+cannot exile:Midgar, City of Mako
+until 2.Main1
+cannot exile:Midgar, City of Mako
+until 3.Main1
+land exile:Midgar, City of Mako
+settle
+tapped Midgar, City of Mako
+cannot hand:Forest
+=== Midgar 9: an Adventure on the stack is no spell that has an Adventure
+players 2
+bf 0 Mountain*5; Edgewall Innkeeper
+hand 0 Bonecrusher Giant // Stomp
+do
+cast Bonecrusher Giant
+opt Stomp
+target p1
+stack 1
+=== Midgar 10: from the top the land may be played and its Adventure not cast
+players 2
+bf 0 Swamp*5; Traveling Chocobo
+lib 0 Midgar, City of Mako // Reactor Raid; Forest*9
+do
+refuse cast lib:Midgar, City of Mako
+land lib:Midgar, City of Mako
+count 0 Midgar, City of Mako 1
+=== Midgar 11: an effect that lets me cast for nothing lets me cast the Adventure for nothing
+players 2
+bf 0 Omniscience
+hand 0 Bonecrusher Giant // Stomp
+do
+cast Bonecrusher Giant
+opt Stomp
+target p1
+settle
+life 1 18
+taps 0 0
+zone exile Bonecrusher Giant
+=== Midgar 13: a copy has the Adventure too, and back in the hand it is a Clone
+players 2
+bf 0 Island*8; Mysterious Pathlighter; Bonecrusher Giant // Stomp
+hand 0 Clone; Boomerang
+do
+cast Clone
+resolve
+cards Bonecrusher Giant
+settle
+on Bonecrusher Giant~2 +1/+1 1
+cast Boomerang > Bonecrusher Giant~2
+settle
+zone hand 0 Clone
+life 0 18
+=== Monster Manual 1: an artifact card with mana value 4 in the graveyard
+players 2
+bf 0 Plains*3; Mountain*2
+gy 0 Monster Manual // Zoological Study
+hand 0 Refurbish; Flood of Recollection
+do
+mv gy:Monster Manual 4
+cannot Flood of Recollection
+=== Monster Manual 1: Refurbish returns it as the artifact
+players 2
+bf 0 Plains*4
+gy 0 Monster Manual // Zoological Study
+hand 0 Refurbish
+do
+cast Refurbish > gy:Monster Manual
+settle
+count 0 Monster Manual 1
+=== Monster Manual 3: with no artifact spells allowed the Adventure is cast
+players 2
+bf 0 Island*6; Mountain*6; Melek, Izzet Paragon
+lib 0 Bonecrusher Giant // Stomp; Forest*9
+do
+cast lib:Bonecrusher Giant
+target p1
+zone stack Stomp; ability of Melek, Izzet Paragon
+=== Monster Manual 4, 6: from exile the artifact is cast, and only with sorcery timing
+players 2
+bf 0 Forest*7
+lib 0 Memnite; Forest*9
+hand 0 Monster Manual // Zoological Study
+do
+cast Monster Manual
+opt Zoological
+settle
+zone hand 0 Memnite
+zone exile Monster Manual
+until 2.Main1
+cannot exile:Monster Manual
+until 3.Main1
+cast exile:Monster Manual
+cannot Memnite
+settle
+count 0 Monster Manual 1
+=== Monster Manual 4: countered the Adventure goes to the graveyard
+players 2
+bf 0 Forest*7
+bf 1 Island*2
+hand 0 Monster Manual // Zoological Study
+hand 1 Counterspell
+do
+cast Monster Manual
+opt Zoological
+pass
+cast Counterspell > stack:Zoological Study
+settle
+size exile 0
+zone gy 0 Monster Manual
+cannot gy:Monster Manual
+=== Monster Manual 5: exiled from the graveyard it can't be cast
+players 2
+bf 0 Forest*7; Tormod's Crypt
+gy 0 Monster Manual // Zoological Study
+do
+act Tormod's Crypt > p0
+settle
+cannot exile:Monster Manual
+=== Monster Manual 7: the copy of the Adventure is gone
+players 2
+bf 0 Forest*7; Island*2
+lib 0 Memnite; Forest*4; Ornithopter; Forest*9
+hand 0 Monster Manual // Zoological Study; Twincast
+do
+cast Monster Manual
+opt Zoological
+cast Twincast > stack:Zoological Study
+settle
+zone exile Monster Manual
+size exile 1
+size hand 0 2
+=== Monster Manual 11: Fist of Suns pays for the Adventure
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest; Fist of Suns
+hand 0 Bonecrusher Giant // Stomp
+do
+cast Bonecrusher Giant
+opt Stomp
+opt {W}{U}{B}{R}{G}
+target p1
+taps 0 5
+settle
+life 1 18
+zone exile Bonecrusher Giant
+
+=== Bonecrusher Giant 5: on an adventure the creature is cast from exile for five colors
+players 2
+bf 0 Plains; Island; Swamp; Mountain*3; Forest; Fist of Suns
+hand 0 Bonecrusher Giant // Stomp
+do
+cast Bonecrusher Giant
+opt Stomp
+opt {1}{R}
+target p1
+settle
+until 3.Main1
+cast exile:Bonecrusher Giant
+opt {W}{U}{B}{R}{G}
+settle
+count 0 Bonecrusher Giant 1
+taps 0 5

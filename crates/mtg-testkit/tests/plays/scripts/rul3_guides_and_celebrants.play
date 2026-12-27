@@ -1,0 +1,302 @@
+=== Mechanized Production 1, 5, 9: neither counters nor taps, its enter ability comes after the check
+players 2
+bf 0 Ichor Wellspring !t !c2; Mechanized Production !a0.0
+lib 0 Forest*5
+at 6 1 End
+do
+until 7.Upkeep
+stack 1
+resolve
+count 0 Ichor Wellspring 2
+untapped Ichor Wellspring~2
+on Ichor Wellspring~2 charge 0
+stack 1
+settle
+size hand 0 1
+=== Mechanized Production 2, 4: eight of another name win, only as it resolves
+players 2
+bf 0 Sol Ring; Mechanized Production !a0.0; Memnite*8
+at 6 1 End
+do
+alive 1
+until 7.Upkeep
+alive 1
+settle
+left 1
+=== Mechanized Production 3: seven artifacts and one that is none
+players 2
+bf 0 Sol Ring; Mechanized Production !a0.0; Memnite*7; Memnite; Song of the Dryads !a0.9
+at 6 1 End
+do
+until 7.Upkeep
+settle
+alive 1
+=== Mechanized Production 6, 7, 8: a copy of what a copy copies, of a token, X zero
+players 2
+bf 0 Island*3; Memnite; Plains*4
+hand 0 Sculpting Steel; Mechanized Production
+bf 0 Sol Ring; Island*4
+do
+cast Sculpting Steel
+settle
+cards Sol Ring
+settle
+cast Mechanized Production > Sol Ring~2
+settle
+until 3.Upkeep
+settle
+count 0 Sol Ring 3
+=== Mechanized Production 6: an X is zero
+players 2
+bf 0 Hangarback Walker !p2; Mechanized Production !a0.0
+at 6 1 End
+do
+until 7.Upkeep
+settle
+count 0 Hangarback Walker 1
+=== Mechanized Production 10: both gone, still a copy of what it was
+players 2
+bf 0 Sol Ring; Mechanized Production !a0.0; Swamp; Forest*3
+hand 0 Vindicate; Assassin's Trophy
+bf 1 Oblivion Stone; Forest*5
+at 6 1 End
+do
+until 7.Upkeep
+pass
+act Oblivion Stone#1
+settle
+count 0 Mechanized Production 0
+count 0 Sol Ring 1
+=== Mechanized Production 11: only the artifact gone, no token, but still a win with eight
+players 2
+bf 0 Sol Ring; Mechanized Production !a0.0; Memnite*8; Krark-Clan Ironworks
+at 6 1 End
+do
+until 7.Upkeep
+act Krark-Clan Ironworks
+cards Sol Ring
+settle
+left 1
+=== Mechanized Production 11: no token without its artifact
+players 2
+bf 0 Sol Ring; Mechanized Production !a0.0; Krark-Clan Ironworks
+at 6 1 End
+do
+until 7.Upkeep
+act Krark-Clan Ironworks
+cards Sol Ring
+count 0 Mechanized Production 0
+settle
+count 0 Sol Ring 0
+=== Inexorable Tide 1: one of each kind
+players 2
+bf 0 Inexorable Tide; Hill Giant !p1 !kcharge=1
+hand 0 Memnite
+do
+cast Memnite
+settle
+cards Hill Giant
+settle
+on Hill Giant +1/+1 2
+on Hill Giant charge 2
+=== Karmic Guide 1: also after a change of control
+players 2
+bf 0 Swamp; Mountain
+bf 1 Karmic Guide
+hand 0 Threaten
+bf 0 Island*6
+hand 0 Control Magic
+do
+cast Control Magic > Karmic Guide
+settle
+until 3.Upkeep
+stack 1
+settle
+n
+settle
+count 0 Karmic Guide 0
+=== Karmic Guide 2: not paid it is sacrificed
+players 2
+bf 0 Plains*5
+gy 0 Hill Giant
+hand 0 Karmic Guide
+do
+cast Karmic Guide
+settle
+target gy:Hill Giant
+settle
+count 0 Hill Giant 1
+until 3.Upkeep
+stack 1
+settle
+n
+settle
+count 0 Karmic Guide 0
+=== Inspiring Statuary 1: artifacts pay no coloured mana
+players 2
+bf 0 Inspiring Statuary; Memnite*2; Island
+hand 0 Counterspell; Divination
+do
+cannot cast Counterspell
+cast Divination
+settle
+taps 0 1
+=== Abandoned Air Temple 1: a basic land that comes with it does not count
+players 2
+bf 0 Glacial Chasm
+gy 0 Abandoned Air Temple; Forest
+hand 0 Splendid Reclamation; World Shaper
+bf 0 Omniscience
+do
+cast Splendid Reclamation
+settle
+tapped Abandoned Air Temple
+=== Archaeomancer 1: the spell that put it there
+players 2
+bf 0 Island*2
+bf 0 Archaeomancer
+hand 0 Ephemerate; Cloudshift
+bf 0 Plains
+do
+cast Cloudshift > Archaeomancer
+settle
+target gy:Cloudshift
+settle
+size hand 0 2
+=== Caged Sun 1: with the tap, no stack
+players 2
+bf 0 Forest*7
+hand 0 Caged Sun
+do
+cast Caged Sun
+resolve
+opt Green
+settle
+mana Forest
+stack 0
+pool 0 GG
+=== Monologue Tax 1, 2: the second only, the first counted from before
+players 2
+bf 0 Monologue Tax
+bf 1 Forest
+hand 1 Memnite*4
+at 6 1 Main1
+do
+cast Memnite
+settle
+count 0 Treasure 0
+cast Memnite
+settle
+count 0 Treasure 1
+cast Memnite
+settle
+cast Memnite
+settle
+count 0 Treasure 1
+=== Monologue Tax 2: it came after the first, which was countered
+players 2
+bf 0 Plains*3; High Fae Trickster; Island*2
+bf 1 Mountain
+hand 0 Monologue Tax; Counterspell
+hand 1 Memnite*2
+at 6 1 Main1
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+pass
+cast Monologue Tax
+settle
+cast Memnite
+settle
+count 0 Treasure 1
+=== Monologue Tax 3: for each opponent
+players 3
+bf 0 Monologue Tax
+bf 1 High Fae Trickster
+hand 1 Memnite*2
+hand 2 Memnite*2
+bf 2 High Fae Trickster
+at 6 1 Main1
+do
+cast Memnite
+settle
+cast Memnite
+settle
+pass
+cast Memnite
+settle
+pass
+cast Memnite
+settle
+count 0 Treasure 2
+=== Annie Joins Up 2, 3: a legend that enters with counters gets them once
+players 2
+bf 0 Annie Joins Up; Swamp; Forest*2; Plains*2
+hand 0 Ghave, Guru of Spores
+do
+cast Ghave, Guru of Spores
+settle
+on Ghave, Guru of Spores +1/+1 5
+=== Annie Joins Up 4, 8: targets chosen for each, and what triggered stays
+players 2
+bf 0 Annie Joins Up; Rishkar, Peema Renegade; Forest*3; Memnite; Ornithopter
+bf 0 Ashnod's Altar
+hand 0 Cloudshift; Loran of the Third Path
+bf 0 Plains*3
+bf 1 Sol Ring; Lotus Petal
+do
+cast Loran of the Third Path
+resolve
+target Sol Ring
+target Lotus Petal
+stack 2
+settle
+count 1 Sol Ring 0
+count 1 Lotus Petal 0
+=== Annie Joins Up 5: both exiled cards come back
+players 2
+bf 0 Annie Joins Up; Forest; Plains; Island; Ashnod's Altar
+bf 1 Hill Giant; Craw Wurm
+hand 0 Lagrella, the Magpie
+do
+cast Lagrella, the Magpie
+resolve
+target Hill Giant
+target Craw Wurm
+settle
+size exile 2
+act Ashnod's Altar
+settle
+count 1 Hill Giant 1
+count 1 Craw Wurm 1
+=== Cruel Celebrant 1: for each that dies with it
+players 2
+bf 0 Cruel Celebrant; Memnite; Hill Giant; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 0 23
+life 1 17
+=== Cruel Celebrant 2: a planeswalker that is a creature once
+players 2
+bf 0 Cruel Celebrant; Gideon Blackblade; Swamp*2
+bf 0 Ashnod's Altar
+do
+is Gideon Blackblade Creature
+act Ashnod's Altar
+cards Gideon Blackblade
+settle
+life 1 19
+life 0 21
+=== Cruel Celebrant 3: the other team loses two, you gain one
+players 4
+teams two_headed_giant
+bf 0 Cruel Celebrant; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+life 2 28
+life 0 31

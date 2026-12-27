@@ -1,0 +1,26 @@
+=== Gogo, Master of Mimicry 6: the cards exiled by the copy belong to the same ability
+players 2
+bf 0 Gogo, Master of Mimicry; Island*6
+hand 0 Isochron Scepter; Shock; Lightning Bolt
+do
+cast Isochron Scepter
+resolve
+act Gogo, Master of Mimicry
+num 1
+target ability of Isochron Scepter
+resolve
+resolve
+y
+cards Shock
+settle
+y
+cards Lightning Bolt
+settle
+act Isochron Scepter
+settle
+cards Shock
+target p1
+y
+target p1
+settle
+life 1 15

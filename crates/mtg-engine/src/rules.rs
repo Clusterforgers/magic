@@ -35,7 +35,7 @@ use crate::combat::AttackTarget;
 use crate::effects::{Duration, lasts};
 use crate::error::EngineError;
 use crate::fold::invalid;
-use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
 
 /// A spend permission in force: the player, how the mana may be spent, the spells and the abilities' sources it is for,
 /// whether only abilities had of other objects are meant, and the rule's source, which `This` in those selectors names.
@@ -1092,6 +1092,25 @@ pub(crate) struct ManaRule {
     pub(crate) change: ManaChange,
 }
 
+/// What a rule does to a player's maximum hand size (CR 402.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HandSize {
+    /// No maximum.
+    NoMaximum,
+    /// This maximum.
+    Set(u32),
+    /// The maximum is changed by this much.
+    Change(i64),
+}
+
+/// A rule about the maximum hand size of a player, with when it was made (`made`).
+#[derive(Debug, Clone, Copy)]
+struct HandRule {
+    made: (bool, u64),
+    player: PlayerId,
+    size: HandSize,
+}
+
 /// The rules in force in a state.
 // Independent rules in force, not the states of one machine.
 #[allow(clippy::struct_excessive_bools)]
@@ -1207,7 +1226,6 @@ pub(crate) struct RulesInForce {
     control_searches: Vec<(PlayerId, PlayerId)>,
     /// Whose searches exile what they find, with the controller and source of each rule that says so.
     exile_found: Vec<(PlayerId, PlayerId, Option<ObjectRef>)>,
-    no_hand_limit: BTreeSet<PlayerId>,
     /// The players who may activate each planeswalker's loyalty abilities twice each turn.
     loyalty_twice: BTreeSet<PlayerId>,
     /// The planeswalkers whose loyalty abilities may be activated twice each turn.
@@ -1245,8 +1263,8 @@ pub(crate) struct RulesInForce {
     r605_tap_others: Vec<(PlayerId, Vec<mtg_cards::spend::SpendOn>)>,
     extra_lands: BTreeMap<PlayerId, u32>,
     again: Vec<Again>,
-    max_hand: BTreeMap<PlayerId, u32>,
-    hand_change: BTreeMap<PlayerId, i64>,
+    /// What the rules do to the maximum hand sizes, in timestamp order once they are gathered.
+    hand_sizes: Vec<HandRule>,
     no_legend: BTreeSet<PlayerId>,
     /// The players other graveyards are open to as their own.
     pub(crate) ce6_graveyards_as_own: BTreeSet<PlayerId>,
@@ -1434,6 +1452,25 @@ impl Cast {
                     .unwrap_or(false))
     }
 
+    /// Whether the permission picks the card `id` when it is cast with `x`.
+    pub(crate) fn picks_with_x(
+        &self,
+        state: &GameState,
+        player: PlayerId,
+        id: ObjectId,
+        x: u32,
+    ) -> bool {
+        self.what.is_empty()
+            || state.object(id).is_some_and(|card| {
+                Scope {
+                    cast_x: Some((id, x)),
+                    ..Scope::r114_permitted(state, (self.controller, self.source), player)
+                }
+                .selects(&self.what, card.reference())
+                .unwrap_or(false)
+            })
+    }
+
     /// Whether the condition of the permission holds for `player`, who would cast through it; a condition that cannot be read
     /// does not.
     fn when_holds(&self, state: &GameState, player: PlayerId) -> bool {
@@ -1555,21 +1592,42 @@ impl RulesInForce {
         }
     }
 
+    /// Puts what a rule does to the maximum hand size of `player` in force; `gather` dates it.
+    fn put_hand(&mut self, player: PlayerId, size: HandSize) {
+        self.hand_sizes.push(HandRule {
+            made: (false, 0),
+            player,
+            size,
+        });
+    }
+
+    /// The maximum hand size of `player` in force, `base` where no rule has a say; none for no maximum. The rules apply in
+    /// timestamp order (CR 613.11), so one that sets a size counts after "no maximum hand size" and before what changes it.
+    fn hand_size(&self, player: PlayerId, base: Option<usize>) -> Option<usize> {
+        self.hand_sizes
+            .iter()
+            .filter(|rule| rule.player == player)
+            .fold(base, |now, rule| match rule.size {
+                HandSize::NoMaximum => None,
+                HandSize::Set(size) => Some(usize::try_from(size).unwrap_or(usize::MAX)),
+                HandSize::Change(by) => now.map(|now| {
+                    let size = i64::try_from(now).unwrap_or(i64::MAX).saturating_add(by);
+                    usize::try_from(size.max(0)).unwrap_or(usize::MAX)
+                }),
+            })
+    }
+
     /// Puts a rule about hands, the legend rule or the untap step in force.
     fn put_option(&mut self, rule: &Rule, controller: PlayerId, source: Option<ObjectRef>) {
         match rule {
             Rule::MaxHandSize(sizes) => {
                 for (player, size) in sizes {
-                    let least = self
-                        .max_hand
-                        .get(player)
-                        .map_or(*size, |was| (*was).min(*size));
-                    self.max_hand.insert(*player, least);
+                    self.put_hand(*player, HandSize::Set(*size));
                 }
             }
             Rule::HandSizeChange(changes) => {
                 for (player, by) in changes {
-                    *self.hand_change.entry(*player).or_insert(0) += by;
+                    self.put_hand(*player, HandSize::Change(*by));
                 }
             }
             Rule::NoLegendRule(players) => self.no_legend.extend(players),
@@ -2006,7 +2064,11 @@ impl RulesInForce {
             Rule::ControlSearches(players) => self
                 .control_searches
                 .extend(players.iter().map(|player| (*player, controller))),
-            Rule::NoMaxHandSize(players) => self.no_hand_limit.extend(players),
+            Rule::NoMaxHandSize(players) => {
+                for player in players {
+                    self.put_hand(*player, HandSize::NoMaximum);
+                }
+            }
             Rule::LoyaltyTwice(players) => self.loyalty_twice.extend(players),
             Rule::P158LoyaltyTwiceThis(permanent) => self.p158_loyalty_twice.push(*permanent),
             Rule::R6600LoyaltyOnceMore(players) => {
@@ -3152,9 +3214,13 @@ fn gather(state: &GameState) -> RulesInForce {
     let mut found = RulesInForce::default();
     each_rule(state, |rule, controller, source, effect| {
         let before = found.casts.len();
+        let hands = found.hand_sizes.len();
         found.put(rule, controller, source);
         for cast in &mut found.casts[before..] {
             cast.effect = effect;
+        }
+        for hand in &mut found.hand_sizes[hands..] {
+            hand.made = made(state, source, effect);
         }
         if let (None, Some(source), Rule::SpellCost { .. }) = (effect, source, rule) {
             found
@@ -3162,7 +3228,20 @@ fn gather(state: &GameState) -> RulesInForce {
                 .push((rule.clone(), controller, source));
         }
     });
+    found.hand_sizes.sort_by_key(|rule| rule.made);
     found
+}
+
+/// When a rule was made: a static one with the permanent it is on (CR 613.7), one a spell or ability made after those, in
+/// the order they were made.
+fn made(state: &GameState, source: Option<ObjectRef>, effect: Option<EffectId>) -> (bool, u64) {
+    let entered = || {
+        source
+            .and_then(|source| state.object(source.id))
+            .and_then(GameObject::permanent)
+            .map_or(0, PermanentState::timestamp)
+    };
+    effect.map_or_else(|| (false, entered()), |id| (true, id.0))
 }
 
 /// Every rule in force in `state` with its controller and the object it comes from, when one does.
@@ -3331,7 +3410,6 @@ static NONE: RulesInForce = RulesInForce {
     r119_revealed: Vec::new(),
     control_searches: Vec::new(),
     exile_found: Vec::new(),
-    no_hand_limit: BTreeSet::new(),
     loyalty_twice: BTreeSet::new(),
     p158_loyalty_twice: Vec::new(),
     loyalty_once_more: BTreeMap::new(),
@@ -3353,8 +3431,7 @@ static NONE: RulesInForce = RulesInForce {
     r605_tap_others: Vec::new(),
     extra_lands: BTreeMap::new(),
     again: Vec::new(),
-    max_hand: BTreeMap::new(),
-    hand_change: BTreeMap::new(),
+    hand_sizes: Vec::new(),
     no_legend: BTreeSet::new(),
     ce6_graveyards_as_own: BTreeSet::new(),
     no_legend_for: Vec::new(),
@@ -4087,11 +4164,6 @@ pub(crate) fn skips_draw_step(state: &GameState, player: PlayerId) -> bool {
     state.rules().skip_draw.contains(&player)
 }
 
-/// Whether `player` has no maximum hand size: the one place cleanup reads this rule, beside the house rule's limit.
-pub(crate) fn no_max_hand_size(state: &GameState, player: PlayerId) -> bool {
-    state.rules().no_hand_limit.contains(&player)
-}
-
 /// What the mana `player` gets by tapping a land another player controls may be spent on, when a rule lets them tap such
 /// lands for mana (`Rule::R605TapOthersLands`); a rule with no restriction wins over one with some.
 pub(crate) fn r605_tap_others(
@@ -4437,6 +4509,11 @@ pub(crate) fn r113_roll_exchangers(
         .collect()
 }
 
+/// Whether a limit on creatures with the same name holds for any player.
+pub(crate) fn same_name_limited(state: &GameState) -> bool {
+    !state.rules().same_name_limit.is_empty()
+}
+
 /// The most creatures with one name `player` may control, when a rule limits it (Mirror Hall).
 pub fn same_name_limit(state: &GameState, player: PlayerId) -> Option<u32> {
     state.rules().same_name_limit.get(&player).copied()
@@ -4643,18 +4720,36 @@ pub(crate) fn grants_look(state: &GameState, viewer: PlayerId, card: &GameObject
 }
 
 /// Whether `player` may cast `card` without a permission that opens no zone: from their hand, as their commander from
-/// their command zone, or from a zone another permission opens for its mana cost.
+/// their command zone, from where a rule lets them, or from a zone another permission opens for its mana cost.
 fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
     match card.zone() {
         Zone::Hand(owner) => owner == player,
         Zone::Command(owner) => {
             owner == player && (state.is_commander(card.id()) || state.in_satchel(card.id()))
         }
-        zone => cast_permissions(state).iter().any(|other| {
-            !other.opens_no_zone
-                && other.adds_to_printed(crate::resolve::zone_kind(zone))
-                && other.covers(state, player, card)
-        }),
+        zone => {
+            opens_by_itself(state, player, card)
+                || cast_permissions(state).iter().any(|other| {
+                    !other.opens_no_zone
+                        && other.adds_to_printed(crate::resolve::zone_kind(zone))
+                        && other.covers(state, player, card)
+                })
+        }
+    }
+}
+
+/// Whether a rule lets `player` cast `card` for its mana cost from where it lies outside the hand: a creature card on an
+/// adventure, the spell of their prepared permanent, or a half with aftermath in their graveyard (CR 702.127a, 715.3d).
+fn opens_by_itself(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+    match card.zone() {
+        Zone::Exile => {
+            (card.on_adventure() == Some(player) && card.face().is_none())
+                || (card.owner() == player && crate::prepared::permanent_of(state, card).is_some())
+        }
+        Zone::Graveyard(owner) => {
+            owner == player && crate::keywords::aftermath::has(state, card.id())
+        }
+        _ => false,
     }
 }
 
@@ -4667,6 +4762,24 @@ pub(crate) type LimitKey = (Option<EffectId>, ObjectRef, u64);
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
     &state.rules().casts
+}
+
+/// The permissions that alone let `player` cast the card `id` for its mana cost from where it is; `None` when it needs
+/// none or the permission reads the card as in the player's own graveyard.
+pub(crate) fn limited_permissions(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+) -> Option<Vec<&Cast>> {
+    let card = state.object(id)?;
+    if cle3_starts_at_home(player, card.zone()) {
+        return None;
+    }
+    let open: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|cast| !cast.opens_no_zone && cast.ce6_covers(state, player, card))
+        .collect();
+    (!open.is_empty()).then_some(open)
 }
 
 /// Whether a card is cast from `from` by `player` without a permission: their own hand, or a command zone.
@@ -4687,10 +4800,49 @@ pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events
 /// How a card leaves its zone to be played: what tells the permission it goes through.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum PlayedAs {
-    /// Played as a land.
-    Land,
+    /// Played as a land, by the face given (none for the card itself).
+    Land(Option<u8>),
     /// Cast, in the way chosen; none for its mana cost.
     Spell(Option<mtg_cards::value::CastWay>),
+    /// Cast as a prototyped spell without paying its mana cost.
+    PrototypeFree,
+    /// Cast as a prototyped spell for a cost a permission puts in place of its mana cost.
+    PrototypeRather,
+}
+
+impl PlayedAs {
+    /// How the spell announced with `choices` is cast.
+    pub(crate) fn cast(choices: &crate::choose::Choices) -> Self {
+        let mark = choices.cost_variant() & crate::ways::PROTOTYPE_RATHER;
+        if choices.way != Some(mtg_cards::value::CastWay::Prototype) {
+            return Self::Spell(choices.way);
+        }
+        match mark {
+            crate::ways::PROTOTYPE_FREE => Self::PrototypeFree,
+            crate::ways::PROTOTYPE_RATHER => Self::PrototypeRather,
+            _ => Self::Spell(choices.way),
+        }
+    }
+
+    /// Whether the spell is cast without paying its mana cost.
+    fn is_free(self) -> bool {
+        matches!(
+            self,
+            Self::PrototypeFree | Self::Spell(Some(mtg_cards::value::CastWay::Free))
+        )
+    }
+
+    /// The state with `card` as the spell it is when cast like this, when that is another one than the card.
+    fn view(self, state: &GameState, card: ObjectId) -> Option<GameState> {
+        use mtg_cards::value::CastWay;
+        match self {
+            Self::PrototypeFree | Self::PrototypeRather => {
+                crate::ways::as_cast(state, card, Some(CastWay::Prototype))
+            }
+            Self::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
+            _ => None,
+        }
+    }
 }
 
 /// Whether a cast for `way` works in any zone the card can be cast from for its mana cost, so it goes through the
@@ -4719,20 +4871,23 @@ fn counted_permission(
     let casts = cast_permissions(state);
     let zone = crate::resolve::zone_kind(from);
     let away = !cle3_starts_at_home(player, from);
-    let laid = match kind {
-        PlayedAs::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
-        _ => None,
+    let laid = kind.view(state, card);
+    let faced = match kind {
+        PlayedAs::Land(face) => state.with_face(card, face),
+        PlayedAs::Spell(_) | PlayedAs::PrototypeFree | PlayedAs::PrototypeRather => {
+            state.with_face(card, None)
+        }
     };
-    let judged = laid.as_ref().unwrap_or(state);
+    let judged = laid.as_ref().unwrap_or(&faced);
     let card = judged.object(card)?;
     let covering = casts
         .iter()
         .filter(|cast| cast.covers(judged, player, card));
     let through = match kind {
-        PlayedAs::Land if away => {
+        PlayedAs::Land(_) if away => {
             first_uncounted(covering.filter(|cast| cast.play && cast.from == Some(zone)))
         }
-        PlayedAs::Spell(Some(CastWay::Free)) => first_uncounted(covering.filter(|cast| cast.free)),
+        _ if kind.is_free() => first_uncounted(covering.filter(|cast| cast.free)),
         PlayedAs::Spell(way) => {
             let covering: Vec<&Cast> = covering.collect();
             let rather = covering
@@ -4751,7 +4906,10 @@ fn counted_permission(
                 None
             }
         }
-        PlayedAs::Land => None,
+        PlayedAs::PrototypeRather => covering
+            .into_iter()
+            .find(|cast| cast.instead.is_some() || cast.rather.is_some()),
+        PlayedAs::Land(_) | PlayedAs::PrototypeFree => None,
     }?;
     through.counted().then_some(through)
 }
@@ -4795,18 +4953,20 @@ pub(crate) fn r401_cast_riders(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Vec<CastRider> {
-    let free = way == Some(mtg_cards::value::CastWay::Free);
+    let free = kind.is_free();
+    let way = match kind {
+        PlayedAs::Spell(way) => way,
+        PlayedAs::PrototypeRather => Some(mtg_cards::value::CastWay::Alternative),
+        PlayedAs::Land(_) | PlayedAs::PrototypeFree => None,
+    };
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
-    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
     if (!free && !opened_with_its_zone(way)) || cle3_starts_at_home(player, from) {
         return Vec::new();
     }
-    let view = down
-        .then(|| crate::face_down::laid_down(state, card))
-        .flatten();
+    let view = kind.view(state, card);
     let judged = view.as_ref().unwrap_or(state);
     let Some(card) = judged.object(card) else {
         return Vec::new();
@@ -4883,20 +5043,14 @@ pub(crate) fn attack_taxes(state: &GameState) -> &[Taxing] {
     &state.rules().taxes
 }
 
-/// The maximum hand size of `player` under the rules in force, `base` when no rule sets one: the one place cleanup reads
-/// it, beside `no_max_hand_size`.
-pub(crate) fn max_hand_size(state: &GameState, player: PlayerId, base: usize) -> usize {
-    let set = state
-        .rules()
-        .max_hand
-        .get(&player)
-        .map_or(base, |size| usize::try_from(*size).unwrap_or(usize::MAX));
-    let change = state.rules().hand_change.get(&player).copied().unwrap_or(0);
-    let size = i64::try_from(set)
-        .unwrap_or(i64::MAX)
-        .saturating_add(change)
-        .max(0);
-    usize::try_from(size).unwrap_or(usize::MAX)
+/// The maximum hand size of `player` under the rules in force, `base` where no rule has a say and none for no maximum: the
+/// one place cleanup reads it.
+pub(crate) fn max_hand_size(
+    state: &GameState,
+    player: PlayerId,
+    base: Option<usize>,
+) -> Option<usize> {
+    state.rules().hand_size(player, base)
 }
 
 /// Whether the legend rule does not apply to the permanents `player` controls: the one place the state-based actions

@@ -1,0 +1,17 @@
+=== Varchild's War-Riders 3: in the second upkeep each of two opponents gets one
+players 3
+at 1 0 Main2
+bf 0 Varchild's War-Riders !kage=1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 4.Upkeep
+settle
+opt 0
+opt 0
+opt 1
+settle
+count 1 Survivor 1
+count 2 Survivor 1
+count 0 Varchild's War-Riders 1

@@ -29,6 +29,7 @@ pub struct CastRecord {
 /// An object as it was at one moment; the engine keeps one in the places listed in `docs/cards-dsl.md` only.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+#[allow(clippy::struct_excessive_bools)]
 pub struct Snapshot {
     /// The object.
     pub id: ObjectId,
@@ -130,6 +131,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub suspected: bool,
+    /// Whether it was tapped: "if this artifact is untapped" reads it after it has left (CR 608.2h).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub tapped: bool,
     /// What it was attacking (CR 508.1): "if it was attacking" reads it after it has left; absent for any other object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
@@ -179,7 +184,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         controller,
         owner: object.owner(),
         zone: object.zone(),
-        characteristics,
+        characteristics: characteristics.into_owned(),
         keywords: keywords_of(state, id).into_iter().cloned().collect(),
         counters: object.permanent().map_or_else(
             || {
@@ -227,6 +232,9 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
                     .and_then(crate::object::PermanentState::attached_to)
             })
             .flatten(),
+        tapped: object
+            .permanent()
+            .is_some_and(crate::object::PermanentState::tapped),
         suspected: object
             .permanent()
             .is_some_and(crate::object::PermanentState::suspected),

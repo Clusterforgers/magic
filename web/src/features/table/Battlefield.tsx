@@ -34,7 +34,7 @@ import type { RowEntry, SeatLayout } from './rowStacks'
 import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useEdgeFade } from './useEdgeFade'
-import { useLitBelow } from './useLitBelow'
+import { CAME, useLitBelow } from './useLitBelow'
 import { useMarkedIds, usePiles } from './useMarkedIds'
 import { useStable } from './useStable'
 import { useContentBox, useStillOnResize } from './useZoneFit'
@@ -310,6 +310,8 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   }, [])
   const { fit } = layout
   const lit = useLitBelow(zone, asking && marked.size > 0, fit)
+  const newsShown = usePlay((state) => state.since?.open === true)
+  const came = useLitBelow(zone, newsShown && fit?.scrolls === true, fit, CAME)
   useLayoutEffect(() => {
     hold.current = fit === null || fit.scrolls ? null : { width: fit.cardWidth, shape: fit.shape }
   }, [fit])
@@ -412,6 +414,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
           className="pointer-events-none absolute right-2 bottom-1 rounded-full bg-foreground px-2 text-xs font-medium text-background tabular-nums"
         >
           +{fit.hidden}
+          {came.count > 0 ? ' · new' : null}
         </span>
       ) : null}
     </section>

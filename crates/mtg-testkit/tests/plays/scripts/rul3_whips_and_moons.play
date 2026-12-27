@@ -1,0 +1,383 @@
+=== Reflections of Littjara 1: a card type is no creature type
+players 2
+bf 0 Island*5
+hand 0 Reflections of Littjara
+do
+cast Reflections of Littjara
+settle
+refuse opt Artifact
+opt Elf
+settle
+count 0 Reflections of Littjara 1
+=== Reflections of Littjara 2, 3: the copy first, as a token
+players 2
+bf 0 Island*5; Forest
+hand 0 Reflections of Littjara; Llanowar Elves
+do
+cast Reflections of Littjara
+settle
+opt Elf
+settle
+cast Llanowar Elves
+stack 2
+resolve
+stack 2
+resolve
+count 0 Llanowar Elves 1
+stack 1
+settle
+count 0 Llanowar Elves 2
+=== Reflections of Littjara 4: the token is not created
+players 2
+bf 0 Island*5; Forest; Anointed Procession
+hand 0 Reflections of Littjara; Llanowar Elves
+do
+cast Reflections of Littjara
+settle
+opt Elf
+settle
+cast Llanowar Elves
+settle
+count 0 Llanowar Elves 2
+=== Reflections of Littjara 5: a kindred spell of the type
+players 2
+bf 0 Island*5; Swamp*4
+hand 0 Reflections of Littjara; Nameless Inversion
+bf 1 Craw Wurm; Hill Giant
+do
+cast Reflections of Littjara
+settle
+opt Elf
+settle
+cast Nameless Inversion > Craw Wurm
+stack 2
+settle
+count 1 Craw Wurm 0
+=== Innkeeper's Talent 2: a creature entering with counters under another's control doubles for its controller
+players 2
+bf 0 Innkeeper's Talent; Forest*8
+hand 0 Mossborn Hydra
+do
+act Innkeeper's Talent
+settle
+act Innkeeper's Talent
+settle
+cast Mossborn Hydra
+settle
+on Mossborn Hydra +1/+1 2
+=== Innkeeper's Talent 5: the levels one after another
+players 2
+bf 0 Innkeeper's Talent; Forest*6; Grizzly Bears !p1
+bf 1 Mountain*2
+hand 0 Giant Growth
+hand 1 Shock*2
+do
+pass
+cast Shock > Grizzly Bears
+stack 1
+resolve
+act Innkeeper's Talent
+settle
+cast Giant Growth > Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+stack 3
+settle
+n
+settle
+act Innkeeper's Talent
+settle
+cannot Innkeeper's Talent
+until Begin
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+=== Archivist of Oghma 1: on the stack only after the search, the active player's first
+players 2
+bf 0 Archivist of Oghma
+bf 1 Evolving Wilds; Lotus Cobra
+lib 0 Forest*3
+lib 1 Forest*3
+at 6 1 Main1
+do
+act Evolving Wilds
+resolve
+cards Forest
+stack 2
+resolve
+life 0 21
+stack 1
+=== Archivist of Oghma 2: your own search of their library does not count
+players 2
+bf 0 Archivist of Oghma; Island*2; Swamp
+hand 0 Praetor's Grasp
+lib 0 Forest*3
+lib 1 Forest*3
+bf 0 Swamp*2
+do
+cast Praetor's Grasp > p1
+resolve
+cards Forest
+settle
+life 0 20
+=== Hammer of Nazahn 1: a trigger for each equipment that enters with it
+players 2
+bf 0 Memnite; Mountain*4; Plains
+gy 0 Hammer of Nazahn; Bonesplitter; Shuko
+hand 0 Open the Vaults
+bf 0 Plains*2
+do
+cast Open the Vaults
+resolve
+target Memnite
+target Memnite
+target Memnite
+settle
+y
+settle
+y
+settle
+y
+settle
+pt Memnite 6/1
+=== Hammer of Nazahn 2: marked damage becomes lethal when it moves
+players 2
+bf 0 Hammer of Nazahn !a0.1; Hill Giant !d3; Memnite; Forest*4
+do
+count 0 Hill Giant 1
+act Hammer of Nazahn > Memnite
+settle
+count 0 Hill Giant 0
+=== Chimil, the Inner Sun 9: a modal card discovered is cast by its spell face
+players 2
+bf 0 Chimil, the Inner Sun
+lib 0 Forest; Bridgeworks Battle // Tanglespan Bridgeworks; Swamp*3
+bf 0 Hill Giant
+do
+until End
+settle
+y
+target Hill Giant
+settle
+pt Hill Giant 5/5
+size lib 0 4
+=== Veyran, Voice of Duality 6: a trigger for each copy, doubled
+players 2
+bf 0 Veyran, Voice of Duality; Mountain*3
+hand 0 Grapeshot; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+pt Veyran, Voice of Duality 4/4
+=== Veyran, Voice of Duality 7: two of them make three triggers
+players 2
+bf 0 Veyran, Voice of Duality; Mirror Gallery; Veyran, Voice of Duality; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+pt Veyran, Voice of Duality~1 5/5
+pt Veyran, Voice of Duality~2 5/5
+=== Whip of Erebos 1, 2: exiled at the end step though it lost its abilities
+players 2
+bf 0 Whip of Erebos; Swamp*4
+bf 0 Humility
+gy 0 Hill Giant
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+until End
+settle
+count 0 Hill Giant 0
+size exile 1
+=== Whip of Erebos 1: the countered trigger does not come again, leaving still exiles
+players 2
+bf 0 Whip of Erebos; Swamp*5
+bf 1 Island; Stifle; Mountain*2
+gy 0 Hill Giant
+hand 1 Stifle; Murder
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+until End
+pass
+cast Stifle > stack:ability of Whip of Erebos
+settle
+count 0 Hill Giant 1
+until 3.End
+settle
+count 0 Hill Giant 1
+=== Whip of Erebos 3: an exile that brings it back frees it
+players 2
+bf 0 Whip of Erebos; Swamp*6; Plains
+gy 0 Hill Giant
+hand 0 Cloudshift
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+cast Cloudshift > Hill Giant
+settle
+until End
+settle
+count 0 Hill Giant 1
+isnt Hill Giant Haste
+=== Whip of Erebos 4: it never dies
+players 2
+bf 0 Whip of Erebos; Swamp*4; Ashnod's Altar
+gy 0 Doomed Traveler
+do
+act Whip of Erebos > gy:Doomed Traveler
+settle
+act Ashnod's Altar
+settle
+count 0 Spirit 0
+size exile 1
+=== Avacyn, Angel of Hope 1: a battle still loses its defense
+players 2
+bf 0 Avacyn, Angel of Hope; Mountain
+hand 0 Shock
+bf 1 Memnite
+do
+is Avacyn, Angel of Hope Indestructible
+isnt Memnite Indestructible
+=== Avacyn, Angel of Hope 2: marked damage becomes lethal when it leaves
+players 2
+bf 0 Avacyn, Angel of Hope; Hill Giant !d3; Ashnod's Altar
+do
+count 0 Hill Giant 1
+act Ashnod's Altar
+cards Avacyn, Angel of Hope
+settle
+count 0 Hill Giant 0
+=== Hellkite Tyrant 1: nineteen are too few, and it is checked again
+players 2
+bf 0 Hellkite Tyrant; Ornithopter*19
+at 6 1 End
+do
+until 7.Upkeep
+stack 0
+=== Hellkite Tyrant 1: twenty as it triggers, nineteen as it resolves
+players 2
+bf 0 Hellkite Tyrant; Ornithopter*19; Krark-Clan Ironworks
+at 6 1 End
+do
+until 7.Upkeep
+stack 1
+act Krark-Clan Ironworks
+cards Ornithopter
+settle
+alive 1
+=== Lion's Eye Diamond 1: not in the midst of casting, no stack
+players 2
+bf 0 Lion's Eye Diamond
+hand 0 Hill Giant; Grizzly Bears
+do
+cannot Grizzly Bears
+mana Lion's Eye Diamond for G
+stack 0
+pool 0 GGG
+size gy 0 3
+=== Champion's Helm 1: hexproof under another's control stops you
+players 2
+bf 0 Champion's Helm !a1.0; Mountain
+bf 1 Thalia, Guardian of Thraben
+hand 0 Lightning Bolt
+bf 0 Mountain
+do
+pt Thalia, Guardian of Thraben 4/3
+is Thalia, Guardian of Thraben Hexproof
+cast Lightning Bolt
+refuse target Thalia, Guardian of Thraben
+=== Imperial Recruiter 2: finding nothing is allowed
+players 2
+bf 0 Mountain*3
+hand 0 Imperial Recruiter
+lib 0 Memnite; Forest
+do
+cast Imperial Recruiter
+settle
+cards -
+settle
+size hand 0 0
+size lib 0 2
+=== Castle Garenbrig 1: not for the ability of a creature card elsewhere
+players 2
+bf 0 Castle Garenbrig; Forest*4
+hand 0 Krosan Tusker; Grizzly Bears
+do
+mana Castle Garenbrig#1
+pool 0 GGGGGG
+cannot Krosan Tusker
+cast Grizzly Bears
+=== Sheoldred, Whispering One 1: what the other trigger makes you sacrifice is no target
+players 2
+bf 0 Sheoldred, Whispering One; Hill Giant; Lord of the Pit
+at 6 1 End
+do
+until 7.Upkeep
+order 0, 1
+stack 1
+=== Sheoldred, Whispering One 2: the opponent chooses as it resolves
+players 2
+bf 0 Sheoldred, Whispering One
+bf 1 Hill Giant; Memnite
+at 1 0 End
+do
+until 2.Upkeep
+stack 1
+pass
+pass
+ask choose-cards 1
+cards Memnite
+settle
+count 1 Hill Giant 1
+=== Sheoldred, Whispering One 3: once for each player of the other team
+players 4
+teams two_headed_giant
+bf 0 Sheoldred, Whispering One
+bf 2 Hill Giant
+bf 3 Memnite; Grizzly Bears
+at 1 0 End
+do
+until 2.Upkeep
+stack 2
+settle
+cards Memnite
+settle
+count 2 Hill Giant 0
+count 3 Memnite 0
+count 3 Grizzly Bears 1
+=== Sheoldred, Whispering One 4: a land that only makes black mana is no Swamp
+players 2
+bf 0 Sheoldred, Whispering One
+bf 1 Hill Giant; Castle Locthwain
+do
+until Att
+attack Sheoldred, Whispering One>1
+until Blk
+block Hill Giant>Sheoldred, Whispering One
+=== Sheoldred, Whispering One 4: a nonbasic Swamp counts
+players 2
+bf 0 Sheoldred, Whispering One
+bf 1 Hill Giant; Blood Crypt
+do
+until Att
+attack Sheoldred, Whispering One>1
+until Main2
+life 1 14
+=== Void Rend 2: countering it does nothing, the rest happens
+players 2
+bf 0 Plains; Island; Swamp
+bf 1 Island*3; Hill Giant
+hand 0 Void Rend
+hand 1 Exclude; Dismiss
+bf 1 Island*4
+lib 1 Forest*3
+do
+cast Void Rend > Hill Giant
+pass
+cast Dismiss > stack:Void Rend
+settle
+count 1 Hill Giant 0
+size hand 1 2

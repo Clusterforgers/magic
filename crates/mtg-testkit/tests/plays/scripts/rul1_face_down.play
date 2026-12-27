@@ -1,0 +1,177 @@
+=== Hunted Bonebrute 2: face down on the stack it has mana value 0 and costs 3
+players 2
+bf 0 Swamp*3
+hand 0 Hunted Bonebrute
+do
+cast Hunted Bonebrute
+opt face down
+mv stack:?Hunted Bonebrute 0
+taps 0 3
+=== Exalted Angel 2: face down on the stack it has mana value 0, no color and no name
+players 2
+bf 0 Plains*3
+hand 0 Exalted Angel
+do
+cast Exalted Angel
+mv stack:?Exalted Angel 0
+isnt stack:?Exalted Angel White
+taps 0 3
+=== Hunted Bonebrute 4, 7: turned face up without the stack, and nothing enters
+players 2
+bf 0 Swamp*9
+bf 1 Memnite
+hand 0 Hunted Bonebrute
+do
+cast Hunted Bonebrute
+opt face down
+refuse faceup Hunted Bonebrute
+settle
+pt down:Hunted Bonebrute 2/2
+until 2.Upkeep
+pass
+faceup Hunted Bonebrute
+stack 0
+count 1 Dog 0
+pt Hunted Bonebrute 6/2
+=== Hunted Bonebrute 7: cast face up it does enter
+players 2
+bf 0 Swamp*5
+hand 0 Hunted Bonebrute
+do
+cast Hunted Bonebrute
+opt 0
+settle
+target p1
+settle
+count 1 Dog 2
+=== Hunted Bonebrute 9: the spell aimed at it and the Aura on it stay as it turns face up
+players 2
+bf 0 Swamp*5; Forest*2
+bf 1 Mountain
+hand 0 Hunted Bonebrute; Rancor; Giant Growth
+do
+cast Hunted Bonebrute
+opt face down
+settle
+until 3.Main1
+cast Rancor > down:Hunted Bonebrute
+settle
+cast Giant Growth > down:Hunted Bonebrute
+faceup Hunted Bonebrute
+settle
+pt Hunted Bonebrute 11/5
+attached Rancor to Hunted Bonebrute
+=== Hunted Bonebrute 9: Doom Blade fails as the face-down creature turns up black
+players 2
+bf 0 Swamp*5
+bf 1 Swamp*4
+hand 0 Hunted Bonebrute
+hand 1 Doom Blade
+do
+cast Hunted Bonebrute
+opt face down
+settle
+pass
+cast Doom Blade > down:Hunted Bonebrute
+pass
+faceup Hunted Bonebrute
+settle
+y
+settle
+count 0 Hunted Bonebrute 1
+zone gy 1 Doom Blade
+=== Gudul Lurker 1: turned face up after the block it stays blocked
+players 2
+bf 0 Island*4
+bf 1 Memnite
+hand 0 Gudul Lurker
+do
+cast Gudul Lurker
+opt face down
+settle
+until 3.Att
+attack ?Gudul Lurker>1
+until 3.Blk
+block Memnite>?Gudul Lurker
+faceup Gudul Lurker
+stack 0
+on Gudul Lurker +1/+1 1
+pt Gudul Lurker 2/2
+until 3.Main2
+life 1 20
+count 1 Memnite 0
+=== Gudul Lurker 3: a manifested one turned up for its mana cost gets no counter
+players 2
+bf 0 Island*3; Memnite
+lib 0 Gudul Lurker; Forest*5
+hand 0 Reality Shift
+do
+cast Reality Shift > Memnite
+settle
+faceup Gudul Lurker
+opt mana cost
+pt Gudul Lurker 1/1
+on Gudul Lurker +1/+1 0
+=== Stratus Dancer 2: the counter comes with the turning, not on the stack
+players 2
+bf 0 Island*5
+bf 1 Memnite
+hand 0 Stratus Dancer
+do
+cast Stratus Dancer
+opt face down
+settle
+faceup Stratus Dancer
+on Stratus Dancer +1/+1 1
+pt Stratus Dancer 3/2
+=== Grim Haruspex 1, 2, 4: face down for three, up for its cost at once
+players 2
+bf 0 Swamp*4; Memnite; Viscera Seer
+lib 0 Forest*9
+hand 0 Grim Haruspex
+do
+cast Grim Haruspex
+opt face down
+mv stack:?Grim Haruspex 0
+refuse faceup Grim Haruspex
+settle
+taps 0 3
+act Viscera Seer
+cards Memnite
+faceup Grim Haruspex
+taps 0 4
+stack 1
+settle
+scry -
+settle
+size hand 0 0
+act Viscera Seer
+cards Viscera Seer
+stack 2
+settle
+scry -
+settle
+size hand 0 1
+=== Grim Haruspex 6: an Aura and a spell aimed at it stay as it turns face up
+players 2
+bf 0 Swamp*4; Forest*2
+hand 0 Grim Haruspex; Giant Growth; Rancor
+do
+cast Grim Haruspex
+opt face down
+settle
+cast Giant Growth > down:Grim Haruspex
+faceup Grim Haruspex
+settle
+pt Grim Haruspex 6/5
+=== Grim Haruspex 9: a face-down permanent that leaves the battlefield is shown
+players 2
+bf 0 Swamp*3; Snow-Covered Island*5
+hand 0 Grim Haruspex; Boomerang
+do
+cast Grim Haruspex
+opt face down
+settle
+cast Boomerang > down:Grim Haruspex
+settle
+zone hand 0 Grim Haruspex

@@ -57,6 +57,18 @@ pub(crate) fn cost_for(keyword: &Keyword, way: CastWay) -> Option<&Cost> {
 /// The different costs the card `id` has for each way of casting, in the order `player` is offered them: its own
 /// keywords, the foretell cost it kept, then what static abilities give the spell.
 pub(crate) fn costs(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<(CastWay, Cost)> {
+    let kept = crate::r110_foretell::r110_kept_keyword(state, id);
+    let given = crate::spell_keywords::given_to_spell(state, player, id);
+    costs_among(state, id, kept.as_ref(), &given)
+}
+
+/// [`costs`], where the keyword the card kept as it was foretold and those static abilities give the spell are known.
+pub(crate) fn costs_among(
+    state: &GameState,
+    id: ObjectId,
+    kept: Option<&Keyword>,
+    given: &[Keyword],
+) -> Vec<(CastWay, Cost)> {
     let mut found: Vec<(CastWay, Cost)> = Vec::new();
     let mut add = |keyword: &Keyword| {
         if let Some((way, cost)) = way_and_cost(keyword)
@@ -66,12 +78,8 @@ pub(crate) fn costs(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<(C
         }
     };
     keywords_of(state, id).into_iter().for_each(&mut add);
-    crate::r110_foretell::r110_kept_keyword(state, id)
-        .iter()
-        .for_each(&mut add);
-    crate::spell_keywords::given_to_spell(state, player, id)
-        .iter()
-        .for_each(&mut add);
+    kept.into_iter().for_each(&mut add);
+    given.iter().for_each(&mut add);
     found
 }
 

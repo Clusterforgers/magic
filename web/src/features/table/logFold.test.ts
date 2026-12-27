@@ -1,4 +1,4 @@
-// Goal: the log draws a round of priority as one line: "All pass" with the seats' names when every seat in the game passed and a spell or ability was passed over to resolve, "Bo and Cy pass" when an action cut the round short, nothing at all for a seat receiving priority, for a step that went by with everybody passing or for the bookkeeping of a resolution step, a trigger is one line until it does something, an answer names what asked, and every other line as it was, for 2 and 4 seats and for a game that has lost a seat; an attachment that moves says from which host, as far as the log has told.
+// Goal: the log says nothing of a round of priority everybody passed (what resolves or the next step says it), "Bo and Cy pass" when an action cut the round short, nothing at all for a seat receiving priority, for the game's own housekeeping (untapping in the untap step, mana that empties, the end of combat and of effects, damage assigned, the cards that leave with a player) or for the bookkeeping of a resolution step, a trigger or a cast is one line until it does something, an activated ability is never said twice, a trigger names its targets in its own line, an answer names what asked, and every other line as it was, for 2 and 4 seats and for a game that has lost a seat; an attachment that moves says from which host, as far as the log has told.
 import { describe, expect, it } from 'vitest'
 import type { HostRef } from '@/play/hosts'
 import type { LogEntry } from '@/play/store'
@@ -25,6 +25,8 @@ function fold(events: readonly EventView[], seats: readonly PlayerId[]): string[
   )
 }
 
+const ended = (object: number): EventView => pub({ ResolutionEnded: { object, outcome: 'Resolved' } })
+
 const seatsOf = (count: number): PlayerId[] => Array.from({ length: count }, (_, seat) => seat)
 
 describe.each([2, 4])('the log of a %i seat game', (count) => {
@@ -36,18 +38,9 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
     expect(fold(events, seats)).toEqual([])
   })
 
-  it('folds the passes of a spell everybody let resolve into one line of all the seats', () => {
+  it('says nothing of the round in which everybody let a spell resolve', () => {
     const events = [cast(0, 7), ...round(0, count), resolved(7)]
-    expect(fold(events, seats)).toEqual([
-      'Alice casts Card 7',
-      `All pass [${seats.join(',')}]`,
-      'Card 7 resolves',
-    ])
-    const [, folded] = foldLog(logOf(events), names, { seats })
-    expect(folded?.minor).toBe(true)
-    expect(folded?.spoken).toBe(
-      `${NAMES.slice(0, count).slice(0, -1).join(', ')} and ${NAMES[count - 1]} pass`,
-    )
+    expect(fold(events, seats)).toEqual(['Alice casts Card 7', 'Card 7 resolves'])
   })
 
   it('leaves out the bookkeeping of a resolution step between the lines of what it did', () => {
@@ -57,7 +50,7 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
       pub({ StepDone: { position: [1], bound: [], snapshots: [] } }),
       life(1, 1),
     ]
-    expect(fold(events, seats)).toEqual(['Card 7 begins to resolve', 'Bo loses 2 life', 'Bo loses 1 life'])
+    expect(fold(events, seats)).toEqual(['Card 7 resolves', 'Bo loses 2 life', 'Bo loses 1 life'])
   })
 
   it('tells an ability the game could not run in full weight between the steps it did and the end of its resolution', () => {
@@ -69,7 +62,7 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
       pub({ ResolutionEnded: { object: 7, outcome: 'Resolved' } }),
     ]
     expect(fold(events, seats)).toEqual([
-      'Card 7 begins to resolve',
+      'Card 7 resolves',
       'Bo loses 2 life',
       "Card 7's ability could not be run by the game: apply its text by hand",
     ])
@@ -78,12 +71,8 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
   })
 
   it('counts a round the same with or without the grants, and a seat that passes twice once', () => {
-    const events = [cast(0, 7), ...all, pass(0), resolving(7)]
-    expect(fold(events, seats)).toEqual([
-      'Alice casts Card 7',
-      `All pass [${seats.join(',')}]`,
-      'Card 7 begins to resolve',
-    ])
+    const events = [cast(0, 7), ...all, pass(0), resolving(7), resolved(7), ended(7)]
+    expect(fold(events, seats)).toEqual(['Alice casts Card 7', 'Card 7 resolves'])
   })
 
   it('keeps the lines that are worth reading, in order, between the folds', () => {
@@ -100,7 +89,6 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
     expect(fold(events, seats)).toEqual([
       'Declare attackers',
       'Alice casts Card 7',
-      `All pass [${seats.join(',')}]`,
       'Card 7 resolves',
       'Bo loses 3 life',
     ])
@@ -109,7 +97,7 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
   it('waits for the event after a round before it says what the round was', () => {
     const events = [cast(0, 7), ...round(0, count)]
     expect(fold(events, seats)).toEqual(['Alice casts Card 7'])
-    expect(fold([...events, resolved(7)], seats)).toHaveLength(3)
+    expect(fold([...events, resolved(7)], seats)).toHaveLength(2)
   })
 })
 
@@ -123,13 +111,13 @@ describe('a round an action cut short', () => {
       cast(3, 8),
       ...seats.map((seat) => pass(seat)),
       resolving(8),
+      ended(8),
     ]
     expect(fold(events, seats)).toEqual([
       'Alice casts Card 7',
       'Bo and Cy pass [1,2]',
       'Dee casts Card 8',
-      'All pass [0,1,2,3]',
-      'Card 8 begins to resolve',
+      'Card 8 resolves',
     ])
   })
 
@@ -147,13 +135,13 @@ describe('a round an action cut short', () => {
 })
 
 describe('a game that has lost a seat', () => {
-  it('calls the round of the seats left "All pass"', () => {
+  it('says nothing of a round in which the seats left all passed', () => {
     const left = [0, 1, 3]
     const events = [cast(0, 7), pass(0), pass(1), pass(3), resolved(7)]
-    expect(fold(events, left)).toEqual(['Alice casts Card 7', 'All pass [0,1,3]', 'Card 7 resolves'])
+    expect(fold(events, left)).toEqual(['Alice casts Card 7', 'Card 7 resolves'])
   })
 
-  it('does not call it "All pass" while a seat that is left still has to pass', () => {
+  it('names the seats of a round while a seat that is left still has to pass', () => {
     const events = [cast(0, 7), pass(0), pass(1), resolved(7)]
     expect(fold(events, [0, 1, 3])).toEqual([
       'Alice casts Card 7',
@@ -170,8 +158,7 @@ describe('a long log', () => {
     events.splice(9, 0, cast(0, 1), ...round(0, 4), resolved(1))
     const lines = fold(events, seatsOf(4))
     expect(events.length).toBeGreaterThan(50)
-    expect(lines).toEqual(['Upkeep', 'Alice casts Card 1', 'All pass [0,1,2,3]', 'Card 1 resolves'])
-    expect(lines.filter((line) => line.startsWith('All pass'))).toHaveLength(1)
+    expect(lines).toEqual(['Upkeep', 'Alice casts Card 1', 'Card 1 resolves'])
     expect(lines.some((line) => line.includes('priority'))).toBe(false)
   })
 })
@@ -194,6 +181,12 @@ describe('an attachment in the log', () => {
     expect(lines([attach(7, 2, hostBefore)])).toEqual([text])
   })
 
+  it('says once that an Aura resolves and what it is on', () => {
+    const resolves: LogEntry = { seq: 1, event: pub({ SpellResolved: { object: 7 } }) }
+    expect(lines([resolves, attach(7, 2, null)])).toEqual(['Card 7 is attached to Card 2'])
+    expect(lines([resolves, attach(8, 2, null)])).toEqual(['Card 7 resolves', 'Card 8 is attached to Card 2'])
+  })
+
   it('says a move to a player and an unattach in their usual words', () => {
     const onPlayer: LogEntry = {
       seq: 1,
@@ -201,7 +194,7 @@ describe('an attachment in the log', () => {
       hostBefore: { card: 1 },
     }
     const away: LogEntry = { seq: 2, event: pub({ Unattached: { object: 7 } }) }
-    expect(lines([onPlayer, away])).toEqual(['Card 7 moves from Card 1 to Bo', 'Card 7 becomes unattached'])
+    expect(lines([onPlayer, away])).toEqual(['Card 7 moves from Card 1 to Bo', 'Card 7 comes off'])
   })
 })
 
@@ -237,10 +230,10 @@ describe('the damage triggers of a creature and its token copies', () => {
   it('names which one triggered, the copies as copies, and whom its damage hurt', () => {
     const log = logOf([made(410), made(411), triggered(90, 1), triggered(410, 2), triggered(411, 2)])
     const lines = foldLog(log, names, { seats: seatsOf(4) }).map((line) => line.text)
-    expect(lines.slice(2)).toEqual([
-      'An ability of Card 90 triggers on 4 damage to Bo',
-      'An ability of Card 410 (token copy) triggers on 4 damage to Cy',
-      'An ability of Card 411 (token copy) triggers on 4 damage to Cy',
+    expect(lines.slice(1)).toEqual([
+      "Card 90's ability triggers on 4 damage to Bo",
+      "Card 410's ability (token copy) triggers on 4 damage to Cy",
+      "Card 411's ability (token copy) triggers on 4 damage to Cy",
     ])
   })
 })
@@ -266,36 +259,32 @@ describe('the log of a trigger', () => {
   const starts = resolving(90)
   const ends = (outcome: string): EventView => pub({ ResolutionEnded: { object: 90, outcome } } as never)
   const answer = (choice: object): EventView => pub({ ChoiceMade: { player: 1, choice } } as never)
-  const began = 'An ability of Card 5 begins to resolve'
+  const began = "Card 5's ability resolves"
   const read = (...events: EventView[]) => fold(events, seatsOf(4))
 
   it.each<[string, EventView[], string[]]>([
-    ['is one line until it resolves', [triggers, put()], ['An ability of Card 5 triggers']],
+    ['is one line until it resolves', [triggers, put()], ["Card 5's ability triggers"]],
     [
-      'says at what it goes on the stack',
+      'says at what it goes on the stack in the same line',
       [triggers, put([7])],
-      ['An ability of Card 5 triggers', 'An ability of Card 5 goes on the stack targeting Card 7'],
+      ["Card 5's ability triggers targeting Card 7"],
     ],
     [
       'says that it is on the stack when its trigger is not told',
       [put()],
-      ['An ability of Card 5 goes on the stack'],
+      ["Card 5's ability goes on the stack"],
     ],
     [
       'has the second of two on the stack go unsaid as the first',
       [triggers, triggers, put(), put()],
-      ['An ability of Card 5 triggers 2 times'],
+      ["Card 5's ability triggers 2 times"],
     ],
     [
       'ends with what it did',
       [put(), starts, life(0, 2), ends('Resolved')].slice(1),
       [began, 'Alice loses 2 life'],
     ],
-    [
-      'says that it ended when it did nothing',
-      [starts, ends('Resolved')],
-      [began, 'Card 90 finishes resolving'],
-    ],
+    ['says that it ended when it did nothing', [starts, ends('Resolved')], [began]],
     [
       'says that it was stopped',
       [starts, life(0, 2), ends('Lapsed')],
@@ -304,7 +293,7 @@ describe('the log of a trigger', () => {
   ])('%s', (_what, events, expected) => {
     const lines = read(...events).map((line) =>
       line
-        .replace('Card 90 begins', 'An ability of Card 5 begins')
+        .replace('Card 90 resolves', "Card 5's ability resolves")
         .replace(/^.*its condition is no longer true$/, 'lapsed'),
     )
     expect(lines).toEqual(expected)
@@ -333,7 +322,136 @@ describe('the log of a trigger', () => {
   it('tells no damage for a trigger on becoming a target', () => {
     const cause = { source, subjects: [{ Player: 1 }] }
     expect(read(pub({ AbilityTriggered: { source, controller: 1, ability: 0, cause } } as never))).toEqual([
-      'An ability of Card 5 triggers',
+      "Card 5's ability triggers",
     ])
+  })
+})
+
+describe("the game's own housekeeping", () => {
+  const untapped = (object: number): EventView => pub({ PermanentUntapped: { object } })
+  const emptied = (more: object = {}): EventView => pub({ ManaPoolEmptied: { player: 0, ...more } } as never)
+
+  it.each<[string, EventView[], string[]]>([
+    [
+      'what untaps in the untap step',
+      [pub({ TurnBegan: { number: 2, active: 0 } }), begin('Untap'), untapped(3), untapped(4)],
+      ["Turn 2 begins: Alice's turn"],
+    ],
+    ['what an effect untaps stays', [begin('Main1'), untapped(3)], ['Card 3 becomes untapped']],
+    ['mana that empties', [emptied()], []],
+    ['mana that stays or turns', [emptied({ kept: ['Green'] })], ["Alice's mana pool empties except {G}"]],
+    ['the end of combat and of the damage', [pub('CombatEnded'), pub('DamageCleared')], []],
+    [
+      'damage assigned, which is dealt right after',
+      [pub({ DamageAssigned: { attacker: 1, assignment: [[2, 3]] } })],
+      [],
+    ],
+    ['a seat with nothing to attack with', [pub({ NothingToDo: { player: 0, kind: 'Attack' } })], []],
+    [
+      'the cards that leave with a player',
+      [pub({ ObjectLeftGame: { object: 3 } }), { Hidden: 'ObjectLeftGame' }],
+      [],
+    ],
+    ['a choice whose outcome is all the viewer learns', [{ Hidden: { ChoiceMade: { player: 1 } } }], []],
+  ])('%s', (_what, events, expected) => {
+    expect(fold(events, seatsOf(2))).toEqual(expected)
+  })
+})
+
+describe('an activated ability', () => {
+  const source = { id: 5, counter: 0 }
+  const uses = pub({ AbilityActivated: { player: 0, source, ability: 0 } } as never)
+  const put = (object: number, cause?: object): EventView =>
+    pub({
+      AbilityPutOnStack: { object, source, controller: 0, ability: 0, ...(cause && { cause }) },
+    } as never)
+
+  it('goes on the stack without a line of its own', () => {
+    expect(fold([uses, put(90)], seatsOf(2))).toEqual(['Alice activates Card 5'])
+  })
+
+  it('keeps the line of another that goes on the stack after it', () => {
+    const lines = fold([uses, put(90), grant(1), put(91)], seatsOf(2))
+    expect(lines).toEqual(['Alice activates Card 5', "Card 5's ability goes on the stack"])
+  })
+
+  it('says that it resolves only where it does nothing else', () => {
+    expect(fold([uses, put(90), resolving(90), life(1, 2), ended(90)], seatsOf(2))).toEqual([
+      'Alice activates Card 5',
+      'Bo loses 2 life',
+    ])
+    expect(fold([uses, put(90), resolving(90), ended(90)], seatsOf(2))).toHaveLength(2)
+    // Another play in between: the line says which of the two resolves.
+    expect(fold([uses, put(90), cast(1, 7), resolving(90), life(1, 2), ended(90)], seatsOf(2))).toHaveLength(
+      4,
+    )
+  })
+})
+
+describe('what enters tapped', () => {
+  const moved = (object: number): EventView =>
+    pub({ ZoneChanged: { object, from: { Library: 0 }, to: 'Battlefield', cause: 'Moved' } } as never)
+  const entered = (object: number, controller: PlayerId, tapped = true): EventView =>
+    pub({ Entered: { object, tapped, controller } } as never)
+  const land = (player: PlayerId, object: number): EventView => pub({ LandPlayed: { player, object } })
+
+  it.each<[string, EventView[], string[]]>([
+    ['a land its player plays', [land(0, 3), entered(3, 0)], ['Alice plays Card 3', 'Card 3 enters tapped']],
+    [
+      'a card put there, in one line',
+      [land(0, 3), moved(4), entered(4, 0)],
+      ['Alice plays Card 3', 'Card 4 enters tapped'],
+    ],
+    [
+      'a card under the control of another',
+      [land(0, 3), moved(4), entered(4, 1)],
+      ['Alice plays Card 3', "Card 4 enters tapped under Bo's control"],
+    ],
+    ['a card that enters untapped', [moved(4)], ['Card 4 enters the battlefield']],
+  ])('%s', (_what, events, expected) => {
+    expect(fold(events, seatsOf(2))).toEqual(expected)
+  })
+})
+
+describe('one thing told in one line', () => {
+  const discard = (player: PlayerId, object: number): EventView =>
+    pub({ CardDiscarded: { player, object } } as never)
+  const found = (cards: number[]): EventView => pub({ CardsFound: { player: 0, cards } } as never)
+  const moved = (object: number): EventView =>
+    pub({ ZoneChanged: { object, from: { Library: 0 }, to: 'Battlefield', cause: 'Moved' } } as never)
+  const clue = pub({ TokenCreated: { object: 5, controller: 0 } } as never)
+  const investigated = pub({ Investigated: { player: 0 } } as never)
+
+  it.each<[string, EventView[], number]>([
+    ['cards one player discards', [discard(0, 3), discard(0, 4), discard(0, 5)], 1],
+    ['cards two players discard', [discard(0, 3), discard(1, 4)], 2],
+    ['a card found that the next line names', [found([3]), moved(3)], 1],
+    ['a card found that nothing names', [found([3])], 1],
+    ['a card found before another moves', [found([3]), moved(4)], 2],
+    ['a Clue made by an investigation', [clue, investigated], 1],
+    ['an investigation that made nothing', [investigated], 1],
+  ])('%s', (_what, events, count) => {
+    expect(fold(events, seatsOf(2))).toHaveLength(count)
+  })
+
+  it('names every card of a discard', () => {
+    expect(fold([discard(0, 3), discard(0, 4), discard(0, 5)], seatsOf(2))).toEqual([
+      'Alice discards Card 3, Card 4 and Card 5',
+    ])
+  })
+})
+
+describe('an option chosen', () => {
+  const chose = (option: object): EventView[] => [
+    pub({ ChoiceMade: { player: 1, choice: { Option: 1 } } }),
+    pub({ OptionTaken: { player: 1, option } } as never),
+  ]
+  it.each<[object, string]>([
+    [{ Label: 'time' }, 'Bo chooses time'],
+    [{ Label: 'Destroy it' }, 'Bo chooses “Destroy it”'],
+    [{ Color: 'Blue' }, 'Bo chooses blue'],
+    [{ Player: 0 }, 'Bo chooses Alice'],
+  ])('%j reads in its words, once', (option, text) => {
+    expect(fold(chose(option), seatsOf(2))).toEqual([text])
   })
 })

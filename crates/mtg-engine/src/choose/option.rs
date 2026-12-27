@@ -1,7 +1,7 @@
 //! `ChooseOption`: one of a short list of things (a colour, a defending player, a name, the damage a shield takes first).
 //!
 //! An effect asks through [`pick_options`]: a player with more than one option is asked, the answer is logged as
-//! `ChoiceMade` and the step runs again and reads it from the journal (`docs/cards-dsl.md`, Execution).
+//! `ChoiceMade`, with an `OptionTaken` that names it for the log, and the step runs again and reads it from the journal (`docs/cards-dsl.md`, Execution).
 
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -110,20 +110,29 @@ pub(crate) fn answer(
     if announcing {
         return Ok(Outcome::Way(choice.0));
     }
+    let taken = options.options.get(choice.0);
     let secret = matches!(
-        options.options.get(choice.0),
+        taken,
         Some(
             ChoiceOption::Secret(_) | ChoiceOption::SecretPlayer(_) | ChoiceOption::SecretObject(_)
         )
     );
-    Ok(Outcome::Events(vec![Event::ChoiceMade {
+    let made = Event::ChoiceMade {
         player,
         choice: if secret {
             Choice::Vote(choice.0)
         } else {
             Choice::Option(choice.0)
         },
-    }]))
+    };
+    // The side of a coin is told by the flip.
+    let note = taken
+        .filter(|option| !secret && !matches!(option, ChoiceOption::Side(_)))
+        .map(|option| Event::OptionTaken {
+            player,
+            option: option.clone(),
+        });
+    Ok(Outcome::Events(std::iter::once(made).chain(note).collect()))
 }
 
 /// One player who chooses among some options, and what the choice is for.
@@ -261,16 +270,23 @@ mod tests {
         #[case] list: Vec<ChoiceOption>,
         #[case] index: usize,
     ) {
+        let option = list[index].clone();
         let outcome = answer(THIRD, &options(list), OptionChoice(index), false).unwrap();
         let Outcome::Events(events) = outcome else {
             panic!("an answer to a choice is logged");
         };
         assert_eq!(
             events,
-            [Event::ChoiceMade {
-                player: THIRD,
-                choice: Choice::Option(index)
-            }]
+            [
+                Event::ChoiceMade {
+                    player: THIRD,
+                    choice: Choice::Option(index)
+                },
+                Event::OptionTaken {
+                    player: THIRD,
+                    option
+                }
+            ]
         );
     }
 

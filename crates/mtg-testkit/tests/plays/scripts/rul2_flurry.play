@@ -1,0 +1,16 @@
+=== Cori-Steel Cutter 1: the Monk enters as a 1/1
+players 2
+bf 0 Cori-Steel Cutter; Mentor of the Meek; Plains; Mountain*2
+hand 0 Shock; Shock
+lib 0 Forest*5
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+y
+settle
+y
+settle
+size hand 0 1
+pt Monk 2/2

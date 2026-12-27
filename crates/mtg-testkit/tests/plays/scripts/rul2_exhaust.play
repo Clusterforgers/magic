@@ -1,0 +1,82 @@
+=== Riverchurn Monument 1: an exhaust ability is activated in the turn of another
+players 2
+at 2 1 Main1
+bf 0 Riverchurn Monument; Island*4
+gy 1 Shock; Shock
+lib 1 Forest*6
+do
+pass
+act Riverchurn Monument#1 > p1
+settle
+size gy 1 4
+=== Riverchurn Monument 2: exiled and back it is new and its exhaust ability open again
+players 2
+bf 0 Riverchurn Monument; Island*6; Plains*3
+gy 1 Shock
+lib 1 Forest*20
+lib 0 Forest*6
+hand 0 Flickerwisp
+do
+act Riverchurn Monument#1 > p1
+settle
+size gy 1 2
+cast Flickerwisp
+settle
+target Riverchurn Monument
+settle
+until 3.Main1
+act Riverchurn Monument#1 > p1
+settle
+size gy 1 4
+=== Riverchurn Monument 2: without that it stays spent
+players 2
+bf 0 Riverchurn Monument; Island*6
+gy 1 Shock
+lib 1 Forest*20
+lib 0 Forest*6
+do
+act Riverchurn Monument#1 > p1
+settle
+until 3.Main1
+refuse act Riverchurn Monument#1 > p1
+=== Riverchurn Monument 3: a trigger on the activation resolves first
+players 2
+bf 0 Riverchurn Monument; Island*4; Rangers' Refueler
+gy 1 Shock
+lib 1 Forest*6
+lib 0 Forest*6
+do
+act Riverchurn Monument#1 > p1
+stack 2
+resolve
+size hand 0 1
+size gy 1 1
+settle
+size gy 1 2
+=== Increasing Vengeance 8: copies are not cast, from the graveyard there are two
+players 2
+bf 0 Young Pyromancer; Mountain*6
+gy 0 Increasing Vengeance
+hand 0 Shock
+do
+cast Shock > p1
+cast gy:Increasing Vengeance > stack:Shock
+settle
+n
+n
+settle
+life 1 14
+count 0 Elemental 2
+zone exile Increasing Vengeance
+=== Increasing Vengeance 8: from the hand there is one
+players 2
+bf 0 Young Pyromancer; Mountain*3
+hand 0 Shock; Increasing Vengeance
+do
+cast Shock > p1
+cast Increasing Vengeance > stack:Shock
+settle
+n
+settle
+life 1 16
+count 0 Elemental 2

@@ -1,0 +1,27 @@
+=== Wistfulness 4: put onto the battlefield it has seen no mana
+players 2
+bf 0 Swamp
+bf 1 Sol Ring
+gy 0 Wistfulness
+hand 0 Reanimate
+lib 0 Forest*5
+do
+cast Reanimate > gy:Wistfulness
+settle
+count 1 Sol Ring 1
+size lib 0 5
+count 0 Wistfulness 1
+=== Wistfulness 4: evoked for two green mana it exiles and draws nothing
+players 2
+bf 0 Forest*2
+bf 1 Sol Ring
+hand 0 Wistfulness
+lib 0 Forest*5
+do
+cast Wistfulness
+settle
+target Sol Ring
+settle
+zone exile Sol Ring
+size lib 0 5
+zone gy 0 Wistfulness

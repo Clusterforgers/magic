@@ -1,0 +1,130 @@
+=== Everflowing Chalice 2: put onto the battlefield without a cast it can't be kicked
+players 2
+bf 0 Plains*8
+gy 0 Everflowing Chalice
+hand 0 Refurbish
+do
+cast Refurbish > gy:Everflowing Chalice
+settle
+ask priority 0
+on Everflowing Chalice charge 0
+taps 0 4
+=== Kavu Titan 2: reanimated it is not kicked
+players 2
+bf 0 Swamp*8; Forest*4
+gy 0 Kavu Titan
+hand 0 Zombify
+do
+cast Zombify > gy:Kavu Titan
+settle
+pt Kavu Titan 2/2
+isnt Kavu Titan Trample
+=== Everflowing Chalice 3: the kicks are added, then the reduction taken away, the mana value stays 0
+players 2
+bf 0 Wastes*8; Foundry Inspector
+hand 0 Everflowing Chalice
+do
+cast Everflowing Chalice
+num 2
+taps 0 3
+mv stack:Everflowing Chalice 0
+settle
+on Everflowing Chalice charge 2
+=== Burst Lightning 3: an increase counts once, the mana value of the kicked spell stays 1
+players 2
+bf 0 Mountain*8
+bf 1 Thalia, Guardian of Thraben
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+taps 0 6
+mv stack:Burst Lightning 1
+=== Burst Lightning 4: the copy of a kicked spell is kicked
+players 2
+bf 0 Mountain*5; Snow-Covered Island*5; Memnite
+hand 0 Burst Lightning; Twincast
+do
+cast Burst Lightning
+costs 0
+target p1
+cast Twincast > stack:Burst Lightning
+resolve
+n
+resolve
+life 1 16
+resolve
+life 1 12
+=== Kavu Titan 4: the token of a copied kicked creature spell is kicked
+players 2
+bf 0 Forest*6; Island
+hand 0 Kavu Titan; Double Major
+do
+cast Kavu Titan
+costs 0
+cast Double Major > stack:Kavu Titan
+settle
+count 0 Kavu Titan 2
+pt Kavu Titan~1 5/5
+pt Kavu Titan~2 5/5
+is Kavu Titan~1 Trample
+is Kavu Titan~2 Trample
+=== Everflowing Chalice 4: the token of a copied Chalice counts the kicks
+players 2
+bf 0 Wastes*8; Lithoform Engine
+hand 0 Everflowing Chalice
+do
+cast Everflowing Chalice
+num 2
+act Lithoform Engine##0 > stack:Everflowing Chalice
+settle
+count 0 Everflowing Chalice 2
+on Everflowing Chalice~1 charge 2
+on Everflowing Chalice~2 charge 2
+=== Burst Lightning 5: kicker is paid once however much mana there is
+players 2
+bf 0 Mountain*9
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+refuse costs 0,0
+costs 0
+target p1
+settle
+life 1 16
+taps 0 5
+=== Everflowing Chalice 6: a kicked spell triggers what waits for one, an unkicked does not
+players 2
+bf 0 Mountain*9; Hallar, the Firefletcher
+hand 0 Everflowing Chalice; Burst Lightning
+do
+cast Everflowing Chalice
+num 1
+stack 2
+settle
+on Hallar, the Firefletcher +1/+1 1
+life 1 19
+cast Burst Lightning
+costs -
+target p1
+stack 1
+settle
+life 1 17
+=== Everflowing Chalice 7: cast without a kick it enters without counters and makes no mana
+players 2
+bf 0 Wastes*3
+hand 0 Everflowing Chalice; Mind Stone
+do
+cast Everflowing Chalice
+num 0
+settle
+on Everflowing Chalice charge 0
+taps 0 0
+pool 0 -
+=== Everflowing Chalice 7: one charge counter makes one mana, two make two
+players 2
+bf 0 Everflowing Chalice !c2
+do
+mana Everflowing Chalice
+pool 0 CC

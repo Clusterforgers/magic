@@ -14,7 +14,7 @@ use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::SpendAs;
 use mtg_cards::refs::{Pred, Selector, ZoneKind};
 use mtg_cards::value::{Amount, CastWay};
-use mtg_core::card::CardType;
+use mtg_core::card::{CardType, Supertype};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
@@ -222,7 +222,7 @@ fn parts_payable(state: &GameState, player: PlayerId, id: ObjectId, parts: &[Par
 }
 
 /// The help `base` offers when the spell `id` is cast with `parts` as costs besides its mana: what the parts take is not
-/// there to help pay. Before the picks are made the player is assumed to give what leaves the most help.
+/// there to help pay, but for a permanent they sacrifice, return or exile, which is tapped first. Before the picks are made the player is assumed to give what leaves the most help.
 fn help_in(
     state: &GameState,
     player: PlayerId,
@@ -233,10 +233,12 @@ fn help_in(
     if parts.is_empty() || base.is_empty() {
         return base.clone();
     }
-    let taken = Price::casting(parts.to_vec())
-        .claimed_leaving(state, player, id, &base.objects())
+    let price = Price::casting(parts.to_vec());
+    let taken = price
+        .r5506_claimed_parts(state, player, id, &base.objects())
         .unwrap_or_default();
-    base.clone().without(&taken)
+    base.clone()
+        .without(&crate::mana_takes::split_by_leaving(price.parts.iter(), &taken).1)
 }
 
 /// Whether the card is a split card as a whole, which is never cast: one of its halves is (CR 709.3a).
@@ -540,7 +542,9 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
     {
         ways.push(way);
     }
-    let costs = mp5_two_costs::costs(state, player, id);
+    let kept = crate::r110_foretell::r110_kept_keyword(state, id);
+    let given = crate::spell_keywords::given_to_spell(state, player, id);
+    let costs = mp5_two_costs::costs_among(state, id, kept.as_ref(), &given);
     for keyword in keywords_of(state, id) {
         ways.extend(crate::c9_emerge_ways::c9_emerge_ways(
             state, id, keyword, here, instant,
@@ -550,12 +554,11 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         }
     }
     // A card foretold with a foretell cost it was only given is cast for the cost it kept (CR 702.143a).
-    if let Some(kept) = crate::r110_foretell::r110_kept_keyword(state, id)
+    if let Some(kept) = kept
         && let Some(way) = keyword_way(state, player, id, &kept, (here, closed), instant)
     {
         mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
-    let given = crate::spell_keywords::given_to_spell(state, player, id);
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
@@ -598,6 +601,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         }
         spend_as_any(&permissions, &mut ways, printed);
     }
+    ways.extend(prototype_instead(state, player, id, instant));
     ep24_rule_costs(state, player, id, &mut ways, printed);
     ways
 }
@@ -832,6 +836,73 @@ fn free_way(instant: bool) -> Way {
         variant: 0,
         parts: Vec::new(),
     }
+}
+
+/// The mark in `Way::variant` of a prototyped spell cast without paying its mana cost (CR 718.3b).
+pub(crate) const PROTOTYPE_FREE: u8 = 1 << 7;
+
+/// The mark in `Way::variant` of a prototyped spell cast for a cost a permission puts in place of its mana cost.
+pub(crate) const PROTOTYPE_RATHER: u8 = PROTOTYPE_FREE | 1 << 6;
+
+/// The way of casting a card with prototype as a prototyped spell without paying its mana cost: that is no alternative cost
+/// of its own, so a free cast is one of the card or of its prototype (CR 718.3b).
+fn prototype_free_way(state: &GameState, id: ObjectId, instant: bool) -> Option<Way> {
+    keywords_of(state, id)
+        .into_iter()
+        .any(|keyword| matches!(keyword, Keyword::Prototype { .. }))
+        .then(|| Way {
+            alternative: Some(CastWay::Prototype),
+            label: "Prototype without paying its mana cost".to_owned(),
+            variant: PROTOTYPE_FREE,
+            ..free_way(instant)
+        })
+}
+
+/// The ways of casting the card as a prototyped spell through the permissions that cover that spell and put another cost in
+/// place of its mana cost: for nothing, with what they add, or for the cost they name (As Foretold, Fist of Suns).
+fn prototype_instead(state: &GameState, player: PlayerId, id: ObjectId, instant: bool) -> Vec<Way> {
+    let permissions = cast_permissions(state);
+    if !permissions
+        .iter()
+        .any(|cast| cast.free || cast.instead.is_some() || cast.rather.is_some())
+    {
+        return Vec::new();
+    }
+    let Some(way) = prototype_free_way(state, id, instant) else {
+        return Vec::new();
+    };
+    let Some(view) = as_cast(state, id, way.alternative) else {
+        return Vec::new();
+    };
+    let (Some(spell), Some(card)) = (view.object(id), state.object(id)) else {
+        return Vec::new();
+    };
+    let open: Vec<&Cast> = permissions
+        .iter()
+        .filter(|permission| permission.covers(&view, player, spell))
+        .collect();
+    let free: Vec<&Cast> = open
+        .iter()
+        .copied()
+        .filter(|permission| permission.free)
+        .collect();
+    let mut ways = Vec::new();
+    if !free.is_empty() {
+        let instant = instant || free.iter().any(|permission| permission.flash);
+        ways.extend(
+            permit_costs::added(free)
+                .map(|added| added.onto(Way { instant, ..way }, card.card().mana_cost.as_ref())),
+        );
+    }
+    ways.extend(
+        rather_way(&view, player, spell, &open, instant).map(|way| Way {
+            alternative: Some(CastWay::Prototype),
+            label: way.label.replacen("Cast", "Prototype", 1),
+            variant: PROTOTYPE_RATHER,
+            ..way
+        }),
+    );
+    ways
 }
 
 /// The printed alternative cost of the card that is open to `player` now (CR 118.9): "you may cast this spell without
@@ -1236,7 +1307,7 @@ pub(crate) fn granted_ways(
 /// The state with the card `id` as the spell it is when cast in `way`, for the rules that ask about the spell (CR 601.3e): an Aura when
 /// bestowed, a 2/2 creature when face down, with the prototype values when prototyped. `None` for a way that leaves the
 /// card as it is.
-fn as_cast(state: &GameState, id: ObjectId, way: Option<CastWay>) -> Option<GameState> {
+pub(crate) fn as_cast(state: &GameState, id: ObjectId, way: Option<CastWay>) -> Option<GameState> {
     match way? {
         CastWay::FaceDown => face_down::laid_down(state, id),
         way @ (CastWay::Bestow | CastWay::Prototype) => {
@@ -1364,14 +1435,18 @@ fn granted_before_required(
             .collect();
     }
     if free {
-        return vec![Way {
+        let whole = Way {
             alternative: Some(way.unwrap_or(CastWay::Free)),
-            label: "Cast without paying its mana cost".to_owned(),
-            mana: Some(ManaCost::default()),
-            instant: true,
-            variant: 0,
-            parts: Vec::new(),
-        }];
+            ..free_way(true)
+        };
+        let prototype = (way.is_none() && granted.allows_form(Granted::PROTOTYPE))
+            .then(|| prototype_free_way(state, id, true))
+            .flatten();
+        return (prototype.is_none() || granted.allows_form(None))
+            .then_some(whole)
+            .into_iter()
+            .chain(prototype)
+            .collect();
     }
     card.card()
         .mana_cost
@@ -1457,6 +1532,10 @@ pub(crate) fn can_suspend(
     if card.kind() != ObjectKind::Card
         || card.base_types().contains(CardType::Land)
         || card.zone() != Zone::Hand(player)
+        // A card that can't be cast can't be suspended either (CR 702.62a).
+        || keywords::split_second_on_stack(state)
+        || crate::w17b_statics::w17b_cant_cast(state, player)
+        || cast_ban(state, player, id).is_some()
     {
         return false;
     }
@@ -1657,44 +1736,63 @@ pub(crate) fn grantable_as_is(
     let Some(seat) = state.player(player) else {
         return false;
     };
+    // What the card says of when it is cast holds for a cast an effect grants too (CR 601.3).
+    if !w17c_cast_only_holds(state, player, card) {
+        return false;
+    }
     let all = mana_options(state, player);
     let sources = for_card(state, &all, id);
     let spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
     let base = help::offered(state, player, id, &[], None);
     granted_ways(state, player, id, granted).iter().any(|way| {
         let help = help_in(state, player, id, &base, &way.parts);
-        announceable_in(state, player, id, way.alternative)
-            && parts_payable(state, player, id, &way.parts)
-            && way
-                .cost(card.card().mana_cost.as_ref())
-                .map(|cost| crate::c9_emerge_ways::c9_emerge_offered(state, player, id, way, cost))
-                .is_some_and(|cost| {
-                    announce::payable(
-                        state,
-                        player,
-                        id,
-                        (
-                            way.alternative.is_some_and(CastWay::replaces_cost),
-                            way.alternative,
-                        ),
-                        &cost,
-                        |total| {
-                            can_afford_with(
-                                total,
-                                seat.mana(),
-                                &sources,
-                                help.help(),
-                                crate::r4707_pay_costs::r4707_phyrexian_life(
-                                    state,
-                                    player,
-                                    seat.life(),
-                                ),
-                                &spend,
-                            )
-                        },
-                    )
-                })
+        let paid = |cost: &ManaCost| {
+            announce::payable(
+                state,
+                player,
+                id,
+                (
+                    way.alternative.is_some_and(CastWay::replaces_cost),
+                    way.alternative,
+                ),
+                cost,
+                |total| {
+                    let life =
+                        crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
+                    can_afford_with(total, seat.mana(), &sources, help.help(), life, &spend)
+                },
+            )
+        };
+        let cost = way
+            .cost(card.card().mana_cost.as_ref())
+            .map(|cost| crate::c9_emerge_ways::c9_emerge_offered(state, player, id, way, cost));
+        parts_payable(state, player, id, &way.parts)
+            && cost.is_some_and(|cost| {
+                paid(&cost)
+                    && targets_open(state, player, id, way.alternative, |more| {
+                        paid(&with(&cost, more))
+                    })
+            })
     })
+}
+
+/// `cost` with the mana `more` added to it.
+fn with(cost: &ManaCost, more: &ManaCost) -> ManaCost {
+    ManaCost::from_symbols(cost.symbols().iter().chain(more.symbols()).copied())
+}
+
+/// Whether the targets of the card `id` can be announced when it is cast in `way`, as it is or once an optional cost is
+/// paid whose mana `pays` accepts: a kicked spell or a promised gift may have other targets (CR 601.2b, 601.2c).
+pub(crate) fn targets_open(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: Option<CastWay>,
+    pays: impl Fn(&ManaCost) -> bool,
+) -> bool {
+    announceable_in(state, player, id, way)
+        || (attach::announceable(state, player, id)
+            && announce::met_once_paid(state, player, id, way, pays))
 }
 
 /// Whether the targets of the card `id` can be announced when it is cast in `way`: an overloaded spell has none.
@@ -1838,12 +1936,17 @@ fn hindrance_noting(
     if ways.is_empty() && unhosted.is_none() {
         return Some(Unplayable::Cost);
     }
+    let timing = sorcery_timing(state, player);
+    // Out of time for every way, and so for a mutate without a host, which is as fast as they are: what would pay for one
+    // is not asked.
+    if !timing && !ways.iter().any(|way| way.instant) {
+        return Some(Unplayable::Timing);
+    }
     let printed_spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
     let all_sources = sources;
     let no_pool = ManaPool::default();
     let no_mana = crate::r400_no_mana::r400_no_mana(state, id);
     let base = help::offered(state, player, id, &[], None);
-    let timing = sorcery_timing(state, player);
     // The checks of one way, cheapest first within the order of `Unplayable`.
     let hindrance = |way: &Way| {
         if !(way.instant || timing) {
@@ -1888,7 +1991,11 @@ fn hindrance_noting(
             }
             Some(announce::XPaid::Paid) | None => {}
         }
-        if !announceable_in(state, player, id, way.alternative) {
+        let with_more = |more: &ManaCost| {
+            cost.as_ref()
+                .is_some_and(|cost| paid(&with(cost, more)) == announce::XPaid::Paid)
+        };
+        if !targets_open(state, player, id, way.alternative, with_more) {
             return Some(Unplayable::Targets);
         }
         // "X can't be 0": a part that counts X takes at least the least X the way allows; a way with no least X is judged
@@ -2108,9 +2215,64 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
         .collect()
 }
 
+/// The land faces of the cards with several faces outside the hand of `player` that a permission to play lands covers, each
+/// with its card (`None` the front): "play lands from your graveyard" opens the land behind a spell as that face alone
+/// (CR 712.12).
+pub(crate) fn land_faces_elsewhere(
+    state: &GameState,
+    player: PlayerId,
+) -> Vec<(ObjectId, Option<u8>)> {
+    let permissions: Vec<_> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.play)
+        .collect();
+    if permissions.is_empty() {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    for id in elsewhere(state, player) {
+        if !faces::is_multi_face(state, id) {
+            continue;
+        }
+        for face in faces::land_faces(state, id) {
+            let view = state.with_face(id, face);
+            let covered = view.object(id).is_some_and(|card| {
+                card.kind() == ObjectKind::Card
+                    && permissions
+                        .iter()
+                        .any(|permission| permission.plays(&view, player, card))
+            });
+            if covered && !found.contains(&(id, face)) {
+                found.push((id, face));
+            }
+        }
+    }
+    found
+}
+
+/// Whether `player` controls the legendary creature or planeswalker a legendary instant or sorcery card asks for
+/// (CR 205.4e); any other card asks for none.
+fn legendary_spell_open(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+    let types = card.base_types();
+    if !(types.contains(CardType::Instant) || types.contains(CardType::Sorcery))
+        || !card.card().supertypes.contains(&Supertype::Legendary)
+    {
+        return true;
+    }
+    state.zone(Zone::Battlefield).iter().any(|id| {
+        crate::characteristics::controller_of(state, *id) == Some(player)
+            && crate::characteristics::has_supertype(state, *id, Supertype::Legendary)
+            && crate::characteristics::characteristics(state, *id)
+                .is_some_and(|now| now.is_creature() || now.types.contains(CardType::Planeswalker))
+    })
+}
+
 /// Whether every "Cast this spell only ..." of the card holds for `player` now (CR 601.3): "only during combat", "only
 /// during combat on an opponent's turn".
 fn w17c_cast_only_holds(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+    if !legendary_spell_open(state, player, card) {
+        return false;
+    }
     let scope = Scope::announcing(state, player, card.reference());
     ability_reader::printed_rules(card.card()).all(|rule| match &**rule {
         Ability::CastOnly { condition } => scope.holds(condition).unwrap_or(false),

@@ -1,8 +1,9 @@
 //! Last known information of what the abilities on the stack are about (CR 113.7a, 608.2h): their source and the objects
 //! of their event are read as they last existed on the battlefield, not as they were when the ability went on the stack.
 //! What leaves in one run of events is read as it was before the first of them, so permanents that leave together, a
-//! creature with its Equipment, see each other; what was attached to one that is read is kept beside it. A delayed trigger
-//! keeps the permanents its names stand for the same way from the moment it is set up (CR 603.7c).
+//! creature with its Equipment, see each other; what was attached to one that is read, and what it was attached to, is
+//! kept beside it. A delayed trigger keeps the permanents its names stand for the same way from the moment it is set up
+//! (CR 603.7c).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,6 +25,12 @@ pub(crate) enum Run {
     Over,
     /// A permanent left with it, so the next that leaves is read as it was before the run.
     Leaving,
+}
+
+/// What is kept beside a permanent that is read: what is attached to it and what it is attached to.
+fn beside(shot: &Snapshot) -> impl Iterator<Item = ObjectId> + '_ {
+    let host = shot.host.iter().map(|host| host.id);
+    shot.attachments.iter().copied().chain(host)
 }
 
 /// The snapshots an ability on the stack reads its objects by once they have left.
@@ -71,8 +78,8 @@ pub(crate) fn before(state: &mut GameState, event: &Event) {
         .filter_map(|named| Some((named, snapshot(state, named.id)?)))
         .collect();
     let attached: BTreeMap<ObjectId, Snapshot> = (now.values())
-        .flat_map(|shot| &shot.attachments)
-        .filter_map(|id| Some((*id, snapshot(state, *id)?)))
+        .flat_map(beside)
+        .filter_map(|id| Some((id, snapshot(state, id)?)))
         .collect();
     let abilities: Vec<ObjectId> = state.stack().to_vec();
     for id in abilities {
@@ -95,7 +102,13 @@ pub(crate) fn before(state: &mut GameState, event: &Event) {
                 continue;
             };
             shot.clone_from(now);
-            let beside = now.attachments.iter().filter_map(|id| attached.get(id));
+            // A host that left before it is not what it was attached to as it left.
+            if let Some(host) = now.host
+                && (attached.get(&host.id)).is_none_or(|kept| kept.reference() != host)
+            {
+                ability.attached.retain(|kept| kept.reference() != host);
+            }
+            let beside = beside(now).filter_map(|id| attached.get(&id));
             ability.attached.extend(beside.cloned());
         }
     }

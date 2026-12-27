@@ -4,28 +4,73 @@
 //! condition to permanents picked by what they are reads none of these; a step that begins, a permanent that taps, an
 //! attack or a card drawn changes nothing of the permanents themselves.
 //!
+//! An event that changes some permanents alone (one dies, arrives, takes a counter or an effect) leaves what the layers make
+//! of all others while no effect reads one permanent for another ([`Reads::BOARD`]) and none of those changed has a static
+//! ability that applies to others. The next reading then works out the changed ones by themselves ([`patched`]): the pass
+//! runs over them and the permanents whose static abilities reach others.
+//!
+//! A permanent whose static abilities change it alone and read no other permanent (a Lhurgoyf) is a reader of its own
+//! ([`Standing::own`]): an event that writes what it reads changes it too, and the others stand.
+//!
 //! What is not listed here reads everything: a new kind of effect, amount or selector works the layers out anew until
 //! its reads are named. A debug build works every kept result out again and compares.
+
+use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification as Mod;
 use mtg_cards::refs::{Pred, Ref, Selector as Wanted, ZoneKind};
-use mtg_cards::value::{Amount, Condition};
+use mtg_cards::value::{Amount, Condition, CounterKind};
+use mtg_core::ids::ObjectId;
 
+use super::{Held, Layers};
 use crate::ability_reader::{added_by, printed, rules_of_every_face};
+use crate::by_id::ById;
 use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere};
+use crate::choose::Target;
+use crate::combat::DamageTarget;
+use crate::counters::CountersChanged;
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector};
 use crate::events::Event;
-use crate::object::ObjectKind;
+use crate::object::{GameObject, ObjectKind};
 use crate::state::GameState;
 use crate::zones::Zone;
 
+/// What the static abilities of the permanents of a state read besides the permanents they change.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Standing {
+    /// What those read that change more than their source or read other permanents.
+    shared: Reads,
+    /// Each other permanent that reads something, with what it reads, in id order.
+    own: Vec<(ObjectId, Reads)>,
+}
+
+impl Standing {
+    /// What `state` reads now that `changed` have changed, or come or gone, since this was so.
+    pub(super) fn after(&self, state: &GameState, changed: &[ObjectId]) -> Standing {
+        let mut now = of_these(state, changed);
+        now.shared = now.shared.or(self.shared);
+        let others = self.own.iter().filter(|(id, _)| !changed.contains(id));
+        now.own.extend(others.copied());
+        now.own.sort_unstable_by_key(|(id, _)| *id);
+        now
+    }
+}
+
 /// What an event leaves of what is kept with the layers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Left {
     /// Nothing: some effect may read what the event changes.
     Nothing,
+    /// What the layers make of every permanent but those changed.
+    Except {
+        /// The objects the event changes.
+        changed: Vec<ObjectId>,
+        /// Whether an ability of one of them read something for others ([`Standing::shared`]), so what the rest read is not
+        /// known.
+        read: bool,
+    },
     /// What the layers make of the permanents, while an object changed zones or came to be.
     Layers,
     /// That and the lists of objects made from it.
@@ -34,7 +79,7 @@ pub(crate) enum Left {
 
 /// What the effects of a state read besides the permanents themselves, or an event writes of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Reads(u8);
+pub(super) struct Reads(u16);
 
 impl Reads {
     const NONE: Reads = Reads(0);
@@ -44,14 +89,24 @@ impl Reads {
     const TAPPED: Reads = Reads(1 << 1);
     /// What attacks and blocks what.
     const COMBAT: Reads = Reads(1 << 2);
-    /// The objects outside the battlefield, those on the stack among them.
+    /// The cards outside the battlefield but those on the stack and in graveyards.
     const CARDS: Reads = Reads(1 << 3);
     /// What happened before.
     const PAST: Reads = Reads(1 << 4);
+    /// The life of a player.
+    const LIFE: Reads = Reads(1 << 5);
+    /// The objects on the stack.
+    const STACK: Reads = Reads(1 << 6);
+    /// The cards in graveyards.
+    const GRAVES: Reads = Reads(1 << 7);
+    /// Other permanents than the one it changes and the source: how many there are, what one of them is.
+    const BOARD: Reads = Reads(1 << 8);
+    /// Every object outside the battlefield.
+    const ELSEWHERE: Reads = Reads::CARDS.or(Reads::STACK).or(Reads::GRAVES);
     /// Anything: what is not named here.
-    const ALL: Reads = Reads(u8::MAX);
+    const ALL: Reads = Reads(u16::MAX);
 
-    const fn or(self, other: Reads) -> Reads {
+    pub(super) const fn or(self, other: Reads) -> Reads {
         Reads(self.0 | other.0)
     }
 
@@ -67,6 +122,9 @@ fn all(parts: impl IntoIterator<Item = Reads>) -> Reads {
 
 /// What `event`, about to happen in `state`, leaves of what its layers hold.
 pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
+    if !state.keeps_layers() {
+        return Left::Nothing;
+    }
     let (left, writes) = match event {
         Event::StepBegan { .. } | Event::TurnBegan { .. } => (
             Left::LayersAndLists,
@@ -82,38 +140,249 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
             Left::LayersAndLists,
             Reads::COMBAT.or(Reads::TAPPED).or(Reads::PAST),
         ),
-        Event::CardDrawn { .. }
-        | Event::SpellCast { .. }
-        | Event::AbilityActivated { .. }
-        | Event::AbilityPutOnStack(_)
-        | Event::ResolutionEnded { .. } => (Left::Layers, Reads::CARDS.or(Reads::PAST)),
-        _ => return Left::Nothing,
+        Event::AbilityActivated { .. } | Event::AbilityPutOnStack(_) => {
+            (Left::Layers, Reads::STACK.or(Reads::PAST))
+        }
+        Event::ResolutionEnded { object, .. } if is_ability(state, *object) => {
+            (Left::Layers, Reads::STACK.or(Reads::PAST))
+        }
+        Event::CardDrawn { .. } => (Left::Layers, Reads::CARDS.or(Reads::PAST)),
+        Event::SpellCast { .. } | Event::ResolutionEnded { .. } => {
+            (Left::Layers, Reads::ELSEWHERE.or(Reads::PAST))
+        }
+        Event::LifeLost { .. } | Event::LifeGained { .. } | Event::LifePaid { .. } => {
+            (Left::LayersAndLists, Reads::LIFE.or(Reads::PAST))
+        }
+        // Damage marked on a creature and life lost to it; a result in counters is what the layers read.
+        Event::DamageDealt {
+            target,
+            form,
+            toxic: 0,
+            ..
+        } if !form.makes_counters() && !holds_its_defense(state, *target) => {
+            (Left::LayersAndLists, Reads::LIFE.or(Reads::PAST))
+        }
+        _ => match changed_by(state, event) {
+            Some((changed, writes)) => {
+                let read = of_these(state, &changed).shared != Reads::NONE;
+                (Left::Except { changed, read }, writes)
+            }
+            None => return Left::Nothing,
+        },
     };
-    if state.layers_read().meets(writes) {
-        Left::Nothing
-    } else {
-        left
+    let read = state.layers_read();
+    if read.all.meets(writes) {
+        return Left::Nothing;
+    }
+    let own = read.permanents.own.iter();
+    let readers: Vec<ObjectId> = own
+        .filter(|(_, read)| read.meets(writes))
+        .map(|(id, _)| *id)
+        .collect();
+    if readers.is_empty() {
+        return left;
+    }
+    let (mut changed, read) = match left {
+        Left::Except { changed, read } => (changed, read),
+        _ => (Vec::new(), false),
+    };
+    changed.extend(readers);
+    Left::Except { changed, read }
+}
+
+fn is_ability(state: &GameState, id: ObjectId) -> bool {
+    state
+        .object(id)
+        .is_some_and(|object| object.kind() == ObjectKind::Ability)
+}
+
+/// The permanents `event` changes, brings or takes away with what it writes besides; `None` when it may change others.
+fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)> {
+    let moved = Reads::BOARD
+        .or(Reads::ELSEWHERE)
+        .or(Reads::PAST)
+        .or(Reads::COMBAT);
+    let (changed, writes) = match event {
+        Event::CreatureDied { object, .. }
+        | Event::ZoneChanged { object, .. }
+        | Event::ObjectLeftGame { object }
+        | Event::SpellResolved { object }
+        | Event::LandPlayed { object, .. }
+        | Event::Entered { object, .. } => (vec![*object], moved),
+        Event::TokenCreated(token) => (vec![token.object], moved),
+        Event::CountersChanged(CountersChanged {
+            on: Target::Object(object),
+            counter,
+            ..
+        }) if !super::is_hone(counter) => (vec![object.id], Reads::BOARD.or(Reads::PAST)),
+        Event::EffectCreated { effect } => (names_alone(effect)?, Reads::BOARD.or(Reads::PAST)),
+        Event::EffectExpired { id } => {
+            let effect = state.effects.iter().find(|effect| effect.id == *id)?;
+            (names_alone(effect)?, Reads::BOARD.or(Reads::PAST))
+        }
+        _ => return None,
+    };
+    let alone = |id: &ObjectId| {
+        // An effect may end with its source, and an Equipment's hone counters are its host's.
+        !state.effects.iter().any(|effect| {
+            effect.source.is_some_and(|source| source.id == *id)
+                && !matches!(
+                    effect.duration,
+                    Duration::UntilEndOfTurn | Duration::Forever
+                )
+        }) && state
+            .object(*id)
+            .and_then(GameObject::permanent)
+            .is_none_or(|permanent| super::hone_counters(permanent) == 0)
+    };
+    changed.iter().all(alone).then_some((changed, writes))
+}
+
+/// The objects an effect names, when it changes those alone.
+fn names_alone(effect: &ContinuousEffect) -> Option<Vec<ObjectId>> {
+    match &effect.selector {
+        Selector::Objects(named) if !effect.entering => {
+            Some(named.iter().map(|named| named.id).collect())
+        }
+        _ => None,
     }
 }
 
-/// What the effects that change what the permanents of `state` are read besides those permanents.
-pub(super) fn reads_of(state: &GameState) -> Reads {
+/// The layers of `state` from those `before` some events that changed the permanents `changed` alone: the pass over those
+/// and the permanents whose static abilities reach others. `None` when one of those changed reaches others itself, an
+/// effect that came since reads one permanent for another or the order of two effects may hang on a permanent left out.
+pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) -> Option<Layers> {
+    let reached = |held: Option<&Held>| held.is_some_and(Held::reaches_others);
+    if before.held.is_empty()
+        || before.contested
+        || changed.iter().any(|id| reached(before.get(*id)))
+        || state.layers_read().all.meets(Reads::BOARD)
+    {
+        return None;
+    }
+    let registered: Vec<&ContinuousEffect> = state
+        .effects
+        .iter()
+        .filter(|effect| effect.is_active_before_control(state))
+        .collect();
+    // What a card elsewhere applies to itself is not in the pass; one that applies to more reads everything.
+    if super::nothing_applies(state, &registered, &[]) {
+        return Some(Layers::bare());
+    }
+    // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
+    let here = state.zone(Zone::Battlefield);
+    let present = |id: ObjectId| {
+        state
+            .object(id)
+            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
+    };
+    let sources = before
+        .held
+        .iter()
+        .filter(|(id, held)| !changed.contains(id) && held.reaches_others())
+        .map(|(id, _)| id);
+    let mut held = ById::new();
+    for object in sources.chain(changed.iter().copied()).filter_map(present) {
+        held.insert(object.id(), Arc::new(Held::new(object)));
+    }
+    let made = super::run_layers(state, held, &registered, &[]);
+    if made.contested || changed.iter().any(|id| reached(made.get(*id))) {
+        return None;
+    }
+    let mut held = before.held.clone();
+    for id in changed {
+        match made.held.get(*id) {
+            Some(now) => held.insert(*id, Arc::clone(now)),
+            None => held.remove(*id),
+        };
+    }
+    Some(Layers {
+        held: held.settled(),
+        players: before.players.clone(),
+        contested: false,
+        picks: super::picked::Picks::new(),
+    })
+}
+
+/// Whether damage to `target` takes counters off it: loyalty or defense (CR 120.3c, 120.3h).
+fn holds_its_defense(state: &GameState, target: DamageTarget) -> bool {
+    let DamageTarget::Object(id) = target else {
+        return false;
+    };
+    state
+        .object(id)
+        .and_then(|object| object.permanent())
+        .is_some_and(|permanent| {
+            [CounterKind::Loyalty, CounterKind::defense()]
+                .iter()
+                .any(|kind| permanent.counters_of(kind) > 0)
+        })
+}
+
+/// What the static abilities of `object` read besides it, and whether that is for itself alone.
+fn of_permanent(object: &GameObject) -> (Reads, bool) {
+    let riders = crate::r111_way_riders::r111_riders(object);
+    let read = printed(object)
+        .map(|(_, rules)| rules)
+        .chain(riders.iter().map(|(_, rules)| rules))
+        .fold((Reads::NONE, true), |(read, own), rules| {
+            (read.or(of_rules(rules)), own && for_itself(rules))
+        });
+    (read.0, read.1 && !read.0.meets(Reads::BOARD))
+}
+
+/// Whether what an ability reads tells of its source alone.
+fn for_itself(rules: &Ability) -> bool {
+    match rules {
+        Ability::Static { affected, .. } => *affected == Ref::This,
+        Ability::Keyword(keyword) => added_by(keyword).iter().all(|added| for_itself(added)),
+        _ => true,
+    }
+}
+
+/// What the static abilities of these permanents read.
+fn standing<'a>(permanents: impl Iterator<Item = &'a GameObject>) -> Standing {
+    let mut found = Standing {
+        shared: Reads::NONE,
+        own: Vec::new(),
+    };
+    for object in permanents {
+        match of_permanent(object) {
+            (Reads::NONE, _) => {}
+            (read, true) => found.own.push((object.id(), read)),
+            (read, false) => found.shared = found.shared.or(read),
+        }
+    }
+    found.own.sort_unstable_by_key(|(id, _)| *id);
+    found
+}
+
+/// What the static abilities of the permanents among `ids` read.
+fn of_these(state: &GameState, ids: &[ObjectId]) -> Standing {
+    let here = state.zone(Zone::Battlefield);
+    let mut seen: Vec<ObjectId> = Vec::new();
+    let once = ids.iter().filter(|id| {
+        let new = here.contains(id) && !seen.contains(id);
+        seen.extend(new.then_some(**id));
+        new
+    });
+    standing(once.filter_map(|id| state.object(*id)))
+}
+
+/// What the static abilities of every permanent read.
+pub(super) fn of_permanents(state: &GameState) -> Standing {
+    let here = state.zone(Zone::Battlefield).iter();
+    standing(here.filter_map(|id| state.object(*id)))
+}
+
+/// What the effects that change what the permanents of `state` are read besides those permanents, whose static abilities
+/// read `permanents` ([`of_permanents`]), what one reads for itself left out.
+pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> Reads {
     if !state.ring.is_empty() || !state.un34.on.is_empty() {
         return Reads::ALL;
     }
     let effects = state.effects.iter().map(|effect| of_effect(state, effect));
-    let permanents = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .map(|object| {
-            all(printed(object).map(|(_, rules)| of_rules(rules))).or(all(
-                crate::r111_way_riders::r111_riders(object)
-                    .iter()
-                    .map(|(_, rules)| of_rules(rules)),
-            ))
-        });
-    let read = all(effects).or(all(permanents));
+    let read = all(effects).or(permanents.shared);
     let elsewhere = state.possible.elsewhere
         && state.objects().any(|object| {
             object.zone() != Zone::Battlefield
@@ -132,6 +401,22 @@ fn to_itself(rules: &Ability) -> bool {
         }
         _ => true,
     }
+}
+
+/// What an ability an effect gives reads: a static one that applies to others makes a permanent change more than itself.
+fn of_given(rules: &Ability) -> Reads {
+    match rules {
+        Ability::Static { affected, .. } if *affected != Ref::This => {
+            of_rules(rules).or(Reads::BOARD)
+        }
+        Ability::Keyword(keyword) => of_given_keyword(keyword),
+        _ => of_rules(rules),
+    }
+}
+
+/// What a keyword an effect gives reads, by the abilities it adds.
+fn of_given_keyword(keyword: &Keyword) -> Reads {
+    all(added_by(keyword).iter().map(|rules| of_given(rules)))
 }
 
 /// What an ability reads where it changes what permanents are.
@@ -165,20 +450,33 @@ fn of_condition(condition: &Condition) -> Reads {
         Condition::Not(inner) => of_condition(inner),
         Condition::All(inner) | Condition::Any(inner) => all(inner.iter().map(of_condition)),
         Condition::Compare { left, right, .. } => of_amount(left).or(of_amount(right)),
-        Condition::Matches { subject, selector } => of_ref(subject).or(of_selector(selector)),
+        Condition::Matches { subject, selector } => of_subject(subject).or(of_selector(selector)),
         _ => Reads::ALL,
     }
 }
 
 fn of_amount(amount: &Amount) -> Reads {
     match amount {
-        Amount::Fixed(_) | Amount::Devotion(_) => Reads::NONE,
-        Amount::Count(counted) => of_selector(counted),
-        Amount::Life(who) => of_ref(who),
-        Amount::Counters { on, .. } => of_ref(on),
+        Amount::Fixed(_) => Reads::NONE,
+        Amount::Devotion(_) => Reads::BOARD,
+        Amount::Count(counted) => {
+            let here = super::ep22_zones_named(counted).contains(&ZoneKind::Battlefield);
+            of_selector(counted).or(if here { Reads::BOARD } else { Reads::NONE })
+        }
+        Amount::Stat { of, .. } => of_subject(of),
+        Amount::Life(who) => Reads::LIFE.or(of_ref(who)),
+        Amount::Counters { on, .. } => of_subject(on),
         Amount::Sum(parts) => all(parts.iter().map(of_amount)),
         Amount::Times { of, .. } => of_amount(of),
         _ => Reads::ALL,
+    }
+}
+
+/// What an amount or a condition about `subject` reads.
+fn of_subject(subject: &Ref) -> Reads {
+    match subject {
+        Ref::This => Reads::NONE,
+        other => of_ref(other).or(Reads::BOARD),
     }
 }
 
@@ -213,14 +511,16 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::Named(_)
         | Pred::In(ZoneKind::Battlefield) => Reads::NONE,
         Pred::ControlledBy(who) | Pred::OwnedBy(who) => of_ref(who),
-        Pred::HasAttached(attached) => of_selector(attached),
+        Pred::HasAttached(attached) => of_selector(attached).or(Reads::BOARD),
         Pred::AnyOf(any) => all(any.iter().map(of_pred)),
         Pred::Tapped | Pred::Untapped => Reads::TAPPED,
         Pred::Attacking | Pred::Blocking => Reads::COMBAT,
-        Pred::In(_) | Pred::Spell => Reads::CARDS,
+        Pred::In(ZoneKind::Graveyard) => Reads::GRAVES,
+        Pred::In(ZoneKind::Stack) | Pred::Spell => Reads::STACK,
+        Pred::In(_) => Reads::CARDS,
         Pred::Compare { to, .. } => of_amount(to),
         // What is not on the battlefield is a card elsewhere.
-        Pred::Not(pred) if names_a_zone(pred) => Reads::CARDS.or(of_pred(pred)),
+        Pred::Not(pred) if names_a_zone(pred) => Reads::ELSEWHERE.or(of_pred(pred)),
         Pred::Not(pred) => of_pred(pred),
         _ => Reads::ALL,
     }
@@ -260,8 +560,9 @@ fn of_mod(change: &Mod) -> Reads {
         | Mod::DoesntUntap
         | Mod::MinBlockers(_)
         | Mod::MaxBlockers(_) => Reads::NONE,
-        Mod::AddKeyword(keyword) => of_keyword(keyword),
-        Mod::GrantAbility(rules) => of_rules(rules),
+        Mod::CantBeBlockedBy(blockers) => of_selector(blockers),
+        Mod::AddKeyword(keyword) => of_given_keyword(keyword),
+        Mod::GrantAbility(rules) => of_given(rules),
         _ => Reads::ALL,
     }
 }
@@ -309,9 +610,9 @@ fn of_change(change: &Modification) -> Reads {
         | Modification::CantBlock
         | Modification::CantBeBlocked
         | Modification::DoesntUntap => Reads::NONE,
-        Modification::AddKeyword(keyword) => of_keyword(keyword),
-        Modification::AddKeywords(keywords) => all(keywords.iter().map(of_keyword)),
-        Modification::GrantAbility(rules) => of_rules(rules),
+        Modification::AddKeyword(keyword) => of_given_keyword(keyword),
+        Modification::AddKeywords(keywords) => all(keywords.iter().map(of_given_keyword)),
+        Modification::GrantAbility(rules) => of_given(rules),
         _ => Reads::ALL,
     }
 }
@@ -475,7 +776,7 @@ mod tests {
             "turn": 1,
         }))
         .unwrap();
-        assert_eq!(reads_of(&game), Reads::NONE);
+        assert_eq!(game.layers_read().all, Reads::NONE);
         apply_event(
             &mut game,
             &Event::EffectCreated {
@@ -483,6 +784,6 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(reads_of(&game) == Reads::NONE, still);
+        assert_eq!(game.layers_read().all == Reads::NONE, still);
     }
 }

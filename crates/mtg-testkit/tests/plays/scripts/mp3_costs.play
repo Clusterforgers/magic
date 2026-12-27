@@ -313,3 +313,63 @@ hand 0 Colossal Dreadmaw
 do
 cast Colossal Dreadmaw
 taps 0 3
+=== Weight of Conscience: two creatures without a common type cannot pay
+bf 1 Hill Giant
+bf 0 Weight of Conscience !a1.0; Plague Myr; Chief of the Wilds; Island*3
+do
+cannot act Weight of Conscience
+=== Weight of Conscience: the creatures that share a type pay without a question, a third is no choice
+bf 1 Hill Giant
+bf 0 Weight of Conscience !a1.0; Plague Myr; Grizzly Bears; Runeclaw Bear
+do
+act Weight of Conscience
+settle
+zone exile Hill Giant
+zone gy 0 Weight of Conscience
+=== Weight of Conscience: among three Bears two are chosen
+bf 1 Hill Giant
+bf 0 Weight of Conscience !a1.0; Plague Myr; Grizzly Bears*2; Runeclaw Bear
+do
+act Weight of Conscience
+cards Grizzly Bears; Runeclaw Bear
+settle
+zone exile Hill Giant
+=== Sphinx of the Chimes: two nonland cards with the same name are needed
+bf 0 Sphinx of the Chimes
+hand 0 Opt; Shock; Island*2
+do
+cannot act Sphinx of the Chimes
+=== Sphinx of the Chimes: the two of one name are discarded, the others are no choice
+bf 0 Sphinx of the Chimes
+hand 0 Opt; Shock; Opt; Island*2
+lib 0 Forest*5
+do
+act Sphinx of the Chimes
+settle
+size hand 0 7
+size gy 0 2
+=== Transmutation Font: the tokens sacrificed need three names
+bf 0 Transmutation Font; Transmutation Font; Transmutation Font; Transmutation Font; Plains*3
+lib 0 Sol Ring; Forest*3
+do
+act Transmutation Font#0
+settle
+opt Blood
+settle
+act Transmutation Font#0
+settle
+opt Blood
+settle
+act Transmutation Font#0
+settle
+opt Clue
+settle
+cannot act Transmutation Font#1
+=== Baba Lysaga: up to three permanents may be fewer than three
+bf 0 Baba Lysaga, Night Witch; Memnite
+do
+act Baba Lysaga, Night Witch
+cards Memnite
+settle
+life 1 20
+zone gy 0 Memnite

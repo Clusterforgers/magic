@@ -1,0 +1,104 @@
+=== Archfiend of Ifnir 2: a discard of the cleanup step triggers it and gives priority there
+players 2
+bf 0 Archfiend of Ifnir; Mountain
+bf 1 Grizzly Bears
+hand 0 Forest*7; Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until End
+pass
+pass
+cards Forest
+stack 1
+turn 1 0
+cast Shock > p1
+settle
+pt Grizzly Bears 1/1
+life 1 18
+=== Archfiend of Ifnir 4: a cycled card triggers it once
+players 2
+bf 0 Archfiend of Ifnir; Island
+bf 1 Hill Giant
+hand 0 Lórien Revealed
+lib 0 Island; Forest*4
+do
+act hand:Lórien Revealed
+stack 2
+settle
+cards Island
+settle
+pt Hill Giant 2/2
+=== Lórien Revealed 1: islandcycling finds an Island card and draws nothing
+players 2
+bf 0 Island
+hand 0 Lórien Revealed
+lib 0 Forest*4; Breeding Pool; Mountain
+do
+act hand:Lórien Revealed
+settle
+cards Breeding Pool
+settle
+zone hand 0 Breeding Pool
+size lib 0 5
+=== Lórien Revealed 2: what stops cycling stops it
+players 2
+bf 0 Island; Stabilizer
+hand 0 Lórien Revealed
+lib 0 Island; Forest*4
+do
+refuse act hand:Lórien Revealed
+=== Magmakin Artillerist 1: the trigger of the cycling resolves before the draw
+players 2
+bf 0 Mountain*2
+hand 0 Magmakin Artillerist
+lib 0 Forest*3
+do
+act hand:Magmakin Artillerist
+stack 2
+resolve
+life 1 19
+size hand 0 0
+resolve
+size hand 0 1
+=== Magmakin Artillerist 3: with the cycling countered its trigger still resolves
+players 2
+bf 0 Mountain*2
+bf 1 Island*3
+hand 0 Magmakin Artillerist
+hand 1 Disallow
+lib 0 Forest*3
+do
+act hand:Magmakin Artillerist
+pass
+cast Disallow
+target ability of Magmakin Artillerist
+settle
+size hand 0 0
+life 1 19
+=== Disallow 6: a mana ability is no target
+players 2
+bf 0 Llanowar Elves
+bf 1 Island*3
+hand 1 Disallow
+do
+mana Llanowar Elves for G
+stack 0
+pass
+refuse cast Disallow
+=== Drake Haven 2: the Drake comes before the draw of the cycled card
+players 2
+bf 0 Drake Haven; Island*2
+hand 0 Lórien Revealed
+lib 0 Island; Forest*3
+do
+act hand:Lórien Revealed
+stack 2
+resolve
+y
+count 0 Drake 1
+size hand 0 0
+settle
+cards Island
+settle
+size hand 0 1

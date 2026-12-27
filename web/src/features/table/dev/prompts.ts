@@ -6,6 +6,7 @@ import type {
   AttackTarget,
   BlockOptions,
   DecisionKind,
+  Event,
   ManaCost,
   ManaOption,
   MulliganStatus,
@@ -107,11 +108,27 @@ const commanderReturnTable: DevTable = (fixture) => {
   const objects = view.objects.map((object) =>
     object.id === id ? { ...object, zone: { Graveyard: viewer } } : object,
   )
-  return withView(fixture, {
+  const shown = withView(fixture, {
     players,
     objects,
     priority: null,
   })
+  if (attacker === undefined) return shown
+  // What sent it there, which the question says.
+  const seq = fixture.log.at(-1)?.seq ?? 0
+  const events = [
+    { DamageDealt: { source: attacker, target: { Object: id }, amount: 6 } },
+    {
+      ZoneChanged: {
+        object: id,
+        from: 'Battlefield',
+        to: { Graveyard: viewer },
+        cause: { StateBased: { Died: 'LethalDamage' } },
+      },
+    },
+  ] as Event[]
+  const told = events.map((event, at) => ({ seq: seq + 1 + at, event: { Public: event } }))
+  return { ...shown, log: [...shown.log, ...told] }
 }
 
 /** The question the return table asks: the commander in the graveyard, in the engine's words. */

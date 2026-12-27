@@ -1,0 +1,52 @@
+=== Alesha, Who Laughs at Fate 3, 4, 5: she arrives after the attack of a creature that is gone
+players 2
+bf 0 Grizzly Bears; Swamp*2; Mountain
+bf 1 Hill Giant; Jace Beleren !l3
+gy 0 Llanowar Elves
+hand 0 Alesha, Who Laughs at Fate
+do
+until Att
+attack Grizzly Bears>Jace Beleren
+until Blk
+block Hill Giant>Grizzly Bears
+until Main2
+count 0 Grizzly Bears 0
+cast Alesha, Who Laughs at Fate
+settle
+until End
+settle
+target gy:Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+=== Alesha, Who Laughs at Fate 3: without an attack nothing triggers
+players 2
+bf 0 Alesha, Who Laughs at Fate
+gy 0 Llanowar Elves
+do
+until End
+stack 0
+=== Arrow Storm 3, 4: the attacker is gone, the planeswalker too
+players 2
+bf 0 Grizzly Bears; Mountain*5
+bf 1 Hill Giant; Jace Beleren !l1; Llanowar Elves
+hand 0 Arrow Storm
+do
+until Att
+attack Grizzly Bears>Jace Beleren
+until Blk
+block Hill Giant>Grizzly Bears
+until Main2
+cast Arrow Storm > p1
+settle
+life 1 15
+=== Bloodsoaked Champion 3: the ability is open after an attack only
+players 2
+bf 0 Grizzly Bears; Swamp*2
+gy 0 Bloodsoaked Champion
+do
+cannot gy:Bloodsoaked Champion
+until Att
+attack Grizzly Bears>1
+act gy:Bloodsoaked Champion
+settle
+count 0 Bloodsoaked Champion 1

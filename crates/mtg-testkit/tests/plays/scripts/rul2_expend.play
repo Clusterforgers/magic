@@ -1,0 +1,35 @@
+=== Trailtracker Scout 1: mana for an ability does not count
+players 2
+bf 0 Trailtracker Scout; Swamp*9; Drudge Skeletons
+bf 1 Hill Giant*2
+gy 0 Grizzly Bears
+hand 0 Murder; Murder
+do
+cast Murder > Hill Giant~1
+settle
+cast Murder > Hill Giant
+settle
+act Drudge Skeletons
+settle
+act Drudge Skeletons
+stack 1
+settle
+zone gy 0 Grizzly Bears; Murder*2
+=== Trailtracker Scout 1: a spell that passes eight triggers it, the next eight do not
+players 2
+bf 0 Trailtracker Scout; Mountain*18
+gy 0 Grizzly Bears
+hand 0 Hill Giant; Hill Giant; Hill Giant; Hill Giant
+do
+cast Hill Giant
+settle
+cast Hill Giant
+target gy:Grizzly Bears
+stack 2
+settle
+zone hand 0 Grizzly Bears; Hill Giant; Hill Giant
+cast Hill Giant
+settle
+cast Hill Giant
+stack 1
+settle

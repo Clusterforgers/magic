@@ -1,0 +1,92 @@
+=== Krosan Grip 1: players hold priority with mana abilities alone
+players 2
+bf 0 Forest*3
+bf 1 Sol Ring; Island*2; Vampire Hexmage
+hand 0 Krosan Grip
+hand 1 Counterspell
+do
+cast Krosan Grip > Sol Ring
+pass
+ask priority 1
+cannot Counterspell
+cannot Vampire Hexmage
+mana Sol Ring for C
+settle
+count 1 Sol Ring 0
+=== Krosan Grip 2: a face-down creature turns up
+players 2
+at 2 1 Main1
+bf 0 Forest*3; Sol Ring
+bf 1 Forest*6
+hand 0 Krosan Grip
+hand 1 Nantuko Vigilante
+do
+cast Nantuko Vigilante
+opt 1
+settle
+pass
+cast Krosan Grip > Sol Ring
+pass
+faceup Nantuko Vigilante
+is Nantuko Vigilante Insect
+=== Krosan Grip 2, 3: turned up its trigger resolves first
+players 2
+at 2 1 Main1
+bf 0 Forest*3; Glorious Anthem
+bf 1 Forest*7; Sol Ring; Helm of Awakening
+hand 0 Krosan Grip
+hand 1 Nantuko Vigilante
+do
+cast Nantuko Vigilante
+opt 1
+settle
+pass
+cast Krosan Grip > Sol Ring
+pass
+faceup Nantuko Vigilante
+target Glorious Anthem
+stack 2
+settle
+count 0 Glorious Anthem 0
+count 1 Sol Ring 0
+=== Krosan Grip 3: Chalice of the Void counters it
+players 2
+bf 0 Forest*3
+bf 1 Chalice of the Void !c3
+hand 0 Krosan Grip
+do
+cast Krosan Grip > Chalice of the Void
+stack 2
+settle
+count 1 Chalice of the Void 1
+=== Krosan Grip 4, 6: what is on the stack stays, and is answered once the Grip is gone
+players 2
+bf 0 Forest*3; Mountain
+bf 1 Sol Ring; Island*2
+hand 0 Krosan Grip; Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+cast Krosan Grip > Sol Ring
+pass
+cannot Counterspell
+pass
+stack 1
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+=== Krosan Grip 5: a trigger does not cast a spell above it
+players 2
+at 2 1 Main1
+bf 0 Mind's Dilation; Sol Ring
+bf 1 Forest*3
+lib 1 Shock; Forest
+hand 1 Krosan Grip
+do
+cast Krosan Grip > Sol Ring
+stack 2
+settle
+zone exile Shock
+life 1 20
+life 0 20

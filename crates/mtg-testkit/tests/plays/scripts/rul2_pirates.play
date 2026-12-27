@@ -1,0 +1,13 @@
+=== Admiral Beckett Brass 5: of two players hit by three Pirates one permanent is taken
+players 3
+bf 0 Admiral Beckett Brass; Rigging Runner*5
+bf 1 Sol Ring
+bf 2 Helm of Awakening
+do
+until Att
+attack Rigging Runner>1; Rigging Runner>1; Rigging Runner>1; Admiral Beckett Brass>2; Rigging Runner>2; Rigging Runner>2
+until End
+target Helm of Awakening
+settle
+count 0 Helm of Awakening 1
+count 0 Sol Ring 0

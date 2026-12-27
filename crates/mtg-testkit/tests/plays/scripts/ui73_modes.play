@@ -1,0 +1,40 @@
+=== 601.2c a modal spell with nothing for any mode is not offered, two seats
+players 2
+bf 0 Plains*4; Grizzly Bears
+bf 1 Grizzly Bears
+hand 0 Destroy Evil; Valorous Stance
+at 1 0 Main1
+do
+cannot hand:Destroy Evil
+can hand:Valorous Stance
+=== 601.2c the same at a table of four: another's big creature opens the first mode, an enchantment the second
+players 4
+bf 0 Plains*4
+bf 1 Grizzly Bears
+bf 2 Grizzly Bears
+bf 3 Grizzly Bears
+hand 0 Destroy Evil
+do
+cannot hand:Destroy Evil
+=== 601.2c a creature with toughness four opens it
+players 4
+bf 0 Plains*4
+bf 3 Serra Angel
+hand 0 Destroy Evil
+do
+can hand:Destroy Evil
+=== 601.2c an enchantment opens it
+players 4
+bf 0 Plains*4
+bf 2 Glorious Anthem
+hand 0 Destroy Evil
+do
+can hand:Destroy Evil
+=== 601.2c in another seat's turn as well
+players 4
+bf 0 Plains*4
+hand 0 Destroy Evil
+bf 1 Grizzly Bears
+at 2 1 Main1
+do
+cannot hand:Destroy Evil

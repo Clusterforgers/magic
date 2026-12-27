@@ -1,0 +1,491 @@
+=== Escape Tunnel 1: once blocked it stays blocked
+players 2
+bf 0 Escape Tunnel; Memnite
+bf 1 Hill Giant
+do
+until Att
+attack Memnite>1
+until Blk
+block Hill Giant>Memnite
+act Escape Tunnel#1 > Memnite
+until Main2
+life 1 20
+=== Escape Tunnel 2: grown before it resolves the ability does nothing
+players 2
+bf 0 Escape Tunnel; Memnite; Forest
+bf 1 Hill Giant
+hand 0 Giant Growth
+do
+act Escape Tunnel#1 > Memnite
+cast Giant Growth > Memnite
+settle
+until Att
+attack Memnite>1
+until Blk
+block Hill Giant>Memnite
+=== Escape Tunnel 2: grown afterwards it still cannot be blocked
+players 2
+bf 0 Escape Tunnel; Memnite; Forest
+bf 1 Hill Giant
+hand 0 Giant Growth
+do
+act Escape Tunnel#1 > Memnite
+settle
+cast Giant Growth > Memnite
+settle
+until Att
+attack Memnite>1
+until Main2
+life 1 16
+=== Bloodchief Ascension 1: nobody lost two life, no trigger
+players 2
+bf 0 Bloodchief Ascension; Memnite
+do
+until Att
+attack Memnite>1
+until End
+stack 0
+=== Bloodchief Ascension 3, 5: lost before it was there, and gained back
+players 2
+bf 0 Mountain*1; Swamp
+bf 1 Glorious Anthem; Plains
+hand 0 Bloodchief Ascension; Lightning Bolt
+hand 1 Healing Salve
+do
+cast Lightning Bolt > p1
+settle
+cast Bloodchief Ascension
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 20
+until End
+stack 1
+settle
+y
+settle
+on Bloodchief Ascension quest 1
+=== Bloodchief Ascension 2: it does not look back at what went with it
+players 2
+bf 0 Bloodchief Ascension !kquest=3; Plains*4; Forest*2
+bf 1 Glorious Anthem
+hand 0 Akroma's Vengeance; Tranquility
+do
+cast Tranquility
+settle
+life 1 20
+life 0 20
+=== Bloodchief Ascension 4: one life each of two opponents is too little
+players 3
+bf 0 Bloodchief Ascension; Memnite*2
+do
+until Att
+attack Memnite>1; Memnite>2
+until End
+stack 0
+=== Valley Floodcaller 1: a sorcery with flashback at instant speed
+players 2
+bf 0 Valley Floodcaller; Island*3; Mountain*5
+gy 0 Faithless Looting
+lib 0 Forest*4
+hand 0 Swamp*2
+at 6 1 Main1
+do
+pass
+cast Faithless Looting
+settle
+cards Swamp; Swamp
+settle
+size exile 1
+=== Valley Floodcaller 2: not an ability at sorcery speed
+players 2
+bf 0 Valley Floodcaller; Bonesplitter; Forest*2
+at 6 1 Main1
+do
+pass
+cannot Bonesplitter
+=== Soul's Attendant 1: one that enters with it
+players 2
+bf 0 Swamp*5
+gy 0 Soul's Attendant; Grizzly Bears
+hand 0 Living Death
+do
+cast Living Death
+settle
+y
+settle
+life 0 21
+=== Isochron Scepter 4: a mandatory additional cost is paid
+players 2
+bf 0 Isochron Scepter; Island*4; Swamp
+hand 0 Isochron Scepter; Altar's Reap
+bf 0 Memnite
+lib 0 Forest*4
+do
+cast Isochron Scepter
+settle
+y
+cards Altar's Reap
+settle
+act Isochron Scepter~2
+settle
+y
+settle
+count 0 Memnite 0
+size hand 0 2
+=== Isochron Scepter 4: no kicker cost in place, but a kicker may be paid
+players 2
+bf 0 Mountain*9
+hand 0 Isochron Scepter; Burst Lightning
+do
+cast Isochron Scepter
+settle
+y
+cards Burst Lightning
+settle
+act Isochron Scepter
+settle
+y
+costs 0
+target p1
+settle
+life 1 16
+=== Isochron Scepter 5: X is zero
+players 2
+bf 0 Island*9; Memnite; Grizzly Bears
+hand 0 Isochron Scepter; Repeal
+do
+cast Isochron Scepter
+settle
+y
+cards Repeal
+settle
+act Isochron Scepter
+settle
+y
+refuse target Grizzly Bears
+target Memnite
+settle
+count 0 Memnite 0
+=== Eldritch Evolution 1: exactly one is sacrificed, and none means no cast
+players 2
+bf 0 Forest*3
+hand 0 Eldritch Evolution
+do
+cannot Eldritch Evolution
+=== Eldritch Evolution 3: a {X} in the cost is zero, an animated land is zero
+players 2
+bf 0 Forest*3; Hangarback Walker !p4
+hand 0 Eldritch Evolution
+lib 0 Hill Giant; Grizzly Bears; Craw Wurm
+do
+cast Eldritch Evolution
+settle
+refuse cards Hill Giant
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Eldritch Evolution 4: a token has mana value zero, a token copy its card's
+players 2
+bf 0 Forest*3; Plains*2
+hand 0 Eldritch Evolution; Raise the Alarm
+lib 0 Hill Giant; Grizzly Bears
+do
+cast Raise the Alarm
+settle
+cast Eldritch Evolution
+cards Soldier~1
+settle
+refuse cards Hill Giant
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Eldritch Evolution 5: a back face has the mana value of its front
+players 2
+bf 0 Forest*3; Delver of Secrets // Insectile Aberration
+hand 0 Eldritch Evolution
+lib 0 Hill Giant; Grizzly Bears; Eager Construct; Gray Ogre
+do
+cast Eldritch Evolution
+settle
+cards Gray Ogre
+settle
+count 0 Gray Ogre 1
+=== Eldritch Evolution 6: an X in the library is zero, and none can be paid
+players 2
+bf 0 Forest*6; Memnite
+hand 0 Eldritch Evolution
+lib 0 Mockingbird; Hangarback Walker; Hill Giant
+do
+cast Eldritch Evolution
+settle
+cards Hangarback Walker
+settle
+count 0 Hangarback Walker 0
+size gy 0 2
+size exile 1
+=== Liliana, Dreadhorde General 1: creatures that die with her
+players 2
+bf 0 Liliana, Dreadhorde General !l6; Grizzly Bears; Memnite; Swamp*6
+lib 0 Forest*5
+hand 0 Damnation; Planar Cleansing
+bf 0 Plains*6
+do
+cast Planar Cleansing
+settle
+size hand 0 3
+=== Liliana, Dreadhorde General 3: the active player first, all at once, one if there is one
+players 2
+bf 0 Liliana, Dreadhorde General !l6; Grizzly Bears; Memnite; Hill Giant
+bf 1 Craw Wurm
+lib 0 Forest*5
+do
+act Liliana, Dreadhorde General#2
+settle
+cards Grizzly Bears; Memnite
+settle
+count 1 Craw Wurm 0
+count 0 Hill Giant 1
+size hand 0 2
+=== Liliana, Dreadhorde General 4, 5, 6: an artifact creature may be spared as either type
+players 2
+bf 0 Liliana, Dreadhorde General !l9
+bf 1 Memnite; Craw Wurm; Glorious Anthem; Forest; Swamp; Ornithopter
+do
+act Liliana, Dreadhorde General#3
+settle
+cards Memnite
+cards Memnite
+cards Forest
+settle
+count 1 Forest 1
+count 1 Swamp 0
+count 1 Glorious Anthem 1
+count 1 Memnite 1
+count 1 Craw Wurm 0
+count 1 Ornithopter 0
+=== Fleshbag Marauder 1: itself, when there is no other
+players 2
+bf 0 Swamp*3
+hand 0 Fleshbag Marauder
+do
+cast Fleshbag Marauder
+settle
+count 0 Fleshbag Marauder 0
+=== Fleshbag Marauder 2: the active player chooses first, all go at once
+players 2
+bf 0 Swamp*3; Memnite
+bf 1 Hill Giant; Craw Wurm; Memnite
+hand 0 Fleshbag Marauder
+do
+cast Fleshbag Marauder
+resolve
+pass
+pass
+ask choose-cards 0
+cards Fleshbag Marauder
+ask choose-cards 1
+count 0 Fleshbag Marauder 1
+cards Memnite
+settle
+count 0 Fleshbag Marauder 0
+count 1 Memnite 0
+=== The Fire Crystal 1, 5: only generic mana, a tax first, the mana value stays
+players 2
+bf 0 The Fire Crystal; Mountain*2
+bf 1 Thalia, Guardian of Thraben
+hand 0 Lightning Bolt; Pyretic Ritual
+do
+cast Lightning Bolt > p1
+mv stack:Lightning Bolt 1
+settle
+taps 0 1
+=== The Fire Crystal 3: a copy of a token
+players 2
+bf 0 The Fire Crystal; Mountain*8; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act The Fire Crystal > Soldier~1
+settle
+count 0 Soldier 3
+is Soldier~3 Haste
+until End
+settle
+count 0 Soldier 2
+=== The Fire Crystal 4, 6: X is zero, what enters with counters does
+players 2
+bf 0 The Fire Crystal; Mountain*6; Mossborn Hydra !p3
+do
+act The Fire Crystal > Mossborn Hydra
+settle
+count 0 Mossborn Hydra 2
+on Mossborn Hydra~2 +1/+1 1
+=== The Fire Crystal 6, 7: the enter ability, nothing of its state
+players 2
+bf 0 The Fire Crystal; Mountain*6; Elvish Visionary !p2 !t; Bonesplitter !a0.7
+lib 0 Forest*3
+do
+act The Fire Crystal > Elvish Visionary
+settle
+size hand 0 1
+pt Elvish Visionary~2 1/1
+untapped Elvish Visionary~2
+=== Drannith Magistrate 1: a permission to cast from elsewhere is overruled
+players 2
+bf 0 Drannith Magistrate
+bf 1 Underworld Breach; Mountain*4
+gy 1 Lightning Bolt; Forest*5
+at 6 1 Main1
+do
+cannot Lightning Bolt
+=== Drannith Magistrate 1: no commander from the command zone
+players 2
+commander
+cmd 1 Thalia, Guardian of Thraben
+bf 0 Drannith Magistrate
+bf 1 Plains*2
+at 6 1 Main1
+do
+cannot Thalia, Guardian of Thraben
+=== Drannith Magistrate 2: put onto the battlefield from the graveyard
+players 2
+bf 0 Drannith Magistrate
+bf 1 Swamp
+gy 1 Hill Giant
+hand 1 Reanimate
+at 6 1 Main1
+do
+cast Reanimate > gy:Hill Giant
+settle
+count 1 Hill Giant 1
+=== Drannith Magistrate 3: lands and abilities from elsewhere
+players 2
+bf 0 Drannith Magistrate
+bf 1 Crucible of Worlds; Mountain*3
+gy 1 Forest; Anger
+hand 1 Tranquil Thicket
+bf 1 Forest
+at 6 1 Main1
+do
+land Forest
+act Tranquil Thicket
+settle
+size hand 1 1
+=== Priest of Titania 1, 2: every elf on the battlefield, no stack
+players 2
+bf 0 Priest of Titania; Grizzly Bears
+bf 1 Llanowar Elves; Elvish Mystic
+do
+mana Priest of Titania
+stack 0
+pool 0 GGG
+=== Inkshield 1: who is dealt the damage orders the shields
+players 2
+bf 0 Plains*4; Swamp; Samite Healer
+bf 1 Hill Giant
+hand 0 Inkshield
+at 6 1 Main1
+do
+until Att
+attack Hill Giant>0
+pass
+cast Inkshield
+settle
+until Main2
+life 0 20
+count 0 Inkling 3
+=== Urza, Lord High Artificer 2: a creature that just came, an equipment
+players 2
+bf 0 Urza, Lord High Artificer; Memnite !s; Bonesplitter !a0.0
+do
+act Urza, Lord High Artificer#1
+cards Memnite
+act Urza, Lord High Artificer#1
+pool 0 UU
+pt Urza, Lord High Artificer 3/4
+=== Urza, Lord High Artificer 3: not played it stays exiled
+players 2
+bf 0 Urza, Lord High Artificer; Island*5
+lib 0 Hill Giant
+do
+act Urza, Lord High Artificer
+settle
+can Hill Giant
+until 2.Upkeep
+size exile 1
+cannot Hill Giant
+=== Urza, Lord High Artificer 4: a land needs a land play
+players 2
+bf 0 Urza, Lord High Artificer; Island*5
+hand 0 Forest
+lib 0 Swamp
+do
+act Urza, Lord High Artificer
+settle
+land Forest
+cannot Swamp
+=== Urza, Lord High Artificer 5: X is zero
+players 2
+bf 0 Urza, Lord High Artificer; Island*9
+lib 0 Blue Sun's Zenith
+do
+act Urza, Lord High Artificer
+settle
+cast Blue Sun's Zenith
+target p0
+settle
+size hand 0 0
+taps 0 5
+=== Enduring Tenacity 1: with Exquisite Blood until it wins
+players 2
+bf 0 Enduring Tenacity; Exquisite Blood; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+round
+settle
+target p1
+end
+left 1
+=== Enduring Tenacity 5: no Snake when it comes back
+players 2
+bf 0 Enduring Tenacity; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+is Enduring Tenacity Enchantment
+isnt Enduring Tenacity Creature
+isnt Enduring Tenacity Snake
+isnt Enduring Tenacity Glimmer
+=== Enduring Tenacity 6: a token copy does not return
+players 2
+bf 0 The Fire Crystal; Mountain*6; Enduring Tenacity; Ashnod's Altar
+do
+act The Fire Crystal > Enduring Tenacity
+settle
+act Ashnod's Altar
+cards Enduring Tenacity~2
+settle
+count 0 Enduring Tenacity 1
+is Enduring Tenacity Creature
+=== Enduring Tenacity 7: a clone returns as an enchantment
+players 2
+bf 0 Enduring Tenacity; Island*4; Ashnod's Altar
+hand 0 Clone
+do
+cast Clone
+settle
+cards Enduring Tenacity
+settle
+act Ashnod's Altar
+cards Enduring Tenacity~2
+settle
+cards -
+settle
+is Clone Enchantment
+isnt Clone Creature

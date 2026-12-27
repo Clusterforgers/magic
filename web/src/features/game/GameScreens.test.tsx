@@ -22,7 +22,11 @@ const table = () => screen.getByRole('region', { name: 'Game table' })
 /** The transcript's final view, with seat `loser` having lost for `reason` and the game decided by `result`. */
 function endedView(loser: number, reason: LossReason): StateView {
   const view = clone(lateJoin.expected)
-  for (const player of view.players) player.lost = player.seat === loser ? reason : null
+  for (const player of view.players) {
+    player.lost = player.seat === loser ? reason : null
+    // What felled the seat in the recorded game is not how it leaves this one.
+    delete player.fall
+  }
   return view
 }
 
@@ -120,14 +124,14 @@ describe('game over', () => {
     h.deliver(...lateJoin.raw.slice(1))
     await h.settle()
     expect(screen.getByRole('heading', { name: 'You won' })).toHaveFocus()
-    expect(screen.getByText('Bo ran out of life.')).toBeInTheDocument()
+    expect(screen.getByText(/^Bo fell to your attack with .+ for 2\.$/)).toBeInTheDocument()
     const results = within(screen.getByRole('list', { name: 'How each seat finished' })).getAllByRole(
       'listitem',
     )
     expect(results[0]).toHaveTextContent('Seat 1Anayou')
     expect(results[0]).toHaveTextContent('Winner')
     expect(results[1]).toHaveTextContent('Seat 2Bo')
-    expect(results[1]).toHaveTextContent('Lost: ran out of life')
+    expect(results[1]).toHaveTextContent('Fell to your attack with')
     expect(results[1]).toHaveTextContent('life 0')
     expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
     expect(document.title).toBe('Game over · Magic')
@@ -168,14 +172,14 @@ describe('game over', () => {
     const results = within(screen.getByRole('list', { name: 'How each seat finished' })).getAllByRole(
       'listitem',
     )
-    expect(results[0]).toHaveTextContent('Lost: conceded')
+    expect(results[0]).toHaveTextContent('Conceded')
     expect(results[1]).toHaveTextContent('Winner')
   })
 
   it('reports a loss on the board as a loss', async () => {
     await finishedGame(0, 0, 'EmptyLibrary', { Winner: 1 })
     expect(screen.getByRole('heading', { name: 'You lost' })).toBeInTheDocument()
-    expect(screen.getByText('Bo won. You could not draw from an empty library.')).toBeInTheDocument()
+    expect(screen.getByText('Bo won. You had to draw from an empty library.')).toBeInTheDocument()
   })
 
   it('reports a draw', async () => {
@@ -193,7 +197,7 @@ describe('game over', () => {
     h.join()
     h.deliver(...lateJoin.raw.slice(1))
     await h.settle()
-    expect(screen.getByText('Seat 2 ran out of life.')).toBeInTheDocument()
+    expect(screen.getByText(/^Seat 2 fell to your attack with .+ for 2\.$/)).toBeInTheDocument()
     const results = within(screen.getByRole('list', { name: 'How each seat finished' })).getAllByRole(
       'listitem',
     )

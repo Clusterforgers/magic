@@ -1,0 +1,117 @@
+=== Excalibur 2: the cost is fixed before an artifact is sacrificed for mana
+players 2
+bf 0 Krark-Clan Ironworks; Myr Enforcer
+hand 0 Excalibur, Sword of Eden
+do
+cast Excalibur, Sword of Eden
+stack 1
+pool 0 C
+count 0 Krark-Clan Ironworks 0
+settle
+count 0 Excalibur, Sword of Eden 1
+
+=== Excalibur 4: a legendary artifact counts once, a creature that is neither not at all
+players 2
+bf 0 The One Ring; Colossal Dreadmaw; Wastes*9
+hand 0 Excalibur, Sword of Eden
+do
+cast Excalibur, Sword of Eden
+taps 0 8
+
+=== Excalibur 5: the draw for a historic spell comes though the spell is countered
+players 2
+bf 0 Jhoira, Weatherlight Captain; Wastes*4
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+lib 0 Forest*5
+do
+cast Memnite
+stack 2
+pass
+cast Counterspell > stack:Memnite
+settle
+count 0 Memnite 0
+size hand 0 1
+
+=== Excalibur 7: a legendary land that is played is no historic spell
+players 2
+bf 0 Jhoira, Weatherlight Captain
+hand 0 Yavimaya, Cradle of Growth
+lib 0 Forest*5
+do
+land Yavimaya, Cradle of Growth
+stack 0
+size hand 0 0
+
+=== Matzalantli 1: transformed it is still tapped and never left
+players 2
+bf 0 Matzalantli, the Great Door // The Core; Wastes*4; Soul Warden
+gy 0 Forest; Memnite; Pacifism; Shock
+do
+act Matzalantli, the Great Door#1
+settle
+count 0 The Core 1
+tapped The Core
+stack 0
+life 0 20
+
+=== Matzalantli 4: with three permanent cards the ability does not trigger, a fourth in response would come too late
+players 2
+bf 0 Stinging Cave Crawler
+gy 0 Forest; Memnite; Pacifism; Shock
+lib 0 Forest*5
+do
+until Att
+attack Stinging Cave Crawler>1
+stack 0
+
+=== Matzalantli 4: with four it triggers, and does nothing when they are gone
+players 2
+bf 0 Stinging Cave Crawler
+bf 1 Tormod's Crypt
+gy 0 Forest; Memnite; Pacifism; Island
+lib 0 Forest*5
+do
+until Att
+attack Stinging Cave Crawler>1
+stack 1
+pass
+act Tormod's Crypt > p0
+settle
+size hand 0 0
+life 0 20
+
+=== Ocelot Pride 4: ten permanents for a moment give the city's blessing
+players 2
+bf 0 Ocelot Pride; Plains*7; Isamaru, Hound of Konda
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda~1
+settle
+until Att
+attack Ocelot Pride>1
+until End
+settle
+count 0 Cat 2
+
+=== Ocelot Pride 9: the copies of tokens have no counters
+players 2
+bf 0 Ocelot Pride; Plains*9; Forest*3
+hand 0 Raise the Alarm; Battlegrowth
+do
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier
+settle
+until Att
+attack Ocelot Pride>1
+until End
+settle
+count 0 Soldier 4
+pt Soldier~1 2/2
+pt Soldier~2 1/1
+pt Soldier~3 1/1
+pt Soldier~4 1/1

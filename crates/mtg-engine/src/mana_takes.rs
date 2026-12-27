@@ -208,6 +208,22 @@ pub(crate) fn r5506_leave_to_parts<'a>(
     parts: impl Iterator<Item = &'a Part>,
     taken: &[Vec<ObjectId>],
 ) {
+    let (moved, mut lost) = split_by_leaving(parts, taken);
+    lost.extend(moved.iter().copied().filter(|id| {
+        sources
+            .iter()
+            .any(|option| option.source.object == *id && (option.sacrifice || option.exile))
+    }));
+    leave(sources, &lost);
+    r5506_leave_to_other_costs(sources, &[], &moved);
+}
+
+/// What the `parts` of a cost take, `taken` holding what each of them takes in turn: the permanents the cost sacrifices,
+/// returns or exiles, which may still be tapped for mana or to help pay first (CR 601.2h), then everything else.
+pub(crate) fn split_by_leaving<'a>(
+    parts: impl Iterator<Item = &'a Part>,
+    taken: &[Vec<ObjectId>],
+) -> (Vec<ObjectId>, Vec<ObjectId>) {
     let (mut moved, mut lost) = (Vec::new(), Vec::new());
     for (part, objects) in parts.zip(taken) {
         let leaves = match part {
@@ -222,13 +238,7 @@ pub(crate) fn r5506_leave_to_parts<'a>(
         };
         if leaves { &mut moved } else { &mut lost }.extend_from_slice(objects);
     }
-    lost.extend(moved.iter().copied().filter(|id| {
-        sources
-            .iter()
-            .any(|option| option.source.object == *id && (option.sacrifice || option.exile))
-    }));
-    leave(sources, &lost);
-    r5506_leave_to_other_costs(sources, &[], &moved);
+    (moved, lost)
 }
 
 /// Takes out of what the costs of `sources` may take the permanents another cost of the same cast uses: nothing

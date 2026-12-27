@@ -482,9 +482,7 @@ pub fn ismcts(
         world.set_reading(Some(reading::tree(seat)));
         let mut rollout = Search::new(seat, settings, key).judged(deep.judged);
         rollout.prime(&world);
-        let start = Start {
-            turn: world.state().turn().number(),
-        };
+        let start = Start::of(&world);
         let mut path: Vec<(usize, usize)> = Vec::new();
         let mut node = Some(0);
         let mut cut = false;

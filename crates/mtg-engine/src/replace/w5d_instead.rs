@@ -305,7 +305,15 @@ impl Pass<'_> {
         if let Item::One(Event::DamageDealt { source, amount, .. }) = self.slots[at].item {
             self.follow_lifelink(at, source, amount, 0);
         }
-        let events = self.w9c_fresh_tokens(events);
+        let mut events = self.w9c_fresh_tokens(events);
+        self.r7018_same_deed(at, unit, &mut events);
+        if let Item::Tokens(run) = &self.slots[at].item {
+            for event in &mut events {
+                if let Event::TokenCreated(token) = event {
+                    *token = entering_like(token.clone(), &run[0]);
+                }
+            }
+        }
         let slots: Vec<_> = slots_of(events)
             .into_iter()
             .map(|mut slot| {
@@ -320,6 +328,29 @@ impl Pass<'_> {
             self.drop_stray_entered(*object);
         }
         None
+    }
+
+    /// The card a player discards or the permanent they sacrifice is discarded or sacrificed though an effect sends it
+    /// elsewhere instead (CR 701.8c, 701.21a): the move of that object among `events` keeps the cause it had.
+    fn r7018_same_deed(&self, at: usize, unit: &Unit, events: &mut [Event]) {
+        let Unit::Move { object: moved, .. } = unit else {
+            return;
+        };
+        let deed = match &self.slots[at].item {
+            Item::One(Event::CardDiscarded { .. }) => ZoneCause::Discarded,
+            Item::One(Event::ZoneChanged {
+                cause: cause @ (ZoneCause::Discarded | ZoneCause::Sacrificed),
+                ..
+            }) => *cause,
+            _ => return,
+        };
+        for event in events {
+            if let Event::ZoneChanged { object, cause, .. } = event
+                && object == moved
+            {
+                *cause = deed;
+            }
+        }
     }
 
     /// The tokens of the event at `at` are created and the tokens the effects make join them: one event, so the
@@ -345,12 +376,15 @@ impl Pass<'_> {
                 return None;
             }
         };
-        let controller = run[0].controller;
+        let first = run[0].clone();
+        let controller = first.controller;
         let mut made = run;
         let mut rest = Vec::new();
         for event in self.w9c_fresh_tokens(events) {
             match event {
-                Event::TokenCreated(token) if token.controller == controller => made.push(token),
+                Event::TokenCreated(token) if token.controller == controller => {
+                    made.push(entering_like(token, &first));
+                }
                 other => rest.push(other),
             }
         }
@@ -366,6 +400,23 @@ impl Pass<'_> {
         self.slots.splice(at..=at, slots);
         None
     }
+}
+
+/// `token`, made beside or in place of `first`, entering as the effect that makes `first` says: tapped, and a creature
+/// attacking what `first` attacks (CR 614.5).
+fn entering_like(
+    mut token: crate::tokens::TokenCreated,
+    first: &crate::tokens::TokenCreated,
+) -> crate::tokens::TokenCreated {
+    token.tapped |= first.tapped;
+    if token
+        .definition
+        .types
+        .contains(&mtg_core::card::CardType::Creature)
+    {
+        token.attacking = token.attacking.or(first.attacking);
+    }
+    token
 }
 
 #[cfg(test)]

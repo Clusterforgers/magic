@@ -1,0 +1,99 @@
+=== Faithless Looting 2: an increase is added to the flashback cost, the mana value stays
+players 2
+bf 0 Thalia, Guardian of Thraben; Mountain*4
+gy 0 Faithless Looting
+do
+cast Faithless Looting
+taps 0 4
+mv stack:Faithless Looting 1
+=== Faithless Looting 2: three mana do not pay for four
+players 2
+bf 0 Thalia, Guardian of Thraben; Mountain*3
+gy 0 Faithless Looting
+do
+cannot gy:Faithless Looting
+=== Faithless Looting 3: a sorcery is not cast from the graveyard in the turn of another, an instant is
+players 2
+at 2 1 Main1
+bf 0 Mountain*3; Island*3
+gy 0 Faithless Looting; Think Twice
+do
+pass
+cannot gy:Faithless Looting
+can gy:Think Twice
+=== Faithless Looting 4, 5, 7: discarded, not cast, it is cast at once before another player acts
+players 2
+bf 0 Mountain*4
+bf 1 Island; Mountain
+hand 0 Faithless Looting; Faithless Looting
+hand 1 Shock
+lib 0 Forest*5
+do
+cast Faithless Looting
+resolve
+cards Faithless Looting; Forest
+ask priority 0
+stack 0
+size gy 0 3
+cast gy:Faithless Looting~2
+taps 0 4
+=== Faithless Looting 6: it is exiled as it resolves
+players 2
+bf 0 Mountain*3
+gy 0 Faithless Looting
+lib 0 Forest*5
+do
+cast Faithless Looting
+settle
+zone exile Faithless Looting
+size gy 0 2
+=== Faithless Looting 6: returned to the hand by Remand it is exiled instead
+players 2
+bf 0 Mountain*3
+bf 1 Island*2
+gy 0 Faithless Looting
+hand 1 Remand
+do
+cast Faithless Looting
+pass
+cast Remand > stack:Faithless Looting
+settle
+zone exile Faithless Looting
+=== Think Twice 6: countered with a place on the library it is exiled
+players 2
+bf 0 Island*3
+bf 1 Island*2
+gy 0 Think Twice
+hand 1 Memory Lapse
+do
+cast Think Twice
+pass
+cast Memory Lapse > stack:Think Twice
+settle
+zone exile Think Twice
+=== Dread Return 3: three creatures pay for it in the own main phase, not in the turn of another
+players 2
+bf 0 Grizzly Bears*3
+gy 0 Dread Return; Serra Angel
+do
+cast Dread Return > gy:Serra Angel
+settle
+count 0 Serra Angel 1
+count 0 Grizzly Bears 0
+zone exile Dread Return
+=== Dread Return 3: not in the turn of another
+players 2
+at 2 1 Main1
+bf 0 Grizzly Bears*3
+gy 0 Dread Return; Serra Angel
+do
+pass
+cannot gy:Dread Return
+=== Dread Return 3: not with a spell on the stack
+players 2
+bf 0 Grizzly Bears*3; Mountain
+gy 0 Dread Return; Serra Angel
+hand 0 Shock
+do
+cast Shock > p1
+cannot gy:Dread Return

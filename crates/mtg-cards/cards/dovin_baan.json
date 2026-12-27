@@ -23,7 +23,14 @@
               },
               {
                 "Rule": {
-                  "rule": { "Cant": { "who": { "Target": 0 }, "action": { "Activate": [] } } },
+                  "rule": {
+                    "Cant": {
+                      "who": "EachPlayer",
+                      "action": {
+                        "ActivateKind": { "kind": "Every", "sources": [{ "Is": { "Target": 0 } }] }
+                      }
+                    }
+                  },
                   "duration": "UntilYourNextTurn"
                 }
               }

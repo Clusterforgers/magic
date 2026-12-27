@@ -1,0 +1,72 @@
+=== Nantuko Vigilante 1: an effect that turns it up triggers it
+players 2
+bf 0 Forest*3; Sol Ring
+bf 1 Mountain*2
+hand 0 Nantuko Vigilante
+hand 1 Break Open
+do
+cast Nantuko Vigilante
+opt 1
+settle
+pass
+cast Break Open > ?Nantuko Vigilante
+settle
+target Sol Ring
+settle
+zone gy 0 Sol Ring
+=== Nantuko Vigilante 1: its own cost triggers it
+players 2
+bf 0 Forest*3; Forest*2
+bf 1 Sol Ring
+hand 0 Nantuko Vigilante
+do
+cast Nantuko Vigilante
+opt 1
+settle
+faceup Nantuko Vigilante
+target Sol Ring
+settle
+zone gy 1 Sol Ring
+=== Nantuko Vigilante 1: shown as it dies it triggers nothing
+players 2
+bf 0 Forest*3; Sol Ring
+bf 1 Mountain
+hand 0 Nantuko Vigilante
+hand 1 Shock
+do
+cast Nantuko Vigilante
+opt 1
+settle
+pass
+cast Shock > ?Nantuko Vigilante
+settle
+stack 0
+count 0 Sol Ring 1
+=== Watery Grave 1, 3: it is no basic land, and it is an Island and a Swamp for a check
+players 2
+bf 0 Forest*2; Watery Grave
+lib 0 Watery Grave; Mountain
+hand 0 Rampant Growth; Drowned Catacomb
+do
+cast Rampant Growth
+settle
+refuse cards Watery Grave
+cards Mountain
+settle
+isnt Watery Grave Basic
+land Drowned Catacomb
+untapped Drowned Catacomb
+=== Watery Grave 2: put onto the battlefield tapped it stays tapped though two life are paid
+players 2
+bf 0 Forest*2
+lib 0 Watery Grave; Mountain
+hand 0 Farseek
+do
+cast Farseek
+settle
+cards Watery Grave
+settle
+y
+settle
+life 0 18
+tapped Watery Grave

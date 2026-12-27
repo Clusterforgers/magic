@@ -1,0 +1,29 @@
+=== Whim of Volrath 1: a permanent without such words is a target
+players 2
+bf 0 Island; Grizzly Bears
+hand 0 Whim of Volrath
+do
+cast Whim of Volrath > Grizzly Bears
+settle
+opt Red
+opt Blue
+settle
+zone gy 0 Whim of Volrath
+pt Grizzly Bears 2/2
+=== Whim of Volrath 2, 3, 5: the words are chosen on resolution, the type line of a land changes
+players 2
+bf 0 Island*2; Forest
+hand 0 Whim of Volrath
+do
+cast Whim of Volrath
+costs -
+target Forest
+stack 1
+settle
+opt Forest
+refuse opt Forest
+opt Swamp
+settle
+is Forest Swamp
+isnt Forest Forest
+mana Forest for B

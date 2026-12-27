@@ -13,7 +13,7 @@ use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, opt
 use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
-use crate::mana_takes::r5506_leave_to_parts;
+use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
 use crate::parts::Part;
 use crate::price::Price;
 use crate::priority::mana_options;
@@ -135,6 +135,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let help = match ctx.what {
         What::Spell(spell) => {
             help::offered(ctx.state, ctx.player, *spell, &printed.taken, Some(choices))
+                .leaving_first(&printed.leaving)
         }
         What::Ability(_) if printed.waterbend => help::waterbend(
             ctx.state,
@@ -183,8 +184,10 @@ struct Printed {
     sources: Vec<ManaOption>,
     /// The life the other parts pay.
     life: u32,
-    /// The objects the other parts sacrifice, tap, return or exile: no source of mana and no helper.
+    /// The objects the other parts tap or exile from a graveyard: no source of mana and no helper.
     taken: Vec<ObjectId>,
+    /// The permanents the other parts of a spell's cost sacrifice, return or exile, which may help pay first.
+    leaving: Vec<ObjectId>,
     /// The cost holds a waterbend part: artifacts and creatures may tap to pay for it.
     waterbend: bool,
     /// How much of the mana they may pay.
@@ -200,6 +203,7 @@ impl Printed {
             sources,
             life,
             taken: Vec::new(),
+            leaving: Vec::new(),
             waterbend: false,
             helped_most: None,
             helpers: crate::help::Helpers::Waterbend,
@@ -251,19 +255,20 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
             if price.parts.is_empty() {
                 return Some(Printed::new(cost, sources, 0));
             }
-            let taken: Vec<ObjectId> = if choices.cost_picks().is_empty() {
+            let (leaving, taken) = if choices.cost_picks().is_empty() {
                 let helpers =
                     help::offered(ctx.state, ctx.player, *spell, &[], Some(choices)).objects();
                 let parts = price.r5506_claimed_parts(ctx.state, ctx.player, *spell, &helpers)?;
                 r5506_leave_to_parts(&mut sources, price.parts.iter(), &parts);
-                parts.into_iter().flatten().collect()
+                split_by_leaving(price.parts.iter(), &parts)
             } else {
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
-                choices.cost_picks().iter().flatten().copied().collect()
+                split_by_leaving(picks_of(&price), choices.cost_picks())
             };
             reserve_energy(&mut sources, price.energy());
             Some(Printed {
                 taken,
+                leaving,
                 ..Printed::new(cost, sources, price.life())
             })
         }
@@ -282,8 +287,7 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 .at(x);
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
-                let picked: Vec<ObjectId> =
-                    choices.cost_picks().iter().flatten().copied().collect();
+                let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
                 let life = price.life();
                 let mana = crate::c11a_less::c11a_mana(
                     ctx.state,

@@ -1,12 +1,21 @@
 //! A commander taken from the command zone: "Put your commander into your hand from the command zone."
 
-use super::super::{Destination, Effect, Pred, Ref, ZoneKind};
+use super::super::{Bounds, Destination, Effect, Pred, Ref, ZoneKind};
 
-/// The sentence for a move of the commander you own from the command zone to the hand, and the one effect it covers.
+/// The sentence for a commander you own that you choose in the command zone and put into your hand, and the two effects
+/// it covers; a player with two commanders there puts one of them.
 pub(super) fn text(effects: &[Effect]) -> Option<(String, usize)> {
     let [
+        Effect::Choose {
+            who: Ref::You,
+            from: Ref::Each(selector),
+            count,
+            bind,
+            rest_as: None,
+            differ: None,
+        },
         Effect::Move {
-            what: Ref::Each(selector),
+            what: Ref::Bound(moved),
             to: Destination::Hand,
             ..
         },
@@ -20,10 +29,10 @@ pub(super) fn text(effects: &[Effect]) -> Option<(String, usize)> {
         Pred::OwnedBy(Ref::You),
         Pred::In(ZoneKind::Command),
     ];
-    (selector.0 == commander).then(|| {
+    (selector.0 == commander && *count == Bounds::default() && moved == bind).then(|| {
         (
             "put your commander into your hand from the command zone".to_owned(),
-            1,
+            2,
         )
     })
 }

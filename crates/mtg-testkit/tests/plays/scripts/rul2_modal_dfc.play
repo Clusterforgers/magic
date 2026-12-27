@@ -1,0 +1,148 @@
+=== Malakir Rebirth 2: it brings the creature back once
+players 2
+bf 0 Swamp*7; Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire; Murder; Murder
+do
+cast Malakir Rebirth > Grizzly Bears
+settle
+life 0 18
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+tapped Grizzly Bears
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Feign Death 2: it brings the creature back once
+players 2
+bf 0 Swamp*7; Grizzly Bears
+hand 0 Feign Death; Murder; Murder
+do
+cast Feign Death > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Malakir Rebirth 4: in the turn of another the spell is cast, the land is not played
+players 2
+at 2 1 Main1
+bf 0 Swamp; Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire
+do
+pass
+refuse land Malakir Rebirth
+cast Malakir Rebirth > Grizzly Bears
+settle
+life 0 18
+=== Malakir Rebirth 4: without mana it is still played as a land, one a turn
+players 2
+bf 0 Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire; Forest
+do
+land Malakir Mire
+settle
+count 0 Malakir Mire 1
+tapped Malakir Mire
+refuse land Forest
+=== Malakir Rebirth 5: Elsha lets its spell be cast from the library, its land not played
+players 2
+bf 0 Elsha of the Infinite; Swamp
+lib 0 Malakir Rebirth // Malakir Mire; Forest
+do
+refuse land lib:Malakir Rebirth
+cast lib:Malakir Rebirth > Elsha of the Infinite
+settle
+life 0 18
+=== Malakir Rebirth 6: Crucible of Worlds lets its land be played, its spell not cast
+players 2
+bf 0 Crucible of Worlds; Swamp; Grizzly Bears
+gy 0 Malakir Rebirth // Malakir Mire
+do
+refuse cast gy:Malakir Rebirth > Grizzly Bears
+land Malakir Mire
+count 0 Malakir Mire 1
+=== Blackbloom Rogue 6: Yawgmoth's Will lets either face be played
+players 2
+bf 0 Swamp*7
+gy 0 Blackbloom Rogue // Blackbloom Bog; Blackbloom Rogue // Blackbloom Bog
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+land Blackbloom Bog
+count 0 Blackbloom Bog 1
+cast gy:Blackbloom Rogue
+settle
+count 0 Blackbloom Rogue 1
+=== Malakir Rebirth 9: the exiled land does not come back, its front is an instant
+players 2
+bf 0 Plains*3
+hand 0 Malakir Rebirth // Malakir Mire; Flickerwisp
+do
+land Malakir Mire
+cast Flickerwisp
+settle
+target Malakir Mire
+settle
+until End
+settle
+count 0 Malakir Mire 0
+zone exile Malakir Rebirth
+=== Blackbloom Rogue 9: the exiled land comes back as the creature
+players 2
+bf 0 Plains*3
+hand 0 Blackbloom Rogue // Blackbloom Bog; Flickerwisp
+do
+land Blackbloom Bog
+cast Flickerwisp
+settle
+target Blackbloom Bog
+settle
+until End
+settle
+count 0 Blackbloom Bog 0
+count 0 Blackbloom Rogue 1
+=== Malakir Rebirth 10: the name of the spell does not stop the land
+players 2
+bf 0 Plains*3; Swamp; Grizzly Bears
+hand 0 Nevermore
+hand 1 Malakir Rebirth // Malakir Mire
+bf 1 Swamp; Grizzly Bears
+do
+cast Nevermore
+settle
+name Malakir Rebirth
+settle
+until 2.Main1
+refuse cast Malakir Rebirth > Grizzly Bears
+land Malakir Mire
+count 1 Malakir Mire 1
+=== Blackbloom Rogue 10: the name of the creature does not stop the land
+players 2
+bf 0 Plains; Island
+hand 0 Meddling Mage
+hand 1 Blackbloom Rogue // Blackbloom Bog
+bf 1 Swamp*3
+do
+cast Meddling Mage
+settle
+name Blackbloom Rogue
+settle
+until 2.Main1
+refuse cast Blackbloom Rogue
+land Blackbloom Bog
+count 1 Blackbloom Bog 1
+=== Glasspool Mimic 3: a copy of a creature with X has X 0
+players 2
+bf 0 Island*3; Hangarback Walker !p3
+hand 0 Glasspool Mimic // Glasspool Shore
+do
+cast Glasspool Mimic
+settle
+cards Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+zone gy 0 Glasspool Mimic

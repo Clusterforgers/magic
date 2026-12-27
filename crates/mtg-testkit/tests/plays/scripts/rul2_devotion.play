@@ -1,0 +1,103 @@
+=== Heliod, Sun-Crowned 8: symbols in rules text do not count
+players 2
+bf 0 Heliod, Sun-Crowned; Glorious Anthem; Soul Warden; Glint Hawk Idol
+do
+isnt Heliod, Sun-Crowned Creature
+=== Heliod, Sun-Crowned 20: an Aura on an opponent's creature counts for its controller
+players 2
+bf 0 Heliod, Sun-Crowned; Glorious Anthem; Pacifism !a1.0; Soul Warden
+bf 1 Grizzly Bears
+do
+is Heliod, Sun-Crowned Creature
+pt Heliod, Sun-Crowned 6/6
+=== Heliod, Sun-Crowned 20: an opponent's Aura on one's own does not
+players 2
+bf 0 Heliod, Sun-Crowned; Glorious Anthem; Soul Warden; Grizzly Bears
+bf 1 Pacifism !a0.3
+do
+isnt Heliod, Sun-Crowned Creature
+=== Purphoros, God of the Forge 5: counters stay on it without a creature
+players 2
+bf 0 Purphoros, God of the Forge !p2; Goblin Chainwhirler; Mountain*2
+hand 0 Kediss, Emberclaw Familiar
+do
+isnt Purphoros, God of the Forge Creature
+on Purphoros, God of the Forge +1/+1 2
+cast Kediss, Emberclaw Familiar
+settle
+pt Purphoros, God of the Forge 8/7
+life 1 18
+=== Purphoros, God of the Forge 6: in the graveyard and on the stack it is a creature
+players 2
+bf 0 Swamp; Mountain*4
+bf 1 Island*2
+gy 0 Purphoros, God of the Forge
+hand 0 Raise Dead
+hand 1 Counterspell
+do
+cast Raise Dead > gy:Purphoros, God of the Forge
+settle
+cast Purphoros, God of the Forge
+is stack:Purphoros, God of the Forge Creature
+settle
+isnt Purphoros, God of the Forge Creature
+=== Purphoros, God of the Forge 7: entering it enters untapped where creatures enter tapped, its own symbols not counted
+players 2
+bf 0 Mountain*4; Goblin Chainwhirler; Kediss, Emberclaw Familiar
+bf 1 Imposing Sovereign
+hand 0 Purphoros, God of the Forge
+do
+cast Purphoros, God of the Forge
+settle
+is Purphoros, God of the Forge Creature
+untapped Purphoros, God of the Forge
+=== Purphoros, God of the Forge 8: with its own symbols it enters as a creature for a trigger
+players 2
+bf 0 Mountain*4; Goblin Chainwhirler; Kediss, Emberclaw Familiar; Soul Warden
+hand 0 Purphoros, God of the Forge
+do
+cast Purphoros, God of the Forge
+settle
+is Purphoros, God of the Forge Creature
+life 0 21
+=== Purphoros, God of the Forge 8: as no creature it triggers nothing
+players 2
+bf 0 Mountain*4; Soul Warden
+hand 0 Purphoros, God of the Forge
+do
+cast Purphoros, God of the Forge
+settle
+life 0 20
+=== Purphoros, God of the Forge 10, 12: hybrid and Phyrexian symbols count, numbers do not
+players 2
+bf 0 Purphoros, God of the Forge; Boggart Ram-Gang; Chimil, the Inner Sun
+do
+isnt Purphoros, God of the Forge Creature
+=== Purphoros, God of the Forge 10: three hybrid symbols and two more make five
+players 2
+bf 0 Purphoros, God of the Forge; Boggart Ram-Gang; Kediss, Emberclaw Familiar
+do
+is Purphoros, God of the Forge Creature
+=== Gray Merchant of Asphodel 11: it counts itself as the ability resolves
+players 2
+bf 0 Swamp*5; Blood Artist
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 1 17
+life 0 23
+=== Gray Merchant of Asphodel 11: gone it does not count itself
+players 2
+bf 0 Swamp*5; Dauthi Voidwalker
+bf 1 Swamp*3; Plains
+hand 0 Gray Merchant of Asphodel
+hand 1 Swords to Plowshares
+do
+cast Gray Merchant of Asphodel
+resolve
+pass
+cast Swords to Plowshares > Gray Merchant of Asphodel
+settle
+life 1 18
+life 0 24

@@ -41,7 +41,7 @@ fn until_question(driver: &mut Driver) -> Result<(), ScriptError> {
 
 #[rstest]
 #[case::their_graveyard(1, 3, true)]
-#[case::my_graveyard(2, 1, true)]
+#[case::my_graveyard(3, 1, true)]
 #[case::one_card_each(1, 1, false)]
 fn r113_jotun_grunt_bottoms_two_cards_of_one_graveyard(
     #[values(2, 3, 4)] seats: usize,
@@ -99,6 +99,27 @@ fn r113_jotun_grunt_bottoms_two_cards_of_one_graveyard(
         driver.state().zone(Zone::Graveyard(pid(owner))).len(),
         if owner == 1 { theirs } else { mine } - 2
     );
+    Ok(())
+}
+
+/// Two cards of one graveyard and one of the other: there is one pair, so it is taken without a question.
+#[rstest]
+fn a_lone_pair_goes_to_the_bottom_unasked(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(true, false)] in_mine: bool,
+) -> Result<(), ScriptError> {
+    let (mine, theirs) = if in_mine { (2, 1) } else { (1, 2) };
+    let mut driver = grunt(seats, mine, theirs)?;
+    driver.idle_until(1 + u32::try_from(seats).unwrap(), Step::Upkeep)?;
+    until_question(&mut driver)?;
+    driver.answer(Answer::YesNo(YesNoChoice(true)))?;
+    assert!(!matches!(
+        driver.decision()?.kind,
+        DecisionKind::ChooseCards(_)
+    ));
+    let left = |seat| driver.state().zone(Zone::Graveyard(pid(seat))).len();
+    assert_eq!((left(0), left(1)), if in_mine { (0, 1) } else { (1, 0) });
+    assert!(driver.id_of("Jötun Grunt").is_ok(), "it stays");
     Ok(())
 }
 

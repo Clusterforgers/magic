@@ -1,0 +1,172 @@
+=== Outland Liberator 1: as it becomes night in a main phase it transforms at once
+players 2
+bf 0 Outland Liberator // Frenzied Trapbreaker; The Celestus; Wastes*3
+do
+count 0 Outland Liberator 1
+act The Celestus
+settle
+n
+settle
+count 0 Frenzied Trapbreaker 1
+
+=== Outland Liberator 2, 3: night after a turn without a spell, day after a turn with two
+players 2
+bf 0 Outland Liberator // Frenzied Trapbreaker
+hand 1 Memnite; Ornithopter
+do
+until 2.Upkeep
+count 0 Frenzied Trapbreaker 1
+until 2.Main1
+cast Memnite
+settle
+cast Ornithopter
+settle
+until 3.Upkeep
+count 0 Outland Liberator 1
+
+=== Outland Liberator 2: one spell each turn leaves it night
+players 2
+bf 0 Outland Liberator // Frenzied Trapbreaker
+hand 1 Memnite
+do
+until 2.Main1
+cast Memnite
+settle
+until 3.Upkeep
+count 0 Frenzied Trapbreaker 1
+
+=== Outland Liberator 8: a daybound and a nightbound permanent at once make it day
+players 2
+bf 0 Outland Liberator // Frenzied Trapbreaker !t; Tovolar's Huntmaster // Tovolar's Packleader
+do
+pass
+count 0 Outland Liberator 1
+count 0 Tovolar's Huntmaster 1
+
+=== Outland Liberator 9: cast at night it is the day side on the stack and enters with the night side
+players 2
+bf 0 Tovolar's Huntmaster // Tovolar's Packleader; Forest*2; Cult of the Waxing Moon
+hand 0 Outland Liberator // Frenzied Trapbreaker
+hand 1 Memnite
+do
+until 2.Main1
+cast Memnite
+settle
+until 3.Main1
+count 0 Tovolar's Packleader 1
+cast Outland Liberator
+mv stack:Outland Liberator 2
+settle
+count 0 Frenzied Trapbreaker 1
+count 0 Wolf 1
+
+=== Heartwood Crafter 4: unprepared the copy is gone
+players 2
+bf 0 Forest*8
+hand 0 Heartwood Crafter // Soul Tether; Biblioplex Tomekeeper
+do
+cast Heartwood Crafter
+settle
+cast Biblioplex Tomekeeper
+settle
+mode 1
+target Heartwood Crafter
+settle
+refuse cast Soul Tether
+
+=== Bloodline Recollector 3: a copy of a prepared creature is not prepared
+players 2
+bf 0 Bloodline Recollector // Ancestral Craving; Swamp*3; Island*4; Mountain*3
+bf 1 Memnite*3
+hand 0 Clone; Electrickery
+lib 0 Forest*9
+do
+cast Electrickery
+opt Overload
+settle
+until End
+settle
+until 3.Main1
+cast Clone
+resolve
+cards Bloodline Recollector
+settle
+count 0 Bloodline Recollector 2
+cast Ancestral Craving > p0
+settle
+life 0 17
+refuse cast Ancestral Craving
+
+=== Bloodline Recollector 7: in the graveyard it is a creature card, no instant with mana value 1
+players 2
+bf 0 Island*2
+gy 0 Bloodline Recollector // Ancestral Craving
+hand 0 Snapcaster Mage
+do
+isnt gy:Bloodline Recollector Instant
+mv gy:Bloodline Recollector 2
+cast Snapcaster Mage
+settle
+stack 0
+size gy 0 1
+
+=== First Day of Class 1: to learn is no duty
+players 2
+bf 0 Mountain*2; Plains*2
+hand 0 First Day of Class; Raise the Alarm; Forest
+lib 0 Island*5
+do
+cast First Day of Class
+settle
+cards -
+settle
+size hand 0 2
+size gy 0 1
+cast Raise the Alarm
+settle
+pt Soldier~1 2/2
+pt Soldier~2 2/2
+
+=== Befriending the Moths 9: returned transformed it enters as the other face and does not transform
+players 2
+at 2 1 Main1
+bf 0 Befriending the Moths // Imperial Moth !klore=2; Cult of the Waxing Moon
+lib 0 Forest*5
+do
+until 3.Main1
+settle
+count 0 Imperial Moth 1
+count 0 Wolf 0
+
+=== Outland Liberator 9: one that turns on the battlefield does transform
+players 2
+bf 0 Outland Liberator // Frenzied Trapbreaker; Cult of the Waxing Moon
+do
+until 2.Upkeep
+settle
+count 0 Frenzied Trapbreaker 1
+count 0 Wolf 1
+
+=== Bloodline Recollector 4: prepared it becomes a copy of another creature and its spell can still be cast
+players 2
+bf 0 Bloodline Recollector // Ancestral Craving; Swamp*3; Island*2; Forest; Mountain*2
+bf 1 Memnite*3; Grizzly Bears
+hand 0 Cytoshape; Electrickery
+lib 0 Forest*9
+do
+cast Electrickery
+opt Overload
+settle
+until End
+settle
+cast Cytoshape
+target Bloodline Recollector
+resolve
+cards Grizzly Bears
+settle
+count 0 Bloodline Recollector 0
+count 0 Grizzly Bears 1
+until 3.Main1
+cast Ancestral Craving > p0
+settle
+life 0 17

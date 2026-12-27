@@ -7,11 +7,13 @@
 //! different mana is a source of its own. An ability that does not tap its source is no tap for mana and stays as it is.
 
 use mtg_cards::modify::ManaChange;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 
+use crate::characteristics::controller_of_object;
 use crate::mana::ManaOption;
 use crate::mana_tally::Traced;
+use crate::object::GameObject;
 use crate::resolve::Scope;
 use crate::rules::ManaRule;
 use crate::state::GameState;
@@ -65,15 +67,14 @@ pub(crate) fn fold_traced(
     found
 }
 
-/// The options one option becomes, one for each order of the replacements that makes different mana.
-fn orders(state: &GameState, player: PlayerId, rules: &[ManaRule], traced: Traced) -> Vec<Traced> {
-    if traced.option.tapless {
-        return vec![traced];
-    }
-    let Some(tapped) = state.object(traced.option.source.object) else {
-        return vec![traced];
-    };
-    let applying: Vec<&ManaRule> = rules
+/// The replacements that apply as `player` taps the permanent `tapped` for mana, in the order of the rules.
+fn applying<'a>(
+    state: &GameState,
+    player: PlayerId,
+    rules: &'a [ManaRule],
+    tapped: &GameObject,
+) -> Vec<&'a ManaRule> {
+    rules
         .iter()
         .filter(|rule| rule.who.contains(&player))
         .filter(|rule| {
@@ -83,7 +84,66 @@ fn orders(state: &GameState, player: PlayerId, rules: &[ManaRule], traced: Trace
                     .unwrap_or(false)
             })
         })
+        .collect()
+}
+
+/// The types of mana a tap of the permanent `id` for `types` could add once the replacements in force have changed
+/// them, in any order its controller could choose (CR 106.7). How much one ability adds is not known here, so a
+/// replacement of several mana alone changes nothing.
+pub(crate) fn types_after(state: &GameState, id: ObjectId, types: Vec<ManaType>) -> Vec<ManaType> {
+    let rules = &state.rules().mana;
+    if rules.is_empty() || types.is_empty() {
+        return types;
+    }
+    let Some(tapped) = state.object(id) else {
+        return types;
+    };
+    let player = controller_of_object(state, tapped);
+    let changes: Vec<ManaChange> = applying(state, player, rules, tapped)
+        .iter()
+        .map(|rule| rule.change)
         .collect();
+    let ordered = changes.len().min(MOST_ORDERED);
+    let mut found = Vec::new();
+    for changes in r5511_chosen(&changes) {
+        for order in permutations(ordered) {
+            for kind in &types {
+                let made = order
+                    .iter()
+                    .copied()
+                    .chain(ordered..changes.len())
+                    .fold(*kind, |kind, at| type_after(kind, changes[at]));
+                if !found.contains(&made) {
+                    found.push(made);
+                }
+            }
+        }
+    }
+    found
+}
+
+/// The type mana of `kind` has after one replacement.
+fn type_after(kind: ManaType, how: ManaChange) -> ManaType {
+    match how {
+        ManaChange::OnlyType(to) | ManaChange::One(to) => to,
+        ManaChange::Convert { from, to } if from == kind => to,
+        ManaChange::Convert { .. }
+        | ManaChange::SeveralToOne(_)
+        | ManaChange::Times(_)
+        | ManaChange::OnlyChosenColor
+        | ManaChange::OneChosenColor => kind,
+    }
+}
+
+/// The options one option becomes, one for each order of the replacements that makes different mana.
+fn orders(state: &GameState, player: PlayerId, rules: &[ManaRule], traced: Traced) -> Vec<Traced> {
+    if traced.option.tapless {
+        return vec![traced];
+    }
+    let Some(tapped) = state.object(traced.option.source.object) else {
+        return vec![traced];
+    };
+    let applying = applying(state, player, rules, tapped);
     let changes: Vec<ManaChange> = applying.iter().map(|rule| rule.change).collect();
     let ordered = changes.len().min(MOST_ORDERED);
     let mut found: Vec<Traced> = Vec::new();

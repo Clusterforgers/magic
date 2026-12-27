@@ -161,6 +161,16 @@ const fn moved_action(cause: ZoneCause) -> Option<Action> {
     })
 }
 
+/// Whether `object` was on the battlefield before the batch and is the same object after it.
+fn stayed(pre: &GameState, post: &GameState, object: ObjectId) -> bool {
+    pre.object(object).is_some_and(|before| {
+        before.zone() == Zone::Battlefield
+            && post
+                .object(object)
+                .is_some_and(|after| after.reference() == before.reference())
+    })
+}
+
 /// The actions `event` is, given what the batch already found about it (`fresh`). `pre` and `post` are the states before
 /// and after the batch.
 #[allow(clippy::too_many_lines)] // one arm for each event
@@ -254,9 +264,18 @@ pub(super) fn did_happened(
                 }
             }
         }
-        Event::LandPlayed { player, object, .. } => {
+        Event::LandPlayed {
+            player,
+            object,
+            face,
+        } => {
             found.push(did(Action::PlayedLand, Some(*player), Some(*object)));
-            found.extend(used_permission(pre, *player, *object, PlayedAs::Land));
+            found.extend(used_permission(
+                pre,
+                *player,
+                *object,
+                PlayedAs::Land(*face),
+            ));
         }
         Event::SpellCast {
             player,
@@ -266,9 +285,12 @@ pub(super) fn did_happened(
             pre,
             *player,
             *object,
-            PlayedAs::Spell(choices.way),
+            PlayedAs::cast(choices),
         )),
-        Event::Transformed { object, .. } => found.push(of(Action::Transformed, *object)),
+        // What enters with its back face up (night, "return it transformed") does not transform (CR 701.27a).
+        Event::Transformed { object, .. } if stayed(pre, post, *object) => {
+            found.push(of(Action::Transformed, *object));
+        }
         Event::Flipped { object } => found.push(of(Action::Flipped, *object)),
         Event::Unattached { object } => found.push(of(Action::Unattached, *object)),
         Event::Paired { object, .. } => found.push(of(Action::Paired, *object)),

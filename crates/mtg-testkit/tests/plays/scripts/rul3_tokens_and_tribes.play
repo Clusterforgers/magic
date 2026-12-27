@@ -1,0 +1,399 @@
+=== Forgotten Ancient 1: the counters are moved as the ability resolves, without a target
+players 2
+at 6 1 Main1
+bf 0 Forgotten Ancient !p2; Slippery Bogle; Grizzly Bears
+do
+until 7.Upkeep
+settle
+y
+cards Slippery Bogle
+n
+settle
+pt Slippery Bogle 2/2
+pt Forgotten Ancient 1/4
+=== Forgotten Ancient 2: the counter comes before the spell, and may be left out
+players 2
+bf 0 Forgotten Ancient; Forest*2; Mountain
+hand 0 Grizzly Bears; Lightning Bolt
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+resolve
+y
+pt Forgotten Ancient 1/4
+stack 1
+settle
+cast Lightning Bolt > p1
+resolve
+n
+settle
+pt Forgotten Ancient 1/4
+=== Vanquisher's Banner 1: one existing creature type
+players 2
+bf 0 Plains*5
+hand 0 Vanquisher's Banner
+do
+cast Vanquisher's Banner
+settle
+refuse opt Artifact
+refuse opt Vehicle
+refuse opt Jace
+refuse opt Fungus Sliver
+opt Sliver
+settle
+count 0 Vanquisher's Banner 1
+=== Vanquisher's Banner 2: damage kills once the banner leaves
+players 2
+bf 0 Forest*3; Mountain; Mountain*5; Grizzly Bears
+hand 0 Vanquisher's Banner; Naturalize
+bf 1 Mountain
+hand 1 Shock
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast Vanquisher's Banner
+settle
+opt Bear
+settle
+pt Grizzly Bears 3/3
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Naturalize > Vanquisher's Banner
+settle
+count 0 Grizzly Bears 0
+=== Vanquisher's Banner 5: the card is drawn before the spell and though it is countered
+players 2
+bf 0 Forest*7
+hand 0 Vanquisher's Banner; Grizzly Bears
+bf 1 Island*2
+hand 1 Counterspell
+do
+cast Vanquisher's Banner
+settle
+opt Bear
+settle
+cast Grizzly Bears
+size hand 0 0
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+size hand 0 1
+zone gy 0 Grizzly Bears
+=== Vanquisher's Banner 6: the bonus is there at once
+players 2
+bf 0 Forest*5; Grizzly Bears
+hand 0 Vanquisher's Banner
+do
+cast Vanquisher's Banner
+settle
+opt Bear
+stack 0
+pt Grizzly Bears 3/3
+=== Demolition Field 1: an indestructible land's controller searches all the same
+players 2
+bf 0 Demolition Field; Forest*2
+lib 0 Forest*3
+bf 1 Darksteel Citadel
+lib 1 Island*3
+do
+act Demolition Field > Darksteel Citadel
+settle
+y
+cards Island
+settle
+y
+cards Forest
+settle
+count 1 Darksteel Citadel 1
+count 1 Island 1
+count 0 Forest 3
+=== Demolition Field 2: with an illegal target nobody searches
+players 2
+bf 0 Demolition Field; Forest*2
+lib 0 Forest*3
+bf 1 Strip Mine; Wasteland
+lib 1 Island*3
+do
+act Demolition Field > Wasteland
+pass
+act Strip Mine > Wasteland
+settle
+count 0 Forest 2
+size lib 0 3
+=== Demolition Field 2: the target is sacrificed in response
+players 2
+bf 0 Demolition Field; Forest*2
+lib 0 Forest*3
+bf 1 Evolving Wilds
+lib 1 Island*3
+do
+act Demolition Field > Evolving Wilds
+pass
+act Evolving Wilds
+resolve
+cards Island
+settle
+count 0 Forest 2
+count 1 Island 1
+size lib 0 3
+=== Etherium Sculptor 1: the mana value stays, the kicked total goes down
+players 2
+bf 0 Etherium Sculptor; Forest*9
+hand 0 Gilded Lotus
+do
+cast Gilded Lotus
+mv stack:Gilded Lotus 5
+taps 0 4
+=== Etherium Sculptor 2: colored mana stays
+players 2
+bf 0 Etherium Sculptor; Etherium Sculptor; Etherium Sculptor; Island*3
+hand 0 Etherium Sculptor
+do
+cast Etherium Sculptor
+taps 0 1
+=== Foundry Inspector & Goblin Electromancer 2: colored mana stays for a sorcery
+players 2
+bf 0 Goblin Electromancer; Goblin Electromancer; Island*3
+hand 0 Divination; Opt
+do
+cast Opt
+taps 0 1
+settle
+scry -
+settle
+cast Divination
+taps 0 2
+=== Toski, Bearer of Secrets 1: the counterspell is legal and its other effect happens
+players 2
+bf 0 Forest*4
+hand 0 Toski, Bearer of Secrets
+bf 1 Island*4
+hand 1 Dismiss
+do
+cast Toski, Bearer of Secrets
+pass
+cast Dismiss > stack:Toski, Bearer of Secrets
+settle
+count 0 Toski, Bearer of Secrets 1
+size hand 1 1
+=== Toski, Bearer of Secrets 2: able, it must attack
+players 2
+bf 0 Toski, Bearer of Secrets
+do
+until Att
+refuse attack -
+attack Toski, Bearer of Secrets>1
+=== Toski, Bearer of Secrets 2: a cost to attack need not be paid
+players 2
+bf 0 Toski, Bearer of Secrets; Forest*2
+bf 1 Propaganda
+do
+until Att
+attack -
+settle
+=== Toski, Bearer of Secrets 2: come under control this turn it stays
+players 2
+bf 0 Toski, Bearer of Secrets !s; Grizzly Bears
+do
+until Att
+attack -
+settle
+=== Selvala, Heart of the Wilds 1: a mana ability, none with no power
+players 2
+bf 0 Selvala, Heart of the Wilds; Forest; Craw Wurm
+do
+mana Selvala, Heart of the Wilds
+stack 0
+pool 0 WWWWWW
+=== Selvala, Heart of the Wilds 2: the powers are compared as it resolves
+players 2
+bf 0 Selvala, Heart of the Wilds; Mountain*4; Forest
+hand 0 Hill Giant
+bf 1 Grizzly Bears; Forest
+hand 1 Giant Growth
+do
+cast Hill Giant
+resolve
+stack 1
+pass
+cast Giant Growth > Grizzly Bears
+settle
+size hand 0 0
+=== Selvala, Heart of the Wilds 3: a creature that left is judged by its last power
+players 2
+bf 0 Selvala, Heart of the Wilds; Mountain*4; Forest
+hand 0 Hill Giant
+bf 1 Grizzly Bears; Mountain
+hand 1 Lightning Bolt
+do
+cast Hill Giant
+resolve
+stack 1
+pass
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+size hand 0 1
+=== Dauthi Voidwalker 1: shadow and flying, both must be met
+players 2
+bf 0 Dauthi Voidwalker; Leap; Leap; Grizzly Bears; Island
+hand 0 Leap
+bf 1 Dauthi Marauder; Wind Drake
+do
+cast Leap > Dauthi Voidwalker
+settle
+until Att
+attack Dauthi Voidwalker>1
+until Blk
+refuse block Dauthi Marauder>Dauthi Voidwalker
+refuse block Wind Drake>Dauthi Voidwalker
+=== Dauthi Voidwalker 2: madness works from exile
+players 2
+bf 0 Dauthi Voidwalker; Swamp*3
+hand 0 Mind Rot
+bf 1 Mountain
+hand 1 Fiery Temper; Forest
+do
+cast Mind Rot > p1
+pass
+pass
+replace 0
+pass
+pass
+ask yes-no 1
+y
+target p0
+settle
+life 0 17
+=== Dauthi Voidwalker 4: tokens still die
+players 2
+bf 0 Dauthi Voidwalker; Swamp*2
+hand 0 Disfigure; Disfigure
+bf 1 Zulaport Cutthroat; Mountain*2
+hand 1 Dragon Fodder
+at 6 1 Main1
+do
+cast Dragon Fodder
+settle
+pass
+cast Disfigure > Goblin
+settle
+life 1 21
+life 0 19
+=== Dauthi Voidwalker 5: X is 0
+players 2
+bf 0 Dauthi Voidwalker; Mountain*3; Swamp*3
+bf 1 Mountain; Grizzly Bears
+hand 0 Mind Rot
+hand 1 Blaze
+do
+cast Mind Rot > p1
+settle
+act Dauthi Voidwalker
+settle
+cast exile:Blaze
+target p1
+settle
+life 1 20
+taps 0 3
+=== Dauthi Voidwalker 6: a sorcery waits for the main phase
+players 2
+at 6 1 Main1
+bf 0 Dauthi Voidwalker
+bf 1 Mountain*2; Swamp*2
+hand 1 Divination; Sign in Blood
+do
+cast Sign in Blood > p1
+settle
+pass
+act Dauthi Voidwalker
+settle
+cannot exile:Sign in Blood
+=== Dauthi Voidwalker 7: no alternative cost, kicker may be paid
+players 2
+bf 0 Dauthi Voidwalker; Mountain*4; Swamp*3; Island*3
+hand 0 Mind Rot
+bf 1 Island
+hand 1 Burst Lightning; Forest
+do
+cast Mind Rot > p1
+settle
+act Dauthi Voidwalker
+settle
+cards Burst Lightning
+settle
+cast exile:Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+=== Kutzil, Malamet Exemplar 1: the size an effect sets is the base
+players 2
+bf 0 Kutzil, Malamet Exemplar; Mutavault; Forest
+do
+act Mutavault#0
+settle
+until Att
+attack Mutavault>1
+until Main2
+size hand 0 0
+=== Kutzil, Malamet Exemplar 1: with a counter it draws
+players 2
+bf 0 Kutzil, Malamet Exemplar; Grizzly Bears !p1
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+size hand 0 1
+=== Kutzil, Malamet Exemplar 1: an animated land has its set size as its base
+players 2
+bf 0 Kutzil, Malamet Exemplar; Mutavault; Forest; Glorious Anthem
+do
+act Mutavault#0
+settle
+until Att
+attack Mutavault>1
+until Main2
+size hand 0 1
+=== Lotho, Corrupt Shirriff 1: itself counts as the first spell
+players 2
+bf 0 Swamp*2; Plains*2
+hand 0 Lotho, Corrupt Shirriff; Healing Salve; Healing Salve
+do
+mana Plains
+mana Swamp
+cast Lotho, Corrupt Shirriff
+settle
+life 0 20
+cast Healing Salve
+mode 1
+target p1
+settle
+count 0 Treasure 1
+life 0 19
+=== Walking Ballista 1: X is paid twice
+players 2
+bf 0 Forest*7
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 3
+taps 0 6
+settle
+pt Walking Ballista 3/3
+=== Walking Ballista 2: damaged by 1, three counters are two shots
+players 2
+bf 0 Walking Ballista !p3 !d1
+do
+act Walking Ballista#2 > p1
+act Walking Ballista#2 > p1
+settle
+count 0 Walking Ballista 0
+life 1 18

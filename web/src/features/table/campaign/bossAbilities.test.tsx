@@ -94,6 +94,6 @@ describe('the log names a boss ability', () => {
         },
       }) as unknown as Parameters<typeof describeEvent>[0]
     expect(describeEvent(triggered(7), names)?.text).toBe('Skrix, the Rat Queen: Brood III triggers')
-    expect(describeEvent(triggered(8), names)?.text).toBe('An ability of Llanowar Elves triggers')
+    expect(describeEvent(triggered(8), names)?.text).toBe("Llanowar Elves' ability triggers")
   })
 })

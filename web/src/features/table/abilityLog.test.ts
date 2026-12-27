@@ -1,4 +1,4 @@
-// Goal: the log names an ability that resolves after the card it comes from ("An ability of Gravedigger begins to resolve"), from the events that put it on the stack or from the view's own record, whatever the outcome of the resolution, and never confuses it with the card itself or an unknown object.
+// Goal: the log names an ability that resolves after the card it comes from ("Gravedigger's ability resolves"), from the events that put it on the stack or from the view's own record, whatever the outcome of the resolution, and never confuses it with the card itself or an unknown object.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Event, EventView } from '@/protocol/generated'
@@ -35,52 +35,38 @@ describe('an ability that resolves, known from the events that put it on the sta
     [
       'resolved',
       [put, began(ABILITY), ended(ABILITY, 'Resolved')],
-      [
-        'An ability of Gravedigger goes on the stack',
-        'An ability of Gravedigger begins to resolve',
-        'An ability of Gravedigger finishes resolving',
-      ],
+      ["Gravedigger's ability goes on the stack", "Gravedigger's ability resolves"],
     ],
     [
       'fizzled',
       [put, began(ABILITY), ended(ABILITY, 'Fizzled')],
-      [
-        'An ability of Gravedigger goes on the stack',
-        'An ability of Gravedigger begins to resolve',
-        'An ability of Gravedigger does nothing: its targets are gone',
-      ],
+      ["Gravedigger's ability goes on the stack", "Gravedigger's ability does nothing: its targets are gone"],
     ],
     [
       'lapsed',
       [put, began(ABILITY), ended(ABILITY, 'Lapsed')],
       [
-        'An ability of Gravedigger goes on the stack',
-        'An ability of Gravedigger begins to resolve',
-        'An ability of Gravedigger does nothing: its condition is no longer true',
+        "Gravedigger's ability goes on the stack",
+        "Gravedigger's ability does nothing: its condition is no longer true",
       ],
     ],
     [
       'countered by a spell',
       [put, began(4), ended(ABILITY, 'Countered'), ended(4, 'Resolved')],
-      [
-        'An ability of Gravedigger goes on the stack',
-        'Lightning Bolt begins to resolve',
-        'Lightning Bolt counters an ability of Gravedigger',
-      ],
+      ["Gravedigger's ability goes on the stack", "Lightning Bolt counters Gravedigger's ability"],
     ],
     [
       'countered with nothing resolving',
       [put, ended(ABILITY, 'Countered')],
-      ['An ability of Gravedigger goes on the stack', 'An ability of Gravedigger is countered'],
+      ["Gravedigger's ability goes on the stack", "Gravedigger's ability is countered"],
     ],
     [
       'a copy of the ability',
       [put, copied, began(91), ended(91, 'Resolved')],
       [
-        'An ability of Gravedigger goes on the stack',
+        "Gravedigger's ability goes on the stack",
         'Bo copies the ability of Gravedigger',
-        'An ability of Gravedigger begins to resolve',
-        'An ability of Gravedigger finishes resolving',
+        "Gravedigger's ability resolves",
       ],
     ],
   ])('says it when %s', (_what, events, expected) => {
@@ -91,23 +77,17 @@ describe('an ability that resolves, known from the events that put it on the sta
     const bounce: Event = { ZoneChanged: { object: 3, from: 'Battlefield', to: { Hand: 1 }, cause: 'Moved' } }
     const exile: Event = { ZoneChanged: { object: 3, from: 'Battlefield', to: 'Exile', cause: 'Exiled' } }
     expect(fold([put, began(ABILITY), bounce, exile, ended(ABILITY, 'Resolved')]).slice(2, 4)).toEqual([
-      "An ability of Gravedigger returns Hill Giant to Bo's hand",
-      'Hill Giant is exiled by an ability of Gravedigger',
+      "Gravedigger's ability returns Hill Giant to Bo's hand",
+      "Hill Giant is exiled by Gravedigger's ability",
     ])
   })
 
   it('keeps the card name for a spell, which no ability put on the stack', () => {
-    expect(fold([put, began(4), ended(4, 'Resolved')]).slice(1)).toEqual([
-      'Lightning Bolt begins to resolve',
-      'Lightning Bolt finishes resolving',
-    ])
+    expect(fold([put, began(4), ended(4, 'Resolved')]).slice(1)).toEqual(['Lightning Bolt resolves'])
   })
 
   it('keeps "a card" for an object nothing says is an ability', () => {
-    expect(fold([began(55), ended(55, 'Resolved')])).toEqual([
-      'a card begins to resolve',
-      'a card finishes resolving',
-    ])
+    expect(fold([began(55), ended(55, 'Resolved')])).toEqual(['A card resolves'])
   })
 })
 
@@ -116,14 +96,13 @@ describe('an ability the view still holds', () => {
 
   it('is named after its source though no event put it on the stack in this window', () => {
     expect(fold([began(ABILITY), ended(ABILITY, 'Resolved')], given)).toEqual([
-      'An ability of Gravedigger begins to resolve',
-      'An ability of Gravedigger finishes resolving',
+      "Gravedigger's ability resolves",
     ])
   })
 
   it('is read in a line without the folded log, from the names alone', () => {
     const line = describeEvent(pub(began(ABILITY)), given)
-    expect(line).toEqual({ text: 'An ability of Gravedigger begins to resolve', minor: true })
+    expect(line).toEqual({ text: "Gravedigger's ability resolves", minor: true })
   })
 })
 

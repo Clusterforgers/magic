@@ -1,0 +1,216 @@
+=== Flare of Duplication 1: the copy is not cast
+players 2
+bf 0 Young Pyromancer; Mountain*4
+hand 0 Shock; Flare of Duplication
+do
+cast Shock > p1
+cast Flare of Duplication
+opt 0
+target stack:Shock
+settle
+n
+settle
+count 0 Elemental 2
+life 1 16
+=== Flare of Duplication 3: the copy keeps the mode
+players 2
+bf 0 Island; Mountain*4
+lib 0 Forest*9
+hand 0 Izzet Charm; Flare of Duplication; Plains; Plains; Plains; Plains
+do
+cast Izzet Charm
+mode 2
+cast Flare of Duplication > stack:Izzet Charm
+settle
+cards Plains; Plains
+settle
+cards Plains; Plains
+settle
+size hand 0 4
+=== Flare of Duplication 4: the copy keeps X
+players 2
+bf 0 Mountain*7; Goblin Raider
+hand 0 Blaze; Flare of Duplication
+do
+cast Blaze
+num 3
+target p1
+cast Flare of Duplication
+opt 1
+target stack:Blaze
+settle
+n
+settle
+life 1 14
+count 0 Goblin Raider 0
+=== Flare of Duplication 5: the copy keeps the division
+players 2
+bf 0 Mountain*6; Island
+bf 1 Grizzly Bears; Serra Angel
+hand 0 Arc Lightning; Reverberate
+do
+cast Arc Lightning
+target p1; Serra Angel
+divide p1=1; Serra Angel=2
+cast Reverberate > stack:Arc Lightning
+settle
+y
+target p1; Grizzly Bears
+settle
+life 1 18
+count 1 Grizzly Bears 0
+damaged Serra Angel 2
+=== Flare of Duplication 6: the copy of a kicked spell is kicked
+players 2
+bf 0 Mountain*8
+hand 0 Burst Lightning; Flare of Duplication
+do
+cast Burst Lightning
+costs 0
+target p1
+cast Flare of Duplication > stack:Burst Lightning
+settle
+n
+settle
+life 1 12
+taps 0 8
+=== Return the Favor 4: a copy with new targets has as many
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears; Serra Angel
+hand 0 Arc Lightning; Return the Favor
+do
+cast Arc Lightning
+target p1; Serra Angel
+divide p1=1; Serra Angel=2
+cast Return the Favor
+mode 0
+target stack:Arc Lightning
+settle
+y
+refuse target Grizzly Bears
+target p1; Grizzly Bears
+settle
+life 1 18
+count 1 Grizzly Bears 0
+=== Return the Favor 6: cast free its modes are paid
+players 2
+bf 0 Omniscience; Mountain*2
+hand 0 Shock; Return the Favor
+do
+cast Shock
+opt 1
+target p1
+cast Return the Favor
+mode 0
+target stack:Shock
+taps 0 1
+settle
+n
+settle
+life 1 16
+=== Return the Favor 8: the new target is chosen as it resolves and is another one
+players 2
+bf 0 Mountain*4; Grizzly Bears
+bf 1 Mountain; Serra Angel
+hand 0 Return the Favor
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Return the Favor
+mode 1
+target stack:Lightning Bolt
+settle
+refuse target Grizzly Bears
+target Serra Angel
+settle
+damaged Serra Angel 3
+count 0 Grizzly Bears 1
+=== Return the Favor 8: with no other legal target nothing changes
+players 2
+bf 0 Mountain*4
+bf 1 Swamp; Serra Angel
+gy 1 Grizzly Bears
+hand 0 Return the Favor
+hand 1 Raise Dead
+at 2 1 Main1
+do
+cast Raise Dead > gy:Grizzly Bears
+pass
+cast Return the Favor
+mode 1
+target stack:Raise Dead
+settle
+zone hand 1 Grizzly Bears
+=== Return the Favor 14: the copy may keep its target
+players 2
+bf 0 Mountain*4
+bf 1 Serra Angel
+hand 0 Lightning Bolt; Return the Favor
+do
+cast Lightning Bolt > Serra Angel
+cast Return the Favor
+mode 0
+target stack:Lightning Bolt
+settle
+n
+settle
+count 1 Serra Angel 0
+=== Return the Favor 20: the copy of a spree spell has its modes
+players 2
+bf 0 Mountain*5; Changeling Outcast; Llanowar Elves
+hand 0 Caught in the Crossfire; Reverberate
+do
+cast Caught in the Crossfire
+mode 0
+cast Reverberate > stack:Caught in the Crossfire
+resolve
+resolve
+count 0 Changeling Outcast 0
+settle
+count 0 Llanowar Elves 1
+=== Kitsa, Otterball Elite 1: the copy is not cast and gives no prowess
+players 2
+bf 0 Kitsa, Otterball Elite !p2; Mountain; Island*2
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+pt Kitsa, Otterball Elite 4/6
+act Kitsa, Otterball Elite#3 > stack:Shock
+resolve
+n
+settle
+pt Kitsa, Otterball Elite 4/6
+life 1 16
+=== Summon: G.F. Cerberus 6: the copy keeps or changes its targets
+players 2
+bf 0 Summon: G.F. Cerberus !klore=1; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 0 Forest*5
+do
+settle
+cast Shock > p1
+resolve
+y
+target Grizzly Bears
+settle
+life 1 18
+count 1 Grizzly Bears 0
+=== Reiterate 5: the copy has the same X
+players 2
+bf 0 Mountain*8
+hand 0 Blaze; Reiterate
+do
+cast Blaze
+num 4
+target p1
+cast Reiterate
+target stack:Blaze
+resolve
+n
+settle
+life 1 12

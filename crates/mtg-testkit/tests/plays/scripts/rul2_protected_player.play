@@ -1,0 +1,65 @@
+=== Teferi's Protection 5: damage that cannot be prevented changes no life total and still feeds lifelink
+players 2
+life 1 10
+bf 0 Plains*3; Grizzly Bears
+bf 1 Questing Beast; Shadowspear !a1.0
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+size exile 1
+until 2.Att
+attack Questing Beast>0
+until 2.Main2
+life 0 20
+life 1 15
+=== Teferi's Protection 5: infect gives its counters
+players 2
+bf 0 Plains*3
+bf 1 Questing Beast; Blighted Agent
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+until 2.Att
+attack Blighted Agent>0
+until 2.Main2
+life 0 20
+counters 0 poison 1
+=== Teferi's Protection 15: damage is prevented, the player is no target, an Aura falls off
+players 2
+bf 0 Plains*3
+bf 1 Blighted Agent; Mountain; Curse of Echoes
+hand 0 Teferi's Protection
+hand 1 Shock
+do
+cast Teferi's Protection
+settle
+until 2.Main1
+cast Shock
+refuse target p0
+target p1
+settle
+until 2.Att
+attack Blighted Agent>0
+until 2.Main2
+counters 0 poison 0
+=== Teferi's Protection 15: a Curse on the player goes
+players 2
+bf 0 Plains*3
+bf 1 Island*5
+hand 0 Teferi's Protection
+hand 1 Curse of Echoes
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Curse of Echoes > p0
+settle
+count 1 Curse of Echoes 1
+pass
+cast Teferi's Protection
+settle
+n
+settle
+zone gy 1 Curse of Echoes

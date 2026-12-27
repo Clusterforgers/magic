@@ -384,9 +384,8 @@ impl Action {
         }
     }
 
-    /// Whether the abilities and objects it concerns are those of the state before it (CR 603.10a): what left the    /// battlefield, or the player who lost the game, is judged as it was before.
-    #[must_use]
-    pub const fn looks_back(self) -> bool {
+    /// Whether the action is the activation of an ability.
+    pub const fn is_activation(self) -> bool {
         matches!(
             self,
             Action::Activated
@@ -400,16 +399,26 @@ impl Action {
                 | Action::ActivatedEternalizeOrEmbalm
                 | Action::R6104ActivatedSacrificing
                 | Action::ActivatedAny
-                | Action::Destroyed
-                | Action::Countered
-                | Action::Exiled
-                | Action::Sacrificed
-                | Action::Exploited
-                | Action::ExploitedNontoken
-                | Action::ExploitedNonHuman
-                | Action::LostGame
-                | Action::R112LostControl
         )
+    }
+
+    /// Whether the abilities and objects it concerns are those of the state before it (CR 603.10a): what left the
+    /// battlefield, or the player who lost the game, is judged as it was before.
+    #[must_use]
+    pub const fn looks_back(self) -> bool {
+        self.is_activation()
+            || matches!(
+                self,
+                Action::Destroyed
+                    | Action::Countered
+                    | Action::Exiled
+                    | Action::Sacrificed
+                    | Action::Exploited
+                    | Action::ExploitedNontoken
+                    | Action::ExploitedNonHuman
+                    | Action::LostGame
+                    | Action::R112LostControl
+            )
     }
 }
 

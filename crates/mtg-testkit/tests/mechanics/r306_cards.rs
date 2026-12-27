@@ -372,7 +372,8 @@ fn an_x_is_held_to_the_cap_of_its_payment(
 }
 
 #[rstest]
-#[case::five_types_cost_nothing(vec![plains(), island(), swamp(), mountain(), forest()], false, true)]
+#[case::five_types_cost_nothing(vec![plains(), island(), swamp(), mountain(), forest()], true, true)]
+#[case::nothing_declined(vec![plains(), island(), swamp(), mountain(), forest()], false, false)]
 #[case::three_types_paid(vec![plains(), island(), swamp(), swamp(), swamp(), swamp()], true, true)]
 #[case::three_types_short(vec![plains(), island(), swamp()], true, false)]
 #[case::declined(vec![plains(), island(), swamp(), swamp(), swamp(), swamp()], false, false)]

@@ -1,0 +1,53 @@
+=== Storm-Kiln Artist 1, 4: a trigger for the cast and one for each copy
+players 2
+bf 0 Storm-Kiln Artist; Thousand-Year Storm; Mountain*3
+hand 0 Shock*3
+do
+cast Shock > p1
+settle
+count 0 Treasure 1
+cast Shock > p1
+settle
+n
+settle
+count 0 Treasure 3
+cast Shock > p1
+settle
+n
+n
+settle
+count 0 Treasure 6
+=== Archmage Emeritus 2, 4: draws for each cast and for the copy
+players 2
+bf 0 Archmage Emeritus; Island*2; Mountain
+lib 0 Forest*9
+hand 0 Shock; Twincast
+do
+cast Shock > p1
+cast Twincast > stack:Shock
+settle
+n
+settle
+size hand 0 3
+life 1 16
+=== Archmage Emeritus 3: the copy of a card in exile triggers as it is cast, once
+players 2
+bf 0 Archmage Emeritus; Wastes*4
+lib 0 Forest*9
+hand 0 Isochron Scepter; Shock
+do
+cast Isochron Scepter
+settle
+y
+cards Shock
+settle
+until 3.Main1
+size hand 0 1
+act Isochron Scepter
+settle
+y
+target p1
+stack 2
+settle
+size hand 0 2
+life 1 18

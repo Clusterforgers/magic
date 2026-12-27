@@ -1,0 +1,595 @@
+=== Zulaport Cutthroat 1: the creatures that die with it
+players 2
+bf 0 Zulaport Cutthroat; Grizzly Bears; Plains*4
+bf 1 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 1 18
+life 0 22
+=== Gray Merchant of Asphodel 6: an Aura on an opponent's creature counts
+players 2
+bf 0 Swamp*5; Weakness !a1.0
+bf 1 Hill Giant
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 1 17
+life 0 23
+=== Mithril Coat 1: attached at instant speed without a payment
+players 2
+at 6 1 Main1
+bf 0 Wastes*3; Thalia, Guardian of Thraben; Plains
+hand 0 Mithril Coat
+do
+pass
+cast Mithril Coat
+settle
+target Thalia, Guardian of Thraben
+settle
+attached Mithril Coat to Thalia, Guardian of Thraben
+is Thalia, Guardian of Thraben Indestructible
+taps 0 4
+=== Mithril Coat 2: the creature is gone, the Equipment stays unattached
+players 2
+bf 0 Wastes*3; Isamaru, Hound of Konda
+bf 1 Mountain
+hand 0 Mithril Coat
+hand 1 Lightning Bolt
+do
+cast Mithril Coat
+settle
+target Isamaru, Hound of Konda
+pass
+cast Lightning Bolt > Isamaru, Hound of Konda
+settle
+count 0 Mithril Coat 1
+attached Mithril Coat to nothing
+=== Morbid Opportunist 1: it dies with others and still triggers, once
+players 2
+bf 0 Morbid Opportunist; Grizzly Bears; Plains*4
+bf 1 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+size hand 0 1
+=== Takenuma, Abandoned Mire 3 & Otawara, Soaring City 1: without a target the card cannot be discarded for it
+players 2
+bf 0 Island*4
+hand 0 Otawara, Soaring City
+do
+refuse act hand:Otawara, Soaring City
+=== Scute Swarm 1: the triggers are ordered by their controller
+players 2
+bf 0 Scute Swarm; Scute Swarm; Forest
+hand 0 Forest
+do
+land Forest
+ask order-triggers 0
+settle
+count 0 Insect 2
+=== Scute Swarm 2: a land put there by a spell triggers it too, six lands make a copy
+players 2
+bf 0 Scute Swarm; Forest*5
+hand 0 Rampant Growth
+lib 0 Island
+do
+cast Rampant Growth
+settle
+cards Island
+settle
+count 0 Scute Swarm 2
+=== Scute Swarm 3: permanents that become lands do not trigger it
+players 2
+bf 0 Scute Swarm; Forest*5; Grizzly Bears
+hand 0 Ashaya, Soul of the Wild
+do
+cast Ashaya, Soul of the Wild
+settle
+is Grizzly Bears Forest
+count 0 Scute Swarm 2
+=== Bloom Tender 2: never colorless
+players 2
+bf 0 Bloom Tender; Ornithopter; Forest
+do
+mana Bloom Tender
+pool 0 G
+=== Bloom Tender 3: a permanent of two colors gives both
+players 2
+bf 0 Bloom Tender; Tymna the Weaver
+do
+mana Bloom Tender
+pool 0 WBG
+=== Bloom Tender 4: one mana of a color however many permanents
+players 2
+bf 0 Bloom Tender; Llanowar Elves; Grizzly Bears; Tymna the Weaver
+do
+mana Bloom Tender
+pool 0 WBG
+=== Explore 1: the card is drawn first, the lands are played after
+players 2
+bf 0 Forest*2
+hand 0 Explore; Island
+lib 0 Swamp; Plains
+do
+cast Explore
+settle
+ask priority 0
+land Swamp
+land Island
+size hand 0 0
+=== Explore 2: on another player's turn no land can be played
+players 2
+at 6 1 Main1
+bf 0 Forest*2; Vedalken Orrery
+hand 0 Explore; Island
+do
+pass
+cast Explore
+settle
+size hand 0 2
+pass
+cannot Island
+=== Explore 3: two of them, three lands
+players 2
+bf 0 Forest*4
+hand 0 Explore; Explore; Island; Swamp; Plains; Mountain
+do
+cast Explore
+settle
+cast Explore
+settle
+land Island
+land Swamp
+land Plains
+cannot Mountain
+=== Gamble 1: the card found may be the one discarded
+players 2
+bf 0 Mountain
+hand 0 Gamble
+lib 0 Hill Giant; Forest
+do
+cast Gamble
+settle
+cards Hill Giant
+settle
+zone gy 0 Gamble; Hill Giant
+=== Growth Spiral 1: a land after the one of the turn
+players 2
+bf 0 Forest; Island
+hand 0 Growth Spiral; Swamp; Plains
+do
+land Plains
+cast Growth Spiral
+settle
+y
+cards Swamp
+settle
+count 0 Swamp 1
+=== Growth Spiral 1: a land on another player's turn, and the next turn's land stays open
+players 2
+at 6 1 Main1
+bf 0 Forest; Island
+hand 0 Growth Spiral; Swamp; Plains
+do
+pass
+cast Growth Spiral
+settle
+y
+cards Swamp
+settle
+count 0 Swamp 1
+until 7.Main1
+land Plains
+=== Foundry Inspector 1: X is chosen first, the cost falls after
+players 2
+bf 0 Foundry Inspector; Wastes*4
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 2
+taps 0 3
+settle
+on Walking Ballista +1/+1 2
+=== Mox Opal 1: the legend rule comes before any mana
+players 2
+bf 0 Mox Opal; Sol Ring
+hand 0 Mox Opal
+do
+cast Mox Opal
+settle
+ask choose-cards 0
+cards Mox Opal~1
+settle
+refuse mana Mox Opal for G
+=== Mox Diamond 1: no land discarded, it never enters
+players 2
+bf 0 Reckless Fireweaver
+hand 0 Mox Diamond; Forest
+do
+cast Mox Diamond
+settle
+n
+settle
+zone gy 0 Mox Diamond
+life 1 20
+=== Mox Diamond 1: a land discarded, it enters
+players 2
+bf 0 Reckless Fireweaver
+hand 0 Mox Diamond; Forest
+do
+cast Mox Diamond
+settle
+y
+settle
+zone gy 0 Forest
+life 1 19
+=== Everflowing Chalice 1: a copy was not kicked
+players 2
+bf 0 Everflowing Chalice !c2; Island*4
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Everflowing Chalice
+settle
+on Everflowing Chalice~2 charge 0
+=== Unclaimed Territory 1: a creature type is chosen, nothing else
+players 2
+hand 0 Unclaimed Territory
+do
+land Unclaimed Territory
+refuse opt Artifact
+refuse opt Vehicle
+refuse opt Treasure
+opt Knight
+=== Grand Abolisher 1: a card in the hand can still be cycled
+players 2
+bf 0 Grand Abolisher
+bf 1 Island; Viscera Seer; Mountain
+hand 1 Censor; Lightning Bolt
+do
+pass
+cannot Viscera Seer
+cannot Lightning Bolt
+act Censor
+settle
+size hand 1 2
+=== Grand Abolisher 2: triggers and static abilities go on
+players 2
+bf 0 Grand Abolisher; Llanowar Elves; Swamp*3
+bf 1 Blood Artist; Glorious Anthem
+hand 0 Murder
+do
+pt Blood Artist 1/2
+cast Murder > Llanowar Elves
+settle
+target p0
+settle
+life 0 19
+=== Viscera Seer 1: a blocker sacrificed before damage deals none, the attacker stays blocked
+players 2
+bf 0 Hill Giant
+bf 1 Viscera Seer; Grizzly Bears
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+until Main2
+damaged Hill Giant 0
+life 1 20
+=== Viscera Seer 1: after lethal damage it is too late
+players 2
+bf 0 Hill Giant
+bf 1 Viscera Seer; Grizzly Bears
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+until Dmg
+damaged Hill Giant 2
+count 1 Grizzly Bears 0
+=== Viscera Seer 2: it pays for its own ability
+players 2
+bf 0 Viscera Seer
+do
+act Viscera Seer
+settle
+scry -
+zone gy 0 Viscera Seer
+=== Harrow 1, 2: one land is sacrificed, the land of the turn stays open
+players 2
+bf 0 Forest*3
+hand 0 Harrow; Swamp
+lib 0 Island; Plains; Mountain; Mountain
+do
+cast Harrow
+refuse cards Forest; Forest
+cards Forest~1
+settle
+cards Island; Plains
+settle
+untapped Island
+count 0 Forest 2
+land Swamp
+=== Sylvan Library 1, 7: the draw of the step comes first, the two cards are chosen at once
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+stack 1
+zone hand 0 Forest
+settle
+y
+stack 1
+ask choose-cards 0
+size hand 0 3
+=== Sylvan Library 2: its controller orders it with other draws of the step
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library; Grafted Skullcap
+do
+until Draw
+ask order-triggers 0
+=== Sylvan Library 3: a card drawn in the upkeep may be chosen, one held before may not
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library; Island
+hand 0 Opt; Mountain
+lib 0 Forest; Island; Swamp; Plains; Wastes
+do
+cast Opt
+settle
+scry -
+settle
+zone hand 0 Forest; Mountain
+until Draw
+settle
+y
+refuse cards Mountain; Forest
+cards Forest; Island
+=== Sylvan Library 4: two of them resolve one after the other
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library; Sylvan Library
+lib 0 Forest; Island; Swamp; Plains; Wastes; Mountain
+do
+until Draw
+settle
+y
+size hand 0 3
+cards Forest; Island
+n
+n
+size hand 0 1
+settle
+y
+size hand 0 3
+=== Sylvan Library 5: life for one card, the other goes back
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+settle
+y
+cards Forest; Island
+y
+n
+settle
+life 0 16
+size hand 0 2
+=== Sylvan Library 5: life for both
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+settle
+y
+cards Forest; Island
+y
+y
+settle
+life 0 12
+size hand 0 3
+=== Sylvan Library 6: both draws replaced, the one card drawn must be chosen
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library; Words of Worship; Plains*2
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+act Words of Worship
+act Words of Worship
+resolve
+resolve
+settle
+y
+settle
+life 0 30
+zone hand 0 Forest
+y
+settle
+life 0 26
+zone hand 0 Forest
+=== Inventors' Fair 2: the artifacts are counted as the ability is activated
+players 2
+bf 0 Inventors' Fair; Wastes*4; Ornithopter*3
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Sol Ring; Forest
+do
+act Inventors' Fair
+pass
+cast Lightning Bolt > Ornithopter
+settle
+cards Sol Ring
+settle
+zone hand 0 Sol Ring
+=== Inventors' Fair 3: two artifacts as the upkeep begins, no trigger
+players 2
+at 5 0 Untap
+bf 0 Inventors' Fair; Ornithopter*2
+do
+until Upkeep
+stack 0
+until Draw
+life 0 20
+=== Inventors' Fair 3: three artifacts, one life
+players 2
+at 5 0 Untap
+bf 0 Inventors' Fair; Ornithopter*3
+do
+until Upkeep
+stack 1
+settle
+life 0 21
+=== Withering Torment 1: no target, no life lost
+players 2
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Withering Torment
+do
+cast Withering Torment > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+life 0 20
+=== Academy Manufactor 1: two Treasures become two of each
+players 2
+bf 0 Island*2; Mountain; Academy Manufactor
+hand 0 Lightning Bolt; An Offer You Can't Refuse
+do
+cast Lightning Bolt > p1
+cast An Offer You Can't Refuse > stack:Lightning Bolt
+settle
+count 0 Treasure 2
+count 0 Clue 2
+count 0 Food 2
+=== Academy Manufactor 2: two of them make three times as many
+players 2
+bf 0 Plains; Academy Manufactor; Academy Manufactor
+hand 0 Thraben Inspector
+do
+cast Thraben Inspector
+settle
+count 0 Treasure 3
+count 0 Clue 3
+count 0 Food 3
+=== Academy Manufactor 3: three of them make nine times as many
+players 2
+bf 0 Plains; Academy Manufactor*3
+hand 0 Thraben Inspector
+do
+cast Thraben Inspector
+settle
+count 0 Treasure 9
+count 0 Clue 9
+count 0 Food 9
+=== Academy Manufactor 4: a Clue made this way is no investigating
+players 2
+bf 0 Island*2; Mountain; Academy Manufactor; Erdwal Illuminator
+hand 0 Lightning Bolt; An Offer You Can't Refuse
+do
+cast Lightning Bolt > p1
+cast An Offer You Can't Refuse > stack:Lightning Bolt
+settle
+count 0 Clue 2
+=== Academy Manufactor 4: investigating once triggers once
+players 2
+bf 0 Plains; Academy Manufactor; Erdwal Illuminator
+hand 0 Thraben Inspector
+do
+cast Thraben Inspector
+settle
+count 0 Clue 2
+count 0 Food 2
+=== Untimely Malfunction 1: the target must change where it can
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Swamp*3; Hill Giant
+hand 0 Untimely Malfunction
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+pass
+cast Untimely Malfunction
+mode 1
+target stack:Murder
+settle
+refuse target Grizzly Bears
+refuse target -
+target Hill Giant
+settle
+count 1 Hill Giant 0
+count 0 Grizzly Bears 1
+=== Untimely Malfunction 1: no other legal target, no change
+players 2
+bf 0 Mountain*2; Grizzly Bears; Slippery Bogle
+bf 1 Swamp*3
+hand 0 Untimely Malfunction
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+pass
+cast Untimely Malfunction
+mode 1
+target stack:Murder
+settle
+count 0 Grizzly Bears 0
+count 0 Slippery Bogle 1
+=== Untimely Malfunction 2: a spell with two targets cannot be named, one of them gone or not
+players 2
+bf 0 Mountain*2; Grizzly Bears; Hill Giant; Viscera Seer
+bf 1 Mountain*2
+hand 0 Untimely Malfunction
+hand 1 Twin Bolt
+do
+pass
+cast Twin Bolt
+target Grizzly Bears; Hill Giant
+divide Grizzly Bears=1; Hill Giant=1
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+cast Untimely Malfunction
+refuse mode 1
+=== Untimely Malfunction 3: a creature that blocks goes on blocking
+players 2
+bf 0 Hill Giant; Mountain*2
+bf 1 Llanowar Elves
+hand 0 Untimely Malfunction
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Llanowar Elves>Hill Giant
+cast Untimely Malfunction
+mode 2
+target Llanowar Elves
+settle
+until Main2
+life 1 20
+count 1 Llanowar Elves 0

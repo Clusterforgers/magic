@@ -1,0 +1,246 @@
+=== Bloodbraid Elf 3: of an adventurer card the side that costs too much is not cast
+players 2
+bf 0 Forest*2; Mountain*2
+lib 0 Valki, God of Lies // Tibalt, Cosmic Impostor; Forest*9
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+settle
+y
+settle
+count 0 Valki, God of Lies 1
+count 0 Bloodbraid Elf 1
+=== Bloodbraid Elf 4: the mana value of the cascade spell does not go by what was paid
+players 2
+bf 0 Wastes*10; Fist of Suns; Forest*5; Mountain; Plains; Swamp; Island
+bf 1 Sphere of Resistance
+lib 0 Bloodbraid Elf; Memnite; Forest*9
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+opt 0
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Bloodbraid Elf 1
+=== Bloodbraid Elf 5, 8: the card is exiled face up, its spell resolves before the Elf
+players 2
+bf 0 Forest*2; Mountain*2
+lib 0 Forest; Grizzly Bears; Forest*9
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+stack 2
+resolve
+zone exile Forest; Grizzly Bears
+y
+stack 2
+resolve
+count 0 Grizzly Bears 1
+count 0 Bloodbraid Elf 0
+settle
+count 0 Bloodbraid Elf 1
+size exile 0
+=== Apex Devastator 11: each cascade resolves with its spell before the next one
+players 2
+bf 0 Forest*10
+lib 0 Forest; Memnite; Grizzly Bears; Hill Giant; Ornithopter; Forest*9
+hand 0 Apex Devastator
+do
+cast Apex Devastator
+stack 5
+resolve
+y
+stack 5
+resolve
+count 0 Memnite 1
+stack 4
+resolve
+y
+resolve
+count 0 Grizzly Bears 1
+stack 3
+resolve
+y
+resolve
+resolve
+y
+resolve
+count 0 Ornithopter 1
+stack 1
+settle
+count 0 Apex Devastator 1
+=== Maelstrom Wanderer 11: the second cascade comes after the first spell
+players 2
+bf 0 Forest*4; Island*2; Mountain*2
+lib 0 Forest; Memnite; Grizzly Bears; Forest*9
+hand 0 Maelstrom Wanderer
+do
+cast Maelstrom Wanderer
+stack 3
+resolve
+y
+resolve
+count 0 Memnite 1
+stack 2
+resolve
+y
+stack 2
+settle
+count 0 Grizzly Bears 1
+=== Temple of Silence 1: the card may stay on top or go to the bottom
+players 2
+bf 0 Wastes
+lib 0 Memnite; Forest*3
+hand 0 Temple of Silence
+do
+land Temple of Silence
+tapped Temple of Silence
+settle
+scry Memnite
+settle
+until 3.Main1
+zone hand 0 Forest
+=== Preordain 1, 2, 3: one stays, the other goes, then the draw
+players 2
+bf 0 Island
+lib 0 Memnite; Ornithopter; Forest*3
+hand 0 Preordain
+do
+cast Preordain
+settle
+scry Memnite
+settle
+zone hand 0 Ornithopter
+=== Preordain 2: two cards go to the bottom in the order I choose
+players 2
+bf 0 Island; Mountain*2
+lib 0 Memnite; Ornithopter
+hand 0 Preordain
+do
+cast Preordain
+settle
+scry Ornithopter; Memnite
+settle
+zone hand 0 Ornithopter
+=== Chain to Memory 4: with the target gone there is no scry
+players 2
+bf 0 Island
+bf 1 Viscera Seer; Grizzly Bears
+lib 0 Memnite; Forest*5
+lib 1 Forest*5
+hand 0 Chain to Memory
+do
+cast Chain to Memory > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+ask scry 1
+scry -
+settle
+ask priority 0
+=== Bolas's Citadel 4: a land from the top takes the land play of the turn
+players 2
+bf 0 Bolas's Citadel
+lib 0 Forest; Swamp; Forest*3
+hand 0 Plains
+do
+land lib:Forest
+cannot lib:Swamp
+cannot Plains
+=== Bolas's Citadel 5: X is 0 for a spell from the top
+players 2
+bf 0 Bolas's Citadel; Mountain*4
+lib 0 Blaze; Forest*3
+do
+cast lib:Blaze
+target p1
+settle
+life 1 20
+life 0 19
+taps 0 0
+=== Bolas's Citadel 7: it may be sacrificed to its own ability
+players 2
+bf 0 Bolas's Citadel; Memnite*9
+do
+act Bolas's Citadel
+settle
+life 1 10
+count 0 Bolas's Citadel 0
+count 0 Memnite 0
+=== Personal Tutor 1: a player who searches for a sorcery need not find it
+players 2
+bf 0 Island
+lib 0 Forest*5; Divination
+hand 0 Personal Tutor
+do
+cast Personal Tutor
+settle
+cards -
+settle
+size lib 0 6
+noevent Reveal
+=== Diabolic Intent 2, 3: the creature is gone before anyone may answer, exactly one
+players 2
+bf 0 Swamp*2; Memnite; Ornithopter
+bf 1 Mountain
+lib 0 Forest*5
+hand 0 Diabolic Intent
+hand 1 Shock
+do
+cast Diabolic Intent
+refuse cards Memnite; Ornithopter
+cards Memnite
+count 0 Memnite 0
+count 0 Ornithopter 1
+pass
+ask priority 1
+stack 1
+settle
+cards Forest
+settle
+size hand 0 1
+=== Diabolic Intent 3: without a creature it can't be cast
+players 2
+bf 0 Swamp*2; Mox Pearl
+hand 0 Diabolic Intent
+do
+refuse cast Diabolic Intent
+=== Deadly Dispute 2: the sacrifice is part of the cast
+players 2
+bf 0 Swamp*2; Memnite; Zulaport Cutthroat
+lib 0 Forest*5
+hand 0 Deadly Dispute
+do
+cast Deadly Dispute
+cards Memnite
+count 0 Memnite 0
+stack 2
+settle
+life 1 19
+=== Consider 1: the card looked at is put into the graveyard before the draw
+players 2
+bf 0 Island
+lib 0 Memnite; Ornithopter; Forest*3
+hand 0 Consider
+do
+cast Consider
+settle
+cards Memnite
+settle
+zone gy 0 Consider; Memnite
+zone hand 0 Ornithopter
+=== Notion Rain 1: surveil, then the draws
+players 2
+bf 0 Island; Swamp*2
+lib 0 Memnite; Ornithopter; Forest; Plains; Forest*3
+hand 0 Notion Rain
+do
+cast Notion Rain
+settle
+cards Memnite; Ornithopter
+settle
+zone hand 0 Forest; Plains
+life 0 18

@@ -1,0 +1,31 @@
+=== Neoform 1: exactly one creature pays for it
+players 2
+bf 0 Forest; Island; Grizzly Bears; Soul Warden
+hand 0 Neoform
+lib 0 Kami of Whispered Hopes; Forest; Craw Wurm
+do
+cast Neoform
+refuse cards Grizzly Bears; Soul Warden
+cards Grizzly Bears
+settle
+cards Kami of Whispered Hopes
+settle
+count 0 Soul Warden 1
+=== Neoform 1: without a creature it is not cast
+players 2
+bf 0 Forest; Island
+hand 0 Neoform
+do
+refuse cast Neoform
+=== Village Rites 1: exactly one creature pays for it
+players 2
+bf 0 Swamp; Grizzly Bears; Soul Warden
+hand 0 Village Rites
+lib 0 Forest*5
+do
+cast Village Rites
+refuse cards Grizzly Bears; Soul Warden
+cards Grizzly Bears
+settle
+size hand 0 2
+count 0 Soul Warden 1

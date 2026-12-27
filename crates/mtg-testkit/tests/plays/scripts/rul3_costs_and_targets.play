@@ -1,0 +1,495 @@
+=== Geier Reach Sanitarium 1: chosen in turn order, discarded at once
+players 2
+bf 0 Geier Reach Sanitarium; Wastes*2
+hand 0 Forest
+hand 1 Island
+do
+act Geier Reach Sanitarium#0
+settle
+ask choose-cards 0
+size hand 0 2
+size hand 1 2
+cards Forest
+ask choose-cards 1
+size gy 0 0
+cards Island
+size gy 0 1
+size gy 1 1
+=== Geier Reach Sanitarium 2: the madness of the active player goes on the stack first
+players 2
+bf 0 Geier Reach Sanitarium; Wastes*2; Mountain*2
+bf 1 Mountain*2
+hand 0 Fiery Temper
+hand 1 Fiery Temper
+do
+act Geier Reach Sanitarium#0
+settle
+cards Fiery Temper
+cards Fiery Temper
+settle
+ask yes-no 1
+n
+settle
+ask yes-no 0
+=== Disciple of Freyalise 1: the last power of the sacrificed creature
+players 2
+bf 0 Forest*6; Grizzly Bears !p3
+hand 0 Disciple of Freyalise // Garden of Freyalise
+do
+cast Disciple of Freyalise
+settle
+y
+settle
+life 0 25
+size hand 0 5
+=== Disciple of Freyalise 4: a permission to play lands from the graveyard opens the land
+players 2
+bf 0 Crucible of Worlds; Forest*6
+gy 0 Disciple of Freyalise // Garden of Freyalise
+do
+land Garden of Freyalise
+n
+settle
+count 0 Garden of Freyalise 1
+=== Disciple of Freyalise 4: but not the creature
+players 2
+bf 0 Crucible of Worlds; Forest*6
+gy 0 Disciple of Freyalise // Garden of Freyalise
+do
+refuse cast gy:Disciple of Freyalise
+=== Disciple of Freyalise 5: a creature card for a reanimation, front face up
+players 2
+bf 0 Swamp
+gy 0 Disciple of Freyalise // Garden of Freyalise
+hand 0 Reanimate
+do
+cast Reanimate > gy:Disciple of Freyalise
+settle
+count 0 Disciple of Freyalise 1
+life 0 14
+=== Disciple of Freyalise 5: no land card in the graveyard
+players 2
+bf 0 Forest
+gy 0 Disciple of Freyalise // Garden of Freyalise; Forest
+hand 0 Life from the Loam; Regrowth
+bf 0 Forest
+do
+refuse cast Life from the Loam > gy:Disciple of Freyalise
+=== Disciple of Freyalise 6: the land has mana value 0, the card 6
+players 2
+hand 0 Disciple of Freyalise // Garden of Freyalise
+do
+mv hand:Disciple of Freyalise 6
+land Garden of Freyalise
+n
+settle
+mv Garden of Freyalise 0
+=== Ohran Frostfang 1: it dies as the others deal their damage and sees them all
+players 2
+bf 0 Ohran Frostfang; Grizzly Bears; Hill Giant
+bf 1 Craw Wurm
+do
+until Att
+attack Ohran Frostfang>1; Grizzly Bears>1; Hill Giant>1
+until Blk
+block Craw Wurm>Ohran Frostfang
+until Main2
+count 0 Ohran Frostfang 0
+size hand 0 2
+=== Ghalta, Primal Hunger 1: a tax first, the reduction after it, the mana value stays
+players 2
+bf 0 Forest*6; Craw Wurm; Hill Giant; Thalia, Guardian of Thraben
+hand 0 Ghalta, Primal Hunger
+do
+cast Ghalta, Primal Hunger
+mv stack:Ghalta, Primal Hunger 12
+taps 0 2
+=== Ghalta, Primal Hunger 1: a noncreature spell so reduced pays the tax before the reduction
+players 2
+bf 0 Forest; Mountain*4; Craw Wurm; Hill Giant; Thalia, Guardian of Thraben; Grizzly Bears
+hand 0 Volcanic Salvo
+bf 1 Grizzly Bears
+do
+cast Volcanic Salvo > Grizzly Bears@1
+taps 0 2
+=== Ghalta, Primal Hunger 2: the cost is locked in before a creature is sacrificed for mana
+players 2
+bf 0 Forest*4; Grizzly Bears*4; Phyrexian Altar
+hand 0 Ghalta, Primal Hunger
+do
+cast Ghalta, Primal Hunger
+taps 0 4
+=== Ghalta, Primal Hunger 3: a power below zero is taken from the others
+players 2
+bf 0 Forest*12; Wall of Omens; Craw Wurm; Weakness !a0.12; Weakness !a0.12
+hand 0 Ghalta, Primal Hunger
+do
+pt Wall of Omens -4/2
+cast Ghalta, Primal Hunger
+taps 0 10
+=== Ghalta, Primal Hunger 3: a total of 0 or less reduces nothing
+players 2
+bf 0 Forest*12; Grizzly Bears; Sensory Deprivation !a0.12
+hand 0 Ghalta, Primal Hunger
+do
+cast Ghalta, Primal Hunger
+taps 0 12
+=== Ghalta, Primal Hunger 4: never below its two green mana
+players 2
+bf 0 Forest*3; Craw Wurm*4
+hand 0 Ghalta, Primal Hunger
+do
+cast Ghalta, Primal Hunger
+taps 0 2
+=== Bident of Thassa 1: what can't attack does not, a cost need not be paid
+players 2
+at 6 1 Main1
+bf 1 Grizzly Bears !t; Hill Giant !s; Craw Wurm
+bf 0 Bident of Thassa; Island*2
+do
+pass
+act Bident of Thassa
+settle
+until Att
+refuse attack -
+attack Craw Wurm>0
+=== Bident of Thassa 1: with a tax nobody is forced
+players 2
+at 6 1 Main1
+bf 1 Craw Wurm; Island*2
+bf 0 Bident of Thassa; Island*2; Propaganda
+do
+pass
+act Bident of Thassa
+settle
+until Att
+attack -
+settle
+=== Bident of Thassa 2: their controller chooses whom they attack
+players 3
+at 6 1 Main1
+bf 1 Craw Wurm
+bf 0 Bident of Thassa; Island*2
+do
+pass
+pass
+act Bident of Thassa
+settle
+until Att
+refuse attack -
+attack Craw Wurm>2
+=== Expedition Map 1: any land card
+players 2
+bf 0 Expedition Map; Wastes*2
+lib 0 Command Tower; Forest*2; Grizzly Bears
+do
+act Expedition Map
+settle
+refuse cards Grizzly Bears
+cards Command Tower
+settle
+zone hand 0 Command Tower
+=== Redirect Lightning 1: the same target twice is no single target
+players 2
+bf 0 Mountain*3
+bf 1 Mountain*2; Plains*2; Grizzly Bears; Hill Giant; Llanowar Elves
+hand 0 Redirect Lightning
+hand 1 Seeds of Strength
+at 6 1 Main1
+bf 1 Forest
+do
+cast Seeds of Strength > Grizzly Bears | Grizzly Bears | Grizzly Bears
+pass
+refuse cast Redirect Lightning > stack:Seeds of Strength
+=== Redirect Lightning 2: several targets, all but one illegal
+players 2
+at 6 1 Main1
+bf 0 Mountain*5; Grizzly Bears; Hill Giant
+bf 1 Mountain*2; Plains; Forest
+hand 0 Redirect Lightning; Lightning Bolt
+hand 1 Seeds of Strength
+do
+cast Seeds of Strength > Grizzly Bears | Hill Giant | Hill Giant
+pass
+mana Mountain
+cast Lightning Bolt > Grizzly Bears
+resolve
+pass
+refuse cast Redirect Lightning > stack:Seeds of Strength
+=== Redirect Lightning 3: the new target is chosen as it resolves, and only a legal one
+players 2
+at 6 1 Main1
+bf 0 Mountain*3; Grizzly Bears; Slippery Bogle
+bf 1 Mountain; Hill Giant
+hand 0 Redirect Lightning
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Redirect Lightning
+opt 1
+target stack:Lightning Bolt
+settle
+refuse target Slippery Bogle
+refuse target Grizzly Bears
+target Hill Giant
+settle
+count 1 Hill Giant 0
+=== Redirect Lightning 3: with no other legal target it stays
+players 2
+at 6 1 Main1
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Swamp*3
+hand 0 Redirect Lightning
+hand 1 Murder
+do
+cast Murder > Grizzly Bears
+pass
+cast Redirect Lightning
+opt 1
+target stack:Murder
+settle
+count 0 Grizzly Bears 0
+=== Bender's Waterskin 1: an effect on its controller's untap step does not hold it in another's
+players 2
+bf 0 Bender's Waterskin !t; Static Orb !t; Winter Moon
+bf 1 Tamiyo, the Moon Sage
+do
+until 2.Upkeep
+untapped Bender's Waterskin
+=== Bender's Waterskin 2: it untaps with the active player's permanents
+players 2
+bf 0 Bender's Waterskin !t
+bf 1 Island !t
+do
+until 2.Upkeep
+untapped Bender's Waterskin
+untapped Island
+=== Chandra's Ignition 1: the creature deals the damage, a protection from red is no help
+players 2
+bf 0 Mountain*5; Craw Wurm
+bf 1 White Knight; Paladin en-Vec
+hand 0 Chandra's Ignition
+do
+cast Chandra's Ignition > Craw Wurm
+settle
+count 1 Paladin en-Vec 0
+count 1 White Knight 0
+life 1 14
+=== Chandra's Ignition 2: its power as the spell resolves
+players 2
+bf 0 Mountain*5; Forest; Grizzly Bears
+bf 1 Craw Wurm
+hand 0 Chandra's Ignition; Giant Growth
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast Chandra's Ignition > Grizzly Bears
+cast Giant Growth > Grizzly Bears
+settle
+life 1 15
+count 1 Craw Wurm 0
+=== Chandra's Ignition 3: an illegal target, no damage
+players 2
+bf 0 Mountain*5; Grizzly Bears
+bf 1 Llanowar Elves; Mountain
+hand 0 Chandra's Ignition
+hand 1 Lightning Bolt
+do
+cast Chandra's Ignition > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+life 1 20
+count 1 Llanowar Elves 1
+=== Entish Restoration 1: countered, no land is sacrificed
+players 2
+bf 0 Forest*3
+bf 1 Island*2
+hand 0 Entish Restoration
+hand 1 Counterspell
+do
+cast Entish Restoration
+pass
+cast Counterspell > stack:Entish Restoration
+settle
+count 0 Forest 3
+=== Entish Restoration 1: the sacrifice is made as it resolves
+players 2
+bf 0 Forest*3
+hand 0 Entish Restoration
+lib 0 Forest*3; Island*3
+do
+cast Entish Restoration
+count 0 Forest 3
+settle
+cards Forest~1
+settle
+cards Forest~1; Island~1
+settle
+count 0 Forest 3
+count 0 Island 1
+=== Vault of the Archangel 1: creatures that come later get nothing
+players 2
+bf 0 Vault of the Archangel; Plains*3; Swamp; Forest*2; Grizzly Bears
+hand 0 Llanowar Elves
+do
+act Vault of the Archangel#0
+settle
+cast Llanowar Elves
+settle
+is Grizzly Bears Lifelink
+isnt Llanowar Elves Lifelink
+isnt Llanowar Elves Deathtouch
+=== Vault of the Archangel 2: lifelink twice gains once
+players 2
+bf 0 Vault of the Archangel; Plains*3; Swamp; Vampire Nighthawk
+do
+act Vault of the Archangel#0
+settle
+until Att
+attack Vampire Nighthawk>1
+until Main2
+life 0 22
+=== Commander's Plate 1: no commander, no protection, but the bonus
+players 2
+bf 0 Commander's Plate !a0.1; Grizzly Bears
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pt Grizzly Bears 5/5
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Grizzly Bears 3
+=== Commander's Plate 2: two commanders, the colors of both
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Commander's Plate !a0.1; Grizzly Bears
+bf 1 Mountain; Forest
+hand 1 Lightning Bolt; Giant Growth
+do
+pass
+refuse cast Lightning Bolt > Grizzly Bears
+target p0
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 8/8
+=== Commander's Plate 3: a colorless commander gives protection from each color
+players 2
+commander
+cmd 0 Karn, Silver Golem
+bf 0 Commander's Plate !a0.1; Grizzly Bears
+bf 1 Mountain; Forest; Plains
+hand 1 Lightning Bolt; Giant Growth; Swords to Plowshares
+do
+pass
+refuse cast Lightning Bolt > Grizzly Bears
+refuse cast Giant Growth > Grizzly Bears
+refuse cast Swords to Plowshares > Grizzly Bears
+=== Mental Misstep 1: paid with life it is blue
+players 2
+bf 0 Swamp
+hand 0 Dark Ritual; Pyroblast
+hand 1 Mental Misstep
+bf 0 Mountain
+do
+cast Dark Ritual
+pass
+cast Mental Misstep > stack:Dark Ritual
+life 1 18
+pass
+cast Pyroblast
+mode 0
+target stack:Mental Misstep
+resolve
+zone gy 1 Mental Misstep
+settle
+pool 0 BBB
+=== Mental Misstep 3: how it is paid is chosen on casting
+players 2
+bf 0 Swamp
+hand 0 Dark Ritual
+bf 1 Island
+hand 1 Mental Misstep
+do
+cast Dark Ritual
+pass
+cast Mental Misstep > stack:Dark Ritual
+taps 1 1
+life 1 20
+=== Accursed Marauder 1: the active player chooses first, the sacrifices together
+players 2
+bf 0 Swamp*2; Grizzly Bears; Blood Artist
+bf 1 Hill Giant; Llanowar Elves
+hand 0 Accursed Marauder
+do
+cast Accursed Marauder
+settle
+ask choose-cards 0
+cards Blood Artist
+ask choose-cards 1
+count 0 Blood Artist 1
+cards Hill Giant
+target p1
+target p1
+stack 2
+=== Accursed Marauder 2: alone it sacrifices itself
+players 2
+bf 0 Swamp*2
+hand 0 Accursed Marauder
+do
+cast Accursed Marauder
+settle
+zone gy 0 Accursed Marauder
+=== Pyroblast 1: any spell or permanent is a legal target
+players 2
+bf 0 Mountain
+bf 1 Grizzly Bears
+hand 0 Pyroblast
+do
+cast Pyroblast
+mode 1
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+=== Pyroblast 2: redirected, the mode stays
+players 2
+at 6 1 Main1
+bf 1 Mountain; Hill Giant; Island
+bf 0 Mountain*3; Merfolk Looter
+hand 1 Pyroblast; Opt
+hand 0 Redirect Lightning
+do
+cast Opt
+cast Pyroblast
+mode 1
+target Merfolk Looter
+pass
+cast Redirect Lightning
+opt 1
+target stack:Pyroblast
+settle
+refuse target stack:Opt
+target Hill Giant
+settle
+count 0 Merfolk Looter 1
+=== Pyroblast & Hydroblast 1: it names any spell
+players 2
+at 6 1 Main1
+bf 0 Island
+bf 1 Forest*2
+hand 0 Hydroblast
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Hydroblast
+mode 0
+target stack:Grizzly Bears
+settle
+count 1 Grizzly Bears 1

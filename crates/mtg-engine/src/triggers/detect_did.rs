@@ -137,6 +137,22 @@ fn transformed(_: &GameState, _: PlayerId, object: ObjectId) -> Vec<Event> {
     vec![Event::Transformed { object, face: None }]
 }
 
+/// The card enters with its back face up.
+fn entered_transformed(_: &GameState, player: PlayerId, object: ObjectId) -> Vec<Event> {
+    vec![
+        Event::ZoneChanged {
+            object,
+            from: Zone::Hand(player),
+            to: Zone::Battlefield,
+            cause: ZoneCause::Moved,
+        },
+        Event::Transformed {
+            object,
+            face: Some(1),
+        },
+    ]
+}
+
 fn unattached(_: &GameState, _: PlayerId, object: ObjectId) -> Vec<Event> {
     vec![Event::Unattached { object }]
 }
@@ -216,6 +232,13 @@ fn count(pre: &GameState, events: &[Event]) -> Vec<crate::triggers::Triggered> {
     ME,
     "Bear",
     1
+)]
+#[case::entered_transformed_is_not_transformed(
+    r#"{"action":"Transformed"}"#,
+    entered_transformed,
+    ME,
+    "Spell",
+    0
 )]
 #[case::transformed_is_not_unattached(r#"{"action":"Unattached"}"#, transformed, ME, "Bear", 0)]
 #[case::unattached(

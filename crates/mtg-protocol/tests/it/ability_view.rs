@@ -1,4 +1,4 @@
-//! Goal: an ability on the stack reaches every seat as an object of its own, named after its source with nothing else of the source's printed side, with its source, its targets and its words (the writer's or the wordings written for it); a spell on the stack shows its targets; a card shows none of this, so the JSON of a vanilla game is what it was; and the ability comes and goes through the batches like any object.
+//! Goal: an ability on the stack reaches every seat as an object of its own, named after its source with nothing else of the source's printed side, with its source, its targets and its words (the writer's, the wordings written for it or those of the keyword that adds it); a spell on the stack shows its targets; a card shows none of this, so the JSON of a vanilla game is what it was; and the ability comes and goes through the batches like any object.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -88,6 +88,10 @@ fn an_ability_on_the_stack_carries_its_rules_text_with_the_source_named() {
 #[case::by_the_written_wordings(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Destroy":{"what":{"Each":[{"Subtype":"Curse"},{"AttachedTo":"You"}]}}}]}}"#,
     "When Herald enters, destroy all Curses attached to you."
+)]
+#[case::by_the_keyword_that_adds_it(
+    r#"{"Keyword":{"Hideaway":4}}"#,
+    "When Herald enters, look at the top 4 cards of your library, exile one face down, then put the rest on the bottom in a random order."
 )]
 fn a_trigger_on_the_stack_shows_its_words_however_they_are_written(
     #[case] rules: &str,

@@ -1,0 +1,283 @@
+=== Demonic Tutor 1, 2, 3: chosen on resolution, not shown, not drawn
+players 2
+bf 0 Swamp*2
+bf 1 Smothering Tithe
+hand 0 Demonic Tutor
+lib 0 Forest; Hill Giant
+do
+cast Demonic Tutor
+ask priority 0
+settle
+cards Hill Giant
+stack 0
+zone hand 0 Hill Giant
+noevent Reveal
+=== Vampiric Tutor 1: the card found is the top card, the only one a player sees
+players 2
+bf 0 Swamp; Forest*2; Future Sight
+hand 0 Vampiric Tutor
+lib 0 Forest*5; Grizzly Bears
+do
+cast Vampiric Tutor
+settle
+cards Grizzly Bears
+settle
+life 0 18
+can lib:Grizzly Bears
+cannot lib:Forest
+size hand 0 0
+=== Smothering Tithe 1: all cards are drawn before the first payment is asked
+players 2
+bf 1 Smothering Tithe
+bf 0 Island*5
+hand 0 Divination
+do
+cast Divination
+settle
+size hand 0 2
+ask yes-no 0
+y
+settle
+ask yes-no 0
+n
+settle
+count 1 Treasure 1
+taps 0 5
+=== Brainstorm 1: nothing happens between the draw and the return
+players 2
+bf 1 Smothering Tithe
+bf 0 Island
+hand 0 Brainstorm
+lib 0 Forest; Swamp; Plains; Mountain
+do
+cast Brainstorm
+resolve
+ask choose-cards 0
+stack 1
+cards Forest; Swamp
+cards Forest; Swamp
+size hand 0 1
+stack 3
+=== Frantic Search 1: lands of an opponent, chosen on resolution
+players 2
+bf 0 Island*3
+bf 1 Forest !t
+hand 0 Frantic Search; Mountain; Plains
+do
+cast Frantic Search
+ask priority 0
+settle
+cards Mountain; Plains
+cards Forest; Island~1; Island~2
+settle
+untapped Forest
+taps 0 1
+=== Frantic Search 2: nothing happens between draw and discard
+players 2
+bf 0 Island*3
+bf 1 Smothering Tithe
+hand 0 Frantic Search; Mountain; Plains
+do
+cast Frantic Search
+resolve
+cards Mountain; Plains
+cards -
+stack 2
+size hand 0 2
+=== Esper Sentinel 1: a spell cast before it came was the first
+players 2
+bf 0 Plains
+bf 1 Mountain*2
+hand 0 Esper Sentinel
+hand 1 Lightning Bolt; Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+settle
+cast Esper Sentinel
+settle
+pass
+cast Lightning Bolt > p0
+stack 1
+=== Esper Sentinel 2: the power as the ability resolves
+players 2
+bf 0 Esper Sentinel; Forest
+bf 1 Mountain*5
+hand 0 Giant Growth
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+stack 2
+pass
+cast Giant Growth > Esper Sentinel
+settle
+ask yes-no 1
+y
+taps 1 5
+settle
+size hand 0 0
+=== Esper Sentinel 2: the power it last had once it is gone
+players 2
+bf 0 Esper Sentinel !p2
+bf 1 Mountain*5
+hand 1 Lightning Bolt; Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+stack 2
+cast Lightning Bolt > Esper Sentinel
+settle
+ask yes-no 1
+count 0 Esper Sentinel 0
+y
+taps 1 5
+settle
+size hand 0 0
+=== Esper Sentinel 3: a power below zero asks for {0}, which may be refused
+players 2
+bf 0 Esper Sentinel; Sensory Deprivation !a0.0
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pt Esper Sentinel -2/1
+pass
+cast Lightning Bolt > p0
+settle
+ask yes-no 1
+n
+settle
+size hand 0 1
+=== Esper Sentinel 3: paying {0} stops the draw
+players 2
+bf 0 Esper Sentinel; Sensory Deprivation !a0.0
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+settle
+y
+settle
+size hand 0 0
+=== Garruk's Uprising 1: two large creatures, one card
+players 2
+bf 0 Forest*3; Shivan Dragon; Shivan Dragon
+hand 0 Garruk's Uprising
+do
+cast Garruk's Uprising
+settle
+size hand 0 1
+=== Garruk's Uprising 2: a static bonus counts as the creature enters
+players 2
+bf 0 Garruk's Uprising; Glorious Anthem; Mountain*4
+hand 0 Hill Giant
+do
+cast Hill Giant
+settle
+size hand 0 1
+=== Garruk's Uprising 2: a creature that enters as a copy of a large one
+players 2
+bf 0 Garruk's Uprising; Island*4
+bf 1 Shivan Dragon
+hand 0 Clone
+do
+cast Clone
+settle
+cards Shivan Dragon
+settle
+size hand 0 1
+=== Garruk's Uprising 3: without a large creature it does not trigger
+players 2
+bf 0 Garruk's Uprising; Forest*3; Hill Giant
+hand 0 Garruk's Uprising
+do
+cast Garruk's Uprising
+settle
+size hand 0 0
+=== Garruk's Uprising 3: the creature is gone as it resolves
+players 2
+bf 0 Forest*3; Shivan Dragon; Viscera Seer
+hand 0 Garruk's Uprising
+do
+cast Garruk's Uprising
+resolve
+stack 1
+act Viscera Seer
+cards Shivan Dragon
+resolve
+scry -
+settle
+size hand 0 0
+=== Garruk's Uprising 3: another large creature stands in for the first
+players 2
+bf 0 Forest*3; Shivan Dragon; Shivan Dragon; Viscera Seer
+hand 0 Garruk's Uprising
+do
+cast Garruk's Uprising
+resolve
+act Viscera Seer
+cards Shivan Dragon
+resolve
+scry -
+settle
+size hand 0 1
+=== Garruk's Uprising 4: the creature that entered is gone, the card is still drawn
+players 2
+bf 0 Garruk's Uprising; Mountain*6; Viscera Seer
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+resolve
+stack 1
+act Viscera Seer
+cards Shivan Dragon
+resolve
+scry -
+settle
+size hand 0 1
+=== Mystic Remora 1, 2: the fourth counter comes first, then {4} is paid
+players 2
+at 5 0 Untap
+bf 0 Mystic Remora !kage=3; Island*4
+do
+until Upkeep
+settle
+y
+settle
+taps 0 4
+on Mystic Remora age 4
+=== Mystic Remora 1: a part of the cost cannot be paid
+players 2
+at 5 0 Untap
+bf 0 Mystic Remora !kage=3; Island*3
+do
+until Upkeep
+settle
+refuse y
+settle
+taps 0 0
+=== Mystic Remora 1: not paid, it is sacrificed
+players 2
+at 5 0 Untap
+bf 0 Mystic Remora !kage=1; Island*3
+do
+until Upkeep
+settle
+n
+settle
+zone gy 0 Mystic Remora
+=== Ponder 1: the three cards are shuffled too
+players 2
+bf 0 Island
+hand 0 Ponder
+lib 0 Forest; Swamp; Plains
+do
+cast Ponder
+settle
+cards Forest; Swamp; Plains
+y
+settle
+event LibraryShuffled
+size lib 0 2
+size hand 0 1

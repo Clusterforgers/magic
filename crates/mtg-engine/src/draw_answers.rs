@@ -5,7 +5,8 @@
 //! the stack out on a copy of the state (the engine's own resolution, as the stack forecast does) and says no when one of
 //! the abilities is gone or cannot be used after it (its source destroyed, exiled, tapped or taken, its mana gone, its
 //! activation forbidden, its controller out of the game) and when the public state does not decide what the object does. It
-//! never reads a hidden card.
+//! never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
+//! played out, and the seat is asked when it would lose the draw or the game to it.
 
 use mtg_cards::ability::{Ability, Activators, Timing};
 use mtg_cards::cost::CostItem;
@@ -16,18 +17,25 @@ use crate::abilities::AbilityRef;
 use crate::ability_reader;
 use crate::characteristics::controller_of_object;
 use crate::decision::PriorityOptions;
+use crate::forecast;
 use crate::priority::abilities_now;
 use crate::stack_forecast;
 use crate::state::GameState;
 use crate::zones::Zone;
 
 /// Whether everything `player` can do now is draw cards with abilities of their own permanents, all of them still
-/// there to use once the object on top of the stack has resolved.
+/// there to use once the object on top of the stack has resolved or, with none, once the damage of the declared
+/// attackers has been dealt.
 pub fn only_waiting_draws(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
     if !only_draws(state, player, options) {
         return false;
     }
-    let Some(after) = stack_forecast::after_top(state) else {
+    let after = if state.stack().is_empty() {
+        forecast::after_combat(state)
+    } else {
+        stack_forecast::after_top(state)
+    };
+    let Some(after) = after else {
         return false;
     };
     let (later, _) = abilities_now(&after, player);

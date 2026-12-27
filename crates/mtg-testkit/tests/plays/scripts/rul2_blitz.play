@@ -1,0 +1,121 @@
+=== Jaxis, the Troublemaker 1, 12: the token has no counters and draws whenever it dies
+players 2
+bf 0 Jaxis, the Troublemaker; Grizzly Bears !p2; Mountain*2
+lib 0 Forest*5
+hand 0 Forest; Shock
+do
+act Jaxis, the Troublemaker
+cards Forest
+target Grizzly Bears
+settle
+pt Grizzly Bears~2 2/2
+is Grizzly Bears~2 Haste
+cast Shock > Grizzly Bears~2
+settle
+size hand 0 1
+=== Jaxis, the Troublemaker 4: a token copied is what its effect made
+players 2
+bf 0 Jaxis, the Troublemaker; Glorious Anthem; Plains*2; Mountain
+lib 0 Forest*5
+hand 0 Forest; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Jaxis, the Troublemaker > Soldier~1
+settle
+count 0 Soldier 3
+pt Soldier~3 2/2
+is Soldier~3 White
+until End
+settle
+count 0 Soldier 2
+size hand 0 1
+=== Jaxis, the Troublemaker 6: a Clone of the token is without haste and stays
+players 2
+bf 0 Jaxis, the Troublemaker; Grizzly Bears; Mountain; Island*4
+lib 0 Forest*5
+hand 0 Forest; Clone
+do
+act Jaxis, the Troublemaker
+cards Forest
+target Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears~2
+settle
+isnt Grizzly Bears~3 Haste
+until End
+settle
+count 0 Grizzly Bears 2
+size hand 0 1
+=== Jaxis, the Troublemaker 7: both tokens of Doubling Season are sacrificed
+players 2
+bf 0 Jaxis, the Troublemaker; Grizzly Bears; Mountain; Doubling Season
+lib 0 Forest*5
+hand 0 Forest
+do
+act Jaxis, the Troublemaker > Grizzly Bears
+settle
+count 0 Grizzly Bears 3
+until End
+settle
+count 0 Grizzly Bears 1
+size hand 0 2
+=== Black Mage's Rod 2, 4: of two Heroes one is equipped, and it moves for its cost
+players 2
+bf 0 Doubling Season; Swamp*5; Grizzly Bears
+hand 0 Black Mage's Rod
+do
+cast Black Mage's Rod
+settle
+count 0 Hero 2
+is Grizzly Bears Bear
+act Black Mage's Rod > Grizzly Bears
+settle
+attached Black Mage's Rod to Grizzly Bears
+is Grizzly Bears Wizard
+pt Grizzly Bears 3/2
+isnt Hero Wizard
+=== Black Mage's Rod 5: the ability resolves before the spell and though it is countered
+players 2
+bf 0 Swamp*2; Mountain
+bf 1 Island*2
+hand 0 Black Mage's Rod; Shock
+hand 1 Counterspell
+do
+cast Black Mage's Rod
+settle
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 19
+=== Double Vision 5: the copy keeps the mode
+players 2
+bf 0 Double Vision; Island; Mountain
+lib 0 Forest*9
+hand 0 Izzet Charm; Plains; Plains; Plains; Plains
+do
+cast Izzet Charm
+mode 2
+settle
+cards Plains; Plains
+settle
+cards Plains; Plains
+settle
+size hand 0 4
+=== Double Vision 6, 8: the copy keeps X and is not cast
+players 2
+bf 0 Double Vision; Mountain*4; Young Pyromancer
+hand 0 Blaze
+do
+cast Blaze
+num 3
+target p1
+settle
+n
+settle
+life 1 14
+count 0 Elemental 1

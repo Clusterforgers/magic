@@ -1,0 +1,30 @@
+=== Final Fortune 2: the extra turn skipped nobody loses
+players 2
+bf 0 Mountain*2; Stranglehold
+bf 1 Stranglehold
+hand 0 Final Fortune
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Final Fortune
+settle
+until 2.Main1
+turn 2 1
+until 3.Main1
+turn 3 0
+alive 0
+=== Final Fortune 2: the turn taken the game is lost at its end
+players 2
+bf 0 Mountain*2
+hand 0 Final Fortune
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Final Fortune
+settle
+until 2.Main1
+turn 2 0
+alive 0
+until 2.End
+settle
+left 0

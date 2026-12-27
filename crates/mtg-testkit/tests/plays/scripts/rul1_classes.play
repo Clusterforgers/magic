@@ -1,0 +1,100 @@
+=== Dualcaster Mage 5: the copy keeps the mode
+players 2
+bf 0 Mountain*5; Plains; Island
+hand 0 Boros Charm; Dualcaster Mage
+do
+cast Boros Charm
+mode 0
+target p1
+cast Dualcaster Mage
+settle
+target stack:Boros Charm
+settle
+n
+settle
+life 1 12
+=== Caretaker's Talent 2: the new token has neither the counters nor the Equipment nor the size of the old one
+players 2
+bf 0 Caretaker's Talent; Plains*4; Bonesplitter; Forest*2; Mountain
+lib 0 Forest*9
+hand 0 Raise the Alarm; Battlegrowth; Giant Growth
+do
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier~1
+settle
+act Bonesplitter > Soldier~1
+settle
+cast Giant Growth > Soldier~1
+settle
+act Caretaker's Talent
+settle
+target Soldier~1
+settle
+count 0 Soldier 3
+pt Soldier~1 7/5
+pt Soldier~3 1/1
+untapped Soldier~3
+=== Caretaker's Talent 4, 5, 6, 7, 8: level by level, each keeps what the ones before gave
+players 2
+bf 0 Caretaker's Talent; Plains*9
+bf 1 Mountain*2
+lib 0 Forest*9
+hand 0 Raise the Alarm; Raise the Alarm
+hand 1 Shock
+do
+cast Raise the Alarm
+settle
+size hand 0 2
+pt Soldier~1 1/1
+act Caretaker's Talent
+stack 1
+taps 0 3
+pt Soldier~1 1/1
+settle
+target Soldier~1
+settle
+count 0 Soldier 3
+act Caretaker's Talent
+taps 0 7
+settle
+pt Soldier~1 3/3
+refuse act Caretaker's Talent
+until 2.Main1
+until 3.Main1
+cast Raise the Alarm
+settle
+size hand 0 3
+=== Ranger Class 5, 8: the second level can't be skipped
+players 2
+bf 0 Ranger Class; Forest*9
+lib 0 Grizzly Bears; Forest*9
+do
+cannot lib:Grizzly Bears
+act Ranger Class
+taps 0 2
+settle
+cannot lib:Grizzly Bears
+act Ranger Class
+taps 0 6
+settle
+can lib:Grizzly Bears
+=== Wizard Class 4, 7: the trigger of level 2 comes as the level is reached, the level ability is answered on the stack
+players 2
+bf 0 Wizard Class; Island*3
+bf 1 Island
+lib 0 Forest*9
+hand 1 Stifle
+do
+act Wizard Class
+pass
+cast Stifle > stack:ability of Wizard Class
+settle
+size hand 0 0
+until 3.Main1
+act Wizard Class
+taps 0 3
+resolve
+stack 1
+settle
+size hand 0 3

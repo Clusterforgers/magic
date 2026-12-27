@@ -64,13 +64,13 @@ pub(crate) fn kind_of(state: &GameState, id: ObjectId) -> Option<Kind> {
     KINDS
         .iter()
         .find(|(name, _)| {
-            let removed = held.is_some_and(|chars| {
-                has(&chars.subtypes_removed, name)
-                    || !chars.clread26_holds(&Subtype((*name).to_owned()))
-            });
-            !removed
-                && (has(&object.card().subtypes, name)
-                    || held.is_some_and(|chars| has(&chars.subtypes, name)))
+            let named = has(&object.card().subtypes, name)
+                || held.is_some_and(|chars| has(&chars.subtypes, name));
+            named
+                && !held.is_some_and(|chars| {
+                    has(&chars.subtypes_removed, name)
+                        || !chars.clread26_holds(&Subtype((*name).to_owned()))
+                })
         })
         .map(|(_, kind)| *kind)
 }
@@ -657,6 +657,8 @@ pub(crate) fn state_based(state: &GameState, leaving: &[ObjectId]) -> Vec<Event>
             (None, Some(player)) => legal_player_host(state, id, player),
             (None, None) => false,
         };
+        // Reconfigure lets a creature become attached, but one that is a creature still comes off (March of the Machines).
+        let creature = || characteristics(state, id).is_some_and(|chars| chars.is_creature());
         // The enchant ability of an Aura the engine does not run is a clause the table follows: its controller attaches it
         // by hand (`manual.rs`), so it waits unattached.
         let by_hand = !attached && !object.card().manual.is_empty();
@@ -671,7 +673,7 @@ pub(crate) fn state_based(state: &GameState, leaving: &[ObjectId]) -> Vec<Event>
                 to: Zone::Graveyard(object.owner()),
                 cause: ZoneCause::StateBased(StateRule::UnattachedAura),
             }),
-            Some(Kind::Equipment | Kind::Fortification) if attached && !legal() => {
+            Some(Kind::Equipment | Kind::Fortification) if attached && (creature() || !legal()) => {
                 events.push(Event::Unattached { object: id });
             }
             None if attached => events.push(Event::Unattached { object: id }),
@@ -983,6 +985,36 @@ mod tests {
             .map(|(name, put)| ((*name).to_owned(), *put))
             .collect();
         assert_eq!(actions(&attached), expected);
+    }
+
+    #[rstest]
+    #[case::of_what_is_no_creature(r#"{"Type":"Artifact"},{"Not":{"Type":"Creature"}}"#, &[("Reconfigurer", false)])]
+    #[case::of_nothing_here(r#"{"Type":"Land"}"#, &[])]
+    fn an_equipment_with_reconfigure_that_is_a_creature_after_all_comes_off(
+        #[case] affected: &str,
+        #[case] expected: &[(&str, bool)],
+    ) {
+        let march = format!(
+            r#"{{"Static":{{"affected":{{"Each":[{affected}]}},"mods":[{{"AddType":"Creature"}}]}}}}"#
+        );
+        let kinds = [CardType::Artifact, CardType::Creature];
+        let mut game = setup(
+            vec![vec![], vec![]],
+            vec![
+                vec![
+                    creature("Wolf", 2, 2),
+                    card("Reconfigurer", &kinds, "Equipment", &[RECONFIGURE]),
+                    card("March", &[CardType::Enchantment], "", &[&march]),
+                ],
+                vec![],
+            ],
+        );
+        game.players[0].battlefield[1].attached_to = Some((0, 0));
+        let expected: Vec<(String, bool)> = expected
+            .iter()
+            .map(|(name, put)| ((*name).to_owned(), *put))
+            .collect();
+        assert_eq!(done_to(&GameState::from_setup(&game).unwrap()), expected);
     }
 
     /// Seat 0: a Warden creature whose rule bans the attachments `banned` selects from it, the Halo Aura and the Blade

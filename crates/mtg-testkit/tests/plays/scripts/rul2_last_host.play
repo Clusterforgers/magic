@@ -1,0 +1,15 @@
+=== Hydra's Growth 1: with the Aura gone the creature still gets its counter
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Forest*2
+hand 0 Hydra's Growth
+hand 1 Naturalize
+do
+cast Hydra's Growth > Grizzly Bears
+resolve
+stack 1
+pass
+cast Naturalize > Hydra's Growth
+settle
+pt Grizzly Bears 3/3
+zone gy 0 Hydra's Growth

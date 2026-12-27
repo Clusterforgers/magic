@@ -1,0 +1,19 @@
+=== The Borg Queen 1: an assimilated Dryad Arbor stays a Forest land
+players 2
+bf 0 Island*6; Plains; Swamp
+hand 0 The Borg Queen
+lib 1 Shock; Dryad Arbor; Forest*3
+do
+cast The Borg Queen
+settle
+target p1
+settle
+count 0 Dryad Arbor 1
+is Dryad Arbor Borg
+is Dryad Arbor Forest
+is Dryad Arbor Land
+is Dryad Arbor Artifact
+is Dryad Arbor Creature
+isnt Dryad Arbor Dryad
+on Dryad Arbor +1/+1 1
+size lib 1 4

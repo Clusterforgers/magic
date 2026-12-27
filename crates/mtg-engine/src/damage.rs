@@ -598,6 +598,43 @@ fn deal(
     events
 }
 
+/// The batch with one life gain for each source with lifelink, after the last damage it deals: a source that damages
+/// several recipients at the same time gains its controller life once (CR 119.9, 702.15e).
+pub(crate) fn one_gain_a_source(events: Vec<Event>) -> Vec<Event> {
+    let mut gains: Vec<(ObjectId, Event)> = Vec::new();
+    let mut batch: Vec<Event> = Vec::with_capacity(events.len());
+    for event in events {
+        let (
+            Some(&Event::DamageDealt { source, .. }),
+            Event::LifeGained {
+                player: gainer,
+                amount: more,
+            },
+        ) = (batch.last(), &event)
+        else {
+            batch.push(event);
+            continue;
+        };
+        let known = gains.iter_mut().find_map(|(from, gain)| match gain {
+            Event::LifeGained { player, amount } if *from == source && player == gainer => {
+                Some(amount)
+            }
+            _ => None,
+        });
+        match known {
+            Some(amount) => *amount = amount.saturating_add(*more),
+            None => gains.push((source, event)),
+        }
+    }
+    for (source, gain) in gains {
+        let last = batch.iter().rposition(
+            |event| matches!(event, Event::DamageDealt { source: from, .. } if *from == source),
+        );
+        batch.insert(last.map_or(batch.len(), |at| at + 1), gain);
+    }
+    batch
+}
+
 /// All combat damage for `pass`, dealt simultaneously from the same pre-damage state.
 ///
 /// An attacker whose controller has not divided its damage yet deals the default division, which is what
@@ -635,12 +672,12 @@ pub(crate) fn damage_events(state: &GameState, pass: DamagePass) -> Vec<Event> {
             }
         }
     }
-    events
+    one_gain_a_source(events)
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the default division gives each blocker lethal damage in order and puts the rest on the last blocker or, with trample, on the player attacked; a controller has a choice exactly when there is more than one way to divide; and a division is accepted exactly when it respects lethal damage before the player, for any power and toughness mix.
+    //! Goal: the default division gives each blocker lethal damage in order and puts the rest on the last blocker or, with trample, on the player attacked; a controller has a choice exactly when there is more than one way to divide; and a division is accepted exactly when it respects lethal damage before the player, for any power and toughness mix; a source with lifelink that deals damage to several at one time gains life once, each source its own.
     use super::*;
     use mtg_core::ids::PlayerId;
     use proptest::prelude::*;
@@ -660,6 +697,48 @@ mod tests {
             unblocked: false,
             whole: Vec::new(),
         }
+    }
+
+    /// Damage of 2 from each source in turn, each followed by the life its controller gains for it.
+    #[rstest]
+    #[case::one_source_two_recipients(&[1, 1], &[(1, 4)])]
+    #[case::two_sources(&[1, 2], &[(1, 2), (2, 2)])]
+    #[case::two_sources_in_turns(&[1, 2, 1], &[(2, 2), (1, 4)])]
+    #[case::one_and_one(&[1], &[(1, 2)])]
+    fn a_source_gains_life_once_for_all_it_deals(
+        #[case] sources: &[u64],
+        #[case] gains: &[(u64, u32)],
+    ) {
+        let dealt = |source: u64| Event::DamageDealt {
+            source: ObjectId(source),
+            target: PLAYER,
+            amount: 2,
+            deathtouch: false,
+            form: crate::combat::DamageForm::Normal,
+            toxic: 0,
+            unpreventable: false,
+        };
+        let gained = |amount: u32| Event::LifeGained {
+            player: PlayerId(0),
+            amount,
+        };
+        let batch: Vec<Event> = sources
+            .iter()
+            .flat_map(|source| [dealt(*source), gained(2)])
+            .collect();
+        let joined = one_gain_a_source(batch);
+        let found: Vec<(u64, u32)> = joined
+            .windows(2)
+            .filter_map(|pair| match pair {
+                [
+                    Event::DamageDealt { source, .. },
+                    Event::LifeGained { amount, .. },
+                ] => Some((source.0, *amount)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(found, gains);
+        assert_eq!(joined.len(), sources.len() + gains.len());
     }
 
     /// The blockers' shares and what is left for the player, from a division.

@@ -4,7 +4,7 @@
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::mp1_spell_limit::{Limit, faces_within, value_as};
+use super::mp1_spell_limit::{Limit, faces_within, forms, value_as};
 use super::wrong_effect;
 use crate::announce::Granted;
 use crate::choose::{CardsOptions, Choice, Target};
@@ -91,7 +91,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 continue;
             }
             let faces = faces_within(cx, card, limit)?
-                .unwrap_or_else(|| crate::faces::candidates(state, card.id()))
+                .unwrap_or_else(|| forms(state, card))
                 .into_iter()
                 .filter(|face| room.is_none_or(|room| value_as(cx, card.id(), *face) <= room))
                 .collect::<Vec<_>>();

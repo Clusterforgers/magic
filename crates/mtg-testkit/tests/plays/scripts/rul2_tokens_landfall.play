@@ -1,0 +1,103 @@
+=== Tireless Provisioner 1: Food is an artifact type and no creature type
+players 2
+bf 0 Tireless Provisioner; Changeling Outcast; Maskwood Nexus; Gingerbrute
+hand 0 Forest
+do
+land Forest
+settle
+mode 0
+settle
+is Food Food
+is Food Artifact
+isnt Food Creature
+isnt Changeling Outcast Food
+isnt Tireless Provisioner Food
+is Gingerbrute Food
+=== Tireless Provisioner 2: one Food does not pay two costs
+players 2
+bf 0 Maraleaf Rider; Tireless Provisioner; Forest
+bf 1 Grizzly Bears
+hand 0 Forest
+do
+land Forest
+settle
+mode 0
+settle
+can Food
+can Maraleaf Rider
+act Food
+stack 1
+cannot Food
+cannot Maraleaf Rider
+=== Maraleaf Rider 2: the Food given for the Rider gains no life
+players 2
+bf 0 Maraleaf Rider; Gingerbrute; Forest*2
+bf 1 Grizzly Bears
+do
+act Maraleaf Rider > Grizzly Bears
+cannot Gingerbrute
+settle
+life 0 20
+=== Scute Swarm 4: the token copies itself too
+players 2
+bf 0 Scute Swarm; Forest*6
+hand 0 Forest; Forest
+do
+land Forest
+settle
+count 0 Scute Swarm 2
+until 3.Main1
+land Forest
+settle
+count 0 Scute Swarm 4
+=== Scute Swarm 5: counters, damage and other effects are not copied
+players 2
+bf 0 Scute Swarm !p2 !d1; Forest*6; Glorious Anthem
+hand 0 Forest; Giant Growth
+do
+cast Giant Growth > Scute Swarm
+settle
+pt Scute Swarm 7/7
+land Forest
+settle
+pt Scute Swarm~2 2/2
+on Scute Swarm~2 +1/+1 0
+damaged Scute Swarm~2 0
+=== Scute Swarm 5: a copy effect on it is copied
+players 2
+bf 0 Scute Swarm; Forest*6; Island*2; Serra Angel
+hand 0 Forest; Cytoshape
+do
+land Forest
+cast Cytoshape > Scute Swarm
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 3
+until 2.Main1
+count 0 Serra Angel 2
+count 0 Scute Swarm 1
+=== Scute Swarm 5: other effects on it, abilities taken and power set, are not copied
+players 2
+bf 0 Scute Swarm; Forest*6; Island*2
+hand 0 Forest; Turn to Frog
+do
+land Forest
+cast Turn to Frog > Scute Swarm
+settle
+isnt Scute Swarm~2 Frog
+is Scute Swarm~2 Green
+is Scute Swarm~1 Blue
+=== Scute Swarm 6: gone before the ability resolves, it is copied as it last was
+players 2
+bf 0 Scute Swarm; Forest*6
+bf 1 Mountain
+hand 0 Forest
+hand 1 Shock
+do
+land Forest
+pass
+cast Shock > Scute Swarm
+settle
+zone gy 0 Scute Swarm
+count 0 Scute Swarm 1

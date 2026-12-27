@@ -485,12 +485,14 @@ fn payment_events(
             }
         }
     }
-    // The permanents the mana abilities tap: their sources and what their costs take.
+    // The permanents the payment taps: the sources of the mana, what their costs take and what helps pay.
     let tapping: Vec<ObjectId> = spent
         .steps
         .iter()
         .map(|step| step.source.object)
         .chain(taken.iter().flatten().flatten().copied())
+        .chain(payment.convoke.iter().map(|convoked| convoked.creature))
+        .chain(payment.improvise.iter().copied())
         .collect();
     let (later, announced) = r5506_moved_after_mana(announced, &tapping);
     events.extend(announced);
@@ -548,8 +550,8 @@ fn payment_events(
     Ok(events)
 }
 
-/// The sacrifices, returns and exiles among `announced` of the permanents `tapping` that the payment's mana abilities tap (their sources
-/// and what their costs take), taken out to follow the mana activations (CR 601.2g, 601.2h), and the rest of
+/// The sacrifices, returns and exiles among `announced` of the permanents `tapping` that the payment taps (the sources of the mana,
+/// what their costs take and what helps pay), taken out to follow the mana activations (CR 601.2g, 601.2h), and the rest of
 /// `announced`.
 fn r5506_moved_after_mana(announced: Vec<Event>, tapping: &[ObjectId]) -> (Vec<Event>, Vec<Event>) {
     announced.into_iter().partition(|event| {

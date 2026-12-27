@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import { anchor } from '@/features/learn/anchors'
 import { usePlay } from '@/features/game/gameContext'
 import { useAfterDelay } from '@/hooks/useAfterDelay'
@@ -13,6 +13,7 @@ import { NothingToDoBanner } from './prompt/NothingToDoBanner'
 import { ownDecision } from './prompt/ownDecision'
 import { bannerInputOf, isYourTurn } from './selectors'
 import { StackChips } from './StackChips'
+import { useUnderDock } from './stripRoom'
 import { TurnTicker } from './turn/TurnTicker'
 import { useIsReplay } from './tableOptions'
 import { priorityHolders, priorityText, replayLine, waitingOn, waitingText } from './turnText'
@@ -109,6 +110,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
   // The server passes for this seat while it holds priority: then the holder is the status, and is said once.
   const passing = !mine && ownPriority && line === null && waiting.kind === 'idle' && stage === 'Turns'
   const status = line ?? (passing ? holder : waitingText(waiting, name))
+  const sheet = useRef<HTMLDivElement>(null)
+  const underDock = useUnderDock(sheet)
   return (
     <section
       aria-label="Turn and priority"
@@ -119,11 +122,16 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
       className="pointer-events-none relative z-20 min-h-0 max-sm:[&_[data-slot=combat-key]]:hidden"
     >
       <div
+        ref={sheet}
         data-slot="shared-sheet"
         data-fx-anchor="stack"
         data-your-turn={yourTurn || undefined}
         // The strip starts beside the pod column, which keeps the life of the seat above it in view.
-        style={inset === 0 ? undefined : { left: inset }}
+        // What a question grown over the strip would cover ends before it.
+        style={{
+          ...(inset === 0 ? {} : { left: inset }),
+          ...(underDock === 0 ? {} : { paddingRight: underDock }),
+        }}
         // The edge takes the colour of the phase; on your turn the gold glow of `your-turn-cue` lies outside it.
         data-phase-tokens=""
         data-themed=""
@@ -144,8 +152,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
           <div
             data-slot="strip-status"
             // What does not fit beside the status wraps under the strut, which is as high as the strip: a part of this
-            // line stands whole or not at all.
-            className="flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
+            // line stands whole or not at all. In a strip cut short by the dock the stack keeps all the room.
+            className="sm:@max-[24rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:hidden flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
           >
             {mine ? null : (
               <p

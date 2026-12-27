@@ -1,0 +1,136 @@
+=== Summon: Bahamut 1, 5: the values are added as the ability resolves, X counts 0
+players 2
+bf 0 Summon: Bahamut !klore=3; Hangarback Walker !p2; Hill Giant; Serra Angel
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+stack 1
+pass
+cast Murder > Serra Angel
+settle
+life 1 16
+zone gy 0 Serra Angel; Summon: Bahamut
+=== Summon: Bahamut 3: two chapters at once are ordered, their targets chosen first
+players 2
+bf 0 Vorinclex, Monstrous Raider; Forest*9
+bf 1 Hill Giant; Serra Angel
+hand 0 Summon: Bahamut
+do
+cast Summon: Bahamut
+resolve
+on Summon: Bahamut lore 2
+order 0,1
+target Hill Giant
+target Serra Angel
+stack 2
+settle
+count 1 Hill Giant 0
+count 1 Serra Angel 0
+=== History of Benalia 3: two chapters at once
+players 2
+bf 0 Vorinclex, Monstrous Raider; Plains*3
+hand 0 History of Benalia
+do
+cast History of Benalia
+settle
+count 0 Knight 2
+on History of Benalia lore 2
+=== Summon: Bahamut 6: without its chapters it stays and gets no counter
+players 2
+bf 0 Summon: Bahamut !klore=3; Humility
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 3.Main1
+stack 0
+on Summon: Bahamut lore 3
+pt Summon: Bahamut 1/1
+count 0 Summon: Bahamut 1
+=== Summon: Bahamut 6: with more counters than chapters it stays too
+players 2
+bf 0 Summon: Bahamut !klore=5; Humility
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 2.Main1
+count 0 Summon: Bahamut 1
+=== Urza's Saga 6: a Saga that is only a Mountain stays
+players 2
+bf 0 Urza's Saga !klore=2; Blood Moon
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 3.Main1
+stack 0
+count 0 Urza's Saga 1
+on Urza's Saga lore 2
+=== Summon: Bahamut 7: the chapter resolves though the Saga is gone
+players 2
+bf 0 Summon: Bahamut !klore=2
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 3.Main1
+stack 1
+pass
+cast Murder > Summon: Bahamut
+settle
+size hand 0 3
+=== History of Benalia 7: the chapter resolves though its counters are gone
+players 2
+bf 0 Swamp*2; Plains*3; Vampire Hexmage
+hand 0 History of Benalia
+do
+cast History of Benalia
+resolve
+act Vampire Hexmage > History of Benalia
+settle
+on History of Benalia lore 0
+count 0 Knight 1
+=== History of Benalia 10: a counter taken off triggers nothing, one put on again does
+players 2
+at 1 0 Main2
+bf 0 Power Conduit; History of Benalia !klore=1; Grizzly Bears; Mountain
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Power Conduit
+mode 1
+target Grizzly Bears
+settle
+on History of Benalia lore 0
+count 0 Knight 0
+until 3.Main1
+settle
+on History of Benalia lore 1
+count 0 Knight 1
+=== Summon: Bahamut 8: the back of a double-faced permanent counts as its front
+players 2
+bf 0 Summon: Bahamut !klore=3; Delver of Secrets // Insectile Aberration
+lib 0 Shock; Forest*5
+lib 1 Forest*5
+do
+settle
+life 1 19
+=== Summon: Bahamut 9: its flying holds with any number of counters
+players 2
+bf 0 Summon: Bahamut !klore=1
+do
+is Summon: Bahamut Flying
+is Summon: Bahamut Dragon
+=== Summon: Bahamut 12: it is sacrificed once the last chapter has left the stack
+players 2
+bf 0 Summon: Bahamut !klore=3
+bf 1 Llanowar Elves
+lib 0 Forest*5
+lib 1 Forest*5
+do
+stack 1
+count 0 Summon: Bahamut 1
+settle
+count 0 Summon: Bahamut 0
+stack 0

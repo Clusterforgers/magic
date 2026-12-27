@@ -20,8 +20,8 @@
 //!    empty stack, where what a seat holds shows anyway (a land or a spell is played in plain sight) and it is passed
 //!    for at once.
 //!
-//!    A seat whose only answers to another seat's object are card-draw abilities of its own board that are still there
-//!    after it (a Clue, a Mind Stone; [`draw_answers::only_waiting_draws`]) is passed for as one that cannot act: the
+//!    A seat whose only answers to another seat's object, or to the attack of another seat's turn, are card-draw abilities of its own board that are still there
+//!    after it or after the damage (a Clue, a Mind Stone; [`draw_answers::only_waiting_draws`]) is passed for as one that cannot act: the
 //!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
 //!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
 //!
@@ -138,6 +138,15 @@ impl Window {
             || (self.own_turn && self.step.is_main())
     }
 
+    /// Whether the seat is asked here for what another seat does: an object of theirs on the stack, or the attackers and
+    /// blockers of their turn with nothing on it.
+    pub(crate) fn others_do(self) -> bool {
+        self.others_object
+            || (!self.own_turn
+                && !self.stack
+                && matches!(self.step, Step::DeclareAttackers | Step::DeclareBlockers))
+    }
+
     /// Whether a seat that ends its turns by hand (`by_hand`) is held here: its own end step, the last step of its
     /// turn where a player gets priority.
     pub(crate) fn holds_turn_end(self, by_hand: bool) -> bool {
@@ -224,7 +233,7 @@ pub(crate) fn verdict(
         && draws_before_its_turn(state, seat)
         && draw_answers::can_draw(state, seat, options);
     let useful = options.can_act
-        && !(window.others_object && draw_answers::only_waiting_draws(state, seat, options));
+        && !(window.others_do() && draw_answers::only_waiting_draws(state, seat, options));
     let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
     let smart = stops.auto_choices(seat).smart_stops && !yielding;
     smart::widen(judged, window, smart, state, seat, options)

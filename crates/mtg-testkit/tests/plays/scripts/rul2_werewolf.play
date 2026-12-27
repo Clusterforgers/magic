@@ -1,0 +1,43 @@
+=== Duskwatch Recruiter 1: its ability is used with the transformation on the stack
+players 2
+bf 0 Duskwatch Recruiter // Krallenhorde Howler; Forest*3
+lib 0 Forest*2; Grizzly Bears; Forest*5
+lib 1 Forest*5
+do
+until 2.Upkeep
+stack 1
+pass
+act Duskwatch Recruiter
+resolve
+cards Grizzly Bears
+cards Forest; Forest
+settle
+zone hand 0 Grizzly Bears
+count 0 Krallenhorde Howler 1
+=== Duskwatch Recruiter 2: a Werewolf that came with no spell cast turns at the next upkeep
+players 2
+gy 0 Duskwatch Recruiter // Krallenhorde Howler
+bf 0 Sheoldred, Whispering One
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 3.Upkeep
+target Duskwatch Recruiter
+settle
+count 0 Duskwatch Recruiter 1
+until 4.Upkeep
+order 0,1
+until 4.Main1
+count 0 Krallenhorde Howler 1
+=== Duskwatch Recruiter 2: a spell cast before it came keeps it as it is
+players 2
+bf 0 Forest*2; Mountain
+hand 0 Shock; Duskwatch Recruiter // Krallenhorde Howler
+lib 1 Forest*5
+do
+cast Shock > p1
+settle
+cast Duskwatch Recruiter
+settle
+until 2.Main1
+count 0 Duskwatch Recruiter 1

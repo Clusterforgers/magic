@@ -1,0 +1,59 @@
+=== Crypt Ghast 1, 4: paid once as it resolves, before the spell and though the spell is countered
+players 2
+bf 0 Swamp*4; Mountain; Syndic of Tithes
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+resolve
+resolve
+y
+settle
+life 1 19
+life 0 21
+
+=== Crypt Ghast 1: two extort abilities are paid for one by one
+players 2
+bf 0 Swamp*3; Mountain; Syndic of Tithes; Crypt Ghast
+hand 0 Shock
+do
+cast Shock > p1
+order
+resolve
+y
+resolve
+y
+settle
+life 1 16
+life 0 22
+
+=== Crypt Ghast 2: the life gained is what was lost, three opponents of whom one can't lose life
+players 4
+bf 0 Swamp*2; Mountain; Syndic of Tithes
+bf 1 Platinum Emperion
+hand 0 Shock
+do
+cast Shock > p2
+resolve
+y
+settle
+life 0 22
+life 1 20
+life 2 17
+life 3 19
+
+=== Crypt Ghast 3: it targets nobody
+players 2
+bf 0 Swamp*2; Memnite; Mountain; Crypt Ghast
+bf 1 Leyline of Sanctity
+hand 0 Shock
+do
+cast Shock > Memnite
+resolve
+y
+settle
+life 1 19
+life 0 21

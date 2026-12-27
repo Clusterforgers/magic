@@ -1,0 +1,12 @@
+=== Mirko, Obsessive Theorist 1: with one card in the library surveil two triggers once
+players 2
+bf 0 Mirko, Obsessive Theorist; Swamp*4
+bf 1 Hill Giant
+hand 0 Price of Fame
+lib 0 Forest
+do
+cast Price of Fame > Hill Giant
+settle
+cards Forest
+settle
+pt Mirko, Obsessive Theorist 2/4

@@ -1,0 +1,76 @@
+=== Batwing Brume 1: white mana spent on the generic part counts
+players 2
+at 2 1 Main1
+bf 0 Swamp; Plains
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Batwing Brume
+do
+until 2.Att
+attack Hill Giant>0; Grizzly Bears>0
+pass
+mana Swamp for B
+mana Plains for W
+cast Batwing Brume
+settle
+until 2.Main2
+life 0 20
+life 1 18
+=== Batwing Brume 1: with black mana alone the damage is dealt
+players 2
+at 2 1 Main1
+bf 0 Swamp*2
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Batwing Brume
+do
+until 2.Att
+attack Hill Giant>0; Grizzly Bears>0
+pass
+cast Batwing Brume
+settle
+until 2.Main2
+life 0 15
+life 1 18
+=== Batwing Brume 3: the copy has seen no mana
+players 2
+at 2 1 Main1
+bf 0 Swamp; Plains; Mountain*2
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Batwing Brume; Reverberate
+do
+until 2.Att
+attack Hill Giant>0; Grizzly Bears>0
+pass
+mana Swamp for B
+mana Plains for W
+cast Batwing Brume
+cast Reverberate > stack:Batwing Brume
+settle
+life 1 18
+=== Moonhold 2: one mana of a colour is enough for its part
+players 2
+at 2 1 Main1
+bf 0 Mountain*2; Plains
+bf 1 Forest*2
+hand 0 Moonhold
+hand 1 Forest; Grizzly Bears
+do
+pass
+cast Moonhold > p1
+settle
+refuse land Forest
+refuse cast Grizzly Bears
+=== Moonhold 2: without white mana creature spells are cast
+players 2
+at 2 1 Main1
+bf 0 Mountain*3
+bf 1 Forest*2
+hand 0 Moonhold
+hand 1 Forest; Grizzly Bears
+do
+pass
+cast Moonhold > p1
+settle
+refuse land Forest
+cast Grizzly Bears
+settle
+count 1 Grizzly Bears 1

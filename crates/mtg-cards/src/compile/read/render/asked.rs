@@ -10,6 +10,7 @@ use std::ops::Range;
 
 use super::super::table_work::bounded;
 use super::alternatives;
+use super::have::have;
 use crate::ability::Ability;
 use crate::effect::{Effect, branch_mut, branches};
 use crate::refs::TargetSpec;
@@ -107,7 +108,9 @@ const MOST_WORK: usize = 70_000;
 /// The writer's words of an ability, as `render_ability` gives them, for a game that waits for them; `None` also when
 /// they take over `MOST_WORK`.
 pub fn table_words(ability: &Ability) -> Option<String> {
-    bounded(MOST_WORK, || super::ability(ability)).flatten()
+    bounded(MOST_WORK, || super::ability(ability))
+        .flatten()
+        .map(have)
 }
 
 /// The words of an ability as the table shows them: the writer's (`table_words`), else the first of the wordings written
@@ -117,6 +120,7 @@ pub fn rules_words(ability: &Ability) -> Option<String> {
         super::ability(ability).or_else(|| super::written_variants(ability).into_iter().next())
     })
     .flatten()
+    .map(have)
 }
 
 /// The words of `ability` in lower case (`rules_words`), its card's name for `~`.
@@ -283,7 +287,7 @@ fn worded(
         alternatives(level.targets, level.list.get(run)?)
             .into_iter()
             .take(WORDINGS)
-            .find_map(|sentences| found(&sentences.join(". "), whole, within.clone()))
+            .find_map(|sentences| found(&have(sentences.join(". ")), whole, within.clone()))
     })
 }
 

@@ -1,0 +1,14 @@
+=== Genesis Ultimatum 2: permanent cards may stay behind and go to the hand
+players 2
+bf 0 Forest*2; Island*3; Mountain*2
+hand 0 Genesis Ultimatum
+lib 0 Grizzly Bears; Shock; Forest; Hill Giant; Island; Swamp
+do
+cast Genesis Ultimatum
+settle
+refuse cards Shock
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 0 4
+zone exile Genesis Ultimatum

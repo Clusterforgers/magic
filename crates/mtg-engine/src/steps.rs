@@ -19,7 +19,7 @@ use crate::flow::Progress;
 use crate::object::{GameObject, PermanentState};
 use crate::player::Player;
 use crate::priority::all_passed;
-use crate::rules::{cant_draw, max_hand_size, no_max_hand_size, skips_draw_step, untap_during};
+use crate::rules::{cant_draw, max_hand_size, skips_draw_step, untap_during};
 use crate::stack::resolve_top;
 use crate::state::{GameResult, GameState};
 use crate::turn::{ExtraTurn, Step};
@@ -200,8 +200,10 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
             _ => None,
         })
         .collect();
+    // What phased out under a player who left phases in where that player's next turn would have begun (CR 702.26n).
     let mut events: Vec<Event> = actives
         .iter()
+        .chain(&state.turn.departed_now())
         .flat_map(|player| crate::phasing::in_events(state, *player))
         .collect();
     events.splice(0..0, leaving);
@@ -648,11 +650,7 @@ fn cleanup(state: &GameState) -> Progress {
     };
     for active in actives {
         let hand = state.zone(Zone::Hand(active));
-        let most = state
-            .ruleset()
-            .max_hand_size()
-            .filter(|_| !no_max_hand_size(state, active))
-            .map(|base| max_hand_size(state, active, base));
+        let most = max_hand_size(state, active, state.ruleset().max_hand_size());
         if let Some(most) = most.filter(|most| hand.len() > *most) {
             return Progress::Decide(Decision {
                 player: active,

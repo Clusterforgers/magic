@@ -617,6 +617,27 @@ fn r6601_blight_x_puts_the_x_announced_on_one_creature(#[values(0, 1, 4)] x: u32
     ));
 }
 
+#[rstest]
+#[case::no_counters_at_all(r#""PutCounter""#, "charge", false)]
+#[case::no_such_counters(r#"{"PutCounterOf":"-1/-1"}"#, "-1/-1", false)]
+#[case::other_counters(r#"{"PutCounterOf":"-1/-1"}"#, "charge", true)]
+fn counters_a_rule_forbids_are_no_payment(
+    #[case] action: &str,
+    #[case] counter: &str,
+    #[case] payable: bool,
+) {
+    let rule = format!(
+        r#"{{"Rule":{{"rule":{{"Cant":{{"who":{{"Each":[{{"Type":"Creature"}}]}},"action":{action}}}}}}}}}"#
+    );
+    let ban = CardDefinition::new("Ban")
+        .with_type(CardType::Enchantment)
+        .with_rules(serde_json::from_str(&rule).unwrap());
+    let board = vec![creature("Source", 1, 1), Arc::new(ban)];
+    let game = GameState::from_setup(&setup(vec![vec![], vec![]], vec![board, vec![]])).unwrap();
+    let put = part(&format!(r#"{{"PutCounters":{{"counter":"{counter}"}}}}"#));
+    assert_eq!(put.payable(&payer(&game, &[]), &[]).is_some(), payable);
+}
+
 /// `game` with the Source attached to the tapped Ogre, or to the Giant of seat 1.
 fn attached_game(host: (usize, usize)) -> GameState {
     let mut game = setup(

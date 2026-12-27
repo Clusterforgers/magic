@@ -1,0 +1,22 @@
+=== Maelstrom Pulse 3: a target that left saves the others of its name
+players 2
+bf 0 Swamp*2; Forest
+bf 1 Grizzly Bears*2; Island
+hand 0 Maelstrom Pulse
+hand 1 Unsummon
+do
+cast Maelstrom Pulse > Grizzly Bears~1
+pass
+cast Unsummon > Grizzly Bears~1
+settle
+count 1 Grizzly Bears 1
+=== Maelstrom Pulse 3: an indestructible target stays and the others of its name go
+players 2
+bf 0 Swamp*2; Forest
+bf 1 Grizzly Bears*2; Mithril Coat !a1.0; Hill Giant
+hand 0 Maelstrom Pulse
+do
+cast Maelstrom Pulse > Grizzly Bears~1
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 1

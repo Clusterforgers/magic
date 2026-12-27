@@ -1,0 +1,78 @@
+=== Badgermole Cub 1, 5: a creature tapped for its own mana gives one more, without the stack
+players 2
+bf 0 Badgermole Cub; Llanowar Elves; Forest
+do
+mana Llanowar Elves
+stack 0
+pool 0 GG
+mana Forest
+pool 0 GGG
+=== Badgermole Cub 5: a creature tapped for another object's ability gives nothing more
+players 2
+bf 0 Badgermole Cub; Springleaf Drum; Memnite
+do
+act Springleaf Drum
+cards Memnite
+resolve
+opt Color(Black)
+settle
+pool 0 B
+=== Badgermole Cub 3, 7: a land that is a creature already is earthbent again, colorless
+players 2
+bf 0 Forest*4; Badgermole; Memnite
+hand 0 Badgermole Cub; Badgermole Cub
+do
+cast Badgermole Cub
+settle
+target Forest~1
+settle
+pt Forest~1 1/1
+cast Badgermole Cub
+settle
+target Forest~1
+settle
+pt Forest~1 2/2
+is Forest~1 Haste
+isnt Forest~1 Green
+=== Badgermole Cub 4: returned to the hand the land stays there
+players 2
+bf 0 Forest*2; Plains; Snow-Covered Island*5
+hand 0 Badgermole Cub; Boomerang
+do
+cast Badgermole Cub
+settle
+target Plains
+settle
+cast Boomerang > Plains
+settle
+zone hand 0 Plains
+count 0 Plains 0
+=== Badgermole Cub 4: dead or exiled it comes back tapped
+players 2
+bf 0 Forest*2; Plains; Mountain
+hand 0 Badgermole Cub; Shock
+do
+cast Badgermole Cub
+settle
+target Plains
+settle
+cast Shock > Plains
+settle
+count 0 Plains 1
+tapped Plains
+isnt Plains Creature
+=== Badgermole Cub 6: the land gone in response, nothing is earthbent
+players 2
+bf 0 Forest*2; Plains
+bf 1 Island*2
+hand 0 Badgermole Cub
+hand 1 Boomerang
+do
+cast Badgermole Cub
+settle
+target Plains
+pass
+cast Boomerang > Plains
+settle
+zone hand 0 Plains
+isnt Forest~1 Creature

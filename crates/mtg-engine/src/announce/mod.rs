@@ -34,6 +34,8 @@ pub(crate) fn r6018_reduced(
     modifiers::reduced(cost, less)
 }
 mod optional;
+mod paid_targets;
+pub(crate) use paid_targets::met_once_paid;
 mod paid_words;
 mod parts;
 mod payment;
@@ -261,11 +263,19 @@ pub(crate) struct Granted {
 }
 
 impl Granted {
-    /// Whether the spell may be this face of the card (`None` is the card itself).
+    /// The entry of `faces` for the prototyped spell of the card, which is judged by its own values (CR 718.3b).
+    pub(crate) const PROTOTYPE: Option<u8> = Some(u8::MAX);
+
+    /// Whether the spell may be this face of the card (`None` is the card itself, prototyped or not).
     pub(crate) fn allows(&self, face: Option<u8>) -> bool {
+        self.allows_form(face) || (face.is_none() && self.allows_form(Self::PROTOTYPE))
+    }
+
+    /// Whether the spell may be exactly this face, or the prototyped spell.
+    pub(crate) fn allows_form(&self, form: Option<u8>) -> bool {
         self.faces
             .as_ref()
-            .is_none_or(|faces| faces.contains(&face))
+            .is_none_or(|faces| faces.contains(&form))
     }
 }
 

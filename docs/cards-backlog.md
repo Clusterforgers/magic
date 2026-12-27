@@ -104,6 +104,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (o2fc) Token copies that attack a player ("for each opponent, create a token copy that attacks that opponent") and storm riders (Skull Storm's "each opponent who can't loses half their life"); frees about 10 cards (Skull Storm, The Scarab God)
 - [ ] (o2fd) Populate X times and populate for each (Full Flowering)
 - [ ] (o1d) A copy-granted static reads its trigger from the copy that left in the same batch
+- [ ] (rul2a) The automatic payment of a spell that counts the colours spent on it (converge, sunburst) or asks for a colour ("if {W} was spent to cast it") spends the colours that count; 44 cards take fewer than they could (Painful Truths, Radiant Flames)
 
 ## Keywords and cast ways
 
@@ -144,6 +145,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Compiler wordings
 
+- [ ] (rul2d) Clauses that put, remove or move shield counters are read: the engine plays them (`replace/shield_counter.rs`), `RULES_COUNTERS` in `compile/read/counters.rs` still leaves them to the table; 28 cards
 - [ ] (dl1) Two Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (linked triggers) and Wayta, Trainer Prodigy (a reduction counting its own targets)
 - [ ] (dl2) The 146 boss deck cards that play from Forge or read drafts reach the test corpus, so the simulator plays them: a corpus that loads approved drafts, or drafts the checker accepts.
 - [ ] (t16c) The follow-up of a destroy read and written by the compiler ("If an artifact is destroyed this way, its controller draws a card" as an `If` of `Performed`; the checker writes it, the compiler does not read it); frees Acolyte Hybrid
@@ -326,6 +328,11 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce6d) A choice of two effects names both of its options: Karn, the Great Creator offers "The second option" for the card in exile, and the "may" before it asks in no words
 - [ ] (ce6e) A merged permanent with a token among its parts keeps to an effect that puts cards elsewhere "instead" (Rayami, Dauthi Voidwalker, Kalitas, Wheel of Sun and Moon): `replace/ce6_token_piles.rs` parts them for a plain move alone
 - [ ] (ce6f) A replacement that exiles instead (`replace/w5d_instead.rs`) links the card to the ability that did it when a permanent gained or copied that ability (CR 607.5), as `ce6_linked` does for the steps of abilities
+- [ ] (rul3a) "Enters tapped" on a land and "lands you control enter untapped" are ordered by the land's controller (CR 616.1: Spelunking); `replace.rs` takes the untapped one last without asking
+- [ ] (rul3b) The tokens a replacement effect adds to a myriad copy each choose the player or planeswalker they attack (CR 508.4, 702.116a: Blade of Selves with Doubling Season); they attack what the first one does; 24 cards
+- [ ] (rul1a) The monarch's draw, the change of the title by combat damage and the raise of the speed are triggered abilities on the stack (CR 725.2, 702.179d) that can be answered and countered, as `w15a_initiative.rs` does for the initiative, with a view of their sourceless object and its web support; 55 cards
+- [ ] (rul1b) "Until ~ leaves the battlefield" on a continuous effect is a duration of its own that goes on while the source is phased out (CR 702.26f ends only "for as long as"): Gaea's Liege, Graceful Antelope
+- [ ] (rul1c) An upkeep cost in which a player is chosen ("An opponent gains 1 life", Wall of Shards) is offered by its own words, not as "Option 1"
 - [ ] (cls2f) `Arrived { of: This }` follows the card after any zone change; it keeps the links of `resolve/cls2_new_object.rs`
 - [ ] (cls2g) The walk that takes every offered play (`cle5_offers`, seed 4 at 2 seats) picks more strive targets than the mana pays for and rewinds Harness by Force: the walk picks targets it can pay, or the offer says how many it can
 - [ ] (cls2h) Red suites are green: `brain_loops::a_loop_that_wins` wants a loop the engine does not see, `crowded_turn` meets a loop that is not offered, Debt of Loyalty is read as Good, Clockwork Servant has five colors of identity; `assemble` and `proposal` name cards that are accepted (Fang-Druid Summoner, Maralen), the merge doubles the enter trigger of Soul Scourge and Laquatus's Champion

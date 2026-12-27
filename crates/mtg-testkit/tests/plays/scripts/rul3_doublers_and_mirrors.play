@@ -1,0 +1,491 @@
+=== Fanatic of Rhonas 2: exiled as the cost, nobody can exile it in response
+players 2
+at 7 0 Main1
+bf 0 Forest*4
+gy 0 Fanatic of Rhonas
+do
+act gy:Fanatic of Rhonas
+size gy 0 0
+zone exile Fanatic of Rhonas
+stack 1
+settle
+pt Fanatic of Rhonas 4/4
+=== Fanatic of Rhonas 3: a printed copy but for what eternalize changes
+players 2
+at 7 0 Main1
+bf 0 Forest*4
+gy 0 Fanatic of Rhonas
+do
+act gy:Fanatic of Rhonas
+settle
+pt Fanatic of Rhonas 4/4
+mv Fanatic of Rhonas 0
+is Fanatic of Rhonas Zombie
+is Fanatic of Rhonas Snake
+is Fanatic of Rhonas Black
+isnt Fanatic of Rhonas Green
+=== Game Trail 2: a nonbasic Mountain Plains is shown
+players 2
+hand 0 Game Trail; Sacred Foundry
+do
+land Game Trail
+y
+settle
+untapped Game Trail
+=== Game Trail 3: another Game Trail is no Mountain
+players 2
+hand 0 Game Trail; Game Trail
+do
+land Game Trail
+refuse y
+n
+settle
+tapped Game Trail
+=== Parallel Lives 1: two make four, three make eight
+players 2
+bf 0 Parallel Lives; Parallel Lives; Mountain*4
+hand 0 Dragon Fodder; Krenko's Command
+do
+cast Dragon Fodder
+settle
+count 0 Goblin 8
+=== Parallel Lives 1: three of them
+players 2
+bf 0 Parallel Lives*3; Plains*2
+hand 0 Hordeling Outburst; Raise the Alarm
+bf 0 Plains*2
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 16
+=== Kami of Whispered Hopes 1: two add two
+players 2
+bf 0 Kami of Whispered Hopes; Kami of Whispered Hopes; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+=== Kami of Whispered Hopes 3: the controller of the permanent orders the replacements
+players 2
+bf 0 Kami of Whispered Hopes; Doubling Season; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+pass
+pass
+ask choose-replacement 0
+replace 1
+settle
+pt Grizzly Bears 5/5
+=== Kami of Whispered Hopes 4: a mana ability of any one color
+players 2
+bf 0 Kami of Whispered Hopes !p2
+do
+mana Kami of Whispered Hopes
+stack 0
+pool 0 WWW
+=== Kami of Whispered Hopes 5: not for its own counters as it enters
+players 2
+bf 0 Forest*3; Master Biomancer
+hand 0 Kami of Whispered Hopes
+do
+cast Kami of Whispered Hopes
+settle
+pt Kami of Whispered Hopes 3/3
+=== Mystic Forge 1: an artifact land is not played
+players 2
+bf 0 Mystic Forge
+lib 0 Darksteel Citadel; Forest
+do
+cannot Darksteel Citadel
+=== Mystic Forge 3: the cost is paid
+players 2
+bf 0 Mystic Forge; Wastes*3
+lib 0 Hedron Archive; Forest
+do
+cannot Hedron Archive
+=== Mystic Forge 3: with the mana it is cast, its cost tapped
+players 2
+bf 0 Mystic Forge; Wastes*4
+lib 0 Hedron Archive; Forest
+do
+cast Hedron Archive
+taps 0 4
+settle
+size lib 0 1
+=== Mystic Forge 6: a morph creature is cast face down
+players 2
+bf 0 Mystic Forge; Forest*3
+lib 0 Exalted Angel; Forest
+do
+cast Exalted Angel
+settle
+count 0 ?Exalted Angel 1
+=== Cursed Mirror 1, 4: printed values, haste, and no mana ability
+players 2
+bf 0 Mountain*3; Grizzly Bears !t !p2
+hand 0 Cursed Mirror
+do
+cast Cursed Mirror
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+pt Grizzly Bears~2 2/2
+is Grizzly Bears~2 Haste
+untapped Grizzly Bears~2
+refuse mana Grizzly Bears~2
+until 3.Main1
+count 0 Cursed Mirror 1
+=== Cursed Mirror 2: what the creature does as it enters happens
+players 2
+bf 0 Mountain*3
+bf 1 Elvish Visionary
+hand 0 Cursed Mirror
+do
+cast Cursed Mirror
+settle
+cards Elvish Visionary
+settle
+size hand 0 1
+=== Cursed Mirror 3: a copy of the copy stays a creature
+players 2
+bf 0 Mountain*3; Island*4
+bf 1 Grizzly Bears
+hand 0 Cursed Mirror; Clone
+do
+mana Mountain
+mana Mountain
+mana Mountain
+cast Cursed Mirror
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears@0
+settle
+until 3.Main1
+count 0 Cursed Mirror 1
+count 0 Grizzly Bears 1
+is Grizzly Bears@0 Haste
+=== Cursed Mirror 5: a token's values, itself no token
+players 2
+bf 0 Mountain*5; Island*2
+hand 0 Dragon Fodder; Cursed Mirror; Unsummon
+do
+cast Dragon Fodder
+settle
+cast Cursed Mirror
+settle
+cards Goblin
+settle
+count 0 Goblin 3
+pt Goblin~3 1/1
+cast Unsummon > Goblin~3
+settle
+zone hand 0 Cursed Mirror
+=== Cursed Mirror 6: a copy of a copy
+players 2
+bf 0 Mountain*3; Island*4
+bf 1 Hill Giant
+hand 0 Cursed Mirror; Clone
+do
+mana Island
+mana Island
+mana Island
+mana Island
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Cursed Mirror
+settle
+cards Hill Giant@0
+settle
+count 0 Hill Giant 2
+=== Cursed Mirror 7: nothing that enters with it is copied
+players 2
+bf 0 Plains*6
+gy 0 Cursed Mirror; Ornithopter
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+count 0 Cursed Mirror 1
+count 0 Ornithopter 1
+=== Guttersnipe 1: a team loses four
+players 4
+teams two_headed_giant
+bf 0 Guttersnipe; Island
+hand 0 Opt
+do
+cast Opt
+settle
+scry -
+settle
+life 2 26
+=== Guttersnipe 2: before the spell, and though the spell is countered
+players 2
+bf 0 Guttersnipe; Island
+hand 0 Opt
+bf 1 Island*2
+hand 1 Counterspell
+do
+cast Opt
+stack 2
+pass
+cast Counterspell > stack:Opt
+settle
+life 1 18
+zone gy 0 Opt
+=== Dispatch 1: tapped, then exiled
+players 2
+bf 0 Plains; Ornithopter*3
+bf 1 Grizzly Bears
+hand 0 Dispatch
+do
+cast Dispatch > Grizzly Bears
+settle
+event PermanentTapped
+zone exile Grizzly Bears
+=== Dispatch 1: with two artifacts it is tapped alone
+players 2
+bf 0 Plains; Ornithopter*2
+bf 1 Grizzly Bears
+hand 0 Dispatch
+do
+cast Dispatch > Grizzly Bears
+settle
+tapped Grizzly Bears
+=== Psychosis Crawler 1: a trigger for each card
+players 2
+bf 0 Psychosis Crawler; Island*3
+lib 0 Forest*3
+hand 0 Divination; Forest
+do
+cast Divination
+settle
+life 1 18
+pt Psychosis Crawler 3/3
+=== Ephemerate 1: a new object without its counters, Auras and Equipment
+players 2
+bf 0 Plains; Grizzly Bears !p2; Pacifism !a0.1; Bonesplitter !a0.1
+hand 0 Ephemerate
+do
+cast Ephemerate > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+zone gy 0 Pacifism
+count 0 Bonesplitter 1
+=== Ephemerate 2: a token does not come back
+players 2
+bf 0 Plains*3
+hand 0 Raise the Alarm; Ephemerate
+do
+cast Raise the Alarm
+settle
+cast Ephemerate > Soldier~1
+settle
+count 0 Soldier 1
+=== Ephemerate 4: without its target there is no rebound
+players 2
+bf 0 Plains; Grizzly Bears
+bf 1 Mountain
+hand 0 Ephemerate
+hand 1 Lightning Bolt
+do
+cast Ephemerate > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Ephemerate; Grizzly Bears
+until 3.Main1
+size exile 0
+=== Welcoming Vampire 1: judged as the creature enters
+players 2
+bf 0 Welcoming Vampire; Forest*3; Mountain
+hand 0 Grizzly Bears; Giant Growth
+do
+mana Forest
+mana Mountain
+cast Grizzly Bears
+resolve
+stack 1
+cast Giant Growth > Grizzly Bears
+settle
+size hand 0 1
+=== Welcoming Vampire 1: made small later
+players 2
+bf 0 Welcoming Vampire; Mountain*4; Swamp
+hand 0 Hill Giant; Disfigure
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast Hill Giant
+settle
+cast Disfigure > Hill Giant
+settle
+size hand 0 0
+=== Welcoming Vampire 2: a static bonus counts as it enters
+players 2
+bf 0 Welcoming Vampire; Glorious Anthem; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+size hand 0 0
+=== Simian Spirit Guide 1: not after costs began
+players 2
+bf 0 Forest; Grizzly Bears
+hand 0 Simian Spirit Guide; Quirion Ranger
+do
+mana Simian Spirit Guide
+pool 0 R
+zone exile Simian Spirit Guide
+=== Enduring Vitality 1: back as an enchantment without creature types
+players 2
+bf 0 Enduring Vitality; Swamp*3
+hand 0 Murder
+do
+cast Murder > Enduring Vitality
+settle
+count 0 Enduring Vitality 1
+isnt Enduring Vitality Creature
+isnt Enduring Vitality Elk
+isnt Enduring Vitality Glimmer
+is Enduring Vitality Enchantment
+=== Enduring Vitality 2: a token copy does not return
+players 2
+bf 0 Enduring Vitality; Helm of the Host !a0.0; Swamp*3; Mirror Gallery
+hand 0 Murder
+do
+until Begin
+settle
+count 0 Enduring Vitality 2
+cast Murder > Enduring Vitality~2
+settle
+count 0 Enduring Vitality 1
+=== Enduring Vitality 3: a card that is a copy returns, an enchantment alone
+players 2
+bf 0 Swamp*3; Island*4; Mirror Gallery
+bf 1 Enduring Vitality
+hand 0 Phyrexian Metamorph; Murder
+do
+mana Island
+mana Island
+mana Island
+mana Island
+cast Phyrexian Metamorph
+settle
+cards Enduring Vitality
+settle
+is Enduring Vitality@0 Artifact
+cast Murder > Enduring Vitality@0
+settle
+cards -
+settle
+is Phyrexian Metamorph Enchantment
+isnt Phyrexian Metamorph Creature
+=== Unnatural Growth 1: two of them double twice
+players 2
+bf 0 Unnatural Growth; Unnatural Growth; Grizzly Bears
+do
+until Begin
+settle
+pt Grizzly Bears 8/8
+=== Living Death 1: the graveyards and the battlefield change places
+players 2
+bf 0 Swamp*5; Grizzly Bears
+gy 0 Hill Giant; Island
+bf 1 Llanowar Elves
+gy 1 Craw Wurm
+hand 0 Living Death
+do
+cast Living Death
+settle
+count 0 Hill Giant 1
+count 1 Craw Wurm 1
+zone gy 0 Grizzly Bears; Island; Living Death
+zone gy 1 Llanowar Elves
+=== Living Death 2: what Leyline of the Void exiles stays there
+players 2
+bf 0 Swamp*5; Leyline of the Void
+bf 1 Llanowar Elves
+gy 1 Craw Wurm
+hand 0 Living Death
+do
+cast Living Death
+settle
+count 1 Craw Wurm 1
+count 1 Llanowar Elves 0
+zone exile Llanowar Elves
+=== Mondrak, Glory Dominus 1: the additional tokens are tapped and attacking too
+players 2
+bf 0 Mondrak, Glory Dominus; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 4
+tapped Soldier~4
+attacking Soldier~4>1
+=== Mondrak, Glory Dominus 1: tokens made with counters
+players 2
+bf 0 Mondrak, Glory Dominus; Swamp*4; Hangarback Walker !p2
+hand 0 Murder
+do
+cast Murder > Hangarback Walker
+settle
+count 0 Thopter 4
+=== Sheoldred, the Apocalypse 1: her controller orders both triggers
+players 2
+life 0 1
+life 1 2
+bf 0 Sheoldred, the Apocalypse; Howling Mine; Mountain*3
+bf 1 Sheoldred, the Apocalypse
+hand 0 Wheel of Fortune
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Wheel of Fortune
+pass
+pass
+ask order-triggers 0
+=== Soul Warden 1: one for each creature that enters with it
+players 2
+bf 0 Swamp*5
+gy 0 Soul Warden; Grizzly Bears; Hill Giant
+gy 1 Craw Wurm
+hand 0 Living Death
+do
+cast Living Death
+settle
+life 0 23
+=== Conjurer's Closet 1: a new object
+players 2
+bf 0 Conjurer's Closet; Grizzly Bears !p2; Pacifism !a0.1; Bonesplitter !a0.1
+do
+until End
+target Grizzly Bears
+settle
+y
+settle
+pt Grizzly Bears 2/2
+zone gy 0 Pacifism
+=== Conjurer's Closet 2: a token is gone
+players 2
+bf 0 Conjurer's Closet; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+until End
+target Soldier~1
+settle
+y
+settle
+count 0 Soldier 1

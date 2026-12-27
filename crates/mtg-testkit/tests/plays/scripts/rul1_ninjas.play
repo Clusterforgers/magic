@@ -1,0 +1,72 @@
+=== Fallen Shinobi 1: of the cards exiled the sorcery waits for the main phase, the land takes the land play
+players 2
+bf 0 Fallen Shinobi; Island
+hand 0 Swamp
+lib 1 Divination; Forest; Plains*5
+lib 0 Forest*9
+do
+until Att
+attack Fallen Shinobi>1
+until Dmg
+settle
+cannot exile:Divination
+cannot exile:Forest
+until Main2
+cast exile:Divination
+taps 0 0
+settle
+size hand 0 3
+land exile:Forest
+cannot Swamp
+=== Fallen Shinobi 1: the next turn the cards are out of reach
+players 2
+bf 0 Fallen Shinobi; Island
+lib 1 Divination; Forest; Plains*5
+do
+until Att
+attack Fallen Shinobi>1
+until 3.Main1
+cannot exile:Divination
+cannot exile:Forest
+=== Fallen Shinobi 4, 6: ninjutsu once blocks are declared, attacking the same player
+players 3
+bf 0 Swamp*2; Island*2; Memnite
+hand 0 Fallen Shinobi
+do
+until Att
+attack Memnite>2
+refuse act Fallen Shinobi
+until Blk
+act hand:Fallen Shinobi
+resolve
+tapped Fallen Shinobi
+attacking Fallen Shinobi>2
+zone hand 0 Memnite
+=== Ninja of the Deep Hours 6: attacking the same planeswalker
+players 2
+bf 0 Island*2; Memnite
+bf 1 Jace Beleren !l5
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Memnite>Jace Beleren
+until Blk
+act hand:Ninja of the Deep Hours
+settle
+attacking Ninja of the Deep Hours>Jace Beleren
+until Main2
+on Jace Beleren loyalty 3
+=== Ninja of the Deep Hours 8: in the damage step it comes too late for damage
+players 2
+bf 0 Island*2; Memnite
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Memnite>1
+until Dmg
+life 1 19
+act hand:Ninja of the Deep Hours
+settle
+attacking Ninja of the Deep Hours>1
+until Main2
+life 1 19

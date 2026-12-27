@@ -6,6 +6,7 @@
 //! must pay is the plain cost with those symbols taken out. A creature or artifact taps for it whether or not it is
 //! summoning sick, and it is not tapped for mana as well.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use mtg_cards::keyword::Keyword;
@@ -120,6 +121,18 @@ impl Offered {
             .chain(self.improvise.iter().copied())
             .chain(self.delve.iter().copied())
             .collect()
+    }
+
+    /// The offer with the permanents in `leaving` first, which the cost of the spell sacrifices, returns or exiles after
+    /// they have helped (CR 601.2h): the payment that needs a helper taps one that is lost anyway. The others keep their order.
+    pub(crate) fn leaving_first(mut self, leaving: &[ObjectId]) -> Offered {
+        if !leaving.is_empty() {
+            self.convoke
+                .sort_by_key(|option| !leaving.contains(&option.creature));
+            self.improvise
+                .sort_by_key(|artifact| !leaving.contains(artifact));
+        }
+        self
     }
 
     /// The offer without the objects in `taken`, which the cost of the spell takes before the payment.
@@ -627,13 +640,17 @@ fn variants_of(
 
 /// The sources that are not permanents tapped for convoke or improvise, and what their costs may take without those
 /// permanents.
-pub fn without_tapped(sources: &[ManaOption], used: &Used, kept: &Used) -> Vec<ManaOption> {
+pub fn without_tapped<'a>(
+    sources: &'a [ManaOption],
+    used: &Used,
+    kept: &Used,
+) -> Cow<'a, [ManaOption]> {
     if used.convoke.is_empty()
         && used.improvise.is_empty()
         && kept.convoke.is_empty()
         && kept.improvise.is_empty()
     {
-        return sources.to_vec();
+        return Cow::Borrowed(sources);
     }
     let left: Vec<ManaOption> = sources
         .iter()
@@ -643,7 +660,9 @@ pub fn without_tapped(sources: &[ManaOption], used: &Used, kept: &Used) -> Vec<M
         })
         .cloned()
         .collect();
-    crate::mana_takes::without_taken(&left, &|id| used.taps(id) || kept.taps(id))
+    Cow::Owned(crate::mana_takes::without_taken(&left, &|id| {
+        used.taps(id) || kept.taps(id)
+    }))
 }
 
 /// The two lists `kept` and `more` as one.
@@ -1067,5 +1086,33 @@ mod tests {
         assert_eq!(convoking, cards(creatures));
         assert_eq!(rest.improvise, cards(artifacts));
         assert_eq!(rest.delve, cards(graveyard));
+    }
+
+    #[rstest]
+    #[case::nothing_leaves(&[], &[1, 2, 7], &[2, 3, 8])]
+    #[case::a_later_creature(&[7], &[7, 1, 2], &[2, 3, 8])]
+    #[case::an_artifact_creature_in_both(&[2], &[2, 1, 7], &[2, 3, 8])]
+    #[case::two_keep_their_order(&[8, 3], &[1, 2, 7], &[3, 8, 2])]
+    #[case::an_object_that_is_not_offered(&[9], &[1, 2, 7], &[2, 3, 8])]
+    fn what_the_cost_gives_up_is_offered_first(
+        #[case] leaving: &[u64],
+        #[case] creatures: &[u64],
+        #[case] artifacts: &[u64],
+    ) {
+        let offer = Offered {
+            convoke: vec![
+                creature(1, &[Color::Red]),
+                creature(2, &[]),
+                creature(7, &[]),
+            ],
+            improvise: cards(&[2, 3, 8]),
+            improvise_most: None,
+            delve: cards(&[5, 4]),
+        };
+        let first = offer.leaving_first(&cards(leaving));
+        let convoking: Vec<ObjectId> = first.convoke.iter().map(|o| o.creature).collect();
+        assert_eq!(convoking, cards(creatures));
+        assert_eq!(first.improvise, cards(artifacts));
+        assert_eq!(first.delve, cards(&[5, 4]));
     }
 }

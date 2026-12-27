@@ -1,0 +1,65 @@
+=== Kozilek 1: turned face up a tapped creature stays tapped
+players 2
+bf 0 Island*2; Forest*2; Memnite
+lib 0 Grizzly Bears; Forest*5
+hand 0 Reality Shift
+do
+cast Reality Shift > Memnite
+settle
+until 3.Att
+attack ?Grizzly Bears>1
+tapped down:Grizzly Bears
+faceup Grizzly Bears
+tapped Grizzly Bears
+attacking Grizzly Bears>1
+=== Kozilek 5: the trigger of a countered Kozilek manifests and draws
+players 2
+bf 0 Wastes*9
+bf 1 Island*2
+hand 0 Kozilek, the Broken Reality; Memnite; Ornithopter
+hand 1 Counterspell
+do
+cast Kozilek, the Broken Reality
+target p0
+stack 2
+pass
+cast Counterspell > stack:Kozilek, the Broken Reality
+settle
+settle
+size hand 0 2
+zone gy 0 Kozilek, the Broken Reality
+count 0 ?Memnite 1
+count 0 ?Ornithopter 1
+=== Emrakul 1: the trigger of a countered Emrakul takes the creatures for good
+players 2
+bf 0 Wastes*12
+bf 1 Island*2; Grizzly Bears; Hill Giant
+hand 0 Emrakul, the World Anew
+hand 1 Counterspell
+do
+cast Emrakul, the World Anew
+target p1
+pass
+cast Counterspell > stack:Emrakul, the World Anew
+settle
+zone gy 0 Emrakul, the World Anew
+count 0 Grizzly Bears 1
+until 3.Main1
+count 0 Grizzly Bears 1
+until 5.Main1
+count 0 Hill Giant 1
+=== Emrakul 1, 2: the trigger resolves before Emrakul, the creatures are kept
+players 2
+bf 0 Wastes*12
+bf 1 Grizzly Bears
+hand 0 Emrakul, the World Anew
+do
+cast Emrakul, the World Anew
+target p1
+resolve
+count 0 Grizzly Bears 1
+stack 1
+settle
+count 0 Emrakul, the World Anew 1
+until 3.Main1
+count 0 Grizzly Bears 1

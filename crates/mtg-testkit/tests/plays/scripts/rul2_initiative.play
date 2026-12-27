@@ -1,0 +1,76 @@
+=== White Plume Adventurer 1, 2, 9: taking the initiative enters Undercity, its upkeep moves on
+players 2
+bf 0 Plains*3
+lib 0 Forest; Plains; Island; Swamp
+lib 1 Forest*5
+hand 0 White Plume Adventurer
+do
+cast White Plume Adventurer
+settle
+cards Forest
+settle
+size hand 0 1
+until 3.Upkeep
+settle
+opt Forge
+settle
+target White Plume Adventurer
+settle
+on White Plume Adventurer +1/+1 2
+=== White Plume Adventurer 3, 4: damage takes the initiative
+players 2
+bf 0 Plains*3
+bf 1 Serra Angel
+lib 0 Forest; Plains; Island; Swamp
+lib 1 Forest*5
+hand 0 White Plume Adventurer
+do
+cast White Plume Adventurer
+settle
+cards Forest
+settle
+until 2.Att
+attack Serra Angel>0
+until 2.Dmg
+settle
+cards Forest
+settle
+size hand 1 2
+until 3.Main1
+stack 0
+=== White Plume Adventurer 5: its holder leaves and the active player takes it
+players 4
+bf 0 Plains*3
+lib 0 Forest; Plains; Island; Swamp
+lib 1 Forest*5
+hand 0 White Plume Adventurer
+do
+cast White Plume Adventurer
+settle
+cards Forest
+settle
+until 2.Main1
+concede 0
+settle
+cards Forest
+settle
+size hand 1 2
+=== White Plume Adventurer 7, 8, 10: a dungeon begun goes on, venture alone does not enter Undercity
+players 2
+bf 0 Plains*6
+lib 0 Forest; Plains; Island; Swamp
+lib 1 Forest*5
+hand 0 Nadaar, Selfless Paladin; White Plume Adventurer
+do
+cast Nadaar, Selfless Paladin
+settle
+refuse opt Undercity
+opt Lost Mine
+settle
+scry -
+settle
+cast White Plume Adventurer
+settle
+opt Goblin Lair
+settle
+count 0 Goblin 1

@@ -1,0 +1,28 @@
+=== Frontline Medic 1: three attackers of different players are a battalion
+players 4
+bf 0 Frontline Medic; Grizzly Bears; Hill Giant; Soul Warden
+do
+until Att
+attack Frontline Medic>1; Grizzly Bears>2; Hill Giant>3
+stack 1
+settle
+is Soul Warden Indestructible
+=== Frontline Medic 1: two attackers are none
+players 2
+bf 0 Frontline Medic; Grizzly Bears
+do
+until Att
+attack Frontline Medic>1; Grizzly Bears>1
+stack 0
+=== Frontline Medic 2: a creature that comes later is not indestructible
+players 2
+bf 0 Frontline Medic; Grizzly Bears; Hill Giant; Vedalken Orrery; Forest
+hand 0 Llanowar Elves
+do
+until Att
+attack Frontline Medic>1; Grizzly Bears>1; Hill Giant>1
+settle
+cast Llanowar Elves
+settle
+is Grizzly Bears Indestructible
+isnt Llanowar Elves Indestructible

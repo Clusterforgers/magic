@@ -204,7 +204,7 @@ describe('the result', () => {
     expect(screen.getByText('Seat 2 conceded.')).toBeInTheDocument()
     const rows = within(screen.getByRole('list', { name: 'How each seat finished' })).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent('Winner')
-    expect(rows[1]).toHaveTextContent('Lost: conceded')
+    expect(rows[1]).toHaveTextContent('Conceded')
   })
 
   it('names the winning team and its players, and marks every seat with its team', async () => {
@@ -390,7 +390,7 @@ describe('the fit', () => {
     const row = within(screen.getByRole('list', { name: 'How each seat finished' })).getAllByRole(
       'listitem',
     )[1]
-    expect(row).toHaveTextContent('Lost: could not draw from an empty library')
+    expect(row).toHaveTextContent('Had to draw from an empty library')
     expect(row).toHaveClass('grid')
     expect(row?.className).not.toContain('whitespace-nowrap')
   })

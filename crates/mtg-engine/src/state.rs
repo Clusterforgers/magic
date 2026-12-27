@@ -109,6 +109,8 @@ pub(crate) struct Possible {
     /// Some card asks for the counters put this turn on what it names ("each creature you put a counter on this turn"), so
     /// the turn's log keeps them with the permanent as it was.
     pub(crate) counter_log: bool,
+    /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
+    pub(crate) by_hand: bool,
     /// Some card has space sculptor, so the sectors are watched (`p170a_sectors`).
     pub(crate) sectors: bool,
 }
@@ -440,11 +442,17 @@ pub struct GameState {
     pub(crate) rules_cache: RulesCache,
     /// Whether everything done before a player gets priority was found done, until an event other than priority's own.
     pub(crate) checked: crate::checked::Checked,
+    /// The cards the pending question offers, worked out when first asked for and dropped at the next event.
+    pub(crate) offered: crate::sight::Offered,
     /// What the cards of the game can do that the engine looks for only when they can.
     pub(crate) possible: Possible,
     pub(crate) result: Option<GameResult>,
     /// The cards of the loop of mandatory actions that drew the game (`Event::LoopDrawn`).
     pub(crate) loop_draw: Option<Vec<String>>,
+    /// What hurt each player since the last priority ([`crate::fall`]); words for the table, so no part of the hash.
+    pub(crate) hurts: crate::fall::Hurts,
+    /// When each player who lost did and what they fell to, in order.
+    pub(crate) falls: Vec<crate::fall::Loss>,
     /// The loop offer waiting for its answer (`Event::LoopOffered`), dropped by the next event.
     pub(crate) loop_offer: Option<Box<crate::loops::LoopOffer>>,
     /// Day or night (CR 726); neither until a permanent with daybound or nightbound appears.

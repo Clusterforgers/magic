@@ -1,0 +1,116 @@
+=== The Unagi of Kyoshi Island 2: the trigger waits until the spell that drew is done
+players 2
+at 2 1 Main1
+bf 0 The Unagi of Kyoshi Island
+bf 1 Island*4
+hand 1 Divination; Opt
+lib 0 Forest*5
+lib 1 Plains*7
+do
+cast Divination
+resolve
+size hand 1 3
+stack 1
+settle
+size hand 0 2
+cast Opt
+settle
+scry -
+settle
+size hand 0 2
+=== The Unagi of Kyoshi Island 4: the first card was drawn before it came
+players 2
+at 1 0 Main1
+bf 0 Island*5
+bf 1 Island*2
+hand 0 The Unagi of Kyoshi Island
+hand 1 Opt; Opt
+lib 0 Forest*5
+lib 1 Plains*7
+do
+until 2.Main1
+pass
+cast The Unagi of Kyoshi Island
+settle
+cast Opt
+settle
+scry -
+settle
+size hand 0 2
+cast Opt
+settle
+scry -
+settle
+size hand 0 2
+=== The Unagi of Kyoshi Island 7: a card returned to the hand is not drawn
+players 2
+at 2 1 Upkeep
+bf 0 The Unagi of Kyoshi Island
+bf 1 Swamp
+gy 1 Grizzly Bears
+hand 1 Raise Dead
+lib 0 Forest*5
+lib 1 Plains*7
+do
+until 2.Main1
+cast Raise Dead > gy:Grizzly Bears
+settle
+size hand 1 2
+size hand 0 0
+=== Raven Eagle 3: the second draw triggers it, the third does not
+players 2
+bf 0 Raven Eagle; Archivist*3
+lib 0 Forest*5
+do
+act Archivist~1
+settle
+life 1 20
+act Archivist~2
+settle
+life 1 19
+life 0 21
+act Archivist
+settle
+life 1 19
+=== Raven Eagle 3: come after the second draw it does not trigger
+players 2
+bf 0 Archivist*3; Swamp*3
+hand 0 Raven Eagle
+lib 0 Forest*5
+do
+act Archivist~1
+settle
+act Archivist~2
+settle
+cast Raven Eagle
+settle
+act Archivist
+settle
+life 1 20
+=== Faerie Vandal 1: come between the two draws it triggers
+players 2
+bf 0 Archivist*3; Island*2
+hand 0 Faerie Vandal
+lib 0 Forest*5
+do
+act Archivist~1
+settle
+cast Faerie Vandal
+settle
+act Archivist~2
+settle
+pt Faerie Vandal 2/3
+act Archivist
+settle
+pt Faerie Vandal 2/3
+=== Faerie Vandal 3: a card put into the hand is not drawn
+players 2
+bf 0 Faerie Vandal; Archivist; Island
+hand 0 Lórien Revealed
+lib 0 Island; Forest*5
+do
+act Archivist
+settle
+act hand:Lórien Revealed
+settle
+pt Faerie Vandal 1/2

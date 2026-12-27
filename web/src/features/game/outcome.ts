@@ -1,16 +1,55 @@
 /** Words for how a game ended: the headline for this seat, and what happened to each player. */
+import { shortCard } from '@/lib/shortCard'
 import { memberNames, teamLabel, teamMembers, teamOf, winningSeats } from '@/lib/teams'
-import type { GameResult, LossReason, PlayerId, PlayerView, Teams } from '@/protocol/generated'
+import type { Fall, GameResult, LossReason, PlayerId, PlayerView, Teams } from '@/protocol/generated'
 import { loopDrawLine as loopDrawText } from '@/features/table/loopText'
+import { sentenceCase, speak, VIEWER, voiced } from '@/features/table/speech'
 
-/** How a player lost, as a phrase that follows their name ("Bo conceded"). */
-export function describeLoss(reason: LossReason): string {
+type Names = (seat: PlayerId) => string
+
+/** Whose a player's downfall was and who names it: the seat that fell and the namer of the seats. */
+export interface FallNames {
+  seat: PlayerId
+  name: Names
+}
+
+const whose = (fall: Fall, { seat, name }: FallNames): string => {
+  const by = name(fall.by)
+  return fall.by === seat ? `${by === VIEWER ? 'your' : 'their'} own` : `${by}'s`
+}
+
+/** What a player fell to, as people say it: "Cy's attack with Ghalta for 12", "Bo's Fireball for 7"; null where only the reason is known. */
+function fallWords(fall: Fall, names: FallNames): string | null {
+  const card = fall.card === undefined ? null : shortCard(fall.card)
+  const count = fall.amount > 0 ? ` for ${fall.amount}` : ''
+  switch (fall.how) {
+    case 'Attack':
+      return `${whose(fall, names)} attack${card === null ? '' : ` with ${card}`}${count}`
+    case 'Effect':
+      return card === null ? null : `${whose(fall, names)} ${card}${count}`
+    case 'Commander':
+      return `${fall.amount} damage from ${whose(fall, names)} commander${card === null ? '' : ` ${card}`}`
+    case 'Poison':
+      return `${fall.amount} poison counters, the last from ${whose(fall, names)} ${card ?? 'creatures'}`
+    case 'Payment':
+      return null
+  }
+}
+
+/** How a player lost, as a phrase that follows their name ("Bo conceded"); with `fall` and `names`, by whom and by what. */
+export function describeLoss(reason: LossReason, fall?: Fall, names?: FallNames): string {
+  if (fall !== undefined && names !== undefined) {
+    if (fall.how === 'Payment')
+      return `paid ${whose(fall, names).replace(' own', '')} last ${fall.amount} life`
+    const words = fallWords(fall, names)
+    if (words !== null) return `${fall.amount > 0 ? 'fell' : 'lost'} to ${words}`
+  }
   if (typeof reason !== 'string') return `lost: ${reason.Format}`
   switch (reason) {
     case 'ZeroLife':
       return 'ran out of life'
     case 'EmptyLibrary':
-      return 'could not draw from an empty library'
+      return 'had to draw from an empty library'
     case 'Poison':
       return 'had too many poison counters'
     case 'Conceded':
@@ -25,7 +64,13 @@ export function describeLoss(reason: LossReason): string {
 }
 
 /** How a player left, in as few words as one line of their pod holds: the word "Out" stands above it. */
-export function lossNote(reason: LossReason): string {
+export function lossNote(reason: LossReason, fall?: Fall, names?: FallNames): string {
+  if (fall !== undefined && names !== undefined && fall.by !== names.seat) {
+    if (fall.how === 'Attack') return `${whose(fall, names)} attack for ${fall.amount}`
+    if (fall.how === 'Commander') return `${whose(fall, names)} commander, ${fall.amount} damage`
+    const words = fall.how === 'Effect' ? fallWords(fall, names) : null
+    if (words !== null) return words
+  }
   if (typeof reason !== 'string') return reason.Format
   switch (reason) {
     case 'ZeroLife':
@@ -64,11 +109,6 @@ export interface Outcome {
   detail: string | null
 }
 
-type Names = (seat: PlayerId) => string
-
-const subject = (seat: PlayerId, me: PlayerId | null, name: Names): string =>
-  seat === me ? 'You' : name(seat)
-
 // "A", "A and B", "A, B and C", with a full stop; null for nothing.
 function sentence(parts: readonly string[]): string | null {
   if (parts.length === 0) return null
@@ -84,6 +124,17 @@ export function teamWinText(team: number, teams: Teams | null | undefined, name:
   return members.length === 0 ? words : `${words} — ${memberNames(members.map(name))}`
 }
 
+// The losses the result tells: your own, and the last ones, which ended the game; every loss where the turns are not known.
+function toldLosses(players: readonly PlayerView[], me: PlayerId | null): PlayerView[] {
+  const lost = players.filter((player) => player.lost !== null)
+  const last = Math.max(...lost.map((player) => player.lost_turn ?? Infinity))
+  return lost.filter((player) => player.seat === me || (player.lost_turn ?? Infinity) === last)
+}
+
+/** How `player` lost, as a phrase that follows their name; `name` names the seats, the viewer's own as "you". */
+const lossOf = (player: PlayerView, name: Names): string =>
+  player.lost === null ? '' : describeLoss(player.lost, player.fall, { seat: player.seat, name })
+
 /**
  * Headline and detail of a finished game for the seat `me`; `players` may be empty when no view ever arrived. A team's
  * win names the team and its players, and is "Your team won" for each of them. A draw by a loop that would never end
@@ -97,8 +148,9 @@ export function describeResult(
   teams?: Teams | null,
   loopDraw?: readonly string[] | null,
 ): Outcome {
-  const losses = players.flatMap((player) =>
-    player.lost === null ? [] : [`${subject(player.seat, me, name)} ${describeLoss(player.lost)}`],
+  const told = voiced(name, me)
+  const losses = toldLosses(players, me).map((player) =>
+    speak(`${told(player.seat)} ${lossOf(player, told)}`),
   )
   const how = sentence(losses)
   if (result === 'Draw' && loopDraw != null)
@@ -158,7 +210,7 @@ export function seatOutcomes(
     let status = 'Still in'
     // A team wins together, so a member who fell along the way is a winner too.
     if (result !== 'Draw' && 'Team' in result && winners.includes(player.seat)) status = 'Winner'
-    else if (player.lost !== null) status = `Lost: ${describeLoss(player.lost)}`
+    else if (player.lost !== null) status = sentenceCase(speak(lossOf(player, voiced(name, me))))
     else if (result === 'Draw') status = 'Draw'
     else if (winners.includes(player.seat)) status = 'Winner'
     return {

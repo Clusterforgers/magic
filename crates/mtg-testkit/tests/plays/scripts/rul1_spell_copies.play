@@ -1,0 +1,179 @@
+=== Mockingbird 1: all the mana spent counts, not X alone
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears; Gray Ogre; Hill Giant
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 2
+settle
+cards Gray Ogre
+settle
+pt Gray Ogre@0 2/2
+is Gray Ogre@0 Bird
+is Gray Ogre@0 Flying
+=== Mockingbird 1: a creature beyond the mana spent can't be copied
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears; Hill Giant; Craw Wurm
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 2
+settle
+refuse cards Craw Wurm
+=== Mockingbird 1: the mana for an increase is mana spent
+players 2
+bf 0 Island*3
+bf 1 Sphere of Resistance; Gray Ogre
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 1
+taps 0 3
+settle
+cards Gray Ogre
+settle
+count 0 Gray Ogre 1
+=== Urza 1: the Construct counts itself and grows with each artifact
+players 2
+bf 0 Island*4
+hand 0 Urza, Lord High Artificer; Memnite
+do
+cast Urza, Lord High Artificer
+settle
+pt Construct 1/1
+cast Memnite
+settle
+pt Construct 2/2
+=== Explosion 1: with one target gone the other is affected
+players 2
+bf 0 Island*4; Mountain*4
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Expansion // Explosion
+hand 1 Murder
+lib 0 Forest*9
+do
+cast Expansion // Explosion
+num 3
+target Grizzly Bears | p0
+pass
+cast Murder > Grizzly Bears
+settle
+size hand 0 3
+=== Expansion 2, 9: a copy keeps its targets unless new ones are chosen, a spell without targets is copied
+players 2
+bf 0 Mountain*3; Island*4
+bf 1 Grizzly Bears
+hand 0 Expansion // Explosion; Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Expansion // Explosion
+opt Expansion
+target stack:Lightning Bolt
+resolve
+y
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+life 1 17
+=== Expansion 9: a spell without targets is copied
+players 2
+bf 0 Island*3; Mountain*2
+hand 0 Expansion // Explosion; Divination
+lib 0 Forest*9
+do
+cast Divination
+cast Expansion // Explosion
+target stack:Divination
+settle
+size hand 0 4
+=== Expansion 9: a spell of mana value 5 is no target
+players 2
+bf 0 Island*9
+lib 0 Forest*9
+hand 0 Expansion // Explosion; Blinding Spray
+do
+cast Blinding Spray
+refuse cast Expansion // Explosion
+=== Expansion 3: the copy has the mode of the spell
+players 2
+bf 0 Mountain*3; Plains; Island*2
+hand 0 Expansion // Explosion; Boros Charm
+do
+cast Boros Charm
+mode 0
+target p1
+cast Expansion // Explosion
+opt Expansion
+target stack:Boros Charm
+resolve
+n
+settle
+life 1 12
+=== Expansion 4: the copy has the X of the spell
+players 2
+bf 0 Mountain*6
+hand 0 Expansion // Explosion; Blaze
+do
+cast Blaze
+num 3
+target p1
+cast Expansion // Explosion
+target stack:Blaze
+resolve
+n
+settle
+life 1 14
+=== Expansion 5: the division stays, the targets may change
+players 2
+bf 0 Mountain*6
+bf 1 Memnite; Grizzly Bears; Hill Giant
+hand 0 Expansion // Explosion; Arc Lightning
+do
+cast Arc Lightning
+target Grizzly Bears; p1
+divide Grizzly Bears=2; p1=1
+cast Expansion // Explosion
+target stack:Arc Lightning
+resolve
+y
+target Hill Giant; p1
+stack 2
+resolve
+damaged Hill Giant 2
+life 1 19
+settle
+count 1 Grizzly Bears 0
+life 1 18
+=== Expansion 6: a copy counts the kicker that was paid
+players 2
+bf 0 Mountain*8
+hand 0 Expansion // Explosion; Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+cast Expansion // Explosion
+target stack:Burst Lightning
+resolve
+n
+settle
+life 1 12
+=== Expansion 7: what is chosen as the spell resolves is chosen for the copy anew
+players 2
+bf 0 Mountain*3; Island*2
+bf 1 Memnite
+hand 0 Expansion // Explosion; Faithless Looting; Ornithopter; Mountain
+lib 0 Forest; Plains; Swamp; Island; Forest*4
+do
+cast Faithless Looting
+cast Expansion // Explosion
+opt Expansion
+target stack:Faithless Looting
+settle
+cards Ornithopter; Forest
+settle
+cards Swamp; Plains
+settle
+zone gy 0 Expansion // Explosion; Faithless Looting; Ornithopter; Forest; Swamp; Plains

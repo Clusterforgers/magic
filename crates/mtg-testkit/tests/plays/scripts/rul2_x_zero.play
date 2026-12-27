@@ -1,0 +1,50 @@
+=== Unearth 1: a creature card with X in its cost has mana value 0
+players 2
+bf 0 Swamp
+gy 0 Hangarback Walker; Craw Wurm
+hand 0 Unearth
+do
+cast Unearth
+refuse target gy:Craw Wurm
+target gy:Hangarback Walker
+settle
+zone gy 0 Hangarback Walker; Craw Wurm; Unearth
+=== Kozilek's Command 2: a creature with X in its cost is exiled with X 0
+players 2
+bf 0 Wastes*2
+bf 1 Hangarback Walker !p3
+hand 0 Kozilek's Command
+lib 0 Forest*3
+do
+cast Kozilek's Command
+mode 1,2
+target p0
+target Hangarback Walker
+settle
+zone exile Hangarback Walker
+=== Dream Harvest 2: a card with X counts as 0 on the way to five
+players 2
+bf 0 Island*7
+hand 0 Dream Harvest
+lib 1 Blaze; Hangarback Walker; Hill Giant; Forest; Shock
+do
+cast Dream Harvest
+settle
+size exile 3
+zone exile Blaze; Hangarback Walker; Hill Giant
+=== Improvisation Capstone 1: a card with X counts as 0, and is cast with X 0
+players 2
+bf 0 Mountain*7
+hand 0 Improvisation Capstone
+lib 0 Hangarback Walker; Shock; Blaze; Hill Giant; Forest
+do
+cast Improvisation Capstone
+settle
+cards Blaze
+target p1
+settle
+cards Hangarback Walker
+cards -
+settle
+life 1 20
+count 0 Hangarback Walker 0

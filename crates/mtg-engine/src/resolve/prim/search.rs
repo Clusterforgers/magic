@@ -257,8 +257,9 @@ pub(super) fn r6013_searched(
 
 /// What a rule that exiles the cards a player finds in their library (Opposition Agent) makes of a search that found
 /// `cards`: each card is exiled, and the rule's controller may play them while they stay there, spending mana as though
-/// it were mana of any color. The cards the search binds are the ones it found, which have left; `made` counts the rules
-/// already created in this batch.
+/// it were mana of any color. Of several such rules one takes the cards: the searcher would choose which (CR 616.1), and
+/// the player who controls them during the search chooses for them, so it is that player's own. The cards the search binds
+/// are the ones it found, which have left; `made` counts the rules already created in this batch.
 fn exiled_as_found(
     state: &crate::state::GameState,
     player: PlayerId,
@@ -266,9 +267,14 @@ fn exiled_as_found(
     made: usize,
 ) -> Vec<Event> {
     let rules = state.exile_found_by(player);
-    if cards.is_empty() || rules.is_empty() {
+    let chooser = state.search_controller(player);
+    let rule = rules
+        .iter()
+        .find(|(by, _)| Some(*by) == chooser)
+        .or_else(|| rules.last());
+    let Some((by, source)) = rule.copied().filter(|_| !cards.is_empty()) else {
         return Vec::new();
-    }
+    };
     let mut events: Vec<Event> = cards
         .iter()
         .map(|card| Event::ZoneChanged {
@@ -286,35 +292,33 @@ fn exiled_as_found(
             counter: card.counter() + 1,
         })
         .collect();
-    for (offset, (by, source)) in (made as u64..).zip(rules) {
-        events.push(Event::RuleCreated {
-            effect: Box::new(RuleEffect {
-                id: EffectId(state.next_effect + offset),
-                rule: Rule::MayCast {
-                    who: vec![by],
-                    what: Selector(Vec::new()),
-                    from: Some(ZoneKind::Exile),
-                    free: false,
-                    flash: false,
-                    only: Some(exiled.clone()),
-                    play: true,
-                    once: false,
-                    any_turn: false,
-                    additional: None,
-                    rather: None,
-                    spend_as: SpendAs::AnyColor,
-                    when: None,
-                    any_cast: false,
-                    riders: Vec::new(),
-                    limit: None,
-                },
-                duration: Duration::Forever,
-                source,
-                controller: by,
-                turn: crate::effects::began_turn(state, &Duration::Forever, by),
-            }),
-        });
-    }
+    events.push(Event::RuleCreated {
+        effect: Box::new(RuleEffect {
+            id: EffectId(state.next_effect + made as u64),
+            rule: Rule::MayCast {
+                who: vec![by],
+                what: Selector(Vec::new()),
+                from: Some(ZoneKind::Exile),
+                free: false,
+                flash: false,
+                only: Some(exiled.clone()),
+                play: true,
+                once: false,
+                any_turn: false,
+                additional: None,
+                rather: None,
+                spend_as: SpendAs::AnyColor,
+                when: None,
+                any_cast: false,
+                riders: Vec::new(),
+                limit: None,
+            },
+            duration: Duration::Forever,
+            source,
+            controller: by,
+            turn: crate::effects::began_turn(state, &Duration::Forever, by),
+        }),
+    });
     events
 }
 
@@ -432,6 +436,39 @@ mod tests {
     }
 
     const BASIC_LAND: &str = r#"[{"Supertype":"Basic"},{"Type":"Land"}]"#;
+
+    #[rstest]
+    #[case::one_agent(&[1], 1)]
+    #[case::the_newest_has_the_search(&[1, 2], 2)]
+    #[case::two_of_one_player(&[1, 1], 1)]
+    fn one_rule_that_exiles_what_is_found_takes_the_cards(
+        #[case] agents: &[usize],
+        #[case] plays: u64,
+    ) {
+        let agent = |at: usize| {
+            let rules = r#"{"Rule":{"rule":{"ControlSearches":"Opponents"}}}
+                {"Rule":{"rule":{"ExileFound":"Opponents"}}}"#;
+            let card = CardDefinition::new(format!("Agent {at}")).with_type(CardType::Creature);
+            Arc::new(rules.lines().fold(card, |card, rule| {
+                card.with_rules(serde_json::from_str(rule).unwrap())
+            }))
+        };
+        let mut boards = vec![vec![], vec![], vec![]];
+        for (at, seat) in agents.iter().enumerate() {
+            boards[*seat].push(agent(at));
+        }
+        let game = crate::fixtures::state(vec![vec![]; 3], boards);
+        let found = game.zone(Zone::Library(PlayerId(0)))[..1].to_vec();
+        let events = exiled_as_found(&game, PlayerId(0), &found, 0);
+        let players: Vec<PlayerId> = events
+            .iter()
+            .filter_map(|event| match event {
+                Event::RuleCreated { effect } => Some(effect.controller),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(players, [PlayerId(plays)]);
+    }
 
     #[rstest]
     #[case::a_basic_land(BASIC_LAND, "", &["Forest", "Island", "Forest"], 1, "Search your library for a basic land card.")]

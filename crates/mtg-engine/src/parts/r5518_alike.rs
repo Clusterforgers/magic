@@ -21,22 +21,26 @@ fn r5518_colors(state: &GameState, id: ObjectId) -> ColorSet {
         .map_or(ColorSet::default(), |chars| chars.colors)
 }
 
-/// Whether `count` of `cards` have one creature type in common (a changeling has every one).
-fn r6012_shared(state: &GameState, cards: &[ObjectId], count: usize) -> bool {
+/// The cards of each creature type found among `cards` (a changeling has every one).
+fn r6012_groups(state: &GameState, cards: &[ObjectId]) -> Vec<Vec<ObjectId>> {
     let held: Vec<(Vec<mtg_core::card::Subtype>, bool)> = cards
         .iter()
         .map(|id| crate::characteristics::creature_types(state, *id))
         .collect();
-    let every = held.iter().filter(|(_, all)| *all).count();
-    if every >= count {
-        return true;
-    }
-    held.iter().flat_map(|(types, _)| types.iter()).any(|kind| {
-        held.iter()
-            .filter(|(types, all)| *all || types.contains(kind))
-            .count()
-            >= count
-    })
+    let of = |wanted: Option<&mtg_core::card::Subtype>| -> Vec<ObjectId> {
+        let has = |(types, all): &(Vec<mtg_core::card::Subtype>, bool)| {
+            *all || wanted.is_some_and(|kind| types.contains(kind))
+        };
+        let both = cards.iter().zip(&held);
+        both.filter(|(_, held)| has(held))
+            .map(|(id, _)| *id)
+            .collect()
+    };
+    // The changelings alone, for a set of nothing else.
+    let kinds = held.iter().flat_map(|(types, _)| types.iter());
+    std::iter::once(of(None))
+        .chain(kinds.map(|kind| of(Some(kind))))
+        .collect()
 }
 
 /// The card types of a card or permanent as it is now, none for one that is gone.
@@ -45,31 +49,37 @@ fn r702_types(state: &GameState, id: ObjectId) -> mtg_core::card::CardTypes {
         .map_or(mtg_core::card::CardTypes::default(), |chars| chars.types)
 }
 
-/// Whether `cards` are alike as `alike` says: all of one name, or all of one color among them.
-pub(super) fn r5518_alike(state: &GameState, cards: &[ObjectId], alike: Alike) -> bool {
+/// The cards of `cards` that are alike as `alike` says, a group for each name, color, type or owner.
+fn groups(state: &GameState, cards: &[ObjectId], alike: Alike) -> Vec<Vec<ObjectId>> {
+    let those = |test: &dyn Fn(ObjectId) -> bool| -> Vec<ObjectId> {
+        cards.iter().copied().filter(|id| test(*id)).collect()
+    };
     match alike {
-        Alike::SameName => {
-            let mut names = cards.iter().map(|id| r5518_name(state, *id));
-            names
-                .next()
-                .is_none_or(|first| first.is_some() && names.all(|name| name == first))
-        }
-        Alike::ShareColor => Color::ALL.into_iter().any(|color| {
-            cards
-                .iter()
-                .all(|id| r5518_colors(state, *id).contains(color))
-        }),
-        Alike::R6012ShareCreatureType => r6012_shared(state, cards, cards.len()),
+        Alike::SameName => cards
+            .iter()
+            .filter_map(|first| r5518_name(state, *first))
+            .map(|name| those(&|id| r5518_name(state, id) == Some(name)))
+            .collect(),
+        Alike::ShareColor => Color::ALL
+            .into_iter()
+            .map(|color| those(&|id| r5518_colors(state, id).contains(color)))
+            .collect(),
+        Alike::R6012ShareCreatureType => r6012_groups(state, cards),
         Alike::R702ShareCardType => crate::choose::values::CARD_TYPES
             .into_iter()
-            .any(|kind| cards.iter().all(|id| r702_types(state, *id).contains(kind))),
-        Alike::R112SameOwner => {
-            let mut owners = cards.iter().map(|id| r112_owner(state, *id));
-            owners
-                .next()
-                .is_none_or(|first| first.is_some() && owners.all(|owner| owner == first))
-        }
+            .map(|kind| those(&|id| r702_types(state, id).contains(kind)))
+            .collect(),
+        Alike::R112SameOwner => cards
+            .iter()
+            .filter_map(|first| r112_owner(state, *first))
+            .map(|owner| those(&|id| r112_owner(state, id) == Some(owner)))
+            .collect(),
     }
+}
+
+/// Whether `cards` are alike as `alike` says: all of one name, or all of one color among them.
+pub(super) fn r5518_alike(state: &GameState, cards: &[ObjectId], alike: Alike) -> bool {
+    r5518_has_set(state, cards, cards.len(), alike)
 }
 
 /// Whether `count` of the `candidates` can be picked alike.
@@ -79,43 +89,42 @@ pub(super) fn r5518_has_set(
     count: usize,
     alike: Alike,
 ) -> bool {
-    if count == 0 {
-        return true;
-    }
-    match alike {
-        Alike::SameName => candidates.iter().any(|first| {
-            r5518_name(state, *first).is_some_and(|name| {
-                candidates
-                    .iter()
-                    .filter(|id| r5518_name(state, **id) == Some(name))
-                    .count()
-                    >= count
-            })
-        }),
-        Alike::ShareColor => Color::ALL.into_iter().any(|color| {
-            candidates
+    count == 0 || set(state, candidates, count, alike).is_some()
+}
+
+/// The first `count` of the `candidates` that are alike, those that stand first taken first.
+pub(super) fn set(
+    state: &GameState,
+    candidates: &[ObjectId],
+    count: usize,
+    alike: Alike,
+) -> Option<Vec<ObjectId>> {
+    groups(state, candidates, alike)
+        .into_iter()
+        .filter(|group| group.len() >= count)
+        .map(|group| group.into_iter().take(count).collect::<Vec<ObjectId>>())
+        .min_by_key(|group| {
+            group
                 .iter()
-                .filter(|id| r5518_colors(state, **id).contains(color))
-                .count()
-                >= count
-        }),
-        Alike::R6012ShareCreatureType => r6012_shared(state, candidates, count),
-        Alike::R702ShareCardType => crate::choose::values::CARD_TYPES.into_iter().any(|kind| {
-            candidates
-                .iter()
-                .filter(|id| r702_types(state, **id).contains(kind))
-                .count()
-                >= count
-        }),
-        Alike::R112SameOwner => candidates.iter().any(|first| {
-            let owner = r112_owner(state, *first);
-            owner.is_some()
-                && candidates
-                    .iter()
-                    .filter(|id| r112_owner(state, **id) == owner)
-                    .count()
-                    >= count
-        }),
+                .filter_map(|id| candidates.iter().position(|candidate| candidate == id))
+                .max()
+        })
+}
+
+/// Leaves the `candidates` that are in some set of `count` alike: no other can be picked.
+pub(super) fn keep_in_sets(
+    state: &GameState,
+    candidates: &mut Vec<ObjectId>,
+    count: usize,
+    alike: Alike,
+) {
+    let held: std::collections::BTreeSet<ObjectId> = groups(state, candidates, alike)
+        .into_iter()
+        .filter(|group| group.len() >= count)
+        .flatten()
+        .collect();
+    if count > 0 {
+        candidates.retain(|id| held.contains(id));
     }
 }
 

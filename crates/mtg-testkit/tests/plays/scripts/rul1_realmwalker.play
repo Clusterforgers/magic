@@ -1,0 +1,149 @@
+=== Realmwalker 1: the top card is not in the hand, it can't be foretold or cycled
+players 2
+bf 0 Realmwalker; Island*6
+lib 0 Shark Typhoon; Forest*5
+do
+cannot Shark Typhoon
+refuse act lib:Shark Typhoon
+
+=== Realmwalker 1: foretell from the top
+players 2
+bf 0 Realmwalker; Island*6
+lib 0 Behold the Multiverse; Forest*5
+do
+refuse foretell Behold the Multiverse
+
+=== Realmwalker 3: a card type is no creature type
+players 2
+bf 0 Forest*3
+hand 0 Realmwalker
+do
+cast Realmwalker
+settle
+refuse opt Artifact
+refuse opt Snow
+opt Elk
+settle
+count 0 Realmwalker 1
+
+=== Realmwalker 6: a changeling on top of the library is of the chosen type
+players 2
+bf 0 Forest*5
+hand 0 Realmwalker
+lib 0 Woodland Changeling; Forest*5
+do
+cast Realmwalker
+settle
+opt Elf
+settle
+cast lib:Woodland Changeling
+settle
+count 0 Woodland Changeling 1
+
+=== Realmwalker 6: a creature of another type is not cast
+players 2
+bf 0 Forest*5
+hand 0 Realmwalker
+lib 0 Grizzly Bears; Forest*5
+do
+cast Realmwalker
+settle
+opt Elf
+settle
+cannot lib:Grizzly Bears
+
+=== Realmwalker 9: made a Frog a changeling is a Frog alone
+players 2
+bf 0 Woodland Changeling; Island*2
+hand 0 Turn to Frog
+do
+is Woodland Changeling Elf
+cast Turn to Frog > Woodland Changeling
+settle
+is Woodland Changeling Frog
+isnt Woodland Changeling Elf
+
+=== Realmwalker 9: with the type overwritten and the ability kept it is still that type alone
+players 2
+bf 0 Woodland Changeling; Unnatural Selection; Island*2
+do
+act Unnatural Selection
+target Woodland Changeling
+settle
+opt Goblin
+settle
+is Woodland Changeling Goblin
+isnt Woodland Changeling Elf
+
+=== Coveted Prize 1, 3: with a full party a sorcery is cast as the Prize resolves, its additional cost paid
+players 2
+bf 0 Swamp; Soul Warden; Merfolk Looter; Abzan Kin-Guard; Grixis Illusionist
+hand 0 Coveted Prize; Deadly Dispute; Divination
+lib 0 Forest*9
+do
+cast Coveted Prize
+taps 0 1
+settle
+cards Forest
+cards Deadly Dispute
+cards Soul Warden
+settle
+zone gy 0 Coveted Prize; Deadly Dispute; Soul Warden
+size hand 0 4
+
+=== Coveted Prize 5, 6: a Cleric and a Cleric Wizard are two of the party
+players 2
+bf 0 Swamp*5; Soul Warden; Wandering Mage
+hand 0 Coveted Prize
+lib 0 Forest*5
+do
+cast Coveted Prize
+taps 0 3
+
+=== The Key to the Vault 1: a sorcery is cast as the ability resolves
+players 2
+bf 0 The Key to the Vault !a0.1; Colossal Dreadmaw
+lib 0 Divination; Forest*12
+do
+until Att
+attack Colossal Dreadmaw>1
+until Dmg
+settle
+cards Divination
+settle
+cards Divination
+settle
+y
+settle
+size hand 0 2
+zone gy 0 Divination
+
+=== The Key to the Vault 3: X is 0
+players 2
+bf 0 The Key to the Vault !a0.1; Colossal Dreadmaw; Mountain*5
+lib 0 Blaze; Forest*12
+do
+until Att
+attack Colossal Dreadmaw>1
+until Dmg
+settle
+cards Blaze
+settle
+cards Blaze
+y
+target p1
+settle
+life 1 14
+untapped Mountain
+
+=== Coveted Prize 10: the cost is fixed before one of the party is sacrificed for mana
+players 2
+bf 0 Phyrexian Altar; Soul Warden; Merfolk Looter; Abzan Kin-Guard; Grixis Illusionist
+hand 0 Coveted Prize
+lib 0 Forest*9
+do
+cast Coveted Prize
+stack 1
+zone gy 0 Soul Warden
+pool 0 -
+count 0 Merfolk Looter 1

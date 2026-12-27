@@ -94,9 +94,7 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
     let Some(decision) = world.decision().cloned() else {
         return false;
     };
-    let start = Start {
-        turn: world.state().turn().number(),
-    };
+    let start = Start::of(&world);
     world.set_reading(Some(super::reading::rollout(seat)));
     if apply_answer(&mut world, &decision, answer.clone()).is_err() {
         return false;

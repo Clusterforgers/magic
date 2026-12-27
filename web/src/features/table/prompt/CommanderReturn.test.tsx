@@ -1,4 +1,4 @@
-/** Goal: a yes-or-no question the engine marks as a commander's return is the return choice: it asks "Return <name> to the command zone?", names where a no leaves the commander for each destination, makes Return the focused primary answer, answers from a click or Y and N, and leaves any other question as the plain Yes and No, a may of the asker's own commander included. */
+/** Goal: a yes-or-no question the engine marks as a commander's return is the return choice: it asks "Return <name> to the command zone?", says what killed it as far as the log tells, else where a no leaves the commander for each destination, makes Return the focused primary answer, answers from a click or Y and N, and leaves any other question as the plain Yes and No, a may of the asker's own commander included. */
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -39,7 +39,12 @@ function mount(fixture: Fixture, source: number, text: string, commanderReturn =
 describe('the return choice', () => {
   const name = nameOf(PLAIN, partner(PLAIN))
   it.each([
-    [RETURN, `Put ${name} into the command zone?`, 'No leaves it in your graveyard.', 'Leave in graveyard'],
+    [
+      RETURN,
+      `Put ${name} into the command zone?`,
+      "It died to 6 damage from Bo's Atraxa.",
+      'Leave in graveyard',
+    ],
     [
       PLAIN,
       `Put ${name} into the command zone instead of a hand?`,

@@ -1,0 +1,69 @@
+=== Slicer, Hired Muscle 1: the goaded Slicer attacks another than its owner
+players 3
+bf 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until 2.Upkeep
+settle
+y
+settle
+count 1 Slicer, Hired Muscle 1
+until 2.Att
+refuse attack -
+refuse attack Slicer, Hired Muscle>0
+attack Slicer, Hired Muscle>2
+until 2.Main2
+life 2 14
+=== Slicer, Hired Muscle 2, 3, 4: converted it keeps its counters, its tap and the mana value of the front
+players 2
+bf 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist !p2 !t; Bonesplitter !a0.0
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 2.Upkeep
+settle
+n
+settle
+is Slicer, High-Speed Antagonist Vehicle
+isnt Slicer, High-Speed Antagonist Creature
+mv Slicer, High-Speed Antagonist 5
+on Slicer, High-Speed Antagonist +1/+1 2
+tapped Slicer, High-Speed Antagonist
+=== Slicer, Hired Muscle 9, 10, 11, 14: for its other cost it is a Vehicle on the stack and enters with its back up
+players 2
+bf 0 Mountain*3
+hand 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist
+do
+cast Slicer, Hired Muscle
+mv stack:Slicer, High-Speed Antagonist 5
+settle
+count 0 Slicer, High-Speed Antagonist 1
+pt Slicer, High-Speed Antagonist 3/2
+is Slicer, High-Speed Antagonist Creature
+until 2.Main1
+isnt Slicer, High-Speed Antagonist Creature
+=== Slicer, Hired Muscle 13: attacking it converts at the end of combat
+players 2
+bf 0 Mountain*3
+hand 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist
+do
+cast Slicer, Hired Muscle
+settle
+until Att
+attack Slicer, High-Speed Antagonist>1
+until Main2
+life 1 17
+count 0 Slicer, Hired Muscle 1
+pt Slicer, Hired Muscle 3/4
+=== Slicer, Hired Muscle 15: March of the Machines reaches the Vehicle in the turn of another only
+players 2
+bf 0 Mountain*3; March of the Machines
+hand 0 Slicer, Hired Muscle // Slicer, High-Speed Antagonist
+do
+cast Slicer, Hired Muscle
+settle
+pt Slicer, High-Speed Antagonist 3/2
+until 2.Main1
+pt Slicer, High-Speed Antagonist 5/5

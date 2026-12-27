@@ -53,15 +53,15 @@ impl Engine {
             }
             // The deal starts from the cards in name order (ids break ties), so the world never follows where they
             // really lie: two tables that differ only in which hidden cards are where deal the same names to each slot.
-            pool.sort_by_cached_key(|id| {
-                (
-                    state
-                        .objects
-                        .get(id)
-                        .map_or_default(|object| object.card().name.clone()),
-                    *id,
-                )
-            });
+            let mut named: Vec<(&str, ObjectId)> = pool
+                .iter()
+                .map(|id| {
+                    let object = state.objects.get(id);
+                    (object.map_or("", |object| object.card().name.as_str()), *id)
+                })
+                .collect();
+            named.sort_unstable();
+            let mut pool: Vec<ObjectId> = named.into_iter().map(|(_, id)| id).collect();
             rng.shuffle(&mut pool);
             let mut hand_ids = state.zone(hand).to_vec();
             let mut library_ids = state.zone(library).to_vec();
@@ -74,7 +74,11 @@ impl Engine {
                 if let Some(slot) = list.get_mut(at) {
                     *slot = id;
                 }
-                if let Some(object) = state.objects.get_mut(&id) {
+                // Objects are shared with the game the world is a copy of: one that stays in its zone is not written.
+                let moves = |object: &crate::object::GameObject| object.zone != zone;
+                if state.objects.get(&id).is_some_and(moves)
+                    && let Some(object) = state.objects.get_mut(&id)
+                {
                     object.zone = zone;
                 }
             }

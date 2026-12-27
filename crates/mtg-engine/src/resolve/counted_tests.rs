@@ -16,7 +16,7 @@ use rstest::rstest;
 
 use super::{Progress, amounts_ahead, step};
 use crate::abilities::PutOnStack;
-use crate::choose::Choices;
+use crate::choose::{Choices, Target};
 use crate::events::{Counted, Event};
 use crate::fixtures::state;
 use crate::fold::apply_event;
@@ -31,6 +31,11 @@ const CARDS_IN_YOUR_HAND: &str = r#"{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}"
 
 /// An artifact with a free ability: you gain life equal to `amount`.
 fn fount(amount: &Amount) -> Arc<CardDefinition> {
+    fount_at(amount, "[]")
+}
+
+/// [`fount`] with the target specifications `targets`.
+fn fount_at(amount: &Amount, targets: &str) -> Arc<CardDefinition> {
     Arc::new(
         CardDefinition::new("Fount")
             .with_type(CardType::Artifact)
@@ -42,7 +47,7 @@ fn fount(amount: &Amount) -> Arc<CardDefinition> {
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
                 uncopiable: false,
-                targets: Vec::new(),
+                targets: serde_json::from_str(targets).unwrap(),
                 effects: vec![Effect::GainLife {
                     who: Ref::You,
                     amount: amount.clone(),
@@ -182,6 +187,50 @@ fn a_variable_amount_is_noted_with_its_value_and_what_it_counts(
     );
 }
 
+/// The fount's ability with the first creature of the other seat as its one target.
+fn aimed(amount: &str) -> GameState {
+    let amount: Amount = serde_json::from_str(amount).unwrap();
+    let fount = fount_at(&amount, r#"[{"what":"AnyTarget"}]"#);
+    let theirs = vec![card("Regisaur Alpha", CardType::Creature)];
+    // The same table as `put_on_stack` lays, so that the creature has the same id there.
+    let bare = state(
+        vec![vec![card("Bear", CardType::Creature)], vec![]],
+        vec![vec![fount.clone()], theirs.clone()],
+    );
+    let alpha = bare.object(bare.zone(Zone::Battlefield)[1]).unwrap();
+    let choices = Choices {
+        targets: vec![vec![Target::Object(alpha.reference())]],
+        ..Choices::default()
+    };
+    put_on_stack(fount, vec![], theirs, choices)
+}
+
+#[rstest]
+#[case::a_stat_of_a_target(
+    r#"{"Stat":{"of":{"Target":0},"stat":"Toughness"}}"#,
+    Some((2, "Regisaur Alpha's toughness"))
+)]
+#[case::a_negative_count_is_the_count(
+    r#"{"Times":{"by":-1,"of":{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}"#,
+    Some((0, "the number of creatures you control"))
+)]
+#[case::a_name_of_the_card_code_is_kept_back(r#"{"Bound":"dealt"}"#, None)]
+fn what_is_counted_reads_as_a_player_says_it(
+    #[case] amount: &str,
+    #[case] said: Option<(i64, &str)>,
+) {
+    let game = aimed(amount);
+    let id = *game.stack().last().unwrap();
+    let said: Vec<Counted> = said
+        .into_iter()
+        .map(|(value, reason)| Counted {
+            value,
+            reason: reason.to_owned(),
+        })
+        .collect();
+    assert_eq!(amounts_ahead(&game, id), said);
+}
+
 #[test]
 fn damage_dealt_this_turn_is_noted_as_it_was_dealt() {
     let amount: Amount = serde_json::from_str(DAMAGE_OPPONENTS_TOOK).unwrap();
@@ -195,7 +244,10 @@ fn damage_dealt_this_turn_is_noted_as_it_was_dealt() {
     let noted = resolved(&game);
     assert_eq!(noted.len(), 1);
     assert_eq!(noted[0].value, 3);
-    assert!(noted[0].reason.contains("damage"), "{}", noted[0].reason);
+    assert_eq!(
+        noted[0].reason,
+        "the damage dealt to your opponents this turn"
+    );
 }
 
 #[rstest]

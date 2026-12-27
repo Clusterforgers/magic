@@ -1,0 +1,266 @@
+=== Opposition Agent 7: you decide what is found in every zone
+players 2
+bf 0 Opposition Agent; Swamp
+bf 1 Forest*2; Plains*2; Eladamri, Lord of Leaves
+hand 1 Enlightened Tutor
+lib 1 Sol Ring; Rancor; Forest*3
+at 6 1 Main1
+do
+cast Enlightened Tutor
+resolve
+ask choose-cards 0
+cards Rancor
+settle
+zone exile Rancor
+until 7.Main1
+can cast Rancor
+=== Opposition Agent 8: the newest one has the search, and its controller the card
+players 3
+bf 0 Opposition Agent
+bf 1 Swamp*3; High Fae Trickster
+bf 2 Forest*2; Grizzly Bears
+hand 1 Opposition Agent
+hand 2 Rampant Growth
+lib 2 Island*3
+at 5 1 Main1
+do
+cast Opposition Agent
+settle
+until 6.Main1
+cast Rampant Growth
+settle
+ask choose-cards 1
+cards Island
+until 7.Main1
+cannot Island
+until 8.Main1
+can land Island
+=== Opposition Agent 9: the cards of a player who leaves go too
+players 3
+bf 0 Opposition Agent
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 1 Island*3
+at 5 1 Main1
+do
+cast Rampant Growth
+settle
+cards Island
+settle
+size exile 1
+concede 1
+size exile 0
+=== Torment of Hailfire 3: only what is sacrificed before is seen
+players 2
+bf 0 Swamp*5
+bf 1 Blood Artist; Memnite; Ornithopter
+hand 0 Torment of Hailfire
+do
+cast Torment of Hailfire
+num 3
+settle
+opt 0
+y
+cards Memnite
+opt 0
+y
+cards Blood Artist
+opt 0
+y
+settle
+target p0
+target p0
+settle
+life 0 18
+life 1 22
+=== Torment of Hailfire 4: the creature first, then the Aura that was on it
+players 2
+bf 0 Swamp*4
+bf 1 Memnite; Rancor !a1.0
+hand 0 Torment of Hailfire
+do
+cast Torment of Hailfire
+num 2
+settle
+opt 0
+y
+cards Memnite
+count 1 Memnite 0
+count 1 Rancor 1
+opt 0
+y
+settle
+count 1 Rancor 0
+life 1 20
+size hand 1 1
+=== Torment of Hailfire 5: all choose in turn order, then it happens at once
+players 3
+bf 0 Swamp*4
+bf 1 Memnite; Ornithopter
+bf 2 Memnite; Ornithopter
+hand 0 Torment of Hailfire
+do
+cast Torment of Hailfire
+num 2
+settle
+ask choose-option 1
+opt 0
+y
+cards Memnite
+ask choose-option 2
+count 1 Memnite 1
+opt 0
+y
+cards Ornithopter
+ask choose-option 1
+count 1 Memnite 0
+count 2 Ornithopter 0
+opt 0
+y
+ask choose-option 2
+count 1 Ornithopter 1
+opt 0
+y
+settle
+count 1 Ornithopter 0
+count 2 Memnite 0
+=== Torment of Hailfire 6: both players of the other team
+players 4
+teams two_headed_giant
+bf 0 Swamp*4
+hand 0 Torment of Hailfire
+do
+cast Torment of Hailfire
+num 2
+settle
+opt 0
+n
+opt 0
+n
+opt 0
+n
+opt 0
+n
+settle
+life 2 18
+=== Caretaker's Talent 3: the token enters with its counters
+players 2
+bf 0 Caretaker's Talent; The Fire Crystal; Mossborn Hydra !p3; Mountain*7; Plains*2
+do
+act The Fire Crystal > Mossborn Hydra
+settle
+on Mossborn Hydra~2 +1/+1 1
+act Caretaker's Talent#1
+settle
+target Mossborn Hydra
+settle
+on Mossborn Hydra~3 +1/+1 1
+=== Curse of Opulence 4: a planeswalker attacked is not the player
+players 2
+bf 0 Mountain; Hill Giant
+bf 1 Liliana, Dreadhorde General !l6
+hand 0 Curse of Opulence
+do
+cast Curse of Opulence > p1
+settle
+until Att
+attack Hill Giant>Liliana, Dreadhorde General
+stack 0
+until Main2
+count 0 Gold 0
+on Liliana, Dreadhorde General loyalty 3
+=== Curse of Opulence 5: on yourself, when another attacks you
+players 2
+bf 0 Mountain
+bf 1 Hill Giant
+hand 0 Curse of Opulence
+do
+cast Curse of Opulence > p0
+settle
+until 2.Att
+attack Hill Giant>0
+settle
+count 0 Gold 1
+count 1 Gold 1
+=== Flare of Fortitude 5: a gain that cannot be is not replaced either
+players 2
+bf 0 Plains*5; Alhammarret's Archive
+hand 0 Flare of Fortitude; Healing Salve
+do
+cast Flare of Fortitude
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 20
+=== Flare of Fortitude 6: an event replaced with a gain is nothing at all
+players 2
+bf 0 Plains*4; Words of Worship; Forest*3
+hand 0 Flare of Fortitude; Divination
+bf 0 Island
+lib 0 Swamp*5
+do
+cast Flare of Fortitude
+settle
+act Words of Worship
+settle
+cast Divination
+settle
+size hand 0 1
+life 0 20
+=== Flare of Fortitude 9: commander damage counts though no life is lost
+players 2
+commander
+cmd 1 Ghalta, Primal Hunger
+cmd 0 Isamaru, Hound of Konda
+bf 1 Forest*12
+bf 0 Plains*4
+hand 0 Flare of Fortitude
+at 6 1 Main1
+do
+cast Ghalta, Primal Hunger
+settle
+until 8.Att
+attack Ghalta, Primal Hunger>0
+pass
+cast Flare of Fortitude
+settle
+until Main2
+life 0 40
+until 10.Att
+attack Ghalta, Primal Hunger>0
+until Dmg
+left 0
+=== Spelunking 2: a land that enters with it still enters tapped
+players 2
+bf 0 Omniscience
+gy 0 Spelunking; Castle Locthwain
+hand 0 Eerie Ultimatum
+lib 0 Memnite*3
+do
+cast Eerie Ultimatum
+settle
+cards Spelunking; Castle Locthwain
+settle
+count 0 Spelunking 1
+tapped Castle Locthwain
+=== Veyran, Voice of Duality 6: once for every copy
+players 2
+bf 0 Veyran, Voice of Duality; Talrand, Sky Summoner; Island*8
+hand 0 Shock; Shock; Grapeshot
+bf 0 Mountain*8
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+count 0 Drake 4
+cast Grapeshot > p1
+settle
+target p1
+target p1
+settle
+count 0 Drake 6
+pt Veyran, Voice of Duality 12/12
+life 1 13

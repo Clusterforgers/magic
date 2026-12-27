@@ -1,0 +1,469 @@
+=== Dismember 1: its mana value is three though life was paid
+players 2
+bf 0 Swamp
+bf 1 Hill Giant
+hand 0 Dismember
+do
+cast Dismember
+target Hill Giant
+settle
+mv gy:Dismember 3
+=== The Gitrog Monster 1: several lands at once, one card
+players 2
+bf 0 The Gitrog Monster; Forest*3; Plains*5
+hand 0 Armageddon
+lib 0 Swamp*5
+do
+cast Armageddon
+settle
+size hand 0 1
+=== The Gitrog Monster 1: milled together, one card
+players 2
+bf 0 The Gitrog Monster; Island*2
+hand 0 Tome Scour
+lib 0 Swamp*9
+do
+cast Tome Scour > p0
+settle
+size hand 0 1
+=== Scrap Trawler 1, 2: for each that goes with it, the target always cheaper
+players 2
+bf 0 Scrap Trawler; Sol Ring; Plains*4
+gy 0 Memnite; Everflowing Chalice; Bonesplitter
+hand 0 Akroma's Vengeance
+bf 0 Plains*2
+do
+cast Akroma's Vengeance
+resolve
+target gy:Sol Ring
+refuse target gy:Bonesplitter
+target gy:Memnite
+settle
+zone hand 0 Memnite; Sol Ring
+=== Scrap Trawler 3, 4: a copy of a dearer artifact brings its own card back
+players 2
+bf 0 Scrap Trawler; Hedron Archive; Island*3; Krark-Clan Ironworks
+hand 0 Sculpting Steel
+do
+cast Sculpting Steel
+settle
+cards Hedron Archive
+settle
+act Krark-Clan Ironworks
+cards Hedron Archive~2
+target gy:Sculpting Steel
+settle
+zone hand 0 Sculpting Steel
+=== Boromir, Warden of the Tower 1: countered, but cast
+players 2
+bf 0 Boromir, Warden of the Tower
+bf 1 Young Pyromancer; Talrand, Sky Summoner; Omniscience
+hand 1 Lightning Bolt
+at 6 1 Main1
+do
+cast Lightning Bolt > p0
+settle
+life 0 20
+count 1 Elemental 1
+count 1 Drake 1
+=== Boromir, Warden of the Tower 1: a free artifact, and the storm counts it
+players 2
+bf 0 Boromir, Warden of the Tower
+bf 1 Mountain*2
+hand 1 Memnite; Grapeshot
+at 6 1 Main1
+do
+cast Memnite
+settle
+count 1 Memnite 0
+cast Grapeshot > p0
+settle
+n
+settle
+life 0 18
+=== Promise of Loyalty 2: the counter gone it attacks as it likes
+players 2
+bf 0 Plains*5
+bf 1 Hill Giant; Memnite; Craw Wurm; Hex Parasite; Swamp*2
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Hex Parasite
+settle
+count 1 Craw Wurm 0
+on Hex Parasite vow 1
+until 2.Main1
+act Hex Parasite
+num 1
+target Hex Parasite
+settle
+opt vow counter
+settle
+on Hex Parasite vow 0
+until Att
+attack Hex Parasite>0
+=== Promise of Loyalty 3: everyone keeps one, and yours remembers you
+players 2
+bf 0 Plains*5; Grizzly Bears
+bf 1 Hill Giant; Memnite; Island*3
+hand 0 Promise of Loyalty
+hand 1 Threaten
+bf 1 Mountain*3
+do
+cast Promise of Loyalty
+settle
+refuse cards -
+cards Hill Giant
+settle
+on Grizzly Bears vow 1
+until 2.Main1
+cast Threaten > Grizzly Bears
+settle
+until Att
+refuse attack Grizzly Bears>0
+refuse attack Hill Giant>0
+=== Rishkar, Peema Renegade 1, 3: itself a target, any kind of counter
+players 2
+bf 0 Forest*3; Memnite !kcharge=1; Grizzly Bears
+hand 0 Rishkar, Peema Renegade
+do
+cast Rishkar, Peema Renegade
+settle
+target Rishkar, Peema Renegade
+settle
+pt Rishkar, Peema Renegade 3/3
+mana Memnite
+pool 0 G
+refuse mana Grizzly Bears
+=== Rishkar, Peema Renegade 2: not the same creature twice
+players 2
+bf 0 Forest*3; Grizzly Bears
+hand 0 Rishkar, Peema Renegade
+do
+cast Rishkar, Peema Renegade
+settle
+refuse target Grizzly Bears; Grizzly Bears
+target Grizzly Bears; Rishkar, Peema Renegade
+settle
+on Grizzly Bears +1/+1 1
+=== Archon of Cruelty 1: triggers of a player who loses never come
+players 2
+life 0 2
+life 1 3
+bf 0 Archon of Cruelty
+bf 1 Doomed Traveler; Bitterblossom
+hand 1 Forest
+lib 0 Forest*3
+do
+until Att
+attack Archon of Cruelty>1
+settle
+target p1
+settle
+left 1
+life 0 5
+=== Archon of Cruelty 1: the creature is gone before the discard
+players 2
+bf 0 Archon of Cruelty
+bf 1 Megrim; Blood Artist
+hand 1 Forest
+lib 0 Forest*3
+do
+until Att
+attack Archon of Cruelty>1
+settle
+target p1
+settle
+target p0
+settle
+life 0 22
+life 1 18
+=== Reconnaissance Mission 1: each creature, a card each, not by the damage
+players 2
+bf 0 Reconnaissance Mission; Hill Giant; Craw Wurm
+lib 0 Forest*5
+do
+until Att
+attack Hill Giant>1; Craw Wurm>1
+until Dmg
+stack 2
+settle
+y
+settle
+y
+settle
+size hand 0 2
+=== Temur Ascendancy 1: an effect that applies as it enters counts
+players 2
+bf 0 Temur Ascendancy; Glorious Anthem; Mountain*4
+hand 0 Hill Giant
+lib 0 Forest*3
+do
+cast Hill Giant
+settle
+y
+settle
+size hand 0 1
+=== Temur Ascendancy 1: grown by an ability afterwards does not count
+players 2
+bf 0 Temur Ascendancy; Mountain*4; Leonin Warleader
+hand 0 Sylvan Messenger; Rishkar, Peema Renegade
+bf 0 Forest*3
+lib 0 Forest*3
+do
+cast Rishkar, Peema Renegade
+settle
+target Rishkar, Peema Renegade; Leonin Warleader
+settle
+size hand 0 1
+=== Temur Ascendancy 2: made small it still draws
+players 2
+bf 0 Temur Ascendancy; Forest*6; Island
+hand 0 Craw Wurm; Shrink
+lib 0 Forest*3
+do
+cast Craw Wurm
+resolve
+stack 1
+cast Shrink > Craw Wurm
+settle
+y
+settle
+size hand 0 1
+=== Temur Ascendancy 3: gone, the attackers go on attacking
+players 2
+bf 0 Temur Ascendancy; Hill Giant !s; Forest*2
+hand 0 Naturalize
+do
+until Att
+attack Hill Giant>1
+cast Naturalize > Temur Ascendancy
+settle
+isnt Hill Giant Haste
+until Main2
+life 1 17
+=== Thopter Spy Network 1: no artifact, no trigger, and checked again
+players 2
+bf 0 Thopter Spy Network
+at 6 1 End
+do
+until 7.Upkeep
+stack 0
+=== Thopter Spy Network 1: the artifact gone it does nothing
+players 2
+bf 0 Thopter Spy Network; Lotus Petal
+at 6 1 End
+do
+until 7.Upkeep
+stack 1
+mana Lotus Petal for G
+settle
+count 0 Thopter 0
+=== Thopter Spy Network 2: once a damage step
+players 2
+bf 0 Thopter Spy Network; Memnite; Ornithopter !p1; Bonesplitter
+lib 0 Forest*5
+do
+until Att
+attack Memnite>1; Ornithopter>1
+until Main2
+size hand 0 1
+=== Tempt with Discovery 1, 2: in turn order, then all at once, then one for each
+players 4
+bf 0 Forest*4
+hand 0 Tempt with Discovery
+lib 0 Island*2; Swamp*4
+lib 1 Forest*3
+lib 2 Forest*3
+lib 3 Forest*3
+do
+cast Tempt with Discovery
+settle
+cards Island
+settle
+ask yes-no 1
+y
+ask yes-no 2
+n
+ask yes-no 3
+count 1 Forest 0
+y
+settle
+cards Forest
+settle
+cards Forest
+settle
+cards Island
+settle
+cards Swamp
+settle
+count 0 Island 2
+count 0 Swamp 1
+count 1 Forest 1
+count 2 Forest 0
+count 3 Forest 1
+=== Metallic Mimic 1, 2: Shapeshifters only when they were chosen
+players 2
+bf 0 Forest*8; Plains*8
+hand 0 Metallic Mimic; Universal Automaton; Grizzly Bears; Hill Giant
+do
+cast Metallic Mimic
+resolve
+refuse opt Artifact
+refuse opt Vehicle
+opt Bear
+settle
+is Metallic Mimic Bear
+cast Grizzly Bears
+settle
+on Grizzly Bears +1/+1 1
+cast Universal Automaton
+settle
+on Universal Automaton +1/+1 1
+=== Metallic Mimic 3: what enters with it gets none
+players 2
+bf 0 Swamp*5
+gy 0 Metallic Mimic; Grizzly Bears
+hand 0 Living Death
+do
+cast Living Death
+resolve
+opt Bear
+settle
+on Grizzly Bears +1/+1 0
+is Metallic Mimic Bear
+=== Omnath, Locus of Rage 1, 2: no Locus, and a trigger for each that dies with it
+players 2
+bf 0 Omnath, Locus of Rage; Mulldrifter; Plains*4
+hand 0 Wrath of God
+do
+isnt Omnath, Locus of Rage Locus
+cast Wrath of God
+settle
+target p1
+target p1
+settle
+life 1 14
+=== Sword of Hearth and Home 1: both enter at the same time
+players 2
+bf 0 Sword of Hearth and Home !a0.1; Memnite; Tireless Tracker
+lib 0 Forest*3
+do
+until Att
+attack Memnite>1
+until Dmg
+settle
+target Tireless Tracker
+settle
+cards Forest
+settle
+count 0 Forest 1
+count 0 Clue 1
+=== Sword of Hearth and Home 2: the target gone, no land
+players 2
+bf 0 Sword of Hearth and Home !a0.1; Memnite; Grizzly Bears; Ashnod's Altar
+lib 0 Forest*3
+do
+until Att
+attack Memnite>1
+until Dmg
+target Grizzly Bears
+act Ashnod's Altar
+cards Grizzly Bears
+settle
+count 0 Forest 0
+size lib 0 3
+=== Sword of Hearth and Home 3: a token stays away
+players 2
+bf 0 Sword of Hearth and Home !a0.1; Memnite; Plains*2
+hand 0 Raise the Alarm
+lib 0 Forest*3
+do
+cast Raise the Alarm
+settle
+until Att
+attack Memnite>1
+until Dmg
+target Soldier~1
+settle
+cards Forest
+settle
+count 0 Soldier 1
+count 0 Forest 1
+size exile 0
+=== Archmage of Runes 1, 3: cheaper with the same mana value, a card though countered
+players 2
+bf 0 Archmage of Runes; Island*2
+bf 1 Island*2
+hand 0 Divination
+hand 1 Counterspell
+lib 0 Forest*5
+do
+cast Divination
+taps 0 2
+mv stack:Divination 3
+pass
+cast Counterspell > stack:Divination
+settle
+size hand 0 1
+=== Vesuva 1: not tapped state nor counters, but its own tapped
+players 2
+bf 0 Gemstone Mine !kmining=1; Island !t
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards Gemstone Mine
+settle
+tapped Gemstone Mine~2
+on Gemstone Mine~2 mining 3
+=== Vesuva 1: a change of types is not copied
+players 2
+bf 0 Forest; Spreading Seas !a0.0
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards Forest
+settle
+is Forest~2 Forest
+isnt Forest~2 Island
+is Forest~1 Island
+=== Vesuva 2: a copy of a copy
+players 2
+bf 0 Forest
+hand 0 Vesuva*2
+bf 0 Exploration
+do
+land Vesuva
+settle
+cards Forest
+settle
+land Vesuva
+settle
+cards Forest~2
+settle
+count 0 Forest 3
+=== Vesuva 3: the enter ability of the land it copies
+players 2
+bf 0 Forest
+bf 1 Radiant Fountain
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards Radiant Fountain
+settle
+life 0 22
+=== Vesuva 5: without a copy it is untapped and has no mana
+players 2
+bf 0 Forest
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards -
+settle
+untapped Vesuva
+refuse mana Vesuva

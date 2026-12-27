@@ -1,0 +1,60 @@
+=== Linvala, Keeper of Silence 1: an opponent's creature makes no mana, one's own does
+players 2
+bf 0 Linvala, Keeper of Silence; Llanowar Elves
+bf 1 Llanowar Elves; Hangarback Walker !p1; Sol Ring
+hand 1 Grizzly Bears
+do
+mana Llanowar Elves for G
+until 2.Main1
+refuse mana Llanowar Elves for G
+cannot Hangarback Walker
+mana Sol Ring for C
+=== Eidolon of Blossoms 1: an enchantment put back from the graveyard triggers, an enchantment creature too
+players 2
+bf 0 Eidolon of Blossoms; Swamp*2
+gy 0 Eidolon of Countless Battles
+hand 0 Animate Dead
+lib 0 Forest*9
+do
+cast Animate Dead > gy:Eidolon of Countless Battles
+settle
+size hand 0 2
+=== Eidolon of Blossoms 2: an Aura without bestow and without its target does not enter
+players 2
+bf 0 Eidolon of Blossoms; Plains*2; Grizzly Bears
+bf 1 Swamp*3
+hand 0 Pacifism
+hand 1 Murder
+lib 0 Forest*9
+do
+cast Pacifism > Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+size hand 0 0
+size gy 0 2
+=== Eidolon of Blossoms 2: a bestowed one enters as a creature and triggers
+players 2
+bf 0 Eidolon of Blossoms; Plains*4; Grizzly Bears
+bf 1 Swamp*3
+hand 0 Eidolon of Countless Battles
+hand 1 Murder
+lib 0 Forest*9
+do
+cast Eidolon of Countless Battles
+opt 1
+target Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+size hand 0 1
+is Eidolon of Countless Battles Creature
+=== Eidolon of Blossoms 3: each constellation triggers
+players 2
+bf 0 Eidolon of Blossoms; Forest*4
+hand 0 Eidolon of Blossoms
+lib 0 Forest*9
+do
+cast Eidolon of Blossoms
+settle
+size hand 0 2

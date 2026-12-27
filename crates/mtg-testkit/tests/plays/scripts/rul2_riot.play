@@ -1,0 +1,22 @@
+=== Uncivil Unrest 3: the damage is that of the creature, its lifelink gains the doubled amount
+players 2
+bf 0 Uncivil Unrest; Vampire Nighthawk !p1
+do
+until Att
+attack Vampire Nighthawk>1
+until Main2
+life 1 14
+life 0 26
+=== Uncivil Unrest 5: trample is assigned first and then doubled
+players 2
+bf 0 Uncivil Unrest; Carnage Tyrant !p1
+bf 1 Grizzly Bears
+do
+until Att
+attack Carnage Tyrant>1
+until Blk
+block Grizzly Bears>Carnage Tyrant
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 8

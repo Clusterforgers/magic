@@ -1,0 +1,124 @@
+=== Diamond City 1: a permanent with a shield counter may be sacrificed
+players 2
+bf 0 Swamp; Grizzly Bears !kshield=1
+lib 0 Forest*5
+hand 0 Village Rites
+do
+cast Village Rites
+settle
+count 0 Grizzly Bears 0
+size hand 0 2
+=== Diamond City 5: marked damage as great as the toughness destroys it when the toughness falls
+players 2
+bf 0 Hill Giant !kshield=1 !d2
+bf 1 Swamp; Plains
+hand 1 Zealous Persecution
+do
+pass
+cast Zealous Persecution
+settle
+zone gy 0 Hill Giant
+
+=== Diamond City 5: a shield counter does not help against 0 toughness
+players 2
+bf 0 Grizzly Bears !kshield=1
+bf 1 Plains; Swamp; Swamp*3
+hand 1 Black Sun's Zenith
+do
+until 2.Main1
+cast Black Sun's Zenith
+num 2
+settle
+count 0 Grizzly Bears 0
+=== Diamond City 6: without abilities the counter still protects
+players 2
+bf 0 Grizzly Bears !kshield=1; Humility; Swamp*3
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+on Grizzly Bears shield 0
+=== Diamond City 6: damage takes the counter off and does nothing
+players 2
+bf 0 Grizzly Bears !kshield=1; Mountain*2
+hand 0 Lightning Bolt; Shock
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Grizzly Bears 0
+on Grizzly Bears shield 0
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+=== Diamond City 6: the land itself keeps its shield against destruction
+players 2
+bf 0 Swamp; Forest
+bf 1 Diamond City !kshield=1
+hand 0 Assassin's Trophy
+do
+cast Assassin's Trophy > Diamond City
+settle
+n
+settle
+count 1 Diamond City 1
+on Diamond City shield 0
+=== Hydra Broodmaster 2: monstrous once
+players 2
+bf 0 Hydra Broodmaster; Forest*6
+do
+act Hydra Broodmaster
+num 1
+act Hydra Broodmaster
+num 1
+resolve
+on Hydra Broodmaster +1/+1 1
+settle
+on Hydra Broodmaster +1/+1 1
+count 0 Hydra 1
+=== Polukranos 2: monstrous once, the second time nothing triggers
+players 2
+bf 0 Polukranos, World Eater; Forest*6
+bf 1 Hill Giant
+do
+act Polukranos, World Eater
+num 1
+settle
+target Hill Giant
+settle
+damaged Hill Giant 1
+act Polukranos, World Eater
+num 1
+settle
+stack 0
+on Polukranos, World Eater +1/+1 1
+damaged Hill Giant 1
+
+=== Rhox Pummeler 6: damage that can't be prevented is dealt and still takes the counter off
+players 2
+bf 0 Rhox Pummeler !kshield=1; Leyline of Punishment; Mountain*2
+hand 0 Shock; Shock
+do
+cast Shock > Rhox Pummeler
+settle
+damaged Rhox Pummeler 2
+on Rhox Pummeler shield 0
+cast Shock > Rhox Pummeler
+settle
+count 0 Rhox Pummeler 0
+
+=== Shield Broker 6: the damage takes the counter off, and with it the control
+players 2
+bf 0 Island*5; Mountain
+bf 1 Grizzly Bears
+hand 0 Shield Broker; Shock
+do
+cast Shield Broker
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Shock > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 0

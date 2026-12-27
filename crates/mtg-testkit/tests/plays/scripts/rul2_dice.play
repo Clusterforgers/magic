@@ -1,0 +1,41 @@
+=== Reckless Endeavor 4: the roll and its damage are one resolution
+players 2
+seed 3
+bf 0 Mountain*7; Darksteel Myr
+bf 1 Serra Angel
+hand 0 Reckless Endeavor
+do
+cast Reckless Endeavor
+resolve
+opt 0
+settle
+count 1 Serra Angel 0
+count 0 Treasure 4
+count 0 Darksteel Myr 1
+=== Delina, Wild Mage 5: the target is chosen before the roll
+players 2
+seed 5
+bf 0 Delina, Wild Mage; Grizzly Bears
+do
+until Att
+attack Delina, Wild Mage>1
+ask choose-targets 0
+noevent Roll
+target Grizzly Bears
+resolve
+n
+settle
+count 0 Grizzly Bears 2
+attacking Grizzly Bears~2>1
+=== Pixie Guide 7: the die ignored is no roll
+players 2
+seed 5
+bf 0 Pixie Guide; Barbarian Class; Delina, Wild Mage; Grizzly Bears
+do
+until Att
+attack Delina, Wild Mage>1
+target Grizzly Bears
+resolve
+n
+settle
+count 0 Grizzly Bears 2

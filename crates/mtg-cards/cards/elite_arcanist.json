@@ -36,8 +36,8 @@
               "Tap",
               {
                 "XIs": {
-                  "Stat": {
-                    "of": { "LastExiledWith": { "on": "This", "filter": [] } },
+                  "Total": {
+                    "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                     "stat": "ManaValue"
                   }
                 }
@@ -45,12 +45,15 @@
             ],
             "effects": [
               {
-                "CopyCard": {
-                  "what": { "LastExiledWith": { "on": "This", "filter": [] } },
-                  "as": "copy"
+                "RepeatEach": {
+                  "over": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "as": "card",
+                  "effects": [
+                    { "CopyCard": { "what": { "Bound": "card" }, "as": "copy" } },
+                    { "CastFromZone": { "what": { "Bound": "copy" }, "free": true } }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "copy" }, "free": true } }
+              }
             ]
           }
         }

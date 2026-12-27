@@ -1,0 +1,220 @@
+=== Tireless Tracker 1: a land played and a land put by a spell both trigger landfall
+players 2
+bf 0 Forest*2; Tireless Tracker
+lib 0 Forest*5
+hand 0 Rampant Growth; Forest
+do
+land Forest
+stack 1
+settle
+count 0 Clue 1
+cast Rampant Growth
+settle
+cards Forest
+settle
+count 0 Clue 2
+=== Lotus Cobra 1: a land put onto the battlefield by a spell counts, one of an opponent does not
+players 2
+bf 0 Forest*2; Lotus Cobra
+bf 1 Lotus Cobra
+lib 0 Forest*5
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards Forest
+stack 1
+settle
+opt G
+pool 0 G
+pool 1 -
+=== Tireless Tracker 2: the landfall abilities are ordered by their controller, the last put on the stack first
+players 2
+bf 0 Tireless Tracker; Scute Swarm
+hand 0 Forest
+do
+land Forest
+order 0,1
+stack 2
+resolve
+count 0 Insect 1
+count 0 Clue 0
+settle
+count 0 Clue 1
+=== Tireless Tracker 2: and the other way round
+players 2
+bf 0 Tireless Tracker; Scute Swarm
+hand 0 Forest
+do
+land Forest
+order 1,0
+stack 2
+resolve
+count 0 Insect 0
+count 0 Clue 1
+=== Tireless Tracker 3: a permanent that becomes a land triggers no landfall
+players 2
+bf 0 Tireless Tracker; Forest*3; Memnite
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Memnite
+settle
+is Memnite Land
+stack 0
+count 0 Clue 0
+=== Springheart Nantuko 2: a creature that becomes a land triggers no landfall
+players 2
+bf 0 Springheart Nantuko; Forest*3; Memnite
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Memnite
+settle
+is Memnite Land
+count 0 Insect 0
+=== Jace's Scrutiny 5: with the target gone there is no Clue
+players 2
+bf 0 Island*2
+bf 1 Viscera Seer; Grizzly Bears
+lib 1 Forest*5
+hand 0 Jace's Scrutiny
+do
+cast Jace's Scrutiny > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+settle
+count 0 Clue 0
+=== Fateful Absence 5: with the target gone nobody investigates
+players 2
+bf 0 Plains*2
+bf 1 Viscera Seer; Grizzly Bears
+lib 1 Forest*5
+hand 0 Fateful Absence
+do
+cast Fateful Absence > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+settle
+count 1 Clue 0
+count 0 Clue 0
+=== Springheart Nantuko 1, 5: unattached it makes an Insect without a payment
+players 2
+bf 0 Springheart Nantuko; Forest*2
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Insect 1
+taps 0 0
+=== Springheart Nantuko 5: attached and not paid it makes an Insect
+players 2
+bf 0 Forest*5; Grizzly Bears
+hand 0 Springheart Nantuko; Forest
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+land Forest
+settle
+n
+settle
+count 0 Insect 1
+count 0 Grizzly Bears 1
+=== Springheart Nantuko 5: attached to an opponent's creature it only makes an Insect
+players 2
+bf 0 Forest*5
+bf 1 Grizzly Bears
+hand 0 Springheart Nantuko; Forest
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+land Forest
+settle
+stack 0
+count 0 Insect 1
+taps 0 2
+=== Springheart Nantuko 6: the Aura of a tapped creature is untapped when it comes off
+players 2
+bf 0 Forest*4; Grizzly Bears; Swamp*3
+hand 0 Springheart Nantuko; Murder
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+tapped Grizzly Bears
+untapped Springheart Nantuko
+cast Murder > Grizzly Bears
+settle
+is Springheart Nantuko Creature
+untapped Springheart Nantuko
+=== Boon Satyr 6: the Aura of a tapped creature is untapped when it comes off
+players 2
+bf 0 Forest*5; Merfolk Looter; Swamp*6
+hand 0 Boon Satyr; Murder
+do
+cast Boon Satyr
+opt 1
+target Merfolk Looter
+settle
+pt Merfolk Looter 5/3
+act Merfolk Looter
+settle
+cards Forest
+settle
+tapped Merfolk Looter
+cast Murder > Merfolk Looter
+settle
+is Boon Satyr Creature
+untapped Boon Satyr
+=== Dancing from Dark to Dawn 4: with another landfall the order is chosen
+players 2
+bf 0 Tireless Tracker; Dancing from Dark to Dawn
+hand 0 Forest
+do
+land Forest
+order 0,1
+stack 2
+resolve
+count 0 Bear 1
+count 0 Clue 0
+settle
+count 0 Clue 1
+
+=== Springheart Nantuko 3: two landfall abilities go on the stack in the order I choose
+players 2
+bf 0 Courser of Kruphix; Tireless Tracker
+hand 0 Forest
+lib 0 Island*5
+do
+land Forest
+order 1,0
+resolve
+count 0 Clue 0
+life 0 21
+settle
+count 0 Clue 1
+
+=== Springheart Nantuko 3: the other order
+players 2
+bf 0 Courser of Kruphix; Tireless Tracker
+hand 0 Forest
+lib 0 Island*5
+do
+land Forest
+order 0,1
+resolve
+count 0 Clue 1
+life 0 20
+settle
+life 0 21

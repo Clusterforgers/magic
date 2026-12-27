@@ -1,0 +1,8 @@
+=== Springjack Shepherd 1, 2: hybrid symbols count, symbols of the text do not
+players 2
+bf 0 Plains*4; Kitchen Finks; Isamaru, Hound of Konda; Werefox Bodyguard
+hand 0 Springjack Shepherd
+do
+cast Springjack Shepherd
+settle
+count 0 Goat 6

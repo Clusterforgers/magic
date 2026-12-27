@@ -1,5 +1,7 @@
 //! Derived characteristics: base values from the card plus continuous effects, layer by layer.
 
+use std::borrow::Cow;
+
 use mtg_cards::AbilityDef;
 use mtg_cards::modify::Attacked;
 use mtg_core::card::{CardType, CardTypes, Subtype, Supertype};
@@ -147,12 +149,17 @@ impl Characteristics {
     }
 
     /// Whether the object has a card type the subtype is a type of: a creature type goes with the last of creature and
-    /// kindred, an artifact type with artifact and a land type with land, and comes back with it (CR 205.1a, 205.3d).
+    /// kindred, an artifact, enchantment, planeswalker or land type with its card type, and comes back with it (CR
+    /// 205.1a, 205.3d).
     pub fn clread26_holds(&self, subtype: &Subtype) -> bool {
         if subtype.is_creature_type() {
             self.types.contains(CardType::Creature) || self.types.contains(CardType::Kindred)
         } else if subtype.is_artifact_type() {
             self.types.contains(CardType::Artifact)
+        } else if subtype.is_enchantment_type() {
+            self.types.contains(CardType::Enchantment)
+        } else if subtype.is_planeswalker_type() {
+            self.types.contains(CardType::Planeswalker)
         } else {
             !is_land_type(subtype) || self.types.contains(CardType::Land)
         }
@@ -190,11 +197,21 @@ impl Characteristics {
 /// 613.8). Only a permanent is affected by effects; an object elsewhere has the characteristics its card prints, with
 /// those its characteristic-defining abilities define (CR 604.3). An ability on the stack has none.
 pub fn characteristics(state: &GameState, id: ObjectId) -> Option<Characteristics> {
+    borrowed(state, id).map(Cow::into_owned)
+}
+
+/// [`characteristics`] for a reader that keeps none of them.
+pub(crate) fn borrowed(state: &GameState, id: ObjectId) -> Option<Cow<'_, Characteristics>> {
     seen_as(state, id).map(|(chars, _)| chars)
 }
 
-/// Whether the object `id` has `supertype`: printed on its card or given by an effect (CR 205.4).
+/// Whether the object `id` has `supertype`: printed on its card or given by an effect (CR 205.4), the Ring among them
+/// (CR 701.54c).
 pub fn has_supertype(state: &GameState, id: ObjectId, supertype: Supertype) -> bool {
+    // The Ring makes its bearer legendary (CR 701.54c).
+    if supertype == Supertype::Legendary && crate::ring::is_legendary_bearer(state, id) {
+        return true;
+    }
     let printed = state
         .object(id)
         .is_some_and(|object| object.card().supertypes.contains(&supertype));
@@ -209,15 +226,18 @@ pub fn has_supertype(state: &GameState, id: ObjectId, supertype: Supertype) -> b
 
 /// The characteristics and the controller of `id` from one reading of the layers: what the value evaluator and the
 /// snapshots read an object as.
-pub(crate) fn seen_as(state: &GameState, id: ObjectId) -> Option<(Characteristics, PlayerId)> {
+pub(crate) fn seen_as(
+    state: &GameState,
+    id: ObjectId,
+) -> Option<(Cow<'_, Characteristics>, PlayerId)> {
     let object = state.object(id)?;
     if object.kind() == ObjectKind::Ability {
-        return Some((Characteristics::empty(), object.controller()));
+        return Some((Cow::Owned(Characteristics::empty()), object.controller()));
     }
     if object.zone() == Zone::Battlefield {
         return Some(match state.layers().get(id) {
-            Some(held) => (held.chars.clone(), held.controller),
-            None => (base(object), object.controller()),
+            Some(held) => (Cow::Borrowed(&held.chars), held.controller),
+            None => (Cow::Owned(base(object)), object.controller()),
         });
     }
     let mut chars = outside(state, object, None);
@@ -225,7 +245,7 @@ pub(crate) fn seen_as(state: &GameState, id: ObjectId) -> Option<(Characteristic
     if let Some(held) = state.layers().get(id) {
         held.replay(&mut chars);
     }
-    Some((chars, object.controller()))
+    Some((Cow::Owned(chars), object.controller()))
 }
 
 /// The creature types of `id` as the game sees it now (printed ones no effect replaced and those effects gave), and whether it
@@ -624,6 +644,9 @@ mod tests {
     #[case::a_land("Forest", &[CardType::Land, CardType::Creature], true)]
     #[case::no_land_now("Forest", &[CardType::Creature], false)]
     #[case::of_an_enchantment("Aura", &[CardType::Enchantment], true)]
+    #[case::no_enchantment_now("Shrine", &[CardType::Artifact], false)]
+    #[case::of_a_planeswalker("Jace", &[CardType::Planeswalker], true)]
+    #[case::no_planeswalker_now("Jace", &[CardType::Creature], false)]
     #[case::of_a_spell("Arcane", &[CardType::Instant], true)]
     fn clread26_a_subtype_goes_with_its_card_type(
         #[case] subtype: &str,

@@ -1,0 +1,73 @@
+=== Alisaie Leveilleur 4: she is the first spell, the next one costs less
+players 2
+bf 0 Plains*3; Wastes*2
+hand 0 Alisaie Leveilleur; Mirage Mirror; Mirage Mirror
+do
+cast Alisaie Leveilleur
+settle
+target p0
+settle
+n
+settle
+taps 0 3
+cast Mirage Mirror
+taps 0 4
+=== Alisaie Leveilleur 7: one commander on the battlefield is enough
+players 2
+commander
+cmd 0 Alisaie Leveilleur; Alphinaud Leveilleur
+bf 0 Plains*3; Loyal Apprentice
+lib 0 Forest*5
+do
+cast Alisaie Leveilleur
+settle
+target p0
+settle
+n
+settle
+until Begin
+settle
+count 0 Thopter 1
+=== Alisaie Leveilleur 9, 10: another player is the target and finds the partner
+players 2
+bf 0 Plains*3
+hand 0 Alisaie Leveilleur
+lib 1 Forest; Alphinaud Leveilleur; Forest
+do
+cast Alisaie Leveilleur
+settle
+target p1
+settle
+ask yes-no 1
+y
+cards Alphinaud Leveilleur
+settle
+zone hand 1 Alphinaud Leveilleur
+=== Decree of Pain 1: cycled, the creatures shrink before the card is drawn
+players 2
+bf 0 Swamp*5
+bf 1 Grizzly Bears
+lib 0 Forest*3
+hand 0 Decree of Pain
+do
+act hand:Decree of Pain
+stack 2
+resolve
+count 1 Grizzly Bears 0
+size hand 0 0
+settle
+size hand 0 1
+=== Decree of Pain 2: with the trigger countered the card is still drawn
+players 2
+bf 0 Swamp*5
+bf 1 Grizzly Bears; Island
+lib 0 Forest*3
+hand 0 Decree of Pain
+hand 1 Stifle
+do
+act hand:Decree of Pain
+pass
+cast Stifle > stack:ability of Decree of Pain~2
+settle
+count 1 Grizzly Bears 1
+size hand 0 1

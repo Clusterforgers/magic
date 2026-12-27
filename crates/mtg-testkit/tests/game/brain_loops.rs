@@ -514,6 +514,47 @@ fn triggers_that_set_each_other_off_on_the_stack_come_to_an_end(
     assert!(triggers <= 2 * AGAIN + 2, "{triggers} triggers");
 }
 
+/// Rionya's tokens of Redoubled Stormsinger, whose attack triggers each double them, three times over with two Harmonic
+/// Prodigies: thousands of tokens in the games in a bot's head, which end with the first few dozen. It answers up to
+/// the attack and makes it.
+#[rstest]
+fn tokens_that_double_with_every_trigger_end_a_game_in_the_head(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+) {
+    let named = |name: &str| ready(card(name).unwrap());
+    let mut scenario = Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .hand(0, [forest()])
+        .battlefield(
+            0,
+            [
+                named("Rionya, Fire Dancer"),
+                named("Harmonic Prodigy"),
+                named("Harmonic Prodigy"),
+                named("Redoubled Stormsinger"),
+            ],
+        )
+        .battlefield(1, [ready(creature("Wall", 1, &[Color::White], 0, 1))]);
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..20).map(|_| forest()));
+    }
+    let mut table = scenario.build().unwrap();
+    let mut bots = [0, 1].map(|seat| match level {
+        Level::Hard => paced_brain(level, 3, pid(seat)),
+        _ => brain(level, 3, pid(seat), false),
+    });
+    for _ in 0..40 {
+        let decision = table.decision().unwrap().clone();
+        let answer = bots[decision.player.index()].choose(&decision, Some(&table));
+        if let Answer::DeclareAttackers(attack) = &answer {
+            assert!(attack.len() > 1, "{attack:?}");
+            return;
+        }
+        apply_answer(&mut table, &decision, answer).unwrap();
+    }
+    panic!("no attack");
+}
+
 /// Seven creatures that cost nothing and each kill a token or take one of its own, beside something worse to take: a
 /// bot that means to does it seven times in a turn.
 #[rstest]

@@ -92,6 +92,10 @@ pub(crate) fn settle(
     proposed: &[Event],
     picks: &mut Picks,
 ) -> Result<Vec<Event>, EngineError> {
+    // The layers are those of the real state, which a twin shares: worked out before the cards elsewhere are left out.
+    if state.possible.elsewhere {
+        state.layers();
+    }
     let elsewhere = std::mem::replace(&mut state.possible.elsewhere, false);
     let result = rerun(state, proposed, picks);
     state.possible.elsewhere = elsewhere;

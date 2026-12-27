@@ -1,0 +1,15 @@
+=== Trapjaw Tyrant 5: dead of the damage it exiles, and the creature comes back at once or never leaves
+players 2
+bf 0 Trapjaw Tyrant; Mountain*4
+bf 1 Hill Giant; Swamp
+hand 0 Lightning Bolt; Shock
+do
+cast Lightning Bolt > Trapjaw Tyrant
+resolve
+target Hill Giant
+cast Shock > Trapjaw Tyrant
+resolve
+target Hill Giant
+settle
+count 0 Trapjaw Tyrant 0
+count 1 Hill Giant 1

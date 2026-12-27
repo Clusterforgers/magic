@@ -1,8 +1,9 @@
-// Goal: the words for a finished game are right for every way a seat can lose and every point of view: the winner, the loser, a draw, a game seen without a view, and a team's win for its members, its opponents and onlookers; and the kind of ending, a win, a loss, a draw or a concession, is read from the losses of the seats that are out.
+// Goal: the words for a finished game say by whom and by what each player fell where that is known and are right for every way a seat can lose and every point of view: the winner, the loser, a draw, a game seen without a view, and a team's win for its members, its opponents and onlookers; and the kind of ending, a win, a loss, a draw or a concession, is read from the losses of the seats that are out.
 import { describe, expect, it } from 'vitest'
-import type { GameResult, LossReason, PlayerView, Teams } from '@/protocol/generated'
+import type { Fall, GameResult, LossReason, PlayerView, Teams } from '@/protocol/generated'
 import { clone } from '@/test-utils/batches'
 import { lateJoin } from '@/test-utils/transcripts'
+import { speak, voiced } from '@/features/table/speech'
 import { describeLoss, lossNote, describeResult, endKind, seatOutcomes } from './outcome'
 import type { EndKind } from './outcome'
 
@@ -21,7 +22,7 @@ const players = (...lost: (LossReason | null)[]): PlayerView[] =>
 describe('describeLoss', () => {
   it.each<[LossReason, string]>([
     ['ZeroLife', 'ran out of life'],
-    ['EmptyLibrary', 'could not draw from an empty library'],
+    ['EmptyLibrary', 'had to draw from an empty library'],
     ['Poison', 'had too many poison counters'],
     ['Conceded', 'conceded'],
     ['OpponentReachedLife', 'lost to a player at the winning life total'],
@@ -30,6 +31,66 @@ describe('describeLoss', () => {
     [{ Format: 'commander damage' }, 'lost: commander damage'],
   ])('puts %j as "%s"', (reason, words) => {
     expect(describeLoss(reason)).toBe(words)
+  })
+})
+
+describe('by whom and by what', () => {
+  const words = (fall: Fall, seat = 1, me: number | null = null): string =>
+    speak(describeLoss('ZeroLife', fall, { seat, name: voiced(name, me) }))
+  it.each<[Fall, string]>([
+    [{ how: 'Attack', by: 2, amount: 24 }, "fell to Cy's attack for 24"],
+    [
+      { how: 'Attack', by: 2, amount: 12, card: 'Ghalta, Primal Hunger' },
+      "fell to Cy's attack with Ghalta for 12",
+    ],
+    [{ how: 'Effect', by: 0, amount: 7, card: 'Fireball' }, "fell to Ana's Fireball for 7"],
+    [{ how: 'Effect', by: 1, amount: 2, card: 'Char' }, 'fell to their own Char for 2'],
+    [{ how: 'Effect', by: 2, amount: 0, card: 'Door to Nothingness' }, "lost to Cy's Door to Nothingness"],
+    [{ how: 'Effect', by: 2, amount: 3 }, 'ran out of life'],
+    [
+      { how: 'Commander', by: 2, amount: 21, card: 'Ghalta, Primal Hunger' },
+      "fell to 21 damage from Cy's commander Ghalta",
+    ],
+    [
+      { how: 'Poison', by: 2, amount: 10, card: 'Blighted Agent' },
+      "fell to 10 poison counters, the last from Cy's Blighted Agent",
+    ],
+    [{ how: 'Payment', by: 1, amount: 3 }, 'paid their last 3 life'],
+  ])('%j reads "%s"', (fall, said) => {
+    expect(words(fall)).toBe(said)
+  })
+
+  it('reads from the side of the viewer, whoever fell', () => {
+    expect(words({ how: 'Attack', by: 0, amount: 5 }, 1, 0)).toBe('fell to your attack for 5')
+    expect(words({ how: 'Effect', by: 0, amount: 2, card: 'Char' }, 0, 0)).toBe('fell to your own Char for 2')
+    expect(words({ how: 'Payment', by: 0, amount: 1 }, 0, 0)).toBe('paid your last 1 life')
+  })
+
+  it('tells the end of a long game by the last to fall and by your own fall', () => {
+    const attack = (by: number, amount: number): Fall => ({ how: 'Attack', by, amount })
+    const table = players('ZeroLife', 'Conceded', 'ZeroLife', null).map((player, seat) => ({
+      ...player,
+      ...[
+        { lost_turn: 20, fall: attack(2, 9) },
+        { lost_turn: 12 },
+        { lost_turn: 41, fall: attack(3, 24) },
+        {},
+      ][seat],
+    }))
+    const result: GameResult = { Winner: 3 }
+    expect(describeResult(result, 3, name, table)).toEqual({
+      headline: 'You won',
+      detail: 'Cy fell to your attack for 24.',
+    })
+    expect(describeResult(result, 0, name, table).detail).toBe(
+      "Di won. You fell to Cy's attack for 9 and Cy fell to Di's attack for 24.",
+    )
+    expect(seatOutcomes(result, 0, name, table).map((entry) => entry.status)).toEqual([
+      "Fell to Cy's attack for 9",
+      'Conceded',
+      "Fell to Di's attack for 24",
+      'Winner',
+    ])
   })
 })
 
@@ -67,7 +128,7 @@ describe('describeResult', () => {
       0,
       ['EmptyLibrary', 'Conceded', null],
       'You lost',
-      'Cy won. You could not draw from an empty library and Bo conceded.',
+      'Cy won. You had to draw from an empty library and Bo conceded.',
     ],
     ['a seat still in when someone else won', { Winner: 1 }, 0, [null, null], 'Bo won', null],
     ['a draw with nobody to blame', 'Draw', 0, [null, null], 'The game is a draw', 'Nobody won.'],
@@ -168,8 +229,8 @@ describe('seatOutcomes', () => {
   it('says who won, who lost and how, in seat order, and which seat is the viewer', () => {
     expect(seatOutcomes({ Winner: 0 }, 0, name, players(null, 'Conceded', 'ZeroLife'))).toEqual([
       { seat: 0, name: 'Ana', you: true, status: 'Winner', life: 20, team: null },
-      { seat: 1, name: 'Bo', you: false, status: 'Lost: conceded', life: 0, team: null },
-      { seat: 2, name: 'Cy', you: false, status: 'Lost: ran out of life', life: 0, team: null },
+      { seat: 1, name: 'Bo', you: false, status: 'Conceded', life: 0, team: null },
+      { seat: 2, name: 'Cy', you: false, status: 'Ran out of life', life: 0, team: null },
     ])
   })
 

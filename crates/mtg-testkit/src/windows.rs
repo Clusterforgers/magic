@@ -11,8 +11,8 @@
 //!   attackers and declare blockers steps, and any moment an object of another seat is on the stack. A Spirit is asked
 //!   where its haunts matter: in its own upkeep and main phases, before combat on an opponent's turn, as its team is
 //!   attacked, and with an opponent's object on the stack.
-//! - A seat that could answer another seat's object only by drawing cards with its own permanents, all of them still
-//!   able to after it, is passed for there as if it could not act.
+//! - A seat that could answer another seat's object, or the attack of another seat's turn, only by drawing cards with its own permanents, all of them still
+//!   able to after it or after the damage, is passed for there as if it could not act.
 //! - A seat with no card in hand that can draw one with a permanent is asked at the end step before its own turn.
 //! - Anywhere else it is passed for.
 //!
@@ -175,13 +175,23 @@ pub fn asks(state: &GameState, decision: &Decision) -> bool {
     match &decision.kind {
         DecisionKind::Priority(options) => {
             let seat = decision.player;
-            let answering = others_object(state, seat);
+            let answering = others_object(state, seat) || others_attack(state, seat);
             let idle = answering && draw_answers::only_waiting_draws(state, seat, options);
             (options.can_act && !idle && is_default(state, seat))
                 || (last_moment(state, seat) && draw_answers::can_draw(state, seat, options))
         }
         _ => true,
     }
+}
+
+/// Whether attackers and blockers are declared in a turn that is not `seat`'s, with nothing on the stack.
+fn others_attack(state: &GameState, seat: PlayerId) -> bool {
+    state.stack().is_empty()
+        && !state.is_active(seat)
+        && matches!(
+            state.turn().step(),
+            Step::DeclareAttackers | Step::DeclareBlockers
+        )
 }
 
 /// Whether the stack holds an object of a seat other than `seat`.

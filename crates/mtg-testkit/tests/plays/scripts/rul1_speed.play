@@ -1,0 +1,86 @@
+=== Muraganda Raceway 1, 3: speed 1 comes at once without the stack, for its controller alone
+players 2
+hand 0 Muraganda Raceway
+do
+speed 0 0
+land Muraganda Raceway
+stack 0
+speed 0 1
+speed 1 0
+=== The Speed Demon 1: control of it gives speed to the one who took it
+players 2
+bf 0 Mountain*3
+bf 1 The Speed Demon
+hand 0 Act of Treason
+do
+speed 0 0
+cast Act of Treason > The Speed Demon
+settle
+speed 0 1
+speed 1 1
+=== Muraganda Raceway 2, 5, 6: speed stays without the permanent, goes up once in each of my turns, 4 is the most
+players 2
+bf 0 Mountain*6; Hazoret, Godseeker; Swamp*3; Muraganda Raceway
+bf 1 Mountain*2
+hand 0 Shock; Shock; Shock; Shock; Shock
+hand 1 Shock
+lib 0 Forest*9
+do
+speed 0 1
+cast Shock > p1
+settle
+settle
+speed 0 2
+cast Shock > p1
+settle
+stack 0
+speed 0 2
+until 2.Main1
+cast Shock > p1
+settle
+speed 0 2
+until 3.Main1
+cast Shock > p1
+settle
+speed 0 3
+until 5.Main1
+cast Shock > p1
+settle
+speed 0 4
+mana Muraganda Raceway#1
+pool 0 CC
+=== Muraganda Raceway 6: below max speed it makes one mana
+players 2
+bf 0 Muraganda Raceway; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+speed 0 2
+refuse mana Muraganda Raceway#1
+mana Muraganda Raceway
+pool 0 C
+=== Muraganda Raceway 2: speed is kept when the permanent has gone
+players 2
+bf 0 Mountain*4; Forest; Hazoret, Godseeker
+hand 0 Swords to Plowshares; Shock
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+speed 0 1
+pass
+cast Swords to Plowshares > Hazoret, Godseeker
+settle
+count 0 Hazoret, Godseeker 0
+speed 0 1
+cast Shock > p1
+settle
+speed 0 2
+=== The Speed Demon 4: speed counts 0 for a player without one
+players 2
+bf 0 Mountain*3; Island*4
+hand 0 Shock
+do
+cast Shock > p1
+settle
+speed 0 0

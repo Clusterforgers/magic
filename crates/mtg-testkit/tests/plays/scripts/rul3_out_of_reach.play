@@ -1,0 +1,396 @@
+=== Teferi's Protection 1: a spell that targets the player does nothing
+players 2
+bf 0 Plains*3
+bf 1 Mountain; Plains
+hand 0 Teferi's Protection
+hand 1 Lightning Helix
+do
+pass
+cast Lightning Helix > p0
+pass
+cast Teferi's Protection
+settle
+life 0 20
+life 1 20
+zone exile Teferi's Protection
+=== Teferi's Protection 2: a draw replaced by life is replaced by nothing
+players 2
+bf 0 Plains*4; Island; Words of Worship
+hand 0 Teferi's Protection; Brainstorm
+do
+act Words of Worship
+settle
+cast Brainstorm
+cast Teferi's Protection
+resolve
+settle
+life 0 20
+=== Teferi's Protection 3, 24, 27: counters stay, nothing triggers, the creatures attack and tap
+players 2
+bf 0 Plains*3; Hill Giant !p2; Thragtusk; Llanowar Elves
+bf 1 Soul Warden
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+count 0 Hill Giant 0
+count 0 Beast 0
+life 1 20
+until 3.Main1
+on Hill Giant +1/+1 2
+life 0 20
+life 1 20
+stack 0
+mana Llanowar Elves
+until Att
+attack Hill Giant>1
+until Main2
+life 1 15
+=== Teferi's Protection 4: a stolen creature returns to its owner's side with the next untap step
+players 2
+bf 0 Plains*3; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Teferi's Protection
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Teferi's Protection
+settle
+until 2.Main1
+count 1 Grizzly Bears 0
+until 3.Main1
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+=== Teferi's Protection 4: its player leaves, the creature returns when their untap step would have come
+players 3
+bf 0 Plains*3; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Teferi's Protection
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Teferi's Protection
+settle
+until 2.Main1
+concede 0
+until 3.Main1
+count 1 Grizzly Bears 0
+until 4.Upkeep
+count 1 Grizzly Bears 1
+=== Teferi's Protection 6: a phased-out Thalia taxes nothing
+players 2
+bf 0 Plains*3; Thalia, Guardian of Thraben; Plains
+bf 1 Mountain
+hand 0 Teferi's Protection
+hand 1 Shock
+do
+pass
+cannot Shock
+until 1.Main2
+cast Teferi's Protection
+settle
+pass
+can Shock
+=== Teferi's Protection 8: a life total that would be set stays
+players 2
+life 1 5
+bf 0 Plains*3
+bf 1 Swamp*7
+hand 0 Teferi's Protection
+hand 1 Repay in Kind
+do
+cast Teferi's Protection
+settle
+until 2.Main1
+cast Repay in Kind
+settle
+life 0 20
+life 1 5
+=== Teferi's Protection 9: the type chosen as it entered is remembered
+players 2
+bf 0 Plains*6; Grizzly Bears
+hand 0 Adaptive Automaton; Teferi's Protection
+do
+cast Adaptive Automaton
+settle
+opt Bear
+settle
+pt Grizzly Bears 3/3
+cast Teferi's Protection
+settle
+until 3.Main1
+pt Grizzly Bears 3/3
+is Adaptive Automaton Bear
+=== Teferi's Protection 12: a spell whose creature phased out does nothing
+players 2
+bf 0 Plains*3; Hill Giant
+bf 1 Mountain; Plains
+hand 0 Teferi's Protection
+hand 1 Lightning Helix
+do
+pass
+cast Lightning Helix > Hill Giant
+pass
+cast Teferi's Protection
+settle
+life 1 20
+until 3.Main1
+damaged Hill Giant 0
+count 0 Hill Giant 1
+=== Teferi's Protection 13: "for as long as" ends while the creature is phased out
+players 2
+at 6 1 Main2
+bf 0 Plains*3; Hill Giant; Viscera Seer
+bf 1 Mathas, Fiend Seeker
+hand 0 Teferi's Protection
+do
+until End
+target Hill Giant
+settle
+on Hill Giant bounty 1
+pass
+cast Teferi's Protection
+settle
+until 7.Main1
+on Hill Giant bounty 1
+act Viscera Seer
+cards Hill Giant
+stack 1
+settle
+scry -
+settle
+size hand 1 0
+=== Teferi's Protection 14: what was attached comes back attached
+players 2
+bf 0 Plains*3; Hill Giant; Rancor !a0.3; Bonesplitter !a0.3
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+until 3.Main1
+attached Rancor to Hill Giant
+attached Bonesplitter to Hill Giant
+pt Hill Giant 7/3
+=== Teferi's Protection 16: an opponent cannot let the player gain life as a cost
+players 2
+bf 0 Plains*3
+bf 1 Forest; Grizzly Bears
+hand 0 Teferi's Protection
+hand 1 Invigorate
+do
+pass
+can Invigorate
+until 1.Main2
+cast Teferi's Protection
+settle
+pass
+cannot Invigorate
+=== Teferi's Protection 19: discard and attacks go on, the damage is prevented
+players 2
+bf 0 Plains*3
+bf 1 Swamp*3; Hill Giant
+hand 0 Teferi's Protection; Forest*4
+hand 1 Delirium Skeins; Forest*3
+do
+cast Teferi's Protection
+settle
+until 2.Main1
+cast Delirium Skeins
+settle
+cards Forest; Forest; Forest
+cards Forest; Forest; Forest
+settle
+size hand 0 1
+until Att
+attack Hill Giant>0
+until Main2
+life 0 20
+=== Teferi's Protection 21: no life can be paid
+players 2
+bf 0 Plains*3
+hand 0 Teferi's Protection; Gitaxian Probe
+do
+can Gitaxian Probe
+cast Teferi's Protection
+settle
+cannot Gitaxian Probe
+=== Teferi's Protection 22 & Platinum Emperion 1: life that cannot be gained is replaced by nothing
+players 2
+bf 0 Platinum Emperion; Nefarious Lich; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+size hand 0 0
+life 0 20
+=== Teferi's Protection 23 & Platinum Emperion 1: totals are not exchanged
+players 2
+life 1 5
+bf 0 Platinum Emperion
+bf 1 Soul Conduit; Wastes*6
+do
+pass
+act Soul Conduit > p0 | p1
+settle
+life 0 20
+life 1 5
+=== Teferi's Protection 25: an Aura on another player's creature comes back on it
+players 2
+bf 0 Plains*3; Claustrophobia !a1.0
+bf 1 Grizzly Bears
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+count 1 Grizzly Bears 1
+until 3.Main1
+attached Claustrophobia to Grizzly Bears
+=== Teferi's Protection 25: the creature is gone, the Aura goes to the graveyard
+players 2
+bf 0 Plains*3; Claustrophobia !a1.0; Bonesplitter
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Teferi's Protection
+do
+cast Teferi's Protection
+settle
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+until 3.Main1
+count 0 Claustrophobia 0
+zone gy 0 Claustrophobia
+count 0 Bonesplitter 1
+=== Teferi's Protection 26: tokens phase in
+players 2
+bf 0 Plains*5
+hand 0 Raise the Alarm; Teferi's Protection
+do
+cast Raise the Alarm
+settle
+cast Teferi's Protection
+settle
+count 0 Soldier 0
+until 3.Main1
+count 0 Soldier 2
+=== The One Ring 1: a spell that targets the player does nothing
+players 2
+bf 0 Vedalken Orrery; Wastes*4
+bf 1 Mountain; Plains
+hand 0 The One Ring
+hand 1 Lightning Helix
+do
+pass
+cast Lightning Helix > p0
+pass
+cast The One Ring
+settle
+life 0 20
+life 1 20
+=== The One Ring 2: damage is prevented and the player is no target
+players 2
+bf 0 Wastes*4
+bf 1 Mountain*3
+hand 0 The One Ring
+hand 1 Flame Rift; Lightning Bolt
+do
+cast The One Ring
+settle
+pass
+cast Lightning Bolt
+refuse target p0
+target p1
+settle
+until 2.Main1
+cast Flame Rift
+settle
+life 0 20
+life 1 13
+=== The One Ring 3: damage that cannot be prevented is dealt
+players 2
+bf 0 Wastes*4
+bf 1 Mountain*2; Leyline of Punishment
+hand 0 The One Ring
+hand 1 Flame Rift
+do
+cast The One Ring
+settle
+until 2.Main1
+cast Flame Rift
+settle
+life 0 16
+=== The One Ring 4: discard and attacks go on
+players 2
+bf 0 Wastes*4
+bf 1 Swamp*3; Hill Giant
+hand 0 The One Ring; Forest*4
+hand 1 Delirium Skeins; Forest*3
+do
+cast The One Ring
+settle
+until 2.Main1
+cast Delirium Skeins
+settle
+cards Forest; Forest; Forest
+cards Forest; Forest; Forest
+settle
+size hand 0 1
+until Att
+attack Hill Giant>0
+until Main2
+life 0 20
+=== Propaganda 1: a planeswalker is attacked freely
+players 2
+bf 0 Hill Giant; Grizzly Bears
+bf 1 Propaganda; Jace Beleren !l5
+do
+until Att
+refuse attack Grizzly Bears>1
+attack Hill Giant>Jace Beleren
+until Main2
+on Jace Beleren loyalty 2
+=== Propaganda 2: against a team, once per creature
+players 4
+teams two_headed_giant
+bf 0 Hill Giant; Forest*4
+bf 2 Propaganda
+bf 3 Propaganda !t
+do
+until Att
+attack Hill Giant>2
+attack -
+pay
+until Dmg
+taps 0 2
+life 2 27
+=== Propaganda 3: each combat asks again
+players 2
+bf 0 Grizzly Bears; Mountain*8; Vigilance
+bf 1 Propaganda
+hand 0 Relentless Assault
+do
+until Att
+attack Grizzly Bears>1
+pay
+taps 0 2
+until Main2
+cast Relentless Assault
+settle
+until Att
+attack Grizzly Bears>1
+pay
+taps 0 8
+until Main2
+life 1 16
+=== Propaganda 4: two of them ask for four
+players 2
+bf 0 Grizzly Bears; Forest*5
+bf 1 Propaganda; Propaganda
+do
+until Att
+attack Grizzly Bears>1
+pay
+taps 0 4

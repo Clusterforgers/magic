@@ -215,6 +215,7 @@ export function deriveFeed(
   const eventNames: EventNames = {
     seat: voiced(names, after.view.spectator === true ? null : viewer),
     card: (id) => after.objectsById[id]?.name ?? before.objectsById[id]?.name ?? 'a card',
+    fall: (seat) => after.view.players.find((player) => player.seat === seat)?.fall,
   }
   const hosts = hostsBefore(events, before.objectsById)
   const newest = newestLine(events, eventNames, banner !== null, after.view.players, hosts)

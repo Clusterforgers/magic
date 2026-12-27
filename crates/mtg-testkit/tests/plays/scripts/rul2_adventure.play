@@ -1,0 +1,88 @@
+=== Virtue of Knowledge 3: a choice made as a permanent enters is made once
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Island*3; Swamp*3
+hand 0 Talion, the Kindly Lord
+do
+cast Talion, the Kindly Lord
+settle
+num 3
+settle
+stack 0
+ask priority 0
+=== Virtue of Knowledge 13: the copied ability keeps its mode
+players 2
+bf 0 Umezawa's Jitte !c1 !a0.1; Grizzly Bears; Island*2
+hand 0 Virtue of Knowledge // Vantress Visions
+do
+act Umezawa's Jitte
+mode 0
+cast Virtue of Knowledge
+target stack:ability of Umezawa's Jitte
+settle
+pt Grizzly Bears 6/6
+=== Beanstalk Giant 20: Elsha casts the Adventure of a creature card, not the creature
+players 2
+bf 0 Elsha of the Infinite; Forest*7
+lib 0 Beanstalk Giant // Fertile Footsteps; Forest; Forest
+do
+cast lib:Beanstalk Giant
+taps 0 3
+settle
+cards Forest
+settle
+zone exile Beanstalk Giant
+=== Beanstalk Giant 20: Vivien casts the creature, not the Adventure
+players 2
+bf 0 Vivien, Monsters' Advocate !l3; Forest*7
+lib 0 Beanstalk Giant // Fertile Footsteps; Forest; Forest
+do
+cast lib:Beanstalk Giant
+taps 0 7
+settle
+pt Beanstalk Giant 7/7
+=== Beanstalk Giant 24: the copy of an Adventure ceases to exist, the card may be cast later
+players 2
+bf 0 Forest*7; Mountain*2
+lib 0 Forest*4
+hand 0 Beanstalk Giant // Fertile Footsteps; Reverberate
+do
+cast Beanstalk Giant
+opt Fertile Footsteps
+cast Reverberate > stack:Fertile Footsteps
+settle
+cards Forest
+settle
+cards Forest
+settle
+zone exile Beanstalk Giant
+size exile 1
+until 3.Main1
+cast exile:Beanstalk Giant
+settle
+count 0 Beanstalk Giant 1
+=== Beanstalk Giant 29: an effect that lets a card be cast free lets its Adventure be
+players 2
+bf 0 Omniscience
+lib 0 Forest*4
+hand 0 Beanstalk Giant // Fertile Footsteps
+do
+cast Beanstalk Giant
+opt Fertile Footsteps
+settle
+cards Forest
+settle
+count 0 Forest 1
+zone exile Beanstalk Giant
+=== Bonecrusher Giant 29: found by discover its Adventure is cast free
+players 2
+bf 0 Chimil, the Inner Sun
+lib 0 Bonecrusher Giant // Stomp; Forest*4
+do
+until End
+settle
+y
+opt Stomp
+target p1
+settle
+life 1 18
+zone exile Bonecrusher Giant

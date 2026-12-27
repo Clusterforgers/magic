@@ -1,0 +1,22 @@
+=== Tainted Strike 2, 4: damage without combat gives poison
+players 2
+bf 0 Swamp; Mountain; Prodigal Sorcerer
+hand 0 Tainted Strike
+do
+cast Tainted Strike > Prodigal Sorcerer
+settle
+act Prodigal Sorcerer > p1
+settle
+life 1 20
+counters 1 poison 1
+=== Tainted Strike 6: a planeswalker loses loyalty
+players 2
+bf 0 Swamp; Prodigal Sorcerer
+bf 1 Dovin Baan !l3
+hand 0 Tainted Strike
+do
+cast Tainted Strike > Prodigal Sorcerer
+settle
+act Prodigal Sorcerer > Dovin Baan
+settle
+on Dovin Baan loyalty 2

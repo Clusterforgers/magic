@@ -1,4 +1,4 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -9,7 +9,7 @@ use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::turn::Step;
 use mtg_protocol::{Stop, StopSide};
-use mtg_testkit::cards::{cost, damage, draw, forest, gain_life, instant};
+use mtg_testkit::cards::{cost, creature, damage, draw, forest, gain_life, instant};
 use mtg_testkit::windows::asks as reference;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
@@ -109,6 +109,48 @@ fn a_draw_that_waits_is_no_reason_to_ask_and_one_that_is_lost_is(
 ) {
     let driver = answering(effects);
     assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+/// Seat 1 has `source` with a Forest at `life`, and a creature with power 3 of seat 0 attacks `attacked`, among `seats`.
+fn attacked(seats: usize, attacked: usize, life: i32, trick: bool, step: Step) -> Driver {
+    let bear = creature("Raider", 0, &[], 3, 3);
+    let hand = vec![instant("Dear", 0, &[]); usize::from(trick)];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(seats)
+            .at(4, 0, Step::Main1)
+            .life(1, life)
+            .hand(1, hand)
+            .library(1, [forest(), forest()])
+            .battlefield(0, [ready(bear)])
+            .battlefield(1, [ready(mind_stone()), ready(forest())]),
+    )
+    .unwrap();
+    driver.pass_until(Step::DeclareAttackers).unwrap();
+    driver.attack(&[("Raider", attacked)]).unwrap();
+    while driver.state().turn().step() != step || driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
+    driver
+}
+
+#[rstest]
+#[case::it_is_attacked(2, 1, 20, false, Step::DeclareAttackers, Dwell)]
+#[case::after_blocks(2, 1, 20, false, Step::DeclareBlockers, Dwell)]
+#[case::another_is_attacked(4, 2, 1, false, Step::DeclareAttackers, Dwell)]
+#[case::another_after_blocks(4, 3, 20, false, Step::DeclareBlockers, Dwell)]
+#[case::the_attack_would_end_its_game(2, 1, 3, false, Step::DeclareAttackers, Ask)]
+#[case::the_same_among_four(4, 1, 2, false, Step::DeclareBlockers, Ask)]
+#[case::it_holds_a_card_to_cast(4, 1, 20, true, Step::DeclareAttackers, Ask)]
+fn an_attack_does_not_stop_a_seat_that_can_only_draw_later_as_well(
+    #[case] seats: usize,
+    #[case] target: usize,
+    #[case] life: i32,
+    #[case] trick: bool,
+    #[case] step: Step,
+    #[case] expected: Verdict,
+) {
+    let driver = attacked(seats, target, life, trick, step);
+    assert_eq!(judged(&driver, &Stops::new(seats)), expected);
 }
 
 #[test]

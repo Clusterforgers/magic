@@ -1,0 +1,303 @@
+=== Reality Shift 1: under Humility the manifested creature is still turned up for its mana cost
+players 2
+bf 0 Island*2; Humility
+bf 1 Grizzly Bears; Forest*2
+lib 1 Llanowar Elves; Forest*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Grizzly Bears
+settle
+zone exile Grizzly Bears
+until 2.Main1
+faceup Llanowar Elves
+stack 0
+taps 1 1
+is Llanowar Elves Green
+=== Unwanted Remake 5, 10: without its abilities a manifested morph is turned up for its mana cost only
+players 2
+at 1 0 Main1
+bf 0 Plains; Humility
+bf 1 Grizzly Bears; Plains*4
+lib 1 Exalted Angel; Forest*4
+hand 0 Unwanted Remake
+do
+cast Unwanted Remake > Grizzly Bears
+settle
+cards Exalted Angel
+settle
+until 2.Main1
+refuse faceup Exalted Angel
+=== Unwanted Remake 5, 10: six mana pay its mana cost
+players 2
+bf 0 Plains; Humility
+bf 1 Grizzly Bears; Plains*6
+lib 1 Exalted Angel; Forest*4
+hand 0 Unwanted Remake
+do
+cast Unwanted Remake > Grizzly Bears
+settle
+cards Exalted Angel
+settle
+until 2.Main1
+faceup Exalted Angel
+taps 1 6
+pt Exalted Angel 1/1
+=== Reality Shift 10: a manifested morph is turned up for its morph cost
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Plains*4
+lib 1 Exalted Angel; Forest*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Grizzly Bears
+settle
+until 2.Main1
+faceup Exalted Angel
+taps 1 4
+pt Exalted Angel 4/5
+=== Reality Shift 2: turning it up answers a spell and is not answered itself
+players 2
+bf 0 Island*2; Mountain
+bf 1 Serra Angel; Plains*5
+lib 1 Serra Angel; Forest*4
+hand 0 Reality Shift; Shock
+do
+cast Reality Shift > Serra Angel
+settle
+until 3.Main1
+cast Shock > ?Serra Angel
+pass
+faceup Serra Angel
+stack 1
+ask priority 1
+settle
+count 1 Serra Angel 1
+damaged Serra Angel 2
+=== Reality Shift 3: the card is shown as the face-down permanent dies
+players 2
+bf 0 Island*2; Mountain
+bf 1 Serra Angel
+lib 1 Hill Giant; Forest*4
+hand 0 Reality Shift; Shock
+do
+cast Reality Shift > Serra Angel
+settle
+cast Shock > ?Hill Giant
+settle
+zone gy 1 Hill Giant
+=== Reality Shift 4: it has no name, color, type or mana value and takes a bonus
+players 2
+bf 0 Island*2
+bf 1 Serra Angel; Glorious Anthem
+lib 1 Hill Giant; Forest*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Serra Angel
+settle
+pt ?Hill Giant 3/3
+mv ?Hill Giant 0
+isnt ?Hill Giant Red
+isnt ?Hill Giant Giant
+is ?Hill Giant Creature
+=== Reality Shift 5: a spell aimed at it and an Aura and an Equipment on it stay as it turns up
+players 2
+bf 0 Island*2; Plains*2
+bf 1 Serra Angel; Mountain*5; Bonesplitter; Forest
+lib 1 Hill Giant; Forest*4
+hand 0 Reality Shift; Pacifism
+hand 1 Giant Growth
+do
+cast Reality Shift > Serra Angel
+settle
+cast Pacifism > ?Hill Giant
+settle
+until 2.Main1
+act Bonesplitter > ?Hill Giant
+settle
+cast Giant Growth > ?Hill Giant
+faceup Hill Giant
+settle
+attached Pacifism to Hill Giant
+attached Bonesplitter to Hill Giant
+pt Hill Giant 8/6
+=== Reality Shift 6: two without a name do not share one
+players 2
+bf 0 Island*4; Swamp; Forest; Wastes
+bf 1 Serra Angel; Serra Angel
+lib 1 Hill Giant; Hill Giant; Forest*4
+hand 0 Reality Shift; Reality Shift; Maelstrom Pulse
+do
+cast Reality Shift > Serra Angel
+settle
+cast Reality Shift > Serra Angel
+settle
+count 1 ?Hill Giant 2
+cast Maelstrom Pulse > ?Hill Giant
+settle
+count 1 ?Hill Giant 1
+=== Unwanted Remake 2: two face-down creatures do not share a name for Echoing Truth
+players 2
+bf 0 Plains*2; Island*2
+bf 1 Serra Angel; Serra Angel
+lib 1 Hill Giant; Forest; Hill Giant; Forest
+hand 0 Unwanted Remake; Unwanted Remake; Echoing Truth
+do
+cast Unwanted Remake > Serra Angel
+settle
+cards Hill Giant
+settle
+zone gy 1 Serra Angel; Forest
+cast Unwanted Remake > Serra Angel
+settle
+cards Hill Giant
+settle
+cast Echoing Truth > ?Hill Giant
+settle
+count 1 ?Hill Giant 1
+zone hand 1 Hill Giant
+=== Reality Shift 7: tapped and turned up it stays tapped
+players 2
+bf 0 Island*2
+bf 1 Serra Angel; Mountain*4
+lib 1 Hill Giant; Forest*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Serra Angel
+settle
+until 2.Att
+attack ?Hill Giant>0
+tapped ?Hill Giant
+pass
+until 2.Main2
+faceup Hill Giant
+tapped Hill Giant
+=== Reality Shift 9: an instant card does not turn up and nothing triggers
+players 2
+bf 0 Island*2; Mountain*2
+bf 1 Serra Angel
+lib 1 Giant Growth; Forest*4
+hand 0 Reality Shift; Break Open
+do
+cast Reality Shift > Serra Angel
+settle
+cast Break Open > ?Giant Growth
+settle
+count 1 ?Giant Growth 1
+pt ?Giant Growth 2/2
+=== Unwanted Remake 17: a sorcery card does not turn up
+players 2
+bf 0 Plains; Mountain*2
+bf 1 Serra Angel
+lib 1 Divination; Forest*4
+hand 0 Unwanted Remake; Break Open
+do
+cast Unwanted Remake > Serra Angel
+settle
+cards Divination
+settle
+cast Break Open > ?Divination
+settle
+count 1 ?Divination 1
+=== Reality Shift 9: a creature card does turn up
+players 2
+bf 0 Island*2; Mountain*2
+bf 1 Serra Angel
+lib 1 Hill Giant; Forest*4
+hand 0 Reality Shift; Break Open
+do
+cast Reality Shift > Serra Angel
+settle
+cast Break Open > ?Hill Giant
+settle
+count 1 Hill Giant 1
+=== Reality Shift 11: a double-faced card turns up on its front and does not transform while face down
+players 2
+bf 0 Island*2
+bf 1 Serra Angel; Island
+lib 1 Delver of Secrets // Insectile Aberration; Shock*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Serra Angel
+settle
+until 2.Main1
+pt ?Delver of Secrets 2/2
+faceup Delver of Secrets
+pt Delver of Secrets 1/1
+taps 1 1
+=== Unwanted Remake 6: a double-faced card whose front is a creature
+players 2
+bf 0 Plains
+bf 1 Serra Angel; Swamp*3; Plains
+lib 1 Liliana, Heretical Healer // Liliana, Defiant Necromancer; Forest; Shock*4
+hand 0 Unwanted Remake
+do
+cast Unwanted Remake > Serra Angel
+settle
+cards Liliana, Heretical Healer
+settle
+until 2.Main1
+faceup Liliana, Heretical Healer
+pt Liliana, Heretical Healer 2/3
+taps 1 3
+=== Reality Shift 13: turned up it does not enter
+players 2
+bf 0 Island*2
+bf 1 Serra Angel; Island*5; Soul Warden
+lib 1 Mulldrifter; Forest*4
+hand 0 Reality Shift
+do
+cast Reality Shift > Serra Angel
+settle
+life 1 21
+until 2.Main1
+size hand 1 1
+faceup Mulldrifter
+settle
+size hand 1 1
+life 1 21
+=== Unwanted Remake 11: turned up it does not enter
+players 2
+bf 0 Plains
+bf 1 Serra Angel; Swamp*3; Grizzly Bears
+lib 1 Gatekeeper of Malakir; Forest; Forest
+hand 0 Unwanted Remake
+do
+cast Unwanted Remake > Serra Angel
+settle
+cards Gatekeeper of Malakir
+settle
+until 2.Main1
+faceup Gatekeeper of Malakir
+settle
+stack 0
+count 1 Grizzly Bears 1
+=== Unwanted Remake 1: without its target nothing is manifested
+players 2
+bf 0 Plains
+bf 1 Serra Angel; Swamp*3
+lib 1 Hill Giant; Forest*4
+hand 0 Unwanted Remake
+hand 1 Murder
+do
+cast Unwanted Remake > Serra Angel
+pass
+cast Murder > Serra Angel
+settle
+count 1 ?Hill Giant 0
+size lib 1 5
+=== Unwanted Remake 7: a library of one card, then of none
+players 2
+bf 0 Plains*2
+bf 1 Serra Angel; Serra Angel
+lib 1 Hill Giant
+hand 0 Unwanted Remake; Unwanted Remake
+do
+cast Unwanted Remake > Serra Angel
+settle
+count 1 ?Hill Giant 1
+zone gy 1 Serra Angel
+size lib 1 0
+cast Unwanted Remake > Serra Angel
+settle
+zone gy 1 Serra Angel; Serra Angel
+alive 1

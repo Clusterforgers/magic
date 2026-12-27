@@ -1,0 +1,60 @@
+=== Stinkdrinker Bandit 2: the unblocked Rogue keeps the bonus though it becomes blocked
+players 2
+bf 0 Stinkdrinker Bandit; Plains*2
+bf 1 Memnite !t
+hand 0 Curtain of Light
+lib 0 Forest*5
+do
+until Att
+attack Stinkdrinker Bandit>1
+stack 0
+until Blk
+stack 1
+cast Curtain of Light > Stinkdrinker Bandit
+settle
+pt Stinkdrinker Bandit 4/2
+until Main2
+life 1 20
+=== Stinkdrinker Bandit 2: a blocked Rogue gets nothing
+players 2
+bf 0 Stinkdrinker Bandit; Latchkey Faerie
+bf 1 Memnite
+do
+until Att
+attack Stinkdrinker Bandit>1; Latchkey Faerie>1
+until Blk
+block Memnite>Stinkdrinker Bandit
+settle
+pt Stinkdrinker Bandit 2/1
+pt Latchkey Faerie 5/2
+=== Splinter's Technique 3: sneak only in the declare blockers step
+players 2
+bf 0 Swamp*3; Memnite; Ornithopter
+lib 0 Forest*9
+hand 0 Splinter's Technique
+do
+refuse cast Splinter's Technique
+until Att
+attack Memnite>1
+refuse cast Splinter's Technique
+until Blk
+cast Splinter's Technique
+zone hand 0 Memnite
+settle
+cards Forest
+settle
+size hand 0 2
+taps 0 2
+=== Elektra 1, 2: the creature enters tapped and attacking the player the returned one attacked, and was not declared
+players 3
+bf 0 Swamp*3; Memnite; Ornithopter
+hand 0 Elektra, Daughter of the Hand
+do
+until Att
+attack Memnite>2; Ornithopter>1
+until Blk
+cast Elektra, Daughter of the Hand
+cards Memnite
+resolve
+attacking Elektra, Daughter of the Hand>2
+tapped Elektra, Daughter of the Hand

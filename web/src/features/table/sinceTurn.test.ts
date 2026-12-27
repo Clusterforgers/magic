@@ -1,7 +1,7 @@
 /** Goal: under the head of a turn of the viewer the log says what each other seat cast and attacked the viewer with since the viewer's last turn, who is out, and what the viewer lost, equal names counted and long lists cut to a number; it starts after the viewer's own turn, tells only public events, stays away in the first turn and for a spectator, and says so when nothing happened. */
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
-import type { Event, ObjectId } from '@/protocol/generated'
+import type { DamageForm, Event, ObjectId } from '@/protocol/generated'
 import { foldLog } from './logFold'
 
 const CARDS: Record<ObjectId, string> = {
@@ -28,6 +28,9 @@ const dies = (object: number): Event => ({
 })
 const life = (player: number, amount: number): Event =>
   amount < 0 ? { LifeLost: { player, amount: -amount } } : { LifeGained: { player, amount } }
+const hurt = (player: number, amount: number, form?: DamageForm): Event => ({
+  DamageDealt: { source: 3, target: { Player: player }, amount, ...(form === undefined ? {} : { form }) },
+})
 
 /** The summary under the last turn head of a log of `events`. */
 function summary(events: readonly Event[], viewer: number | null = 0, first = 0): string[] {
@@ -72,9 +75,13 @@ describe('since your last turn', () => {
       [cast(1, 9), dies(6), dies(8), dies(3)],
       ['Bo: cast Murder', 'You: lost Bear and Sol Ring'],
     ],
+    ['damage to you', [hurt(0, 4), hurt(0, 3), life(0, 2)], ['You: −5 life']],
+    ['damage to another', [hurt(1, 4)], ['No spells, and nobody attacked you']],
+    ['infect', [hurt(0, 4, 'Infect')], ['No spells, and nobody attacked you']],
+    ['damage that costs double', [hurt(0, 4, { LossTimes: 2 })], ['You: −8 life']],
     ['your life', [life(0, -5), life(0, 2)], ['You: −3 life']],
     ['your own answer', [cast(0, 1)], ['No spells, and nobody attacked you']],
-    ['a player who lost', [{ PlayerLost: { player: 3, reason: 'Conceded' } }], ['Di: is out of the game']],
+    ['a player who lost', [{ PlayerLost: { player: 3, reason: 'Conceded' } }], ['Di: conceded']],
   ])('tells %s', (_name, events, lines) => {
     expect(summary([turn(1, 0), cast(0, 2), dies(7), turn(2, 1), ...events, turn(5, 0)])).toEqual([
       HEAD,

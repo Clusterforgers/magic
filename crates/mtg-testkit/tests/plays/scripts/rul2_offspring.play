@@ -1,0 +1,73 @@
+=== Agate Instigator 1: offspring is paid once
+players 2
+bf 0 Mountain*8
+hand 0 Agate Instigator
+do
+cast Agate Instigator
+refuse costs 0,0
+costs 0
+taps 0 4
+settle
+count 0 Agate Instigator 2
+pt Agate Instigator~2 1/1
+life 1 19
+=== Agate Instigator 2: countered it leaves no token
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Agate Instigator
+hand 1 Counterspell
+do
+cast Agate Instigator
+costs 0
+pass
+cast Counterspell > stack:Agate Instigator
+settle
+count 0 Agate Instigator 0
+=== Agate Instigator 3: dead before the ability resolves it still leaves a token
+players 2
+bf 0 Mountain*4
+bf 1 Mountain
+hand 0 Agate Instigator
+hand 1 Lightning Bolt
+do
+cast Agate Instigator
+costs 0
+resolve
+stack 1
+pass
+cast Lightning Bolt > Agate Instigator
+settle
+zone gy 0 Agate Instigator
+count 0 Agate Instigator 1
+=== Agate Instigator 4: the token has no counters of the creature
+players 2
+bf 0 Mountain*4; Kami of Whispered Hopes; Corpsejack Menace
+hand 0 Agate Instigator
+bf 1 Island
+do
+cast Agate Instigator
+costs 0
+resolve
+settle
+pt Agate Instigator~2 1/1
+=== Agate Instigator 7, 8: the token enters and is not cast
+players 2
+bf 0 Mountain*4; Soul Warden; Beast Whisperer
+hand 0 Agate Instigator
+lib 0 Forest*5
+do
+cast Agate Instigator
+costs 0
+settle
+life 0 22
+size hand 0 1
+=== Agate Instigator 9: without the ability as it enters there is no token
+players 2
+bf 0 Mountain*4; Humility
+hand 0 Agate Instigator
+do
+cast Agate Instigator
+costs 0
+settle
+count 0 Agate Instigator 1

@@ -443,7 +443,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
                     source: ctx.source,
                     without: (!offered.is_empty())
-                        .then(|| short_without(ctx, work))
+                        .then(|| {
+                            short_without(ctx, work)
+                                .or_else(|| untargeted_without(ctx, work.choices, &offered))
+                        })
                         .flatten(),
                     optional: offered,
                     barred,
@@ -538,6 +541,20 @@ fn short_without(ctx: &Ctx<'_>, work: &Work<'_>) -> Option<Why> {
     };
     let repeats = |index| most_times(ctx, choices, index) > 0;
     (!paid && !ctx.needs.repeatable().any(repeats)).then(|| super::barred::unpaid(ctx, choices).why)
+}
+
+/// The target the spell lacks with none of its optional costs paid, when one of those `offered` gives every target a legal
+/// choice ("if this spell was kicked, destroy target permanent instead", CR 601.2c).
+fn untargeted_without(ctx: &Ctx<'_>, choices: &Choices, offered: &[OptionalCost]) -> Option<Why> {
+    let short = target_short(ctx, choices)?;
+    offered
+        .iter()
+        .any(|cost| {
+            let mut trial = choices.clone();
+            trial.optional_costs.push(cost.index);
+            target_short(ctx, &trial).is_none()
+        })
+        .then_some(short)
 }
 
 /// The costs that may be paid once and that the player can pay for with the rest of the total cost, by index, and the

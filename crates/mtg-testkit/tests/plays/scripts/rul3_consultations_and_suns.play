@@ -1,0 +1,290 @@
+=== Archway of Innovation 1: an Island that comes with it is too late
+players 2
+bf 0 Forest*4
+gy 0 Archway of Innovation; Island
+hand 0 Splendid Reclamation; Archway of Innovation
+do
+land Archway of Innovation
+settle
+tapped Archway of Innovation
+=== Archway of Innovation 1: with an Island in play it enters untapped
+players 2
+bf 0 Island
+hand 0 Archway of Innovation
+do
+land Archway of Innovation
+settle
+untapped Archway of Innovation
+=== Archway of Innovation 3, 4, 6: X is chosen first, artifacts pay the generic part
+players 2
+bf 0 Archway of Innovation; Island; Plains*2; Memnite; Bonesplitter; Sol Ring !t
+hand 0 Wrath of the Skies
+do
+act Archway of Innovation
+settle
+cast Wrath of the Skies
+num 2
+settle
+n
+settle
+tapped Memnite
+tapped Bonesplitter
+taps 0 4
+=== Demonic Consultation 1: the name as it resolves
+players 2
+bf 0 Swamp
+hand 0 Demonic Consultation
+lib 0 Forest*7; Memnite; Forest*6
+do
+cast Demonic Consultation
+ask priority 0
+resolve
+name Memnite
+settle
+zone hand 0 Memnite
+size lib 0 6
+size exile 7
+=== Demonic Consultation 2: among the first six it takes the library, and the game goes on
+players 2
+bf 0 Swamp
+hand 0 Demonic Consultation
+lib 0 Memnite; Forest*9
+do
+cast Demonic Consultation
+resolve
+name Memnite
+settle
+size lib 0 0
+size exile 10
+alive 0
+until 3.Upkeep
+alive 0
+pass
+pass
+left 0
+=== Myr Battlesphere 1, 2: up to the untapped Myr, also new ones
+players 2
+bf 0 Myr Battlesphere; Myr Retriever !s; Gold Myr !t; Memnite
+do
+until Att
+attack Myr Battlesphere>1
+settle
+y
+cards Myr Retriever
+settle
+life 1 19
+pt Myr Battlesphere 5/7
+=== Myr Battlesphere 3: gone, the damage is still dealt
+players 2
+bf 0 Myr Battlesphere; Myr Retriever; Gold Myr; Ashnod's Altar
+do
+until Att
+attack Myr Battlesphere>1
+act Ashnod's Altar
+cards Myr Battlesphere
+settle
+y
+cards Myr Retriever; Gold Myr
+settle
+life 1 18
+=== Bastion Protector 1: a commander you do not own
+players 2
+commander
+cmd 0 Thalia, Guardian of Thraben
+cmd 1 Isamaru, Hound of Konda
+bf 0 Bastion Protector; Island*4; Mountain*3; Memnite
+bf 1 Plains
+hand 0 Threaten
+at 6 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 2/2
+until 7.Main1
+cast Threaten > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 4/4
+is Isamaru, Hound of Konda Indestructible
+isnt Memnite Indestructible
+=== Bastion Protector 3: a commander that is no creature
+players 2
+commander
+cmd 0 Daretti, Scrap Savant
+bf 0 Bastion Protector; Mountain*4
+do
+cast Daretti, Scrap Savant
+settle
+isnt Daretti, Scrap Savant Indestructible
+=== Alhammarret's Archive 1: two of them multiply by four
+players 2
+bf 0 Alhammarret's Archive; Mirror Gallery; Alhammarret's Archive; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 32
+=== Alhammarret's Archive 2: a life total set higher is a doubled gain
+players 2
+life 0 3
+bf 0 Alhammarret's Archive; Plains*9
+hand 0 Blessed Wind
+do
+cast Blessed Wind > p0
+settle
+life 0 37
+=== Alhammarret's Archive 5: a teammate gains as usual
+players 4
+teams two_headed_giant
+bf 0 Alhammarret's Archive
+bf 1 Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+=== Desperate Ritual 5: it uses the stack
+players 2
+bf 0 Mountain*2
+hand 0 Desperate Ritual
+do
+cast Desperate Ritual
+stack 1
+pool 0 -
+settle
+pool 0 RRR
+=== Cut a Deal 1, 2: a player who drew none is not counted, two are one
+players 4
+bf 0 Plains*3
+bf 1 Abundance
+bf 2 Thought Reflection
+hand 0 Cut a Deal
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+do
+cast Cut a Deal
+settle
+opt 1
+settle
+size hand 1 1
+size hand 2 2
+size hand 0 2
+=== City on Fire 1: a creature of two colours for either
+players 2
+bf 0 Mountain*7; Burning-Tree Emissary
+hand 0 City on Fire
+do
+cast City on Fire
+stack 1
+tapped Burning-Tree Emissary
+taps 0 7
+=== City on Fire 3: a creature tapped for mana cannot help again
+players 2
+bf 0 Mountain*6; Llanowar Elves
+hand 0 City on Fire
+do
+cannot cast City on Fire
+=== Blightsteel Colossus 2: ten poison counters lose
+players 2
+bf 0 Blightsteel Colossus
+do
+until Att
+attack Blightsteel Colossus>1
+until Dmg
+left 1
+life 1 20
+=== Approach of the Second Sun 1, 6: the first countered counts, the second resolves
+players 2
+bf 0 Plains*14
+bf 1 Island*2
+hand 0 Approach of the Second Sun*2
+hand 1 Counterspell
+do
+cast Approach of the Second Sun
+pass
+cast Counterspell > stack:Approach of the Second Sun
+settle
+life 0 20
+cast Approach of the Second Sun
+settle
+left 1
+=== Approach of the Second Sun 1: the second countered wins nothing
+players 2
+bf 0 Plains*14
+bf 1 Island*2
+hand 0 Approach of the Second Sun*2
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Approach of the Second Sun
+settle
+cast Approach of the Second Sun
+pass
+cast Counterspell > stack:Approach of the Second Sun
+settle
+alive 1
+life 0 27
+=== Approach of the Second Sun 2: the second not from the hand wins nothing
+players 2
+bf 0 Plains*14; Mystic Forge; Bolas's Citadel
+hand 0 Approach of the Second Sun
+lib 0 Approach of the Second Sun; Forest*9
+do
+cast Approach of the Second Sun
+settle
+cast Approach of the Second Sun
+settle
+alive 1
+=== Approach of the Second Sun 3: a copy is neither
+players 2
+bf 0 Plains*7; Mountain*2
+hand 0 Approach of the Second Sun; Reverberate
+lib 0 Forest*9
+do
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+cast Approach of the Second Sun
+cast Reverberate > stack:Approach of the Second Sun
+settle
+alive 1
+life 0 34
+=== Approach of the Second Sun 4, 5: put seventh, or at the bottom, and another spell each time
+players 2
+bf 0 Plains*14; Island*3
+hand 0 Approach of the Second Sun; Divination
+lib 0 Forest
+do
+cast Approach of the Second Sun
+settle
+size lib 0 2
+cast Divination
+settle
+cast Approach of the Second Sun
+settle
+left 1
+=== Peregrine Drake 1: chosen as it resolves, any player's lands
+players 2
+bf 0 Island*5
+bf 1 Forest*2 !t
+hand 0 Peregrine Drake
+do
+cast Peregrine Drake
+resolve
+stack 1
+resolve
+ask choose-cards 0
+cards Forest; Forest; Island~1; Island~2; Island~3
+settle
+taps 1 0
+taps 0 2

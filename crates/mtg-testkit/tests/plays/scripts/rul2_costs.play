@@ -1,0 +1,97 @@
+=== Emry, Lurker of the Loch 2: reductions after increases, the value stays
+players 2
+bf 0 Sol Ring; Memnite; Island*3
+hand 0 Emry, Lurker of the Loch
+lib 0 Forest*5
+do
+cast Emry, Lurker of the Loch
+taps 0 1
+mv stack:Emry, Lurker of the Loch 3
+=== Emry, Lurker of the Loch 2: an increase is reduced by the artifacts
+players 2
+bf 0 Thorn of Amethyst; Mycosynth Wellspring; Island*4
+hand 0 Thoughtcast
+lib 0 Forest*5
+do
+cast Thoughtcast
+taps 0 4
+=== Emry, Lurker of the Loch 4: cast and back in the graveyard it is a new card
+players 2
+bf 0 Emry, Lurker of the Loch
+gy 0 Hangarback Walker
+do
+act Emry, Lurker of the Loch > gy:Hangarback Walker
+settle
+cast gy:Hangarback Walker
+settle
+zone gy 0 Hangarback Walker
+cannot gy:Hangarback Walker
+=== Emil, Vastlands Roamer 1: names count once
+players 2
+bf 0 Emil, Vastlands Roamer; Forest*5; Snow-Covered Forest; Watery Grave
+do
+act Emil, Vastlands Roamer
+settle
+on Fractal +1/+1 3
+pt Fractal 3/3
+is Fractal Trample
+=== Despark 1: X counts 0
+players 2
+bf 0 Plains; Swamp
+bf 1 Hangarback Walker !p5; Serra Angel
+hand 0 Despark
+do
+cast Despark
+refuse target Hangarback Walker
+target Serra Angel
+settle
+count 1 Serra Angel 0
+=== Light Up the Stage 1: a player who lost life and left opens spectacle
+players 4
+bf 0 Mountain*2
+lib 0 Shock; Forest; Forest
+hand 0 Light Up the Stage; Shock
+do
+cast Shock > p2
+settle
+concede 2
+cast Light Up the Stage
+settle
+zone exile Shock; Forest
+=== Light Up the Stage 4, 6: life lost and gained back opens it for one mana
+players 2
+bf 0 Mountain*2
+bf 1 Plains
+hand 0 Skewer the Critics; Shock
+hand 1 Healing Salve
+do
+cannot Skewer the Critics
+cast Shock > p1
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 21
+cast Skewer the Critics > p1
+settle
+life 1 18
+=== Light Up the Stage 7, 8, 9: a card is cast once, a sorcery in the main phase, a land for the land drop
+players 2
+bf 0 Mountain*6
+lib 0 Divination; Forest; Plains; Plains; Plains; Plains; Plains
+lib 1 Forest*5
+hand 0 Light Up the Stage; Swamp
+do
+cast Light Up the Stage
+settle
+land Swamp
+refuse land exile:Forest
+until 3.Upkeep
+cannot exile:Divination
+until 3.Main1
+land exile:Forest
+until 5.Main1
+cannot exile:Divination
+zone exile Divination

@@ -1,0 +1,50 @@
+=== Winternight Stories 1, 2: a creature of two takes two off, tapped
+players 2
+bf 0 Island*3; Grizzly Bears
+gy 0 Winternight Stories
+lib 0 Forest*5
+do
+cast gy:Winternight Stories
+settle
+n
+cards Forest; Forest
+settle
+tapped Grizzly Bears
+zone exile Winternight Stories
+size hand 0 1
+=== Winternight Stories 2: a large creature leaves the blue mana to pay
+players 2
+bf 0 Craw Wurm; Forest
+gy 0 Winternight Stories
+lib 0 Forest*5
+do
+refuse cast gy:Winternight Stories
+=== Winternight Stories 5: countered it is exiled
+players 2
+bf 0 Island*5
+bf 1 Island*2
+gy 0 Winternight Stories
+hand 1 Counterspell
+do
+cast gy:Winternight Stories
+pass
+cast Counterspell > stack:Winternight Stories
+settle
+zone exile Winternight Stories
+=== Winternight Stories 6, 7: discarded in the own turn it is cast at once
+players 2
+bf 0 Island*5; Zombie Infestation
+bf 1 Relic of Progenitus
+hand 0 Winternight Stories; Shock
+lib 0 Forest*5
+do
+act Zombie Infestation
+settle
+cast gy:Winternight Stories
+opt 0
+settle
+n
+cards Forest; Forest
+settle
+zone exile Winternight Stories
+size hand 0 1

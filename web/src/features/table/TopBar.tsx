@@ -18,6 +18,7 @@ import type { TableMode } from './layout'
 import { TurnBadge } from './TurnBadge'
 import { StepLadder } from './turn/StepLadder'
 import { TurnBanner } from './turn/TurnBanner'
+import { FallBanner } from './FallBanner'
 import { PhaseBanner } from './campaign/PhaseBanner'
 import { BossPhasePill } from './campaign/PhaseCountdown'
 import { SpiritMoment } from './campaign/SpiritMoment'
@@ -107,6 +108,7 @@ export const TopBar = memo(function TopBar({
       <StepLadder />
       <TurnBanner />
       <PhaseBanner />
+      <FallBanner />
       <SpiritMoment />
       {/* Room in the bar's flow for a development tool (`dev/DevFxControls`), so it covers no control; empty in a game. */}
       <div data-slot="bar-tools" className="relative flex shrink-0 items-center empty:hidden" />

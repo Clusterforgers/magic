@@ -16,7 +16,8 @@ import { BoardZoomContext, useZoomClose } from './boardZoom'
 import type { CardSize } from './cardSize'
 import { POD_COLUMN_PX, POD_LIFT_VARS } from './layout'
 import type { PodPlace, SeatPlan } from './layout'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useVoicedNamer } from './names'
+import { speak } from './speech'
 import { SeatDot, TURN_FRAME } from './PodParts'
 import type { TurnOf } from './PodParts'
 import { isActiveSeat, isYourTurn, playerOf } from './selectors'
@@ -334,7 +335,9 @@ export const Opponents = memo(function Opponents({
 /** The seat's result as a thin strip: its name and how it left the game. */
 export function LeftStrip({ seat }: { seat: PlayerId }) {
   const owner = useSeatNamer()(seat)
+  const name = useVoicedNamer()
   const lost = usePlay((state) => playerOf(state, seat)?.lost ?? null)
+  const fall = usePlay((state) => playerOf(state, seat)?.fall)
   return (
     <div
       data-slot="left-strip"
@@ -343,7 +346,9 @@ export function LeftStrip({ seat }: { seat: PlayerId }) {
     >
       <SeatDot seat={seat} />
       <span className="truncate font-semibold">{owner}</span>
-      <span className="truncate text-destructive">{lost === null ? '' : describeLoss(lost)}</span>
+      <span className="truncate text-destructive">
+        {lost === null ? '' : speak(describeLoss(lost, fall, { seat, name }))}
+      </span>
     </div>
   )
 }

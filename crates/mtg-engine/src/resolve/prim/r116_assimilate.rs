@@ -4,7 +4,8 @@
 //!
 //! A card goes onto the battlefield under the controller's control with the counter as it enters (`Effect::Move`); a
 //! permanent changes control for good (`Modification::SetController`) and then gets the counter. Either way an effect that
-//! lasts for good then makes it an artifact creature whose only creature type is Borg (CR 205.1a, layer 4).
+//! lasts for good then makes it an artifact creature whose only creature type is Borg; its other card types and their
+//! subtypes stay (CR 205.1b, layer 4).
 
 use mtg_cards::effect::{Destination, Effect};
 use mtg_cards::modify::{Duration, Modification};
@@ -32,7 +33,8 @@ fn r116_borg(affected: Ref) -> Effect {
     Effect::Continuous {
         affected,
         mods: vec![
-            Modification::SetTypes(vec![CardType::Artifact, CardType::Creature]),
+            Modification::AddType(CardType::Artifact),
+            Modification::AddType(CardType::Creature),
             Modification::SetCreatureTypes(vec![Subtype("Borg".to_owned())]),
         ],
         duration: Duration::Forever,

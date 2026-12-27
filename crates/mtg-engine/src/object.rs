@@ -1009,6 +1009,16 @@ impl GameObject {
         }
     }
 
+    /// The card the costs paid for the object were read from: the one it was cast as, whatever the permanent became a copy
+    /// of since.
+    pub(crate) fn cast_card(&self) -> &CardDefinition {
+        if self.copy_effect().is_none() {
+            return self.card();
+        }
+        let own = self.own_card();
+        self.face().map_or(own, |face| own.face(face))
+    }
+
     /// The cards the object is made of, when it is a permanent a mutating creature spell merged with (CR 729).
     pub fn merged(&self) -> Option<&Merged> {
         self.permanent.as_ref().and_then(PermanentState::merged)

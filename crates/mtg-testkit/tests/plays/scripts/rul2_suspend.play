@@ -1,0 +1,20 @@
+=== Aeon Chronicler 11: the last counter gone it is cast, and a card was drawn
+players 2
+bf 0 Island*5
+hand 0 Aeon Chronicler
+lib 0 Forest*9
+lib 1 Forest*5
+do
+suspend Aeon Chronicler
+num 1
+settle
+on exile:Aeon Chronicler time 1
+until 3.Upkeep
+resolve
+order 1,0
+settle
+y
+settle
+count 0 Aeon Chronicler 1
+size hand 0 1
+pt Aeon Chronicler 1/1

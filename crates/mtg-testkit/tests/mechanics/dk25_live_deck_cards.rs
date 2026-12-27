@@ -33,8 +33,14 @@ fn dk25_commander(colors: &[Color]) -> Arc<CardDefinition> {
 #[rstest]
 #[case::outside_the_identity(Some(Color::Red), None, Color::Green, 0)]
 #[case::inside_the_identity(Some(Color::Red), None, Color::Red, 4)]
-#[case::no_commander_protects_from_every_color(None, None, Color::Red, 0)]
-#[case::the_attackers_commander_does_not_count(None, Some(Color::Green), Color::Green, 0)]
+#[case::no_commander_protects_from_nothing(None, None, Color::Red, 4)]
+#[case::the_attackers_commander_is_not_yours(None, Some(Color::Green), Color::Red, 4)]
+#[case::the_attackers_commander_does_not_count(
+    Some(Color::Red),
+    Some(Color::Green),
+    Color::Green,
+    0
+)]
 fn dk25_protection_from_colors_outside_the_commander_identity(
     #[case] mine: Option<Color>,
     #[case] theirs: Option<Color>,

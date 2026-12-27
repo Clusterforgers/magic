@@ -1,0 +1,154 @@
+=== Emrakul 3: discarded it goes to exile and may be cast for its madness cost
+players 2
+bf 0 Wastes*6; Putrid Imp
+hand 0 Emrakul, the World Anew
+do
+act Putrid Imp
+zone exile Emrakul, the World Anew
+zone gy 0 -
+resolve
+y
+target p1
+taps 0 6
+settle
+count 0 Emrakul, the World Anew 1
+=== Fiery Temper 3, 9: not cast it goes to the graveyard and can't be cast later
+players 2
+bf 0 Mountain; Putrid Imp
+hand 0 Fiery Temper
+do
+act Putrid Imp
+resolve
+n
+settle
+zone gy 0 Fiery Temper
+cannot gy:Fiery Temper
+=== Fiery Temper 6: discarded into exile it was discarded all the same
+players 2
+bf 0 Mountain; Putrid Imp; Bone Miser
+hand 0 Fiery Temper
+lib 0 Forest*5
+do
+act Putrid Imp
+settle
+n
+settle
+is Putrid Imp Flying
+size hand 0 1
+=== Basking Rootwalla 6: a creature card with madness was a creature card discarded
+players 2
+bf 0 Forest; Putrid Imp; Bone Miser
+hand 0 Basking Rootwalla
+do
+act Putrid Imp
+settle
+y
+settle
+count 0 Zombie 1
+count 0 Basking Rootwalla 1
+=== Fiery Temper 7: cast for madness it can be countered, and goes to the graveyard
+players 2
+bf 0 Mountain; Putrid Imp
+bf 1 Island*2
+hand 0 Fiery Temper
+hand 1 Counterspell
+do
+act Putrid Imp
+resolve
+y
+target p1
+pass
+cast Counterspell > stack:Fiery Temper
+settle
+life 1 20
+zone gy 0 Fiery Temper
+=== Fiery Temper 7: cast for madness it can be copied
+players 2
+bf 0 Mountain; Putrid Imp; Island*2
+hand 0 Fiery Temper; Twincast
+do
+act Putrid Imp
+cards Fiery Temper
+settle
+y
+target p1
+cast Twincast > stack:Fiery Temper
+settle
+n
+settle
+life 1 14
+=== Basking Rootwalla 8: a creature is cast in the opponent's turn
+players 2
+bf 0 Putrid Imp
+hand 0 Basking Rootwalla
+do
+until 2.Upkeep
+pass
+act Putrid Imp
+settle
+y
+settle
+count 0 Basking Rootwalla 1
+turn 2 1
+=== Emrakul 10: the madness trigger and its spell come before what the discard paid for
+players 2
+bf 0 Putrid Imp
+hand 0 Basking Rootwalla
+do
+act Putrid Imp
+stack 2
+resolve
+y
+resolve
+count 0 Basking Rootwalla 1
+isnt Putrid Imp Flying
+stack 1
+settle
+is Putrid Imp Flying
+=== Necrogoyf 1: a card milled is no card discarded
+players 2
+bf 0 Island; Putrid Imp; Swamp*3
+bf 1 Megrim
+lib 0 Fiery Temper; Memnite; Forest*5
+hand 0 Tome Scour; Memnite
+do
+cast Tome Scour > p0
+settle
+life 0 20
+size exile 0
+act Putrid Imp
+settle
+life 0 18
+=== Necrogoyf 9: a card discarded as a trigger resolves is in exile, its madness waits for the end
+players 2
+at 2 1 Main2
+bf 0 Swamp*3
+bf 1 Necrogoyf
+hand 0 Necrogoyf
+do
+until 3.Upkeep
+stack 1
+resolve
+stack 1
+zone exile Necrogoyf
+zone gy 0 -
+resolve
+y
+settle
+count 0 Necrogoyf 1
+=== Necrogoyf 9: Tormenting Voice draws before the madness is cast
+players 2
+bf 0 Mountain*3; Putrid Imp
+hand 0 Faithless Looting; Fiery Temper
+lib 0 Forest*5
+do
+cast Faithless Looting
+resolve
+cards Fiery Temper; Forest
+stack 1
+zone gy 0 Faithless Looting; Forest
+resolve
+y
+target p1
+settle
+life 1 17

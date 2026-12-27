@@ -740,7 +740,11 @@ fn own_cards_elsewhere(state: &GameState, player: PlayerId) -> impl Iterator<Ite
 
 /// The activated abilities of the spells on the stack that work there and that `player` may activate now ("Any player
 /// may activate this ability but only if ~ is on the stack", CR 113.6, 602.1).
-fn stack_abilities(state: &GameState, player: PlayerId) -> Vec<AbilityRef> {
+fn stack_abilities(
+    state: &GameState,
+    player: PlayerId,
+    wanted: impl Fn(&Ability) -> bool,
+) -> Vec<AbilityRef> {
     let mut found = Vec::new();
     for &id in state.zone(Zone::Stack) {
         let Some(object) = state
@@ -761,7 +765,7 @@ fn stack_abilities(state: &GameState, player: PlayerId) -> Vec<AbilityRef> {
                 },
                 _ => false,
             };
-            if allowed && can_activate(state, player, object, address, rules) {
+            if allowed && wanted(rules) && can_activate(state, player, object, address, rules) {
                 found.push(address);
             }
         }
@@ -782,6 +786,16 @@ pub(crate) fn abilities_now(
     state: &GameState,
     player: PlayerId,
 ) -> (Vec<AbilityRef>, Vec<InactiveAbility>) {
+    abilities_where(state, player, |_| true)
+}
+
+/// [`abilities_now`] of the abilities `wanted` lets through: what an ability says is read before whether it can be activated
+/// is judged, which costs a hundred times as much.
+pub(crate) fn abilities_where(
+    state: &GameState,
+    player: PlayerId,
+    wanted: impl Fn(&Ability) -> bool,
+) -> (Vec<AbilityRef>, Vec<InactiveAbility>) {
     let mut found = Vec::new();
     let mut inactive = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
@@ -793,6 +807,9 @@ pub(crate) fn abilities_now(
             continue;
         }
         for (address, rules) in abilities_of(state, id) {
+            if !wanted(&rules) {
+                continue;
+            }
             let by = match &*rules {
                 Ability::Activated { by, .. } => *by,
                 _ => Activators::Controller,
@@ -829,6 +846,9 @@ pub(crate) fn abilities_now(
         for object in own_cards_elsewhere(state, player) {
             let printed = working_here(object).map(|(address, rules)| (address, Arc::clone(rules)));
             for (address, rules) in printed.chain(provided_here(state, object)) {
+                if !wanted(&rules) {
+                    continue;
+                }
                 match activation(state, player, object, address, &rules) {
                     Activation::Ready => found.push(address),
                     Activation::Hindered(reason, why) => {
@@ -842,7 +862,7 @@ pub(crate) fn abilities_now(
                 }
             }
         }
-        found.extend(stack_abilities(state, player));
+        found.extend(stack_abilities(state, player, wanted));
     }
     (found, inactive)
 }
@@ -905,6 +925,23 @@ fn face_options(
             );
         }
     }
+    // A permission to play a card lets its land face be played from where it lies (CR 712.8a).
+    if may_play_land {
+        let open = ways::land_faces_elsewhere(state, player)
+            .into_iter()
+            .filter(|(card, _)| land_card_open(state, player, *card));
+        found.extend(open.map(|(card, face)| {
+            let (name, _) = faces::describe(state, card, face);
+            FaceOption {
+                card,
+                face: face.unwrap_or(0),
+                name,
+                cost: None,
+                land: true,
+                prepared: false,
+            }
+        }));
+    }
     found
 }
 
@@ -939,25 +976,46 @@ fn silence(
     }
 }
 
+/// How much of a priority decision is worked out.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Worked {
+    /// Everything.
+    All,
+    /// Everything a player may do, without why the other cards cannot be played.
+    Plays,
+    /// A pass alone.
+    Pass,
+}
+
 thread_local! {
-    /// A loop shortcut is giving recorded answers on this thread (`Engine::repeat_loop`): a priority decision is
-    /// worked out only when its answer is more than a pass.
-    static SHORTCUT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// What this thread works out of the priority decisions it makes.
+    static WORKED: std::cell::Cell<Worked> = const { std::cell::Cell::new(Worked::All) };
+}
+
+/// Runs `run` with the priority decisions made meanwhile worked out as far as `worked`.
+fn working_out<T>(worked: Worked, run: impl FnOnce() -> T) -> T {
+    /// Puts back what was worked out before, also when `run` is halted or panics.
+    struct Restore(Worked);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            WORKED.with(|now| now.set(self.0));
+        }
+    }
+    let _restore = Restore(WORKED.with(|now| now.replace(worked)));
+    run()
+}
+
+/// Runs `run` as a playout does: the priority decisions made meanwhile leave out why a card cannot be played, which only a
+/// person reads.
+pub(crate) fn as_playout<T>(run: impl FnOnce() -> T) -> T {
+    working_out(Worked::Plays, run)
 }
 
 /// Runs `run` as a loop shortcut does: the priority decisions made meanwhile offer a pass alone, which every
 /// priority decision allows, since walking the battlefield for every other option at each of them makes a loop that
 /// adds a permanent each cycle cost the square of its iterations.
 pub(crate) fn as_shortcut<T>(run: impl FnOnce() -> T) -> T {
-    /// Ends the shortcut, also when `run` is halted or panics.
-    struct Restore(bool);
-    impl Drop for Restore {
-        fn drop(&mut self) {
-            SHORTCUT.with(|on| on.set(self.0));
-        }
-    }
-    let _restore = Restore(SHORTCUT.with(|on| on.replace(true)));
-    run()
+    working_out(Worked::Pass, run)
 }
 
 /// The options of a priority decision as a loop shortcut makes it, or a playout that reads none: a pass, and nothing worked
@@ -990,7 +1048,7 @@ fn shortcut_options() -> PriorityOptions {
 /// The options of the priority decision `player` holds: a pass alone while a loop shortcut runs
 /// ([`as_shortcut`]), else everything.
 pub(crate) fn priority_decision_options(state: &GameState, player: PlayerId) -> PriorityOptions {
-    if SHORTCUT.with(std::cell::Cell::get) {
+    if WORKED.with(std::cell::Cell::get) == Worked::Pass {
         shortcut_options()
     } else {
         priority_options(state, player)
@@ -1061,7 +1119,8 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
     let suspendable: Vec<ObjectId> = hand
         .iter()
         .copied()
-        .filter(|id| ways::can_suspend(state, player, *id, &pool, &all_mana, life))
+        // Only a card its owner could begin to cast is suspended (CR 702.62a).
+        .filter(|id| !restricted && ways::can_suspend(state, player, *id, &pool, &all_mana, life))
         .collect();
     let foretellable: Vec<ObjectId> = hand
         .iter()
@@ -1097,7 +1156,11 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
         castable: &castable,
     };
     let at_hand = (&pool, all_mana.as_slice(), life);
-    let unplayable = unplayable::unplayable(state, player, &judged, &offered, at_hand, restricted);
+    let unplayable = if WORKED.with(std::cell::Cell::get) == Worked::All {
+        unplayable::unplayable(state, player, &judged, &offered, at_hand, restricted)
+    } else {
+        Vec::new()
+    };
     PriorityOptions {
         can_act: can_act(
             &playable_lands,

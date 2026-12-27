@@ -1,0 +1,174 @@
+=== Distortion Strike 2: cast from the library it goes to the graveyard
+players 2
+bf 0 Future Sight; Island; Grizzly Bears
+lib 0 Distortion Strike; Forest*3
+do
+cast lib:Distortion Strike > Grizzly Bears
+settle
+zone gy 0 Distortion Strike
+=== Distortion Strike 2: cast free from the hand it rebounds
+players 2
+bf 0 Omniscience; Grizzly Bears
+hand 0 Distortion Strike
+do
+cast Distortion Strike
+target Grizzly Bears
+settle
+zone exile Distortion Strike
+until 3.Upkeep
+stack 1
+=== Distortion Strike 3: with another replacement the player chooses
+players 2
+bf 0 Rest in Peace; Island; Grizzly Bears
+hand 0 Distortion Strike
+do
+cast Distortion Strike > Grizzly Bears
+pass
+pass
+ask choose-replacement 0
+=== Staggershock 4: the copy does not rebound
+players 2
+bf 0 Mountain*5
+hand 0 Staggershock; Reverberate
+do
+cast Staggershock > p1
+cast Reverberate > stack:Staggershock
+settle
+n
+settle
+life 1 16
+size exile 1
+until 3.Upkeep
+stack 1
+=== Distortion Strike 5, 6: exiled from the stack; with Rule of Law one of two is cast
+players 2
+bf 0 Island*2; Grizzly Bears; Plains*3
+hand 0 Distortion Strike; Distortion Strike; Rule of Law
+lib 0 Forest*5
+do
+cast Distortion Strike > Grizzly Bears
+settle
+size gy 0 0
+cast Distortion Strike > Grizzly Bears
+settle
+cast Rule of Law
+settle
+until 3.Upkeep
+settle
+y
+target Grizzly Bears
+settle
+stack 0
+ask priority 0
+zone exile Distortion Strike
+zone gy 0 Distortion Strike
+=== Distortion Strike 8: cast again and countered it goes to the graveyard
+players 2
+bf 0 Island; Grizzly Bears
+bf 1 Island*2
+hand 0 Distortion Strike
+hand 1 Counterspell
+lib 0 Forest*5
+do
+cast Distortion Strike > Grizzly Bears
+settle
+until 3.Upkeep
+resolve
+y
+target Grizzly Bears
+pass
+cast Counterspell > stack:Distortion Strike
+settle
+zone gy 0 Distortion Strike
+size exile 0
+=== Distortion Strike 9: without its abilities the creature is still not blocked
+players 2
+bf 0 Island*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Distortion Strike; Turn to Frog
+do
+cast Distortion Strike > Grizzly Bears
+settle
+cast Turn to Frog > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+until Main2
+life 1 18
+=== Search for Glory 1, 2: found without snow mana, no life
+players 2
+bf 0 Plains*3
+lib 0 Grizzly Bears; Icehide Golem; Kediss, Emberclaw Familiar; History of Benalia; Forest
+hand 0 Search for Glory
+do
+cast Search for Glory
+settle
+refuse cards Grizzly Bears
+refuse cards Forest
+cards Icehide Golem
+settle
+zone hand 0 Icehide Golem
+life 0 20
+=== Search for Glory 2: a life for each snow mana
+players 2
+bf 0 Plains; Snow-Covered Forest*2
+lib 0 Kediss, Emberclaw Familiar; History of Benalia; Forest
+hand 0 Search for Glory
+do
+cast Search for Glory
+settle
+cards History of Benalia
+settle
+life 0 22
+=== Search for Glory 8: a reduction does not take the snow symbol
+players 2
+bf 0 Helm of Awakening; Forest
+hand 0 Icehide Golem
+do
+cannot Icehide Golem
+=== Replicating Ring 6: a reduction does not take the snow symbol, snow mana pays it
+players 2
+bf 0 Helm of Awakening; Snow-Covered Forest
+hand 0 Icehide Golem
+do
+cast Icehide Golem
+taps 0 1
+=== World at War 8: countered it is not exiled and does not rebound
+players 2
+bf 0 Mountain*5
+bf 1 Island*2
+hand 0 World at War
+hand 1 Counterspell
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast World at War
+pass
+cast Counterspell > stack:World at War
+settle
+zone gy 0 World at War
+until 3.Main1
+zone gy 0 World at War
+=== Taigam, Ojutai Master 5: with Rest in Peace the player chooses rebound
+players 2
+bf 0 Taigam, Ojutai Master; Rest in Peace; Mountain
+hand 0 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until Att
+attack Taigam, Ojutai Master>1
+until Main2
+cast Shock > p1
+resolve
+resolve
+replace 1
+zone exile Shock
+until 3.Upkeep
+settle
+y
+target p1
+settle
+life 1 13

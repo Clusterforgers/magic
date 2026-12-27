@@ -22,11 +22,12 @@ mod r111_on_trigger;
 mod r288_final_chapter;
 mod r403_excess;
 
+pub(crate) use by_hand::waits_by_hand;
 pub use by_hand::{ByHandDue, due};
 
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
-use crate::ability_reader::{abilities_of, provided_here, working_here};
+use crate::ability_reader::{provided_here, working_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
@@ -3719,6 +3720,7 @@ fn object_triggers(
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
         let causes = causes(when, happened, &scope);
+        let causes = super::team_steps::for_each_player(causes, (when, &rules), &scope);
         let condition = intervening_if.as_ref();
         for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {
             // CR 603.4: an "if" in the trigger is checked as the event happens.
@@ -3799,10 +3801,21 @@ type Watched = Box<[(AbilityRef, Arc<Ability>)]>;
 impl Watchers {
     /// The permanents, in battlefield order.
     pub(crate) fn permanents(state: &GameState) -> Watchers {
-        Self::among(state.zone(Zone::Battlefield).iter().map(|&id| {
-            let abilities = abilities_of(state, id);
-            (id, abilities)
+        let here = state.zone(Zone::Battlefield).iter();
+        Self::among(here.filter_map(|id| state.object(*id)).map(|object| {
+            let mut found = Vec::new();
+            crate::ability_reader::each_ability_of(state, object, |address, rules| {
+                if matches!(**rules, Ability::Triggered { .. }) {
+                    found.push((address, Arc::clone(rules)));
+                }
+            });
+            (object.id(), found)
         }))
+    }
+
+    /// Each object with its triggered abilities.
+    pub(crate) fn iter(&self) -> impl Iterator<Item = (ObjectId, &[(AbilityRef, Arc<Ability>)])> {
+        self.0.iter().map(|(id, abilities)| (*id, &**abilities))
     }
 
     /// The cards that are not on the battlefield and work from the zone they are in (a graveyard, a hand, exile, the
@@ -4081,6 +4094,8 @@ pub(crate) fn needs_before(events: &[Event]) -> bool {
         | Event::Unattached { .. }
         // "Becomes untapped during your untap step" reads the step the untap happened in.
         | Event::PermanentUntapped { .. }
+        // A permanent spell that enters with its back face up does not transform.
+        | Event::Transformed { .. }
         | Event::ObjectLeftGame { .. } => true,
         // An arrival can change who controls a permanent already there, as a departure can (`did::controller_changes`).
         Event::ZoneChanged { from, to, .. } => {
@@ -4145,6 +4160,20 @@ fn detect_caused(
         permanents(state, happened, found, used);
         elsewhere(state, happened, found, used);
         delayed(state, post, happened, found, used);
+        // What was activated is looked up as it was, for its cost may have taken it; what watches must be there once the
+        // cost is paid, when the ability counts as activated (CR 602.2b, 603.10).
+        if matches!(happened, Happened::Did { action, .. } if action.is_activation()) {
+            let there = |source: ObjectRef| {
+                post.object(source.id)
+                    .is_some_and(|object| object.reference() == source)
+            };
+            let judged = found.split_off(first);
+            found.extend(
+                judged
+                    .into_iter()
+                    .filter(|new| new.delayed.is_some() || there(new.source)),
+            );
+        }
         forbid_triggers(state, happened, found, first);
     }
     // The events of the batch together, after each of them: what looks back is judged against `pre`, the rest `post`.
@@ -5317,6 +5346,7 @@ mod tests {
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
     #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
+    #[case::a_card_turned_over(vec![Event::Transformed { object: ObjectId(1), face: Some(1) }], true)]
     #[case::nothing(Vec::new(), false)]
     fn only_a_batch_that_looks_back_needs_the_state_before_it(
         #[case] events: Vec<Event>,
