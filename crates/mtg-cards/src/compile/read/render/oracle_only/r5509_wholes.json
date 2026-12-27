@@ -263,11 +263,18 @@
       "Rule": {
        "rule": {
         "Cant": {
-         "who": {
-          "Target": 0
-         },
+         "who": "EachPlayer",
          "action": {
-          "Activate": []
+          "ActivateKind": {
+           "kind": "Every",
+           "sources": [
+            {
+             "Is": {
+              "Target": 0
+             }
+            }
+           ]
+          }
          }
         }
        },
