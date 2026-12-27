@@ -569,9 +569,19 @@ describe('rules left to the table', () => {
     expect(lines(events)).toEqual(expected)
   })
 
-  it('tells a permanent spell at the cast and again as it resolves and enters, not a third time', () => {
-    const told = lines([pub({ SpellCast: { player: 1, object: 2 } }), pub({ SpellResolved: { object: 2 } })])
-    expect(told.filter((line) => line.includes('rules to apply by hand'))).toEqual([CAST, ENTERS])
+  const cast = pub({ SpellCast: { player: 1, object: 2 } })
+  const resolved = pub({ SpellResolved: { object: 2 } })
+  const enters = pub({
+    ZoneChanged: { object: 2, from: { Graveyard: 1 }, to: 'Battlefield', cause: 'Moved' },
+  })
+  const dies = pub({ ZoneChanged: { object: 2, from: 'Battlefield', to: { Graveyard: 1 }, cause: 'Moved' } })
+  it.each<[string, EventView[], string[]]>([
+    ['at the cast and not again as it resolves', [cast, resolved], [CAST]],
+    ['as it resolves where the cast is no longer in the log', [resolved], [ENTERS]],
+    ['again once it has been away', [cast, resolved, dies, enters], [CAST, ENTERS]],
+    ['again when it is cast again', [cast, resolved, dies, cast], [CAST, CAST]],
+  ])('tells the rules of a card %s', (_when, events, expected) => {
+    expect(lines(events).filter((line) => line.includes('rules to apply by hand'))).toEqual(expected)
   })
 
   it.each([

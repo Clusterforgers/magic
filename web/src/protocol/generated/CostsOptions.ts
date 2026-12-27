@@ -31,7 +31,8 @@ without?: Why,
  */
 can_cancel?: boolean, 
 /**
- * The whole mana cost of the spell with each set of these costs, none first; the sets of one alone when there are
- * more than [`CostsOptions::SETS`] costs, then with each barred cost alone; left out while an X is open.
+ * The whole mana cost of the spell with each set of these costs, none first; the sets of one and of two alone when
+ * there are more than [`CostsOptions::SETS`] costs, then with each barred cost alone. While an X is open only the
+ * sets that cannot be paid with an X of 0, with the mana that takes.
  */
 totals?: Array<CostsTotal>, };

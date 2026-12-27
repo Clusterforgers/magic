@@ -117,10 +117,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us41) The number of a seat's mana counts sources whose mana ability is announced (Vexing Puzzlebox, `ManaShape` announced) where their least is known (`mana_tally.rs`)
-- [ ] (us42) Costs that cannot be paid together say so while an X is open and among more than four extra costs too (`CostsOptions.totals`)
-- [ ] (us43) The own low pod of a crowded boss table keeps the number of its mana in view while mana floats (`SeatPanel`, `fitRow`)
-- [ ] (us53) The log names a permanent that has left ("Bo activates a card", "Tangleweave Armor is attached to a card") and tells the rules to apply by hand of a spell once, not at its cast and again as it resolves (`eventText.ts`, `logFold.ts`)
-- [ ] (us54) The number of a seat's mana is a press area of 44 px under a finger, 20 px now (`SeatMana.tsx`)
+- [ ] (us54) A question names the card and the number it is about ("Put God-Eternal Bontu third from the top"), never "that card" or "that much damage"
+- [ ] (us55) On a phone the clause a question quotes stands whole: a second line in the dock instead of a cut
+- [ ] (us56) Marks fresh readers cannot name get a word or go: the hourglass with a number, the pins under the step bar, the count on "Stops", the double arrow beside a stack item, the eraser at the attack
+- [ ] (us57) A choice of any number says on its button what no pick means ("Sacrifice none") instead of "Confirm"
+- [ ] (us58) The number of a seat's mana is a press area of 44 px under a finger, 20 px now (`SeatMana.tsx`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

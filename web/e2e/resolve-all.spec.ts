@@ -64,11 +64,11 @@ for (const size of SIZES) {
   }
 }
 
-test('a stack of one draws "End turn" beside the primary button, not "Resolve all"', async ({ page }) => {
+test('a stack of one draws "Pass turn" beside the primary button, not "Resolve all"', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&prompt=priority-wait`)
   await expect(primary(page)).toBeVisible()
-  await expect(page.locator(`${CONTROLS} [data-slot="secondary-action"]`)).toHaveText(/End turn/)
+  await expect(page.locator(`${CONTROLS} [data-slot="secondary-action"]`)).toHaveText(/Pass turn/)
   await expect(resolveAll(page)).toHaveCount(0)
 })
 

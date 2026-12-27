@@ -36,7 +36,7 @@ const NEXT_STEP: Record<Step, StepWords | null> = {
   Draw: words('Precombat main', 'Main 1'),
   Main1: words('Combat'),
   BeginCombat: words('Declare attackers', 'Attackers'),
-  DeclareAttackers: words('Declare blockers', 'Blockers'),
+  DeclareAttackers: words('Declare blockers', 'Blocks'),
   DeclareBlockers: words('Combat damage', 'Damage'),
   FirstStrikeDamage: words('Combat damage', 'Damage'),
   CombatDamage: words('End of combat', 'End combat'),
@@ -54,9 +54,12 @@ export function lastWindow({ step, yourTurn, top }: PassSituation): boolean {
   return top === null && yourTurn && NEXT_STEP[step] === null
 }
 
+/** The steps of another player's turn whose primary button names the step after it: whether blocks are still to come. */
+const COMBAT_STOPS: ReadonlySet<Step> = new Set(['DeclareAttackers', 'DeclareBlockers'])
+
 /**
  * The label of the primary button, which passes priority once: "Resolve Lightning Bolt" over a spell, on the viewer's
- * turn "Next: Combat", and "Continue" on anybody else's turn; null in the last window of the viewer's turn
+ * turn "Next: Combat", on anybody else's "Next: Declare blockers" at their attack and "Continue" elsewhere; null in the last window of the viewer's turn
  * (`lastWindow`), where no primary button is drawn. Never "pass priority" and never "End turn".
  * A dock without room for whole words (`short`, `compact`) leaves the spell's name to the stack strip, where it is
  * the top chip ("Resolve"), and names the next step in one or two short words ("Next: Attackers").
@@ -64,8 +67,9 @@ export function lastWindow({ step, yourTurn, top }: PassSituation): boolean {
 export function primaryLabel({ step, yourTurn, top }: PassSituation, form: DockForm = 'full'): string | null {
   const whole = form === 'full'
   if (top !== null) return whole ? `Resolve ${top}` : 'Resolve'
-  if (!yourTurn) return 'Continue'
   const next = NEXT_STEP[step]
+  // Of another player's turn only the attack is walked through step by step: what comes next is the blocks.
+  if (!yourTurn && !COMBAT_STOPS.has(step)) return 'Continue'
   if (next === null) return null
   return `Next: ${whole ? next.full : next.short}`
 }
@@ -128,6 +132,14 @@ export const YIELD_WORDS: Record<YieldUntil, YieldWords> = {
     passing: 'Passing until your turn; you are asked only real choices',
     description: 'Pass until my turn — only asks when you have a real choice',
   },
+}
+
+/**
+ * The words of the end-of-turn yield: "End turn" on the viewer's own turn, "Pass turn" on another's, which is not
+ * theirs to end; short enough to stand in one row with "Next: Damage" in the dock of a desktop table.
+ */
+export function endTurnWords(yourTurn: boolean): YieldWords {
+  return yourTurn ? YIELD_WORDS.EndOfTurn : { ...YIELD_WORDS.EndOfTurn, action: 'Pass turn' }
 }
 
 /** What the controls read off the play state: the step, whose turn it is and the stack; wrap in `useShallow`. */

@@ -25,6 +25,9 @@
 //!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
 //!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
 //!
+//!    A seat that nobody attacks, nor its team, is passed for the same way at the attackers of another seat's turn
+//!    ([`attack_elsewhere`]): it is asked once about that combat, at the blockers.
+//!
 //!    A Spirit (a fallen hero of Delves, `docs/delves.md`) has default windows of its own, the ones where its haunt
 //!    actions matter, each with an empty stack: its team's upkeep and main phases, and the opponents' beginning of
 //!    combat and declare attackers step when they attack its team; and any moment an object of an opponent is on the
@@ -233,10 +236,25 @@ pub(crate) fn verdict(
         && draws_before_its_turn(state, seat)
         && draw_answers::can_draw(state, seat, options);
     let useful = options.can_act
+        && !attack_elsewhere(state, seat, window)
         && !(window.others_do() && draw_answers::only_waiting_draws(state, seat, options));
     let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
     let smart = stops.auto_choices(seat).smart_stops && !yielding;
     smart::widen(judged, window, smart, state, seat, options)
+}
+
+/// Whether `window` is the attack of another seat's turn, with nothing on the stack, and nobody attacks `seat`, its
+/// team or what they control. The blockers step follows, where such a seat sees who blocks and can still do whatever it
+/// could here, so it is asked once and there; here it waits as a seat that cannot act.
+fn attack_elsewhere(state: &GameState, seat: PlayerId, window: Window) -> bool {
+    window.step == Step::DeclareAttackers
+        && window.others_do()
+        && !window.others_object
+        && !state.combat().attackers().iter().any(|attacker| {
+            attacker
+                .defender(state)
+                .is_some_and(|defender| state.are_teammates(seat, defender))
+        })
 }
 
 /// Whether `seat` holds no card and the turn after this one is its own, or its team's where teams share turns.

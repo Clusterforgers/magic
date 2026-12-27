@@ -13,6 +13,8 @@
 //!   attacked, and with an opponent's object on the stack.
 //! - A seat that could answer another seat's object, or the attack of another seat's turn, only by drawing cards with its own permanents, all of them still
 //!   able to after it or after the damage, is passed for there as if it could not act.
+//! - A seat that nobody attacks, nor its team, is passed for as if it could not act at the attackers of another seat's
+//!   turn with nothing on the stack; it is asked at the blockers.
 //! - A seat with no card in hand that can draw one with a permanent is asked at the end step before its own turn.
 //! - Anywhere else it is passed for.
 //!
@@ -177,7 +179,10 @@ pub fn asks(state: &GameState, decision: &Decision) -> bool {
             let seat = decision.player;
             let answering = others_object(state, seat) || others_attack(state, seat);
             let idle = answering && draw_answers::only_waiting_draws(state, seat, options);
-            (options.can_act && !idle && is_default(state, seat))
+            let later = others_attack(state, seat)
+                && state.turn().step() == Step::DeclareAttackers
+                && !attacked(state, seat);
+            (options.can_act && !idle && !later && is_default(state, seat))
                 || (last_moment(state, seat) && draw_answers::can_draw(state, seat, options))
         }
         _ => true,
@@ -192,6 +197,15 @@ fn others_attack(state: &GameState, seat: PlayerId) -> bool {
             state.turn().step(),
             Step::DeclareAttackers | Step::DeclareBlockers
         )
+}
+
+/// Whether a creature attacks `seat`, its team or what they control.
+fn attacked(state: &GameState, seat: PlayerId) -> bool {
+    let mut aims = state.combat().attackers().iter();
+    aims.any(|attacker| {
+        let defender = attacker.defender(state);
+        defender.is_some_and(|defender| state.are_teammates(seat, defender))
+    })
 }
 
 /// Whether the stack holds an object of a seat other than `seat`.
@@ -227,18 +241,13 @@ pub fn is_default(state: &GameState, seat: PlayerId) -> bool {
     let main = matches!(turn.step(), Step::Main1 | Step::Main2);
     if state.player(seat).is_some_and(Player::is_spirit) {
         let foes_turn = state.is_opponent(seat, turn.active());
-        let attacked = || {
-            let mut aims = state.combat().attackers().iter();
-            aims.any(|attacker| {
-                let defender = attacker.defender(state);
-                defender.is_some_and(|defender| state.are_teammates(seat, defender))
-            })
-        };
         return controllers().any(|other| state.is_opponent(seat, other))
             || state.stack().is_empty()
                 && ((own && (main || turn.step() == Step::Upkeep))
                     || (foes_turn && turn.step() == Step::BeginCombat)
-                    || (foes_turn && turn.step() == Step::DeclareAttackers && attacked()));
+                    || (foes_turn
+                        && turn.step() == Step::DeclareAttackers
+                        && attacked(state, seat)));
     }
     controllers().any(|other| other != seat)
         || matches!(turn.step(), Step::DeclareAttackers | Step::DeclareBlockers)

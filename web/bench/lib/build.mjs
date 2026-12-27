@@ -35,8 +35,11 @@ const digest = (...parts) => {
   return hash.digest('hex').slice(0, 16)
 }
 
-/** What a version is made of: its commit, an optional patch over it, and the keys its builds are kept under. */
-export async function describe(ref, patch) {
+/**
+ * What a version is made of: its commit, an optional patch over it, and the keys its builds are kept under. `fast`: a
+ * server with the engine optimised, for tables where bots think.
+ */
+export async function describe(ref, patch, { fast = false } = {}) {
   const commit = await git('rev-parse', '--verify', `${ref}^{commit}`)
   const change = patch === undefined ? '' : readFileSync(patch, 'utf8')
   const tree = (await git('ls-tree', commit))
@@ -50,9 +53,10 @@ export async function describe(ref, patch) {
     ref,
     commit,
     patch,
+    fast,
     date: await git('show', '-s', '--format=%cI', commit),
     // A patch touches the web alone, so it never builds a server again.
-    serverKey: `server-${digest(rust.join('\n'), readFileSync(path.join(ROOT, EXAMPLE)))}`,
+    serverKey: `server-${fast ? 'fast-' : ''}${digest(rust.join('\n'), readFileSync(path.join(ROOT, EXAMPLE)))}`,
     webKey: `web-${digest(web.join('\n'), change)}`,
   }
 }
@@ -101,9 +105,8 @@ export async function build(version, say = () => undefined) {
     copyFileSync(path.join(ROOT, EXAMPLE), path.join(source, EXAMPLE))
     const env = { ...process.env, SQLX_OFFLINE: 'true', CARGO_TARGET_DIR: path.join(CACHE, 'target') }
     // Unoptimised: a table asks little of the engine, and the optimised crates take most of a cold build.
-    const plain = ['core', 'engine', 'cards', 'protocol', 'testkit']
-      .map((name) => `--config profile.dev.package.mtg-${name}.opt-level=0`)
-      .join(' ')
+    const slow = version.fast ? [] : ['core', 'engine', 'cards', 'protocol', 'testkit']
+    const plain = slow.map((name) => `--config profile.dev.package.mtg-${name}.opt-level=0`).join(' ')
     await run('bash', limited(`cargo build --quiet ${plain} -p mtg-server --example bench_table`), {
       cwd: source,
       env,
@@ -140,8 +143,11 @@ async function answers(url, child, log) {
   throw new Error(`${url} never answered: ${log.join('').slice(-2000)}`)
 }
 
-/** Serves a built version: its game server, its app and its development pages. `stop()` ends all three. */
-export async function serve(built) {
+/**
+ * Serves a built version: its game server, its app and its development pages. `stop()` ends all three. `settings` are
+ * the server's own (`docs/server.md`, Configuration) in place of the bench's.
+ */
+export async function serve(built, settings = {}) {
   const children = []
   const start = async (command, args, options, url) => {
     const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], ...options })
@@ -172,6 +178,7 @@ export async function serve(built) {
     MTG_THINK_SECS: '0',
     // An unoptimised engine needs a deeper stack than a thread has by default to read some cards.
     RUST_MIN_STACK: String(64 * 1024 * 1024),
+    ...settings,
   }
   const stop = () => {
     for (const child of children) child.kill('SIGTERM')

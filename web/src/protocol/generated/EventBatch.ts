@@ -35,7 +35,8 @@ objects: Array<ObjectView>,
 gone: Array<ObjectId>, 
 /**
  * The cards the batch showed the viewer (a reveal, a look) that are hidden from them after it, as they saw them
- * when shown, so the log can name them; left out while there are none. The client keeps them out of its view.
+ * when shown, and the permanents that came and left within the batch, so the log can name them; left out while there
+ * are none. The client keeps them out of its view.
  */
 shown?: Array<ObjectView>, 
 /**

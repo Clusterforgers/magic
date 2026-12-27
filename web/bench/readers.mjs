@@ -1,6 +1,7 @@
 /**
  * Fresh readers: `prepare` makes the packets (pictures and goals, nothing else) from a run, `score` holds the answers
- * against the run and writes them into its report (docs/ui-measure.md, Readers).
+ * against the run and writes them into its report (docs/ui-measure.md, Readers). `evening` makes packets of moments of
+ * whole games (docs/ui-measure.md, An evening); the answers stand beside `key.json`, what was true at each moment.
  */
 import {
   copyFileSync,
@@ -15,6 +16,32 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { packets, scoreAll } from './lib/readers.mjs'
 import { write } from './lib/report.mjs'
+import { GAMES } from './evening/decks.mjs'
+import * as evening from './evening/moments.mjs'
+
+/** Packets of moments from the evening in `from`, for `--readers` readers. */
+function prepareEvening(from) {
+  const place = path.join(from, `readers-${options.seed}`)
+  mkdirSync(path.join(place, 'answers'), { recursive: true })
+  const seed = Number(options.seed)
+  const games = GAMES.filter((game) => existsSync(path.join(from, game.id, 'record.jsonl')))
+  const moments = evening.momentsOf(from, games, Number(options.moments), seed)
+  const names = moments.map((_, index) => `${String(index + 1).padStart(2, '0')}.jpg`)
+  moments.forEach((one, index) => copyFileSync(one.file, path.join(place, names[index])))
+  const hands = evening.deal(moments.length, Number(options.readers), seed)
+  hands.forEach((hand, index) => {
+    const lines = hand.map((moment) => `- ${path.join(place, names[moment])}`)
+    const answer = path.join(place, 'answers', `reader-${index + 1}.json`)
+    const last = `\nWrite your answers with the Write tool to ${answer} as a JSON object from the picture's file name to {"turn": "…", "happened": "…", "asked": "…", "press": "…", "x": …, "y": …, "unsure": "…"}, one entry for each picture, then reply "done".\n`
+    writeFileSync(
+      path.join(place, `reader-${index + 1}.txt`),
+      `${evening.BRIEF}\n${lines.join('\n')}\n${last}`,
+    )
+  })
+  const key = Object.fromEntries(moments.map((one, index) => [names[index], one]))
+  writeFileSync(path.join(place, 'key.json'), JSON.stringify(key, null, 1))
+  console.log(`${hands.length} readers, ${moments.length} moments in ${place}`)
+}
 
 const { positionals, values: options } = parseArgs({
   allowPositionals: true,
@@ -23,10 +50,16 @@ const { positionals, values: options } = parseArgs({
     readers: { type: 'string', default: '8' },
     packet: { type: 'string', default: '10' },
     seed: { type: 'string', default: '1' },
+    moments: { type: 'string', default: '33' },
   },
 })
-if (options.run === undefined) throw new Error('usage: node web/bench/readers.mjs prepare|score --run <dir>')
+if (options.run === undefined)
+  throw new Error('usage: node web/bench/readers.mjs prepare|score|evening --run <dir>')
 const dir = path.resolve(options.run)
+if (positionals[0] === 'evening') {
+  prepareEvening(dir)
+  process.exit()
+}
 const run = JSON.parse(readFileSync(path.join(dir, 'run.json'), 'utf8'))
 const readers = path.join(dir, 'readers')
 

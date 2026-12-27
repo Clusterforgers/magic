@@ -1,4 +1,4 @@
-// Goal: against a bot, a seat that passed its precombat main phase gets "Back to Precombat main" at its next prompt, at desktop size and on a phone, and pressing it returns it to that main phase with the control gone and the log saying so; at a table of two people the other is asked first (Allow and Decline), the asker waits on them, an allowed request goes back and a declined one says so and changes nothing.
+// Goal: against a bot, a seat that passed its precombat main phase gets "Back to main phase" at its next prompt, at desktop size and on a phone, and pressing it returns it to that main phase with the control gone and the log saying so; at a table of two people the other is asked first (Allow and Decline), the asker waits on them, an allowed request goes back and a declined one says so and changes nothing.
 import { expect, test } from './test'
 import type { Browser, Page } from '@playwright/test'
 import { logOf } from './manual'
@@ -6,7 +6,7 @@ import { WEB_URL } from './ports'
 
 const yourTurn = (page: Page) => page.locator('[data-slot="banner"][data-your-turn]')
 const primary = (page: Page) => page.locator('[data-slot="primary-action"]')
-const back = (page: Page) => page.getByRole('button', { name: 'Back to Precombat main' })
+const back = (page: Page) => page.getByRole('button', { name: 'Back to main phase' })
 
 for (const viewport of [
   { width: 1400, height: 900 },

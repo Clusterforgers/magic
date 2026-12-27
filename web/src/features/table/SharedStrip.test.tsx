@@ -50,6 +50,38 @@ describe('what it says', () => {
     expect(document.querySelector('[data-decision="Priority"]')).not.toBeNull()
   })
 
+  it.each([
+    ['a pass', 'Priority', true],
+    ['an answer as a spell resolves', 'YesNo', false],
+    ['an attack', 'DeclareAttackers', false],
+  ] as const)('says who has priority only while the game waits for %s', (_what, kind, said) => {
+    renderTable({
+      seats: 4,
+      state: (state) => ({
+        ...state,
+        pending: null,
+        deciding: [{ seat: 1, kind }],
+        view: { ...must(state.view), priority: { holder: 2, passed: [0] } },
+      }),
+    })
+    expect(strip().querySelector('[data-slot="priority"]') !== null).toBe(said)
+    expect(strip()).not.toHaveTextContent('Nobody has priority')
+  })
+
+  it('names on a phone who the game waits for and keeps what they decide for the title and a reader', () => {
+    renderTable({
+      seats: 4,
+      options: { viewport: { width: 390, height: 844 } },
+      state: (state) => ({ ...state, pending: null, deciding: [{ seat: 1, kind: 'DeclareAttackers' }] }),
+    })
+    const line = must(strip().querySelector<HTMLElement>('[data-slot="waiting-line"]'))
+    expect(line).toHaveTextContent(/^Waiting for \w+ to declare attackers$/)
+    expect(line).toHaveAttribute('title', line.textContent)
+    const quiet = must(line.querySelector('span'))
+    expect(quiet).toHaveClass('max-sm:sr-only')
+    expect(quiet).toHaveTextContent('to declare attackers')
+  })
+
   it('holds the line that says who the game waits for, as a polite live region, once the seat has answered', () => {
     renderTable({
       seats: 4,
@@ -64,21 +96,21 @@ describe('what it says', () => {
     expect(line).toHaveTextContent(/^Waiting for /)
   })
 
-  it.each([
-    [[], /^Alice has priority$/],
-    [[1], /^Alice has priority · 1 passed$/],
-  ])('names this seat once while the server passes for it (%j passed)', (passed, words) => {
-    renderTable({
-      seats: 4,
-      state: (state) => ({
-        ...state,
-        pending: null,
-        view: { ...must(state.view), priority: { holder: 0, passed } },
-      }),
-    })
-    expect(strip().querySelector('[data-slot="waiting-line"]')).toHaveTextContent(words)
-    expect(strip().querySelector('[data-slot="priority"]')).toBeNull()
-  })
+  it.each([[[]], [[1]]])(
+    'says that this seat is passed for, not that it has priority (%j passed)',
+    (passed) => {
+      renderTable({
+        seats: 4,
+        state: (state) => ({
+          ...state,
+          pending: null,
+          view: { ...must(state.view), priority: { holder: 0, passed } },
+        }),
+      })
+      expect(strip().querySelector('[data-slot="waiting-line"]')).toHaveTextContent(/^Passing for you$/)
+      expect(strip()).not.toHaveTextContent('has priority')
+    },
+  )
 
   it('has the stack chips', () => {
     renderTable({ seats: 4 })

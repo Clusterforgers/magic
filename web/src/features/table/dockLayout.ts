@@ -3,8 +3,8 @@ import { createContext, useContext } from 'react'
 /**
  * How much the controls dock writes. `full` has the room for the key hints and the whole words of the primary button
  * ("Resolve Lightning Bolt"); `short` leaves the hints out and writes "Resolve" and "Next: Attackers", so the hand dock
- * beside it keeps its cards in one row; `compact`, the dock of a phone, has room for no more than the stops and the
- * primary button, and "End turn" waits in the menu.
+ * beside it keeps its cards in one row; `compact`, the dock of a phone, has short words and "End turn" beside
+ * the primary button on the seat's own turn; what else passes waits in the menu.
  */
 export type DockForm = 'full' | 'short' | 'compact'
 

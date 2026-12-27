@@ -182,6 +182,8 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
   let trigger: { at: number; text: string; count: number } | null = null
   // How often each source triggered since, whose abilities have still to go on the stack.
   const due = new Map<ObjectId, number>()
+  // The cards whose rules to apply by hand have been told.
+  const rulesTold = new Set<ObjectId>()
   // The sources of the abilities activated since the last priority, which their own lines have told with their targets.
   const activated = new Set<ObjectId>()
   /** Whether `view` only repeats the lines before it: a trigger that goes on the stack at nothing, an activated ability
@@ -308,7 +310,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
         ),
         manual: true,
       })
-      const entered = byHandLine(event, names)
+      const entered = byHandLine(event, names, rulesTold)
       if (entered !== null) {
         lines.push({ ...lineOf(seq + 0.5, entered), manual: true })
       }
@@ -397,7 +399,7 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       stepStart = lines.length
       opened = lines.length
     }
-    const byHand = byHandLine(event, names)
+    const byHand = byHandLine(event, names, rulesTold)
     // Half a step after its event: a line of its own that keeps the keys of the lines unique.
     if (byHand !== null) {
       lines.push({ ...lineOf(seq + 0.5, byHand), manual: true })

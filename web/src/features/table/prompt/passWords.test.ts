@@ -9,6 +9,7 @@ import { fixtureState } from '../dev/devGame'
 import { STEP_LABEL } from '../turnText'
 import {
   endTurnShown,
+  endTurnWords,
   enterYields,
   KEY_LEGEND,
   lastWindow,
@@ -63,9 +64,13 @@ describe('the primary button', () => {
     expect(primaryLabel(situation(step, true))).toBe(OWN_TURN[step])
   })
 
-  it.each(STEPS)('on anybody else’s turn in %s with an empty stack it says Continue', (step) => {
-    expect(primaryLabel(situation(step, false))).toBe('Continue')
-  })
+  it.each(STEPS)(
+    'on anybody else’s turn in %s it says Continue, and at the attack what comes next',
+    (step) => {
+      const words = step === 'DeclareAttackers' || step === 'DeclareBlockers' ? OWN_TURN[step] : 'Continue'
+      expect(primaryLabel(situation(step, false))).toBe(words)
+    },
+  )
 
   it.each(STEPS.flatMap((step) => [true, false].map((yourTurn): [Step, boolean] => [step, yourTurn])))(
     'over a spell on the stack in %s (your turn: %s) it resolves the top one by name',
@@ -145,6 +150,12 @@ describe('the primary button', () => {
 })
 
 describe('the End turn button', () => {
+  it('names the turn it passes: the viewer’s own is ended, another player’s is not theirs to end', () => {
+    expect(endTurnWords(true).action).toBe('End turn')
+    expect(endTurnWords(false).action).toBe('Pass turn')
+    expect(endTurnWords(false).description).toBe(endTurnWords(true).description)
+  })
+
   it.each(CASES)('is drawn whenever Full Control is off: %s, your turn %s, top %s', (step, yourTurn, top) => {
     expect(endTurnShown(situation(step, yourTurn, top), false)).toBe(true)
   })

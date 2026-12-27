@@ -1,6 +1,6 @@
-// Goal: a finished game opens the final table and its log for a look back and closes them again: "Look at the table and log" swaps the result for the table under a strip that says the result and that the table is read only, "Show result" brings the result back with its focus and its ways on, "Back to Play" stays one click in both, and a game with no board to show offers no look back.
+// Goal: a finished game opens the final table and its log for a look back and closes them again: "Look at the table and log" swaps the result for the table over a strip that takes no room from any seat and says the result and that the table is read only, "Show result" brings the result back with its focus and its ways on, "Back to Play" stays one click in both, and a game with no board to show offers no look back.
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { GameResult } from '@/protocol/generated'
 import { clone } from '@/test-utils/batches'
 import { jsonResponse } from '@/test-utils/fakeFetch'
@@ -48,6 +48,19 @@ describe('looking back at a finished game', () => {
     // The session is closed: the table has nothing to answer and the panel says the game is over.
     expect(screen.queryByRole('group', { name: /^Priority|^Mulligan/ })).toBeNull()
     expect(document.title).toBe('Game over · Magic')
+  })
+
+  it('gives the strip a place of its own under the table, which covers no seat', async () => {
+    const h = await ended({ Winner: 1 })
+    const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, 0, 900, this.dataset.slot === 'look-back' ? 44.2 : 0)
+    })
+    await h.user.click(lookBack())
+    expect((strip() as HTMLElement).closest('[data-slot="look-back"]')).toHaveClass('bottom-0')
+    expect(screen.getByRole('region', { name: 'Game table' })).toHaveStyle({ height: 'calc(100dvh - 45px)' })
+    measured.mockRestore()
   })
 
   it('brings the result back with its focus and its ways on', async () => {

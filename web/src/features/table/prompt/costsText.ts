@@ -228,13 +228,28 @@ export function refusal(
     : `Only one gift can be promised: take back "${held.label}" to choose "${cost.label}".`
 }
 
+/** The smallest set of `chosen` the server says cannot be paid, though each alone can. */
+const shortSet = (options: CostsOptions, chosen: readonly number[]): CostsTotal | undefined =>
+  options.totals
+    ?.filter((total) => total.unpaid === true && total.costs.every((cost) => chosen.includes(cost)))
+    .toSorted((one, other) => one.costs.length - other.costs.length)[0]
+
 /**
  * Why the costs `chosen` cannot all be paid now, though each alone can, or undefined when they can: the whole cost and
- * the way out of it.
+ * the way out of it. Of a set the server does not tell (one of many costs), two that cannot be paid together are named.
  */
 export function tooMuch(options: CostsOptions, chosen: readonly number[]): string | undefined {
   const total = totalOf(options, chosen)
-  if (total?.unpaid !== true) return undefined
+  if (total === undefined) {
+    const short = shortSet(options, chosen)
+    if (short === undefined) return undefined
+    const names = short.costs.flatMap((index) => {
+      const cost = options.optional.find((one) => one.index === index)
+      return cost === undefined ? [] : [cost.label]
+    })
+    return `You cannot pay for ${names.join(' and ')} together: ${costText(short.mana)} in all. Take one back.`
+  }
+  if (total.unpaid !== true) return undefined
   const all = chosen.length === 2 ? 'both' : `all ${chosen.length}`
   return `You cannot pay for ${all}: ${costText(total.mana)} in all. Take one back.`
 }
