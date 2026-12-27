@@ -262,6 +262,8 @@ pub enum Rule {
     /// Without a look at the next turn, a play that takes the mana of an answer in hand has to beat half the answer's
     /// worth, not all of it.
     Tempo = 94,
+    /// A turn that is added or skipped and a loss that is set count before they come ([`super::due`]).
+    Due = 98,
 }
 }
 

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
+use super::due;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
@@ -377,6 +378,7 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     if seen.library_size(player) == 0 {
         terms.fixed -= 30.0;
     }
+    terms.fixed += due::worth(seen.state(), player);
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
         terms.board += permanent_value(body) + engine_value(seen, body, bodies);
