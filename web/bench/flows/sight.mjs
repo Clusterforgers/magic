@@ -31,7 +31,7 @@ const pod = (you, theirs, rest = {}) => ({
 })
 
 /** The commit from which another's attack on somebody else asks a seat once, at the blocks. */
-const ASKED_ONCE = 'b42245cb1'
+const ASKED_ONCE = '5a953fb7c'
 
 export const SIGHT = [
   {

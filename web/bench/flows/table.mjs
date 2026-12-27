@@ -49,7 +49,7 @@ const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
 /** The commit from which a phone's dock holds "End turn" itself on the seat's own turn. */
-const END_TURN_OUT = '8557dc9ee'
+const END_TURN_OUT = '5a953fb7c'
 /** The commit from which a spectator chooses whose side they watch from. */
 const SIDES = '74907b6fc'
 /** The commit from which a press in the top bar shows the table an emoji. */
