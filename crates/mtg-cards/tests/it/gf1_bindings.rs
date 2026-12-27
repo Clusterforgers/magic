@@ -1,4 +1,4 @@
-//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card or a token its characteristics outside its own definition, returns a card nobody else is named for under its owner's control instead of yours, counts tokens as cards, lets a card be cast by a permission that does not work where it is cast from, or plays a Saga's chapter under another number or not at all.
+//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card or a token its characteristics outside its own definition, returns a card nobody else is named for under its owner's control instead of yours, counts tokens as cards, counts "each other" beside the source where it is the changed one, lets a card be cast by a permission that does not work where it is cast from, or plays a Saga's chapter under another number or not at all.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeSet;
@@ -46,6 +46,37 @@ fn a_trigger_names_what_its_event_binds(#[case] when: Value, #[case] bound: [boo
         );
     }
 }
+
+/// "For each other" of a change to many permanents counts beside the one that changes, not beside the source.
+#[rstest]
+#[case::the_source_alone("This", json!("Other"), true)]
+#[case::beside_the_source(EACH, json!("Other"), false)]
+#[case::beside_the_changed_one(EACH, json!({"Not": {"Is": "Affected"}}), true)]
+#[case::all_of_them(EACH, json!({"Type": "Creature"}), true)]
+fn rul6_each_other_counts_beside_the_changed_one(
+    #[case] affected: &str,
+    #[case] besides: Value,
+    #[case] bound: bool,
+) {
+    let affected = match affected {
+        EACH => json!({"Each": [{"Type": "Creature"}]}),
+        one => json!(one),
+    };
+    let more = json!({"Count": [{"Type": "Creature"}, besides]});
+    for (power, toughness) in [(&more, &json!(0)), (&json!(0), &more), (&more, &more)] {
+        let rule = json!({"Static": {"affected": affected, "mods": [{"ModifyPT": {"power": power, "toughness": toughness}}]}});
+        let ability: Ability = serde_json::from_value(rule.clone()).unwrap();
+        assert_eq!(
+            misbound(&ability).is_empty(),
+            bound,
+            "{rule}: {:?}",
+            misbound(&ability)
+        );
+    }
+}
+
+/// The affected permanents are each creature.
+const EACH: &str = "Each";
 
 #[test]
 fn every_rules_file_and_draft_names_what_its_events_bind() {

@@ -7390,6 +7390,12 @@ impl Walker<'_> {
         self.r6701_spell_grant = names_spells(affected) || r111_names_cards_elsewhere(affected);
         self.at("mods", |w| w.mods(mods));
         self.r6701_spell_grant = false;
+        if matches!(affected, Ref::Each(_)) && mods.iter().any(rul6_counts_beside_the_source) {
+            self.misbound.insert(
+                "Static: `Other` is other than the source; \"for each other\" counts beside `Affected`"
+                    .to_owned(),
+            );
+        }
         if names_spells(affected) {
             self.spell_keywords(mods);
         }
@@ -9426,6 +9432,14 @@ fn casts_another_spell(when: &TriggerPattern) -> bool {
         TriggerPattern::Nth { event, .. } => casts_another_spell(event),
         _ => false,
     }
+}
+
+/// Whether a change of size counts what is other than the source: "each legendary creature gets +1/+1 for each other
+/// legendary creature" counts beside the creature that gets it.
+fn rul6_counts_beside_the_source(change: &Modification) -> bool {
+    let beside =
+        |amount: &Amount| matches!(amount, Amount::Count(of) if of.0.contains(&Pred::Other));
+    matches!(change, Modification::ModifyPT { power, toughness } if beside(power) || beside(toughness))
 }
 
 /// Whether a static ability affects spells being cast: its selector holds the spell predicate.

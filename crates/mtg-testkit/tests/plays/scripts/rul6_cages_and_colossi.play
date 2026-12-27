@@ -1,0 +1,468 @@
+=== Aetheric Amplifier 1: a doubling is a putting, which another card doubles again
+players 2
+bf 0 Aetheric Amplifier; Wastes*4; Grizzly Bears !p2; Doubling Season
+do
+act Aetheric Amplifier#1
+mode 0
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 6
+
+=== Archon of Emeria 1: the spell that brought it counts
+players 2
+bf 0 Plains*3
+hand 0 Archon of Emeria; Memnite
+do
+cast Archon of Emeria
+settle
+cannot cast Memnite
+
+=== Archon of Emeria 2: a countered spell was cast
+players 2
+bf 0 Archon of Emeria
+bf 1 Island*2
+hand 0 Memnite; Ornithopter
+hand 1 Counterspell
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+zone gy 0 Memnite
+cannot cast Ornithopter
+
+=== Archon of Emeria 3: two life paid, tapped all the same
+players 2
+bf 1 Archon of Emeria
+hand 0 Watery Grave
+do
+land Watery Grave
+y
+tapped Watery Grave
+life 0 18
+
+=== General Kreat, the Boltbringer 3: those that enter with it
+players 2
+bf 0 Swamp*5
+gy 0 General Kreat, the Boltbringer; Grizzly Bears; Hill Giant
+hand 0 Living Death
+do
+cast Living Death
+settle
+life 1 18
+
+=== General Kreat, the Boltbringer 1, 2: the token aims elsewhere and no attack is declared for it
+players 3
+bf 0 General Kreat, the Boltbringer; Raging Goblin
+do
+until Att
+attack Raging Goblin>1
+settle
+opt 1
+settle
+life 1 19
+life 2 19
+until Dmg
+life 1 18
+life 2 18
+
+=== Garruk, Primal Hunter 2: a greatest power of 0 draws nothing
+players 2
+bf 0 Garruk, Primal Hunter !l3; Ornithopter
+do
+act Garruk, Primal Hunter#1
+settle
+size hand 0 0
+zone gy 0 Garruk, Primal Hunter
+
+=== Dracogenesis 2: free, but the kicker is paid
+players 2
+bf 0 Dracogenesis; Mountain*3
+hand 0 Verix Bladewing
+do
+cast Verix Bladewing
+costs 0
+settle
+taps 0 3
+count 0 Verix Bladewing 1
+count 0 Karox Bladewing 1
+
+=== Glimpse the Impossible 2: only what is left goes to the graveyard
+players 2
+bf 0 Mountain*3
+lib 0 Memnite; Hill Giant; Shock; Forest*4
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+cast exile:Memnite
+settle
+until End
+settle
+count 0 Eldrazi Spawn 2
+count 0 Memnite 1
+size exile 0
+
+=== Glimpse the Impossible 2: with Rest in Peace nothing is put into a graveyard, no token
+players 2
+bf 0 Mountain*3; Rest in Peace
+lib 0 Memnite; Hill Giant; Shock; Forest*4
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+until End
+settle
+count 0 Eldrazi Spawn 0
+
+=== Fallen Shinobi 9: put in after the first strike it deals its damage all the same
+players 2
+bf 0 White Knight; Swamp*2; Island*2
+lib 1 Shock; Forest*5
+hand 0 Fallen Shinobi
+do
+until Att
+attack White Knight>1
+until First
+life 1 18
+act hand:Fallen Shinobi
+settle
+until Dmg
+life 1 13
+settle
+cast exile:Shock > p1
+settle
+life 1 11
+
+=== Crackling Doom 1, 4: no target, so protection from black does not help; tied, its player chooses
+players 2
+bf 0 Mountain; Plains; Swamp
+bf 1 White Knight; Memnite; Grizzly Bears
+hand 0 Crackling Doom
+do
+cast Crackling Doom
+settle
+ask choose-cards 1
+cards White Knight
+settle
+zone gy 1 White Knight
+life 1 18
+
+=== Ruby, Daring Tracker 1: the big creature gone, the bonus stays
+players 2
+bf 0 Ruby, Daring Tracker; Air Elemental
+bf 1 Island
+hand 1 Unsummon
+do
+until Att
+attack Ruby, Daring Tracker>1
+pass
+cast Unsummon > Air Elemental
+settle
+pt Ruby, Daring Tracker 3/4
+
+=== Brudiclad, Telchor Engineer 2, 5: tokens of another kind become the chosen one
+players 2
+bf 0 Brudiclad, Telchor Engineer; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+until Begin
+settle
+y
+cards Phyrexian Myr
+settle
+count 0 Phyrexian Myr 3
+count 0 Soldier 0
+until Att
+attack Phyrexian Myr>1; Phyrexian Myr>1; Phyrexian Myr>1
+until Dmg
+life 1 14
+
+=== Brudiclad, Telchor Engineer 3, 4: the counter is not copied, and Brudiclad gone the change stays
+players 2
+bf 0 Brudiclad, Telchor Engineer; Plains*2; Swamp*3; Forest
+hand 0 Raise the Alarm; Murder; Battlegrowth
+do
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier~1
+settle
+until Begin
+settle
+y
+cards Soldier~1
+settle
+count 0 Soldier 3
+pt Soldier~1 2/2
+pt Soldier~2 1/1
+pt Soldier~3 1/1
+cast Murder > Brudiclad, Telchor Engineer
+settle
+count 0 Soldier 3
+
+=== Insight Engine 1: gone, it draws for what it had
+players 2
+bf 0 Insight Engine !c2; Wastes*2
+bf 1 Plains*2
+lib 0 Forest*6
+hand 1 Disenchant
+do
+act Insight Engine
+pass
+cast Disenchant > Insight Engine
+settle
+size hand 0 2
+
+=== The Queen of Dale 2: the first noncreature spell came before it
+players 2
+at 2 1 Main1
+bf 0 Plains*2; Leyline of Anticipation
+bf 1 Mountain*2
+hand 0 The Queen of Dale
+hand 1 Shock*2
+do
+cast Shock > p0
+settle
+pass
+cast The Queen of Dale
+settle
+cast Shock > p0
+stack 1
+
+=== Sepulchral Primordial 1: they enter together and see one another
+players 3
+bf 0 Swamp*7
+gy 1 Soul Warden
+gy 2 Grizzly Bears
+hand 0 Sepulchral Primordial
+do
+cast Sepulchral Primordial
+settle
+target gy:Soul Warden; gy:Grizzly Bears
+settle
+y
+settle
+count 0 Soul Warden 1
+life 0 21
+
+=== Weaver of Harmony 1: a channel ability from the hand is copied
+players 2
+bf 0 Weaver of Harmony; Forest*4
+lib 0 Forest*5
+hand 0 Greater Tanuki
+do
+act hand:Greater Tanuki
+act Weaver of Harmony
+target stack:ability of Greater Tanuki
+settle
+cards Forest
+settle
+cards Forest
+settle
+count 0 Forest 6
+
+=== Grafdigger's Cage 1: a land may be played from a graveyard
+players 2
+bf 0 Crucible of Worlds
+bf 1 Grafdigger's Cage
+gy 0 Forest
+do
+land gy:Forest
+count 0 Forest 1
+
+=== Grafdigger's Cage 2: cast from exile, not from the library
+players 2
+bf 0 Mountain*4; Grafdigger's Cage
+lib 0 Memnite; Shock; Forest*4
+hand 0 Light Up the Stage
+do
+cast Light Up the Stage
+settle
+cast exile:Memnite
+settle
+count 0 Memnite 1
+
+=== Grafdigger's Cage 3: judged by the card in the graveyard
+players 2
+bf 0 Plains*6
+bf 1 Grafdigger's Cage; Memnite
+gy 0 Sculpting Steel; Phyrexian Metamorph
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+zone gy 0 Open the Vaults; Phyrexian Metamorph
+
+=== Grafdigger's Cage 4: nothing is manifested
+players 2
+bf 0 Plains*2
+bf 1 Grafdigger's Cage
+lib 0 Memnite; Forest*3
+hand 0 Soul Summons
+do
+cast Soul Summons
+settle
+size lib 0 4
+
+=== Monstrous Vortex 8: a split card counts with both halves
+players 2
+bf 0 Monstrous Vortex; Forest*6
+lib 0 Boom // Bust; Memnite; Forest*3
+hand 0 Craw Wurm
+do
+cast Craw Wurm
+settle
+y
+settle
+count 0 Memnite 1
+size lib 0 4
+
+=== Galadhrim Ambush 1: all that attack, whomever they attack
+players 3
+at 2 1 Main1
+bf 0 Forest*4
+bf 1 Memnite*2; Grizzly Bears
+hand 0 Galadhrim Ambush
+do
+until Att
+attack Memnite>0; Memnite>2; Grizzly Bears>2
+pass
+pass
+cast Galadhrim Ambush
+settle
+count 0 Elf Warrior 3
+until EndC
+life 2 20
+life 0 20
+
+=== Masked Vandal 5: without its abilities it is of every type
+players 2
+bf 0 Masked Vandal; Humility
+do
+is Masked Vandal Goblin
+is Masked Vandal Shapeshifter
+isnt Masked Vandal Changeling
+pt Masked Vandal 1/1
+
+=== Verdant Sun's Avatar 1: a toughness below 0 changes no life total
+players 2
+bf 0 Verdant Sun's Avatar
+bf 1 Elesh Norn, Grand Cenobite
+hand 0 Memnite
+do
+cast Memnite
+settle
+zone gy 0 Memnite
+life 0 20
+
+=== Merciless Executioner 1: alone it is given up itself
+players 2
+bf 0 Swamp*3
+bf 1 Memnite
+hand 0 Merciless Executioner
+do
+cast Merciless Executioner
+settle
+zone gy 0 Merciless Executioner
+zone gy 1 Memnite
+
+=== Carnelian Orb of Dragonkind 2: spent on the kicker it counts
+players 2
+bf 0 Mountain*6; Carnelian Orb of Dragonkind
+hand 0 Verix Bladewing
+do
+cast Verix Bladewing
+costs 0
+settle
+is Verix Bladewing Haste
+isnt Karox Bladewing Haste
+
+=== Tandem Lookout 1: the paired creature dies as it deals its damage
+players 2
+bf 0 Island*3; Colossal Dreadmaw !d5
+bf 1 Memnite
+lib 0 Forest*4
+hand 0 Tandem Lookout
+do
+cast Tandem Lookout
+settle
+y
+settle
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Memnite>Colossal Dreadmaw
+until Dmg
+damage Memnite=1
+settle
+zone gy 0 Colossal Dreadmaw
+life 1 15
+size hand 0 1
+
+=== Deathreap Ritual 1, 2: it died before the Ritual came, and one card for two
+players 2
+bf 0 Swamp*3; Forest*2; Mountain*2
+bf 1 Memnite*2
+lib 0 Forest*4
+hand 0 Shock*2; Deathreap Ritual
+do
+cast Shock > Memnite~1
+settle
+cast Shock > Memnite
+settle
+cast Deathreap Ritual
+settle
+until End
+settle
+y
+settle
+size hand 0 1
+
+=== The Mindskinner 1: two of them, milled once
+players 3
+bf 0 The Mindskinner*2; Mirror Gallery; Grizzly Bears
+lib 1 Forest*8
+lib 2 Forest*8
+do
+until Att
+attack Grizzly Bears>1
+until Dmg
+replace 0
+size gy 1 2
+size gy 2 2
+life 1 20
+
+=== Forge of Heroes 2: a commander that is neither gets nothing
+players 2
+commander
+cmd 0 Arixmethes, Slumbering Isle
+bf 0 Island*2; Forest*2; Forge of Heroes
+do
+cast cmd:Arixmethes, Slumbering Isle
+settle
+act Forge of Heroes > Arixmethes, Slumbering Isle
+settle
+on Arixmethes, Slumbering Isle +1/+1 0
+on Arixmethes, Slumbering Isle loyalty 0
+on Arixmethes, Slumbering Isle slumber 5
+
+=== Primal Amulet 4: a fourth counter from elsewhere changes nothing before the next spell
+players 2
+bf 0 Primal Amulet // Primal Wellspring !c3; Contagion Clasp; Wastes*4; Mountain*2
+hand 0 Shock
+do
+act Contagion Clasp
+settle
+cards Primal Amulet
+settle
+on Primal Amulet charge 4
+cast Shock > p1
+settle
+y
+settle
+count 0 Primal Amulet 0

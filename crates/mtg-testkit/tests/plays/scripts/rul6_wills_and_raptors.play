@@ -1,0 +1,623 @@
+=== Shadrix Silverquill 2: the third mode with no creatures
+players 2
+bf 0 Shadrix Silverquill
+do
+until Begin
+mode 1
+target p0
+target p1
+settle
+count 0 Inkling 1
+
+=== Witch of the Moors 2: the target gone, no sacrifice
+players 2
+bf 0 Witch of the Moors; Plains
+bf 1 Memnite; Tormod's Crypt
+gy 0 Grizzly Bears
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+target gy:Grizzly Bears
+pass
+act Tormod's Crypt > p0
+settle
+count 1 Memnite 1
+
+=== Witch of the Moors 5: life gained before it came, more lost
+players 2
+bf 0 Swamp*5; Plains; Mountain
+bf 1 Memnite
+hand 0 Healing Salve; Witch of the Moors; Lightning Bolt
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Lightning Bolt > p0
+settle
+cast Witch of the Moors
+settle
+until End
+settle
+count 1 Memnite 0
+
+=== Witch of the Moors 4: gained too late
+players 2
+bf 0 Witch of the Moors; Plains
+bf 1 Memnite
+hand 0 Healing Salve
+do
+until End
+stack 0
+cast Healing Salve
+mode 0
+target p0
+settle
+stack 0
+count 1 Memnite 1
+
+=== Tinybones, Bauble Burglar 1: those of an earlier one
+players 2
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain*6
+hand 0 Terminate; Tinybones, Bauble Burglar
+hand 1 Hill Giant
+bf 0 Swamp*2
+do
+mana Swamp
+mana Swamp
+mana Swamp
+mana Swamp
+act Tinybones, Bauble Burglar
+settle
+size exile 1
+cast Terminate > Tinybones, Bauble Burglar
+settle
+cast Tinybones, Bauble Burglar
+settle
+cast exile:Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Pain for All 1: lethal damage, it triggers
+players 2
+bf 0 Grizzly Bears; Pain for All !a0.0; Mountain
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+life 1 18
+
+=== Pain for All 3: two blockers, one trigger
+players 2
+bf 0 Hill Giant; Pain for All !a0.0
+bf 1 Grizzly Bears; Memnite
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant; Memnite>Hill Giant
+until Dmg
+damage Grizzly Bears=2; Memnite=1
+stack 1
+settle
+life 1 17
+
+=== Pain for All 2: the creature gone, its last power
+players 2
+bf 0 Hill Giant; Mountain*3
+bf 1 Island
+hand 0 Pain for All
+hand 1 Unsummon
+do
+cast Pain for All > Hill Giant
+resolve
+target p1
+pass
+cast Unsummon > Hill Giant
+settle
+life 1 17
+
+=== Harsh Mentor 2: cycling is of a card in hand
+players 2
+bf 0 Wastes*2
+bf 1 Harsh Mentor
+lib 0 Forest*2
+hand 0 Hollow One
+do
+act hand:Hollow One
+settle
+life 0 20
+
+=== Harsh Mentor 1: equip counts, a mana ability does not
+players 2
+bf 0 Bonesplitter; Memnite; Mishra's Factory
+bf 1 Harsh Mentor
+do
+act Bonesplitter > Memnite
+stack 2
+resolve
+life 0 18
+settle
+
+=== Eldrazi Confluence 1: the same creature three times
+players 2
+bf 0 Wastes*4
+bf 1 Air Elemental; Craw Wurm
+hand 0 Eldrazi Confluence
+do
+cast Eldrazi Confluence
+mode 0,0,2
+target Craw Wurm
+target Craw Wurm
+settle
+count 1 Craw Wurm 0
+count 0 Eldrazi Scion 1
+
+=== Unbound Flourishing 6: X is 0, a copy all the same
+players 2
+bf 0 Unbound Flourishing; Mountain
+bf 1 Memnite
+hand 0 Blaze
+do
+cast Blaze
+target p1
+stack 2
+settle
+life 1 20
+
+=== Unbound Flourishing 1: a permanent with twice X
+players 2
+bf 0 Unbound Flourishing; Forest*5
+hand 0 Primordial Hydra
+do
+cast Primordial Hydra
+num 3
+settle
+on Primordial Hydra +1/+1 6
+
+=== Unbound Flourishing 11: countered before, the copy comes
+players 2
+bf 0 Unbound Flourishing; Mountain*4
+bf 1 Island*2
+hand 0 Blaze
+hand 1 Counterspell
+do
+cast Blaze
+num 3
+target p1
+stack 2
+pass
+cast Counterspell > stack:Blaze
+resolve
+settle
+n
+settle
+life 1 17
+
+=== Heartless Summoning 1: only generic mana
+players 2
+bf 0 Heartless Summoning; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+taps 0 1
+pt Grizzly Bears 1/1
+
+=== Tinybones, the Pickpocket 1: as it resolves or not at all
+players 2
+bf 0 Tinybones, the Pickpocket; Swamp*4
+gy 1 Hill Giant
+do
+until Att
+attack Tinybones, the Pickpocket>1
+until Dmg
+target gy:Hill Giant
+settle
+y
+settle
+count 0 Hill Giant 1
+taps 0 4
+
+=== Powerbalance 1: X as chosen
+players 2
+bf 0 Mountain*4
+bf 1 Powerbalance
+lib 1 Hill Giant; Forest
+hand 0 Blaze
+do
+cast Blaze
+num 3
+target p1
+settle
+y
+settle
+y
+settle
+count 1 Hill Giant 1
+
+=== Powerbalance 3: both halves together match no spell the half would
+players 2
+bf 0 Mountain*4
+bf 1 Powerbalance
+lib 1 Wear // Tear; Forest
+hand 0 Gray Ogre
+bf 0 Sol Ring
+do
+cast Gray Ogre
+settle
+y
+stack 1
+settle
+count 0 Gray Ogre 1
+count 0 Sol Ring 1
+
+=== Kellogg, Dangerous Mind 1: lost before it resolves
+players 2
+bf 0 Kellogg, Dangerous Mind; Mountain*7
+bf 1 Hill Giant; Island
+hand 1 Unsummon
+hand 0 Brass's Bounty
+do
+cast Brass's Bounty
+settle
+act Kellogg, Dangerous Mind
+cards Treasure; Treasure; Treasure; Treasure; Treasure
+target Hill Giant
+pass
+cast Unsummon > Kellogg, Dangerous Mind
+settle
+count 1 Hill Giant 1
+count 0 Treasure 2
+
+=== Yuriko, the Tiger's Shadow 4: X is 0
+players 2
+bf 0 Yuriko, the Tiger's Shadow
+lib 0 Primordial Hydra; Forest*3
+do
+until Att
+attack Yuriko, the Tiger's Shadow>1
+until Dmg
+settle
+life 1 17
+size hand 0 1
+
+=== Somberwald Sage 3: not for a sorcery that makes tokens
+players 2
+bf 0 Somberwald Sage
+hand 0 Raise the Alarm
+do
+mana Somberwald Sage
+cannot cast Raise the Alarm
+
+=== Ghoulish Impetus 3: goaded with no abilities
+players 4
+bf 0 Ghoulish Impetus !a1.0
+bf 1 Grizzly Bears; Humility
+do
+until 2.Att
+refuse attack Grizzly Bears>0
+refuse attack -
+
+=== Mnemonic Betrayal 1, 4: no lands, the rest goes back
+players 2
+bf 0 Island*2; Swamp*2; Mountain
+gy 1 Forest; Memnite; Hill Giant
+hand 0 Mnemonic Betrayal
+do
+cast Mnemonic Betrayal
+settle
+refuse land exile:Forest
+cast exile:Memnite
+settle
+until End
+settle
+count 0 Memnite 1
+zone gy 1 Forest; Hill Giant
+zone exile Mnemonic Betrayal
+
+=== Dollmaker's Shop // Porcelain Gallery 11, 12: both doors locked from elsewhere
+players 2
+bf 0 Plains*6; Memnite; Hill Giant
+gy 0 Dollmaker's Shop // Porcelain Gallery
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+pt Hill Giant 3/3
+until Att
+attack Hill Giant>1
+settle
+count 0 Toy 0
+
+=== Planar Nexus 2: every part of Urza's lands
+players 2
+bf 0 Planar Nexus; Urza's Tower
+do
+mana Urza's Tower
+pool 0 CCC
+
+=== Lifestream's Blessing 1: the power as it was cast
+players 2
+bf 0 Forest*6; Craw Wurm
+bf 1 Swamp*3
+lib 0 Forest*10
+hand 0 Lifestream's Blessing
+hand 1 Murder
+do
+cast Lifestream's Blessing
+pass
+cast Murder > Craw Wurm
+settle
+size hand 0 6
+
+=== Ghirapur Orrery 4: the second finds cards in hand
+players 2
+bf 0 Ghirapur Orrery*2
+lib 1 Forest*10
+do
+until 2.Upkeep
+settle
+size hand 1 3
+
+=== Dread Presence 2: the target gone, no life
+players 2
+bf 0 Dread Presence
+bf 1 Hill Giant; Island
+hand 0 Swamp
+hand 1 Unsummon
+do
+land Swamp
+mode 1
+target Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+life 0 20
+
+=== Haughty Djinn 2: a split card is one
+players 2
+bf 0 Haughty Djinn
+gy 0 Wear // Tear; Fire // Ice; Shock
+do
+pt Haughty Djinn 3/4
+
+=== Protean Hulk 1: X is 0
+players 2
+bf 0 Protean Hulk; Swamp*3
+lib 0 Primordial Hydra; Forest; Hill Giant; Forest
+hand 0 Murder
+do
+cast Murder > Protean Hulk
+settle
+cards Primordial Hydra; Hill Giant
+settle
+count 0 Hill Giant 1
+zone gy 0 Murder; Primordial Hydra; Protean Hulk
+
+=== Scholar of New Horizons 1: into the hand though it may enter
+players 2
+bf 0 Scholar of New Horizons !p1
+bf 1 Forest*3
+lib 0 Plains; Forest*2
+do
+act Scholar of New Horizons
+settle
+cards Plains
+settle
+opt 1
+settle
+size hand 0 1
+count 0 Plains 0
+
+=== Wrecking Ball Arm 3: over what set it before, under what sets it later
+players 2
+bf 0 Isamaru, Hound of Konda; Forest*2; Wastes*3
+hand 0 Lignify
+bf 0 Wrecking Ball Arm
+do
+cast Lignify > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 0/4
+act Wrecking Ball Arm#0 > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 7/7
+
+=== The Lord of Pain 1, 4: X as chosen, the rest of the effect happens
+players 2
+bf 0 The Lord of Pain; Mountain*4
+hand 0 Blaze
+do
+cast Blaze
+num 3
+target p1
+target p1
+settle
+life 1 13
+
+=== Settle the Wreckage 5: tokens count
+players 2
+bf 0 Plains*2
+bf 1 Plains*4
+lib 0 Swamp; Forest*3; Plains
+hand 0 Raise the Alarm
+hand 1 Settle the Wreckage
+do
+cast Raise the Alarm
+settle
+until 3.Att
+attack Soldier>1; Soldier>1
+pass
+cast Settle the Wreckage > p0
+settle
+y
+settle
+cards Forest; Forest
+settle
+count 0 Forest 2
+
+=== Kogla and Yidaro 1: the target gone, no shuffle and no card
+players 2
+bf 0 Mountain*2; Forest*2
+bf 1 Sol Ring; Forest*2
+lib 0 Forest*3
+hand 0 Kogla and Yidaro
+hand 1 Naturalize
+do
+act hand:Kogla and Yidaro > Sol Ring
+pass
+cast Naturalize > Sol Ring
+settle
+zone gy 0 Kogla and Yidaro
+size hand 0 0
+
+=== Yawgmoth's Will 4, 7: costs and effects, itself too
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant
+gy 0 Bone Splinters
+hand 0 Yawgmoth's Will; Memnite
+do
+cast Yawgmoth's Will
+settle
+zone exile Yawgmoth's Will
+cast Memnite
+settle
+cast gy:Bone Splinters > Hill Giant
+settle
+zone exile Bone Splinters; Memnite; Yawgmoth's Will
+size gy 0 0
+
+=== Nature's Will 1: once for two creatures
+players 2
+bf 0 Nature's Will; Memnite*2; Forest !t
+bf 1 Island*2
+do
+until Att
+attack Memnite>1; Memnite>1
+until Dmg
+stack 1
+settle
+taps 1 2
+taps 0 0
+
+=== Aclazotz, Deepest Betrayal 1: a copy does not return
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Clone; Swamp*3; Island*4
+hand 0 Clone; Mirror Gallery; Murder
+bf 0 Mirror Gallery
+do
+cast Clone
+settle
+cards Aclazotz, Deepest Betrayal
+settle
+cast Murder > Aclazotz, Deepest Betrayal~2
+settle
+zone gy 0 Clone; Clone; Murder
+size exile 0
+
+=== The Jolly Balloon Man 4: what the creature copies
+players 2
+bf 0 The Jolly Balloon Man; Island*4; Hill Giant; Wastes
+hand 0 Clone
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+act The Jolly Balloon Man > Hill Giant~2
+settle
+count 0 Hill Giant 3
+pt Hill Giant~3 1/1
+is Hill Giant~3 Flying
+
+=== Angrath's Marauders 3: the unmodified damage is assigned
+players 2
+bf 0 Angrath's Marauders; Craw Wurm; Rancor !a0.1
+bf 1 Grizzly Bears
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+until Dmg
+damage Grizzly Bears=2
+settle
+life 1 8
+
+=== Angrath's Marauders 1: two of them, four times
+players 2
+bf 0 Angrath's Marauders*2; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 12
+
+=== Brass Squire 1: one of the two gone, the Equipment stays where it is
+players 2
+bf 0 Brass Squire; Bonesplitter !a0.2; Memnite; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+do
+act Brass Squire
+target Bonesplitter
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+attached Bonesplitter to Memnite
+
+=== Yawgmoth's Will 2: bought back or exiled, the caster says back
+players 2
+bf 0 Swamp*3; Mountain*6
+gy 0 Haze of Rage
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Haze of Rage
+costs 0
+resolve
+resolve
+resolve
+replace 1
+settle
+size hand 0 1
+
+=== Powerbalance 3: a half matches
+players 2
+bf 0 Forest*2; Sol Ring
+bf 1 Powerbalance
+lib 1 Wear // Tear; Forest
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+y
+y
+target Sol Ring
+settle
+count 0 Sol Ring 0
+count 0 Grizzly Bears 1
+
+=== Yawgmoth's Will 2: bought back or exiled, the caster says exiled
+players 2
+bf 0 Swamp*3; Mountain*6
+gy 0 Haze of Rage
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Haze of Rage
+costs 0
+resolve
+resolve
+resolve
+replace 0
+settle
+size hand 0 0

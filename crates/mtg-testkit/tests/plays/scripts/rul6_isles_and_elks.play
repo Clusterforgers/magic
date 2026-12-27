@@ -1,0 +1,615 @@
+=== Hellkite Charger 4: two of them, paid twice, all untap as the abilities resolve
+players 2
+bf 0 Hellkite Charger*2; Mountain*14; Memnite
+life 1 60
+do
+until Att
+attack Hellkite Charger>1; Hellkite Charger>1
+settle
+y
+settle
+y
+settle
+until EndC
+until Att
+attack Hellkite Charger>1
+settle
+n
+settle
+until EndC
+until Att
+refuse attack Hellkite Charger>1; Hellkite Charger>1
+attack Hellkite Charger>1
+settle
+n
+settle
+count 0 Hellkite Charger 2
+
+=== Arixmethes, Slumbering Isle 2: a creature as it enters, a land once there
+players 2
+bf 0 Forest*2; Island*2; Emeria Shepherd; Tromell, Seymour's Butler
+gy 0 Hill Giant
+hand 0 Arixmethes, Slumbering Isle
+do
+cast Arixmethes, Slumbering Isle
+settle
+target gy:Hill Giant
+settle
+y
+settle
+on Arixmethes, Slumbering Isle +1/+1 1
+on Arixmethes, Slumbering Isle slumber 5
+isnt Arixmethes, Slumbering Isle Creature
+zone hand 0 Hill Giant
+=== Arixmethes, Slumbering Isle 4: a land that is green and blue, legendary, mana value 4
+players 2
+bf 0 Arixmethes, Slumbering Isle !kslumber=1
+do
+is Arixmethes, Slumbering Isle Land
+is Arixmethes, Slumbering Isle Green
+is Arixmethes, Slumbering Isle Blue
+is Arixmethes, Slumbering Isle Legendary
+mv Arixmethes, Slumbering Isle 4
+mana Arixmethes, Slumbering Isle
+pool 0 UG
+=== Arixmethes, Slumbering Isle 5: a Metamorph that copies it awake, then sleeps
+players 2
+bf 1 Arixmethes, Slumbering Isle
+bf 0 Island*4
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Arixmethes, Slumbering Isle
+settle
+is Arixmethes, Slumbering Isle@0 Land
+isnt Arixmethes, Slumbering Isle@0 Artifact
+isnt Arixmethes, Slumbering Isle@0 Creature
+on Arixmethes, Slumbering Isle@0 slumber 5
+tapped Arixmethes, Slumbering Isle@0
+=== Arixmethes, Slumbering Isle 6, 7: the spell countered, the counter goes, it attacks at once
+players 2
+bf 0 Arixmethes, Slumbering Isle !kslumber=1
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+y
+settle
+is Arixmethes, Slumbering Isle Creature
+until Att
+attack Arixmethes, Slumbering Isle>1
+until Dmg
+life 1 8
+=== Bruvac the Grandiloquent 3: two of them, four times as many
+players 2
+bf 0 Bruvac the Grandiloquent*2; Mirror Gallery; Perpetual Timepiece
+bf 1 Perpetual Timepiece
+lib 1 Forest*12
+do
+until 2.Main1
+act Perpetual Timepiece@1#0
+settle
+size gy 1 8
+=== Semblance Anvil 3, 5: the kicker and X are less too
+players 2
+bf 0 Wastes*3; Mountain*5; Forest*3
+hand 0 Semblance Anvil; Divination; Blaze
+do
+cast Semblance Anvil
+settle
+y
+cards Divination
+settle
+cast Blaze
+num 5
+target p1
+taps 0 7
+settle
+life 1 15
+=== Semblance Anvil 2: two types shared, still two less
+players 2
+bf 0 Wastes*7
+hand 0 Semblance Anvil; Memnite; Triskelion
+do
+cast Semblance Anvil
+settle
+y
+cards Memnite
+settle
+cast Triskelion
+taps 0 7
+settle
+=== Semblance Anvil 3: a creature with its kicker
+players 2
+bf 0 Wastes*3; Forest*3
+hand 0 Semblance Anvil; Memnite; Kavu Titan
+do
+mana Wastes
+mana Wastes
+mana Wastes
+cast Semblance Anvil
+settle
+y
+cards Memnite
+settle
+cast Kavu Titan
+costs 0
+taps 0 6
+settle
+pt Kavu Titan 5/5
+=== Winding Constrictor 1: a planeswalker that enters as an artifact gets one more loyalty
+players 2
+bf 0 Winding Constrictor; Mycosynth Lattice; Wastes*4
+hand 0 Ral, Crackling Wit
+do
+cast Ral, Crackling Wit
+settle
+on Ral, Crackling Wit loyalty 5
+=== Winding Constrictor 1: without the Lattice it does not
+players 2
+bf 0 Winding Constrictor; Island*2; Mountain*2
+hand 0 Ral, Crackling Wit
+do
+cast Ral, Crackling Wit
+settle
+on Ral, Crackling Wit loyalty 4
+=== Winding Constrictor 5: two kinds at once, one more of each
+players 2
+bf 0 Winding Constrictor; Iron Apprentice !p1 !kflying=1; Swamp*3; Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Iron Apprentice
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+on Grizzly Bears flying 2
+=== Winding Constrictor 6: not for itself nor for what enters with it
+players 2
+bf 0 Forest*2; Island*3; Mountain*2
+lib 0 Winding Constrictor; Triskelion; Shock; Forest; Island; Mountain*3
+hand 0 Genesis Ultimatum
+do
+cast Genesis Ultimatum
+settle
+cards Winding Constrictor; Triskelion
+settle
+on Triskelion +1/+1 3
+=== Winding Constrictor 2: a creature that enters with three has four
+players 2
+bf 0 Winding Constrictor; Wastes*6
+hand 0 Triskelion
+do
+cast Triskelion
+settle
+on Triskelion +1/+1 4
+=== Eureka Moment 1: a land in another player's turn, and after the land of the turn
+players 2
+bf 0 Forest*2; Island*2
+lib 0 Forest*3
+hand 0 Eureka Moment; Swamp
+do
+pass
+until 2.Main1
+pass
+cast Eureka Moment
+settle
+y
+cards Swamp
+settle
+count 0 Swamp 1
+=== Sarkhan, Soul Aflame 6: the Dragon that is a copy by then
+players 2
+bf 0 Sarkhan, Soul Aflame; Island*4
+bf 1 Shivan Dragon
+hand 0 Clone
+do
+cast Clone
+settle
+cards Shivan Dragon
+settle
+y
+settle
+is Sarkhan, Soul Aflame Dragon
+pt Sarkhan, Soul Aflame 5/5
+until 2.Main1
+pt Sarkhan, Soul Aflame 2/4
+=== Sarkhan, Soul Aflame 7: a legendary Dragon, no legend rule
+players 2
+bf 0 Sarkhan, Soul Aflame; Island*6
+hand 0 Keiga, the Tide Star
+do
+cast Keiga, the Tide Star
+taps 0 5
+settle
+y
+settle
+count 0 Keiga, the Tide Star 1
+count 0 Sarkhan, Soul Aflame 1
+pt Sarkhan, Soul Aflame 5/5
+is Sarkhan, Soul Aflame Legendary
+=== Daretti, Scrap Savant 1: nothing discarded, nothing drawn
+players 2
+bf 0 Daretti, Scrap Savant !l3
+hand 0 Forest*2
+do
+act Daretti, Scrap Savant#0
+settle
+cards -
+settle
+size hand 0 2
+=== Daretti, Scrap Savant 2: the other artifact must go
+players 2
+bf 0 Daretti, Scrap Savant !l3; Memnite; Bonesplitter
+bf 1 Mountain
+gy 0 Wurmcoil Engine
+hand 1 Shock
+do
+act Daretti, Scrap Savant#1 > gy:Wurmcoil Engine
+pass
+cast Shock > Memnite
+settle
+count 0 Wurmcoil Engine 1
+zone gy 0 Memnite; Bonesplitter
+=== Frenzied Baloth 3: a red creature is hurt by one with protection from red
+players 2
+bf 0 Frenzied Baloth; Hill Giant
+bf 1 Kor Firewalker
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Kor Firewalker>Hill Giant
+until EndC
+zone gy 1 Kor Firewalker
+=== Grist, the Hunger Tide 2: countered as a creature spell, not as a noncreature one
+players 2
+bf 0 Swamp*2; Forest*2
+bf 1 Island*2
+hand 0 Grist, the Hunger Tide
+hand 1 Essence Scatter; Negate
+do
+cast Grist, the Hunger Tide
+pass
+cannot cast Negate
+cast Essence Scatter > stack:Grist, the Hunger Tide
+settle
+zone gy 0 Grist, the Hunger Tide
+is gy:Grist, the Hunger Tide Creature
+is gy:Grist, the Hunger Tide Insect
+=== Grist, the Hunger Tide 3: gone, the process is repeated all the same
+players 2
+bf 0 Grist, the Hunger Tide !l3; Forest
+bf 1 Mountain*2
+lib 0 Scute Mob; Scute Mob; Forest*5
+hand 1 Lightning Bolt*2
+do
+act Grist, the Hunger Tide#1
+pass
+cast Lightning Bolt > Grist, the Hunger Tide
+cast Lightning Bolt > Grist, the Hunger Tide
+settle
+count 0 Grist, the Hunger Tide 0
+count 0 Insect 3
+size gy 0 4
+=== Grist, the Hunger Tide 5: in the graveyard it counts itself
+players 2
+bf 0 Grist, the Hunger Tide !l5
+gy 0 Memnite; Forest
+do
+act Grist, the Hunger Tide#3
+settle
+life 1 18
+=== Everybody Lives! 1: a player may concede
+players 2
+bf 0 Plains*2; Mountain
+hand 0 Everybody Lives!; Lightning Bolt
+do
+cast Everybody Lives!
+settle
+cast Lightning Bolt
+refuse target p1
+target p0
+settle
+life 0 20
+concede 1
+alive 0
+left 1
+=== Volatile Stormdrake 4: its controller gone, the creature returns
+players 3
+bf 0 Island*2
+bf 1 Memnite
+hand 0 Volatile Stormdrake
+do
+cast Volatile Stormdrake
+settle
+target Memnite
+settle
+count 0 Memnite 1
+count 1 Volatile Stormdrake 1
+concede 0
+count 1 Memnite 1
+count 1 Volatile Stormdrake 0
+=== Volatile Stormdrake 8: too little energy, the creature is sacrificed
+players 2
+bf 0 Island*2
+bf 1 Air Elemental
+hand 0 Volatile Stormdrake
+do
+cast Volatile Stormdrake
+settle
+target Air Elemental
+settle
+n
+settle
+count 0 Air Elemental 0
+counters 0 energy 4
+zone gy 1 Air Elemental
+=== The Eldest Reborn 9: a counter taken away, the chapter comes again
+players 2
+at 2 1 End
+bf 0 The Eldest Reborn !klore=1; Hex Parasite; Swamp*2
+hand 1 Forest*3
+do
+until 3.Main1
+settle
+cards Forest
+settle
+size hand 1 2
+act Hex Parasite
+num 1
+target The Eldest Reborn
+settle
+opt 0
+settle
+on The Eldest Reborn lore 1
+stack 0
+until 5.Main1
+settle
+cards Forest
+settle
+size hand 1 2
+=== Bone Miser 3: the discard of a cost comes first, the one of a resolution after
+players 2
+bf 0 Bone Miser; Swamp*2; Mountain*2
+lib 0 Island*8
+hand 0 Tormenting Voice; Hill Giant; Faithless Looting
+do
+cast Tormenting Voice
+cards Hill Giant
+stack 2
+resolve
+count 0 Zombie 1
+size hand 0 1
+settle
+size hand 0 3
+=== Ojer Kaslem, Deepest Growth // Temple of Cultivation 2: a copy that is no such card stays dead
+players 2
+bf 0 Island*4; Swamp*3
+bf 1 Ojer Kaslem, Deepest Growth // Temple of Cultivation
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Ojer Kaslem, Deepest Growth
+settle
+cast Murder > Ojer Kaslem, Deepest Growth@0
+settle
+zone gy 0 Clone; Murder
+=== Rhonas's Monument 1: not the spell that caused it
+players 2
+bf 0 Rhonas's Monument; Forest
+hand 0 Memnite
+do
+cast Memnite
+stack 1
+settle
+pt Memnite 1/1
+=== Tome of Legends 1: the commander under another control counts for its owner
+players 2
+commander
+bf 0 Tome of Legends !kpage=1; Mountain*4
+bf 1 Tome of Legends !kpage=1; Mountain*3
+cmd 0 Krenko, Mob Boss
+hand 1 Threaten
+do
+cast cmd:Krenko, Mob Boss
+settle
+on Tome of Legends@0 page 2
+until 2.Main1
+cast Threaten > Krenko, Mob Boss
+settle
+until 2.Att
+attack Krenko, Mob Boss>0
+settle
+on Tome of Legends@0 page 3
+on Tome of Legends@1 page 1
+=== Crippling Fear 3: later creatures and types change nothing
+players 2
+bf 0 Swamp*4; Amoeboid Changeling; Hill Giant; Plains*2
+bf 1 Raging Goblin
+hand 0 Crippling Fear; Raise the Alarm
+do
+cast Crippling Fear
+settle
+opt Giant
+settle
+count 0 Amoeboid Changeling 1
+count 1 Raging Goblin 0
+act Amoeboid Changeling#1 > Hill Giant
+settle
+pt Hill Giant 3/3
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+=== Perplexing Test 1: tokens cease to exist
+players 2
+bf 0 Island*5; Plains*2; Grizzly Bears
+hand 0 Raise the Alarm; Perplexing Test
+do
+cast Raise the Alarm
+settle
+cast Perplexing Test
+mode 0
+settle
+size hand 0 0
+count 0 Grizzly Bears 1
+=== Pearl-Ear, Imperial Advisor 1: two of her, twice the affinity
+players 2
+bf 0 Pearl-Ear, Imperial Advisor*2; Mirror Gallery; Rancor !a0.0; Weakness !a1.0; Wastes*3; Plains*4
+bf 1 Hill Giant
+hand 0 Banishing Light
+do
+cast Banishing Light
+taps 0 1
+settle
+=== Pearl-Ear, Imperial Advisor 4: any counter modifies
+players 2
+bf 0 Pearl-Ear, Imperial Advisor; Memnite !m1 !kflying=1; Hill Giant !kflying=1; Forest*3
+lib 0 Island*3
+hand 0 Rancor*2
+do
+cast Rancor > Hill Giant
+stack 2
+settle
+size hand 0 2
+cast Rancor > Pearl-Ear, Imperial Advisor
+stack 1
+=== Oko, Thief of Crowns 4, 5, 6: the size is overwritten, counters and Equipment stay, it is a green Elk
+players 2
+bf 0 Oko, Thief of Crowns !l4
+bf 1 Krenko, Mob Boss !p1; Bonesplitter !a1.0
+do
+act Oko, Thief of Crowns#1 > Krenko, Mob Boss
+settle
+pt Krenko, Mob Boss 6/4
+is Krenko, Mob Boss Green
+isnt Krenko, Mob Boss Red
+isnt Krenko, Mob Boss Goblin
+is Krenko, Mob Boss Legendary
+until 4.Main1
+pt Krenko, Mob Boss 6/4
+cannot act Krenko, Mob Boss
+=== Oko, Thief of Crowns 6: an artifact is no artifact any more
+players 2
+bf 0 Oko, Thief of Crowns !l4
+bf 1 Wurmcoil Engine !d3
+do
+act Oko, Thief of Crowns#1 > Wurmcoil Engine
+settle
+zone gy 1 Wurmcoil Engine
+count 1 Phyrexian Wurm 0
+=== Akiri, Fearless Voyager 1, 2: one card for the player, none for a planeswalker
+players 2
+bf 0 Akiri, Fearless Voyager; Memnite; Grizzly Bears; Bonesplitter !a0.0; Bonesplitter !a0.0; Bonesplitter !a0.1; Bonesplitter !a0.2
+bf 1 Jace, Wielder of Mysteries !l9
+lib 0 Forest*3
+do
+until Att
+attack Akiri, Fearless Voyager>1; Memnite>1; Grizzly Bears>Jace, Wielder of Mysteries
+stack 1
+settle
+size hand 0 1
+=== Akiri, Fearless Voyager 5: tapped already it is still indestructible
+players 2
+bf 0 Akiri, Fearless Voyager; Memnite !t; Bonesplitter !a0.1; Plains
+do
+act Akiri, Fearless Voyager
+settle
+cards Memnite
+settle
+cards Bonesplitter
+settle
+is Memnite Indestructible
+attached Bonesplitter to nothing
+=== Teferi, Master of Time 6: what waits for it to leave waits on
+players 2
+bf 0 Teferi, Master of Time !l4
+bf 1 Swamp*3
+hand 0 Divination
+hand 1 Kitesail Freebooter
+do
+until 2.Main1
+cast Kitesail Freebooter
+settle
+target p0
+settle
+zone exile Divination
+pass
+act Teferi, Master of Time#2 > Kitesail Freebooter
+settle
+zone exile Divination
+count 1 Kitesail Freebooter 0
+=== Teferi, Master of Time 11: borrowed until end of turn, it phases in under its owner
+players 2
+bf 0 Teferi, Master of Time !l4; Grizzly Bears
+bf 1 Mountain*3
+hand 1 Threaten
+do
+until 2.Main1
+cast Threaten > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+pass
+act Teferi, Master of Time#2 > Grizzly Bears
+settle
+until 3.Main1
+count 0 Grizzly Bears 0
+until 4.Main1
+count 0 Grizzly Bears 1
+=== Falkenrath Noble 1: it dies with two others, three triggers
+players 2
+bf 0 Falkenrath Noble; Memnite; Plains*4
+bf 1 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+target p1
+settle
+life 1 17
+life 0 23
+=== Single Combat 2: its player gone, it holds until that turn would begin
+players 3
+bf 0 Plains*5; Grizzly Bears
+bf 1 Forest*2
+bf 2 Forest*2
+hand 0 Single Combat
+hand 1 Grizzly Bears*2
+hand 2 Grizzly Bears*2
+do
+cast Single Combat
+settle
+concede 0
+until 2.Main1
+cannot cast Grizzly Bears
+until 3.Main1
+cannot cast Grizzly Bears
+until 4.Main1
+can cast Grizzly Bears
+=== Bubbling Muck 1, 2: later Swamps too, by type
+players 2
+bf 0 Swamp*2; Urborg, Tomb of Yawgmoth
+hand 0 Bubbling Muck; Forest
+do
+cast Bubbling Muck
+settle
+land Forest
+mana Forest for G
+settle
+pool 0 BG
+=== Mycoloth 3: every counter makes a Saproling
+players 2
+at 2 1 End
+bf 0 Mycoloth !p3
+do
+until 3.Upkeep
+settle
+count 0 Saproling 3

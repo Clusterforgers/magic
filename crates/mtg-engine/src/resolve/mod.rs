@@ -618,12 +618,24 @@ fn finish(state: &GameState, object: &GameObject) -> Vec<Event> {
     }
     if object.zone() == Zone::Stack {
         events.extend(crate::stack::resolved(state, object.id()));
-    } else if let Some(player) = state.turn_order_from(state.turn().active()).first() {
+    } else {
         // A spell that left the stack by its own effect (cipher exiles it encoded) is not moved again; the active player
         // gets priority as after any resolution.
-        events.push(Event::PriorityGranted { player: *player });
+        events.extend(rul6_priority_after(state));
     }
     events
+}
+
+/// The active player gets priority after a resolution, but not when it ended the turn: nobody does in the cleanup step
+/// that follows unless something triggers (CR 514.3, 724.1d).
+fn rul6_priority_after(state: &GameState) -> Option<Event> {
+    if state.turn().ending {
+        return None;
+    }
+    state
+        .turn_order_from(state.turn().active())
+        .first()
+        .map(|player| Event::PriorityGranted { player: *player })
 }
 
 /// Runs the next step of the resolution in progress.
@@ -647,9 +659,7 @@ fn step_with(
                 object: resolving.object,
                 outcome: ResolutionOutcome::Resolved,
             }];
-            if let Some(player) = state.turn_order_from(state.turn().active()).first() {
-                events.push(Event::PriorityGranted { player: *player });
-            }
+            events.extend(rul6_priority_after(state));
             Ok(Progress::Done(events))
         } else {
             Err(EngineError::Resolution(format!(

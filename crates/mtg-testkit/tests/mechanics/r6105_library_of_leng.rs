@@ -76,8 +76,12 @@ fn r6105_an_effect_discard_may_go_on_top(
                     .collect();
                 driver.answer(Answer::ChooseCards(CardsChoice(bears)))?;
             }
-            DecisionKind::YesNo(_) => {
+            DecisionKind::YesNo(options) => {
                 assert_eq!(decision.player, pid(0), "the Library's controller is asked");
+                assert_eq!(
+                    options.text, "Put Grizzly Bears into its owner's library instead?",
+                    "the question names the card discarded"
+                );
                 let yes = if asked == 0 {
                     first_on_top
                 } else {

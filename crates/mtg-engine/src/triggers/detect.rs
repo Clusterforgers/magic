@@ -441,6 +441,10 @@ impl Happened {
             Happened::Moved {
                 from: Zone::Battlefield,
                 ..
+            } | Happened::Moved {
+                from: Zone::Graveyard(_),
+                to: Zone::Stack,
+                ..
             } | Happened::Exploited { .. }
                 | Happened::FinalChapter { resolved: true, .. }
                 | Happened::PhasedOut { .. }
@@ -612,6 +616,10 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
                 .object(*object)
                 .map_or(Zone::Hand(*player), GameObject::zone);
             (*object, from, Zone::Battlefield, None)
+        }
+        // Casting a card is a move to the stack (CR 601.2a): one cast from a graveyard leaves it.
+        Event::SpellCast { object, .. } => {
+            (*object, pre.object(*object)?.zone(), Zone::Stack, None)
         }
         Event::SpellResolved { object } => {
             let landed = post.object(*object)?;
@@ -4154,6 +4162,8 @@ pub(crate) fn needs_before(events: &[Event]) -> bool {
     events.iter().any(|event| match event {
         // "When this land enters from a graveyard": a land is played from where it was.
         Event::LandPlayed { .. }
+        // A spell is cast from where its card was, and a card that leaves a graveyard is seen as it was there.
+        | Event::SpellCast { .. }
         // Damage to a permanent: its excess is what goes beyond the damage that was lethal before (CR 120.10).
         | Event::DamageDealt { .. }
         | Event::CreatureDied { .. }
@@ -5465,7 +5475,7 @@ mod tests {
     }], false)]
     #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], true)]
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
-    #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
+    #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], true)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
     #[case::a_card_turned_over(vec![Event::Transformed { object: ObjectId(1), face: Some(1) }], true)]
     #[case::nothing(Vec::new(), false)]
@@ -5483,15 +5493,12 @@ mod tests {
             [
                 r#"{"ZoneChange":{"what":[]}}"#,
                 r#"{"Attacks":{"what":[]}}"#,
-                r#"{"SpellCast":{}}"#,
-                r#"{"BecomesTarget":{"what":[]}}"#,
                 r#"{"StepBegins":{"step":"Upkeep"}}"#,
             ]
             .map(triggered)
             .to_vec(),
         );
         let pre = board(everything);
-        let at = Target::Object(reference(&pre, "Ogre"));
         let batches = [
             vec![Event::CardDrawn {
                 player: FOE,
@@ -5501,7 +5508,6 @@ mod tests {
                 player: ME,
                 attackers: vec![(id(&pre, "Bear"), AttackTarget::Player(FOE))],
             }],
-            vec![cast(&pre, ME, "Spell", vec![at])],
             vec![Event::StepBegan { step: Step::Upkeep }],
             vec![Event::ZoneChanged {
                 object: id(&pre, "Spell"),

@@ -2,7 +2,7 @@
 //! a graveyard, you may put it on top of its owner's library instead." The replacement's controller is asked as it
 //! applies; a no is remembered for the event, which then goes where it was going.
 
-use super::{Asked, Candidate, Pass};
+use super::{Asked, Candidate, Item, Pass};
 use crate::choose::{Choice, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
@@ -17,9 +17,13 @@ impl Pass<'_> {
         let player = candidate.controller;
         match self.answer() {
             None => {
-                let name = self
-                    .state
-                    .object(candidate.object.id)
+                // The question names the object that moves, not the permanent that moves it (Library of Leng).
+                let moved = match &self.slots[at].item {
+                    Item::One(event) => super::moving(self.state, event).map(|(id, ..)| id),
+                    Item::Tokens(_) => None,
+                };
+                let name = moved
+                    .and_then(|id| self.state.object(id))
                     .map_or("the card", |card| card.card().name.as_str());
                 Ok(Asked::Ask(Decision {
                     player,

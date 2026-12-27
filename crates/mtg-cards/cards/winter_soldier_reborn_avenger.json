@@ -30,26 +30,14 @@
             ],
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Subtype": "Hero" }],
-                      "op": "Ge",
-                      "right": 1
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [],
+                      "r122_typed_counters": [[[{ "Subtype": "Hero" }], "+1/+1", 1]]
                     }
-                  },
-                  "then": [
-                    {
-                      "Move": {
-                        "what": { "Target": 0 },
-                        "to": { "Battlefield": { "counters": [["+1/+1", 1]] } }
-                      }
-                    }
-                  ],
-                  "otherwise": [
-                    { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
-                  ]
+                  }
                 }
               }
             ]

@@ -23,7 +23,7 @@
                     "Count": [
                       { "Type": "Creature" },
                       { "Supertype": "Legendary" },
-                      "Other",
+                      { "Not": { "Is": "Affected" } },
                       { "ControlledBy": "You" }
                     ]
                   },
@@ -31,7 +31,7 @@
                     "Count": [
                       { "Type": "Creature" },
                       { "Supertype": "Legendary" },
-                      "Other",
+                      { "Not": { "Is": "Affected" } },
                       { "ControlledBy": "You" }
                     ]
                   }

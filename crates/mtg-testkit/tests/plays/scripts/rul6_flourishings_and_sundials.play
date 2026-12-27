@@ -1,0 +1,527 @@
+=== Collector Ouphe 4: it is not sacrificed for an artifact's own ability
+players 2
+bf 0 Collector Ouphe; Ashnod's Altar; Mox Ruby
+do
+refuse mana Ashnod's Altar
+refuse mana Mox Ruby
+=== Teval, the Balanced Scale 1: several cards at once, one token
+players 2
+bf 0 Teval, the Balanced Scale; Sunken Palace; Island*2
+gy 0 Forest*7
+do
+act Sunken Palace
+settle
+count 0 Zombie Druid 1
+=== Odric, Master Tactician 1: a creature may be left out of the blocks
+players 2
+bf 0 Odric, Master Tactician; Memnite*3
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Odric, Master Tactician>1; Memnite>1; Memnite>1; Memnite>1
+settle
+until Blk
+ask declare-blockers 0
+block Grizzly Bears>Odric, Master Tactician
+until EndC
+life 1 17
+count 1 Hill Giant 1
+=== Unbound Flourishing 2: a spell without a target is copied, not cast again
+players 2
+bf 0 Unbound Flourishing; Forest*4; Plains*2; Young Pyromancer
+hand 0 March of the Multitudes
+do
+cast March of the Multitudes
+num 2
+order
+stack 3
+settle
+count 0 Soldier 4
+count 0 Elemental 1
+=== Unbound Flourishing 7: a kicked spell's copy is kicked
+players 2
+bf 0 Unbound Flourishing; Mountain*9
+hand 0 Rolling Thunder; Comet Storm
+do
+cast Comet Storm
+num 1
+num 2
+target p1; p0
+settle
+life 1 16
+life 0 16
+=== Powerbalance 5: X is 0 and the mana values are equal
+players 2
+bf 0 Powerbalance
+bf 1 Forest*2
+lib 0 Genesis Hydra; Forest
+hand 1 Grizzly Bears
+do
+pass
+until 2.Main1
+cast Grizzly Bears
+settle
+y
+settle
+y
+settle
+zone gy 0 Genesis Hydra
+=== Ghoulish Impetus 1: tapped, the goaded creature stays home
+players 3
+bf 0 Grizzly Bears !t; Hill Giant
+bf 1 Ghoulish Impetus !a0.0; Ghoulish Impetus !a0.1
+do
+until Att
+refuse attack -
+refuse attack Hill Giant>1
+attack Hill Giant>2
+=== Wrecking Ball Arm 1: a blocker that shrinks still blocks
+players 2
+bf 0 Grizzly Bears; Wrecking Ball Arm !a0.0; Forest
+bf 1 Hill Giant
+hand 0 Shrink
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+cast Shrink > Hill Giant
+settle
+pt Hill Giant -2/3
+until EndC
+life 1 20
+zone gy 1 Hill Giant
+=== Settle the Wreckage 2: a token counts, one with hexproof too
+players 2
+bf 0 Plains*4
+bf 1 Slippery Bogle; Plains*2; Grizzly Bears
+hand 0 Settle the Wreckage
+hand 1 Raise the Alarm
+lib 1 Forest*2; Island*3; Swamp; Forest*3
+do
+pass
+until 2.Main1
+cast Raise the Alarm
+settle
+until 4.Att
+attack Slippery Bogle>0; Soldier>0; Grizzly Bears>0
+pass
+cast Settle the Wreckage > p1
+settle
+y
+settle
+cards Forest*3
+settle
+zone exile Slippery Bogle; Grizzly Bears
+=== The Jolly Balloon Man 5: the copy's own entering works
+players 2
+bf 0 The Jolly Balloon Man; Mulldrifter; Iron Apprentice !p1; Plains*2
+lib 0 Forest*4
+do
+act The Jolly Balloon Man > Iron Apprentice
+settle
+pt Iron Apprentice~2 2/2
+is Iron Apprentice~2 Balloon
+is Iron Apprentice~2 Red
+is Iron Apprentice~2 Flying
+until End
+settle
+=== Angrath's Marauders 2: divided first, then doubled
+players 2
+bf 0 Angrath's Marauders; Mountain
+bf 1 Hill Giant
+hand 0 Forked Bolt
+do
+cast Forked Bolt
+target p1; Hill Giant
+divide p1=1; Hill Giant=1
+settle
+life 1 18
+damaged Hill Giant 2
+=== Torrential Gearhulk 2: a card that is cast only in combat
+players 2
+bf 0 Island*6
+gy 0 Berserk
+bf 1 Grizzly Bears
+hand 0 Torrential Gearhulk
+do
+until Main2
+cast Torrential Gearhulk
+settle
+target gy:Berserk
+settle
+stack 0
+zone gy 0 Berserk
+count 0 Torrential Gearhulk 1
+=== Ashiok, Dream Render 3: the library is shuffled without a search
+players 2
+bf 0 Ashiok, Dream Render !l5
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 1 Forest*6
+do
+until 2.Main1
+cast Rampant Growth
+settle
+count 1 Forest 2
+event Shuffled
+=== Ashiok, Dream Render 1: a spell of its controller may let another search
+players 2
+bf 0 Ashiok, Dream Render !l5; Plains
+bf 1 Grizzly Bears
+hand 0 Path to Exile
+lib 1 Forest*6
+do
+cast Path to Exile > Grizzly Bears
+settle
+y
+settle
+cards Forest
+settle
+count 1 Forest 1
+=== Pashalik Mons 2: sacrificed for itself
+players 2
+bf 0 Pashalik Mons; Mountain*4
+do
+act Pashalik Mons
+settle
+target p1
+settle
+life 1 19
+count 0 Goblin 2
+=== Teferi's Time Twist 4: a land that Living Lands makes a creature gets the counter
+players 2
+bf 0 Island*2; Living Lands; Forest
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > Forest
+settle
+until End
+settle
+on Forest +1/+1 1
+=== Teferi's Time Twist 4: a God that is no creature gets none
+players 2
+bf 0 Island*2; Heliod, Sun-Crowned
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > Heliod, Sun-Crowned
+settle
+until End
+settle
+on Heliod, Sun-Crowned +1/+1 0
+=== Tamiyo, Field Researcher 2: killed before combat
+players 2
+bf 0 Tamiyo, Field Researcher !l1; Grizzly Bears; Hill Giant; Swamp*3
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Forest*5
+do
+act Tamiyo, Field Researcher#0 > Grizzly Bears; Hill Giant
+settle
+pass
+cast Lightning Bolt > Tamiyo, Field Researcher
+settle
+count 0 Tamiyo, Field Researcher 0
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until Dmg
+settle
+size hand 0 2
+=== Rionya, Fire Dancer 2: X of the copies is 0
+players 2
+bf 0 Rionya, Fire Dancer; Voracious Hydra !p2; Genesis Hydra !p1
+do
+until Begin
+settle
+target Genesis Hydra
+settle
+count 0 Genesis Hydra 1
+=== Dina, Soul Steeper 1: the power it had on the battlefield
+players 2
+bf 0 Dina, Soul Steeper; Grizzly Bears !p3; Wastes
+do
+act Dina, Soul Steeper
+settle
+pt Dina, Soul Steeper 6/3
+=== Twinferno 3: the sacrifice paid counts for the copy
+players 2
+bf 0 Mountain*5; Hill Giant
+hand 0 Twinferno; Thud
+do
+cast Twinferno
+mode 0
+settle
+cast Thud
+target p1
+stack 2
+settle
+n
+settle
+life 1 14
+=== Kaervek the Merciless 3: X counts
+players 2
+bf 0 Kaervek the Merciless
+bf 1 Mountain*4
+hand 1 Blaze
+do
+pass
+until 2.Main1
+cast Blaze
+num 3
+target p0
+settle
+target p1
+settle
+life 1 16
+life 0 17
+=== Sundial of the Infinite 5: what waits for the end step waits for the next one
+players 2
+bf 0 Sundial of the Infinite; Rionya, Fire Dancer; Grizzly Bears; Wastes
+do
+until Begin
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+until Main2
+act Sundial of the Infinite
+settle
+turn 2 1
+count 0 Grizzly Bears 2
+until 2.End
+settle
+count 0 Grizzly Bears 1
+=== Jodah, the Unifier 8: a card with X is cast with X as 0
+players 2
+bf 0 Jodah, the Unifier; Mountain*4
+lib 0 Forest; Gadwick, the Wizened; Forest*3
+hand 0 Krenko, Mob Boss
+do
+cast Krenko, Mob Boss
+settle
+y
+settle
+count 0 Gadwick, the Wizened 1
+size hand 0 0
+=== Gleeful Arsonist 3: back without Aura, Equipment or counters, a new object
+players 2
+bf 0 Gleeful Arsonist !kflying=1; Rancor !a0.0; Bonesplitter !a0.0; Swamp*3
+hand 0 Murder
+do
+cast Murder > Gleeful Arsonist
+settle
+pt Gleeful Arsonist 2/3
+on Gleeful Arsonist flying 0
+attached Bonesplitter to nothing
+zone hand 0 Rancor
+=== Fatal Push 3: an own permanent returned to a hand is revolt
+players 2
+bf 0 Swamp; Island*2; Memnite
+bf 1 Hill Giant
+hand 0 Fatal Push; Unsummon
+do
+cast Unsummon > Memnite
+settle
+cast Fatal Push > Hill Giant
+settle
+count 1 Hill Giant 0
+=== Fatal Push 3: a token of another player's leaving is none
+players 2
+bf 0 Swamp; Island*2; Memnite
+bf 1 Hill Giant; Memnite
+hand 0 Fatal Push; Unsummon
+do
+cast Unsummon > Memnite@1
+settle
+cast Fatal Push > Hill Giant
+settle
+count 1 Hill Giant 1
+=== Irma, Part-Time Mutant 5: no entering counters, no trigger
+players 2
+bf 0 Irma, Part-Time Mutant; Triskelion !p3
+do
+until Begin
+settle
+target Triskelion
+settle
+on Irma, Part-Time Mutant +1/+1 1
+pt Irma, Part-Time Mutant 2/2
+is Irma, Part-Time Mutant Artifact
+=== The Endstone 1: the life becomes half, a gain when it is lower
+players 2
+life 0 4
+bf 0 The Endstone; Ajani's Pridemate
+do
+until End
+settle
+life 0 10
+on Ajani's Pridemate +1/+1 1
+=== Dragon Mage 1: both decks too small, a draw
+players 2
+bf 0 Dragon Mage
+lib 0 Forest*3
+lib 1 Forest*3
+do
+until Att
+attack Dragon Mage>1
+until Dmg
+settle
+left 0
+left 1
+=== Necroduality 1: a Clone of a Zombie is copied as the Zombie
+players 2
+bf 0 Necroduality; Island*4
+bf 1 Diregraf Ghoul !p2
+hand 0 Clone
+do
+cast Clone
+settle
+cards Diregraf Ghoul
+settle
+count 0 Diregraf Ghoul 2
+pt Diregraf Ghoul@0~2 2/2
+=== Xantcha, Sleeper Agent 5: its own controller pays, loses and draws
+players 2
+bf 0 Swamp*2; Mountain
+bf 1 Wastes*3
+hand 0 Xantcha, Sleeper Agent
+lib 1 Forest*6
+do
+cast Xantcha, Sleeper Agent
+settle
+count 1 Xantcha, Sleeper Agent 1
+pass
+act Xantcha, Sleeper Agent
+settle
+life 1 18
+size hand 1 1
+=== Marauding Raptor 2: colored mana is not reduced
+players 2
+bf 0 Marauding Raptor; Mountain*2
+hand 0 Raging Goblin; Raging Goblin
+do
+cast Raging Goblin
+taps 0 1
+settle
+zone gy 0 Raging Goblin
+=== Render Silent 4: its target countered, the player may cast on
+players 2
+bf 0 Plains; Island*6
+bf 1 Forest*4
+hand 0 Render Silent; Counterspell
+hand 1 Grizzly Bears*2
+do
+pass
+until 2.Main1
+cast Grizzly Bears
+pass
+cast Render Silent > stack:Grizzly Bears
+cast Counterspell > stack:Grizzly Bears
+settle
+can cast Grizzly Bears
+=== Render Silent 4: resolved, no more spells
+players 2
+bf 0 Plains; Island*6
+bf 1 Forest*4
+hand 0 Render Silent
+hand 1 Grizzly Bears*2
+do
+pass
+until 2.Main1
+cast Grizzly Bears
+pass
+cast Render Silent > stack:Grizzly Bears
+settle
+cannot cast Grizzly Bears
+=== Phyrexian Vindicator 1: a doubling and its prevention in the order of its controller
+players 2
+bf 0 Phyrexian Vindicator
+bf 1 Angrath's Marauders; Mountain
+hand 1 Shock
+do
+pass
+until 2.Main1
+cast Shock > Phyrexian Vindicator
+resolve
+ask choose-replacement 0
+=== Collective Effort 6: one creature for two modes
+players 2
+bf 0 Plains*3; Memnite*2
+bf 1 Goldenhide Ox; Grizzly Bears
+hand 0 Collective Effort
+do
+cast Collective Effort
+mode 0,1,2
+cards Memnite
+target Goldenhide Ox
+target Goldenhide Ox
+target p0
+settle
+zone gy 1 Goldenhide Ox
+pt Memnite 2/2
+=== Zimone, Paradox Sculptor 1: a doubling is a putting of counters
+players 2
+bf 0 Zimone, Paradox Sculptor; Winding Constrictor; Grizzly Bears !p2; Forest; Island
+do
+act Zimone, Paradox Sculptor > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 5
+=== Abyssal Harvester 4: other Nightmares made otherwise go too
+players 2
+bf 0 Abyssal Harvester; Nightmare Shepherd; Swamp*6
+bf 1 Grizzly Bears
+hand 0 Murder*2; Memnite
+do
+cast Memnite
+settle
+cast Murder > Memnite
+settle
+y
+settle
+count 0 Memnite 1
+cast Murder > Grizzly Bears
+settle
+act Abyssal Harvester > gy:Grizzly Bears
+settle
+count 0 Memnite 0
+count 0 Grizzly Bears 1
+count 0 Nightmare Shepherd 1
+=== Autumn's Veil 2: a black Aura already on it stays
+players 2
+bf 0 Forest; Grizzly Bears
+bf 1 Weakness !a0.1; Swamp; Mountain
+hand 0 Autumn's Veil
+hand 1 Weakness; Shock
+do
+cast Autumn's Veil
+settle
+attached Weakness to Grizzly Bears
+=== Eluge, the Shoreless Sea 5: the blue mana goes first, then the generic
+players 2
+bf 0 Eluge, the Shoreless Sea; Island !kflood=1; Island !kflood=1; Island !kflood=1; Island
+lib 0 Forest*5
+hand 0 Divination; Counterspell
+do
+cast Divination
+taps 0 0
+settle
+=== Collective Effort 9: one target gone, the rest happens
+players 2
+bf 0 Plains*3; Memnite*2
+bf 1 Goldenhide Ox; Air Elemental; Island
+hand 0 Collective Effort
+hand 1 Unsummon
+do
+cast Collective Effort
+mode 0,1,2
+cards Memnite
+target Air Elemental
+target Goldenhide Ox
+target p0
+pass
+cast Unsummon > Air Elemental
+settle
+zone hand 1 Air Elemental
+zone gy 1 Goldenhide Ox; Unsummon
+pt Memnite 2/2
+

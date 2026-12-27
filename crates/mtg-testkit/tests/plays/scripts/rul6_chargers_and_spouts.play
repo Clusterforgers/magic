@@ -1,0 +1,348 @@
+=== Bayek of Siwa 12: without abilities it stays face down
+players 2
+bf 0 Island*2; Mountain*3; Plains*3; Memnite
+hand 0 Bayek of Siwa; Turn to Frog
+do
+cast Bayek of Siwa
+opt face down
+settle
+cast Turn to Frog > down:Bayek of Siwa
+settle
+refuse faceup Bayek of Siwa
+
+=== Leonin Arbiter 5: paid while the search waits on the stack
+players 2
+bf 0 Forest*4
+bf 1 Leonin Arbiter
+lib 0 Island*10
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+ignore Leonin Arbiter
+settle
+cards Island
+settle
+count 0 Island 1
+
+=== Pyrohemia 1: a land that is a creature until end of turn keeps it
+players 2
+bf 0 Pyrohemia; Mishra's Factory; Wastes
+do
+act Mishra's Factory
+settle
+until 2.Main1
+count 0 Pyrohemia 1
+
+=== Pyrohemia 1: with no creature it goes
+players 2
+bf 0 Pyrohemia; Mishra's Factory; Wastes
+do
+until 2.Main1
+count 0 Pyrohemia 0
+
+=== Hellkite Charger 3: paid each time there is one more combat
+players 2
+bf 0 Hellkite Charger; Mountain*14
+do
+until Att
+attack Hellkite Charger>1
+settle
+y
+settle
+until Begin
+until Att
+attack Hellkite Charger>1
+settle
+y
+settle
+until Begin
+until Att
+attack Hellkite Charger>1
+settle
+n
+until 1.Main2
+life 1 5
+
+=== Alibou, Ancient Witness 1: haste lost after the attack changes nothing
+players 2
+bf 0 Alibou, Ancient Witness; Memnite !s; Swamp; Mountain
+hand 0 Terminate
+do
+until Att
+attack Memnite>1
+target p1
+settle
+scry -
+settle
+cast Terminate > Alibou, Ancient Witness
+settle
+attacking Memnite>1
+until Main2
+life 1 18
+
+=== Y'shtola Rhul 2: what came in the first end step triggers in the second
+players 2
+bf 0 Y'shtola Rhul; Celestine, the Living Saint
+gy 0 Memnite; Ornithopter
+do
+until 1.End
+order
+target Y'shtola Rhul
+target Memnite
+settle
+count 0 Memnite 1
+pass
+pass
+order
+target Ornithopter
+target Y'shtola Rhul
+settle
+count 0 Ornithopter 1
+until 2.Upkeep
+
+=== Lim-Dûl's Vault 3: with five cards left one sees the same five
+players 2
+bf 0 Island; Swamp
+lib 0 Memnite; Shock; Forest; Island; Swamp
+hand 0 Lim-Dûl's Vault
+do
+cast Lim-Dûl's Vault
+settle
+y
+cards Memnite; Shock; Forest; Island; Swamp
+n
+cards Memnite; Shock; Forest; Island; Swamp
+settle
+life 0 19
+size lib 0 5
+
+=== Fated Firepower 3: the damage is divided first, then each part grows
+players 2
+bf 0 Fated Firepower !kfire=2; Colossal Dreadmaw
+bf 1 Grizzly Bears
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 14
+
+=== Anzrag, the Quake-Mole 2: blocked twice, two more combats
+players 2
+bf 0 Anzrag, the Quake-Mole
+bf 1 Memnite*2
+do
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+block Memnite~1>Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+block Memnite>Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+until 1.Main2
+life 1 12
+
+=== Royal Assassin 2: untapped in response it lives
+players 2
+bf 0 Royal Assassin
+bf 1 Hill Giant !t; Quirion Ranger; Forest
+do
+act Royal Assassin > Hill Giant
+pass
+act Quirion Ranger
+target Hill Giant
+settle
+count 1 Hill Giant 1
+untapped Hill Giant
+
+=== Aetherspouts 2: the owner orders the cards
+players 2
+at 2 1 Main1
+bf 1 Memnite; Ornithopter
+bf 0 Island*5
+hand 0 Aetherspouts
+do
+until Att
+attack Memnite>0; Ornithopter>0
+pass
+cast Aetherspouts
+settle
+opt 0
+opt 0
+cards Ornithopter; Memnite
+settle
+until 4.Main1
+zone hand 1 Ornithopter
+
+=== Library of Leng 1: Null Profusion comes later, the maximum is two
+players 2
+bf 0 Library of Leng; Swamp*6
+hand 0 Null Profusion; Forest*4
+do
+cast Null Profusion
+settle
+until 2.Main1
+size hand 0 2
+size gy 0 2
+
+=== Library of Leng 1: it comes later, there is no maximum
+players 2
+bf 0 Null Profusion; Swamp
+hand 0 Library of Leng; Forest*4
+do
+cast Library of Leng
+settle
+until 2.Main1
+size hand 0 5
+
+=== Celestine, the Living Saint 2: chosen by the life gained until then
+players 2
+bf 0 Celestine, the Living Saint; Plains
+gy 0 Memnite; Grizzly Bears
+hand 0 Healing Salve
+do
+until 1.End
+refuse target gy:Grizzly Bears
+target gy:Memnite
+cast Healing Salve
+mode 0
+target p0
+settle
+count 0 Memnite 1
+count 0 Grizzly Bears 0
+
+=== Eldrazi Confluence 3: the modes in the order written
+players 2
+bf 0 Wastes*4; Hill Giant
+hand 0 Eldrazi Confluence
+do
+cast Eldrazi Confluence
+mode 1, 0, 2
+target Hill Giant
+target Hill Giant
+settle
+count 0 Hill Giant 1
+tapped Hill Giant
+count 0 Eldrazi Scion 1
+
+=== Persistent Constrictor 4: the counter cancelled, it comes back again
+players 2
+bf 0 Persistent Constrictor; Swamp*5; Mountain; Forest*4
+hand 0 Terminate; Murder; Lifecrafter's Gift
+do
+cast Terminate > Persistent Constrictor
+settle
+on Persistent Constrictor -1/-1 1
+cast Lifecrafter's Gift > Persistent Constrictor
+settle
+on Persistent Constrictor -1/-1 0
+on Persistent Constrictor +1/+1 1
+cast Murder > Persistent Constrictor
+settle
+count 0 Persistent Constrictor 1
+on Persistent Constrictor -1/-1 1
+
+=== Sudden Spoiling 5: a trigger still comes under split second
+players 2
+bf 0 Swamp*3
+bf 1 The Lord of Pain
+hand 0 Sudden Spoiling
+do
+cast Sudden Spoiling > p1
+target p1
+resolve
+life 1 17
+zone stack Sudden Spoiling
+settle
+pt The Lord of Pain 0/2
+
+=== Slaughter the Strong 2: all choose in turn order, then all sacrifice
+players 2
+bf 0 Grizzly Bears*2; Hill Giant; Plains*3
+bf 1 Colossal Dreadmaw; Memnite
+hand 0 Slaughter the Strong
+do
+cast Slaughter the Strong
+settle
+refuse cards Hill Giant; Grizzly Bears~1
+cards Grizzly Bears; Grizzly Bears
+count 0 Hill Giant 1
+cards Memnite
+settle
+count 0 Hill Giant 0
+count 0 Grizzly Bears 2
+count 1 Colossal Dreadmaw 0
+count 1 Memnite 1
+
+=== Crackling Doom 2: the damage goes elsewhere, the sacrifice comes
+players 2
+bf 0 Mountain; Plains; Swamp
+bf 1 Serra Angel; Pariah !a1.0; Colossal Dreadmaw
+hand 0 Crackling Doom
+do
+cast Crackling Doom
+settle
+life 1 20
+count 1 Colossal Dreadmaw 0
+count 1 Serra Angel 1
+
+=== Rakdos, Lord of Riots 3: life gained since does not matter
+players 2
+bf 0 Rakdos, Lord of Riots; Mountain*2
+bf 1 Plains
+hand 0 Lightning Bolt; Hill Giant
+hand 1 Healing Salve
+do
+cast Lightning Bolt > p1
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 20
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Carmen, Cruel Skymarcher 3: a sacrifice as a cost is answered first
+players 2
+bf 0 Carmen, Cruel Skymarcher; Mogg Fanatic
+do
+act Mogg Fanatic > p1
+resolve
+on Carmen, Cruel Skymarcher +1/+1 1
+life 1 20
+settle
+life 1 19
+
+=== Misleading Signpost 2, 4: another player is attacked, whatever it costs
+players 3
+at 2 1 Main1
+bf 1 Hill Giant
+bf 0 Island*3
+bf 2 Ghostly Prison
+hand 0 Misleading Signpost
+do
+until Att
+attack Hill Giant>0
+pass
+pass
+cast Misleading Signpost
+settle
+target Hill Giant
+settle
+opt 1
+settle
+attacking Hill Giant>2
+until Main2
+life 0 20
+life 2 17

@@ -1,0 +1,111 @@
+=== Curse of the Bloody Tome: exiled until a permanent leaves it comes back on a player
+players 2
+bf 0 Island*3
+bf 1 Memnite
+hand 0 Curse of the Bloody Tome
+bf 1 Plains*3; Forest*2
+hand 1 Banishing Light; Naturalize
+do
+cast Curse of the Bloody Tome > p1
+settle
+until 2.Main1
+cast Banishing Light
+settle
+target Curse of the Bloody Tome
+settle
+cast Naturalize > Banishing Light
+settle
+opt 1
+settle
+count 0 Curse of the Bloody Tome 1
+size exile 0
+
+=== Desecrated Tomb: a creature card cast from the graveyard leaves it
+players 2
+bf 0 Desecrated Tomb; Swamp*4
+gy 0 Memnite; Sol Ring
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Memnite
+stack 2
+resolve
+count 0 Bat 1
+settle
+cast gy:Sol Ring
+settle
+count 0 Bat 1
+
+=== Desecrated Tomb: a creature card cast as its Adventure
+players 2
+bf 0 Desecrated Tomb; Swamp*4; Mountain*3
+bf 1 Memnite
+gy 0 Bonecrusher Giant // Stomp
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Bonecrusher Giant
+opt 1
+target p1
+settle
+count 0 Bat 1
+life 1 18
+
+=== Kheru Goldkeeper: only in your own turn
+players 2
+bf 0 Kheru Goldkeeper; Mountain*5
+gy 0 Faithless Looting
+lib 0 Forest*5
+do
+cast gy:Faithless Looting
+settle
+count 0 Treasure 1
+
+=== Desecrated Tomb: a creature spell from the hand leaves no graveyard
+players 2
+bf 0 Desecrated Tomb
+hand 0 Memnite
+do
+cast Memnite
+stack 1
+
+=== Merciful Mandate: an ability that waits as combat ends never goes on the stack
+players 2
+bf 0 Plains*2; Arbiter of the Ideal !t
+bf 1 Hill Giant
+hand 0 Merciful Mandate
+lib 0 Forest*2
+do
+until 2.Att
+attack Hill Giant>0
+pass
+cast Merciful Mandate
+settle
+y
+settle
+stack 0
+until Main2
+size lib 0 2
+size hand 0 0
+
+=== Recommission: an artifact that is a creature on the battlefield gets the counter
+players 2
+bf 0 Plains*2; March of the Machines
+gy 0 Mind Stone
+hand 0 Recommission
+do
+cast Recommission > gy:Mind Stone
+settle
+pt Mind Stone 3/3
+
+=== Recommission: an artifact that is none gets none
+players 2
+bf 0 Plains*2
+gy 0 Mind Stone
+hand 0 Recommission
+do
+cast Recommission > gy:Mind Stone
+settle
+on Mind Stone +1/+1 0

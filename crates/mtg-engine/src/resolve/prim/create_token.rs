@@ -1,5 +1,6 @@
 //! `Effect::CreateToken`: tokens enter the battlefield under a player's control (CR 111).
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -10,6 +11,7 @@ use mtg_cards::effect::{Effect, TokenRef};
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::Ref;
 use mtg_cards::value::{Amount, CounterKind};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::aims::Alike;
@@ -96,7 +98,7 @@ impl From<Arc<CardDefinition>> for MadeFrom {
 
 /// What a token that is a copy of `named` is: its copiable values (CR 707.2) with the exceptions of the copy effect
 /// (CR 707.9b). An object that has left is read by last known information; one that cannot be copied (a transformed
-/// permanent) makes no token.
+/// permanent) makes no token, and neither does an instant or sorcery card, which is no permanent (CR 111.2).
 pub(super) fn copy_of_object(
     cx: &Cx<'_>,
     named: ObjectRef,
@@ -129,6 +131,9 @@ pub(super) fn copy_of_object(
             return Err(ResolveError::Unsupported("Effect.CreateToken.Copy.Except"));
         }
     }
+    if rul6_no_permanent(&values.types) {
+        return Ok(None);
+    }
     if no_mana_cost {
         values.mana_cost = None;
         for face in values.faces_excepted() {
@@ -140,6 +145,17 @@ pub(super) fn copy_of_object(
         copy_of: Some(named),
         back_up,
     }))
+}
+
+/// Whether a token of these card types could not be on the battlefield: an instant or a sorcery and nothing else.
+fn rul6_no_permanent(types: &BTreeSet<CardType>) -> bool {
+    !types.is_empty()
+        && types.iter().all(|kind| {
+            matches!(
+                kind,
+                CardType::Instant | CardType::Sorcery | CardType::Kindred
+            )
+        })
 }
 
 /// The tokens that are copies of each object `of` names (CR 111.10), each object once.
@@ -659,7 +675,7 @@ impl<'a> R6601Hosts<'a> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a token maker creates the number asked for each player it names, under that player's control, with the characteristics and the abilities of the description it names (inline or predefined), tapped when it says so; a token enters attacking only on its controller's own attack after attackers are declared, and the controller is asked which defender only when there is more than one and the effect names none; an unknown token is refused and a copy has the values of what it copies.
+    //! Goal: a token maker creates the number asked for each player it names, under that player's control, with the characteristics and the abilities of the description it names (inline or predefined), tapped when it says so; a token enters attacking only on its controller's own attack after attackers are declared, and the controller is asked which defender only when there is more than one and the effect names none; an unknown token is refused, a copy has the values of what it copies and a copy of an instant or sorcery card is no token.
     use rstest::rstest;
 
     use super::*;
@@ -866,6 +882,16 @@ mod tests {
         let abilities = crate::ability_reader::abilities_of(&game, made[0].object);
         assert_eq!(abilities.len(), 1);
         assert!(abilities[0].1.is_mana_ability());
+    }
+
+    #[rstest]
+    #[case::a_sorcery(&[CardType::Sorcery], true)]
+    #[case::a_kindred_instant(&[CardType::Kindred, CardType::Instant], true)]
+    #[case::a_creature(&[CardType::Creature], false)]
+    #[case::made_a_creature_by_the_exception(&[CardType::Creature, CardType::Instant], false)]
+    #[case::nothing_at_all(&[], false)]
+    fn rul6_a_copy_of_no_permanent_makes_no_token(#[case] types: &[CardType], #[case] none: bool) {
+        assert_eq!(rul6_no_permanent(&types.iter().copied().collect()), none);
     }
 
     #[test]

@@ -66,7 +66,7 @@ impl GameState {
         origin: crate::abilities::AbilitySource,
         ability: usize,
     ) -> bool {
-        self.r4701_boasts((source, origin, ability)) >= most
+        self.r4701_boasts(self.rul6_instance(source, origin, ability)) >= most
     }
 
     /// Records a boast of an ability a rule allows `most` times this turn; `false` when they were all used. The first use
@@ -78,7 +78,7 @@ impl GameState {
         origin: crate::abilities::AbilitySource,
         ability: usize,
     ) -> bool {
-        let key = (source, origin, ability);
+        let key = self.rul6_instance(source, origin, ability);
         if self.r4701_boasts(key) >= most {
             return false;
         }

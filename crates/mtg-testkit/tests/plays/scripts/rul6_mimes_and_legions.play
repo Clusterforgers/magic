@@ -1,0 +1,374 @@
+=== Gogo, Mysterious Mime 5: legendary as a copy, both stay
+players 2
+bf 0 Gogo, Mysterious Mime; Isamaru, Hound of Konda
+do
+until Begin
+settle
+target Isamaru, Hound of Konda
+settle
+y
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Gogo, Mysterious Mime 1
+pt Gogo, Mysterious Mime 4/2
+pt Isamaru, Hound of Konda 4/2
+
+=== Animar, Soul of Elements 1: the counter comes for the next one
+players 2
+bf 0 Animar, Soul of Elements !p1; Mountain*8
+hand 0 Hill Giant*2
+do
+cast Hill Giant
+settle
+taps 0 3
+cast Hill Giant
+settle
+taps 0 5
+
+=== Dawn of Hope 1: two with lifelink, two events
+players 2
+bf 0 Dawn of Hope; Vampire Nighthawk*2
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Dmg
+stack 2
+
+=== Dawn of Hope 1: one with lifelink against two is one event
+players 2
+bf 0 Dawn of Hope; Vampire Nighthawk
+bf 1 Grizzly Bears; Birds of Paradise; Air Elemental
+do
+until Att
+attack Vampire Nighthawk>1
+until Blk
+block Birds of Paradise>Vampire Nighthawk; Air Elemental>Vampire Nighthawk
+until Dmg
+damage Birds of Paradise=1; Air Elemental=1
+stack 1
+
+=== Forsaken Miner 1: given up for the cost of the crime
+players 2
+bf 0 Forsaken Miner; Swamp*2
+bf 1 Hill Giant
+hand 0 Bone Splinters
+do
+cast Bone Splinters > Hill Giant
+stack 2
+settle
+y
+settle
+count 0 Forsaken Miner 1
+zone gy 1 Hill Giant
+
+=== Primordial Hydra 1: counters count, not power
+players 2
+bf 0 Primordial Hydra !p6; Forest*2
+hand 0 Titanic Growth
+do
+cast Titanic Growth > Primordial Hydra
+settle
+pt Primordial Hydra 10/10
+isnt Primordial Hydra Trample
+
+=== Assemble the Legion 1: gone, as many as it had
+players 2
+at 2 1 End
+bf 0 Assemble the Legion !kmuster=2
+bf 1 Plains*2
+hand 1 Disenchant
+do
+until 3.Upkeep
+pass
+cast Disenchant > Assemble the Legion
+settle
+count 0 Soldier 2
+
+=== Starfield of Nyx 1: the Aura is attached to what its player chooses
+players 2
+at 2 1 End
+bf 0 Starfield of Nyx
+bf 1 Grizzly Bears; Hill Giant
+gy 0 Pacifism
+do
+until 3.Upkeep
+target gy:Pacifism
+settle
+y
+ask choose-cards 0
+cards Hill Giant
+settle
+attached Pacifism to Hill Giant
+
+=== Starfield of Nyx 1: nothing to enchant, it stays
+players 2
+at 2 1 End
+bf 0 Starfield of Nyx
+gy 0 Pacifism
+do
+until 3.Upkeep
+target gy:Pacifism
+settle
+y
+settle
+zone gy 0 Pacifism
+
+=== Banishing Light 2: Auras fall off, Equipment stays, counters are gone for good
+players 2
+bf 0 Plains*3; Bonesplitter !a1.0; Forest*2
+bf 1 Grizzly Bears !p2; Pacifism !a1.0
+hand 0 Banishing Light; Naturalize
+do
+cast Banishing Light
+settle
+target Grizzly Bears
+settle
+zone gy 1 Pacifism
+attached Bonesplitter to nothing
+cast Naturalize > Banishing Light
+settle
+pt Grizzly Bears 2/2
+
+=== Neoform 4: a token has mana value 0
+players 2
+bf 0 Plains*2; Forest; Island
+lib 0 Forest*2; Llanowar Elves; Grizzly Bears; Forest*2
+hand 0 Raise the Alarm; Neoform
+do
+cast Raise the Alarm
+settle
+cast Neoform
+cards Soldier~1
+settle
+cards Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+on Llanowar Elves +1/+1 1
+
+=== Conclave Mentor 2: not for itself as it enters
+players 2
+bf 0 Forest; Island; Llanowar Elves
+lib 0 Forest*2; Conclave Mentor; Forest*2
+hand 0 Neoform
+do
+cast Neoform
+settle
+cards Conclave Mentor
+settle
+on Conclave Mentor +1/+1 1
+
+=== Conclave Mentor 5: its power as it was
+players 2
+bf 0 Conclave Mentor !p2; Swamp*3
+hand 0 Murder
+do
+cast Murder > Conclave Mentor
+settle
+life 0 24
+
+=== Kiora, Behemoth Beckoner 1: a power raised by a static ability counts
+players 2
+bf 0 Kiora, Behemoth Beckoner !l7; Glorious Anthem; Mountain*4
+lib 0 Forest*4
+hand 0 Hill Giant
+do
+cast Hill Giant
+settle
+size hand 0 1
+
+=== Kiora, Behemoth Beckoner 2: smaller afterwards, the card is drawn
+players 2
+bf 0 Kiora, Behemoth Beckoner !l7; Mountain*3; Island*2
+bf 1 Swamp
+lib 0 Forest*4
+hand 0 Air Elemental
+hand 1 Disfigure
+do
+cast Air Elemental
+resolve
+pass
+cast Disfigure > Air Elemental
+settle
+size hand 0 1
+
+=== Dionus, Elvish Archdruid 5: another ability once it has come back
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves; Island*3
+hand 0 Displace
+do
+mana Llanowar Elves
+settle
+on Llanowar Elves +1/+1 1
+untapped Llanowar Elves
+cast Displace > Dionus, Elvish Archdruid
+settle
+mana Llanowar Elves
+settle
+on Llanowar Elves +1/+1 2
+
+=== Dionus, Elvish Archdruid 1: once each turn
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves
+do
+mana Llanowar Elves
+settle
+mana Llanowar Elves
+settle
+on Llanowar Elves +1/+1 1
+tapped Llanowar Elves
+
+=== Dictate of the Twin Gods 3: two of them, four times
+players 2
+bf 0 Dictate of the Twin Gods; Mountain
+bf 1 Dictate of the Twin Gods
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 12
+
+=== Worldspine Wurm 1: exiled before it goes into the library
+players 2
+bf 0 Worldspine Wurm; Swamp*3
+bf 1 Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > Worldspine Wurm
+resolve
+order
+stack 2
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Wurm 3
+zone exile Murder; Worldspine Wurm
+
+=== Lignify 5, 8: what adds stays, before and after
+players 2
+bf 0 Forest*5; Grizzly Bears
+hand 0 Giant Growth; Lignify; Naturalize
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Lignify > Grizzly Bears
+settle
+pt Grizzly Bears 3/7
+cast Naturalize > Lignify
+settle
+pt Grizzly Bears 5/5
+
+=== Lignify 7: every type but Treefolk is lost
+players 2
+bf 0 Masked Vandal; Lignify !a0.0
+do
+pt Masked Vandal 0/4
+is Masked Vandal Treefolk
+isnt Masked Vandal Goblin
+
+=== Force of Despair 1: a creature now, whatever it was as it came
+players 2
+bf 0 Wastes
+bf 1 Swamp*3; Memnite
+hand 0 Mishra's Factory
+hand 1 Force of Despair
+do
+land Mishra's Factory
+act Mishra's Factory#0
+settle
+pass
+cast Force of Despair
+settle
+zone gy 0 Mishra's Factory
+count 1 Memnite 1
+
+=== Perch Protection 2: life that can't change can't be paid
+players 2
+bf 0 Plains*6; Memnite
+hand 0 Perch Protection; Watery Grave
+do
+cast Perch Protection
+costs 65537
+settle
+count 0 Bird 0
+land Watery Grave
+n
+tapped Watery Grave
+life 0 20
+
+=== Professor Onyx 2: seven times over
+players 2
+life 1 22
+bf 0 Professor Onyx !l8
+do
+act Professor Onyx#3
+settle
+n
+settle
+n
+settle
+n
+settle
+n
+settle
+n
+settle
+n
+settle
+n
+settle
+life 1 1
+
+=== Professor Onyx 2: a card each time saves the life
+players 2
+life 1 22
+bf 0 Professor Onyx !l8
+hand 1 Forest*2
+do
+act Professor Onyx#3
+settle
+y
+cards Forest
+settle
+n
+settle
+y
+settle
+n
+settle
+n
+settle
+n
+settle
+n
+settle
+life 1 7
+zone gy 1 Forest; Forest
+
+=== Endbringer 1: untapped in the untap step of another
+players 2
+bf 0 Endbringer
+do
+act Endbringer#1 > p1
+settle
+tapped Endbringer
+until 2.Upkeep
+untapped Endbringer
+
+=== Rooftop Storm 1: the additional cost is paid
+players 2
+bf 0 Rooftop Storm
+gy 0 Grizzly Bears
+hand 0 Makeshift Mauler
+do
+cast Makeshift Mauler
+settle
+taps 0 0
+zone exile Grizzly Bears
+count 0 Makeshift Mauler 1
+
+=== Rooftop Storm 1: without a card for it no cast
+players 2
+bf 0 Rooftop Storm
+hand 0 Makeshift Mauler
+do
+cannot cast Makeshift Mauler

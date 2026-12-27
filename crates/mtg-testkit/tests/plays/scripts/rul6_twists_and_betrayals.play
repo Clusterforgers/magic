@@ -1,0 +1,405 @@
+=== The Eldest Reborn 3: its controller leaves, the stolen creature is exiled
+players 3
+bf 0 Swamp*5
+gy 1 Serra Angel
+hand 0 The Eldest Reborn
+do
+cast The Eldest Reborn
+settle
+until 4.Main1
+settle
+until 7.Main1
+target gy:Serra Angel
+settle
+count 0 Serra Angel 1
+concede 0
+settle
+zone exile Serra Angel
+count 1 Serra Angel 0
+
+=== Rev, Tithe Extractor 4: Rev's player leaves, the card stays face down in exile
+players 3
+bf 0 Rev, Tithe Extractor
+lib 1 Shock; Forest*5
+do
+until Att
+attack Rev, Tithe Extractor>1
+target Rev, Tithe Extractor
+settle
+until Main2
+settle
+size exile 1
+count 0 Treasure 1
+concede 0
+settle
+size exile 1
+
+=== Mnemonic Betrayal 3: exiled as it resolved it does not come back
+players 2
+bf 0 Swamp*4; Island*4; Mountain*2
+gy 1 Think Twice; Shock; Memnite
+hand 0 Mnemonic Betrayal
+do
+cast Mnemonic Betrayal
+settle
+zone exile Memnite; Mnemonic Betrayal; Shock; Think Twice
+cast Memnite
+settle
+count 0 Memnite 1
+until 2.Upkeep
+zone gy 1 Shock; Think Twice
+zone exile Mnemonic Betrayal
+
+=== Mnemonic Betrayal 5: its player leaves, the cards stay in exile
+players 3
+bf 0 Swamp*4; Island*4
+gy 1 Shock; Memnite
+hand 0 Mnemonic Betrayal
+do
+cast Mnemonic Betrayal
+settle
+cast Memnite
+settle
+concede 0
+settle
+until 2.Upkeep
+size gy 1 0
+zone exile Memnite; Shock
+
+=== Emiel the Blessed 1: a new object, the Aura falls and the Equipment stays
+players 2
+bf 0 Emiel the Blessed; Memnite !p2; Rancor !a0.1; Skullclamp !a0.1; Wastes*3
+do
+act Emiel the Blessed
+target Memnite
+settle
+n
+settle
+pt Memnite 1/1
+zone hand 0 Rancor
+count 0 Skullclamp 1
+
+=== Aminatou's Augury 2, 3: an artifact creature as either, an artifact land only at once
+players 2
+bf 0 Island*8
+hand 0 Aminatou's Augury
+lib 0 Memnite; Ornithopter; Seat of the Synod; Forest; Ancient Den; Shock; Lightning Bolt; Think Twice; Forest*4
+do
+cast Aminatou's Augury
+settle
+cards Forest
+settle
+count 0 Forest 1
+cast Memnite
+settle
+cast Ornithopter
+settle
+count 0 Memnite 1
+count 0 Ornithopter 1
+refuse land ex:Seat of the Synod
+cast Shock > p1
+settle
+refuse cast Lightning Bolt
+life 1 18
+
+=== Jodah, the Unifier 6: not cast it stays in exile
+players 2
+bf 0 Jodah, the Unifier; Plains
+hand 0 Isamaru, Hound of Konda
+lib 0 Forest; Mox Amber; Hill Giant; Forest*3
+do
+cast Isamaru, Hound of Konda
+settle
+n
+settle
+zone exile Mox Amber
+count 0 Isamaru, Hound of Konda 1
+pt Isamaru, Hound of Konda 4/4
+
+=== Ilharg, the Raze-Boar 3: its end step trigger resolves though it is back in the hand
+players 2
+bf 0 Ilharg, the Raze-Boar
+hand 0 Ball Lightning
+do
+until Att
+attack Ilharg, the Raze-Boar>1
+settle
+y
+until Main2
+life 1 8
+until End
+settle
+zone hand 0 Ball Lightning
+size gy 0 0
+
+=== Nulldrifter 4: the planeswalker sacrificed, the attack goes on and hits nobody
+players 2
+bf 0 Nulldrifter
+bf 1 Chandra Nalaar !l6; Suntail Hawk
+do
+until Att
+attack Nulldrifter>Chandra Nalaar
+settle
+cards Chandra Nalaar
+settle
+until Blk
+block Suntail Hawk>Nulldrifter
+until Main2
+life 1 20
+count 1 Suntail Hawk 0
+count 0 Nulldrifter 1
+
+=== Nulldrifter 4: unblocked it deals no damage
+players 2
+bf 0 Nulldrifter
+bf 1 Chandra Nalaar !l6; Memnite
+do
+until Att
+attack Nulldrifter>Chandra Nalaar
+settle
+cards Chandra Nalaar
+settle
+until Main2
+life 1 20
+
+=== Court of Ambition 6: the monarch dies of the damage on another's turn
+players 3
+bf 1 Memnite; Court of Ambition; Swamp*4
+bf 0 Hill Giant
+life 1 3
+do
+until Att
+attack Hill Giant>1
+settle
+until Main2
+left 1
+alive 2
+
+=== Y'shtola Rhul 4: damage stays between the two end steps
+players 2
+bf 0 Y'shtola Rhul; Hill Giant; Memnite; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > Hill Giant
+settle
+until End
+target Memnite
+settle
+pass
+pass
+target Memnite
+settle
+cast Shock > Hill Giant
+settle
+count 0 Hill Giant 0
+until 2.Upkeep
+count 0 Memnite 1
+
+=== Sphinx of the Second Sun 3: then the end step
+players 2
+at 3 0 Main1
+bf 0 Sphinx of the Second Sun; Forest !t
+do
+until Main2
+settle
+until Upkeep
+untapped Forest
+until Draw
+size hand 0 1
+until End
+turn 3 0
+
+=== Mistveil Plains 2: the white permanents gone the ability resolves
+players 2
+bf 0 Mistveil Plains; Plains; Savannah Lions; Suntail Hawk
+bf 1 Mountain
+gy 0 Shock
+hand 1 Shock
+do
+act Mistveil Plains
+target gy:Shock
+pass
+cast Shock > Savannah Lions
+resolve
+settle
+zone gy 0 Savannah Lions
+
+=== One with the Multiverse 4: a second one gives another free spell
+players 2
+bf 0 One with the Multiverse; Island
+hand 0 One with the Multiverse; Hill Giant; Serra Angel
+do
+cast One with the Multiverse
+settle
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+refuse cast Serra Angel
+
+=== Yuriko, the Tiger's Shadow 1: from the command zone, at the same player
+players 3
+commander
+cmd 0 Yuriko, the Tiger's Shadow
+bf 0 Memnite; Island; Swamp
+do
+until Att
+attack Memnite>2
+until Blk
+act Yuriko, the Tiger's Shadow
+settle
+attacking Yuriko, the Tiger's Shadow>2
+zone hand 0 Memnite
+
+=== Fighter Class 8: no third level at the first
+players 2
+bf 0 Fighter Class; Mountain*8; Plains*2
+do
+act Fighter Class
+settle
+act Fighter Class
+settle
+refuse act Fighter Class
+
+=== Liliana of the Dark Realms 2: no Swamp to find
+players 2
+bf 0 Liliana of the Dark Realms !l3
+lib 0 Forest*5
+do
+act Liliana of the Dark Realms#0
+settle
+on Liliana of the Dark Realms loyalty 4
+size hand 0 0
+
+=== Overlord of the Balemurk 4: impending is still a creature spell
+players 2
+bf 0 Swamp*2
+bf 1 Island*2
+hand 0 Overlord of the Balemurk
+hand 1 Essence Scatter
+do
+cast Overlord of the Balemurk
+pass
+cast Essence Scatter > stack:Overlord of the Balemurk
+settle
+zone gy 0 Overlord of the Balemurk
+
+=== Settle the Wreckage 1: two exiled, one land found
+players 2
+at 2 1 Main1
+bf 0 Plains*4
+bf 1 Memnite; Ornithopter; Hill Giant
+lib 1 Forest; Shock*5
+hand 0 Settle the Wreckage
+do
+until Att
+attack Memnite>0; Hill Giant>0
+pass
+cast Settle the Wreckage > p1
+settle
+y
+cards Forest
+settle
+count 1 Forest 1
+count 1 Hill Giant 0
+tapped Forest
+
+=== Thunderfoot Baloth 4: without the commander the damage kills
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Thunderfoot Baloth; Memnite; Plains
+bf 1 Mountain*2; Swamp*3
+hand 1 Shock; Murder
+do
+cast Isamaru, Hound of Konda
+settle
+pt Memnite 3/3
+pass
+cast Shock > Memnite
+settle
+count 0 Memnite 1
+pass
+cast Murder > Isamaru, Hound of Konda
+settle
+y
+settle
+count 0 Memnite 0
+
+=== Ashiok, Dream Render 5: the milled cards are exiled with the rest
+players 2
+bf 0 Ashiok, Dream Render !l5
+gy 1 Shock
+do
+act Ashiok, Dream Render
+target p1
+settle
+size gy 1 0
+size exile 5
+
+=== Teferi's Time Twist 5: it comes back with a counter
+players 2
+bf 0 Island*2; Memnite !p2
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > Memnite
+settle
+count 0 Memnite 0
+until End
+settle
+on Memnite +1/+1 1
+
+=== Teferi's Time Twist 5: a permanent that is no creature gets none
+players 2
+bf 0 Island*2; Sol Ring
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > Sol Ring
+settle
+until End
+settle
+on Sol Ring +1/+1 0
+
+=== Lich-Knights' Conquest 2: nothing sacrificed, nothing returned
+players 2
+bf 0 Swamp*5; Sol Ring
+gy 0 Memnite
+hand 0 Lich-Knights' Conquest
+do
+cast Lich-Knights' Conquest
+settle
+cards -
+settle
+count 0 Memnite 0
+count 0 Sol Ring 1
+
+=== Ugin's Labyrinth 1: with two exiled both return
+players 2
+bf 0 Yarok, the Desecrated
+hand 0 Ugin's Labyrinth; Ulamog, the Infinite Gyre; Kozilek, Butcher of Truth
+do
+land Ugin's Labyrinth
+settle
+y
+cards Ulamog, the Infinite Gyre
+settle
+y
+cards Kozilek, Butcher of Truth
+settle
+size exile 2
+until 3.Main1
+act Ugin's Labyrinth
+settle
+size exile 0
+
+=== Elder Gargaroth 1: the Beast does not attack in this combat
+players 2
+bf 0 Elder Gargaroth; Fervor
+do
+until Att
+attack Elder Gargaroth>1
+mode 0
+settle
+until Main2
+count 0 Beast 1
+life 1 14
+

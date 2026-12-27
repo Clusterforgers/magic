@@ -1972,11 +1972,13 @@ impl<'a> Scope<'a> {
             Ref::OpponentsOf(inner) => self.r5523_opponents_of(inner)?,
             Ref::OwnerOf(inner) => self.seats_of(inner, |seen| seen.owner)?,
             Ref::OrController(inner) => self.players_or_controllers(inner)?,
-            Ref::Each(selector) => self
-                .matching(selector)?
-                .into_iter()
-                .map(Target::Object)
-                .collect(),
+            Ref::Each(selector) => {
+                let mut found = self.matching(selector)?;
+                if ce6_face_down_exile::rul6_by_characteristics(selector) {
+                    self.ce6_keep_hidden_apart(selector, &mut found)?;
+                }
+                found.into_iter().map(Target::Object).collect()
+            }
             Ref::Union(parts) => self.union_refs(parts)?,
         })
     }

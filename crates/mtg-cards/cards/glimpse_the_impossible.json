@@ -26,7 +26,8 @@
                     {
                       "Move": {
                         "what": { "Each": [{ "Is": { "Bound": "impulse" } }, { "In": "Exile" }] },
-                        "to": "Graveyard"
+                        "to": "Graveyard",
+                        "as": "dropped"
                       }
                     },
                     {
@@ -49,7 +50,7 @@
                           }
                         },
                         "count": {
-                          "Count": [{ "Is": { "Bound": "impulse" } }, { "In": "Graveyard" }]
+                          "Count": [{ "Is": { "Bound": "dropped" } }, { "In": "Graveyard" }]
                         }
                       }
                     }

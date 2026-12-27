@@ -1,0 +1,462 @@
+=== Blacksmith's Skill 1: an artifact creature by the time it resolves
+players 2
+bf 0 Plains; Wastes; Mishra's Factory
+hand 0 Blacksmith's Skill
+do
+cast Blacksmith's Skill > Mishra's Factory
+act Mishra's Factory#0
+settle
+pt Mishra's Factory 4/4
+is Mishra's Factory Indestructible
+
+=== Endless Ranks of the Dead 2: the first one's tokens count for the second
+players 2
+at 2 1 End
+bf 0 Endless Ranks of the Dead*2; Diregraf Ghoul*4
+do
+until 3.Upkeep
+order
+resolve
+count 0 Zombie 2
+resolve
+count 0 Zombie 5
+
+=== Endless Ranks of the Dead 1: one is too few
+players 2
+at 2 1 End
+bf 0 Endless Ranks of the Dead; Diregraf Ghoul
+do
+until 3.Upkeep
+settle
+count 0 Zombie 0
+
+=== Plargg and Nassari 1, 6, 7: the spell cast first is there for the second
+players 4
+at 4 3 End
+bf 0 Plargg and Nassari
+lib 0 Twincast; Forest*3
+lib 1 Memnite; Forest*3
+lib 2 Shock; Forest*3
+lib 3 Forest; Hill Giant; Forest*3
+do
+until 5.Upkeep
+settle
+opt 1
+settle
+cards Hill Giant
+settle
+cards Shock
+y
+target p1
+cards Twincast
+y
+target stack:Shock
+settle
+target p1
+settle
+life 1 16
+zone exile Forest; Hill Giant; Memnite
+
+=== Scurry Oak 3: the one that entered is gone, its last size counts
+players 2
+bf 0 Scurry Oak; Mountain*4
+bf 1 Mountain
+hand 0 Hill Giant
+hand 1 Lightning Bolt
+do
+cast Hill Giant
+resolve
+stack 1
+pass
+cast Lightning Bolt > Hill Giant
+settle
+on Scurry Oak +1/+1 1
+
+=== Master Transmuter 1, 2: returned for the cost it comes back, a new object
+players 2
+bf 0 Master Transmuter !p1; Island*2
+do
+act Master Transmuter
+settle
+y
+settle
+count 0 Master Transmuter 1
+untapped Master Transmuter
+on Master Transmuter +1/+1 0
+
+=== Jetmir, Nexus of Revels 1: the ninth dies of the first strike, no second blow
+players 2
+life 1 60
+bf 0 Jetmir, Nexus of Revels; Memnite*8
+bf 1 White Knight
+do
+until Att
+attack Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1
+until Blk
+block White Knight>Memnite~1
+until First
+damage White Knight=4
+settle
+count 0 Memnite 7
+life 1 32
+until EndC
+life 1 32
+
+=== Alibou, Ancient Witness 3: nothing tapped, no damage and no scry
+players 2
+bf 0 Alibou, Ancient Witness; Memnite; Brave the Sands
+do
+until Att
+attack Memnite>1
+target p1
+settle
+life 1 20
+
+=== Kindred Summons 1: fewer in the library than asked for
+players 2
+bf 0 Llanowar Elves*2; Forest*7
+lib 0 Forest*2; Elvish Mystic; Forest*3
+hand 0 Kindred Summons
+do
+cast Kindred Summons
+settle
+opt Elf
+settle
+count 0 Elvish Mystic 1
+size lib 0 5
+
+=== Nether Traitor 6: dead together with another it does not see it
+players 2
+bf 0 Nether Traitor; Memnite; Plains*4; Swamp*2
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+stack 0
+zone gy 0 Memnite; Nether Traitor; Wrath of God
+
+=== Nether Traitor 4: two dead, back once
+players 2
+bf 0 Memnite*2; Mountain*2; Swamp*2
+gy 0 Nether Traitor
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+y
+settle
+count 0 Nether Traitor 1
+n
+settle
+count 0 Nether Traitor 1
+
+=== Nether Traitor 3: a token dies too
+players 2
+bf 0 Plains*2; Swamp; Mountain
+gy 0 Nether Traitor
+hand 0 Raise the Alarm; Shock
+do
+cast Raise the Alarm
+settle
+cast Shock > Soldier~1
+settle
+y
+settle
+count 0 Nether Traitor 1
+
+=== Rest in Peace 2: destroyed it is exiled, and the spell goes to the graveyard
+players 2
+bf 0 Rest in Peace
+bf 1 Plains*2
+hand 1 Disenchant
+do
+pass
+cast Disenchant > Rest in Peace
+settle
+zone exile Rest in Peace
+zone gy 1 Disenchant
+
+=== Rest in Peace 3: madness works from exile
+players 2
+bf 0 Rest in Peace; Mountain*2
+lib 0 Forest*5
+hand 0 Faithless Looting; Fiery Temper; Memnite
+do
+cast Faithless Looting
+settle
+cards Fiery Temper; Memnite
+settle
+y
+target p1
+settle
+life 1 17
+
+=== Y'shtola Rhul 1: the additional end step, and only one
+players 2
+bf 0 Y'shtola Rhul; Wall of Omens
+lib 0 Forest*8
+do
+until End
+target Wall of Omens
+settle
+size hand 0 1
+pass
+pass
+target Wall of Omens
+settle
+size hand 0 2
+pass
+pass
+turn 2 1
+
+=== Y'shtola Rhul 3: the target gone, no other end step
+players 2
+bf 0 Y'shtola Rhul; Memnite
+bf 1 Mountain
+hand 1 Shock
+do
+until End
+target Memnite
+pass
+cast Shock > Memnite
+settle
+pass
+pass
+turn 2 1
+
+=== Disdainful Stroke 2: X as chosen
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Blaze
+hand 1 Disdainful Stroke
+do
+cast Blaze
+num 3
+target p1
+pass
+cast Disdainful Stroke > stack:Blaze
+settle
+life 1 20
+
+=== Disdainful Stroke 2: X too small
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Blaze
+hand 1 Disdainful Stroke
+do
+cast Blaze
+num 2
+target p1
+pass
+cannot cast Disdainful Stroke
+
+=== Conduit of Ruin 4: both for the first creature spell, none for the second
+players 2
+bf 0 Conduit of Ruin*2; Mountain*8
+hand 0 Hill Giant*2
+do
+cast Hill Giant
+settle
+taps 0 1
+cast Hill Giant
+settle
+taps 0 5
+
+=== Starfall Invocation 1: the card is chosen as it resolves
+players 2
+bf 0 Plains*5; Air Elemental; Memnite
+lib 1 Forest*4
+hand 0 Starfall Invocation
+do
+cast Starfall Invocation
+costs 65537
+settle
+cards Air Elemental
+settle
+count 0 Air Elemental 1
+size hand 1 1
+zone gy 0 Memnite; Starfall Invocation
+
+=== Nexus of Fate 1: discarded it goes into the library
+players 2
+bf 0 Mountain
+lib 0 Forest*5
+hand 0 Faithless Looting; Nexus of Fate; Memnite
+do
+cast Faithless Looting
+settle
+cards Nexus of Fate; Memnite
+settle
+zone gy 0 Faithless Looting; Memnite
+size lib 0 4
+
+=== Manabarbs 2, 3: one for each land, above the spell
+players 2
+bf 0 Mountain*4
+bf 1 Manabarbs
+hand 0 Hill Giant
+do
+cast Hill Giant
+stack 5
+resolve
+life 0 19
+settle
+life 0 16
+count 0 Hill Giant 1
+
+=== Displace 1: a token does not come back
+players 2
+bf 0 Plains*2; Island*3; Memnite !p1
+hand 0 Raise the Alarm; Displace
+do
+cast Raise the Alarm
+settle
+cast Displace
+target Soldier~1; Memnite
+settle
+count 0 Soldier 1
+on Memnite +1/+1 0
+
+=== Fury 1: the division stays, the missing one's share is lost
+players 2
+bf 0 Mountain*5
+bf 1 Hill Giant; Air Elemental; Island
+hand 0 Fury
+hand 1 Unsummon
+do
+cast Fury
+settle
+target Hill Giant; Air Elemental
+divide Hill Giant=2; Air Elemental=2
+pass
+cast Unsummon > Air Elemental
+settle
+damaged Hill Giant 2
+
+=== Together Forever 1: the counter gone later, it returns all the same
+players 2
+bf 0 Together Forever; Memnite !p1; Hex Parasite; Swamp*2; Mountain*2
+hand 0 Shock
+do
+mana Swamp
+act Together Forever > Memnite
+settle
+act Hex Parasite
+num 1
+target Memnite
+settle
+opt 0
+settle
+on Memnite +1/+1 0
+cast Shock > Memnite
+settle
+zone hand 0 Memnite
+
+=== Virtue of Knowledge 6: those that enter with it
+players 2
+bf 0 Plains*6
+gy 0 Virtue of Knowledge // Vantress Visions; Blood Sun
+lib 0 Forest*6
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+size hand 0 2
+
+=== Virtue of Knowledge 17: both cards come back
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Plains*3
+bf 1 Grizzly Bears; Hill Giant; Island
+hand 0 Banisher Priest
+hand 1 Unsummon
+do
+cast Banisher Priest
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+size exile 2
+pass
+cast Unsummon > Banisher Priest
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 1
+size exile 0
+
+=== The Earth King 1: counted as it triggers
+players 2
+bf 0 The Earth King; Air Elemental*2
+bf 1 Island
+lib 0 Forest*4
+hand 1 Unsummon
+do
+until Att
+attack Air Elemental>1; Air Elemental>1
+pass
+cast Unsummon > Air Elemental~1
+settle
+cards Forest; Forest
+settle
+count 0 Forest 2
+
+=== Consuming Corruption 2: the target gone, no life
+players 2
+bf 0 Swamp*3
+bf 1 Hill Giant; Island
+hand 0 Consuming Corruption
+hand 1 Unsummon
+do
+cast Consuming Corruption > Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+life 0 20
+
+=== Oblivion Sower 1: a land exiled another way comes too
+players 2
+bf 0 Wastes*6; Tormod's Crypt
+gy 1 Forest
+lib 1 Memnite*3; Island; Memnite*3
+hand 0 Oblivion Sower
+do
+act Tormod's Crypt > p1
+settle
+cast Oblivion Sower
+settle
+target p1
+settle
+cards Forest; Island
+settle
+count 0 Forest 1
+count 0 Island 1
+
+=== God-Eternal Oketra 6: exiled and back at once, its trigger does nothing
+players 2
+bf 0 God-Eternal Oketra; Island*3
+lib 0 Forest*5
+hand 0 Displace
+do
+cast Displace > God-Eternal Oketra
+settle
+y
+settle
+count 0 God-Eternal Oketra 1
+size lib 0 5
+
+=== God-Eternal Oketra 6: exiled for a while, the library has it first
+players 2
+bf 0 God-Eternal Oketra; Island*2
+lib 0 Forest*5
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > God-Eternal Oketra
+settle
+y
+settle
+size lib 0 6
+until End
+settle
+count 0 God-Eternal Oketra 0
+size lib 0 6

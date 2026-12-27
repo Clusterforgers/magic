@@ -116,7 +116,9 @@ fn replaced(
 ) -> Result<Processed, EngineError> {
     let proposed = crate::prohibit::filter(state, proposed);
     let proposed = crate::r6008_face_down::r6008_turned_up_first(state, proposed);
+    let rul6_asks = crate::exile_return::rul6_asks_host(state, &proposed);
     if !(state.possible.replacements
+        || rul6_asks
         || state.possible.protection
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
@@ -136,6 +138,7 @@ fn replaced(
     let shields = shields_of(state);
     if sources.is_empty()
         && shields.is_empty()
+        && !rul6_asks
         && !state.possible.protection
         && !proposed
             .iter()
@@ -2428,7 +2431,8 @@ impl Pass<'_> {
             object: spell.reference(),
             controller: spell.controller(),
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Hand)),
-            is_self: true,
+            // Buyback is a static ability, no part of what the spell does (CR 614.15, 702.27a).
+            is_self: false,
         })
     }
 
@@ -5024,10 +5028,12 @@ impl Pass<'_> {
         controller: PlayerId,
         life: u32,
     ) -> Result<Asked<bool>, EngineError> {
-        let can_pay = self
-            .state
-            .player(controller)
-            .is_some_and(|p| u32::try_from(p.life()).is_ok_and(|have| have >= life));
+        let can_pay = life == 0
+            || (!crate::rules::cant_lose_life(self.state, controller)
+                && self
+                    .state
+                    .player(controller)
+                    .is_some_and(|p| u32::try_from(p.life()).is_ok_and(|have| have >= life)));
         match self.answer() {
             None => Ok(Asked::Ask(Decision {
                 player: controller,
@@ -5550,6 +5556,49 @@ mod tests {
             Processed::Events(events) => events,
             other @ Processed::Ask { .. } => panic!("events were expected, got {other:?}"),
         }
+    }
+
+    /// Life is paid as a land enters only by a player who has it and can lose it (CR 119.4, 119.8).
+    #[rstest]
+    #[case::enough(2, None, false)]
+    #[case::more_than_there_is(21, None, true)]
+    #[case::life_that_cant_be_lost(2, Some("CantLoseLife"), true)]
+    #[case::life_that_cant_change(2, Some("LifeTotalCantChange"), true)]
+    #[case::nothing_of_life_that_cant_change(0, Some("LifeTotalCantChange"), false)]
+    fn rul6_life_for_an_untapped_land(
+        #[case] life: u32,
+        #[case] rule: Option<&str>,
+        #[case] only_no: bool,
+    ) {
+        let shock = format!(
+            r#"{{"Replacement":{{"when":{{"Enters":{{"what":["This"]}}}},"by":{{"PayLifeOrTapped":{life}}}}}}}"#
+        );
+        let land = CardDefinition::new("Shock land")
+            .with_type(CardType::Land)
+            .with_rules(replacement(&shock));
+        let rule = rule.map(|rule| format!(r#"{{"Rule":{{"rule":{{"{rule}":"You"}}}}}}"#));
+        let game = state(
+            vec![vec![std::sync::Arc::new(land)], vec![]],
+            vec![
+                rule.iter()
+                    .map(|rule| with("Rule", &[rule.as_str()]))
+                    .collect(),
+                vec![],
+            ],
+        );
+        let object = game.zone(Zone::Hand(ME))[0];
+        let played = Event::LandPlayed {
+            player: ME,
+            object,
+            face: None,
+        };
+        let Processed::Ask { decision, .. } = process(&game, vec![played], &[]).unwrap() else {
+            panic!("the player is asked");
+        };
+        let DecisionKind::YesNo(options) = decision.kind else {
+            panic!("a yes or no was expected");
+        };
+        assert_eq!(options.only_no, only_no);
     }
 
     fn table_of_two_effects() -> GameState {

@@ -485,6 +485,26 @@ fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     Ok(())
 }
 
+/// An additional upkeep step begins: new to their controller are only the permanents that came under their control since
+/// the upkeep before it began, so echo asks for no cost twice (CR 702.30a).
+fn rul6_new_since_the_upkeep(state: &mut GameState) {
+    let held: Vec<(ObjectId, Option<PlayerId>)> = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .map(|id| (*id, controller_of(state, *id)))
+        .collect();
+    for (id, controller) in held {
+        if let Some(perm) = state
+            .objects
+            .get_mut(&id)
+            .and_then(|o| o.permanent.as_mut())
+        {
+            perm.new_to = controller
+                .filter(|player| state.turn.active() == *player && perm.sick_for(*player));
+        }
+    }
+}
+
 /// The permanents of the players whose turn begins (the active player, and in Two-Headed Giant their teammate, CR 805.3).
 /// One a player has held since their previous turn began is no longer held back (CR 302.6); one that was held back is
 /// recorded as new to them, which echo reads in the upkeep (`PermanentState::is_new_to`). A turn of another player, a
@@ -666,6 +686,9 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
                 state.turn.r5500_in_lone = false;
             }
             if *step == Step::Upkeep {
+                if state.turn.rul6_again(*step) {
+                    rul6_new_since_the_upkeep(state);
+                }
                 state.rmt8_mark_upkeep();
             }
             crate::player_control::r6701_step_began(state, *step);

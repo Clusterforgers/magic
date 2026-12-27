@@ -466,6 +466,15 @@ pub(crate) fn gone(state: &GameState) -> Vec<Event> {
         .collect()
 }
 
+/// The removal of every waiting trigger: what triggered before a turn or a phase is ended and is not on the stack yet
+/// ceases to exist (CR 724.1a, 724.2a).
+pub(crate) fn rul6_ended(state: &GameState) -> impl Iterator<Item = Event> + '_ {
+    state
+        .pending_triggers
+        .iter()
+        .map(|waiting| removing(waiting))
+}
+
 /// What the engine does next about the triggers waiting for the stack, if any are.
 ///
 /// Called where a player would receive priority, after state-based actions (CR 117.5, 603.3): the active player's

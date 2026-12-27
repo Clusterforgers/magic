@@ -752,6 +752,27 @@ impl GameState {
         self.triggers_possible || !self.delayed.is_empty() || !self.ring.is_empty()
     }
 
+    /// The key the uses of an ability are counted under. The abilities a permanent has as a copy are not those it had
+    /// before, nor those of an earlier copy of the same thing, so each copy effect counts from none.
+    pub(crate) fn rul6_instance(
+        &self,
+        source: ObjectRef,
+        origin: AbilitySource,
+        ability: usize,
+    ) -> (ObjectRef, AbilitySource, usize) {
+        let copied = match origin {
+            AbilitySource::Printed | AbilitySource::PrintedKeyword(_) => self
+                .object(source.id)
+                .filter(|object| object.counter() == source.counter)
+                .and_then(|object| object.copy_effect())
+                .and_then(|copy| usize::try_from(copy.timestamp()).ok()),
+            _ => None,
+        };
+        // An index of an ability is far below the shift, so no two instances share a key.
+        let instance = copied.map_or(0, |timestamp| timestamp.wrapping_add(1) << 12);
+        (source, origin, ability | instance)
+    }
+
     /// Whether the once-each-turn ability `ability` of `source` has been used this turn, or the once-each-game one this game.
     pub(crate) fn limit_spent(
         &self,
@@ -760,7 +781,7 @@ impl GameState {
         origin: AbilitySource,
         ability: usize,
     ) -> bool {
-        let key = (source, origin, ability);
+        let key = self.rul6_instance(source, origin, ability);
         if let Limit::TimesPerTurn(most) = limit {
             return self.tallies.limit_uses.get(&key).copied().unwrap_or(0) >= most;
         }
@@ -779,11 +800,8 @@ impl GameState {
         origin: AbilitySource,
         index: usize,
     ) {
-        let count = self
-            .tallies
-            .resolved
-            .entry((source, origin, index))
-            .or_insert(0);
+        let key = self.rul6_instance(source, origin, index);
+        let count = self.tallies.resolved.entry(key).or_insert(0);
         *count = count.saturating_add(1);
     }
 
@@ -796,7 +814,7 @@ impl GameState {
     ) -> u32 {
         self.tallies
             .resolved
-            .get(&(source, origin, index))
+            .get(&self.rul6_instance(source, origin, index))
             .copied()
             .unwrap_or(0)
     }
@@ -814,7 +832,7 @@ impl GameState {
         origin: AbilitySource,
         ability: usize,
     ) -> bool {
-        let key = (source, origin, ability);
+        let key = self.rul6_instance(source, origin, ability);
         match limit {
             Limit::OncePerTurn | Limit::OncePerTurnDone => self.limits_spent.insert(key),
             Limit::OncePerGame => self.game_limits_spent.insert(key),

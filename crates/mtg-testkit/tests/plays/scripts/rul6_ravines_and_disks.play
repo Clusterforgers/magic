@@ -1,0 +1,589 @@
+=== Vraska's Fall 1: nothing to sacrifice
+players 2
+bf 0 Swamp*3
+hand 0 Vraska's Fall
+do
+cast Vraska's Fall
+settle
+counters 1 poison 1
+
+=== Dionus, Elvish Archdruid 4: two of them, two abilities
+players 2
+bf 0 Dionus, Elvish Archdruid*2; Mirror Gallery; Llanowar Elves
+do
+mana Llanowar Elves
+settle
+on Llanowar Elves +1/+1 2
+untapped Llanowar Elves
+
+=== Mimic Vat 7: the exile countered, the token stays with haste
+players 2
+bf 0 Mimic Vat; Grizzly Bears; Mountain; Wastes*3
+bf 1 Island
+hand 0 Shock*2
+hand 1 Stifle
+do
+mana Mountain
+cast Shock > Grizzly Bears
+settle
+y
+settle
+act Mimic Vat
+settle
+count 0 Grizzly Bears 1
+until End
+pass
+cast Stifle > stack:ability of Mimic Vat
+settle
+until 3.Att
+count 0 Grizzly Bears 1
+is Grizzly Bears Haste
+
+=== Blade Historian 1: gone between the two damage steps
+players 2
+bf 0 Blade Historian; Grizzly Bears
+bf 1 Mountain*2
+hand 1 Lightning Strike
+do
+until Att
+attack Blade Historian>1; Grizzly Bears>1
+until First
+life 1 16
+pass
+cast Lightning Strike > Blade Historian
+settle
+until Main2
+life 1 16
+
+=== Dragonstorm Globe 1: a Dragon that enters with it
+players 2
+bf 0 Dragonstorm Globe; Shivan Dragon; Nevinyrral's Disk; Plains*4; Wastes
+hand 0 Faith's Reward
+do
+mana Wastes
+act Nevinyrral's Disk
+settle
+cast Faith's Reward
+settle
+count 0 Dragonstorm Globe 1
+pt Shivan Dragon 5/5
+on Shivan Dragon +1/+1 0
+
+=== Rampaging Ferocidon 4: another creature enters with it
+players 2
+bf 0 Rampaging Ferocidon; Grizzly Bears; Nevinyrral's Disk; Plains*4; Wastes
+hand 0 Faith's Reward
+do
+mana Wastes
+act Nevinyrral's Disk
+settle
+cast Faith's Reward
+settle
+count 0 Grizzly Bears 1
+life 0 19
+
+=== Prime Speaker Zegana 3: a creature that enters with it is not looked at
+players 2
+bf 0 Prime Speaker Zegana; Colossal Dreadmaw; Nevinyrral's Disk; Plains*4; Wastes
+hand 0 Faith's Reward
+lib 0 Forest*5
+do
+mana Wastes
+act Nevinyrral's Disk
+settle
+cast Faith's Reward
+settle
+pt Prime Speaker Zegana 1/1
+size hand 0 1
+
+=== Gandalf the White 8: it leaves with the others and doubles its own leaving
+players 2
+bf 0 Gandalf the White; Zulaport Cutthroat; Nevinyrral's Disk; Wastes
+do
+act Nevinyrral's Disk
+resolve
+settle
+life 1 17
+
+=== Estrid's Invocation 10: an enchantment that enters with it is no choice
+players 2
+bf 0 Estrid's Invocation; Glorious Anthem; Nevinyrral's Disk; Plains*4; Wastes
+hand 0 Faith's Reward
+do
+mana Wastes
+act Nevinyrral's Disk
+settle
+cast Faith's Reward
+settle
+count 0 Glorious Anthem 1
+count 0 Estrid's Invocation 1
+
+=== Murkfiend Liege 3: what stays tapped in your own untap step untaps in another's
+players 2
+bf 0 Murkfiend Liege; Nettle Sentinel !t; Hill Giant !t
+do
+until 2.Upkeep
+untapped Nettle Sentinel
+tapped Hill Giant
+
+=== Gauntlet of Power 1: no color chosen
+players 2
+bf 0 Mirage Mirror; Forest*2; Wastes*7; Grizzly Bears
+hand 0 Gauntlet of Power
+do
+cast Gauntlet of Power
+settle
+opt Green
+settle
+pt Grizzly Bears 3/3
+act Mirage Mirror > Gauntlet of Power
+settle
+pt Grizzly Bears 3/3
+mana Forest
+pool 0 GG
+
+=== Uncharted Haven 1: no color chosen, no mana
+players 2
+bf 0 Thespian's Stage; Wastes*2
+bf 1 Uncharted Haven
+do
+act Thespian's Stage > Uncharted Haven
+settle
+until 3.Main1
+count 0 Uncharted Haven 1
+refuse mana Uncharted Haven
+
+=== Outpost Siege 6: a copy makes a choice of its own
+players 2
+bf 0 Mountain*5; Island*3; Memnite
+hand 0 Outpost Siege; Copy Enchantment; Shock
+do
+cast Outpost Siege
+settle
+opt Khans
+settle
+cast Copy Enchantment
+settle
+cards Outpost Siege
+settle
+opt Dragons
+settle
+cast Shock > Memnite
+settle
+target p1
+settle
+life 1 19
+stack 0
+
+=== Raging Ravine 1: come under control this turn
+players 2
+bf 0 Raging Ravine !s; Mountain*3; Forest
+do
+act Raging Ravine
+settle
+pt Raging Ravine 3/3
+refuse mana Raging Ravine
+until Main2
+life 1 20
+
+=== Tishana's Tidebinder 3: the source is no artifact, creature or planeswalker
+players 2
+bf 0 Impact Tremors
+hand 0 Memnite*2
+bf 1 Island*3
+hand 1 Tishana's Tidebinder
+do
+cast Memnite
+resolve
+pass
+cast Tishana's Tidebinder
+resolve
+target stack:ability of Impact Tremors
+settle
+life 1 20
+cast Memnite
+settle
+life 1 19
+
+=== Nowhere to Run 3: ward without hexproof
+players 2
+bf 0 Nowhere to Run; Mountain
+bf 1 Roaming Throne
+hand 0 Shock
+do
+cast Shock > Roaming Throne
+stack 1
+settle
+damaged Roaming Throne 2
+
+=== Library of Leng 6: each of two discarded cards for itself
+players 2
+at 2 1 Main1
+bf 0 Library of Leng
+hand 0 Memnite; Ornithopter
+bf 1 Swamp*3
+hand 1 Mind Rot
+do
+cast Mind Rot > p0
+settle
+y
+settle
+n
+settle
+size hand 0 0
+size gy 0 1
+
+=== Resurgent Belief 1: a flashback cost that is no cost
+players 2
+bf 0 Island*4; Plains*4
+gy 0 Resurgent Belief; Ponder; Glorious Anthem
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target gy:Resurgent Belief
+settle
+refuse cast gy:Resurgent Belief
+cannot cast gy:Resurgent Belief
+
+=== Dance of the Manse 4: an Equipment that is a creature
+players 2
+bf 0 Island*5; Plains*5; Memnite
+gy 0 Bonesplitter
+hand 0 Dance of the Manse
+do
+cast Dance of the Manse
+num 6
+target gy:Bonesplitter
+settle
+pt Bonesplitter 4/4
+act Bonesplitter > Memnite
+settle
+pt Memnite 1/1
+pt Bonesplitter 4/4
+
+=== Dance of the Manse 5: a Vehicle stays 4/4 when crewed
+players 2
+bf 0 Island*5; Plains*5; Memnite
+gy 0 Smuggler's Copter
+hand 0 Dance of the Manse
+do
+cast Dance of the Manse
+num 6
+target gy:Smuggler's Copter
+settle
+pt Smuggler's Copter 4/4
+act Smuggler's Copter
+settle
+tapped Memnite
+pt Smuggler's Copter 4/4
+
+=== Beacon of Immortality 3: less than nothing doubled
+players 2
+life 0 -10
+bf 0 Platinum Angel; Plains*6
+hand 0 Beacon of Immortality
+do
+cast Beacon of Immortality > p0
+settle
+life 0 -20
+
+=== Lignify 9: a static ability of the creature itself is gone
+players 2
+bf 0 Elvish Archdruid; Llanowar Elves; Forest*2
+hand 0 Lignify
+do
+pt Llanowar Elves 2/2
+cast Lignify > Elvish Archdruid
+settle
+pt Llanowar Elves 1/1
+pt Elvish Archdruid 0/4
+
+=== Wrathful Raptors 1: several blockers, one trigger
+players 2
+bf 0 Wrathful Raptors
+bf 1 Grizzly Bears; Hill Giant
+do
+until Att
+attack Wrathful Raptors>1
+until Blk
+block Grizzly Bears>Wrathful Raptors; Hill Giant>Wrathful Raptors
+until Dmg
+damage Grizzly Bears=2; Hill Giant=3
+target p1
+settle
+life 1 15
+
+=== Wrathful Raptors 2, 3: several Dinosaurs at once, lethal or not
+players 2
+life 1 40
+bf 0 Wrathful Raptors; Rampaging Ferocidon; Mountain*9
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+settle
+target p1
+target p1
+settle
+life 1 14
+count 0 Wrathful Raptors 0
+
+=== Yawgmoth's Will 5: rebound asks for a cast from the hand
+players 2
+bf 0 Swamp*3; Mountain*3
+gy 0 Staggershock
+hand 0 Yawgmoth's Will
+do
+cast Yawgmoth's Will
+settle
+cast gy:Staggershock > p1
+settle
+life 1 18
+zone exile Staggershock; Yawgmoth's Will
+until 3.Main1
+life 1 18
+
+=== Paradox Haze 5: no upkeep, no additional one
+players 2
+bf 0 Eon Hub; Assemble the Legion; Island*3
+hand 0 Paradox Haze
+do
+cast Paradox Haze > p0
+settle
+until 3.Main1
+count 0 Soldier 0
+
+=== Paradox Haze 4: echo in the first upkeep only
+players 2
+bf 0 Island*3; Mountain*4
+bf 1 Wastes
+hand 0 Paradox Haze; Avalanche Riders
+do
+cast Paradox Haze > p0
+settle
+cast Avalanche Riders
+settle
+target Wastes
+settle
+until 3.Upkeep
+settle
+y
+settle
+until 3.Draw
+count 0 Avalanche Riders 1
+
+=== Perch Protection 11, 16: phased in with its counters, and nothing enters
+players 2
+bf 0 Plains*6; Grizzly Bears !p2; Impact Tremors
+hand 0 Perch Protection
+do
+cast Perch Protection
+costs 65537
+settle
+count 0 Grizzly Bears 0
+until 4.Main1
+on Grizzly Bears +1/+1 2
+count 0 Bird 4
+life 1 16
+
+=== Gisa, Glorious Resurrector 2: exiled instead of dying
+players 2
+bf 0 Gisa, Glorious Resurrector; Mountain
+bf 1 Doomed Traveler
+hand 0 Shock
+do
+cast Shock > Doomed Traveler
+settle
+count 1 Spirit 0
+until 3.Main1
+count 0 Doomed Traveler 1
+
+=== Rest in Peace 1: nothing dies
+players 2
+bf 0 Rest in Peace; Blood Artist; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+life 0 20
+zone exile Memnite; Shock
+
+=== Primevals' Glorious Rebirth 1, 2: the legend rule first, then what saw them enter
+players 2
+bf 0 Isamaru, Hound of Konda; Plains*5; Swamp*2
+gy 0 Isamaru, Hound of Konda; Purphoros, God of the Forge; Grizzly Bears
+hand 0 Primevals' Glorious Rebirth
+do
+cast Primevals' Glorious Rebirth
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Purphoros, God of the Forge 1
+life 1 18
+zone gy 0 Grizzly Bears; Isamaru, Hound of Konda; Primevals' Glorious Rebirth
+
+=== Cursed Totem 4: what makes a creature works, what the creature has does not
+players 2
+bf 0 Cursed Totem; Mutavault; Wastes; Smuggler's Copter; Memnite
+do
+act Smuggler's Copter
+settle
+is Smuggler's Copter Creature
+act Mutavault
+settle
+is Mutavault Creature
+refuse mana Mutavault
+
+=== Court of Garenbrig 1: a target gone, its counter is lost
+players 2
+bf 0 Forest*3; Memnite; Grizzly Bears
+bf 1 Mountain
+hand 0 Court of Garenbrig
+hand 1 Shock
+do
+cast Court of Garenbrig
+settle
+until 3.Upkeep
+target Memnite; Grizzly Bears
+divide Memnite=1; Grizzly Bears=1
+pass
+cast Shock > Memnite
+settle
+on Grizzly Bears +1/+1 2
+
+=== Rakdos, Lord of Riots 4: life lost by one who lost the game
+players 3
+life 1 2
+bf 0 Swamp*2; Mountain*5
+hand 0 Shock; Rakdos, Lord of Riots; Hill Giant
+do
+cannot cast Rakdos, Lord of Riots
+cast Shock > p1
+settle
+left 1
+cast Rakdos, Lord of Riots
+settle
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== The Chain Veil 3: twice, not three times
+players 2
+bf 0 The Chain Veil; Jace Beleren; Wastes*4
+do
+act Jace Beleren#0
+settle
+act The Chain Veil
+settle
+act Jace Beleren#0
+settle
+on Jace Beleren loyalty 7
+refuse act Jace Beleren#0
+
+=== Oath of Teferi 5: two of them, still twice
+players 2
+bf 0 Oath of Teferi*2; Mirror Gallery; Jace Beleren
+do
+act Jace Beleren#0
+settle
+act Jace Beleren#0
+settle
+on Jace Beleren loyalty 7
+refuse act Jace Beleren#0
+
+=== Mogis, God of Slaughter 5: no creature any more, out of the combat
+players 2
+bf 0 Mogis, God of Slaughter; Phyrexian Obliterator; Goblin Guide
+bf 1 Mountain
+hand 1 Shock
+do
+is Mogis, God of Slaughter Creature
+until Att
+attack Mogis, God of Slaughter>1
+pass
+cast Shock > Goblin Guide
+settle
+isnt Mogis, God of Slaughter Creature
+until Main2
+life 1 20
+
+=== Stuffy Doll 1: more damage than it has toughness
+players 2
+bf 0 Wastes*5; Mountain*2
+hand 0 Stuffy Doll; Lightning Strike
+do
+cast Stuffy Doll
+settle
+opt 1
+settle
+cast Lightning Strike > Stuffy Doll
+settle
+life 1 17
+count 0 Stuffy Doll 1
+
+=== Mightform Harmonizer 1: less than nothing doubled
+players 2
+bf 0 Mightform Harmonizer; Wall of Omens !m2
+hand 0 Forest
+do
+pt Wall of Omens -2/2
+land Forest
+target Wall of Omens
+settle
+pt Wall of Omens -4/2
+
+=== Benevolent Hydra 2: two of them, one more each
+players 2
+bf 0 Benevolent Hydra*2; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+
+=== Thrumming Stone 1: ripple twice
+players 2
+bf 0 Thrumming Stone; Mountain*2
+hand 0 Surging Flame
+lib 0 Forest*5; Surging Flame; Forest*12
+do
+cast Surging Flame > p1
+settle
+y
+cards Forest; Forest; Forest; Forest
+settle
+y
+y
+target p1
+cards Forest; Forest; Forest
+stack 4
+settle
+n
+settle
+n
+settle
+life 1 16
+
+=== Thrumming Stone 2: either half of a split card
+players 2
+bf 0 Thrumming Stone; Mountain*2
+hand 0 Fire // Ice
+lib 0 Forest*2; Fire // Ice; Forest*12
+bf 1 Hill Giant
+do
+cast Fire // Ice
+target p1
+settle
+y
+y
+opt 1
+target Hill Giant
+cards Forest; Forest; Forest
+settle
+n
+settle
+tapped Hill Giant
+life 1 18
+size hand 0 1
+

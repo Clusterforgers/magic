@@ -58,26 +58,14 @@
                       ],
                       "effects": [
                         {
-                          "If": {
-                            "condition": {
-                              "CountOf": {
-                                "subject": { "Target": 0 },
-                                "selector": [{ "Type": "Creature" }],
-                                "op": "Ge",
-                                "right": 1
+                          "Move": {
+                            "what": { "Target": 0 },
+                            "to": {
+                              "R6502BattlefieldAs": {
+                                "becomes": [],
+                                "r122_typed_counters": [[[{ "Type": "Creature" }], "+1/+1", 2]]
                               }
-                            },
-                            "then": [
-                              {
-                                "Move": {
-                                  "what": { "Target": 0 },
-                                  "to": { "Battlefield": { "counters": [["+1/+1", 2]] } }
-                                }
-                              }
-                            ],
-                            "otherwise": [
-                              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
-                            ]
+                            }
                           }
                         }
                       ]

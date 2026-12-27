@@ -324,6 +324,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce7d) Creatures of two teammates that hit the monarch together trigger for each creature, each with its own controller (`queue.rs::of_one_source`)
 - [ ] (ce7e) "Until this Aura leaves the battlefield" of Secret Invasion is `Ce7UntilSourceLeaves` held by what the Aura is attached to; its draft ends with the attachment
 - [ ] (ce7f) Options of a choice still offered as "The first option" have words: the ones `w2d_villainous.rs::ce7_the_options_of_the_cards_are_offered_in_words` counts (Turnabout, Radiant Lotus, Hostile Negotiations, Mercurial Transformation, Kaya, Ghost Assassin)
+- [ ] (rul6a) The 302 rulings marked "not played, left" in `research/rulings-rul6.tsv` have a play each, or the play that already holds them
 - [ ] (rul4a) Cards put into one graveyard at the same time are ordered by their owner (CR 404.3), asked when a card in the game reads the order (Necratog, Ashen Ghoul); the engine lays them down in its own order
 - [ ] (rul4b) The player chooses which hybrid symbols of a `{2/X}` cost are paid with the generic half before a reduction applies (CR 601.2b, 601.2f: the Reaper King and the Medallions); `announce/modifiers.rs` takes what is cheapest
 - [ ] (rul4c) A permanent that becomes a copy of a Siege, and a battle that is a creature too, have plays (CR 310.8, 310.12): no card of the corpus does either

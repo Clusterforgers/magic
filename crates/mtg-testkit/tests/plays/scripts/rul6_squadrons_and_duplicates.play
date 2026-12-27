@@ -1,0 +1,400 @@
+=== Cybermen Squadron 4: a token may attack the planeswalker
+players 4
+bf 0 Cybermen Squadron; Memnite
+bf 2 Jace, Wielder of Mysteries !l4
+do
+until Att
+attack Memnite>1
+settle
+opt 1
+settle
+opt 0
+settle
+attacking Memnite~1>1
+until Dmg
+life 1 19
+life 2 20
+life 3 19
+on Jace, Wielder of Mysteries loyalty 3
+=== Electroduplicate 3: a copy of a token is what made the token
+players 2
+bf 0 Plains*2; Mountain*3; Forest
+hand 0 Raise the Alarm; Electroduplicate; Giant Growth
+do
+cast Raise the Alarm
+settle
+cast Giant Growth > Soldier
+settle
+cast Electroduplicate > Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+is Soldier~3 Haste
+until End
+settle
+count 0 Soldier 2
+=== Food Chain 1: its mana pays the kicker
+players 2
+bf 0 Food Chain; Hill Giant
+hand 0 Kavu Titan
+do
+act Food Chain
+opt Green
+settle
+cast Kavu Titan
+costs 0
+settle
+pt Kavu Titan 5/5
+=== Food Chain 2: its mana does not pay for a leak
+players 2
+bf 0 Food Chain; Hill Giant
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Mana Leak
+do
+act Food Chain
+opt Green
+settle
+cast Grizzly Bears
+pool 0 GGG
+pass
+cast Mana Leak > stack:Grizzly Bears
+settle
+n
+settle
+zone gy 0 Grizzly Bears
+=== Ral, Crackling Wit 1: a counter though the spell is countered
+players 2
+bf 0 Ral, Crackling Wit !l4; Island*2
+bf 1 Island*2
+hand 0 Divination; Opt
+hand 1 Counterspell
+do
+cast Opt
+stack 2
+resolve
+on Ral, Crackling Wit loyalty 5
+stack 1
+pass
+cast Counterspell > stack:Opt
+settle
+on Ral, Crackling Wit loyalty 5
+size hand 0 1
+=== Ral, Crackling Wit 2: storm copies are not cast, countered ones and those from a graveyard are
+players 2
+bf 0 Forest*8; Mountain*4
+bf 1 Island*2
+hand 0 Memnite; Chatterstorm*2
+gy 0 Faithless Looting
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+cast Chatterstorm
+settle
+count 0 Squirrel 3
+cast Faithless Looting
+settle
+cards Forest*2
+settle
+cast Chatterstorm
+settle
+count 0 Squirrel 8
+=== Conduit of Ruin 2: Conduit was the first creature spell
+players 2
+bf 0 Wastes*6; Forest*2
+hand 0 Conduit of Ruin; Grizzly Bears
+lib 0 Forest*5
+do
+cast Conduit of Ruin
+settle
+y
+settle
+taps 0 6
+cast Grizzly Bears
+taps 0 8
+settle
+=== Conduit of Ruin 1: a first creature after a sorcery costs less, its mana value stays
+players 2
+bf 0 Conduit of Ruin; Forest*3; Mountain; Island*3
+hand 0 Divination; Hill Giant
+lib 0 Forest*5
+do
+cast Divination
+settle
+taps 0 3
+cast Hill Giant
+taps 0 5
+mv stack:Hill Giant 4
+settle
+=== Conduit of Ruin 8: X is chosen before the cost is reduced
+players 2
+bf 0 Conduit of Ruin; Forest*2
+hand 0 Genesis Hydra
+lib 0 Forest*5
+do
+cast Genesis Hydra
+num 2
+taps 0 2
+settle
+pt Genesis Hydra 2/2
+=== Orthion, Hero of Lavabrink 1: X of the copy is 0
+players 2
+bf 0 Orthion, Hero of Lavabrink; Genesis Hydra !p3; Mountain*2
+do
+act Orthion, Hero of Lavabrink#0 > Genesis Hydra
+settle
+count 0 Genesis Hydra 1
+=== Virtue of Knowledge 4: each trigger has a target of its own
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Mountain*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Flametongue Kavu
+do
+cast Flametongue Kavu
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Banishing Light 1: the Aura's owner chooses, a creature with hexproof too
+players 2
+bf 0 Plains*3; Slippery Bogle
+bf 1 Grizzly Bears; Pacifism !a1.0; Forest*2
+hand 0 Banishing Light
+hand 1 Naturalize
+do
+cast Banishing Light
+settle
+target Pacifism
+settle
+zone exile Pacifism
+pass
+until 2.Main1
+cast Naturalize > Banishing Light
+settle
+ask choose-cards 1
+cards Slippery Bogle
+settle
+attached Pacifism to Slippery Bogle
+count 1 Pacifism 1
+=== Banishing Light 1: nothing to enchant, it stays in exile
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Pacifism !a1.0; Forest*2; Mountain
+hand 0 Banishing Light
+hand 1 Naturalize; Shock
+do
+cast Banishing Light
+settle
+target Pacifism
+settle
+until 2.Main1
+cast Shock > Grizzly Bears
+settle
+cast Naturalize > Banishing Light
+settle
+zone exile Pacifism
+=== The Indomitable 4: three tapped Pirates or Vehicles, no other
+players 2
+bf 0 Smuggler's Copter !t; Smuggler's Copter !t; Grizzly Bears !t; Island*4
+gy 0 The Indomitable
+do
+cannot cast gy:The Indomitable
+=== The Indomitable 2: countered it goes back and may be cast again
+players 2
+bf 0 Smuggler's Copter !t; Smuggler's Copter !t; Smuggler's Copter !t; Island*8
+bf 1 Island*2
+gy 0 The Indomitable
+hand 1 Counterspell
+do
+cast gy:The Indomitable
+pass
+cast Counterspell > stack:The Indomitable
+settle
+zone gy 0 The Indomitable
+cast gy:The Indomitable
+settle
+count 0 The Indomitable 1
+=== Outpost Siege 3: a noncreature card face down leaves
+players 2
+bf 0 Mountain*5; Plains*2
+lib 0 Divination; Forest*4
+hand 0 Outpost Siege; Soul Summons; Shock
+do
+cast Outpost Siege
+settle
+opt 1
+settle
+cast Soul Summons
+settle
+cast Shock > ?Divination
+settle
+target p1
+settle
+life 1 19
+=== Oath of Teferi 1: a token does not come back
+players 2
+bf 0 Plains*4; Island*3
+hand 0 Oath of Teferi; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Oath of Teferi
+settle
+target Soldier~1
+settle
+count 0 Soldier 1
+until End
+settle
+count 0 Soldier 1
+=== Oath of Teferi 4: the same ability twice
+players 2
+bf 0 Oath of Teferi; Ral, Crackling Wit !l4
+do
+act Ral, Crackling Wit#1
+settle
+act Ral, Crackling Wit#1
+settle
+count 0 Otter 2
+cannot act Ral, Crackling Wit
+=== Inscription of Abundance 5: the token of a kicked spell's copy is kicked
+players 2
+bf 0 Forest*6; Island
+hand 0 Kavu Titan; Double Major
+do
+cast Kavu Titan
+costs 0
+cast Double Major > stack:Kavu Titan
+settle
+count 0 Kavu Titan 2
+pt Kavu Titan~1 5/5
+pt Kavu Titan~2 5/5
+=== Captivating Vampire 3: the Equipment stays with its controller
+players 2
+bf 0 Captivating Vampire; Vampire Nighthawk*4
+bf 1 Grizzly Bears; Bonesplitter !a1.0
+do
+act Captivating Vampire > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 1 Bonesplitter 1
+attached Bonesplitter to Grizzly Bears
+is Grizzly Bears Vampire
+pt Grizzly Bears 5/3
+=== Astral Dragon 5: entering counters and triggers work
+players 2
+bf 0 Island*8; Pentad Prism; Spine of Ish Sah
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Astral Dragon
+do
+cast Astral Dragon
+settle
+target Spine of Ish Sah
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+count 0 Spine of Ish Sah 3
+pt Spine of Ish Sah~2 3/3
+is Spine of Ish Sah~2 Flying
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Astral Dragon 6: no tokens of an Aura
+players 2
+bf 0 Island*8
+bf 1 Grizzly Bears; Pacifism !a1.0
+hand 0 Astral Dragon
+do
+cast Astral Dragon
+settle
+target Pacifism
+settle
+count 0 Pacifism 0
+count 1 Pacifism 1
+=== Gwenom, Remorseless 1: a land from the top uses the land play
+players 2
+bf 0 Gwenom, Remorseless
+hand 0 Forest
+lib 0 Forest*2; Grizzly Bears; Forest
+do
+land hand:Forest
+until Att
+attack Gwenom, Remorseless>1
+settle
+until Main2
+cannot land lib:Forest
+=== Gwenom, Remorseless 1: without a land yet one, then the spell for life
+players 2
+bf 0 Gwenom, Remorseless
+lib 0 Forest; Grizzly Bears; Forest*3
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+until Main2
+life 0 24
+land lib:Forest
+cast lib:Grizzly Bears
+settle
+life 0 22
+count 0 Grizzly Bears 1
+=== Zack Fair 2: The Ozolith and the target both get the counters
+players 2
+bf 0 Zack Fair !p2 !kflying=1; The Ozolith; Grizzly Bears; Plains
+do
+act Zack Fair > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+on Grizzly Bears flying 1
+on The Ozolith +1/+1 2
+on The Ozolith flying 1
+=== Priest of Fell Rites 1: exiled by a flicker it comes back for good
+players 2
+bf 0 Plains*6; Swamp*2
+gy 0 Priest of Fell Rites
+hand 0 Ephemerate
+do
+act gy:Priest of Fell Rites
+settle
+is Priest of Fell Rites Haste
+cast Ephemerate > Priest of Fell Rites
+settle
+isnt Priest of Fell Rites Haste
+until 2.Main1
+count 0 Priest of Fell Rites 1
+=== Priest of Fell Rites 1: sacrificed for its own cost it is exiled
+players 2
+bf 0 Plains*3; Swamp*2
+gy 0 Priest of Fell Rites; Grizzly Bears
+do
+act gy:Priest of Fell Rites
+settle
+act Priest of Fell Rites > gy:Grizzly Bears
+settle
+zone exile Priest of Fell Rites
+count 0 Grizzly Bears 1
+life 0 17
+=== Reiterate 6: other targets, the same division
+players 2
+bf 0 Mountain*8
+bf 1 Grizzly Bears; Hill Giant; Air Elemental
+hand 0 Fight with Fire; Forked Bolt; Reiterate
+do
+cast Forked Bolt
+target p1; Grizzly Bears
+divide p1=1; Grizzly Bears=1
+cast Reiterate
+costs -
+target stack:Forked Bolt
+settle
+y
+target Hill Giant; p1
+settle
+life 1 18
+damaged Hill Giant 1
+damaged Grizzly Bears 1

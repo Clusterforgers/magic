@@ -1,0 +1,491 @@
+=== Loading Zone 2: two of them, four times
+players 2
+bf 0 Loading Zone*2; Forest*2; Memnite
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Memnite
+settle
+on Memnite +1/+1 4
+
+=== Astral Dragon 4: a copy of what the target copies
+players 2
+bf 0 Island*12
+bf 1 Glorious Anthem
+hand 0 Copy Enchantment; Astral Dragon
+do
+cast Copy Enchantment
+settle
+cards Glorious Anthem
+settle
+cast Astral Dragon
+settle
+target Glorious Anthem~2
+settle
+count 0 Glorious Anthem 3
+pt Astral Dragon 7/7
+pt Glorious Anthem~3 6/6
+is Glorious Anthem~3 Flying
+
+=== Astral Dragon 2: X of the copy is 0
+players 2
+bf 0 Island*8
+bf 1 Chalice of the Void !c2
+hand 0 Astral Dragon
+do
+cast Astral Dragon
+settle
+target Chalice of the Void
+settle
+count 0 Chalice of the Void 2
+on Chalice of the Void charge 2
+
+=== Fear of Missing Out 1: the target gone, no other combat
+players 2
+bf 0 Fear of Missing Out; Memnite !t
+gy 0 Sol Ring; Forest; Shock; Glorious Anthem; Divination
+bf 1 Mountain
+hand 1 Shock
+do
+until Att
+attack Fear of Missing Out>1
+target Memnite
+pass
+cast Shock > Memnite
+settle
+until Main2
+turn 1 0
+
+=== Druid of Purification 1: chosen in turn order, destroyed together
+players 4
+bf 0 Forest*4
+bf 1 Sol Ring
+bf 2 Glorious Anthem
+bf 3 Mox Ruby
+hand 0 Druid of Purification
+do
+cast Druid of Purification
+settle
+cards Sol Ring
+cards -
+cards Sol Ring
+cards Mox Ruby
+settle
+count 1 Sol Ring 0
+count 2 Glorious Anthem 1
+count 3 Mox Ruby 0
+
+=== Twilight Diviner 1: a copy of what was printed only
+players 2
+bf 0 Twilight Diviner; Swamp
+gy 0 Grizzly Bears
+hand 0 Reanimate
+lib 0 Forest*5
+do
+cast Reanimate > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+life 0 18
+
+=== Llanowar Reborn 1: a land that becomes a creature has the counter
+players 2
+bf 0 Forest*2
+hand 0 Llanowar Reborn; Natural Affinity
+bf 0 Forest*2
+do
+land Llanowar Reborn
+on Llanowar Reborn +1/+1 1
+cast Natural Affinity
+settle
+pt Llanowar Reborn 3/3
+
+=== Zack Fair 1: all counters, and an Equipment
+players 2
+bf 0 Zack Fair !p1 !kshield=1; Bonesplitter !a0.0; Memnite; Wastes
+do
+act Zack Fair > Memnite
+settle
+on Memnite +1/+1 1
+on Memnite shield 1
+attached Bonesplitter to Memnite
+pt Memnite 4/2
+
+=== Tifa Lockhart 1: a permanent that becomes a land is no landfall
+players 2
+bf 0 Tifa Lockhart; Forest*2; Memnite
+hand 0 Song of the Dryads; Forest
+bf 0 Forest
+do
+cast Song of the Dryads > Memnite
+settle
+pt Tifa Lockhart 1/2
+land Forest
+settle
+pt Tifa Lockhart 2/2
+
+=== Great Divide Guide 1: its own ability, not when it just came
+players 2
+bf 0 Great Divide Guide; Mountain
+do
+mana Great Divide Guide
+tapped Great Divide Guide
+
+=== Sundering Growth 1: the original token, not the counters on it
+players 2
+bf 0 Plains*4; Forest*2
+bf 1 Sol Ring
+hand 0 Raise the Alarm; Battlegrowth; Sundering Growth
+do
+cast Raise the Alarm
+settle
+mana Forest
+cast Battlegrowth > Soldier~1
+settle
+cast Sundering Growth > Sol Ring
+settle
+cards Soldier~1
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+
+=== Runic Armasaur 4: crewing is no ability of a creature
+players 2
+bf 0 Smuggler's Copter; Memnite
+bf 1 Runic Armasaur
+lib 1 Forest*3
+do
+act Smuggler's Copter
+settle
+size hand 1 0
+
+=== Runic Armasaur 1: a mana ability does not count, another of a land does
+players 2
+bf 0 Mishra's Factory*2
+bf 1 Runic Armasaur
+lib 1 Forest*3
+do
+act Mishra's Factory#0
+stack 2
+resolve
+y
+size hand 1 1
+settle
+
+=== Cranial Plating 2: in the turn of another
+players 2
+bf 0 Cranial Plating; Swamp*2; Memnite
+bf 1 Grizzly Bears
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+act Cranial Plating#1 > Memnite
+settle
+attached Cranial Plating to Memnite
+pt Memnite 3/1
+
+=== Blade of the Bloodchief 1: it died itself
+players 2
+bf 0 Blade of the Bloodchief !a0.1; Memnite; Mountain; Grizzly Bears
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+on Grizzly Bears +1/+1 0
+
+=== Blade of the Bloodchief 4: who has it as it resolves
+players 2
+bf 0 Blade of the Bloodchief !a0.1; Hill Giant; Mountain; Grizzly Bears; Memnite; Brass Squire
+hand 0 Shock
+do
+cast Shock > Memnite
+resolve
+stack 1
+act Brass Squire
+target Blade of the Bloodchief
+target Grizzly Bears
+settle
+on Hill Giant +1/+1 0
+on Grizzly Bears +1/+1 1
+
+=== Blade of the Bloodchief 5: the Blade gone, whom it was on
+players 2
+bf 0 Blade of the Bloodchief !a0.1; Hill Giant; Mountain; Memnite
+bf 1 Forest*2
+hand 0 Shock
+hand 1 Naturalize
+do
+cast Shock > Memnite
+resolve
+stack 1
+pass
+cast Naturalize > Blade of the Bloodchief
+settle
+on Hill Giant +1/+1 1
+
+=== Blade of the Bloodchief 3: dead at the same time
+players 2
+bf 0 Blade of the Bloodchief !a0.1; Vampire Nighthawk; Memnite; Mountain*3; Llanowar Elves
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+count 0 Vampire Nighthawk 1
+on Vampire Nighthawk +1/+1 4
+pt Vampire Nighthawk 6/7
+
+=== Heritage Reclamation 1: the target of the third mode gone, no card
+players 2
+bf 0 Forest*2
+bf 1 Tormod's Crypt
+gy 1 Memnite
+lib 0 Forest*3
+hand 0 Heritage Reclamation
+do
+cast Heritage Reclamation
+mode 2
+target gy:Memnite
+pass
+act Tormod's Crypt > p1
+settle
+size hand 0 0
+
+=== Heritage Reclamation 1: no target, a card
+players 2
+bf 0 Forest*2
+lib 0 Forest*3
+hand 0 Heritage Reclamation
+do
+cast Heritage Reclamation
+mode 2
+settle
+size hand 0 1
+
+=== Karn, Legacy Reforged 2: counted as it resolves
+players 2
+at 2 1 End
+bf 0 Karn, Legacy Reforged; Memnite; Sol Ring
+bf 1 Forest*2
+hand 1 Naturalize
+do
+until 3.Upkeep
+pass
+cast Naturalize > Sol Ring
+settle
+pool 0 CC
+
+=== Collector Ouphe 3: cycling from the hand goes on
+players 2
+bf 0 Collector Ouphe; Wastes*2; Sol Ring
+lib 0 Forest*2
+hand 0 Hollow One
+do
+cannot act Sol Ring
+act hand:Hollow One
+settle
+zone gy 0 Hollow One
+
+=== Echoing Deeps 1, 3: as a copy, tapped and with its counter
+players 2
+gy 1 Llanowar Reborn; Mishra's Factory
+hand 0 Echoing Deeps
+do
+land Echoing Deeps
+cards Llanowar Reborn
+settle
+tapped Llanowar Reborn
+on Llanowar Reborn +1/+1 1
+is Llanowar Reborn Cave
+
+=== Echoing Deeps 1: no copy, untapped
+players 2
+gy 1 Llanowar Reborn
+hand 0 Echoing Deeps
+do
+land Echoing Deeps
+cards -
+settle
+untapped Echoing Deeps
+
+=== Urban Evolution 2: two of them, three lands
+players 2
+bf 0 Forest*5; Island*5
+lib 0 Forest*8
+hand 0 Urban Evolution*2
+do
+cast Urban Evolution
+settle
+cast Urban Evolution
+settle
+land Forest
+land Forest
+land Forest
+refuse land Forest
+
+=== Zendikar Resurgent 1: one of the two types
+players 2
+bf 0 Zendikar Resurgent; Azorius Chancery
+do
+mana Azorius Chancery
+pool 0 WWU
+
+=== Selfless Squire 1, 2: prevented though it is gone, and any prevention counts
+players 2
+bf 0 Plains*4; Forest
+bf 1 Hill Giant; Mountain
+hand 0 Selfless Squire; Fog
+hand 1 Shock
+do
+until 2.Att
+attack Hill Giant>0
+pass
+cast Selfless Squire
+resolve
+stack 1
+pass
+cast Fog
+resolve
+pass
+pass
+until 2.Dmg
+settle
+life 0 20
+on Selfless Squire +1/+1 3
+
+=== Ancient Stone Idol 1, 2: every attacker, down to nothing
+players 2
+bf 0 Memnite*10
+hand 0 Ancient Stone Idol
+do
+until Att
+attack Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1
+cast Ancient Stone Idol
+settle
+count 0 Ancient Stone Idol 1
+
+=== Aettir and Priwen 1: damage marked becomes lethal
+players 2
+life 0 5
+bf 0 Aettir and Priwen !a0.1; Memnite; Mountain*4
+hand 0 Shock*2
+do
+pt Memnite 5/5
+cast Shock > Memnite
+settle
+cast Shock > p0
+settle
+pt Memnite 3/3
+damaged Memnite 2
+
+=== Aettir and Priwen 1: enough life lost
+players 2
+life 0 5
+bf 0 Aettir and Priwen !a0.1; Memnite; Mountain*4
+hand 0 Lightning Bolt; Shock
+do
+cast Lightning Bolt > Memnite
+settle
+cast Shock > p0
+settle
+count 0 Memnite 0
+
+=== Assault Formation 2: a fight reads the power
+players 2
+bf 0 Assault Formation; Wall of Omens; Forest*2
+bf 1 Memnite
+hand 0 Prey Upon
+do
+cast Prey Upon
+target Wall of Omens
+target Memnite
+settle
+count 1 Memnite 1
+
+=== Villainous Wealth 2, 5: the last cast resolves first, the rest stays in exile
+players 2
+bf 0 Swamp*2; Forest*2; Island*2
+lib 1 Memnite; Shock; Hill Giant; Forest*4
+hand 0 Villainous Wealth
+do
+cast Villainous Wealth
+num 3
+target p1
+settle
+cards Shock
+target p1
+cards Memnite
+settle
+count 0 Memnite 1
+life 1 18
+zone exile Hill Giant
+
+=== Angelic Destiny 1: the creature gone before it resolves
+players 2
+bf 0 Plains*4; Memnite
+bf 1 Mountain
+hand 0 Angelic Destiny
+hand 1 Shock
+do
+cast Angelic Destiny > Memnite
+pass
+cast Shock > Memnite
+settle
+zone gy 0 Angelic Destiny; Memnite
+size hand 0 0
+
+=== Angelic Destiny 2: taken from the graveyard before it returns
+players 2
+bf 0 Angelic Destiny !a0.1; Memnite
+bf 1 Swamp*3; Tormod's Crypt
+hand 1 Murder
+do
+pass
+cast Murder > Memnite
+resolve
+stack 1
+pass
+act Tormod's Crypt > p0
+settle
+size hand 0 0
+size exile 2
+
+=== Disciple of the Vault 1: dead together
+players 2
+bf 0 Disciple of the Vault; Memnite*2; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+settle
+y
+settle
+y
+settle
+life 1 18
+
+=== Odric, Master Tactician 2: only legal blocks
+players 2
+bf 0 Odric, Master Tactician; Memnite*2; Air Elemental
+bf 1 Grizzly Bears
+do
+until Att
+attack Odric, Master Tactician>1; Memnite>1; Memnite>1; Air Elemental>1
+settle
+until Blk
+refuse block Grizzly Bears>Air Elemental
+block Grizzly Bears>Memnite~1
+settle
+
+=== Priest of Fell Rites 3: not itself
+players 2
+bf 0 Priest of Fell Rites
+do
+cannot act Priest of Fell Rites
+
+=== Zendikar Resurgent 1: the other type of the two
+players 2
+bf 0 Zendikar Resurgent; Azorius Chancery
+do
+mana Azorius Chancery#1
+pool 0 WUU

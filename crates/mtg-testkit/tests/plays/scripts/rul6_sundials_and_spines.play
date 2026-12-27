@@ -1,0 +1,824 @@
+=== Fire Covenant 1, 3: two targets, one gone, its share is lost
+players 2
+bf 0 Mountain; Swamp*2
+bf 1 Hill Giant; Craw Wurm; Island
+hand 0 Fire Covenant
+hand 1 Unsummon
+do
+cast Fire Covenant
+num 5
+target Hill Giant; Craw Wurm
+divide Hill Giant=3; Craw Wurm=2
+life 0 15
+pass
+cast Unsummon > Hill Giant
+settle
+damaged Craw Wurm 2
+
+=== Anzrag, the Quake-Mole 1: two blockers, one more combat
+players 2
+bf 0 Anzrag, the Quake-Mole
+bf 1 Memnite*2
+do
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+block Memnite>Anzrag, the Quake-Mole; Memnite>Anzrag, the Quake-Mole
+stack 1
+settle
+untapped Anzrag, the Quake-Mole
+
+=== Anzrag, the Quake-Mole 3: one blocks, the other is free
+players 2
+bf 0 Anzrag, the Quake-Mole; Memnite; Mountain*4; Forest*3
+bf 1 Grizzly Bears*2
+do
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1; Memnite>1
+until Blk
+refuse block Grizzly Bears>Memnite; Grizzly Bears>Memnite
+block Grizzly Bears>Anzrag, the Quake-Mole; Grizzly Bears>Memnite
+settle
+
+=== Pashalik Mons 1: dead together, one for each
+players 2
+bf 0 Pashalik Mons; Goblin Piker*2; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+target p1
+settle
+life 1 17
+
+=== Hinterland Sanctifier 1: together with another
+players 2
+bf 0 Plains*6
+gy 0 Memnite; Ornithopter
+hand 0 Open the Vaults
+bf 0 Hinterland Sanctifier
+do
+cast Open the Vaults
+settle
+life 0 22
+
+=== Teferi's Time Twist 1: a token is gone for good
+players 2
+bf 0 Plains*2; Island*2
+hand 0 Raise the Alarm; Teferi's Time Twist
+do
+cast Raise the Alarm
+settle
+cast Teferi's Time Twist > Soldier~1
+settle
+until End
+settle
+count 0 Soldier 1
+
+=== Gandalf the White 7: two of them, three times
+players 2
+bf 0 Gandalf the White; Mirror Gallery; Island*4; Forest*2
+lib 0 Forest*8
+hand 0 Clone; Elvish Visionary; Ichor Wellspring
+bf 0 Wastes*2
+do
+cast Clone
+settle
+cards Gandalf the White
+settle
+cast Ichor Wellspring
+settle
+size hand 0 4
+
+=== Gandalf the White 9: a creature that dies, legendary
+players 2
+bf 0 Gandalf the White; Isamaru, Hound of Konda; Grizzly Bears; Blood Artist; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > Isamaru, Hound of Konda
+settle
+target p1
+target p1
+settle
+life 1 18
+cast Shock > Grizzly Bears
+settle
+target p1
+settle
+life 1 17
+
+=== Gauntlet of Power 2: damage marked is lethal once it is gone
+players 2
+bf 0 Grizzly Bears; Wastes*5; Forest*2; Mountain
+hand 0 Naturalize; Gauntlet of Power; Shock
+do
+cast Gauntlet of Power
+settle
+opt Green
+settle
+pt Grizzly Bears 3/3
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Naturalize > Gauntlet of Power
+settle
+count 0 Grizzly Bears 0
+
+=== Tamiyo, Field Researcher 3: both deal damage, two cards
+players 2
+bf 0 Tamiyo, Field Researcher; Memnite*2
+lib 0 Forest*5
+do
+act Tamiyo, Field Researcher#0
+target Memnite; Memnite
+settle
+until Att
+attack Memnite>1; Memnite>1
+until Dmg
+settle
+size hand 0 2
+
+=== Tamiyo, Field Researcher 5: X is 0
+players 2
+bf 0 Tamiyo, Field Researcher !l7
+lib 0 Forest*5
+hand 0 Blaze
+do
+act Tamiyo, Field Researcher#2
+settle
+cast Blaze
+target p1
+settle
+life 1 20
+
+=== Guardian Augmenter 1, 2: a copy is no commander
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Guardian Augmenter; Plains; Island*4; Mirror Gallery
+hand 0 Clone
+do
+cast Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 4/4
+cast Clone
+settle
+cards Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda~2 2/2
+
+=== Spine of Ish Sah 1: destroyed it returns to the hand, its own trigger may do it
+players 2
+bf 0 Wastes*7
+hand 0 Spine of Ish Sah
+do
+cast Spine of Ish Sah
+settle
+target Spine of Ish Sah
+settle
+size hand 0 1
+count 0 Spine of Ish Sah 0
+
+=== Collective Inferno 3: an attacker taps for it and goes on attacking
+players 2
+bf 0 Serra Angel; Leyline of Anticipation; Mountain*4
+hand 0 Collective Inferno
+do
+until Att
+attack Serra Angel>1
+cast Collective Inferno
+settle
+opt Angel
+settle
+attacking Serra Angel>1
+until Dmg
+settle
+life 1 12
+
+=== Collective Inferno 5: divided first, doubled then
+players 2
+bf 0 Craw Wurm; Rancor !a0.0; Mountain*5
+bf 1 Grizzly Bears
+hand 0 Collective Inferno
+do
+cast Collective Inferno
+settle
+opt Wurm
+settle
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+until Dmg
+damage Grizzly Bears=2
+settle
+life 1 8
+
+=== Nadir Kraken 3: gone, the Tentacle comes
+players 2
+bf 0 Nadir Kraken; Island*2
+bf 1 Mountain*2
+lib 0 Forest*3
+hand 0 Opt
+hand 1 Lightning Bolt
+do
+cast Opt
+resolve
+scry
+stack 1
+pass
+cast Lightning Bolt > Nadir Kraken
+settle
+y
+settle
+count 0 Tentacle 1
+count 0 Nadir Kraken 0
+
+=== The Ur-Dragon 1: a Dragon that is gone still counts
+players 2
+bf 0 The Ur-Dragon; Shivan Dragon
+bf 1 Island
+lib 0 Forest*5
+hand 1 Unsummon
+do
+until Att
+attack The Ur-Dragon>1; Shivan Dragon>1
+pass
+cast Unsummon > Shivan Dragon
+resolve
+settle
+n
+settle
+size hand 0 3
+
+=== Estrid's Invocation 7: a copy of an Aura, chosen as it enters
+players 2
+bf 0 Island*3; Pacifism !a1.0
+bf 1 Grizzly Bears; Slippery Bogle
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+cards Pacifism
+settle
+cards Slippery Bogle
+settle
+count 0 Pacifism 2
+attached Pacifism~2 to Slippery Bogle
+
+=== Estrid's Invocation 2, 5: exiled in the upkeep it may become something else
+players 2
+at 2 1 End
+bf 0 Glorious Anthem; Estrid's Invocation; Memnite; Island*3
+hand 0 Estrid's Invocation
+at 1 0 Main1
+do
+cast Estrid's Invocation
+settle
+cards Glorious Anthem
+settle
+pt Memnite 3/3
+until 3.Upkeep
+settle
+y
+settle
+cards -
+settle
+pt Memnite 2/2
+count 0 Estrid's Invocation 2
+
+=== Avacyn, Angel of Horror 1: together with another, both return
+players 2
+bf 0 Avacyn, Angel of Horror; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+until End
+settle
+count 0 Avacyn, Angel of Horror 1
+count 0 Memnite 1
+
+=== Rampaging Ferocidon 1: no life, the rest happens
+players 2
+bf 0 Rampaging Ferocidon; Plains; Forest*2; Wastes*2
+bf 1 Memnite
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares > Memnite
+settle
+size exile 1
+life 1 20
+
+=== Gilded Drake 1: the creature gone, the Drake is sacrificed
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Island
+hand 0 Gilded Drake
+hand 1 Unsummon
+do
+cast Gilded Drake
+settle
+target Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+zone gy 0 Gilded Drake
+
+=== Thalisse, Reverent Medium 1: tokens gone count too
+players 2
+bf 0 Thalisse, Reverent Medium; Plains*2; Mountain
+hand 0 Raise the Alarm; Shock
+do
+cast Raise the Alarm
+settle
+cast Shock > Soldier~1
+settle
+until End
+settle
+count 0 Spirit 2
+
+=== Thalisse, Reverent Medium 2: a copy of a permanent spell is not created
+players 2
+bf 0 Thalisse, Reverent Medium; Unbound Flourishing; Lithoform Engine; Wastes*4
+hand 0 Memnite
+do
+cast Memnite
+act Lithoform Engine#2 > stack:Memnite
+settle
+count 0 Memnite 2
+until End
+settle
+count 0 Spirit 0
+
+=== Reckless Handling 2: nothing found, a card is discarded
+players 2
+bf 0 Mountain*2
+lib 0 Forest*3
+hand 0 Reckless Handling; Memnite
+do
+cast Reckless Handling
+settle
+zone gy 0 Memnite; Reckless Handling
+life 1 18
+
+=== Heroes' Podium 2: two of the same name while they are there
+players 2
+bf 0 Heroes' Podium; Isamaru, Hound of Konda; Mirror Gallery; Island*4; Forest*2
+hand 0 Clone; Naturalize
+do
+cast Clone
+settle
+cards Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda~1 3/3
+cast Naturalize > Mirror Gallery
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+pt Isamaru, Hound of Konda 2/2
+
+=== Folio of Fancies 2, 3: both libraries too small, a draw
+players 2
+bf 0 Folio of Fancies; Wastes*6
+lib 0 Forest*2
+lib 1 Forest*2
+do
+act Folio of Fancies#1
+num 3
+settle
+left 0
+left 1
+
+=== Voracious Hydra 2: gone, no fight
+players 2
+bf 0 Forest*5
+bf 1 Grizzly Bears; Island
+hand 0 Voracious Hydra
+hand 1 Unsummon
+do
+cast Voracious Hydra
+num 3
+settle
+mode 1
+target Grizzly Bears
+pass
+cast Unsummon > Voracious Hydra
+settle
+damaged Grizzly Bears 0
+count 1 Grizzly Bears 1
+
+=== Murkfiend Liege 1, 2: both colors, and untapped in another's untap step
+players 2
+bf 0 Murkfiend Liege; Coiling Oracle !t; Memnite !t
+do
+pt Coiling Oracle 3/3
+until 2.Upkeep
+untapped Coiling Oracle
+tapped Memnite
+
+=== Boseiju, Who Shelters All 2: the copy can be countered
+players 2
+bf 0 Boseiju, Who Shelters All; Mountain; Unbound Flourishing; Wastes*2
+bf 1 Island*4
+hand 0 Blaze
+hand 1 Counterspell*2
+do
+mana Boseiju, Who Shelters All
+cast Blaze
+num 2
+target p1
+pass
+cast Counterspell > stack:Blaze~1
+settle
+target -
+pass
+cast Counterspell > stack:Blaze~2
+settle
+life 1 18
+
+=== Sundial of the Infinite 1, 4: spells that can't be countered are exiled
+players 2
+bf 0 Sundial of the Infinite; Wastes; Mountain*4
+bf 1 Grizzly Bears
+hand 0 Banefire; Forest*8
+do
+cast Banefire
+num 3
+target p1
+act Sundial of the Infinite
+settle
+until 2.Main1
+life 1 20
+zone exile Banefire
+size hand 0 7
+
+=== Sundial of the Infinite 2: with an upkeep ability on the stack
+players 2
+at 2 1 End
+bf 0 Sundial of the Infinite; Wastes; Assemble the Legion
+do
+until 3.Upkeep
+stack 1
+act Sundial of the Infinite
+settle
+until 4.Main1
+count 0 Soldier 0
+on Assemble the Legion muster 0
+
+=== Queen Marchesa 4: monarch already, no trigger
+players 2
+bf 0 Swamp*5; Plains; Mountain; Forest
+hand 0 Queen Marchesa; Custodi Lich
+bf 1 Memnite
+bf 0 Swamp
+do
+cast Queen Marchesa
+settle
+cast Custodi Lich
+settle
+count 1 Memnite 1
+stack 0
+
+=== Caesar, Legion's Emperor 1: what is given up first, the modes after
+players 2
+bf 0 Caesar, Legion's Emperor; Memnite
+do
+until Att
+attack Caesar, Legion's Emperor>1
+stack 1
+resolve
+y
+stack 0
+mode 0,2
+target p1
+settle
+life 1 18
+stack 0
+
+=== Volatile Fault 2: indestructible, all the rest happens
+players 2
+bf 0 Volatile Fault; Wastes
+bf 1 Darksteel Citadel
+lib 1 Forest*3
+do
+act Volatile Fault > Darksteel Citadel
+settle
+y
+settle
+cards Forest
+settle
+count 1 Darksteel Citadel 1
+count 1 Forest 1
+count 0 Treasure 1
+
+=== Volatile Fault 1: the target gone, no Treasure
+players 2
+bf 0 Volatile Fault; Wastes
+bf 1 Azorius Chancery; Island
+hand 1 Boomerang
+bf 1 Island
+do
+act Volatile Fault > Azorius Chancery
+pass
+cast Boomerang > Azorius Chancery
+settle
+count 0 Treasure 0
+
+=== Tragic Arrogance 2: an artifact creature as the artifact
+players 2
+bf 0 Plains*5
+bf 1 Memnite; Grizzly Bears; Sol Ring; Glorious Anthem
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+settle
+cards Memnite
+cards Grizzly Bears
+settle
+count 1 Memnite 1
+count 1 Grizzly Bears 1
+count 1 Glorious Anthem 1
+count 1 Sol Ring 0
+
+=== Mirrorpool 5, 6: X and the cost paid stay
+players 2
+bf 0 Mirrorpool; Wastes*3; Mountain*2; Craw Wurm
+hand 0 Fling
+bf 0 Mountain
+do
+cast Fling > p1
+act Mirrorpool#1 > stack:Fling
+settle
+n
+settle
+life 1 8
+
+=== Genesis Hydra 5: an Aura on a creature with hexproof of the opponent
+players 2
+bf 0 Forest*5
+bf 1 Slippery Bogle
+lib 0 Forest; Pacifism; Forest*3
+hand 0 Genesis Hydra
+do
+cast Genesis Hydra
+num 3
+settle
+cards Pacifism
+settle
+attached Pacifism to Slippery Bogle
+
+=== Ethersworn Canonist 2: a spell cast before it came
+players 2
+bf 0 Plains*2; Mountain; Wastes*2
+hand 0 Shock*2; Ethersworn Canonist; Memnite
+bf 0 Mountain
+do
+cast Shock > p1
+settle
+cast Ethersworn Canonist
+settle
+cannot cast Shock
+cast Memnite
+settle
+count 0 Memnite 1
+
+=== Fog Bank 1: lethal damage is assigned to it all the same
+players 2
+bf 0 Craw Wurm; Rancor !a0.0
+bf 1 Fog Bank
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Fog Bank>Craw Wurm
+until Dmg
+refuse damage Fog Bank=0
+damage Fog Bank=2
+settle
+life 1 14
+damaged Fog Bank 0
+
+=== Hornet Nest 1: lethal damage, as many as were dealt
+players 2
+bf 0 Hornet Nest; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Hornet Nest
+settle
+count 0 Insect 3
+
+=== Valkyrie Harbinger 2: gained before it came
+players 2
+bf 0 Plains*8; Mountain*2
+hand 0 Valkyrie Harbinger; Healing Salve*2; Lightning Bolt
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Lightning Bolt > p0
+settle
+cast Valkyrie Harbinger
+settle
+until End
+settle
+count 0 Angel 1
+
+=== Ygra, Eater of All 1: the creatures are Foods, one is given up for itself
+players 2
+bf 0 Ygra, Eater of All; Grizzly Bears; Wastes*2
+do
+act Grizzly Bears
+settle
+life 0 23
+on Ygra, Eater of All +1/+1 2
+zone gy 0 Grizzly Bears
+
+=== Clifftop Lookout 1: no land in the library
+players 2
+bf 0 Forest*3
+lib 0 Memnite*3
+hand 0 Clifftop Lookout
+do
+cast Clifftop Lookout
+settle
+size lib 0 3
+
+=== Semester's End 1: no creature as it returns, no counter
+players 2
+bf 0 Plains*4; Mishra's Factory; Memnite; Wastes; Liliana of the Veil
+hand 0 Semester's End
+do
+act Mishra's Factory#0
+settle
+cast Semester's End
+target Mishra's Factory; Memnite; Liliana of the Veil
+settle
+until End
+settle
+on Mishra's Factory +1/+1 0
+on Memnite +1/+1 1
+on Liliana of the Veil loyalty 4
+
+=== Emet-Selch of the Third Seat 2, 3: only the generic part of the flashback cost
+players 2
+bf 0 Emet-Selch of the Third Seat; Mountain*2
+gy 0 Faithless Looting
+lib 0 Forest*5
+do
+cast gy:Faithless Looting
+settle
+taps 0 1
+
+=== Crystalline Crawler 1, 2: colorless is no color
+players 2
+bf 0 Wastes*2; Forest; Mountain
+hand 0 Crystalline Crawler
+do
+cast Crystalline Crawler
+settle
+on Crystalline Crawler +1/+1 2
+
+=== Nykthos Paragon 1, 3: until it is done, then no more
+players 2
+bf 0 Nykthos Paragon; Plains*3
+hand 0 Healing Salve*3
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+n
+settle
+on Nykthos Paragon +1/+1 0
+cast Healing Salve
+mode 0
+target p0
+settle
+y
+settle
+on Nykthos Paragon +1/+1 3
+cast Healing Salve
+mode 0
+target p0
+resolve
+stack 0
+
+=== Nykthos Paragon 2: each of two once
+players 2
+bf 0 Nykthos Paragon*2; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+y
+settle
+y
+settle
+on Nykthos Paragon~1 +1/+1 6
+
+=== Nykthos Paragon 5: too late for what is dealt lethal damage at the same time
+players 2
+bf 0 Nykthos Paragon; Vampire Nighthawk
+bf 1 Hill Giant
+do
+until 2.Att
+attack Hill Giant>0
+until Blk
+block Vampire Nighthawk>Hill Giant
+until Dmg
+settle
+y
+settle
+count 0 Vampire Nighthawk 0
+on Nykthos Paragon +1/+1 2
+
+=== Howlsquad Heavy 2: speed comes with control
+players 2
+bf 0 Mountain*3
+bf 1 Howlsquad Heavy
+hand 0 Threaten
+do
+speed 0 0
+cast Threaten > Howlsquad Heavy
+settle
+speed 0 1
+
+=== Domri, Anarch of Bolas 4: gone before the fight, no more power
+players 2
+bf 0 Domri, Anarch of Bolas !l2; Memnite
+bf 1 Grizzly Bears
+do
+act Domri, Anarch of Bolas#2
+target Memnite
+target Grizzly Bears
+settle
+count 0 Domri, Anarch of Bolas 0
+count 0 Memnite 0
+damaged Grizzly Bears 1
+
+=== Domri, Anarch of Bolas 3: not countered, the rest happens
+players 2
+bf 0 Domri, Anarch of Bolas; Mountain*2; Forest
+bf 1 Island*3
+lib 1 Forest*2
+hand 0 Hill Giant
+hand 1 Dismiss
+bf 0 Forest
+bf 1 Island
+do
+act Domri, Anarch of Bolas#1
+settle
+opt 0
+settle
+cast Hill Giant
+pass
+cast Dismiss > stack:Hill Giant
+settle
+count 0 Hill Giant 1
+size hand 1 1
+
+=== Reyav, Master Smith 2: attached no more, double strike all the same
+players 2
+bf 0 Reyav, Master Smith; Hill Giant; Bonesplitter !a0.1
+bf 1 Forest*2
+hand 1 Naturalize
+do
+until Att
+attack Hill Giant>1
+stack 1
+pass
+cast Naturalize > Bonesplitter
+settle
+is Hill Giant DoubleStrike
+
+=== Aetherspouts 1: each owner says top or bottom
+players 2
+bf 0 Memnite; Grizzly Bears
+bf 1 Island*5
+lib 0 Forest*3
+hand 1 Aetherspouts
+do
+until Att
+attack Memnite>1; Grizzly Bears>1
+pass
+cast Aetherspouts
+settle
+opt 0
+settle
+opt 1
+settle
+size lib 0 5
+count 0 Memnite 0

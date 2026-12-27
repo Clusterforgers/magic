@@ -1,0 +1,357 @@
+=== Gonti, Lord of Luxury 6: its controller gone, the card stays exiled
+players 3
+bf 0 Swamp*4
+lib 1 Hill Giant; Forest*6
+hand 0 Gonti, Lord of Luxury
+do
+cast Gonti, Lord of Luxury
+settle
+target p1
+settle
+cards Hill Giant
+settle
+size exile 1
+concede 0
+size exile 1
+=== Descendants' Path 1: X is 0
+players 2
+at 2 1 End
+bf 0 Descendants' Path; Voracious Hydra !p3
+lib 0 Genesis Hydra; Forest*3
+do
+until 3.Upkeep
+settle
+y
+settle
+zone gy 0 Genesis Hydra
+=== Primal Amulet // Primal Wellspring 7: the land gone before its mana is spent
+players 2
+bf 0 Primal Amulet // Primal Wellspring !c3; Sylvan Safekeeper; Mountain
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+y
+settle
+count 0 Primal Wellspring 1
+life 1 18
+mana Primal Wellspring for R
+act Sylvan Safekeeper
+cards Primal Wellspring
+target Sylvan Safekeeper
+settle
+count 0 Primal Wellspring 0
+pool 0 R
+cast Shock > p1
+stack 2
+settle
+n
+settle
+life 1 14
+=== Primal Amulet // Primal Wellspring 5: for a creature nothing is copied
+players 2
+bf 0 Primal Amulet // Primal Wellspring !c3; Mountain
+hand 0 Shock; Raging Goblin
+do
+cast Shock > p1
+settle
+y
+settle
+cast Raging Goblin
+stack 1
+settle
+count 0 Raging Goblin 1
+=== Whirler Rogue 1: Thopters just made pay
+players 2
+bf 0 Island*4; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Whirler Rogue
+do
+cast Whirler Rogue
+settle
+act Whirler Rogue > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+until Dmg
+life 1 17
+=== Scourge of Fleets 1: X as it resolves
+players 2
+bf 0 Island*8; Terramorphic Expanse
+bf 1 Palisade Giant; Grizzly Bears; Boil
+hand 0 Scourge of Fleets
+do
+cast Scourge of Fleets
+settle
+count 1 Palisade Giant 0
+count 1 Grizzly Bears 0
+=== Scurry Oak 4: two Knights at once, the second comparison fails
+players 2
+bf 0 Scurry Oak; Plains*5
+hand 0 Knight Watch
+do
+cast Knight Watch
+resolve
+stack 2
+settle
+y
+settle
+on Scurry Oak +1/+1 1
+count 0 Squirrel 1
+=== Scurry Oak 1: power with power, toughness with toughness
+players 2
+bf 0 Scurry Oak !p1; Forest*2
+hand 0 Grizzly Bears; Memnite
+do
+cast Memnite
+stack 1
+settle
+on Scurry Oak +1/+1 1
+cast Grizzly Bears
+settle
+on Scurry Oak +1/+1 1
+=== Delay 3: cast from suspend, the kicker may be paid
+players 2
+bf 0 Forest*5
+bf 1 Island*2
+hand 0 Kavu Titan
+hand 1 Delay
+lib 0 Forest*9
+do
+cast Kavu Titan
+costs -
+pass
+cast Delay > stack:Kavu Titan
+settle
+on exile:Kavu Titan time 3
+until 3.Upkeep
+settle
+until 5.Upkeep
+settle
+until 7.Upkeep
+settle
+y
+costs 0
+settle
+pt Kavu Titan 5/5
+is Kavu Titan Haste
+=== Slaughter the Strong 3: five power less three
+players 2
+bf 0 Plains*3; Forest; Elder Gargaroth; Hill Giant; Grizzly Bears
+bf 1 Air Elemental; Memnite
+hand 0 Slaughter the Strong; Shrink
+do
+cast Shrink > Grizzly Bears
+settle
+cast Slaughter the Strong
+settle
+refuse cards Elder Gargaroth
+refuse cards Elder Gargaroth; Hill Giant; Grizzly Bears
+cards Elder Gargaroth; Grizzly Bears
+refuse cards Air Elemental; Memnite
+cards Air Elemental
+settle
+zone gy 1 Memnite
+count 0 Elder Gargaroth 1
+count 0 Hill Giant 0
+=== Gogo, Mysterious Mime 1: the printed creature with two more power
+players 2
+bf 0 Gogo, Mysterious Mime; Grizzly Bears !p1; Bonesplitter !a0.1
+do
+until Begin
+settle
+target Grizzly Bears
+settle
+y
+settle
+pt Gogo, Mysterious Mime 4/2
+pt Grizzly Bears 7/3
+is Gogo, Mysterious Mime Bear
+is Gogo, Mysterious Mime Haste
+until Att
+refuse attack Grizzly Bears>1
+attack Grizzly Bears>1; Gogo, Mysterious Mime>1
+until 2.Main1
+pt Gogo, Mysterious Mime 2/2
+isnt Gogo, Mysterious Mime Bear
+=== Pyrohemia 2: the last creature dies in the end step
+players 2
+bf 0 Pyrohemia; Mountain; Memnite
+do
+until End
+stack 0
+act Pyrohemia
+settle
+count 0 Memnite 0
+until 2.Main1
+count 0 Pyrohemia 1
+until 2.End
+stack 1
+settle
+count 0 Pyrohemia 0
+=== Neoform 3: a creature with X counts as 2, the one found gets a counter
+players 2
+bf 0 Forest; Island; Genesis Hydra !p4
+lib 0 Hill Giant; Hurloon Minotaur; Grizzly Bears; Forest
+hand 0 Neoform
+do
+cast Neoform
+settle
+refuse cards Hill Giant
+cards Hurloon Minotaur
+settle
+pt Hurloon Minotaur 3/4
+=== Dionus, Elvish Archdruid 1: itself too, once a turn
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves
+do
+until Att
+attack Dionus, Elvish Archdruid>1; Llanowar Elves>1
+settle
+untapped Dionus, Elvish Archdruid
+pt Dionus, Elvish Archdruid 4/4
+pt Llanowar Elves 2/2
+mana Llanowar Elves
+settle
+tapped Llanowar Elves
+=== Thalia, Guardian of Thraben 2: an alternative cost costs one more
+players 2
+bf 0 Thalia, Guardian of Thraben
+bf 1 Island; Memnite
+hand 0 Ornithopter
+hand 1 Force of Will; Divination
+do
+cast Ornithopter
+pass
+cast Force of Will > stack:Ornithopter
+settle
+life 1 19
+taps 1 1
+zone gy 0 Ornithopter
+=== Wavebreak Hippocamp 2: the second spell though the first came before it
+players 2
+at 2 1 Main1
+bf 0 Island*3; Leyline of Anticipation
+lib 0 Forest*4
+hand 0 Wavebreak Hippocamp; Memnite; Ornithopter
+do
+pass
+cast Wavebreak Hippocamp
+settle
+pass
+cast Memnite
+stack 1
+=== Wavebreak Hippocamp 3: once in the turn of each opponent
+players 3
+at 2 1 Main1
+bf 0 Wavebreak Hippocamp; Leyline of Anticipation
+lib 0 Forest*4
+hand 0 Memnite; Ornithopter; Memnite
+do
+pass
+pass
+cast Memnite
+stack 2
+settle
+pass
+pass
+cast Ornithopter
+stack 1
+settle
+until 3.Main1
+pass
+cast Memnite
+stack 2
+=== Kozilek, the Broken Reality 6: one card in the hand is manifested
+players 2
+bf 0 Wastes*9
+hand 1 Hill Giant
+lib 0 Forest*6
+hand 0 Kozilek, the Broken Reality; Forest*2
+do
+cast Kozilek, the Broken Reality
+settle
+target p0; p1
+settle
+size hand 0 3
+size hand 1 0
+pt ?Hill Giant 2/2
+=== Ugin's Mastery 6: an instant shown stays face down
+players 2
+bf 0 Ugin's Mastery; Plains*2; Hill Giant*2
+lib 0 Shock; Forest*4
+hand 0 Soul Summons
+do
+cast Soul Summons
+settle
+cannot faceup ?Shock
+until Att
+attack Hill Giant>1; Hill Giant>1
+settle
+=== Mimic Vat 10: two die, one card is left in exile
+players 2
+bf 0 Mimic Vat; Wastes*3; Mountain*4; Plains*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+y
+settle
+y
+settle
+size exile 1
+size gy 1 1
+act Mimic Vat
+settle
+tapped Mimic Vat
+=== Mimic Vat 5: nothing exiled, nothing made
+players 2
+bf 0 Mimic Vat; Wastes*3
+do
+act Mimic Vat
+settle
+tapped Mimic Vat
+stack 0
+=== Molten Echoes 4: of a Clone, what it copied
+players 2
+bf 0 Mountain*4; Island*4
+bf 1 Hill Giant
+hand 0 Molten Echoes; Clone
+do
+cast Molten Echoes
+settle
+opt Giant
+settle
+cast Clone
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 2
+is Hill Giant@0~2 Haste
+until End
+settle
+count 0 Hill Giant 1
+=== Runic Armasaur 2: cycling and unearth are no ability of a creature on the battlefield
+players 2
+bf 0 Runic Armasaur
+bf 1 Mountain*4; Swamp*5; Plains*4; Prodigal Sorcerer
+gy 1 Priest of Fell Rites
+hand 1 Magmakin Artillerist
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 2.Main1
+act hand:Magmakin Artillerist
+settle
+life 0 19
+size hand 0 0
+act gy:Priest of Fell Rites
+stack 1
+settle
+act Prodigal Sorcerer > p0
+stack 2
+settle
+y
+settle
+size hand 0 1

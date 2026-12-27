@@ -231,7 +231,7 @@ pub enum Destination {
         /// it", CR 122.6).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         r110_counters: Vec<(CounterKind, Amount)>,
-        /// Counters it enters with only when it matches the selector, counted as it moves.
+        /// Counters it enters with only when it matches the selector on the battlefield, counted as it moves.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         r122_typed_counters: Vec<(Selector, CounterKind, Amount)>,
         /// Enters under this player's control; its owner's when absent ("return this card to the battlefield under your

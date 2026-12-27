@@ -18,7 +18,7 @@ use crate::events::{Event, ZoneCause};
 use crate::loyalty;
 use crate::mulligan::shuffled;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
-use crate::resolve::{Cx, Next, R4007_ARRIVED, RK2_ITSELF, ResolveError, Run};
+use crate::resolve::{Cx, Next, R4007_ARRIVED, RK2_ITSELF, ResolveError, Run, Scope};
 use crate::saga;
 use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
@@ -510,6 +510,7 @@ fn onto_battlefield(
         if face_down && let Event::ZoneChanged { cause, .. } = &mut event {
             *cause = ZoneCause::PutFaceDown { by: controller };
         }
+        let since = events.len();
         events.push(event);
         if let Some((definition, note)) = r6008_listed {
             events.push(Event::R6008Listed(Box::new(
@@ -552,15 +553,22 @@ fn onto_battlefield(
             });
         }
         // The counters it enters with are proposed with the move too, for the new object the card becomes (CR 400.7).
-        // A counter a selector names comes only to a card it matches as it is before it moves.
+        // A counter a selector names comes only to a card it matches as it will be on the battlefield (CR 614.12).
         let mut typed = Vec::new();
-        for (filter, kind, count) in r122_typed {
-            if cx
-                .scope
-                .selects(filter, object.reference())
-                .map_err(Stop::from)?
-            {
-                typed.push((kind.clone(), *count));
+        if !r122_typed.is_empty() {
+            let after = rul6_arrived(cx.state(), &events[since..]);
+            let scope = Scope {
+                state: &after,
+                ..cx.scope.clone()
+            };
+            let arrived = ObjectRef {
+                id: object.id(),
+                counter: object.counter() + 1,
+            };
+            for (filter, kind, count) in r122_typed {
+                if scope.selects(filter, arrived).map_err(Stop::from)? {
+                    typed.push((kind.clone(), *count));
+                }
             }
         }
         for (kind, count) in counters.iter().chain(typed.iter()) {
@@ -593,6 +601,18 @@ fn onto_battlefield(
         snapshots,
         next: Next::Sibling,
     })
+}
+
+/// The game with one card on the battlefield as `entry`, the events of its move, puts it there: what is asked about "it"
+/// as it enters is asked of the permanent, with everything that already changes it (CR 614.12).
+fn rul6_arrived(state: &GameState, entry: &[Event]) -> GameState {
+    let mut after = state.clone();
+    for event in entry {
+        if crate::fold::apply_event(&mut after, event).is_err() {
+            break;
+        }
+    }
+    after
 }
 
 /// The name that named the cards, bound again to the permanents that `entered`: a card that changes zones is a new
