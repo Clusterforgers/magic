@@ -1,0 +1,216 @@
+=== Duergar Hedge-Mage 1: with a single Mountain nothing triggers
+players 2
+bf 0 Mountain; Forest*3
+bf 1 Mind Stone
+hand 0 Duergar Hedge-Mage
+do
+cast Duergar Hedge-Mage
+settle
+stack 0
+count 1 Mind Stone 1
+=== Duergar Hedge-Mage 1: a Mountain lost before it resolves it does nothing
+players 2
+bf 0 Mountain*2; Forest*3
+bf 1 Mind Stone; Strip Mine
+hand 0 Duergar Hedge-Mage
+do
+cast Duergar Hedge-Mage
+resolve
+target Mind Stone
+stack 1
+pass
+act Strip Mine > Mountain
+settle
+count 1 Mind Stone 1
+=== Duergar Hedge-Mage 2, 3, 4: two dual lands are enough for both, each its own choice
+players 2
+bf 0 Plateau*2; Forest*3
+bf 1 Mind Stone; Glorious Anthem
+hand 0 Duergar Hedge-Mage
+do
+cast Duergar Hedge-Mage
+resolve
+order 1,0
+target Glorious Anthem
+target Mind Stone
+stack 2
+resolve
+n
+resolve
+y
+settle
+count 1 Mind Stone 1
+count 1 Glorious Anthem 0
+=== Ral, Monsoon Mage 5: turned over without leaving he has no loyalty and is gone
+players 2
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Forest*2
+hand 0 Moonmist
+do
+cast Moonmist
+resolve
+opt 0
+n
+settle
+count 0 Ral, Leyline Prodigy 0
+=== The Jolly Balloon Man 2: the X of the copied creature is zero
+players 2
+bf 0 The Jolly Balloon Man; Forest; Hydroid Krasis !p3
+do
+act The Jolly Balloon Man > Hydroid Krasis
+settle
+count 0 Hydroid Krasis 2
+pt Hydroid Krasis~2 1/1
+on Hydroid Krasis~2 +1/+1 0
+life 0 20
+=== Crystal Skull, Isu Spyglass 7: put onto the battlefield it was not cast
+players 2
+bf 0 Jhoira, Weatherlight Captain; Quicksilver Amulet; Forest*4
+hand 0 Memnite
+do
+act Quicksilver Amulet
+settle
+y
+settle
+count 0 Memnite 1
+size hand 0 0
+=== Selvala's Stampede 2, 4, 8, 9: votes on resolution, each one counts, the wild creatures come first
+players 4
+bf 0 Forest*6; Soul Warden
+hand 0 Selvala's Stampede; Hill Giant
+lib 0 Forest; Memnite; Grizzly Bears; Forest*5
+do
+cast Selvala's Stampede
+stack 1
+settle
+opt wild
+settle
+opt wild
+settle
+opt free
+settle
+opt free
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Memnite 1
+count 0 Grizzly Bears 1
+life 0 23
+=== The Gaffer 1: nine life gained are one card
+players 2
+bf 0 The Gaffer; Plains*3
+hand 0 Healing Salve*3
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+settle
+life 0 26
+size hand 0 2
+=== Longshot Squad 2: any counter on a creature gives it reach, itself too
+players 2
+bf 0 Longshot Squad; Memnite !p1; Ornithopter
+do
+is Memnite Reach
+isnt Ornithopter Reach
+isnt Longshot Squad Reach
+=== Longshot Squad 2: outlast gives it its own
+players 2
+bf 0 Longshot Squad; Forest*2
+do
+act Longshot Squad
+settle
+is Longshot Squad Reach
+=== Quantum Misalignment 4: a copy of a copy is what that one copied
+players 2
+bf 0 Island*9; Hill Giant
+hand 0 Clone; Quantum Misalignment
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Quantum Misalignment > Hill Giant~2
+settle
+count 0 Hill Giant 3
+pt Hill Giant~3 3/3
+=== Crosis's Catacombs 1: a Lair, and no basic land type
+players 2
+bf 0 Crosis's Catacombs
+do
+is Crosis's Catacombs Lair
+isnt Crosis's Catacombs Basic
+isnt Crosis's Catacombs Swamp
+=== Crosis's Catacombs 3: tapped for mana with its trigger on the stack
+players 2
+bf 0 Forest
+hand 0 Crosis's Catacombs
+do
+land Crosis's Catacombs
+stack 1
+mana Crosis's Catacombs for R
+settle
+pool 0 R
+=== Hero of the Nyxborn 3: a copy of the spell is not cast
+players 2
+bf 0 Hero of the Nyxborn; Forest; Mountain*2
+hand 0 Giant Growth; Reverberate
+do
+cast Giant Growth > Hero of the Nyxborn
+stack 2
+cast Reverberate > stack:Giant Growth
+resolve
+stack 3
+settle
+pt Hero of the Nyxborn 9/8
+=== Hero of the Nyxborn 3: turned to it afterwards the spell does not trigger
+players 2
+bf 0 Hero of the Nyxborn; Memnite; Forest; Mountain; Island
+hand 0 Giant Growth; Swerve
+do
+cast Giant Growth > Memnite
+stack 1
+cast Swerve > stack:Giant Growth
+resolve
+target Hero of the Nyxborn
+stack 1
+settle
+pt Hero of the Nyxborn 5/5
+pt Memnite 1/1
+=== Simic Ascendancy 4: nineteen counters as the upkeep begins are not enough
+players 2
+at 2 1 Main1
+bf 0 Simic Ascendancy !kgrowth=19; Memnite; Forest*2; Island
+do
+until 3.Upkeep
+stack 0
+act Simic Ascendancy > Memnite
+settle
+on Simic Ascendancy growth 20
+until 3.Main1
+=== Simic Ascendancy 4: with twenty the game is won
+players 2
+at 2 1 Main1
+bf 0 Simic Ascendancy !kgrowth=20
+do
+until 3.Upkeep
+stack 1
+resolve
+left 1
+=== Champions of the Perfect 2: the Elf shown and exiled as the cost comes back as it leaves
+players 2
+bf 0 Forest*4; Llanowar Elves; Goblin Bombardment
+hand 0 Champions of the Perfect
+do
+cast Champions of the Perfect
+zone exile Llanowar Elves
+settle
+act Goblin Bombardment
+target p1
+settle
+zone hand 0 Llanowar Elves

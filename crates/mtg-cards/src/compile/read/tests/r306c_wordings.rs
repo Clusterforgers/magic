@@ -28,7 +28,7 @@ fn r306c_wordings_read_and_write_back(#[case] text: &str, #[case] json: &str) {
 )]
 #[case::once_ever(
     "At the beginning of your second main phase, if this creature is tapped, put a flying counter on it. This ability triggers only once.",
-    r#"{"Triggered":{"when":{"StepBegins":{"step":"Main2","whose":"You"}},"if":{"CountOf":{"subject":"This","selector":["Tapped"],"op":"Ge","right":1}},"limit":"OncePerGame","effects":[{"PutCounters":{"on":"This","counter":{"Other":"flying"}}}]}}"#
+    r#"{"Triggered":{"when":{"StepBegins":{"step":"SecondMain","whose":"You"}},"if":{"CountOf":{"subject":"This","selector":["Tapped"],"op":"Ge","right":1}},"limit":"OncePerGame","effects":[{"PutCounters":{"on":"This","counter":{"Other":"flying"}}}]}}"#
 )]
 fn r306c_card_clauses_write_back(#[case] text: &str, #[case] json: &str) {
     let written = written_variants(&ability(json));

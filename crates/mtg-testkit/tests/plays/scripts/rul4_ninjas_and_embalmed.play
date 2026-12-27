@@ -1,0 +1,171 @@
+=== Nashi, Moon Sage's Scion 2: the exiled land takes the land play of the turn
+players 2
+bf 0 Nashi, Moon Sage's Scion
+hand 0 Swamp
+lib 0 Memnite; Plains*5
+lib 1 Forest; Plains*5
+do
+land Swamp
+until Att
+attack Nashi, Moon Sage's Scion>1
+until Main2
+cannot exile:Forest
+can cast exile:Memnite
+=== Nashi, Moon Sage's Scion 2: without a land played it is open, in the main phase alone
+players 2
+bf 0 Nashi, Moon Sage's Scion
+lib 0 Memnite; Plains*5
+lib 1 Forest; Plains*5
+do
+until Att
+attack Nashi, Moon Sage's Scion>1
+until Dmg
+settle
+cannot exile:Forest
+cannot exile:Memnite
+until Main2
+land exile:Forest
+cannot exile:Memnite
+=== Nashi, Moon Sage's Scion 3: X is 0 in the spell cast for life
+players 2
+bf 0 Nashi, Moon Sage's Scion; Swamp*6
+lib 0 Hangarback Walker; Plains*5
+lib 1 Forest; Plains*5
+do
+until Att
+attack Nashi, Moon Sage's Scion>1
+until Main2
+cast exile:Hangarback Walker
+mv stack:Hangarback Walker 0
+taps 0 0
+settle
+life 0 20
+zone gy 0 Hangarback Walker
+=== Fire Lord Azula 1: only the mana of firebending outlives the step
+players 2
+bf 0 Fire Lord Azula; Island
+do
+until Att
+attack Fire Lord Azula>1
+settle
+mana Island
+pool 0 URR
+until Blk
+pool 0 RR
+until Main2
+pool 0 -
+=== Fire Lord Azula 12: firebending waits on the stack and can be answered
+players 2
+bf 0 Fire Lord Azula
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Att
+attack Fire Lord Azula>1
+stack 1
+pool 0 -
+pass
+cast Murder > Fire Lord Azula
+resolve
+zone gy 0 Fire Lord Azula
+pool 0 -
+resolve
+pool 0 RR
+=== Vizier of Many Faces 1, 2: embalmed at once after the spell that killed it, the card is gone before anyone acts (Sacred Cat)
+players 2
+bf 0 Sacred Cat; Swamp; Plains
+hand 0 Fatal Push
+bf 1 Tormod's Crypt
+do
+cast Fatal Push > Sacred Cat
+resolve
+ask priority 0
+act gy:Sacred Cat
+zone exile Sacred Cat
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Sacred Cat 1
+=== Vizier of Many Faces 5: a copy of a token is what the token was made as, and no token
+players 2
+bf 0 Sacred Cat; Plains; Island*5
+gy 0 Sacred Cat
+hand 0 Vizier of Many Faces; Unsummon
+bf 1 Swamp*3
+hand 1 Murder
+do
+act gy:Sacred Cat
+settle
+is Sacred Cat~2 Zombie
+cast Vizier of Many Faces
+settle
+cards Sacred Cat~2
+settle
+is Sacred Cat~3 Zombie
+mv Sacred Cat~3 0
+cast Unsummon > Sacred Cat~3
+settle
+zone hand 0 Vizier of Many Faces
+=== Vizier of Many Faces 9: the token knows nothing of the counters the card had (Sacred Cat)
+players 2
+bf 0 Sacred Cat !p2; Swamp; Plains
+hand 0 Fatal Push
+do
+pt Sacred Cat 3/3
+cast Fatal Push > Sacred Cat
+settle
+act gy:Sacred Cat
+settle
+pt Sacred Cat 1/1
+mv Sacred Cat 0
+=== Vizier of Many Faces 9: embalmed it copies a creature of its own choice, not the one it was
+players 2
+bf 0 Island*7; Plains; Swamp*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Vizier of Many Faces; Murder
+do
+cast Vizier of Many Faces
+settle
+cards Grizzly Bears
+settle
+cast Murder > Grizzly Bears~2
+settle
+until 3.Main1
+act gy:Vizier of Many Faces
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+is Hill Giant@0 Zombie
+is Hill Giant@0 White
+isnt Hill Giant@0 Red
+mv Hill Giant@0 0
+=== Vizier of Many Faces 12: it cannot copy what enters with it
+players 2
+bf 0 Swamp*5
+gy 0 Vizier of Many Faces; Grizzly Bears
+hand 0 Living Death
+do
+cast Living Death
+settle
+ask priority 0
+count 0 Grizzly Bears 1
+zone gy 0 Living Death; Vizier of Many Faces
+=== Vizier of Many Faces 13: a copy of the copy has what the embalmed one took on
+players 2
+bf 0 Island*9; Grizzly Bears
+gy 0 Vizier of Many Faces
+hand 0 Clone
+do
+act gy:Vizier of Many Faces
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears~2
+settle
+count 0 Grizzly Bears 3
+is Grizzly Bears~3 Zombie
+is Grizzly Bears~3 White
+mv Grizzly Bears~3 0

@@ -100,6 +100,37 @@ pub(crate) fn fold(state: &mut GameState, change: &Remembered) {
     }
 }
 
+/// The slot of the cards delve exiled for a permanent that has left while an ability of it can still ask for them.
+const RUL4_DELVED_SLOT: &str = "?delved";
+
+/// Whether `object`, which leaves, is asked for its memory afterwards: by a trigger that reads it after leaving or by an
+/// ability of it that waits.
+fn rul4_asked_after_leaving(state: &GameState, left: &crate::object::GameObject) -> bool {
+    crate::ability_reader::cle_reads_after_leaving(left)
+        || waiting(state, left.reference(), Waiting::default())
+}
+
+/// The cards delve exiled for the permanent `id` stay known to its abilities that wait as it leaves (CR 607.2a, 702.66a).
+fn rul4_keep_delved(state: &mut GameState, id: mtg_core::ids::ObjectId) {
+    let kept = state.object(id).and_then(|left| {
+        (left.zone() == Zone::Battlefield
+            && !left.delved().is_empty()
+            && rul4_asked_after_leaving(state, left))
+        .then(|| (left.reference(), left.delved().to_vec()))
+    });
+    if let Some((source, cards)) = kept {
+        let held = cards.into_iter().map(Held::Object).collect();
+        state
+            .memory
+            .insert((source, RUL4_DELVED_SLOT.to_owned()), held);
+    }
+}
+
+/// The cards delve exiled for `source`, which has left the battlefield.
+pub(crate) fn rul4_delved(state: &GameState, source: ObjectRef) -> Vec<ObjectRef> {
+    recall(state, source, RUL4_DELVED_SLOT)
+}
+
 /// An object that changes zones is a new object: its place in any memory is gone, and what it remembered goes with it
 /// unless an ability of it can still read the memory: its leaves-the-battlefield trigger (Worldgorger Dragon returns the
 /// permanents it exiled), one whose cost it left for (Dauntless Bodyguard) or a delayed trigger. That memory stays until the last such ability has ended, or, for a source
@@ -127,6 +158,9 @@ pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
     {
         state.cls3_forget_given(*object);
     }
+    if let Event::ZoneChanged { object, .. } = event {
+        rul4_keep_delved(state, *object);
+    }
     if state.memory.is_empty() {
         return;
     }
@@ -147,9 +181,7 @@ pub(crate) fn forget_object(state: &mut GameState, event: &Event) {
             }
             let forgotten = state.object(id).and_then(|left| {
                 let me = left.reference();
-                (!crate::ability_reader::cle_reads_after_leaving(left)
-                    && !waiting(state, me, Waiting::default()))
-                .then_some(me)
+                (!rul4_asked_after_leaving(state, left)).then_some(me)
             });
             if let Some(me) = forgotten {
                 state.memory.retain(|(source, _), _| *source != me);

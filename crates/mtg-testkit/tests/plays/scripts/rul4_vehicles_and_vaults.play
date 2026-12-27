@@ -1,0 +1,681 @@
+=== Locke, Treasure Hunter 3: a spell cast by another permission leaves the one of Locke
+players 2
+bf 0 Locke, Treasure Hunter; Yawgmoth's Will; Forest
+lib 0 Memnite; Forest*5
+lib 1 Ornithopter; Forest*5
+do
+until Att
+attack Locke, Treasure Hunter>1
+settle
+stack 0
+=== Lurrus of the Dream-Den 3: a companion countered is in the graveyard of the game
+players 2
+companion 0 Lurrus of the Dream-Den
+bf 0 Swamp*6
+bf 1 Island*2
+hand 1 Counterspell
+do
+companion
+pay
+cast Lurrus of the Dream-Den
+pass
+cast Counterspell > stack:Lurrus of the Dream-Den
+settle
+zone gy 0 Lurrus of the Dream-Den
+=== Overlord of the Hauntwoods 1: a land of every basic type that is not basic
+players 2
+bf 0 Forest*3
+hand 0 Overlord of the Hauntwoods
+do
+cast Overlord of the Hauntwoods
+settle
+is Everywhere Plains
+is Everywhere Island
+is Everywhere Swamp
+is Everywhere Mountain
+is Everywhere Forest
+isnt Everywhere Basic
+tapped Everywhere
+=== Overlord of the Hauntwoods 2, 3: impending it can be countered, and it enters with four counters and no creature
+players 2
+bf 0 Forest*3
+bf 1 Island*2
+hand 0 Overlord of the Hauntwoods
+hand 1 Remove Soul
+do
+cast Overlord of the Hauntwoods
+is stack:Overlord of the Hauntwoods Creature
+pass
+cast Remove Soul > stack:Overlord of the Hauntwoods
+settle
+zone gy 0 Overlord of the Hauntwoods
+=== Overlord of the Hauntwoods 2: a counter goes at its controller's end step alone
+players 2
+bf 0 Forest*3
+hand 0 Overlord of the Hauntwoods
+do
+cast Overlord of the Hauntwoods
+settle
+on Overlord of the Hauntwoods time 4
+isnt Overlord of the Hauntwoods Creature
+until 2.Main1
+on Overlord of the Hauntwoods time 3
+until 4.Main1
+on Overlord of the Hauntwoods time 2
+=== Overlord of the Hauntwoods 5: a copy of it has no counters and is a creature
+players 2
+bf 0 Forest*3; Island*3
+hand 0 Overlord of the Hauntwoods; Copy Enchantment
+do
+cast Overlord of the Hauntwoods
+opt 1
+settle
+cast Copy Enchantment
+settle
+cards Overlord of the Hauntwoods
+settle
+on Overlord of the Hauntwoods~2 time 0
+is Overlord of the Hauntwoods~2 Creature
+pt Overlord of the Hauntwoods~2 6/5
+=== Season of Gathering 1, 6: chosen on resolution, in the order they are written
+players 2
+bf 0 Forest*6; Memnite; Hill Giant
+bf 1 Mind Stone
+hand 0 Season of Gathering
+do
+cast Season of Gathering
+mode 0,0,2
+stack 1
+settle
+cards Hill Giant
+settle
+cards Hill Giant
+settle
+size hand 0 5
+on Hill Giant +1/+1 2
+=== Season of Gathering 2: more than five pawprints are refused
+players 2
+bf 0 Forest*6; Memnite
+hand 0 Season of Gathering
+do
+cast Season of Gathering
+refuse mode 1,1,2
+mode 0
+settle
+pt Memnite 2/2
+=== Storm of Saruman 2: the copy is not cast
+players 2
+bf 0 Storm of Saruman; Mountain*2; Guttersnipe
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+cast Shock > p1
+order 0,1
+settle
+n
+settle
+life 1 10
+=== Rocky Roads 1: the power of the Pilot stays one, and it crews two more
+players 2
+bf 0 Rocky Roads; Mountain*2; Heart of Kiran
+do
+act Rocky Roads
+settle
+pt Pilot 1/1
+act Heart of Kiran
+settle
+is Heart of Kiran Creature
+tapped Pilot
+=== Archery Training 1: each ability counts the counters of its own Aura
+players 2
+bf 0 Memnite; Archery Training !a0.0 !karrow=3; Archery Training !a0.0 !karrow=1
+bf 1 Craw Wurm
+do
+until 2.Att
+attack Craw Wurm>0
+pass
+act Memnite##0 > Craw Wurm
+settle
+damaged Craw Wurm 3
+=== Consulate Dreadnought 2, 5, 6: crewed by more than enough and by one just come it is a 7/11
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm !s; Hill Giant
+do
+act Consulate Dreadnought
+cards Craw Wurm; Hill Giant
+tapped Hill Giant
+tapped Craw Wurm
+settle
+pt Consulate Dreadnought 7/11
+is Consulate Dreadnought Creature
+=== Consulate Dreadnought 3: made a creature of a set size it has that size
+players 2
+bf 0 Consulate Dreadnought; Karn, Silver Golem; Wastes
+do
+act Karn, Silver Golem#1 > Consulate Dreadnought
+settle
+pt Consulate Dreadnought 1/1
+=== Consulate Dreadnought 4: tapped for the crew there is nothing to answer
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act Consulate Dreadnought
+tapped Craw Wurm
+stack 1
+settle
+is Consulate Dreadnought Creature
+=== Consulate Dreadnought 7: the Vehicle gone the crew is untouched
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm; Plains*2
+hand 0 Disenchant
+do
+act Consulate Dreadnought
+settle
+cast Disenchant > Consulate Dreadnought
+settle
+count 0 Craw Wurm 1
+count 0 Consulate Dreadnought 0
+=== Consulate Dreadnought 8: just come under control it does not attack
+players 2
+bf 0 Consulate Dreadnought !s; Craw Wurm; Hill Giant
+do
+act Consulate Dreadnought
+cards Craw Wurm
+settle
+until Att
+refuse attack Consulate Dreadnought>1
+=== Consulate Dreadnought 8: as a creature it crews another Vehicle
+players 2
+bf 0 Consulate Dreadnought !s; Craw Wurm !d0; Consulate Dreadnought
+do
+act Consulate Dreadnought~1
+settle
+act Consulate Dreadnought
+settle
+tapped Consulate Dreadnought~1
+is Consulate Dreadnought~2 Creature
+=== Consulate Dreadnought 10: crewed in the attackers step it is too late to attack
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm; Memnite
+do
+until Att
+refuse attack Consulate Dreadnought>1
+attack Memnite>1
+act Consulate Dreadnought
+settle
+until Main2
+life 1 19
+=== Consulate Dreadnought 10: crewed by the defender in that step it blocks
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm
+bf 1 Hill Giant
+do
+until 2.Att
+attack Hill Giant>0
+pass
+act Consulate Dreadnought
+settle
+until 2.Blk
+block Consulate Dreadnought>Hill Giant
+until 2.Main2
+count 1 Hill Giant 0
+=== Consulate Dreadnought 11: crewed it did not enter
+players 2
+bf 0 Consulate Dreadnought; Craw Wurm; Soul Warden
+do
+act Consulate Dreadnought
+settle
+stack 0
+life 0 20
+=== Bottomless Vault 1: tapped by another it is not tapped for mana, and keeps its counters
+players 2
+bf 0 Bottomless Vault !kstorage=2; Icy Manipulator; Forest; Manabarbs
+do
+act Icy Manipulator > Bottomless Vault
+settle
+life 0 19
+on Bottomless Vault storage 2
+tapped Bottomless Vault
+=== Bottomless Vault 3: made an Island it keeps the counters
+players 2
+bf 0 Bottomless Vault !kstorage=2; Island*2
+hand 0 Spreading Seas
+do
+cast Spreading Seas > Bottomless Vault
+settle
+is Bottomless Vault Island
+on Bottomless Vault storage 2
+=== Bottomless Vault 4: untapped as the upkeep begins it gets nothing
+players 2
+at 2 1 Main1
+bf 0 Bottomless Vault
+do
+until 3.Upkeep
+stack 0
+=== Bottomless Vault 4: kept tapped it gets one
+players 2
+at 2 1 Main1
+bf 0 Bottomless Vault !t
+do
+until 3.Untap
+cards Bottomless Vault
+until 3.Main1
+on Bottomless Vault storage 1
+=== Donatello, Mutant Mechanic 1: a Vehicle made a 0/0 stays that when it is crewed
+players 2
+bf 0 Donatello, Mutant Mechanic; Consulate Dreadnought; Craw Wurm
+do
+act Donatello, Mutant Mechanic > Consulate Dreadnought
+settle
+pt Consulate Dreadnought 3/3
+act Consulate Dreadnought
+settle
+pt Consulate Dreadnought 3/3
+=== Donatello, Mutant Mechanic 5: a Spacecraft made a 0/0 keeps that when its station is reached
+players 2
+bf 0 Donatello, Mutant Mechanic; Debris Field Crusher; Craw Wurm !p4
+do
+act Donatello, Mutant Mechanic > Debris Field Crusher
+settle
+pt Debris Field Crusher 3/3
+act Debris Field Crusher
+settle
+on Debris Field Crusher charge 10
+pt Debris Field Crusher 3/3
+=== Cartouche of Knowledge 1: a Cartouche is found by its subtype
+players 2
+bf 0 Island*2; Memnite; Trial of Knowledge
+hand 0 Cartouche of Knowledge
+do
+cast Cartouche of Knowledge > Memnite
+settle
+zone hand 0 Forest; Trial of Knowledge
+is Cartouche of Knowledge Cartouche
+=== Cartouche of Knowledge 2: its target gone no card is drawn
+players 2
+bf 0 Island*2; Memnite; Goblin Bombardment
+hand 0 Cartouche of Knowledge
+do
+cast Cartouche of Knowledge > Memnite
+act Goblin Bombardment
+target p1
+settle
+size hand 0 0
+zone gy 0 Memnite; Cartouche of Knowledge
+=== Cartouche of Knowledge 3: another takes the creature and the Aura goes
+players 2
+bf 0 Memnite; Cartouche of Knowledge !a0.0
+bf 1 Mountain*3
+hand 1 Act of Treason
+do
+until 2.Main1
+cast Act of Treason > Memnite
+settle
+zone gy 0 Cartouche of Knowledge
+pt Memnite 1/1
+=== Liliana, Heretical Healer 1: one of each face stays
+players 2
+bf 0 Swamp*3; Liliana, Heretical Healer // Liliana, Defiant Necromancer; Memnite; Goblin Bombardment
+hand 0 Liliana, Heretical Healer // Liliana, Defiant Necromancer
+do
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+count 0 Liliana, Defiant Necromancer 1
+count 0 Zombie 1
+cast Liliana, Heretical Healer
+settle
+count 0 Liliana, Heretical Healer 1
+count 0 Liliana, Defiant Necromancer 1
+=== Persistent Constrictor 2: taken from the graveyard it does not return
+players 2
+bf 0 Persistent Constrictor; Goblin Bombardment; Tormod's Crypt
+do
+act Goblin Bombardment
+target p1
+stack 2
+act Tormod's Crypt > p0
+settle
+count 0 Persistent Constrictor 0
+zone exile Persistent Constrictor; Tormod's Crypt
+=== Persistent Constrictor 5: killed with both kinds of counters it does not return
+players 2
+bf 0 Persistent Constrictor !p1; Swamp*6
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 4
+settle
+count 0 Persistent Constrictor 0
+zone gy 0 Persistent Constrictor
+=== Groundswell 1, 3: a land that came after the cast counts, though it is gone
+players 2
+bf 0 Forest; Memnite; Evolving Wilds
+hand 0 Groundswell
+lib 0 Forest*6
+do
+cast Groundswell > Memnite
+act Evolving Wilds
+resolve
+cards Forest
+settle
+pt Memnite 5/5
+=== Groundswell 1, 2, 3, 5: two lands, one of them gone, give four and no more
+players 2
+bf 0 Forest*4; Memnite; Zuran Orb
+hand 0 Harrow; Groundswell; Forest
+do
+land Forest
+act Zuran Orb
+cards Forest~5
+settle
+cast Groundswell > Memnite
+settle
+pt Memnite 5/5
+=== Groundswell 4: a land after it gives nothing
+players 2
+bf 0 Forest; Memnite
+hand 0 Groundswell; Forest
+do
+cast Groundswell > Memnite
+settle
+pt Memnite 3/3
+land Forest
+pt Memnite 3/3
+=== Reiterate 7: the copy of a kicked spell is kicked
+players 2
+bf 0 Mountain*8
+hand 0 Burst Lightning; Reiterate
+do
+cast Burst Lightning
+costs 0
+target p1
+cast Reiterate > stack:Burst Lightning
+settle
+n
+settle
+life 1 12
+=== Beseech the Queen 1: with only black paid the Medallion takes nothing off
+players 2
+bf 0 Jet Medallion; Swamp*3
+hand 0 Beseech the Queen
+do
+cast Beseech the Queen
+settle
+cards -
+settle
+=== Beseech the Queen 1: two generic of one symbol are one less
+players 2
+bf 0 Jet Medallion; Swamp*2; Forest
+hand 0 Beseech the Queen
+do
+cast Beseech the Queen
+taps 0 3
+=== Beseech the Queen 2: black though six red were spent
+players 2
+bf 0 Mountain*6
+hand 0 Beseech the Queen
+do
+cast Beseech the Queen
+is stack:Beseech the Queen Black
+mv stack:Beseech the Queen 6
+taps 0 6
+=== Reaper King 2: every color for ten colorless
+players 2
+bf 0 Wastes*10
+hand 0 Reaper King
+do
+cast Reaper King
+settle
+is Reaper King White
+is Reaper King Blue
+is Reaper King Black
+is Reaper King Red
+is Reaper King Green
+mv Reaper King 10
+=== Karoo 1: a trigger, so it makes mana before it
+players 2
+bf 0 Plains
+hand 0 Karoo
+do
+land Karoo
+stack 1
+count 0 Karoo 1
+settle
+y
+settle
+zone hand 0 Plains
+=== Coveted Prize 4: a spell with X cast for nothing has X zero
+players 2
+bf 0 Swamp*5; Mothdust Changeling*4
+bf 1 Memnite
+hand 0 Coveted Prize; Blaze
+do
+cast Coveted Prize
+settle
+cards Forest
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Blaze; Coveted Prize
+=== Slip Out the Back 4: an attacker that phases out is out of the combat
+players 2
+bf 0 Memnite; Island
+bf 1 Ornithopter
+hand 0 Slip Out the Back
+do
+until Att
+attack Memnite>1
+cast Slip Out the Back > Memnite
+settle
+until Main2
+life 1 20
+count 0 Memnite 0
+=== March of Swirling Mist 1, 5: phased out it is no target, its ability rests, and nothing leaves or enters
+players 2
+bf 0 Island*2; Mountain
+bf 1 Glorious Anthem; Soul Warden; Memnite; Archetype of Imagination
+hand 0 March of Swirling Mist; Shock
+do
+cast March of Swirling Mist
+num 1
+target Archetype of Imagination
+settle
+isnt Memnite Flying
+cast Shock
+refuse target Archetype of Imagination
+target p1
+settle
+until 2.Main1
+is Memnite Flying
+life 1 18
+=== Heart of Ramos 1: tapped it is sacrificed for mana all the same
+players 2
+bf 0 Heart of Ramos
+do
+mana Heart of Ramos#0
+mana Heart of Ramos#0
+pool 0 RR
+count 0 Heart of Ramos 0
+=== Goldlust Triad 5: the tokens enter at once
+players 4
+bf 0 Goldlust Triad; Champion of Lambholt
+do
+until Att
+attack Goldlust Triad>1
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Goldlust Triad 3
+until Main2
+count 0 Treasure 3
+count 0 Goldlust Triad 1
+=== Proft's Eidetic Memory 1: with one card drawn it does not trigger
+players 2
+bf 0 Proft's Eidetic Memory; Memnite; Island
+hand 0 Opt
+do
+cast Opt
+settle
+scry
+settle
+until Begin
+stack 0
+=== Proft's Eidetic Memory 1: with two it does
+players 2
+bf 0 Proft's Eidetic Memory; Memnite; Island*3
+hand 0 Divination
+do
+cast Divination
+settle
+until Begin
+target Memnite
+settle
+pt Memnite 2/2
+=== Torrent of Souls 1: black and red among the generic mana count
+players 2
+bf 0 Swamp*4; Mountain; Memnite
+gy 0 Hill Giant
+hand 0 Torrent of Souls
+do
+cast Torrent of Souls
+target gy:Hill Giant | p0
+settle
+count 0 Hill Giant 1
+pt Memnite 3/1
+is Hill Giant Haste
+=== Torrent of Souls 3: a copy has no color of mana
+players 2
+bf 0 Swamp*4; Mountain*4; Memnite
+gy 0 Hill Giant
+hand 0 Torrent of Souls; Reverberate
+do
+cast Torrent of Souls
+target gy:Hill Giant | p0
+cast Reverberate > stack:Torrent of Souls
+resolve
+target -
+resolve
+zone gy 0 Hill Giant; Reverberate
+pt Memnite 1/1
+settle
+count 0 Hill Giant 1
+pt Memnite 3/1
+=== Words of Waste 1: two uses are used up by two cards drawn
+players 2
+bf 0 Words of Waste; Words of War; Forest*2; Island*3
+hand 0 Divination
+hand 1 Memnite
+do
+act Words of Waste
+settle
+act Words of War > p1
+settle
+cast Divination
+settle
+life 1 18
+zone gy 1 Memnite
+size hand 0 0
+=== Valley Rannet 1, 3, 4: it finds a land with the type, basic or not, and draws none
+players 2
+bf 0 Forest*2
+hand 0 Valley Rannet
+lib 0 Plains; Stomping Ground; Plains*3
+do
+act hand:Valley Rannet##0
+settle
+cards Stomping Ground
+settle
+zone hand 0 Stomping Ground
+=== Valley Rannet 2: landcycling is cycling
+players 2
+bf 0 Forest*2; Drake Haven
+hand 0 Valley Rannet
+lib 0 Forest*3
+do
+act hand:Valley Rannet##0
+stack 2
+=== Valley Rannet 3: one need not find a card
+players 2
+bf 0 Forest*2
+hand 0 Valley Rannet
+lib 0 Forest*3
+do
+act hand:Valley Rannet##1
+settle
+cards -
+settle
+size hand 0 0
+=== Valley Rannet 5: the forestcycling finds no Mountain
+players 2
+bf 0 Forest*2
+hand 0 Valley Rannet
+lib 0 Mountain; Forest; Plains
+do
+act hand:Valley Rannet##1
+settle
+refuse cards Mountain
+cards Forest
+settle
+zone hand 0 Forest
+=== Silverback Elder 1: before the spell, though it is countered
+players 2
+bf 0 Silverback Elder; Forest*2
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Counterspell
+do
+cast Grizzly Bears
+mode 2
+stack 2
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+life 0 24
+count 0 Grizzly Bears 0
+=== Aggressive Urge 1: its target gone no card is drawn
+players 2
+bf 0 Forest*2; Memnite; Goblin Bombardment
+hand 0 Aggressive Urge
+do
+cast Aggressive Urge > Memnite
+act Goblin Bombardment
+target p1
+settle
+size hand 0 0
+=== Words of Waste 1: for one card drawn one of the two is chosen, the other waits
+players 2
+bf 0 Words of Waste; Words of War; Forest*2; Island*2
+hand 0 Think Twice
+hand 1 Memnite
+do
+act Words of Waste
+settle
+act Words of War > p1
+settle
+cast Think Twice
+resolve
+ask choose-replacement 0
+replace 1
+life 1 18
+size hand 1 1
+size hand 0 0
+=== Archery Training 1: the other ability deals what its own Aura has
+players 2
+bf 0 Memnite; Archery Training !a0.0 !karrow=3; Archery Training !a0.0 !karrow=1
+bf 1 Craw Wurm
+do
+until 2.Att
+attack Craw Wurm>0
+pass
+act Memnite##1 > Craw Wurm
+settle
+damaged Craw Wurm 1

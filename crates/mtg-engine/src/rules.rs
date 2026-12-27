@@ -3592,6 +3592,10 @@ pub(crate) fn fold_created(state: &mut GameState, effect: &RuleEffect) -> Result
             | Rule::DiesInstead { .. }
             | Rule::R6503ResolvesInstead { .. }
             | Rule::Replaces { .. }
+            | Rule::EntersWith {
+                keyword: Some(_),
+                ..
+            }
     ) || matches!(&effect.rule, Rule::MayCast { riders, .. } if !riders.is_empty())
     {
         state.possible.replacements = true;

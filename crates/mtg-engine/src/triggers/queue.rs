@@ -8,7 +8,8 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
-use mtg_cards::refs::{Selector, ZoneKind};
+use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -226,6 +227,15 @@ fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
     else {
         return None;
     };
+    // Whoever controls the source sacrifices it: plain words name no one ("Sacrifice Solitude.").
+    let mut effects = effects.clone();
+    for effect in &mut effects {
+        if let Effect::Sacrifice { who, .. } = effect
+            && *who == Ref::ControllerOf(Box::new(Ref::This))
+        {
+            *who = Ref::You;
+        }
+    }
     let plain = Ability::Triggered {
         when: TriggerPattern::ZoneChange {
             what: Selector::this(),
@@ -236,7 +246,7 @@ fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
         limit: None,
         from: *from,
         targets: targets.clone(),
-        effects: effects.clone(),
+        effects,
     };
     mtg_cards::compile::table_words(&plain).map(|text| text.replace('~', name))
 }

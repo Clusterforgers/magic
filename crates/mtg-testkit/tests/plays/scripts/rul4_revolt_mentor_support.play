@@ -1,0 +1,196 @@
+=== Call for Unity 1: two permanents left, one counter
+players 2
+bf 0 Call for Unity; Memnite; Ornithopter; Swamp*2
+hand 0 Village Rites*2
+do
+cast Village Rites
+cards Memnite
+settle
+cast Village Rites
+settle
+until End
+stack 1
+settle
+on Call for Unity unity 1
+=== Call for Unity 1: it counts though the creature is back on the battlefield
+players 2
+bf 0 Call for Unity; Memnite; Plains
+hand 0 Cloudshift
+do
+cast Cloudshift > Memnite
+settle
+count 0 Memnite 1
+until End
+settle
+on Call for Unity unity 1
+=== Call for Unity 3: a token that left is enough
+players 2
+bf 0 Call for Unity; Plains*2; Swamp
+hand 0 Raise the Alarm; Village Rites
+do
+cast Raise the Alarm
+settle
+cast Village Rites
+cards Soldier
+settle
+until End
+settle
+on Call for Unity unity 1
+=== Call for Unity 5: too late once the end step has begun
+players 2
+bf 0 Call for Unity; Memnite; Swamp
+hand 0 Village Rites
+do
+until End
+stack 0
+cast Village Rites
+settle
+on Call for Unity unity 0
+=== Moseo, Vein's New Dean 1: X of a card in the graveyard is 0
+players 2
+bf 0 Moseo, Vein's New Dean; Soul Warden
+hand 0 Memnite
+gy 0 Ingenious Prodigy; Grizzly Bears
+do
+cast Memnite
+settle
+life 0 21
+until End
+refuse target gy:Grizzly Bears
+target gy:Ingenious Prodigy
+settle
+count 0 Ingenious Prodigy 1
+=== Legion Warboss 1: the token attacks if it can
+players 2
+bf 0 Legion Warboss
+do
+until Begin
+settle
+is Goblin Haste
+until Att
+refuse attack -
+attack Goblin>1
+=== Legion Warboss 1: no price has to be paid for it
+players 2
+bf 0 Legion Warboss; Mountain*2
+bf 1 Propaganda
+do
+until Begin
+settle
+until Att
+attack -
+attacking Goblin>no
+=== Legion Warboss 1: a tapped token stays home
+players 2
+bf 0 Legion Warboss
+bf 1 Icy Manipulator; Island
+do
+until Begin
+settle
+pass
+act Icy Manipulator > Goblin
+settle
+until Att
+attack -
+=== Legion Warboss 2: a target grown past the mentor in answer gets no counter
+players 2
+bf 0 Legion Warboss; Memnite; Forest
+hand 0 Giant Growth
+do
+until Begin
+settle
+until Att
+attack Legion Warboss>1; Memnite>1; Goblin>1
+target Memnite
+cast Giant Growth > Memnite
+settle
+pt Memnite 4/4
+=== Legion Warboss 2: a mentor grown in time teaches a bigger creature
+players 2
+bf 0 Legion Warboss; Grizzly Bears; Forest
+hand 0 Giant Growth
+do
+until Begin
+settle
+cast Giant Growth > Legion Warboss
+settle
+until Att
+attack Legion Warboss>1; Grizzly Bears>1; Goblin>1
+target Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== Legion Warboss 4: the mentor gone, the power it had counts
+players 2
+bf 0 Legion Warboss !p2; Grizzly Bears; Swamp*3
+hand 0 Murder
+do
+until Begin
+settle
+until Att
+attack Legion Warboss>1; Grizzly Bears>1; Goblin>1
+target Grizzly Bears
+cast Murder > Legion Warboss
+resolve
+zone gy 0 Legion Warboss; Murder
+settle
+pt Grizzly Bears 3/3
+=== Together Forever 2: support reaches another player's creature
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Grizzly Bears
+hand 0 Together Forever
+do
+cast Together Forever
+resolve
+target Grizzly Bears; Memnite
+settle
+pt Grizzly Bears 3/3
+pt Memnite 2/2
+=== Together Forever 4: one target gone, the other gets its counter
+players 2
+bf 0 Plains*2; Swamp*3; Memnite; Grizzly Bears
+hand 0 Together Forever; Murder
+do
+cast Together Forever
+resolve
+target Grizzly Bears; Memnite
+cast Murder > Grizzly Bears
+settle
+pt Memnite 2/2
+zone gy 0 Grizzly Bears; Murder
+=== Together Forever 5: support and the spell's other part take one creature (Nissa's Judgment)
+players 2
+bf 0 Forest*5; Memnite
+bf 1 Grizzly Bears
+hand 0 Nissa's Judgment
+do
+cast Nissa's Judgment > Memnite; Grizzly Bears | Grizzly Bears
+settle
+pt Memnite 2/2
+damaged Grizzly Bears 2
+pt Grizzly Bears 3/3
+=== Together Forever 6: a creature dying of its first counters is never open to it
+players 2
+bf 0 Together Forever; Plains*2; Grizzly Bears
+bf 1 Swamp*4
+hand 1 Skinrender
+do
+until 2.Main1
+cast Skinrender
+resolve
+target Grizzly Bears
+pass
+refuse act Together Forever > Grizzly Bears
+resolve
+zone gy 0 Grizzly Bears
+zone hand 0 -
+=== Glorybringer 4: exerted without a creature to shoot at
+players 2
+bf 0 Glorybringer
+bf 1 Shivan Dragon
+do
+until Att
+attack Glorybringer>1 exert Glorybringer
+stack 0
+until 3.Main1
+tapped Glorybringer

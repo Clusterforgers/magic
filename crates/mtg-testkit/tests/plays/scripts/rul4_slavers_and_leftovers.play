@@ -1,0 +1,283 @@
+=== Ethereal Forager 4: the Forager gone its trigger still finds the card
+players 2
+bf 0 Island*5; Goblin Bombardment
+gy 0 Lightning Bolt; Forest
+hand 0 Ethereal Forager
+do
+cast Ethereal Forager
+settle
+until 3.Att
+attack Ethereal Forager>1
+act Goblin Bombardment
+target p1
+settle
+y
+cards Lightning Bolt
+settle
+size hand 0 2
+=== God-Eternal Oketra 7: the God of another is exiled as its controller leaves
+players 4
+bf 0 Swamp*7
+gy 1 God-Eternal Oketra
+hand 0 Sepulchral Primordial
+do
+cast Sepulchral Primordial
+resolve
+target gy:God-Eternal Oketra
+settle
+y
+settle
+count 0 God-Eternal Oketra 1
+concede 0
+settle
+zone exile God-Eternal Oketra
+=== Mindslaver 9: the controller's lands pay nothing for the other
+players 2
+bf 0 Mindslaver; Wastes*4; Mountain*2
+bf 1 Forest
+hand 1 Shock
+do
+act Mindslaver > p1
+settle
+until 2.Main1
+refuse cast Shock
+=== Emrakul, the Promised End 14: the lands of the one controlled pay for that player
+players 2
+bf 0 Mindslaver; Wastes*4; Forest
+bf 1 Mountain
+hand 1 Shock
+hand 0 Giant Growth
+do
+act Mindslaver > p1
+settle
+until 2.Main1
+cast Shock > p1
+settle
+life 1 18
+tapped Mountain
+=== Nightscape Familiar 6: an X that only black mana may pay is generic and gets cheaper
+players 2
+bf 0 Jet Medallion; Swamp*3
+hand 0 Consume Spirit
+do
+cast Consume Spirit
+num 2
+target p1
+settle
+life 1 18
+life 0 22
+=== Linvala, Shield of Sea Gate 9: a party of four is full
+players 2
+bf 0 Linvala, Shield of Sea Gate; Martyr of Sands; Relic Seeker; Setessan Champion; Changeling Outcast
+bf 1 Hill Giant
+do
+until Begin
+target Hill Giant
+settle
+=== Linvala, Shield of Sea Gate 9: three are not
+players 2
+bf 0 Linvala, Shield of Sea Gate; Martyr of Sands; Setessan Champion
+bf 1 Hill Giant
+do
+until Begin
+stack 0
+=== The Emperor of Palamecia // The Lord Master of Hell 8: a token of a card with two faces turns over
+players 2
+bf 0 Norman Osborn // Green Goblin; Island*4; Swamp; Mountain; Wastes*2
+hand 0 Quasiduplicate
+do
+cast Quasiduplicate > Norman Osborn
+settle
+cards Norman Osborn~2
+settle
+count 0 Norman Osborn 1
+act Norman Osborn
+settle
+count 0 Green Goblin 1
+=== Will of the Jeskai 2: the commander of another player will do
+players 2
+commander
+cmd 1 Memnite
+bf 0 Mountain*7
+hand 0 Act of Treason; Will of the Jeskai
+do
+until 2.Main1
+cast Memnite
+settle
+until 3.Main1
+cast Act of Treason > Memnite
+settle
+cast Will of the Jeskai
+mode 0,1
+stack 1
+=== Will of the Jeskai 2: without a commander one mode only
+players 2
+bf 0 Mountain*7
+bf 1 Memnite
+hand 0 Will of the Jeskai
+do
+cast Will of the Jeskai
+refuse mode 0,1
+=== Vannifar, Evolved Enigma 7: without abilities a morph is not turned up
+players 2
+bf 0 Humility; Mountain*8
+hand 0 Battering Craghorn
+do
+cast Battering Craghorn
+opt 1
+settle
+refuse faceup ?Battering Craghorn
+=== Unexplained Absence 5: a cloaked card with two faces comes up on its front
+players 2
+bf 0 Vannifar, Evolved Enigma; Island*2
+hand 0 Jace, Vryn's Prodigy // Jace, Telepath Unbound
+do
+until Begin
+mode 0
+settle
+count 0 Jace, Vryn's Prodigy 0
+faceup ?Jace, Vryn's Prodigy
+count 0 Jace, Vryn's Prodigy 1
+=== Norman Osborn // Green Goblin 14: a card whose back is a land is no land card
+players 2
+bf 0 Burgeoning
+hand 0 Bala Ged Recovery // Bala Ged Sanctuary
+hand 1 Forest
+do
+until 2.Main1
+land Forest
+settle
+size hand 0 1
+=== Flotsam // Jetsam 14: of a split card only the half that fits is cast
+players 2
+bf 0 Island*2; Mountain*4
+hand 0 Electrodominance; Flotsam // Jetsam
+do
+cast Electrodominance
+num 2
+target p1
+resolve
+y
+settle
+count 0 Clue 1
+=== Armed // Dangerous 10: cast for nothing from the hand it may be fused
+players 2
+bf 0 Omniscience; Memnite; Hill Giant
+hand 0 Armed // Dangerous
+do
+cast Armed // Dangerous
+opt 2
+target Memnite
+target Hill Giant
+settle
+pt Memnite 2/2
+is Memnite DoubleStrike
+=== Restoration Magic 2: a mode without a target cannot be chosen
+players 2
+bf 0 Mountain*4
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+refuse mode 1,1,2
+mode 1,1,1
+settle
+life 1 14
+=== Bottomless Vault 2: tapped by another it keeps its counters
+players 2
+bf 0 Bottomless Vault !kStorage=2
+bf 1 Icy Manipulator; Wastes
+do
+pass
+act Icy Manipulator > Bottomless Vault
+settle
+tapped Bottomless Vault
+on Bottomless Vault Storage 2
+=== Snow-Covered Island 5: a reduction of {1} takes no snow symbol away
+players 2
+bf 0 Foundry Inspector; Forest
+hand 0 Arcum's Astrolabe
+do
+refuse cast Arcum's Astrolabe
+=== Snow-Covered Island 5: and a snow land pays it
+players 2
+bf 0 Foundry Inspector; Snow-Covered Island
+hand 0 Arcum's Astrolabe
+do
+cast Arcum's Astrolabe
+settle
+count 0 Arcum's Astrolabe 1
+=== Scourge of the Throne 5: one of the team with the most life is attacked, and either will do
+players 4
+teams two_headed_giant
+bf 0 Scourge of the Throne
+do
+until Att
+attack Scourge of the Throne>3
+settle
+pt Scourge of the Throne 6/6
+=== Tato Farmer 6: in a shared turn the rad counters of each teammate mill for themselves
+players 4
+teams two_headed_giant
+bf 0 Tato Farmer; Swamp*2
+bf 1 Tato Farmer
+hand 0 Forest
+hand 1 Plains
+lib 0 Forest*9
+lib 1 Forest*9
+do
+land Forest
+settle
+y
+pass
+land Plains
+settle
+y
+counters 0 rad 2
+counters 1 rad 2
+until 3.Main1
+size gy 0 2
+size gy 1 2
+=== Unexplained Absence 11: tapped it stays tapped as it is turned up
+players 2
+bf 0 Mountain*7
+hand 0 Battering Craghorn
+do
+cast Battering Craghorn
+opt 1
+settle
+until 3.Main1
+until 3.Att
+attack ?Battering Craghorn>1
+faceup ?Battering Craghorn
+tapped Battering Craghorn
+=== Armed // Dangerous 5: the left half first, so the right one takes what it milled (Breaking // Entering)
+players 2
+bf 0 Omniscience
+hand 0 Breaking // Entering
+lib 1 Forest*7; Hill Giant; Forest*4
+do
+cast Breaking // Entering
+opt 2
+target p1
+resolve
+count 0 Hill Giant 1
+=== Tato Farmer 6: each of the team adds a lore counter to the Sagas and the monarch of the team draws
+players 4
+teams two_headed_giant
+bf 1 Plains*7
+hand 1 Triumph of Gerrard; Palace Sentinels
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+cast Triumph of Gerrard
+resolve
+settle
+pass
+cast Palace Sentinels
+settle
+size hand 1 0
+until 2.Main1
+size hand 1 1
+until 3.Main1
+on Triumph of Gerrard lore 2

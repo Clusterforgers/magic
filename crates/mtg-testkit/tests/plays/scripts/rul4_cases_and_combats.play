@@ -1,0 +1,203 @@
+=== Case of the Locked Hothouse 1: two of them allow three lands
+players 2
+bf 0 Case of the Locked Hothouse*2
+hand 0 Forest*4
+do
+land Forest
+land Forest
+land Forest
+cannot land Forest
+=== Case of the Locked Hothouse 3, 6: solved with seven lands at the end step, the solved ability works from then on
+players 2
+bf 0 Case of the Locked Hothouse; Forest*7
+lib 0 Plains; Island; Plains*5
+do
+cannot lib:Plains
+until End
+settle
+until 3.Main1
+land lib:Island
+=== Case of the Locked Hothouse 6, 8, 9: solved it stays so with fewer lands and still gives the extra land
+players 2
+bf 0 Case of the Locked Hothouse; Forest*7
+bf 1 Strip Mine
+hand 0 Swamp
+lib 0 Island; Plains*9
+do
+until End
+settle
+until 2.Main1
+act Strip Mine > Forest
+until 3.Main1
+land Swamp
+land lib:Plains
+cannot land lib:Plains
+=== Case of the Locked Hothouse 7: with six lands nothing triggers
+players 2
+bf 0 Case of the Locked Hothouse; Forest*6
+do
+until End
+stack 0
+=== Case of the Locked Hothouse 7: a land lost in answer leaves it unsolved
+players 2
+bf 0 Case of the Locked Hothouse; Forest*7
+bf 1 Strip Mine
+lib 0 Island; Plains*9
+do
+until End
+stack 1
+pass
+act Strip Mine > Forest
+settle
+until 3.Main1
+cannot lib:Plains
+=== Case of the Locked Hothouse 10: a copy of a solved Case is not solved
+players 2
+bf 0 Case of the Locked Hothouse; Forest*7
+bf 1 Island*3
+hand 1 Copy Enchantment
+lib 1 Mountain; Plains*9
+do
+until End
+settle
+until 2.Main1
+cast Copy Enchantment
+settle
+cards Case of the Locked Hothouse
+settle
+count 1 Case of the Locked Hothouse 1
+cannot lib:Plains
+=== Overpowering Attack 1: the Assassin may be gone when the price is paid
+players 2
+bf 0 Thrill-Kill Assassin; Memnite; Mountain*3; Swamp*3
+hand 0 Overpowering Attack; Murder
+do
+until Att
+attack Thrill-Kill Assassin>1
+until Main2
+cast Murder > Thrill-Kill Assassin
+settle
+cast Overpowering Attack
+taps 0 6
+settle
+until Att
+turn 1 0
+=== Overpowering Attack 1: without the damage of an Assassin the price is five
+players 2
+bf 0 Grizzly Bears; Mountain*4
+hand 0 Overpowering Attack
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+cannot Overpowering Attack
+=== Mistmoon Griffin 4: who controlled it gets a creature of their own graveyard
+players 2
+bf 0 Control Magic !a1.0; Swamp*3
+bf 1 Mistmoon Griffin
+gy 0 Memnite
+gy 1 Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Mistmoon Griffin
+settle
+zone exile Mistmoon Griffin
+count 0 Memnite 1
+count 1 Grizzly Bears 0
+zone gy 1 Grizzly Bears
+=== Mistmoon Griffin 5: the spell comes to the graveyard after what it killed (Soldevi Digger)
+players 2
+bf 0 Memnite; Soldevi Digger; Swamp*5
+hand 0 Murder
+do
+cast Murder > Memnite
+settle
+act Soldevi Digger
+settle
+zone gy 0 Memnite
+=== Hexplate Wallbreaker 3: the creature dead, the second combat still comes
+players 2
+bf 0 Memnite; Ornithopter; Hexplate Wallbreaker !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Memnite>1
+settle
+until Blk
+block Hill Giant>Memnite
+until EndC
+zone gy 0 Memnite
+until Att
+turn 1 0
+ask declare-attackers 0
+attack Ornithopter>1
+=== Hexplate Wallbreaker 4: two of them give two more combats, the attackers untap in the first alone
+players 2
+bf 0 Memnite; Grizzly Bears; Hexplate Wallbreaker !a0.0; Hexplate Wallbreaker !a0.1
+do
+until Att
+attack Memnite>1; Grizzly Bears>1
+settle
+untapped Memnite
+untapped Grizzly Bears
+until EndC
+until Att
+attack Memnite>1; Grizzly Bears>1
+stack 0
+until EndC
+life 1 6
+until Begin
+turn 1 0
+until Main2
+turn 1 0
+until Begin
+turn 2 1
+=== Hexplate Wallbreaker 5: the Rebel enters as a 2/2
+players 2
+bf 0 Mountain*6; Mentor of the Meek
+hand 0 Hexplate Wallbreaker
+do
+cast Hexplate Wallbreaker
+settle
+y
+settle
+size hand 0 1
+pt Rebel 4/4
+=== Jace Reawakened 13: a turn of one's own counts, whatever the number of the turn
+players 2
+bf 0 Island*7
+hand 0 Time Warp; Jace Reawakened
+lib 0 Forest*20
+do
+cannot Jace Reawakened
+cast Time Warp > p0
+settle
+until 2.Main1
+turn 2 0
+until 4.Main1
+turn 4 0
+cannot Jace Reawakened
+until 6.Main1
+turn 6 0
+can cast Jace Reawakened
+=== Jace Reawakened 13: without an extra turn it is the seventh turn
+players 2
+bf 0 Island*7
+hand 0 Jace Reawakened
+lib 0 Forest*20
+do
+until 5.Main1
+cannot Jace Reawakened
+until 7.Main1
+can cast Jace Reawakened
+=== Lu Xun, Scholar General 1: a flier and a creature with reach cannot block it
+players 2
+bf 0 Lu Xun, Scholar General
+bf 1 Shivan Dragon; Giant Spider; Shu Cavalry
+do
+until Att
+attack Lu Xun, Scholar General>1
+until Blk
+refuse block Shivan Dragon>Lu Xun, Scholar General
+refuse block Giant Spider>Lu Xun, Scholar General
+block Shu Cavalry>Lu Xun, Scholar General

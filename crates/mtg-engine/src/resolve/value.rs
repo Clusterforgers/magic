@@ -787,6 +787,7 @@ impl<'a> Scope<'a> {
             TurnTally::LifeLostMost => Tally::Lost,
             TurnTally::LandsPlayed => Tally::LandsPlayed,
             TurnTally::Scried => Tally::Scried,
+            TurnTally::OwnLibrarySearched => Tally::OwnLibrarySearched,
             TurnTally::AttractionsVisited => Tally::AttractionsVisited,
             TurnTally::Surveilled => Tally::Surveilled,
             TurnTally::Sacrificed => Tally::Sacrificed,
@@ -1734,7 +1735,10 @@ impl<'a> Scope<'a> {
             .state
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
-            .map_or_default(|object| object.delved().to_vec());
+            .map_or_else(
+                || crate::memory::rul4_delved(self.state, self.source),
+                |object| object.delved().to_vec(),
+            );
         delved
             .into_iter()
             .filter(|card| {
@@ -2771,7 +2775,7 @@ impl<'a> Scope<'a> {
         let delved = |source: ObjectRef| {
             self.state.object(source.id).is_some_and(|object| {
                 object.counter() == source.counter && object.delved().contains(&reference)
-            })
+            }) || crate::memory::rul4_delved(self.state, source).contains(&reference)
         };
         Ok(sources.into_iter().any(|source| {
             delved(source)
@@ -3870,14 +3874,16 @@ impl<'a> Scope<'a> {
 
     /// [`Scope::x_value`] when an X was chosen, else nothing.
     pub(crate) fn announced_x(&self) -> Option<u32> {
-        self.w6c_paid_x().or(self.choices.x).or_else(|| {
+        let spell = || {
             self.state
                 .object(self.source.id)
                 .filter(|object| {
                     object.counter() == self.source.counter && object.zone() == Zone::Stack
                 })
                 .and_then(GameObject::announced_x)
-        })
+        };
+        // The spell first: a trigger of its cast reads the X an effect has given it since.
+        self.w6c_paid_x().or_else(spell).or(self.choices.x)
     }
 
     /// How many times the resolving ability has resolved this turn, this resolution included; zero for a scope that is not

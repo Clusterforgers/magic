@@ -1,0 +1,105 @@
+=== Dagger Caster 1: a team of two loses two life
+players 4
+teams two_headed_giant
+bf 0 Mountain*4
+hand 0 Dagger Caster
+do
+cast Dagger Caster
+settle
+life 2 28
+life 1 30
+=== Sanctum Seeker 1: the opposing team loses two, one's own gains one
+players 4
+teams two_headed_giant
+bf 0 Sanctum Seeker; Vampire Nighthawk
+do
+until Att
+attack Vampire Nighthawk>2
+settle
+life 2 28
+life 0 31
+=== Magister Sphinx 1: the life of the whole team becomes ten
+players 4
+teams two_headed_giant
+bf 0 Plains*5; Island; Swamp
+hand 0 Magister Sphinx
+do
+cast Magister Sphinx
+settle
+target p2
+settle
+life 2 10
+life 3 10
+=== Loyal Pegasus 5: it attacks with a creature of the teammate
+players 4
+teams two_headed_giant
+bf 0 Loyal Pegasus
+bf 1 Memnite
+do
+until Att
+attack Loyal Pegasus>2
+attack Memnite>2
+until Main2
+life 2 27
+=== Peter Parker's Camera 11: the cards exiled by the ability and by its copy all come back
+players 2
+bf 0 Peter Parker's Camera !kfilm=3; Plains*5; Goblin Bombardment
+bf 1 Memnite; Ornithopter; Hill Giant
+hand 0 Fiend Hunter
+do
+cast Fiend Hunter
+resolve
+target Memnite
+act Peter Parker's Camera
+target stack:ability of Fiend Hunter
+resolve
+target Ornithopter
+settle
+y
+settle
+y
+settle
+count 1 Memnite 0
+count 1 Ornithopter 0
+act Goblin Bombardment
+target p1
+settle
+count 1 Memnite 1
+count 1 Ornithopter 1
+=== Elesh Norn, Mother of Machines 5: an ability that triggers twice is linked to its other half both times
+players 2
+bf 0 Elesh Norn, Mother of Machines; Plains*3; Goblin Bombardment
+bf 1 Memnite; Ornithopter; Hill Giant
+hand 0 Fiend Hunter
+do
+cast Fiend Hunter
+resolve
+target Memnite
+target Ornithopter
+settle
+y
+settle
+y
+settle
+count 1 Memnite 0
+count 1 Ornithopter 0
+act Goblin Bombardment
+cards Fiend Hunter
+target p1
+settle
+count 1 Memnite 1
+count 1 Ornithopter 1
+=== Virtue of Knowledge // Vantress Visions 21: an ability countered of its target it goes to the graveyard
+players 2
+bf 0 Island*2; Prodigal Sorcerer
+bf 1 Island*2
+hand 0 Virtue of Knowledge // Vantress Visions
+hand 1 Counterspell
+do
+act Prodigal Sorcerer > p1
+cast Vantress Visions
+target stack:ability of Prodigal Sorcerer
+pass
+cast Counterspell > stack:Virtue of Knowledge
+settle
+zone gy 0 Virtue of Knowledge

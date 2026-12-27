@@ -1106,6 +1106,11 @@ fn granted_keyword(
             index,
         } => match static_mod(state, source, rule, index, was)? {
             WantedModification::AddKeyword(keyword) => Some(keyword),
+            // A number the object counts for itself is counted as the ability resolves, as the keyword's own amount.
+            WantedModification::R6601KeywordX {
+                keyword: Keyword::Annihilator(_),
+                count,
+            } if source == holder_id => Some(Keyword::Annihilator(count)),
             // A counted keyword is the one the holder has with its number worked out, or had as it left.
             WantedModification::R6601KeywordX { keyword, .. } => {
                 let kind = std::mem::discriminant(&keyword);

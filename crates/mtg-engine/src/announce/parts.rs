@@ -104,6 +104,12 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             granter: price.granter,
             pays: crate::r4707_pay_costs::PaysFor::Cost,
         });
+        price.keep_for_later(
+            (ctx.state, ctx.player, ctx.source),
+            &part,
+            work.choices.cost_picks(),
+            &mut candidates,
+        );
         if pick.short(ctx.state, &candidates) {
             return Some(Next::Drop);
         }

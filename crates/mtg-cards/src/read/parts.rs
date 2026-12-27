@@ -172,6 +172,7 @@ fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
         TurnStep::Draw => "draw step",
         TurnStep::Main1 => "precombat main phase",
         TurnStep::Main2 => "postcombat main phase",
+        TurnStep::SecondMain => "second main phase",
         TurnStep::End => "end step",
         TurnStep::Cleanup => "cleanup step",
         TurnStep::BeginCombat => {

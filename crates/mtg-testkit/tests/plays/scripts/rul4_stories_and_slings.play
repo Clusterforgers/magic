@@ -1,0 +1,139 @@
+=== Kíli the Resourceful 2: the third one there, nobody can answer the story
+players 2
+bf 0 Kíli the Resourceful; Memnite; Hill Giant; Bonesplitter
+bf 1 Mountain
+hand 0 Darksteel Relic
+hand 1 Shock
+do
+until 2.Main1
+until 3.Main1
+=== Kíli the Resourceful 3: a legendary artifact counts once
+players 2
+bf 0 Kíli the Resourceful; Umezawa's Jitte; Hill Giant
+do
+cannot act Umezawa's Jitte
+=== Kíli the Resourceful 4: a legendary land and a token count
+players 2
+bf 0 Kíli the Resourceful; Bonesplitter; Urborg, Tomb of Yawgmoth
+do
+act Bonesplitter
+target Kíli the Resourceful
+taps 0 0
+settle
+attached Bonesplitter to Kíli the Resourceful
+=== Kíli the Resourceful 5: the story lasts though the artifacts are gone
+players 2
+bf 0 Kíli the Resourceful; Bonesplitter; Memnite; Ornithopter; Swamp*2
+hand 0 Village Rites*2
+do
+cast Village Rites
+cards Memnite
+settle
+cast Village Rites
+cards Ornithopter
+settle
+act Bonesplitter
+target Kíli the Resourceful
+taps 0 2
+=== Kíli the Resourceful 6: three before he came are no story
+players 2
+bf 0 Plains*2; Memnite; Ornithopter; Bonesplitter; Swamp*2
+hand 0 Kíli the Resourceful; Village Rites*2
+do
+cast Village Rites
+cards Memnite
+settle
+cast Village Rites
+settle
+cast Kíli the Resourceful
+settle
+cannot act Bonesplitter
+=== Domri, Chaos Bringer 2: the counter or haste is chosen as the creature enters
+players 2
+bf 0 Domri, Chaos Bringer !l5; Forest
+hand 0 Grizzly Bears
+do
+act Domri, Chaos Bringer
+settle
+opt 1
+settle
+cast Grizzly Bears
+stack 1
+resolve
+ask choose-option 0
+opt 0
+settle
+=== Spider-Sense 1: what the returned creature does as it leaves comes before the spell
+players 2
+bf 0 Island; Reveillark !t
+gy 0 Memnite; Ornithopter
+bf 1 Mountain
+hand 0 Spider-Sense
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Spider-Sense
+target stack:Lightning Bolt
+target gy:Memnite; gy:Ornithopter
+stack 3
+resolve
+count 0 Memnite 1
+stack 2
+settle
+life 0 20
+=== Spider-Sense 3: a creature with web-slinging keeps the timing of a creature (Spider-Man, Web-Slinger)
+players 2
+bf 0 Plains*3; Memnite !t
+hand 0 Spider-Man, Web-Slinger
+do
+can cast Spider-Man, Web-Slinger
+until Begin
+cannot Spider-Man, Web-Slinger
+=== Spider-Sense 4: a creature tapped for mana of the cost can be returned for it
+players 2
+bf 0 Llanowar Elves; Birds of Paradise
+bf 1 Mountain
+hand 0 Spider-Sense
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+mana Birds of Paradise for U
+cast Spider-Sense
+opt 1
+target stack:Lightning Bolt
+settle
+life 0 20
+zone hand 0 Birds of Paradise
+=== Spider-Sense 5: a tax is paid beside web-slinging
+players 2
+bf 0 Island*2; Memnite !t
+bf 1 Mountain; Thalia, Guardian of Thraben; Mountain
+hand 0 Spider-Sense
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Spider-Sense
+target stack:Lightning Bolt
+taps 0 2
+settle
+life 0 20
+=== Spider-Sense 5: cast for nothing no creature is returned
+players 2
+bf 0 Omniscience; Memnite !t
+bf 1 Mountain
+hand 0 Spider-Sense
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Spider-Sense
+target stack:Lightning Bolt
+settle
+count 0 Memnite 1

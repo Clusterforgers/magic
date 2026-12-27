@@ -2211,7 +2211,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                 active,
             },
         ) => {
-            if !step_matches(*step, *began) {
+            if !step_begun(state, *step, *began) {
                 None
             } else if scope.players(whose).ok()?.contains(active) {
                 Some(cause(state, vec![Target::Player(*active)]))
@@ -2758,7 +2758,7 @@ fn matching_permanents(
     ) = (pattern, happened)
     {
         let state = scope.state;
-        let mine = state.active_player() == Some(scope.controller);
+        let mine = state.active_players().contains(&scope.controller);
         let reference = state.object(*object).map(GameObject::reference)?;
         let picked = scope.selects(what, reference).ok()?;
         return (*during && mine && picked).then(|| cause(state, vec![Target::Object(reference)]));
@@ -3185,7 +3185,8 @@ fn matching_permanents(
     }
 }
 
-/// Whether the step a pattern names is the step that began (the two enums list the same thirteen steps).
+/// Whether the step a pattern names is of the kind that began; which main phase it is (`SecondMain`) is asked with
+/// [`step_begun`].
 pub(crate) fn step_matches(named: mtg_cards::trigger::Step, began: Step) -> bool {
     use mtg_cards::trigger::Step as Named;
     matches!(
@@ -3200,10 +3201,16 @@ pub(crate) fn step_matches(named: mtg_cards::trigger::Step, began: Step) -> bool
             | (Named::FirstStrikeDamage, Step::FirstStrikeDamage)
             | (Named::CombatDamage, Step::CombatDamage)
             | (Named::EndCombat, Step::EndCombat)
-            | (Named::Main2, Step::Main2)
+            | (Named::Main2 | Named::SecondMain, Step::Main2)
             | (Named::End, Step::End)
             | (Named::Cleanup, Step::Cleanup)
     )
+}
+
+/// Whether the step a pattern names is the one that just began: the second main phase is the first postcombat one.
+fn step_begun(state: &GameState, named: mtg_cards::trigger::Step, began: Step) -> bool {
+    step_matches(named, began)
+        && (named != mtg_cards::trigger::Step::SecondMain || !state.turn().step_began_again())
 }
 
 /// Whether the events were caused by the trigger's controller casting a spell for the alternative cost `way`, its costs

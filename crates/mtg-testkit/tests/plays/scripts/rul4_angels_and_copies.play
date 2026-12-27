@@ -1,0 +1,144 @@
+=== Battle Angels of Tyr 2: the lands give the Treasure though no card is drawn
+players 2
+bf 0 Battle Angels of Tyr
+bf 1 Forest*2
+do
+until Att
+attack Battle Angels of Tyr>1
+until Main2
+size hand 0 0
+count 0 Treasure 1
+life 0 20
+=== Battle Angels of Tyr 2: the life gives life though nothing else came
+players 2
+bf 0 Battle Angels of Tyr; Forest*2
+life 1 40
+do
+until Att
+attack Battle Angels of Tyr>1
+until Main2
+count 0 Treasure 0
+life 0 23
+=== Battle Angels of Tyr 4: against one opponent there are no tokens
+players 2
+bf 0 Battle Angels of Tyr
+do
+until Att
+attack Battle Angels of Tyr>1
+settle
+count 0 Battle Angels of Tyr 1
+=== Battle Angels of Tyr 6: the tokens pay nothing to attack and trigger nothing
+players 4
+bf 0 Battle Angels of Tyr; Hellrider
+bf 2 Propaganda
+do
+until Att
+attack Battle Angels of Tyr>1
+settle
+opt 0
+opt 0
+settle
+count 0 Battle Angels of Tyr 3
+attacking Battle Angels of Tyr~2>2
+attacking Battle Angels of Tyr~3>3
+life 1 19
+life 2 20
+life 3 20
+=== Battle Angels of Tyr 8: the tokens have no counters and no Aura
+players 4
+bf 0 Battle Angels of Tyr !p2; Holy Strength !a0.0
+do
+until Att
+attack Battle Angels of Tyr>1
+settle
+opt 0
+opt 0
+settle
+pt Battle Angels of Tyr 7/8
+pt Battle Angels of Tyr~2 4/4
+pt Battle Angels of Tyr~3 4/4
+=== Battle Angels of Tyr 9: what the creature does as it enters the tokens do too (Blade of Selves)
+players 4
+bf 0 Elvish Visionary; Blade of Selves !a0.0
+do
+until Att
+attack Elvish Visionary>1
+settle
+opt 0
+opt 0
+settle
+size hand 0 2
+=== Quasiduplicate 2: X of the copied creature is 0
+players 2
+bf 0 Ingenious Prodigy !p3; Island*3
+hand 0 Quasiduplicate
+do
+cast Quasiduplicate > Ingenious Prodigy
+settle
+pt Ingenious Prodigy~1 3/4
+pt Ingenious Prodigy~2 0/1
+mv Ingenious Prodigy~2 1
+=== Quasiduplicate 3: a copy is copied as what it copies
+players 2
+bf 0 Grizzly Bears; Island*7
+hand 0 Clone; Quasiduplicate
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+cast Quasiduplicate > Grizzly Bears~2
+settle
+count 0 Grizzly Bears 3
+=== Quasiduplicate 4: a token is copied as it was made
+players 2
+bf 0 Plains; Island*3
+gy 0 Sacred Cat
+hand 0 Quasiduplicate
+do
+act gy:Sacred Cat
+settle
+cast Quasiduplicate > Sacred Cat
+settle
+is Sacred Cat~2 Zombie
+is Sacred Cat~2 White
+mv Sacred Cat~2 0
+=== Quasiduplicate 6: jump-start keeps the timing of a sorcery
+players 2
+bf 0 Grizzly Bears; Island*3
+gy 0 Quasiduplicate
+hand 0 Forest
+do
+until Begin
+cannot gy:Quasiduplicate
+until Main2
+can cast gy:Quasiduplicate
+until 2.Main1
+until 3.Upkeep
+cannot gy:Quasiduplicate
+until 3.Main1
+cast gy:Quasiduplicate
+cards Forest
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+zone exile Quasiduplicate
+zone gy 0 Forest
+=== Up the Beanstalk 1: the X chosen counts
+players 2
+bf 0 Up the Beanstalk; Forest*6
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 3
+settle
+size hand 0 1
+=== Up the Beanstalk 1: with a smaller X nothing is drawn
+players 2
+bf 0 Up the Beanstalk; Forest*6
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 2
+settle
+size hand 0 0

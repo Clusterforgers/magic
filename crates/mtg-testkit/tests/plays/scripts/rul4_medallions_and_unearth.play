@@ -1,0 +1,410 @@
+=== Tato Farmer 2: a permanent that becomes a land does not enter
+players 2
+bf 0 Tato Farmer; Ashaya, Soul of the Wild; Island*3
+bf 1 Memnite
+hand 0 Song of the Dryads
+do
+stack 0
+is Tato Farmer Land
+=== Tato Farmer 7: a card put there without milling is no target
+players 2
+bf 0 Tato Farmer; Swamp*3
+hand 0 Rowan's Grim Search
+lib 0 Forest*2; Memnite*2; Plains*6
+do
+cannot act Tato Farmer
+=== Tato Farmer 9: a short library is milled whole
+players 2
+bf 0 Tato Farmer; Swamp
+hand 0 Forest; Plains
+lib 0 Island; Memnite
+lib 1 Forest*9
+do
+land Forest
+settle
+y
+counters 0 rad 2
+until 3.Main1
+size lib 0 0
+alive 0
+life 0 19
+=== Lair of the Hydra 1: lands entering with it are not counted
+players 2
+bf 0 Manabond; Forest
+hand 0 Lair of the Hydra; Mountain*2
+do
+until End
+settle
+y
+count 0 Mountain 2
+untapped Lair of the Hydra
+=== Lair of the Hydra 1: two there before are enough
+players 2
+bf 0 Forest*2
+hand 0 Lair of the Hydra
+do
+land Lair of the Hydra
+tapped Lair of the Hydra
+=== Lair of the Hydra 2: made a creature the turn it came it neither taps for mana nor attacks
+players 2
+bf 0 Forest*2; Lair of the Hydra !s
+do
+act Lair of the Hydra
+num 1
+settle
+pt Lair of the Hydra 1/1
+refuse mana Lair of the Hydra
+until Main2
+life 1 20
+=== Phantom Nishoba 1: the damage of two blockers takes one counter
+players 2
+bf 0 Phantom Nishoba !p7
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Phantom Nishoba>1
+until Blk
+block Hill Giant>Phantom Nishoba; Grizzly Bears>Phantom Nishoba
+until Dmg
+damage Hill Giant=3; Grizzly Bears=4
+until Main2
+pt Phantom Nishoba 6/6
+damaged Phantom Nishoba 0
+=== Phantom Nishoba 2: damage that can't be prevented is dealt and takes a counter too
+players 2
+bf 0 Phantom Nishoba !p7
+bf 1 Leyline of Punishment; Mountain
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Phantom Nishoba
+settle
+pt Phantom Nishoba 6/6
+damaged Phantom Nishoba 3
+=== Phantom Nishoba 3: without counters the damage is prevented still
+players 2
+bf 0 Phantom Nishoba; Glorious Anthem
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Phantom Nishoba
+settle
+pt Phantom Nishoba 1/1
+damaged Phantom Nishoba 0
+=== Ruric Thar, the Unbowed 2: the damage comes before the spell, and without it too
+players 2
+bf 0 Ruric Thar, the Unbowed
+bf 1 Island*2; Mountain
+hand 1 Lightning Bolt; Counterspell
+do
+pass
+cast Lightning Bolt > p0
+stack 2
+cast Counterspell > stack:Lightning Bolt
+stack 4
+resolve
+resolve
+life 1 14
+life 0 20
+settle
+life 1 8
+life 0 20
+=== Jet Medallion 1: what is paid less leaves the mana value alone
+players 2
+bf 0 Jet Medallion; Swamp*2
+hand 0 Phyrexian Arena
+do
+cast Phyrexian Arena
+taps 0 2
+mv stack:Phyrexian Arena 3
+=== Jet Medallion 5: X is chosen before the cost gets less
+players 2
+bf 0 Jet Medallion; Swamp*5
+bf 1 Island*2
+hand 0 Consume Spirit
+hand 1 Disdainful Stroke
+do
+cast Consume Spirit
+num 4
+target p1
+taps 0 5
+pass
+cast Disdainful Stroke > stack:Consume Spirit
+settle
+life 1 20
+=== The Cruelty of Gix 2: the chapter chosen is there as it enters, with no moment to answer
+players 2
+bf 0 Swamp*5
+bf 1 Memnite
+hand 0 The Cruelty of Gix
+gy 1 Hill Giant
+do
+cast The Cruelty of Gix
+resolve
+opt 2
+on The Cruelty of Gix lore 3
+target gy:Hill Giant
+stack 1
+settle
+count 0 Hill Giant 1
+count 0 The Cruelty of Gix 0
+=== Artificer's Assistant 3: put onto the battlefield is not cast
+players 2
+bf 0 Artificer's Assistant; Quicksilver Amulet; Forest*4
+hand 0 Phantom General; Darksteel Colossus
+do
+act Quicksilver Amulet
+settle
+y
+cards Darksteel Colossus
+count 0 Darksteel Colossus 1
+stack 0
+=== Necratog 1: the card put there last is the top one
+players 2
+bf 0 Necratog; Memnite; Ornithopter; Goblin Bombardment
+do
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+act Goblin Bombardment
+cards Ornithopter
+target p1
+settle
+act Necratog
+zone exile Ornithopter
+zone gy 0 Memnite
+settle
+pt Necratog 3/4
+=== Necratog 4: the spell that destroyed them lies on top, and the top creature card is taken all the same
+players 2
+bf 0 Swamp*4; Memnite
+hand 0 Damnation
+gy 0 Necratog
+do
+cast Damnation
+settle
+zone gy 0 Necratog; Memnite; Damnation
+=== Grasp of Fate 1: gone before its ability resolves it exiles nothing
+players 2
+bf 0 Plains*3
+bf 1 Memnite; Plains*2
+hand 0 Grasp of Fate
+hand 1 Disenchant
+do
+cast Grasp of Fate
+resolve
+target Memnite
+pass
+cast Disenchant > Grasp of Fate
+settle
+count 1 Memnite 1
+size exile 0
+=== Grasp of Fate 4: the card comes back at once, its enters ability after
+players 2
+bf 0 Plains*3
+bf 1 Memnite; Plains*2
+hand 0 Grasp of Fate
+hand 1 Disenchant
+do
+cast Grasp of Fate
+resolve
+target Memnite
+settle
+size exile 1
+count 1 Memnite 0
+pass
+cast Disenchant > Grasp of Fate
+resolve
+count 1 Memnite 1
+stack 0
+=== Teferi, Master of Time 7: a creature held as long as another stays is given back when that one phases out
+players 2
+bf 0 Teferi, Master of Time !l5
+bf 1 Island*5
+hand 1 Sower of Temptation
+bf 0 Hill Giant
+at 2 1 Main1
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 1
+pass
+act Teferi, Master of Time##1 > Sower of Temptation
+settle
+count 0 Hill Giant 1
+=== Ragavan, Nimble Pilferer 1: the Treasure comes though there is no card to exile
+players 2
+bf 0 Ragavan, Nimble Pilferer
+lib 1 -
+do
+until Att
+attack Ragavan, Nimble Pilferer>1
+until Main2
+count 0 Treasure 1
+size exile 0
+=== Ragavan, Nimble Pilferer 4: dead before the end step it stays where it is
+players 2
+bf 0 Mountain*3
+hand 0 Ragavan, Nimble Pilferer; Lightning Bolt
+do
+cast Ragavan, Nimble Pilferer
+opt Dash
+settle
+is Ragavan, Nimble Pilferer Haste
+cast Lightning Bolt > Ragavan, Nimble Pilferer
+settle
+until 2.Main1
+zone gy 0 Lightning Bolt; Ragavan, Nimble Pilferer
+=== Ragavan, Nimble Pilferer 5: dashed it need not attack
+players 2
+bf 0 Mountain*2
+hand 0 Ragavan, Nimble Pilferer
+do
+cast Ragavan, Nimble Pilferer
+opt Dash
+settle
+until Att
+attack -
+until 2.Main1
+life 1 20
+zone hand 0 Ragavan, Nimble Pilferer
+=== Ragavan, Nimble Pilferer 6: a copy has no haste and stays
+players 2
+bf 0 Mountain*2; Island*4
+hand 0 Ragavan, Nimble Pilferer; Clone
+do
+mana Mountain
+mana Mountain
+cast Ragavan, Nimble Pilferer
+opt Dash
+settle
+cast Clone
+settle
+cards Ragavan, Nimble Pilferer
+cards Ragavan, Nimble Pilferer~2
+count 0 Ragavan, Nimble Pilferer 1
+isnt Ragavan, Nimble Pilferer Haste
+until 2.Main1
+count 0 Ragavan, Nimble Pilferer 1
+size hand 0 0
+=== Thickest in the Thicket 1: X is what the power is as the ability resolves, once
+players 2
+bf 0 Forest*6; Memnite
+hand 0 Thickest in the Thicket; Giant Growth
+do
+cast Thickest in the Thicket
+resolve
+target Memnite
+cast Giant Growth > Memnite
+settle
+pt Memnite 8/8
+until 2.Main1
+pt Memnite 5/5
+=== Ulamog, the Defiler 4: annihilator counts the counters as it resolves
+players 2
+bf 0 Ulamog, the Defiler !p2; Forest
+bf 1 Plains*6
+hand 0 Battlegrowth
+do
+until Att
+attack Ulamog, the Defiler>1
+stack 1
+cast Battlegrowth > Ulamog, the Defiler
+resolve
+resolve
+cards Plains; Plains; Plains
+count 1 Plains 3
+=== Ulamog, the Defiler 4: gone by then it counts the counters it last had
+players 2
+bf 0 Ulamog, the Defiler !p2; Goblin Bombardment
+bf 1 Plains*6
+do
+until Att
+attack Ulamog, the Defiler>1
+act Goblin Bombardment
+target p1
+resolve
+stack 1
+resolve
+cards Plains; Plains
+count 1 Plains 4
+=== Fatestitcher 1: the card gone from the graveyard the ability does nothing
+players 2
+bf 0 Island
+bf 1 Tormod's Crypt
+gy 0 Fatestitcher
+do
+act gy:Fatestitcher
+pass
+act Tormod's Crypt > p0
+resolve
+zone exile Fatestitcher
+settle
+count 0 Fatestitcher 0
+zone exile Fatestitcher
+=== Fatestitcher 2: unearth is an ability, no spell to counter
+players 2
+bf 0 Island
+bf 1 Island*2
+hand 1 Stifle; Remove Soul
+gy 0 Fatestitcher
+do
+act gy:Fatestitcher
+pass
+cannot Remove Soul
+cast Stifle > stack:ability of Fatestitcher
+settle
+count 0 Fatestitcher 0
+zone gy 0 Fatestitcher
+=== Fatestitcher 3: the exile countered it stays, and is exiled when it leaves later
+players 2
+bf 0 Island
+bf 1 Island*2
+hand 1 Stifle; Unsummon
+gy 0 Fatestitcher
+do
+act gy:Fatestitcher
+settle
+until End
+stack 1
+pass
+cast Stifle > stack:ability of Fatestitcher
+settle
+count 0 Fatestitcher 1
+until 2.End
+count 0 Fatestitcher 1
+cast Unsummon > Fatestitcher
+settle
+zone exile Fatestitcher
+size hand 0 0
+=== Fatestitcher 4: without abilities it is exiled just the same
+players 2
+bf 0 Island; Forest*3
+hand 0 Lignify
+gy 0 Fatestitcher
+do
+act gy:Fatestitcher
+settle
+cast Lignify > Fatestitcher
+settle
+isnt Fatestitcher Haste
+until 2.Main1
+zone exile Fatestitcher
+zone gy 0 Lignify
+=== Fatestitcher 5: exiled and brought back it is a new thing
+players 2
+bf 0 Island; Plains
+hand 0 Cloudshift
+gy 0 Fatestitcher
+do
+act gy:Fatestitcher
+settle
+cast Cloudshift > Fatestitcher
+settle
+count 0 Fatestitcher 1
+until 2.Main1
+count 0 Fatestitcher 1

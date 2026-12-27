@@ -1,0 +1,156 @@
+=== Whispering Madness 4: from the stack straight to exile, never through a graveyard (Hidden Strings)
+players 2
+bf 0 Island*2; Memnite
+bf 1 Bloodchief Ascension !kquest=3
+hand 0 Hidden Strings
+do
+cast Hidden Strings
+target Memnite
+target Island
+settle
+opt Untap
+opt Untap
+cards Memnite
+settle
+ask priority 0
+zone exile Hidden Strings
+life 0 20
+=== Whispering Madness 5: a creature that cannot be a target carries the card (Hidden Strings)
+players 2
+bf 0 Island*2; Argothian Enchantress; Memnite
+hand 0 Hidden Strings
+do
+cast Hidden Strings
+target Memnite
+target Island
+settle
+opt Untap
+opt Untap
+cards Argothian Enchantress
+settle
+zone exile Hidden Strings
+until Att
+attack Argothian Enchantress>1
+until Main2
+=== Whispering Madness 6: without a legal target nothing is encoded (Stolen Identity)
+players 2
+bf 0 Island*6; Memnite; Fencing Ace
+bf 1 Island
+hand 0 Stolen Identity
+hand 1 Unsummon
+do
+cast Stolen Identity > Memnite
+pass
+cast Unsummon > Memnite
+settle
+ask priority 0
+zone gy 0 Stolen Identity
+zone exile -
+=== Whispering Madness 7: the creature left and came back, the card stays exiled for good (Stolen Identity)
+players 2
+bf 0 Island*6; Memnite
+hand 0 Stolen Identity; Cloudshift; Plains
+do
+cast Stolen Identity > Memnite
+settle
+cards Memnite~1
+settle
+zone exile Stolen Identity
+until 3.Main1
+land Plains
+cast Cloudshift > Memnite~1
+settle
+until 5.Att
+attack Memnite>1; Memnite>1
+until Dmg
+stack 0
+life 1 18
+zone exile Stolen Identity
+=== Whispering Madness 8: a Keyrune at rest cannot carry it (Stolen Identity)
+players 2
+bf 0 Island*8; Swamp; Dimir Keyrune; Mox Pearl
+hand 0 Stolen Identity
+do
+cast Stolen Identity > Mox Pearl
+settle
+ask priority 0
+zone gy 0 Stolen Identity
+zone exile -
+=== Whispering Madness 8, 9: a Keyrune made a creature first carries it, the copy is cast from exile (Stolen Identity)
+players 2
+bf 0 Island*8; Swamp; Dimir Keyrune; Mox Pearl
+hand 0 Stolen Identity
+do
+act Dimir Keyrune
+settle
+cast Stolen Identity > Mox Pearl
+settle
+cards Dimir Keyrune
+settle
+zone exile Stolen Identity
+=== Whispering Madness 9: the copy is cast from exile, which Vega sees (Hidden Strings)
+players 2
+bf 0 Island*2; Memnite; Vega, the Watcher
+lib 0 Plains*5
+hand 0 Hidden Strings
+do
+cast Hidden Strings
+target Memnite
+target Island
+settle
+opt Untap
+opt Untap
+cards Memnite
+settle
+size hand 0 0
+until Att
+attack Memnite>1
+until Dmg
+settle
+y
+target Island
+target Memnite
+settle
+opt Untap
+opt Untap
+settle
+size hand 0 1
+=== Whispering Madness 12: the cards are drawn before the creature is chosen
+players 2
+bf 0 Island*2; Swamp*2; Memnite
+hand 0 Whispering Madness; Forest*3
+hand 1 Forest
+lib 0 Plains*9
+do
+cast Whispering Madness
+settle
+ask choose-cards 0
+size hand 0 3
+size hand 1 3
+cards Memnite
+settle
+zone exile Whispering Madness
+=== Whispering Madness 13: both players run out, nobody wins
+players 2
+bf 0 Island*2; Swamp*2
+hand 0 Whispering Madness; Forest
+lib 0 -
+lib 1 -
+do
+cast Whispering Madness
+resolve
+left 0
+left 1
+=== Whispering Madness 13: at a larger table two lose together and the others play on
+players 4
+bf 0 Island*2; Swamp*2
+hand 0 Whispering Madness; Forest
+lib 2 -
+lib 3 -
+do
+cast Whispering Madness
+resolve
+alive 0
+alive 1
+left 2
+left 3

@@ -84,7 +84,7 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
             }
             Progress::Events(vec![grant(state)])
         }
-        // The Sagas of the active player get a lore counter as the precombat main phase begins (CR 714.3b), and
+        // The Sagas of each active player get a lore counter as the precombat main phase begins (CR 714.3b), and
         // the rad counters of the active player mill (CR 725.2), then they roll to visit their Attractions (CR 505.5).
         // A roll to visit that asks pauses the step after the counters and asks its questions one by one.
         Step::Main1 => {

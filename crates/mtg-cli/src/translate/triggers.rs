@@ -692,10 +692,10 @@ pub(super) fn step_pattern(p: &Params) -> Tr<Value> {
 
 fn phase(p: &Params) -> Tr<Value> {
     keys(p, "Phase", &["Phase", "ValidPlayer", "PhaseCount"])?;
-    // `Phase$ Main` with a count names the first or the second (postcombat) main phase.
+    // `Phase$ Main` with a count names the first or the second main phase.
     let step = match (p.get("Phase"), p.get("PhaseCount")) {
         (Some("Main"), Some("1")) => "Main1",
-        (Some("Main"), Some("2")) => "Main2",
+        (Some("Main"), Some("2")) => "SecondMain",
         (Some("Main"), _) | (_, Some(_)) => return unmapped("key:Trigger.Phase.PhaseCount"),
         (word, None) => step(word.unwrap_or_default())?,
     };

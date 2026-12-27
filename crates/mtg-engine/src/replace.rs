@@ -4495,7 +4495,14 @@ impl Pass<'_> {
                 .collect(),
         };
         // Blood Moon and Humility take the abilities of what enters away before they apply (CR 614.12).
-        self.mp6_kept(object, own)
+        let mut kept = self.mp6_kept(object, own);
+        let given = crate::spend_rider::entering_abilities(self.state, object);
+        kept.extend(
+            given
+                .into_iter()
+                .map(|(address, rules)| (address, rules, false)),
+        );
+        kept
     }
 
     /// The copy the batch makes `object` as it enters, once the replacement that chose it has applied.

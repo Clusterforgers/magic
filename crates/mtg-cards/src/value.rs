@@ -422,6 +422,8 @@ pub enum TurnTally {
     PermanentsLeftUnder,
     /// The times the player scried this turn, once for each scry that looked at a card.
     Scried,
+    /// The times the player searched their own library this turn.
+    OwnLibrarySearched,
     /// The Attractions the player visited this turn, once for each visit (CR 701.52a); an Attraction that left since
     /// still counts.
     AttractionsVisited,

@@ -1322,26 +1322,11 @@ mod tests {
     }
 
     #[test]
-    fn an_egg_adds_its_mana_and_draws_after_it_is_sacrificed() {
+    fn an_egg_draws_a_card_and_is_no_source_of_mana_for_a_cost() {
         let game = game(artifact("Egg", EGG));
-        let id = game.zone(Zone::Battlefield)[0];
-        let events = activate(&game, 2);
-        // An activation without {T} is logged first, for the abilities that wait for one.
         assert!(
-            matches!(events[0], Event::AbilityActivated { .. }),
-            "{events:?}"
-        );
-        let events = events[1..].to_vec();
-        assert!(matches!(
-            events[0],
-            Event::ZoneChanged { object, cause: ZoneCause::Sacrificed, .. } if object == id
-        ));
-        assert_eq!(added(&events), [ManaType::Black]);
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, Event::CardDrawn { player, .. } if *player == ME)),
-            "{events:?}"
+            options(&game, ME).is_empty(),
+            "a draw is no part of a mana ability"
         );
     }
 

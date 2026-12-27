@@ -27,6 +27,7 @@ pub mod effect;
 pub mod generated;
 pub(crate) mod identity;
 pub mod keyword;
+mod library_moves;
 pub mod load;
 pub mod macros;
 pub mod mana;

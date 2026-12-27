@@ -1,0 +1,147 @@
+=== Marang River Regent 1: cast as the creature or as the Omen
+players 2
+bf 0 Island*6
+hand 0 Marang River Regent // Coil and Catch
+lib 0 Forest*9
+do
+cast Coil and Catch
+taps 0 4
+is stack:Coil and Catch Instant
+=== Marang River Regent 1: the creature, on the stack a creature spell of six
+players 2
+bf 0 Island*6
+hand 0 Marang River Regent // Coil and Catch
+do
+cast Marang River Regent
+opt 0
+is stack:Marang River Regent Creature
+mv stack:Marang River Regent 6
+=== Marang River Regent 2: in the graveyard it is a creature card and no instant
+players 2
+bf 0 Island*5; Swamp
+gy 0 Marang River Regent // Coil and Catch; Divination
+hand 0 Archaeomancer; Raise Dead
+do
+is gy:Marang River Regent Creature
+isnt gy:Marang River Regent Instant
+mv gy:Marang River Regent 6
+cast Archaeomancer
+resolve
+refuse target gy:Marang River Regent
+target gy:Divination
+settle
+cast Raise Dead > gy:Marang River Regent
+settle
+zone hand 0 Divination; Marang River Regent
+=== Marang River Regent 3, 7: on the stack the Omen has its own mana value, countered it is the creature card in the graveyard
+players 2
+bf 0 Island*4
+hand 0 Marang River Regent // Coil and Catch
+bf 1 Island*2
+hand 1 Counterspell
+do
+cast Coil and Catch
+mv stack:Coil and Catch 4
+isnt stack:Coil and Catch Creature
+pass
+cast Counterspell > stack:Coil and Catch
+settle
+zone gy 0 Marang River Regent
+mv gy:Marang River Regent 6
+=== Marang River Regent 4: a permission for big creatures lets the creature be cast, not the Omen
+players 2
+bf 0 Thundermane Dragon; Island*6
+lib 0 Marang River Regent // Coil and Catch; Forest*5
+do
+refuse cast Coil and Catch
+cast lib:Marang River Regent
+settle
+=== Marang River Regent 4: a permission for instants lets the Omen be cast, not the creature
+players 2
+bf 0 Melek, Izzet Paragon; Island*6
+lib 0 Marang River Regent // Coil and Catch; Forest*5
+do
+cast Coil and Catch
+taps 0 4
+is stack:Coil and Catch Instant
+=== Marang River Regent 5: resolved it is shuffled into the library
+players 2
+bf 0 Island*4
+hand 0 Marang River Regent // Coil and Catch
+lib 0 Forest*9
+do
+cast Coil and Catch
+settle
+cards Forest
+settle
+size lib 0 7
+size hand 0 2
+zone gy 0 Forest
+=== Marang River Regent 6: without a legal target it goes to the graveyard (Twinmaw Stormbrood)
+players 2
+bf 0 Mountain*4
+hand 0 Twinmaw Stormbrood // Charring Bite
+bf 1 Grizzly Bears; Island
+hand 1 Unsummon
+lib 0 Forest*5
+do
+cast Charring Bite > Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+zone gy 0 Twinmaw Stormbrood
+size lib 0 5
+=== Marang River Regent 7: returned to the hand from the stack it stays there
+players 2
+bf 0 Island*4
+hand 0 Marang River Regent // Coil and Catch
+bf 1 Island*2
+hand 1 Remand
+lib 0 Forest*5
+do
+cast Coil and Catch
+pass
+cast Remand > stack:Coil and Catch
+settle
+zone hand 0 Marang River Regent
+size lib 0 5
+=== Marang River Regent 8: the copy shuffles the library and is gone
+players 2
+bf 0 Island*6
+hand 0 Marang River Regent // Coil and Catch; Twincast
+lib 0 Forest*9
+do
+cast Coil and Catch
+cast Twincast > stack:Coil and Catch
+resolve
+resolve
+cards Forest
+stack 1
+size lib 0 6
+size exile 0
+event LibraryShuffled
+=== Marang River Regent 9: the name of the Omen stops the Omen alone
+players 2
+bf 0 Island*6
+bf 1 Plains*3
+hand 0 Marang River Regent // Coil and Catch
+hand 1 Nevermore
+do
+until 2.Main1
+cast Nevermore
+resolve
+name Coil and Catch
+until 3.Main1
+refuse cast Coil and Catch
+cast Marang River Regent
+settle
+count 0 Marang River Regent 1
+=== Marang River Regent 10: free casts take the Omen too
+players 2
+bf 0 Omniscience
+hand 0 Marang River Regent // Coil and Catch
+lib 0 Forest*9
+do
+cast Coil and Catch
+is stack:Coil and Catch Instant
+taps 0 0

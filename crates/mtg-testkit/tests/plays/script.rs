@@ -1153,7 +1153,13 @@ impl Table {
                     return Err(format!("no assignment is asked: {}", self.pending()));
                 };
                 let mut shares: Vec<(ObjectId, u32)> = Vec::new();
-                for (name, amount) in Table::shares(rest)? {
+                // Nothing after the word leaves the blockers out (a creature that assigns as though unblocked).
+                let named = if rest.is_empty() {
+                    Vec::new()
+                } else {
+                    Table::shares(rest)?
+                };
+                for (name, amount) in named {
                     let free: Vec<ObjectId> = options
                         .blockers
                         .iter()

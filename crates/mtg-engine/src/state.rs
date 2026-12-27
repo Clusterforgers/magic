@@ -240,6 +240,8 @@ pub(crate) enum Tally {
     AttractionsVisited,
     /// A scry (counted for the player).
     Scried,
+    /// A search of the player's own library (counted for the player).
+    OwnLibrarySearched,
     /// A permanent sacrificed (counted for the player who controlled it).
     Sacrificed,
     /// A permanent card put into a graveyard from anywhere (counted for its owner).

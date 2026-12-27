@@ -799,6 +799,9 @@ pub fn mana_shape(ability: &Ability) -> Option<ManaShape<'_>> {
     else {
         return None;
     };
+    if crate::library_moves::moves_library_cards(cost, effects) {
+        return None;
+    }
     let (mut tap, mut sacrifice, mut exile) = (false, false, false);
     let mut pays = Vec::new();
     let mut picks = Vec::new();
@@ -1671,11 +1674,11 @@ mod tests {
     )]
     #[case::egg_draws(
         r#"{"Activated":{"cost":["SacrificeSelf"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"Draw":{}}]}}"#,
-        Some((ManaProduced::AnyColor(&ONE), false, true, 1))
+        None
     )]
     #[case::damage_and_a_draw(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]}}},{"DealDamage":{"to":"You","amount":1}},{"Draw":{}}]}}"#,
-        Some((ManaProduced::Fixed { mana: ManaType::Red, count: 1 }, true, false, 2))
+        None
     )]
     #[case::two_draws(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]}}},{"Draw":{}},{"Draw":{}}]}}"#,

@@ -944,6 +944,30 @@ impl Part {
         }
     }
 
+    /// How many objects the part takes when any that match will do, one by one; `None` for a part that takes none, asks for
+    /// a total or a set, or waits for X.
+    pub(crate) fn plain_count(&self) -> Option<usize> {
+        let Part::Pick(pick) = self else {
+            return None;
+        };
+        let total = matches!(
+            pick.kind,
+            Kind::Evidence
+                | Kind::R5511CardTypes
+                | Kind::R6703TotalValue(_)
+                | Kind::Forage
+                | Kind::TapPower
+                | Kind::Craft
+        );
+        let plain = !total
+            && !pick.up_to
+            && !pick.r6702_total
+            && !pick.reads_x
+            && pick.alike.is_none()
+            && pick.r4709_rule().is_none();
+        plain.then_some(pick.count)
+    }
+
     /// Whether the player could pay the part now with `barred` left alone, and the objects it would take, leaving the
     /// `spare` ones for the mana as far as it can (the player picks the real ones; this is what the check claims). A
     /// counted part is payable: X can be 0, but a player who controls no creature can't blight at all (CR 701.68b).

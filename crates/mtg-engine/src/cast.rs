@@ -623,6 +623,7 @@ pub(crate) fn pay_answer(
             mana_ability::r5g_distinct(state, &mut events);
             let mut events = parts::mill::in_turn(state, player, events);
             record_sources(state, &mut events);
+            crate::keywords::r282_compleated::own_symbols(state, &options.cost, &mut events);
             crate::r300c_activation_spent::r300c_keep_spent(&mut events);
             // The mana a cast spends can set off an ability as the spell is cast.
             events.extend(crate::spend_rider::created(state, player, options, &events));

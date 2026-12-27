@@ -419,6 +419,9 @@ fn show_learned(state: &mut GameState, event: &Event) {
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
+            if found.zone == Zone::Library(found.player) {
+                state.tally(found.player, Tally::OwnLibrarySearched);
+            }
             sight::show(state, Some(found.player), &found.cards);
             let cards: Vec<_> = found
                 .cards

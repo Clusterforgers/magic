@@ -1,0 +1,136 @@
+=== Brallin, Skyshark Rider 1: discarded for a cost, the counter comes before the spell
+players 2
+bf 0 Brallin, Skyshark Rider; Mountain
+bf 1 Grizzly Bears
+hand 0 Lightning Axe; Forest
+do
+cast Lightning Axe > Grizzly Bears
+stack 2
+resolve
+life 1 19
+count 1 Grizzly Bears 1
+settle
+count 1 Grizzly Bears 0
+=== Brallin, Skyshark Rider 1: discarded by a spell, the spell is done first
+players 2
+bf 0 Brallin, Skyshark Rider; Mountain
+hand 0 Faithless Looting
+lib 0 Forest*5
+do
+cast Faithless Looting
+resolve
+stack 2
+life 1 20
+zone gy 0 Faithless Looting; Forest*2
+settle
+life 1 18
+=== Brallin, Skyshark Rider 10: the tax of one commander is not the tax of the other
+players 2
+commander
+cmd 0 Brallin, Skyshark Rider; Shabraz, the Skyshark
+bf 0 Mountain*8; Island*5
+hand 0 Lightning Axe
+do
+cast Brallin, Skyshark Rider
+taps 0 4
+settle
+=== Brallin, Skyshark Rider 10: damage of two commanders is not added up
+players 2
+commander
+life 1 100
+cmd 0 Brallin, Skyshark Rider; Shabraz, the Skyshark
+bf 0 Mountain*4; Plains*4; Island*4; Fervor; Beastmaster Ascension !kquest=7; Beastmaster Ascension !kquest=7
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast cmd:Brallin, Skyshark Rider
+settle
+target p0
+settle
+n
+settle
+cast cmd:Shabraz, the Skyshark
+settle
+target p0
+settle
+n
+settle
+until Att
+attack Brallin, Skyshark Rider>1; Shabraz, the Skyshark>1
+order 0,1,2,3
+settle
+y
+settle
+y
+settle
+y
+settle
+y
+settle
+until Main2
+alive 1
+until 3.Att
+attack Brallin, Skyshark Rider>1
+order 0,1
+settle
+y
+settle
+y
+settle
+until 3.Dmg
+left 1
+=== Blast Zone 1: X of three costs six
+players 2
+bf 0 Blast Zone !c1; Forest*7
+do
+act Blast Zone
+refuse num 4
+num 3
+settle
+taps 0 7
+on Blast Zone charge 4
+=== Marionette Master 2: a negative power takes no life and gives none
+players 2
+bf 0 Marionette Master; Weakness !a0.0; Arcbound Ravager !p1; Ornithopter
+do
+pt Marionette Master -1/2
+act Arcbound Ravager
+cards Ornithopter
+target p1
+settle
+life 1 20
+=== Marionette Master 3: it sees the artifact that dies with it
+players 2
+bf 0 Marionette Master; Ornithopter; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+settle
+life 1 19
+=== Marionette Master 5: counters or Servos is asked as the ability resolves
+players 2
+bf 0 Swamp*6
+hand 0 Marionette Master
+do
+cast Marionette Master
+resolve
+ask priority 0
+stack 1
+pass
+pass
+ask yes-no 0
+=== Archmage of Runes 2: colored mana is not reduced
+players 2
+bf 0 Archmage of Runes; Swamp*3
+hand 0 Murder; Fatal Push
+bf 1 Grizzly Bears; Memnite
+do
+cast Murder > Grizzly Bears
+taps 0 2
+settle
+cast Fatal Push > Memnite
+taps 0 3

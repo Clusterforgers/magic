@@ -7,7 +7,7 @@ use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run};
 use crate::turn::{Phase, Step};
 
-/// The engine's step for the step a card names (the two enums list the same thirteen steps).
+/// The engine's step for the step a card names (the second main phase is a postcombat one).
 pub(crate) const fn engine_step(step: mtg_cards::trigger::Step) -> Step {
     use mtg_cards::trigger::Step as Named;
     match step {
@@ -21,7 +21,7 @@ pub(crate) const fn engine_step(step: mtg_cards::trigger::Step) -> Step {
         Named::FirstStrikeDamage => Step::FirstStrikeDamage,
         Named::CombatDamage => Step::CombatDamage,
         Named::EndCombat => Step::EndCombat,
-        Named::Main2 => Step::Main2,
+        Named::Main2 | Named::SecondMain => Step::Main2,
         Named::End => Step::End,
         Named::Cleanup => Step::Cleanup,
     }

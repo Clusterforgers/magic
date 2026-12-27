@@ -1,0 +1,344 @@
+=== Strionic Resonator 5: both creatures exiled come back when the Hunter leaves
+players 2
+bf 0 Strionic Resonator; Plains*5; Goblin Bombardment
+bf 1 Memnite; Ornithopter
+hand 0 Fiend Hunter
+do
+cast Fiend Hunter
+resolve
+target Memnite
+act Strionic Resonator > stack:ability of Fiend Hunter
+resolve
+y
+target Ornithopter
+settle
+y
+settle
+y
+settle
+count 1 Memnite 0
+count 1 Ornithopter 0
+act Goblin Bombardment
+target p1
+settle
+count 1 Memnite 1
+count 1 Ornithopter 1
+=== Arcbound Tracker 2: the spells cast before it came are counted
+players 2
+bf 0 Mountain*3
+hand 0 Arcbound Tracker; Memnite
+do
+cast Arcbound Tracker
+settle
+pt Arcbound Tracker 2/2
+cast Memnite
+settle
+pt Arcbound Tracker 3/3
+=== Howling Mine 4: tapped as the draw step begins it does not trigger
+players 2
+bf 0 Howling Mine !t
+do
+until 2.Main1
+size hand 1 1
+=== Howling Mine 4: tapped in answer it gives nothing
+players 2
+bf 0 Howling Mine; Island
+hand 0 Twiddle
+do
+until 2.Draw
+stack 1
+pass
+cast Twiddle > Howling Mine
+settle
+y
+opt Tap
+settle
+size hand 1 1
+=== Curse of Bounty 5: on yourself it works when another player attacks you
+players 2
+bf 0 Forest*2; Memnite !t
+bf 1 Hill Giant
+hand 0 Curse of Bounty
+do
+cast Curse of Bounty > p0
+settle
+until 2.Att
+tapped Memnite
+attack Hill Giant>0
+settle
+untapped Memnite
+untapped Hill Giant
+=== Sword of Wealth and Power 1: no instant targets it and a sorcery's damage is prevented
+players 2
+bf 0 Memnite; Sword of Wealth and Power !a0.0; Mountain*3
+hand 0 Lightning Bolt; Pyroclasm
+do
+cast Lightning Bolt
+refuse target Memnite
+target p1
+settle
+cast Pyroclasm
+settle
+pt Memnite 3/3
+damaged Memnite 0
+=== Sword of Wealth and Power 4, 6: the copy divides as the spell did
+players 2
+bf 0 Memnite; Sword of Wealth and Power !a0.0; Mountain
+bf 1 Grizzly Bears; Runeclaw Bear; Hill Giant; Craw Wurm
+hand 0 Forked Bolt
+do
+until Att
+attack Memnite>1
+until Main2
+settle
+count 0 Treasure 1
+cast Forked Bolt > Grizzly Bears; Runeclaw Bear
+divide Grizzly Bears=1; Runeclaw Bear=1
+resolve
+y
+target Hill Giant; Craw Wurm
+settle
+damaged Hill Giant 1
+damaged Craw Wurm 1
+damaged Grizzly Bears 1
+damaged Runeclaw Bear 1
+=== Sword of Wealth and Power 6: the copy of a kicked spell is kicked
+players 2
+bf 0 Memnite; Sword of Wealth and Power !a0.0; Mountain*5
+hand 0 Burst Lightning
+do
+until Att
+attack Memnite>1
+until Main2
+settle
+life 1 17
+cast Burst Lightning
+costs 0
+target p1
+taps 0 5
+resolve
+n
+settle
+life 1 9
+=== Tornado Elemental 1: past a blocker with protection from green
+players 2
+bf 0 Tornado Elemental
+bf 1 White Knight; Runed Arch; Absolute Law; Silver Knight
+do
+until Att
+attack Tornado Elemental>1
+until Blk
+block Silver Knight>Tornado Elemental
+until Dmg
+damage
+until Main2
+life 1 14
+damaged Silver Knight 0
+=== Tornado Elemental 2: all to the blocker or all to the player
+players 2
+bf 0 Tornado Elemental
+bf 1 Hill Giant
+do
+until Att
+attack Tornado Elemental>1
+until Blk
+block Hill Giant>Tornado Elemental
+until Dmg
+refuse damage Hill Giant=3; p1=3
+=== Restoration Magic 3: the copy keeps the mode and may take another target
+players 2
+bf 0 Plains*2; Island*2; Memnite; Ornithopter
+hand 0 Restoration Magic; Twincast
+do
+mana Plains
+mana Plains
+cast Restoration Magic
+mode 1
+target Memnite
+cast Twincast > stack:Restoration Magic
+resolve
+y
+target Ornithopter
+settle
+life 0 26
+is Memnite Hexproof
+is Ornithopter Hexproof
+=== Restoration Magic 4: its target gone nobody gains life
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Mountain
+hand 0 Restoration Magic
+hand 1 Lightning Bolt
+do
+cast Restoration Magic
+mode 1
+target Memnite
+pass
+cast Lightning Bolt > Memnite
+settle
+life 0 20
+=== Restoration Magic 6: the mode paid for leaves the mana value at one
+players 2
+bf 0 Plains*5; Memnite
+hand 0 Restoration Magic
+do
+cast Restoration Magic
+mode 2
+taps 0 5
+mv stack:Restoration Magic 1
+settle
+life 0 26
+=== Ashling, the Limitless 1: the copy of a creature with X has an X of 0
+players 2
+bf 0 Ashling, the Limitless; Goblin Bombardment; Forest*3
+hand 0 Ivy Elemental
+do
+cast Ivy Elemental
+num 2
+settle
+pt Ivy Elemental 2/2
+act Goblin Bombardment
+cards Ivy Elemental
+target p1
+settle
+count 0 Ivy Elemental 0
+zone gy 0 Ivy Elemental
+=== Ashling, the Limitless 3: a Clone sacrificed as an Elemental makes one of what it copied
+players 2
+bf 0 Ashling, the Limitless; Goblin Bombardment; Island*4
+bf 1 Mulldrifter
+hand 0 Clone
+do
+cast Clone
+settle
+cards Mulldrifter
+settle
+size hand 0 2
+act Goblin Bombardment
+cards Mulldrifter
+target p1
+settle
+count 0 Mulldrifter 1
+count 0 Clone 0
+size hand 0 4
+=== Likeness Looter 1: it is the printed card, whatever the creature had been before
+players 2
+bf 0 Likeness Looter; Swamp*2; Grizzly Bears !p3; Goblin Bombardment
+do
+act Goblin Bombardment
+cards Grizzly Bears
+target p1
+settle
+act Likeness Looter##1
+target gy:Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+is Grizzly Bears Flying
+=== Blur 2: a token does not come back
+players 2
+bf 0 Plains*2; Island*3
+hand 0 Raise the Alarm; Blur
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+cast Blur > Soldier
+settle
+count 0 Soldier 1
+size exile 0
+size hand 0 1
+=== Ajani's Pridemate 1: one gain is one counter whatever its size
+players 2
+bf 0 Ajani's Pridemate; Plains*5
+hand 0 Angel of Mercy
+do
+cast Angel of Mercy
+settle
+life 0 23
+pt Ajani's Pridemate 3/3
+=== Ajani's Pridemate 5: the life of a teammate is not yours
+players 4
+teams two_headed_giant
+bf 0 Plains*5
+bf 1 Ajani's Pridemate
+hand 0 Angel of Mercy
+do
+cast Angel of Mercy
+settle
+pt Ajani's Pridemate 2/2
+=== Emrakul, the Exigent Doom 1: the land pays for the spell that ends its ability
+players 2
+bf 0 Forest*9
+hand 0 Emrakul, the Exigent Doom
+do
+act hand:Emrakul, the Exigent Doom
+target Forest
+settle
+zone exile Emrakul, the Exigent Doom
+until 3.Main1
+cast exile:Emrakul, the Exigent Doom
+settle
+count 0 Emrakul, the Exigent Doom 1
+taps 0 0
+=== Emrakul, the Exigent Doom 2: gone from exile without being cast it leaves the ability to the land
+players 2
+bf 0 Forest*3; Plains
+hand 0 Emrakul, the Exigent Doom; Pull from Eternity; Mind Stone
+do
+mana Forest
+mana Forest
+mana Forest
+act hand:Emrakul, the Exigent Doom
+target Forest
+settle
+cast Pull from Eternity > exile:Emrakul, the Exigent Doom
+settle
+zone gy 0 Emrakul, the Exigent Doom; Pull from Eternity
+until 3.Main1
+mana Forest for C
+pool 0 CC
+=== Craterhoof Behemoth 1: a creature that comes later adds nothing
+players 2
+bf 0 Forest*8; Memnite
+hand 0 Craterhoof Behemoth; Ornithopter
+do
+cast Craterhoof Behemoth
+settle
+pt Memnite 3/3
+cast Ornithopter
+settle
+pt Memnite 3/3
+pt Craterhoof Behemoth 7/7
+pt Ornithopter 0/2
+=== Bontu's Monument 3: a creature of three colors is a black one
+players 2
+bf 0 Bontu's Monument; Swamp; Plains; Forest
+hand 0 Siege Rhino
+do
+cast Siege Rhino
+taps 0 3
+resolve
+life 1 19
+=== Teferi's Ageless Insight 1: a card put into the hand is not drawn
+players 2
+bf 0 Teferi's Ageless Insight; Island*2
+hand 0 Impulse
+lib 0 Memnite; Forest*20
+do
+cast Impulse
+settle
+cards Memnite
+settle
+size hand 0 1
+=== Sanguine Bond 5: one gain of three is one loss of three
+players 2
+bf 0 Sanguine Bond; Plains*5
+hand 0 Angel of Mercy
+do
+cast Angel of Mercy
+resolve
+resolve
+target p1
+stack 1
+settle
+life 1 17

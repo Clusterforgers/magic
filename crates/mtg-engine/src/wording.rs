@@ -639,6 +639,7 @@ fn step_words(step: Step) -> &'static str {
         Step::CombatDamage => "combat damage step",
         Step::EndCombat => "end of combat step",
         Step::Main2 => "postcombat main phase",
+        Step::SecondMain => "second main phase",
         Step::End => "end step",
         Step::Cleanup => "cleanup step",
     }

@@ -1,0 +1,297 @@
+=== The Mightstone and Weakstone 1, 8: melded its mana value is the sum, dead it is two cards
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Island*7; Swamp*4
+hand 0 Hero's Downfall
+do
+act Urza, Lord Protector
+settle
+count 0 Urza, Planeswalker 1
+mv Urza, Planeswalker 8
+until 3.Main1
+cast Hero's Downfall > Urza, Planeswalker
+settle
+zone gy 0 Hero's Downfall; The Mightstone and Weakstone; Urza, Lord Protector
+=== The Mightstone and Weakstone 2: of two objects with the name one is melded
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Mirror Gallery; The Mightstone and Weakstone; Island*7
+do
+act Urza, Lord Protector
+settle
+cards The Mightstone and Weakstone
+settle
+count 0 Urza, Planeswalker 1
+count 0 The Mightstone and Weakstone 1
+=== The Mightstone and Weakstone 3: the melded permanent has neither the counters nor the Aura of the two
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector !p3; The Mightstone and Weakstone !c2; Island*7; Holy Strength !a0.0
+do
+act Urza, Lord Protector
+settle
+on Urza, Planeswalker +1/+1 0
+on Urza, Planeswalker charge 0
+on Urza, Planeswalker loyalty 7
+zone gy 0 Holy Strength
+=== The Mightstone and Weakstone 4: a token of one half melds with nothing, the card stays in exile
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Mirror Gallery; Island*7
+hand 0 Quasiduplicate
+do
+cast Quasiduplicate > Urza, Lord Protector
+settle
+until 3.Main1
+act Urza, Lord Protector~2
+settle
+=== The Mightstone and Weakstone 5, 6, 7: melded it is what the common back says, blue and white by its indicator
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Island*7
+do
+is Urza, Lord Protector Creature
+act Urza, Lord Protector
+settle
+is Urza, Planeswalker Planeswalker
+is Urza, Planeswalker White
+is Urza, Planeswalker Blue
+isnt Urza, Planeswalker Creature
+isnt Urza, Planeswalker Artifact
+=== The Mightstone and Weakstone 8: a copy of the melded permanent has mana value 0
+players 2
+know Brisela, Voice of Nightmares
+bf 0 Bruna, the Fading Light; Gisela, the Broken Blade; Mirror Gallery; Island*4
+hand 0 Clone
+do
+until End
+settle
+count 0 Brisela, Voice of Nightmares 1
+mv Brisela, Voice of Nightmares 11
+until 3.Main1
+cast Clone
+settle
+cards Brisela, Voice of Nightmares
+settle
+count 0 Brisela, Voice of Nightmares 2
+mv Brisela, Voice of Nightmares~2 0
+=== The Mightstone and Weakstone 9: the name of the common back can be named (Pithing Needle)
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Island*8
+hand 0 Pithing Needle
+do
+cast Pithing Needle
+resolve
+name Urza, Planeswalker
+act Urza, Lord Protector
+settle
+cannot act Urza, Planeswalker
+=== The Mightstone and Weakstone 10: exiled and returned both cards come back
+players 2
+know Urza, Planeswalker
+bf 0 Urza, Lord Protector; The Mightstone and Weakstone; Island*9
+hand 0 Teferi's Time Twist
+do
+act Urza, Lord Protector
+settle
+cast Teferi's Time Twist > Urza, Planeswalker
+settle
+zone exile The Mightstone and Weakstone; Urza, Lord Protector
+until End
+settle
+count 0 Urza, Lord Protector 1
+count 0 The Mightstone and Weakstone 1
+=== Arcbound Ravager 1: dead of -1/-1 counters it hands on the +1/+1 counters it had
+players 2
+bf 0 Arcbound Ravager !p3; Ornithopter
+bf 1 Swamp*4
+hand 1 Skinrender
+do
+until 2.Main1
+cast Skinrender
+resolve
+target Arcbound Ravager
+settle
+target Ornithopter
+settle
+y
+settle
+on Ornithopter +1/+1 3
+=== Wash Away 1: the copy of a spell cast from the hand is open to it, the spell is not
+players 2
+bf 0 Mountain; Island*2
+hand 0 Lightning Bolt; Twincast
+bf 1 Island
+hand 1 Wash Away
+do
+cast Lightning Bolt > p1
+cast Twincast > stack:Lightning Bolt
+resolve
+n
+pass
+cast Wash Away > stack:Lightning Bolt
+settle
+life 1 17
+=== Wash Away 1: the spell from the hand alone is out of reach
+players 2
+bf 0 Mountain
+hand 0 Lightning Bolt
+bf 1 Island
+hand 1 Wash Away
+do
+cast Lightning Bolt > p1
+pass
+cannot Wash Away
+=== Wash Away 2, 3: cleaved it counters any spell and its mana value stays 1
+players 2
+bf 0 Mountain
+hand 0 Lightning Bolt
+bf 1 Island*3
+hand 1 Wash Away
+do
+cast Lightning Bolt > p1
+pass
+cast Wash Away > stack:Lightning Bolt
+taps 1 3
+mv stack:Wash Away 1
+settle
+life 1 20
+=== Wash Away 5: cast for nothing it cannot be cleaved
+players 2
+bf 0 Mountain
+hand 0 Lightning Bolt
+bf 1 Omniscience
+hand 1 Wash Away
+do
+cast Lightning Bolt > p1
+pass
+cannot Wash Away
+=== Circle of Protection: White 1: used before there is any damage it waits for it
+players 2
+bf 0 Savannah Lions
+bf 1 Circle of Protection: White; Plains
+do
+pass
+act Circle of Protection: White
+settle
+cards Savannah Lions
+settle
+until Att
+attack Savannah Lions>1
+until Main2
+life 1 20
+=== Circle of Protection: White 1: the turn over, it is gone
+players 2
+bf 0 Savannah Lions
+bf 1 Circle of Protection: White; Plains
+do
+pass
+act Circle of Protection: White
+settle
+cards Savannah Lions
+settle
+until 3.Att
+attack Savannah Lions>1
+until Main2
+life 1 18
+=== Leaf-Crowned Elder 3, 4: not revealed the card stays on top and is drawn
+players 2
+bf 0 Leaf-Crowned Elder
+lib 0 Bosk Banneret; Forest*5
+do
+until 3.Upkeep
+settle
+n
+settle
+count 0 Bosk Banneret 0
+size lib 0 6
+until 3.Main1
+zone hand 0 Bosk Banneret
+=== Leaf-Crowned Elder 5: two of them look one after the other, at the next card once the first was played
+players 2
+bf 0 Leaf-Crowned Elder*2
+lib 0 Bosk Banneret; Bosk Banneret; Forest*5
+do
+until 3.Upkeep
+order 0,1
+stack 2
+settle
+y
+cards Bosk Banneret
+y
+settle
+y
+cards Bosk Banneret
+y
+settle
+count 0 Bosk Banneret 2
+size lib 0 5
+=== Leaf-Crowned Elder 7: it is cast as the ability resolves, for nothing
+players 2
+bf 0 Leaf-Crowned Elder; Forest*3
+lib 0 Bosk Banneret; Forest*5
+do
+until 3.Upkeep
+settle
+y
+cards Bosk Banneret
+y
+settle
+count 0 Bosk Banneret 1
+taps 0 0
+=== Stirring Hopesinger 1: the counters come before the spell and though it is countered
+players 2
+bf 0 Stirring Hopesinger; Memnite; Mountain
+bf 1 Island*2; Memnite
+hand 0 Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > Memnite@1
+stack 2
+pass
+cast Counterspell > stack:Lightning Bolt
+resolve
+zone gy 0 Lightning Bolt
+settle
+pt Stirring Hopesinger 2/4
+pt Memnite@0 2/2
+count 1 Memnite 1
+=== Stirring Hopesinger 2: the creature targeted may be gone by then
+players 2
+bf 0 Stirring Hopesinger; Mountain
+bf 1 Memnite; Swamp
+hand 0 Lightning Bolt
+hand 1 Village Rites
+do
+cast Lightning Bolt > Memnite
+pass
+cast Village Rites
+resolve
+count 1 Memnite 0
+settle
+pt Stirring Hopesinger 2/4
+=== Voice of Victory 1: the two Warriors attack whom their player likes
+players 3
+bf 0 Voice of Victory
+bf 2 Dovin Baan !l3
+do
+until Att
+attack Voice of Victory>1
+settle
+opt Choose for each
+opt Dovin Baan
+opt 0
+settle
+count 0 Warrior 2
+until Main2
+on Dovin Baan loyalty 2
+=== Voice of Victory 2: the Warriors were never declared
+players 2
+bf 0 Voice of Victory; Hellrider
+do
+until Att
+attack Voice of Victory>1
+settle
+count 0 Warrior 2
+life 1 19

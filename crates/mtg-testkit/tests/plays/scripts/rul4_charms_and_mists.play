@@ -1,0 +1,573 @@
+=== Will of the Jeskai 1: an empty hand is discarded for five cards too
+players 2
+bf 0 Mountain*4
+hand 0 Will of the Jeskai
+do
+cast Will of the Jeskai
+mode 0
+settle
+y
+settle
+y
+settle
+size hand 0 5
+size hand 1 5
+=== Three Steps Ahead 17: both targets gone no card is drawn
+players 2
+bf 0 Island*8; Memnite; Goblin Bombardment
+bf 1 Mountain
+hand 0 Three Steps Ahead; Forest
+hand 1 Shock
+do
+cast Three Steps Ahead
+mode 1,2
+target Memnite
+act Goblin Bombardment
+target p1
+settle
+count 0 Memnite 0
+size hand 0 1
+=== Three Steps Ahead 17: with one target left the rest happens
+players 2
+bf 0 Island*11; Memnite; Goblin Bombardment; Mountain
+hand 0 Three Steps Ahead; Forest; Shock
+do
+cast Shock > p1
+cast Three Steps Ahead
+mode 0,1,2
+target stack:Shock | Memnite
+act Goblin Bombardment
+target p1
+settle
+cards Forest
+settle
+count 0 Memnite 0
+size hand 0 2
+life 1 19
+=== Skycloud Egg 1: as the rule stands now it moves a card from a library, uses the stack and pays for no spell
+players 2
+bf 0 Skycloud Egg; Forest*2; Memnite
+hand 0 Azorius Charm
+do
+refuse cast Azorius Charm
+act Skycloud Egg
+stack 1
+resolve
+size hand 0 2
+cast Azorius Charm
+mode 1
+settle
+size hand 0 2
+=== Norn's Decree 1: attacked without a poison counter nobody draws
+players 2
+bf 0 Norn's Decree; Memnite
+do
+until Att
+attack Memnite>1
+stack 0
+=== Norn's Decree 1: one counter is enough
+players 2
+poison 1 1
+bf 0 Norn's Decree; Memnite
+do
+until Att
+attack Memnite>1
+settle
+size hand 0 1
+=== Ondu Cleric 1: Allies are counted as it resolves
+players 2
+bf 0 Plains*2; Kazandu Blademaster; Goblin Bombardment
+hand 0 Ondu Cleric
+do
+cast Ondu Cleric
+resolve
+order 0,1
+act Goblin Bombardment
+cards Kazandu Blademaster
+target p1
+settle
+y
+settle
+life 0 21
+=== Clone Legion 1: the tokens do what the creatures do as they enter
+players 2
+bf 0 Island*9
+bf 1 Elvish Visionary; Hydroid Krasis !p2
+hand 0 Clone Legion
+do
+cast Clone Legion > p1
+settle
+size hand 0 1
+count 0 Elvish Visionary 1
+count 0 Hydroid Krasis 0
+=== Clone Legion 8: of two legends of one name one stays
+players 2
+bf 0 Island*9; Isamaru, Hound of Konda
+hand 0 Clone Legion
+do
+cast Clone Legion > p0
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+=== Unified Front 4: cast for nothing it makes no token
+players 2
+bf 0 Omniscience
+hand 0 Unified Front
+do
+cast Unified Front
+settle
+count 0 Kor Ally 0
+zone gy 0 Unified Front
+=== Noise Marine 5: countered it cascades all the same
+players 2
+bf 0 Mountain*5
+bf 1 Island*2
+hand 0 Noise Marine
+hand 1 Counterspell
+lib 0 Forest; Memnite; Forest*5
+do
+cast Noise Marine
+stack 2
+pass
+cast Counterspell > stack:Noise Marine
+resolve
+stack 1
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Noise Marine 0
+=== Silumgar's Scorn 1: a copy has the bonus for the card shown
+players 2
+at 2 1 Main1
+bf 0 Island*2; Mountain*2
+bf 1 Mountain*2
+hand 0 Silumgar's Scorn; Reverberate; Shivan Dragon
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p0
+pass
+cast Silumgar's Scorn
+costs 0
+target stack:Lightning Bolt
+cast Reverberate > stack:Silumgar's Scorn
+resolve
+target stack:Lightning Bolt
+settle
+zone gy 1 Lightning Bolt
+stack 0
+=== Silumgar's Scorn 3: the Dragon given away as the cost gives no bonus
+players 2
+bf 0 Island*2; Shivan Dragon
+bf 1 Mountain*4
+hand 0 Silumgar's Scorn
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Silumgar's Scorn > stack:Lightning Bolt
+settle
+life 0 20
+=== Silumgar's Scorn 3: without a Dragon one mana saves the spell
+players 2
+bf 0 Island*2
+bf 1 Mountain*4
+hand 0 Silumgar's Scorn
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Silumgar's Scorn > stack:Lightning Bolt
+settle
+y
+settle
+life 0 17
+=== Rite of the Dragoncaller 1: the Dragon comes though the spell is countered
+players 2
+bf 0 Rite of the Dragoncaller; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+settle
+count 0 Dragon 1
+life 1 20
+=== Naya Charm 3: the copy has the mode of the original
+players 2
+bf 0 Mountain*3; Forest; Plains
+bf 1 Hill Giant; Serra Angel
+hand 0 Naya Charm; Reverberate
+do
+cast Naya Charm
+mode 0
+target Hill Giant
+cast Reverberate > stack:Naya Charm
+resolve
+y
+target Serra Angel
+settle
+count 1 Hill Giant 0
+damaged Serra Angel 3
+=== Primordial Mist 2: not played it stays in exile
+players 2
+bf 0 Primordial Mist; Island*2
+lib 0 Memnite; Forest*5
+do
+until End
+settle
+y
+settle
+count 0 ?Memnite 1
+act Primordial Mist
+settle
+zone exile Memnite
+until 3.Main1
+cannot exile:Memnite
+zone exile Memnite
+=== Primordial Mist 5: played from exile for its evoke cost
+players 2
+bf 0 Primordial Mist; Island*3
+hand 0 Soul Summons
+bf 0 Plains*2
+lib 0 Mulldrifter; Forest*5
+do
+cast Soul Summons
+settle
+act Primordial Mist
+settle
+cast exile:Mulldrifter
+settle
+size hand 0 2
+count 0 Mulldrifter 0
+=== Primordial Mist 8, 11: two face-down creatures share neither name nor type
+players 2
+bf 0 Primordial Mist; Swamp*2; Plains*4; Swamp*2
+hand 0 Bile Blight; Soul Summons*2
+lib 0 Memnite; Ornithopter; Forest*5
+do
+mana Plains
+mana Plains
+cast Soul Summons
+settle
+cast Soul Summons
+settle
+mv ?Memnite 0
+pt ?Memnite 2/2
+cast Bile Blight > ?Memnite
+settle
+count 0 ?Ornithopter 1
+pt ?Ornithopter 2/2
+=== Primordial Mist 12, 13: turned face up it does not enter, and what was attached stays
+players 2
+bf 0 Plains*2; Forest*3
+hand 0 Soul Summons; Rancor
+lib 0 Elvish Visionary; Forest*5
+do
+cast Soul Summons
+settle
+cast Rancor > ?Elvish Visionary
+settle
+faceup ?Elvish Visionary
+stack 0
+size hand 0 0
+attached Rancor to Elvish Visionary
+pt Elvish Visionary 3/1
+=== Curtains' Call 3: cheaper by three its mana value is six
+players 4
+bf 0 Swamp*3
+bf 1 Memnite; Ornithopter
+hand 0 Curtains' Call
+do
+cast Curtains' Call > Memnite; Ornithopter
+mv stack:Curtains' Call 6
+taps 0 3
+=== Umbral Mantle 2: the untap symbol waits for a turn, but not for haste
+players 2
+bf 0 Umbral Mantle !a0.1; Memnite !t !s; Forest*3
+do
+refuse act Memnite
+=== Umbral Mantle 2: with haste it does not wait
+players 2
+bf 0 Umbral Mantle !a0.1; Memnite !t !s; Forest*3; Fervor
+do
+act Memnite
+untapped Memnite
+stack 1
+settle
+pt Memnite 3/3
+=== Umbral Mantle 3: untapped as the cost, though the ability is countered
+players 2
+bf 0 Umbral Mantle !a0.1; Memnite !t; Forest*3
+bf 1 Island
+hand 1 Stifle
+do
+act Memnite
+untapped Memnite
+pass
+cast Stifle > stack:ability of Memnite
+settle
+untapped Memnite
+pt Memnite 1/1
+=== Pride Sovereign 5: borrowed and exerted it untaps for its owner
+players 2
+bf 0 Mountain*3; Plains*2
+bf 1 Pride Sovereign
+hand 0 Act of Treason
+do
+cast Act of Treason > Pride Sovereign
+settle
+act Pride Sovereign
+settle
+count 0 Cat 2
+until 2.Main1
+untapped Pride Sovereign
+=== Outpost Siege 4: with Khans chosen what leaves deals nothing
+players 2
+bf 0 Mountain*4; Memnite; Goblin Bombardment
+hand 0 Outpost Siege
+do
+cast Outpost Siege
+settle
+opt Khans
+settle
+act Goblin Bombardment
+target p1
+settle
+life 1 19
+=== Outpost Siege 4: with Dragons it does
+players 2
+bf 0 Mountain*4; Memnite; Goblin Bombardment
+hand 0 Outpost Siege
+do
+cast Outpost Siege
+settle
+opt Dragons
+settle
+act Goblin Bombardment
+target p1
+settle
+target p1
+settle
+life 1 18
+=== Thousand-Year Storm 9: the copy of a kicked spell is kicked
+players 2
+bf 0 Thousand-Year Storm; Mountain*6
+hand 0 Shock; Burst Lightning
+do
+cast Shock > p1
+settle
+cast Burst Lightning
+costs 0
+target p1
+settle
+n
+settle
+life 1 10
+=== Archetype of Imagination 3: gone the Aura gives flying again
+players 2
+bf 0 Archetype of Imagination; Goblin Bombardment
+bf 1 Memnite; Flight !a1.0
+do
+isnt Memnite Flying
+act Goblin Bombardment
+target p1
+settle
+is Memnite Flying
+=== Archetype of Imagination 4: one on each side nobody flies
+players 2
+bf 0 Archetype of Imagination; Serra Angel
+bf 1 Archetype of Imagination; Memnite
+do
+isnt Serra Angel Flying
+isnt Memnite Flying
+=== Herald of the Host 1: vigilant tokens are tapped all the same
+players 4
+bf 0 Herald of the Host
+do
+until Att
+attack Herald of the Host>1
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Herald of the Host 3
+untapped Herald of the Host
+tapped Herald of the Host~2
+tapped Herald of the Host~3
+=== Samwise Gamgee 2: an artifact creature that is Food is a Food
+players 2
+bf 0 Samwise Gamgee; Tough Cookie; Tough Cookie; Tough Cookie
+gy 0 Mind Stone
+do
+act Samwise Gamgee > gy:Mind Stone
+settle
+zone hand 0 Mind Stone
+count 0 Tough Cookie 0
+=== Securitron Squadron 1: gone before its squad ability resolves the token is made
+players 2
+bf 0 Plains*5; Goblin Bombardment
+hand 0 Securitron Squadron
+do
+cast Securitron Squadron
+num 1
+resolve
+act Goblin Bombardment
+target p1
+settle
+count 0 Securitron Squadron 1
+=== Securitron Squadron 3: without its abilities it makes no token
+players 2
+bf 0 Plains*5; Humility
+hand 0 Securitron Squadron
+do
+cast Securitron Squadron
+num 1
+settle
+count 0 Securitron Squadron 1
+=== Securitron Squadron 7: countered no token comes
+players 2
+bf 0 Plains*5
+bf 1 Island*2
+hand 0 Securitron Squadron
+hand 1 Counterspell
+do
+cast Securitron Squadron
+num 1
+pass
+cast Counterspell > stack:Securitron Squadron
+settle
+count 0 Securitron Squadron 0
+=== Ripjaw Raptor 1: lethal damage draws the card too
+players 2
+bf 0 Ripjaw Raptor !d3; Mountain
+hand 0 Shock
+do
+cast Shock > Ripjaw Raptor
+settle
+count 0 Ripjaw Raptor 0
+size hand 0 1
+=== Mutational Advantage 1: who has the counter as it resolves is fixed
+players 2
+bf 0 Memnite !p1; Ornithopter; Forest*2; Island; Vampire Hexmage
+hand 0 Mutational Advantage
+do
+cast Mutational Advantage
+settle
+cards -
+settle
+is Memnite Indestructible
+isnt Ornithopter Indestructible
+act Vampire Hexmage > Memnite
+settle
+on Memnite +1/+1 0
+is Memnite Indestructible
+=== Mutational Advantage 3, 4: only what is chosen, and every kind on it
+players 2
+poison 1 2
+bf 0 Memnite !p1 !c2; Hill Giant !p1; Forest*2; Island
+hand 0 Mutational Advantage
+do
+cast Mutational Advantage
+settle
+cards Memnite
+n
+settle
+on Memnite +1/+1 2
+on Memnite charge 3
+on Hill Giant +1/+1 1
+=== Oath of Lieges 4: an opponent's land comes under their control
+players 2
+bf 0 Oath of Lieges; Forest*3
+bf 1 Island
+do
+until 2.Upkeep
+target p0
+settle
+y
+cards Forest
+settle
+count 1 Forest 1
+count 0 Forest 3
+=== Impending Disaster 2: with six lands it does not trigger
+players 2
+at 2 1 Main1
+bf 0 Impending Disaster; Mountain*6
+do
+until 3.Upkeep
+stack 0
+=== Impending Disaster 2: with fewer than seven as it resolves nothing happens
+players 2
+at 2 1 Main1
+bf 0 Impending Disaster; Mountain*6; Wasteland
+bf 1 Forest
+hand 0 Shock
+do
+until 3.Upkeep
+stack 1
+act Wasteland
+settle
+count 0 Impending Disaster 1
+=== Concealed Courtyard 2: two other lands that enter with it do not count
+players 2
+bf 0 Forest*2; Llanowar Elves*4
+hand 0 Genesis Wave
+lib 0 Concealed Courtyard; Forest; Forest; Forest*5
+do
+cast Genesis Wave
+num 3
+settle
+cards Concealed Courtyard; Forest; Forest
+settle
+count 0 Forest 4
+untapped Concealed Courtyard
+=== Toph, Earthbending Master 4: the land keeps its type and its mana
+players 2
+bf 0 Toph, Earthbending Master; Forest; Memnite
+hand 0 Forest
+do
+land Forest
+settle
+until Att
+attack Memnite>1
+target Forest
+settle
+is Forest Forest
+is Forest Creature
+is Forest Haste
+mana Forest for G
+pool 0 G
+=== Sand Strangler 2: the Desert sacrificed is in the graveyard as it resolves
+players 2
+bf 0 Mountain*4; Ifnir Deadlands; Zuran Orb
+bf 1 Hill Giant
+hand 0 Sand Strangler
+do
+cast Sand Strangler
+resolve
+target Hill Giant
+act Zuran Orb
+cards Ifnir Deadlands
+settle
+y
+settle
+count 1 Hill Giant 0
+=== Thunderfoot Baloth 1, 3: a commander in the command zone counts for nothing
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Thunderfoot Baloth; Plains; Memnite
+do
+pt Thunderfoot Baloth 5/5
+cast Isamaru, Hound of Konda
+settle
+pt Thunderfoot Baloth 7/7
+pt Memnite 3/3
+is Memnite Trample

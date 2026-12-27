@@ -1,0 +1,353 @@
+=== Steel of the Godhead 1: a white and blue creature gets both
+players 2
+bf 0 Plaxcaster Frogling; Steel of the Godhead !a0.0; Judge's Familiar; Steel of the Godhead !a0.2; Savannah Lions; Steel of the Godhead !a0.4
+do
+pt Judge's Familiar 3/3
+is Judge's Familiar Lifelink
+pt Savannah Lions 3/2
+=== Summon: Ixion 12: the Aura is lost, the Equipment falls off, the creature comes back without counters
+players 2
+bf 0 Plains*3; Swamp*3
+hand 0 Summon: Ixion; Murder
+bf 1 Memnite !p2; Holy Strength !a1.0; Bonesplitter !a1.0
+do
+cast Summon: Ixion
+settle
+target Memnite
+settle
+zone gy 1 Holy Strength
+attached Bonesplitter to nothing
+cast Murder > Summon: Ixion
+settle
+pt Memnite 1/1
+=== Gleam of Authority 1: bolster is no target, a creature with shroud may get the counter
+players 2
+bf 0 Argothian Enchantress; Hill Giant; Gleam of Authority !a0.1; Plains
+do
+act Hill Giant
+settle
+pt Argothian Enchantress 1/2
+=== Gleam of Authority 2: the least toughness is looked for as the ability resolves
+players 2
+bf 0 Memnite; Hill Giant; Gleam of Authority !a0.1; Plains; Forest; Grizzly Bears
+hand 0 Giant Growth
+do
+act Hill Giant
+cast Giant Growth > Memnite
+settle
+pt Memnite 4/4
+pt Grizzly Bears 3/3
+=== Warden of the Grove 1: the counters are counted as the ability resolves
+players 2
+bf 0 Warden of the Grove !p1; Forest
+hand 0 Memnite; Battlegrowth
+do
+cast Memnite
+resolve
+stack 1
+cast Battlegrowth > Warden of the Grove
+settle
+opt 0
+settle
+pt Memnite 3/3
+=== Warden of the Grove 1: gone, the Warden counts as it last was
+players 2
+bf 0 Warden of the Grove !p2; Swamp*3
+hand 0 Memnite; Murder
+do
+cast Memnite
+resolve
+cast Murder > Warden of the Grove
+settle
+opt 0
+settle
+pt Memnite 3/3
+=== Warden of the Grove 3: the creature gone, there is a Spirit
+players 2
+bf 0 Warden of the Grove !p2; Swamp*3
+hand 0 Memnite; Murder
+do
+cast Memnite
+resolve
+cast Murder > Memnite
+settle
+pt Spirit 2/2
+=== Ancient Animus 2: without a legend they fight and there is no counter
+players 2
+bf 0 Hill Giant; Forest*2
+bf 1 Memnite
+hand 0 Ancient Animus
+do
+cast Ancient Animus > Hill Giant | Memnite
+settle
+pt Hill Giant 3/3
+damaged Hill Giant 1
+count 1 Memnite 0
+=== Ancient Animus 3: one of the two gone, neither deals damage
+players 2
+bf 0 Kona, Rescue Beastie; Forest*2
+bf 1 Memnite; Island
+hand 0 Ancient Animus
+hand 1 Unsummon
+do
+cast Ancient Animus > Kona, Rescue Beastie | Memnite
+pass
+cast Unsummon > Memnite
+settle
+damaged Kona, Rescue Beastie 0
+on Kona, Rescue Beastie +1/+1 1
+=== Necromancy 5: the choice of the card is made as it comes back (Clone)
+players 2
+bf 0 Swamp*3
+bf 1 Hill Giant
+gy 0 Clone
+hand 0 Necromancy
+do
+cast Necromancy
+settle
+target gy:Clone
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+attached Necromancy to Hill Giant
+=== Blackcleave Cliffs 1: with two other lands it enters untapped
+players 2
+bf 0 Swamp*2
+hand 0 Blackcleave Cliffs
+do
+land Blackcleave Cliffs
+untapped Blackcleave Cliffs
+=== Blackcleave Cliffs 1: with three it enters tapped
+players 2
+bf 0 Swamp*3
+hand 0 Blackcleave Cliffs
+do
+land Blackcleave Cliffs
+tapped Blackcleave Cliffs
+=== Dimir Keyrune 1: it is colorless until the ability resolves
+players 2
+bf 0 Dimir Keyrune; Island; Swamp
+do
+act Dimir Keyrune
+isnt Dimir Keyrune Blue
+isnt Dimir Keyrune Creature
+settle
+is Dimir Keyrune Blue
+is Dimir Keyrune Black
+=== Dimir Keyrune 2: animated again a size set before is gone, a change of size stays
+players 2
+bf 0 Dimir Keyrune; Island*5; Swamp*2; Forest
+hand 0 Giant Growth; Diminish
+do
+act Dimir Keyrune
+settle
+cast Giant Growth > Dimir Keyrune
+settle
+cast Diminish > Dimir Keyrune
+settle
+pt Dimir Keyrune 4/4
+act Dimir Keyrune
+settle
+pt Dimir Keyrune 5/5
+=== Amphibian Downpour 7: a blue Frog and nothing else, still legendary
+players 2
+bf 0 Kona, Rescue Beastie; Karn, Silver Golem; Island*6
+hand 0 Amphibian Downpour
+do
+cast Amphibian Downpour > Karn, Silver Golem
+settle
+pt Karn, Silver Golem 1/1
+is Karn, Silver Golem Blue
+is Karn, Silver Golem Frog
+isnt Karn, Silver Golem Golem
+isnt Karn, Silver Golem Artifact
+is Karn, Silver Golem Legendary
+=== Amphibian Downpour 8: a Vehicle is no Vehicle any more
+players 2
+bf 0 Smuggler's Copter; Hill Giant; Island*3
+hand 0 Amphibian Downpour
+do
+act Smuggler's Copter
+settle
+cast Amphibian Downpour > Smuggler's Copter
+settle
+isnt Smuggler's Copter Vehicle
+isnt Smuggler's Copter Artifact
+is Smuggler's Copter Frog
+is Smuggler's Copter Creature
+=== Amphibian Downpour 10: counters and a change of size apply whenever they came
+players 2
+bf 0 Hill Giant !p1; Holy Strength !a0.0; Island*3; Forest
+hand 0 Amphibian Downpour; Giant Growth
+do
+cast Giant Growth > Hill Giant
+settle
+cast Amphibian Downpour > Hill Giant
+settle
+pt Hill Giant 6/7
+until 2.Main1
+pt Hill Giant 3/4
+=== Unbreakable Formation 2: a copy was not cast, so nothing is added
+players 2
+bf 0 Memnite; Plains*3; Island*3
+hand 0 Unbreakable Formation; Twincast
+do
+cast Unbreakable Formation
+cast Twincast > stack:Unbreakable Formation
+resolve
+resolve
+is Memnite Indestructible
+pt Memnite 1/1
+settle
+pt Memnite 2/2
+is Memnite Vigilance
+=== Unbreakable Formation 3: a creature that comes later gets nothing
+players 2
+bf 0 Memnite; Plains*3
+hand 0 Unbreakable Formation; Ornithopter
+do
+cast Unbreakable Formation
+settle
+cast Ornithopter
+settle
+isnt Ornithopter Indestructible
+pt Ornithopter 0/2
+=== Embrace the Unknown 1: the land waits for the main phase, with a land play
+players 2
+bf 0 Mountain*3
+hand 0 Embrace the Unknown
+lib 0 Forest; Shock; Plains*5
+do
+cast Embrace the Unknown
+settle
+until Begin
+cannot exile:Forest
+until 3.Upkeep
+cannot exile:Forest
+can cast exile:Shock
+until 3.Main1
+land exile:Forest
+=== Embrace the Unknown 3: from the graveyard it is still a sorcery
+players 2
+bf 0 Mountain*3
+gy 0 Embrace the Unknown
+hand 0 Forest
+do
+can cast gy:Embrace the Unknown
+until Begin
+cannot gy:Embrace the Unknown
+=== Act of Treason 1: an untapped creature of one's own is a target too
+players 2
+bf 0 Mountain*3; Memnite !s
+hand 0 Act of Treason
+do
+cast Act of Treason > Memnite
+settle
+is Memnite Haste
+until Att
+attack Memnite>1
+=== Scourge of the Throne 1, 2: a planeswalker attacked is not the player
+players 2
+bf 0 Scourge of the Throne
+bf 1 Dovin Baan !l3
+do
+until Att
+attack Scourge of the Throne>Dovin Baan
+settle
+pt Scourge of the Throne 5/5
+=== Scourge of the Throne 2: no longer the most life as it resolves, no second combat, the counter comes all the same
+players 2
+bf 0 Scourge of the Throne; Mountain
+hand 0 Lightning Bolt
+do
+until Att
+attack Scourge of the Throne>1
+order 0,1
+cast Lightning Bolt > p1
+settle
+pt Scourge of the Throne 6/6
+tapped Scourge of the Throne
+until Main2
+turn 1 0
+life 1 11
+=== Scourge of the Throne 4: the counter is there before blocks
+players 2
+bf 0 Scourge of the Throne
+do
+until Att
+attack Scourge of the Throne>1
+settle
+pt Scourge of the Throne 6/6
+untapped Scourge of the Throne
+until Blk
+=== Wandertale Mentor 2: what was spent counts, not what the cost would have been
+players 2
+bf 0 Wandertale Mentor; Thalia, Guardian of Thraben; Island*4
+hand 0 Divination
+do
+cast Divination
+taps 0 4
+settle
+on Wandertale Mentor +1/+1 1
+=== Wandertale Mentor 2: reduced to three it is not four
+players 2
+bf 0 Wandertale Mentor; Goblin Electromancer; Island*4
+hand 0 Counsel of the Soratami; Deep Analysis
+do
+cast Deep Analysis > p0
+taps 0 3
+settle
+on Wandertale Mentor +1/+1 0
+=== Wandertale Mentor 3: the mana spent before it entered counts, so four can pass unseen
+players 2
+bf 0 Forest*3; Mountain*3; Island*4
+hand 0 Wandertale Mentor; Divination; Shock
+do
+cast Divination
+settle
+cast Wandertale Mentor
+settle
+on Wandertale Mentor +1/+1 0
+cast Shock > p1
+settle
+on Wandertale Mentor +1/+1 0
+=== Lantern of Insight 1: the top card cannot be cycled from the library
+players 2
+bf 0 Lantern of Insight; Wastes*3
+lib 0 Barren Moor; Swamp*5
+do
+cannot lib:Barren Moor
+=== Veiled Serpent 1: under control since the last turn it can attack at once
+players 2
+bf 0 Veiled Serpent
+bf 1 Island*2
+hand 1 Unsummon; Opt
+do
+until Upkeep
+until 2.Main1
+cast Opt
+settle
+scry -
+settle
+is Veiled Serpent Creature
+until 3.Att
+attack Veiled Serpent>1
+=== Veiled Serpent 1: one that came this turn cannot
+players 2
+bf 0 Island*3; Memnite
+bf 1 Island*2
+hand 0 Veiled Serpent
+hand 1 Opt
+lib 1 Forest*5
+do
+cast Veiled Serpent
+settle
+pass
+cast Opt
+settle
+scry -
+settle
+is Veiled Serpent Creature
+until Att
+refuse attack Veiled Serpent>1

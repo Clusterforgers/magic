@@ -835,9 +835,11 @@ fn cls3_taken(
 
 /// `cost` less `less` (CR 118.7): generic mana comes off the generic part, down to nothing; a colored or colorless symbol
 /// takes one such symbol from the cost, a hybrid one with that half too, or, when the cost has none left, one generic
-/// mana. A Phyrexian symbol is taken last, since life pays it.
+/// mana. A Phyrexian symbol is taken last, since life pays it. What finds no generic part comes off the two generic mana a
+/// monocolored hybrid symbol may be paid with ([`off_mono_hybrids`]).
 pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
     let mut generic = cost.generic();
+    let mut left_over = 0_u32;
     let mut rest: Vec<ManaSymbol> = cost
         .symbols()
         .iter()
@@ -847,7 +849,10 @@ pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
     let mut typed = Vec::new();
     for symbol in less.symbols() {
         match symbol {
-            ManaSymbol::Generic(n) => generic = generic.saturating_sub(*n),
+            ManaSymbol::Generic(n) => {
+                left_over = left_over.saturating_add(n.saturating_sub(generic));
+                generic = generic.saturating_sub(*n);
+            }
             ManaSymbol::Colored(_) | ManaSymbol::Colorless => typed.push(*symbol),
             _ => {}
         }
@@ -859,8 +864,29 @@ pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
     let from_generic = u32::try_from(left.len()).unwrap_or(u32::MAX).min(generic);
     generic -= from_generic;
     left.drain(..usize::try_from(from_generic).unwrap_or(left.len()));
-    cls3_taken(&mut rest, left.into_iter(), cls3_half);
-    ManaCost::from_symbols(rest).with(ManaSymbol::Generic(generic))
+    let left = cls3_taken(&mut rest, left.into_iter(), cls3_half);
+    left_over = left_over.saturating_add(u32::try_from(left.len()).unwrap_or(u32::MAX));
+    let half_paid = off_mono_hybrids(&mut rest, left_over);
+    ManaCost::from_symbols(rest).with(ManaSymbol::Generic(generic.saturating_add(half_paid)))
+}
+
+/// Takes `less` generic mana off the monocolored hybrid symbols of `rest`, as if each were paid with its two generic mana,
+/// and returns the generic mana that stays of the last one. A symbol less two is free, and one less one is a generic mana,
+/// which its color pays too, so nothing a player could pay with the colors alone is lost.
+fn off_mono_hybrids(rest: &mut Vec<ManaSymbol>, less: u32) -> u32 {
+    let mut left = less;
+    while left > 0
+        && let Some(at) = rest
+            .iter()
+            .position(|symbol| matches!(symbol, ManaSymbol::MonoHybrid(_)))
+    {
+        rest.remove(at);
+        if left == 1 {
+            return 1;
+        }
+        left -= 2;
+    }
+    0
 }
 
 #[cfg(test)]
@@ -901,6 +927,10 @@ mod tests {
     #[case::phyrexian_stays("{1}{W/P}", "{1}", "{W/P}")]
     #[case::the_generic_before_a_phyrexian("{1}{W/P}", "{W}", "{W/P}")]
     #[case::mono_hybrid_stays("{2/W}{1}", "{1}", "{2/W}")]
+    #[case::one_off_a_mono_hybrid("{2/B}{2/B}{2/B}", "{1}", "{1}{2/B}{2/B}")]
+    #[case::two_off_a_mono_hybrid("{2/B}{2/B}{2/B}", "{2}", "{2/B}{2/B}")]
+    #[case::more_than_the_mono_hybrids("{2/B}{R}", "{5}", "{R}")]
+    #[case::generic_before_the_mono_hybrid("{1}{2/B}", "{2}", "{1}")]
     fn a_reduction_takes_what_it_names(
         #[case] before: &str,
         #[case] less: &str,

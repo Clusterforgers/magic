@@ -1,0 +1,411 @@
+=== Gnarled Scarhide 1: bestowed the spell is no creature spell, cast plain it is no Aura
+players 2
+bf 0 Swamp*6
+bf 1 Island*4; Memnite
+hand 0 Gnarled Scarhide
+hand 1 Remove Soul
+do
+cast Gnarled Scarhide
+opt Bestow
+target Memnite
+isnt stack:Gnarled Scarhide Creature
+is stack:Gnarled Scarhide Aura
+is stack:Gnarled Scarhide Enchantment
+pass
+cannot Remove Soul
+settle
+pt Memnite 3/2
+=== Gnarled Scarhide 1: as a creature spell it is countered as one
+players 2
+bf 0 Swamp
+bf 1 Island*4; Memnite
+hand 0 Gnarled Scarhide
+hand 1 Remove Soul
+do
+cast Gnarled Scarhide
+is stack:Gnarled Scarhide Creature
+isnt stack:Gnarled Scarhide Aura
+pass
+cast Remove Soul > stack:Gnarled Scarhide
+settle
+zone gy 0 Gnarled Scarhide
+=== Gnarled Scarhide 2: its target gone it enters as a creature
+players 2
+bf 0 Swamp*4; Goblin Bombardment; Memnite
+hand 0 Gnarled Scarhide
+do
+cast Gnarled Scarhide
+opt Bestow
+target Memnite
+act Goblin Bombardment
+target p1
+settle
+count 0 Gnarled Scarhide 1
+is Gnarled Scarhide Creature
+isnt Gnarled Scarhide Aura
+=== Gnarled Scarhide 7: the creature gone it is a creature of its own controller
+players 2
+bf 0 Swamp*4; Mountain
+bf 1 Memnite
+hand 0 Gnarled Scarhide; Shock
+do
+cast Gnarled Scarhide
+opt Bestow
+target Memnite
+settle
+cast Shock > Memnite
+settle
+count 0 Gnarled Scarhide 1
+is Gnarled Scarhide Creature
+=== Gnarled Scarhide 7: bounced away the Aura becomes a creature of its own controller
+players 2
+bf 0 Swamp*5; Island
+bf 1 Memnite
+hand 0 Gnarled Scarhide; Unsummon
+do
+cast Gnarled Scarhide
+opt Bestow
+target Memnite
+settle
+mana Island
+cast Unsummon > Memnite
+settle
+count 0 Gnarled Scarhide 1
+is Gnarled Scarhide Creature
+pt Gnarled Scarhide 2/1
+=== Corrupted Zendikon 2: a land that becomes a creature does not enter
+players 2
+bf 0 Swamp*2; Forest; Soul Warden
+hand 0 Corrupted Zendikon
+do
+cast Corrupted Zendikon > Forest
+settle
+is Forest Creature
+pt Forest 3/3
+life 0 20
+=== Corrupted Zendikon 3: the Aura gone the attacking land leaves the combat
+players 2
+bf 0 Forest; Corrupted Zendikon !a0.0
+bf 1 Plains*2; Memnite
+hand 1 Disenchant
+do
+until Att
+attack Forest>1
+pass
+cast Disenchant > Corrupted Zendikon
+settle
+isnt Forest Creature
+until Main2
+life 1 20
+=== Corrupted Zendikon 4: its power is set again, counters stay
+players 2
+bf 0 Treetop Village !p1; Forest*2; Swamp*2
+hand 0 Corrupted Zendikon
+do
+act Treetop Village
+settle
+pt Treetop Village 4/4
+cast Corrupted Zendikon > Treetop Village
+settle
+pt Treetop Village 4/4
+is Treetop Village Ooze
+=== Corrupted Zendikon 5: destroyed together the land still comes back to the hand
+players 2
+bf 0 Forest; Corrupted Zendikon !a0.0; Plains*6
+hand 0 Akroma's Vengeance
+do
+cast Akroma's Vengeance
+settle
+zone hand 0 Forest
+zone gy 0 Corrupted Zendikon; Akroma's Vengeance
+=== Corrupted Zendikon 6: gone from the graveyard before that it does not come back
+players 2
+bf 0 Forest; Corrupted Zendikon !a0.0; Goblin Bombardment
+bf 1 Tormod's Crypt
+do
+act Goblin Bombardment
+target p1
+stack 2
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Forest 0
+size hand 0 0
+zone exile Forest; Corrupted Zendikon
+=== Bloody Betrayal 3: sacrificed as its own cost the Blood token is sacrificed
+players 2
+bf 0 Mountain*4; Mayhem Devil
+bf 1 Hill Giant
+hand 0 Bloody Betrayal; Forest
+do
+cast Bloody Betrayal > Hill Giant
+settle
+act Blood
+target p1
+stack 2
+settle
+life 1 19
+size hand 0 1
+=== Waves of Aggression 5: countered it goes back to the graveyard and is cast again
+players 2
+bf 0 Mountain*10
+bf 1 Island*2
+hand 0 Forest; Mountain
+hand 1 Counterspell
+gy 0 Waves of Aggression
+do
+cast gy:Waves of Aggression
+cards Forest
+pass
+cast Counterspell > stack:Waves of Aggression
+settle
+zone gy 0 Waves of Aggression; Forest
+cast gy:Waves of Aggression
+settle
+zone gy 0 Waves of Aggression; Forest; Mountain
+=== Aligned Hedron Network 5: a token exiled does not come back
+players 2
+bf 0 Ulamog's Dreadsire; Wastes*4; Plains*2
+hand 0 Aligned Hedron Network; Disenchant
+do
+act Ulamog's Dreadsire
+settle
+count 0 Eldrazi 1
+cast Aligned Hedron Network
+settle
+count 0 Eldrazi 0
+count 0 Ulamog's Dreadsire 0
+cast Disenchant > Aligned Hedron Network
+settle
+count 0 Eldrazi 0
+count 0 Ulamog's Dreadsire 1
+=== Ghosthelm Courier 1: no Wizard any more, the effect stays
+players 2
+bf 0 Ghosthelm Courier; Fugitive Wizard; Island*5
+hand 0 Amoeboid Changeling
+do
+act Ghosthelm Courier > Fugitive Wizard
+settle
+pt Fugitive Wizard 3/3
+is Fugitive Wizard Shroud
+=== Flicker of Fate 2: a token exiled is gone
+players 2
+bf 0 Plains*4
+hand 0 Raise the Alarm; Flicker of Fate
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+cast Flicker of Fate > Soldier
+settle
+count 0 Soldier 1
+size exile 0
+=== Pyromancer's Goggles 7: of the targets of the copy some may be changed
+players 2
+bf 0 Pyromancer's Goggles
+bf 1 Memnite; Ornithopter; Hill Giant
+hand 0 Forked Bolt
+do
+mana Pyromancer's Goggles for R
+cast Forked Bolt
+target Memnite; Ornithopter
+settle
+divide Memnite=1; Ornithopter=1
+resolve
+y
+target Memnite; Hill Giant
+settle
+damaged Hill Giant 1
+count 1 Ornithopter 1
+count 1 Memnite 0
+damaged Ornithopter 1
+=== Nomads en-Kor 1, 4, 5: activated twice, all of the combat damage goes over
+players 2
+bf 0 Nomads en-Kor; Memnite
+bf 1 Runeclaw Bear
+do
+until 2.Att
+attack Runeclaw Bear>0
+until 2.Blk
+block Nomads en-Kor>Runeclaw Bear
+pass
+act Nomads en-Kor > Memnite
+act Nomads en-Kor > Memnite
+settle
+until 2.Dmg
+replace 0
+until 2.Main2
+count 0 Nomads en-Kor 1
+damaged Nomads en-Kor 0
+count 0 Memnite 0
+=== Nomads en-Kor 2: trample goes over to the player all the same
+players 2
+bf 0 Nomads en-Kor; Ornithopter
+bf 1 Colossal Dreadmaw
+do
+until 2.Att
+attack Colossal Dreadmaw>0
+until 2.Blk
+block Nomads en-Kor>Colossal Dreadmaw
+pass
+act Nomads en-Kor > Ornithopter
+settle
+until 2.Dmg
+damage Nomads en-Kor=1
+until 2.Main2
+life 0 15
+count 0 Nomads en-Kor 1
+damaged Ornithopter 1
+=== Sanctum of Stone Fangs 1: gone before its ability resolves it counts no more
+players 2
+at 2 1 Main1
+bf 0 Sanctum of Stone Fangs
+bf 1 Plains*2
+hand 1 Disenchant
+do
+until 3.Main1
+stack 1
+pass
+cast Disenchant > Sanctum of Stone Fangs
+settle
+life 0 20
+life 1 20
+=== Sanctum of Stone Fangs 4: a land with Shrine in its name does not count
+players 2
+at 2 1 Main1
+bf 0 Sanctum of Stone Fangs; Jungle Shrine
+do
+until 3.Main1
+settle
+life 0 21
+life 1 19
+=== Cool but Rude 1, 3: a level is gained once, each for its own cost
+players 2
+bf 0 Cool but Rude; Mountain*8
+do
+act Cool but Rude#1
+settle
+refuse act Cool but Rude#1
+taps 0 2
+act Cool but Rude#3
+settle
+cards Forest
+settle
+taps 0 4
+=== Cool but Rude 6: at level two the first ability is there still
+players 2
+bf 0 Cool but Rude; Mountain*2; Memnite
+hand 0 Forest
+do
+act Cool but Rude#1
+settle
+until Att
+attack Memnite>1
+settle
+y
+settle
+life 1 18
+size hand 0 1
+=== Raiyuu, Storm's Edge 1: attacked with two, one removed from combat, is not alone
+players 2
+bf 0 Raiyuu, Storm's Edge; Memnite; Goblin Bombardment
+do
+until Att
+attack Raiyuu, Storm's Edge>1; Memnite>1
+stack 0
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+tapped Raiyuu, Storm's Edge
+until Main2
+life 1 16
+=== Avatar of Woe 1: cast for two its mana value is eight
+players 2
+bf 0 Swamp*2
+bf 1 Island*2; Memnite
+hand 0 Avatar of Woe
+gy 0 Memnite*5
+gy 1 Memnite*5
+do
+cast Avatar of Woe
+taps 0 2
+mv stack:Avatar of Woe 8
+=== Traveling Chocobo 12: from the top of the library it is not cycled
+players 2
+bf 0 Traveling Chocobo; Mountain*3; Forest*3
+lib 0 Forgotten Cave; Forest*5
+do
+refuse act lib:Forgotten Cave
+land lib:Forgotten Cave
+settle
+count 0 Forgotten Cave 1
+=== Staff of the Death Magus 1, 2: a land with the type gains, one that only makes black does not
+players 2
+bf 0 Staff of the Death Magus
+hand 0 Watery Grave
+do
+land Watery Grave
+n
+settle
+life 0 21
+=== Staff of the Death Magus 2: a land that only makes black does not
+players 2
+bf 0 Staff of the Death Magus
+hand 0 Caves of Koilos
+do
+land Caves of Koilos
+settle
+life 0 20
+=== Staff of the Death Magus 3: a copy that is not cast gains nothing
+players 2
+bf 0 Staff of the Death Magus; Swamp*4; Mountain*2
+bf 1 Hill Giant
+hand 0 Doom Blade; Reverberate
+do
+cast Doom Blade > Hill Giant
+cast Reverberate > stack:Doom Blade
+resolve
+settle
+life 0 21
+=== Fieldmist Borderpost 1: with its other cost it comes no sooner, and its mana value stays
+players 2
+bf 0 Forest*2
+hand 0 Fieldmist Borderpost
+do
+until Upkeep
+cannot Fieldmist Borderpost
+=== Fieldmist Borderpost 1, 3, 4: a land tapped for the mana goes back to the hand
+players 2
+bf 0 Forest
+hand 0 Fieldmist Borderpost
+do
+cast Fieldmist Borderpost
+mv stack:Fieldmist Borderpost 3
+zone hand 0 Forest
+settle
+tapped Fieldmist Borderpost
+=== Fieldmist Borderpost 2: dearer, two are paid beside the land
+players 2
+bf 0 Forest*2; Thalia, Guardian of Thraben
+hand 0 Fieldmist Borderpost
+do
+cast Fieldmist Borderpost
+cards Forest
+size hand 0 1
+settle
+tapped Forest
+=== Cool but Rude 5: two Classes have a level each
+players 2
+bf 0 Cool but Rude; Cool but Rude; Mountain*8; Memnite
+hand 0 Forest
+do
+act Cool but Rude#1
+settle
+until Att
+attack Memnite>1
+order 0,1
+settle
+y
+settle
+life 1 18

@@ -7,7 +7,17 @@
       "name": "Archive Trap",
       "oracle_fingerprint": "a9c22ab8729692e86254596c8fd1420c",
       "abilities": [
-        { "FreeCast": { "condition": { "Searched": { "who": "Opponents", "zone": "Library" } } } },
+        {
+          "FreeCast": {
+            "condition": {
+              "Compare": {
+                "left": { "Tallied": { "who": "Opponents", "what": "OwnLibrarySearched" } },
+                "op": "Ge",
+                "right": 1
+              }
+            }
+          }
+        },
         {
           "Spell": {
             "targets": [{ "what": "Opponent" }],
