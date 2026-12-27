@@ -9,7 +9,7 @@ use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::BlockOptions;
 use mtg_engine::forecast::CombatForecast;
 
-use super::clash::{Fight, Fighter, fight};
+use super::clash::{Fight, Fighter, HUGE, fight};
 use super::combat::Blocks;
 use super::eval::life_value;
 use super::seen::{Body, Seen};
@@ -392,10 +392,13 @@ impl<'a> Reckoning<'a> {
                 .attackers
                 .iter()
                 .find(|told| told.attacker == sent.fighter.id);
-            let dealt = told.map(|told| told.deals.iter().map(|dealt| dealt.amount).sum::<u32>());
+            let dealt = told.map(|told| {
+                let deals = told.deals.iter().map(|dealt| dealt.amount);
+                deals.fold(0, u32::saturating_add)
+            });
             // A death to the first strikes ends the forecast before the others have dealt theirs.
             if let Some(dealt) = dealt.filter(|dealt| *dealt > 0) {
-                sent.alone = i32::try_from(dealt).unwrap_or(i32::MAX / 4);
+                sent.alone = i32::try_from(dealt).unwrap_or(HUGE).min(HUGE);
             }
         }
     }
