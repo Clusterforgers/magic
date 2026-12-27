@@ -41,7 +41,7 @@ pub(super) fn worth(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f
         if follows(Rule::OnTop) && searches_to_top(rule.effects()) {
             worth += CHOSEN;
         } else if follows(Rule::Peeks) && only_looks(rule)
-            || follows(Rule::Recalls) && matches!(rule, Ability::Spell { .. }) && recalls(rule)
+            || follows(Rule::Recalls) && recalls(rule)
         {
             worth += LOOK;
         }

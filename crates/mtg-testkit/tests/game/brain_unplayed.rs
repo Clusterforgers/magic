@@ -301,6 +301,16 @@ fn a_card_for_a_card_uses_the_mana_left_over(#[case] name: &str) {
     assert_eq!(uses(name, || table(name, Place::Hand, 2), 7, 108.0), (1, 0));
 }
 
+/// An ability that brings a card back from the graveyard is used at the end of a turn that left the mana for it.
+#[test]
+fn a_card_comes_back_for_the_mana_left_over() {
+    let name = "Skeleton Shard";
+    let buried =
+        || table(name, Place::Field, 2).graveyard(0, [card("Darksteel Juggernaut").unwrap()]);
+    let (with, without) = uses(name, buried, 5, 108.0);
+    assert!(with > 0 && without == 0, "{with} and {without}");
+}
+
 /// The opponent destroys the seat's largest creature: it is away while that happens and back at the end of the turn.
 #[rstest]
 #[case::one_of_it("Teferi's Time Twist")]

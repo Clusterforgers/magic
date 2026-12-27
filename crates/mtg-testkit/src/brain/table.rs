@@ -10,6 +10,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameState};
 
+use super::knobs::{Rule, follows};
 use super::later;
 use super::seen::Seen;
 
@@ -62,8 +63,10 @@ pub fn same_table(idle: &Engine, done: &Engine, seat: PlayerId) -> bool {
     }
     let (old, new) = (Seen::new(a, seat), Seen::new(b, seat));
     let kept: BTreeSet<ObjectId> = new.own_hand().iter().copied().collect();
-    if new.own_hand().len() == old.own_hand().len()
-        && !old.own_hand().iter().all(|id| kept.contains(id))
+    let more = follows(Rule::Recalls) && new.own_hand().len() > old.own_hand().len();
+    if more
+        || new.own_hand().len() == old.own_hand().len()
+            && !old.own_hand().iter().all(|id| kept.contains(id))
     {
         return false;
     }
