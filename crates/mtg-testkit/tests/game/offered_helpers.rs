@@ -253,7 +253,7 @@ fn a_pick_for_the_cost_leaves_the_other_helper_and_the_taken_one_when_it_is_tapp
                 .state()
                 .object(id)
                 .and_then(|o| o.permanent())
-                .map(|p| p.tapped())
+                .map(mtg_engine::object::PermanentState::tapped)
         };
         assert_eq!(tapped(left_id), Some(false), "the other one is spared");
         assert_eq!(tapped(taken_id), None, "the cost took it");
