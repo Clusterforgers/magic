@@ -511,12 +511,14 @@ fn rule_mana(
             && cost.symbols().is_empty()
             && shape.condition.is_none()
             && shape.times.is_one();
-        let options = additions
-            .into_iter()
-            .take(VARIANTS)
-            .enumerate()
-            .filter_map(|(variant, addition)| {
-                let made: Vec<ManaType> = (0..times).flat_map(|_| addition.clone()).collect();
+        let mut options = Vec::with_capacity(additions.len().min(VARIANTS));
+        options.extend(additions.into_iter().take(VARIANTS).enumerate().filter_map(
+            |(variant, addition)| {
+                let made: Vec<ManaType> = if times == 1 {
+                    addition
+                } else {
+                    (0..times).flat_map(|_| addition.clone()).collect()
+                };
                 let (produces, count, also) = split(&made)?;
                 Some(ManaOption {
                     source: ManaSource {
@@ -550,8 +552,8 @@ fn rule_mana(
                     nonland: false,
                     other_use: false,
                 })
-            })
-            .collect();
+            },
+        ));
         found.push(RuleMana {
             body: rules,
             tap,

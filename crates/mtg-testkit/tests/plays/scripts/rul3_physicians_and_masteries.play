@@ -238,7 +238,7 @@ order 0, 1, 2
 settle
 opt 0
 settle
-opt 0
+divide p1=2
 settle
 count 0 Hero of Bladehold 2
 count 0 Soldier 2

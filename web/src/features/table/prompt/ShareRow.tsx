@@ -17,6 +17,8 @@ export interface ShareRowProps {
   active?: boolean
   /** What the share comes to ("dies"), beside the name. */
   note?: string | undefined
+  /** Gives this row everything; left out where a row may not take it all. */
+  onAll?: (() => void) | undefined
   inputRef?(element: HTMLInputElement | null): void
   onEnter?(): void
   onLeave?(): void
@@ -32,6 +34,7 @@ export function ShareRow({
   max,
   active = false,
   note,
+  onAll,
   inputRef,
   onEnter,
   onLeave,
@@ -96,6 +99,18 @@ export function ShareRow({
         >
           <span aria-hidden="true">+</span>
         </Button>
+        {onAll === undefined ? null : (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10 px-2.5 aria-disabled:opacity-50"
+            aria-label={`All at ${label}`}
+            aria-disabled={share >= max}
+            onClick={onAll}
+          >
+            All
+          </Button>
+        )}
       </div>
     </li>
   )

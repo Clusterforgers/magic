@@ -140,11 +140,12 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
             Left::LayersAndLists,
             Reads::COMBAT.or(Reads::TAPPED).or(Reads::PAST),
         ),
+        // No list holds an ability on the stack: it is no card and has no abilities.
         Event::AbilityActivated { .. } | Event::AbilityPutOnStack(_) => {
-            (Left::Layers, Reads::STACK.or(Reads::PAST))
+            (Left::LayersAndLists, Reads::STACK.or(Reads::PAST))
         }
         Event::ResolutionEnded { object, .. } if is_ability(state, *object) => {
-            (Left::Layers, Reads::STACK.or(Reads::PAST))
+            (Left::LayersAndLists, Reads::STACK.or(Reads::PAST))
         }
         Event::CardDrawn { .. } => (Left::Layers, Reads::CARDS.or(Reads::PAST)),
         Event::SpellCast { .. } | Event::ResolutionEnded { .. } => {
@@ -223,6 +224,13 @@ fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)
         _ => return None,
     };
     let alone = |id: &ObjectId| {
+        // The cards of a merged permanent part as it leaves, each an object of its own.
+        if state
+            .object(*id)
+            .is_some_and(|object| object.merged().is_some())
+        {
+            return false;
+        }
         // An effect may end with its source, and an Equipment's hone counters are its host's.
         !state.effects.iter().any(|effect| {
             effect.source.is_some_and(|source| source.id == *id)
@@ -451,6 +459,12 @@ fn of_condition(condition: &Condition) -> Reads {
         Condition::All(inner) | Condition::Any(inner) => all(inner.iter().map(of_condition)),
         Condition::Compare { left, right, .. } => of_amount(left).or(of_amount(right)),
         Condition::Matches { subject, selector } => of_subject(subject).or(of_selector(selector)),
+        // A designation of a player or a level of the source comes by an event of its own, which drops everything.
+        Condition::CitysBlessing(who)
+        | Condition::EnduringStory(who)
+        | Condition::MaxSpeed(who) => of_ref(who),
+        Condition::Level { of, .. } => of_subject(of),
+        Condition::IsDay | Condition::IsNight => Reads::NONE,
         _ => Reads::ALL,
     }
 }
@@ -459,17 +473,26 @@ fn of_amount(amount: &Amount) -> Reads {
     match amount {
         Amount::Fixed(_) => Reads::NONE,
         Amount::Devotion(_) => Reads::BOARD,
-        Amount::Count(counted) => {
-            let here = super::ep22_zones_named(counted).contains(&ZoneKind::Battlefield);
-            of_selector(counted).or(if here { Reads::BOARD } else { Reads::NONE })
-        }
+        Amount::Count(counted)
+        | Amount::CardTypes(counted)
+        | Amount::Distinct { of: counted, .. }
+        | Amount::Greatest { of: counted, .. } => of_counted(counted),
+        Amount::Largest { who, of } => of_ref(who).or(of_counted(of)),
+        // Who is in the game changes by an event that drops everything.
+        Amount::Players(who) | Amount::StartingLife(who) => of_ref(who),
         Amount::Stat { of, .. } => of_subject(of),
         Amount::Life(who) => Reads::LIFE.or(of_ref(who)),
-        Amount::Counters { on, .. } => of_subject(on),
+        Amount::Counters { on, .. } | Amount::AnyCounters(on) => of_subject(on),
         Amount::Sum(parts) => all(parts.iter().map(of_amount)),
         Amount::Times { of, .. } => of_amount(of),
         _ => Reads::ALL,
     }
+}
+
+/// What an amount reads that looks at every object `counted` names.
+fn of_counted(counted: &Wanted) -> Reads {
+    let here = super::ep22_zones_named(counted).contains(&ZoneKind::Battlefield);
+    of_selector(counted).or(if here { Reads::BOARD } else { Reads::NONE })
 }
 
 /// What an amount or a condition about `subject` reads.
@@ -500,6 +523,10 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::Supertype(_)
         | Pred::Subtype(_)
         | Pred::ChosenSubtype
+        | Pred::ChosenColor
+        | Pred::HasKeywordNamed(_)
+        | Pred::Monstrous
+        | Pred::Renowned
         | Pred::Color(_)
         | Pred::Colorless
         | Pred::Token
@@ -510,7 +537,9 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::CounterCount { .. }
         | Pred::Named(_)
         | Pred::In(ZoneKind::Battlefield) => Reads::NONE,
-        Pred::ControlledBy(who) | Pred::OwnedBy(who) => of_ref(who),
+        Pred::ControlledBy(who) | Pred::OwnedBy(who) | Pred::Is(who) => of_ref(who),
+        Pred::AttachedTo(host) => of_ref(host).or(Reads::BOARD),
+        Pred::WasCast { by, .. } => by.as_ref().map_or(Reads::NONE, of_ref).or(Reads::ELSEWHERE),
         Pred::HasAttached(attached) => of_selector(attached).or(Reads::BOARD),
         Pred::AnyOf(any) => all(any.iter().map(of_pred)),
         Pred::Tapped | Pred::Untapped => Reads::TAPPED,
@@ -559,8 +588,16 @@ fn of_mod(change: &Mod) -> Reads {
         | Mod::CantBeBlocked
         | Mod::DoesntUntap
         | Mod::MinBlockers(_)
-        | Mod::MaxBlockers(_) => Reads::NONE,
-        Mod::CantBeBlockedBy(blockers) => of_selector(blockers),
+        | Mod::MaxBlockers(_)
+        | Mod::BlocksAdditional(_)
+        | Mod::CantAttackYou(_)
+        | Mod::Goaded
+        | Mod::LockKeyword(_)
+        | Mod::AddChosenSubtype
+        | Mod::AddChosenColor
+        | Mod::SetChosenColor => Reads::NONE,
+        Mod::CantBeBlockedBy(named) | Mod::CanBlockOnly(named) => of_selector(named),
+        Mod::SetController(who) => of_ref(who),
         Mod::AddKeyword(keyword) => of_given_keyword(keyword),
         Mod::GrantAbility(rules) => of_given(rules),
         _ => Reads::ALL,
@@ -612,7 +649,15 @@ fn of_change(change: &Modification) -> Reads {
         | Modification::CantAttack
         | Modification::CantBlock
         | Modification::CantBeBlocked
-        | Modification::DoesntUntap => Reads::NONE,
+        | Modification::DoesntUntap
+        | Modification::AddSupertype(_)
+        | Modification::RemoveSupertype(_)
+        | Modification::AddAllCreatureTypes
+        | Modification::SwitchPowerToughness
+        | Modification::MinBlockers(_)
+        | Modification::MaxBlockers(_)
+        | Modification::BlocksAdditional(_)
+        | Modification::Goaded { .. } => Reads::NONE,
         Modification::AddKeyword(keyword) => of_given_keyword(keyword),
         Modification::AddKeywords(keywords) => all(keywords.iter().map(of_given_keyword)),
         Modification::GrantAbility(rules) => of_given(rules),
@@ -729,6 +774,12 @@ mod tests {
     #[case::an_ability_that_is_still(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"GrantAbility":{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":0,"toughness":2}}]}}}]}}"#)]
     #[case::a_count_of_permanents(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]},"toughness":0}}]}}"#)]
     #[case::a_condition_of_permanents(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"}]},"op":"Ge","right":2}}}}"#)]
+    #[case::blocks_only_some(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"CanBlockOnly":[{"HasKeywordNamed":"Flying"}]}]}}"#)]
+    #[case::blocks_one_more_and_is_goaded(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"BlocksAdditional":1},"Goaded"]}}"#)]
+    #[case::a_designation_of_a_player(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"CitysBlessing":"You"}}}"#)]
+    #[case::a_number_of_players(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Players":"Opponents"},"toughness":0}}]}}"#)]
+    #[case::the_most_of_a_player(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Largest":{"who":"Opponents","of":[{"Type":"Creature"}]}},"op":"Ge","right":1}}}}"#)]
+    #[case::the_greatest_power(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Greatest":{"of":[{"Type":"Creature"},"Token"],"stat":"Power"}},"op":"Ge","right":4}}}}"#)]
     #[case::no_static(r#"{"Keyword":"Vigilance"}"#)]
     fn effects_that_read_the_permanents_alone_are_worked_out_once(#[case] ability: &str) {
         assert_eq!(passes(table(ability)), 0);

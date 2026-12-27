@@ -39,7 +39,7 @@ pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
 pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
 pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, OptionalCost};
-pub use divide::{DivideChoice, DivideOptions};
+pub use divide::{AimedTokens, DivideChoice, DivideOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
 pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
@@ -538,6 +538,8 @@ pub enum Choice {
     Replacement(usize),
     /// The targets chosen for a copy of a spell or ability (`ChooseTargets`); targets are public.
     Targets(Vec<Target>),
+    /// How many of the tokens that enter attacking attack each player or planeswalker (`DivideAmount`).
+    Division(Vec<(Target, u32)>),
 }
 
 impl Choice {
@@ -553,7 +555,8 @@ impl Choice {
             | Choice::Vote(_)
             | Choice::SecretNumber(_)
             | Choice::Replacement(_)
-            | Choice::Targets(_) => Vec::new(),
+            | Choice::Targets(_)
+            | Choice::Division(_) => Vec::new(),
         }
     }
 }

@@ -19,6 +19,7 @@ export type { AdminGameSeat } from "./AdminGameSeat";
 export type { AdminPlan } from "./AdminPlan";
 export type { AdminPlanList } from "./AdminPlanList";
 export type { AimWhy } from "./AimWhy";
+export type { AimedTokens } from "./AimedTokens";
 export type { AnnouncedStep } from "./AnnouncedStep";
 export type { Answer } from "./Answer";
 export type { AsOne } from "./AsOne";

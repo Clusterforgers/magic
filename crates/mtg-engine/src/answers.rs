@@ -288,7 +288,7 @@ pub(crate) fn handle(
         }
         (DecisionKind::ChooseName(_), Answer::ChooseName(it)) => choose::name_answer(player, &it),
         (DecisionKind::DivideAmount(options), Answer::DivideAmount(choice)) => {
-            choose::divide_answer(player, options, choice)
+            choose::divide_answer(player, options, choice, pending.is_some())
         }
         // In the opening the question is the scry of a seat that kept a hand after a mulligan.
         (DecisionKind::ChooseCards(options), Answer::ChooseCards(choice))

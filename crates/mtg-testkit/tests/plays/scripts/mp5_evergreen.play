@@ -90,7 +90,7 @@ until Att
 attack Hero of Bladehold>1
 order 1,0
 settle
-opt 0
+divide p1=2
 settle
 count 0 Soldier 2
 pt Soldier 1/1
@@ -102,7 +102,7 @@ until Att
 attack Hero of Bladehold>1
 order 0,1
 settle
-opt 0
+divide p1=2
 settle
 count 0 Soldier 2
 pt Soldier 2/1

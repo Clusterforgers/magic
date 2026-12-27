@@ -87,6 +87,18 @@ pub(crate) fn settled() -> bool {
         && NEEDED.with(|open| open.borrow().is_empty())
 }
 
+/// Whether a pass is under way on this thread, which sees every permanent as printed.
+pub(crate) fn computing() -> bool {
+    COMPUTING.with(Cell::get)
+}
+
+/// Runs `read` as a pass would.
+#[cfg(test)]
+pub(crate) fn within_a_pass(read: impl FnOnce()) {
+    let _computing = Computing::enter();
+    read();
+}
+
 #[cfg(test)]
 thread_local! {
     /// How many times the pass has been worked out on this thread, for the tests that guard the cost of a crowded table.
@@ -729,6 +741,11 @@ struct Kept {
     /// The permanents whose rules add sacrifices to costs (`r110_sacrifice_tax`), listed from this state's layers.
     levies: OnceLock<Box<[ObjectId]>>,
     lists: Arc<Lists>,
+    /// Whether `derived` was made from `before`, so nothing changed but what the events since listed.
+    patched: OnceLock<bool>,
+    /// The lists as they were before some events, with the objects those events changed; good while each reading of the
+    /// layers since was made from the one before it.
+    lists_before: Option<(Arc<Lists>, Vec<ObjectId>)>,
 }
 
 /// What the pass over the layers reads besides the permanents.
@@ -754,6 +771,33 @@ struct Lists {
     replacing: [OnceLock<Box<[crate::replace::Source]>>; 2],
 }
 
+impl Lists {
+    /// Whether every list `older` holds was made here too.
+    fn cover(&self, older: &Lists) -> bool {
+        let made = |here: bool, there: bool| here || !there;
+        made(self.working.get().is_some(), older.working.get().is_some())
+            && made(
+                self.watching.get().is_some(),
+                older.watching.get().is_some(),
+            )
+            && self
+                .replacing
+                .iter()
+                .zip(&older.replacing)
+                .all(|(here, there)| made(here.get().is_some(), there.get().is_some()))
+    }
+}
+
+/// `stale` with `changed`, each once.
+fn with_changed(mut stale: Vec<ObjectId>, changed: &[ObjectId]) -> Vec<ObjectId> {
+    for id in changed {
+        if !stale.contains(id) {
+            stale.push(*id);
+        }
+    }
+    stale
+}
+
 /// The layers of one state, filled when first read.
 type Slot = Arc<OnceLock<Layers>>;
 
@@ -764,6 +808,8 @@ impl Kept {
             && self.before.is_none()
             && self.reads.get().is_none()
             && self.read_before.is_none()
+            && self.lists_before.is_none()
+            && self.patched.get().is_none()
             && self.bare.get().is_none()
             && self.levies.get().is_none()
             && Arc::get_mut(&mut self.lists).is_some_and(|lists| {
@@ -777,16 +823,24 @@ impl Kept {
 
     /// What is known of what the permanents read once `changed`, which read nothing for others, have changed.
     fn read_but_for(&self, changed: &[ObjectId]) -> Option<(Arc<still::Standing>, Vec<ObjectId>)> {
-        let (read, mut stale) = match self.reads.get() {
+        let (read, stale) = match self.reads.get() {
             Some(reads) => (Arc::clone(&reads.permanents), Vec::new()),
             None => self.read_before.clone()?,
         };
-        for id in changed {
-            if !stale.contains(id) {
-                stale.push(*id);
-            }
+        Some((read, with_changed(stale, changed)))
+    }
+
+    /// The lists that are good for all objects but those named once `changed` have changed.
+    fn lists_but_for(&self, changed: &[ObjectId]) -> (Arc<Lists>, Vec<ObjectId>) {
+        let older = self
+            .lists_before
+            .as_ref()
+            .filter(|_| self.derived.get().is_none() || self.patched.get() == Some(&true))
+            .filter(|(older, _)| !self.lists.cover(older));
+        match older {
+            Some((older, stale)) => (Arc::clone(older), with_changed(stale.clone(), changed)),
+            None => (Arc::clone(&self.lists), with_changed(Vec::new(), changed)),
         }
-        Some((read, stale))
     }
 }
 
@@ -820,26 +874,35 @@ impl LayersCache {
             }
             if *left != Left::LayersAndLists {
                 kept.lists = Arc::default();
+                kept.lists_before = None;
                 kept.read_before = kept.read_but_for(&[]);
                 kept.reads.take();
             }
             return;
         }
         // What makes the lists (the permanents, the effects, the cards elsewhere) is what the reads hang on.
-        let (lists, reads, read_before) = if *left == Left::LayersAndLists {
+        let (lists, lists_before, reads, read_before) = if *left == Left::LayersAndLists {
             let kept = &self.0;
             (
                 Arc::clone(&kept.lists),
+                kept.lists_before.clone(),
                 kept.reads.clone(),
                 kept.read_before.clone(),
             )
         } else {
-            (Arc::default(), OnceLock::new(), self.0.read_but_for(&[]))
+            (
+                Arc::default(),
+                None,
+                OnceLock::new(),
+                self.0.read_but_for(&[]),
+            )
         };
         self.0 = Arc::new(Kept {
             derived: Arc::clone(&self.0.derived),
             before: self.0.before.clone(),
             lists,
+            lists_before,
+            patched: self.0.patched.clone(),
             reads,
             read_before,
             ..Kept::default()
@@ -871,7 +934,8 @@ impl LayersCache {
         changed: &[ObjectId],
         read_before: Option<(Arc<still::Standing>, Vec<ObjectId>)>,
     ) {
-        let (slot, mut stale) = match Arc::get_mut(&mut self.0) {
+        let lists_before = Some(self.0.lists_but_for(changed));
+        let (slot, stale) = match Arc::get_mut(&mut self.0) {
             Some(kept) if kept.derived.get().is_none() => kept.before.take(),
             Some(_) => None,
             None => self
@@ -881,14 +945,10 @@ impl LayersCache {
                 .filter(|_| self.0.derived.get().is_none()),
         }
         .unwrap_or_else(|| (Arc::clone(&self.0.derived), Vec::new()));
-        for id in changed {
-            if !stale.contains(id) {
-                stale.push(*id);
-            }
-        }
         let next = Kept {
-            before: Some((slot, stale)),
+            before: Some((slot, with_changed(stale, changed))),
             read_before,
+            lists_before,
             ..Kept::default()
         };
         // A run of events with nothing read between them keeps its place.
@@ -953,16 +1013,10 @@ impl GameState {
     /// can be in play (a game of cards with none costs nothing) and while the pass itself is under way, which reads its own
     /// objects.
     pub(crate) fn layers(&self) -> &Layers {
-        let nothing_to_derive = self.effects.is_empty()
-            && self.ring.is_empty()
-            && self.un34.on.is_empty()
-            && !self.statics_possible
-            && !self.possible.counters
-            && !self.possible.suspected;
         if COMPUTING.with(Cell::get) {
             return &EMPTY;
         }
-        if nothing_to_derive {
+        if self.derives_nothing() {
             return self.layers.0.bare.get_or_init(Layers::bare);
         }
         self.layers.0.derived.get_or_init(|| {
@@ -977,12 +1031,24 @@ impl GameState {
                     "{changed:?} changed more than itself: {}",
                     difference(self, &patched, &compute(self)).unwrap_or_default()
                 );
+                let _ = self.layers.0.patched.set(true);
                 return patched;
             }
+            let _ = self.layers.0.patched.set(false);
             #[cfg(test)]
             COMPUTED.with(|count| count.set(count.get() + 1));
             compute(self)
         })
+    }
+
+    /// Whether no effect, no static ability and no counter can be in play for the layers to apply.
+    pub(crate) fn derives_nothing(&self) -> bool {
+        self.effects.is_empty()
+            && self.ring.is_empty()
+            && self.un34.on.is_empty()
+            && !self.statics_possible
+            && !self.possible.counters
+            && !self.possible.suspected
     }
 
     /// What the pass over the layers reads besides the permanents (`still::reads_of`).
@@ -1017,29 +1083,56 @@ impl GameState {
         self.layers.is_kept()
     }
 
+    /// The lists from before some events, with the objects those changed in id order, while they are good for the others.
+    fn lists_before(&self) -> Option<(&Lists, Vec<ObjectId>)> {
+        if COMPUTING.with(Cell::get) || self.derives_nothing() {
+            return None;
+        }
+        self.layers();
+        let kept = &self.layers.0;
+        let (lists, changed) = kept.lists_before.as_ref()?;
+        (kept.patched.get() == Some(&true)).then(|| {
+            let mut changed = changed.clone();
+            changed.sort_unstable();
+            (&**lists, changed)
+        })
+    }
+
     /// The objects whose abilities may work where they are, in id order (`card_facts::working`): listed once for as
     /// long as the layers are kept, and listed afresh while a pass is under way, whose reading of the objects is its own.
     pub(crate) fn working_objects(&self) -> std::borrow::Cow<'_, [ObjectId]> {
         if COMPUTING.with(Cell::get) {
             return crate::card_facts::working(self).into();
         }
-        self.layers
-            .0
-            .lists
-            .working
-            .get_or_init(|| crate::card_facts::working(self).into_boxed_slice())
-            .as_ref()
-            .into()
+        let kept = self.layers.0.lists.working.get_or_init(|| {
+            let before = self
+                .lists_before()
+                .and_then(|(lists, changed)| Some((lists.working.get()?, changed)));
+            match before {
+                Some((kept, changed)) => {
+                    crate::card_facts::working_but_for(self, kept, &changed).into_boxed_slice()
+                }
+                None => crate::card_facts::working(self).into_boxed_slice(),
+            }
+        });
+        debug_assert!(
+            **kept == *crate::card_facts::working(self),
+            "an object works or works no more"
+        );
+        kept.as_ref().into()
     }
 
     /// The permanents with a triggered ability, listed once for as long as the layers are kept.
     pub(crate) fn watching_permanents(&self) -> &Watchers {
-        let kept = self
-            .layers
-            .0
-            .lists
-            .watching
-            .get_or_init(|| Watchers::permanents(self));
+        let kept = self.layers.0.lists.watching.get_or_init(|| {
+            let before = self
+                .lists_before()
+                .and_then(|(lists, changed)| Some((lists.watching.get()?, changed)));
+            match before {
+                Some((kept, changed)) => kept.permanents_but_for(self, &changed),
+                None => Watchers::permanents(self),
+            }
+        });
         debug_assert!(*kept == Watchers::permanents(self), "a watcher changed");
         kept
     }
@@ -1058,13 +1151,23 @@ impl GameState {
     }
 
     /// The replacement effects `find` lists of this state, kept for as long as the layers are, apart for a state whose
-    /// cards outside the battlefield are left out.
+    /// cards outside the battlefield are left out. `mend` makes them from those before some events and the objects these
+    /// changed.
     pub(crate) fn replacing(
         &self,
         find: impl FnOnce() -> Vec<crate::replace::Source>,
+        mend: impl FnOnce(&[crate::replace::Source], &[ObjectId]) -> Vec<crate::replace::Source>,
     ) -> &[crate::replace::Source] {
-        self.layers.0.lists.replacing[usize::from(self.possible.elsewhere)]
-            .get_or_init(|| find().into_boxed_slice())
+        let which = usize::from(self.possible.elsewhere);
+        self.layers.0.lists.replacing[which].get_or_init(|| {
+            let before = self
+                .lists_before()
+                .and_then(|(lists, changed)| Some((lists.replacing[which].get()?, changed)));
+            match before {
+                Some((kept, changed)) => mend(kept, &changed).into_boxed_slice(),
+                None => find().into_boxed_slice(),
+            }
+        })
     }
 
     /// The permanents `find` lists of this state, kept for as long as the layers are: the sources of a rule that every
@@ -1579,39 +1682,30 @@ fn nothing_applies(
     elsewhere: &[StaticElsewhere],
 ) -> bool {
     // With no effect and no static ability that works where its card is, every permanent is as its card prints it.
-    let statics_in_play = state
+    if !registered.is_empty() || !elsewhere.is_empty() {
+        return false;
+    }
+    let mut here = state
         .zone(Zone::Battlefield)
         .iter()
-        .filter_map(|id| state.object(*id))
-        .any(|object| definition_has_static(object.card()))
-        || !elsewhere.is_empty();
-    let counters_in_play = state.possible.counters
-        && state
-            .zone(Zone::Battlefield)
-            .iter()
-            .filter_map(|id| state.object(*id)?.permanent())
-            .any(|permanent| {
-                power_toughness_from_counters(permanent) != (0, 0)
+        .filter_map(|id| state.object(*id));
+    here.all(|object| {
+        let counted = |permanent: &crate::object::PermanentState| {
+            state.possible.counters
+                && (power_toughness_from_counters(permanent) != (0, 0)
                     || has_keyword_counter(permanent)
-                    || hone_counters(permanent) > 0
-            });
-    let suspected_in_play = state.possible.suspected
-        && state
-            .zone(Zone::Battlefield)
-            .iter()
-            .filter_map(|id| state.object(*id)?.permanent())
-            .any(crate::object::PermanentState::suspected);
-    // A permanent cast for a way its card does not print has the keywords of the way's riders (`r111_way_riders`).
-    let riders_in_play = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .any(|object| !crate::r111_way_riders::r111_rider_keywords(object).is_empty());
-    registered.is_empty()
-        && !statics_in_play
-        && !counters_in_play
-        && !suspected_in_play
-        && !riders_in_play
+                    || hone_counters(permanent) > 0)
+        };
+        let suspected = |permanent: &crate::object::PermanentState| {
+            state.possible.suspected && permanent.suspected()
+        };
+        !definition_has_static(object.card())
+            && !object
+                .permanent()
+                .is_some_and(|permanent| counted(permanent) || suspected(permanent))
+            // A permanent cast for a way its card does not print has the keywords of the way's riders (`r111_way_riders`).
+            && crate::r111_way_riders::r111_rider_keywords(object).is_empty()
+    })
 }
 
 /// The pass over these effects (and the static abilities of the permanents).

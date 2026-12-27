@@ -1031,7 +1031,7 @@ fn nth_cast_of(
     let mut judge = scope.clone();
     judge
         .snapshots
-        .extend(logged.iter().map(|(_, _, shot)| shot));
+        .extend(logged.iter().map(|(_, _, shot)| &**shot));
     let mut count = 0u32;
     for (kind, who, shot) in logged {
         if *kind != TallyEvent::SpellCast || *who != player {
@@ -3836,21 +3836,54 @@ fn object_triggers(
 pub(crate) struct Watchers(Box<[(ObjectId, Watched)]>);
 
 /// The triggered abilities of an object with their addresses.
-type Watched = Box<[(AbilityRef, Arc<Ability>)]>;
+type Watched = Arc<[(AbilityRef, Arc<Ability>)]>;
 
 impl Watchers {
     /// The permanents, in battlefield order.
     pub(crate) fn permanents(state: &GameState) -> Watchers {
         let here = state.zone(Zone::Battlefield).iter();
-        Self::among(here.filter_map(|id| state.object(*id)).map(|object| {
-            let mut found = Vec::new();
-            crate::ability_reader::each_ability_of(state, object, |address, rules| {
-                if matches!(**rules, Ability::Triggered { .. }) {
-                    found.push((address, Arc::clone(rules)));
-                }
-            });
-            (object.id(), found)
-        }))
+        Watchers(here.filter_map(|id| Self::permanent(state, *id)).collect())
+    }
+
+    /// The permanent `id` with its triggered abilities, if it has one.
+    fn permanent(state: &GameState, id: ObjectId) -> Option<(ObjectId, Watched)> {
+        let mut found = Vec::new();
+        crate::ability_reader::each_ability_of(state, state.object(id)?, |address, rules| {
+            if matches!(**rules, Ability::Triggered { .. }) {
+                found.push((address, Arc::clone(rules)));
+            }
+        });
+        (!found.is_empty()).then(|| (id, found.into()))
+    }
+
+    /// [`Watchers::permanents`], made from these, listed before some events that changed the objects `changed` alone (in
+    /// id order).
+    pub(crate) fn permanents_but_for(&self, state: &GameState, changed: &[ObjectId]) -> Watchers {
+        let here = state.zone(Zone::Battlefield);
+        let mut fresh: Vec<(ObjectId, Watched)> = changed
+            .iter()
+            .filter(|id| here.contains(id))
+            .filter_map(|id| Self::permanent(state, *id))
+            .collect();
+        let mut kept = self
+            .0
+            .iter()
+            .filter(|(id, _)| changed.binary_search(id).is_err())
+            .cloned()
+            .peekable();
+        if fresh.is_empty() {
+            return Watchers(kept.collect());
+        }
+        // In battlefield order, as a new list is.
+        let mut all = Vec::with_capacity(self.0.len() + fresh.len());
+        for id in here {
+            if let Some(watcher) = kept.next_if(|(kept, _)| kept == id) {
+                all.push(watcher);
+            } else if let Ok(at) = fresh.binary_search_by_key(id, |(id, _)| *id) {
+                all.push(fresh.remove(at));
+            }
+        }
+        Watchers(all.into())
     }
 
     /// Each object with its triggered abilities.
@@ -3884,7 +3917,7 @@ impl Watchers {
             objects
                 .filter_map(|(id, mut abilities)| {
                     abilities.retain(|(_, rules)| matches!(**rules, Ability::Triggered { .. }));
-                    (!abilities.is_empty()).then(|| (id, abilities.into_boxed_slice()))
+                    (!abilities.is_empty()).then(|| (id, abilities.into()))
                 })
                 .collect(),
         )

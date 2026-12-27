@@ -93,15 +93,17 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     // The rules in force read the same things, so they go with the layers.
     let changes_layers = !crate::layers::leaves_alone(event)
         || (state.possible.pools && crate::layers::r5523_moves_mana(event));
-    if !crate::checked::keeps(event) {
-        state.checked.reset();
-    }
     state.offered.reset();
     let left = if changes_layers {
         crate::layers::left_by(state, event)
     } else {
         crate::layers::Left::LayersAndLists
     };
+    if crate::checked::puts(state, event, &left) {
+        state.checked.reset_queue();
+    } else if !crate::checked::keeps(event) {
+        state.checked.reset();
+    }
     if changes_layers {
         state.layers.keep(&left);
         state.rules_cache.reset();

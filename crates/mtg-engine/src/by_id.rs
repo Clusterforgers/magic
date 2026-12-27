@@ -11,9 +11,93 @@ pub(crate) struct ById<T> {
     ids: Vec<ObjectId>,
     /// The value of the object at the same place of `ids`.
     values: Vec<Arc<T>>,
-    /// For each id from the first on, its place, or [`NOWHERE`]: a list that has reached its last value is looked up through
-    /// it ([`ById::settled`]).
-    places: Option<Box<[u16]>>,
+    /// Where each value lies, for a list that was asked to know it ([`ById::settled`]); kept as values come and go.
+    places: Option<Places>,
+}
+
+/// The place of each id of a list, looked up in one step.
+#[derive(Debug, Clone)]
+struct Places {
+    /// The id the table begins with, none of the list before it.
+    base: u64,
+    /// For each id from there on its place, or [`NOWHERE`].
+    at: Vec<u16>,
+}
+
+impl Places {
+    /// The table of `ids`, or none when it would cost more than it saves.
+    fn of(ids: &[ObjectId]) -> Option<Places> {
+        let (first, last) = (ids.first()?, ids.last()?);
+        let mut places = Places {
+            base: first.0,
+            at: Vec::with_capacity(
+                usize::try_from(last.0 - first.0)
+                    .ok()?
+                    .min(ids.len() * SPAN),
+            ),
+        };
+        ids.iter()
+            .enumerate()
+            .all(|(at, id)| places.push(*id, at))
+            .then_some(places)
+    }
+
+    /// Notes that `id`, past every other, lies at `at`, the end of its list; `false` when the table would cost too much.
+    fn push(&mut self, id: ObjectId, at: usize) -> bool {
+        let straight = id.0.checked_sub(self.base).map(usize::try_from);
+        let (Some(Ok(straight)), Ok(place)) = (straight, u16::try_from(at)) else {
+            return false;
+        };
+        if place == NOWHERE || straight >= (at + 1).saturating_mul(SPAN).max(LEAST) {
+            return false;
+        }
+        self.at.resize(straight, NOWHERE);
+        self.at.push(place);
+        true
+    }
+
+    /// The place of `id`.
+    fn get(&self, id: ObjectId) -> Option<usize> {
+        let straight = usize::try_from(id.0.checked_sub(self.base)?).ok()?;
+        self.at
+            .get(straight)
+            .filter(|at| **at != NOWHERE)
+            .map(|at| usize::from(*at))
+    }
+
+    /// Notes that `id` lies at `at` now, in front of the values that lay there and after, which moved down; `false` when the
+    /// table does not reach it.
+    fn put_between(&mut self, id: ObjectId, at: usize) -> bool {
+        // The last place counts as none, so a list this long has no table.
+        let full = usize::from(NOWHERE) - 1;
+        let Some((place, later)) = self.since(id).filter(|(_, later)| later.len() < full) else {
+            return false;
+        };
+        let Ok(at) = u16::try_from(at) else {
+            return false;
+        };
+        *place = at;
+        for at in later {
+            *at += u16::from(*at != NOWHERE);
+        }
+        true
+    }
+
+    /// Notes that `id` has left its place, which the values after it moved up to.
+    fn remove(&mut self, id: ObjectId) {
+        if let Some((gone, later)) = self.since(id) {
+            *gone = NOWHERE;
+            for at in later {
+                *at -= u16::from(*at != NOWHERE);
+            }
+        }
+    }
+
+    /// What the table says of `id`, and of the ids after it.
+    fn since(&mut self, id: ObjectId) -> Option<(&mut u16, &mut [u16])> {
+        let straight = usize::try_from(id.0.checked_sub(self.base)?).ok()?;
+        self.at.get_mut(straight..)?.split_first_mut()
+    }
 }
 
 /// The place of an id without a value.
@@ -21,6 +105,9 @@ const NOWHERE: u16 = u16::MAX;
 
 /// How many ids a settled list may span for each value it holds: past it the table of places costs more than it saves.
 const SPAN: usize = 64;
+
+/// How many ids a table may span however few values its list holds.
+const LEAST: usize = 1024;
 
 impl<T: PartialEq> PartialEq for ById<T> {
     fn eq(&self, other: &Self) -> bool {
@@ -80,14 +167,11 @@ impl<T> ById<T> {
         let Some(first) = self.ids.first().filter(|first| **first <= id) else {
             return Err(0);
         };
+        if let Some(at) = self.places.as_ref().and_then(|places| places.get(id)) {
+            return Ok(at);
+        }
         // Without a gap in the ids before it, its place is its distance from the first; with gaps it comes before that.
         let straight = usize::try_from(id.0 - first.0).unwrap_or(usize::MAX);
-        if let Some(places) = &self.places {
-            return match places.get(straight) {
-                Some(&at) if at != NOWHERE => Ok(usize::from(at)),
-                _ => self.ids.binary_search(&id),
-            };
-        }
         match self.ids.get(straight) {
             Some(there) if *there == id => Ok(straight),
             Some(_) => self.ids[..straight].binary_search(&id),
@@ -95,37 +179,21 @@ impl<T> ById<T> {
         }
     }
 
-    /// The list with a table of its places, which the next value put in or taken out drops: for one that is only read from
-    /// now on.
+    /// The list with a table of its places, kept from now on: for one that is read far more often than it changes. A value
+    /// put in before all others drops it.
     pub(crate) fn settled(mut self) -> ById<T> {
-        let (None, Some(first), Some(last)) = (&self.places, self.ids.first(), self.ids.last())
-        else {
-            return self;
-        };
-        let span = usize::try_from(last.0 - first.0).unwrap_or(usize::MAX);
-        if span >= self.ids.len().saturating_mul(SPAN) || self.ids.len() >= usize::from(NOWHERE) {
-            return self;
+        if self.places.is_none() {
+            self.places = Places::of(&self.ids);
         }
-        let mut places = vec![NOWHERE; span + 1].into_boxed_slice();
-        for (at, id) in self.ids.iter().enumerate() {
-            let slot = usize::try_from(id.0 - first.0)
-                .ok()
-                .and_then(|straight| places.get_mut(straight));
-            if let (Some(slot), Ok(at)) = (slot, u16::try_from(at)) {
-                *slot = at;
-            }
-        }
-        self.places = Some(places);
         self
     }
 
     /// The value of `id`.
     pub(crate) fn get(&self, id: ObjectId) -> Option<&Arc<T>> {
-        if let (Some(places), Some(first)) = (&self.places, self.ids.first()) {
-            let straight = usize::try_from(id.0.checked_sub(first.0)?).ok()?;
-            return self.values.get(usize::from(*places.get(straight)?));
+        match &self.places {
+            Some(places) => self.values.get(places.get(id)?),
+            None => self.values.get(self.place(id).ok()?),
         }
-        self.values.get(self.place(id).ok()?)
     }
 
     /// The value of `id`, to change.
@@ -142,7 +210,17 @@ impl<T> ById<T> {
                 .get_mut(at)
                 .map(|kept| std::mem::replace(kept, value)),
             Err(at) => {
-                self.places = None;
+                let last = at == self.ids.len();
+                let kept = self.places.as_mut().is_some_and(|places| {
+                    if last {
+                        places.push(id, at)
+                    } else {
+                        places.put_between(id, at)
+                    }
+                });
+                if !kept {
+                    self.places = None;
+                }
                 self.ids.insert(at, id);
                 self.values.insert(at, value);
                 None
@@ -153,7 +231,9 @@ impl<T> ById<T> {
     /// Takes the value of `id` out.
     pub(crate) fn remove(&mut self, id: ObjectId) -> Option<Arc<T>> {
         let at = self.place(id).ok()?;
-        self.places = None;
+        if let Some(places) = &mut self.places {
+            places.remove(id);
+        }
         self.ids.remove(at);
         Some(self.values.remove(at))
     }

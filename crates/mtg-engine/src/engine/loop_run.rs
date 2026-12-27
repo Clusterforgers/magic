@@ -56,7 +56,7 @@ impl Engine {
             return Ok(());
         }
         let holder = decision.player;
-        let Some(found) = self.watch.mark(&self.state, holder, self.events.len()) else {
+        let Some(found) = self.watch.mark(&self.state, holder, &self.events) else {
             return Ok(());
         };
         let bounded = found.bounded();

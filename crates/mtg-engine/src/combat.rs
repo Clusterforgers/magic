@@ -576,7 +576,18 @@ pub(crate) fn rul5_note_attacked(state: &mut GameState) {
 /// control, while an effect sets a controller or a card of the game has a static ability that does.
 pub(crate) fn w7d_leave_on_control_change(state: &mut GameState) {
     if state.combat.attackers.is_empty() {
+        state.possible.controls_quiet = false;
         return;
+    }
+    if state.possible.controls {
+        let quiet = !crate::control_watch::may_change(state);
+        if std::mem::replace(&mut state.possible.controls_quiet, quiet) && quiet {
+            debug_assert!(
+                state.combat.w7d_changed_sides(state).is_empty(),
+                "a creature in combat changed sides with nothing in play to change it"
+            );
+            return;
+        }
     }
     let controls = state.possible.controls
         || state.effects.iter().any(|effect| {

@@ -3471,20 +3471,30 @@ static NONE: RulesInForce = RulesInForce {
 
 /// The rules of a state, built when first asked for and dropped when the state changes.
 #[derive(Default)]
-pub(crate) struct RulesCache(Arc<OnceLock<RulesInForce>>);
+pub(crate) struct RulesCache {
+    /// The rules in force.
+    settled: Arc<OnceLock<RulesInForce>>,
+    /// What a pass over the layers reads of them, which sees each permanent as printed: never the rules in force.
+    during_pass: Arc<OnceLock<RulesInForce>>,
+}
 
 impl RulesCache {
     /// Forgets the result: the state it was built for has changed. A twin of the state before the change keeps it.
     pub(crate) fn reset(&mut self) {
-        match Arc::get_mut(&mut self.0) {
-            Some(rules) => drop(rules.take()),
-            None => self.0 = Arc::default(),
+        for slot in [&mut self.settled, &mut self.during_pass] {
+            match Arc::get_mut(slot) {
+                Some(rules) => drop(rules.take()),
+                None => *slot = Arc::default(),
+            }
         }
     }
 
     /// The cache of a copy that is the same state until one of the two changes.
     pub(crate) fn twin(&self) -> RulesCache {
-        RulesCache(Arc::clone(&self.0))
+        RulesCache {
+            settled: Arc::clone(&self.settled),
+            during_pass: Arc::clone(&self.during_pass),
+        }
     }
 }
 
@@ -3507,7 +3517,12 @@ impl GameState {
         if (self.rule_effects.is_empty() && !self.rules_possible) || GATHERING.with(Cell::get) {
             return &NONE;
         }
-        self.rules_cache.0.get_or_init(|| {
+        let slot = if crate::layers::computing() {
+            &self.rules_cache.during_pass
+        } else {
+            &self.rules_cache.settled
+        };
+        slot.get_or_init(|| {
             let _gathering = Gathering::enter();
             gather(self)
         })
@@ -5340,6 +5355,23 @@ mod tests {
         leaves(&mut game, "Holder");
         assert_ne!(game.object(holder).unwrap().zone(), Zone::Battlefield);
         assert!(!holds(&game, probe));
+    }
+
+    #[rstest]
+    #[case::asked_first_by_a_pass(true)]
+    #[case::asked_first_afterwards(false)]
+    fn a_rule_names_what_the_layers_make_of_a_permanent_whoever_asks_first(#[case] pass: bool) {
+        let not_a_creature =
+            ability(r#"{"Static":{"affected":"This","mods":[{"RemoveType":"Creature"}]}}"#);
+        let rule = rule_ability(r#"{"MustAttack":{"Each":[{"Type":"Creature"}]}}"#);
+        let game = game(vec![rule, not_a_creature]);
+        if pass {
+            crate::layers::within_a_pass(|| {
+                let _ = game.rules();
+            });
+        }
+        assert!(!holds(&game, Attack("Holder")), "it is no creature");
+        assert!(holds(&game, Attack("Wolf")));
     }
 
     #[test]

@@ -450,7 +450,7 @@ fn even_division(options: &DivideOptions) -> Option<DivideChoice> {
         .ok()
         .filter(|count| *count > 0)?;
     let share = options.total / count;
-    if share == 0 {
+    if share < options.least() {
         return None;
     }
     let shares: Vec<(Target, u32)> = options
@@ -1148,6 +1148,7 @@ mod tests {
             among: (0..count).map(|n| Target::Player(PlayerId(n))).collect(),
             text: String::new(),
             can_cancel,
+            aimed: None,
         })
     }
 

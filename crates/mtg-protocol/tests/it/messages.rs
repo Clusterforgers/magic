@@ -567,6 +567,18 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             among: vec![Target::Player(PlayerId(1)), Target::Player(PlayerId(0))],
             text: "Divide 4 damage among the targets.".into(),
             can_cancel: true,
+            aimed: None,
+        }),
+        DecisionKind::DivideAmount(DivideOptions {
+            source: b,
+            total: 200,
+            among: vec![Target::Player(PlayerId(1)), Target::Player(PlayerId(0))],
+            text: "Choose how many of the 200 Goblin tokens attack each.".into(),
+            can_cancel: false,
+            aimed: Some(mtg_engine::choose::AimedTokens {
+                name: "Goblin".into(),
+                power: 1,
+            }),
         }),
         DecisionKind::ChooseCards(CardsOptions {
             one_per_name: false,

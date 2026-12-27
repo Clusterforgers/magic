@@ -149,7 +149,7 @@ until Att
 attack Hero of Bladehold>1; Hellrider>Jace Beleren
 order
 settle
-opt 0
+divide p1=2
 settle
 life 1 19
 count 0 Soldier 2

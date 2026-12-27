@@ -84,6 +84,9 @@ pub(crate) struct Possible {
     /// Some card has a static ability that sets who controls a permanent ("you control enchanted creature"), so a
     /// creature in combat may change sides as the ability comes or goes.
     pub(crate) controls: bool,
+    /// None of them, nor an effect that does the same, worked when the creatures in combat were last asked who controls
+    /// them (`control_watch`).
+    pub(crate) controls_quiet: bool,
     /// Some card or token made has a cost modifier, so the cost of a spell is worked out against the permanents.
     pub(crate) costs: bool,
     /// Some card has a static ability that changes the types, colors or abilities of permanents, so a permanent may enter
@@ -111,6 +114,8 @@ pub(crate) struct Possible {
     pub(crate) counter_log: bool,
     /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
     pub(crate) by_hand: bool,
+    /// Some card or token made keeps a permanent a copy of another object (`copies::r707_static`).
+    pub(crate) keeps_copies: bool,
     /// Some card has space sculptor, so the sectors are watched (`p170a_sectors`).
     pub(crate) sectors: bool,
 }
@@ -317,7 +322,7 @@ pub(crate) struct Tallies {
     /// How many times each ability with a several-times limit was used, keyed as `resolved`.
     pub(crate) limit_uses: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
     /// The events of the logged kinds in the order they happened, each with the player it counts for and the object as it was.
-    pub(crate) logged: Vec<(TallyEvent, PlayerId, crate::snapshot::Snapshot)>,
+    pub(crate) logged: Vec<(TallyEvent, PlayerId, Arc<crate::snapshot::Snapshot>)>,
     /// The spells that left the stack this turn, as they last were on it: "copy that spell" copies one by last known
     /// information (CR 608.2h, 707.10).
     pub(crate) left_spells: Vec<crate::copies::KeptSpell>,
@@ -387,7 +392,7 @@ pub struct GameState {
     /// The last chapter ability that resolved (the ability, its Saga and its chapter number), for the final chapter
     /// triggers; the fold sets it again from the log, so the fingerprint leaves it out.
     pub(crate) r288_resolved_chapter: Option<(ObjectId, ObjectRef, u32)>,
-    pub(crate) pending_triggers: Vec<PendingTrigger>,
+    pub(crate) pending_triggers: Vec<Arc<PendingTrigger>>,
     pub(crate) trigger_round: u32,
     /// The runs of triggered abilities on the stack (`TriggerRun`); the fold sets them again from the log, so the
     /// fingerprint leaves them out.
@@ -732,7 +737,7 @@ impl GameState {
     }
 
     /// Triggered abilities that triggered and wait to go on the stack, in the order they triggered.
-    pub fn pending_triggers(&self) -> &[PendingTrigger] {
+    pub fn pending_triggers(&self) -> &[Arc<PendingTrigger>] {
         &self.pending_triggers
     }
 
@@ -881,7 +886,7 @@ impl GameState {
     /// Logs an event of the kind for the player with the object `id` as it is now (`Amount::Tally`).
     pub(crate) fn log_event(&mut self, event: TallyEvent, player: PlayerId, id: ObjectId) {
         if let Some(shot) = crate::snapshot::snapshot(self, id) {
-            self.tallies.logged.push((event, player, shot));
+            self.tallies.logged.push((event, player, Arc::new(shot)));
         }
     }
 

@@ -1,4 +1,4 @@
-/** Goal: `?prompt=divide|divide-three|costs|costs-gift|costs-splice|unknown-kind` hand the viewer, at every seat count, a decision the wire parser accepts whose source, targets and gift seats are on the table, and each can be drawn and answered on the dev table (the division and the costs with their own prompts, the unknown kind with the generic one), which clears the decision. */
+/** Goal: `?prompt=divide|divide-three|aim-tokens|costs|costs-gift|costs-splice|unknown-kind` hand the viewer, at every seat count, a decision the wire parser accepts whose source, targets and gift seats are on the table, and each can be drawn and answered on the dev table (the division and the costs with their own prompts, the unknown kind with the generic one), which clears the decision. */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, beforeAll } from 'vitest'
@@ -13,7 +13,7 @@ import { preloadRarePrompts } from '../prompt/rarePrompts'
 
 beforeAll(preloadRarePrompts)
 
-const KNOWN = ['divide', 'divide-three', 'costs', 'costs-gift', 'costs-splice'] as const
+const KNOWN = ['divide', 'divide-three', 'aim-tokens', 'costs', 'costs-gift', 'costs-splice'] as const
 
 function table(seats: number, prompt: string) {
   const game = fixtureGame({ seats, prompt })
@@ -62,6 +62,7 @@ describe('drawn and answered on the dev table', () => {
   it.each([
     ['divide', 'DivideAmount', 'Confirm'],
     ['divide-three', 'DivideAmount', 'Confirm'],
+    ['aim-tokens', 'DivideAmount', 'Confirm'],
     ['costs', 'ChooseCosts', 'Cast without extras'],
   ])('%s: the prompt of %s and %s clears it', async (prompt, name, button) => {
     const game = table(2, prompt)

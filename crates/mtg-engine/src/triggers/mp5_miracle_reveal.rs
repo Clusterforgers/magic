@@ -2,6 +2,8 @@
 //! you've drawn this turn." The player is asked before the trigger goes on the stack: a yes reveals the card and lets its
 //! triggers go on, a no takes them out of the queue, and nobody else learns what was drawn.
 
+use std::sync::Arc;
+
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::value::CastWay;
@@ -42,6 +44,7 @@ fn waiting(state: &GameState) -> Option<&PendingTrigger> {
     state
         .pending_triggers()
         .iter()
+        .map(|entry| &**entry)
         .find(|entry| unrevealed(state, entry))
 }
 
@@ -79,7 +82,7 @@ pub(crate) fn answer(state: &GameState, options: &YesNoOptions, choice: YesNoCho
             .pending_triggers()
             .iter()
             .filter(|entry| entry.trigger().source.id == card.id() && unrevealed(state, entry))
-            .map(removing)
+            .map(|entry| removing(entry))
             .collect(),
     )
 }
@@ -87,7 +90,9 @@ pub(crate) fn answer(state: &GameState, options: &YesNoOptions, choice: YesNoCho
 /// Marks the triggers of the cards revealed: they go on the stack without another question.
 pub(crate) fn fold_revealed(state: &mut GameState, cards: &[ObjectId]) {
     for entry in &mut state.pending_triggers {
-        entry.mp5_revealed |= cards.contains(&entry.trigger.source.id);
+        if cards.contains(&entry.trigger.source.id) {
+            Arc::make_mut(entry).mp5_revealed = true;
+        }
     }
 }
 

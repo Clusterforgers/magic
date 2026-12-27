@@ -1,6 +1,7 @@
 //! Priority: who may act, what they may do, and when a round of passes is complete.
 
 use mtg_cards::modify::SpendAs;
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -79,15 +80,17 @@ fn priority_mana(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     mana_ability::options(state, player)
 }
 
-/// The mana abilities of [`priority_mana`] and of [`mana_options`] from one walk of the battlefield.
-fn both_manas(state: &GameState, player: PlayerId) -> (Vec<ManaOption>, Vec<ManaOption>) {
-    let at_priority = priority_mana(state, player);
-    let to_pay = at_priority
-        .iter()
-        .filter(|option| !option.priority_only)
-        .cloned()
-        .collect();
-    (at_priority, to_pay)
+/// The mana abilities of [`mana_options`] among those of [`priority_mana`]: all of them, but for a few cards.
+fn to_pay(at_priority: &[ManaOption]) -> Cow<'_, [ManaOption]> {
+    if at_priority.iter().any(|option| option.priority_only) {
+        at_priority
+            .iter()
+            .filter(|option| !option.priority_only)
+            .cloned()
+            .collect()
+    } else {
+        Cow::Borrowed(at_priority)
+    }
 }
 
 /// Whether `player` may now activate the ability `rules` at `address`, which is activated only as a sorcery: they could
@@ -1140,7 +1143,8 @@ fn paid_specials(
 pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityOptions {
     let _views = crate::faces::FaceViews::open(state);
     let hand = state.zone(Zone::Hand(player));
-    let (at_priority, all_mana) = both_manas(state, player);
+    let at_priority = priority_mana(state, player);
+    let all_mana = to_pay(&at_priority);
     let pool = state.player(player).map_or_default(|p| p.mana().clone());
     let life = state.player(player).map_or(0, Player::life);
     let may_play_land = sorcery_timing(state, player) && land_play_left(state, player);
@@ -1203,17 +1207,19 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
     if !silenced {
         faces.extend(prepared::options(state, player, &pool, &cast_mana, life));
     }
-    let mana_abilities = crate::costly_mana::at_priority(state, &at_priority, &pool, life);
     let offered = unplayable::Offered {
         lands: &playable_lands,
         castable: &castable,
     };
-    let at_hand = (&pool, all_mana.as_slice(), life);
+    let at_hand = (&pool, &*all_mana, life);
     let unplayable = if WORKED.with(std::cell::Cell::get) == Worked::All {
         unplayable::unplayable(state, player, &judged, &offered, at_hand, restricted)
     } else {
         Vec::new()
     };
+    drop(cast_mana);
+    drop(all_mana);
+    let mana_abilities = crate::costly_mana::at_priority(state, at_priority, &pool, life);
     PriorityOptions {
         can_act: can_act(
             &playable_lands,

@@ -1171,7 +1171,7 @@ impl<'a> Scope<'a> {
         let mut scope = self.clone();
         scope
             .snapshots
-            .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| shot));
+            .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| &**shot));
         let mut count = 0i64;
         for (kind, player, shot) in &self.state.tallies.logged {
             if *kind != event || !players.contains(player) {
@@ -1199,14 +1199,20 @@ impl<'a> Scope<'a> {
     /// the stat of those objects added up.
     fn r378_logged_in(
         &self,
-        log: &[(TallyEvent, PlayerId, crate::snapshot::Snapshot)],
+        log: &[(
+            TallyEvent,
+            PlayerId,
+            std::sync::Arc<crate::snapshot::Snapshot>,
+        )],
         event: TallyEvent,
         players: &[PlayerId],
         filter: &Selector,
         stat: Option<StatKind>,
     ) -> Result<i64, ResolveError> {
         let mut scope = self.clone();
-        scope.snapshots.extend(log.iter().map(|(_, _, shot)| shot));
+        scope
+            .snapshots
+            .extend(log.iter().map(|(_, _, shot)| &**shot));
         scope.as_was = true;
         let mut total = 0i64;
         for (kind, player, shot) in log {
@@ -4481,7 +4487,9 @@ impl<'a> Scope<'a> {
     ) -> Result<i64, ResolveError> {
         let log = self.state.tallies.logged.as_slice();
         let mut scope = self.clone();
-        scope.snapshots.extend(log.iter().map(|(_, _, shot)| shot));
+        scope
+            .snapshots
+            .extend(log.iter().map(|(_, _, shot)| &**shot));
         scope.as_was = true;
         let mut seen = Vec::new();
         for (kind, player, shot) in log {

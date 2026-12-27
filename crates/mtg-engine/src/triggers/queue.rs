@@ -312,7 +312,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         // A delayed trigger that triggers once is gone the moment it has.
         state.delayed.retain(|d| d.id != id || !d.once);
     }
-    state.pending_triggers.push(PendingTrigger {
+    state.pending_triggers.push(Arc::new(PendingTrigger {
         trigger: t.clone(),
         rules,
         bindings,
@@ -320,7 +320,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         ordered: false,
         round: state.trigger_round,
         mp5_revealed: false,
-    });
+    }));
     Ok(())
 }
 
@@ -360,20 +360,23 @@ pub(crate) fn fold_ordered(
             slots.len()
         )));
     }
-    let waiting: Vec<PendingTrigger> = slots
+    let waiting: Vec<Arc<PendingTrigger>> = slots
         .iter()
-        .map(|at| state.pending_triggers[*at].clone())
+        .map(|at| Arc::clone(&state.pending_triggers[*at]))
         .collect();
     for (slot, from) in slots.into_iter().zip(order) {
-        let mut entry = waiting[*from].clone();
-        entry.ordered = true;
+        let mut entry = Arc::clone(&waiting[*from]);
+        Arc::make_mut(&mut entry).ordered = true;
         state.pending_triggers[slot] = entry;
     }
     Ok(())
 }
 
 /// Takes the trigger a `PutOnStack` names out of the queue.
-pub(crate) fn take(state: &mut GameState, put: &PutOnStack) -> Result<PendingTrigger, EngineError> {
+pub(crate) fn take(
+    state: &mut GameState,
+    put: &PutOnStack,
+) -> Result<Arc<PendingTrigger>, EngineError> {
     let cause = put
         .cause
         .as_ref()
@@ -451,7 +454,7 @@ fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
 
 /// The removal of each waiting trigger of a player who left the game, or of an object that left with them (CR 800.4a).
 pub(crate) fn gone(state: &GameState) -> Vec<Event> {
-    let left = |waiting: &&PendingTrigger| {
+    let left = |waiting: &&Arc<PendingTrigger>| {
         let trigger = &waiting.trigger;
         !state.is_alive(trigger.controller) || state.source_object(trigger.source.id).is_none()
     };
@@ -459,7 +462,7 @@ pub(crate) fn gone(state: &GameState) -> Vec<Event> {
         .pending_triggers
         .iter()
         .filter(left)
-        .map(removing)
+        .map(|waiting| removing(waiting))
         .collect()
 }
 
@@ -681,7 +684,7 @@ mod tests {
         let ordered: Vec<bool> = state
             .pending_triggers()
             .iter()
-            .map(PendingTrigger::ordered)
+            .map(|waiting| waiting.ordered())
             .collect();
         assert_eq!(ordered, [true, false, true, true]);
     }

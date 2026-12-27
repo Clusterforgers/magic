@@ -5,9 +5,9 @@ use std::fmt::Write;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, CostsChoice, DivideChoice, ModeChoice, ModeOptions, NumberChoice,
-    NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target, TargetChoice,
-    TargetOptions, TriggersChoice, YesNoChoice,
+    CardsChoice, CardsOptions, CostsChoice, DivideChoice, DivideOptions, ModeChoice, ModeOptions,
+    NumberChoice, NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
+    TargetChoice, TargetOptions, TriggersChoice, YesNoChoice,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{
@@ -154,7 +154,7 @@ fn families(decision: &Decision, chosen: &Answer, rng: &mut GameRng) -> Vec<Vec<
                 .collect(),
         ],
         DecisionKind::DivideAmount(options) => {
-            vec![shares(&options.among, options.total)]
+            vec![shares(options)]
         }
         DecisionKind::AssignDamage(options) => vec![damage(options)],
         DecisionKind::PayMana(options) if options.auto_available => {
@@ -469,15 +469,16 @@ fn numbers(options: &NumberOptions) -> Vec<Answer> {
         .collect()
 }
 
-/// `total` shared among the targets: as much as may be on each of them in turn.
-fn shares(among: &[Target], total: u32) -> Vec<Answer> {
+/// An amount shared among its targets: as much as may be on each of them in turn.
+fn shares(options: &DivideOptions) -> Vec<Answer> {
+    let (among, least) = (&options.among, options.least());
     let count = u32::try_from(among.len()).unwrap_or(u32::MAX);
-    let Some(spare) = total.checked_sub(count) else {
+    let Some(spare) = options.total.checked_sub(count.saturating_mul(least)) else {
         return Vec::new();
     };
     let most_on = |at: usize| {
         let portion =
-            |(i, target): (usize, &Target)| (*target, 1 + if i == at { spare } else { 0 });
+            |(i, target): (usize, &Target)| (*target, least + if i == at { spare } else { 0 });
         among.iter().enumerate().map(portion).collect()
     };
     (0..among.len())

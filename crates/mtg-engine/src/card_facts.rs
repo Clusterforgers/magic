@@ -4,6 +4,7 @@
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::keyword::Keyword;
 use mtg_core::ids::ObjectId;
 
 use crate::ability_reader::{added_by, rules_of_every_face, works_anywhere, works_elsewhere};
@@ -15,6 +16,7 @@ use crate::zones::Zone;
 /// What the abilities a card prints on any of its faces, and those its printed keywords add, can do. An object takes
 /// them from its card as it is made, and the card of an object never changes, so they hold for its whole life.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct CardFacts {
     /// One of them works from a zone other than the battlefield, or from anywhere (`ability_reader::works_in`).
     elsewhere: bool,
@@ -22,16 +24,30 @@ pub(crate) struct CardFacts {
     defines: bool,
     /// One it prints is a static ability that works from a zone other than the battlefield, or from anywhere.
     applies_elsewhere: bool,
+    /// One it prints may be a way to cast it: a cost of its own, or a keyword that is not known to be none.
+    ways: bool,
+    /// One it prints may set who controls a permanent (`control_watch`).
+    sets_controller: bool,
+    /// One it prints keeps a permanent a copy of another object (`copies::r707_static`).
+    keeps_copy: bool,
 }
 
 impl CardFacts {
     /// The facts of a card with this definition.
     pub(crate) fn of(definition: &CardDefinition) -> CardFacts {
-        let mut facts = CardFacts::default();
+        let mut facts = CardFacts {
+            sets_controller: crate::control_watch::may_set(definition),
+            ..CardFacts::default()
+        };
         for rules in rules_of_every_face(definition) {
             facts.note(rules);
             facts.applies_elsewhere |=
                 matches!(**rules, Ability::Static { .. }) && beyond_the_battlefield(rules);
+            facts.ways |= match &**rules {
+                Ability::Keyword(keyword) => !is_no_way(keyword),
+                Ability::AltCast { .. } | Ability::FreeCast { .. } => true,
+                _ => false,
+            };
             if let Ability::Keyword(keyword) = &**rules {
                 added_by(keyword).iter().for_each(|added| facts.note(added));
             }
@@ -42,7 +58,53 @@ impl CardFacts {
     fn note(&mut self, ability: &Ability) {
         self.elsewhere |= beyond_the_battlefield(ability);
         self.defines |= matches!(ability, Ability::Static { defining: true, .. });
+        self.keeps_copy |= matches!(ability, Ability::Static { mods, .. }
+            if crate::copies::keeps(mods));
     }
+
+    /// Whether an ability it prints may set who controls a permanent.
+    pub(crate) const fn sets_controller(self) -> bool {
+        self.sets_controller
+    }
+
+    /// Whether an ability it prints keeps a permanent a copy of another object.
+    pub(crate) const fn keeps_copy(self) -> bool {
+        self.keeps_copy
+    }
+}
+
+/// Whether `keyword` says nothing about how its card is cast; one not named here may.
+const fn is_no_way(keyword: &Keyword) -> bool {
+    matches!(
+        keyword,
+        Keyword::Flash
+            | Keyword::Flying
+            | Keyword::Reach
+            | Keyword::FirstStrike
+            | Keyword::DoubleStrike
+            | Keyword::Deathtouch
+            | Keyword::Trample
+            | Keyword::Lifelink
+            | Keyword::Vigilance
+            | Keyword::Haste
+            | Keyword::Menace
+            | Keyword::Defender
+            | Keyword::Indestructible
+            | Keyword::Hexproof
+            | Keyword::Prowess
+            | Keyword::Convoke
+            | Keyword::Ward(_)
+            | Keyword::Equip(_)
+            | Keyword::Cycling(_)
+    )
+}
+
+/// Whether a card prints no way to cast it but for its mana cost, and nothing marks this object as one that has another.
+pub(crate) fn prints_no_way(object: &GameObject) -> bool {
+    as_printed(object)
+        && object.kind() == ObjectKind::Card
+        && object.card_counters.is_empty()
+        && !object.facts.ways
 }
 
 /// Whether `ability` works from a zone other than the battlefield, or from anywhere.
@@ -74,12 +136,40 @@ pub(crate) fn working(state: &GameState) -> Vec<ObjectId> {
         let id = object.id();
         while held.next_if(|held| *held < id).is_some() {}
         let layered = held.next_if_eq(&id).is_some();
-        let may = layered
-            || object.zone() == Zone::Battlefield
-            || !as_printed(object)
-            || object.facts.elsewhere;
-        if may && object.kind() != ObjectKind::Ability {
+        if may_work(object, layered) {
             found.push(id);
+        }
+    }
+    found
+}
+
+/// Whether the abilities of `object`, of which the layers hold something when `layered`, may work where it is.
+fn may_work(object: &GameObject, layered: bool) -> bool {
+    let may = layered
+        || object.zone() == Zone::Battlefield
+        || !as_printed(object)
+        || object.facts.elsewhere;
+    may && object.kind() != ObjectKind::Ability
+}
+
+/// [`working`], made from the list `kept` from before some events that changed the objects `changed` alone (in id order).
+pub(crate) fn working_but_for(
+    state: &GameState,
+    kept: &[ObjectId],
+    changed: &[ObjectId],
+) -> Vec<ObjectId> {
+    let mut found = Vec::with_capacity(kept.len() + changed.len());
+    found.extend_from_slice(kept);
+    for id in changed {
+        let works = state
+            .object(*id)
+            .is_some_and(|object| may_work(object, state.layers().get(*id).is_some()));
+        match found.binary_search(id) {
+            Ok(at) if !works => {
+                found.remove(at);
+            }
+            Err(at) if works => found.insert(at, *id),
+            _ => {}
         }
     }
     found
@@ -92,12 +182,11 @@ pub(crate) fn may_define(object: &GameObject) -> bool {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the facts of a card name the abilities that work outside the battlefield and the characteristic-defining
-    //! ones on every face and among those its keywords add, and an object whose card says neither is passed over only
-    //! while it reads its abilities from that card.
+    //! Goal: the facts of a card name the abilities that work outside the battlefield, the characteristic-defining ones
+    //! and the ways to cast it, on every face and among those its keywords add, and an object whose card says none of
+    //! them is passed over only while it reads its abilities from that card.
     use std::sync::Arc;
 
-    use mtg_cards::keyword::Keyword;
     use mtg_core::ids::{ObjectId, PlayerId};
     use rstest::rstest;
 
@@ -157,6 +246,35 @@ mod tests {
                 .any(|(_, rules)| matches!(**rules, Ability::Static { .. }));
             assert!(!applies || may_apply_elsewhere(&object), "{zone:?}");
         }
+    }
+
+    #[rstest]
+    #[case::vanilla(vec![], true)]
+    #[case::plain_keywords(vec![Ability::Keyword(Keyword::Flying), Ability::Keyword(Keyword::Haste)], true)]
+    #[case::cycling_is_no_cast(vec![Ability::Keyword(Keyword::Cycling(mtg_cards::cost::Cost::default()))], true)]
+    #[case::a_keyword_not_named(vec![Ability::Keyword(Keyword::Rebound)], false)]
+    #[case::a_free_cast(vec![Ability::FreeCast { condition: None, cost: None }], false)]
+    fn a_card_that_may_print_a_way_is_never_passed_over(
+        #[case] rules: Vec<Ability>,
+        #[case] none: bool,
+    ) {
+        let object = |definition| {
+            GameObject::new(
+                ObjectId(900),
+                PlayerId(0),
+                Arc::new(definition),
+                Zone::Graveyard(PlayerId(0)),
+            )
+        };
+        assert_eq!(prints_no_way(&object(card(rules.clone()))), none);
+        let mut two = card(Vec::new());
+        two.faces = vec![card(Vec::new()), card(rules)];
+        assert_eq!(prints_no_way(&object(two)), none);
+        let mut marked = object(card(Vec::new()));
+        marked
+            .card_counters
+            .insert(mtg_cards::value::CounterKind::Other("time".into()), 1);
+        assert!(!prints_no_way(&marked));
     }
 
     #[test]

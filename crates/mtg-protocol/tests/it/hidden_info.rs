@@ -250,8 +250,9 @@ pub(crate) fn leaks(value: &Value, hidden: &BTreeMap<ObjectId, String>) -> Vec<S
                     out.push(format!("{id:?} under {key}"));
                 }
             }
-            // Damage assignments are (object, amount) pairs; only the object is an id.
-            Value::Array(items) if key == "assignment" => {
+            // Damage assignments are (object, amount) pairs, a division logged as a choice (target, share) pairs; only the
+            // first of a pair names an object.
+            Value::Array(items) if matches!(key, "assignment" | "Division") => {
                 for pair in items {
                     if let Some(object) = pair.get(0) {
                         walk(object, key, hidden, out);

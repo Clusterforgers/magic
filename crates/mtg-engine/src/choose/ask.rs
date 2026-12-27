@@ -6,9 +6,10 @@
 
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::divide::{self, AimedTokens, DivideOptions};
 use super::order::{self, OrderOptions};
 use super::scry::{self, ScryChoice, ScryOptions};
-use super::{CardsOptions, Choice, ChoiceOption, OptionOptions, YesNoOptions, cards};
+use super::{CardsOptions, Choice, ChoiceOption, OptionOptions, Target, YesNoOptions, cards};
 use crate::decision::{Decision, DecisionKind};
 use crate::resolve::{Cx, ResolveError, Run};
 
@@ -195,6 +196,37 @@ impl<'a> Questions<'a> {
                 Ok(*index)
             }
             Some(other) => Err(Self::unfit(other, player, "choice of option")),
+        }
+    }
+
+    /// How many of `total` tokens alike `player` has attack each of `among`, in that order.
+    pub(crate) fn aimed(
+        &mut self,
+        player: PlayerId,
+        total: u32,
+        among: Vec<Target>,
+        text: String,
+        tokens: AimedTokens,
+    ) -> Result<Vec<u32>, Stop> {
+        let options = DivideOptions {
+            source: self.source,
+            total,
+            among,
+            text,
+            can_cancel: false,
+            aimed: Some(tokens),
+        };
+        match self.answers.next() {
+            None => Err(Stop::Ask(Box::new(Decision {
+                player,
+                kind: DecisionKind::DivideAmount(options),
+            }))),
+            Some((who, Choice::Division(shares)))
+                if *who == player && divide::check(&options, shares).is_ok() =>
+            {
+                Ok(shares.iter().map(|(_, share)| *share).collect())
+            }
+            Some(other) => Err(Self::unfit(other, player, "attack of tokens")),
         }
     }
 

@@ -6,6 +6,7 @@
 //! (CR 603.7c).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use mtg_core::ids::ObjectId;
 
@@ -161,7 +162,10 @@ fn names_kept(state: &mut GameState) {
     for at in 0..state.pending_triggers.len() {
         if state.pending_triggers[at].trigger.delayed.is_some() {
             let now = named_now(state, &state.pending_triggers[at].bindings);
-            renew(&mut state.pending_triggers[at].left, now);
+            renew(
+                &mut Arc::make_mut(&mut state.pending_triggers[at]).left,
+                now,
+            );
         }
     }
     for id in state.stack().to_vec() {

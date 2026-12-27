@@ -263,7 +263,7 @@ do
 until Att
 attack Hero of Bladehold>2; Hill Giant>1
 settle
-opt 1
+divide p2=2
 settle
 count 0 Soldier 2
 concede 1

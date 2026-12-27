@@ -482,6 +482,8 @@ struct Planner<'a> {
     twins: Vec<u64>,
     /// How many options there are, for the weight of a plan.
     all: u32,
+    /// How many options make each kind of mana, in the order of `ManaType`.
+    plenty: [u32; 6],
 }
 
 impl Planner<'_> {
@@ -526,17 +528,11 @@ impl Planner<'_> {
             .find(|tap| self.groups[group].iter().any(|o| o.source == **tap))
     }
 
-    /// How many options make `mana`.
-    fn plenty(&self, mana: ManaType) -> u32 {
-        let found = self.groups.iter().flatten().filter(|o| o.produces == mana);
-        u32::try_from(found.count()).unwrap_or(u32::MAX)
-    }
-
     /// Adds the plan of `plan` with `option` used to `next` under `key`, if it is the best so far.
     fn insert(&self, next: &mut Plans, key: Key, plan: &Plan, option: &ManaOption) {
         let weight = plan
             .weight
-            .with(option, self.all, self.plenty(option.produces));
+            .with(option, self.all, self.plenty[option.produces as usize]);
         if next.get(&key).is_none_or(|held| weight < held.weight) {
             let mut taps = plan.taps.clone();
             taps.push(option.source);
@@ -705,12 +701,17 @@ fn plan(
         .take(64)
         .collect();
     let twins = twins_of(groups, &special, forced);
+    let mut plenty = [0; 6];
+    for option in groups.iter().flatten() {
+        plenty[option.produces as usize] += 1;
+    }
     let planner = Planner {
         groups,
         forced,
         special,
         twins,
         all: u32::try_from(groups.iter().map(Vec::len).sum::<usize>()).unwrap_or(u32::MAX),
+        plenty,
     };
 
     let (need, restricted) = apply_restricted((needs, cost.generic()), pool, forced)?;

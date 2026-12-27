@@ -761,6 +761,21 @@ const MORE: [Event, string][] = [
   [{ ChoiceMade: { player: 1, choice: { YesNo: false } } }, 'Bo answers no'],
   [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo chooses in secret'],
   [{ ChoiceMade: { player: 1, choice: { SecretNumber: 4 } } }, 'Bo secretly chooses 4'],
+  [
+    {
+      ChoiceMade: {
+        player: 1,
+        choice: {
+          Division: [
+            [{ Player: 0 }, 120],
+            [{ Player: 1 }, 0],
+            [{ Object: { id: 3, counter: 0 } }, 80],
+          ],
+        },
+      },
+    },
+    'Bo sends the tokens: 120 at Ana and 80 at Forest',
+  ],
   [{ ChoiceMade: { player: 1, choice: { Order: [1, 2] } } }, 'Bo puts 2 cards in order'],
   [{ ChoiceMade: { player: 1, choice: { Option: 0 } } }, 'Bo chooses option 1'],
   [

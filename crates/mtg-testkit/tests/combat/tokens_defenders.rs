@@ -1,4 +1,4 @@
-//! Goal: each creature that joins an attack without being declared attacks what its controller chooses for it (CR 508.4): tokens made together go at one defender or are aimed one by one, and myriad asks for each other opponent, offers the planeswalkers that opponent controls, and still copies a creature that left combat before the trigger resolved; the log replays to the live state.
+//! Goal: each creature that joins an attack without being declared attacks what its controller chooses for it (CR 508.4): tokens alike made together are aimed by one question, which says how many attack each defender, and myriad asks for each other opponent, offers the planeswalkers that opponent controls, and still copies a creature that left combat before the trigger resolved; the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use crate::common::pid;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
-use mtg_engine::choose::OptionChoice;
+use mtg_engine::choose::{DivideChoice, OptionChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::turn::Step;
@@ -46,7 +46,8 @@ fn table(seats: usize, attacker: Arc<CardDefinition>) -> Scenario {
     )
 }
 
-/// Passes until the stack is empty, answering each choice of option with the next of `picks`; how many were asked.
+/// Passes until the stack is empty, answering each choice of option with the next of `picks` and a question for tokens
+/// alike with them all, how many attack each; how many were asked.
 fn settle(driver: &mut Driver, picks: &[usize]) -> Result<usize, ScriptError> {
     let mut asked = 0;
     for _ in 0..40 {
@@ -55,6 +56,14 @@ fn settle(driver: &mut Driver, picks: &[usize]) -> Result<usize, ScriptError> {
                 let pick = picks.get(asked).copied().unwrap_or(0);
                 asked += 1;
                 driver.answer(Answer::ChooseOption(OptionChoice(pick)))?;
+            }
+            DecisionKind::DivideAmount(options) => {
+                assert!(options.aimed.is_some(), "the tokens are aimed");
+                let shares = options.among.iter().copied();
+                let shares = shares.zip(picks.iter().map(|pick| u32::try_from(*pick).unwrap()));
+                let answer = DivideChoice::Division(shares.collect());
+                asked += 1;
+                driver.answer(Answer::DivideAmount(answer))?;
             }
             DecisionKind::Priority(_) if !driver.state().stack().is_empty() => {
                 driver.pass()?;
@@ -84,21 +93,20 @@ fn aims(driver: &Driver) -> Vec<usize> {
         .collect()
 }
 
-/// The options at three seats: seat 1, seat 2, Jace, and one choice for each token.
+/// How many attack seat 1, seat 2 and Jace.
 #[rstest]
-#[case::all_at_one(&[1], 1, &[2, 2, 2])]
-#[case::all_at_a_planeswalker(&[2], 1, &[9, 9, 9])]
-#[case::one_by_one(&[3, 0, 1, 2], 4, &[1, 2, 9])]
-#[case::one_by_one_at_the_same(&[3, 1, 1, 1], 4, &[2, 2, 2])]
+#[case::all_at_one(&[0, 3, 0], &[2, 2, 2])]
+#[case::all_at_a_planeswalker(&[0, 0, 3], &[9, 9, 9])]
+#[case::one_at_each(&[1, 1, 1], &[1, 2, 9])]
+#[case::two_and_one(&[2, 0, 1], &[1, 1, 9])]
 fn tokens_made_together_may_attack_different_defenders(
     #[case] picks: &[usize],
-    #[case] asked: usize,
     #[case] expected: &[usize],
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(3, caller()))?;
     driver.idle_until(1, Step::DeclareAttackers)?;
     driver.attack(&[("Caller", 1)])?;
-    assert_eq!(settle(&mut driver, picks)?, asked);
+    assert_eq!(settle(&mut driver, picks)?, 1, "one question for all");
     assert_eq!(aims(&driver), expected);
     Ok(())
 }

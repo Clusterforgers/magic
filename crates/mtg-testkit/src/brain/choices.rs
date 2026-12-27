@@ -540,7 +540,7 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
             options.favoured(seen.is_teammate(options.roller) || options.roller == decision.player),
         ),
         DecisionKind::R509BlockPiles(options) => Answer::R509BlockPiles(safe_piles(&seen, options)),
-        DecisionKind::DivideAmount(options) if follows(Rule::Shares) => {
+        DecisionKind::DivideAmount(options) if options.aimed.is_some() || follows(Rule::Shares) => {
             Answer::DivideAmount(DivideChoice::Division(questions::divided(&seen, options)))
         }
         DecisionKind::ChooseCosts(options) if follows(Rule::Looks) => {

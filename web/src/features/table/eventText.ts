@@ -868,6 +868,13 @@ function describeChoice(choice: Choice, n: EventNames): string {
   if ('Option' in choice) return `chooses option ${choice.Option + 1}`
   if ('Vote' in choice) return 'chooses in secret'
   if ('SecretNumber' in choice) return `secretly chooses ${choice.SecretNumber}`
+  if ('Division' in choice) {
+    const parts = choice.Division.filter(([, share]) => share > 0).map(
+      ([target, share]) =>
+        `${share} at ${'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)}`,
+    )
+    return `sends the tokens: ${joinWords(parts)}`
+  }
   return 'chooses which effect applies first'
 }
 

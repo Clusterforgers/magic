@@ -5,9 +5,9 @@ do
 until Att
 attack Hanweir Garrison>1
 settle
-opt 0
+divide p1=2
 settle
-opt 0
+divide p1=2
 settle
 count 0 Human 4
 until Main2

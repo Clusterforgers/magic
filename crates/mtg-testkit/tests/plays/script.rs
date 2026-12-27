@@ -1141,10 +1141,17 @@ impl Table {
                 let DecisionKind::DivideAmount(options) = self.kind()? else {
                     return Err(format!("no division is asked: {}", self.pending()));
                 };
-                let division = Table::shares(rest)?
+                let mut division = Table::shares(rest)?
                     .into_iter()
                     .map(|(name, amount)| Ok((self.target(name, &options.among)?, amount)))
                     .collect::<Outcome<Vec<_>>>()?;
+                // Tokens that enter attacking leave out whom none of them attacks.
+                if options.aimed.is_some() {
+                    let free =
+                        |target: &&Target| !division.iter().any(|(named, _)| named == *target);
+                    let none: Vec<_> = options.among.iter().filter(free).map(|t| (*t, 0)).collect();
+                    division.extend(none);
+                }
                 self.give(Answer::DivideAmount(DivideChoice::Division(division)))?;
                 self.announce(None)?;
             }

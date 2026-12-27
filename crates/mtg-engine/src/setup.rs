@@ -927,6 +927,8 @@ impl GameState {
         self.possible.clread27_grants |=
             self.any_face(crate::ability_reader::clread27_grants_entering);
         self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
+        let keeps_copies = self.objects().any(|object| object.facts.keeps_copy());
+        self.possible.keeps_copies = keeps_copies;
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);
         self.possible.storied = self.any_face(crate::ability_reader::definition_has_storied);

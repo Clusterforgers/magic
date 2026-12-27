@@ -2,6 +2,8 @@
  * Dividing an amount among targets, as the DivideAmount prompt does it: the engine takes every target once, at least
  * `MIN_SHARE` each, and all of the total in sum. The prompt starts from the split the response clock would answer, a
  * number field per target keeps every share inside what the others leave, and Confirm waits until nothing is left.
+ * Tokens alike that enter attacking (`aimed`) are shared the same way among what they may attack, where a target may get
+ * none and one more takes a token from the target that has the most, as a pile of attackers does (`attackPiles.ts`).
  */
 import type { Answer, Target } from '@/protocol/generated'
 
@@ -19,11 +21,11 @@ export interface Division {
 const sum = (shares: readonly number[]): number => shares.reduce((all, share) => all + share, 0)
 
 /** The total shared as evenly as it goes, the first target taking what is left over, as the server answers at zero. */
-export function evenShares(total: number, count: number): number[] {
+export function evenShares(total: number, count: number, least = MIN_SHARE): number[] {
   if (count <= 0) return []
-  const each = Math.max(MIN_SHARE, Math.floor(total / count))
+  const each = Math.max(least, Math.floor(total / count))
   return Array.from({ length: count }, (_, at) =>
-    at === 0 ? Math.max(MIN_SHARE, total - each * (count - 1)) : each,
+    at === 0 ? Math.max(least, total - each * (count - 1)) : each,
   )
 }
 
@@ -38,6 +40,32 @@ export function setShare(shares: readonly number[], index: number, wanted: numbe
   const next = Number.isFinite(wanted) ? Math.round(wanted) : current
   const clamped = Math.min(mostFor(shares, index, total), Math.max(MIN_SHARE, next))
   return shares.map((share, at) => (at === index ? clamped : share))
+}
+
+/** `total` tokens shared among `count` targets with target `index` set to `wanted`: what it needs beyond the tokens that attack nothing yet comes from the target with the most, the last of several. */
+export function setAim(shares: readonly number[], index: number, wanted: number, total: number): number[] {
+  const current = shares[index] ?? 0
+  const next = Number.isFinite(wanted) ? Math.min(total, Math.max(0, Math.round(wanted))) : current
+  const out = shares.map((share, at) => (at === index ? next : share))
+  let over = sum(out) - total
+  while (over > 0) {
+    let most = -1
+    out.forEach((share, at) => {
+      if (at !== index && share > 0 && (most < 0 || share >= (out[most] ?? 0))) most = at
+    })
+    if (most < 0) break
+    out[most] = (out[most] ?? 0) - 1
+    over -= 1
+  }
+  return out
+}
+
+/** Whether every token has something to attack, and how many have not. */
+export function judgeAims(total: number, shares: readonly number[]): Division {
+  const left = total - sum(shares)
+  if (left > 0) return { legal: false, left, status: `${left} of ${total} attack nothing yet.` }
+  if (left < 0) return { legal: false, left, status: `${-left} too many.` }
+  return { legal: true, left: 0, status: `All ${total} attack.` }
 }
 
 /** Whether `shares` is a split the engine takes, and what is left to give or why there is none. */

@@ -1,5 +1,7 @@
 //! Folding abilities on the stack and the journal of a resolution.
 
+use std::sync::Arc;
+
 use mtg_cards::ability::{Ability, Limit};
 use mtg_core::ids::ObjectId;
 
@@ -283,6 +285,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
     // delayed trigger and the names it captured.
     let (rules, bindings, attached) = if put.cause.is_some() {
         let waiting = crate::triggers::take(state, put)?;
+        let waiting = Arc::unwrap_or_clone(waiting);
         (waiting.rules, waiting.bindings, waiting.left)
     } else {
         if state.source_object(source.id).is_none() {

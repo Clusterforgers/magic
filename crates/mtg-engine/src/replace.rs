@@ -611,7 +611,10 @@ pub(crate) struct Source {
 /// The replacement effects that work now: those of the permanents (printed, granted, added by a keyword) and of
 /// objects in the zone an ability says it works from, listed once for as long as the layers are kept.
 fn gather(state: &GameState) -> &[Source] {
-    let kept = state.replacing(|| gathered(state));
+    let kept = state.replacing(
+        || gathered(state),
+        |kept, changed| mended(state, kept, changed),
+    );
     debug_assert!(*kept == *gathered(state), "a replacement effect changed");
     kept
 }
@@ -620,51 +623,78 @@ fn gather(state: &GameState) -> &[Source] {
 fn gathered(state: &GameState) -> Vec<Source> {
     let mut found = Vec::new();
     for id in state.working_objects().iter() {
-        let Some(object) = state.object(*id) else {
-            continue;
-        };
-        let zone = object.zone();
-        let mut note = |address: AbilityRef, rules: &Arc<Ability>| {
-            let applies = match &**rules {
-                Ability::Replacement { from, .. } => {
-                    *from == zone_kind(zone) || crate::ability_reader::works_anywhere(rules)
-                }
-                _ => false,
-            };
-            if applies {
-                found.push(Source {
-                    address,
-                    ability: Arc::clone(rules),
-                    controller: controller_of_object(state, object),
-                    object: object.reference(),
-                    copied: false,
-                });
+        found.extend(
+            state
+                .object(*id)
+                .map_or_default(|object| sources_of(state, object)),
+        );
+    }
+    found
+}
+
+/// The replacement effects that work now, from those `kept` from before some events that changed the objects `changed`
+/// alone (in id order).
+fn mended(state: &GameState, kept: &[Source], changed: &[ObjectId]) -> Vec<Source> {
+    let working = state.working_objects();
+    let mut found: Vec<Source> = kept
+        .iter()
+        .filter(|source| changed.binary_search(&source.object.id).is_err())
+        .cloned()
+        .collect();
+    for id in changed {
+        if let Some(object) = state
+            .object(*id)
+            .filter(|_| working.binary_search(id).is_ok())
+        {
+            let at = found.partition_point(|source| source.object.id < *id);
+            found.splice(at..at, sources_of(state, object));
+        }
+    }
+    found
+}
+
+/// The replacement effects of `object` that work now.
+fn sources_of(state: &GameState, object: &GameObject) -> Vec<Source> {
+    let mut found = Vec::new();
+    let zone = object.zone();
+    let mut note = |address: AbilityRef, rules: &Arc<Ability>| {
+        let applies = match &**rules {
+            Ability::Replacement { from, .. } => {
+                *from == zone_kind(zone) || crate::ability_reader::works_anywhere(rules)
             }
-            if zone == Zone::Battlefield {
-                found.extend(riot::given_to_entering(
-                    address,
-                    rules,
-                    controller_of_object(state, object),
-                    object.reference(),
-                ));
-            }
+            _ => false,
         };
+        if applies {
+            found.push(Source {
+                address,
+                ability: Arc::clone(rules),
+                controller: controller_of_object(state, object),
+                object: object.reference(),
+                copied: false,
+            });
+        }
         if zone == Zone::Battlefield {
-            each_ability_of(state, object, note);
-        } else if state.possible.elsewhere {
-            let anywhere = crate::ability_reader::printed(object)
-                .filter(|(_, rules)| {
-                    crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut
-                })
-                .filter(|(_, rules)| {
-                    crate::ability_reader::works_from(rules) != Some(zone_kind(zone))
-                });
-            crate::ability_reader::rul5_kept_here(state, object)
-                .chain(anywhere)
-                .for_each(|(address, rules)| note(address, rules));
-            for (address, rules) in provided_here(state, object) {
-                note(address, &rules);
-            }
+            found.extend(riot::given_to_entering(
+                address,
+                rules,
+                controller_of_object(state, object),
+                object.reference(),
+            ));
+        }
+    };
+    if zone == Zone::Battlefield {
+        each_ability_of(state, object, note);
+    } else if state.possible.elsewhere {
+        let anywhere = crate::ability_reader::printed(object)
+            .filter(|(_, rules)| {
+                crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut
+            })
+            .filter(|(_, rules)| crate::ability_reader::works_from(rules) != Some(zone_kind(zone)));
+        crate::ability_reader::rul5_kept_here(state, object)
+            .chain(anywhere)
+            .for_each(|(address, rules)| note(address, rules));
+        for (address, rules) in provided_here(state, object) {
+            note(address, &rules);
         }
     }
     found

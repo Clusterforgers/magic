@@ -11,7 +11,7 @@ use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::{ManaCost, ManaType};
-use mtg_engine::choose::OptionChoice;
+use mtg_engine::choose::{DivideChoice, OptionChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::events::ZoneCause;
@@ -325,6 +325,13 @@ fn resolve_choosing(
             DecisionKind::ChooseOption(_) => {
                 asked += 1;
                 driver.answer(Answer::ChooseOption(OptionChoice(option)))?;
+            }
+            DecisionKind::DivideAmount(options) if options.aimed.is_some() => {
+                asked += 1;
+                let all_at = |at: usize| if at == option { options.total } else { 0 };
+                let among = options.among.iter().enumerate();
+                let shares = among.map(|(at, target)| (*target, all_at(at))).collect();
+                driver.answer(Answer::DivideAmount(DivideChoice::Division(shares)))?;
             }
             _ => {
                 driver.answer_passively()?;
