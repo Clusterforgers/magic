@@ -43,19 +43,6 @@ fn used(table: Scenario, turn: u32, without: f64) -> Vec<String> {
             _ => Driver::passive_answer(&decision),
         };
         let name = |id| driver.state().object(id).unwrap().card().name.clone();
-        if decision.player == pid(0)
-            && std::env::var("DBG").is_ok()
-            && !matches!(decision.kind, DecisionKind::PayMana(_))
-        {
-            let text = format!("{answer:?}");
-            println!(
-                "{without} t{} {:?} {}: {}",
-                driver.state().turn().number(),
-                driver.state().turn().step(),
-                decision.kind.name(),
-                &text[..text.len().min(150)]
-            );
-        }
         match &answer {
             Answer::Priority(PriorityAction::CastSpell(id)) => used.push(name(*id)),
             Answer::Priority(PriorityAction::Activate(ability)) => used.push(name(ability.object)),
@@ -95,7 +82,8 @@ enum Place {
     Field,
 }
 
-/// A table of `seats` in seat 0's main phase of turn 5 with the card called `name` in its `place`: ten lands, a graveyard and a library with an artifact and creatures.
+/// A table of `seats` in seat 0's main phase of turn 5 with the card called `name` in its `place`: ten lands, a
+/// graveyard and a library with an artifact and creatures.
 fn table(name: &str, place: Place, seats: usize) -> Scenario {
     let the = card(name).unwrap();
     let mut table = Scenario::new(seats).at(5, 0, Step::Main1);
@@ -108,7 +96,7 @@ fn table(name: &str, place: Place, seats: usize) -> Scenario {
             .battlefield(seat, lands().into_iter().chain(army))
             .graveyard(
                 seat,
-                ["Mind Stone", "Serra Angel"].map(|name| card(name).unwrap()),
+                ["Mind Stone", "Serra Angel", "Elvish Visionary"].map(|name| card(name).unwrap()),
             )
             .library(seat, library.collect::<Vec<_>>());
     }
@@ -229,4 +217,55 @@ fn creatures_are_goaded_when_there_is_another_to_attack(
         })
     };
     assert_eq!(uses(name, table, 5, 107.0), (times, 0));
+}
+
+/// A creature card back from the graveyard, or a card drawn, for one spent is worth the mana nothing else uses.
+#[rstest]
+#[case::a_card_back("Echoing Return")]
+#[case::two_back_and_one_away("Macabre Waltz")]
+#[case::after_a_mill("Grapple with the Past")]
+#[case::a_trick_that_draws("Expedite")]
+#[case::another("Crimson Wisps")]
+fn a_card_for_a_card_uses_the_mana_left_over(#[case] name: &str) {
+    assert_eq!(uses(name, || table(name, Place::Hand, 2), 7, 108.0), (1, 0));
+}
+
+/// The opponent destroys the seat's largest creature: it is away while that happens and back at the end of the turn.
+#[rstest]
+#[case::one_of_it("Teferi's Time Twist")]
+#[case::any_number("Eerie Interlude")]
+#[case::all_of_them("Ghostway")]
+fn a_creature_leaves_for_a_while_rather_than_die(#[case] name: &str) {
+    let blinked = |without: f64| {
+        let mut knobs = Knobs::TUNED;
+        knobs.without = without;
+        let table = Scenario::new(2)
+            .at(6, 1, Step::Main1)
+            .hand(0, [card(name).unwrap()])
+            .hand(1, [card("Murder").unwrap()])
+            .battlefield(
+                0,
+                lands()
+                    .into_iter()
+                    .chain([ready(card("Serra Angel").unwrap())]),
+            )
+            .battlefield(1, lands())
+            .library(0, (0..9).map(|_| free_creature("Card", 1, 1)))
+            .library(1, (0..9).map(|_| free_creature("Card", 1, 1)));
+        let mut driver = Driver::from_scenario(table).unwrap();
+        let angel = driver.target_named("Serra Angel").unwrap();
+        driver.cast_at("Murder", &[angel]).unwrap();
+        let mut bot = brain(Level::Normal, 1, pid(0), false);
+        while driver.state().turn().number() == 6 {
+            let decision = driver.decision().unwrap().clone();
+            let answer = if decision.player == pid(0) {
+                with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())))
+            } else {
+                Driver::passive_answer(&decision)
+            };
+            driver.answer(answer).unwrap();
+        }
+        driver.id_of("Serra Angel").is_ok()
+    };
+    assert_eq!((blinked(0.0), blinked(109.0)), (true, false));
 }

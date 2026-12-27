@@ -350,9 +350,19 @@ impl<'a> Seen<'a> {
 
     /// What the seat reads of the permanent `id`.
     pub fn body(&self, id: ObjectId) -> Option<Body> {
+        let controller = controller_of(self.state, id)?;
+        self.read(id, controller)
+    }
+
+    /// The card `id` outside the battlefield as the permanent of `player` it would be.
+    pub fn away(&self, id: ObjectId, player: PlayerId) -> Option<Body> {
+        self.read(id, player)
+    }
+
+    /// The object `id` as a permanent of `controller`.
+    fn read(&self, id: ObjectId, controller: PlayerId) -> Option<Body> {
         let object = self.object(id)?;
         let chars = characteristics(self.state, id)?;
-        let controller = controller_of(self.state, id)?;
         let hidden = object.face_down().is_some();
         let card = object.card();
         let (rules, makes_mana) = if hidden {

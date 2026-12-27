@@ -280,6 +280,10 @@ pub enum Rule {
     Wakes = 106,
     /// A creature the seat goaded attacks another player ([`super::eval::pressure`]).
     Goads = 107,
+    /// A trick that draws a card and a spell that takes one back from the graveyard are cast with mana that is left over.
+    Recalls = 108,
+    /// What leaves for a while and comes back at the end of the turn is not lost ([`super::back`]).
+    Away = 109,
 }
 }
 
