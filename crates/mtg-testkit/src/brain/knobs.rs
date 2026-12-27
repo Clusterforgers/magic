@@ -268,6 +268,9 @@ pub fn follows(rule: Rule) -> bool {
     knobs.sense >= number && !left_out && alone
 }
 
+/// The packs of rules there are; one of them is left out whole by the knob `pack`.
+pub const PACKS: f64 = 5.0;
+
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
 /// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89), 5 blocks by arithmetic (73 and 74); 0 for the rules before them.
 fn pack_of(rule: Rule) -> f64 {
