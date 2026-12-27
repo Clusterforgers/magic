@@ -6,6 +6,7 @@ mod brain_aim;
 mod brain_clash;
 mod brain_clock;
 mod brain_fleeting;
+mod brain_helpers;
 mod brain_heuristics;
 mod brain_loops;
 mod brain_matches;

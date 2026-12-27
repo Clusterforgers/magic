@@ -123,6 +123,18 @@ impl Offered {
             .collect()
     }
 
+    /// The offer with the permanents in `leaving` first, which the cost of the spell sacrifices, returns or exiles after
+    /// they have helped (CR 601.2h): the payment that needs a helper taps one that is lost anyway. The others keep their order.
+    pub(crate) fn leaving_first(mut self, leaving: &[ObjectId]) -> Offered {
+        if !leaving.is_empty() {
+            self.convoke
+                .sort_by_key(|option| !leaving.contains(&option.creature));
+            self.improvise
+                .sort_by_key(|artifact| !leaving.contains(artifact));
+        }
+        self
+    }
+
     /// The offer without the objects in `taken`, which the cost of the spell takes before the payment.
     pub(crate) fn without(mut self, taken: &[ObjectId]) -> Offered {
         self.convoke
@@ -1074,5 +1086,33 @@ mod tests {
         assert_eq!(convoking, cards(creatures));
         assert_eq!(rest.improvise, cards(artifacts));
         assert_eq!(rest.delve, cards(graveyard));
+    }
+
+    #[rstest]
+    #[case::nothing_leaves(&[], &[1, 2, 7], &[2, 3, 8])]
+    #[case::a_later_creature(&[7], &[7, 1, 2], &[2, 3, 8])]
+    #[case::an_artifact_creature_in_both(&[2], &[2, 1, 7], &[2, 3, 8])]
+    #[case::two_keep_their_order(&[8, 3], &[1, 2, 7], &[3, 8, 2])]
+    #[case::an_object_that_is_not_offered(&[9], &[1, 2, 7], &[2, 3, 8])]
+    fn what_the_cost_gives_up_is_offered_first(
+        #[case] leaving: &[u64],
+        #[case] creatures: &[u64],
+        #[case] artifacts: &[u64],
+    ) {
+        let offer = Offered {
+            convoke: vec![
+                creature(1, &[Color::Red]),
+                creature(2, &[]),
+                creature(7, &[]),
+            ],
+            improvise: cards(&[2, 3, 8]),
+            improvise_most: None,
+            delve: cards(&[5, 4]),
+        };
+        let first = offer.leaving_first(&cards(leaving));
+        let convoking: Vec<ObjectId> = first.convoke.iter().map(|o| o.creature).collect();
+        assert_eq!(convoking, cards(creatures));
+        assert_eq!(first.improvise, cards(artifacts));
+        assert_eq!(first.delve, cards(&[5, 4]));
     }
 }
