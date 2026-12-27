@@ -60,16 +60,13 @@ fn the_speed_is_told_to_every_seat_and_a_spectator(#[values(2, 3, 4)] seats: usi
         .map(seat)
         .chain([spectator_viewer(&before)])
         .collect();
-    let changed = Event::SpeedChanged {
-        player: seat(0),
-        speed: 1,
-    };
     for (viewer, batch) in viewers
         .iter()
         .zip(project_events(&before, driver.engine().events(), &viewers, 0).unwrap())
     {
         assert!(
-            batch.events.contains(&EventView::Public(changed.clone())),
+            batch.events.iter().any(|event| matches!(event,
+                EventView::Public(Event::SpeedChanged { player, speed: 1, object: Some(_) }) if *player == seat(0))),
             "{viewer:?}"
         );
         assert_eq!(batch.table.players[0].speed, 1);

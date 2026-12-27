@@ -42,12 +42,13 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// yes: the controller by default, any seat otherwise. The effects then run; with no yes (or nobody to ask) they are
 /// skipped. The question reads as the effects do ("Draw a card?") when the words for them exist. Whether they were
 /// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
-/// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked.
+/// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked. Nor is
+/// anybody asked for something impossible (CR 608.2d, `impossible`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
     };
-    let players: Vec<PlayerId> = if unpayable(cx, effects)? {
+    let players: Vec<PlayerId> = if unpayable(cx, effects)? || impossible(cx, effects)? {
         Vec::new()
     } else {
         cx.scope
@@ -60,6 +61,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let asked = players.get(cx.journal().len()).copied();
     let text = asked
         .and_then(|player| super::chooser_words::may_for(cx, player, effects))
+        .or_else(|| asked.and_then(|_| super::w2d_villainous::ce7_either_question(effects)))
         .unwrap_or_else(|| wording::may(effects));
     Ok(match pick_yes_no(cx, &players, &text)? {
         Said::Ask(decision) => Run::Ask(decision),
@@ -89,6 +91,44 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             next: if yes { Next::Enter(0) } else { Next::Sibling },
         },
     })
+}
+
+/// Whether what may be done can't be: to tap what is tapped or gone, to untap what is untapped or gone, or to draw more
+/// cards than a limit on draws leaves (CR 608.2d). Only a single thing to do is read, with or without an "if you do".
+fn impossible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
+    let [first, rest @ ..] = effects else {
+        return Ok(false);
+    };
+    if !rest.iter().all(|effect| {
+        matches!(
+            effect,
+            Effect::If {
+                condition: Condition::Performed,
+                ..
+            }
+        )
+    }) {
+        return Ok(false);
+    }
+    let nothing_to_turn = |what, tapped: bool| -> Result<bool, ResolveError> {
+        Ok(!cx.scope.live_objects(what)?.into_iter().any(|object| {
+            object.zone() == Zone::Battlefield
+                && object
+                    .permanent()
+                    .is_some_and(|permanent| permanent.tapped() != tapped)
+        }))
+    };
+    match first {
+        Effect::Tap { what, .. } => nothing_to_turn(what, true),
+        Effect::Untap { what, .. } => nothing_to_turn(what, false),
+        Effect::Draw { who, count, .. } => {
+            let wanted = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+            Ok(cx.scope.players(who)?.into_iter().any(|player| {
+                crate::rules::ep24_draws_left(cx.state(), player).is_some_and(|left| left < wanted)
+            }))
+        }
+        _ => Ok(false),
+    }
 }
 
 /// Whether the effects are a cost and an "if you do" (CR 118.12) whose cost can't be carried out in full: fewer
@@ -157,7 +197,7 @@ fn unpayable(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game or who can't carry out in full the cost before an "if you do" (counters to remove from a source still there, cards to discard, permanents to sacrifice; CR 118.12, 118.3), and refuses another effect by name.
+    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game or who can't carry out in full the cost before an "if you do" (counters to remove from a source still there, cards to discard, permanents to sacrifice; CR 118.12, 118.3) or do anything of the one thing offered (tap the tapped, untap the untapped, draw past a limit; CR 608.2d), and refuses another effect by name.
     use rstest::rstest;
 
     use super::*;
@@ -237,7 +277,7 @@ mod tests {
         r#"{"May":{"effects":[{"Draw":{}},{"Discard":{}},{"LoseLife":{"amount":1}}]}}"#,
         "Draw a card, discard a card and lose 1 life?"
     )]
-    #[case::no_words_for_the_effect_yet(r#"{"May":{"effects":[{"Untap":{"what":"This"}}]}}"#, "")]
+    #[case::no_words_for_the_effect_yet(r#"{"May":{"effects":[{"Tap":{"what":"This"}}]}}"#, "")]
     #[case::done_by_someone_else(r#"{"May":{"effects":[{"Draw":{"who":"Opponents"}}]}}"#, "")]
     fn the_controller_is_asked_in_the_words_of_the_effects(#[case] json: &str, #[case] text: &str) {
         let asked = question(run_with(&game(2), vec![], &effect(json)).unwrap());
@@ -382,6 +422,60 @@ mod tests {
         )
         .unwrap();
         assert_eq!(question(run).0, ME);
+    }
+
+    /// The Source of seat 0 tapped or not, under a limit of one draw a turn when `limited`.
+    fn turned(tapped: bool, limited: bool) -> GameState {
+        let mut source =
+            mtg_cards::CardDefinition::new("Source").with_type(mtg_core::card::CardType::Artifact);
+        if limited {
+            source = source.with_rules(
+                serde_json::from_str(r#"{"Rule":{"rule":{"DrawLimit":{"who":"You","most":1}}}}"#)
+                    .unwrap(),
+            );
+        }
+        let mut game = state(
+            vec![Vec::new(); 2],
+            vec![vec![std::sync::Arc::new(source)], Vec::new()],
+        );
+        if tapped {
+            let object = game.zone(Zone::Battlefield)[0];
+            crate::fold::apply_event(&mut game, &crate::events::Event::PermanentTapped { object })
+                .unwrap();
+        }
+        game
+    }
+
+    #[rstest]
+    #[case::tap_the_untapped(r#"{"Tap":{"what":"This"}}"#, false, false, true)]
+    #[case::tap_the_tapped(r#"{"Tap":{"what":"This"}}"#, true, false, false)]
+    #[case::tap_nothing(r#"{"Tap":{"what":{"Bound":"gone"}}}"#, false, false, false)]
+    #[case::untap_the_untapped(r#"{"Untap":{"what":"This"}}"#, false, false, false)]
+    #[case::untap_the_tapped(r#"{"Untap":{"what":"This"}}"#, true, false, true)]
+    #[case::draw_within_the_limit(r#"{"Draw":{}}"#, false, true, true)]
+    #[case::draw_past_the_limit(r#"{"Draw":{"count":2}}"#, false, true, false)]
+    #[case::draw_without_a_limit(r#"{"Draw":{"count":2}}"#, false, false, true)]
+    #[case::someone_else_draws(r#"{"Draw":{"who":"Opponents","count":2}}"#, false, true, true)]
+    #[case::more_to_do(r#"{"Tap":{"what":"This"}},{"Draw":{}}"#, true, false, true)]
+    fn nobody_is_asked_for_the_impossible(
+        #[case] things: &str,
+        #[case] tapped: bool,
+        #[case] limited: bool,
+        #[case] asked: bool,
+    ) {
+        let game = turned(tapped, limited);
+        for then in [
+            "",
+            r#",{"If":{"condition":"Performed","then":[{"GainLife":{"amount":1}}]}}"#,
+        ] {
+            let may = effect(&format!(r#"{{"May":{{"effects":[{things}{then}]}}}}"#));
+            let run = run_with(&game, Vec::new(), &may).unwrap();
+            if asked {
+                assert_eq!(question(run).0, ME);
+            } else {
+                assert_eq!(went(run), Next::Sibling);
+            }
+        }
     }
 
     #[test]

@@ -216,14 +216,26 @@ export function applyWhen(clauses: readonly string[], permanent: boolean): strin
 /**
  * What a card leaves to the table when it is cast, resolves, is played or enters the battlefield (by an effect or by
  * hand): the clauses of its rules the engine does not run, quoted, so the seat sees what to apply by hand at the
- * moment it can. At the cast the line says when each kind applies (`applyWhen`); a permanent spell enters as it
- * resolves, so it is told there and not again. Null for any other event and for a card without such clauses (or one
+ * moment it can. At the cast the line says when each kind applies (`applyWhen`), and a card is told once until it goes
+ * to another place than the battlefield: `told` holds the cards whose line stands. Null for any other event and for a card without such clauses (or one
  * whose clauses the viewer does not know).
  */
-export function byHandLine(event: EventView, names: EventNames): string | null {
+export function byHandLine(
+  event: EventView,
+  names: EventNames,
+  told: Set<ObjectId> = new Set(),
+): string | null {
   const moment = momentOf(event)
-  const clauses = moment === null ? [] : (names.clauses?.(moment.id) ?? [])
-  if (moment === null || clauses.length === 0) return null
+  if (moment === null) {
+    const shown = 'Public' in event ? event.Public : null
+    if (shown !== null && typeof shown !== 'string' && 'ZoneChanged' in shown)
+      told.delete(shown.ZoneChanged.object)
+    return null
+  }
+  if (!moment.cast && told.has(moment.id)) return null
+  const clauses = names.clauses?.(moment.id) ?? []
+  if (clauses.length === 0) return null
+  told.add(moment.id)
   const when = moment.cast ? ` ${applyWhen(clauses, names.permanent?.(moment.id) ?? false)}` : ''
   return `${names.card(moment.id)} has rules to apply by hand${when}: ${clauses.map(quoted).join('; ')}`
 }

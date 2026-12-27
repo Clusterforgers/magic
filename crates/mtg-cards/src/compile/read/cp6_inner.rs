@@ -54,7 +54,16 @@ fn cp6_steps(ability: &Ability) -> Option<&[Effect]> {
 /// Whether the steps hold something this module rewrites: an optional step or a payment of the payer that opens with a
 /// choice or holds a memory of what a step exiled; the cheap test before any JSON is made.
 fn cp6_candidate(steps: &[Effect]) -> bool {
-    let memory = |step: &Effect| matches!(step, Effect::Remember { per: None, .. });
+    let memory = |step: &Effect| {
+        matches!(
+            step,
+            Effect::Remember {
+                per: None,
+                ce7_on: None,
+                ..
+            }
+        )
+    };
     let opens = |steps: &[Effect]| {
         steps.iter().any(memory)
             || matches!(

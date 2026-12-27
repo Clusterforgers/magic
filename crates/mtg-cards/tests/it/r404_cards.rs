@@ -176,8 +176,8 @@ fn altered(name: &str, from: &str, to: &str) -> String {
 #[case::any_land("Navigator's Compass", r#",{"ControlledBy":"You"}"#, "")]
 #[case::liege_while_controlled(
     "Gaea's Liege",
-    r#""WhileSourceOnBattlefield""#,
-    r#""WhileYouControlSource""#
+    r#""Ce7UntilSourceLeaves""#,
+    r#""WhileSourceOnBattlefield""#
 )]
 #[case::any_creature("Aven Soulgazer", r#","FaceDown""#, "")]
 #[case::look_reveals(

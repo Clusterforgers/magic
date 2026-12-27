@@ -436,6 +436,8 @@ const OBJECT_KINDS: Record<ObjectKind, true> = {
   Emblem: true,
   Dungeon: true,
   Initiative: true,
+  Monarch: true,
+  Speed: true,
 }
 
 // A card, token, ability or emblem; the server leaves the field out for a card, and the other fields out when empty.

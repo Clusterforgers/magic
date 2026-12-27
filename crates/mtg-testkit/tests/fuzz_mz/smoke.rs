@@ -44,9 +44,19 @@ fn erroring_spell() -> Arc<CardDefinition> {
     with_rules(&instant("Erroring Spell", 0, &[Color::Green]), vec![spell])
 }
 
-/// A free creature that gains its controller life as it enters and twice whenever anyone gains life: a loop with no
-/// end whose stack grows, so it never repeats a state and only the watchdog stops it.
+/// A free creature that gains its controller life as it enters and, whenever anyone gains life, flips a coin and gains
+/// life either way: a loop with no end that hangs on chance, so it is no draw and only the watchdog stops it.
 fn looping_creature() -> Arc<CardDefinition> {
+    let flip = Effect::FlipCoin {
+        who: Ref::you(),
+        win: vec![gain_life(1)],
+        lose: vec![gain_life(1)],
+        lose_first: false,
+        until: false,
+        won_as: None,
+        heads: false,
+        count: None,
+    };
     creature_with(
         "Looping Creature",
         vec![
@@ -55,15 +65,15 @@ fn looping_creature() -> Arc<CardDefinition> {
                 TriggerPattern::LifeGained {
                     who: Ref::each_player(),
                 },
-                vec![gain_life(1), gain_life(1)],
+                vec![flip],
             ),
         ],
     )
 }
 
-/// A free creature that gains its controller life as it enters and whenever anyone gains life: a loop of mandatory
-/// actions that repeats the same state.
-fn drawing_creature() -> Arc<CardDefinition> {
+/// A free creature that gains its controller life as it enters and `times` whenever anyone gains life: a loop of
+/// mandatory actions whose rounds are alike.
+fn drawing_creature(times: usize) -> Arc<CardDefinition> {
     creature_with(
         "Drawing Creature",
         vec![
@@ -72,15 +82,17 @@ fn drawing_creature() -> Arc<CardDefinition> {
                 TriggerPattern::LifeGained {
                     who: Ref::each_player(),
                 },
-                vec![gain_life(1)],
+                vec![gain_life(1); times],
             ),
         ],
     )
 }
 
-#[test]
-fn a_card_whose_loop_repeats_the_same_state_draws_the_game() {
-    let report = smoke(&drawing_creature());
+#[rstest]
+#[case::the_same_state(1)]
+#[case::a_stack_that_grows(2)]
+fn a_card_whose_loop_goes_round_alike_draws_the_game(#[case] times: usize) {
+    let report = smoke(&drawing_creature(times));
     assert!(report.passed(), "{:?}", report.failure);
 }
 

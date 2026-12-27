@@ -84,6 +84,14 @@ pub(crate) fn of_ability(
     Some(origin_of(state, object, address.source, rules))
 }
 
+/// Where the abilities a permanent that is a copy has as one come from.
+pub(crate) fn of_copy(state: &GameState, source: ObjectRef) -> Option<Origin> {
+    let object = state
+        .object(source.id)
+        .filter(|object| object.counter() == source.counter && object.copy_effect().is_some())?;
+    Some(Origin::Apart(format!("copy {}", object.card().name)))
+}
+
 /// Where the ability `stack` holds comes from; `None` for a spell, for an ability whose source is gone and for a delayed
 /// trigger of a permanent that is a copy, which does not say which of its abilities set it up.
 pub(crate) fn of_stack(state: &GameState, stack: mtg_core::ids::ObjectId) -> Option<Origin> {

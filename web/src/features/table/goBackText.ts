@@ -11,9 +11,21 @@ export function stepPhrase(step: Step): string {
   return step === 'Main1' || step === 'Main2' ? `${label} phase` : label
 }
 
-/** The button: "Back to Precombat main". */
+/** The steps whose whole names are cut on the button, by what a player calls them. */
+const SHORT_STEP: Partial<Record<Step, string>> = {
+  Main1: 'main phase',
+  BeginCombat: 'combat',
+  DeclareAttackers: 'attackers',
+  DeclareBlockers: 'blockers',
+  FirstStrikeDamage: 'first strike',
+  CombatDamage: 'damage',
+  EndCombat: 'end of combat',
+  Main2: 'second main',
+}
+
+/** The button: "Back to main phase", "Back to attackers": short words, so none is cut in the dock or on a phone. */
 export function goBackLabel(step: Step): string {
-  return `Back to ${STEP_LABEL[step]}`
+  return `Back to ${SHORT_STEP[step] ?? STEP_LABEL[step].toLowerCase()}`
 }
 
 /**

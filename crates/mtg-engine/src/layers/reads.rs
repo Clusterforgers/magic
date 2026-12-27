@@ -166,6 +166,7 @@ pub(crate) fn writes_of_wanted(wanted: &Wanted) -> Traits {
         | Wanted::GainAbilitiesOf(_)
         | Wanted::GainAbilitiesOfOnceEachTurn(_)
         | Wanted::R111GainNonManaAbilitiesOf(_)
+        | Wanted::Ce7GainNonLoyaltyAbilitiesOf(_)
         | Wanted::P160GainLoyaltyAbilitiesOf(_)
         | Wanted::R6702GainActivatedAndTriggeredOf(_) => Traits::ACTIVATED,
         Wanted::SetController(_) => Traits::CONTROL,
@@ -220,6 +221,7 @@ pub(crate) fn reads_of_modification(wanted: &Wanted) -> Traits {
         | Wanted::GainAbilitiesOf(who)
         | Wanted::GainAbilitiesOfOnceEachTurn(who)
         | Wanted::R111GainNonManaAbilitiesOf(who)
+        | Wanted::Ce7GainNonLoyaltyAbilitiesOf(who)
         | Wanted::P160GainLoyaltyAbilitiesOf(who)
         | Wanted::R6702GainActivatedAndTriggeredOf(who) => reads_of_ref(who).or(Traits::ACTIVATED),
         // Only which objects the reference names is read: the stickers on them are no characteristic.

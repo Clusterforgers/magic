@@ -754,8 +754,8 @@ export const SeatPanel = memo(function SeatPanel({
         </PodList>
         {chipsRow ? (
           <PodRow coach={manaCoach} slot="pod-more" owner={owner} className={POD_LINE_H}>
-            {mana}
             {sources}
+            {mana}
             {extraChips}
           </PodRow>
         ) : null}

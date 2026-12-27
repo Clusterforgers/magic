@@ -1,0 +1,467 @@
+=== Lyra Dawnbringer 1: lifelink twice is lifelink once
+players 2
+bf 0 Lyra Dawnbringer; Baneslayer Angel
+do
+until Att
+attack Baneslayer Angel>1
+until Main2
+life 0 26
+life 1 14
+=== Soul of the Harvest 1: a card that is a copy of a token is no token
+players 2
+bf 0 Soul of the Harvest; Island*4; Imperious Perfect; Forest
+hand 0 Clone
+do
+act Imperious Perfect
+settle
+size hand 0 1
+cast Clone
+settle
+cards Elf Warrior
+settle
+y
+settle
+size hand 0 1
+count 0 Elf Warrior 2
+=== Vengeful Bloodwitch 1: dead with two others, three triggers
+players 2
+bf 0 Vengeful Bloodwitch; Memnite; Ornithopter; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+settle
+target p1
+settle
+target p1
+settle
+life 0 23
+life 1 17
+=== Tetsuko Umezawa, Fugitive 1: made small after the block it stays blocked
+players 2
+bf 0 Tetsuko Umezawa, Fugitive; Hill Giant; Swamp*2
+bf 1 Memnite
+hand 0 Weakness; Disfigure
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Memnite>Hill Giant
+cast Disfigure > Hill Giant
+settle
+pt Hill Giant 1/1
+until Main2
+life 1 20
+=== Jin-Gitaxias, Core Augur 2: its controller discards down to seven, 3 the opponent everything
+players 2
+at 1 0 Main2
+bf 0 Jin-Gitaxias, Core Augur
+hand 0 Memnite*2
+hand 1 Forest*3
+lib 0 Forest*20
+do
+until End
+settle
+size hand 0 9
+until Clean
+cards Memnite; Memnite
+settle
+until 2.Main1
+size hand 0 7
+size hand 1 4
+until 3.Main1
+size hand 1 0
+=== Massacre Girl, Known Killer 1: the toughness it had, 2 any damage of one's creatures
+players 2
+bf 0 Massacre Girl, Known Killer; Prodigal Sorcerer
+bf 1 Llanowar Elves; Hill Giant
+do
+act Prodigal Sorcerer > Hill Giant
+settle
+on Hill Giant -1/-1 1
+damaged Hill Giant 0
+size hand 0 0
+=== Massacre Girl, Known Killer 1: withered away, a card; destroyed, none
+players 2
+bf 0 Massacre Girl, Known Killer; Prodigal Sorcerer; Swamp*3
+bf 1 Llanowar Elves; Hill Giant
+hand 0 Murder
+do
+act Prodigal Sorcerer > Llanowar Elves
+settle
+size hand 0 2
+cast Murder > Hill Giant
+settle
+size hand 0 1
+=== Sword of Truth and Justice 1: +1/+1 and -1/-1 go in pairs, 2 proliferated with nothing chosen
+players 2
+bf 0 Memnite !m0; Sword of Truth and Justice !a0.0; Craw Wurm !m2; Ezuri, Stalker of Spheres
+do
+until Att
+attack Memnite>1
+until Dmg
+resolve
+cards Craw Wurm
+settle
+cards -
+settle
+on Craw Wurm +1/+1 0
+on Craw Wurm -1/-1 1
+size hand 0 1
+=== Blood Money 1: neither for an indestructible one nor for a token
+players 2
+bf 0 Swamp*7; Memnite; Forest
+bf 1 Darksteel Myr; Hill Giant; Imperious Perfect; Forest
+hand 0 Blood Money
+do
+pass
+act Imperious Perfect
+settle
+cast Blood Money
+settle
+count 0 Treasure 3
+count 1 Darksteel Myr 1
+count 1 Elf Warrior 0
+tapped Treasure
+=== Praetor's Grasp 2: costs and timing as ever
+players 2
+bf 0 Swamp*3; Forest*2
+lib 1 Grizzly Bears; Forest*3
+hand 0 Praetor's Grasp
+do
+cast Praetor's Grasp > p1
+settle
+cards lib:Grizzly Bears
+settle
+until End
+cannot cast exile:Grizzly Bears
+until 3.Main1
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+taps 0 2
+=== Savage Ventmaw 1: the mana stays though it has gone
+players 2
+bf 0 Savage Ventmaw; Swamp*3
+hand 0 Murder
+do
+until Att
+attack Savage Ventmaw>1
+settle
+pool 0 RRRGGG
+cast Murder > Savage Ventmaw
+settle
+until Main2
+pool 0 RRGGG
+=== Proft's Eidetic Memory 2: cards drawn before it came, 3 counted once
+players 2
+bf 0 Island*8; Memnite
+hand 0 Proft's Eidetic Memory; Divination; Opportunity
+do
+cast Divination
+settle
+cast Proft's Eidetic Memory
+settle
+until Begin
+target Memnite
+settle
+on Memnite +1/+1 2
+=== The Scarab God 1: the Zombies as it resolves
+players 2
+at 1 0 Untap
+bf 0 The Scarab God; Walking Corpse*2
+bf 1 Mountain
+hand 1 Shock
+do
+until Upkeep
+stack 1
+cast Shock > Walking Corpse
+settle
+life 1 19
+=== The Scarab God 2: the other team loses it twice
+teams two_headed_giant
+players 4
+at 1 0 Untap
+bf 0 The Scarab God; Walking Corpse*2
+do
+until Upkeep
+settle
+scry
+settle
+life 2 26
+=== The Scarab God 3: gone from the graveyard it does not return
+players 2
+bf 0 The Scarab God; Swamp*3; Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > The Scarab God
+settle
+act Tormod's Crypt > p0
+settle
+until End
+settle
+size hand 0 0
+zone exile The Scarab God; Murder; Tormod's Crypt
+=== The Scarab God 4: this turn's end step
+players 2
+bf 0 The Scarab God; Swamp*3
+hand 0 Murder
+do
+cast Murder > The Scarab God
+settle
+until End
+settle
+zone hand 0 The Scarab God
+=== Intruder Alarm 1: once for each creature
+players 2
+bf 0 Intruder Alarm; Plains*2; Llanowar Elves !t
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+resolve
+stack 2
+settle
+untapped Llanowar Elves
+=== Goldlust Triad 2: with one opponent no token
+players 2
+bf 0 Goldlust Triad
+do
+until Att
+attack Goldlust Triad>1
+settle
+count 0 Goldlust Triad 1
+=== Goldlust Triad 4: the tokens do not trigger myriad, 6 no counters on them
+players 4
+bf 0 Goldlust Triad !p1
+do
+until Att
+attack Goldlust Triad>1
+resolve
+opt 0
+opt 0
+stack 0
+count 0 Goldlust Triad 3
+pt Goldlust Triad~2 4/3
+until Main2
+life 1 15
+life 2 16
+life 3 16
+settle
+count 0 Goldlust Triad 1
+=== Molten Duplication 1: no counters on the token, 5 its own trigger works
+players 2
+bf 0 Mountain*2; Solemn Simulacrum !p2
+hand 0 Molten Duplication
+do
+cast Molten Duplication > Solemn Simulacrum
+settle
+y
+settle
+pt Solemn Simulacrum~2 2/2
+is Solemn Simulacrum~2 Haste
+=== Molten Duplication 4: a copy of a copy
+players 2
+bf 0 Mountain*2; Island*4; Grizzly Bears
+hand 0 Molten Duplication; Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+cast Molten Duplication > Grizzly Bears~2
+settle
+count 0 Grizzly Bears 3
+is Grizzly Bears~3 Artifact
+=== Leyline of the Guildpact 2: every land taps for every color and keeps its own
+players 2
+bf 0 Leyline of the Guildpact; Wastes; Ancient Tomb; Forest
+do
+mana Forest for W
+mana Wastes for C
+mana Ancient Tomb for U
+life 0 20
+pool 0 WUC
+=== Disallow 3: a delayed trigger countered does not come again
+players 2
+bf 0 The Scarab God; Swamp*3
+bf 1 Island*3
+hand 0 Murder
+hand 1 Disallow
+do
+cast Murder > The Scarab God
+settle
+until End
+pass
+cast Disallow > ability of The Scarab God
+settle
+until 3.Main1
+size hand 0 1
+zone gy 0 The Scarab God; Murder
+=== Vaultborn Tyrant 2: small again before it resolves, 3 a token without counters, 5 that triggers
+players 2
+bf 0 Vaultborn Tyrant !p1; Swamp*3
+hand 0 Murder
+do
+cast Murder > Vaultborn Tyrant
+settle
+count 0 Vaultborn Tyrant 1
+is Vaultborn Tyrant Artifact
+pt Vaultborn Tyrant 6/6
+life 0 23
+size hand 0 1
+=== Vaultborn Tyrant 1: three power and a bonus
+players 2
+bf 0 Vaultborn Tyrant; Glorious Anthem; Mountain*5
+hand 0 Hill Giant
+do
+cast Hill Giant
+settle
+life 0 23
+=== Cauldron of Essence 1: not the creature sacrificed for it
+players 2
+bf 0 Cauldron of Essence; Forest*3; Swamp*3; Memnite
+do
+cannot act Cauldron of Essence
+=== Cauldron of Essence 2: leaving together with the creatures
+players 2
+bf 0 Cauldron of Essence; Memnite; Ornithopter; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+life 0 22
+life 1 18
+=== Cauldron of Essence 2: all destroyed at one time
+players 2
+bf 0 Cauldron of Essence; Memnite; Ornithopter; Plains*6; Swamp*2
+hand 0 Planar Cleansing
+do
+cast Planar Cleansing
+settle
+life 0 22
+life 1 18
+=== Commandeer 2: "you" is the new controller, 5 the card goes to its owner
+players 2
+bf 0 Forest
+bf 1 Island*3
+hand 0 Commandeer; Ponder; Opt
+hand 1 Divination
+at 2 1 Main1
+do
+cast Divination
+pass
+cast Commandeer
+target stack:Divination
+settle
+size hand 0 2
+size hand 1 0
+zone gy 1 Divination
+=== Commandeer 6: one blue card is too few, 7 it is not its own second
+players 2
+bf 0 Forest
+bf 1 Island*3
+hand 0 Commandeer; Ponder
+hand 1 Divination
+at 2 1 Main1
+do
+cast Divination
+pass
+cannot cast Commandeer
+=== Commandeer 1: a permanent spell enters under the new control
+players 2
+bf 1 Wastes*4
+hand 0 Commandeer; Ponder; Opt
+hand 1 Hedron Archive
+at 2 1 Main1
+do
+cast Hedron Archive
+pass
+cast Commandeer
+target stack:Hedron Archive
+settle
+count 0 Hedron Archive 1
+=== Ondu Spiritdancer 1: once used it triggers no more, 8 the token's trigger works
+players 2
+bf 0 Ondu Spiritdancer; Plains*6
+hand 0 Wall of Omens; Glorious Anthem*2
+do
+cast Glorious Anthem
+settle
+y
+settle
+count 0 Glorious Anthem 2
+cast Glorious Anthem
+settle
+count 0 Glorious Anthem 3
+=== Ondu Spiritdancer 1: refused, the next one asks again
+players 2
+bf 0 Ondu Spiritdancer; Plains*6
+hand 0 Glorious Anthem*2
+do
+cast Glorious Anthem
+settle
+n
+settle
+cast Glorious Anthem
+settle
+y
+settle
+count 0 Glorious Anthem 3
+=== Ondu Spiritdancer 3: the Aura token goes onto a creature that cannot be a target
+players 2
+bf 0 Ondu Spiritdancer; Plains
+bf 1 Troll Ascetic
+hand 0 Holy Strength
+do
+cast Holy Strength > Ondu Spiritdancer
+settle
+y
+cards Troll Ascetic
+settle
+pt Troll Ascetic 4/4
+=== Undead Augur 1: dead with another Zombie, twice
+players 2
+bf 0 Undead Augur; Walking Corpse; Memnite; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+life 0 18
+size hand 0 2
+=== Charming Prince 2: counters gone, the Equipment stays behind, the Aura goes
+players 2
+bf 0 Plains*2; Hill Giant !p2; Bonesplitter !a0.2; Holy Strength !a0.2
+hand 0 Charming Prince
+do
+cast Charming Prince
+settle
+mode 2
+target Hill Giant
+settle
+count 0 Bonesplitter 1
+zone gy 0 Holy Strength
+until End
+settle
+count 0 Hill Giant 1
+pt Hill Giant 3/3
+=== Call Forth the Tempest 3: cast above it, 7 the cards are exiled in any case
+players 2
+bf 0 Mountain*8
+bf 1 Craw Wurm; Colossal Dreadmaw
+lib 0 Forest; Hill Giant; Memnite; Forest*3
+hand 0 Call Forth the Tempest
+do
+cast Call Forth the Tempest
+stack 3
+resolve
+y
+stack 3
+resolve
+count 0 Hill Giant 1
+resolve
+n
+settle
+count 1 Craw Wurm 0
+damaged Colossal Dreadmaw 4
+size lib 0 5

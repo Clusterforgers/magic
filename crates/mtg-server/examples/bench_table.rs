@@ -1,10 +1,12 @@
 //! The game server with tables made to order, for the interface benchmark (`docs/ui-measure.md`): the in-memory
 //! server on `MTG_BIND` and, on `BENCH_BIND`, `POST /table`, which starts a game from the cards the body names and
-//! answers with its seats' tokens. An example, so no release build holds it.
+//! answers with its seats' tokens. A seat with a `bot` level is played by the server at its live pace. An example, so
+//! no release build holds it.
 
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -19,6 +21,8 @@ use mtg_engine::boss_sheet::{BossSheet, SheetCard};
 use mtg_engine::setup::{GameSetup, PlayerSetup, PresetPermanent, Start};
 use mtg_engine::turn::Step;
 use mtg_import::scryfall::cards;
+use mtg_server::bots::{BotLevel, BotPace, BotSeat, Thinkers, spawn_bot_seat};
+use mtg_server::registry::Removal;
 use mtg_server::{FormatKind, Registry, Server, ServerConfig};
 use mtg_testkit::corpus::printed_card;
 use serde::{Deserialize, Serialize};
@@ -59,6 +63,8 @@ struct Seat {
     commanders: Vec<String>,
     /// The seat is the boss of a Delves fight.
     boss: Option<Boss>,
+    /// The seat is played by a bot of this level.
+    bot: Option<BotLevel>,
 }
 
 /// What a boss brings to its fight, by id in the campaign's content.
@@ -108,6 +114,9 @@ struct Table {
     house_rules: HouseRules,
     /// Turn, active seat and step.
     at: Option<(u32, u64, Step)>,
+    /// The libraries are shuffled by the seed, as in a real game.
+    #[serde(default)]
+    shuffled: bool,
     seats: Vec<Seat>,
     /// The Scryfall record of every card the seats name.
     cards: Vec<serde_json::Value>,
@@ -185,8 +194,38 @@ impl Pile {
     }
 }
 
+/// The registry the tables start in and how their bots answer.
+#[derive(Clone)]
+struct House {
+    registry: Registry,
+    delay: Duration,
+    thinkers: Thinkers,
+}
+
+impl House {
+    /// Seats the bots of a game that has started.
+    fn seat(&self, id: mtg_server::GameId, seed: u64, bots: Vec<BotSeat>) -> Result<(), Failure> {
+        let handle = self.registry.handle(id).ok_or("the game ended at once")?;
+        let thinkers = self.thinkers.for_game();
+        for bot in bots {
+            let pace = BotPace {
+                delay: self.delay,
+                thinkers: thinkers.clone(),
+            };
+            // The game outlives the request: its closed handle ends the bot, never this channel.
+            let (kept, removed) = tokio::sync::watch::channel(Removal::Dropped);
+            let seat = spawn_bot_seat(handle.clone(), bot, seed, pace, removed);
+            tokio::spawn(async move {
+                let _ = seat.await;
+                drop(kept);
+            });
+        }
+        Ok(())
+    }
+}
+
 /// Starts the game `table` describes.
-async fn start(registry: &Registry, table: Table) -> Result<Started, Failure> {
+async fn start(house: &House, table: Table) -> Result<Started, Failure> {
     let pile = Pile::read(&table.cards)?;
     let mut setup = GameSetup::new(table.format.rules(), table.seed, Vec::new());
     setup.house_rules = table.house_rules;
@@ -197,10 +236,19 @@ async fn start(registry: &Registry, table: Table) -> Result<Started, Failure> {
             let active = PlayerId(active);
             setup.start = Start::At { turn, active, step };
         }
-        None => setup.stacked = true,
+        None => setup.stacked = !table.shuffled,
     }
+    let bots = table.seats.iter().enumerate().filter_map(|(at, seat)| {
+        let seat_id = PlayerId::from_index(at);
+        seat.bot.map(|level| BotSeat {
+            seat: seat_id,
+            level,
+        })
+    });
+    let bots: Vec<BotSeat> = bots.collect();
     let names = table.seats.into_iter().map(|seat| seat.name).collect();
-    let created = registry.register(setup, names).await?;
+    let created = house.registry.register(setup, names).await?;
+    house.seat(created.id, table.seed, bots)?;
     let tokens = created.seats.iter();
     Ok(Started {
         game: created.id.to_string(),
@@ -213,20 +261,26 @@ async fn main() -> Result<(), Failure> {
     let config = ServerConfig::from_env()?;
     let games = TcpListener::bind(config.bind).await?;
     let orders = TcpListener::bind(std::env::var("BENCH_BIND")?).await?;
+    let delay = config.bot_delay;
     let server = Server::new(config);
+    let house = House {
+        registry: server.registry(),
+        delay,
+        thinkers: Thinkers::new(Thinkers::for_machine()),
+    };
     let app = Router::new()
         .route(
             "/table",
             post(
-                |State(registry): State<Registry>, Json(table): Json<Table>| async move {
-                    let started = start(&registry, table).await;
+                |State(house): State<House>, Json(table): Json<Table>| async move {
+                    let started = start(&house, table).await;
                     started
                         .map(Json)
                         .map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))
                 },
             ),
         )
-        .with_state(server.registry());
+        .with_state(house);
     // The library is read once, before the first table is asked for.
     builtin::library()?;
     tokio::spawn(async move { axum::serve(orders, app).await });

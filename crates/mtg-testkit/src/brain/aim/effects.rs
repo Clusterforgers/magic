@@ -197,7 +197,8 @@ impl<'a> Reader<'a> {
             Effect::LoseGame { who } => self.to(who, -100.0),
             Effect::WinGame { who } => self.to(who, 100.0),
             Effect::ReduceSpeed { who } => self.to(who, -2.0),
-            Effect::BecomeMonarch { who }
+            Effect::IncreaseSpeed { who }
+            | Effect::BecomeMonarch { who }
             | Effect::TakeInitiative { who }
             | Effect::RingTempts { who }
             | Effect::Proliferate { who, .. }

@@ -669,13 +669,21 @@ impl Ability {
         }
     }
 
-    /// Whether this is an activated ability with no targets that could add mana (CR 605.1a): other effects after the
-    /// mana do not change it, so a painland's damage and an egg's draw are part of a mana ability.
+    /// Whether this is an activated ability with no targets that could add mana and moves no card to or from a library (CR
+    /// 605.1a): other effects do not change it, so a painland's damage is part of a mana ability and an egg's draw makes it
+    /// none.
     pub fn is_mana_ability(&self) -> bool {
         match self {
             Ability::Activated {
-                targets, effects, ..
-            } => targets.is_empty() && effects.iter().any(|e| matches!(e, Effect::AddMana { .. })),
+                cost,
+                targets,
+                effects,
+                ..
+            } => {
+                targets.is_empty()
+                    && effects.iter().any(|e| matches!(e, Effect::AddMana { .. }))
+                    && !crate::library_moves::moves_library_cards(cost, effects)
+            }
             _ => false,
         }
     }
@@ -725,10 +733,24 @@ mod tests {
     #[rstest]
     #[case::with_a_target(r#"{"Activated":{"cost":["Tap"],"targets":[{"what":"Player"}],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#)]
     #[case::other_effect(r#"{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}]}}"#)]
+    #[case::a_mill_in_the_cost(r#"{"Activated":{"cost":["Tap",{"Mill":1}],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#)]
+    #[case::a_draw_after_the_mana(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"Draw":{}}]}}"#)]
+    #[case::a_mill_one_may_do(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"May":{"effects":[{"Mill":{}}]}}]}}"#)]
     #[case::spell(r#"{"Spell":{"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#)]
     fn other_abilities_are_not_mana_abilities(#[case] json: &str) {
         assert!(
             !serde_json::from_str::<Ability>(json)
+                .unwrap()
+                .is_mana_ability()
+        );
+    }
+
+    #[rstest]
+    #[case::a_later_draw(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Draw":{}}]}}]}}"#)]
+    #[case::damage(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"DealDamage":{"amount":1,"to":"You"}}]}}"#)]
+    fn what_moves_no_library_card_stays_a_mana_ability(#[case] json: &str) {
+        assert!(
+            serde_json::from_str::<Ability>(json)
                 .unwrap()
                 .is_mana_ability()
         );

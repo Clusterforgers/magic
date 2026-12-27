@@ -100,9 +100,10 @@ fn phases(r: &mut Reader<'_>) -> Option<Vec<PhaseKind>> {
 /// "After this main phase, there is an additional combat phase followed by an additional main phase.", "After this
 /// phase, there is an additional combat phase.", "There is an additional combat phase after this phase.".
 pub fn added_phases(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
+    let mut ce7_after_main = false;
     let list = if r.word("after") {
         r.need("this")?;
-        r.word("main");
+        ce7_after_main = r.word("main");
         r.need("phase")?;
         r.punct(',').then_some(())?;
         (r.words("there is") || r.words("there are")).then_some(())?;
@@ -113,7 +114,10 @@ pub fn added_phases(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         r.need("after this phase")?;
         list
     };
-    Some(vec![Effect::AddPhase { phases: list }])
+    Some(vec![Effect::AddPhase {
+        phases: list,
+        ce7_after_main,
+    }])
 }
 
 /// The words of a player for a count of turns: "an extra turn", "two extra turns".
@@ -126,20 +130,17 @@ fn turns_text(count: i32) -> Option<String> {
 }
 
 /// An added phase list as the card words it, after the anchor.
-fn phases_text(list: &[PhaseKind]) -> Option<String> {
-    let (anchor, text) = match list {
-        [PhaseKind::Combat] => ("phase", "there is an additional combat phase".to_owned()),
-        [PhaseKind::Beginning] => ("phase", "there is an additional beginning phase".to_owned()),
-        [PhaseKind::Combat, PhaseKind::Main] => (
-            "main phase",
-            "there is an additional combat phase followed by an additional main phase".to_owned(),
-        ),
-        [PhaseKind::Combat, PhaseKind::Combat] => (
-            "main phase",
-            "there are two additional combat phases".to_owned(),
-        ),
+fn phases_text(list: &[PhaseKind], after_main: bool) -> Option<String> {
+    let text = match list {
+        [PhaseKind::Combat] => "there is an additional combat phase",
+        [PhaseKind::Beginning] => "there is an additional beginning phase",
+        [PhaseKind::Combat, PhaseKind::Main] => {
+            "there is an additional combat phase followed by an additional main phase"
+        }
+        [PhaseKind::Combat, PhaseKind::Combat] => "there are two additional combat phases",
         _ => return None,
     };
+    let anchor = if after_main { "main phase" } else { "phase" };
     Some(format!("after this {anchor}, {text}"))
 }
 
@@ -183,7 +184,10 @@ pub fn effect_text(effect: &Effect, subject: Option<&str>) -> Option<String> {
                 None => None,
             }
         }
-        Effect::AddPhase { phases } => phases_text(phases),
+        Effect::AddPhase {
+            phases,
+            ce7_after_main,
+        } => phases_text(phases, *ce7_after_main),
         _ => None,
     }
 }

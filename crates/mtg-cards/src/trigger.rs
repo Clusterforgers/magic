@@ -32,8 +32,10 @@ pub enum Step {
     CombatDamage,
     /// End of combat step.
     EndCombat,
-    /// Postcombat main phase.
+    /// Postcombat main phase: any after the first.
     Main2,
+    /// The second main phase alone.
+    SecondMain,
     /// End step.
     End,
     /// Cleanup step.

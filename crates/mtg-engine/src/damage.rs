@@ -1241,7 +1241,14 @@ mod tests {
         ) {
             let (mut game, id) = game(r#","condition":{"Monarch":"You"}"#, None);
             if let Some(player) = holder {
-                apply_event(&mut game, &Event::MonarchChanged { player }).unwrap();
+                apply_event(
+                    &mut game,
+                    &Event::MonarchChanged {
+                        player,
+                        object: None,
+                    },
+                )
+                .unwrap();
             }
             let events = dealt_by(
                 &game,

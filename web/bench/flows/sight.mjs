@@ -30,6 +30,9 @@ const pod = (you, theirs, rest = {}) => ({
   ...rest,
 })
 
+/** The commit from which another's attack on somebody else asks a seat once, at the blocks. */
+const ASKED_ONCE = '5a953fb7c'
+
 export const SIGHT = [
   {
     id: 'two-studies',
@@ -96,8 +99,15 @@ export const SIGHT = [
       ],
     },
     across: { 2: [attackSeat(1)] },
-    lead: { until: { kind: 'Priority', step: 'DeclareAttackers' } },
-    steps: ['button Continue', 'button Continue'],
+    lead: { until: { kind: 'Priority', step: ['DeclareAttackers', 'DeclareBlockers'] } },
+    ways: [
+      {
+        name: 'asked at the attack and at the blocks',
+        until: ASKED_ONCE,
+        steps: ['button Continue', 'button Continue'],
+      },
+      { name: 'asked once, at the blocks', since: ASKED_ONCE, steps: ['button Next: *'] },
+    ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => life(view, 1) < 20,
   },

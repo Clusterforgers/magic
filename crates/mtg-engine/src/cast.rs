@@ -302,6 +302,7 @@ pub(crate) fn payment_decision(
     can_cancel: bool,
     reserved_life: u32,
 ) -> Option<PayOptions> {
+    let cost = crate::rules::ep24_life_for_mana(state, player, cost);
     let told = match spend.paying(&cost) {
         std::borrow::Cow::Owned(told) => Some(told),
         std::borrow::Cow::Borrowed(_) => None,
@@ -622,6 +623,7 @@ pub(crate) fn pay_answer(
             mana_ability::r5g_distinct(state, &mut events);
             let mut events = parts::mill::in_turn(state, player, events);
             record_sources(state, &mut events);
+            crate::keywords::r282_compleated::own_symbols(state, &options.cost, &mut events);
             crate::r300c_activation_spent::r300c_keep_spent(&mut events);
             // The mana a cast spends can set off an ability as the spell is cast.
             events.extend(crate::spend_rider::created(state, player, options, &events));
@@ -738,7 +740,13 @@ fn r114_sticker_kicks(
             delta: 1,
         }));
         if let Some(at) = kick.sticker {
-            events.extend(crate::un34_stickers::put_events(state, at, on, true, 0));
+            events.extend(crate::un34_stickers::put_events(
+                state,
+                at,
+                on,
+                true,
+                kick.ce7_after.unwrap_or(0),
+            ));
         }
     }
     events
@@ -1074,17 +1082,29 @@ fn pay_with(
         PayChoice::Cancel => return Err(IllegalAnswer::NotOffered("cancel").into()),
         PayChoice::Activate(_) => return Err(IllegalAnswer::NotOffered("mana ability").into()),
         PayChoice::Manual(payment) => payment,
-        PayChoice::Complete(partial) => complete_payment_with(
-            &options.cost,
-            &options.pool,
-            &options.sources,
-            options.help(),
-            tapped,
-            options.life,
-            &options.spend,
-            &partial,
-        )
-        .map_err(IllegalAnswer::from)?,
+        PayChoice::Complete(partial) => {
+            let complete = |cost: &ManaCost| {
+                complete_payment_with(
+                    cost,
+                    &options.pool,
+                    &options.sources,
+                    options.help(),
+                    tapped,
+                    options.life,
+                    &options.spend,
+                    &partial,
+                )
+            };
+            let base = complete(&options.cost).map_err(IllegalAnswer::from)?;
+            crate::mana_plain::wished(
+                &options.cost,
+                &options.sources,
+                &options.spend,
+                &base,
+                |cost| complete(cost).ok(),
+            )
+            .unwrap_or(base)
+        }
         PayChoice::Auto => crate::mana::propose(
             &options.cost,
             &options.pool,

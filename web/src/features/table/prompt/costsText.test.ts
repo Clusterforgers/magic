@@ -98,7 +98,7 @@ describe('refusal', () => {
 describe('tooMuch', () => {
   const totals = (unpaid: boolean): CostsOptions => ({
     source: 1,
-    optional: [0, 1, 2].map((index) => ({ index, label: `Kicker {${index}}` })),
+    optional: [0, 1, 2, 3].map((index) => ({ index, label: `Kicker {${index}}` })),
     totals: [
       { costs: [], mana: cost('{2}{U}') },
       { costs: [0], mana: cost('{2}{W}{U}') },
@@ -119,6 +119,12 @@ describe('tooMuch', () => {
     ],
     ['three', true, [2, 0, 1], 'You cannot pay for all 3: {6}{W}{U}{B} in all. Take one back.'],
     ['a set the server says nothing of', true, [1, 2], undefined],
+    [
+      'a set it does not tell that holds one it does',
+      true,
+      [0, 1, 3],
+      'You cannot pay for Kicker {0} and Kicker {1} together: {4}{W}{U}{B} in all. Take one back.',
+    ],
   ])('%s', (_what, unpaid, chosen, words) => {
     expect(tooMuch(totals(unpaid), chosen)).toBe(words)
   })

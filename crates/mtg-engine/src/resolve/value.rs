@@ -39,6 +39,7 @@ mod r374_counts;
 mod r402_cast;
 pub(crate) mod r5520_atoms;
 mod r5523_attacked;
+pub(crate) use r402_cast::Judging;
 pub(crate) use r5520_atoms::{R5520_PAID, r5520_took};
 mod r114_targets;
 mod r115_colors;
@@ -50,6 +51,8 @@ mod w6d_shares;
 
 // deck-auras
 
+#[cfg(test)]
+mod cls3_left;
 #[cfg(test)]
 mod da_attached_auras;
 use super::still_there;
@@ -191,9 +194,9 @@ pub(crate) type Cle3Ability = (ObjectRef, crate::abilities::AbilitySource, usize
 pub(crate) struct CastTargets<'a> {
     /// The choices announced.
     pub(crate) choices: &'a Choices,
-    /// The targets are not announced yet: the cost is judged as if the spell found a target among the legal targets of
-    /// these specifications (the priority decision, the steps before the targets).
-    pub(crate) judging: Option<&'a [TargetSpec]>,
+    /// The targets are not announced yet: the cost is judged by those the spell may take (the priority decision, the steps
+    /// before the targets).
+    pub(crate) judging: Option<Judging<'a>>,
 }
 
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
@@ -219,6 +222,20 @@ pub(super) struct Seen<'a> {
     base_pt: Option<(Option<i32>, Option<i32>)>,
     /// The snapshot it is read from once it is another object: what was spent to cast it is only held there.
     shot: Option<&'a crate::snapshot::Snapshot>,
+}
+
+/// Whether a selector asks what its source is like ("if ~ is a Phyrexian") and not whether it is still there ("if ~ is on
+/// the battlefield") or whose it is: a source that left is judged as it last was (CR 608.2h).
+fn cls3_reads_the_source(of: &Selector) -> bool {
+    fn quality(pred: &Pred) -> bool {
+        match pred {
+            Pred::In(_) | Pred::OwnedBy(_) | Pred::ControlledBy(_) | Pred::This => false,
+            Pred::Not(inner) => quality(inner),
+            Pred::AnyOf(any) => any.iter().all(quality),
+            _ => true,
+        }
+    }
+    of.0.len() > 1 && of.0.iter().all(|pred| *pred == Pred::This || quality(pred))
 }
 
 impl<'a> Seen<'a> {
@@ -771,6 +788,7 @@ impl<'a> Scope<'a> {
             TurnTally::LifeLostMost => Tally::Lost,
             TurnTally::LandsPlayed => Tally::LandsPlayed,
             TurnTally::Scried => Tally::Scried,
+            TurnTally::OwnLibrarySearched => Tally::OwnLibrarySearched,
             TurnTally::AttractionsVisited => Tally::AttractionsVisited,
             TurnTally::Surveilled => Tally::Surveilled,
             TurnTally::Sacrificed => Tally::Sacrificed,
@@ -1006,17 +1024,25 @@ impl<'a> Scope<'a> {
     }
 
     /// Whether the spell `spell` being cast, its targets not announced yet, could target an object `inner` selects: one
-    /// of the legal targets of `specs` other than the spell itself. A spell with no target specification finds none.
+    /// of the legal targets of `judging` other than the spell itself, or must where the least is asked. A spell with no
+    /// target specification finds none.
     fn judged_target(
         &self,
         inner: &Selector,
         spell: ObjectRef,
-        specs: &[TargetSpec],
+        judging: Judging<'_>,
     ) -> Result<bool, ResolveError> {
         let Some((_, caster)) = self.casting else {
             return Ok(false);
         };
-        for spec in specs {
+        if judging.least {
+            let named = |target: &Target| match target {
+                Target::Object(object) if object.id != spell.id => self.targeted_as(inner, *object),
+                _ => Ok(false),
+            };
+            return Ok(self.least_targets(judging.specs, named)? > 0);
+        }
+        for spec in judging.specs {
             for target in crate::choose::legal_targets(self.state, spec, spell.id, caster) {
                 if let Target::Object(object) = target
                     && object.id != spell.id
@@ -1069,9 +1095,9 @@ impl<'a> Scope<'a> {
         }
         let chosen: Vec<ObjectRef> = match self.cast_targets {
             Some(CastTargets {
-                judging: Some(specs),
+                judging: Some(judging),
                 ..
-            }) if casting => return self.judged_target(inner, reference, specs),
+            }) if casting => return self.judged_target(inner, reference, judging),
             Some(CastTargets { choices, .. }) if casting => choices.targeted_objects(),
             _ => self
                 .r114_stack_choices(reference, seen)
@@ -1154,23 +1180,22 @@ impl<'a> Scope<'a> {
         let mut scope = self.clone();
         scope
             .snapshots
-            .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| shot));
+            .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| &**shot));
         let mut count = 0i64;
         for (kind, player, shot) in &self.state.tallies.logged {
-            if *kind == event
-                && players.contains(player)
-                && scope.selects(
-                    filter,
-                    ObjectRef {
-                        id: shot.id,
-                        counter: shot.counter,
-                    },
-                )?
-            {
-                count += 1;
+            if *kind != event || !players.contains(player) {
+                continue;
             }
+            scope.cls3_judge_by(shot);
+            count += i64::from(scope.selects(filter, shot.reference())?);
         }
         Ok(count)
+    }
+
+    /// Reads the object of `shot` as it was at that event: the log also holds it as it was at its other events, such as
+    /// a creature that entered, got a counter and died in one turn.
+    pub(crate) fn cls3_judge_by(&mut self, shot: &'a crate::snapshot::Snapshot) {
+        self.snapshots.insert(0, shot);
     }
 
     /// Whether the sticker whose putting on triggered the ability is of the kind.
@@ -1183,14 +1208,20 @@ impl<'a> Scope<'a> {
     /// the stat of those objects added up.
     fn r378_logged_in(
         &self,
-        log: &[(TallyEvent, PlayerId, crate::snapshot::Snapshot)],
+        log: &[(
+            TallyEvent,
+            PlayerId,
+            std::sync::Arc<crate::snapshot::Snapshot>,
+        )],
         event: TallyEvent,
         players: &[PlayerId],
         filter: &Selector,
         stat: Option<StatKind>,
     ) -> Result<i64, ResolveError> {
         let mut scope = self.clone();
-        scope.snapshots.extend(log.iter().map(|(_, _, shot)| shot));
+        scope
+            .snapshots
+            .extend(log.iter().map(|(_, _, shot)| &**shot));
         scope.as_was = true;
         let mut total = 0i64;
         for (kind, player, shot) in log {
@@ -1198,7 +1229,11 @@ impl<'a> Scope<'a> {
                 id: shot.id,
                 counter: shot.counter,
             };
-            if *kind != event || !players.contains(player) || !scope.selects(filter, reference)? {
+            if *kind != event || !players.contains(player) {
+                continue;
+            }
+            scope.cls3_judge_by(shot);
+            if !scope.selects(filter, reference)? {
                 continue;
             }
             total += match stat {
@@ -1696,6 +1731,7 @@ impl<'a> Scope<'a> {
                         what: Ref::Target(index),
                         slot: kept,
                         per: None,
+                        ce7_on: None,
                     } if kept == slot => Some(usize::from(*index)),
                     _ => None,
                 })?;
@@ -1714,7 +1750,10 @@ impl<'a> Scope<'a> {
             .state
             .object(self.source.id)
             .filter(|object| object.counter() == self.source.counter)
-            .map_or_default(|object| object.delved().to_vec());
+            .map_or_else(
+                || crate::memory::rul4_delved(self.state, self.source),
+                |object| object.delved().to_vec(),
+            );
         delved
             .into_iter()
             .filter(|card| {
@@ -1891,14 +1930,14 @@ impl<'a> Scope<'a> {
             Ref::R115Causer => self.r115_causer(),
             Ref::Defending => self.defending().into_iter().map(Target::Player).collect(),
             Ref::Attacked => self
-                .attacked_opponents()
+                .attacked_opponents(false)
                 .into_iter()
                 .map(Target::Player)
                 .collect(),
             Ref::Ce6Attacking => self.ce6_attacking().map(Target::Player).collect(),
             Ref::R6601HighestRollers => self.r6601_highest_rollers(),
             Ref::AttackedThisTurn => self
-                .r5523_attacked_this_turn()
+                .r5523_attacked_this_turn(false)
                 .into_iter()
                 .map(Target::Player)
                 .collect(),
@@ -2142,26 +2181,6 @@ impl<'a> Scope<'a> {
             .map(crate::combat::Attacker::target)
             .or_else(|| combat.left_attacking(attacker))?;
         crate::combat::defending_player(self.state, target)
-    }
-
-    /// The opponents of the controller their creatures attacked this combat, in turn order: the players themselves, not
-    /// those whose planeswalkers and battles alone were attacked (CR 508.6).
-    fn attacked_opponents(&self) -> Vec<PlayerId> {
-        let combat = self.state.combat();
-        let attacked: Vec<PlayerId> = combat
-            .attackers()
-            .iter()
-            .map(crate::combat::Attacker::target)
-            .chain(combat.left.iter().map(|(_, target)| *target))
-            .filter_map(crate::combat::AttackTarget::player)
-            .collect();
-        self.state
-            .turn_order_from(self.state.turn().active())
-            .into_iter()
-            .filter(|player| {
-                self.state.is_opponent(self.controller, *player) && attacked.contains(player)
-            })
-            .collect()
     }
 
     /// The players the controller's creatures are attacking now, in turn order (`Ref::Ce6Attacking`).
@@ -2771,7 +2790,7 @@ impl<'a> Scope<'a> {
         let delved = |source: ObjectRef| {
             self.state.object(source.id).is_some_and(|object| {
                 object.counter() == source.counter && object.delved().contains(&reference)
-            })
+            }) || crate::memory::rul4_delved(self.state, source).contains(&reference)
         };
         Ok(sources.into_iter().any(|source| {
             delved(source)
@@ -3610,7 +3629,7 @@ impl<'a> Scope<'a> {
             Amount::TallyTypes { event, who, filter } => {
                 self.r4703_logged_types(*event, &self.players(who)?, filter)?
             }
-            Amount::Players(who) => i64::try_from(self.players(who)?.len())
+            Amount::Players(who) => i64::try_from(self.players_counted(who)?)
                 .map_err(|_| ResolveError::Invalid("too many players".into()))?,
             Amount::LowestLife(who) => self.lives(who)?.min().unwrap_or(i64::from(i32::MAX)),
             Amount::HighestLife(who) => self.lives(who)?.max().unwrap_or(i64::from(i32::MIN)),
@@ -3870,14 +3889,16 @@ impl<'a> Scope<'a> {
 
     /// [`Scope::x_value`] when an X was chosen, else nothing.
     pub(crate) fn announced_x(&self) -> Option<u32> {
-        self.w6c_paid_x().or(self.choices.x).or_else(|| {
+        let spell = || {
             self.state
                 .object(self.source.id)
                 .filter(|object| {
                     object.counter() == self.source.counter && object.zone() == Zone::Stack
                 })
                 .and_then(GameObject::announced_x)
-        })
+        };
+        // The spell first: a trigger of its cast reads the X an effect has given it since.
+        self.w6c_paid_x().or_else(spell).or(self.choices.x)
     }
 
     /// How many times the resolving ability has resolved this turn, this resolution included; zero for a scope that is not
@@ -4304,6 +4325,17 @@ impl<'a> Scope<'a> {
                 }
                 continue;
             }
+            if matches!(pred, Pred::This) && cls3_reads_the_source(of) {
+                let source = self.source;
+                let was = self.snapshot_of(source).map(|shot| shot.zone);
+                if was == Some(Zone::Battlefield)
+                    && !found.iter().any(|one| one.id == source.id)
+                    && self.selects(of, source)?
+                {
+                    found.push(source);
+                }
+                continue;
+            }
             let Pred::Is(named) = pred else {
                 continue;
             };
@@ -4464,7 +4496,9 @@ impl<'a> Scope<'a> {
     ) -> Result<i64, ResolveError> {
         let log = self.state.tallies.logged.as_slice();
         let mut scope = self.clone();
-        scope.snapshots.extend(log.iter().map(|(_, _, shot)| shot));
+        scope
+            .snapshots
+            .extend(log.iter().map(|(_, _, shot)| &**shot));
         scope.as_was = true;
         let mut seen = Vec::new();
         for (kind, player, shot) in log {
@@ -4472,7 +4506,11 @@ impl<'a> Scope<'a> {
                 id: shot.id,
                 counter: shot.counter,
             };
-            if *kind == event && players.contains(player) && scope.selects(filter, reference)? {
+            if *kind != event || !players.contains(player) {
+                continue;
+            }
+            scope.cls3_judge_by(shot);
+            if scope.selects(filter, reference)? {
                 seen.extend(scope.seen(reference).map(|one| one.chars.types));
             }
         }
@@ -6534,7 +6572,14 @@ mod tests {
         let mut game = game();
         if let Some(seat) = monarch {
             let player = PlayerId::from_index(seat);
-            crate::fold::apply_event(&mut game, &Event::MonarchChanged { player }).unwrap();
+            crate::fold::apply_event(
+                &mut game,
+                &Event::MonarchChanged {
+                    player,
+                    object: None,
+                },
+            )
+            .unwrap();
         }
         let condition: Condition = serde_json::from_str(json).unwrap();
         assert_eq!(scope(&game).holds(&condition), Ok(holds));

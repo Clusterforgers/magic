@@ -95,18 +95,13 @@ pub fn canonical(text: &str) -> String {
                 last.push_str(tail);
             }
             at += 3;
-        } else if matches!(word, "first" | "second")
+        } else if word == "first"
             && words.get(at + 1) == Some(&"main")
             && let Some(phase) = words.get(at + 2)
             && phase.trim_end_matches(|c: char| !c.is_alphanumeric()) == "phase"
         {
-            // The newer wording of the main phases.
-            let older = if word == "first" {
-                "precombat"
-            } else {
-                "postcombat"
-            };
-            out.push(format!("{older} main {phase}"));
+            // The newer wording of the precombat main phase; the second one is not every postcombat one (CR 505.1a).
+            out.push(format!("precombat main {phase}"));
             at += 3;
         } else if matches!(word, "that" | "those")
             && let Some(card) = words.get(at + 1)

@@ -95,7 +95,7 @@ describe('the head of the dock', () => {
     expect(takeBack).toHaveAttribute('title', 'Take back casting Lightning Bolt')
     expect(takeBack.className).toContain('max-w-full')
     const goBack = must(upper().querySelector<HTMLElement>('[data-slot="go-back"] button'))
-    expect(goBack).toHaveAccessibleName('Back to Precombat main')
+    expect(goBack).toHaveAccessibleName('Back to main phase')
     expect(goBack).toHaveTextContent('')
   })
 
@@ -105,7 +105,7 @@ describe('the head of the dock', () => {
       state: (state) => ({ ...state, status: 'open', phase: 'playing', goBackOffer: GO_BACK }),
     })
     expect(must(upper().querySelector('[data-slot="go-back"] button'))).toHaveTextContent(
-      'Back to Precombat main',
+      'Back to main phase',
     )
   })
 })

@@ -4,6 +4,7 @@
 //! Design record: `docs/cards-dsl.md`, "Printed side and rules". The definition is that of the front
 //! face, or the whole card with its faces for the layouts the engine plays; any other card with several faces is `Manual`.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -21,6 +22,7 @@ use crate::mana::ManaCostX;
 use crate::modify::Modification;
 use crate::printed_lines::{PrintedLines, printed_lines};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::rul5_tokens_together::{AtOnce, joined};
 use crate::spend::{SpendOn, WhenSpent};
 use crate::support::{
     Caps, Clause, PrintedCard, PrintedFace, Support, SupportRecord, support, whole_text,
@@ -121,11 +123,12 @@ pub(crate) fn assemble_record(
                 &face.abilities,
             );
             let mut kept = Vec::new();
+            let at_once = AtOnce::of(&printed.faces[index].oracle_text);
             for (ability, line) in face.abilities.iter().zip(lines) {
                 if !runs(ability) {
                     continue;
                 }
-                match lower(ability) {
+                match lower(&joined_where(ability, at_once)) {
                     Some(Lowered::Mana(mana)) => {
                         definition.abilities.push(AbilityDef::Mana(mana));
                     }
@@ -799,6 +802,9 @@ pub fn mana_shape(ability: &Ability) -> Option<ManaShape<'_>> {
     else {
         return None;
     };
+    if crate::library_moves::moves_library_cards(cost, effects) {
+        return None;
+    }
     let (mut tap, mut sacrifice, mut exile) = (false, false, false);
     let mut pays = Vec::new();
     let mut picks = Vec::new();
@@ -1036,6 +1042,19 @@ const SIEGE_PROTECTOR: &str =
 /// When a Siege is defeated, it is exiled and its controller casts it transformed without paying its mana cost (CR
 /// 310.11b): the last defense counter has left it.
 const SIEGE_DEFEATED: &str = r#"{"Triggered":{"when":{"CountersRemoved":{"what":["This"],"counter":{"Other":"defense"}}},"if":{"Compare":{"left":{"Counters":{"on":"This","counter":{"Other":"defense"}}},"op":"Eq","right":0}},"effects":[{"Exile":{"what":"This","as":"siege"}},{"CastFromZone":{"what":{"Bound":"siege"},"free":true,"transformed":true}}]}}"#;
+
+fn joined_where(ability: &Ability, at_once: AtOnce) -> Cow<'_, Ability> {
+    if at_once.none() {
+        Cow::Borrowed(ability)
+    } else {
+        joined(ability, at_once)
+    }
+}
+
+/// `ability` of a rules file as a card with `oracle_text` plays it: the tokens and the damage of one sentence come at once.
+pub fn as_printed<'a>(ability: &'a Ability, oracle_text: &str) -> Cow<'a, Ability> {
+    joined_where(ability, AtOnce::of(oracle_text))
+}
 
 /// The rules a Siege has by its subtype (CR 310.11): the protector it enters with and what its defeat does. The reminder
 /// text of the card says so, and no rules file repeats them; like the rules of a file they are attached to a card the
@@ -1671,11 +1690,11 @@ mod tests {
     )]
     #[case::egg_draws(
         r#"{"Activated":{"cost":["SacrificeSelf"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}},{"Draw":{}}]}}"#,
-        Some((ManaProduced::AnyColor(&ONE), false, true, 1))
+        None
     )]
     #[case::damage_and_a_draw(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]}}},{"DealDamage":{"to":"You","amount":1}},{"Draw":{}}]}}"#,
-        Some((ManaProduced::Fixed { mana: ManaType::Red, count: 1 }, true, false, 2))
+        None
     )]
     #[case::two_draws(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]}}},{"Draw":{}},{"Draw":{}}]}}"#,

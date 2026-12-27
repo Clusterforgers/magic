@@ -511,12 +511,14 @@ fn rule_mana(
             && cost.symbols().is_empty()
             && shape.condition.is_none()
             && shape.times.is_one();
-        let options = additions
-            .into_iter()
-            .take(VARIANTS)
-            .enumerate()
-            .filter_map(|(variant, addition)| {
-                let made: Vec<ManaType> = (0..times).flat_map(|_| addition.clone()).collect();
+        let mut options = Vec::with_capacity(additions.len().min(VARIANTS));
+        options.extend(additions.into_iter().take(VARIANTS).enumerate().filter_map(
+            |(variant, addition)| {
+                let made: Vec<ManaType> = if times == 1 {
+                    addition
+                } else {
+                    (0..times).flat_map(|_| addition.clone()).collect()
+                };
                 let (produces, count, also) = split(&made)?;
                 Some(ManaOption {
                     source: ManaSource {
@@ -550,8 +552,8 @@ fn rule_mana(
                     nonland: false,
                     other_use: false,
                 })
-            })
-            .collect();
+            },
+        ));
         found.push(RuleMana {
             body: rules,
             tap,
@@ -821,8 +823,7 @@ pub(crate) fn logged_activation(
 }
 
 /// The events of `player` using the mana ability `option` stands for: the payment of its cost (life, energy, counters,
-/// the tap and the sacrifice), the mana added to their pool, and what it does besides (a painland's damage, an egg's
-/// draw), all at once (CR 605.3b).
+/// the tap and the sacrifice), the mana added to their pool, and what it does besides (a painland's damage), all at once (CR 605.3b).
 #[allow(clippy::too_many_lines)] // one step for every part of the cost
 pub(crate) fn activation(
     state: &GameState,
@@ -1024,7 +1025,7 @@ mod walks;
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a mana ability in the rules of a permanent is offered as one source for each type of mana it can add, only while its cost can be paid, with the number of mana counted now; using it taps, sacrifices, adds that many mana and runs what else it does (a painland's damage, an egg's draw) in one batch without the stack, and the plain tap-for-mana of a land is unchanged.
+    //! Goal: a mana ability in the rules of a permanent is offered as one source for each type of mana it can add, only while its cost can be paid, with the number of mana counted now; using it taps, sacrifices, adds that many mana and runs what else it does (a painland's damage) in one batch without the stack, an ability that draws as well is none (CR 605.1a), and the plain tap-for-mana of a land is unchanged.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -1322,26 +1323,11 @@ mod tests {
     }
 
     #[test]
-    fn an_egg_adds_its_mana_and_draws_after_it_is_sacrificed() {
+    fn an_egg_draws_a_card_and_is_no_source_of_mana_for_a_cost() {
         let game = game(artifact("Egg", EGG));
-        let id = game.zone(Zone::Battlefield)[0];
-        let events = activate(&game, 2);
-        // An activation without {T} is logged first, for the abilities that wait for one.
         assert!(
-            matches!(events[0], Event::AbilityActivated { .. }),
-            "{events:?}"
-        );
-        let events = events[1..].to_vec();
-        assert!(matches!(
-            events[0],
-            Event::ZoneChanged { object, cause: ZoneCause::Sacrificed, .. } if object == id
-        ));
-        assert_eq!(added(&events), [ManaType::Black]);
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, Event::CardDrawn { player, .. } if *player == ME)),
-            "{events:?}"
+            options(&game, ME).is_empty(),
+            "a draw is no part of a mana ability"
         );
     }
 

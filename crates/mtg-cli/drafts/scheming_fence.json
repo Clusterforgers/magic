@@ -42,7 +42,11 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [{ "GainAbilitiesOf": { "Remembered": { "on": "This", "slot": "chosen" } } }]
+            "mods": [
+              {
+                "Ce7GainNonLoyaltyAbilitiesOf": { "Remembered": { "on": "This", "slot": "chosen" } }
+              }
+            ]
           }
         },
         {

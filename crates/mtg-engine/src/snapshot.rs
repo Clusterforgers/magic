@@ -219,7 +219,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         }),
         copy: copiable(object),
         merged: object.merged().map(|cards| match object.copy_effect() {
-            Some(copy) => Arc::new(copy.shown().clone()),
+            Some(copy) => Arc::clone(copy.shared()),
             None => cards.shared(),
         }),
         apart: crate::merged::become_apart(object),
@@ -250,9 +250,21 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             .permanent()
             .and_then(crate::object::PermanentState::chosen)
             .cloned(),
-        shown: (!std::ptr::eq(object.card(), Arc::as_ptr(&object.def)))
-            .then(|| Arc::new(object.card().clone())),
+        shown: shown(object),
         mana_value: Some(object.mana_value()),
+    })
+}
+
+/// The card the object shows, when that is not its own.
+fn shown(object: &crate::object::GameObject) -> Option<Arc<CardDefinition>> {
+    let card = object.card();
+    if std::ptr::eq(card, Arc::as_ptr(&object.def)) {
+        return None;
+    }
+    let copied = object.copy_effect().map(crate::copies::CopyEffect::shared);
+    Some(match copied {
+        Some(copied) if std::ptr::eq(card, Arc::as_ptr(copied)) => Arc::clone(copied),
+        _ => Arc::new(card.clone()),
     })
 }
 
@@ -260,7 +272,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
 /// cards together (CR 707.2, 729.2a).
 fn copiable(object: &crate::object::GameObject) -> Option<Arc<CardDefinition>> {
     match (object.copy_effect(), object.merged()) {
-        (Some(copy), _) => Some(Arc::new(copy.shown().clone())),
+        (Some(copy), _) => Some(Arc::clone(copy.shared())),
         (None, Some(cards)) => Some(Arc::new(cards.copiable_card().copiable())),
         (None, None) => None,
     }

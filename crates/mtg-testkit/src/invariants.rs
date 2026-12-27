@@ -780,6 +780,8 @@ pub struct InvariantChecker {
     expected_objects: usize,
     /// The initiative's object, while it is in the game.
     w15a_initiative: Option<mtg_core::ids::ObjectId>,
+    /// The object that stands for the monarch's title.
+    ce7_monarch: Option<mtg_core::ids::ObjectId>,
     expected_life: Vec<i32>,
     expected_pool: Vec<[i64; 6]>,
     /// The restricted mana each pool holds, by the history of what was added and spent.
@@ -860,6 +862,7 @@ impl InvariantChecker {
             expected_enchanted,
             expected_objects: shadow.object_count(),
             w15a_initiative: None,
+            ce7_monarch: None,
             expected_life: shadow.players().iter().map(Player::life).collect(),
             expected_pool: vec![[0; 6]; shadow.players().len()],
             expected_restricted: vec![Vec::new(); shadow.players().len()],
@@ -1000,6 +1003,17 @@ impl InvariantChecker {
     fn w15a_initiative_count(&mut self, event: &Event) {
         self.expected_objects = w11d_dungeon_count(self.expected_objects, event);
         match event {
+            Event::ObjectLeftGame { object } if self.ce7_monarch == Some(*object) => {
+                self.ce7_monarch = None;
+            }
+            Event::MonarchChanged { object, .. } => {
+                self.expected_objects -= usize::from(self.ce7_monarch.is_some());
+                self.expected_objects += usize::from(object.is_some());
+                self.ce7_monarch = *object;
+            }
+            Event::SpeedChanged {
+                object: Some(_), ..
+            } => self.expected_objects += 1,
             Event::ObjectLeftGame { object } if self.w15a_initiative == Some(*object) => {
                 self.w15a_initiative = None;
             }

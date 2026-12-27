@@ -1,0 +1,751 @@
+=== Teysa Karlov 1: its own death trigger and that of others
+players 2
+bf 0 Teysa Karlov; Blood Artist; Doomed Traveler; Mountain
+hand 0 Shock
+do
+cast Shock > Doomed Traveler
+settle
+target p1
+target p1
+settle
+count 0 Spirit 2
+life 1 18
+is Spirit Lifelink
+is Spirit Vigilance
+=== Teysa Karlov 2: targets chosen for each
+players 3
+bf 0 Teysa Karlov; Blood Artist; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+target p1
+target p2
+settle
+life 1 19
+life 2 19
+life 0 22
+=== Teysa Karlov 3: an artifact creature put into the graveyard
+players 2
+bf 0 Teysa Karlov; Disciple of the Vault; Memnite; Mountain
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+target p1
+target p1
+settle
+y
+settle
+y
+settle
+life 1 18
+=== Teysa Karlov 4: leaving by dying, not by the hand
+players 2
+bf 0 Teysa Karlov; Thragtusk; Memnite; Swamp*3
+hand 0 Murder
+do
+cast Murder > Thragtusk
+settle
+count 0 Beast 2
+=== Teysa Karlov 4: back to the hand once
+players 2
+bf 0 Teysa Karlov; Thragtusk; Island*2
+hand 0 Boomerang
+do
+cast Boomerang > Thragtusk
+settle
+count 0 Beast 1
+=== Teysa Karlov 5: a sacrifice is not a death
+players 2
+bf 0 Teysa Karlov; Mortician Beetle; Viscera Seer; Memnite
+do
+act Viscera Seer
+cards Memnite
+stack 2
+settle
+y
+settle
+scry
+settle
+on Mortician Beetle +1/+1 1
+=== Teysa Karlov 6: a land that is a creature
+players 2
+bf 0 Teysa Karlov; Mishra's Factory; Forest*2; Blood Artist; Mountain
+hand 0 Shock
+do
+act Mishra's Factory
+settle
+cast Shock > Mishra's Factory
+settle
+target p1
+target p1
+settle
+life 1 18
+=== Teysa Karlov 7: the permanent leaves with the creature
+players 2
+bf 0 Teysa Karlov; Blood Artist; Grizzly Bears; Plains*4
+bf 1 Teysa Karlov
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+target p1
+target p1
+target p1
+target p1
+target p1
+target p1
+stack 8
+settle
+life 1 12
+=== Teysa Karlov 9: a second one adds one
+players 2
+bf 0 Teysa Karlov*2; Mirror Gallery; Doomed Traveler; Mountain
+hand 0 Shock
+do
+cast Shock > Doomed Traveler
+settle
+count 0 Spirit 3
+=== Skirk Prospector 1: itself too, for the last mana
+players 2
+bf 0 Skirk Prospector; Raging Goblin
+do
+act Skirk Prospector
+cards Raging Goblin
+act Skirk Prospector
+stack 0
+pool 0 RR
+zone gy 0 Skirk Prospector; Raging Goblin
+=== The Water Crystal 1: generic mana alone
+players 2
+bf 0 The Water Crystal; Island*4
+hand 0 Counterspell; Divination
+do
+cast Divination
+taps 0 2
+settle
+refuse cast Counterspell
+=== The Water Crystal 3: two of them, eight more
+players 2
+bf 0 The Water Crystal*2; Mirror Gallery; Jace, Wielder of Mysteries !l4
+lib 1 Forest*20
+do
+act Jace, Wielder of Mysteries#1 > p1
+settle
+size gy 1 10
+=== All Will Be One 1: a creature entering with counters
+players 2
+bf 0 All Will Be One; Forest*5
+hand 0 Voracious Hydra
+do
+cast Voracious Hydra
+num 3
+settle
+mode 0
+target p1
+settle
+target p1
+settle
+life 1 14
+=== All Will Be One 1: a planeswalker entering
+players 2
+bf 0 All Will Be One; Island*4
+hand 0 Jace, Wielder of Mysteries
+do
+cast Jace, Wielder of Mysteries
+settle
+target p1
+settle
+life 1 16
+=== All Will Be One 1: infect
+players 2
+bf 0 All Will Be One; Glistener Elf
+do
+until Att
+attack Glistener Elf>1
+until Dmg
+settle
+target p1
+settle
+life 1 19
+=== All Will Be One 2: two toxic creatures, one trigger
+players 2
+bf 0 All Will Be One; Crawling Chorus*2
+do
+until Att
+attack Crawling Chorus>1; Crawling Chorus>1
+until Dmg
+target p1
+stack 1
+settle
+life 1 16
+=== Priest of Forgotten Gods 1: a player without creatures loses life
+players 2
+bf 0 Priest of Forgotten Gods; Memnite; Ornithopter
+do
+act Priest of Forgotten Gods
+stack 0
+target p1
+stack 1
+settle
+life 1 18
+pool 0 BB
+size hand 0 1
+=== Rootborn Defenses 1: the token as it was made
+players 2
+bf 0 Plains*5; Forest
+hand 0 Rootborn Defenses; Raise the Alarm; Giant Growth
+do
+cast Raise the Alarm
+settle
+cast Giant Growth > Soldier
+settle
+cast Rootborn Defenses
+settle
+cards Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+is Soldier~3 Indestructible
+=== Glissa Sunslayer 1: three counters of any kinds
+players 2
+bf 0 Glissa Sunslayer
+bf 1 Grizzly Bears !p2 !kcharge=2 !t
+do
+until Att
+attack Glissa Sunslayer>1
+until First
+mode 2
+target Grizzly Bears
+settle
+opt +1/+1
+opt harge
+opt harge
+settle
+on Grizzly Bears +1/+1 1
+on Grizzly Bears charge 0
+=== Electrodominance 1: without the target nothing is cast
+players 2
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Mountain
+hand 0 Electrodominance; Memnite
+hand 1 Shock
+do
+cast Electrodominance
+num 2
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+zone hand 0 Memnite
+ask priority 0
+=== Electrodominance 3: still there while the spell is cast, a sorcery at instant speed
+players 2
+at 2 1 Main1
+bf 0 Mountain*4; Blood Artist
+bf 1 Grizzly Bears
+hand 0 Electrodominance; Divination; Strike It Rich; Stroke of Genius
+do
+pass
+cast Electrodominance
+num 2
+target Grizzly Bears
+resolve
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 2
+noevent Divination
+y
+resolve
+count 1 Grizzly Bears 0
+=== Electrodominance 6: X is 0 for the free spell
+players 2
+bf 0 Mountain*5
+hand 0 Electrodominance; Stroke of Genius
+do
+cast Electrodominance
+num 3
+target p1
+resolve
+y
+target p0
+settle
+size hand 0 0
+life 1 17
+=== Agatha's Soul Cauldron 1: activated keywords, and no others
+players 2
+bf 0 Agatha's Soul Cauldron; Grizzly Bears !p1; Swamp*2; Mountain
+gy 0 Serra Angel; Shivan Dragon
+do
+act Agatha's Soul Cauldron > gy:Shivan Dragon
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+isnt Grizzly Bears Flying
+act Grizzly Bears
+settle
+pt Grizzly Bears 5/4
+=== Carpet of Flowers 1: another opponent each turn, no mana ability
+players 3
+bf 0 Carpet of Flowers
+bf 1 Island*2
+bf 2 Island*3
+do
+until Main2
+settle
+target p1
+stack 1
+settle
+y
+opt Green
+pool 0 GG
+until 4.Main1
+settle
+target p2
+settle
+y
+opt Green
+pool 0 GGG
+=== Exploration Broodship 1: from the graveyard at sorcery time, a land beside the cost
+players 2
+bf 0 Exploration Broodship !c8; Forest*3
+gy 0 Grizzly Bears; Ambush Viper
+do
+cast gy:Grizzly Bears
+cards Forest
+settle
+count 0 Forest 2
+count 0 Grizzly Bears 1
+cannot cast gy:Ambush Viper
+=== Crawlspace 1: two at the player, any number at the planeswalker
+players 2
+at 2 1 Main1
+bf 0 Crawlspace; Jace, Wielder of Mysteries !l9
+bf 1 Grizzly Bears*5
+do
+until Att
+refuse attack Grizzly Bears>0; Grizzly Bears>0; Grizzly Bears>0
+attack Grizzly Bears>0; Grizzly Bears>0; Grizzly Bears>Jace, Wielder of Mysteries; Grizzly Bears>Jace, Wielder of Mysteries; Grizzly Bears>Jace, Wielder of Mysteries
+until Dmg
+life 0 16
+on Jace, Wielder of Mysteries loyalty 3
+=== Bonehoard Dracosaur 1: a land in the main phase alone
+players 2
+at 2 1 End
+bf 0 Bonehoard Dracosaur
+lib 0 Forest; Island; Swamp*4
+do
+until 3.Upkeep
+settle
+count 0 Dinosaur 1
+count 0 Treasure 0
+cannot land exile:Forest
+until 3.Main1
+land exile:Forest
+=== Bonehoard Dracosaur 2: two spells, one Treasure
+players 2
+at 2 1 End
+bf 0 Bonehoard Dracosaur; Mountain
+lib 0 Shock; Divination; Swamp*4
+do
+until 3.Upkeep
+settle
+count 0 Dinosaur 0
+count 0 Treasure 1
+cast exile:Shock > p1
+settle
+life 1 18
+=== Altar of the Brood 1: with others that enter with it
+players 2
+bf 0 Plains*7
+gy 0 Altar of the Brood; Memnite; Ornithopter
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+size gy 1 2
+=== Stridehangar Automaton 1: tapped like the Treasure, no ability of it
+players 2
+bf 0 Stridehangar Automaton; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 1
+count 0 Thopter 1
+pt Thopter 2/2
+is Thopter Flying
+cannot act Thopter
+=== Stridehangar Automaton 2: a token an opponent's spell makes
+players 2
+bf 0 Stridehangar Automaton; Island*3
+bf 1 Island
+hand 0 Divination
+hand 1 An Offer You Can't Refuse
+do
+cast Divination
+pass
+cast An Offer You Can't Refuse > stack:Divination
+settle
+count 0 Treasure 2
+count 0 Thopter 1
+count 1 Thopter 0
+=== Stridehangar Automaton 4: the order of the two is chosen
+players 2
+bf 0 Stridehangar Automaton; Doubling Season; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+resolve
+ask choose-replacement 0
+replace 0
+settle
+count 0 Treasure 2
+count 0 Thopter 2
+=== Stridehangar Automaton 4: the other order
+players 2
+bf 0 Stridehangar Automaton; Doubling Season; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+resolve
+replace 1
+settle
+count 0 Treasure 2
+count 0 Thopter 1
+=== Embercleave 2: not below the red mana
+players 2
+bf 0 Embercleave; Mountain*2; Raging Goblin*5
+hand 0 Embercleave
+do
+until Att
+attack Raging Goblin>1; Raging Goblin>1; Raging Goblin>1; Raging Goblin>1; Raging Goblin>1
+cast Embercleave
+mv stack:Embercleave 6
+taps 0 2
+=== Forensic Gadgeteer 1: activated abilities, never below one mana
+players 2
+bf 0 Forensic Gadgeteer; Island*2; Mind Stone; Bonesplitter; Grizzly Bears
+hand 0 Memnite
+do
+cast Memnite
+settle
+count 0 Clue 1
+act Clue
+taps 0 1
+settle
+act Bonesplitter > Grizzly Bears
+taps 0 2
+settle
+attached Bonesplitter to Grizzly Bears
+is Memnite Artifact
+isnt Memnite Clue
+=== Misdirection 8: the new target on resolution
+players 2
+bf 0 Mountain; Grizzly Bears
+bf 1 Island*5
+hand 0 Lightning Bolt
+hand 1 Misdirection
+do
+cast Lightning Bolt > p1
+pass
+cast Misdirection > stack:Lightning Bolt
+stack 2
+resolve
+ask choose-targets 1
+target Grizzly Bears
+settle
+zone gy 0 Lightning Bolt; Grizzly Bears
+=== Ghostly Pilferer 1: beside the upkeep triggers, in any order
+players 2
+at 2 1 End
+bf 0 Ghostly Pilferer !t; Phyrexian Arena; Island*6 !t
+do
+until 3.Upkeep
+ask order-triggers 0
+order 1,0
+stack 2
+settle
+y
+settle
+taps 0 2
+size hand 0 2
+=== Ghostly Pilferer 3: the draw comes though the spell is countered
+players 2
+bf 0 Mountain*3
+bf 1 Ghostly Pilferer; Island*2
+gy 0 Faithless Looting
+hand 1 Counterspell
+do
+cast gy:Faithless Looting
+stack 2
+pass
+cast Counterspell > stack:Faithless Looting
+settle
+size hand 1 1
+zone exile Faithless Looting
+=== Erode 1: the target gone, no search
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Erode
+do
+cast Erode > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+ask priority 0
+noevent Shuffled
+=== Adagia, Windswept Bastion 3: a copy of a copy
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*3; Island*4; Mind Stone
+hand 0 Clever Impersonator
+do
+cast Clever Impersonator
+settle
+cards Mind Stone
+settle
+act Adagia, Windswept Bastion > Mind Stone~2
+settle
+count 0 Mind Stone 3
+is Mind Stone~3 Legendary
+isnt Mind Stone Legendary
+=== Adagia, Windswept Bastion 4: a Planet makes no mana by its type
+players 2
+bf 0 Adagia, Windswept Bastion; Plains
+do
+is Adagia, Windswept Bastion Planet
+isnt Adagia, Windswept Bastion Plains
+=== Adagia, Windswept Bastion 5: no counters, untapped, not attached
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*4; Bonesplitter !t !c2 !a0.6; Grizzly Bears
+do
+act Adagia, Windswept Bastion##1 > Bonesplitter
+settle
+untapped Bonesplitter~2
+on Bonesplitter~2 charge 0
+attached Bonesplitter~2 to nothing
+=== Adagia, Windswept Bastion 6: what enters triggers, with one name two stay
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*4; Ichor Wellspring
+do
+act Adagia, Windswept Bastion > Ichor Wellspring
+settle
+size hand 0 1
+count 0 Ichor Wellspring 2
+is Ichor Wellspring~2 Legendary
+isnt Ichor Wellspring Legendary
+=== Adagia, Windswept Bastion 7: another untapped creature, its power, at sorcery time
+players 2
+bf 0 Adagia, Windswept Bastion; Hill Giant; Grizzly Bears !t; Forest
+hand 0 Giant Growth
+do
+act Adagia, Windswept Bastion
+tapped Hill Giant
+cast Giant Growth > Hill Giant
+settle
+on Adagia, Windswept Bastion charge 6
+cannot act Adagia, Windswept Bastion
+=== Adagia, Windswept Bastion 9: its last power
+players 2
+bf 0 Adagia, Windswept Bastion; Hill Giant; Mountain
+hand 0 Lightning Bolt
+do
+act Adagia, Windswept Bastion
+cast Lightning Bolt > Hill Giant
+settle
+on Adagia, Windswept Bastion charge 3
+=== Adagia, Windswept Bastion 10: a copy has its own counters
+players 2
+bf 0 Exploration Broodship !c8; Sculpting Steel; Island*4; Forest
+hand 0 Clever Impersonator
+do
+is Exploration Broodship Creature
+cast Clever Impersonator
+settle
+cards Exploration Broodship
+settle
+isnt Exploration Broodship~2 Creature
+act Exploration Broodship
+settle
+on Exploration Broodship~2 charge 4
+=== Adagia, Windswept Bastion 11: of a token
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*4; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+act Adagia, Windswept Bastion > Treasure
+settle
+count 0 Treasure 2
+is Treasure~2 Legendary
+mana Treasure~2 for G
+pool 0 G
+=== Adagia, Windswept Bastion 12: an Aura token chooses, hexproof is no hindrance
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*4; Pacifism !a1.0
+bf 1 Slippery Bogle; Black Knight; Grizzly Bears
+do
+act Adagia, Windswept Bastion > Pacifism
+settle
+refuse cards Black Knight
+cards Slippery Bogle
+settle
+count 0 Pacifism 2
+attached Pacifism~2 to Slippery Bogle
+=== Adagia, Windswept Bastion 13: negative power, nothing
+players 2
+bf 0 Adagia, Windswept Bastion !c2; Char-Rumbler
+do
+act Adagia, Windswept Bastion
+settle
+on Adagia, Windswept Bastion charge 2
+=== Call of the Ring 3: the emblem, then the bearer, chosen each time
+players 2
+at 2 1 End
+bf 0 Call of the Ring; Grizzly Bears; Hill Giant
+do
+until 3.Upkeep
+settle
+cards Grizzly Bears
+settle
+y
+settle
+life 0 18
+size hand 0 1
+is Grizzly Bears Legendary
+until 5.Upkeep
+settle
+cards Grizzly Bears
+settle
+y
+settle
+life 0 16
+=== Shatterskull Smashing 4: mana value by the face
+players 2
+bf 0 Mountain*5; Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Grizzly Bears
+gy 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Island*2
+hand 1 Disdainful Stroke
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+mv gy:Shatterskull Smashing 2
+cast Shatterskull Smashing
+num 3
+target Grizzly Bears
+pass
+cast Disdainful Stroke > stack:Shatterskull Smashing
+settle
+count 1 Grizzly Bears 1
+=== Shatterskull Smashing 9: divided as it is cast, one each at least
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+cast Shatterskull Smashing
+num 3
+target Grizzly Bears; Hill Giant
+refuse divide Grizzly Bears=3; Hill Giant=0
+divide Grizzly Bears=1; Hill Giant=2
+settle
+damaged Grizzly Bears 1
+damaged Hill Giant 2
+=== Shatterskull Smashing 9: twice X from six
+players 2
+bf 0 Mountain*8
+bf 1 Serra Angel; Shivan Dragon
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+cast Shatterskull Smashing
+num 6
+target Serra Angel; Shivan Dragon
+divide Serra Angel=6; Shivan Dragon=6
+settle
+zone gy 1 Serra Angel; Shivan Dragon
+=== Guide of Souls 2: an Angel for good
+players 2
+bf 0 Guide of Souls; Grizzly Bears; Mountain; Ornithopter
+hand 0 Memnite; Shock; Raging Goblin; Ornithopter*2
+do
+cast Memnite
+settle
+cast Ornithopter
+settle
+cast Ornithopter
+settle
+life 0 23
+counters 0 energy 3
+until Att
+attack Grizzly Bears>1
+settle
+y
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Angel
+is Grizzly Bears Flying
+cast Shock > Guide of Souls
+settle
+until 2.Main1
+is Grizzly Bears Angel
+is Grizzly Bears Bear
+=== Guide of Souls 11: the only target gone, no energy
+players 2
+bf 0 Mountain*2
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Harnessed Lightning
+do
+cast Harnessed Lightning > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+counters 0 energy 0
+=== Fake Your Own Death 1: the creature's controller gets the Treasure
+players 2
+bf 0 Swamp*2; Mountain
+bf 1 Grizzly Bears
+hand 0 Fake Your Own Death; Shock
+do
+cast Fake Your Own Death > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+count 1 Treasure 1
+count 1 Grizzly Bears 1
+tapped Grizzly Bears
+count 0 Treasure 0
+=== Fake Your Own Death 2: a token leaves only the Treasure
+players 2
+bf 0 Swamp*2; Mountain; Plains*2
+hand 0 Fake Your Own Death; Shock; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Fake Your Own Death > Soldier
+settle
+cast Shock > Soldier
+settle
+count 0 Treasure 1
+count 0 Soldier 1
+=== Corpse Knight 1: a team loses one for each head
+players 4
+teams two_headed_giant
+bf 0 Corpse Knight
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 2 28
+life 3 28

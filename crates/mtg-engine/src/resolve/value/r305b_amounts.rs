@@ -3,6 +3,7 @@
 
 use mtg_core::ids::PlayerId;
 
+use super::r402_cast::Judging;
 use super::{CastTargets, ResolveError, Scope};
 use crate::choose::Target;
 use crate::object::ObjectRef;
@@ -31,7 +32,7 @@ impl Scope<'_> {
     }
 
     /// How many targets the spell being cast has, each target of each specification counted (`Amount::CastTargets`):
-    /// before its targets are announced, one for each specification it may announce.
+    /// before its targets are announced, one for each specification it may announce, or the fewest for an increase.
     pub(super) fn r305b_cast_targets(&self) -> Result<i64, ResolveError> {
         let Some(CastTargets { choices, judging }) =
             self.cast_targets.filter(|_| self.casting.is_some())
@@ -39,7 +40,8 @@ impl Scope<'_> {
             return Err(ResolveError::Invalid("no spell is being cast".into()));
         };
         let count = match judging {
-            Some(specs) => specs.len(),
+            Some(Judging { specs, least: true }) => self.least_targets(specs, |_| Ok(true))?,
+            Some(Judging { specs, .. }) => specs.len(),
             None => choices.targets.iter().flatten().count(),
         };
         Ok(i64::try_from(count).unwrap_or(i64::MAX))
@@ -55,17 +57,20 @@ impl Scope<'_> {
     ) -> Option<bool> {
         let (cast, caster) = self.casting.filter(|(cast, _)| *cast == reference.id)?;
         let CastTargets { choices, judging } = self.cast_targets?;
+        let named =
+            |target: &Target| matches!(target, Target::Player(player) if players.contains(player));
         let found = match judging {
-            Some(specs) => specs.iter().any(|spec| {
+            Some(Judging { specs, least: true }) => {
+                self.least_targets(specs, |target| Ok(named(target)))
+                    .unwrap_or(0)
+                    > 0
+            }
+            Some(Judging { specs, .. }) => specs.iter().any(|spec| {
                 crate::choose::legal_targets(self.state, spec, cast, caster)
                     .into_iter()
-                    .any(|target| matches!(target, Target::Player(player) if players.contains(&player)))
+                    .any(|target| named(&target))
             }),
-            None => choices
-                .targets
-                .iter()
-                .flatten()
-                .any(|target| matches!(target, Target::Player(player) if players.contains(player))),
+            None => choices.targets.iter().flatten().any(named),
         };
         Some(found)
     }

@@ -1,0 +1,142 @@
+=== Scheming Fence 4: a planeswalker lends no loyalty ability, and its own are stopped (CR 606.1)
+players 2
+bf 0 Plains; Island
+bf 1 Jace Beleren !l3
+hand 0 Scheming Fence
+do
+cast Scheming Fence
+settle
+cards Jace Beleren
+settle
+refuse act Scheming Fence#0
+until 2.Main1
+refuse act Jace Beleren
+=== Scheming Fence 1: it has the activated ability of a creature, paid with any color
+players 2
+bf 0 Plains; Island*2
+bf 1 Prodigal Sorcerer
+hand 0 Scheming Fence
+do
+cast Scheming Fence
+settle
+cards Prodigal Sorcerer
+settle
+until 2.Main1
+refuse act Prodigal Sorcerer
+until 3.Main1
+act Scheming Fence > p1
+settle
+life 1 19
+=== Necrotic Ooze has the loyalty abilities of a planeswalker that is a creature card in a graveyard (CR 606.1)
+players 2
+bf 0 Necrotic Ooze
+gy 0 Grist, the Hunger Tide
+lib 0 Forest*4
+do
+act Necrotic Ooze#0
+settle
+count 0 Insect 1
+on Necrotic Ooze loyalty 1
+refuse act Necrotic Ooze#0
+=== Hofri Ghostforge 2: the exiled card returns when the token leaves
+players 2
+bf 0 Hofri Ghostforge; Grizzly Bears; Mountain*2
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > Grizzly Bears
+settle
+zone exile Grizzly Bears
+is Grizzly Bears Spirit
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Lightning Bolt; Shock
+=== Hofri Ghostforge 2: with two tokens the card returns when either leaves
+players 4
+bf 0 Hofri Ghostforge; Doubling Season; Grizzly Bears; Mountain*2
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cast Lightning Bolt > Grizzly Bears~1
+settle
+zone gy 0 Grizzly Bears; Lightning Bolt; Shock
+count 0 Grizzly Bears 1
+=== Hofri Ghostforge 5: a copy of the token has the ability and returns nothing (CR 607.5)
+players 2
+bf 0 Hofri Ghostforge; Grizzly Bears; Mountain*2; Island*4
+hand 0 Shock; Lightning Bolt; Clone
+do
+cast Shock > Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears~2
+settle
+zone exile Clone; Grizzly Bears
+=== Hofri Ghostforge: a token without abilities returns nothing
+players 2
+bf 0 Hofri Ghostforge; Grizzly Bears; Mountain*2; Plains*4
+hand 0 Shock; Shock; Humility
+do
+cast Shock > Grizzly Bears
+settle
+cast Humility
+settle
+cast Shock > Grizzly Bears
+settle
+zone exile Grizzly Bears
+=== Hofri Ghostforge: a stolen token's exiled card goes to its owner's graveyard
+players 2
+bf 0 Hofri Ghostforge; Grizzly Bears; Mountain*2
+bf 1 Mountain*4
+hand 0 Shock
+hand 1 Act of Treason; Shock
+do
+cast Shock > Grizzly Bears
+settle
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Shock
+=== Void Maw copied: the copy's ability finds what its own replacement exiled (CR 607.5)
+players 2
+bf 0 Island*4; Mountain
+bf 1 Void Maw; Grizzly Bears
+hand 0 Clone; Shock
+do
+cast Clone
+settle
+cards Void Maw
+settle
+cast Shock > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 0
+settle
+zone exile Grizzly Bears
+=== Void Maw copied alone: its cost puts the card it exiled into the graveyard
+players 2
+bf 0 Island*4; Mountain*2
+bf 1 Void Maw; Grizzly Bears
+hand 0 Clone; Shock; Murder
+bf 0 Swamp*3
+do
+cast Clone
+settle
+cards Void Maw
+settle
+cast Murder > Void Maw@1
+settle
+cast Shock > Grizzly Bears
+settle
+zone exile Void Maw; Grizzly Bears
+act Void Maw
+cards Grizzly Bears
+zone exile Void Maw
+settle
+pt Void Maw 6/7

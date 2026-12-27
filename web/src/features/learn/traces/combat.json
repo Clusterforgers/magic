@@ -614,7 +614,7 @@
     "cards": [],
     "facts": {
       "attacked": false,
-      "attacking": 0,
+      "attacking": 2,
       "blocking": 0,
       "command": [],
       "creatures": [

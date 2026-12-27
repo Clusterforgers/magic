@@ -1,13 +1,15 @@
-//! Goal: `Amount::Tally` over `Entered` and `Died` counts the permanents that came onto the battlefield or went to a graveyard from it this turn, as they were then, so one that left or returned since still counts, and the next turn clears both.
+//! Goal: `Amount::Tally` over `Entered` and `Died` counts the permanents that came onto the battlefield or went to a graveyard from it this turn, as they were then, so one that left or returned since still counts, each at its own event (one that entered, grew and died in one turn entered small and died grown), and the next turn clears both.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::refs::{Pred, Ref, Selector};
-use mtg_cards::value::{Amount, TallyEvent};
+use mtg_cards::value::{Amount, CounterKind, TallyEvent};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use rstest::rstest;
 
 use super::apply_event;
+use crate::choose::Target;
+use crate::counters::CountersChanged;
 use crate::events::{Event, ZoneCause};
 use crate::fixtures::{creature, state};
 use crate::resolve::Scope;
@@ -195,4 +197,34 @@ fn a_card_put_into_a_graveyard_from_the_hand_to_the_battlefield_does_not_descend
     let event = moved(&game, "Newcomer", Zone::Hand(ME), Zone::Battlefield);
     fold(&mut game, &[event]);
     assert_eq!(descended(&game, Ref::EachPlayer), 0);
+}
+
+#[rstest]
+#[case::entered_plain(TallyEvent::Entered, vec![Pred::Modified], 0)]
+#[case::entered(TallyEvent::Entered, vec![], 1)]
+#[case::died_modified(TallyEvent::Died, vec![Pred::Modified], 1)]
+#[case::died_mine_and_modified(
+    TallyEvent::Died,
+    vec![Pred::Type(CardType::Creature), Pred::Modified, Pred::ControlledBy(Ref::You)],
+    1
+)]
+#[case::died(TallyEvent::Died, vec![], 1)]
+fn a_creature_that_entered_grew_and_died_is_read_at_each_event(
+    #[case] event: TallyEvent,
+    #[case] filter: Vec<Pred>,
+    #[case] expected: i64,
+) {
+    let mut game = table();
+    let enter = moved(&game, "Newcomer", Zone::Hand(ME), Zone::Battlefield);
+    fold(&mut game, &[enter]);
+    let newcomer = id(&game, "Newcomer");
+    let grow = Event::CountersChanged(CountersChanged {
+        on: Target::Object(game.object(newcomer).unwrap().reference()),
+        counter: CounterKind::PlusOnePlusOne,
+        delta: 1,
+    });
+    fold(&mut game, &[grow]);
+    let die = moved(&game, "Newcomer", Zone::Battlefield, Zone::Graveyard(ME));
+    fold(&mut game, &[die]);
+    assert_eq!(tally(&game, event, filter), expected);
 }

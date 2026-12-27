@@ -123,9 +123,7 @@ do
 until Att
 attack Zurgo, Thunder's Decree>1
 settle
-opt 3
-opt 0
-opt 1
+divide p1=1; p2=1
 settle
 count 0 Warrior 2
 until Main2

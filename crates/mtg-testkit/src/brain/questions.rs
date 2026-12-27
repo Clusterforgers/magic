@@ -188,6 +188,9 @@ pub fn shared(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Answer> {
 /// An amount divided among targets already chosen: what kills each opposing creature, in the order they were named, one
 /// for each of the rest, and what is left on the first.
 pub fn divided(seen: &Seen<'_>, options: &DivideOptions) -> Vec<(Target, u32)> {
+    if let Some(tokens) = &options.aimed {
+        return aimed(seen, options, u32::try_from(tokens.power).unwrap_or(0));
+    }
     let count = u32::try_from(options.among.len()).unwrap_or(u32::MAX);
     let mut shares: Shares = options.among.iter().map(|target| (*target, 1)).collect();
     let mut left = options.total.saturating_sub(count);
@@ -206,6 +209,55 @@ pub fn divided(seen: &Seen<'_>, options: &DivideOptions) -> Vec<(Target, u32)> {
     }
     if let Some((_, share)) = shares.first_mut() {
         *share += left;
+    }
+    shares
+}
+
+/// How many of the tokens of `power` that enter attacking attack whom: as many as end each opponent through every creature
+/// that may block, the one that takes the fewest first, and the rest at the greatest threat among those left.
+fn aimed(seen: &Seen<'_>, options: &DivideOptions, power: u32) -> Vec<(Target, u32)> {
+    let bodies = seen.bodies();
+    let blockers = |player: PlayerId| {
+        bodies
+            .iter()
+            .filter(|body| {
+                body.controller == player
+                    && !body.tapped
+                    && !body.cant_block
+                    && body.chars.is_creature()
+            })
+            .count()
+    };
+    let mut ends: Vec<(u32, usize)> = Vec::new();
+    for (at, target) in options.among.iter().enumerate() {
+        if let Target::Player(player) = target
+            && power > 0
+        {
+            let life = u32::try_from(seen.life(*player)).unwrap_or(0);
+            let through = u32::try_from(blockers(*player)).unwrap_or(u32::MAX);
+            ends.push((life.div_ceil(power).saturating_add(through), at));
+        }
+    }
+    ends.sort_unstable();
+    let mut shares: Shares = options.among.iter().map(|target| (*target, 0)).collect();
+    let mut left = options.total;
+    for (need, at) in ends {
+        if need <= left {
+            shares[at].1 = need;
+            left -= need;
+        }
+    }
+    let threat = |target: &Target| match target {
+        Target::Player(player) => threat::player_threat(seen, *player, &bodies),
+        Target::Object(_) => 0.0,
+    };
+    let rest = (0..shares.len()).max_by(|a, b| {
+        let of = |at: usize| (shares[at].1 == 0, threat(&shares[at].0));
+        let ((free, worth), (other, than)) = (of(*a), of(*b));
+        free.cmp(&other).then(worth.total_cmp(&than)).then(b.cmp(a))
+    });
+    if let Some(at) = rest {
+        shares[at].1 += left;
     }
     shares
 }

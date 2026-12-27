@@ -65,15 +65,15 @@ const EARLY: &[Deck] = &[Deck::Plain(&[
     (2, 2, 4),
 ])];
 const LATE: &[Deck] = &[Deck::Plain(&[
-    (4, 2, 2),
-    (4, 2, 1),
-    (4, 2, 3),
-    (5, 2, 2),
-    (5, 2, 3),
-    (5, 2, 1),
-    (6, 3, 2),
-    (6, 3, 3),
-    (6, 2, 4),
+    (4, 4, 5),
+    (4, 3, 6),
+    (4, 4, 6),
+    (5, 5, 5),
+    (5, 4, 7),
+    (5, 5, 6),
+    (6, 6, 6),
+    (6, 5, 7),
+    (6, 6, 7),
 ])];
 /// Small creatures and big ones of the same costs.
 const SMALL: &[Deck] = &[Deck::Plain(&[

@@ -38,7 +38,7 @@ impl Pass<'_> {
         match self.attach_copied_auras()? {
             Attaching::Ask(decision) => Ok(Run::Ask(decision)),
             Attaching::StaysOut => self.run(),
-            Attaching::Done => Ok(Run::Done),
+            Attaching::Done => Ok(self.ce7_aim_added()?.map_or(Run::Done, Run::Ask)),
         }
     }
 

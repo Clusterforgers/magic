@@ -1,0 +1,89 @@
+=== Blade of Selves with Doubling Season: each token chooses the player or their planeswalker (CR 702.116a)
+players 3
+at 5 0 Main1
+bf 0 Grizzly Bears; Blade of Selves !a0.0; Doubling Season
+bf 2 Jace Beleren !l5
+do
+until Att
+attack Grizzly Bears>1
+settle
+opt PlayerId(2)
+opt Jace Beleren
+settle
+count 0 Grizzly Bears 3
+until EndC
+life 1 18
+life 2 18
+on Jace Beleren loyalty 3
+=== Blade of Selves with Doubling Season: without a planeswalker nothing more is asked
+players 4
+at 5 0 Main1
+bf 0 Grizzly Bears; Blade of Selves !a0.0; Doubling Season
+do
+until Att
+attack Grizzly Bears>1
+settle
+opt PlayerId(2)
+opt PlayerId(3)
+settle
+count 0 Grizzly Bears 5
+until EndC
+life 1 18
+life 2 16
+life 3 16
+=== Hero of Bladehold with Doubling Season: one question aims the added Soldiers (CR 508.4)
+players 3
+at 5 0 Main1
+bf 0 Hero of Bladehold; Doubling Season
+do
+until Att
+attack Hero of Bladehold>1
+settle
+divide p1=2
+divide p2=2
+settle
+count 0 Soldier 4
+attacking Soldier~1>1
+attacking Soldier~4>2
+=== Hero of Bladehold with Doubling Season: the added Soldiers attack two players
+players 3
+at 5 0 Main1
+bf 0 Hero of Bladehold; Doubling Season
+do
+until Att
+attack Hero of Bladehold>1
+settle
+divide p1=2
+divide p1=1; p2=1
+settle
+count 0 Soldier 4
+attacking Soldier~3>1
+attacking Soldier~4>2
+=== Hero of Bladehold with two seats: nothing is asked
+players 2
+at 5 0 Main1
+bf 0 Hero of Bladehold; Doubling Season
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 4
+until EndC
+life 1 9
+=== Adeline with Doubling Season: an added Human stays with its opponent, or goes for their planeswalker
+players 3
+at 5 0 Main1
+bf 0 Adeline, Resplendent Cathar; Doubling Season
+bf 2 Jace Beleren !l5
+do
+until Att
+attack Adeline, Resplendent Cathar>1
+settle
+opt PlayerId(2)
+opt Jace Beleren
+settle
+count 0 Human 4
+until EndC
+life 1 13
+life 2 19
+on Jace Beleren loyalty 4

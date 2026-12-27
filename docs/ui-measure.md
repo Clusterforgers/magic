@@ -111,6 +111,12 @@ Readers are a stand-in for people: language models that see one picture and one 
 
 `web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
 
+### An evening
+
+`node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
+
+`node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
+
 ### What happened
 
 `web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.

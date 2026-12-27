@@ -203,8 +203,17 @@ class Seen4 {
   }
 }
 
-/** The headline and the rows of the finished-seats list of the game-over screen. */
-async function finish(page: Page): Promise<{ headline: string; rows: string[] }> {
+/** A row of the finished seats as a stranger would read it: the page of `viewer` says "your attack" where the others name them. */
+const toldByName = (row: string, viewer: string): string =>
+  row
+    .replace(/\s+/g, ' ')
+    .replace(/you(?=[A-Z])/, '')
+    .replace(/\byour own\b/, 'their own')
+    .replace(/\b(paid) your last\b/i, '$1 their last')
+    .replace(/\byour\b/, `${viewer}'s`)
+
+/** The headline and the rows of the finished-seats list of the game-over screen of `viewer`. */
+async function finish(page: Page, viewer: string): Promise<{ headline: string; rows: string[] }> {
   const headline = (await page.getByRole('heading', { level: 1 }).textContent()) ?? ''
   const rows = await page
     .getByRole('list', { name: 'How each seat finished' })
@@ -212,7 +221,7 @@ async function finish(page: Page): Promise<{ headline: string; rows: string[] }>
     .allTextContents()
   return {
     headline,
-    rows: rows.map((row) => row.replace(/\s+/g, ' ').replace(/you(Winner|Lost|Draw)/, '$1')),
+    rows: rows.map((row) => toldByName(row, viewer)),
   }
 }
 
@@ -302,7 +311,7 @@ test.describe('four-seat Commander', () => {
 
       // Every seat is told the game is over, and they agree on who won and how each seat finished.
       for (const { page } of players) await expect(page.locator('#over-title')).toBeVisible()
-      const ends = await Promise.all(players.map(({ page }) => finish(page)))
+      const ends = await Promise.all(players.map(({ page, name }) => finish(page, name)))
       expect(ends.map((end) => end.headline).sort(), 'one seat won, three lost').toEqual([
         'You lost',
         'You lost',

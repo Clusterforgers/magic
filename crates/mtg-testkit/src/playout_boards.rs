@@ -1,17 +1,30 @@
 //! Boards a bot's playout meets, for counting what the engine's answers cost on them: a big table of four, tokens with
-//! counters, mana rocks and an early turn (`docs/performance.md`, Playouts). The example `board_cost` plays them out.
+//! counters, mana rocks and an early turn, and the moments that hold a table up: hundreds of tokens made at once, a raid of
+//! tokens that enter attacking, a sweep of a hundred creatures, a hoard of Treasures (`docs/performance.md`, Playouts). The
+//! example `board_cost` plays them out.
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::assemble::token_definition;
+use mtg_cards::builtin;
 use mtg_cards::value::CounterKind;
+use mtg_core::card::Subtype;
+use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::caps::caps;
+use mtg_engine::combat::AttackTarget;
+use mtg_engine::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::turn::Step;
-use mtg_engine::{GameSetup, PresetPermanent};
+use mtg_engine::zones::Zone;
+use mtg_engine::{Engine, GameSetup, GameState, PresetPermanent};
 
 use crate::cards::free_creature;
-use crate::corpus::card;
+use crate::corpus::{CorpusError, card};
 use crate::scenario::{Scenario, ScenarioError, ready, tapped, with_counters};
+
+/// The turn of a board late in a game.
+const TURN: u32 = 41;
 
 /// Seats at every board.
 pub const SEATS: usize = 4;
@@ -30,15 +43,27 @@ pub enum PlayoutBoard {
     Rocks,
     /// The third turn: a few lands and a creature a seat, a full hand.
     Early,
+    /// Krenko makes three hundred Goblins at once under two doublers, an anthem and a trigger that looks at each.
+    Swarm,
+    /// Two hundred copies of the tokens of a turn enter attacking three seats and are sacrificed at its end.
+    Raid,
+    /// A hundred creatures die at once while two permanents watch each of them die.
+    Sweep,
+    /// Mana rocks beside a crowd of Treasures.
+    Hoard,
 }
 
 impl PlayoutBoard {
     /// Every board.
-    pub const ALL: [PlayoutBoard; 4] = [
+    pub const ALL: [PlayoutBoard; 8] = [
         PlayoutBoard::Big,
         PlayoutBoard::Tokens,
         PlayoutBoard::Rocks,
         PlayoutBoard::Early,
+        PlayoutBoard::Swarm,
+        PlayoutBoard::Raid,
+        PlayoutBoard::Sweep,
+        PlayoutBoard::Hoard,
     ];
 
     /// The board's name on a command line.
@@ -48,6 +73,10 @@ impl PlayoutBoard {
             PlayoutBoard::Tokens => "tokens",
             PlayoutBoard::Rocks => "rocks",
             PlayoutBoard::Early => "early",
+            PlayoutBoard::Swarm => "swarm",
+            PlayoutBoard::Raid => "raid",
+            PlayoutBoard::Sweep => "sweep",
+            PlayoutBoard::Hoard => "hoard",
         }
     }
 
@@ -58,7 +87,7 @@ impl PlayoutBoard {
 
     /// [`PlayoutBoard::setup`] with the cards `card` gives for their names.
     pub fn setup_with(self, card: Cards<'_>) -> Result<GameSetup, ScenarioError> {
-        let turn = if self == PlayoutBoard::Early { 5 } else { 41 };
+        let turn = if self == PlayoutBoard::Early { 5 } else { TURN };
         let mut table = Scenario::new(SEATS)
             .format(Arc::new(Commander))
             .seed(11)
@@ -72,6 +101,59 @@ impl PlayoutBoard {
                 .battlefield(seat, self.permanents(card, seat)?);
         }
         table.setup()
+    }
+
+    /// The answer the board is there for, when this is the question for it: the move that makes the tokens, sends the raid
+    /// or sweeps the table. The first seat makes it and nobody else plays before it.
+    pub fn scripted(self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+        let state = engine.state();
+        let first = decision.player == PlayerId::from_index(0);
+        match &decision.kind {
+            DecisionKind::Priority(options) if first => {
+                let of = |id: ObjectId, name: &str| {
+                    state
+                        .object(id)
+                        .is_some_and(|object| object.card().name == name)
+                };
+                let action = match self {
+                    PlayoutBoard::Swarm | PlayoutBoard::Raid => options
+                        .abilities
+                        .iter()
+                        .find(|ability| of(ability.object, "Krenko, Mob Boss"))
+                        .map(|ability| PriorityAction::Activate(*ability)),
+                    PlayoutBoard::Sweep => options
+                        .castable
+                        .iter()
+                        .find(|card| of(**card, "Wrath of God"))
+                        .map(|card| PriorityAction::CastSpell(*card)),
+                    _ => return None,
+                };
+                Some(Answer::Priority(action.unwrap_or(PriorityAction::Pass)))
+            }
+            DecisionKind::DeclareAttackers(options) if first && self == PlayoutBoard::Raid => {
+                let singer = options.attackers.iter().find(|option| {
+                    state
+                        .object(option.object)
+                        .is_some_and(|object| object.card().name == "Redoubled Stormsinger")
+                })?;
+                Some(Answer::DeclareAttackers(vec![(
+                    singer.object,
+                    AttackTarget::Player(PlayerId::from_index(1)),
+                )]))
+            }
+            _ => None,
+        }
+    }
+
+    /// Whether what the board is there for is done, `given` answers in.
+    pub fn is_over(self, state: &GameState, given: usize) -> bool {
+        match self {
+            PlayoutBoard::Swarm | PlayoutBoard::Sweep => {
+                given > 6 && state.zone(Zone::Stack).is_empty()
+            }
+            PlayoutBoard::Raid => state.turn().number() > TURN,
+            _ => false,
+        }
     }
 
     fn hand(self, card: Cards<'_>, seat: usize) -> Result<Vec<Arc<CardDefinition>>, ScenarioError> {
@@ -102,7 +184,11 @@ impl PlayoutBoard {
                 seat,
                 4,
             ),
-            PlayoutBoard::Rocks => turned(
+            PlayoutBoard::Swarm | PlayoutBoard::Raid => {
+                turned(card, &["Murder", "Serra Angel", "Counterspell"], seat, 3)
+            }
+            PlayoutBoard::Sweep => turned(card, &["Wrath of God", "Murder", "Forest"], seat, 3),
+            PlayoutBoard::Rocks | PlayoutBoard::Hoard => turned(
                 card,
                 &[
                     "Gray Merchant of Asphodel",
@@ -146,6 +232,8 @@ impl PlayoutBoard {
         turned(card, LIBRARY, seat * 3, cards)
     }
 
+    // A table: what stands on each board.
+    #[allow(clippy::too_many_lines)]
     fn permanents(
         self,
         card: Cards<'_>,
@@ -223,6 +311,41 @@ impl PlayoutBoard {
                     2,
                 )?);
             }
+            PlayoutBoard::Swarm if seat == 0 => {
+                out.extend(standing(card, SWARM, 0, SWARM.len())?);
+                out.extend(vec![ready(goblin()); 74]);
+            }
+            PlayoutBoard::Raid if seat == 0 => {
+                out.extend(standing(card, RAID, 0, RAID.len())?);
+                out.extend(vec![ready(goblin()); 49]);
+            }
+            PlayoutBoard::Swarm | PlayoutBoard::Raid => {
+                out.extend(standing(
+                    card,
+                    &["Serra Angel", "Grizzly Bears", "Glorious Anthem"],
+                    seat,
+                    6,
+                )?);
+            }
+            PlayoutBoard::Sweep => {
+                out.extend(vec![ready(free_creature("Soldier", 1, 1)); 24]);
+                out.extend(standing(
+                    card,
+                    &[
+                        "Blood Artist",
+                        "Zulaport Cutthroat",
+                        "Serra Angel",
+                        "Grizzly Bears",
+                    ],
+                    seat,
+                    1,
+                )?);
+            }
+            PlayoutBoard::Hoard => {
+                out.extend(standing(card, ROCKS, seat, ROCKS.len())?);
+                out.extend(vec![ready(treasure()?); 40]);
+                out.extend(standing(card, &["Serra Angel", "Llanowar Elves"], seat, 2)?);
+            }
             PlayoutBoard::Rocks => {
                 out.extend(standing(card, ROCKS, seat, ROCKS.len())?);
                 out.extend(standing(
@@ -248,6 +371,38 @@ impl PlayoutBoard {
         }
         Ok(out)
     }
+}
+
+/// What makes a swarm.
+const SWARM: &[&str] = &[
+    "Krenko, Mob Boss",
+    "Doubling Season",
+    "Parallel Lives",
+    "Glorious Anthem",
+    "Impact Tremors",
+];
+
+/// What makes a raid.
+const RAID: &[&str] = &[
+    "Krenko, Mob Boss",
+    "Redoubled Stormsinger",
+    "Parallel Lives",
+    "Glorious Anthem",
+];
+
+/// A Goblin as Krenko makes them.
+fn goblin() -> Arc<CardDefinition> {
+    let mut goblin = (*free_creature("Goblin", 1, 1)).clone();
+    goblin.subtypes.push(Subtype("Goblin".to_owned()));
+    Arc::new(goblin)
+}
+
+/// The predefined Treasure token.
+fn treasure() -> Result<Arc<CardDefinition>, ScenarioError> {
+    let unknown = || ScenarioError::from(CorpusError::UnknownCard("treasure".to_owned()));
+    let library = builtin::library().map_err(|_| unknown())?;
+    let file = library.token("treasure").ok_or_else(unknown)?;
+    Ok(Arc::new(token_definition(&file.token, &caps())))
 }
 
 /// Artifacts that make mana.

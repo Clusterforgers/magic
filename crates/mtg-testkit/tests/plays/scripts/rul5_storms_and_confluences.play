@@ -1,0 +1,529 @@
+=== Cleric Class 4: two lifelinkers are two gains, each one more
+players 2
+bf 0 Cleric Class; Vampire Nighthawk; Child of Night
+do
+until Att
+attack Vampire Nighthawk>1; Child of Night>1
+until Main2
+life 0 26
+life 1 16
+=== Cleric Class 11: level 3 only from level 2, and level 2 once
+players 2
+bf 0 Cleric Class; Plains*14
+gy 0 Craw Wurm
+do
+cannot act Cleric Class##1
+act Cleric Class
+settle
+cannot act Cleric Class##1
+act Cleric Class
+settle
+target gy:Craw Wurm
+settle
+target Craw Wurm
+settle
+life 0 25
+on Craw Wurm +1/+1 1
+=== Courser of Kruphix 3: not with a spell on the stack, 4 the land play of the turn
+players 2
+bf 0 Courser of Kruphix; Forest*2
+lib 0 Forest*3
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+cannot land lib:Forest
+settle
+land lib:Forest
+settle
+life 0 21
+cannot land lib:Forest
+=== Courser of Kruphix 3: not on another's turn
+players 2
+at 2 1 Main1
+bf 0 Courser of Kruphix
+lib 0 Forest*3
+do
+pass
+cannot land lib:Forest
+=== Courser of Kruphix 4: with Azusa's more lands, two more
+players 2
+bf 0 Courser of Kruphix; Azusa, Lost but Seeking
+lib 0 Forest*5
+do
+land lib:Forest
+settle
+land lib:Forest
+settle
+land lib:Forest
+settle
+cannot land lib:Forest
+life 0 23
+=== Thousand-Year Storm 1: a countered spell counts
+players 2
+bf 0 Thousand-Year Storm; Mountain*2
+bf 1 Island*2
+hand 0 Shock*2
+hand 1 Counterspell
+do
+cast Shock > p1
+resolve
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+cast Shock > p1
+settle
+n
+settle
+life 1 16
+=== Thousand-Year Storm 3: a spell without targets is copied too, 4 first the copy
+players 2
+bf 0 Thousand-Year Storm; Mountain; Island*4
+hand 0 Shock; Divination
+do
+cast Shock > p1
+settle
+cast Divination
+resolve
+stack 2
+resolve
+size hand 0 2
+settle
+size hand 0 4
+=== Thousand-Year Storm 4: countered in response, the copies are made all the same
+players 2
+bf 0 Thousand-Year Storm; Mountain*2
+bf 1 Island*2
+hand 0 Shock*2
+hand 1 Counterspell
+do
+cast Shock > p1
+settle
+life 1 18
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+n
+settle
+life 1 16
+zone gy 1 Counterspell
+=== Thousand-Year Storm 7: the copy keeps X
+players 2
+bf 0 Thousand-Year Storm; Mountain*5
+hand 0 Shock; Blaze
+do
+cast Shock > p1
+settle
+cast Blaze
+num 3
+target p1
+settle
+n
+settle
+life 1 12
+=== Shiny Impetus 1: tapped, it does not attack
+players 2
+at 2 1 Main1
+bf 0 Shiny Impetus !a1.0
+bf 1 Hill Giant !t
+do
+until 2.Main2
+life 0 20
+count 0 Treasure 0
+=== Shiny Impetus 1: untapped, it must
+players 3
+at 2 1 Main1
+bf 0 Shiny Impetus !a1.0
+bf 1 Hill Giant
+do
+until Att
+refuse attack Hill Giant>0
+attack Hill Giant>2
+settle
+count 0 Treasure 1
+=== Contagion Clasp 1: proliferated with nothing chosen
+players 2
+bf 0 Contagion Clasp; Forest*4; Core Prowler; Flux Channeler; Ezuri, Stalker of Spheres
+do
+act Contagion Clasp
+settle
+size hand 0 1
+=== Rings of Brighthearth 2: once a trigger, 3 the copy has the same X
+players 2
+bf 0 Rings of Brighthearth; Mountain*9; Walking Ballista !p2; Crypt Rats; Swamp*3
+do
+act Crypt Rats
+num 2
+settle
+y
+settle
+taps 0 4
+life 1 16
+=== Rings of Brighthearth 1: an ability paid with mana that adds mana is a mana ability
+players 2
+bf 0 Rings of Brighthearth; Forest*4; Prophetic Prism; Signal Pest; Simic Signet
+do
+mana Simic Signet for G
+stack 0
+=== Rings of Brighthearth 5: new target for the copy or none
+players 2
+bf 0 Rings of Brighthearth; Forest*2; Prodigal Sorcerer
+bf 1 Memnite; Ornithopter
+do
+act Prodigal Sorcerer > Memnite
+resolve
+y
+settle
+y
+target p1
+settle
+life 1 19
+count 1 Memnite 0
+=== Darksteel Forge 1: the damage kills once it has gone
+players 2
+bf 0 Darksteel Forge; Memnite; Mountain; Forest*2
+hand 0 Shock; Naturalize
+do
+cast Shock > Memnite
+settle
+count 0 Memnite 1
+cast Naturalize > Memnite
+settle
+count 0 Memnite 1
+=== Darksteel Forge 1: the Forge no artifact any more, it dies
+players 2
+bf 0 Darksteel Forge; Memnite; Mountain; Plains*7
+hand 0 Shock; Scour from Existence
+do
+cast Shock > Memnite
+settle
+count 0 Memnite 1
+cast Scour from Existence > Darksteel Forge
+settle
+count 0 Memnite 0
+=== Elven Chorus 1: kicked from the library
+players 2
+bf 0 Elven Chorus; Forest*9
+lib 0 Kavu Titan; Forest*2
+do
+cast lib:Kavu Titan
+costs 0
+settle
+on Kavu Titan +1/+1 3
+taps 0 5
+=== Adrix and Nev, Twincasters 2: one ward unpaid counters the spell
+players 2
+bf 0 Adrix and Nev, Twincasters*1; Waterfall Aerialist
+bf 1 Mountain*4
+hand 1 Arc Trail
+at 2 1 Main1
+do
+cast Arc Trail > Adrix and Nev, Twincasters | Waterfall Aerialist
+order
+stack 3
+settle
+y
+settle
+n
+settle
+count 0 Adrix and Nev, Twincasters 1
+count 0 Waterfall Aerialist 1
+zone gy 1 Arc Trail
+=== Goldvein Hydra 1: the power it had, with what was added
+players 2
+bf 0 Goldvein Hydra !p3; Swamp*3; Bonesplitter !a0.0
+hand 0 Murder
+do
+cast Murder > Goldvein Hydra
+settle
+count 0 Treasure 5
+tapped Treasure
+=== No Mercy 1: one's own creature too, and no combat
+players 2
+bf 0 No Mercy; Prodigal Sorcerer
+do
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+count 0 Prodigal Sorcerer 0
+=== Echoes of Eternity 2: counters it enters with are no trigger
+players 2
+bf 0 Echoes of Eternity; Wastes*2
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 1
+settle
+count 0 Walking Ballista 2
+on Walking Ballista +1/+1 1
+=== Echoes of Eternity 10: two of them, four copies
+players 2
+bf 0 Echoes of Eternity*2
+hand 0 Memnite
+do
+cast Memnite
+settle
+count 0 Memnite 5
+=== Echoes of Eternity 11: the copy of a spell is not cast
+players 2
+bf 0 Echoes of Eternity; Wastes*10
+hand 0 Kozilek's Return; Desolation Twin
+do
+cast Desolation Twin
+settle
+count 0 Desolation Twin 2
+count 0 Eldrazi 2
+=== Imperious Perfect 1: the damage kills once the bonus has gone
+players 2
+bf 0 Imperious Perfect; Llanowar Elves; Mountain*2; Swamp*3
+hand 0 Gut Shot; Murder
+do
+cast Gut Shot > Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+cast Murder > Imperious Perfect
+settle
+count 0 Llanowar Elves 0
+=== Delayed Blast Fireball 2: foretold with a spell on the stack
+players 2
+bf 0 Island*6
+hand 0 Delayed Blast Fireball; Divination
+do
+cast Divination
+foretell Delayed Blast Fireball
+stack 1
+zone exile Delayed Blast Fireball
+=== Iroas, God of Victory 1: without abilities, still no creature
+players 2
+bf 0 Iroas, God of Victory; Hill Giant
+bf 1 Humility
+do
+isnt Iroas, God of Victory Creature
+is Iroas, God of Victory Enchantment
+=== Silent Hallcreeper 2: no counters copied, 5 nothing enters, 7 its own abilities gone
+players 2
+bf 0 Silent Hallcreeper; Wall of Omens !p2
+do
+until Att
+attack Silent Hallcreeper>1
+until Dmg
+mode 2
+target Wall of Omens
+settle
+count 0 Wall of Omens 2
+size hand 0 0
+pt Wall of Omens 0/4
+on Wall of Omens +1/+1 0
+is Wall of Omens Defender
+isnt Wall of Omens~2 Unblockable
+=== Silent Hallcreeper 1: a mode only once
+players 2
+bf 0 Silent Hallcreeper
+do
+until Att
+attack Silent Hallcreeper>1
+until Dmg
+mode 0
+settle
+until 3.Att
+attack Silent Hallcreeper>1
+until 3.Dmg
+refuse mode 0
+mode 1
+=== Silent Hallcreeper 3: a token as it was made, 6 a target gone
+players 2
+bf 0 Silent Hallcreeper; Imperious Perfect; Forest
+do
+act Imperious Perfect
+settle
+pt Elf Warrior 2/2
+until Att
+attack Silent Hallcreeper>1
+until Dmg
+mode 2
+target Elf Warrior
+settle
+count 0 Elf Warrior 2
+pt Elf Warrior 2/2
+=== Reverberate 1: another's spell without targets, 7 "you" is the copy's controller
+players 2
+bf 0 Mountain*2
+bf 1 Island*3
+hand 0 Reverberate
+hand 1 Divination
+at 2 1 Main1
+do
+cast Divination
+pass
+cast Reverberate > stack:Divination
+resolve
+resolve
+size hand 0 2
+size hand 1 0
+settle
+size hand 1 2
+=== Reverberate 6: the copy of Fling has the sacrificed power
+players 2
+bf 0 Mountain*4; Hill Giant
+hand 0 Fling; Reverberate
+do
+cast Fling
+target p1
+cast Reverberate > stack:Fling
+settle
+n
+settle
+life 1 14
+=== Rankle, Master of Pranks 3: a mode no one is touched by, 4 one after another
+players 2
+bf 0 Rankle, Master of Pranks
+lib 0 Forest*3
+lib 1 Forest*3
+do
+until Att
+attack Rankle, Master of Pranks>1
+until Dmg
+settle
+mode 0,1,2
+settle
+life 0 19
+life 1 16
+size hand 0 1
+size hand 1 1
+zone gy 0 Rankle, Master of Pranks
+=== Underworld Dreams 1: into the hand without drawing
+players 2
+at 2 1 Main1
+bf 0 Underworld Dreams
+bf 1 Forest*2; Swamp*2
+lib 1 Forest*5
+gy 1 Grizzly Bears
+hand 1 Raise Dead; Night's Whisper
+do
+cast Raise Dead > gy:Grizzly Bears
+settle
+life 1 20
+=== Underworld Dreams 2: two cards, two triggers
+players 2
+at 2 1 Main1
+bf 0 Underworld Dreams
+bf 1 Island*3
+lib 1 Forest*5
+hand 1 Divination
+do
+cast Divination
+resolve
+stack 2
+settle
+life 1 18
+=== Comet Storm 2: kicked twice, three targets
+players 2
+bf 0 Mountain*6
+bf 1 Memnite; Grizzly Bears
+hand 0 Comet Storm
+do
+cast Comet Storm
+num 2
+num 2
+target p1; Memnite; Grizzly Bears
+settle
+life 1 18
+=== Arid Archway 1: alone, it returns itself
+players 2
+hand 0 Arid Archway
+do
+land Arid Archway
+settle
+zone hand 0 Arid Archway
+=== Dark Deal 1: one card or none, nothing drawn
+players 3
+bf 0 Swamp*3
+hand 0 Dark Deal; Memnite; Ornithopter; Shock
+hand 1 Memnite
+do
+cast Dark Deal
+settle
+size hand 0 2
+size hand 1 0
+size hand 2 0
+size gy 1 1
+alive 2
+=== Concordant Crossroads 2: the older world goes
+players 2
+bf 0 Concordant Crossroads
+bf 1 Forest
+at 2 1 Main1
+hand 1 Concordant Crossroads
+do
+cast Concordant Crossroads
+settle
+count 0 Concordant Crossroads 0
+count 1 Concordant Crossroads 1
+=== Uthros Research Craft 1: before the spell, countered or not
+players 2
+bf 0 Uthros Research Craft !kcharge=3
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+do
+cast Memnite
+stack 2
+pass
+cast Counterspell > stack:Memnite
+settle
+size hand 0 1
+on Uthros Research Craft charge 4
+count 0 Memnite 0
+=== Pawn of Ulamog 1: two of them, 2 each death
+players 2
+bf 0 Pawn of Ulamog*2; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+resolve
+settle
+y
+settle
+y
+settle
+y
+settle
+y
+settle
+y
+settle
+y
+settle
+count 0 Eldrazi Spawn 6
+=== Monumental Henge 1: together with the only Plains it is tapped
+players 2
+bf 0 Forest*4
+gy 0 Plains; Monumental Henge
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+tapped Monumental Henge
+=== Monumental Henge 1: with a Plains there, untapped
+players 2
+bf 0 Plains
+hand 0 Monumental Henge
+do
+land Monumental Henge
+settle
+untapped Monumental Henge
+=== Mystic Confluence 5: the only target gone, no card
+players 2
+bf 0 Island*5; Viscera Seer; Memnite
+hand 0 Mystic Confluence
+do
+cast Mystic Confluence
+mode 1,2,2
+target Memnite
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size hand 0 0

@@ -100,7 +100,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = optional::add(ctx, choices, mana);
     let mana = super::splice::add(ctx, choices, mana);
     let mana = price::add(ctx, choices, mana);
-    let mana = x::add(ctx, choices, mana);
+    let mana = match ctx.what {
+        What::Ability(_) => mana,
+        _ => x::add(ctx, choices, mana),
+    };
     let mana = modifiers::apply(ctx, choices, mana);
     let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
     let mana = r301_offering_reduce(ctx, choices, mana);
@@ -285,6 +288,11 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 )
                 .ok()?
                 .at(x);
+                // The X is a part of the cost before anything changes it (CR 601.2f).
+                let price = Price {
+                    mana: x::add(ctx, choices, price.mana.clone()),
+                    ..price
+                };
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
@@ -338,43 +346,62 @@ pub(super) fn mana_of(ctx: &Ctx<'_>, choices: &Choices) -> Option<ManaCost> {
     of(ctx, choices)?.mana
 }
 
-/// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs, none
-/// and each alone of many, then each of the `barred` ones alone. A total that cannot be worked out is left
-/// out, and a set of several says whether it cannot all be paid now.
+/// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs; none,
+/// each alone and each two of many; then each of the `barred` ones alone. A total that cannot be worked out is left
+/// out, and a set of several says whether it cannot all be paid now. While the X of the cost is open only the sets that
+/// cannot be paid even with an X of 0 are told, with that mana.
 pub(super) fn with_each(
     ctx: &Ctx<'_>,
     offered: &[OptionalCost],
     barred: &[BarredCost],
     with: impl Fn(&[usize]) -> Choices,
 ) -> Vec<CostsTotal> {
-    let sets: Vec<Vec<usize>> = if offered.len() > CostsOptions::SETS {
-        std::iter::once(Vec::new())
-            .chain(offered.iter().map(|cost| vec![cost.index]))
-            .collect()
-    } else {
-        (0..1usize << offered.len())
-            .map(|set| {
-                let taken = offered.iter().enumerate();
-                taken
-                    .filter(|(at, _)| set & (1 << at) != 0)
-                    .map(|(_, cost)| cost.index)
-                    .collect()
-            })
-            .collect()
-    };
-    sets.into_iter()
+    sets_of(offered)
+        .into_iter()
         .chain(barred.iter().map(|cost| vec![cost.index]))
         .filter_map(|costs| {
-            let choices = with(&costs);
+            let mut choices = with(&costs);
+            let open = ctx.needs.x.is_some() && choices.x.is_none();
+            if open {
+                choices.x = Some(0);
+            }
             let mana = mana_of(ctx, &choices)?;
             let unpaid =
                 costs.len() > 1 && !of(ctx, &choices).is_some_and(|total| affordable(ctx, &total));
-            Some(CostsTotal {
+            (unpaid || !open).then_some(CostsTotal {
                 costs,
                 mana,
                 unpaid,
             })
         })
+        .collect()
+}
+
+/// The sets of `offered` whose total is told: every set of at most [`CostsOptions::SETS`] costs, else none, each alone
+/// and each two, the pairs of the first [`CostsOptions::PAIRED`] only.
+fn sets_of(offered: &[OptionalCost]) -> Vec<Vec<usize>> {
+    let index: Vec<usize> = offered.iter().map(|cost| cost.index).collect();
+    if index.len() <= CostsOptions::SETS {
+        return (0..1usize << index.len())
+            .map(|set| {
+                let taken = index.iter().enumerate();
+                taken
+                    .filter(|(at, _)| set & (1 << at) != 0)
+                    .map(|(_, cost)| *cost)
+                    .collect()
+            })
+            .collect();
+    }
+    let paired = index.get(..CostsOptions::PAIRED).unwrap_or(&index);
+    let pairs = paired.iter().enumerate().flat_map(|(at, one)| {
+        paired
+            .iter()
+            .skip(at + 1)
+            .map(move |other| vec![*one, *other])
+    });
+    std::iter::once(Vec::new())
+        .chain(index.iter().map(|cost| vec![*cost]))
+        .chain(pairs)
         .collect()
 }
 

@@ -843,6 +843,7 @@ mod tests {
             paid: Box::default(),
             mode: None,
             keeps: false,
+            ce7_why: None,
         })
     }
 

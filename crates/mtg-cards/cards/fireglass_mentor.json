@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Main2", "whose": "You" } },
+            "when": { "StepBegins": { "step": "SecondMain", "whose": "You" } },
             "if": {
               "Compare": {
                 "left": { "Tallied": { "who": "Opponents", "what": "LifeLost" } },

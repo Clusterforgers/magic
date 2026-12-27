@@ -1,0 +1,54 @@
+=== Painful Truths draws for three colors (converge)
+players 2
+bf 0 Swamp*4; Plains; Island
+hand 0 Painful Truths
+lib 0 Forest*9
+do
+cast Painful Truths
+settle
+size hand 0 3
+=== Painful Truths with one color alone
+players 2
+bf 0 Swamp*4
+hand 0 Painful Truths
+lib 0 Forest*9
+do
+cast Painful Truths
+settle
+size hand 0 1
+=== Painful Truths gives up no Treasure for a color
+players 2
+bf 0 Swamp*3; Lotus Petal
+hand 0 Painful Truths
+lib 0 Forest*9
+do
+cast Painful Truths
+settle
+size hand 0 1
+count 0 Lotus Petal 1
+=== Court Hussar is not sacrificed: {W} was spent
+players 2
+bf 0 Island*4; Plains
+hand 0 Court Hussar
+lib 0 Forest*9
+do
+cast Court Hussar
+settle
+settle
+count 0 Court Hussar 1
+=== Slaying Fire deals 4: three red mana, though the Mountains are fewer (adamant)
+players 2
+bf 0 Forest*4; Mountain*3
+hand 0 Slaying Fire
+do
+cast Slaying Fire > p1
+settle
+life 1 16
+=== Slaying Fire deals 3 where three red are not there
+players 2
+bf 0 Forest*4; Mountain*2
+hand 0 Slaying Fire
+do
+cast Slaying Fire > p1
+settle
+life 1 17

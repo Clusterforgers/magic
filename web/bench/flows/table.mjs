@@ -48,6 +48,8 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a phone's dock holds "End turn" itself on the seat's own turn. */
+const END_TURN_OUT = '5a953fb7c'
 /** The commit from which a spectator chooses whose side they watch from. */
 const SIDES = '74907b6fc'
 /** The commit from which a press in the top bar shows the table an emoji. */
@@ -1173,8 +1175,15 @@ const FLOWS = [
       { battlefield: ['Island*3'] },
       { at: [5, 0, 'Main2'] },
     ),
-    steps: ['button End turn*'],
-    touch: ['button More ways to pass', 'menuitem End turn*'],
+    ways: [
+      {
+        name: 'End turn in the menu of a phone',
+        until: END_TURN_OUT,
+        steps: ['button End turn*'],
+        touch: ['button More ways to pass', 'menuitem End turn*'],
+      },
+      { name: 'End turn in the dock', since: END_TURN_OUT, steps: ['button End turn*'] },
+    ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => view.turn.number > 5,
   },
@@ -1189,8 +1198,19 @@ const FLOWS = [
       { battlefield: ['Island*3'] },
       { at: [5, 0, 'Main2'] },
     ),
-    steps: ['button End turn*', 'hand Forest', 'button Confirm*'],
-    touch: ['button More ways to pass', 'menuitem End turn*', 'hand Forest', 'button Confirm*'],
+    ways: [
+      {
+        name: 'End turn in the menu of a phone',
+        until: END_TURN_OUT,
+        steps: ['button End turn*', 'hand Forest', 'button Confirm*'],
+        touch: ['button More ways to pass', 'menuitem End turn*', 'hand Forest', 'button Confirm*'],
+      },
+      {
+        name: 'End turn in the dock',
+        since: END_TURN_OUT,
+        steps: ['button End turn*', 'hand Forest', 'button Confirm*'],
+      },
+    ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => view.objects.some((one) => one.name === 'Forest' && one.zone.Graveyard === 0),
   },

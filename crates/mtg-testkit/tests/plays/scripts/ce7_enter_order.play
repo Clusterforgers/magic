@@ -1,0 +1,61 @@
+=== a land's own "enters tapped" and Spelunking: the controller has it enter untapped (CR 616.1)
+players 2
+bf 0 Spelunking
+hand 0 Tranquil Thicket
+do
+land Tranquil Thicket
+ask choose-replacement 0
+replace 0
+settle
+untapped Tranquil Thicket
+=== the controller may have it enter tapped as well
+players 2
+bf 0 Spelunking
+hand 0 Tranquil Thicket
+do
+land Tranquil Thicket
+replace 1
+settle
+tapped Tranquil Thicket
+=== a land put onto the battlefield tapped is changed by no order
+players 2
+bf 0 Spelunking; Forest*2
+hand 0 Rampant Growth
+lib 0 Swamp; Forest
+do
+cast Rampant Growth
+settle
+cards Swamp
+settle
+untapped Swamp
+=== an opponent's effect that taps: the entering land's controller chooses
+players 4
+bf 0 Spelunking
+bf 2 Archelos, Lagoon Mystic !t
+hand 0 Forest
+do
+land Forest
+ask choose-replacement 0
+replace 0
+settle
+untapped Forest
+=== two that say untapped and none that says tapped: nothing is asked
+players 2
+bf 0 Spelunking; Spelunking
+hand 0 Forest
+do
+land Forest
+stack 0
+untapped Forest
+=== a creature that enters under Authority of the Consuls and an untapped Archelos
+players 2
+bf 0 Archelos, Lagoon Mystic; Forest*2
+bf 1 Authority of the Consuls
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+ask choose-replacement 0
+replace 1
+settle
+tapped Grizzly Bears

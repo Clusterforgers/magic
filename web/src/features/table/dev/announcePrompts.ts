@@ -1,4 +1,4 @@
-/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `costs-hand-barred`, `costs-hand-several`, `way-hand-barred`, `way-hand-five`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
+/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `aim-tokens`, `costs`, `costs-gift`, `costs-hand-barred`, `costs-hand-several`, `way-hand-barred`, `way-hand-five`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
 import type { PendingDecision } from '@/play/store'
 import type {
   AnnouncedStep,
@@ -40,6 +40,25 @@ const divide: DevPrompt = (fixture) => {
       among,
       text: 'Divide 3 damage among the targets.',
       can_cancel: true,
+    },
+  })
+}
+
+/** Two hundred tokens that enter attacking, shared among the opponents and a permanent of one of them. */
+const aimTokens: DevPrompt = (fixture) => {
+  const { view } = fixture
+  const seats = opponents(view)
+  const [walker] = seats.flatMap((seat) => creaturesOf(view, seat))
+  return decision(fixture, {
+    DivideAmount: {
+      source: ownSpell(view)?.id ?? 0,
+      total: 200,
+      among: [
+        ...seats.map((seat) => ({ Player: seat }) satisfies Target),
+        ...(walker === undefined ? [] : [object(walker.id)]),
+      ],
+      text: 'Choose how many of the 200 Goblin tokens attack each.',
+      aimed: { name: 'Goblin', power: 1 },
     },
   })
 }
@@ -360,6 +379,7 @@ const unknownKind: DevPrompt = (fixture) =>
 export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   divide,
   'divide-three': divideThree,
+  'aim-tokens': aimTokens,
   costs,
   'costs-gift': costsGift,
   'costs-splice': costsSplice,

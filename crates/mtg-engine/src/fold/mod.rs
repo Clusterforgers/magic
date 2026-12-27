@@ -93,15 +93,17 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     // The rules in force read the same things, so they go with the layers.
     let changes_layers = !crate::layers::leaves_alone(event)
         || (state.possible.pools && crate::layers::r5523_moves_mana(event));
-    if !crate::checked::keeps(event) {
-        state.checked.reset();
-    }
     state.offered.reset();
     let left = if changes_layers {
         crate::layers::left_by(state, event)
     } else {
         crate::layers::Left::LayersAndLists
     };
+    if crate::checked::puts(state, event, &left) {
+        state.checked.reset_queue();
+    } else if !crate::checked::keeps(event) {
+        state.checked.reset();
+    }
     if changes_layers {
         state.layers.keep(&left);
         state.rules_cache.reset();
@@ -419,6 +421,9 @@ fn show_learned(state: &mut GameState, event: &Event) {
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
+            if found.zone == Zone::Library(found.player) {
+                state.tally(found.player, Tally::OwnLibrarySearched);
+            }
             sight::show(state, Some(found.player), &found.cards);
             let cards: Vec<_> = found
                 .cards
@@ -439,17 +444,23 @@ fn show_learned(state: &mut GameState, event: &Event) {
 }
 
 /// The designations of the game: day or night (CR 726), the monarch (CR 724) and the city's blessing (CR 702.131).
-fn designate(state: &mut GameState, event: &Event) {
+fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     match event {
         Event::DayNightChanged { to } => state.day_night = Some(*to),
-        Event::MonarchChanged { player } => crate::monarch::set(state, Some(*player)),
+        Event::MonarchChanged { player, object } => {
+            crate::monarch::set(state, *player, *object)?;
+        }
         Event::CitysBlessingGained { player } => {
             state.citys_blessing.insert(*player);
         }
         Event::EnduringStoryGained { player } => {
             state.enduring_story.insert(*player);
         }
-        Event::SpeedChanged { player, speed } => crate::speed::set(state, *player, *speed),
+        Event::SpeedChanged {
+            player,
+            speed,
+            object,
+        } => crate::speed::set(state, *player, *speed, *object)?,
         Event::RingBearerLost { player } => {
             if let Some(ring) = state.ring.get_mut(player) {
                 ring.bearer = None;
@@ -471,6 +482,7 @@ fn designate(state: &mut GameState, event: &Event) {
         }
         _ => {}
     }
+    Ok(())
 }
 
 /// The permanents of the players whose turn begins (the active player, and in Two-Headed Giant their teammate, CR 805.3).
@@ -795,7 +807,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::RingBearerLost { .. }
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
-        | Event::SpeedChanged { .. } => designate(state, event),
+        | Event::SpeedChanged { .. } => designate(state, event)?,
 
         Event::PermanentTapped { object } => {
             set_tapped(state, *object, true)?;
@@ -954,6 +966,7 @@ pub(crate) fn create_effect(
     if matches!(
         effect.duration,
         mtg_cards::modify::Duration::WhileSourceOnBattlefield
+            | mtg_cards::modify::Duration::Ce7UntilSourceLeaves
             | mtg_cards::modify::Duration::WhileYouControlSource
             | mtg_cards::modify::Duration::WhileSourceTapped
             | mtg_cards::modify::Duration::WhileYouControlSourceTapped
@@ -966,6 +979,7 @@ pub(crate) fn create_effect(
     if state.effects.iter().any(|e| e.id == effect.id) {
         return Err(invalid(format!("duplicate effect {:?}", effect.id)));
     }
+    crate::layers::cls3_keep_text_boxes(state, effect);
     state.next_effect = state.next_effect.max(effect.id.0 + 1);
     state.next_timestamp = state.next_timestamp.max(effect.timestamp + 1);
     // A card given an ability that works outside the battlefield ("That nonland card gains 'Exile a card from your hand:
@@ -1563,10 +1577,6 @@ fn player_lost(
     player.status = PlayerStatus::Lost(reason.clone());
     player.failed_draws = 0;
     state.combat.player_left(id);
-    if state.monarch == Some(id) {
-        let successor = crate::monarch::successor(state, id);
-        crate::monarch::set(state, successor);
-    }
     let successor = state.next_alive_after(id);
     if let Some(priority) = &mut state.priority {
         priority.passed.remove(&id);

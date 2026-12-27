@@ -59,8 +59,9 @@ pub struct CostsOptions {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub can_cancel: bool,
-    /// The whole mana cost of the spell with each set of these costs, none first; the sets of one alone when there are
-    /// more than [`CostsOptions::SETS`] costs, then with each barred cost alone; left out while an X is open.
+    /// The whole mana cost of the spell with each set of these costs, none first; the sets of one and of two alone when
+    /// there are more than [`CostsOptions::SETS`] costs, then with each barred cost alone. While an X is open only the
+    /// sets that cannot be paid with an X of 0, with the mana that takes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsTotal>>", optional))]
     pub totals: Vec<CostsTotal>,
@@ -69,6 +70,9 @@ pub struct CostsOptions {
 impl CostsOptions {
     /// The most costs of which every set has its total.
     pub const SETS: usize = 4;
+
+    /// Among more costs than that, the most of which every two have their total.
+    pub const PAIRED: usize = 10;
 
     /// The answer that pays the least: no cost, or the first alone when the spell cannot be cast without one.
     pub fn least(&self) -> CostsChoice {

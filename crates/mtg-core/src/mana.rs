@@ -421,11 +421,15 @@ impl ManaCost {
     }
 
     /// The cost with each `{color}` symbol made Phyrexian (`{B}` becomes `{B/P}`): what a cost is when its controller may
-    /// pay 2 life rather than that mana ("For each {B} in a cost, you may pay 2 life rather than pay that mana").
+    /// pay 2 life rather than that mana ("For each {B} in a cost, you may pay 2 life rather than pay that mana"). A hybrid
+    /// symbol with that color becomes hybrid Phyrexian, since its player may choose that half.
     #[must_use]
     pub fn with_phyrexian(&self, color: Color) -> ManaCost {
         ManaCost::from_symbols(self.0.iter().map(|s| match s {
             ManaSymbol::Colored(own) if *own == color => ManaSymbol::Phyrexian(color),
+            ManaSymbol::Hybrid(one, other) if [*one, *other].contains(&color) => {
+                ManaSymbol::HybridPhyrexian(*one, *other)
+            }
             other => *other,
         }))
     }

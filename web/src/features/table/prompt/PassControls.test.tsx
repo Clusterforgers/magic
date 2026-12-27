@@ -158,7 +158,7 @@ describe('the words on the buttons', () => {
     expect(must(secondary())).toHaveAttribute('title', 'Enter')
     expect(must(secondary())).toHaveAttribute('aria-keyshortcuts', 'Enter')
     // The hint is no part of the name a screen reader hears.
-    expect(must(secondary())).toHaveAccessibleName('End turn')
+    expect(must(secondary())).toHaveAccessibleName('Pass turn')
     expect(primary()).toHaveAccessibleName('Resolve Lightning Bolt')
   })
 
@@ -177,8 +177,8 @@ describe('the words on the buttons', () => {
   })
 
   it('has "End turn" as a button of its own beside the primary button, which never ends the turn', () => {
-    expect(renderControls().secondary()).toHaveTextContent('End turn')
-    expect(renderControls({ stacked: false, step: 'Upkeep' }).secondary()).toHaveTextContent('End turn')
+    expect(renderControls().secondary()).toHaveTextContent('Pass turn')
+    expect(renderControls({ stacked: false, step: 'Upkeep' }).secondary()).toHaveTextContent('Pass turn')
     expect(renderControls({ own: true, stacked: false, step: 'Main2' }).secondary()).toHaveTextContent(
       'End turn',
     )
@@ -316,7 +316,7 @@ describe('under Full Control, which the server does not let a yield run beside',
 
   it('offers the yields again when the mode is off', () => {
     const { secondary, trigger } = renderControls({ fullControl: 'Off' })
-    expect(secondary()).toHaveTextContent('End turn')
+    expect(secondary()).toHaveTextContent('Pass turn')
     expect(trigger()).toBeEnabled()
   })
 
@@ -357,14 +357,14 @@ describe('the menu', () => {
     expect(await items()).toEqual(['Resolve all', 'Pass until my turn'])
   })
 
-  it('over a stack of three holds "End turn", while "Resolve all" stands beside the primary button', async () => {
+  it('over a stack of three holds "Pass turn", while "Resolve all" stands beside the primary button', async () => {
     const { trigger, user, secondary } = renderControls({ stacked: 'many' })
     expect(secondary()).toBeNull()
     const resolveAll = must(document.querySelector<HTMLElement>('[data-slot="resolve-all"]'))
     expect(resolveAll).toHaveAccessibleName('Resolve all')
     expect(resolveAll).toHaveAttribute('aria-description', expect.stringContaining('trigger of yours'))
     await user.click(trigger())
-    expect(await items()).toEqual(['End turn', 'Pass until my turn'])
+    expect(await items()).toEqual(['Pass turn', 'Pass until my turn'])
   })
 
   it('keeps Enter on "End turn" and Space on the primary button over a stack of three', async () => {
@@ -669,7 +669,7 @@ describe('Enter', () => {
     await user.keyboard('{Enter}')
     const pending = must(store.getState().pending)
     update(() => ({ pending: { ...pending, id: pending.id + 1 } }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'End turn' })).toBeEnabled())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pass turn' })).toBeEnabled())
     await user.keyboard('{Enter}')
     expect(yieldUntil).toHaveBeenCalledTimes(2)
   })

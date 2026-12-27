@@ -241,6 +241,7 @@ mod chapters;
 mod choice_writers;
 mod chosen_color;
 mod class;
+mod cls3_choices;
 mod combination_mana;
 mod commander_statics;
 mod compound;

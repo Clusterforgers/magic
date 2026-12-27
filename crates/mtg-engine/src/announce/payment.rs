@@ -135,8 +135,13 @@ fn pay(
     sources: Vec<ManaOption>,
     help: Offered,
     (reserved_life, can_cancel): (u32, bool),
-    paying: Spend,
+    mut paying: Spend,
 ) -> Next {
+    paying.ce7_wishes = match (ctx.what, ctx.ability) {
+        (What::Spell(spell), _) => crate::ce7_spend_wishes::of_spell(ctx.state, *spell),
+        (What::Ability(_), Some(rules)) => crate::ce7_spend_wishes::of_ability(rules),
+        _ => Vec::new(),
+    };
     let reserved_life =
         crate::r4707_pay_costs::r4707_reserved_life(ctx.state, ctx.player, reserved_life);
     let Some(mut options) = payment_decision(

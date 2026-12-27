@@ -2,6 +2,8 @@
 //! holds a game at a decision nobody can answer.
 
 use super::{Engine, replay};
+use std::sync::Arc;
+
 use crate::announce::What;
 use crate::error::EngineError;
 use crate::events::Event;
@@ -12,7 +14,7 @@ use crate::triggers::PendingTrigger;
 pub(super) const MAX_GIVEN_UP: usize = 16;
 
 /// A step that failed: where the log stood before it, the triggered ability it was putting on the stack, and the error.
-pub(super) type Failure = (usize, Option<Box<PendingTrigger>>, EngineError);
+pub(super) type Failure = (usize, Option<Arc<PendingTrigger>>, EngineError);
 
 impl Engine {
     /// Lets the engine leave to the table every spell and ability it cannot run, whoever wrote its card: one whose rules
@@ -22,7 +24,7 @@ impl Engine {
     }
 
     /// The triggered ability being put on the stack, noted while a failure would leave it to the table.
-    pub(super) fn trigger_being_put(&self) -> Option<Box<PendingTrigger>> {
+    pub(super) fn trigger_being_put(&self) -> Option<Arc<PendingTrigger>> {
         match self.pending.as_ref().map(|pending| &pending.what) {
             Some(What::Trigger(waiting)) if self.fail_soft => Some(waiting.clone()),
             _ => None,

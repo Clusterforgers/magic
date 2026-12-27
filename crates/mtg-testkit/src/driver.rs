@@ -800,14 +800,15 @@ impl Driver {
             DecisionKind::DivideAmount(o) if o.can_cancel => {
                 Answer::DivideAmount(DivideChoice::Cancel)
             }
-            // One point each and the rest to the first target.
+            // The least each and the rest to the first target.
             DecisionKind::DivideAmount(o) => {
-                let others = u32::try_from(o.among.len().saturating_sub(1)).unwrap_or(0);
+                let least = o.least();
+                let others = least * u32::try_from(o.among.len().saturating_sub(1)).unwrap_or(0);
                 Answer::DivideAmount(DivideChoice::Division(
                     o.among
                         .iter()
                         .enumerate()
-                        .map(|(at, t)| (*t, if at == 0 { o.total - others } else { 1 }))
+                        .map(|(at, t)| (*t, if at == 0 { o.total - others } else { least }))
                         .collect(),
                 ))
             }

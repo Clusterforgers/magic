@@ -206,6 +206,10 @@ pub enum Modification {
     /// 605.1a), as `GainAbilitiesOf` gives them: "has all activated abilities of lands your opponents control except mana
     /// abilities".
     R111GainNonManaAbilitiesOf(Ref),
+    /// The object has the activated abilities of the objects the reference names that are no loyalty abilities (layer 6, CR
+    /// 606.1), as `GainAbilitiesOf` gives them: "has all activated abilities of the chosen permanent except for loyalty
+    /// abilities".
+    Ce7GainNonLoyaltyAbilitiesOf(Ref),
     /// The object has the loyalty abilities of the objects the reference names (layer 6, CR 606.3), as `GainAbilitiesOf` gives
     /// the activated ones: "has all loyalty abilities of all other planeswalkers on the battlefield".
     P160GainLoyaltyAbilitiesOf(Ref),
@@ -348,6 +352,7 @@ impl Modification {
             | Modification::GainAbilitiesOf(_)
             | Modification::GainAbilitiesOfOnceEachTurn(_)
             | Modification::R111GainNonManaAbilitiesOf(_)
+            | Modification::Ce7GainNonLoyaltyAbilitiesOf(_)
             | Modification::P160GainLoyaltyAbilitiesOf(_)
             | Modification::R6702GainActivatedAndTriggeredOf(_)
             | Modification::R114StickerAbilitiesOf(_)
@@ -423,6 +428,10 @@ pub enum Duration {
     UntilEndOfCombatOnYourNextTurn,
     /// For as long as the source stays on the battlefield.
     WhileSourceOnBattlefield,
+    /// Until the source leaves the battlefield ("target land becomes a Forest until ~ leaves the battlefield"): it goes on
+    /// while the source is phased out, which ends only what lasts "for as long as" (CR 702.26f). Only a continuous effect
+    /// lasts this way.
+    Ce7UntilSourceLeaves,
     /// For as long as the source stays attached to the permanent the effect changes ("for as long as this Equipment
     /// remains attached to it", CR 611.2b): only a copy effect lasts this long.
     WhileSourceAttached,
@@ -1564,6 +1573,9 @@ pub enum GameRule {
     /// During each of their untap steps the players choose artifact, creature or land, and can untap only permanents of
     /// the chosen type that step (CR 502.3): "each player chooses artifact, creature, or land during their untap step".
     R112UntapChosenType(Ref),
+    /// The rule's controller draws a card during the draw step of each of the players, after that player's own draw and
+    /// before anyone gets priority ("you draw a card during each opponent's draw step").
+    Ce7DrawDuring(Ref),
     /// The players skip their draw steps (CR 614.10): the step does not begin on their turns.
     SkipDrawStep(Ref),
     /// During their own turns, as long as they haven't activated an exhaust ability this turn, the players may activate
@@ -2285,6 +2297,10 @@ mod tests {
         r#"{"UntapDuring":{"what":["This"],"whose":"Opponents"}}"#
     )]
     #[case(
+        GameRule::Ce7DrawDuring(Ref::Opponents),
+        r#"{"Ce7DrawDuring":"Opponents"}"#
+    )]
+    #[case(
         GameRule::UntapLimit { who: Ref::EachPlayer, what: Selector(vec![Pred::Type(CardType::Land)]), count: 1 },
         r#"{"UntapLimit":{"who":"EachPlayer","what":[{"Type":"Land"}],"count":1}}"#
     )]
@@ -2304,6 +2320,7 @@ mod tests {
     #[case(Duration::UntilEndOfTurn, r#""UntilEndOfTurn""#)]
     #[case(Duration::WhileYouControlSource, r#""WhileYouControlSource""#)]
     #[case(Duration::WhileSourceTapped, r#""WhileSourceTapped""#)]
+    #[case(Duration::Ce7UntilSourceLeaves, r#""Ce7UntilSourceLeaves""#)]
     #[case(
         Duration::WhileYouControlSourceTapped,
         r#""WhileYouControlSourceTapped""#

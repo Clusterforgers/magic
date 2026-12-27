@@ -33,7 +33,7 @@ use super::*;
 #[case::relentless_assault(
     "Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase.",
     ClauseKind::Spell,
-    r#"{"Spell":{"effects":[{"Untap":{"what":{"Each":[{"Type":"Creature"},"AttackedThisTurn"]}}},{"AddPhase":{"phases":["Combat","Main"]}}]}}"#
+    r#"{"Spell":{"effects":[{"Untap":{"what":{"Each":[{"Type":"Creature"},"AttackedThisTurn"]}}},{"AddPhase":{"phases":["Combat","Main"],"ce7_after_main":true}}]}}"#
 )]
 #[case::opponents_cant_search(
     "Your opponents can't search libraries.",

@@ -1,0 +1,64 @@
+=== Elderwood Scion: a spell that may go at another target is cast for its own cost (CR 601.2c, 601.2f)
+players 2
+bf 0 Plains
+bf 1 Elderwood Scion; Grizzly Bears
+hand 0 Swords to Plowshares
+do
+can cast Swords to Plowshares
+cast Swords to Plowshares > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== the Scion as the only target: the tax cannot be avoided
+players 2
+bf 0 Plains
+bf 1 Elderwood Scion
+hand 0 Swords to Plowshares
+do
+cannot cast Swords to Plowshares
+=== the Scion as the only target, with the mana for the tax
+players 4
+bf 0 Plains*3
+bf 1 Elderwood Scion
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares > Elderwood Scion
+settle
+count 1 Elderwood Scion 0
+tapped Plains~3
+=== a player may be the target as well
+players 2
+bf 0 Mountain
+bf 1 Elderwood Scion
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== Hinata, Dawn-Crowned: a spell with one target costs one more whatever it targets
+players 2
+bf 0 Mountain
+bf 1 Hinata, Dawn-Crowned
+hand 0 Lightning Bolt
+do
+cannot cast Lightning Bolt
+=== Hinata, Dawn-Crowned: with the mana for the one target
+players 2
+bf 0 Forest*2; Grizzly Bears
+bf 1 Hinata, Dawn-Crowned
+hand 0 Giant Growth
+do
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+tapped Forest~2
+=== Terror of the Peaks: a player without the life may aim elsewhere
+players 2
+life 0 2
+bf 0 Mountain
+bf 1 Terror of the Peaks; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+life 0 2

@@ -49,6 +49,14 @@ mod tests {
         )
     }
 
+    /// The event that makes `player` the monarch, with the next object for the title.
+    fn crowned(game: &GameState, player: PlayerId) -> Event {
+        Event::MonarchChanged {
+            player,
+            object: Some(mtg_core::ids::ObjectId(game.next_object)),
+        }
+    }
+
     fn run_on(game: &GameState, json: &str) -> Result<Run, ResolveError> {
         let source = game.object(game.zone(Zone::Battlefield)[0]).unwrap();
         let resolving = Resolving::begin(source.id());
@@ -71,7 +79,7 @@ mod tests {
     fn the_controller_becomes_the_monarch_and_a_second_time_changes_nothing() {
         let mut game = game();
         let done = events(run_on(&game, r#"{"BecomeMonarch":{}}"#).unwrap());
-        assert_eq!(done, [Event::MonarchChanged { player: ME }]);
+        assert_eq!(done, [crowned(&game, ME)]);
         apply_event(&mut game, &done[0]).unwrap();
         assert_eq!(game.monarch(), Some(ME));
         assert_eq!(
@@ -83,9 +91,16 @@ mod tests {
     #[test]
     fn another_player_takes_the_designation_from_the_monarch() {
         let mut game = game();
-        apply_event(&mut game, &Event::MonarchChanged { player: ME }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: ME,
+                object: None,
+            },
+        )
+        .unwrap();
         let done = events(run_on(&game, r#"{"BecomeMonarch":{"who":"Opponents"}}"#).unwrap());
-        assert_eq!(done, [Event::MonarchChanged { player: FOE }]);
+        assert_eq!(done, [crowned(&game, FOE)]);
         apply_event(&mut game, &done[0]).unwrap();
         assert_eq!(game.monarch(), Some(FOE));
     }

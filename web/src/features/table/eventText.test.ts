@@ -761,6 +761,21 @@ const MORE: [Event, string][] = [
   [{ ChoiceMade: { player: 1, choice: { YesNo: false } } }, 'Bo answers no'],
   [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo chooses in secret'],
   [{ ChoiceMade: { player: 1, choice: { SecretNumber: 4 } } }, 'Bo secretly chooses 4'],
+  [
+    {
+      ChoiceMade: {
+        player: 1,
+        choice: {
+          Division: [
+            [{ Player: 0 }, 120],
+            [{ Player: 1 }, 0],
+            [{ Object: { id: 3, counter: 0 } }, 80],
+          ],
+        },
+      },
+    },
+    'Bo sends the tokens: 120 at Ana and 80 at Forest',
+  ],
   [{ ChoiceMade: { player: 1, choice: { Order: [1, 2] } } }, 'Bo puts 2 cards in order'],
   [{ ChoiceMade: { player: 1, choice: { Option: 0 } } }, 'Bo chooses option 1'],
   [
@@ -827,6 +842,7 @@ const MORE: [Event, string][] = [
       ['UnattachedAura', ', attached to nothing'],
       ['ZeroDefense', ' (0 defense)'],
       ['ExtraRole', ' (a newer Role)'],
+      ['WorldRule', ' (a newer world)'],
       [{ Died: 'ZeroToughness' }, ' (0 toughness)'],
       [{ Died: 'LethalDamage' }, ' (lethal damage)'],
       [{ Died: 'Deathtouch' }, ' (deathtouch)'],
@@ -1487,6 +1503,10 @@ describe('events with more than one shape', () => {
     [
       effect(objects(2), { SetController: 1 }, 'WhileSourceTapped', { id: 6, counter: 0 }),
       'Hill Giant changes controller while Jace Beleren stays tapped',
+    ],
+    [
+      effect(objects(2), { SetController: 1 }, 'Ce7UntilSourceLeaves', { id: 6, counter: 0 }),
+      'Hill Giant changes controller until Jace Beleren leaves the battlefield',
     ],
     [
       effect(objects(2), { SetController: 1 }, 'WhileYouControlSourceTapped', { id: 6, counter: 0 }),

@@ -79,9 +79,12 @@ fn movers<'a>(
     Ok(found)
 }
 
-/// The move of one object into `to`, and what it was if it left the battlefield.
+/// The move of one object into `to`, and what it was: a later step of the effect still reads a revealed card it has put into
+/// a hand by the name it had in the library (CR 608.2h). What enters the battlefield is read as it is there, and a card put from a hand into a
+/// library was seen by nobody.
 fn moved(state: &GameState, object: ObjectId, from: Zone, to: Zone) -> (Event, Option<Snapshot>) {
-    let shot = (from == Zone::Battlefield)
+    let unseen = matches!((from, to), (Zone::Hand(_), Zone::Library(_)));
+    let shot = (from == Zone::Battlefield || (to != Zone::Battlefield && !unseen))
         .then(|| snapshot(state, object))
         .flatten();
     let event = Event::ZoneChanged {
@@ -993,6 +996,24 @@ mod tests {
     }
 
     #[rstest]
+    #[case::shown_as_it_goes(Zone::Hand(ME), Zone::Graveyard(ME), true)]
+    #[case::shown_to_everyone(Zone::Hand(ME), Zone::Exile, true)]
+    #[case::seen_by_nobody(Zone::Hand(ME), Zone::Library(ME), false)]
+    #[case::read_as_it_is_there(Zone::Hand(ME), Zone::Battlefield, false)]
+    #[case::revealed_from_the_library(Zone::Library(ME), Zone::Hand(ME), true)]
+    fn a_card_is_known_as_it_was_unless_nobody_saw_it(
+        #[case] from: Zone,
+        #[case] there: Zone,
+        #[case] known: bool,
+    ) {
+        let game = game();
+        let card = hand(&game, ME)[0];
+        let (event, shot) = moved(&game, card, from, there);
+        assert_eq!(event, to(card, from, there));
+        assert_eq!(shot.is_some(), known);
+    }
+
+    #[rstest]
     #[case::to_the_graveyard(r#""Graveyard""#)]
     #[case::the_hand_is_where_they_are(r#""Hand""#)]
     fn cards_go_to_the_hand_or_graveyard_of_their_owner(#[case] zone: &str) {
@@ -1008,7 +1029,14 @@ mod tests {
             ]
         };
         assert_eq!(events, expected);
-        assert_eq!(snapshots, []);
+        // What left a hidden zone is known as it was there.
+        let known: Vec<_> = snapshots.iter().map(|snapshot| snapshot.id).collect();
+        let moved = if expected.is_empty() {
+            &[][..]
+        } else {
+            &cards[..]
+        };
+        assert_eq!(known, moved);
     }
 
     #[rstest]

@@ -1478,10 +1478,10 @@ impl RandomBot {
 
     /// Shares an amount among the targets of a spell: one each, then the rest a point at a time at random.
     fn share_out(&mut self, options: &DivideOptions) -> Vec<(Target, u32)> {
-        let mut shares: Vec<(Target, u32)> = options.among.iter().map(|t| (*t, 1)).collect();
-        let spare = options
-            .total
-            .saturating_sub(u32::try_from(shares.len()).unwrap_or(u32::MAX));
+        let least = options.least();
+        let mut shares: Vec<(Target, u32)> = options.among.iter().map(|t| (*t, least)).collect();
+        let given = u32::try_from(shares.len()).unwrap_or(u32::MAX);
+        let spare = options.total.saturating_sub(given.saturating_mul(least));
         for _ in 0..if shares.is_empty() { 0 } else { spare } {
             let pick = self.rng.index(shares.len());
             shares[pick].1 += 1;

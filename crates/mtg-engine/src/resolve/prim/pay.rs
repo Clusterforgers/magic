@@ -476,6 +476,7 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
     };
     state.player(player).is_some_and(|seat| {
         price.mana.as_ref().is_none_or(|mana| {
+            let mana = &crate::rules::ep24_life_for_mana(state, player, mana.clone());
             let mut sources = mana_options(state, player);
             crate::mana_takes::leave(&mut sources, &claimed);
             reserve_energy(&mut sources, price.energy());

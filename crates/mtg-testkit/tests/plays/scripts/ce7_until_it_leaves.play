@@ -1,0 +1,40 @@
+=== "until ~ leaves the battlefield" goes on while Gaea's Liege is phased out (CR 702.26f)
+players 2
+bf 0 Gaea's Liege; Island; Forest*3
+bf 1 Mountain
+hand 0 Reality Ripple
+do
+act Gaea's Liege > Mountain
+settle
+is Mountain Forest
+cast Reality Ripple > Gaea's Liege
+settle
+is Mountain Forest
+=== it ends as Gaea's Liege leaves
+players 2
+bf 0 Gaea's Liege; Forest*3; Swamp*3
+bf 1 Mountain
+hand 0 Murder
+do
+act Gaea's Liege > Mountain
+settle
+is Mountain Forest
+cast Murder > Gaea's Liege
+settle
+isnt Mountain Forest
+is Mountain Mountain
+=== "for as long as ~ remains on the battlefield" ends as Sower of Temptation phases out
+players 2
+bf 0 Sower of Temptation !s; Island*2
+bf 1 Grizzly Bears
+hand 0 Reality Ripple; Cloudshift
+bf 0 Plains
+do
+cast Cloudshift > Sower of Temptation
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Reality Ripple > Sower of Temptation
+settle
+count 1 Grizzly Bears 1

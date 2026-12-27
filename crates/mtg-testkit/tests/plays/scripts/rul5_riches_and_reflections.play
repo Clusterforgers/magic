@@ -1,0 +1,357 @@
+=== Rewind 2: any four lands, whoever controls them
+players 2
+at 2 1 Main1
+bf 0 Island*4
+bf 1 Mountain
+hand 0 Rewind
+hand 1 Shock
+do
+cast Shock > p0
+pass
+cast Rewind > stack:Shock
+settle
+cards Mountain; Island
+settle
+untapped Mountain
+taps 0 3
+=== Apex Devastator 2: X is 0 for a card cast free
+players 2
+bf 0 Forest*10
+lib 0 Hurricane; Forest*6
+hand 0 Apex Devastator
+do
+cast Apex Devastator
+resolve
+y
+resolve
+zone gy 0 Hurricane
+life 0 20
+life 1 20
+=== Sakashima of a Thousand Faces 9: X of the copied creature is 0
+players 2
+bf 0 Primordial Hydra !p3; Island*4
+hand 0 Sakashima of a Thousand Faces
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Primordial Hydra
+settle
+count 0 Primordial Hydra 1
+zone gy 0 Sakashima of a Thousand Faces
+=== Sakashima of a Thousand Faces 10: a copy of it has its other abilities too
+players 2
+bf 0 Isamaru, Hound of Konda; Island*8; Swamp*3
+hand 0 Sakashima of a Thousand Faces; Clone; Murder
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+cast Clone
+settle
+cards Isamaru, Hound of Konda~2
+settle
+count 0 Isamaru, Hound of Konda 3
+cast Murder > Isamaru, Hound of Konda~2
+settle
+count 0 Isamaru, Hound of Konda 2
+=== Sakashima of a Thousand Faces 11: a copy of a token is a card still
+players 2
+bf 0 Island*5; Plains*2
+hand 0 Raise the Alarm; Sakashima of a Thousand Faces; Unsummon
+do
+cast Raise the Alarm
+settle
+cast Sakashima of a Thousand Faces
+settle
+cards Soldier
+settle
+count 0 Soldier 3
+cast Unsummon > Soldier~3
+settle
+count 0 Soldier 2
+zone hand 0 Sakashima of a Thousand Faces
+=== K'rrik, Son of Yawgmoth 2: life for the cost of an ability, 3 the cost itself stays
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Drudge Skeletons
+do
+act Drudge Skeletons
+settle
+life 0 18
+=== K'rrik, Son of Yawgmoth 4: no life for generic mana
+players 2
+bf 0 K'rrik, Son of Yawgmoth
+hand 0 Drudge Skeletons
+do
+cannot cast Drudge Skeletons
+=== K'rrik, Son of Yawgmoth 6: the counter comes before the spell resolves
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Swamp*2
+hand 0 Drudge Skeletons
+do
+cast Drudge Skeletons
+resolve
+on K'rrik, Son of Yawgmoth +1/+1 1
+stack 1
+=== Elesh Norn, Mother of Machines 2: a counter it enters with is not doubled
+players 2
+bf 0 Elesh Norn, Mother of Machines; Forest
+hand 0 Servant of the Scale
+do
+cast Servant of the Scale
+settle
+on Servant of the Scale +1/+1 1
+=== Elesh Norn, Mother of Machines 4: whoever controls what enters
+players 2
+at 2 1 Main1
+bf 0 Elesh Norn, Mother of Machines; Soul Warden
+hand 1 Memnite
+do
+cast Memnite
+settle
+life 0 22
+=== Elesh Norn, Mother of Machines 6: two of them, three times
+players 2
+bf 0 Elesh Norn, Mother of Machines*2; Mirror Gallery; Soul Warden
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 0 23
+=== Elesh Norn, Mother of Machines 7: her own arrival counts, 8 nothing of an opponent
+players 2
+bf 0 Plains*5; Soul Warden
+bf 1 Soul Warden
+hand 0 Elesh Norn, Mother of Machines
+do
+cast Elesh Norn, Mother of Machines
+settle
+life 0 22
+life 1 20
+=== Elesh Norn, Mother of Machines 9: both exiled cards come back
+players 2
+bf 0 Elesh Norn, Mother of Machines; Plains*3; Viscera Seer
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Fiend Hunter
+do
+cast Fiend Hunter
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+y
+settle
+y
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+act Viscera Seer
+cards Fiend Hunter
+settle
+scry
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 1
+=== Twilight Prophet 5: X in the revealed card is 0
+players 2
+at 1 0 Untap
+bf 0 Twilight Prophet; Forest*9
+lib 0 Blaze; Forest*3
+do
+until Draw
+settle
+life 0 21
+life 1 19
+=== Steel Hellkite 8: X in a permanent's cost is 0, 9 a token without a cost is 0
+players 2
+bf 0 Steel Hellkite
+bf 1 Walking Ballista !p2 !t; Grizzly Bears !t; Plains*2
+hand 1 Raise the Alarm
+do
+until Att
+attack Steel Hellkite>1
+until Main2
+pass
+cast Raise the Alarm
+settle
+act Steel Hellkite
+settle
+count 1 Walking Ballista 0
+count 1 Soldier 0
+count 1 Grizzly Bears 1
+=== Notion Thief 2: two of them, the drawer chooses the first
+players 3
+at 3 2 Main1
+bf 0 Notion Thief
+bf 1 Notion Thief
+bf 2 Island
+hand 2 Opt
+do
+cast Opt
+settle
+scry
+ask choose-replacement 2
+replace 0
+settle
+size hand 0 0
+size hand 1 1
+size hand 2 0
+=== Wandering Archaic // Explore the Vastlands 2: nobody has to reveal
+players 2
+bf 0 Forest*4
+lib 0 Forest*5
+lib 1 Shock*5
+hand 0 Wandering Archaic // Explore the Vastlands
+do
+cast Explore the Vastlands
+settle
+cards -
+settle
+cards -
+settle
+size hand 0 0
+size hand 1 0
+life 0 23
+life 1 23
+=== Priest of Forgotten Gods 3: no target, 2 it uses the stack all the same
+players 2
+bf 0 Priest of Forgotten Gods; Memnite*2
+do
+act Priest of Forgotten Gods
+target -
+stack 1
+settle
+pool 0 BB
+size hand 0 1
+life 1 20
+=== Electrodominance 4: a sorcery on another's turn
+players 2
+at 2 1 Main1
+bf 0 Island*5
+hand 0 Electrodominance; Divination
+bf 0 Mountain*2
+do
+pass
+cast Electrodominance
+num 3
+target p1
+settle
+y
+settle
+size hand 0 2
+life 1 17
+=== Agatha's Soul Cauldron 2: activated abilities alone
+players 2
+bf 0 Agatha's Soul Cauldron; Memnite
+gy 0 Serra Angel
+do
+act Agatha's Soul Cauldron > gy:Serra Angel
+settle
+target Memnite
+settle
+on Memnite +1/+1 1
+isnt Memnite Flying
+=== Carpet of Flowers 2: its mana uses the stack
+players 2
+at 1 0 Upkeep
+bf 0 Carpet of Flowers
+bf 1 Island*2
+do
+until Main1
+target p1
+stack 1
+=== Stridehangar Automaton 5: the copy of a permanent spell is not created
+players 2
+bf 0 Stridehangar Automaton; Lithoform Engine; Wastes*4
+hand 0 Memnite
+do
+cast Memnite
+act Lithoform Engine > stack:Memnite
+settle
+count 0 Memnite 2
+count 0 Thopter 0
+=== Adagia, Windswept Bastion 8: only the copy is legendary
+players 2
+bf 0 Adagia, Windswept Bastion !c12; Plains*4; Bonesplitter
+do
+act Adagia, Windswept Bastion > Bonesplitter
+settle
+count 0 Bonesplitter 2
+=== Call of the Ring 7: a creature must be chosen
+players 2
+at 1 0 Untap
+bf 0 Call of the Ring; Memnite; Ornithopter
+do
+until Upkeep
+resolve
+refuse cards -
+cards Memnite
+settle
+is Memnite Legendary
+=== Patriarch's Bidding 4: a creature type and nothing else
+players 2
+bf 0 Swamp*5
+hand 0 Patriarch's Bidding
+do
+cast Patriarch's Bidding
+settle
+refuse opt Artifact
+refuse opt Legendary
+opt Goblin
+=== Traveling Chocobo 7: not for a teammate's permanents
+teams two_headed_giant
+players 4
+bf 0 Traveling Chocobo
+bf 1 Jaddi Offshoot
+hand 1 Forest
+do
+pass
+land Forest
+settle
+life 0 31
+=== Claim Jumper 1: a second search while one opponent has more
+players 3
+bf 0 Plains*3
+bf 1 Forest*4
+bf 2 Forest*5
+lib 0 Plains*5
+hand 0 Claim Jumper
+do
+cast Claim Jumper
+settle
+y
+settle
+cards lib:Plains
+settle
+y
+settle
+cards lib:Plains
+settle
+count 0 Plains 5
+=== Claim Jumper 2: no opponent with more, no trigger
+players 2
+bf 0 Plains*3
+bf 1 Forest*3
+hand 0 Claim Jumper
+do
+cast Claim Jumper
+resolve
+stack 0
+=== Revel in Riches 2: nine as it resolves, no win
+players 2
+bf 0 Revel in Riches; Mountain*10
+bf 1 Mountain*2
+hand 0 Brass's Bounty
+hand 1 Shatter
+do
+cast Brass's Bounty
+settle
+count 0 Treasure 10
+until 3.Upkeep
+stack 1
+pass
+cast Shatter > Treasure
+settle
+count 0 Treasure 9
+alive 1

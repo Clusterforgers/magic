@@ -406,6 +406,10 @@ function durationWords(
     UntilEndOfCombatOnYourNextTurn: " until end of combat on their controller's next turn",
     WhileSourceOnBattlefield:
       source === null ? ' while its source stays' : ` while ${n.card(source.id)} stays`,
+    Ce7UntilSourceLeaves:
+      source === null
+        ? ' until its source leaves the battlefield'
+        : ` until ${n.card(source.id)} leaves the battlefield`,
     WhileSourceAttached:
       source === null ? ' while its source stays attached' : ` while ${n.card(source.id)} stays attached`,
     WhileYouControlSource:
@@ -864,6 +868,13 @@ function describeChoice(choice: Choice, n: EventNames): string {
   if ('Option' in choice) return `chooses option ${choice.Option + 1}`
   if ('Vote' in choice) return 'chooses in secret'
   if ('SecretNumber' in choice) return `secretly chooses ${choice.SecretNumber}`
+  if ('Division' in choice) {
+    const parts = choice.Division.filter(([, share]) => share > 0).map(
+      ([target, share]) =>
+        `${share} at ${'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)}`,
+    )
+    return `sends the tokens: ${joinWords(parts)}`
+  }
   return 'chooses which effect applies first'
 }
 
@@ -906,6 +917,7 @@ const STATE_RULE: Record<Exclude<StateRule, { Died: unknown }>, string> = {
   UnattachedAura: ', attached to nothing',
   ZeroDefense: ' (0 defense)',
   ExtraRole: ' (a newer Role)',
+  WorldRule: ' (a newer world)',
   Unnamed: '',
 }
 

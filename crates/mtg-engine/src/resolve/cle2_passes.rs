@@ -182,6 +182,7 @@ fn acts(step: &Effect) -> bool {
         | Effect::SetLife { .. }
         | Effect::Rule { .. }
         | Effect::DelayedTrigger { .. }
+        | Effect::Reflexive { .. }
         | Effect::Performed { .. } => true,
         // A payment in mana is made as it is announced (CR 601.2g), so the players pay it one after another.
         Effect::Pay { cost, .. } => !cost.0.is_empty() && cost.0.iter().all(paid_without_mana),

@@ -48,6 +48,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                     among: among.clone(),
                     text: wording(ctx, total),
                     can_cancel: ctx.can_cancel(),
+                    aimed: None,
                 })));
             }
         }

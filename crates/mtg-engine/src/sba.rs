@@ -168,6 +168,7 @@ pub(crate) fn check(state: &GameState) -> Vec<Event> {
     events.extend(crate::rmt6_storied::sync(state));
     events.extend(crate::speed::sync(state));
     events.extend(crate::w11d_dungeon::w11d_sba(state));
+    events.extend(crate::monarch::sba(state));
     events.extend(crate::w15a_initiative::w15a_sba(state));
     if !state.ring.is_empty() {
         events.extend(crate::ring::state_based(state));
@@ -229,6 +230,8 @@ pub(crate) fn check(state: &GameState) -> Vec<Event> {
             })
             .collect()
     };
+    let died = leaving(&events);
+    events.extend(crate::rul5_world::state_based(state, &died));
     let died = leaving(&events);
     events.extend(crate::saga::sacrifices(state, &died));
     let died = leaving(&events);

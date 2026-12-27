@@ -12,4 +12,8 @@ cost: number,
 /**
  * The sticker put on the spell, if any.
  */
-sticker?: StickerAt, };
+sticker?: StickerAt, 
+/**
+ * After how many words of the name a name sticker goes (CR 123.6b), before them all when absent.
+ */
+ce7_after?: number, };

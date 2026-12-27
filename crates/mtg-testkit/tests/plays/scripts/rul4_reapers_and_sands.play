@@ -1,0 +1,342 @@
+=== Cemetery Reaper 2: the card gone no Zombie comes
+players 2
+bf 0 Cemetery Reaper; Swamp*3
+bf 1 Tormod's Crypt
+gy 0 Memnite
+do
+act Cemetery Reaper > gy:Memnite
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Zombie 0
+=== Beacon of Immortality 2: countered it goes to the graveyard, resolved into the library
+players 2
+bf 0 Plains*6
+bf 1 Island*2
+hand 0 Beacon of Immortality
+hand 1 Counterspell
+do
+cast Beacon of Immortality > p0
+pass
+cast Counterspell > stack:Beacon of Immortality
+settle
+zone gy 0 Beacon of Immortality
+life 0 20
+=== Beacon of Immortality 2: resolved it is shuffled away
+players 2
+bf 0 Plains*6
+hand 0 Beacon of Immortality
+do
+cast Beacon of Immortality > p0
+settle
+size gy 0 0
+life 0 40
+=== In the Trenches 7: come back it is a new object, used once more
+players 2
+bf 0 In the Trenches; Plains*15; Island
+bf 1 Hill Giant; Ornithopter
+hand 0 Momentary Blink; Flicker
+do
+act In the Trenches > Hill Giant
+settle
+refuse act In the Trenches
+cast Flicker > In the Trenches
+settle
+count 1 Hill Giant 1
+act In the Trenches > Ornithopter
+settle
+count 1 Ornithopter 0
+=== Marwyn, the Nurturer 1: its mana pays for a spell being cast
+players 2
+bf 0 Marwyn, the Nurturer !p2
+hand 0 Centaur Courser
+do
+cast Centaur Courser
+stack 1
+settle
+count 0 Centaur Courser 1
+=== Zuko, Exiled Prince 2: firebending uses the stack
+players 2
+bf 0 Zuko, Exiled Prince; Mountain
+bf 1 Mountain
+hand 0 Shock
+hand 1 Shock
+do
+until Att
+attack Zuko, Exiled Prince>1
+stack 1
+pass
+cast Shock > p0
+settle
+life 0 18
+=== Gogo, Master of Mimicry 5: the copy of a divided ability keeps the division
+players 2
+bf 0 Gogo, Master of Mimicry; Island*2; Mountain; Swamp; Triskelion !p3
+bf 1 Hill Giant
+do
+act Triskelion > p1
+stack 1
+act Gogo, Master of Mimicry
+num 1
+target stack:ability of Triskelion
+settle
+target p1
+settle
+life 1 18
+=== Dust Corona 1: reach is not flying
+players 2
+bf 0 Memnite; Dust Corona !a0.0
+bf 1 Giant Spider; Storm Crow
+do
+until Att
+attack Memnite>1
+until Blk
+refuse block Storm Crow>Memnite
+block Giant Spider>Memnite
+until Main2
+life 1 20
+count 0 Memnite 0
+=== Aurora Shifter 11: paid once however much there is
+players 2
+bf 0 Aurora Shifter; Hill Giant; Vorinclex, Monstrous Raider; Island; Mountain; Forest
+hand 0 Whirler Virtuoso
+do
+cast Whirler Virtuoso
+settle
+counters 0 energy 6
+until Begin
+settle
+y
+settle
+target Hill Giant
+settle
+counters 0 energy 4
+is Hill Giant~1 Creature
+=== Goblin Diplomats 1: whom it attacks is its controller's choice
+players 4
+bf 0 Goblin Diplomats
+bf 1 Memnite
+do
+until 2.Upkeep
+pass
+pass
+pass
+act Goblin Diplomats
+settle
+until 2.Att
+refuse attack -
+attack Memnite>3
+until 2.Main2
+life 3 19
+=== Martyr of Sands 1, 3: a card revealed leaves the hand and still counts
+players 2
+bf 0 Plains*4; Martyr of Sands*2
+hand 0 Raise the Alarm; Swords to Plowshares; Memnite
+do
+act Martyr of Sands
+num 2
+act Martyr of Sands
+num 1
+cards Swords to Plowshares
+cast Raise the Alarm
+settle
+settle
+life 0 29
+=== Sorin of House Markov // Sorin, Ravenous Neonate 7: extort gains what was lost
+players 4
+bf 0 Sorin of House Markov // Sorin, Ravenous Neonate; Swamp*2
+bf 1 Platinum Emperion
+hand 0 Memnite
+do
+cast Memnite
+resolve
+y
+settle
+life 0 22
+life 1 20
+life 2 19
+=== Gideon, Ally of Zendikar 1: becoming an Ally is no entering
+players 2
+bf 0 Gideon, Ally of Zendikar; Kor Bladewhirl
+do
+act Gideon, Ally of Zendikar#0
+settle
+is Gideon, Ally of Zendikar Creature
+stack 0
+isnt Kor Bladewhirl FirstStrike
+=== Gideon, Ally of Zendikar 1: a Knight Ally enters
+players 2
+bf 0 Gideon, Ally of Zendikar; Kor Bladewhirl
+do
+act Gideon, Ally of Zendikar#1
+settle
+is Kor Bladewhirl FirstStrike
+=== Calix, Guided by Fate 4: the copy has no counters and stands untapped
+players 2
+bf 0 Calix, Guided by Fate; Courser of Kruphix !p2 !t
+do
+until Att
+attack Calix, Guided by Fate>1
+until Dmg
+settle
+y
+target Calix, Guided by Fate
+settle
+pt Courser of Kruphix~2 2/4
+untapped Courser of Kruphix~2
+on Courser of Kruphix~2 +1/+1 0
+=== Stalactite Stalker 4: a permanent card into the graveyard is a descent
+players 2
+bf 0 Stalactite Stalker; Goblin Bombardment; Raise the Alarm; Memnite
+do
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+until 2.Main1
+on Stalactite Stalker +1/+1 1
+=== Clockwork Steed 1, 2: never more than four, and fewer if one likes
+players 2
+bf 0 Clockwork Steed !k+1/+0=1; Forest*5
+do
+until 3.Upkeep
+act Clockwork Steed
+num 5
+settle
+num 2
+settle
+on Clockwork Steed +1/+0 3
+=== Soul Transfer 2: both modes stay though the enchantment is gone
+players 2
+bf 0 Swamp*3; Sol Ring; Goblin Bombardment; Hallowed Ground
+bf 1 Hill Giant; Plains*2
+gy 0 Memnite
+hand 0 Soul Transfer
+hand 1 Disenchant
+do
+cast Soul Transfer
+mode 0,1
+target Hill Giant | gy:Memnite
+pass
+cast Disenchant > Sol Ring
+settle
+zone hand 0 Memnite
+count 1 Hill Giant 0
+=== King Macar, the Gold-Cursed 1, 3: the Gold is for its controller, in the upkeep
+players 2
+bf 0 King Macar, the Gold-Cursed !t
+bf 1 Hill Giant
+do
+until 3.Upkeep
+target Hill Giant
+stack 1
+settle
+y
+settle
+count 0 Gold 1
+count 1 Gold 0
+=== Necrotic Ooze 3: the name of the card is the Ooze
+players 2
+bf 0 Necrotic Ooze; Forest*2; Mountain; Mountain
+gy 0 Cudgel Troll
+hand 0 Lightning Bolt
+do
+act Necrotic Ooze
+settle
+cast Lightning Bolt > Necrotic Ooze
+settle
+act Necrotic Ooze
+count 0 Necrotic Ooze 1
+=== Relic Seeker 1: damage to a planeswalker gives no renown
+players 2
+bf 0 Relic Seeker
+bf 1 Jace Beleren !l5
+do
+until Att
+attack Relic Seeker>Jace Beleren
+until Main2
+on Jace Beleren loyalty 3
+on Relic Seeker +1/+1 0
+=== Phelia, Exuberant Shepherd 1: Phelia gone the card comes back
+players 2
+bf 0 Phelia, Exuberant Shepherd; Goblin Bombardment
+bf 1 Hill Giant
+do
+until Att
+attack Phelia, Exuberant Shepherd>1
+target Hill Giant
+settle
+count 1 Hill Giant 0
+act Goblin Bombardment
+target p1
+settle
+until 2.Main1
+count 1 Hill Giant 1
+=== Setessan Champion 1: gone it still draws
+players 2
+bf 0 Setessan Champion; Forest*2; Plains; Goblin Bombardment
+hand 0 Hardened Scales
+do
+cast Hardened Scales
+resolve
+stack 1
+act Goblin Bombardment
+target p1
+settle
+size hand 0 1
+=== Rendmaw, Creaking Nest 4: a goaded Bird without abilities must attack
+players 2
+bf 0 Rendmaw, Creaking Nest
+hand 0 Ornithopter
+hand 1 Humility
+bf 1 Plains*4
+do
+cast Ornithopter
+resolve
+settle
+count 1 Bird 1
+until 2.Main1
+cast Humility
+settle
+until Att
+isnt Bird~1 Flying
+refuse attack -
+attack Bird~1>0
+=== Azor's Gateway // Sanctum of the Sun 1: the exiled card lies face up
+players 2
+bf 0 Azor's Gateway // Sanctum of the Sun; Island
+hand 0 Hill Giant
+lib 0 Forest*3
+do
+act Azor's Gateway
+settle
+cards Hill Giant
+settle
+zone exile Hill Giant
+=== Frostcliff Siege 1: a copy that never entered chose nothing
+players 2
+bf 0 Frostcliff Siege; Memnite
+do
+pt Memnite 1/1
+isnt Memnite Trample
+=== Heliod, Sun-Crowned 1: two lifelinkers trigger it twice
+players 2
+bf 0 Heliod, Sun-Crowned; Vampire Nighthawk*2
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk~1>1
+until Dmg
+target Vampire Nighthawk
+target Vampire Nighthawk
+stack 2
+=== Archetype of Aggression 1: a creature that comes later loses trample too
+players 2
+bf 0 Archetype of Aggression; Memnite
+bf 1 Forest*5; Mountain*2
+hand 1 Colossal Dreadmaw
+do
+is Memnite Trample
+until 2.Main1
+cast Colossal Dreadmaw
+settle
+isnt Colossal Dreadmaw Trample

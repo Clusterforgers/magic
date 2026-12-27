@@ -182,6 +182,7 @@ fn forget_the_old_game(state: &mut GameState) {
         limits_spent,
         game_limits_spent,
         r5515_power_ups,
+        cls3_text_boxes,
         loyalty_used,
         modes_ever,
         tallies,
@@ -203,6 +204,7 @@ fn forget_the_old_game(state: &mut GameState) {
         rmt8_lives,
         rmt8_upkeeps,
         monarch,
+        ce7_monarch_object,
         citys_blessing,
         enduring_story,
         speeds,
@@ -241,6 +243,7 @@ fn forget_the_old_game(state: &mut GameState) {
     limits_spent.clear();
     game_limits_spent.clear();
     r5515_power_ups.clear();
+    cls3_text_boxes.clear();
     loyalty_used.clear();
     modes_ever.clear();
     *tallies = Shared::default();
@@ -266,6 +269,7 @@ fn forget_the_old_game(state: &mut GameState) {
     rmt8_lives.clear();
     rmt8_upkeeps.clear();
     *monarch = None;
+    *ce7_monarch_object = None;
     citys_blessing.clear();
     enduring_story.clear();
     *speeds = crate::speed::Speeds::default();

@@ -5,19 +5,23 @@
 //! for a spell of the rider's kind sets up a delayed trigger of the permanent that made the mana, which triggers on the cast
 //! of that spell in the same batch of events and puts its ability on the stack above the spell.
 
+use std::sync::Arc;
+
+use mtg_cards::ability::Ability;
 use mtg_cards::did::Action;
 use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_cards::spend::{SpendOn, WhenSpent};
-use mtg_cards::trigger::TriggerPattern;
+use mtg_cards::trigger::{ReplaceWhen, TriggerPattern};
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
+use crate::abilities::{AbilityRef, AbilitySource, Grant};
 use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::decision::PayOptions;
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector as Affected};
 use crate::events::Event;
-use crate::object::ObjectRef;
+use crate::object::{GameObject, ObjectRef};
 use crate::rules::{Rule, RuleEffect};
 use crate::snapshot::snapshot;
 use crate::spend::SpendKind;
@@ -253,6 +257,46 @@ fn r300b_command_casts(state: &GameState, spell: ObjectRef) -> u32 {
     state
         .commander_casts(spell.id)
         .saturating_add(u32::from(this_cast))
+}
+
+/// The abilities that say how the resolving spell `id` enters, from the keywords the riders of its mana give the
+/// permanent it becomes: it has them as it enters (CR 614.12), so riot asks its question.
+pub(crate) fn entering_abilities(
+    state: &GameState,
+    id: ObjectId,
+) -> Vec<(AbilityRef, Arc<Ability>)> {
+    let Some(on_stack) = state
+        .object(id)
+        .filter(|object| object.zone() == Zone::Stack)
+        .map(GameObject::reference)
+    else {
+        return Vec::new();
+    };
+    state
+        .rule_effects()
+        .iter()
+        .filter_map(|effect| match &effect.rule {
+            Rule::EntersWith {
+                spell,
+                keyword: Some(keyword),
+                ..
+            } if *spell == on_stack => Some((effect.id, keyword)),
+            _ => None,
+        })
+        .flat_map(|(effect, keyword)| {
+            let given = AbilitySource::GrantedKeyword(Grant::Effect(effect));
+            crate::ability_reader::provided(id, keyword, given)
+        })
+        .filter(|(_, rules)| {
+            matches!(
+                &**rules,
+                Ability::Replacement {
+                    when: ReplaceWhen::Enters { .. },
+                    ..
+                }
+            )
+        })
+        .collect()
 }
 
 /// What the spell `id` gets as it resolves into a permanent from the riders of the mana spent to cast it: its

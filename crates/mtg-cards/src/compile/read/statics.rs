@@ -2234,6 +2234,9 @@ fn rule_texts(rule: &GameRule, condition: Option<&Condition>, from: ZoneKind) ->
         (GameRule::UntapDuring { .. } | GameRule::UntapLimit { .. }, ZoneKind::Battlefield) => {
             super::rmt4_untap_limit::untap_rule_texts(rule)
         }
+        (GameRule::Ce7DrawDuring(crate::refs::Ref::Opponents), ZoneKind::Battlefield) => {
+            vec!["You draw a card during each opponent's draw step".to_owned()]
+        }
         (GameRule::CanBeCommander, ZoneKind::Battlefield) => {
             vec!["~ can be your commander".to_owned()]
         }

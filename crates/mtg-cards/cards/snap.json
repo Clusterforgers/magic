@@ -14,7 +14,7 @@
               { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
               {
                 "Choose": {
-                  "from": { "Each": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                  "from": { "Each": [{ "Type": "Land" }] },
                   "count": { "min": 0, "max": 2 },
                   "as": "lands"
                 }

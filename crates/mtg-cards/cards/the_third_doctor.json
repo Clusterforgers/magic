@@ -30,11 +30,11 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Modal": {
-                  "modes": [
-                    { "effects": [{ "CreateToken": { "token": { "Named": "clue" } } }] },
-                    { "effects": [{ "CreateToken": { "token": { "Named": "food" } } }] },
-                    { "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }] }
+                "OneOf": {
+                  "options": [
+                    [{ "CreateToken": { "token": { "Named": "clue" } } }],
+                    [{ "CreateToken": { "token": { "Named": "food" } } }],
+                    [{ "CreateToken": { "token": { "Named": "treasure" } } }]
                   ]
                 }
               }

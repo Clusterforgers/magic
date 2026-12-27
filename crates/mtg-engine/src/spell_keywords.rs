@@ -73,6 +73,25 @@ pub(crate) fn paid_apart(keyword: &Keyword) -> bool {
             .is_some_and(|extra| !extra.repeatable)
 }
 
+/// The permanents with a static ability that names spells, each with those abilities.
+fn naming_statics(state: &GameState) -> std::borrow::Cow<'_, [(ObjectId, Vec<Arc<Ability>>)]> {
+    crate::layers::picked(
+        state,
+        crate::layers::Reading::SpellStatics,
+        |object| object.kind() != ObjectKind::Ability && definition_has_static(object.card()),
+        |ability| naming_spells(ability).is_some(),
+    )
+}
+
+/// Whether nothing in play gives a spell a keyword or a way to be cast ([`given_to_spell`], [`r6701_alt_casts_given`]).
+pub(crate) fn gives_none(state: &GameState) -> bool {
+    naming_statics(state).is_empty()
+        && !state
+            .rule_effects
+            .iter()
+            .any(|effect| matches!(effect.rule, Rule::NextSpell { .. }))
+}
+
 /// The changes the static abilities of the permanents in play make to `spell`, which `caster` casts, in the order they
 /// were found: each static ability that names spells, whose selector and condition take the spell.
 fn mods_naming_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Vec<Modification> {
@@ -80,12 +99,7 @@ fn mods_naming_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Ve
     let Some(target) = state.object(spell).map(GameObject::reference) else {
         return found;
     };
-    let statics = crate::layers::picked(
-        state,
-        crate::layers::Reading::SpellStatics,
-        |object| object.kind() != ObjectKind::Ability && definition_has_static(object.card()),
-        |ability| naming_spells(ability).is_some(),
-    );
+    let statics = naming_statics(state);
     for (id, abilities) in statics.iter() {
         let Some(object) = state.object(*id) else {
             continue;

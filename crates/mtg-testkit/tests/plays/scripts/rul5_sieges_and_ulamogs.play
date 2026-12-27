@@ -1,0 +1,600 @@
+=== Phantasmal Image 4: an Image of an Image is what that one copied
+players 2
+bf 0 Serra Angel; Island*4
+hand 0 Phantasmal Image*2
+do
+cast Phantasmal Image
+settle
+cards Serra Angel
+settle
+cast Phantasmal Image
+settle
+cards Serra Angel~2
+settle
+count 0 Serra Angel 3
+is Serra Angel~3 Illusion
+is Serra Angel~3 Flying
+pt Serra Angel~3 4/4
+=== Phantasmal Image 6: entering with counters and the trigger of entering
+players 2
+bf 0 Spike Feeder !p2; Island*2
+bf 1 Elvish Visionary
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Spike Feeder
+settle
+on Spike Feeder~2 +1/+1 2
+=== Phantasmal Image 6: the trigger of entering
+players 2
+bf 0 Island*2
+bf 1 Elvish Visionary
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Elvish Visionary
+settle
+size hand 0 1
+=== Temur Battle Rage 1: the blockers dead, the second damage goes on whole
+players 2
+bf 0 Craw Wurm; Mountain*2
+bf 1 Grizzly Bears
+hand 0 Temur Battle Rage
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+cast Temur Battle Rage > Craw Wurm
+settle
+until First
+damage Grizzly Bears=2
+until Main2
+life 1 10
+=== Temur Battle Rage 2: trample stays when the strong one is gone
+players 2
+bf 0 Memnite; Craw Wurm; Viscera Seer; Mountain*2
+hand 0 Temur Battle Rage
+do
+cast Temur Battle Rage > Memnite
+settle
+is Memnite Trample
+act Viscera Seer
+cards Craw Wurm
+settle
+scry
+settle
+is Memnite Trample
+is Memnite DoubleStrike
+=== Temur Battle Rage 2: nobody strong as it resolves
+players 2
+bf 0 Memnite; Craw Wurm; Viscera Seer; Mountain*2
+hand 0 Temur Battle Rage
+do
+cast Temur Battle Rage > Memnite
+act Viscera Seer
+cards Craw Wurm
+resolve
+scry
+settle
+isnt Memnite Trample
+is Memnite DoubleStrike
+=== Tortured Existence 1: the card discarded can't come back by it
+players 2
+bf 0 Tortured Existence; Swamp*2
+hand 0 Memnite
+do
+refuse act Tortured Existence
+=== Tortured Existence 1: another one does
+players 2
+bf 0 Tortured Existence; Swamp*2
+hand 0 Memnite
+gy 0 Ornithopter
+do
+act Tortured Existence > gy:Ornithopter
+settle
+zone gy 0 Memnite
+zone hand 0 Ornithopter
+=== Frostcliff Siege 2: a card for each player hit
+players 3
+bf 0 Memnite; Ornithopter !p1; Grizzly Bears; Island*3; Mountain*3; Volcanic Island
+hand 0 Frostcliff Siege
+do
+cast Frostcliff Siege
+settle
+opt Jeskai
+settle
+until Att
+attack Memnite>1; Grizzly Bears>1; Ornithopter>2
+settle
+until Main2
+size hand 0 2
+=== Sigil of the Empty Throne 2: its own cast makes none
+players 2
+bf 0 Plains*10
+hand 0 Sigil of the Empty Throne*2
+do
+cast Sigil of the Empty Throne
+settle
+count 0 Angel 0
+cast Sigil of the Empty Throne
+settle
+count 0 Angel 1
+=== Horizon of Progress 1: colorless counts as a type
+players 2
+bf 0 Horizon of Progress; Wastes
+do
+mana Horizon of Progress for C
+pool 0 C
+life 0 19
+=== Horizon of Progress 3: neither cost nor leave of the other land matters
+players 2
+bf 0 Horizon of Progress; Spire of Industry !t
+do
+mana Horizon of Progress for U
+pool 0 U
+life 0 19
+=== Freed from the Real 1: the Aura's controller, not the creature's
+players 2
+bf 0 Freed from the Real !a1.0; Island*2
+bf 1 Memnite !t; Island*2
+do
+act Freed from the Real#2
+settle
+untapped Memnite
+pass
+cannot act Freed from the Real
+=== Myrel, Shield of Argive 1: abilities with a colon, equipping among them
+players 2
+bf 0 Myrel, Shield of Argive
+bf 1 Prodigal Sorcerer; Seal of Fire; Mishra's Factory; Mountain
+do
+pass
+cannot act Prodigal Sorcerer
+cannot act Seal of Fire
+act Mishra's Factory
+=== Myrel, Shield of Argive 1: a triggered ability is another matter
+players 2
+bf 0 Myrel, Shield of Argive; Mountain; Memnite
+bf 1 Blood Artist
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+target p0
+settle
+life 1 21
+=== Myrel, Shield of Argive 2: a card in the hand cycles all the same
+players 2
+bf 0 Myrel, Shield of Argive
+bf 1 Mountain*4
+hand 1 Street Wraith
+do
+pass
+act hand:Street Wraith
+settle
+size hand 1 1
+life 1 18
+=== Heliod's Intervention 1: one gain of twice X
+players 2
+bf 0 Plains*5; Ajani's Pridemate
+hand 0 Heliod's Intervention
+do
+cast Heliod's Intervention
+mode 1
+num 3
+target p0
+settle
+life 0 26
+on Ajani's Pridemate +1/+1 1
+=== Flashback 2: no other alternative cost, the kicker still
+players 2
+bf 0 Mountain*8
+gy 0 Fireblast
+hand 0 Flashback
+do
+cast Flashback > gy:Fireblast
+settle
+cast gy:Fireblast > p1
+settle
+count 0 Mountain 8
+life 1 16
+=== Flashback 2: kicked from the graveyard
+players 2
+bf 0 Mountain*8
+gy 0 Burst Lightning
+hand 0 Flashback
+do
+cast Flashback > gy:Burst Lightning
+settle
+cast gy:Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+zone exile Burst Lightning
+=== Flashback 2: a mandatory cost is paid too
+players 2
+bf 0 Mountain*8; Memnite
+gy 0 Fling
+hand 0 Flashback
+do
+cast Flashback > gy:Fling
+settle
+cast gy:Fling > p1
+settle
+count 0 Memnite 0
+life 1 19
+=== Flashback 8: exiled when countered as well
+players 2
+bf 0 Mountain*3
+bf 1 Island*2
+gy 0 Lightning Bolt
+hand 0 Flashback
+hand 1 Counterspell
+do
+cast Flashback > gy:Lightning Bolt
+settle
+cast gy:Lightning Bolt > p1
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+zone exile Lightning Bolt
+life 1 20
+=== Valakut Exploration 2: a permanent that becomes a land is no landfall
+players 2
+bf 0 Valakut Exploration; Memnite; Song of the Dryads !a0.1
+do
+is Memnite Land
+size exile 0
+=== Valakut Exploration 3: the landfalls in the order chosen
+players 2
+bf 0 Valakut Exploration; Lotus Cobra
+hand 0 Forest
+do
+land Forest
+ask order-triggers
+order 1, 0
+stack 2
+=== Valakut Exploration 4: a card played in response is not counted
+players 2
+bf 0 Valakut Exploration; Mountain
+hand 0 Forest*1
+lib 0 Shock; Forest*5
+do
+land Forest
+settle
+zone exile Shock
+until End
+stack 1
+cast exile:Shock > p1
+settle
+life 1 18
+size exile 0
+=== Valakut Exploration 6: two life for each card from a team of two
+teams two_headed_giant
+players 4
+bf 0 Valakut Exploration
+hand 0 Forest
+lib 0 Shock; Forest*5
+do
+land Forest
+settle
+until End
+settle
+zone gy 0 Shock
+life 2 28
+=== Cryptic Command 1: the only target gone, no card either
+players 2
+bf 0 Island*4
+bf 1 Memnite; Viscera Seer
+hand 0 Cryptic Command
+do
+cast Cryptic Command
+mode 1,3
+target Memnite
+pass
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size hand 0 0
+=== Cryptic Command 1: one of two targets left, the rest happens
+players 2
+bf 0 Island*8
+bf 1 Memnite; Viscera Seer
+hand 0 Cryptic Command
+do
+cast Cryptic Command
+mode 1,3
+target Memnite
+settle
+size hand 0 1
+zone hand 1 Memnite
+=== Cryptic Command 2: not the same mode twice
+players 2
+bf 0 Island*4
+hand 0 Cryptic Command
+do
+cast Cryptic Command
+refuse mode 3,3
+refuse mode 3
+mode 2,3
+settle
+size hand 0 1
+=== Patriarch's Bidding 1: in turn order, all back at once
+players 2
+bf 0 Swamp*5
+gy 0 Elvish Visionary; Llanowar Elves; Goblin Guide
+gy 1 Goblin Piker; Elvish Mystic
+hand 0 Patriarch's Bidding
+do
+cast Patriarch's Bidding
+settle
+ask choose-option 0
+opt Elf
+ask choose-option 1
+opt Goblin
+settle
+count 0 Goblin Guide 1
+count 0 Llanowar Elves 1
+count 1 Goblin Piker 1
+count 1 Elvish Mystic 1
+=== Patriarch's Bidding 2: the same type again
+players 2
+bf 0 Swamp*5
+gy 0 Llanowar Elves; Goblin Guide
+gy 1 Goblin Piker
+hand 0 Patriarch's Bidding
+do
+cast Patriarch's Bidding
+settle
+opt Elf
+opt Elf
+settle
+count 0 Llanowar Elves 1
+zone gy 0 Goblin Guide; Patriarch's Bidding
+zone gy 1 Goblin Piker
+=== Patriarch's Bidding 3: a type one has no card of
+players 2
+bf 0 Swamp*5
+gy 0 Llanowar Elves
+gy 1 Goblin Piker
+hand 0 Patriarch's Bidding
+do
+cast Patriarch's Bidding
+settle
+opt Goblin
+opt Whale
+settle
+count 1 Goblin Piker 1
+zone gy 0 Llanowar Elves; Patriarch's Bidding
+=== Ulamog, the Defiler 2: countered, half the library goes all the same
+players 2
+bf 0 Wastes*10
+bf 1 Island*2
+hand 0 Ulamog, the Defiler
+hand 1 Counterspell
+lib 1 Memnite*5
+do
+cast Ulamog, the Defiler
+target p1
+pass
+cast Counterspell > stack:Ulamog, the Defiler
+resolve
+zone gy 0 Ulamog, the Defiler
+settle
+size lib 1 2
+=== Ulamog, the Defiler 3: straight from exile it counts itself
+players 2
+bf 0 Ulamog, the Defiler; Plains
+hand 0 Cloudshift
+do
+cast Cloudshift > Ulamog, the Defiler
+settle
+on Ulamog, the Defiler +1/+1 10
+=== Ulamog, the Defiler 6: the planeswalker sacrificed, no damage to anything
+players 2
+bf 0 Ulamog, the Defiler !p1
+bf 1 Karn, Scion of Urza !l5; Memnite
+do
+until Att
+attack Ulamog, the Defiler>Karn, Scion of Urza
+settle
+cards Karn, Scion of Urza
+settle
+until Main2
+life 1 20
+=== Stitch Together 1: seven as it begins, six afterwards
+players 2
+bf 0 Swamp*2
+gy 0 Serra Angel; Forest*6
+hand 0 Stitch Together
+do
+cast Stitch Together > gy:Serra Angel
+settle
+count 0 Serra Angel 1
+=== Stitch Together 1: six, to the hand
+players 2
+bf 0 Swamp*2
+gy 0 Serra Angel; Forest*5
+hand 0 Stitch Together
+do
+cast Stitch Together > gy:Serra Angel
+settle
+zone hand 0 Serra Angel
+=== Simulacrum Synthesizer 1: X is 0 on the battlefield
+players 2
+bf 0 Simulacrum Synthesizer; Forest*8
+hand 0 Hangarback Walker; Juggernaut
+do
+cast Hangarback Walker
+num 2
+settle
+count 0 Construct 0
+cast Juggernaut
+settle
+count 0 Construct 1
+=== Simulacrum Synthesizer 2: the Construct counts itself
+players 2
+bf 0 Simulacrum Synthesizer; Forest*4
+hand 0 Juggernaut
+do
+cast Juggernaut
+settle
+pt Construct 3/3
+=== Dour Port-Mage 1: to the hand, to exile, to the library, not to the graveyard
+players 2
+bf 0 Dour Port-Mage; Memnite; Ornithopter; Grizzly Bears; Llanowar Elves; Island*2; Plains; Plains*2; Mountain
+hand 0 Boomerang; Swords to Plowshares; Condemn; Shock
+do
+cast Boomerang > Memnite
+settle
+size hand 0 5
+cast Swords to Plowshares > Ornithopter
+settle
+size hand 0 5
+cast Shock > Llanowar Elves
+settle
+size hand 0 4
+=== Dour Port-Mage 2: leaving with the others it still sees them
+players 2
+bf 0 Dour Port-Mage; Memnite; Ornithopter; Island*7
+hand 0 Evacuation
+do
+cast Evacuation
+settle
+size hand 0 4
+=== Bloodforged Battle-Axe 1: the token lies there unattached
+players 2
+bf 0 Memnite; Bloodforged Battle-Axe !a0.0; Forest*2
+do
+until Att
+attack Memnite>1
+settle
+until Main2
+life 1 17
+count 0 Bloodforged Battle-Axe 2
+pt Memnite 3/1
+=== Bloodforged Battle-Axe 2: the token makes tokens itself
+players 2
+bf 0 Memnite; Bloodforged Battle-Axe !a0.0; Forest*2
+do
+until Att
+attack Memnite>1
+settle
+until Main2
+act Bloodforged Battle-Axe~2 > Memnite
+settle
+pt Memnite 5/1
+until 3.Main1
+until Att
+attack Memnite>1
+until Dmg
+order
+settle
+count 0 Bloodforged Battle-Axe 4
+=== Seize the Day 1: from the hand and at once from the graveyard
+players 2
+bf 0 Grizzly Bears !t; Mountain*7
+bf 1 Island*2
+hand 0 Seize the Day
+hand 1 Counterspell
+do
+cast Seize the Day > Grizzly Bears
+resolve
+ask priority 0
+cast gy:Seize the Day > Grizzly Bears
+settle
+zone exile Seize the Day
+=== Seize the Day 2: the flashback cost with an increase, the mana value as printed
+players 2
+bf 0 Grizzly Bears !t; Mountain*3
+bf 1 Thalia, Guardian of Thraben
+gy 0 Seize the Day
+do
+cannot cast gy:Seize the Day
+=== Seize the Day 2: the increase paid
+players 2
+bf 0 Grizzly Bears !t; Mountain*4
+bf 1 Thalia, Guardian of Thraben
+gy 0 Seize the Day
+do
+cast gy:Seize the Day > Grizzly Bears
+mv stack:Seize the Day 4
+taps 0 4
+=== Seize the Day 3: countered, exiled too
+players 2
+bf 0 Grizzly Bears !t; Mountain*3
+bf 1 Island*2
+gy 0 Seize the Day
+hand 1 Counterspell
+do
+cast gy:Seize the Day > Grizzly Bears
+pass
+cast Counterspell > stack:Seize the Day
+settle
+zone exile Seize the Day
+tapped Grizzly Bears
+=== Ophidian Eye 1: an opponent of the Aura's controller
+players 3
+at 2 1 Main1
+bf 0 Ophidian Eye !a1.0
+bf 1 Memnite
+do
+until Att
+attack Memnite>0
+settle
+until Main2
+size hand 0 0
+=== Ophidian Eye 1: another opponent hit by an opponent's creature
+players 3
+at 2 1 Main1
+bf 0 Ophidian Eye !a1.0
+bf 1 Memnite
+do
+until Att
+attack Memnite>2
+until Dmg
+settle
+y
+settle
+size hand 0 1
+=== Drana, Liberator of Malakir 1: the first strikers' damage is done, the others' grows
+players 2
+bf 0 Drana, Liberator of Malakir; Memnite; White Knight
+do
+until Att
+attack Drana, Liberator of Malakir>1; Memnite>1; White Knight>1
+settle
+until Main2
+life 1 14
+on Memnite +1/+1 1
+on White Knight +1/+1 1
+=== Drana, Liberator of Malakir 2: one that died first gets nothing
+players 2
+bf 0 Drana, Liberator of Malakir; Memnite
+bf 1 White Knight
+do
+until Att
+attack Drana, Liberator of Malakir>1; Memnite>1
+until Blk
+block White Knight>Memnite
+settle
+until Main2
+count 0 Memnite 0
+on Drana, Liberator of Malakir +1/+1 1
+=== Giada, Font of Hope 1: every Angel there counts, whenever it came
+players 2
+bf 0 Giada, Font of Hope; Plains*10
+hand 0 Serra Angel*2
+do
+cast Serra Angel
+settle
+on Serra Angel +1/+1 1
+cast Serra Angel
+settle
+on Serra Angel~2 +1/+1 2

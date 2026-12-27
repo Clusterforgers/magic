@@ -204,7 +204,7 @@ const C11F_WHOLES: [(&str, &str); 98] = [
         "When this creature enters, it deals 5 damage to target opponent unless that player sacrifices a creature of their choice.",
     ),
     (
-        r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":"AnyTarget"},{"what":"AnyTarget","bounds":{"min":0,"max":2}}],"effects":[{"DealDamage":{"source":"This","to":{"Target":0},"amount":4}},{"DealDamage":{"source":"This","to":{"Target":1},"amount":3}}]}}"#,
+        r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":"AnyTarget"},{"what":{"Another":{"what":"AnyTarget","earlier":[0]}},"bounds":{"min":0,"max":2}}],"effects":[{"DealDamage":{"source":"This","to":{"Target":0},"amount":4}},{"DealDamage":{"source":"This","to":{"Target":1},"amount":3}}]}}"#,
         "Whenever ~ attacks, ~ deals 4 damage to any target and 3 damage to each of up to two other targets.",
     ),
     (

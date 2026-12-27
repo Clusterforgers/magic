@@ -1,0 +1,173 @@
+=== Vona's Hunger 1: the opponents choose in turn order, then all is sacrificed at once
+players 3
+bf 0 Swamp*3
+hand 0 Vona's Hunger
+bf 1 Memnite; Ornithopter
+bf 2 Memnite; Ornithopter
+do
+until 2.Main1
+pass
+pass
+cast Vona's Hunger
+settle
+ask choose-cards 1
+cards Memnite
+ask choose-cards 2
+count 1 Memnite 1
+cards Ornithopter
+count 1 Memnite 0
+count 2 Ornithopter 0
+=== Vona's Hunger 1: in the turn of the last opponent that one chooses first
+players 3
+bf 0 Swamp*3
+hand 0 Vona's Hunger
+bf 1 Memnite; Ornithopter
+bf 2 Memnite; Ornithopter
+do
+until 3.Main1
+pass
+cast Vona's Hunger
+settle
+ask choose-cards 2
+cards Memnite
+ask choose-cards 1
+=== Vona's Hunger 2: with nine permanents left half of the creatures still go
+players 2
+bf 0 Swamp*7; Forest*2; Memnite
+hand 0 Vona's Hunger*2; Village Rites
+bf 1 Memnite*7
+do
+cast Vona's Hunger
+settle
+cards Memnite*4
+settle
+cast Village Rites
+settle
+cast Vona's Hunger
+settle
+cards Memnite*2
+settle
+count 1 Memnite 1
+=== Vona's Hunger 4: the tenth permanent destroyed in answer, there is no blessing
+players 2
+bf 0 Swamp*3; Forest*7
+hand 0 Vona's Hunger
+bf 1 Memnite*4; Strip Mine
+do
+cast Vona's Hunger
+pass
+act Strip Mine > Forest
+settle
+cards Memnite
+settle
+count 1 Memnite 3
+=== Vona's Hunger 5: ten permanents before it was cast are no blessing
+players 2
+bf 0 Swamp*4; Forest*5; Memnite
+hand 0 Village Rites; Vona's Hunger
+bf 1 Memnite*4
+do
+cast Village Rites
+settle
+cast Vona's Hunger
+settle
+cards Memnite
+settle
+count 1 Memnite 3
+=== Archive Trap 3: a tax applies to the {0} too
+players 2
+bf 0 Island
+hand 0 Archive Trap
+bf 1 Evolving Wilds; Thalia, Guardian of Thraben
+lib 1 Forest*20
+do
+until 2.Main1
+act Evolving Wilds
+settle
+cards Forest
+settle
+pass
+cast Archive Trap > p1
+taps 0 1
+settle
+=== Archive Trap 4: a search of the top four cards is a search of the library
+players 2
+bf 0 Aven Mindcensor
+hand 0 Archive Trap
+bf 1 Evolving Wilds
+lib 1 Forest*20
+do
+until 2.Main1
+act Evolving Wilds
+settle
+cards Forest
+settle
+pass
+cast Archive Trap > p1
+taps 0 0
+settle
+size gy 1 14
+=== Archive Trap 5: its mana cost may be paid all the same
+players 2
+bf 0 Island*5
+hand 0 Archive Trap
+bf 1 Evolving Wilds
+lib 1 Forest*20
+do
+until 2.Main1
+act Evolving Wilds
+settle
+cards Forest
+settle
+pass
+cast Archive Trap
+opt 0
+target p1
+taps 0 5
+settle
+size gy 1 14
+=== Scavenger Grounds 1: the only Desert pays for itself
+players 2
+bf 0 Scavenger Grounds; Wastes*2
+gy 1 Memnite
+do
+act Scavenger Grounds
+settle
+zone gy 0 -
+zone gy 1 -
+zone exile Memnite; Scavenger Grounds
+=== Cast Out 3: an exiled token does not come back
+players 2
+bf 0 Plains*6
+hand 0 Cast Out; Disenchant
+bf 1 Plains*2
+hand 1 Raise the Alarm
+do
+until 2.Main1
+cast Raise the Alarm
+settle
+until 3.Main1
+cast Cast Out
+resolve
+target Soldier
+settle
+count 1 Soldier 1
+cast Disenchant > Cast Out
+settle
+count 1 Soldier 1
+zone exile -
+=== Cast Out 4: the card is back before the spell that destroyed the enchantment is done (Austere Command)
+players 2
+bf 0 Plains*10
+hand 0 Cast Out; Austere Command
+bf 1 Grizzly Bears
+do
+cast Cast Out
+resolve
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+cast Austere Command
+mode 1,2
+settle
+zone gy 1 Grizzly Bears

@@ -1113,6 +1113,10 @@ pub enum Effect {
         /// them for everyone.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         per: Option<Ref>,
+        /// The objects whose memory it is, each remembering for itself; None is the source. An ability an effect gives a token
+        /// names what that effect did for this token alone, so a copy of the token names nothing (CR 607.5).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ce7_on: Option<Ref>,
     },
     /// The source forgets everything it remembers in `slot` (Forge: Clear Remembered).
     Forget {
@@ -1764,6 +1768,11 @@ pub enum Effect {
         /// The players slowed.
         who: Ref,
     },
+    /// Each player the reference names who has a speed below 4 has it raised by 1 (CR 702.179d): "increase your speed by 1".
+    IncreaseSpeed {
+        /// The players sped up.
+        who: Ref,
+    },
     /// The player becomes the monarch (CR 724).
     BecomeMonarch {
         /// Who becomes it.
@@ -2246,6 +2255,9 @@ pub enum Effect {
     AddPhase {
         /// The phases added.
         phases: Vec<PhaseKind>,
+        /// They come "after this main phase": nothing is added outside a main phase, whoever's turn it is.
+        #[serde(default, skip_serializing_if = "is_false")]
+        ce7_after_main: bool,
     },
     /// A step is added right after the current step, before any step added earlier ("you get an additional upkeep step
     /// after this step", "there is an additional end step after this step"); nothing is added before the first turn.

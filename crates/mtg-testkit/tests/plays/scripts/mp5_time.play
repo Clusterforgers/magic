@@ -210,7 +210,7 @@ act Jhoira's Timebug
 target exile:Rift Bolt
 settle
 y
-opt first
+opt Remove a time counter
 settle
 y
 target p1

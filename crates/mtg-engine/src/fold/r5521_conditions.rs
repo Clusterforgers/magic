@@ -135,6 +135,7 @@ fn r5521_the_fastest_player_is_strictly_ahead_of_each_other(
             &Event::SpeedChanged {
                 player,
                 speed: *speed,
+                object: None,
             },
         )
         .unwrap();

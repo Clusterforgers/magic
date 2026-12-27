@@ -1,0 +1,41 @@
+=== Explosion of Riches: every player says whether they draw before anyone but the caster draws (CR 101.4)
+players 4
+bf 0 Mountain*6
+hand 0 Explosion of Riches
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+do
+cast Explosion of Riches
+settle
+size hand 0 1
+ask yes-no 1
+y
+size hand 1 0
+ask yes-no 2
+n
+ask yes-no 3
+size hand 1 0
+y
+size hand 1 1
+size hand 2 0
+size hand 3 1
+ask order-triggers 0
+=== Largepox: a permanent is given up for one kind only, and all go at once
+players 2
+bf 0 Swamp*4; Ornithopter; Grizzly Bears
+bf 1 Memnite; Pacifism !a1.0; Island
+hand 0 Largepox; Forest
+hand 1 Forest
+do
+cast Largepox
+settle
+cards Swamp~1
+settle
+cards Swamp
+settle
+count 0 Ornithopter 0
+count 0 Grizzly Bears 0
+count 0 Swamp 3
+zone gy 1 Forest; Memnite; Pacifism; Island

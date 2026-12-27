@@ -234,8 +234,8 @@ pub enum Modification {
         to: crate::text_change::TextWord,
     },
     /// The two objects the effect changes exchange their text boxes (layer 3, CR 612.1): each takes the rules text the
-    /// other's copiable values give it, worked out as the layer applies (`R612TextBoxOf`); with any other number of
-    /// objects it changes nothing.
+    /// other's copiable values gave it as the exchange began (`R612TextBoxOf`), whatever becomes of the other; with any
+    /// other number of objects it changes nothing.
     R612ExchangeTextBoxes,
     /// The object's text box is the one the donor's copiable values give (layer 3, CR 612.1): its own printed abilities,
     /// keywords and plain mana abilities give way to the donor's. Worked out from `R612ExchangeTextBoxes` by the layers.
@@ -733,7 +733,7 @@ pub(crate) fn lasts(
                     && state.is_active(controller)
                     && turn.step() > Step::Upkeep)
         }
-        Duration::WhileSourceOnBattlefield => source.is_some_and(|source| {
+        Duration::WhileSourceOnBattlefield | Duration::Ce7UntilSourceLeaves => source.is_some_and(|source| {
             state
                 .object(source.id)
                 .is_some_and(|o| o.counter() == source.counter && o.zone().is_permanent_zone())
@@ -1186,6 +1186,7 @@ mod tests {
 
     #[rstest]
     #[case::while_it_stays(Duration::WhileSourceOnBattlefield, false, true)]
+    #[case::until_it_leaves(Duration::Ce7UntilSourceLeaves, false, false)]
     #[case::while_you_control_it(Duration::WhileYouControlSource, false, true)]
     #[case::about_itself_it_phases_along(Duration::WhileSourceOnBattlefield, true, false)]
     #[case::for_ever(Duration::Forever, false, false)]
@@ -1341,6 +1342,7 @@ mod tests {
     #[case::r5501_end_of_upkeep_through_your_next_upkeep(Duration::UntilEndOfYourNextUpkeep, (5, ME, Step::Upkeep), true)]
     #[case::r5501_end_of_upkeep_after_it(Duration::UntilEndOfYourNextUpkeep, (5, ME, Step::Draw), false)]
     #[case::source_stays(Duration::WhileSourceOnBattlefield, (3, ME, Step::Main1), true)]
+    #[case::source_has_not_left(Duration::Ce7UntilSourceLeaves, (3, ME, Step::Main1), true)]
     #[case::the_end_of_your_next_turn_in_the_turn_it_began(Duration::UntilEndOfYourNextTurn, (3, ME, Step::End), true)]
     #[case::the_end_of_your_next_turn_in_another_seats_turn(Duration::UntilEndOfYourNextTurn, (4, FOE, Step::Main1), true)]
     #[case::the_end_of_your_next_turn_in_that_turn(Duration::UntilEndOfYourNextTurn, (5, ME, Step::Main2), true)]

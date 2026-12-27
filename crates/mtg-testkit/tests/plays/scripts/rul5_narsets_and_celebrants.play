@@ -1,0 +1,479 @@
+=== Narset, Parter of Veils 1: one card on each player's turn
+players 2
+at 2 1 Main1
+bf 0 Narset, Parter of Veils !l5
+bf 1 Island*4
+hand 1 Divination; Opt
+do
+cast Divination
+settle
+size hand 1 2
+until 3.Upkeep
+pass
+cast Opt
+settle
+scry
+settle
+size hand 1 2
+=== Narset, Parter of Veils 2: an optional draw of two cannot be chosen
+players 2
+bf 0 Narset, Parter of Veils !l5; Island
+bf 1 Consecrated Sphinx
+hand 0 Opt
+do
+cast Opt
+settle
+scry
+settle
+ask priority 0
+size hand 0 1
+size hand 1 0
+=== Narset, Parter of Veils 3: cards drawn before she came count
+players 2
+bf 0 Island*3
+bf 1 Island*2
+hand 0 Narset, Parter of Veils
+hand 1 Opt*2
+do
+pass
+cast Opt
+settle
+scry
+settle
+size hand 1 2
+cast Narset, Parter of Veils
+settle
+pass
+cast Opt
+settle
+scry
+settle
+size hand 1 1
+=== Narset, Parter of Veils 4: a replaced first draw did not happen, the next is replaced too
+players 2
+at 2 1 Main1
+bf 0 Narset, Parter of Veils !l5
+bf 1 Underrealm Lich; Island*3
+hand 1 Divination
+do
+cast Divination
+settle
+cards Forest
+settle
+cards Forest
+settle
+size hand 1 2
+size gy 1 5
+=== Narset, Parter of Veils 4: a draw she forbids is not replaced
+players 2
+at 2 1 Main1
+bf 0 Narset, Parter of Veils !l5
+bf 1 Island*4; Swamp*3; Forest*3
+hand 1 Opt*2; Underrealm Lich
+do
+cast Opt
+settle
+scry
+settle
+cast Underrealm Lich
+settle
+cast Opt
+settle
+scry
+settle
+size hand 1 1
+size gy 1 2
+=== Heliod, Sun-Crowned 2: the counter comes after the death
+players 2
+bf 0 Heliod, Sun-Crowned; Vampire Nighthawk; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Vampire Nighthawk>1; Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Dmg
+refuse target Grizzly Bears
+zone gy 0 Grizzly Bears
+target Heliod, Sun-Crowned
+settle
+on Heliod, Sun-Crowned +1/+1 1
+=== Heliod, Sun-Crowned 18: counters stay on what is no creature
+players 2
+bf 0 Heliod, Sun-Crowned; Plains; Soul Warden
+hand 0 Memnite
+do
+isnt Heliod, Sun-Crowned Creature
+cast Memnite
+settle
+target Heliod, Sun-Crowned
+settle
+on Heliod, Sun-Crowned +1/+1 1
+isnt Heliod, Sun-Crowned Creature
+=== Heliod, Sun-Crowned 19: without abilities it still stops being a creature
+players 2
+bf 0 Heliod, Sun-Crowned; Glorious Anthem; Knight Exemplar
+bf 1 Plains*2; Island*2
+hand 1 Ovinize; Disenchant
+do
+is Heliod, Sun-Crowned Creature
+pass
+cast Ovinize > Heliod, Sun-Crowned
+settle
+isnt Heliod, Sun-Crowned Indestructible
+pass
+cast Disenchant > Glorious Anthem
+settle
+isnt Heliod, Sun-Crowned Creature
+=== Combat Celebrant 2: a borrowed one untaps in its owner's untap step
+players 2
+bf 0 Mountain*3
+bf 1 Combat Celebrant
+hand 0 Act of Treason
+do
+cast Act of Treason > Combat Celebrant
+settle
+until Att
+attack Combat Celebrant>1 exert Combat Celebrant
+settle
+tapped Combat Celebrant
+until 2.Upkeep
+untapped Combat Celebrant@1
+=== Combat Celebrant 4: the effect ends at the next untap step even with nothing to do
+players 2
+bf 0 Combat Celebrant; Island
+hand 0 Twiddle
+do
+until Att
+attack Combat Celebrant>1 exert Combat Celebrant
+settle
+until Main2
+cast Twiddle > Combat Celebrant
+settle
+y
+opt Untap
+settle
+untapped Combat Celebrant
+until 3.Att
+attack Combat Celebrant>1
+settle
+tapped Combat Celebrant
+until 5.Upkeep
+untapped Combat Celebrant
+=== Combat Celebrant 4: the control, tapped it stays tapped once
+players 2
+bf 0 Combat Celebrant
+do
+until Att
+attack Combat Celebrant>1 exert Combat Celebrant
+settle
+until 3.Upkeep
+tapped Combat Celebrant
+until 5.Upkeep
+untapped Combat Celebrant
+=== Combat Celebrant 6: the trigger resolves before blocks
+players 2
+bf 0 Combat Celebrant; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Combat Celebrant>1; Grizzly Bears>1 exert Combat Celebrant
+stack 1
+tapped Grizzly Bears
+settle
+untapped Grizzly Bears
+tapped Combat Celebrant
+until Blk
+ask declare-blockers 1
+=== Torbran, Thane of Red Fell 1: the source deals the two more
+players 2
+bf 0 Torbran, Thane of Red Fell; Raging Goblin; Basilisk Collar !a0.1
+life 0 10
+do
+until Att
+attack Raging Goblin>1
+until Dmg
+life 1 17
+life 0 13
+=== Torbran, Thane of Red Fell 2: the player dealt damage prevents first, nothing is left to add to
+players 2
+bf 0 Torbran, Thane of Red Fell; Raging Goblin
+bf 1 Urza's Armor
+do
+until Att
+attack Raging Goblin>1
+until Dmg
+ask choose-replacement 1
+replace 1
+settle
+life 1 20
+=== Torbran, Thane of Red Fell 3: divided first, two more for each
+players 2
+bf 0 Torbran, Thane of Red Fell; Charging Monstrosaur
+bf 1 Grizzly Bears
+do
+until Att
+attack Charging Monstrosaur>1
+until Blk
+block Grizzly Bears>Charging Monstrosaur
+until Dmg
+damage Grizzly Bears=2
+settle
+life 1 15
+=== Necromancy 2: a creature it cannot stay on is sacrificed
+players 2
+bf 0 Swamp*3
+gy 0 White Knight
+hand 0 Necromancy
+do
+cast Necromancy
+settle
+target gy:White Knight
+settle
+zone gy 0 Necromancy; White Knight
+event Sacrificed
+=== Necromancy 3: an Aura once its trigger resolved
+players 2
+bf 0 Swamp*3
+bf 1 Plains*2
+gy 1 Grizzly Bears
+hand 0 Necromancy
+hand 1 Disenchant
+do
+cast Necromancy
+resolve
+target gy:Grizzly Bears
+isnt Necromancy Aura
+resolve
+is Necromancy Aura
+attached Necromancy to Grizzly Bears
+count 0 Grizzly Bears 1
+pass
+cast Disenchant > Necromancy
+settle
+zone gy 1 Grizzly Bears; Disenchant
+=== Arcane Lighthouse 1: a later spell cannot give hexproof, the rest of it applies
+players 2
+bf 0 Arcane Lighthouse; Wastes
+bf 1 Slippery Bogle; Forest
+hand 1 Ranger's Guile
+do
+is Slippery Bogle Hexproof
+act Arcane Lighthouse
+settle
+isnt Slippery Bogle Hexproof
+pass
+cast Ranger's Guile > Slippery Bogle
+settle
+pt Slippery Bogle 2/2
+isnt Slippery Bogle Hexproof
+until 2.Upkeep
+is Slippery Bogle Hexproof
+=== Arcane Lighthouse 3: a creature that comes later keeps it
+players 2
+bf 0 Arcane Lighthouse; Wastes
+bf 1 Forest*3
+hand 1 Ranger's Guile; Ambush Viper
+do
+act Arcane Lighthouse
+settle
+pass
+cast Ambush Viper
+settle
+pass
+cast Ranger's Guile > Ambush Viper
+settle
+is Ambush Viper Hexproof
+=== Pest Infestation 1: twice X whatever was destroyed
+players 2
+bf 0 Forest*5
+hand 0 Pest Infestation
+do
+cast Pest Infestation
+num 2
+settle
+count 0 Pest 4
+=== Pest Infestation 2: no Pests when every target is gone
+players 2
+bf 0 Forest*3
+bf 1 Sol Ring; Plains*2
+hand 0 Pest Infestation
+hand 1 Disenchant
+do
+cast Pest Infestation
+num 1
+target Sol Ring
+pass
+cast Disenchant > Sol Ring
+settle
+count 0 Pest 0
+=== Herd Heirloom 1: less power later takes nothing away
+players 2
+bf 0 Herd Heirloom; Serra Angel; Swamp
+hand 0 Disfigure
+do
+act Herd Heirloom > Serra Angel
+settle
+cast Disfigure > Serra Angel
+settle
+pt Serra Angel 2/2
+is Serra Angel Trample
+until Att
+attack Serra Angel>1
+until Dmg
+settle
+size hand 0 1
+=== Mirror Entity 1: every creature type in the library too
+players 2
+bf 0 Mountain*3
+lib 0 Mirror Entity; Forest*3
+hand 0 Goblin Matron
+do
+cast Goblin Matron
+settle
+y
+settle
+cards Mirror Entity
+settle
+zone hand 0 Mirror Entity
+=== Mirror Entity 2: a new base size, counters and boosts stay
+players 2
+bf 0 Mirror Entity; Grizzly Bears !p1; Forest; Wastes*3; Island*2
+hand 0 Giant Growth; Ovinize
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Ovinize > Grizzly Bears
+settle
+pt Grizzly Bears 4/5
+act Mirror Entity
+num 2
+settle
+pt Grizzly Bears 6/6
+is Grizzly Bears Goblin
+=== Mirror Entity 3: X = 0 is the end of them
+players 2
+bf 0 Mirror Entity; Grizzly Bears
+do
+act Mirror Entity
+settle
+zone gy 0 Mirror Entity; Grizzly Bears
+=== Midnight Reaper 2: it sees those that die with it
+players 2
+bf 0 Midnight Reaper; Grizzly Bears*2; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 0 17
+size hand 0 3
+=== Rewind 1: the lands are chosen as it resolves, whoever controls them
+players 2
+bf 0 Forest*2
+bf 1 Island*4
+hand 0 Grizzly Bears
+hand 1 Rewind
+do
+cast Grizzly Bears
+pass
+cast Rewind > stack:Grizzly Bears
+stack 2
+settle
+ask choose-cards 1
+cards Forest; Forest; Island; Island
+settle
+taps 0 0
+taps 1 2
+=== Rewind 3: a target already countered, no land untaps
+players 2
+bf 0 Forest*2
+bf 1 Island*6
+hand 0 Grizzly Bears
+hand 1 Rewind; Counterspell
+do
+cast Grizzly Bears
+pass
+cast Rewind > stack:Grizzly Bears
+cast Counterspell > stack:Grizzly Bears
+settle
+taps 1 6
+ask priority 0
+=== Vivi Ornitier 2: mana without the stack
+players 2
+bf 0 Vivi Ornitier !p1
+do
+mana Vivi Ornitier for U
+stack 0
+pool 0 U
+refuse mana Vivi Ornitier
+=== Omniscience 2: a kicker is paid, an overload is not offered
+players 2
+bf 0 Omniscience; Forest*3
+hand 0 Kavu Titan
+do
+cast Kavu Titan
+opt without
+costs 0
+settle
+pt Kavu Titan 5/5
+taps 0 3
+=== Omniscience 2: no other way of casting
+players 2
+bf 0 Omniscience; Island
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Cyclonic Rift
+do
+cast Cyclonic Rift
+target Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+taps 0 0
+=== Omniscience 2: a mandatory cost must be paid
+players 2
+bf 0 Omniscience
+hand 0 Tormenting Voice
+do
+cannot cast Tormenting Voice
+=== Omniscience 2: a mandatory cost is paid
+players 2
+bf 0 Omniscience
+hand 0 Tormenting Voice; Forest
+do
+cast Tormenting Voice
+zone gy 0 Forest
+taps 0 0
+=== Omniscience 3: X is 0
+players 2
+bf 0 Omniscience
+hand 0 Stroke of Genius
+do
+cast Stroke of Genius > p0
+settle
+size hand 0 0
+=== Omniscience 4: the caster has priority first
+players 2
+bf 0 Island*10
+bf 1 Plains*2
+hand 0 Omniscience; Grizzly Bears
+hand 1 Disenchant
+do
+cast Omniscience
+resolve
+ask priority 0
+cast Grizzly Bears
+stack 1
+=== Apex Devastator 1: one half of a split card
+players 2
+bf 0 Forest*10
+lib 0 Fire // Ice; Forest*4; Hurricane; Forest*4
+hand 0 Apex Devastator
+do
+cast Apex Devastator
+stack 5
+settle
+y
+opt 1
+target Forest
+stack 5
+size exile 0

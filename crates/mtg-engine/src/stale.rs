@@ -94,6 +94,7 @@ impl GameState {
             limits_spent: _,
             game_limits_spent: _,
             r5515_power_ups: _,
+            cls3_text_boxes: _,
             loyalty_used: _,
             modes_ever: _,
             r6703_ignored: _,
@@ -153,6 +154,7 @@ impl GameState {
             r6703_countered_in,
             p158_limit_uses,
             monarch,
+            ce7_monarch_object,
             un33,
             p170b,
             un34,
@@ -191,6 +193,7 @@ impl GameState {
             }
         }
         stale.players("the monarch", *monarch);
+        stale.objects("the monarch", ce7_monarch_object);
         stale.players(
             "the initiative",
             w15a_initiative.as_ref().map(|held| held.player),

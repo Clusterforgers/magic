@@ -62,16 +62,19 @@ fn boards() -> Vec<(PlayoutBoard, Engine)> {
 
 /// Plays `engine` on for `most` answers as a rollout does; every answer with the events that followed.
 #[inline(never)]
-fn play_on(mut engine: Engine, most: usize) -> (Engine, Vec<String>) {
+fn play_on(board: PlayoutBoard, mut engine: Engine, most: usize) -> (Engine, Vec<String>) {
     let seat = PlayerId::from_index(0);
     let mut policy = Search::new(seat, rollout_settings(Weights::NORMAL), 3).judged(true);
     policy.prime(&engine);
     engine.set_reading(Some(reading::rollout(seat)));
     let mut said = Vec::new();
     while said.len() < most
+        && !board.is_over(engine.state(), said.len())
         && let Some(decision) = engine.decision().cloned()
     {
-        let answer = policy.quick(&engine, &decision);
+        let answer = board
+            .scripted(&engine, &decision)
+            .unwrap_or_else(|| policy.quick(&engine, &decision));
         let events = apply_answer(&mut engine, &decision, answer.clone()).unwrap();
         said.push(note(&decision, &answer, &events));
     }
@@ -110,7 +113,7 @@ fn main() {
             continue;
         }
         let started = Instant::now();
-        let (engine, said) = play_on(engine, most);
+        let (engine, said) = play_on(board, engine, most);
         let took = started.elapsed();
         let mut digest = DefaultHasher::new();
         said.hash(&mut digest);

@@ -49,6 +49,7 @@ import {
   countedSentence,
   targetsSentence,
   totalWords,
+  fewerWords,
 } from '../targetText'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
@@ -337,7 +338,10 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       : divide === undefined
         ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
         : sharesSentence(subject, wording, noun, picked, rule)
-  const totalText = totalWords(options.legal, total, chosen)
+  // The total so far, and why the engine offers fewer targets than the card allows.
+  const totalText = [totalWords(options.legal, total, chosen), fewerWords(options.ce7_why)]
+    .filter((words) => words !== '')
+    .join(' ')
   const quick = quickButtons<Target>({
     legal: offered,
     chosen,

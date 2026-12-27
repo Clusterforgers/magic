@@ -57,6 +57,11 @@ impl CopyEffect {
     /// What the permanent shows: the copiable values, or what a card that merged with it later made of them
     /// (CR 613.7, 729.2a).
     pub fn shown(&self) -> &CardDefinition {
+        self.shared()
+    }
+
+    /// [`CopyEffect::shown`], to keep.
+    pub(crate) fn shared(&self) -> &Arc<CardDefinition> {
         match &self.merged {
             Some((_, merged)) => merged,
             None => &self.definition,
@@ -669,6 +674,9 @@ pub(crate) fn note_definition(state: &mut GameState, definition: &CardDefinition
     if crate::triggers::waits_by_hand(definition) {
         state.possible.by_hand = true;
     }
+    if r707_static::keeps_copies(definition) {
+        state.possible.keeps_copies = true;
+    }
     if crate::ability_reader::definition_works_elsewhere(definition) {
         state.possible.elsewhere = true;
     }
@@ -839,7 +847,7 @@ fn whole_of(object: &GameObject) -> Option<&CardDefinition> {
 }
 
 mod r707_static;
-pub(crate) use r707_static::r707_static_copies;
+pub(crate) use r707_static::{keeps, r707_static_copies};
 
 #[cfg(test)]
 mod prototype_tests;

@@ -6,9 +6,12 @@ use crate::attach;
 use crate::battle;
 use crate::events::{Event, ResolutionOutcome};
 use crate::loyalty;
+use crate::mulligan::shuffled;
+use crate::object::ObjectKind;
 use crate::resolve;
 use crate::saga;
 use crate::state::GameState;
+use crate::zones::Zone;
 
 /// Active-player-nonactive-player order over the players still in the game (CR 101.4).
 ///
@@ -59,7 +62,22 @@ pub(crate) fn resolved(state: &GameState, id: ObjectId) -> Vec<Event> {
     events.extend(ridden);
     events.extend(attach::entering(state, id));
     events.extend(crate::cle_resolution_riders::cle_entering(state, id));
+    events.extend(copied_omen(state, id));
     events
+}
+
+/// The shuffle of the library of the owner of the resolved copy of an Omen: the copy is shuffled into it and ceases to
+/// exist, the library is shuffled all the same (CR 720.3d).
+fn copied_omen(state: &GameState, id: ObjectId) -> Option<Event> {
+    let copy = state.object(id).filter(|spell| {
+        spell.kind() == ObjectKind::Token
+            && spell.card().subtypes.iter().any(|kind| kind.0 == "Omen")
+    })?;
+    let player = copy.owner();
+    let order = shuffled(state, 0, state.zone(Zone::Library(player)).to_vec());
+    state
+        .is_alive(player)
+        .then_some(Event::LibraryShuffled { player, order })
 }
 
 /// The counters a permanent card enters with (loyalty, defense, lore), proposed with the event that moves it: a

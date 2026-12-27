@@ -1,0 +1,353 @@
+=== Incarnation Technique 1, 7: the creature may be one of those milled, and without a copy no opponent gets one
+players 2
+bf 0 Swamp*5
+hand 0 Incarnation Technique
+lib 0 Memnite; Forest*20
+lib 1 Ornithopter; Forest*20
+do
+cast Incarnation Technique
+stack 2
+settle
+n
+stack 1
+settle
+count 0 Memnite 1
+count 1 Ornithopter 0
+size gy 1 0
+=== Incarnation Technique 4, 6: the copy of the opponent resolves first, then the own copy, then the spell
+players 2
+bf 0 Swamp*5
+hand 0 Incarnation Technique
+lib 0 Memnite; Forest*4; Ornithopter; Forest*20
+lib 1 Grizzly Bears; Forest*20
+do
+cast Incarnation Technique
+settle
+y
+stack 3
+resolve
+count 1 Grizzly Bears 1
+count 0 Memnite 0
+stack 2
+resolve
+count 0 Memnite 1
+stack 1
+resolve
+count 0 Ornithopter 1
+=== Equilibrium 1: the creature being cast is no target yet
+players 2
+bf 0 Equilibrium; Island
+bf 1 Ornithopter
+hand 0 Memnite
+do
+cast Memnite
+refuse target stack:Memnite
+target Ornithopter
+stack 2
+settle
+y
+zone hand 1 Ornithopter
+settle
+count 0 Memnite 1
+=== Cloudfin Raptor 1: a toughness above its power is no reason to evolve
+players 2
+bf 0 Cloudfin Raptor !p1
+hand 0 Ornithopter; Memnite; Phyrexian Walker
+do
+cast Ornithopter
+resolve
+stack 0
+cast Phyrexian Walker
+resolve
+stack 1
+settle
+pt Cloudfin Raptor 2/3
+=== Razortrap Gorge 1: the life paid for a land entering with it comes too late
+players 2
+life 0 14
+bf 0 Manabond
+hand 0 Razortrap Gorge; Stomping Ground
+do
+until End
+settle
+y
+y
+life 0 12
+tapped Razortrap Gorge
+untapped Stomping Ground
+=== Razortrap Gorge 1: life paid before counts
+players 2
+life 0 14
+hand 0 Razortrap Gorge
+bf 0 Mana Confluence
+do
+mana Mana Confluence
+life 0 13
+land Razortrap Gorge
+untapped Razortrap Gorge
+=== Turbulent Springs 2: a land of an opponent entering with it is not counted
+players 2
+bf 0 Island*3
+bf 1 Forest*7
+hand 0 Show and Tell; Turbulent Springs
+hand 1 Forest
+do
+cast Show and Tell
+settle
+cards Turbulent Springs
+cards Forest
+count 1 Forest 8
+tapped Turbulent Springs
+=== Turbulent Springs 2: eight lands there before are enough
+players 2
+bf 1 Forest*8
+hand 0 Turbulent Springs
+do
+land Turbulent Springs
+untapped Turbulent Springs
+=== Kazuul Warlord 1: it enters as printed and gets the counter a moment later
+players 2
+bf 0 Mountain*5
+hand 0 Kazuul Warlord
+do
+cast Kazuul Warlord
+resolve
+pt Kazuul Warlord 3/3
+stack 1
+settle
+y
+pt Kazuul Warlord 4/4
+=== Peacekeeper 1: without the mana it is sacrificed
+players 2
+at 2 1 Main1
+bf 0 Peacekeeper; Plains
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+n
+count 0 Peacekeeper 0
+=== Peacekeeper 1: with the mana the player chooses
+players 2
+at 2 1 Main1
+bf 0 Peacekeeper; Plains*2
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+y
+count 0 Peacekeeper 1
+taps 0 2
+=== Peacekeeper 1: and may still let it go
+players 2
+at 2 1 Main1
+bf 0 Peacekeeper; Plains*2
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+n
+count 0 Peacekeeper 0
+taps 0 0
+=== Peacekeeper 3: there is a combat phase all the same
+players 2
+bf 0 Luminarch Aspirant
+bf 1 Peacekeeper
+do
+until Begin
+target Luminarch Aspirant
+settle
+pt Luminarch Aspirant 2/2
+until Main2
+life 1 20
+=== Luminarch Aspirant 1: it may choose itself
+players 2
+bf 0 Luminarch Aspirant; Memnite
+do
+until Begin
+target Luminarch Aspirant
+settle
+pt Luminarch Aspirant 2/2
+pt Memnite 1/1
+=== Benthic Anomaly 11: without devoid it stays colorless
+players 2
+bf 0 Benthic Anomaly; Forest*3
+hand 0 Lignify
+do
+isnt Benthic Anomaly Blue
+cast Lignify > Benthic Anomaly
+settle
+pt Benthic Anomaly 0/4
+isnt Benthic Anomaly Blue
+=== Runeflare Trap 2: its mana value is that of its mana cost
+players 2
+bf 0 Island; Mountain
+bf 1 Island*2
+hand 0 Ancestral Recall; Runeflare Trap
+hand 1 Disdainful Stroke
+do
+cast Ancestral Recall > p1
+settle
+cast Runeflare Trap > p1
+taps 0 2
+mv stack:Runeflare Trap 6
+pass
+cast Disdainful Stroke > stack:Runeflare Trap
+settle
+life 1 20
+=== Runeflare Trap 3: a tax is added to the {R}
+players 2
+bf 0 Island*2; Mountain
+bf 1 Sphere of Resistance
+hand 0 Ancestral Recall; Runeflare Trap
+do
+cast Ancestral Recall > p1
+settle
+cannot Runeflare Trap
+=== Runeflare Trap 3: and paid with it
+players 2
+bf 0 Island*2; Mountain*2
+bf 1 Sphere of Resistance
+hand 0 Ancestral Recall; Runeflare Trap
+do
+cast Ancestral Recall > p1
+settle
+cast Runeflare Trap > p1
+taps 0 4
+settle
+life 1 17
+=== Court of Garenbrig 7: the monarch who dies of combat damage leaves the crown to the active player
+players 4
+at 4 3 Main1
+life 3 1
+bf 3 Forest*3
+hand 3 Court of Garenbrig
+bf 0 Hill Giant
+lib 0 Forest*5; Mountain
+do
+cast Court of Garenbrig
+settle
+until 5.Att
+attack Hill Giant>3
+until Main2
+left 3
+until End
+settle
+size hand 0 2
+=== Confirm Suspicions 4: its target gone it does nothing at all
+players 2
+bf 0 Island*2; Forest*2
+bf 1 Island*5
+hand 0 Remand; Grizzly Bears
+hand 1 Confirm Suspicions
+do
+cast Grizzly Bears
+pass
+cast Confirm Suspicions > stack:Grizzly Bears
+pass
+cast Remand > stack:Grizzly Bears
+settle
+count 1 Clue 0
+zone hand 0 Grizzly Bears; Forest
+zone gy 1 Confirm Suspicions
+=== Confirm Suspicions 4: without a spell to counter it can't be cast
+players 2
+bf 0 Island*5
+hand 0 Confirm Suspicions
+do
+cannot Confirm Suspicions
+=== The Earth Crystal 3: the counter of a target gone is lost
+players 2
+bf 0 The Earth Crystal; Forest*6; Memnite; Grizzly Bears
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act The Earth Crystal > Memnite; Grizzly Bears
+divide Memnite=1; Grizzly Bears=1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+pt Memnite 3/3
+=== Blazing Crescendo 1: a land exiled is played in a main phase alone
+players 2
+bf 0 Memnite; Mountain*2
+hand 0 Blazing Crescendo
+lib 0 Swamp; Forest*5
+bf 1 Memnite
+do
+until Begin
+cast Blazing Crescendo > Memnite
+settle
+pt Memnite 4/2
+zone exile Swamp
+refuse land exile:Swamp
+until Main2
+land exile:Swamp
+count 0 Swamp 1
+=== Blazing Crescendo 1: a spell exiled costs what it costs
+players 2
+bf 0 Memnite; Mountain*3
+hand 0 Blazing Crescendo
+lib 0 Goblin Piker; Forest*5
+do
+cast Blazing Crescendo > Memnite
+settle
+cannot exile:Goblin Piker
+=== Take for a Ride 2: its Equipment stays with the player who had it
+players 2
+bf 0 Mountain*4
+bf 1 Memnite; Bonesplitter !a1.0
+hand 0 Take for a Ride
+do
+cast Take for a Ride > Memnite
+settle
+count 0 Memnite 1
+count 1 Bonesplitter 1
+count 0 Bonesplitter 0
+pt Memnite 3/1
+cannot act Bonesplitter
+=== Vanguard of Brimaz 2: one spell that names it three times is one trigger
+players 2
+bf 0 Vanguard of Brimaz; Forest; Plains
+hand 0 Seeds of Strength
+do
+cast Seeds of Strength > Vanguard of Brimaz | Vanguard of Brimaz | Vanguard of Brimaz
+stack 2
+settle
+count 0 Cat Soldier 1
+pt Vanguard of Brimaz 5/5
+=== Vito, Thorn of the Dusk Rose 1: the loss it makes is no damage, so lifelink gives nothing
+players 2
+bf 0 Vito, Thorn of the Dusk Rose; Swamp*5; Plains*2
+hand 0 Revitalize
+do
+act Vito, Thorn of the Dusk Rose
+settle
+is Vito, Thorn of the Dusk Rose Lifelink
+cast Revitalize
+settle
+target p1
+settle
+life 0 23
+life 1 17
+stack 0
+=== Vraska, Betrayal's Sting 1: paid with life its mana value is six
+players 2
+bf 0 Swamp*5
+hand 0 Vraska, Betrayal's Sting
+do
+cast Vraska, Betrayal's Sting
+settle
+life 0 18
+mv Vraska, Betrayal's Sting 6
+on Vraska, Betrayal's Sting loyalty 4
+=== Vraska, Betrayal's Sting 5: two life paid to the Defiler take no counters away beside the two for the symbol
+players 2
+bf 0 Swamp*4; Defiler of Flesh
+hand 0 Vraska, Betrayal's Sting
+do
+cast Vraska, Betrayal's Sting
+target Defiler of Flesh
+settle
+life 0 16
+on Vraska, Betrayal's Sting loyalty 4

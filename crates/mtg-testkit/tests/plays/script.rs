@@ -1,7 +1,8 @@
 //! The words of a play: a board, the answers given and what must be true, one a line.
 //!
 //! `=== title` opens a play. Before `do`: `players N`, `commander`, `teams MODE` (two even teams), `companion SEAT card`,
-//! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N`, `know CARD` (a melded card) and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
+//! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N`, `know CARD` (a melded card), `stickers SEAT sheet; ...`,
+//! `attractions SEAT card; ...` (every number but 1 lit up) and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
 //! first card of `lib` is on top; `lib SEAT -` is empty). A permanent takes `!t` tapped, `!s` summoning sick, `!dN`
 //! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty, `!cN` charge counters, `!kKIND=N` counters of any
 //! kind and `!aSEAT.PLACE` attached to that seat's permanent.
@@ -33,6 +34,7 @@ use mtg_cards::load::parse_json;
 use mtg_cards::support::{PrintedCard, Support};
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, builtin};
+use mtg_core::attraction::Lights;
 use mtg_core::card::{CardType, Subtype, Supertype};
 use mtg_core::color::Color;
 use mtg_core::house::HouseRules;
@@ -145,6 +147,28 @@ fn card(name: &str) -> Outcome<Arc<CardDefinition>> {
         .unwrap()
         .insert(name.to_owned(), Arc::clone(&definition));
     Ok(definition)
+}
+
+/// The sticker sheet with this name, from the sheets the card crate keeps.
+fn sheet(name: &str) -> Outcome<Arc<CardDefinition>> {
+    let file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cards/tests/fixtures/un34_sheets.jsonl");
+    let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
+    let key = format!("\"name\":{name:?}");
+    let line = text
+        .lines()
+        .find(|line| line.contains(&key))
+        .ok_or_else(|| format!("no sheet {name:?}"))?;
+    let record = cards(format!("[{line}]").as_bytes())
+        .next()
+        .ok_or("no record")?
+        .map_err(|error| error.to_string())?;
+    let compiled = compile(&printed_card(&record)).card.ok_or("no stickers")?;
+    let abilities = compiled.faces.into_iter().flat_map(|face| face.abilities);
+    Ok(Arc::new(abilities.fold(
+        CardDefinition::new(name),
+        CardDefinition::with_rules,
+    )))
 }
 
 fn number<T: std::str::FromStr>(word: &str) -> Outcome<T> {
@@ -286,6 +310,17 @@ fn board(lines: &[&str]) -> Outcome<Driver> {
             "hand" => scenario.hand(number(seat)?, many()?),
             "lib" => scenario.library(number(seat)?, many()?),
             "gy" => scenario.graveyard(number(seat)?, many()?),
+            "stickers" => scenario.stickers(
+                number(seat)?,
+                listed(text)
+                    .iter()
+                    .map(|(name, _)| sheet(name))
+                    .collect::<Outcome<Vec<_>>>()?,
+            ),
+            "attractions" => {
+                let lights = Lights::of(2..=6);
+                scenario.attractions(number(seat)?, many()?.into_iter().map(|c| (c, lights)))
+            }
             "cmd" => scenario.commanders(number(seat)?, many()?),
             _ => return Err(format!("no board line {line:?}")),
         };
@@ -1106,10 +1141,17 @@ impl Table {
                 let DecisionKind::DivideAmount(options) = self.kind()? else {
                     return Err(format!("no division is asked: {}", self.pending()));
                 };
-                let division = Table::shares(rest)?
+                let mut division = Table::shares(rest)?
                     .into_iter()
                     .map(|(name, amount)| Ok((self.target(name, &options.among)?, amount)))
                     .collect::<Outcome<Vec<_>>>()?;
+                // Tokens that enter attacking leave out whom none of them attacks.
+                if options.aimed.is_some() {
+                    let free =
+                        |target: &&Target| !division.iter().any(|(named, _)| named == *target);
+                    let none: Vec<_> = options.among.iter().filter(free).map(|t| (*t, 0)).collect();
+                    division.extend(none);
+                }
                 self.give(Answer::DivideAmount(DivideChoice::Division(division)))?;
                 self.announce(None)?;
             }
@@ -1118,7 +1160,13 @@ impl Table {
                     return Err(format!("no assignment is asked: {}", self.pending()));
                 };
                 let mut shares: Vec<(ObjectId, u32)> = Vec::new();
-                for (name, amount) in Table::shares(rest)? {
+                // Nothing after the word leaves the blockers out (a creature that assigns as though unblocked).
+                let named = if rest.is_empty() {
+                    Vec::new()
+                } else {
+                    Table::shares(rest)?
+                };
+                for (name, amount) in named {
                     let free: Vec<ObjectId> = options
                         .blockers
                         .iter()

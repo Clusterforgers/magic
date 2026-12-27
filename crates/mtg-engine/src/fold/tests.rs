@@ -575,11 +575,6 @@ fn what_a_player_learned_changes_nothing_in_the_game() {
                 player: PlayerId(0),
                 cards: vec![card],
             }),
-            Event::CardsFound(CardsFound {
-                player: PlayerId(0),
-                zone: Zone::Library(PlayerId(0)),
-                cards: vec![card],
-            }),
             Event::Revealed(Revealed {
                 player: PlayerId(0),
                 cards: vec![card],
@@ -587,6 +582,31 @@ fn what_a_player_learned_changes_nothing_in_the_game() {
         ],
     );
     assert_eq!(game.state_hash(), before);
+}
+
+/// Archive Trap asks whether a player searched their own library; a look into another's is not counted.
+#[rstest]
+#[case::the_own_library(1, 1, 1)]
+#[case::the_library_of_another(1, 0, 0)]
+fn a_search_of_the_own_library_is_tallied(
+    #[case] searcher: usize,
+    #[case] owner: usize,
+    #[case] expected: u32,
+) {
+    let mut game = game();
+    let searcher = PlayerId::from_index(searcher);
+    fold(
+        &mut game,
+        &[Event::CardsFound(CardsFound {
+            player: searcher,
+            zone: Zone::Library(PlayerId::from_index(owner)),
+            cards: Vec::new(),
+        })],
+    );
+    assert_eq!(
+        game.tallied(searcher, crate::state::Tally::OwnLibrarySearched),
+        expected
+    );
 }
 
 #[rstest]

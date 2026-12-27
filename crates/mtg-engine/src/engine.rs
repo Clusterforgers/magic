@@ -1179,6 +1179,14 @@ impl Engine {
     /// Folds and logs the events, then the triggered abilities they set off (CR 603.2): those are found by comparing
     /// the state before the events with the state after, and their own events follow in the log.
     fn fold_and_log(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
+        for batch in crate::resolve::rul5_one_by_one(&self.state, events) {
+            self.fold_batch(batch)?;
+        }
+        Ok(())
+    }
+
+    /// Folds and logs one batch of events with what it sets off.
+    fn fold_batch(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
         // The steps of a `Together` batch are folded one by one and judged once, after the last (CR 603.2c, 603.10a).
         let was_open = crate::resolve::together_open(&self.state);
         if was_open && self.batch.is_none() {

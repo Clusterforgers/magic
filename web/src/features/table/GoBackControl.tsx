@@ -16,7 +16,7 @@ import { TAKE_BACK_NOTICE_MS } from './takeBackText'
 const REQUEST = lazyPart(() => import('./GoBackRequestLine').then((module) => module.GoBackRequestLine))
 
 /**
- * Going back a step at the table: "Back to Precombat main" while the server offers the seat an earlier step it passed
+ * Going back a step at the table: "Back to main phase" while the server offers the seat an earlier step it passed
  * in (Backspace too, while nothing has the keyboard); while a request over other people's passes is open, Allow and
  * Decline for a seat asked, "Waiting for Bo…" with Cancel for the asker; then a short line saying how it ended or why a
  * go-back was refused, which goes by itself.

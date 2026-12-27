@@ -33,7 +33,10 @@ fn the_turn_view_names_the_monarch_to_every_seat(#[values(2, 3, 4)] seats: usize
         );
     }
     let before = state.clone();
-    let event = Event::MonarchChanged { player: seat(1) };
+    let event = Event::MonarchChanged {
+        player: seat(1),
+        object: None,
+    };
     apply_event(&mut state, &event).unwrap();
     for viewer in 0..seats {
         let view = TableView::of(&state, seat(viewer));
@@ -84,6 +87,10 @@ fn a_trigger_on_becoming_the_monarch_reaches_every_seat_whole_and_the_draw_that_
         driver.pass().unwrap();
     }
     driver.idle_until(1, Step::End).unwrap();
+    // The draw waits on the stack like any trigger (CR 725.2).
+    while !driver.state().stack().is_empty() {
+        driver.pass().unwrap();
+    }
     let events = driver.engine().events()[from..].to_vec();
     let viewers: Vec<PlayerId> = (0..seats).map(seat).collect();
     let batches = project_events(&before, &events, &viewers, 0).unwrap();
@@ -92,7 +99,7 @@ fn a_trigger_on_becoming_the_monarch_reaches_every_seat_whole_and_the_draw_that_
         assert!(
             told.iter().any(|view| matches!(
                 view,
-                EventView::Public(Event::MonarchChanged { player }) if *player == seat(0)
+                EventView::Public(Event::MonarchChanged { player, .. }) if *player == seat(0)
             )),
             "seat {viewer} is told who became the monarch"
         );
@@ -165,7 +172,7 @@ fn a_card_exiled_until_an_opponent_becomes_the_monarch_is_told_to_every_seat_who
         assert!(
             batch.events.iter().any(|view| matches!(
                 view,
-                EventView::Public(Event::MonarchChanged { player }) if *player == seat(0)
+                EventView::Public(Event::MonarchChanged { player, .. }) if *player == seat(0)
             )),
             "seat {viewer} is told who became the monarch"
         );

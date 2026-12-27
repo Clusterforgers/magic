@@ -42,30 +42,26 @@
             "cost": "{1}",
             "effects": [
               {
-                "Modal": {
-                  "modes": [
-                    {
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "Attached",
-                            "mods": [{ "ModifyPT": { "power": 1, "toughness": -1 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                "OneOf": {
+                  "options": [
+                    [
+                      {
+                        "Continuous": {
+                          "affected": "Attached",
+                          "mods": [{ "ModifyPT": { "power": 1, "toughness": -1 } }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    },
-                    {
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "Attached",
-                            "mods": [{ "ModifyPT": { "power": -1, "toughness": 1 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                      }
+                    ],
+                    [
+                      {
+                        "Continuous": {
+                          "affected": "Attached",
+                          "mods": [{ "ModifyPT": { "power": -1, "toughness": 1 } }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    }
+                      }
+                    ]
                   ]
                 }
               }

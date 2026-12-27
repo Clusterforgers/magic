@@ -163,6 +163,8 @@ impl Pass<'_> {
                 // A permanent remembers what its replacement exiled, as any effect of it (CR 607.2a: Uba Mask).
                 if let Some(remembered) = crate::memory::exiled_by(candidate.object, &events, state)
                 {
+                    let origin = super::ce7_linked::origin(self.state, candidate);
+                    events.extend(crate::ce6_linked::apart(origin, &remembered));
                     events.push(remembered);
                 }
                 // A shuffle is drawn once the batch is known (`g12a_order_shuffles`): two effects of one batch that

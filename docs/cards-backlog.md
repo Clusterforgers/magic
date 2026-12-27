@@ -104,7 +104,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (o2fc) Token copies that attack a player ("for each opponent, create a token copy that attacks that opponent") and storm riders (Skull Storm's "each opponent who can't loses half their life"); frees about 10 cards (Skull Storm, The Scarab God)
 - [ ] (o2fd) Populate X times and populate for each (Full Flowering)
 - [ ] (o1d) A copy-granted static reads its trigger from the copy that left in the same batch
-- [ ] (rul2a) The automatic payment of a spell that counts the colours spent on it (converge, sunburst) or asks for a colour ("if {W} was spent to cast it") spends the colours that count; 44 cards take fewer than they could (Painful Truths, Radiant Flames)
 
 ## Keywords and cast ways
 
@@ -253,15 +252,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (czd1) The compiler keeps what a later ability of the card names ("that player", "the token") (Dance of Many, whose file binds the token it makes)
 - [ ] (cze3) Drafts read as right whose clause holds a sentence no other card prints (`research/verdicts-cl-writers9.tsv`, 552 with "right") read back through walks, not rows
 - [ ] (czg1) The rows of `czc_words.txt` whose words stand on one card, drafts counted (325 of cards a to l and 312 of cards m to z, each read against its print in `research/verdicts-cl-read25.tsv` and `research/verdicts-cl-read26.tsv`), share their words with other cards or go; the test of `czg_rows.rs` then refuses every row of one card, not whole sentences alone (`research/writers-13-one-card-rows.tsv`: 662 of 2,014 rows by their words alone, each on a card of the corpus or a draft that reads back)
-- [ ] (clread27a) All players choose before anything is given up or drawn: one permanent of each kind, none twice (Largepox), "each other player may draw a card" (Explosion of Riches)
-- [ ] (clread27b) "You draw a card during each opponent's draw step" is a turn-based draw after that player's own, without a trigger (emblem of Teferi, Who Slows the Sunset)
-- [ ] (clread27c) "After this main phase, there is an additional combat phase" does nothing for a spell cast outside a main phase (Full Throttle, Seize the Day, Overpowering Attack)
-- [ ] (cze6) Answers that make a cast unpayable or unlawful are barred as they are chosen, with the reason: more targets than the mana at hand pays for (Fireball, Setessan Tactics), a creature too cheap for emerge (Adipose Offspring), a target that gives no flash (Timely Ward)
+- [ ] (ce7b) Choices of all players stand before what happens for steps that choose inside themselves too: a villainous choice, a copy of a spell, a coin or a die, a repeat inside the repeat (Aetherspouts, Tolarian Contempt)
 - [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
-- [ ] (czh1) Scheming Fence takes the activated abilities of the chosen permanent without its loyalty abilities: `GainAbilitiesOf` says which abilities it leaves out
-- [ ] (czh2) The token of Hofri Ghostforge has the ability that returns the exiled card itself, so that a copy of the token has it and a token without abilities does not
-- [ ] (czh4) A creature chosen to put an Aura or Equipment on (Reins of the Vinesteed, Storm Herald) is one it can be attached to (`EnchantableBy`); the validator asks for it
 - [ ] (czh6) 367 drafts stop at words that other cards print too: most lack two to five pieces at once; the ones that one or two rows free are written
 - [ ] (czh3) 960 drafts stop at words no other card prints (`research/writers-12-alone.tsv`: draft, clause, the words): a player reads them, a writer proves nothing. No frame frees ten of them: the most common one holds back eight, all are written, and what follows them is unique (`research/writers-13-frames.tsv`)
 - [ ] (cze5) `cargo test -p mtg-cards --test it --lib --no-run` builds under 12 GB: the two test builds side by side pass it, one after the other they do not
@@ -322,20 +315,31 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (cls2c) "Move any number of counters" and "attach any number of Equipment" choose first and act at once (Forgotten Ancient, Goldwardens' Gambit)
 - [ ] (cls2d) Flash of a card holds wherever it may be cast from (Graveyard Shift cast from a graveyard); a `MayCast` of the card itself names one zone
 - [ ] (cls2e) "Instead of putting it into your graveyard" leaves a spell another player owns alone (Feather, the Redeemed)
-- [ ] (ce6a) The owner orders the cards of a merged permanent put into a graveyard, and the player who exiles it says which was last (CR 713.8b, 729.3a: Duplicant)
-- [ ] (ce6b) A merged permanent with a token on top whose own id is a card's, moved apart from its tokens by Leyline of the Void, triggers "when this creature dies" for the token that went to the graveyard (CR 731.3e)
-- [ ] (ce6c) The place of a name sticker put on as a sticker kicker is paid (CR 123.6b): the sticker goes before the name, `announce/r114_sticker_kick.rs` asks no place
-- [ ] (ce6d) A choice of two effects names both of its options: Karn, the Great Creator offers "The second option" for the card in exile, and the "may" before it asks in no words
-- [ ] (ce6e) A merged permanent with a token among its parts keeps to an effect that puts cards elsewhere "instead" (Rayami, Dauthi Voidwalker, Kalitas, Wheel of Sun and Moon): `replace/ce6_token_piles.rs` parts them for a plain move alone
-- [ ] (ce6f) A replacement that exiles instead (`replace/w5d_instead.rs`) links the card to the ability that did it when a permanent gained or copied that ability (CR 607.5), as `ce6_linked` does for the steps of abilities
-- [ ] (rul3a) "Enters tapped" on a land and "lands you control enter untapped" are ordered by the land's controller (CR 616.1: Spelunking); `replace.rs` takes the untapped one last without asking
-- [ ] (rul3b) The tokens a replacement effect adds to a myriad copy each choose the player or planeswalker they attack (CR 508.4, 702.116a: Blade of Selves with Doubling Season); they attack what the first one does; 24 cards
-- [ ] (rul1a) The monarch's draw, the change of the title by combat damage and the raise of the speed are triggered abilities on the stack (CR 725.2, 702.179d) that can be answered and countered, as `w15a_initiative.rs` does for the initiative, with a view of their sourceless object and its web support; 55 cards
-- [ ] (rul1b) "Until ~ leaves the battlefield" on a continuous effect is a duration of its own that goes on while the source is phased out (CR 702.26f ends only "for as long as"): Gaea's Liege, Graceful Antelope
-- [ ] (rul1c) An upkeep cost in which a player is chosen ("An opponent gains 1 life", Wall of Shards) is offered by its own words, not as "Option 1"
+- [ ] (ce7g) The owner orders the cards of a merged permanent put into a graveyard together (CR 404.3, 731.3f), asked when a card in the game reads the order of a graveyard
+- [ ] (ce7h) An order of the cards of a merged permanent (Submerge, Duplicant) names each card by its own print in the page: the one whose id the permanent keeps is shown by the name of the pile
+- [ ] (ce7i) A target whose tax the player cannot pay ("spells that target this cost {2} more") is left out of the question with the reason, as the targets beyond the mana are (`ce7_payable.rs`); now the cast is taken back at the payment, which names the total.
+- [ ] (ce8a) An automatic payment counts the damage its lands deal while they are tapped (a tapped Barbflare Gremlin, a painland) beside the life it pays, and is planned with less life when both are over the total (`cast.rs::pay_with`; now it ends in "cannot pay 2 life with 1").
+- [ ] (ce7a) The cards of a merged token go to the bottom of the library one by one under "if a card would be put into that graveyard ... instead" (Wheel of Sun and Moon, `ReplaceBy::IntoLibrary`): `replace/ce6_token_piles.rs` parts them for a move and for steps
+- [ ] (ce7c) Rad counters mill through a triggered ability on the stack (CR 728.1), as the titles do (`ce7_titles.rs`); `w7b_rad.rs` acts on its own
+- [ ] (ce7d) Creatures of two teammates that hit the monarch together trigger for each creature, each with its own controller (`queue.rs::of_one_source`)
+- [ ] (ce7e) "Until this Aura leaves the battlefield" of Secret Invasion is `Ce7UntilSourceLeaves` held by what the Aura is attached to; its draft ends with the attachment
+- [ ] (ce7f) Options of a choice still offered as "The first option" have words: the ones `w2d_villainous.rs::ce7_the_options_of_the_cards_are_offered_in_words` counts (Turnabout, Radiant Lotus, Hostile Negotiations, Mercurial Transformation, Kaya, Ghost Assassin)
+- [ ] (rul4a) Cards put into one graveyard at the same time are ordered by their owner (CR 404.3), asked when a card in the game reads the order (Necratog, Ashen Ghoul); the engine lays them down in its own order
+- [ ] (rul4b) The player chooses which hybrid symbols of a `{2/X}` cost are paid with the generic half before a reduction applies (CR 601.2b, 601.2f: the Reaper King and the Medallions); `announce/modifiers.rs` takes what is cheapest
+- [ ] (rul4c) A permanent that becomes a copy of a Siege, and a battle that is a creature too, have plays (CR 310.8, 310.12): no card of the corpus does either
+- [ ] (rul4e) A creature damaged through a blocker with banding: its controller's "as though it weren't blocked" is the defender's to choose (CR 702.22j: Tornado Elemental)
+- [ ] (rul4f) In a shared team turn each player of the active team rolls to visit Attractions and cranks Contraptions (CR 505.5, 805.4); `un33_attractions.rs` and `p170b_contraptions.rs` ask the first one alone
+- [ ] (rul5a) World permanents that enter at the same time all go to the graveyard (CR 704.5k: Eerie Ultimatum with two of them); `rul5_world.rs` keeps the one with the newest timestamp
+- [ ] (rul5b) Plays read what a player sees of the top card in the middle of a cast, a battle's protector and a drawn game: `script.rs` has no word for them (Augur of Autumn, Daxos, Blessed by the Sun, Platinum Angel)
 - [ ] (cls2f) `Arrived { of: This }` follows the card after any zone change; it keeps the links of `resolve/cls2_new_object.rs`
 - [ ] (cls2g) The walk that takes every offered play (`cle5_offers`, seed 4 at 2 seats) picks more strive targets than the mana pays for and rewinds Harness by Force: the walk picks targets it can pay, or the offer says how many it can
 - [ ] (cls2h) Red suites are green: `brain_loops::a_loop_that_wins` wants a loop the engine does not see, `crowded_turn` meets a loop that is not offered, Debt of Loyalty is read as Good, Clockwork Servant has five colors of identity; `assemble` and `proposal` name cards that are accepted (Fang-Druid Summoner, Maralen), the merge doubles the enter trigger of Soul Scourge and Laquatus's Champion
+- [ ] (cls3a) Check "offer against announcement": for each ability and spell refused for its cost or its targets, a walk over boards with an open purse announces it anyway and fails when the announcement takes it (would have found Fabrication Foundry, K'rrik and the Bracelet; about 200 lines beside `cle5_offers`, one seed slice in the gate)
+- [ ] (cls3b) Check "leaves in response", second half: `resolve/value/cls3_left.rs` compares each fact live and from the snapshot; the same for amounts (`Amount`) and players who left, and a walk that kills the source in response to each activated ability of the corpus and compares the outcome with the ability left alone where the effect does not touch the source (about 150 lines, two minutes over the corpus)
+- [ ] (cls3c) Check "words the text does not say": every writer that only drops words ("you control", "if it's still there") lists the rules it stands for and a near miss; `untap_lands.rs` had neither. Walk `render/oracle_only` for writers whose tests assert no near miss (about half a day of reading)
+- [ ] (cls3d) Release asks for one permanent of each of five types and lets a player name fewer than they could (Catch // Release): a choice over several types in one question that keeps the number named as great as it can be (`resolve/prim`, `effect.rs`); no other corpus card has the shape
+- [ ] (cls3e) {2/B} and {C/B} in a cost cannot be paid with 2 life under K'rrik, Son of Yawgmoth, since no symbol says "that half or life" (`mana.rs`, `with_phyrexian`)
+- [ ] (cls3f) Yes/no questions without a text of their own: Eureka Moment, Prize Wall, Liliana's Scrounger, Sword of Light and Shadow, Retreat to Coralhelm, Biting-Palm Ninja, Agent's Toolkit, Heart-Shaped Herb, Ilharg; the craft cost of The Enigma Jewel asks for "a value for X", Tezzeret, Betrayer of Flesh does not say that an artifact card is wanted
 
 ## Layouts
 

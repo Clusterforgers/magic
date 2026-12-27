@@ -246,9 +246,29 @@ fn both_halves(card: &GameObject) -> bool {
     card.whole_card().layout == Layout::Split && card.face().is_none()
 }
 
+/// Whether nobody can cast the card `id` from the graveyard or library it lies in: no permission is in force, nothing gives
+/// a spell a way to be cast, no effect changes the card and it prints no way itself. Most cards of a long game are such.
+fn lies_shut(state: &GameState, id: ObjectId) -> bool {
+    state.object(id).is_some_and(|card| {
+        matches!(card.zone(), Zone::Graveyard(_) | Zone::Library(_))
+            && crate::card_facts::prints_no_way(card)
+            && cast_permissions(state).is_empty()
+            && state.rules().ce6_graveyards_as_own.is_empty()
+            && state.layers().get(id).is_none()
+            && crate::spell_keywords::gives_none(state)
+    })
+}
+
 /// Every way `player` may cast the card `id` from where it is, whatever the timing and the mana in hand. Each way takes
 /// the required additional costs of the card (`announce/required.rs`).
 pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
+    if lies_shut(state, id) {
+        debug_assert!(
+            listed_in(state, player, id, true).is_empty(),
+            "a card passed over has a way to be cast"
+        );
+        return Vec::new();
+    }
     crate::faces::remembered(state, crate::faces::ways_table, (player, id), || {
         let mut ways = allowed(state, player, id, listed(state, player, id));
         // The bans in force are asked about the card where it is, what lets it be cast about the player's own graveyard.
@@ -1830,6 +1850,9 @@ pub(crate) fn castable_now(
     sources: &[ManaOption],
     life: i32,
 ) -> bool {
+    if lies_shut(state, id) {
+        return false;
+    }
     if faces::is_multi_face(state, id) {
         return !faces::castable_faces(state, player, id, pool, sources, life).is_empty();
     }

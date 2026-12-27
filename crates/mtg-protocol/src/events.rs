@@ -1,6 +1,6 @@
 //! Projecting the engine's event log for one viewer without leaking hidden cards.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -289,7 +289,8 @@ pub struct EventBatch {
     /// Objects the viewer could see before the batch and cannot see now.
     pub gone: Vec<ObjectId>,
     /// The cards the batch showed the viewer (a reveal, a look) that are hidden from them after it, as they saw them
-    /// when shown, so the log can name them; left out while there are none. The client keeps them out of its view.
+    /// when shown, and the permanents that came and left within the batch, so the log can name them; left out while there
+    /// are none. The client keeps them out of its view.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ObjectView>>", optional)]
     pub shown: Vec<ObjectView>,
@@ -1147,7 +1148,30 @@ fn fold_for(
     let folded = folded_by_loops(events);
     let looped = u64::try_from(folded.iter().filter(|folded| **folded).count()).unwrap_or(u64::MAX);
     let mut skipped = vec![looped; viewers.len()];
+    let mut entered: BTreeSet<ObjectId> = BTreeSet::new();
     for (event, folded) in events.iter().zip(&folded) {
+        // A permanent that comes and goes within the batch is in the view neither before it nor after it, and the
+        // log still names it: it is sighted as it leaves.
+        match event {
+            Event::Entered { object, .. } => {
+                entered.insert(*object);
+            }
+            Event::TokenCreated(token) => {
+                entered.insert(token.object);
+            }
+            Event::ZoneChanged {
+                object,
+                from: Zone::Battlefield,
+                ..
+            } if !*folded && entered.remove(object) => {
+                for (list, viewer) in sightings.iter_mut().zip(viewers) {
+                    if !list.iter().any(|seen| seen.id == *object) {
+                        list.extend(ObjectView::of(state, *viewer, *object));
+                    }
+                }
+            }
+            _ => {}
+        }
         // A loop's iterations reach the client as its summary alone: the table and object diff carry their result.
         if *folded {
             apply_event(state, event)?;

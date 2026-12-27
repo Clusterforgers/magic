@@ -1,4 +1,4 @@
-/** Goal: for every kind of target decision (one target, up to some, a range, players, objects the table draws and objects it does not, 2 to 12 seats) the legal cards are marked and the rest of the viewer dimmed; a click on a card or a button of the list chooses a target and again takes it back, one target or up to one answers on the press with no Confirm, while a full choice of several closes the rest and Confirm waits for the minimum and sends the targets in the order chosen, once; Undo and Remove take targets back; Cancel takes a spell back and a triggered ability has none; and the sentence names the source and the words of the specification. */
+/** Goal: for every kind of target decision (one target, up to some, a range, players, objects the table draws and objects it does not, 2 to 12 seats) the legal cards are marked and the rest of the viewer dimmed; a click on a card or a button of the list chooses a target and again takes it back, one target or up to one answers on the press with no Confirm, while a full choice of several closes the rest and Confirm waits for the minimum and sends the targets in the order chosen, once; Undo and Remove take targets back; Cancel takes a spell back and a triggered ability has none; and the sentence names the source and the words of the specification, and why the engine offers fewer targets than the card allows. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Fixture } from '@/features/table/dev/fixture'
@@ -416,5 +416,20 @@ describe('what a button says of its target', () => {
     const [id] = creaturesOf(fixtureOf(2), 1)
     const { listed } = mount({ seats: 2, legal: objects([must(id), must(id)]), min: 1, max: 1 })
     expect(listed()).toHaveLength(1)
+  })
+
+  it.each([
+    [undefined, ''],
+    [{ PaidFor: 1 }, 'You can pay for 1 target at most.'],
+    [{ PaidFor: 2 }, 'You can pay for 2 targets at most.'],
+    ['OnlyNow' as const, 'Only with these targets can you cast it now.'],
+  ])('says why fewer targets are offered than the card allows (%j)', (why, words) => {
+    mount(
+      { seats: 2, legal: objects(creaturesOf(fixtureOf(2), 1).slice(0, 4)), min: 1, max: 2 },
+      { ce7_why: why },
+    )
+    const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
+    expect(line.textContent ?? '').toContain(words)
+    expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object')
   })
 })

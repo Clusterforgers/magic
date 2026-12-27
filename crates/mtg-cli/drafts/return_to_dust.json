@@ -13,22 +13,42 @@
               {
                 "what": {
                   "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
-                },
-                "bounds": {
-                  "min": 1,
-                  "max": {
-                    "When": {
-                      "condition": {
-                        "All": ["YourTurn", { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }]
-                      },
-                      "then": 2,
-                      "otherwise": 1
-                    }
-                  }
                 }
+              },
+              {
+                "what": {
+                  "Another": {
+                    "what": {
+                      "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
+                    },
+                    "earlier": [0]
+                  }
+                },
+                "bounds": { "min": 0, "max": 1 }
               }
             ],
-            "effects": [{ "Exile": { "what": { "Target": 0 } } }]
+            "effects": [
+              { "Exile": { "what": { "Target": 0 } } },
+              {
+                "If": {
+                  "condition": {
+                    "All": [
+                      {
+                        "CountOf": {
+                          "subject": "This",
+                          "selector": [{ "WasCast": {} }],
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      },
+                      { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
+                      "YourTurn"
+                    ]
+                  },
+                  "then": [{ "Exile": { "what": { "Target": 1 } } }]
+                }
+              }
+            ]
           }
         }
       ]

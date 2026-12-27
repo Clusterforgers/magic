@@ -11,8 +11,8 @@ import { describeResult } from './outcome'
 import { seatName } from './useGameInfo'
 
 /**
- * The strip over the final table while a finished game is looked at: the result in one line, a button that brings the
- * result screen back, the same table again after a game with others, and the way out to Play, so leaving stays one click. The table beneath takes no action (the
+ * The strip under the final table (`LookBack`) while a finished game is looked at: the result in one line, a button that brings the
+ * result screen back, the same table again after a game with others, and the way out to Play, so leaving stays one click. The table above it takes no action (the
  * session is closed), and its Log and Stack tabs read as in play.
  */
 export function ReviewBar({ onResult, api = sharedApi }: { onResult: () => void; api?: AgainApi }) {
@@ -27,7 +27,7 @@ export function ReviewBar({ onResult, api = sharedApi }: { onResult: () => void;
     <section
       aria-label="Game over, looking back"
       data-slot="review-bar"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-popover py-1 pr-1 pl-3 text-sm text-popover-foreground shadow-e2"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-popover-foreground"
     >
       <span className="font-medium">{headline}</span>
       <span className="text-muted-foreground">Final table, read only</span>

@@ -90,7 +90,19 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if let Some(lost) = crate::p170a_sectors::p170a_lost(state) {
         return Some(Progress::Events(vec![lost]));
     }
-    let actions = sba::check(state);
+    let settled = state.checked.holds_permanents();
+    debug_assert!(
+        !settled
+            || (sba::check(state).is_empty()
+                && legend::decision(state).is_none()
+                && crate::battle::reprotect(state).is_none()),
+        "an ability put on the stack left something to do about the permanents"
+    );
+    let actions = if settled {
+        Vec::new()
+    } else {
+        sba::check(state)
+    };
     if !actions.is_empty() {
         return Some(match legend::with_deaths(state, &actions) {
             Some(decision) => Progress::Decide(decision),
@@ -108,7 +120,7 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     }
     // The legend rule is a state-based action that asks (CR 704.5j); it waits for the end of the game and the removal of
     // the objects of players who left, so it never asks about a permanent that is gone.
-    if let Some(decision) = legend::decision(state) {
+    if !settled && let Some(decision) = legend::decision(state) {
         return Some(Progress::Decide(decision));
     }
     // So is the owner's choice to put a commander from a graveyard or exile into the command zone (CR 903.9a).
@@ -116,8 +128,11 @@ fn before_priority(state: &GameState) -> Option<Progress> {
         return Some(Progress::Decide(decision));
     }
     // And the choice of another protector of a battle (CR 704.5w, 704.5x).
-    if let Some(progress) = crate::battle::reprotect(state) {
-        return Some(progress);
+    if !settled {
+        if let Some(progress) = crate::battle::reprotect(state) {
+            return Some(progress);
+        }
+        state.checked.note_permanents();
     }
     // And the assignment of creatures in no sector to sectors of space sculptor (its release notes).
     if let Some(decision) = crate::p170a_sectors::p170a_question(state) {

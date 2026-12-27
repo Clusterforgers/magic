@@ -1,0 +1,20 @@
+=== forty tokens beside Soul Warden and Ajani's Pridemate: a long chain of triggers is no loop (CR 104.4b)
+players 2
+bf 0 Soul Warden; Ajani's Pridemate; Krenko, Mob Boss; Goblin Guide*39
+do
+act Krenko, Mob Boss
+settle
+loop none
+life 0 60
+pt Ajani's Pridemate 42/42
+=== thirty-two deaths beside Zulaport Cutthroat and Ajani's Pridemate
+players 2
+life 1 100
+bf 0 Zulaport Cutthroat; Ajani's Pridemate; Goblin Guide*30; Swamp*4
+hand 0 Damnation
+do
+cast Damnation
+settle
+loop none
+life 1 68
+life 0 52

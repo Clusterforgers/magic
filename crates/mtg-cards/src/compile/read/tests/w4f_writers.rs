@@ -24,8 +24,8 @@ const W4F_SWAPS: [(&str, &str); 16] = [
     ("\"Indestructible\"", "\"Hexproof\""),
 ];
 
-/// Inspirit's mode choice without the station condition its block line works under.
-const W4F_INSPIRIT: &str = r#"{"Triggered":{"effects":[{"Modal":{"modes":[{"effects":[{"PutCounters":{"counter":"+1/+1","on":{"Target":0}}}],"targets":[{"bounds":{"max":1,"min":0},"what":{"Object":[{"Type":"Artifact"},"Other"]}}]},{"effects":[{"PutCounters":{"count":2,"counter":"charge","on":{"Target":0}}}],"targets":[{"bounds":{"max":1,"min":0},"what":{"Object":[{"Type":"Artifact"},"Other"]}}]}]}}],"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}}}}"#;
+/// Inspirit's choice of counters without the station condition its block line works under.
+const W4F_INSPIRIT: &str = r#"{"Triggered":{"effects":[{"OneOf":{"options":[[{"PutCounters":{"counter":"+1/+1","on":{"Target":0}}}],[{"PutCounters":{"count":2,"counter":"charge","on":{"Target":0}}}]]}}],"targets":[{"bounds":{"max":1,"min":0},"what":{"Object":[{"Type":"Artifact"},"Other"]}}],"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}}}}"#;
 
 /// Whether some wording the checker accepts for the ability is the clause.
 fn w4f_reads(ability: &Ability, clause: &str) -> bool {

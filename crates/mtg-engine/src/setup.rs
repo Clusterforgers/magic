@@ -711,6 +711,7 @@ impl GameState {
             limits_spent: BTreeSet::new(),
             game_limits_spent: BTreeSet::new(),
             r5515_power_ups: BTreeMap::new(),
+            cls3_text_boxes: BTreeMap::new(),
             loyalty_used: BTreeMap::new(),
             modes_ever: BTreeSet::new(),
             tallies: crate::shared_objects::Shared::default(),
@@ -749,6 +750,7 @@ impl GameState {
             rivalry: crate::rivalry::Rivalry::default(),
             last_turn_of: None,
             monarch: None,
+            ce7_monarch_object: None,
             player_controls: Vec::new(),
             citys_blessing: std::collections::BTreeSet::new(),
             enduring_story: std::collections::BTreeSet::new(),
@@ -925,6 +927,8 @@ impl GameState {
         self.possible.clread27_grants |=
             self.any_face(crate::ability_reader::clread27_grants_entering);
         self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
+        let keeps_copies = self.objects().any(|object| object.facts.keeps_copy());
+        self.possible.keeps_copies = keeps_copies;
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);
         self.possible.storied = self.any_face(crate::ability_reader::definition_has_storied);

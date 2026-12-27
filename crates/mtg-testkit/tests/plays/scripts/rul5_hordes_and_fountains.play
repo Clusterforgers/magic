@@ -1,0 +1,417 @@
+=== Homunculus Horde 1: the first card was drawn before it came
+players 2
+bf 0 Island*6
+hand 0 Opt*2; Homunculus Horde
+do
+cast Opt
+settle
+scry
+settle
+cast Homunculus Horde
+settle
+cast Opt
+settle
+scry
+settle
+count 0 Homunculus Horde 2
+=== Homunculus Horde 2: the token copies itself too
+players 2
+bf 0 Homunculus Horde; Island*4
+hand 0 Divination; Opt
+do
+cast Divination
+settle
+count 0 Homunculus Horde 2
+until 3.Main1
+cast Opt
+settle
+scry
+settle
+count 0 Homunculus Horde 4
+=== Homunculus Horde 3: neither tapped nor with counters
+players 2
+bf 0 Homunculus Horde !t !p1; Island*3
+hand 0 Divination
+do
+cast Divination
+settle
+pt Homunculus Horde 3/3
+pt Homunculus Horde~2 2/2
+untapped Homunculus Horde~2
+=== Homunculus Horde 4: gone before its ability resolves
+players 2
+bf 0 Homunculus Horde; Viscera Seer; Island*3
+hand 0 Divination
+do
+cast Divination
+resolve
+act Viscera Seer
+cards Homunculus Horde
+settle
+scry
+settle
+count 0 Homunculus Horde 1
+zone gy 0 Homunculus Horde; Divination
+=== Matzalantli, the Great Door // The Core 3: permanent cards of the graveyard alone
+players 2
+bf 0 Matzalantli, the Great Door // The Core; Wastes*4
+gy 0 Memnite; Forest; Glorious Anthem; Shock
+do
+act Matzalantli, the Great Door##1
+settle
+until 3.Main1
+mana The Core for G
+pool 0 GGG
+=== Summon: Titan 10: the second counter is the second chapter alone
+players 2
+at 1 0 Draw
+bf 0 Summon: Titan !klore=1
+gy 0 Forest
+do
+until Main1
+stack 1
+settle
+count 0 Forest 1
+size gy 0 0
+=== Dragon's Rage Channeler 2: damage becomes lethal without delirium
+players 2
+bf 0 Dragon's Rage Channeler
+gy 0 Memnite; Forest; Shock
+bf 1 Prodigal Pyromancer; Tormod's Crypt
+do
+pt Dragon's Rage Channeler 3/3
+pass
+act Prodigal Pyromancer > Dragon's Rage Channeler
+settle
+count 0 Dragon's Rage Channeler 1
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Dragon's Rage Channeler 0
+=== Mutavault 1: new this turn, neither mana nor an attack
+players 2
+bf 0 Mutavault !s; Wastes; Memnite
+do
+act Mutavault
+settle
+refuse mana Mutavault for C
+until Att
+refuse attack Mutavault>1
+=== Bronze Guardian 2: two wards, one unpaid
+players 2
+bf 0 Mountain*4
+bf 1 Bronze Guardian; Memnite; Ornithopter
+hand 0 Arc Trail
+do
+cast Arc Trail > Ornithopter | Memnite
+settle
+y
+settle
+n
+settle
+count 1 Memnite 1
+count 1 Ornithopter 1
+zone gy 0 Arc Trail
+=== Divine Visitation 2: a creature by another effect alone
+players 2
+bf 0 Divine Visitation; March of the Machines; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Angel 0
+=== Divine Visitation 2: a creature token though
+players 2
+bf 0 Divine Visitation; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+count 0 Angel 2
+count 0 Soldier 0
+=== Resplendent Angel 1: gained before it came, 2 not all at once, 4 one token
+players 2
+bf 0 Plains*5
+hand 0 Healing Salve*2; Resplendent Angel
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Resplendent Angel
+settle
+until End
+settle
+count 0 Angel 1
+=== Resplendent Angel 3: gained in the end step, too late
+players 2
+bf 0 Plains*2; Resplendent Angel
+hand 0 Healing Salve*2
+do
+until End
+stack 0
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Healing Salve
+mode 0
+target p0
+settle
+count 0 Angel 0
+=== Resplendent Angel 5: a teammate's gain is not one's own
+teams two_headed_giant
+players 4
+bf 0 Resplendent Angel
+bf 1 Plains*2
+hand 1 Healing Salve*2
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 36
+until End
+settle
+count 0 Angel 0
+=== Sage's Reverie 1: itself among them
+players 2
+bf 0 Plains*4; Grizzly Bears; Rancor !a0.4
+hand 0 Sage's Reverie
+do
+cast Sage's Reverie > Grizzly Bears
+settle
+size hand 0 2
+pt Grizzly Bears 6/4
+=== Sage's Reverie 2: an Aura that enchants any permanent
+players 2
+bf 0 Plains*4; Grizzly Bears; Confiscate !a0.4
+hand 0 Sage's Reverie
+do
+cast Sage's Reverie > Grizzly Bears
+settle
+size hand 0 2
+=== Halo Fountain 1: untapping is the cost
+players 2
+bf 0 Halo Fountain; Plains; Memnite !t
+do
+act Halo Fountain
+untapped Memnite
+stack 1
+settle
+count 0 Citizen 1
+=== Halo Fountain 2: tapped for the mana and untapped for the cost
+players 2
+bf 0 Halo Fountain; Avacyn's Pilgrim
+do
+mana Avacyn's Pilgrim for W
+act Halo Fountain
+untapped Avacyn's Pilgrim
+settle
+count 0 Citizen 1
+=== Phyrexian Obliterator 1: the creature it fought is dead already
+players 2
+at 2 1 Main1
+bf 0 Phyrexian Obliterator
+bf 1 Grizzly Bears; Forest*2
+do
+until Att
+attack Grizzly Bears>0
+until Blk
+block Phyrexian Obliterator>Grizzly Bears
+until Main2
+count 1 Forest 0
+zone gy 1 Grizzly Bears; Forest; Forest
+=== Casualties of War 1: triggers wait for the end of the spell
+players 2
+bf 0 Swamp*3; Forest*3
+bf 1 Solemn Simulacrum; Sol Ring; Plains
+hand 0 Casualties of War
+do
+cast Casualties of War
+refuse mode 1,1
+mode 1,3
+target Solemn Simulacrum
+target Plains
+resolve
+count 1 Plains 0
+count 1 Solemn Simulacrum 0
+stack 1
+=== Eldritch Immunity 2: overloaded it needs no target
+players 2
+bf 0 Wastes*5; Blurred Mongoose; Llanowar Elves
+bf 1 Mountain*3
+hand 0 Eldritch Immunity
+hand 1 Volcanic Fallout
+do
+cast Eldritch Immunity
+opt 1
+settle
+pass
+cast Volcanic Fallout
+settle
+count 0 Blurred Mongoose 1
+count 0 Llanowar Elves 1
+life 0 18
+=== Kazuul, Tyrant of the Cliffs 2: one for each attacker, 4 and the Ogre may block
+players 2
+at 2 1 Main1
+bf 0 Kazuul, Tyrant of the Cliffs
+bf 1 Memnite*2; Mountain*3
+do
+until Att
+attack Memnite>0; Memnite>0
+stack 2
+resolve
+y
+resolve
+n
+settle
+count 0 Ogre 1
+until Blk
+block Ogre>Memnite
+until Main2
+count 1 Memnite 1
+=== Kazuul, Tyrant of the Cliffs 1: a planeswalker of one's own is attacked
+players 2
+at 2 1 Main1
+bf 0 Kazuul, Tyrant of the Cliffs; Chandra, Torch of Defiance !l4
+bf 1 Memnite
+do
+until Att
+attack Memnite>Chandra, Torch of Defiance
+settle
+n
+settle
+count 0 Ogre 1
+=== Kazuul, Tyrant of the Cliffs 5: his ability resolves before the attacker's own
+players 2
+at 2 1 Main1
+bf 0 Kazuul, Tyrant of the Cliffs
+bf 1 Goblin Guide
+do
+until Att
+attack Goblin Guide>0
+stack 2
+resolve
+n
+count 0 Ogre 1
+stack 1
+=== Kazuul, Tyrant of the Cliffs 6: only for the creature that attacks one
+players 3
+at 2 1 Main1
+bf 0 Kazuul, Tyrant of the Cliffs
+bf 1 Memnite*3
+do
+until Att
+attack Memnite>0; Memnite>2; Memnite>2
+stack 1
+=== Honest Rutstein 2: colored mana stays
+players 2
+bf 0 Honest Rutstein; Forest*2
+hand 0 Llanowar Elves; Grizzly Bears
+do
+cast Llanowar Elves
+settle
+taps 0 1
+cast Grizzly Bears
+settle
+taps 0 2
+cannot cast Grizzly Bears
+=== Inti, Seneschal of the Sun 1: the target comes with the discard
+players 2
+bf 0 Inti, Seneschal of the Sun; Memnite
+hand 0 Forest
+do
+until Att
+attack Inti, Seneschal of the Sun>1; Memnite>1
+stack 1
+resolve
+y
+settle
+target Memnite
+settle
+on Memnite +1/+1 1
+size exile 1
+=== Inti, Seneschal of the Sun 2: an exiled land waits for the main phase
+players 2
+bf 0 Inti, Seneschal of the Sun
+hand 0 Shock
+lib 0 Forest*3
+do
+until Att
+attack Inti, Seneschal of the Sun>1
+resolve
+y
+settle
+target Inti, Seneschal of the Sun
+settle
+cannot land exile:Forest
+until Main2
+land exile:Forest
+count 0 Forest 1
+=== Archetype of Imagination 1: a creature that comes later
+players 2
+at 2 1 Main1
+bf 0 Archetype of Imagination
+hand 1 Ornithopter
+do
+cast Ornithopter
+settle
+isnt Ornithopter Flying
+=== Archetype of Imagination 2: flying given meanwhile is never there
+players 2
+at 2 1 Main1
+bf 0 Archetype of Imagination
+bf 1 Memnite; Island; Swamp*3
+hand 1 Jump; Murder
+do
+cast Jump > Memnite
+settle
+isnt Memnite Flying
+cast Murder > Archetype of Imagination
+settle
+count 0 Archetype of Imagination 0
+isnt Memnite Flying
+=== Archetype of Imagination 2: the rest of the spell applies, with first strike as well
+players 2
+at 2 1 Main1
+bf 0 Archetype of Courage
+bf 1 Memnite; Mountain; Swamp*3
+hand 1 Kindled Fury; Murder
+do
+cast Kindled Fury > Memnite
+settle
+pt Memnite 2/1
+cast Murder > Archetype of Courage
+settle
+count 0 Archetype of Courage 0
+isnt Memnite FirstStrike
+=== Bronze Guardian 3: the ward has triggered, whatever happens to the Guardian
+players 2
+bf 0 Mountain
+bf 1 Bronze Guardian; Memnite; Viscera Seer
+hand 0 Shock
+do
+cast Shock > Memnite
+pass
+act Viscera Seer
+cards Bronze Guardian
+settle
+scry
+settle
+n
+settle
+count 1 Bronze Guardian 0
+count 1 Memnite 1
+zone gy 0 Shock

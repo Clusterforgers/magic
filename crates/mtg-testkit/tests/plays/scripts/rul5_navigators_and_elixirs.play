@@ -1,0 +1,568 @@
+=== Isshin, Two Heavens as One 1: an attack trigger comes twice, a tap trigger once
+players 2
+bf 0 Isshin, Two Heavens as One; Fallowsage; Audacious Thief
+do
+until Att
+attack Fallowsage>1; Audacious Thief>1
+order
+stack 3
+=== Isshin, Two Heavens as One 2: a target for each
+players 2
+bf 0 Isshin, Two Heavens as One; Frost Titan
+bf 1 Memnite; Ornithopter
+do
+until Att
+attack Frost Titan>1
+target Memnite
+target Ornithopter
+settle
+tapped Memnite
+tapped Ornithopter
+=== Fling 1: the power it had on the battlefield
+players 2
+bf 0 Memnite; Glorious Anthem; Mountain*2
+hand 0 Fling
+do
+cast Fling > p1
+settle
+life 1 18
+=== Fling 3: the creature is gone before anyone can answer
+players 2
+bf 0 Memnite; Mountain*2
+bf 1 Swamp*3
+hand 0 Fling
+hand 1 Murder
+do
+cast Fling > p1
+zone gy 0 Memnite
+pass
+cannot cast Murder
+settle
+life 1 19
+=== Gifts Ungiven 1: two found, both to the graveyard
+players 2
+bf 0 Island*4
+hand 0 Gifts Ungiven
+lib 0 Memnite; Ornithopter; Shock; Opt
+do
+cast Gifts Ungiven > p1
+settle
+cards Memnite; Ornithopter
+settle
+zone gy 0 Memnite; Ornithopter; Gifts Ungiven
+size hand 0 0
+size lib 0 2
+=== Deadeye Navigator 1: out, back and paired again
+players 2
+bf 0 Deadeye Navigator; Island*4
+hand 0 Memnite
+do
+cast Memnite
+settle
+y
+settle
+act Memnite
+settle
+y
+settle
+act Memnite
+settle
+ask yes-no
+=== Deadeye Navigator 2: the other one's ability in response, then none is left
+players 2
+bf 0 Deadeye Navigator; Island*6
+hand 0 Memnite
+do
+cast Memnite
+settle
+y
+settle
+act Memnite
+act Deadeye Navigator
+stack 2
+resolve
+cannot act Memnite
+resolve
+n
+cannot act Memnite
+settle
+ask yes-no 0
+y
+settle
+can act Memnite
+=== Baleful Mastery 1: the mana value is not what was paid
+players 2
+bf 0 Swamp*4
+bf 1 Memnite
+hand 0 Baleful Mastery
+do
+cast Baleful Mastery
+opt 1
+target Memnite
+mv stack:Baleful Mastery 4
+settle
+size hand 1 1
+=== Baleful Mastery 4: the copy knows the cost was paid
+players 2
+bf 0 Swamp*2; Island*4
+bf 1 Memnite; Ornithopter
+hand 0 Baleful Mastery; Twincast
+do
+cast Baleful Mastery
+opt 1
+target Memnite
+cast Twincast > stack:Baleful Mastery
+resolve
+y
+target Ornithopter
+settle
+size hand 1 2
+count 1 Memnite 0
+count 1 Ornithopter 0
+=== Eldrazi Monument 1: damage does nothing, a toughness of 0 does
+players 2
+bf 0 Eldrazi Monument; Memnite; Ornithopter; Mountain; Swamp*2
+hand 0 Shock; Last Gasp
+do
+cast Shock > Memnite
+settle
+count 0 Memnite 1
+cast Last Gasp > Memnite
+settle
+count 0 Memnite 0
+=== Eldrazi Monument 1: sacrificed all the same
+players 2
+at 2 1 End
+bf 0 Eldrazi Monument; Memnite
+do
+until 3.Draw
+count 0 Memnite 0
+count 0 Eldrazi Monument 1
+=== Eldrazi Monument 2: with nobody left it goes itself
+players 2
+at 2 1 End
+bf 0 Eldrazi Monument
+do
+until 3.Draw
+count 0 Eldrazi Monument 0
+=== Triskaidekaphile 1: the thirteenth card drawn in the upkeep comes too late
+players 2
+at 2 1 End
+bf 0 Triskaidekaphile; Island*4
+hand 0 Forest*12
+do
+until 3.Upkeep
+act Triskaidekaphile
+settle
+size hand 0 13
+until 3.Main1
+alive 1
+size hand 0 14
+=== Triskaidekaphile 1: thirteen as it begins
+players 2
+at 2 1 End
+bf 0 Triskaidekaphile
+hand 0 Forest*13
+do
+pass
+pass
+settle
+left 1
+=== Mantle of the Ancients 1: what can't be attached stays
+players 2
+bf 0 Memnite; Plains*5
+gy 0 Wild Growth; Bonesplitter
+hand 0 Mantle of the Ancients
+do
+cast Mantle of the Ancients > Memnite
+settle
+target Wild Growth; Bonesplitter
+settle
+zone gy 0 Wild Growth
+attached Bonesplitter to Memnite
+pt Memnite 5/3
+=== Mantle of the Ancients 2: moved in response, it is the new creature
+players 2
+bf 0 Memnite; Ornithopter; Plains*5; Island*2
+gy 0 Bonesplitter
+hand 0 Mantle of the Ancients; Aura Graft
+do
+cast Mantle of the Ancients > Memnite
+resolve
+target Bonesplitter
+cast Aura Graft > Mantle of the Ancients
+resolve
+settle
+attached Mantle of the Ancients to Ornithopter
+attached Bonesplitter to Ornithopter
+=== Mantle of the Ancients 3: gone, the creature it was on
+players 2
+bf 0 Memnite; Ornithopter; Plains*7
+gy 0 Bonesplitter
+hand 0 Mantle of the Ancients; Disenchant
+do
+cast Mantle of the Ancients > Memnite
+resolve
+target Bonesplitter
+cast Disenchant > Mantle of the Ancients
+settle
+attached Bonesplitter to Memnite
+=== Invasion of Ikoria 2: all of it past the blocker or none
+players 2
+bf 0 Invasion of Ikoria // Zilortha, Apex of Ikoria !kdefense=1; Forest*5; Memnite
+bf 1 Ornithopter
+do
+until Att
+attack Memnite>Invasion of Ikoria
+until Dmg
+settle
+y
+settle
+until 3.Att
+attack Zilortha, Apex of Ikoria>1
+until Blk
+block Ornithopter>Zilortha, Apex of Ikoria
+until Dmg
+refuse damage Ornithopter=3
+damage Ornithopter=0
+settle
+life 1 12
+count 1 Ornithopter 1
+=== Invasion of Ikoria 18: under another controller it is out of the combat
+players 2
+bf 0 Grizzly Bears; Forest*2
+bf 1 Vedalken Orrery; Island*6
+hand 0 Invasion of Ikoria // Zilortha, Apex of Ikoria
+hand 1 Confiscate
+do
+cast Invasion of Ikoria
+settle
+opt Library
+settle
+until Att
+attack Grizzly Bears>Invasion of Ikoria
+pass
+cast Confiscate > Invasion of Ikoria
+settle
+until Main2
+on Invasion of Ikoria defense 6
+=== Scourge of Valkas 2: the Dragon that is gone still deals the damage
+players 2
+bf 0 Scourge of Valkas; Mountain*2
+bf 1 Mountain
+hand 0 Dragon Hatchling
+hand 1 Shock
+do
+cast Dragon Hatchling
+resolve
+target p1
+pass
+cast Shock > Dragon Hatchling
+settle
+count 0 Dragon Hatchling 0
+life 1 19
+=== Dark Depths 2: gone first, no Marit Lage
+players 2
+bf 0 Dark Depths !kice=10; Vampire Hexmage
+bf 1 Island*2
+hand 1 Boomerang
+do
+act Vampire Hexmage > Dark Depths
+resolve
+stack 1
+pass
+cast Boomerang > Dark Depths
+settle
+count 0 Marit Lage 0
+zone hand 0 Dark Depths
+=== Dark Depths 3: it makes no mana
+players 2
+bf 0 Dark Depths !kice=10; Plains*3
+do
+refuse mana Dark Depths
+act Dark Depths
+settle
+on Dark Depths ice 9
+=== Elixir of Immortality 1: straight from the battlefield
+players 2
+bf 0 Elixir of Immortality; Forest*2
+gy 0 Memnite; Shock
+lib 0 Island*3
+do
+act Elixir of Immortality
+settle
+life 0 25
+size lib 0 6
+size gy 0 0
+count 0 Elixir of Immortality 0
+=== Elixir of Immortality 2: from the graveyard with the rest
+players 2
+bf 0 Elixir of Immortality; Forest*2
+bf 1 Plains*2
+gy 0 Memnite
+hand 1 Disenchant
+lib 0 Island*3
+do
+act Elixir of Immortality
+pass
+cast Disenchant > Elixir of Immortality
+settle
+size lib 0 5
+size gy 0 0
+=== Elixir of Immortality 2: from the hand it is not taken
+players 2
+bf 0 Elixir of Immortality; Forest*2
+bf 1 Island*2
+gy 0 Memnite
+hand 1 Boomerang
+lib 0 Island*3
+do
+act Elixir of Immortality
+pass
+cast Boomerang > Elixir of Immortality
+settle
+size lib 0 4
+zone hand 0 Elixir of Immortality
+=== Elixir of Immortality 3: each card into its owner's library
+players 2
+bf 0 Confiscate !a1.0; Forest*2
+bf 1 Elixir of Immortality
+gy 0 Memnite
+gy 1 Shock
+lib 0 Island*3
+lib 1 Island*3
+do
+act Elixir of Immortality
+settle
+size lib 1 4
+zone gy 1 Shock
+size lib 0 4
+zone gy 0 Confiscate
+life 0 25
+=== Elixir of Immortality 4: untapped and used again
+players 2
+bf 0 Elixir of Immortality; Voltaic Key; Forest*5
+do
+act Elixir of Immortality
+act Voltaic Key > Elixir of Immortality
+resolve
+act Elixir of Immortality
+settle
+life 0 30
+=== Natural Order 1: a green creature or no cast
+players 2
+bf 0 Memnite; Forest*4
+hand 0 Natural Order
+do
+cannot cast Natural Order
+=== Natural Order 1: one for one
+players 2
+bf 0 Llanowar Elves; Elvish Mystic; Forest*4
+hand 0 Natural Order
+lib 0 Grizzly Bears*2; Memnite
+do
+cast Natural Order
+cards Llanowar Elves
+settle
+cards lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Elvish Mystic 1
+=== Natural Order 2: nothing to answer with
+players 2
+bf 0 Llanowar Elves; Forest*4
+bf 1 Mountain
+hand 0 Natural Order
+hand 1 Shock
+do
+cast Natural Order
+zone gy 0 Llanowar Elves
+pass
+refuse cast Shock > Llanowar Elves
+=== Vedalken Orrery 1: equipping stays a sorcery's business
+players 2
+at 1 0 Upkeep
+bf 0 Vedalken Orrery; Bonesplitter; Memnite; Plains
+do
+cannot act Bonesplitter
+until 1.Main1
+act Bonesplitter > Memnite
+=== Vedalken Orrery 2: another player's upkeep and end step
+players 2
+at 2 1 Upkeep
+bf 0 Vedalken Orrery; Forest*2; Plains*3
+hand 0 Memnite; Grizzly Bears; Glorious Anthem
+do
+pass
+cast Memnite
+settle
+until 2.Draw
+pass
+cast Grizzly Bears
+settle
+until 2.End
+pass
+cast Glorious Anthem
+settle
+pt Memnite 2/2
+pt Grizzly Bears 3/3
+=== Disciple of Bolas 1: it must, if there is another
+players 2
+bf 0 Memnite; Swamp*4
+hand 0 Disciple of Bolas
+do
+cast Disciple of Bolas
+settle
+count 0 Memnite 0
+life 0 21
+size hand 0 1
+=== Disciple of Bolas 1: none other, nothing
+players 2
+bf 0 Swamp*4
+hand 0 Disciple of Bolas
+do
+cast Disciple of Bolas
+settle
+count 0 Disciple of Bolas 1
+life 0 20
+size hand 0 0
+=== Disciple of Bolas 2: the power it had
+players 2
+bf 0 Memnite; Glorious Anthem*2; Swamp*4
+hand 0 Disciple of Bolas
+do
+cast Disciple of Bolas
+settle
+life 0 23
+size hand 0 3
+=== Insidious Roots 1: a creature token of itself taps for mana
+players 2
+bf 0 Opalescence; Insidious Roots; Island*3
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Insidious Roots
+settle
+count 0 Insidious Roots 2
+until 3.Main1
+mana Insidious Roots for R
+pool 0 R
+=== Insidious Roots 2: a graveyard emptied at once, one Plant
+players 2
+bf 0 Insidious Roots; Tormod's Crypt
+gy 0 Memnite; Ornithopter; Grizzly Bears
+do
+act Tormod's Crypt > p0
+settle
+count 0 Plant 1
+on Plant +1/+1 1
+=== Sneak Attack 1: come back, it stays
+players 2
+bf 0 Sneak Attack; Mountain; Plains
+hand 0 Shivan Dragon; Cloudshift
+do
+act Sneak Attack
+settle
+y
+settle
+cast Cloudshift > Shivan Dragon
+settle
+until 2.Main1
+count 0 Shivan Dragon 1
+=== Rebuff the Wicked 1: one of two targets is enough
+players 2
+bf 0 Mountain*2
+bf 1 Memnite; Plains
+hand 0 Arc Trail
+hand 1 Rebuff the Wicked
+do
+cast Arc Trail > p1 | Memnite
+pass
+cast Rebuff the Wicked > stack:Arc Trail
+settle
+life 1 20
+count 1 Memnite 1
+=== Rebuff the Wicked 2: the permanent is gone, so is the target
+players 2
+bf 0 Mountain*2
+bf 1 Memnite; Viscera Seer; Plains
+hand 0 Arc Trail
+hand 1 Rebuff the Wicked
+do
+cast Arc Trail > p1 | Memnite
+pass
+cast Rebuff the Wicked > stack:Arc Trail
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+life 1 18
+=== Rebuff the Wicked 2: only out of the spell's reach, still a target
+players 2
+bf 0 Mountain*2
+bf 1 Memnite; Plains*2
+hand 0 Arc Trail
+hand 1 Rebuff the Wicked; Gods Willing
+do
+cast Arc Trail > p1 | Memnite
+pass
+cast Rebuff the Wicked > stack:Arc Trail
+cast Gods Willing > Memnite
+resolve
+opt Red
+settle
+scry
+settle
+life 1 20
+=== Invasion of Ikoria 18: the control, a planeswalker nobody takes
+players 2
+bf 0 Grizzly Bears
+bf 1 Vedalken Orrery; Karn, Scion of Urza !l5; Island*6
+hand 0 Confiscate
+do
+until Att
+attack Grizzly Bears>Karn, Scion of Urza
+until Main2
+on Karn, Scion of Urza loyalty 3
+=== Invasion of Ikoria 18: a planeswalker taken over in combat by the attacker
+players 2
+bf 0 Grizzly Bears; Vedalken Orrery; Island*6
+bf 1 Karn, Scion of Urza !l5
+hand 0 Confiscate
+do
+until Att
+attack Grizzly Bears>Karn, Scion of Urza
+cast Confiscate > Karn, Scion of Urza
+settle
+until Main2
+on Karn, Scion of Urza loyalty 5
+life 1 20
+=== Invasion of Ikoria 18: taken over by a third player
+players 3
+bf 0 Grizzly Bears
+bf 1 Karn, Scion of Urza !l5
+bf 2 Vedalken Orrery; Island*6
+hand 2 Confiscate
+do
+until Att
+attack Grizzly Bears>Karn, Scion of Urza
+pass
+pass
+cast Confiscate > Karn, Scion of Urza
+settle
+until Main2
+on Karn, Scion of Urza loyalty 5
+=== Invasion of Ikoria 18: a planeswalker that is a land now
+players 2
+bf 0 Grizzly Bears
+bf 1 Karn, Scion of Urza !l5; Vedalken Orrery; Forest*3
+hand 1 Song of the Dryads
+do
+until Att
+attack Grizzly Bears>Karn, Scion of Urza
+pass
+cast Song of the Dryads > Karn, Scion of Urza
+settle
+until Main2
+on Karn, Scion of Urza loyalty 5
+life 1 20

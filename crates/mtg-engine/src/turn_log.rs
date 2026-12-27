@@ -457,10 +457,10 @@ impl Scope<'_> {
                 continue;
             }
             let selected = filter.is_empty()
-                || record
-                    .shot
-                    .as_ref()
-                    .is_some_and(|shot| scope.selects(filter, shot.reference()).unwrap_or(false));
+                || record.shot.as_ref().is_some_and(|shot| {
+                    scope.cls3_judge_by(shot);
+                    scope.selects(filter, shot.reference()).unwrap_or(false)
+                });
             let again = once_per_object(event, filter)
                 && record.subject.is_some_and(|subject| {
                     let known = seen.contains(&subject);

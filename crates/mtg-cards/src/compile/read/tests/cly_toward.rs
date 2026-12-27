@@ -724,7 +724,7 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
 )]
 #[case::one_of_several_counters(
-    r#"{"Triggered":{"when":{"StepBegins":{"step":"Main2","whose":"You"}},"if":{"CountOf":{"subject":"This","selector":["Tapped"],"op":"Ge","right":1}},"effects":[{"Either":{"first":[{"PutCounters":{"on":"This","counter":{"Other":"flying"}}}],"second":[{"Either":{"first":[{"PutCounters":{"on":"This","counter":{"Other":"lifelink"}}}],"second":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}]}}]}}"#,
+    r#"{"Triggered":{"when":{"StepBegins":{"step":"SecondMain","whose":"You"}},"if":{"CountOf":{"subject":"This","selector":["Tapped"],"op":"Ge","right":1}},"effects":[{"Either":{"first":[{"PutCounters":{"on":"This","counter":{"Other":"flying"}}}],"second":[{"Either":{"first":[{"PutCounters":{"on":"This","counter":{"Other":"lifelink"}}}],"second":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}]}}]}}"#,
     "At the beginning of your second main phase, if this creature is tapped, put a flying, lifelink, or +1/+1 counter on it.",
     &[
         ("flying, lifelink, or", "flying, or"),

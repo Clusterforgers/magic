@@ -1,0 +1,311 @@
+=== Animist's Awakening 1: the spell itself does not count for spell mastery
+players 2
+bf 0 Forest*3
+gy 0 Shock
+lib 0 Island; Swamp; Forest*3
+hand 0 Animist's Awakening
+do
+cast Animist's Awakening
+num 2
+settle
+tapped Island
+tapped Swamp
+=== Animist's Awakening 1: two others untap the lands
+players 2
+bf 0 Forest*3
+gy 0 Shock*2
+lib 0 Island; Swamp; Forest*3
+hand 0 Animist's Awakening
+do
+cast Animist's Awakening
+num 2
+settle
+untapped Island
+untapped Swamp
+=== Void Winnower 1: what a spell costs does not change its mana value
+players 2
+bf 0 Void Winnower; Sphere of Resistance
+bf 1 Forest*6
+hand 1 Llanowar Elves; Grizzly Bears
+do
+until 2.Main1
+refuse cast Grizzly Bears
+cast Llanowar Elves
+=== Thousand-Faced Shadow 4: the copy of a creature with X has X zero
+players 2
+bf 0 Thousand-Faced Shadow; Memnite; Hangarback Walker !p2; Island*4
+hand 0 Thousand-Faced Shadow
+do
+until Att
+attack Memnite>1; Hangarback Walker>1
+until Blk
+act Thousand-Faced Shadow
+cards Memnite
+resolve
+target Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+count 0 Thopter 0
+=== Seal from Existence 3: the Aura goes to the graveyard, the Equipment stays, the counters are gone
+players 2
+bf 0 Plains*3
+bf 1 Memnite !p2; Holy Strength !a1.0; Short Sword !a1.0
+hand 0 Seal from Existence
+do
+cast Seal from Existence
+resolve
+target Memnite
+settle
+zone gy 1 Holy Strength
+count 1 Short Sword 1
+zone exile Memnite
+=== Urza's Ruinous Blast 1: the legendary creature may go once it is cast
+players 2
+bf 0 Plains*5; Isamaru, Hound of Konda; Goblin Bombardment
+bf 1 Hill Giant
+hand 0 Urza's Ruinous Blast
+do
+cast Urza's Ruinous Blast
+act Goblin Bombardment
+target p1
+settle
+count 1 Hill Giant 0
+=== Urza's Ruinous Blast 1: without one it cannot be cast
+players 2
+bf 0 Plains*5
+bf 1 Hill Giant; Isamaru, Hound of Konda
+hand 0 Urza's Ruinous Blast
+do
+refuse cast Urza's Ruinous Blast
+=== The Gitrog, Ravenous Ride 1, 2, 3, 7: the power of the saddler gives the cards, and lands come beside the one played
+players 2
+bf 0 The Gitrog, Ravenous Ride; Hill Giant; Memnite; Swamp
+hand 0 Forest; Island
+lib 0 Swamp*4; Forest*3
+do
+land Forest
+act The Gitrog, Ravenous Ride
+cards Memnite
+settle
+act The Gitrog, Ravenous Ride
+settle
+until Att
+attack The Gitrog, Ravenous Ride>1
+until Dmg
+settle
+y
+cards Hill Giant
+settle
+cards Island
+settle
+size hand 0 3
+count 0 Island 1
+count 0 Forest 1
+=== The Gitrog, Ravenous Ride 5: unsaddled it attacks all the same and nothing is asked
+players 2
+bf 0 The Gitrog, Ravenous Ride; Hill Giant
+do
+until Att
+attack The Gitrog, Ravenous Ride>1
+until Dmg
+settle
+n
+until Main2
+life 1 14
+size hand 0 0
+=== Blisterspit Gremlin 2: untapped it is used again before the spell resolves
+players 2
+bf 0 Blisterspit Gremlin; Mountain*3
+hand 0 Shock
+do
+act Blisterspit Gremlin
+settle
+life 1 19
+cast Shock > p1
+stack 2
+resolve
+stack 1
+act Blisterspit Gremlin
+resolve
+life 1 18
+stack 1
+=== Kaito, Bane of Nightmares 10: two stun counters go one by one
+players 2
+bf 0 Kaito, Bane of Nightmares !l4
+bf 1 Hill Giant
+do
+act Kaito, Bane of Nightmares#4 > Hill Giant
+settle
+on Hill Giant stun 2
+until 2.Main1
+on Hill Giant stun 1
+tapped Hill Giant
+until 4.Main1
+on Hill Giant stun 0
+tapped Hill Giant
+until 6.Main1
+untapped Hill Giant
+=== Rikku, Resourceful Guardian 1: blocked it stays blocked
+players 2
+bf 0 Rikku, Resourceful Guardian; Hill Giant; Forest
+bf 1 Wall of Blossoms
+hand 0 Battlegrowth
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Wall of Blossoms>Hill Giant
+cast Battlegrowth > Hill Giant
+settle
+until Main2
+life 1 20
+=== Clarion Spirit 1, 2: a spell cast before it came counts, and the third does nothing
+players 2
+bf 0 Plains*2
+hand 0 Ornithopter*2; Clarion Spirit; Memnite
+do
+cast Clarion Spirit
+settle
+cast Ornithopter
+stack 2
+resolve
+count 0 Spirit 1
+settle
+cast Memnite
+stack 1
+=== Clarion Spirit 2: itself the second spell it sees nothing
+players 2
+bf 0 Plains*2
+hand 0 Ornithopter; Clarion Spirit; Memnite
+do
+cast Ornithopter
+settle
+cast Clarion Spirit
+settle
+cast Memnite
+stack 1
+=== Conduit of Ruin 7: dash is cheaper too
+players 2
+bf 0 Conduit of Ruin; Mountain*2
+hand 0 Alesha's Vanguard; Goblin Heelcutter
+do
+cast Goblin Heelcutter
+opt 1
+settle
+is Goblin Heelcutter Haste
+taps 0 1
+=== Prossh, Skyraider of Kher 2: no more mana than it costs
+players 2
+bf 0 Mountain*3; Swamp*3; Forest*3
+hand 0 Prossh, Skyraider of Kher
+do
+cast Prossh, Skyraider of Kher
+settle
+count 0 Kobolds of Kher Keep 6
+=== Frilled Deathspitter 2: two blockers at once, one trigger
+players 2
+bf 0 Frilled Deathspitter
+bf 1 Memnite*2
+do
+until Att
+attack Frilled Deathspitter>1
+until Blk
+block Memnite>Frilled Deathspitter; Memnite>Frilled Deathspitter
+until Dmg
+damage Memnite=3
+target p1
+settle
+until Main2
+life 1 18
+=== Stromkirk Bloodthief 1: life lost counts though more was gained
+players 2
+bf 0 Stromkirk Bloodthief; Mountain
+bf 1 Plains
+hand 0 Shock
+hand 1 Healing Salve
+do
+cast Shock > p1
+settle
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 21
+until End
+target Stromkirk Bloodthief
+until 2.Main1
+on Stromkirk Bloodthief +1/+1 1
+=== Nissa's Triumph 2: two Nissas give three cards too
+players 2
+bf 0 Forest*2; Nissa, Voice of Zendikar; Nissa, Worldwaker
+lib 0 Island; Swamp; Forest; Mountain; Plains
+hand 0 Nissa's Triumph
+do
+cast Nissa's Triumph
+settle
+cards Island; Swamp; Mountain
+settle
+zone hand 0 Island; Swamp; Mountain
+=== Sephiroth's Intervention 1: its target gone no life is gained
+players 2
+bf 0 Swamp*4; Memnite; Goblin Bombardment
+hand 0 Sephiroth's Intervention
+do
+cast Sephiroth's Intervention > Memnite
+act Goblin Bombardment
+target p1
+settle
+life 0 20
+=== Cargo Ship 1: its mana activates an artifact card in the graveyard
+players 2
+bf 0 Cargo Ship; Forest
+hand 0 Memnite; Mind Stone; Shock
+do
+cast Mind Stone
+settle
+count 0 Mind Stone 1
+=== Seachrome Coast 1: two other lands leave it untapped, three do not
+players 2
+bf 0 Forest*2
+hand 0 Seachrome Coast
+do
+land Seachrome Coast
+untapped Seachrome Coast
+=== Seachrome Coast 1: with three others it comes tapped
+players 2
+bf 0 Forest*3
+hand 0 Seachrome Coast
+do
+land Seachrome Coast
+tapped Seachrome Coast
+=== Excalibur II 3: the counter of the life gained comes too late to save the bearer
+players 2
+bf 0 Vampire Nighthawk; Excalibur II !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Vampire Nighthawk>1
+until Main2
+on Excalibur II charge 1
+life 0 22
+=== Ancestral Anger 1: it does not count itself
+players 2
+bf 0 Mountain*2; Memnite
+hand 0 Ancestral Anger*2
+do
+cast Ancestral Anger > Memnite
+settle
+pt Memnite 2/1
+cast Ancestral Anger > Memnite
+settle
+pt Memnite 4/1
+=== Midnight Reaper 1: its own death sets it off
+players 2
+bf 0 Midnight Reaper; Goblin Bombardment
+do
+act Goblin Bombardment
+target p1
+settle
+life 0 19
+size hand 0 1

@@ -69,7 +69,7 @@ pub(crate) fn endable(
             continue;
         };
         if can_afford(
-            cost,
+            &crate::rules::ep24_life_for_mana(state, player, cost.clone()),
             pool,
             &for_card(state, sources, object),
             life,

@@ -1,0 +1,198 @@
+=== the monarch's draw waits on the stack and is countered (CR 725.2)
+players 4
+bf 0 Plains*4
+bf 1 Island*3
+hand 0 Court of Grace
+hand 1 Disallow
+do
+cast Court of Grace
+settle
+size hand 0 0
+until End
+stack 1
+size hand 0 0
+pass
+cast Disallow > stack:ability of The Monarch
+settle
+size hand 0 0
+=== the draw is one trigger, given as it resolves
+players 2
+bf 0 Plains*4
+hand 0 Court of Grace
+do
+cast Court of Grace
+settle
+until End
+stack 1
+settle
+size hand 0 1
+until 2.End
+stack 0
+=== the title that combat damage passes on is countered
+players 4
+bf 0 Plains*4; Island*3
+bf 1 Grizzly Bears
+hand 0 Court of Grace; Disallow
+do
+cast Court of Grace
+settle
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+stack 1
+pass
+pass
+pass
+cast Disallow > stack:ability of The Monarch
+settle
+size hand 0 1
+until 2.End
+stack 0
+until 5.End
+stack 1
+=== each creature that hits the monarch triggers for itself: one countered leaves the other
+players 2
+bf 0 Plains*4; Island*3
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 Court of Grace; Disallow
+do
+cast Court of Grace
+settle
+until 2.Att
+attack Grizzly Bears>0; Runeclaw Bear>0
+until Dmg
+stack 2
+pass
+cast Disallow > stack:ability of The Monarch
+settle
+until 2.End
+stack 1
+settle
+size hand 1 2
+=== a stolen creature makes the player who controls it the monarch
+players 2
+bf 0 Plains*4; Grizzly Bears
+bf 1 Mountain*3
+hand 0 Court of Grace
+hand 1 Act of Treason
+do
+cast Court of Grace
+settle
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+settle
+until 2.End
+stack 1
+=== the monarch is killed by the damage: the active player has the title, no trigger is left
+players 3
+life 0 2
+bf 0 Plains*4
+bf 1 Grizzly Bears
+hand 0 Court of Grace
+do
+cast Court of Grace
+settle
+until 2.Att
+attack Grizzly Bears>0
+until 2.EndC
+left 0
+stack 0
+until 2.End
+stack 1
+settle
+size hand 1 2
+=== the rise of the speed waits on the stack, is countered and does not trigger again that turn (CR 702.179d)
+players 2
+bf 0 Hazoret, Godseeker; Mountain*4
+bf 1 Island*3
+hand 0 Shock; Shock
+hand 1 Disallow
+do
+speed 0 1
+cast Shock > p1
+resolve
+stack 1
+speed 0 1
+pass
+cast Disallow > stack:ability of Speed
+settle
+speed 0 1
+cast Shock > p1
+settle
+speed 0 1
+=== opponents who lose life together raise it once
+players 4
+bf 0 Hazoret, Godseeker; Mountain; Island; Swamp
+hand 0 Maestros Charm
+do
+speed 0 1
+cast Maestros Charm
+mode 1
+resolve
+stack 1
+settle
+speed 0 2
+=== two players with speed: each rises in the own turn alone
+players 2
+bf 0 Hazoret, Godseeker; Mountain
+bf 1 Hazoret, Godseeker; Mountain
+hand 0 Shock
+hand 1 Shock
+do
+speed 0 1
+speed 1 1
+cast Shock > p1
+settle
+speed 0 2
+speed 1 1
+until 2.Main1
+cast Shock > p0
+settle
+speed 0 2
+speed 1 2
+=== the initiative that combat damage takes is countered (CR 726.2)
+players 2
+bf 0 Plains*3; Island*3
+bf 1 Serra Angel
+lib 0 Forest; Plains; Island; Swamp
+hand 0 White Plume Adventurer; Disallow
+do
+cast White Plume Adventurer
+settle
+cards Forest
+settle
+until 2.Att
+attack Serra Angel>0
+until Dmg
+stack 1
+pass
+cast Disallow > stack:ability of The Initiative
+settle
+until 3.Upkeep
+stack 1
+=== a title that passes in response: the player who was the monarch draws, the new one at their own end step
+players 4
+bf 0 Plains*4
+bf 2 Plains*4; Leyline of Anticipation
+hand 0 Court of Grace
+hand 2 Palace Jailer
+do
+cast Court of Grace
+settle
+until End
+stack 1
+pass
+pass
+cast Palace Jailer
+settle
+size hand 0 1
+size hand 2 0
+until 2.Upkeep
+size hand 2 0
+until 4.Upkeep
+size hand 0 1
+size hand 2 2

@@ -24,7 +24,7 @@ pub(crate) fn r6500_keep_devoured(state: &mut GameState, object: ObjectId, devou
                 .iter()
                 .rev()
                 .find(|(kind, _, shot)| *kind == TallyEvent::Sacrificed && shot.id == *id)
-                .map(|(_, _, shot)| shot.clone())
+                .map(|(_, _, shot)| crate::snapshot::Snapshot::clone(shot))
         })
         .collect();
     state

@@ -77,22 +77,24 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
-- [ ] (pf4k) The effects of the corpus name what they read (`layers/still.rs`: of the modifications, conditions and amounts that read everything the most played first), so a dealt game keeps its layers over an event as the measured boards do (whole passes are 42% of a thought)
-- [ ] (pf4l) Who controls the creatures in combat is asked only when a permanent in play, or one that just left, can set a controller, given and copied abilities included, not when a card of some library can (19% of a bot game, 3% of a thought; `combat::w7d_leave_on_control_change`)
+- [ ] (pf4k) The last 315 of 3,155 static abilities of the corpus name what they read (`layers/still.rs`: the tallies of the turn first, then abilities taken from other objects), so a dealt game keeps its layers over an event as the measured boards do
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (`docs/engine.md`, Continuous effects; at most 12% of a playout, `docs/performance.md`, Playouts)
 - [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
 - [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
 - [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
 - [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
-- [ ] (pf4h) The loop watch counts what an event changes instead of the whole board at every priority (3% to 10% of a playout; `loops/shape.rs`)
-- [ ] (pf4i) The forecast of blocks plays a combat without triggers or replacement effects out by its sums alone (34% of a playout on a board of tokens; `forecast.rs`)
+- [ ] (pf4i) The forecast of blocks plays a combat without triggers or replacement effects out by its sums alone (57% of a playout of a raid of tokens, 34% on a board of them; `forecast.rs`)
 - [ ] (pf4j) The ways a card in hand can be cast are kept while no permission, turn or step changes them (5% of a playout; `ways.rs`)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf6a) Tokens created together enter as one batch for the layers: a hundred of them cost one pass, not a hundred (Redoubled Stormsinger, Rionya); Scute Swarm with Ashaya doubles from 256 to 1,536 landfall triggers in one turn, about five minutes of engine work (deal 1820467 of `bot_tournament normal*1 normal*1 2 precon`, for bots without `Rule::Truce`)
+- [ ] (pf6b) The tokens one effect creates are one patch of the layers, not one each: the fold of a token waits with its reading until the last of them is in (12% of a playout with 375 Goblins; `tokens::fold`, `still::patched`)
+- [ ] (pf6c) The mana options of sources alike are worked out once for the group (17% of a playout with 40 Treasures a seat; `rule_mana`)
+- [ ] (pf6d) What a permanent was as it left is noted once for creatures alike that die together (14% of a playout of a raid; `last_seen::before`)
+- [ ] (pf6e) The views of a move that makes hundreds of tokens send what they share once, measured by the example `board_views`, and `mtg-testkit`'s `cost` family bounds the boards of many permanents alike; the instructions of a dealt bot game (`docs/performance.md`, Profile, row 2) are counted again
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
+- [ ] (pf5b) The page of a game asks for 535 kB again (550 now): the prompts that rarely come and the dialogs of the log load behind the table, ready before they are asked for (`bundleBudget.test.ts`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
@@ -116,10 +118,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us41) The number of a seat's mana counts sources whose mana ability is announced (Vexing Puzzlebox, `ManaShape` announced) where their least is known (`mana_tally.rs`)
-- [ ] (us42) Costs that cannot be paid together say so while an X is open and among more than four extra costs too (`CostsOptions.totals`)
-- [ ] (us43) The own low pod of a crowded boss table keeps the number of its mana in view while mana floats (`SeatPanel`, `fitRow`)
-- [ ] (us52) Tokens alike that enter attacking are asked about together, how many attack whom, instead of one question each (260 for one trigger of Redoubled Stormsinger)
-- [ ] (us53) The log names a permanent that has left ("Bo activates a card", "Tangleweave Armor is attached to a card") and tells the rules to apply by hand of a spell once, not at its cast and again as it resolves (`eventText.ts`, `logFold.ts`)
+- [ ] (us54) A question names the card and the number it is about ("Put God-Eternal Bontu third from the top"), never "that card" or "that much damage"
+- [ ] (us55) On a phone the clause a question quotes stands whole: a second line in the dock instead of a cut
+- [ ] (us56) Marks fresh readers cannot name get a word or go: the hourglass with a number, the pins under the step bar, the count on "Stops", the double arrow beside a stack item, the eraser at the attack
+- [ ] (us57) A choice of any number says on its button what no pick means ("Sacrifice none") instead of "Confirm"
+- [ ] (us58) The number of a seat's mana is a press area of 44 px under a finger, 20 px now (`SeatMana.tsx`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

@@ -180,20 +180,17 @@ pub fn leaves_itself(pattern: &TriggerPattern) -> bool {
 }
 
 /// The steps a trigger names and the words for each.
-const STEPS: [(Step, &str); 5] = [
+const STEPS: [(Step, &str); 6] = [
     (Step::Upkeep, "upkeep"),
     (Step::Draw, "draw step"),
     (Step::End, "end step"),
     (Step::Main1, "precombat main phase"),
     (Step::Main2, "postcombat main phase"),
+    (Step::SecondMain, "second main phase"),
 ];
 
-/// The newer wordings of the main phases: the card text says "first" and "second" where the rules
-/// said "precombat" and "postcombat". Both are read; the older is written.
-const NEWER_STEPS: [(Step, &str); 2] = [
-    (Step::Main1, "first main phase"),
-    (Step::Main2, "second main phase"),
-];
+/// The newer wording of the first main phase, the same phase as the precombat one. Both are read; the older is written.
+const NEWER_STEPS: [(Step, &str); 1] = [(Step::Main1, "first main phase")];
 
 /// The event of a trigger, from its first word: "When ~ enters", "Whenever you cast a spell",
 /// "At the beginning of your upkeep", and two events of one ability: "When ~ enters and whenever one or more creature

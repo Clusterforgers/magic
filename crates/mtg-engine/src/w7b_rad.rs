@@ -23,11 +23,14 @@ pub(crate) fn w7b_rad() -> CounterKind {
     CounterKind::Other("rad".to_owned())
 }
 
-/// The events of the rad rule for the active player as their precombat main phase begins: none without rad counters.
+/// The events of the rad rule for each player whose precombat main phase begins, a team that shares its turn one after the
+/// other (CR 805.4): none without rad counters.
 pub(crate) fn w7b_precombat_rad(state: &GameState) -> Vec<Event> {
     state
-        .active_player()
-        .map_or_else(Vec::new, |active| w7b_rad_events(state, active))
+        .active_players()
+        .into_iter()
+        .flat_map(|active| w7b_rad_events(state, active))
+        .collect()
 }
 
 /// `player` mills a card per rad counter, then loses 1 life and removes a rad counter for each nonland card milled.
