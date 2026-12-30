@@ -1,0 +1,463 @@
+=== Change of Plans: its controller says which creature connives first
+players 2
+bf 0 Grizzly Bears; Hill Giant; Island*4
+hand 0 Change of Plans; Shock
+lib 0 Forest; Mountain; Shock*5
+do
+cast Change of Plans
+num 2
+target Grizzly Bears; Hill Giant
+pass
+pass
+ask choose-cards 0
+cards Hill Giant
+cards Shock
+cards Forest
+cards -
+settle
+on Hill Giant +1/+1 1
+on Grizzly Bears +1/+1 0
+=== Hakbal of the Surging Soul: its controller says which Merfolk explores first, and each exploration is seen before the next is chosen
+players 2
+bf 0 Hakbal of the Surging Soul; Merfolk Branchwalker; Grizzly Bears
+lib 0 Forest; Shock*5
+do
+until Begin
+settle
+cards Merfolk Branchwalker
+cards -
+settle
+on Hakbal of the Surging Soul +1/+1 1
+on Merfolk Branchwalker +1/+1 0
+size hand 0 1
+=== Carpet of Flowers: an offer of no mana leaves it for the second main phase
+players 3
+bf 0 Carpet of Flowers
+bf 2 Island*3
+at 1 0 Draw
+do
+until 1.Main1
+target p1
+settle
+y
+opt Blue
+settle
+until 1.Main2
+target p2
+settle
+y
+opt Blue
+pool 0 UUU
+=== Moxite Refinery: X counters of the kinds chosen leave one permanent, and one with fewer is not offered
+players 2
+bf 0 Moxite Refinery; Grizzly Bears !p2 !kshield=1; Hill Giant !p1; Ornithopter !p3; Mountain*2
+do
+act Moxite Refinery
+mode 1
+num 3
+ask choose-cards 0
+refuse cards Hill Giant
+cards Grizzly Bears
+opt shield counter
+target Hill Giant
+settle
+on Grizzly Bears +1/+1 0
+on Hill Giant +1/+1 4
+on Ornithopter +1/+1 3
+=== Case of the Trampled Garden: its last ability waits until the Case is solved
+players 2
+bf 0 Case of the Trampled Garden; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+until 1.Main2
+on Grizzly Bears +1/+1 0
+life 1 18
+=== Tidus, Yuna's Guardian: the second target is another creature
+players 2
+bf 0 Tidus, Yuna's Guardian; Grizzly Bears !p1; Hill Giant
+do
+until Begin
+target Grizzly Bears
+refuse target Grizzly Bears
+target Hill Giant
+settle
+y
+settle
+on Grizzly Bears +1/+1 0
+on Hill Giant +1/+1 1
+=== Norn's Inquisitor: the counter goes on the permanent that transforms, not on its controller
+players 2
+bf 0 Plains*4
+hand 0 Norn's Inquisitor
+do
+cast Norn's Inquisitor
+settle
+act Incubator
+settle
+on Phyrexian Token +1/+1 3
+=== The Second Doctor: all players choose before any draws
+players 3
+bf 0 The Second Doctor
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until End
+settle
+y
+size hand 0 0
+ask yes-no 1
+y
+ask yes-no 2
+n
+size hand 0 1
+size hand 1 1
+size hand 2 0
+=== Ivy, Gleeful Spellthief: whether she may be the target is judged for her controller, who controls the copy
+players 2
+bf 0 Ivy, Gleeful Spellthief
+bf 1 Grizzly Bears; Forest*2
+hand 1 Ranger's Guile
+at 2 1 Main1
+do
+cast Ranger's Guile > Grizzly Bears
+settle
+y
+settle
+pt Ivy, Gleeful Spellthief 3/2
+pt Grizzly Bears 3/3
+=== Ivy, Gleeful Spellthief: no copy of a spell for a permanent of an opponent
+players 2
+bf 0 Ivy, Gleeful Spellthief; Grizzly Bears
+bf 1 Mountain*2
+hand 1 Wild Magic Surge
+lib 0 Hill Giant
+at 2 1 Main1
+do
+cast Wild Magic Surge > Grizzly Bears
+settle
+y
+stack 1
+settle
+on Ivy, Gleeful Spellthief +1/+1 0
+=== Ivy, Gleeful Spellthief: the copy of an Aura spell becomes a token on her
+players 2
+bf 0 Ivy, Gleeful Spellthief; Grizzly Bears; Plains
+hand 0 Holy Strength
+do
+cast Holy Strength > Grizzly Bears
+settle
+y
+settle
+pt Ivy, Gleeful Spellthief 3/3
+pt Grizzly Bears 3/4
+=== Spreading Plague: the creature that entered stays, the others of its color go
+players 2
+bf 0 Spreading Plague; Grizzly Bears; Hill Giant; Forest
+hand 0 Llanowar Elves
+do
+cast Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+count 0 Grizzly Bears 0
+count 0 Hill Giant 1
+=== Incremental Blight: three different creatures
+players 2
+bf 0 Swamp*5
+bf 1 Grizzly Bears; Hill Giant; Craw Wurm
+hand 0 Incremental Blight
+do
+cast Incremental Blight
+target Grizzly Bears
+refuse target Grizzly Bears
+target Hill Giant
+refuse target Hill Giant
+target Craw Wurm
+settle
+on Grizzly Bears -1/-1 1
+on Hill Giant -1/-1 2
+on Craw Wurm -1/-1 3
+=== In Oketra's Name: a Zombie gets the first bonus alone
+players 2
+bf 0 Walking Corpse; Grizzly Bears; Plains*2
+hand 0 In Oketra's Name
+do
+cast In Oketra's Name
+settle
+pt Walking Corpse 4/3
+pt Grizzly Bears 3/3
+=== Hit // Run: an attacker does not count itself
+players 2
+bf 0 Grizzly Bears; Hill Giant; Mountain*3; Forest*2
+hand 0 Hit // Run
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+cast Hit // Run
+settle
+pt Grizzly Bears 3/2
+pt Hill Giant 4/3
+=== The Duke, Rebel Sentry: a counter of any kind pays, and the lone kind is taken unasked
+players 2
+bf 0 The Duke, Rebel Sentry !k+1/+1=1; Grizzly Bears
+do
+act The Duke, Rebel Sentry
+target Grizzly Bears
+settle
+on The Duke, Rebel Sentry +1/+1 0
+on Grizzly Bears +1/+1 1
+=== The Duke, Rebel Sentry: without a counter nothing pays
+players 2
+bf 0 The Duke, Rebel Sentry; Grizzly Bears
+do
+refuse act The Duke, Rebel Sentry
+=== Loch Mare 2: two counters of two kinds are chosen one after the other
+players 2
+bf 0 Loch Mare !k-1/-1=1 !kcharge=1; Island*3
+bf 1 Hill Giant
+do
+act Loch Mare#2
+opt 0
+target Hill Giant
+settle
+on Loch Mare -1/-1 0
+on Loch Mare charge 0
+on Hill Giant stun 1
+=== Blade of the Oni: attached it moves to another creature by the same ability
+players 2
+bf 0 Blade of the Oni; Grizzly Bears; Hill Giant; Swamp*8
+do
+act Blade of the Oni
+target Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+act Blade of the Oni
+target Hill Giant
+settle
+pt Grizzly Bears 2/2
+pt Hill Giant 5/5
+=== Marooned: phased in with the creature it holds it down in that untap step
+players 2
+bf 0 Grizzly Bears !t; Marooned !a0.0; Hill Giant !t; Forest
+bf 1 Island*2
+hand 1 Reality Ripple
+lib 0 Forest*5
+lib 1 Forest*5
+at 1 0 Main1
+do
+until 2.Main1
+cast Reality Ripple > Grizzly Bears
+settle
+until 3.Main1
+tapped Grizzly Bears
+untapped Hill Giant
+=== Mogg Fanatic sacrificed: with its ability on the stack it is the source to choose, the ability is not
+players 2
+bf 0 Mogg Fanatic
+bf 1 Circle of Protection: Red; Plains
+do
+act Mogg Fanatic > p1
+pass
+act Circle of Protection: Red
+settle
+life 1 20
+=== Dream Devourer: a half of a split card is cast for its own mana cost less two
+players 2
+bf 0 Dream Devourer; Mountain*4
+hand 0 Charred Foyer // Warped Space
+lib 0 Forest*9
+lib 1 Forest*9
+do
+foretell Charred Foyer // Warped Space
+until 3.Main1
+cast Charred Foyer // Warped Space
+opt 0
+settle
+taps 0 2
+=== Psychotic Episode: the top card of the library is among the cards to choose from, and one must be chosen
+players 2
+bf 0 Swamp*3
+hand 0 Psychotic Episode
+hand 1 Grizzly Bears; Forest
+lib 1 Hill Giant; Shock; Mountain
+do
+cast Psychotic Episode > p1
+settle
+ask choose-cards 0
+cards lib:Hill Giant
+settle
+size hand 1 2
+=== Last Voyage of the _____: who plays without sticker sheets is not asked for one
+players 2
+bf 0 Swamp*4
+hand 0 Last Voyage of the _____
+gy 0 Grizzly Bears
+do
+cast Last Voyage of the _____
+settle
+pt Grizzly Bears 2/2
+attached Last Voyage of the _____ to Grizzly Bears
+=== Lightmine Field: with every attacker dead the blockers and the damage steps still come
+players 2
+bf 0 Memnite
+bf 1 Lightmine Field
+do
+until 1.Att
+attack Memnite>1
+settle
+count 0 Memnite 0
+until 1.Blk
+until 1.Dmg
+until 1.EndC
+turn 1 0
+=== Diaochan, Artful Beauty: her controller says which opponent chooses the second target
+players 3
+bf 0 Diaochan, Artful Beauty; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Craw Wurm
+do
+act Diaochan, Artful Beauty
+target Hill Giant
+ask choose-option 0
+opt 1
+ask choose-targets 2
+target Grizzly Bears
+settle
+count 1 Hill Giant 0
+count 0 Grizzly Bears 0
+count 2 Craw Wurm 1
+=== Verdant Crescendo: the library and the graveyard are both searched, unasked
+players 2
+bf 0 Forest*4
+hand 0 Verdant Crescendo
+lib 0 Forest; Island
+gy 0 Nissa, Nature's Artisan
+do
+cast Verdant Crescendo
+settle
+cards Forest
+ask choose-cards 0
+cards Nissa, Nature's Artisan
+settle
+zone hand 0 Nissa, Nature's Artisan
+=== Giant Oyster: a counter comes at its controller's draw step while it stays tapped
+players 2
+at 3 0 Upkeep
+bf 0 Giant Oyster
+bf 1 Craw Wurm !t
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Giant Oyster > Craw Wurm
+settle
+until 3.Main1
+on Craw Wurm -1/-1 1
+=== a permanent that leaves the game with its owner leaves the battlefield: Extractor Demon
+players 3
+bf 0 Grizzly Bears
+bf 1 Extractor Demon
+bf 2 Hill Giant
+lib 0 Forest*5
+do
+concede 2
+target p0
+settle
+y
+settle
+size lib 0 3
+=== Waylay: its tokens are exiled in a cleanup step that has dealt with the hand first
+players 2
+at 1 0 End
+bf 0 Plains*3
+hand 0 Waylay; Forest*8
+do
+cast Waylay
+until 1.Clean
+ask discard 0
+count 0 Knight 3
+=== Sonic Seizure: the card discarded at random is another card
+players 2
+bf 0 Mountain
+hand 0 Sonic Seizure; Forest
+do
+cast Sonic Seizure > p1
+settle
+life 1 17
+size hand 0 0
+size gy 0 2
+=== Sonic Seizure alone in the hand can't be cast
+players 2
+bf 0 Mountain
+hand 0 Sonic Seizure
+do
+refuse cast Sonic Seizure > p1
+=== Redeem the Lost in a turn of an opponent: the active player decides first where the card of the clash goes
+players 2
+at 2 1 Main1
+bf 0 Mountain*3; Plains*3; Grizzly Bears
+hand 0 Redeem the Lost
+lib 0 Hill Giant
+lib 1 Forest
+do
+pass
+cast Redeem the Lost > Grizzly Bears
+settle
+opt 0
+ask yes-no 1
+=== Keeper of Tresserhorn: every defending player declares blockers before its ability goes on the stack
+players 3
+bf 0 Keeper of Tresserhorn; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+do
+until 1.Att
+attack Keeper of Tresserhorn>1; Memnite>2
+until 1.Blk
+block -
+stack 0
+ask declare-blockers 2
+=== Elvish Piper: who has no creature card in hand is asked and can only say no
+players 2
+bf 0 Elvish Piper; Forest
+hand 0 Forest
+do
+act Elvish Piper
+settle
+refuse y
+n
+size hand 0 1
+=== Hydra Trainer: the declaration may exert it
+players 2
+bf 0 Hydra Trainer !p1; Memnite
+do
+until 1.Att
+attack Hydra Trainer>1 exert Hydra Trainer
+target Memnite
+settle
+pt Memnite 2/2
+=== Mogg Fanatic and Auriok Replica: the source of an ability is among the sources to choose, not the ability
+players 2
+bf 0 Mogg Fanatic; Hill Giant
+bf 1 Auriok Replica; Plains
+do
+act Mogg Fanatic > p1
+pass
+act Auriok Replica
+pass
+pass
+cards Mogg Fanatic
+settle
+life 1 20
+
+=== Ginger, Queen of Sweets: a token of a card named Gingerbrute has the mana value of its cost
+players 2
+bf 0 Forest*6
+hand 0 Ginger, Queen of Sweets
+do
+cast Ginger, Queen of Sweets
+settle
+until 2.Upkeep
+settle
+count 0 Gingerbrute 1
+mv Gingerbrute 1

@@ -903,6 +903,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         } => {
             let from = source.map(|id| crate::spend::source_kind(state, id));
             pool_mut(state, *player)?.add_from(*mana, only.clone(), *lasts, from);
+            resolution::spend_on_mana(state);
             reset_passes(state);
         }
         Event::ManaSpent {

@@ -10,8 +10,9 @@ use crate::choose::Target;
 use crate::counters::CountersChanged;
 use crate::events::{DeathCause, Event, StateRule, ZoneCause};
 use crate::keywords;
+use crate::library::Revealed;
 use crate::mulligan::shuffled;
-use crate::object::{GameObject, PermanentState};
+use crate::object::{FaceDown, GameObject, PermanentState};
 use crate::player::{LossReason, Player};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -331,15 +332,27 @@ pub(crate) fn death_cause_at(
     })
 }
 
-/// The objects of players who left the game leave with them (CR 800.4a).
+/// The objects of players who left the game leave with them (CR 800.4a), and what of them lies face down on the
+/// battlefield or the stack or is foretold is shown first (CR 702.143e, 708.9).
 fn departures(state: &GameState) -> Vec<Event> {
     let mut left: Vec<Event> = if everyone_in(state) {
         Vec::new()
     } else {
-        state
-            .objects()
-            .filter(|o| !state.is_alive(o.owner()))
-            .map(|o| Event::ObjectLeftGame { object: o.id() })
+        let gone = || state.objects().filter(|o| !state.is_alive(o.owner()));
+        let shown = |object: &&GameObject| {
+            matches!(object.face_down(), Some(FaceDown::Foretold { .. }))
+                || object.face_down().is_some()
+                    && (object.zone().is_permanent_zone() || object.zone() == Zone::Stack)
+        };
+        gone()
+            .filter(shown)
+            .map(|object| {
+                Event::Revealed(Revealed {
+                    player: object.owner(),
+                    cards: vec![object.id()],
+                })
+            })
+            .chain(gone().map(|o| Event::ObjectLeftGame { object: o.id() }))
             .collect()
     };
     left.extend(crate::spirits::fading(state));
@@ -714,6 +727,39 @@ mod tests {
                 reason: LossReason::ZeroLife
             }]
         );
+    }
+
+    #[rstest]
+    #[case::a_morph(Some(FaceDown::Morph), true)]
+    #[case::a_foretold_card(Some(FaceDown::Foretold { turn: 1 }), true)]
+    #[case::face_up(None, false)]
+    fn what_a_leaving_player_has_face_down_is_shown_as_it_goes(
+        #[case] face_down: Option<FaceDown>,
+        #[case] shown: bool,
+    ) {
+        use crate::fold::apply_event;
+
+        let mut game = GameState::from_setup(&setup(
+            vec![vec![]; 3],
+            vec![vec![], vec![], vec![creature("Hidden", 2, 2)]],
+        ))
+        .unwrap();
+        let hidden = game.objects().find(|o| o.card().name == "Hidden").unwrap();
+        let hidden = hidden.id();
+        game.objects.get_mut(&hidden).unwrap().face_down = face_down;
+        let lost = Event::PlayerLost {
+            player: PlayerId(2),
+            reason: LossReason::Conceded,
+        };
+        apply_event(&mut game, &lost).unwrap();
+        let left = departures_first(&game);
+        let at = |wanted: &Event| left.iter().position(|event| event == wanted);
+        let shows = at(&Event::Revealed(Revealed {
+            player: PlayerId(2),
+            cards: vec![hidden],
+        }));
+        let goes = at(&Event::ObjectLeftGame { object: hidden }).unwrap();
+        assert_eq!(shows.map(|shows| shows < goes), shown.then_some(true));
     }
 
     #[rstest]

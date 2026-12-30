@@ -41,6 +41,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .collect();
     let (mut candidates, mut own) = candidates_of(cx, from, &choosers)?;
     super::ce7_hosts::keep(cx, bind, &mut candidates, &mut own);
+    super::clj2_sources::keep(cx, from, &mut candidates, &mut own)?;
     let total = candidates.len();
     let min = at_most(cx, &count.min, total)?;
     let most = match &count.max {

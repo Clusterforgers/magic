@@ -110,7 +110,7 @@ pub(super) fn move_object(
     }
     object.r6008_listed = None;
     (object.adventure, object.plotted) = (None, None);
-    object.r110_foretell_cost = None;
+    object.r110_foretell_cost.clear();
     object.exiled_until = None;
     object.exiled_from_hand = None;
     object.exiled_by = None;

@@ -61,8 +61,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             let choices = super::copy_spell::each_target_choices(
                 cx,
                 (cx.controller(), false),
-                object,
-                ability.rules(),
+                crate::r114_sole_target::SpellSeen {
+                    origin: object.reference(),
+                    ability: ability.rules(),
+                    choices: object.choices(),
+                    judge: crate::characteristics::controller_of(cx.state(), object.id())
+                        .unwrap_or_else(|| cx.controller()),
+                },
                 selector,
             )?;
             planned.extend(choices.into_iter().map(|choices| (*object, choices, false)));

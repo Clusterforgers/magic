@@ -12,10 +12,9 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "effects": [
-              { "May": { "effects": [{ "Draw": {} }] } },
               {
                 "RepeatEach": {
-                  "over": "Opponents",
+                  "over": "EachPlayer",
                   "as": "player",
                   "effects": [
                     {

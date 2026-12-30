@@ -1,7 +1,7 @@
 //! Goal: the game a walk plays a card in (this is not a test module itself): the card is cast or in play, a busy turn and
 //! the next ones go by, and what waits on the stack is handed to the check each time.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -58,7 +58,25 @@ struct Walk<'a> {
     check: Check,
     found: BTreeMap<String, String>,
     seen: BTreeMap<String, u32>,
+    least: BTreeMap<Step, BTreeSet<String>>,
     left: usize,
+}
+
+/// The step `engine` is in when it asks something no player's priority came before: a question of the step's own.
+fn own_question(engine: &Engine) -> Option<Step> {
+    let acted = |event: &&Event| {
+        matches!(
+            event,
+            Event::StepBegan { .. }
+                | Event::PriorityPassed { .. }
+                | Event::ManualAction { .. }
+                | Event::ResolutionBegan { .. }
+        )
+    };
+    match engine.events().iter().rev().find(acted)? {
+        Event::StepBegan { step, .. } => Some(*step),
+        _ => None,
+    }
 }
 
 impl Walk<'_> {
@@ -87,6 +105,15 @@ impl Walk<'_> {
             Some(DecisionKind::Priority(_))
         ) {
             self.look();
+        }
+        if let Some(DecisionKind::ChooseCards(options)) =
+            self.engine.decision().map(|asked| &asked.kind)
+            && options.min == 0
+            && !options.from.is_empty()
+            && let Some(step) = own_question(&self.engine)
+        {
+            let texts = self.least.entry(step).or_default();
+            texts.insert(options.text.clone());
         }
         let attack = match self
             .engine
@@ -198,6 +225,7 @@ impl Walk<'_> {
                     check: self.check,
                     found: BTreeMap::new(),
                     seen: BTreeMap::new(),
+                    least: BTreeMap::new(),
                     left: 40,
                 };
                 if copy.engine.apply(Answer::Priority(action.clone())).is_ok() {
@@ -269,36 +297,69 @@ impl Walk<'_> {
 pub fn walked(card: &Arc<CardDefinition>, check: Check) -> BTreeMap<String, String> {
     let mut found = BTreeMap::new();
     for cast in [false, true] {
-        let Ok(engine) = busy_table(card, cast) else {
-            continue;
-        };
-        let mut walk = Walk {
-            name: card.name.as_str(),
-            engine,
-            bot: RandomBot::new(17, 1),
-            check,
-            found: std::mem::take(&mut found),
-            seen: BTreeMap::new(),
-            left: SCRIPT_ANSWERS,
-        };
-        if cast {
-            // The first card of the hand is the one walked.
-            let hand = walk.engine.state().zone(Zone::Hand(PlayerId(0)));
-            if let Some(own) = hand.first().copied() {
-                walk.act(&if card.is_type(CardType::Land) {
-                    PriorityAction::PlayLand(own)
-                } else {
-                    PriorityAction::CastSpell(own)
-                });
-            }
-        } else {
-            let _ = walk.busy()
-                && walk.until(6, Step::BeginCombat)
-                && walk.until(6, Step::End)
-                && walk.until(7, Step::Main1)
-                && walk.until(8, Step::Main1);
+        if let Some(walk) = script(card, cast, check, std::mem::take(&mut found)) {
+            found = walk.found;
         }
-        found = walk.found;
     }
     found
+}
+
+/// A game once its script is over: the engine, and the questions its steps asked by themselves that take no card for an
+/// answer.
+pub struct Played {
+    pub engine: Engine,
+    pub least: BTreeMap<Step, BTreeSet<String>>,
+}
+
+/// The two games of `card` once their scripts are over, for a check of their logs.
+pub fn played(card: &Arc<CardDefinition>) -> Vec<Played> {
+    let check = Check {
+        on: |_, _| None,
+        wrong: |_, _| None,
+    };
+    [false, true]
+        .into_iter()
+        .filter_map(|cast| script(card, cast, check, BTreeMap::new()))
+        .map(|walk| Played {
+            engine: walk.engine,
+            least: walk.least,
+        })
+        .collect()
+}
+
+/// The game of `card`, `cast` or in play from the start, with what was `found` so far.
+fn script(
+    card: &Arc<CardDefinition>,
+    cast: bool,
+    check: Check,
+    found: BTreeMap<String, String>,
+) -> Option<Walk<'_>> {
+    let mut walk = Walk {
+        name: card.name.as_str(),
+        engine: busy_table(card, cast).ok()?,
+        bot: RandomBot::new(17, 1),
+        check,
+        found,
+        seen: BTreeMap::new(),
+        least: BTreeMap::new(),
+        left: SCRIPT_ANSWERS,
+    };
+    if cast {
+        // The first card of the hand is the one walked.
+        let hand = walk.engine.state().zone(Zone::Hand(PlayerId(0)));
+        if let Some(own) = hand.first().copied() {
+            walk.act(&if card.is_type(CardType::Land) {
+                PriorityAction::PlayLand(own)
+            } else {
+                PriorityAction::CastSpell(own)
+            });
+        }
+    } else {
+        let _ = walk.busy()
+            && walk.until(6, Step::BeginCombat)
+            && walk.until(6, Step::End)
+            && walk.until(7, Step::Main1)
+            && walk.until(8, Step::Main1);
+    }
+    Some(walk)
 }

@@ -23,8 +23,8 @@ fn w9b_value(cx: &Cx<'_>, card: ObjectId) -> u32 {
         .map_or(0, crate::object::GameObject::mana_value)
 }
 
-/// The clash after the opponent is known: both reveal, each chooses top or bottom (the clashing player first), and the
-/// player wins when they revealed a card of greater mana value than the opponent's, or one against none (CR 701.23c).
+/// The clash after the opponent is known: both reveal, each chooses top or bottom in APNAP order, and the player wins
+/// when they revealed a card of greater mana value than the opponent's, or one against none (CR 701.23c).
 fn w9b_reveal(
     cx: &Cx<'_>,
     questions: &mut Questions<'_>,
@@ -40,16 +40,19 @@ fn w9b_reveal(
             }));
         }
     }
-    for (player, top) in pair.iter().zip(tops) {
-        let Some(card) = top else { continue };
+    for player in crate::stack::apnap_order(cx.state()) {
+        let at = pair.iter().position(|clashing| *clashing == player);
+        let Some(card) = at.and_then(|at| tops[at]) else {
+            continue;
+        };
         let name = cx
             .state()
             .object(card)
             .map_or_else(String::new, |object| object.card().name.clone());
         let text = format!("Clash: put {name} on the bottom of your library?");
-        if questions.yes_no(*player, text)? {
+        if questions.yes_no(player, text)? {
             events.push(Event::LibraryBottomed {
-                player: *player,
+                player,
                 cards: vec![card],
                 random: false,
             });
@@ -268,6 +271,21 @@ mod tests {
                 |e| matches!(e, Event::LibraryBottomed { player, .. } if *player == PlayerId(1))
             )
         );
+    }
+
+    #[rstest]
+    #[case::on_ones_own_turn(0, [0, 1])]
+    #[case::on_the_opponents_turn(1, [1, 0])]
+    fn the_active_player_decides_first(#[case] active: u64, #[case] order: [u64; 2]) {
+        let mut game = game(&[Some("{3}"), Some("{1}")]);
+        game.turn.active = PlayerId(active);
+        let Run::Ask(first) = clash(&game, vec![], CLASH) else {
+            panic!("asks")
+        };
+        let Run::Ask(second) = clash(&game, vec![keep(order[0])], CLASH) else {
+            panic!("asks")
+        };
+        assert_eq!([first.player, second.player], order.map(PlayerId));
     }
 
     #[rstest]

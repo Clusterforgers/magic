@@ -22,29 +22,8 @@
                     },
                     "effects": [
                       {
-                        "May": {
-                          "effects": [
-                            {
-                              "Choose": {
-                                "from": {
-                                  "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                                },
-                                "as": "mine"
-                              }
-                            },
-                            {
-                              "PutCounters": {
-                                "on": { "Bound": "mine" },
-                                "counter": "+1/+1",
-                                "count": 2
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
                         "RepeatEach": {
-                          "over": "Opponents",
+                          "over": "EachPlayer",
                           "as": "p",
                           "effects": [
                             {
@@ -85,19 +64,39 @@
                                 },
                                 "then": [
                                   {
-                                    "Rule": {
-                                      "rule": {
-                                        "PlayersHave": {
-                                          "who": "You",
-                                          "keyword": {
-                                            "Protection": [{ "ControlledBy": { "Bound": "p" } }]
-                                          }
-                                        }
-                                      },
-                                      "duration": "UntilYourNextTurn"
+                                    "Bind": {
+                                      "what": { "Bound": "p" },
+                                      "as": "accepted",
+                                      "adds": true
                                     }
                                   }
                                 ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "RepeatEach": {
+                          "over": {
+                            "PlayersWhere": {
+                              "who": "Opponents",
+                              "test": { "Among": { "Bound": "accepted" } }
+                            }
+                          },
+                          "as": "giver",
+                          "effects": [
+                            {
+                              "Rule": {
+                                "rule": {
+                                  "PlayersHave": {
+                                    "who": "You",
+                                    "keyword": {
+                                      "Protection": [{ "ControlledBy": { "Bound": "giver" } }]
+                                    }
+                                  }
+                                },
+                                "duration": "UntilYourNextTurn"
                               }
                             }
                           ]

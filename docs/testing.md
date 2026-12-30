@@ -34,9 +34,11 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 
 A judge reads whole games against the Oracle texts and the Comprehensive Rules, which finds what no check of a single card sees: the trigger that did not happen.
 
-- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays 24 four-seat Commander games of bots with fixed seeds and no deck twice, and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
+- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays four-seat Commander games of bots with fixed seeds and no deck twice, and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
 - The protocol tells each step, spell, ability, target, payment, trigger with its source, death, damage, life change and counter, what the active player was offered and refused, and the table as it changes. A panic ends it with `== END: PANIC`.
-- A game is read turn by turn, and every judged turn is recorded, also the right ones: `research/judge-1.tsv` (game, turn, events judged, findings); `research/judge-1.md` holds the measure.
+- Games 1 to 24 are the first round's (precons, real lists and built decks). Games 25 to 72 are the second round's: decks built of cards no earlier table held, drafts included, eight tables of each of six kinds (theft and copies, enchantments that change rules, graveyard, counters and planeswalkers, tokens and sacrifice, spells cast out of turn and from other zones).
+- From game 25 on one seat (the game's number modulo four) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
+- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv` and `judge-2.tsv` (game, turn, events judged, findings, in the second also the plays drawn); `research/judge-1.md` and `judge-2.md` hold the measures.
 
 ## Running
 
@@ -73,8 +75,13 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `alone` | the same with everything else its controller has in play but the lands, for abilities whose effects speak of no other permanent | 18 min |
 | `doubled` | under Anointed Procession a spell or ability leaves twice the tokens it leaves without, alike in all but size, now and by the next turn | 7 min |
 | `zones` | the hand's ways to play a card (whole, face, land) are offered from the graveyard, the top of the library and exile under a permission, and for free | 4 min |
+| `ways` | a trigger on a card that changes zones fires for every way between its two zones, or for none: 25 ways, among them destroyed, sacrificed as a cost, milled, cast from a graveyard and countered (CR 603.6) | 1 min |
+| `logs` | while nobody acts, a step does only its turn-based actions, state-based actions and triggers, and no turn-based action after the abilities of the step went on the stack (CR 117.5, 703.4) | 8 min |
+| `rounds` | all players do a step of a resolution before any does the next (CR 101.4) | with `logs` |
+| `silent` | every activated ability of a permanent in play is offered or refused with a reason | 1 min |
+| `least` | a question of a step's own takes no card for an answer only where the text lets the player choose none | with `logs` |
 
-- On four cores a gate slice of a walk takes 15 to 70 seconds, the five together about three minutes; the release run takes them whole.
+- On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.
 - Random answers differ between two runs, so a difference counts only when no answer of one side leads where an answer of the other does.
 - A difference the rules ask for stands in `accepted.rs` (`leaves`) or `ACCEPTED` (`doubled`) with its rule: a kind read from the ability's own rules, or a card by name when another of its abilities is the reason. A new right card that a walk cries at gets a row there.
 - `WALK_ONLY="Name;Name" cargo test -p mtg-testkit --test walks leaves::` walks those cards in part 0. `WALK_REPORT=<path>` writes the findings of each part to `<path>.<walk>.<part>` instead of failing, for sorting by cause. `WALK_ACCEPTED=1` shows the accepted differences of `leaves` too.

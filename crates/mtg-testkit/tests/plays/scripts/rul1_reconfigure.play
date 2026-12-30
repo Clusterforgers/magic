@@ -48,7 +48,7 @@ attack Grizzly Bears>1
 until Main2
 untapped The Reality Chip
 tapped Grizzly Bears
-act The Reality Chip
+act The Reality Chip#1
 settle
 until 2.Att
 attack Memnite>0

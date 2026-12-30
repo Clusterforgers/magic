@@ -10,10 +10,7 @@
         {
           "Activated": {
             "cost": ["Tap"],
-            "targets": [
-              { "what": "AnyTarget" },
-              { "what": { "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } } }
-            ],
+            "targets": [{ "what": "AnyTarget" }, { "what": { "R112OpponentChooses": "AnyTarget" } }],
             "effects": [
               {
                 "Together": {

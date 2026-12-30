@@ -1811,6 +1811,10 @@ pub(crate) fn proliferate_player(proliferating: PlayerId, holder: PlayerId) -> S
     }
 }
 
+/// What several creatures that explore together ask before each of them.
+pub(crate) const EXPLORES_NEXT: &str = "Choose which creature explores next.";
+/// What several creatures that connive together ask before each of them.
+pub(crate) const CONNIVES_NEXT: &str = "Choose which creature connives next.";
 /// What an explore asks about the revealed card that is not a land.
 pub(crate) const EXPLORE: &str = "You may put the revealed card into your graveyard.";
 
@@ -2188,6 +2192,14 @@ pub(crate) fn choose_player(from: &Ref) -> String {
 /// your hand.", "Choose up to 2 cards."
 pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
     let phrase = match from {
+        Ref::Each(selector) if crate::resolve::prim::clj2_sources::among_sources(from) => {
+            let (head, tail) = phrase(&Selector(selector.0.iter().skip(1).cloned().collect()));
+            let head = match head.strip_suffix("permanent") {
+                Some(rest) => format!("{rest}source of damage"),
+                None => format!("{head} source of damage"),
+            };
+            (head, tail)
+        }
         Ref::Each(selector) => phrase(selector),
         _ => ("card".to_owned(), String::new()),
     };

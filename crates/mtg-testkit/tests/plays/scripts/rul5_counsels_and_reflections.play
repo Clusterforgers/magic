@@ -179,7 +179,7 @@ do
 act Lion Sash > Memnite
 settle
 pt Memnite 2/2
-act Lion Sash
+act Lion Sash#1
 settle
 is Lion Sash Creature
 pt Memnite 1/1

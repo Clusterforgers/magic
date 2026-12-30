@@ -12,6 +12,7 @@
             "effects": [
               {
                 "Search": {
+                  "of": "You",
                   "also": ["Graveyard"],
                   "filter": [
                     {

@@ -1089,6 +1089,7 @@ fn ep23_written_anew(ability: &Ability) -> Vec<String> {
 fn written_anew(ability: &Ability) -> Vec<String> {
     let mut texts = written_ordered(ability);
     rmt3_enters::rmt3_variants(&mut texts);
+    texts.extend(crate::compile::clj2_others::variants(&texts));
     super::ep22_everywhere::ep22_variants(ability, &mut texts);
     super::ep24_rules::ep24_variants(ability, &mut texts);
     // A batch reads as its steps; the plain ability has no batch left, so this recurses once.

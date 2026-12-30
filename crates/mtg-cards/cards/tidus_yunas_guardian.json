@@ -12,7 +12,15 @@
             "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } },
-              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+              {
+                "what": {
+                  "Object": [
+                    { "Type": "Creature" },
+                    { "ControlledBy": "You" },
+                    { "Not": { "Is": { "Target": 0 } } }
+                  ]
+                }
+              }
             ],
             "effects": [
               {

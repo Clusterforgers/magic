@@ -753,7 +753,8 @@ pub enum Effect {
         )]
         zone: ZoneKind,
         /// More zones of the searcher that are searched with `zone` ("your library, hand, and/or graveyard"): the searcher
-        /// chooses which of them to search, and finds the cards among those zones (CR 701.23).
+        /// chooses which of them to search, and finds the cards among those zones (CR 701.23). With `of` all of them are
+        /// searched ("your library and graveyard" is `of` the searcher).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         also: Vec<ZoneKind>,
         /// What the cards must be.

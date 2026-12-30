@@ -17,6 +17,7 @@ mtg-testkit::walks !leaves::an_ability_knows
 mtg-testkit::walks !offered::the_announcement_by_hand
 mtg-testkit::walks !offered::the_offer_tries
 mtg-testkit::walks !doubled::every_token
+mtg-testkit::walks !ways::every_way_moves
 
 mtg-testkit::game house_commander::
 mtg-testkit::game house_rules::

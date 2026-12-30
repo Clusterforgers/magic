@@ -515,7 +515,8 @@ hand 0 Lightning Bolt; Serra Angel
 do
 cast Lightning Bolt > Hill Giant
 settle
-y
+refuse y
+n
 settle
 until End
 settle

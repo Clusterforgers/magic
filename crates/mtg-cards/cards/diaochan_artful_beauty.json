@@ -13,11 +13,7 @@
             "condition": { "All": ["YourTurn", "BeforeAttackers"] },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }] } },
-              {
-                "what": {
-                  "ChosenBy": { "who": "Opponents", "what": { "Object": [{ "Type": "Creature" }] } }
-                }
-              }
+              { "what": { "R112OpponentChooses": { "Object": [{ "Type": "Creature" }] } } }
             ],
             "effects": [
               { "Destroy": { "what": { "Target": 0 } } },

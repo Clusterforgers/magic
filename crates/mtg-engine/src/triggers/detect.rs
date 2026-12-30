@@ -76,6 +76,8 @@ pub(super) enum Happened {
         to: Zone,
         cause: Option<ZoneCause>,
     },
+    /// A permanent left the game with the player who owns it, to no zone (CR 603.6c, 800.4a).
+    Clj2LeftGame { object: ObjectId },
     /// A token was created, the `nth` of its controller's turn: it enters the battlefield from no zone.
     Created { object: ObjectId, nth: u32 },
     /// A creature an effect has just put onto the battlefield joined the attack in the step after its move: it entered
@@ -445,7 +447,8 @@ impl Happened {
                 from: Zone::Graveyard(_),
                 to: Zone::Stack,
                 ..
-            } | Happened::Exploited { .. }
+            } | Happened::Clj2LeftGame { .. }
+                | Happened::Exploited { .. }
                 | Happened::FinalChapter { resolved: true, .. }
                 | Happened::PhasedOut { .. }
                 | Happened::Unattached { left: true, .. }
@@ -779,6 +782,11 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 .map(|(source, totals)| Happened::R120SourceDamage { source, totals }),
         );
         match event {
+            Event::ObjectLeftGame { object }
+                if (pre.object(*object)).is_some_and(|gone| gone.zone() == Zone::Battlefield) =>
+            {
+                found.push(Happened::Clj2LeftGame { object: *object });
+            }
             Event::TokenCreated(token) => found.push(Happened::Created {
                 object: token.object,
                 nth: ordinal(post, look.later, token.controller, Tally::Tokens),
@@ -2062,6 +2070,21 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                 && entered.is_none_or(|kind| zone_kind(*to) == kind)
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
+        }
+        // A permanent that leaves the game with its owner leaves the battlefield and enters no zone (CR 603.6c).
+        (
+            TriggerPattern::ZoneChange {
+                what,
+                from: Some(ZoneKind::Battlefield),
+                to: None,
+            },
+            Happened::Clj2LeftGame { object: gone },
+        ) => {
+            let reference = object(*gone)?;
+            scope.selects(what, reference).ok()?.then(|| {
+                let cause = cause(state, vec![Target::Object(reference)]);
+                cle2_with_attached(cause, state, what)
+            })
         }
         (
             TriggerPattern::ZoneChange {

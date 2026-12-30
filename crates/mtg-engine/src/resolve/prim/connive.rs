@@ -5,7 +5,7 @@ use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::explore::{Actor, actors};
+use super::explore::{Actor, actors, next_actor};
 use super::wrong_effect;
 use crate::choose::{Questions, Stop, Target};
 use crate::counters::CountersChanged;
@@ -16,13 +16,14 @@ use crate::steps::draw_exact;
 use crate::wording;
 use crate::zones::Zone;
 
-/// Each creature the effect names connives in turn, once each. Its controller (as it was, when the creature has left
-/// the battlefield and the ability remembers it) draws N cards and discards N cards (asked only when the hand holds
-/// more than N; N is one unless the effect says more), and a creature still on the battlefield gets one +1/+1 counter
-/// for each nonland card discarded, as a proposed `CountersChanged` that a replacement effect sees. The effect is one
-/// step: the cards drawn are the top cards of the library, so they can be among the cards discarded, unless a
-/// replacement effect changes a draw (a commander drawn, a draw that is replaced), when the discard chooses among the
-/// cards already in the hand. Each connive is a `Connived`, the draws, the `CardDiscarded`s and the counters.
+/// Each creature the effect names connives in turn, once each, in the order its controller chooses. Its controller (as
+/// it was, when the creature has left the battlefield and the ability remembers it) draws N cards and discards N cards
+/// (asked only when the hand holds more than N; N is one unless the effect says more), and a creature still on the
+/// battlefield gets one +1/+1 counter for each nonland card discarded, as a proposed `CountersChanged` that a
+/// replacement effect sees. The effect is one step: the cards drawn are the top cards of the library, so they can be
+/// among the cards discarded, unless a replacement effect changes a draw (a commander drawn, a draw that is replaced),
+/// when the discard chooses among the cards already in the hand. Each connive is a `Connived`, the draws, the
+/// `CardDiscarded`s and the counters.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Connive { what, count } = effect else {
         return Err(wrong_effect("Connive"));
@@ -32,14 +33,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if let Some(run) = super::r406_actions::r406_replaced(cx, effect, &conniving)? {
         return Ok(run);
     }
-    Stop::settle(connivances(cx, &conniving, count).map(Run::events))
+    Stop::settle(connivances(cx, conniving, count).map(Run::events))
 }
 
 /// The events of each connive N, asking in turn: N draws, then N discards (all the hand when it holds no more), and a
 /// +1/+1 counter for each nonland card discarded (CR 701.50e).
 pub(super) fn connivances(
     cx: &Cx<'_>,
-    conniving: &[Actor],
+    mut conniving: Vec<Actor>,
     count: usize,
 ) -> Result<Vec<Event>, Stop> {
     let state = cx.state();
@@ -50,7 +51,8 @@ pub(super) fn connivances(
     let mut attempts: Vec<PlayerId> = Vec::new();
     let mut drawn: Vec<(PlayerId, ObjectId)> = Vec::new();
     let mut discarded: Vec<ObjectId> = Vec::new();
-    for actor in conniving {
+    while let Some(actor) = next_actor(cx, &mut questions, &mut conniving, wording::CONNIVES_NEXT)?
+    {
         let player = actor.player;
         events.push(Event::Connived {
             object: actor.object,
@@ -284,7 +286,10 @@ mod tests {
             vec![creature("Ogre", 3, 3), forest(), creature("Imp", 1, 1)],
             true,
         );
-        let events = done(&game, run_with(&game, vec![], BOTH).unwrap());
+        let first = asked(run_with(&game, vec![], BOTH).unwrap());
+        assert_eq!(first.from, [named(&game, "Source"), named(&game, "Wolf")]);
+        let journal = vec![(ME, Choice::Cards(vec![named(&game, "Source")]))];
+        let events = done(&game, run_with(&game, journal, BOTH).unwrap());
         assert_eq!(
             events,
             [

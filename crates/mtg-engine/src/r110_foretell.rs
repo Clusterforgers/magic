@@ -16,13 +16,16 @@ use crate::keywords::keywords_of;
 use crate::state::GameState;
 use crate::zones::Zone;
 
+/// A foretell cost and the face of the card it is for.
+type FaceCost = (Option<u8>, Cost);
+
 /// What a move for `cause` keeps of the card `object` before it moves: for a foretelling from a hand, its owner and the
-/// foretell cost it has there (the first one, read by the layers).
+/// foretell cost each face it can be cast as has there (the first one, read by the layers).
 pub(crate) fn r110_kept_cost(
     state: &GameState,
     cause: ZoneCause,
     object: ObjectId,
-) -> Option<(PlayerId, Option<Cost>)> {
+) -> Option<(PlayerId, Vec<FaceCost>)> {
     if cause != ZoneCause::Foretold {
         return None;
     }
@@ -30,26 +33,31 @@ pub(crate) fn r110_kept_cost(
     let Zone::Hand(owner) = card.zone() else {
         return None;
     };
-    let cost = keywords_of(state, object)
+    let costs = crate::faces::candidates(state, object)
         .into_iter()
-        .find_map(|keyword| match keyword {
-            Keyword::Foretell(cost) => Some(cost.clone()),
-            _ => None,
-        });
-    Some((owner, cost))
+        .filter_map(|face| {
+            keywords_of(&state.with_face(object, face), object)
+                .into_iter()
+                .find_map(|keyword| match keyword {
+                    Keyword::Foretell(cost) => Some((face, cost.clone())),
+                    _ => None,
+                })
+        })
+        .collect();
+    Some((owner, costs))
 }
 
 /// Keeps the foretell cost on the card now in exile and counts the foretelling for its owner.
 pub(crate) fn r110_keep(
     state: &mut GameState,
     object: ObjectId,
-    kept: Option<(PlayerId, Option<Cost>)>,
+    kept: Option<(PlayerId, Vec<FaceCost>)>,
 ) {
-    let Some((owner, cost)) = kept else {
+    let Some((owner, costs)) = kept else {
         return;
     };
     if let Some(card) = state.objects.get_mut(&object) {
-        card.r110_foretell_cost = cost;
+        card.r110_foretell_cost = costs;
     }
     state.record(
         TallyEvent::KindActivated(ActivationKind::R110Foretell),

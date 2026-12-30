@@ -1,5 +1,6 @@
 //! The tables of the judged games: the precons of `mtg-campaign`, the real decks of `mtg-import`, and decks built of
-//! corpus cards no earlier table held. No deck sits at two tables.
+//! corpus cards no earlier table held. No deck sits at two tables. The second round's tables are of one kind of card
+//! each, and hold the cards only a draft plays too.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -161,6 +162,92 @@ const THEMES: [(&str, &[&str]); 12] = [
     ),
 ];
 
+/// The games of the first round; the tables after them are the second round's.
+pub const FIRST_ROUND: usize = 24;
+/// What the four decks of a second-round table are about: the words, and how many of them a card has at least.
+const KINDS: [(&str, usize, &[&str]); 6] = [
+    (
+        "theft and copies",
+        1,
+        &[
+            "gain control of",
+            "you don't own",
+            "exchange control",
+            "copy of",
+            "copy target",
+            "copy that",
+            "copy it",
+            "a copy",
+            "that player's library",
+            "opponent's library",
+        ],
+    ),
+    (
+        "enchantments that change rules",
+        2,
+        &[
+            "enchantment",
+            "can't",
+            "each player",
+            "players",
+            "skip",
+            "instead",
+            "as though",
+            "maximum hand size",
+            "more to cast",
+            "less to cast",
+            "would",
+        ],
+    ),
+    (
+        "graveyard and reanimation",
+        1,
+        &[
+            "graveyard",
+            "mill",
+            "flashback",
+            "escape",
+            "unearth",
+            "disturb",
+            "dredge",
+            "encore",
+        ],
+    ),
+    (
+        "counters and planeswalkers",
+        1,
+        &[
+            "planeswalker",
+            "loyalty",
+            "counter on",
+            "counters on",
+            "counter from",
+            "proliferate",
+        ],
+    ),
+    ("tokens and sacrifice", 1, &["token", "sacrifice"]),
+    (
+        "spells cast out of turn and from other zones",
+        1,
+        &[
+            "flash",
+            "from exile",
+            "from your graveyard",
+            "from anywhere other",
+            "without paying",
+            "top card of your library",
+            "you may play",
+            "you may cast",
+            "foretell",
+            "suspend",
+            "plot",
+            "madness",
+            "cascade",
+            "opponent's turn",
+        ],
+    ),
+];
+
 /// A deck as a game plays it.
 #[derive(Clone)]
 pub struct Deck {
@@ -175,6 +262,8 @@ pub struct Deck {
 pub struct Fact {
     pub text: String,
     pub types: String,
+    /// The text in lower case, which the themes are looked up in.
+    lower: String,
     identity: BTreeSet<char>,
     rank: u64,
     value: f64,
@@ -189,7 +278,7 @@ pub fn facts() -> &'static HashMap<String, Arc<Fact>> {
         let mut out = HashMap::new();
         for record in records {
             let said = |value: &Value, key: &str| value[key].as_str().unwrap_or("").to_owned();
-            let face = |face: &Value| {
+            let side = |face: &Value| {
                 let size = match (face["power"].as_str(), face["loyalty"].as_str()) {
                     (Some(power), _) => format!(" {power}/{}", said(face, "toughness")),
                     (None, Some(loyalty)) => format!(" [loyalty {loyalty}]"),
@@ -204,10 +293,11 @@ pub fn facts() -> &'static HashMap<String, Arc<Fact>> {
             };
             let faces = record["card_faces"].as_array();
             let text = faces.map_or_else(
-                || face(record),
-                |faces| faces.iter().map(face).collect::<Vec<_>>().join("\n//\n"),
+                || side(record),
+                |faces| faces.iter().map(side).collect::<Vec<_>>().join("\n//\n"),
             );
             let fact = Arc::new(Fact {
+                lower: text.to_lowercase(),
                 text,
                 types: said(record, "type_line"),
                 identity: record["color_identity"]
@@ -218,7 +308,7 @@ pub fn facts() -> &'static HashMap<String, Arc<Fact>> {
                     .collect(),
                 rank: record["edhrec_rank"].as_u64().unwrap_or(u64::MAX),
                 value: record["cmc"].as_f64().unwrap_or(0.0),
-                legal: record["legalities"]["commander"] == "legal",
+                legal: record["legalities"]["commander"] == "legal" && begins_in_library(record),
             });
             for face in faces.into_iter().flatten() {
                 out.entry(said(face, "name").to_lowercase())
@@ -228,6 +318,16 @@ pub fn facts() -> &'static HashMap<String, Arc<Fact>> {
         }
         out
     })
+}
+
+/// Whether a card can be in a library as the game begins: no Attraction or Contraption, which have a deck of their own,
+/// and no card that only a meld makes (CR 712, 717).
+fn begins_in_library(record: &Value) -> bool {
+    let types = record["type_line"].as_str().unwrap_or("");
+    let of_a_meld = record["layout"] == "meld"
+        && record["mana_cost"].as_str().unwrap_or("").is_empty()
+        && !types.contains("Land");
+    !of_a_meld && !types.contains("Attraction") && !types.contains("Contraption")
 }
 
 fn fact(name: &str) -> Option<&'static Arc<Fact>> {
@@ -299,10 +399,19 @@ fn drafts(printed: &[PrintedCard]) -> Vec<DraftRules> {
     rows
 }
 
+/// A card as the engine plays it.
+#[derive(Clone)]
+struct Made {
+    card: Arc<CardDefinition>,
+    support: Support,
+    /// Whether only a draft plays it and no real list holds it: the first round has none of these.
+    later: bool,
+}
+
 /// The cards by lower-case name as the engine plays them, with how well. Of the cards without a rules file only those
-/// the real lists hold are taken in: the compiler takes seconds for some.
-fn made() -> &'static BTreeMap<String, (Arc<CardDefinition>, Support)> {
-    static MADE: OnceLock<BTreeMap<String, (Arc<CardDefinition>, Support)>> = OnceLock::new();
+/// with a draft and those the real lists hold are taken in: the compiler takes seconds for some.
+fn made() -> &'static BTreeMap<String, Made> {
+    static MADE: OnceLock<BTreeMap<String, Made>> = OnceLock::new();
     MADE.get_or_init(|| {
         let text = serde_json::to_string(records()).unwrap();
         let mut printed: Vec<PrintedCard> = cards(text.as_bytes())
@@ -329,14 +438,16 @@ fn made() -> &'static BTreeMap<String, (Arc<CardDefinition>, Support)> {
                     .iter()
                     .any(|face| asked.contains(&face.name.to_lowercase()))
         };
-        printed.retain(|card| library.card(&card.oracle_id).is_some() || listed(card));
-        let drafts = drafts(
-            &printed
-                .iter()
-                .filter(|card| listed(card))
-                .cloned()
-                .collect::<Vec<_>>(),
-        );
+        let drafts = drafts(&printed);
+        let drafted: HashSet<&str> = drafts
+            .iter()
+            .map(|draft| draft.oracle_id.as_str())
+            .collect();
+        printed.retain(|card| {
+            library.card(&card.oracle_id).is_some()
+                || listed(card)
+                || drafted.contains(card.oracle_id.as_str())
+        });
         let bare: Vec<&PrintedCard> = printed
             .iter()
             .filter(|card| library.card(&card.oracle_id).is_none())
@@ -360,9 +471,15 @@ fn made() -> &'static BTreeMap<String, (Arc<CardDefinition>, Support)> {
         }
         let caps = mtg_engine::caps();
         let mut out = BTreeMap::new();
-        for card in &printed {
-            let assembled = library.assemble(card, &caps);
-            let row = (Arc::new(assembled.definition), assembled.support.support);
+        // The support of a draft no one has read compares it with the compiled rules, so the cards share the cores.
+        let assembled = par_map(&printed, |card| library.assemble(card, &caps));
+        for (card, assembled) in printed.iter().zip(assembled) {
+            let library_card = builtin::library().unwrap().card(&card.oracle_id);
+            let row = Made {
+                card: Arc::new(assembled.definition),
+                support: assembled.support.support,
+                later: library_card.is_none() && !listed(card),
+            };
             for face in &card.faces {
                 out.entry(face.name.to_lowercase())
                     .or_insert_with(|| row.clone());
@@ -375,14 +492,14 @@ fn made() -> &'static BTreeMap<String, (Arc<CardDefinition>, Support)> {
 
 /// The definition of a card, as the engine plays it.
 pub fn card(name: &str) -> Arc<CardDefinition> {
-    Arc::clone(&made()[&name.to_lowercase()].0)
+    Arc::clone(&made()[&name.to_lowercase()].card)
 }
 
 /// Whether the engine leaves some of a card to the table.
 pub fn by_hand(name: &str) -> bool {
-    made().get(&name.to_lowercase()).is_none_or(|(_, state)| {
+    made().get(&name.to_lowercase()).is_none_or(|made| {
         matches!(
-            state,
+            made.support,
             Support::Manual | Support::Partial | Support::Stale | Support::Unplayable
         )
     })
@@ -547,12 +664,32 @@ fn pool() -> &'static Vec<String> {
     })
 }
 
+/// Whether the second round alone may play a card.
+fn later(name: &str) -> bool {
+    made()
+        .get(&name.to_lowercase())
+        .is_some_and(|made| made.later)
+}
+
 /// Fills `deck` to 100 cards with unseen cards of its identity that `takes`.
 fn fill(deck: &mut Deck, seen: &HashSet<String>, takes: impl Fn(&Fact) -> bool) {
     let colors = identity(&deck.commanders);
     let lands = deck.cards.iter().filter(|name| is_land(name)).count();
     deck.cards
         .extend(basics(&colors, LANDS.saturating_sub(lands)));
+    add_spells(deck, seen, &colors, |name, fact| {
+        !later(name) && takes(fact)
+    });
+    finish(deck, &colors);
+}
+
+/// Adds unseen cards of `colors` that `takes` until `deck` has 100, the most played first and few of them costly.
+fn add_spells(
+    deck: &mut Deck,
+    seen: &HashSet<String>,
+    colors: &BTreeSet<char>,
+    takes: impl Fn(&str, &Fact) -> bool,
+) {
     let size = 100 - deck.commanders.len();
     let mut costly = 0;
     for name in pool() {
@@ -560,12 +697,12 @@ fn fill(deck: &mut Deck, seen: &HashSet<String>, takes: impl Fn(&Fact) -> bool) 
             break;
         }
         let Some(fact) = fact(name) else { continue };
-        let fits = fact.identity.is_subset(&colors) && !fact.types.contains("Land");
+        let fits = fact.identity.is_subset(colors) && !fact.types.contains("Land");
         if !fits
             || seen.contains(name)
             || deck.commanders.contains(name)
             || deck.cards.contains(name)
-            || !takes(fact)
+            || !takes(name, fact)
         {
             continue;
         }
@@ -577,41 +714,85 @@ fn fill(deck: &mut Deck, seen: &HashSet<String>, takes: impl Fn(&Fact) -> bool) 
         }
         deck.cards.push(name.clone());
     }
+}
+
+/// Fills `deck` to 100 cards with basic lands.
+fn finish(deck: &mut Deck, colors: &BTreeSet<char>) {
+    let size = 100 - deck.commanders.len();
     let missing = size.saturating_sub(deck.cards.len());
-    deck.cards.extend(basics(&colors, missing));
+    deck.cards.extend(basics(colors, missing));
     deck.cards.truncate(size);
 }
 
 /// A deck about `theme` of cards no earlier table held, under an unseen commander about the same thing.
 fn built(at: usize, seen: &HashSet<String>) -> Deck {
     let (name, words) = THEMES[at % THEMES.len()];
-    let about = |fact: &Fact| {
-        let text = fact.text.to_lowercase();
-        words.iter().filter(|word| text.contains(**word)).count()
-    };
-    let mut commanders: Vec<(usize, &String)> = pool()
-        .iter()
-        .filter(|name| !seen.contains(*name))
-        .filter_map(|name| fact(name).map(|fact| (fact, name)))
-        .filter(|(fact, _)| {
-            let creature = fact.types.starts_with("Legendary") && fact.types.contains("Creature");
-            creature && (2..=3).contains(&fact.identity.len())
-        })
-        .map(|(fact, name)| (about(fact), name))
-        .filter(|(shared, _)| *shared > 0)
-        .take(40)
-        .collect();
-    let mut rng = GameRng::substream(at as u64, 90_100);
-    rng.shuffle(&mut commanders);
-    commanders.sort_by_key(|(shared, _)| std::cmp::Reverse(*shared));
-    let commander = commanders[0].1.clone();
     let mut deck = Deck {
         name: format!("built {at}: {name}"),
-        commanders: vec![commander],
+        commanders: vec![commander(at, words, seen, |name| !later(name))],
         cards: Vec::new(),
         replaced: Vec::new(),
     };
-    fill(&mut deck, seen, |fact| about(fact) > 0);
+    fill(&mut deck, seen, |fact| about(words, fact) > 0);
+    deck
+}
+
+/// How many of `words` a card has.
+fn about(words: &[&str], fact: &Fact) -> usize {
+    words
+        .iter()
+        .filter(|word| fact.lower.contains(**word))
+        .count()
+}
+
+/// Whether a built deck may have the card as its commander: a legendary creature of two or three colors.
+fn leads(fact: &Fact) -> bool {
+    let creature = fact.types.starts_with("Legendary") && fact.types.contains("Creature");
+    creature && (2..=3).contains(&fact.identity.len())
+}
+
+/// An unseen commander with the most of `words` among those played most; any unseen one once none has a word of them.
+fn commander(
+    at: usize,
+    words: &[&str],
+    seen: &HashSet<String>,
+    may: impl Fn(&str) -> bool,
+) -> String {
+    let mut commanders: Vec<(usize, &String)> = pool()
+        .iter()
+        .filter(|name| !seen.contains(*name) && may(name))
+        .filter_map(|name| fact(name).map(|fact| (fact, name)))
+        .filter(|(fact, _)| leads(fact))
+        .map(|(fact, name)| (about(words, fact), name))
+        .collect();
+    if commanders.iter().any(|(shared, _)| *shared > 0) {
+        commanders.retain(|(shared, _)| *shared > 0);
+    }
+    commanders.truncate(40);
+    let mut rng = GameRng::substream(at as u64, 90_100);
+    rng.shuffle(&mut commanders);
+    commanders.sort_by_key(|(shared, _)| std::cmp::Reverse(*shared));
+    commanders[0].1.clone()
+}
+
+/// The deck in `seat` of the second round's table `at`: unseen cards of the table's kind, then unseen cards of any.
+fn of_kind(at: usize, seat: usize, seen: &HashSet<String>) -> Deck {
+    let (name, needs, words) = KINDS[at % KINDS.len()];
+    let number = FIRST_ROUND * SEATS + at * SEATS + seat;
+    let mut deck = Deck {
+        name: format!("built {number}: {name}"),
+        commanders: vec![commander(number, words, seen, |_| true)],
+        cards: Vec::new(),
+        replaced: Vec::new(),
+    };
+    let colors = identity(&deck.commanders);
+    deck.cards = basics(&colors, LANDS);
+    add_spells(&mut deck, seen, &colors, |_, fact| {
+        about(words, fact) >= needs && !leads(fact)
+    });
+    // Commanders are left to the tables that follow.
+    add_spells(&mut deck, seen, &colors, |_, fact| !leads(fact));
+    finish(&mut deck, &colors);
     deck
 }
 
@@ -624,8 +805,28 @@ fn fresh(deck: &Deck, seen: &HashSet<String>) -> usize {
         .count()
 }
 
-/// The first `count` tables: nine chosen ones, then the real decks that hold the most unseen cards, then built ones.
+/// The first `count` tables: those of the first round, then eight of each of [`KINDS`] in turn.
 pub fn tables(count: usize) -> Vec<Vec<Deck>> {
+    let mut out = first_round(count.min(FIRST_ROUND));
+    let mut seen: HashSet<String> = HashSet::new();
+    for deck in out.iter().flatten() {
+        seen.extend(deck.commanders.iter().chain(&deck.cards).cloned());
+    }
+    for at in 0..count.saturating_sub(FIRST_ROUND) {
+        let mut table = Vec::new();
+        for seat in 0..SEATS {
+            let deck = of_kind(at, seat, &seen);
+            seen.extend(deck.commanders.iter().chain(&deck.cards).cloned());
+            table.push(deck);
+        }
+        out.push(table);
+    }
+    out
+}
+
+/// The first `count` tables of the first round: nine chosen ones, then the real decks that hold the most unseen cards,
+/// then built ones.
+fn first_round(count: usize) -> Vec<Vec<Deck>> {
     let mut precons = precons();
     let mut seen: HashSet<String> = HashSet::new();
     let mut out: Vec<Vec<Deck>> = Vec::new();

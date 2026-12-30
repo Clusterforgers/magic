@@ -442,7 +442,8 @@ pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {
 
 /// The batches the events of the step under way are: cards exiled "until" one matches leave the library one at a time
 /// (CR 701.57a, 702.85a), so what triggers on one or more cards being exiled triggers for each, and creatures that connive
-/// together do it one at a time, each with its own draw and discard (the Change of Plans ruling); any other step is one.
+/// or explore together do it one at a time, each with its own cards (CR 701.44d, the Change of Plans ruling); any other
+/// step is one.
 pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<Event>> {
     let exiled = |event: &Event| {
         matches!(
@@ -454,7 +455,7 @@ pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<
             }
         )
     };
-    let connives = |event: &Event| matches!(event, Event::Connived { .. });
+    let connives = |event: &Event| matches!(event, Event::Connived { .. } | Event::Explored { .. });
     let several = |one: &dyn Fn(&Event) -> bool| events.iter().filter(|event| one(event)).nth(1);
     if !state.watches() {
         return vec![events];

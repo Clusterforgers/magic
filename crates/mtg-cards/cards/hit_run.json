@@ -46,7 +46,7 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Count": [{ "Type": "Creature" }, "Attacking", "Other"] },
+                        "power": { "Sum": [{ "Count": [{ "Type": "Creature" }, "Attacking"] }, -1] },
                         "toughness": 0
                       }
                     }

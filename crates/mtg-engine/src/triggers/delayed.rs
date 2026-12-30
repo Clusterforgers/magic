@@ -256,18 +256,24 @@ impl Delayed {
             Duration::WhileSourceOnBattlefield => !state.object(self.source.id).is_some_and(|o| {
                 o.counter() == self.source.counter && o.zone().is_permanent_zone()
             }),
-            // Only an exile lasts until an opponent becomes the monarch and only a continuous effect while its controller
-            // controls the source, and only a permanent that doesn't untap waits for an untap step; a delayed trigger never
-            // does.
+            // "For as long as ~ remains tapped, ... at the beginning of each of your draw steps, ...".
+            Duration::WhileYouControlSource
+            | Duration::WhileSourceTapped
+            | Duration::WhileYouControlSourceTapped => !crate::effects::lasts(
+                state,
+                &self.duration,
+                self.turn,
+                self.controller,
+                Some(self.source),
+            ),
+            // Only an exile lasts until an opponent becomes the monarch, and only a permanent that doesn't untap waits
+            // for an untap step; a delayed trigger never does.
             Duration::UntilOpponentBecomesMonarch
             | Duration::R109ThatCombat(_)
             | Duration::DuringItsControllersNextTurn
             | Duration::UntilItsControllersNextCombatEnds
             | Duration::Ce7UntilSourceLeaves
-            | Duration::WhileYouControlSource
-            | Duration::WhileSourceTapped
             | Duration::WhileSourceAttached
-            | Duration::WhileYouControlSourceTapped
             | Duration::WhileHasCounter(_)
             | Duration::WhileEnchanted
             | Duration::WhileTapped

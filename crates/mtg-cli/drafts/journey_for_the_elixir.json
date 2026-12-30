@@ -12,6 +12,7 @@
             "effects": [
               {
                 "Search": {
+                  "of": "You",
                   "also": ["Graveyard"],
                   "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
                   "reveal": true,
@@ -21,6 +22,7 @@
               { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
               {
                 "Search": {
+                  "of": "You",
                   "also": ["Graveyard"],
                   "filter": [{ "Named": "Jiang Yanggu" }],
                   "reveal": true,

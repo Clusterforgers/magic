@@ -597,12 +597,24 @@ impl Part {
                 );
                 pick(Kind::Counter, &filter, count, item)?
             }
-            CostItem::RemoveCounters { counter, count, .. } => {
+            // "Remove a counter from this creature": the payer says of which kind, as for a permanent they pick.
+            CostItem::RemoveCounters {
+                counter: None,
+                count,
+                ..
+            } => {
+                let filter = Selector(vec![Pred::This, Pred::HasAnyCounter]);
+                pick(Kind::Counter, &filter, count, item)?
+            }
+            CostItem::RemoveCounters {
+                counter: Some(counter),
+                count,
+                ..
+            } => {
                 let (number, x) = amount(count, item)?;
-                let counter = counter.clone().ok_or("Cost.RemoveCounters.AnyKind")?;
                 (
                     Part::Counters {
-                        counter,
+                        counter: counter.clone(),
                         count: number,
                     },
                     x,
@@ -809,6 +821,13 @@ impl Part {
                     u32::MAX
                 }
             }
+            // "Remove X counters from a creature you control": one permanent loses them all.
+            Part::Pick(pick) if pick.kind == Kind::Counter => pick
+                .candidates(payer)
+                .into_iter()
+                .map(|id| c11c_counter_picks::clj1d_holds(payer.state, &pick.filter, id))
+                .max()
+                .unwrap_or(0),
             Part::Pick(pick) => u32::try_from(pick.candidates(payer).len()).unwrap_or(u32::MAX),
             Part::ExileTop(_) => exile_top::most(payer),
             Part::Exert
@@ -978,7 +997,7 @@ impl Part {
             && !pick.reads_x
             && pick.alike.is_none()
             && pick.r4709_rule().is_none();
-        plain.then_some(pick.count)
+        plain.then_some(pick.takes())
     }
 
     /// Whether the player could pay the part now with `barred` left alone, and the objects it would take, leaving the
@@ -1067,7 +1086,8 @@ impl Part {
                 let mut groups = pick.r4709_groups(payer.state, &found).into_iter();
                 let mut taken = std::collections::BTreeSet::new();
                 found.retain(|_| groups.next().is_none_or(|group| taken.insert(group)));
-                (found.len() >= pick.count).then(|| found.into_iter().take(pick.count).collect())
+                let least = pick.takes();
+                (found.len() >= least).then(|| found.into_iter().take(least).collect())
             }
             // Craft takes at least the fewest materials its pick holds before X is announced.
             Part::X(inner) => match &**inner {
@@ -1114,7 +1134,7 @@ impl Part {
             Part::Spend { counter, count } => spend::events(player, counter, *count),
             Part::Mill(amount) => mill::events(state, player, *amount),
             Part::Draw(amount) => draw::events(state, player, *amount),
-            Part::DiscardRandom(amount) => random::events(state, player, *amount),
+            Part::DiscardRandom(amount) => random::events(state, player, source, *amount),
             Part::Damage(amount) => damage::events(state, player, source, *amount),
             Part::OthersGainLife(amount) => r286_others_gain(state, player, *amount),
             // The opponent is chosen as the cost is paid; its life comes with the choices (`r109_opponent_gains`).
@@ -1374,6 +1394,14 @@ impl Kind {
 }
 
 impl Pick {
+    /// How many objects a pick that asks for no total takes: one permanent loses all the counters of a cost.
+    fn takes(&self) -> usize {
+        match self.kind {
+            Kind::Counter => self.count.min(1),
+            _ => self.count,
+        }
+    }
+
     /// The pick once X is announced as `x`: its filter reads `x` in the place of X.
     fn r301_at(&self, x: u32) -> Pick {
         Pick {
@@ -1426,7 +1454,7 @@ impl Pick {
             Kind::ExilePermanent => bounce::exile_candidates(payer, &self.filter),
             Kind::ExileSpell => r5512_exile_spell::candidates(payer, &self.filter),
             Kind::Untap => untap::candidates(payer, &self.filter),
-            Kind::Counter => c11c_counter_picks::c11c_candidates(payer, &self.filter),
+            Kind::Counter => c11c_counter_picks::c11c_candidates(payer, &self.filter, self.count),
             Kind::ExileAny | Kind::R113BottomAny => exile::candidates_any(payer, &self.filter),
             Kind::Behold(_) => behold::candidates(payer, &self.filter),
             Kind::R6012Choose => r6012_choose::candidates(payer, &self.filter),
@@ -1494,7 +1522,7 @@ impl Pick {
                 usize::try_from(r5511_card_types::r5511_types_among(state, candidates))
                     .is_ok_and(|among| among < self.count)
             }
-            _ => candidates.len() < self.count,
+            _ => candidates.len() < self.takes(),
         }
     }
 
@@ -1529,6 +1557,7 @@ impl Pick {
                 groups.dedup();
                 candidates.len() == self.count && groups.len() == self.count
             }
+            Kind::Counter if self.count > 1 => candidates.len() == 1,
             _ => {
                 candidates.len() == self.count
                     && self
@@ -1583,6 +1612,9 @@ impl Pick {
             Kind::TapPower | Kind::Evidence | Kind::R5511CardTypes | Kind::R6703TotalValue(_)
         ) {
             return (1, u32::try_from(offered).unwrap_or(u32::MAX));
+        }
+        if self.kind == Kind::Counter {
+            return (1, 1);
         }
         if self.kind == Kind::Forage {
             let most = u32::try_from(forage::CARDS.min(offered)).unwrap_or(u32::MAX);
@@ -1736,6 +1768,9 @@ impl Pick {
             Kind::R113BottomAny => to_library::events(state, ZoneKind::Graveyard, true, object),
             Kind::Blight(count) => blight::events(state, object, count),
             Kind::Behold(true) => behold::exile_events(state, player, object),
+            Kind::Counter => (0..self.count)
+                .filter_map(|_| self.event(state, player, object, kinds))
+                .collect(),
             _ => self
                 .event(state, player, object, kinds)
                 .into_iter()

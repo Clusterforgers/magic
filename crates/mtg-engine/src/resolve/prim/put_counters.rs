@@ -20,7 +20,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::PutCounters { on, counter, count } = effect else {
         return Err(wrong_effect("PutCounters"));
     };
-    let holders = holders(cx, on)?;
+    let mut holders = holders(cx, on)?;
+    // "Put a counter on it": an event about a player and a permanent names both, and the kind says which is meant.
+    let object = |holder: &Target| matches!(holder, Target::Object(_));
+    if *on == Ref::Triggering && holders.iter().any(object) && !holders.iter().all(object) {
+        holders.retain(|holder| object(holder) != counter.held_by_players());
+    }
     let counts = cx.scope.amounts_for(count, &holders)?;
     let mut events = Vec::new();
     for (holder, count) in holders.into_iter().zip(counts) {

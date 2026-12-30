@@ -13,7 +13,7 @@ use mtg_engine::choose::{Choices, Target};
 use mtg_engine::combat::{AttackTarget, DamageTarget};
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions, Unplayable};
 use mtg_engine::keywords::keywords_of;
-use mtg_engine::object::ObjectKind;
+use mtg_engine::object::{GameObject, ObjectKind};
 use mtg_engine::state::GameState;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, Event, characteristics};
@@ -218,7 +218,7 @@ impl Scribe {
                         Target::Object(object) => {
                             let zone = state
                                 .object(object.id)
-                                .map_or(Zone::Battlefield, |object| object.zone());
+                                .map_or(Zone::Battlefield, GameObject::zone);
                             match zone {
                                 Zone::Battlefield => self.name(object.id),
                                 zone => format!("{} ({})", self.name(object.id), place(zone)),
@@ -361,6 +361,20 @@ impl Scribe {
         }
     }
 
+    /// Marks an answer drawn at random in place of the bot's; the questions of a drawn play are answered at random too.
+    pub fn drawn(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        self.learn(engine);
+        let answer = self.cut(&format!("{answer:?}"));
+        let words = format!("  DRAWN by {}: {answer}", seat(decision.player));
+        self.line(&words);
+    }
+
+    /// Says why the engine did not take a drawn answer.
+    pub fn refused_draw(&mut self, error: &str) {
+        let words = self.cut(&format!("DRAWN answer refused, the bot plays on: {error}"));
+        self.line(&format!("  {words}"));
+    }
+
     /// Writes what a seat may do and what is refused it, when that differs from the last such line.
     fn offer(
         &mut self,
@@ -380,7 +394,7 @@ impl Scribe {
             }
         };
         list("cast:", self.names_of(options.castable.iter().copied()));
-        list("abilities:", self.uses(state, options.abilities.iter()));
+        list("abilities:", self.uses(options.abilities.iter()));
         for (label, cards) in [
             ("suspend:", &options.suspendable),
             ("foretell:", &options.foretellable),
@@ -432,7 +446,7 @@ impl Scribe {
                 .map(|held| {
                     format!(
                         "{} ({:?})",
-                        self.uses(state, std::iter::once(&held.ability)),
+                        self.uses(std::iter::once(&held.ability)),
                         held.reason
                     )
                 })
@@ -449,18 +463,14 @@ impl Scribe {
             self.refused = refused;
         }
         let offer = format!("  {} offered: {}", seat(player), parts.join(" | "));
-        if parts.is_empty() || offer == self.offered || !(main || !passes) {
+        if parts.is_empty() || offer == self.offered || (passes && !main) {
             return;
         }
         self.line(&offer);
         self.offered = offer;
     }
 
-    fn uses<'a>(
-        &self,
-        _state: &GameState,
-        abilities: impl Iterator<Item = &'a AbilityRef>,
-    ) -> String {
+    fn uses<'a>(&self, abilities: impl Iterator<Item = &'a AbilityRef>) -> String {
         abilities
             .map(|address| {
                 let granted = if address.source == AbilitySource::Printed {
@@ -493,7 +503,7 @@ impl Scribe {
         for id in engine
             .state()
             .objects()
-            .map(|object| object.id())
+            .map(GameObject::id)
             .collect::<Vec<_>>()
         {
             if !self.names.contains_key(&id) {
@@ -542,7 +552,7 @@ impl Scribe {
 
     /// The words of one event; none for the engine's own bookkeeping.
     fn event(&mut self, state: &GameState, event: &Event) -> Option<String> {
-        Some(match event {
+        match event {
             Event::PriorityGranted { .. }
             | Event::PriorityPassed { .. }
             | Event::StepDone { .. }
@@ -555,7 +565,48 @@ impl Scribe {
             | Event::MulliganPhaseEnded
             | Event::AttackersChosen { .. }
             | Event::FailedDrawsChecked { .. }
-            | Event::LibraryShuffled { .. } => return self.quiet(event),
+            | Event::ManaAbilityActivated { .. }
+            | Event::ChoiceMade { .. }
+            | Event::Scried(_)
+            | Event::TriggersOrdered { .. }
+            | Event::MulliganDeclared { .. }
+            | Event::MulliganTaken { .. }
+            | Event::MulliganKept { .. }
+            | Event::SpellResolved { .. } => None,
+            Event::ManaAdded { .. }
+            | Event::ManaSpent { .. }
+            | Event::PermanentTapped { .. }
+            | Event::PermanentUntapped { .. } => {
+                self.gather(event);
+                None
+            }
+            Event::SpellCast { .. }
+            | Event::LandPlayed { .. }
+            | Event::AbilityActivated { .. }
+            | Event::AbilityTriggered(_)
+            | Event::AbilityPutOnStack(_)
+            | Event::ResolutionBegan { .. }
+            | Event::ResolutionEnded { .. } => self.stack_words(state, event),
+            Event::ZoneChanged { .. }
+            | Event::CreatureDied { .. }
+            | Event::TokenCreated(_)
+            | Event::Entered { .. }
+            | Event::CardDrawn { .. }
+            | Event::CardDiscarded { .. }
+            | Event::HandDealt { .. } => Some(self.move_words(state, event)),
+            Event::DamageDealt { .. }
+            | Event::LifeGained { .. }
+            | Event::LifeLost { .. }
+            | Event::CountersChanged(_)
+            | Event::AttackersDeclared { .. }
+            | Event::BlockersDeclared { .. } => self.combat_words(event),
+            _ => Some(self.effect_words(event)),
+        }
+    }
+
+    /// Notes a tap, an untap or mana for the line that sums them up.
+    fn gather(&mut self, event: &Event) {
+        match event {
             Event::ManaAdded {
                 player,
                 mana,
@@ -572,21 +623,30 @@ impl Scribe {
                 self.tapped.retain(|id| Some(*id) != *source);
                 self.mana
                     .push(format!("{} {}{from}{only}", seat(*player), mana.symbol()));
-                return None;
             }
             Event::ManaSpent { player, mana, .. } => {
                 let mana: String = mana.iter().map(|kind| kind.symbol()).collect();
                 self.mana.push(format!("{} SPENT {mana}", seat(*player)));
-                return None;
             }
+            Event::PermanentTapped { object } => {
+                self.tapped.push(*object);
+            }
+            Event::PermanentUntapped { object } => {
+                self.untapped.push(*object);
+            }
+            _ => {}
+        }
+    }
+
+    /// The words of a play and of what happens to an object on the stack.
+    fn stack_words(&mut self, state: &GameState, event: &Event) -> Option<String> {
+        Some(match event {
             Event::SpellCast {
                 player,
                 object,
                 choices,
             } => {
-                let from = state
-                    .object(*object)
-                    .and_then(|object| object.cast_record());
+                let from = state.object(*object).and_then(GameObject::cast_record);
                 let from = from.map_or_else(String::new, |(zone, _)| format!(" from {zone:?}"));
                 format!(
                     "{} CASTS {}{from}{}",
@@ -598,123 +658,11 @@ impl Scribe {
             Event::LandPlayed { player, object, .. } => {
                 format!("{} plays land {}", seat(*player), self.name(*object))
             }
-            Event::ZoneChanged {
-                object,
-                from,
-                to,
-                cause,
-            } => {
-                let cause = self.cut(&format!("{cause:?}"));
-                format!(
-                    "{}: {} → {} ({cause})",
-                    self.name(*object),
-                    place(*from),
-                    place(*to)
-                )
-            }
-            Event::CreatureDied { object, cause } => {
-                let last = self.shown.get(object).cloned().unwrap_or_default();
-                let to = state
-                    .object(*object)
-                    .map_or_else(|| "gone (token)".to_owned(), |card| place(card.zone()));
-                let owner = if last.is_empty() {
-                    ""
-                } else {
-                    "; last shown as "
-                };
-                format!(
-                    "{} DIES by state-based action ({cause:?}), now {to}{owner}{last}",
-                    self.name(*object)
-                )
-            }
-            Event::DamageDealt {
-                source,
-                target,
-                amount,
-                ..
-            } => {
-                let target = match target {
-                    DamageTarget::Player(player) => seat(*player),
-                    DamageTarget::Object(id) => self.name(*id),
-                };
-                let more = self.cut(&format!("{event:?}"));
-                let more = more
-                    .split("deathtouch: ")
-                    .nth(1)
-                    .unwrap_or("")
-                    .contains("Infect");
-                format!(
-                    "{} deals {amount} damage to {target}{}",
-                    self.name(*source),
-                    if more { " (as counters)" } else { "" }
-                )
-            }
-            Event::LifeGained { player, amount } => {
-                format!("{} gains {amount} life", seat(*player))
-            }
-            Event::LifeLost { player, amount } => format!("{} loses {amount} life", seat(*player)),
-            Event::CardDrawn { player, object } => {
-                format!("{} draws {}", seat(*player), self.name(*object))
-            }
-            Event::CountersChanged(change) => {
-                format!(
-                    "counters on {}: {:+} {:?}",
-                    self.target(&change.on),
-                    change.delta,
-                    change.counter
-                )
-            }
-            Event::TokenCreated(token) => {
-                let def = &token.definition;
-                let size = def
-                    .power
-                    .zip(def.toughness)
-                    .map_or_else(String::new, |(p, t)| format!(" {p}/{t}"));
-                let attacking = token.attacking.map_or_else(String::new, |to| {
-                    format!(" attacking {}", self.attacked(to))
-                });
-                let colors = self.cut(&format!("{:?}", def.colors()));
-                let tapped = if token.tapped { " tapped" } else { "" };
-                let copy = token
-                    .copy_of
-                    .as_ref()
-                    .map_or_else(String::new, |of| format!(" copy of {}", self.name(of.id)));
-                format!(
-                    "{} creates token {}{size} {colors}{copy}{tapped}{attacking}",
-                    seat(token.controller),
-                    self.name(token.object)
-                )
-            }
-            Event::AttackersDeclared { attackers, .. } if attackers.is_empty() => return None,
-            Event::AttackersDeclared { player, attackers } => {
-                let attackers: Vec<String> = attackers
-                    .iter()
-                    .map(|(id, target)| format!("{} → {}", self.name(*id), self.attacked(*target)))
-                    .collect();
-                format!("{} ATTACKS: {}", seat(*player), attackers.join(", "))
-            }
-            Event::BlockersDeclared { player, blocks } => {
-                let blocks: Vec<String> = blocks
-                    .iter()
-                    .map(|(blocker, attacker)| {
-                        format!("{} blocks {}", self.name(*blocker), self.name(*attacker))
-                    })
-                    .collect();
-                format!(
-                    "{} BLOCKS: {}",
-                    seat(*player),
-                    if blocks.is_empty() {
-                        "nothing".into()
-                    } else {
-                        blocks.join(", ")
-                    }
-                )
-            }
             Event::AbilityTriggered(triggered) => {
                 let address = AbilityRef {
                     object: triggered.source.id,
                     ability: triggered.ability,
-                    source: triggered.origin.clone(),
+                    source: triggered.origin,
                 };
                 let words = ability(state, address)
                     .filter(|_| triggered.delayed.is_none())
@@ -766,16 +714,73 @@ impl Scribe {
             Event::AbilityActivated { player, source, .. } => {
                 format!("{} ACTIVATES {}", seat(*player), self.name(source.id))
             }
-            Event::ManaAbilityActivated { .. }
-            | Event::ChoiceMade { .. }
-            | Event::Scried(_)
-            | Event::TriggersOrdered { .. }
-            | Event::MulliganDeclared { .. }
-            | Event::MulliganTaken { .. }
-            | Event::MulliganKept { .. } => return None,
-            Event::PermanentTapped { object } => {
-                self.tapped.push(*object);
-                return None;
+            Event::ResolutionBegan { object } => format!("resolving {}", self.name(*object)),
+            Event::ResolutionEnded { object, outcome } => {
+                let outcome = self.cut(&format!("{outcome:?}"));
+                if outcome.starts_with("Resolved") {
+                    return None;
+                }
+                format!("{} ended: {outcome}", self.name(*object))
+            }
+            _ => return None,
+        })
+    }
+
+    /// The words of a card or token that changes its place.
+    fn move_words(&self, state: &GameState, event: &Event) -> String {
+        match event {
+            Event::ZoneChanged {
+                object,
+                from,
+                to,
+                cause,
+            } => {
+                let cause = self.cut(&format!("{cause:?}"));
+                format!(
+                    "{}: {} → {} ({cause})",
+                    self.name(*object),
+                    place(*from),
+                    place(*to)
+                )
+            }
+            Event::CreatureDied { object, cause } => {
+                let last = self.shown.get(object).cloned().unwrap_or_default();
+                let to = state
+                    .object(*object)
+                    .map_or_else(|| "gone (token)".to_owned(), |card| place(card.zone()));
+                let owner = if last.is_empty() {
+                    ""
+                } else {
+                    "; last shown as "
+                };
+                format!(
+                    "{} DIES by state-based action ({cause:?}), now {to}{owner}{last}",
+                    self.name(*object)
+                )
+            }
+            Event::CardDrawn { player, object } => {
+                format!("{} draws {}", seat(*player), self.name(*object))
+            }
+            Event::TokenCreated(token) => {
+                let def = &token.definition;
+                let size = def
+                    .power
+                    .zip(def.toughness)
+                    .map_or_else(String::new, |(p, t)| format!(" {p}/{t}"));
+                let attacking = token.attacking.map_or_else(String::new, |to| {
+                    format!(" attacking {}", self.attacked(to))
+                });
+                let colors = self.cut(&format!("{:?}", def.colors()));
+                let tapped = if token.tapped { " tapped" } else { "" };
+                let copy = token
+                    .copy_of
+                    .as_ref()
+                    .map_or_else(String::new, |of| format!(" copy of {}", self.name(of.id)));
+                format!(
+                    "{} creates token {}{size} {colors}{copy}{tapped}{attacking}",
+                    seat(token.controller),
+                    self.name(token.object)
+                )
             }
             Event::HandDealt { player, cards } => {
                 format!(
@@ -783,10 +788,6 @@ impl Scribe {
                     seat(*player),
                     self.names_of(cards.iter().copied())
                 )
-            }
-            Event::PermanentUntapped { object } => {
-                self.untapped.push(*object);
-                return None;
             }
             Event::CardDiscarded { player, object } => {
                 format!("{} discards {}", seat(*player), self.name(*object))
@@ -807,15 +808,80 @@ impl Scribe {
                     seat(*controller)
                 )
             }
-            Event::ResolutionBegan { object } => format!("resolving {}", self.name(*object)),
-            Event::ResolutionEnded { object, outcome } => {
-                let outcome = self.cut(&format!("{outcome:?}"));
-                if outcome.starts_with("Resolved") {
-                    return None;
-                }
-                format!("{} ended: {outcome}", self.name(*object))
+            event => self.cut(&format!("{event:?}")),
+        }
+    }
+
+    /// The words of damage, life, counters and combat.
+    fn combat_words(&self, event: &Event) -> Option<String> {
+        Some(match event {
+            Event::DamageDealt {
+                source,
+                target,
+                amount,
+                ..
+            } => {
+                let target = match target {
+                    DamageTarget::Player(player) => seat(*player),
+                    DamageTarget::Object(id) => self.name(*id),
+                };
+                let more = self.cut(&format!("{event:?}"));
+                let more = more
+                    .split("deathtouch: ")
+                    .nth(1)
+                    .unwrap_or("")
+                    .contains("Infect");
+                format!(
+                    "{} deals {amount} damage to {target}{}",
+                    self.name(*source),
+                    if more { " (as counters)" } else { "" }
+                )
             }
-            Event::SpellResolved { .. } => return None,
+            Event::LifeGained { player, amount } => {
+                format!("{} gains {amount} life", seat(*player))
+            }
+            Event::LifeLost { player, amount } => format!("{} loses {amount} life", seat(*player)),
+            Event::CountersChanged(change) => {
+                format!(
+                    "counters on {}: {:+} {:?}",
+                    self.target(&change.on),
+                    change.delta,
+                    change.counter
+                )
+            }
+            Event::AttackersDeclared { attackers, .. } if attackers.is_empty() => return None,
+            Event::AttackersDeclared { player, attackers } => {
+                let attackers: Vec<String> = attackers
+                    .iter()
+                    .map(|(id, target)| format!("{} → {}", self.name(*id), self.attacked(*target)))
+                    .collect();
+                format!("{} ATTACKS: {}", seat(*player), attackers.join(", "))
+            }
+            Event::BlockersDeclared { player, blocks } => {
+                let blocks: Vec<String> = blocks
+                    .iter()
+                    .map(|(blocker, attacker)| {
+                        format!("{} blocks {}", self.name(*blocker), self.name(*attacker))
+                    })
+                    .collect();
+                format!(
+                    "{} BLOCKS: {}",
+                    seat(*player),
+                    if blocks.is_empty() {
+                        "nothing".into()
+                    } else {
+                        blocks.join(", ")
+                    }
+                )
+            }
+            event => self.cut(&format!("{event:?}")),
+        })
+    }
+
+    /// The words of an effect and of what has no words of its own.
+    fn effect_words(&self, event: &Event) -> String {
+        match event {
+            Event::LibraryShuffled { player, .. } => format!("{} shuffles", seat(*player)),
             Event::EffectCreated { effect } => {
                 let on = self.cut(&format!("{:?}", effect.selector));
                 let does = self.cut(&format!("{:?}", effect.modification));
@@ -840,7 +906,7 @@ impl Scribe {
                 format!("{} LOSES THE GAME ({reason:?})", seat(*player))
             }
             event => self.cut(&format!("{event:?}")),
-        })
+        }
     }
 
     /// The words of an ability in quotes, the first time in a turn that its source is told of.
@@ -858,20 +924,8 @@ impl Scribe {
         format!(" “{words}”")
     }
 
-    /// Events told only as part of something else; a tap that pays for mana is seen in the mana line.
-    fn quiet(&mut self, event: &Event) -> Option<String> {
-        match event {
-            Event::LibraryShuffled { player, .. } => Some(format!("{} shuffles", seat(*player))),
-            _ => None,
-        }
-    }
-
-    /// Writes what is on the table and differs from what the protocol last showed (`+` new, `~` changed, `-` gone).
-    fn table(&mut self, state: &GameState, only_changes: bool) {
-        let whole = self.shown.is_empty() && self.seats.is_empty();
-        if whole && !only_changes {
-            return;
-        }
+    /// Life, hand, library and counters of each seat that differ from what was last shown; more at the start of a turn.
+    fn seat_lines(&mut self, state: &GameState, whole: bool) -> Vec<String> {
         let mut lines = Vec::new();
         for player in state.players() {
             let id = player.id();
@@ -923,28 +977,45 @@ impl Scribe {
                 self.seats[id.index()] = brief;
             }
         }
-        if whole {
-            for id in state.commanders() {
-                let struck: Vec<String> = state
-                    .players()
-                    .iter()
-                    .map(|player| (player.id(), state.commander_damage(id, player.id())))
-                    .filter(|(_, damage)| *damage > 0)
-                    .map(|(player, damage)| format!("{damage} to {}", seat(player)))
-                    .collect();
-                let casts = state.commander_casts(id);
-                if casts > 0 {
-                    lines.push(format!(
-                        "  . commander {}: cast {casts}×, combat damage dealt: {}",
-                        self.name(id),
-                        if struck.is_empty() {
-                            "none".into()
-                        } else {
-                            struck.join(", ")
-                        }
-                    ));
-                }
+        lines
+    }
+
+    /// How often each commander was cast and whom it dealt combat damage.
+    fn commander_lines(&self, state: &GameState) -> Vec<String> {
+        let mut lines = Vec::new();
+        for id in state.commanders() {
+            let struck: Vec<String> = state
+                .players()
+                .iter()
+                .map(|player| (player.id(), state.commander_damage(id, player.id())))
+                .filter(|(_, damage)| *damage > 0)
+                .map(|(player, damage)| format!("{damage} to {}", seat(player)))
+                .collect();
+            let casts = state.commander_casts(id);
+            if casts > 0 {
+                lines.push(format!(
+                    "  . commander {}: cast {casts}×, combat damage dealt: {}",
+                    self.name(id),
+                    if struck.is_empty() {
+                        "none".into()
+                    } else {
+                        struck.join(", ")
+                    }
+                ));
             }
+        }
+        lines
+    }
+
+    /// Writes what is on the table and differs from what the protocol last showed (`+` new, `~` changed, `-` gone).
+    fn table(&mut self, state: &GameState, only_changes: bool) {
+        let whole = self.shown.is_empty() && self.seats.is_empty();
+        if whole && !only_changes {
+            return;
+        }
+        let mut lines = self.seat_lines(state, whole);
+        if whole {
+            lines.extend(self.commander_lines(state));
         }
         if whole && !state.zone(Zone::Exile).is_empty() {
             lines.push(format!(
@@ -987,10 +1058,9 @@ impl Scribe {
             }
             // A land that only tapped or untapped says nothing.
             let same = |shown: &String| shown.replace(" T ", " ") == line.replace(" T ", " ");
-            if line.contains("[Land]") || line.ends_with("basic") {
-                if self.shown.get(&id).is_some_and(same) {
-                    continue;
-                }
+            let land = line.contains("[Land]") || line.ends_with("basic");
+            if land && self.shown.get(&id).is_some_and(same) {
+                continue;
             }
             lines.push(format!("  {mark} {line}"));
         }
@@ -1005,6 +1075,42 @@ impl Scribe {
             }
         }
         self.shown = now;
+    }
+
+    /// The keywords of a permanent and the abilities something gave it.
+    fn keywords(&self, state: &GameState, id: ObjectId) -> String {
+        let mut line = String::new();
+        let keywords: BTreeSet<String> = keywords_of(state, id)
+            .into_iter()
+            .map(|keyword| {
+                keyword_text(keyword).unwrap_or_else(|| {
+                    let whole = format!("{keyword:?}");
+                    let costly = whole.contains("Cost(") || whole.contains("ManaCost");
+                    if costly {
+                        whole.split('(').next().unwrap_or("").to_owned()
+                    } else {
+                        self.cut(&whole)
+                    }
+                })
+            })
+            .collect();
+        if !keywords.is_empty() {
+            write!(
+                line,
+                " {{{}}}",
+                keywords.into_iter().collect::<Vec<_>>().join(", ")
+            )
+            .unwrap();
+        }
+        let given: Vec<String> = abilities_of(state, id)
+            .into_iter()
+            .filter(|(address, _)| matches!(address.source, AbilitySource::Granted(_)))
+            .map(|(_, rules)| rules_words(&rules).unwrap_or_else(|| "an ability".into()))
+            .collect();
+        if !given.is_empty() {
+            write!(line, " given “{}”", given.join("” “")).unwrap();
+        }
+        line
     }
 
     /// The line of one permanent: whose it is, its size and what differs from its card.
@@ -1025,7 +1131,7 @@ impl Scribe {
         if held.tapped() {
             line.push_str(" T");
         }
-        if held.summoning_sick() && now.is_creature() {
+        if held.sick_for(controller) && now.is_creature() {
             line.push_str(" sick");
         }
         if held.damage() > 0 {
@@ -1069,36 +1175,7 @@ impl Scribe {
         if now.colors != card.colors() {
             write!(line, " colors {colors}").unwrap();
         }
-        let keywords: BTreeSet<String> = keywords_of(state, id)
-            .into_iter()
-            .map(|keyword| {
-                keyword_text(keyword).unwrap_or_else(|| {
-                    let whole = format!("{keyword:?}");
-                    let costly = whole.contains("Cost(") || whole.contains("ManaCost");
-                    if costly {
-                        whole.split('(').next().unwrap_or("").to_owned()
-                    } else {
-                        self.cut(&whole)
-                    }
-                })
-            })
-            .collect();
-        if !keywords.is_empty() {
-            write!(
-                line,
-                " {{{}}}",
-                keywords.into_iter().collect::<Vec<_>>().join(", ")
-            )
-            .unwrap();
-        }
-        let given: Vec<String> = abilities_of(state, id)
-            .into_iter()
-            .filter(|(address, _)| matches!(address.source, AbilitySource::Granted(_)))
-            .map(|(_, rules)| rules_words(&rules).unwrap_or_else(|| "an ability".into()))
-            .collect();
-        if !given.is_empty() {
-            write!(line, " given “{}”", given.join("” “")).unwrap();
-        }
+        line.push_str(&self.keywords(state, id));
         if object.kind() == ObjectKind::Token {
             line.push_str(" token");
         }

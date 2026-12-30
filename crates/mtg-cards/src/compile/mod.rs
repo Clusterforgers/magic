@@ -9,6 +9,7 @@
 mod bl1_keywords;
 pub(crate) mod classify;
 mod clauses;
+mod clj2_others;
 mod czd_named;
 mod czg_aura;
 mod czh_paid;
@@ -132,6 +133,7 @@ pub fn compile_among(printed: &PrintedCard, known: Option<&BTreeSet<String>>) ->
             .map(|ability| {
                 read::mp1_spells::limited(&ability, &shown.oracle_text).unwrap_or(ability)
             })
+            .map(|ability| clj2_others::others(&ability).unwrap_or(ability))
             .collect(),
         });
     }

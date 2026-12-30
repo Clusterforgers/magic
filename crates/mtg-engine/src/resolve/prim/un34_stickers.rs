@@ -51,6 +51,26 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
 }
 
+/// Whether the player told to put a sticker on has none of the kind left that they can pay for.
+pub(super) fn clj2_none_to_put(cx: &Cx<'_>, effect: &Effect) -> Result<bool, ResolveError> {
+    let Effect::PutSticker {
+        who,
+        kind,
+        r114_free_at_most: None,
+        ..
+    } = effect
+    else {
+        return Ok(false);
+    };
+    let state = cx.state();
+    Ok(!cx.scope.players(who)?.into_iter().any(|player| {
+        r114_unused(state, player).iter().any(|(_, sticker)| {
+            kind.is_none_or(|kind| sticker.kind() == kind)
+                && sticker.tickets() <= tickets(state, player)
+        })
+    }))
+}
+
 /// The player puts stickers on, one at a time: one that must be put when `up_to` is 0, else up to that many, each
 /// optional. Each goes on an object of `on` they own (a permanent, or a card in the zone the selector names) and is an
 /// unused sticker of the kind they can pay for; with nothing to choose nothing more happens. The unique vowels of the

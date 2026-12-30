@@ -193,6 +193,7 @@ mod ce7_hosts;
 mod ce7_increase_speed;
 mod ce8_move_among;
 mod ce8_option_words;
+pub(crate) mod clj2_sources;
 pub(crate) use win_game::OPPONENT_WON;
 mod p170b_assemble;
 mod r116_assimilate;

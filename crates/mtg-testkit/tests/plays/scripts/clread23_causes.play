@@ -306,7 +306,6 @@ lib 0 Forest*2; Nissa, Genesis Mage; Memnite
 do
 cast Nissa's Encouragement
 settle
-opt 0
 refuse cards Forest; Forest
 cards Forest; Nissa, Genesis Mage
 size hand 0 2

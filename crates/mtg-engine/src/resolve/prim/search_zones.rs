@@ -61,8 +61,8 @@ fn labelled(subset: &[ZoneKind]) -> String {
 /// chooses between `count.min` and `count.max` of them among all of those zones; a library or a hand does not have to
 /// give up what it holds (CR 701.23b), so the fewest is then 0. Each zone searched is one `CardsFound` for the
 /// searcher, also when it held nothing that matches, and the cards found are bound to the name. A player who has just
-/// one zone to search is not asked which. Nothing matching is no question. The zones of another player (`of`) are all
-/// searched, with no choice among them.
+/// one zone to search is not asked which. Nothing matching is no question. The zones of the player `of` names are all
+/// searched, with no choice among them ("your library and graveyard" names the searcher).
 #[allow(clippy::too_many_lines)]
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Search {
@@ -164,10 +164,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         } else if matches.len() <= fewest {
             matches
         } else {
-            let text = super::search::cle2_whose(
-                owner,
-                wording::search_zones(&searched, filter, required, most),
-            );
+            let mut text = wording::search_zones(&searched, filter, required, most);
+            if owner.is_some() {
+                // Every zone named is searched.
+                text = text.replacen(" and/or ", " and ", 1);
+            }
+            let text = super::search::cle2_whose(owner.filter(|whose| *whose != player), text);
             match asked.cards_named(player, matches, (fewest, take.max(fewest)), text, *distinct) {
                 Ok(cards) => cards,
                 Err(stop) => return Stop::settle(Err(stop)),

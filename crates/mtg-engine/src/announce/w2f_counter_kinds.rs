@@ -1,9 +1,11 @@
 //! The kind of counter each permanent picked for "Remove a counter from a permanent you control" loses (CR 601.2h).
 //!
 //! Once every pick of the cost is made, each permanent picked for a part that removes a counter of any kind gets its
-//! kind in the order of the picks: one it holds alone is taken, and between several the player is asked with
-//! `ChooseOption`. The kinds are kept in `Choices.cost_taken.kinds` and paid with the other parts (`cast.rs`).
+//! kind in the order of the picks, once for each counter it loses: one it holds alone is taken, and between several the
+//! player is asked with `ChooseOption`. The kinds are kept in `Choices.cost_taken.kinds` and paid with the other parts
+//! (`cast.rs`).
 
+use mtg_cards::value::CounterKind;
 use mtg_core::ids::ObjectId;
 
 use super::{Ctx, Next, Work};
@@ -25,14 +27,28 @@ pub(super) fn w2f_run(ctx: &Ctx<'_>, work: &mut Work<'_>, price: &Price) -> Opti
         };
         let picked = taken.next()?;
         if pick.w2f_any_kind() {
-            needed.extend(picked.iter().copied());
+            for object in picked {
+                needed.extend(std::iter::repeat_n(*object, pick.count));
+            }
         }
     }
     let settled = work.choices.cost_kinds().len();
-    for object in needed.into_iter().skip(settled) {
+    for at in settled..needed.len() {
+        let object = needed[at];
         let on = Target::Object(ctx.state.object(object)?.reference());
+        // The counters chosen before are still on it: a kind is offered while one more of it is left.
+        let chosen: Vec<&CounterKind> = needed
+            .iter()
+            .zip(work.choices.cost_kinds())
+            .filter(|(from, _)| **from == object)
+            .map(|(_, kind)| kind)
+            .collect();
         let kinds: Vec<_> = kinds_held(ctx.state, on)
             .into_iter()
+            .filter(|(kind, held)| {
+                let gone = chosen.iter().filter(|chosen| **chosen == kind).count();
+                usize::try_from(*held).is_ok_and(|held| held > gone)
+            })
             .map(|(kind, _)| kind)
             .collect();
         let index = match (kinds.len(), work.done.w2f_kind_picked.take()) {

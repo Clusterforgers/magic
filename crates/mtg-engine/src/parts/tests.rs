@@ -105,6 +105,14 @@ fn what_is_not_a_part_is_not_read_as_one(#[case] json: &str) {
     assert_eq!(Part::read(&item(json)), Ok(None));
 }
 
+#[test]
+fn a_counter_of_any_kind_from_the_source_is_a_pick() {
+    let part = Part::read(&item(r#"{"RemoveCounters":{"count":2}}"#)).unwrap();
+    assert!(
+        matches!(part, Some(Part::Pick(pick)) if pick.kind == Kind::Counter && pick.count == 2)
+    );
+}
+
 #[rstest]
 #[case::life(r#"{"PayLife":{"Life":"You"}}"#, "Cost.PayLife.Counted")]
 #[case::energy(r#"{"PayEnergy":{"Life":"You"}}"#, "Cost.PayEnergy.Counted")]
@@ -117,7 +125,6 @@ fn what_is_not_a_part_is_not_read_as_one(#[case] json: &str) {
     "Cost.Sacrifice.Counted"
 )]
 #[case::negative(r#"{"PayLife":-1}"#, "Cost.PayLife.Counted")]
-#[case::w2f_any_kind_from_the_source(r#"{"RemoveCounters":{}}"#, "Cost.RemoveCounters.AnyKind")]
 fn an_amount_that_is_not_a_fixed_number_is_named(#[case] json: &str, #[case] name: &str) {
     assert_eq!(Part::read(&item(json)), Err(name));
 }
@@ -214,8 +221,12 @@ fn a_pick_offers_what_the_player_may_take(
     r#"{"RemoveCounters":{"counter":"charge","from":[{"Type":"Creature"}]}}"#,
     true
 )]
-#[case::c11c_two_permanents_with_the_counter(
-    r#"{"RemoveCounters":{"counter":"charge","count":2,"from":[{"Type":"Creature"}]}}"#,
+#[case::clj1d_a_permanent_with_that_many_counters(
+    r#"{"RemoveCounters":{"counter":"charge","count":3,"from":[{"Type":"Creature"}]}}"#,
+    true
+)]
+#[case::clj1d_no_permanent_with_that_many_counters(
+    r#"{"RemoveCounters":{"counter":"charge","count":4,"from":[{"Type":"Creature"}]}}"#,
     false
 )]
 #[case::c11c_no_permanent_with_the_counter(
@@ -223,7 +234,10 @@ fn a_pick_offers_what_the_player_may_take(
     false
 )]
 #[case::w2f_a_permanent_with_any_counter(r#"{"RemoveCounters":{"from":[]}}"#, true)]
-#[case::w2f_two_permanents_with_any_counter(r#"{"RemoveCounters":{"count":2,"from":[]}}"#, false)]
+#[case::clj1d_counters_of_any_kind_on_one_permanent(
+    r#"{"RemoveCounters":{"count":3,"from":[]}}"#,
+    true
+)]
 #[case::three_cards_to_discard(r#"{"Discard":{"count":3}}"#, false)]
 #[case::two_cards_to_discard(r#"{"Discard":{"count":2}}"#, true)]
 #[case::counters_put_on_the_source(r#"{"PutCounters":{"counter":"charge","count":2}}"#, true)]
@@ -525,6 +539,26 @@ fn a_random_discard_logs_its_pick_before_the_discard_and_takes_a_card_of_the_han
     assert!(game.zone(Zone::Hand(ME)).contains(object));
     let again = part(r#"{"DiscardRandom":1}"#).events(&game, ME, source, &[]);
     assert_eq!(events, again, "the same state picks the same card");
+}
+
+#[test]
+fn a_random_discard_never_takes_the_card_it_is_paid_for() {
+    let game = game();
+    let hand = game.zone(Zone::Hand(ME)).to_vec();
+    for cast in &hand {
+        let others = u32::try_from(hand.len() - 1).unwrap();
+        let all = part(&format!(r#"{{"DiscardRandom":{others}}}"#));
+        let events = all.events(&game, ME, *cast, &[]);
+        let discarded = events.iter().filter_map(|event| match event {
+            Event::CardDiscarded { object, .. } => Some(*object),
+            _ => None,
+        });
+        let mut discarded: Vec<_> = discarded.collect();
+        discarded.sort();
+        let mut rest: Vec<_> = hand.iter().copied().filter(|card| card != cast).collect();
+        rest.sort();
+        assert_eq!(discarded, rest);
+    }
 }
 
 /// The game with three ectoplasm on seat 0.

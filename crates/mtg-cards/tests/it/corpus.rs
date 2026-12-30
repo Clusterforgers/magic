@@ -605,3 +605,153 @@ fn no_intervening_if_is_written_as_the_condition_of_the_effects() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// The three ways a rule says that a target is none of those before it.
+const ANOTHER: &str = "\"Another\"";
+const APART: &str = "\"Apart\"";
+const NOT_THE_FIRST: &str = r#"{"Not":{"Is":{"Target":0}}}"#;
+
+/// The words of a line of rules text that a trigger's or an ability's rules must hold in some form, and what holds them:
+/// "Solved —" means the ability works only while the Case is solved (CR 719.3c, 702.169a), and "a second target" is
+/// another object than the first, "a third target" than both (CR 115.3).
+const WORDS_THAT_BIND: [(&str, &[&str]); 3] = [
+    ("Solved — ", &["\"Solved\""]),
+    (" a second target ", &[ANOTHER, APART, NOT_THE_FIRST]),
+    (" a third target ", &[ANOTHER, APART, NOT_THE_FIRST]),
+];
+
+/// The words of `line` its `rules` leave out.
+fn unheld_words(line: &str, rules: &str) -> Vec<&'static str> {
+    let rules = rules.replace(r#"{"Not":"Solved"}"#, "");
+    WORDS_THAT_BIND
+        .iter()
+        .filter(|(words, holds)| {
+            line.contains(words) && !holds.iter().any(|held| rules.contains(held))
+        })
+        .map(|(words, _)| *words)
+        .collect()
+}
+
+#[rstest]
+#[case::a_solved_case("Solved — Whenever you attack, draw a card.", r#"{"if":"Solved"}"#, 0)]
+#[case::an_unsolved_one(
+    "Solved — Whenever you attack, draw a card.",
+    r#"{"if":{"Not":"Solved"}}"#,
+    1
+)]
+#[case::a_second_target(
+    "Move a counter from target creature onto a second target creature.",
+    r#"{"targets":[{"what":{"Another":{}}}]}"#,
+    0
+)]
+#[case::the_same_target_twice(
+    "Move a counter from target creature onto a second target creature.",
+    r#"{"targets":[{},{}]}"#,
+    1
+)]
+fn words_that_bind_are_held_by_the_rules(
+    #[case] line: &str,
+    #[case] rules: &str,
+    #[case] unheld: usize,
+) {
+    assert_eq!(unheld_words(line, rules).len(), unheld);
+}
+
+#[test]
+fn no_rules_file_leaves_out_words_that_bind() {
+    let library = library();
+    let mut wrong = Vec::new();
+    for card in printed() {
+        let Some(rules) = library.cards().find(|rules| rules.name == card.name) else {
+            continue;
+        };
+        let text = serde_json::to_string(rules).unwrap();
+        for line in card.faces.iter().flat_map(|face| face.oracle_text.lines()) {
+            for words in unheld_words(line, &text) {
+                wrong.push(format!("{}: {words}", card.name));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The groups of permanents `rules` name by "other than this object", outside the abilities and tokens they make. The
+/// first target may say so: its word is "support", which leaves out the source of a permanent.
+fn others_of_itself(rules: &serde_json::Value, found: &mut Vec<String>) {
+    const PERMANENTS: [&str; 5] = [
+        "Artifact",
+        "Creature",
+        "Enchantment",
+        "Land",
+        "Planeswalker",
+    ];
+    match rules {
+        serde_json::Value::Array(list) => {
+            let permanents = list.iter().any(|pred| {
+                pred["Type"]
+                    .as_str()
+                    .is_some_and(|kind| PERMANENTS.contains(&kind))
+            });
+            if permanents && list.iter().any(|pred| pred == "Other") {
+                found.push(rules.to_string());
+            }
+            for held in list {
+                others_of_itself(held, found);
+            }
+        }
+        serde_json::Value::Object(fields) => {
+            for (name, held) in fields {
+                let targets = held.as_array().filter(|_| name == "targets");
+                if let Some(targets) = targets {
+                    for target in targets.iter().skip(1) {
+                        others_of_itself(target, found);
+                    }
+                } else if !matches!(name.as_str(), "token" | "GrantAbility" | "emblem") {
+                    others_of_itself(held, found);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+#[rstest]
+#[case::another_target(
+    r#"{"targets":[{"what":{"Object":[{"Type":"Creature"}]}},{"what":{"Object":["Other",{"Type":"Creature"}]}}]}"#,
+    1
+)]
+#[case::support(
+    r#"{"targets":[{"what":{"Object":["Other",{"Type":"Creature"}]}}]}"#,
+    0
+)]
+#[case::the_rest(r#"{"affected":{"Each":["Other",{"Type":"Creature"}]}}"#, 1)]
+#[case::the_other_attackers(r#"{"power":{"Count":[{"Type":"Creature"},"Other"]}}"#, 1)]
+#[case::other_spells(r#"{"what":{"Each":["Spell","Other"]}}"#, 0)]
+#[case::an_ability_it_gives(
+    r#"{"mods":[{"GrantAbility":{"Each":["Other",{"Type":"Creature"}]}}]}"#,
+    0
+)]
+fn what_a_spell_calls_other_is_found(#[case] rules: &str, #[case] times: usize) {
+    let mut found = Vec::new();
+    others_of_itself(&serde_json::from_str(rules).unwrap(), &mut found);
+    assert_eq!(found.len(), times);
+}
+
+/// An instant or a sorcery is no permanent, so "other" in its text never means other than the card.
+#[test]
+fn no_instant_or_sorcery_leaves_itself_out_of_the_permanents_it_names() {
+    let library = library();
+    let mut wrong = Vec::new();
+    for rules in library.cards() {
+        for face in &rules.faces {
+            for ability in &face.abilities {
+                if let Ability::Spell { .. } = ability {
+                    let mut found = Vec::new();
+                    others_of_itself(&serde_json::to_value(ability).unwrap(), &mut found);
+                    wrong.extend(found.iter().map(|group| format!("{}: {group}", rules.name)));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

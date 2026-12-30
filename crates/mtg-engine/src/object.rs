@@ -597,8 +597,9 @@ pub struct GameObject {
     /// The number of the turn the card was plotted in (CR 702.170), while it lies face up in exile; a zone change clears it.
     pub(crate) plotted: Option<u32>,
     /// The foretell cost the card had as it was foretold, while it lies foretold in exile: a cost a static ability gave
-    /// it in its owner's hand stays its foretell cost (CR 702.143a); a zone change clears it.
-    pub(crate) r110_foretell_cost: Option<mtg_cards::cost::Cost>,
+    /// it in its owner's hand stays its foretell cost (CR 702.143a), one for each face it can be cast as, since it may
+    /// be read off that face's mana cost (CR 709.3a); a zone change clears them.
+    pub(crate) r110_foretell_cost: Vec<(Option<u8>, mtg_cards::cost::Cost)>,
     /// The permanent a card in exile waits for: it returns to the battlefield once that permanent has left it
     /// (CR 610.3); a zone change clears it.
     pub(crate) exiled_until: Option<ObjectRef>,
@@ -691,7 +692,7 @@ impl GameObject {
             r6008_listed: None,
             adventure: None,
             plotted: None,
-            r110_foretell_cost: None,
+            r110_foretell_cost: Vec::new(),
             exiled_until: None,
             exiled_from_hand: None,
             exiled_by: None,
@@ -739,7 +740,7 @@ impl GameObject {
             r6008_listed: None,
             adventure: None,
             plotted: None,
-            r110_foretell_cost: None,
+            r110_foretell_cost: Vec::new(),
             exiled_until: None,
             exiled_from_hand: None,
             exiled_by: None,
@@ -1134,9 +1135,11 @@ impl GameObject {
         self.plotted
     }
 
-    /// The foretell cost the card kept as it was foretold, while it lies foretold in exile (CR 702.143a).
-    pub const fn r110_foretell_cost(&self) -> Option<&mtg_cards::cost::Cost> {
-        self.r110_foretell_cost.as_ref()
+    /// The foretell cost the face in use kept as the card was foretold, while it lies foretold in exile (CR 702.143a).
+    pub fn r110_foretell_cost(&self) -> Option<&mtg_cards::cost::Cost> {
+        let costs = &self.r110_foretell_cost;
+        let own = costs.iter().find(|(face, _)| *face == self.face());
+        own.or_else(|| costs.first()).map(|(_, cost)| cost)
     }
 
     /// The printed card types of the face in use (no effects applied); a bestowed Aura is no creature (CR 702.103b).
@@ -1276,7 +1279,7 @@ impl Hash for GameObject {
             until.hash(state);
         }
         // Left out while it is off, so the hash of a game that foretells no card stays what it was.
-        if let Some(cost) = &self.r110_foretell_cost {
+        for cost in &self.r110_foretell_cost {
             stable_hash(cost).hash(state);
         }
         // Left out while it is off, so the hash of a game that exiles nothing from a hand stays what it was.

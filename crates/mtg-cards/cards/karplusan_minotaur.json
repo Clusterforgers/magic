@@ -18,7 +18,7 @@
         {
           "Triggered": {
             "when": { "Did": { "action": "LostCoinFlip", "who": "You" } },
-            "targets": [{ "what": { "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } } }],
+            "targets": [{ "what": { "R112OpponentChooses": "AnyTarget" } }],
             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
           }
         }

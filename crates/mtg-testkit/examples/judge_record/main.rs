@@ -1,10 +1,13 @@
 //! Plays whole four-seat Commander games of bots and writes each as a protocol a judge can read (`docs/testing.md`,
 //! Judged games): `judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]`. For each game it writes
 //! `game-<n>.md` (what happened, step by step, with what changed on the table) and `cards-<n>.md` (the printed text of
-//! every card that left a library). `--decks` prints the tables and plays nothing.
+//! every card that left a library). `--decks` prints the tables and plays nothing. Games 1 to 24 are the first round's;
+//! the later ones have decks of one kind each, and one seat in each (the game's number modulo four) draws some of its
+//! plays.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used)]
 
 mod decks;
+mod drawn;
 mod words;
 
 use std::fmt::Write as _;
@@ -25,6 +28,7 @@ use mtg_testkit::harness::CROWDED_TABLE;
 use mtg_testkit::windows::asks;
 
 use decks::Deck;
+use drawn::{Chosen, Drawn};
 use words::Scribe;
 
 /// The seed of game `n` is this and `n`.
@@ -101,6 +105,45 @@ fn main() {
     });
 }
 
+/// The first lines of a protocol: who plays which deck.
+fn opening(n: usize, seed: u64, table: &[Deck]) -> String {
+    let mut head = format!("# Game {n} (seed {seed})\n\n");
+    for (seat, deck) in table.iter().enumerate() {
+        writeln!(
+            head,
+            "- P{seat}: {} — commander {}",
+            deck.name,
+            deck.commanders.join(" and ")
+        )
+        .unwrap();
+        let mut by_hand: Vec<&String> = deck
+            .commanders
+            .iter()
+            .chain(&deck.cards)
+            .filter(|name| decks::by_hand(name))
+            .collect();
+        by_hand.dedup();
+        if !by_hand.is_empty() {
+            writeln!(head, "  (played by hand in part: {by_hand:?})").unwrap();
+        }
+        if !deck.replaced.is_empty() {
+            writeln!(head, "  (replaced: {})", deck.replaced.join(", ")).unwrap();
+        }
+    }
+    head
+}
+
+/// The printed text of each card of `names`.
+fn texts(names: impl IntoIterator<Item = String>) -> String {
+    let mut texts = String::new();
+    for name in names {
+        if let Some(fact) = decks::facts().get(&name.to_lowercase()) {
+            writeln!(texts, "## {}\n", fact.text).unwrap();
+        }
+    }
+    texts
+}
+
 /// Plays game `n` and gives its protocol, the texts of its cards and how it ended.
 fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, String) {
     let seed = SEEDS + n as u64;
@@ -129,29 +172,16 @@ fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, 
             )
         })
         .collect();
-    let mut head = format!("# Game {n} (seed {seed})\n\n");
-    for (seat, deck) in table.iter().enumerate() {
+    let mut head = opening(n, seed, table);
+    let mut draws = (n > decks::FIRST_ROUND).then(|| {
+        let seat = n % table.len();
         writeln!(
             head,
-            "- P{seat}: {} — commander {}",
-            deck.name,
-            deck.commanders.join(" and ")
+            "- P{seat} draws one decision in six at random (marked DRAWN)"
         )
         .unwrap();
-        let mut by_hand: Vec<&String> = deck
-            .commanders
-            .iter()
-            .chain(&deck.cards)
-            .filter(|name| decks::by_hand(name))
-            .collect();
-        by_hand.dedup();
-        if !by_hand.is_empty() {
-            writeln!(head, "  (played by hand in part: {by_hand:?})").unwrap();
-        }
-        if !deck.replaced.is_empty() {
-            writeln!(head, "  (replaced: {})", deck.replaced.join(", ")).unwrap();
-        }
-    }
+        Drawn::new(seed, PlayerId::from_index(seat))
+    });
     let mut engine = Engine::new(setup).unwrap();
     let mut scribe = Scribe::new(head);
     scribe.events(&engine, engine.events());
@@ -163,7 +193,23 @@ fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, 
         }
         // A fault that stops the engine ends the protocol with its words.
         let step = catch_unwind(AssertUnwindSafe(|| {
-            let answer = answer_to(&engine, &decision, &mut brains[decision.player.index()]);
+            let brain = &mut brains[decision.player.index()];
+            let mut bots = || answer_to(&engine, &decision, brain);
+            let mut chosen = match &mut draws {
+                Some(draws) if !crowded(&engine) => draws.answer(&decision, engine.state(), bots),
+                _ => Chosen::by_bot(bots()),
+            };
+            if chosen.drawn {
+                scribe.drawn(&engine, &decision, &chosen.answer);
+                // A drawn answer the engine refuses is told, and the bot's stands.
+                if let Err(error) =
+                    apply_answer(&mut engine.clone(), &decision, chosen.answer.clone())
+                {
+                    scribe.refused_draw(&error.to_string());
+                    chosen = Chosen::by_bot(answer_to(&engine, &decision, brain));
+                }
+            }
+            let answer = chosen.answer;
             scribe.decision(&engine, &decision, &answer);
             apply_answer(&mut engine, &decision, answer.clone())
                 .map(|events| scribe.events(&engine, &events))
@@ -185,14 +231,13 @@ fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, 
             engine.state().turn().number()
         );
     }
-    let (protocol, seen) = scribe.finish(&end);
-    let mut texts = String::new();
-    for name in seen {
-        if let Some(fact) = decks::facts().get(&name.to_lowercase()) {
-            writeln!(texts, "## {}\n", fact.text).unwrap();
-        }
-    }
-    (protocol, texts, end)
+    let (protocol, names) = scribe.finish(&end);
+    (protocol, texts(names), end)
+}
+
+/// Whether the table is too full to grow.
+fn crowded(engine: &Engine) -> bool {
+    engine.state().zone(Zone::Battlefield).len() > CROWDED_TABLE
 }
 
 /// What the seat's bot answers, passes at windows a live table passes for it, and at a table too full to grow.
@@ -202,9 +247,8 @@ fn answer_to(
     brain: &mut Box<dyn mtg_testkit::brain::SeatBrain>,
 ) -> Answer {
     let state = engine.state();
-    let crowded = matches!(decision.kind, DecisionKind::Priority(_))
-        && state.zone(Zone::Battlefield).len() > CROWDED_TABLE;
-    if crowded || !asks(state, decision) {
+    let full = matches!(decision.kind, DecisionKind::Priority(_)) && crowded(engine);
+    if full || !asks(state, decision) {
         Answer::Priority(PriorityAction::Pass)
     } else {
         brain.choose(decision, Some(engine))
