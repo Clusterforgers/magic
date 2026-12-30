@@ -40,12 +40,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
-/// Whether the two steps deal damage from one source at the same time; one that counts its excess is a step of its own.
+/// Whether the two steps deal damage from one source at the same time; one that counts its excess is a step of its own,
+/// and so is a second hit on the same recipient, for one event deals damage to each once.
 fn ce8_joins(one: &Effect, other: &Effect) -> bool {
     matches!((one, other), (
-        Effect::DealDamage { source: a, excess: None, .. },
-        Effect::DealDamage { source: b, excess: None, .. },
-    ) if a == b)
+        Effect::DealDamage { source: a, to: first, excess: None, .. },
+        Effect::DealDamage { source: b, to: second, excess: None, .. },
+    ) if a == b && first != second)
 }
 
 /// The damage one step deals and what it binds.
@@ -143,7 +144,7 @@ fn dealt(
 
 #[cfg(test)]
 mod tests {
-    //! Goal: with an excess, damage to a creature beyond what is lethal to it (the toughness less the damage already marked) is counted under the name and, with a recipient named, dealt to that recipient instead while the creature takes only the lethal part; an amount that is not beyond lethal, a player as the recipient and an effect without an excess change nothing.
+    //! Goal: with an excess, damage to a creature beyond what is lethal to it (the toughness less the damage already marked) is counted under the name and, with a recipient named, dealt to that recipient instead while the creature takes only the lethal part; an amount that is not beyond lethal, a player as the recipient and an effect without an excess change nothing; steps side by side from one source are one event until one hits a recipient again, and every step is dealt once.
     use mtg_core::ids::PlayerId;
     use rstest::rstest;
 
@@ -249,5 +250,32 @@ mod tests {
     fn damage_to_a_player_has_no_excess() {
         let json = r#"{"DealDamage":{"to":"You","amount":5,"excess":{"as":"n"}}}"#;
         assert_eq!(run(&game(2, 0), json), (0, 5, Some("0:n".to_owned())));
+    }
+
+    #[rstest]
+    #[case::two_recipients(&["You", "Opponents"], &[Some(1), None])]
+    #[case::three_recipients(&["You", "Opponents", "This"], &[Some(2), None, None])]
+    #[case::one_hit_twice(&["You", "You"], &[Some(0), Some(0)])]
+    #[case::the_first_hit_again(&["You", "Opponents", "You"], &[Some(1), None, Some(0)])]
+    #[case::two_pairs(&["You", "Opponents", "You", "Opponents"], &[Some(1), None, Some(1), None])]
+    #[case::twice_then_another(&["You", "You", "Opponents"], &[Some(0), Some(1), None])]
+    fn each_step_joins_the_event_of_its_group_until_a_recipient_comes_again(
+        #[case] to: &[&str],
+        #[case] want: &[Option<usize>],
+    ) {
+        let list: Vec<Effect> = to
+            .iter()
+            .map(|to| format!(r#"{{"DealDamage":{{"to":"{to}","amount":2}}}}"#))
+            .map(|json| serde_json::from_str(&json).unwrap())
+            .collect();
+        let joined: Vec<Option<usize>> = (0..list.len())
+            .map(|at| {
+                crate::resolve::tree::ce8_group(&list[..at], &list[at], &list[at + 1..], ce8_joins)
+                    .map(|steps| steps.len())
+            })
+            .collect();
+        assert_eq!(joined, want);
+        let dealt: usize = joined.iter().flatten().map(|more| more + 1).sum();
+        assert_eq!(dealt, to.len(), "every step once");
     }
 }

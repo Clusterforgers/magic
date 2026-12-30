@@ -290,7 +290,7 @@ fn brought_back(state: &GameState, trigger: &Delayed) -> BTreeSet<ObjectId> {
     cards
 }
 
-/// The name of the cards that `effect` puts onto the battlefield under their owners.
+/// The name of the cards that `effect` puts onto the battlefield under their owners, as what they are.
 fn onto_the_battlefield(effect: &Effect) -> Option<&String> {
     match effect {
         Effect::Move {
@@ -298,6 +298,17 @@ fn onto_the_battlefield(effect: &Effect) -> Option<&String> {
             to: Destination::Battlefield { under: None, .. },
             ..
         } => Some(name),
+        Effect::Move {
+            what: Ref::Bound(name),
+            to:
+                Destination::R6502BattlefieldAs {
+                    becomes,
+                    under: None,
+                    face_down: false,
+                    ..
+                },
+            ..
+        } if becomes.is_empty() => Some(name),
         _ => None,
     }
 }

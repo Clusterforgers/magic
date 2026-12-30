@@ -123,7 +123,7 @@ fn r5513_reads_back_whole(#[case] name: &str) {
 #[case::minotaur_won_flip("Karplusan Minotaur", r#""LostCoinFlip""#, r#""Fought""#)]
 #[case::minotaur_own_choice(
     "Karplusan Minotaur",
-    r#"{ "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } }"#,
+    r#"{ "R112OpponentChooses": "AnyTarget" }"#,
     r#""AnyTarget""#
 )]
 #[case::ramses_any_attacker("Ramses, Assassin Lord", r#"{ "Subtype": "Assassin" }, "#, "")]
@@ -157,13 +157,28 @@ fn r5513_reads_back_whole(#[case] name: &str) {
 )]
 #[case::witches_both_yours(
     "Cuombajj Witches",
-    r#"{ "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } }"#,
+    r#"{ "R112OpponentChooses": "AnyTarget" }"#,
     r#""AnyTarget""#
 )]
 #[case::pentacle_your_choice(
     "Nova Pentacle",
-    r#""ChosenBy": { "who": "Opponents", "what": { "Object": [{ "Type": "Creature" }] } }"#,
+    r#""R112OpponentChooses": { "Object": [{ "Type": "Creature" }] }"#,
     r#""Object": [{ "Type": "Creature" }]"#
+)]
+#[case::minotaur_first_opponent_in_turn_order(
+    "Karplusan Minotaur",
+    r#"{ "R112OpponentChooses": "AnyTarget" }"#,
+    r#"{ "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } }"#
+)]
+#[case::witches_first_opponent_in_turn_order(
+    "Cuombajj Witches",
+    r#"{ "R112OpponentChooses": "AnyTarget" }"#,
+    r#"{ "ChosenBy": { "who": "Opponents", "what": "AnyTarget" } }"#
+)]
+#[case::pentacle_first_opponent_in_turn_order(
+    "Nova Pentacle",
+    r#""R112OpponentChooses": { "Object": [{ "Type": "Creature" }] }"#,
+    r#""ChosenBy": { "who": "Opponents", "what": { "Object": [{ "Type": "Creature" }] } }"#
 )]
 #[case::neyith_block_not_blocked("Neyith of the Dire Hunt", r#""BecomesBlocked""#, r#""Blocks""#)]
 fn r5513_a_near_miss_does_not_read_back(#[case] name: &str, #[case] from: &str, #[case] to: &str) {

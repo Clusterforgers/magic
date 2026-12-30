@@ -1914,7 +1914,7 @@ mod tests {
     )]
     #[case::life_and_a_life_land_never_the_last_together(
         asked("{B/P}{R}", Source::LifeLand, false, 3),
-        "Life",
+        "NoPayment",
         false
     )]
     #[case::no_payment_at_all(asked("{3}", Source::Plain, false, 20), "NoPayment", false)]

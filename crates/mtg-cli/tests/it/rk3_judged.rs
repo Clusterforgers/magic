@@ -135,7 +135,8 @@ pub fn run_with(
                 options.from[..(options.min.max(1) as usize).min(options.from.len())].to_vec(),
             )),
             DecisionKind::ChooseOption(_) => Answer::ChooseOption(OptionChoice(0)),
-            DecisionKind::YesNo(_) => Answer::YesNo(YesNoChoice(true)),
+            // Yes wherever it can be: nobody may do what is impossible (CR 608.2d).
+            DecisionKind::YesNo(asked) => Answer::YesNo(YesNoChoice(!asked.only_no)),
             DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
             _ => Driver::passive_answer(&decision),
         });

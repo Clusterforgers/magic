@@ -87,6 +87,34 @@ pub(crate) fn ce8_beside<'a>(
     }
 }
 
+/// The steps of `later` that happen together with `step`; `None` when it belongs to a group begun in `before`. The steps
+/// of a group all join each other, and the first that does not begins the next.
+pub(crate) fn ce8_group(
+    before: &[Effect],
+    step: &Effect,
+    later: &[Effect],
+    joins: fn(&Effect, &Effect) -> bool,
+) -> Option<Vec<Effect>> {
+    let mut group: Vec<&Effect> = Vec::new();
+    let fits = |group: &[&Effect], next: &Effect| group.iter().all(|one| joins(one, next));
+    for one in before.iter().chain([step]) {
+        if !fits(&group, one) {
+            group.clear();
+        }
+        group.push(one);
+    }
+    if group.len() > 1 {
+        return None;
+    }
+    for next in later {
+        if !fits(&group, next) {
+            break;
+        }
+        group.push(next);
+    }
+    Some(group.into_iter().skip(1).cloned().collect())
+}
+
 /// The effects that follow the one at `position` in its own list, if there is one there.
 pub(crate) fn later<'a>(
     root: &'a [Effect],

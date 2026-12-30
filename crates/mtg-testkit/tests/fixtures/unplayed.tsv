@@ -1,0 +1,5000 @@
+Sol Ring	cast		
+Arcane Signet	cast		
+Swords to Plowshares	cast		
+Swiftfoot Boots	cast	PrintedKeyword(1)	
+Lightning Greaves	cast	PrintedKeyword(1)	
+Path to Exile	cast		
+Fellwar Stone	cast		
+Cultivate	cast		
+Thought Vessel	cast		
+Farseek	cast		
+Beast Within	cast		
+Chaos Warp	cast		
+Rampant Growth	cast		
+Mind Stone	cast	Draw	
+An Offer You Can't Refuse	cast		
+Birds of Paradise	cast		
+Skullclamp	cast	PrintedKeyword(2)	
+Solemn Simulacrum	cast		
+Reanimate	cast		
+Commander's Sphere	cast	Draw	
+Toxic Deluge	cast		
+Swan Song	held		
+Generous Gift	cast		
+Smothering Tithe	cast		
+Brainstorm	cast		
+Deflecting Swat	cast		
+Esper Sentinel	cast		
+Talisman of Dominance	cast		
+Garruk's Uprising	cast		
+Feed the Swarm	cast		
+Frantic Search	cast		
+The One Ring	cast	Draw, PutCounters	
+Vandalblast	held		
+Elvish Mystic	cast		
+Phyrexian Arena	cast		
+Jeska's Will	cast		
+Propaganda	cast		
+Sakura-Tribe Elder	cast	Move, Search, Shuffle	
+Mana Drain	cast		
+Victimize	cast		
+Wayfarer's Bauble	cast	Move, Search, Shuffle	
+Deadly Dispute	cast		
+Roaming Throne	cast		
+Talisman of Hierarchy	cast		
+Blood Artist	cast		
+Ponder	cast		
+Mana Vault	cast		
+Talisman of Conviction	cast		
+Pongify	cast		
+Chrome Mox	cast		
+Dimir Signet	cast		
+Herald's Horn	cast		
+Sink into Stupor // Soporific Springs	-		
+Austere Command	cast		
+Worldly Tutor	cast		
+Night's Whisper	cast		
+Izzet Signet	cast		
+Farewell	cast		
+Return of the Wildspeaker	cast		
+Boros Charm	cast		
+Akroma's Will	cast		
+Tireless Provisioner	cast		
+Idol of Oblivion	cast	CreateToken	
+Orzhov Signet	cast		
+Thran Dynamo	cast		
+Storm-Kiln Artist	cast		
+Professional Face-Breaker	cast		ExileTop, Rule, Rule MayCast
+Patchwork Banner	cast		
+Village Rites	cast		
+Impact Tremors	cast		
+Mox Amber	cast		
+Rapid Hybridization	cast		
+Preordain	cast		
+Beast Whisperer	cast		
+Fyndhorn Elves	cast		
+Ornithopter of Paradise	cast		
+Crop Rotation	held		
+Animate Dead	cast		
+Thrill of Possibility	cast		
+Rhythm of the Wild	cast		
+The Great Henge	cast		
+Sensei's Divining Top	cast	LookAtTop, Move	Draw, Move
+Malakir Rebirth // Malakir Mire	-		
+Mirkwood Bats	cast		
+Sign in Blood	cast		
+Zulaport Cutthroat	cast		
+Sword of the Animist	cast	PrintedKeyword(2)	
+Explore	cast		
+Gamble	held		
+Gray Merchant of Asphodel	cast		
+Morbid Opportunist	cast		
+Growth Spiral	cast		
+Mox Diamond	held		
+Harrow	cast		
+Bloom Tender	cast		
+Everflowing Chalice	cast		
+Archmage Emeritus	cast		
+Boros Signet	cast		
+Grand Abolisher	cast		
+Viscera Seer	cast		Scry
+Sylvan Library	cast		
+Orcish Bowmasters	cast		
+Syr Konrad, the Grim	cast	Mill	
+Academy Manufactor	cast		
+Withering Torment	cast		
+Untimely Malfunction	cast		
+Force of Negation	cast		
+Snap	cast		
+Hullbreaker Horror	cast		
+Bolas's Citadel	cast		
+Etali, Primal Storm	cast		
+Ragavan, Nimble Pilferer	cast		
+Seedborn Muse	cast		
+Aetherize	cast		
+Reality Shift	cast		
+Mana Geyser	cast		
+Ruby Medallion	cast		
+Seething Song	cast		
+Braids, Arisen Nightmare	cast		
+Exploration	cast		
+Finale of Devastation	cast		
+Avenger of Zendikar	cast		
+Urza's Incubator	cast		
+Dryad of the Ilysian Grove	cast		
+Phyrexian Metamorph	cast		
+Rakdos Charm	held		
+Bastion of Remembrance	cast		
+Harmonize	cast		
+Azusa, Lost but Seeking	cast		
+Loran of the Third Path	cast	Draw	
+Whispersilk Cloak	cast	PrintedKeyword(1)	
+Reclamation Sage	cast		
+Sevinne's Reclamation	cast		
+Damn	cast		
+Putrefy	cast		
+Buried Alive	held		
+Land Tax	cast		
+Dawn's Truce	cast		
+Aetherflux Reservoir	cast		
+Baleful Strix	cast		
+Spark Double	cast		
+Pact of Negation	cast		
+Branching Evolution	cast		
+Go for the Throat	cast		
+Vanquisher's Banner	cast		
+Rampaging Baloths	cast		
+Underworld Breach	cast		
+Forgotten Ancient	cast		
+Silence	held		
+Toski, Bearer of Secrets	cast		
+Kutzil, Malamet Exemplar	cast		
+Evolution Sage	cast		
+Kami of Whispered Hopes	cast		
+Selvala, Heart of the Wilds	cast		
+Mystic Forge	cast	ExileTop	
+Dispatch	held		
+Cursed Mirror	cast		
+Welcoming Vampire	cast		
+Ephemerate	cast		
+Mondrak, Glory Dominus	cast	PutCounters	
+Enduring Vitality	cast		
+Unnatural Growth	cast		
+Simian Spirit Guide	cast		
+Cabal Ritual	cast		
+Bident of Thassa	cast		Rule, Rule MustAttack
+Living Death	cast		
+Thassa's Oracle	cast		
+Disciple of Freyalise // Garden of Freyalise	-		
+Entish Restoration	cast		
+Tamiyo's Safekeeping	cast		
+Goblin Bombardment	cast	DealDamage	
+Supreme Verdict	cast		
+Commander's Plate	cast	PrintedKeyword(2)	
+Pyroblast	cast		
+Rise of the Dark Realms	cast		
+Tatyova, Benthic Druid	cast		
+Maskwood Nexus	cast	CreateToken	
+Adeline, Resplendent Cathar	cast		
+Faeburrow Elder	cast		
+Birgi, God of Storytelling // Harnfel, Horn of Bounty	-		
+Blasphemous Edict	cast		
+Ramunap Excavator	cast		
+Talisman of Resilience	cast		
+Unwinding Clock	cast		
+Terror of the Peaks	cast		
+Valakut Awakening // Valakut Stoneforge	-		
+Massacre Wurm	cast		
+Bolt Bend	cast		
+Exquisite Blood	cast		
+Felidar Retreat	cast		
+Burnished Hart	cast	Move, Search, Shuffle	
+Necropotence	cast	DelayedTrigger, ExileHidden, Move	
+Gitaxian Probe	cast		
+Wishclaw Talisman	cast		
+Redirect Lightning	cast		
+Relic of Legends	cast		
+Ripples of Undeath	cast		
+Bender's Waterskin	cast		
+The Reaver Cleaver	cast	PrintedKeyword(1)	
+Green Sun's Zenith	cast		
+Hedron Archive	cast	Draw	
+Sword of Feast and Famine	cast	PrintedKeyword(2)	
+Displacer Kitten	cast		
+Elemental Bond	cast		
+Mindbreak Trap	cast		
+Laboratory Maniac	cast		
+Goblin Anarchomancer	cast		
+Return the Favor	cast		
+Brotherhood Regalia	cast	PrintedKeyword(3)	
+Basalt Monolith	cast		Untap
+Marionette Apprentice	cast		
+Unbreakable Formation	cast		
+Conduit of Worlds	cast	CastFromZone, If, Rule, Rule Cant	
+Worn Powerstone	cast		
+Hexing Squelcher	cast		
+Saw in Half	cast		
+Grave Pact	cast		
+Reprieve	cast		
+Teferi's Ageless Insight	cast		
+Darksteel Mutation	cast		
+Six	cast		
+Culling Ritual	held		
+Ghostly Flicker	cast		
+Opposition Agent	cast		
+Puresteel Paladin	cast		
+Crucible of Worlds	cast		
+Emry, Lurker of the Loch	cast	Rule, Rule MayCast	
+Carrion Feeder	cast		PutCounters
+Cloud Key	cast		
+Hydroelectric Specimen // Hydroelectric Laboratory	-		
+Realmwalker	cast		
+Tribute to the World Tree	cast		
+Banner of Kinship	cast		
+Trouble in Pairs	cast		
+Archdruid's Charm	cast		
+Ancient Copper Dragon	cast		
+Dig Through Time	cast		
+Ophiomancer	cast		
+Noxious Revival	cast		
+Caretaker's Talent	cast	BecomeLevel	
+Harmonic Prodigy	cast		
+Goreclaw, Terror of Qal Sisma	cast		
+All That Glitters	cast		
+Simic Signet	cast		
+Plaguecrafter	cast		
+Incubation Druid	cast	Adapt	
+Ozolith, the Shattered Spire	cast	PutCounters	
+Borne Upon a Wind	cast		
+Rite of Flame	cast		
+Imp's Mischief	cast		
+Midnight Clock	cast	PutCounters	
+Distant Melody	cast		
+Bontu's Monument	cast		
+Trailblazer's Boots	cast	PrintedKeyword(1)	
+Knight of the White Orchid	cast		
+Gravecrawler	cast		
+Elspeth, Storm Slayer	cast	AddKeyword, Continuous, PutCounters; CreateToken; Destroy	
+Sea Gate Restoration // Sea Gate, Reborn	-		
+Tireless Tracker	cast		
+Ancient Greenwarden	cast		
+The Earth Crystal	cast	PutCounters	
+Into the Flood Maw	cast		
+Mentor of the Meek	cast		
+Intangible Virtue	cast		
+Archaeomancer's Map	cast		
+Wood Elves	cast		
+Goblin Electromancer	cast		
+Shared Animosity	cast		
+Kindred Dominance	cast		
+Innkeeper's Talent	cast	BecomeLevel	
+Aggravated Assault	cast	AddPhase, Untap	
+Chain Reaction	cast		
+Archivist of Oghma	cast		
+Wrath of God	cast		
+Sundering Eruption // Volcanic Fissure	-		
+Howling Mine	cast		
+Fact or Fiction	cast		
+Charcoal Diamond	cast		
+Whip of Erebos	cast	AddKeyword, Continuous, DelayedTrigger, Exile, Move, Shield	
+Narset's Reversal	cast		
+Hammer of Nazahn	cast	PrintedKeyword(2)	
+Palladium Myr	cast		
+Flare of Fortitude	cast		
+Enduring Innocence	cast		
+Hellkite Tyrant	cast		
+Lion's Eye Diamond	cast		
+Chimil, the Inner Sun	cast		
+Veyran, Voice of Duality	cast		
+Spelunking	cast		
+Elvish Spirit Guide	cast		
+Golgari Signet	cast		
+Kenrith's Transformation	cast		
+Loyal Apprentice	cast		
+Leyline of Anticipation	cast		
+Valley Floodcaller	cast		
+Drannith Magistrate	cast		
+Isochron Scepter	cast		CastFromZone, CopyCard, RepeatEach
+Collective Resistance	cast		
+Bloodchief Ascension	cast		
+Eldritch Evolution	cast		
+Cloudshift	cast		
+Vanquish the Horde	cast		
+Imprisoned in the Moon	cast		
+Terrasymbiosis	cast		
+Twinflame Tyrant	cast		
+Kaya's Ghostform	held		
+Springbloom Druid	cast		
+Bitter Triumph	cast		
+Fleshbag Marauder	cast		
+Steel Overseer	cast	PutCounters	
+Enduring Tenacity	cast		
+Niv-Mizzet, Parun	cast		
+High Tide	held		
+Meteor Golem	cast		
+Urza, Lord High Artificer	cast	ExileTop, Rule, Rule MayCast, Shuffle	
+Danitha Capashen, Paragon	cast		
+Etali, Primal Conqueror // Etali, Primal Sickness	-		
+Ranger-Captain of Eos	cast		Rule, Rule Cant
+Talrand, Sky Summoner	cast		
+Mizzix's Mastery	cast		
+Tocasia's Welcome	cast		
+Colossus Hammer	cast	PrintedKeyword(1)	
+Sky Diamond	cast		
+Ayara, First of Locthwain	cast		Draw
+Wonder	cast		
+Sigarda's Aid	cast		
+Yawgmoth, Thran Physician	cast	Draw, PutCounters	Proliferate
+Forsaken Monument	cast		
+High Fae Trickster	cast		
+Raise the Palisade	cast		
+Dragon Tempest	cast		
+Enduring Curiosity	cast		
+Ripples of Potential	held		
+Buster Sword	cast	PrintedKeyword(2)	
+Heraldic Banner	cast		
+Delney, Streetwise Lookout	cast		
+Aesi, Tyrant of Gyre Strait	cast		
+Tear Asunder	cast		
+Curse of the Swine	cast		
+Bloodletter of Aclazotz	cast		
+The Soul Stone	cast		Harness
+Fiery Emancipation	cast		
+Loot, Exuberant Explorer	cast	Choose, LookAtTop, Move, Reveal	
+Thoughtcast	cast		
+Nadier's Nightblade	cast		
+Boromir, Warden of the Tower	cast	AddKeyword, Continuous, RingTempts	
+Kodama of the West Tree	cast		
+Breach the Multiverse	cast		
+Padeem, Consul of Innovation	cast		
+Reconnaissance	cast		RemoveFromCombat, Untap
+Thousand-Year Elixir	cast	Untap	
+Rite of Replication	cast		
+Rishkar, Peema Renegade	cast		
+Disrupt Decorum	cast		
+Murder	cast		
+Throne of Eldraine	cast		
+Descent into Avernus	cast		
+City on Fire	cast		
+Tragic Slip	cast		
+Solphim, Mayhem Dominus	cast		PutCounters
+Tempt with Discovery	cast		
+Burgeoning	cast		
+The Gitrog Monster	cast		
+Promise of Loyalty	cast		
+Sword of Hearth and Home	cast	PrintedKeyword(2)	
+Reconnaissance Mission	cast		
+Kappa Cannoneer	cast		
+Essence Flux	cast		
+Demonic Consultation	held		
+Ojer Taq, Deepest Foundation // Temple of Civilization	-		
+Krenko, Tin Street Kingpin	cast		
+Bastion Protector	cast		
+Alhammarret's Archive	cast		
+Peregrine Drake	cast		
+Caged Sun	cast		
+Metallic Mimic	cast		
+Desperate Ritual	cast		
+Approach of the Second Sun	cast		
+Irenicus's Vile Duplication	cast		
+Blightsteel Colossus	cast		
+Cut a Deal	cast		
+Crashing Drawbridge	cast	AddKeyword, Continuous	
+Ichor Wellspring	cast		
+Cyberdrive Awakener	cast		
+Dusk // Dawn	cast		
+Devoted Druid	cast	Untap	
+Coat of Arms	cast		
+Moraug, Fury of Akoum	cast		
+Mask of Memory	cast	PrintedKeyword(1)	
+Teleportation Circle	cast		
+Narset, Parter of Veils	cast	Choose, LookAtTop, Move, Reveal	
+Karmic Guide	cast		
+Eerie Interlude	cast		
+Cruel Celebrant	cast		
+Mechanized Production	cast		
+Angel of the Ruins	cast		
+Chain of Vapor	cast		
+Decimate	cast		
+Kardur, Doomscourge	cast		
+Fumigate	cast		
+Last March of the Ents	cast		
+Kodama of the East Tree	cast		
+Loxodon Warhammer	cast	PrintedKeyword(1)	
+Razorkin Needlehead	cast		
+Annie Joins Up	cast		
+Combat Celebrant	cast		
+Moldervine Reclamation	cast		
+Torbran, Thane of Red Fell	cast		
+Mirror Entity	cast	AddAllCreatureTypes, Continuous, SetPT	
+Noxious Gearhulk	cast		
+Rewind	cast		
+Force of Vigor	cast		
+Arasta of the Endless Web	cast		
+Managorger Hydra	cast		
+Nyxbloom Ancient	cast		
+Tataru Taru	cast		
+Spellskite	cast	ChangeTargets	
+Combustible Gearhulk	cast		
+Nettlecyst	cast	PrintedKeyword(2)	
+Yahenni, Undying Partisan	cast	AddKeyword, Continuous	
+Destiny Spinner	cast	AddKeyword, AddSubtype, AddType, Continuous, SetPT	
+Training Grounds	cast		
+Midnight Reaper	cast		
+Herd Heirloom	cast	AddKeyword, Continuous, GrantAbility	
+Syphon Mind	cast		
+Elesh Norn, Mother of Machines	cast		
+Hour of Reckoning	cast		
+Herald of Secret Streams	cast		
+Genji Glove	cast	PrintedKeyword(2)	
+Charismatic Conqueror	cast		
+Pest Infestation	cast		
+Roiling Regrowth	cast		
+Setessan Champion	cast		
+Unwind	cast		
+Wayward Swordtooth	cast		
+Portal to Phyrexia	cast		
+Karlach, Fury of Avernus	cast		
+Hunter's Insight	cast		
+Chatterfang, Squirrel General	cast		Continuous, ModifyPT
+Door of Destinies	cast		
+K'rrik, Son of Yawgmoth	cast		
+The Reality Chip	cast		PrintedKeyword(2)
+Jace, Wielder of Mysteries	cast	Draw, Mill	
+Strix Serenade	cast		
+Ghalta, Stampede Tyrant	cast		
+Krenko, Mob Boss	cast	CreateToken	
+Vivi Ornitier	cast		
+Ugin, the Ineffable	cast	CreateToken, DelayedTrigger, ExileTop, Move; Destroy	
+Marvin, Murderous Mimic	cast		
+Ocelot Pride	cast		
+Mishra's Bauble	cast	DelayedTrigger, Draw, LookAtTop	
+Prismari Command	cast		
+Kozilek, Butcher of Truth	cast		
+Secret Rendezvous	cast		
+Anim Pakal, Thousandth Moon	cast		
+Not Dead After All	cast		
+Drakuseth, Maw of Flames	cast		
+Cathartic Reunion	held		
+Marble Diamond	cast		
+Great Train Heist	cast		
+Nezahal, Primal Tide	cast		
+Gisela, Blade of Goldnight	cast		
+Up the Beanstalk	cast		
+Lumra, Bellow of the Woods	cast		
+Exemplar of Light	cast		
+Teferi, Time Raveler	cast	Draw, Move; Rule, Rule MayCast	
+Deflecting Palm	held		
+Kalonian Hydra	cast		
+Badgermole Cub	cast		
+Twilight Prophet	cast		
+Crackle with Power	cast		
+Windcrag Siege	cast		
+The Darkness Crystal	cast	Move	
+Plumb the Forbidden	cast		
+Fiery Inscription	cast		
+Nightscape Familiar	cast	Regenerate	
+Ravenous Chupacabra	cast		
+Fireshrieker	cast	PrintedKeyword(1)	
+Tezzeret, Cruel Captain	cast	PutCounters, Untap	Move, Search, Shuffle
+Soul Shatter	cast		
+Augur of Autumn	cast		
+Titania, Protector of Argoth	cast		
+Tekuthal, Inquiry Dominus	cast		
+Enduring Courage	cast		
+Requisition Raid	cast		
+Tarrian's Soulcleaver	cast	PrintedKeyword(2)	
+Painful Quandary	cast		
+Neheb, the Eternal	cast		
+Zopandrel, Hunger Dominus	cast	PutCounters	
+Stock Up	cast		
+Kambal, Profiteering Mayor	cast		
+Siren Stormtamer	cast	Counter	
+Summon: Bahamut	cast		
+Dark Confidant	cast		
+Notion Thief	cast		
+Forge Anew	cast		
+Xenagos, God of Revels	cast		
+Magda, Brazen Outlaw	cast		
+Marwyn, the Nurturer	cast		
+Kediss, Emberclaw Familiar	cast		
+Artisan of Kozilek	cast		
+Legion Leadership // Legion Stronghold	-		
+Steel Hellkite	cast		Continuous, ModifyPT; Destroy
+Wan Shi Tong, Librarian	cast		
+Primal Vigor	cast		
+Starfield Mystic	cast		
+Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel	-		
+Shark Typhoon	gone		
+Arachnogenesis	cast		
+Expedite	cast		
+Skyclave Apparition	cast		
+Bane of Progress	cast		
+Sphere Grid	cast		
+Migration Path	cast		
+Vorinclex, Monstrous Raider	cast		
+Liberator, Urza's Battlethopter	cast		
+Chromatic Orrery	cast	Draw	
+Waste Not	cast		
+Electro, Assaulting Battery	cast		
+Coveted Jewel	cast		
+Lethal Scheme	cast		
+Vraska, Betrayal's Sting	cast	Cle2SetArtifactTypes, Continuous, GrantAbility, LoseAbilities, SetTypes	Draw, LoseLife, Proliferate
+Cleansing Nova	cast		
+Amulet of Vigor	cast		
+Scourge of the Throne	cast		
+Rosie Cotton of South Lane	cast		
+Archfiend of Ifnir	cast		
+Duelist's Heritage	cast		
+Topiary Stomper	cast		
+Hedge Shredder	cast	PrintedKeyword(2)	
+Astral Cornucopia	cast		
+Formidable Speaker	cast		Untap
+Gleaming Splendor	cast		Draw
+Past in Flames	cast		
+Mahadi, Emporium Master	cast		
+Scapeshift	held		
+Alexios, Deimos of Kosmos	cast		
+Exalted Sunborn	cast		
+Elenda, the Dusk Rose	cast		
+Undying Malice	cast		
+Vexing Bauble	cast		Draw
+Flare of Malice	cast		
+Keeper of the Accord	cast		
+Defense of the Heart	cast		
+Wandering Archaic // Explore the Vastlands	-		
+Kiki-Jiki, Mirror Breaker	cast	CreateToken, DelayedTrigger, Sacrifice	
+Dragonspeaker Shaman	cast		
+Thassa, Deep-Dwelling	cast	Tap	
+Simic Ascendancy	cast	PutCounters	
+Vigor	cast		
+Timeless Witness	cast		
+Weftstalker Ardent	cast		
+Mikaeus, the Unhallowed	cast		
+Mirage Mirror	cast	BecomeCopy	
+Conqueror's Flail	cast	PrintedKeyword(2)	
+Soul-Guide Lantern	cast	Draw	Exile
+Key to the City	cast	CantBeBlocked, Continuous	
+Palantír of Orthanc	cast		
+Sword of Fire and Ice	cast	PrintedKeyword(2)	
+Laelia, the Blade Reforged	cast		
+Shimmer Myr	cast		
+Staff of Compleation	cast		Destroy; Draw; Proliferate; Untap
+Martial Coup	cast		
+Endurance	cast		
+Leyline Axe	cast	PrintedKeyword(2)	
+Brass's Bounty	cast		
+Persist	cast		
+Baral, Chief of Compliance	cast		
+Genesis Wave	cast		
+Sephara, Sky's Blade	cast		
+Ad Nauseam	cast		
+Grave Titan	cast		
+Dreadhorde Invasion	cast		
+Crime Novelist	cast		
+Colossal Majesty	cast		
+Cavern-Hoard Dragon	cast		
+Glissa Sunslayer	cast		
+All Will Be One	cast		
+Cloud of Faeries	cast		
+Giver of Runes	cast	Either	
+Priest of Forgotten Gods	cast	AddMana, Draw, LoseLife, Sacrifice	
+Electrodominance	cast		
+Ulamog, the Infinite Gyre	cast		
+Agatha's Soul Cauldron	cast	Exile, PutCounters, Reflexive	
+Haliya, Guided by Light	cast		
+Coiling Oracle	cast		
+Thousand-Year Storm	cast		
+Waterlogged Teachings // Inundated Archive	-		
+Bonehoard Dracosaur	cast		
+Forensic Gadgeteer	cast		
+Duskshell Crawler	cast		
+Adrix and Nev, Twincasters	cast		
+Butcher of Malakir	cast		
+Cleric Class	cast	BecomeLevel	
+Rankle, Master of Pranks	cast		
+Delayed Blast Fireball	cast		
+Invasion of Ikoria // Zilortha, Apex of Ikoria	-		
+Rings of Brighthearth	cast		
+Call of the Ring	cast		
+Ghostly Pilferer	cast	CantBeBlocked, Continuous	
+Weathered Wayfarer	cast	Move, Search, Shuffle	
+Legolas's Quick Reflexes	cast		
+Lae'zel, Vlaakith's Champion	cast		
+Baleful Mastery	cast		
+Mantle of the Ancients	cast		
+Prosperous Innkeeper	cast		
+Caduceus, Staff of Hermes	cast	PrintedKeyword(2)	
+No Mercy	cast		
+Snapcaster Mage	cast		
+Beledros Witherbloom	cast		Untap
+Decree of Pain	cast		
+Fake Your Own Death	cast		
+Echoes of Eternity	cast		
+Deep Analysis	cast		
+Time Wipe	cast		
+Feign Death	cast		
+Elixir of Immortality	cast	GainLife, Move	
+Ancient Silver Dragon	cast		
+Iroas, God of Victory	cast		
+Wave Goodbye	cast		
+Eldrazi Monument	cast		
+Drown in the Loch	cast		
+Chandra, Torch of Defiance	cast	CastFromZone, ExileTop; DealDamage	AddMana
+Isshin, Two Heavens as One	cast		
+Lifecrafter's Bestiary	cast		
+Temur Battle Rage	cast		
+Mystic Confluence	cast		
+Dark Deal	cast		
+Guide of Souls	cast		
+Insidious Roots	cast		
+The Water Crystal	cast	Mill	
+Triskaidekaphile	cast	Draw	
+Treasure Nabber	cast		
+Thalia, Heretic Cathar	cast		
+Koma, Cosmos Serpent	cast		
+Rain of Riches	cast		
+Cover of Darkness	cast		
+Odric, Lunarch Marshal	cast		
+In Garruk's Wake	cast		
+Misdirection	cast		
+Fell the Mighty	cast		
+Disciple of Bolas	cast		
+Scourge of Valkas	cast		Continuous, ModifyPT
+Planar Genesis	cast		
+Gratuitous Violence	cast		
+Meren of Clan Nel Toth	cast		
+Final Fortune	held		
+Gifts Ungiven	cast		
+Acidic Slime	cast		
+Stubborn Denial	cast		
+Case of the Locked Hothouse	cast		
+Myrel, Shield of Argive	cast		
+Ojer Axonil, Deepest Might // Temple of Power	-		
+Dragonmaster Outcast	cast		
+Codsworth, Handy Helper	cast		
+Blood Moon	cast		
+Surrak and Goreclaw	cast		
+Creeping Bloodsucker	cast		
+Exploration Broodship	cast	PrintedKeyword(0)	
+Hydroid Krasis	cast		
+Mazirek, Kraul Death Priest	cast		
+It That Betrays	cast		
+Artist's Talent	cast	BecomeLevel	
+Dour Port-Mage	cast	Move	
+Rumor Gatherer	cast		
+Drana, Liberator of Malakir	cast		
+Kozilek, the Great Distortion	cast		
+Ulamog, the Defiler	cast		
+Ugin, the Spirit Dragon	cast	DealDamage; Exile	
+Malcolm, Alluring Scoundrel	cast		
+Archfiend of Depravity	cast		
+Phelia, Exuberant Shepherd	cast		
+Bloodforged Battle-Axe	cast	PrintedKeyword(2)	
+Uro, Titan of Nature's Wrath	cast		
+Tergrid, God of Fright // Tergrid's Lantern	-		
+Marionette Master	cast		
+Smuggler's Surprise	cast		
+Morophon, the Boundless	cast		
+Eldrazi Conscription	cast		
+Unstoppable Slasher	cast		
+Seize the Day	cast		
+Valakut Exploration	cast		
+Desynchronization	cast		
+Ashling, Flame Dancer	cast		
+Losheel, Clockwork Scholar	cast		
+Cultivator Colossus	cast		
+Stitch Together	cast		
+Shriekmaw	cast		
+Feldon of the Third Path	cast	AddKeyword, Continuous, CreateToken, DelayedTrigger, Sacrifice	
+March of Swirling Mist	cast		
+Urza's Ruinous Blast	-		
+Consuming Aberration	cast		
+Elvish Warmaster	cast	AddKeyword, Continuous, ModifyPT	
+Kiora's Follower	cast	Untap	
+Giada, Font of Hope	cast		
+Siege-Gang Commander	cast	DealDamage	
+Golgari Charm	cast		
+Felidar Sovereign	cast		
+Brass's Tunnel-Grinder // Tecutlan, the Searing Rift	-		
+Zetalpa, Primal Dawn	cast		
+Chameleon, Master of Disguise	cast		
+Sunscorch Regent	cast		
+Galadriel's Dismissal	cast		
+Sword of Vengeance	cast	PrintedKeyword(1)	
+Parting Gust	cast		
+Chainer, Nightmare Adept	cast	Rule, Rule MayCast	
+Inspiring Overseer	cast		
+End-Raze Forerunners	cast		
+Maddening Cacophony	held		
+Sting, the Glinting Dagger	cast	PrintedKeyword(3)	
+Defiler of Vigor	cast		
+Illusionist's Bracers	cast	PrintedKeyword(1)	
+Call the Coppercoats	cast		
+Twenty-Toed Toad	cast		
+Death Baron	cast		
+The Skullspore Nexus	cast	Continuous, ModifyPT	
+Unleash Fury	cast		
+Flashback	held		
+Loyal Warhound	cast		
+Wild-Magic Sorcerer	cast		
+Smuggler's Share	cast		
+Trumpeting Carnosaur	cast		
+Battle Hymn	cast		
+Druid Class	cast	BecomeLevel	
+Tetsuko Umezawa, Fugitive	cast		
+Felidar Guardian	cast		
+Ondu Spiritdancer	cast		
+Grenzo, Havoc Raiser	cast		
+Run Away Together	cast		
+Blood Money	cast		
+Metalwork Colossus	cast		
+Nissa, Who Shakes the World	cast	AddKeyword, AddSubtype, AddType, Continuous, PutCounters, SetPT, Untap	
+Gwenna, Eyes of Gaea	cast		
+Woe Strider	cast		Scry
+Runaway Steam-Kin	cast		
+Murderous Rider // Swift End	-		
+Alesha, Who Laughs at Fate	cast		
+Oversold Cemetery	cast		
+Thran Power Suit	cast	PrintedKeyword(1)	
+Kaldra Compleat	cast	PrintedKeyword(3)	
+Ugin, Eye of the Storms	cast	Draw, GainLife	AddMana
+Lively Dirge	cast		
+Winds of Rath	cast		
+Renewed Solidarity	cast		
+Shore Up	cast		
+Extraplanar Lens	cast		
+Allosaurus Shepherd	cast	AddSubtype, Continuous, SetPT	
+Ardenn, Intrepid Archaeologist	cast		
+Sword of Truth and Justice	cast	PrintedKeyword(2)	
+Poison-Tip Archer	cast		
+Twinning Staff	cast		
+Gingerbrute	cast	CantBeBlockedBy, Continuous; GainLife	
+Massacre Girl, Known Killer	cast		
+Jin-Gitaxias, Core Augur	cast		
+Soulherder	cast		
+Gift of the Viper	cast		
+Lyra Dawnbringer	cast		
+Praetor's Grasp	cast		
+Deepglow Skate	cast		
+Fathom Mage	cast		
+Hoarding Broodlord	cast		
+Mirror Box	cast		
+Moonsilver Key	cast	Move, Search, Shuffle	
+Overrun	cast		
+Open the Way	cast		
+Jaxis, the Troublemaker	cast	AddKeyword, Continuous, CreateToken, DelayedTrigger, GrantAbility, Sacrifice	
+Jin-Gitaxias, Progress Tyrant	cast		
+Leyline of the Guildpact	cast		
+The Scarab God	cast	CreateToken, Exile	
+Intruder Alarm	cast		
+Horizon Explorer	cast		
+Timely Ward	cast		
+Ingenious Artillerist	cast		
+Proft's Eidetic Memory	cast		
+Orim's Chant	cast		
+Glen Elendra Archmage	cast	Counter	
+Talion, the Kindly Lord	cast		
+Disallow	cast		
+Shigeki, Jukai Visionary	cast		Choose, LookAtTop, Move, Reveal
+Slither Blade	cast		
+Overlord of the Hauntwoods	cast		
+Vaultborn Tyrant	cast		
+Ancient Brass Dragon	cast		
+Supernatural Stamina	cast		
+Tannuk, Memorial Ensign	cast		
+Fable of the Mirror-Breaker // Reflection of Kiki-Jiki	-		
+Blue Sun's Zenith	cast		
+Seize the Spotlight	cast		
+Vorinclex, Voice of Hunger	cast		
+Army of the Damned	cast		
+Massacre Girl	cast		
+Painful Truths	cast		
+Charming Prince	cast		
+Ghalta and Mavren	cast		
+Satyr Wayfinder	cast		
+Adaptive Automaton	cast		
+Season of Gathering	cast		
+Undead Augur	cast		
+Nyx Lotus	cast		
+Utter End	cast		
+Battle Angels of Tyr	cast		
+Humble Defector	cast	Continuous, Draw, SetController	
+Legion Warboss	cast		
+Aurelia, the Law Above	cast		
+Call Forth the Tempest	cast		
+Firemane Commando	cast		
+Goblin Matron	cast		
+Kami of the Crescent Moon	cast		
+Knuckles the Echidna	cast		
+Jarad, Golgari Lich Lord	cast	LoseLife	
+Grateful Apparition	cast		
+Zacama, Primal Calamity	cast	DealDamage; Destroy; GainLife	
+Demonic Counsel	cast		
+Matzalantli, the Great Door // The Core	-		
+The Aetherspark	cast	Attach, PutCounters; Draw	
+Insurrection	cast		
+Bartolomé del Presidio	cast	PutCounters	
+Claim Jumper	cast		
+Power Fist	cast	PrintedKeyword(1)	
+Starfield Vocalist	cast		
+Juri, Master of the Revue	cast		
+Korvold, Fae-Cursed King	cast		
+Walk-In Closet // Forgotten Cellar	cast		
+Emrakul, the Promised End	cast		
+Song of the Dryads	cast		
+Scheming Symmetry	held		
+Elenda's Hierophant	cast		
+Commandeer	cast		
+Containment Construct	cast		
+Contagion Engine	cast		Proliferate
+Mana Reflection	cast		
+Casualties of War	cast		
+Colossal Grave-Reaver	cast		
+Sage's Reverie	cast		
+Dragon's Rage Channeler	cast		
+Threefold Thunderhulk	cast		
+Dazzling Theater // Prop Room	cast		
+Thirst for Knowledge	cast		
+The Battle of Bywater	cast		
+Gift of Immortality	cast		
+Touch the Spirit Realm	cast		
+Breena, the Demagogue	cast		
+Arwen, Weaver of Hope	cast		
+Traveling Chocobo	cast		
+Passionate Archaeologist	cast		
+Archetype of Imagination	cast		
+Phyrexian Obliterator	cast		
+Dragonlord Dromoka	cast		
+Day of Judgment	cast		
+Multani, Yavimaya's Avatar	cast		
+Drivnod, Carnage Dominus	cast	PutCounters	
+Cryptbreaker	cast	CreateToken	
+Cycle of Renewal	cast		
+Divine Visitation	cast		
+Cordial Vampire	cast		
+White Sun's Twilight	cast		
+Kazuul, Tyrant of the Cliffs	cast		
+Tree of Perdition	cast	ExchangeLifeWithToughness	
+Bloodline Pretender	cast		
+Search for Tomorrow	cast		
+As Foretold	cast		
+Hellkite Courser	cast		
+Righteous Valkyrie	cast		
+Anticausal Vestige	cast		
+Skrelv's Hive	cast		
+Monster Manual // Zoological Study	-		
+Angel's Grace	cast		
+Insidious Fungus	cast	Choose, Destroy, Draw, May, Modal, Move	
+Drumbellower	cast		
+For the Common Good	-		
+Hostage Taker	cast		
+Black Sun's Zenith	cast		
+Drana and Linvala	cast		
+Inti, Seneschal of the Sun	cast		
+Aven Interrupter	cast		
+Ob Nixilis, the Fallen	cast		
+Winged Boots	cast	PrintedKeyword(1)	
+Temur Sabertooth	cast	Pay	
+Lord of the Accursed	cast		AddKeyword, Continuous
+Teferi's Puzzle Box	cast		
+Sunbird's Invocation	cast		
+Taunt from the Rampart	cast		
+Dreamstone Hedron	cast	Draw	
+Witness Protection	cast		
+Tempt with Bunnies	cast		
+Summon: Fenrir	cast		
+Nasty End	cast		
+Port Razer	cast		
+Solitude	cast		
+Deafening Silence	cast		
+Brawn	cast		
+Dragon Fodder	cast		
+Chart a Course	cast		
+Varragoth, Bloodsky Sire	cast	Move, Search, Shuffle	
+Maha, Its Feathers Night	cast		
+Rise of the Witch-king	cast		
+Gix, Yawgmoth Praetor	cast	CastFromZone, ExileTop, RepeatEach	
+Wild Magic Surge	cast		
+Wound Reflection	cast		
+Venser, Shaper Savant	cast		
+Garruk's Packleader	cast		
+Warping Wail	cast		
+Spectral Sailor	cast	Draw	
+Time Warp	cast		
+Crystal Skull, Isu Spyglass	cast		
+Quartzwood Crasher	cast		
+One with the Multiverse	cast		
+Sheoldred // The True Scriptures	-		
+Ogre Slumlord	cast		
+Halana and Alena, Partners	cast		
+Emeria Angel	cast		
+Wake the Past	cast		
+Perpetual Timepiece	cast	Mill	Move
+Intuition	cast		
+Eureka Moment	cast		
+Sunforger	cast	PrintedKeyword(2)	CastFromZone, Search, Shuffle
+Triton Shorestalker	cast		
+Krenko's Command	cast		
+Grist, the Hunger Tide	cast	CreateToken, If, Mill, PutCounters, RepeatWhile; Pay	
+Daretti, Scrap Savant	cast	Discard, Draw	If, Move, Sacrifice
+Sangromancer	cast		
+Arixmethes, Slumbering Isle	cast		
+Sakashima the Impostor	cast		
+Kozilek's Command	cast		
+There and Back Again	cast		
+Ojer Kaslem, Deepest Growth // Temple of Cultivation	-		
+Alchemist's Talent	cast	BecomeLevel	
+Generous Plunderer	cast		
+Flicker of Fate	cast		
+Mycosynth Lattice	cast		
+Birthing Pod	cast	Move, Search, Shuffle	
+Crippling Fear	cast		
+Akiri, Fearless Voyager	cast		AddKeyword, Choose, Continuous, If, Tap, Unattach
+Overpowering Attack	cast		
+Single Combat	cast		
+Goblin Warchief	cast		
+Sowing Mycospawn	cast		
+Emeria Shepherd	cast		
+Ravenform	cast		
+Paradise Druid	cast		
+Party Thrasher	cast		
+Falkenrath Noble	cast		
+Kederekt Parasite	cast		
+Liliana, Death's Majesty	cast	CreateToken, Mill; Move	
+Thousand Moons Smithy // Barracks of the Thousand	-		
+Likeness Looter	cast	Discard, Draw	BecomeCopy
+Sarkhan, Soul Aflame	cast		
+Psychic Frog	cast	AddKeyword, Continuous; PutCounters	
+Winding Constrictor	cast		
+Oko, Thief of Crowns	cast	Continuous, LoseAbilities, SetColors, SetCreatureTypes, SetPT, SetTypes; CreateToken	ExchangeControl
+Nashi, Moon Sage's Scion	cast		
+Super State	cast		
+Nissa, Resurgent Animist	cast		
+Volatile Stormdrake	cast		
+Vengeful Ancestor	cast		
+Pearl-Ear, Imperial Advisor	cast		
+Grave Researcher // Reanimate	-		
+Semblance Anvil	cast		
+Cemetery Reaper	cast	CreateToken, Exile	
+Cityscape Leveler	cast		
+Ainok Strike Leader	cast		AddKeyword, Continuous
+Everybody Lives!	cast		
+Liesa, Forgotten Archangel	cast		
+Archangel of Tithes	cast		
+Overkill	cast		
+Koma, World-Eater	cast		
+Hagra Mauling // Hagra Broodpit	-		
+Perplexing Test	cast		
+Bruvac the Grandiloquent	cast		
+Rhonas's Monument	cast		
+Horn of Greed	cast		
+Drown in Dreams	cast		
+Hellkite Charger	cast		
+Deathreap Ritual	cast		
+Dragonfire Blade	cast	Attach	
+Agent of Treachery	cast		
+Will of the Jeskai	cast		
+Crackling Doom	cast		
+Teferi, Master of Time	cast	PhaseOut	Discard, Draw
+Gonti, Lord of Luxury	cast		
+Archon of Emeria	cast		
+Bone Miser	cast		
+Fallen Shinobi	cast		
+Liliana of the Dark Realms	cast	Either; Move, Search, Shuffle	
+Earthbender Ascension	cast		
+Weaver of Harmony	cast		CopyAbility
+Karn, the Great Creator	cast	AddType, Continuous, SetPT	Either, May
+Elder Gargaroth	cast		
+Rise of the Eldrazi	cast		
+Food Chain	cast		AddMana
+Kwain, Itinerant Meddler	cast	Draw, GainLife, If, May, RepeatEach	
+Brudiclad, Telchor Engineer	cast		
+Electroduplicate	cast		
+Ruby, Daring Tracker	cast		
+General Kreat, the Boltbringer	cast		
+Summon: Knights of Round	cast		
+Glimpse the Impossible	cast		
+Ancient Gold Dragon	cast		
+Airbender Ascension	cast		
+Niv-Mizzet, Visionary	cast		
+Tome of Legends	cast		
+Grafdigger's Cage	cast		
+The Mindskinner	cast		
+Primal Amulet // Primal Wellspring	-		
+Risen Reef	cast		
+Prosper, Tome-Bound	cast		
+Verdant Sun's Avatar	cast		
+Sepulchral Primordial	cast		
+Will of the Mardu	cast		
+Carnelian Orb of Dragonkind	cast		
+Dracogenesis	cast		
+Grapple with the Past	cast		
+The Key to the Vault	cast	PrintedKeyword(1)	
+Descendants' Path	cast		
+The Cabbage Merchant	cast		
+Llanowar Tribe	cast		
+Flickerwisp	cast		
+Bubbling Muck	held		
+Dragonhawk, Fate's Tempest	cast		
+Lier, Disciple of the Drowned	cast		
+Bloodline Bidding	cast		
+Laughing Mad	cast		
+Temur Battlecrier	cast		
+Scourge of Fleets	cast		
+Wall of Blossoms	cast		
+Singularity Rupture	cast		
+Tandem Lookout	cast		
+Entity Tracker	cast		
+Final Showdown	cast		
+Whirler Rogue	cast		
+Tyvar, Jubilant Brawler	cast	Choose, Mill, Move; Untap	
+Bloodthirsty Blade	cast	Attach	
+Ral, Crackling Wit	cast	CreateToken	Discard, Draw
+Quilled Greatwurm	cast		
+Pact of the Serpent	cast		
+Season of Weaving	cast		
+Brainstealer Dragon	cast		
+Argentum Armor	cast	PrintedKeyword(2)	
+Sword of Wealth and Power	cast	PrintedKeyword(2)	
+Planar Incision	cast		
+Giggling Skitterspike	cast	Monstrosity	
+Wrathful Red Dragon	cast		
+Song of Totentanz	cast		
+Jetmir, Nexus of Revels	cast		
+Riot Control	cast		
+Overlord of the Balemurk	cast		
+Toxrill, the Corrosive	cast	Draw	
+Summon: Primal Odin	cast		
+Sword of Light and Shadow	cast	PrintedKeyword(2)	
+Starfall Invocation	cast		
+Rooftop Storm	cast		
+Aetheric Amplifier	cast		Modal, MultiplyCounters
+Hermit Druid	cast	Move, RevealUntil	
+Invert Polarity	cast		
+Spiteful Banditry	cast		
+Virtue of Knowledge // Vantress Visions	-		
+Squee, the Immortal	cast		
+Thrumming Stone	cast		
+Blacksmith's Skill	cast		
+Rev, Tithe Extractor	cast		
+Assemble the Legion	cast		
+Delay	cast		
+Court of Garenbrig	cast		
+Summon: Yojimbo	cast		
+Dance of the Dead	cast		
+Plargg and Nassari	cast		
+Valgavoth, Harrower of Souls	cast		
+Sphinx of the Second Sun	cast		
+Grafted Exoskeleton	cast	PrintedKeyword(2)	
+Shorikai, Genesis Engine	cast	CreateToken, Discard, Draw; PrintedKeyword(1)	
+Nexus of Fate	cast		
+Darksteel Colossus	cast		
+End the Festivities	cast		
+Kindred Summons	held		
+Blur	cast		
+Agent of the Iron Throne	cast		
+Circle of Power	cast		
+Serra's Emissary	cast		
+Fighter Class	cast	BecomeLevel	
+Brago, King Eternal	cast		
+Qarsi Revenant	cast		
+Wrap in Vigor	cast		
+Prized Statue	cast		
+Starfield of Nyx	cast		
+Oblivion Sower	cast		
+Displace	cast		
+Silkguard	cast		
+Vraska's Fall	cast		
+Elvish Visionary	cast		
+Tainted Strike	cast		
+Insight Engine	cast	Draw, PutCounters	
+Neoform	cast		
+Slaughter the Strong	cast		
+Arcane Bombardment	cast		
+Greedy Freebooter	cast		
+Starwinder	cast		
+Nether Traitor	cast		
+Lignify	cast		
+Bruenor Battlehammer	cast		
+Inscription of Abundance	cast		
+Chthonian Nightmare	cast		
+Lightning, Army of One	cast		
+Archfiend of Despair	cast		
+Not of This World	cast		
+Sanctum Seeker	cast		
+Together Forever	cast		
+Darksteel Monolith	cast		
+Sceptre of Eternal Glory	cast		
+Conclave Mentor	cast		
+Alibou, Ancient Witness	cast		
+Mutilate	cast		
+Thieving Skydiver	cast		
+Whelming Wave	cast		
+Dictate of the Twin Gods	cast		
+Endbringer	cast	CantAttack, CantBlock, Continuous; DealDamage	
+Consuming Corruption	cast		
+Spiteful Visions	cast		
+The Indomitable	cast	PrintedKeyword(2)	
+Halvar, God of Battle // Sword of the Realms	-		
+Bruna, the Fading Light	cast		
+Fury	cast		
+Ringsight	cast		
+Encroaching Dragonstorm	cast		
+PuPu UFO	cast		Choose, May, Move; Continuous, SetPower
+Professor Onyx	cast	Choose, LookAtTop, LoseLife, Move; RepeatEach, Sacrifice	
+Dowsing Dagger // Lost Vale	-		
+Y'shtola Rhul	cast		
+Earthshaker Dreadmaw	cast		
+Perch Protection	cast		
+Bow of Nylea	cast	DealDamage, GainLife, Modal, Move, PutCounters	
+Ioreth of the Healing House	cast	Untap	
+Faerie Seer	cast		
+God-Eternal Oketra	cast		
+Two-Handed Axe // Sweeping Cleave	-		
+Hazel's Brewmaster	cast		
+Primordial Hydra	cast		
+Hull Breach	cast		
+Dionus, Elvish Archdruid	cast		
+Wavebreak Hippocamp	cast		
+Urban Evolution	cast		
+Tinder Wall	cast		
+Mimic Vat	cast	AddKeyword, Choose, Continuous, CreateToken, DelayedTrigger, Exile	
+Force of Despair	cast		
+Yarok, the Desecrated	cast		
+Zealous Conscripts	cast		
+Gishath, Sun's Avatar	cast		
+Kona, Rescue Beastie	cast		
+Icon of Ancestry	cast		Choose, LookAtTop, Move, Reveal
+Winds of Change	held		
+Mycosynth Wellspring	cast		
+Crimson Wisps	cast		
+Kozilek, the Broken Reality	cast		
+The Immortal Sun	cast		
+Pantlaza, Sun-Favored	cast		
+The Lord of Pain	cast		
+Agitator Ant	cast		
+Animist's Awakening	cast		
+Villainous Wealth	cast		
+Runic Armasaur	cast		
+Endless Atlas	cast	Draw	
+Odric, Master Tactician	cast		
+Infectious Inquiry	cast		
+Ilharg, the Raze-Boar	cast		
+Druid of Purification	cast		
+Cranial Plating	cast	Attach; PrintedKeyword(2)	
+Captivating Vampire	cast		
+Collector Ouphe	cast		
+Valorous Stance	cast		
+Zul Ashur, Lich Lord	cast		
+Fear of Missing Out	cast		
+Wrenn and Seven	cast	CreateToken; LookAtTop, Move, Reveal	Choose, Move
+Saheeli, Sublime Artificer	cast	BecomeCopy	
+Disciple of the Vault	cast		
+Selfless Squire	cast		
+Ancient Cellarspawn	cast		
+Astral Dragon	cast		
+Harsh Mentor	cast		
+Alandra, Sky Dreamer	cast		
+Dollmaker's Shop // Porcelain Gallery	cast		
+Ultimate Magic: Holy	cast		
+Skyclave Relic	cast		
+The Jolly Balloon Man	cast	CreateToken, DelayedTrigger, Sacrifice	
+Valley Rotcaller	cast		
+Mogis, God of Slaughter	cast		
+The Chain Veil	cast		Rule, Rule R6600LoyaltyOnceMore
+Karn, Legacy Reforged	cast		
+Y'shtola, Night's Blessed	cast		
+Hordeling Outburst	cast		
+Wizard's Staff	cast	PrintedKeyword(3)	
+Debt to the Deathless	cast		
+Assault Formation	cast	Continuous, ModifyPT	
+Empty the Warrens	cast		
+Echo of Eons	cast		
+Doc Aurlock, Grizzled Genius	cast		
+Gisela, the Broken Blade	cast		
+Titan of Industry	cast		
+Powerbalance	cast		
+Cid, Freeflier Pilot	cast		
+Regisaur Alpha	cast		
+Court of Ambition	cast		
+Armored Skyhunter	cast		
+Inga and Esika	cast		
+Dawnsire, Sunstar Dreadnought	cast	PrintedKeyword(0)	
+Tinybones, the Pickpocket	cast		
+Thrasios, Triton Hero	cast	If, LookAtTop, Move, Reveal, Scry	
+Black Mage's Rod	cast	PrintedKeyword(2)	
+The Earth King	cast		
+Harmonized Crescendo	cast		
+Yuriko, the Tiger's Shadow	cast		
+Firebender Ascension	cast		
+Urabrask's Forge	cast		
+Kogla and Yidaro	cast		
+Witch of the Moors	cast		
+Kellogg, Dangerous Mind	cast		
+Rip Apart	cast		
+Angelic Destiny	cast		
+Ichormoon Gauntlet	cast		
+Zack Fair	cast	AddKeyword, Attach, Choose, Continuous, PutCountersOf	
+Vega, the Watcher	cast		
+Siege-Gang Lieutenant	cast	DealDamage	
+Eldrazi Confluence	cast		
+Aclazotz, Deepest Betrayal // Temple of the Dead	-		
+Nature's Will	cast		
+Momentous Fall	cast		
+Unbound Flourishing	cast		
+Indulgent Aristocrat	cast		PutCounters
+Protean Hulk	cast		
+Resonating Lute	cast		
+Beamtown Beatstick	cast	PrintedKeyword(2)	
+Puppeteer Clique	cast		
+Angrath's Marauders	cast		
+Imoti, Celebrant of Bounty	cast		
+Mari, the Killing Quill	cast		
+Linvala, Keeper of Silence	cast		
+Ghoulish Impetus	cast		
+Tempt with Vengeance	cast		
+Brass Squire	cast		
+Champion of the Perished	cast		
+Gauntlet of Power	cast		
+Soul's Fire	cast		
+Bloodthirster	cast		
+Teval, the Balanced Scale	cast		
+Yawgmoth's Will	cast		
+Retreat to Kazandu	cast		
+Tifa Lockhart	cast		
+Thornbite Staff	cast	PrintedKeyword(2)	
+Final Parting	cast		
+Roiling Vortex	cast		Rule, Rule CantGainLife
+Wrathful Raptors	cast		
+Ancient Bronze Dragon	cast		
+Scholar of New Horizons	cast		
+Transpose	cast		
+Prosperous Thief	cast		
+Chandra's Incinerator	cast		
+Pemmin's Aura	cast		
+Ashiok, Dream Render	cast		Exile, Mill
+Virtue of Loyalty // Ardenvale Fealty	-		
+Bite Down	cast		
+Oath of Teferi	cast		
+The Ur-Dragon	cast		
+Headless Rider	cast		
+Deadpool, Trading Card	cast		Draw
+Brazen Borrower // Petty Theft	-		
+Rakdos, Lord of Riots	cast		
+Cursed Totem	cast		
+Zenith Chronicler	cast		
+Worldsoul's Rage	cast		
+Torrential Gearhulk	cast		
+Kaervek the Merciless	cast		
+Thalisse, Reverent Medium	cast		
+Vat of Rebirth	cast		
+Pashalik Mons	cast	CreateToken	
+Thousand-Faced Shadow	cast		
+Zombie Master	cast		
+Anzrag, the Quake-Mole	cast		Rule, Rule Combat
+Cunning Rhetoric	cast		
+Great Divide Guide	cast		
+Blood Seeker	cast		
+Nadir Kraken	cast		
+Wrenn and Realmbreaker	cast	AddKeyword, AddSubtype, AddType, Continuous, SetPT	Choose, Mill, Move
+Murkfiend Liege	cast		
+Teferi's Time Twist	cast		
+Lich-Knights' Conquest	held		
+Genesis Hydra	cast		
+Pip-Boy 3000	cast	PrintedKeyword(1)	
+Undead Warchief	cast		
+Spectacular Showdown	cast		
+Mind's Dilation	cast		
+Jeskai Ascendancy	cast		
+Step Through	cast		
+Heroes' Podium	cast		Choose, LookAtTop, Move, Reveal
+Aettir and Priwen	cast	PrintedKeyword(1)	
+Fire Covenant	cast		
+Estrid's Invocation	cast		
+Sword of War and Peace	cast	PrintedKeyword(2)	
+Khalni Heart Expedition	cast		
+Fynn, the Fangbearer	cast		
+Reckless Handling	cast		
+Thrakkus the Butcher	cast		
+Bloodsoaked Insight // Sanguine Morass	-		
+Nalfeshnee	cast		
+Domri, Anarch of Bolas	cast	AddMana, Rule, Rule CantBeCountered; Fight	
+Gilded Drake	cast		
+Guardian Augmenter	cast		
+Cloudstone Curio	cast		
+Emiel the Blessed	cast	Exile, Move	
+Inquisitive Glimmer	cast		
+Ygra, Eater of All	cast		
+Wilhelt, the Rotcleaver	cast		
+Fog Bank	cast		
+Traumatize	held		
+Clifftop Lookout	cast		
+Rakdos, Patron of Chaos	cast		
+Court of Cunning	cast		
+Momentary Blink	cast		
+Folio of Fancies	cast	Draw	Mill, RepeatEach
+Witch-king of Angmar	cast	AddKeyword, Continuous, Tap	
+Tectonic Hazard	cast		
+Twinferno	cast		
+Pain for All	cast		
+Expel the Interlopers	cast		
+Staff of the Storyteller	cast		
+Valkyrie Harbinger	cast		
+Aerial Extortionist	cast		
+Sire of Stagnation	cast		
+Aura Mutation	cast		
+Persistent Constrictor	cast		
+Caesar, Legion's Emperor	cast		
+Double Vision	cast		
+Rionya, Fire Dancer	cast		
+Reyav, Master Smith	cast		
+Sundial of the Infinite	cast	EndTurn	
+Repulsive Mutation	cast		
+Dazzling Angel	cast		
+Venerated Rotpriest	cast		
+Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal	-		
+Ethersworn Canonist	cast		
+Cyberman Patrol	cast		
+Scythecat Cub	cast		
+Weathered Sentinels	cast		
+Urza's Bauble	cast	ChooseAtRandom, DelayedTrigger, Draw, LookAtHand	
+Time Sieve	cast		
+Tamiyo, Field Researcher	cast	DelayedTrigger, Draw	Continuous, DoesntUntap, Tap
+Golgari Grave-Troll	cast		Regenerate
+Ripjaw Raptor	cast		
+Charred Foyer // Warped Space	cast		
+Youthful Valkyrie	cast		
+Parasitic Impetus	cast		
+Thrashing Brontodon	cast	Destroy	
+Twilight Diviner	cast		
+Wrecking Ball Arm	cast	PrintedKeyword(2)	
+Meekstone	cast		
+Kefka, Court Mage // Kefka, Ruler of Ruin	-		
+Kozilek's Unsealing	cast		
+Lifestream's Blessing	cast		
+Lazotep Plating	cast		
+Settle the Wreckage	cast		
+Genesis Chamber	cast		
+Jumbo Cactuar	cast		
+Zhulodok, Void Gorger	cast		
+Pyromancer's Goggles	cast		
+Spider-Sense	cast		
+Nykthos Paragon	cast		
+Archetype of Aggression	cast		
+Price of Progress	held		
+Sacrifice	cast		
+Sulfuric Vortex	cast		
+Prime Speaker Zegana	cast		
+Lurrus of the Dream-Den	cast		
+The Unagi of Kyoshi Island	cast		
+Carmen, Cruel Skymarcher	cast		
+Vorpal Sword	cast	PrintedKeyword(2)	Continuous, GrantAbility
+Celestine, the Living Saint	cast		
+Brokers Ascendancy	cast		
+Fated Firepower	cast		
+Heaped Harvest	cast	GainLife	
+Emeritus of Woe // Demonic Tutor	-		
+Jodah, the Unifier	cast		
+Chatterstorm	cast		
+Ratadrabik of Urborg	cast		
+Zurgo Stormrender	cast		
+Gisa, Glorious Resurrector	cast		
+Fecund Greenshell	cast		
+Phyresis	cast		
+Hell to Pay	cast		
+Tooth and Nail	cast		
+Curious Altisaur	cast		
+Appa, Steadfast Guardian	cast		
+Sleight of Hand	cast		
+Finale of Glory	cast		
+Beacon of Immortality	cast		
+Crystalline Crawler	cast	PutCounters	
+Dance of the Manse	cast		
+Stormtide Leviathan	cast		
+Paradox Haze	cast		
+Duplicant	cast		
+Skirge Familiar	cast		AddMana
+Revenge of Ravens	cast		
+Archetype of Endurance	cast		
+Mocking Sprite	cast		
+Sunspine Lynx	cast		
+Geode Rager	cast		
+Starnheim Aspirant	cast		
+Silent-Blade Oni	cast		
+Necroskitter	cast		
+Wash Away	cast		
+Fraying Sanity	cast		
+Wyll's Reversal	cast		
+Oswald Fiddlebender	cast		Move, Search, Shuffle
+Benevolent Hydra	cast		
+Angel of Destiny	cast		
+Silver-Fur Master	cast		
+Wolverine Riders	cast		
+Shoreline Looter	cast		
+Winter Moon	cast		
+Fatal Push	cast		
+The Goose Mother	cast		
+Savage Beating	cast		
+Summer Bloom	held		
+Virtue of Strength // Garenbrig Growth	-		
+Magewright's Stone	cast		
+Nazgûl	cast		
+Umezawa's Jitte	cast	Continuous, GainLife, Modal, ModifyPT; PrintedKeyword(2)	
+Emet-Selch of the Third Seat	cast		
+Herald of War	cast		
+Case of the Ransacked Lab	cast		
+Magic Damper	cast		
+Otharri, Suns' Glory	cast		
+Unholy Annex // Ritual Chamber	cast		
+Rampaging Yao Guai	cast		
+Summoner's Pact	cast		
+Tasha's Hideous Laughter	held		
+Simic Charm	cast		
+Underrealm Lich	cast	AddKeyword, Continuous, Tap	
+Library of Leng	cast		
+Tyvar, the Pummeler	cast	AddKeyword, Continuous, Tap; Continuous, ModifyPT	
+Rivaz of the Claw	cast		
+Overlord of the Floodpits	cast		
+Iron Spider, Stark Upgrade	cast	PutCounters	
+Toph, Earthbending Master	cast		
+Uncivil Unrest	cast		
+Inspiring Leader	cast		
+Howlsquad Heavy	cast		
+The Legend of Kyoshi // Avatar Kyoshi	-		
+Royal Treatment	cast		
+Magmakin Artillerist	cast		
+Thunderbreak Regent	cast		
+Biophagus	cast		
+Leyline of Abundance	cast	PutCounters	
+Repercussion	cast		
+Dragon Mage	cast		
+Collective Inferno	cast		
+Kuja, Genome Sorcerer // Trance Kuja, Fate Defied	-		
+Bribery	cast		
+Mirror Room // Fractured Realm	cast		
+Lifeblood Hydra	cast		
+Athreos, God of Passage	cast		
+Syr Ginger, the Meal Ender	cast		GainLife
+Xantcha, Sleeper Agent	held	Draw, LoseLife	
+Thickest in the Thicket	cast		
+Zellix, Sanity Flayer	cast	Mill	
+Necroduality	cast		
+Biomancer's Familiar	cast	Rule, Rule R6600AdaptsFresh	
+Rottenmouth Viper	cast		
+Marauding Raptor	cast		
+Brimaz, King of Oreskos	cast		
+Mogg War Marshal	cast		
+Time Stretch	cast		
+The Mightstone and Weakstone	cast		
+Abyssal Harvester	cast		
+Abdel Adrian, Gorion's Ward	cast		
+Blowfly Infestation	cast		
+Treasure Map // Treasure Cove	-		
+Mightform Harmonizer	cast		
+Lagomos, Hand of Hatred	cast		
+Toph, the Blind Bandit	cast		
+Yenna, Redtooth Regent	cast	CreateToken, If, Scry, Untap	
+Eldrazi Displacer	cast		
+Ajani, Strength of the Pride	cast	CreateToken; Exile, If; GainLife	
+Hollowmurk Siege	cast		
+Lost Monarch of Ifnir	cast		
+Canopy Gargantuan	cast		
+Zombie Apocalypse	held		
+Flameshadow Conjuring	cast		
+Increasing Vengeance	-		
+Betor, Kin to All	cast		
+Trostani, Selesnya's Voice	cast		Choose, CreateToken
+Thraben Charm	cast		
+Tiamat	cast		
+Gathering Stone	cast		
+Heartless Hidetsugu	cast	DealDamage, RepeatEach, Together	
+Stonybrook Banneret	cast		
+Tectonic Giant	cast		
+Ranging Raptors	cast		
+Gluntch, the Bestower	cast		
+Splash Portal	held		
+Legion Lieutenant	cast		
+Planar Engineering	cast		
+Master of Ceremonies	cast		
+Tolarian Winds	cast		
+Inevitable Betrayal	gone		
+Mirrorworks	cast		
+Octopus Form	cast		
+Elspeth Conquers Death	cast		
+Impostor Syndrome	cast		
+Firebending Student	cast		
+Archenemy's Charm	cast		
+Germination Practicum	cast		
+Temple Altisaur	cast		
+Temporal Manipulation	cast		
+Nuclear Fallout	cast		
+Double Major	-		
+Stonespeaker Crystal	cast		Draw, Exile
+Fertilid	cast		
+Misleading Signpost	cast		
+Piper of the Swarm	cast	CreateToken	
+Render Silent	cast		
+Power Conduit	cast		
+Reshape	cast		
+Eluge, the Shoreless Sea	cast		
+Weapons Manufacturing	cast		
+Ziatora, the Incinerator	cast		
+Surge of Salvation	cast		
+Light-Paws, Emperor's Voice	cast		
+Kenrith, the Returned King	cast	GainLife; Move; PutCounters	AddKeyword, Continuous; Draw
+Crawling Sensation	cast		
+Marang River Regent // Coil and Catch	-		
+Oviya, Automech Artisan	cast	Choose, If, Move, PutCounters	
+Stinkweed Imp	cast		
+Autumn's Veil	cast		
+Zimone, Paradox Sculptor	cast	MultiplyCounters	
+Phyrexian Vindicator	cast		
+Otepec Huntmaster	cast		
+River's Rebuke	cast		
+Overmaster	cast		
+The Endstone	cast		
+Tablet of Discovery	cast		
+Edgar Markov	cast		
+Flaming Tyrannosaurus	cast		
+Sauron, the Dark Lord	cast		
+Gríma, Saruman's Footman	cast		
+Ravenous Squirrel	cast	Draw, GainLife	
+Keen Duelist	cast		
+Irma, Part-Time Mutant	cast		
+Surly Badgersaur	cast		
+Darkstar Augur	cast		
+Redoubled Stormsinger	cast		
+Hazel of the Rootbloom	cast		
+Ms. Bumbleflower	cast		
+Thief of Sanity	cast		
+Witch's Oven	cast	CreateToken	
+Collective Effort	cast		
+Goblin Trashmaster	cast	Destroy	
+Kess, Dissident Mage	cast		
+Flayer of Loyalties	cast		
+Lurking Predators	cast		
+Chitterspitter	cast	CreateToken	
+Forth Eorlingas!	cast		
+Lunar Convocation	cast	Draw	
+Honored Dreyleader	cast		
+The Queen of Dale	cast		
+Lavinia, Azorius Renegade	cast		
+Malcolm, Keen-Eyed Navigator	cast		
+Etchings of the Chosen	cast		
+Breeches, Eager Pillager	cast		
+Geode Golem	cast		
+Mask of Griselbrand	cast	PrintedKeyword(2)	
+Mjölnir, Storm Hammer	cast	PrintedKeyword(2)	
+Peter Parker's Camera	cast		
+Tezzeret, Master of the Bridge	cast	DealDamage, GainLife	Move
+Rain of Filth	held		
+Scytheclaw Raptor	cast		
+Memory Lapse	cast		
+Defend the Rider	cast		
+Frontier Warmonger	cast		
+Kellan, the Fae-Blooded // Birthright Boon	-		
+Hermes, Overseer of Elpis	cast		
+Lathiel, the Bounteous Dawn	cast		
+Ingenious Prodigy	cast		
+One Ring to Rule Them All	cast		
+Pippin, Guard of the Citadel	cast	AddProtectionFromChosenCardType, Continuous	
+Phyrexian Triniform	cast		
+Toph, the First Metalbender	cast		
+Spell Swindle	cast		
+Conspicuous Snoop	cast		
+Duress	cast		
+Hallowed Haunting	cast		
+Roxanne, Starfall Savant	cast		
+Ezuri, Stalker of Spheres	cast		
+Extract from Darkness	cast		
+Vorel of the Hull Clade	cast	MultiplyCounters	
+Sisay, Weatherlight Captain	cast		Move, Search, Shuffle
+Lunarch Veteran // Luminous Phantom	-		
+Wakening Sun's Avatar	cast		
+Athreos, Shroud-Veiled	cast		
+Thornvault Forager	cast		Move, Search, Shuffle
+Norn's Choirmaster	cast		
+Chain of Smog	cast		
+Archpriest of Shadows	cast		
+Ghost Vacuum	cast	Exile; Move	
+Take the Bait	cast		
+Jin-Gitaxias // The Great Synthesis	-		
+Keeper of Secrets	cast		
+Ichor Rats	cast		
+Skittering Cicada	cast		
+Tree of Redemption	cast	ExchangeLifeWithToughness	
+Tiller Engine	cast		
+Ardyn, the Usurper	cast		
+Consult the Star Charts	cast		
+Yeva, Nature's Herald	cast		
+Strength of Will	cast		
+Gisa, the Hellraiser	cast		
+Lord of the Undead	cast		
+Ogre Battledriver	cast		
+Vorinclex // The Grand Evolution	-		
+Luminarch Ascension	cast		
+Godo, Bandit Warlord	cast		
+Nautiloid Ship	cast	PrintedKeyword(3)	
+Surrak Dragonclaw	cast		
+Generous Patron	cast		
+Demon of Fate's Design	cast		Continuous, ModifyPT
+Decorum Dissertation	cast		
+Mycosynth Golem	cast		
+Teferi, Temporal Pilgrim	cast	CreateToken; Draw	
+Vincent Valentine // Galian Beast	-		
+Rampant Rejuvenator	cast		
+Soulless Jailer	cast		
+O'aka, Traveling Merchant	cast		
+Ovika, Enigma Goliath	cast		
+Chandra, Awakened Inferno	cast	DealDamage; DealDamage, Shield	CreateEmblem
+Orzhov Advokist	cast		
+Commit // Memory	cast		
+Bane of Bala Ged	cast		
+Canoptek Spyder	cast		
+Gogo, Master of Mimicry	cast		CopyAbility
+Planetarium of Wan Shi Tong	cast	Scry	
+Frontier Siege	cast		
+Ojer Pakpatiq, Deepest Epoch // Temple of Cyclical Time	-		
+Evolutionary Leap	cast	Move, RevealUntil	
+White Plume Adventurer	cast		
+Mortality Spear	cast		
+Scion of Calamity	cast		
+Rapacious Guest	cast		
+Heat Shimmer	cast		
+Soul's Majesty	cast		
+God-Eternal Bontu	cast		
+Blossoming Tortoise	cast		
+Leyline of Hope	cast		
+Hope of Ghirapur	cast		Rule, Rule Cant
+Goblin Recruiter	cast		
+Mana Sculpt	cast		
+Lyse Hext	cast		
+Scurry of Squirrels	cast		
+Zirda, the Dawnwaker	cast		CantBlock, Continuous
+Renegade Tactics	cast		
+Cut Your Losses	held		
+Sigarda, Font of Blessings	cast		
+Dire Fleet Daredevil	cast		
+Songbirds' Blessing	cast		
+Fain, the Broker	cast	CreateToken	PutCounters; Untap
+Monstrous Rage	cast		
+Spirit Water Revival	cast		
+Counterbalance	cast		
+Killian, Ink Duelist	cast		
+Pathbreaker Ibex	cast		
+Stinging Study	held		
+Inventory Management	held		
+Quest for Renewal	cast		
+Ghostway	held		
+Increasing Devotion	cast		
+Lembas	cast	GainLife	
+The Mind Stone	cast	Harness	
+Lord of the Void	cast		
+Magus of the Moon	cast		
+Lulu, Stern Guardian	cast	Proliferate	
+Rite of the Raging Storm	cast		
+Heliod, the Radiant Dawn // Heliod, the Warped Eclipse	-		
+Thundermane Dragon	cast		
+Transmutation Font	cast	OneOf	
+Esior, Wardwing Familiar	cast		
+Obyra, Dreaming Duelist	cast		
+Smaug the Magnificent	cast		
+Hooded Hydra	cast		
+Court of Locthwain	cast		
+Coalition Relic	cast	PutCounters	
+Hashaton, Scarab's Fist	cast		
+Deadbridge Chant	cast		
+White Sun's Zenith	cast		
+Mob Rule	cast		
+Winter Orb	cast		
+Berserk	cast		
+Reckless Endeavor	cast		
+Decadent Dragon // Expensive Taste	-		
+Feline Sovereign	cast		
+Parapet Thrasher	cast		
+Speaker of the Heavens	cast	CreateToken	
+Doubling Cube	cast		AddMana
+Selective Obliteration	cast		
+Edric, Spymaster of Trest	cast		
+Blitzball	cast		
+Visions of Beyond	cast		
+Rule of Law	cast		
+Forgotten Creation	cast		
+Charming Scoundrel	cast		
+Titan's Presence	cast		
+Ertai Resurrected	cast		
+Riverchurn Monument	cast	Mill	Mill, RepeatEach
+Shadowheart, Dark Justiciar	cast	Draw	
+Necromantic Selection	cast		
+Dihada, Binder of Wills	cast	AddKeyword, Continuous; Choose, CreateToken, LookAtTop, Move, Reveal	
+On Wings of Gold	cast		
+Invigorate	cast		
+Sunfall	cast		
+Daybreak Coronet	-		
+Bishop of Wings	cast		
+Kaalia of the Vast	cast		
+Zada, Hedron Grinder	cast		
+Nest of Scarabs	cast		
+The Mending of Dominaria	cast		
+Treebeard, Gracious Host	cast		
+Ignite the Future	cast		
+Alela, Cunning Conqueror	cast		
+Jeweled Amulet	cast	PutCounters, R112NoteManaSpent	AddMana
+Master of the Pearl Trident	cast		
+Andúril, Flame of the West	cast	PrintedKeyword(2)	
+Tempting Contract	cast		
+Yuna, Grand Summoner	cast		
+Grow from the Ashes	cast		
+Eye of Nidhogg	cast		
+Devilish Valet	cast		
+See Double	cast		
+Brightcap Badger // Fungus Frolic	-		
+Species Specialist	cast		
+Alisaie Leveilleur	cast		
+Master of Cruelties	cast		
+Scion of Oona	cast		
+Burning Inquiry	cast		
+Thryx, the Sudden Storm	cast		
+Spider-Punk	cast		
+Ride the Shoopuf	cast	AddSubtype, AddType, Continuous, SetPT	
+Inspirit, Flagship Vessel	cast	PrintedKeyword(0)	
+Champions from Beyond	cast		
+Countersquall	cast		
+Leyline of the Void	cast		
+Didn't Say Please	cast		
+Karumonix, the Rat King	cast		
+Good-Fortune Unicorn	cast		
+All-Out Assault	cast		
+Nim Deathmantle	cast	PrintedKeyword(2)	
+Bedrock Tortoise	cast		
+Torpor Orb	cast		
+Steel of the Godhead	cast		
+Bonny Pall, Clearcutter	cast		
+Leyline of Transformation	cast		
+Kiora, the Rising Tide	cast		
+Squall, SeeD Mercenary	cast		
+Agent Frank Horrigan	cast		
+Garna, Bloodfist of Keld	cast		
+Summon: Ixion	cast		
+Council's Judgment	cast		
+Lord of the Nazgûl	cast		
+Omnath, Locus of the Roil	cast		
+Sidisi, Brood Tyrant	cast		
+Eidolon of Rhetoric	cast		
+Fiendish Duo	cast		
+Aang, Swift Savior // Aang and La, Ocean's Fury	-		
+Atraxa, Grand Unifier	cast		
+Sozin's Comet	held		
+Frontline Medic	cast		
+Bumi, Unleashed	cast		
+Riptide Gearhulk	cast		
+Aetherworks Marvel	cast		
+Timetwister	cast		
+Amphin Mutineer	cast		
+Nesting Dragon	cast		
+Smile at Death	cast		
+Krark, the Thumbless	cast		
+Captivating Crew	cast	AddKeyword, Continuous, SetController, Untap	
+High Perfect Morcant	cast		Proliferate
+Rikku, Resourceful Guardian	cast		MoveCounters
+The Book of Exalted Deeds	cast		
+Shadow in the Warp	cast		
+Come Back Wrong	cast		
+Rakdos Joins Up	cast		
+Stone of Erech	cast	Draw, Exile	
+Maester Seymour	cast	Monstrosity	
+Blood for the Blood God!	cast		
+Nylea, Keen-Eyed	cast	If, LookAtTop, Move, Reveal	
+Invasion of Zendikar // Awakened Skyclave	-		
+Winged Words	cast		
+Sphinx's Tutelage	cast	Discard, Draw	
+Champion of Dusk	cast		
+War of the Last Alliance	cast		
+Guild Artisan	cast		
+Overseer of the Damned	cast		
+Sower of Discord	cast		
+Nissa's Pilgrimage	cast		
+Raid Bombardment	cast		
+Spellstutter Sprite	cast		
+Rose Room Treasurer	cast		
+Path of Discovery	cast		
+Summon: Leviathan	cast		
+Trygon Predator	cast		
+Mind's Desire	cast		
+Edgar, Charmed Groom // Edgar Markov's Coffin	-		
+Dragonborn Champion	cast		
+Florian, Voldaren Scion	cast		
+Darksteel Reactor	cast		
+Komainu Battle Armor	cast	PrintedKeyword(3)	
+Famished Worldsire	held		
+Hungering Hydra	cast		
+Bureau Headmaster	cast		
+Searslicer Goblin	cast		
+Hexplate Wallbreaker	cast	PrintedKeyword(3)	
+Saruman, the White Hand	cast		
+Clone Legion	cast		
+The Masamune	cast	PrintedKeyword(3)	
+Hunter's Talent	cast	BecomeLevel	
+Fire Lord Azula	cast		
+Rashmi, Eternities Crafter	cast		
+Lux Artillery	cast		
+Prisoner's Dilemma	cast		
+Vexing Puzzlebox	cast	AddMana, RollDice	
+Fear of Sleep Paralysis	cast		
+Behemoth Sledge	cast	PrintedKeyword(1)	
+Elanor Gardner	cast		
+Invigorating Surge	cast		
+Crossway Troublemakers	cast		
+Ninja of the Deep Hours	cast		
+Bramble Familiar // Fetch Quest	-		
+Ghyrson Starn, Kelermorph	cast		
+Hobgoblin Bandit Lord	cast		DealDamage
+Charix, the Raging Isle	cast		Continuous, ModifyPT
+Calix, Guided by Fate	cast		
+Angel of Serenity	cast		
+Waterbender Ascension	cast	CantBeBlocked, Continuous	
+Repurposing Bay	cast		Move, Search, Shuffle
+Tidus, Yuna's Guardian	cast		
+Scaled Nurturer	cast		
+Aether Gale	cast		
+Ambition's Cost	cast		
+Maelstrom Pulse	cast		
+Sakashima's Student	cast		
+Victory Chimes	cast		AddMana, Choose
+Haunting Voyage	cast		
+Final Act	cast		
+Open the Graves	cast		
+Rootcast Apprenticeship	cast		
+Screaming Nemesis	cast		
+Polluted Bonds	cast		
+Wildsear, Scouring Maw	cast		
+Polyraptor	cast		
+Skullwinder	cast		
+The Wise Mothman	cast		
+Joshua, Phoenix's Dominant // Phoenix, Warden of Fire	-		
+Dread Summons	cast		
+Stocking the Pantry	cast		
+Omnath, Locus of Mana	cast		
+Secrets of the Dead	cast		
+Ral, Storm Conduit	cast	Scry	CopySpell, DelayedTrigger
+Sporemound	cast		
+Brave the Elements	held		
+Folk Hero	cast		
+Greenwarden of Murasa	cast		
+Astarion's Thirst	cast		
+Astarion, the Decadent	cast		
+Thirst for Discovery	cast		
+Reya Dawnbringer	cast		
+The Master, Multiplied	cast		
+MacCready, Lamplight Mayor	cast		
+Glorious Sunrise	cast		
+Minds Aglow	cast		
+Airbending Lesson	cast		
+Access Denied	cast		
+Kolaghan's Command	cast		
+Moon-Circuit Hacker	cast		
+Yavimaya Elder	cast		Draw
+Faithful Mending	cast		
+And They Shall Know No Fear	cast		
+Retether	held		
+Court of Embereth	cast		
+Bloodroot Apothecary	cast		
+Sharding Sphinx	cast		
+Tifa, Martial Artist	cast		
+Infiltration Lens	cast	PrintedKeyword(1)	
+Dark Petition	cast		
+Nissa, Ascended Animist	cast	AddKeyword, Continuous, ModifyPT; CreateToken	Destroy
+Chainsaw	cast	PrintedKeyword(3)	
+Deadly Tempest	cast		
+Ozai, the Phoenix King	cast		
+Reckoner Bankbuster	cast	PrintedKeyword(2)	
+Hour of Revelation	cast		
+The Sound of Drums	cast		
+Goldnight Commander	cast		
+Flick a Coin	cast		
+Baldin, Century Herdmaster	cast		
+Jegantha, the Wellspring	cast		
+Martial Impetus	cast		
+The Necrobloom	cast		
+Laughing Jasper Flint	cast		
+Breaching Dragonstorm	cast		
+Blacksmith's Talent	cast	BecomeLevel	
+Sunblast Angel	cast		
+Fortune Teller's Talent	cast	BecomeLevel	
+Nibelheim Aflame	cast		
+Sephiroth, Fallen Hero	cast		
+Spinner of Souls	cast		
+Preston, the Vanisher	cast		
+Blessed Respite	cast		
+Gravebreaker Lamia	cast		
+Svyelun of Sea and Sky	cast		
+Court of Ardenvale	cast		
+Bucknard's Everfull Purse	cast		Continuous, RollDice, SetController
+Nicol Bolas, Dragon-God	cast	Choose, Draw, Exile; Destroy	
+Haste Magic	cast		
+Might of the Meek	cast		
+Divine Reckoning	cast		
+Overlord of the Mistmoors	cast		
+White Lotus Tile	cast		
+Palani's Hatcher	cast		
+Legion's Landing // Adanto, the First Fort	-		
+Goblin Sharpshooter	cast	DealDamage	
+Glarb, Calamity's Augur	cast		Surveil
+Karazikar, the Eye Tyrant	cast		
+Metalworker	cast		AddMana, Choose, Reveal
+Heartstone	cast		
+Hapatra, Vizier of Poisons	cast		
+Star of Extinction	cast		
+Tegwyll, Duke of Splendor	cast		
+Smothering Abomination	cast		
+Claim the Precious	cast		
+Nils, Discipline Enforcer	cast		
+Selfless Safewright	cast		
+Sygg, River Cutthroat	cast		
+Determined Iteration	cast		
+Sorin of House Markov // Sorin, Ravenous Neonate	-		
+Sunfrill Imitator	cast		
+Gadrak, the Crown-Scourge	cast		
+Stonehewer Giant	cast		Attach, Choose, Move, Search, Shuffle
+Bilbo's Gambit	cast		
+Maddening Hex	cast		
+Mavren Fein, Dusk Apostle	cast		
+Pariah's Shield	cast	PrintedKeyword(1)	
+Heirloom Blade	cast	PrintedKeyword(2)	
+Teferi, Hero of Dominaria	cast	Choose, DelayedTrigger, Draw, Untap; Move	
+Hunting Velociraptor	cast		
+Unctus, Grand Metatect	cast		AddColors, AddType, Continuous
+Hakbal of the Surging Soul	cast		
+Illusionist's Gambit	cast		
+Expansion // Explosion	cast		
+Inherited Envelope	cast		
+Cryogen Relic	cast		PutCounters
+Windswift Slice	cast		
+Vohar, Vodalian Desecrator	cast	Discard, Draw, GainLife, If, LoseLife	Rule, Rule MayCast, Shield
+Avenger of the Fallen	cast		
+Trash for Treasure	held		
+Aboleth Spawn	cast		
+Roil Elemental	cast		
+Papalymo Totolymo	cast		Bind, Choose, RepeatEach, Reveal, Sacrifice
+The Ooze	cast	CreateToken, Exile	
+Eriette of the Charmed Apple	cast		
+Unlicensed Hearse	cast	Exile	PrintedKeyword(2)
+Mystic Reflection	cast		
+Exhume	cast		
+Blossoming Bogbeast	cast		
+Orochi Soul-Reaver	cast		
+Hide on the Ceiling	cast		
+Tromell, Seymour's Butler	cast		Proliferate, RepeatEach
+Apex of Power	cast		
+Druid's Deliverance	cast		
+Gemrazer	cast		
+Baloth Prime	cast	GainLife	
+Teferi, Temporal Archmage	cast	Choose, LookAtTop, Move	Untap
+Vincent, Vengeful Atoner	cast		
+Cadira, Caller of the Small	cast		
+Unsettled Mariner	cast		
+Will of the Temur	cast		
+Broken Wings	cast		
+Neheb, Dreadhorde Champion	cast		
+Colossal Skyturtle	cast		
+Oubliette	cast		
+Karmic Justice	cast		
+Prismari, the Inspiration	cast		
+Champions of the Perfect	cast		
+Solemnity	cast		
+Prava of the Steel Legion	cast	CreateToken	
+Thalia and The Gitrog Monster	cast		
+Muxus, Goblin Grandee	cast		
+Search for Azcanta // Azcanta, the Sunken Ruin	-		
+Herald of Eternal Dawn	cast		
+Sorin, Imperious Bloodlord	cast	AddKeyword, Continuous, If, PutCounters; DealDamage, GainLife, If, May, Reflexive, Sacrifice	Choose, May, Move
+Vesuvan Duplimancy	cast		
+Rug of Smothering	cast		
+Minsc & Boo, Timeless Heroes	cast	Bind, DealDamage, Draw, If, Reflexive, Sacrifice; PutCounters	
+The Legend of Roku // Avatar Roku	-		
+Gisa and Geralf	cast		
+Empowered Autogenerator	cast		
+Feasting Hobbit	cast		
+Arcane Adaptation	cast		
+Altered Ego	cast		
+Clown Car	cast	PrintedKeyword(1)	
+Unable to Scream	cast		
+Indulgent Tormentor	cast		
+Elder Brain	cast		
+Scavenger's Talent	cast	BecomeLevel	
+Honor-Worn Shaku	cast		
+Scion of Draco	cast		
+Rampaging Brontodon	cast		
+Golbez, Crystal Collector	cast		
+Volcanic Torrent	cast		
+Shared Summons	cast		
+Starfield Shepherd	cast		
+Badgermole	cast		
+Heartwood Storyteller	cast		
+Ob Nixilis, Unshackled	cast		
+Well Rested	cast		
+Pestilence	cast	DealDamage	
+Chaos Dragon	cast		
+Mana Echoes	cast		
+Scavenged Brawler	cast		
+Unfinished Business	cast		
+Wizards of Thay	cast		
+Bag of Holding	cast	Discard, Draw	Move
+Composer of Spring	cast		
+Virtue of Courage // Embereth Blaze	-		
+Airbender's Reversal	cast		
+Phyrexian Delver	cast		
+Bronzebeak Foragers	cast		
+Felothar the Steadfast	cast		Discard, Draw
+Firion, Wild Rose Warrior	cast		
+Haru, Hidden Talent	cast		
+Vivien, Champion of the Wilds	cast	AddKeyword, Continuous; Choose, ExileHidden, LookAtTop, Move, Rule, Rule MayCast	
+Evendo Brushrazer	cast		
+Dress Down	cast		
+Alphinaud Leveilleur	cast		
+Contaminant Grafter	cast		
+Shield Sphere	cast		
+Alania, Divergent Storm	cast		
+Echocasting Symposium	cast		
+Spell Stutter	cast		
+Extinguisher Battleship	cast	PrintedKeyword(1)	
+Yuna, Hope of Spira	cast		
+In the Darkness Bind Them	cast		
+Open the Vaults	cast		
+Szarel, Genesis Shepherd	cast		
+Vines of Vastwood	cast		
+Moseo, Vein's New Dean	cast		
+Vivien Reid	cast	Choose, LookAtTop, Move, Reveal; Destroy	
+Nazgûl Battle-Mace	cast	PrintedKeyword(1)	
+Essence Channeler	cast		
+Sludge Monster	cast		
+Ajani, the Greathearted	cast	GainLife; PutCounters	
+Metallurgic Summonings	cast		
+Shang-Chi, Master of Kung Fu	cast		
+Wild Ricochet	cast		
+Bygone Colossus	cast		
+Amazing Acrobatics	cast		
+Barbarian Class	cast	BecomeLevel	
+Soaring Lightbringer	cast		
+Journey to Eternity // Atzal, Cave of Eternity	-		
+Beza, the Bounding Spring	cast		
+Titania's Command	cast		
+Ajani's Chosen	cast		
+Sower of Temptation	cast		
+Hydra Omnivore	cast		
+Viridian Revel	cast		
+Canoptek Scarab Swarm	cast		
+Kaito, Cunning Infiltrator	cast	CantBeBlocked, Continuous, Discard, Draw; CreateToken	
+Birthday Escape	cast		
+Belladonna Took	cast		
+The Ten Rings	cast		
+Hidden Strings	cast		
+Dion, Bahamut's Dominant // Bahamut, Warden of Light	-		
+Protection Magic	cast		
+Horizon Stone	cast		
+Shay Cormac	cast		Continuous, RemoveKeyword, RemoveKeywordKind
+Jenova, Ancient Calamity	cast		
+Matoya, Archon Elder	cast		
+Obelisk of Urd	cast		
+Spawning Kraken	cast		
+Aragorn, King of Gondor	cast		
+Sandstone Oracle	cast		
+Nested Shambler	cast		
+Titania, Nature's Force	cast		
+Tinybones Joins Up	cast		
+Cosmic Intervention	cast		
+Sam's Desperate Rescue	cast		
+Old Stickfingers	cast		
+Karn's Temporal Sundering	-		
+Liliana's Contract	cast		
+March of the World Ooze	cast		
+Retraction Helix	held		
+Zur, Eternal Schemer	cast	AddType, Continuous, SetPT	
+Locke, Treasure Hunter	cast		
+Sword of the Squeak	cast	PrintedKeyword(2)	
+Tavern Scoundrel	cast	FlipCoin	
+Bloodline Necromancer	cast		
+Scroll of Fate	cast	Choose, Manifest	
+Mirrorhall Mimic // Ghastly Mimicry	-		
+Tymna the Weaver	cast		
+Cori-Steel Cutter	cast	PrintedKeyword(2)	
+Dancer's Chakrams	cast	PrintedKeyword(2)	
+Undead Butler	cast		
+Kykar, Zephyr Awakener	cast		
+Assault Suit	cast	PrintedKeyword(4)	
+Amalia Benavides Aguirre	cast		
+Enter the Avatar State	cast		
+Cathartic Pyre	cast		
+Banefire	cast		
+Necropolis Regent	cast		
+Ethereal Investigator	cast		
+Season of the Burrow	cast		
+Restoration Seminar	cast		
+Nahiri's Lithoforming	cast		
+Dawn of a New Age	cast		
+Merfolk Sovereign	cast		CantBeBlocked, Continuous
+Shoot the Sheriff	cast		
+Zo-Zu the Punisher	cast		
+Azure Beastbinder	cast		
+Chocobo Knights	cast		
+Mirelurk Queen	cast		
+Barrowgoyf	cast		
+Alms Collector	cast		
+The Cruelty of Gix	cast		
+Portent	held		
+Children of Korlis	cast		GainLife
+Kopala, Warden of Waves	cast		
+Search for Glory	cast		
+Jaws of Defeat	cast		
+Boomerang Basics	cast		
+Feral Ghoul	cast		
+Murderous Redcap	cast		
+Realms Uncharted	cast		
+Sapling Nursery	cast		AddKeyword, Continuous
+Maul of the Skyclaves	cast	PrintedKeyword(2)	
+Demonic Junker	cast	PrintedKeyword(2)	
+Omnath, Locus of Creation	cast		
+Thundering Raiju	cast		
+Thrilling Discovery	cast		
+Sword of Sinew and Steel	cast	PrintedKeyword(2)	
+Koth, Fire of Resistance	cast	DealDamage; Move, Search, Shuffle	
+Subtlety	cast		
+Vraska, Golgari Queen	cast	Destroy; Draw, GainLife, If, May, Sacrifice	
+Faldorn, Dread Wolf Herald	cast	ExileTop, Rule, Rule MayCast	
+Murmuration	cast		
+Vizier of the Menagerie	cast		
+Chandra, Hope's Beacon	cast	DealDamage; ExileTop, Rule, Rule MayCast	AddMana
+Gigantosaurus	cast		
+Kheru Goldkeeper	cast		
+Emberwilde Captain	cast		
+Mechanized Warfare	cast		
+Zhur-Taa Druid	cast		
+Neyith of the Dire Hunt	cast		
+Witch's Mark	cast		
+Avatar Kyoshi, Earthbender	cast		
+Foil	cast		
+Sorin Markov	cast	DealDamage, GainLife; SetLife	
+Wyll, Blade of Frontiers	cast		
+The First Sliver	cast		
+Blast-Furnace Hellkite	cast		
+Gossip's Talent	cast	BecomeLevel	
+Unstable Amulet	cast		
+Ordeal of Nylea	cast		
+Vanishing Verse	cast		
+Screeching Scorchbeast	cast		
+Emperor Mihail II	cast		
+Tivit, Seller of Secrets	cast		
+The Gitrog, Ravenous Ride	cast		PrintedKeyword(3)
+Anti-Venom, Horrifying Healer	cast		
+Baeloth Barrityl, Entertainer	cast		
+Indulging Patrician	cast		
+Mathemagics	cast		
+Braid of Fire	cast		
+Rolling Hamsphere	cast	PrintedKeyword(2)	
+Tavern Brawler	cast		
+Highway Robbery	cast		
+Submerge	cast		
+Riveteers Ascendancy	cast		
+Gargos, Vicious Watcher	cast		
+Hordewing Skaab	cast		
+Teferi, Mage of Zhalfir	cast		
+Absolute Virtue	cast		
+Spectral Deluge	cast		
+Vraan, Executioner Thane	cast		
+Drag to the Roots	cast		
+Chaos Wand	cast	CastFromZone, ExileUntil, Move	
+Wall of Reverence	cast		
+Noxious Ghoul	cast		
+Orcish Siegemaster	cast		
+Tyvar Kell	cast	AddKeyword, Continuous, PutCounters, Untap; CreateToken	
+Blue Sun's Twilight	cast		
+Dazzling Denial	cast		
+Diffusion Sliver	cast		
+Moogles' Valor	cast		
+Squirrel Sovereign	cast		
+Verity Circle	cast	Tap	
+Unwanted Remake	cast		
+The Emperor of Palamecia // The Lord Master of Hell	-		
+Realmbreaker, the Invasion Tree	cast	Choose, Continuous, GrantAbility, Mill, Move	Move, Search, Shuffle
+Hydra Broodmaster	cast	Monstrosity	
+The Underworld Cookbook	cast		CreateToken; Move
+Aether Tunnel	cast		
+Hanweir Garrison	cast		
+Vizier of Many Faces	cast		
+Solar Array	cast		
+Horn of the Mark	cast		
+Biotransference	cast		
+Canopy Cover	cast		
+Tail Swipe	cast		
+Umbra Mystic	cast		
+Kaya's Wrath	cast		
+Dissipation Field	cast		
+Lozhan, Dragons' Legacy	cast		
+Pippin, Warden of Isengard	cast	CreateToken	
+Defiler of Dreams	cast		
+Stensian Sanguinist // Exsanguinate	-		
+Conspiracy Theorist	cast		
+Spiked Corridor // Torture Pit	cast		
+Ancestors' Aid	cast		
+Phyrexian Rebirth	cast		
+Quandrix Command	cast		
+Aminatou, the Fateshifter	cast	Choose, Draw, Move; Exile, Move	
+Undying Evil	cast		
+Helga, Skittish Seer	cast		
+Permission Denied	cast		
+Cloud, Ex-SOLDIER	cast		
+Cauldron of Souls	cast	AddKeyword, Continuous	
+Cayth, Famed Mechanist	cast		Choose, CreateToken, Modal, Proliferate
+Ultron, Artificial Malevolence	cast		
+Malevolent Hermit // Benevolent Geist	-		
+Vicious Rumors	cast		
+Animation Module	cast	PutCountersOf	
+Cryptcaller Chariot	cast	PrintedKeyword(2)	
+Waterbending Lesson	cast		
+Ob Nixilis Reignited	cast	Destroy; Draw, LoseLife	
+Merry, Esquire of Rohan	cast		
+Phial of Galadriel	cast		
+Jinnie Fay, Jetmir's Second	cast		
+Cool but Rude	cast	BecomeLevel	
+Legion Loyalist	cast		
+Tidal Barracuda	cast		
+Flickering Ward	cast		
+Compulsive Research	cast		
+Dina's Guidance	held		
+Pridemalkin	cast		
+Crush Contraband	cast		
+Crypt Incursion	cast		
+Jackdaw Savior	cast		
+Keiga, the Tide Star	cast		
+Seer's Sundial	cast		
+Thoughtseize	held		
+Akroan Horse	held		
+Enter the Infinite	cast		
+Zodiark, Umbral God	cast		
+Desecrated Tomb	cast		
+Liliana's Triumph	cast		
+Baron Bertram Graywater	cast		Draw
+Agonasaur Rex	cast		
+Seismic Sense	cast		
+Tato Farmer	cast	Move	
+Shadowgrange Archfiend	cast		
+Necrodominance	cast		
+Light of Promise	cast		
+Mauhúr, Uruk-hai Captain	cast		
+Siphon Insight	cast		
+Urabrask, Heretic Praetor	cast		
+Balor	cast		
+Mirrormind Crown	cast	PrintedKeyword(1)	
+Kastral, the Windcrested	cast		
+Raffine, Scheming Seer	cast		
+Within Range	cast		
+Captain N'ghathrod	cast		
+Helix Pinnacle	cast	PutCounters	
+The Golden Throne	cast		
+Altar's Reap	cast		
+Senu, Keen-Eyed Protector	cast	GainLife, Scry	
+With Great Power . . .	cast		
+Swashbuckler Extraordinaire	cast		
+Knollspine Dragon	cast		
+Fist of Suns	cast		
+Orcrist, Goblin-cleaver	cast	PrintedKeyword(2)	
+Katara, the Fearless	cast		
+Ob Nixilis, Captive Kingpin	cast		
+Dream Fracture	cast		
+Gollum, Patient Plotter	cast		
+Last Chance	held		
+Ajani, Nacatl Pariah // Ajani, Nacatl Avenger	-		
+Urza, Prince of Kroog	cast	CreateToken	
+Kaya, Geist Hunter	cast	AddKeyword, Continuous, PutCounters	Shield
+Tifa's Limit Break	cast		
+Tasha, the Witch Queen	cast	CastFromZone, Choose; Draw, Exile, PutCounters	
+Fevered Visions	cast		
+Nighthowler	cast		
+Liliana, Heretical Healer // Liliana, Defiant Necromancer	-		
+Deeproot Pilgrimage	cast		
+Distinguished Conjurer	cast	Exile, Move	
+Vizkopa Guildmage	cast	AddKeyword, Continuous; DelayedTrigger, LoseLife	
+Savvy Trader	cast		
+Syr Vondam, Sunstar Exemplar	cast		
+Luck Bobblehead	cast	CreateToken, If, RollDice, WinGame	
+Dusk Legion Zealot	cast		
+Purphoros, Bronze-Blooded	cast		Choose, DelayedTrigger, May, Move, Sacrifice
+Earthbending Lesson	cast		
+Darien, King of Kjeldor	cast		
+Katara, Water Tribe's Hope	cast	Continuous, SetPT	
+Éowyn, Shieldmaiden	cast		
+Summon: Fat Chocobo	cast		
+Rundvelt Hordemaster	cast		
+Peek	cast		
+Lost Jitte	cast	CantBlock, Continuous, Modal, PutCounters, Untap; PrintedKeyword(2)	
+Abzan Charm	cast		
+Haze of Rage	cast		
+Moonmist	cast		
+Call the Spirit Dragons	cast		
+New Blood	-		
+Cerulean Wisps	cast		
+Phyrexian Censor	cast		
+Summon: Valefor	cast		
+Katilda, Dawnhart Prime	cast	PutCounters	
+Bitter Work	cast	AddKeyword, AddType, Continuous, DelayedTrigger, Move, Performed, PutCounters, SetPT	
+Gimli's Reckless Might	cast		
+Nanogene Conversion	cast		
+Beacon of Unrest	cast		
+Banquet Guests	cast		
+Tannuk, Steadfast Second	cast		
+Kalain, Reclusive Painter	cast		
+You Find Some Prisoners	held		
+Grim Affliction	cast		
+Nogi, Draco-Zealot	cast		
+Archetype of Courage	cast		
+Spit Flame	cast		
+Coin of Mastery	cast	CreateToken	
+Price of Fame	cast		
+Thraben Watcher	cast		
+Collective Voyage	cast		
+Seafloor Oracle	cast		
+Necrotic Ooze	cast		
+RMS Titanic	cast	PrintedKeyword(3)	
+Burning-Rune Demon	cast		
+Calamity of the Titans	cast		
+Mindslaver	cast	ControlPlayer	
+Serum Snare	cast		
+Tower Winder	cast		
+Finneas, Ace Archer	cast		
+Coiling Rebirth	cast		
+Bloodsoaked Champion	cast		
+Ancient Adamantoise	cast		
+Divine Resilience	cast		
+Seasoned Dungeoneer	cast		
+Glowing One	cast		
+Remand	cast		
+Ugin's Mastery	cast		
+Freya Crescent	cast		
+Overlord of the Boilerbilges	cast		
+Nemesis of Reason	cast		
+Torens, Fist of the Angels	cast		
+Nerd Rage	cast		
+Mind Flayer	cast		
+Bumi, Eclectic Earthbender	cast		
+Orcish Medicine	cast		
+Strixhaven Stadium	cast		
+Serpent of Yawning Depths	cast		
+Liliana's Mastery	cast		
+V.A.T.S.	cast		
+Cleaver Skaab	cast		
+Pyre of Heroes	cast		Move, Search, Shuffle
+Gilraen, Dúnedain Protector	cast	DelayedTrigger, Exile, If, May, Move	
+Ghostfire Slice	cast		
+Endless Evil	cast		
+Reluctant Role Model	cast		
+Khârn the Betrayer	cast		
+Grim Reaper's Sprint	cast		
+Entrapment Maneuver	cast		
+Displaced Dinosaurs	cast		
+Crawling Infestation	cast		
+Angelic Skirmisher	cast		
+Blatant Thievery	cast		
+Song of Freyalise	cast		
+Destroy Evil	cast		
+Sliver Legion	cast		
+Angel of Suffering	cast		
+Rite of Harmony	held		
+Apprentice Necromancer	cast	AddKeyword, Continuous, DelayedTrigger, Move, Sacrifice	
+Aang, Airbending Master	cast		
+Wojek Investigator	cast		
+Shanid, Sleepers' Scourge	cast		
+Rose, Cutthroat Raider	cast		
+Bramble Sovereign	cast		
+Death Kiss	cast	Monstrosity	
+Marisi, Breaker of the Coil	cast		
+Satsuki, the Living Lore	cast		PutCounters
+Endless Foot Assault	cast		
+Skemfar Shadowsage	cast		
+Witherbloom Charm	cast		
+Condemn	cast		
+Of Herbs and Stewed Rabbit	cast		
+Guardian Scalelord	cast		
+Kiora Bests the Sea God	cast		
+Grist, Voracious Larva // Grist, the Plague Swarm	-		
+Rydia, Summoner of Mist	cast		
+Filth	cast		
+Villainous Wrath	cast		
+Preacher of the Schism	cast		
+Jolene, the Plunder Queen	cast		
+Phyrexian Scriptures	cast		
+The Raven Man	cast	Discard	
+Moonlit Meditation	cast		
+Cartographer's Hawk	cast		
+Kellan, Inquisitive Prodigy // Tail the Suspect	-		
+Surge to Victory	cast		
+Deekah, Fractal Theorist	cast		
+High Score	cast		
+Stolen Strategy	cast		
+Felisa, Fang of Silverquill	cast		
+Deadly Brew	cast		
+Haunted One	cast		
+Armored Scrapgorger	cast		
+Breeches, Brazen Plunderer	cast		
+Star Compass	cast		
+The Odd Acorn Gang	cast		Granted(Static { source: ObjectId(87), rule: 3, index: 0 }); Granted(Static { source: ObjectId(92), rule: 3, index: 0 })
+Taigam, Master Opportunist	cast		
+The Balrog of Moria	cast		
+Aunt May	cast		
+Nightshade Harvester	cast		
+Quick Sliver	cast		
+Ulalek, Fused Atrocity	cast		
+Naga Fleshcrafter	cast		
+Zenos yae Galvus // Shinryu, Transcendent Rival	-		
+Marshal's Anthem	cast		
+Reject Imperfection	cast		
+Theater of Horrors	cast	DealDamage	
+Avatar Roku, Firebender	cast		Continuous, ModifyPT
+Slinn Voda, the Rising Deep	cast		
+Volcanic Vision	cast		
+Summon: Shiva	cast		
+Neriv, Heart of the Storm	cast		
+Trail of Crumbs	cast		
+Frodo, Adventurous Hobbit	cast		
+Bonus Round	held		
+Liliana Vess	cast	Discard	Move, Search, Shuffle
+Bilbo's Ring	cast	PrintedKeyword(3)	
+Wulfgar of Icewind Dale	cast		
+Uchuulon	cast		
+Xu-Ifit, Osteoharmonist	cast	Move	
+Memory Plunder	cast		
+Azusa's Many Journeys // Likeness of the Seeker	-		
+Sarinth Steelseeker	cast		
+Sylvan Offering	held		
+Big Mother Mouser	cast		
+Summon: Magus Sisters	cast		
+Galvanic Blast	cast		
+Heartless Act	cast		
+Vexing Radgull	cast		
+Michelangelo, Weirdness to 11	cast		
+Wand of Orcus	cast	PrintedKeyword(2)	
+Far Traveler	cast		
+Summon: Good King Mog XII	cast		
+Ardbert, Warrior of Darkness	cast		
+Gyome, Master Chef	cast		
+Obelisk Spider	cast		
+Nullpriest of Oblivion	cast		
+Indomitable Might	cast		
+Danitha, Benalia's Hope	cast		
+Hammerhead Tyrant	cast		
+Kruphix, God of Horizons	cast		
+Éomer, King of Rohan	cast		
+Terisian Mindbreaker	cast		
+Mandate of Abaddon	cast		
+Nelly Borca, Impulsive Accuser	cast		
+Mulch	cast		
+Fade from History	cast		
+Goblin Lackey	cast		
+Assemble the Players	cast		
+Filigree Vector	cast		Proliferate
+Fumulus, the Infestation	cast		
+Into the North	held		
+Elenda, Saint of Dusk	cast		
+Dream Devourer	cast		
+Tale's End	held		
+Platinum Emperion	cast		
+Wondrous Crucible	cast		
+Outrageous Robbery	cast		
+Winota, Joiner of Forces	cast		
+Celes, Rune Knight	cast		
+Containment Priest	cast		
+Nemata, Primeval Warden	cast		
+Flamerush Rider	cast		
+Hateful Eidolon	cast		
+Glacier Godmaw	cast		
+Mole Man, Moloid Master	cast		
+Sword of Once and Future	cast	PrintedKeyword(2)	
+Reflector Mage	cast		
+Combat Calligrapher	cast		
+Titan of Littjara	cast		
+Warren Warleader	cast		
+Sporocyst	cast		
+Astor, Bearer of Blades	cast		
+Slip On the Ring	cast		
+Maelstrom Nexus	cast		
+Scuzzback Scrounger	cast		
+Toralf, God of Fury // Toralf's Hammer	-		
+Professor Hojo	cast		
+Izzet Generatorium	cast		
+The Wanderer	cast	Exile	
+Magma Opus	cast		
+Knight of the Ebon Legion	cast	AddKeyword, Continuous, ModifyPT	
+Wall of Frost	cast		
+Marchesa, the Black Rose	cast		
+Overcharged Amalgam	cast		
+Glass-Cast Heart	cast	CreateToken	
+Kaito, Bane of Nightmares	cast	CreateEmblem	Draw, Surveil; PutCounters, Tap
+Sorin, Lord of Innistrad	cast	CreateEmblem; CreateToken	
+Cryptolith Fragment // Aurora of Emrakul	-		
+Smaug, Wicked Worm	cast		
+Lilysplash Mentor	cast	Exile, Move	
+Brought Back	cast		
+Felix Five-Boots	cast		
+Season of Loss	cast		
+Sinister Gnarlbark	cast		
+Tempt with Mayhem	cast		
+The Boulder, Ready to Rumble	cast		
+Biosynthic Burst	cast		
+Maximum Carnage	cast		
+Defiler of Instinct	cast		
+Norin the Wary	cast		
+Stoneforge Masterwork	cast	PrintedKeyword(1)	
+Ancient Animus	cast		
+Cut Down	cast		
+Zurgo, Thunder's Decree	cast		
+Elspeth Tirel	cast	CreateToken; GainLife	
+Ajani Steadfast	cast	AddKeyword, Continuous, ModifyPT; PutCounters	
+The Bath Song	cast		
+The Magic Mirror	cast		
+Long-Range Sensor	cast		
+Wakka, Devoted Guardian	cast		
+Imotekh the Stormlord	cast		
+Aang, at the Crossroads // Aang, Destined Savior	-		
+Toby, Beastie Befriender	cast		
+Wolfwillow Haven	cast		
+Contest of Claws	cast		
+Vengeful Dead	cast		
+Long-Term Plans	cast		
+Black Sun's Twilight	cast		
+Putrid Imp	cast		AddKeyword, Continuous
+Sauron's Ransom	cast		
+Rhonas the Indomitable	cast	AddKeyword, Continuous, ModifyPT	
+Ravenous Tyrannosaurus	cast		
+Roil Cartographer	cast		
+Defiler of Faith	cast		
+Goldberry, River-Daughter	cast	R110MoveEachKindMissing	Draw, If, R110MoveOneOrMore
+Timeline Culler	cast		
+Necron Deathmark	cast		
+Bloodbraid Elf	cast		
+Profane Command	cast		
+Judith, Carnage Connoisseur	cast		
+Aurora Phoenix	cast		
+God-Eternal Rhonas	cast		
+Ankh of Mishra	cast		
+Gaze of Granite	cast		
+Lightning Runner	cast		
+Cyber Conversion	cast		
+Rith, Liberated Primeval	cast		
+Storm of Souls	cast		
+Angel of Jubilation	cast		
+Tinybones, Trinket Thief	cast		LoseLife
+Kefnet's Monument	cast		
+Ghoulish Procession	cast		
+King Darien XLVIII	cast	AddKeyword, Continuous; CreateToken, PutCounters	
+Cadric, Soul Kindler	cast		
+Nissa, Vital Force	cast	AddKeyword, AddSubtype, AddType, Continuous, SetPT, Untap	CreateEmblem; Move
+Arwen, Mortal Queen	cast		
+Relentless Dead	cast		
+Kroxa, Titan of Death's Hunger	cast		
+Ruin Grinder	cast		
+Brass Knuckles	cast	PrintedKeyword(2)	
+Agility Bobblehead	cast	AddKeyword, CantBeBlockedBy, Continuous	
+Sweet-Gum Recluse	cast		
+Fecundity	cast		
+Moxite Refinery	cast		Modal, PutCounters
+Oriq Loremage	cast		If, Move, PutCounters, Search, Shuffle
+Olivia, Crimson Bride	cast		
+Wickerbough Elder	cast		
+Krark's Thumb	cast		
+Valkyrie's Call	cast		
+Xenagos, the Reveler	cast	CreateToken	AddMana
+Suspended Sentence	cast		
+Sazh Katzroy	cast		
+Robe of the Archmagi	cast	PrintedKeyword(1)	
+Marauding Mako	cast		
+Zuko, Firebending Master	cast		
+Phenax, God of Deception	cast		Granted(Static { source: ObjectId(92), rule: 2, index: 0 })
+Esper Origins // Summon: Esper Maduin	-		
+Skyknight Squire	cast		
+Valley Mightcaller	cast		
+Gollum, Obsessed Stalker	cast		
+Arcane Heist	cast		
+Tromokratis	cast		
+Infesting Radroach	cast		
+Aligned Heart	cast		
+Earth Kingdom General	cast		
+Aerial Surveyor	cast	PrintedKeyword(2)	
+Sword of Hours	cast	PrintedKeyword(2)	
+Goblin Chainwhirler	cast		
+Planetary Annihilation	cast		
+Verdant Command	cast		
+Fleet Swallower	cast		
+Calix, Destiny's Hand	cast	Choose, LookAtTop, Move, Reveal; DelayedTrigger, Exile, If, Move	
+Idol of False Gods	cast		
+Elegy Acolyte	cast		
+Teyo, Geometric Tactician	cast	Draw	ChooseValue, Rule, Rule AttackOnlyNearest
+Withering Boon	cast		
+Slash the Ranks	cast		
+Unstable Obelisk	cast	Destroy	
+Xolatoyac, the Smiling Flood	cast		
+Sand Scout	cast		
+Gift of Estates	cast		
+Sliver Overlord	cast		Continuous, SetController; Move, Search, Shuffle
+Cloud's Limit Break	cast		
+Rakdos, the Muscle	cast	AddKeyword, Continuous, Tap	
+Iridescent Hornbeetle	cast		
+Unsubstantiate	cast		
+Reverse the Polarity	cast		
+Cloudsteel Kirin	cast	PrintedKeyword(2)	
+Savage Order	held		
+Flaming Fist	cast		
+Samwise the Stouthearted	cast		
+Nahiri's Resolve	cast		
+Sauron, Lord of the Rings	cast		
+The Thirteenth Doctor	cast		
+Glen Elendra Liege	cast		
+Torgal, A Fine Hound	cast		
+Auron, Venerated Guardian	cast		
+Jaheira's Respite	cast		
+Instill Energy	cast		
+Bigger on the Inside	cast		
+March of the Canonized	cast		
+Chains of Custody	cast		
+Betor, Ancestor's Voice	cast		
+Pendant of Prosperity	held	Choose, Draw, May, Move	
+Capture of Jingzhou	cast		
+March of Progress	held		
+Danitha, New Benalia's Light	cast		
+Old Rutstein	cast		
+Oona, Queen of the Fae	cast	ChooseValue, CreateToken, ExileTop	
+Tend the Pests	cast		
+Perplex	cast		
+Trespasser's Curse	cast		
+Twinflame Travelers	cast		
+Fblthp, Lost on the Range	cast		
+Broadside Bombardiers	cast	DealDamage	
+Combat Tutorial	cast		
+Battle Cry Goblin	cast	AddKeyword, Continuous, ModifyPT	
+Hugs, Grisly Guardian	cast		
+Anvil of Bogardan	cast		
+Pack Leader	cast		
+Ring of Valkas	cast	PrintedKeyword(2)	
+Flayer of the Hatebound	cast		
+Valley Questcaller	cast		
+Prismari Charm	cast		
+Soul of Windgrace	cast		AddKeyword, Continuous, Tap; Draw; GainLife
+Gavel of the Righteous	cast	Attach	
+Contraband Livestock	cast		
+Suspicious Bookcase	cast	CantBeBlocked, Continuous	
+Life of the Party	held		
+Cavalier of Thorns	cast		
+Terra, Magical Adept // Esper Terra	-		
+Eshki, Temur's Roar	cast		
+Narci, Fable Singer	cast		
+Klothys, God of Destiny	cast		
+Opera Love Song	cast		
+March from the Black Gate	cast		
+Pinnacle Emissary	cast		
+Aerith, Last Ancient	cast		
+Pain Distributor	cast		
+Summon: Esper Valigarmanda	cast		
+Ashcoat of the Shadow Swarm	cast		
+Hithlain Rope	cast		Continuous, Draw, SetController; Continuous, Move, Search, SetController, Shuffle
+Dauntless Scrapbot	cast		
+Hoard Hauler	cast	PrintedKeyword(2)	
+Bounty Board	cast		PutCounters
+Pile On	cast		
+Engulf the Shore	cast		
+Ureni, the Song Unending	cast		
+Splinter's Technique	cast		
+Lady Octopus, Inspired Inventor	cast		CastFromZone
+Rockalanche	cast		
+The Kami War // O-Kagachi Made Manifest	-		
+Scrollshift	cast		
+The Everflowing Well // The Myriad Pools	-		
+Gideon's Sacrifice	cast		
+Macabre Waltz	cast		
+Minthara, Merciless Soul	cast		
+Goblin Negotiation	cast		
+Champions of Minas Tirith	cast		
+Pugnacious Hammerskull	cast		
+Temmet, Naktamun's Will	cast		
+Personify	cast		
+Toph, Greatest Earthbender	cast		
+Ugin's Binding	cast		
+Observed Stasis	cast		
+Flash Photography	cast		
+Sidar Kondo of Jamuraa	cast		
+Toothy, Imaginary Friend	cast		
+Pyrokinesis	cast		
+Everlasting Torment	cast		
+Thaumatic Compass // Spires of Orazca	-		
+Boompile	cast	FlipCoin	
+Lonis, Cryptozoologist	cast	Choose, LookAtTop, Move, Reveal	
+Prophet of the Scarab	cast		
+Moria Scavenger	cast	Amass, Draw, If	
+Monk Gyatso	cast		
+Kotis, the Fangkeeper	cast		
+Ragost, Deft Gastronaut	cast	DealDamage	
+Sylvan Awakening	cast		
+Zurzoth, Chaos Rider	cast		
+Brood Sliver	cast		
+Emeritus of Ideation // Ancestral Recall	-		
+Nicol Bolas, the Ravager // Nicol Bolas, the Arisen	-		
+Reunion of the House	cast		
+Merry, Warden of Isengard	cast		
+Rile	held		
+Timestream Navigator	cast	ExtraTurn	
+Fear of Impostors	cast		
+Manaform Hellkite	cast		
+Necrogen Communion	cast		
+Squee, Dubious Monarch	cast		
+Cosmic Cube	cast		
+Progenitor's Icon	cast		Rule, Rule NextSpell
+My Precious // Allure of Power	-		
+Lofty Denial	cast		
+Stolen by the Fae	cast		
+Raiders' Wake	cast		
+Wave of Reckoning	cast		
+South Pole Voyager	cast		
+Kumena, Tyrant of Orazca	cast		
+Cream of the Crop	cast		
+Stella Lee, Wild Card	cast		
+Harmless Offering	held		
+Nicol Bolas, God-Pharaoh	cast	Choose, Exile, RepeatEach; DealDamage; ExileUntil, Rule, Rule MayCast	
+Tom Bombadil	cast		
+Cataclysmic Gearhulk	cast		
+Qasali Pridemage	cast	Destroy	
+Grishnákh, Brash Instigator	cast		
+Benthic Biomancer	cast	Adapt	
+Caltrops	cast		
+Braids, Conjurer Adept	cast		
+Prize Pig	cast		
+Mire Triton	cast		
+Rampant Frogantua	cast		
+Illuminor Szeras	cast		
+Vampire Socialite	cast		
+Saproling Symbiosis	cast		
+Rush of Dread	cast		
+Stalking Vengeance	cast		
+Servo Schematic	cast		
+The Master, Transcendent	cast		
+Rush of Inspiration // Crackling Falls	-		
+Pensive Professor	cast		
+Gruff Triplets	cast		
+Capsize	cast		
+United Front	cast		
+Dinosaurs on a Spaceship	cast		
+The Pride of Hull Clade	cast	Continuous, GrantAbility, ModifyPT, Rule, Rule Combat	
+Roiling Dragonstorm	cast		
+Hex Magic	held		
+Serah Farron // Crystallized Serah	-		
+Transit Mage	cast		
+Academy Rector	cast		
+Nahiri, Forged in Fury	cast		
+Breaker of Armies	cast		
+Enterprising Scallywag	cast		
+Ruinous Intrusion	cast		
+Roaring Earth	cast		
+Emperor of Bones	cast	Adapt	
+Earthbending Student	cast		
+Marneus Calgar	cast	CreateToken	
+Scaretiller	cast		
+Gravelighter	cast		
+Cosima, God of the Voyage // The Omenkeel	-		
+Doomsday Excruciator	cast		
+Wash Out	cast		
+Village Pillagers	cast		
+Squandered Resources	cast		
+Scroll of Isildur	cast		
+Moria Marauder	cast		
+Spear of Heliod	cast	Destroy	
+Great Unclean One	cast		
+Quintorius Kand	cast	CastFromZone, ExileUntil, Move, Performed; CreateToken	
+Orvar, the All-Form	cast		
+Smallpox	cast		
+Rot Hulk	cast		
+Shardmage's Rescue	cast		
+Greymond, Avacyn's Stalwart	cast		
+Magmaquake	cast		
+Wrexial, the Risen Deep	cast		
+The Infamous Cruelclaw	cast		
+Mary Read and Anne Bonny	cast		Discard, Draw
+Mister Fantastic, Reed Richards	cast		
+Szat's Will	cast		
+Anikthea, Hand of Erebos	cast		
+Clackbridge Troll	cast		
+Press the Enemy	cast		
+Sword of the Paruns	cast	PrintedKeyword(3)	TapOrUntap
+Kulrath Knight	cast		
+Telepathy	cast		
+Don Andres, the Renegade	cast		
+Jace, the Perfected Mind	cast	Continuous, ModifyPT	Draw, If, Mill; Mill
+Narset, Enlightened Exile	cast		
+Oblation	cast		
+Grappling Kraken	cast		
+Back to Basics	cast		
+Go-Shintai of Shared Purpose	cast		
+Sanctum of All	cast		
+Karn, Scion of Urza	cast	Choose, Exile, LookAtTop, Move, PutCounters, Reveal; CreateToken	Choose, Move
+Gatta and Luzzu	cast		
+Praetor's Counsel	cast		
+Conjurer's Bauble	cast	Draw, Move	
+Crown of Gondor	cast	PrintedKeyword(2)	
+Elemental Teachings	held		
+Hibernation Sliver	cast	Granted(Static { source: ObjectId(92), rule: 0, index: 0 })	Granted(Static { source: ObjectId(87), rule: 0, index: 0 })
+Agent of the Shadow Thieves	cast		
+Mist Dancer	cast		
+Deep-Sea Kraken	cast		
+Sorin, Vengeful Bloodlord	cast	DealDamage; Move	
+Arcbond	held		
+Magebane Lizard	cast		
+Mystic Retrieval	cast		
+Araña, Heart of the Spider	cast		
+Continue?	cast		
+Lord Skitter's Butcher	cast		
+Undercover Operative	cast		
+Loyal Inventor	cast		
+Archangel Elspeth	cast	AddKeyword, AddSubtype, Continuous, PutCounters; CreateToken	
+The Master of Keys	cast		
+Nihil Spellbomb	cast	Exile	
+Conspiracy	cast		
+Yasharn, Implacable Earth	cast		
+Omnath, Locus of All	cast		
+Suspend	cast		
+Thopter Assembly	cast		
+Progenitor Mimic	cast		
+Ramirez DePietro, Pillager	cast		
+King T'Challa // Black Panther, Hope Enduring	-		
+Gaea's Blessing	cast		
+Brinelin, the Moon Kraken	cast		
+Spider-Ham, Peter Porker	cast		
+Grimoire of the Dead	cast		PutCounters
+Electric Revelation	cast		
+Silumgar, the Drifting Death	cast		
+Iymrith, Desert Doom	cast		
+Zegana, Utopian Speaker	cast	Adapt	
+Tomb Tyrant	cast		
+Astrid Peth	cast		
+Leyline of Resonance	cast		
+Perplexing Chimera	cast		
+Reef Worm	cast		
+Chef's Kiss	cast		
+Karn, Living Legacy	cast	CreateToken	ChooseValue, Pay
+Verge Rangers	cast		
+Glimmer Lens	cast	PrintedKeyword(2)	
+Thunderherd Migration	cast		
+South Wind Avatar	cast		
+Vastwood Hydra	cast		
+Glamdring	cast	PrintedKeyword(2)	
+Segovian Angel	cast		
+Djeru and Hazoret	cast		
+Acrobatic Maneuver	cast		
+Phyrexian Revoker	cast		
+Brigid, Clachan's Heart // Brigid, Doun's Mind	-		
+Master Warcraft	held		
+Accumulate Wisdom	cast		
+Ayli, Eternal Pilgrim	cast	Exile; GainLife	
+Citadel Siege	cast		
+Verdant Force	cast		
+Dwynen's Elite	cast		
+Glorious Gale	cast		
+Benevolent Blessing	cast		
+Migratory Greathorn	cast		
+Abhorrent Oculus	cast		
+Hylda's Crown of Winter	cast	Draw; Tap	
+Nethroi, Apex of Death	cast		
+Chainer, Dementia Master	cast	Move	
+Nicanzil, Current Conductor	cast		
+Daemogoth Titan	cast		
+Strength-Testing Hammer	cast	PrintedKeyword(1)	
+Magistrate's Scepter	cast	PutCounters	
+Cait Sith, Fortune Teller	cast		
+Najeela, the Blade-Blossom	cast	AddKeyword, AddPhase, Continuous, Untap	
+Into the Story	cast		
+Dina, Essence Brewer	cast	GainLife, PutCounters	
+Disorder in the Court	cast		
+Pili-Pala	cast	AddMana	
+Shriekwood Devourer	cast		
+Summons of Saruman	cast		
+Scouring Swarm	cast		
+Assassin Gauntlet	cast	PrintedKeyword(2)	
+Doran, Besieged by Time	cast		
+Aminatou, Veil Piercer	cast		
+Hunter's Prowess	cast		
+Go-Shintai of Hidden Cruelty	cast		
+Kira, Great Glass-Spinner	cast		
+Titania, Voice of Gaea	cast		
+Howling Moon	cast		
+Tishana, Voice of Thunder	cast		
+The Rollercrusher Ride	cast		
+Fire Lord Zuko	cast		
+Squirming Emergence	cast		
+Mocking Doppelganger	cast		
+Raul, Trouble Shooter	cast	Mill	
+Abstruse Archaic	cast		CopyAbility
+Dowsing Device // Geode Grotto	-		
+Éomer, Marshal of Rohan	cast		
+Copperhorn Scout	cast		
+Desmond Miles	cast		
+Candlekeep Sage	cast		
+Tamiyo, the Moon Sage	cast	Continuous, DoesntUntap, Tap	Draw
+Viewpoint Synchronization	cast		
+Radiant Destiny	cast		
+Sphinx of the Revelation	cast		Draw
+Shadow, Mysterious Assassin	cast		
+Angelic Chorus	cast		
+Gandalf, Friend of the Shire	cast		
+Barbed Servitor	cast		
+Liesa, Shroud of Dusk	cast		
+Qasali Slingers	cast		
+Cast into the Fire	held		
+Dazzling Sphinx	cast		
+Crypt Rats	cast	DealDamage	
+The Watcher in the Water	cast		
+Victor, Valgavoth's Seneschal	cast		
+Invasion of Segovia // Caetus, Sea Tyrant of Segovia	-		
+Agatha of the Vile Cauldron	cast	AddKeyword, Continuous, ModifyPT	
+Soul Immolation	cast		
+Shard of the Nightbringer	cast		
+Fevered Suspicion	cast		
+Life // Death	cast		
+Honden of Night's Reach	cast		
+Wisdom of Ages	cast		
+Bring to Light	cast		
+Persistent Marshstalker	cast		
+Shuri, Wakandan Inventor	cast		
+Feather, the Redeemed	cast		
+Ezuri, Claw of Progress	cast		
+Sarkhan the Masterless	cast	AddKeyword, Continuous, SetColors, SetCreatureTypes, SetPT, SetTypes; CreateToken	
+Ambrosia Whiteheart	cast		
+Glen Elendra Guardian	cast		
+Obsessive Pursuit	cast		
+Avatar of Woe	cast	Destroy	
+Hellrider	cast		
+Fractured Powerstone	cast		Planechase
+Nymris, Oona's Trickster	cast		
+Thada Adel, Acquisitor	cast		
+Dragonback Assault	cast		
+Font of Agonies	cast		
+Cavalier of Dawn	cast		
+Dig Up	cast		
+The Lost and the Damned	cast		
+Gornog, the Red Reaper	cast		
+High Alert	cast	Untap	
+Battlemage's Bracers	cast	PrintedKeyword(2)	
+Chandra, Flameshaper	cast	CreateToken; DealDamage	AddMana, Choose, ExileTop, Rule, Rule MayCast
+Thundertrap Trainer	cast		
+Pact Weapon	cast	PrintedKeyword(2)	
+Vexing Shusher	cast		Rule, Rule CantBeCountered
+Rite of Passage	cast		
+Spitting Dilophosaurus	cast		
+Serra the Benevolent	cast	Continuous, ModifyPT; CreateToken	
+Jodah, Archmage Eternal	cast		
+Summon: Kujata	cast		
+Lantern of Insight	cast		Shuffle
+Hollowhenge Overlord	cast		
+Enhanced Surveillance	cast		Move
+Iron Man, Titan of Innovation	cast		
+Steel Seraph	cast		
+Shadow the Hedgehog	cast		
+Tangletrove Kelp	cast	Draw	
+Ivory Tower	cast		
+Monstrosity of the Lake	cast		
+Prowess of the Fair	cast		
+Roar of Resistance	cast		
+Dreadmaw's Ire	cast		
+Mind Grind	held		
+Apothecary White	cast		CreateToken
+They Came from the Pipes	cast		
+Behold the Sinister Six!	cast		
+Go-Shintai of Ancient Wars	cast		
+The Reaper, King No More	cast		
+Defiler of Flesh	cast		
+Chain Lightning	cast		
+Raphael, Fiendish Savior	cast		
+Ivora, Insatiable Heir	cast		
+Day's Undoing	cast		
+Find // Finality	cast		
+Dinosaur Egg	cast		
+Legolas Greenleaf	cast		
+Lifecraft Engine	cast	PrintedKeyword(3)	
+Fateful Absence	cast		
+Jarad's Orders	cast		
+Oblivion Stone	cast	Destroy, RemoveAllCounters	PutCounters
+Pernicious Deed	cast	Destroy	
+Treason of Isengard	cast		
+Michiko's Reign of Truth // Portrait of Michiko	-		
+Nylea's Intervention	cast		
+Wrong Turn	held		
+Display of Power	cast		
+Hypnotic Sprite // Mesmeric Glare	-		
+Zaxara, the Exemplary	cast		
+Rogue Class	cast	BecomeLevel	
+Pride Sovereign	cast	CreateToken	
+Electrosiphon	cast		
+Slaughter Pact	cast		
+Mercurial Spelldancer	cast		
+Sauron, the Necromancer	cast		
+Vraska, the Silencer	cast		
+Staff of Eden, Vault's Key	cast		Draw
+Winternight Stories	cast		
+Sigarda, Host of Herons	cast		
+Skeleton Crew	cast		
+Static Orb	cast		
+Firbolg Flutist	cast		
+Jace, Memory Adept	cast	Draw, Mill	Mill
+Aang, the Last Airbender	cast		
+Expansion Algorithm	held		
+Varina, Lich Queen	cast	CreateToken	
+Impulsivity	cast		
+Archetype of Finality	cast		
+Esix, Fractal Bloom	cast		
+Vren, the Relentless	cast		
+Soothing of Sméagol	cast		
+Edward Kenway	cast		
+Radioactive Spider	cast		Move, Search, Shuffle
+Endurance Bobblehead	cast		AddKeyword, Continuous, ModifyPT
+Ephara, God of the Polis	cast		
+Primal Command	cast		
+Soldevi Adnate	cast		
+Price of Glory	cast		
+Archive Trap	cast		
+Thought Collapse	cast		
+Curator's Ward	cast		
+Dream Harvest	cast		
+Erdwal Illuminator	cast		
+Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight	-		
+Majestic Genesis	held		
+The Ancient One	cast	Bind, Discard, Draw, If, Mill, Reflexive	
+The Tarrasque	cast		
+Shelob, Dread Weaver	cast		
+Chandra, Acolyte of Flame	cast	AddKeyword, Continuous, CreateToken, DelayedTrigger, Sacrifice; CastFromZone, Shield	PutCounters
+Hauntwoods Shrieker	cast		If, May, Reveal, TurnFaceUp
+Tale of Katara and Toph	cast		
+Essence Capture	cast		
+Heartless Conscription	cast		
+Condescend	cast		
+G'raha Tia, Scion Reborn	cast		
+Blinkmoth Urn	cast		
+Grimgrin, Corpse-Born	cast		PutCounters, Untap
+Fungal Fortitude	cast		
+Liliana, Waker of the Dead	cast	Bind, Discard, LoseLife; Continuous, ModifyPT	
+Louisoix's Sacrifice	cast		
+Reaper from the Abyss	cast		
+Synapse Sliver	cast		
+Dread Tiller	cast		
+Spirit of the Labyrinth	cast		
+Wand of the Worldsoul	cast		Rule, Rule NextSpell
+Acererak the Archlich	cast		
+Vona, Butcher of Magan	cast	Destroy	
+Tyrant Guard	cast		AddKeyword, Continuous
+Telling Time	cast		
+Reconstruct History	cast		
+Intrepid Paleontologist	cast		Exile
+Ral Zarek	cast	DealDamage; Tap, Untap	
+Arcades, the Strategist	cast		
+Goblin Spymaster	cast		
+Whisperwood Elemental	cast		Continuous, GrantAbility
+Kaya the Inexorable	cast	Continuous, GrantAbility, PutCounters; Exile	
+Abuelo, Ancestral Echo	cast	DelayedTrigger, Exile, Move	
+Earth Rumble	cast		
+Tangled Colony	cast		
+Fang, Fearless l'Cie	cast		
+Obeka, Splitter of Seconds	cast		
+Mystic Snake	cast		
+Exorcise	cast		
+Urza, Lord Protector	cast		Meld
+Elrond, Lord of Rivendell	cast		
+Waterbender's Restoration	held		
+Tenza, Godo's Maul	cast	PrintedKeyword(1)	
+Will, Scion of Peace	cast		Rule, Rule SpellCost
+Yuffie, Materia Hunter	cast		
+Cruel Ultimatum	cast		
+Pre-War Formalwear	cast	PrintedKeyword(2)	
+Ravenloft Adventurer	cast		
+Dreadhound	cast		
+No More Lies	cast		
+Neverwinter Hydra	cast		
+Rielle, the Everwise	cast		
+Jace, Unraveler of Secrets	cast	Move	Draw, Scry
+Kagha, Shadow Archdruid	cast		
+Abhorrent Overlord	cast		
+Bladehold War-Whip	cast	PrintedKeyword(3)	
+Ashling's Command	cast		
+Itzquinth, Firstborn of Gishath	cast		
+Gourmand's Talent	cast	BecomeLevel	
+Aberrant Return	cast		
+Iroh, Grand Lotus	cast		
+Oran-Rief Hydra	cast		
+Tam, Mindful First-Year	cast	Continuous, SetColors	
+Kratos, God of War	cast		
+Kari Zev, Skyship Raider	cast		
+Abstruse Appropriation	cast		
+Hadana's Climb // Winged Temple of Orazca	-		
+Dizzy Spell	cast		
+Ramses, Assassin Lord	cast		
+Hourglass of the Lost	cast		Move
+Michiko Konda, Truth Seeker	cast		
+Firebending Lesson	cast		
+Sunderflock	cast		
+Duskwatch Recruiter // Krallenhorde Howler	-		
+Staff of Nin	cast	DealDamage	
+Copycrook	cast		
+Mindblade Render	cast		
+Appa, Loyal Sky Bison	cast		
+Jill, Shiva's Dominant // Shiva, Warden of Ice	-		
+Subterfuge	cast		
+Sarevok's Tome	cast		
+Threats Around Every Corner	cast		
+Blessed Sanctuary	cast		
+Perception Bobblehead	cast	CastFromZone, LookAtTop, Move	
+Corrupted Conscience	cast		
+Rodolf Duskbringer	cast		
+Meloku the Clouded Mirror	cast	CreateToken	
+Naban, Dean of Iteration	cast		
+Getaway Glamer	cast		
+Vivi's Persistence	cast		
+Memory Deluge	cast		
+Pia Nalaar, Consul of Revival	cast		
+Siren's Ruse	cast		
+Deeproot Elite	cast		
+Wall of Junk	cast		
+Fungal Rebirth	cast		
+Pontiff of Blight	cast		
+Incandescent Soulstoke	cast		AddKeyword, Choose, Continuous, DelayedTrigger, May, Move, Sacrifice
+Make Your Move	cast		
+Wall of Stolen Identity	cast		
+Varchild, Betrayer of Kjeldor	cast		
+Muster the Departed	cast		
+Scion of the Ur-Dragon	cast		BecomeCopy, If, Move, Search, Shuffle
+Dark Tutelage	cast		
+Distortion Strike	held		
+Thieves' Tools	cast	PrintedKeyword(2)	
+Sword Coast Sailor	cast		
+Mutagen Man, Living Ooze	cast		
+The Theorist, Jace Beleren	cast	CreateToken; Move	
+Savra, Queen of the Golgari	cast		
+Ruxa, Patient Professor	cast		
+Get Out	cast		
+Counterflux	cast		
+Rocco, Cabaretti Caterer	cast		
+Kindred Charge	cast		
+Out of Time	cast		
+Faerie Vandal	cast		
+Callidus Assassin	cast		
+Mighty Servant of Leuk-o	cast	PrintedKeyword(3)	
+Become the Avalanche	cast		
+Katilda, Dawnhart Martyr // Katilda's Rising Dawn	-		
+Golden Argosy	cast	PrintedKeyword(1)	
+Pir, Imaginative Rascal	cast		
+Sakashima's Protege	cast		
+Endless One	cast		
+The Legend of Kuruk // Avatar Kuruk	-		
+Meriadoc Brandybuck	cast		
+Season of the Bold	cast		
+Cruelclaw's Heist	held		
+Tangle	cast		
+Drover of the Mighty	cast		
+Mr. House, President and CEO	cast	RollDice	
+Ivy, Gleeful Spellthief	cast		
+Monastery Siege	cast		
+Chishiro, the Shattered Blade	cast		
+Gatecreeper Vine	cast		
+Undermine	cast		
+Avacyn, Angel of Horror	cast		
+Don't Make a Sound	cast		
+Dream Trawler	cast	AddKeyword, Continuous, Tap	
+Carth the Lion	cast		
+Iron Apprentice	cast		
+Flubs, the Fool	cast		
+Molt Tender	cast	Mill	AddMana
+Morningtide's Light	cast		
+Singer of Swift Rivers	cast		
+Clash of the Eikons	cast		
+Myrkul's Edict	cast		
+Froghemoth	cast		
+Emet-Selch, Unsundered // Hades, Sorcerer of Eld	-		
+Katara, Bending Prodigy	cast	Draw	
+Go-Shintai of Lost Wisdom	cast		
+Solid Ground	cast		
+Faerie Bladecrafter	cast		
+Pest Rescuer	cast		
+The First Iroan Games	cast		
+Tersa Lightshatter	cast		
+Visions of Glory	cast		
+Elvish Mariner	cast		
+Always Watching	cast		
+Fire Nation Turret	cast	PutCounters	
+Octavia, Living Thesis	cast		
+Trash the Town	cast		
+Vihaan, Goldwaker	cast		
+Blood Tribute	cast		
+Tourach, Dread Cantor	cast		
+The Swarmweaver	cast		
+Jubilant Skybonder	cast		
+Shadow Puppeteers	cast		
+Tyvar the Bellicose	cast		
+Jugan Defends the Temple // Remnant of the Rising Star	-		
+Minion of the Mighty	cast		
+Veteran Explorer	cast		
+Incremental Blight	cast		
+Oathsworn Vampire	cast		
+Body Double	cast		
+The Weatherseed Treaty	cast		
+Scale the Heights	cast		
+Energybending	cast		
+Horde of Notions	cast		
+Lord Windgrace	cast	Discard, Draw, If	Move
+Rot-Curse Rakshasa	cast		
+Kaheera, the Orphanguard	cast		
+Lasting Tarfire	cast		
+Hidden Blade	cast	PrintedKeyword(3)	
+Boseiju Reaches Skyward // Branch of Boseiju	-		
+Gempalm Incinerator	cast		
+Brotherhood's End	cast		
+Sporecrown Thallid	cast		
+Sidisi, Regent of the Mire	cast	Move	
+Foray of Orcs	cast		
+Beacon of Tomorrows	cast		
+Quicken	cast		
+Armix, Filigree Thrasher	cast		
+Into the Pit	cast		
+Raph & Mikey, Troublemakers	cast		
+Duskmantle Guildmage	cast	DelayedTrigger, LoseLife; Mill	
+Archghoul of Thraben	cast		
+Osteomancer Adept	cast		Rule, Rule MayCast
+Insult // Injury	cast		
+Admiral Beckett Brass	cast		
+River Song's Diary	cast		
+Revival // Revenge	cast		
+Dosan the Falling Leaf	cast		
+Invoke the Divine	cast		
+Altar of the Pantheon	cast		
+Crystal Shard	cast	Move, Pay	
+Strong, the Brutish Thespian	cast		
+Raised by Giants	cast		
+Savage Stomp	cast		
+Changing Loyalty	cast		
+Firkraag, Cunning Instigator	cast		
+Leinore, Autumn Sovereign	cast		
+Yawgmoth's Vile Offering	-		
+Chocobo Kick	cast		
+Steel Golem	cast		
+Dino DNA	cast		Exile
+Chandra, Legacy of Fire	cast	AddMana	Choose, ExileTop, RemoveCounters, Rule, Rule MayCast
+Sister Hospitaller	cast		
+Redemption Choir	cast		
+The Speed Demon	cast		
+Clarion Conqueror	cast		
+Tomb of Horrors Adventurer	cast		
+Thran Vigil	cast		
+Dune Chanter	cast	GainLife, Mill	
+Hunter's Bow	cast	PrintedKeyword(2)	
+Tor Wauki the Younger	cast		
+Gran-Gran	cast		
+Oreskos Explorer	cast		
+Sméagol, Helpful Guide	cast		
+Mirrorform	cast		
+Muscle Sliver	cast		
+Oni-Cult Anvil	cast	DealDamage, GainLife	
+Jace, Vryn's Prodigy // Jace, Telepath Unbound	-		
+Faith's Reward	cast		
+Jecht, Reluctant Guardian // Braska's Final Aeon	-		
+Show and Tell	cast		
+Trail of Mystery	cast		
+Brokers Charm	cast		
+Tlincalli Hunter // Retrieve Prey	-		
+Magmatic Insight	held		
+Vodalian Wave-Knight	cast		
+Brighthearth Banneret	cast		
+Signal Pest	cast		
+Solidarity of Heroes	cast		
+Iraxxa, Empress of Mars	cast		
+Stony Silence	cast		
+Erebos's Intervention	cast		
+Voja, Jaws of the Conclave	cast		
+Topography Tracker	cast		
+Sliver Gravemother	cast		
+Mazemind Tome	cast	Draw	Scry
+Sarkhan Unbroken	cast	CreateToken	AddMana, Draw
+Valki, God of Lies // Tibalt, Cosmic Impostor	-		
+Gimli, Counter of Kills	cast		
+Alesha, Who Smiles at Death	cast		
+Lord Skitter's Blessing	cast		
+Kaito Shizuki	cast	CreateToken; Discard, Draw, If	
+Chandra, Spark Hunter	cast	Pay	CreateToken
+Nine Lives	cast		
+Mass Manipulation	cast		
+Warg Rider	cast		
+Nimblewright Schematic	cast		
+Combustion Man	cast		
+Skyfisher Spider	cast		
+Woodland Bellower	cast		
+Gnarlid Colony	cast		
+Blightwing Bandit	cast		
+Merchant of Truth	cast		
+Kasmina, Enigmatic Mentor	cast	CreateToken, Discard, Draw	
+Hancock, Ghoulish Mayor	cast		
+Medomai the Ageless	cast		
+Dire Tactics	cast		
+Gravitational Shift	cast		
+Scalelord Reckoner	cast		
+Red Death, Shipwrecker	cast		AddMana, Draw, Goad
+Aang's Iceberg	cast		If, Sacrifice, Scry
+Lock and Load	cast		
+Blazing Sunsteel	cast	PrintedKeyword(2)	
+Prismatic Undercurrents	cast		
+Fractal Harness	cast	PrintedKeyword(2)	
+Nimble Obstructionist	cast		
+Chaos Defiler	cast		
+Eruth, Tormented Prophet	cast		
+Zimone, Mystery Unraveler	cast		
+Pir's Whim	cast		
+Glorious Protector	cast		
+Crumb and Get It	cast		
+Noble's Purse	cast		
+Battle at the Helvault	cast		
+Kinbinding	cast		
+Venser, the Sojourner	cast	DelayedTrigger, Exile, Move	CantBeBlocked, Continuous
+Hatchery Sliver	cast		
+Echoing Return	cast		
+Cormela, Glamour Thief	cast		
+Watchful Radstag	cast		
+Sojourner's Companion	cast		
+Summoning Materia	cast	PrintedKeyword(3)	
+Susurian Voidborn	cast		
+Grindstone	cast	Mill, RepeatWhile	
+Mizzix of the Izmagnus	cast		
+Merfolk Mistbinder	cast		
+Oloro, Ageless Ascetic	cast		
+Adventuring Gear	cast	PrintedKeyword(1)	
+Piper Wright, Publick Reporter	cast		
+Leveler	held		
+Reyhan, Last of the Abzan	cast		
+Herigast, Erupting Nullkite	cast		
+Willbreaker	cast		
+Commodore Guff	cast	CreateToken	DealDamage, Draw
+Undead Alchemist	cast		
+Time Reversal	cast		
+Hooded Blightfang	cast		
+Lapse of Certainty	cast		
+Edge of Autumn	cast		
+Carnivorous Canopy	cast		
+Reinforced Ronin	cast		
+Pitiless Carnage	held		
+Dusk Urchins	cast		
+Lost in the Maze	cast		
+Halo Forager	cast		
+Asmodeus the Archfiend	cast		Draw; Let, LoseLife, Move
+Long River Lurker	cast		
+Celestial Mantle	cast		
+Cracked Earth Technique	cast		
+Moritte of the Frost	cast		
+Radha, Heir to Keld	cast		
+Comet, Stellar Pup	cast	RollDice	
+Reidane, God of the Worthy // Valkmira, Protector's Shield	-		
+Steal Enchantment	cast		
+Grief	cast		
+Psychic Paper	cast	PrintedKeyword(2)	
+Gev, Scaled Scorch	cast		
+Dissipate	cast		
+Abyssal Persecutor	cast		
+Batwing Brume	cast		
+Winged Hive Tyrant	cast		
+Black Cat, Cunning Thief	cast		
+Hurl Through Hell	cast		
+Hot Pursuit	cast		
+Loyal Unicorn	cast		
+The Enigma Jewel // Locus of Enlightenment	-		
+Suki, Courageous Rescuer	cast		
+Vedalken Aethermage	cast		
+Oakhame Adversary	cast		
+Eusocial Engineering	cast		
+Bloodtracker	cast	PutCounters	
+Perforating Artist	cast		
+Sawtusk Demolisher	cast		
+Crawling Chorus	cast		
+Dawn-Blessed Pennant	cast		
+Blitzball Stadium	cast	CantBeBlocked, Continuous, GrantAbility	
+Military Intelligence	cast		
+Jolted Awake	cast		
+Summon: Anima	cast		
+Stormshriek Feral // Flush Out	-		
+Assassin Initiate	cast	Either	
+Theoretical Duplication	cast		
+Knights' Charge	cast		Move
+Defabricate	held		
+Nightpack Ambusher	cast		
+Olivia Voldaren	cast	AddSubtype, Continuous, DealDamage, PutCounters	Continuous, SetController
+Forerunner of the Empire	cast		
+Banon, the Returners' Leader	cast		
+Eiganjo Dynastorian // Replenish	-		
+Raff Capashen, Ship's Mage	cast		
+The Rise of Sozin // Fire Lord Sozin	-		
+The Peregrine Dynamo	cast		
+Pithing Needle	cast		
+Sam, Loyal Attendant	cast		
+Ellivere of the Wild Court	cast		
+Trickbind	held		
+Cathedral Acolyte	cast	PutCounters	
+Elvish Guidance	cast		
+Yue, the Moon Spirit	cast		CastFromZone
+Boggart Shenanigans	cast		
+Jhoira of the Ghitu	cast		GainSuspend, PutCounters
+Vivien, Monsters' Advocate	cast	CreateToken, Either	DelayedTrigger, Move, Search, Shuffle
+Cosmic Rebirth	cast		
+Kynaios and Tiro of Meletis	cast		
+Bane's Contingency	cast		
+Fuel for the Cause	cast		
+Wrenn and Six	cast	DealDamage; Move	
+Crystalline Giant	cast		
+The Stasis Coffin	cast	Rule, Rule PlayersHave	
+Planar Disruption	cast		
+Myr Galvanizer	cast		Untap
+Smoke	cast		
+Court of Bounty	cast		
+Plaxcaster Frogling	cast		
+Hungry Lynx	cast		
+Kaervek, the Punisher	cast		
+Esoteric Duplicator	cast	Draw	
+Chameleon Colossus	cast	Continuous, ModifyPT	
+Glaring Spotlight	cast	AddKeyword, CantBeBlocked, Continuous	
+Galvanic Discharge	cast		
+Burakos, Party Leader	cast		
+Dream-Thief's Bandana	cast	PrintedKeyword(1)	
+Kíli the Resourceful	cast		
+Fangren Marauder	cast		
+Banishing Knack	held		
+Whirlwing Stormbrood // Dynamic Soar	-		
+Kyler, Sigardian Emissary	cast		
+Waltz of Rage	cast		
+Cindervines	cast	DealDamage, Destroy	
+The Ring Goes South	cast		
+Command the Dreadhorde	cast		
+Mastermind Plum	cast		
+Vile Mutilator	cast		
+Satya, Aetherflux Genius	cast		
+Wharf Infiltrator	cast		
+Protean Hydra	cast		
+Azlask, the Swelling Scourge	cast		AddKeyword, Continuous, ModifyPT
+Balan, Wandering Knight	cast		Attach, RepeatEach
+Dire Fleet Ravager	cast		
+Teysa, Opulent Oligarch	cast		
+Boss's Chauffeur	cast		
+Progenitus	cast		
+Tranquil Frillback	cast		
+Emeritus of Truce // Swords to Plowshares	-		
+Benevolent Offering	cast		
+Industrial Advancement	cast		
+Marcus, Mutant Mayor	cast		
+Kudo, King Among Bears	cast		
+Atarka's Command	cast		
+Ballad of the Black Flag	cast		
+Furnace Reins	cast		
+Kindred Judgment	cast		
+Teysa, Envoy of Ghosts	cast		
+Soul Snare	cast	Exile	
+Chaos Channeler	cast		
+Virulent Sliver	cast		
+Thing in the Ice // Awoken Horror	-		
+Ty Lee, Chi Blocker	cast		
+Mirri's Guile	cast		
+Vault 12: The Necropolis	cast		
+Ajani, Sleeper Agent	cast	AddKeyword, Continuous, PutCounters; If, LookAtTop, Move, Reveal	
+Dawnhand Dissident	cast		Exile; Surveil
+Nemesis Mask	cast	PrintedKeyword(1)	
+Sanctum of Shattered Heights	cast		DealDamage
+Shaman of Forgotten Ways	cast	RepeatEach, SetLife	
+Sprouting Goblin	cast	Draw	
+Sidequest: Raise a Chocobo // Black Chocobo	-		
+Koll, the Forgemaster	cast		
+Bladewing, Deathless Tyrant	cast		
+Crabomination	cast		
+Daydream	held		
+Gift of Doom	cast		
+Mogg Salvage	held		
+Words of Wisdom	cast		
+Cavalier of Flame	cast	AddKeyword, Continuous, ModifyPT	
+Gwaihir the Windlord	cast		
+Mutinous Massacre	cast		
+Phyrexian Unlife	cast		
+Ninja Teen	cast	BecomeLevel	
+Undercellar Myconid	cast		
+Sapling of Colfenor	cast		
+Poppet Stitcher // Poppet Factory	-		
+Invasion of Fiora // Marchesa, Resolute Monarch	-		
+The Balrog, Durin's Bane	cast		
+Polluted Cistern // Dim Oubliette	cast		
+Summon: Primal Garuda	cast		
+Needle Drop	cast		
+Ringwraiths	cast		
+Roar of Challenge	cast		
+Proteus Staff	cast	Move, RevealUntil	
+Eris, Roar of the Storm	cast		
+Sokka's Charge	cast		
+Wolverine, Best There Is	cast	Regenerate	
+Graveborn Muse	cast		
+Sawhorn Nemesis	cast		
+Earthshape	cast		
+Tainted Remedy	cast		
+Aethersquall Ancient	cast		
+Thunderous Velocipede	cast	PrintedKeyword(3)	
+Trelasarra, Moon Dancer	cast		
+Pramikon, Sky Rampart	cast		
+Clement, the Worrywort	cast		
+Fallaji Wayfarer	cast		
+Great Oak Guardian	cast		
+Soulcatchers' Aerie	cast		
+Legions to Ashes	cast		
+Hylda of the Icy Crown	cast		
+Mikey & Leo, Chaos & Order	cast		
+Spider-Man, Brooklyn Visionary	cast		
+Sarkhan, Dragon Ascendant	cast		
+Twilight Drover	cast		
+Imposing Grandeur	cast		
+Svella, Ice Shaper	cast	CastFromZone, Choose, LookAtTop, Move; CreateToken	
+Aggressive Biomancy	cast		
+Great Intelligence's Plan	cast		
+Aragorn, Hornburg Hero	cast		
+Regal Imperiosaur	cast		
+Well of Ideas	cast		
+Case of the Stashed Skeleton	cast		Move, Search, Shuffle
+Kami of Celebration	cast		
+Lure	cast		
+Nightveil Sprite	cast		
+Unexplained Absence	cast		
+Historian's Boon	cast		
+Memory Jar	cast	DelayedTrigger, Discard, Draw, ExileHidden, Move	
+Field-Tested Frying Pan	cast	PrintedKeyword(2)	
+Merfolk Skydiver	cast		Proliferate
+The Mechanist, Aerial Artisan	cast		
+Gix's Command	cast		
+Territorial Hellkite	cast		
+Skitterbeam Battalion	cast		
+Mausoleum Wanderer	cast	Counter, Pay	
+Nexus of Becoming	cast		
+Ironsoul Enforcer	cast		
+Boromir, Gondor's Hope	cast		
+Starscream, Power Hungry // Starscream, Seeker Leader	-		
+Plasm Capture	cast		
+The Tenth Doctor	cast		TimeTravel
+Anrakyr the Traveller	cast		
+Magnetic Theft	-		
+Collective Restraint	cast		
+Wedding Announcement // Wedding Festivity	-		
+Chance Encounter	cast		
+Oath of Nissa	cast		
+Mishra, Claimed by Gix	cast		
+Lapis Orb of Dragonkind	cast		
+Primordial Mist	cast		Rule, Rule MayCast
+Arcum Dagsson	cast		
+Summon: Choco/Mog	cast		
+Raphael, the Nightwatcher	cast		
+Rune of Sustenance	cast		
+Sudden Substitution	cast		
+Shaun, Father of Synths	cast		
+Brutal Hordechief	cast		Rule, Rule MustBlock, Rule R6400ChoosesBlocks
+Auspicious Starrix	cast		
+Generator Servant	cast		
+Keleth, Sunmane Familiar	cast		
+Kalitas, Traitor of Ghet	cast		
+Nissa, Vastwood Seer // Nissa, Sage Animist	-		
+Vishgraz, the Doomhive	cast		
+The Aesir Escape Valhalla	cast		
+Blustersquall	cast		
+Elsha of the Infinite	cast		
+Leyline of Mutation	cast		
+Stiltzkin, Moogle Merchant	cast	Continuous, Draw, If, SetController	
+Elrond, Master of Healing	cast		
+Champion of the Path	-		
+Overgrown Zealot	cast		
+Voracious Fell Beast	cast		
+Canoptek Wraith	cast		
+Avatar Aang // Aang, Master of Elements	-		
+Killer Service	cast		
+Vronos, Masked Inquisitor	cast	Move	Bind, DelayedTrigger, PhaseOut
+Glimpse the Core	cast		
+Kibo, Uktabi Prince	cast	CreateToken	
+Voldaren Bloodcaster // Bloodbat Summoner	-		
+Genesis	cast		
+Ravenous Amulet	cast		Draw, PutCounters; LoseLife
+Botanical Brawler	cast		
+Krang, the All-Powerful	cast		
+Adéwalé, Breaker of Chains	cast		
+Citadel of Pain	cast		
+Exsanguinator Cavalry	cast		
+Reaper's Scythe	cast	PrintedKeyword(3)	
+Dack Fayden	cast	Continuous, SetController; Discard, Draw	
+Archfiend of the Dross	cast		
+Deathmist Raptor	cast		
+Surge of Brilliance	held		
+Goblin Cratermaker	cast	DealDamage, Destroy, Modal	
+Hanged Executioner	cast	Exile	
+Jace, Mirror Mage	cast	Draw, RemoveCounters, Reveal; Scry	
+Kimahri, Valiant Guardian	cast		
+Coveted Prize	cast		
+Guiltfeeder	cast		
+Ebondeath, Dracolich	cast		
+Adorned Pouncer	cast		
+Armory Automaton	cast		
+Iroh, Dragon of the West	cast		
+Dreamtail Heron	cast		
+Radiant Solar	cast		
+Ribtruss Roaster	cast		
+Sylvan Scavenging	cast		
+Time Spiral	cast		
+Elminster's Simulacrum	cast		
+Ishkanah, Grafwidow	cast	LoseLife	
+Shakedown Heavy	cast		
+Colfenor's Urn	cast		
+The Belligerent	cast	PrintedKeyword(1)	
+Path of the Pyromancer	cast		
+Wildfire Devils	cast		
+Fall of Cair Andros	cast	DealDamage	
+Grolnok, the Omnivore	cast		
+Rust Elemental	cast		
+Slime Against Humanity	cast		
+Narset of the Ancient Way	cast	AddMana, GainLife; Bind, DealDamage, Discard, Draw, If, May, Reflexive	
+Aatchik, Emerald Radian	cast		
+Raubahn, Bull of Ala Mhigo	cast		
+Cephalid Facetaker	cast		
+Kari Zev's Expertise	cast		
+Ring of Xathrid	cast	PrintedKeyword(2); Regenerate	
+Justiciar's Portal	cast		
+Evie Frye	cast	CantBeBlocked, Continuous, Discard, Draw, If, Reflexive	
+Nissa, Steward of Elements	cast		
+Abundant Harvest	cast		
+Joined Researchers // Secret Rendezvous	-		
+Breathe Your Last	cast		
+Leonin Shikari	cast		
+Frogtosser Banneret	cast		
+Lazav, Dimir Mastermind	cast		
+Bedlam	cast		
+Bazaar Trader	cast	Continuous, SetController	
+Solstice Revelations	cast		
+Eccentric Pestfinder // Turn Stones	-		
+Emergent Woodwurm	cast		
+Scrap Mastery	held		
+Grothama, All-Devouring	cast		
+Old One Eye	cast		
+Topiary Lecturer	cast		
+Peter Parker // Amazing Spider-Man	-		
+Graaz, Unstoppable Juggernaut	cast		
+Aegis Angel	cast		
+Paradoxical Outcome	cast		
+Boon of Safety	cast		
+Marchesa's Decree	cast		
+SOLDIER Military Program	cast		
+Cloud, Planet's Champion	cast		
+Hellish Rebuke	cast		
+Kinetic Ooze	cast		
+Planewide Celebration	cast		
+Sigarda's Summons	cast		
+Wyleth, Soul of Steel	cast		
+Requiem Monolith	cast	Continuous, DealDamage, GrantAbility, May	
+Necrogen Rotpriest	cast		AddKeyword, Continuous
+Twisted Image	cast		
+Acclaimed Contender	cast		
+Pyrogoyf	cast		
+Trace of Abundance	cast		
+Whiptongue Hydra	cast		
+Profane Transfusion	cast		
+Quandrix, the Proof	cast		
+Kaalia, Zenith Seeker	cast		
+Salvation Colossus	cast		
+Dreamdew Entrancer	cast		
+Spider-Man, Miles Morales	cast		
+Fear of Burning Alive	cast		
+Inquisitorial Rosette	cast	PrintedKeyword(1)	
+Change of Plans	cast		
+Iron Mastiff	cast		
+Elusive Otter // Grove's Bounty	-		
+Basri Ket	cast	AddKeyword, Continuous, PutCounters	CreateToken, DelayedTrigger
+Roaring Furnace // Steaming Sauna	cast		
+Prodigy's Prototype	cast	PrintedKeyword(1)	
+Okaun, Eye of Chaos	cast		
+Krile Baldesion	cast		
+Keranos, God of Storms	cast		
+Carnage, Crimson Chaos	cast		
+Evil Twin	cast		
+Haakon, Stromgald Scourge	-		
+Arcade Cabinet	cast		
+Pouncing Shoreshark	cast		
+Transcendent Dragon	cast		
+Knight of New Alara	cast		
+Imskir Iron-Eater	cast	DealDamage	
+Borrowing 100,000 Arrows	cast		
+Charitable Levy	cast		
+Dance of the Tumbleweeds	cast		
+Aquitect's Will	held		
+Repel Calamity	cast		
+Smirking Spelljacker	cast		
+Killian, Decisive Mentor	cast		
+Falco Spara, Pactweaver	cast		
+Ray Fillet, Wave Warrior	cast		
+Delivery Moogle	cast		
+Red Sun's Twilight	cast		
+Lobelia Sackville-Baggins	cast		
+Taborax, Hope's Demise	cast		
+Raiyuu, Storm's Edge	cast		
+Immersturm Predator	cast	AddKeyword, Continuous, Tap	
+Curator Beastie	cast		
+Mirage Phalanx	cast		
+Vaan, Street Thief	cast		
+Bladegriff Prototype	cast		
+Valor's Flagship	gone	PrintedKeyword(3)	
+Mind into Matter	cast		
+Jace Reawakened	cast	Discard, Draw	Choose, May, Plot
+Time Stop	cast		
+Assaultron Dominator	cast		
+Liliana, Untouched by Death	cast	GainLife, If, LoseLife, Mill	Continuous, ModifyPT; Rule, Rule MayCast
+Through the Forest Gate	cast		
+How to Start a Riot	cast		
+Belt of Giant Strength	cast	Attach	
+Averna, the Chaos Bloom	cast		
+Eye of Vecna	cast		
+Aether Revolt	cast		
+Bad Moon	cast		
+Samut, Vizier of Naktamun	cast		
+Bartz and Boko	cast		
+Miles Morales // Ultimate Spider-Man	-		
+Unidentified Hovership	cast	PrintedKeyword(3)	
+Karn Liberated	cast	Exile	Choose, Exile
+Vendilion Clique	cast		
+Mayael's Aria	cast		
+Virulent Silencer	cast		
+The Ninth Doctor	cast		
+Utter Insignificance	cast		
+Dimir Keyrune	cast	AddType, CantBeBlocked, Continuous, SetColors, SetCreatureTypes, SetPT	
+World War Hulk	cast		
+Bard, King of Dale	cast		
+Bounty Agent	cast		
+Painter's Servant	cast		
+Mu Yanling, Wind Rider	cast		
+Blech, Loafing Pest	cast		
+Planar Chaos	cast		
+Fumiko the Lowblood	cast		
+Gandalf, Goblins' Bane // Flameshape	-		
+Dog Umbra	cast		
+Electrolyze	cast		
+Roshan, Hidden Magister	cast		
+Dogged Detective	cast		
+Colfenor, the Last Yew	cast		
+Doctor Octopus, Master Planner	cast		
+Midnight Snack	cast	LoseLife	
+Casey Jones, Back Alley Brute	cast		
+Thassa's Intervention	cast		
+Multiclass Baldric	cast	PrintedKeyword(2)	
+Embodiment of Insight	cast		
+Mob Verdict	cast		
+Surrak, Elusive Hunter	cast		
+Tovolar, Dire Overlord // Tovolar, the Midnight Scourge	-		
+Jennifer Walters // The Sensational She-Hulk	-		
+Surrak, the Hunt Caller	cast		
+Galadriel of Lothlórien	cast		
+Barrow-Blade	cast	PrintedKeyword(3)	
+Thorough Investigation	cast		
+Clear the Mind	cast		
+Consign to Memory	held		
+White Orchid Phantom	cast		
+Baral and Kari Zev	cast		
+The Haunt of Hightower	cast		
+Sigurd, Jarl of Ravensthorpe	cast		
+Doorkeeper Thrull	cast		
+Elenda and Azor	cast		
+Anax, Hardened in the Forge	cast		
+Combustion Technique	cast		
+Magister Sphinx	cast		
+Pia's Revolution	cast		
+Deluxe Dragster	cast	PrintedKeyword(2)	
+Dragon's Fire	cast		
+Icy Blast	held		
+Champion of Wits	cast		
+Warlock Class	cast	BecomeLevel	
+Cacophony Unleashed	cast		
+Norn's Wellspring	cast	Draw	
+Stone Idol Generator	cast		
+Oath of Eorl	cast		
+Hero of Iroas	cast		
+Zask, Skittering Swarmlord	cast		AddKeyword, Continuous, ModifyPT
+Silk, Web Weaver	cast	AddKeyword, Continuous, ModifyPT	
+Liliana's Talent	-		
+Ring of Evos Isle	cast	PrintedKeyword(2)	AddKeyword, Continuous
+Nightkin Ambusher	cast		
+Scrounging Skyray	cast		
+Jin Sakai, Ghost of Tsushima	cast		
+Barbara Wright	cast		
+Bog Witch	cast		AddMana
+Rilsa Rael, Kingpin	cast		
+Legion's Initiative	cast	AddKeyword, Continuous, DelayedTrigger, Exile, Move	
+Dromoka's Command	cast		
+Asylum Visitor	cast		
+Prime Speaker Vannifar	cast	Move, Search, Shuffle	
+Mog, Moogle Warrior	cast		
+Zenith Festival	cast		
+Creeping Renaissance	held		
+Interface Ace	cast		
+Josu Vess, Lich Knight	cast		
+Fire Nation Attacks	cast		
+Illithid Harvester // Plant Tadpoles	-		
+Skyserpent Seeker	cast	Move, PutCounters, RevealUntil	
+Fangorn, Tree Shepherd	cast		
+Blightbeetle	cast		
+Curse of Unbinding	cast		
+Raggadragga, Goreguts Boss	cast		
+Nicol Bolas, Planeswalker	cast	Continuous, SetController	Destroy
+Selfless Samurai	cast	AddKeyword, Continuous	
+Clamavus	cast		
+Kinscaer Sentry	cast		
+Nuka-Nuke Launcher	cast	PrintedKeyword(2)	
+Gandalf the Grey	cast		
+Mr. Foxglove	cast		
+Glowstone Recluse	cast		
+Pattern of Rebirth	cast		
+Feast of the Victorious Dead	cast		
+The Blue Spirit	cast		
+Disruptor Flute	cast		
+Berserker's Frenzy	held		
+Spectra Ward	cast		
+Parcelbeast	cast	Choose, LookAtTop, Move	
+Cyclone Summoner	cast		
+Ultimecia, Temporal Threat	cast		
+You Are Already Dead	cast		
+Thundermaw Hellkite	cast		
+Leonin Arbiter	cast		
+Master of Death	cast		
+Fading Hope	cast		
+Faerie Formation	cast	CreateToken, Draw	
+Zero Point Ballad	cast		
+Raphael, the Muscle	cast		
+Split Decision	cast		
+Lazotep Sliver	cast		
+Paladin Elizabeth Taggerdy	cast		
+Colossus of Akros	cast	Monstrosity	
+Welcome the Dead	cast		
+Kirol, Attentive First-Year	cast		
+Smoke Shroud	cast		
+Exocrine	cast		
+Siegfried, Famed Swordsman	cast		
+Linvala, Shield of Sea Gate	cast	Either	
+Corpse Churn	cast		
+Terrian, World Tyrant	cast		
+Kotis, Sibsig Champion	cast		
+Henzie "Toolbox" Torre	cast		
+Qala, Ajani's Pridemate	cast	GainLife	
+Blex, Vexing Pest // Search for Blex	-		
+Search the Premises	cast		
+Game of Chaos	held		
+Carrot Cake	cast	GainLife	
+Desertion	cast		
+Cat Collector	cast		
+Wastescape Battlemage	cast		
+Dragon Throne of Tarkir	cast		PrintedKeyword(1)
+Loki's Scepter	cast		
+Voracious Tome-Skimmer	cast		
+Ayara, Widow of the Realm // Ayara, Furnace Queen	-		
+Chain Assassination	cast		
+O-Naginata	cast	PrintedKeyword(2)	
+Ayara's Oathsworn	cast		
+Greatsword of Tyr	cast	PrintedKeyword(1)	
+Excise the Imperfect	cast		
+Grand Architect	cast		
+Urtet, Remnant of Memnarch	cast	PutCounters	
+Warrior's Oath	held		
+Whirlpool Warrior	cast		Draw, Let, Move, RepeatEach
+Divert Disaster	cast		
+Artistic Refusal	cast		
+Strefan, Maurer Progenitor	cast		
+Crystal Fragments // Summon: Alexander	-		
+Blue Mage's Cane	cast	PrintedKeyword(2)	
+Witch-king, Bringer of Ruin	cast		
+Ketramose, the New Dawn	cast		
+Malignus	cast		
+Omnath, Locus of the Void	cast		
+Fall of the First Civilization	cast		
+Nature's Chosen	cast		
+Battle for Bretagard	cast		
+Sword of the Meek	cast	PrintedKeyword(1)	
+Tale of Tinúviel	cast		
+Vincent's Limit Break	cast		
+Lorehold, the Historian	cast		
+Starving Revenant	cast		
+Behemoth of Vault 0	cast		
+Green Goblin, Revenant	cast		
+Trystan's Command	cast		
+Marina Vendrell's Grimoire	cast		
+Saheeli's Artistry	cast		
+Barret, Avalanche Leader	cast		
+Éowyn, Lady of Rohan	cast		
+Riveteers Charm	cast		
+Treeshaker Chimera	cast		
+Shredder's Technique	cast		
+Silverquill, the Disputant	cast		
+Sokka, Lateral Strategist	cast		
+Feldon's Cane	cast		Move
+Mindleech Mass	cast		
+Burn Down the House	cast		
+Nylea's Colossus	cast		
+Bismuth Mindrender	cast		
+Future Sight	cast		
+Vesuvan Shapeshifter	cast		
+Deeproot Historian	cast		
+Gravepurge	cast		
+Intellectual Offering	cast		
+Aeve, Progenitor Ooze	cast		
+Dragon Broodmother	cast		
+Birth of the Imperium	cast		
+The Capitoline Triad	cast		
+Magmatic Galleon	cast	PrintedKeyword(2)	
+The Mimeoplasm	cast		
+Invasion of Theros // Ephara, Ever-Sheltering	-		
+Era of Innovation	cast		
+Gloomshrieker	cast		
+Nissa, Worldsoul Speaker	cast		
+Kairi, the Swirling Sky	cast		
+Sharae of Numbing Depths	cast		
+Sliver Queen	cast	CreateToken	
+Kethis, the Hidden Hand	cast		
+Temur Charm	cast		
+Baxter, Fly in the Ointment	cast		
+Thranduil, Sindarin Liege // Silvan Rally	-		
+Eventide's Shadow	held		
+Archangel Avacyn // Avacyn, the Purifier	-		
+The Misty Mountains Cold	cast		
+At Knifepoint	cast		
+Lightfoot Rogue	cast		
+Spider-Man 2099	cast		
+Altar of the Wretched // Wretched Bonemass	-		
+Umbris, Fear Manifest	cast		
+Mistbreath Elder	cast		
+Ashiok's Reaper	cast		
+Aether Spike	cast		
+Arwen Undómiel	cast	Scry	
+Suppression Ray // Orderly Plaza	-		
+Faebloom Trick	cast		
+Mask of Riddles	cast	PrintedKeyword(2)	
+Velomachus Lorehold	cast		
+Greenhouse // Rickety Gazebo	cast		
+Aveline de Grandpré	cast		
+Phage the Untouchable	cast		
+Host of the Hereafter	cast		
+Voidwing Hybrid	cast		
+Vraska the Unseen	cast	Continuous, GrantAbility; Destroy	
+Apostle's Blessing	held		
+Arna Kennerüd, Skycaptain	cast		
+Body Launderer	cast		
+Summon: G.F. Cerberus	cast		
+Demonic Embrace	cast		
+Anje, Maid of Dishonor	cast		GainLife, LoseLife
+Larval Scoutlander	cast	PrintedKeyword(1)	
+Altaïr Ibn-La'Ahad	cast		
+Howlpack Resurgence	cast		
+Sidar Jabari of Zhalfir	cast		
+Kasmina's Transmutation	cast		
+Voracious Bibliophile	cast		
+Daemogoth Woe-Eater	cast		
+Thor, God of Thunder	cast		
+Ranger Class	cast	BecomeLevel	
+Dredger's Insight	cast		
+Steely Resolve	cast		
+Brimaz, Blight of Oreskos	cast		
+Evereth, Viceroy of Plunder	cast		AddKeyword, Continuous, If, PutCounters
+Rune-Tail, Kitsune Ascendant // Rune-Tail's Essence	-		
+Leyline of Sanctity	cast		
+Gerrard's Hourglass Pendant	cast	Move	
+Intellect Devourer	cast		
+Cunning Evasion	cast		
+Evil Reawakened	cast		
+Broodguard Elite	cast		
+Jon Irenicus, Shattered One	cast		
+Charmbreaker Devils	cast		
+Incinerator of the Guilty	cast		
+Davros, Dalek Creator	cast		
+Mandate of Peace	cast		
+Saffi Eriksdotter	cast	DelayedTrigger, Move	
+Soulbright Flamekin	cast	AddKeyword, AddMana, Continuous, If, May	
+Watcher for Tomorrow	cast		
+Darksteel Angel	cast		
+Felidar Umbra	cast		
+Release to Memory	cast		
+Refurbished Familiar	cast		
+Captive Audience	held		
+Ricochet Trap	cast		
+Glimpse of Nature	held		
+Arnyn, Deathbloom Botanist	cast		
+Benefactor's Draught	cast		
+Circular Logic	cast		
+Vindictive Lich	cast		
+Kamahl's Will	cast		
+Jace's Erasure	cast		
+Myr Welder	cast	Exile	Granted(Borrowed { donor: ObjectId(204), ability: 0 })
+Secret of Bloodbending	held		
+Discerning Financier	cast		
+Splitskin Doll	cast		
+Molten-Core Maestro	cast		
+Oji, the Exquisite Blade	cast		
+Stenn, Paranoid Partisan	cast	DelayedTrigger, Exile, Move	
+Blood for Bones	cast		
+Deathbringer Liege	cast		
+Brass Infiniscope	cast		
+Lord Xander, the Collector	cast		
+Promise of Aclazotz // Foul Rebirth	-		
+Rat King, Verminister	cast		
+TARDIS	cast	PrintedKeyword(2)	
+Wizened Mentor	cast		
+Ionize	cast		
+Town Greeter	cast		
+Abzan Beastmaster	cast		
+Anafenza, Unyielding Lineage	cast		
+Raging Swordtooth	cast		
+Kaya's Guile	cast		
+Rampage of the Clans	cast		
+Teething Wurmlet	cast		
+Predators' Hour	cast		
+Bombadil's Song	cast		
+Icebreaker Kraken	cast		
+Quicksilver Elemental	cast		Continuous, GainAbilitiesOf
+Illusionist's Stratagem	cast		
+Diabolic Vision	cast		
+Golden Guardian // Gold-Forge Garrison	-		
+Bygone Bishop	cast		
+Symmetry Matrix	cast		
+Sphinx of Forgotten Lore	cast		
+Thrilling Encore	cast		
+Avatar of Slaughter	cast		
+Henrika Domnathi // Henrika, Infernal Seer	-		
+Palinchron	cast		Move
+Urdnan, Dromoka Warrior	cast		
+The Akroan War	cast		
+Blaster Hulk	cast		
+Dissection Tools	cast	PrintedKeyword(2)	
+Kiora, the Crashing Wave	cast	Draw, Rule, Rule AdditionalLandPlays; Shield	
+Immolation Shaman	cast	AddKeyword, Continuous, ModifyPT	
+Cemetery Gatekeeper	cast		
+Ancient Cornucopia	cast		
+Scriv, the Obligator	cast		
+Meneldor, Swift Savior	cast		
+Conclave Sledge-Captain	cast		
+Weapons Vendor	cast		
+Kellan Joins Up	cast		
+Lorthos, the Tidemaker	cast		
+Godsend	cast	PrintedKeyword(3)	
+Rise from the Tides	cast		
+Smellerbee, Rebel Fighter	cast		
+Moonsnare Prototype	cast		
+Cramped Vents // Access Maze	cast		
+Kassandra, Eagle Bearer	cast		
+Spider-Man India	cast		
+Cult Conscript	cast		
+Open into Wonder	cast		
+Curse of Bloodletting	cast		
+The Fire Nation Drill	cast	PrintedKeyword(3)	Continuous, RemoveKeyword
+Quickling	cast		
+Ultimate Magic: Meteor	cast		
+Admiral Brass, Unsinkable	cast		
+Dalek Drone	cast		
+Battle Screech	cast		
+Callaphe, Beloved of the Sea	cast		
+Liliana, the Last Hope	cast	Continuous, ModifyPT	Choose, Mill, Move
+Verdeloth the Ancient	cast		
+Helitrooper	cast		
+The Red Terror	cast		
+Tectonic Split	held		
+Crescent Island Temple	cast		
+Vision of Love	cast		
+Obeka, Brute Chronologist	cast	EndTurn, May	
+Hunter's Blowgun	cast	PrintedKeyword(2)	
+Amped Raptor	cast		
+Vampire Gourmand	cast		
+Turntimber Sower	cast		Move
+Wasteland Viper	cast		
+Grid Monitor	cast		
+Melek, Izzet Paragon	cast		
+Myojin of Cryptic Dreams	cast		
+Howlpack Piper // Wildsong Howler	-		
+Brotherhood Scribe	cast		
+Feywild Visitor	cast		
+March of Otherworldly Light	cast		
+Sage of Hours	cast		ExtraTurn
+Dreamborn Muse	cast		
+Errant and Giada	cast		
+Gryff's Boon	cast		
+Confiscation Coup	cast		
+Repay in Kind	cast		
+Narset Transcendent	cast	If, LookAtTop, May, Move, Reveal	AddKeyword, Continuous, DelayedTrigger
+Spatial Contortion	cast		
+Dusk Legion Sergeant	cast		AddKeyword, Continuous
+Recommission	cast		
+Caves of Chaos Adventurer	cast		
+Bre of Clan Stoutarm	cast		AddKeyword, Continuous
+Runadi, Behemoth Caller	cast		
+Into the Fire	cast		
+Aurora Shifter	cast		
+Hellspur Posse Boss	cast		
+Don't Move	cast		
+Zoyowa Lava-Tongue	cast		
+Role Reversal	cast		
+Unshakable Tail	cast		
+Craig Boone, Novac Guard	cast		
+Moonshadow	cast		
+Ohran Viper	cast		
+Sanctuary Warden	cast		
+High Noon	cast	DealDamage	
+Baron Strucker, HYDRA Overlord	cast		
+Spectral Searchlight	cast		AddMana, Choose
+Tip the Scales	cast		
+Shimmerwilds Growth	cast		
+Bard Class	cast	BecomeLevel	
+Sea Gate Oracle	cast		
+Ancient Lumberknot	cast		
+Cursecloth Wrappings	cast	AddKeyword, Continuous	
+Tovolar's Huntmaster // Tovolar's Packleader	-		
+Dragonlord Kolaghan	cast		
+Amy Rose	cast		
+Green Goblin, Nemesis	cast		
+Círdan the Shipwright	cast		
+Liliana, Death Wielder	cast	Destroy; PutCounters	
+Valentin, Dean of the Vein // Lisette, Dean of the Root	-		
+Stasis	cast		
+Unstable Experiment	cast		
+Noxious Assault	cast		
+Signature Slam	cast		
+Bilbo, Retired Burglar	cast		
+Black Widow, Agile Avenger	cast		
+Phyrexian Atlas	cast		
+Ratchet, Field Medic // Ratchet, Rescue Racer	-		
+Gleeful Demolition	held		
+Evangel of Heliod	cast		
+Shatter the Sky	cast		
+Guardian of Ghirapur	cast		
+Renari, Merchant of Marvels	cast		
+Spelltwine	cast		
+Spider-Man No More	cast		
+Armed and Armored	held		
+Demanding Dragon	cast		
+Commander Liara Portyr	cast		
+Spider Food	cast		
+Timber Protector	cast		
+Huskburster Swarm	cast		
+Love Song of Night and Day	cast		
+Motivated Pony	cast		
+Defacing Duskmage // Vandal's Edit	-		
+Bladegraft Aspirant	cast		
+Verdurous Gearhulk	cast		
+Earth-Cult Elemental	cast		
+White Mage's Staff	cast	PrintedKeyword(2)	
+Forever Young	cast		
+Officious Interrogation	cast		
+Return to Action	cast		
+Stonehorn Dignitary	cast		
+Owlin Spiralmancer	cast		
+Treeguard Duo	cast		
+Overwhelming Victory	cast		
+Liberty Prime, Recharged	cast	Draw, PutCounters	
+Miara, Thorn of the Glade	cast		
+Lich's Mastery	cast		
+Mite Overseer	cast	CreateToken	
+Sentinel Sarah Lyons	cast		
+Virtus the Veiled	cast		
+Mr. Orfeo, the Boulder	cast		
+Admonition Angel	cast		
+Brilliant Wings	cast		
+Draconic Lore	cast		
+Midnight Tilling	cast		
+Gau, Feral Youth	cast		
+March of Reckless Joy	cast		
+Contamination	cast		
+Locket of Yesterdays	cast		
+Memnarch	cast		AddType, Continuous; Continuous, SetController
+Storm, Force of Nature	cast		
+Angel of Glory's Rise	cast		
+Transmogrifying Wand	cast		
+Spectral Denial	cast		
+Naktamun Lorespinner // Wheel of Fortune	-		
+Leonardo, the Balance	cast	AddKeyword, Continuous	
+Drogskol Reinforcements	cast		
+Summon: Brynhildr	cast		
+Curse of Hospitality	cast		
+Goblin Traprunner	cast		
+Surveyor's Scope	cast		Move, Search, Shuffle
+Trap the Trespassers	cast		
+Ninja's Blades	cast	PrintedKeyword(2)	
+Primal Empathy	cast		
+Amzu, Swarm's Hunger	cast		
+Beorn the Fierce	cast		
+Chance for Glory	held		
+Rapid Augmenter	cast		
+Sardian Avenger	cast		
+Desert Warfare	cast		
+Kain, Traitorous Dragoon	cast		
+Ice Out	cast		
+Saheeli Rai	cast	AddKeyword, Continuous, CreateToken, DelayedTrigger, Exile; DealDamage, Scry	
+Noise Marine	cast		
+Minimus Containment	cast		
+Kheru Spellsnatcher	cast		
+Forebear's Blade	cast	PrintedKeyword(2)	
+Gnat Miser	cast		
+Heartfire Hero	cast		
+Bellowing Aegisaur	cast		
+Neurok Stealthsuit	cast	Attach	PrintedKeyword(2)
+Visions of Dominance	cast		
+Osseous Sticktwister	cast		
+Thopter Shop	cast	CreateToken	
+In Search of Greatness	cast		
+Yidaro, Wandering Monster	cast		
+Modify Memory	cast		
+Ixidron	cast		
+Scarlet Spider, Ben Reilly	cast		
+Mosswood Dreadknight // Dread Whispers	-		
+Arahbo, Roar of the World	cast		
+Curator of Mysteries	cast		
+Exhibition Tidecaller	cast		
+Primo, the Unbounded	cast		
+Sidequest: Catch a Fish // Cooking Campsite	-		
+Death's Shadow	cast		
+Showdown of the Skalds	cast		
+Rem Karolus, Stalwart Slayer	cast		
+Neerdiv, Devious Diver	cast		
+The Dawning Archaic	cast		
+Treachery	cast		
+Martyr's Cause	cast		Choose, Shield
+Tasigur, the Golden Fang	cast	Choose, Mill, Move	
+Frodo, Sauron's Bane	cast	AddKeyword, Continuous, If, SetCreatureTypes, SetPT	Continuous, GrantAbility, If, SetCreatureTypes
+Assault on Osgiliath	cast		
+The War Doctor	cast		
+Mirror Gallery	cast		
+Teferi's Talent	-		
+Emergency Eject	cast		
+Phlage, Titan of Fire's Fury	cast		
+Vastlands Scavenger // Bind to Life	-		
+Jagged-Scar Archers	cast	DealDamage	
+Screams from Within	cast		
+Occult Epiphany	cast		
+Faith of the Devoted	cast		
+Battlefield Improvisation	cast		
+Primaris Eliminator	cast		
+Drowner of Hope	cast		
+Oketra the True	cast	CreateToken	
+Archmage Ascension	cast		
+Coronation of Chaos	cast		
+Thancred Waters	cast		
+Eradicator Valkyrie	cast	Sacrifice	
+Spider Spawning	cast		
+Dirgur Focusmage // Braingeyser	-		
+Mordenkainen	cast	Choose, Draw, Move; CreateToken	
+Skemfar Avenger	cast		
+Blot Out the Sky	cast		
+Corrupted Shapeshifter	cast		
+Adric, Mathematical Genius	cast		CopyAbility; Counter
+Canoptek Tomb Sentinel	cast		
+Guilty Conscience	cast		
+Hazezon, Shaper of Sand	cast		
+Sorin the Mirthless	cast	CreateToken	If, LookAtTop, LoseLife, May, Move, Reveal
+Rowan's Grim Search	cast		
+Congregation at Dawn	cast		
+Matter Reshaper	cast		
+Unlucky Cabbage Merchant	cast		
+You Come to a River	cast		
+Acidic Soil	cast		
+Feasting Troll King	cast		
+Tegwyll's Scouring	cast		
+Fortune, Loyal Steed	cast		PrintedKeyword(2)
+Callous Bloodmage	cast		
+Hidden Stockpile	cast		Scry
+Seedship Broodtender	cast	Move	
+Faerie Fencing	cast		
+Mana Clash	held		
+Beatrix, Loyal General	cast		
+Doc Ock's Tentacles	cast	PrintedKeyword(2)	
+Cling to Dust	cast		
+Krydle of Baldur's Gate	cast		
+Brokkos, Apex of Forever	cast		
+Curious Colossus	cast		
+The Great Goblin	cast		
+Heroic Reinforcements	cast		
+Courage in Crisis	cast		
+Rout	cast		
+Mirko, Obsessive Theorist	cast		
+Wall of Glare	cast		
+Chemister's Insight	cast		
+Hidetsugu and Kairi	cast		
+Barbflare Gremlin	cast		
+Polymorph	held		
+Yisan, the Wanderer Bard	cast	Move, Search, Shuffle	
+Ascendant Packleader	cast		
+Shiko and Narset, Unified	cast		
+General Leo Cristophe	cast		
+Goblin Bushwhacker	cast		
+Sanctum Lurker	cast		
+Asinine Antics	cast		
+Jace's Phantasm	cast		
+Ajani, Mentor of Heroes	cast	Choose, LookAtTop, Move, Reveal; PutCounters	
+Wedding Invitation	cast		AddKeyword, CantBeBlocked, Continuous
+Duneblast	cast		
+Michelangelo, the Heart	cast		
+Ark of Hunger	cast	Mill, Rule, Rule MayCast	
+Coalstoke Gearhulk	cast		
+Mirrorwing Dragon	cast		
+Necklace of Girion	cast		
+Vengeful Possession	cast		
+For the Ancestors	held		
+Rejoin the Fight	cast		
+Arthur, Marigold Knight	cast		
+Forensic Researcher	cast	Tap; Untap	
+Guild Summit	cast		
+Confounding Conundrum	cast		
+Zidane, Tantalus Thief	cast		
+Invasion of Tarkir // Defiant Thundermaw	-		
+Ebony Fly	cast	RollDice	
+The Sackville-Bagginses	cast		
+Ill-Timed Explosion	cast		
+Energy Tap	cast		
+Hierophant Bio-Titan	cast		
+Elixir	cast	GainLife, Move	
+Daretti, Rocketeer Engineer	cast		
+Osgir, the Reconstructor	cast	CreateToken	Continuous, ModifyPT
+Fast Forward	cast		
+Commander's Insight	cast		
+Nine-Fingers Keene	cast		
+Atreus, Impulsive Son	cast	DealDamage, Discard, Draw	
+Gandalf's Sanction	cast		
+Frenzied Saddlebrute	cast		
+Havi, the All-Father	cast		
+Belbe, Corrupted Observer	cast		
+Juniper Order Ranger	cast		
+Jacob Frye	cast		
+Soothsaying	cast	LookAtTop, Move	Shuffle
+Pym Particles	cast		
+Chalice of Life // Chalice of Death	-		
+Crashing Wave	held		
+Unbury	cast		
+Sun Warriors	cast	CreateToken	
+Glider Staff	cast	PrintedKeyword(2)	
+Worldfire	cast		
+Noctis, Prince of Lucis	cast		
+Pointed Discussion	cast		
+Flamekin Herald	cast		
+Backdraft Hellkite	cast		
+Neera, Wild Mage	cast		
+Salvation Swan	cast		
+Avoid Fate	cast		
+Leadership Vacuum	cast		
+Conflux	cast		
+Ob Nixilis, the Adversary	cast	CreateToken; GainLife, If, LoseLife, Pay, RepeatEach	
+Adarkar Valkyrie	cast		DelayedTrigger, Move
+Illusion of Choice	cast		
+Imodane, the Pyrohammer	cast		
+Dargo, the Shipwrecker	cast		
+Floodpits Drowner	cast		
+Phyrexian Tyranny	cast		
+Abigale, Eloquent First-Year	cast		
+Devourer of Destiny	cast		
+Captain America, First Avenger	cast		
+Loki, God of Mischief	cast		
+Phyrexian Processor	held		CreateToken
+Sage of Fables	cast		
+Slick Sequence	cast		
+The Cyber-Controller	cast		
+Vanishing	held		
+Dark Leo & Shredder	cast		
+Ghost Lantern // Bind Spirit	-		
+Packsong Pup	cast		
+Aetherstorm Roc	cast		
+Lullmage Mentor	cast		
+Gonti, Canny Acquisitor	cast		
+God-Eternal Kefnet	cast		
+Saproling Migration	cast		
+The Valeyard	cast		
+Shark Shredder, Killer Clone	cast		
+Vernal Sovereign	cast		
+Phoenix Down	cast	Exile, Modal, Move	
+Hulking Metamorph	cast		
+Iron Maiden	cast		
+Wake the Dragon	cast		
+Geth, Lord of the Vault	cast	Mill, Move	
+Colonel Autumn	cast		
+Dreamshackle Geist	cast		
+Adaptive Training Post	cast		
+Ashes of the Abhorrent	cast		
+Hexavus	cast		
+Eight-and-a-Half-Tails	cast	AddKeyword, Continuous	Continuous, SetColors
+Call for Unity	cast		
+Ertha Jo, Frontier Mentor	cast		
+Twisted Fealty	cast		
+Unbreathing Horde	held		
+Storm's Wrath	cast		
+Leader, Super-Genius	cast		
+Skycoach Conductor // All Aboard	-		
+Smitten Swordmaster // Curry Favor	-		
+Wibbly-wobbly, Timey-wimey	cast		
+Sefris of the Hidden Ways	cast		
+Sacred Cat	cast		
+Opportunistic Dragon	cast		
+Sokka's Haiku	cast		
+Krenko, Baron of Tin Street	cast	PutCounters	
+Aria of Flame	held		
+Subira, Tulzidi Caravanner	cast	CantBeBlocked, Continuous	DelayedTrigger, Draw
+Ashnod's Intervention	cast		
+Soul Manipulation	cast		
+Chevill, Bane of Monsters	cast		
+The Motherlode, Excavator	cast		
+Thirst for Meaning	cast		
+Fervent Champion	cast		
+Radha, Heart of Keld	cast	Continuous, ModifyPT	
+Harnesser of Storms	cast		
+Shred Memory	held		
+Tanazir Quandrix	cast		
+Fated Infatuation	cast		
+Biotech Specialist	cast		
+Launch the Fleet	cast		
+Drix Fatemaker	cast		
+Staff of the Death Magus	cast		
+Mowu, Loyal Companion	cast		
+Animist's Might	cast		
+Domineering Will	cast		
+Morbid Curiosity	cast		
+Circuits Act	cast		
+Luxurious Locomotive	cast	PrintedKeyword(1)	
+Terisiare's Devastation	cast		
+Plasma Caster	cast	PrintedKeyword(3)	
+Moonstone Eulogist	cast		
+Picklock Prankster // Free the Fae	-		
+Gempalm Polluter	cast		
+Ice-Fang Coatl	cast		
+Immerwolf	cast		
+Temur War Shaman	cast		
+Ferrafor, Young Yew	cast		MultiplyCounters
+Grinning Ignus	cast		AddMana
+Polliwallop	cast		
+Winding Way	cast		
+Flitterwing Nuisance	cast		
+Tarmogoyf Nest	cast		
+Fluctuator	cast		
+Breathkeeper Seraph	cast		
+The Sibsig Ceremony	cast		
+Gwen Stacy // Ghost-Spider	-		
+Nalia de'Arnise	cast		
+Aurelia, Exemplar of Justice	cast		
+Heroes in a Half Shell	cast		
+Riders of the Mark	cast		
+Weathered Runestone	cast		
+Enchanted Evening	cast		
+Yurlok of Scorch Thrash	cast		AddMana
+Arlinn Kord // Arlinn, Embraced by the Moon	-		
+Nev, the Practical Dean	cast		
+Ultima	cast		
+Angelic Renewal	cast		
+Tuvasa the Sunlit	cast		
+Kabira Evangel	cast		
+Shielding Plax	cast		
+Wake the Dead	cast		
+Scuttlemutt	cast		ChooseValue, Continuous, SetColorsChosen
+Voyager Staff	cast	DelayedTrigger, Exile, Move	
+Garruk, Unleashed	cast	AddKeyword, Continuous, ModifyPT; CreateToken, If, PutCounters	
+Otherworldly Journey	cast		
+Karrthus, Tyrant of Jund	cast		
+Maestros Charm	cast		
+Cryptic Gateway	cast		Choose, Move
+Mirrorshell Crab	cast		
+Rampaging Aetherhood	cast		
+Ruin-Lurker Bat	cast		
+Broodlord	cast		
+Mephitic Draught	cast		
+Life and Limb	cast		
+Azor's Elocutors	cast		
+Dovin, Hand of Control	cast		Shield
+Drogskol Captain	cast		
+Kessig Naturalist // Lord of the Ulvenwald	-		
+O-Kagachi, Vengeful Kami	cast		
+Steward of the Harvest	cast		
+Angelic Sell-Sword	cast		
+Red Mage's Rapier	cast	PrintedKeyword(2)	
+Scorned Villager // Moonscarred Werewolf	-		
+Agent's Toolkit	cast		Draw
+Basri's Lieutenant	cast		
+Armory Paladin	cast		
+The Master of Lake-town	cast		
+Vivien on the Hunt	cast	CreateToken	Choose, Mill, Move; If, May, Move, Sacrifice, Search, Shuffle
+Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant	-		
+Uglúk of the White Hand	cast		
+Inalla, Archmage Ritualist	cast		
+Essence Sliver	cast		
+Doom Weaver	cast		
+Werewolf Pack Leader	cast	AddKeyword, Continuous, SetCreatureTypes, SetPT	
+Boggart Mischief	cast		
+Ancient Imperiosaur	cast		
+Witherbloom Command	cast		
+Vraska, Relic Seeker	cast	CreateToken, Destroy	CreateToken
+Derelict Attic // Widow's Walk	cast		
+Ethereal Haze	cast		
+Cazur, Ruthless Stalker	cast		
+Slagstone Refinery	cast		
+Decree of Justice	cast		
+Rabid Gnaw	cast		
+Mayor of Avabruck // Howlpack Alpha	-		
+Thorin Oakenshield	cast		
+Moldering Gym // Weight Room	cast		
+North Pole Patrol	cast	Tap	Untap
+Raph & Leo, Sibling Rivals	cast		
+Doctor Doom, King of Latveria	cast		
+Katsumasa, the Animator	cast		AddKeyword, AddType, Continuous, SetPT
+What Must Be Done	cast		
+From the Catacombs	cast		
+Dr. Eggman	cast		
+Risk Factor	cast		
+Memory Worm	cast		
+Vannifar, Evolved Enigma	cast		
+Astelli Reclaimer	cast		
+Ratonhnhaké꞉ton	cast		
+Solitary Sanctuary	cast		
+Threats Undetected	held		
+Fleeting Flight	cast		
+Sunset Revelry	cast		
+Firja's Retribution	cast		
+Aphotic Wisps	cast		
+Willbender	cast		
+Harald, King of Skemfar	cast		
+Detective's Phoenix	cast		
+Feral Appetite	cast	CreateToken, Exile, If	
+Hawkeye, Young Avenger	cast		
+Worst Fears	held		
+Tamiyo, Collector of Tales	cast	ChooseValue, LookAtTop, Move, Reveal	Move
+Cloakwood Hermit	cast		
+Tax Collector	cast		
+Groundswell	cast		
+Redcap Gutter-Dweller	cast		
+Azor's Gateway // Sanctum of the Sun	-		
+Dáin, Lord of the Iron Hills	cast		
+Aggressive Mining	cast	Draw	
+Metamorphosis	cast		
+Invasion of Kaldheim // Pyre of the World Tree	-		
+Kitsune's Technique	cast		
+Swallowed by Leviathan	cast		
+Quantum Riddler	cast		
+Rotating Fireplace	cast		TimeTravel
+Titans' Vanguard	cast		
+Grub, Storied Matriarch // Grub, Notorious Auntie	-		
+Curious Obsession	cast		
+Profane Memento	cast		
+Beifong's Bounty Hunters	cast		
+Glamdring, Foe-hammer // Gleam of Death	-		
+Azra Oddsmaker	cast		
+Experiment Twelve	cast		
+Tributary Instructor	cast		
+Family's Favor	cast		
+Phyrexian Dragon Engine	cast		
+Redshift, Rocketeer Chief	cast	Choose, Move	
+Unstable Glyphbridge // Sandswirl Wanderglyph	-		
+Invasion of Amonkhet // Lazotep Convert	-		
+Smokestack	cast		
+Sergeant John Benton	cast		
+Visions of Ruin	cast		
+Pulmonic Sliver	cast		
+Freeze in Place	held		
+Volcanic Salvo	cast		
+Demonic Gifts	cast		
+Subjugate the Hobbits	cast		
+Adrestia	cast	PrintedKeyword(2)	
+Phyrexian Rager	cast		
+Strata Scythe	cast	PrintedKeyword(2)	
+Extract Brain	cast		
+Diviner of Mist	cast		
+Kelsien, the Plague	cast	DealDamage, DelayedTrigger, PutCounters	
+Contact Other Plane	cast		
+Headliner Scarlett	cast		
+Sorcerous Squall	cast		
+Venerable Warsinger	cast		
+Ball Lightning	cast		
+Celestial Reunion	cast		
+Repulse	cast		
+Yuan-Ti Malison	cast		
+Geyser Drake	cast		
+Worldslayer	cast	PrintedKeyword(1)	
+Radical Idea	cast		
+Orcus, Prince of Undeath	cast		
+Questing Druid // Seek the Beast	-		
+Isperia, Supreme Judge	cast		
+Sunbond	cast		
+Angel's Trumpet	cast		
+Samut, Tyrant of Naktamun	cast		
+Overwhelming Splendor	cast		
+Biovisionary	cast		
+Huntmaster of the Fells // Ravager of the Fells	-		
+Thundering Spineback	cast	CreateToken	
+Progenitor Exarch	cast		
+Mastermind's Acquisition	cast		
+Tony Stark // The Invincible Iron Man	-		
+Summoner's Sending	cast		
+Entangler	cast		
+Mila, Crafty Companion // Lukka, Wayward Bonder	-		
+Battle of Hoover Dam	cast		
+Marina Vendrell	cast		
+Pilfer	cast		
+Spelltithe Enforcer	cast		
+Gideon Blackblade	cast	Either, If	
+Dream Eater	cast		
+James, Wandering Dad // Follow Him	-		
+Anje Falkenrath	cast	Draw	
+Undergrowth Champion	cast		
+Conqueror's Galleon // Conqueror's Foothold	-		
+Diabolic Revelation	cast		
+Finest Hour	cast		
+Pull from Eternity	-		
+Netherese Puzzle-Ward	cast		
+Petrify	cast		
+Clawing Torment	cast		
+Barrin, Tolarian Archmage	cast		
+Pawpatch Recruit	cast		
+Michelangelo, Mutant BFF	cast		
+The Falcon, Airship Restored	cast	PrintedKeyword(3)	
+Frontline Heroism	cast		
+Zedruu the Greathearted	cast		Continuous, SetController
+Unite the Coalition	cast		
+Plate Armor	cast	Attach	
+Activated Sleeper	cast		
+Rushed Rebirth	cast		
+Ancient Stirrings	cast		
+T-45 Power Armor	cast	PrintedKeyword(4)	
+Aethertide Whale	cast		
+Omarthis, Ghostfire Initiate	cast		
+Sigarda's Vanguard	cast		
+Tellah, Great Sage	cast		
+Guildpact Informant	cast		
+Dimir Locket	cast	Draw	
+Gilanra, Caller of Wirewood	cast		
+Wall of Shards	cast		
+Case of the Shifting Visage	cast		
+Fall of Gil-galad	cast		
+Compy Swarm	cast		
+Poxwalkers	cast		
+Kolvori, God of Kinship // The Ringhart Crest	-		
+Souvenir Snatcher	cast		
+Savor the Moment	cast		
+Torment of Scarabs	cast		
+Desecration Demon	cast		
+Baird, Argivian Recruiter	cast		
+Bonder's Ornament	cast	Draw	
+Insidious Will	cast		
+Model of Unity	cast		
+Nantuko Husk	cast	Continuous, ModifyPT	
+Clockwork Percussionist	cast		
+Karametra's Blessing	cast		
+Forsworn Paladin	cast	AddKeyword, Continuous, If, ModifyPT; CreateToken	
+Hunting Wilds	cast		
+Three Tree Scribe	cast		
+Jace, Multiverse Architect	cast	Choose, Draw, Move; Exile, Move, RevealUntil	
+Burning Curiosity	cast		
+Audacious Reshapers	cast	DealDamage, Let, Move, RevealUntil	
+Fateful Showdown	cast		
+Bristlebud Farmer	cast		
+Quest for Ula's Temple	cast		
+Spider-Man Noir	cast		
+Tainted Sigil	cast	GainLife	
+Sigil of Valor	cast	PrintedKeyword(1)	
+Ever-Watching Threshold	cast		
+Arena Rector	cast		
+Gatewatch Beacon	cast		
+Rune of Might	cast		
+The Flood of Mars	cast		
+Akoum Hellkite	cast		
+Hama Pashar, Ruin Seeker	cast		
+Wingmate Roc	cast		
+Archelos, Lagoon Mystic	cast		
+Fear, Fire, Foes!	cast		
+Marit Lage's Slumber	cast		
+Fraying Omnipotence	cast		
+Silverfur Partisan	cast		
+Chandra, Flamecaller	cast	CreateToken, DelayedTrigger, Exile; DealDamage	Discard, Draw
+Bill the Pony	cast		
+Emil, Vastlands Roamer	cast	CreateToken, PutCounters	
+Indoraptor, the Perfect Hybrid	cast		
+Dyadrine, Synthesis Amalgam	cast		
+Once Upon a Time	cast		
+Abaddon the Despoiler	cast		
+Cynical Loner	cast		
+Dispelling Exhale	cast		
+Volo, Guide to Monsters	cast		
+Meat Locker // Drowned Diner	cast		
+Siege Behemoth	cast		
+Night Shift of the Living Dead	cast		
+Shadow of the Grave	held		
+Sonic the Hedgehog	cast		
+Veronica, Dissident Scribe	cast		
+Relic Golem	cast	Mill	
+Lazav, the Multifarious	cast	BecomeCopy	
+Elvish Archivist	cast		
+Shifting Ceratops	cast		OneOf
+Death Tyrant	cast		
+Forging the Tyrite Sword	cast		
+Sword of Kaldra	cast	PrintedKeyword(2)	
+Fae Offering	cast		
+Sakashima's Will	cast		
+Tablet of the Guilds	cast		
+Aven Courier	cast		
+Arterial Flow	cast		
+God-Pharaoh's Gift	cast		
+Ral Zarek, Guest Lecturer	cast	Discard; Move; Surveil	
+Zuko's Conviction	cast		
+Slimefoot and Squee	cast		
+Etherium-Horn Sorcerer	cast		Move
+Shower of Arrows	cast		
+Blackbloom Rogue // Blackbloom Bog	-		
+Furious Rise	cast		
+Dread Linnorm // Scale Deflection	-		
+Pinnacle Kill-Ship	cast	PrintedKeyword(1)	
+Tainted Indulgence	cast		
+Taii Wakeen, Perfect Shot	cast		Shield
+Zilortha, Strength Incarnate	cast		
+The Temporal Anchor	cast		
+Norn's Inquisitor	cast		
+Hound Tamer // Untamed Pup	-		
+Thwart the Grave	cast		
+Spider-UK	cast		
+Rowan, Scion of War	cast		Rule, Rule SpellCost
+Frodo Baggins	cast		
+Market Gnome	cast		
+From the Rubble	cast		
+Eddie Brock // Venom, Lethal Protector	-		
+Bloodlord of Vaasgoth	cast		
+Alpha Status	cast		
+Tendrils of Corruption	cast		
+Splash Lasher	cast		
+Errant, Street Artist	cast		
+Gorbag of Minas Morgul	cast		
+Arlinn, the Pack's Hope // Arlinn, the Moon's Fury	-		
+Sphinx of Foresight	cast		
+Gideon, Ally of Zendikar	cast	AddKeyword, AddSubtype, AddType, Continuous, SetPT, Shield	CreateEmblem; CreateToken
+Quistis Trepe	cast		
+Fathom Fleet Swordjack	cast		
+Angel of the Dire Hour	cast		
+J. Jonah Jameson	cast		
+Dragonspark Reactor	cast		DealDamage
+Lluwen, Imperfect Naturalist	cast		CreateToken
+Kaza, Roil Chaser	cast		Let, Rule, Rule NextSpell
+Vedalken Humiliator	cast		
+Felothar, Dawn of the Abzan	cast		
+Demon of Dark Schemes	cast		
+Unseal the Necropolis	cast		
+Tawnos, the Toymaker	cast		
+Skullbriar, the Walking Grave	cast		
+Creepy Doll	cast		
+Plagon, Lord of the Beach	cast	Rule, Rule Combat	
+Game Over	cast		
+Perilous Forays	cast	Move, Search, Shuffle	
+Spellbook Vendor	cast		
+Synth Infiltrator	cast		
+Raise the Draugr	cast		
+Synth Eradicator	cast		
+Biting-Palm Ninja	cast		
+Hei Bai, Forest Guardian	cast		CreateToken
+Decode Transmissions	cast		
+Curse of Shaken Faith	cast		
+Prototype Portal	cast		CreateToken
+Advanced Reconstruction	cast	BecomeLevel	
+Goblin Dark-Dwellers	cast		
+Malicious Affliction	cast		
+Lita, Mechanical Engineer	cast	CreateToken	
+Simic Sky Swallower	cast		
+Harold and Bob, First Numens	cast		
+Unexpected Fangs	cast		
+Verix Bladewing	cast		
+Summary Dismissal	cast		
+Gigantoplasm	cast		
+Surgical Suite // Hospital Room	cast		
+Serra Redeemer	cast		
+Popular Entertainer	cast		
+Moonlight Hunt	held		
+Propagator Drone	cast	CreateToken	
+Stormchaser Drake	cast		
+Fleeting Distraction	cast		
+Nightveil Specter	cast		
+Curse of Exhaustion	cast		
+Rampaging War Mammoth	cast		
+Shirei, Shizo's Caretaker	cast		
+Nahiri, the Harbinger	cast	Exile; Pay	
+Leonardo, Cutting Edge	cast		
+Visions of Phyrexia	cast		
+Kiora, Master of the Depths	cast	Choose, LookAtTop, Move, Reveal; Untap	
+Smaug the Impenetrable	cast		
+Incendiary Command	cast		
+Garruk, Apex Predator	cast	CreateToken; Destroy, GainLife	
+Galactus, Devourer of Worlds	cast		
+Mace of the Valiant	cast	PrintedKeyword(2)	
+Ironscale Hydra	cast		
+The Flux	cast		
+Grunn, the Lonely King	cast		
+Chittering Harvester	cast		
+Rustler Rampage	cast		
+Unesh, Criosphinx Sovereign	cast		
+Thought-Knot Seer	cast		
+Complete the Circuit	held		
+Zoraline, Cosmos Caller	cast		
+Old Flitterfang	cast	Continuous, ModifyPT	
+Elder Arthur Maxson	cast	AddKeyword, Continuous	
+Niv-Mizzet Reborn	cast		
+Biogenic Upgrade	cast		
+Edgar, King of Figaro	cast		
+Erratic Portal	cast	Move, Pay	
+By Invitation Only	cast		
+Bearded Axe	cast	PrintedKeyword(1)	
+Lupine Prototype	cast		
+Zurgo and Ojutai	cast		
+Sandman, Shifting Scoundrel	cast		
+Cecil, Dark Knight // Cecil, Redeemed Paladin	-		
+Jason Bright, Glowing Prophet	cast	AddKeyword, Continuous, PutCounters	
+Dungeon Delver	cast		
+Omega, Heartless Evolution	cast		
+Megaton's Fate	cast		
+Ring of Kalonia	cast	PrintedKeyword(2)	
+Jared Carthalion	cast	CreateToken	PutCounters, RepeatEach
+Curie, Emergent Intelligence	cast		
+The Revelations of Ezio	cast		
+Vampire Nocturnus	cast		
+Chakra Meditation	cast		
+Psychomancer	cast		
+Sutina, Speaker of the Tajuru	cast		
+Horned Loch-Whale // Lagoon Breach	-		
+Starnheim Unleashed	cast		
+The Hunger Tide Rises	cast		
+Thrun, Breaker of Silence	cast		
+Nimbleclaw Adept	cast		Untap
+Beyeen Veil // Beyeen Coast	-		
+Tamiyo, Compleated Sage	cast	CreateToken, Exile	Continuous, DoesntUntap, Tap
+Heroes' Hangout	cast		
+Wartime Protestors	cast		
+Belligerent Yearling	cast		
+Stab Wound	cast		
+Architect of the Untamed	cast		
+Dwarven Recruiter	cast		
+Sinkhole Surveyor	cast		
+Slithermuse	cast		
+Crown of Doom	cast		
+Splinter, Radical Rat	cast	CantBeBlocked, Continuous	
+Countervailing Winds	cast		
+Trumpeting Gnarr	cast		
+Vito, Fanatic of Aclazotz	cast		
+Crystal Chimes	cast		Move
+Mabel, Heir to Cragflame	cast		
+Niko, Light of Hope	cast		BecomeCopy, DelayedTrigger, Exile, Move
+Yidris, Maelstrom Wielder	cast		
+Stun	cast		
+Redirect	cast		
+Vanille, Cheerful l'Cie	cast		
+Vampire Hexmage	cast		RemoveCounters
+Phoenix Fleet Airship	cast	PrintedKeyword(3)	
+Wreck and Rebuild	held		
+Celeborn the Wise	cast		
+Call of the Death-Dweller	cast		
+Kemba, Kha Regent	cast		
+Disrupting Shoal	held		
+Hazoret, Godseeker	cast	CantBeBlocked, Continuous	
+Pollywog Symbiote	cast		
+Phytotitan	cast		
+Fblthp, the Lost	cast		
+Aang and Katara	cast		
+Psychic Strike	cast		
+Astral Drift	cast		
+Yuma, Proud Protector	cast		
+Inquisition of Kozilek	cast		
+Ugin's Insight	cast		
+The Clone Saga	cast		
+Bioengineered Future	cast		
+Scourge of Nel Toth	cast		
+Hoarding Dragon	cast		
+Haliya, Ascendant Cadet	cast		
+Geyadrone Dihada	cast	AddKeyword, Continuous, PutCounters, SetController, Untap; GainLife, LoseLife, PutCounters	
+Act of Aggression	cast		
+Thraximundar	cast		
+Stalactite Dagger	cast	PrintedKeyword(2)	
+Super Intelligence	cast		
+Crackling Spellslinger	cast		
+Eivor, Battle-Ready	cast		
+The Destined Black Mage	cast		AddKeyword, Continuous
+Bilbo, Thief in the Night	cast		
+Atemsis, All-Seeing	cast	Discard, Draw	
+Dream's Grip	cast		
+Wren's Run Hydra	cast		
+Glasses of Urza	cast	LookAtHand	
+Ursine Monstrosity	cast		
+Impending Flux	cast		
+Doctor Doom	cast		
+Rescue Retriever	cast		
+The Death of Gwen Stacy	cast		
+Spectacular Pileup	cast		
+Super-Soldier Serum	cast		
+Alchemist's Retrieval	cast		
+Curse of Misfortunes	cast		
+Abnormal Endurance	cast		
+Practiced Offense	cast		
+Kraum, Violent Cacophony	cast		
+Martha Jones	cast		
+Deification	cast		
+Raging Regisaur	cast		
+Stolen Goods	cast		
+Loamcrafter Faun	cast		
+Awaken the Erstwhile	held		
+Flickering Hound	cast		
+Surgespanner	cast		
+Dogmeat, Ever Loyal	cast		
+Jaya Ballard	cast	AddMana	Discard, Draw
+Mysterious Stranger	cast		
+Grafted Wargear	cast	PrintedKeyword(2)	
+Morlun, Devourer of Spiders	cast		
+Lost Isle Calling	cast		Draw, ExtraTurn, If
+Unholy Heat	cast		
+Azog, Moria's Ruin	cast		
+Squirrel Sanctuary	cast		
+Totentanz, Swarm Piper	cast		
+The Animus	cast		
+Dream Cache	cast		
+Bloodspore Thrinax	cast		
+Myth Unbound	cast		
+Fabrication Module	cast	PutCounters	
+Iron Man Armor	cast	AddKeyword, AddSubtype, AddType, Continuous, GrantAbility, If, SetPT; PrintedKeyword(3)	
+Quirion Beastcaller	cast		
+Lavalanche	cast		
+Storm Fleet Negotiator	cast		
+Unquenchable Fury	cast		
+King Narfi's Betrayal	cast		
+Sandstorm Salvager	cast		AddKeyword, Continuous, PutCounters
+Kunoros, Hound of Athreos	cast		
+Holy Cow	cast		
+Valley Flamecaller	cast		
+Gale's Redirection	cast		
+Gríma Wormtongue	cast	Amass, If, LoseLife	
+Sin, Spira's Punishment	cast		
+Null Rod	cast		
+Agate-Blade Assassin	cast		
+The Horus Heresy	cast		
+Dragon's Approach	cast		
+Balthor the Defiled	cast		Move
+Edgar, Master Machinist	cast		
+Jor Kadeen, the Prevailer	cast		
+Azorius Locket	cast	Draw	
+Flameblast Dragon	cast		
+Ancient Excavation	gone		
+Berta, Wise Extrapolator	cast	CreateToken, PutCounters	
+Dead Man's Chest	cast		
+Kwia Vigorbloom	cast		
+Watery Grasp	cast		
+Koth, the Geomancer	cast		
+Optimus Prime, Hero // Optimus Prime, Autobot Leader	-		
+Merfolk Windrobber	cast	Draw	
+Prosthetic Injector	cast	PrintedKeyword(1)	
+Haunted Library	cast		
+Nashi, Searcher in the Dark	cast		
+Giant Opportunity	cast		
+Abstract Paintmage	cast		
+Elminster	cast	CreateToken, ExileTop; Draw, Scry	
+Doom's Time Platform	cast		
+Acolyte of Bahamut	cast		
+Rotwidow Pack	cast	CreateToken, LoseLife	
+Biorhythm	cast		
+Pelakka Predation // Pelakka Caverns	-		
+Glassworks // Shattered Yard	cast		
+Beorn's Hospitality	cast	AddSubtype, AddType, Continuous, GrantAbility	
+Jinxed Idol	cast		Continuous, SetController
+Lightstall Inquisitor	cast		
+The Elder Dragon War	cast		
+Cryptek	cast		
+Disa the Restless	cast		
+Chalice of the Void	cast		
+Eater of Virtue	cast	PrintedKeyword(3)	
+Perilous Snare	cast		
+Huatli, Poet of Unity // Roar of the Fifth People	-		
+Another Chance	cast		
+Release to the Wind	cast		
+Otterball Antics	cast		
+Bruce Banner // The Incredible Hulk	-		
+Treefolk Umbra	cast		
+Coalition Victory	held		
+Thunderdrum Soloist	cast		
+Wildborn Preserver	cast		
+Thieves' Guild Enforcer	cast		
+Assault Intercessor	cast		
+Koh, the Face Stealer	cast		Choose, Forget, If, Remember
+Here Comes a New Hero!	cast		
+Bounce Off	cast		
+Myojin of Roaring Blades	cast		
+Spinneret and Spiderling	cast		
+Ghired's Belligerence	cast		
+Eerie Interference	cast		
+Reality Scramble	cast		
+Donatello, Gadget Master	cast		
+Legolas, Counter of Kills	cast		

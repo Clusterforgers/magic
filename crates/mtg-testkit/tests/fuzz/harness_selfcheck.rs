@@ -7,8 +7,9 @@ use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
+use mtg_engine::choose::OrderChoice;
 use mtg_engine::combat::DamageTarget;
-use mtg_engine::{Engine, Event, GameState};
+use mtg_engine::{Answer, DecisionKind, Engine, Event, GameState};
 use mtg_testkit::cards::{forest, free_creature, keyworded};
 use mtg_testkit::{
     FailureKind, InvariantChecker, PlayOptions, RandomBot, Scenario, Violation, attached_to,
@@ -209,6 +210,43 @@ fn a_state_judges_lethal_damage_by_power_where_a_rule_says_so(
     let state = GameState::from_setup(&setup).map_err(|e| e.to_string())?;
     let result = check_settled(&state);
     assert_eq!(result.is_ok(), settled, "{case:?}: {result:?}");
+    Ok(())
+}
+
+/// The owner orders the cards of one pass of state-based actions before the next pass looks again (CR 404.3, 704.3), so a
+/// creature that only a lord of that pass kept alive still stands at the question, and is gone after the answer.
+#[rstest]
+fn the_order_of_a_graveyard_is_asked_between_two_passes_of_state_based_actions(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(1, 2)] kept_alive: usize,
+) -> Result<(), String> {
+    let card = |name: &str| mtg_testkit::corpus::card(name).map_err(|e| e.to_string());
+    let mut board = vec![
+        damaged(card("Goblin Chieftain")?, 2),
+        damaged(card("Grizzly Bears")?, 2),
+    ];
+    let goblin = CardDefinition::new("Follower")
+        .with_type(CardType::Creature)
+        .with_subtype("Goblin")
+        .with_power_toughness(1, 1);
+    let goblin = Arc::new(goblin);
+    board.extend((0..kept_alive).map(|_| damaged(goblin.clone(), 1)));
+    let mut engine = Scenario::new(seats)
+        .hand(0, [card("Nether Shadow")?])
+        .battlefield(0, board)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut checker = InvariantChecker::new(engine.setup()).map_err(|e| e.to_string())?;
+    let asked = engine.decision().cloned().ok_or("nothing is asked")?;
+    let DecisionKind::OrderCards(options) = &asked.kind else {
+        return Err(format!("another question: {asked:?}"));
+    };
+    assert!(check_settled(engine.state()).is_err(), "nothing stands");
+    assert_eq!(checker.observe_engine(&engine), Ok(()));
+    let order = Answer::OrderCards(OrderChoice(options.cards.clone()));
+    engine.apply(order).map_err(|e| e.to_string())?;
+    assert_eq!(check_settled(engine.state()), Ok(()));
+    assert_eq!(checker.observe_engine(&engine), Ok(()));
     Ok(())
 }
 

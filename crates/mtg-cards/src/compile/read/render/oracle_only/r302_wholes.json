@@ -837,52 +837,26 @@
       "DelayedTrigger": {
        "effects": [
         {
-         "If": {
-          "condition": {
-           "CountOf": {
-            "op": "Ge",
-            "right": 1,
-            "selector": [
-             {
-              "Type": "Creature"
-             }
-            ],
-            "subject": {
-             "Bound": "exiled"
-            }
+         "Move": {
+          "to": {
+           "R6502BattlefieldAs": {
+            "becomes": [],
+            "r122_typed_counters": [
+             [
+              [
+               {
+                "Type": "Creature"
+               }
+              ],
+              "+1/+1",
+              1
+             ]
+            ]
            }
           },
-          "otherwise": [
-           {
-            "Move": {
-             "to": {
-              "Battlefield": {}
-             },
-             "what": {
-              "Bound": "exiled"
-             }
-            }
-           }
-          ],
-          "then": [
-           {
-            "Move": {
-             "to": {
-              "Battlefield": {
-               "counters": [
-                [
-                 "+1/+1",
-                 1
-                ]
-               ]
-              }
-             },
-             "what": {
-              "Bound": "exiled"
-             }
-            }
-           }
-          ]
+          "what": {
+           "Bound": "exiled"
+          }
          }
         }
        ],

@@ -86,8 +86,14 @@ fn to_blockers(
     }
 }
 
-/// Seat 0 activates the ninjutsu of `name`, paying automatically.
+/// Seat 0 activates the ninjutsu of `name`, paying automatically, and it resolves.
 fn ninjutsu(driver: &mut Driver, name: &str) -> Result<(), ScriptError> {
+    activate(driver, name)?;
+    settle(driver)
+}
+
+/// Seat 0 activates the ninjutsu of `name`, paying automatically.
+fn activate(driver: &mut Driver, name: &str) -> Result<(), ScriptError> {
     driver.begin_activation(name)?;
     if matches!(driver.decision()?.kind, DecisionKind::ChooseCards(_)) {
         let DecisionKind::ChooseCards(options) = &driver.decision()?.kind else {
@@ -97,7 +103,7 @@ fn ninjutsu(driver: &mut Driver, name: &str) -> Result<(), ScriptError> {
         driver.answer(Answer::ChooseCards(mtg_engine::choose::CardsChoice(pick)))?;
     }
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
-    settle(driver)
+    Ok(())
 }
 
 #[rstest]
@@ -446,5 +452,44 @@ fn a_single_unblocked_attacker_is_returned_without_a_question(
         "only the mana is asked, got {:?}",
         driver.decision()?.kind
     );
+    Ok(())
+}
+
+/// Seat 0 returns the attacker of a player who leaves the game, before the ninja is activated or in response: it enters
+/// tapped and attacks nobody (CR 508.4a), and the others lose no life.
+#[rstest]
+fn a_ninja_for_an_attacker_of_a_player_who_left_attacks_nobody(
+    #[values(3, 4)] seats: usize,
+    #[values(true, false)] in_response: bool,
+    #[values(Step::DeclareBlockers, Step::EndCombat)] step: Step,
+) -> Result<(), ScriptError> {
+    let ninja = "Ninja of the Deep Hours";
+    let mut driver = Driver::from_scenario(scenario(
+        seats,
+        ninja,
+        vec![ready(island()), ready(island())],
+    ))?;
+    to_blockers(&mut driver, 1, &[])?;
+    driver.idle_until(1, step)?;
+    if !in_response {
+        driver.concede(pid(1))?;
+    }
+    activate(&mut driver, ninja)?;
+    if in_response {
+        driver.concede(pid(1))?;
+    }
+    settle(&mut driver)?;
+    let state = driver.state();
+    assert!(!state.is_alive(pid(1)));
+    assert_eq!(count(state, Zone::Battlefield, ninja), 1);
+    assert_eq!(count(state, Zone::Hand(pid(0)), "Grizzly Bears"), 1);
+    assert_eq!(state.combat().attackers(), []);
+    assert_replays(&driver);
+    driver.idle_until(1, Step::Main2)?;
+    let lives: Vec<i32> = (driver.state().players().iter())
+        .filter(|player| player.id() != pid(1))
+        .map(mtg_engine::player::Player::life)
+        .collect();
+    assert_eq!(lives, vec![20; seats - 1]);
     Ok(())
 }
