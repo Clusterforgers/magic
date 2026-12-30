@@ -55,7 +55,7 @@ impl Board {
 }
 
 /// A card that does nothing: its types and what it costs.
-fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardDefinition {
+pub fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardDefinition {
     let mut made = CardDefinition::new(name);
     if !cost.is_empty() {
         made = made.with_mana_cost(ManaCost::parse(cost).unwrap());
@@ -67,13 +67,13 @@ fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardD
 }
 
 /// A creature that does nothing, `size` by `size`.
-fn body(name: &str, cost: &str, subtypes: &[&str], size: i32) -> CardDefinition {
+pub fn body(name: &str, cost: &str, subtypes: &[&str], size: i32) -> CardDefinition {
     plain(name, cost, &[CardType::Creature], subtypes).with_power_toughness(size, size)
 }
 
 /// The creatures of a side: small and large, of each color, tapped, legendary, flying, an artifact, one with counters, one
 /// equipped, one of every creature type.
-fn creatures() -> Vec<PresetPermanent> {
+pub fn creatures() -> Vec<PresetPermanent> {
     let made = |card: CardDefinition| ready(Arc::new(card));
     vec![
         made(body("Plain Soldier", "{W}", &["Human", "Soldier"], 1)),
@@ -103,7 +103,7 @@ fn creatures() -> Vec<PresetPermanent> {
 }
 
 /// The noncreature permanents of a side, the Equipment on the creature at `host` when there is one.
-fn artifacts() -> Vec<PresetPermanent> {
+pub fn artifacts() -> Vec<PresetPermanent> {
     let made = |card: CardDefinition| ready(Arc::new(card));
     vec![
         ready(card("Mind Stone").unwrap()),
@@ -131,7 +131,7 @@ fn artifacts() -> Vec<PresetPermanent> {
 }
 
 /// One card of each kind, for a graveyard or a hand.
-fn cards_of_each_kind() -> Vec<Arc<CardDefinition>> {
+pub fn cards_of_each_kind() -> Vec<Arc<CardDefinition>> {
     vec![
         Arc::new(body("Plain Bear", "{1}{G}", &["Bear"], 2)),
         Arc::new(body("Plain Dragon", "{4}{R}{R}", &["Dragon"], 5)),

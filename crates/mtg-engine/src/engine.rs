@@ -1118,13 +1118,19 @@ impl Engine {
 
     /// Passes the events through the replacement step and commits what comes out. When the step has a question, the
     /// batch is held and the question is the decision; the answer reruns the step (`answer_held`).
-    fn commit(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
+    fn commit(&mut self, mut events: Vec<Event>) -> Result<(), EngineError> {
         // Nothing replaces, forbids or triggers on a player passing priority.
         if let [event @ Event::PriorityPassed { .. }] = events.as_slice() {
             self.held = None;
             apply_event(&mut self.state, event)?;
             self.events.extend(events);
             return Ok(());
+        }
+        let phasing = crate::steps::until_phased(&self.state, &events);
+        if phasing > 0 && phasing < events.len() {
+            let untapping = events.split_off(phasing);
+            self.replace_and_commit(events, Vec::new())?;
+            events = untapping;
         }
         self.replace_and_commit(events, Vec::new())
     }

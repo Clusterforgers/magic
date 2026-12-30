@@ -202,7 +202,7 @@ pub(crate) struct CastTargets<'a> {
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
 pub(super) struct Seen<'a> {
     owner: PlayerId,
-    controller: PlayerId,
+    pub(super) controller: PlayerId,
     zone: Zone,
     kind: ObjectKind,
     pub(super) chars: Cow<'a, Characteristics>,

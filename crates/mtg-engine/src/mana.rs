@@ -16,12 +16,12 @@ use std::collections::BTreeMap;
 
 use mtg_cards::spend::{ManaLasts, SpendOn, SpendTraits};
 use mtg_core::ids::ObjectId;
-use mtg_core::mana::{ManaCost, ManaSymbol, ManaType, PHYREXIAN_LIFE};
+use mtg_core::mana::{ManaCost, ManaSymbol, ManaType, PHYREXIAN_LIFE, Resolution};
 use serde::{Deserialize, Serialize};
 
 use crate::ce8_dealt;
 use crate::error::PaymentError;
-use crate::help::{self, Convoked, Help, Used};
+use crate::help::{self, Convoked, Help, Used, Variant};
 use crate::mana_cost::{self, Forced};
 pub use crate::mana_plain::{AskedWhy, Proposal, is_plain, plain_payment, propose};
 use crate::mana_plan::{Needs, complete_with, covers_cost, plan, rest_after, spent_of};
@@ -1488,6 +1488,58 @@ fn most_made(sources: &[ManaOption]) -> usize {
     tapless + most.iter().map(|(_, made)| made).sum::<usize>()
 }
 
+/// Whether creatures help pay by their colors while mana may be spent as though it were of another: the permission is
+/// about mana alone, so a creature pays the color the cost has (CR 609.4b, 702.51a).
+fn colors_help(help: Help<'_>, spend: &Spend) -> bool {
+    !help.convoke.is_empty() && spend.r111_pays.is_some() && spend.r112_x_one_each == 0
+}
+
+/// The ways to pay `cost` from which the helpers of `help` pay their part.
+fn before_help(cost: &ManaCost, help: Help<'_>, spend: &Spend) -> Vec<Resolution> {
+    if colors_help(help, spend) {
+        cost.resolutions()
+    } else {
+        crate::r112_x_colors::r112_resolutions(cost, spend)
+    }
+}
+
+/// What mana pays of the plain `cost` the helpers leave, in every way `spend` allows.
+fn after_help(cost: ManaCost, help: Help<'_>, spend: &Spend) -> Vec<ManaCost> {
+    if colors_help(help, spend) {
+        crate::r112_x_colors::r112_resolutions(&cost, spend)
+            .into_iter()
+            .map(|way| way.cost)
+            .collect()
+    } else {
+        vec![cost]
+    }
+}
+
+/// [`help::variants`], each with what mana pays besides in every way `spend` allows.
+fn helped(
+    cost: &ManaCost,
+    help: Help<'_>,
+    (kept, occupied): (&Used, &[ObjectId]),
+    sources: &[ManaOption],
+    spend: &Spend,
+) -> Vec<Variant> {
+    let variants = help::variants(cost, help, kept, occupied, sources);
+    if !colors_help(help, spend) {
+        return variants;
+    }
+    variants
+        .into_iter()
+        .flat_map(|Variant { cost, used }| {
+            after_help(cost, help, spend)
+                .into_iter()
+                .map(move |cost| Variant {
+                    cost,
+                    used: used.clone(),
+                })
+        })
+        .collect()
+}
+
 /// [`can_afford_with`] for a cost without `{S}`.
 fn can_afford_plain(
     cost: &ManaCost,
@@ -1501,18 +1553,16 @@ fn can_afford_plain(
     let sources = mana_repeat::expand(sources, cost);
     let sources = usable(&sources, spend, life);
     within_energy(&sources, &[]).iter().any(|sources| {
-        crate::r112_x_colors::r112_resolutions(cost, spend)
-            .iter()
-            .any(|r| {
-                can_pay_life(life, r.life)
-                    && within_supply(&r.cost, &floating, sources, help)
-                    && help::variants(&r.cost, help, &Used::default(), &[], sources)
-                        .iter()
-                        .any(|v| {
-                            let sources = help::without_tapped(sources, &v.used, &Used::default());
-                            plain_can_afford(&v.cost, &floating, &sources)
-                        })
-            })
+        before_help(cost, help, spend).iter().any(|r| {
+            can_pay_life(life, r.life)
+                && within_supply(&r.cost, &floating, sources, help)
+                && helped(&r.cost, help, (&Used::default(), &[]), sources, spend)
+                    .iter()
+                    .any(|v| {
+                        let sources = help::without_tapped(sources, &v.used, &Used::default());
+                        plain_can_afford(&v.cost, &floating, &sources)
+                    })
+        })
     })
 }
 
@@ -1680,11 +1730,17 @@ fn auto_plain(
     let usable_sources = usable(&sources, spend, life);
     let mut best = None;
     for sources in within_energy(&usable_sources, &[]) {
-        for resolution in crate::r112_x_colors::r112_resolutions(cost, spend) {
+        for resolution in before_help(cost, help, spend) {
             if resolution.life > 0 && i64::from(life) <= i64::from(resolution.life) {
                 continue;
             }
-            for variant in help::variants(&resolution.cost, help, &Used::default(), &[], &sources) {
+            for variant in helped(
+                &resolution.cost,
+                help,
+                (&Used::default(), &[]),
+                &sources,
+                spend,
+            ) {
                 let left = help::without_tapped(&sources, &variant.used, &Used::default());
                 let payment = if left.iter().any(ManaOption::is_costly) {
                     // Mana with a restriction is told apart from the rest while the sources are chosen.
@@ -2079,7 +2135,7 @@ fn check_expanded(
         return Err(PaymentError::NotEnoughEnergy { paid, have });
     }
     let mut refusal = None;
-    for resolution in crate::r112_x_colors::r112_resolutions(cost, spend) {
+    for resolution in before_help(cost, help, spend) {
         if resolution.life != payment.life {
             continue;
         }
@@ -2090,31 +2146,33 @@ fn check_expanded(
                 continue;
             }
         };
-        let outcome = if taps_cost_mana(payment, &sources) {
-            mana_cost::spent(&plain, payment, &sources)
-        } else {
-            spent_of(&plain, &parts).map(|made| {
-                let steps = payment
-                    .taps
-                    .iter()
-                    .map(|tap| Step {
-                        source: *tap,
-                        paid: Vec::new(),
-                        restricted: Vec::new(),
-                    })
-                    .collect();
-                (made, steps)
-            })
-        };
-        match outcome {
-            Ok((made, mut steps)) => {
-                let used = clj3_riders_paid(&mut steps, payment, &sources);
-                let mut paid = split_spent(made, payment, &sources, &used);
-                paid.steps = steps;
-                return Ok(paid);
-            }
-            Err(error) => {
-                refusal.get_or_insert(error);
+        for plain in after_help(plain, help, spend) {
+            let outcome = if taps_cost_mana(payment, &sources) {
+                mana_cost::spent(&plain, payment, &sources)
+            } else {
+                spent_of(&plain, &parts).map(|made| {
+                    let steps = payment
+                        .taps
+                        .iter()
+                        .map(|tap| Step {
+                            source: *tap,
+                            paid: Vec::new(),
+                            restricted: Vec::new(),
+                        })
+                        .collect();
+                    (made, steps)
+                })
+            };
+            match outcome {
+                Ok((made, mut steps)) => {
+                    let used = clj3_riders_paid(&mut steps, payment, &sources);
+                    let mut paid = split_spent(made, payment, &sources, &used);
+                    paid.steps = steps;
+                    return Ok(paid);
+                }
+                Err(error) => {
+                    refusal.get_or_insert(error);
+                }
             }
         }
     }
@@ -2319,7 +2377,7 @@ fn complete_expanded(
     let lists = within_energy(&usable_sources, &partial.taps);
     let mut best = None;
     let mut refusal: Option<PaymentError> = None;
-    for resolution in crate::r112_x_colors::r112_resolutions(cost, spend) {
+    for resolution in before_help(cost, help, spend) {
         if !may_pay_life(resolution.life, partial.life, life) {
             continue;
         }
@@ -2330,12 +2388,12 @@ fn complete_expanded(
                 continue;
             }
         };
-        let helped = lists.iter().flat_map(|listed| {
-            help::variants(&left, help, &kept, &occupied, listed)
+        let ways = lists.iter().flat_map(|listed| {
+            helped(&left, help, (&kept, &occupied), listed, spend)
                 .into_iter()
                 .map(move |variant| (listed, variant))
         });
-        for (listed, variant) in helped {
+        for (listed, variant) in ways {
             let sources = help::without_tapped(listed, &variant.used, &kept);
             let finished = if sources.iter().any(ManaOption::is_costly) {
                 let forced = Forced {

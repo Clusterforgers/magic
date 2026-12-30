@@ -315,6 +315,10 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce9a) Every player who has controlled the permanent since may look at the card its hideaway ability exiled (CR 702.75a)
 - [ ] (ce9b) An Aura no host is left for is no choice where an effect picks a card to put onto the battlefield (CR 303.4g): Armored Skyhunter
 - [ ] (ce9c) The copy of a paradigm spell comes though its card has left exile (CR 608.2h)
+- [ ] (clsame1) The payments of Killing Wave happen at the same time as its sacrifices, after all players chose (ruling); each is paid when it is chosen now
+- [ ] (clsame2) A question for a number of creatures names no more than there are: Sigardian Zealot and Sigarda's Vanguard say "up to 13" beside six
+- [ ] (clsame3) Damage, life and counters for several players at one time ask which replacement comes first in turn order, as permanents that leave do (`departures_in_turn_order`, CR 101.4, 616.1)
+- [ ] (clsame4) A game taken up from its log offers the shortcut of a loop at the same point as the game played through (CR 732.2)
 
 ## Layouts
 

@@ -19,6 +19,17 @@ pub struct Shot {
     cards: BTreeMap<String, i64>,
 }
 
+impl Shot {
+    /// The game a line each: every permanent, every player's fields and the cards of each zone.
+    pub fn lines(&self) -> Vec<String> {
+        let permanents = (self.permanents.iter()).map(|(id, fields)| format!("{id:?} {fields:?}"));
+        let counted = self.players.iter().chain(&self.cards);
+        permanents
+            .chain(counted.map(|(what, count)| format!("{what} {count}")))
+            .collect()
+    }
+}
+
 /// The fields of the permanent `id`; a number is read as one, so that two changes compare by their size.
 fn fields(state: &GameState, id: ObjectId) -> Vec<(&'static str, String)> {
     let Some(object) = state.object(id) else {

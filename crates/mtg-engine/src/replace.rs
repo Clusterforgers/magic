@@ -195,6 +195,7 @@ fn replaced(
             prevented: Vec::new(),
             ce7_added: Vec::new(),
         };
+        step.departures_in_turn_order();
         step.prime();
         match step.run()? {
             Run::Ask(decision) => {
@@ -2896,6 +2897,41 @@ impl Pass<'_> {
 
     fn invalid(what: String) -> EngineError {
         EngineError::Resolution(what)
+    }
+
+    /// Puts permanents that leave the battlefield one after another in the batch in the turn order of their controllers, who
+    /// are asked in that order which effect applies first (CR 101.4, 616.1).
+    fn departures_in_turn_order(&mut self) {
+        let turns = crate::stack::apnap_order(self.state);
+        let ranks: Vec<Option<usize>> = (self.slots.iter())
+            .map(|slot| match self.unit(&slot.item) {
+                unit @ Unit::Move {
+                    from: Zone::Battlefield,
+                    ..
+                } => {
+                    let player = self.affected(&unit);
+                    turns.iter().position(|seat| *seat == player)
+                }
+                _ => None,
+            })
+            .collect();
+        if ranks.is_sorted() {
+            return;
+        }
+        let mut slots = Vec::with_capacity(self.slots.len());
+        let mut run: Vec<(usize, Slot)> = Vec::new();
+        for (rank, slot) in ranks.into_iter().zip(std::mem::take(&mut self.slots)) {
+            if let Some(rank) = rank {
+                run.push((rank, slot));
+                continue;
+            }
+            run.sort_by_key(|(rank, _)| *rank);
+            slots.extend(run.drain(..).map(|(_, slot)| slot));
+            slots.push(slot);
+        }
+        run.sort_by_key(|(rank, _)| *rank);
+        slots.extend(run.into_iter().map(|(_, slot)| slot));
+        self.slots = slots;
     }
 
     /// Applies the effects to the items in order until none applies.

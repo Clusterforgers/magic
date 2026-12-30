@@ -199,6 +199,8 @@ pub(crate) struct UntapQuestion {
     pub(crate) from: Vec<ObjectId>,
     /// Whether the answer is the permanents that untap.
     pub(crate) untap: bool,
+    /// The game once the phasing of the step is done, when anything phases.
+    phased: Option<Box<GameState>>,
 }
 
 /// The events of the untap step with the permanents `kept` staying tapped, and the question the step asks.
@@ -268,7 +270,17 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
             .filter_map(|id| then.object(*id))
             .flat_map(|object| crate::r6013_winds::r6013_untap_events(then, object, active)),
     );
-    events.extend(crate::c7_untap::c7_untap_spent(state, &actives));
+    // What a permanent waits out ends with this step, whether it phases out in it or in (CR 611.2b, 702.26f).
+    let mut spent = crate::c7_untap::c7_untap_spent(state, &actives);
+    for event in phased
+        .iter()
+        .flat_map(|then| crate::c7_untap::c7_untap_spent(then, &actives))
+    {
+        if !spent.contains(&event) {
+            spent.push(event);
+        }
+    }
+    events.extend(spent);
     events.extend(leave_step(state));
     let held = active.map_or_else(Vec::new, |active| {
         crate::rmt4_untap_limit::held_back(then, active, &untapping)
@@ -277,6 +289,7 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
         UntapQuestion {
             from: optional,
             untap: false,
+            phased: phased.map(Box::new),
         }
     } else {
         let mut from = optional;
@@ -285,9 +298,28 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
                 from.push(id);
             }
         }
-        UntapQuestion { from, untap: true }
+        UntapQuestion {
+            from,
+            untap: true,
+            phased: phased.map(Box::new),
+        }
     };
     (events, question)
+}
+
+/// How many of the `events` of an untap step come up to the end of its phasing, which is done before what untaps untaps, so
+/// that what phased in replaces an untapping (CR 502.1, 502.3); 0 when nothing phases.
+pub(crate) fn until_phased(state: &GameState, events: &[Event]) -> usize {
+    if state.turn().step() != Step::Untap {
+        return 0;
+    }
+    let phases = |event: &Event| {
+        matches!(
+            event,
+            Event::PermanentPhasedIn { .. } | Event::PermanentPhasedOut { .. }
+        )
+    };
+    events.iter().rposition(phases).map_or(0, |at| at + 1)
 }
 
 /// `state` once the phasing `events` of the untap step are done, or `None` when one of them does not apply.
@@ -307,16 +339,18 @@ pub(crate) fn untap_answer(
 ) -> Result<Outcome, EngineError> {
     check_cards(options, &choice.0)?;
     let asked = untap_events(state, &[]).1;
+    // What may untap is determined with what phased in (CR 502.1, 502.3).
+    let then = asked.phased.as_deref().unwrap_or(state);
     let kept = match state.active_player() {
         Some(active) if asked.untap => {
             // A limit keeps permanents tapped past its number alone: those listed after the ones chosen untap while there
             // is room, but for one that may stay tapped by itself (CR 502.3).
             let must = asked.from.iter().filter(|id| {
-                !crate::combat_quirks::may_stay_tapped(state, **id)
-                    || controller_of(state, **id) != Some(active)
+                !crate::combat_quirks::may_stay_tapped(then, **id)
+                    || controller_of(then, **id) != Some(active)
             });
             let wanted: Vec<ObjectId> = choice.0.iter().chain(must).copied().collect();
-            let untapping = crate::rmt4_untap_limit::allowed(state, active, &wanted);
+            let untapping = crate::rmt4_untap_limit::allowed(then, active, &wanted);
             asked
                 .from
                 .into_iter()

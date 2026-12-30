@@ -18,7 +18,8 @@
                     {
                       "Pay": {
                         "who": { "ControllerOf": { "Bound": "creature" } },
-                        "cost": [{ "PayLife": "X" }],
+                        "cost": [{ "PayLife": 1 }],
+                        "times": "X",
                         "unpaid": [
                           {
                             "Bind": {

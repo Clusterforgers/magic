@@ -1999,6 +1999,14 @@ impl<'a> Pass<'a> {
         found
     }
 
+    /// Whether a land type was chosen for the permanent `id` as it entered.
+    fn chose_a_land_type(&self, id: ObjectId) -> bool {
+        let chosen = (self.state.object(id))
+            .and_then(GameObject::permanent)
+            .and_then(PermanentState::chosen);
+        matches!(chosen, Some(crate::object::Chosen::LandType(_)))
+    }
+
     /// The modifications of the static ability `ability` of `holder`, which is in the zone `zone`, that belong to `layer`.
     fn static_candidates(
         &self,
@@ -2024,6 +2032,13 @@ impl<'a> Pass<'a> {
         for (index, wanted) in mods.iter().enumerate() {
             // A static copy is begun and ended in housekeeping (`copies::r707_static_copies`).
             if matches!(wanted, Wanted::R707CopyOf { .. }) {
+                continue;
+            }
+            // "Is the chosen type" sets nothing while none is chosen, as for a token about to enter (CR 305.7, 614.12).
+            if matches!(wanted, Wanted::SetLandTypes(types) if types.is_empty())
+                && mods.contains(&Wanted::AddChosenSubtype)
+                && !self.chose_a_land_type(holder.id)
+            {
                 continue;
             }
             let key = Key::Static(ability.address, index);

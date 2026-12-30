@@ -222,6 +222,20 @@ fn r6082g_order(
     }
 }
 
+/// The items with the objects of the player whose turn it is first, then those of each other player in turn order: what
+/// a pass asks an object's controller is asked in that order (CR 101.4).
+fn in_turn_order(cx: &Cx<'_>, mut items: Vec<Target>) -> Vec<Target> {
+    if items.len() < 2 {
+        return items;
+    }
+    let turns = crate::stack::apnap_order(cx.state());
+    items.sort_by_cached_key(|item| {
+        let of = item.object().and_then(|object| cx.scope.seen(object));
+        of.map(|seen| turns.iter().position(|player| *player == seen.controller))
+    });
+    items
+}
+
 /// Begins a pass, at the effect itself: the first time it lists what to repeat for, and at the start of each next pass it
 /// takes the next of those it listed then. The pass binds the name to its item and clears what the body of the passes
 /// before bound, so the body may bind the same names again; with no item left the repeat is done and the resolution goes on.
@@ -240,7 +254,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let items = if is_next_pass(cx.resolving.position()) {
         held.get(&left).cloned().unwrap_or_default()
     } else {
-        cx.scope.refs(over)?
+        in_turn_order(cx, cx.scope.refs(over)?)
     };
     let picked_name = r6082g_picked_name(&repeat_at(cx));
     let (first, rest, picked) = match r6082g_order(cx, effects, bind, &items)? {

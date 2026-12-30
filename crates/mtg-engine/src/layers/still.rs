@@ -262,6 +262,15 @@ fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)
     changed.iter().all(alone).then_some((changed, writes))
 }
 
+/// Whether the permanent `id` has hone counters, which on an Equipment change its host.
+fn hones(state: &GameState, id: ObjectId) -> bool {
+    state.possible.counters
+        && state
+            .object(id)
+            .and_then(GameObject::permanent)
+            .is_some_and(|permanent| super::hone_counters(permanent) > 0)
+}
+
 /// The objects an effect names, when it changes those alone.
 fn names_alone(effect: &ContinuousEffect) -> Option<Vec<ObjectId>> {
     match &effect.selector {
@@ -309,7 +318,7 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     let sources = before
         .held
         .iter()
-        .filter(|(id, held)| !changed.contains(id) && held.reaches_others())
+        .filter(|(id, held)| !changed.contains(id) && (held.reaches_others() || hones(state, *id)))
         .map(|(id, _)| id);
     let mut held = ById::new();
     for object in sources.chain(changed.iter().copied()).filter_map(present) {

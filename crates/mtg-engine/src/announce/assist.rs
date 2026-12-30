@@ -24,7 +24,7 @@ use crate::state::GameState;
 
 /// Whether the card `spell` that `caster` casts has assist: of its own, or given by a static ability of a permanent
 /// ("The first spell you cast during each of your turns has assist", `spell_keywords`).
-fn has_assist(state: &GameState, caster: PlayerId, spell: ObjectId) -> bool {
+pub(crate) fn has_assist(state: &GameState, caster: PlayerId, spell: ObjectId) -> bool {
     crate::keywords::keywords_of(state, spell)
         .into_iter()
         .any(|keyword| matches!(keyword, Keyword::Assist))
