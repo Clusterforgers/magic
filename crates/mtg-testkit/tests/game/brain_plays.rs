@@ -41,6 +41,7 @@ fn passes(name: &str, level: Level, without: Option<Rule>) -> bool {
 #[case::equipment(Rule::Equips, "equip_for_the_last_points")]
 #[case::tempo(Rule::Tempo, "tap_out_for_a_solid_creature")]
 #[case::other_side(Rule::LandFaces, "the_other_side_of_the_land")]
+#[case::levels(Rule::Stages, "level_up_with_all_the_mana")]
 fn a_rule_is_what_finds_its_play(#[case] rule: Rule, #[case] position: &str) {
     assert!(passes(position, Level::Normal, None), "{position}");
     assert!(
@@ -61,12 +62,10 @@ fn a_rule_is_what_finds_the_play_of_hard(#[case] rule: Rule, #[case] position: &
 
 #[test]
 fn normal_plays_right_where_the_overlooked_play_is_wrong() {
-    // Open: levels that change nothing one by one.
-    let open = ["level_up_with_all_the_mana"];
     let failed: Vec<&str> = cases()
         .iter()
         .filter(|case| case.theme == Theme::Play && !passes(case.name, Level::Normal, None))
         .map(|case| case.name)
         .collect();
-    assert_eq!(failed, open);
+    assert_eq!(failed, Vec::<&str>::new());
 }

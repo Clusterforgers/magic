@@ -19,10 +19,12 @@ use super::aim;
 use super::eval::permanent_value;
 use super::knobs::{Rule, follows};
 use super::needs::{self, Goes, Needs, is_land};
+use super::openings;
 use super::questions;
 use super::rules;
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
+use super::truce;
 use crate::bot::RandomBot;
 use crate::loop_answer::piled_on_top;
 
@@ -1075,9 +1077,20 @@ pub fn searched_choice(
         return answers.swap_remove(0);
     }
     let fallback = answers[0].clone();
-    search
-        .best(engine, answers, moment(engine))
-        .map_or(fallback, |(answer, _)| answer)
+    let horizon = moment(engine);
+    let mut best: Option<(Answer, f64)> = None;
+    for answer in answers {
+        let Some((outcome, mut after)) = search.played(engine, answer.clone(), horizon) else {
+            continue;
+        };
+        // The evaluation sees no attack that is given up.
+        let given_up = truce::cost(engine, &after, decision.player);
+        let score = openings::next_cast(search, &outcome, &mut after) - given_up;
+        if best.as_ref().is_none_or(|(_, held)| score > *held) {
+            best = Some((answer, score));
+        }
+    }
+    best.map_or(fallback, |(answer, _)| answer)
 }
 
 #[cfg(test)]

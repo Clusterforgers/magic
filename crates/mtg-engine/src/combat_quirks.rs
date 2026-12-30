@@ -194,7 +194,7 @@ pub(crate) fn tap_value(
 }
 
 /// Whether the creature may attack as though it did not have defender.
-pub(crate) fn attacks_despite_defender(state: &GameState, id: ObjectId) -> bool {
+pub fn attacks_despite_defender(state: &GameState, id: ObjectId) -> bool {
     state
         .rules()
         .quirks

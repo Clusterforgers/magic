@@ -130,14 +130,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai60) The evaluation names the winner of a duel in 65% or more of the positions from turn 12 on, 57% now (`examples/probe`, `brain/eval.rs`)
 - [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
-- [ ] (ai64a) The evaluation counts energy, experience counters, emblems, the monarch, the initiative, and cards playable from a graveyard, all 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
+- [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64c) Yes or no, cards and options before the seat's own combat are judged by the attack where that gains, settled over 200 Commander pods (`examples/question_bench.rs`, `choices::moment`)
 - [ ] (ai64d) Which creature, Treasure or life pays is compared where it matters (`choices::quick_choice` takes `PayChoice::Auto`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (ai63a) Normal pays for all the levels of a creature although a single one changes nothing (`level_up_with_all_the_mana`, `brain/suite/plays.rs`)
 - [ ] (ai63b) A second play is scored at the same horizon as the first (`best_sequence` in `brain/priority.rs`)
 - [ ] (ai63c) The colours a payment leaves open for the next spell are weighed (`PayChoice::Auto` in `brain/sim.rs`)
 - [ ] (ai63d) Bots discard cards at will and pay to end or ignore an effect where that gains something (`plays` in `brain/priority.rs`)
@@ -148,6 +147,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai62c) Bots exert, enlist and band (`exert_for_the_second_combat`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken, and evasion beyond flying in `eval::pressure`
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
+- [ ] (ai65a) A play that keeps the seat's lands tapped or its next spells unspoken ("your lands don't untap", "you can't cast spells") costs what they would have done (11 cards, `brain/later.rs`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves

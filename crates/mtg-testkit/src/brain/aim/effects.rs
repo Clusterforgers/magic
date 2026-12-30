@@ -422,7 +422,7 @@ impl<'a> Reader<'a> {
 const STEERED: f64 = -30.0;
 
 /// What a token is worth to whoever gets it.
-fn token_worth(token: &TokenRef) -> f64 {
+pub(in crate::brain) fn token_worth(token: &TokenRef) -> f64 {
     match token {
         TokenRef::Custom(spec) => {
             let body = spec.power.unwrap_or(0) + spec.toughness.unwrap_or(0);

@@ -52,7 +52,7 @@ impl Prize {
 
 /// The damage a creature deals when nothing blocks it.
 fn hits(body: &Body) -> i32 {
-    body.power().max(0) * if body.keys.double_strike { 2 } else { 1 }
+    body.strength().max(0) * if body.keys.double_strike { 2 } else { 1 }
 }
 
 /// What the planeswalker `card` with `left` loyalty still does for its controller: the best of its abilities over the
@@ -87,7 +87,7 @@ fn several_oppose(seen: &Seen<'_>) -> bool {
 }
 
 /// What the attacked permanent `body` is worth to the side that wants it gone, with the damage that takes it out.
-fn stake(seen: &Seen<'_>, body: &Body) -> (f64, i32) {
+pub(super) fn stake(seen: &Seen<'_>, body: &Body) -> (f64, i32) {
     let counters = |kind: &CounterKind| {
         seen.state()
             .object(body.id)

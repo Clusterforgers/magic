@@ -29,6 +29,7 @@ mtg-testkit::game brain_aim::
 mtg-testkit::game brain_clock::
 mtg-testkit::game brain_repeats::
 mtg-testkit::game brain_suite::
+mtg-testkit::game unplayed::
 
 mtg-testkit::casting affinity::
 mtg-testkit::casting announce_division::

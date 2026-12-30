@@ -303,7 +303,7 @@ pub fn interaction(card: &CardDefinition) -> Option<f64> {
         Some(knobs.fog)
     } else if traits.burn {
         Some(knobs.burn)
-    } else if traits.trick {
+    } else if traits.trick && !(follows(Rule::Recalls) && traits.finds) {
         Some(knobs.trick)
     } else {
         None

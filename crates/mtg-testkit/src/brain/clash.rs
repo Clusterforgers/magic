@@ -39,7 +39,7 @@ const BETTER: f64 = 0.5;
 /// The most blockers put on one attacker together.
 const GANG: usize = 3;
 /// Power and toughness past which more changes nothing, small enough to add up.
-const HUGE: i32 = 1_000_000;
+pub(super) const HUGE: i32 = 1_000_000;
 /// What each poison counter is worth, as the evaluation counts it.
 const POISON: f64 = 4.0;
 
@@ -47,28 +47,30 @@ const POISON: f64 = 4.0;
 // Independent facts about one creature.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone)]
-struct Fighter {
-    id: ObjectId,
+pub(super) struct Fighter {
+    pub(super) id: ObjectId,
     power: i32,
     toughness: i32,
-    worth: f64,
+    pub(super) worth: f64,
     first: bool,
     double: bool,
     deathtouch: bool,
     trample: bool,
-    lifelink: bool,
+    pub(super) lifelink: bool,
     lasting: bool,
-    infect: bool,
-    toxic: i32,
+    /// Whether damage does not reach it.
+    pub(super) safe: bool,
+    pub(super) infect: bool,
+    pub(super) toxic: i32,
     /// How many must block it together.
-    needs: usize,
+    pub(super) needs: usize,
     /// What it brings by attacking, whatever becomes of it.
     trigger: f64,
 }
 
 impl Fighter {
-    /// `body` as it fights.
-    fn of(seen: &Seen<'_>, body: &Body, field: &[Body]) -> Fighter {
+    /// `body`, worth `worth`, as it fights.
+    pub(super) fn of(seen: &Seen<'_>, body: &Body, worth: f64) -> Fighter {
         let (mut infect, mut toxic) = (false, 0);
         for keyword in keywords_of(seen.state(), body.id) {
             match keyword {
@@ -82,17 +84,24 @@ impl Fighter {
             let attacking = rules.filter(|rule| of_attacking(rule)).count();
             TRIGGER * f64::from(u32::try_from(attacking).unwrap_or(0))
         });
+        let marked = seen
+            .state()
+            .object(body.id)
+            .and_then(|object| object.permanent());
+        let marked = marked.filter(|_| follows(Rule::Reckoned));
+        let damage = marked.map_or(0, |marked| i32::try_from(marked.damage()).unwrap_or(HUGE));
         Fighter {
             id: body.id,
-            power: body.power().min(HUGE),
-            toughness: body.toughness().min(HUGE),
-            worth: creature_value(body) + threat::engine_value(seen, body, field),
+            power: body.strength().min(HUGE),
+            toughness: (body.toughness() - damage).min(HUGE),
+            worth,
             first: body.keys.first_strike || body.keys.double_strike,
             double: body.keys.double_strike,
             deathtouch: body.keys.deathtouch,
             trample: body.keys.trample,
             lifelink: body.keys.lifelink,
             lasting: body.keys.indestructible,
+            safe: false,
             infect,
             toxic,
             needs: blockers_needed(seen.state(), body.id),
@@ -101,7 +110,7 @@ impl Fighter {
     }
 
     /// The damage it deals a player who does not block it.
-    fn hits(&self) -> i32 {
+    pub(super) fn hits(&self) -> i32 {
         self.power * if self.double { 2 } else { 1 }
     }
 
@@ -113,6 +122,12 @@ impl Fighter {
             other.toughness.max(1)
         }
     }
+}
+
+/// What `body` is worth beside the others of `field`: its size, its keywords and what it does turn after turn.
+fn fighting_worth(seen: &Seen<'_>, body: &Body, field: &[Body]) -> f64 {
+    let worth = creature_value(body) + threat::engine_value(seen, body, field);
+    super::combat::fought(seen, body, worth)
 }
 
 /// Whether `rule` triggers as its creature attacks.
@@ -127,19 +142,120 @@ fn of_attacking(rule: &Ability) -> bool {
 }
 
 /// What becomes of one attacker and those that block it.
-#[derive(Debug, Clone, Copy, Default)]
-struct Fight {
+#[derive(Debug, Clone, Default)]
+pub(super) struct Fight {
     /// Whether the attacker dies.
-    lost: bool,
+    pub(super) lost: bool,
     /// The worth of the blockers that die.
-    killed: f64,
+    pub(super) killed: f64,
     /// The damage that tramples past the blockers.
-    past: i32,
+    pub(super) past: i32,
+    /// The damage the attacker deals, past its blockers or not.
+    pub(super) power: i32,
+    /// Life the attacker's player gains by it, and the blockers' player.
+    pub(super) drained: i32,
+    pub(super) healed: i32,
+    /// The blockers, by place, in the order in which the attacker's player deals the damage.
+    pub(super) order: Vec<usize>,
+}
+
+/// The order in which the player of `sent` deals `power` damage to `walls`, by place, and who falls to it: what is worth
+/// most for the damage it takes, as long as that kills, then the others, last those it does not reach.
+fn divided(sent: &Fighter, walls: &[&Fighter], mut power: i32) -> Vec<(usize, bool)> {
+    let price = |at: usize| walls[at].worth / f64::from(sent.needed(walls[at]));
+    let mut order: Vec<usize> = (0..walls.len()).collect();
+    order.sort_by(|a, b| price(*b).total_cmp(&price(*a)));
+    let mut order: Vec<(usize, bool)> = order
+        .into_iter()
+        .map(|at| {
+            let needed = sent.needed(walls[at]);
+            let falls = needed <= power && !walls[at].lasting && !walls[at].safe;
+            power -= if falls { needed } else { 0 };
+            (at, falls)
+        })
+        .collect();
+    order.sort_by_key(|(at, falls)| (!falls, walls[*at].safe));
+    order
+}
+
+/// What of `power` damage `sent` tramples past `walls`. Lethal damage has to be dealt to all of them; to one it does not
+/// reach with each of two strikes.
+fn past(sent: &Fighter, walls: &[&Fighter], power: i32) -> i32 {
+    let needed = |safe: bool| -> i32 {
+        let these = walls.iter().filter(|wall| wall.safe == safe);
+        these.map(|wall| sent.needed(wall)).sum()
+    };
+    let (hurt, safe) = (needed(false), needed(true));
+    if safe == 0 || power <= sent.power {
+        return (power - hurt - safe).max(0);
+    }
+    let first = (sent.power - hurt - safe).max(0);
+    let second = power - sent.power - (hurt - sent.power).max(0) - safe;
+    first + second.max(0)
 }
 
 /// The fight of `sent` with the blockers `walls`: who strikes first strikes, and the attacker kills what is worth most
 /// for its damage.
-fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
+pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
+    if !follows(Rule::Reckoned) {
+        return fight_before(sent, walls);
+    }
+    let deadly = |dealt: &[i32]| {
+        let touched = walls
+            .iter()
+            .zip(dealt)
+            .any(|(wall, dealt)| wall.deathtouch && *dealt > 0);
+        !sent.lasting && (dealt.iter().sum::<i32>() >= sent.toughness || touched)
+    };
+    // What each wall deals: with the first strikes at first, and in all once it is known who falls to those.
+    let strikes = |wall: &&Fighter| if wall.first { wall.power.max(0) } else { 0 };
+    let mut dealt: Vec<i32> = walls.iter().map(strikes).collect();
+    let early = deadly(&dealt);
+    let mut first = if sent.first { sent.power } else { 0 };
+    let power = if early { first } else { sent.hits() }.max(0);
+    let mut after = Vec::new();
+    let mut fight = Fight {
+        power,
+        ..Fight::default()
+    };
+    for (at, falls) in divided(sent, walls, power) {
+        let needed = sent.needed(walls[at]);
+        fight.killed += if falls { walls[at].worth } else { 0.0 };
+        let gone = falls && needed <= first;
+        if gone {
+            first -= needed;
+            fight.order.push(at);
+            continue;
+        }
+        after.push(at);
+        if !early {
+            dealt[at] = walls[at].hits().max(0);
+        }
+    }
+    // Who falls to the first strikes takes them first.
+    fight.order.append(&mut after);
+    fight.lost = early || deadly(&dealt);
+    fight.past = if sent.trample {
+        past(sent, walls, power)
+    } else {
+        0
+    };
+    // What is left for a creature damage does not reach is dealt to nobody.
+    let missed = if walls.iter().any(|wall| wall.safe) {
+        let hurt = walls.iter().filter(|wall| !wall.safe);
+        let hurt: i32 = hurt.map(|wall| sent.needed(wall)).sum();
+        (power - fight.past - hurt).max(0)
+    } else {
+        0
+    };
+    fight.drained = if sent.lifelink { power - missed } else { 0 };
+    let healing = walls.iter().zip(&dealt).filter(|(wall, _)| wall.lifelink);
+    fight.healed = healing.map(|(_, dealt)| *dealt).sum();
+    fight
+}
+
+/// [`fight`] as it was, for measuring.
+fn fight_before(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     let mut fight = Fight::default();
     let deadly = |walls: &mut dyn Iterator<Item = &&Fighter>| {
         let mut dealt = 0;
@@ -215,11 +331,11 @@ impl Front {
                     && seen.same_team(body.controller, player)
             })
             .collect();
-        blocking.sort_by_key(|body| (std::cmp::Reverse(body.power()), body.id));
+        blocking.sort_by_key(|body| (std::cmp::Reverse(body.strength()), body.id));
         blocking.truncate(READ);
         let walls: Vec<Fighter> = blocking
             .iter()
-            .map(|body| Fighter::of(seen, body, field))
+            .map(|body| Fighter::of(seen, body, fighting_worth(seen, body, field)))
             .collect();
         let able = sent
             .iter()
@@ -321,11 +437,11 @@ impl<'a> Clash<'a> {
             .iter()
             .filter(|body| options.attackers.iter().any(|o| o.object == body.id))
             .collect();
-        offered.sort_by_key(|body| (std::cmp::Reverse(body.power()), body.id));
+        offered.sort_by_key(|body| (std::cmp::Reverse(body.strength()), body.id));
         offered.truncate(READ);
         let sent: Vec<Fighter> = offered
             .iter()
-            .map(|body| Fighter::of(seen, body, &field))
+            .map(|body| Fighter::of(seen, body, fighting_worth(seen, body, &field)))
             .collect();
         let several = threat::many_opponents(seen);
         let fronts = players
@@ -674,12 +790,15 @@ fn at_home(
     let mut coming: Vec<(usize, Fighter)> = field
         .iter()
         .filter(|body| {
-            body.is_creature() && body.power() > 0 && !body.keys.defender && !body.cant_attack
+            body.is_creature() && body.strength() > 0 && !body.keys.defender && !body.cant_attack
         })
         .filter_map(|body| {
             let team = seen.team_of(body.controller);
             let at = teams.iter().position(|other| *other == team)?;
-            Some((at, Fighter::of(seen, body, field)))
+            Some((
+                at,
+                Fighter::of(seen, body, fighting_worth(seen, body, field)),
+            ))
         })
         .collect();
     coming.sort_by_key(|(_, foe)| (std::cmp::Reverse(foe.hits()), foe.id));
@@ -693,7 +812,7 @@ fn at_home(
                 && seen.team_of(body.controller) == own
         })
         .map(|body| {
-            let guard = Fighter::of(seen, body, field);
+            let guard = Fighter::of(seen, body, fighting_worth(seen, body, field));
             let holds = (0..coming.len()).filter(|at| {
                 let foe = &coming[*at].1;
                 let end = fight(foe, &[&guard]);
@@ -910,7 +1029,7 @@ pub fn threes(seen: &Seen<'_>, options: &BlockOptions, blocks: &Blocks) -> Vec<B
                     && !blocks.iter().any(|(held, _)| *held == option.object)
             })
             .map(|option| {
-                let power = seen.body(option.object).map_or(0, |body| body.power());
+                let power = seen.body(option.object).map_or(0, |body| body.strength());
                 (power, option.object)
             })
             .collect();
