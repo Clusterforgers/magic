@@ -1,4 +1,4 @@
-//! Counts how many questions and lines say less than the card (`docs/ui-audit-abilities.md`, causes G and H).
+//! Counts how many questions and lines say less than the card (`docs/ui-measure.md`, What a question says).
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.

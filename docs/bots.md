@@ -2,6 +2,21 @@
 
 How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draws on, and how they are measured. Server side (seats, slots, deadline): [server.md](server.md), Bot seats.
 
+| Looking for | Section |
+| --- | --- |
+| Which ideas come from where, and which were rejected | [Sources](#sources), [From chess engines](#from-chess-engines) |
+| How long may a bot think? What makes an answer replay? | [Clock](#clock) |
+| How is a position scored? What is a held answer worth? | [Worth of a position](#worth-of-a-position) |
+| How are plays searched and simulated? | [Search](#search) |
+| Whom does a card aim at? How are targets, modes, X and costs chosen? | [Targets and questions](#targets-and-questions) |
+| How does it attack and block? | [Combat](#combat) |
+| When is a play made, a land searched, spare mana spent? | [Priority and mana](#priority-and-mana) |
+| How many times does it run a loop? | [Loops](#loops) |
+| What does a Delves boss do differently? | [Boss seats](#boss-seats) |
+| Add a rule, or leave one out | [Common sense](#common-sense) |
+| Is a change stronger: suite, matches, slips, unplayed cards, overlooked moves | [Measuring](#measuring) |
+| What is known about strength, and what was tried and rejected | [Measured](#measured), [Tried and not kept](#tried-and-not-kept) |
+
 ## Sources
 
 - **Forge** (`forge-ai`): hand-written policy per effect (`CounterAi`, `DestroyAi`, `PumpAi`), creature value from power, toughness and keywords, attacks it can survive, blocks to survive first, then trades, chumps only against lethal. Strong through many specific rules; beaten by sequencing because nothing looks ahead.
@@ -17,11 +32,11 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Anytime iterative deepening | the tree search deepens each iteration and always has a leader (`brain/deep.rs`) |
 | Time management | `brain/clock.rs`: a budget scaled by importance, a soft limit once the leader is stable, a hard limit within 4.5 s of the question |
 | Alpha-beta | rejected: hidden cards make minimax over redealt worlds strategy-fused; opponents reply by policy in each world |
-| Late move reductions | the root answers race: one clearly behind the leader (two standard errors of their difference) drops out, and the field narrows as the budget goes (`brain/race.rs`) |
+| Late move reductions | the root answers race and the field narrows ([Search](#search)) |
 | Move ordering, history | untried answers come in the order of their mean advantage earlier this game (`deep::History`), the heuristic answer first |
 | Transposition table | root answers that do the same thing are merged; no table across redealt worlds |
 | Quiescence | a search never stops with a spell on the stack or inside combat (`sim::reached`) |
-| Mate search | `brain/endgame.rs` (Endgame below) |
+| Mate search | `brain/endgame.rs` ([Search](#search)) |
 | Texel tuning | `examples/eval_tune.rs` fits `eval::Terms` to self-play results |
 | SPSA | `examples/spsa_tune.rs` tunes `brain/knobs.rs` and evaluation weights by paired games |
 | SPRT | `examples/bot_tournament.rs` with `SPRT=elo0,elo1` |
@@ -29,33 +44,152 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 
 ## Approach
 
-- **Clock**: every decision ends within 4.5 s of being asked (`clock::DECISION_CAP`). A timed brain runs under a hard stop (`clock::Stop`; the server adds its deadline and a flag it raises when it stops waiting) that every loop checks (`clock::stopped`): simulation steps, rollouts, judged casts, endgame worlds, block forecasts, tree iterations; the endgame probe has its own 0.4 s stop. An engine step that runs past the stop is halted inside (`mtg_core::halt`) and its world dropped. On a crowded board the tree search gets a smaller share (`clock::board_share`: all up to 30 permanents, proportionally less beyond, never under 0.35). An untimed brain searches by count and replays with its seed; a paced brain (`paced_brain`, `Settings::paced`, the Delves simulator's) turns its clock into work (`Deep::work`, `PACED_WORK`, 1,300 applied answers a second, counted by `bot::applied`), so a simulated fight thinks as a live table does at a fifteenth of the untimed cost.
-- **Team hands**: a bot reads no teammate's hand; each world it searches redeals every other seat's hand (`Engine::redeal`).
-- **Threat model** (`brain/threat.rs`): card traits read once from the rules (engines, tutors, counters, removal, wipes, burn, fogs, tricks, flash); a permanent's danger beyond its body; a player's threat (board, engines, hand, mana, life), which picks whom attacks go at. With several opponents (`Knobs::archenemy`) attacks, burn and removal aim by threat, never at low life alone (only a kill that gets past every blocker counts it); opposing life counts flat; `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent).
-- **Boss's side** (`brain/spotlight.rs`, `brain/combat.rs`, `brain/targets.rs`): each boss-side seat attacks and targets the hero it eyes by the engine's rule (`mtg_engine::spotlight_aim`: `attack_aim`, `target_aim`), so bots and the log's `Event::FocusShifted` read one rule; candidates at another hero are dropped (`combat::keep_bound`, `targets::rank_targets`) except for the engine's exceptions ([delves.md](delves.md), Spotlight). Blocks stay free. Under an attack tax a declaration is cut to the mana the seat surely has (`bot::affordable_attack`).
-- **Boss's Satchel** (`brain/satchel.rs`): each Satchel card waits for its cue (`mtg_core::cue::SatchelCue`: early turns, behind on board, a kill, lethal, protect, counter, combat, hand low, the heroes' end step, a mana threshold, the eyed hero's permanent, graveyard, board), set per card in the content (`cue`) or built in by name for the Drowned Spire. A reusable card's recast waits once its tax passes twice its mana value (two more for an urgent cue) or, for a calm cue, while the hand has a castable spell at least as big.
-- **Evaluation** (`brain/eval.rs`): life, cards, permanents and mana per team, the threat model's engine values, and interaction in hand at its hold value (4 plus 1.6 per card in the opponents' hands, up to five; wipes 1.4 of it, counters 1.0, removal 0.8, fogs 0.6, burn 0.5, tricks 0.35; each further piece half the one before). Spending an answer has to beat keeping it. A creature that cannot attack, or deals no damage, counts half its toughness (`Rule::Walls`).
-- **Aim** (`brain/aim`): what a targeted card does to its target is read from its rules (`Aim::Good`, `Bad` or `Either`): a tally of what its effects, static changes, triggers and granted abilities give and take, and for whom, where one side has to outweigh the other 1.8 times. A drawback on a gift does not turn it; a card that pays its caster for the creature's death, a bonus that goads or a Vow is `Either`, and the search decides those. `targets::rank_targets` keeps a gift on the seat's own side (teammates and the boss's side included) and harm on the other while a legal target is there, at every level and with the clock run out. A card that finds targets only on the wrong side is held: `aim::misaimed` drops it from Easy's offers, the rollouts and the tree, and a judged play must gain `aim::MISAIMED` (20) more. The same reading aims copies, redirected spells, abilities and moved Auras, and picks the host of an Aura that enters without a target (`aim::placed`).
-- **Interaction policy** (`brain/priority.rs`): a main-phase play that taps below a held counterspell pays its hold value (a quarter for removal and tricks), shared among the opponents and never for a mana source, unless the hand would overflow; instant-speed answers and flash wait for the opponents' turn; colour choices name the colour of the opposing spell on the stack.
-- **Opening hands** (`brain/choices.rs`): seven cards keep three to five lands, or two with a spell of mana value two or less; smaller hands keep two to their size less two.
-- **Loops** (`loop_answer.rs`, every level): a loop that never ends and asks no one to act is a draw; otherwise one iteration is worth the seat's tokens and life gained plus the opponents' life lost, less the opponents' gains. A worthwhile loop runs until the seat has what it can use (`brain/wanted.rs`, `Rule::Rounds`): to its end when it takes an opponent's life; when it makes tokens, until they win the seat's next attack with every opposing creature blocking one (within 100 rounds), else until six of the name are there (`FEW`); 100 times when it only gains life; 20 times at most in a simulation. A round that costs the seat life is paid for with at most half of it, unless the loop wins first. A worthless loop stops. A loop that grows without end runs once a turn: offered again it is stopped and the "you may" that drives it declined (`declined`). No loop goes on for ever, whether or not the engine sees it (`Again`): an offer is declined once the seat has taken it three times in the same position in a turn, or 30 times from sources of one name (10 in a simulation), not counting those after which the opponents have less life and library left than before, so a loop that wins runs until it has won. An offer that taking one brings back, seen by the triggers it sets off, ends as a loop the engine offers does: with enough tokens, after six rounds that make none and turn no card of the library, before half of the seat's life or library is spent, or with 30 triggers of the name waiting (`WAITING`): twelve Ondu Spiritdancers that are enchantments each trigger on every copy. The same holds for an ability that tokens made this turn use one after the other (`Again::used_up`). A source that must be given a target or an object (a Venser, Fervent Forger that copies an opponent's Venser) is given another one on that side after 30 rounds in a turn on objects of one name, for a target after five when each round has a new source and leaves what the last one took in play (removal that clears a table of tokens is no loop); without another on that side it goes on. A trigger that comes back while the ones before it still wait on the stack (two Black Bolts, Inhuman King that aim at each other) leaves no player priority in between and is aimed elsewhere after three (`circling`, simulations too). Tokens of a legendary name count nothing in what a loop is worth. A Delves boss runs at most `BOSS_LOOP_CAP` (5) and never draws (`loop_answer_in`). A game in the head ends where it stands once the battlefield has grown by 120 permanents (`sim::CROWD`): tokens that double with every trigger are worth enough by then.
-- **Search** (Normal, Hard): plays, attacks, blocks and targets are simulated on engine copies whose hidden cards, coins and dice are redealt (`tests/game/brain_unseen.rs`: the same answer at tables that differ only in those) with quick policies for every seat and scored by the evaluation; responses settle the stack, combat plays run to end of turn. In rollouts a seat holding a counter counters a spell that threatens more than the counter's hold value.
-- **Abilities** (`brain/priority.rs`, `brain/sim.rs`, `brain/targets.rs`): activated abilities are plays like spells. A judgement cut short is judged again on a 250 ms clock (`Settings::quick`), and a walker with nothing judged uses its first ability. Rollouts use a loyalty ability when they cast nothing in a main phase (`sim::walker_play`). A crew or animation before combat is judged by the end of the turn. At an opponent's end step an ability that loses nothing is played. An ability used on an empty stack that leaves the table as it is in three redealt worlds is neither proposed nor searched for (`table::same_table`, `Rule::Undone`), unless it shows hidden cards; nor is a Vehicle crewed that is a creature already, and an Equipment that lies on a creature is moved once in a step. Draw, life, scry and surveil effects aim at the own side first.
-- **Payments** (`brain/choices.rs`, `brain/mod.rs`): `Auto` when the game can pay; a cost only an announced mana ability pays (`PayOptions.announced`) activates the first such ability and is asked again.
-- **Dice, piles, sectors** (`brain/choices.rs`): a reroll takes dice below the middle face (`R706DiceOptions::favoured`); a roll to ignore is the lowest for the own side, the highest for an opponent; blockers as piles spread the survivors (`R509PilesOptions::spread`); sectors spread in turn (`P170aSectorsOptions::spread`). The random bot answers within bounds.
-- **Endgame** (Hard, Very Hard; `brain/endgame.rs`): with an opponent in reach, each answer worth trying is played to the end of the turn in three redealt worlds; one that wins in all is played at once. A play made three times this turn (`REPEATS`) is not tried again; after 40 plays in a turn it takes no more priority plays.
-- **ISMCTS** (Hard with `Deep::LIGHT`, Very Hard with `Deep::FULL`): the root answers race (`brain/race.rs`), the heuristic answer among them and the policy's tap-out costs charged. Each round plays every answer still open in one redealt world, so answers are compared by their differences in the same worlds, which spread far less than their scores; an answer two standard errors behind the leader drops out, and at most 6, 4, 3 and 2 race on past 15, 30, 50 and 70% of the budget. Below the root one tree is searched by UCB1. An opponent's blocks, and its counter reply when its redealt hand holds one, are minimizing nodes (paranoid reply); a node belongs to the seat that first chose there; with more than two seats a rollout plays once round the table. Rollouts judge each seat's main-phase casts (`Search::judged`: the four costliest castable spells, the stack settled with counters). The budget follows importance (up to 3× with lethal in reach, 2.5× over an opposing spell worth answering, 1.5× for combat and big spells, 0.5 to 0.6× for small plays). The leader replaces the heuristic answer when it is one standard error of their difference better (`Deep::trust` 0, `Deep::doubt` 1); spending interaction the heuristics keep, and attacks with more than two seats, need `Deep::guard` (0.05) more. An attack that dies to the crack back is vetoed when the heuristic's does not.
-- **Options on demand** (`brain/reading.rs`): working out what a seat may do is most of what a simulated answer costs, and in most windows the quick policies pass whatever is offered. A simulation's copy of the game names the windows whose options it reads (`Engine::set_reading`): a rollout those where the quick policies may act and hold a card for it, the tree walk also the seat's own. At the others the engine offers a pass alone, so a rollout costs half as much and plays the same game.
-- **Combat damage** (`combat::assign_damage`): damage too small for every blocker kills the set of them worth most; an attacker that may ignore its blockers does so when that wins or is worth more than the blockers.
-- **Common sense** (`knobs::Rule`): rules against plays no person would make, numbered so that the knob `sense` plays only those up to its number and the knob `without` leaves one out. Attacks: only the attacked player's untapped creatures block, a kill that no block stops is made (`combat::sure_kill`) unless the others kill the seat for it. A creature that the aimed player's blockers hold off goes at a player who is open to it while the crack back stays under half the seat's life, a creature whose staying home lessens no attack to come does not stay for it (`Rule::VainGuard`, 112), what a sure kill does not need attacks the next player, and an engine or a commander stays home where a far lesser creature stops it. A battle of the seat's own side and, while one side opposes the seat, an opposing planeswalker is attacked by the fewest creatures that take it out and are not eaten on the way, when it is worth more than their damage to the player and no player dies (`brain/walkers.rs`, `Rule::Walkers`). A planeswalker is worth the next three uses of its best ability as `aim::use_worth` reads it. With several opponents planeswalkers are left alone: the others gain as much as the seat that pays for it. A search weighs that attack, one with every other creature at the player and one at players alone. The attack is also weighed as a whole (`brain/clash.rs`, `Rule::Clash`): from nobody and from everybody at each opponent, one creature at a time is sent, kept or aimed elsewhere while that gains, against defenders who block for the most they can get, up to three on one attacker. A pair is read by the engine's rules (evasion, protection, menace), a kill counts by life, the damage of one commander or poison, and the seat then faces the hardest of the next attacks and half of the others', less what the creatures left at home hold back. Normal plays that attack when it is clearly worth more than its own; the searching levels try it first. In simulations too, who may block whom is asked of the rules (`Rule::Evasion`). An ability that takes a blocker out of the way is judged by the attack it opens (`Rule::Openers`). Blocks: a planeswalker under attack counts what it is worth (`Rule::Guards`), a loss is graded by how far past lethal it is, so several blocks are built toward survival; two creatures block together when that kills, and the better of the blocks with and without such gangs is made. The tenth poison counter and the last damage of a commander are deaths a block is made against (`Rule::OtherDeaths`), three block together when that kills and two do not (`Rule::Triples`), and what regenerates for open mana is no loss (`Rule::Regrowth`). A seat whose blocks still leave it dead looks at more of them than its budget of forecasts allows (`Rule::LastStand`). Search: a pass on an empty stack is worth the table as it stands, and every play of a decision meets the same luck (`Search::luck`), so a play never wins by the other seats' dice. Worth: a card that draws or makes tokens once is no engine, a permanent is worth more on the table than in hand, and a sacrifice or discard gives up the least. Choices: names, creature types and colours come from the cards in sight (`brain/naming.rs`), and a hand of no land or lands alone goes back while more than five cards remain. The modes of a spell are tried in sets without those whose target is only on the wrong side, a number of a short range is tried at every step, a spell with any number of targets at a few of them beside all, those sets weighed against each other by the tree search and in the games it plays out too (`targets::likely`, `Rule::Sets`), a player it may kill beside the creatures ranked above, and cards parted into two piles for an opponent are parted evenly.
-- **Needs** (`brain/needs.rs`, `knobs::Rule` from 13): what a card is worth to the seat by its lands, colours and mana. It ranks the cards a question shows (found, kept, buried, discarded; a mana source counts more while lands are few), the land to play, spares given for new cards and cards put onto the battlefield from hand. Mana nothing else uses is spent in the second main phase and at the end step before the seat's turn: on cards that replace themselves, on a permanent whose worth the evaluation does not see (`last_chance`), on an artifact with nothing left to do (`cashed_in`), an idle Equipment and a walker's ability that costs nothing. A spell with X waits for X of three until the ninth land; life the next attacks can take is not paid; a table where the seat has most of the power is not swept (`wipes_own`); a repeated process is judged one round at a time. A sorcery that lasts for the turn alone (a stronger team, another combat) is judged by the attack it makes, and Hard casts a permanent with no reason to wait although its look at the next turn, or the tree, sees nothing in it.
-- **Overlooked plays** (`brain/aside.rs`, `brain/priority.rs`, `knobs::Rule` 53 to 59 and from 90; `without=<n>` in a level's settings leaves one out): as the second main phase ends, mana nothing else uses puts a card out of reach aside for a later turn (foretold, plotted, or suspended when that is not much slower than casting it) and cycles a spare card; an answer in hand keeps its mana. The spell of a prepared permanent and the payments an effect offers are plays like others. Normal casts two or three spells that use the mana better than the best one, the spell that another profits from first, and without a land the one that finds cards first. A spell that makes mana is judged by the best permanent the mana casts, an Equipment moved before combat also by the attack it makes. An ability that costs mana is used as often as the mana allows (ten times a turn at most). What grows as a land enters is cast before the land. The land on the back of a card is played too, one that is a spell on its front only while the lands out do not pay for what else the seat holds. For Normal a play at sorcery speed that takes the mana of an answer in hand has to beat half the answer's worth.
-- **Searches** (`brain/searches.rs`): a permanent given up to find a land (Evolving Wilds, Krosan Verge, Wayfarer's Bauble) is used in the seat's own main phase as soon as nothing is lost by it, first for a colour the hand lacks; one that taps for mana or asks for mana waits for the second main phase, and what grows as a land enters is cast before. A land that makes no mana counts as no mana source. The simulation still holds it back when an opponent gains by it.
-- **Questions of a play** (`brain/questions.rs`, `knobs::Rule` 60 to 69; Normal and up): what a play asks beside its cards. An amount shared among targets is answered whole: a player it kills, the creatures and planeswalkers worth most that it can kill with the rest at a face, or counters on one, two or all. Optional costs go by the engine's index, a gift to the opponent who threatens least. A simulation, a rollout and a tree node look at the modes and extra costs of a play instead of drawing them, and X takes all the mana. Modes that cost mana are compared as the others are, each one and every set the mana pays for (`Rule::Priced`). Triggers, replacement effects and cards put back are compared in more than one order. A copy, and the legend that stays, is the one worth most to the seat. What a trick does in combat, and what the modes and costs of an instant do, is judged at the end of the turn, as are a target and an X (`Rule::Reach`) chosen before the seat's own combat. The least valuable permanent to give up is compared with the most valuable ones, which may pay more. Burn of a known amount goes at what it kills, then at a player, then at what it only scratches.
-- **What comes later** (`brain/later.rs`, `Rule` 98, 101 and 109 to 111): a position counts what is set for later turns and shows on no permanent, by one estimate of what an ability brings (`aim::use_worth`, over the next two or three turns): a turn on top, a turn to skip, another player's turn in the seat's hands and a loss set for a step to come; triggers that wait for a step and the cards they bring back; the abilities of a permanent that wait for a state of its own (a Class's level, a stone harnessed, a Case solved, the charge of a Spacecraft, quest counters), in parts as the state comes; the monarch, the initiative, emblems, energy and experience.
-- **The rest of the turn** (`brain/openings.rs`, `brain/priority.rs`, `Rule` 100, 102, 105 and 106): a play that lets a card be cast from elsewhere, or makes mana for one, is judged with the best card it opens, and so are its modes and targets. A second combat is judged by the end of the turn. What a fight or a spell on the stack costs the seat anyway is no price of an answer: the life after it is compared with the life after a pass.
-- **What no zone shows** (`brain/untold.rs`, `Rule` 103, 104 and 108): with mana that is left over at the end of a turn a card is searched onto the top of the library, the next draws are looked at once a turn, a card comes back from the graveyard, and a trick that draws is cast.
-- **Offers** (`brain/truce.rs`, `Rule::Truce`): an attack that gives up a gift or a truce is judged with it. The cards of the pool that offer or ask something of the seat, by kind:
+Easy plays a land when it can, else a random legal answer that aims nothing at the wrong side. The other levels are one `HeuristicBot` with different `Settings` (`brain/sim.rs`): heuristics propose, a search on engine copies decides.
+
+- A bot reads the table only through `Seen`: shared zones, its own hand, every count. It reads no teammate's hand either. It plays for its team.
+- Every copy a bot searches has the hidden cards, coins and dice redealt (`Engine::redeal`), at every level, so no answer depends on a card the seat cannot know. `tests/game/brain_unseen.rs` asks for the same answer at tables that differ only in those.
+
+### Clock
+
+- Every decision ends within 4.5 s of being asked (`clock::DECISION_CAP`).
+- A timed brain runs under a hard stop (`clock::Stop`). The server adds its deadline and a flag it raises when it stops waiting. Every loop checks the stop (`clock::stopped`); the endgame probe has its own stop of 0.4 s. An engine step that runs past the stop is halted inside (`mtg_core::halt`) and its world dropped.
+- The budget follows importance: up to 3× with lethal in reach, 2.5× over an opposing spell worth answering, 1.5× for combat and big spells, 0.5 to 0.6× for small plays.
+- On a crowded board the tree search gets a smaller share (`clock::board_share`): all up to 30 permanents, proportionally less beyond, never under 0.35.
+- An untimed brain searches by count and replays with its seed.
+- A paced brain (`paced_brain`, `Settings::paced`) turns its clock into work (`Deep::work`): `PACED_WORK`, 1,300 applied answers a second, counted by `bot::applied`. The Delves simulator uses it: a simulated fight replays with its seed and costs a fifteenth of the untimed search. A live thought plays more answers a second than that now ([performance.md](performance.md), Bot thought), so a simulated fight thinks less than a live one.
+
+### Worth of a position
+
+- **Evaluation** (`brain/eval.rs`): life, cards, permanents and mana per team, the threat model's engine values, and interaction in hand at its hold value. A card that draws or makes tokens once is no engine. A permanent is worth more on the table than in hand.
+- **Hold value**: 4 plus 1.6 per card in the opponents' hands, up to five cards. Wipes count 1.4 of it, counters 1.0, removal 0.8, fogs 0.6, burn 0.5, tricks 0.35; each further piece half the one before. Spending an answer has to beat keeping it.
+- **Threat model** (`brain/threat.rs`): card traits read once from the rules (engines, tutors, counters, removal, wipes, burn, fogs, tricks, flash); a permanent's danger beyond its body; a player's threat (board, engines, hand, mana, life).
+- **Several opponents** (`Knobs::archenemy`): attacks, burn and removal aim by threat, never at low life alone; only a kill that gets past every blocker counts low life. Opposing life counts flat. `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent).
+- **Walls** (`Rule::Walls`): a creature that cannot attack, or deals no damage, counts half its toughness.
+- **Deaths and toughness** (`brain/leavings.rs`, `Rule::Leavings`; `Body::strength`, `Rule::Sturdy`): a creature that leaves something as it dies is worth less to kill and more to trade. One that deals damage by its toughness attacks and blocks by it, and a defender that may attack does.
+- **What comes later** (`brain/later.rs`, `Rule` 98, 101 and 109 to 111): a position counts what is set for later turns and shows on no permanent, by one estimate of what an ability brings over the next two or three turns (`aim::use_worth`).
+  - A turn on top, a turn to skip, another player's turn in the seat's hands, a loss set for a step to come.
+  - Triggers that wait for a step and the cards they bring back.
+  - The abilities of a permanent that wait for a state of its own (a Class's level, a stone harnessed, a Case solved, the charge of a Spacecraft, quest counters), in parts as the state comes.
+  - The monarch, the initiative, emblems, energy and experience.
+- **Needs** (`brain/needs.rs`): what a card is worth to the seat by its lands, colors and mana. It ranks the cards a question shows (found, kept, buried, discarded; a mana source counts more while lands are few), the land to play, spares given for new cards and cards put onto the battlefield from hand.
+- **Reading rules** (`brain/rules.rs`): what a rule costs, waits for and does is read off its types, the effects inside choices, later triggers, replacements and granted abilities included. Tests compare the readings with the words of every corpus card file.
+- **Tuning** (`brain/knobs.rs`, `eval::Terms`): policy constants and evaluation weights are parameters. A Texel or SPSA fit is kept only when it wins matches without losing suite cases. The hand-set weights stand.
+
+### Search
+
+- **Simulations** (Normal, Hard, Very Hard; `brain/sim.rs`): plays and targets are tried on redealt copies, played on by quick policies and scored by the evaluation. Responses settle the stack; combat plays run to the end of the turn. Hard and Very Hard also simulate attacks and blocks and play on through the next turn's combat.
+- **Other seats in a simulation**: at every level they attack, block, assign damage and choose targets by the quick policies. For Hard and Very Hard they also cast, and answer every other question by the quick policies; a seat with a counter in its redealt hand counters a spell that threatens more than the counter's hold value. For Normal the others cast nothing and answer the remaining questions (modes, cards, yes or no) at random (`Settings::fair`, `Search::quick`).
+- **Same luck** (`Search::luck`): every play of a decision meets the same luck, so a play never wins by the other seats' dice. A pass on an empty stack is worth the table as it stands.
+- **Judged again**: a judgement cut short is judged again on a 250 ms clock (`Settings::quick`), and a planeswalker with nothing judged uses its first ability.
+- **Endgame** (Hard, Very Hard; `brain/endgame.rs`): with an opponent in reach, each answer worth trying is played to the end of the turn in three redealt worlds; one that wins in all is played at once.
+- **Limits on repeats**: a play made three times this turn (`REPEATS`) is not tried again, an ability that costs mana ten times (`SINKS`). After 40 plays in a turn (`TURN_PLAYS`) a bot makes no more priority plays.
+- **Options on demand** (`brain/reading.rs`): working out what a seat may do is most of what a simulated answer costs, and in most windows the quick policies pass whatever is offered. A copy names the windows whose options it reads (`Engine::set_reading`): a rollout those where the quick policies may act and hold a card for it, the tree walk also the seat's own. At the others the engine offers a pass alone, so a rollout costs half as much and plays the same game.
+- **Crowds**: a game in the head ends where it stands once the battlefield has grown by 120 permanents (`sim::CROWD`), because tokens that double with every trigger are worth enough by then.
+
+The **tree search** (ISMCTS, `brain/deep.rs`; Hard with `Deep::LIGHT`, Very Hard with `Deep::FULL`):
+
+- **Race** (`brain/race.rs`): the root answers race, the heuristic answer among them, with the policy's tap-out costs charged. Each round plays every answer still open in one redealt world, so answers are compared by their differences in the same worlds, which spread far less than their scores. An answer two standard errors behind the leader drops out, and at most 6, 4, 3 and 2 race on past 15, 30, 50 and 70% of the budget.
+- **Tree**: below the root one tree is searched by UCB1. An opponent's blocks, and its counter reply when its redealt hand holds one, are minimizing nodes (paranoid reply). A node belongs to the seat that first chose there.
+- **Rollouts** judge each seat's main-phase casts (`Search::judged`: the four costliest castable spells, the stack settled with counters). With more than two seats a rollout plays once round the table. A seat that casts nothing in a main phase uses a loyalty ability (`sim::walker_play`).
+- **Overruling the heuristics**: the leader replaces the heuristic answer when it is one standard error of their difference better (`Deep::trust` 0, `Deep::doubt` 1). Spending interaction the heuristics keep, and attacks with more than two seats, need `Deep::guard` (0.05) more. An attack that dies to the crack back is vetoed when the heuristic's does not. Hard casts a permanent with no reason to wait although its look at the next turn, or the tree, sees nothing in it (`Rule::Late`).
+
+### Targets and questions
+
+- **Aim** (`brain/aim`): what a targeted card does to its target is read from its rules (`Aim::Good`, `Bad` or `Either`): a tally of what its effects, static changes, triggers and granted abilities give and take, and for whom. One side has to outweigh the other 1.8 times, so a drawback on a gift does not turn it. A card that pays its caster for the creature's death, a bonus that goads or a Vow is `Either`, and the search decides those.
+- **Sides**: `targets::rank_targets` keeps a gift on the seat's own side (teammates and the boss's side included) and harm on the other while a legal target is there, at every level and with the clock run out. A card that finds targets only on the wrong side is held: `aim::misaimed` drops it from Easy's offers, the rollouts and the tree, and a judged play must gain `aim::MISAIMED` (20) more. The same reading aims copies, redirected spells, abilities and moved Auras, and picks the host of an Aura that enters without a target (`aim::placed`). Draw, life, scry and surveil effects aim at the own side first.
+- **Burn** of a known amount goes at what it kills, then at a player, then at what it only scratches. A player it may kill is tried beside the creatures ranked above.
+- **Sets of targets** (`targets::likely`, `Rule::Sets`): a spell with any number of targets is tried at a few of them beside all, in the tree search and its rollouts too. An amount shared among targets is answered whole: a player it kills, the creatures and planeswalkers worth most that it can kill with the rest at a face, or counters on one, two or all.
+- **Modes, costs and X** (`brain/questions.rs`): modes are tried in sets, without those whose target is only on the wrong side; modes that cost mana with every set the mana pays for (`Rule::Priced`). Optional costs go by the engine's index, a gift to the opponent who threatens least. A simulation, a rollout and a tree node look at the modes and extra costs of a play instead of drawing them, and X takes all the mana. A number of a short range is tried at every step.
+- **When a question is judged**: what a trick does in combat, and what the modes and costs of an instant do, at the end of the turn; so are a target and an X (`Rule::Reach`) chosen before the seat's own combat.
+- **Order**: triggers, replacement effects and cards put back are compared in more than one order.
+- **What to give up**: a sacrifice or discard gives up the least. The least valuable permanent is compared with the most valuable ones, which may pay more. A copy, and the legend that stays, is the one worth most to the seat.
+- **Names** (`brain/naming.rs`): names, creature types and colors come from the cards in sight; a color choice names the color of the opposing spell on the stack.
+- **Payments** (`brain/choices.rs`, `brain/mod.rs`): `Auto` when the game can pay; a cost only an announced mana ability pays (`PayOptions.announced`) activates the first such ability and is asked again. Life the next attacks can take is not paid.
+- **Dice, piles, sectors** (`brain/choices.rs`): a reroll takes dice below the middle face (`R706DiceOptions::favoured`); a roll to ignore is the lowest for the own side, the highest for an opponent. Blockers as piles spread the survivors (`R509PilesOptions::spread`); sectors spread in turn (`P170aSectorsOptions::spread`); cards parted for an opponent are parted evenly. The random bot answers within bounds.
+- **Opening hands** (`choices::keep`): seven cards keep three to five lands, or two with a spell of mana value two or less; smaller hands keep two to their size less two. After two mulligans only a hand of six or more cards goes back, with at most one land or lands alone.
+
+### Combat
+
+Attacks (`brain/combat.rs`, `brain/clash.rs`):
+
+- Only the attacked player's untapped creatures block. Who may block whom is asked of the engine's rules, in simulations too (`Rule::Evasion`).
+- A kill that no block stops is made (`combat::sure_kill`) unless the others kill the seat for it. What it does not need attacks the next player.
+- A creature that the aimed player's blockers hold off goes at a player who is open to it while the crack back stays under half the seat's life. A creature whose staying home lessens no attack to come does not stay for it (`Rule::VainGuard`).
+- An engine or a commander stays home where a far lesser creature stops it.
+- The attack is weighed as a whole (`Rule::Clash`). From nobody and from everybody at each opponent, one creature at a time is sent, kept or aimed elsewhere while that gains, against defenders who block for the most they can get, up to three on one attacker. A kill counts by life, the damage of one commander or poison. The seat then faces the hardest of the next attacks and half of the others', less what the creatures left at home hold back. Normal plays that attack when it is clearly worth more than its own; the searching levels try it first.
+- An ability that takes a blocker out of the way is judged by the attack it opens (`Rule::Openers`), a second combat by the end of the turn.
+- An attack that gives up a gift or a truce is judged with it (`brain/truce.rs`, `Rule::Truce`).
+- Under an attack tax a declaration is cut to the mana the seat surely has (`bot::affordable_attack`).
+
+Planeswalkers (`brain/walkers.rs`, `Rule::Walkers`, `Rule::Guards`):
+
+- A battle of the seat's own side is attacked by the fewest creatures that take it out and are not eaten on the way, when it is worth more than their damage to the player and no player dies. So is an opposing planeswalker while one side opposes the seat.
+- A planeswalker is worth the next three uses of its best ability as `aim::use_worth` reads it.
+- With several opponents planeswalkers are left alone: the others gain as much as the seat that pays for it.
+- A search weighs that attack, one with every other creature at the player and one at players alone. A planeswalker under attack counts what it is worth when the seat blocks.
+
+Blocks:
+
+- A loss is graded by how far past lethal it is, so several blocks are built toward survival. The tenth poison counter and the last damage of a commander are deaths too (`Rule::OtherDeaths`). A seat whose blocks still leave it dead looks at more of them than its budget of forecasts allows (`Rule::LastStand`).
+- Two creatures block together when that kills, three when two do not (`Rule::Triples`); the better of the blocks with and without such gangs is made. What regenerates for open mana is no loss (`Rule::Regrowth`).
+- Blocks in a simulation are chosen by arithmetic (`brain/reckon.rs`, `Rule` 73 and 74): one attacker's damage is shared out and each strike counted instead of played out.
+- **Combat damage** (`combat::assign_damage`): damage too small for every blocker kills the set of them worth most. An attacker that may ignore its blockers does so when that wins or is worth more than the blockers.
+
+### Priority and mana
+
+- **Interaction policy** (`brain/priority.rs`): a main-phase play that taps below a held counterspell pays its hold value (a quarter for removal and tricks), shared among the opponents and never for a mana source, unless the hand would overflow. Instant-speed answers and flash wait for the opponents' turn. For Normal a play at sorcery speed that takes the mana of an answer in hand has to beat half the answer's worth.
+- **Abilities** are plays like spells. A crew or animation before combat is judged by the end of the turn. At an opponent's end step an ability that loses nothing is played. An ability that costs mana is used as often as the mana allows.
+- **Plays that change nothing** (`table::same_table`, `Rule::Undone`): an ability used on an empty stack that leaves the table as it is in three redealt worlds is neither proposed nor searched for, unless it shows hidden cards. A Vehicle that is a creature already is not crewed. An Equipment that lies on a creature is moved once in a step.
+- **Order of plays**: Normal casts two or three spells that use the mana better than the best one, the spell that another profits from first, and without a land the one that finds cards first. What grows as a land enters is cast before the land. The land on the back of a card is played too, one that is a spell on its front only while the lands out do not pay for what else the seat holds.
+- **Judged by what follows** (`brain/openings.rs`): a spell that makes mana, or a play that lets a card be cast from elsewhere, is judged with the best card it opens, and so are its modes and targets. An Equipment moved before combat, and a sorcery that lasts for the turn alone (a stronger team, another combat), are judged by the attack they make.
+- **What is lost anyway**: what a fight or a spell on the stack costs the seat anyway is no price of an answer. The life after it is compared with the life after a pass.
+- **Restraint**: a spell with X waits for X of three until the ninth land. A table where the seat has most of the power is not swept (`wipes_own`). A repeated process is judged one round at a time.
+- **Searches for lands** (`brain/searches.rs`): a permanent given up to find a land (Evolving Wilds, Krosan Verge, Wayfarer's Bauble) is used in the seat's own main phase as soon as nothing is lost by it, first for a color the hand lacks. One that taps for mana or asks for mana waits for the second main phase. A land that makes no mana counts as no mana source. The simulation still holds it back when an opponent gains by it.
+- **Spare mana**, in the second main phase and at the end step before the seat's turn. An answer in hand keeps its mana. The rest goes:
+  - on cards that replace themselves, a permanent whose worth the evaluation does not see (`last_chance`), an artifact with nothing left to do (`cashed_in`), an idle Equipment and a planeswalker's ability that costs nothing;
+  - on putting a card out of reach aside for a later turn (`brain/aside.rs`: foretold, plotted, or suspended when that is not much slower than casting it) and cycling a spare card;
+  - on what no zone shows (`brain/untold.rs`): a card searched onto the top of the library, a look at the next draws once a turn, a card back from the graveyard, a trick that draws.
+
+### Loops
+
+`loop_answer.rs`, every level. A loop that never ends and asks no one to act is a draw. Otherwise one iteration is worth the seat's tokens and life gained plus the opponents' life lost, less the opponents' gains; tokens of a legendary name count nothing. A worthless loop stops.
+
+A worthwhile loop runs until the seat has what it can use (`brain/wanted.rs`, `Rule::Rounds`):
+
+| The loop | Runs |
+| --- | --- |
+| Takes an opponent's life | to its end |
+| Makes tokens | until they win the seat's next attack with every opposing creature blocking one (within 100 rounds), else until six of the name are there (`FEW`) |
+| Only gains life | 100 times |
+| Any, in a simulation | 20 times at most |
+| Any, for a Delves boss | `BOSS_LOOP_CAP` (5) at most, and never as a draw (`loop_answer_in`) |
+
+- A round that costs the seat life is paid for with at most half of it, unless the loop wins first.
+- A loop that grows without end runs once a turn: offered again it is stopped and the "you may" that drives it declined (`declined`).
+
+No loop goes on for ever, whether or not the engine sees it (`Again`):
+
+- An offer is declined once the seat has taken it three times in the same position in a turn, or 30 times from sources of one name (10 in a simulation). Those after which the opponents have less life and library left than before do not count, so a loop that wins runs until it has won.
+- An offer that taking one brings back, seen by the triggers it sets off, ends as a loop the engine offers does: with enough tokens, after six rounds that make none and turn no card of the library, before half of the seat's life or library is spent, or with 30 triggers of the name waiting (`WAITING`). Twelve Ondu Spiritdancers that are enchantments each trigger on every copy.
+- The same holds for an ability that tokens made this turn use one after the other (`Again::used_up`).
+- A source that must be given a target or an object (a Venser, Fervent Forger that copies an opponent's Venser) is given another one on that side after 30 rounds in a turn on objects of one name; without another on that side it goes on. For a target the bound is five when each round has a new source and leaves what the last one took in play; removal that clears a table of tokens is no loop.
+- A trigger that comes back while the ones before it still wait on the stack (two Black Bolts, Inhuman King that aim at each other) leaves no player priority in between and is aimed elsewhere after three (`circling`, simulations too).
+
+### Boss seats
+
+- **Spotlight** (`brain/spotlight.rs`): each boss-side seat attacks and targets the hero it eyes by the engine's rule (`mtg_engine::spotlight_aim`: `attack_aim`, `target_aim`), so bots and the log's `Event::FocusShifted` read one rule. Candidates at another hero are dropped (`combat::keep_bound`, `targets::rank_targets`) except for the engine's exceptions ([delves.md](delves.md), Spotlight). Blocks stay free.
+- **Satchel** (`brain/satchel.rs`): each Satchel card waits for its cue (`mtg_core::cue::SatchelCue`), set per card in the content (`cue`) or built in by name for the Drowned Spire. A reusable card's recast waits once its tax passes twice its mana value (two more for an urgent cue) or, for a calm cue, while the hand has a castable spell at least as big.
+
+### Common sense
+
+Rules against plays no person would make are numbered in `knobs::Rule`, each with a line on what it does. A new rule takes a new number there and is read with `follows(Rule::Name)`. Tools switch them by settings (`examples/config`):
+
+- `sense=<n>` plays only those up to `n`; `without=<n>` leaves one out, so one rule is weighed among all the others; `only=<n>` plays one past 79 alone beside those before; `pack=<n>` leaves a group out whole (`knobs::pack_of`).
+- A number that names no rule is refused.
+
+A rule stays when neither the games won nor the opponents outlasted lie below even with their whole 95% interval and the lower end of the opponents outlasted is above 48%. It is a gain when a share lies above even with its whole interval.
+
+Cards of the pool that offer or ask something of the seat, by kind:
 
 | Kind | Cards | What the bots do |
 | --- | --- | --- |
@@ -67,42 +201,110 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | A turn skipped for something | 10 | `Rule::Due` |
 | A loss at a step to come | 12 | `Rule::Due`; a Pact is paid |
 | Extra turns | 45 | `Rule::Due` |
-| Exert | 28 | not used (ai62c) |
+| Exert | 28 | not used |
 | Unleash | 17 | the search decides |
 | May stay tapped | 46 | the search decides |
 | An opponent chooses between two harms | 47 | the search decides |
-| The seat's lands stay tapped | 5 | not seen (ai65a) |
-| The seat casts no more spells this turn | 6 | not seen (ai65a) |
-
-- **Deaths and walls** (`brain/leavings.rs`, `Rule::Leavings`; `Body::strength`, `Rule::Sturdy`): a creature that leaves something as it dies is worth less to kill and more to trade; one that deals damage by its toughness attacks and blocks by it, a defender that may attack does.
-- **Reading rules** (`brain/rules.rs`): what a rule costs, waits for and does is read off its types, the effects inside choices, later triggers, replacements and granted abilities included; tests compare the readings with the words of every corpus card file.
-- **Tuning** (`brain/knobs.rs`, `eval::Terms`): policy constants and evaluation weights are parameters; a Texel or SPSA fit is kept only when it wins matches without losing suite cases. The hand-set weights stand.
+| The seat's lands stay tapped | 5 | not seen |
+| The seat casts no more spells this turn | 6 | not seen |
 
 ## Measuring
 
-- **Suite**: `brain/suite.rs` holds hand-made positions with their acceptable answers; `cargo run --release -p mtg-testkit --example bot_suite [level]` scores each level and theme.
-- **Windows** (`mtg_testkit::windows`): a live table asks a bot, like any seat without stops, at its own main phases, as attackers and blockers are declared and with another seat's object on the stack, and passes for it everywhere else. A bot that reads the table (Normal and above) also holds a stop at the end steps of the others (`END_STEP_STOP` of `mtg-server/src/bots.rs`): it thinks at the one before its own turn (`brain::windows::before_its_turn`), with the heuristics alone, and passes at the others. A pass there goes out at once, so the table keeps its pace and shows nothing of the bot's hand; a play waits like any other (`tests/it/bot_end_step.rs`). Tests in `mtg-server` hold this rule and the table's own together, for Spirits too.
+All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit --example <name> -- ...`); the head of each file lists its arguments and variables.
+
+| Question | Program |
+| --- | --- |
+| Does a level answer hand-made positions well? | `bot_suite [level]` |
+| Is a change stronger? | `bot_tournament` |
+| Does it still make plays no person would make? | `bot_sense` |
+| Which plays at priority does it overlook? | `play_gaps` |
+| Which cards does it never play? | `unplayed` |
+| Which moves would win more often, whatever the bots' own lists say? | `bot_gaps` |
+| Are its targets, modes and other questions answered well? | `question_bench` |
+| Do the combat rules change declarations, and for the better? | `combat_gaps` |
+| Does more search, or another search, pick better? | `search_bench` |
+| What does the evaluation not see? | `eval_blind` |
+
+### Levels by name
+
+- `<level>*<share>[:<setting>=<value>,...]` thinks what the level's clock buys at a live table times `share`, whatever the machine's load (`veryhard*1` against `veryhard*0.25`, `hard*0.3` against `hard*0.3:without=70`). `<level>@<share>` thinks on the clock times `share`. The settings are those of the rules above, the policy constants, the tree search and `windows`.
+- The tournament also takes `plain-<level>` (without the common-sense rules), `sense-<n>` (Normal with those up to `n`), `main-<level>` and `old-<level>`. `old-<level>` plays the frozen brains of `examples/legacy_brain`, in `bot_suite` too. `main-<level>` is no older bot: it is the present level with three settings at zero (`archenemy`, `rival`, `spread`).
+
+### Windows
+
+A live table asks a bot, like any seat without stops, at its own main phases, as attackers and blockers are declared and with another seat's object on the stack, and passes for it everywhere else; the head of `mtg_testkit::windows` has the exceptions. Tests in `mtg-server` hold this rule and the table's own together, for Spirits too.
+
+A bot that reads the table (Normal and above) also holds a stop at the end steps of the others (`END_STEP_STOP` of `mtg-server/src/bots.rs`). It thinks at the one before its own turn (`brain::windows::before_its_turn`), with the heuristics alone, and passes at the others. A pass there goes out at once, so the table keeps its pace and shows nothing of the bot's hand; a play waits like any other (`tests/it/bot_end_step.rs`).
+
+Games that measure bots use these windows, because a bot that waits for a moment it is never asked at never plays what it kept for it.
 
 | Plays with the windows of a live table | Asks at every priority |
 | --- | --- |
-| The tournament and the slip counter (`WINDOWS=all`: every priority; the slip counter then lists what the seats play where a live table asks no one), `eval_tune`, `search_bench`, `spsa_tune`, `delve_sim`, `brain_matches`, `brain_searches`; elsewhere `PlayOptions::auto_pass` | The suite, whose positions name their own window (four of 123 stand at an opponent's end step, where a live table asks no one); the fuzz and smoke games, which are there to reach every rule of the engine (`windows_games` plays them both ways); the clock, side and loop tests |
+| The tournament and the slip counter (`WINDOWS=all`: every priority; the slip counter then lists what the seats play where a live table asks no one), `eval_tune`, `search_bench`, `spsa_tune`, `delve_sim`, `brain_matches`, `brain_searches`; elsewhere `PlayOptions::auto_pass` | The suite, whose positions name their own window (four of 190 stand at an opponent's end step, where a live table asks no one); the fuzz and smoke games, which are there to reach every rule of the engine (`windows_games` plays them both ways); the clock, side and loop tests |
 
-- **Matches** (`examples/bot_tournament.rs`): each deal is played twice with sides swapped, so equal brains score exactly 50%. `DECKS=interaction` pairs the interaction decks (`Duel::INTERACTION`: Izzet, Dimir, Azorius) with every duel deck; `DECKS=auras` plays the Aura deck (`Duel::Selesnya`) against the decks that hold Auras; mode `pod` seats four, two per side; `cpod` deals random Commander decks (`commander_cards::commander_fuzz_setup`). `SPRT=elo0,elo1` stops at 5% error rates, on the scores of the deals played both ways (`match_stats::Pairs`), and in a pod on how often a seat of one side outlasts one of the other; the summary gives Elo with a 95% interval, the longest answer of both sides, what the searches did and how well the evaluation names the winner (`examples/probe`), the budget-cut judgements and the search overrides (`deep::tally`). `old-<level>` plays the frozen brains of `examples/legacy_brain` (`bot_suite` takes them too), `plain-<level>` a level without the common-sense rules and `sense-<n>` Normal with those up to `n`; mode `tables` deals the decks of `bot_sense`. `MISSED=1` simulates every main-phase and end-step pass of the strong side and counts the plays that beat it (`MISSED=fast` walkers only, `MISSED_SHOW=1` names cards).
-- **Questions** (`examples/question_bench.rs`): counts the questions beside priority and combat by kind and plays a share of them out against random legal answers in the same redealt worlds; with `VERSUS=<config>` a second bot is asked every decision too, and where the two differ both answers are played out. `without=<n>` leaves one rule out (`normal*1:without=66`), `sense=59` all from 60 on. `examples/eval_blind.rs` prints what the evaluation gives for things a table can hold.
-- **Changed levels** (`examples/config`): `<level>*<share>[:<setting>=<value>,...]` thinks what the level's clock buys at a live table times `share`, whatever the machine's load; `<level>@<share>` thinks on the clock times `share`. The tournament and the suite take them (`veryhard*1` against `veryhard*0.25`). `without=70` leaves that rule out, so one rule is weighed among all the others (`hard*0.3` against `hard*0.3:without=70`); a number that names no rule is refused.
-- **Search** (`examples/search_bench.rs`): plays out every root answer of positions from Normal's games in the same redealt worlds and credits each search what its pick gains over the heuristic answer there, in points of a hundred, with its rollouts and time.
-- **Sides**: `tests/game/brain_sides.rs` casts every Aura and single-target spell of the corpus and the drafts that helps or harms at three tables (an equal creature on each side, a far better one opposite, one only on the wrong side), at every level, judged and with the clock run out; none may go to the wrong side but for its `EXCEPTIONS`, each with a reason. Its ignored `measure` writes the list (`MTG_SIDES_OUT`, `MTG_SIDES_LEVELS`).
-- **Overlooked plays** (`examples/play_gaps.rs`): `play_gaps <pod|duel|giant> [level] [games] [first seed] [threads]` counts, per 100 games, the turns in which a seat had a play of a listed kind and made none (`SHOW=<n>` names cards). `normal*1:without=<n>` leaves one rule out, `sense=52` all from 53 on; the tournament's mode `duels` seats two at the decks of `bot_sense`.
-- **Unplayed cards** (`mtg_testkit::unplayed`): `cargo run --release -p mtg-testkit --example unplayed [cards] [config] [threads]` holds each of the most played cards in hand, and lays each permanent on the table, at five tables (even, ahead, behind, early, a pod) where it can be paid and has something to aim at on both sides, and lists by what the rules do the cards never cast and the abilities never used. `WHY='<name>'` shows what the bot makes of each play of a card. `RATCHET=1` writes what Normal used into `crates/mtg-testkit/tests/fixtures/unplayed.tsv`; `tests/game/unplayed.rs` fails when a card or an ability it used is no longer used, a slice of it in each gate.
-- **Slips** (`mtg_testkit::sense`): `cargo run --release -p mtg-testkit --example bot_sense -- <pod|duel|giant|precon> <normal|hard|veryhard> [games] [first seed] [threads]` plays precon, themed and random decks and counts, per 100 games, the plays no person would make. What an answer leads to is played out in three worlds redealt from what its seat knows, and a slip counts when it shows in each, so no bot is blamed for a card or a coin it could not foresee; `SHOW=n`, `ONLY=<slip>` and `TRACE=<seed>` show them, `SENSE=0` plays without the common-sense rules and `WITHOUT=70` without that one (the suite too). Mode `precon` seats the real Commander precons of the local card data, each once a round (`DECK=<name>/<name>` seats those named in turn), and adds a line per precon with its wins, the share of opponents it outlasts and the round its commander comes down; `LOG=<dir>` writes each game out as a player would retell it.
-- **Overlooked moves** (`mtg_testkit::overlooked`): `cargo run --release -p mtg-testkit --example bot_gaps -- <duel|pod|giant|precon> <level> find [games] [first seed] [threads]` samples decisions of every sort from whole games and asks of each whether another answer wins more often. The answers come from the engine's options (`wide`: every attacker at every defender, groups and splits, every play offered, targets, modes, numbers, cards, then random ones), never from a list of the bots, and the bots' evaluation has no say.
-  - A race narrows the field in the same redealt worlds by plain games of three rounds of the table, told by who stands better; the winner is played to the end of the game by the quick policy in fresh worlds, up to 96. It is a finding at 2.5 standard errors. `... confirm <file>...` plays findings again by Normal's games in worlds of their own: under half hold there, so a finding counts once it does.
-  - Each finding has the decision, the bot's answer, the better one, the gain with its 95% interval, the evaluation's opinion, a command that shows it again (`show`), a kind of move and a cause: A in no list, B judged lower, C cut by a rule, margin, window or the clock. `... rank <file>...` adds up what each kind costs, a decision counting for all of its sort in the game.
-  - `... <mode> normal planted` checks the finder with planted gaps: games without the common-sense rules, decisions the rules answer otherwise, the two answers compared directly, and whether the finder finds a better move where the rules know one. `examples/gap_positions.rs` prints which level makes the better move in hand-made positions.
-  - What it cannot see: a move whose use the policy that plays on does not know (a foretold card is never cast from exile), and a gain under about ten games in a hundred.
-- **Clock**: `tests/game/brain_clock.rs` plays timed Hard and Very Hard games and asserts every answer ends within `clock::DECISION_CAP`, and that an answer stopped 60 ms in (or by the flag) runs at most 250 ms past its stop.
+### Suite
+
+`brain/suite.rs` holds hand-made positions with their acceptable answers. `bot_suite` scores each level and theme; `tests/game/brain_suite.rs` holds Normal and Hard at 90% or more.
+
+### Matches
+
+- `bot_tournament` plays each deal twice with sides swapped, so equal brains score exactly 50%. About three deals in four go to the same seat whoever plays it, so win rates between bots show judgement only weakly.
+- `SPRT=elo0,elo1` stops at 5% error rates, on the scores of the deals played both ways (`match_stats::Pairs`), and in a pod on how often a seat of one side outlasts one of the other.
+- Modes: `1v1`, `duels` (the duel decks and themed Commander decks in turn), and with four seats, two per side, `pod` (the duel decks), `cpod` (random Commander decks), `precon` (the real Commander precons of the local card data) and `tables` (the decks of `bot_sense`). `DECKS=interaction` pairs the interaction decks (`Duel::INTERACTION`) with every duel deck, `DECKS=auras` the Aura deck with those that hold Auras.
+- In `precon`, `<KIND>=<n>` swaps that many cards of a kind into each deck, so a rare kind comes up often enough to measure (`WALKERS`, `LEAVES`, `STURDY`, `TRUCES`, `TURNS`, `STAGES`, `CROWNS`, `STORES`, `OPENERS`, `AGAINS`, `TOPS`).
+- The summary gives Elo with a 95% interval, the longest answer of both sides, what the searches did and how well the evaluation names the winner (`examples/probe`), the budget-cut judgements and the search overrides (`deep::tally`).
+- `MISSED=1` simulates every main-phase and end-step pass of the strong side and counts the plays that beat it (`MISSED=fast` planeswalkers only, `MISSED_SHOW=1` names cards).
+- A gain is shown when the SPRT accepts it or the 95% interval of the score lies above 50%, without a lost case of the suite. An even result is no gain; the tables under [Measured](#measured) say what stayed all the same and why.
+- A rule is measured on seeds it was not made on. Seeds below 1,971,000 are used.
+
+### Questions and searches
+
+`question_bench` counts the questions beside priority and combat by kind and plays a share of them out against random legal answers in the same redealt worlds. With `VERSUS=<config>` a second bot is asked every decision too, and where the two differ both answers are played out. `REFUSED=1` plays out what a rule of the bot's own put aside against the pass.
+
+`search_bench` plays out every root answer of positions from Normal's games in the same redealt worlds and credits each search what its pick gains over the heuristic answer there, in points of a hundred, with its rollouts and time.
+
+### Sides
+
+`tests/game/brain_sides.rs` casts every Aura and single-target spell of the corpus and the drafts that helps or harms at three tables (an equal creature on each side, a far better one opposite, one only on the wrong side), at every level, judged and with the clock run out. None may go to the wrong side but for its `EXCEPTIONS`, each with a reason. Its ignored `measure` writes the list (`MTG_SIDES_OUT`, `MTG_SIDES_LEVELS`).
+
+### Overlooked plays
+
+`play_gaps <pod|duel|giant> [level] [games] [first seed] [threads]` counts, per 100 games, the turns in which a seat had a play of a listed kind and made none (`SHOW=<n>` names cards).
+
+### Unplayed
+
+`mtg_testkit::unplayed`, `unplayed [cards] [config] [threads]`: each of the most played cards is held in hand, and each permanent laid on the table, at five tables (even, ahead, behind, early, a pod) where it can be paid and has something to aim at on both sides. It lists by what the rules do the cards never cast and the abilities never used.
+
+- `WHY='<name>'` shows what the bot makes of each play of a card.
+- `RATCHET=1` writes what Normal used into `crates/mtg-testkit/tests/fixtures/unplayed.tsv`. `tests/game/unplayed.rs` fails when a card or an ability it used is no longer used, a slice of it in each gate.
+
+### Slips
+
+`mtg_testkit::sense`, `bot_sense <pod|duel|giant|precon> <level> [games] [first seed] [threads]`: plays precon, themed and random decks and counts, per 100 games, the plays no person would make. What an answer leads to is played out in three worlds redealt from what its seat knows, and a slip counts when it shows in each, so no bot is blamed for a card or a coin it could not foresee.
+
+- `SHOW=n`, `ONLY=<slip>` and `TRACE=<seed>` show them; `SENSE=0` plays without the common-sense rules and `WITHOUT=70` without that one (the suite too).
+- `precon` seats the real Commander precons, each once a round (`DECK=<name>/<name>` seats those named in turn), and adds a line per precon with its wins, the share of opponents it outlasts and the round its commander comes down. `LOG=<dir>` writes each game out as a player would retell it.
+
+### Overlooked moves
+
+`mtg_testkit::overlooked`, `bot_gaps <duel|pod|giant|precon> <level> find [games] [first seed] [threads]`: samples decisions of every sort from whole games and asks of each whether another answer wins more often. The answers come from the engine's options (`wide`: every attacker at every defender, groups and splits, every play offered, targets, modes, numbers, cards, then random ones), never from a list of the bots, and the bots' evaluation has no say.
+
+- A race narrows the field in the same redealt worlds by plain games of three rounds of the table, told by who stands better. The winner is played to the end of the game by the quick policy in fresh worlds, up to 96. It is a finding at 2.5 standard errors.
+- `... confirm <file>...` plays findings again by Normal's games in worlds of their own. Under half hold there, so a finding counts once it does.
+- Each finding has the decision, the bot's answer, the better one, the gain with its 95% interval, the evaluation's opinion, a command that shows it again (`show`), a kind of move and a cause: A in no list, B judged lower, C cut by a rule, margin, window or the clock.
+- `... rank <file>...` adds up what each kind costs, a decision counting for all of its sort in the game.
+- `... <mode> normal planted` checks the finder with planted gaps: games without the common-sense rules, decisions the rules answer otherwise, the two answers compared directly, and whether the finder finds a better move where the rules know one. `examples/gap_positions.rs` prints which level makes the better move in hand-made positions.
+- What it cannot see: a move whose use the policy that plays on does not know (a foretold card is never cast from exile), and a gain under about ten games in a hundred.
+
+### Clock tests
+
+`tests/game/brain_clock.rs` plays timed Hard and Very Hard games and asserts that every answer ends within `clock::DECISION_CAP`, and that an answer stopped 60 ms in (or by the flag) runs at most 250 ms past its stop.
 
 ## Measured
+
+Intervals are 95%, over deals played both ways; "equal work" is a paced level (`*<share>`). "Outlasted" is how often a seat of one side outlasts an opponent. Each result compares a level with itself without the thing named, unless it says otherwise. Results not said to have the windows of a live table come from games that ask at every priority: they compare the policies at such a table, where a play kept for an opponent's end step gets its moment.
+
+### Suite scores
 
 | Level | Suite (190 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
 | --- | --- | --- | --- | --- | --- |
@@ -111,7 +313,17 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
 | Very Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
 
-- Aim over the pool (4,003 castings of cards that help or harm, both creatures there; without `brain/aim` → with it), and the cards cast with only the wrong side to aim at:
+The longest Very Hard answer in the suite is 1.1 s.
+
+### Level against level
+
+- Hard scores 61.6 ± 3.8% against Normal in duels (138 deals: 102 split, 34 won both ways, 2 lost both ways), Very Hard 48 ± 7% against Hard (30 deals).
+- Against the legacy brains of the same level on the interaction pairings, untimed: Hard 1v1 59.1% over 232 games (+64 Elo, SPRT H1 accepted); Normal and Very Hard are even.
+- Real precons, Normal, 394 pods: the weakest are Built From Scratch (C14), 1 win in 26, and Counter Intelligence (EOC), 0 in 16, where a seat wins 25%. With 182 precons and few games each, no other result stands out from chance.
+
+### Aim over the pool
+
+4,003 castings of cards that help or harm, both creatures there (without `brain/aim` → with it), and the cards cast with only the wrong side to aim at:
 
 | Level | Wrong side, judged | Wrong side, clock run out | Cast with only the wrong side |
 | --- | --- | --- | --- |
@@ -120,10 +332,11 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Hard | 424 → 0 | 1319 → 0 | 47 → 0 |
 | Very Hard | 369 → 0 | 1319 → 0 | 101 → 3 (Corrupted Conscience, Unwilling Recruit, Goblin Negotiation) |
 
-- With `DECKS=auras`, Normal against Normal without `brain/aim` scores 50.3% over 600 games (Elo +2, −26 to +30): the aim costs no strength.
-- The suite's longest Very Hard answer is 1.1 s. In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
-- Against the legacy brains of the same level on the interaction pairings, untimed: Hard 1v1 59.1% over 232 games (+64 Elo, SPRT H1 accepted); Normal and Very Hard are even.
-- Race, options on demand and combat damage together, against the same level without them (95% intervals over deals played both ways; SPRT accepts the gain unless noted):
+With `DECKS=auras`, Normal scores 50.3% against Normal without `brain/aim` over 600 games: the aim costs no strength.
+
+### What the search is worth
+
+Race, options on demand and combat damage together (SPRT accepts the gain unless noted):
 
 | Games | Score | Deals |
 | --- | --- | --- |
@@ -132,124 +345,115 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Hard, duels, the combat damage alone | 52.7 ± 2.1% | 164 |
 | Very Hard, duels, equal work, the race alone | 52.4 ± 4.0% (undecided) | 84 |
 | Hard, four-seat pods of the duel decks, equal work | 58.2 ± 7.7% (undecided) | 49 |
-| Hard, four-seat pods of the duel decks, on a clock (0.4 of a live one) | 45.8 ± 9.7% (undecided) | 36 |
+| Hard, four-seat pods of the duel decks, on a clock (0.4 of a live one) | 54.9 ± 7.1% (undecided) | 92 |
+| Hard, four-seat pods of real precons, on a clock (0.4 of a live one) | 55.9 ± 8.3% (undecided) | 68 |
 
-- The same games take less thinking: on a live clock the mean answer in duels falls from 251 to 56 ms for Very Hard and from 92 to 30 ms for Hard, since a race ends once it is decided, and Hard's in Commander pods from 123 to 91 ms.
-- What time buys, four times the work against one: Very Hard in duels 53.7 ± 3.6% (150 deals), about 13 Elo a doubling; Hard in four-seat pods 56.4 ± 4.8% (179 deals), about 22 Elo a doubling.
-- Hard scores 61.6 ± 3.8% against Normal in duels (138 deals: 102 split, 34 won both ways, 2 lost both ways), Very Hard 48 ± 7% against Hard (30 deals). About three deals in four go to the same seat whoever plays it, so win rates between bots show judgement only weakly.
-- What limits the search in duels is the evaluation, not time: a quarter of the budget picks the same answer in 86% of the searches, the heuristic answer stands in 86%, and the best root answer is worth 0.3 ± 0.2 points of a hundred more than it. The evaluation names the winner of a duel in 46% of the positions before turn 12 and in 57% from then on. In Commander pods it is rollouts: the best answer is worth 1.7 ± 1.5 points more, and Hard's clock pays for eight rollouts among four answers.
-- No gain, not kept: `doubt` 0.5 (46 ± 10%, 41 pod deals), rollouts that stop short of a round of the table, rollouts that judge only the seat's own casts, and rollouts that try activated abilities (not one result changed in 72 duel deals).
-- Normal keeps 40 simulations: Hard's searches for Normal scored 59.6% but aimed a Pacifism at its own team in Two-Headed Giant.
-- Normal in a redealt world against the same bot simulating at the real table, whose coins and hidden cards it then foresees: it wins 47.3 ± 3.7% of the four-seat precon pods and outlasts 48.1 ± 2.3% (200 deals, equal work), and not one of 500 duel deals changes its result. Slips per 100 precon pods are 296 ± 43 and 309 ± 46 (200 deals), 90 of the first a worse card or target picked. A move takes 1.64 ms of processor time on average against 1.57.
-- With the windows of a live table, Normal, 100 pods of the real precons (seeds from 1100000), slips per 100 games without the rules for searches and with them: 548 ± 99 and 251 ± 52; lands that search left lying count 291 and 2. With the rules Normal wins 51.0 ± 4.2% of such pods and outlasts 50.0 ± 2.6% (100 deals from 1110000): no loss.
-- Hard with the rule against plays that change nothing (`hard*0.3`, live windows, 40 pods of the real precons from seed 1160000), slips per 100 games without it and with it: 608 ± 123 and 422 ± 90, a difference of 185 ± 106; abilities for nothing 95 and 8, one Equipment moved twice in a step 78 and 0. With it Hard wins 51.0 ± 1.9% of such pods and outlasts 50.2 ± 1.5% (50 deals from 1170000): no loss. A creature made stronger for a turn in which it neither attacks nor blocks counts 15 and 13, too few for a rule of its own.
-- Whole sets of targets in the tree search and its rollouts, instead of the full set against single targets: slips per 100 pods of the real precons fall by 65 ± 53 for Hard (40 pods from 1160000; a worse card or target picked 68 and 43) and by 22 ± 22 for Normal (99 pods from 1190000; 81 and 64). Hard wins 53.0 ± 5.1% of such pods and outlasts 51.2 ± 2.1% (50 deals from 1171000); together with the rule above 50.6 ± 2.2% and 51.0 ± 1.3% (300 deals, 100 from 1200000 and 200 from 1260000), and Normal 49.3 ± 2.0% and 49.3 ± 1.2% (200 deals from 1250000): even.
-- Loops run until the seat has what it can use, instead of 100 times or 30 by hand: the turn of 8,000 answers in which 106 Ondu Spiritdancers waited on each other (Normal, seed 1220072) is gone, and that game's longest turn has 1,512, 27 creatures entering at once beside 18 of them. At a table made for it (`tests/game/brain_loops.rs`) four seats that each copy what the others make need 555 answers instead of 2,694. In 199 pods of the real precons (Normal, seeds from 1191000 and, with a deck that holds the card, from 1270000) two games change and the longest turns stay: 2,524, 578 and 495 answers.
-- No gain, not kept: the least valuable of its own first where a permanent of the seat's own has to be given up: 10 ± 10 fewer slips per 100 pods for Normal (298 pods), 8 ± 16 for Hard (40 pods), the same slips in 307 of the 338 pods; with it and the two rules above Normal wins 49.0 ± 2.3% of its pods and outlasts 49.9 ± 1.3% (199 deals from 1220000).
-- No gain, not kept: abilities and card-finding instants a seat keeps for an end step used in its second main phase instead, once an answer in hand no longer needs the mana (Normal, precon pods, live windows, equal work: 45.8 ± 4.3% won, 48.9 ± 2.3% outlasted, 71 deals).
-- No gain shown, not kept: each attack Hard compares played in four redealt worlds and on once round the table (precon pods, live windows, `hard*0.3` with longer thought on attacks, 61 deals from 1300000: 49.2 ± 7.7% won, 47.7 ± 4.8% outlasted), though over 400 attack positions its picks are worth 1.7 ± 1.0 points of a hundred more a few turns on, for six times the simulated answers an attack.
-- Attacks at planeswalkers (`Rule::Walkers`), Normal unless said, each against the same bot without the rule; swapped in: twelve planeswalkers in each precon (`WALKERS=12`). A rule stays when neither share lies below even with its whole interval and the lower end of the opponents outlasted is above 48%.
+The last two rows were played with an evaluation that counts several opponents as one (`Weights::rivals`), which the bots do not have. With the evaluation they have there is one small sample for the pods of the duel decks on that clock: 45.8 ± 9.7% (36 deals).
+
+- **Time saved**: on a live clock the mean answer in duels falls from 251 to 56 ms for Very Hard and from 92 to 30 ms for Hard, because a race ends once it is decided, and Hard's in Commander pods from 123 to 91 ms.
+- **What time buys**, four times the work against one: Very Hard in duels 53.7 ± 3.6% (150 deals), about 13 Elo a doubling; Hard in four-seat pods 56.4 ± 4.8% (179 deals), about 22 Elo a doubling.
+- **What limits the search in duels is the evaluation**, not time: a quarter of the budget picks the same answer in 86% of the searches, the heuristic answer stands in 86%, and the best root answer is worth 0.3 ± 0.2 points of a hundred more than it. The evaluation names the winner of a duel in 46% of the positions before turn 12 and in 57% from then on.
+- **In Commander pods it is rollouts**: the best answer is worth 1.7 ± 1.5 points more, and Hard's clock pays for eight rollouts among four answers.
+- In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
+- **Redealt worlds cost Normal little**: against the same bot simulating at the real table, whose coins and hidden cards it then foresees, it wins 47.3 ± 3.7% of the four-seat precon pods and outlasts 48.1 ± 2.3% (200 deals), and not one of 500 duel deals changes its result. A move takes 1.64 ms of processor time on average against 1.57.
+
+### Strength of the rules
+
+All rules past 52 and the windows of a live table together, against the same level without them (`sense=52,windows=bare`), precons at equal work. Fixes both sides share are not in these numbers.
+
+| Level | Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- | --- |
+| Normal | duels | 55.6 ± 1.6% | | 799 |
+| Normal | Commander pods | 57.0 ± 2.6% | 53.1 ± 1.6% | 599 |
+| Hard (`hard*0.3`) | duels | 54.4 ± 2.5% | | 297 |
+| Hard (`hard*0.3`) | Commander pods | 52.4 ± 4.2% | 49.0 ± 2.7% | 149 |
+
+By group, on precons unless said; "swapped in" counts the cards of the kind put into each deck:
+
+| Rules | Games | Won | Opponents outlasted | Deals | |
+| --- | --- | --- | --- | --- | --- |
+| Overlooked plays (53 to 59, from 90), against `sense=52` | Normal, `duels` | 51.6 ± 1.1% | | 1,000 | gain |
+| Of these, half the worth of a held answer (94) | Normal, `duels` | 51.4 ± 0.9% | | 800 | gain |
+| Asked at the end step before its turn, against `windows=bare` | Normal, duels of every pairing | 51.1 ± 0.6% | | 2,000 | gain |
+| Combat (80 to 86) | Normal, duels (`DECKS=all`) | 55.8 ± 2.7% | | 400 games | gain |
+| The same | Hard at 0.3, duels | 52.5 ± 3.4% | | 160 games | undecided |
+| Truces (89) | Normal, pods, 3 swapped in | 51.5 ± 1.2% | 50.5 ± 0.4% | 300 | gain |
+| Turns and losses to come (98) | Normal, pods, 6 swapped in | 51.5 ± 1.9% | 51.1 ± 1.0% | 300 | gain |
+| 73, 74, 87 to 89, 98, 100 to 112 | Normal, pods | 53.5 ± 2.8% | 50.7 ± 1.6% | 300 | gain in games won |
+
+The other groups play even and stay for the positions they mend and the slips they prevent. For Normal in 200 to 400 deals: the common-sense rules (49.2 ± 1.3% in duels), sets of targets, modes that cost mana (not one deal of 227 differs), an X judged by the attack, walls, damage by toughness, and rules 87, 100 to 112 by group (the lowest is what no zone shows, 49.2 ± 1.5% won and 49.7 ± 0.8% outlasted). For Hard, rules 50 and 51 together (50.6 ± 2.2% won, 51.0 ± 1.3% outlasted, 300 deals). Known only with wide intervals: the questions of a play (51.5 ± 4.3% over 360 games) and the needs rules (52.5 ± 4.9% over 400 duels). Hard is not measured with the needs rules, and `hard*0.3` splits every one of 47 deals with the rules for overlooked plays.
+
+### Slips and unplayed cards
+
+- Normal over 60 Commander pods, per 100 games, without the common-sense rules and with them: missed kills 110 and 0, plays that hurt their own seat 138 and 27, abilities for nothing 52 and 30, open players spared 263 and 142, wrong names 25 and 3, unblocked deaths 8 and 0. These and the next counts come from detectors that play on at the real table; in redealt worlds they note about a tenth fewer.
+- Normal on 100 deals of real precons no rule was made on, per 100 pods, with the rules to 12 and with all: 1181 and 303. The largest falls: fetch lands left uncracked 352 to 1, open players spared 125 to 6, a worse card or target picked 156 to 80, cards that find others held 113 to 38. Unchanged: castable permanents held 33, plays that hurt their own seat about 25.
+- Searches for lands (live windows, 100 pods): slips fall from 548 ± 99 to 251 ± 52 per 100 games.
+- Plays that change nothing (`hard*0.3`, live windows, 40 pods): from 608 ± 123 to 422 ± 90. A creature made stronger for a turn in which it neither attacks nor blocks counts 15 and 13, too few for a rule of its own.
+- Whole sets of targets: 65 ± 53 fewer per 100 pods for Hard (40 pods), 22 ± 22 for Normal (99 pods).
+- Rules for overlooked plays: permanents left in hand with the mana for them fall from 183 to 67 turns per 100 duels, slips stay even, and a thought applies 2% more answers.
+- Unplayed, the 5,000 most played cards: never cast 73 of 4,238 that could be, cards that wait for a moment 47 of 555, abilities never used 187 of the 889 cards that have one to use. What is left: tutors that put a card in the graveyard or name one (Gamble, Buried Alive), costs paid with cards (Cathartic Reunion), spells that strengthen an attack to come (Sozin's Comet, Savage Order).
+- What Normal puts aside by a rule of its own, played out against the pass it gives instead (136 plays): no such rule is shown to give up a play worth making.
+
+### Questions of a play
+
+Rules 60 to 69, Normal with them against without (`sense=59`):
+
+- Answers that differ, both played out in 12 redealt worlds (40 Commander pods, points of a hundred): targets 3.4 ± 2.1 on 3.2 answers a pod, yes or no 7.1 ± 3.6 on 0.3, cards 0.3 ± 3.2 on 0.5, priority −1.5 ± 2.4 on 1.5. Alone, targets judged by the attack they lead to (66) gain 4.9 ± 3.7 and those chosen in combat judged after it (65) 3.6 ± 2.7; the others mend positions and are rare or even.
+- Slips fall from 371 to 272 per 100 pods. Normal simulates 3.2 answers a decision instead of 2.2 (1.7 ms instead of 1.5), Very Hard's thoughts take 0.7% more.
+- The slip detector errs too: of ten worse choices read, the detector was wrong in five. It judges a choice made before a combat by the turn's end as well, and an X that counts targets ends where they do.
+
+### Attacks at planeswalkers
+
+`Rule::Walkers`, against the same bot without the rule; swapped in are twelve planeswalkers in each precon (`WALKERS=12`). Normal unless said.
 
 | Attack | Games | Won | Opponents outlasted | Deals | Kept |
 | --- | --- | --- | --- | --- | --- |
 | Worth its loyalty and cost, creatures from home join, blocks for it | pods, swapped in | 46.7 ± 3.9% | 46.9 ± 2.3% | 199 | no |
 | Worth its loyalty and cost | pods, swapped in | 49.3 ± 3.8% | 48.2 ± 2.1% | 200 | no |
-| The same | duels, swapped in | 53.0 ± 1.9% |  | 300 | even with the next |
-| Three tenths of that | pods, swapped in | 50.2 ± 3.6% | 48.8 ± 2.0% | 200 | no |
-| Worth the next three uses of its best ability | pods, swapped in | 51.2 ± 3.7% | 48.9 ± 2.0% | 200 | no |
-| The same | duels, swapped in | 53.2 ± 2.0% |  | 300 |  |
-| Three tenths of that | pods, swapped in | 52.5 ± 3.6% | 50.6 ± 1.8% | 200 | tried as the next row |
-| The uses shared among the opposing sides, no reading above 20 | pods, swapped in | 51.3 ± 2.3% | 49.4 ± 1.4% | 500 |  |
-| The same | duels, swapped in | 51.8 ± 1.7% |  | 300 |  |
+| The uses shared among the opposing sides, no reading above 20 | pods, swapped in | 51.3 ± 2.3% | 49.4 ± 1.4% | 500 | |
 | The same | pods, ordinary | 49.3 ± 1.3% | 49.3 ± 0.7% | 400 | no: below even |
+| The same | Hard, pods, swapped in | 47.5 ± 5.4% | 47.2 ± 3.0% | 101 | no |
 | The same, only while one side opposes the seat | pods, ordinary | 50.4 ± 0.4% | 50.1 ± 0.1% | 399 | kept |
 | The same | pods, swapped in | 50.9 ± 0.9% | 50.3 ± 0.3% | 399 | kept |
+| The same | Hard (`hard*0.3`), duels, swapped in | 52.8 ± 2.8% | | 200 | kept |
+| The same | Very Hard (`veryhard*0.3`), duels, swapped in | 53.8 ± 4.2% | | 80 | kept: enough to see a large loss alone |
 | Blocks for its own planeswalker (`Rule::Guards`), against opponents that attack them | pods, swapped in | 51.7 ± 2.0% | 50.7 ± 1.0% | 400 | kept |
-| Hard (`hard*0.3`): worth its loyalty and cost, all parts | pods, swapped in | 52.9 ± 7.4% | 46.6 ± 4.7% | 70 | no |
-| Hard: the uses shared among the opposing sides | pods, swapped in | 47.5 ± 5.4% | 47.2 ± 3.0% | 101 | no: ended early at 101 of 200 deals, under 1% to pass |
-| Hard: only while one side opposes the seat | duels, swapped in | 52.8 ± 2.8% |  | 200 | kept |
-| The uses shared, with several opponents at the player the attack goes at alone, against the kept form | pods, swapped in | 49.1 ± 2.4% | 49.6 ± 1.3% | 400 | no: no gain |
-| The same | pods, ordinary | 50.9 ± 0.8% | 50.2 ± 0.5% | 399 | no: no gain |
-| Very Hard (`veryhard*0.3`): only while one side opposes the seat | duels, swapped in | 53.8 ± 4.2% |  | 80 | kept: enough to see a large loss alone |
+| With several opponents at the planeswalkers of the player the attack goes at alone, against the kept form | pods, swapped in | 49.1 ± 2.4% | 49.6 ± 1.3% | 400 | no: no gain |
 
-  Creatures the aimed player's blockers hold off attack another open player already, so an attack that gives up nothing does not occur with several opponents; giving up their damage at that player instead adds 57 attacks to 80 in 100 such pods. Planeswalkers attacked in 100 pods with twelve in each deck, without the rule 3 ± 3, while one side opposes 80 ± 26, the attacked player's at a share 317 ± 65, everybody's at a share 348 ± 60; still there two turns after they enter 93%, 90%, 87% and 73%.
+Creatures the aimed player's blockers hold off attack another open player already, so an attack at a planeswalker that gives up nothing does not occur with several opponents.
 
-- All rules past 52 and the windows of a live table together, against the same level without them (`sense=52,windows=bare`), precons at equal work, 95% intervals. Fixes both sides share are not in these numbers.
+### Blocks by arithmetic
 
-| Level | Games | Won | Opponents outlasted | Deals |
-| --- | --- | --- | --- | --- |
-| Normal | duels, from 1610000 | 55.6 ± 1.6% | | 799 |
-| Normal | Commander pods, from 1600000 | 57.0 ± 2.6% | 53.1 ± 1.6% | 599 |
-| Hard (`hard*0.3`) | duels, from 1620000 | 54.4 ± 2.5% | | 297 |
-| Hard (`hard*0.3`) | Commander pods, from 1630000 | 52.4 ± 4.2% | 49.0 ± 2.7% | 149 |
-
-- The rules for overlooked plays, Normal against `normal*1:sense=52`: 51.6 ± 1.1% in duels of which half are themed Commander decks (`duels`, 1,000 deals from seed 1010000). Half the worth of a held answer (rule 94) gives most of it: 51.4 ± 0.9% (800 deals from 910000); the Equipment's attack (rule 93) alone 50.2 ± 0.6% (475 deals from 940000), and the rules 53 to 59 alone 49.7 ± 0.6% in duels of every pairing. Permanents left in hand with the mana for them fall from 183 to 67 turns per 100 duels, slips stay even (61 and 65 per 100 over 120 duels), and a thought applies 2% more answers. In Commander pods (`tables`) 54.2 ± 4.5% over the 107 deals that ended within the time given (seeds from 1020000 and 1120000). Hard (`hard*0.3`, `duels`) splits every one of 47 deals: no result yet that tells it from the same bot without them.
-- Asked at the end step before its own turn (Normal against `normal*1:windows=bare`): 51.1 ± 0.6% in duels of every pairing (2,000 deals from seed 860000), 49.9 ± 0.9% in duels of which half are themed Commander decks (`duels`, 800 deals from 850000), 51.0 ± 2.5% in precon pods (199 deals from 1140000).
-- Matches and slips not said to have the windows of a live table come from games that ask at every priority: they compare the policies at such a table, where a play kept for an opponent's end step gets its moment.
-- The counts with `SENSE` below come from detectors that played on at the real table; in redealt worlds they note about a tenth fewer.
-- Slips per 100 games of Normal (`SENSE=0` against the rules): over 60 Commander pods missed kills 110 and 0, plays that hurt their own seat 138 and 27, abilities for nothing 52 and 30, open players spared 263 and 142, wrong names 25 and 3, unblocked deaths 8 and 0; over 200 duels missed wins 10 and 0, plays that hurt their own seat 5.5 and 3.
-- The common-sense rules play even against `plain-normal`: 49.8 ± 4.7% in precon pods and 49.2 ± 1.3% in duels, 200 deals each.
-- Slips per 100 pods of the real precons, Normal, on 100 deals no rule was made on (seeds from 90000, `SENSE=12`, the rules of play alone, against all of them): 1181 and 303. Fetch lands left uncracked 352 and 1, a worse card or target picked 156 and 80, open players spared 125 and 6, cards that find others held 113 and 38, mana spent early 61 and 10, engines risked 57 and 1, a worse answer 42 and 15, a small X 39 and 14, crews larger than needed 38 and 0, Equipment left lying 29 and 8. Unchanged: castable permanents held 33 and 33, plays that hurt their own seat 24 and 25. On the same five pods Hard ended six turns with a permanent castable and nothing held without the rule `Late`, and none with it.
-- The needs rules show no loss of strength for Normal (`normal` against `sense-12`): 50.5 ± 7.1% over 190 games in pods of precon and themed decks (`tables`), 55.0 ± 5.6% over 300 in pods of duel decks, 52.5 ± 4.9% over 400 duels, 50.7 ± 5.7% over 300 with `DECKS=auras`. Hard is not measured: 12 of 24 duels.
-- Real precons, Normal, 394 pods: the weakest are Built From Scratch (C14), 1 win in 26, and Counter Intelligence (EOC), 0 in 16, where a seat wins 25%; both are mostly among the first two seats out. With 182 precons and few games each, no other result stands out from chance.
-- The combat rules 80 to 86 against the same level without them, equal work (95% intervals): Normal 55.8 ± 2.7% over 400 duels (`DECKS=all`), undecided in pods of `tables` (56 ± 10% over 90 games); Hard at 0.3 of its budget 52.5 ± 3.4% over 160 duels, undecided. `examples/combat_gaps.rs` counts how often they change a declaration and what that is worth.
-- The rules that mend single positions, Normal against itself without the one (precons): no change in strength, kept for the positions (`tests/game/brain_questions.rs`).
-
-| Rule | Games | Won | Opponents outlasted | Deals |
-| --- | --- | --- | --- | --- |
-| Modes that cost mana compared (`Rule::Priced`, 77) | Commander pods, from 1720000 | 50 ± 0% | 50 ± 0% | 227: no deal differs |
-| An X before combat judged by the attack (`Rule::Reach`, 78) | Commander pods, from 1700000 | 49.9 ± 0.8% | 49.9 ± 0.4% | 399 |
-| Half the toughness of a wall (`Rule::Walls`, 79) | Commander pods, from 1710000 | 49.6 ± 1.4% | 49.8 ± 0.9% | 400 |
-| The same | duels, from 1730000 | 50.1 ± 0.6% | | 400 |
-
-- Blocks by arithmetic (`Rule` 73 and 74: one attacker's damage is shared out and each strike counted instead of played out, `brain/reckon.rs`), against the same bots with the former reading (`pack=5`), fresh precon pods and duels. The same strength at a tenth of the work on crowded boards: the bound set beforehand for that was a lower end of 49% outlasted in the first two rows, their middle at 49% won, and no row wholly below even. The last row has the lowest middle; the three pod rows weighed together give 49.9 ± 0.7% outlasted.
+Rules 73 and 74 against the same bots without them (`pack=5`): the same strength at a tenth of the work on crowded boards. The three pod rows weighed together give 49.9 ± 0.7% outlasted.
 
 | Games | Won | Opponents outlasted | Deals |
 | --- | --- | --- | --- |
-| Normal, pods, from 1820000 | 49.4 ± 1.4% | 49.8 ± 0.8% | 599 (one without an end left out on both sides) |
-| Hard (`hard*0.3`), pods, from 1830000 | 50.8 ± 3.3% | 51.7 ± 2.0% | 300 |
-| Normal, duels, from 1850000 | 49.4 ± 1.2% | | 400 |
-| Hard on the live clock, pods, from 1840000 | 47.8 ± 4.2% | 47.9 ± 2.5% | 200 |
+| Normal, pods | 49.4 ± 1.4% | 49.8 ± 0.8% | 599 |
+| Hard (`hard*0.3`), pods | 50.8 ± 3.3% | 51.7 ± 2.0% | 300 |
+| Normal, duels | 49.4 ± 1.2% | | 400 |
+| Hard on the live clock, pods | 47.8 ± 4.2% | 47.9 ± 2.5% | 200 |
 
-  - Where the two block differently, both played out in redealt worlds (points of a hundred): 2.6 ± 0.8 on 740 declarations of the 119 games the code was improved on, 1.6 ± 0.8 on 667 of 120 fresh games (from 1860000). On the fresh ones: up to 9 pairs of attacker and blocker −0.1 ± 0.5, 10 to 29 pairs 7.9 ± 3.7, 30 and more 14.0 ± 9.1.
-  - A quick declaration on a playout board costs 251 M instructions instead of 3,533 M (big board), 106 M instead of 1,077 M (tokens) and 23 M as before (mana rocks).
-- Engine answers a second in a playout (`board_cost all 400`, median of 11 runs): big board 6,780, tokens 8,511, mana rocks 6,240, early 36,000; 2.4 to 3.5 times those of the engine without the layers of the changed permanents alone (`docs/performance.md`, Playouts).
-- What a creature leaves, toughness that deals damage, truces and turns to come (`Rule` 87 to 89 and 98), against the same level without the rule. A rule stays when neither share lies below even with its whole interval and the lower end of the opponents outlasted is above 48%; it is a gain when a share lies above even with its whole interval. "Swapped in": that many cards of the kind in each precon (`LEAVES`, `STURDY`, `TRUCES`, `TURNS` of the tournament).
+- Where the two block differently, both played out in redealt worlds, arithmetic is worth 1.6 ± 0.8 points of a hundred more (667 declarations of 120 fresh games): nothing up to 9 pairs of attacker and blocker, 7.9 ± 3.7 for 10 to 29 pairs, 14.0 ± 9.1 for 30 and more.
+- A quick declaration on a playout board costs 251 M instructions instead of 3,533 M (big board), 106 M instead of 1,077 M (tokens) and 23 M either way (mana rocks).
+- Engine answers a second in a playout (`board_cost all 400`, median of 11 runs): big board 6,780, tokens 8,511, mana rocks 6,240, early 36,000 ([performance.md](performance.md), Playouts).
 
-| Rule | Games | Won | Opponents outlasted | Deals | |
-| --- | --- | --- | --- | --- | --- |
-| Creatures that leave something (87) | Normal, pods, 12 swapped in, from 1870000 | 51.7 ± 2.7% | 51.0 ± 1.4% | 300 | kept |
-| Damage by toughness (88) | Normal, pods, 12 swapped in, from 1880000 | 50.2 ± 2.2% | 49.7 ± 1.2% | 300 | kept, no gain |
-| Truces (89) | Normal, pods, 3 swapped in, from 1890400 | 51.5 ± 1.2% | 50.5 ± 0.4% | 300 | gain |
-| Turns and losses to come (98) | Normal, pods, 6 swapped in, from 1895000 | 51.5 ± 1.9% | 51.1 ± 1.0% | 300 | gain |
-| All four | Normal, pods, ordinary, from 1900000 | 50.1 ± 1.2% | 49.7 ± 0.5% | 400 | even |
-| All four | Hard (`hard*0.3`), pods, ordinary, from 1910000 | 50.0 ± 2.4% | 49.8 ± 1.2% | 100 | no large loss |
+### Loops at a crowded table
 
-  Where the blocks of 300 games (from 1861100) differ because of rule 87, they are worth 6.7 ± 5.1 points of a hundred more, both played out in redealt worlds (37 of 1,999 declarations).
+With loops that run until the seat has what it can use, a turn in which 106 Ondu Spiritdancers waited on each other takes 1,512 answers instead of 8,000. At a table made for it (`tests/game/brain_loops.rs`) four seats that each copy what the others make need 555 answers instead of 2,694. In 199 pods of the real precons two games change, and the longest turns stay at 2,524, 578 and 495 answers.
 
-- What comes later, the rest of the turn and what no zone shows (`Rule` 100 to 112), by the same bound; each group on precons with cards of its kinds swapped in (`STAGES`, `CROWNS`, `STORES`, `OPENERS`, `AGAINS`, `TOPS`), the last rows on precons as they are.
+### Tried and not kept
 
-| Rules | Games | Won | Opponents outlasted | Deals | |
-| --- | --- | --- | --- | --- | --- |
-| What is lost anyway is no price (100) | Normal, pods, from 1920000 | 50.0 ± 0.5% | 50.0 ± 0.1% | 300 | kept, no gain |
-| The same | Hard (`hard*0.3`), pods, from 1925000 | 51.3 ± 2.6% | 50.9 ± 1.5% | 150 | kept |
-| What comes later (101, 109 to 111; `pack=7`) | Normal, pods, 16 swapped in, from 1930000 | 51.3 ± 2.2% | 50.4 ± 1.3% | 300 | kept |
-| The rest of the turn (100, 102, 105 to 107; `pack=8`) | Normal, pods, 14 swapped in, from 1931000 | 51.8 ± 2.8% | 50.4 ± 1.4% | 300 | kept |
-| What no zone shows (103, 104, 108; `pack=9`) | Normal, pods, 12 swapped in, from 1932000 | 49.2 ± 1.5% | 49.7 ± 0.8% | 299 (one without an end left out on both sides) | kept, no gain |
-| Who saves nothing at home attacks (112) | Normal, pods, from 1941000 | 50.5 ± 0.9% | 50.3 ± 0.5% | 299 (one that ended in an engine error left out) | kept, no gain |
-| All of them (`sense=99` as the other side) | Normal, pods, from 1935000 | 51.9 ± 2.2% | 50.7 ± 1.1% | 400 | even |
-| All of them | Normal, duels, from 1936000 | 50.8 ± 1.3% | | 400 | even |
-| Everything since 0.2.233 (73, 74, 87 to 89, 98, 100 to 112; `pack=10` as the other side) | Normal, pods, from 1970000 | 53.5 ± 2.8% | 50.7 ± 1.6% | 300 | gain in games won |
+None of these is in the bots:
 
-  - Attacks that differ, both played out in redealt worlds (points of a hundred): who saves nothing at home attacks (112) 0.8 ± 1.6 on 9 in 60 pods from 1940000 and 0.8 ± 1.3 on 24 in 240 pods from 1940060. Tried and out: all attack where the attacks to come are lethal whatever stays home, 0.6 ± 1.4 on 16 and 0.0 ± 0.0 on 36 in the same pods.
-  - The plays Normal puts aside by a rule of its own, played out against the pass it gives instead (`question_bench`, `REFUSED=1`, 40 pods from 1950000, 136 plays): what changes nothing that lasts −0.1 ± 1.1 on 92, what costs more than it brings 0.1 ± 1.2 on 18, what was made this turn 1.1 ± 3.2 on 14, a sweep of the own side −2.2 ± 2.6 on 6. None is shown to give up a play worth making.
-  - Unplayed cards, the 5,000 most played, the same program without and with these rules: never cast 85 and 73 of 4,238 that could be, cards that wait for a moment 65 and 47 of 555, abilities never used 228 and 187 of the 889 cards that have one to use. What is left: tutors that put a card in the graveyard or name one (Gamble, Buried Alive), costs paid with cards (Cathartic Reunion), spells that strengthen an attack to come (Sozin's Comet, Savage Order).
-
-- The rules for the questions of a play (60 to 69), Normal with them against without (`sense=59`), which knows 13 of the 24 positions:
-  - Answers that differ, both played out in 12 redealt worlds (40 Commander pods from seed 6000, points of a hundred, 95% intervals): targets 3.4 ± 2.1 on 3.2 answers a pod, yes or no 7.1 ± 3.6 on 0.3, cards 0.3 ± 3.2 on 0.5, priority −1.5 ± 2.4 on 1.5. Alone, targets judged by the attack they lead to (66) gain 4.9 ± 3.7 and those chosen in combat judged after it (65) 3.6 ± 2.7; the others mend positions and are rare or even.
-  - Pods (`tables`): 51.5 ± 4.3% won and 50.2 ± 2.3% outlasted over 360 games from 410000, 49.6 ± 5.1% and 49.8 ± 2.8% over 240 from 440000: even.
-  - Hard at 0.3 of its budget (`tables`, 48 games from 430000): 45.8 ± 12.8% won, 50.5 ± 5.1% outlasted: undecided.
-  - Slips per 100 pods (100 from 420000), all rules against those to 59 (`SENSE=59`): 272 and 371; a worse card or target picked 34 and 39, a worse mode, yes or number 3 and 4, a small X 9 and 9, a kill missed 0 and 9, a permanent left in hand 2 and 10. Ten of the worse choices and small X were read: the bot was wrong in three (rules 57, 77 and 78 mend them), the detector in five (it judges a choice made before a combat by the turn's end as well, and an X that counts targets ends where they do), two are open.
-  - Cost: Normal simulates 3.2 answers a decision instead of 2.2 (1.7 ms instead of 1.5), Very Hard's thoughts 0.7% more.
-  - No gain, not kept: no target where none need be taken (two answers changed in 30 pods); yes or no, cards and options before combat judged by the attack (3.9 ± 5.1 on 17 answers, 5.4 ± 10.3 on 15, −24 on 2).
-- Evaluation fits so far (`eval_tune`, SPSA over the 32 policy constants) lowered the held-out loss but played even or lost suite cases, so the hand-set values stay.
+| Tried | Result |
+| --- | --- |
+| `Deep::doubt` 0.5 | 46 ± 10% (41 pod deals) |
+| Rollouts that stop short of a round of the table, that judge only the seat's own casts, or that try activated abilities | not one result changed in 72 duel deals for the last |
+| Hard's number of searches for Normal in place of 40 | 59.6%, but it aimed a Pacifism at its own team in Two-Headed Giant |
+| The least valuable of its own first where a permanent of the seat's own has to be given up | 10 ± 10 fewer slips per 100 pods for Normal (298 pods), 8 ± 16 for Hard; with rules 50 and 51 Normal wins 49.0 ± 2.3% (199 deals) |
+| Abilities and card-finding instants kept for an end step used in the second main phase instead, once an answer in hand no longer needs the mana | 45.8 ± 4.3% won, 48.9 ± 2.3% outlasted (71 deals) |
+| Each attack Hard compares played in four redealt worlds and on once round the table | 49.2 ± 7.7% won, 47.7 ± 4.8% outlasted (61 deals), for six times the simulated answers an attack, though over 400 attack positions its picks are worth 1.7 ± 1.0 points of a hundred more |
+| All creatures attack where the attacks to come are lethal whatever stays home | 0.6 ± 1.4 points on 16 attacks, 0.0 ± 0.0 on 36 |
+| No target where none need be taken | two answers changed in 30 pods |
+| Yes or no, cards and options before combat judged by the attack | 3.9 ± 5.1 points on 17 answers, 5.4 ± 10.3 on 15, −24 on 2 |
+| Evaluation fits (`eval_tune`, SPSA over the 32 policy constants) | a lower held-out loss, but even play or lost suite cases |

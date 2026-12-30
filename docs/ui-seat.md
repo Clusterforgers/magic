@@ -66,7 +66,7 @@ A pod in a column takes the column's height, top to bottom in one order: name, l
 
 ## Why this layout
 
-Four layouts were built over the same scene and shown to readers who saw one picture each and answered the same six questions about what the pod tells (piles, effects, damage), each with a confidence from 1 to 10.
+Four layouts over the same scene, each read by one reader who answered the same six questions about what the pod tells (piles, effects, damage) with a confidence from 1 to 10. Layout D stands, with the reason of the playable card added.
 
 | Layout                                                      | Confidence, questions 1 to 6 | What went wrong                             |
 | ----------------------------------------------------------- | ---------------------------- | ------------------------------------------- |
@@ -75,9 +75,9 @@ Four layouts were built over the same scene and shown to readers who saw one pic
 | C: one list, exile told by a sign                           | 3 1 3 4 2 2                  | graveyard and exile were mixed up           |
 | D: counts, then graveyard cards, then "In exile"            | 7 8 3 9 3 5                  | the reason of the playable card was missing |
 
-D is built, with the reason added. No reader found what stops the life gain without a press, or read a damage chip as damage taken: a press on either says it in a sentence. One reader for each picture is weak evidence for the size of a difference.
+No reader found what stops the life gain without a press, or read a damage chip as damage taken: a press on either says it in a sentence. One reader for each picture is weak evidence for the size of a difference.
 
-Three forms of the zone marks were shown blind over the same scenes (a low pod, four seats, a phone), two readers each; the numbers are their confidence from 1 to 10 in the right meaning, "wrong" stands where they named another.
+Three forms of the zone marks over the same scenes (a low pod, four seats, a phone), two readers each. The numbers are their confidence in the right meaning, "wrong" stands where they named another. Words stand.
 
 | Mark             | Signs (skull, ban, crown) | Clearer signs (gravestone, leaving card) | Words |
 | ---------------- | ------------------------- | ---------------------------------------- | ----- |
@@ -98,5 +98,6 @@ Most harmful first.
 ## Checks
 
 - `e2e/seat-cases.spec.ts` with `e2e/seatAudit.ts`: every case at five sizes in six tables: text cut without a sign, parts that overlap or leave the pod, unused height, press areas, a name cut to a letter; every chip of a phone's pod 44 px to a finger, also in a low window; and the middle of a pod that can be picked.
+- **Mana**: the flows of `web/bench/flows/mana.mjs` play lands that make more than one; what the number counts is said in [The layout](#the-layout).
 - `e2e/pod-stable.spec.ts`: nothing moves. `e2e/paint-marks.spec.ts`: contrast.
 - The flows `flashback`, `why-no-life`, `commander-damage`, `graveyard-watch`, `graveyard-full-hand`, `graveyard-goals` and `quick-targets` of the measure ([ui-measure.md](ui-measure.md)).

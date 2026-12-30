@@ -1,10 +1,20 @@
 # Player stats
 
-What the stats page says about the players of a small circle, where the ideas come from, and which words it uses.
+What the stats page says about the players of a small circle, where the ideas come from, and which words it uses. The server's side: [server.md](server.md), Player statistics.
+
+| Looking for | Section |
+| --- | --- |
+| Why there is no ranking, badge or percentage | [What makes stats fun between friends](#what-makes-stats-fun-between-friends) |
+| Why the page looks as it does | [Three directions](#three-directions) |
+| What stands on which page, and in which words | [The pages](#the-pages), [Words](#words) |
+| Add, strike or tune a title or an award | [Titles](#titles), [Awards](#awards) |
+| Endpoints, and who may see whose numbers | [Facts](#facts), [Who sees what](#who-sees-what) |
+| How something is counted; when to raise `FACTS_VERSION` | [The fold](#the-fold) |
+| What a style reads, and the proof an axis needs | [Styles](#styles), [Axes](#axes) |
 
 ## What makes stats fun between friends
 
-Read from the pages named, most of them through a search's summary of them, so a row carries the idea and not a measured effect.
+Most sources were read as summaries, so a row carries the idea and not a measured effect.
 
 | Idea | Why it works | What we do with it | Source |
 | --- | --- | --- | --- |
@@ -26,7 +36,7 @@ Read from the pages named, most of them through a search's summary of them, so a
 
 ## Three directions
 
-`/dev/stats?look=a|b|c` draws three pages over the same made-up circle. Three fresh readers saw each (a small language model with one picture and four questions, [ui-measure.md](ui-measure.md), Readers); three show what confuses, not how often.
+`/dev/stats?look=a|b|c` draws three pages over the same made-up circle. Three fresh readers saw each ([ui-measure.md](ui-measure.md), Readers); three show what confuses, not how often.
 
 | Direction | What readers took from it | What confused them |
 | --- | --- | --- |
@@ -34,19 +44,31 @@ Read from the pages named, most of them through a search's summary of them, so a
 | B, two rivals and who hits whom | who goes for whom and who beats the viewer, all three | how anybody plays; the highlighted cells; the games neither of the two won; one would not show a page that leads with their losses |
 | C, the story of the circle | how each friend plays, the last game, records to brag about | "the usual here"; wins beside each name, which two of three would keep to themselves |
 
-The page is A's cards inside C's order, with B's pair and table under them. It leaves out what confused: no bare numbers on a card, no wins beside a name, "the others average", a table with its reading above it, and the games neither won counted in the sentence.
+The page is A's cards inside C's order, with B's pair and table under them. It has no bare numbers on a card and no wins beside a name; it says "the others average", puts the reading above each table and counts the games neither of two won in the sentence.
 
 ## The pages
 
-- `/stats` (`features/stats/CirclePage`): the last game with its awards; a card for each player (name, deck colours, commander, title with the number behind it, a line from a real game, whom they hit hardest); "You against…" with who beats the viewer the most, and a way to put any two side by side; who hits whom as a table; the records, six and then all; a record a moment tells of (biggest hit, closest call, most knock-outs, fastest win) opens the replay at that moment (`momentOf`).
-- `/stats/<player>` (`PlayerPage`): the card laid wide; five styles, each a mark between two poles with how sure it is; a usual game beside what the others average and the most ever; decks; their best moments, each a press away in the replay (`BestMoments`; [replays.md](replays.md), Moments); everybody they met. People, bots and Delves are three pages of numbers (`?games=bots|delves`), never one.
+- `/stats` (`features/stats/CirclePage`), from top to bottom:
+  - the last game with its awards;
+  - a card for each player: name, deck colors, commander, title with the number behind it, a line from a real game, whom they hit hardest;
+  - "You against…" with who beats the viewer the most, and a way to put any two side by side;
+  - who hits whom as a table;
+  - the records, six and then all. One a moment tells of (biggest hit, closest call, most knock-outs, fastest win) opens the replay at that moment (`momentOf`).
+- `/stats/<player>` (`PlayerPage`): the card laid wide; five styles, each a mark between two poles with how sure it is; a usual game beside what the others average and the most ever; decks; the best moments, each a press away in the replay (`BestMoments`; [replays.md](replays.md), Moments); everybody they met. People, bots and Delves are three pages of numbers (`?games=bots|delves`), never one.
 - `/stats/<player>/vs/<player>` (`VersusPage`): any two of the circle, either of whom can be changed in place; a sentence, a table of five numbers with bars, and their last games. A pair with an uneven share of attacks says so with the even share beside it.
-- The end screen: up to three awards (`EndAwards`, loaded after the result) in room that is kept from the start, and a Stats button. A game the server has not counted yet is asked for again after 1, 2, 4 and 8 seconds; then the room says where the awards will be. Under them stand the best two or three moments of the game (`features/replay/EndMoments`), each a press away in the replay; a game whose replay is not made yet is asked for at the same pace.
+- The end screen: up to three awards (`EndAwards`, loaded after the result) in room that is kept from the start, and a Stats button. Under them stand the best two or three moments of the game (`features/replay/EndMoments`).
+  - A game not counted yet, or whose replay is not made yet, is asked for again after 1, 2, 4 and 8 seconds; then the room says where the awards will be.
 - Settings: "Show my stats to people I have played with".
 
-Wins stand on the viewer's own page and on a pair's page; the list of rivals tells the score of the one who beats the viewer the most and of nobody else, so that no page opens on a list of losses. A friend's page says how many games they finished. The even share of wins stands beside the viewer's own only where they passed it.
+### Words
 
-Eight fresh readers saw the page (four at 1400 px, four at 390 px). All eight named who hits the viewer hardest, how a friend plays and who beats the viewer the most, and all eight would show their part to a friend. All eight also said that a friend with 2 wins in 22 games would be hurt by the score in the list, and none found how to compare two others; so the list tells one score and a button compares any two. Two more readers, one at each width, both named that button and found no sentence that shames. Five of eight ask what "Legendary Player" means; it is the type line of a Magic card, and the number under it says what the title rests on.
+- Wins stand on the viewer's own page and on a pair's page. The list of rivals tells the score of the one who beats the viewer the most and of nobody else, so that no page opens on a list of losses. A friend's page says how many games they finished.
+- The even share of wins stands beside the viewer's own only where they passed it.
+- Any two players are compared behind one button, since the list shows one score.
+
+What decided this: all of eight fresh readers (four at 1400 px, four at 390 px) said that a friend with 2 wins in 22 games would be hurt by a score in the list, and none found how to compare two others. With one score and the button, two more readers named the button and found no sentence that shames. All eight named who hits the viewer hardest, how a friend plays and who beats the viewer the most. Five of eight ask what "Legendary Player" means: it is the type line of a Magic card, and the number under it says what the title rests on.
+
+### Empty and failed states
 
 | State | What stands there |
 | --- | --- |
@@ -59,9 +81,11 @@ Eight fresh readers saw the page (four at 1400 px, four at 390 px). All eight na
 
 ## Titles
 
-A title says how somebody plays, never how well. Strike one by deleting its entry in `web/src/features/stats/titles.ts`; the player gets their next one.
+A title says how somebody plays, never how well. To strike one, delete its entry in `web/src/features/stats/titles.ts`; the player gets their next one.
 
-A counted title goes to a player who does at least 1.15 times what the others average, after five games at the others' average are mixed into their own, and at least four times in all. A title needs five games between people. The strongest difference in the circle takes its title first and no title is given twice.
+- A counted title goes to a player who does at least 1.15 times what the others average, after five games at the others' average are mixed into their own, and at least four times in all.
+- A title needs five games between people.
+- The strongest difference in the circle takes its title first, and no title is given twice.
 
 | Title | For the most, a game, of |
 | --- | --- |
@@ -96,7 +120,7 @@ A counted title goes to a player who does at least 1.15 times what the others av
 
 ## Awards
 
-Each goes to the one seat with the most of it, never to two that tie, and not under the least number. The clearest lead comes first, each player gets at most one, a game gives at most three. Bots are compared and get none (`awards.ts`).
+An award goes to the one seat with the most of it, never to two that tie, and not under the least number. The clearest lead comes first, each player gets at most one, a game gives at most three. Bots are compared and get none (`awards.ts`).
 
 | Award | For |
 | --- | --- |
@@ -129,12 +153,12 @@ Under 15 of 100 from the middle a style names no side and says "In the middle". 
 
 ## Facts
 
-`GET /api/stats/*` answers in the types of `crates/mtg-protocol/src/rest/stats.rs`, each field documented there. `crates/mtg-protocol/tests/fixtures/stats.json` holds every answer for six invented players (40, 31, 22, 12, 5 and 2 games) as the first of them sees the circle: `circle`, `players.<user>`, `empty` (a kind without games), `between.<user>/<other>`, `game` and `sharing`.
+`GET /api/stats/*` answers in the types of `crates/mtg-protocol/src/rest/stats.rs`, each field documented there. `crates/mtg-protocol/tests/fixtures/stats.json` holds one answer of every kind for six invented players.
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /api/stats/circle` | `CircleStats`: that circle with the `PlayerStats` of each account in games between people, which is all `/stats` asks |
 | `GET /api/stats/players` | `StatsCircle`: the asker, the accounts it finished a game with, the records among them |
+| `GET /api/stats/circle` | `CircleStats`: that circle with the `PlayerStats` of each account in games between people, which is all `/stats` asks |
 | `GET /api/stats/players/{user}?games=people\|bots\|delves` | `PlayerStats` |
 | `GET /api/stats/players/{user}/moments?games=people\|bots\|delves` | `BestMoments`: the player's best moments, for whoever may see their numbers |
 | `GET /api/stats/between/{user}/{other}` | `StatsBetween` |
@@ -145,7 +169,7 @@ An account the asker may not see answers 404 like one that does not exist.
 
 ### Who sees what
 
-- An account sees itself and the accounts it finished a game with. "Show my stats to people I have played with" (on until changed) hides an account from everybody else: from the circle, its page, head-to-head numbers, rivals, averages, records and its seat in a shared game.
+- An account sees itself and the accounts it finished a game with. "Show my stats to people I have played with" (on until changed) hides an account from everybody else, in every list, number, average and record and in its seat of a shared game.
 - A seat of a hidden account, of a guest or of an account since removed keeps its name, place and commanders in `GameStats` and tells nothing it did or bore.
 - `GameStats` is for the accounts that held a seat. A game that is over and not counted yet is `404 not_counted` with `Retry-After`.
 - Only finished games count. A deck's name is told to its own player, or to all when its list is public. A card that was face down as it was cast or dealt damage has no name. Nothing says what a hand or library held.
@@ -153,7 +177,7 @@ An account the asker may not see answers 404 like one that does not exist.
 
 ### The fold
 
-`crates/mtg-stats` does no IO. `Table::from_setup` lays the table out under the engine's object ids, `fold` goes over the log once and gives `GameFacts`, and `fold_stored` does the same from stored JSON, skipping and counting an event it cannot read. `sums.rs` makes every answer from the facts of many games and the set of accounts the reader may see.
+`crates/mtg-stats` does no IO: `fold` goes over the log once and gives `GameFacts`, `fold_stored` does the same from stored JSON and skips and counts an event it cannot read. `sums.rs` makes every answer from the facts of many games and the set of accounts the reader may see.
 
 What the wire docs leave open:
 
@@ -172,7 +196,7 @@ What the wire docs leave open:
 
 `FACTS_VERSION` stands for these rules and the fold. Raise it with every change of either: stored facts of another version count for nothing and are counted again.
 
-### Styles
+### Axes
 
 An axis reads one game as a place between two marks (`style.rs`) with a weight, 1 for a game that gave plenty of chances. A value is the weighted mean over the games, mixed with four games' worth of the middle, so few games stay near it; `sure` falls with the spread between games. An axis shows from five games that say something. The middle is where bots of the usual level play at tables of four.
 

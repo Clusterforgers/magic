@@ -1,7 +1,8 @@
 //! Counts the questions one play asks: seeded bot games favour each card, and every cast, activation and resolution of it
 //! is one flow. Prints a tab-separated line per card and flow with how often it was seen, the most and the usual number
 //! of questions and the longest run of kinds: `flow_count <file with one card name per line> [seeds]`
-//! (`docs/ui-audit-abilities.md`). A question with one legal answer in sight counts as `auto`, since the table answers it.
+//! (`docs/ui-measure.md`, How many questions a play asks). A question with one legal answer in sight counts as `auto`,
+//! since the table answers it.
 #![allow(clippy::print_stdout, clippy::unwrap_used)]
 
 use std::collections::BTreeMap;

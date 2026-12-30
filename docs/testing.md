@@ -2,6 +2,22 @@
 
 How the checks run, what they select, and how a new worktree starts from a warm build.
 
+| Looking for | Section |
+| --- | --- |
+| Which check do I run, and who runs which? | [Commands](#commands) |
+| Where does a new test go? | [Test binaries](#test-binaries) |
+| A test is slow, or fails only in a slice | [Slow tests](#slow-tests), [Seed slices](#seed-slices) |
+| Does every Commander card still play automatically? | [Slow tests](#slow-tests), `automatic::` |
+| Repeat a seeded failure, hunt with many bot games | [Seed slices](#seed-slices), [Campaigns](#campaigns) |
+| Read whole games against the rules | [Judged games](#judged-games) |
+| How does a run use cores, memory and Postgres? What makes it skip a phase? | [Running](#running) |
+| Why does a card's verdict not change? | [Kept verdicts](#kept-verdicts) |
+| A walk names my card | [Card walks](#card-walks) |
+| Try one situation at a real table | [Dev table](#dev-table) |
+| Which suite covers a game mode? | [Game modes and tournaments](#game-modes-and-tournaments) |
+| Where do build and test time go? | [Build](#build), [Costs](#costs) |
+| Start a new worktree warm | [Warm worktrees](#warm-worktrees) |
+
 ## Commands
 
 | Command | Who | Runs |
@@ -16,6 +32,8 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 
 - The gate aims at 10 to 15 minutes for an engine and web change on an idle 8-core machine. What it leaves out runs in `affected` on `main` after the release, so coverage only lands later. `check.sh` never runs Playwright; the release gate runs the key specs beside it.
 - The diff is taken against the merge-base with `origin/main` (`BASE` names another; `gate BASE HEAD` compares two commits). `--list` prints the selection and exits; `--force` reruns phases that passed; `--stop` ends at the first failure (`fast` always does). A change to the check scripts alone selects no crate in the gate and every crate in `affected`; a change to `web/src/protocol` selects `mtg-protocol`'s tests only.
+- `node scripts/doc-links.mjs` names every dead pointer into `docs/`, from the notes and from comments in code, and fails on one.
+- `node scripts/order-lists.mjs` rebuilds the two lists, `docs/ROADMAP.md` and `docs/cards-backlog.md`, from `research/order.tsv` (`--dry` only tells what it would do).
 - The script tests (`scripts/tests/*.sh`) depend on no other process, clock or file: `probe.bash` gives each case its own scratch directory and drops the running check's knobs and lock fds.
 
 ## Seed slices
@@ -23,7 +41,7 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 - The seeded suites (bot-game campaigns, fuzz tables, house-rule and many-seat games) are listed in `scripts/seed-slices.txt`, one `<unit> [<test path prefix>]` per line (`<unit> !<prefix>` keeps a part whole). Each test, and each case of a table, falls into one of n slices by a hash of its full name.
 - `MTG_SEED_SLICE=k/n` runs slice k of n, `all` runs them whole. Unset, the gate runs slice `(commit mod 4) + 1` of 4 of the commit checked, so a rerun repeats the same tests and successive commits cover every slice; every other mode runs all. The gate prints `seed slice: k/n` and how many tests each sliced binary runs.
 - A slice holds whole tests, so a campaign keeps every seed of its range: split a long campaign into cases (table sizes, deck families, seed ranges) rather than growing it. A test of a sliced suite may take up to 20 s.
-- A failing test is printed with the command that runs it alone (`cargo test -p <crate> --test <binary> -- --exact <name>`) and the slice. A `for_each_seed` campaign prints its lowest failing seed: `MTG_FUZZ_SEED=<seed>` plays it alone, `MTG_FUZZ_FROM` shifts the seeds, `MTG_FUZZ_GAMES` resizes the campaign.
+- A failing test is printed with the command that runs it alone (`cargo test -p <crate> --test <binary> -- --exact <name>`) and the slice. A `for_each_seed` campaign prints its lowest failing seed: `MTG_FUZZ_SEED=<seed>` plays it alone (after `ulimit -v 12000000` in that shell, so that it cannot eat the memory), `MTG_FUZZ_FROM` shifts the seeds, `MTG_FUZZ_GAMES` resizes the campaign.
 
 ## Campaigns
 
@@ -41,20 +59,34 @@ A judge reads whole games against the Oracle texts and the Comprehensive Rules, 
 - From game 25 on one seat (the game's number modulo the seats) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
 - A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv`, `judge-2.tsv` and `judge-3.tsv` (game, turn, events judged, findings, from the second on also the plays drawn); `research/judge-1.md`, `judge-2.md` and `judge-3.md` hold the measures.
 
-## Running
+## Slow tests
 
 - The slow list `scripts/slow-tests.txt` names tests over 5 s (substrings of the test path, one per line). The gate passes them as `--skip`; `affected` and `all` run them. A test over 5 s not on the list (over 20 s in a sliced binary) is printed at the end with the 20 slowest tests and each binary's seconds.
-- Automatic play cannot fall unnoticed: `automatic::` (`mtg-cli`, slow list) judges every Commander-legal card of the cached Oracle Cards file as `coverage --all` does and fails naming each card that joins `crates/mtg-cli/tests/fixtures/not_automatic.tsv`, the committed list of those that do not play automatically; `MTG_UPDATE_AUTOMATIC=1` rewrites it. The tests on the card cache (`automatic::`, `drafts::`, `hand_written::`, `fixture_real::`) read `MTG_REAL_DATA_DIR`, else `MTG_CACHE_DIR`, else the `mtg-cli` cache.
+- Automatic play cannot fall unnoticed: `automatic::` (`mtg-cli`, slow list) judges every Commander-legal card of the cached Oracle Cards file as `coverage --all` does and fails naming each card that joins `crates/mtg-cli/tests/fixtures/not_automatic.tsv`, the committed list of those that do not play automatically; `MTG_UPDATE_AUTOMATIC=1` rewrites it. The tests on the card cache (`automatic::`, `drafts::`, `hand_written::`, `fixture_real::`) read `MTG_REAL_DATA_DIR`, else `MTG_CACHE_DIR`, else the `mtg-cli` cache. A cloud session has no card download, so they fail or skip there.
+
+## Test binaries
+
+- The integration tests of a crate share one binary (`tests/it/main.rs`). `mtg-testkit` has one per family instead (`tests/<family>/main.rs`, helpers in `tests/common`, included with `#[path]`): `abilities`, `casting`, `combat`, `fuzz` (files A to L), `fuzz_mz` (M to Z), `game`, `mechanics`, `objects`, `plays`, `walks` and `cost`, whose one test counts allocations with dhat, which counts the whole process. A new file joins its mechanic's family, `mechanics` otherwise.
+- `plays` runs the tables of real cards in `tests/plays/scripts/*.play`, one file per mechanic, written in the words `tests/plays/script.rs` explains. The cards come from the corpus fixtures, else from `tests/plays/cards.jsonl`; a card neither a rules file nor the compiler plays comes with its draft (`crates/mtg-cli/drafts`), whose failures are errors there. `PLAY_FILE=<path> cargo test -p mtg-testkit --test plays a_file_named -- --nocapture` plays one file, `PLAY_ONLY` one table of it.
+- A test that waits for another piece of work is `#[ignore = "<piece>"]` and runs with `--include-ignored` once it lands.
+- A limit on work counts the processor time of its thread (`mtg_testkit::stopwatch::Stopwatch`: `worked`; `awake` for a span that may also sleep), so a busy computer fails none. The clock measures only waits for another process or a refill, times that are only printed, and times compared with a wait the product itself has.
+- A server test finds a card id by name with `common::oracle_id_of`. A walk over every card is cut into parts the shards share out ([Kept verdicts](#kept-verdicts)); another loop over many cards spreads over the cores (`mtg_cards::cores::par_map`), and a sweep of seeded bot games plays each game on a core of its own.
+
+## Build
+
 - The build is one `cargo build --tests --examples --keep-going` of the selected crates, which `cargo test` shares; each test binary then runs as its own process from its crate folder with cargo's test environment and `--report-time`. Crates with doc tests also run `cargo test --doc`.
 - `mtg-features` holds no code: every crate has it as a development dependency, and its manifest asks shared libraries for the features the whole workspace gives them (`ts` is on by default in the crates that have it), so `cargo test -p <crate>` finds the libraries of a workspace build and compiles only its own tests. `scripts/lib/build-units.mjs <crate>..` names the libraries that differ; `scripts/tests/check_features.sh` holds it for every crate but `mtg-db`, `mtg-cli` and `mtg-server`, whose web libraries differ.
-- `mtg-testkit` has one binary per family (`tests/<family>/main.rs`: `abilities`, `casting`, `combat`, `fuzz` (files A to L), `fuzz_mz` (M to Z), `game`, `mechanics`, `objects`, `plays`, `walks`, and `cost`, whose one test counts allocations with dhat, which counts the whole process; helpers in `tests/common`, included with `#[path]`). A new file joins its mechanic's family, `mechanics` otherwise. `plays` runs the tables of real cards in `tests/plays/scripts/*.play`, one file per mechanic, written in the words `tests/plays/script.rs` explains; the cards come from the corpus fixtures, else from `tests/plays/cards.jsonl`; a card neither a rules file nor the compiler plays comes with its draft (`crates/mtg-cli/drafts`), whose failures are errors there. `PLAY_FILE=<path> cargo test -p mtg-testkit --test plays a_file_named -- --nocapture` plays one file, `PLAY_ONLY` one table of it.
 - Clippy (in `target/lint`, a target of its own, so neither waits for the other's lock), then the `cargo check` of the dependents, and the script tests run as units beside the test build.
-- Memory is a budget too: the units running together take at most four fifths of the computer's memory (`MTG_TEST_MEMORY` in MiB replaces what it has), divided by the checks running. A unit counts the most it took in earlier runs (`~/.cache/mtg-check/unit-mem`), 1 GiB without a record, and one that needs more than the budget runs alone.
-- Binaries and the web checks run side by side in a thread budget: the cores (`MTG_TEST_THREADS`, default `nproc`) divided by the checks running, at least 4. Binaries start longest first by their last passing run (`~/.cache/mtg-check/unit-secs.full`; gate runs keep `unit-secs.gate`), each with 2 to 12 threads (`RUST_TEST_THREADS` fixes it). `MTG_ALONE_UNITS` names binaries that run one at a time after the rest (none by default). Compiles take the thread share (`CARGO_BUILD_JOBS` fixes it).
-- A binary whose recorded tests weigh `MTG_SHARD_MIN` seconds (120) or more runs as shards `<binary>#<k>` of about `MTG_SHARD_TARGET` test-seconds (240), cut from its test list (seed slice and slow list applied) longest test first into the lightest shard. Each passing run keeps the seconds of its tests over 0.5 s in `~/.cache/mtg-check/test-secs`. A shard of one `mtg-testkit` campaign plays its seeds on one thread per 90 s of its record, 2 to 8 (`MTG_SEED_WORKERS`). A binary reports one line when its last shard ends; `MTG_CHECK_LOGS` keeps the logs of every process.
-- Each binary of a Postgres crate (`mtg-db`, `mtg-server`, `mtg-cli`) gets a throwaway `postgres:17` container (`MTG_PG_IMAGE`) with `DATABASE_URL` set, since `sqlx::test` names its databases by test path and two runs on one server would collide. Without docker, or with `MTG_PG_SHARED=1`, they share `DATABASE_URL` one binary at a time under a machine-wide lock; the shards of that binary hold it together.
-- A run goes on after a failure: a red clippy still lets the tests run, a crate that does not build leaves the others to build and run, and a failing binary leaves the rest. The run ends red with one list of what failed (phases, tests by name, specs, tests that never finished); `--stop` ends it at the first instead. A process over `MTG_TEST_TIMEOUT` minutes (40) is killed and its tests running over 60 s are named.
-- Stamps: every passed phase is recorded in `~/.cache/mtg-check/stamps`, keyed by content (the crate's and its workspace dependencies' sources, `Cargo.lock`, the toolchain, `.cargo`, `clippy.toml`, `.sqlx`; for `mtg-protocol` also `web/src/protocol`; for the web `web/`, the lock files and the node version). Docs change no key, worktrees with equal content share stamps, and a checked commit needs no new check to release. A gate pass leaves a `gate-test` stamp that `affected` does not accept.
+- The dev profile builds `mtg-core`, `mtg-engine` and `mtg-cards` at `opt-level = 3`, because bot games and corpus walks spend their time there, and so the libraries a card is judged with (JSON, text search, digests, the allocator). `mtg-testkit` and `mtg-protocol` build at level 1: their bots, harness and views take a few percent of a game, so their tests run 2–4% slower than at level 3, and their test binaries build with less than half the instructions. The `mtg-cards` and `mtg-cli` test binaries use the allocator of the server.
+
+## Running
+
+- **Threads**: binaries and the web checks run side by side in a thread budget: the cores (`MTG_TEST_THREADS`, default `nproc`) divided by the checks running, at least 4. Binaries start longest first by their last passing run (`~/.cache/mtg-check/unit-secs.full`; gate runs keep `unit-secs.gate`), each with 2 to 12 threads (`RUST_TEST_THREADS` fixes it). `MTG_ALONE_UNITS` names binaries that run one at a time after the rest (none by default). Compiles take the thread share (`CARGO_BUILD_JOBS` fixes it).
+- **Memory**: the units running together take at most four fifths of the computer's memory (`MTG_TEST_MEMORY` in MiB replaces what it has), divided by the checks running. A unit counts the most it took in earlier runs (`~/.cache/mtg-check/unit-mem`), 1 GiB without a record, and one that needs more than the budget runs alone.
+- **Shards**: a binary whose recorded tests weigh `MTG_SHARD_MIN` seconds (120) or more runs as shards `<binary>#<k>` of about `MTG_SHARD_TARGET` test-seconds (240), cut from its test list (seed slice and slow list applied) longest test first into the lightest shard. Each passing run keeps the seconds of its tests over 0.5 s in `~/.cache/mtg-check/test-secs`. A shard of one `mtg-testkit` campaign plays its seeds on one thread per 90 s of its record, 2 to 8 (`MTG_SEED_WORKERS`). A binary reports one line when its last shard ends; `MTG_CHECK_LOGS` keeps the logs of every process.
+- **Postgres**: each binary of a Postgres crate (`mtg-db`, `mtg-server`, `mtg-cli`) gets a throwaway `postgres:17` container (`MTG_PG_IMAGE`) with `DATABASE_URL` set, because `sqlx::test` names its databases by test path and two runs on one server would collide. Without docker, or with `MTG_PG_SHARED=1`, they share `DATABASE_URL` one binary at a time under a machine-wide lock; the shards of that binary hold it together.
+- **Failures**: a run goes on after a failure: a red clippy still lets the tests run, a crate that does not build leaves the others to build and run, and a failing binary leaves the rest. The run ends red with one list of what failed (phases, tests by name, specs, tests that never finished); `--stop` ends it at the first instead. A process over `MTG_TEST_TIMEOUT` minutes (40) is killed and its tests running over 60 s are named.
+- **Stamps**: every passed phase is recorded in `~/.cache/mtg-check/stamps`, keyed by content (the crate's and its workspace dependencies' sources, `Cargo.lock`, the toolchain, `.cargo`, `clippy.toml`, `.sqlx`; for `mtg-protocol` also `web/src/protocol`; for the web `web/`, the lock files and the node version). Docs change no key, worktrees with equal content share stamps, and a checked commit needs no new check to release. A gate pass leaves a `gate-test` stamp that `affected` does not accept.
 
 ## Kept verdicts
 
@@ -106,7 +138,7 @@ MTG_SERVER_URL=http://127.0.0.1:8301 pnpm --dir web dev --port 6401
 - A card is a corpus card's name, `"Forest*4"` for four; a permanent may be `{card, tapped, sick, counters: [["+1/+1", 2]], on: [seat, place]}`. A library left out is Forests.
 - `records` holds Scryfall records of cards the corpus lacks: each plays the draft of its name (`crates/mtg-cli/drafts`), as if a player had approved it.
 - `cargo test -p mtg-server --example dev_table` starts every named flow.
-- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- triggers`, `-- options`, `-- games 6 330`) counts the lines, ordered triggers, options and questions that are not in the card's words ([ui-audit-abilities.md](ui-audit-abilities.md#words-of-the-questions)).
+- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- triggers`, `-- options`, `-- games 6 330`) counts the lines, ordered triggers, options and questions that are not in the card's words ([ui-measure.md](ui-measure.md#what-a-question-says)).
 
 ## Game modes and tournaments
 
@@ -125,16 +157,11 @@ End-to-end suites, in `crates/mtg-server/tests/it/` unless named otherwise.
 
 Specs run side by side with ports of their own (`E2E_WEB_PORT`, `E2E_SERVER_PORT`, `E2E_DEV_WEB_PORT`, `E2E_ACCOUNTS_WEB_PORT`, `E2E_ACCOUNTS_SERVER_PORT`) and one client: `pnpm build` once, then `E2E_BUILT=1 pnpm exec playwright test <spec>` for each.
 
-A test that waits for another piece of work is `#[ignore = "<piece>"]` and runs with `--include-ignored` once it lands.
-
 ## Costs
 
 - Every crate but `mtg-core`, `mtg-import` and `mtg-db` depends on `mtg-cards`, so `affected` for a card or engine change selects nearly the whole workspace; a protocol change selects `mtg-protocol`, `mtg-stats`, `mtg-server` and the whole web check.
-- The dev profile builds `mtg-core`, `mtg-engine` and `mtg-cards` at `opt-level = 3`: bot games and corpus walks spend their time there. `mtg-testkit` and `mtg-protocol` build at level 1: their bots, harness and views take a few percent of a game, so their tests run 2–4% slower than at level 3, and their test binaries build with less than half the instructions.
-- A test process loads the built-in library once (`builtin::library()`); server tests find a card id by name with `common::oracle_id_of`. The `mtg-cards` integration tests load the fixture (about 11 000 Scryfall files) once per process (`tests/it/common/checks.rs`) and hand each test a copy. `common::compiled` compiles that corpus once per process on every core; a walk over every card (`compile_corpus`, `fix21`, `proposal_merge`, `read_tier`, the drafts and the automatic cards of `mtg-cli`) is cut into parts the shards share out (Kept verdicts), and other loops spread over the cores (`mtg_cards::cores::par_map`). The drafts are read once per process, and `Library::with_drafts` admits them on every core. A sweep of seeded bot games plays each game on a core of its own (`asked_clause_sweep`).
-- The libraries a card is judged with (JSON, text search, digests, the allocator) build at `opt-level = 3` in the dev profile too, and the `mtg-cards` and `mtg-cli` test binaries use the allocator of the server.
-- A limit on work counts the processor time of its thread (`mtg_testkit::stopwatch::Stopwatch`: `worked`; `awake` for a span that may also sleep), so a busy computer fails none: the smoke games and the watchdog, the crowded boards, the word bounds and the mana scales. On the clock stay the waits for another process or a refill (`pg_card_rules`, `ws_preview`), the times that are only printed (`pg_stats`, `many_seats`) or compared with a wait the product itself has (`game_work`, `t18a_propose_speed`, `pay_leak`, `pace_leak`, `halted_moves`).
-- Processor time on 4 cores: judging every corpus card in every walk 49 minutes (66 with the writers that read through the list for each wording), 53 s with the verdicts kept; every draft 11 minutes (32), 5 s with the verdicts kept. The longest part takes about 5 minutes of the clock beside other work, and a change of a writer costs an hour of processor time, shared by every core.
+- A test process loads the built-in library once (`builtin::library()`) and reads the drafts once; `Library::with_drafts` admits them on every core. The `mtg-cards` integration tests load the fixture (about 11,000 Scryfall files) once per process (`tests/it/common/checks.rs`), hand each test a copy, and compile that corpus once per process on every core (`common::compiled`).
+- Processor time on 4 cores: judging every corpus card in every walk 49 minutes, 53 s with the verdicts kept; every draft 11 minutes, 5 s with the verdicts kept. The longest part takes about 5 minutes of the clock beside other work, and a change of a writer costs an hour of processor time, shared by every core.
 - A test build waits for `mtg-cards` (658 s, 559 of them code generation), beside it `mtg-engine` (610 s), then `mtg-testkit` (235 s) and the test binary of `mtg-cards` (167 s), all at three jobs on 4 cores; the unit tests of `mtg-cards` compile the crate once more. They need 12 GB of address space at four jobs and pass at two under `ulimit -v 12000000`. Clippy of the workspace takes 12 minutes of processor time.
 - With the binaries in shards `affected` keeps every core busy: about 40 minutes of tests for the whole workspace on 24 cores, no process over 10 minutes, two thirds of it bot games (`Engine::apply`, mostly `priority_options`).
 

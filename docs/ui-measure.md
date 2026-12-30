@@ -1,6 +1,18 @@
 # Measuring the interface
 
-How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`).
+How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`). A change of the interface is merged only when it is better by [What counts as better](#what-counts-as-better).
+
+| Question                                                        | Section                                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Compare two versions; the runner's options                      | [Run](#run)                                                              |
+| Add or change a flow, and set its `fewest`                      | [Flows](#flows), [Fewest](#fewest)                                       |
+| What is measured and which change matters                       | [Measures](#measures), [Expert time](#expert-time)                       |
+| Is it better, may it be merged                                  | [What counts as better](#what-counts-as-better), [Results](#results)     |
+| What a screen says to somebody who sees it first                | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables) |
+| Find questions that say too little; count what a play asks      | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
+| Play whole games; ask what just happened                        | [An evening](#an-evening), [What happened](#what-happened)               |
+| Which finding to mend first                                     | [Ranking findings](#ranking-findings)                                    |
+| Trust the runner; what it cannot see                            | [Controls](#controls), [Limits](#limits)                                 |
 
 ## Run
 
@@ -23,6 +35,7 @@ Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-
 | `--flows <file>`   | flows from another file (the holdout)                                     |
 | `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
 | `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
+| `--no-pictures`    | takes no pictures of the starts, which the readers need                   |
 
 - A run over every flow takes about fifteen minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
@@ -38,6 +51,8 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/mana.mjs`: lands that make more than one mana (a boss's modifier, an enchanted land, a changing one), mana left over, a raised cost and kickers that cannot both be paid. A seat's `boss` puts a fight's emblems and sheet on a real game.
 - `flows/options.mjs`: cards that offer more than can be paid for.
+- `flows/abilities.mjs` and `flows/asks.mjs`: the kinds of play a Commander table meets, each with its most played card ([ui-abilities.md](ui-abilities.md)).
+- `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
 - `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
@@ -46,7 +61,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
 - Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
 - A step is a press on its target; a word before it says another act: `rest` brings the mouse over it, `hold` keeps the press down until it counts as held, `right` is the other mouse button, `wheel` and a finger's `swipe` scroll. `done` gets in `read` the cards whose large picture showed its last line.
-- `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
+- `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would.
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. When a branch is merged as one commit, these name that commit; the runner refuses a commit that neither version nor HEAD holds. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
 - `account` answers the pages' requests from `lib/account.mjs`: a player with decks, precons and past games (`signedIn: false` for a guest). `before` are steps that lead up to the start and are not measured; `otherTab` opens the same address in a new tab after them.
 - `keyboard: true` plays a flow without a pointer (`-keys` flows): every target is walked to by Tab and the arrows and pressed with Enter, A leads to the answers, the main button has Space, and `key Enter` presses one key. Each key counts as a press and as 280 ms; `arrows` on a way marks a version where an arrow lands on the cards.
@@ -134,6 +149,12 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 - A kind is a pattern over the words, so it finds candidates and proves nothing: fresh readers decide. `asks-readers.mjs prepare` draws the same moments with two versions of the page and deals them so that no reader sees a question twice; `judge` lists the answers without their version, for a judge who writes `judged/marks*.json` (each field right or not, and `unsaid`, how many the reader says the app leaves out); `score` holds them side by side. A reader says what is asked, which card asks, what the first button does and what it means to choose nothing.
 - Two versions of the engine ask the same moments: the games are seeded and no bot reads a question's words.
 
+The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
+
+### How many questions a play asks
+
+`cargo run -p mtg-testkit --example flow_count <file of card names> 4` plays four seeded bot games a card and prints, for each cast, activation and resolution, the questions it asks and the longest run of kinds. A question with one legal answer in sight counts as `auto`, since the table answers it. Bots reach the common questions of a card, not every one. Over 1,345 of the 1,500 most played cards 94 % of the casts and activations end in a payment, 73 % ask nothing but the payment and 3 % ask three questions or more at least once.
+
 ### An evening
 
 `node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
@@ -153,6 +174,10 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.
+
+### Ranking findings
+
+A finding weighs how often a player meets it times how bad it is. How often: 3 every turn or visit, 2 most games or evenings, 1 now and then. How bad: 3 a dead end or a wrong turn, 2 many needless steps, 1 a stumble. Each change names its measure and the value it should reach before it is built; a change that does not beat the live version is taken out.
 
 ## Controls
 
