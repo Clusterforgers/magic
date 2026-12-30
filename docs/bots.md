@@ -380,6 +380,7 @@ By group, on precons unless said; "swapped in" counts the cards of the kind put 
 | Truces (89) | Normal, pods, 3 swapped in | 51.5 ± 1.2% | 50.5 ± 0.4% | 300 | gain |
 | Turns and losses to come (98) | Normal, pods, 6 swapped in | 51.5 ± 1.9% | 51.1 ± 1.0% | 300 | gain |
 | 73, 74, 87 to 89, 98, 100 to 112 | Normal, pods | 53.5 ± 2.8% | 50.7 ± 1.6% | 300 | gain in games won |
+| The same, on a live clock | Hard, pods | 53.5 ± 4.4% | 50.9 ± 2.9% | 200 | kept |
 
 The other groups play even and stay for the positions they mend and the slips they prevent. For Normal in 200 to 400 deals: the common-sense rules (49.2 ± 1.3% in duels), sets of targets, modes that cost mana (not one deal of 227 differs), an X judged by the attack, walls, damage by toughness, and rules 87, 100 to 112 by group (the lowest is what no zone shows, 49.2 ± 1.5% won and 49.7 ± 0.8% outlasted). For Hard, rules 50 and 51 together (50.6 ± 2.2% won, 51.0 ± 1.3% outlasted, 300 deals). Known only with wide intervals: the questions of a play (51.5 ± 4.3% over 360 games) and the needs rules (52.5 ± 4.9% over 400 duels). Hard is not measured with the needs rules, and `hard*0.3` splits every one of 47 deals with the rules for overlooked plays.
 
