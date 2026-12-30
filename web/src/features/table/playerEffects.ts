@@ -7,7 +7,7 @@ import type { Color, ObjectId, ObjectView, PlayerEffect, PlayerId, PlayerView } 
 import { abilityText } from './cardModel'
 import { shortName } from './commander'
 import { durationWords } from './doing'
-import { joinWords } from './eventText'
+import { joinWords } from './nameWords'
 import { dungeonWords } from './standing'
 
 /** Whether an effect helps the seat, hinders it, or neither. */

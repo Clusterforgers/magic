@@ -12,6 +12,7 @@ use crate::combat::{AttackTarget, Attacker};
 use crate::error::EngineError;
 use crate::fold::{invalid, reset_passes};
 use crate::object::{Designations, GameObject, ObjectKind, ObjectRef, PermanentState};
+use crate::snapshot::Snapshot;
 use crate::state::{GameState, Tally};
 use crate::zones::{Placement, Zone};
 
@@ -47,7 +48,9 @@ pub struct TokenCreated {
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub back_up: bool,
-    /// Its characteristics and abilities, so a log folds to the same game with no card data at hand.
+    /// Its characteristics and abilities, so a log folds to the same game with no card data at hand;
+    /// what a client is told of a token is empty here and left out.
+    #[serde(default = "nothing", skip_serializing_if = "is_nothing")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub definition: Arc<CardDefinition>,
     /// The object it is a copy of, when the definition is the copiable values of that object (CR 111.10, 707.2).
@@ -87,6 +90,53 @@ pub(crate) fn without_departed_tokens(
         .collect()
 }
 
+/// The definition of a token told without what it is.
+pub fn nothing() -> Arc<CardDefinition> {
+    Arc::new(CardDefinition::new(""))
+}
+
+fn is_nothing(definition: &Arc<CardDefinition>) -> bool {
+    definition.name.is_empty() && **definition == CardDefinition::new("")
+}
+
+/// What a token is as a permanent the moment it enters.
+fn as_it_enters(event: &TokenCreated, timestamp: u64) -> PermanentState {
+    PermanentState {
+        tapped: event.tapped,
+        designations: Designations::default(),
+        damage: 0,
+        deathtouched: false,
+        damage_by: BTreeMap::new(),
+        summoning_sick: true,
+        new_to: None,
+        counters: BTreeMap::new(),
+        keyword_stamps: BTreeMap::new(),
+        attached_to: None,
+        attached_player: None,
+        timestamp,
+        observed: None,
+        chosen: None,
+        r110_secret: false,
+        paid: Vec::new(),
+        way: None,
+        x: None,
+        face: event.back_up.then_some(1),
+        spent: Vec::new(),
+        spent_from: Vec::new(),
+        convoked: Vec::new(),
+        delved: Vec::new(),
+        r6702_crafted: Vec::new(),
+        copy: event
+            .copy_of
+            .map(|of| crate::copies::CopyEffect::new(of, Arc::clone(&event.definition), timestamp)),
+        merged: None,
+        phased: crate::object::PhasedState::default(),
+        exerted: crate::w11a_exert::W11aExerted::default(),
+        paired: crate::soulbond::Pairing::default(),
+        doors: crate::dk1c5_rooms::Doors::entering(&event.definition, None),
+    }
+}
+
 /// Folds the event: the token is a new object on the battlefield, tapped and attacking as the event says.
 pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), EngineError> {
     let id = event.object;
@@ -111,40 +161,7 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
         Zone::Battlefield,
     );
     token.kind = ObjectKind::Token;
-    token.permanent = Some(PermanentState {
-        tapped: event.tapped,
-        designations: Designations::default(),
-        damage: 0,
-        deathtouched: false,
-        damage_by: BTreeMap::new(),
-        summoning_sick: true,
-        new_to: None,
-        counters: BTreeMap::new(),
-        keyword_stamps: BTreeMap::new(),
-        attached_to: None,
-        attached_player: None,
-        timestamp: state.next_timestamp,
-        observed: None,
-        chosen: None,
-        r110_secret: false,
-        paid: Vec::new(),
-        way: None,
-        x: None,
-        face: event.back_up.then_some(1),
-        spent: Vec::new(),
-        spent_from: Vec::new(),
-        convoked: Vec::new(),
-        delved: Vec::new(),
-        r6702_crafted: Vec::new(),
-        copy: event.copy_of.map(|of| {
-            crate::copies::CopyEffect::new(of, Arc::clone(&event.definition), state.next_timestamp)
-        }),
-        merged: None,
-        phased: crate::object::PhasedState::default(),
-        exerted: crate::w11a_exert::W11aExerted::default(),
-        paired: crate::soulbond::Pairing::default(),
-        doors: crate::dk1c5_rooms::Doors::entering(&event.definition, None),
-    });
+    token.permanent = Some(as_it_enters(event, state.next_timestamp));
     state.next_timestamp += 1;
     // A token can bring what no card of the game had: a triggered ability, a static ability, a legend.
     for face in event.definition.each_face() {
@@ -154,7 +171,15 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
     state.objects.insert(id, token);
     state.tally_object(entered, None, crate::state::Tally::Entered);
     state.r379_entered(entered);
-    state.log_event(mtg_cards::value::TallyEvent::Entered, event.controller, id);
+    // Read once, before the token stands among the others: tokens that come together wait for one pass over the layers.
+    let shot = crate::snapshot::of_new(state, id).map(Arc::new);
+    if let Some(shot) = &shot {
+        state.log_shot(
+            mtg_cards::value::TallyEvent::Entered,
+            event.controller,
+            Arc::clone(shot),
+        );
+    }
     state.zones.insert(Zone::Battlefield, id, Placement::Top);
     state.next_object = state.next_object.max(id.get() + 1);
     if let Some(target) = event.attacking {
@@ -181,13 +206,33 @@ pub(crate) fn fold(state: &mut GameState, event: &TokenCreated) -> Result<(), En
         state.combat.r6400_blocked_by.push((attacker, id));
     }
     state.tally(event.controller, Tally::Tokens);
-    state.log_event(
-        mtg_cards::value::TallyEvent::TokenCreated,
-        event.controller,
-        id,
-    );
+    if let Some(shot) = shot {
+        let shot = in_combat(state, event, shot);
+        debug_assert_eq!(
+            crate::snapshot::as_printed(state, id).as_ref(),
+            Some(&*shot)
+        );
+        state.log_shot(
+            mtg_cards::value::TallyEvent::TokenCreated,
+            event.controller,
+            shot,
+        );
+    }
     reset_passes(state);
     Ok(())
+}
+
+/// What was read of the token before it stood among the others, with the part in the combat its event gave it since.
+fn in_combat(state: &GameState, event: &TokenCreated, mut shot: Arc<Snapshot>) -> Arc<Snapshot> {
+    if event.attacking.is_some() || event.blocking.is_some() {
+        let id = event.object;
+        let combat = state.combat();
+        let seen = Arc::make_mut(&mut shot);
+        seen.attacking = event.attacking;
+        seen.blocking = combat.is_blocking(id);
+        seen.alone = combat.is_attacking_alone(id) || combat.is_blocking_alone(id);
+    }
+    shot
 }
 
 /// Ends a token that has left the battlefield (CR 111.7, 704.5d).

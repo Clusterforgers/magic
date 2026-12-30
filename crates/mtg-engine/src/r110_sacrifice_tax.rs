@@ -84,6 +84,11 @@ fn levying(state: &GameState) -> Vec<ObjectId> {
     found
 }
 
+/// Whether any permanent adds sacrifices to costs.
+pub(crate) fn any_levies(state: &GameState) -> bool {
+    !state.levying(levying).is_empty()
+}
+
 /// What each rule that applies to `taxed` sacrifices and how many times.
 fn r111_taxes(state: &GameState, taxed: R110Taxed<'_>) -> Vec<(Selector, u32)> {
     let (object, printed) = match taxed {

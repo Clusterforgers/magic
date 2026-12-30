@@ -6,14 +6,13 @@ import { useSeatNamer } from '../../names'
 import type { MenuTarget } from '../../manual/menuStore'
 import { ManaChoice } from '../ManaChoice'
 import { BringCompanion } from '../BringCompanion'
-import { AbilityChooser } from '../AbilityChooser'
+import { ABILITY_CHOOSER, SPIRIT_PANEL } from '../../later'
 import { abilityPlays, blockedPlays, playsOf } from '../activations'
 import type { Play } from '../activations'
 import { useCardDrops, useCardMarks, useCardNotes } from '../marks'
 import { undoableSources } from '../manaUndo'
 import { useOwnCardIds } from '../ownCards'
 import { PassControls } from '../PassControls'
-import { SpiritPanel } from '../../campaign/SpiritPanel'
 import { spiritEmblem } from '../../campaign/haunt'
 import { PromptLayout } from '../PromptLayout'
 import { usePrompt } from '../PromptContext'
@@ -160,7 +159,7 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
           <>
             {inBar ? null : colors}
             {ownSeat?.spirit === true ? (
-              <SpiritPanel
+              <SPIRIT_PANEL.Part
                 player={ownSeat}
                 emblem={spiritEmblem(ownSeat, objectsById)}
                 options={options}
@@ -172,7 +171,7 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
       }
     >
       {asking === null ? null : (
-        <AbilityChooser
+        <ABILITY_CHOOSER.Part
           target={asking}
           plays={playsFor(asking.id)}
           blocked={blockedPlays(asking.id, options, objectsById)}

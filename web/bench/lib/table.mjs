@@ -1,6 +1,7 @@
 /** Real server games made to order: a table from named cards, and the seats around the player's. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readFrame } from './frame.mjs'
 
 /** How long a lead may take: a wave of tokens takes the unoptimised engine of the bench its time. */
 const LEAD_MS = 40_000
@@ -124,7 +125,7 @@ export class Seat {
       this.socket.addEventListener('open', resolve)
       this.socket.addEventListener('error', () => reject(new Error(`${name}: no socket at ${url}`)))
     })
-    this.socket.addEventListener('message', (event) => this.hear(JSON.parse(event.data)))
+    this.socket.addEventListener('message', (event) => this.hear(readFrame(event.data)))
   }
 
   say(message) {

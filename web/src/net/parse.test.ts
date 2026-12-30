@@ -1,11 +1,20 @@
 // Goal: every frame the server could send becomes a typed message or a typed FrameError; nothing malformed throws or slips through.
 import { describe, expect, it } from 'vitest'
+import { withWholeObjects } from '@/net/alike'
 import { isRecord } from '@/net/check'
 import { KINDS } from '@/test-utils/decisions'
 import { lateJoin, transcripts } from '@/test-utils/transcripts'
 import { MAX_FRAME_CHARS, parseFrame, parseMessage } from './parse'
 
 const wire = (value: unknown): string => JSON.stringify(value)
+
+/** A recorded message with the objects alike of its batch or its view written out, as the page holds it. */
+function whole(item: unknown): unknown {
+  const message = withWholeObjects(item)
+  return isRecord(message) && message.type === 'Snapshot'
+    ? { ...message, state: withWholeObjects(message.state) }
+    : message
+}
 
 /** A copy of `node` with the value at `path` replaced; `undefined` removes the field on the wire. */
 function put(node: unknown, path: readonly (string | number)[], value: unknown): unknown {
@@ -22,8 +31,9 @@ function put(node: unknown, path: readonly (string | number)[], value: unknown):
 
 const first = (type: string): Record<string, unknown> => {
   const found = lateJoin.raw.find((item) => isRecord(item) && item.type === type)
-  if (!isRecord(found)) throw new Error(`the fixture has no ${type}`)
-  return found
+  const message = whole(found)
+  if (!isRecord(message)) throw new Error(`the fixture has no ${type}`)
+  return message
 }
 
 const withObjects = lateJoin.raw.find(
@@ -143,12 +153,15 @@ const samples: Record<string, Record<string, unknown>> = {
 }
 
 describe('parseFrame on real traffic', () => {
-  it.each(transcripts)('$name: every recorded message is accepted and unchanged', ({ raw }) => {
-    for (const item of raw) {
-      const frame = parseFrame(wire(item))
-      expect(frame.ok && frame.message).toEqual(item)
-    }
-  })
+  it.each(transcripts)(
+    '$name: every recorded message is accepted and unchanged but for its objects alike, which are whole',
+    ({ raw }) => {
+      for (const item of raw) {
+        const frame = parseFrame(wire(item))
+        expect(frame.ok && frame.message).toEqual(whole(item))
+      }
+    },
+  )
 
   it.each(Object.entries(samples))('%s: unknown extra fields are tolerated', (_type, sample) => {
     expect(parseFrame(wire({ ...sample, added_later: { anything: [1, 2] } })).ok).toBe(true)
@@ -455,6 +468,8 @@ describe('parseFrame checks the fields of each message', () => {
     ['Snapshot', 'log as null', ['log'], null],
     ['Snapshot', 'names as text', ['names'], 'none'],
     ['Snapshot', 'names as null', ['names'], null],
+    ['Events', 'shown as text', ['shown'], 'none'],
+    ['Events', 'a shown card without an id', ['shown'], [{ name: 'Bear' }]],
     ['Events', 'from_seq as a fraction', ['from_seq'], 1.5],
     ['Events', 'from_seq as negative', ['from_seq'], -1],
     ['Events', 'from_seq as text', ['from_seq'], '0'],

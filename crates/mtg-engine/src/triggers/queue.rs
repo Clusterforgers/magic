@@ -289,7 +289,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
             (
                 Arc::clone(&delayed.rules),
                 delayed.bindings.clone(),
-                delayed.left.clone(),
+                delayed.left.to_vec(),
             )
         }
     };

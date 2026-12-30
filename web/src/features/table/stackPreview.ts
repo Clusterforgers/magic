@@ -1,6 +1,6 @@
 /** What the preview of a stack entry says it resolves: the spell or ability, its source, its text and its targets. */
 import type { ObjectView } from '@/protocol/generated'
-import { targetName } from './eventText'
+import { targetName } from './nameWords'
 import { granterHolder } from './granter'
 import type { SeatNamer } from './names'
 import type { StackEntry } from './stackTargets'

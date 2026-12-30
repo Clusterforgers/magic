@@ -12,6 +12,7 @@ import { Person } from './evening/person.mjs'
 import { summary, write } from './evening/report.mjs'
 import { places, watch } from './evening/watch.mjs'
 import { build, describe, serve } from './lib/build.mjs'
+import { readFrame } from './lib/frame.mjs'
 import { Seat, kindOf, order } from './lib/table.mjs'
 
 const { values: options } = parseArgs({
@@ -141,7 +142,7 @@ async function play(browser, servers, game) {
       if (message.type.startsWith('Answer')) asked = null
     })
     socket.on('framereceived', ({ payload }) => {
-      const message = JSON.parse(String(payload))
+      const message = readFrame(payload)
       if (message.type === 'Snapshot') {
         seen.take(message.state)
         seen.objects = new Map(message.state.objects.map((one) => [one.id, one]))

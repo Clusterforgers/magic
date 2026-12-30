@@ -4,6 +4,7 @@ mod ability_view;
 mod activated_view;
 mod active_left_fuzz;
 mod active_left_view;
+mod alike_wire;
 mod announced_mana_view;
 mod as_one_view;
 mod asked_clause_sweep;

@@ -1,5 +1,6 @@
 // Goal: the transcript fixture parses as server messages of the documented shape, and the real session turns it into the view the server says is true.
 import { describe, expect, it } from 'vitest'
+import { withWholeObjects } from '@/net/alike'
 import { startSession } from '@/test-utils/harness'
 import fixtureJson from './fixtures/two-player-seat0.json'
 import { PROTOCOL_VERSION } from './generated'
@@ -194,7 +195,7 @@ describe('transcript fixture', () => {
     '%s: folding the messages gives the view the server says is true',
     (_name, transcript) => {
       const { state, nextSeq } = replay(transcript.messages)
-      expect(state).toEqual(transcript.expected)
+      expect(state).toEqual(withWholeObjects(transcript.expected))
       const last = transcript.messages.findLast((m) => m.type === 'Events')
       expect(last?.type === 'Events' && last.from_seq + last.events.length).toBe(nextSeq)
       const ids = transcript.expected.objects.map((o) => o.id)

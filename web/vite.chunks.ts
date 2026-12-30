@@ -13,6 +13,7 @@ const ENTRY = path.join(import.meta.dirname, 'src/main.tsx')
 const PAGE = /\/src\/routes\/[^?]+\?tsr-split=component/
 const PLAY = /\/src\/routes\/index\.tsx\?/
 const GAME = /\/src\/routes\/(?:game|watch)\.\$gameId\.tsx\?/
+const REPLAY = /\/src\/routes\/replay\.\$gameId\.tsx\?/
 /** Pages that draw the table, so what they share with it is the table's. */
 const AT_TABLE = /\/src\/routes\/(?:game|watch|replay)\.\$gameId\.tsx\?|\/src\/routes\/dev\./
 const TABLE = /\/src\/features\/table\/GameTable\.tsx$/
@@ -53,14 +54,18 @@ function assign(context: Context): Map<string, string> {
     ids.filter((id) => PAGE.test(id) && !AT_TABLE.test(id)),
     context,
   )
+  const replay = from(REPLAY)
   const chunks = new Map<string, string>()
   for (const id of ids) {
     const played = game.has(id) || table.has(id)
     if (VENDOR.test(id)) chunks.set(id, 'vendor')
     else if (id === ENTRY) continue
     else if (app.has(id)) chunks.set(id, 'app')
-    else if (!played && later.has(id) && !play.has(id)) chunks.set(id, elsewhere.has(id) ? 'words' : 'later')
-    else if (!played && play.has(id) && QUICK_PLAY.test(id)) chunks.set(id, 'quickplay')
+    else if (!played && later.has(id) && !play.has(id)) {
+      // A replay words the events itself, so it needs those words and nothing else the table loads later.
+      if (elsewhere.has(id)) chunks.set(id, 'words')
+      else chunks.set(id, replay.has(id) ? 'telling' : 'later')
+    } else if (!played && play.has(id) && QUICK_PLAY.test(id)) chunks.set(id, 'quickplay')
     else if ((!played && !later.has(id)) || PAGE.test(id)) continue
     else if (play.has(id)) chunks.set(id, 'common')
     else if (elsewhere.has(id)) chunks.set(id, game.has(id) ? 'kit' : 'cards')
@@ -70,14 +75,26 @@ function assign(context: Context): Map<string, string> {
 }
 
 /** The chunks in the order they need each other: each holds code its own modules or a later chunk's need. */
-const ORDER = ['vendor', 'app', 'common', 'kit', 'cards', 'words', 'game', 'table', 'later', 'quickplay']
+const ORDER = [
+  'vendor',
+  'app',
+  'common',
+  'kit',
+  'cards',
+  'words',
+  'game',
+  'table',
+  'telling',
+  'later',
+  'quickplay',
+]
 
 /**
  * Which modules go together. Left to itself the build makes a file of every set of pages that shares something, a
  * hundred for a visit to the table. Here what a visit loads together is one chunk: `vendor` (React and the router, whose
  * name survives a release) and `app` on every page, `common` for Play and a game, `kit` and `cards` for what other pages
- * share with a game and with the table, `game` and `table` for themselves, `words` and `later`
- * for what the table loads right behind it, shared with other pages and not, `quickplay` for the play button of a deck. What a page needs stands in its own chunk or
+ * share with a game and with the table, `game` and `table` for themselves, `words`, `telling`
+ * and `later` for what the table loads right behind it: shared with other pages, with a replay and not at all, `quickplay` for the play button of a deck. What a page needs stands in its own chunk or
  * an earlier one of these, so no page loads the table for a button. Everything else is split page by page.
  */
 export function chunkGroups(): Group[] {

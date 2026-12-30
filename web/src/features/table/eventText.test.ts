@@ -11,7 +11,8 @@ import type {
   Snapshot,
   StateRule,
 } from '@/protocol/generated'
-import { describeEvent, joinWords } from './eventText'
+import { describeEvent } from './eventText'
+import { joinWords } from './nameWords'
 import type { EventNames } from './eventText'
 import type { HostRef } from '@/play/hosts'
 

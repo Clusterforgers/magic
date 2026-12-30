@@ -910,8 +910,18 @@ impl GameState {
     /// Logs an event of the kind for the player with the object `id` as it is now (`Amount::Tally`).
     pub(crate) fn log_event(&mut self, event: TallyEvent, player: PlayerId, id: ObjectId) {
         if let Some(shot) = crate::snapshot::snapshot(self, id) {
-            self.tallies.logged.push((event, player, Arc::new(shot)));
+            self.log_shot(event, player, Arc::new(shot));
         }
+    }
+
+    /// Logs an event of the kind for the player with the object as `shot` says.
+    pub(crate) fn log_shot(
+        &mut self,
+        event: TallyEvent,
+        player: PlayerId,
+        shot: Arc<crate::snapshot::Snapshot>,
+    ) {
+        self.tallies.logged.push((event, player, shot));
     }
 
     /// How many spells and abilities made players guess or group cards or permanents into piles this turn.

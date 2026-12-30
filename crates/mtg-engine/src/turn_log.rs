@@ -5,6 +5,8 @@
 //! A record names an object only while the object is public (a permanent, a spell, a card in a graveyard or in exile face up).
 //! A hidden object leaves a record with no object: it counts, and no filter on a characteristic selects it.
 
+use std::sync::Arc;
+
 use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_cards::value::TallyEvent;
 use mtg_core::card::{CardType, CardTypes};
@@ -27,11 +29,11 @@ pub(crate) struct Record {
     /// The object that did it, when it is public.
     pub(crate) subject: Option<ObjectRef>,
     /// The subject as it was when the record was made, which a filter judges (CR 608.2h).
-    pub(crate) shot: Option<Snapshot>,
+    pub(crate) shot: Option<Arc<Snapshot>>,
     /// What it was done to, when that is a player or a public object.
     pub(crate) other: Option<Target>,
     /// The object it was done to as it was when the record was made (the attacker a creature blocked).
-    pub(crate) other_shot: Option<Snapshot>,
+    pub(crate) other_shot: Option<Arc<Snapshot>>,
     /// How much: the damage dealt, the counters put; 1 for the rest.
     pub(crate) amount: u32,
     /// Whether it is combat damage (CR 120.2a); false for every other kind.
@@ -78,9 +80,9 @@ impl GameState {
             event,
             player,
             subject,
-            shot,
+            shot: shot.map(Arc::new),
             other,
-            other_shot,
+            other_shot: other_shot.map(Arc::new),
             amount,
             combat,
         });
@@ -96,7 +98,7 @@ impl GameState {
             (record.shot.as_ref()).is_some_and(|shot| shot.counter != put.snapshot.counter)
         };
         if let Some(record) = self.tallies.records.get_mut(before).filter(moved) {
-            record.shot = Some(put.snapshot.clone());
+            record.shot = Some(Arc::new(put.snapshot.clone()));
         }
     }
 
@@ -444,7 +446,7 @@ impl Scope<'_> {
                 .tallies
                 .records
                 .iter()
-                .filter_map(|record| record.shot.as_ref()),
+                .filter_map(|record| record.shot.as_deref()),
         );
         let mut total = 0i64;
         let mut seen: Vec<ObjectRef> = Vec::new();
@@ -488,7 +490,7 @@ impl Scope<'_> {
                 .tallies
                 .records
                 .iter()
-                .filter_map(|record| record.shot.as_ref()),
+                .filter_map(|record| record.shot.as_deref()),
         );
         self.state.tallies.records.iter().any(|record| {
             record.event == TallyEvent::Attacked
@@ -525,10 +527,10 @@ impl Scope<'_> {
                 };
                 (record.subject == Some(object)
                     && attacker.is_some()
-                    && selects(record.other_shot.as_ref()))
+                    && selects(record.other_shot.as_deref()))
                     || (attacker == Some(object)
                         && record.subject.is_some()
-                        && selects(record.shot.as_ref()))
+                        && selects(record.shot.as_deref()))
             })
     }
 

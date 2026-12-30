@@ -4,14 +4,8 @@ import type { Event, EventView, ObjectId, PlayerId, PlayerView, Zone } from '@/p
 import { commanderDamageLine } from './commander'
 import { commanderHits } from './commanderLog'
 import { abilityGranters, abilitySources, eventContexts, tokenCopies } from './eventContext'
-import {
-  branchLine,
-  countedLine,
-  describeEvent,
-  joinWords,
-  triggeredTimes,
-  triggerTargets,
-} from './eventText'
+import { branchLine, countedLine, describeEvent, triggeredTimes, triggerTargets } from './eventText'
+import { joinWords } from './nameWords'
 import type { EventNames } from './eventText'
 import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
 import { bookkeepingEvents } from './logBookkeeping'

@@ -367,3 +367,68 @@ fn a_card_held_in_another_zone_outlives_its_effect(
         assert_eq!(flies, given, "{event:?}");
     }
 }
+
+/// Tokens as one effect makes them, each of one of three kinds, some tapped, some attacking.
+fn tokens(game: &GameState, made: &[(u8, bool, bool)]) -> Vec<Event> {
+    let first = game.next_object().get();
+    let events = (first..).zip(made).map(|(id, (kind, tapped, attacks))| {
+        let (name, rules) = match kind {
+            0 => ("Goblin", None),
+            1 => ("Construct", Some(OF_ITSELF)),
+            _ => ("Ghoul", Some(OWN_GRAVES)),
+        };
+        let mut definition = (*creature(name, 1, 1)).clone();
+        if let Some(ability) = rules {
+            definition = definition.with_rules(self::rules(ability));
+        }
+        Event::TokenCreated(TokenCreated {
+            object: ObjectId(id),
+            tapped: *tapped,
+            attacking: attacks.then_some(crate::combat::AttackTarget::Player(FOE)),
+            ..match token(game, definition) {
+                Event::TokenCreated(token) => token,
+                other => panic!("{other:?}"),
+            }
+        })
+    });
+    events.collect()
+}
+
+proptest::proptest! {
+    /// The tokens one effect makes wait for one patch, which makes of them and of the rest what a new pass does, and the
+    /// turn's log holds each as it is printed.
+    #[test]
+    fn tokens_that_come_together_are_one_patch(
+        which in 0usize..8,
+        made in proptest::collection::vec((0u8..3, proptest::bool::ANY, proptest::bool::ANY), 1..12),
+    ) {
+        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, COUNTS, GRAVES, LIFE];
+        let mut game = table(rules[which]);
+        let attack = Event::AttackersDeclared {
+            player: ME,
+            attackers: vec![(named(&game, "Bear").id, crate::combat::AttackTarget::Player(FOE))],
+        };
+        apply_event(&mut game, &attack).unwrap();
+        everything(&game);
+        PATCHED.with(|count| count.set(0));
+        let events = tokens(&game, &made);
+        for event in &events {
+            apply_event(&mut game, event).unwrap();
+        }
+        proptest::prop_assert_eq!(PATCHED.with(Cell::get), 0, "a token was read as it came");
+        made_anew(&game, &made);
+        proptest::prop_assert!(PATCHED.with(Cell::get) <= 1);
+        for event in &events {
+            let Event::TokenCreated(token) = event else { continue };
+            let logged = game.tallies.logged.iter().filter(|(_, _, shot)| shot.id == token.object);
+            let shots: Vec<_> = logged.map(|(_, _, shot)| shot).collect();
+            proptest::prop_assert_eq!(shots.len(), 2);
+            proptest::prop_assert_eq!(shots[0].attacking, None);
+            proptest::prop_assert_eq!(shots[1].attacking, token.attacking);
+            for shot in shots {
+                proptest::prop_assert_eq!(shot.characteristics.power, Some(1));
+                proptest::prop_assert_eq!(shot.tapped, token.tapped);
+            }
+        }
+    }
+}

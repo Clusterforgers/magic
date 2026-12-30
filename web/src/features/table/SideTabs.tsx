@@ -15,12 +15,10 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { ChatBox } from '@/features/chat/ChatBox'
 import { ReactButton } from '@/features/chat/ReactButton'
 import { cn } from '@/lib/utils'
 import { SIDE_DECISION_MIN_PX } from './layout'
-import { LogPanel } from './LogPanel'
-import { COMMANDS } from './later'
+import { CHAT, COMMANDS, LOG } from './later'
 import { useSide } from './sideContext'
 import { promptInStrip } from './prompt/ownDecision'
 import { setSideFolded } from './sideFold'
@@ -101,13 +99,13 @@ const PANEL_CLASS: Record<SideTab, string> = {
 
 function panelOf(tab: SideTab): ReactNode {
   if (tab === 'commands') return <COMMANDS.Part />
-  if (tab === 'log') return <LogPanel />
+  if (tab === 'log') return <LOG.Part />
   if (tab === 'stack') return <StackPanel />
   return (
     <>
       <ReactButton inChat />
       <div className="min-h-0 flex-1">
-        <ChatBox />
+        <CHAT.Part />
       </div>
     </>
   )

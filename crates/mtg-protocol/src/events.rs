@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::abilities::Cause;
+use mtg_engine::abilities::{Cause, PutOnStack};
 use mtg_engine::apply_event;
 use mtg_engine::choose::Choice;
 use mtg_engine::events::{Counted, Event, ZoneCause};
@@ -13,7 +13,8 @@ use mtg_engine::object::{GameObject, ObjectRef};
 use mtg_engine::resolve::Shown;
 use mtg_engine::snapshot::Snapshot;
 use mtg_engine::state::GameState;
-use mtg_engine::triggers::unrevealed_miracle;
+use mtg_engine::tokens::{TokenCreated, nothing};
+use mtg_engine::triggers::{Triggered, unrevealed_miracle};
 use mtg_engine::zones::Zone;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -285,6 +286,10 @@ pub struct EventBatch {
     /// Visible objects after the batch that are new to the viewer or differ from how they saw them before.
     ///
     /// The batch at `from_seq` 0 lists every visible object, because no view precedes it.
+    // An object that equals an earlier one in all but its id crosses the wire as `{id, like}`; the web writes it out as it
+    // reads the frame, so its type here is the whole list.
+    #[serde(with = "crate::alike")]
+    #[ts(as = "Vec<ObjectView>")]
     pub objects: Vec<ObjectView>,
     /// Objects the viewer could see before the batch and cannot see now.
     pub gone: Vec<ObjectId>,
@@ -1130,6 +1135,35 @@ impl StepProjector {
     }
 }
 
+/// A public event as the clients read it, without what each of hundreds of tokens would send again: what a token is stands
+/// in its object's view, and what a trigger saw of the objects of its event is the engine's to read.
+fn told(event: &Event) -> Event {
+    match event {
+        Event::TokenCreated(token) => Event::TokenCreated(TokenCreated {
+            definition: nothing(),
+            name: token.name.clone(),
+            ..*token
+        }),
+        Event::AbilityTriggered(trigger) => Event::AbilityTriggered(Box::new(Triggered {
+            cause: untold(&trigger.cause),
+            ..(**trigger).clone()
+        })),
+        Event::AbilityPutOnStack(put) => Event::AbilityPutOnStack(Box::new(PutOnStack {
+            cause: put.cause.as_ref().map(untold),
+            ..(**put).clone()
+        })),
+        _ => event.clone(),
+    }
+}
+
+/// The cause of a trigger without the snapshots of its objects.
+fn untold(cause: &Cause) -> Cause {
+    Cause {
+        snapshots: Vec::new(),
+        ..cause.clone()
+    }
+}
+
 /// What folding a batch's events tells each viewer: the events as each sees them and the cards shown to each.
 struct Folded {
     views: Vec<Vec<EventView>>,
@@ -1183,7 +1217,7 @@ fn fold_for(
         for (list, viewer) in views.iter_mut().zip(viewers) {
             list.push(match redact(state, event, *viewer) {
                 Some(hidden) => EventView::Hidden(hidden),
-                None => EventView::Public(event.clone()),
+                None => EventView::Public(told(event)),
             });
         }
         let leaving = unrevealed_miracle(state, event);
@@ -1340,7 +1374,7 @@ fn fold_views(
         }
         views.push(match hidden {
             Some(hidden) => EventView::Hidden(hidden),
-            None => EventView::Public(event.clone()),
+            None => EventView::Public(told(event)),
         });
         apply_event(&mut state, event)?;
         after_each(&state);

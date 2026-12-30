@@ -21,7 +21,7 @@ describe('protocol types', () => {
     const join: ClientMessage = { type: 'Join', protocol_version: PROTOCOL_VERSION, game: 'g', name: 'Ana' }
     expect(JSON.parse(JSON.stringify(join))).toEqual({
       type: 'Join',
-      protocol_version: 1,
+      protocol_version: PROTOCOL_VERSION,
       game: 'g',
       name: 'Ana',
     })

@@ -19,9 +19,8 @@ import { TurnBadge } from './TurnBadge'
 import { StepLadder } from './turn/StepLadder'
 import { TurnBanner } from './turn/TurnBanner'
 import { FallBanner } from './FallBanner'
-import { PhaseBanner } from './campaign/PhaseBanner'
 import { BossPhasePill } from './campaign/PhaseCountdown'
-import { SpiritMoment } from './campaign/SpiritMoment'
+import { PHASE_BANNER, SPIRIT_MOMENT } from './later'
 
 const HOME = cn(
   buttonVariants({ variant: 'ghost', size: 'sm' }),
@@ -107,9 +106,9 @@ export const TopBar = memo(function TopBar({
       <BossPhasePill />
       <StepLadder />
       <TurnBanner />
-      <PhaseBanner />
+      <PHASE_BANNER.Part />
       <FallBanner />
-      <SpiritMoment />
+      <SPIRIT_MOMENT.Part />
       {/* Room in the bar's flow for a development tool (`dev/DevFxControls`), so it covers no control; empty in a game. */}
       <div data-slot="bar-tools" className="relative flex shrink-0 items-center empty:hidden" />
       <TableStanding compact={compact} />

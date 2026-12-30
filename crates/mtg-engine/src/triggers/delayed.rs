@@ -93,7 +93,7 @@ pub struct Delayed {
     pub(crate) rules: Arc<Ability>,
     pub(crate) bindings: Bindings,
     /// The permanents its names stand for as they last existed, with what was attached to them (`last_seen`).
-    pub(crate) left: Vec<Snapshot>,
+    pub(crate) left: Arc<Vec<Snapshot>>,
     pub(crate) shield: Option<EffectId>,
     pub(crate) once: bool,
     pub(crate) duration: Duration,
@@ -326,7 +326,7 @@ pub(crate) fn fold_created(
             effects: created.effects.clone(),
         }),
         bindings,
-        left: Vec::new(),
+        left: Arc::default(),
         shield: created.shield,
         once: created.once,
         duration: if let Some(until) = &created.until {
@@ -696,5 +696,62 @@ mod tests {
             "each trigger names the delayed trigger set up before it"
         );
         assert_eq!(state.delayed.len(), live + copies);
+    }
+
+    /// A game whose delayed trigger names six creatures.
+    fn six_named() -> (GameState, Vec<ObjectId>) {
+        let six = (0..6).map(|power| creature("Named", power, 7)).collect();
+        let mut game = state(vec![vec![], vec![]], vec![six, vec![]]);
+        let here = game.zone(Zone::Battlefield).to_vec();
+        let named = here
+            .iter()
+            .map(|id| Target::Object(game.object(*id).unwrap().reference()));
+        let event = created(&game, here[0], vec![("them".to_owned(), named.collect())]);
+        apply_event(&mut game, &Event::DelayedTriggerCreated(Box::new(event))).unwrap();
+        (game, here)
+    }
+
+    /// The creatures at `going` leave one after another, each run of them ended by a step.
+    fn leave(game: &mut GameState, here: &[ObjectId], going: &[(usize, bool)]) {
+        for (at, together) in going {
+            let gone = Event::ZoneChanged {
+                object: here[*at],
+                from: Zone::Battlefield,
+                to: Zone::Exile,
+                cause: crate::events::ZoneCause::Moved,
+            };
+            // One that left already is refused.
+            let _ = apply_event(game, &gone);
+            if !together {
+                let step = crate::turn::Step::Main2;
+                apply_event(game, &Event::StepBegan { step }).unwrap();
+            }
+        }
+    }
+
+    proptest::proptest! {
+        /// Copies of a state share what a trigger keeps of the creatures it names, and none sees what left in another:
+        /// each keeps what a game that was never copied does.
+        #[test]
+        fn what_left_in_one_copy_of_a_state_is_not_kept_by_another(
+            before in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..3),
+            one in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..4),
+            other in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..4),
+        ) {
+            let alone = |then: &[(usize, bool)]| {
+                let (mut game, here) = six_named();
+                leave(&mut game, &here, &before);
+                leave(&mut game, &here, then);
+                game.delayed[0].left.to_vec()
+            };
+            let (mut first, here) = six_named();
+            leave(&mut first, &here, &before);
+            let mut second = first.twin();
+            proptest::prop_assert!(Arc::ptr_eq(&first.delayed[0].left, &second.delayed[0].left));
+            leave(&mut first, &here, &one);
+            leave(&mut second, &here, &other);
+            proptest::prop_assert_eq!(first.delayed[0].left.to_vec(), alone(&one));
+            proptest::prop_assert_eq!(second.delayed[0].left.to_vec(), alone(&other));
+        }
     }
 }

@@ -10,9 +10,10 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 use serde::{Deserialize, Serialize};
 
-use crate::characteristics::{Characteristics, seen_as};
+use crate::ability_reader::keyword_abilities;
+use crate::characteristics::{Characteristics, base, seen_as};
 use crate::keywords::keywords_of;
-use crate::object::{FaceDown, ObjectRef};
+use crate::object::{FaceDown, GameObject, ObjectRef};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -200,14 +201,50 @@ impl Snapshot {
 pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
     let object = state.object(id)?;
     let (characteristics, controller) = seen_as(state, id)?;
-    Some(Snapshot {
+    let keywords = keywords_of(state, id);
+    Some(made_of(
+        state,
+        object,
+        (characteristics.into_owned(), controller),
+        keywords,
+    ))
+}
+
+/// The object `id`, which comes to be in the event being folded and stands in no zone's list yet, as it is now: the layers
+/// leave such an object out, so it is as it is printed and no pass over them is worked out for it.
+pub(crate) fn of_new(state: &GameState, id: ObjectId) -> Option<Snapshot> {
+    let shot = as_printed(state, id);
+    // A clone works out layers of its own, so the state's still wait for the next reading.
+    debug_assert!(
+        snapshot(&state.clone(), id) == shot,
+        "{id:?} is not as it is printed"
+    );
+    shot
+}
+
+/// The object `id` as it is with no effect applied to it.
+pub(crate) fn as_printed(state: &GameState, id: ObjectId) -> Option<Snapshot> {
+    let object = state.object(id)?;
+    let seen = (base(object), object.controller());
+    Some(made_of(state, object, seen, keyword_abilities(state, id)))
+}
+
+/// The snapshot of `object`, which the layers made what `seen` says with the keywords `keywords`.
+fn made_of(
+    state: &GameState,
+    object: &GameObject,
+    (characteristics, controller): (Characteristics, PlayerId),
+    keywords: Vec<&Keyword>,
+) -> Snapshot {
+    let id = object.id();
+    Snapshot {
         id,
         counter: object.counter(),
         controller,
         owner: object.owner(),
         zone: object.zone(),
-        characteristics: characteristics.into_owned(),
-        keywords: keywords_of(state, id).into_iter().cloned().collect(),
+        characteristics,
+        keywords: keywords.into_iter().cloned().collect(),
         counters: object.permanent().map_or_else(
             || {
                 object
@@ -276,7 +313,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         shown: shown(object),
         mana_value: Some(object.mana_value()),
         came_by: came_by(object),
-    })
+    }
 }
 
 /// What the object keeps of its cast or its craft, when there is anything.

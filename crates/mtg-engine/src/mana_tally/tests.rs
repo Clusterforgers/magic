@@ -9,6 +9,7 @@ use rstest::rstest;
 
 use super::*;
 use crate::fixtures::state;
+use crate::mana::can_afford;
 
 const ME: PlayerId = PlayerId(0);
 const FOE: PlayerId = PlayerId(1);

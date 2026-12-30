@@ -1,7 +1,8 @@
 /** The log lines of manual actions: the sentence of an action and the events of its change that the sentence already tells. */
 import type { LogEntry } from '@/play/store'
 import type { Event, EventView, ManualAction, ObjectId, PlayerId, Zone } from '@/protocol/generated'
-import { describeHiddenManual, describeHiddenTutor, describeManual, joinWords, quoted } from '../eventText'
+import { describeHiddenManual, describeHiddenTutor, describeManual, quoted } from '../eventText'
+import { joinWords } from '../nameWords'
 import type { EventNames } from '../eventText'
 
 /** The events that carry out `action`, by variant name; `Move` also reads the zone it left from the first of them. */

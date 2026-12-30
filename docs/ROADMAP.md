@@ -77,7 +77,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
-- [ ] (pf4k) The last 315 of 3,155 static abilities of the corpus name what they read (`layers/still.rs`: the tallies of the turn first, then abilities taken from other objects), so a dealt game keeps its layers over an event as the measured boards do
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (`docs/engine.md`, Continuous effects; at most 12% of a playout, `docs/performance.md`, Playouts)
 - [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
 - [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
@@ -89,12 +88,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf6b) The tokens one effect creates are one patch of the layers, not one each: the fold of a token waits with its reading until the last of them is in (12% of a playout with 375 Goblins; `tokens::fold`, `still::patched`)
-- [ ] (pf6c) The mana options of sources alike are worked out once for the group (17% of a playout with 40 Treasures a seat; `rule_mana`)
-- [ ] (pf6d) What a permanent was as it left is noted once for creatures alike that die together (14% of a playout of a raid; `last_seen::before`)
-- [ ] (pf6e) The views of a move that makes hundreds of tokens send what they share once, measured by the example `board_views`, and `mtg-testkit`'s `cost` family bounds the boards of many permanents alike; the instructions of a dealt bot game (`docs/performance.md`, Profile, row 2) are counted again
+- [ ] (pf6f) The turn's log holds a token as it entered under the effects in play, as it holds a card that enters: a token is logged as printed, without an anthem, so a later count of creatures that entered with power 2 or more misses it (`tokens::fold`; a test of both first)
+- [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire: a raid of 200 sends each whole for its `copy` and the source of one modifier (95 of 222 kB of its largest message; `mtg-protocol/src/alike.rs`)
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
-- [ ] (pf5b) The page of a game asks for 535 kB again (550 now): the prompts that rarely come and the dialogs of the log load behind the table, ready before they are asked for (`bundleBudget.test.ts`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)

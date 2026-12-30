@@ -103,6 +103,8 @@ pub(crate) fn within_a_pass(read: impl FnOnce()) {
 thread_local! {
     /// How many times the pass has been worked out on this thread, for the tests that guard the cost of a crowded table.
     static COMPUTED: Cell<u64> = const { Cell::new(0) };
+    /// How many times a few permanents were worked out beside those kept.
+    static PATCHED: Cell<u64> = const { Cell::new(0) };
 }
 
 /// Ends the pass of this thread, whether it returned or unwound.
@@ -1041,6 +1043,8 @@ impl GameState {
                     difference(self, &patched, &compute(self)).unwrap_or_default()
                 );
                 let _ = self.layers.0.patched.set(true);
+                #[cfg(test)]
+                PATCHED.with(|count| count.set(count.get() + 1));
                 return patched;
             }
             let _ = self.layers.0.patched.set(false);

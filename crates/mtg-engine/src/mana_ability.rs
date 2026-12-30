@@ -6,6 +6,8 @@
 //! of times, counted when it is offered) and runs effects that ask nothing. Every way to use one is a [`ManaOption`],
 //! offered at priority and to pay for a spell or an ability.
 
+mod alike;
+
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -16,6 +18,7 @@ use mtg_cards::assemble::{ManaProduced, mana_shape};
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Modification;
+use mtg_cards::spend::SpendOn;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -23,7 +26,7 @@ use mtg_core::mana::ManaType;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, each_ability_of};
-use crate::characteristics::controller_of_object;
+use crate::characteristics::{Characteristics, controller_of_object};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
 use crate::keywords;
@@ -621,37 +624,104 @@ fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
 }
 
 /// The mana abilities of the permanents `player` can activate now, each with the mana it makes of its own: what other
-/// permanents add or replace comes after.
+/// permanents add or replace comes after. What sources alike make (a hoard of Treasures) is worked out once.
 pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
-    let mut found = Vec::new();
+    let mut found: Vec<ManaOption> = Vec::new();
+    let mut seen: Vec<alike::Source> = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state.object(id) else {
+        let Some((object, borrowed)) = usable(state, player, id) else {
             continue;
         };
-        let Some(perm) = object.permanent() else {
+        let Some(source) = Tappable::new(state, player, object, borrowed) else {
             continue;
         };
-        let others = controller_of_object(state, object) != player;
-        // "You may tap lands you don't control for mana" (CR 605.1a): only a land, and only its abilities with {T}.
-        let r605_only = if others {
-            match crate::rules::r605_tap_others(state, player) {
-                Some(only) => only,
-                None => continue,
+        let first = found.len();
+        if let Some(options) = alike::known(state, player, &mut seen, &source) {
+            found.extend_from_within(options);
+            for option in &mut found[first..] {
+                option.source.object = id;
             }
-        } else {
-            Vec::new()
-        };
-        if mana_forbidden(state, player, id, false) {
+            debug_assert!(
+                source.alone(state, player) == found[first..],
+                "{id:?} does not make the mana of a source like it"
+            );
             continue;
         }
-        let Some(chars) = crate::characteristics::borrowed(state, id) else {
-            continue;
-        };
-        if others && !chars.types.contains(CardType::Land) {
-            continue;
+        if source.options(state, player, &mut found) {
+            seen.push(alike::Source::new(&source, first..found.len()));
+        }
+    }
+    found
+}
+
+/// The permanent `id`, when nothing keeps `player` from its mana abilities but that it may have to be a land, with what
+/// the mana of one another player controls may be spent on. Most permanents of a table end here.
+fn usable(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+) -> Option<(&GameObject, Option<Vec<SpendOn>>)> {
+    let object = state.object(id)?;
+    object.permanent()?;
+    // "You may tap lands you don't control for mana" (CR 605.1a): only a land, and only its abilities with {T}.
+    let borrowed = if controller_of_object(state, object) == player {
+        None
+    } else {
+        Some(crate::rules::r605_tap_others(state, player)?)
+    };
+    (!mana_forbidden(state, player, id, false)).then_some((object, borrowed))
+}
+
+/// A permanent whose mana abilities a player may use.
+struct Tappable<'a> {
+    object: &'a GameObject,
+    chars: Cow<'a, Characteristics>,
+    /// What the mana may be spent on, for a land another player controls; none for a permanent of the player's own.
+    borrowed: Option<Vec<SpendOn>>,
+    /// Whether it can use the abilities with {T} in their costs.
+    can_tap: bool,
+}
+
+impl<'a> Tappable<'a> {
+    /// The permanent `id`, when `player` may use its mana abilities.
+    fn of(state: &'a GameState, player: PlayerId, id: ObjectId) -> Option<Self> {
+        let (object, borrowed) = usable(state, player, id)?;
+        Tappable::new(state, player, object, borrowed)
+    }
+
+    /// The permanent `object`, which is [`usable`] as `borrowed` says; none when it had to be a land and is not.
+    fn new(
+        state: &'a GameState,
+        player: PlayerId,
+        object: &'a GameObject,
+        borrowed: Option<Vec<SpendOn>>,
+    ) -> Option<Self> {
+        let id = object.id();
+        let chars = crate::characteristics::borrowed(state, id)?;
+        if borrowed.is_some() && !chars.types.contains(CardType::Land) {
+            return None;
         }
         let sick = chars.is_creature() && keywords::sick_for_abilities(state, id);
-        let can_tap = !perm.tapped() && !sick && !mana_forbidden(state, player, id, true);
+        let tapped = object.permanent().is_none_or(PermanentState::tapped);
+        let can_tap = !tapped && !sick && !mana_forbidden(state, player, id, true);
+        Some(Tappable {
+            object,
+            chars,
+            borrowed,
+            can_tap,
+        })
+    }
+
+    /// The ways to use its mana abilities now, with no other source asked.
+    fn alone(&self, state: &GameState, player: PlayerId) -> Vec<ManaOption> {
+        let mut found = Vec::new();
+        self.options(state, player, &mut found);
+        found
+    }
+
+    /// Adds the ways to use its mana abilities now to `found`; whether one came of its rules, which cost the most to read.
+    fn options(&self, state: &GameState, player: PlayerId, found: &mut Vec<ManaOption>) -> bool {
+        let (id, chars, can_tap) = (self.object.id(), &self.chars, self.can_tap);
         let first = found.len();
         // Only a permanent with a mana ability reads the tax; a walk of the battlefield for every permanent is quadratic.
         if can_tap && !chars.abilities.is_empty() {
@@ -689,15 +759,14 @@ pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption
                 found.push(option);
             }
         }
+        let printed = found.len();
         for mana in rule_mana(state, player, id, chars.abilities.len(), true, can_tap) {
-            if (!mana.tap && !others) || (mana.tap && can_tap) {
+            if (!mana.tap && self.borrowed.is_none()) || (mana.tap && can_tap) {
                 found.extend(mana.options);
             }
         }
-        if others {
-            for option in &mut found[first..] {
-                option.only.extend(r605_only.iter().cloned());
-            }
+        for option in &mut found[first..] {
+            option.only.extend(self.borrowed.iter().flatten().cloned());
         }
         // An automatic payment taps lands before an artifact or a creature that is no land.
         if !chars.types.contains(CardType::Land) {
@@ -705,13 +774,16 @@ pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption
                 option.nonland = true;
             }
         }
-        if !others && found.len() > first && (chars.is_creature() || has_other_use(state, object)) {
+        if self.borrowed.is_none()
+            && found.len() > first
+            && (chars.is_creature() || has_other_use(state, self.object))
+        {
             for option in &mut found[first..] {
                 option.other_use = true;
             }
         }
+        found.len() > printed
     }
-    found
 }
 
 /// Whether `object` has an activated ability beside its mana abilities that a tap for mana takes away: one with {T} in its

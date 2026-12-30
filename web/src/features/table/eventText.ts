@@ -50,6 +50,7 @@ import { loopDrawLine, loopOfferLine, loopSummaryLine } from './loopText'
 import { hauntWords } from './campaign/haunt'
 import { granterAbility, granterClause, granterHolder, granterName, granterOfOrigin } from './granter'
 import { withSeatNames } from './prompt/seatWords'
+import { joinWords, targetName } from './nameWords'
 
 /** How the log names things; both fall back to a plain word when the thing is unknown. */
 export interface EventNames {
@@ -159,13 +160,6 @@ const QUOTE_CHARS = 160
 /** A clause of a card's rules in quotes, cut at `QUOTE_CHARS`. */
 export const quoted = (text: string): string =>
   `“${text.length > QUOTE_CHARS ? `${text.slice(0, QUOTE_CHARS - 1)}…` : text}”`
-
-/** "A", "A and B", "A, B and C". */
-export function joinWords(items: readonly string[]): string {
-  const last = items.at(-1)
-  if (last === undefined) return ''
-  return items.length === 1 ? last : `${items.slice(0, -1).join(', ')} and ${last}`
-}
 
 function keywordWords(keyword: unknown): string {
   const tag = typeof keyword === 'string' ? keyword : (Object.keys(Object(keyword))[0] ?? '')
@@ -567,11 +561,6 @@ function attackTarget(target: AttackTarget, n: EventNames): string {
 
 function damageTarget(target: DamageTarget, n: EventNames): string {
   return 'Player' in target ? n.seat(target.Player) : n.card(target.Object)
-}
-
-/** The name of a player or an object a spell, ability or effect names. */
-export function targetName(target: Target, n: EventNames): string {
-  return 'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)
 }
 
 /** " targeting A and B" for the targets of a spell or ability (each once), and nothing when it has none. */

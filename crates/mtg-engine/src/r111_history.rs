@@ -145,7 +145,7 @@ impl Scope<'_> {
             scope.as_was = true;
             scope.snapshots.insert(0, shot);
             if scope.selects(by, shot.reference())? {
-                found.push(shot.clone());
+                found.push(shot.as_ref().clone());
             }
         }
         Ok(found)
