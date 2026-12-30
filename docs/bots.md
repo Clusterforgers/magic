@@ -213,6 +213,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 
   - Where the two block differently, both played out in redealt worlds (points of a hundred): 2.6 ± 0.8 on 740 declarations of the 119 games the code was improved on, 1.6 ± 0.8 on 667 of 120 fresh games (from 1860000). On the fresh ones: up to 9 pairs of attacker and blocker −0.1 ± 0.5, 10 to 29 pairs 7.9 ± 3.7, 30 and more 14.0 ± 9.1.
   - A quick declaration on a playout board costs 251 M instructions instead of 3,533 M (big board), 106 M instead of 1,077 M (tokens) and 23 M as before (mana rocks).
+- Engine answers a second in a playout (`board_cost all 400`, median of 11 runs): big board 6,780, tokens 8,511, mana rocks 6,240, early 36,000; 2.4 to 3.5 times those of the engine without the layers of the changed permanents alone (`docs/performance.md`, Playouts).
 - What a creature leaves, toughness that deals damage, truces and turns to come (`Rule` 87 to 89 and 98), against the same level without the rule. A rule stays when neither share lies below even with its whole interval and the lower end of the opponents outlasted is above 48%; it is a gain when a share lies above even with its whole interval. "Swapped in": that many cards of the kind in each precon (`LEAVES`, `STURDY`, `TRUCES`, `TURNS` of the tournament).
 
 | Rule | Games | Won | Opponents outlasted | Deals | |
@@ -235,12 +236,14 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | What comes later (101, 109 to 111; `pack=7`) | Normal, pods, 16 swapped in, from 1930000 | 51.3 ± 2.2% | 50.4 ± 1.3% | 300 | kept |
 | The rest of the turn (100, 102, 105 to 107; `pack=8`) | Normal, pods, 14 swapped in, from 1931000 | 51.8 ± 2.8% | 50.4 ± 1.4% | 300 | kept |
 | What no zone shows (103, 104, 108; `pack=9`) | Normal, pods, 12 swapped in, from 1932000 | 49.2 ± 1.5% | 49.7 ± 0.8% | 299 (one without an end left out on both sides) | kept, no gain |
-| Who saves nothing at home attacks (112) | Normal, pods, from 1941000 | 50.5 ± 0.9% | 50.3 ± 0.5% | 299 | kept, no gain |
-@@CPOD@@
-@@CDUEL@@
+| Who saves nothing at home attacks (112) | Normal, pods, from 1941000 | 50.5 ± 0.9% | 50.3 ± 0.5% | 299 (one that ended in an engine error left out) | kept, no gain |
+| All of them (`sense=99` as the other side) | Normal, pods, from 1935000 | 51.9 ± 2.2% | 50.7 ± 1.1% | 400 | even |
+| All of them | Normal, duels, from 1936000 | 50.8 ± 1.3% | | 400 | even |
+| Everything since 0.2.233 (73, 74, 87 to 89, 98, 100 to 112; `pack=10` as the other side) | Normal, pods, from 1970000 | 53.5 ± 2.8% | 50.7 ± 1.6% | 300 | gain in games won |
 
   - Attacks that differ, both played out in redealt worlds (points of a hundred): who saves nothing at home attacks (112) 0.8 ± 1.6 on 9 in 60 pods from 1940000 and 0.8 ± 1.3 on 24 in 240 pods from 1940060. Tried and out: all attack where the attacks to come are lethal whatever stays home, 0.6 ± 1.4 on 16 and 0.0 ± 0.0 on 36 in the same pods.
   - The plays Normal puts aside by a rule of its own, played out against the pass it gives instead (`question_bench`, `REFUSED=1`, 40 pods from 1950000, 136 plays): what changes nothing that lasts −0.1 ± 1.1 on 92, what costs more than it brings 0.1 ± 1.2 on 18, what was made this turn 1.1 ± 3.2 on 14, a sweep of the own side −2.2 ± 2.6 on 6. None is shown to give up a play worth making.
+  - Unplayed cards, the 5,000 most played, the same program without and with these rules: never cast 85 and 73 of 4,238 that could be, cards that wait for a moment 65 and 47 of 555, abilities never used 228 and 187 of the 889 cards that have one to use. What is left: tutors that put a card in the graveyard or name one (Gamble, Buried Alive), costs paid with cards (Cathartic Reunion), spells that strengthen an attack to come (Sozin's Comet, Savage Order).
 
 - The rules for the questions of a play (60 to 69), Normal with them against without (`sense=59`), which knows 13 of the 24 positions:
   - Answers that differ, both played out in 12 redealt worlds (40 Commander pods from seed 6000, points of a hundred, 95% intervals): targets 3.4 ± 2.1 on 3.2 answers a pod, yes or no 7.1 ± 3.6 on 0.3, cards 0.3 ± 3.2 on 0.5, priority −1.5 ± 2.4 on 1.5. Alone, targets judged by the attack they lead to (66) gain 4.9 ± 3.7 and those chosen in combat judged after it (65) 3.6 ± 2.7; the others mend positions and are rare or even.
