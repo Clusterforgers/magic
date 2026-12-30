@@ -999,6 +999,10 @@ pub fn token_definition(spec: &TokenSpec, caps: &Caps) -> CardDefinition {
             Lowered::Rules(rules) => definition.rules.push(rules),
         }
     }
+    // A land token has the mana abilities of its basic land types as a land card does (CR 305.6).
+    let mut abilities = intrinsic_abilities(&definition);
+    abilities.append(&mut definition.abilities);
+    definition.abilities = abilities;
     definition
 }
 
@@ -1995,6 +1999,42 @@ mod tests {
         );
         let none = token_definition(&spec, &Caps::none());
         assert!(none.abilities.is_empty() && none.rules.is_empty());
+    }
+
+    /// Everywhere, Forest Dryad and Forest Tentacle name their basic land types and no mana ability.
+    #[test]
+    fn a_land_token_has_the_mana_abilities_of_its_basic_land_types() {
+        for (types, subtypes, mana) in [
+            (
+                r#"["Land"]"#,
+                r#"["Plains","Island","Swamp","Mountain","Forest"]"#,
+                &[
+                    ManaType::White,
+                    ManaType::Blue,
+                    ManaType::Black,
+                    ManaType::Red,
+                    ManaType::Green,
+                ][..],
+            ),
+            (
+                r#"["Land","Creature"]"#,
+                r#"["Forest","Dryad"]"#,
+                &[ManaType::Green],
+            ),
+            (r#"["Land"]"#, r#"["Planet"]"#, &[]),
+            (r#"["Creature"]"#, r#"["Forest"]"#, &[]),
+        ] {
+            let spec: TokenSpec = serde_json::from_str(&format!(
+                r#"{{"name":"Token","types":{types},"subtypes":{subtypes}}}"#
+            ))
+            .unwrap();
+            let made: Vec<ManaType> = token_definition(&spec, &Caps::none())
+                .abilities
+                .iter()
+                .map(|AbilityDef::Mana(mana)| mana.produces)
+                .collect();
+            assert_eq!(made, mana, "{types} {subtypes}");
+        }
     }
 
     #[test]

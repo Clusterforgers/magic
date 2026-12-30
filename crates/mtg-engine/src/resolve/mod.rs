@@ -439,7 +439,8 @@ pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {
 }
 
 /// The batches the events of the step under way are: cards exiled "until" one matches leave the library one at a time
-/// (CR 701.57a, 702.85a), so what triggers on one or more cards being exiled triggers for each; any other step is one.
+/// (CR 701.57a, 702.85a), so what triggers on one or more cards being exiled triggers for each, and creatures that connive
+/// together do it one at a time, each with its own draw and discard (the Change of Plans ruling); any other step is one.
 pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<Event>> {
     let exiled = |event: &Event| {
         matches!(
@@ -451,7 +452,15 @@ pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<
             }
         )
     };
-    if !state.watches() || events.iter().filter(|event| exiled(event)).nth(1).is_none() {
+    let connives = |event: &Event| matches!(event, Event::Connived { .. });
+    let several = |one: &dyn Fn(&Event) -> bool| events.iter().filter(|event| one(event)).nth(1);
+    if !state.watches() {
+        return vec![events];
+    }
+    if several(&connives).is_some() && !together_open(state) {
+        return batches_from(events, connives);
+    }
+    if several(&exiled).is_none() {
         return vec![events];
     }
     let until = state.resolving().is_some_and(|resolving| {
@@ -469,10 +478,15 @@ pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<
     if !until {
         return vec![events];
     }
+    batches_from(events, exiled)
+}
+
+/// The events cut before each one that `starts` a batch, but the first.
+fn batches_from(events: Vec<Event>, starts: impl Fn(&Event) -> bool) -> Vec<Vec<Event>> {
     let mut batches: Vec<Vec<Event>> = vec![Vec::new()];
     let mut begun = false;
     for event in events {
-        if exiled(&event) && std::mem::replace(&mut begun, true) {
+        if starts(&event) && std::mem::replace(&mut begun, true) {
             batches.push(Vec::new());
         }
         if let Some(batch) = batches.last_mut() {

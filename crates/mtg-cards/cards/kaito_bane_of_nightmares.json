@@ -12,6 +12,7 @@
           "Static": {
             "affected": "This",
             "mods": [
+              { "RemoveType": "Planeswalker" },
               { "AddType": "Creature" },
               { "SetCreatureTypes": ["Ninja"] },
               { "SetPT": { "power": 3, "toughness": 4 } },

@@ -312,6 +312,11 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce8b) A taxed target is left out for an ability as it is for a spell (Kopala, Warden of Waves: "Abilities your opponents activate that target a Merfolk you control cost {2} more"), and several taxed targets of one spell are capped by their sum (`ce7_payable.rs::ce8_taxed_targets`)
 - [ ] (ce8c) Two batches of cards put into one graveyard before its owner is asked are both put in order (CR 404.3); `Event::Ce8GraveTogether` keeps the later batch alone (`ce8_graves.rs`)
 - [ ] (rul4b) The player chooses which `{2/X}` symbols of a reduced cost are paid with the generic half when every color is at hand (CR 601.2b, 601.2f); `announce/ce8_scarce_half.rs` takes the color with the fewest sources
+- [ ] (clj1a) "Each player discards their hand, then draws that many" is done by all players step by step (CR 101.4, 608.2c): `RepeatEach` over players finishes one player before the next begins, in 11 cards (Dark Deal, Winds of Change, Whirlpool Warrior, Awaken the Erstwhile, Incendiary Command, Flux, Molten Psyche, The Great Aurora, Plaguecrafter, Momentum Breaker, Vaevictis Asmadi, the Dire). Cost: a count kept for each player between two loops, a writer and a play each, about half a day
+- [ ] (clj1b) The controller orders the creatures that connive or explore together (CR 701.50, the Change of Plans ruling): `connive.rs` takes them in the order named and does each in its own batch; `explore.rs` does all in one
+- [ ] (clj1c) "Do this only once each turn" is spent by a step that did nothing: Carpet of Flowers triggers again in the second main phase when it added no mana in the first (`Limit::OncePerTurnDone`)
+- [ ] (clj1d) "Remove X counters from an artifact or creature you control" takes them from one permanent (Moxite Refinery); `CostItem::RemoveCounters` with `from` takes one from each of X
+- [ ] (clj1e) The caster chooses which token fights which creature (Ezuri's Predation draws the pairs at random), asked only while the tokens differ
 
 ## Layouts
 

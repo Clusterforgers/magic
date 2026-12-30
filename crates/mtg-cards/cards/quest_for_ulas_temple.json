@@ -53,44 +53,38 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "End" } },
+            "if": {
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": { "Other": "quest" } } },
+                "op": "Ge",
+                "right": 3
+              }
+            },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Counters": { "on": "This", "counter": { "Other": "quest" } } },
-                      "op": "Ge",
-                      "right": 3
-                    }
-                  },
-                  "then": [
+                "May": {
+                  "effects": [
                     {
-                      "May": {
-                        "effects": [
-                          {
-                            "Choose": {
-                              "from": {
-                                "Each": [
-                                  { "In": "Hand" },
-                                  { "OwnedBy": "You" },
-                                  { "Type": "Creature" },
-                                  {
-                                    "AnyOf": [
-                                      { "Subtype": "Kraken" },
-                                      { "Subtype": "Leviathan" },
-                                      { "Subtype": "Octopus" },
-                                      { "Subtype": "Serpent" }
-                                    ]
-                                  }
-                                ]
-                              },
-                              "as": "card"
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "In": "Hand" },
+                            { "OwnedBy": "You" },
+                            { "Type": "Creature" },
+                            {
+                              "AnyOf": [
+                                { "Subtype": "Kraken" },
+                                { "Subtype": "Leviathan" },
+                                { "Subtype": "Octopus" },
+                                { "Subtype": "Serpent" }
+                              ]
                             }
-                          },
-                          { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }
-                        ]
+                          ]
+                        },
+                        "as": "card"
                       }
-                    }
+                    },
+                    { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }
                   ]
                 }
               }

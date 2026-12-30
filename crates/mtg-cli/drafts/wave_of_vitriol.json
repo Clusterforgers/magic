@@ -72,43 +72,60 @@
                   "as": "searcher",
                   "effects": [
                     {
-                      "May": {
-                        "who": { "Bound": "searcher" },
-                        "effects": [
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "all_sacrificed" },
+                            "selector": [
+                              { "Type": "Land" },
+                              { "ControlledBy": { "Bound": "searcher" } }
+                            ],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
                           {
-                            "Search": {
+                            "May": {
                               "who": { "Bound": "searcher" },
-                              "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                              "count": {
-                                "min": 0,
-                                "max": {
-                                  "CountOf": {
-                                    "of": { "Bound": "all_sacrificed" },
-                                    "filter": [
-                                      { "Type": "Land" },
-                                      { "ControlledBy": { "Bound": "searcher" } }
-                                    ]
+                              "effects": [
+                                {
+                                  "Search": {
+                                    "who": { "Bound": "searcher" },
+                                    "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
+                                    "count": {
+                                      "min": 0,
+                                      "max": {
+                                        "CountOf": {
+                                          "of": { "Bound": "all_sacrificed" },
+                                          "filter": [
+                                            { "Type": "Land" },
+                                            { "ControlledBy": { "Bound": "searcher" } }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "as": "lands"
+                                  }
+                                },
+                                {
+                                  "Move": {
+                                    "what": { "Bound": "lands" },
+                                    "to": { "Battlefield": { "tapped": true } }
                                   }
                                 }
-                              },
-                              "as": "lands"
+                              ]
                             }
                           },
                           {
-                            "Move": {
-                              "what": { "Bound": "lands" },
-                              "to": { "Battlefield": { "tapped": true } }
+                            "If": {
+                              "condition": {
+                                "Searched": { "who": { "Bound": "searcher" }, "zone": "Library" }
+                              },
+                              "then": [{ "Shuffle": { "who": { "Bound": "searcher" } } }]
                             }
                           }
                         ]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "Searched": { "who": { "Bound": "searcher" }, "zone": "Library" }
-                        },
-                        "then": [{ "Shuffle": { "who": { "Bound": "searcher" } } }]
                       }
                     }
                   ]

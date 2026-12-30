@@ -1,4 +1,4 @@
-//! Goal: an event that changes one permanent (it dies, leaves, arrives, takes a counter or an effect) leaves the layers of the others while no effect reads one permanent for another and none of those changed reaches others, a permanent that reads something for itself alone counting as changed with it and one put face down reading nothing, and nothing patched where the order of two effects hangs on what one does to a permanent; it has the whole pass made again otherwise, however many events come between two readings, and either way every reading, that of a twin taken before included, is what a new pass makes.
+//! Goal: a card whose effect ends after it left the battlefield keeps what a static ability gives the cards of the zone it lies in; an event that changes one permanent (it dies, leaves, arrives, takes a counter or an effect) leaves the layers of the others while no effect reads one permanent for another and none of those changed reaches others, a permanent that reads something for itself alone counting as changed with it and one put face down reading nothing, and nothing patched where the order of two effects hangs on what one does to a permanent; it has the whole pass made again otherwise, however many events come between two readings, and either way every reading, that of a twin taken before included, is what a new pass makes.
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
@@ -332,5 +332,38 @@ fn an_arrival_is_what_every_effect_of_the_table_makes_of_it(#[case] abilities: &
     ] {
         apply_event(&mut game, &event).unwrap();
         made_anew(&game, &event);
+    }
+}
+
+/// A card the static ability holds in another zone is still held there once an effect that named it on the battlefield
+/// ends (The Necrobloom, with a creature sacrificed after "gets +2/+2 until end of turn").
+#[rstest]
+#[case::a_graveyard(r#"[{"In":"Graveyard"}]"#, Zone::Graveyard(ME), true)]
+#[case::a_hand(r#"[{"In":"Hand"}]"#, Zone::Hand(ME), true)]
+#[case::exile(r#"[{"In":"Exile"}]"#, Zone::Exile, true)]
+#[case::everywhere_else(r#"[{"Not":{"In":"Battlefield"}}]"#, Zone::Graveyard(ME), true)]
+#[case::another_zone(r#"[{"In":"Hand"}]"#, Zone::Graveyard(ME), false)]
+fn a_card_held_in_another_zone_outlives_its_effect(
+    #[case] cards: &str,
+    #[case] to: Zone,
+    #[case] given: bool,
+) {
+    let ability = format!(
+        r#"{{"Static":{{"affected":{{"Each":{cards}}},"mods":[{{"AddKeyword":"Flying"}}]}}}}"#
+    );
+    let mut game = table(&ability);
+    everything(&game);
+    let fox = named(&game, "Fox").id;
+    let leaves = Event::ZoneChanged {
+        object: fox,
+        from: Zone::Battlefield,
+        to,
+        cause: ZoneCause::Moved,
+    };
+    for event in [leaves, Event::EffectExpired { id: EffectId(0) }] {
+        apply_event(&mut game, &event).unwrap();
+        made_anew(&game, &event);
+        let flies = crate::keywords::has_keyword(&game, fox, &mtg_cards::keyword::Keyword::Flying);
+        assert_eq!(flies, given, "{event:?}");
     }
 }

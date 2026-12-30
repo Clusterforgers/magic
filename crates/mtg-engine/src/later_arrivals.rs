@@ -136,7 +136,7 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
 
 /// The players a group is told apart by: a word that names the same players later as it is, any others as the seats of
 /// the players it names now ("each player who does", "that player").
-fn written_players(scope: &Scope<'_>, who: &Ref) -> Option<Vec<Ref>> {
+pub(crate) fn written_players(scope: &Scope<'_>, who: &Ref) -> Option<Vec<Ref>> {
     if matches!(
         who,
         Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
@@ -155,7 +155,7 @@ fn written_players(scope: &Scope<'_>, who: &Ref) -> Option<Vec<Ref>> {
 }
 
 /// The fact asked of one of the players.
-fn of_players(mut players: Vec<Ref>, fact: fn(Ref) -> Pred) -> Pred {
+pub(crate) fn of_players(mut players: Vec<Ref>, fact: fn(Ref) -> Pred) -> Pred {
     if players.len() == 1 {
         fact(players.remove(0))
     } else {

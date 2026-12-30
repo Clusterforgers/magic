@@ -192,6 +192,8 @@ const OTHER_TYPES: &[&str] = &[
     "Equipment",
     "Fortification",
     "Vehicle",
+    "Book",
+    "Communicator",
     "Clue",
     "Food",
     "Treasure",
@@ -216,6 +218,7 @@ const OTHER_TYPES: &[&str] = &[
     "Case",
     "Class",
     "Curse",
+    "Plan",
     "Role",
     "Room",
     "Rune",
@@ -225,6 +228,7 @@ const OTHER_TYPES: &[&str] = &[
     "Trap",
     "Lesson",
     "Omen",
+    "Vengeance",
     "Siege",
     "Adventure",
     "Dungeon",
@@ -235,13 +239,14 @@ const OTHER_TYPES: &[&str] = &[
 ];
 
 /// The enchantment types (CR 205.3h).
-const ENCHANTMENT_TYPES: [&str; 12] = [
+const ENCHANTMENT_TYPES: [&str; 13] = [
     "Aura",
     "Background",
     "Cartouche",
     "Case",
     "Class",
     "Curse",
+    "Plan",
     "Role",
     "Room",
     "Rune",
@@ -251,11 +256,13 @@ const ENCHANTMENT_TYPES: [&str; 12] = [
 ];
 
 /// The artifact types (CR 205.3g).
-const ARTIFACT_TYPES: [&str; 20] = [
+const ARTIFACT_TYPES: [&str; 22] = [
     "Attraction",
     "Blood",
     "Bobblehead",
+    "Book",
     "Clue",
+    "Communicator",
     "Contraption",
     "Equipment",
     "Food",
@@ -360,6 +367,10 @@ mod tests {
             "Siege",
             "Rune",
             "Jace",
+            "Book",
+            "Communicator",
+            "Plan",
+            "Vengeance",
         ] {
             assert!(!Subtype(other.into()).is_creature_type(), "{other}");
         }

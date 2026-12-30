@@ -14,21 +14,30 @@
               {
                 "RepeatEach": {
                   "over": { "Union": ["You", { "Bound": "opp" }] },
+                  "as": "one",
+                  "effects": [
+                    { "Bind": { "what": { "Bound": "one" }, "as": "both", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": { "Bound": "both" },
+                  "filter": [{ "Type": "Creature" }],
+                  "as": "given"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "both" },
                   "as": "player",
                   "effects": [
-                    {
-                      "Sacrifice": {
-                        "who": { "Bound": "player" },
-                        "filter": [{ "Type": "Creature" }],
-                        "as": "given"
-                      }
-                    },
                     {
                       "If": {
                         "condition": {
                           "CountOf": {
                             "subject": { "Bound": "given" },
-                            "selector": [],
+                            "selector": [{ "ControlledBy": { "Bound": "player" } }],
                             "op": "Ge",
                             "right": 1
                           }

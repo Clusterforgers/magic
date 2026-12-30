@@ -62,8 +62,30 @@ impl Scope<'_> {
         Ok(match who {
             Ref::Attacked => self.attacked_opponents(true).len(),
             Ref::AttackedThisTurn => self.r5523_attacked_this_turn(true).len(),
+            Ref::PlayersWhere { who: of, test } if asks_the_turn(test) => {
+                self.happened_to(of, test)?
+            }
             who => self.players(who)?.len(),
         })
+    }
+
+    /// How many players of `of` something happened to this turn, those who left the game since among them (the Tymna the
+    /// Weaver and Kaito, Bane of Nightmares rulings).
+    fn happened_to(
+        &self,
+        of: &mtg_cards::refs::Ref,
+        test: &mtg_cards::value::Condition,
+    ) -> Result<usize, super::ResolveError> {
+        let mut count = 0;
+        for player in self.ce6_counted(of)? {
+            let each = Scope {
+                controller: player,
+                asker: Some(self.controller),
+                ..self.clone()
+            };
+            count += usize::from(each.holds(test)?);
+        }
+        Ok(count)
     }
 
     /// Whether a creature the controller attacked with this turn attacked one of the players `who` names, directly or
@@ -103,4 +125,14 @@ impl Scope<'_> {
             .map(Target::Player)
             .collect())
     }
+}
+
+/// Whether the condition reads how often something happened to "you" this turn and nothing of the table as it is.
+fn asks_the_turn(test: &mtg_cards::value::Condition) -> bool {
+    use mtg_cards::refs::Ref;
+    use mtg_cards::value::{Amount, Condition};
+    matches!(
+        test,
+        Condition::Compare { left: Amount::Tallied { who, .. }, right: Amount::Fixed(_), .. } if *who == Ref::You
+    )
 }

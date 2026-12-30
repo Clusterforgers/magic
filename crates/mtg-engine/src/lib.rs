@@ -8,6 +8,7 @@
 mod activation_kind;
 mod announce;
 mod answers;
+mod any_mana;
 mod attach;
 mod attack_tax;
 mod batch_ids;

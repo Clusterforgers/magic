@@ -30,6 +30,14 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 - `cargo run --release -p mtg-testkit --example bot_campaign <seats> <first seed> [--games N] [--minutes M] [--slow MS] [--game-secs S]` plays seeded Commander bot games as a server table with auto-pass does, under every invariant, until the minutes (9) or the games are used up. It names each game before it starts and lists each fault with its seed: `FAULT` (a broken invariant, a refused answer with the question it answered, a game over its processor time or stopped by the watchdog), `PANIC`, `SLOW` (an answer over 250 ms of processor time) and `MEMORY` (a game that leaves over 400 MB behind).
 - Run it under a memory limit (`ulimit -v 12000000`): a run that dies names its seed on its last line. Several runs side by side take seat counts or seed ranges of their own.
 
+## Judged games
+
+A judge reads whole games against the Oracle texts and the Comprehensive Rules, which finds what no check of a single card sees: the trigger that did not happen.
+
+- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays 24 four-seat Commander games of bots with fixed seeds and no deck twice, and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
+- The protocol tells each step, spell, ability, target, payment, trigger with its source, death, damage, life change and counter, what the active player was offered and refused, and the table as it changes. A panic ends it with `== END: PANIC`.
+- A game is read turn by turn, and every judged turn is recorded, also the right ones: `research/judge-1.tsv` (game, turn, events judged, findings); `research/judge-1.md` holds the measure.
+
 ## Running
 
 - The slow list `scripts/slow-tests.txt` names tests over 5 s (substrings of the test path, one per line). The gate passes them as `--skip`; `affected` and `all` run them. A test over 5 s not on the list (over 20 s in a sliced binary) is printed at the end with the 20 slowest tests and each binary's seconds.

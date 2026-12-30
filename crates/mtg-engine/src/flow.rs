@@ -153,6 +153,11 @@ fn before_priority(state: &GameState) -> Option<Progress> {
                 .collect(),
         ));
     }
+    // The draw and the lore counters come before the abilities of the same moment go on the stack, so what those trigger is
+    // ordered with them (CR 504.1, 504.2, 505.4, 603.3b).
+    if steps::acts_before_triggers(state) {
+        return Some(steps::next(state));
+    }
     triggers::sweep(state)
 }
 

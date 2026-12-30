@@ -20,6 +20,7 @@ use mtg_core::mana::ManaCost;
 
 use crate::ability_reader;
 use crate::announce::{self, Granted};
+use crate::any_mana::AnyMana;
 use crate::attach;
 use crate::characteristics::controller_of;
 use crate::choose::announceable;
@@ -405,29 +406,6 @@ fn with_required(state: &GameState, player: PlayerId, id: ObjectId, ways: Vec<Wa
     })
 }
 
-/// Mana of any color or type may pay for a cast through a permission that says so (CR 609.4b): the ways cost the same total
-/// in generic mana.
-fn spend_as_any(permissions: &[&Cast], ways: &mut [Way], printed: Option<&ManaCost>) {
-    if permissions
-        .iter()
-        .any(|permission| matches!(permission.spend_as, SpendAs::AnyColor | SpendAs::AnyType))
-    {
-        // Mana of any color still does not pay `{C}`; only mana of any type does.
-        let any_type = permissions
-            .iter()
-            .any(|permission| permission.spend_as == SpendAs::AnyType);
-        for way in ways {
-            way.mana = way.cost(printed).map(|cost| {
-                if any_type {
-                    cost.paid_by_any_mana()
-                } else {
-                    cost.paid_by_any_color()
-                }
-            });
-        }
-    }
-}
-
 /// The ways of an emerge cost a static ability gives the spell (`given`, [`crate::spell_keywords::given_to_spell`]) and
 /// its card does not have ("Each creature spell you cast has emerge", CR 702.119).
 fn r5510_given_emerge(
@@ -621,7 +599,6 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
                 }),
             ));
         }
-        spend_as_any(&permissions, &mut ways, printed);
     }
     ways.extend(prototype_instead(state, player, id, instant));
     ep24_rule_costs(state, player, id, &mut ways, printed);
@@ -667,13 +644,8 @@ fn ep24_rule_costs(
     ways: &mut [Way],
     printed: Option<&ManaCost>,
 ) {
-    let spend_as = crate::rules::ep24_spend_as(state, player, Some(id), None);
     for way in ways {
-        let cost = way.cost(printed).map(|cost| match spend_as {
-            SpendAs::AnyType => cost.paid_by_any_mana(),
-            SpendAs::AnyColor => cost.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => cost,
-        });
+        let cost = way.cost(printed);
         // A next-spell rule lets any mana pay the mana cost itself, not a cost paid in its place.
         let cost = match way.alternative {
             None => {
@@ -1505,13 +1477,7 @@ fn granted_before_required(
         .map(|cost| Way {
             alternative: None,
             label: format!("Cast for {cost}"),
-            // Mana of any type or colour may pay it (CR 609.4b): the colours of the cost need no mana of their own.
-            mana: match granted.spend_as {
-                SpendAs::AnyType => Some(cost.paid_by_any_mana()),
-                SpendAs::AnyColor => Some(cost.paid_by_any_color()),
-                // The payment itself carries which mana pays what (`Spend::r111_pays`).
-                SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => None,
-            },
+            mana: None,
             instant: true,
             variant: 0,
             parts: Vec::new(),
@@ -1797,6 +1763,8 @@ pub(crate) fn grantable_as_is(
     let base = help::offered(state, player, id, &[], None);
     granted_ways(state, player, id, granted).iter().any(|way| {
         let help = help_in(state, player, id, &base, &way.parts);
+        let any = AnyMana::of(state, player, id, granted.spend_as, !help.is_empty());
+        let spend = any.spend(spend.clone());
         let paid = |cost: &ManaCost| {
             announce::payable(
                 state,
@@ -1810,7 +1778,14 @@ pub(crate) fn grantable_as_is(
                 |total| {
                     let life =
                         crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
-                    can_afford_with(total, seat.mana(), &sources, help.help(), life, &spend)
+                    can_afford_with(
+                        &any.cost(total),
+                        seat.mana(),
+                        &sources,
+                        help.help(),
+                        life,
+                        &spend,
+                    )
                 },
             )
         };
@@ -2017,7 +1992,8 @@ fn hindrance_noting(
         };
         let help = help_in(state, player, id, &base, &way.parts);
         // A bestowed spell is an Aura spell and a face-down one a plain creature spell, whose mana restrictions read it so.
-        let spend = printed_spend.clone().cast_as(way.alternative);
+        let any = AnyMana::of(state, player, id, SpendAs::Normal, !help.is_empty());
+        let spend = any.spend(printed_spend.clone().cast_as(way.alternative));
         let cost = way
             .cost(card.card().mana_cost.as_ref())
             .map(|cost| crate::c9_emerge_ways::c9_emerge_offered(state, player, id, way, cost));
@@ -2031,7 +2007,7 @@ fn hindrance_noting(
                     way.alternative,
                 ),
                 cost,
-                |total| can_afford_with(total, pool, sources, help.help(), life, &spend),
+                |total| can_afford_with(&any.cost(total), pool, sources, help.help(), life, &spend),
             )
         };
         match cost.as_ref().map(paid) {
@@ -2147,8 +2123,10 @@ pub(crate) fn why_as_is(
             } else {
                 crate::commanders::tax_for(state, id)
             };
+            let helped = !help::offered(state, player, id, &[], None).is_empty();
+            let any = AnyMana::of(state, player, id, SpendAs::Normal, helped);
             Some(crate::why::mana(
-                asked.into_inner().unwrap_or(cost),
+                any.cost(&asked.into_inner().unwrap_or(cost)).into_owned(),
                 pool,
                 sources,
                 tax,

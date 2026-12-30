@@ -10,6 +10,7 @@ use mtg_core::mana::ManaCost;
 
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
+use crate::any_mana::AnyMana;
 use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
@@ -123,7 +124,12 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         What::Ability(address) => Some(*address),
         _ => None,
     };
-    let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
+    let spend_as = match spell {
+        // What pays for a spell is read once what helps pay for it is known.
+        Some(_) => SpendAs::Normal,
+        None => crate::rules::ep24_spend_as(ctx.state, ctx.player, None, source),
+    };
+    let mana = match spend_as {
         SpendAs::AnyType => mana.map(|mana| mana.paid_by_any_mana()),
         SpendAs::AnyColor => mana.map(|mana| mana.paid_by_any_color()),
         SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
@@ -149,6 +155,20 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         ),
         _ => Offered::default(),
     };
+    let any = spell.map(|spell| {
+        let granted = ctx.granted.as_ref().map(|granted| granted.spend_as);
+        AnyMana::of(
+            ctx.state,
+            ctx.player,
+            spell,
+            granted.unwrap_or_default(),
+            !help.is_empty(),
+        )
+    });
+    let mana = match any {
+        Some(any) => mana.map(|mana| any.cost(&mana).into_owned()),
+        None => mana,
+    };
     Some(Total {
         mana,
         sources: printed.sources,
@@ -163,7 +183,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
                 ctx.state,
                 ctx.what,
                 choices,
-                spend(ctx, choices.way),
+                match any {
+                    Some(any) => any.spend(spend(ctx, choices.way)),
+                    None => spend(ctx, choices.way),
+                },
             )
         },
     })

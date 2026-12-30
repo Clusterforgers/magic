@@ -217,15 +217,17 @@ pub(super) fn damage_shield(
     // player, a target or a bound object is fixed now.
     let (to, each) = match to {
         None => (None, None),
-        Some(Ref::Each(kind)) if judged_per_event(kind) => (None, Some(kind.clone())),
+        Some(Ref::Each(kind)) if judged_per_event(&seated(cx, kind)) => {
+            (None, Some(seated(cx, kind)))
+        }
         // "you and/or permanents you control": the fixed parts and at most one kind judged per event, either covered.
         Some(Ref::Union(parts)) => {
             let mut fixed = Vec::new();
             let mut each = None;
             for part in parts {
                 match part {
-                    Ref::Each(kind) if judged_per_event(kind) && each.is_none() => {
-                        each = Some(kind.clone());
+                    Ref::Each(kind) if each.is_none() && judged_per_event(&seated(cx, kind)) => {
+                        each = Some(seated(cx, kind));
                     }
                     named => fixed.extend(cx.scope.refs(named)?),
                 }
@@ -273,13 +275,39 @@ pub(super) fn damage_shield(
     }))
 }
 
+/// The kind with a player the resolution alone can name ("permanents that player controls") written as that player's seat,
+/// so that what comes under their control later is covered too (CR 611.2c).
+fn seated(cx: &Cx<'_>, kind: &Selector) -> Selector {
+    use crate::later_arrivals::{of_players, written_players};
+    let written = |pred: &Pred| match pred {
+        Pred::ControlledBy(who) => {
+            written_players(&cx.scope, who).map(|players| of_players(players, Pred::ControlledBy))
+        }
+        Pred::OwnedBy(who) => {
+            written_players(&cx.scope, who).map(|players| of_players(players, Pred::OwnedBy))
+        }
+        _ => None,
+    };
+    Selector(
+        kind.0
+            .iter()
+            .map(|pred| written(pred).unwrap_or_else(|| pred.clone()))
+            .collect(),
+    )
+}
+
 /// Whether a kind of protected object reads the same after the resolution: its words name no target, binding or
 /// choice of the resolution, only characteristics, status and players the shield's controller can name later.
 fn judged_per_event(kind: &Selector) -> bool {
     fn player(named: &Ref) -> bool {
         matches!(
             named,
-            Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
+            Ref::You
+                | Ref::YourTeam
+                | Ref::Opponents
+                | Ref::OtherPlayers
+                | Ref::EachPlayer
+                | Ref::R110Seat(_)
         )
     }
     fn plain(pred: &Pred) -> bool {

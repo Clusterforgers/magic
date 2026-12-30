@@ -329,6 +329,12 @@ fn announced_texts(condition: &Condition) -> Vec<String> {
     }
 }
 
+/// The count of counters as the intervening "if" of a trigger; charge counters stay apart, for a station line has the same
+/// data and other words.
+pub(super) fn counted_if_text(condition: &Condition) -> Option<String> {
+    (counted(condition)? != &CounterKind::Charge).then(|| counters_text(condition))?
+}
+
 /// "there are five or more hatchling counters on ~".
 fn counters_text(condition: &Condition) -> Option<String> {
     let Condition::Compare {

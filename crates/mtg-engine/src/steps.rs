@@ -38,6 +38,14 @@ pub(crate) fn next(state: &GameState) -> Progress {
     }
 }
 
+/// Whether abilities wait for the stack in a draw step or a precombat main phase whose turn-based actions have not been
+/// taken: nobody has had priority in it yet.
+pub(crate) fn acts_before_triggers(state: &GameState) -> bool {
+    matches!(state.turn().step(), Step::Draw | Step::Main1)
+        && state.priority().is_none()
+        && !state.pending_triggers().is_empty()
+}
+
 fn grant(state: &GameState) -> Event {
     Event::PriorityGranted {
         player: state.active_or_next(),
@@ -294,7 +302,14 @@ pub(crate) fn untap_answer(
     let asked = untap_events(state, &[]).1;
     let kept = match state.active_player() {
         Some(active) if asked.untap => {
-            let untapping = crate::rmt4_untap_limit::allowed(state, active, &choice.0);
+            // A limit keeps permanents tapped past its number alone: those listed after the ones chosen untap while there
+            // is room, but for one that may stay tapped by itself (CR 502.3).
+            let must = asked.from.iter().filter(|id| {
+                !crate::combat_quirks::may_stay_tapped(state, **id)
+                    || controller_of(state, **id) != Some(active)
+            });
+            let wanted: Vec<ObjectId> = choice.0.iter().chain(must).copied().collect();
+            let untapping = crate::rmt4_untap_limit::allowed(state, active, &wanted);
             asked
                 .from
                 .into_iter()

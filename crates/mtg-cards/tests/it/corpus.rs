@@ -502,3 +502,106 @@ fn clause_spans_cut_out_the_sentences_they_name() {
         );
     }
 }
+
+/// The subtypes a face prints beside its card types go with those (CR 205.3b): on a face that is no creature or kindred
+/// none is taken for a creature type, and one of an artifact or an enchantment alone is a type of that card type.
+#[test]
+fn no_subtype_of_another_card_type_is_taken_for_a_creature_type() {
+    let mut wrong = BTreeSet::new();
+    for card in printed() {
+        for line in card
+            .faces
+            .iter()
+            .flat_map(|face| face.type_line.split(" // "))
+        {
+            let Some((types, subtypes)) = line.split_once(" — ") else {
+                continue;
+            };
+            let is = |kind: &str| types.split(' ').any(|word| word == kind);
+            // A planeswalker type is a name, which no list holds.
+            if is("Creature") || is("Kindred") || is("Summon") || is("Planeswalker") {
+                continue;
+            }
+            for name in subtypes.split(' ') {
+                let subtype = mtg_core::card::Subtype(name.to_owned());
+                let alone = |kind: &str| types.split(' ').next_back() == Some(kind) && !is("Land");
+                let known = mtg_core::card::LAND_TYPES.contains(&name)
+                    || (!alone("Artifact") || is("Enchantment") || subtype.is_artifact_type())
+                        && (!alone("Enchantment")
+                            || is("Artifact")
+                            || subtype.is_enchantment_type());
+                if subtype.is_creature_type() || !known {
+                    wrong.insert(format!("{name} ({line}, {})", card.name));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Whether a line of rules text is a triggered ability with an intervening "if" (CR 603.4): "At the beginning of your end
+/// step, if you gained life this turn, ...". An ability word before it does not count.
+fn has_an_intervening_if(line: &str) -> bool {
+    let line = line.split_once(" — ").map_or(line, |(_, rest)| rest);
+    let sentence = line.split(". ").next().unwrap_or(line);
+    ["At ", "When ", "Whenever "]
+        .iter()
+        .any(|word| sentence.starts_with(word))
+        && sentence
+            .split_once(", if ")
+            .is_some_and(|(_, rest)| rest.contains(','))
+}
+
+#[rstest]
+#[case::a_step(
+    "At the beginning of your end step, if you gained life this turn, draw a card.",
+    true
+)]
+#[case::an_ability_word("Raid — When ~ enters, if you attacked this turn, draw a card.", true)]
+#[case::an_if_of_the_effect(
+    "When ~ enters, draw a card. If you control a Goblin, draw another, then discard.",
+    false
+)]
+#[case::an_if_after_the_effect("When ~ dies, draw a card if it was tapped.", false)]
+#[case::no_trigger("Sacrifice ~: Draw a card, if able, then discard a card.", false)]
+fn an_intervening_if_stands_between_the_event_and_the_effect(
+    #[case] line: &str,
+    #[case] expected: bool,
+) {
+    assert_eq!(has_an_intervening_if(line), expected);
+}
+
+/// A trigger whose text has an intervening "if" does not go on the stack while it is false (CR 603.4): its rules hold it
+/// as the `if` of the trigger or in its event, never as an `If` around all of its effects.
+#[test]
+fn no_intervening_if_is_written_as_the_condition_of_the_effects() {
+    use mtg_cards::effect::Effect;
+    let library = library();
+    let mut wrong = Vec::new();
+    for card in printed() {
+        let texts = card.faces.iter().flat_map(|face| face.oracle_text.lines());
+        let said = texts.filter(|line| has_an_intervening_if(line)).count();
+        let Some(rules) = library.cards().find(|rules| rules.name == card.name) else {
+            continue;
+        };
+        let (mut held, mut wrapped) = (0, 0);
+        for ability in rules.faces.iter().flat_map(|face| &face.abilities) {
+            if let Ability::Triggered {
+                intervening_if,
+                effects,
+                ..
+            } = ability
+            {
+                held += usize::from(intervening_if.is_some());
+                wrapped += usize::from(
+                    intervening_if.is_none()
+                        && matches!(&effects[..], [Effect::If { otherwise, .. }] if otherwise.is_empty()),
+                );
+            }
+        }
+        if wrapped > 0 && said > held {
+            wrong.push(card.name.clone());
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

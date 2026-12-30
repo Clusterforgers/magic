@@ -1413,6 +1413,18 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
             .filter(|found| !head.ends_with(&found[1..]))
             .collect::<Vec<_>>()
     }));
+    // The card the event is about is "it" ("Whenever ~ attacks, if there are five or more charge counters on it").
+    if let Some(it) = condition
+        .and_then(super::conditional::counted_if_text)
+        .and_then(|counted| {
+            counted
+                .strip_suffix('~')
+                .map(|start| format!("if {start}it,"))
+        })
+        && head[0].contains('~')
+    {
+        heads.push(vec![head[0].clone(), it]);
+    }
     // The spell of a cast is "it" or "that spell" ("if no mana was spent to cast that spell").
     if let Some(spent) = condition.and_then(super::spent::amount_spent_text)
         && let Some(spell) = spent.strip_suffix(" it")
@@ -2221,7 +2233,9 @@ fn trigger_head(when: &TriggerPattern, condition: Option<&Condition>) -> Option<
     let event = player_events::text(when).or_else(|| pattern_text(when))?;
     let mut parts = vec![format!("{event},")];
     if let Some(condition) = condition {
-        parts.push(format!("if {},", condition_text(condition)?));
+        let words =
+            condition_text(condition).or_else(|| super::conditional::counted_if_text(condition))?;
+        parts.push(format!("if {words},"));
     }
     Some(parts)
 }
