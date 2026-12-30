@@ -2,6 +2,7 @@ import { Coins } from 'lucide-react'
 import { Fragment, useId, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from '../../names'
 import { ManaDot } from '../../ManaPool'
@@ -67,11 +68,16 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
         )
       : [],
   )
+  // A word of the card's own ("Khans") says what it gives.
+  const gives = (index: number, word: string): string => {
+    const does = asking?.gives?.[index]
+    return does === undefined ? word : `${word}: ${does}`
+  }
   // An option keeps its index in the whole list, so the answer is the same wherever it stands and whatever is hidden.
   const all = options.options.map((option, index) => ({
     option,
     index,
-    label: optionLabel(option, seatName, me, objectName),
+    label: gives(index, optionLabel(option, seatName, me, objectName)),
   }))
   const choices = [
     ...own.flatMap((place) => all[place] ?? []),
@@ -118,7 +124,10 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
             aria-label="Options"
             aria-describedby={barred.map((entry) => `${idBase}-${entry.at}`).join(' ') || undefined}
             data-slot="option-list"
-            className="flex max-h-44 basis-full flex-wrap items-center gap-2 overflow-y-auto p-0.5"
+            className={cn(
+              'flex basis-full flex-wrap items-center gap-2 overflow-y-auto p-0.5',
+              filtering ? 'max-h-44' : 'max-h-72',
+            )}
           >
             {lines.map((line) => {
               if ('why' in line)
@@ -142,14 +151,17 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
                   <Button
                     ref={place === 0 ? first : undefined}
                     variant="outline"
-                    className="h-10 px-4"
+                    // A sentence takes the lines it needs: cut at the edge, two options could read the same.
+                    className="h-auto min-h-10 max-w-full justify-start px-4 py-1.5 text-left leading-snug whitespace-normal"
                     aria-label={label}
                     aria-keyshortcuts={key}
                     onClick={choose(index)}
                   >
                     {'Color' in option ? <ManaDot type={option.Color} /> : null}
                     {'Side' in option ? <Coins aria-hidden="true" /> : null}
-                    <SymbolText text={label} />
+                    <span className="min-w-0">
+                      <SymbolText text={label} />
+                    </span>
                     {key === undefined ? null : <KeyHint>{key}</KeyHint>}
                   </Button>
                 </Fragment>

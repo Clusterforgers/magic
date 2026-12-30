@@ -2,6 +2,7 @@
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.
+//! `question_words options` counts the options offered by their place, and the "you may" that ask in general words.
 //! `question_words games <every nth card> [seconds]` plays seeded bot games that favour a card and counts the
 //! questions they ask by kind. Both print a table; the generic ones go to the file `MTG_WORDS_OUT` names.
 //! `question_words asks <most played cards> <out.jsonl> [seconds]` plays bot games for each of the cards players play
@@ -26,10 +27,11 @@ use mtg_cards::validate::used_primitives;
 use mtg_engine::Engine;
 use mtg_engine::choose::{sole_answer, spec_words};
 use mtg_engine::decision::{Decision, DecisionKind};
+use mtg_engine::resolve::{may_words, option_words};
 use mtg_engine::triggers::effect_words;
 use mtg_import::scryfall::cards;
 use mtg_protocol::AskingView;
-use mtg_protocol::asking::target_question;
+use mtg_protocol::asking::{may_question, target_question};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::corpus::{corpus, printed_card};
 use mtg_testkit::harness::{PlayOptions, bots_for};
@@ -90,6 +92,7 @@ fn main() {
     let count = match args.next().as_deref() {
         Some("lines") => lines(),
         Some("triggers") => triggers(),
+        Some("options") => options(),
         Some("games") => games(
             args.next().map_or(40, |n| n.parse().unwrap()),
             Duration::from_secs(args.next().map_or(60, |n| n.parse().unwrap())),
@@ -101,7 +104,7 @@ fn main() {
             return asks(most, &out, time);
         }
         _ => panic!(
-            "lines | triggers | games <every nth card> [seconds] | asks <cards> <out> [seconds]"
+            "lines | triggers | options | games <every nth card> [seconds] | asks <cards> <out> [seconds]"
         ),
     };
     count.print();
@@ -220,6 +223,61 @@ fn triggers() -> Count {
                         .then(|| format!("{}\t{rules:?}", face.name))
                     });
                 }
+            }
+        }
+        count
+    })
+}
+
+/// Every effect in `effects` with its place, at any depth.
+fn placed(effects: &[Effect], holder: &[usize], seen: &mut impl FnMut(&[usize], &Effect)) {
+    for (at, effect) in effects.iter().enumerate() {
+        let mut path = holder.to_vec();
+        path.push(at);
+        seen(&path, effect);
+        for (branch, inner) in branches(effect).into_iter().enumerate() {
+            path.push(branch);
+            placed(inner, &path, seen);
+            path.pop();
+        }
+    }
+}
+
+fn options() -> Count {
+    spread(&all_cards(), None, |(from, card)| {
+        let mut count = Count::default();
+        let whole = std::slice::from_ref(&**card);
+        for face in if card.faces.is_empty() {
+            whole
+        } else {
+            &card.faces[..]
+        } {
+            for rules in &face.rules {
+                placed(rules.effects(), &[], &mut |path, effect| {
+                    let lists: Vec<&[Effect]> = match effect {
+                        Effect::OneOf { options, .. } => {
+                            options.iter().map(Vec::as_slice).collect()
+                        }
+                        Effect::Either { first, second }
+                        | Effect::VillainousChoice { first, second, .. } => vec![first, second],
+                        Effect::May { effects, .. } => {
+                            count.add(&format!("{from}: you may"), || {
+                                (may_words(effects).is_empty()
+                                    && may_question(face, rules, path).is_none())
+                                .then(|| format!("{}\t{effects:?}", face.name))
+                            });
+                            return;
+                        }
+                        _ => return,
+                    };
+                    for list in lists {
+                        count.add(&format!("{from}: option"), || {
+                            option_words(list)
+                                .is_none()
+                                .then(|| format!("{}\t{list:?}", face.name))
+                        });
+                    }
+                });
             }
         }
         count

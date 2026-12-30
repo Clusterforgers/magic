@@ -75,6 +75,14 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     ChoiceOption::Label(text)
 }
 
+/// The words of an option that does `effects`; `None` while it has none and is offered by its place.
+pub fn option_words(effects: &[Effect]) -> Option<String> {
+    match w2d_label(effects, "") {
+        ChoiceOption::Label(text) if !text.is_empty() => Some(text),
+        _ => None,
+    }
+}
+
 /// The words of an option that is a choice itself ("your choice of flying, vigilance, or lifelink" asks twice): both of
 /// its options.
 fn either_label(effects: &[Effect]) -> Option<String> {

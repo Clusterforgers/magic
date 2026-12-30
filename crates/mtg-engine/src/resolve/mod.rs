@@ -63,6 +63,7 @@ pub use left::LeftToTable;
 pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
 pub use meant::{Meant, meant, meant_ahead};
 pub(crate) use prim::{first_step_done, lower};
+pub use prim::{may_words, option_words};
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, Judging, R5520_PAID, zone_kind};
 

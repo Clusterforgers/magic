@@ -556,6 +556,10 @@ fn armament_corps_distributes_its_two_counters_as_divided(
     let chosen = targets(&driver, names);
     driver.choose_targets(&chosen)?;
     if !shares.is_empty() {
+        let mtg_engine::DecisionKind::DivideAmount(asked) = &driver.decision()?.kind else {
+            panic!("two targets divide the counters");
+        };
+        assert_eq!(asked.text, "Divide 2 +1/+1 counters among the targets.");
         let division = chosen.iter().copied().zip(shares.iter().copied()).collect();
         driver.answer(Answer::DivideAmount(DivideChoice::Division(division)))?;
     }

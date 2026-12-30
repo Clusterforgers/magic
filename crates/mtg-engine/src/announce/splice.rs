@@ -56,7 +56,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.splice = true;
         return None;
     }
-    let totals = total::with_each(ctx, &offered, &barred, |costs| {
+    let with = |costs: &[usize]| {
         let mut trial = work.choices.clone();
         trial.set_spliced(
             costs
@@ -66,7 +66,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 .collect(),
         );
         trial
-    });
+    };
+    let totals = total::with_each(ctx, &offered, &barred, with);
+    let x_left = total::x_left(ctx, &offered, with);
     Some(ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
         source: ctx.source,
         optional: offered,
@@ -74,6 +76,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         without: None,
         can_cancel: ctx.can_cancel(),
         totals,
+        x_left,
     })))
 }
 

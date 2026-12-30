@@ -101,6 +101,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     can_cancel: false,
                     cost: None,
                     per_x: 0,
+                    x_left: Box::default(),
                     secret: false,
                 }),
             }));

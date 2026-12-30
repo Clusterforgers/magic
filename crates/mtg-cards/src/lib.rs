@@ -24,6 +24,7 @@ pub mod did;
 pub mod dk1c5_rooms;
 pub mod draft;
 pub mod effect;
+pub mod frame_words;
 pub mod generated;
 pub(crate) mod identity;
 pub mod keyword;

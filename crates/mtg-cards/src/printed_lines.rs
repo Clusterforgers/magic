@@ -11,8 +11,10 @@ use crate::ability::{Ability, LoyaltyCost};
 use crate::compile::{ClauseKind, classify_clause, render_cost};
 use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
+use crate::frame_words::frame_words;
 use crate::refs::Pred;
 use crate::trigger::{ReplaceWhen, TriggerPattern};
+use serde_json::Value;
 
 /// The printed words of one rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,7 +30,13 @@ pub struct PrintedLine {
 /// line that is not its own: equal to any other and hashed as nothing, since only the table shows them, so they change
 /// no deck fingerprint and no state hash.
 #[derive(Debug, Clone, Default)]
-pub struct PrintedLines(Arc<[(Arc<Ability>, PrintedLine)]>);
+pub struct PrintedLines {
+    rules: Arc<[(Arc<Ability>, PrintedLine)]>,
+    /// What each "When you do, ..." of a rule does, with its own words: it is an ability of its own once it triggers.
+    then: Arc<[(Vec<Effect>, PrintedLine)]>,
+    /// The words chosen as the card enters, each with the ability it gives ("Khans", "At the beginning of ...").
+    given: Arc<[(String, String)]>,
+}
 
 impl PartialEq for PrintedLines {
     fn eq(&self, _: &Self) -> bool {
@@ -45,24 +53,111 @@ impl std::hash::Hash for PrintedLines {
 impl PrintedLines {
     /// The lines with the rules they print.
     pub fn new(lines: Vec<(Arc<Ability>, PrintedLine)>) -> PrintedLines {
-        PrintedLines(lines.into())
+        let then = lines
+            .iter()
+            .filter_map(|(rules, line)| when_you_do(rules, line))
+            .collect();
+        PrintedLines {
+            rules: lines.into(),
+            then,
+            given: Arc::default(),
+        }
+    }
+
+    /// The lines with what each word chosen as the card enters gives, read from the whole text of the face.
+    #[must_use]
+    pub fn with_choices(mut self, oracle: &str) -> PrintedLines {
+        let mut below = false;
+        let mut given = Vec::new();
+        for line in oracle.lines() {
+            let line = without_reminder(line);
+            match line.strip_prefix('\u{2022}').filter(|_| below) {
+                Some(bullet) => given.extend(
+                    bullet
+                        .split_once(" \u{2014} ")
+                        .map(|(word, does)| (word.trim().to_owned(), does.trim().to_owned())),
+                ),
+                None => below = chooses_name(&line),
+            }
+        }
+        self.given = given.into();
+        self
+    }
+
+    /// What the word `chosen` as the card enters gives it.
+    pub fn given_by(&self, chosen: &str) -> Option<&str> {
+        self.given
+            .iter()
+            .find(|(word, _)| word == chosen)
+            .map(|(_, does)| does.as_str())
     }
 
     /// The line that prints `rules`.
     pub fn of(&self, rules: &Ability) -> Option<&PrintedLine> {
-        self.0
-            .iter()
-            .find(|(known, _)| **known == *rules)
-            .map(|(_, line)| line)
+        let whole = self.rules.iter().find(|(known, _)| **known == *rules);
+        whole.map(|(_, line)| line).or_else(|| {
+            // It waits for no event of its own.
+            let Ability::Triggered {
+                when: TriggerPattern::AnyOf(none),
+                effects,
+                ..
+            } = rules
+            else {
+                return None;
+            };
+            self.then
+                .iter()
+                .find(|(does, _)| none.is_empty() && does == effects)
+                .map(|(_, line)| line)
+        })
     }
 
     /// The line of the modal rule whose modes are `modes`.
     pub fn of_modes(&self, modes: &[Mode]) -> Option<&PrintedLine> {
-        self.0
+        self.rules
             .iter()
             .find(|(rules, _)| modal(rules.effects()).is_some_and(|known| known == modes))
             .map(|(_, line)| line)
     }
+}
+
+/// The effects of the one reflexive ability in `rules` with its words in `line`; `None` where either is not alone.
+fn when_you_do(rules: &Ability, line: &PrintedLine) -> Option<(Vec<Effect>, PrintedLine)> {
+    fn find<'a>(effects: &'a [Effect], found: &mut Vec<&'a Effect>) {
+        for effect in effects {
+            if matches!(effect, Effect::Reflexive { .. }) {
+                found.push(effect);
+            }
+            for inner in branches(effect) {
+                find(inner, found);
+            }
+        }
+    }
+    const WORDS: &str = "When you do, ";
+    let mut found = Vec::new();
+    find(rules.effects(), &mut found);
+    let (
+        [
+            Effect::Reflexive {
+                effects,
+                condition: None,
+                ..
+            },
+        ],
+        Some(at),
+    ) = (found.as_slice(), line.text.find(WORDS))
+    else {
+        return None;
+    };
+    let text = &line.text[at..];
+    if text[WORDS.len()..].contains(WORDS) || !line.modes.is_empty() {
+        return None;
+    }
+    let line = PrintedLine {
+        text: text.lines().next().unwrap_or(text).to_owned(),
+        modes: Vec::new(),
+    };
+    Some((effects.clone(), line))
 }
 
 /// A paragraph of rules text with the bullets under it.
@@ -130,7 +225,11 @@ pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Op
             },
         ));
     }
-    let keys: Vec<Option<Key>> = abilities.iter().map(rule_key).collect();
+    // The trigger of a keyword or a frame stands on no line of its own.
+    let keys: Vec<Option<Key>> = abilities
+        .iter()
+        .map(|ability| rule_key(ability).filter(|_| frame_words(ability).is_none()))
+        .collect();
     // A line with two events ("When ~ enters or dies, ...") is two rules in a row that do the same, or do it to the
     // other creature ("Whenever ~ blocks or becomes blocked by a creature, ...").
     let again = |at: usize| {
@@ -139,7 +238,7 @@ pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Op
             && keys[at - 1] == Some(Key::Triggered)
             && (abilities[at].effects() == abilities[at - 1].effects()
                 && abilities[at].targets() == abilities[at - 1].targets()
-                || blocks(&abilities[at]) && blocks(&abilities[at - 1]))
+                || fights(&abilities[at]) && fights(&abilities[at - 1]))
     };
     let firsts = |to: usize, key: &Key, merged: bool| {
         (0..to)
@@ -174,12 +273,14 @@ pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Op
         .collect()
 }
 
-/// Whether `ability` waits for a block.
-fn blocks(ability: &Ability) -> bool {
+/// Whether `ability` waits for an attack or a block.
+fn fights(ability: &Ability) -> bool {
     matches!(
         ability,
         Ability::Triggered {
-            when: TriggerPattern::Blocks { .. } | TriggerPattern::BecomesBlocked { .. },
+            when: TriggerPattern::Attacks { .. }
+                | TriggerPattern::Blocks { .. }
+                | TriggerPattern::BecomesBlocked { .. },
             ..
         }
     )
@@ -220,17 +321,35 @@ fn aiming<'a>(ability: &Ability, whole: &'a str) -> &'a str {
         .unwrap_or(effect)
 }
 
+/// Whether `ability` speaks of targets it does not choose itself: those of a copy or of a spell it reads, or those of an
+/// ability it makes ("When you do, ...", "Whenever you cast a spell this turn, ...").
+fn aims_later(ability: &Ability) -> bool {
+    fn speaks(value: &Value) -> bool {
+        match value {
+            Value::Object(fields) => fields.iter().any(|(name, inner)| match name.as_str() {
+                "CopySpell" | "CopyAbility" | "ChangeTargets" | "R114CopySpellOnto"
+                | "Targeting" | "BeTargeted" | "R115RevealContest" | "NextSpell" => true,
+                "targets" => inner.as_array().is_some_and(|list| !list.is_empty()),
+                _ => speaks(inner),
+            }),
+            Value::Array(list) => list.iter().any(speaks),
+            _ => false,
+        }
+    }
+    serde_json::to_value(ability.effects()).is_ok_and(|effects| speaks(&effects))
+}
+
 /// The words of `line` for `ability` while they agree on what they can be compared by.
 fn fitting(ability: &Ability, line: &Paragraph) -> Option<PrintedLine> {
     let whole = with_bullets(line);
     let modes = modal(ability.effects());
     let aims = !ability.targets().is_empty()
         || modes.is_some_and(|modes| modes.iter().any(|mode| !mode.targets.is_empty()));
-    if aims && !names_target(&whole) {
+    if aims && !names_target(&whole) && !whole.to_ascii_lowercase().contains("earthbend") {
         return None;
     }
     // A target the rule lacks belongs to an ability in quotes or to another line.
-    if !aims && names_target(&unquoted(aiming(ability, &whole))) {
+    if !aims && !aims_later(ability) && names_target(&unquoted(aiming(ability, &whole))) {
         return None;
     }
     let words = modes
@@ -290,6 +409,18 @@ fn paragraphs(oracle: &str) -> Vec<Paragraph> {
         if line.is_empty() {
             continue;
         }
+        // "As ~ enters, choose Khans or Dragons.": each bullet is the ability the choice gives.
+        if let Some(given) = line
+            .strip_prefix('\u{2022}')
+            .filter(|_| found.iter().any(|above| chooses_name(&above.text)))
+            .and_then(|given| given.split_once(" \u{2014} "))
+        {
+            found.push(Paragraph {
+                text: given.1.trim().to_owned(),
+                modes: Vec::new(),
+            });
+            continue;
+        }
         match (mode_words(&line), found.last_mut()) {
             (Some(words), Some(above)) => above.modes.push(words),
             _ => found.push(Paragraph {
@@ -299,6 +430,14 @@ fn paragraphs(oracle: &str) -> Vec<Paragraph> {
         }
     }
     found
+}
+
+/// Whether the line `text` has a name chosen as its card enters, each with an ability below it.
+fn chooses_name(text: &str) -> bool {
+    text.starts_with("As ")
+        && text.contains(" enters, choose ")
+        && text.contains(" or ")
+        && !text.contains("choose a ")
 }
 
 /// The words of a mode without its bullet, its Spree or Tiered cost or its pawprints; `None` for any other line.
@@ -385,6 +524,13 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
     }
     if text.starts_with("As an additional cost") {
         return Some((Key::ExtraCost, whole()));
+    }
+    // "You may exert this creature as it attacks. When you do, ...": the trigger is the second sentence.
+    if let Some((_, does)) = text
+        .strip_prefix("You may exert ")
+        .and_then(|exerted| exerted.split_once(" attacks. When you do, "))
+    {
+        return Some((Key::Triggered, format!("When you do, {does}")));
     }
     match classify_clause(text, spell) {
         ClauseKind::Activated => {
@@ -620,6 +766,31 @@ mod tests {
         &[triggered(ENTERS, "", DRAW)],
         &[Some("When ~ enters, you may pay {1}. When you do, destroy target land.")]
     )]
+    #[case::the_target_of_a_copy(
+        "Whenever you cast a spell, copy it. You may choose new targets for the copy. Destroy target land.",
+        &[triggered(ENTERS, "", r#"{"CopySpell":{"what":"Triggering"}}"#)],
+        &[Some(
+            "Whenever you cast a spell, copy it. You may choose new targets for the copy. Destroy target land.",
+        )]
+    )]
+    #[case::either_side_of_a_fight(
+        "Whenever ~ attacks or blocks, draw a card.",
+        &[
+            triggered(r#"{"Attacks":{"what":["This"]}}"#, "", DRAW),
+            triggered(r#"{"Blocks":{"what":["This"]}}"#, "", GAIN),
+        ],
+        &[Some("Whenever ~ attacks or blocks, draw a card."); 2]
+    )]
+    #[case::the_name_chosen_as_it_enters(
+        "As ~ enters, choose Khans or Dragons.\n\u{2022} Khans \u{2014} When ~ enters, draw a card.\n\u{2022} Dragons \u{2014} When ~ dies, you gain 1 life.",
+        &[triggered(ENTERS, "", DRAW), triggered(DIES, "", GAIN)],
+        &[Some("When ~ enters, draw a card."), Some("When ~ dies, you gain 1 life.")]
+    )]
+    #[case::exerted_as_it_attacks(
+        "You may exert ~ as it attacks. When you do, draw a card.",
+        &[triggered(r#"{"Attacks":{"what":["This"]}}"#, "", DRAW)],
+        &[Some("When you do, draw a card.")]
+    )]
     #[case::a_target_of_its_own_that_the_rule_lacks(
         "When ~ enters, destroy target land.",
         &[triggered(ENTERS, "", DRAW)],
@@ -727,6 +898,58 @@ mod tests {
     ) {
         let rules: Vec<String> = rules.iter().map(|rule| (*rule).to_owned()).collect();
         assert_eq!(texts(&lines(oracle, false, &rules)), expected);
+    }
+
+    #[rstest]
+    #[case::its_own_words(
+        "When ~ enters, you may pay {1}. When you do, destroy target land. You gain 1 life.",
+        1,
+        Some("When you do, destroy target land. You gain 1 life.")
+    )]
+    #[case::two_of_them("When you do, draw a card. When you do, destroy target land.", 1, None)]
+    #[case::two_abilities(
+        "When ~ enters, you may pay {1}. When you do, destroy target land.",
+        2,
+        None
+    )]
+    #[case::none_said("When ~ enters, draw a card.", 1, None)]
+    fn an_ability_a_line_makes_has_the_words_of_its_sentence(
+        #[case] text: &str,
+        #[case] made: usize,
+        #[case] expected: Option<&str>,
+    ) {
+        let does = format!(r#"{{"Reflexive":{{"targets":[],"effects":[{GAIN}]}}}}"#);
+        let rules: Ability =
+            serde_json::from_str(&triggered(ENTERS, "", &vec![does; made].join(","))).unwrap();
+        let line = PrintedLine {
+            text: text.to_owned(),
+            modes: Vec::new(),
+        };
+        let printed = PrintedLines::new(vec![(Arc::new(rules), line)]);
+        let waits: Ability = serde_json::from_str(&triggered(r#"{"AnyOf":[]}"#, "", GAIN)).unwrap();
+        let of = |rules: &Ability| printed.of(rules).map(|line| line.text.clone());
+        assert_eq!(of(&waits).as_deref(), expected);
+        let another: Ability = serde_json::from_str(&triggered(ENTERS, "", GAIN)).unwrap();
+        assert_eq!(of(&another), None);
+    }
+
+    #[rstest]
+    #[case::a_siege(
+        "As ~ enters, choose Khans or Dragons. (Any.)\n\u{2022} Khans \u{2014} Draw a card.\n\u{2022} Dragons \u{2014} You gain 1 life.",
+        &[("Khans", Some("Draw a card.")), ("Dragons", Some("You gain 1 life.")), ("Sultai", None)]
+    )]
+    #[case::the_bullets_of_modes(
+        "Choose one \u{2014}\n\u{2022} Khans \u{2014} Draw a card.",
+        &[("Khans", None)]
+    )]
+    fn a_word_chosen_as_the_card_enters_says_what_it_gives(
+        #[case] oracle: &str,
+        #[case] words: &[(&str, Option<&str>)],
+    ) {
+        let lines = PrintedLines::default().with_choices(oracle);
+        for (word, gives) in words {
+            assert_eq!(lines.given_by(word), *gives, "{word}");
+        }
     }
 
     #[test]

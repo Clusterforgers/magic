@@ -14,6 +14,7 @@ import type {
 } from '@/protocol/generated'
 import { costText } from '../cardModel'
 import { symbolText } from '../manaSymbols'
+import { xLeftWords } from './numberChoice'
 
 /** The first number among the costs that names a seat: a gift promised to an opponent (`gift::SEAT_BASE` in the engine). */
 export const SEAT_BASE = 1 << 16
@@ -252,6 +253,20 @@ export function tooMuch(options: CostsOptions, chosen: readonly number[]): strin
   if (total.unpaid !== true) return undefined
   const all = chosen.length === 2 ? 'both' : `all ${chosen.length}`
   return `You cannot pay for ${all}: ${costText(total.mana)} in all. Take one back.`
+}
+
+/** The most X can still be with exactly the costs `chosen`, undefined when no X follows or the engine told none. */
+export function xLeftWith(options: CostsOptions, chosen: readonly number[]): number | undefined {
+  const set = costsAnswer(chosen)
+  return options.x_left?.find(
+    ({ costs }) => costs.length === set.length && costs.every((cost, at) => cost === set[at]),
+  )?.x
+}
+
+/** `line` with the X its answer leaves: "Kicker {2}{R}, X up to 3". */
+export function withXLeft(line: string, options: CostsOptions, chosen: readonly number[]): string {
+  const left = xLeftWords(xLeftWith(options, chosen))
+  return left === undefined ? line : `${line}, ${left}`
 }
 
 /** The indices of the chosen costs, in ascending order, as the answer lists them. */

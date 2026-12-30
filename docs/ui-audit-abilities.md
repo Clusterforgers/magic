@@ -49,7 +49,7 @@ So the payment is the one step nearly every play has, and it takes two presses (
 
 ## Words of the questions
 
-`cargo run -p mtg-protocol --example question_words -- lines` words every line and target question of the corpus cards and drafts; `-- games 6 330` plays seeded games and counts, by kind, the questions that say no more than that something is chosen, and those without `text` or `clause`. A card's own "Choose target creature." counts as such a question.
+`cargo run -p mtg-protocol --example question_words -- lines` words every line and target question of the corpus cards and drafts; `-- games 6 330` plays seeded games and counts, by kind, the questions that say no more than that something is chosen, and those without `text` or `clause`. `-- triggers` counts the triggers a player orders without a word of what they do, `-- options` the options offered by their place and the "you may" without a question. A card's own "Choose target creature." counts as such a question.
 
 | What | Asked | Generic without the card's words | Generic |
 |---|---|---|---|

@@ -102,10 +102,13 @@ fn read(scope: &Scope<'_>, effects: &[Effect]) -> Meant {
     }
     let known = |amount: &Amount| {
         let said = serde_json::to_string(amount).unwrap_or_default();
-        !said.contains("\"Target\"")
+        // The targets of what is being announced are the ones the question asks for.
+        (scope.runs() || !said.contains("\"Target\""))
             && match amount {
                 Amount::Bound(name) => {
-                    scope.bindings.contains_key(name) || scope.chosen_value(name).is_some()
+                    scope.bindings.contains_key(name)
+                        || scope.chosen_value(name).is_some()
+                        || scope.keeps_number(name)
                 }
                 _ => true,
             }
@@ -129,11 +132,15 @@ struct Found {
 impl Found {
     /// Reads the value the field `key` holds.
     fn walk(&mut self, value: &Value, key: &str) {
+        // A spell that copies itself says "copy it" of itself.
+        if key == "CopySpell" && value.get("what").is_some_and(|what| what == "This") {
+            self.refs.push(Ref::This);
+        }
         // What a condition reads or a step binds is no part of what is done, and a choice names its candidates itself.
         if matches!(key, "bind" | "as" | "rest_as" | "condition" | "otherwise") {
             return;
         }
-        if matches!(key, "amount" | "count" | "x" | "plus")
+        if matches!(key, "amount" | "count" | "x" | "plus" | "max")
             && !value.is_number()
             && let Ok(amount) = serde_json::from_value::<Amount>(value.clone())
         {

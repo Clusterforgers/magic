@@ -220,32 +220,48 @@ fn wall(to: &str) -> Arc<CardDefinition> {
 
 const YOURS: &str = r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#;
 
-#[rstest]
-#[case::you_and_your_creatures(format!(r#"{{"Union":["You",{YOURS}]}}"#), 20, 1)]
-#[case::you_alone(r#""You""#.to_owned(), 20, 2)]
-#[case::your_creatures_alone(YOURS.to_owned(), 18, 0)]
-fn two_recipients_share_one_shield(
-    #[case] to: String,
-    #[case] life: i32,
-    #[case] wolf: u32,
-    #[values(2, 3)] seats: usize,
-) -> Result<(), ScriptError> {
+/// Casts the Wall in a new game and answers what its shield asks with the option `pick`; the life its caster has after it,
+/// the damage on the Wolf and how many options there were.
+fn walled(to: &str, seats: usize, pick: usize) -> Result<(i32, u32, usize), ScriptError> {
     let scenario = Scenario::new(seats)
         .at(1, 0, Step::Main1)
         .battlefield(0, vec![ready(creature("Wolf", 0, &[], 3, 3))])
-        .hand(0, [wall(&to)]);
+        .hand(0, [wall(to)]);
     let mut driver = Driver::from_scenario(scenario)?;
     driver.cast("Wall")?;
-    resolve(&mut driver, seats)?;
-    assert_eq!(driver.state().player(PlayerId(0)).unwrap().life(), life);
+    let mut offered = 0;
+    while !driver.state().zone(Zone::Stack).is_empty() {
+        if let DecisionKind::ChooseOption(options) = &driver.decision()?.kind {
+            offered = options.options.len();
+            driver.answer(Answer::ChooseOption(OptionChoice(pick)))?;
+        } else {
+            driver.pass()?;
+        }
+    }
+    let life = driver.state().player(PlayerId(0)).unwrap().life();
     let id = driver.id_of("Wolf")?;
-    let damage = driver
-        .state()
-        .object(id)
-        .unwrap()
-        .permanent()
-        .unwrap()
-        .damage();
-    assert_eq!(damage, wolf);
+    let wolf = driver.state().object(id).unwrap();
+    Ok((life, wolf.permanent().unwrap().damage(), offered))
+}
+
+/// The two hits are one event (CR 120.3), so whoever the shield protects chooses which damage it prevents (CR 615.7).
+#[rstest]
+#[case::you_and_your_creatures(format!(r#"{{"Union":["You",{YOURS}]}}"#), &[(20, 1), (19, 0)])]
+#[case::you_alone(r#""You""#.to_owned(), &[(20, 2)])]
+#[case::your_creatures_alone(YOURS.to_owned(), &[(18, 0)])]
+fn two_recipients_share_one_shield(
+    #[case] to: String,
+    #[case] outcomes: &[(i32, u32)],
+    #[values(2, 3)] seats: usize,
+) -> Result<(), ScriptError> {
+    let several = outcomes.len() > 1;
+    for (pick, &(life, damage)) in outcomes.iter().enumerate() {
+        let asked = if several { outcomes.len() } else { 0 };
+        assert_eq!(
+            walled(&to, seats, pick)?,
+            (life, damage, asked),
+            "option {pick}"
+        );
+    }
     Ok(())
 }

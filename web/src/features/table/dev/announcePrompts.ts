@@ -150,6 +150,45 @@ const x: DevPrompt = (fixture) =>
     },
   })
 
+/** The viewer's spell with an X still to come asks how often to kick it: six lands pay for both. */
+const kicksBeforeX: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseNumber: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      min: 0,
+      max: 4,
+      text: 'Choose how many times to pay Multikicker {1}.',
+      can_cancel: true,
+      x_left: [4, 3, 2, 1, 0],
+    },
+  })
+
+/** The kicks took the mana: the X of the viewer's spell is 0. */
+const xHeld: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseNumber: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      min: 0,
+      max: 0,
+      text: 'X is 0: no mana is left for it.',
+      can_cancel: true,
+    },
+  })
+
+/** The viewer's spell with an X still to come asks for its kicker. */
+const kickerBeforeX: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseCosts: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      optional: [{ index: 0, label: 'Kicker {2}{R}' }],
+      can_cancel: true,
+      x_left: [
+        { costs: [], x: 5 },
+        { costs: [0], x: 2 },
+      ],
+    },
+  })
+
 /** The viewer's spell asks which of two ways to cast it, and can be taken back. */
 const way: DevPrompt = (fixture) =>
   decision(fixture, {
@@ -392,6 +431,9 @@ export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   'way-hand-barred': fromHand(waysBarred(2)),
   'way-hand-five': fromHand(waysBarred(5)),
   'x-hand': fromHand(x),
+  'x-kicks': kicksBeforeX,
+  'x-held': xHeld,
+  'x-kicker': kickerBeforeX,
   'modes-hand': fromHand(modes),
   'sacrifice-cost': sacrificeCost,
   'sacrifice-targeted': sacrificeTargeted,

@@ -156,6 +156,11 @@ fn nothing_to_choose(cx: &Cx<'_>, effects: &[Effect]) -> Result<Option<Nothing>,
     }))
 }
 
+/// The question the engine words itself for a "you may" do `effects`; empty when the words of the card have to stand.
+pub fn may_words(effects: &[Effect]) -> String {
+    super::w2d_villainous::ce7_either_question(effects).unwrap_or_else(|| wording::may(effects))
+}
+
 /// Whether what may be done can't be: to tap what is tapped or gone, to untap what is untapped or gone, to draw more
 /// cards than a limit on draws leaves, or to put a sticker on without one to put (CR 608.2d). Only a single thing to do
 /// is read, with or without an "if you do".

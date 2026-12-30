@@ -1,4 +1,4 @@
-/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, the lines that take or leave one name the whole cost where the server says it, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, and the answer lists the chosen costs in ascending order. */
+/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, the lines that take or leave one name the whole cost where the server says it, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, the answer lists the chosen costs in ascending order, and a line says what its costs leave for an X still to come. */
 import { describe, expect, it } from 'vitest'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { cost } from '@/test-utils/mana'
@@ -18,6 +18,7 @@ import {
   wholeCost,
   withCostLine,
   withoutCostLine,
+  withXLeft,
 } from './costsText'
 
 describe('labelPieces', () => {
@@ -240,5 +241,29 @@ describe('the button that sends the costs', () => {
     ['a splice', { optional: [splice] }, [0], 'Cast with 1 spliced card'],
   ])('%s', (_what, costs, chosen, words) => {
     expect(confirmCosts({ source: 1, ...costs }, chosen)).toBe(words)
+  })
+})
+
+describe('an X still to come', () => {
+  const options = {
+    source: 1,
+    optional: [
+      { index: 0, label: 'Kicker {2}{R}' },
+      { index: 1, label: 'Buyback {3}' },
+    ],
+    x_left: [
+      { costs: [], x: 6 },
+      { costs: [0], x: 3 },
+      { costs: [0, 1], x: 0 },
+    ],
+  }
+
+  it.each<[number[], string]>([
+    [[], 'It, X up to 6'],
+    [[0], 'It, X up to 3'],
+    [[1, 0], 'It, X is 0'],
+    [[1], 'It'],
+  ])('the costs %j leave it', (chosen, line) => {
+    expect(withXLeft('It', options, chosen)).toBe(line)
   })
 })

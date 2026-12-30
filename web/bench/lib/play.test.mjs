@@ -13,6 +13,7 @@ test.each([
   ['hold card Hill Giant @1', { target: 'card Hill Giant @1', how: 'hold' }],
   ['right pick Shock', { target: 'pick Shock', how: 'right' }],
   ['wheel hand Shock', { target: 'hand Shock', how: 'wheel' }],
+  ['owed button Confirm payment', { target: 'button Confirm payment' }],
 ])('%s', (line, step) => {
   expect(stepOf(line)).toEqual(step)
 })

@@ -4023,6 +4023,17 @@ impl<'a> Scope<'a> {
         })
     }
 
+    /// Whether the spell or ability of this scope is the one that resolves now, so that its targets are settled.
+    pub(crate) fn runs(&self) -> bool {
+        self.own_run().is_some()
+    }
+
+    /// Whether a step of the resolution has fixed a number under the name.
+    pub(crate) fn keeps_number(&self, name: &str) -> bool {
+        self.own_run()
+            .is_some_and(|resolving| resolving.lets.iter().any(|(kept, _)| kept == name))
+    }
+
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
     /// ability; zero before it ran.
     fn kept_number(&self, name: &str) -> i64 {

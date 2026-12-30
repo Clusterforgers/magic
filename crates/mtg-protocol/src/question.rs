@@ -20,6 +20,27 @@ const LONGEST: usize = 150;
 /// The longest words of a button that stands beside another in the narrowest home, in letters.
 const LONGEST_LABEL: usize = 16;
 
+/// The longest words for what an ability does behind the cost that is paid for it, in letters.
+const LONGEST_PAID: usize = 100;
+
+/// The words a cost opens with that takes cards.
+const COSTS: [&str; 14] = [
+    "Sacrifice",
+    "Discard",
+    "Exile",
+    "Reveal",
+    "Tap",
+    "Untap",
+    "Return",
+    "Put",
+    "Remove",
+    "Blight",
+    "Behold",
+    "Unattach",
+    "Collect",
+    "Choose",
+];
+
 /// Verbs a question can open with and a button can say.
 const VERBS: [&str; 62] = [
     "Add",
@@ -101,6 +122,17 @@ pub(crate) struct Asked<'a> {
     pub(crate) chosen: Option<(&'a str, bool)>,
     /// The effects that run after the asking one, for what a chosen card is for; the asking one first.
     pub(crate) effects: &'a [Effect],
+    /// What a card chosen before the spell or ability is on the stack pays for.
+    pub(crate) pays: Option<Pays>,
+}
+
+/// What a cost paid in an announcement is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Pays {
+    /// The spell being cast.
+    Spell,
+    /// The activated ability `Asked::text` holds.
+    Ability,
 }
 
 /// The question of `kind` when the card says more than the decision does; `None` keeps the decision's own words.
@@ -109,7 +141,14 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
         DecisionKind::ChooseTargets(options) if asked.own => {
             target_question(asked).or_else(|| unnamed_target(asked, &options.wording))
         }
-        DecisionKind::YesNo(options) if options.text.is_empty() => may_question(asked),
+        DecisionKind::YesNo(options)
+            if options.text.is_empty() || tells_first_step(&options.text) =>
+        {
+            may_question(asked)
+        }
+        DecisionKind::ChooseCards(options) if asked.pays.is_some() => {
+            paid_question(&options.text, asked)
+        }
         DecisionKind::ChooseCards(options) if says_little(&options.text) => parted(options, asked)
             .or_else(|| clause_question(asked))
             .or_else(|| {
@@ -127,9 +166,7 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
             consequence::opponent(asked.effects)
         }
         DecisionKind::ChooseNumber(options) if options.text == "Choose a value for X." => {
-            x_question(asked).or_else(|| {
-                (!asked.name.is_empty()).then(|| format!("Choose X for {}.", asked.name))
-            })
+            x_question(asked)
         }
         DecisionKind::YesNo(options) if options.text == "Repeat this process?" => {
             repeat_question(asked)
@@ -141,6 +178,18 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
         }),
         _ => None,
     }
+}
+
+/// Whether the engine's words tell only the first step of a "you may" about a library: the words of the card go on.
+fn tells_first_step(text: &str) -> bool {
+    [
+        "Search your library for ",
+        "Look at the top ",
+        "Exile the top ",
+        "Put that card ",
+    ]
+    .iter()
+    .any(|start| text.starts_with(start))
 }
 
 /// The question of a spell or ability called `name` that gets another target of `wording`, or `keeps` the one it has.
@@ -162,6 +211,10 @@ pub(crate) fn yes_label(question: &str) -> Option<String> {
         return None;
     }
     let whole = whole.split_once(": ").map_or(whole, |(lead, _)| lead);
+    // What it leads to stands in the question: "Pay 2 life so that Steam Vents enters untapped?".
+    let whole = whole
+        .split_once(" so that ")
+        .map_or(whole, |(lead, _)| lead);
     if fits(whole) {
         return Some(whole.to_owned());
     }
@@ -298,6 +351,68 @@ fn target_question(asked: &Asked<'_>) -> Option<String> {
     )))
 }
 
+/// The question for the cards a cost takes with what is paid with them: "Sacrifice a creature to cast Fling.", "Sacrifice a
+/// creature to scry 1.", "Discard a card so that Wild Mongrel gets +1/+1 until end of turn.".
+fn paid_question(text: &str, asked: &Asked<'_>) -> Option<String> {
+    let (cost, more) = match text.match_indices(". ").find(|(at, _)| !quoted(text, *at)) {
+        Some((at, _)) => (&text[..at], &text[at + 1..]),
+        None => (text.trim_end_matches('.'), ""),
+    };
+    if !COSTS.contains(&cost.split(' ').next()?) || cost.contains(" to cast ") {
+        return None;
+    }
+    let what = match asked.pays? {
+        Pays::Spell if asked.name.is_empty() => return None,
+        Pays::Spell => format!("to cast {}", asked.name),
+        Pays::Ability => paid_effect(asked).or_else(|| {
+            (!asked.name.is_empty()).then(|| format!("to use the ability of {}", asked.name))
+        })?,
+    };
+    // What cannot be chosen, and why, stands after it.
+    Some(format!("{}{more}", finish(&format!("{cost} {what}"))))
+}
+
+/// What the activated ability a cost is paid for does, after the words of the cost: "to scry 1", "so that each opponent
+/// loses 1 life"; `None` where its first sentence says too little or too much for a question.
+fn paid_effect(asked: &Asked<'_>) -> Option<String> {
+    let text = asked.text?;
+    let (at, _) = text
+        .match_indices(": ")
+        .find(|(at, _)| !quoted(text, *at))?;
+    let from = at + 2;
+    let (_, to) = sentence(text, from, from);
+    let said = imperative(&text[from..to], asked);
+    if said.contains(['\u{2014}', '\u{2022}', '"']) || said.chars().count() > LONGEST_PAID {
+        return None;
+    }
+    let opens = said.split([' ', ',']).next()?;
+    if VERBS.contains(&opens) {
+        return Some(format!("to {}", lower_first(&said)));
+    }
+    if ["If", "When", "Whenever", "Until", "As", "Choose", "For"].contains(&opens) {
+        return None;
+    }
+    // Only what opens with a common word is said in small letters; a name keeps its capital.
+    let common = [
+        "Target",
+        "This",
+        "Each",
+        "Another",
+        "Up",
+        "All",
+        "Creatures",
+        "Any",
+        "The",
+        "It",
+    ];
+    let said = if common.contains(&opens) {
+        lower_first(&said)
+    } else {
+        said
+    };
+    Some(format!("so that {said}"))
+}
+
 /// The question of a process that may be done again: "Repeat: reveal the top card of your library?".
 fn repeat_question(asked: &Asked<'_>) -> Option<String> {
     let text = asked.text?;
@@ -346,14 +461,114 @@ fn x_question(asked: &Asked<'_>) -> Option<String> {
     }
     from += event_len(&text[from..at], asked.name);
     let said = imperative(&text[from..to], asked);
-    // The first word is the card's name or a verb; only a verb is said in small letters.
-    let opens = said.split(' ').next()?;
-    let said = if asked.name.starts_with(opens) {
-        said
+    Some(finish(&format!(
+        "Choose X: {}",
+        after_colon(&said, asked.name)
+    )))
+}
+
+/// `said` as it stands behind a colon: its first letter small unless it opens with the name of the card.
+fn after_colon(said: &str, name: &str) -> String {
+    let opens = said.split(' ').next().unwrap_or_default();
+    if name.starts_with(opens) {
+        said.to_owned()
     } else {
-        lower_first(&said)
+        lower_first(said)
+    }
+}
+
+/// The words a card goes back to a choice by, for the question that asks for it: "chosen type", "that color".
+fn kept_as(question: &str) -> Option<&'static [&'static str]> {
+    let asks = |word: &str| question.contains(word);
+    let opens = question.starts_with("Choose a") || question.starts_with("Secretly choose a");
+    if !opens || question.contains([':', ';']) {
+        return None;
+    }
+    Some(if asks(" card type") {
+        &["chosen card type", "chosen type", "that type"]
+    } else if asks(" type") {
+        &[
+            "chosen type",
+            "that type",
+            "of the type of your choice",
+            "type of your choice",
+        ]
+    } else if asks(" color") {
+        &["chosen color", "that color", "color of your choice"]
+    } else if asks(" name") {
+        &["chosen name", "that name"]
+    } else if asks(" number") {
+        &["chosen number", "that number"]
+    } else if asks(" opponent") || asks(" player") {
+        &[
+            "chosen player",
+            "chosen opponent",
+            "opponent of your choice",
+            "opponent gains control",
+        ]
+    } else {
+        return None;
+    })
+}
+
+/// The question of a choice a card keeps, with the sentence of its `lines` that reads it: "Choose a creature type: other
+/// creatures you control of the chosen type get +1/+1.". `None` where no line reads it or the question says it already.
+pub(crate) fn kept_for(question: &str, lines: &[String], name: &str) -> Option<String> {
+    // "Choose Elemental, Elf, or Faerie.": the types stand below as the options.
+    let listed = question.starts_with("Choose ")
+        && question.contains(", or ")
+        && !question.contains([':', ';'])
+        && kept_as(question).is_none();
+    let question = if listed {
+        "Choose a creature type."
+    } else {
+        question
     };
-    Some(finish(&format!("Choose X: {said}")))
+    let read_as = kept_as(question)?;
+    let (line, at) = read_as.iter().find_map(|words| {
+        lines.iter().find_map(|line| {
+            let at = line
+                .match_indices(words)
+                .map(|(at, _)| at)
+                .find(|at| !quoted(line, *at))?;
+            Some((line, at))
+        })
+    })?;
+    let (mut from, to) = sentence(line, at, at + 1);
+    // A cost, the word that names an ability and the number of a chapter are no use the choice is put to.
+    if let Some((cost, _)) = line[from..at]
+        .match_indices(": ")
+        .find(|(cost, _)| !quoted(line, from + cost))
+    {
+        from += cost + 2;
+    }
+    if let Some(word) = line[from..at].find(" \u{2014} ") {
+        from += word + " \u{2014} ".len();
+    }
+    let said = line[from..to].trim().trim_start_matches('\u{2022}').trim();
+    let said = said.strip_prefix("Then ").unwrap_or(said);
+    let head = question.trim_end_matches(['.', ' ']);
+    // The sentence that has it chosen as well says the use behind the choice.
+    if said.to_ascii_lowercase().contains("choose a") && said.contains(" enters, ") {
+        return None;
+    }
+    Some(finish(&format!("{head}: {}", after_colon(said, name))))
+}
+
+/// The question for the X of a card whose spell has no text, from the line of the card that reads it: "Choose X: Walking
+/// Ballista enters with X +1/+1 counters on it.".
+pub(crate) fn x_kept_for(lines: &[String], name: &str) -> Option<String> {
+    lines.iter().find_map(|line| {
+        x_question(&Asked {
+            text: Some(line),
+            clause: None,
+            name,
+            own: true,
+            chosen: None,
+            effects: &[],
+            pays: None,
+        })
+    })
 }
 
 /// The question for a target the text does not name, since the rules of its keyword action do: "Earthbend 2: choose
@@ -499,7 +714,7 @@ fn event_len(text: &str, name: &str) -> usize {
 }
 
 /// The question of a "may" whose words the engine lacks: "Put a +1/+1 counter on it?".
-fn may_question(asked: &Asked<'_>) -> Option<String> {
+pub(crate) fn may_question(asked: &Asked<'_>) -> Option<String> {
     let text = asked.text?;
     let marked = asked.clause.and_then(|clause| bytes_of(text, clause));
     let (start, at) = match marked {
@@ -1064,6 +1279,7 @@ mod tests {
             own,
             chosen: None,
             effects: &[],
+            pays: None,
         }
     }
 
@@ -1282,6 +1498,7 @@ mod tests {
     ) {
         let kind = DecisionKind::YesNo(YesNoOptions::new(ObjectId(1), String::new()));
         let asked = Asked {
+            pays: None,
             chosen,
             ..asked(text, text, true)
         };
@@ -1304,6 +1521,7 @@ mod tests {
         #[case] expected: Option<&str>,
     ) {
         let asked = Asked {
+            pays: None,
             clause: None,
             ..asked(text, text, true)
         };
@@ -1412,6 +1630,7 @@ mod tests {
                 .unwrap();
         effects.extend(serde_json::from_str::<Vec<Effect>>(then).unwrap());
         let asked = Asked {
+            pays: None,
             effects: &effects,
             ..asked("Look at them.", "Look", true)
         };
@@ -1530,6 +1749,7 @@ mod tests {
             can_cancel: true,
             cost: None,
             per_x: 1,
+            x_left: Box::default(),
             secret: false,
         })
     }
@@ -1552,13 +1772,9 @@ mod tests {
         "\u{2212}X: Exile all permanents with mana value X or less.",
         "Choose X: exile all permanents with mana value X or less."
     )]
-    #[case::only_the_cost(
-        "{X}{1}{U}, Discard this card: Draw a card.",
-        "Choose X for Fury, the Loud."
-    )]
-    #[case::nothing_said("", "Choose X for Fury, the Loud.")]
     fn an_x_is_asked_with_what_it_does(#[case] text: &str, #[case] expected: &str) {
         let asked = Asked {
+            pays: None,
             clause: None,
             ..asked(text, "", true)
         };
@@ -1566,6 +1782,154 @@ mod tests {
             question(&number("Choose a value for X."), &asked).as_deref(),
             Some(expected)
         );
+    }
+
+    #[rstest]
+    #[case::only_the_cost("{X}{1}{U}, Discard this card: Draw a card.")]
+    #[case::nothing_said("")]
+    fn an_x_its_words_do_not_read_asks_nothing_here(#[case] text: &str) {
+        let asked = Asked {
+            clause: None,
+            ..asked(text, "", true)
+        };
+        assert_eq!(question(&number("Choose a value for X."), &asked), None);
+    }
+
+    #[rstest]
+    #[case::the_card_goes_on(
+        "When it enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+        "Search your library for a basic land card?",
+        Some(
+            "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle?"
+        )
+    )]
+    #[case::the_engine_says_it_all("When it enters, you may draw a card.", "Draw a card?", None)]
+    fn a_may_about_a_library_keeps_the_words_of_its_card(
+        #[case] text: &str,
+        #[case] engine: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        let clause = &text["When it enters, ".len()..text.len() - 1];
+        assert_eq!(
+            question(&yes_no(engine), &asked(text, clause, true)).as_deref(),
+            expected
+        );
+    }
+
+    fn paid(text: &str, by: Pays, cost: &str) -> Option<String> {
+        paid_question(
+            cost,
+            &Asked {
+                clause: None,
+                pays: Some(by),
+                ..asked(text, "", true)
+            },
+        )
+    }
+
+    #[rstest]
+    #[case::a_spell(
+        "Fury, the Loud deals 3 damage to any target.",
+        Pays::Spell,
+        "Sacrifice a creature.",
+        Some("Sacrifice a creature to cast Fury, the Loud.")
+    )]
+    #[case::a_deed(
+        "{T}, Sacrifice a creature: Scry 1. Draw a card.",
+        Pays::Ability,
+        "Sacrifice a creature.",
+        Some("Sacrifice a creature to scry 1.")
+    )]
+    #[case::what_becomes_so(
+        "Discard a card: Each opponent loses 1 life.",
+        Pays::Ability,
+        "Discard a card.",
+        Some("Discard a card so that each opponent loses 1 life.")
+    )]
+    #[case::a_condition_says_too_little(
+        "Discard a card: If you control a Swamp, draw a card.",
+        Pays::Ability,
+        "Discard a card.",
+        Some("Discard a card to use the ability of Fury, the Loud.")
+    )]
+    #[case::what_cannot_be_chosen_stands_after(
+        "Fury, the Loud deals 3 damage to any target.",
+        Pays::Spell,
+        "Tap a creature. Bear is tapped.",
+        Some("Tap a creature to cast Fury, the Loud. Bear is tapped.")
+    )]
+    #[case::no_cost("Draw a card.", Pays::Spell, "Spread the damage.", None)]
+    fn a_cost_says_what_it_pays_for(
+        #[case] text: &str,
+        #[case] by: Pays,
+        #[case] cost: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        assert_eq!(paid(text, by, cost).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::a_type(
+        "Choose a creature type.",
+        "Other creatures you control of the chosen type get +1/+1.",
+        Some("Choose a creature type: other creatures you control of the chosen type get +1/+1.")
+    )]
+    #[case::behind_a_cost(
+        "Choose a color.",
+        "{T}: Add one mana of the chosen color.",
+        Some("Choose a color: add one mana of the chosen color.")
+    )]
+    #[case::the_card_keeps_its_capital(
+        "Choose a color.",
+        "Fury, the Loud has protection from the chosen color.",
+        Some("Choose a color: Fury, the Loud has protection from the chosen color.")
+    )]
+    #[case::a_list_of_types(
+        "Choose Elemental, Elf, or Faerie.",
+        "{T}: Add one mana of any color. Spend this mana only to cast a spell of the chosen type.",
+        Some("Choose a creature type: spend this mana only to cast a spell of the chosen type.")
+    )]
+    #[case::a_list_of_words(
+        "Choose fame or fortune.",
+        "Creatures of the chosen type have haste.",
+        None
+    )]
+    #[case::who_gets_it(
+        "Choose an opponent.",
+        "An opponent gains control of Fury, the Loud.",
+        Some("Choose an opponent: an opponent gains control of Fury, the Loud.")
+    )]
+    #[case::words_of_a_token(
+        "Choose a color.",
+        "Create a token with \"This has protection from the chosen color.\"",
+        None
+    )]
+    #[case::no_line_reads_it("Choose a creature type.", "Draw a card.", None)]
+    #[case::another_choice("Choose one.", "Creatures of the chosen type have haste.", None)]
+    #[case::it_says_its_use(
+        "Choose a color: gain 1 life.",
+        "Spells of the chosen color cost {1} less.",
+        None
+    )]
+    fn a_choice_that_is_kept_says_what_reads_it(
+        #[case] question: &str,
+        #[case] line: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        assert_eq!(
+            kept_for(question, &[line.to_owned()], "Fury, the Loud").as_deref(),
+            expected
+        );
+    }
+
+    #[rstest]
+    #[case::pays("Pay 2 life so that Steam Vents enters untapped?", Some("Pay 2 life"))]
+    #[case::shows(
+        "Reveal a card from your hand so that Fury enters untapped?",
+        Some("Reveal")
+    )]
+    fn yes_leaves_out_what_the_deed_leads_to(#[case] text: &str, #[case] expected: Option<&str>) {
+        assert_eq!(yes_label(text).as_deref(), expected);
     }
 
     #[rstest]
@@ -1671,6 +2035,7 @@ mod tests {
         .unwrap();
         effects.extend(serde_json::from_str::<Vec<Effect>>(then).unwrap());
         let asked = Asked {
+            pays: None,
             effects: &effects,
             ..asked("Choose.", "Choose", true)
         };

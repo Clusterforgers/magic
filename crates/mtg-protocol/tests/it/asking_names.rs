@@ -1,4 +1,4 @@
-//! Goal: a question calls what it is about by its name and its number: the card a trigger is about and how many "that many" is, whatever the effect does with it, at two seats and at four.
+//! Goal: a question calls what it is about by its name and its number: the card a trigger is about, the card looked at, and how many "that many" is, whatever the effect does with it; and a choice a card keeps, a price it asks and what a cost pays for are asked with their use, at two seats and at four.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -48,6 +48,9 @@ fn question(rule: &str, cause: Arc<CardDefinition>, seats: usize) -> String {
         if !matches!(decision.kind, DecisionKind::Priority(_)) {
             let own = match &decision.kind {
                 DecisionKind::YesNo(options) => options.text.clone(),
+                DecisionKind::ChooseCards(options) => options.text.clone(),
+                DecisionKind::ChooseOption(options) => options.text.clone(),
+                DecisionKind::ChooseNumber(options) => options.text.clone(),
                 other => panic!("{other:?}"),
             };
             let asking = AskingView::in_game(driver.engine(), decision.player, decision);
@@ -87,6 +90,11 @@ fn heal() -> Arc<CardDefinition> {
     heal(),
     "Put 3 +1/+1 counters on Herald?"
 )]
+#[case::the_card_looked_at(
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other"],"to":"Battlefield"}},"effects":[{"LookAtTop":{"as":"top"}},{"May":{"effects":[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}"#,
+    cub(),
+    "Put Forest onto the battlefield tapped?"
+)]
 fn a_question_names_what_it_is_about(
     #[case] rule: &str,
     #[case] cause: Arc<CardDefinition>,
@@ -94,4 +102,27 @@ fn a_question_names_what_it_is_about(
     #[values(2, 4)] seats: usize,
 ) {
     assert_eq!(question(rule, cause, seats), expected);
+}
+
+#[rstest]
+#[case::a_type(
+    "Creature \u{2014} Bird",
+    "As Totem enters, choose a creature type.\nOther creatures you control of the chosen type get +1/+1.",
+    "Choose a creature type: other creatures you control of the chosen type get +1/+1."
+)]
+#[case::a_color(
+    "Artifact",
+    "As Totem enters, choose a color.\n{T}: Add one mana of the chosen color.",
+    "Choose a color: add one mana of the chosen color."
+)]
+fn a_choice_a_card_keeps_is_asked_with_its_use(
+    #[case] type_line: &str,
+    #[case] text: &str,
+    #[case] expected: &str,
+    #[values(2, 4)] seats: usize,
+) {
+    assert_eq!(
+        question("Flying", card("Totem", type_line, text), seats),
+        expected
+    );
 }

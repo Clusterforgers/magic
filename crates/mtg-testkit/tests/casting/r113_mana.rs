@@ -302,13 +302,9 @@ fn r113_soul_burn_x_takes_no_other_color(
     ];
     let mut driver = soul_burn(seats, &lands)?;
     driver.begin_cast("Soul Burn")?;
-    // Only X = 0 can be paid, so X is not asked.
-    assert!(
-        !matches!(
-            driver.decision()?.kind,
-            mtg_engine::decision::DecisionKind::ChooseNumber(_)
-        ),
-        "blue mana pays no X"
-    );
+    let mtg_engine::decision::DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+        panic!("X is told");
+    };
+    assert_eq!(options.max, Some(0), "blue mana pays no X");
     Ok(())
 }

@@ -65,6 +65,10 @@ pub struct CostsOptions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsTotal>>", optional))]
     pub totals: Vec<CostsTotal>,
+    /// The most X can still be with each set of these costs that can be paid, while an X of the mana cost follows.
+    #[serde(default, skip_serializing_if = "<[CostsX]>::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsX>>", optional))]
+    pub x_left: Box<[CostsX]>,
 }
 
 impl CostsOptions {
@@ -93,6 +97,16 @@ pub struct CostsTotal {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub unpaid: bool,
+}
+
+/// The X a set of optional costs leaves mana for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct CostsX {
+    /// The costs of the set, by index, in ascending order.
+    pub costs: Vec<usize>,
+    /// The most X can be with them.
+    pub x: u32,
 }
 
 /// The answer to a costs decision.
@@ -165,6 +179,7 @@ mod tests {
             without: None,
             can_cancel,
             totals: Vec::new(),
+            x_left: Box::default(),
         }
     }
 

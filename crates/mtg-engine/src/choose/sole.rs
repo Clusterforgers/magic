@@ -204,6 +204,7 @@ mod tests {
             can_cancel,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         })
     }

@@ -200,6 +200,9 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 /// do, draw a card." The whole text for any other ability. An ability the card writer cannot word while a
 /// game waits reads as `card` prints it; empty when neither has words.
 pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) -> String {
+    if let Some(given) = mtg_cards::frame_words::frame_words(rules) {
+        return given.replace('~', name);
+    }
     let written = mtg_cards::compile::table_words(rules).map(|text| text.replace('~', name));
     let printed = || Some(card?.printed_line(rules)?.text.clone());
     let Some(text) = written

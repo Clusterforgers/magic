@@ -171,6 +171,11 @@ fn with_object(text: &str, known: &Known) -> String {
             "that" if NOUNS.contains(&lower(at + 1).as_str()) => {
                 Some((from, end(at + 1), false, false))
             }
+            "that" if lower(at + 1) == "ability" => Some((from, end(at + 1), false, false)),
+            // The engine's own words for a target its question does not describe.
+            "the" if lower(at + 1) == "target" && !NOUNS.contains(&lower(at + 2).as_str()) => {
+                Some((from, end(at + 1), false, false))
+            }
             "the" if lower(at + 1) == "exiled" && lower(at + 2) == "card" => {
                 Some((from, end(at + 2), false, false))
             }
@@ -212,6 +217,12 @@ fn with_object(text: &str, known: &Known) -> String {
     let Some(list) = listed(names) else {
         return text.to_owned();
     };
+    // An ability has the name of the card it is of.
+    let list = if text[from..to].ends_with("ability") {
+        format!("the ability of {list}")
+    } else {
+        list
+    };
     let owning = if owns { "'s" } else { "" };
     format!("{}{list}{owning}{}", &text[..from], &text[to..])
 }
@@ -243,6 +254,13 @@ fn numbered(text: &str, known: &Known) -> String {
             .map_or(text.len(), |len| at + len);
         if known.settled {
             return with_x(&format!("{}{}", &text[..at], &text[end..]), number);
+        }
+        // What a cost still to be paid takes has no number yet.
+        if ["sacrificed", "exiled", "discarded", "revealed", "tapped"]
+            .iter()
+            .any(|taken| text[at..end].contains(&format!("the {taken} ")))
+        {
+            return text.to_owned();
         }
         // The count may change until the spell or ability resolves, so its words stay.
         return format!("{} ({number} now){}", &text[..end], &text[end..]);
@@ -323,10 +341,13 @@ mod tests {
     #[rstest]
     #[case::that_card("Exile that card?", &[vec!["Bear"]], "Exile Bear?")]
     #[case::it("Put it onto the battlefield tapped?", &[vec!["Forest"]], "Put Forest onto the battlefield tapped?")]
+    #[case::that_ability("Copy that ability?", &[vec!["Bear"]], "Copy the ability of Bear?")]
     #[case::its("Pay its cost?", &[vec!["Bear"]], "Pay Bear's cost?")]
     #[case::a_counter_is_no_it("Put two +1/+1 counters on it?", &[vec!["Bear"]], "Put two +1/+1 counters on Bear?")]
     #[case::moved("Move a +1/+1 counter from Llanowar Reborn onto it?", &[vec!["Bear"]], "Move a +1/+1 counter from Llanowar Reborn onto Bear?")]
     #[case::the_one_not_said("Attach it to Bear?", &[vec!["Hammer"], vec!["Bear"]], "Attach Hammer to Bear?")]
+    #[case::the_target("Return the target to its owner's hand?", &[vec!["Bear"]], "Return Bear to its owner's hand?")]
+    #[case::the_target_with_its_kind("Tap the target creature?", &[vec!["Bear"]], "Tap the target creature?")]
     #[case::said_before("Exile Bear, then return that card?", &[vec!["Bear"]], "Exile Bear, then return that card?")]
     #[case::introduced("Search your library for a land card, reveal it?", &[vec!["Bear"]], "Search your library for a land card, reveal it?")]
     #[case::two_could_be_meant("Exile that card?", &[vec!["Bear"], vec!["Wurm"]], "Exile that card?")]
@@ -366,6 +387,13 @@ mod tests {
         None,
         false,
         "Deal X damage to any target, where X is the number of Dragons you control (2 now)."
+    )]
+    #[case::nothing_paid_yet(
+        "Sacrifice another creature to draw X cards, where X is the sacrificed creature's power.",
+        Some(0),
+        None,
+        false,
+        "Sacrifice another creature to draw X cards, where X is the sacrificed creature's power."
     )]
     #[case::announced(
         "Deal X damage to any target.",

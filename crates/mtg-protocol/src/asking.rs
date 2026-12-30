@@ -8,9 +8,11 @@ use std::sync::Arc;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::{AskedPlace, mode_line};
 use mtg_cards::effect::Effect;
+use mtg_cards::frame_words::frame_words;
 use mtg_cards::{CardDefinition, CardIdentity};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::{Target, TargetOptions, spec_words};
+use mtg_engine::choose::{ChoiceOption, Target, TargetOptions, spec_words};
 use mtg_engine::resolve::{
     AsOne, AskedAt, AskedPart, Meant, Then, as_one, asked_at, effects_from, meant, meant_ahead,
     modes_asked, stack_rules,
@@ -84,6 +86,11 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub no: Option<String>,
+    /// What each option gives, in the order of the options, for a choice of words that say nothing by themselves ("Khans or
+    /// Dragons"); left out for any other question.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub gives: Vec<String>,
     /// Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
     /// such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
     /// source's text is marked, here or by the table.
@@ -263,14 +270,20 @@ impl AskingView {
             view.foreign = true;
             view.clause = None;
         } else {
-            view.question = view.question_of(state, decision, announcing);
+            view.question = view
+                .question_of(state, decision, announcing)
+                .or_else(|| view.kept_for(state, decision));
         }
+        view.gives = view.given_by(state, decision);
         view.as_one = as_one(state, decision);
         if !foreign && !view.asks_of_several() {
             view.name_what_is_meant(state, viewer, decision, announcing);
         }
         if let DecisionKind::YesNo(options) = &decision.kind {
             view.yes = question::yes_label(view.question.as_deref().unwrap_or(&options.text));
+            if options.text.ends_with(" enters untapped?") {
+                view.no = Some("Enter tapped".to_owned());
+            }
             if let Some((yes, no)) = options.either {
                 view.yes = Some(yes.to_owned());
                 view.no = Some(no.to_owned());
@@ -279,6 +292,72 @@ impl AskingView {
         view.asks_for_one_of_two(state, viewer, decision);
         view.places = view.places_of(state, decision);
         Some(view)
+    }
+
+    /// What each word chosen as the card enters gives it; empty unless the card says so of every one.
+    fn given_by(&self, state: &GameState, decision: &Decision) -> Vec<String> {
+        let DecisionKind::ChooseOption(options) = &decision.kind else {
+            return Vec::new();
+        };
+        let Some(source) = state
+            .object(options.source)
+            .filter(|_| !self.name.is_empty())
+        else {
+            return Vec::new();
+        };
+        let given = |option: &ChoiceOption| {
+            let ChoiceOption::Label(word) = option else {
+                return None;
+            };
+            let mut faces = source.card().each_face();
+            let does = faces.find_map(|face| face.printed.given_by(word))?;
+            Some(named(does, &self.name))
+        };
+        let all: Option<Vec<String>> = options.options.iter().map(given).collect();
+        all.unwrap_or_default()
+    }
+
+    /// The question of a choice the card keeps, or of the X it is cast for, with the line of the card that reads it.
+    fn kept_for(&self, state: &GameState, decision: &Decision) -> Option<String> {
+        let (source, text) = match &decision.kind {
+            DecisionKind::ChooseOption(options) => (options.source, &options.text),
+            DecisionKind::ChooseNumber(options) => (options.source, &options.text),
+            DecisionKind::ChooseName(options) => (options.source, &options.text),
+            _ => return None,
+        };
+        if self.name.is_empty() {
+            return None;
+        }
+        // What asks as it resolves reads the choice itself, whatever else its card does.
+        let own = self.text.iter().filter(|_| self.resolving).cloned();
+        let source = state.object(self.source.unwrap_or(source))?;
+        let card = source.card();
+        let face = card
+            .each_face()
+            .find(|face| face.name == self.name)
+            .unwrap_or(card);
+        let printed = face
+            .rules
+            .iter()
+            .filter(|_| !self.resolving)
+            .filter_map(|rules| {
+                rules_words_of(rules)
+                    .map(|words| named(&words, &self.name))
+                    .or_else(|| Some(face.printed_line(rules)?.text.clone()))
+            });
+        let lines: Vec<String> = own.chain(printed).collect();
+        if text == "Choose a value for X." {
+            return question::x_kept_for(&lines, &self.name)
+                .or_else(|| Some(format!("Choose X for {}.", self.name)));
+        }
+        if text == "Choose one." {
+            // Its options say what is done, each with a sentence of its own.
+            return Some(format!("Choose what {} does.", self.name));
+        }
+        if text == "Choose an opponent." && face.is_type(CardType::Battle) {
+            return Some(format!("Choose an opponent to protect {}.", self.name));
+        }
+        question::kept_for(text, &lines, &self.name)
     }
 
     /// Whether one question is asked about each of several cards, whose "it" is none of them.
@@ -528,6 +607,12 @@ impl AskingView {
                 name: &self.name,
                 own: controller == decision.player,
                 effects: effects.unwrap_or_default(),
+                pays: announcing
+                    .filter(|announcing| announcing.trigger.is_none())
+                    .map(|announcing| match announcing.ability {
+                        Some(_) => question::Pays::Ability,
+                        None => question::Pays::Spell,
+                    }),
             },
         )
     }
@@ -564,6 +649,7 @@ impl AskingView {
         let text = (!name.is_empty())
             .then(|| {
                 rules_words_of(rules)
+                    .or_else(|| frame_words(rules))
                     .map(|words| named(&words, &name))
                     .or_else(|| {
                         let card = state.source_object(source)?.card();
@@ -785,6 +871,7 @@ pub fn target_question(
     question::question(
         &DecisionKind::ChooseTargets(options),
         &question::Asked {
+            pays: None,
             text: Some(&text),
             clause,
             name: &card.name,
@@ -793,6 +880,27 @@ pub fn target_question(
             effects: &[],
         },
     )
+}
+
+/// The question of the "you may" at `path` of `rules`, an ability of `card`, whose words the engine lacks; `None` where the
+/// page can only ask in general words.
+pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> Option<String> {
+    let text = rules_words_of(rules)
+        .map(|words| named(&words, &card.name))
+        .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
+    let clause = clause_asked(rules, AskedPlace::Effect(path), &card.name, &text).map_or_else(
+        || clause_of(&text, Question::May("")),
+        |span| utf16_span(&text, span.start, span.end),
+    );
+    question::may_question(&question::Asked {
+        pays: None,
+        text: Some(&text),
+        clause,
+        name: &card.name,
+        own: true,
+        chosen: None,
+        effects: &[],
+    })
 }
 
 /// The spell or ability on the stack that asks about `named`: the one resolving when it is `named` or comes from it,

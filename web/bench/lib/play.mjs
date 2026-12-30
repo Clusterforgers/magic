@@ -422,12 +422,15 @@ async function restless(page) {
   return most
 }
 
+const OWED = /^owed /
+
 /**
  * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
  * a version whose first press only shows the card. `rest hand Shock` brings the mouse over it, `hold` keeps the press
- * down until it counts as held, `right` is the mouse's other button, `wheel` turns the wheel over it and `swipe` is a finger that scrolls it; everything else is one press.
+ * down until it counts as held, `owed` is a press only while the app asks for mana, `right` is the mouse's other button, `wheel` turns the wheel over it and `swipe` is a finger that scrolls it; everything else is one press.
  */
-export function stepOf(line) {
+export function stepOf(owed) {
+  const line = owed.replace(OWED, '')
   const other = /^(rest|hold|right|wheel|swipe) (.*)$/.exec(line)
   if (other !== null) return { target: other[2], how: other[1] }
   const chord = /^key (.*)$/.exec(line)
@@ -495,6 +498,8 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
         if (index > planned.length + 8 || (await reached(flow, page, seen, 700))) break
         lines.push('pass')
       }
+      // A payment with one way is made without a press.
+      if (OWED.test(line) && before.kind !== 'PayMana') continue
       const step = stepOf(line === 'pass' ? 'css [data-slot="primary-action"]' : line)
       const locator = locate(page, step.target)
       // Before the aim, not after it: a target that still moves is pressed where it stands then.

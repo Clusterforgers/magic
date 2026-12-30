@@ -17,6 +17,8 @@ import {
   step,
   topOf,
   totalFor,
+  xLeftAt,
+  xLeftWords,
 } from '../numberChoice'
 import { NUMBER_BUTTONS } from '../home'
 import { usePrompt } from '../PromptContext'
@@ -51,7 +53,8 @@ function fewNumbers(options: NumberOptions): readonly number[] | null {
 
 /**
  * The numbers of an announcement as a row of buttons: a press answers, since the chip of the step takes it back. Each
- * says the total cost for it; the digit keys press the first ten.
+ * says the total cost for it, and what a number of extra costs leaves for the X still to come; the digit keys press the
+ * first ten. The one number left (an X held at 0) is a button that goes on with it.
  */
 function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: readonly number[] }) {
   const { answer, asking } = usePrompt()
@@ -78,18 +81,34 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
         >
           {numbers.map((n, place) => {
             const cost = costOf(n)
+            const left = xLeftWords(xLeftAt(options, n))
+            const words =
+              numbers.length === 1 ? `Go on with ${numberWords(options.text ?? '', n)}` : numberWords(text, n)
             return (
               <Button
                 key={n}
                 ref={place === 0 ? first : undefined}
                 variant="outline"
                 className="h-10 min-w-10 flex-col gap-0 px-2 leading-tight tabular-nums pointer-coarse:h-11 pointer-coarse:min-w-11"
-                aria-label={cost === undefined ? String(n) : `${n}, total cost ${cost}`}
+                aria-label={
+                  left !== undefined
+                    ? `${words}, ${left}`
+                    : numbers.length === 1
+                      ? words
+                      : cost === undefined
+                        ? String(n)
+                        : `${n}, total cost ${cost}`
+                }
                 title={cost === undefined ? undefined : `Total cost ${cost}`}
                 aria-keyshortcuts={n < 10 ? String(n) : undefined}
                 onClick={choose(n)}
               >
-                {n}
+                {numbers.length === 1 ? words : n}
+                {left === undefined ? null : (
+                  <span data-slot="x-left" className="text-muted-foreground text-xs font-normal">
+                    {left}
+                  </span>
+                )}
               </Button>
             )
           })}
@@ -137,6 +156,7 @@ export function NumberField({ options, question, words, onNumber, decline }: Num
     options.cost === undefined || problem !== undefined
       ? undefined
       : totalFor(options.cost, options.per_x ?? 0, value)
+  const left = problem === undefined ? xLeftWords(xLeftAt(options, value)) : undefined
 
   const confirm = (event?: FormEvent): void => {
     event?.preventDefault()
@@ -228,6 +248,11 @@ export function NumberField({ options, question, words, onNumber, decline }: Num
             <span data-slot="number-total" className="flex items-center gap-1.5 text-sm">
               Total cost
               <ManaPips pips={costPips(total)} sizeClass={SIZE.compact.pip} label="Total cost" />
+            </span>
+          )}
+          {left === undefined ? null : (
+            <span data-slot="x-left" className="text-sm">
+              {left}
             </span>
           )}
           {problem === undefined ? null : (

@@ -548,6 +548,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             can_cancel: false,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         }),
         DecisionKind::ChooseNumber(NumberOptions {
@@ -559,6 +560,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             can_cancel: true,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         }),
         DecisionKind::DivideAmount(DivideOptions {
@@ -619,6 +621,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             without: None,
             can_cancel: true,
             totals: Vec::new(),
+            x_left: Box::default(),
         }),
         DecisionKind::OrderTriggers(TriggersOptions {
             triggers: vec![

@@ -149,6 +149,7 @@ fn x_question(player: PlayerId, card: ObjectId, up: &TurnUp, most: u32) -> Decis
             can_cancel: true,
             cost: Some(up.mana.clone()),
             per_x: up.x,
+            x_left: Box::default(),
             secret: false,
         }),
     }

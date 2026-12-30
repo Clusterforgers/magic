@@ -1,4 +1,4 @@
-/** Goal: for lists of 1 to 11 options (colors with their symbol, players with the viewer's own seat named, labels, equal labels) the prompt asks in the card's words, draws a button per option with its number key for the first ten, answers the index from a click or its key exactly once, starts with focus on the first option (the one the clock takes), and leaves the keys to a text field. */
+/** Goal: for lists of 1 to 11 options (colors with their symbol, players with the viewer's own seat named, labels, equal labels, words of the card with what each gives) the prompt asks in the card's words, draws a button per option with its number key for the first ten, answers the index from a click or its key exactly once, starts with focus on the first option (the one the clock takes), and leaves the keys to a text field. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { BarredOption, ChoiceOption } from '@/protocol/generated'
@@ -57,6 +57,21 @@ describe('the list', () => {
     await user.click(must(buttons()[index]))
     expect(answer.mock.calls).toEqual([[{ ChooseOption: index }]])
     expect(buttons()[index]).toHaveAccessibleName(side)
+  })
+
+  it.each([
+    [
+      ['Draw a card.', 'You gain 1 life.'],
+      ['Khans: Draw a card.', 'Dragons: You gain 1 life.'],
+    ],
+    [undefined, ['Khans', 'Dragons']],
+  ])('says with a word of the card what it gives: %j', (gives, names) => {
+    renderDecision(
+      { ChooseOption: { source, options: [{ Label: 'Khans' }, { Label: 'Dragons' }], text: 'Choose one.' } },
+      { asking: { name: sourceName, ...(gives === undefined ? {} : { gives }) } },
+    )
+    const buttons = within(screen.getByRole('group', { name: 'Options' })).getAllByRole('button')
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(names)
   })
 
   it('draws a color with its symbol and a label without one', () => {

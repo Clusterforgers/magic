@@ -4283,7 +4283,7 @@ impl Pass<'_> {
                 }
             }
             ReplaceBy::PayLifeOrTapped(life) => {
-                match self.pays_life(source, controller, *life)? {
+                match self.pays_life((source, object), controller, *life)? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                     Asked::Got(true) => {
                         self.slots.insert(
@@ -5039,14 +5039,35 @@ impl Pass<'_> {
         }
     }
 
+    /// The name of `object`, which enters: that of the face a land is played as, "it" while nobody may know the name.
+    fn entering_name(&self, object: ObjectId) -> String {
+        let played = self.slots.iter().find_map(|slot| match &slot.item {
+            Item::One(Event::LandPlayed {
+                object: land, face, ..
+            }) if *land == object => *face,
+            _ => None,
+        });
+        self.state
+            .object(object)
+            .map(|card| {
+                let card = card.card();
+                played
+                    .and_then(|face| card.faces.get(usize::from(face)))
+                    .map_or(&card.name, |face| &face.name)
+            })
+            .filter(|name| !name.is_empty())
+            .map_or_else(|| "it".to_owned(), ToOwned::to_owned)
+    }
+
     /// Whether `controller` pays `life` as the card enters: asked yes or no, with No the only answer when they cannot
     /// pay, so the pace does not show whether they could.
     fn pays_life(
         &mut self,
-        source: ObjectId,
+        (source, object): (ObjectId, ObjectId),
         controller: PlayerId,
         life: u32,
     ) -> Result<Asked<bool>, EngineError> {
+        let name = self.entering_name(object);
         let can_pay = life == 0
             || (!crate::rules::cant_lose_life(self.state, controller)
                 && self
@@ -5058,7 +5079,10 @@ impl Pass<'_> {
                 player: controller,
                 kind: DecisionKind::YesNo(YesNoOptions {
                     only_no: !can_pay,
-                    ..YesNoOptions::new(source, format!("Pay {life} life?"))
+                    ..YesNoOptions::new(
+                        source,
+                        format!("Pay {life} life so that {name} enters untapped?"),
+                    )
                 }),
             })),
             Some((who, Choice::YesNo(yes))) if *who == controller => Ok(Asked::Got(*yes)),
@@ -5092,6 +5116,7 @@ impl Pass<'_> {
                     can_cancel: false,
                     cost: None,
                     per_x: 0,
+                    x_left: Box::default(),
                     secret: false,
                 }),
             })),

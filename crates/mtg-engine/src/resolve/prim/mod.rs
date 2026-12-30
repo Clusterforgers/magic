@@ -247,6 +247,9 @@ mod w7c_incubate;
 mod w9b_clash;
 mod win_game;
 
+pub use may::may_words;
+pub use w2d_villainous::option_words;
+
 use mtg_cards::effect::Effect;
 
 use super::{Cx, ResolveError, Run};

@@ -50,7 +50,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
+- [ ] (uw2b) The last 0.2 % of the corpus' triggers and 1.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: a "When you do" with modes (Caesar, Tranquil Frillback), a line two abilities share (Dead-Iron Sledge, Bogardan Phoenix), a level or charge line of a spacecraft (Inspirit)
+- [ ] (us59a) The last 21 questions of 18 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Soul Shatter, Slaughter the Strong, Sylvan Library, Breach the Multiverse)
+- [ ] (us60a) The last 7 questions that name nothing name it (Mari, Songbirds' Blessing, Eden, Geode Golem), and a cost that pays for several things names all of them (Ravenous Squirrel says "to gain 1 life" and leaves out the card)
+- [ ] (us60b) `pick-on-board.spec.ts` waits for the prompt of a dev server that has just started, whose first page takes longer than 5 seconds
+- [ ] (us60c) The library tests of `mtg-cards` build at opt level 1 within 12 GB of address space
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
@@ -58,7 +62,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Cards
 
-- [ ] (mp4c) Every option and yes-no question has words of its own: "The first option" (Kaya, Fiery Gambit, villainous choices), the empty question of a "you may" that chooses first (World Queller, Dr. Eggman), and a replacement names the card it moves (Library of Leng)
+- [ ] (mp4d) The last "you may" without words of its own (`question_words options`) has them: what is attached, copied or transformed (Auriok Survivors, Lazav, Nick Fury), two piles of cards nobody named
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
@@ -113,9 +117,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us59) A choice says what it pays for or is kept for: the creature a station or a tap cost takes ("Tap another untapped creature you control"), the creature type a land enters with (Eclipsed Realms), "Choose one." of a list of options (`question.rs`, `wording.rs`)
-- [ ] (us60) The last questions that name nothing name it: "Copy it?" (Sevinne's Reclamation), "Copy that ability?" (Firebender Ascension), "Put that card onto the battlefield?" (Songbirds' Blessing), "that many basic land cards" (Settle the Wreckage), an X of a target's own power (`resolve/meant.rs`)
-- [ ] (us61) The question how often to kick says what each number leaves for X, and an X the kicks hold at 0 is shown before the cast goes on (Comet Storm with 6 mana, kicked four times, dealt 0 damage unasked; `announce/x.rs`, `announce/optional.rs`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

@@ -1969,7 +1969,7 @@ pub(crate) fn may_whole(effects: &[Effect]) -> String {
 }
 
 /// "a loyalty counter" or "3 +1/+1 counters".
-fn some_counters(kind: &CounterKind, count: i32) -> String {
+pub(crate) fn some_counters(kind: &CounterKind, count: i32) -> String {
     let noun = format!("{} counter", kind.name());
     if count == 1 {
         one(&noun)
@@ -1981,7 +1981,99 @@ fn some_counters(kind: &CounterKind, count: i32) -> String {
 /// The question of a "you may" whose first step says what is taken or given, whatever follows from it: "Put a land card from
 /// your hand onto the battlefield?", "Sacrifice a creature?", "Tap or untap the target?"
 fn step(effects: &[Effect]) -> Option<String> {
-    chosen_step(effects).or_else(|| first_step(effects))
+    chosen_step(effects)
+        .or_else(|| first_step(effects))
+        .or_else(|| library_step(effects))
+}
+
+/// Whether `what` is the card on top of the library of the one who chooses, or what was looked at there.
+fn top_card(what: &Ref) -> bool {
+    let looked = |name: &str| name == "top";
+    match what {
+        Ref::Bound(name) => looked(name),
+        Ref::Each(Selector(preds)) => {
+            preds.contains(&Pred::In(ZoneKind::Library))
+                && preds.iter().all(|pred| match pred {
+                    Pred::Is(Ref::Bound(name)) => looked(name),
+                    Pred::In(ZoneKind::Library) | Pred::OwnedBy(Ref::You) | Pred::TopOfLibrary => {
+                        true
+                    }
+                    _ => false,
+                })
+                && preds.len() > 1
+        }
+        _ => false,
+    }
+}
+
+/// [`step`] for what is done with a library: a look at its top, a search, and where the card seen there goes.
+fn library_step(effects: &[Effect]) -> Option<String> {
+    let top = |count: i32| match count {
+        1 => "the top card of your library".to_owned(),
+        _ => format!("the top {count} cards of your library"),
+    };
+    Some(match effects {
+        [
+            Effect::LookAtTop {
+                who: Ref::You,
+                count: Amount::Fixed(count),
+                ..
+            },
+            ..,
+        ] => format!("Look at {}?", top(*count)),
+        [
+            Effect::ExileTop {
+                who: Ref::You,
+                count: Amount::Fixed(count),
+                sealed: false,
+                bottom: false,
+                ..
+            },
+            ..,
+        ] => format!("Exile {}?", top(*count)),
+        [
+            Effect::Search {
+                who,
+                of: None,
+                zone: ZoneKind::Library,
+                also,
+                filter,
+                count,
+                ..
+            },
+            ..,
+        ] if also.is_empty() && matches!(who, Ref::You | Ref::Bound(_)) => {
+            let (head, tail) = card_phrase(filter);
+            let kind = join(&head, &tail);
+            match count.max {
+                Some(Amount::Fixed(1)) => format!("Search your library for {}?", one(&kind)),
+                Some(Amount::Fixed(most)) => format!(
+                    "Search your library for up to {most} {}?",
+                    join(&plural(&head), &tail)
+                ),
+                _ => format!("Search your library for {}?", join(&plural(&head), &tail)),
+            }
+        }
+        [Effect::Move { what, to, .. }]
+        | [Effect::Reveal { .. }, Effect::Move { what, to, .. }]
+            if top_card(what) =>
+        {
+            let place = match to {
+                Destination::Hand => "into your hand",
+                Destination::Graveyard => "into your graveyard",
+                Destination::Battlefield { tapped: false, .. } => "onto the battlefield",
+                Destination::Battlefield { tapped: true, .. } => "onto the battlefield tapped",
+                Destination::Library {
+                    place: Place::Bottom,
+                    // An order is for several cards.
+                    order: None,
+                } => "on the bottom of your library",
+                _ => return None,
+            };
+            format!("Put that card {place}?")
+        }
+        _ => return None,
+    })
 }
 
 /// [`step`] for a card or permanent chosen first, then moved or given counters.
@@ -2941,6 +3033,51 @@ mod tests {
     }
 
     #[rstest]
+    #[case::a_look(
+        r#"[{"LookAtTop":{"count":1,"as":"top"}}]"#,
+        "Look at the top card of your library?"
+    )]
+    #[case::a_look_at_more(
+        r#"[{"LookAtTop":{"count":5,"as":"top"}}]"#,
+        "Look at the top 5 cards of your library?"
+    )]
+    #[case::exiled(
+        r#"[{"ExileTop":{"count":1,"as":"top"}}]"#,
+        "Exile the top card of your library?"
+    )]
+    #[case::a_search(
+        r#"[{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"}],"as":"l"}},{"Shuffle":{}}]"#,
+        "Search your library for a basic land card?"
+    )]
+    #[case::a_search_for_more(
+        r#"[{"Search":{"filter":[{"Type":"Creature"}],"count":{"min":0,"max":2},"as":"l"}},{"Shuffle":{}}]"#,
+        "Search your library for up to 2 creature cards?"
+    )]
+    #[case::seen_to_the_graveyard(
+        r#"[{"Move":{"what":{"Bound":"top"},"to":"Graveyard"}}]"#,
+        "Put that card into your graveyard?"
+    )]
+    #[case::the_top_to_the_bottom(
+        r#"[{"Move":{"what":{"Each":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary"]},"to":{"Library":{"place":"Bottom"}}}}]"#,
+        "Put that card on the bottom of your library?"
+    )]
+    #[case::shown_then_kept(
+        r#"[{"Reveal":{"what":{"Bound":"top"}}},{"Move":{"what":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}}]},"to":"Hand"}}]"#,
+        "Put that card into your hand?"
+    )]
+    #[case::seen_in_play(
+        r#"[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]"#,
+        "Put that card onto the battlefield tapped?"
+    )]
+    #[case::another_card_says_nothing(
+        r#"[{"Move":{"what":{"Bound":"pile"},"to":"Graveyard"}}]"#,
+        ""
+    )]
+    fn a_may_about_a_library_says_what_is_done_with_it(#[case] json: &str, #[case] expected: &str) {
+        assert_eq!(may_words(json), expected);
+    }
+
+    #[rstest]
     #[case::draw("[{\"Draw\":{}}]", "Draw a card?")]
     #[case::draw_more("[{\"Draw\":{\"count\":3}}]", "Draw 3 cards?")]
     #[case::discard("[{\"Discard\":{}}]", "Discard a card?")]
@@ -3019,7 +3156,7 @@ mod tests {
     )]
     #[case::a_search_for_a_type_is_not_named(
         r#"[{"Search":{"filter":[{"Type":"Land"}],"as":"found"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]"#,
-        ""
+        "Search your library for a land card?"
     )]
     fn a_may_asks_what_its_effects_do_or_nothing(#[case] json: &str, #[case] expected: &str) {
         assert_eq!(may_words(json), expected);

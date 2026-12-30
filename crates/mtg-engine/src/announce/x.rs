@@ -23,6 +23,9 @@ use crate::ways;
 /// The most the search for the largest X goes on: a payment this large is more mana than any game has.
 const MOST_X: u32 = 1_000;
 
+/// What the question for an X says that no mana is left for.
+const HELD_AT_ZERO: &str = "X is 0: no mana is left for it.";
+
 /// The X a spell or ability asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum XCost {
@@ -200,8 +203,8 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         return Some(no_target(ctx, work, max));
     }
     offer.except.retain(|x| *x > offer.min && *x < offer.max);
-    // Nothing to choose between: X is the one value left.
-    if offer.min == offer.max {
+    // Nothing to choose between: X is the one value left. An X of mana held at 0 is shown while the cast can be taken back.
+    if offer.min == offer.max && !shown_at_zero(ctx, work.choices) {
         work.choices.x = Some(offer.min);
         work.done.x = true;
         return None;
@@ -211,12 +214,46 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         min: offer.min,
         max: Some(offer.max),
         except: offer.except,
-        text: ce8_asked(ctx, work.choices),
+        text: if offer.min == offer.max {
+            HELD_AT_ZERO.to_owned()
+        } else {
+            ce8_asked(ctx, work.choices)
+        },
         can_cancel: ctx.can_cancel(),
         cost: at_zero(ctx, work.choices),
         per_x: per_x(ctx, work.choices),
+        x_left: Box::default(),
         secret: false,
     })))
+}
+
+/// Whether the player has mana for no X above 0 (what the choices before it took is gone), in a cast that can still be
+/// taken back.
+fn shown_at_zero(ctx: &Ctx<'_>, choices: &Choices) -> bool {
+    ctx.can_cancel() && follows(ctx, choices) && largest_payable(ctx, choices) == Some(0)
+}
+
+/// Whether the player chooses an X of the mana cost as announced so far.
+fn follows(ctx: &Ctx<'_>, choices: &Choices) -> bool {
+    per_x(ctx, choices) > 0
+        && super::r5523_x_cap::r6503_fixed_x(ctx).is_none()
+        && super::r5523_x_cap::r116_x_of_targets(ctx).is_none()
+}
+
+/// The most X can be once `choices` are made, while an X of the mana cost is still to come; `None` when none is.
+pub(super) fn left_after(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
+    if choices.x.is_some() || !follows(ctx, choices) {
+        return None;
+    }
+    // The X of the mana cost of a spell only a keyword cost holds one for is not asked (`run`).
+    if !choices.way.is_some_and(CastWay::replaces_cost)
+        && let What::Spell(spell) = ctx.what
+        && ctx.state.object(*spell)?.card().x_in_cost == 0
+        && ways::r283_keyword_x(ctx.state, ctx.player, *spell) > 0
+    {
+        return None;
+    }
+    largest(ctx, choices)
 }
 
 /// What the question for X asks.
@@ -992,8 +1029,8 @@ mod tests {
     #[case::two_x_and_a_colour("{G}", 2, 5, Some(2))]
     #[case::two_x_and_generic("{2}{G}", 2, 7, Some(2))]
     #[case::three_x("", 3, 8, Some(2))]
-    #[case::only_the_rest_can_be_paid("{G}", 1, 1, None)]
-    #[case::two_x_and_only_the_rest("{G}", 2, 2, None)]
+    #[case::only_the_rest_can_be_paid("{G}", 1, 1, Some(0))]
+    #[case::two_x_and_only_the_rest("{G}", 2, 2, Some(0))]
     #[case::too_little_for_the_rest("{2}{G}", 1, 2, None)]
     fn the_most_x_is_what_is_left_after_the_rest_of_the_cost(
         #[case] cost: &str,

@@ -143,8 +143,10 @@ fn a_value_of_x_without_enough_legal_targets_is_not_offered(
 fn nothing_to_return_means_a_spell_that_asks_only_for_zero() -> Result<(), ScriptError> {
     let scenario = || wake(2, 3, 0);
     let mut driver = Driver::from_scenario(scenario())?;
-    // No creature is in play, so X can only be 0: no question for X, no target decision.
+    // No mana is left for X and no creature is in play: X is told, and there is no target decision.
     driver.begin_cast("Distorting Wake")?;
+    driver.expect_decision(0, "choose-number")?;
+    driver.take_what_is_open()?;
     pay(&mut driver)?;
     settle(&mut driver)?;
     assert_eq!(

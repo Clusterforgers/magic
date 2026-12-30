@@ -39,6 +39,11 @@ cost?: ManaCost,
  */
 per_x?: number, 
 /**
+ * The most X can still be with each number, from `min` up, while an X of the mana cost follows and is paid with the
+ * mana this number leaves; empty when none does.
+ */
+x_left?: Array<number>, 
+/**
  * The number is chosen face down ("secretly chooses a number"): the other seats learn it when all are revealed.
  */
 secret?: boolean, };

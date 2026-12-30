@@ -11,7 +11,7 @@ use mtg_core::mana::ManaCost;
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
 use crate::any_mana::AnyMana;
-use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
+use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, CostsX, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
 use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
@@ -396,6 +396,21 @@ pub(super) fn with_each(
                 mana,
                 unpaid,
             })
+        })
+        .collect()
+}
+
+/// The most X can still be with each set of the costs `offered` that can be paid, as `with` announces a set, while an X of the mana cost follows.
+pub(super) fn x_left(
+    ctx: &Ctx<'_>,
+    offered: &[OptionalCost],
+    with: impl Fn(&[usize]) -> Choices,
+) -> Box<[CostsX]> {
+    sets_of(offered)
+        .into_iter()
+        .filter_map(|costs| {
+            let x = super::x::left_after(ctx, &with(&costs))?;
+            Some(CostsX { costs, x })
         })
         .collect()
 }

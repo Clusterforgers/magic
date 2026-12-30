@@ -100,6 +100,13 @@
     /* Its press areas reach over the lines beside it. */
     position: relative;
     z-index: 1;
+    /* As high as its buttons, whose press areas reach up over the question and leave the answers theirs. */
+    padding-block: 0;
+    border-width: 0;
+    box-shadow: 0 0 0 1px var(--border);
+    & button::before {
+      inset-block: -0.625rem -0.125rem;
+    }
   }
   &[data-home='dock'] > [data-slot='response-clock'],
   &[data-home='bar'] > [data-slot='response-clock'] {
@@ -328,6 +335,9 @@
         inset: 1px 0 -0.8125rem;
       }
     }
+  }
+  &[data-home='bar']:has(> [data-slot='same-answer']) {
+    row-gap: 0.125rem;
   }
   &[data-home='bar']:has(> [data-slot='same-answer']) [data-slot='prompt-text'] {
     font-size: 0.875rem;

@@ -281,7 +281,7 @@ impl Driver {
     }
 
     /// Answers the questions of an announcement that show options that cannot be chosen beside one that can, or beside
-    /// none for costs nobody has to pay: takes the one, and pays no extra cost.
+    /// none for costs nobody has to pay, or a single number: takes the one, and pays no extra cost.
     pub fn take_what_is_open(&mut self) -> Result<(), ScriptError> {
         loop {
             let answer = match &self.decision()?.kind {
@@ -294,6 +294,12 @@ impl Driver {
                     if options.optional.is_empty() && !options.barred.is_empty() =>
                 {
                     Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))
+                }
+                // An X no mana is left for.
+                DecisionKind::ChooseNumber(options)
+                    if options.can_cancel && options.max == Some(options.min) =>
+                {
+                    Answer::ChooseNumber(NumberChoice::Number(options.min))
                 }
                 _ => return Ok(()),
             };

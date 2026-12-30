@@ -144,6 +144,21 @@ fn wording(ctx: &Ctx<'_>, total: u32) -> String {
     let damage = damages(ctx, |effect| {
         matches!(effect, Effect::DealDamage { .. } | Effect::Shield { .. })
     });
-    let what = if damage { "damage" } else { "counters" };
-    format!("Divide {total} {what} among the targets.")
+    if damage {
+        return format!("Divide {total} damage among the targets.");
+    }
+    let kind = ctx.ability.and_then(|ability| {
+        ability.effects().iter().find_map(|effect| match effect {
+            Effect::PutCounters { counter, .. } => Some(counter),
+            _ => None,
+        })
+    });
+    let counters = kind.map_or_else(
+        || format!("{total} counters"),
+        |kind| {
+            let count = i32::try_from(total).unwrap_or(i32::MAX);
+            crate::wording::some_counters(kind, count)
+        },
+    );
+    format!("Divide {counters} among the targets.")
 }

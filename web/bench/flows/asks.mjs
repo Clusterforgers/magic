@@ -21,7 +21,7 @@ const GOALS_SAID = '5c2b74949'
 /** The button of a choice says what no pick means. */
 const NONE_SAID = '567c31f231'
 
-const PAY = 'button Confirm payment'
+const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const rich = {
   hand: ['Forest*3'],
