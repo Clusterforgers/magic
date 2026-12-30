@@ -119,6 +119,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us59) A choice says what it pays for or is kept for: the creature a station or a tap cost takes ("Tap another untapped creature you control"), the creature type a land enters with (Eclipsed Realms), "Choose one." of a list of options (`question.rs`, `wording.rs`)
 - [ ] (us60) The last questions that name nothing name it: "Copy it?" (Sevinne's Reclamation), "Copy that ability?" (Firebender Ascension), "Put that card onto the battlefield?" (Songbirds' Blessing), "that many basic land cards" (Settle the Wreckage), an X of a target's own power (`resolve/meant.rs`)
+- [ ] (us61) The question how often to kick says what each number leaves for X, and an X the kicks hold at 0 is shown before the cast goes on (Comet Storm with 6 mana, kicked four times, dealt 0 damage unasked; `announce/x.rs`, `announce/optional.rs`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
