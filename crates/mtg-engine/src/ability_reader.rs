@@ -460,6 +460,23 @@ pub(crate) fn definition_reads_counter_log(definition: &CardDefinition) -> bool 
     })
 }
 
+/// Whether a card with this definition reads the order of a graveyard ("the top card of your graveyard", "directly above
+/// it"), whichever part of it does.
+pub(crate) fn ce8_reads_graveyard_order(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules).is_ok_and(|text| {
+            [
+                "\"CardsAbove\"",
+                "TopOfGraveyard\"",
+                "TopCreatureOfGraveyard\"",
+                "BottomOfGraveyard\"",
+            ]
+            .iter()
+            .any(|name| text.contains(name))
+        })
+    })
+}
+
 /// Whether a card with this definition has a static ability that makes it the color chosen for it as a commander.
 pub(crate) fn definition_sets_commander_color(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| {

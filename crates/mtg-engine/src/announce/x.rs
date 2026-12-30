@@ -211,17 +211,24 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         min: offer.min,
         max: Some(offer.max),
         except: offer.except,
-        text: match ctx.needs.x {
-            Some(XCost::R110Chosen { least, most }) => {
-                format!("Choose a number between {least} and {most}.")
-            }
-            _ => "Choose a value for X.".to_owned(),
-        },
+        text: ce8_asked(ctx, work.choices),
         can_cancel: ctx.can_cancel(),
         cost: at_zero(ctx, work.choices),
         per_x: per_x(ctx, work.choices),
         secret: false,
     })))
+}
+
+/// What the question for X asks.
+fn ce8_asked(ctx: &Ctx<'_>, choices: &Choices) -> String {
+    match ctx.needs.x {
+        Some(XCost::R110Chosen { least, most }) => {
+            format!("Choose a number between {least} and {most}.")
+        }
+        _ => {
+            parts::ce8_materials(ctx, choices).unwrap_or_else(|| "Choose a value for X.".to_owned())
+        }
+    }
 }
 
 /// Whether the mana cost of the spell holds an `{X}`: cast for neither it nor an alternative cost with one, its X is 0

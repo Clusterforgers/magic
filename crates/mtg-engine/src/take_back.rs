@@ -446,6 +446,9 @@ pub(crate) fn class(event: &Event, player: PlayerId) -> Option<TakeBackRefusal> 
         | Event::RingTempted { .. }
         | Event::RingBearerLost { .. }
         | Event::SpeedChanged { .. }
+        | Event::RadiationBegan { .. }
+        | Event::Ce8WorldsTogether { .. }
+        | Event::Ce8GraveTogether { .. }
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
         | Event::Ventured { .. }

@@ -48,6 +48,10 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
     { R111GraveyardOrdered: { player: 1, order: [3, 4] } },
     'Bo reorders their graveyard',
   ],
+  Ce8GraveTogether: [
+    { Ce8GraveTogether: { player: 1, cards: [3, 4] } },
+    "2 cards go to Bo's graveyard at the same time",
+  ],
   AttractionDeckShuffled: [
     { AttractionDeckShuffled: { player: 0, order: [3, 4] } },
     'Ana shuffles their Attraction deck',
@@ -233,6 +237,14 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   ],
   CitysBlessingGained: [{ CitysBlessingGained: { player: 1 } }, "Bo gets the city's blessing"],
   EnduringStoryGained: [{ EnduringStoryGained: { player: 1 } }, 'Bo gets an enduring story'],
+  RadiationBegan: [
+    { RadiationBegan: { player: 1, object: 90 } },
+    "Radiation will mill Bo's cards at their main phases",
+  ],
+  Ce8WorldsTogether: [
+    { Ce8WorldsTogether: { objects: [3, 5] } },
+    'Forest, Serra Angel become world permanents at the same time',
+  ],
   SpeedChanged: [{ SpeedChanged: { player: 1, speed: 2 } }, "Bo's speed becomes 2"],
   RingTempted: [
     { RingTempted: { player: 1, level: 2, bearer: 3 } },

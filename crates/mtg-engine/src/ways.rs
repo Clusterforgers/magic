@@ -517,7 +517,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         .filter(|permission| permission.covers(state, player, card))
         .collect();
     let instant = ep29_instant(state, card, &permissions);
-    let ep29_paid_flash = ep29_paid_flash(state, player, &permissions, !instant && in_hand);
+    let ep29_paid_flash = ep29_paid_flash(state, player, &permissions, !instant);
     let mut ways = Vec::new();
     let printed = card.card().mana_cost.as_ref();
     // Cast for its mana cost from a hand, or from the zone a permission names, which may add costs.
@@ -532,6 +532,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         Some(ep29_paid_flash.unwrap_or_default())
     } else {
         permit_costs::added(by_permission.iter().copied())
+            .map(|added| added.and(ep29_paid_flash.unwrap_or_default()))
     };
     // A cost paid rather than the mana cost is open wherever the card is cast for its mana cost.
     let here = added.is_some();
@@ -640,8 +641,8 @@ fn ep29_instant(state: &GameState, card: &GameObject, permissions: &[&Cast]) -> 
 }
 
 /// "You may cast this spell as though it had flash if you pay {2} more": when `player` could not cast a sorcery now, a cast
-/// from a hand goes through such a permission and pays what it adds (CR 601.3b); `None` when no such permission is open. `open`
-/// is false for a card cast from elsewhere or one that may be cast as an instant anyway.
+/// goes through such a permission and pays what it adds (CR 601.3b); `None` when no such permission is open. `open` is
+/// false for a card that may be cast as an instant anyway.
 fn ep29_paid_flash(
     state: &GameState,
     player: PlayerId,
@@ -1110,14 +1111,43 @@ fn keyword_way(
         (mana_only(cost)?, Vec::new())
     };
     let x = "{X}".repeat(usize::try_from(cost_x).unwrap_or(0));
-    Some(Way {
+    let made = Way {
         alternative: Some(way),
         label: format!("{name} {x}{}", cost_words(&mana, &parts)),
         mana: Some(mana),
         instant,
         variant: 0,
         parts,
+    };
+    Some(if instant {
+        made
+    } else {
+        ce8_paid_flash(state, player, id, made)
     })
+}
+
+/// The way with the cost paid too that lets the card be cast as though it had flash, while no sorcery could be cast.
+fn ce8_paid_flash(state: &GameState, player: PlayerId, id: ObjectId, way: Way) -> Way {
+    if !cast_permissions(state)
+        .iter()
+        .any(|permission| permission.flash && permission.additional.is_some())
+    {
+        return way;
+    }
+    let Some(card) = state.object(id) else {
+        return way;
+    };
+    let permissions: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.covers(state, player, card))
+        .collect();
+    match ep29_paid_flash(state, player, &permissions, true) {
+        Some(added) => Way {
+            instant: true,
+            ..added.onto(way, None)
+        },
+        None => way,
+    }
 }
 
 /// The one way a land card is cast: face down, when it has morph, megamorph or disguise, from its owner's hand or through a

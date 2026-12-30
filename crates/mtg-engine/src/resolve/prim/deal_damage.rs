@@ -20,7 +20,40 @@ use crate::resolve::{Cx, LET, Next, ResolveError, Run};
 /// With `excess`, the part of each amount beyond what is lethal to a creature, planeswalker or battle (CR 120.10) is
 /// added up and kept under the name; with a `to`, only the lethal part goes to the recipient and the excess is dealt to
 /// the players or objects `to` names instead. The damage is read before any prevention, which acts on the events.
+///
+/// Steps that stand side by side for one source are one instruction of the card ("1 damage to each creature and each
+/// player", "2 damage to any target and 2 damage to you") and one event: the first deals the damage of them all.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    let Some(joined) = crate::resolve::ce8_joined(cx.state(), cx.resolving, effect, ce8_joins)
+    else {
+        return Ok(Run::events(Vec::new()));
+    };
+    let (mut events, bound) = dealt(cx, effect)?;
+    for next in &joined {
+        events.extend(dealt(cx, next)?.0);
+    }
+    Ok(Run::Done {
+        events: damage::one_gain_a_source(events),
+        bound,
+        snapshots: Vec::new(),
+        next: Next::Sibling,
+    })
+}
+
+/// Whether the two steps deal damage from one source at the same time; one that counts its excess is a step of its own.
+fn ce8_joins(one: &Effect, other: &Effect) -> bool {
+    matches!((one, other), (
+        Effect::DealDamage { source: a, excess: None, .. },
+        Effect::DealDamage { source: b, excess: None, .. },
+    ) if a == b)
+}
+
+/// The damage one step deals and what it binds.
+#[allow(clippy::type_complexity)]
+fn dealt(
+    cx: &Cx<'_>,
+    effect: &Effect,
+) -> Result<(Vec<Event>, Vec<(String, Vec<Target>)>), ResolveError> {
     let Effect::DealDamage {
         source,
         to,
@@ -36,7 +69,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some(named) => match cx.scope.objects(named)?.first().copied() {
             Some(object) => object,
             // A creature that is no longer a legal target deals no damage; the spell does the rest (CR 608.2b).
-            None => return Ok(Run::events(Vec::new())),
+            None => return Ok((Vec::new(), Vec::new())),
         },
     };
     let recipients = cx.scope.refs(to)?;
@@ -105,12 +138,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
         }
     }
-    Ok(Run::Done {
-        events: damage::one_gain_a_source(events),
-        bound,
-        snapshots: Vec::new(),
-        next: Next::Sibling,
-    })
+    Ok((events, bound))
 }
 
 #[cfg(test)]

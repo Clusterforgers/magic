@@ -306,7 +306,11 @@ pub(crate) fn handle(
         (DecisionKind::ChooseCards(options), Answer::ChooseCards(choice)) => {
             cards_checked(state, pending, player, options, choice)
         }
-        (DecisionKind::OrderCards(o), Answer::OrderCards(c)) => choose::order_answer(player, o, c),
+        (DecisionKind::OrderCards(o), Answer::OrderCards(c)) => {
+            let grave = (pending.is_none() && !replacing)
+                .then(|| crate::ce8_graves::answer(state, player, o, &c));
+            (grave.flatten()).unwrap_or_else(|| choose::order_answer(player, o, c))
+        }
         (DecisionKind::Scry(o), Answer::Scry(c)) => choose::scry_answer(player, o, c),
         // Nothing resolving and nothing announced: the question is the owner's choice for a commander in a graveyard or
         // exile (CR 903.9a), or whether a mutating creature spell goes over the creature it merges with or under it

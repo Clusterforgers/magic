@@ -753,6 +753,8 @@ impl GameState {
             ce7_monarch_object: None,
             player_controls: Vec::new(),
             citys_blessing: std::collections::BTreeSet::new(),
+            ce8_worlds: Vec::new(),
+            ce8_graves: BTreeMap::new(),
             enduring_story: std::collections::BTreeSet::new(),
             speeds: crate::speed::Speeds::default(),
             ring: crate::ring::Rings::new(),
@@ -888,8 +890,14 @@ impl GameState {
                 .iter()
                 .any(|keyword| matches!(keyword, mtg_cards::keyword::Keyword::Protection(_)))
         });
+        read.clear();
+        let graves = self.objects().any(|object| {
+            read.insert(object.def.name.as_str())
+                && (object.def.each_face()).any(crate::ability_reader::ce8_reads_graveyard_order)
+        });
         self.possible.protection = protection;
         self.possible.counter_log = counter_log;
+        self.possible.ce8_graves = graves;
         self.note_ability_stickers();
         self.note_designations();
     }
@@ -917,6 +925,7 @@ impl GameState {
         self.possible.replacements |= reader::definition_has_replacement(&stuck);
         self.possible.protection |= reader::definition_has_protection(&stuck);
         self.possible.counter_log |= reader::definition_reads_counter_log(&stuck);
+        self.possible.ce8_graves |= reader::ce8_reads_graveyard_order(&stuck);
     }
 
     /// Notes whether some card sets who controls a permanent or can bring day and night, the city's blessing, an

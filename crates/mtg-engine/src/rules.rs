@@ -1437,7 +1437,9 @@ impl Cast {
 
     /// [`Cast::covers`] for the card where it lies.
     fn ce6_covers(&self, state: &GameState, player: PlayerId, card: &GameObject) -> bool {
-        (!self.opens_no_zone || r305c_cast_anyway(state, player, card))
+        (!self.opens_no_zone
+            || self.ce8_of_the_card(card)
+            || r305c_cast_anyway(state, player, card))
             && self.c11b_open(state)
             && self.r5503_open(state)
             && self.when_holds(state, player)
@@ -1454,6 +1456,12 @@ impl Cast {
                 || Scope::r114_permitted(state, (self.controller, self.source), player)
                     .selects(&self.what, card.reference())
                     .unwrap_or(false))
+    }
+
+    /// Whether it is the card's own permission to be cast as though it had flash, which opens no zone and holds for a cast
+    /// in any way from any zone (CR 702.8a).
+    fn ce8_of_the_card(&self, card: &GameObject) -> bool {
+        self.flash && self.from.is_none() && self.source == card.reference()
     }
 
     /// Whether the permission picks the card `id` when it is cast with `x`.
@@ -3306,6 +3314,7 @@ fn each_rule(
             (Zone::Graveyard(player.id()), ZoneKind::Graveyard),
             (Zone::Hand(player.id()), ZoneKind::Hand),
             (Zone::Command(player.id()), ZoneKind::Command),
+            (Zone::Library(player.id()), ZoneKind::Library),
         ]
     });
     for (zone, from) in [
@@ -3316,7 +3325,16 @@ fn each_rule(
     .into_iter()
     .chain(graveyards)
     {
-        for &id in state.zone(zone) {
+        let lying = state.zone(zone);
+        // Of a library only the top card is ever cast.
+        let lying = if from == ZoneKind::Library {
+            lying
+                .split_last()
+                .map_or(lying, |(top, _)| std::slice::from_ref(top))
+        } else {
+            lying
+        };
+        for &id in lying {
             let Some(object) = state.object(id).filter(|o| o.kind() != ObjectKind::Ability) else {
                 continue;
             };
@@ -3337,6 +3355,19 @@ fn each_rule(
                 else {
                     continue;
                 };
+                if !matches!(
+                    from,
+                    ZoneKind::Hand | ZoneKind::Battlefield | ZoneKind::Stack
+                ) && crate::ce8_own_flash::permits(&ability)
+                {
+                    crate::ce8_own_flash::gather(
+                        state,
+                        object,
+                        (rule, condition.as_ref()),
+                        &mut found,
+                    );
+                    continue;
+                }
                 if *works_from != from
                     || condition
                         .as_ref()

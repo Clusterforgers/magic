@@ -307,7 +307,8 @@ pub(crate) fn payment_decision(
         std::borrow::Cow::Owned(told) => Some(told),
         std::borrow::Cow::Borrowed(_) => None,
     };
-    let spend = told.unwrap_or(spend);
+    let mut spend = told.unwrap_or(spend);
+    spend.ce8_reserved = reserved_life;
     let seat = state.player(player)?;
     // The life another part of the cost pays is not there for the mana.
     let life = seat
@@ -627,6 +628,10 @@ pub(crate) fn pay_answer(
             crate::r300c_activation_spent::r300c_keep_spent(&mut events);
             // The mana a cast spends can set off an ability as the spell is cast.
             events.extend(crate::spend_rider::created(state, player, options, &events));
+            if let Some(seat) = state.player(player) {
+                crate::ce8_dealt::affords(player, seat.life(), &events)
+                    .map_err(IllegalAnswer::from)?;
+            }
             crate::r281_mana_at_priority::r281_resolve_at_once(state, &mut events);
             Outcome::Events(events)
         }

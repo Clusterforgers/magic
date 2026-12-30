@@ -54,36 +54,71 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 
 /// What is shared out as an effect resolves, which only the words of the questions depend on.
 #[derive(Clone, Copy)]
-pub(super) enum Cle3Shared {
+pub(super) enum Cle3Shared<'a> {
     /// Counters put on permanents.
     Counters,
     /// Damage dealt to permanents.
     Damage,
+    /// Counters of the kind moved from the permanent named: any number of them, none included.
+    Moved(&'a str, &'a str),
+}
+
+impl Cle3Shared<'_> {
+    /// The question for the permanents that share `total`.
+    fn who(self, total: u32) -> String {
+        match self {
+            Cle3Shared::Counters => {
+                format!("Choose the permanents to distribute {total} counters among.")
+            }
+            Cle3Shared::Damage => format!("Choose the permanents to divide {total} damage among."),
+            Cle3Shared::Moved(kind, from) => {
+                format!("Choose any number of permanents to move {kind} counters from {from} onto.")
+            }
+        }
+    }
+
+    /// The question for the share of `name` of the `left` that are left.
+    fn share(self, left: u32, name: &str) -> String {
+        match self {
+            Cle3Shared::Counters => {
+                format!("How many of the {left} counters left go on {name}?")
+            }
+            Cle3Shared::Damage => {
+                format!("How much of the {left} damage left is dealt to {name}?")
+            }
+            Cle3Shared::Moved(kind, _) => {
+                format!("How many of the {left} {kind} counters left move onto {name}?")
+            }
+        }
+    }
 }
 
 /// The shares `player` gives of `total` to any number of `from`, at least one each: the permanents are asked for first (a
-/// lone one takes all unasked), then the share of each but the last, which takes the rest. `Err` is the next question.
+/// lone one takes all unasked), then the share of each but the last, which takes the rest. Of what is moved none need be
+/// chosen, and the last share is asked for as well. `Err` is the next question.
 #[allow(clippy::too_many_lines)] // the choice of permanents, then one share after another
 pub(super) fn cle3_shares(
     cx: &Cx<'_>,
     player: PlayerId,
     total: u32,
     from: &[ObjectId],
-    what: Cle3Shared,
+    what: Cle3Shared<'_>,
 ) -> Result<Result<Vec<(ObjectId, u32)>, Run>, ResolveError> {
     if total == 0 || from.is_empty() {
         return Ok(Ok(Vec::new()));
     }
     let most = usize::try_from(total).unwrap_or(usize::MAX).min(from.len());
+    let any_number = matches!(what, Cle3Shared::Moved(..));
+    let least = u32::from(!any_number);
     let mut answers = cx.journal().iter();
     // A lone permanent takes every counter unasked.
-    let chosen: Vec<ObjectId> = if from.len() == 1 {
+    let chosen: Vec<ObjectId> = if from.len() == 1 && !any_number {
         from.to_vec()
     } else {
         match answers.next() {
             Some((who, Choice::Cards(cards)))
                 if *who == player
-                    && (1..=most).contains(&cards.len())
+                    && (usize::from(!any_number)..=most).contains(&cards.len())
                     && cards.iter().all(|card| from.contains(card))
                     && cards
                         .iter()
@@ -104,18 +139,9 @@ pub(super) fn cle3_shares(
                         one_per_name: false,
                         source: cx.scope.source.id,
                         from: from.to_vec(),
-                        min: 1,
+                        min: least,
                         max: u32::try_from(most).unwrap_or(u32::MAX),
-                        text: match what {
-                            Cle3Shared::Counters => {
-                                format!(
-                                    "Choose the permanents to distribute {total} counters among."
-                                )
-                            }
-                            Cle3Shared::Damage => {
-                                format!("Choose the permanents to divide {total} damage among.")
-                            }
-                        },
+                        text: what.who(total),
                         can_cancel: false,
                         total: None,
                         groups: Vec::new(),
@@ -130,7 +156,7 @@ pub(super) fn cle3_shares(
     let mut left = total;
     for (at, object) in chosen.iter().enumerate() {
         let after = u32::try_from(chosen.len() - at - 1).unwrap_or(u32::MAX);
-        if after == 0 {
+        if after == 0 && !any_number {
             shares.push(left);
             break;
         }
@@ -157,16 +183,7 @@ pub(super) fn cle3_shares(
                             min: 1,
                             max: Some(max),
                             except: Vec::new(),
-                            text: match what {
-                                Cle3Shared::Counters => {
-                                    format!("How many of the {left} counters left go on {name}?")
-                                }
-                                Cle3Shared::Damage => {
-                                    format!(
-                                        "How much of the {left} damage left is dealt to {name}?"
-                                    )
-                                }
-                            },
+                            text: what.share(left, &name),
                             can_cancel: false,
                             cost: None,
                             per_x: 0,

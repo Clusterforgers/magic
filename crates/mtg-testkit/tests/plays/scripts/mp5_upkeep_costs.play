@@ -56,7 +56,7 @@ until 9.Draw
 pool 0 -
 until 13.Upkeep
 settle
-opt Sacrifice Braid of Fire
+opt Sacrifice it
 settle
 count 0 Braid of Fire 0
 === Glacial Chasm with Solemnity: no counter, no life, for ever

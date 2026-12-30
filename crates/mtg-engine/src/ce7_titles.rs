@@ -1,6 +1,6 @@
 //! The objects that stand for a title in its holder's command zone and carry its inherent triggered abilities.
 //!
-//! The monarch (CR 725.2), the initiative (CR 726.2) and a player's speed (CR 702.179d) have triggered abilities without
+//! The monarch (CR 725.2), the initiative (CR 726.2) and a player's speed (CR 702.179d) and radiation (CR 728.1) have triggered abilities without
 //! a source, controlled by the player who held the title as they triggered. Each title is an object of the holder's command
 //! zone, so its abilities trigger, wait on the stack, are answered and are countered like any other. The object of a title that moves
 //! leaves the game as the new holder gets one; an ability of it on the stack resolves all the same.
@@ -31,6 +31,12 @@ pub const CE7_MONARCH_NAME: &str = "The Monarch";
 /// The name of the object that stands for a player's speed.
 pub const CE7_SPEED_NAME: &str = "Speed";
 
+/// The name of the object that stands for a player's radiation.
+pub const CE8_RADIATION_NAME: &str = "Radiation";
+
+/// What the cards radiation mills are bound to.
+const MILLED: &str = "milled";
+
 /// A title's object: its name and its triggered abilities, which work from the command zone.
 pub(crate) fn definition(name: &str, abilities: Vec<Ability>) -> Arc<CardDefinition> {
     let spec = TokenSpec {
@@ -53,6 +59,10 @@ const MONARCH_IS_HIT: &str =
     "Whenever a creature deals combat damage to the monarch, its controller becomes the monarch.";
 const SPEED_RISES: &str = "Whenever one or more opponents lose life during your turn, if your speed is less than 4, your speed \
     increases by 1. This ability triggers only once each turn.";
+
+const RADIATION_MILLS: &str = "At the beginning of each player's precombat main phase, if that player has one or more rad \
+    counters, that player mills a number of cards equal to the number of rad counters they have. For each nonland card \
+    milled this way, that player loses 1 life and removes one rad counter from themselves.";
 
 /// The definition of a title whose abilities come with their words, shown on the stack where the card writer has none.
 pub(crate) fn worded(name: &str, abilities: Vec<(Ability, &str)>) -> Arc<CardDefinition> {
@@ -160,6 +170,51 @@ fn speed() -> Arc<CardDefinition> {
     }))
 }
 
+/// The ability of a player with rad counters (CR 728.1).
+fn radiation() -> Arc<CardDefinition> {
+    static MADE: OnceLock<Arc<CardDefinition>> = OnceLock::new();
+    Arc::clone(MADE.get_or_init(|| {
+        let rad = || Amount::Counters {
+            on: Ref::You,
+            counter: crate::w7b_rad::w7b_rad(),
+        };
+        let nonland = || Amount::CountOf {
+            of: Ref::Bound(MILLED.to_owned()),
+            filter: Selector(vec![Pred::Not(Box::new(Pred::Type(CardType::Land)))]),
+        };
+        let mills = trigger(
+            TriggerPattern::StepBegins {
+                step: Step::Main1,
+                whose: Ref::You,
+            },
+            Some(Condition::Compare {
+                left: rad(),
+                op: Cmp::Ge,
+                right: Amount::Fixed(1),
+            }),
+            None,
+            vec![
+                Effect::Mill {
+                    who: Ref::You,
+                    count: rad(),
+                    bind: Some(MILLED.to_owned()),
+                },
+                Effect::LoseLife {
+                    who: Ref::You,
+                    amount: nonland(),
+                },
+                Effect::RemoveCounters {
+                    from: Ref::You,
+                    counter: Some(crate::w7b_rad::w7b_rad()),
+                    count: nonland(),
+                    up_to: false,
+                },
+            ],
+        );
+        worded(CE8_RADIATION_NAME, vec![(mills, RADIATION_MILLS)])
+    }))
+}
+
 /// Makes the title object `id` in `player`'s command zone.
 pub(crate) fn put(
     state: &mut GameState,
@@ -203,6 +258,15 @@ pub(crate) fn put_speed(
     id: ObjectId,
 ) -> Result<(), EngineError> {
     put(state, player, id, ObjectKind::Speed, &speed())
+}
+
+/// Makes the object of `player`'s radiation.
+pub(crate) fn put_radiation(
+    state: &mut GameState,
+    player: PlayerId,
+    id: ObjectId,
+) -> Result<(), EngineError> {
+    put(state, player, id, ObjectKind::Radiation, &radiation())
 }
 
 /// The next object id of `next`, which moves on.

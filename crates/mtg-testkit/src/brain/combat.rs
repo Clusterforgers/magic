@@ -45,11 +45,37 @@ pub fn assign_lethal(options: &DamageOptions) -> Vec<(ObjectId, u32)> {
 /// The most damage [`assign_damage`] weighs: every amount up to it is looked at.
 const WEIGHED_DAMAGE: u32 = 1_000;
 
+/// The damage of an attacker blocked by a creature with banding (CR 702.22j), divided by the blockers' controller: all of
+/// it on the one that lives through it, else on the one worth least.
+fn ce8_soak(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId, u32)> {
+    let cost = |at: usize, id: ObjectId| {
+        let lives = options
+            .lethal
+            .get(at)
+            .is_some_and(|lethal| *lethal > options.power);
+        let body = seen.body(id).filter(|body| !body.keys.indestructible);
+        body.filter(|_| !lives)
+            .map_or(0.0, |body| creature_value(&body))
+    };
+    let costs: Vec<f64> = (options.blockers.iter().enumerate())
+        .map(|(at, id)| cost(at, *id))
+        .collect();
+    let least = (0..costs.len()).min_by(|a, b| costs[*a].total_cmp(&costs[*b]));
+    (options.blockers.iter().enumerate())
+        .map(|(at, id)| (*id, if Some(at) == least { options.power } else { 0 }))
+        .collect()
+}
+
 /// Combat damage divided to kill what is worth most: without the power for every blocker, the set of them it can kill
 /// that is worth most to their side, what is left on one it cannot kill. An attacker that may deal its damage as
 /// though it were not blocked does so when that kills the player or is worth more than the blockers. Every blocker
 /// gets lethal damage when the power lasts, as [`assign_lethal`] divides it.
+/// The controller of a banding blocker, who divides the damage dealt to their creatures, gives it all to one of them.
 pub fn assign_damage(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId, u32)> {
+    let mine = |id: ObjectId| seen.controller(id) == Some(seen.seat());
+    if !mine(options.attacker) && options.blockers.iter().any(|id| mine(*id)) {
+        return ce8_soak(seen, options);
+    }
     let plain = assign_lethal(options);
     let needed = options
         .lethal
@@ -1435,6 +1461,55 @@ mod tests {
         let shares: Vec<u32> = assign_lethal(&options)
             .into_iter()
             .map(|(_, s)| s)
+            .collect();
+        assert_eq!(shares, expected);
+    }
+
+    #[rstest]
+    #[case::the_one_that_lives(3, &[(5, 4), (1, 1)], &[3, 0])]
+    #[case::the_least_of_those_that_die(5, &[(5, 4), (1, 1), (3, 3)], &[0, 5, 0])]
+    #[case::one_alone(5, &[(1, 1)], &[5])]
+    fn a_banding_side_gives_one_creature_the_damage(
+        #[case] power: u32,
+        #[case] mine: &[(i32, i32)],
+        #[case] expected: &[u32],
+    ) {
+        use crate::scenario::{Scenario, ready};
+        let creature = |name: &str, power, toughness| {
+            let green = mtg_core::color::Color::Green;
+            ready(crate::cards::keyworded_creature(
+                name,
+                2,
+                &[green],
+                power,
+                toughness,
+                &[],
+            ))
+        };
+        let board = (mine.iter().enumerate())
+            .map(|(at, (power, toughness))| creature(&format!("Blocker {at}"), *power, *toughness));
+        let scenario = Scenario::new(2)
+            .battlefield(1, board.collect::<Vec<_>>())
+            .battlefield(0, [creature("Attacker", 5, 5)]);
+        let driver = crate::driver::Driver::from_scenario(scenario).unwrap();
+        let id = |name: &str| super::super::suite::named(driver.engine(), name).unwrap();
+        let options = DamageOptions {
+            attacker: id("Attacker"),
+            power,
+            blockers: (0..mine.len())
+                .map(|at| id(&format!("Blocker {at}")))
+                .collect(),
+            excess: None,
+            lethal: mine
+                .iter()
+                .map(|(_, t)| u32::try_from(*t).unwrap())
+                .collect(),
+            unblocked: true,
+            whole: Vec::new(),
+        };
+        let seen = Seen::new(driver.engine().state(), PlayerId(1));
+        let shares: Vec<u32> = (assign_damage(&seen, &options).into_iter())
+            .map(|(_, share)| share)
             .collect();
         assert_eq!(shares, expected);
     }

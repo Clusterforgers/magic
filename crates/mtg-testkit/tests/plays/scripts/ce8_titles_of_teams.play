@@ -1,0 +1,50 @@
+=== monarch: creatures of two teammates hit together, and the monarch's order decides which of them takes the title
+players 4
+teams two_headed_giant
+bf 0 Grizzly Bears
+bf 1 Hill Giant
+bf 2 Plains*4
+hand 2 Court of Grace
+at 2 2 Main1
+do
+cast Court of Grace
+settle
+until 3.Att
+attack Grizzly Bears>2
+attack Hill Giant>2
+until Dmg
+stack 0
+ask order-triggers 2
+order 1,0
+stack 2
+settle
+until 3.End
+stack 1
+settle
+size hand 0 1
+size hand 1 2
+=== monarch: the other order gives the title to the teammate
+players 4
+teams two_headed_giant
+bf 0 Grizzly Bears
+bf 1 Hill Giant
+bf 2 Plains*4
+hand 2 Court of Grace
+at 2 2 Main1
+do
+cast Court of Grace
+settle
+until 3.Att
+attack Grizzly Bears>2
+attack Hill Giant>2
+until Dmg
+stack 0
+ask order-triggers 2
+order 0,1
+stack 2
+settle
+until 3.End
+stack 1
+settle
+size hand 0 2
+size hand 1 1

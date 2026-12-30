@@ -191,6 +191,7 @@ fn a_copy_effect_names_what_it_copies(#[values(2, 3)] seats: usize) {
         until_next_turn_of: None,
         attached_by: None,
         r6104_while_tapped: None,
+        ce8_until_left: None,
         r707_static: None,
         r115_until_face_down: false,
         r513_until_end_step: false,

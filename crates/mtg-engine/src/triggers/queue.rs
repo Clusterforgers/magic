@@ -23,7 +23,7 @@ use crate::error::EngineError;
 use crate::events::Event;
 use crate::flow::Progress;
 use crate::fold::invalid;
-use crate::object::ObjectRef;
+use crate::object::{ObjectKind, ObjectRef};
 use crate::resolve::Bindings;
 use crate::snapshot::Snapshot;
 use crate::stack::apnap_order;
@@ -439,8 +439,21 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
     };
     group.len() >= 2
         && entries().any(|e| !e.ordered)
-        && !(entries().all(|e| of_one_source(first, e))
+        && !(entries().all(|e| of_one_source(first, e) && taker(state, first) == taker(state, e))
             || entries().all(|e| super::alike::alike(state, first, e)))
+}
+
+/// The player a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of
+/// what dealt the damage. Creatures of two teammates that hit together give it to either, and the last ability on the
+/// stack to resolve decides.
+fn taker(state: &GameState, waiting: &PendingTrigger) -> Option<PlayerId> {
+    let title = state.object(waiting.trigger.source.id)?.kind();
+    if !matches!(title, ObjectKind::Monarch | ObjectKind::Initiative) {
+        return None;
+    }
+    let cause = &waiting.trigger.cause;
+    let dealer = cause.source.or_else(|| cause.dealers.first().copied())?;
+    crate::characteristics::controller_of(state, dealer.id)
 }
 
 /// Whether two triggers come from one source and run the same rules.

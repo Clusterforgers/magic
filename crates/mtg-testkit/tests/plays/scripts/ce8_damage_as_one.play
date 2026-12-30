@@ -1,0 +1,44 @@
+=== 120.3, 702.15b: damage to each creature and each player is one event, so lifelink gains life once (Crypt Rats, Ajani's Pridemate)
+players 4
+bf 0 Crypt Rats; Swamp*3; Ajani's Pridemate; Whip of Erebos
+bf 1 Serra Angel
+bf 2 Serra Angel
+do
+act Crypt Rats#0
+num 1
+settle
+life 1 19
+life 2 19
+life 3 19
+life 0 27
+pt Ajani's Pridemate 3/3
+=== "1 damage to any target and 1 damage to you" is one event too (Fireslinger)
+players 2
+bf 0 Fireslinger; Mountain; Ajani's Pridemate; Whip of Erebos
+do
+act Fireslinger#0 > p1
+settle
+life 1 19
+life 0 21
+pt Ajani's Pridemate 3/3
+=== with the target gone the whole ability does nothing (608.2b)
+players 2
+bf 0 Fireslinger; Ajani's Pridemate; Whip of Erebos
+bf 1 Llanowar Elves; Mountain
+hand 1 Lightning Bolt
+do
+act Fireslinger#0 > Llanowar Elves
+pass
+cast Lightning Bolt > Llanowar Elves
+settle
+life 0 20
+pt Ajani's Pridemate 2/2
+=== damage a creature deals back is of another source and stays apart (Karplusan Yeti)
+players 2
+bf 0 Karplusan Yeti; Mountain*2
+bf 1 Serra Angel
+do
+act Karplusan Yeti#0 > Serra Angel
+settle
+size gy 0 1
+damaged Serra Angel 3

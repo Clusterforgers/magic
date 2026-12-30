@@ -1,0 +1,47 @@
+=== 107.4e, 118.3b: 2 life pay the black half of {2/B} (K'rrik, Son of Yawgmoth, The Reaper, King No More)
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Mountain; Forest
+hand 0 The Reaper, King No More
+do
+cast The Reaper, King No More
+settle
+count 0 The Reaper, King No More 1
+life 0 18
+=== the other halves of {2/R} and {2/G} are not black (K'rrik, Son of Yawgmoth)
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Mountain
+hand 0 The Reaper, King No More
+do
+cannot cast The Reaper, King No More
+=== 2 life pay the black half of {C/B} (K'rrik, Son of Yawgmoth, Ulalek, Fused Atrocity)
+players 4
+bf 0 K'rrik, Son of Yawgmoth; Plains; Island; Mountain; Forest
+hand 0 Ulalek, Fused Atrocity
+do
+cast Ulalek, Fused Atrocity
+settle
+count 0 Ulalek, Fused Atrocity 1
+life 0 18
+=== with the mana at hand the player chooses between the mana and the life
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Mountain; Forest; Swamp
+hand 0 The Reaper, King No More
+do
+cast The Reaper, King No More
+settle
+count 0 The Reaper, King No More 1
+life 0 20
+=== a player with 1 life has none to pay
+players 2
+life 0 1
+bf 0 K'rrik, Son of Yawgmoth; Mountain; Forest
+hand 0 The Reaper, King No More
+do
+cannot cast The Reaper, King No More
+=== only the player under the rule pays life: the K'rrik of another player gives nothing
+players 2
+bf 0 Mountain; Forest
+bf 1 K'rrik, Son of Yawgmoth
+hand 0 The Reaper, King No More
+do
+cannot cast The Reaper, King No More

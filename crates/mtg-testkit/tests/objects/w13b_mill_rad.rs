@@ -156,7 +156,10 @@ fn w13b_tato_farmer_takes_a_land_milled_this_turn(
     let setup = scenario().setup().unwrap();
     let mut driver = Driver::from_scenario(scenario())?;
     driver.idle_until(2, Step::Main1)?;
-    while !matches!(driver.decision()?.kind, DecisionKind::Priority(_)) {
+    // The rad counters mill as a triggered ability of the main phase resolves (CR 728.1).
+    while !driver.state().stack().is_empty()
+        || !matches!(driver.decision()?.kind, DecisionKind::Priority(_))
+    {
         driver.answer_passively()?;
     }
     let milled = driver

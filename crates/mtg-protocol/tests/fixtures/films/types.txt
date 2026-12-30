@@ -2774,3 +2774,16 @@ Zone|Stack
 + Rule|Ce7DrawDuring: Array<PlayerId> # a new variant: no older page holds one
 + StateRule|WorldRule # a new variant: no older page holds one
 + Choice|Division: Array<[Target, number]> # a new variant: no older page holds one
++ BecameCopy.ce8_until_left?: ObjectRef # optional: older pages leave it out
++ Event|Ce8GraveTogether # a new variant: no older page holds one
++ Event|Ce8GraveTogether.cards: Array<ObjectId> # a new variant: no older page holds one
++ Event|Ce8GraveTogether.player: PlayerId # a new variant: no older page holds one
++ Event|Ce8WorldsTogether # a new variant: no older page holds one
++ Event|Ce8WorldsTogether.objects: Array<ObjectId> # a new variant: no older page holds one
++ Event|CopyEnded.ce8_left?: ObjectRef # optional: older pages leave it out
++ Event|RadiationBegan # a new variant: no older page holds one
++ Event|RadiationBegan.object: ObjectId # a new variant: no older page holds one
++ Event|RadiationBegan.player: PlayerId # a new variant: no older page holds one
++ ManaSymbol|ColorlessHybridPhyrexian: Color # a new variant: no older page holds one
++ ManaSymbol|MonoHybridPhyrexian: Color # a new variant: no older page holds one
++ ObjectKind|Radiation # a new variant: no older page holds one

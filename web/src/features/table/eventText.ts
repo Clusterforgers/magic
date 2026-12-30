@@ -1262,6 +1262,10 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return quiet(`${n.seat(event.P170bContraptionDeckShuffled.player)} shuffles their Contraption deck`)
   if ('R111GraveyardOrdered' in event)
     return line(`${n.seat(event.R111GraveyardOrdered.player)} reorders their graveyard`)
+  if ('Ce8GraveTogether' in event) {
+    const { player, cards: together } = event.Ce8GraveTogether
+    return quiet(`${cards(together.length)} go to ${n.seat(player)}'s graveyard at the same time`)
+  }
   if ('HandDealt' in event) {
     return line(`${n.seat(event.HandDealt.player)} is dealt ${cards(event.HandDealt.cards.length)}`)
   }
@@ -1523,6 +1527,13 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   }
   if ('DungeonCompleted' in event) {
     return line(`${n.seat(event.DungeonCompleted.player)} completes a dungeon`)
+  }
+  if ('RadiationBegan' in event) {
+    return line(`Radiation will mill ${n.seat(event.RadiationBegan.player)}'s cards at their main phases`)
+  }
+  if ('Ce8WorldsTogether' in event) {
+    const names = event.Ce8WorldsTogether.objects.map((id) => n.card(id)).join(', ')
+    return line(`${names} become world permanents at the same time`)
   }
   if ('SpeedChanged' in event) {
     const { player, speed } = event.SpeedChanged

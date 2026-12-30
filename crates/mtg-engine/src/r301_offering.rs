@@ -74,17 +74,19 @@ pub(crate) fn r301_reduced_by(cost: &ManaCost, by: &ManaCost) -> ManaCost {
                 !take(ManaSymbol::Colored(a), &mut rest)
                     && !take(ManaSymbol::Colored(b), &mut rest),
             ),
-            ManaSymbol::MonoHybrid(color) => {
+            ManaSymbol::MonoHybrid(color) | ManaSymbol::MonoHybridPhyrexian(color) => {
                 if take(ManaSymbol::Colored(color), &mut rest) {
                     0
                 } else {
                     2
                 }
             }
-            ManaSymbol::ColorlessHybrid(color) => u32::from(
-                !take(ManaSymbol::Colored(color), &mut rest)
-                    && !take(ManaSymbol::Colorless, &mut rest),
-            ),
+            ManaSymbol::ColorlessHybrid(color) | ManaSymbol::ColorlessHybridPhyrexian(color) => {
+                u32::from(
+                    !take(ManaSymbol::Colored(color), &mut rest)
+                        && !take(ManaSymbol::Colorless, &mut rest),
+                )
+            }
             ManaSymbol::Snow => 1,
         };
         generic = generic.saturating_sub(less);

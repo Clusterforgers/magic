@@ -77,6 +77,7 @@ export function fitsTotal(
 export function fewerWords(why: Ce7Fewer | undefined): string {
   if (why === undefined) return ''
   if (why === 'OnlyNow') return 'Only with these targets can you cast it now.'
+  if (why === 'Ce8Taxed') return 'The other targets cost more than you can pay.'
   return `You can pay for ${why.PaidFor} target${why.PaidFor === 1 ? '' : 's'} at most.`
 }
 

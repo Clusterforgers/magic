@@ -20,31 +20,12 @@
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
               {
-                "RepeatWhile": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Counters": { "on": "This", "counter": "+1/+1" } },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": { "Each": [{ "Type": "Creature" }, "Other"] },
-                        "as": "onto"
-                      }
-                    },
-                    {
-                      "MoveCounters": {
-                        "from": "This",
-                        "to": { "Bound": "onto" },
-                        "counter": "+1/+1"
-                      }
-                    }
-                  ],
-                  "most": 1000,
-                  "ask": "You"
+                "MoveCounters": {
+                  "from": "This",
+                  "to": { "Each": [{ "Type": "Creature" }, "Other"] },
+                  "counter": "+1/+1",
+                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } },
+                  "up_to": true
                 }
               }
             ]

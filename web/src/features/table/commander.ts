@@ -136,6 +136,8 @@ function symbolColors(symbol: ManaSymbol): readonly Color[] {
   if ('MonoHybrid' in symbol) return [symbol.MonoHybrid]
   if ('Phyrexian' in symbol) return [symbol.Phyrexian]
   if ('ColorlessHybrid' in symbol) return [symbol.ColorlessHybrid]
+  if ('MonoHybridPhyrexian' in symbol) return [symbol.MonoHybridPhyrexian]
+  if ('ColorlessHybridPhyrexian' in symbol) return [symbol.ColorlessHybridPhyrexian]
   if ('Hybrid' in symbol) return symbol.Hybrid
   if ('HybridPhyrexian' in symbol) return symbol.HybridPhyrexian
   return []

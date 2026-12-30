@@ -3,4 +3,4 @@
 /**
  * Why a spell being cast is offered fewer targets than its card allows.
  */
-export type Ce7Fewer = { "PaidFor": number } | "OnlyNow";
+export type Ce7Fewer = { "PaidFor": number } | "OnlyNow" | "Ce8Taxed";

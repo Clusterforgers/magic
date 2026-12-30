@@ -20,6 +20,7 @@ pub(crate) fn r513_copies_ending(state: &GameState) -> Vec<Event> {
             next_turn_of: None,
             attached_by: None,
             r6104_tapped: None,
+            ce8_left: None,
             r707_static: None,
             r513_end_step: true,
         })

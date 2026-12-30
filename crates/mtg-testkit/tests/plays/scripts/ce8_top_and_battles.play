@@ -1,0 +1,105 @@
+=== 401.5: the next card of the library stays hidden until the spell cast from its top is cast (Augur of Autumn)
+players 2
+bf 0 Augur of Autumn; Memnite; Hill Giant; Forest*4
+lib 0 Walking Ballista; Island; Forest*3
+do
+top 0 0 Walking Ballista
+top 1 0 -
+cast lib:Walking Ballista
+top 0 0 Walking Ballista
+num 1
+top 0 0 Island
+settle
+top 0 0 Island
+top 1 0 -
+=== 401.5: nor does a card revealed to all (Courser of Kruphix, a land needs no time)
+players 4
+bf 0 Courser of Kruphix; Forest*4
+lib 0 Forest; Island; Forest*3
+do
+top 3 0 Forest
+land lib:Forest
+settle
+top 3 0 Island
+top 0 0 Island
+=== 700.5: a battle an opponent protects counts for its controller's devotion (Daxos, Blessed by the Sun)
+players 2
+bf 0 Daxos, Blessed by the Sun; Plains; Swamp; Plains
+hand 0 Invasion of New Capenna // Holy Frazzle-Cannon
+do
+pt Daxos, Blessed by the Sun 2/2
+cast Invasion of New Capenna
+settle
+n
+settle
+protector Invasion of New Capenna 1
+pt Daxos, Blessed by the Sun 2/3
+=== 310.8: at four seats the controller names an opponent as protector
+players 4
+bf 0 Plains; Swamp; Plains
+hand 0 Invasion of New Capenna // Holy Frazzle-Cannon
+do
+cast Invasion of New Capenna
+settle
+opt 1
+protector Invasion of New Capenna 2
+=== 104.4: the game is a draw though nobody can lose it (Divine Intervention, Platinum Angel)
+players 2
+bf 0 Divine Intervention !kintervention=1; Platinum Angel
+bf 1 Platinum Angel
+at 2 1 Main1
+do
+over -
+until 3.Upkeep
+resolve
+resolve
+over draw
+=== 310.8, 704.5v: permanents that become copies of a Siege have no defense counters and die (Mirrorform)
+players 4
+bf 0 Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4; Grizzly Bears; Sol Ring; Island*6
+hand 0 Mirrorform
+do
+opt 0
+cast Mirrorform > Invasion of New Capenna
+settle
+zone gy 0 Mirrorform; Grizzly Bears; Sol Ring
+count 0 Invasion of New Capenna 1
+=== 310.8: a permanent that keeps a defense counter stays, and its controller names a protector for it (Mirrorform)
+players 4
+bf 0 Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4; Grizzly Bears !kdefense=2; Island*6
+hand 0 Mirrorform
+do
+opt 0
+cast Mirrorform > Invasion of New Capenna
+settle
+opt 2
+settle
+count 0 Invasion of New Capenna 2
+protector Invasion of New Capenna~2 3
+=== 310.12: a battle that is a creature neither attacks nor blocks (Mycosynth Lattice, March of the Machines)
+players 2
+bf 0 Mycosynth Lattice; March of the Machines; Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4
+bf 1 Hill Giant
+do
+is Invasion of New Capenna Creature
+pt Invasion of New Capenna 2/2
+until Att
+refuse attack Invasion of New Capenna>1
+=== 310.12: nor does it block
+players 2
+bf 1 Mycosynth Lattice; March of the Machines; Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4
+bf 0 Craw Wurm
+do
+until Att
+attack Craw Wurm>1
+until Blk
+refuse block Invasion of New Capenna>Craw Wurm
+=== 120.3: damage marks a creature battle and takes its defense counters (Shock)
+players 2
+bf 0 Mycosynth Lattice; March of the Machines; Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4 !p1; Llanowar Elves
+hand 0 Shock
+do
+cast Shock > Invasion of New Capenna
+settle
+damaged Invasion of New Capenna 2
+on Invasion of New Capenna defense 2

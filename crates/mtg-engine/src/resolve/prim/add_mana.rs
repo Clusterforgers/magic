@@ -440,6 +440,7 @@ fn r5511_cost_lists(symbols: &[mtg_core::mana::ManaSymbol]) -> Option<Vec<Vec<Ma
             }
             ManaSymbol::Colored(color)
             | ManaSymbol::MonoHybrid(color)
+            | ManaSymbol::MonoHybridPhyrexian(color)
             | ManaSymbol::Phyrexian(color) => vec![vec![mana_of(color)]],
             ManaSymbol::Colorless | ManaSymbol::ColorlessPhyrexian => {
                 vec![vec![ManaType::Colorless]]
@@ -447,7 +448,7 @@ fn r5511_cost_lists(symbols: &[mtg_core::mana::ManaSymbol]) -> Option<Vec<Vec<Ma
             ManaSymbol::Hybrid(first, second) | ManaSymbol::HybridPhyrexian(first, second) => {
                 vec![vec![mana_of(first)], vec![mana_of(second)]]
             }
-            ManaSymbol::ColorlessHybrid(color) => {
+            ManaSymbol::ColorlessHybrid(color) | ManaSymbol::ColorlessHybridPhyrexian(color) => {
                 vec![vec![mana_of(color)], vec![ManaType::Colorless]]
             }
             ManaSymbol::Snow => return None,

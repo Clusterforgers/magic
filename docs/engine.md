@@ -72,7 +72,7 @@ A companion (CR 702.139, `companions.rs`) is named before the game and kept outs
 Attractions (CR 717, `un33_attractions.rs`); cards carry `Effect::OpenAttraction`, `Effect::RollToVisit` and triggers `Visit`, `RolledToVisit`, `OpenedAttraction`.
 
 - `PlayerSetup::attractions` is the deck, top first, each with its `Lights`; cards are face-down objects (`FaceDown::Attraction`) in the command zone, ordered by `GameState::attraction_deck`, shuffled after the libraries (CR 103.3a).
-- Opening (CR 701.51) moves the top card onto the battlefield. Rolling to visit (CR 701.52) is `DieRolled` and `RolledToVisit`; visit abilities trigger and count in `TurnTally::AttractionsVisited`. The active player rolls as the precombat main begins while controlling an Attraction (CR 505.5).
+- Opening (CR 701.51) moves the top card onto the battlefield. Rolling to visit (CR 701.52) is `DieRolled` and `RolledToVisit`; visit abilities trigger and count in `TurnTally::AttractionsVisited`. The active player, each of them in turn order in a shared team turn (CR 805.4), rolls as the precombat main begins while controlling an Attraction (CR 505.5).
 - The junkyard (CR 717.6): an Attraction card going to a hand, library or graveyard goes to the command zone face up instead (`Origin::Junkyard`).
 - `VisitedAttraction` triggers per Attraction visited; `Effect::ClaimPrize` logs `PrizeClaimed`, triggering `Prize` and `ClaimedPrize`.
 
@@ -82,7 +82,7 @@ Contraptions (Unstable release notes, no CR rule; `p170b_contraptions.rs`); card
 
 - `PlayerSetup::contraptions` is the deck, face-down objects (`FaceDown::Contraption`) in the command zone (`GameState::contraption_deck`), shuffled after sticker sheets are chosen.
 - Assembling puts each top card on a sprocket the player chooses (`P170bAssembled`); an empty deck assembles nothing. Each Steamflogger Boss replacement multiplies the count (`replace/p170b_assemble.rs`).
-- As the precombat main begins (after the roll to visit), the sprocket marker moves 1, 2, 3, 1 (`P170bSprocketMoved`) and the player chooses which Contraptions on it to crank (`P170bCranked`). At their end step they may move one to another sprocket (`P170bReassembled`).
+- As the precombat main begins (after the roll to visit), the sprocket marker moves 1, 2, 3, 1 (`P170bSprocketMoved`) and the player chooses which Contraptions on it to crank (`P170bCranked`). At their end step they may move one to another sprocket (`P170bReassembled`). Each active player of a shared team turn does all of it, in turn order.
 - The scrapheap follows the junkyard rule (`un33_attractions::junkyard`).
 
 ## Stickers
@@ -125,7 +125,9 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 - An ended duration stops applying at once; the later `EffectExpired` only prunes.
 - `FailedDrawsChecked` closes the failed draws of a player in the check that reads them, so one lasts for one check (CR 704.5b, 704.7).
 - A state-based move to the graveyard names its rule (`ZoneCause::StateBased(StateRule)`, `sba_rule_tests.rs`); a stored bare `"StateBased"` reads as `StateRule::Unnamed`.
-- World rule (`rul5_world.rs`, CR 704.5k): of several permanents with the supertype World the one with the newest timestamp stays, whoever controls them.
+- World rule (`rul5_world.rs`, CR 704.5k): of several permanents with the supertype World the one with the newest timestamp (of its copy effect, if any) stays, whoever controls them; none does when the newest became world permanents in one batch (`Ce8WorldsTogether`).
+- Order of a graveyard (`ce8_graves.rs`, CR 404.3): the owner of two or more differently named cards put into one graveyard in one batch (`Ce8GraveTogether`), those of a merged permanent among them, orders them before the next instruction or check. Asked only in a game where a card reads that order (`Possible::ce8_graves`).
+- Damage as one event (`deal_damage.rs`, CR 120.3): `DealDamage` steps side by side for one source are one instruction ("1 damage to each creature and each player"); the first deals them all, so lifelink gains once.
 
 ### Take-backs
 
@@ -160,7 +162,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 ## Mana costs
 
 - `ManaCost` (`mtg-core`) is a canonical list of `ManaSymbol`: sorted, generic merged, `{0}` dropped, colour pairs in printed order; `Display` then `parse` is the identity and the list is the wire form.
-- `mana_value` counts `{2/W}` as 2 and other choices as 1 (CR 202.3); a hybrid has both colours. Unmodelled symbols are `ParseManaCostError::Unsupported`.
+- `mana_value` counts `{2/W}` as 2 and other choices as 1 (CR 202.3); a hybrid has both colours. A reduction lowers the generic half of a `{2/W}` whose colour the payer's sources lack first (`announce/ce8_scarce_half.rs`). Unmodelled symbols are `ParseManaCostError::Unsupported`.
 
 ## Payment
 
@@ -268,6 +270,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - The offer judges a spell with every choice of the fewest modes it must choose, not with the cheapest alone (`price::floors`), and each emerge cost a card has is a way of its own (`mp5_two_costs::tell_apart`).
 - A card name is asked with what the card must be (`NameOptions::kinds`, `NameKinds::of` a selector, CR 201.4a). A name is that of one part: a half, a back face or an Adventure is judged by its own characteristics (`NameKinds::names`, CR 201.4b to 201.4f), and a split card off the stack bears both of its names (`Seen::bears`, CR 709.4a). The engine has no catalogue: it refuses only a name that a card of the game bears and that does not fit.
 - `Needs::of` says what a card asks beyond modes and targets; `ways::of` lists ways to cast (`Way`), and a card with more than one asks a `ChooseOption` while one of them can be chosen. A prohibition, a flash permission and a permission that opens a zone judge each way as the spell it makes (`ways::as_cast`, `ways::permitted_as`: bestowed, face down, prototyped; CR 601.3); a cast is offered while some X is allowed, and the forbidden values of X are left out of the question (`Doing::Cast.x`).
+- A card's own words about its timing ("you may cast this spell as though it had flash if ...", "this spell has flash as long as ...") are written for the hand and hold in every zone it may be cast from, for whoever casts it (`ce8_own_flash.rs`, CR 601.3b, 702.8a).
 - What a card offers and cannot be chosen now is part of the question, apart from what can (`announce/barred.rs`): ways to cast and faces (`BarredOption`, with its place among all), optional costs, spliced cards and ways to turn face up (`BarredCost`, `BarredOption`), each with a `Why` and, when mana is short, the least mana more that pays (`short`). A question with one choice left and a barred one is still asked (`sole_answer` leaves it), and an answer can name only what can be chosen. A way or cost is an option where the card lies: a flashback is none in a hand; what a rule or permanent gives (flash for {2}) is one. `CostsOptions.without` says why the spell cannot be cast with none of its costs. No event tells of any of it. A card none of whose options can be chosen is no play, and `UnplayableCard.options` names each with its reason.
 - `Pending::accept` keeps an answer in `Choices` for the step that asked.
 - Total cost: mana or alternative cost, plus optional costs and X, then increases and reductions (CR 601.2f; generic stops at zero). `PayMana` is asked only when payable; priority offers the modified cost (`announce::cheapest`). Life a modifier adds is paid with the cost (CR 119.4).
@@ -283,7 +286,8 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - Casting during a resolution (`Effect::CastFromZone`, CR 608.2g) uses the same procedure. A repeat whose body casts its card (or a copy of it) has the caster cast them one at a time in the order they choose (`repeat_each.rs`): with two or more castable cards of different names the caster picks the next or none, one card is asked yes or no, and a card not castable yet waits for a later pass. A cast of one spell from several cards ("a spell from your hand") asks the same pick once. Special actions (suspend, foretell, companion, unlock, ending an effect) share it as `Special`. `UntilPaid` effects are offered in `PriorityOptions.endable` (`e15g_paid.rs`); `GameRule::R114PayToDo` in `PriorityOptions.r114_payable` (`r114_pay_to_do.rs`).
 - Alternative and additional costs, `Ability::CastOnly` and `CastWay::*` are read in `ways.rs` and `announce/required.rs`.
 - Assist (`announce/assist.rs`), prototype, sneak (`sneak.rs`), craft (`Kind::Craft`, `replace/r702_crafted_types.rs`) and chosen-type costs (`announce/r6012_chosen_type.rs`) are steps of this procedure.
-- Answers that make a cast unpayable or unlawful are left out as they are asked (`announce/ce7_payable.rs`): targets beyond what the mana pays for (`TargetOptions.ce7_why` says so), targets that give no flash, a creature that takes too little off an emerge cost.
+- Answers that make a cast unpayable or unlawful are left out as they are asked (`announce/ce7_payable.rs`): targets beyond what the mana pays for (`TargetOptions.ce7_why` says so), targets that give no flash, targets taxed beyond the mana or life at hand (Icefall Regent, Terror of the Peaks), a creature that takes too little off an emerge cost.
+- Damage the lands deal as they are tapped (painlands, `TappedForMana` triggers such as Barbflare Gremlin) comes before the life a cost pays (CR 601.2g, 601.2h). `ManaOption.ce8_dealt` holds it and `ce8_dealt.rs` plans again with less life until life paid and damage fit the life total; the automatic payment leaves some, a manual payment that does not fit is refused, and damage alone bars nothing.
 - The automatic payment spends the colors that count for the spell (converge, "if {U} was spent", `ce7_spend_wishes.rs`).
 - Splice (`announce/splice.rs`, CR 702.47): after modes, `ChooseCosts` offers the splice cards payable in some way the spell can be cast (`alternative::in_some_way`) and bars the others; they are revealed and stay in hand, and `with_spliced` appends their effects wherever the spell is read.
 
@@ -349,7 +353,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Declarations: `AttackOptions.required`, `BlockOptions.required` (CR 508.1d, 509.1c), `min_blockers`, limits and taxes (`rules.rs`, `attack_tax.rs`, `block_tax.rs`); a breaking declaration is refused, a taxed one waits for payment. Tax costs beyond mana are picked after declaring (`announce/r6400_combat_costs.rs`).
 - `Rule::R6400ChoosesBlocks` gives a defender's declaration to another player (CR 509.1a); `AttackOptions.at_least_one` and `BlockOptions.must_be_blocked_by` carry "with at least one" rules (`r5502_*.rs`).
 - Removal from combat (CR 506.4) and changed blocks (`resolve/prim/r115_blocks.rs`) fold into the combat state; `CombatState::r6400_blocked_by` keeps every blocking pair.
-- Enlist (`r114_enlist.rs`) and banding (`keywords/banding.rs`, `CombatState::bands`) are chosen with the attack declaration.
+- Enlist (`r114_enlist.rs`) and banding (`keywords/banding.rs`, `CombatState::bands`) are chosen with the attack declaration. The controller of a banding blocker divides the attacker's damage (CR 702.22j), "as though it weren't blocked" included. A battle that is a creature neither attacks nor blocks (CR 508.1a, 509.1a) and leaves combat (`ce8_fights`).
 - An attacker or blocker that changed controller leaves combat as the event that did it folds (`w7d_leave_on_control_change`), one that is no creature any more with the housekeeping after state-based actions (`CombatState::ce6_no_creatures`).
 - A planeswalker or battle that changed controller leaves combat the same way; its attackers go on attacking nothing (CR 506.4).
 - A token entering attacking or blocking (CR 508.4) is never declared and triggers nothing. Tokens alike that one effect makes attacking are aimed by one question (`resolve/prim/aims.rs`, `DivideAmount` with `aimed`): how many of them attack each player, planeswalker or battle, a place left out with none. Tokens of several kinds are first offered one place for all, or a question for each kind; a token alone is asked for its place (`ChooseOption`).
@@ -372,7 +376,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Restrictions (`CantAttack`, `CantBlock`, `DoesntUntap`, ...) have no layer and are read via `characteristics`.
 - `ContinuousEffect::is_active` judges durations; `Duration::R113While` ends at the first failed check after a batch (`ContinuousEffect::ended`).
 - Designations: suspect, solved Cases, speed (`speed.rs`, CR 702.179) and turned-face-up counters.
-- The monarch, the initiative and a player's speed are objects of the holder's command zone (`ce7_titles.rs`, `ObjectKind::Monarch`, `Initiative`, `Speed`) whose triggered abilities are the inherent ones (CR 725.2, 726.2, 702.179d): they wait on the stack, are answered and are countered. An ability on the stack resolves after its title has passed on.
+- The monarch, the initiative and a player's speed are objects of the holder's command zone (`ce7_titles.rs`, `ObjectKind::Monarch`, `Initiative`, `Speed`) whose triggered abilities are the inherent ones (CR 725.2, 726.2, 702.179d), and so are the rad counters of a player (`w7b_rad.rs`, `ObjectKind::Radiation`, CR 728.1): they wait on the stack, are answered and are countered. An ability on the stack resolves after its title has passed on.
 - Layer 7c: counters change power and toughness or grant keywords; +1/+1 and -1/-1 annihilate (CR 704.5q).
 - Modifiers (`modifiers.rs`) read what changes an object off the layers' record (`Held::applied`) without running any rule again.
 
@@ -555,3 +559,4 @@ Readings of the rules:
 - Triggers that cannot differ go on the stack in trigger order without a choice.
 - "A player wins the game" makes every other player lose (CR 104.2a); two winners make a draw.
 - The way to pay a hybrid or Phyrexian symbol is chosen with the payment, after the total is known. A reduction by colored mana counts as if the half it names were announced (CR 601.2b, 601.2f): it takes plain symbols first, then hybrid ones, a Phyrexian one last.
+- "You may pay 2 life rather than pay that mana" (K'rrik) turns every symbol that can be that color into its Phyrexian form (`ManaCost::with_phyrexian`): `{2/B}` into `{2/B/P}` and `{C/B}` into `{C/B/P}`, which no card prints.

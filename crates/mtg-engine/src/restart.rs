@@ -206,6 +206,8 @@ fn forget_the_old_game(state: &mut GameState) {
         monarch,
         ce7_monarch_object,
         citys_blessing,
+        ce8_worlds,
+        ce8_graves,
         enduring_story,
         speeds,
         ring,
@@ -224,8 +226,10 @@ fn forget_the_old_game(state: &mut GameState) {
         rivalry,
     } = state;
     un33.r706_visit = None;
+    un33.rolled = None;
     p170b.markers.clear();
     p170b.cranking = None;
+    p170b.moved = None;
     p170b.reassembled = None;
     extra_turns.clear();
     player_controls.clear();
@@ -271,6 +275,8 @@ fn forget_the_old_game(state: &mut GameState) {
     *monarch = None;
     *ce7_monarch_object = None;
     citys_blessing.clear();
+    ce8_worlds.clear();
+    ce8_graves.clear();
     enduring_story.clear();
     *speeds = crate::speed::Speeds::default();
     ring.clear();

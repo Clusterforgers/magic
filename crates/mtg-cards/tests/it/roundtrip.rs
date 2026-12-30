@@ -66,6 +66,8 @@ fn symbol() -> impl Strategy<Value = ManaSymbol> {
         color().prop_map(ManaSymbol::Phyrexian),
         (color(), color()).prop_map(|(a, b)| ManaSymbol::HybridPhyrexian(a, b)),
         color().prop_map(ManaSymbol::ColorlessHybrid),
+        color().prop_map(ManaSymbol::MonoHybridPhyrexian),
+        color().prop_map(ManaSymbol::ColorlessHybridPhyrexian),
         Just(ManaSymbol::ColorlessPhyrexian),
     ]
 }

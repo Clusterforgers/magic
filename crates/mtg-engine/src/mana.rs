@@ -19,6 +19,7 @@ use mtg_core::ids::ObjectId;
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType, PHYREXIAN_LIFE};
 use serde::{Deserialize, Serialize};
 
+use crate::ce8_dealt;
 use crate::error::PaymentError;
 use crate::help::{self, Convoked, Help, Used};
 use crate::mana_cost::{self, Forced};
@@ -518,6 +519,11 @@ pub struct ManaOption {
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub other_use: bool,
+    /// The damage the activation, with the triggered mana abilities of its tap, deals to the payer (`ce8_dealt`); engine
+    /// only.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub ce8_dealt: u32,
 }
 
 /// Mana a triggered mana ability adds to a tap that may be spent only on some things.
@@ -601,6 +607,7 @@ impl ManaOption {
             priority_only: false,
             nonland: false,
             other_use: false,
+            ce8_dealt: 0,
         }
     }
 
@@ -742,18 +749,23 @@ pub(crate) fn usable<'a>(
     if sources.iter().all(as_it_is) {
         return Cow::Borrowed(sources);
     }
+    let affordable = keeps_some(sources, spend, life);
+    sources
+        .iter()
+        .filter(|o| spend.allows(&o.only) && (o.life == 0 || affordable))
+        .map(|o| o.r120_for(spend))
+        .collect()
+}
+
+/// Whether a payer with `life` keeps some after every source that asks life is used in a payment for `spend`.
+pub(crate) fn keeps_some(sources: &[ManaOption], spend: &Spend, life: i32) -> bool {
     let mut costs: BTreeMap<ObjectId, u32> = BTreeMap::new();
     for option in sources.iter().filter(|o| spend.allows(&o.only)) {
         let slot = costs.entry(option.source.object).or_default();
         *slot = (*slot).max(option.life);
     }
     let total: u32 = costs.values().sum();
-    let affordable = i64::from(total) < i64::from(life);
-    sources
-        .iter()
-        .filter(|o| spend.allows(&o.only) && (o.life == 0 || affordable))
-        .map(|o| o.r120_for(spend))
-        .collect()
+    i64::from(total) < i64::from(life)
 }
 
 /// Takes `paid` energy out of what the payer holds for the sources: another part of the cost pays it.
@@ -1385,11 +1397,40 @@ pub fn can_afford_with(
     life: i32,
     spend: &Spend,
 ) -> bool {
+    let whole = |life, sources: &[ManaOption]| afford_whole(cost, pool, sources, help, life, spend);
+    if !whole(life, sources) {
+        return false;
+    }
+    if !ce8_dealt::any(sources) || (spend.ce8_reserved == 0 && whole(life.min(1), sources)) {
+        return true;
+    }
+    // The player may pay the last life there is, which the automatic payment leaves.
+    let last = life.saturating_add(1);
+    let asking = keeps_some(sources, spend, life);
+    let there: Vec<ManaOption> = (sources.iter())
+        .filter(|option| option.life == 0 || asking)
+        .cloned()
+        .collect();
+    ce8_dealt::auto(&there, last, spend, &|life, sources| {
+        auto_whole(cost, pool, sources, help, life, spend)
+    })
+    .is_some()
+}
+
+/// [`can_afford_with`] whatever damage the sources deal.
+fn afford_whole(
+    cost: &ManaCost,
+    pool: &ManaPool,
+    sources: &[ManaOption],
+    help: Help<'_>,
+    life: i32,
+    spend: &Spend,
+) -> bool {
     let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         return costs
             .iter()
-            .any(|cost| can_afford_with(cost, pool, sources, help, life, &spend));
+            .any(|cost| afford_whole(cost, pool, sources, help, life, &spend));
     }
     if crate::r112_not_generic::r112_present(pool, sources, spend) {
         return crate::r112_not_generic::r112_choices(cost, pool, sources, spend)
@@ -1563,11 +1604,28 @@ pub fn auto_payment_with(
     life: i32,
     spend: &Spend,
 ) -> Option<Payment> {
+    let whole = |life, sources: &[ManaOption]| auto_whole(cost, pool, sources, help, life, spend);
+    if ce8_dealt::any(sources) {
+        ce8_dealt::auto(sources, life, spend, &whole)
+    } else {
+        whole(life, sources)
+    }
+}
+
+/// [`auto_payment_with`] whatever damage the sources deal.
+fn auto_whole(
+    cost: &ManaCost,
+    pool: &ManaPool,
+    sources: &[ManaOption],
+    help: Help<'_>,
+    life: i32,
+    spend: &Spend,
+) -> Option<Payment> {
     let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         let mut best = None;
         for cost in &costs {
-            if let Some(payment) = auto_payment_with(cost, pool, sources, help, life, &spend) {
+            if let Some(payment) = auto_whole(cost, pool, sources, help, life, &spend) {
                 keep_better(&mut best, payment, sources);
             }
         }
@@ -1789,12 +1847,29 @@ pub fn check_payment_with(
     spend: &Spend,
     payment: &Payment,
 ) -> Result<Spent, PaymentError> {
+    let plan = check_whole(cost, pool, sources, help, tapped, life, spend, payment)?;
+    ce8_dealt::check(payment, sources, life, spend)?;
+    Ok(plan)
+}
+
+/// [`check_payment_with`] whatever damage the sources deal.
+#[allow(clippy::too_many_arguments)]
+fn check_whole(
+    cost: &ManaCost,
+    pool: &ManaPool,
+    sources: &[ManaOption],
+    help: Help<'_>,
+    tapped: &[ObjectId],
+    life: i32,
+    spend: &Spend,
+    payment: &Payment,
+) -> Result<Spent, PaymentError> {
     let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         // The refusal told is the one of the cost as it is printed, the first.
         let mut refused = None;
         for cost in &costs {
-            match check_payment_with(cost, pool, sources, help, tapped, life, &spend, payment) {
+            match check_whole(cost, pool, sources, help, tapped, life, &spend, payment) {
                 Ok(plan) => return Ok(plan),
                 Err(error) => refused = refused.or(Some(error)),
             }
@@ -2040,6 +2115,28 @@ pub fn complete_payment(
 // Every argument is a different thing a payment depends on; the callers each have them all.
 #[allow(clippy::too_many_arguments)]
 pub fn complete_payment_with(
+    cost: &ManaCost,
+    pool: &ManaPool,
+    sources: &[ManaOption],
+    help: Help<'_>,
+    tapped: &[ObjectId],
+    life: i32,
+    spend: &Spend,
+    partial: &Payment,
+) -> Result<Payment, PaymentError> {
+    let whole = |life, sources: &[ManaOption]| {
+        complete_whole(cost, pool, sources, help, tapped, life, spend, partial)
+    };
+    if ce8_dealt::any(sources) {
+        ce8_dealt::complete(sources, life, spend, partial, &whole)
+    } else {
+        whole(life, sources)
+    }
+}
+
+/// [`complete_payment_with`] whatever damage the sources deal.
+#[allow(clippy::too_many_arguments)]
+fn complete_whole(
     cost: &ManaCost,
     pool: &ManaPool,
     sources: &[ManaOption],
@@ -3081,6 +3178,10 @@ mod tests {
             ManaSymbol::HybridPhyrexian(a, b) => colour(a) || colour(b) || by_life(),
             ManaSymbol::ColorlessHybrid(c) => colour(c) || one(ManaType::Colorless),
             ManaSymbol::ColorlessPhyrexian => one(ManaType::Colorless) || by_life(),
+            ManaSymbol::MonoHybridPhyrexian(c) => colour(c) || generic(2) || by_life(),
+            ManaSymbol::ColorlessHybridPhyrexian(c) => {
+                colour(c) || one(ManaType::Colorless) || by_life()
+            }
         }
     }
 
@@ -3150,6 +3251,8 @@ mod tests {
             ManaSymbol::HybridPhyrexian(a, b) => vec![colour(a), colour(b), life()],
             ManaSymbol::ColorlessHybrid(c) => vec![colour(c), colourless()],
             ManaSymbol::ColorlessPhyrexian => vec![colourless(), life()],
+            ManaSymbol::MonoHybridPhyrexian(c) => vec![colour(c), generic(2), life()],
+            ManaSymbol::ColorlessHybridPhyrexian(c) => vec![colour(c), colourless(), life()],
         };
         let mut all = Vec::new();
         for (types, any, paid) in choices {
@@ -3454,6 +3557,8 @@ mod tests {
             3 => color_strategy().prop_map(ManaSymbol::Phyrexian),
             2 => (color_strategy(), color_strategy()).prop_map(|(a, b)| ManaSymbol::HybridPhyrexian(a, b)),
             1 => color_strategy().prop_map(ManaSymbol::ColorlessHybrid),
+            1 => color_strategy().prop_map(ManaSymbol::MonoHybridPhyrexian),
+            1 => color_strategy().prop_map(ManaSymbol::ColorlessHybridPhyrexian),
             1 => Just(ManaSymbol::ColorlessPhyrexian),
         ]
     }

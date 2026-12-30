@@ -423,6 +423,7 @@ describe('what a button says of its target', () => {
     [{ PaidFor: 1 }, 'You can pay for 1 target at most.'],
     [{ PaidFor: 2 }, 'You can pay for 2 targets at most.'],
     ['OnlyNow' as const, 'Only with these targets can you cast it now.'],
+    ['Ce8Taxed' as const, 'The other targets cost more than you can pay.'],
   ])('says why fewer targets are offered than the card allows (%j)', (why, words) => {
     mount(
       { seats: 2, legal: objects(creaturesOf(fixtureOf(2), 1).slice(0, 4)), min: 1, max: 2 },

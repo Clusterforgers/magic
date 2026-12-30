@@ -141,6 +141,7 @@ pub(crate) fn r707_static_copies(state: &GameState) -> Vec<Event> {
                     next_turn_of: None,
                     attached_by: None,
                     r6104_tapped: None,
+                    ce8_left: None,
                     r707_static: Some(by),
                     r513_end_step: false,
                 });
@@ -169,6 +170,7 @@ pub(crate) fn r707_static_copies(state: &GameState) -> Vec<Event> {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: Some(it.source),
             r115_until_face_down: false,
             r513_until_end_step: false,

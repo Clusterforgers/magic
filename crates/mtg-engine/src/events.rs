@@ -1228,6 +1228,10 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "ts", ts(optional))]
         r6104_tapped: Option<ObjectRef>,
+        /// The object that left the battlefield, which the copy lasted until ("until this Aura leaves the battlefield").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        ce8_left: Option<ObjectRef>,
         /// The permanent whose static ability made the copy ("enchanted creature is a copy of ...", `R707CopyOf`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "ts", ts(optional))]
@@ -1273,6 +1277,28 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "ts", ts(optional))]
         object: Option<ObjectId>,
+    },
+    /// A player got rad counters for the first time: from now on radiation mills at the beginning of each of their precombat
+    /// main phases while they have any (CR 728.1).
+    RadiationBegan {
+        /// Whose radiation.
+        player: PlayerId,
+        /// The object that stands for it in their command zone and carries its triggered ability.
+        object: ObjectId,
+    },
+    /// These permanents became world permanents at the same time, so none of them is the newest and the world rule takes them
+    /// all (CR 704.5k).
+    Ce8WorldsTogether {
+        /// The permanents.
+        objects: Vec<ObjectId>,
+    },
+    /// These cards were put into a player's graveyard at the same time, so their owner chooses the order they lie in
+    /// (CR 404.3).
+    Ce8GraveTogether {
+        /// Whose graveyard.
+        player: PlayerId,
+        /// The cards, the top one first.
+        cards: Vec<ObjectId>,
     },
     /// A player got the city's blessing (CR 702.131): a designation they keep for the rest of the game.
     CitysBlessingGained {
@@ -2107,6 +2133,7 @@ impl Event {
             | Event::CitysBlessingGained { .. }
             | Event::EnduringStoryGained { .. }
             | Event::SpeedChanged { .. }
+            | Event::RadiationBegan { .. }
             | Event::RingTempted { .. }
             | Event::RingBearerLost { .. }
             | Event::DungeonCompleted { .. }
@@ -2201,7 +2228,9 @@ impl Event {
             | Event::CardsBottomed { cards, .. }
             | Event::OpeningCardsPlayed { cards, .. }
             | Event::LibraryInserted { cards, .. }
-            | Event::LibraryBottomed { cards, .. } => cards.clone(),
+            | Event::LibraryBottomed { cards, .. }
+            | Event::Ce8WorldsTogether { objects: cards }
+            | Event::Ce8GraveTogether { cards, .. } => cards.clone(),
             Event::R6400Blocks { blocker, attacker } => vec![*blocker, *attacker],
             Event::R115BlockMoved { blocker, from, to } => {
                 [*blocker, *to].into_iter().chain(*from).collect()

@@ -1154,6 +1154,10 @@ attached_by?: ObjectRef,
  */
 r6104_tapped?: ObjectRef, 
 /**
+ * The object that left the battlefield, which the copy lasted until ("until this Aura leaves the battlefield").
+ */
+ce8_left?: ObjectRef, 
+/**
  * The permanent whose static ability made the copy ("enchanted creature is a copy of ...", `R707CopyOf`).
  */
 r707_static?: ObjectRef, 
@@ -1196,7 +1200,27 @@ speed: number,
 /**
  * The object that stands for their speed in their command zone; none in a log that names none.
  */
-object?: ObjectId, } } | { "CitysBlessingGained": { 
+object?: ObjectId, } } | { "RadiationBegan": { 
+/**
+ * Whose radiation.
+ */
+player: PlayerId, 
+/**
+ * The object that stands for it in their command zone and carries its triggered ability.
+ */
+object: ObjectId, } } | { "Ce8WorldsTogether": { 
+/**
+ * The permanents.
+ */
+objects: Array<ObjectId>, } } | { "Ce8GraveTogether": { 
+/**
+ * Whose graveyard.
+ */
+player: PlayerId, 
+/**
+ * The cards, the top one first.
+ */
+cards: Array<ObjectId>, } } | { "CitysBlessingGained": { 
 /**
  * Who got it.
  */

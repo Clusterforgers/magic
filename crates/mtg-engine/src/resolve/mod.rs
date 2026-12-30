@@ -393,6 +393,36 @@ fn rules_of(state: &GameState, object: &GameObject) -> Option<Arc<Ability>> {
     }
 }
 
+/// The steps right after the one under way in its own list that `joins` it, one after the other; `None` when the step
+/// before it joins it already.
+pub(crate) fn ce8_joined(
+    state: &GameState,
+    resolving: &Resolving,
+    step: &Effect,
+    joins: fn(&Effect, &Effect) -> bool,
+) -> Option<Vec<Effect>> {
+    let alone = Some(Vec::new());
+    if resolving.r115_continuing() {
+        return alone;
+    }
+    let Some(object) = state.object(resolving.object) else {
+        return alone;
+    };
+    let Some(rules) = rules_of(state, object) else {
+        return alone;
+    };
+    let chosen = &object.choices().modes;
+    let Some((before, later)) = tree::ce8_beside(rules.effects(), chosen, &resolving.position)
+    else {
+        return alone;
+    };
+    (!before.last().is_some_and(|last| joins(last, step))).then(|| {
+        (later.iter().take_while(|next| joins(step, next)))
+            .cloned()
+            .collect()
+    })
+}
+
 /// Whether `position` of the resolution under way is inside a `Together` batch, whose events are detected as one after
 /// the last (CR 603.2c).
 pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {

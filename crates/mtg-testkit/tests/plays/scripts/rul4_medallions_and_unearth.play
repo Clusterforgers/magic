@@ -25,6 +25,7 @@ settle
 y
 counters 0 rad 2
 until 3.Main1
+settle
 size lib 0 0
 alive 0
 life 0 19

@@ -436,8 +436,12 @@ pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
         ),
         _ => (seat.mana().clone(), total.sources.clone()),
     };
+    let mut spend = std::borrow::Cow::Borrowed(&total.spend);
+    if total.life > 0 {
+        spend.to_mut().ce8_reserved = total.life;
+    }
     let with = |cost: &ManaCost, sources: &[ManaOption]| {
-        can_afford_with(cost, &pool, sources, total.help.help(), life, &total.spend)
+        can_afford_with(cost, &pool, sources, total.help.help(), life, &spend)
     };
     let alone = |cost: &ManaCost| with(cost, &sources);
     // A mana ability the payment offers to activate (Vexing Puzzlebox) counts once the sources alone fall short.

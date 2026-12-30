@@ -1,0 +1,123 @@
+=== Flash Photography by flashback in an opponent's turn: it may be cast while it targets a permanent of its caster
+players 2
+at 4 1 Main1
+bf 0 Island*6; Grizzly Bears
+bf 1 Hill Giant
+gy 0 Flash Photography
+do
+pass
+cast gy:Flash Photography > Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+zone exile Flash Photography
+=== Flash Photography by flashback in an opponent's turn does not take a permanent of that opponent
+players 2
+at 4 1 Main1
+bf 0 Island*6; Grizzly Bears
+bf 1 Hill Giant
+gy 0 Flash Photography
+do
+pass
+refuse cast gy:Flash Photography > Hill Giant
+=== Flash Photography by flashback at four seats, in its owner's own main phase: any permanent
+players 4
+bf 0 Island*6
+bf 3 Hill Giant
+gy 0 Flash Photography
+do
+cast gy:Flash Photography > Hill Giant
+settle
+count 0 Hill Giant 1
+=== Rout with flashback from Snapcaster Mage: the flashback cost and {2} more in an opponent's turn
+players 2
+at 4 1 Main1
+bf 0 Island; Island; Plains*8
+bf 1 Hill Giant
+gy 0 Rout
+hand 0 Snapcaster Mage
+do
+pass
+cast Snapcaster Mage
+resolve
+target Rout
+resolve
+pass
+cast gy:Rout
+settle
+count 1 Hill Giant 0
+taps 0 9
+=== Rout with flashback is short of mana without the {2}
+players 2
+at 4 1 Main1
+bf 0 Island; Island; Plains*6
+bf 1 Hill Giant
+gy 0 Rout
+hand 0 Snapcaster Mage
+do
+pass
+cast Snapcaster Mage
+resolve
+target Rout
+resolve
+pass
+refuse cast gy:Rout
+=== Graveyard Shift with flashback from Snapcaster Mage has flash while its condition holds
+players 2
+at 4 1 Main1
+bf 0 Island*3; Swamp*6
+gy 0 Graveyard Shift; Memnite; Llanowar Elves; Grizzly Bears; Hill Giant; Craw Wurm
+hand 0 Snapcaster Mage
+do
+pass
+cast Snapcaster Mage
+resolve
+target Graveyard Shift
+resolve
+pass
+cast gy:Graveyard Shift > Craw Wurm
+settle
+count 0 Craw Wurm 1
+=== Graveyard Shift with flashback and too few mana values waits for a main phase
+players 2
+at 4 1 Main1
+bf 0 Island*3; Swamp*6
+gy 0 Graveyard Shift; Memnite; Craw Wurm
+hand 0 Snapcaster Mage
+do
+pass
+cast Snapcaster Mage
+resolve
+target Graveyard Shift
+resolve
+pass
+refuse cast gy:Graveyard Shift > Craw Wurm
+=== Illusion Spinners taken by Hostage Taker: the caster's own Faerie counts, not its owner's
+players 2
+bf 0 Island*3; Swamp*3; Island*3; Faerie Miscreant
+bf 1 Illusion Spinners !t
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+settle
+target Illusion Spinners
+settle
+until 2.Main1
+settle
+pass
+cast exile:Illusion Spinners
+settle
+count 0 Illusion Spinners 1
+=== Illusion Spinners taken by Hostage Taker without a Faerie: not in an opponent's turn
+players 2
+bf 0 Island*3; Swamp*3; Island*3
+bf 1 Illusion Spinners !t; Faerie Miscreant
+hand 0 Hostage Taker
+do
+cast Hostage Taker
+settle
+target Illusion Spinners
+settle
+until 2.Main1
+settle
+pass
+refuse cast exile:Illusion Spinners

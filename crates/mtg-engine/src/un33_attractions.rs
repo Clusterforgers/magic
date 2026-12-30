@@ -35,6 +35,8 @@ pub struct Attractions {
     pub(crate) lights: BTreeMap<ObjectId, Lights>,
     /// The answers given so far to the questions of the turn-based roll to visit while it asks (CR 706.2b, 706.6).
     pub(crate) r706_visit: Option<Vec<(PlayerId, crate::choose::Choice)>>,
+    /// The turn whose precombat main phase began, with the players who made its roll to visit.
+    pub(crate) rolled: Option<(u32, Vec<PlayerId>)>,
 }
 
 impl Attractions {
@@ -164,36 +166,50 @@ pub(crate) fn roll_events(
 
 /// What the turn-based roll to visit comes to.
 pub(crate) enum Visit {
-    /// The events of the roll, none when the player controls no Attraction.
+    /// The events of the roll, none when nobody has one to make.
     Rolled(Vec<Event>),
+    /// The events of the roll of one player of the active team, after which a teammate rolls (CR 805.4).
+    Next(Vec<Event>),
     /// The roll asks: before the first question the step pauses (`Event::R706VisitAsks`), then each question is asked.
-    Asks(Box<Option<crate::decision::Decision>>),
+    Asks(PlayerId, Box<Option<crate::decision::Decision>>),
 }
 
-/// The turn-based roll as the active player's precombat main phase begins, when they control an Attraction (CR 505.5),
-/// with the answers given so far while it asks.
+/// Whether a player of the active team already rolled as this precombat main phase began.
+pub(crate) fn under_way(state: &GameState) -> bool {
+    r706_visiting(state)
+        || matches!(&state.un33.rolled, Some((turn, _)) if *turn == state.turn().number())
+}
+
+/// The turn-based roll as the precombat main phase begins, of each active player who controls an Attraction in turn
+/// (CR 505.5, 805.4), with the answers given so far while it asks.
 pub(crate) fn precombat(state: &GameState) -> Visit {
-    let Some(active) = state.active_player() else {
+    let controls = |player: PlayerId| {
+        state
+            .zone(Zone::Battlefield)
+            .iter()
+            .filter_map(|id| state.object(*id))
+            .any(|object| {
+                controller_of_object(state, object) == player && is_attraction(state, object)
+            })
+    };
+    let rolled = |player: &PlayerId| {
+        matches!(&state.un33.rolled, Some((turn, players))
+            if *turn == state.turn().number() && players.contains(player))
+    };
+    let mut waiting =
+        (state.active_players().into_iter()).filter(|player| !rolled(player) && controls(*player));
+    let Some(active) = waiting.next() else {
         return Visit::Rolled(Vec::new());
     };
-    let controls = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .any(|object| {
-            controller_of_object(state, object) == active && is_attraction(state, object)
-        });
-    if !controls {
-        return Visit::Rolled(Vec::new());
-    }
     let journal = state.un33.r706_visit.as_deref();
     match roll_events(state, active, journal.unwrap_or_default()) {
+        Ok(events) if waiting.next().is_some() => Visit::Next(events),
         Ok(events) => Visit::Rolled(events),
         Err(run) => match *run {
             crate::resolve::Run::Ask(decision) if journal.is_some() => {
-                Visit::Asks(Box::new(Some(decision)))
+                Visit::Asks(active, Box::new(Some(decision)))
             }
-            _ => Visit::Asks(Box::new(None)),
+            _ => Visit::Asks(active, Box::new(None)),
         },
     }
 }
@@ -246,6 +262,17 @@ pub(crate) fn fold_rolled(state: &mut GameState, player: PlayerId, visited: &[Ob
         u32::try_from(visited.len()).unwrap_or(u32::MAX),
     );
     state.un33.r706_visit = None;
+    // The roll of the turn, which no resolution makes.
+    if state.resolving().is_none()
+        && state.priority().is_none()
+        && state.turn().step() == crate::turn::Step::Main1
+    {
+        let turn = state.turn().number();
+        match &mut state.un33.rolled {
+            Some((of, players)) if *of == turn => players.push(player),
+            rolled => *rolled = Some((turn, vec![player])),
+        }
+    }
 }
 
 /// A card that leaves the command zone leaves its owner's Attraction deck.

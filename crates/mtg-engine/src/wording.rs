@@ -1892,7 +1892,7 @@ pub(crate) fn may_whole(effects: &[Effect]) -> String {
     }
     let phrases: Option<Vec<String>> = effects.iter().map(verb_phrase).collect();
     let Some(mut phrases) = phrases.filter(|phrases| !phrases.is_empty()) else {
-        return String::new();
+        return step(effects).unwrap_or_default();
     };
     let last = phrases.pop().unwrap_or_default();
     let mut text = if phrases.is_empty() {

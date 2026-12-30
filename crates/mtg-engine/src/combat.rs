@@ -472,7 +472,7 @@ impl CombatState {
     }
 
     /// The attackers and blockers that are no creatures any more leave combat (CR 506.4): a God whose devotion fell, an
-    /// attacker that became a copy of a land; so does what is attacked and is neither a planeswalker nor a battle now. Asked with the state-based actions, not after each event.
+    /// attacker that became a copy of a land, one that became a battle too; so does what is attacked and is neither a planeswalker nor a battle now. Asked with the state-based actions, not after each event.
     pub(crate) fn ce6_no_creatures(&self, state: &GameState) -> Vec<Event> {
         self.attackers
             .iter()
@@ -481,7 +481,7 @@ impl CombatState {
                 state
                     .object(**id)
                     .is_some_and(|object| object.zone() == Zone::Battlefield)
-                    && !characteristics(state, **id).is_some_and(|c| c.is_creature())
+                    && !characteristics(state, **id).is_some_and(|c| ce8_fights(&c))
             })
             .copied()
             .chain(self.rul5_no_defenders(state))
@@ -542,6 +542,11 @@ pub fn defending_player(state: &GameState, target: AttackTarget) -> Option<Playe
     }
 }
 
+/// Whether what has these characteristics can attack and block: a creature that isn't also a battle (CR 508.1a, 509.1a).
+fn ce8_fights(characteristics: &crate::characteristics::Characteristics) -> bool {
+    characteristics.is_creature() && !characteristics.types.contains(CardType::Battle)
+}
+
 /// Whether `id` is a creature that may block now: untapped, or allowed to block while tapped.
 fn may_block_body(state: &GameState, id: ObjectId) -> bool {
     let Some(object) = state.object(id) else {
@@ -551,7 +556,7 @@ fn may_block_body(state: &GameState, id: ObjectId) -> bool {
         && object
             .permanent()
             .is_some_and(|p| !p.tapped() || blocks_while_tapped(state, id))
-        && characteristics(state, id).is_some_and(|c| c.is_creature())
+        && characteristics(state, id).is_some_and(|c| ce8_fights(&c))
 }
 
 fn is_untapped_creature(state: &GameState, id: ObjectId) -> bool {
@@ -560,7 +565,7 @@ fn is_untapped_creature(state: &GameState, id: ObjectId) -> bool {
     };
     object.zone() == Zone::Battlefield
         && object.permanent().is_some_and(|p| !p.tapped())
-        && characteristics(state, id).is_some_and(|c| c.is_creature())
+        && characteristics(state, id).is_some_and(|c| ce8_fights(&c))
 }
 
 /// Whether `id` may be declared as an attacker by `player` now.

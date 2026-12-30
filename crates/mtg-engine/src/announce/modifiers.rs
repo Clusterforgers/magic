@@ -17,6 +17,7 @@ use mtg_cards::mana::ManaCostX;
 use mtg_cards::modify::SpellBenefit;
 use mtg_cards::refs::{Pred, Selector, TargetSpec};
 use mtg_cards::value::{Amount, CastWay};
+use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol};
 
@@ -251,6 +252,24 @@ fn gathered(state: &GameState, spell: ObjectId, caster: PlayerId) -> Vec<Modifie
     found
 }
 
+/// Whether something makes the spell cost more by what it targets ("spells that target this cost {2} more").
+pub(super) fn ce8_taxes_targets(ctx: &Ctx<'_>, spell: ObjectId) -> bool {
+    ctx.state.possible.costs
+        && gathered(ctx.state, spell, ctx.player).iter().any(|modifier| {
+            matches!(&*modifier.ability, Ability::CostModifier { applies_to, change: CostChange::Increase, .. }
+                if applies_to.0.iter().any(ce8_reads_targets))
+        })
+}
+
+/// Whether the predicate asks what a spell targets.
+fn ce8_reads_targets(pred: &Pred) -> bool {
+    match pred {
+        Pred::Targeting(_) | Pred::TargetsPlayer(_) => true,
+        Pred::AnyOf(parts) => parts.iter().any(ce8_reads_targets),
+        _ => false,
+    }
+}
+
 /// The cost changes of the `SpellCost` rules in force: each one is a modifier of its controller, whatever the caster.
 fn spell_cost_rules(state: &GameState, spell: ObjectId) -> Vec<Modifier> {
     let Some(target) = state
@@ -457,7 +476,9 @@ pub(crate) fn modified(
     };
     let mana = match mana {
         Some(cost) if !less.symbols().is_empty() || !colored.symbols().is_empty() => {
-            let taken = reduced(&reduced_colored(&cost, &colored), &less);
+            let left = reduced_colored(&cost, &colored);
+            let first = super::ce8_scarce_half::order(state, player, &left, &less);
+            let taken = reduced_from(&left, &less, &first);
             Some(floored(&cost, taken, floor))
         }
         other => other,
@@ -808,7 +829,10 @@ fn cls3_half(have: ManaSymbol, less: ManaSymbol) -> bool {
         ManaSymbol::Colored(color) => have.colors().contains(color),
         ManaSymbol::Colorless => matches!(
             have,
-            ManaSymbol::Colorless | ManaSymbol::ColorlessHybrid(_) | ManaSymbol::ColorlessPhyrexian
+            ManaSymbol::Colorless
+                | ManaSymbol::ColorlessHybrid(_)
+                | ManaSymbol::ColorlessPhyrexian
+                | ManaSymbol::ColorlessHybridPhyrexian(_)
         ),
         _ => false,
     }
@@ -855,6 +879,11 @@ fn cls3_taken(
 /// mana. A Phyrexian symbol is taken last, since life pays it. What finds no generic part comes off the two generic mana a
 /// monocolored hybrid symbol may be paid with ([`off_mono_hybrids`]).
 pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
+    reduced_from(cost, less, &[])
+}
+
+/// [`reduced`], with the two generic mana of the monocolored hybrid symbols taken in the order of the colors in `first`.
+fn reduced_from(cost: &ManaCost, less: &ManaCost, first: &[Color]) -> ManaCost {
     let mut generic = cost.generic();
     let mut left_over = 0_u32;
     let mut rest: Vec<ManaSymbol> = cost
@@ -883,19 +912,25 @@ pub(super) fn reduced(cost: &ManaCost, less: &ManaCost) -> ManaCost {
     left.drain(..usize::try_from(from_generic).unwrap_or(left.len()));
     let left = cls3_taken(&mut rest, left.into_iter(), cls3_half);
     left_over = left_over.saturating_add(u32::try_from(left.len()).unwrap_or(u32::MAX));
-    let half_paid = off_mono_hybrids(&mut rest, left_over);
+    let half_paid = off_mono_hybrids(&mut rest, left_over, first);
     ManaCost::from_symbols(rest).with(ManaSymbol::Generic(generic.saturating_add(half_paid)))
 }
 
 /// Takes `less` generic mana off the monocolored hybrid symbols of `rest`, as if each were paid with its two generic mana,
 /// and returns the generic mana that stays of the last one. A symbol less two is free, and one less one is a generic mana,
-/// which its color pays too, so nothing a player could pay with the colors alone is lost.
-fn off_mono_hybrids(rest: &mut Vec<ManaSymbol>, less: u32) -> u32 {
+/// which its color pays too, so nothing a player could pay with the colors alone is lost. The colors in `first` go first.
+fn off_mono_hybrids(rest: &mut Vec<ManaSymbol>, less: u32, first: &[Color]) -> u32 {
+    let place = |color: &Color| first.iter().position(|one| one == color);
     let mut left = less;
     while left > 0
-        && let Some(at) = rest
+        && let Some((at, _)) = rest
             .iter()
-            .position(|symbol| matches!(symbol, ManaSymbol::MonoHybrid(_)))
+            .enumerate()
+            .filter_map(|(at, symbol)| match symbol {
+                ManaSymbol::MonoHybrid(color) => Some((at, place(color))),
+                _ => None,
+            })
+            .min_by_key(|(_, place)| *place)
     {
         rest.remove(at);
         if left == 1 {
@@ -962,6 +997,8 @@ mod tests {
     #[case::generic("{3}", "{3}")]
     #[case::the_half_of_a_hybrid("{1}{W/B}{B/G}", "{1}{W/B/P}{B/G/P}")]
     #[case::a_hybrid_of_other_colors("{W/U}", "{W/U}")]
+    #[case::the_color_of_a_monocolored_hybrid("{2/B}{2/W}", "{2/B/P}{2/W}")]
+    #[case::the_color_of_a_colorless_hybrid("{C/B}{C/W}", "{C/B/P}{C/W}")]
     #[case::phyrexian_already("{B/P}", "{B/P}")]
     fn two_life_for_a_color_pays_each_symbol_that_can_be_that_color(
         #[case] before: &str,

@@ -244,6 +244,14 @@ pub(super) fn most(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
         .min()
 }
 
+/// What a craft with "one or more" materials asks for in place of a value for X, which the card never names (CR 702.167a).
+pub(super) fn ce8_materials(ctx: &Ctx<'_>, choices: &Choices) -> Option<String> {
+    price_of(ctx, choices)?
+        .parts
+        .iter()
+        .find_map(Part::ce8_materials)
+}
+
 /// The values of X from `min` to `max` that leave a part picking by X ("a red card with mana value X") too little to
 /// take, so they are not offered.
 pub(super) fn r301_x_without_picks(

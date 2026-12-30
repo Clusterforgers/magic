@@ -1,0 +1,113 @@
+=== the damage of the lands comes before the life that is paid: life for both (Barbflare Gremlin; CR 601.2g, 601.2h)
+players 2
+life 0 6
+bf 0 Island*2
+bf 1 Barbflare Gremlin !t
+hand 0 Dismember
+do
+cast Dismember > Barbflare Gremlin
+settle
+life 0 1
+=== one life short of both
+players 2
+life 0 4
+bf 0 Island*2
+bf 1 Barbflare Gremlin !t
+hand 0 Dismember
+do
+cannot cast Dismember
+=== a spell paid by mana alone may take the last life by its damage
+players 2
+life 0 2
+bf 0 Swamp*2
+bf 1 Barbflare Gremlin !t
+hand 0 Dismember
+do
+can cast Dismember
+=== the Gremlin untapped deals none
+players 4
+life 0 5
+bf 0 Island*2
+bf 1 Barbflare Gremlin
+hand 0 Dismember
+do
+cast Dismember > Barbflare Gremlin
+settle
+life 0 1
+=== lands that pay life after others dealt damage (Casualties of War)
+players 4
+life 0 6
+bf 0 Island; Mana Confluence*2
+bf 1 Barbflare Gremlin !t; Grizzly Bears
+hand 0 Casualties of War
+do
+cast Casualties of War
+mode 1
+target Grizzly Bears
+settle
+life 0 1
+=== the same with too little life for the lands
+players 4
+life 0 4
+bf 0 Island; Mana Confluence*2
+bf 1 Barbflare Gremlin !t; Grizzly Bears
+hand 0 Casualties of War
+do
+cannot cast Casualties of War
+=== a painland beside life for a color (K'rrik, Son of Yawgmoth)
+players 2
+life 0 4
+bf 0 K'rrik, Son of Yawgmoth; Cephalid Coliseum
+bf 1 Grizzly Bears
+hand 0 Doom Blade
+do
+cast Doom Blade > Grizzly Bears
+settle
+life 0 1
+=== a painland beside life for a color, one short
+players 2
+life 0 2
+bf 0 K'rrik, Son of Yawgmoth; Cephalid Coliseum
+bf 1 Grizzly Bears
+hand 0 Doom Blade
+do
+cannot cast Doom Blade
+=== a land without damage is taken first and the life lasts
+players 2
+life 0 3
+bf 0 K'rrik, Son of Yawgmoth; Cephalid Coliseum; Island
+bf 1 Grizzly Bears
+hand 0 Doom Blade
+do
+cast Doom Blade > Grizzly Bears
+settle
+life 0 1
+=== life an effect adds to the cost is paid after the damage too (Terror of the Peaks)
+players 2
+life 0 5
+bf 0 Battlefield Forge
+bf 1 Terror of the Peaks; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Terror of the Peaks
+life 0 1
+=== the target whose life the damage leaves too little for is left out
+players 2
+life 0 3
+bf 0 Battlefield Forge
+bf 1 Terror of the Peaks; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt
+refuse target Terror of the Peaks
+target Grizzly Bears
+settle
+life 0 2
+=== a painland may be tapped at 1 life
+players 4
+life 0 1
+bf 0 Battlefield Forge
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears

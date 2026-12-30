@@ -43,6 +43,8 @@ pub enum ObjectKind {
     Monarch,
     /// A player's speed in their command zone (CR 702.179d).
     Speed,
+    /// The radiation of a player with rad counters in their command zone (CR 728.1).
+    Radiation,
 }
 
 impl ObjectKind {

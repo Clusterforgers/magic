@@ -235,6 +235,7 @@ y
 counters 0 rad 2
 counters 1 rad 2
 until 3.Main1
+settle
 size gy 0 2
 size gy 1 2
 === Unexplained Absence 11: tapped it stays tapped as it is turned up

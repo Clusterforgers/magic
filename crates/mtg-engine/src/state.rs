@@ -112,6 +112,8 @@ pub(crate) struct Possible {
     /// Some card asks for the counters put this turn on what it names ("each creature you put a counter on this turn"), so
     /// the turn's log keeps them with the permanent as it was.
     pub(crate) counter_log: bool,
+    /// Some card reads the order of a graveyard, so an owner orders cards put there together (`ce8_graves`).
+    pub(crate) ce8_graves: bool,
     /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
     pub(crate) by_hand: bool,
     /// Some card or token made keeps a permanent a copy of another object (`copies::r707_static`).
@@ -492,6 +494,10 @@ pub struct GameState {
     pub(crate) ce7_monarch_object: Option<ObjectId>,
     /// The players who have the city's blessing (CR 702.131), for the rest of the game.
     pub(crate) citys_blessing: std::collections::BTreeSet<PlayerId>,
+    /// The permanents that became world permanents at the same time last (CR 704.5k).
+    pub(crate) ce8_worlds: Vec<ObjectRef>,
+    /// The cards last put into a graveyard together whose owner has yet to order them (`ce8_graves`).
+    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<ObjectId>>,
     /// The players who have an enduring story (storied), for the rest of the game.
     pub(crate) enduring_story: std::collections::BTreeSet<PlayerId>,
     /// Each player's speed (CR 702.179) and the rise the turn owes.
@@ -1408,6 +1414,14 @@ impl Hash for GameState {
             self.ring.hash(state);
         }
         // Likewise a game where nobody has the city's blessing.
+        if !self.ce8_graves.is_empty() {
+            "graves together".hash(state);
+            self.ce8_graves.hash(state);
+        }
+        if !self.ce8_worlds.is_empty() {
+            "worlds together".hash(state);
+            self.ce8_worlds.hash(state);
+        }
         if !self.citys_blessing.is_empty() {
             self.citys_blessing.hash(state);
         }

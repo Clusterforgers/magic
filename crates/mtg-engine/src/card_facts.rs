@@ -175,6 +175,18 @@ pub(crate) fn working_but_for(
     found
 }
 
+/// The objects `kept` lists that do not work or that it leaves out, each with its zone; for debug builds.
+pub(crate) fn differs(state: &GameState, kept: &[ObjectId]) -> Vec<(String, Zone, bool)> {
+    let now = working(state);
+    (state.objects())
+        .filter(|object| kept.contains(&object.id()) != now.contains(&object.id()))
+        .map(|object| {
+            let works = now.contains(&object.id());
+            (object.card().name.clone(), object.zone(), works)
+        })
+        .collect()
+}
+
 /// Whether `object` may have a characteristic-defining ability (`layers::outside`).
 pub(crate) fn may_define(object: &GameObject) -> bool {
     !as_printed(object) || object.facts.defines

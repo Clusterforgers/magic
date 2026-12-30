@@ -56,6 +56,8 @@ export function symbol(inner: string): ManaSymbol {
     return { Hybrid: pairOf(a, b) }
   }
   if (parts.length === 3 && a !== undefined && b !== undefined && c === 'P') {
+    if (a === '2') return { MonoHybridPhyrexian: colorOf(b) }
+    if (a === 'C') return { ColorlessHybridPhyrexian: colorOf(b) }
     return { HybridPhyrexian: pairOf(a, b) }
   }
   throw new Error(`bad mana symbol {${inner}}`)
@@ -72,6 +74,8 @@ function rank(value: ManaSymbol): [number, number] {
   if ('Hybrid' in value) return [4, pairRank(value.Hybrid)]
   if ('MonoHybrid' in value) return [5, COLORS.indexOf(value.MonoHybrid)]
   if ('Phyrexian' in value) return [6, COLORS.indexOf(value.Phyrexian)]
+  if ('MonoHybridPhyrexian' in value) return [10, COLORS.indexOf(value.MonoHybridPhyrexian)]
+  if ('ColorlessHybridPhyrexian' in value) return [11, COLORS.indexOf(value.ColorlessHybridPhyrexian)]
   return [8, pairRank(value.HybridPhyrexian)]
 }
 

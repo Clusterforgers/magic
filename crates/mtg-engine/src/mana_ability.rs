@@ -519,6 +519,10 @@ fn rule_mana(
                 } else {
                     (0..times).flat_map(|_| addition.clone()).collect()
                 };
+                let ce8_dealt = crate::ce8_dealt::taken_from(
+                    &of_that_color(shape.then, &made),
+                    &[mtg_cards::refs::Ref::You],
+                );
                 let (produces, count, also) = split(&made)?;
                 Some(ManaOption {
                     source: ManaSource {
@@ -551,6 +555,7 @@ fn rule_mana(
                     priority_only: shape.priority_only,
                     nonland: false,
                     other_use: false,
+                    ce8_dealt,
                 })
             },
         ));

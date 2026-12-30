@@ -11,6 +11,8 @@ mod c6_blk_aura;
 mod c6_blk_draws;
 mod c8_kwq_counters;
 mod ce7_games;
+mod ce8_games;
+mod ce8_team_turns;
 mod class;
 mod cle_cost_and_target_by_x;
 mod cle_meld_attacking;

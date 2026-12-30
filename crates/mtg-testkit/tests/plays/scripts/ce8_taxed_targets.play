@@ -1,0 +1,122 @@
+=== a target taxed beyond the mana is left out, the others stay (Icefall Regent; CR 601.2f)
+players 2
+bf 0 Plains
+bf 1 Icefall Regent; Grizzly Bears; Serra Angel
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares
+refuse target Icefall Regent
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== with the mana for the tax each target is offered
+players 4
+bf 0 Plains*3
+bf 2 Icefall Regent; Grizzly Bears
+bf 3 Serra Angel
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares
+target Icefall Regent
+settle
+count 2 Icefall Regent 0
+tapped Plains~3
+=== your own taxed permanent costs you nothing more
+players 2
+bf 0 Plains; Icefall Regent; Grizzly Bears
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares
+target Icefall Regent
+settle
+count 0 Icefall Regent 0
+=== a tax in life beyond the life left (Terror of the Peaks)
+players 4
+life 0 2
+bf 0 Mountain
+bf 1 Terror of the Peaks; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt
+refuse target Terror of the Peaks
+target Grizzly Bears
+settle
+life 0 2
+=== a tax in life that takes all of it may be paid (CR 119.4)
+players 4
+life 0 3
+bf 0 Mountain
+bf 1 Terror of the Peaks; Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt
+target Terror of the Peaks
+=== a group taxed together: each of them is left out (Kopala, Warden of Waves)
+players 2
+bf 0 Plains
+bf 1 Kopala, Warden of Waves; Lord of Atlantis; Grizzly Bears; Serra Angel
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares
+refuse target Kopala, Warden of Waves
+refuse target Lord of Atlantis
+target Serra Angel
+settle
+count 1 Serra Angel 0
+=== a player under the Siege is left out as a target too (Monastery Siege)
+players 4
+bf 0 Island*3; Mountain
+bf 1 Mountain
+hand 0 Monastery Siege
+hand 1 Lightning Bolt
+do
+cast Monastery Siege
+settle
+opt Dragons
+until 2.Main1
+cast Lightning Bolt
+refuse target p0
+refuse target Monastery Siege
+target p2
+settle
+life 2 17
+=== nothing but the taxed target: the spell cannot be cast
+players 2
+bf 0 Plains
+bf 1 Icefall Regent
+hand 0 Swords to Plowshares
+do
+cannot cast Swords to Plowshares
+=== a copy of the taxed permanent is taxed like it (Clone)
+players 2
+bf 0 Icefall Regent; Island*4
+bf 1 Plains; Grizzly Bears
+hand 0 Clone
+hand 1 Swords to Plowshares
+do
+cast Clone
+settle
+cards Icefall Regent
+settle
+target Grizzly Bears
+settle
+until 2.Main1
+cast Swords to Plowshares
+refuse target Icefall Regent~1
+refuse target Icefall Regent~2
+target Grizzly Bears
+=== a stolen permanent taxes the opponents of the one who has it now (Control Magic)
+players 2
+bf 0 Island*6; Plains*3; Grizzly Bears
+bf 1 Icefall Regent; Plains
+hand 0 Control Magic; Swords to Plowshares
+hand 1 Swords to Plowshares
+do
+cast Control Magic > Icefall Regent
+settle
+cast Swords to Plowshares
+target Icefall Regent
+pass
+cast Swords to Plowshares
+refuse target Icefall Regent
+target Grizzly Bears

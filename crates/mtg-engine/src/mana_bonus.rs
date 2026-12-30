@@ -11,7 +11,7 @@ use std::sync::Arc;
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Produce;
 use mtg_cards::mana_trigger::mp3_mana_trigger as mana_trigger;
-use mtg_cards::refs::ZoneKind;
+use mtg_cards::refs::{Ref, ZoneKind};
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaType;
 
@@ -220,6 +220,13 @@ fn fires(
             .is_none_or(|condition| scope.holds(condition).unwrap_or(false))
 }
 
+/// The life `then`, what `trigger` does beside adding mana, takes from the `player` who taps.
+fn dealt_to(trigger: &Trigger, player: PlayerId, then: &[mtg_cards::effect::Effect]) -> u32 {
+    let own = trigger.controller == player;
+    let named = [Ref::TriggeringPlayer, Ref::You];
+    crate::ce8_dealt::taken_from(then, if own { &named } else { &named[..1] })
+}
+
 /// `option` with `added` mana joined to what it makes.
 fn with(mut option: ManaOption, added: &[ManaType]) -> ManaOption {
     let mut made = option.made();
@@ -279,6 +286,10 @@ fn expand(
             .into_iter()
             .flat_map(|(mut traced, number)| {
                 traced.option.extra |= !shape.then.is_empty();
+                traced.option.ce8_dealt = traced
+                    .option
+                    .ce8_dealt
+                    .saturating_add(dealt_to(trigger, player, shape.then));
                 let mut all = ways(state, trigger, shape.mana, &made, land);
                 // A player who may add the mana may also add none of it.
                 if shape.optional {

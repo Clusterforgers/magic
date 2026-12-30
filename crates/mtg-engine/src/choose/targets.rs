@@ -268,6 +268,8 @@ pub enum Ce7Fewer {
     PaidFor(u8),
     /// Only with these targets can the spell be cast now.
     OnlyNow,
+    /// The other targets add more to the cost than the player can pay.
+    Ce8Taxed,
 }
 
 /// An amount the targets of one specification share, each at least one (CR 601.2d).

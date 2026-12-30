@@ -461,6 +461,17 @@ fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             speed,
             object,
         } => crate::speed::set(state, *player, *speed, *object)?,
+        Event::Ce8GraveTogether { player, cards } => {
+            state.ce8_graves.insert(*player, cards.clone());
+        }
+        Event::Ce8WorldsTogether { objects } => {
+            state.ce8_worlds = (objects.iter())
+                .filter_map(|id| Some(state.object(*id)?.reference()))
+                .collect();
+        }
+        Event::RadiationBegan { player, object } => {
+            crate::ce7_titles::put_radiation(state, *player, *object)?;
+        }
         Event::RingBearerLost { player } => {
             if let Some(ring) = state.ring.get_mut(player) {
                 ring.bearer = None;
@@ -830,7 +841,10 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::RingBearerLost { .. }
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
-        | Event::SpeedChanged { .. } => designate(state, event)?,
+        | Event::SpeedChanged { .. }
+        | Event::RadiationBegan { .. }
+        | Event::Ce8GraveTogether { .. }
+        | Event::Ce8WorldsTogether { .. } => designate(state, event)?,
 
         Event::PermanentTapped { object } => {
             set_tapped(state, *object, true)?;
@@ -1300,6 +1314,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 return Err(invalid("a reordered graveyard changed its cards"));
             }
             state.zones.set(zone, order.clone());
+            state.ce8_graves.remove(player);
             Ok(())
         }
         Event::AttractionDeckShuffled { player, order } => {
@@ -1323,8 +1338,8 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
             crate::p170b_contraptions::fold_cranked(state);
             Ok(())
         }
-        Event::P170bReassembled { moved, .. } => {
-            crate::p170b_contraptions::fold_reassembled(state, *moved)
+        Event::P170bReassembled { player, moved } => {
+            crate::p170b_contraptions::fold_reassembled(state, *player, *moved)
         }
         Event::RolledToVisit {
             player, visited, ..

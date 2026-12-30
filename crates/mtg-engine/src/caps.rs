@@ -560,6 +560,7 @@ const RUNS: &[&str] = &[
     "Copy.Duration.UntilYourNextTurn",
     "Copy.Duration.WhileSourceAttached",
     "Copy.Duration.WhileTapped",
+    "Copy.Duration.Ce7UntilSourceLeaves",
     "Copy.Duration.R115UntilFaceDown",
     "Copy.Duration.R513UntilNextEndStep",
     "Copy.R121CopiedCounters",

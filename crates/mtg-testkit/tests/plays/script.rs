@@ -16,6 +16,8 @@
 //! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
 //! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
 //! `loop bounded` that the loop offered ends by itself, and `rounds N` runs an offered loop N more times.
+//! `top VIEWER OWNER CARD` is what a seat sees on top of a library (`-` for nothing), `protector BATTLE SEAT` who
+//! protects a battle and `over SEAT|team N|draw|-` how the game ended.
 //!
 //! A way to cast, a cost or a side that is the only one open is taken without a line; `opt` and `costs` answer the rest.
 //!
@@ -53,7 +55,7 @@ use mtg_engine::keywords::has_keyword;
 use mtg_engine::loops::LoopAnswer;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
-use mtg_engine::{Engine, Event, GameState, PresetPermanent, replay};
+use mtg_engine::{Engine, Event, GameResult, GameState, PresetPermanent, replay};
 use mtg_import::scryfall::cards;
 use mtg_testkit::corpus::{fixture_dir, printed_card};
 use mtg_testkit::{Driver, Scenario, ready};
@@ -1257,6 +1259,32 @@ impl Table {
                     },
                 );
                 Table::holds(&got, after, rest)
+            }
+            // `top VIEWER OWNER NAME`: the card the viewer sees on top of the owner's library, `-` for none.
+            "top" => {
+                let (owner, wanted) = after.split_once(' ').ok_or("top VIEWER OWNER NAME")?;
+                let (viewer, owner) = (seat()?, PlayerId::from_index(number(owner)?));
+                let top = state.zone(Zone::Library(owner)).last();
+                let shown = top.filter(|&&id| state.is_shown_to(viewer, id));
+                let got = shown.map_or_else(|| "-".to_owned(), |&id| self.name_of(id));
+                Table::holds(&got, wanted, rest)
+            }
+            // `protector NAME SEAT`: who protects the battle, `-` for nobody.
+            "protector" => {
+                let (name, wanted) = split()?;
+                let who = mtg_engine::battle::protector(state, self.find(name)?);
+                let got = who.map_or_else(|| "-".to_owned(), |who| who.index().to_string());
+                Table::holds(&got, wanted, rest)
+            }
+            // `over SEAT` won, `over team N` did, `over draw`, or `over -` while the game goes on.
+            "over" => {
+                let got = match state.result() {
+                    None => "-".to_owned(),
+                    Some(GameResult::Draw) => "draw".to_owned(),
+                    Some(GameResult::Winner(who)) => who.index().to_string(),
+                    Some(GameResult::Team(team)) => format!("team {team}"),
+                };
+                Table::holds(&got, rest, "over")
             }
             // `count SEAT name n`: how many the seat controls.
             "count" => {

@@ -1,13 +1,13 @@
-//! Goal: improvise and typecycling disclose what the table sees and nothing more, at two to four seats and to a spectator. The artifacts tapped for improvise are tapped in the open for every seat, as creatures tapped for convoke are, with the spell named; no card of any hand is named. A typecycling shows every seat the card discarded and the card it reveals, and no seat but the searcher reads a card of the library that stayed there, a card that did not match is read by nobody, and no hand card is named.
+//! Goal: improvise and typecycling disclose what the table sees and nothing more, at two to four seats and to a spectator. The artifacts tapped for improvise are tapped in the open for every seat, as the creatures tapped for convoke are and the cards exiled for delve, with the spell named; no card of any hand is named. A typecycling shows every seat the card discarded and the card it reveals, and no seat but the searcher reads a card of the library that stayed there, a card that did not match is read by nobody, and no hand card is named.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::CardsChoice;
+use mtg_engine::choose::{CardsChoice, Target};
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState};
 use mtg_protocol::{EventBatch, EventView, project_events};
-use mtg_testkit::cards::{forest, island, mountain, wastes};
+use mtg_testkit::cards::{forest, island, mountain, swamp, wastes};
 use mtg_testkit::corpus::card as corpus_card;
 use mtg_testkit::{Driver, Scenario, improvise_card, ready};
 use rstest::rstest;
@@ -122,6 +122,84 @@ fn artifacts_tapped_for_improvise_are_shown_to_every_seat_and_no_hand_card_is(
         );
         let mut hidden = hidden_across(&before, &after, *viewer);
         hidden.remove(&spell);
+        assert_clean(batch, &hidden);
+        for name in ["Counterspell", "Wrath of God", "Fireball", "Opt"] {
+            assert!(!batch_names(batch, name), "{viewer:?} reads {name}");
+        }
+    }
+}
+
+/// Cast for the help of creatures (convoke) or of the cards of a graveyard (delve).
+#[derive(Debug, Clone, Copy)]
+enum Helped {
+    Convoke,
+    Delve,
+}
+
+#[rstest]
+#[case::convoke(Helped::Convoke)]
+#[case::delve(Helped::Delve)]
+fn what_helps_pay_is_shown_to_every_seat_and_no_hand_card_is(
+    #[case] by: Helped,
+    #[values(2, 3, 4)] seats: usize,
+) {
+    let helpers = ["Grizzly Bears", "Llanowar Elves"];
+    let spell = match by {
+        Helped::Convoke => "Stoke the Flames",
+        Helped::Delve => "Gurmag Angler",
+    };
+    let mut scenario = table(seats, &[spell], vec![forest(); 8]);
+    let mut lands = vec!["Mountain"; 2];
+    scenario = match by {
+        Helped::Convoke => scenario
+            .battlefield(0, [ready(mountain()), ready(mountain())])
+            .battlefield_named(0, helpers),
+        Helped::Delve => {
+            lands = vec!["Swamp"; 5];
+            scenario
+                .battlefield(0, (0..5).map(|_| ready(swamp())))
+                .graveyard_named(0, helpers)
+        }
+    };
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    let before = driver.state().clone();
+    let from = match by {
+        Helped::Convoke => Zone::Battlefield,
+        Helped::Delve => Zone::Graveyard(seat(0)),
+    };
+    let picked = helpers.map(|name| card_in(&before, from, name));
+    let logged = driver.engine().events().len();
+    driver.begin_cast(spell).unwrap();
+    if matches!(by, Helped::Convoke) {
+        let target = DecisionKind::name(&driver.decision().unwrap().kind);
+        assert_eq!(target, "choose-targets");
+        driver.choose_targets(&[Target::Player(seat(1))]).unwrap();
+    }
+    let (convoke, delve) = match by {
+        Helped::Convoke => (helpers.map(|name| (name, None)).to_vec(), Vec::new()),
+        Helped::Delve => (Vec::new(), helpers.to_vec()),
+    };
+    driver.pay_helped(&lands, &convoke, &delve, 0).unwrap();
+    let after = driver.state().clone();
+    let events = driver.engine().events()[logged..].to_vec();
+    let all: Vec<PlayerId> = (0..=seats).map(seat).collect();
+    let batches = project_events(&before, &events, &all, u64::try_from(logged).unwrap()).unwrap();
+    let cast = card_in(&after, Zone::Stack, spell);
+    for (viewer, batch) in all.iter().zip(&batches) {
+        for helper in &picked {
+            assert!(
+                batch.events.iter().any(|view| match view {
+                    EventView::Public(Event::PermanentTapped { object }) => object == helper,
+                    EventView::Public(Event::ZoneChanged { object, to, .. }) =>
+                        object == helper && *to == Zone::Exile,
+                    _ => false,
+                }),
+                "{viewer:?} sees {helper:?} help pay"
+            );
+        }
+        assert!(batch_names(batch, spell), "{viewer:?} reads the spell");
+        let mut hidden = hidden_across(&before, &after, *viewer);
+        hidden.remove(&cast);
         assert_clean(batch, &hidden);
         for name in ["Counterspell", "Wrath of God", "Fireball", "Opt"] {
             assert!(!batch_names(batch, name), "{viewer:?} reads {name}");

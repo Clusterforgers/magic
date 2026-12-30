@@ -570,6 +570,9 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
         | Event::SpeedChanged { .. }
+        | Event::RadiationBegan { .. }
+        | Event::Ce8WorldsTogether { .. }
+        | Event::Ce8GraveTogether { .. }
         | Event::RingTempted { .. }
         | Event::RingBearerLost { .. }
         | Event::Learned { .. }

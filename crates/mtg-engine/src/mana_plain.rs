@@ -136,14 +136,7 @@ type Kind = (fn(&ManaOption) -> bool, fn(Vec<ObjectId>) -> AskedWhy);
 /// What `payment` spends beside plain mana, the first of: life, help, then the sources by kind; none when it is plain.
 fn asked_why(cost: &ManaCost, sources: &[ManaOption], payment: &Payment) -> Option<AskedWhy> {
     if payment.life > 0 {
-        let phyrexian = cost.symbols().iter().copied().find(|s| {
-            matches!(
-                s,
-                ManaSymbol::Phyrexian(_)
-                    | ManaSymbol::HybridPhyrexian(..)
-                    | ManaSymbol::ColorlessPhyrexian
-            )
-        });
+        let phyrexian = (cost.symbols().iter().copied()).find(|symbol| symbol.can_pay_life());
         return phyrexian.map(AskedWhy::Life);
     }
     if !payment.convoke.is_empty() {

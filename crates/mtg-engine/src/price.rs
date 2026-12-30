@@ -612,7 +612,16 @@ pub(crate) fn chosen_color_only(
                     (1, ManaSymbol::Colored(color))
                 }
                 // Life still pays a Phyrexian symbol; mana that pays it is of its color.
-                ManaSymbol::Phyrexian(held) if held == color => (1, ManaSymbol::Phyrexian(held)),
+                ManaSymbol::Phyrexian(held)
+                | ManaSymbol::MonoHybridPhyrexian(held)
+                | ManaSymbol::ColorlessHybridPhyrexian(held)
+                    if held == color =>
+                {
+                    (1, ManaSymbol::Phyrexian(held))
+                }
+                ManaSymbol::HybridPhyrexian(one, other) if one == color || other == color => {
+                    (1, ManaSymbol::Phyrexian(color))
+                }
                 _ => return None,
             };
             Some((0..each).fold(paid, |paid, _| paid.with(symbol)))

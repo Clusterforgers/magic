@@ -160,7 +160,7 @@ do
 pass
 cast Shock > Grizzly Bears
 taps 1 1
-=== Terror of the Peaks: three life for a spell that targets it; at two life it cannot be cast
+=== Terror of the Peaks: three life for a spell that targets it; at two life it is no target offered
 players 4
 bf 0 Terror of the Peaks
 bf 1 Mountain*2
@@ -173,8 +173,10 @@ pass
 cast Shock > Terror of the Peaks
 life 1 17
 pass
-cast Shock > Terror of the Peaks
-taps 2 0
+cast Shock
+refuse target Terror of the Peaks
+target p0
+taps 2 1
 life 2 2
 === Heartless Summoning takes two generic off a creature spell, not the colored part
 players 4

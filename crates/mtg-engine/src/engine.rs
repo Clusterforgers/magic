@@ -1205,6 +1205,10 @@ impl Engine {
             && (triggers::needs_before(&events)
                 || crate::rules::may_use_once_permission(&self.state, &events));
         let before = looks_back.then(|| self.state.twin());
+        let graves = crate::ce8_graves::lie(match &self.batch {
+            Some((_, before)) => before,
+            None => &self.state,
+        });
         let start = self.events.len();
         let mut fresh = crate::batch_ids::FreshIds::default();
         for event in events {
@@ -1228,6 +1232,16 @@ impl Engine {
             ),
             None => (start, before, watching),
         };
+        if let Some(event) = crate::rul5_world::together(&self.state, &self.events[scanned..]) {
+            apply_event(&mut self.state, &event)?;
+            self.events.push(event);
+        }
+        if let Some(before) = graves {
+            for event in crate::ce8_graves::together(&self.state, &before) {
+                apply_event(&mut self.state, &event)?;
+                self.events.push(event);
+            }
+        }
         if !watching {
             return Ok(());
         }

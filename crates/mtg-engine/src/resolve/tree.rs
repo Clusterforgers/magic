@@ -68,6 +68,25 @@ pub(crate) fn effect_at<'a>(
     }
 }
 
+/// The effects before and after the one at `position` in its own list, if there is one there.
+pub(crate) fn ce8_beside<'a>(
+    root: &'a [Effect],
+    chosen: &[usize],
+    position: &[usize],
+) -> Option<(&'a [Effect], &'a [Effect])> {
+    let mut list = root;
+    let mut path = position;
+    loop {
+        let (&index, rest) = path.split_first()?;
+        let effect = list.get(index)?;
+        let Some((&branch, deeper)) = rest.split_first() else {
+            return Some((list.get(..index)?, list.get(index + 1..)?));
+        };
+        list = branches(effect, chosen).get(branch).copied()?;
+        path = deeper;
+    }
+}
+
 /// The effects that follow the one at `position` in its own list, if there is one there.
 pub(crate) fn later<'a>(
     root: &'a [Effect],

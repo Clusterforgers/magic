@@ -66,6 +66,7 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
             .or_else(|| super::ce7_chosen_words::from_exile(effects))
             .or_else(|| super::ce7_chosen_words::put(effects))
             .or_else(|| super::ce7_chosen_words::plain(effects))
+            .or_else(|| super::ce8_option_words::label(effects))
             .or_else(|| each_label(effects))
             .unwrap_or_else(|| fallback.to_owned())
     } else {
@@ -418,9 +419,6 @@ mod tests {
         }
     }
 
-    /// How many options of the corpus and the drafts are still offered by their place; the number only falls.
-    const WORDLESS: usize = 70;
-
     #[test]
     fn ce7_the_options_of_the_cards_are_offered_in_words() {
         let mut found = Vec::new();
@@ -445,6 +443,10 @@ mod tests {
                 }
             }
         }
-        assert_eq!(found.len(), WORDLESS, "{}", found.join("\n"));
+        assert!(
+            found.is_empty(),
+            "options offered by their place alone:\n{}",
+            found.join("\n")
+        );
     }
 }

@@ -1,20 +1,16 @@
-//! Rad counters (CR 725): the mill, life loss and removal of rad counters as the precombat main phase begins.
+//! Rad counters (CR 728): the object that carries the triggered ability of a player's radiation (`ce7_titles`).
 //!
-//! Rad counters are counters on a player (`CounterKind::Other("rad")`). As the active player's precombat main phase
-//! begins, that player mills a card for each rad counter they have, then loses 1 life and removes a rad counter for
-//! each nonland card milled this way (CR 725.2). The engine does it as the step begins, like the monarch's draw, so it
-//! never waits on the stack: the log shows the milled cards (`ZoneCause::Milled`), the `LifeLost` and the
-//! `CountersChanged` that follow.
+//! Rad counters are counters on a player (`CounterKind::Other("rad")`). At the beginning of the precombat main phase of a
+//! player who has any, a triggered ability without a source mills a card for each, then takes 1 life and a rad counter for
+//! each nonland card milled this way (CR 728.1). It is on an object in the player's command zone, made once, so
+//! it waits on the stack and can be answered, copied and countered.
 
 use mtg_cards::value::CounterKind;
-use mtg_core::card::CardType;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::choose::Target;
-use crate::counters::CountersChanged;
-use crate::events::{Event, ZoneCause};
-use crate::library::top_cards;
-use crate::rules::{cant_gain_life, cant_lose_life, w8b_radiation_gains_life};
+use crate::events::Event;
+use crate::object::ObjectKind;
+use crate::rules::w8b_radiation_gains_life;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -23,171 +19,56 @@ pub(crate) fn w7b_rad() -> CounterKind {
     CounterKind::Other("rad".to_owned())
 }
 
-/// The events of the rad rule for each player whose precombat main phase begins, a team that shares its turn one after the
-/// other (CR 805.4): none without rad counters.
-pub(crate) fn w7b_precombat_rad(state: &GameState) -> Vec<Event> {
+/// What one pass of the state-based actions gives: an object that stands for their radiation to each player with rad
+/// counters who has none yet.
+pub(crate) fn sync(state: &GameState) -> Vec<Event> {
+    let rad = w7b_rad();
+    let mut next = state.next_object;
     state
-        .active_players()
-        .into_iter()
-        .flat_map(|active| w7b_rad_events(state, active))
+        .players()
+        .iter()
+        .filter(|player| player.counters_of(&rad) > 0 && state.is_alive(player.id()))
+        .map(crate::player::Player::id)
+        .filter(|player| {
+            !state
+                .zone(Zone::Command(*player))
+                .iter()
+                .any(|id| is_radiation(state, *id))
+        })
+        .map(|player| Event::RadiationBegan {
+            player,
+            object: crate::ce7_titles::take_id(&mut next),
+        })
         .collect()
 }
 
-/// `player` mills a card per rad counter, then loses 1 life and removes a rad counter for each nonland card milled.
-fn w7b_rad_events(state: &GameState, player: PlayerId) -> Vec<Event> {
-    let rad = state
-        .player(player)
-        .map_or(0, |p| p.counters_of(&w7b_rad()));
-    if rad == 0 || !state.is_alive(player) {
-        return Vec::new();
-    }
-    let milled = top_cards(state, player, usize::try_from(rad).unwrap_or(usize::MAX));
-    let nonland = milled
-        .iter()
-        .filter(|id| {
-            state
-                .object(**id)
-                .is_some_and(|object| !object.card().types.contains(&CardType::Land))
-        })
-        .count();
-    let mut events: Vec<Event> = milled
-        .into_iter()
-        .map(|object| Event::ZoneChanged {
-            object,
-            from: Zone::Library(player),
-            to: Zone::Graveyard(player),
-            cause: ZoneCause::Milled,
-        })
-        .collect();
-    let nonland = u32::try_from(nonland).unwrap_or(u32::MAX);
-    if nonland == 0 {
-        return events;
-    }
-    // "You gain life rather than lose life from radiation" (Strong, the Brutish Thespian).
-    if w8b_radiation_gains_life(state, player) {
-        if !cant_gain_life(state, player) {
-            events.push(Event::LifeGained {
-                player,
-                amount: nonland,
-            });
-        }
-    } else if !cant_lose_life(state, player) {
-        events.push(Event::LifeLost {
-            player,
-            amount: nonland,
-        });
-    }
-    events.push(Event::CountersChanged(CountersChanged {
-        on: Target::Player(player),
-        counter: w7b_rad(),
-        delta: -i32::try_from(nonland).unwrap_or(i32::MAX),
-    }));
-    events
+/// Whether the object stands for a player's radiation.
+fn is_radiation(state: &GameState, id: ObjectId) -> bool {
+    state
+        .object(id)
+        .is_some_and(|object| object.kind() == ObjectKind::Radiation)
+}
+
+/// Whether the loss of life by an ability of `source` is one from radiation, which `player` gains instead of losing.
+pub(crate) fn gains_from(state: &GameState, source: ObjectId, player: PlayerId) -> bool {
+    is_radiation(state, source) && w8b_radiation_gains_life(state, player)
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: as the precombat main phase begins, the active player mills a card per rad counter, then loses 1 life and removes a rad counter per nonland card milled; lands milled cost nothing, a short library gives what it has, a player without rad counters does nothing, and only the active player's counters count; a player with "you gain life rather than lose life from radiation" gains that life instead.
+    //! Goal: each player with rad counters gets one object for their radiation, two players at once an object each, and one who has it gets no second; a loss of life from radiation, and no other, is a gain for the player whose permanent says so.
     use std::sync::Arc;
 
-    use mtg_cards::CardDefinition;
+    use mtg_cards::ability::Ability;
+    use mtg_cards::modify::GameRule;
+    use mtg_cards::refs::{Ref, ZoneKind};
     use rstest::rstest;
 
     use super::*;
     use crate::fixtures::{creature, setup};
+    use crate::fold::apply_event;
 
-    const ME: PlayerId = PlayerId(0);
-
-    fn land(name: &str) -> Arc<CardDefinition> {
-        Arc::new(CardDefinition::new(name).with_type(CardType::Land))
-    }
-
-    /// Seat 0 holds `rad` rad counters over a library whose top cards are `top` ('L' a land, 'C' a creature), the
-    /// first letter on top; seat 1 holds five rad counters.
-    fn game(rad: u32, top: &str) -> GameState {
-        let mut setup = setup(vec![Vec::new(); 2], vec![Vec::new(); 2]);
-        setup.players[0].library = top
-            .chars()
-            .enumerate()
-            .map(|(n, c)| match c {
-                'L' => land(&format!("Land {n}")),
-                _ => creature(&format!("Bear {n}"), 2, 2),
-            })
-            .collect();
-        setup.players[0].counters = vec![(w7b_rad(), rad)];
-        setup.players[1].counters = vec![(w7b_rad(), 5)];
-        GameState::from_setup(&setup).unwrap()
-    }
-
-    /// (cards milled, life lost, rad counters removed).
-    fn outcome(events: &[Event]) -> (usize, u32, i32) {
-        let milled = events
-            .iter()
-            .filter(|e| matches!(e, Event::ZoneChanged { cause: ZoneCause::Milled, from: Zone::Library(p), .. } if *p == ME))
-            .count();
-        let lost = events
-            .iter()
-            .map(|e| match e {
-                Event::LifeLost { player, amount } if *player == ME => *amount,
-                _ => 0,
-            })
-            .sum();
-        let removed = events
-            .iter()
-            .map(|e| match e {
-                Event::CountersChanged(c) if c.on == Target::Player(ME) => -c.delta,
-                _ => 0,
-            })
-            .sum();
-        (milled, lost, removed)
-    }
-
-    #[rstest]
-    #[case::no_rad_counters(0, "CCC", (0, 0, 0))]
-    #[case::all_nonland(3, "CCCC", (3, 3, 3))]
-    #[case::lands_cost_nothing(3, "LCLC", (3, 1, 1))]
-    #[case::only_lands(2, "LLC", (2, 0, 0))]
-    #[case::short_library(4, "CL", (2, 1, 1))]
-    #[case::empty_library(2, "", (0, 0, 0))]
-    fn the_rad_rule_mills_and_counts_the_nonland_cards(
-        #[case] rad: u32,
-        #[case] top: &str,
-        #[case] expected: (usize, u32, i32),
-    ) {
-        let game = game(rad, top);
-        let events = w7b_precombat_rad(&game);
-        assert_eq!(outcome(&events), expected);
-        let others = events.iter().any(|e| match e {
-            Event::CountersChanged(c) => c.on != Target::Player(ME),
-            Event::LifeLost { player, .. } => *player != ME,
-            _ => false,
-        });
-        assert!(!others, "only the active player's rad counters count");
-    }
-
-    #[test]
-    fn the_cards_milled_are_the_top_ones_in_order() {
-        let game = game(2, "CLC");
-        let library = game.zone(Zone::Library(ME)).to_vec();
-        let moved: Vec<_> = w7b_precombat_rad(&game)
-            .iter()
-            .filter_map(|e| match e {
-                Event::ZoneChanged { object, .. } => Some(*object),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(
-            moved,
-            library.iter().rev().take(2).copied().collect::<Vec<_>>()
-        );
-    }
-
-    /// Seat 0 holds three rad counters over "CLC" and the permanent with "you gain life rather than lose life from
-    /// radiation" is on the battlefield of seat `holder`.
-    fn w8b_thespian_game(holder: usize) -> GameState {
-        use mtg_cards::ability::Ability;
-        use mtg_cards::modify::GameRule;
-        use mtg_cards::refs::{Ref, ZoneKind};
+    fn game(rad: &[u32]) -> GameState {
         let thespian = Arc::new(creature("Thespian", 7, 7).as_ref().clone().with_rules(
             Ability::Rule {
                 rule: GameRule::RadiationGainsLife(Ref::You),
@@ -195,35 +76,55 @@ mod tests {
                 from: ZoneKind::Battlefield,
             },
         ));
-        let mut battlefields = vec![Vec::new(); 2];
-        battlefields[holder] = vec![thespian];
-        let mut setup = setup(vec![Vec::new(); 2], battlefields);
-        setup.players[0].library =
-            vec![creature("Bear", 2, 2), land("Land"), creature("Cub", 1, 1)];
-        setup.players[0].counters = vec![(w7b_rad(), 3)];
+        let mut battlefields = vec![Vec::new(); rad.len()];
+        battlefields[0] = vec![thespian];
+        let mut setup = setup(vec![Vec::new(); rad.len()], battlefields);
+        for (seat, count) in rad.iter().enumerate() {
+            if *count > 0 {
+                setup.players[seat].counters = vec![(w7b_rad(), *count)];
+            }
+        }
         GameState::from_setup(&setup).unwrap()
     }
 
     #[rstest]
-    #[case::my_thespian(0, 2, 0)]
-    #[case::an_opponents_thespian(1, 0, 2)]
-    fn w8b_radiation_gains_life_for_its_controller_alone(
-        #[case] holder: usize,
-        #[case] gained: u32,
-        #[case] lost: u32,
-    ) {
-        let events = w7b_precombat_rad(&w8b_thespian_game(holder));
-        let (milled, life_lost, removed) = outcome(&events);
-        let life_gained: u32 = events
+    #[case::nobody(&[0, 0], &[])]
+    #[case::one(&[0, 3], &[1])]
+    #[case::two_at_once(&[1, 0, 2, 0], &[0, 2])]
+    fn each_player_with_rad_counters_gets_one_object(#[case] rad: &[u32], #[case] seats: &[u64]) {
+        let mut state = game(rad);
+        let events = sync(&state);
+        let of: Vec<u64> = events
             .iter()
-            .map(|e| match e {
-                Event::LifeGained { player, amount } if *player == ME => *amount,
-                _ => 0,
+            .map(|event| match event {
+                Event::RadiationBegan { player, .. } => player.0,
+                other => panic!("{other:?}"),
             })
-            .sum();
-        assert_eq!(
-            (milled, life_gained, life_lost, removed),
-            (3, gained, lost, 2)
-        );
+            .collect();
+        assert_eq!(of, seats);
+        for event in &events {
+            apply_event(&mut state, event).unwrap();
+        }
+        assert!(sync(&state).is_empty(), "one object each");
+    }
+
+    #[test]
+    fn only_radiation_and_only_for_its_controller_is_a_gain() {
+        let mut state = game(&[1, 1]);
+        let events = sync(&state);
+        let made: Vec<ObjectId> = events
+            .iter()
+            .map(|event| match event {
+                Event::RadiationBegan { object, .. } => *object,
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        for event in &events {
+            apply_event(&mut state, event).unwrap();
+        }
+        let thespian = state.zone(Zone::Battlefield)[0];
+        assert!(gains_from(&state, made[0], PlayerId(0)));
+        assert!(!gains_from(&state, made[1], PlayerId(1)));
+        assert!(!gains_from(&state, thespian, PlayerId(0)));
     }
 }

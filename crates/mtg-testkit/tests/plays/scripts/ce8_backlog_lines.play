@@ -1,0 +1,129 @@
+=== 702.26, 603.2c: a permanent that phases out and a card exiled trigger The War Doctor once each
+players 2
+bf 0 The War Doctor; Plains*8; Grizzly Bears
+bf 1 Serra Angel
+hand 0 Swords to Plowshares; Slip Out the Back
+bf 0 Island*2
+do
+cast Swords to Plowshares > Serra Angel
+settle
+on The War Doctor time 1
+cast Slip Out the Back > Grizzly Bears
+settle
+on The War Doctor time 2
+=== the attacking player chooses the target of Curse of Inertia and what becomes of it
+players 4
+bf 0 Island*3
+bf 1 Grizzly Bears; Serra Angel !t; Mountain
+hand 0 Curse of Inertia
+do
+cast Curse of Inertia > p0
+settle
+until 2.Att
+attack Grizzly Bears>0
+ask choose-targets 1
+target Serra Angel
+settle
+y
+ask choose-option 0
+opt 1
+untapped Serra Angel
+=== Seasoned Dungeoneer: the initiative ventures and the explorer gains protection from creatures
+players 2
+bf 0 Seasoned Dungeoneer
+lib 0 Forest; Forest*9
+bf 1 Grizzly Bears
+do
+until Att
+attack Seasoned Dungeoneer>1
+ask choose-targets 0
+target Seasoned Dungeoneer
+settle
+size hand 0 1
+refuse block Grizzly Bears>Seasoned Dungeoneer
+=== Skull Storm: an opponent without a creature loses half their life, rounded up
+players 4
+life 2 15
+bf 0 Swamp*9
+bf 1 Grizzly Bears
+hand 0 Skull Storm
+do
+cast Skull Storm
+settle
+count 1 Grizzly Bears 0
+life 1 20
+life 2 7
+life 3 10
+=== Regal Sliver: the monarch's Slivers grow, else its controller becomes the monarch
+players 2
+bf 0 Plains*8
+hand 0 Regal Sliver*2
+do
+cast Regal Sliver
+settle
+pt Regal Sliver 3/3
+cast Regal Sliver
+settle
+pt Regal Sliver~1 5/5
+pt Regal Sliver~2 5/5
+=== Allied Strategies counts the basic land types of the player who draws
+players 2
+bf 0 Island*5
+bf 1 Plains; Forest; Swamp; Forest
+lib 1 Island*9
+hand 0 Allied Strategies
+do
+cast Allied Strategies > p1
+settle
+size hand 1 3
+=== Unnatural Aggression exiles the opposing creature that would die of the fight
+players 2
+bf 0 Serra Angel; Forest*3
+bf 1 Grizzly Bears
+hand 0 Unnatural Aggression
+do
+cast Unnatural Aggression > Serra Angel | Grizzly Bears
+settle
+size gy 1 0
+size exile 1
+=== Petrified Hamlet: only a land name can be named, and lands of it lose their other abilities' use
+players 2
+bf 0 Forest
+bf 1 Boseiju, Who Endures; Grizzly Bears
+hand 0 Petrified Hamlet
+do
+land Petrified Hamlet
+settle
+refuse name Grizzly Bears
+name Boseiju, Who Endures
+settle
+=== From the Catacombs: the creature returned is exiled instead of dying, and its player takes the initiative
+players 2
+bf 0 Swamp*5; Mountain
+gy 1 Grizzly Bears
+hand 0 From the Catacombs; Lightning Bolt
+do
+cast From the Catacombs > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+ask choose-cards 0
+cards Forest
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+size gy 1 0
+=== Sarevok's Tome makes two colorless instead of one while you have the initiative
+players 2
+bf 0 Island*4; Sarevok's Tome
+hand 0 Sarevok's Tome
+do
+mana Sarevok's Tome
+pool 0 C
+until 3.Main1
+cast Sarevok's Tome
+settle
+cards Forest
+settle
+mana Sarevok's Tome
+pool 0 CC

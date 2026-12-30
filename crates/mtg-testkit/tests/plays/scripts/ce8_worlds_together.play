@@ -1,0 +1,44 @@
+=== 704.5k: world permanents that enter at the same time all go, an older one too (Open the Vaults)
+players 2
+bf 0 Plains*6
+bf 1 Gravity Sphere
+gy 0 Nether Void
+gy 1 Storm World
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+count 0 Nether Void 0
+count 1 Storm World 0
+count 1 Gravity Sphere 0
+=== 704.5k: one that enters alone is the newest and stays
+players 4
+bf 0 Plains*6
+bf 1 Gravity Sphere
+bf 3 Sol Ring
+gy 0 Nether Void
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+count 0 Nether Void 1
+count 1 Gravity Sphere 0
+=== 704.5k: permanents that become copies of a world permanent together all go, and so does the older one (Mirrorform)
+players 2
+bf 0 Gravity Sphere; Grizzly Bears; Sol Ring; Island*6
+hand 0 Mirrorform
+do
+cast Mirrorform > Gravity Sphere
+settle
+count 0 Gravity Sphere 0
+zone gy 0 Mirrorform; Gravity Sphere; Grizzly Bears; Sol Ring
+=== 704.5k: a permanent that becomes a copy of a world permanent is newer than it, however long it has been there (Mirrorform)
+players 2
+bf 0 Grizzly Bears; Island*6
+bf 1 Gravity Sphere
+hand 0 Mirrorform
+do
+cast Mirrorform > Gravity Sphere
+settle
+count 0 Gravity Sphere 1
+count 1 Gravity Sphere 0

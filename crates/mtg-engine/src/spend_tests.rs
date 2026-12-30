@@ -29,6 +29,7 @@ fn spell_of(types: &[CardType], has_x: bool) -> Spend {
         r112_x_one_each: 0,
         snow_any_color: false,
         ce7_wishes: Vec::new(),
+        ce8_reserved: 0,
         has_colorless: false,
     }
 }
@@ -43,6 +44,7 @@ fn ability(has_x: bool) -> Spend {
         r112_x_one_each: 0,
         snow_any_color: false,
         ce7_wishes: Vec::new(),
+        ce8_reserved: 0,
         has_colorless: false,
     }
 }

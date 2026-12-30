@@ -1013,7 +1013,8 @@ impl InvariantChecker {
             }
             Event::SpeedChanged {
                 object: Some(_), ..
-            } => self.expected_objects += 1,
+            }
+            | Event::RadiationBegan { .. } => self.expected_objects += 1,
             Event::ObjectLeftGame { object } if self.w15a_initiative == Some(*object) => {
                 self.w15a_initiative = None;
             }

@@ -84,48 +84,51 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
             }
             Progress::Events(vec![grant(state)])
         }
-        // The Sagas of each active player get a lore counter as the precombat main phase begins (CR 714.3b), and
-        // the rad counters of the active player mill (CR 725.2), then they roll to visit their Attractions (CR 505.5).
+        // The Sagas of each active player get a lore counter as the precombat main phase begins (CR 714.3b), then
+        // each rolls to visit their Attractions (CR 505.5); rad counters mill through the stack (`w7b_rad`).
         // A roll to visit that asks pauses the step after the counters and asks its questions one by one.
         Step::Main1 => {
             use crate::un33_attractions::Visit;
             // The crank asks once the marker moved; its answer grants priority, and so does a crank left with nothing
             // to choose.
             if let Some(player) = state.p170b.cranking {
-                return match crate::p170b_contraptions::crank_question(state) {
-                    Some(decision) => Progress::Decide(decision),
-                    None => Progress::Events(vec![
-                        Event::P170bCranked {
-                            player,
-                            sprocket: state.sprocket_marker(player).unwrap_or(1),
-                            contraptions: Vec::new(),
-                        },
-                        grant(state),
-                    ]),
-                };
+                if let Some(decision) = crate::p170b_contraptions::crank_question(state) {
+                    return Progress::Decide(decision);
+                }
+                let mut events = vec![Event::P170bCranked {
+                    player,
+                    sprocket: state.sprocket_marker(player).unwrap_or(1),
+                    contraptions: Vec::new(),
+                }];
+                events.extend(crate::p170b_contraptions::grant_after(state));
+                return Progress::Events(events);
             }
-            let visiting = crate::un33_attractions::r706_visiting(state);
             let mut events = Vec::new();
-            if !visiting {
+            // Each player of a team that shares its turn rolls and cranks in turn, so the step comes back here.
+            if !crate::un33_attractions::under_way(state)
+                && !crate::p170b_contraptions::under_way(state)
+            {
                 events.extend(crate::saga::precombat_counters(state));
-                events.extend(crate::w7b_rad::w7b_precombat_rad(state));
             }
             match crate::un33_attractions::precombat(state) {
                 Visit::Rolled(rolled) => events.extend(rolled),
-                Visit::Asks(asked) => {
+                Visit::Next(rolled) => {
+                    events.extend(rolled);
+                    return Progress::Events(events);
+                }
+                Visit::Asks(player, asked) => {
                     if let Some(decision) = *asked {
                         return Progress::Decide(decision);
                     }
-                    if let Some(player) = active {
-                        events.push(Event::R706VisitAsks { player });
-                    }
+                    events.push(Event::R706VisitAsks { player });
                     return Progress::Events(events);
                 }
             }
             // Then the sprocket marker moves while the player controls a Contraption, and a crank asks after it.
-            if let Some((moved, asks)) = crate::p170b_contraptions::precombat(state) {
+            if let Some(moved) = crate::p170b_contraptions::precombat(state) {
+                let goes_on = crate::p170b_contraptions::goes_on(state, &moved);
                 events.push(moved);
-                if asks {
+                if goes_on {
                     return Progress::Events(events);
                 }
             }
@@ -745,6 +748,7 @@ fn wear_off(state: &GameState) -> Vec<Event> {
                 next_turn_of: None,
                 attached_by: None,
                 r6104_tapped: None,
+                ce8_left: None,
                 r707_static: None,
                 r513_end_step: false,
             }),

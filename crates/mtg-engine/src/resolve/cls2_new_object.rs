@@ -52,3 +52,74 @@ impl<'a> Scope<'a> {
             })
     }
 }
+
+#[cfg(test)]
+mod ce8_corpus {
+    //! Goal: a card or draft that follows itself through a zone change by `Arrived` without a look at the cause does so only after a move of its own: the event it triggers on is that move, or its cost was (CR 400.7e, 400.7f, 400.7j).
+    use serde_json::Value;
+
+    /// Whether the move the ability follows its card through is its own event or its own cost.
+    fn moves_itself(kind: &str, ability: &Value) -> bool {
+        let said = |key: &str| ability.get(key).map_or_default(Value::to_string);
+        if kind == "Activated" {
+            return ["ExileSelf", "SacrificeSelf", "DiscardSelf"]
+                .iter()
+                .any(|cost| said("cost").contains(cost));
+        }
+        let when = said("when");
+        ["ZoneChange", "Sacrificed", "Discarded"]
+            .iter()
+            .any(|event| when.contains(event))
+            && ["\"This\"", "\"Attached\""]
+                .iter()
+                .any(|what| when.contains(what))
+    }
+
+    /// The abilities of `value` that follow their own card without its own move.
+    fn astray(value: &Value, around: Option<(&str, &Value)>, name: &str, found: &mut Vec<String>) {
+        match value {
+            Value::Object(map) => {
+                if map.get("Arrived").is_some_and(|by| by["of"] == "This")
+                    && !around.is_some_and(|(kind, ability)| moves_itself(kind, ability))
+                {
+                    found.push(name.to_owned());
+                }
+                for (key, body) in map {
+                    let inner = matches!(key.as_str(), "Triggered" | "Activated")
+                        .then_some((key.as_str(), body))
+                        .or(around);
+                    astray(body, inner, name, found);
+                }
+            }
+            Value::Array(items) => {
+                for item in items {
+                    astray(item, around, name, found);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn a_card_that_follows_itself_does_so_through_its_own_move() {
+        let mut found = Vec::new();
+        let mut seen = 0;
+        for dir in ["../mtg-cards/cards", "../mtg-cli/drafts"] {
+            for file in std::fs::read_dir(dir).unwrap() {
+                let path = file.unwrap().path();
+                if path.extension().is_none_or(|kind| kind != "json") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).unwrap();
+                if text.contains("\"Arrived\"") {
+                    seen += 1;
+                    let card = serde_json::from_str(&text).unwrap();
+                    let name = path.file_stem().unwrap().to_string_lossy();
+                    astray(&card, None, &name, &mut found);
+                }
+            }
+        }
+        assert!(seen > 40, "{seen} cards name what arrived");
+        assert!(found.is_empty(), "{found:?}");
+    }
+}

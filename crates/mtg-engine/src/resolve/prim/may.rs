@@ -96,6 +96,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 /// Whether what may be done can't be: to tap what is tapped or gone, to untap what is untapped or gone, or to draw more
 /// cards than a limit on draws leaves (CR 608.2d). Only a single thing to do is read, with or without an "if you do".
 fn impossible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
+    if super::ce7_hosts::ce8_nothing_to_attach(cx, effects)? {
+        return Ok(true);
+    }
     let [first, rest @ ..] = effects else {
         return Ok(false);
     };

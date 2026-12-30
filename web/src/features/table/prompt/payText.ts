@@ -75,6 +75,10 @@ function symbolWords(symbol: ManaSymbol): string {
       return `colorless or ${colorName(shape.color)}`
     case 'colorlessPhyrexian':
       return `colorless or ${life}`
+    case 'monoHybridPhyrexian':
+      return `${colorName(shape.color)}, 2 generic or ${life}`
+    case 'colorlessHybridPhyrexian':
+      return `colorless, ${colorName(shape.color)} or ${life}`
     case 'snow':
       return 'snow'
   }

@@ -862,9 +862,14 @@ impl LayersCache {
         if *left == Left::Nothing || !self.is_kept() {
             return self.reset();
         }
-        if let Left::Except { changed, read } = left {
+        if let Left::Except {
+            changed,
+            read,
+            lists,
+        } = left
+        {
             let known = (!read).then(|| self.0.read_but_for(changed)).flatten();
-            return self.keep_all_but(changed, known);
+            return self.keep_all_but(changed, known, *lists);
         }
         if let Some(kept) = Arc::get_mut(&mut self.0) {
             kept.bare.take();
@@ -914,9 +919,9 @@ impl LayersCache {
     /// from before the event.
     pub(crate) fn keep_folded(&mut self, left: &Left) {
         match left {
-            Left::Except { changed, .. } if self.is_kept() => {
+            Left::Except { changed, lists, .. } if self.is_kept() => {
                 let known = self.0.read_before.clone();
-                self.keep_all_but(changed, known);
+                self.keep_all_but(changed, known, *lists);
             }
             _ => self.keep(left),
         }
@@ -928,13 +933,14 @@ impl LayersCache {
     }
 
     /// Keeps the layers for every permanent but those `changed`, which the next reading works out (`patched`), and what is
-    /// known of what the permanents read.
+    /// known of what the permanents read; the lists too when they hold for all others.
     fn keep_all_but(
         &mut self,
         changed: &[ObjectId],
         read_before: Option<(Arc<still::Standing>, Vec<ObjectId>)>,
+        lists: bool,
     ) {
-        let lists_before = Some(self.0.lists_but_for(changed));
+        let lists_before = lists.then(|| self.0.lists_but_for(changed));
         let (slot, stale) = match Arc::get_mut(&mut self.0) {
             Some(kept) if kept.derived.get().is_none() => kept.before.take(),
             Some(_) => None,
@@ -1120,7 +1126,8 @@ impl GameState {
         });
         debug_assert!(
             **kept == *crate::card_facts::working(self),
-            "an object works or works no more"
+            "an object works or works no more: {:?}",
+            crate::card_facts::differs(self, kept)
         );
         kept.as_ref().into()
     }

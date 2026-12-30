@@ -111,6 +111,12 @@ impl FreshIds {
                 speed: *speed,
                 object: Some(ObjectId(state.next_object)),
             }),
+            Event::RadiationBegan { player, object } if object.get() < state.next_object => {
+                Some(Event::RadiationBegan {
+                    player: *player,
+                    object: ObjectId(state.next_object),
+                })
+            }
             Event::InitiativeTaken { player, object }
                 if object.get() < state.next_object
                     && state

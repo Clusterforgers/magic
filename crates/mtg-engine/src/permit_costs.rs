@@ -38,6 +38,18 @@ pub(crate) fn added<'a>(permissions: impl IntoIterator<Item = &'a Cast>) -> Opti
 }
 
 impl Added {
+    /// Both costs.
+    pub(crate) fn and(mut self, other: Added) -> Added {
+        self.mana = other
+            .mana
+            .symbols()
+            .iter()
+            .copied()
+            .fold(self.mana, ManaCost::with);
+        self.parts.extend(other.parts);
+        self
+    }
+
     /// The way with the added cost paid too; `printed` is the mana cost of the card, which a way with no mana of its own pays.
     pub(crate) fn onto(self, mut way: Way, printed: Option<&ManaCost>) -> Way {
         if self.mana == ManaCost::ZERO && self.parts.is_empty() {

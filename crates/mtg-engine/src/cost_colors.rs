@@ -49,6 +49,8 @@ pub fn recolored(cost: &ManaCost, colors: &BTreeMap<Color, Color>) -> ManaCost {
         ManaSymbol::Phyrexian(c) => ManaSymbol::Phyrexian(to(c)),
         ManaSymbol::HybridPhyrexian(a, b) => ManaSymbol::HybridPhyrexian(to(a), to(b)),
         ManaSymbol::ColorlessHybrid(c) => ManaSymbol::ColorlessHybrid(to(c)),
+        ManaSymbol::MonoHybridPhyrexian(c) => ManaSymbol::MonoHybridPhyrexian(to(c)),
+        ManaSymbol::ColorlessHybridPhyrexian(c) => ManaSymbol::ColorlessHybridPhyrexian(to(c)),
         other @ (ManaSymbol::Generic(_)
         | ManaSymbol::Colorless
         | ManaSymbol::ColorlessPhyrexian

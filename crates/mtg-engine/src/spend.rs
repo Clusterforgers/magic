@@ -84,6 +84,10 @@ pub struct Spend {
     #[serde(skip)]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub ce7_wishes: Vec<crate::ce7_spend_wishes::SpendWish>,
+    /// The life the other parts of the cost pay, which has to be there after the damage the sources deal (`ce8_dealt`).
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub ce8_reserved: u32,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -170,6 +174,7 @@ impl Spend {
                 crate::rules::permission_spends_as(state, caster, object, SpendAs::SnowAsAnyColor)
             }),
             ce7_wishes: Vec::new(),
+            ce8_reserved: 0,
         }
     }
 
@@ -233,6 +238,7 @@ impl Spend {
             r112_x_one_each: 0,
             snow_any_color: false,
             ce7_wishes: Vec::new(),
+            ce8_reserved: 0,
         }
     }
 

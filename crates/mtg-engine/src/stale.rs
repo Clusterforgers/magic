@@ -130,6 +130,9 @@ impl GameState {
             day_night: _,
             // A designation of a player who left is read by nobody: every reader asks about a player in the game.
             citys_blessing: _,
+            ce8_worlds: _,
+            // A question of a player who left is asked of nobody (`ce8_graves::decision`).
+            ce8_graves: _,
             enduring_story: _,
             speeds: _,
             w11d: _,

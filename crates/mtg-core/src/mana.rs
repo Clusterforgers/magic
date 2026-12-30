@@ -125,6 +125,11 @@ pub enum ManaSymbol {
     ColorlessHybrid(Color),
     /// The colorless Phyrexian symbol `{C/P}`: one colorless mana or 2 life.
     ColorlessPhyrexian,
+    /// A monocolored hybrid symbol whose color may be paid with life, `{2/B/P}`: one mana of the colour, two generic mana or
+    /// 2 life. No card prints it; it is `{2/B}` under "you may pay 2 life rather than pay that mana".
+    MonoHybridPhyrexian(Color),
+    /// A colorless hybrid symbol whose color may be paid with life, `{C/B/P}`, made from `{C/B}` in the same way.
+    ColorlessHybridPhyrexian(Color),
     /// The snow symbol `{S}`: one mana from a snow source (CR 107.4h).
     Snow,
 }
@@ -147,7 +152,7 @@ impl ManaSymbol {
     pub const fn mana_value(self) -> u32 {
         match self {
             ManaSymbol::Generic(n) => n,
-            ManaSymbol::MonoHybrid(_) => 2,
+            ManaSymbol::MonoHybrid(_) | ManaSymbol::MonoHybridPhyrexian(_) => 2,
             _ => 1,
         }
     }
@@ -162,7 +167,9 @@ impl ManaSymbol {
             ManaSymbol::Colored(c)
             | ManaSymbol::MonoHybrid(c)
             | ManaSymbol::Phyrexian(c)
-            | ManaSymbol::ColorlessHybrid(c) => ColorSet::EMPTY.with(c),
+            | ManaSymbol::ColorlessHybrid(c)
+            | ManaSymbol::MonoHybridPhyrexian(c)
+            | ManaSymbol::ColorlessHybridPhyrexian(c) => ColorSet::EMPTY.with(c),
             ManaSymbol::Hybrid(a, b) | ManaSymbol::HybridPhyrexian(a, b) => {
                 ColorSet::EMPTY.with(a).with(b)
             }
@@ -184,6 +191,8 @@ impl ManaSymbol {
             ManaSymbol::Phyrexian(_)
                 | ManaSymbol::HybridPhyrexian(_, _)
                 | ManaSymbol::ColorlessPhyrexian
+                | ManaSymbol::MonoHybridPhyrexian(_)
+                | ManaSymbol::ColorlessHybridPhyrexian(_)
         )
     }
 
@@ -202,6 +211,12 @@ impl ManaSymbol {
             ManaSymbol::HybridPhyrexian(a, b) => vec![Mana(a), Mana(b), Life(PHYREXIAN_LIFE)],
             ManaSymbol::ColorlessHybrid(c) => vec![Mana(c), Colorless],
             ManaSymbol::ColorlessPhyrexian => vec![Colorless, Life(PHYREXIAN_LIFE)],
+            ManaSymbol::MonoHybridPhyrexian(c) => {
+                vec![Mana(c), Generic(2), Life(PHYREXIAN_LIFE)]
+            }
+            ManaSymbol::ColorlessHybridPhyrexian(c) => {
+                vec![Mana(c), Colorless, Life(PHYREXIAN_LIFE)]
+            }
         }
     }
 
@@ -238,6 +253,8 @@ impl ManaSymbol {
             ManaSymbol::Phyrexian(c) => (6, c.index()),
             ManaSymbol::ColorlessPhyrexian => (7, 0),
             ManaSymbol::Snow => (9, 0),
+            ManaSymbol::MonoHybridPhyrexian(c) => (10, c.index()),
+            ManaSymbol::ColorlessHybridPhyrexian(c) => (11, c.index()),
             ManaSymbol::HybridPhyrexian(a, b) => (8, pair(a, b)),
         }
     }
@@ -261,6 +278,8 @@ impl fmt::Display for ManaSymbol {
             }
             ManaSymbol::ColorlessHybrid(c) => write!(f, "{{C/{}}}", letter(c)),
             ManaSymbol::ColorlessPhyrexian => f.write_str("{C/P}"),
+            ManaSymbol::MonoHybridPhyrexian(c) => write!(f, "{{2/{}/P}}", letter(c)),
+            ManaSymbol::ColorlessHybridPhyrexian(c) => write!(f, "{{C/{}/P}}", letter(c)),
             ManaSymbol::Snow => f.write_str("{S}"),
         }
     }
@@ -430,6 +449,10 @@ impl ManaCost {
             ManaSymbol::Hybrid(one, other) if [*one, *other].contains(&color) => {
                 ManaSymbol::HybridPhyrexian(*one, *other)
             }
+            ManaSymbol::MonoHybrid(own) if *own == color => ManaSymbol::MonoHybridPhyrexian(color),
+            ManaSymbol::ColorlessHybrid(own) if *own == color => {
+                ManaSymbol::ColorlessHybridPhyrexian(color)
+            }
             other => *other,
         }))
     }
@@ -576,6 +599,8 @@ fn parse_symbol(symbol: &str) -> Result<ManaSymbol, ParseManaCostError> {
             (Some(a), Some(b)) if a != b => Some(ManaSymbol::Hybrid(a, b)),
             _ => None,
         },
+        ["2", c, "P"] => color_of(c).map(ManaSymbol::MonoHybridPhyrexian),
+        ["C", c, "P"] => color_of(c).map(ManaSymbol::ColorlessHybridPhyrexian),
         [a, b, "P"] => match (color_of(a), color_of(b)) {
             (Some(a), Some(b)) if a != b => Some(ManaSymbol::HybridPhyrexian(a, b)),
             _ => None,
@@ -642,6 +667,8 @@ mod tests {
     #[case::mixed("{2}{W/P}{G/U/P}", 4, "WUG")]
     #[case::boros_reckoner("{R/W}{R/W}{R/W}", 3, "RW")]
     #[case::reaper_king("{2/W}{2/U}{2/B}{2/R}{2/G}", 10, "WUBRG")]
+    #[case::monocolored_hybrid_or_life("{2/W/P}", 2, "W")]
+    #[case::colorless_hybrid_or_life("{C/W/P}", 1, "W")]
     #[case::kozilek_compleated("{8}{C/P}{C/P}", 10, "")]
     fn parses_value_and_colors(#[case] text: &str, #[case] value: u32, #[case] colors: &str) {
         let cost = ManaCost::parse(text).unwrap();
@@ -660,6 +687,7 @@ mod tests {
     #[case("{U/G/P}", "{G/U/P}")]
     #[case("{C/W}", "{C/W}")]
     #[case("{C/P}", "{C/P}")]
+    #[case("{C/B/P}{2/B/P}{S}", "{S}{2/B/P}{C/B/P}")]
     #[case("{G}{2}{W/P}", "{2}{G}{W/P}")]
     #[case("{G/U/P}{W/P}{2}", "{2}{W/P}{G/U/P}")]
     #[case("{1}{1}", "{2}")]
@@ -789,6 +817,7 @@ mod tests {
     #[case("{1}{B/P}{B/P}", 2)]
     #[case("{G/U/P}{C/P}{W/P}", 3)]
     #[case("{R/W}{2/W}{C/W}", 0)]
+    #[case("{2/W/P}{C/W/P}", 2)]
     #[case("{3}{G}", 0)]
     fn counts_the_symbols_life_can_pay(#[case] text: &str, #[case] count: u32) {
         assert_eq!(ManaCost::parse(text).unwrap().life_symbols(), count);
@@ -807,6 +836,14 @@ mod tests {
     )]
     #[case(ManaSymbol::ColorlessHybrid(White), vec![SymbolPayment::Color(White), SymbolPayment::Colorless])]
     #[case(ManaSymbol::ColorlessPhyrexian, vec![SymbolPayment::Colorless, SymbolPayment::Life(2)])]
+    #[case(
+        ManaSymbol::MonoHybridPhyrexian(Black),
+        vec![SymbolPayment::Color(Black), SymbolPayment::Generic(2), SymbolPayment::Life(2)]
+    )]
+    #[case(
+        ManaSymbol::ColorlessHybridPhyrexian(Black),
+        vec![SymbolPayment::Color(Black), SymbolPayment::Colorless, SymbolPayment::Life(2)]
+    )]
     fn each_symbol_lists_its_ways_to_be_paid(
         #[case] symbol: ManaSymbol,
         #[case] ways: Vec<SymbolPayment>,
@@ -838,6 +875,7 @@ mod tests {
     #[case::hybrid_phyrexian("{G/U/P}", &[("{G}", 0), ("{U}", 0), ("{0}", 2)])]
     #[case::colorless_hybrid("{C/W}", &[("{W}", 0), ("{C}", 0)])]
     #[case::colorless_phyrexian("{C/P}", &[("{C}", 0), ("{0}", 2)])]
+    #[case::monocolored_or_life("{2/W/P}", &[("{W}", 0), ("{2}", 0), ("{0}", 2)])]
     #[case::generic_choices_merge("{2/W}{2/W}", &[("{W}{W}", 0), ("{2}{W}", 0), ("{4}", 0)])]
     fn resolutions_list_every_choice_once(#[case] text: &str, #[case] expected: &[(&str, u32)]) {
         let expected: Vec<(String, u32)> = expected
@@ -873,6 +911,8 @@ mod tests {
                 .prop_map(|(a, b)| ManaSymbol::HybridPhyrexian(a, b)),
             color_strategy().prop_map(ManaSymbol::ColorlessHybrid),
             Just(ManaSymbol::ColorlessPhyrexian),
+            color_strategy().prop_map(ManaSymbol::MonoHybridPhyrexian),
+            color_strategy().prop_map(ManaSymbol::ColorlessHybridPhyrexian),
         ]
     }
 
@@ -931,7 +971,7 @@ mod tests {
             let all = cost.resolutions();
             prop_assert!(!all.is_empty());
             prop_assert_eq!(all[0].life, 0, "the first choice is always mana alone");
-            let mono = cost.symbols().iter().filter(|s| matches!(s, ManaSymbol::MonoHybrid(_))).count();
+            let mono = cost.symbols().iter().filter(|s| matches!(s, ManaSymbol::MonoHybrid(_) | ManaSymbol::MonoHybridPhyrexian(_))).count();
             // Counting each symbol as one mana, then 2 per mono-hybrid paid with generic and 1 less per Phyrexian paid with life.
             let ones = cost.symbols().iter().map(|s| match s { ManaSymbol::Generic(n) => *n, _ => 1 }).sum::<u32>();
             let mut seen = HashSet::new();

@@ -14,6 +14,8 @@ describe('manaSymbolOf', () => {
     ['B/P', { Phyrexian: 'Black' }],
     ['G/U/P', { HybridPhyrexian: ['Green', 'Blue'] }],
     ['C/W', { ColorlessHybrid: 'White' }],
+    ['2/B/P', { MonoHybridPhyrexian: 'Black' }],
+    ['C/B/P', { ColorlessHybridPhyrexian: 'Black' }],
     ['C/P', 'ColorlessPhyrexian'],
     ['X', null],
     ['E', null],

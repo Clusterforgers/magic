@@ -1131,6 +1131,8 @@ enum Action {
     Ce6CardsTo(ZoneKind),
     /// The effects happen for the cards of a merged token, and the token goes where it was going (`ce6_token_piles`).
     Ce7CardsInstead(Vec<mtg_cards::effect::Effect>),
+    /// The cards of a merged token go into their owner's library, and not the token (`ce6_token_piles`).
+    Ce8CardsIntoLibrary(mtg_cards::effect::Place),
 }
 
 impl Action {
@@ -1950,6 +1952,13 @@ impl Pass<'_> {
                 }
                 ReplaceBy::Instead(effects) if step.ce6_takes_the_cards(at, source, &unit)? => {
                     Action::Ce7CardsInstead(effects)
+                }
+                ReplaceBy::IntoLibrary {
+                    place,
+                    optional: false,
+                    ..
+                } if step.ce6_takes_the_cards(at, source, &unit)? => {
+                    Action::Ce8CardsIntoLibrary(place)
                 }
                 by => Action::Replace(by),
             };
@@ -2849,7 +2858,7 @@ impl Pass<'_> {
         }
         let text = match &candidate.action {
             Action::Regenerate => "Regenerate the permanent instead (~).".to_owned(),
-            Action::Ce6CardsTo(_) | Action::Ce7CardsInstead(_) => {
+            Action::Ce6CardsTo(_) | Action::Ce7CardsInstead(_) | Action::Ce8CardsIntoLibrary(_) => {
                 "The cards of the token go elsewhere instead (~).".to_owned()
             }
             Action::Replace(ReplaceBy::Prevent) => "Prevent that damage (~).".to_owned(),
@@ -3178,6 +3187,15 @@ impl Pass<'_> {
                 {
                     let instead = Self::ce6_zone_for(moving, *kind);
                     self.ce6_part_cards(at, (object, from, to), instead, &applied);
+                }
+                return Ok(Applied::Done);
+            }
+            Action::Ce8CardsIntoLibrary(place) => {
+                if let Unit::Move {
+                    object, from, to, ..
+                } = unit
+                {
+                    self.ce8_cards_into_library(at, (object, from, to), *place, &applied);
                 }
                 return Ok(Applied::Done);
             }
@@ -4707,6 +4725,7 @@ impl Pass<'_> {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,

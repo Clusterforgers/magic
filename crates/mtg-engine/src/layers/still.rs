@@ -70,6 +70,8 @@ pub(crate) enum Left {
         /// Whether an ability of one of them read something for others ([`Standing::shared`]), so what the rest read is not
         /// known.
         read: bool,
+        /// Whether the lists of objects hold for all others.
+        lists: bool,
     },
     /// What the layers make of the permanents, while an object changed zones or came to be.
     Layers,
@@ -166,7 +168,12 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
         _ => match changed_by(state, event) {
             Some((changed, writes)) => {
                 let read = of_these(state, &changed).shared != Reads::NONE;
-                (Left::Except { changed, read }, writes)
+                let left = Left::Except {
+                    changed,
+                    read,
+                    lists: true,
+                };
+                (left, writes)
             }
             None => return Left::Nothing,
         },
@@ -183,12 +190,21 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
     if readers.is_empty() {
         return left;
     }
-    let (mut changed, read) = match left {
-        Left::Except { changed, read } => (changed, read),
-        _ => (Vec::new(), false),
+    // A card drawn, cast or done resolving changes its own place in the lists, and it is not among the readers.
+    let (mut changed, read, lists) = match left {
+        Left::Except {
+            changed,
+            read,
+            lists,
+        } => (changed, read, lists),
+        other => (Vec::new(), false, other == Left::LayersAndLists),
     };
     changed.extend(readers);
-    Left::Except { changed, read }
+    Left::Except {
+        changed,
+        read,
+        lists,
+    }
 }
 
 fn is_ability(state: &GameState, id: ObjectId) -> bool {
@@ -677,6 +693,7 @@ mod tests {
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
+    use mtg_cards::value::CastWay;
     use mtg_core::card::CardType;
     use mtg_core::ids::{ObjectId, PlayerId};
     use rstest::rstest;
@@ -685,7 +702,9 @@ mod tests {
     use super::super::tests::rules;
     use super::*;
     use crate::characteristics::characteristics;
+    use crate::choose::Choices;
     use crate::combat::AttackTarget;
+    use crate::events::ResolutionOutcome;
     use crate::events::ZoneCause;
     use crate::fixtures::{creature, state};
     use crate::fold::apply_event;
@@ -809,6 +828,46 @@ mod tests {
         #[case] times: u64,
     ) {
         assert_eq!(passes(table(ability)), times);
+    }
+
+    /// A card cast another way may work while it is a spell and works no more once it left the stack.
+    #[rstest]
+    fn the_lists_follow_a_spell_beside_a_permanent_that_reads_its_zones(
+        #[values("Graveyard", "Hand", "Stack", "Battlefield")] zone: &str,
+        #[values(None, Some(CastWay::Free), Some(CastWay::Flashback))] way: Option<CastWay>,
+    ) {
+        let power = format!(r#"{{"Count":[{{"In":"{zone}"}}]}}"#);
+        let reads = format!(
+            r#"{{"Static":{{"affected":"This","mods":[{{"ModifyPT":{{"power":{power},"toughness":0}}}}]}}}}"#
+        );
+        let mut game = table(&reads);
+        let object = named(&game, "Drawn");
+        let choices = Choices {
+            way,
+            ..Choices::default()
+        };
+        let events = [
+            Event::CardDrawn { player: ME, object },
+            Event::SpellCast {
+                player: ME,
+                object,
+                choices,
+            },
+            Event::ResolutionEnded {
+                object,
+                outcome: ResolutionOutcome::Countered,
+            },
+        ];
+        for event in events {
+            game.layers();
+            game.working_objects();
+            apply_event(&mut game, &event).unwrap();
+            assert_eq!(
+                *game.working_objects(),
+                *crate::card_facts::working(&game),
+                "{event:?}"
+            );
+        }
     }
 
     #[test]

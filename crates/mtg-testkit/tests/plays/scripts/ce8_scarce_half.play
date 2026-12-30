@@ -1,0 +1,54 @@
+=== 601.2b: a reduction goes to the generic half of the symbol whose color is missing: blue (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Mountain; Forest; Plains; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 3
+=== 601.2b: with blue missing and one land less it is not payable (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Mountain; Forest; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cannot cast Dragonclaw Strike
+=== 601.2b: a reduction goes to the generic half of the symbol whose color is missing: red (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Forest; Plains; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 3
+=== 601.2b: with red missing and one land less it is not payable (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Forest; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cannot cast Dragonclaw Strike
+=== 601.2b: a reduction goes to the generic half of the symbol whose color is missing: green (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Mountain; Plains; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 3
+=== 601.2b: with green missing and one land less it is not payable (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Mountain; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cannot cast Dragonclaw Strike
+=== 601.2f: two reductions leave one symbol generic for nothing (Dragonclaw Strike)
+players 4
+bf 0 Ruby Medallion*2; Island; Mountain; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 2

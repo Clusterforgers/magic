@@ -1,6 +1,6 @@
 //! Answers that would make a cast unpayable or unlawful are left out as they are asked, and the question says why (CR 601.2b,
 //! 601.2c, 601.2e): more targets than the mana at hand pays for (Fireball, strive), a target that does not give the spell
-//! the flash it needs (Timely Ward), an object whose sacrifice takes too little off the cost (emerge, offering).
+//! the flash it needs (Timely Ward), a target taxed beyond the mana or life at hand (Icefall Regent, Terror of the Peaks), an object whose sacrifice takes too little off the cost (emerge, offering).
 
 use mtg_cards::ability::Ability;
 use mtg_cards::value::{Amount, CastWay, Condition};
@@ -83,6 +83,36 @@ pub(super) fn flash_targets(ctx: &Ctx<'_>, work: &Work<'_>, options: &mut Target
     if options.legal.len() < before {
         options.ce7_why = Some(Ce7Fewer::OnlyNow);
     }
+}
+
+/// Leaves out the targets that make the spell cost more than the player can pay ("spells that target this cost {2} more",
+/// CR 601.2f), and says so. With too few left the cast ends at the payment, which names the total.
+pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut TargetOptions) {
+    let What::Spell(spell) = ctx.what else {
+        return;
+    };
+    if options.legal.len() < 2 || !super::modifiers::ce8_taxes_targets(ctx, *spell) {
+        return;
+    }
+    let life = ctx
+        .state
+        .player(ctx.player)
+        .map_or(0, crate::player::Player::life);
+    let pays = |target: &&Target| {
+        let mut trial = choices.clone();
+        trial.targets.push(vec![**target]);
+        total::of(ctx, &trial).is_some_and(|mut total| {
+            total.life = (total.life).saturating_add(super::modifiers::life(ctx, &trial));
+            i64::from(total.life) <= i64::from(life.max(0)) && total::affordable(ctx, &total)
+        })
+    };
+    let left: Vec<Target> = options.legal.iter().filter(pays).copied().collect();
+    let least = usize::try_from(options.min.max(1)).unwrap_or(usize::MAX);
+    if left.len() < least || left.len() == options.legal.len() {
+        return;
+    }
+    options.legal = left;
+    options.ce7_why = Some(Ce7Fewer::Ce8Taxed);
 }
 
 /// Whether a permission to cast the spell now reads its targets.

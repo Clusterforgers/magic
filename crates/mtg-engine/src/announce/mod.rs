@@ -13,6 +13,7 @@ pub(crate) mod assist;
 pub(crate) mod barred;
 mod c9_emerge_reduce;
 mod ce7_payable;
+mod ce8_scarce_half;
 pub(crate) mod companion;
 mod division;
 mod dk1c5_unlock;

@@ -1,0 +1,29 @@
+=== 702.22j: the banding player decides that the attacker deals its damage as though it weren't blocked (Lone Wolf)
+players 2
+bf 0 Lone Wolf
+bf 1 Camel; Grizzly Bears
+do
+until Att
+attack Lone Wolf>1
+until Blk
+block Camel>Lone Wolf
+until Dmg
+ask assign-damage 1
+damage
+life 1 18
+count 1 Camel 1
+=== 702.22j: or that the blockers take it, all on one of them (Lone Wolf)
+players 4
+bf 0 Lone Wolf
+bf 2 Camel; Craw Wurm
+do
+until Att
+attack Lone Wolf>2
+until Blk
+block Camel>Lone Wolf; Craw Wurm>Lone Wolf
+until Dmg
+ask assign-damage 2
+damage Craw Wurm=2
+life 2 20
+count 2 Camel 1
+count 2 Craw Wurm 1

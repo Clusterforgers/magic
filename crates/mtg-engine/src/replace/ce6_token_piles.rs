@@ -3,13 +3,13 @@
 //! the permanent and its tokens go where they were going.
 
 use mtg_cards::ability::Ability;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Effect, Place};
 use mtg_cards::refs::Pred;
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 use mtg_core::ids::ObjectId;
 
 use super::w5d_instead::Ran;
-use super::{Candidate, Item, Origin, Pass, Source, Unit, slots_of};
+use super::{Candidate, Item, Origin, Pass, Slot, Source, Unit, slots_of};
 use crate::decision::Decision;
 use crate::error::EngineError;
 use crate::events::Event;
@@ -33,7 +33,12 @@ impl Pass<'_> {
             .is_some_and(|moving| moving.merged().is_some() && moving.is_token());
         let Ability::Replacement {
             when: ReplaceWhen::ZoneChange { what, from, to },
-            by: ReplaceBy::MoveTo(_) | ReplaceBy::Instead(_),
+            by:
+                ReplaceBy::MoveTo(_)
+                | ReplaceBy::Instead(_)
+                | ReplaceBy::IntoLibrary {
+                    optional: false, ..
+                },
             ..
         } = &*source.ability
         else {
@@ -89,6 +94,48 @@ impl Pass<'_> {
             }
             self.redirect(at, permanent, from, instead, applied);
         }
+    }
+
+    /// Sends the cards of the merged token `permanent` into their owner's library at `place`: on top as they go, put on the
+    /// bottom together, or shuffled in once.
+    pub(super) fn ce8_cards_into_library(
+        &mut self,
+        at: usize,
+        (permanent, from, to): (ObjectId, Zone, Zone),
+        place: Place,
+        applied: &[Origin],
+    ) {
+        let Some(object) = self.state.object(permanent) else {
+            return;
+        };
+        let (owner, cards) = (object.owner(), crate::merged::ce6_cards_in(object));
+        let library = Zone::Library(owner);
+        self.ce6_part_cards(at, (permanent, from, to), library, applied);
+        // The cards are objects of their own once the permanent has left.
+        let last = self.slots.iter().rposition(|slot| {
+            matches!(&slot.item, Item::One(
+                Event::ZoneChanged { object, .. } | Event::CardParted { permanent: object, .. }
+            ) if *object == permanent)
+        });
+        let follow = match place {
+            Place::Bottom => Event::LibraryBottomed {
+                player: owner,
+                cards,
+                random: false,
+            },
+            Place::Shuffled => Event::LibraryShuffled {
+                player: owner,
+                order: Vec::new(),
+            },
+            Place::Top | Place::Below(_) => return,
+        };
+        let slot = Slot {
+            item: Item::One(follow),
+            applied: Vec::new(),
+            frozen: true,
+        };
+        self.slots
+            .insert(last.map_or(self.slots.len(), |at| at + 1), slot);
     }
 
     /// Runs `effects` for the cards of the merged token the unit moves: they go where the effects send the permanent, what else

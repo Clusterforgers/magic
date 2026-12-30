@@ -197,11 +197,17 @@ fn narrower(cost: &ManaCost, symbol: ManaSymbol) -> Vec<ManaCost> {
             a == c || b == c
         }
         (
-            ManaSymbol::MonoHybrid(a) | ManaSymbol::Phyrexian(a) | ManaSymbol::ColorlessHybrid(a),
+            ManaSymbol::MonoHybrid(a)
+            | ManaSymbol::Phyrexian(a)
+            | ManaSymbol::ColorlessHybrid(a)
+            | ManaSymbol::MonoHybridPhyrexian(a)
+            | ManaSymbol::ColorlessHybridPhyrexian(a),
             ManaSymbol::Colored(c),
         ) => a == c,
         (
-            ManaSymbol::ColorlessHybrid(_) | ManaSymbol::ColorlessPhyrexian,
+            ManaSymbol::ColorlessHybrid(_)
+            | ManaSymbol::ColorlessPhyrexian
+            | ManaSymbol::ColorlessHybridPhyrexian(_),
             ManaSymbol::Colorless,
         ) => true,
         _ => false,

@@ -1803,7 +1803,7 @@ fn mulligan_options_name_the_size_of_the_next_hand_and_the_scries_when_they_are_
 
 #[test]
 fn a_cost_is_the_list_of_its_symbols_in_canonical_order() {
-    let cost = ManaCost::parse("{G/U/P}{C/P}{W/P}{2/R}{B/R}{C/W}{G}{C}{2}").unwrap();
+    let cost = ManaCost::parse("{C/B/P}{2/B/P}{G/U/P}{C/P}{W/P}{2/R}{B/R}{C/W}{G}{C}{2}").unwrap();
     assert_eq!(
         serde_json::to_value(&cost).unwrap(),
         json!([
@@ -1816,6 +1816,8 @@ fn a_cost_is_the_list_of_its_symbols_in_canonical_order() {
             {"Phyrexian": "White"},
             "ColorlessPhyrexian",
             {"HybridPhyrexian": ["Green", "Blue"]},
+            {"MonoHybridPhyrexian": "Black"},
+            {"ColorlessHybridPhyrexian": "Black"},
         ])
     );
     assert_eq!(serde_json::to_value(ManaCost::ZERO).unwrap(), json!([]));

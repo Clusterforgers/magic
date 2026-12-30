@@ -171,6 +171,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if !matches!(specs[index].what, Targetable::AtRandom(_))
             && chooser(ctx, &specs, index, work.done) == ctx.player
         {
+            super::ce7_payable::ce8_taxed_targets(ctx, work.choices, &mut options);
             r5509_flagbearer::r5509_narrow(
                 ctx,
                 work.choices,

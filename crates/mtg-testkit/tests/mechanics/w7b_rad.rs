@@ -1,4 +1,4 @@
-//! Goal: rad counters (CR 725) mill at the beginning of each player's own precombat main phase, at tables of two to four seats: a card per rad counter, then 1 life and a rad counter for each nonland card milled; lands cost nothing, a seat waits for its own turn, the log shows the milled cards, the loss and the removal, and it replays to the live state.
+//! Goal: rad counters (CR 728) mill by a trigger at the beginning of each player's own precombat main phase, at tables of two to four seats: a card per rad counter, then 1 life and a rad counter for each nonland card milled; lands cost nothing, a seat waits for its own turn, the log shows the milled cards, the loss and the removal, and it replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -60,7 +60,7 @@ fn scenario(seats: usize, rad: u32, top: &str) -> Scenario {
 #[case::all_nonland(3, "CCC", 3, 3)]
 #[case::lands_cost_nothing(3, "LCL", 3, 1)]
 #[case::only_lands(2, "LL", 2, 0)]
-fn the_active_player_mills_as_the_precombat_main_phase_begins(
+fn the_active_player_mills_by_a_trigger_of_the_precombat_main_phase(
     #[values(2, 3, 4)] seats: usize,
     #[case] rad: u32,
     #[case] top: &str,
@@ -71,6 +71,12 @@ fn the_active_player_mills_as_the_precombat_main_phase_begins(
     let setup = scenario().setup().unwrap();
     let mut driver = Driver::from_scenario(scenario())?;
     driver.idle_until(2, Step::Main1)?;
+    assert_eq!(
+        (graveyard(&driver, 0), driver.state().stack().len()),
+        (0, 1),
+        "the ability waits on the stack"
+    );
+    driver.idle_until(2, Step::BeginCombat)?;
     assert_eq!(graveyard(&driver, 0), milled, "a card per rad counter");
     assert_eq!(life(&driver, 0), 20 - i32::try_from(nonland).unwrap());
     assert_eq!(rad_of(&driver, 0), rad - nonland);

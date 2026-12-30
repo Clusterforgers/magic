@@ -5525,6 +5525,8 @@ const fn r5511_is_colored(symbol: mtg_core::mana::ManaSymbol) -> bool {
             | ManaSymbol::Phyrexian(_)
             | ManaSymbol::HybridPhyrexian(..)
             | ManaSymbol::ColorlessHybrid(_)
+            | ManaSymbol::MonoHybridPhyrexian(_)
+            | ManaSymbol::ColorlessHybridPhyrexian(_)
     )
 }
 

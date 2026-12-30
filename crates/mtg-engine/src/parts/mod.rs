@@ -935,6 +935,19 @@ impl Part {
         }
     }
 
+    /// "Choose how many to exile ...": the question of a craft that takes as many materials as its player likes.
+    pub(crate) fn ce8_materials(&self) -> Option<String> {
+        match self {
+            Part::X(inner) => match &**inner {
+                Part::Pick(pick) if pick.kind == Kind::Craft => {
+                    Some(exile::ce8_how_many(&pick.filter))
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// Whether the part taps permanents.
     pub(crate) const fn taps(&self) -> bool {
         match self {
@@ -1679,7 +1692,7 @@ impl Pick {
                 crate::wording::sacrifice_up_to(&self.filter, self.count)
             }
             Kind::Sacrifice => crate::wording::sacrifice(&self.filter, self.count),
-            Kind::Discard => crate::wording::discard(self.count),
+            Kind::Discard => crate::wording::discard_matching(&self.filter, self.count),
             Kind::Exile => exile::text(&self.filter, self.count),
             Kind::ExileHand => exile_hand::text(&self.filter, self.count),
             Kind::Reveal => reveal::text(&self.filter, self.count),

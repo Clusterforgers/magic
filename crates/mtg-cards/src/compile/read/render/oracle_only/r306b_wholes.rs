@@ -38,7 +38,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // forgotten_ancient
     (
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"RepeatWhile":{"condition":{"Compare":{"left":{"Counters":{"on":"This","counter":"+1/+1"}},"op":"Ge","right":1}},"most":1000,"ask":"You","effects":[{"Choose":{"from":{"Each":[{"Type":"Creature"},"Other"]},"as":"onto"}},{"MoveCounters":{"from":"This","to":{"Bound":"onto"},"counter":"+1/+1","count":1}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"MoveCounters":{"from":"This","to":{"Each":[{"Type":"Creature"},"Other"]},"counter":"+1/+1","count":{"Counters":{"on":"This","counter":"+1/+1"}},"up_to":true}}]}}"#,
         r"At the beginning of your upkeep, you may move any number of +1/+1 counters from this creature onto other creatures.",
     ),
     // sanctum_of_all

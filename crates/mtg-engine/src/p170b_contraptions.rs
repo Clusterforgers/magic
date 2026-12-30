@@ -36,8 +36,10 @@ pub struct Contraptions {
     pub(crate) markers: BTreeMap<PlayerId, u8>,
     /// The player who chooses the Contraptions to crank on the sprocket their marker just moved to.
     pub(crate) cranking: Option<PlayerId>,
-    /// The turn whose end step already asked about reassembling a Contraption.
-    pub(crate) reassembled: Option<u32>,
+    /// The turn whose precombat main phase began, with the players whose marker moved then.
+    pub(crate) moved: Option<(u32, Vec<PlayerId>)>,
+    /// The turn whose end step asked about reassembling a Contraption, with the players it asked.
+    pub(crate) reassembled: Option<(u32, Vec<PlayerId>)>,
 }
 
 impl Contraptions {
@@ -50,6 +52,23 @@ impl Contraptions {
     pub(crate) fn add(&mut self, owner: PlayerId, id: ObjectId) {
         self.decks.entry(owner).or_default().push(id);
         self.cards.insert(id);
+    }
+}
+
+/// Whether `noted` names the player for this turn.
+fn done_this_turn(
+    state: &GameState,
+    noted: Option<&(u32, Vec<PlayerId>)>,
+    player: PlayerId,
+) -> bool {
+    noted.is_some_and(|(turn, players)| *turn == state.turn().number() && players.contains(&player))
+}
+
+/// Notes the player for the turn `turn`, forgetting an earlier turn.
+fn note(noted: &mut Option<(u32, Vec<PlayerId>)>, turn: u32, player: PlayerId) {
+    match noted {
+        Some((of, players)) if *of == turn => players.push(player),
+        noted => *noted = Some((turn, vec![player])),
     }
 }
 
@@ -162,20 +181,36 @@ const fn next_sprocket(at: Option<u8>) -> u8 {
     }
 }
 
-/// The turn-based move of the active player's sprocket marker as their precombat main phase begins while they control
-/// a Contraption, and whether a crank asks after it. Nothing while they control none.
-pub(crate) fn precombat(state: &GameState) -> Option<(Event, bool)> {
-    let active = state.active_player()?;
-    controlled(state, active).next()?;
-    let sprocket = next_sprocket(state.sprocket_marker(active));
-    let asks = !on_sprocket(state, active, sprocket).is_empty();
-    Some((
-        Event::P170bSprocketMoved {
-            player: active,
-            sprocket,
-        },
-        asks,
-    ))
+/// Whether the marker of a player of the active team already moved as this precombat main phase began.
+pub(crate) fn under_way(state: &GameState) -> bool {
+    matches!(&state.p170b.moved, Some((turn, _)) if *turn == state.turn().number())
+}
+
+/// The active player whose marker moves next as the precombat main phase begins: each who controls a Contraption, in turn
+/// (CR 805.4).
+fn next_to_move(state: &GameState) -> Option<PlayerId> {
+    state.active_players().into_iter().find(|player| {
+        !done_this_turn(state, state.p170b.moved.as_ref(), *player)
+            && controlled(state, *player).next().is_some()
+    })
+}
+
+/// The turn-based move of the sprocket marker of the next active player as their precombat main phase begins while they
+/// control a Contraption. Nothing while none of them controls one.
+pub(crate) fn precombat(state: &GameState) -> Option<Event> {
+    let player = next_to_move(state)?;
+    Some(Event::P170bSprocketMoved {
+        player,
+        sprocket: next_sprocket(state.sprocket_marker(player)),
+    })
+}
+
+/// Whether the step goes on once `event` has moved a marker: its crank asks, or a teammate's marker moves.
+pub(crate) fn goes_on(state: &GameState, event: &Event) -> bool {
+    let Event::P170bSprocketMoved { player, sprocket } = event else {
+        return false;
+    };
+    !on_sprocket(state, *player, *sprocket).is_empty() || state.active_players().len() > 1
 }
 
 /// The question of the crank while it asks: which Contraptions on the sprocket the marker is on the player cranks.
@@ -226,30 +261,27 @@ pub(crate) fn crank_answer(
         .copied()
         .filter(|id| choice.0.contains(id))
         .collect();
-    Ok(Outcome::Events(vec![
-        Event::P170bCranked {
-            player,
-            sprocket,
-            contraptions,
-        },
-        Event::PriorityGranted {
-            player: state.active_or_next(),
-        },
-    ]))
+    let mut events = vec![Event::P170bCranked {
+        player,
+        sprocket,
+        contraptions,
+    }];
+    events.extend(grant_after(state));
+    Ok(Outcome::Events(events))
 }
 
-/// The moves a reassembly offers the active player as their end step begins: each Contraption they control on a sprocket
-/// to each of their other sprockets, in battlefield order; empty once this turn's end step asked, or while they control
-/// none.
-fn reassemblies(state: &GameState) -> Vec<(ObjectId, u8, u8)> {
-    let Some(player) = state.active_player() else {
-        return Vec::new();
-    };
-    if state.turn().step() != crate::turn::Step::End
-        || state.p170b.reassembled == Some(state.turn().number())
-    {
-        return Vec::new();
-    }
+/// The priority that follows a crank; none while a teammate's marker still moves.
+pub(crate) fn grant_after(state: &GameState) -> Option<Event> {
+    next_to_move(state)
+        .is_none()
+        .then(|| Event::PriorityGranted {
+            player: state.active_or_next(),
+        })
+}
+
+/// The moves a reassembly offers an active player as their end step begins: each Contraption they control on a sprocket
+/// to each of their other sprockets, in battlefield order; empty while they control none.
+fn moves_of(state: &GameState, player: PlayerId) -> Vec<Reassembly> {
     controlled(state, player)
         .filter_map(|object| Some((object.id(), state.sprocket(object.id())?)))
         .flat_map(|(id, from)| {
@@ -260,12 +292,25 @@ fn reassemblies(state: &GameState) -> Vec<(ObjectId, u8, u8)> {
         .collect()
 }
 
+/// A Contraption, the sprocket it is on and one it may go to.
+type Reassembly = (ObjectId, u8, u8);
+
+/// The next active player with a Contraption to reassemble whom this turn's end step has not asked, with what they may do.
+fn reassemblies(state: &GameState) -> Option<(PlayerId, Vec<Reassembly>)> {
+    if state.turn().step() != crate::turn::Step::End {
+        return None;
+    }
+    (state.active_players().into_iter())
+        .filter(|player| !done_this_turn(state, state.p170b.reassembled.as_ref(), *player))
+        .map(|player| (player, moves_of(state, player)))
+        .find(|(_, moves)| !moves.is_empty())
+}
+
 /// The question of the reassembly: keep every Contraption where it is, or move one of them to another sprocket. `None`
 /// while it has nothing to offer.
 pub(crate) fn reassembly_question(state: &GameState) -> Option<Decision> {
-    let moves = reassemblies(state);
+    let (player, moves) = reassemblies(state)?;
     let (source, _, _) = *moves.first()?;
-    let player = state.active_player()?;
     let name = |id: ObjectId| {
         state
             .object(id)
@@ -290,7 +335,7 @@ pub(crate) fn reassembly_question(state: &GameState) -> Option<Decision> {
 
 /// Whether a choice among options outside any resolution is the question of the reassembly.
 pub(crate) fn asks_reassembly(state: &GameState) -> bool {
-    state.priority().is_none() && state.resolving().is_none() && !reassemblies(state).is_empty()
+    state.priority().is_none() && state.resolving().is_none() && reassemblies(state).is_some()
 }
 
 /// The answer to the reassembly: the first option keeps every Contraption where it is, each other moves one.
@@ -299,27 +344,32 @@ pub(crate) fn reassembly_answer(
     player: PlayerId,
     choice: OptionChoice,
 ) -> Result<Vec<Event>, EngineError> {
-    if state.active_player() != Some(player) {
-        return Err(IllegalAnswer::NotOffered("reassembly").into());
-    }
-    let moved = match choice.0.checked_sub(1) {
+    let (_, moves) = reassemblies(state)
+        .filter(|(asked, _)| *asked == player)
+        .ok_or(IllegalAnswer::NotOffered("reassembly"))?;
+    let onto = match choice.0.checked_sub(1) {
         None => None,
         Some(at) => {
-            let (id, _, to) = *reassemblies(state)
+            let (id, _, to) = *moves
                 .get(at)
                 .ok_or(IllegalAnswer::NotOffered("reassembly"))?;
             Some((id, to))
         }
     };
-    Ok(vec![Event::P170bReassembled { player, moved }])
+    Ok(vec![Event::P170bReassembled {
+        player,
+        moved: onto,
+    }])
 }
 
 /// Folds a reassembly: the end step asked this turn, and a Contraption moved goes on its new sprocket.
 pub(crate) fn fold_reassembled(
     state: &mut GameState,
+    player: PlayerId,
     moved: Option<(ObjectId, u8)>,
 ) -> Result<(), EngineError> {
-    state.p170b.reassembled = Some(state.turn().number());
+    let turn = state.turn().number();
+    note(&mut state.p170b.reassembled, turn, player);
     match moved {
         Some((contraption, sprocket)) => fold_assembled(state, contraption, sprocket),
         None => Ok(()),
@@ -368,6 +418,8 @@ pub(crate) fn fold_assembled(
 /// Folds a move of the sprocket marker: the crank asks while a Contraption of the player is on the new sprocket.
 pub(crate) fn fold_moved(state: &mut GameState, player: PlayerId, sprocket: u8) {
     state.p170b.markers.insert(player, sprocket);
+    let turn = state.turn().number();
+    note(&mut state.p170b.moved, turn, player);
     if !on_sprocket(state, player, sprocket).is_empty() {
         state.p170b.cranking = Some(player);
     }

@@ -83,6 +83,11 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if !released.is_empty() {
         return Some(Progress::Events(released));
     }
+    // The owner orders the cards put into a graveyard together as they are put there (CR 404.3): the next instruction may
+    // read the order.
+    if let Some(decision) = crate::ce8_graves::decision(state) {
+        return Some(Progress::Decide(decision));
+    }
     if resolving {
         return Some(resolve::next(state));
     }

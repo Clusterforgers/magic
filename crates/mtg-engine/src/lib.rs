@@ -148,6 +148,7 @@ mod ce6_as_own;
 mod ce6_linked;
 pub mod ce7_spend_wishes;
 pub mod ce7_titles;
+mod ce8_own_flash;
 pub mod characteristics;
 mod checked;
 pub mod choose;
@@ -297,6 +298,8 @@ pub mod w17b_statics;
 pub mod w6b_emblems;
 pub mod zones;
 
+mod ce8_dealt;
+mod ce8_graves;
 pub mod r109_combat_damage;
 mod r110_after_first_combat;
 mod r110_cost_taps;

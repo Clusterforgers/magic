@@ -81,6 +81,7 @@ pub(crate) use name::answer as name_answer;
 pub(crate) use number::answer as number_answer;
 pub(crate) use option::answer as option_answer;
 pub(crate) use order::answer as order_answer;
+pub(crate) use order::check as check_order;
 pub(crate) use replacement::answer as replacement_answer;
 pub(crate) use scry::answer as scry_answer;
 pub(crate) use targets::answer as targets_answer;
