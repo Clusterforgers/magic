@@ -106,6 +106,7 @@ mod decks;
 mod delves;
 pub mod demo;
 mod dwell;
+mod favourite_gifs;
 mod favourites;
 mod feedback;
 mod films;

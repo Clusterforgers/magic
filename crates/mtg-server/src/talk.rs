@@ -3,7 +3,7 @@
 
 mod calls;
 mod emoji;
-mod gif;
+pub(crate) mod gif;
 
 use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -276,7 +276,7 @@ fn take_turn(times: &mut VecDeque<Instant>, most: usize, now: Instant) -> Result
 }
 
 /// `text` as one line: control characters and line breaks are spaces, none at either end.
-fn one_line(text: &str) -> String {
+pub(crate) fn one_line(text: &str) -> String {
     let flat: String = text
         .chars()
         .map(|c| if c.is_control() { ' ' } else { c })

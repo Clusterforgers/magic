@@ -345,6 +345,7 @@ describe('failures', () => {
     fix_mark_limit: 409,
     fix_mark_day_limit: 429,
     group_limit: 409,
+    gif_limit: 409,
   }
 
   it.each(DECK_ERROR_CODES)('keeps the code, status and sentence of %s on every call', async (code) => {

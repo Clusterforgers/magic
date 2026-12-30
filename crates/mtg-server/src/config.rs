@@ -171,7 +171,7 @@ pub struct AttemptLimits {
     /// Requests for the precon list or one precon that one address may make inside `lobby_window`
     /// before it is turned away; every request counts.
     pub precon_requests_per_ip: u32,
-    /// Stars and unstars of precons one account may make inside `window`; both count.
+    /// Changes to its favourite precons and GIFs one account may make inside `window`; keeping and taking away count.
     pub favourite_writes_per_user: u32,
     /// Requests to the read endpoints one account may make inside `lobby_window`, lists, cards and verdicts alike.
     pub read_requests_per_user: u32,

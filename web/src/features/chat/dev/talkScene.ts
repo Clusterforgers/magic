@@ -5,7 +5,7 @@ import { MEDIA } from '../gif/media'
 import type { PlayStore } from '@/play/store'
 import { appendChat, callsSelf, sameWho, watchedPeople, withReactions } from '@/play/talk'
 import type { ChatLine, TableReaction } from '@/play/talk'
-import type { ChatPerson, WatcherView } from '@/protocol/generated'
+import type { ChatGif, ChatPerson, WatcherView } from '@/protocol/generated'
 
 /** Two people who watch the fixture game; the second is shown somebody's hand. */
 const LISTED: WatcherView[] = [
@@ -60,16 +60,20 @@ const REACTED: readonly (readonly [number, string, readonly (number | 'w0' | 'w1
   [4, '😂', [0, 1]],
 ]
 
-/** What the page's session can do with reactions here: the answer of a server, at once. */
+/** What the page's session can do with reactions and GIFs here: the answer of a server, at once. */
 export function devReactions(
   store: PlayStore,
-): Pick<Session, 'reactToLine' | 'reactToTable' | 'onTableReaction'> {
+): Pick<Session, 'reactToLine' | 'reactToTable' | 'onTableReaction' | 'sendGif'> {
   const listeners = new Set<(reaction: TableReaction) => void>()
   const me = (): ChatPerson => {
     const { seat, chatSelf } = store.getState()
     return { who: chatSelf === null ? { Seat: seat ?? 0 } : { Watcher: chatSelf }, name: 'You' }
   }
   return {
+    sendGif(gif) {
+      hear(store, me(), '', undefined, gif)
+      return true
+    },
     reactToLine(line, emoji, on) {
       const by = me()
       store.setState(({ chatReactions }) => {
@@ -112,7 +116,7 @@ export function devReactions(
 }
 
 /** A line said by `who`, as it comes from the server. */
-function hear(store: PlayStore, person: ChatPerson, text: string, calls?: ChatPerson[]): void {
+function hear(store: PlayStore, person: ChatPerson, text: string, calls?: ChatPerson[], gif?: ChatGif): void {
   store.setState((state) => {
     const from = person.who !== 'Gone' && 'Seat' in person.who ? person.who.Seat : (state.seatCount ?? 4)
     const line: ChatLine = {
@@ -121,6 +125,7 @@ function hear(store: PlayStore, person: ChatPerson, text: string, calls?: ChatPe
       by: person,
       text,
       ...(calls === undefined ? {} : { calls }),
+      ...(gif === undefined ? {} : { gif }),
     }
     const called = callsSelf(line, { seat: state.seat, watcher: state.chatSelf })
     return { chat: appendChat(state.chat, line), ...(called ? { chatCalled: line } : {}) }

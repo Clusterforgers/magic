@@ -311,6 +311,10 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 
 `favourites.rs`: `PUT` and `DELETE /api/favourites/precons/{code}` (account needed; idempotent 204; 404 `not_found`; `AttemptLimits::favourite_writes_per_user`). `PreconListItem.pictures` and `DeckListItem.pictures` are a deck's commanders, else its first card.
 
+### Favourite GIFs
+
+`favourite_gifs.rs` and `FavouriteGifRepo` ([chat.md](chat.md), Favourites and the last used): `GET` and `PUT /api/favourites/gifs` (the body is a `FavouriteGif`), `DELETE /api/favourites/gifs/{id}` (account needed; idempotent 204; changes count against `AttemptLimits::favourite_writes_per_user`). Only a GIF `talk/gif.rs` takes is kept, at most `MAX_FAVOURITE_GIFS` (200). Errors: 400 `invalid_request`, 409 `gif_limit`.
+
 ### Deck groups
 
 `deck_groups.rs` and `DeckGroupRepo`: an account sorts its decks into named groups (at most `MAX_DECK_GROUPS_PER_USER` (50), names of 1 to 60 characters), each collapsed or open. `GET`/`POST /api/deck-groups`, `PATCH`/`DELETE /api/deck-groups/{id}`, `PUT /api/deck-groups/order` (every id once), `PUT`/`DELETE /api/decks/{id}/groups/{group}` (idempotent 204). A deck sits in any number of groups; deleting a group or deck removes only its memberships. Errors: 404 `not_found`, 409 `group_limit`.

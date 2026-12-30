@@ -31,7 +31,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Feedback: players write briefly with one tip at a time and see what became of it, an admin reads and plans it, nothing written acts by itself, card marks have a daily limit and are taken back per account (`docs/feedback.md`).
-- Talk: one chat for players and spectators in the lobby, at the table and on the watch page, with emoji and calls by name, reactions to lines and to the table, bubbles, mutes and GIFs behind a key (`docs/chat.md`).
+- Talk: one chat for players and spectators in the lobby, at the table and on the watch page, with emoji and calls by name, reactions to lines and to the table, bubbles, mutes, and GIFs behind a key with favourites and the last used (`docs/chat.md`).
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
@@ -61,7 +61,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us77f) The bottom edge of the card that asks for a trigger is painted on a phone in the light theme (`paint-marks.spec.ts`, a trigger that asks, light, text, 390 px)
 - [ ] (us60c) The library tests of `mtg-cards` build at opt level 1 within 12 GB of address space
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
-- [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
+- [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
+- [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
+- [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
+- [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
+- [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 

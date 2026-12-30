@@ -52,6 +52,7 @@ async fn applies_to_an_empty_database_and_can_be_rerun(pool: PgPool) {
             "deck_group_members",
             "deck_groups",
             "decks",
+            "favourite_gifs",
             "favourite_precons",
             "flow_times",
             "import_runs",

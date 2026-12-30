@@ -119,7 +119,7 @@ impl Auth {
             })
     }
 
-    /// Counts a star or an unstar of a precon by `user` against `AttemptLimits::favourite_writes_per_user`, or
+    /// Counts a change to the favourite precons or GIFs of `user` against `AttemptLimits::favourite_writes_per_user`, or
     /// says to wait with 429 `rate_limited` and `Retry-After`.
     pub(crate) fn admit_favourite_write(&self, user: UserId) -> Result<(), ApiError> {
         self.throttle

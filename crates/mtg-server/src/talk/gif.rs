@@ -6,12 +6,27 @@ use mtg_protocol::chat::{ChatGif, MAX_GIF_SIDE, MAX_GIF_TEXT};
 const MEDIA: [&str; 1] = ["https://static.klipy.com/"];
 
 /// Whether `gif` is a picture on a media host of the service, by an address that can mean nothing else.
-pub(super) fn is_the_services(gif: &ChatGif) -> bool {
+pub(crate) fn is_the_services(gif: &ChatGif) -> bool {
     let sides = 1..=MAX_GIF_SIDE;
-    let short = |text: &str| text.chars().count() <= MAX_GIF_TEXT;
+    is_media(&gif.url)
+        && !gif.id.is_empty()
+        && !gif.id.contains(char::is_control)
+        && is_short(&gif.id)
+        && is_short(&gif.title)
+        && sides.contains(&gif.width)
+        && sides.contains(&gif.height)
+}
+
+/// Whether `text` is no longer than a name, address or title may be.
+fn is_short(text: &str) -> bool {
+    text.chars().count() <= MAX_GIF_TEXT
+}
+
+/// Whether `url` is the address of a picture on a media host of the service and carries nothing else.
+pub(crate) fn is_media(url: &str) -> bool {
     let path = MEDIA
         .iter()
-        .find_map(|media| gif.url.strip_prefix(media))
+        .find_map(|media| url.strip_prefix(media))
         .unwrap_or_default();
     // No query, so an address cannot carry anything about the reader or the writer.
     let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '/' | '-' | '_' | '.');
@@ -21,12 +36,7 @@ pub(super) fn is_the_services(gif: &ChatGif) -> bool {
         && !path.contains("..")
         && !path.starts_with('/')
         && !path.contains("//")
-        && !gif.id.is_empty()
-        && short(&gif.id)
-        && short(&gif.url)
-        && short(&gif.title)
-        && sides.contains(&gif.width)
-        && sides.contains(&gif.height)
+        && is_short(url)
 }
 
 #[cfg(test)]
@@ -69,6 +79,7 @@ mod tests {
     #[case::no_width(|gif: &mut ChatGif| gif.width = 0)]
     #[case::huge(|gif: &mut ChatGif| gif.height = MAX_GIF_SIDE + 1)]
     #[case::no_name(|gif: &mut ChatGif| gif.id.clear())]
+    #[case::a_name_with_a_control(|gif: &mut ChatGif| gif.id.push('\0'))]
     #[case::a_long_title(|gif: &mut ChatGif| gif.title = "x".repeat(MAX_GIF_TEXT + 1))]
     #[case::a_long_address(|gif: &mut ChatGif| gif.url = format!("https://static.klipy.com/{}.gif", "x".repeat(MAX_GIF_TEXT)))]
     fn a_picture_out_of_bounds_does_not_pass(#[case] change: fn(&mut ChatGif)) {

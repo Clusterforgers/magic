@@ -94,6 +94,7 @@ mod pg_delve_socket;
 mod pg_delve_votes;
 mod pg_delves;
 mod pg_failed_games;
+mod pg_favourite_gifs;
 mod pg_favourites;
 mod pg_feedback;
 mod pg_feedback_hostile;

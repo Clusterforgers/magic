@@ -15,11 +15,14 @@ import type { Completion } from './CompletionList'
 import { findEmoji, useEmoji, withEmoji } from './emoji'
 import { EMOJI } from './emojiPart'
 import { lazyPart } from '@/features/table/lazyPart'
+import { hasCoarsePointer } from '@/features/table/useCoarsePointer'
+import { useKeptProblem } from './gif/keptGifs'
 import { PersonMark, personHint } from './PersonMark'
 import { usePeople } from './usePeople'
 
-/** The GIFs, whose code comes as the emoji panel opens, one press before they show. */
+/** The GIFs, whose code comes as the emoji panel opens, one press before they show, and the reader's own beside them. */
 const GIFS = lazyPart(() => import('./gif/GifPicker').then((module) => module.GifPicker))
+const OWN_GIFS = lazyPart(() => import('./gif/OwnGifRow').then((module) => module.OwnGifRow))
 
 /** How long the reason of a refusal stays, in ms. */
 export const REFUSAL_MS = 5000
@@ -44,6 +47,7 @@ export function Composer() {
   const { session } = useGame()
   const refused = usePlay((state) => state.chatRefused)
   const reason = useRefusal()
+  const keptProblem = useKeptProblem()
   const [text, setText] = useState('')
   const [caret, setCaret] = useState(0)
   const [picking, setPicking] = useState(false)
@@ -165,18 +169,40 @@ export function Composer() {
     setPicking(false)
   }
 
+  function closeGifs(): void {
+    setPicking(false)
+    if (!hasCoarsePointer()) input.current?.focus()
+  }
+  function gifSent(): void {
+    // A GIF that is taken back leaves the box as it is.
+    sent.current = ''
+    closeGifs()
+  }
+
   return (
     <div data-slot="composer" className="flex min-h-0 flex-col gap-2">
       {/* Between the lines and the box: the last lines stay in sight above it. */}
       {picking ? (
-        <div className="flex h-64 min-h-0 flex-col gap-2 rounded-md border bg-popover p-2 text-popover-foreground">
+        <div
+          className={cn(
+            'flex min-h-0 flex-col gap-2 rounded-md border bg-popover p-2 text-popover-foreground',
+            gifs && gifKey !== null ? 'h-80' : 'h-64',
+          )}
+        >
           {gifKey === null || gifs ? null : (
-            <Button size="sm" variant="outline" className="shrink-0" onClick={() => setGifs(true)}>
-              GIF
-            </Button>
+            <div className="flex shrink-0 gap-1">
+              <Button
+                variant="outline"
+                className="px-3 only:w-full pointer-coarse:h-11"
+                onClick={() => setGifs(true)}
+              >
+                GIF
+              </Button>
+              <OWN_GIFS.Part onSent={gifSent} />
+            </div>
           )}
           {gifs && gifKey !== null ? (
-            <GIFS.Part onEmoji={() => setGifs(false)} onClose={() => setPicking(false)} />
+            <GIFS.Part onEmoji={() => setGifs(false)} onClose={closeGifs} onSent={gifSent} />
           ) : (
             <EMOJI.Part
               symbols
@@ -247,7 +273,7 @@ export function Composer() {
           data-slot="chat-refused"
           className="absolute inset-x-0 bottom-full mb-1 rounded-md border bg-popover px-2 py-1 text-sm text-popover-foreground shadow-e1 empty:hidden"
         >
-          {reason}
+          {reason ?? (picking && gifs ? null : keptProblem)}
         </p>
       </form>
     </div>

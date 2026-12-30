@@ -206,6 +206,8 @@ export type { FaceOption } from "./FaceOption";
 export type { Fall } from "./Fall";
 export type { FallBy } from "./FallBy";
 export type { Fate } from "./Fate";
+export type { FavouriteGif } from "./FavouriteGif";
+export type { FavouriteGifs } from "./FavouriteGifs";
 export type { FavouritePrecons } from "./FavouritePrecons";
 export type { FeedEvent } from "./FeedEvent";
 export type { FeedbackBody } from "./FeedbackBody";

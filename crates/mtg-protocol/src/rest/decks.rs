@@ -353,11 +353,13 @@ pub enum DeckErrorCode {
     FixMarkDayLimit,
     /// 409: the account holds as many deck groups as allowed.
     GroupLimit,
+    /// 409: the account keeps as many GIFs as allowed; taking one away makes room.
+    GifLimit,
 }
 
 impl DeckErrorCode {
     /// Every code, in declaration order.
-    pub const ALL: [DeckErrorCode; 19] = [
+    pub const ALL: [DeckErrorCode; 20] = [
         DeckErrorCode::InvalidRequest,
         DeckErrorCode::InvalidDeck,
         DeckErrorCode::UnknownCards,
@@ -377,6 +379,7 @@ impl DeckErrorCode {
         DeckErrorCode::FixMarkLimit,
         DeckErrorCode::FixMarkDayLimit,
         DeckErrorCode::GroupLimit,
+        DeckErrorCode::GifLimit,
     ];
 
     /// The text on the wire.
@@ -401,6 +404,7 @@ impl DeckErrorCode {
             DeckErrorCode::FixMarkLimit => "fix_mark_limit",
             DeckErrorCode::FixMarkDayLimit => "fix_mark_day_limit",
             DeckErrorCode::GroupLimit => "group_limit",
+            DeckErrorCode::GifLimit => "gif_limit",
         }
     }
 }

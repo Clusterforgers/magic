@@ -70,7 +70,7 @@ pub use delves::{
     DelveBossView, DelveContent, DelveDeckProblem, DelveEventView, DelveFightView,
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };
-pub use favourites::FavouritePrecons;
+pub use favourites::{FavouriteGif, FavouriteGifs, FavouritePrecons};
 pub use feedback::{
     AccountCardMarks, AccountCardMarksList, AdminFeedback, AdminFeedbackList, AdminPlan,
     AdminPlanList, FEEDBACK_PAGE_ROWS, FeedbackBody, FeedbackContext, FeedbackCounts,

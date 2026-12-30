@@ -57,6 +57,7 @@ const DECK_CODES: Record<DeckErrorCode, true> = {
   fix_mark_limit: true,
   fix_mark_day_limit: true,
   group_limit: true,
+  gif_limit: true,
 }
 
 /** True for a code the card and deck endpoints send. */

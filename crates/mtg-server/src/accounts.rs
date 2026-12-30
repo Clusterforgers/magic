@@ -267,7 +267,7 @@ impl Accounts {
     }
 
     /// Deletes the account with everything that refers to it, in one transaction: its deck groups, its decks, its fix
-    /// marks, its read verdicts, its favourite precons, its preferred art, its sessions (by cascade) and its hold on seats (a seat stays and loses its account). The admin's account stays ([`Outcome::Admin`]), since nothing makes another one.
+    /// marks, its read verdicts, its favourite precons and GIFs, its preferred art, its sessions (by cascade) and its hold on seats (a seat stays and loses its account). The admin's account stays ([`Outcome::Admin`]), since nothing makes another one.
     pub(crate) async fn delete_user(&self, user: UserId) -> Result<Outcome, AccountError> {
         let mut tx = self.pool.begin().await?;
         if let Some(stop) = lock_unless_admin(&mut tx, user).await? {
@@ -286,6 +286,9 @@ impl Accounts {
             .await
             .map_err(|error| AccountError::Unavailable(error.to_string()))?;
         FavouritePreconRepo::delete_all_of(&mut tx, user.uuid())
+            .await
+            .map_err(|error| AccountError::Unavailable(error.to_string()))?;
+        mtg_db::FavouriteGifRepo::delete_all_of(&mut tx, user.uuid())
             .await
             .map_err(|error| AccountError::Unavailable(error.to_string()))?;
         PrefsRepo::delete_all_of(&mut tx, user.uuid())

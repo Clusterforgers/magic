@@ -450,6 +450,7 @@ fn index(code: DeckErrorCode) -> usize {
         DeckErrorCode::FixMarkLimit => 16,
         DeckErrorCode::FixMarkDayLimit => 17,
         DeckErrorCode::GroupLimit => 18,
+        DeckErrorCode::GifLimit => 19,
     }
 }
 
