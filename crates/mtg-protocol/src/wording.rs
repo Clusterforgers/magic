@@ -299,9 +299,36 @@ fn view_of(text: &str, rules: &Ability, loyalty: Option<LoyaltyCost>) -> Option<
     })
 }
 
-/// The text with the card's name for `~`.
+/// The text with the card's name for `~`; in an ability it gives to something else ("gains \"When this creature dies,
+/// …\"") `~` is what has the ability then.
 pub(crate) fn named(text: &str, name: &str) -> String {
-    text.replace('~', name)
+    if !text.contains('"') {
+        return text.replace('~', name);
+    }
+    let mut said = String::with_capacity(text.len());
+    let mut before = "";
+    for (at, part) in text.split('"').enumerate() {
+        if at > 0 {
+            said.push('"');
+        }
+        if at % 2 == 0 {
+            said.push_str(&part.replace('~', name));
+            before = part;
+        } else {
+            let bearer = if before.trim_end().ends_with("with") && before.contains("token") {
+                "this token"
+            } else if before.to_ascii_lowercase().contains("creature") {
+                "this creature"
+            } else {
+                "this permanent"
+            };
+            let granted = part.replace('~', bearer);
+            let mut letters = granted.chars();
+            said.extend(letters.next().map(|first| first.to_ascii_uppercase()));
+            said.push_str(letters.as_str());
+        }
+    }
+    said
 }
 
 /// The cost and the effect of "cost: effect", split at the first colon outside quotes.
@@ -449,5 +476,23 @@ mod tests {
     #[case(LoyaltyCost::MinusX, "\u{2212}X")]
     fn a_loyalty_cost_is_printed_with_its_sign(#[case] cost: LoyaltyCost, #[case] text: &str) {
         assert_eq!(loyalty_text(cost), text);
+    }
+
+    #[rstest]
+    #[case::plain("Exile ~ and its token.", "Exile Ape and its token.")]
+    #[case::given_to_a_creature(
+        "Target creature gains \"When ~ dies, draw a card.\" until end of turn. Sacrifice ~.",
+        "Target creature gains \"When this creature dies, draw a card.\" until end of turn. Sacrifice Ape."
+    )]
+    #[case::of_a_token(
+        "Create a 1/1 Rat creature token with \"~ can't block.\"",
+        "Create a 1/1 Rat creature token with \"This token can't block.\""
+    )]
+    #[case::of_a_land("It gains \"Sacrifice ~.\"", "It gains \"Sacrifice this permanent.\"")]
+    fn the_source_is_named_and_what_a_given_ability_is_on_is_not(
+        #[case] text: &str,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(named(text, "Ape"), expected);
     }
 }

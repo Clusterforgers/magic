@@ -8,6 +8,7 @@ import {
   isAllowed,
   numberProblem,
   numberSentence,
+  numberWords,
   OPEN_MAX,
   rangeWords,
   step,
@@ -93,5 +94,17 @@ describe('the total cost of an X', () => {
     ['{W/U}', 1, 1, '1 generic and 1 white or blue'],
   ])('%s with %i generic per X and X = %i is %s', (at, perX, x, words) => {
     expect(costWords(totalFor(cost(at), perX, x))).toBe(words)
+  })
+})
+
+describe('the button that gives a number', () => {
+  it.each([
+    ['Choose X: destroy up to X target artifacts.', 3, 'X = 3'],
+    ['Choose how many times to pay Multikicker {G}.', 0, 'Not at all'],
+    ['How many times do you sacrifice a creature?', 1, 'Once'],
+    ['How many times do you sacrifice a creature?', 4, '4 times'],
+    ['Choose a number from 0 to 10.', 7, 'Choose 7'],
+  ])('for "%s" and %i says "%s"', (text, n, words) => {
+    expect(numberWords(text, n)).toBe(words)
   })
 })

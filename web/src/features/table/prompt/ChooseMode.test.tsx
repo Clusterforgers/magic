@@ -30,7 +30,7 @@ function mount(over: Partial<ModeOptions> = {}, source = spell.id) {
   const table = renderDecision({ ChooseMode: options })
   const list = (): HTMLElement => screen.getByRole('group', { name: 'Modes' })
   const mode = (place: number): HTMLElement => must(within(list()).getAllByRole('button')[place])
-  const confirm = (): HTMLElement | null => screen.queryByRole('button', { name: 'Confirm modes' })
+  const confirm = (): HTMLElement | null => screen.queryByRole('button', { name: /^(Confirm|No) modes$/ })
   const sent = (): unknown => table.answer.mock.calls[0]?.[0]
   return { ...table, options, list, mode, confirm, sent }
 }
@@ -89,14 +89,14 @@ describe('up to one mode', () => {
   it('answers with the press on a mode, and has a None instead of a Confirm', async () => {
     const { user, mode, sent } = mount({ min: 0, max: 1 })
     expect(screen.queryByRole('button', { name: 'Confirm modes' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'None' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'No mode' })).toBeInTheDocument()
     await user.click(mode(1))
     expect(sent()).toEqual({ ChooseMode: { Modes: [3] } })
   })
 
   it('takes none', async () => {
     const { user, sent } = mount({ min: 0, max: 1 })
-    await user.click(screen.getByRole('button', { name: 'None' }))
+    await user.click(screen.getByRole('button', { name: 'No mode' }))
     expect(sent()).toEqual({ ChooseMode: { Modes: [] } })
   })
 })

@@ -85,7 +85,16 @@ fn either_label(effects: &[Effect]) -> Option<String> {
         ChoiceOption::Label(text) if !text.is_empty() => Some(text),
         _ => None,
     };
-    Some(format!("{}, or {}", words(first)?, words(second)?))
+    let first = words(first)?;
+    let second = words(second)?;
+    let second = second
+        .get(..1)
+        .map(|letter| letter.to_ascii_lowercase() + &second[1..])
+        .unwrap_or(second);
+    Some(format!(
+        "{}, or {second}",
+        first.strip_prefix("You may ").unwrap_or(&first)
+    ))
 }
 
 /// The words of several effects one after the other, or none when one of them has none.
@@ -368,7 +377,7 @@ mod tests {
     )]
     #[case::a_choice_within(
         r#"[{"Either":{"first":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Vigilance"}],"duration":"UntilEndOfTurn"}}],"second":[{"Draw":{}}]}}]"#,
-        "Gains vigilance until end of turn, or Draw a card"
+        "Gains vigilance until end of turn, or draw a card"
     )]
     #[case::an_upkeep_paid_for_each_counter(
         r#"[{"RepeatWhile":{"condition":{"Compare":{"left":1,"op":"Ge","right":1}},"effects":[{"Choose":{"from":"Opponents","as":"o"}},{"GainLife":{"who":{"Bound":"o"},"amount":1}}],"most":20,"times":{"Counters":{"on":"This","counter":{"Other":"age"}}}}}]"#,

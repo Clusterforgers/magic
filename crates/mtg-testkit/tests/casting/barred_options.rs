@@ -115,7 +115,7 @@ fn lines(driver: &Driver) -> Vec<String> {
 #[case::buyback_paid("Whim of Volrath", "UUU", &["Buyback {2}"])]
 #[case::offspring("Pawpatch Recruit", "G", &["Offspring {2}: needs {2}"])]
 #[case::multikicker("Skitter of Lizards", "R", &["Multikicker {1}{R}: needs {1}{R}"])]
-#[case::bargain("Torch the Tower", "Rc", &["Bargain Sacrifice an artifact or enchantment or token: Sacrifice an artifact or enchantment or token"])]
+#[case::bargain("Torch the Tower", "Rc", &["Bargain Sacrifice an artifact, enchantment, or token: Sacrifice an artifact, enchantment, or token"])]
 // Ways to cast.
 #[case::overload("Cyclonic Rift", "UU", &["Cast for {1}{U}", "Overload {6}{U}: needs {5}"])]
 #[case::evoke_alone("Shriekmaw", "BB", &["Cast for {4}{B}: needs {3}", "Evoke {1}{B}"])]

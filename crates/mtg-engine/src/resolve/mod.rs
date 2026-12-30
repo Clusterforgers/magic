@@ -17,6 +17,7 @@ mod counted;
 mod counted_tests;
 mod inline;
 mod left;
+mod meant;
 mod mp5_same_object;
 pub(crate) mod prim;
 pub(crate) mod r115_continued;
@@ -60,6 +61,7 @@ pub(crate) use inline::{
 };
 pub use left::LeftToTable;
 pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
+pub use meant::{Meant, meant, meant_ahead};
 pub(crate) use prim::{first_step_done, lower};
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, Judging, R5520_PAID, zone_kind};

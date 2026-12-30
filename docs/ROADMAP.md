@@ -117,12 +117,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Product
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (us41) The number of a seat's mana counts sources whose mana ability is announced (Vexing Puzzlebox, `ManaShape` announced) where their least is known (`mana_tally.rs`)
-- [ ] (us54) A question names the card and the number it is about ("Put God-Eternal Bontu third from the top"), never "that card" or "that much damage"
-- [ ] (us55) On a phone the clause a question quotes stands whole: a second line in the dock instead of a cut
-- [ ] (us56) Marks fresh readers cannot name get a word or go: the hourglass with a number, the pins under the step bar, the count on "Stops", the double arrow beside a stack item, the eraser at the attack
-- [ ] (us57) A choice of any number says on its button what no pick means ("Sacrifice none") instead of "Confirm"
-- [ ] (us58) The number of a seat's mana is a press area of 44 px under a finger, 20 px now (`SeatMana.tsx`)
+- [ ] (us59) A choice says what it pays for or is kept for: the creature a station or a tap cost takes ("Tap another untapped creature you control"), the creature type a land enters with (Eclipsed Realms), "Choose one." of a list of options (`question.rs`, `wording.rs`)
+- [ ] (us60) The last questions that name nothing name it: "Copy it?" (Sevinne's Reclamation), "Copy that ability?" (Firebender Ascension), "Put that card onto the battlefield?" (Songbirds' Blessing), "that many basic land cards" (Settle the Wreckage), an X of a target's own power (`resolve/meant.rs`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

@@ -1,4 +1,4 @@
-// Goal: the clause the server marks for a spell's or trigger's question (the modes as it is cast, a number, how many cards to draw, a card choice) is marked in its own text under the asking card in the Stack panel, quoted under the question in the dock (the modes not quoted, being the choices), and in a phone's bar of fixed height on the rest of the question's line, a press opening the spell's words with the clause marked, in a duel and a grid of four. A delayed trigger that asks how many cards to draw shows its words on the stack and asks with the range.
+// Goal: the clause the server marks for a spell's or trigger's question (the modes as it is cast, a number, how many cards to draw, a card choice) is marked in its own text under the asking card in the Stack panel, quoted under the question in the dock (the modes not quoted, being the choices), and in a phone's bar of fixed height under the question, a press opening the spell's words with the clause marked, in a duel and a grid of four. A delayed trigger that asks how many cards to draw shows its words on the stack and asks with the range.
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -7,6 +7,7 @@ import { fixtureGame } from '../../dev/devGame'
 import type { FixtureGameOptions } from '../../dev/devGame'
 import { GameTable } from '../../GameTable'
 import { TableOptionsContext } from '../../tableOptions'
+import { saysAll, seenWords } from './asking'
 
 type Viewport = { width: number; height: number }
 
@@ -91,5 +92,26 @@ describe.each(MODES)('a delayed trigger that asks how many cards to draw in %s',
     } else {
       expect(chips.some((label) => label.includes(`(${words})`))).toBe(true)
     }
+  })
+})
+
+describe('a clause the question already says', () => {
+  it.each([
+    ['Counter target noncreature spell.', 'target noncreature spell', true],
+    ['Draw a card?', 'You may draw a card.', true],
+    ['Pay {1}, pay 3 life?', 'you may pay {1} and 3 life. If you do, put a card into your hand.', false],
+    ['Sacrifice a creature.', 'You may sacrifice a creature. When you do, destroy target creature.', false],
+    ['Destroy target creature.', 'target creature you control', false],
+  ])('"%s" leaves nothing to quote of "%s": %s', (question, words, all) => {
+    expect(saysAll(question, words)).toBe(all)
+  })
+  it('reads the words that are seen, without the keys only a screen reader is told', () => {
+    const asked = (
+      <>
+        Draw {2} cards?<span className="sr-only"> Press Y for yes.</span>
+      </>
+    )
+    expect(seenWords(asked)).toBe('Draw 2 cards?')
+    expect(saysAll(seenWords(asked), 'you may draw 2 cards')).toBe(true)
   })
 })

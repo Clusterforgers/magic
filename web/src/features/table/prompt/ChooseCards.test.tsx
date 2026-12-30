@@ -248,10 +248,21 @@ describe('a choice of several', () => {
     expect(card(2)).not.toHaveAttribute('aria-disabled')
   })
 
-  it('lets up to some be none: Confirm is open at once and sends nothing', async () => {
-    const { confirm, user, answer, sent } = mount(hand, 0, 2)
+  it.each([
+    ['Sacrifice up to 2 lands.', 'Sacrifice none'],
+    ['Search your library for up to 2 basic land cards.', 'Find nothing'],
+    ['Untap up to two lands.', 'Untap none'],
+    ['Choose up to one land card to put into your hand.', 'Put none'],
+    ['Choose a spell to cast without paying its mana cost, or none', 'Cast nothing'],
+    ['Choose up to 2 creatures.', 'Choose none'],
+  ])('says for "%s" on its button that a press with nothing chosen is "%s"', async (text, words) => {
+    const { confirm, card, user, answer, sent } = mount(hand, 0, 2, text)
+    const none = screen.getByRole('button', { name: words })
+    expect(none).toBeEnabled()
+    await user.click(card(0))
     expect(confirm()).toBeEnabled()
-    await user.click(confirm())
+    await user.click(card(0))
+    await user.click(screen.getByRole('button', { name: words }))
     expect(answer).toHaveBeenCalledTimes(1)
     expect(sent()).toEqual({ ChooseCards: [] })
   })
@@ -407,9 +418,9 @@ describe('the table', () => {
     expect(sent()).toEqual({ ChooseCards: [permanents[19]] })
   })
 
-  it('has a None beside a pick of up to one', async () => {
-    const { user, sent } = mount(mine, 0, 1, 'You may choose a creature.')
-    await user.click(screen.getByRole('button', { name: 'None' }))
+  it('says what none is beside a pick of up to one', async () => {
+    const { user, sent } = mount(mine, 0, 1, 'You may sacrifice a creature.')
+    await user.click(screen.getByRole('button', { name: 'Sacrifice none' }))
     expect(sent()).toEqual({ ChooseCards: [] })
   })
 

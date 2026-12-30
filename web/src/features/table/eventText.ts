@@ -49,6 +49,7 @@ import { wentBackLine } from './goBackText'
 import { loopDrawLine, loopOfferLine, loopSummaryLine } from './loopText'
 import { hauntWords } from './campaign/haunt'
 import { granterAbility, granterClause, granterHolder, granterName, granterOfOrigin } from './granter'
+import { withSeatNames } from './prompt/seatWords'
 
 /** How the log names things; both fall back to a plain word when the thing is unknown. */
 export interface EventNames {
@@ -852,7 +853,10 @@ function askedWords(choice: Choice, resolving: ObjectId | undefined, n: EventNam
 function optionWords(option: ChoiceOption, n: EventNames): string {
   if ('Player' in option) return n.seat(option.Player)
   if ('Color' in option) return option.Color.toLowerCase()
-  if ('Label' in option) return /\s/.test(option.Label) ? `“${option.Label}”` : option.Label
+  if ('Label' in option) {
+    const label = withSeatNames(option.Label, n.seat)
+    return /\s/.test(label) ? `“${label}”` : label
+  }
   if ('Side' in option) return option.Side.toLowerCase()
   return 'in secret'
 }

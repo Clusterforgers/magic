@@ -940,6 +940,7 @@ impl Pending {
             face: name,
             ability,
             trigger,
+            x: self.choices.x,
         })
     }
 }
@@ -961,6 +962,8 @@ pub struct Announcing<'a> {
     pub ability: Option<usize>,
     /// What triggered, for a triggered ability.
     pub trigger: Option<&'a Triggered>,
+    /// The X announced for it, once it is.
+    pub x: Option<u32>,
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen

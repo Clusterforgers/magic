@@ -129,7 +129,7 @@ function mount(
     const list = chosenList()
     return list === null ? [] : within(list).getAllByRole('listitem')
   }
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm targets' })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm|No) targets$/ })
   /** Chooses the target at `index` of the legal list as a person would: its card when the table draws one. */
   const choose = async (index: number): Promise<void> => {
     const target = must(options.legal[index])
@@ -173,7 +173,7 @@ describe('choosing', () => {
   ])('targets %i to %i answer on the press: %s', async (min, max, press) => {
     const legal = objects(creaturesOf(fixtureOf(2), 1).slice(0, 3))
     const { choose, answer } = mount({ seats: 2, legal, min, max })
-    expect(screen.queryByRole('button', { name: 'Confirm targets' }) === null).toBe(press)
+    expect(screen.queryByRole('button', { name: /^(Confirm|No) targets$/ }) === null).toBe(press)
     expect(screen.queryByRole('button', { name: 'No target' }) !== null).toBe(press && min === 0)
     await choose(1)
     if (press) expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [legal[1]] } })

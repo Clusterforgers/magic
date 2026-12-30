@@ -22,9 +22,9 @@ const marks = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[
 
 describe('bankText', () => {
   it.each([
-    [1, false, '1 clock extension left'],
-    [3, false, '3 clock extensions left'],
-    [0, true, 'Clock extension used, 0 clock extensions left'],
+    [1, false, '1 timeout left'],
+    [3, false, '3 timeouts left'],
+    [0, true, 'Timeout used, 0 timeouts left'],
   ])('bank %i spent %s reads %s', (bank, spent, words) => {
     expect(bankText(bank, spent)).toBe(words)
   })
@@ -50,7 +50,7 @@ describe.each([
     vi.useFakeTimers()
     const table = show()
     table.update(setBank(1, 2))
-    expect(screen.getByRole('img', { name: '2 clock extensions left' })).toHaveAttribute('data-bank', '2')
+    expect(screen.getByRole('img', { name: '2 timeouts left' })).toHaveAttribute('data-bank', '2')
     expect(marks()[0]).not.toHaveAttribute('data-spent')
   })
 
@@ -61,7 +61,7 @@ describe.each([
     table.update(setBank(1, 0))
     const mark = must(marks()[0])
     expect(mark).toHaveAttribute('data-spent', 'true')
-    expect(mark).toHaveAccessibleName('Clock extension used, 0 clock extensions left')
+    expect(mark).toHaveAccessibleName('Timeout used, 0 timeouts left')
     act(() => vi.advanceTimersByTime(SPENT_MS))
     expect(marks()).toHaveLength(0)
   })

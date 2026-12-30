@@ -177,7 +177,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
           data-slot="no-mode"
           onClick={() => void answer({ ChooseMode: { Modes: [] } })}
         >
-          None
+          No mode
         </Button>
       ) : null}
       {single || (lastPickAnswers(options) && !pawprints) ? null : (
@@ -186,7 +186,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
           disabled={chosen.length < min}
           onClick={() => void answer({ ChooseMode: { Modes: modesAnswer(chosen) } })}
         >
-          Confirm modes
+          {chosen.length === 0 && min === 0 ? 'No modes' : 'Confirm modes'}
         </Button>
       )}
       {single || !repeat ? null : (

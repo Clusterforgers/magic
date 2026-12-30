@@ -78,21 +78,16 @@ function PlainMark({ step, state, className, hold = 'off' }: MarkProps & { hold?
         'relative h-3 w-5 rounded-[3px] data-hold:outline-2 data-hold:outline-offset-1 data-hold:outline-primary',
         className,
       )}
-    >
-      <HoldDot hold={hold} />
-    </li>
+    />
   )
 }
 
-/** The dot under a held stop's mark, or `beside` it where a word stands under it: a pin for a lasting one. */
-function HoldDot({ hold, beside = false }: { hold: StopState; beside?: boolean }) {
+/** Beside a held stop's mark where a word stands under it: a pin for a lasting one, a dot for one turn. */
+function HoldDot({ hold }: { hold: StopState }) {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute flex items-center',
-        beside ? 'inset-y-0 left-full ml-1' : 'top-full left-1/2 mt-1 -translate-x-1/2',
-      )}
+      className="pointer-events-none absolute inset-y-0 left-full ml-1 flex items-center"
     >
       {hold === 'lasting' ? (
         <Pin className="size-2.5 text-primary" />
@@ -116,7 +111,7 @@ interface StopMarkProps extends MarkProps {
 
 /**
  * A step's mark that is also its stop: a press toggles the stop on the side the ladder shows. A held stop is an
- * outline round the mark and a dot under it, or beside it over a word (a pin for a lasting one); the current step is the mark's fill.
+ * outline round the mark; with a word under the mark a pin or a dot beside it says how long it holds. The current step is the mark's fill.
  */
 function StopMark({ step, state, className, controls, hold, tabbable, roomy, coach }: StopMarkProps) {
   const { showing, keep, online } = controls
@@ -172,7 +167,7 @@ function StopMark({ step, state, className, controls, hold, tabbable, roomy, coa
           {SHORT_LABEL[step]}
         </span>
       ) : null}
-      <HoldDot hold={hold} beside={roomy} />
+      {roomy ? <HoldDot hold={hold} /> : null}
     </li>
   )
 }

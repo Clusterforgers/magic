@@ -280,6 +280,12 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::Compare { stat, op, to } => {
                 tail.extend(compared(to).map(|to| comparison(*stat, *op, to)));
             }
+            Pred::AnyOf(any) if any_basic_type(any) => {
+                if !nouns.iter().any(|noun| noun == "land") {
+                    nouns.push("land".to_owned());
+                }
+                tail.push("with a basic land type".to_owned());
+            }
             Pred::AnyOf(any)
                 if any
                     .iter()
@@ -299,6 +305,8 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
     } else {
         zone
     };
+    // "another nonland permanent", never "a nonland other permanent".
+    adjectives.sort_by_key(|adjective| adjective != "other");
     adjectives.push(head_noun(&nouns, lies, this));
     (adjectives.join(" "), tail.join(" "))
 }
@@ -358,7 +366,26 @@ fn any_of_noun(any: &[Pred], nonland_said: bool) -> String {
             _ => None,
         })
         .collect();
-    words.join(" or ")
+    listed_or(&words)
+}
+
+/// Whether a list is the five basic land types, which a card calls "a basic land type".
+fn any_basic_type(any: &[Pred]) -> bool {
+    let basics = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+    any.len() == basics.len()
+        && basics.iter().all(|basic| {
+            any.iter()
+                .any(|pred| matches!(pred, Pred::Subtype(subtype) if subtype.0 == *basic))
+        })
+}
+
+/// The words as a card lists them: "artifact or creature", "Forest, Plains, or Island".
+pub(crate) fn listed_or<W: AsRef<str>>(words: &[W]) -> String {
+    let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+    match words.as_slice() {
+        [rest @ .., last] if rest.len() > 1 => format!("{}, or {last}", rest.join(", ")),
+        words => words.join(" or "),
+    }
 }
 
 /// The owner and zone at the end of a phrase; a zone a player owns names the owner in it: "in an opponent's graveyard".
@@ -1479,10 +1506,26 @@ pub(crate) fn keyword_trigger(keyword: &str, said: &str) -> String {
 
 /// The plural of a noun phrase made of one or more alternatives: "creatures or planeswalkers".
 fn plural(head: &str) -> String {
-    head.split(" or ")
-        .map(|word| format!("{word}s"))
-        .collect::<Vec<_>>()
-        .join(" or ")
+    // "creature or Vehicle cards": the cards are several, not their kinds.
+    if let Some(kinds) = head.strip_suffix(" card") {
+        return format!("{kinds} cards");
+    }
+    let (kinds, joint, last) = match (head.rsplit_once(", or "), head.rsplit_once(" or ")) {
+        (Some((kinds, last)), _) => (kinds, ", or ", last),
+        (None, Some((kinds, last))) => (kinds, " or ", last),
+        (None, None) => return plural_of(head),
+    };
+    let kinds: Vec<String> = kinds.split(", ").map(plural_of).collect();
+    format!("{}{joint}{}", kinds.join(", "), plural_of(last))
+}
+
+/// The plural of a noun: "creatures", "Plains".
+fn plural_of(noun: &str) -> String {
+    if noun.is_empty() || noun.ends_with("Plains") {
+        noun.to_owned()
+    } else {
+        format!("{noun}s")
+    }
 }
 
 /// What a discard asks of the player who chooses, as a card says it: "Discard a card.", "Discard 2 cards."
@@ -1541,6 +1584,9 @@ pub(crate) fn r370_keep(filter: &Selector, count: usize) -> String {
 /// "Sacrifice up to 3 lands.": the question of a sacrifice that may stop short.
 pub(crate) fn sacrifice_up_to(filter: &Selector, count: usize) -> String {
     let (head, tail) = phrase(filter);
+    if count == 1 {
+        return format!("Sacrifice up to one {}.", join(&head, &tail));
+    }
     format!("Sacrifice up to {count} {}.", join(&plural(&head), &tail))
 }
 
@@ -1588,12 +1634,20 @@ fn take_cards(verb: &str, filter: &Selector, count: usize, place: &str) -> Strin
     format!("{verb} {what} from your {place}.")
 }
 
+/// `head` with "untapped" where a card says it: "untapped creature", "other untapped creature".
+fn untapped(head: &str) -> String {
+    match head.strip_prefix("other ") {
+        Some(rest) => format!("other untapped {rest}"),
+        None => format!("untapped {head}"),
+    }
+}
+
 /// What a cost that taps permanents the payer controls asks: "Tap an untapped creature you control."
 pub(crate) fn tap_untapped(filter: &Selector, count: usize) -> String {
     let (head, tail) = phrase(filter);
-    let untapped = format!("untapped {head}");
+    let untapped = untapped(&head);
     let what = if count == 1 {
-        format!("{} {}", article(&untapped), join(&untapped, &tail))
+        one(&join(&untapped, &tail))
     } else {
         format!("{count} {}", join(&plural(&untapped), &tail))
     };
@@ -1604,7 +1658,7 @@ pub(crate) fn tap_untapped(filter: &Selector, count: usize) -> String {
 /// power 3 or more."
 pub(crate) fn tap_power(filter: &Selector, power: usize) -> String {
     let (head, tail) = phrase(filter);
-    let untapped = join(&plural(&format!("untapped {head}")), &tail);
+    let untapped = join(&plural(&untapped(&head)), &tail);
     format!("Tap any number of {untapped} you control with total power {power} or more.")
 }
 
@@ -1672,7 +1726,7 @@ pub(crate) fn search_zones(
         filter
             .0
             .iter()
-            .filter(|pred| !matches!(pred, Pred::In(_)))
+            .filter(|pred| !matches!(pred, Pred::In(_) | Pred::OwnedBy(Ref::You)))
             .cloned()
             .collect(),
     );
@@ -1869,7 +1923,11 @@ pub(crate) fn may_whole(effects: &[Effect]) -> String {
         ..,
     ] = effects
     {
-        return format!("Reveal the top {count} cards of your library?");
+        return if *count == 1 {
+            "Reveal the top card of your library?".to_owned()
+        } else {
+            format!("Reveal the top {count} cards of your library?")
+        };
     }
     // Partner with: the named card is put from the asked player's library into their hand.
     if let [
@@ -2036,13 +2094,22 @@ fn first_step(effects: &[Effect]) -> Option<String> {
     })
 }
 
-/// The question of a payment an effect offers, as a card says it, from the parts of its cost: "Pay {2}?", "Pay {1}, discard
-/// a card?"
+/// The question of a payment an effect offers, as a card says it, from the parts of its cost: "Pay {2}?", "Pay {1} and
+/// discard a card?"
 pub(crate) fn pay(parts: &[String]) -> String {
     let mut question = String::new();
+    let mut pays = false;
     for (at, part) in parts.iter().enumerate() {
+        // One verb for all that is paid: "Pay {1} and 3 life?"
+        let price = part.strip_prefix("Pay ").filter(|_| pays && at > 0);
+        pays = part.starts_with("Pay ");
+        if let Some(price) = price {
+            question.push_str(" and ");
+            question.push_str(price);
+            continue;
+        }
         if at > 0 {
-            question.push_str(", ");
+            question.push_str(if at + 1 == parts.len() { " and " } else { ", " });
         }
         let mut letters = part.chars();
         match (at, letters.next()) {
@@ -2120,10 +2187,32 @@ pub(crate) fn choose_player(from: &Ref) -> String {
 /// What a choice of objects asks, from the fewest to the most: "Choose a creature in your hand.", "Choose 2 cards in
 /// your hand.", "Choose up to 2 cards."
 pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
-    let (head, tail) = match from {
+    let phrase = match from {
         Ref::Each(selector) => phrase(selector),
         _ => ("card".to_owned(), String::new()),
     };
+    choose_of(phrase, min, most)
+}
+
+/// [`choose_objects`] among cards that are laid before the player, off the battlefield: a library or a pile they come from
+/// is not said ("Choose up to one land card.").
+pub(crate) fn choose_cards(from: &Ref, min: usize, most: usize) -> String {
+    let Ref::Each(selector) = from else {
+        return choose_objects(from, min, most);
+    };
+    let zone = selector.0.iter().any(|pred| {
+        matches!(pred, Pred::In(kind) if !matches!(kind, ZoneKind::Library | ZoneKind::Battlefield))
+    });
+    let said: Vec<Pred> = selector
+        .0
+        .iter()
+        .filter(|pred| zone || !matches!(pred, Pred::In(_) | Pred::OwnedBy(_)))
+        .cloned()
+        .collect();
+    choose_of(card_phrase(&Selector(said)), min, most)
+}
+
+fn choose_of((head, tail): (String, String), min: usize, most: usize) -> String {
     if most == 1 {
         let noun = join(&head, &tail);
         return if min == 1 {
@@ -2209,8 +2298,8 @@ mod tests {
     #[case::hybrid(&["Pay {G/W}{G/W}"], "Pay {G/W}{G/W}?")]
     #[case::life(&["Pay 2 life"], "Pay 2 life?")]
     #[case::a_discard(&["Discard a card"], "Discard a card?")]
-    #[case::mana_and_energy(&["Pay {1}", "Pay {E}{E}"], "Pay {1}, pay {E}{E}?")]
-    #[case::three_parts(&["Pay {1}", "Pay 2 life", "Sacrifice a creature"], "Pay {1}, pay 2 life, sacrifice a creature?")]
+    #[case::mana_and_energy(&["Pay {1}", "Pay {E}{E}"], "Pay {1} and {E}{E}?")]
+    #[case::three_parts(&["Pay {1}", "Pay 2 life", "Sacrifice a creature"], "Pay {1} and 2 life and sacrifice a creature?")]
     fn a_payment_is_offered_with_its_cost_as_printed(
         #[case] parts: &[&str],
         #[case] expected: &str,
@@ -2979,5 +3068,41 @@ mod tests {
         #[case] expected: &str,
     ) {
         assert_eq!(objects(from, min, most), expected);
+    }
+
+    #[rstest]
+    #[case::out_of_a_pile(
+        r#"{"Each":[{"Type":"Land"},{"In":"Library"}]}"#,
+        0,
+        1,
+        "Choose up to one land card."
+    )]
+    #[case::of_a_graveyard(
+        r#"{"Each":[{"Type":"Land"},{"In":"Graveyard"},{"OwnedBy":"You"}]}"#,
+        0,
+        2,
+        "Choose up to 2 land cards in your graveyard."
+    )]
+    fn cards_laid_out_are_called_cards(
+        #[case] from: &str,
+        #[case] min: usize,
+        #[case] most: usize,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(
+            choose_cards(&serde_json::from_str(from).unwrap(), min, most),
+            expected
+        );
+    }
+
+    #[rstest]
+    #[case(&["heads", "tails"], "heads or tails")]
+    #[case(&["Forest", "Plains", "Island"], "Forest, Plains, or Island")]
+    #[case(&["haste"], "haste")]
+    fn words_to_choose_from_are_listed_as_a_card_lists_them(
+        #[case] words: &[&str],
+        #[case] expected: &str,
+    ) {
+        assert_eq!(listed_or(words), expected);
     }
 }

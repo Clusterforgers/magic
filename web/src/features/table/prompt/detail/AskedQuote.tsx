@@ -2,7 +2,7 @@ import { Quote } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { RulesText } from '../../RulesText'
 import { usePrompt } from '../PromptContext'
-import { askedWords } from './asking'
+import { askedWords, saysAll } from './asking'
 import { MarkedRules } from './DecisionDetail'
 import { useAsker } from './useAsker'
 
@@ -11,15 +11,21 @@ const UNQUOTED: ReadonlySet<string> = new Set(['ChooseMode', 'PayMana'])
 
 /**
  * The clause of the asking card's text the decision asks about, quoted in a home that does not draw the card (the dock,
- * a list's window, a phone's bar); nothing when the server marked no clause. A phone's bar has no line for it: there it
- * takes the rest of the question's line, cut to one line, and a press opens the card's words with the clause marked.
+ * a list's window, a phone's bar); nothing when the server marked no clause, or when the `question` over it already says
+ * all of it. In a phone's bar it stands under the question, and a press opens the card's words with the clause marked.
  */
-export function AskedQuote({ where }: { where: 'line' | 'window' | 'bar' }) {
+export function AskedQuote({
+  where,
+  question = '',
+}: {
+  where: 'line' | 'window' | 'bar'
+  question?: string
+}) {
   const { name } = usePrompt()
   const asker = useAsker()
   const text = asker?.text
   const words = text === undefined || UNQUOTED.has(name) ? null : askedWords(text, asker?.clause)
-  if (words === null || text === undefined) return null
+  if (words === null || text === undefined || saysAll(question, words)) return null
   const shown = asker?.shown || 'The card'
   if (where === 'bar') {
     return (
@@ -32,7 +38,7 @@ export function AskedQuote({ where }: { where: 'line' | 'window' | 'bar' }) {
           className="asked-quote asked-quote-bar"
         >
           <Quote aria-hidden="true" className="size-3.5 shrink-0" />
-          <span data-slot="asked-quote-words" className="min-w-0 truncate">
+          <span data-slot="asked-quote-words" className="min-w-0">
             {words}
           </span>
         </PopoverTrigger>

@@ -161,10 +161,23 @@ impl<'a> Questions<'a> {
 
     /// Whether `player` says yes to the question.
     pub(crate) fn yes_no(&mut self, player: PlayerId, text: String) -> Result<bool, Stop> {
+        self.either(player, text, None)
+    }
+
+    /// [`Questions::yes_no`] whose answers are two things to do, with the words of each.
+    pub(crate) fn either(
+        &mut self,
+        player: PlayerId,
+        text: String,
+        either: Option<(&'static str, &'static str)>,
+    ) -> Result<bool, Stop> {
         match self.answers.next() {
             None => Err(Stop::Ask(Box::new(Decision {
                 player,
-                kind: DecisionKind::YesNo(YesNoOptions::new(self.source, text)),
+                kind: DecisionKind::YesNo(YesNoOptions {
+                    either,
+                    ..YesNoOptions::new(self.source, text)
+                }),
             }))),
             Some((who, Choice::YesNo(yes))) if *who == player => Ok(*yes),
             Some(other) => Err(Self::unfit(other, player, "yes-or-no question")),

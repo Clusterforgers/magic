@@ -105,7 +105,7 @@ fn hand(driver: &Driver) -> usize {
 )]
 #[case::mana_and_life(
     r#"[{"Mana":"{1}"},{"PayLife":2}]"#,
-    "Pay {1}, pay 2 life?",
+    "Pay {1} and 2 life?",
     Scenario::new(2),
     1
 )]
@@ -118,13 +118,13 @@ fn hand(driver: &Driver) -> usize {
 #[case::exiling_the_source(r#"["ExileSelf"]"#, "Exile this?", Scenario::new(2), 0)]
 #[case::mana_and_sacrificing_the_source(
     r#"[{"Mana":"{1}"},"SacrificeSelf"]"#,
-    "Pay {1}, sacrifice this permanent?",
+    "Pay {1} and sacrifice this permanent?",
     Scenario::new(2),
     1
 )]
 #[case::mana_and_a_return(
     r#"[{"Mana":"{1}"},{"ReturnToHand":{"filter":[{"Type":"Land"}]}}]"#,
-    "Pay {1}, return a land you control to its owner's hand?",
+    "Pay {1} and return a land you control to its owner's hand?",
     Scenario::new(3),
     2
 )]
@@ -205,13 +205,13 @@ fn a_player_who_can_pay_is_asked_in_the_words_of_the_cost_and_pays_it_all(
 )]
 #[case::no_mana_for_the_rest(
     r#"[{"Mana":"{1}"},{"PayLife":2}]"#,
-    "Pay {1}, pay 2 life?",
+    "Pay {1} and 2 life?",
     Scenario::new(2),
     0
 )]
 #[case::the_only_land_is_the_one_the_cost_returns(
     r#"[{"Mana":"{1}"},{"ReturnToHand":{"filter":[{"Type":"Land"}]}}]"#,
-    "Pay {1}, return a land you control to its owner's hand?",
+    "Pay {1} and return a land you control to its owner's hand?",
     Scenario::new(2),
     1
 )]
@@ -293,7 +293,7 @@ fn counters_are_removed_from_the_source_and_energy_from_the_payer() -> Result<()
         )],
     ))?;
     until_asked(&mut driver)?;
-    assert_eq!(asked(&driver).0, "Remove 2 charge counters, pay {E}{E}?");
+    assert_eq!(asked(&driver).0, "Remove 2 charge counters and pay {E}{E}?");
     driver.answer(yes_no(true))?;
     settle(&mut driver)?;
     let taxed = driver.id_of("Taxed")?;

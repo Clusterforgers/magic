@@ -48,7 +48,7 @@ test('stops and Full Control are set in the browser, shown as the server holds t
       players.map(({ page }) => page.getByRole('button', { name: 'Keep', exact: true }).click()),
     )
 
-    // A press sets a one-turn stop, shift and press a lasting one with its pin; each shows once the server says so.
+    // A press sets a one-turn stop, shift and press a lasting one; each shows once the server says so.
     await side(ada.page, 'Mine')
     await stop(ada.page, 'Your upkeep stop: off').click()
     await expect(stop(ada.page, 'Your upkeep stop: on for one turn')).toHaveAttribute('aria-pressed', 'true')
@@ -58,8 +58,6 @@ test('stops and Full Control are set in the browser, shown as the server holds t
     await stop(ada.page, "Opponents' end step stop: off").click({ modifiers: ['Shift'] })
     const pinned = stop(ada.page, "Opponents' end step stop: on every turn")
     await expect(pinned).toHaveAttribute('data-keep', 'lasting')
-    // The pin is drawn under the mark, beside its button in the same step.
-    await expect(pinned.locator('xpath=..').locator('.lucide-pin')).toBeVisible()
     // The ladder shows one side at a time: Theirs is on show with its one stop.
     await expect(lit(ada.page)).toHaveCount(1)
 

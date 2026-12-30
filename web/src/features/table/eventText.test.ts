@@ -770,6 +770,7 @@ const MORE: [Event, string][] = [
   [{ ChoiceMade: { player: 1, choice: { Cards: [] } } }, 'Bo chooses nothing'],
   [{ ChoiceMade: { player: 1, choice: { Number: 3 } } }, 'Bo chooses 3'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: true } } }, 'Bo answers yes'],
+  [{ OptionTaken: { player: 1, option: { Label: 'Counters on seat 1' } } }, 'Bo chooses “Counters on Ana”'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: false } } }, 'Bo answers no'],
   [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo chooses in secret'],
   [{ ChoiceMade: { player: 1, choice: { SecretNumber: 4 } } }, 'Bo secretly chooses 4'],

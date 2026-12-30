@@ -137,7 +137,7 @@ export class Person {
     for (let tries = 0; tries < 6; tries += 1) {
       if (await this.gone(id, 200)) return 'answers'
       const pressed =
-        (await this.button(/^Confirm/, /^OK$/, /^Done/, 'None')) ||
+        (await this.button(/^Confirm/, /^OK$/, /^Done/, /^(No (target|mode)s?|Find nothing|\w+ none)$/)) ||
         (await this.outcome()) ||
         (await this.css(
           '[data-slot="option-list"] button, [data-slot="mode-list"] button, [data-slot="cost-list"] button',

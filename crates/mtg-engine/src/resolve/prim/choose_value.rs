@@ -570,7 +570,7 @@ fn question(kind: &ValueKind) -> String {
         }
         ValueKind::LikeChosen(_) => "Choose the word to write in its place.".to_owned(),
         ValueKind::CardName(_) => "Choose a card name.".to_owned(),
-        ValueKind::Options(words) => format!("Choose {}.", words.join(" or ")),
+        ValueKind::Options(words) => format!("Choose {}.", crate::wording::listed_or(words)),
         ValueKind::OptionsNotNoted(words) => {
             format!("Choose one that hasn't been chosen: {}.", words.join(", "))
         }

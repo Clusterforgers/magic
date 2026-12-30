@@ -8,6 +8,7 @@ import type { Answer, DecisionKind, ObjectId } from '@/protocol/generated'
 import { decisionName } from '../turnText'
 import type { DecisionName } from '../turnText'
 import { noteAnswer } from './carryOver'
+import { askingNamed, decisionNamed } from './seatWords'
 import { ownDecision } from './ownDecision'
 import { PromptContext } from './PromptContext'
 import type { PromptApi, Selection } from './PromptContext'
@@ -40,10 +41,12 @@ function PromptFor({ kind }: { kind: DecisionKind }) {
 /** One decision's worth of prompt state; `PromptHost` keys it by decision id, so a new decision starts it afresh. */
 function PromptScope({ pending }: { pending: PendingDecision }) {
   const { session } = useGame()
-  const { id, decision, asking, counts } = pending
+  const { id, counts } = pending
+  const seatName = useSeatNamer()
+  const decision = useMemo(() => decisionNamed(pending.decision, seatName), [pending.decision, seatName])
+  const asking = useMemo(() => askingNamed(pending.asking, seatName), [pending.asking, seatName])
   const [ids, setIds] = useState(NOTHING)
   const sent = useRef(false)
-  const seatName = useSeatNamer()
 
   const selection = useMemo<Selection>(
     () => ({

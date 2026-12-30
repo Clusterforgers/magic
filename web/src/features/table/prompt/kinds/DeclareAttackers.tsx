@@ -1,6 +1,6 @@
 import { anchor } from '@/features/learn/anchors'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Check, Eraser, Link2, Swords, Unlink, UsersRound, X, Zap } from 'lucide-react'
+import { Check, Link2, Swords, Unlink, UsersRound, X, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { cn } from '@/lib/utils'
@@ -624,14 +624,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           onClick={allAt}
         />
       ) : null}
-      <BarButton
-        variant="outline"
-        icon={Eraser}
-        label="Clear"
-        word="Clear"
-        disabled={cleared}
-        onClick={clear}
-      />
+      <BarButton variant="outline" label="Clear" word="Clear" disabled={cleared} onClick={clear} />
       {building === null ? (
         mayBand ? (
           <BarButton

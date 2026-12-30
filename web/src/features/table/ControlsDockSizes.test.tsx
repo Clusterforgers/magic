@@ -220,7 +220,7 @@ describe('the Stops button', () => {
       fullControl: 'Held',
     }))
     expect(screen.getByRole('button', { name: 'Stops, 2 set, Full Control held' })).toHaveTextContent(
-      'Stops2',
+      '2 stops',
     )
   })
 })

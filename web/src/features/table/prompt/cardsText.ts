@@ -43,9 +43,31 @@ export function pressedCard(chosen: readonly ObjectId[], id: ObjectId, hi: numbe
   return chosen.length < hi ? [...chosen, id] : chosen
 }
 
-/** The answer that takes no permanent: what a permanent does that may enter as a copy, else "None". */
-export function noCardLabel(text: string): string {
-  return / for this to enter as a copy of\.$/u.test(text) ? 'Enter as itself' : 'None'
+/** The verbs a choice of cards opens with, each with what choosing nothing is called. */
+const NONE_BY_VERB: Readonly<Record<string, string>> = {
+  search: 'Find nothing',
+  find: 'Find nothing',
+  cast: 'Cast nothing',
+  play: 'Play nothing',
+  begin: 'Begin without',
+}
+
+/** Verbs that say as well what is done with none: "Sacrifice none". */
+const VERBS =
+  /^(?:sacrifice|discard|untap|tap|put|return|exile|reveal|destroy|goad|move|remove|copy|attach|keep|mill|splice|vote)$/u
+
+/**
+ * The answer that takes nothing, for the question `text`: what a permanent does that may enter as a copy, else the verb
+ * of the question with "none" ("Sacrifice none", "Find nothing"), and "Choose none" where it only chooses.
+ */
+export function noneLabel(text: string): string {
+  if (/ for (?:this|\S.*) to enter as a copy of\.$/u.test(text)) return 'Enter as itself'
+  const words = text.replace(/^you may /iu, '')
+  const purpose = /^choose .*? to (?!\d|one\b|two\b|three\b)(\w+)/iu.exec(words)?.[1]
+  const verb = (purpose ?? words.split(/[ ,.]/u)[0] ?? '').toLowerCase()
+  const named = NONE_BY_VERB[verb]
+  if (named !== undefined) return named
+  return VERBS.test(verb) ? `${verb[0]?.toUpperCase()}${verb.slice(1)} none` : 'Choose none'
 }
 
 const cardWord = (n: number): string => (n === 1 ? 'card' : 'cards')

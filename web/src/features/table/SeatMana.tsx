@@ -27,9 +27,12 @@ function ManaList({ now }: { now: ManaNowView }) {
   )
 }
 
-/** A 44 px place for a finger around the number, which takes no room in its row. */
+/**
+ * The button itself is 44 px each way under a finger; what is more than its line goes over the rows around it, moved as
+ * every press area of its row is (`--hit-shift`), and the number stays where it stands.
+ */
 const FINGER =
-  'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:top-[calc(50%+var(--hit-shift,0px))] pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2'
+  'pointer-coarse:relative pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:mt-[calc(-0.75rem+var(--hit-shift,0px))] pointer-coarse:mb-[calc(-0.75rem-var(--hit-shift,0px))] pointer-coarse:pt-[calc(-2*var(--hit-shift,0px))]'
 
 /**
  * How much mana a seat can make now, by the reckoning of the payments (`PlayerView.mana_now`): the number first, then a

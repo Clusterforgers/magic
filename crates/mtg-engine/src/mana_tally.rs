@@ -203,6 +203,7 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     let (pool, life) = (seat.mana(), seat.life());
     let mut own = crate::mana_ability::own_options(state, player);
     own.extend(crate::mana_ability::r6051_emblem_options(state, player));
+    own.extend(crate::r281_mana_at_priority::on_the_board(state, player));
     let own = own
         .into_iter()
         .filter(|option| !option.priority_only && is_public(state, option))

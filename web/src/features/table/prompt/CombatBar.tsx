@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 
 /** Props of `BarButton`: a `Button` with an icon and a short visible word. */
 export interface BarButtonProps extends Omit<ComponentProps<typeof Button>, 'children' | 'size'> {
-  icon: LucideIcon
+  /** Left out for a word no picture says ("Clear"): the word then stands in every home. */
+  icon?: LucideIcon
   /** The accessible name and the tooltip: "Attack with all". */
   label: string
   /** The short word the eye reads beside the icon: "All"; hidden in a narrow home, where the icon stands for it. */
@@ -32,8 +33,8 @@ export function BarButton({
       className={cn('gap-1.5 px-2.5', className)}
       {...props}
     >
-      <Icon aria-hidden="true" className="size-4" />
-      <span aria-hidden="true" data-slot="bar-word" data-keep={keepWord || undefined}>
+      {Icon === undefined ? null : <Icon aria-hidden="true" className="size-4" />}
+      <span aria-hidden="true" data-slot="bar-word" data-keep={keepWord || Icon === undefined || undefined}>
         {word}
       </span>
     </Button>

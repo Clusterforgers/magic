@@ -111,6 +111,29 @@ Readers are a stand-in for people: language models that see one picture and one 
 
 `web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
 
+### What a question says
+
+`question_words asks` plays the cards players play most and writes every question they ask, with the view of the seat that answers; the page reads each one back as it draws it, and the third step counts the questions that say too little:
+
+```sh
+cargo run -p mtg-protocol --example question_words asks 2000 asks.jsonl
+node web/bench/asks.mjs --asks asks.jsonl --out words.jsonl --url <dev server>
+node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
+```
+
+| Kind                                      | What counts                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| names nothing                             | an "it", "that card" or "that player" whose name the question has not said, or no question at all |
+| a number that is not there                | "that many", "that much", an X without its number                                                 |
+| rules language or broken words            | "a value for X", a condition or an event left in front, a list with "or" twice                    |
+| not what the choice is for                | "Choose a creature."                                                                              |
+| a button that does not say what happens   | a bare Yes or No, "Choose 3", a Confirm that may be pressed with nothing chosen                   |
+| cut on a phone, its clause cut on a phone | words that end in "…" at 390 by 844                                                               |
+| reads the same as another question        | the same words over another clause                                                                |
+
+- A kind is a pattern over the words, so it finds candidates and proves nothing: fresh readers decide. `asks-readers.mjs prepare` draws the same moments with two versions of the page and deals them so that no reader sees a question twice; `judge` lists the answers without their version, for a judge who writes `judged/marks*.json` (each field right or not, and `unsaid`, how many the reader says the app leaves out); `score` holds them side by side. A reader says what is asked, which card asks, what the first button does and what it means to choose nothing.
+- Two versions of the engine ask the same moments: the games are seeded and no bot reads a question's words.
+
 ### An evening
 
 `node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.

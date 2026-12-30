@@ -279,7 +279,7 @@ const button = (page: Page, name: string): Locator =>
 /** The Confirm of the trays, which goes on to say what it does ("Confirm: Keep it on top"). */
 const confirmTrays = (page: Page): Locator =>
   prompt(page)
-    .getByRole('button', { name: /^Confirm/ })
+    .getByRole('button', { name: /^(Confirm|No modes|Find nothing|\w+ (none|nothing)$)/ })
     .first()
 /** The prompt's Cancel ("Cancel the spell", "Cancel the ability"): backs out of the spell or ability being announced. */
 const undo = (page: Page): Locator => prompt(page).locator('[data-slot="undo"]').first()
@@ -626,7 +626,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async ChooseTargets({ player }) {
     const { page } = player
     const legal = await legalTargets(page)
-    const confirm = button(page, 'Confirm targets')
+    const confirm = prompt(page).getByRole('button', { name: /^(Confirm|No) targets$/ })
     const asked = await prompt(page).getAttribute('data-decision-id')
     const count = await legal.count()
     if (count === 0) {
@@ -714,7 +714,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
         : player.page.locator(
             ':is([data-area="opponents"], [data-area="own"], [data-area="hand"]) button[data-object-id]:is([data-highlight="legal"], [data-highlight="selected"])',
           )
-    // One permanent, or up to one, answers with its press: "None" stands there or no button at all.
+    // One permanent, or up to one, answers with its press: "Sacrifice none" stands there or no button at all.
     const none = player.page.locator('[data-slot="no-card"]')
     if ((await none.count()) > 0) {
       await none.click()

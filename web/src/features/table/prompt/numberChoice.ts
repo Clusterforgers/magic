@@ -68,3 +68,11 @@ export function rangeWords(options: NumberOptions): string {
   const range = options.max === null ? `${options.min} or more` : `From ${options.min} to ${options.max}`
   return except.length === 0 ? `${range}.` : `${range}, except ${except.join(', ')}.`
 }
+
+/** What the button that gives `n` says: the X it sets, how often a cost is paid, else the number. */
+export function numberWords(text: string, n: number): string {
+  if (/\bX\b/u.test(text)) return `X = ${n}`
+  if (/^(?:Choose how many times|How many times)\b/u.test(text))
+    return n === 1 ? 'Once' : n === 0 ? 'Not at all' : `${n} times`
+  return `Choose ${n}`
+}

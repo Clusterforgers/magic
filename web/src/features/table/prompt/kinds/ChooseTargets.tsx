@@ -573,11 +573,15 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         <>
           <Button
             {...anchor('targets.confirm')}
-            className="h-10 px-4"
+            className="h-10 min-w-34 px-4"
             disabled={divide === undefined ? chosen.length < min : !sharesFit(picked, rule)}
             onClick={() => send(picked)}
           >
-            {counts === undefined ? 'Confirm targets' : `Confirm X = ${chosen.length}`}
+            {counts !== undefined
+              ? `Confirm X = ${chosen.length}`
+              : chosen.length === 0 && min === 0
+                ? 'No targets'
+                : 'Confirm targets'}
           </Button>
           {home === 'panel' ? null : giveRest}
           <Button

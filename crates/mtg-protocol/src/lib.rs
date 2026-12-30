@@ -22,6 +22,7 @@ pub mod error;
 pub mod events;
 pub mod film;
 pub mod message;
+mod naming;
 pub mod pictures;
 pub mod project;
 mod question;

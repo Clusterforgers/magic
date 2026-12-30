@@ -67,6 +67,7 @@ pub(super) fn for_chooser(cx: &Cx<'_>, chooser: PlayerId, effects: &[Effect]) ->
         return None;
     }
     let mut said: Vec<String> = Vec::new();
+    let mut own = false;
     for (at, effect) in effects.iter().enumerate() {
         said.push(match effect {
             // What a named thing is bound for says nothing.
@@ -111,7 +112,13 @@ pub(super) fn for_chooser(cx: &Cx<'_>, chooser: PlayerId, effects: &[Effect]) ->
                 let or_else = for_chooser(cx, chooser, unpaid)?;
                 format!("{}, or {}", lower_first(price), lower_first(&or_else))
             }
-            other => deed(cx, chooser, other, effects)?.said(cx, chooser, at == 0),
+            other => {
+                let deed = deed(cx, chooser, other, effects)?;
+                // "Discard 3 cards, then draw 5 cards": what follows the chooser's own deed is said the same way.
+                let bare = at == 0 || own;
+                own = bare && deed.who == chooser;
+                deed.said(cx, chooser, bare)
+            }
         });
     }
     Some(capitalized(&said.join(", then ")))

@@ -56,7 +56,7 @@ function mount() {
   const prompt = (): HTMLElement | null => table.container.querySelector('[data-decision="ChooseTargets"]')
   const listed = (name: string): HTMLElement =>
     within(screen.getByRole('group', { name: 'Legal targets' })).getByRole('button', { name })
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm targets' })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm|No) targets$/ })
   return { h, ...table, card, send, marked, prompt, listed, confirm }
 }
 

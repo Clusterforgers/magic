@@ -18,7 +18,7 @@ describe('targets with their shares', () => {
     const table = renderDecision({
       ChooseTargets: { source, spec: 0, legal, min: 1, max: 3, can_cancel: true, divide, ...given },
     })
-    return { ...table, confirm: () => table.button('Confirm targets') }
+    return { ...table, confirm: () => table.button(/^(Confirm|No) targets$/) }
   }
 
   it.each([

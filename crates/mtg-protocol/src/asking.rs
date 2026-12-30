@@ -12,7 +12,8 @@ use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{Target, TargetOptions, spec_words};
 use mtg_engine::resolve::{
-    AsOne, AskedAt, AskedPart, Then, as_one, asked_at, effects_from, modes_asked, stack_rules,
+    AsOne, AskedAt, AskedPart, Meant, Then, as_one, asked_at, effects_from, meant, meant_ahead,
+    modes_asked, stack_rules,
 };
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
@@ -22,9 +23,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::consequence;
+use crate::naming;
 use crate::question;
 use crate::view::ObjectView;
-use crate::wording::target_spans;
+use crate::wording::{named, target_spans};
 use crate::wording_memo::{clause_asked, rules_words_of};
 
 /// The spell or ability a decision belongs to, for the seat that answers.
@@ -263,6 +265,10 @@ impl AskingView {
         } else {
             view.question = view.question_of(state, decision, announcing);
         }
+        view.as_one = as_one(state, decision);
+        if !foreign && !view.asks_of_several() {
+            view.name_what_is_meant(state, viewer, decision, announcing);
+        }
         if let DecisionKind::YesNo(options) = &decision.kind {
             view.yes = question::yes_label(view.question.as_deref().unwrap_or(&options.text));
             if let Some((yes, no)) = options.either {
@@ -271,9 +277,125 @@ impl AskingView {
             }
         }
         view.asks_for_one_of_two(state, viewer, decision);
-        view.as_one = as_one(state, decision);
         view.places = view.places_of(state, decision);
         Some(view)
+    }
+
+    /// Whether one question is asked about each of several cards, whose "it" is none of them.
+    fn asks_of_several(&self) -> bool {
+        self.as_one.as_ref().is_some_and(|run| run.cards.len() > 1)
+    }
+
+    /// Puts the names and numbers the words of the question stand for into it (`naming::named`).
+    fn name_what_is_meant(
+        &mut self,
+        state: &GameState,
+        viewer: PlayerId,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) {
+        let own_words = match &decision.kind {
+            DecisionKind::YesNo(options) => &options.text,
+            DecisionKind::ChooseCards(options) => &options.text,
+            DecisionKind::ChooseOption(options) => &options.text,
+            DecisionKind::ChooseNumber(options) => &options.text,
+            DecisionKind::ChooseTargets(options) => &options.wording,
+            _ => return,
+        };
+        let bounded = match &decision.kind {
+            DecisionKind::ChooseTargets(options) => self
+                .question
+                .as_deref()
+                .and_then(|said| at_most(said, options.max)),
+            _ => None,
+        };
+        if bounded.is_some() {
+            self.question = bounded;
+        }
+        let said = self.question.as_deref().unwrap_or(own_words);
+        let Some(meant) = self.meant(state, decision, announcing) else {
+            return;
+        };
+        let known = naming::Known {
+            objects: meant
+                .objects
+                .iter()
+                .map(|group| {
+                    let names: Vec<String> = group
+                        .iter()
+                        .filter_map(|id| Some(ObjectView::of(state, viewer, *id)?.name))
+                        .filter(|name| !name.is_empty())
+                        .collect();
+                    // One card of several that may not be seen leaves the others unnamed too.
+                    if names.len() == group.len() {
+                        names
+                    } else {
+                        Vec::new()
+                    }
+                })
+                .collect(),
+            players: meant
+                .players
+                .iter()
+                .map(|player| {
+                    if *player == decision.player {
+                        "you".to_owned()
+                    } else {
+                        format!("seat {}", player.index() + 1)
+                    }
+                })
+                .collect(),
+            number: meant.number,
+            happened: meant.happened,
+            x: meant.x,
+            source: self.name.clone(),
+            settled: self.resolving,
+        };
+        let mut named = naming::named(said, &known);
+        // The bare words of a target stand inside a sentence of the page.
+        if self.question.is_some() || !matches!(decision.kind, DecisionKind::ChooseTargets(_)) {
+            named = question::ordered(&named);
+        }
+        if named != *said {
+            self.question = Some(named);
+        }
+    }
+
+    /// What the asked effect refers back to: the one the resolution stands at, or those a target is chosen for.
+    fn meant(
+        &self,
+        state: &GameState,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<Meant> {
+        if self.resolving {
+            let stack = self.stack?;
+            let at = asked_at(state, stack, &decision.kind)?;
+            let AskedPart::Effect(path) = &at.part else {
+                return None;
+            };
+            let first = effects_from(at.rules.effects(), path)?.first()?;
+            return Some(match first {
+                Effect::May { effects, .. } => meant(state, stack, effects),
+                other => meant(state, stack, std::slice::from_ref(other)),
+            });
+        }
+        let rules = match (announcing, self.stack) {
+            (Some(announcing), _) => announcing.rules.clone()?,
+            (None, Some(stack)) => stack_rules(state, stack)?,
+            (None, None) => return None,
+        };
+        let effects = match (&decision.kind, rules.effects()) {
+            (DecisionKind::ChooseTargets(options), [Effect::Modal { modes, .. }]) => {
+                let (mode, _) = options.mode?;
+                &modes.get(usize::from(mode))?.effects
+            }
+            (_, effects) => effects,
+        };
+        Some(match (announcing, self.stack) {
+            (Some(announcing), _) => meant_ahead(state, announcing, effects),
+            (None, stack) => meant(state, stack?, effects),
+        })
     }
 
     /// The two places of a search whose cards are parted with it; empty for any other question.
@@ -442,7 +564,7 @@ impl AskingView {
         let text = (!name.is_empty())
             .then(|| {
                 rules_words_of(rules)
-                    .map(|words| words.replace('~', &name))
+                    .map(|words| named(&words, &name))
                     .or_else(|| {
                         let card = state.source_object(source)?.card();
                         Some(card.printed_line(rules)?.text.clone())
@@ -651,7 +773,7 @@ pub fn target_question(
         mode,
     };
     let text = rules_words_of(rules)
-        .map(|words| words.replace('~', &card.name))
+        .map(|words| named(&words, &card.name))
         .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
     let clause = marked(
         &text,
@@ -727,7 +849,22 @@ fn spell_words(
 /// The most targets a question names.
 const NAMED: usize = 4;
 
-/// The names of the objects `stack` targets with one specification, or of its only target, as `viewer` reads them, while
+/// The question of up to X targets with the most there may be now: "Exile up to 3 target nonland permanents.".
+fn at_most(question: &str, max: u32) -> Option<String> {
+    let (before, after) = question.split_once("p to X target")?;
+    let after = match after.find(", where X is ") {
+        Some(from) => {
+            let to = after[from..]
+                .find('.')
+                .map_or(after.len(), |len| from + len);
+            format!("{}{}", &after[..from], &after[to..])
+        }
+        None => after.to_owned(),
+    };
+    Some(format!("{before}p to {max} target{after}"))
+}
+
+/// The names of the objects and players `stack` targets with one specification, or of its only target, as `viewer` reads them, while
 /// each is where it was targeted, and whether they are more than one; `None` where a name would be missing.
 fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<(String, bool)> {
     let targets = &state.object(stack)?.choices().targets;
@@ -738,6 +875,13 @@ fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<
     let names: Vec<String> = all
         .into_iter()
         .map(|target| {
+            if let Some(player) = target.player() {
+                return Some(if player == viewer {
+                    "yourself".to_owned()
+                } else {
+                    format!("seat {}", player.index() + 1)
+                });
+            }
             let object = target.object()?;
             state
                 .object(object.id)
@@ -759,7 +903,7 @@ fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<
 /// The words of `rules` of the object `id`, its name `name` for `~`: the card writer's, else the printed line.
 fn spoken(state: &GameState, id: ObjectId, rules: &Ability, name: &str) -> Option<String> {
     rules_words_of(rules)
-        .map(|words| words.replace('~', name))
+        .map(|words| named(&words, name))
         .or_else(|| Some(state.object(id)?.card().printed_line(rules)?.text.clone()))
 }
 
@@ -1152,5 +1296,22 @@ mod tests {
         #[case] entered: bool,
     ) {
         assert_eq!(waits_for_entering(text), entered);
+    }
+
+    #[rstest]
+    #[case::explained(
+        "Exile up to X target permanents, where X is the number of Bears you control.",
+        Some("Exile up to 3 target permanents.")
+    )]
+    #[case::plain(
+        "Up to X target creatures phase out.",
+        Some("Up to 3 target creatures phase out.")
+    )]
+    #[case::exactly_so_many("Exile X target creatures.", None)]
+    fn up_to_x_targets_says_how_many_there_may_be(
+        #[case] question: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        assert_eq!(at_most(question, 3).as_deref(), expected);
     }
 }

@@ -1,6 +1,7 @@
 /** The questions of effects in plain words: who asks, what is asked, which keys answer, and what each answer is called. */
 import type { ChoiceOption, ModeBar, ModeOption, ObjectId, PlayerId } from '@/protocol/generated'
 import { countOf } from './combatText'
+import { withSeatNames } from './seatWords'
 
 /** The keys that choose the first ten entries of a list, in order: 1 to 9, then 0. */
 export const NUMBER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const
@@ -83,7 +84,7 @@ export function optionLabel(
   }
   if ('Color' in option) return option.Color
   if ('Side' in option) return option.Side
-  return 'Secret' in option ? option.Secret : option.Label
+  return 'Secret' in option ? option.Secret : withSeatNames(option.Label, seatName)
 }
 
 /** One mode as its button names it: the card's words for it, with the cost it adds; never its place on the card. */

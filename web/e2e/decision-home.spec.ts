@@ -352,21 +352,26 @@ test.describe('the decision homes', () => {
           )
           continue
         }
-        // The quote stands on the question's first line, inside the bar and the window.
+        // The quote stands whole under the question, above the answers, inside the bar and the window.
         const placed = await page.evaluate(() => {
           const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null
           const quote = rect('[data-slot="decision-line"] [data-slot="asked-quote"]')
           const words = rect('[data-slot="decision-line"] [data-slot="prompt-text"]')
           const bar = rect('[data-area="controls"]')
+          const said = document.querySelector('[data-slot="decision-line"] [data-slot="asked-quote-words"]')
+          const answers = rect('[data-slot="decision-line"] [data-slot="prompt-actions"] > button')
           if (quote === null || words === null || bar === null) return null
           return {
-            sameLine: Math.abs(quote.top + quote.height / 2 - (words.top + 10)) <= 6,
+            under: quote.top >= words.bottom - 0.5,
+            whole: said !== null && said.scrollHeight <= said.clientHeight + 1,
             inside:
-              quote.left >= bar.left && quote.right <= bar.right + 0.5 && quote.right <= window.innerWidth,
-            pressable: quote.height >= 31,
+              quote.left >= bar.left &&
+              quote.right <= bar.right + 0.5 &&
+              quote.right <= window.innerWidth &&
+              quote.bottom <= (answers?.top ?? bar.bottom) + 0.5,
           }
         })
-        expect(placed, label).toEqual({ sameLine: true, inside: true, pressable: true })
+        expect(placed, label).toEqual({ under: true, whole: true, inside: true })
       }
       // A press opens the spell's words with the clause marked, inside the window.
       await show(page, query, 'asked-cards')

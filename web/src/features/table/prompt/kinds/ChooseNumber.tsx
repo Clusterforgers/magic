@@ -11,6 +11,7 @@ import {
   isAllowed,
   numberProblem,
   numberSentence,
+  numberWords,
   rangeWords,
   saysRange,
   step,
@@ -105,7 +106,7 @@ export interface NumberFieldProps {
   options: NumberOptions
   /** The question, when it is not the one the decision asks. */
   question?: string
-  /** What Confirm says for a number; "Choose 3" without it. */
+  /** What Confirm says for a number; `numberWords` without it. */
   words?: (n: number) => string
   /** Sends the number, when it is a part of the answer. */
   onNumber?: (n: number) => void
@@ -244,7 +245,7 @@ export function NumberField({ options, question, words, onNumber, decline }: Num
         data-slot="number-confirm"
         disabled={problem !== undefined}
       >
-        {problem === undefined ? (words?.(value) ?? `Choose ${value}`) : 'Choose'}
+        {problem === undefined ? (words?.(value) ?? numberWords(text, value)) : 'Choose'}
       </Button>
       {decline}
       {options.can_cancel === true ? (

@@ -460,7 +460,7 @@ fn token_rules(object: &GameObject, card: &CardDefinition) -> Vec<String> {
         })
         .filter_map(|rules| rules_words_of(&as_printed(rules)))
         .map(|text| {
-            let mut line = text.replace('~', itself);
+            let mut line = crate::wording::named(&text, itself);
             if let Some(first) = line.get_mut(..1) {
                 first.make_ascii_uppercase();
             }
@@ -565,7 +565,7 @@ fn stack_text(
         Some(granter) => granter.source_words(),
         None => shown,
     };
-    Some(text.replace('~', stands_for_source))
+    Some(crate::wording::named(&text, stands_for_source))
 }
 
 /// What a keyword's ability does that the card writer has no words for: the keyword's reminder, else its name.

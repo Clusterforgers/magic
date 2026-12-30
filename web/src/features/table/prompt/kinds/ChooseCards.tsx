@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import {
   boundsOf,
@@ -11,7 +12,7 @@ import {
   cardsTitle,
   countFits,
   distinctCards,
-  noCardLabel,
+  noneLabel,
   pressedCard,
 } from '../cardsText'
 import { CardChoices } from '../CardChoices'
@@ -288,12 +289,17 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
                 data-slot="no-card"
                 onClick={() => void answer({ ChooseCards: [] })}
               >
-                {noCardLabel(options.text ?? '')}
+                {noneLabel(words)}
               </Button>
             ) : null
           ) : (
-            <Button className="h-9 px-4" disabled={!legal} onClick={() => confirm(chosen)}>
-              Confirm
+            // Nothing chosen says what that does; the width holds either word, so nothing moves with the first pick.
+            <Button
+              className={cn('h-9 px-4', bounds.lo === 0 && 'min-w-32')}
+              disabled={!legal}
+              onClick={() => confirm(chosen)}
+            >
+              {chosen.length === 0 && bounds.lo === 0 && total > 0 ? noneLabel(words) : 'Confirm'}
             </Button>
           )}
           {parting !== null && hi > parting.first ? (

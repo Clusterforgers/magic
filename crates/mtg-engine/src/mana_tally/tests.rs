@@ -1,4 +1,4 @@
-//! Goal: the mana a seat can make now is what a payment can reach over every kind of source (lands of one, two and a counted number of mana, sources that cost mana or a permanent, bonuses and replacements of others, the pool, restricted mana), each of its parts is named once and the parts of the total add up to it, and nothing in a hand changes it.
+//! Goal: the mana a seat can make now is what a payment can reach over every kind of source (lands of one, two and a counted number of mana, sources that cost mana or a permanent, bonuses and replacements of others, abilities announced, the pool, restricted mana), each of its parts is named once and the parts of the total add up to it, and nothing in a hand changes it.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -106,6 +106,14 @@ fn damping() -> Arc<CardDefinition> {
     card("Damping", CardType::Artifact, &[json])
 }
 
+/// `cost`: Add one mana of any color. Roll a d20.
+fn puzzlebox(cost: &str) -> Arc<CardDefinition> {
+    let rule = format!(
+        r#"{{"Activated":{{"cost":[{cost}],"effects":[{{"AddMana":{{"mana":{{"AnyColor":1}}}}}},{{"RollDice":{{"sides":20,"results":[]}}}}]}}}}"#
+    );
+    card("Puzzlebox", CardType::Artifact, &[&rule])
+}
+
 fn table(mine: Vec<Arc<CardDefinition>>, hand: Vec<Arc<CardDefinition>>) -> GameState {
     state(vec![hand, vec![]], vec![mine, plains(2)])
 }
@@ -183,6 +191,26 @@ fn the_total_is_the_sum_of_its_parts_and_no_payment_reaches_more(
 #[case::a_mix(vec![land(Color::Green), elf(), tomb()], [0, 0, 0, 0, 2, 2])]
 fn a_kind_counts_the_most_of_it(#[case] mine: Vec<Arc<CardDefinition>>, #[case] kinds: [u32; 6]) {
     assert_eq!(mana_now(&table(mine, vec![]), ME).kinds, kinds);
+}
+
+#[rstest]
+#[case::with_a_land(plains(1), r#""Tap""#, 2)]
+#[case::alone(vec![], r#""Tap""#, 1)]
+#[case::for_a_land_s_mana(plains(1), r#"{"Mana":"{1}"},"Tap""#, 1)]
+#[case::doubled_lands_beside_it(with(plains(1), vec![overflow()]), r#""Tap""#, 3)]
+#[case::for_a_card_of_the_hand(plains(1), r#""Tap",{"Discard":{}}"#, 1)]
+fn the_mana_of_an_announced_ability_counts_where_it_is_known(
+    #[case] beside: Vec<Arc<CardDefinition>>,
+    #[case] cost: &str,
+    #[case] total: u32,
+) {
+    let mine = with(beside, vec![puzzlebox(cost)]);
+    for held in [vec![], vec![land(Color::Red)]] {
+        let now = mana_now(&table(mine.clone(), held), ME);
+        assert_eq!(now.total, total);
+        let sum: i32 = now.parts.iter().map(|part| part.mana).sum();
+        assert_eq!(sum, i32::try_from(total).unwrap());
+    }
 }
 
 #[rstest]
