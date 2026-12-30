@@ -119,7 +119,10 @@ fn r401_flash_photography_is_cast_on_another_turn_only_at_your_permanent(
     });
     // A permanent with which the cast is not allowed now is not offered, and the question says so.
     assert_eq!(target.is_some(), cast);
-    assert_eq!(options.ce7_why, (!own_turn).then_some(Ce7Fewer::OnlyNow));
+    assert_eq!(
+        options.ce7_why.as_deref(),
+        (!own_turn).then_some(&Ce7Fewer::OnlyNow)
+    );
     let Some(target) = target else {
         return Ok(());
     };

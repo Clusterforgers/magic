@@ -193,17 +193,21 @@ fn clifftop_lookout_puts_the_first_land_onto_the_battlefield_tapped_and_the_rest
     Ok(())
 }
 
-/// Genesis Storm: casts it and answers the "may" put as `yes`; passes in between.
-fn storm(driver: &mut Driver, yes: bool) -> Result<Vec<Event>, ScriptError> {
+/// Genesis Storm: casts it and answers the "may" put as `yes`, which is asked only for a card `found` (CR 608.2d); passes
+/// in between.
+fn storm(driver: &mut Driver, found: bool, yes: bool) -> Result<Vec<Event>, ScriptError> {
     let start = driver.engine().events().len();
     driver.cast("Genesis Storm")?;
-    while !matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
-        driver.pass()?;
-    }
-    driver.answer(Answer::YesNo(YesNoChoice(yes)))?;
+    let mut asked = false;
     while !driver.state().zone(Zone::Stack).is_empty() {
-        driver.pass()?;
+        if matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
+            driver.answer(Answer::YesNo(YesNoChoice(yes)))?;
+            asked = true;
+        } else {
+            driver.pass()?;
+        }
     }
+    assert_eq!(asked, found, "only a card found is asked about");
     Ok(driver.engine().events()[start..].to_vec())
 }
 
@@ -224,8 +228,8 @@ fn genesis_storm_may_put_the_card_found_onto_the_battlefield_and_the_rest_below(
         .battlefield(0, lands(6, forest))
         .library(0, library_of(spec));
     let mut driver = Driver::from_scenario(table)?;
-    let events = storm(&mut driver, yes)?;
     let found = spec.find('c');
+    let events = storm(&mut driver, found.is_some(), yes)?;
     let revealed_count = found.map_or(spec.len(), |at| at + 1);
     let reveals = revealed(&events);
     assert_eq!(reveals.len(), 1);

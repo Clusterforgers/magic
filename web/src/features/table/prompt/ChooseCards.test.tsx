@@ -220,6 +220,27 @@ describe('a choice with different powers', () => {
   })
 })
 
+describe('a choice of one card for each kind', () => {
+  it('closes a card no kind is left for', async () => {
+    const from = yard.slice(0, 3)
+    if (from.length < 3) return
+    const table = renderDecision(
+      {
+        // The first is of both kinds, the others of the second alone.
+        ChooseCards: { source, from, min: 2, max: 2, kinds: [0b11, 0b10, 0b10] },
+      },
+      { fixture },
+    )
+    const group = within(screen.getByRole('group', { name: 'Cards to choose from' }))
+    const [first, second, third] = group.getAllByRole('button')
+    await table.user.click(must(second))
+    expect(must(third)).toHaveAttribute('aria-disabled', 'true')
+    expect(must(first)).not.toHaveAttribute('aria-disabled')
+    await table.user.click(must(first))
+    expect(screen.getByRole('button', { name: /confirm/i })).toBeEnabled()
+  })
+})
+
 describe('a choice of several', () => {
   it('opens Confirm at the fewest, closes the rest at the most and sends the order chosen', async () => {
     const { card, confirm, chosen, count, user, answer, sent } = mount(hand, 2, 2)

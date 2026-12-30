@@ -280,9 +280,6 @@ impl Price {
         if price.x > 0 {
             return Err("Cost.Mana.X");
         }
-        if price.has_waterbend() {
-            return Err("Cost.Waterbend");
-        }
         if !price.changes.is_empty() {
             return Err("Cost.Changed");
         }
@@ -308,18 +305,14 @@ impl Price {
         Price::read(cost, false)
     }
 
-    /// [`Self::announced`] for a cost a resolving effect asks for, whose payment offers the creatures and artifacts that help
-    /// pay a waterbend of a fixed number ("discard a card unless you waterbend {2}").
-    pub(crate) fn clj3_asked(cost: &Cost) -> Result<Price, &'static str> {
-        let price = Price::read(cost, true)?;
-        if price.waterbend_x > 0 {
-            return Err("Cost.Waterbend");
-        }
-        Ok(price)
+    /// [`Self::announced`] for a cost whose waterbend part the creatures and artifacts of its payer help to pay, as an effect
+    /// asks it.
+    pub(crate) fn helped(cost: &Cost) -> Result<Price, &'static str> {
+        Price::read(cost, true)
     }
 
-    /// [`Self::announced`], with a waterbend part read only for the cost of an activated ability and of a payment an effect
-    /// asks for: nothing else offers the creatures and artifacts that help pay it.
+    /// [`Self::announced`], with a waterbend part read only where its payer is offered the
+    /// creatures and artifacts that help pay it.
     fn read(cost: &Cost, waterbend_ok: bool) -> Result<Price, &'static str> {
         let mut tap = false;
         let mut untap = false;

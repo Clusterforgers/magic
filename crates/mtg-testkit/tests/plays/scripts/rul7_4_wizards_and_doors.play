@@ -1,0 +1,341 @@
+=== Envoy of the Ancestors 1 (Abzan Falconer): a creature that came this turn does not outlast
+players 2
+bf 0 Abzan Falconer !s; Abzan Battle Priest; Plains*2
+do
+cannot act Abzan Falconer
+can act Abzan Battle Priest
+act Abzan Battle Priest
+settle
+on Abzan Battle Priest +1/+1 1
+tapped Abzan Battle Priest
+
+=== Emeritus of Woe 3: from the hand only the creature is cast, its spell comes from the prepared creature alone
+players 2
+bf 0 Swamp*6
+hand 0 Emeritus of Woe // Demonic Tutor
+lib 0 Forest; Memnite
+do
+refuse cast Demonic Tutor
+cast Emeritus of Woe
+taps 0 4
+resolve
+is Emeritus of Woe Creature
+pt Emeritus of Woe 5/4
+cast Demonic Tutor
+taps 0 6
+resolve
+cards Memnite
+settle
+zone hand 0 Memnite
+
+=== Emeritus of Woe 3: two lands pay the spell, which the card in the hand does not offer
+players 2
+bf 0 Swamp*2
+hand 0 Emeritus of Woe // Demonic Tutor
+lib 0 Forest; Memnite
+do
+cannot cast Emeritus of Woe
+refuse cast Demonic Tutor
+
+=== Saheeli, Sublime Artificer 3: the copy is still an artifact, and so is a copy of the copy
+players 2
+bf 0 Saheeli, Sublime Artificer; Mind Stone; Grizzly Bears; Island*3
+hand 0 Quasiduplicate
+do
+act Saheeli, Sublime Artificer
+target Mind Stone
+target Grizzly Bears
+settle
+count 0 Mind Stone 0
+is Grizzly Bears@0 Artifact
+cast Quasiduplicate
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 3
+is Grizzly Bears~1 Artifact
+isnt Grizzly Bears~2 Artifact
+is Grizzly Bears~3 Artifact
+
+=== Saheeli, Sublime Artificer 6: an artifact that came this turn is a creature that does not attack
+players 2
+bf 0 Saheeli, Sublime Artificer; Mind Stone !s; Craw Wurm; Memnite
+do
+act Saheeli, Sublime Artificer
+target Mind Stone
+target Craw Wurm
+settle
+count 0 Craw Wurm 2
+until Att
+refuse attack Craw Wurm>1; Craw Wurm>1
+attack Craw Wurm>1; Memnite>1
+
+=== Saheeli, Sublime Artificer 6: one that was there before the turn attacks
+players 2
+bf 0 Saheeli, Sublime Artificer; Mind Stone; Craw Wurm; Memnite
+do
+act Saheeli, Sublime Artificer
+target Mind Stone
+target Craw Wurm
+settle
+until Att
+attack Craw Wurm>1; Craw Wurm>1
+
+=== Mirrodin Besieged 2 (Jon Irenicus, the Exile): the opponent is chosen as the end step begins, the count is made at the resolution
+players 2
+bf 0 Jon Irenicus, the Exile; Island
+hand 0 Thought Scour
+lib 0 Forest*4
+lib 1 Forest*3
+do
+until End
+ask choose-targets 0
+target p1
+stack 1
+cast Thought Scour > p0
+resolve
+size lib 0 1
+settle
+size hand 0 1
+size lib 1 0
+
+=== Mirrodin Besieged 2 (Jon Irenicus, the Exile): without the opponent chosen nothing is drawn
+players 3
+bf 0 Jon Irenicus, the Exile
+lib 0 Forest*4
+lib 1 Forest*3
+lib 2 Forest*3
+do
+until End
+target p1
+stack 1
+concede 1
+settle
+size hand 0 0
+size lib 2 3
+
+=== Karn, Legacy Reforged 3: the mana pays an ability of a land and an artifact spell, no other spell
+players 2
+bf 0 Karn, Legacy Reforged; Memnite; Ornithopter; Mishra's Factory; Grizzly Bears
+hand 0 Warping Wail; Mind Stone
+lib 0 Forest*3
+lib 1 Forest*3
+do
+until 3.Upkeep
+stack 1
+settle
+pool 0 CCC
+until 3.Main1
+pool 0 CCC
+cannot cast Warping Wail
+act Mishra's Factory
+settle
+is Mishra's Factory Creature
+pool 0 CC
+cast Mind Stone
+settle
+pool 0 -
+count 0 Mind Stone 1
+
+=== Shadrix Silverquill 1: two modes need two players, and one of them alone is no answer
+players 2
+bf 0 Shadrix Silverquill
+lib 1 Forest*3
+do
+until Begin
+ask choose-mode 0
+mode 0
+target p0
+refuse target p0
+ask choose-targets 0
+target p1
+stack 1
+settle
+count 0 Inkling 1
+size hand 1 1
+life 1 19
+life 0 20
+
+=== Shadrix Silverquill 1: no mode at all is allowed and nothing happens
+players 2
+bf 0 Shadrix Silverquill
+lib 1 Forest*3
+do
+until Begin
+ask choose-mode 0
+mode -
+until 1.Main2
+count 0 Inkling 0
+life 1 20
+life 0 20
+
+=== Somberwald Sage 1: its mana pays the kicker too
+players 2
+bf 0 Somberwald Sage*2
+hand 0 Kavu Titan
+do
+cast Kavu Titan
+costs 0
+settle
+pt Kavu Titan 5/5
+
+=== Somberwald Sage 2: it pays no unearth
+players 2
+bf 0 Somberwald Sage
+gy 0 Dregscape Zombie
+hand 0 Swamp
+do
+cannot act gy:Dregscape Zombie
+mana Somberwald Sage for B
+pool 0 BBB
+cannot act gy:Dregscape Zombie
+land Swamp
+can act gy:Dregscape Zombie
+
+=== The Lord of Pain 3: with two players the opponent's spell hurts its controller
+players 2
+at 2 1 Main1
+bf 0 The Lord of Pain
+bf 1 Forest*2
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+ask choose-targets 0
+refuse target p1
+target p0
+settle
+life 0 18
+life 1 20
+
+=== The Lord of Pain 3: the caster is no target, any other player is
+players 3
+at 2 1 Main1
+bf 0 The Lord of Pain
+bf 1 Forest*2
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+ask choose-targets 0
+refuse target p1
+target p2
+settle
+life 2 18
+life 1 20
+
+=== Brass Squire 2: the Equipment is attached after the blocks
+players 2
+bf 0 Brass Squire; Bonesplitter; Grizzly Bears; Plains
+bf 1 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+cannot act Bonesplitter
+act Brass Squire
+target Bonesplitter
+target Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+until Main2
+count 1 Hill Giant 0
+
+=== Skithiryx, the Blight Dragon 1 (Drudge Skeletons): tapped, unhurt and out of combat it regenerates
+players 2
+bf 0 Drudge Skeletons !t; Swamp*7
+hand 0 Murder*2
+do
+act Drudge Skeletons
+settle
+cast Murder > Drudge Skeletons
+settle
+count 0 Drudge Skeletons 1
+tapped Drudge Skeletons
+cast Murder > Drudge Skeletons
+settle
+count 0 Drudge Skeletons 0
+
+=== Venat, Heart of Hydaelyn 7: it comes back with its front face
+players 2
+bf 0 Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal; Plains*8
+bf 1 Grizzly Bears
+hand 0 Cloudshift
+do
+act Venat, Heart of Hydaelyn > Grizzly Bears
+settle
+count 0 Hydaelyn, the Mothercrystal 1
+cast Cloudshift > Hydaelyn, the Mothercrystal
+settle
+count 0 Hydaelyn, the Mothercrystal 0
+count 0 Venat, Heart of Hydaelyn 1
+pt Venat, Heart of Hydaelyn 3/3
+
+=== Ultima, Origin of Oblivion 2: the second mana is there at once
+players 2
+bf 0 Ultima, Origin of Oblivion; Wastes; Forest
+do
+mana Wastes
+stack 0
+pool 0 CC
+mana Forest
+pool 0 GCC
+
+=== Gandalf the White 1: an equip ability keeps its time, the artifact spell does not
+players 2
+at 2 1 Main1
+bf 0 Gandalf the White; Bonesplitter; Grizzly Bears; Plains*2
+hand 0 Bone Saw
+do
+pass
+can cast Bone Saw
+cannot act Bonesplitter
+cast Bone Saw
+settle
+count 0 Bone Saw 1
+
+=== Gandalf the White 2: the artifact's own two triggers count double each
+players 2
+bf 0 Gandalf the White; Plains*2; Forest*2
+hand 0 Ichor Wellspring; Naturalize
+lib 0 Forest*9
+do
+cast Ichor Wellspring
+resolve
+stack 2
+settle
+size hand 0 3
+cast Naturalize > Ichor Wellspring
+resolve
+stack 2
+settle
+size hand 0 4
+
+=== Gandalf the White 4: the color is chosen once
+players 2
+bf 0 Gandalf the White; Plains*5; Grizzly Bears
+hand 0 Gauntlet of Power
+do
+cast Gauntlet of Power
+resolve
+opt Green
+ask priority 0
+stack 0
+pt Grizzly Bears 3/3
+
+=== Gandalf the White 10: a creature that became the Ring-bearer is legendary, its death triggers twice
+players 2
+bf 0 Gandalf the White; Doomed Traveler*2; Island; Swamp*6
+hand 0 Birthday Escape; Murder*2
+lib 0 Forest*3
+do
+cast Birthday Escape
+settle
+cards Doomed Traveler
+settle
+is Doomed Traveler Legendary
+isnt Doomed Traveler~2 Legendary
+cast Murder > Doomed Traveler
+settle
+count 0 Spirit 2
+cast Murder > Doomed Traveler
+settle
+count 0 Spirit 3

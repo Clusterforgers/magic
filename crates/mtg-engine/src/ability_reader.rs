@@ -477,6 +477,14 @@ pub(crate) fn ce8_reads_graveyard_order(definition: &CardDefinition) -> bool {
     })
 }
 
+/// Whether a card with this definition changes the color words in the text of spells (Swirl the Mists).
+pub(crate) fn cls2_changes_spell_words(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        matches!(&**rules, Ability::Static { mods, .. }
+            if mods.contains(&WantedModification::Lc4ChosenColorWords))
+    })
+}
+
 /// Whether a card with this definition has a static ability that makes it the color chosen for it as a commander.
 pub(crate) fn definition_sets_commander_color(definition: &CardDefinition) -> bool {
     definition.rules.iter().any(|rules| {

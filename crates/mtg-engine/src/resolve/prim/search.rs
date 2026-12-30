@@ -183,6 +183,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             max: most.max(fewest),
             text: text.clone(),
             groups,
+            kinds: Vec::new(),
         });
     }
     let taken = match pick_selections_within(cx, &selections, &totals)? {

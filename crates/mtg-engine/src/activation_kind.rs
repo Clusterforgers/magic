@@ -7,6 +7,7 @@ use std::sync::Arc;
 use mtg_cards::ability::{Ability, ActivationKind, CostChange, Limit};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::Selector;
+use mtg_cards::value::Amount;
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::ManaCost;
 
@@ -16,6 +17,7 @@ use crate::ability_reader::{
     may_hold,
 };
 use crate::characteristics::controller_of_object;
+use crate::choose::{Ce8Tax, Target};
 use crate::object::ObjectRef;
 use crate::resolve::Scope;
 use crate::state::{GameState, Tally};
@@ -176,7 +178,23 @@ fn targets_one(
     let picks = |object: ObjectRef| scope.selects(selector, object).unwrap_or(false);
     match aimed {
         Aimed::At(targeted) => targeted.iter().copied().any(picks),
-        Aimed::Open(_) if !reduces => false,
+        Aimed::Open(rules) if !reduces => {
+            let state = scope.state;
+            // An increase counts beforehand when a required target can be nothing else ("cost {2} more").
+            crate::choose::modal_of(rules).is_none()
+                && crate::characteristics::controller_of(state, source).is_some_and(|player| {
+                    rules.targets().iter().any(|spec| {
+                        let needed = matches!(spec.bounds.min, Amount::Fixed(least) if least > 0);
+                        let legal = if needed {
+                            crate::choose::legal_targets(state, spec, source, player)
+                        } else {
+                            Vec::new()
+                        };
+                        !legal.is_empty()
+                            && (legal.into_iter()).all(|target| target.object().is_some_and(picks))
+                    })
+                })
+        }
         Aimed::Open(rules) => {
             let state = scope.state;
             let Some(player) = crate::characteristics::controller_of(state, source) else {
@@ -190,6 +208,104 @@ fn targets_one(
             })
         }
     }
+}
+
+/// Calls `found` with each cost modifier in play that makes activations with some targets cost more, and the permanent it
+/// is of.
+fn ce8_each_tax(state: &GameState, mut found: impl FnMut(ObjectRef, &Arc<Ability>)) {
+    if !state.possible.costs {
+        return;
+    }
+    for id in state.zone(Zone::Battlefield).iter().copied() {
+        let Some(holder) = state.object(id).filter(|holder| {
+            may_hold(
+                state,
+                holder,
+                definition_has_cost_modifier,
+                is_cost_modifier,
+            )
+        }) else {
+            continue;
+        };
+        if !state.is_alive(controller_of_object(state, holder)) {
+            continue;
+        }
+        for (_, ability) in abilities_of(state, id) {
+            if matches!(
+                &*ability,
+                Ability::CostModifier {
+                    change: CostChange::Increase,
+                    activating: Some(_),
+                    targeting: Some(_),
+                    ..
+                }
+            ) {
+                found(holder.reference(), &ability);
+            }
+        }
+    }
+}
+
+/// Whether something makes an activation cost more by what it targets ("abilities that target this cost {2} more").
+pub(crate) fn ce8_taxes_targets(state: &GameState) -> bool {
+    let mut any = false;
+    ce8_each_tax(state, |_, _| any = true);
+    any
+}
+
+/// What makes the activation of `address` cost more by the targets of `legal`: each modifier once, with the targets that
+/// bring it.
+pub(crate) fn ce8_taxes(
+    state: &GameState,
+    address: AbilityRef,
+    rules: Option<&Ability>,
+    legal: &[Target],
+) -> Vec<Ce8Tax> {
+    let (Some(source), Some(rules)) = (state.object(address.object), rules) else {
+        return Vec::new();
+    };
+    let own = specific(state, address, rules);
+    let mut taxes = Vec::new();
+    ce8_each_tax(state, |holder, ability| {
+        let Ability::CostModifier {
+            applies_to,
+            mana,
+            per,
+            condition,
+            activating: Some(kind),
+            targeting: Some(wanted),
+            ..
+        } = &**ability
+        else {
+            return;
+        };
+        let Some(controller) = crate::characteristics::controller_of(state, holder.id) else {
+            return;
+        };
+        let scope = Scope::announcing(state, controller, holder);
+        if !is_kind(*kind, own)
+            || !scope
+                .selects(applies_to, source.reference())
+                .unwrap_or(false)
+            || (condition.as_ref()).is_some_and(|held| !scope.holds(held).unwrap_or(false))
+        {
+            return;
+        }
+        let times = scope.amount(per).unwrap_or(0).clamp(0, MOST_TIMES);
+        let on: Vec<Target> = (legal.iter().copied())
+            .filter(|target| {
+                (target.object()).is_some_and(|it| scope.selects(wanted, it).unwrap_or(false))
+            })
+            .collect();
+        if !on.is_empty() {
+            taxes.push(Ce8Tax {
+                mana: (mana.rest().mana_value()).saturating_mul(u32::try_from(times).unwrap_or(0)),
+                life: 0,
+                on,
+            });
+        }
+    });
+    taxes
 }
 
 /// The mana of a mana ability of `source` with the cost modifiers of mana abilities and of every activated ability

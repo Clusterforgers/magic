@@ -1,6 +1,7 @@
 //! `Effect::Choose`: a player chooses some of a set of players or objects and binds what they chose.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::TargetSet;
 use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -21,6 +22,7 @@ use crate::zones::Zone;
 /// Several players who choose each choose from the same set, or each from their own when `from` names `Ref::Chooser`
 /// ("each player chooses a creature they control"), and what they chose is bound together. `Ref::Opponents` choosing from
 /// one set is "an opponent": the controller picks which of several makes the choice.
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Choose {
         who,
@@ -67,6 +69,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     let cx = &asking;
+    if choosers.len() == 1
+        && min == most
+        && differ.is_none()
+        && let Some(taken) = super::ce9_alike::taken(cx, from, &candidates, min)
+    {
+        return Ok(settled(bind, rest_as.as_deref(), candidates, taken));
+    }
     let players: Vec<PlayerId> = candidates.iter().filter_map(|t| t.player()).collect();
     let objects: Vec<_> = candidates.iter().filter_map(|t| t.object()).collect();
     let chosen: Vec<Target> = if total == 0 {
@@ -93,10 +102,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let text = if laid_out {
             wording::choose_cards(from, min, most)
         } else {
-            wording::choose_objects(from, min, most)
+            match super::ce9_alike::fighter_words(cx, bind)? {
+                Some(words) => words,
+                None => wording::choose_objects(from, min, most),
+            }
         };
         let mut selections = selections(&choosers, &own, (min, most), &text);
-        if let Some(rule) = differ {
+        if let Some(TargetSet::OneOfEachType(types)) = differ {
+            super::ce9_of_each::rule(cx, types, &mut selections);
+        } else if let Some(rule) = differ {
             for selection in &mut selections {
                 selection.groups = groups(cx, rule, &selection.from, &objects);
             }
@@ -227,18 +241,26 @@ fn selections(
                 from: ids,
                 text: text.to_owned(),
                 groups: Vec::new(),
+                kinds: Vec::new(),
             }
         })
         .collect()
 }
 
 /// What `from` names for each chooser, read with `Ref::Chooser` naming them, and all of it together in the order first
-/// named; with no chooser, what it names with nobody choosing. Without `Ref::Chooser` every chooser has the same set.
+/// named; with no chooser, what it names with nobody choosing. Without `Ref::Chooser` every chooser has the same set. "One
+/// of them" that died is chosen as the card it became (CR 400.7j, 603.10a).
 pub(super) fn candidates_of(
     cx: &Cx<'_>,
     from: &mtg_cards::refs::Ref,
     choosers: &[PlayerId],
 ) -> Result<(Vec<Target>, Vec<Vec<Target>>), ResolveError> {
+    if matches!(from, mtg_cards::refs::Ref::Triggering)
+        && let Some(cards) = super::delayed_trigger::carried_triggering(cx)?
+    {
+        let own = vec![cards.clone(); choosers.len()];
+        return Ok((cards, own));
+    }
     if choosers.is_empty() {
         return Ok((cx.scope.refs(from)?, Vec::new()));
     }

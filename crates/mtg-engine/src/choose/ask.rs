@@ -91,6 +91,7 @@ impl<'a> Questions<'a> {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         };
         match self.answers.next() {
@@ -324,6 +325,7 @@ mod tests {
                     can_cancel: false,
                     total: None,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 })
             }

@@ -1,0 +1,248 @@
+=== Delay 1: cast from suspend for nothing its mana value stays what it was
+players 2
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Hill Giant
+hand 1 Delay
+lib 0 Forest*9
+do
+cast Hill Giant
+pass
+cast Delay > stack:Hill Giant
+settle
+until 3.Upkeep
+settle
+until 5.Upkeep
+settle
+until 7.Upkeep
+settle
+y
+mv stack:Hill Giant 4
+taps 0 0
+
+=== Royal Assassin 1: untapped as the target is chosen it is no target itself
+players 2
+bf 0 Royal Assassin; Grizzly Bears !t
+do
+act Royal Assassin
+refuse target Royal Assassin
+target Grizzly Bears
+tapped Royal Assassin
+settle
+count 0 Grizzly Bears 0
+
+=== Virtue of Knowledge // Vantress Visions 1: a creature's own enters trigger comes twice
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Forest*2
+hand 0 Elvish Visionary
+lib 0 Forest*5
+do
+cast Elvish Visionary
+settle
+size hand 0 2
+
+=== Virtue of Knowledge // Vantress Visions 8: two cards exiled, their mana values are added and both are copied
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Island*8
+hand 0 Elite Arcanist; Lightning Bolt; Murder
+bf 1 Hill Giant
+do
+cast Elite Arcanist
+settle
+y
+cards Lightning Bolt
+settle
+y
+settle
+size exile 2
+until 3.Main1
+act Elite Arcanist
+settle
+taps 0 4
+cards Murder
+target Hill Giant
+y
+target p1
+settle
+count 1 Hill Giant 0
+life 1 17
+
+=== Virtue of Knowledge // Vantress Visions 10: an activated ability comes once
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; Merfolk Looter; Grizzly Bears; Bonesplitter; Island
+lib 0 Forest*5
+do
+act Bonesplitter > Grizzly Bears
+stack 1
+settle
+act Merfolk Looter
+stack 1
+settle
+size gy 0 1
+
+=== Virtue of Knowledge // Vantress Visions 19: on the stack the Adventure is an instant of mana value 2, elsewhere the card is not
+players 2
+bf 0 Island*2; Merfolk Looter
+lib 0 Forest*5
+hand 0 Virtue of Knowledge // Vantress Visions
+do
+mv hand:Virtue of Knowledge 5
+act Merfolk Looter
+cast Virtue of Knowledge
+target ability of Merfolk Looter
+mv stack:Vantress Visions 2
+is stack:Vantress Visions Instant
+isnt stack:Vantress Visions Enchantment
+settle
+mv exile:Virtue of Knowledge 5
+is exile:Virtue of Knowledge Enchantment
+
+=== Ringsight 5: choosing the same Ring-bearer again triggers Call of the Ring
+players 2
+bf 0 Call of the Ring; Grizzly Bears; Island*4; Swamp*4
+hand 0 Ringsight*2
+lib 0 Forest*5
+do
+cast Ringsight
+settle
+y
+life 0 18
+settle
+size hand 0 2
+cast Ringsight
+settle
+y
+settle
+life 0 16
+size hand 0 2
+
+=== Ringsight 6: the second ability of the Ring comes with the second temptation and the first one stays
+players 2
+bf 0 Grizzly Bears; Island*4; Swamp*4
+hand 0 Ringsight*2; Forest
+lib 0 Forest*9
+do
+isnt Grizzly Bears Legendary
+cast Ringsight
+settle
+is Grizzly Bears Legendary
+until Att
+attack Grizzly Bears>1
+stack 0
+until Main2
+cast Ringsight
+settle
+is Grizzly Bears Legendary
+until 3.Att
+attack Grizzly Bears>1
+stack 1
+
+=== Dowsing Dagger // Lost Vale 1: the Dagger is untapped after the attack and is a land that makes mana at once
+players 2
+bf 0 Grizzly Bears; Dowsing Dagger // Lost Vale !a0.0
+do
+until Att
+attack Grizzly Bears>1
+tapped Grizzly Bears
+untapped Dowsing Dagger
+until Dmg
+settle
+y
+settle
+untapped Lost Vale
+mana Lost Vale for G
+pool 0 GGG
+
+=== Mimic Vat 2: a melded permanent leaves both its cards in the Vat and one is copied
+players 2
+know Hanweir, the Writhing Township
+bf 0 Hanweir Battlements; Hanweir Garrison; Mountain*5; Swamp*6; Mimic Vat
+hand 0 Murder
+do
+act Hanweir Battlements#1
+settle
+cast Murder > Hanweir, the Writhing Township
+settle
+y
+settle
+zone exile Hanweir Battlements; Hanweir Garrison
+act Mimic Vat
+settle
+cards Hanweir Garrison
+settle
+count 0 Hanweir Garrison 1
+count 0 Hanweir Battlements 0
+size exile 2
+
+=== Mimic Vat 8: the token of an artifact that died as a creature has haste
+players 2
+bf 0 Mimic Vat; Mind Stone; Swamp*6; Island*2
+hand 0 Karn's Touch; Murder
+do
+cast Karn's Touch > Mind Stone
+settle
+cast Murder > Mind Stone
+settle
+y
+settle
+zone exile Mind Stone
+act Mimic Vat
+settle
+is Mind Stone Haste
+isnt Mind Stone Creature
+
+=== The Unagi of Kyoshi Island 3: a cost made higher is not paid by more permanents (Giant Koi)
+players 2
+bf 0 Giant Koi; Memnite*5; Island
+bf 1 Suppression Field
+do
+refuse act Giant Koi
+
+=== The Unagi of Kyoshi Island 3: mana pays what the cost was raised by (Giant Koi)
+players 2
+bf 0 Giant Koi; Memnite*5; Island*2
+bf 1 Suppression Field
+do
+act Giant Koi
+settle
+taps 0 2
+tapped Memnite~2
+untapped Memnite~3
+
+=== Fang, Fearless l'Cie 1: the melded creature is only what its own face says
+players 2
+know Ragnarok, Divine Deliverance
+bf 0 Fang, Fearless l'Cie; Vanille, Cheerful l'Cie; Swamp*3; Forest*2
+lib 0 Forest*5
+do
+until 3.Main1
+settle
+y
+settle
+pt Ragnarok, Divine Deliverance 7/6
+is Ragnarok, Divine Deliverance Beast
+isnt Ragnarok, Divine Deliverance Human
+isnt Ragnarok, Divine Deliverance Warrior
+count 0 Fang, Fearless l'Cie 0
+
+=== The Unagi of Kyoshi Island 1: artifacts and creatures pay the whole cost and no more than it (Giant Koi)
+players 2
+bf 0 Giant Koi !t; Memnite; Bonesplitter*2; Ornithopter
+do
+act Giant Koi
+settle
+tapped Memnite
+tapped Bonesplitter~1
+tapped Bonesplitter~2
+untapped Ornithopter
+
+=== The Unagi of Kyoshi Island 6: creatures that just came pay a waterbend cost (Giant Koi)
+players 2
+bf 0 Giant Koi !s; Hill Giant*2 !s
+bf 1 Grizzly Bears
+do
+act Giant Koi
+settle
+tapped Giant Koi
+tapped Hill Giant~1
+tapped Hill Giant~2

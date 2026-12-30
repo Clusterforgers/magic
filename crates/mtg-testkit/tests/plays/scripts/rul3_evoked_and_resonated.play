@@ -50,8 +50,6 @@ cast Hydroelectric Specimen
 resolve
 target stack:Naturalize
 settle
-y
-settle
 count 0 Hydroelectric Specimen 1
 count 0 Mind Stone 0
 === Hydroelectric Specimen 5: with creature spells forbidden the land is still played

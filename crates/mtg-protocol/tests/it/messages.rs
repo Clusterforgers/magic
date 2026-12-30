@@ -502,7 +502,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             can_cancel: false,
             wording: "up to two target creatures".into(),
             triggered: true,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -513,7 +513,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                 lethal: vec![None, Some(2)],
             })),
             keeps: false,
-            ce7_why: Some(mtg_engine::choose::Ce7Fewer::PaidFor(2)),
+            ce7_why: Some(Box::new(mtg_engine::choose::Ce7Fewer::PaidFor(2))),
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -592,6 +592,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             can_cancel: true,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         }),
         DecisionKind::OrderCards(OrderOptions {
@@ -2114,6 +2115,7 @@ fn w2f_cost_taken(
         picks: vec![vec![a], vec![b, a]],
         shots: vec![shot],
         variant: 1,
+        halves: vec![mtg_core::color::Color::Blue],
         kinds: vec![mtg_cards::value::CounterKind::Other("shield".into())],
         sources: vec![mtg_cards::spend::SpentFrom {
             traits: mtg_cards::spend::SpendTraits::default(),
@@ -2405,7 +2407,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             can_cancel: true,
             wording: String::new(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),

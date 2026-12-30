@@ -58,7 +58,7 @@
                         "as": "victim",
                         "effects": [
                           {
-                            "ChooseAtRandom": {
+                            "Choose": {
                               "from": {
                                 "Each": [
                                   { "Is": { "Bound": "beasts" } },

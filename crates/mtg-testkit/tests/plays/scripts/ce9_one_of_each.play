@@ -1,0 +1,58 @@
+=== 101.3: an artifact creature and another creature are both given up (Catch // Release)
+players 2
+bf 0 Plains*5; Mountain; Ornithopter; Grizzly Bears
+hand 0 Catch // Release
+bf 1 Memnite; Craw Wurm; Island
+do
+cast Catch // Release
+resolve
+cards Ornithopter; Grizzly Bears; Plains
+settle
+count 0 Ornithopter 0
+count 0 Grizzly Bears 0
+count 1 Memnite 0
+count 1 Craw Wurm 0
+count 1 Island 0
+=== 608.2d: one question over the types, and naming fewer than can be named is refused (Catch // Release)
+players 2
+bf 0 Plains*5; Mountain; Ornithopter; Grizzly Bears; Craw Wurm; Glorious Anthem
+hand 0 Catch // Release
+do
+cast Catch // Release
+resolve
+ask choose-cards 0
+refuse cards Ornithopter; Glorious Anthem; Mountain
+refuse cards Grizzly Bears; Craw Wurm; Glorious Anthem; Mountain
+refuse cards Ornithopter; Glorious Anthem; Mountain; Plains
+cards Ornithopter; Craw Wurm; Glorious Anthem; Mountain
+settle
+count 0 Ornithopter 0
+count 0 Craw Wurm 0
+count 0 Glorious Anthem 0
+count 0 Mountain 0
+count 0 Plains 5
+count 0 Grizzly Bears 1
+=== 101.4: each player answers for every type before the next one is asked, and all is sacrificed together (Catch // Release)
+players 3
+bf 0 Plains*5; Mountain
+bf 1 Grizzly Bears; Craw Wurm; Memnite
+bf 2 Forest; Island
+hand 0 Catch // Release
+do
+cast Catch // Release
+resolve
+ask choose-cards 0
+cards Mountain
+ask choose-cards 1
+refuse cards Grizzly Bears; Craw Wurm
+cards Memnite; Craw Wurm
+ask choose-cards 2
+count 1 Memnite 1
+cards Island
+settle
+count 1 Memnite 0
+count 1 Craw Wurm 0
+count 1 Grizzly Bears 1
+count 2 Forest 1
+count 2 Island 0
+count 0 Mountain 0

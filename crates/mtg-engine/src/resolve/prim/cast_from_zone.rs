@@ -186,6 +186,7 @@ fn one_of_several(
                     one_per_name: false,
                     total: None,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 }),
             })))

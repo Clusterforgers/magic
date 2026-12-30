@@ -31,9 +31,8 @@ hand 1 Forest
 do
 cast Largepox
 settle
-cards Swamp~1
-settle
-cards Swamp
+refuse cards Swamp~1; Ornithopter
+cards Swamp~1; Ornithopter; Grizzly Bears
 settle
 count 0 Ornithopter 0
 count 0 Grizzly Bears 0

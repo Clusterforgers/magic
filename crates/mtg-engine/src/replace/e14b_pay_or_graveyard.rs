@@ -216,6 +216,7 @@ impl Pass<'_> {
                     can_cancel: false,
                     total,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 }),
             })),

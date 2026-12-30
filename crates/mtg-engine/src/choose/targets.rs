@@ -222,9 +222,9 @@ pub struct TargetOptions {
     pub triggered: bool,
     /// For targets chosen for each of several players, the player each legal target belongs to, in the order of `legal`:
     /// no two targets may belong to one player. Empty for any other specification.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "crate::choose::none_listed")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<PlayerId>>", optional))]
-    pub apart: Vec<PlayerId>,
+    pub apart: Box<Vec<PlayerId>>,
     /// For a specification whose targets must share or differ in something, how; `None` for any other.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -257,11 +257,23 @@ pub struct TargetOptions {
     /// Why fewer targets are offered than the card allows; `None` when nothing is left out for the cast.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    pub ce7_why: Option<Ce7Fewer>,
+    pub ce7_why: Option<Box<Ce7Fewer>>,
 }
 
-/// Why a spell being cast is offered fewer targets than its card allows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// What one cost modifier adds once any of its targets is chosen ("spells that target this cost {2} more").
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct Ce8Tax {
+    /// The mana it adds.
+    pub mana: u32,
+    /// The life it adds.
+    pub life: u32,
+    /// The legal targets that bring it, once for all of them together.
+    pub on: Vec<Target>,
+}
+
+/// Why a spell or ability being put on the stack is offered fewer targets than its card allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum Ce7Fewer {
     /// The player can pay for this many targets at most.
@@ -270,6 +282,32 @@ pub enum Ce7Fewer {
     OnlyNow,
     /// The other targets add more to the cost than the player can pay.
     Ce8Taxed,
+    /// Each target can be paid for, some of them together cannot: what they add may take this much.
+    Ce8Capped {
+        /// The most mana the taxes may add up to.
+        mana: u32,
+        /// The most life the taxes may add up to.
+        life: u32,
+        /// The taxes.
+        taxes: Vec<Ce8Tax>,
+    },
+}
+
+impl TargetOptions {
+    /// Whether what `targets` add to the cost can be paid for together.
+    pub fn ce8_pays_for(&self, targets: &[Target]) -> bool {
+        let Some(Ce7Fewer::Ce8Capped { mana, life, taxes }) = self.ce7_why.as_deref() else {
+            return true;
+        };
+        let (mut more, mut lost) = (0u32, 0u32);
+        for tax in taxes {
+            if tax.on.iter().any(|target| targets.contains(target)) {
+                more = more.saturating_add(tax.mana);
+                lost = lost.saturating_add(tax.life);
+            }
+        }
+        more <= *mana && lost <= *life
+    }
 }
 
 /// An amount the targets of one specification share, each at least one (CR 601.2d).
@@ -926,7 +964,7 @@ pub(crate) fn options_for(
         can_cancel,
         wording: wording::spec(spec),
         triggered: false,
-        apart,
+        apart: Box::new(apart),
         together,
         total,
         paid: Box::default(),
@@ -1160,6 +1198,7 @@ pub(crate) fn answer(
     c10_dice_check_apart(options, &targets)?;
     check_together(options, &targets)?;
     check_total(options, &targets)?;
+    ce8_check_taxes(options, &targets)?;
     let count = u32::try_from(targets.len()).unwrap_or(u32::MAX);
     let wanted = if count < options.min {
         Some(options.min)
@@ -1298,7 +1337,7 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
         // Read for the whole list at once (`share_a_type`).
-        TargetSet::SharedCreatureType => 0,
+        TargetSet::SharedCreatureType | TargetSet::OneOfEachType(_) => 0,
     }
 }
 
@@ -1489,6 +1528,14 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
         seen.push(*key);
     }
     Ok(())
+}
+
+/// Refuses targets that cost more together than the player can pay (CR 601.2f).
+fn ce8_check_taxes(options: &TargetOptions, targets: &[Target]) -> Result<(), EngineError> {
+    if options.ce8_pays_for(targets) {
+        return Ok(());
+    }
+    Err(IllegalAnswer::NotOffered("targets that cost more together than can be paid").into())
 }
 
 /// Refuses targets whose mana values add up to more than the options allow.
@@ -1753,7 +1800,7 @@ mod tests {
             can_cancel,
             wording: String::new(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),

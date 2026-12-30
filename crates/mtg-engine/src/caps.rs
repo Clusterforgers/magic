@@ -982,6 +982,7 @@ const RUNS: &[&str] = &[
     "Amount.R113NotedWords",
     "Amount.R112GroupedThisTurn",
     "Choose.DifferentColorSets",
+    "Choose.OneOfEachType",
     "Effect.BidLife",
     "Effect.Let",
     "Effect.Bind",

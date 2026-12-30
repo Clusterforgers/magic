@@ -109,7 +109,6 @@ until Att
 attack The Gitrog, Ravenous Ride>1
 until Dmg
 settle
-n
 until Main2
 life 1 14
 size hand 0 0

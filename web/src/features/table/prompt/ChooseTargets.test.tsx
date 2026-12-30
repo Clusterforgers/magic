@@ -424,6 +424,7 @@ describe('what a button says of its target', () => {
     [{ PaidFor: 2 }, 'You can pay for 2 targets at most.'],
     ['OnlyNow' as const, 'Only with these targets can you cast it now.'],
     ['Ce8Taxed' as const, 'The other targets cost more than you can pay.'],
+    [{ Ce8Capped: { mana: 2, life: 0, taxes: [] } }, 'Some of them together cost more than you can pay.'],
   ])('says why fewer targets are offered than the card allows (%j)', (why, words) => {
     mount(
       { seats: 2, legal: objects(creaturesOf(fixtureOf(2), 1).slice(0, 4)), min: 1, max: 2 },
@@ -431,6 +432,6 @@ describe('what a button says of its target', () => {
     )
     const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
     expect(line.textContent ?? '').toContain(words)
-    expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object')
+    expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object' && 'PaidFor' in why)
   })
 })

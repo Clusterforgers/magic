@@ -201,6 +201,7 @@ fn r6082g_order(
                 one_per_name: false,
                 total: None,
                 groups: Vec::new(),
+                kinds: Vec::new(),
                 targeted: Box::default(),
             }),
         })),

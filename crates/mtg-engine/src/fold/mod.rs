@@ -462,7 +462,7 @@ fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             object,
         } => crate::speed::set(state, *player, *speed, *object)?,
         Event::Ce8GraveTogether { player, cards } => {
-            state.ce8_graves.insert(*player, cards.clone());
+            crate::ce8_graves::wait(state, *player, cards);
         }
         Event::Ce8WorldsTogether { objects } => {
             state.ce8_worlds = (objects.iter())
@@ -1315,7 +1315,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 return Err(invalid("a reordered graveyard changed its cards"));
             }
             state.zones.set(zone, order.clone());
-            state.ce8_graves.remove(player);
+            crate::ce8_graves::ordered(state, *player);
             Ok(())
         }
         Event::AttractionDeckShuffled { player, order } => {

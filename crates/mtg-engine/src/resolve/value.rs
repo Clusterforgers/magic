@@ -1333,6 +1333,7 @@ impl<'a> Scope<'a> {
         Ok(total)
     }
 
+    #[allow(clippy::too_many_lines)]
     pub(super) fn seen(&self, reference: ObjectRef) -> Option<Seen<'a>> {
         let live = self.state.object(reference.id);
         let shot_first = self.as_was
@@ -1385,9 +1386,14 @@ impl<'a> Scope<'a> {
                 });
             }
             let (chars, controller) = seen_as(self.state, reference.id)?;
-            let (zone, controller) = match self.casting {
-                Some((spell, caster)) if spell == object.id() => (Zone::Stack, caster),
-                _ => (object.zone(), controller),
+            // The spell being cast is on the stack with the X announced for it (CR 202.3e, 601.2f).
+            let (zone, controller, x) = match self.casting {
+                Some((spell, caster)) if spell == object.id() => {
+                    let announced = self.cast_targets.as_ref().and_then(|cast| cast.choices.x);
+                    let x = announced.unwrap_or_else(|| self.x_of(object));
+                    (Zone::Stack, caster, x)
+                }
+                _ => (object.zone(), controller, self.x_of(object)),
             };
             return Some(Seen {
                 owner: object.owner(),
@@ -1399,7 +1405,7 @@ impl<'a> Scope<'a> {
                 card: Some(object),
                 keywords: None,
                 counters,
-                x: self.x_of(object),
+                x,
                 suspected,
                 base_pt: self
                     .state

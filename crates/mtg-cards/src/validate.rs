@@ -5898,6 +5898,13 @@ impl Walker<'_> {
                         | TargetSet::DifferentControllers,
                     ) => {}
                     Some(TargetSet::DifferentColorSets) => w.uses("Choose", "DifferentColorSets"),
+                    Some(TargetSet::OneOfEachType(types)) => {
+                        w.uses("Choose", "OneOfEachType");
+                        let twice = (types.iter().enumerate()).any(|(at, one)| types[..at].contains(one));
+                        if types.len() < 2 || twice {
+                            w.at("differ", |w| w.problem("a choice of one of each type names several types once"));
+                        }
+                    }
                     Some(_) => w.at("differ", |w| {
                         w.problem("a choice keeps apart names, powers, mana values or controllers");
                     }),

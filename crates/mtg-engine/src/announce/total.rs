@@ -61,6 +61,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     {
         work.choices.x = Some(x);
     }
+    if let Some(ask) = super::ce9_half_choice::run(ctx, work) {
+        return Some(ask);
+    }
     match of(ctx, work.choices) {
         Some(mut total) => {
             total.life = total.life.saturating_add(life);

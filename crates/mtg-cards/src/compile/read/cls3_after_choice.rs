@@ -1,6 +1,8 @@
 //! A step after "you may" is part of the choice only when the text says so: "you may A. If you do, B" and "you may A and
-//! B" do B with A, and in "you may A. B" the player does B either way. The rules say B inside the `May` or beside it; a
-//! wording both of them have is the one of the step beside it.
+//! B" do B with A, and in "you may A. B" the player does B either way, also when B is about the target of A, unless A moves it to another zone. In the same
+//! way "you may pay {R}. If you do, A and B" does B for the payment and "If you do, A. B" does it anyway, unless B goes on
+//! about what A made, found or acted on. The rules say B inside the choice or beside it; a wording both of them have is
+//! the one of the step beside it.
 
 use std::collections::HashSet;
 
@@ -15,11 +17,20 @@ pub(super) fn keep(
     written: fn(&Ability) -> Vec<String>,
     texts: &mut Vec<String>,
 ) {
-    let sentences = |text: &String| {
-        text.split_once("ou may ")
-            .is_some_and(|(_, rest)| rest.contains(". "))
+    // "If you do, A and you B" is one sentence of the choice, "If you do, A. B" ends it.
+    let chosen = |text: &String| {
+        let (_, rest) = text.split_once("ou may ")?;
+        let after = rest.split_once("f you do, ").map(|(_, done)| done);
+        // The checker takes ", then you" after "if you do" for a sentence of its own.
+        let ended = after.map_or_else(
+            || rest.contains(". "),
+            |done| done.contains(". ") || done.contains(", then "),
+        );
+        Some((after.is_some(), ended))
     };
-    if !texts.iter().any(sentences) {
+    let sentences = |text: &String| chosen(text).is_some_and(|(_, ended)| ended);
+    let joined = |text: &String| chosen(text) == Some((true, false));
+    if !texts.iter().any(|text| sentences(text) || joined(text)) {
         return;
     }
     // "It" is the card or what the step before acts on: the writers take one for the other, so the forms do not.
@@ -27,6 +38,61 @@ pub(super) fn keep(
     for apart in with_steps_beside(ability) {
         let beside: HashSet<String> = written(&apart).iter().map(form).collect();
         texts.retain(|text| !sentences(text) || !beside.contains(&form(text)));
+    }
+    if texts.iter().any(joined) {
+        for inside in with_steps_inside(ability) {
+            let within: HashSet<String> = written(&inside).iter().map(form).collect();
+            texts.retain(|text| !joined(text) || !within.contains(&form(text)));
+        }
+    }
+}
+
+/// The ability with the steps after a payment or an "if you do" done with it, for each number of them.
+fn with_steps_inside(ability: &Ability) -> Vec<Ability> {
+    let Ok(value) = serde_json::to_value(ability) else {
+        return Vec::new();
+    };
+    let Some((kind, steps)) = value.as_object().and_then(|kinds| {
+        let (kind, body) = kinds.iter().next()?;
+        Some((kind, body.get("effects")?.as_array()?))
+    }) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for (at, step) in steps.iter().enumerate() {
+        let Some(at_choice) = choice_of(step).filter(|kept| *kept != MAY) else {
+            continue;
+        };
+        for more in 1..steps.len() - at {
+            let mut choice = step.clone();
+            let Some(done) = choice.pointer_mut(at_choice).and_then(Value::as_array_mut) else {
+                continue;
+            };
+            done.extend(steps[at + 1..=at + more].iter().cloned());
+            let mut joined = steps.clone();
+            joined.splice(at..=at + more, std::iter::once(choice));
+            let mut whole = value.clone();
+            whole[kind]["effects"] = joined.into();
+            found.extend(serde_json::from_value::<Ability>(whole));
+        }
+    }
+    found
+}
+
+/// Where a "may" keeps what is done on a yes.
+const MAY: &str = "/May/effects";
+
+/// Where `step` keeps what is done on a yes: a "may", a payment, or the "if you do" after either; `None` for another step
+/// and for one that says what is done on a no.
+fn choice_of(step: &Value) -> Option<&'static str> {
+    let without = |other: &str| step.pointer(other).is_none();
+    if step.get("May").is_some() {
+        without("/May/as").then_some(MAY)
+    } else if step.get("Pay").is_some() {
+        without("/Pay/unpaid").then_some("/Pay/paid")
+    } else {
+        let done = step.pointer("/If/condition").and_then(Value::as_str) == Some("Performed");
+        (done && without("/If/otherwise")).then_some("/If/then")
     }
 }
 
@@ -44,20 +110,27 @@ fn with_steps_beside(ability: &Ability) -> Vec<Ability> {
     };
     let mut found = Vec::new();
     for (at, step) in steps.iter().enumerate() {
-        let Some(chosen) = step
-            .pointer("/May/effects")
-            .and_then(Value::as_array)
-            .filter(|_| step.pointer("/May/as").is_none())
-        else {
+        let Some(at_choice) = choice_of(step) else {
+            continue;
+        };
+        let Some(chosen) = step.pointer(at_choice).and_then(Value::as_array) else {
             continue;
         };
         for cut in 1..chosen.len() {
             let (first, rest) = chosen.split_at(cut);
-            if leans(first, rest) {
+            // After a "may" only a target it moves binds the steps that follow: in its new zone it is a new object (CR
+            // 400.7), which is there on a yes alone.
+            let bound: Vec<Value> = (first.iter())
+                .filter(|step| at_choice != MAY || step.get("Move").is_some())
+                .cloned()
+                .collect();
+            if leans(first, rest) || share_a_target(&bound, rest) {
                 continue;
             }
             let mut choice = step.clone();
-            choice["May"]["effects"] = first.into();
+            if let Some(kept) = choice.pointer_mut(at_choice) {
+                *kept = first.into();
+            }
             let mut apart = steps.clone();
             apart.splice(at..=at, std::iter::once(choice).chain(rest.iter().cloned()));
             let mut whole = value.clone();
@@ -73,8 +146,7 @@ fn with_steps_beside(ability: &Ability) -> Vec<Ability> {
     found
 }
 
-/// Whether the steps of `rest` ask how those of `first` went: by a name one of them gives, by "if you do", or by a target
-/// both act on ("you may untap target creature. That creature gains haste" goes on about the creature untapped).
+/// Whether the steps of `rest` ask how those of `first` went: by a name one of them gives or by "if you do".
 fn leans(first: &[Value], rest: &[Value]) -> bool {
     fn names<'v>(value: &'v Value, found: &mut Vec<&'v str>) {
         match value {
@@ -102,6 +174,16 @@ fn leans(first: &[Value], rest: &[Value]) -> bool {
             _ => false,
         }
     }
+    let mut named = Vec::new();
+    for step in first {
+        names(step, &mut named);
+    }
+    rest.iter().any(|step| uses(step, &named))
+}
+
+/// Whether a target is one of both the steps `first` and the steps `rest`: "If you do, double target creature's power.
+/// That creature must be blocked" goes on about the creature paid for.
+fn share_a_target(first: &[Value], rest: &[Value]) -> bool {
     fn targets(value: &Value, found: &mut Vec<u64>) {
         match value {
             Value::Object(fields) => {
@@ -119,12 +201,5 @@ fn leans(first: &[Value], rest: &[Value]) -> bool {
     for step in rest {
         targets(step, &mut after);
     }
-    if after.iter().any(|target| before.contains(target)) {
-        return true;
-    }
-    let mut named = Vec::new();
-    for step in first {
-        names(step, &mut named);
-    }
-    rest.iter().any(|step| uses(step, &named))
+    after.iter().any(|target| before.contains(target))
 }

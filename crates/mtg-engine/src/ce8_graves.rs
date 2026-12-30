@@ -55,14 +55,48 @@ fn open(state: &GameState) -> Option<(PlayerId, Vec<ObjectId>)> {
     if state.ce8_graves.is_empty() {
         return None;
     }
-    (state.turn_order_from(state.turn().active()).into_iter()).find_map(|player| {
-        let cards = state.ce8_graves.get(&player)?;
-        let zone = state.zone(Zone::Graveyard(player));
-        let there: Vec<ObjectId> = (cards.iter().copied())
-            .filter(|id| zone.contains(id))
-            .collect();
-        (state.is_alive(player) && told_apart(state, &there)).then_some((player, there))
-    })
+    (state.turn_order_from(state.turn().active()).into_iter())
+        .filter(|player| state.is_alive(*player))
+        .find_map(|player| {
+            let mut batches = state.ce8_graves.get(&player)?.iter();
+            batches.find_map(|cards| Some((player, still_open(state, player, cards)?)))
+        })
+}
+
+/// The cards of a batch that still lie in the graveyard of `player`, when their order can matter.
+fn still_open(state: &GameState, player: PlayerId, cards: &[ObjectId]) -> Option<Vec<ObjectId>> {
+    let zone = state.zone(Zone::Graveyard(player));
+    let there: Vec<ObjectId> = (cards.iter().copied())
+        .filter(|id| zone.contains(id))
+        .collect();
+    told_apart(state, &there).then_some(there)
+}
+
+/// The batches of `player` that still wait for their order.
+fn waiting(state: &GameState, player: PlayerId) -> Vec<Vec<ObjectId>> {
+    let batches = state.ce8_graves.get(&player).into_iter().flatten();
+    batches
+        .filter(|cards| still_open(state, player, cards).is_some())
+        .cloned()
+        .collect()
+}
+
+/// Lets the batch `cards` wait for its order after the ones that wait already: each batch is put in order by itself, for
+/// the later one lies on top (CR 404.3).
+pub(crate) fn wait(state: &mut GameState, player: PlayerId, cards: &[ObjectId]) {
+    let mut batches = waiting(state, player);
+    batches.push(cards.to_vec());
+    state.ce8_graves.insert(player, batches);
+}
+
+/// The first batch of `player` that waited is in order.
+pub(crate) fn ordered(state: &mut GameState, player: PlayerId) {
+    let rest: Vec<_> = waiting(state, player).into_iter().skip(1).collect();
+    if rest.is_empty() {
+        state.ce8_graves.remove(&player);
+    } else {
+        state.ce8_graves.insert(player, rest);
+    }
 }
 
 /// The question of the order, for the first owner who has one open.
@@ -107,4 +141,86 @@ pub(crate) fn answer(
         player,
         order,
     }])))
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: every batch of cards put into a graveyard before its owner is asked is put in order by itself, first to last, a batch the order says nothing of asks nothing, and each answer orders its own cards alone (CR 404.3).
+    use rstest::rstest;
+
+    use super::*;
+    use crate::events::ZoneCause;
+    use crate::fixtures::{creature, state};
+    use crate::fold::apply_event;
+
+    const ME: PlayerId = PlayerId(0);
+
+    /// The names of the graveyard, bottom to top.
+    fn graveyard(game: &GameState) -> Vec<String> {
+        (game.zone(Zone::Graveyard(ME)).iter())
+            .map(|id| game.object(*id).unwrap().card().name.clone())
+            .collect()
+    }
+
+    #[rstest]
+    #[case::one(&["AB"], &["AB"], "BA")]
+    #[case::two(&["AB", "CD"], &["AB", "CD"], "BADC")]
+    #[case::three(&["AB", "CD", "EFG"], &["AB", "CD", "EFG"], "BADCGFE")]
+    #[case::a_batch_of_one_between(&["AB", "C", "DE"], &["AB", "DE"], "BACED")]
+    #[case::equal_cards_in_the_first(&["AA", "BC"], &["BC"], "AACB")]
+    fn every_batch_is_put_in_order(
+        #[case] batches: &[&str],
+        #[case] asked: &[&str],
+        #[case] end: &str,
+    ) {
+        let cards = |batch: &&str| {
+            (batch.chars())
+                .map(|name| creature(&name.to_string(), 1, 1))
+                .collect::<Vec<_>>()
+        };
+        let mut game = state(
+            vec![Vec::new(); 2],
+            vec![batches.iter().flat_map(cards).collect(), Vec::new()],
+        );
+        game.possible.ce8_graves = true;
+        let mut left = game.zone(Zone::Battlefield).to_vec();
+        for batch in batches {
+            let before = lie(&game).unwrap();
+            for id in left.drain(..batch.len()) {
+                let event = Event::ZoneChanged {
+                    object: id,
+                    from: Zone::Battlefield,
+                    to: Zone::Graveyard(ME),
+                    cause: ZoneCause::Destroyed,
+                };
+                apply_event(&mut game, &event).unwrap();
+            }
+            for event in together(&game, &before) {
+                apply_event(&mut game, &event).unwrap();
+            }
+        }
+        for batch in asked {
+            let decision = decision(&game).unwrap();
+            let DecisionKind::OrderCards(options) = &decision.kind else {
+                panic!("an order was expected");
+            };
+            // Asked top card first; the answer turns the batch round.
+            let mut names: Vec<_> = (options.cards.iter())
+                .map(|id| game.object(*id).unwrap().card().name.as_str())
+                .collect();
+            names.sort_unstable();
+            assert_eq!(names.concat(), **batch);
+            let mut order = options.cards.clone();
+            order.reverse();
+            let answered = answer(&game, decision.player, options, &OrderChoice(order));
+            let Some(Ok(Outcome::Events(events))) = answered else {
+                panic!("the order was refused");
+            };
+            for event in events {
+                apply_event(&mut game, &event).unwrap();
+            }
+        }
+        assert_eq!(decision(&game), None);
+        assert_eq!(graveyard(&game).concat(), end);
+    }
 }

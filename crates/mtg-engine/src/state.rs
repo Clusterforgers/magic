@@ -114,6 +114,8 @@ pub(crate) struct Possible {
     pub(crate) counter_log: bool,
     /// Some card reads the order of a graveyard, so an owner orders cards put there together (`ce8_graves`).
     pub(crate) ce8_graves: bool,
+    /// Some card changes the color words in the text of spells, so a card being cast is read with them changed.
+    pub(crate) cls2_spell_words: bool,
     /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
     pub(crate) by_hand: bool,
     /// Some card or token made keeps a permanent a copy of another object (`copies::r707_static`).
@@ -496,8 +498,9 @@ pub struct GameState {
     pub(crate) citys_blessing: std::collections::BTreeSet<PlayerId>,
     /// The permanents that became world permanents at the same time last (CR 704.5k).
     pub(crate) ce8_worlds: Vec<ObjectRef>,
-    /// The cards last put into a graveyard together whose owner has yet to order them (`ce8_graves`).
-    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<ObjectId>>,
+    /// The batches of cards put into a graveyard together whose owner has yet to order them, first batch first
+    /// (`ce8_graves`).
+    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<Vec<ObjectId>>>,
     /// The players who have an enduring story (storied), for the rest of the game.
     pub(crate) enduring_story: std::collections::BTreeSet<PlayerId>,
     /// Each player's speed (CR 702.179) and the rise the turn owes.

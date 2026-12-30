@@ -45,7 +45,7 @@ impl KeywordRules for PartnerWith {
                             also: Vec::new(),
                             filter: Selector(vec![Pred::Named(name.clone())]),
                             count: Bounds::default(),
-                            reveal: false,
+                            reveal: true,
                             distinct: false,
                             differ: None,
                             bind: "partner".into(),
@@ -74,7 +74,7 @@ mod tests {
         let written: Ability = serde_json::from_str(
             r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":"Player"}],"effects":[
                 {"May":{"who":{"Target":0},"effects":[
-                    {"Search":{"who":{"Target":0},"filter":[{"Named":"Pir, Imaginative Rascal"}],"as":"partner"}},
+                    {"Search":{"who":{"Target":0},"filter":[{"Named":"Pir, Imaginative Rascal"}],"reveal":true,"as":"partner"}},
                     {"Move":{"what":{"Bound":"partner"},"to":"Hand"}}]}},
                 {"Shuffle":{"who":{"Target":0}}}]}}"#,
         )

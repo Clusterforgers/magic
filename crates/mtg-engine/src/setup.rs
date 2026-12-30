@@ -895,6 +895,12 @@ impl GameState {
             read.insert(object.def.name.as_str())
                 && (object.def.each_face()).any(crate::ability_reader::ce8_reads_graveyard_order)
         });
+        read.clear();
+        let spell_words = self.objects().any(|object| {
+            read.insert(object.def.name.as_str())
+                && (object.def.each_face()).any(crate::ability_reader::cls2_changes_spell_words)
+        });
+        self.possible.cls2_spell_words = spell_words;
         self.possible.protection = protection;
         self.possible.counter_log = counter_log;
         self.possible.ce8_graves = graves;

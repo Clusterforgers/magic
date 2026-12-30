@@ -41,6 +41,7 @@ import { PromptLayout } from '../PromptLayout'
 import {
   opponentsFirst,
   distinctTargets,
+  fitsTaxes,
   fitsTotal,
   objectWords,
   sameTarget,
@@ -250,10 +251,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const has = (target: Target): boolean => shareOf(picked, target) > 0
   // With room for one a click on another target changes the choice; with room for several a full choice is closed.
   const closed = max > 1 && !joins(picked, rule)
-  // A most for the total mana value: a target that would take the chosen ones over it cannot be added.
+  // A most for the total mana value, or for what the targets add to the cost: a target that would take the chosen ones
+  // over it cannot be added.
   const total = options.total ?? undefined
   const fits = (target: Target, current: readonly Target[]): boolean =>
-    fitsTotal(options.legal, total, current, target)
+    fitsTotal(options.legal, total, current, target) && fitsTaxes(options.ce7_why, current, target)
   const pick = (target: Target): void => {
     if (divide !== undefined) {
       if (has(target) || fits(target, chosen)) change(pressedShare(picked, target, rule))
@@ -316,9 +318,13 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const fittingIds = useMemo(
     () =>
       offered.flatMap((target) =>
-        'Object' in target && fitsTotal(options.legal, total, chosen, target) ? [target.Object.id] : [],
+        'Object' in target &&
+        fitsTotal(options.legal, total, chosen, target) &&
+        fitsTaxes(options.ce7_why, chosen, target)
+          ? [target.Object.id]
+          : [],
       ),
-    [offered, options.legal, total, chosen],
+    [offered, options.legal, options.ce7_why, total, chosen],
   )
   const marks = useMemo(
     () => markCards(own, closed ? [] : fittingIds, chosenIds),

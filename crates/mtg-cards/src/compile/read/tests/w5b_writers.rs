@@ -142,13 +142,20 @@ fn mana(#[case] json: &str, #[case] clause: &str, #[case] reads: bool) {
 }
 
 fn kopala(kind: &str, who: &str, change: &str) -> String {
+    if kind == ABILITIES {
+        return format!(
+            r#"{{"CostModifier":{{"applies_to":[{{"ControlledBy":"{who}"}}],"change":"{change}","mana":"{{2}}","activating":"Any","targeting":[{{"Subtype":"Merfolk"}},{{"ControlledBy":"You"}}]}}}}"#
+        );
+    }
     format!(
         r#"{{"CostModifier":{{"applies_to":[{kind},{{"ControlledBy":"{who}"}},{{"Targeting":[{{"Subtype":"Merfolk"}},{{"ControlledBy":"You"}}]}}],"change":"{change}","mana":"{{2}}"}}}}"#
     )
 }
 
 const SPELLS: &str = r#""Spell""#;
-const ABILITIES: &str = r#"{"Ability":"Activated"}"#;
+const ABILITIES: &str = "abilities";
+/// The target among what the change applies to, as for a spell: the engine reads no ability's target there.
+const ABILITIES_AS_SPELLS: &str = r#"{"Ability":"Activated"}"#;
 const KOPALA_SPELLS: &str =
     "Spells your opponents cast that target a Merfolk you control cost {2} more to cast.";
 const KOPALA_ABILITIES: &str = "Abilities your opponents activate that target a Merfolk you control cost {2} more to activate.";
@@ -156,6 +163,13 @@ const KOPALA_ABILITIES: &str = "Abilities your opponents activate that target a 
 #[rstest]
 #[case::spells(SPELLS, "Opponents", "Increase", KOPALA_SPELLS, true)]
 #[case::abilities(ABILITIES, "Opponents", "Increase", KOPALA_ABILITIES, true)]
+#[case::abilities_nothing_plays(
+    ABILITIES_AS_SPELLS,
+    "Opponents",
+    "Increase",
+    KOPALA_ABILITIES,
+    false
+)]
 #[case::abilities_as_spells(ABILITIES, "Opponents", "Increase", KOPALA_SPELLS, false)]
 #[case::your_spells(SPELLS, "You", "Increase", KOPALA_SPELLS, false)]
 #[case::cheaper(SPELLS, "Opponents", "Reduce", KOPALA_SPELLS, false)]

@@ -139,7 +139,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Compiler wordings
 
-- [ ] (rul2d) Clauses that put, remove or move shield counters are read: the engine plays them (`replace/shield_counter.rs`), `RULES_COUNTERS` in `compile/read/counters.rs` still leaves them to the table; 28 cards
 - [ ] (dl1) Two Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (linked triggers) and Wayta, Trainer Prodigy (a reduction counting its own targets)
 - [ ] (dl2) The 146 boss deck cards that play from Forge or read drafts reach the test corpus, so the simulator plays them: a corpus that loads approved drafts, or drafts the checker accepts.
 - [ ] (t16c) The follow-up of a destroy read and written by the compiler ("If an artifact is destroyed this way, its controller draws a card" as an `If` of `Performed`; the checker writes it, the compiler does not read it); frees Acolyte Hybrid
@@ -304,16 +303,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clchecks6) Red Herring of the playtest cards (oracle id in its draft) has the rules of the Murders at Karlov Manor card of the same name: an exchange of a card in hand with a permanent or spell has no rule
 - [ ] (clchecks7) `causes/words.txt` asks for `win` where the text says "if you win the flip", once Desperate Gambit doubles its damage
 - [ ] (clchecks5) The smoke gate reports a step, a payment or a trigger that does nothing in all of a card's games at 2 and 4 seats, for the causes no check of text and rules sees (`research/causes.tsv`, "nothing"): a dead step, whose object it is, what happened in the turn, what moved on
-- [ ] (cls2a) A spell being cast chooses its targets by its text as a changed color word leaves it (CR 601.2a, 612.1): Swirl the Mists reads the printed word (`announce/`, `text_change.rs`)
-- [ ] (rul6a) The 302 rulings marked "not played, left" in `research/rulings-rul6.tsv` have a play each, or the play that already holds them
-- [ ] (cls3d) Release asks for one permanent of each of five types and lets a player name fewer than they could (Catch // Release): a choice over several types in one question that keeps the number named as great as it can be (`resolve/prim`, `effect.rs`); no other corpus card has the shape
-- [ ] (cls3g) Sahir's upkeep trigger from the command zone resolves once the card has left it: its text only says when it triggers, unlike eminence (`resolve/clread12_eminence.rs`)
-- [ ] (cls3h) "You may A. B" without "If you do" is still written for a choice of both when A and B act on the same target (Bringer of the Red Dawn is printed so), and "If you do, A. B" for a payment that covers both (Goblin Vandal) (`compile/read/cls3_after_choice.rs`)
-- [ ] (ce8b) A taxed target is left out for an ability as it is for a spell (Kopala, Warden of Waves: "Abilities your opponents activate that target a Merfolk you control cost {2} more"), and several taxed targets of one spell are capped by their sum (`ce7_payable.rs::ce8_taxed_targets`)
-- [ ] (ce8c) Two batches of cards put into one graveyard before its owner is asked are both put in order (CR 404.3); `Event::Ce8GraveTogether` keeps the later batch alone (`ce8_graves.rs`)
-- [ ] (rul4b) The player chooses which `{2/X}` symbols of a reduced cost are paid with the generic half when every color is at hand (CR 601.2b, 601.2f); `announce/ce8_scarce_half.rs` takes the color with the fewest sources
-- [ ] (clj1e) The caster chooses which token fights which creature (Ezuri's Predation draws the pairs at random), asked only while the tokens differ
-- [ ] (clj2b) Every "you may" of the pool is asked on a board without the means for it, and yes is refused or not asked (CR 608.2d)
 - [ ] (clj3a) The free first mulligan is for games of more than two players and for Brawl, whatever the format; the house rule and the lobby show the default of the table's size (CR 103.5c)
 - [ ] (clj3b) A cost that removes counters from among permanents asks which counter of which permanent goes when more than one will do (`Part::Among`: Sanctuary Warden, 19 cards)
 - [ ] (clj3c) A search for "exactly two" takes two or none (Burning-Rune Demon, Turtles Forever)
@@ -323,6 +312,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clj3g) Winter, Cynical Opportunist takes only a set of cards with four or more card types among them
 - [ ] (clj3h) Arachne, Psionic Weaver looks at the hand before the type is asked (`ChooseAfter`)
 - [ ] (clj3i) The judged record has words for hideaway, partner with, cascade and scry triggers and for each "you may" (now "no words given"), and writes no announced mana ability as on the stack
+- [ ] (ce9a) Every player who has controlled the permanent since may look at the card its hideaway ability exiled (CR 702.75a)
+- [ ] (ce9b) An Aura no host is left for is no choice where an effect picks a card to put onto the battlefield (CR 303.4g): Armored Skyhunter
+- [ ] (ce9c) The copy of a paradigm spell comes though its card has left exile (CR 608.2h)
 
 ## Layouts
 

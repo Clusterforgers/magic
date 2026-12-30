@@ -1293,7 +1293,7 @@ mod tests {
             can_cancel: false,
             wording: "target permanent".into(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             divide: None,
@@ -1315,6 +1315,7 @@ mod tests {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         })
     }

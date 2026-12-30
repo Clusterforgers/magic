@@ -1,0 +1,322 @@
+=== Primal Amulet // Primal Wellspring 8: the mana of two Wellsprings copies twice
+players 2
+bf 0 Primal Amulet // Primal Wellspring !c3; Primal Amulet // Primal Wellspring !c3; Mountain; Forest
+hand 0 Shock; Lightning Strike
+do
+cast Shock > p1
+settle
+y
+settle
+y
+settle
+count 0 Primal Wellspring 2
+life 1 18
+mana Primal Wellspring for R
+mana Primal Wellspring for R
+cast Lightning Strike > p1
+order
+stack 3
+settle
+n
+settle
+n
+settle
+life 1 9
+=== Leyline Tyrant 2: red mana that only casts creatures stays, with its restriction
+players 2
+bf 0 Leyline Tyrant; Ancient Ziggurat
+hand 0 Raging Goblin; Shock
+do
+until 3.Upkeep
+mana Ancient Ziggurat for R
+until 3.Main1
+pool 0 R
+cannot cast Shock
+cast Raging Goblin
+settle
+pool 0 -
+count 0 Raging Goblin 1
+=== Fighter Class 6: at the third level equip is still cheaper
+players 2
+bf 0 Fighter Class; Mountain*7; Plains*2; Loxodon Warhammer; Memnite
+do
+act Fighter Class
+settle
+act Fighter Class
+settle
+taps 0 8
+act Loxodon Warhammer > Memnite
+settle
+taps 0 9
+attached Loxodon Warhammer to Memnite
+=== Fury 3: the damage is divided with the trigger put on the stack, one or more to each
+players 2
+bf 0 Mountain*5
+bf 1 Memnite*4; Hill Giant
+hand 0 Fury
+do
+cast Fury
+settle
+refuse target Memnite; Memnite; Memnite; Memnite; Hill Giant
+target Memnite; Hill Giant
+refuse divide Memnite=0; Hill Giant=4
+divide Memnite=1; Hill Giant=3
+stack 1
+damaged Hill Giant 0
+settle
+count 1 Hill Giant 0
+count 1 Memnite 3
+=== Giggling Skitterspike 1: made monstrous twice it gets its counters once
+players 2
+bf 0 Giggling Skitterspike; Wastes*15
+do
+act Giggling Skitterspike
+act Giggling Skitterspike
+stack 2
+resolve
+on Giggling Skitterspike +1/+1 5
+resolve
+on Giggling Skitterspike +1/+1 5
+act Giggling Skitterspike
+settle
+on Giggling Skitterspike +1/+1 5
+=== Dawn of Hope 3: one payment and one card for each life gained
+players 2
+bf 0 Dawn of Hope; Soul Warden; Wastes*6
+hand 0 Memnite
+lib 0 Forest*5
+do
+cast Memnite
+settle
+y
+settle
+stack 0
+ask priority 0
+taps 0 2
+size hand 0 1
+=== Neoform 2: the creature is gone before anybody may respond
+players 2
+bf 0 Forest; Island; Grizzly Bears
+bf 1 Mountain
+hand 0 Neoform
+hand 1 Shock
+lib 0 Hill Giant; Centaur Courser; Forest
+do
+cast Neoform
+ask priority 0
+stack 1
+zone gy 0 Grizzly Bears
+pass
+ask priority 1
+cast Shock > p0
+settle
+cards Centaur Courser
+settle
+on Centaur Courser +1/+1 1
+=== Neoform 5: the counter comes on top of the one it enters with
+players 2
+bf 0 Forest; Island; Memnite
+hand 0 Neoform
+lib 0 Servant of the Scale; Forest*3
+do
+cast Neoform
+settle
+cards Servant of the Scale
+settle
+on Servant of the Scale +1/+1 2
+pt Servant of the Scale 2/2
+=== Perch Protection 6: no damage, no Aura and no target for the player with protection
+players 2
+bf 0 Plains*6
+bf 1 Mountain*4; Glistener Elf
+hand 0 Perch Protection
+hand 1 Curse of the Pierced Heart; Shock
+do
+until 2.Main1
+cast Curse of the Pierced Heart > p0
+settle
+count 1 Curse of the Pierced Heart 1
+zone gy 1 -
+pass
+cast Perch Protection
+costs 65537
+settle
+zone gy 1 Curse of the Pierced Heart
+until 2.Main2
+until 3.Main1
+turn 3 1
+cast Shock
+target p1
+settle
+life 1 18
+until 3.Att
+attack Glistener Elf>0
+until 3.Main2
+counters 0 poison 0
+=== Perch Protection 6: Shock cannot be aimed at that player
+players 2
+bf 0 Plains*6
+bf 1 Mountain
+hand 0 Perch Protection
+hand 1 Shock
+do
+cast Perch Protection
+costs 65537
+settle
+pass
+cast Shock
+refuse target p0
+target p1
+settle
+life 1 18
+=== Perch Protection 15: Pacifism on an opponent's creature phases out alone and comes back on it
+players 2
+bf 0 Plains*6; Pacifism !a1.0
+bf 1 Grizzly Bears
+hand 0 Perch Protection
+do
+cast Perch Protection
+costs 65537
+settle
+count 0 Pacifism 0
+count 1 Grizzly Bears 1
+until 2.Att
+attack Grizzly Bears>0
+until 4.Main1
+turn 4 0
+count 0 Pacifism 1
+attached Pacifism to Grizzly Bears
+=== Perch Protection 15: the creature gone meanwhile, Pacifism goes to the graveyard
+players 2
+bf 0 Plains*6; Pacifism !a1.0
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Perch Protection
+hand 1 Murder
+do
+cast Perch Protection
+costs 65537
+settle
+pass
+cast Murder > Grizzly Bears
+settle
+zone gy 0 -
+until 4.Main1
+count 0 Pacifism 0
+zone gy 0 Pacifism
+=== Perch Protection 20: without an untap step nothing phases in, but life can change again
+players 2
+bf 0 Plains*6; Grizzly Bears
+bf 1 Island*4; Mountain*2
+hand 0 Perch Protection
+hand 1 Stasis; Shock
+do
+cast Perch Protection
+costs 65537
+settle
+until 3.Main1
+turn 3 1
+cast Stasis
+settle
+until 4.Upkeep
+turn 4 0
+count 0 Grizzly Bears 0
+count 0 Plains 0
+pass
+cast Shock > p0
+settle
+life 0 18
+until 4.Main1
+count 0 Grizzly Bears 0
+=== Perch Protection 29: Wear Down needs a second target only with the gift
+players 2
+bf 0 Forest*2
+bf 1 Bonesplitter; Grizzly Bears
+hand 0 Wear Down
+lib 1 Forest*4
+do
+cast Wear Down
+costs -
+target Bonesplitter
+settle
+zone gy 1 Bonesplitter
+size hand 1 0
+=== Perch Protection 29: with the gift Wear Down destroys two
+players 2
+bf 0 Forest*2
+bf 1 Bonesplitter; Ornithopter
+hand 0 Wear Down
+lib 1 Forest*4
+do
+cast Wear Down
+costs 65537
+target Bonesplitter
+ask choose-targets 0
+target Ornithopter
+settle
+zone gy 1 Bonesplitter; Ornithopter
+size hand 1 1
+=== Crib Swap 2: kindred and instant are two card types
+players 2
+bf 0 Tarmogoyf
+gy 0 Crib Swap; Shock
+do
+pt Tarmogoyf 2/3
+=== Ivy Lane Denizen 2: the counter for itself
+players 2
+bf 0 Ivy Lane Denizen; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+target Ivy Lane Denizen
+settle
+on Ivy Lane Denizen +1/+1 1
+pt Ivy Lane Denizen 3/4
+=== Blade of the Bloodchief 2: the Blade moves on, the counter stays
+players 2
+bf 0 Grizzly Bears; Hill Giant; Blade of the Bloodchief !a0.0; Wastes; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+on Grizzly Bears +1/+1 1
+on Blade of the Bloodchief +1/+1 0
+act Blade of the Bloodchief > Hill Giant
+settle
+attached Blade of the Bloodchief to Hill Giant
+on Grizzly Bears +1/+1 1
+on Hill Giant +1/+1 0
+=== Urban Evolution 1: no land while it is on the stack, two in the main phase, none in combat
+players 2
+bf 0 Forest*4; Island
+hand 0 Urban Evolution; Plains
+lib 0 Swamp*8
+do
+cast Urban Evolution
+cannot land Plains
+settle
+stack 0
+ask priority 0
+size hand 0 4
+count 0 Plains 0
+land Plains
+until Begin
+cannot land Swamp
+until Main2
+land Swamp
+cannot land Swamp
+=== Ghirapur Orrery 1: a second land in the main phase, not in combat nor over a spell
+players 2
+bf 0 Ghirapur Orrery; Mountain
+hand 0 Forest*3; Shock
+do
+land Forest
+cast Shock > p1
+cannot land Forest
+settle
+until Begin
+cannot land Forest
+until Main2
+land Forest
+cannot land Forest

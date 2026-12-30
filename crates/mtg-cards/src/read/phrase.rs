@@ -239,6 +239,7 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
                 TargetSet::DifferentManaValues => "with different mana values".to_owned(),
                 TargetSet::DifferentPowers => "with different powers".to_owned(),
                 TargetSet::DifferentColorSets => "with different colors".to_owned(),
+                TargetSet::OneOfEachType(_) => "of different types".to_owned(),
                 TargetSet::SameToughness => "with equal toughness".to_owned(),
                 TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
                 TargetSet::TotalManaValueAtMost(most) => {

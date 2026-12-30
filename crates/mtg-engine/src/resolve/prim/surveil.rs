@@ -227,6 +227,7 @@ mod tests {
                     can_cancel: false,
                     total: None,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 })
             }

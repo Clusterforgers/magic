@@ -89,6 +89,7 @@ export type { CastRecord } from "./CastRecord";
 export type { CastWay } from "./CastWay";
 export type { Cause } from "./Cause";
 export type { Ce7Fewer } from "./Ce7Fewer";
+export type { Ce8Tax } from "./Ce8Tax";
 export type { Change } from "./Change";
 export type { Characteristics } from "./Characteristics";
 export type { ChatGif } from "./ChatGif";

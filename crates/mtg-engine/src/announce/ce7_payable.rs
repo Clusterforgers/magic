@@ -5,9 +5,10 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::value::{Amount, CastWay, Condition};
 use mtg_core::ids::ObjectId;
+use mtg_core::mana::{ManaCost, ManaSymbol};
 
 use super::{Ctx, What, Work, r401_flash, total};
-use crate::choose::{Ce7Fewer, Choices, Target, TargetOptions};
+use crate::choose::{Ce7Fewer, Ce8Tax, Choices, Target, TargetOptions};
 use crate::rules::cast_permissions;
 
 /// Why a question about objects for the cost leaves some out.
@@ -33,6 +34,11 @@ fn pays_for_each(ctx: &Ctx<'_>, spec: usize) -> bool {
         })
 }
 
+/// Whether another permanent makes the spell cost more for each of its targets ("cost {1} more for each target").
+fn taxed_for_each(ctx: &Ctx<'_>) -> bool {
+    matches!(ctx.what, What::Spell(spell) if super::modifiers::ce8_taxes_each(ctx, *spell))
+}
+
 /// Whether the player can pay for the spell with `choices`.
 fn payable(ctx: &Ctx<'_>, choices: &Choices) -> bool {
     total::of(ctx, choices).is_some_and(|total| total::affordable(ctx, &total))
@@ -40,7 +46,9 @@ fn payable(ctx: &Ctx<'_>, choices: &Choices) -> bool {
 
 /// Lowers the most targets of `options` to what the player can pay for, and says so.
 pub(super) fn cap_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut TargetOptions) {
-    if options.max <= options.min.max(1) || !pays_for_each(ctx, options.spec) {
+    if options.max <= options.min.max(1)
+        || !(pays_for_each(ctx, options.spec) || taxed_for_each(ctx))
+    {
         return;
     }
     let pays = |count: u32| {
@@ -65,7 +73,9 @@ pub(super) fn cap_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut Target
         }
     }
     options.max = least;
-    options.ce7_why = u8::try_from(least).ok().map(Ce7Fewer::PaidFor);
+    options.ce7_why = u8::try_from(least)
+        .ok()
+        .map(|most| Box::new(Ce7Fewer::PaidFor(most)));
 }
 
 /// Leaves out the targets with which the spell could not be cast at this time (CR 601.2e), and says so.
@@ -81,38 +91,127 @@ pub(super) fn flash_targets(ctx: &Ctx<'_>, work: &Work<'_>, options: &mut Target
     let before = options.legal.len();
     options.legal.retain(holds);
     if options.legal.len() < before {
-        options.ce7_why = Some(Ce7Fewer::OnlyNow);
+        options.ce7_why = Some(Box::new(Ce7Fewer::OnlyNow));
     }
 }
 
-/// Leaves out the targets that make the spell cost more than the player can pay ("spells that target this cost {2} more",
-/// CR 601.2f), and says so. With too few left the cast ends at the payment, which names the total.
+/// Leaves out the targets that make the spell or ability cost more than the player can pay ("spells that target this cost
+/// {2} more", CR 601.2f, 602.2b), and says so; several that can be paid for alone and not together are capped by their
+/// sum. With too few left the announcement ends at the payment, which names the total.
 pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut TargetOptions) {
-    let What::Spell(spell) = ctx.what else {
-        return;
+    let is_taxed = match ctx.what {
+        What::Spell(spell) => super::modifiers::ce8_taxes_targets(ctx, *spell),
+        What::Ability(_) => crate::activation_kind::ce8_taxes_targets(ctx.state),
+        _ => false,
     };
-    if options.legal.len() < 2 || !super::modifiers::ce8_taxes_targets(ctx, *spell) {
+    if options.legal.len() < 2 || !is_taxed {
         return;
     }
     let life = ctx
         .state
         .player(ctx.player)
-        .map_or(0, crate::player::Player::life);
-    let pays = |target: &&Target| {
+        .map_or(0, crate::player::Player::life)
+        .max(0);
+    let total_with = |targets: Vec<Target>| {
         let mut trial = choices.clone();
-        trial.targets.push(vec![**target]);
-        total::of(ctx, &trial).is_some_and(|mut total| {
-            total.life = (total.life).saturating_add(super::modifiers::life(ctx, &trial));
-            i64::from(total.life) <= i64::from(life.max(0)) && total::affordable(ctx, &total)
-        })
+        trial.targets.push(targets);
+        let mut total = total::of(ctx, &trial)?;
+        total.life = (total.life).saturating_add(super::modifiers::life(ctx, &trial));
+        Some(total)
     };
-    let left: Vec<Target> = options.legal.iter().filter(pays).copied().collect();
-    let least = usize::try_from(options.min.max(1)).unwrap_or(usize::MAX);
-    if left.len() < least || left.len() == options.legal.len() {
+    let pays = |total: &total::Total| {
+        i64::from(total.life) <= i64::from(life) && total::affordable(ctx, total)
+    };
+    let left: Vec<Target> = (options.legal.iter().copied())
+        .filter(|target| total_with(vec![*target]).is_some_and(|total| pays(&total)))
+        .collect();
+    let fewest = usize::try_from(options.min.max(1)).unwrap_or(usize::MAX);
+    if left.len() < fewest {
         return;
     }
-    options.legal = left;
-    options.ce7_why = Some(Ce7Fewer::Ce8Taxed);
+    if left.len() < options.legal.len() {
+        options.legal = left;
+        options.ce7_why = Some(Box::new(Ce7Fewer::Ce8Taxed));
+    }
+    if options.max < 2 || options.legal.len() <= fewest {
+        return;
+    }
+    let taxes = match ctx.what {
+        What::Spell(spell) => super::modifiers::ce8_taxes(ctx, *spell, choices, &options.legal),
+        What::Ability(address) => {
+            crate::activation_kind::ce8_taxes(ctx.state, *address, ctx.ability, &options.legal)
+        }
+        _ => Vec::new(),
+    };
+    let Some(free) = total_with(Vec::new()) else {
+        return;
+    };
+    let sum = |of: fn(&Ce8Tax) -> u32| taxes.iter().map(of).fold(0u32, u32::saturating_add);
+    let (all_mana, all_life) = (sum(|tax| tax.mana), sum(|tax| tax.life));
+    let spare = u32::try_from(life)
+        .unwrap_or(0)
+        .saturating_sub(free.life)
+        .min(all_life);
+    let with_more = |more: u32| {
+        let mut total = free.clone();
+        total.mana = Some(
+            total
+                .mana
+                .unwrap_or(ManaCost::ZERO)
+                .with(ManaSymbol::Generic(more)),
+        );
+        more == 0 || total::affordable(ctx, &total)
+    };
+    // What can be paid is every sum up to a number.
+    let (mut mana, mut over) = (0, all_mana.saturating_add(1));
+    while over - mana > 1 {
+        let middle = mana + (over - mana) / 2;
+        if with_more(middle) {
+            mana = middle;
+        } else {
+            over = middle;
+        }
+    }
+    if mana == all_mana && spare == all_life {
+        return;
+    }
+    options.ce7_why = Some(Box::new(Ce7Fewer::Ce8Capped {
+        mana,
+        life: spare,
+        taxes,
+    }));
+    // Taxes that share no target are taken cheapest first by the largest choice.
+    let mut reached: Vec<Target> = Vec::new();
+    let mut by_tax = options.legal.clone();
+    by_tax.sort_by_key(|target| ce8_added(options, target));
+    for target in by_tax {
+        reached.push(target);
+        if !options.ce8_pays_for(&reached) {
+            reached.pop();
+        }
+    }
+    let shared = |target: &Target| match options.ce7_why.as_deref() {
+        Some(Ce7Fewer::Ce8Capped { taxes, .. }) => taxes
+            .iter()
+            .any(|tax| tax.on.len() > 1 && tax.on.contains(target)),
+        _ => false,
+    };
+    if !options.legal.iter().any(shared) {
+        let most = u32::try_from(reached.len()).unwrap_or(u32::MAX);
+        options.max = options.max.min(most).max(options.min);
+    }
+}
+
+/// What the taxes of the options add for `target` alone.
+fn ce8_added(options: &TargetOptions, target: &Target) -> u32 {
+    match options.ce7_why.as_deref() {
+        Some(Ce7Fewer::Ce8Capped { taxes, .. }) => (taxes.iter())
+            .filter(|tax| tax.on.contains(target))
+            .fold(0, |sum, tax| {
+                sum.saturating_add(tax.mana).saturating_add(tax.life)
+            }),
+        _ => 0,
+    }
 }
 
 /// Whether a permission to cast the spell now reads its targets.

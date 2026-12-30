@@ -1,0 +1,63 @@
+=== Krark, the Thumbless 19: one of two commanders on the battlefield is enough
+players 2
+commander
+cmd 0 Krark, the Thumbless; Alisaie Leveilleur
+bf 0 Mountain*2; Loyal Apprentice
+do
+until Begin
+count 0 Thopter 0
+until 3.Main1
+cast Krark, the Thumbless
+settle
+until Begin
+settle
+count 0 Thopter 1
+zone cmd 0 Alisaie Leveilleur
+=== Cosmogrand Zenith 1, by Clarion Spirit: its own cast counts, though it was cast before it was there
+players 2
+bf 0 Plains*2
+hand 0 Clarion Spirit; Memnite*2
+do
+cast Clarion Spirit
+settle
+cast Memnite
+settle
+count 0 Spirit 1
+cast Memnite
+settle
+count 0 Spirit 1
+=== Surge Conductor 1, by Contagion Clasp: a response comes before the choice, none after it
+players 2
+bf 0 Contagion Clasp; Grizzly Bears !p1; Wastes*4
+bf 1 Mountain
+hand 1 Shock
+do
+act Contagion Clasp
+stack 1
+pass
+ask priority 1
+can cast Shock
+pass
+ask choose-cards 0
+on Grizzly Bears +1/+1 1
+cards Grizzly Bears
+ask priority 0
+stack 0
+on Grizzly Bears +1/+1 2
+=== Traverse the Ulvenwald 1, by Crop Rotation: a land card may be nonbasic, a basic land card may not
+players 2
+bf 0 Forest*3
+hand 0 Crop Rotation; Lay of the Land
+lib 0 Azorius Guildgate; Maze's End; Forest
+do
+cast Lay of the Land
+settle
+refuse cards Azorius Guildgate
+cards Forest
+settle
+cast Crop Rotation
+cards Forest
+settle
+cards Azorius Guildgate
+settle
+count 0 Azorius Guildgate 1

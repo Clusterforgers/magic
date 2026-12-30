@@ -48,6 +48,11 @@ pub struct CardsOptions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
     pub groups: Vec<u32>,
+    /// What each card of `from` can stand for, in its order, as the bits of a number: every card chosen stands for a kind
+    /// of its own ("an artifact, a creature and a land"); no such rule when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub kinds: Vec<u32>,
     /// The cards of `from` already chosen as targets of the spell or ability whose cost asks, when taking them moves
     /// them: such a target is a new object by then and the spell or ability will not reach it (CR 400.7, 608.2b).
     #[serde(default, skip_serializing_if = "crate::choose::none_listed")]
@@ -112,9 +117,20 @@ impl CardsOptions {
         cards
     }
 
-    /// The options cut to the first card of each group, so any pick of them is legal; unchanged without groups.
+    /// The options cut to the first card of each group, or to cards that stand for as many kinds as can be, so any pick
+    /// of them is legal; unchanged without groups and kinds.
     #[must_use]
     pub fn one_per_group(&self) -> CardsOptions {
+        if !self.kinds.is_empty() {
+            let from: Vec<ObjectId> = (super::kinds::most_together(&self.kinds).into_iter())
+                .filter_map(|at| self.from.get(at).copied())
+                .collect();
+            return CardsOptions {
+                from,
+                kinds: Vec::new(),
+                ..self.clone()
+            };
+        }
         if self.groups.is_empty() {
             return self.clone();
         }
@@ -142,6 +158,7 @@ impl CardsOptions {
             max,
             min: self.min.min(max),
             groups: Vec::new(),
+            kinds: Vec::new(),
             total,
             ..self.clone()
         }
@@ -224,6 +241,15 @@ pub(crate) fn check(options: &CardsOptions, cards: &[ObjectId]) -> Result<(), Il
             {
                 return Err(IllegalAnswer::Duplicate("card of one kind"));
             }
+        }
+    }
+    if !options.kinds.is_empty() {
+        let kinds: Vec<u32> = (cards.iter())
+            .filter_map(|card| options.from.iter().position(|offered| offered == card))
+            .filter_map(|at| options.kinds.get(at).copied())
+            .collect();
+        if !super::kinds::stand_together(&kinds) {
+            return Err(IllegalAnswer::Duplicate("card of one kind"));
         }
     }
     let count = u32::try_from(cards.len()).unwrap_or(u32::MAX);
@@ -326,6 +352,7 @@ pub(crate) fn pick_cards(cx: &Cx<'_>, choosers: &[Chooser]) -> Result<Picked, Re
             max: chooser.take,
             text: chooser.text.clone(),
             groups: Vec::new(),
+            kinds: Vec::new(),
         })
         .collect();
     pick_selections(cx, &selections)
@@ -338,6 +365,8 @@ pub(crate) struct Selection {
     pub(crate) one_per_name: bool,
     /// The group of each card of `from`: no two cards taken may be of one group; no such rule when empty.
     pub(crate) groups: Vec<u32>,
+    /// What each card of `from` can stand for, as in `CardsOptions::kinds`.
+    pub(crate) kinds: Vec<u32>,
     /// Who chooses; any seat.
     pub(crate) player: PlayerId,
     /// The cards they may take.
@@ -398,6 +427,7 @@ pub(crate) fn pick_selections_within(
                 one_per_name: selection.one_per_name,
                 total,
                 groups: selection.groups.clone(),
+                kinds: selection.kinds.clone(),
                 targeted: Box::default(),
             };
             match answers.next() {
@@ -458,6 +488,7 @@ mod tests {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         }
     }
@@ -585,6 +616,7 @@ mod tests {
                     can_cancel: false,
                     total: None,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 }),
             })
@@ -699,6 +731,7 @@ mod exact_tests {
                 stat: "mana value".into(),
             }),
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         }
     }

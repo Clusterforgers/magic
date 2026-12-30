@@ -9,6 +9,7 @@ mod auto;
 mod cards;
 mod costs;
 mod divide;
+pub(crate) mod kinds;
 mod mode;
 mod name;
 mod number;
@@ -30,9 +31,9 @@ use serde::{Deserialize, Serialize};
 use crate::object::ObjectRef;
 use crate::snapshot::Snapshot;
 
-/// Whether a boxed list of objects is empty, so serialization can leave it out.
+/// Whether a boxed list is empty, so serialization can leave it out.
 #[allow(clippy::borrowed_box)]
-pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
+pub(crate) fn none_listed<T>(list: &Box<Vec<T>>) -> bool {
     list.is_empty()
 }
 
@@ -49,7 +50,8 @@ pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOption
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
 pub use targets::{
-    Ce7Fewer, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words,
+    Ce7Fewer, Ce8Tax, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets,
+    spec_words,
 };
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
@@ -200,6 +202,13 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u8>", optional))]
     pub variant: u8,
+    /// The colors of the monocolored hybrid symbols a cost reduction comes off, in the order the caster chose.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(
+        feature = "ts",
+        ts(as = "Option<Vec<mtg_core::color::Color>>", optional)
+    )]
+    pub halves: Vec<mtg_core::color::Color>,
     /// The kind of counter removed from each permanent picked for a part that removes a counter of any kind ("Remove a
     /// counter from a permanent you control"), in the order of the picks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -357,6 +366,18 @@ impl Choices {
         if variant != 0 || self.cost_taken.is_some() {
             self.cost_taken.get_or_insert_with(Box::default).variant = variant;
         }
+    }
+
+    /// The colors of the hybrid symbols a cost reduction comes off, in the order chosen (`CostTaken::halves`).
+    pub(crate) fn halves(&self) -> &[mtg_core::color::Color] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.halves)
+    }
+
+    /// Records the order in which a cost reduction comes off the hybrid symbols.
+    pub(crate) fn halve(&mut self, order: Vec<mtg_core::color::Color>) {
+        self.cost_taken.get_or_insert_with(Box::default).halves = order;
     }
 
     /// What the cost took out of its zones, as it was just before (`parts::photographed`).

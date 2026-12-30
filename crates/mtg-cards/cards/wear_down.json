@@ -18,7 +18,10 @@
               },
               {
                 "what": {
-                  "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
+                  "Object": [
+                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] },
+                    { "Not": { "Is": { "Target": 0 } } }
+                  ]
                 },
                 "bounds": { "min": 1, "max": "Promised" }
               }

@@ -23,7 +23,7 @@ use crate::rng::GameRng;
 
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.done.modes {
-        return None;
+        return unchosen(ctx, work).then_some(Next::Drop);
     }
     if let Some(mut modal) = ctx.ability.and_then(modal_of) {
         // The optional costs are announced with the modes (CR 601.2b): asked first when the modes read them (entwine,
@@ -81,7 +81,15 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         }
     }
     work.done.modes = true;
-    None
+    unchosen(ctx, work).then_some(Next::Drop)
+}
+
+/// Whether a triggered ability has no mode chosen, which takes it off the stack (CR 603.3c).
+fn unchosen(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
+    ctx.triggered.is_some()
+        && work.choices.modes.is_empty()
+        && !work.choices.random_modes
+        && ctx.ability.and_then(modal_of).is_some()
 }
 
 /// The whole mana cost with each set of the modes offered, when choosing one costs something.

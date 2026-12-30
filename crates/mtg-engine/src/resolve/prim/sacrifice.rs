@@ -74,6 +74,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 wording::sacrifice(filter, take)
             },
             groups: Vec::new(),
+            kinds: Vec::new(),
         })
         .collect();
     let chosen = match pick_selections(cx, &choosers)? {
@@ -238,6 +239,7 @@ mod tests {
                 can_cancel: false,
                 total: None,
                 groups: Vec::new(),
+                kinds: Vec::new(),
                 targeted: Box::default(),
             })
         );

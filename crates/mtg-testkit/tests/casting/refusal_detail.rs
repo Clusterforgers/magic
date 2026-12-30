@@ -1,4 +1,4 @@
-//! Goal: at tables of two to four seats the refusals that told only their reason name their detail: an Aura or mutating spell with no host names the host it needs, an ability of a card in a graveyard, exile or the command zone says why it cannot be activated now (and a refused activation carries it), an X ability whose every payable X leaves no target names that target and the X it can pay, a target whose tax cannot be paid is not offered, and a cast taken back for the mana of its targets together names the total against the mana at hand.
+//! Goal: at tables of two to four seats the refusals that told only their reason name their detail: an Aura or mutating spell with no host names the host it needs, an ability of a card in a graveyard, exile or the command zone says why it cannot be activated now (and a refused activation carries it), an X ability whose every payable X leaves no target names that target and the X it can pay, a target whose tax cannot be paid is not offered, and targets whose taxes together cannot be paid are refused while the choice is open.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -12,6 +12,7 @@ use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
+use mtg_engine::PresetPermanent;
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{
     Answer, DecisionKind, HostBy, PriorityAction, PriorityOptions, TargetZone, Unplayable, Why,
@@ -21,7 +22,6 @@ use mtg_engine::manual::{ManualAction, ManualZone};
 use mtg_engine::turn::Step;
 use mtg_engine::w6b_emblems::emblem_definition;
 use mtg_engine::zones::Zone;
-use mtg_engine::{Event, PresetPermanent};
 use mtg_testkit::cards::{cost, forest, gain_life, island, mountain, plains, swamp};
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
@@ -392,31 +392,25 @@ fn the_taxes_of_targets_chosen_one_after_another_add_up(#[values(2, 3, 4)] playe
 }
 
 #[rstest]
-#[case::jagged_lightning("Jagged Lightning", 7, mountain as fn() -> Arc<CardDefinition>, cost(7, &[Color::Red, Color::Red]))]
-#[case::reckless_spite("Reckless Spite", 5, swamp as fn() -> Arc<CardDefinition>, cost(5, &[Color::Black, Color::Black]))]
-fn a_cast_taken_back_for_its_mana_names_the_total(
+#[case::jagged_lightning("Jagged Lightning", 7, mountain as fn() -> Arc<CardDefinition>)]
+#[case::reckless_spite("Reckless Spite", 5, swamp as fn() -> Arc<CardDefinition>)]
+fn two_targets_that_cost_more_together_than_the_mana_are_refused_in_the_choice(
     #[values(2, 3, 4)] players: usize,
     #[case] name: &str,
     #[case] count: usize,
     #[case] land: fn() -> Arc<CardDefinition>,
-    #[case] total: mtg_core::mana::ManaCost,
 ) {
-    // The mana pays for either Scion as a target and not for both.
+    // The mana pays for either Scion as a target and not for both (CR 601.2f).
     let mut driver = against_two_scions(players, name, count, land);
     let before = driver.engine().events().len();
     driver.begin_cast(name).unwrap();
     let scions = named(&driver, "Elderwood Scion");
-    driver.choose_targets(&scions).unwrap();
-    let logged = &driver.engine().events()[before..];
-    let expected = Why::Mana {
-        cost: total,
-        at_hand: u32::try_from(count).unwrap(),
-        missing: Vec::new(),
-        short: Vec::new(),
-        tax: 0,
-    };
-    assert!(
-        matches!(logged, [Event::AnnouncementRewound { reason: Unplayable::Mana, why: Some(why), activated: false, .. }] if *why == expected),
-        "{logged:?}"
+    assert!(driver.choose_targets(&scions).is_err());
+    assert_eq!(
+        driver.engine().events().len(),
+        before,
+        "the cast stays open"
     );
+    let bear = named(&driver, "Grizzly Bears");
+    driver.choose_targets(&[scions[0], bear[0]]).unwrap();
 }

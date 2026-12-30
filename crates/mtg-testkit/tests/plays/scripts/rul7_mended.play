@@ -1,0 +1,169 @@
+=== Mindslaver 12: the card only the other player may look at is seen too
+players 2
+bf 0 Mindslaver; Wastes*4
+bf 1 Sphinx of Jwar Isle
+lib 1 Forest; Opt; Island
+do
+top 1 1 Forest
+top 0 1 -
+act Mindslaver > p1
+settle
+top 0 1 -
+until 2.Main1
+top 0 1 Opt
+
+=== Hazel of the Rootbloom 1: tokens that came this turn pay
+players 2
+bf 0 Hazel of the Rootbloom; Plains*2
+hand 0 Raise the Alarm; Grizzly Bears
+do
+cast Raise the Alarm
+settle
+act Hazel of the Rootbloom
+num 2
+opt White
+opt White
+pool 0 WW
+tapped Soldier~1
+tapped Soldier~2
+life 0 18
+
+=== The Unagi of Kyoshi Island 1: artifacts and creatures pay the whole ward cost
+players 2
+at 2 1 Main1
+bf 0 The Unagi of Kyoshi Island
+bf 1 Swamp*3; Memnite*2; Mind Stone*2
+hand 1 Murder
+do
+cast Murder > The Unagi of Kyoshi Island
+settle
+y
+settle
+count 0 The Unagi of Kyoshi Island 0
+tapped Memnite~1
+tapped Mind Stone~2
+
+=== The Unagi of Kyoshi Island 6: creatures that just came pay for the ward
+players 2
+at 2 1 Main1
+bf 0 The Unagi of Kyoshi Island
+bf 1 Swamp*3; Memnite*4 !s
+hand 1 Murder
+do
+cast Murder > The Unagi of Kyoshi Island
+settle
+y
+settle
+count 0 The Unagi of Kyoshi Island 0
+tapped Memnite~4
+
+=== The Unagi of Kyoshi Island 6: with one creature too few the spell is countered
+players 2
+at 2 1 Main1
+bf 0 The Unagi of Kyoshi Island
+bf 1 Swamp*3; Memnite*3 !s
+hand 1 Murder
+do
+cast Murder > The Unagi of Kyoshi Island
+settle
+refuse y
+n
+settle
+count 0 The Unagi of Kyoshi Island 1
+zone gy 1 Murder
+
+=== Will of the Jeskai 3: each player may discard a hand that has cards and draw five
+players 2
+bf 0 Mountain*4
+hand 0 Will of the Jeskai; Forest*2
+hand 1 Forest*2
+lib 0 Forest*6
+lib 1 Forest*6
+do
+cast Will of the Jeskai
+mode 0
+settle
+y
+y
+settle
+size hand 0 5
+size hand 1 5
+=== Alisaie Leveilleur 5: the card found with partner with is revealed
+players 2
+bf 0 Plains*3
+hand 0 Alisaie Leveilleur
+lib 1 Forest; Alphinaud Leveilleur; Forest
+do
+cast Alisaie Leveilleur
+settle
+target p1
+settle
+y
+cards Alphinaud Leveilleur
+event Revealed
+settle
+zone hand 1 Alphinaud Leveilleur
+=== It That Heralds the End 2, by Thryx, the Sudden Storm: with X at 3 the spell has mana value 5 and is cheaper
+players 2
+bf 0 Thryx, the Sudden Storm; Forest*8
+hand 0 Primordial Hydra
+do
+cast Primordial Hydra
+num 3
+taps 0 4
+=== Okaun, Eye of Chaos 5: the partner found is revealed
+players 2
+bf 0 Mountain*5
+hand 0 Okaun, Eye of Chaos
+lib 0 Forest; Zndrsplt, Eye of Wisdom; Forest
+do
+cast Okaun, Eye of Chaos
+resolve
+target p0
+resolve
+y
+cards Zndrsplt, Eye of Wisdom
+event Revealed
+zone hand 0 Zndrsplt, Eye of Wisdom
+
+=== Shadrix Silverquill 1: no mode at all is allowed, nothing goes on the stack
+players 2
+bf 0 Shadrix Silverquill
+lib 1 Forest*3
+do
+until Begin
+ask choose-mode 0
+mode -
+stack 0
+until 1.Main2
+count 0 Inkling 0
+life 1 20
+life 0 20
+
+=== Fecund Greenshell 3: the land goes to the hand if one likes
+players 2
+bf 0 Fecund Greenshell
+hand 0 Ornithopter
+lib 0 Forest; Island
+do
+cast Ornithopter
+settle
+ask yes-no 0
+n
+settle
+count 0 Forest 0
+zone hand 0 Forest
+=== Wear Down: with the gift the two targets are two different ones
+players 2
+bf 0 Forest*2
+bf 1 Bonesplitter; Ornithopter
+hand 0 Wear Down
+lib 1 Forest*4
+do
+cast Wear Down
+costs 65537
+target Bonesplitter
+refuse target Bonesplitter
+target Ornithopter
+settle
+zone gy 1 Bonesplitter; Ornithopter

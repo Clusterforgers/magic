@@ -59,6 +59,7 @@ pub(super) fn next(
                 can_cancel: true,
                 total,
                 groups: Vec::new(),
+                kinds: Vec::new(),
                 targeted: Box::default(),
             }),
         });

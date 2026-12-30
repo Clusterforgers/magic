@@ -1,0 +1,272 @@
+=== Conduit of Ruin 5: a sorcery before it takes nothing from the first creature spell
+players 2
+bf 0 Conduit of Ruin; Mountain*8
+hand 0 Lava Spike; Hill Giant*2
+do
+cast Lava Spike > p1
+settle
+taps 0 1
+cast Hill Giant
+settle
+taps 0 3
+cast Hill Giant
+settle
+taps 0 7
+
+=== Archetype of Aggression 3: an Aura put on later gives trample only once the Archetype is gone
+players 2
+at 2 1 Main1
+bf 0 Archetype of Aggression; Swamp*3
+hand 0 Murder
+bf 1 Grizzly Bears; Forest
+hand 1 Rancor
+do
+cast Rancor > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+isnt Grizzly Bears Trample
+pass
+cast Murder > Archetype of Aggression
+settle
+is Grizzly Bears Trample
+
+=== March of the Multitudes 4: a creature tapped for mana cannot convoke as well
+players 2
+bf 0 Plains*2; Savannah Lions; Llanowar Elves
+hand 0 March of the Multitudes
+do
+mana Llanowar Elves
+tapped Llanowar Elves
+cast March of the Multitudes
+refuse num 2
+num 1
+settle
+count 0 Soldier 1
+tapped Savannah Lions
+
+=== Goblin Trashmaster 2: it is sacrificed for its own ability
+players 2
+bf 0 Goblin Trashmaster
+bf 1 Mind Stone
+do
+act Goblin Trashmaster > Mind Stone
+settle
+zone gy 0 Goblin Trashmaster
+count 1 Mind Stone 0
+
+=== Kolaghan's Command 2: modes without a target are not open, the two others are
+players 2
+bf 0 Swamp; Mountain*2
+hand 0 Kolaghan's Command; Forest
+do
+cast Kolaghan's Command
+refuse mode 0,1
+refuse mode 1,2
+mode 1,3
+target p1
+target p1
+settle
+life 1 18
+
+=== Kolaghan's Command 2: with a card in the graveyard its mode is open
+players 2
+bf 0 Swamp; Mountain*2
+gy 0 Grizzly Bears
+hand 0 Kolaghan's Command
+do
+cast Kolaghan's Command
+refuse mode 1,2
+mode 0,3
+target gy:Grizzly Bears
+target p1
+settle
+life 1 18
+zone hand 0 Grizzly Bears
+
+=== Veinwitch Coven 2: one gain of four life is one payment and one card
+players 2
+bf 0 Veinwitch Coven; Plains; Swamp*3
+hand 0 Healing Salve
+gy 0 Grizzly Bears; Hill Giant
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+target gy:Grizzly Bears
+settle
+y
+settle
+ask priority 0
+stack 0
+life 0 23
+taps 0 2
+zone hand 0 Grizzly Bears
+
+=== Loyal Subordinate 3: one of two commanders on the battlefield is enough (Siege-Gang Lieutenant)
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh; Ardenn, Intrepid Archaeologist
+bf 0 Siege-Gang Lieutenant
+do
+cast Rograkh, Son of Rohgahh
+settle
+until Att
+count 0 Goblin 2
+zone cmd 0 Ardenn, Intrepid Archaeologist
+
+=== Loyal Subordinate 3: with both commanders away nothing happens (Siege-Gang Lieutenant)
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh; Ardenn, Intrepid Archaeologist
+bf 0 Siege-Gang Lieutenant
+do
+until Main2
+count 0 Goblin 0
+
+=== Iron Apprentice 2: the counters are put on the target, so Hardened Scales adds one
+players 2
+bf 0 Iron Apprentice !p2; Grizzly Bears; Hardened Scales; Swamp*3
+hand 0 Murder
+do
+cast Murder > Iron Apprentice
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+
+=== Thud 3: the opponent answers only after the creature is gone
+players 2
+bf 0 Hill Giant; Memnite; Mountain
+hand 0 Thud
+bf 1 Swamp*3
+hand 1 Murder
+do
+cast Thud
+ask choose-cards 0
+refuse pass
+cards Hill Giant
+target p1
+count 0 Hill Giant 0
+pass
+cast Murder
+refuse target Hill Giant
+target Memnite
+settle
+life 1 17
+
+=== Bismuth Mindrender 6: turned red it is red and no longer colorless
+players 2
+bf 0 Bismuth Mindrender; Tomb of the Spirit Dragon*2; Forest*4; Mountain
+hand 0 Crimson Wisps
+lib 0 Forest*3
+do
+isnt Bismuth Mindrender Black
+act Tomb of the Spirit Dragon
+settle
+life 0 21
+cast Crimson Wisps > Bismuth Mindrender
+settle
+is Bismuth Mindrender Red
+isnt Bismuth Mindrender Black
+act Tomb of the Spirit Dragon
+settle
+life 0 21
+
+=== Crimson Wisps 2: Wilt-Leaf Liege turned red still helps green and white creatures
+players 2
+bf 0 Wilt-Leaf Liege; Grizzly Bears; Savannah Lions; Hill Giant; Mountain
+hand 0 Crimson Wisps
+lib 0 Forest*3
+do
+pt Grizzly Bears 3/3
+cast Crimson Wisps > Wilt-Leaf Liege
+settle
+is Wilt-Leaf Liege Red
+isnt Wilt-Leaf Liege Green
+pt Grizzly Bears 3/3
+pt Savannah Lions 3/2
+pt Hill Giant 3/3
+
+=== Eldrazi Confluence 5: a trigger of the first mode waits until the last mode is done
+players 2
+bf 0 Elvish Visionary; Wastes*4
+hand 0 Eldrazi Confluence
+lib 0 Forest*3
+do
+cast Eldrazi Confluence
+mode 1,2,2
+target Elvish Visionary
+resolve
+count 0 Eldrazi Scion 2
+stack 1
+size hand 0 0
+settle
+size hand 0 1
+
+=== Indulgent Aristocrat 1: it is sacrificed for its own ability and the other Vampire grows
+players 2
+bf 0 Indulgent Aristocrat; Vampire of the Dire Moon; Swamp*2
+do
+act Indulgent Aristocrat
+cards Indulgent Aristocrat
+settle
+zone gy 0 Indulgent Aristocrat
+on Vampire of the Dire Moon +1/+1 1
+
+=== Outcaster Trailblazer 3: the creature dies in response and the card is drawn still (Elemental Bond)
+players 2
+bf 0 Elemental Bond; Mountain*4
+hand 0 Hill Giant
+lib 0 Forest*3
+bf 1 Swamp*3
+hand 1 Murder
+do
+cast Hill Giant
+resolve
+stack 1
+pass
+cast Murder > Hill Giant
+resolve
+count 0 Hill Giant 0
+size hand 0 0
+settle
+size hand 0 1
+
+=== Naya Charm 1: without a creature and a card in a graveyard only the tapping is open
+players 2
+bf 0 Mountain; Forest; Plains
+hand 0 Naya Charm
+do
+cast Naya Charm
+refuse mode 0
+refuse mode 1
+mode 2
+target p1
+settle
+zone gy 0 Naya Charm
+
+=== Costly Plunder 2: no spell without a sacrifice, and never two of them (Deadly Dispute)
+players 2
+bf 0 Swamp*4; Memnite; Ornithopter
+hand 0 Deadly Dispute*2
+lib 0 Forest*5
+do
+cast Deadly Dispute
+refuse cards Memnite; Ornithopter
+cards Memnite
+settle
+size hand 0 3
+count 0 Ornithopter 1
+
+=== Costly Plunder 2: with nothing to sacrifice it cannot be cast (Deadly Dispute)
+players 2
+bf 0 Swamp*2; Forest
+hand 0 Deadly Dispute; Memnite
+do
+refuse cast Deadly Dispute
+cast Memnite
+settle
+cast Deadly Dispute
+settle
+count 0 Treasure 1

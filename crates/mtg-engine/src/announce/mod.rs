@@ -14,6 +14,7 @@ pub(crate) mod barred;
 mod c9_emerge_reduce;
 mod ce7_payable;
 mod ce8_scarce_half;
+mod ce9_half_choice;
 pub(crate) mod companion;
 mod division;
 mod dk1c5_unlock;
@@ -448,6 +449,10 @@ pub(crate) struct Done {
     /// The answers, in order, to the rules that change a die the cost rolls (`cast::r114_roll_asks`), by position in the
     /// options.
     pub(crate) r114_rolled: Vec<usize>,
+    /// Which hybrid symbols a cost reduction comes off is settled (`ce9_half_choice`).
+    pub(crate) ce9_halves: bool,
+    /// The cost the player picked for it, by position in the options.
+    pub(crate) ce9_half_picked: Option<usize>,
     /// The step whose decision the player has been asked.
     asked: Option<Phase>,
     /// Why the announcement was taken back: the step that could not be met.
@@ -664,6 +669,7 @@ impl Pending {
             Answered::Cards(_) => Phase::Parts,
             Answered::Way(_) if self.done.asked == Some(Phase::Targets) => Phase::Targets,
             Answered::Way(_) if self.done.asked == Some(Phase::Payment) => Phase::Payment,
+            Answered::Way(_) if self.done.asked == Some(Phase::Total) => Phase::Total,
             Answered::Way(_) => Phase::Alternative,
             Answered::Targets(_) | Answered::Shares(_) => Phase::Targets,
             // A number is asked for X, and for the times a repeatable optional cost is paid, which comes once the
@@ -724,6 +730,7 @@ impl Pending {
             }
             Answered::Way(pick) if wanted == Phase::Targets => self.done.r112_picked = Some(pick),
             Answered::Way(pick) if wanted == Phase::Payment => self.done.r114_rolled.push(pick),
+            Answered::Way(pick) if wanted == Phase::Total => self.done.ce9_half_picked = Some(pick),
             Answered::Way(pick) => self.done.way_picked = Some(pick),
             Answered::Cards(cards) => self.choices.pick_for_cost(cards),
             Answered::Targets(targets) => {

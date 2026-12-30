@@ -100,6 +100,7 @@ fn r6702_attach(cx: &Cx<'_>, mut events: Vec<Event>) -> Result<Run, ResolveError
         .map(|(aura, player, to)| Selection {
             one_per_name: false,
             groups: Vec::new(),
+            kinds: Vec::new(),
             player: *player,
             from: crate::announce::turn_up::r6702_hosts_in(&after, *player, *aura, to),
             min: 0,
@@ -109,6 +110,7 @@ fn r6702_attach(cx: &Cx<'_>, mut events: Vec<Event>) -> Result<Run, ResolveError
         .chain(copiers.iter().map(|(_, player, options)| Selection {
             one_per_name: false,
             groups: Vec::new(),
+            kinds: Vec::new(),
             player: *player,
             from: options.clone(),
             min: 0,

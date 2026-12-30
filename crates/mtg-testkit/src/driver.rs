@@ -819,7 +819,9 @@ impl Driver {
                 ))
             }
             DecisionKind::ChooseCards(o) => Answer::ChooseCards(CardsChoice(
-                o.from.iter().copied().take(o.min as usize).collect(),
+                (o.one_per_group().from.into_iter())
+                    .take(o.min as usize)
+                    .collect(),
             )),
             DecisionKind::OrderCards(o) => Answer::OrderCards(OrderChoice(o.cards.clone())),
             DecisionKind::Scry(o) => Answer::Scry(ScryChoice {

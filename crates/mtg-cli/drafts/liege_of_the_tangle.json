@@ -23,20 +23,20 @@
                   "effects": [
                     {
                       "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "awakening" } }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Target": 0 },
-                        "mods": [
-                          { "SetPT": { "power": 8, "toughness": 8 } },
-                          { "AddType": "Creature" },
-                          { "SetCreatureTypes": ["Elemental"] },
-                          { "SetColors": ["Green"] }
-                        ],
-                        "duration": { "WhileHasCounter": { "Other": "awakening" } }
-                      }
                     }
                   ]
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [
+                    { "SetPT": { "power": 8, "toughness": 8 } },
+                    { "AddType": "Creature" },
+                    { "SetCreatureTypes": ["Elemental"] },
+                    { "SetColors": ["Green"] }
+                  ],
+                  "duration": { "WhileHasCounter": { "Other": "awakening" } }
                 }
               }
             ]

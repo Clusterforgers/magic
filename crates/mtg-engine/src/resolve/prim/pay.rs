@@ -15,12 +15,11 @@ use crate::cast::payment_decision;
 use crate::choose::{CardsOptions, Choice, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
-use crate::help::{Offered, waterbend};
 use crate::mana::{can_afford_with, reserve_energy};
 use crate::object::ObjectRef;
 use crate::parts::{Kind, Part, Payer};
 use crate::price::{Leaves, Price};
-use crate::priority::mana_options;
+use crate::priority::{mana_options, waterbend_help};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::spend::Spend;
 use crate::state::GameState;
@@ -55,6 +54,7 @@ pub(super) fn asked_order(
 /// of a player who said yes and, for a cost with mana, a second yes that the payment's answer logs along with its
 /// events (`cast::pay_answer`). The entries of a player who has left the game since are not read, and a player who left
 /// before paying has not paid.
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Pay {
         who,
@@ -97,6 +97,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(ResolveError::Unsupported(leaving_name(template.leaves)));
     }
     let floor = w6c_pay_x::r4707_floor(cost);
+    let (none, one) = (w6c_pay_x::at(&template, 0), w6c_pay_x::at(&template, 1));
+    let idle_at_none = |x: Option<u32>| {
+        floor == 0 && is_nothing(&none) && super::ce9_yes_does::is_idle(cx, w6c_pay_x::bound(x))
+    };
+    if none == one && cx.journal().is_empty() && idle_at_none(None) {
+        return Ok(Run::Done {
+            next: Next::Enter(1),
+            events: Vec::new(),
+            bound: Vec::new(),
+            snapshots: Vec::new(),
+        });
+    }
     let state = cx.state();
     let mut journal = cx
         .journal()
@@ -108,7 +120,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let Some((_, asked)) = journal.next_if(|entry| entry.0 == player) else {
             if state.is_alive(player) {
                 let mut asked = question(cx, player, &template, floor);
-                if r6105_unpayable(cx, cost)?
+                // An X that can only be 0 and does nothing as 0 is no payment.
+                let only_none = none != one
+                    && (w6c_pay_x::r306_cap(cx, cost)? == Some(0) || !can_pay(cx, player, &one))
+                    && idle_at_none(Some(0));
+                if (only_none || r6105_unpayable(cx, cost)?)
                     && let DecisionKind::YesNo(options) = &mut asked.kind
                 {
                     options.only_no = true;
@@ -166,6 +182,27 @@ fn free_mana(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
     let mana = cost.0.iter().all(|item| matches!(item, CostItem::Mana(_)));
     (times == 0 && mana && !unpaid.is_empty())
         .then(|| Cost::mana(mtg_cards::mana::ManaCostX::new(0, ManaCost::ZERO)))
+}
+
+/// Whether the price takes nothing from anybody: {0}, 0 life, no counters, no cards.
+fn is_nothing(price: &Price) -> bool {
+    let empty = |part: &Part| match part {
+        Part::Life(count)
+        | Part::Energy(count)
+        | Part::ExileTop(count)
+        | Part::Among { count, .. } => *count == 0,
+        Part::Pick(pick) => pick.count == 0 && !pick.up_to && !pick.r6702_total,
+        _ => false,
+    };
+    price
+        .mana
+        .as_ref()
+        .is_none_or(|mana| *mana == ManaCost::ZERO)
+        && price.x == 0
+        && price.parts.iter().all(empty)
+        && !price.tap
+        && !price.untap
+        && !price.moves_source()
 }
 
 /// What the payment is for: a cumulative upkeep cost when the resolving ability is the trigger of cumulative upkeep (its
@@ -428,7 +465,7 @@ fn source_leaves(state: &GameState, source: ObjectId, leaves: Leaves) -> Option<
 /// engine pays (life, counters removed from the source, energy, objects picked). A cost that loses the source, taps it or
 /// has a part that counts X is refused by name.
 pub(super) fn price_of(cost: &Cost) -> Result<Price, ResolveError> {
-    let mut price = Price::clj3_asked(cost).map_err(ResolveError::Unsupported)?;
+    let mut price = Price::helped(cost).map_err(ResolveError::Unsupported)?;
     price.pays = crate::r4707_pay_costs::PaysFor::Effect;
     // Only an activated ability untaps its source as a cost.
     if price.untap {
@@ -487,33 +524,12 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
                 mana,
                 seat.mana(),
                 &sources,
-                clj3_helpers(state, player, price, &claimed).help(),
+                waterbend_help(state, player, cx.scope.source.id, price, &claimed).help(),
                 life,
                 &r5512_spend(cx).r111_by(state, player),
             )
         })
     })
-}
-
-/// The untapped artifacts and creatures that may help pay the waterbend part of the price, except those its other parts take;
-/// nothing for a price without one.
-fn clj3_helpers(
-    state: &GameState,
-    player: PlayerId,
-    price: &Price,
-    claimed: &[ObjectId],
-) -> Offered {
-    if price.has_waterbend() {
-        waterbend(
-            state,
-            player,
-            claimed,
-            price.helpers,
-            price.helped_most(None),
-        )
-    } else {
-        Offered::default()
-    }
 }
 
 /// "Pay {2}?", "Pay {X}{R}?", "Pay 2 life?", "Discard a card?": the parts of the cost as a card says them, with No the
@@ -637,6 +653,7 @@ pub(super) fn settle<'a>(
                         can_cancel: false,
                         total,
                         groups,
+                        kinds: Vec::new(),
                         targeted: Box::default(),
                     }),
                 }));
@@ -656,6 +673,13 @@ pub(super) fn settle<'a>(
         events.extend(part.events(state, player, source, picked));
     }
     events.extend(source_leaves(state, source, price.leaves));
+    // Paying a waterbend cost is waterbending, however it was paid.
+    if price.has_waterbend() {
+        events.push(Event::Bent {
+            player,
+            element: crate::events::Bending::Water,
+        });
+    }
     Ok(Settled::Paid(events, took))
 }
 
@@ -678,7 +702,7 @@ fn payment(
         cx.scope.source.id,
         mana,
         sources,
-        clj3_helpers(state, player, price, claimed),
+        waterbend_help(state, player, cx.scope.source.id, price, claimed),
         r5512_spend(cx).r111_by(state, player),
         false,
         price.life(),

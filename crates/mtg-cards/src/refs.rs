@@ -918,6 +918,9 @@ pub enum TargetSet {
     DifferentPowers,
     /// No two have the same colors ("for each color pair, choose a card that's exactly those colors").
     DifferentColorSets,
+    /// Each stands for a different one of these card types, as many of them as can be ("sacrifices an artifact, a creature
+    /// and a land"); of a choice only.
+    OneOfEachType(Vec<CardType>),
     /// They all have one toughness ("with equal toughness").
     SameToughness,
     /// They have one creature type in common, which the chooser names with them ("of the creature type of your choice").

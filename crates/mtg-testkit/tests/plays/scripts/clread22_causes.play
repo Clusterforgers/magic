@@ -180,8 +180,6 @@ until Att
 attack Bone Dancer>1
 until Blk
 settle
-y
-settle
 until Main2
 life 1 18
 === Bone Dancer: the creature is taken and no damage dealt

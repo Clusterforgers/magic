@@ -83,8 +83,6 @@ cast cmd:Tymna the Weaver
 settle
 until Main2
 settle
-n
-settle
 until 3.Att
 attack Rograkh, Son of Rohgahh>1; Tymna the Weaver>1
 until EndC

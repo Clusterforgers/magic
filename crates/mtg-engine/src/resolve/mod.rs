@@ -364,6 +364,7 @@ pub(crate) fn spell_ability(state: &GameState, id: ObjectId) -> Option<(AbilityR
         ),
         None => rules,
     };
+    let rules = crate::text_change::cls2_of_spell(state, id, rules);
     Some((address, rules))
 }
 

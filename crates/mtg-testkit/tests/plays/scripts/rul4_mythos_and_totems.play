@@ -456,7 +456,5 @@ until 3.Upkeep
 target p0
 target p1
 settle
-y
-settle
 life 0 5
 life 1 20

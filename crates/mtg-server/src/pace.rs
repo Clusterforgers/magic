@@ -989,7 +989,7 @@ mod tests {
             can_cancel,
             wording: String::new(),
             triggered: !can_cancel,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -1011,7 +1011,7 @@ mod tests {
             can_cancel: false,
             wording: String::new(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -1181,6 +1181,7 @@ mod tests {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         })
     }

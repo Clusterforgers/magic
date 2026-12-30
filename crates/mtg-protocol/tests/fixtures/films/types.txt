@@ -2787,3 +2787,4 @@ Zone|Stack
 + ManaSymbol|ColorlessHybridPhyrexian: Color # a new variant: no older page holds one
 + ManaSymbol|MonoHybridPhyrexian: Color # a new variant: no older page holds one
 + ObjectKind|Radiation # a new variant: no older page holds one
++ CostTaken.halves?: Array<Color> # optional: older pages leave it out

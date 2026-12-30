@@ -231,6 +231,7 @@ pub(crate) fn crank_question(state: &GameState) -> Option<Decision> {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         }),
     })

@@ -130,6 +130,15 @@ fn the_ray_offers_no_more_energy_than_the_player_holds(
     while !matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
         driver.pass()?;
     }
+    let DecisionKind::YesNo(options) = &driver.decision()?.kind else {
+        panic!("the payment is asked for");
+    };
+    // An amount that can only be zero pays for nothing: the question takes a no alone (CR 608.2d).
+    assert_eq!(options.only_no, held == 0);
+    if held == 0 {
+        assert!(driver.answer(Answer::YesNo(YesNoChoice(true))).is_err());
+        return Ok(());
+    }
     driver.answer(Answer::YesNo(YesNoChoice(true)))?;
     let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
         panic!("a number was expected");

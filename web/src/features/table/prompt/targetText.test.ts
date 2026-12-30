@@ -7,6 +7,7 @@ import {
   boundsWords,
   countedSentence,
   distinctTargets,
+  fitsTaxes,
   fitsTotal,
   objectWords,
   possessive,
@@ -162,6 +163,33 @@ describe('targets', () => {
   it('are listed once each, in the order they first appear', () => {
     const list = [{ Player: 2 }, object(7), { Player: 2 }, object(3), object(7), object(7, 1)]
     expect(distinctTargets(list)).toEqual([{ Player: 2 }, object(7), object(3), object(7, 1)])
+  })
+})
+
+describe('taxes on targets', () => {
+  // Two taxes of two mana each on 1 and 2, one of three life shared by 3 and 4, with two mana and three life to spare.
+  const why = {
+    Ce8Capped: {
+      mana: 2,
+      life: 3,
+      taxes: [
+        { mana: 2, life: 0, on: [object(1)] },
+        { mana: 2, life: 0, on: [object(2)] },
+        { mana: 0, life: 3, on: [object(3), object(4)] },
+      ],
+    },
+  }
+
+  it.each<[string, Target[], Target, boolean]>([
+    ['a first taxed target', [], object(1), true],
+    ['a second whose tax goes over', [object(1)], object(2), false],
+    ['one that costs nothing more', [object(1)], object(5), true],
+    ['one taxed in life beside one taxed in mana', [object(1)], object(3), true],
+    ['two that share a tax', [object(3)], object(4), true],
+    ['one already chosen, to take back', [object(1)], object(1), true],
+  ])('lets %s in or not', (_, chosen, target, fits) => {
+    expect(fitsTaxes(why, chosen, target)).toBe(fits)
+    expect(fitsTaxes('Ce8Taxed', chosen, target)).toBe(true)
   })
 })
 

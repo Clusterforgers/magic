@@ -440,7 +440,6 @@ hand 0 Displace
 do
 cast Displace > God-Eternal Oketra
 settle
-y
 settle
 count 0 God-Eternal Oketra 1
 size lib 0 5

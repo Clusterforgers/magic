@@ -7,17 +7,19 @@ use mtg_core::ids::PlayerId;
 use mtg_core::mana::{ManaCost, ManaSymbol};
 
 use crate::characteristics::controller_of_object;
+use crate::choose::Choices;
 use crate::mana_kinds::{could_produce, mana_of};
 use crate::state::GameState;
 use crate::zones::Zone;
 
 /// The colors of the monocolored hybrid symbols of `cost` in the order a reduction by `less` takes them, the scarcest
-/// first; none when they have one color or nothing is taken off.
+/// first, or the order the caster chose (`ce9_half_choice`); none when they have one color or nothing is taken off.
 pub(super) fn order(
     state: &GameState,
     player: PlayerId,
     cost: &ManaCost,
     less: &ManaCost,
+    choices: &Choices,
 ) -> Vec<Color> {
     let mut colors: Vec<Color> = Vec::new();
     for symbol in cost.symbols() {
@@ -29,6 +31,11 @@ pub(super) fn order(
     }
     if colors.len() < 2 || less.symbols().is_empty() {
         return Vec::new();
+    }
+    let chosen = choices.halves();
+    if !chosen.is_empty() {
+        colors.sort_by_key(|color| chosen.iter().position(|one| one == color));
+        return colors;
     }
     let sources = sources(state, player);
     colors.sort_by_key(|color| sources(*color));

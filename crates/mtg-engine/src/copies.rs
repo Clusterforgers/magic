@@ -719,6 +719,9 @@ pub(crate) fn note_definition(state: &mut GameState, definition: &CardDefinition
     if crate::ability_reader::ce8_reads_graveyard_order(definition) {
         state.possible.ce8_graves = true;
     }
+    if crate::ability_reader::cls2_changes_spell_words(definition) {
+        state.possible.cls2_spell_words = true;
+    }
     if crate::triggers::waits_by_hand(definition) {
         state.possible.by_hand = true;
     }

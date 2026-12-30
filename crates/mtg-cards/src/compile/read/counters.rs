@@ -15,11 +15,10 @@ use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, CounterKind};
 
 /// The counters the rules of the game give an effect (CR 122.1) whose clauses stay with the table: exalted and decayed
-/// counters, which the engine does not play; shield counters, which `replace/shield_counter.rs` of the engine plays and no
-/// clause here reads; the lore counters of Sagas and the defense counters of Battles. Stun and finality counters are
-/// played and read (CR 122.1d, 122.1g). The other keyword counters
+/// counters, which the engine does not play, the lore counters of Sagas and the defense counters of Battles. Shield, stun
+/// and finality counters are played and read (CR 122.1c, 122.1d, 122.1h). The other keyword counters
 /// are read: the layers give their keyword (`CounterKind::keyword`).
-const RULES_COUNTERS: [&str; 5] = ["decayed", "exalted", "shield", "defense", "lore"];
+const RULES_COUNTERS: [&str; 4] = ["decayed", "exalted", "defense", "lore"];
 
 /// A counter named for the numbers it adds: "+1/+1", "-1/-1", or others such as "-0/-1" (CR 122.1a).
 pub(super) fn sized(r: &mut Reader<'_>) -> Option<CounterKind> {

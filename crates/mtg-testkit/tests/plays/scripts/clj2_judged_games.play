@@ -30,7 +30,7 @@ settle
 on Hakbal of the Surging Soul +1/+1 1
 on Merfolk Branchwalker +1/+1 0
 size hand 0 1
-=== Carpet of Flowers: an offer of no mana leaves it for the second main phase
+=== Carpet of Flowers: no mana is not offered, which leaves it for the second main phase
 players 3
 bf 0 Carpet of Flowers
 bf 2 Island*3
@@ -38,9 +38,6 @@ at 1 0 Draw
 do
 until 1.Main1
 target p1
-settle
-y
-opt Blue
 settle
 until 1.Main2
 target p2
@@ -137,8 +134,7 @@ at 2 1 Main1
 do
 cast Wild Magic Surge > Grizzly Bears
 settle
-y
-stack 1
+stack 0
 settle
 on Ivy, Gleeful Spellthief +1/+1 0
 === Ivy, Gleeful Spellthief: the copy of an Aura spell becomes a token on her

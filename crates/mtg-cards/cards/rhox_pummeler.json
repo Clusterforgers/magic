@@ -18,9 +18,10 @@
             "affected": "This",
             "mods": [{ "AddKeyword": "Trample" }],
             "condition": {
-              "Matches": {
-                "subject": "This",
-                "selector": [{ "HasCounter": { "Other": "shield" } }]
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": { "Other": "shield" } } },
+                "op": "Ge",
+                "right": 1
               }
             }
           }

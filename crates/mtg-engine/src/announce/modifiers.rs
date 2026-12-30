@@ -26,7 +26,7 @@ use crate::ability_reader::{
     abilities_of, definition_has_cost_modifier, is_cost_modifier, may_hold,
 };
 use crate::characteristics::controller_of_object;
-use crate::choose::Choices;
+use crate::choose::{Ce8Tax, Choices, Target};
 use crate::keywords::affinity;
 use crate::object::{ObjectKind, ObjectRef};
 use crate::resolve::{CastTargets, Judging, Scope};
@@ -261,6 +261,83 @@ pub(super) fn ce8_taxes_targets(ctx: &Ctx<'_>, spell: ObjectId) -> bool {
         })
 }
 
+/// Whether something makes the spell cost more for each of its targets ("cost {1} more for each target").
+pub(super) fn ce8_taxes_each(ctx: &Ctx<'_>, spell: ObjectId) -> bool {
+    ctx.state.possible.costs
+        && gathered(ctx.state, spell, ctx.player)
+            .iter()
+            .any(|modifier| {
+                modifier.source.id != spell
+                    && matches!(
+                        &*modifier.ability,
+                        Ability::CostModifier {
+                            change: CostChange::Increase,
+                            per: Amount::CastTargets,
+                            ..
+                        }
+                    )
+            })
+}
+
+/// What makes the spell cost more by the targets of `legal` chosen next, after `choices`: each modifier once, with the
+/// targets that bring it; one the earlier targets brought is no tax of these.
+pub(super) fn ce8_taxes(
+    ctx: &Ctx<'_>,
+    spell: ObjectId,
+    choices: &Choices,
+    legal: &[Target],
+) -> Vec<Ce8Tax> {
+    let specs = targets::specs(ctx, choices);
+    let applying = |targets: Vec<Target>| {
+        let mut trial = choices.clone();
+        trial.targets.push(targets);
+        let judging = (trial.targets.len() < specs.len()).then_some(specs.as_slice());
+        let mut found: Vec<(ObjectRef, u32, u32, usize)> = Vec::new();
+        each_change(
+            ctx.state,
+            ctx.player,
+            spell,
+            &specs,
+            &trial,
+            judging,
+            |modifier, change, part, _, life| {
+                if change == CostChange::Increase
+                    && matches!(&*modifier.ability, Ability::CostModifier { applies_to, .. }
+                        if applies_to.0.iter().any(ce8_reads_targets))
+                {
+                    let tax = (modifier.source, part.mana_value(), life);
+                    let same = (found.iter())
+                        .filter(|(source, mana, life, _)| (*source, *mana, *life) == tax)
+                        .count();
+                    found.push((tax.0, tax.1, tax.2, same));
+                }
+            },
+        );
+        found
+    };
+    let anyway = applying(Vec::new());
+    let mut taxes: Vec<((ObjectRef, u32, u32, usize), Ce8Tax)> = Vec::new();
+    for target in legal {
+        for key in applying(vec![*target]) {
+            if anyway.contains(&key) {
+                continue;
+            }
+            match taxes.iter_mut().find(|(other, _)| *other == key) {
+                Some((_, tax)) => tax.on.push(*target),
+                None => taxes.push((
+                    key,
+                    Ce8Tax {
+                        mana: key.1,
+                        life: key.2,
+                        on: vec![*target],
+                    },
+                )),
+            }
+        }
+    }
+    taxes.into_iter().map(|(_, tax)| tax).collect()
+}
+
 /// Whether the predicate asks what a spell targets.
 fn ce8_reads_targets(pred: &Pred) -> bool {
     match pred {
@@ -477,7 +554,7 @@ pub(crate) fn modified(
     let mana = match mana {
         Some(cost) if !less.symbols().is_empty() || !colored.symbols().is_empty() => {
             let left = reduced_colored(&cost, &colored);
-            let first = super::ce8_scarce_half::order(state, player, &left, &less);
+            let first = super::ce8_scarce_half::order(state, player, &left, &less, choices);
             let taken = reduced_from(&left, &less, &first);
             Some(floored(&cost, taken, floor))
         }

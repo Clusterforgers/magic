@@ -18,6 +18,7 @@ import {
 import { CardChoices } from '../CardChoices'
 import { partedAnswer, partedSentence, partingOf, partingRule } from '../asOne'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
+import { kindsOf, standTogether, withoutKind } from '../cardKinds'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
@@ -81,10 +82,11 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     latest.current = chosen
   })
   // "With different names" or "with different powers": a card of a name or group a chosen card has is closed until
-  // that card is put back; with a total, a card that would take the chosen ones over it is closed.
+  // that card is put back, and so is one no kind is left for ("an artifact, a creature and a land"); with a total, a card that would take the chosen ones over it is closed.
   const cardsTotal = options.total
   const sameName = useMemo(() => {
     const shut = overTotal(from, cardsTotal, chosen)
+    for (const id of withoutKind(from, options.kinds, chosen)) shut.add(id)
     const groups = options.groups ?? []
     if (groups.length > 0) {
       const groupOf = (id: ObjectId): number | undefined => groups[from.indexOf(id)]
@@ -102,7 +104,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       if (!chosen.includes(id) && name !== undefined && taken.has(name)) shut.add(id)
     }
     return shut
-  }, [options.one_per_name, options.groups, chosen, from, byId, cardsTotal])
+  }, [options.one_per_name, options.groups, options.kinds, chosen, from, byId, cardsTotal])
   // A pick that takes a target of the same spell or ability is warned of once, never refused (`costTarget.ts`).
   const targeted = options.targeted ?? NONE
   const badges = useMemo(() => new Map(targeted.map((id) => [id, TARGETED_BADGE] as const)), [targeted])
@@ -137,6 +139,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   // A whole quick choice keeps to the total, and to one card per name or group.
   const fitsQuick = (next: readonly ObjectId[]): boolean => {
     if (!fitsCardsTotal(from, cardsTotal, next)) return false
+    if (!standTogether(kindsOf(from, options.kinds ?? [], next)) && (options.kinds ?? []).length > 0)
+      return false
     const groups = options.groups ?? []
     const keyOf = (id: ObjectId): string | number | undefined =>
       groups.length > 0

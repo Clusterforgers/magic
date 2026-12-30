@@ -1,0 +1,370 @@
+=== Firebender Ascension 6: the red of firebending stays until combat ends, other mana does not
+players 2
+bf 0 Mountain*2; Forest
+hand 0 Firebender Ascension
+do
+cast Firebender Ascension
+settle
+until 3.Att
+attack Soldier>1
+settle
+pool 0 R
+mana Forest
+pool 0 RG
+until Blk
+pool 0 R
+until EndC
+pool 0 R
+until Main2
+pool 0 -
+=== Kozilek, the Broken Reality 3: one of two face-down creatures is returned alone
+players 2
+bf 0 Wastes*9
+bf 1 Island*2
+hand 0 Kozilek, the Broken Reality; Memnite*2
+hand 1 Echoing Truth
+lib 0 Forest*6
+do
+cast Kozilek, the Broken Reality
+settle
+target p0
+settle
+count 0 ?Memnite 2
+pass
+cast Echoing Truth > ?Memnite
+settle
+count 0 ?Memnite 1
+zone hand 0 Memnite; Forest; Forest
+=== Kozilek, the Broken Reality 3: two Memnites face up go together
+players 2
+bf 0 Memnite*2
+bf 1 Island*2
+hand 1 Echoing Truth
+do
+pass
+cast Echoing Truth > Memnite
+settle
+count 0 Memnite 0
+=== Kozilek, the Broken Reality 8: turned face up with priority, for its mana cost, without the stack
+players 2
+bf 0 Wastes*9
+bf 1 Forest*2; Mountain
+hand 0 Kozilek, the Broken Reality
+hand 1 Grizzly Bears; Shock
+lib 0 Forest*6
+do
+cast Kozilek, the Broken Reality
+target p1
+stack 2
+settle
+count 1 ?Grizzly Bears 1
+count 1 ?Shock 1
+pass
+faceup Grizzly Bears
+ask priority 1
+stack 0
+taps 1 2
+count 1 Grizzly Bears 1
+pt Grizzly Bears 2/2
+refuse faceup Shock
+=== Kozilek, the Broken Reality 9: a manifested creature with morph is turned up for its morph cost
+players 2
+bf 0 Wastes*9
+bf 1 Plains*4
+hand 0 Kozilek, the Broken Reality
+hand 1 Exalted Angel; Forest
+lib 0 Forest*6
+do
+cast Kozilek, the Broken Reality
+target p1
+settle
+pt ?Exalted Angel 2/2
+pass
+faceup Exalted Angel
+taps 1 4
+pt Exalted Angel 4/5
+=== Kozilek, the Broken Reality 14: a manifested instant cannot be turned face up by an effect
+players 2
+bf 0 Wastes*9; Mountain*4
+hand 0 Kozilek, the Broken Reality; Break Open*2
+hand 1 Grizzly Bears; Shock
+lib 0 Forest*6
+do
+cast Kozilek, the Broken Reality
+target p1
+settle
+cast Break Open > ?Shock
+settle
+count 1 ?Shock 1
+pt ?Shock 2/2
+zone gy 1 -
+cast Break Open > ?Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+=== Kozilek, the Broken Reality 12: turned face up it does not enter
+players 2
+bf 0 Wastes*9
+bf 1 Forest*2; Soul Warden
+hand 0 Kozilek, the Broken Reality
+hand 1 Elvish Visionary; Plains
+lib 0 Forest*6
+do
+cast Kozilek, the Broken Reality
+target p1
+settle
+life 1 23
+pass
+faceup Elvish Visionary
+stack 0
+settle
+count 1 Elvish Visionary 1
+size hand 1 0
+life 1 23
+=== Maze's End 1: it is in the hand while the ability waits
+players 2
+bf 0 Maze's End; Wastes*3
+bf 1 Island
+hand 1 Stifle
+lib 0 Forest; Azorius Guildgate; Forest
+do
+act Maze's End
+stack 1
+zone hand 0 Maze's End
+count 0 Maze's End 0
+pass
+cast Stifle > stack:ability of Maze's End
+settle
+count 0 Azorius Guildgate 0
+zone hand 0 Maze's End
+=== Alisaie Leveilleur 5: the target player may not search, nothing is found
+players 2
+bf 0 Plains*3
+bf 1 Stranglehold
+hand 0 Alisaie Leveilleur
+lib 0 Forest; Alphinaud Leveilleur; Forest
+do
+cast Alisaie Leveilleur
+settle
+target p0
+settle
+ask priority 0
+stack 0
+size hand 0 0
+=== Alisaie Leveilleur 5: another player who may search finds the card
+players 2
+bf 0 Plains*3
+bf 1 Stranglehold
+hand 0 Alisaie Leveilleur
+lib 1 Forest; Alphinaud Leveilleur; Forest
+do
+cast Alisaie Leveilleur
+settle
+target p1
+settle
+ask yes-no 1
+y
+cards Alphinaud Leveilleur
+settle
+zone hand 1 Alphinaud Leveilleur
+=== Jidoor, Aristocratic Capital // Overture 5: Vesuva that copies it has an Adventure as it enters
+players 2
+bf 0 Living Plane; Mysterious Pathlighter; Jidoor, Aristocratic Capital // Overture; Island
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards Jidoor, Aristocratic Capital
+settle
+count 0 Jidoor, Aristocratic Capital 2
+on Jidoor, Aristocratic Capital~2 +1/+1 1
+=== Jidoor, Aristocratic Capital // Overture 5: Vesuva that copies an Island has none
+players 2
+bf 0 Living Plane; Mysterious Pathlighter; Jidoor, Aristocratic Capital // Overture; Island
+hand 0 Vesuva
+do
+land Vesuva
+settle
+cards Island
+settle
+on Island~2 +1/+1 0
+=== Jidoor, Aristocratic Capital // Overture 5: the copy back in the hand is no Adventure, the card itself is
+players 2
+bf 0 Thespian's Stage; Jidoor, Aristocratic Capital // Overture; Island*12
+hand 0 Boomerang*2
+do
+act Thespian's Stage > Jidoor, Aristocratic Capital
+settle
+count 0 Jidoor, Aristocratic Capital 2
+cast Boomerang > Jidoor, Aristocratic Capital~1
+settle
+zone hand 0 Boomerang; Thespian's Stage
+cannot cast Thespian's Stage
+cast Boomerang > Jidoor, Aristocratic Capital
+settle
+can cast Jidoor, Aristocratic Capital
+=== Elder Gargaroth 2: its trigger resolved, a spell takes the blocker before blocks
+players 2
+bf 0 Elder Gargaroth; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+do
+until Att
+attack Elder Gargaroth>1
+mode 1
+settle
+life 0 23
+stack 0
+ask priority 0
+attacking Elder Gargaroth>1
+cast Shock > Grizzly Bears
+settle
+until Dmg
+life 1 14
+=== Elder Gargaroth 2: it blocks, its trigger resolved a spell comes before the damage
+players 2
+bf 0 Craw Wurm; Forest
+bf 1 Elder Gargaroth
+hand 0 Giant Growth
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Elder Gargaroth>Craw Wurm
+mode 1
+settle
+life 1 23
+damaged Craw Wurm 0
+cast Giant Growth > Craw Wurm
+settle
+until Dmg
+settle
+zone gy 1 Elder Gargaroth
+count 0 Craw Wurm 1
+=== Frenzied Baloth 1: countered it is not, the rest of the counterspell happens
+players 2
+bf 0 Forest*2
+bf 1 Island*2
+hand 0 Frenzied Baloth
+hand 1 Remand
+lib 1 Forest*3
+do
+cast Frenzied Baloth
+pass
+cast Remand > stack:Frenzied Baloth
+settle
+count 0 Frenzied Baloth 1
+size hand 1 1
+=== Frenzied Baloth 1: nor is another creature spell of its controller
+players 2
+bf 0 Forest*2; Frenzied Baloth
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Remand
+lib 1 Forest*3
+do
+cast Grizzly Bears
+pass
+cast Remand > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 1 1
+=== Rhonas's Monument 3: a green and white creature is cheaper for both Monuments
+players 2
+bf 0 Rhonas's Monument; Oketra's Monument; Forest*2; Plains*2
+hand 0 Loxodon Hierarch
+do
+cast Loxodon Hierarch
+taps 0 2
+settle
+count 0 Loxodon Hierarch 1
+=== Thousand Moons Smithy // Barracks of the Thousand 2: the Gnome Soldier grows and shrinks
+players 2
+bf 0 Plains*4; Mountain
+hand 0 Thousand Moons Smithy // Barracks of the Thousand; Grizzly Bears; Memnite; Shock
+do
+cast Thousand Moons Smithy
+settle
+pt Gnome Soldier 2/2
+cast Memnite
+settle
+pt Gnome Soldier 3/3
+cast Shock > Memnite
+settle
+pt Gnome Soldier 2/2
+=== Thousand Moons Smithy // Barracks of the Thousand 3: artifact creatures count once
+players 2
+bf 0 Plains*4; Ornithopter; Memnite; Grizzly Bears; Bonesplitter
+hand 0 Thousand Moons Smithy // Barracks of the Thousand
+do
+cast Thousand Moons Smithy
+settle
+pt Gnome Soldier 6/6
+=== Nashi, Moon Sage's Scion 5: the attacker is back at once, Nashi waits in the hand
+players 2
+bf 0 Swamp*4; Memnite
+bf 1 Swamp
+hand 0 Nashi, Moon Sage's Scion
+hand 1 Funeral Charm
+do
+until Att
+attack Memnite>1
+until Blk
+act Nashi, Moon Sage's Scion
+stack 1
+zone hand 0 Memnite; Nashi, Moon Sage's Scion
+pass
+cast Funeral Charm
+mode 0
+target p0
+resolve
+cards Nashi, Moon Sage's Scion
+settle
+count 0 Nashi, Moon Sage's Scion 0
+zone gy 0 Nashi, Moon Sage's Scion
+=== Nashi, Moon Sage's Scion 5: undisturbed it comes attacking
+players 2
+bf 0 Swamp*4; Memnite
+hand 0 Nashi, Moon Sage's Scion
+do
+until Att
+attack Memnite>1
+until Blk
+act Nashi, Moon Sage's Scion
+settle
+attacking Nashi, Moon Sage's Scion>1
+=== Kitsa, Otterball Elite 5: the copy keeps the division and may change its targets
+players 2
+bf 0 Kitsa, Otterball Elite !p2; Mountain*3
+bf 1 Memnite; Hill Giant; Grizzly Bears
+hand 0 Forked Bolt
+do
+cast Forked Bolt
+target Memnite; p1
+divide Memnite=1; p1=1
+act Kitsa, Otterball Elite##1
+target stack:Forked Bolt
+resolve
+y
+target Hill Giant; Grizzly Bears
+stack 3
+resolve
+damaged Hill Giant 1
+damaged Grizzly Bears 1
+settle
+count 1 Memnite 0
+life 1 19
+=== Aura of Silence 1: each of two opponents pays two more
+players 3
+bf 0 Aura of Silence
+bf 1 Wastes*4
+bf 2 Wastes*4
+hand 1 Bonesplitter
+hand 2 Bonesplitter
+do
+until 2.Main1
+cast Bonesplitter
+taps 1 3
+settle
+until 3.Main1
+cast Bonesplitter
+taps 2 3

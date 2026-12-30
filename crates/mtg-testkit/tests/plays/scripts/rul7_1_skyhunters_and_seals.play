@@ -1,0 +1,350 @@
+=== Armored Skyhunter 1: the Aura goes onto a creature nobody may target
+players 2
+bf 0 Armored Skyhunter
+bf 1 Slippery Bogle
+lib 0 Pacifism; Wild Growth; Divination*5
+do
+until Att
+attack Armored Skyhunter>1
+settle
+cards Pacifism
+settle
+cards Slippery Bogle
+settle
+attached Pacifism to Slippery Bogle
+
+=== Misleading Signpost 1: cast in the block step it triggers nothing
+players 3
+at 2 1 Main1
+bf 1 Hill Giant
+bf 0 Island*3
+hand 0 Misleading Signpost
+do
+until Att
+attack Hill Giant>0
+until Blk
+pass
+pass
+cast Misleading Signpost
+resolve
+count 0 Misleading Signpost 1
+stack 0
+attacking Hill Giant>0
+
+=== Misleading Signpost 3: the attacker sent elsewhere does not attack anew
+players 3
+at 2 1 Main1
+bf 1 Audacious Thief
+bf 0 Island*3
+hand 0 Misleading Signpost
+do
+until Att
+attack Audacious Thief>0
+resolve
+life 1 19
+pass
+pass
+cast Misleading Signpost
+settle
+target Audacious Thief
+settle
+opt 1
+attacking Audacious Thief>2
+stack 0
+settle
+life 1 19
+
+=== Misleading Signpost 5: the target of the former defending player is illegal
+players 3
+at 2 1 Main1
+bf 1 Fear of Falling
+bf 0 Island*3; Wind Drake
+bf 2 Wind Drake
+hand 0 Misleading Signpost
+do
+until Att
+attack Fear of Falling>0
+target Wind Drake@0
+pass
+pass
+cast Misleading Signpost
+resolve
+target Fear of Falling
+resolve
+opt 1
+attacking Fear of Falling>2
+stack 1
+resolve
+stack 0
+pt Wind Drake@0 2/2
+is Wind Drake@0 Flying
+
+=== Tromell, Seymour's Butler 4: each time other permanents get their counter
+players 2
+bf 0 Tromell, Seymour's Butler; Forest; Hill Giant !p1; Ornithopter !p1
+hand 0 Memnite*2
+do
+cast Memnite
+settle
+cast Memnite
+settle
+act Tromell, Seymour's Butler
+settle
+cards Hill Giant
+settle
+cards Ornithopter
+settle
+on Hill Giant +1/+1 2
+on Ornithopter +1/+1 2
+on Memnite +1/+1 1
+
+=== Tromell, Seymour's Butler 6: once the permanents are chosen the counter is there, nobody acts between
+players 2
+bf 0 Tromell, Seymour's Butler; Forest; Hill Giant !p1; Ornithopter !p1
+bf 1 Mountain
+hand 0 Memnite*2
+hand 1 Shock
+do
+cast Memnite
+settle
+cast Memnite
+settle
+act Tromell, Seymour's Butler
+pass
+can cast Shock
+pass
+ask choose-cards 0
+refuse cast Shock > Ornithopter
+cards Ornithopter
+on Ornithopter +1/+1 2
+ask choose-cards 0
+refuse cast Shock > Ornithopter
+cards Ornithopter
+on Ornithopter +1/+1 3
+stack 0
+
+=== Find // Finality 2: on the stack it is worth the half cast alone
+players 2
+bf 0 Swamp*3; Forest*3; Hill Giant
+hand 0 Find // Finality*2
+gy 0 Memnite
+do
+mv hand:Find // Finality 8
+cast Find // Finality
+opt 1
+mv stack:Find // Finality 6
+
+=== Bone Splinters 1: one creature, not none and not two
+players 2
+bf 0 Swamp; Memnite; Ornithopter
+bf 1 Hill Giant
+hand 0 Bone Splinters
+do
+cast Bone Splinters
+ask choose-cards 0
+refuse cards Memnite; Ornithopter
+cards Memnite
+target Hill Giant
+settle
+count 1 Hill Giant 0
+count 0 Ornithopter 1
+zone gy 0 Bone Splinters; Memnite
+
+=== Bone Splinters 1: without a creature it is not cast
+players 2
+bf 0 Swamp
+bf 1 Hill Giant
+hand 0 Bone Splinters; Fatal Push
+do
+can cast Fatal Push
+cannot cast Bone Splinters
+
+=== Bone Splinters 2: the creature is gone before the opponent may act
+players 2
+bf 0 Swamp; Memnite; Ornithopter
+bf 1 Hill Giant; Mountain
+hand 0 Bone Splinters
+hand 1 Shock
+do
+cast Bone Splinters
+ask choose-cards 0
+refuse cast Shock > Memnite
+cards Memnite
+target Hill Giant
+count 0 Memnite 0
+stack 1
+ask priority 0
+pass
+ask priority 1
+can cast Shock
+refuse cast Shock > Memnite
+
+=== Skycoach Conductor // All Aboard 6: the Frog copy's spell stays a blue instant
+players 2
+bf 0 Skycoach Conductor // All Aboard; Forest; Island*4; Memnite
+hand 0 Croaking Counterpart
+do
+cast Croaking Counterpart > Skycoach Conductor
+settle
+pt Skycoach Conductor~2 1/1
+is Skycoach Conductor~2 Frog
+cast All Aboard > Memnite
+is stack:All Aboard Blue
+is stack:All Aboard Instant
+isnt stack:All Aboard Green
+isnt stack:All Aboard Creature
+isnt stack:All Aboard Frog
+
+=== Party Thrasher 2: with two convokes a creature still pays once
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Memnite*2
+hand 0 Mountain*2
+lib 0 Stoke the Flames; Forest*4
+do
+until Main1
+settle
+y
+cards Mountain
+settle
+cards Stoke the Flames
+settle
+cannot cast exile:Stoke the Flames
+land Mountain
+cast exile:Stoke the Flames > p1
+settle
+life 1 16
+tapped Party Thrasher
+tapped Memnite~1
+tapped Memnite~2
+
+=== Party Thrasher 4: a creature tapped for mana does not convoke as well
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Llanowar Elves; Mountain
+hand 0 Mountain*2
+lib 0 Stoke the Flames; Forest*4
+do
+until Main1
+settle
+y
+cards Mountain
+settle
+cards Stoke the Flames
+settle
+mana Llanowar Elves
+pool 0 G
+cannot cast exile:Stoke the Flames
+land Mountain
+cast exile:Stoke the Flames > p1
+settle
+life 1 16
+taps 0 2
+tapped Party Thrasher
+
+=== Forsaken Miner 5: both triggers come above the spell, in either order
+players 2
+bf 0 Swamp; Mountain; Guttersnipe
+hand 0 Shock
+gy 0 Forsaken Miner
+do
+cast Shock > p1
+ask order-triggers 0
+order 1,0
+stack 3
+resolve
+settle
+y
+settle
+count 0 Forsaken Miner 1
+life 1 16
+
+=== Alandra, Sky Dreamer 2: four cards drawn before she came, the fifth counts
+players 2
+bf 0 Island*7
+hand 0 Ancestral Recall; Opt*2; Alandra, Sky Dreamer; Forest*2
+lib 0 Memnite*8
+do
+cast Ancestral Recall > p0
+settle
+cast Opt
+settle
+scry -
+settle
+cast Alandra, Sky Dreamer
+settle
+pt Alandra, Sky Dreamer 2/4
+cast Opt
+settle
+scry -
+settle
+count 0 Drake 0
+pt Alandra, Sky Dreamer 9/11
+
+=== Odric, Master Tactician 3: the blocker's controller declines the cost, another block is proposed
+players 2
+bf 0 Odric, Master Tactician; Memnite*2; Air Elemental; Mountain*2; War Cadence
+bf 1 Grizzly Bears; Forest*2
+do
+act War Cadence
+num 1
+settle
+until Att
+attack Odric, Master Tactician>1; Memnite>1; Memnite>1; Air Elemental>1
+settle
+until Blk
+ask declare-blockers 0
+block Grizzly Bears>Memnite~1
+ask pay-mana 1
+undo
+ask declare-blockers 0
+block Grizzly Bears>Memnite~2
+ask pay-mana 1
+pay
+taps 1 1
+settle
+until Main2
+count 0 Memnite 1
+count 1 Grizzly Bears 1
+life 1 12
+
+=== Powerbalance 7: a prototype of the right value is cast though the card is worth more
+players 2
+bf 0 Powerbalance
+bf 1 Forest*3
+lib 0 Steel Seraph; Forest
+hand 1 Hill Giant; Centaur Courser
+do
+mv lib:Steel Seraph 6
+pass
+until 2.Main1
+cast Centaur Courser
+settle
+y
+y
+settle
+count 0 Steel Seraph 1
+pt Steel Seraph 3/3
+mv Steel Seraph 3
+
+=== Twinferno 2: the copy hits others for the same shares
+players 2
+bf 0 Mountain*5
+bf 1 Hill Giant; Craw Wurm; Grizzly Bears; Wind Drake
+hand 0 Twinferno; Arc Lightning
+do
+cast Twinferno
+mode 0
+settle
+cast Arc Lightning > Hill Giant; Craw Wurm
+divide Hill Giant=1; Craw Wurm=2
+settle
+y
+target Grizzly Bears; Wind Drake
+resolve
+damaged Grizzly Bears 1
+count 1 Wind Drake 0
+damaged Hill Giant 0
+settle
+damaged Hill Giant 1
+damaged Craw Wurm 2

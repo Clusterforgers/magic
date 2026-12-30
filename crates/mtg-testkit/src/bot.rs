@@ -527,12 +527,20 @@ impl Repeats {
 /// counters), every object outside the stack with its zone, place and state, and the continuous effects. The stack,
 /// the counters of ids and timestamps and the turn's tallies are left out, so an activation that resolves to nothing
 /// leaves it as it was.
-/// The picked targets that fit the total the options set ("with total power 10 or less"), the smallest values first;
+/// The picked targets whose taxes can be paid for together and that fit the total the options set ("with total power 10 or less"), the smallest values first;
 /// all of them when the options set none. The engine offers only sets whose smallest values reach the least count.
 pub fn rmt1_within_total(
     options: &mtg_engine::choose::TargetOptions,
     picked: Vec<Target>,
 ) -> Vec<Target> {
+    let mut paid: Vec<Target> = Vec::new();
+    for target in picked {
+        paid.push(target);
+        if !options.ce8_pays_for(&paid) {
+            paid.pop();
+        }
+    }
+    let picked = paid;
     let Some(total) = &options.total else {
         return picked;
     };
@@ -761,7 +769,9 @@ impl RandomBot {
                     .copied();
                 self.cards(&r112_one_owner(options, state, first))
             }
-            DecisionKind::ChooseCards(options) if !options.groups.is_empty() => {
+            DecisionKind::ChooseCards(options)
+                if !(options.groups.is_empty() && options.kinds.is_empty()) =>
+            {
                 self.cards(&options.one_per_group())
             }
             DecisionKind::ChooseCards(options) if options.text.starts_with("Forage:") => {
@@ -864,7 +874,7 @@ impl RandomBot {
             DecisionKind::DivideAmount(options) => {
                 Answer::DivideAmount(DivideChoice::Division(self.share_out(options)))
             }
-            DecisionKind::ChooseCards(options) => self.cards(options),
+            DecisionKind::ChooseCards(options) => self.cards(&options.one_per_group()),
             DecisionKind::OrderCards(options) => {
                 // Every card once, in a random order.
                 Answer::OrderCards(OrderChoice(
@@ -1604,6 +1614,7 @@ mod tests {
             one_per_name: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         }
     }

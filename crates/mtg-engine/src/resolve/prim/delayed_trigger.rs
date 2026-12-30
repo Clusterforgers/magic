@@ -110,7 +110,7 @@ pub(super) fn origin(cx: &Cx<'_>) -> Result<Origin, ResolveError> {
 /// What this resolution calls `Triggering`, kept for the delayed ability (CR 603.7c): an object that left the battlefield
 /// by the triggering event is the card it became ("return that card", CR 400.7), so it is found again only while it
 /// stays where that event put it. Nothing for a resolution without a triggering event.
-fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> {
+pub(super) fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> {
     if cx.scope.cause.is_none() {
         return Ok(None);
     }

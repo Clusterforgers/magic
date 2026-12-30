@@ -1,0 +1,294 @@
+=== Zack Fair 3: as many counters of each kind are put on the target, and more of them with Hardened Scales
+players 2
+bf 0 Zack Fair !p2 !kshield=1; Grizzly Bears; Hardened Scales; Plains
+do
+act Zack Fair > Grizzly Bears
+zone gy 0 Zack Fair
+settle
+on Grizzly Bears +1/+1 3
+on Grizzly Bears shield 1
+is Grizzly Bears Indestructible
+
+=== Peter Parker's Camera 5: the copy asks for its own payment, and the first is paid though the copy was not
+players 2
+bf 0 Peter Parker's Camera !kfilm=3; Mentor of the Meek; Plains*3
+hand 0 Memnite
+lib 0 Forest*4
+do
+cast Memnite
+resolve
+stack 1
+act Peter Parker's Camera > stack:ability of Mentor of the Meek
+resolve
+stack 2
+resolve
+ask yes-no 0
+n
+size hand 0 0
+stack 1
+resolve
+ask yes-no 0
+y
+settle
+size hand 0 1
+
+=== Peter Parker's Camera 8: the copy's damage is dealt by the same creature, with its lifelink
+players 2
+bf 0 Peter Parker's Camera !kfilm=3; Prodigal Sorcerer; Basilisk Collar !a0.1; Plains*2
+do
+act Prodigal Sorcerer > p1
+act Peter Parker's Camera > stack:ability of Prodigal Sorcerer
+resolve
+n
+settle
+life 1 18
+life 0 22
+
+=== Peter Parker's Camera 4: equip is an activated ability to copy, a mana ability is none
+players 2
+bf 0 Peter Parker's Camera !kfilm=3; Bonesplitter; Grizzly Bears; Memnite; Llanowar Elves; Plains*3
+do
+mana Llanowar Elves
+stack 0
+cannot act Peter Parker's Camera
+act Bonesplitter > Grizzly Bears
+can act Peter Parker's Camera
+act Peter Parker's Camera > stack:ability of Bonesplitter
+resolve
+y
+target Memnite
+stack 2
+resolve
+attached Bonesplitter to Memnite
+settle
+attached Bonesplitter to Grizzly Bears
+
+=== Replication Technique 1: the spell's target comes first, then one's own copy, then the opponent's copy
+players 2
+bf 0 Island*5; Grizzly Bears; Memnite
+bf 1 Craw Wurm; Hill Giant
+hand 0 Replication Technique
+do
+cast Replication Technique
+ask choose-targets 0
+target Grizzly Bears
+stack 2
+resolve
+
+=== Fiend Artisan 3 (Tarmogoyf): damage that did not kill is lethal once the graveyard is empty
+players 2
+at 2 1 Main1
+bf 0 Tarmogoyf !d2; Grizzly Bears !d1
+bf 1 Tormod's Crypt
+gy 0 Memnite; Forest
+do
+pt Tarmogoyf 3/4
+damaged Tarmogoyf 2
+settle
+count 0 Tarmogoyf 1
+act Tormod's Crypt > p0
+settle
+count 0 Tarmogoyf 0
+count 0 Grizzly Bears 1
+
+=== Acrobatic Maneuver 2: a token is gone for good, a card is drawn all the same
+players 2
+bf 0 Plains*5
+hand 0 Raise the Alarm; Acrobatic Maneuver
+lib 0 Forest*3
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+cast Acrobatic Maneuver > Soldier
+settle
+count 0 Soldier 1
+size exile 0
+size hand 0 1
+
+=== Elspeth, Knight-Errant 1 (Avacyn, Angel of Hope): damage and destruction do nothing, no toughness and sacrifice do
+players 2
+bf 0 Avacyn, Angel of Hope; Grizzly Bears; Mogg Fanatic; Swamp*4; Mountain
+hand 0 Murder; Lightning Bolt; Disfigure
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Grizzly Bears 3
+count 0 Grizzly Bears 1
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Disfigure > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+act Mogg Fanatic > p1
+settle
+count 0 Mogg Fanatic 0
+
+=== Okaun, Eye of Chaos 5: the target player searches the library for the partner and shuffles
+players 2
+bf 0 Mountain*5
+hand 0 Okaun, Eye of Chaos
+lib 0 Forest; Zndrsplt, Eye of Wisdom; Forest
+do
+cast Okaun, Eye of Chaos
+resolve
+target p0
+resolve
+y
+cards Zndrsplt, Eye of Wisdom
+settle
+zone hand 0 Zndrsplt, Eye of Wisdom
+event Shuffled
+
+=== Okaun, Eye of Chaos 5: under Stranglehold nobody finds the partner
+players 2
+bf 0 Mountain*5
+bf 1 Stranglehold
+hand 0 Okaun, Eye of Chaos
+lib 0 Forest; Zndrsplt, Eye of Wisdom; Forest
+do
+cast Okaun, Eye of Chaos
+resolve
+target p0
+resolve
+settle
+size hand 0 0
+size lib 0 3
+
+=== Okaun, Eye of Chaos 7: Mana Clash asks for heads, nobody wins its flips
+players 2
+seed 3
+bf 0 Okaun, Eye of Chaos; Mountain
+hand 0 Mana Clash
+do
+cast Mana Clash > p1
+resolve
+stack 0
+event Coin
+pt Okaun, Eye of Chaos 3/3
+
+=== Okaun, Eye of Chaos 11: one of the two commanders makes the lieutenant strong
+players 2
+commander
+bf 0 Thunderfoot Baloth; Mountain*5
+cmd 0 Okaun, Eye of Chaos; Zndrsplt, Eye of Wisdom
+lib 0 Forest*5
+do
+pt Thunderfoot Baloth 5/5
+cast Okaun, Eye of Chaos
+resolve
+pt Thunderfoot Baloth 7/7
+zone cmd 0 Zndrsplt, Eye of Wisdom
+
+=== Kederekt Parasite 1: the red permanent is gone as the ability resolves, no damage
+players 2
+bf 0 Kederekt Parasite; Mogg Fanatic
+bf 1 Memnite
+lib 1 Forest*5
+do
+until 2.Draw
+stack 1
+pass
+act Mogg Fanatic > Memnite
+settle
+life 1 20
+
+=== Kederekt Parasite 1: with a red permanent the draw costs a life, without one nothing triggers
+players 2
+bf 0 Kederekt Parasite; Mogg Fanatic
+lib 1 Forest*5
+lib 0 Forest*5
+do
+until 2.Draw
+stack 1
+settle
+y
+settle
+life 1 19
+pass
+act Mogg Fanatic > p0
+settle
+until 4.Draw
+stack 0
+life 1 19
+
+=== Quirion Ranger 1: the Forest is in the hand before anybody can answer
+players 2
+bf 0 Quirion Ranger; Llanowar Elves !t; Forest !t
+do
+act Quirion Ranger > Llanowar Elves
+stack 1
+zone hand 0 Forest
+count 0 Forest 0
+settle
+untapped Llanowar Elves
+
+=== Quirion Ranger 3: a creature that is untapped already is a target, of any player
+players 2
+bf 0 Quirion Ranger; Forest
+bf 1 Grizzly Bears
+do
+act Quirion Ranger > Grizzly Bears
+stack 1
+settle
+untapped Grizzly Bears
+zone hand 0 Forest
+
+=== Expropriate 2, 4, 10: each votes in turn for one of the two, a third answer is refused, the later voter knows the vote before
+players 2
+bf 0 Island*9
+bf 1 Craw Wurm
+hand 0 Expropriate
+do
+cast Expropriate
+resolve
+ask choose-option 0
+refuse opt 2
+refuse n
+opt 0
+event OptionTaken { player: PlayerId(0), option: Label("time") }
+ask choose-option 1
+refuse opt 2
+refuse n
+opt 1
+count 0 Craw Wurm 1
+zone exile Expropriate
+until 2.Main1
+turn 2 0
+
+=== Expropriate 5 (Lieutenants of the Guard): the creature is gone, a vote for strength is still cast and gives nothing
+players 2
+bf 0 Plains*5; Swamp*3
+hand 0 Lieutenants of the Guard; Murder
+do
+cast Lieutenants of the Guard
+resolve
+cast Murder > Lieutenants of the Guard
+resolve
+count 0 Lieutenants of the Guard 0
+resolve
+ask choose-option 0
+opt 0
+ask choose-option 1
+opt 1
+settle
+count 0 Soldier 1
+
+=== Stormtide Leviathan 3: nobody's walkers attack a player or a planeswalker, fliers do
+players 2
+bf 0 Stormtide Leviathan; Chandra Nalaar !l6; Hill Giant; Air Elemental
+bf 1 Grizzly Bears; Suntail Hawk
+lib 1 Forest*5
+do
+until Att
+refuse attack Hill Giant>1
+attack Stormtide Leviathan>1; Air Elemental>1
+until 2.Att
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>Chandra Nalaar
+attack Suntail Hawk>Chandra Nalaar
+until Dmg
+settle
+on Chandra Nalaar loyalty 5
+

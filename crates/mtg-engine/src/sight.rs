@@ -80,6 +80,14 @@ impl GameState {
         })
     }
 
+    /// Whether a card rule lets `viewer`, or a player whose cards `viewer` sees while controlling them (CR 723.4), look at
+    /// the top card of the library of `owner`.
+    fn sees_top_of(&self, viewer: PlayerId, owner: PlayerId) -> bool {
+        (self.players().iter().map(crate::player::Player::id)).any(|seat| {
+            self.sees_for(viewer, seat) && crate::rules::cle3_looks_at_top_of(self, seat, owner)
+        })
+    }
+
     /// Whether `viewer` may identify the object beyond what its zone shows: the top card of a library that a rule
     /// reveals is shown to every seat and the top card of one its owner may look at to that owner, and the resolution in progress may have shown it to them, which holds while it is
     /// still the card it was shown: a new zone makes a new object (CR 400.7), and that one is judged by its zone alone.
@@ -108,7 +116,7 @@ impl GameState {
             }
             // A card rule, never the house rule, lets the viewer look at the top card any time.
             if self.zone(Zone::Library(owner)).last() == Some(&id)
-                && crate::rules::cle3_looks_at_top_of(self, viewer, owner)
+                && self.sees_top_of(viewer, owner)
             {
                 return true;
             }
@@ -136,7 +144,7 @@ pub fn known_top(state: &GameState, seat: PlayerId) -> Vec<ObjectId> {
 /// The top card of `owner`'s library while a rule lets another seat, `viewer`, look at it any time.
 pub fn cle3_top_seen_by(state: &GameState, viewer: PlayerId, owner: PlayerId) -> Option<ObjectId> {
     let top = state.zone(Zone::Library(owner)).last().copied()?;
-    (viewer != owner && crate::rules::cle3_looks_at_top_of(state, viewer, owner)).then_some(top)
+    (viewer != owner && state.sees_top_of(viewer, owner)).then_some(top)
 }
 
 /// Records that `seat` looked at the face-down permanent `object`, and forgets the looks at objects that are gone.

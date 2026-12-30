@@ -177,7 +177,7 @@ fn r114_pick(
                 can_cancel: false,
                 wording: "the target of the copy".to_owned(),
                 triggered: false,
-                apart: Vec::new(),
+                apart: Box::default(),
                 together: None,
                 total: None,
                 paid: Box::default(),

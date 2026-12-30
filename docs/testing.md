@@ -81,6 +81,7 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `rounds` | all players do a step of a resolution before any does the next (CR 101.4) | with `logs` |
 | `silent` | every activated ability of a permanent in play is offered or refused with a reason | 1 min |
 | `mates` | the abilities of a permanent that wait for a step go on the stack as often, in the same steps, under either player of a Two-Headed Giant team (CR 805.4) | 4 min |
+| `means` | a "you may" is asked again with the hands, the graveyards, the other permanents, the counters or the source gone while its ability waits: a yes the engine takes does something (CR 608.2d) | 11 min |
 | `least` | a question of a step's own takes no card for an answer only where the text lets the player choose none | with `logs` |
 
 - On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.

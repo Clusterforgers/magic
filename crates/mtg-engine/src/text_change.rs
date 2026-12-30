@@ -12,10 +12,16 @@ use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::Modification as Wanted;
 use mtg_core::card::Subtype;
 use mtg_core::color::Color;
+use mtg_core::ids::ObjectId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::object::{Chosen, GameObject};
+use crate::state::GameState;
+use crate::zones::Zone;
 
 /// One word a text change replaces or writes.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -114,6 +120,42 @@ fn changed<T: Serialize + for<'de> Deserialize<'de>>(
 /// The ability with `from` replaced by `to`; the same `Arc` when the word does not occur in it.
 pub(crate) fn ability(body: &Arc<Ability>, from: &TextWord, to: &TextWord) -> Arc<Ability> {
     changed(&**body, from, to).map_or_else(|| Arc::clone(body), Arc::new)
+}
+
+/// The spell ability `rules` of the card `id` as it reads once the card is a spell: a card being cast is put on the stack
+/// before its targets are chosen (CR 601.2a, 601.2c), so what changes the color words of spells changes its own already
+/// (CR 612.1). A spell on the stack has them changed by the layers.
+pub(crate) fn cls2_of_spell(state: &GameState, id: ObjectId, rules: Arc<Ability>) -> Arc<Ability> {
+    if !state.possible.cls2_spell_words
+        || state
+            .object(id)
+            .is_none_or(|card| card.zone() == Zone::Stack)
+    {
+        return rules;
+    }
+    let changes = |object: &GameObject| {
+        crate::ability_reader::abilities_of(state, object.id())
+            .iter()
+            .any(|(_, held)| {
+                matches!(&**held, Ability::Static { mods, .. }
+                    if mods.contains(&Wanted::Lc4ChosenColorWords))
+            })
+    };
+    // The latest change is applied last (CR 613.7), and writes over the others.
+    let latest = (state.zone(Zone::Battlefield).iter())
+        .filter_map(|other| state.object(*other))
+        .filter_map(|object| match object.permanent()?.chosen() {
+            Some(Chosen::Color(color)) => Some((object, *color)),
+            _ => None,
+        })
+        .filter(|(object, _)| changes(object))
+        .max_by_key(|(object, _)| {
+            (object.permanent()).map_or(0, crate::object::PermanentState::timestamp)
+        });
+    match latest {
+        Some((_, color)) => ability(&rules, &TextWord::Lc4EveryColor, &TextWord::Color(color)),
+        None => rules,
+    }
 }
 
 /// The keyword with `from` replaced by `to` ("swampwalk" to "islandwalk", "protection from black" to "from green").

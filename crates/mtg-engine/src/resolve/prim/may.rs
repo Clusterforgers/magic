@@ -5,6 +5,7 @@ use mtg_cards::refs::{Pred, Ref, ZoneKind};
 use mtg_cards::value::Condition;
 use mtg_core::ids::PlayerId;
 
+use super::ce9_yes_does::{self, Yes};
 use super::put_counters::holders;
 use super::wrong_effect;
 use crate::characteristics::controller_of;
@@ -45,8 +46,8 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// skipped. The question reads as the effects do ("Draw a card?") when the words for them exist. Whether they were
 /// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
 /// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked. Nor is
-/// anybody asked for something impossible (CR 608.2d, `impossible`); when only the hand shows that it is, the question
-/// comes and takes no yes, so the table learns nothing (`Nothing::InHand`).
+/// anybody asked for something impossible (CR 608.2d, `impossible`, `ce9_yes_does`); when only the hand shows that it
+/// is, the question comes and takes no yes, so the table learns nothing (`Nothing::InHand`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
@@ -64,6 +65,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             .filter(|player| cx.state().is_alive(*player))
             .collect()
     };
+    let answered = cx.journal().len();
+    let mut unseen = nothing == Some(Nothing::InHand);
+    let mut asking = Vec::with_capacity(players.len());
+    for player in players {
+        let yes = ce9_yes_does::of(cx, player, effects, bind.as_deref());
+        if yes == Yes::Nothing && !unseen {
+            continue;
+        }
+        unseen |= yes == Yes::NothingUnseen && asking.len() == answered;
+        asking.push(player);
+    }
+    let players = asking;
     // The question goes to the first player who has not answered.
     let asked = players.get(cx.journal().len()).copied();
     let text = asked
@@ -72,9 +85,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .unwrap_or_else(|| wording::may(effects));
     Ok(match pick_yes_no(cx, &players, &text)? {
         Said::Ask(mut decision) => {
-            if nothing == Some(Nothing::InHand)
-                && let DecisionKind::YesNo(options) = &mut decision.kind
-            {
+            if unseen && let DecisionKind::YesNo(options) = &mut decision.kind {
                 options.only_no = true;
                 options.unseen = true;
             }
