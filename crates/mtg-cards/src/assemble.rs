@@ -714,7 +714,9 @@ fn pays_with_activation(item: &CostItem) -> bool {
         _ => false,
     };
     // "Exert this creature": the source does not untap during its controller's next untap step.
-    fixed || is_x_counters(item) || matches!(item, CostItem::Exert)
+    // X permanents or cards are picked with the payment.
+    let counters = is_x_counters(item) && !picked_by_the_planner(item);
+    fixed || counters || matches!(item, CostItem::Exert)
 }
 
 /// Whether `item` removes X counters from the source or takes X permanents or cards.

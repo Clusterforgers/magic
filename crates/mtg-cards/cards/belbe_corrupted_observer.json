@@ -13,7 +13,7 @@
             "effects": [
               {
                 "AddMana": {
-                  "who": "Triggering",
+                  "who": "ActivePlayer",
                   "mana": { "Fixed": ["Colorless"] },
                   "times": {
                     "Times": {

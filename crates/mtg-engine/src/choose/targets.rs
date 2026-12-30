@@ -468,6 +468,42 @@ pub(crate) fn clread23_rechecked(spec: &TargetSpec) -> Cow<'_, TargetSpec> {
     }
 }
 
+/// The specification without "controlled by the same player as target N" where that target is gone: a target it was
+/// chosen with stays legal, for only what has changed about itself makes it illegal (CR 608.2b).
+pub(crate) fn clj3_without_departed<'a>(
+    state: &GameState,
+    spec: &'a TargetSpec,
+    earlier: &[Vec<Target>],
+) -> Cow<'a, TargetSpec> {
+    let of_departed = |pred: &Pred| {
+        let Pred::ControlledBy(Ref::ControllerOf(of)) = pred else {
+            return false;
+        };
+        let Ref::Target(index) = &**of else {
+            return false;
+        };
+        earlier.get(usize::from(*index)).is_some_and(|set| {
+            set.iter().filter_map(|target| target.object()).any(|then| {
+                state
+                    .object(then.id)
+                    .is_none_or(|now| now.reference() != then)
+            })
+        })
+    };
+    let Targetable::Object(selector) = &spec.what else {
+        return Cow::Borrowed(spec);
+    };
+    if !selector.0.iter().any(of_departed) {
+        return Cow::Borrowed(spec);
+    }
+    let mut kept = selector.clone();
+    kept.0.retain(|pred| !of_departed(pred));
+    Cow::Owned(TargetSpec {
+        what: Targetable::Object(kept),
+        ..spec.clone()
+    })
+}
+
 /// [`legal_targets`] for an ability that triggered: what it triggered on is what "that player" in the specification
 /// names. `x` is the X announced, which a filter may read, and `modes_by` who chose the modes (`Ref::ModesChooser`).
 // Every argument is a different thing the legal targets depend on.

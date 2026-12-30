@@ -1370,7 +1370,8 @@ impl Pass<'_> {
             Event::PermanentUntapped { object }
                 if self.state.turn().step() == crate::turn::Step::Untap
                     && self.state.object(*object).is_some_and(|untapping| {
-                        controller_of_object(self.state, untapping) == self.state.turn().active()
+                        self.state
+                            .is_active(controller_of_object(self.state, untapping))
                     }) =>
             {
                 Unit::R115Untap { object: *object }

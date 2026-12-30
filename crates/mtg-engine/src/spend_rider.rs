@@ -32,6 +32,16 @@ use crate::zones::Zone;
 /// The name by which the effects of a rider read the spell.
 const SPELL: &str = "spell";
 
+/// The mana with a rider or a restriction that the payment of the batch spends on what it is for: the last spending, the
+/// earlier ones paying for mana abilities.
+fn paid_with(events: &[Event]) -> impl Iterator<Item = &crate::spend::Restricted> {
+    let spent = events.iter().rev().find_map(|event| match event {
+        Event::ManaSpent { restricted, .. } => Some(restricted),
+        _ => None,
+    });
+    spent.into_iter().flatten()
+}
+
 /// The delayed triggers for the riders of the mana that the payment in `events` spends, one for each such mana: those whose
 /// spell filter the spell being cast satisfies. None unless `events` cast `options.spell`.
 pub(crate) fn created(
@@ -53,13 +63,7 @@ pub(crate) fn created(
         .iter()
         .filter(|event| matches!(event, Event::DelayedTriggerCreated(_)))
         .count();
-    let riders = events
-        .iter()
-        .filter_map(|event| match event {
-            Event::ManaSpent { restricted, .. } => Some(restricted),
-            _ => None,
-        })
-        .flatten()
+    let riders = paid_with(events)
         .flat_map(|unit| SpendOn::riders(&unit.only))
         .filter(|rider| rider.spell.holds(&options.spend.traits));
     let mut out: Vec<Event> = riders
@@ -101,13 +105,7 @@ fn cle2_activated(state: &GameState, player: PlayerId, events: &[Event]) -> Vec<
         .iter()
         .filter(|event| matches!(event, Event::DelayedTriggerCreated(_)))
         .count();
-    events
-        .iter()
-        .filter_map(|event| match event {
-            Event::ManaSpent { restricted, .. } => Some(restricted),
-            _ => None,
-        })
-        .flatten()
+    paid_with(events)
         .flat_map(|unit| SpendOn::riders(&unit.only))
         .filter(|rider| rider.abilities)
         .filter_map(|rider| delayed(state, player, rider, source))
@@ -142,13 +140,7 @@ fn uncounterable(
         .iter()
         .filter(|event| matches!(event, Event::RuleCreated { .. }))
         .count();
-    events
-        .iter()
-        .filter_map(|event| match event {
-            Event::ManaSpent { restricted, .. } => Some(restricted),
-            _ => None,
-        })
-        .flatten()
+    paid_with(events)
         .flat_map(|unit| SpendOn::uncounterable(&unit.only))
         .filter(|filter| filter.holds(&options.spend.traits))
         .take(1)
@@ -214,13 +206,7 @@ fn enters_with(
         counter: spell.counter + 1,
         ..spell
     };
-    events
-        .iter()
-        .filter_map(|event| match event {
-            Event::ManaSpent { restricted, .. } => Some(restricted),
-            _ => None,
-        })
-        .flatten()
+    paid_with(events)
         .flat_map(|unit| SpendOn::enters_bonuses(&unit.only))
         .filter(|bonus| bonus.spell.holds(&options.spend.traits))
         .enumerate()

@@ -78,11 +78,10 @@ fn applying<'a>(
         .iter()
         .filter(|rule| rule.who.contains(&player))
         .filter(|rule| {
-            state.object(rule.source.id).is_some_and(|source| {
-                Scope::announcing(state, rule.controller, source.reference())
-                    .selects(&rule.what, tapped.reference())
-                    .unwrap_or(false)
-            })
+            // A rule until end of turn outlasts its source, and its controller's stay in the game (CR 611.2a, 800.4a).
+            Scope::announcing(state, rule.controller, rule.source)
+                .selects(&rule.what, tapped.reference())
+                .unwrap_or(false)
         })
         .collect()
 }

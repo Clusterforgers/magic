@@ -160,7 +160,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         // "Another target" cannot name what an earlier specification took: the minimum may no longer be met.
         without_earlier(&specs[index], &work.choices.targets, &mut options.legal);
         if opponent_owns_choice(&specs[index]) {
-            let by = chooser(ctx, &specs, index, work.done);
+            let by = chooser(ctx, &specs, index, work.done, work.choices);
             options
                 .legal
                 .retain(|target| controls(ctx.state, *target) == Some(by));
@@ -169,7 +169,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         payable_targets(ctx, work.choices, specs.len(), &mut options.legal);
         super::ce7_payable::flash_targets(ctx, work, &mut options);
         if !matches!(specs[index].what, Targetable::AtRandom(_))
-            && chooser(ctx, &specs, index, work.done) == ctx.player
+            && chooser(ctx, &specs, index, work.done, work.choices) == ctx.player
         {
             super::ce7_payable::ce8_taxed_targets(ctx, work.choices, &mut options);
             r5509_flagbearer::r5509_narrow(
@@ -211,7 +211,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 .filter(|id| moved.contains(id))
                 .collect(),
         );
-        let chooser = chooser(ctx, &specs, index, work.done);
+        let chooser = chooser(ctx, &specs, index, work.done, work.choices);
         if chooser != ctx.player {
             // Another player chooses: backing out of the controller's spell or ability is not theirs to do.
             options.can_cancel = false;
@@ -247,7 +247,14 @@ fn pick(ctx: &Ctx<'_>, work: &mut Work<'_>, mut legal: Vec<crate::choose::Target
 
 /// Who chooses the targets of `spec`: for "target creature of their choice" the first player it names, in turn order
 /// from the controller, who is still in the game; else the controller (CR 601.2c).
-fn chooser(ctx: &Ctx<'_>, specs: &[TargetSpec], index: usize, done: &super::Done) -> PlayerId {
+/// The targets already in `choices` may name that player ("that opponent chooses").
+fn chooser(
+    ctx: &Ctx<'_>,
+    specs: &[TargetSpec],
+    index: usize,
+    done: &super::Done,
+    choices: &Choices,
+) -> PlayerId {
     if matches!(specs[index].what, Targetable::R112OpponentChooses(_)) {
         return done
             .r112_choosers
@@ -265,10 +272,11 @@ fn chooser(ctx: &Ctx<'_>, specs: &[TargetSpec], index: usize, done: &super::Done
         },
         GameObject::reference,
     );
-    let scope = match ctx.cause() {
+    let mut scope = match ctx.cause() {
         Some(cause) => Scope::triggered(ctx.state, ctx.player, origin, cause),
         None => Scope::announcing(ctx.state, ctx.player, origin),
     };
+    scope.choices = choices;
     let named = scope.players(who).unwrap_or_default();
     ctx.state
         .turn_order_from(ctx.player)

@@ -15,8 +15,8 @@ use crate::cast::payment_decision;
 use crate::choose::{CardsOptions, Choice, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
-use crate::help::Offered;
-use crate::mana::{can_afford, reserve_energy};
+use crate::help::{Offered, waterbend};
+use crate::mana::{can_afford_with, reserve_energy};
 use crate::object::ObjectRef;
 use crate::parts::{Kind, Part, Payer};
 use crate::price::{Leaves, Price};
@@ -428,7 +428,7 @@ fn source_leaves(state: &GameState, source: ObjectId, leaves: Leaves) -> Option<
 /// engine pays (life, counters removed from the source, energy, objects picked). A cost that loses the source, taps it or
 /// has a part that counts X is refused by name.
 pub(super) fn price_of(cost: &Cost) -> Result<Price, ResolveError> {
-    let mut price = Price::announced(cost).map_err(ResolveError::Unsupported)?;
+    let mut price = Price::clj3_asked(cost).map_err(ResolveError::Unsupported)?;
     price.pays = crate::r4707_pay_costs::PaysFor::Effect;
     // Only an activated ability untaps its source as a cost.
     if price.untap {
@@ -483,15 +483,37 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
             let life = seat
                 .life()
                 .saturating_sub(i32::try_from(price.life()).unwrap_or(i32::MAX));
-            can_afford(
+            can_afford_with(
                 mana,
                 seat.mana(),
                 &sources,
+                clj3_helpers(state, player, price, &claimed).help(),
                 life,
                 &r5512_spend(cx).r111_by(state, player),
             )
         })
     })
+}
+
+/// The untapped artifacts and creatures that may help pay the waterbend part of the price, except those its other parts take;
+/// nothing for a price without one.
+fn clj3_helpers(
+    state: &GameState,
+    player: PlayerId,
+    price: &Price,
+    claimed: &[ObjectId],
+) -> Offered {
+    if price.has_waterbend() {
+        waterbend(
+            state,
+            player,
+            claimed,
+            price.helpers,
+            price.helped_most(None),
+        )
+    } else {
+        Offered::default()
+    }
 }
 
 /// "Pay {2}?", "Pay {X}{R}?", "Pay 2 life?", "Discard a card?": the parts of the cost as a card says them, with No the
@@ -656,7 +678,7 @@ fn payment(
         cx.scope.source.id,
         mana,
         sources,
-        Offered::default(),
+        clj3_helpers(state, player, price, claimed),
         r5512_spend(cx).r111_by(state, player),
         false,
         price.life(),

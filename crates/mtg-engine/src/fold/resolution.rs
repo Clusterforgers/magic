@@ -221,7 +221,8 @@ fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
         return;
     }
     let done = |rules: &Ability| {
-        let first = crate::resolve::first_step_done(rules.effects());
+        let first = clj3_cast_named(rules)
+            .unwrap_or_else(|| crate::resolve::first_step_done(rules.effects()));
         !offers_mana(rules)
             && bound
                 .iter()
@@ -234,6 +235,18 @@ fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
 /// mana it adds, so an offer of no mana leaves it.
 pub(super) fn spend_on_mana(state: &mut GameState) {
     spend_if(state, offers_mana);
+}
+
+/// The name of the spell of an ability that offers a cast: the cast is what is done, not the yes to it, so a yes to a
+/// spell that can't be paid leaves the limit (CR 603.2h).
+fn clj3_cast_named(rules: &Ability) -> Option<String> {
+    let [Effect::May { effects, .. }, ..] = rules.effects() else {
+        return None;
+    };
+    let Some(Effect::CastFromZone { bind, .. }) = effects.first() else {
+        return None;
+    };
+    bind.clone()
 }
 
 /// Whether the ability is an offer of mana and nothing else.
@@ -344,6 +357,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
         put.choices.clone(),
         AbilityObject {
             source,
+            clj3_face: put.snapshot.face,
             snapshot: put.snapshot.clone(),
             attached,
             index: put.ability,

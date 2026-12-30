@@ -441,6 +441,8 @@ pub struct Step {
     pub source: ManaSource,
     /// The mana its cost takes from the pool; empty for a source that costs no mana.
     pub paid: Vec<ManaType>,
+    /// The part of it that carries a rider, such as snow mana (each is also in `paid`).
+    pub restricted: Vec<Restricted>,
 }
 
 /// The mana a payment spent, as the events name it.
@@ -452,6 +454,12 @@ pub struct Spent {
     pub restricted: Vec<Restricted>,
     /// The sources the payment taps, in the order they are activated.
     pub steps: Vec<Step>,
+}
+
+/// Whether the mana may be spent only on some things: a rider alone (snow, "when you spend this mana") keeps it from
+/// nothing (CR 106.6).
+pub(crate) fn clj3_locked(only: &[SpendOn]) -> bool {
+    only.iter().any(SpendOn::restricts)
 }
 
 /// The rider a snow source's mana carries (CR 107.4h): it pays for `{S}` and counts as snow mana spent.

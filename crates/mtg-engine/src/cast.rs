@@ -533,7 +533,7 @@ fn payment_events(
             events.push(Event::ManaSpent {
                 player,
                 mana: step.paid.clone(),
-                restricted: Vec::new(),
+                restricted: step.restricted.clone(),
             });
         }
         let at = paying

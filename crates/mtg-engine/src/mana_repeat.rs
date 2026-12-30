@@ -265,6 +265,7 @@ mod tests {
     fn the_steps_of_a_payment_name_the_permanent() {
         let spent = Spent {
             steps: vec![Step {
+                restricted: Vec::new(),
                 source: ManaSource {
                     object: copy(ObjectId(3), 2),
                     ability: 1,

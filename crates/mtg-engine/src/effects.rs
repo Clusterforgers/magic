@@ -709,7 +709,7 @@ pub(crate) fn lasts(
         Duration::UntilEndOfCombatOnYourNextTurn | Duration::UntilItsControllersNextCombatEnds => {
             awaits(state, controller, began)
                 && !(turn.number() > began
-                    && turn.active() == controller
+                    && state.is_active(controller)
                     && turn.step() > Step::EndCombat)
         }
         // Begun for the player who controls the permanent (`continuous.rs`): their next untap step opens their next turn.
@@ -1000,7 +1000,7 @@ impl ContinuousEffect {
             return false;
         }
         self.duration != Duration::DuringItsControllersNextTurn
-            || (state.turn().active() == self.controller && state.turn().number() > self.turn)
+            || (state.is_active(self.controller) && state.turn().number() > self.turn)
     }
 
     /// [`is_active`](Self::is_active) without asking who controls the source of a "for as long as you control ~" effect:

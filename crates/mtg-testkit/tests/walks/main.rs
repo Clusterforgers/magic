@@ -6,6 +6,7 @@ mod boards;
 mod doubled;
 mod leaves;
 mod logs;
+mod mates;
 mod offered;
 mod pool;
 mod shot;

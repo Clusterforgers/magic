@@ -276,13 +276,13 @@ fn corpus_entry(slug: &str) -> Entry {
     }
 }
 
-/// Last Chance as a draft whose player loses at the next end step, whoever's turn it is.
-fn loses_too_early() -> Entry {
+/// Last Chance as a draft whose player wins at the end of the extra turn.
+fn wins_instead() -> Entry {
     let mut entry = corpus_entry("last_chance");
     let rules = serde_json::to_string(&entry.card).unwrap();
-    let step = r#"{"step":"End","whose":"You"}"#;
-    assert!(rules.contains(step), "{rules}");
-    entry.card = serde_json::from_str(&rules.replace(step, r#"{"step":"End"}"#)).unwrap();
+    let loss = r#""at_end":[{"LoseGame":"#;
+    assert!(rules.contains(loss), "{rules}");
+    entry.card = serde_json::from_str(&rules.replace(loss, r#""at_end":[{"WinGame":"#)).unwrap();
     entry.source = "draft";
     entry
 }
@@ -290,7 +290,7 @@ fn loses_too_early() -> Entry {
 /// Final Fortune says the same words as Last Chance under another name.
 #[rstest]
 #[case::the_same_rules(corpus_entry("last_chance"), 0)]
-#[case::other_rules(loses_too_early(), 1)]
+#[case::other_rules(wins_instead(), 1)]
 #[case::words_no_proven_card_says(corpus_entry("grotag_thrasher"), 0)]
 fn a_draft_that_words_a_proven_clause_with_other_rules_is_listed(
     #[case] draft: Entry,

@@ -48,15 +48,19 @@ pub(crate) const W17B_NONE: W17bRules = W17bRules {
 
 impl W17bRules {
     /// Whether these rules have `player` unable to lose, spared at 0 life, unable to win and unable to cast spells
-    /// while `active` takes their turn.
-    pub(crate) fn w17b_flags(&self, player: PlayerId, active: PlayerId) -> [bool; 4] {
+    /// while the players `active` holds for take their turn.
+    pub(crate) fn w17b_flags(
+        &self,
+        player: PlayerId,
+        active: impl Fn(PlayerId) -> bool,
+    ) -> [bool; 4] {
         [
             self.cant_lose.contains(&player),
             self.life_spared.contains(&player),
             self.winless.contains(&player),
             self.cant_cast
                 .iter()
-                .any(|(who, turn, _)| *who == player && turn.is_none_or(|turn| turn == active)),
+                .any(|(who, turn, _)| *who == player && turn.is_none_or(&active)),
         ]
     }
 
@@ -198,13 +202,12 @@ pub fn w17b_cant_cast(state: &GameState, player: PlayerId) -> bool {
 /// The first "can't cast spells" rule that holds for `player` now: `Some` with the object whose rule it is, if any.
 #[allow(clippy::option_option)]
 pub(crate) fn w17b_cant_cast_by(state: &GameState, player: PlayerId) -> Option<Option<ObjectRef>> {
-    let active = state.turn().active();
     state
         .rules()
         .w17b
         .cant_cast
         .iter()
-        .find(|(who, turn, _)| *who == player && turn.is_none_or(|turn| turn == active))
+        .find(|(who, turn, _)| *who == player && turn.is_none_or(|turn| state.is_active(turn)))
         .map(|(_, _, source)| *source)
 }
 

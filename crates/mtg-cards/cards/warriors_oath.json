@@ -7,27 +7,7 @@
       "name": "Warrior's Oath",
       "oracle_fingerprint": "4ff2666e8799fe2ff0d0c5fe40a6fc24",
       "abilities": [
-        {
-          "Spell": {
-            "effects": [
-              { "ExtraTurn": {} },
-              {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
-                  "effects": [
-                    {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                        "this_turn": true,
-                        "effects": [{ "LoseGame": {} }]
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
+        { "Spell": { "effects": [{ "ExtraTurn": { "at_end": [{ "LoseGame": {} }] } }] } }
       ]
     }
   ]

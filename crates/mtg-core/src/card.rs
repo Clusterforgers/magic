@@ -93,6 +93,7 @@ const PLANESWALKER_TYPES: &[&str] = &[
     "Aminatou",
     "Angrath",
     "Arlinn",
+    "Arzakon",
     "Ashiok",
     "Bahamut",
     "Basri",
@@ -111,9 +112,11 @@ const PLANESWALKER_TYPES: &[&str] = &[
     "Elminster",
     "Elspeth",
     "Estrid",
+    "Feroz",
     "Freyalise",
     "Garruk",
     "Gideon",
+    "Greensleeves",
     "Grist",
     "Guff",
     "Huatli",
@@ -145,6 +148,7 @@ const PLANESWALKER_TYPES: &[&str] = &[
     "Samut",
     "Sarkhan",
     "Serra",
+    "Sifa",
     "Sivitri",
     "Sorin",
     "Szat",
@@ -153,6 +157,7 @@ const PLANESWALKER_TYPES: &[&str] = &[
     "Teferi",
     "Teyo",
     "Tezzeret",
+    "Thomil",
     "Tibalt",
     "Tyvar",
     "Ugin",
@@ -163,6 +168,7 @@ const PLANESWALKER_TYPES: &[&str] = &[
     "Vronos",
     "Will",
     "Windgrace",
+    "Worzel",
     "Wrenn",
     "Xenagos",
     "Yanggu",
@@ -191,6 +197,9 @@ const OTHER_TYPES: &[&str] = &[
     "Planet",
     "Equipment",
     "Fortification",
+    "Heartwood",
+    "Vibranium",
+    "Quest",
     "Vehicle",
     "Book",
     "Communicator",
@@ -232,6 +241,7 @@ const OTHER_TYPES: &[&str] = &[
     "Siege",
     "Adventure",
     "Dungeon",
+    "Undercity",
     "Plane",
     "Scheme",
     "Vanguard",
@@ -239,7 +249,7 @@ const OTHER_TYPES: &[&str] = &[
 ];
 
 /// The enchantment types (CR 205.3h).
-const ENCHANTMENT_TYPES: [&str; 13] = [
+const ENCHANTMENT_TYPES: [&str; 14] = [
     "Aura",
     "Background",
     "Cartouche",
@@ -247,6 +257,7 @@ const ENCHANTMENT_TYPES: [&str; 13] = [
     "Class",
     "Curse",
     "Plan",
+    "Quest",
     "Role",
     "Room",
     "Rune",
@@ -256,7 +267,7 @@ const ENCHANTMENT_TYPES: [&str; 13] = [
 ];
 
 /// The artifact types (CR 205.3g).
-const ARTIFACT_TYPES: [&str; 22] = [
+const ARTIFACT_TYPES: [&str; 24] = [
     "Attraction",
     "Blood",
     "Bobblehead",
@@ -268,6 +279,7 @@ const ARTIFACT_TYPES: [&str; 22] = [
     "Food",
     "Fortification",
     "Gold",
+    "Heartwood",
     "Incubator",
     "Infinity",
     "Junk",
@@ -279,6 +291,7 @@ const ARTIFACT_TYPES: [&str; 22] = [
     "Stone",
     "Treasure",
     "Vehicle",
+    "Vibranium",
 ];
 
 /// The land types a player may name (CR 205.3i): "Urza's" is one type, and "Urza's Mine" is it with "Mine".

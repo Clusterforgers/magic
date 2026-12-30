@@ -3,23 +3,31 @@
 
 use mtg_cards::modify::Duration;
 
+use mtg_core::ids::PlayerId;
+
+use crate::choose::Target;
 use crate::events::Event;
 use crate::prohibit::covers;
 use crate::rules::{Rule, RuleEffect};
 use crate::state::GameState;
 
+/// Whether the rule covers one of the players whose turn it is: the players of a team share it (CR 805.4).
+fn covers_any(who: &[Target], active: &[PlayerId]) -> bool {
+    active.iter().any(|player| covers(who, Some(*player), None))
+}
+
 /// The expiries of the rules whose player's next turn is the turn that is ending.
 pub(crate) fn r377_their_turn_over(state: &GameState) -> Vec<Event> {
     let turn = state.turn();
-    let active = turn.active();
+    let active = state.active_players();
     state
         .rule_effects()
         .iter()
         .filter(|effect| effect.duration == Duration::TheirNextTurn && turn.number() > effect.turn)
         .filter(|effect| match &effect.rule {
-            Rule::Cant { who, .. } => covers(who, Some(active), None),
-            Rule::MustAttackAt { turn_of, .. } => turn_of.contains(&active),
-            Rule::MayCast { who, .. } => who.contains(&active),
+            Rule::Cant { who, .. } => covers_any(who, &active),
+            Rule::MustAttackAt { turn_of, .. } => active.iter().any(|p| turn_of.contains(p)),
+            Rule::MayCast { who, .. } => active.iter().any(|p| who.contains(p)),
             _ => true,
         })
         .map(|effect| Event::RuleExpired { id: effect.id })
@@ -33,8 +41,8 @@ pub(crate) fn r377_waits(state: &GameState, effect: &RuleEffect) -> bool {
     effect.duration == Duration::TheirNextTurn
         && (state.turn().number() <= effect.turn
             || match &effect.rule {
-                Rule::Cant { who, .. } => !covers(who, Some(state.turn().active()), None),
-                Rule::MayCast { who, .. } => !who.contains(&state.turn().active()),
+                Rule::Cant { who, .. } => !covers_any(who, &state.active_players()),
+                Rule::MayCast { who, .. } => !who.iter().any(|player| state.is_active(*player)),
                 _ => false,
             })
 }

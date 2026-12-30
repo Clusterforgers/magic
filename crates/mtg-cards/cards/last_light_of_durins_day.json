@@ -46,23 +46,17 @@
                   },
                   "then": [
                     {
-                      "May": {
-                        "effects": [
-                          {
-                            "Search": {
-                              "also": ["Hand"],
-                              "filter": [{ "Subtype": "Dragon" }, { "OwnedBy": "You" }],
-                              "as": "found2"
-                            }
-                          },
-                          { "Move": { "what": { "Bound": "found2" }, "to": { "Battlefield": {} } } },
-                          {
-                            "If": {
-                              "condition": { "Searched": { "zone": "Library" } },
-                              "then": [{ "Shuffle": {} }]
-                            }
-                          }
-                        ]
+                      "Search": {
+                        "also": ["Hand"],
+                        "filter": [{ "Subtype": "Dragon" }, { "OwnedBy": "You" }],
+                        "as": "found2"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found2" }, "to": { "Battlefield": {} } } },
+                    {
+                      "If": {
+                        "condition": { "Searched": { "zone": "Library" } },
+                        "then": [{ "Shuffle": {} }]
                       }
                     }
                   ]

@@ -217,7 +217,7 @@ impl Delayed {
             }
             Duration::UntilEndOfCombatOnYourNextTurn => {
                 turn.number() != self.turn
-                    && turn.active() == self.controller
+                    && state.is_active(self.controller)
                     && turn.step() > Step::EndCombat
             }
             Duration::UntilYourNextEndStep => {

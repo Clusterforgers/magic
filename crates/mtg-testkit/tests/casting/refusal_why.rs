@@ -422,3 +422,29 @@ fn a_refused_play_carries_the_reason_of_the_offer(#[values(2, 3, 4)] players: us
         ))
     );
 }
+
+#[rstest]
+fn a_spell_with_a_land_on_its_back_is_short_of_mana_as_any_other_once_a_land_is_played(
+    #[values(2, 4)] players: usize,
+    #[values(
+        "Blackbloom Rogue // Blackbloom Bog",
+        "Rush of Inspiration // Crackling Falls",
+        "Beyeen Veil // Beyeen Coast",
+        "Valakut Awakening // Valakut Stoneforge"
+    )]
+    name: &str,
+) {
+    let mut driver = table(
+        players,
+        Step::Main1,
+        vec![forest(), card(name)],
+        Vec::new(),
+        Vec::new(),
+    );
+    driver.play_land("Forest").unwrap();
+    let front = name.split(" // ").next().unwrap();
+    assert_eq!(
+        told(&driver, front).map(|(reason, _)| reason),
+        Some(Unplayable::Mana)
+    );
+}

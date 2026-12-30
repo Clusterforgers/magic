@@ -51,11 +51,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
     };
-    let nothing = if *who == Ref::You {
-        nothing_to_choose(cx, effects)?
-    } else {
-        None
-    };
+    let nothing = nothing_to_choose(cx, who, effects)?;
     let players: Vec<PlayerId> = if nothing == Some(Nothing::InPlay)
         || unpayable(cx, effects)?
         || impossible(cx, effects)?
@@ -121,24 +117,34 @@ enum Nothing {
     InPlay,
 }
 
-/// Whether the effects choose an object to move or exile and nothing matches ("you may put a creature card from your hand
-/// onto the battlefield" without one): that can't be done (CR 608.2d). "Up to" one can be none.
-fn nothing_to_choose(cx: &Cx<'_>, effects: &[Effect]) -> Result<Option<Nothing>, ResolveError> {
+/// Whether the effects have the one player asked choose an object to move, exile or put counters on and nothing matches
+/// ("you may put a creature card from your hand onto the battlefield" without one, "each player may put two +1/+1
+/// counters on a creature they control" for a player without a creature): that can't be done (CR 608.2d). "Up to" one
+/// can be none.
+fn nothing_to_choose(
+    cx: &Cx<'_>,
+    asked: &Ref,
+    effects: &[Effect],
+) -> Result<Option<Nothing>, ResolveError> {
     let [
         Effect::Choose {
-            who: Ref::You,
+            who,
             from: Ref::Each(filter),
             count,
             bind,
             ..
         },
-        Effect::Move { what, .. } | Effect::Exile { what, .. },
+        Effect::Move { what, .. }
+        | Effect::Exile { what, .. }
+        | Effect::PutCounters { on: what, .. },
         ..,
     ] = effects
     else {
         return Ok(None);
     };
-    if !matches!(what, Ref::Bound(name) if name == bind)
+    let alone = who == asked && (*who == Ref::You || cx.scope.players(who)?.len() == 1);
+    if !alone
+        || !matches!(what, Ref::Bound(name) if name == bind)
         || cx.scope.amount(&count.min)? < 1
         || !cx.scope.matching(filter)?.is_empty()
     {

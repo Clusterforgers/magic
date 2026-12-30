@@ -19,7 +19,7 @@ use mtg_core::mana::{ManaCost, ManaType};
 use crate::error::PaymentError;
 use crate::mana::{Floating, ManaOption, ManaSource, Payment};
 use crate::mana_plan::{Needs, Weight, select};
-use crate::spend::{Restricted, Step};
+use crate::spend::{Restricted, Step, clj3_locked};
 
 /// The most sources that cost mana an automatic payment uses.
 pub(crate) const CHAIN: usize = 4;
@@ -67,13 +67,13 @@ fn asks(cost: &ManaCost) -> Vec<Ask> {
         .collect()
 }
 
-/// The mana one use of `option` adds, apart into what has no restriction and what has one.
+/// The mana one use of `option` adds, apart into what has no restriction (a rider is none) and what has one.
 fn made_by(option: &ManaOption) -> (Counts, Counts) {
     let made = counts(&option.made());
-    if option.only.is_empty() {
-        (made, [0; 6])
-    } else {
+    if clj3_locked(&option.only) {
         ([0; 6], made)
+    } else {
+        (made, [0; 6])
     }
 }
 
@@ -185,6 +185,7 @@ impl Search<'_> {
                     self.steps.push(Step {
                         source: option.source,
                         paid,
+                        restricted: Vec::new(),
                     });
                     if let Some(found) = self.go(done | (1 << at), next, next_locked) {
                         return Some(found);
@@ -215,6 +216,7 @@ pub(crate) fn schedule(cost: &ManaCost, supply: &Supply<'_>) -> Option<Schedule>
             steps.push(Step {
                 source: option.source,
                 paid: Vec::new(),
+                restricted: Vec::new(),
             });
         }
     }
@@ -243,9 +245,16 @@ fn supply_of<'a>(
     restricted: &[Restricted],
     taps: &[&'a ManaOption],
 ) -> Supply<'a> {
+    let (locked, riding): (Vec<&Restricted>, Vec<&Restricted>) =
+        restricted.iter().partition(|unit| clj3_locked(&unit.only));
+    let of = |units: &[&Restricted]| units.iter().map(|unit| unit.mana).collect::<Vec<_>>();
+    let mut free = counts(pool);
+    for (held, more) in free.iter_mut().zip(counts(&of(&riding))) {
+        *held += more;
+    }
     Supply {
-        free: counts(pool),
-        locked: counts(&restricted.iter().map(|unit| unit.mana).collect::<Vec<_>>()),
+        free,
+        locked: counts(&of(&locked)),
         taps: taps.to_vec(),
     }
 }
@@ -465,7 +474,7 @@ enum Class {
 fn class_of(option: &ManaOption) -> Class {
     if option.is_costly() {
         Class::Costly
-    } else if option.only.is_empty() {
+    } else if !clj3_locked(&option.only) {
         Class::Plain
     } else {
         Class::Restricted
@@ -615,7 +624,7 @@ impl Planner<'_> {
                     }
                     for option in &self.groups[group] {
                         if class_of(option) != Class::Costly
-                            || !option.only.is_empty()
+                            || clj3_locked(&option.only)
                             || self.pinned(group).is_some_and(|tap| option.source != *tap)
                         {
                             continue;
@@ -696,7 +705,7 @@ fn plan(
     let special: Vec<usize> = groups
         .iter()
         .enumerate()
-        .filter(|(_, group)| group.iter().any(|o| o.is_costly() || !o.only.is_empty()))
+        .filter(|(_, group)| group.iter().any(|o| o.is_costly() || clj3_locked(&o.only)))
         .map(|(at, _)| at)
         .take(64)
         .collect();
@@ -1104,7 +1113,7 @@ fn is_covered(cost: &ManaCost, payment: &Payment, sources: &[ManaOption]) -> boo
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a source that costs mana is paid for from the mana made before it, never from its own, in an order the search finds; the plan takes the fewest sources and leaves nothing to spare; floating mana with a restriction pays the cost of the payment only.
+    //! Goal: a source that costs mana is paid for from the mana made before it, never from its own, in an order the search finds, whether or not the mana carries a rider; the plan takes the fewest sources and leaves nothing to spare; floating mana with a restriction pays the cost of the payment only.
     use mtg_core::ids::ObjectId;
     use rstest::rstest;
 
@@ -1193,6 +1202,52 @@ mod tests {
         if let Some(payment) = payment {
             let spent = spent(&cost(spell), &payment, sources).unwrap();
             assert_eq!(spent.0.len(), cost(spell).mana_value() as usize);
+        }
+    }
+
+    /// What a source of the boards below adds and costs: lands, a Signet, filter lands, a prism, a Sol Ring.
+    const KINDS: [(&str, &str); 9] = [
+        ("G", ""),
+        ("U", ""),
+        ("C", ""),
+        ("CC", ""),
+        ("UB", "{1}"),
+        ("GW", "{1}"),
+        ("UU", "{G/U}"),
+        ("R", "{1}"),
+        ("WUBRG", "{5}"),
+    ];
+
+    proptest::proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(400))]
+
+        /// A rider keeps mana from nothing (CR 106.6): the same board with snow lands pays the same costs.
+        #[test]
+        fn mana_with_a_rider_pays_what_the_same_mana_without_one_pays(
+            board in proptest::collection::vec((0usize..KINDS.len(), proptest::bool::ANY), 1..6),
+            spell in proptest::sample::select(vec!["{U}{B}", "{1}{G}", "{W}{U}{B}", "{R}", "{2}{U}{U}", "{4}", "{G}{W}{R}"]),
+        ) {
+            let plain: Vec<ManaOption> = (0u64..)
+                .zip(&board)
+                .map(|(object, (kind, _))| source(object, KINDS[*kind].0, KINDS[*kind].1))
+                .collect();
+            let riding: Vec<ManaOption> = plain
+                .iter()
+                .zip(&board)
+                .map(|(option, (_, snow))| {
+                    let mut option = option.clone();
+                    if *snow {
+                        option.only = vec![mtg_cards::spend::SpendOn::Snow];
+                    }
+                    option
+                })
+                .collect();
+            let (without, with) = (planned(spell, "", &plain), planned(spell, "", &riding));
+            proptest::prop_assert_eq!(without.is_some(), with.is_some(), "{:?} {:?}", without, with);
+            if let Some(payment) = with {
+                let paid = crate::mana::check_payment(&cost(spell), &ManaPool::default(), &riding, &[], 20, &Spend::other(), &payment);
+                proptest::prop_assert!(paid.is_ok(), "{:?} for {:?}", paid, payment);
+            }
         }
     }
 }

@@ -34,11 +34,12 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 
 A judge reads whole games against the Oracle texts and the Comprehensive Rules, which finds what no check of a single card sees: the trigger that did not happen.
 
-- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays four-seat Commander games of bots with fixed seeds and no deck twice, and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
-- The protocol tells each step, spell, ability, target, payment, trigger with its source, death, damage, life change and counter, what the active player was offered and refused, and the table as it changes. A panic ends it with `== END: PANIC`.
+- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays Commander games of bots with fixed seeds and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
+- The protocol tells each step, spell, ability, target, payment, trigger with its source, death, damage, life change and counter, what the active player was offered and refused, the exert, band or enlist an attack was offered and did not take, and the table as it changes. A panic ends it with `== END: PANIC`.
 - Games 1 to 24 are the first round's (precons, real lists and built decks). Games 25 to 72 are the second round's: decks built of cards no earlier table held, drafts included, eight tables of each of six kinds (theft and copies, enchantments that change rules, graveyard, counters and planeswalkers, tokens and sacrifice, spells cast out of turn and from other zones).
-- From game 25 on one seat (the game's number modulo four) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
-- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv` and `judge-2.tsv` (game, turn, events judged, findings, in the second also the plays drawn); `research/judge-1.md` and `judge-2.md` hold the measures.
+- Games 73 to 120 are the third round's: eight duels and eight Two-Headed Giants, mostly between the printed precons of `mtg-campaign`, and 32 pods of precon-shaped decks (the cards of one Commander product in one color identity, the lands and staples such a deck has, then what is played most), with the cards no earlier table held first.
+- From game 25 on one seat (the game's number modulo the seats) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
+- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv`, `judge-2.tsv` and `judge-3.tsv` (game, turn, events judged, findings, from the second on also the plays drawn); `research/judge-1.md`, `judge-2.md` and `judge-3.md` hold the measures.
 
 ## Running
 
@@ -79,6 +80,7 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `logs` | while nobody acts, a step does only its turn-based actions, state-based actions and triggers, and no turn-based action after the abilities of the step went on the stack (CR 117.5, 703.4) | 8 min |
 | `rounds` | all players do a step of a resolution before any does the next (CR 101.4) | with `logs` |
 | `silent` | every activated ability of a permanent in play is offered or refused with a reason | 1 min |
+| `mates` | the abilities of a permanent that wait for a step go on the stack as often, in the same steps, under either player of a Two-Headed Giant team (CR 805.4) | 4 min |
 | `least` | a question of a step's own takes no card for an answer only where the text lets the player choose none | with `logs` |
 
 - On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.

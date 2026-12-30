@@ -1,15 +1,17 @@
-//! Plays whole four-seat Commander games of bots and writes each as a protocol a judge can read (`docs/testing.md`,
+//! Plays whole Commander games of bots and writes each as a protocol a judge can read (`docs/testing.md`,
 //! Judged games): `judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]`. For each game it writes
 //! `game-<n>.md` (what happened, step by step, with what changed on the table) and `cards-<n>.md` (the printed text of
-//! every card that left a library). `--decks` prints the tables and plays nothing. Games 1 to 24 are the first round's;
-//! the later ones have decks of one kind each, and one seat in each (the game's number modulo four) draws some of its
-//! plays.
+//! every card that left a library). `--decks` prints the tables and plays nothing. Games 1 to 24 are the first round's,
+//! 25 to 72 the second's with decks of one kind each, 73 to 120 the third's: eight duels, eight Two-Headed Giants and
+//! pods of precon-shaped decks. From game 25 on one seat (the game's number modulo the seats) draws some of its plays.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used)]
 
 mod decks;
 mod drawn;
+mod third;
 mod words;
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
@@ -51,10 +53,13 @@ fn main() {
     let (first, last) = (number(1, 1), number(2, 24));
     let tables = decks::tables(last);
     if args.iter().any(|arg| arg == "--decks") {
+        let mut seen = HashSet::new();
         for (at, table) in tables.iter().enumerate() {
             for deck in table {
+                let fresh = decks::fresh(deck, &seen);
+                seen.extend(deck.commanders.iter().chain(&deck.cards).cloned());
                 println!(
-                    "{}\t{}\t{}\treplaced {}",
+                    "{}\t{}\t{}\treplaced {}\tunseen {fresh}",
                     at + 1,
                     deck.name,
                     deck.commanders.join(" + "),
@@ -160,7 +165,10 @@ fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, 
                 .collect()
         })
         .collect();
-    let mut setup = GameSetup::new(Arc::new(Commander), seed, cards).with_commanders(commanders);
+    let mut setup = GameSetup::new(Arc::new(Commander), seed, cards)
+        .with_commanders(commanders)
+        .with_house_rules(third::house_rules(n))
+        .with_conjurable(decks::conjurable(table));
     setup.validate_decks = false;
     let mut brains: Vec<_> = (0..table.len())
         .map(|seat| {
@@ -173,6 +181,11 @@ fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, 
         })
         .collect();
     let mut head = opening(n, seed, table);
+    if setup.house_rules.teams.is_some() {
+        head.push_str("- Two-Headed Giant: P0 and P1 against P2 and P3 (CR 810)\n");
+    } else if table.len() == 2 {
+        head.push_str("- A duel of two players (CR 103.8a)\n");
+    }
     let mut draws = (n > decks::FIRST_ROUND).then(|| {
         let seat = n % table.len();
         writeln!(

@@ -9,6 +9,8 @@ mod ce29_saga_sheet;
 mod ce29_siege;
 mod ce6_rulebreaker;
 mod chance_tables;
+mod clj3_subtypes;
+mod clj3_words;
 mod cls3_drops;
 mod cls3_unsaid;
 mod common;

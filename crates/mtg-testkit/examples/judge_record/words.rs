@@ -11,7 +11,9 @@ use mtg_engine::abilities::{AbilityRef, AbilitySource};
 use mtg_engine::ability_reader::{abilities_of, ability};
 use mtg_engine::choose::{Choices, Target};
 use mtg_engine::combat::{AttackTarget, DamageTarget};
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions, Unplayable};
+use mtg_engine::decision::{
+    Answer, AttackOptions, DecisionKind, PriorityAction, PriorityOptions, Unplayable,
+};
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::{GameObject, ObjectKind};
 use mtg_engine::state::GameState;
@@ -330,7 +332,12 @@ impl Scribe {
                         } else {
                             &options.text
                         };
-                        format!("for {}: {text}", self.name(options.source))
+                        let only_no = if options.only_no {
+                            " (it can't be done: no is the only answer)"
+                        } else {
+                            ""
+                        };
+                        format!("for {}: {text}{only_no}", self.name(options.source))
                     }
                     DecisionKind::ChooseMode(options) => {
                         format!("for {}", self.name(options.source))
@@ -349,9 +356,8 @@ impl Scribe {
                             legal.join(", ")
                         )
                     }
-                    DecisionKind::DeclareAttackers(_) | DecisionKind::DeclareBlockers(_) => {
-                        String::new()
-                    }
+                    DecisionKind::DeclareAttackers(options) => self.declined(options, answer),
+                    DecisionKind::DeclareBlockers(_) => String::new(),
                     kind => self.cut(&format!("{kind:?}")),
                 };
                 let answer = self.cut(&format!("{answer:?}"));
@@ -359,6 +365,43 @@ impl Scribe {
                 self.line(&words);
             }
         }
+    }
+
+    /// What the attackers of `answer` could have been exerted, banded or enlisted for and were not.
+    fn declined(&self, options: &AttackOptions, answer: &Answer) -> String {
+        let (attackers, exerted, bands, enlisted) = match answer {
+            Answer::DeclareAttackers(attackers) => (attackers, &[][..], &[][..], &[][..]),
+            Answer::DeclareExerting {
+                attackers,
+                exert,
+                bands,
+                r114_enlist: enlist,
+            } => (attackers, &exert[..], &bands[..], &enlist[..]),
+            _ => return String::new(),
+        };
+        let mut declined = Vec::new();
+        for option in &options.attackers {
+            let id = option.object;
+            if attackers.iter().all(|(attacker, _)| *attacker != id) {
+                continue;
+            }
+            let name = self.name(id);
+            if option.exert && !exerted.contains(&id) {
+                declined.push(format!("exert {name}"));
+            }
+            if option.banding && !bands.iter().any(|band| band.contains(&id)) {
+                declined.push(format!("a band with {name}"));
+            }
+            let enlists = enlisted.iter().any(|(attacker, _)| *attacker == id);
+            if !option.r114_enlist.is_empty() && !enlists {
+                let helpers = self.names_of(option.r114_enlist.iter().copied());
+                declined.push(format!("{name} enlists one of [{helpers}]"));
+            }
+        }
+        if declined.is_empty() {
+            return declined.concat();
+        }
+        format!("(offered and not taken: {})", declined.join("; "))
     }
 
     /// Marks an answer drawn at random in place of the bot's; the questions of a drawn play are answered at random too.
@@ -386,7 +429,8 @@ impl Scribe {
         let passes = matches!(answer, Answer::Priority(PriorityAction::Pass));
         let main = state.turn().step().is_main()
             && state.stack().is_empty()
-            && state.turn().active() == player;
+            && (state.turn().active() == player
+                || (state.shares_turns() && state.are_teammates(state.turn().active(), player)));
         let mut parts = Vec::new();
         let mut list = |label: &str, ids: String| {
             if !ids.is_empty() {
@@ -745,9 +789,15 @@ impl Scribe {
             }
             Event::CreatureDied { object, cause } => {
                 let last = self.shown.get(object).cloned().unwrap_or_default();
+                // A card has left the game with its owner; a token has ceased to exist.
+                let gone = if last.contains(" token") {
+                    "gone (token)"
+                } else {
+                    "gone from the game with its owner"
+                };
                 let to = state
                     .object(*object)
-                    .map_or_else(|| "gone (token)".to_owned(), |card| place(card.zone()));
+                    .map_or_else(|| gone.to_owned(), |card| place(card.zone()));
                 let owner = if last.is_empty() {
                     ""
                 } else {

@@ -111,7 +111,7 @@ pub fn player_effect_sources(
 fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<PlayerEffect> {
     let fixed = rules.no_life_change.contains(&player);
     let [cant_lose, spared, winless, cant_cast] =
-        rules.w17b.w17b_flags(player, state.turn().active());
+        rules.w17b.w17b_flags(player, |turn| state.is_active(turn));
     let cant_cast = cant_cast || rules.cants.iter().any(|ban| ban.stops_casting(player));
     let flags = [
         (cant_lose, PlayerEffect::CantLose),

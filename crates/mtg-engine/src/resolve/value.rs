@@ -60,7 +60,7 @@ use crate::abilities::Cause;
 use crate::announce::{kicked_with, payments, r117_paid_with};
 use crate::characteristics::{Characteristics, controller_of, seen_as};
 use crate::choose::{Choices, Target};
-use crate::choose::{clread23_rechecked, legal_from};
+use crate::choose::{clj3_without_departed, clread23_rechecked, legal_from};
 use crate::keywords::{self, OptionalKind, gift};
 use crate::layers::counts::Kinds;
 use crate::layers::{Held, View, outside};
@@ -1635,7 +1635,7 @@ impl<'a> Scope<'a> {
         let spec = self.specs.get(index)?;
         let mut legal = legal_from(
             self.state,
-            &clread23_rechecked(spec),
+            &clj3_without_departed(self.state, &clread23_rechecked(spec), self.earlier(index)),
             self.source,
             &self.snapshots,
             self.controller,
@@ -2243,6 +2243,13 @@ impl<'a> Scope<'a> {
         let gone = state
             .object(self.source.id)
             .is_none_or(|object| object.counter() != self.source.counter);
+        // An earlier step moved the host away: "exile enchanted creature and all Auras attached to it" (CR 608.2h).
+        if !gone
+            && let Some(left) =
+                (self.departed.iter().rev()).find(|shot| shot.attachments.contains(&self.source.id))
+        {
+            return Some(left.reference());
+        }
         let host = (self.snapshots.iter())
             .filter(|shot| gone && shot.reference() == self.source)
             .find_map(|shot| shot.host)?;
@@ -2526,7 +2533,8 @@ impl<'a> Scope<'a> {
         Ok(found)
     }
 
-    /// The zones a selector looks in: the one it names, the stack for spells, else the battlefield.
+    /// The zones a selector looks in: the one it names, the stack for spells, exile for cards exiled with something, else the
+    /// battlefield.
     fn zones_of(&self, selector: &Selector) -> Vec<Zone> {
         let seats = || (0..self.state.players().len()).map(PlayerId::from_index);
         // "from your hand and/or graveyard" is an `AnyOf` of zones: the objects of each of them are looked at.
@@ -2545,6 +2553,9 @@ impl<'a> Scope<'a> {
         if named.is_empty() {
             return if selector.0.iter().any(on_the_stack) {
                 vec![Zone::Stack]
+            } else if (selector.0.iter()).any(|pred| matches!(pred, Pred::ExiledWith(_))) {
+                // "A creature card exiled with ~" names its zone by itself.
+                vec![Zone::Exile]
             } else {
                 vec![Zone::Battlefield]
             };

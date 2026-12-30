@@ -31,7 +31,7 @@ use crate::abilities::{AbilityRef, AbilitySource, Cause};
 use crate::ability_reader::{provided_here, rul5_kept_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
-use crate::combat::{AttackTarget, DamageForm, DamageTarget};
+use crate::combat::{self, AttackTarget, DamageForm, DamageTarget};
 use crate::counters::CountersChanged;
 use crate::events::{Event, ResolutionOutcome, ZoneCause};
 use crate::library::Surveilled;
@@ -970,16 +970,58 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
     found
 }
 
-/// The attackers of `defender` that no creature blocks once that player has declared blockers ("attacks and isn't
-/// blocked", CR 509.1h).
+/// The attackers of `defender` that no creature blocks once that player, of a Two-Headed Giant team the last of the
+/// two, has declared blockers ("attacks and isn't blocked", CR 509.1h, 805.10d).
 fn w2e_unblocked(post: &GameState, defender: PlayerId) -> Vec<Happened> {
+    if !combat::clj3_side_declared(post, defender) {
+        return Vec::new();
+    }
     post.combat()
         .attackers()
         .iter()
-        .filter(|attacker| !attacker.blocked() && attacker.defender(post) == Some(defender))
+        .filter(|attacker| !attacker.blocked())
+        .filter(|attacker| {
+            attacker
+                .defender(post)
+                .is_some_and(|attacked| combat::defends(post, attacked, defender))
+        })
         .map(|attacker| Happened::Unblocked {
             attacker: attacker.object(),
         })
+        .collect()
+}
+
+/// The attackers `player` blocks with `blocks`, each with its blockers; of a Two-Headed Giant team the last to
+/// declare speaks for both, so that a creature both block becomes blocked once (CR 805.10d).
+fn clj3_blocked(
+    post: &GameState,
+    player: PlayerId,
+    blocks: &[(ObjectId, ObjectId)],
+) -> Vec<Happened> {
+    if !combat::clj3_side_declared(post, player) {
+        return Vec::new();
+    }
+    let pairs: Vec<(ObjectId, ObjectId)> = if post.shares_life() {
+        let attackers = post.combat().attackers().iter();
+        attackers
+            .flat_map(|attacker| {
+                let by = attacker.blockers().iter();
+                by.map(|blocker| (*blocker, attacker.object()))
+            })
+            .collect()
+    } else {
+        blocks.to_vec()
+    };
+    let mut blocked: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
+    for (blocker, attacker) in pairs {
+        match blocked.iter_mut().find(|(of, _)| *of == attacker) {
+            Some((_, blockers)) => blockers.push(blocker),
+            None => blocked.push((attacker, vec![blocker])),
+        }
+    }
+    blocked
+        .into_iter()
+        .map(|(attacker, blockers)| Happened::BecameBlocked { attacker, blockers })
         .collect()
 }
 
@@ -1436,20 +1478,8 @@ fn about_players_and_permanents(
                 blocker: *blocker,
                 attacker: *attacker,
             }));
-            let mut blocked = Vec::new();
             let mut blocking = Vec::new();
-            for (blocker, attacker) in blocks {
-                if !blocked.contains(attacker) {
-                    blocked.push(*attacker);
-                    found.push(Happened::BecameBlocked {
-                        attacker: *attacker,
-                        blockers: blocks
-                            .iter()
-                            .filter(|(_, of)| of == attacker)
-                            .map(|(by, _)| *by)
-                            .collect(),
-                    });
-                }
+            for (blocker, _) in blocks {
                 if !blocking.contains(blocker) {
                     blocking.push(*blocker);
                     found.push(Happened::Blocking {
@@ -1462,6 +1492,7 @@ fn about_players_and_permanents(
                     });
                 }
             }
+            found.extend(clj3_blocked(look.post, *player, blocks));
             found.extend(w2e_unblocked(look.post, *player));
         }
         Event::DamageDealt {
@@ -4144,6 +4175,8 @@ fn delayed(
                 .filter(|shot| shot.counter == source.counter)
                 .map(|shot| Snapshot {
                     x: waiting.snapshot.x,
+                    // A permanent turned over since is not turned again (CR 701.27f, `clj3_face`).
+                    face: waiting.snapshot.face,
                     ..shot
                 })
         };

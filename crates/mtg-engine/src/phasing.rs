@@ -313,7 +313,7 @@ pub(crate) fn fold_out(
 /// A permanent phases in: the same object, with the counters, damage and tapped state it had. It has been under its
 /// controller's control all along, so a controller whose turn it is no longer holds it back for summoning sickness.
 pub(crate) fn fold_in(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
-    let active = state.turn.active();
+    let active = state.active_players();
     let object = state
         .objects
         .get_mut(&id)
@@ -327,7 +327,10 @@ pub(crate) fn fold_in(state: &mut GameState, id: ObjectId) -> Result<(), EngineE
     if phasing.is_some_and(|phasing| phasing.tapped) {
         permanent.tapped = true;
     }
-    if phasing.is_some_and(|phasing| phasing.controller == active) {
+    if let Some(active) = phasing
+        .map(|phasing| phasing.controller)
+        .filter(|player| active.contains(player))
+    {
         permanent.new_to = permanent.sick_for(active).then_some(active);
         permanent.summoning_sick = false;
         permanent.observed = Some(active);

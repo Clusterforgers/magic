@@ -343,6 +343,7 @@ pub(crate) fn r112_split(
                 .map(|option| Step {
                     source: option.source,
                     paid: Vec::new(),
+                    restricted: Vec::new(),
                 })
                 .collect(),
         },

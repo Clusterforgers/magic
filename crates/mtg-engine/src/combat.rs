@@ -327,8 +327,8 @@ impl CombatState {
             .find_map(|(object, target)| (*object == id).then_some(*target))
     }
 
-    /// Whether `id` is an attacking creature no creature was declared to block, once its defending player has declared
-    /// blockers (CR 509.1h).
+    /// Whether `id` is an attacking creature no creature was declared to block, once its defending player, with a team
+    /// that shares its turns the whole team, has declared blockers (CR 509.1h, 805.10d).
     pub(crate) fn is_unblocked(&self, state: &GameState, id: ObjectId) -> bool {
         self.attackers.iter().any(|a| {
             a.object == id
@@ -336,6 +336,7 @@ impl CombatState {
                 && a.defender(state)
                     .map_or(!self.blockers_declared.is_empty(), |defender| {
                         self.blockers_declared.contains(&defender)
+                            && clj3_side_declared(state, defender)
                     })
         })
     }
@@ -849,7 +850,7 @@ pub fn attack_cost(
 /// Whether `player` defends against attacks on `attacked`: they are that player, or a teammate when the team is
 /// attacked as one (Two-Headed Giant), so either of its players blocks any creature attacking it. Players who share
 /// their turns but not their life defend only themselves.
-fn defends(state: &GameState, attacked: PlayerId, player: PlayerId) -> bool {
+pub(crate) fn defends(state: &GameState, attacked: PlayerId, player: PlayerId) -> bool {
     attacked == player || (state.shares_life() && state.are_teammates(attacked, player))
 }
 
@@ -868,6 +869,16 @@ pub(crate) fn defending_players(state: &GameState) -> Vec<PlayerId> {
                 .any(|a| a.defender(state).is_some_and(|d| defends(state, d, *p)))
         })
         .collect()
+}
+
+/// Whether every player who defends with `defender` has declared blockers: a Two-Headed Giant team blocks as one
+/// (CR 805.10d), though the engine asks each player for theirs.
+pub(crate) fn clj3_side_declared(state: &GameState, defender: PlayerId) -> bool {
+    !state.shares_life()
+        || defending_players(state)
+            .into_iter()
+            .filter(|player| defends(state, defender, *player))
+            .all(|player| state.combat().blockers_declared().contains(&player))
 }
 
 /// The attacking creatures for whom `player` is the defending player, in the order they attack.

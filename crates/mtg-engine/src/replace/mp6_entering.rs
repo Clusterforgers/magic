@@ -161,11 +161,20 @@ impl Pass<'_> {
 
     /// The state with `object` on the battlefield under the player it enters under and as the copy the batch makes it;
     /// `None` when it is judged as it lies now: no copy, face up, that player controls it already and no card of the game
-    /// changes what permanents are. One that enters face down is a 2/2 creature without a name (CR 708.2a).
+    /// changes what permanents are, and nothing was chosen as it enters. One that enters face down is a 2/2 creature without a name (CR 708.2a).
     pub(super) fn mp6_as_entered(&self, object: ObjectId) -> Option<GameState> {
         let copy = self.entering_copy(object).cloned();
         let card = self.state.object(object)?;
         let under = self.entering_controller(object)?;
+        // "This creature is the chosen type" counts from the choice on, which is made as the permanent enters.
+        let chosen = self.slots.iter().find_map(|slot| match &slot.item {
+            Item::One(Event::Entered {
+                object: entered,
+                chosen: Some(chosen),
+                ..
+            }) if *entered == object => Some(chosen.clone()),
+            _ => None,
+        });
         let possible = &self.state.possible;
         let changes =
             (possible.mp6_changes || possible.clread27_grants) && card.permanent().is_none();
@@ -178,6 +187,7 @@ impl Pass<'_> {
         if copy.is_none()
             && !changes
             && !face_down
+            && chosen.is_none()
             && controller_of_object(self.state, card) == under
         {
             return None;
@@ -196,12 +206,12 @@ impl Pass<'_> {
             })?;
             apply_event(&mut after, enters).ok()?;
         }
-        if controller_of_object(&after, after.object(object)?) != under {
+        if chosen.is_some() || controller_of_object(&after, after.object(object)?) != under {
             let entered = Event::Entered {
                 object,
                 tapped: false,
                 controller: under,
-                chosen: None,
+                chosen,
             };
             apply_event(&mut after, &entered).ok()?;
         }

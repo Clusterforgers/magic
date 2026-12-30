@@ -13,7 +13,8 @@ use crate::zones::Zone;
 /// to its other face, all together, in the order the reference lists them (CR 701.28a). Anything else is passed over: a
 /// token, a card of another layout, a card in another zone, a player, an object that changed zones since it was named and
 /// a name that repeats (CR 701.28c). An ability of a permanent that tries to transform it does nothing when the
-/// permanent has transformed since the ability was put on the stack (CR 701.28f).
+/// permanent has transformed since the ability was put on the stack, or since its delayed trigger was set up (CR
+/// 701.27f).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Transform { what } = effect else {
         return Err(wrong_effect("Transform"));
@@ -34,21 +35,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 }
 
 /// Whether `object` is the source of the ability that resolves and has been turned over since the ability was put on the
-/// stack: it is not the face the ability's snapshot of it shows.
+/// stack or its delayed trigger was set up: it is not the face it showed then.
 fn turned_since_stacked(cx: &Cx<'_>, object: &GameObject) -> bool {
     let reference = object.reference();
     if cx.scope.source != reference {
         return false;
     }
-    let Some(then) = cx
-        .scope
-        .snapshots
-        .iter()
-        .find(|snapshot| snapshot.reference() == reference)
-    else {
-        return false;
-    };
-    then.face != object.face()
+    cx.state()
+        .object(cx.resolving.object())
+        .and_then(GameObject::ability)
+        .is_some_and(|ability| ability.clj3_face != object.face())
 }
 
 #[cfg(test)]

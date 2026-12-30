@@ -1762,9 +1762,50 @@ fn check_pool(
     Ok(pool.floating(spend))
 }
 
+/// Notes on each step which mana with a rider its cost takes, once the mana without one is gone, and gives all of it: a
+/// Signet's {1} is paid with the mana of a snow land.
+fn clj3_riders_paid(
+    steps: &mut [Step],
+    payment: &Payment,
+    sources: &[ManaOption],
+) -> Vec<Restricted> {
+    let mut plain: Vec<ManaType> = payment.pool.clone();
+    let mut riding: Vec<Restricted> = payment.restricted.clone();
+    riding.retain(|unit| !crate::spend::clj3_locked(&unit.only));
+    let mut used = Vec::new();
+    for step in steps {
+        for mana in &step.paid {
+            if let Some(at) = plain.iter().position(|held| held == mana) {
+                plain.remove(at);
+            } else if let Some(at) = riding.iter().position(|unit| unit.mana == *mana) {
+                step.restricted.push(riding.remove(at));
+            }
+        }
+        used.extend(step.restricted.iter().cloned());
+        let Some(option) = sources.iter().find(|o| o.source == step.source) else {
+            continue;
+        };
+        if option.only.is_empty() {
+            plain.extend(option.made());
+        } else if !crate::spend::clj3_locked(&option.only) {
+            riding.extend(option.made().into_iter().map(|mana| Restricted {
+                mana,
+                only: option.only.clone(),
+                lasts: ManaLasts::Step,
+            }));
+        }
+    }
+    used
+}
+
 /// The mana of `spent` told apart: what came from restricted mana (the payment's own, or what a tap adds), which is
-/// spent before mana without a restriction.
-fn split_spent(spent: Vec<ManaType>, payment: &Payment, sources: &[ManaOption]) -> Spent {
+/// spent before mana without a restriction; `used` is what the costs of the sources took of it.
+fn split_spent(
+    spent: Vec<ManaType>,
+    payment: &Payment,
+    sources: &[ManaOption],
+    used: &[Restricted],
+) -> Spent {
     let mut units: Vec<Restricted> = payment.restricted.clone();
     for tap in &payment.taps {
         if let Some(option) = sources.iter().find(|o| o.source == *tap)
@@ -1789,6 +1830,11 @@ fn split_spent(spent: Vec<ManaType>, payment: &Payment, sources: &[ManaOption]) 
                     lasts: ManaLasts::Step,
                 }));
             }
+        }
+    }
+    for unit in used {
+        if let Some(at) = units.iter().position(|held| held == unit) {
+            units.remove(at);
         }
     }
     let mut restricted = Vec::new();
@@ -2054,14 +2100,16 @@ fn check_expanded(
                     .map(|tap| Step {
                         source: *tap,
                         paid: Vec::new(),
+                        restricted: Vec::new(),
                     })
                     .collect();
                 (made, steps)
             })
         };
         match outcome {
-            Ok((made, steps)) => {
-                let mut paid = split_spent(made, payment, &sources);
+            Ok((made, mut steps)) => {
+                let used = clj3_riders_paid(&mut steps, payment, &sources);
+                let mut paid = split_spent(made, payment, &sources, &used);
                 paid.steps = steps;
                 return Ok(paid);
             }

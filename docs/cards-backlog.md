@@ -313,8 +313,16 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (ce8c) Two batches of cards put into one graveyard before its owner is asked are both put in order (CR 404.3); `Event::Ce8GraveTogether` keeps the later batch alone (`ce8_graves.rs`)
 - [ ] (rul4b) The player chooses which `{2/X}` symbols of a reduced cost are paid with the generic half when every color is at hand (CR 601.2b, 601.2f); `announce/ce8_scarce_half.rs` takes the color with the fewest sources
 - [ ] (clj1e) The caster chooses which token fights which creature (Ezuri's Predation draws the pairs at random), asked only while the tokens differ
-- [ ] (clj2a) The record of a judged game names the exert an attack was offered and did not take
 - [ ] (clj2b) Every "you may" of the pool is asked on a board without the means for it, and yes is refused or not asked (CR 608.2d)
+- [ ] (clj3a) The free first mulligan is for games of more than two players and for Brawl, whatever the format; the house rule and the lobby show the default of the table's size (CR 103.5c)
+- [ ] (clj3b) A cost that removes counters from among permanents asks which counter of which permanent goes when more than one will do (`Part::Among`: Sanctuary Warden, 19 cards)
+- [ ] (clj3c) A search for "exactly two" takes two or none (Burning-Rune Demon, Turtles Forever)
+- [ ] (clj3d) A player orders all triggers they control that wait at once, also those of a permanent under their control for a time (the monarch beside a borrowed creature, `triggers/queue.rs`)
+- [ ] (clj3e) "For each card put into a graveyard or library this way" counts where a commander went after its owner chose (The Great Aurora, a draft)
+- [ ] (clj3f) A first target that leaves no legal second one is not offered (Breaking of the Fellowship and eight more, `unmet_in_turn`)
+- [ ] (clj3g) Winter, Cynical Opportunist takes only a set of cards with four or more card types among them
+- [ ] (clj3h) Arachne, Psionic Weaver looks at the hand before the type is asked (`ChooseAfter`)
+- [ ] (clj3i) The judged record has words for hideaway, partner with, cascade and scry triggers and for each "you may" (now "no words given"), and writes no announced mana ability as on the stack
 
 ## Layouts
 

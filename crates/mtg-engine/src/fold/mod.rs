@@ -505,13 +505,13 @@ fn rul6_new_since_the_upkeep(state: &mut GameState) {
         .map(|id| (*id, controller_of(state, *id)))
         .collect();
     for (id, controller) in held {
+        let active = controller.filter(|player| state.is_active(*player));
         if let Some(perm) = state
             .objects
             .get_mut(&id)
             .and_then(|o| o.permanent.as_mut())
         {
-            perm.new_to = controller
-                .filter(|player| state.turn.active() == *player && perm.sick_for(*player));
+            perm.new_to = active.filter(|player| perm.sick_for(*player));
         }
     }
 }
