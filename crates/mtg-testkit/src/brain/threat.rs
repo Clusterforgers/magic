@@ -15,7 +15,7 @@ use mtg_cards::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::eval::{creature_value, permanent_value};
+use super::eval::{creature_value, looks_ahead, permanent_value};
 use super::knobs::{Rule, follows};
 use super::rules;
 use super::seen::{Body, Seen};
@@ -419,10 +419,64 @@ pub fn rivalry_lean(seen: &Seen<'_>, player: PlayerId) -> f64 {
     knobs.rival * f64::from(hit_us.min(12)) - knobs.spread * f64::from(taken.min(12))
 }
 
-/// `player`'s worth as the target of the seat's attacks and harmful spells at a table of several opponents: their
-/// threat ([`player_threat`], where life counts for them) and the [`rivalry_lean`]; low life alone adds nothing.
+/// What the root of the worth of a player's board adds to their [`danger`].
+const DANGER_BOARD: f64 = 1.3;
+/// What each card in hand adds to it.
+const DANGER_CARD: f64 = 2.0;
+/// What each mana source adds to it.
+const DANGER_MANA: f64 = 1.7;
+/// What each point of life adds to it.
+const DANGER_LIFE: f64 = 0.45;
+/// The danger that makes a player as likely again as another to win: Euler's number times.
+pub const DANGER_SCALE: f64 = 10.0;
+
+/// The [`danger`] of a side by the worth of its board, its cards in hand, its mana sources and its life.
+pub fn danger_of(board: f64, cards: f64, sources: f64, life: i32) -> f64 {
+    DANGER_BOARD * board.max(0.0).sqrt()
+        + DANGER_CARD * cards
+        + DANGER_MANA * sources
+        + DANGER_LIFE * f64::from(life.max(0))
+}
+
+/// How near `player` is to winning, by what the winners of whole games had more of than the others while the game was
+/// still open (`examples/aim_watch`): life, mana and cards in hand, and a board that counts less the bigger it is.
+pub fn danger(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
+    let (mut board, mut sources) = (0.0, 0);
+    for body in bodies.iter().filter(|body| body.controller == player) {
+        if body.is_land() || body.makes_mana {
+            sources += 1;
+        }
+        if !body.is_land() {
+            board += object_threat(seen, body, bodies);
+        }
+    }
+    danger_of(
+        board,
+        count(seen.hand_size(player).min(8)),
+        count(sources),
+        seen.life(player),
+    )
+}
+
+/// The chance of each of several sides to win against the others, by the [`danger`] of each.
+pub fn chances(dangers: &[f64]) -> Vec<f64> {
+    let most = dangers.iter().copied().fold(f64::MIN, f64::max);
+    let keen = super::knobs::knobs().keen / DANGER_SCALE;
+    let odds: Vec<f64> = dangers.iter().map(|d| (keen * (d - most)).exp()).collect();
+    let all: f64 = odds.iter().sum();
+    odds.into_iter().map(|odd| odd / all).collect()
+}
+
+/// `player`'s worth as the target of the seat's attacks and harmful spells at a table of several opponents: how near
+/// they are to winning ([`danger`]) and the [`rivalry_lean`]; low life alone adds nothing. A brain that does not search
+/// ahead goes by the threat on the board ([`player_threat`]): it cannot see what an attack at the likely winner costs.
 pub fn aim_worth(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
-    player_threat(seen, player, bodies) + rivalry_lean(seen, player)
+    let threat = if follows(Rule::Contender) && looks_ahead() {
+        danger(seen, player, bodies)
+    } else {
+        player_threat(seen, player, bodies)
+    };
+    threat + rivalry_lean(seen, player)
 }
 
 /// A small count as a float.
@@ -433,7 +487,8 @@ fn count(n: usize) -> f64 {
 #[cfg(test)]
 mod tests {
     //! Goal: card traits are read from the rules of real cards, and interaction ranks wipes above counters above
-    //! removal above tricks.
+    //! removal above tricks. A player's danger grows with everything the winners have more of, whoever sits there, and
+    //! the chances to win follow it.
     use rstest::rstest;
 
     use super::*;
@@ -459,5 +514,64 @@ mod tests {
         assert!(worth("Counterspell") > worth("Doom Blade"));
         assert!(worth("Doom Blade") > worth("Giant Growth"));
         assert!(worth("Giant Growth") > worth("Grizzly Bears"));
+    }
+
+    #[rstest]
+    #[case::board([40.0, 3.0, 5.0], 30, [20.0, 3.0, 5.0], 30)]
+    #[case::cards([20.0, 5.0, 5.0], 30, [20.0, 3.0, 5.0], 30)]
+    #[case::mana([20.0, 3.0, 8.0], 30, [20.0, 3.0, 5.0], 30)]
+    #[case::life([20.0, 3.0, 5.0], 38, [20.0, 3.0, 5.0], 30)]
+    #[case::the_builder_before_the_bigger_board([10.0, 6.0, 9.0], 36, [30.0, 1.0, 5.0], 20)]
+    fn who_is_ahead_is_the_likelier_winner(
+        #[case] ahead: [f64; 3],
+        #[case] life: i32,
+        #[case] behind: [f64; 3],
+        #[case] lower: i32,
+    ) {
+        let more = danger_of(ahead[0], ahead[1], ahead[2], life);
+        let less = danger_of(behind[0], behind[1], behind[2], lower);
+        assert!(more > less);
+        let chances = chances(&[less, more, less]);
+        assert!(chances[1] > chances[0] && chances[0] > 0.0);
+        assert!((chances[0] - chances[2]).abs() < 1e-12);
+        assert!((chances.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn chances_are_shares_of_one(dangers in proptest::collection::vec(0.0..500.0_f64, 1..6)) {
+            let chances = chances(&dangers);
+            proptest::prop_assert!((chances.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+            for (at, chance) in chances.iter().enumerate() {
+                proptest::prop_assert!((0.0..=1.0 + 1e-9).contains(chance));
+                for (other, theirs) in chances.iter().enumerate() {
+                    proptest::prop_assert!(dangers[at] < dangers[other] || chance >= theirs);
+                }
+            }
+        }
+    }
+
+    /// Equal boards are worth the same as a target in every seat.
+    #[rstest]
+    fn equal_boards_are_equal_targets(
+        #[values(0, 1, 2, 3)] seat: usize,
+        #[values(3, 40)] life: i32,
+    ) {
+        use crate::cards::{creature, forest};
+        use crate::scenario::{Scenario, ready};
+        let mut scenario = Scenario::new(4);
+        for at in 0..4 {
+            let mut board: Vec<_> = (0..4).map(|_| ready(forest())).collect();
+            board.push(ready(creature("Bear", 2, &[], 2, 2)));
+            scenario = scenario.battlefield(at, board).life(at, life);
+        }
+        let engine = scenario.build().unwrap();
+        let seen = Seen::new(engine.state(), PlayerId::from_index(seat));
+        let bodies = seen.bodies();
+        let worths: Vec<f64> = (seen.opponents().into_iter())
+            .map(|player| aim_worth(&seen, player, &bodies))
+            .collect();
+        assert_eq!(worths.len(), 3);
+        assert!(worths.iter().all(|worth| (worth - worths[0]).abs() < 1e-9));
     }
 }

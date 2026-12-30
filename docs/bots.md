@@ -63,7 +63,7 @@ Easy plays a land when it can, else a random legal answer that aims nothing at t
 - **Evaluation** (`brain/eval.rs`): life, cards, permanents and mana per team, the threat model's engine values, and interaction in hand at its hold value. A card that draws or makes tokens once is no engine. A permanent is worth more on the table than in hand.
 - **Hold value**: 4 plus 1.6 per card in the opponents' hands, up to five cards. Wipes count 1.4 of it, counters 1.0, removal 0.8, fogs 0.6, burn 0.5, tricks 0.35; each further piece half the one before. Spending an answer has to beat keeping it.
 - **Threat model** (`brain/threat.rs`): card traits read once from the rules (engines, tutors, counters, removal, wipes, burn, fogs, tricks, flash); a permanent's danger beyond its body; a player's threat (board, engines, hand, mana, life).
-- **Several opponents** (`Knobs::archenemy`): attacks, burn and removal aim by threat, never at low life alone; only a kill that gets past every blocker counts low life. Opposing life counts flat. `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent).
+- **Whom to attack** (`threat::danger`, `combat::aims`, `knobs::Rule` 113 to 116): with several opponents (`Knobs::archenemy`) attacks, burn and removal go by each one's chance to win, from what the winners of whole games had more of than the others: 0.45 a point of life, 1.7 a mana source, 2.0 a card in hand and 1.3 times the root of the board's worth, ten points for each factor e (`Rule::Contender`; a level that does not search ahead goes by the threat instead). An attack's worth is that chance times the damage that no blocker makes a loss, so blockers count by what they stop and not by their number (`Rule::Through`). A sure kill comes first, low life alone adds nothing. `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent). The evaluation counts the opponents by the same chance, together as much as counted one by one when the decision was asked, so a simulation gains little by the end of a weak player and most by harm to the likely winner; against one opponent nothing changes (`Rule::Rivals`, `eval::facing`). One simulation chooses how to attack; another opponent is tried only when worth three quarters of the first (`Rule::Steady`). Nothing here reads who sits at a seat or which deck they play: equal boards are equal targets.
 - **Walls** (`Rule::Walls`): a creature that cannot attack, or deals no damage, counts half its toughness.
 - **Deaths and toughness** (`brain/leavings.rs`, `Rule::Leavings`; `Body::strength`, `Rule::Sturdy`): a creature that leaves something as it dies is worth less to kill and more to trade. One that deals damage by its toughness attacks and blocks by it, and a defender that may attack does.
 - **What comes later** (`brain/later.rs`, `Rule` 98, 101 and 109 to 111): a position counts what is set for later turns and shows on no permanent, by one estimate of what an ability brings over the next two or three turns (`aim::use_worth`).
@@ -255,7 +255,11 @@ Games that measure bots use these windows, because a bot that waits for a moment
 - The summary gives Elo with a 95% interval, the longest answer of both sides, what the searches did and how well the evaluation names the winner (`examples/probe`), the budget-cut judgements and the search overrides (`deep::tally`).
 - `MISSED=1` simulates every main-phase and end-step pass of the strong side and counts the plays that beat it (`MISSED=fast` planeswalkers only, `MISSED_SHOW=1` names cards).
 - A gain is shown when the SPRT accepts it or the 95% interval of the score lies above 50%, without a lost case of the suite. An even result is no gain; the tables under [Measured](#measured) say what stayed all the same and why.
-- A rule is measured on seeds it was not made on. Seeds below 1,971,000 are used.
+- A rule is measured on seeds it was not made on. Seeds below 1,990,000 are used.
+
+### Whom bots attack
+
+`aim_watch play <mixed|alike> <level> <games> <first seed> <threads> <out.jsonl> [<other level>]` plays four-seat pods and writes for each attack every opponent it could go at with their threat, blockers, life, hand, mana and recent damage, whom it went at, and who won; `report <out.jsonl>...` reads them. `mixed` seats a precon, a tuned deck with ramp, engines and blockers, and two bots with other precons, `alike` four precons. With another level it is a match, each deal played both ways.
 
 ### Questions and searches
 
@@ -306,12 +310,12 @@ Intervals are 95%, over deals played both ways; "equal work" is a paced level (`
 
 ### Suite scores
 
-| Level | Suite (190 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
+| Level | Suite (194 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
 | --- | --- | --- | --- | --- | --- |
-| Easy | 35% | 5/11 | 7/36 | 8/31 | 17/37 |
-| Normal | 97% | 11/11 | 35/36 | 31/31 | 32/37 |
-| Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
-| Very Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
+| Easy | 34% | 5/11 | 7/36 | 8/31 | 17/37 |
+| Normal | 97% | 11/11 | 36/36 | 31/31 | 32/37 |
+| Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
+| Very Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
 
 The longest Very Hard answer in the suite is 1.1 s.
 
@@ -422,6 +426,43 @@ Rules 60 to 69, Normal with them against without (`sense=59`):
 | With several opponents at the planeswalkers of the player the attack goes at alone, against the kept form | pods, swapped in | 49.1 ± 2.4% | 49.6 ± 1.3% | 400 | no: no gain |
 
 Creatures the aimed player's blockers hold off attack another open player already, so an attack at a planeswalker that gives up nothing does not occur with several opponents.
+
+### Whom bots attack, measured
+
+At a table of four (`examples/aim_watch`, attacks beside chance, which is 1; Very Hard is `veryhard*0.3`, `mixed` pods from 1980000), without and with rules 113 to 116:
+
+| | Very Hard, 90 pods without | Very Hard, 60 pods with | Normal, former side of 228 match deals | Normal, changed side |
+| --- | --- | --- | --- | --- |
+| At the likeliest to win | 0.99 [0.92, 1.05] | 1.40 [1.31, 1.48] | 1.10 [1.05, 1.14] | 1.19 [1.14, 1.24] |
+| At the least likely | 1.08 [1.01, 1.15] | 0.66 [0.59, 0.72] | 1.00 [0.97, 1.04] | 0.91 [0.87, 0.96] |
+| At the lowest life | 1.11 [1.05, 1.18] | 1.02 [0.95, 1.10] | 1.14 [1.10, 1.18] | 1.14 [1.10, 1.19] |
+| At the later winner, first three quarters | 0.89 [0.76, 1.00] | 0.85 [0.70, 1.03] | 0.78 [0.72, 0.84] | 0.86 [0.80, 0.94] |
+| At the later winner, last third | 0.63 [0.50, 0.75] | 0.95 [0.78, 1.12] | | |
+| On the seat attacked most | 1.05 [1.01, 1.09] | 1.02 [0.97, 1.06] | | |
+| Where the seat's last one went | 1.22 [1.14, 1.31] | 1.16 [1.07, 1.25] | 1.26 [1.20, 1.31] | 1.25 [1.19, 1.32] |
+| Where another seat's last one went | 1.28 [1.19, 1.37] | 1.00 [0.88, 1.11] | 1.18 [1.13, 1.24] | 1.14 [1.08, 1.20] |
+| The precon player's share of both people's | 0.52 [0.46, 0.57] | 0.51 [0.45, 0.56] | | |
+
+- The likeliest to win, by `threat::danger`, wins 1.45 [1.30, 1.59] times as often as chance. The later winner is not met earlier on Very Hard within these intervals; an opponent held down no longer wins, so that line understates pressure at the right one.
+- No lean on the precon player shows in pods of bots; the weight falls on whoever is weak or was hit, who may be anyone.
+- Causes: the evaluation subtracted every opponent's whole standing, so the end of a weak player outweighed harm to the leader; one simulation chose the victim; blockers counted by number, which takes away 12% of the doubt about Normal's choice, 3% with all four rules; the threat counted little of life, mana and cards.
+- Suspicions: spared behind blockers, yes; threat read from the standing board, yes; hit again once hit, yes; the same victim for all bots, yes (1.28). Suite cases `fly_over_the_leaders_giants`, `meet_the_one_who_builds_up`, `spare_the_one_hit_before` and `leave_the_dying_for_the_leader`: `hard*1` and `veryhard*0.3` fail all four without the rules and pass them with them, and Normal passes three. At a larger budget both miss the first, with the rules or without, as they do `remove_the_leaders_threat`, which `hard*1` and `veryhard*0.3` pass. `pressure_the_leader` passes at every level from Normal on. With rule 113 Hard and Very Hard no longer pass `counter_the_leaders_bomb`: in the search the leader turns on the seat whether the spell is countered or not.
+- Hard, both sides of 13 match deals (`hard*0.2`): at the likeliest to win 1.18 [0.97, 1.36] and 1.36 [1.21, 1.53], at the least likely 0.96 [0.81, 1.12] and 0.66 [0.54, 0.81].
+- Four like decks, Normal with rule 113: at the likeliest 1.12 [0.98, 1.25] in 33 pods without the rules and 1.49 [1.39, 1.58] in 45 with them, on the seat attacked most 1.06 [0.99, 1.15] and 1.01 [0.95, 1.06].
+- Slips per 100 pods (`bot_sense`, Normal, 24 pods from 1989500): 225 ± 97 without the rules, 188 ± 81 with them, a difference of 38 ± 97: undecided.
+- Removal and other harm to permanents does not lean this way: it goes at the likeliest to win 1.65 [1.48, 1.85] times as often as chance without the rules and 1.76 [1.60, 1.93] with them, at the lowest life 0.85 and 0.71. Planeswalkers stay unattacked while several sides oppose.
+
+| Changed against former bots | Won | Opponents outlasted | Deals | |
+| --- | --- | --- | --- | --- |
+| Very Hard (`veryhard*0.2`), from 1987000 | 53.3 ± 8.4% | 54.2 ± 5.5% | 60 | kept |
+| Very Hard on a clock (0.3 of a live one), from 1989200 | 61.8 ± 15.8% | 48.5 ± 9.1% | 17 | undecided |
+| Hard (`hard*0.2`), from 1987000 | 53.8 ± 20.6% | 51.9 ± 13.8% | 13 | undecided |
+| Normal without rule 113, from 1988000 | 50.2 ± 3.7% | 50.3 ± 2.1% | 228 | kept |
+| Normal with rule 113, from 1988000 | 49.1 ± 4.7% | 47.1 ± 2.8% | 170 | no: it cannot see what an attack at the likely winner costs, so 113 waits for a level that searches ahead |
+| Normal without rule 115, from 1988000 | 45.6 ± 8.1% | 42.2 ± 5.0% | 45 | no |
+| Very Hard, the opponents at a fixed weight of 3 in the evaluation, from 1985000 | 38.2 ± 13.4% | 43.4 ± 6.7% | 17 | no: too bold against the last opponent |
+| Hard (`hard*0.2`), at a fixed weight of 1, from 1986000 | 25.0 ± 33.5% | 27.1 ± 11.7% | 6 | no: too tame |
+| Very Hard without rule 115, from 1987000 | 50.0 ± 18.5% | 46.9 ± 11.1% | 8 | no: fails the suite's cases |
 
 ### Blocks by arithmetic
 

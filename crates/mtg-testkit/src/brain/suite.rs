@@ -6,6 +6,7 @@
 //! a [`Judge::Outcome`] case lets the brain play seat 0 while every other seat answers passively
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
+mod aims;
 mod clash;
 mod mends;
 mod picks;
@@ -1920,6 +1921,7 @@ pub fn cases() -> Vec<Case> {
     ];
     all.extend(plays::cases());
     all.extend(pick_cases());
+    all.extend(aims::cases());
     all
 }
 

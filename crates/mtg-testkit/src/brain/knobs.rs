@@ -53,6 +53,11 @@ pub struct Knobs {
     pub rival: f64,
     /// What each point of damage an opponent took lately, past the least-hit opponent, takes from focusing them.
     pub spread: f64,
+    /// How sharply the chance to win tells opponents apart ([`super::threat::chances`]); 0 counts them alike.
+    pub keen: f64,
+    /// What the opponents, each counted by their chance to win, weigh in the evaluation, as a share of what they weigh
+    /// counted alike.
+    pub rivals: f64,
     /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
     /// (`main-<level>` of `examples/bot_tournament.rs`).
     pub sense: f64,
@@ -291,6 +296,16 @@ pub enum Rule {
     Holds = 111,
     /// Only a creature that lessens the attacks to come stays home for them ([`super::combat::safe_attack`]).
     VainGuard = 112,
+    /// Whom the seat goes at is read from what wins games: life, mana and cards in hand beside the table
+    /// ([`super::threat::danger`]), by a brain that searches ahead.
+    Contender = 113,
+    /// An attack goes where the damage no blocker makes a loss lowers an opponent's chance to win most, not away from
+    /// blockers by their number ([`super::combat::aims`]).
+    Through = 114,
+    /// The evaluation weighs each opponent by their chance to win, not the strongest alone.
+    Rivals = 115,
+    /// Among several opponents a simulation chooses the creatures of an attack, not whom it goes at.
+    Steady = 116,
 }
 }
 
@@ -359,6 +374,8 @@ impl Knobs {
         archenemy: 1.0,
         rival: 0.4,
         spread: 0.2,
+        keen: 1.0,
+        rivals: 1.0,
         sense: 119.0,
         without: 0.0,
         only: 0.0,
