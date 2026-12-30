@@ -55,15 +55,15 @@ export interface PhaseCountdown {
   next?: string
   /** The sentence for a screen reader and the tooltip. */
   title: string
-  /** The words where room is short: the next phase and its rounds ("P1 in 3", "P2 in 4"), else the one in force ("P2"). */
+  /** The words where room is short: the next phase and its rounds ("Phase 1 in 3"), else the one in force ("Phase 2"). */
   short: string
   /** The place of the phase the pill names: the one to come before any began, else the one in force. */
   named: number
 }
 
-/** "P1 in 3": a countdown where room is short. */
+/** "Phase 1 in 3": a countdown where room is short. */
 function shortCountdown(at: number, rounds: number): string {
-  return `P${at + 1} in ${Math.max(1, rounds)}`
+  return `${phaseLabel(at)} in ${Math.max(1, rounds)}`
 }
 
 /** The phase pill of a reworked boss: the countdown to Phase 1, then the phase in force with the countdown to the next. */
@@ -78,7 +78,7 @@ export function phaseCountdown(view: BossView): PhaseCountdown | null {
       : `${phaseLabel(upcoming)} ${roundsWords(view.phase_in)}`
   if (current < 0) {
     const label = countdown ?? phaseLabel(0)
-    const short = view.phase_in === undefined ? 'P1' : shortCountdown(0, view.phase_in)
+    const short = view.phase_in === undefined ? phaseLabel(0) : shortCountdown(0, view.phase_in)
     return { label, begun: false, title: `${label}.`, short, named: 0 }
   }
   const now = phases[current]
@@ -86,7 +86,7 @@ export function phaseCountdown(view: BossView): PhaseCountdown | null {
   const title = `${phaseLabel(current)}: ${label}${countdown === undefined ? '' : `. ${countdown}`}.`
   const short =
     countdown === undefined || view.phase_in === undefined
-      ? `P${current + 1}`
+      ? phaseLabel(current)
       : shortCountdown(upcoming, view.phase_in)
   return {
     label,

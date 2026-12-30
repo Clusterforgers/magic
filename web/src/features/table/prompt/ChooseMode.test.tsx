@@ -30,7 +30,8 @@ function mount(over: Partial<ModeOptions> = {}, source = spell.id) {
   const table = renderDecision({ ChooseMode: options })
   const list = (): HTMLElement => screen.getByRole('group', { name: 'Modes' })
   const mode = (place: number): HTMLElement => must(within(list()).getAllByRole('button')[place])
-  const confirm = (): HTMLElement | null => screen.queryByRole('button', { name: /^(Confirm|No) modes$/ })
+  const confirm = (): HTMLElement | null =>
+    screen.queryByRole('button', { name: /^(Confirm modes|Choose none)$/ })
   const sent = (): unknown => table.answer.mock.calls[0]?.[0]
   return { ...table, options, list, mode, confirm, sent }
 }

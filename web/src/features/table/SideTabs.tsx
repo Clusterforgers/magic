@@ -260,12 +260,12 @@ export const SideTabs = memo(function SideTabs() {
   return kind === 'rail' ? <Rail /> : null
 })
 
-/** The button of the top bar that opens the sheet, with what wants a look on it. */
+/** The button of the top bar that opens the sheet, with the unread chat on it; what is on the stack the strip says already. */
 export function SideSheetButton({ compact = false }: { compact?: boolean }) {
   const side = useSide()
   const name = useSideName()
   if (side.kind !== 'sheet') return null
-  const waiting = side.attention
+  const waiting = side.counts.chat
   return (
     <Button
       variant="ghost"
@@ -274,7 +274,7 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
       aria-haspopup="dialog"
       aria-expanded={side.open}
       {...anchor('side.open')}
-      aria-label={waiting === 0 ? name : `${name}, ${countLabel(waiting)} new`}
+      aria-label={waiting === 0 ? name : `${name}, ${countLabel(waiting)} unread`}
       onClick={() => side.setOpen(!side.open)}
     >
       <PanelRightIcon aria-hidden="true" />

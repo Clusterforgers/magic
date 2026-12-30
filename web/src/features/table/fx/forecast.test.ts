@@ -57,7 +57,7 @@ describe('a target preview', () => {
       pending,
       preview: { decision: pending.id, key: 'k', forecast: null, changes: [...changes] },
     }
-    expect(previewForecastWords(asked, { Object: 7 })).toBe('3 damage · dies')
+    expect(previewForecastWords(asked, { Object: 7 })).toBe('3 damage · will die')
     expect(previewForecastWords(asked, { Object: 8 })).toBeNull()
   })
 

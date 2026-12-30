@@ -41,7 +41,7 @@ describe('the number of a seat', () => {
     ['sources of several colors among plain ones', 12, [5, 5, 0, 0, 5, 4], ['W', 'U', 'G', 'C']],
   ])('%s', (_name, total, kinds, said) => {
     const line = show(made(total, kinds))
-    expect(line.querySelector('[data-slot="mana-total"]')).toHaveTextContent(`${total}mana`)
+    expect(line.querySelector('[data-slot="mana-total"]')).toHaveTextContent(`${total}open`)
     const drawn = [...line.querySelectorAll<HTMLElement>('[data-source]')].map(
       (kind) =>
         `${'WUBRGC'['White Blue Black Red Green Colorless'.split(' ').indexOf(kind.dataset['source'] ?? '')]}${/\d+/.exec(kind.textContent)?.[0] ?? ''}`,
@@ -83,7 +83,7 @@ describe('the number of a seat', () => {
 
   it.each([
     ['nothing', false, ''],
-    ['a zero where its place is kept', true, '0 mana'],
+    ['a zero where its place is kept', true, '0 open'],
   ])('of a seat that makes none is %s', (_name, zero, said) => {
     expect(show(undefined, 0, zero).textContent).toBe(said)
   })

@@ -708,7 +708,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           icon={Swords}
           label="Attack with all"
           {...allAnchor}
-          word="Attack with all"
+          // How many that is: the creatures that cannot attack stay out of it.
+          word={`Attack with all (${legal.length})`}
           keepWord
           onClick={attackWithAll}
         />

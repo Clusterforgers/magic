@@ -76,7 +76,7 @@ function Reveal({
         className="mt-2 flex max-h-[34dvh] max-w-full flex-wrap items-start justify-center gap-2 overflow-x-hidden overflow-y-auto p-1"
       >
         {moment.cards.map((card) => (
-          <RevealTile key={card.id} card={card} width={width} />
+          <RevealTile key={card.id} card={card} width={width} seq={moment.from} />
         ))}
       </ul>
     </section>

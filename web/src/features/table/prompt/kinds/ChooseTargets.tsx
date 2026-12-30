@@ -572,7 +572,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             data-slot="no-target"
             onClick={() => answer({ ChooseTargets: { Targets: [] } })}
           >
-            {options.keeps === true ? 'Keep the target' : 'No target'}
+            {options.keeps === true ? 'Keep the target' : 'Choose none'}
           </Button>
         ) : null
       ) : (
@@ -586,7 +586,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             {counts !== undefined
               ? `Confirm X = ${chosen.length}`
               : chosen.length === 0 && min === 0
-                ? 'No targets'
+                ? 'Choose none'
                 : 'Confirm targets'}
           </Button>
           {home === 'panel' ? null : giveRest}

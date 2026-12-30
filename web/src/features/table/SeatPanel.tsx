@@ -75,7 +75,7 @@ import { memberNames } from '@/lib/teams'
 import { useSeatTeam } from './teamLife'
 import type { SeatTeam } from './teamLife'
 import { BossChip, BossTrack, SpiritMark } from './campaign/CampaignMarks'
-import { WaitingMark } from './WaitingMark'
+import { useWaitedOn, WaitingMark } from './WaitingMark'
 import { useWatchable } from './watching/useWatching'
 import { WatchFromButton } from './watching/WatchFromButton'
 import { SeatOut, isOut } from './SeatOut'
@@ -237,6 +237,7 @@ export const SeatPanel = memo(function SeatPanel({
   const enchants = useEnchantChips(seat)
   const defender = useDefender(seat)
   const attacked = useAttacked(seat)
+  const waited = useWaitedOn(seat)
   const team = useSeatTeam(seat)
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
   const room = usePodRoom()
@@ -301,6 +302,7 @@ export const SeatPanel = memo(function SeatPanel({
   // The glow carries its own ring and edge, so it stands in for the ring classes instead of adding to them.
   const ring = cn(flags.cue ? YOUR_TURN_EDGE : 'ring-1 ring-foreground/10', attacked && ATTACKED_EDGE)
   const line = variant === 'line'
+  const unmarked = !line && attacked
   // The number of all the mana leads what floats, which it holds: beside it on one line it goes without its word.
   const floats = player.mana.counts.some((count) => count > 0)
   const mana = (
@@ -344,7 +346,11 @@ export const SeatPanel = memo(function SeatPanel({
     <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
       <span
         data-slot="name-plate"
-        className={cn(NAME_PLATE, line && 'min-w-9', turn !== null && TURN_PLATE[turn])}
+        className={cn(
+          NAME_PLATE,
+          line ? 'min-w-9' : attacked && 'min-w-12',
+          turn !== null && TURN_PLATE[turn],
+        )}
       >
         {watchable ? (
           <WatchFromButton seat={seat} owner={owner} plated={turn !== null} />
@@ -390,13 +396,15 @@ export const SeatPanel = memo(function SeatPanel({
           you
         </span>
       ) : null}
-      {showsPriorityDot(flags.active, flags.priority) ? (
+      {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
+      {showsPriorityDot(flags.active, flags.priority) && (unmarked || waited === null) ? (
         <PriorityDot label={priorityName(owner, flags.yours)} />
       ) : null}
       {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
       {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}
       {away ? <AwayMark /> : null}
-      <WaitingMark seat={seat} />
+      {/* Beside the attacks at a seat a column has no room for it and the name; the strip says whom the game waits for. */}
+      {unmarked ? null : <WaitingMark seat={seat} />}
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
     </div>
   )
@@ -455,7 +463,7 @@ export const SeatPanel = memo(function SeatPanel({
       </>
     )
     const lands = <LandSummary seat={seat} owner={owner} density="line" />
-    const pool = <LiveManaPool pool={player.mana} className={POOL_PILL} />
+    const pool = <LiveManaPool pool={player.mana} className={POOL_PILL} lead="" />
     return (
       <section
         {...marks}

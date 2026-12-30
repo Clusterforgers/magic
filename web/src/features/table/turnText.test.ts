@@ -137,7 +137,7 @@ describe('badgeText', () => {
   it.each<[number, string]>([
     [0, 'Your turn · Round 3 · Precombat main'],
     [1, 'Your turn · Round 3 · Precombat main'],
-    [2, "Alice and Bo's turn · Round 3 · Precombat main"],
+    [2, "Alice & Bo's turn · Round 3 · Precombat main"],
   ])('gives a Two-Headed Giant turn to both players of the team, seen from seat %i', (viewer, text) => {
     expect(badgeText({ ...turn(0, 'Main1'), teammate: 1 }, viewer, name)).toBe(text)
   })
@@ -192,7 +192,7 @@ describe('replayLine', () => {
   )
 
   it.each<[Partial<BannerInput>, string]>([
-    [{ teammate: 1 }, "Alice and Bo's turn · Precombat main"],
+    [{ teammate: 1 }, "Alice & Bo's turn · Precombat main"],
     [{ party: [0, 1, 2] }, "The party's turn · Precombat main"],
     [{ left: true }, 'Alice left · Precombat main'],
     [{ controlledBy: 2 }, "Alice's turn · Precombat main"],
@@ -212,7 +212,7 @@ describe('replayLine', () => {
 describe('badgeParts', () => {
   it.each<[string, string, string]>([
     ['Your turn · Round 3 · Precombat main', 'Your turn', ' · Round 3 · Precombat main'],
-    ["Alice and Bo's turn · Round 3 · Combat", "Alice and Bo's turn", ' · Round 3 · Combat'],
+    ["Alice & Bo's turn · Round 3 · Combat", "Alice & Bo's turn", ' · Round 3 · Combat'],
     [
       "Bo's turn · you control them · Round 3 · Upkeep",
       "Bo's turn",

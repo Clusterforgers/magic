@@ -58,7 +58,7 @@ export function AutoSkipToggle() {
         </PopoverTitle>
         {count === 0 ? (
           <p className="text-muted-foreground">
-            No per-card rules. Use "Auto-pass this trigger" on a trigger on the stack, or "Always" on a
+            No per-card rules. Use "Always pass this trigger" on a trigger on the stack, or "Always" on a
             question of your own trigger.
           </p>
         ) : (

@@ -626,7 +626,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async ChooseTargets({ player }) {
     const { page } = player
     const legal = await legalTargets(page)
-    const confirm = prompt(page).getByRole('button', { name: /^(Confirm|No) targets$/ })
+    const confirm = prompt(page).getByRole('button', { name: /^(Confirm targets|Choose none)$/ })
     const asked = await prompt(page).getAttribute('data-decision-id')
     const count = await legal.count()
     if (count === 0) {

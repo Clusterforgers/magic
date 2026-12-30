@@ -56,7 +56,7 @@ describe.each(TARGETS)('?prompt=%s', (prompt) => {
       document.querySelector<HTMLElement>('[data-area] button[data-highlight="legal"]')
     if (prompt !== 'targets-two') await user.click(must(first))
     // One target answers on its press; several wait for Confirm.
-    const confirm = screen.queryByRole('button', { name: /^(Confirm|No) targets$/ })
+    const confirm = screen.queryByRole('button', { name: /^(Confirm targets|Choose none)$/ })
     if (confirm !== null) await user.click(confirm)
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()

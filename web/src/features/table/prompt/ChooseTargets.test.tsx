@@ -129,7 +129,7 @@ function mount(
     const list = chosenList()
     return list === null ? [] : within(list).getAllByRole('listitem')
   }
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm|No) targets$/ })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm targets|Choose none)$/ })
   /** Chooses the target at `index` of the legal list as a person would: its card when the table draws one. */
   const choose = async (index: number): Promise<void> => {
     const target = must(options.legal[index])
@@ -173,17 +173,19 @@ describe('choosing', () => {
   ])('targets %i to %i answer on the press: %s', async (min, max, press) => {
     const legal = objects(creaturesOf(fixtureOf(2), 1).slice(0, 3))
     const { choose, answer } = mount({ seats: 2, legal, min, max })
-    expect(screen.queryByRole('button', { name: /^(Confirm|No) targets$/ }) === null).toBe(press)
-    expect(screen.queryByRole('button', { name: 'No target' }) !== null).toBe(press && min === 0)
+    const own = document.querySelector('[data-slot="no-target"]')
+    const buttons = screen.queryAllByRole('button', { name: /^(Confirm targets|Choose none)$/ })
+    expect(buttons.filter((button) => button !== own)).toHaveLength(press ? 0 : 1)
+    expect(own !== null).toBe(press && min === 0)
     await choose(1)
     if (press) expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [legal[1]] } })
     else expect(answer).not.toHaveBeenCalled()
   })
 
-  it('sends no target for up to one when "No target" is pressed', async () => {
+  it('sends no target for up to one when "Choose none" is pressed', async () => {
     const legal = objects(creaturesOf(fixtureOf(2), 1).slice(0, 2))
     const { answer, user } = mount({ seats: 2, legal, min: 0, max: 1 })
-    await user.click(screen.getByRole('button', { name: 'No target' }))
+    await user.click(screen.getByRole('button', { name: 'Choose none' }))
     expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [] } })
   })
 

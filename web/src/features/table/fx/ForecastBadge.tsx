@@ -4,7 +4,7 @@ import type { ObjectId, PlayerId } from '@/protocol/generated'
 import { useCardForecast, useSeatForecast } from './forecast'
 
 interface ForecastBadgeProps {
-  /** The words ("+3/+3 → 7/7", "3 damage · dies", "−3 → 17"). */
+  /** The words ("+3/+3 → 7/7", "3 damage · will die", "−3 → 17"). */
   words: string
   /** On a card it sits across the middle, over the art; on a pod it is a chip in the row of the life figure. */
   place: 'card' | 'pod'

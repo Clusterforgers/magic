@@ -13,6 +13,7 @@ import { useCardDrops, useCardMarks, useCardNotes } from '../marks'
 import { undoableSources } from '../manaUndo'
 import { useOwnCardIds } from '../ownCards'
 import { PassControls } from '../PassControls'
+import { idleWords } from '../../handReason'
 import { spiritEmblem } from '../../campaign/haunt'
 import { PromptLayout } from '../PromptLayout'
 import { usePrompt } from '../PromptContext'
@@ -114,6 +115,10 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
     [view, objectsById, options, abilities, seat],
   )
   useCardNotes(notes)
+  const idle = useMemo(
+    () => (view === null ? '' : idleWords(view, objectsById, options)),
+    [view, objectsById, options],
+  )
 
   const pick = (option: ManaOption): void => {
     answer({ Priority: { ActivateMana: option.source } })
@@ -137,7 +142,7 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
   ) : null
   const sentence = inBar
     ? `Tap ${objectsById[choosing]?.name ?? 'the permanent'} for`
-    : priorityText(options, top, decision.player, name, byHand, moment)
+    : priorityText(options, top, decision.player, name, byHand, moment, idle)
   // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`),
   // but not the moment it is asked at, which nothing else there says.
   const lead = byHand === null && !inBar ? priorityLead(top, decision.player, name, moment) : ''

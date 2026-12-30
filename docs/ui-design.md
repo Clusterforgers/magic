@@ -260,7 +260,7 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 | When                                        | On                                                   | Says                                                                 |
 | ------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| an item is on top of the stack (every seat) | each object and player it will change                | "+3/+3 → 7/7", "3 damage · dies", "destroyed", "−3 → 37"             |
+| an item is on top of the stack (every seat) | each object and player it will change                | "+3/+3 → 7/7", "3 damage · will die", "will be destroyed" (never "destroyed": it reads as done), "−3 → 37"             |
 | the viewer points at a legal target         | that target                                          | its tip: "Press to target · 3 damage, survives"                      |
 | a payment is proposed                       | its sources                                          | "pays U"                                                             |
 | combat damage is ahead                      | attackers, blockers, attacked planeswalkers and pods | deals, takes, "Dies"; the dock totals ("Deal 6", "Take 12 · lethal") |

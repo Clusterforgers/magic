@@ -178,14 +178,14 @@ describe.each([
     )
   })
 
-  it('says on the button how much wants a look: chat of others and the spells on the stack', () => {
+  it('says on the button how much chat of others is unread, and leaves the stack to the strip', () => {
     const table = renderTable({ seats: 4, options: { viewport } })
     // Three spells are on the stack at the start.
-    expect(button()).toHaveAccessibleName('Commands, log, chat and stack, 3 new')
+    expect(button()).toHaveAccessibleName('Commands, log, chat and stack')
     said(table, 2, 'hello')
     logs(table, turn(6))
     act(() => undefined)
-    expect(button()).toHaveAccessibleName('Commands, log, chat and stack, 4 new')
+    expect(button()).toHaveAccessibleName('Commands, log, chat and stack, 1 unread')
   })
 
   it('counts nothing for the tab on show while the sheet is open, and everything else', async () => {

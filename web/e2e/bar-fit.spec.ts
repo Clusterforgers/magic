@@ -1,4 +1,4 @@
-// Goal: on a phone no control of the table's top bar leaves the window or is cut, whatever stands in the bar: at 390, 375 and 360 px, with day, night or neither, no lasting rule up to twelve, a two-digit count on the panel button, a long name, your turn or another's, and house rules (which move into the chip's list where both stand), the Help, panel and menu buttons and the chip of what is in effect are whole and 44 px each way, none lies over another, and "Your turn" reads whole.
+// Goal: on a phone no control of the table's top bar leaves the window or is cut, whatever stands in the bar: at 390, 375 and 360 px, with day, night or neither, no lasting rule up to twelve, a count of unread chat on the panel button, a long name, your turn or another's, and house rules (which move into the chip's list where both stand), the Help, panel and menu buttons and the chip of what is in effect are whole and 44 px each way, none lies over another, and "Your turn" reads whole.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -7,8 +7,8 @@ test.use({ hasTouch: true, isMobile: true })
 
 const SKIES = ['', 'day', 'night']
 const LASTING = [0, 1, 12]
-/** What the bar holds besides: the least, then a two-digit count on the panel button, long names, house rules, and people who watch. */
-const CROWDS = ['', '&crowd=1&names=long', '&rules=1', '&watched=2']
+/** What the bar holds besides: the least, then a count of unread chat on the panel button, long names, house rules, and people who watch. */
+const CROWDS = ['', '&crowd=1&names=long&talk=room.long', '&rules=1', '&watched=2']
 
 /** What is wrong with the bar as the page stands. */
 async function barFaults(page: Page, chip: boolean, count: boolean): Promise<string[]> {
@@ -46,8 +46,8 @@ async function barFaults(page: Page, chip: boolean, count: boolean): Promise<str
       }
       for (const button of controls)
         if (button.scrollWidth > button.clientWidth + 1) faults.push(`${named(button)} is cut inside`)
-      if (count && !/^\d\d$/.test(bar.querySelector('[data-slot="side-count"]')?.textContent ?? ''))
-        faults.push('no two-digit count')
+      if (count && !/^\d+$/.test(bar.querySelector('[data-slot="side-count"]')?.textContent ?? ''))
+        faults.push('no count')
       const who = bar.querySelector<HTMLElement>('[data-slot="turn-who"]')
       if (who === null || who.clientWidth < 40) faults.push(`whose turn has ${who?.clientWidth ?? 0} px`)
       if (who?.textContent.trim() === 'Your turn' && who.scrollWidth > who.clientWidth + 1)

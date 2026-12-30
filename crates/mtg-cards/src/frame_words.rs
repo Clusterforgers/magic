@@ -5,7 +5,7 @@ use crate::ability::Ability;
 use crate::alt_riders::CLE_WARPED;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
-use crate::value::{Amount, StatKind};
+use crate::value::{Amount, CastWay, Condition, StatKind};
 
 /// The name the creature a champion exiles is bound to.
 const CHAMPION: &str = "champion";
@@ -24,9 +24,27 @@ pub fn frame_words(rules: &Ability) -> Option<String> {
             "Tap another untapped creature you control: Put charge counters equal to its power on ~.".to_owned()
         });
     }
-    let Ability::Triggered { effects, .. } = rules else {
+    let Ability::Triggered {
+        effects,
+        intervening_if,
+        ..
+    } = rules
+    else {
         return None;
     };
+    // Impending: only its reminder text speaks of the counters that go.
+    if matches!(
+        intervening_if,
+        Some(Condition::CastWith(CastWay::Impending))
+    ) && matches!(
+        effects.as_slice(),
+        [Effect::RemoveCounters {
+            from: Ref::This,
+            ..
+        }]
+    ) {
+        return Some("Remove a time counter from ~.".to_owned());
+    }
     match effects.first()? {
         Effect::May {
             who: Ref::Target(0),
@@ -152,6 +170,20 @@ mod tests {
         #[case] expected: Option<&str>,
     ) {
         assert_eq!(frame_words(&trigger(effects)).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::impending(
+        r#""if":{"CastWith":"Impending"},"#,
+        Some("Remove a time counter from ~.")
+    )]
+    #[case::a_line_of_the_card("", None)]
+    fn the_counters_of_impending_go(#[case] condition: &str, #[case] expected: Option<&str>) {
+        let rules: Ability = serde_json::from_str(&format!(
+            r#"{{"Triggered":{{"when":{{"StepBegins":{{"step":"End","whose":"You"}}}},{condition}"effects":[{{"RemoveCounters":{{"from":"This","counter":{{"Other":"time"}}}}}}]}}}}"#
+        ))
+        .unwrap();
+        assert_eq!(frame_words(&rules).as_deref(), expected);
     }
 
     #[rstest]

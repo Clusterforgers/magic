@@ -18,7 +18,7 @@ function connected() {
 
 describe('server errors', () => {
   const reactions: [ErrorCode, RegExp, number, ConnectionStatus][] = [
-    ['StaleDecision', /no longer pending/, 1, 'open'],
+    ['StaleDecision', /Another player was faster/, 1, 'open'],
     ['IllegalAnswer', /not allowed: detail/, 1, 'open'],
     ['BadMessage', /did not accept that: detail/, 0, 'open'],
     ['Internal', /internal error/, 0, 'open'],
@@ -52,6 +52,17 @@ describe('server errors', () => {
       expect(h.state().notice).toBeNull()
     },
   )
+
+  it.each([
+    ['a pass is not worth a word', 'Pass', null],
+    ['a spell is', { CastSpell: 3 }, expect.stringMatching(/did not count/)],
+  ] as const)('an answer that came late: %s', (_what, action, notice) => {
+    const h = connected()
+    h.session.answer({ Priority: action })
+    h.deliver({ type: 'Error', code: 'StaleDecision', message: 'detail' })
+    expect(h.state().notice).toEqual(notice)
+    expect(h.sentOf('Resync')).toHaveLength(1)
+  })
 
   it('shows the reason of a refused manual action and keeps the pending decision', () => {
     const h = connected()

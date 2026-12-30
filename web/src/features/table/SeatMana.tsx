@@ -35,7 +35,7 @@ const FINGER =
   'pointer-coarse:relative pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:mt-[calc(-0.75rem+var(--hit-shift,0px))] pointer-coarse:mb-[calc(-0.75rem-var(--hit-shift,0px))] pointer-coarse:pt-[calc(-2*var(--hit-shift,0px))]'
 
 /**
- * How much mana a seat can make now, by the reckoning of the payments (`PlayerView.mana_now`): the number first, then a
+ * How much mana a seat can make now, by the reckoning of the payments (`PlayerView.mana_now`): the number first with the players' word for it ("3 open": "3 mana" reads as mana that floats), then a
  * symbol for each kind, with how much of it where those add up to the number. A press or the mouse over it lists where the
  * mana comes from. A row without room for the kinds keeps the number and one disc of their colors (`podRow.css`).
  * `plain` draws the same in a control that is pressed itself, such as a tile; `zero` keeps the place of a seat that can
@@ -59,7 +59,7 @@ export function SeatMana({
   if (now === undefined)
     return zero ? (
       <span data-slot="mana-sources" className="px-1 text-xs text-muted-foreground">
-        <span className="font-semibold tabular-nums">0</span> mana
+        <span className="font-semibold tabular-nums">0</span> open
       </span>
     ) : null
   const kinds = kindsOf(now)
@@ -70,7 +70,7 @@ export function SeatMana({
     <>
       <span aria-hidden="true" data-slot="mana-total" className="inline-flex items-center gap-1">
         <span className="text-sm font-semibold text-foreground tabular-nums">{now.total}</span>
-        {bare === true ? null : <span className={bare ? '@max-[13rem]/tile:hidden' : undefined}>mana</span>}
+        {bare === true ? null : <span className={bare ? '@max-[13rem]/tile:hidden' : undefined}>open</span>}
         <span data-slot="mana-disc">
           <KindsDisc kinds={kinds.map(({ type }) => type)} className="size-3.5" />
         </span>

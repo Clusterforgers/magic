@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
-import { bankText, timeoutsText } from './bankText'
+import { bankText } from './bankText'
 import { playerOf } from './selectors'
 
 /** How long a pod keeps saying that a seat spent an extension, in milliseconds. */
@@ -43,7 +43,7 @@ export function BankMark({ seat, className }: { seat: PlayerId; className?: stri
       )}
     >
       <Hourglass aria-hidden="true" className="size-3" />
-      <span aria-hidden="true">{spent ? `Timeout used, ${bank} left` : timeoutsText(bank)}</span>
+      <span aria-hidden="true">{spent ? `Timeout used, ${bank} left` : text}</span>
     </span>
   )
 }

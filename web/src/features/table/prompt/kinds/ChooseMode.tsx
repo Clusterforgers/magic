@@ -186,7 +186,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
           disabled={chosen.length < min}
           onClick={() => void answer({ ChooseMode: { Modes: modesAnswer(chosen) } })}
         >
-          {chosen.length === 0 && min === 0 ? 'No modes' : 'Confirm modes'}
+          {chosen.length === 0 && min === 0 ? 'Choose none' : 'Confirm modes'}
         </Button>
       )}
       {single || !repeat ? null : (

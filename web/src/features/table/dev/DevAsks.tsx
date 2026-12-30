@@ -3,6 +3,7 @@ import { GameContext } from '@/features/game/gameContext'
 import type { GameContextValue } from '@/features/game/gameContext'
 import { GameTable } from '@/features/table/GameTable'
 import { TableOptionsContext } from '@/features/table/tableOptions'
+import { withWholeObjects } from '@/net/alike'
 import { asShown } from '@/play/jointly'
 import { createPlayStore } from '@/play/store'
 import type { AskingView, Decision, StateView } from '@/protocol/generated'
@@ -23,7 +24,9 @@ export const ASK_EVENT = 'dev-ask'
 const NAMES = ['Ana', 'Bo', 'Cy', 'Dee']
 
 /** The game a recorded question is drawn in, before its first answer. */
-export function askGame(id: number, { decision, asking, state }: AskRecord): GameContextValue {
+export function askGame(id: number, { decision, asking, state: sent }: AskRecord): GameContextValue {
+  // A record says what the server sends, so an object like an earlier one is written out as the connection does.
+  const state = withWholeObjects(sent) as StateView
   const fixture: Fixture = {
     view: state,
     log: [],

@@ -15,7 +15,6 @@ export function stepPhrase(step: Step): string {
 const SHORT_STEP: Partial<Record<Step, string>> = {
   Main1: 'main phase',
   BeginCombat: 'combat',
-  DeclareAttackers: 'attackers',
   DeclareBlockers: 'blockers',
   FirstStrikeDamage: 'first strike',
   CombatDamage: 'damage',
@@ -23,8 +22,12 @@ const SHORT_STEP: Partial<Record<Step, string>> = {
   Main2: 'second main',
 }
 
-/** The button: "Back to main phase", "Back to attackers": short words, so none is cut in the dock or on a phone. */
+/**
+ * The button: "Back to main phase", "Back to combat": short words, so none is cut in the dock or on a phone. The attack
+ * stands as it was declared, so the step after it is "Back before blocks" and promises no other attackers.
+ */
 export function goBackLabel(step: Step): string {
+  if (step === 'DeclareAttackers') return 'Back before blocks'
   return `Back to ${SHORT_STEP[step] ?? STEP_LABEL[step].toLowerCase()}`
 }
 

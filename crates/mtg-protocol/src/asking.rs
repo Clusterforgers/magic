@@ -7,8 +7,9 @@ use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::{AskedPlace, mode_line};
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Effect, branches};
 use mtg_cards::frame_words::frame_words;
+use mtg_cards::modify::GameRule;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -607,6 +608,10 @@ impl AskingView {
                 name: &self.name,
                 own: controller == decision.player,
                 effects: effects.unwrap_or_default(),
+                later: at.as_ref().map_or_else(Vec::new, |at| match &at.part {
+                    AskedPart::Effect(path) => run_later(at.rules.effects(), path),
+                    AskedPart::Modes(_) => Vec::new(),
+                }),
                 pays: announcing
                     .filter(|announcing| announcing.trigger.is_none())
                     .map(|announcing| match announcing.ability {
@@ -820,6 +825,25 @@ impl AskingView {
     }
 }
 
+/// The effects that follow those the one at `path` stands in, the nearest list first.
+fn run_later<'a>(root: &'a [Effect], path: &[usize]) -> Vec<&'a Effect> {
+    let mut lists = Vec::new();
+    let (mut list, mut rest) = (root, path);
+    while let [index, branch, deeper @ ..] = rest
+        && !deeper.is_empty()
+    {
+        lists.push(list.get(index + 1..).unwrap_or_default());
+        let Some(inner) = list
+            .get(*index)
+            .and_then(|effect| branches(effect).get(*branch).copied())
+        else {
+            break;
+        };
+        (list, rest) = (inner, deeper);
+    }
+    lists.into_iter().rev().flatten().collect()
+}
+
 /// Whether `player` controls the object `stack`.
 fn at_home(state: &GameState, stack: ObjectId, player: PlayerId) -> bool {
     state
@@ -878,6 +902,7 @@ pub fn target_question(
             own: true,
             chosen: None,
             effects: &[],
+            later: Vec::new(),
         },
     )
 }
@@ -888,8 +913,13 @@ pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> O
     let text = rules_words_of(rules)
         .map(|words| named(&words, &card.name))
         .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
+    if let Some((question, ..)) =
+        effects_from(rules.effects(), path).and_then(|effects| question::piles(effects, true))
+    {
+        return Some(question);
+    }
     let clause = clause_asked(rules, AskedPlace::Effect(path), &card.name, &text).map_or_else(
-        || clause_of(&text, Question::May("")),
+        || clause_of(&text, Question::May("")).or_else(|| paired_may(&text, rules, path)),
         |span| utf16_span(&text, span.start, span.end),
     );
     question::may_question(&question::Asked {
@@ -900,6 +930,7 @@ pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> O
         own: true,
         chosen: None,
         effects: &[],
+        later: Vec::new(),
     })
 }
 
@@ -1036,10 +1067,70 @@ fn marked(
         };
         clause_asked(&asked.rules, place, name, text)
     });
+    let one_of_several = || match (question, asked.map(|asked| (&asked.rules, &asked.part))) {
+        (Question::May(_), Some((rules, AskedPart::Effect(path)))) => paired_may(text, rules, path),
+        _ => None,
+    };
     match placed {
         Some(span) => utf16_span(text, span.start, span.end),
-        None => clause_of(text, question),
+        None => clause_of(text, question).or_else(one_of_several),
     }
+}
+
+/// The sentence of the "may" at `path` of `rules` in `text`, whose others are as many as `rules` has besides it: each
+/// stands at its place among them.
+fn paired_may(text: &str, rules: &Ability, path: &[usize]) -> Option<(u32, u32)> {
+    fn offers(effects: &[Effect], holder: &[usize], found: &mut Vec<Vec<usize>>) {
+        for (at, effect) in effects.iter().enumerate() {
+            let mut path = holder.to_vec();
+            path.push(at);
+            if matches!(
+                effect,
+                Effect::May { .. }
+                    | Effect::Pay { .. }
+                    | Effect::PayAnyTimes { .. }
+                    | Effect::Rule {
+                        rule: GameRule::MayCast(_),
+                        ..
+                    }
+            ) {
+                found.push(path.clone());
+            }
+            for (branch, inner) in branches(effect).into_iter().enumerate() {
+                path.push(branch);
+                offers(inner, &path, found);
+                path.pop();
+            }
+        }
+    }
+    let mut found = Vec::new();
+    offers(rules.effects(), &[], &mut found);
+    let place = found.iter().position(|offer| offer == path)?;
+    let mays: Vec<usize> = text
+        .match_indices(" may ")
+        .filter(|(at, _)| {
+            text[..*at].matches('"').count().is_multiple_of(2)
+                && !text[*at..].starts_with(" may choose new targets")
+        })
+        .map(|(at, _)| at)
+        .collect();
+    if mays.len() != found.len() {
+        return None;
+    }
+    let at = *mays.get(place)?;
+    // From the one who may on: "you", else the whole clause, which names them.
+    let from = text[..at]
+        .rfind([',', '.', '\n', '\u{2022}', '\u{2014}'])
+        .map_or(0, |mark| {
+            mark + text[mark..].chars().next().map_or(1, char::len_utf8)
+        });
+    let start = from + (text[from..at].len() - text[from..at].trim_start().len());
+    let end = sentence_end(text, at);
+    // "You may ..., and you may ...": the second is asked by itself.
+    let end = text[at + 1..end]
+        .find(", and you may ")
+        .map_or(end, |next| at + 1 + next);
+    utf16_span(text, start, end)
 }
 
 /// The byte span `start..end` of `text` in UTF-16 code units.
@@ -1277,6 +1368,65 @@ mod tests {
         #[case] clause: Option<&str>,
     ) {
         assert_eq!(marked(text, Question::May(question)).as_deref(), clause);
+    }
+
+    const ATTACH: &str = r#"{"May":{"effects":[{"Attach":{"what":{"Target":0},"to":"This"}}]}}"#;
+
+    fn mays(inner: &str) -> Ability {
+        serde_json::from_str(&format!(
+            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"to":"Battlefield"}}}},"effects":[{inner}]}}}}"#
+        ))
+        .unwrap()
+    }
+
+    #[rstest]
+    #[case::the_outer_of_two(
+        "When ~ enters, you may return that card to the battlefield. If you do, you may attach it to ~.",
+        &format!(r#"{{"May":{{"effects":[{{"Draw":{{}}}},{ATTACH}]}}}}"#),
+        &[0],
+        Some("you may return that card to the battlefield.")
+    )]
+    #[case::the_inner_of_two(
+        "When ~ enters, you may return that card to the battlefield. If you do, you may attach it to ~.",
+        &format!(r#"{{"May":{{"effects":[{{"Draw":{{}}}},{ATTACH}]}}}}"#),
+        &[0, 0, 1],
+        Some("you may attach it to ~.")
+    )]
+    #[case::two_in_one_sentence(
+        "When ~ enters, you may draw a card, and you may attach it to ~.",
+        &format!("{ATTACH},{ATTACH}"),
+        &[0],
+        Some("you may draw a card")
+    )]
+    #[case::after_a_payment(
+        "When ~ enters, you may pay {1}. If you do, you may attach it to ~.",
+        &format!(r#"{{"Pay":{{"cost":[{{"Mana":"{{1}}"}}],"paid":[{ATTACH}]}}}}"#),
+        &[0, 0, 0],
+        Some("you may attach it to ~.")
+    )]
+    #[case::another_player_may(
+        "Destroy it. Its controller may draw a card. You may scry 1.",
+        &format!("{ATTACH},{ATTACH}"),
+        &[0],
+        Some("Its controller may draw a card.")
+    )]
+    #[case::one_too_many(
+        "When ~ enters, you may draw a card. Then you may attach it to ~. You may scry 1.",
+        &format!("{ATTACH},{ATTACH}"),
+        &[0],
+        None
+    )]
+    fn one_may_of_several_stands_at_its_place(
+        #[case] text: &str,
+        #[case] effects: &str,
+        #[case] path: &[usize],
+        #[case] clause: Option<&str>,
+    ) {
+        let found = paired_may(text, &mays(effects), path).map(|(start, end)| {
+            let units: Vec<u16> = text.encode_utf16().collect();
+            String::from_utf16(&units[start as usize..end as usize]).unwrap()
+        });
+        assert_eq!(found.as_deref(), clause);
     }
 
     /// A creature you control, then any creature.

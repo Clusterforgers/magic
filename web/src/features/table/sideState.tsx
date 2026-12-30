@@ -146,7 +146,6 @@ export function SideProvider({
       tab,
       open,
       counts,
-      attention: counts.chat + counts.stack,
       activate,
       setOpen: setPanel,
       mount,

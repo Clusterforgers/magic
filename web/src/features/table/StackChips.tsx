@@ -139,7 +139,8 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
             data-slot="chip-targets"
             aria-hidden="true"
             className={cn(
-              'min-w-0 truncate text-xs font-normal',
+              // What it targets, which its arrow shows too, gives way twice as fast as its name; both keep a readable start.
+              'min-w-0 shrink-[2] truncate text-xs font-normal',
               empty ? 'text-destructive' : 'text-muted-foreground',
             )}
           >

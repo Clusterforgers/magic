@@ -176,7 +176,7 @@ describe('domRects', () => {
     expect(found.get('card:7')).toEqual({ x: 0, y: 50, width: 300, height: 100 })
   })
 
-  it('stands in the controller for a card scrolled out of its zone, and keeps a card that shows in part', () => {
+  it('stands in the controller for a card scrolled out of its zone, and keeps the drawn part of a card cut short', () => {
     const zone = { x: 100, y: 300, width: 400, height: 100 }
     const out = clipped(zone, { x: 110, y: 410, width: 44, height: 62 })
     expect(domRects.measure([{ kind: 'card', id: 7, seat: 1 }], out).get('card:7')?.y).toBe(50)
@@ -186,7 +186,7 @@ describe('domRects', () => {
       x: 10,
       y: 330,
       width: 44,
-      height: 62,
+      height: 20,
     })
   })
 
@@ -201,7 +201,7 @@ describe('domRects', () => {
   })
 
   it.each([
-    // The tile's left end in the page, and whether its own box is what the line reaches.
+    // The tile's left end in the page, and whether the part of it on show is what the line reaches.
     [-148, false],
     [-136, false],
     [-130, true],
@@ -216,7 +216,7 @@ describe('domRects', () => {
       const found = domRects.measure([{ kind: 'seat', seat: 3 }], origin)
       // A sliver of the tile is no place to point at: the mark stands at the strip's left end instead.
       expect(found.get('seat:3')).toEqual(
-        own ? { x: x - 100, y: 10, width: 150, height: 70 } : { x: -100, y: 37, width: 16, height: 16 },
+        own ? { x: -100, y: 10, width: 150 + x, height: 70 } : { x: -100, y: 37, width: 16, height: 16 },
       )
     },
   )

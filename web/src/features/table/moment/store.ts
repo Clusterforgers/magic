@@ -50,8 +50,8 @@ export function createMoments(timers: Timers = browserTimers): Moments {
           timers.clearTimeout(timer)
           waiting.delete(key)
         }
-      for (const moment of moments)
-        if (items.includes(moment))
+      for (const moment of items)
+        if (!waiting.has(moment.key))
           waiting.set(
             moment.key,
             timers.setTimeout(() => dismiss(moment.key), momentMs(moment)),

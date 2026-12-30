@@ -1,9 +1,18 @@
 // Goal: a batch's public reveals and rolls become moments for every seat (a look or a hidden event never does, nor what the viewer holds in hand), a reveal is sized to the window, and a roll's faces end on the result.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
-import type { ObjectView } from '@/protocol/generated'
+import type { ObjectView, Zone } from '@/protocol/generated'
 import { buildFixture } from '../dev/fixture'
-import { dieShape, diePoints, MOST_MOMENTS, momentsOf, revealWidth, rollFaces, withMoments } from './moments'
+import {
+  dieShape,
+  diePoints,
+  MOST_MOMENTS,
+  momentsOf,
+  revealWidth,
+  rollFaces,
+  wentWords,
+  withMoments,
+} from './moments'
 import type { Moment } from './moments'
 
 const card = buildFixture({ seats: 2 }).view.objects[0] as ObjectView
@@ -117,6 +126,28 @@ describe('momentsOf', () => {
   })
 })
 
+describe('wentWords', () => {
+  const moved = (seq: number, object: number, to: Zone): LogEntry =>
+    entry(seq, { Public: { ZoneChanged: { object, from: { Library: 0 }, to, cause: 'Moved' } } })
+  it.each<[string, LogEntry[], string | null]>([
+    ['nothing since', [], null],
+    ['a move before the reveal', [moved(3, 7, 'Exile')], null],
+    ['another card', [moved(6, 8, 'Exile')], null],
+    ['a graveyard', [moved(6, 7, { Graveyard: 0 })], 'went to graveyard'],
+    ['a hand', [moved(6, 7, { Hand: 0 })], 'went to hand'],
+    ['a library', [moved(6, 7, { Library: 0 })], 'back in library'],
+    ['the battlefield', [moved(6, 7, 'Battlefield')], 'on the battlefield'],
+    ['the last of two moves', [moved(6, 7, 'Exile'), moved(7, 7, 'Stack')], 'cast'],
+    [
+      'a move in secret',
+      [entry(6, { Hidden: { ZoneChanged: { from: { Library: 0 }, to: { Hand: 0 }, cause: 'Moved' } } })],
+      null,
+    ],
+  ])('%s', (_what, log, words) => {
+    expect(wentWords(log, 5, 7)).toBe(words)
+  })
+})
+
 describe('withMoments', () => {
   it('keeps the newest few', () => {
     const roll = (n: number): Moment => ({
@@ -130,6 +161,46 @@ describe('withMoments', () => {
     const kept = withMoments([roll(1), roll(2), roll(3)], [roll(4), roll(5)])
     expect(kept.map((m) => m.key)).toEqual(['3', '4', '5'])
     expect(kept).toHaveLength(MOST_MOMENTS)
+  })
+})
+
+describe('reveals of one ability', () => {
+  const reveal = (key: number, player: number, why: string | null, ...ids: number[]): Moment => ({
+    kind: 'reveal',
+    key: `${key}`,
+    player,
+    cards: ids.map((id) => ({ ...card, id })),
+    from: key,
+    why,
+  })
+  const shape = (moments: readonly Moment[]): unknown =>
+    moments.map((one) =>
+      one.kind === 'reveal' ? [one.key, one.from, one.cards.map(({ id }) => id)] : one.kind,
+    )
+  it.each<[string, Moment[], Moment[], unknown]>([
+    ['join in one window', [reveal(5, 1, 'Hakbal', 7)], [reveal(8, 1, 'Hakbal', 9)], [['8', 5, [7, 9]]]],
+    ['in one batch', [], [reveal(5, 1, 'Hakbal', 7), reveal(8, 1, 'Hakbal', 9)], [['8', 5, [7, 9]]]],
+    ['a card twice is one', [reveal(5, 1, 'Hakbal', 7)], [reveal(8, 1, 'Hakbal', 7)], [['8', 5, [7]]]],
+    [
+      'another player keeps a window',
+      [reveal(5, 1, 'Hakbal', 7)],
+      [reveal(8, 2, 'Hakbal', 9)],
+      [
+        ['5', 5, [7]],
+        ['8', 8, [9]],
+      ],
+    ],
+    [
+      'without a reason each stands alone',
+      [reveal(5, 1, null, 7)],
+      [reveal(8, 1, null, 9)],
+      [
+        ['5', 5, [7]],
+        ['8', 8, [9]],
+      ],
+    ],
+  ])('%s', (_what, current, more, expected) => {
+    expect(shape(withMoments(current, more))).toEqual(expected)
   })
 })
 

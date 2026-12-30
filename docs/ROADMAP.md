@@ -50,10 +50,15 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (uw2b) The last 0.2 % of the corpus' triggers and 1.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: a "When you do" with modes (Caesar, Tranquil Frillback), a line two abilities share (Dead-Iron Sledge, Bogardan Phoenix), a level or charge line of a spacecraft (Inspirit)
-- [ ] (us59a) The last 21 questions of 18 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Soul Shatter, Slaughter the Strong, Sylvan Library, Breach the Multiverse)
-- [ ] (us60a) The last 7 questions that name nothing name it (Mari, Songbirds' Blessing, Eden, Geode Golem), and a cost that pays for several things names all of them (Ravenous Squirrel says "to gain 1 life" and leaves out the card)
-- [ ] (us60b) `pick-on-board.spec.ts` waits for the prompt of a dev server that has just started, whose first page takes longer than 5 seconds
+- [ ] (uw2c) The last 5 triggers of the corpus and 7 of the drafts (`question_words triggers`) say what they do as they are ordered (God-Eternal Kefnet, Legion Reconsecrator, Ob Nixilis, the Adversary, Plumb the Forbidden, Puresteel Angel; Bogardan Phoenix, Celebr-8000, Oglor)
+- [ ] (us59b) The last 10 questions of 5 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Party Thrasher, Brudiclad, Tandem Lookout, Plargg and Nassari, Ojer Kaslem)
+- [ ] (us60d) The last questions that name nothing name it (Mari's "do you want to do this?", the creature of Archdruid's Charm, the piles of Fact or Fiction)
+- [ ] (us77a) An ability on the stack says in the strip what it does, and `+N more` what else waits (13 of 240 readings of whole games, `docs/ui-measure.md`)
+- [ ] (us77b) "End turn" beside "Next: End step", and "Pass turn" on another's turn, say how they differ, also where a team shares the turn (19 of 240)
+- [ ] (us77c) The loss forecast beside a life total reads as still to come, not as dealt
+- [ ] (us77d) "Passing for you" says why and how to stop it; the priority dot and the speech bubble by a name explain themselves without a pointer
+- [ ] (us77e) Two-Headed Giant on a phone names the caster and the target of an off-screen player (33 to 35 of 50 sure, the lowest of all sizes and modes)
+- [ ] (us77f) The bottom edge of the card that asks for a trigger is painted on a phone in the light theme (`paint-marks.spec.ts`, a trigger that asks, light, text, 390 px)
 - [ ] (us60c) The library tests of `mtg-cards` build at opt level 1 within 12 GB of address space
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
@@ -62,7 +67,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Cards
 
-- [ ] (mp4d) The last "you may" without words of its own (`question_words options`) has them: what is attached, copied or transformed (Auriok Survivors, Lazav, Nick Fury), two piles of cards nobody named
+- [ ] (mp4e) The last "you may" without words of its own has them (`question_words options`: 12 of 1,266 in the corpus, 12 of 128 in the drafts; Aether Searcher, Barrowgoyf, Ludevic, Nick Fury, Soul Echo; Kaito, Panoptic Mirror, Treasure Chest)
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower

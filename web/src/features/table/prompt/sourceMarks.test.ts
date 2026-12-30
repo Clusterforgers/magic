@@ -14,11 +14,20 @@ describe('sourceMarks', () => {
   it.each<[string, ManaOption[], [string, string][]]>([
     ['a plain land', [way({})], []],
     ['a rider alone', [way({ only: [{ When: { spell: {}, effects: [] } }] })], []],
-    ['Ancient Ziggurat', [way({ only: CREATURES })], [['only', 'mana only for creature spells']]],
+    [
+      'Ancient Ziggurat',
+      [way({ only: CREATURES })],
+      [['only for creature spells', 'mana only for creature spells']],
+    ],
     [
       'restricted mana from one way of two',
       [way({}), way({ only: CREATURES }, 'R', 1)],
-      [['only', 'some mana only for creature spells']],
+      [['some only for creature spells', 'some mana only for creature spells']],
+    ],
+    [
+      'Unclaimed Territory, whose colorless mana pays for anything',
+      [way({}, 'C'), way({ only: CREATURES }, 'R', 1), way({ only: CREATURES }, 'G', 1)],
+      [['colors only for creature spells', 'some mana only for creature spells']],
     ],
     ['Mana Confluence', [way({ life: 1 }), way({ life: 1 }, 'R', 1)], [['1 life', 'pays 1 life']]],
     ['Aether Hub', [way({}, 'C'), way({ energy: 1 }, 'R', 1)], [['1 energy', 'pays 1 energy for some mana']]],
@@ -47,7 +56,7 @@ describe('sourceMarks', () => {
       'every mark at once, in order',
       [way({ only: CREATURES, life: 2, energy: 3, takes: [{ count: 1, from: [5] }] })],
       [
-        ['only', 'mana only for creature spells'],
+        ['only for creature spells', 'mana only for creature spells'],
         ['2 life', 'pays 2 life'],
         ['3 energy', 'pays 3 energy'],
         ['tap 1', 'taps 1 more permanent'],

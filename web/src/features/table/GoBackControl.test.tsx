@@ -200,7 +200,12 @@ describe('the words', () => {
     expect(wentBackLine(player, step, active, seat)).toBe(line)
   })
 
-  it('labels the button with the step', () => {
-    expect(goBackLabel('Main2')).toBe('Back to second main')
+  it.each([
+    ['Main2', 'Back to second main'],
+    ['BeginCombat', 'Back to combat'],
+    // The attack stands, so the button promises no other attackers.
+    ['DeclareAttackers', 'Back before blocks'],
+  ] as const)('labels the button for %s', (step, label) => {
+    expect(goBackLabel(step)).toBe(label)
   })
 })

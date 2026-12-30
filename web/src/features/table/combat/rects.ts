@@ -43,13 +43,16 @@ const faceOf = (element: Element): Element =>
 
 const clips = (overflow: string): boolean => overflow !== '' && overflow !== 'visible'
 
+type Box = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
+
 /**
- * Whether some of `box`, the box of an element of the table, is drawn: no ancestor below `scope` that scrolls or
- * clips (a board's zone, a section squeezed to no room) cuts all of it off. A card in such a place is in the page but
+ * The part of `box`, the box of an element of the table, that is drawn; null where an ancestor below `scope` that
+ * scrolls or clips (a board's zone, a section squeezed to no room) cuts all of it off. A line runs to that part: the
+ * middle of a pod cut short by its row can lie on the next one. A card in such a place is in the page but
  * not on the table, so a line must not run to where it would be. With `least`, a sliver of that many px or fewer does
  * not count: a tile that shows two px of itself is reached at the strip's edge, like one that shows none.
  */
-function isDrawn(element: Element, box: DOMRect, scope: ParentNode, least = 0): boolean {
+function drawnPart(element: Element, box: DOMRect, scope: ParentNode, least = 0): Box | null {
   let { left, top, right, bottom } = box
   for (
     let parent = element.parentElement;
@@ -63,9 +66,9 @@ function isDrawn(element: Element, box: DOMRect, scope: ParentNode, least = 0): 
     top = Math.max(top, clip.top)
     right = Math.min(right, clip.right)
     bottom = Math.min(bottom, clip.bottom)
-    if (right - left <= least || bottom - top <= least) return false
+    if (right - left <= least || bottom - top <= least) return null
   }
-  return true
+  return { left, top, width: right - left, height: bottom - top }
 }
 
 /** The size of the mark at the edge of a strip that stands in for a tile scrolled out of it. */
@@ -76,11 +79,7 @@ const EDGE_PX = 16
  * clipping ancestors leave, at the point nearest to `box`, so that an arrow aimed at a tile scrolled out of a strip
  * ends at the strip's edge. Null where nothing clips or the ancestors leave no room.
  */
-function edgeOf(
-  element: Element,
-  box: DOMRect,
-  scope: ParentNode,
-): Pick<DOMRect, 'left' | 'top' | 'width' | 'height'> | null {
+function edgeOf(element: Element, box: DOMRect, scope: ParentNode): Box | null {
   let room: { left: number; top: number; right: number; bottom: number } | null = null
   for (
     let parent = element.parentElement;
@@ -133,11 +132,9 @@ export const domRects: RectProvider = {
         if (box.width <= 0 || box.height <= 0) continue
         // A seat's tile scrolled out of its strip is reached at the edge of the strip it went out by.
         const marked = selector.startsWith('[data-')
-        const shown = isDrawn(element, box, scope, marked ? EDGE_PX : 0)
-          ? box
-          : marked
-            ? edgeOf(element, box, scope)
-            : null
+        const shown =
+          drawnPart(element, box, scope, marked ? EDGE_PX : 0) ??
+          (marked ? edgeOf(element, box, scope) : null)
         if (shown === null) continue
         found.set(anchorKey(anchor), {
           x: shown.left - base.left,

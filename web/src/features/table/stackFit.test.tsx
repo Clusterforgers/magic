@@ -13,7 +13,7 @@ import { createFx } from './fx/store'
 import { MARK_MS } from './fx/model'
 import { StackChips } from './StackChips'
 
-/** Every chip is this wide; the top chip's "Auto-pass this trigger" button adds `PASS_PX`. */
+/** Every chip is this wide; the top chip's "Always pass this trigger" button adds `PASS_PX`. */
 const CHIP_PX = 100
 const PASS_PX = 32
 const MORE_PX = 80

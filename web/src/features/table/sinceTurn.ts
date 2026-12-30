@@ -1,7 +1,7 @@
 /** What the others did since the viewer's last turn, in a line for each of them and one for the viewer's losses. */
 import type { LogEntry } from '@/play/store'
 import { describeLoss } from '@/features/game/outcome'
-import type { Event, LossReason, ObjectId, PlayerId } from '@/protocol/generated'
+import type { Event, LossReason, ObjectId, PlayerId, Zone } from '@/protocol/generated'
 import { countedNames } from './eventText'
 import type { EventNames } from './eventText'
 
@@ -32,6 +32,9 @@ function namesOf(ids: readonly ObjectId[], names: EventNames): string {
   const shown = all.filter((name) => kinds.indexOf(name) < NAMES_MOST - 1)
   return `${countedNames(shown, ', ')} and ${all.length - shown.length} more`
 }
+
+/** Whether a permanent went to a hand, from which it can be cast again: it is not lost. */
+const inHand = (to: Zone): boolean => typeof to === 'object' && 'Hand' in to
 
 /** The life `player` loses to `damage`, which no line of its own tells; none where the source gives poison instead. */
 function lifeOf({ target, amount, form }: Damage, player: PlayerId): number {
@@ -66,6 +69,7 @@ export function sinceLastTurn(
   let between = false
   let life = 0
   const lost: ObjectId[] = []
+  const returned: ObjectId[] = []
   // The viewer's own turn is no news: the summary starts with the turn after it.
   let mine = from >= 0
   for (const entry of log.slice(Math.max(from + 1, 0), at)) {
@@ -89,12 +93,18 @@ export function sinceLastTurn(
     if ('LifeLost' in event && event.LifeLost.player === viewer) life -= event.LifeLost.amount
     if ('DamageDealt' in event) life -= lifeOf(event.DamageDealt, viewer)
     if ('LifeGained' in event && event.LifeGained.player === viewer) life += event.LifeGained.amount
+    // Exiled and returned is not lost: it stands there again.
+    if ('ZoneChanged' in event && event.ZoneChanged.to === 'Battlefield')
+      for (const gone of [lost, returned]) {
+        const at = gone.indexOf(event.ZoneChanged.object)
+        if (at >= 0) gone.splice(at, 1)
+      }
     if (
       'ZoneChanged' in event &&
       event.ZoneChanged.from === 'Battlefield' &&
       names.owner?.(event.ZoneChanged.object) === viewer
     )
-      lost.push(event.ZoneChanged.object)
+      (inHand(event.ZoneChanged.to) ? returned : lost).push(event.ZoneChanged.object)
   }
   const lines = [...seats].flatMap(([seat, { cast, attacked, out }]) => {
     const did = [
@@ -107,6 +117,7 @@ export function sinceLastTurn(
   const own = [
     ...(life === 0 ? [] : [`${life > 0 ? '+' : '−'}${Math.abs(life)} life`]),
     ...(lost.length === 0 ? [] : [`lost ${namesOf(lost, names)}`]),
+    ...(returned.length === 0 ? [] : [`back in hand: ${namesOf(returned, names)}`]),
   ]
   if (own.length > 0) lines.push(`You: ${own.join('; ')}`)
   return lines.length === 0 && between ? ['No spells, and nobody attacked you'] : lines

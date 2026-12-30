@@ -3,7 +3,7 @@
  * flipped. Pure: what stands, for how long and how large. `store.ts` holds them, `TableMoments.tsx` draws them.
  */
 import type { LogEntry } from '@/play/store'
-import type { CoinSide, Event, ObjectView, PlayerId } from '@/protocol/generated'
+import type { CoinSide, Event, ObjectId, ObjectView, PlayerId, Zone } from '@/protocol/generated'
 import { eventContexts } from '../eventContext'
 
 /** Cards a player revealed to every seat. */
@@ -13,6 +13,8 @@ export interface RevealMoment {
   player: PlayerId
   /** The cards as they looked when shown, in the order revealed. */
   cards: readonly ObjectView[]
+  /** The log entry of the first reveal in it: what became of a card is read from there on (`wentWords`). */
+  from: number
   /** The spell or ability that made the reveal, by name; null when none was resolving. */
   why: string | null
 }
@@ -120,7 +122,7 @@ export function momentsOf({ entries, earlier = [], nameOf, viewer }: MomentInput
     if ('Revealed' in event) {
       const cards = entry.seen ?? []
       if (cards.length > 0 && !inHandOf(cards, viewer))
-        moments.push({ kind: 'reveal', key, player: event.Revealed.player, cards, why })
+        moments.push({ kind: 'reveal', key, player: event.Revealed.player, cards, from: entry.seq, why })
       return
     }
     const coin = coinOf(event)
@@ -135,9 +137,57 @@ export function momentsOf({ entries, earlier = [], nameOf, viewer }: MomentInput
   return moments
 }
 
-/** The moments left after `more` came: the newest `MOST_MOMENTS`. */
+/** Where a card went, in words; a card on its way to be cast stands on the stack for all to see. */
+function placeWords(to: Zone): string {
+  if (typeof to !== 'string')
+    return 'Hand' in to
+      ? 'went to hand'
+      : 'Library' in to
+        ? 'back in library'
+        : 'Graveyard' in to
+          ? 'went to graveyard'
+          : 'to command zone'
+  if (to === 'Exile') return 'exiled'
+  return to === 'Stack' ? 'cast' : 'on the battlefield'
+}
+
+/**
+ * What became of the revealed card `id` after the reveal of entry `seq`, by the public events since; null while it lies
+ * where it was shown or has moved in secret.
+ */
+export function wentWords(log: readonly LogEntry[], seq: number, id: ObjectId): string | null {
+  for (let index = log.length - 1; index >= 0; index -= 1) {
+    const entry = log[index]
+    if (entry === undefined || entry.seq <= seq) return null
+    const event = publicOf(entry)
+    if (event !== null && 'ZoneChanged' in event && event.ZoneChanged.object === id)
+      return placeWords(event.ZoneChanged.to)
+  }
+  return null
+}
+
+/** Whether two reveals are one to the table: the same player's, by the same spell or ability ("each Merfolk explores"). */
+const sameReveal = (one: Moment, other: RevealMoment): one is RevealMoment =>
+  one.kind === 'reveal' && one.why !== null && one.why === other.why && one.player === other.player
+
+/**
+ * The moments left after `more` came: the newest `MOST_MOMENTS`. A reveal joins the standing one of the same player and
+ * reason in one window, a card shown twice once, so an ability that reveals again and again covers the table once.
+ */
 export function withMoments(current: readonly Moment[], more: readonly Moment[]): Moment[] {
-  return [...current, ...more].slice(-MOST_MOMENTS)
+  let items = [...current]
+  for (const moment of more) {
+    const standing =
+      moment.kind === 'reveal' ? items.find((one): one is RevealMoment => sameReveal(one, moment)) : undefined
+    if (moment.kind !== 'reveal' || standing === undefined) {
+      items.push(moment)
+      continue
+    }
+    const shown = new Set(moment.cards.map(({ id }) => id))
+    const cards = [...standing.cards.filter(({ id }) => !shown.has(id)), ...moment.cards]
+    items = [...items.filter((one) => one !== standing), { ...moment, cards, from: standing.from }]
+  }
+  return items.slice(-MOST_MOMENTS)
 }
 
 /** The least and the most a revealed card's picture is wide, in px: as compact as the cards of the table. */

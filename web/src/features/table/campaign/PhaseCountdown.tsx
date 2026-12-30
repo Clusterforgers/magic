@@ -1,6 +1,6 @@
 /**
  * A reworked boss's phase pill in the top bar, beside the round it counts: "Phase 1 in 3 rounds" until the phase
- * begins, then the phase's name with the countdown to the next; a narrow window says it short ("P1 in 3"). Hover or
+ * begins, then the phase's name with the countdown to the next; a narrow window says it short ("Phase 1 in 3"). Hover or
  * focus shows the phase it names in the card preview and a press pins it there, where the boss's phases are steps to
  * move between. The pill keeps one width whatever it says, so nothing after it moves.
  */
@@ -45,7 +45,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
       className={cn(
         // It gives way once the turn badge is down to whose turn it is; its own width picks its words (a container
         // query): the phase and the next at its widest, the phase, the short countdown, then the icon alone.
-        '@container flex h-7 w-20 min-w-7 items-center justify-center gap-1 rounded-full border px-1.5 text-xs font-semibold outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring xl:w-40 xl:px-2 2xl:w-72',
+        '@container flex h-7 w-27 min-w-7 items-center justify-center gap-1 rounded-full border px-1.5 text-xs font-semibold outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring xl:w-40 xl:px-2 2xl:w-72',
         countdown.begun ? 'border-boss bg-boss text-on-boss' : 'border-boss/60 bg-boss/10 text-foreground',
       )}
     >
@@ -56,7 +56,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
       <span
         aria-hidden="true"
         data-slot="phase-countdown-short"
-        className="hidden min-w-0 truncate @min-[4.1rem]:inline @min-[8rem]:hidden"
+        className="hidden min-w-0 truncate @min-[5.6rem]:inline @min-[8rem]:hidden"
       >
         {countdown.short}
       </span>
@@ -72,7 +72,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
         </span>
       )}
       {/* Words that do not fill the pill keep to its left, as before; the icon alone stands in its middle. */}
-      <span aria-hidden="true" className="hidden grow @min-[4.1rem]:block" />
+      <span aria-hidden="true" className="hidden grow @min-[5.6rem]:block" />
     </button>
   )
 }

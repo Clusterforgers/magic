@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { yieldKeyOf } from './StackYieldMenu'
 
 /**
- * "Auto-pass this trigger" for an ability on the stack (its chip and its preview): the server passes for the seat at
+ * "Always pass this trigger" for an ability on the stack (its chip and its preview): the server passes for the seat at
  * once whenever an ability with the same name and words is on top, for the rest of the game; pressed again it takes the
  * yield back. Nothing for a spell, an unnamed ability, under Full Control (which asks anyway) or while offline. It
  * changes when the server says so.
@@ -21,7 +21,7 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
   )
   const available = usePlay((state) => state.fullControl === 'Off' && state.status === 'open')
   if (key === null || !available) return null
-  const label = held ? `Stop auto-passing ${object.name}` : `Auto-pass this trigger: ${object.name}`
+  const label = held ? `Stop always passing ${object.name}` : `Always pass this trigger: ${object.name}`
   return (
     <Button
       type="button"
@@ -31,7 +31,7 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       variant={held ? 'default' : 'outline'}
       aria-pressed={held}
       aria-label={label}
-      title={held ? 'Stop auto-passing this trigger' : 'Auto-pass this trigger for the rest of the game'}
+      title={held ? 'Stop always passing this trigger' : 'Always pass this trigger for the rest of the game'}
       // Compact in the strip's one line: no taller than a stack chip.
       className={cn(
         !compact && 'w-fit gap-1.5 text-xs',
@@ -46,7 +46,7 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       }}
     >
       <FastForward aria-hidden="true" />
-      <span>{held ? 'Auto-passing' : compact ? 'Auto-pass' : 'Auto-pass this trigger'}</span>
+      <span>{held ? 'Always passing' : compact ? 'Always pass' : 'Always pass this trigger'}</span>
     </Button>
   )
 }

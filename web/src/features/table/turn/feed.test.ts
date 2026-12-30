@@ -70,12 +70,12 @@ const cases: Case[] = [
       banner: { yours: false, who: "Bo's turn", turn: 6, round: 3 },
       skipped: ['Upkeep', 'Draw'],
       lines: [
+        { kind: 'event', text: 'Bo draws a card' },
         {
           kind: 'skipped',
           text: 'Skipped Upkeep, Draw',
           short: ['Skipped Upkeep and 1 more', 'Skipped 2 steps'],
         },
-        { kind: 'event', text: 'Bo draws a card' },
       ],
       announcement: "Bo's turn, round 3, turn 6. Skipped Upkeep, Draw",
     },
@@ -113,6 +113,28 @@ const cases: Case[] = [
     expected: {
       skipped: ['BeginCombat'],
       lines: [{ kind: 'skipped', text: 'Skipped Beginning of combat', short: ['Skipped a step'] }],
+    },
+  },
+  {
+    name: 'a step with damage in it did not go by unseen',
+    before: at(5, 1, 'DeclareBlockers'),
+    after: at(5, 1, 'Main2'),
+    events: [
+      pass(1),
+      begin('CombatDamage'),
+      pub({ DamageDealt: { source: 1, target: { Player: 0 }, amount: 2 } }),
+      grant(1),
+      pass(1),
+      ...stepRound('EndCombat', 1),
+      begin('Main2'),
+      grant(1),
+    ],
+    expected: {
+      skipped: ['EndCombat'],
+      lines: [
+        { kind: 'event', text: expect.stringContaining('2') as string },
+        { kind: 'skipped', text: 'Skipped End of combat', short: ['Skipped a step'] },
+      ],
     },
   },
   {
@@ -203,6 +225,23 @@ describe('the ticker lines', () => {
     expect(feed.lines).toEqual([])
   })
 
+  it.each<[string, EventView[], string[]]>([
+    ['no attack', [pub({ AttackersDeclared: { player: 1, attackers: [] } })], ["Bo didn't attack"]],
+    ['no block', [pub({ BlockersDeclared: { player: 1, blocks: [] } })], ["Bo didn't block"]],
+    ["nothing of the viewer's own", [pub({ AttackersDeclared: { player: 0, attackers: [] } })], []],
+    ['nothing, for a bare pass', [pass(1)], []],
+  ])('says %s, which no arrow or damage shows', (_what, events, expected) => {
+    const feed = deriveFeed(momentAt(at(5, 1, 'Main1')), momentAt(at(5, 1, 'Main1')), events, nameOf)
+    expect(feed.lines.filter((line) => line.kind === 'event').map((line) => line.text)).toEqual(expected)
+  })
+
+  it('tells a louder line of the batch before a declaration of nothing', () => {
+    const loud = pub({ DamageDealt: { source: 1, target: { Player: 0 }, amount: 2 } })
+    const none = pub({ AttackersDeclared: { player: 1, attackers: [] } })
+    const feed = deriveFeed(momentAt(at(5, 1, 'Main1')), momentAt(at(5, 1, 'Main1')), [loud, none], nameOf)
+    expect(feed.lines.map((line) => line.text).join()).toContain('2 damage')
+  })
+
   it('counts the steps past three instead of listing them', () => {
     expect(skipNote(['Upkeep', 'Draw'])).toBe('Skipped Upkeep, Draw')
     expect(skipNote(['Upkeep', 'Draw', 'Main1'])).toBe('Skipped Upkeep, Draw, Precombat main')
@@ -212,7 +251,7 @@ describe('the ticker lines', () => {
     expect(skipNote(['End', 'Upkeep', 'Draw', 'End', 'Upkeep'])).toBe('Skipped End step, Upkeep, Draw')
   })
 
-  it('puts at most three lines in a batch, in the order skip note, reason, newest event', () => {
+  it('puts at most three lines in a batch, in the order newest event, skip note, reason', () => {
     const events = [
       begin('Upkeep'),
       ...round(0),
@@ -224,7 +263,7 @@ describe('the ticker lines', () => {
       play,
     ]
     const feed = deriveFeed(momentAt(at(5, 0, 'End')), momentAt(at(5, 0, 'Main2')), events, nameOf)
-    expect(feed.lines.map((line) => line.kind)).toEqual(['skipped', 'reason', 'event'])
+    expect(feed.lines.map((line) => line.kind)).toEqual(['event', 'skipped', 'reason'])
     expect(feed.lines).toHaveLength(3)
   })
 })
@@ -310,5 +349,21 @@ describe('the note of skipped steps in less room', () => {
     ],
   ])('%j', (steps, forms) => {
     expect(skipShorter(steps)).toEqual(forms)
+  })
+})
+
+describe('since the last turn', () => {
+  const said = ['Bo: cast Shock', 'Cy: cast Opt', 'Di: conceded', 'You: −3 life']
+  it.each([
+    ['leads the lines of the own turn', 0, 1, ['since', 'skipped']],
+    ['fills them when many did something', 0, 4, ['since', 'since', 'since']],
+    ["stays out of another's turn", 1, 4, ['skipped']],
+  ])('%s', (_what, active, count, kinds) => {
+    const before = momentAt(at(6, 1 - active, 'Main2'))
+    const after = momentAt(at(7, active, 'Main1'))
+    const feed = deriveFeed(before, after, passTurn(7, active), nameOf, { since: said.slice(0, count) })
+    expect(lines(feed).map(([kind]) => kind)).toEqual(kinds)
+    // Old news under the banner of a new turn says that it is.
+    for (const [kind, text] of lines(feed)) expect(text.startsWith('Earlier · ')).toBe(kind === 'since')
   })
 })

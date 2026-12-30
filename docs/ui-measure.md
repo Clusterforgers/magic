@@ -138,6 +138,12 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 
 `node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
 
+`--only commander-1400,duel-390,giant-844,boss-1400` plays an evening of one kind at one size instead: a four-seat Commander game, a duel, Two-Headed Giant or a boss fight at 1400x900, 390x844 or 844x390 (`KINDS` and `GAMES` in `decks.mjs`). Beside every question a picture is taken 0.9 s after what a player looks up for (`LOOKS_AT` in `evening/told.mjs`: a spell, an ability, an attack, damage, a death), and the record tells those events in words.
+
+`node web/bench/readers.mjs walk --run <dir> --games duel-390 --moments 20 --from 0.15` deals one game to one reader, picture by picture in its order: whose turn it is, what happened since the picture before, what can be done, the press, what is expected of it, how sure they are from 1 to 5 and what they could not explain. `key.json` holds what was true at each. Bare passes one after another are left out.
+
+`node web/bench/evening/again.mjs --run <dir> --walk <walk dir> --ref <commit> --out <dir>` shows the page of another commit the same game: an evening keeps every frame of the server (`frames.jsonl`), the page is fed them at the pace they came, and is pictured at the moments of the walk. The answers of two groups of readers then differ by the page alone. `--server <commit>` puts a server built before behind the page. One reader against another of the same pictures differs by a third in any one count, so give each side two readers at least.
+
 `node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
 
 ### What happened

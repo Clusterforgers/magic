@@ -1,4 +1,4 @@
-/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, unlock a door, pass), names tapping for mana only where it is all there is to do, says at what moment of another player's turn they are asked and when they are responding to a spell on the stack in a sentence two lines of the narrow dock hold, and groups mana abilities by permanent. */
+/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, take a special action, unlock a door, pass), names tapping for mana only where it is all there is to do, says at what moment of another player's turn they are asked and when they are responding to a spell on the stack in a sentence two lines of the narrow dock hold, and groups mana abilities by permanent. */
 import { describe, expect, it } from 'vitest'
 import type { AttackTarget, ManaOption, PriorityOptions, StateView } from '@/protocol/generated'
 import { byHandText, manaByPermanent, momentLead, priorityLead, priorityText } from './priorityText'
@@ -19,6 +19,34 @@ const bolt: StackTop = { name: 'Lightning Bolt', controller: 0 }
 const growth: StackTop = { name: 'Giant Growth', controller: 1 }
 
 describe('priorityText', () => {
+  it.each<[Partial<PriorityOptions>, string]>([
+    [{ foretellable: [1] }, 'Foretell a card, or go on.'],
+    [{ suspendable: [1] }, 'Suspend a card, or go on.'],
+    [{ plottable: [1] }, 'Plot a card, or go on.'],
+    [{ r120_discardable: [1] }, 'Discard a card, or go on.'],
+    [{ turnable: [1] }, 'Turn a card face up, or go on.'],
+    [
+      { faces: [{ card: 1, face: 1, name: 'Ember', land: false, prepared: true }] },
+      'Cast a spell, or go on.',
+    ],
+    [{ castable: [2], foretellable: [1] }, 'Cast a spell or foretell a card, or go on.'],
+  ])('names a special action, never "nothing to play" beside it (%#)', (over, expected) => {
+    expect(priorityText(options(over), null, 0, name)).toBe(expected)
+  })
+
+  it.each([
+    [options(), null, ': too little mana', 'Nothing to play: too little mana.'],
+    [
+      options(),
+      growth,
+      ' at instant speed',
+      "Responding to Bo's Giant Growth: nothing to play at instant speed; let it resolve.",
+    ],
+    [options({ castable: [1] }), null, ': too little mana', 'Cast a spell, or go on.'],
+  ])('says why nothing can be played, and only then (%#)', (offer, top, idle, expected) => {
+    expect(priorityText(offer, top, 0, name, null, '', idle)).toBe(expected)
+  })
+
   it.each([
     ['nothing to do', options(), null, 'Nothing to play; go on.'],
     ['a land', options({ playable_lands: [1] }), null, 'Play a land, or go on.'],
@@ -62,6 +90,12 @@ describe('priorityText', () => {
       options({ castable: [2] }),
       bolt,
       'Responding to your Lightning Bolt: cast a spell, or let it resolve.',
+    ],
+    [
+      'an ability of your card on the stack',
+      options({ castable: [2] }),
+      { ...bolt, ability: true },
+      'Responding to your Lightning Bolt ability: cast a spell, or let it resolve.',
     ],
     [
       'an opponent spell on the stack',

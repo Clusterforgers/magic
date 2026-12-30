@@ -6,6 +6,7 @@ import type { ManaCost, ObjectView, PriorityOptions, StateView, Why } from '@/pr
 import {
   blockerOf,
   handNotes,
+  idleWords,
   ninjutsuNotes,
   manaAtHand,
   REASON_WORDS,
@@ -144,6 +145,33 @@ describe('unplayableReason with the server reason', () => {
     const view = viewOf({ ...MAIN, own: false })
     const options = { ...NONE, unplayable: [{ card: 999, reason: 'Cost' as const }] }
     expect(unplayableReason(cardOf(view, ['Creature']), view, options)).toBe('Timing')
+  })
+})
+
+describe('idleWords', () => {
+  const words = (table: Table, kinds: ObjectView['types'][], options: PriorityOptions): string => {
+    const view = viewOf(table)
+    const cards = kinds.map((types, index) => cardOf(view, types, { id: 500 + index }))
+    must(view.players[ME]).hand.cards = cards.map(({ id }) => id)
+    return idleWords(view, Object.fromEntries(cards.map((card) => [card.id, card])), options)
+  }
+  it.each<[string, Table, ObjectView['types'][], PriorityOptions, string]>([
+    ['no card', MAIN, [], NONE, ''],
+    ['too little mana', MAIN, [['Creature'], ['Instant']], NONE, ': too little mana'],
+    ['a second land', { ...MAIN, lands: 1 }, [['Land']], NONE, ': land played'],
+    [
+      'a second land and too little mana',
+      { ...MAIN, lands: 1 },
+      [['Land'], ['Creature']],
+      NONE,
+      ': land played, too little mana',
+    ],
+    ["another's turn", { ...MAIN, own: false }, [['Land'], ['Creature']], sources(5), ' at instant speed'],
+    ['two reasons on another’s turn', { ...MAIN, own: false }, [['Creature'], ['Instant']], NONE, ''],
+    ['one card to cast', MAIN, [['Creature'], ['Instant']], { ...NONE, castable: [500] }, ''],
+    ['an unknown reason', MAIN, [['Creature']], sources(5), ''],
+  ])('%s', (_what, table, kinds, options, expected) => {
+    expect(words(table, kinds, options)).toBe(expected)
   })
 })
 

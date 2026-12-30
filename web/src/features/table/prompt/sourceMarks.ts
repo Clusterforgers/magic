@@ -40,13 +40,20 @@ function most(options: readonly ManaOption[], amount: (option: ManaOption) => nu
 export function sourceMarks(options: readonly ManaOption[]): SourceMark[] {
   const some = (all: boolean): string => (all ? '' : ' for some mana')
   const marks: SourceMark[] = []
-  const restricted = options.find((option) => usesWords(option.only ?? []) !== 'anything')
+  const bound = (option: ManaOption): boolean => usesWords(option.only ?? []) !== 'anything'
+  const restricted = options.find(bound)
   if (restricted !== undefined) {
-    const all = options.every((option) => usesWords(option.only ?? []) !== 'anything')
+    const uses = `only for ${usesWords(restricted.only ?? [])}`
+    const free = options.filter((option) => !bound(option))
+    // Which part is bound is said, or the free mana beside it (Unclaimed Territory's colorless) seems to break the rule.
+    const colors =
+      free.every((option) => option.produces === 'Colorless') &&
+      options.every((option) => !bound(option) || option.produces !== 'Colorless')
+    const part = colors ? 'colors' : 'some'
     marks.push({
       key: 'only',
-      short: 'only',
-      words: `${all ? 'mana' : 'some mana'} only for ${usesWords(restricted.only ?? [])}`,
+      short: free.length === 0 ? uses : `${part} ${uses}`,
+      words: `${free.length === 0 ? 'mana' : 'some mana'} ${uses}`,
     })
   }
   const life = most(options, (option) => option.life ?? 0)

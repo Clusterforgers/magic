@@ -190,8 +190,7 @@ export function canSetStops(state: PlayState): boolean {
 }
 
 /** In Two-Headed Giant, the teammate who shares the active player's turn (CR 805.3); undefined in any other game. */
-export function turnTeammate(state: PlayState): PlayerId | undefined {
-  const view = state.view
+export function turnTeammate({ view }: Pick<PlayState, 'view'>): PlayerId | undefined {
   if (view === null || view.house_rules?.teams?.mode !== 'two_headed_giant') return undefined
   return teammates(view.house_rules.teams, view.turn.active)[0]
 }
@@ -215,8 +214,7 @@ export function bannerInputOf(state: PlayState): BannerInput {
  * Under shared team turns, the seats of a party whose turn it is, the active player first: a team of more than one
  * player without a boss (the boss's side goes by the boss's name). Empty in any other game or turn.
  */
-export function turnParty(state: PlayState): PlayerId[] {
-  const view = state.view
+export function turnParty({ view }: Pick<PlayState, 'view'>): PlayerId[] {
   const teams = view?.house_rules?.teams
   if (view === null || teams?.mode !== 'shared_turns') return []
   const party = view.players
