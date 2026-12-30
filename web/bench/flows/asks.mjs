@@ -19,7 +19,7 @@ export const SHARES_ANSWER = 'ac4b1da1d'
 const GOALS_SAID = '5c2b74949'
 
 /** The button of a choice says what no pick means. */
-const NONE_SAID = '46287b153'
+const NONE_SAID = '567c31f231'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
