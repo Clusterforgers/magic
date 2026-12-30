@@ -6,6 +6,7 @@ use mtg_cards::refs::Ref;
 use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::{CardType, Subtype};
 
+use super::chooser_words::source_name;
 use super::explore::actors;
 use super::put_counters::whole;
 use super::wrong_effect;
@@ -38,12 +39,25 @@ fn fabricate(cx: &Cx<'_>, count: &Amount) -> Result<Run, Stop> {
         return Ok(servos(cx, count)?);
     };
     let mut questions = Questions::new(cx);
+    let several = |noun: &str| {
+        if delta == 1 {
+            format!("a {noun}")
+        } else {
+            format!("{delta} {noun}s")
+        }
+    };
     let text = format!(
-        "Put {delta} +1/+1 counter{} on this creature? If not, create {delta} 1/1 Servo token{}.",
-        plural(delta),
-        plural(delta)
+        "Put {} on {}? If not, create {}.",
+        several("+1/+1 counter"),
+        source_name(cx),
+        several("1/1 Servo token")
     );
-    let counters = questions.yes_no(source.player, text)?;
+    let words = if delta == 1 {
+        ("Put the counter", "Make a Servo")
+    } else {
+        ("Put the counters", "Make Servos")
+    };
+    let counters = questions.either(source.player, text, Some(words))?;
     questions.end()?;
     if counters {
         Ok(Run::events(vec![Event::CountersChanged(CountersChanged {
@@ -54,10 +68,6 @@ fn fabricate(cx: &Cx<'_>, count: &Amount) -> Result<Run, Stop> {
     } else {
         Ok(servos(cx, count)?)
     }
-}
-
-const fn plural(number: i32) -> &'static str {
-    if number == 1 { "" } else { "s" }
 }
 
 /// The step that creates the 1/1 colorless Servo artifact creature tokens.

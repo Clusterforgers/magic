@@ -1,0 +1,322 @@
+=== Tectonic Giant 3: one spell, three times the target, one trigger
+players 2
+at 2 1 Main1
+bf 0 Tectonic Giant
+bf 1 Plains; Forest
+hand 1 Seeds of Strength
+do
+cast Seeds of Strength
+target Tectonic Giant
+target Tectonic Giant
+target Tectonic Giant
+mode 0
+stack 2
+settle
+life 1 17
+
+=== Dictate of the Twin Gods 4: prevented first, nothing is left to double
+players 2
+bf 0 Dictate of the Twin Gods; Mountain
+bf 1 Plains
+hand 0 Lightning Bolt
+hand 1 Healing Salve
+do
+cast Lightning Bolt > p1
+pass
+cast Healing Salve
+mode 1
+target p1
+resolve
+resolve
+replace 1
+settle
+life 1 20
+
+=== Conclave Mentor 4: one more, then double
+players 2
+bf 0 Conclave Mentor; Doubling Season; Memnite; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Memnite
+resolve
+replace 0
+settle
+on Memnite +1/+1 4
+
+=== Conclave Mentor 4: double, then one more
+players 2
+bf 0 Conclave Mentor; Doubling Season; Memnite; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Memnite
+resolve
+replace 1
+settle
+on Memnite +1/+1 3
+
+=== Loading Zone 3: with Hardened Scales the order is chosen
+players 2
+bf 0 Loading Zone; Hardened Scales; Memnite; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Memnite
+resolve
+replace 0
+settle
+on Memnite +1/+1 3
+
+=== Nykthos Paragon 4: two gains at once, counters once
+players 2
+bf 0 Nykthos Paragon; Healer's Hawk*2
+do
+until Att
+attack Healer's Hawk>1; Healer's Hawk>1
+until Dmg
+settle
+y
+settle
+life 0 22
+on Nykthos Paragon +1/+1 1
+on Healer's Hawk~1 +1/+1 1
+
+=== Throne of the God-Pharaoh 1: it triggers with none tapped and counts as it resolves
+players 2
+bf 0 Throne of the God-Pharaoh; Llanowar Elves
+do
+until End
+stack 1
+mana Llanowar Elves
+settle
+life 1 19
+
+=== Argentum Armor 1: the blocker is destroyed before the blocks
+players 2
+bf 0 Memnite; Argentum Armor !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Memnite>1
+target Hill Giant
+settle
+count 1 Hill Giant 0
+until Main2
+life 1 13
+
+=== Ethersworn Canonist 1: artifact spells without end and one other
+players 2
+bf 0 Ethersworn Canonist; Mountain*2
+hand 0 Shock*2; Memnite*2
+do
+cast Memnite
+settle
+cast Shock > p1
+settle
+cast Memnite
+settle
+refuse cast Shock
+
+=== Keen Sense 1: one card, combat or not
+players 2
+bf 0 Keen Sense !a0.1; Prodigal Sorcerer
+do
+act Prodigal Sorcerer > p1
+settle
+y
+settle
+size hand 0 1
+
+=== Library of Leng 3: put on top it was still discarded
+players 2
+bf 0 Megrim; Swamp*3
+bf 1 Library of Leng
+hand 0 Mind Rot
+hand 1 Shock*2
+do
+cast Mind Rot > p1
+settle
+y
+settle
+y
+settle
+life 1 16
+size hand 1 0
+size gy 1 0
+
+=== Stormsplitter 2: the token is untapped and has no counters
+players 2
+bf 0 Stormsplitter !t !p2; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+count 0 Stormsplitter 2
+untapped Stormsplitter~2
+pt Stormsplitter~2 1/4
+
+=== Radagast of Rhosgobel 4: the first creature spell after a sorcery
+players 2
+bf 0 Radagast of Rhosgobel; Mountain; Forest
+hand 0 Shock; Centaur Courser
+do
+cast Shock > p1
+settle
+cast Centaur Courser
+settle
+count 0 Centaur Courser 1
+
+=== Not of This World 4: the target of the countered spell has become illegal
+players 2
+at 2 1 Main1
+bf 0 Vorstclaw; Forest
+bf 1 Swamp*3
+hand 0 Not of This World; Blossoming Defense
+hand 1 Murder
+do
+cast Murder > Vorstclaw
+pass
+cast Blossoming Defense > Vorstclaw
+resolve
+pass
+cast Not of This World > stack:Murder
+settle
+count 0 Vorstclaw 1
+zone gy 0 Blossoming Defense; Not of This World
+
+=== Mirri, Weatherlight Duelist 1: two may attack her side's planeswalker, one the player
+players 2
+at 2 1 Main1
+bf 0 Mirri, Weatherlight Duelist !t; Chandra Nalaar !l6
+bf 1 Memnite*2; Hill Giant*2
+do
+until Att
+refuse attack Memnite>0; Memnite>0
+attack Memnite>0; Hill Giant>Chandra Nalaar; Hill Giant>Chandra Nalaar
+
+=== Gandalf the White 6: twice, each with a target of its own
+players 2
+bf 0 Gandalf the White; Island*7
+bf 1 Sol Ring; Memnite
+hand 0 Meteor Golem
+do
+cast Meteor Golem
+settle
+target Sol Ring
+target Memnite
+settle
+size gy 1 2
+
+=== Gandalf the White 3: counters it enters with are not doubled
+players 2
+bf 0 Gandalf the White; Forest*4
+hand 0 Walking Ballista
+do
+cast Walking Ballista
+num 2
+settle
+on Walking Ballista +1/+1 2
+
+=== Estrid's Invocation 1: no copy, no ability
+players 2
+bf 0 Island*3
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+until 3.Upkeep
+stack 0
+count 0 Estrid's Invocation 1
+
+=== Estrid's Invocation 8: an Aura that finds no place
+players 2
+bf 0 Sol Ring; Island; Consecrate Land !a0.1
+hand 0 Estrid's Invocation
+do
+cast Estrid's Invocation
+settle
+cards Consecrate Land
+settle
+zone gy 0 Estrid's Invocation
+
+=== Kuldotha Forgemaster 1: it is one of the three
+players 2
+bf 0 Kuldotha Forgemaster; Memnite; Ornithopter
+lib 0 Sol Ring; Forest*5
+do
+act Kuldotha Forgemaster
+settle
+cards Sol Ring
+settle
+zone gy 0 Kuldotha Forgemaster; Memnite; Ornithopter
+count 0 Sol Ring 1
+
+=== Cursed Totem 2: a creature's mana ability is one of them
+players 2
+bf 0 Llanowar Elves
+bf 1 Cursed Totem
+do
+refuse mana Llanowar Elves
+
+=== Swarmyard Massacre 1: two of the types, counted once
+players 2
+bf 0 Daggerfang Duo; Swamp*4; Forest*2
+bf 1 Serra Angel
+hand 0 Swarmyard Massacre
+do
+cast Swarmyard Massacre
+settle
+pt Serra Angel 1/1
+pt Daggerfang Duo 3/2
+
+=== Imoti, Celebrant of Bounty 1: both halves together are too dear
+players 2
+bf 0 Forest*3; Island*2
+lib 0 Assault // Battery; Shock; Forest*8
+hand 0 Imoti, Celebrant of Bounty
+do
+cast Imoti, Celebrant of Bounty
+settle
+y
+target p1
+settle
+life 1 18
+
+=== Astral Dragon 7: an artifact that taps must wait
+players 2
+bf 0 Island*8; Sol Ring
+hand 0 Astral Dragon
+do
+cast Astral Dragon
+settle
+target Sol Ring
+settle
+count 0 Sol Ring 3
+refuse mana Sol Ring~2
+=== Dictate of the Twin Gods 4: doubled first, half is left
+players 2
+bf 0 Dictate of the Twin Gods; Mountain
+bf 1 Plains
+hand 0 Lightning Bolt
+hand 1 Healing Salve
+do
+cast Lightning Bolt > p1
+pass
+cast Healing Salve
+mode 1
+target p1
+resolve
+resolve
+replace 0
+settle
+life 1 17
+
+=== Loading Zone 3: with Hardened Scales the other order
+players 2
+bf 0 Loading Zone; Hardened Scales; Memnite; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Memnite
+resolve
+replace 1
+settle
+on Memnite +1/+1 4
+

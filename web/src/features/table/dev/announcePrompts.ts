@@ -1,4 +1,4 @@
-/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `costs-hand-barred`, `costs-hand-several`, `way-hand-barred`, `way-hand-five`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
+/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `aim-tokens`, `costs`, `costs-gift`, `costs-hand-barred`, `costs-hand-several`, `way-hand-barred`, `way-hand-five`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
 import type { PendingDecision } from '@/play/store'
 import type {
   AnnouncedStep,
@@ -40,6 +40,25 @@ const divide: DevPrompt = (fixture) => {
       among,
       text: 'Divide 3 damage among the targets.',
       can_cancel: true,
+    },
+  })
+}
+
+/** Two hundred tokens that enter attacking, shared among the opponents and a permanent of one of them. */
+const aimTokens: DevPrompt = (fixture) => {
+  const { view } = fixture
+  const seats = opponents(view)
+  const [walker] = seats.flatMap((seat) => creaturesOf(view, seat))
+  return decision(fixture, {
+    DivideAmount: {
+      source: ownSpell(view)?.id ?? 0,
+      total: 200,
+      among: [
+        ...seats.map((seat) => ({ Player: seat }) satisfies Target),
+        ...(walker === undefined ? [] : [object(walker.id)]),
+      ],
+      text: 'Choose how many of the 200 Goblin tokens attack each.',
+      aimed: { name: 'Goblin', power: 1 },
     },
   })
 }
@@ -128,6 +147,45 @@ const x: DevPrompt = (fixture) =>
       max: 5,
       text: 'Choose a value for X.',
       can_cancel: true,
+    },
+  })
+
+/** The viewer's spell with an X still to come asks how often to kick it: six lands pay for both. */
+const kicksBeforeX: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseNumber: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      min: 0,
+      max: 4,
+      text: 'Choose how many times to pay Multikicker {1}.',
+      can_cancel: true,
+      x_left: [4, 3, 2, 1, 0],
+    },
+  })
+
+/** The kicks took the mana: the X of the viewer's spell is 0. */
+const xHeld: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseNumber: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      min: 0,
+      max: 0,
+      text: 'X is 0: no mana is left for it.',
+      can_cancel: true,
+    },
+  })
+
+/** The viewer's spell with an X still to come asks for its kicker. */
+const kickerBeforeX: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseCosts: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      optional: [{ index: 0, label: 'Kicker {2}{R}' }],
+      can_cancel: true,
+      x_left: [
+        { costs: [], x: 5 },
+        { costs: [0], x: 2 },
+      ],
     },
   })
 
@@ -360,6 +418,7 @@ const unknownKind: DevPrompt = (fixture) =>
 export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   divide,
   'divide-three': divideThree,
+  'aim-tokens': aimTokens,
   costs,
   'costs-gift': costsGift,
   'costs-splice': costsSplice,
@@ -372,6 +431,9 @@ export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   'way-hand-barred': fromHand(waysBarred(2)),
   'way-hand-five': fromHand(waysBarred(5)),
   'x-hand': fromHand(x),
+  'x-kicks': kicksBeforeX,
+  'x-held': xHeld,
+  'x-kicker': kickerBeforeX,
   'modes-hand': fromHand(modes),
   'sacrifice-cost': sacrificeCost,
   'sacrifice-targeted': sacrificeTargeted,

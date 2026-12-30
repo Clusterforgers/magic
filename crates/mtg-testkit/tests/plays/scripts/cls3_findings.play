@@ -1,0 +1,318 @@
+=== Fabrication Foundry: one artifact of mana value 3 exiled for a card of mana value 3 is offered though X = 1 and X = 2 are not to be had
+players 2
+bf 0 Fabrication Foundry; Plains*3; Darksteel Myr
+gy 0 Darksteel Myr
+do
+can act Fabrication Foundry
+=== Fabrication Foundry: 2 and 2 exiled for a card of mana value 4 is offered
+players 2
+bf 0 Fabrication Foundry; Plains*3; Mind Stone*2
+gy 0 Juggernaut
+do
+can act Fabrication Foundry
+=== Evolved Sleeper killed in response to its third ability was a Phyrexian: a card and 1 life
+players 2
+bf 0 Evolved Sleeper; Swamp*10
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Evolved Sleeper#0
+settle
+act Evolved Sleeper#1
+settle
+act Evolved Sleeper#2
+pass
+cast Murder > Evolved Sleeper
+settle
+size hand 0 1
+life 0 19
+=== Morophon, the Boundless: {1}{W/U}{W/U} less one mana of each color is {1}
+players 2
+bf 0 Plains*20
+hand 0 Morophon, the Boundless; Augury Adept
+do
+cast Morophon, the Boundless
+settle
+opt Kithkin
+until 3.Main1
+cast Augury Adept
+settle
+taps 0 1
+=== Intermediate Chirography: a token with a counter that died was modified
+players 2
+bf 0 Swamp*20; Mountain
+hand 0 Intermediate Chirography; Sign in Blood; Shock
+do
+cast Intermediate Chirography
+settle
+act Intermediate Chirography
+settle
+cast Sign in Blood > p0
+settle
+target Inkling
+settle
+act Intermediate Chirography
+settle
+cast Shock > Inkling
+settle
+until 2.Main1
+count 0 Inkling 1
+=== K'rrik, Son of Yawgmoth: the {B} of Pestilence can be paid with 2 life
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Pestilence
+do
+can act Pestilence
+=== Inspirit, Flagship Vessel: the target is asked at once, the kind of counter as the ability resolves
+players 2
+bf 0 Inspirit, Flagship Vessel !c1; Mind Stone
+do
+until Begin
+ask choose-targets 0
+=== Snap untaps a land of another player
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Forest !t
+hand 0 Snap
+do
+cast Snap > Grizzly Bears
+settle
+cards Forest
+settle
+untapped Forest
+=== Tablet of Discovery under Bruvac the Grandiloquent: either of the two cards milled may be played
+players 2
+bf 0 Mountain*4
+bf 1 Bruvac the Grandiloquent
+hand 0 Tablet of Discovery
+lib 0 Forest; Lightning Bolt; Island*5
+do
+cast Tablet of Discovery
+settle
+size gy 0 2
+can land gy:Forest
+can cast gy:Lightning Bolt
+=== Exchange of Words: the elf keeps the text box of an angel that left
+players 2
+bf 0 Island*3; Llanowar Elves; Plains*3
+hand 0 Exchange of Words; Swords to Plowshares
+bf 1 Serra Angel
+do
+cast Exchange of Words
+settle
+target Llanowar Elves; Serra Angel
+settle
+cast Swords to Plowshares > Serra Angel
+settle
+is Llanowar Elves Flying
+=== Exchange of Words: the angel keeps the text box of an elf that died
+players 2
+bf 0 Island*3; Llanowar Elves; Mountain
+hand 0 Exchange of Words; Shock
+bf 1 Serra Angel
+do
+cast Exchange of Words
+settle
+target Llanowar Elves; Serra Angel
+settle
+isnt Serra Angel Flying
+cast Shock > Llanowar Elves
+settle
+count 0 Llanowar Elves 0
+isnt Serra Angel Flying
+=== Exchange of Words: the ability that gives Psychosis Crawler its size goes to the bears
+players 2
+bf 0 Island*3; Grizzly Bears
+hand 0 Exchange of Words; Forest; Forest; Forest
+hand 1 Forest
+bf 1 Psychosis Crawler
+do
+cast Exchange of Words
+settle
+target Grizzly Bears; Psychosis Crawler
+settle
+pt Grizzly Bears 3/3
+count 1 Psychosis Crawler 0
+=== Bone Shaman: a creature damaged after the ability resolved cannot be regenerated
+players 2
+bf 0 Bone Shaman; Swamp
+bf 1 Drudge Skeletons; Swamp
+do
+until Att
+attack Bone Shaman>1
+until Blk
+block Drudge Skeletons>Bone Shaman
+act Bone Shaman
+pass
+act Drudge Skeletons
+settle
+until Main2
+count 1 Drudge Skeletons 0
+=== Bone Shaman: activated before combat, the creature it damages later cannot be regenerated
+players 2
+bf 0 Bone Shaman; Swamp*2
+bf 1 Drudge Skeletons; Swamp
+do
+act Bone Shaman
+settle
+until Att
+attack Bone Shaman>1
+until Blk
+block Drudge Skeletons>Bone Shaman
+pass
+act Drudge Skeletons
+settle
+until Main2
+count 1 Drudge Skeletons 0
+=== Rose, Cutthroat Raider: an opponent who lost in the combat was attacked
+players 3
+life 1 2
+bf 0 Rose, Cutthroat Raider; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+until EndC
+left 1
+settle
+count 0 Junk 1
+=== Rose, Cutthroat Raider: two opponents attacked, one of them gone, are two
+players 4
+life 1 2
+bf 0 Rose, Cutthroat Raider; Grizzly Bears*2
+do
+until Att
+attack Grizzly Bears>1; Grizzly Bears>2
+until EndC
+settle
+count 0 Junk 2
+=== Torment of Venom: the target is not another permanent
+players 2
+bf 0 Swamp*4
+hand 0 Torment of Venom
+bf 1 Craw Wurm; Grizzly Bears; Forest
+do
+cast Torment of Venom > Grizzly Bears
+settle
+opt Sacrifice
+y
+settle
+refuse cards Grizzly Bears
+=== Torment of Venom: with the target alone there is nothing to sacrifice
+players 2
+bf 0 Swamp*4
+hand 0 Torment of Venom
+bf 1 Grizzly Bears; Forest
+do
+cast Torment of Venom > Grizzly Bears
+settle
+opt Sacrifice
+n
+settle
+life 1 17
+=== Dionus, Elvish Archdruid blinked gives a new ability: the elf that untapped once this turn untaps again
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves; Plains
+hand 0 Cloudshift
+do
+mana Llanowar Elves
+settle
+pt Llanowar Elves 2/2
+cast Cloudshift > Dionus, Elvish Archdruid
+settle
+mana Llanowar Elves
+settle
+pt Llanowar Elves 3/3
+untapped Llanowar Elves
+=== Fabrication Foundry: 3 and 2 make no 4, so a card of mana value 4 is not offered
+players 2
+bf 0 Fabrication Foundry; Plains*3; Darksteel Myr
+gy 0 Juggernaut
+do
+refuse act Fabrication Foundry
+=== Edgewalker: {1}{W/B}{W/B} less {W}{B} is {1}
+players 2
+bf 0 Plains*3; Edgewalker
+hand 0 Silverquill Pledgemage
+do
+cast Silverquill Pledgemage
+settle
+taps 0 1
+=== Ragemonger: {1}{R/W}{R/W} less {B}{R} is {1}{R/W}
+players 2
+bf 0 Mountain*4; Ragemonger
+hand 0 Boros Strike-Captain
+do
+cast Boros Strike-Captain
+settle
+taps 0 2
+=== K'rrik, Son of Yawgmoth: the black half of a hybrid symbol can be paid with 2 life
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Plains
+hand 0 Silverquill Pledgemage
+do
+can cast Silverquill Pledgemage
+=== Figure of Destiny killed in response to its second ability: nothing is left to change
+players 2
+bf 0 Figure of Destiny; Mountain*6
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Figure of Destiny#0
+settle
+act Figure of Destiny#1
+pass
+cast Murder > Figure of Destiny
+settle
+count 0 Figure of Destiny 0
+=== Incinerate: a creature it damages cannot be regenerated, one it does not can
+players 2
+bf 0 Mountain*2
+hand 0 Incinerate
+bf 1 Drudge Skeletons*2; Swamp
+do
+cast Incinerate > Drudge Skeletons
+pass
+act Drudge Skeletons
+settle
+count 1 Drudge Skeletons 1
+=== Cloud of Faeries untaps a land of another player
+players 2
+bf 0 Island*2
+bf 1 Forest !t
+hand 0 Cloud of Faeries
+do
+cast Cloud of Faeries
+settle
+cards Forest
+settle
+untapped Forest
+=== Shaper Parasite: the target is asked at once, the size as the ability resolves
+players 2
+bf 0 Island*6
+hand 0 Shaper Parasite
+bf 1 Craw Wurm
+do
+cast Shaper Parasite
+opt face down
+settle
+faceup ?Shaper Parasite
+ask choose-targets 0
+=== Tireless Provisioner: the kind of token is asked as the ability resolves
+players 2
+bf 0 Tireless Provisioner
+hand 0 Forest
+do
+land Forest
+settle
+opt Treasure
+settle
+count 0 Treasure 1
+=== The Dominion Bracelet: a player who took the creature may exile the Bracelet of another player
+players 2
+bf 0 The Dominion Bracelet !a0.1; Craw Wurm
+bf 1 Island*20
+hand 1 Control Magic
+at 2 1 Main1
+do
+cast Control Magic > Craw Wurm
+settle
+can act Craw Wurm

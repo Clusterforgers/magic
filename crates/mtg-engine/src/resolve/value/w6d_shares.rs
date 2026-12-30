@@ -30,10 +30,16 @@ const W6D_TYPES: [CardType; 9] = [
     CardType::Sorcery,
 ];
 
-/// The name of the object as it was seen: none while it lies face down (CR 708.2a).
-fn w6d_name(seen: &Seen<'_>) -> Option<String> {
-    seen.face_up()
-        .map(|card| seen.chars.name_for(&card.rules_name()))
+/// Every name the object was seen with: both halves' of a split card that is no single half (CR 709.4a), else its one;
+/// none while it lies face down.
+fn rul6_names(seen: &Seen<'_>) -> Vec<String> {
+    let Some(card) = seen.face_up() else {
+        return Vec::new();
+    };
+    if card.names().nth(1).is_none() {
+        return vec![seen.chars.name_for(&card.rules_name())];
+    }
+    card.names().map(|name| seen.chars.name_for(name)).collect()
 }
 
 impl Scope<'_> {
@@ -143,7 +149,7 @@ impl Scope<'_> {
             .objects(named)?
             .into_iter()
             .filter_map(|other| self.seen(other))
-            .filter_map(|seen| w6d_name(&seen))
+            .flat_map(|seen| rul6_names(&seen))
             .collect())
     }
 
@@ -166,16 +172,16 @@ impl Scope<'_> {
     /// Whether the object has the name of one of the objects the reference names.
     fn w6d_shares_name(&self, named: &Ref, seen: &Seen<'_>) -> Result<bool, ResolveError> {
         self.w6d_any_named(named, seen, |mine, theirs| {
-            let (mine_name, theirs_name) = (w6d_name(mine), w6d_name(theirs));
-            // A face-down object has no name, so not every name either (CR 708.2a).
-            let all = |seen: &Seen<'_>, name: &Option<String>| {
-                name.is_some() && seen.chars.r2013_names.all()
-            };
-            crate::r2013_names::r2013_share(
-                self.state,
-                (mine_name.as_deref(), all(mine, &mine_name)),
-                (theirs_name.as_deref(), all(theirs, &theirs_name)),
-            )
+            let (my_names, their_names) = (rul6_names(mine), rul6_names(theirs));
+            my_names.iter().any(|my_name| {
+                their_names.iter().any(|their_name| {
+                    crate::r2013_names::r2013_share(
+                        self.state,
+                        (Some(my_name), mine.chars.r2013_names.all()),
+                        (Some(their_name), theirs.chars.r2013_names.all()),
+                    )
+                })
+            })
         })
     }
 
@@ -320,6 +326,11 @@ impl Scope<'_> {
                 }
             }
             return Ok(false);
+        }
+        // "Enchanted creature" of an Aura or Equipment that has left is what it was attached to (CR 113.7a, 608.2h).
+        let of_source = matches!(attached.0.as_slice(), [Pred::This]);
+        if of_source && self.snapshot_of(self.source).is_some() {
+            return Ok(self.host().is_some_and(|named| named.id == host.id()));
         }
         for id in self.state.attachments_of(host.id()) {
             let Some(reference) = self.state.object(id).map(GameObject::reference) else {

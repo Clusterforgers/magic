@@ -25,7 +25,10 @@ import {
   wholeCost,
   withCostLine,
   withoutCostLine,
+  withXLeft,
+  xLeftWith,
 } from '../costsText'
+import { xLeftWords } from '../numberChoice'
 import { BarredLine } from '../BarredLine'
 import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
@@ -104,13 +107,15 @@ function OneCost({ options }: { options: CostsOptions }) {
         ? 'No gift'
         : plain === undefined
           ? 'No extra cost'
-          : withoutCostLine(plain, wholeCost(options, [])),
+          : withXLeft(withoutCostLine(plain, wholeCost(options, [])), options, []),
       costs: [] as number[],
       why: options.without,
       short: undefined,
     },
     ...costs.map((cost) => ({
-      label: gifts ? cost.label : withCostLine(cost, wholeCost(options, [cost.index])),
+      label: gifts
+        ? cost.label
+        : withXLeft(withCostLine(cost, wholeCost(options, [cost.index])), options, [cost.index]),
       costs: [cost.index],
       why: 'why' in cost ? cost.why : undefined,
       short: 'short' in cost ? cost.short : undefined,
@@ -223,6 +228,7 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
   const whole = wholeCost(options, chosen)
   // A spell that can be cast only with one of its costs waits for one (`CostsOptions.without`).
   const short = options.without !== undefined && chosen.length === 0
+  const left = xLeftWords(xLeftWith(options, chosen))
   const none = extra.mana.length === 0 && extra.others.length === 0
   // Costs each within reach, but not together: said while they are chosen, since the cast would only be taken back.
   const over = tooMuch(options, chosen)
@@ -329,6 +335,7 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
             <span className="sr-only">: {extraCostWords(extra)}</span>
           </>
         )}
+        {left === undefined ? null : <span data-slot="x-left">{`(${left})`}</span>}
       </p>
     </PromptLayout>
   )

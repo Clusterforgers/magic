@@ -74,11 +74,29 @@ pub(super) fn craft_candidates(payer: &Payer<'_>, filter: &Selector) -> Vec<Obje
 
 /// "Exile a creature from among permanents you control and/or cards in your graveyard."
 pub(super) fn craft_text(filter: &Selector, count: usize) -> String {
-    let (head, _) = crate::wording::phrase(filter);
+    let head = ce8_material(filter);
     let what = if count == 1 {
         format!("one {head}")
     } else {
         format!("{count} {head}s")
     };
     format!("Exile {what} from among permanents you control and/or cards in your graveyard.")
+}
+
+/// What a craft takes in words; "other than this" goes unsaid, as the permanent exiles itself.
+fn ce8_material(filter: &Selector) -> String {
+    let named = (filter.0.iter())
+        .filter(|pred| **pred != mtg_cards::refs::Pred::Other)
+        .cloned()
+        .collect();
+    crate::wording::phrase(&Selector(named)).0
+}
+
+/// What a craft with "one or more" asks first: "Choose how many creatures to exile from among permanents you control
+/// and/or cards in your graveyard."
+pub(super) fn ce8_how_many(filter: &Selector) -> String {
+    let head = ce8_material(filter);
+    format!(
+        "Choose how many {head}s to exile from among permanents you control and/or cards in your graveyard."
+    )
 }

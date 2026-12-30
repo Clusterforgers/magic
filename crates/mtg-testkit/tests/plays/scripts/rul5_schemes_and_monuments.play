@@ -1,0 +1,605 @@
+=== Gix, Yawgmoth Praetor 2: a land played by an effect asks for the turn and a land play alone
+players 2
+bf 0 Djinn of Wishes !kwish=2; Island*4
+lib 0 Forest*5
+do
+until Att
+attack Djinn of Wishes>1
+act Djinn of Wishes
+settle
+y
+settle
+count 0 Forest 1
+=== Gix, Yawgmoth Praetor 2: not in another's turn
+players 2
+at 2 1 Main1
+bf 0 Djinn of Wishes !kwish=2; Island*4
+lib 0 Forest*5
+do
+pass
+act Djinn of Wishes
+settle
+count 0 Forest 0
+size exile 1
+=== Gix, Yawgmoth Praetor 2: not after the land of the turn
+players 2
+bf 0 Djinn of Wishes !kwish=2; Island*4
+lib 0 Mountain*5
+hand 0 Forest
+do
+land hand:Forest
+act Djinn of Wishes
+settle
+count 0 Mountain 0
+size exile 1
+=== Sephiroth, Fabled SOLDIER 1: turned over it is what the other face says
+players 2
+bf 0 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel; Memnite*3; Ornithopter; Viscera Seer
+do
+act Viscera Seer
+cards Memnite
+settle
+target p1
+settle
+scry
+settle
+act Viscera Seer
+cards Memnite
+settle
+target p1
+settle
+scry
+settle
+act Viscera Seer
+cards Memnite
+settle
+target p1
+settle
+scry
+settle
+is Sephiroth, Fabled SOLDIER Human
+act Viscera Seer
+cards Ornithopter
+settle
+target p1
+settle
+scry
+settle
+is Sephiroth, One-Winged Angel Angel
+isnt Sephiroth, One-Winged Angel Human
+is Sephiroth, One-Winged Angel Flying
+is Sephiroth, One-Winged Angel Black
+life 1 16
+=== Sphere Grid 1: a blocker without reach later still blocks
+players 2
+at 2 1 Main1
+bf 0 Sphere Grid; Memnite !p1; Plains*2
+bf 1 Serra Angel
+hand 0 Disenchant
+do
+until Att
+attack Serra Angel>0
+until Blk
+block Memnite>Serra Angel
+pass
+cast Disenchant > Sphere Grid
+settle
+isnt Memnite Reach
+until 2.Main2
+life 0 20
+=== Spymaster's Vault 1: with a Swamp already there
+players 2
+bf 0 Swamp
+hand 0 Spymaster's Vault
+do
+land Spymaster's Vault
+untapped Spymaster's Vault
+=== Spymaster's Vault 1: without one
+players 2
+bf 0 Forest
+hand 0 Spymaster's Vault
+do
+land Spymaster's Vault
+tapped Spymaster's Vault
+=== Spymaster's Vault 2: X cards, a counter for each nonland card
+players 2
+bf 0 Spymaster's Vault; Swamp; Viscera Seer; Memnite*2; Grizzly Bears
+lib 0 Forest*3; Hill Giant; Forest*5
+hand 0 Ornithopter; Forest
+do
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+act Spymaster's Vault > Grizzly Bears
+settle
+cards Ornithopter; Forest
+settle
+on Grizzly Bears +1/+1 1
+size hand 0 2
+=== Spymaster's Vault 5: gone, it connives all the same
+players 2
+bf 0 Plains*3; Viscera Seer
+hand 0 Raffine's Informant; Ornithopter
+do
+cast Raffine's Informant
+resolve
+act Viscera Seer
+cards Raffine's Informant
+settle
+scry
+settle
+cards Ornithopter
+settle
+size hand 0 1
+zone gy 0 Raffine's Informant; Ornithopter
+=== Electro, Assaulting Battery 1: X as it resolves, the target after
+players 2
+bf 0 Electro, Assaulting Battery; Mountain*4
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Electro, Assaulting Battery
+settle
+y
+num 2
+settle
+target p1
+stack 1
+settle
+life 1 18
+taps 0 2
+=== Electro, Assaulting Battery 2: gone, the mana stays until the step ends
+players 2
+bf 0 Electro, Assaulting Battery; Mountain; Plains; Swamp*2
+hand 0 Murder
+do
+mana Mountain
+mana Plains
+until Main2
+pool 0 R
+=== Enduring Courage 1: back it is no Dog
+players 2
+bf 0 Enduring Courage; Swamp*3
+hand 0 Murder
+do
+cast Murder > Enduring Courage
+settle
+is Enduring Courage Enchantment
+isnt Enduring Courage Creature
+isnt Enduring Courage Dog
+isnt Enduring Courage Glimmer
+=== Glaring Fleshraker 1: before the spell, countered or not
+players 2
+bf 0 Glaring Fleshraker
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+count 0 Eldrazi Spawn 1
+life 1 19
+=== Millikin 1: not a mana ability
+players 2
+bf 0 Millikin; Forest
+hand 0 Grizzly Bears
+do
+cannot cast Grizzly Bears
+act Millikin
+stack 1
+settle
+pool 0 C
+size gy 0 1
+=== Homeward Path 2: the owner of a token is who created it
+players 2
+bf 0 Homeward Path; Island*3
+bf 1 Plains*2; Raise the Alarm
+hand 1 Raise the Alarm
+hand 0 Act of Treason
+do
+pass
+cast Raise the Alarm
+settle
+count 1 Soldier 2
+act Homeward Path
+settle
+count 1 Soldier 2
+=== Homeward Path 1: a stolen creature goes home
+players 2
+bf 0 Island*5; Homeward Path
+bf 1 Mountain*3; Homeward Path; Grizzly Bears
+hand 0 Mind Control
+do
+cast Mind Control > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+act Homeward Path@1
+settle
+count 1 Grizzly Bears 1
+=== Exalted Sunborn 1: the second token is as the first, tapped and attacking
+players 2
+bf 0 Exalted Sunborn; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 1,0
+settle
+count 0 Soldier 4
+tapped Soldier~4
+until Main2
+life 1 13
+=== Goblin Engineer 1: not the artifact it costs
+players 2
+bf 0 Goblin Engineer; Mountain; Memnite
+do
+cannot act Goblin Engineer
+=== Kambal, Profiteering Mayor 1: as it was made, tapped
+players 2
+bf 0 Kambal, Profiteering Mayor; Glorious Anthem
+bf 1 Plains*2
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+tapped Soldier@0
+pt Soldier@0 2/2
+pt Soldier@1 1/1
+life 1 19
+life 0 21
+=== Kambal, Profiteering Mayor 3: a copy of a copy, 4 with its trigger
+players 2
+bf 0 Kambal, Profiteering Mayor
+bf 1 Island*4; Elvish Visionary
+hand 1 Three Steps Ahead
+do
+pass
+cast Three Steps Ahead
+mode 1
+target Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+size hand 0 1
+=== Magda, Brazen Outlaw 1: attacking taps, 2 tapped ones do not become tapped
+players 2
+bf 0 Magda, Brazen Outlaw; Axgard Cavalry !t
+do
+until Att
+attack Magda, Brazen Outlaw>1
+settle
+count 0 Treasure 1
+=== Dark Confidant 2: X is 0
+players 2
+at 1 0 Untap
+bf 0 Dark Confidant
+lib 0 Blaze; Forest*4
+do
+until Upkeep
+settle
+life 0 19
+zone hand 0 Blaze
+=== Ezuri's Predation 1: triggers after it, 3 all fights at once
+players 2
+bf 0 Forest*8; Soul Warden
+bf 1 Memnite; Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 0 Phyrexian Beast 1
+count 1 Memnite 0
+count 1 Craw Wurm 0
+=== Ezuri's Predation 4: the extra ones fight nobody
+players 2
+bf 0 Forest*8; Doubling Season
+bf 1 Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 0 Phyrexian Beast 1
+count 1 Craw Wurm 0
+=== Lethal Scheme 1: an attacker tapped for it goes on attacking, 2 one that came this turn
+players 2
+bf 0 Swamp*2; Serra Angel; Memnite !s
+bf 1 Grizzly Bears
+hand 0 Lethal Scheme
+do
+until Att
+attack Serra Angel>1
+cast Lethal Scheme > Grizzly Bears
+tapped Serra Angel
+tapped Memnite
+resolve
+cards Serra Angel
+settle
+until Main2
+life 1 16
+=== Neheb, the Eternal 6: damage is life lost, 9 afflict is no damage, 8 once for several blockers
+players 2
+bf 0 Neheb, the Eternal
+bf 1 Memnite; Ornithopter
+do
+until Att
+attack Neheb, the Eternal>1
+until Blk
+block Memnite>Neheb, the Eternal; Ornithopter>Neheb, the Eternal
+settle
+life 1 17
+until Dmg
+damage Memnite=1; Ornithopter=3
+until Main2
+stack 1
+settle
+pool 0 RRR
+=== Neheb, the Eternal 1: the planeswalker's controller
+players 3
+bf 0 Neheb, the Eternal
+bf 1 Karn, Scion of Urza !l5; Memnite
+do
+until Att
+attack Neheb, the Eternal>Karn, Scion of Urza
+until Blk
+block Memnite>Neheb, the Eternal
+settle
+life 1 17
+life 2 20
+=== Archangel of Thune 1: too late to save it
+players 2
+bf 0 Archangel of Thune; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Archangel of Thune>1; Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Main2
+count 0 Grizzly Bears 0
+on Archangel of Thune +1/+1 1
+=== Archangel of Thune 3: life for each of something is one gain
+players 2
+bf 0 Archangel of Thune; Memnite*3; Plains*4
+hand 0 Congregate
+do
+cast Congregate > p0
+settle
+on Memnite +1/+1 1
+=== Archangel of Thune 4: a teammate's gain is not one's own
+teams two_headed_giant
+players 4
+bf 0 Archangel of Thune
+bf 1 Plains*2
+hand 1 Rest for the Weary
+do
+pass
+cast Rest for the Weary > p1
+settle
+life 0 34
+on Archangel of Thune +1/+1 0
+=== Captain Lannery Storm 1: mana for nothing, 2 for any reason
+players 2
+bf 0 Captain Lannery Storm; Viscera Seer; Kuldotha Rebirth
+do
+until Att
+attack Captain Lannery Storm>1
+settle
+mana Treasure for R
+settle
+pt Captain Lannery Storm 3/2
+=== Captain Lannery Storm 2: sacrificed for something else
+players 2
+bf 0 Captain Lannery Storm; Krark-Clan Ironworks
+do
+until Att
+attack Captain Lannery Storm>1
+settle
+act Krark-Clan Ironworks
+cards Treasure
+settle
+pt Captain Lannery Storm 3/2
+=== Vraska, Betrayal's Sting 4: a legendary Treasure
+players 2
+bf 0 Vraska, Betrayal's Sting !l5
+bf 1 Isamaru, Hound of Konda
+do
+act Vraska, Betrayal's Sting##1 > Isamaru, Hound of Konda
+settle
+is Isamaru, Hound of Konda Legendary
+is Isamaru, Hound of Konda Treasure
+is Isamaru, Hound of Konda Artifact
+isnt Isamaru, Hound of Konda Creature
+isnt Isamaru, Hound of Konda Dog
+=== Vraska, Betrayal's Sting 3: with twice the counters, less two for the life paid
+players 2
+bf 0 Swamp*5; Doubling Season
+hand 0 Vraska, Betrayal's Sting
+do
+cast Vraska, Betrayal's Sting
+settle
+on Vraska, Betrayal's Sting loyalty 8
+=== Zopandrel, Hunger Dominus 1: what it has as it applies, once
+players 2
+bf 0 Zopandrel, Hunger Dominus; Grizzly Bears; Forest
+hand 0 Giant Growth
+do
+until Begin
+settle
+pt Grizzly Bears 4/4
+cast Giant Growth > Grizzly Bears
+settle
+pt Grizzly Bears 7/7
+=== Zopandrel, Hunger Dominus 2: below 0 it doubles downwards
+players 2
+bf 0 Zopandrel, Hunger Dominus; Forest; Grizzly Bears
+hand 0 Shrink
+do
+cast Shrink > Grizzly Bears
+settle
+pt Grizzly Bears -3/2
+until Begin
+settle
+pt Grizzly Bears -6/4
+=== Bane of Progress 1: one's own too, 2 what is not destroyed does not count
+players 2
+bf 0 Forest*6; Sol Ring; Rest in Peace
+bf 1 Darksteel Ingot; Glorious Anthem
+hand 0 Bane of Progress
+do
+cast Bane of Progress
+settle
+on Bane of Progress +1/+1 3
+count 1 Darksteel Ingot 1
+=== Wheel of Misfortune 1: chosen in secret, 2 as much for each who chose most
+players 4
+bf 0 Mountain*3
+hand 0 Wheel of Misfortune; Forest
+hand 1 Forest
+hand 3 Forest
+do
+cast Wheel of Misfortune
+settle
+num 7
+num 4
+num 7
+num 5
+settle
+life 0 13
+life 1 20
+life 2 13
+life 3 20
+size hand 0 7
+size hand 1 1
+size hand 3 7
+=== Twinflame 4: more paid, the same mana value, 8 triggers of entering, 11 of one another
+players 2
+bf 0 Mountain*5; Soul Warden; Elvish Visionary
+hand 0 Twinflame
+do
+cast Twinflame > Soul Warden; Elvish Visionary
+taps 0 5
+settle
+size hand 0 1
+life 0 23
+is Soul Warden~2 Haste
+=== Twinflame 3: without counters
+players 2
+bf 0 Mountain*2; Grizzly Bears !p2 !t
+hand 0 Twinflame
+do
+cast Twinflame > Grizzly Bears
+settle
+pt Grizzly Bears~2 2/2
+untapped Grizzly Bears~2
+until 2.Main1
+count 0 Grizzly Bears 1
+=== Archfiend of Ifnir 1: before the card of the cycling
+players 2
+bf 0 Archfiend of Ifnir; Plains*2
+bf 1 Memnite
+hand 0 Yoked Plowbeast
+do
+act hand:Yoked Plowbeast
+stack 2
+resolve
+count 1 Memnite 0
+size hand 0 0
+settle
+size hand 0 1
+=== Coveted Jewel 1: before the damage, 2 though another was blocked
+players 2
+at 2 1 Main1
+bf 0 Coveted Jewel; Ornithopter
+bf 1 Memnite; Grizzly Bears
+do
+until Att
+attack Memnite>0; Grizzly Bears>0
+until Blk
+block Ornithopter>Memnite
+settle
+count 1 Coveted Jewel 1
+size hand 1 3
+life 0 20
+=== Coveted Jewel 3: a planeswalker attacked
+players 2
+at 2 1 Main1
+bf 0 Coveted Jewel; Karn, Scion of Urza !l5
+bf 1 Memnite
+do
+until Att
+attack Memnite>Karn, Scion of Urza
+until 2.Main2
+count 0 Coveted Jewel 1
+=== Liberator, Urza's Battlethopter 1: abilities keep their time
+players 2
+at 2 1 Main1
+bf 0 Liberator, Urza's Battlethopter; Bonesplitter; Forest*2
+hand 0 Sol Ring
+do
+pass
+can cast Sol Ring
+cannot act Bonesplitter
+=== Liberator, Urza's Battlethopter 2: the mana spent, not the mana value
+players 2
+bf 0 Liberator, Urza's Battlethopter; Oketra's Monument; Plains*5
+hand 0 Serra Angel; Memnite
+do
+cast Serra Angel
+settle
+on Liberator, Urza's Battlethopter +1/+1 1
+cast Memnite
+settle
+on Liberator, Urza's Battlethopter +1/+1 1
+=== Vorinclex, Monstrous Raider 2: its controller puts the counters it enters with
+players 2
+bf 0 Vorinclex, Monstrous Raider
+bf 1 Mountain*2; Forest*2
+hand 1 Threefold Thunderhulk; Servant of the Scale
+at 2 1 Main1
+do
+cast Servant of the Scale
+settle
+count 1 Servant of the Scale 0
+=== Vorinclex, Monstrous Raider 3: the order is the controller's of what gets them
+players 2
+bf 0 Vorinclex, Monstrous Raider; Hardened Scales; Forest
+hand 0 Servant of the Scale
+do
+cast Servant of the Scale
+resolve
+ask choose-replacement 0
+replace 1
+settle
+on Servant of the Scale +1/+1 4
+=== Scourge of the Throne 3: the counter comes though the life is lower by then
+players 2
+bf 0 Scourge of the Throne; Mountain
+hand 0 Lightning Bolt
+do
+until Att
+attack Scourge of the Throne>1
+order
+cast Lightning Bolt > p1
+settle
+on Scourge of the Throne +1/+1 1
+=== Scapeshift 1: countered, no lands lost
+players 2
+bf 0 Forest*4
+bf 1 Island*2
+hand 0 Scapeshift
+hand 1 Counterspell
+do
+cast Scapeshift
+pass
+cast Counterspell > stack:Scapeshift
+settle
+count 0 Forest 4

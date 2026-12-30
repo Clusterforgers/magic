@@ -147,7 +147,7 @@ fn w20_the_card_prints_another_wording(#[case] text: &str, #[case] printed: Opti
     assert_eq!(found.first().map(String::as_str), printed, "{found:?}");
 }
 
-const WHAT_MUST_BE_DONE_MODE: &str = r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"op":"Ge","right":1,"selector":[{"Type":"Creature"}],"subject":{"Target":0}}},"otherwise":[{"Move":{"to":{"Battlefield":{}},"what":{"Target":0}}}],"then":[{"Move":{"to":{"Battlefield":{"counters":[["+1/+1",2]]}},"what":{"Target":0}}}]}}],"targets":[{"what":{"Object":[{"AnyOf":[{"Supertype":"Legendary"},{"Type":"Artifact"},{"Subtype":"Saga"}]},{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"In":"Graveyard"}]}}]}}"#;
+const WHAT_MUST_BE_DONE_MODE: &str = r#"{"Spell":{"effects":[{"Move":{"to":{"R6502BattlefieldAs":{"becomes":[],"r122_typed_counters":[[[{"Type":"Creature"}],"+1/+1",2]]}},"what":{"Target":0}}}],"targets":[{"what":{"Object":[{"AnyOf":[{"Supertype":"Legendary"},{"Type":"Artifact"},{"Subtype":"Saga"}]},{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"In":"Graveyard"}]}}]}}"#;
 const WHAT_MUST_BE_DONE_CLAUSE: &str = "Return target historic permanent card from your graveyard to the battlefield. It enters with two additional +1/+1 counters on it if it's a creature.";
 
 #[rstest]
@@ -159,7 +159,7 @@ const WHAT_MUST_BE_DONE_CLAUSE: &str = "Return target historic permanent card fr
 )]
 #[case::not_a_saga("{\"Subtype\":\"Saga\"}", "{\"Subtype\":\"Aura\"}", false)]
 #[case::not_legendary("{\"Supertype\":\"Legendary\"},", "", false)]
-#[case::three_counters("[\"+1/+1\",2]", "[\"+1/+1\",3]", false)]
+#[case::three_counters("\"+1/+1\",2]", "\"+1/+1\",3]", false)]
 #[case::from_exile("{\"In\":\"Graveyard\"}", "{\"In\":\"Exile\"}", false)]
 #[case::not_yours("{\"OwnedBy\":\"You\"}", "{\"OwnedBy\":\"Opponents\"}", false)]
 fn w20_historic_in_any_order_is_historic(

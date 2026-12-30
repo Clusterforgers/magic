@@ -30,13 +30,23 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 - `cargo run --release -p mtg-testkit --example bot_campaign <seats> <first seed> [--games N] [--minutes M] [--slow MS] [--game-secs S]` plays seeded Commander bot games as a server table with auto-pass does, under every invariant, until the minutes (9) or the games are used up. It names each game before it starts and lists each fault with its seed: `FAULT` (a broken invariant, a refused answer with the question it answered, a game over its processor time or stopped by the watchdog), `PANIC`, `SLOW` (an answer over 250 ms of processor time) and `MEMORY` (a game that leaves over 400 MB behind).
 - Run it under a memory limit (`ulimit -v 12000000`): a run that dies names its seed on its last line. Several runs side by side take seat counts or seed ranges of their own.
 
+## Judged games
+
+A judge reads whole games against the Oracle texts and the Comprehensive Rules, which finds what no check of a single card sees: the trigger that did not happen.
+
+- `cargo run -p mtg-testkit --example judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]` plays four-seat Commander games of bots with fixed seeds and no deck twice, and writes each as `game-NN.md` (the protocol) and `cards-NN.md` (the Oracle text of every card seen outside a library); `--decks` prints the tables alone.
+- The protocol tells each step, spell, ability, target, payment, trigger with its source, death, damage, life change and counter, what the active player was offered and refused, and the table as it changes. A panic ends it with `== END: PANIC`.
+- Games 1 to 24 are the first round's (precons, real lists and built decks). Games 25 to 72 are the second round's: decks built of cards no earlier table held, drafts included, eight tables of each of six kinds (theft and copies, enchantments that change rules, graveyard, counters and planeswalkers, tokens and sacrifice, spells cast out of turn and from other zones).
+- From game 25 on one seat (the game's number modulo four) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
+- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv` and `judge-2.tsv` (game, turn, events judged, findings, in the second also the plays drawn); `research/judge-1.md` and `judge-2.md` hold the measures.
+
 ## Running
 
 - The slow list `scripts/slow-tests.txt` names tests over 5 s (substrings of the test path, one per line). The gate passes them as `--skip`; `affected` and `all` run them. A test over 5 s not on the list (over 20 s in a sliced binary) is printed at the end with the 20 slowest tests and each binary's seconds.
 - Automatic play cannot fall unnoticed: `automatic::` (`mtg-cli`, slow list) judges every Commander-legal card of the cached Oracle Cards file as `coverage --all` does and fails naming each card that joins `crates/mtg-cli/tests/fixtures/not_automatic.tsv`, the committed list of those that do not play automatically; `MTG_UPDATE_AUTOMATIC=1` rewrites it. The tests on the card cache (`automatic::`, `drafts::`, `hand_written::`, `fixture_real::`) read `MTG_REAL_DATA_DIR`, else `MTG_CACHE_DIR`, else the `mtg-cli` cache.
 - The build is one `cargo build --tests --examples --keep-going` of the selected crates, which `cargo test` shares; each test binary then runs as its own process from its crate folder with cargo's test environment and `--report-time`. Crates with doc tests also run `cargo test --doc`.
 - `mtg-features` holds no code: every crate has it as a development dependency, and its manifest asks shared libraries for the features the whole workspace gives them (`ts` is on by default in the crates that have it), so `cargo test -p <crate>` finds the libraries of a workspace build and compiles only its own tests. `scripts/lib/build-units.mjs <crate>..` names the libraries that differ; `scripts/tests/check_features.sh` holds it for every crate but `mtg-db`, `mtg-cli` and `mtg-server`, whose web libraries differ.
-- `mtg-testkit` has one binary per family (`tests/<family>/main.rs`: `abilities`, `casting`, `combat`, `fuzz` (files A to L), `fuzz_mz` (M to Z), `game`, `mechanics`, `objects`, `plays`, and `cost`, whose one test counts allocations with dhat, which counts the whole process; helpers in `tests/common`, included with `#[path]`). A new file joins its mechanic's family, `mechanics` otherwise. `plays` runs the tables of real cards in `tests/plays/scripts/*.play`, one file per mechanic, written in the words `tests/plays/script.rs` explains; the cards come from the corpus fixtures, else from `tests/plays/cards.jsonl`; a card neither a rules file nor the compiler plays comes with its draft (`crates/mtg-cli/drafts`), whose failures are errors there. `PLAY_FILE=<path> cargo test -p mtg-testkit --test plays a_file_named -- --nocapture` plays one file, `PLAY_ONLY` one table of it.
+- `mtg-testkit` has one binary per family (`tests/<family>/main.rs`: `abilities`, `casting`, `combat`, `fuzz` (files A to L), `fuzz_mz` (M to Z), `game`, `mechanics`, `objects`, `plays`, `walks`, and `cost`, whose one test counts allocations with dhat, which counts the whole process; helpers in `tests/common`, included with `#[path]`). A new file joins its mechanic's family, `mechanics` otherwise. `plays` runs the tables of real cards in `tests/plays/scripts/*.play`, one file per mechanic, written in the words `tests/plays/script.rs` explains; the cards come from the corpus fixtures, else from `tests/plays/cards.jsonl`; a card neither a rules file nor the compiler plays comes with its draft (`crates/mtg-cli/drafts`), whose failures are errors there. `PLAY_FILE=<path> cargo test -p mtg-testkit --test plays a_file_named -- --nocapture` plays one file, `PLAY_ONLY` one table of it.
 - Clippy (in `target/lint`, a target of its own, so neither waits for the other's lock), then the `cargo check` of the dependents, and the script tests run as units beside the test build.
 - Memory is a budget too: the units running together take at most four fifths of the computer's memory (`MTG_TEST_MEMORY` in MiB replaces what it has), divided by the checks running. A unit counts the most it took in earlier runs (`~/.cache/mtg-check/unit-mem`), 1 GiB without a record, and one that needs more than the budget runs alone.
 - Binaries and the web checks run side by side in a thread budget: the cores (`MTG_TEST_THREADS`, default `nproc`) divided by the checks running, at least 4. Binaries start longest first by their last passing run (`~/.cache/mtg-check/unit-secs.full`; gate runs keep `unit-secs.gate`), each with 2 to 12 threads (`RUST_TEST_THREADS` fixes it). `MTG_ALONE_UNITS` names binaries that run one at a time after the rest (none by default). Compiles take the thread share (`CARGO_BUILD_JOBS` fixes it).
@@ -54,6 +64,28 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 - `tests/it/kept_verdicts.rs` changes one input of each kind and sees the right cards judged again; it fails when a source takes in a kind of file the version does not read (`crates/mtg-cards/build/version.rs`).
 - A walk over every card is cut into parts, a test each (`#[values(..)] part`), which the runner spreads over the shards; a part judges its cards on its own thread. The shards are sized by what judging took, not by a run that found the verdicts kept (`judging-secs` in the folder).
 
+## Card walks
+
+`mtg-testkit`'s `walks` binary plays every card of the corpus and every draft on made boards and looks for what no play of one card shows, whatever the card says. Each walk is cut into 48 parts, a test each, with fixed seeds; `scripts/seed-slices.txt` gives the gate a quarter of them.
+
+| Walk | What it holds against what | CPU over all cards |
+|---|---|---|
+| `offered` | on ten boards (empty, crowded, artifacts, a filled graveyard, a card on the stack, an opponent with the card, and four with 0 to 4 lands): a play left out of the offer for its cost or targets is announced anyway (`Engine::announce_anyway`) and must fail, an offered one must reach its end in some way | 10 min |
+| `leaves` | an ability resolves and its source leaves, or its source leaves and it resolves (exile, hand, graveyard): the outcome is the same (CR 113.7a, 608.2h) | 11 min |
+| `alone` | the same with everything else its controller has in play but the lands, for abilities whose effects speak of no other permanent | 18 min |
+| `doubled` | under Anointed Procession a spell or ability leaves twice the tokens it leaves without, alike in all but size, now and by the next turn | 7 min |
+| `zones` | the hand's ways to play a card (whole, face, land) are offered from the graveyard, the top of the library and exile under a permission, and for free | 4 min |
+| `ways` | a trigger on a card that changes zones fires for every way between its two zones, or for none: 25 ways, among them destroyed, sacrificed as a cost, milled, cast from a graveyard and countered (CR 603.6) | 1 min |
+| `logs` | while nobody acts, a step does only its turn-based actions, state-based actions and triggers, and no turn-based action after the abilities of the step went on the stack (CR 117.5, 703.4) | 8 min |
+| `rounds` | all players do a step of a resolution before any does the next (CR 101.4) | with `logs` |
+| `silent` | every activated ability of a permanent in play is offered or refused with a reason | 1 min |
+| `least` | a question of a step's own takes no card for an answer only where the text lets the player choose none | with `logs` |
+
+- On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.
+- Random answers differ between two runs, so a difference counts only when no answer of one side leads where an answer of the other does.
+- A difference the rules ask for stands in `accepted.rs` (`leaves`) or `ACCEPTED` (`doubled`) with its rule: a kind read from the ability's own rules, or a card by name when another of its abilities is the reason. A new right card that a walk cries at gets a row there.
+- `WALK_ONLY="Name;Name" cargo test -p mtg-testkit --test walks leaves::` walks those cards in part 0. `WALK_REPORT=<path>` writes the findings of each part to `<path>.<walk>.<part>` instead of failing, for sorting by cause. `WALK_ACCEPTED=1` shows the accepted differences of `leaves` too.
+
 ## Dev table
 
 `/dev/deal` plays a real game from a small description, by hand or by Playwright, on a development machine only.
@@ -69,7 +101,7 @@ MTG_SERVER_URL=http://127.0.0.1:8301 pnpm --dir web dev --port 6401
 - A card is a corpus card's name, `"Forest*4"` for four; a permanent may be `{card, tapped, sick, counters: [["+1/+1", 2]], on: [seat, place]}`. A library left out is Forests.
 - `records` holds Scryfall records of cards the corpus lacks: each plays the draft of its name (`crates/mtg-cli/drafts`), as if a player had approved it.
 - `cargo test -p mtg-server --example dev_table` starts every named flow.
-- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- games 6 330`) counts the lines and questions that are not in the card's words ([ui-audit-abilities.md](ui-audit-abilities.md#words-of-the-questions)).
+- `cargo run -p mtg-protocol --example question_words -- lines` (or `-- triggers`, `-- options`, `-- games 6 330`) counts the lines, ordered triggers, options and questions that are not in the card's words ([ui-audit-abilities.md](ui-audit-abilities.md#words-of-the-questions)).
 
 ## Game modes and tournaments
 

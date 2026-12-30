@@ -66,6 +66,8 @@ fn symbol() -> impl Strategy<Value = ManaSymbol> {
         color().prop_map(ManaSymbol::Phyrexian),
         (color(), color()).prop_map(|(a, b)| ManaSymbol::HybridPhyrexian(a, b)),
         color().prop_map(ManaSymbol::ColorlessHybrid),
+        color().prop_map(ManaSymbol::MonoHybridPhyrexian),
+        color().prop_map(ManaSymbol::ColorlessHybridPhyrexian),
         Just(ManaSymbol::ColorlessPhyrexian),
     ]
 }
@@ -553,6 +555,7 @@ fn duration() -> impl Strategy<Value = Duration> {
             Duration::UntilYourNextTurn,
             Duration::UntilEndOfYourNextTurn,
             Duration::WhileSourceOnBattlefield,
+            Duration::Ce7UntilSourceLeaves,
             Duration::UntilOpponentBecomesMonarch,
             Duration::Forever,
         ]),
@@ -932,11 +935,16 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             sealed,
         }),
         (reference(), reference()).prop_map(|(what, on)| Effect::Encode { what, on }),
-        (reference(), "[a-z]{1,6}").prop_map(|(what, slot)| Effect::Remember {
-            what,
-            slot,
-            per: None
-        }),
+        (reference(), "[a-z]{1,6}", prop::option::of(reference())).prop_map(
+            |(what, slot, ce7_on)| {
+                Effect::Remember {
+                    what,
+                    slot,
+                    per: None,
+                    ce7_on,
+                }
+            }
+        ),
         "[a-z]{1,6}".prop_map(|slot| Effect::Forget { slot }),
         (who(), reference(), "[a-z]{1,6}").prop_map(|(who, what, bind)| Effect::CopyCard {
             who,
@@ -1213,7 +1221,11 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             ],
             1..4
         )
-        .prop_map(|phases| Effect::AddPhase { phases }),
+        .prop_flat_map(|phases| (Just(phases), any::<bool>()))
+        .prop_map(|(phases, ce7_after_main)| Effect::AddPhase {
+            phases,
+            ce7_after_main
+        }),
         (who(), token_ref(), amount(), any::<bool>(), any::<bool>()).prop_map(
             |(who, token, count, tapped, attacking)| Effect::CreateToken {
                 who,

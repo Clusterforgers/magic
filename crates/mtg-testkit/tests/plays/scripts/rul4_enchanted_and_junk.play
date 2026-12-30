@@ -1,0 +1,189 @@
+=== Reflecting Pool 3: a land made an Island gives blue
+players 2
+bf 0 Reflecting Pool; Mountain; Spreading Seas !a0.1
+do
+refuse mana Reflecting Pool for R
+mana Reflecting Pool for U
+pool 0 U
+=== Haste Magic 1: the land waits for the main phase of a turn with a land play
+players 2
+bf 0 Mountain*2; Memnite
+hand 0 Haste Magic; Forest
+lib 0 Swamp; Plains*5
+do
+until End
+cast Haste Magic > Memnite
+settle
+cannot exile:Swamp
+until 3.Upkeep
+cannot exile:Swamp
+until 3.Main1
+land exile:Swamp
+cannot Forest
+=== Haste Magic 1: a spell among them is paid for
+players 2
+bf 0 Mountain*2; Forest*2; Memnite
+hand 0 Haste Magic
+lib 0 Grizzly Bears; Plains*5
+do
+cast Haste Magic > Memnite
+settle
+cast exile:Grizzly Bears
+taps 0 4
+=== Arbiter of the Ideal 1: the permanent stays an enchantment without its counter
+players 2
+bf 0 Arbiter of the Ideal !t; Hex Parasite; Swamp*3
+lib 0 Plains; Plains
+hand 0 -
+lib 0 Memnite; Plains*5
+do
+until 3.Upkeep
+settle
+y
+settle
+is Memnite Enchantment
+on Memnite manifestation 1
+act Hex Parasite
+num 1
+target Memnite
+settle
+opt 0
+settle
+on Memnite manifestation 0
+is Memnite Enchantment
+is Memnite Artifact
+=== Arbiter of the Ideal 3: constellation sees it enter as an enchantment
+players 2
+bf 0 Arbiter of the Ideal !t; Eidolon of Blossoms
+lib 0 Memnite; Plains*5
+do
+until 3.Upkeep
+settle
+y
+settle
+size hand 0 1
+=== Laughing Jasper Flint 3: the instant in the upkeep, the creature in the main phase, with any mana
+players 2
+bf 0 Laughing Jasper Flint; Changeling Outcast; Island*3
+lib 1 Plains; Grizzly Bears; Lightning Bolt; Plains*5
+do
+until 3.Upkeep
+target p1
+settle
+can cast exile:Lightning Bolt
+cannot exile:Grizzly Bears
+cast exile:Lightning Bolt > p1
+settle
+until 3.Main1
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Laughing Jasper Flint 4, 6: an outlaw of several types counts once, a card elsewhere not at all
+players 2
+bf 0 Laughing Jasper Flint; Changeling Outcast
+hand 0 Changeling Outcast
+gy 0 Changeling Outcast
+do
+until 3.Upkeep
+target p1
+settle
+size exile 2
+=== Rose, Cutthroat Raider 1: one Junk for each opponent attacked, however many attackers
+players 4
+bf 0 Rose, Cutthroat Raider; Memnite; Ornithopter
+do
+until Att
+attack Rose, Cutthroat Raider>1; Memnite>1; Ornithopter>2
+until EndC
+settle
+count 0 Junk 2
+=== Rose, Cutthroat Raider 3: a Junk sacrificed for another cost gives the mana too
+players 2
+bf 0 Rose, Cutthroat Raider; Arcbound Ravager !p1
+do
+until Att
+attack Rose, Cutthroat Raider>1
+until EndC
+settle
+act Arcbound Ravager
+cards Junk
+settle
+pool 0 R
+count 0 Junk 0
+=== Tesak, Judith's Hellhound 5: the attackers are counted as the ability resolves
+players 2
+bf 0 Tesak, Judith's Hellhound; Memnite; Ornithopter; Swamp*3
+hand 0 Murder
+do
+until Att
+attack Tesak, Judith's Hellhound>1; Memnite>1; Ornithopter>1
+cast Murder > Memnite
+settle
+pool 0 RR
+=== Tesak, Judith's Hellhound 5: gone itself it still counts the others
+players 2
+bf 0 Tesak, Judith's Hellhound; Memnite; Ornithopter; Swamp*3
+hand 0 Murder
+do
+until Att
+attack Tesak, Judith's Hellhound>1; Memnite>1; Ornithopter>1
+cast Murder > Tesak, Judith's Hellhound
+settle
+pool 0 RR
+=== Narset's Reversal 1, 8: a spell without targets is copied, the copy is mine and comes first
+players 2
+bf 0 Island*3
+hand 0 Divination
+bf 1 Island*2
+hand 1 Narset's Reversal
+do
+cast Divination
+pass
+cast Narset's Reversal > stack:Divination
+settle
+zone hand 0 Divination
+size hand 1 2
+=== Narset's Reversal 3: the copy keeps the target it had
+players 2
+bf 0 Mountain
+hand 0 Lightning Bolt
+bf 1 Island*2
+hand 1 Narset's Reversal
+do
+cast Lightning Bolt > p1
+pass
+cast Narset's Reversal > stack:Lightning Bolt
+settle
+n
+settle
+life 1 17
+life 0 20
+zone hand 0 Lightning Bolt
+=== Once and Future 6: the copy is not adamant though the spell was
+players 2
+bf 0 Forest*4; Island*3
+hand 0 Once and Future; Twincast
+gy 0 Memnite; Ornithopter
+lib 0 Plains*3
+do
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+cast Once and Future > gy:Memnite | gy:Ornithopter
+cast Twincast > stack:Once and Future
+resolve
+n
+resolve
+zone hand 0 Memnite
+zone lib 0 Ornithopter; Plains*3
+=== Once and Future 6: the spell itself is
+players 2
+bf 0 Forest*4
+hand 0 Once and Future
+gy 0 Memnite; Ornithopter
+do
+cast Once and Future > gy:Memnite | gy:Ornithopter
+settle
+zone hand 0 Memnite; Ornithopter
+zone exile Once and Future

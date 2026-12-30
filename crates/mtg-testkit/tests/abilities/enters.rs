@@ -184,7 +184,10 @@ fn a_shock_land_asks_whether_to_pay_two_life_and_enters_untapped_only_when_they_
     let DecisionKind::YesNo(question) = &decision.kind else {
         panic!("a question was expected, got {:?}", decision.kind);
     };
-    assert_eq!(question.text, "Pay 2 life?");
+    assert_eq!(
+        question.text,
+        "Pay 2 life so that Steam Vents enters untapped?"
+    );
     assert_eq!(question.only_no, life_before < 2);
     assert!(driver.engine().replacing());
     assert_eq!(driver.engine().events().len(), begun);

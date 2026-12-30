@@ -50,6 +50,7 @@ pub(super) fn next(
                     can_cancel: true,
                     cost: Some(mana),
                     per_x: symbols,
+                    x_left: Box::default(),
                     secret: false,
                 }),
             });

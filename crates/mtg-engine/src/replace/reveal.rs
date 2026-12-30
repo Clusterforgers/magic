@@ -49,26 +49,28 @@ impl Pass<'_> {
         Ok(found)
     }
 
-    /// Whether `controller` reveals a card: asked yes or no, with No the only answer when they hold no such card, so the
+    /// Whether `controller` reveals a card so that a permanent `enters` as it says: asked yes or no, with No the only answer when they hold no such card, so the
     /// pace does not show their hand.
     fn reveals(
         &mut self,
         source: ObjectId,
         controller: PlayerId,
         (possible, behold): (bool, bool),
+        enters: &str,
     ) -> Result<Asked<bool>, EngineError> {
-        let question = if behold {
-            "Behold a permanent you control or a card from your hand?"
+        let does = if behold {
+            "Behold a permanent you control or a card from your hand"
         } else {
-            "Reveal a card from your hand?"
+            "Reveal a card from your hand"
         };
+        let question = format!("{does} so that {enters}?");
         match self.answer() {
             None => Ok(Asked::Ask(Decision {
                 player: controller,
                 kind: DecisionKind::YesNo(YesNoOptions {
                     only_no: !possible,
                     unseen: true,
-                    ..YesNoOptions::new(source, question.to_owned())
+                    ..YesNoOptions::new(source, question.clone())
                 }),
             })),
             Some((who, Choice::YesNo(yes))) if *who == controller && (!*yes || possible) => {
@@ -80,12 +82,13 @@ impl Pass<'_> {
         }
     }
 
-    /// The card `controller` reveals, asked unless one card is revealable.
+    /// The card `controller` reveals so that a permanent `enters` as it says, asked unless one card is revealable.
     fn revealed_card(
         &mut self,
         source: ObjectId,
         controller: PlayerId,
         options: &[ObjectId],
+        enters: &str,
     ) -> Result<Asked<ObjectId>, EngineError> {
         if let [only] = options {
             return Ok(Asked::Got(*only));
@@ -99,7 +102,7 @@ impl Pass<'_> {
                     from: options.to_vec(),
                     min: 1,
                     max: 1,
-                    text: "Choose the card to reveal.".into(),
+                    text: format!("Choose the card to reveal so that {enters}."),
                     can_cancel: false,
                     total: None,
                     groups: Vec::new(),
@@ -132,12 +135,14 @@ impl Pass<'_> {
     ) -> Result<Applied, EngineError> {
         let source = candidate.object.id;
         let options = self.revealable(candidate, (of, behold), controller)?;
-        let reveal = match self.reveals(source, controller, (!options.is_empty(), behold))? {
-            Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
-            Asked::Got(reveal) => reveal,
-        };
+        let enters = format!("{} enters untapped", self.entering_name(object));
+        let reveal =
+            match self.reveals(source, controller, (!options.is_empty(), behold), &enters)? {
+                Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
+                Asked::Got(reveal) => reveal,
+            };
         if reveal {
-            let card = match self.revealed_card(source, controller, &options)? {
+            let card = match self.revealed_card(source, controller, &options, &enters)? {
                 Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                 Asked::Got(card) => card,
             };
@@ -202,17 +207,23 @@ impl Pass<'_> {
             in_hand.0.push(Pred::In(ZoneKind::Hand));
             let source = candidate.object.id;
             let options = self.revealable(candidate, (&in_hand, false), controller)?;
-            let reveal = match self.reveals(source, controller, (!options.is_empty(), false))? {
-                Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
-                Asked::Got(reveal) => reveal,
-            };
+            let enters = format!(
+                "{} enters with {}",
+                self.entering_name(object),
+                crate::wording::some_counters(counter, i32::try_from(count).unwrap_or(i32::MAX))
+            );
+            let reveal =
+                match self.reveals(source, controller, (!options.is_empty(), false), &enters)? {
+                    Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
+                    Asked::Got(reveal) => reveal,
+                };
             if !reveal {
                 if let Some(slot) = self.slots.get_mut(at) {
                     slot.applied = applied;
                 }
                 return Ok(Applied::Done);
             }
-            let card = match self.revealed_card(source, controller, &options)? {
+            let card = match self.revealed_card(source, controller, &options, &enters)? {
                 Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                 Asked::Got(card) => card,
             };

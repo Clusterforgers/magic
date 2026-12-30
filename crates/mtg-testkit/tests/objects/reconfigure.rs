@@ -1,4 +1,4 @@
-//! Goal: Reconfigure plays as the rules say, at tables of two, three and four seats: an Equipment creature is offered the attach ability while it is attached to no creature and the unattach ability while it is attached to one, both at sorcery speed for the reconfigure cost; attaching asks for another creature its controller controls (never the Equipment itself); it is a creature while unattached and none while attached, and a creature again once unattached; it comes off a host that stops being a creature, and an Equipment that loses its abilities while attached is a creature and falls off; the corpus cards (Lizard Blades, Bronzeplate Boar, Armguard Familiar) keep what they print while they are creatures and give what they say to the creature they equip; and the log of such games replays to the live state.
+//! Goal: Reconfigure plays as the rules say, at tables of two, three and four seats: an Equipment creature is offered the attach ability always and the unattach ability while it is attached to a creature, both at sorcery speed for the reconfigure cost; attaching asks for another creature its controller controls (never the Equipment itself); it is a creature while unattached and none while attached, and a creature again once unattached; it comes off a host that stops being a creature, and an Equipment that loses its abilities while attached is a creature and falls off; the corpus cards (Lizard Blades, Bronzeplate Boar, Armguard Familiar) keep what they print while they are creatures and give what they say to the creature they equip; and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -107,16 +107,18 @@ fn unattach(driver: &mut Driver, source: &str) -> Result<(), ScriptError> {
 }
 
 #[rstest]
-fn the_attach_ability_is_offered_while_unattached_and_the_unattach_ability_while_attached(
+fn the_attach_ability_is_always_offered_and_the_unattach_ability_while_attached(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
-    let scenario = || table(seats, &["Lizard Blades"], 6);
+    let scenario = || table(seats, &["Lizard Blades"], 8);
     let setup = scenario().setup().unwrap();
     let mut driver = Driver::from_scenario(scenario())?;
     assert_eq!(driver.offered_abilities("Lizard Blades")?, [0]);
     attach(&mut driver, "Lizard Blades", "Wolf")?;
     assert_eq!(host_name(&driver, "Lizard Blades").as_deref(), Some("Wolf"));
-    assert_eq!(driver.offered_abilities("Lizard Blades")?, [1]);
+    assert_eq!(driver.offered_abilities("Lizard Blades")?, [0, 1]);
+    attach(&mut driver, "Lizard Blades", "Elk")?;
+    assert_eq!(host_name(&driver, "Lizard Blades").as_deref(), Some("Elk"));
     unattach(&mut driver, "Lizard Blades")?;
     assert_eq!(host_name(&driver, "Lizard Blades"), None);
     assert_eq!(driver.offered_abilities("Lizard Blades")?, [0]);

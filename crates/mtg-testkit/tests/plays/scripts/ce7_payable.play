@@ -1,0 +1,82 @@
+=== Fireball: no more targets than the mana pays for (CR 601.2c, 601.2f)
+players 2
+bf 0 Mountain*4
+bf 1 Grizzly Bears*3
+hand 0 Fireball
+do
+cast Fireball
+num 1
+refuse target Grizzly Bears~1; Grizzly Bears~2; Grizzly Bears~3; p1
+target Grizzly Bears~1; Grizzly Bears~2; p1
+settle
+=== Fireball: with the mana for one target alone
+players 4
+bf 0 Mountain*3
+bf 1 Grizzly Bears*3
+hand 0 Fireball
+do
+cast Fireball
+num 2
+refuse target Grizzly Bears~1; Grizzly Bears~2
+target Grizzly Bears~1
+settle
+count 1 Grizzly Bears 2
+=== Setessan Tactics: strive is paid for each target beyond the first
+players 2
+bf 0 Forest*3; Grizzly Bears*4
+hand 0 Setessan Tactics
+do
+cast Setessan Tactics
+refuse target Grizzly Bears~1; Grizzly Bears~2; Grizzly Bears~3
+target Grizzly Bears~1; Grizzly Bears~2
+settle
+pt Grizzly Bears~1 3/3
+pt Grizzly Bears~4 2/2
+=== Timely Ward 1: on another player's turn it targets a commander (CR 601.2e)
+players 4
+commander
+cmd 0 Grizzly Bears
+bf 0 Hill Giant; Forest*2; Plains*3
+hand 0 Timely Ward
+do
+cast Grizzly Bears
+settle
+until 2.Main1
+pass
+pass
+pass
+cast Timely Ward
+refuse target Hill Giant
+target Grizzly Bears
+settle
+attached Timely Ward to Grizzly Bears
+=== Timely Ward: on its caster's own turn any creature will do
+players 2
+bf 0 Hill Giant; Plains*3
+hand 0 Timely Ward
+do
+cast Timely Ward > Hill Giant
+settle
+attached Timely Ward to Hill Giant
+=== Adipose Offspring: a creature too cheap for the mana at hand is not offered for emerge (CR 702.119a)
+players 2
+bf 0 Plains*4; Grizzly Bears; Memnite
+hand 0 Adipose Offspring
+do
+cast Adipose Offspring
+opt Emerge
+settle
+count 0 Grizzly Bears 0
+count 0 Memnite 1
+count 0 Alien 2
+=== Adipose Offspring: with the mana for each, its caster chooses
+players 2
+bf 0 Plains*6; Grizzly Bears; Memnite
+hand 0 Adipose Offspring
+do
+cast Adipose Offspring
+opt Emerge
+cards Memnite
+settle
+count 0 Memnite 0
+count 0 Alien 1

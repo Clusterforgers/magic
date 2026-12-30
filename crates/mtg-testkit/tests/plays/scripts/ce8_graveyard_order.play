@@ -1,0 +1,106 @@
+=== 404.3: the owner orders the creatures that die together (Nether Shadow, Wrath of God)
+players 2
+bf 0 Nether Shadow; Grizzly Bears; Llanowar Elves; Serra Angel; Plains*4
+bf 1 Island*8
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+ask order-cards 0
+cards Serra Angel; Grizzly Bears; Llanowar Elves; Nether Shadow
+until 3.Upkeep
+settle
+y
+count 0 Nether Shadow 1
+=== with it on top nothing lies above it and it stays
+players 2
+bf 0 Nether Shadow; Grizzly Bears; Llanowar Elves; Serra Angel; Plains*4
+bf 1 Island*8
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+cards Nether Shadow; Serra Angel; Grizzly Bears; Llanowar Elves
+until 3.Main1
+count 0 Nether Shadow 0
+=== each owner orders their own, in turn order, and a stolen creature lies in its owner's graveyard
+players 4
+bf 0 Nether Shadow; Grizzly Bears; Plains*4; Control Magic !a1.0
+bf 1 Serra Angel; Llanowar Elves
+bf 2 Shivan Wurm
+bf 3 Elvish Mystic; Gemrazer
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+ask order-cards 0
+cards Grizzly Bears; Nether Shadow
+ask order-cards 1
+cards Llanowar Elves; Serra Angel
+ask order-cards 3
+cards Elvish Mystic; Gemrazer
+ask priority 0
+size gy 1 2
+=== nobody is asked while no card reads the order
+players 2
+bf 0 Grizzly Bears; Llanowar Elves; Serra Angel; Plains*4
+bf 1 Shivan Wurm; Elvish Mystic
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+ask priority 0
+size gy 0 4
+=== cards of one name say nothing by their order, a token is no card and one card has no order
+players 2
+bf 0 Volrath's Shapeshifter; Plains*4
+bf 1 Grizzly Bears*3
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+ask priority 0
+size gy 1 3
+=== a discarded hand is ordered too, and Volrath's Shapeshifter is the card on top
+players 2
+bf 0 Volrath's Shapeshifter; Island*2
+hand 0 Tolarian Winds; Serra Angel; Forest
+lib 0 Island*5
+do
+cast Tolarian Winds
+settle
+ask order-cards 0
+cards Serra Angel; Forest
+until 1.End
+=== 731.3f: the cards of a merged permanent are ordered (Gemrazer over Grizzly Bears, Ashen Ghoul in a library)
+players 2
+bf 0 Forest*4; Grizzly Bears
+lib 1 Ashen Ghoul*8
+hand 0 Gemrazer
+hand 1 Murder
+bf 1 Swamp*3
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+settle
+pass
+cast Murder > Gemrazer
+settle
+ask order-cards 0
+cards Grizzly Bears; Gemrazer
+size gy 0 2
+=== within a resolution the order stands before the next instruction reads it (Shallow Grave after the mill of a spell)
+players 2
+bf 0 Swamp*8; Grizzly Bears; Serra Angel; Plains*4
+hand 0 Wrath of God; Shallow Grave
+do
+cast Wrath of God
+settle
+cards Grizzly Bears; Serra Angel
+cast Shallow Grave
+settle
+count 0 Grizzly Bears 1
+count 0 Serra Angel 0

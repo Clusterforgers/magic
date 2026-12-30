@@ -1154,6 +1154,10 @@ attached_by?: ObjectRef,
  */
 r6104_tapped?: ObjectRef, 
 /**
+ * The object that left the battlefield, which the copy lasted until ("until this Aura leaves the battlefield").
+ */
+ce8_left?: ObjectRef, 
+/**
  * The permanent whose static ability made the copy ("enchanted creature is a copy of ...", `R707CopyOf`).
  */
 r707_static?: ObjectRef, 
@@ -1164,7 +1168,11 @@ r513_end_step?: boolean, } } | { "MonarchChanged": {
 /**
  * The new monarch.
  */
-player: PlayerId, } } | { "RingTempted": { 
+player: PlayerId, 
+/**
+ * The object that stands for the title in their command zone; none in a log that names none.
+ */
+object?: ObjectId, } } | { "RingTempted": { 
 /**
  * The tempted player.
  */
@@ -1188,7 +1196,31 @@ player: PlayerId,
 /**
  * The new speed, 1 to 4.
  */
-speed: number, } } | { "CitysBlessingGained": { 
+speed: number, 
+/**
+ * The object that stands for their speed in their command zone; none in a log that names none.
+ */
+object?: ObjectId, } } | { "RadiationBegan": { 
+/**
+ * Whose radiation.
+ */
+player: PlayerId, 
+/**
+ * The object that stands for it in their command zone and carries its triggered ability.
+ */
+object: ObjectId, } } | { "Ce8WorldsTogether": { 
+/**
+ * The permanents.
+ */
+objects: Array<ObjectId>, } } | { "Ce8GraveTogether": { 
+/**
+ * Whose graveyard.
+ */
+player: PlayerId, 
+/**
+ * The cards, the top one first.
+ */
+cards: Array<ObjectId>, } } | { "CitysBlessingGained": { 
 /**
  * Who got it.
  */

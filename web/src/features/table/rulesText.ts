@@ -38,6 +38,8 @@ export function manaSymbolOf(inner: string): ManaSymbol | null {
   if (parts.length === 3 && parts[2] === 'P') {
     const ca = COLOR[parts[0] ?? '']
     const cb = COLOR[parts[1] ?? '']
+    if (parts[0] === '2' && cb !== undefined) return { MonoHybridPhyrexian: cb }
+    if (parts[0] === 'C' && cb !== undefined) return { ColorlessHybridPhyrexian: cb }
     if (ca !== undefined && cb !== undefined) return { HybridPhyrexian: [ca, cb] }
   }
   return null

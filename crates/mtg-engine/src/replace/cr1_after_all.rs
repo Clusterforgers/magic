@@ -11,6 +11,7 @@ use crate::choose::{CardsOptions, Choice, ChoiceOption, OptionOptions, YesNoOpti
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
+use crate::exile_return::rul6_returning_aura;
 use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
@@ -38,7 +39,7 @@ impl Pass<'_> {
         match self.attach_copied_auras()? {
             Attaching::Ask(decision) => Ok(Run::Ask(decision)),
             Attaching::StaysOut => self.run(),
-            Attaching::Done => Ok(Run::Done),
+            Attaching::Done => Ok(self.ce7_aim_added()?.map_or(Run::Done, Run::Ask)),
         }
     }
 
@@ -117,8 +118,8 @@ impl Pass<'_> {
         }
     }
 
-    /// Attaches each Aura that enters as a copy to a permanent or player its controller chooses; with nothing to enchant
-    /// it does not enter (CR 303.4g).
+    /// Attaches each Aura that enters as a copy, or comes back as a duration ends (`exile_return`), to a permanent or
+    /// player its controller chooses; with nothing to enchant it does not enter (CR 303.4g).
     fn attach_copied_auras(&mut self) -> Result<Attaching, EngineError> {
         let copies: Vec<ObjectId> = self
             .slots
@@ -127,6 +128,12 @@ impl Pass<'_> {
                 Item::One(Event::BecameCopy(copy)) if is_aura(&copy.definition) => {
                     Some(copy.object)
                 }
+                Item::One(Event::ZoneChanged {
+                    object,
+                    from: Zone::Exile,
+                    to: Zone::Battlefield,
+                    ..
+                }) if rul6_returning_aura(self.state, *object) => Some(*object),
                 _ => None,
             })
             .collect();
@@ -142,9 +149,10 @@ impl Pass<'_> {
             let Some(controller) = self.entering_controller(aura).filter(|_| !attached) else {
                 continue;
             };
-            let Some(after) = self.mp6_as_entered(aura) else {
-                continue;
-            };
+            // Nothing changes what a card is as it comes back: it is judged where it lies.
+            let after = self
+                .mp6_as_entered(aura)
+                .unwrap_or_else(|| self.state.clone());
             // An Aura that is a creature as well enters unattached (CR 303.4d).
             if characteristics(&after, aura).is_none_or(|c| c.is_creature()) {
                 continue;

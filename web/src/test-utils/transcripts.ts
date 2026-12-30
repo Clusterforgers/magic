@@ -1,3 +1,4 @@
+import { withWholeObjects } from '@/net/alike'
 import { isRecord } from '@/net/check'
 import { isStateView, parseMessage } from '@/net/parse'
 import fixtureJson from '@/protocol/fixtures/two-player-seat0.json'
@@ -15,7 +16,8 @@ export interface Transcript {
 }
 
 function read(name: string, seat: unknown, value: unknown): Transcript {
-  if (!isRecord(value) || !Array.isArray(value.messages) || !isStateView(value.expected)) {
+  const expected = isRecord(value) ? withWholeObjects(value.expected) : undefined
+  if (!isRecord(value) || !Array.isArray(value.messages) || !isStateView(expected)) {
     throw new Error(`fixture ${name} is malformed`)
   }
   if (typeof seat !== 'number') throw new Error('fixture seat is malformed')
@@ -25,7 +27,7 @@ function read(name: string, seat: unknown, value: unknown): Transcript {
     if (!parsed.ok) throw new Error(`fixture ${name} message ${index}: ${parsed.error.detail}`)
     return parsed.message
   })
-  return { name, seat, messages, raw, expected: value.expected }
+  return { name, seat, messages, raw, expected }
 }
 
 const fixture: unknown = fixtureJson

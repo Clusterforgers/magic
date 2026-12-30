@@ -1,9 +1,13 @@
 //! Goal: at tables of two to four seats the question of how a card is cast names every way, face and extra cost the card has where it lies, those that cannot be chosen apart with why and the mana that is short; it is asked while one of several can be chosen, an answer that names a barred one is refused and changes nothing, a card with none to choose is not castable and tells why for each, and a barred option leaves the log of the cast as it is.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_core::card::CardType;
+use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaCost;
 use mtg_engine::PresetPermanent;
@@ -11,7 +15,7 @@ use mtg_engine::choose::{ChoiceOption, CostsChoice, OptionChoice};
 use mtg_engine::decision::{Answer, DecisionKind, Why};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
-use mtg_testkit::cards::{forest, free_creature, island, mountain, plains, swamp};
+use mtg_testkit::cards::{cost, forest, free_creature, island, mountain, plains, swamp};
 use mtg_testkit::{Driver, ScriptError, ready};
 use rstest::rstest;
 
@@ -111,7 +115,7 @@ fn lines(driver: &Driver) -> Vec<String> {
 #[case::buyback_paid("Whim of Volrath", "UUU", &["Buyback {2}"])]
 #[case::offspring("Pawpatch Recruit", "G", &["Offspring {2}: needs {2}"])]
 #[case::multikicker("Skitter of Lizards", "R", &["Multikicker {1}{R}: needs {1}{R}"])]
-#[case::bargain("Torch the Tower", "Rc", &["Bargain Sacrifice an artifact or enchantment or token: Sacrifice an artifact or enchantment or token"])]
+#[case::bargain("Torch the Tower", "Rc", &["Bargain Sacrifice an artifact, enchantment, or token: Sacrifice an artifact, enchantment, or token"])]
 // Ways to cast.
 #[case::overload("Cyclonic Rift", "UU", &["Cast for {1}{U}", "Overload {6}{U}: needs {5}"])]
 #[case::evoke_alone("Shriekmaw", "BB", &["Cast for {4}{B}: needs {3}", "Evoke {1}{B}"])]
@@ -281,5 +285,53 @@ fn costs_that_cannot_be_paid_together_say_so(
     }
     let both = asked.totals.iter().find(|total| total.costs.len() == 2);
     assert_eq!(both.is_some_and(|total| total.unpaid), short, "{both:?}");
+    Ok(())
+}
+
+/// A sorcery for `{X}{G}`, or `{G}` alone, with `kicks` extra costs of `{2}` each and the text "You gain 1 life."
+fn kicked_often(kicks: usize, x: bool) -> Arc<CardDefinition> {
+    let kick: Ability =
+        serde_json::from_str(r#"{"AdditionalCost":{"cost":[{"Mana":"{2}"}]}}"#).unwrap();
+    let draw: Ability =
+        serde_json::from_str(r#"{"Spell":{"effects":[{"GainLife":{"amount":1}}]}}"#).unwrap();
+    let card = CardDefinition::new("Often")
+        .with_type(CardType::Sorcery)
+        .with_mana_cost(cost(0, &[Color::Green]))
+        .with_x_in_cost(u8::from(x))
+        .with_rules(draw);
+    Arc::new((0..kicks).fold(card, |card, _| card.with_rules(kick.clone())))
+}
+
+/// While an X is open the sets that no X pays for are told and no other; among many costs every two are told.
+#[rstest]
+#[case::an_x_and_one_land_short(2, true, 4, &[(2, 1)], 0)]
+#[case::an_x_and_enough(2, true, 5, &[], 0)]
+#[case::three_costs_and_an_x(3, true, 5, &[(3, 1)], 0)]
+#[case::five_costs_and_no_two(5, false, 4, &[(2, 10)], 6)]
+#[case::five_costs_and_any_two(5, false, 5, &[], 16)]
+fn costs_that_cannot_be_paid_together_say_so_beside_an_x_and_among_many(
+    #[values(2, 4)] players: usize,
+    #[case] kicks: usize,
+    #[case] x: bool,
+    #[case] forests: usize,
+    #[case] short: &[(usize, usize)],
+    #[case] payable: usize,
+) -> Result<(), ScriptError> {
+    let hand = vec![kicked_often(kicks, x)];
+    let theirs = vec![free_creature("Bear", 2, 2)];
+    let mine = lands(&"G".repeat(forests));
+    let mut driver = Driver::from_scenario(table(players, Step::Main1, hand, mine, theirs))?;
+    driver.begin_cast("Often")?;
+    let DecisionKind::ChooseCosts(asked) = driver.decision()?.kind.clone() else {
+        panic!("costs, got {}", driver.decision()?.kind.name());
+    };
+    let mut told: BTreeMap<usize, usize> = BTreeMap::new();
+    for total in asked.totals.iter().filter(|total| total.unpaid) {
+        *told.entry(total.costs.len()).or_default() += 1;
+    }
+    let told: Vec<(usize, usize)> = told.into_iter().collect();
+    assert_eq!(told, short);
+    let paid = asked.totals.iter().filter(|total| !total.unpaid).count();
+    assert_eq!(paid, payable);
     Ok(())
 }

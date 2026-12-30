@@ -1,5 +1,6 @@
 //! The public driver: advance until a player must decide, then validate and apply answers.
 
+pub(crate) mod anyway;
 mod give_up;
 mod loop_run;
 mod preview_targets;
@@ -1179,6 +1180,14 @@ impl Engine {
     /// Folds and logs the events, then the triggered abilities they set off (CR 603.2): those are found by comparing
     /// the state before the events with the state after, and their own events follow in the log.
     fn fold_and_log(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
+        for batch in crate::resolve::rul5_one_by_one(&self.state, events) {
+            self.fold_batch(batch)?;
+        }
+        Ok(())
+    }
+
+    /// Folds and logs one batch of events with what it sets off.
+    fn fold_batch(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
         // The steps of a `Together` batch are folded one by one and judged once, after the last (CR 603.2c, 603.10a).
         let was_open = crate::resolve::together_open(&self.state);
         if was_open && self.batch.is_none() {
@@ -1196,6 +1205,10 @@ impl Engine {
             && (triggers::needs_before(&events)
                 || crate::rules::may_use_once_permission(&self.state, &events));
         let before = looks_back.then(|| self.state.twin());
+        let graves = crate::ce8_graves::lie(match &self.batch {
+            Some((_, before)) => before,
+            None => &self.state,
+        });
         let start = self.events.len();
         let mut fresh = crate::batch_ids::FreshIds::default();
         for event in events {
@@ -1219,6 +1232,16 @@ impl Engine {
             ),
             None => (start, before, watching),
         };
+        if let Some(event) = crate::rul5_world::together(&self.state, &self.events[scanned..]) {
+            apply_event(&mut self.state, &event)?;
+            self.events.push(event);
+        }
+        if let Some(before) = graves {
+            for event in crate::ce8_graves::together(&self.state, &before) {
+                apply_event(&mut self.state, &event)?;
+                self.events.push(event);
+            }
+        }
         if !watching {
             return Ok(());
         }

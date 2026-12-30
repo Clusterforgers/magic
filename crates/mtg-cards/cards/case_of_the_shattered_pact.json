@@ -50,6 +50,7 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
+            "if": { "Compare": { "left": { "Count": ["This", "Solved"] }, "op": "Ge", "right": 1 } },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],

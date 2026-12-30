@@ -111,6 +111,7 @@ brain_matches::the_stronger_level_wins_its_share
 brain_matches::every_level_plays_long_games_to_the_end
 brain_clock::every_decision_ends_within_the_cap
 brain_paced::a_paced_game_stays_within_its_count_and_replays
+unplayed::every_card_once_used_is_used
 brain_sides::no_level_gives_a_card_to_the_wrong_side::case_3_hard
 brain_sides::no_level_gives_a_card_to_the_wrong_side::case_4_veryhard
 brain_suite::each_level_keeps_its_floor::case_2_hard

@@ -38,6 +38,11 @@ fn monarch(driver: &Driver) -> Option<usize> {
 /// Casts seat `seat`'s Crown and lets it resolve.
 fn crown(driver: &mut Driver, seat: usize) -> Result<(), ScriptError> {
     driver.cast(&format!("Crown {seat}"))?;
+    settle(driver)
+}
+
+/// Lets everything on the stack resolve.
+fn settle(driver: &mut Driver) -> Result<(), ScriptError> {
     while !driver.state().stack().is_empty() {
         driver.pass()?;
     }
@@ -50,7 +55,7 @@ fn changes(driver: &Driver) -> Vec<usize> {
         .events()
         .iter()
         .filter_map(|event| match event {
-            Event::MonarchChanged { player } => Some(player.index()),
+            Event::MonarchChanged { player, .. } => Some(player.index()),
             _ => None,
         })
         .collect()
@@ -92,6 +97,8 @@ fn the_monarch_draws_a_card_at_the_beginning_of_their_own_end_step_and_at_no_oth
         .zone(mtg_engine::zones::Zone::Hand(pid(0)))
         .len();
     driver.idle_until(1, Step::End)?;
+    assert_eq!(draws(&driver, 0), 0, "the draw is a trigger on the stack");
+    settle(&mut driver)?;
     assert_eq!(draws(&driver, 0), 1, "the monarch drew at their end step");
     assert_eq!(
         driver
@@ -102,6 +109,7 @@ fn the_monarch_draws_a_card_at_the_beginning_of_their_own_end_step_and_at_no_oth
     );
     // The next turn is seat 1's: its end step gives seat 0 nothing.
     driver.idle_until(2, Step::End)?;
+    settle(&mut driver)?;
     assert_eq!(draws(&driver, 0), 1);
     Ok(())
 }
@@ -159,7 +167,7 @@ fn damage_to_a_player_who_is_not_the_monarch_changes_nothing(
 
 #[rstest]
 fn a_monarch_who_loses_the_game_gives_the_designation_to_the_active_player(
-    #[values(2, 3)] seats: usize,
+    #[values(3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats))?;
     crown(&mut driver, 0)?;

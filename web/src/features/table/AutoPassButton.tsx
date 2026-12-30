@@ -27,7 +27,7 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       type="button"
       data-slot="auto-pass"
       data-held={held || undefined}
-      size={compact ? 'icon-sm' : 'sm'}
+      size="sm"
       variant={held ? 'default' : 'outline'}
       aria-pressed={held}
       aria-label={label}
@@ -35,9 +35,9 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       // Compact in the strip's one line: no taller than a stack chip.
       className={cn(
         !compact && 'w-fit gap-1.5 text-xs',
-        compact &&
-          // A finger presses a box of 44 px around the sign, which stays as small as the strip is low.
-          'size-7 max-sm:size-6 pointer-coarse:-my-2 pointer-coarse:size-11 pointer-coarse:border-8 pointer-coarse:border-transparent pointer-coarse:bg-clip-padding max-sm:pointer-coarse:-my-2.5 max-sm:pointer-coarse:size-11 max-sm:pointer-coarse:border-10',
+        // In the strip's one line: no taller than a stack chip, 44 px for a finger. A phone's strip has no room for a
+        // word: there the card read large has the button.
+        compact && 'relative hit-area h-7 gap-1 px-2 text-xs max-sm:hidden',
       )}
       onClick={(event) => {
         event.stopPropagation()
@@ -46,7 +46,10 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       }}
     >
       <FastForward aria-hidden="true" />
-      {compact ? null : <span>{held ? 'Auto-passing' : 'Auto-pass this trigger'}</span>}
+      {/* Where the strip is narrow the name of the top item needs the room more; the title and a reader keep the words. */}
+      <span className={cn(compact && '@max-[56rem]/strip:sr-only')}>
+        {held ? 'Auto-passing' : compact ? 'Auto-pass' : 'Auto-pass this trigger'}
+      </span>
     </Button>
   )
 }

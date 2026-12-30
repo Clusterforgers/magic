@@ -711,6 +711,7 @@ impl GameState {
             limits_spent: BTreeSet::new(),
             game_limits_spent: BTreeSet::new(),
             r5515_power_ups: BTreeMap::new(),
+            cls3_text_boxes: BTreeMap::new(),
             loyalty_used: BTreeMap::new(),
             modes_ever: BTreeSet::new(),
             tallies: crate::shared_objects::Shared::default(),
@@ -749,8 +750,11 @@ impl GameState {
             rivalry: crate::rivalry::Rivalry::default(),
             last_turn_of: None,
             monarch: None,
+            ce7_monarch_object: None,
             player_controls: Vec::new(),
             citys_blessing: std::collections::BTreeSet::new(),
+            ce8_worlds: Vec::new(),
+            ce8_graves: BTreeMap::new(),
             enduring_story: std::collections::BTreeSet::new(),
             speeds: crate::speed::Speeds::default(),
             ring: crate::ring::Rings::new(),
@@ -886,8 +890,14 @@ impl GameState {
                 .iter()
                 .any(|keyword| matches!(keyword, mtg_cards::keyword::Keyword::Protection(_)))
         });
+        read.clear();
+        let graves = self.objects().any(|object| {
+            read.insert(object.def.name.as_str())
+                && (object.def.each_face()).any(crate::ability_reader::ce8_reads_graveyard_order)
+        });
         self.possible.protection = protection;
         self.possible.counter_log = counter_log;
+        self.possible.ce8_graves = graves;
         self.note_ability_stickers();
         self.note_designations();
     }
@@ -915,6 +925,7 @@ impl GameState {
         self.possible.replacements |= reader::definition_has_replacement(&stuck);
         self.possible.protection |= reader::definition_has_protection(&stuck);
         self.possible.counter_log |= reader::definition_reads_counter_log(&stuck);
+        self.possible.ce8_graves |= reader::ce8_reads_graveyard_order(&stuck);
     }
 
     /// Notes whether some card sets who controls a permanent or can bring day and night, the city's blessing, an
@@ -925,6 +936,8 @@ impl GameState {
         self.possible.clread27_grants |=
             self.any_face(crate::ability_reader::clread27_grants_entering);
         self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
+        let keeps_copies = self.objects().any(|object| object.facts.keeps_copy());
+        self.possible.keeps_copies = keeps_copies;
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);
         self.possible.storied = self.any_face(crate::ability_reader::definition_has_storied);

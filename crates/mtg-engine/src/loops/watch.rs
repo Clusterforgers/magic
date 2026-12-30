@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use super::shape::{self, Counts, Measure, Wear, Worn};
 use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
+use crate::events::Event;
 use crate::state::GameState;
 use crate::turn::Step;
 
@@ -64,15 +65,36 @@ pub(crate) struct Taken {
 #[derive(Debug, Clone)]
 struct Mark {
     shape: u64,
-    counts: Counts,
-    worn: Vec<Worn>,
+    board: Arc<Board>,
     /// Answers taken before this point, counted from the start of the turn.
     taken: usize,
     next_object: u64,
-    lives: Vec<(PlayerId, i64)>,
     log: usize,
-    stack: Vec<String>,
     rng: u64,
+}
+
+/// What a priority point holds of the state, shared by the points with nothing but passes between them.
+#[derive(Debug, PartialEq)]
+struct Board {
+    counts: Counts,
+    worn: Vec<Worn>,
+    lives: Vec<(PlayerId, i64)>,
+    stack: Vec<String>,
+}
+
+impl Board {
+    fn of(state: &GameState) -> Board {
+        Board {
+            counts: shape::counts(state),
+            worn: shape::worn(state),
+            lives: state
+                .players()
+                .iter()
+                .map(|player| (player.id, i64::from(player.life)))
+                .collect(),
+            stack: shape::stack_names(state),
+        }
+    }
 }
 
 /// A loop found: one cycle's answers, ready to be repeated.
@@ -191,7 +213,7 @@ impl Watch {
         &mut self,
         state: &GameState,
         how: How,
-        events: &[crate::events::Event],
+        events: &[Event],
     ) -> Option<Vec<String>> {
         self.circle.note(state, how, events)
     }
@@ -215,12 +237,13 @@ impl Watch {
         *count - 1
     }
 
-    /// Notes the priority point `state` stands at, `holder` holding priority, and returns the loop it closes, if any.
+    /// Notes the priority point `state` stands at, `holder` holding priority, after the events `log`, and returns the loop
+    /// it closes, if any.
     pub(crate) fn mark(
         &mut self,
         state: &GameState,
         holder: PlayerId,
-        log: usize,
+        log: &[Event],
     ) -> Option<Found> {
         let turn = state.turn();
         let scope = (turn.number(), turn.step());
@@ -239,19 +262,22 @@ impl Watch {
             self.scope = Some(scope);
         }
         self.in_step += 1;
+        // A pass of priority changes nothing a point holds, so the points of one round share it.
+        let same = self.marks.last().filter(|mark| {
+            log.get(mark.log..)
+                .is_some_and(|since| since.iter().all(crate::checked::keeps))
+        });
+        let board = same.map_or_else(
+            || Arc::new(Board::of(state)),
+            |mark| Arc::clone(&mark.board),
+        );
+        debug_assert!(*board == Board::of(state), "a pass changed the board");
         self.marks.push(Arc::new(Mark {
             shape: shape::shape(state, holder),
-            counts: shape::counts(state),
-            worn: shape::worn(state),
+            board,
             taken: self.dropped + self.taken.len(),
             next_object: state.next_object,
-            lives: state
-                .players()
-                .iter()
-                .map(|player| (player.id, i64::from(player.life)))
-                .collect(),
-            log,
-            stack: shape::stack_names(state),
+            log: log.len(),
             rng: state.rng_index(),
         }));
         if self.marks.len() > KEPT {
@@ -288,18 +314,26 @@ impl Watch {
         if (0..CYCLES).any(|k| made(k) != ids) {
             return None;
         }
+        // Triggers that resolve one after another repeat nothing: the stack only empties. Most points of a turn that share
+        // a shape are of this kind, and a shorter stack tells them without a count.
+        if marks[last].board.stack.len() < marks[last - period].board.stack.len() {
+            return None;
+        }
         let [oldest, older, delta] = [0, 1, 2].map(|k| {
             let from = first + k * period;
-            shape::delta(&marks[from].counts, &marks[from + period].counts)
+            shape::delta(
+                &marks[from].board.counts,
+                &marks[from + period].board.counts,
+            )
         });
         let cycle = &marks[last - period + 1..=last];
-        // Triggers that resolve one after another repeat nothing: the stack only empties.
+        // Fewer of one name while the stack stays as high empties it too.
         let empties = |((measure, _), change): &((Measure, u64), i64)| {
             *measure == Measure::Stack && *change < 0
         };
         if !shape::alike(&oldest, &older, &delta)
             || delta.iter().any(empties)
-            || (delta.is_empty() && cycle.iter().all(|mark| mark.stack.is_empty()))
+            || (delta.is_empty() && cycle.iter().all(|mark| mark.board.stack.is_empty()))
         {
             return None;
         }
@@ -320,7 +354,7 @@ impl Watch {
         }
         let from = &marks[last - period];
         let to = &marks[last];
-        let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].worn.as_slice());
+        let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].board.worn.as_slice());
         let taken = self.answers(from, to)?;
         let relative = answers?;
         let mut drivers = Vec::new();
@@ -358,16 +392,7 @@ impl Watch {
             responders,
             cards,
             key,
-            life: from
-                .lives
-                .iter()
-                .zip(&to.lives)
-                .filter(|(before, after)| before.1 != after.1)
-                .map(|(before, after)| super::LoopLife {
-                    player: before.0,
-                    change: after.1 - before.1,
-                })
-                .collect(),
+            life: life_changes(from, to),
             log: (from.log, to.log),
         })
     }
@@ -379,11 +404,23 @@ impl Watch {
     }
 }
 
+/// How the life of each player changed between two points.
+fn life_changes(from: &Mark, to: &Mark) -> Vec<super::LoopLife> {
+    let lives = from.board.lives.iter().zip(&to.board.lives);
+    lives
+        .filter(|(before, after)| before.1 != after.1)
+        .map(|(before, after)| super::LoopLife {
+            player: before.0,
+            change: after.1 - before.1,
+        })
+        .collect()
+}
+
 /// The names of the objects on the stack at the cycle's points and of the sources of the abilities activated in it.
 fn cards_of(state: &GameState, marks: &[Arc<Mark>], taken: &[Arc<Taken>]) -> Vec<String> {
     let mut names: Vec<String> = marks
         .iter()
-        .flat_map(|mark| mark.stack.iter().cloned())
+        .flat_map(|mark| mark.board.stack.iter().cloned())
         .collect();
     for answer in taken {
         if let Answer::Priority(PriorityAction::Activate(ability)) = &answer.answer

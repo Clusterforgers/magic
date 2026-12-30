@@ -13,11 +13,11 @@ use crate::resolve::{Cx, ResolveError, Run};
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// Whether the player or planeswalker is still there to be attacked.
+/// Whether the player or planeswalker is still there to be attacked (CR 508.4a).
 fn attackable(state: &GameState, target: AttackTarget) -> bool {
     match target {
         AttackTarget::Player(player) => {
-            state.player(player).is_some() && crate::spirits::attackable(state, player)
+            state.is_alive(player) && crate::spirits::attackable(state, player)
         }
         AttackTarget::Planeswalker(id) => state
             .object(id)

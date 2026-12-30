@@ -1,6 +1,7 @@
 /** Real server games made to order: a table from named cards, and the seats around the player's. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readFrame } from './frame.mjs'
 
 /** How long a lead may take: a wave of tokens takes the unoptimised engine of the bench its time. */
 const LEAD_MS = 40_000
@@ -54,6 +55,7 @@ export function order(table) {
     library: spread(seat.library ?? ['Wastes*20']),
     commanders: spread(seat.commanders),
     ...(seat.boss === undefined ? {} : { boss: seat.boss }),
+    ...(seat.bot === undefined ? {} : { bot: seat.bot }),
   }))
   const names = new Set(
     seats.flatMap((seat) => [
@@ -68,6 +70,7 @@ export function order(table) {
     seed: table.seed ?? 7,
     format: table.format ?? 'normal',
     ...(table.house_rules === undefined ? {} : { house_rules: table.house_rules }),
+    ...(table.shuffled === true ? { shuffled: true } : {}),
     ...(table.opening === true ? {} : { at: table.at ?? [5, 0, 'Main1'] }),
     seats,
     cards: [...names].map(record),
@@ -105,7 +108,7 @@ function quiet(kind, options) {
 
 /** One seat over its own socket: it readies, answers by the flow's `lines` and holds the newest view of the table. */
 export class Seat {
-  /** `until` (`{kind, step, own, turn}`; `own` in the turn of your seat, `turn` not before that one) names the question this seat leaves to the page. */
+  /** `until` (`{kind, step, own, turn}`; `own` in the turn of your seat, `turn` not before that one, `step` one or a list of them) names the question this seat leaves to the page. */
   constructor(url, name, lines = [], until = undefined) {
     this.name = name
     this.lines = [...lines]
@@ -122,7 +125,7 @@ export class Seat {
       this.socket.addEventListener('open', resolve)
       this.socket.addEventListener('error', () => reject(new Error(`${name}: no socket at ${url}`)))
     })
-    this.socket.addEventListener('message', (event) => this.hear(JSON.parse(event.data)))
+    this.socket.addEventListener('message', (event) => this.hear(readFrame(event.data)))
   }
 
   say(message) {
@@ -161,7 +164,7 @@ export class Seat {
     const [kind, options] = kindOf(decision)
     const { until } = this
     const turn = this.view.turn
-    const there = until?.step === undefined || until.step === turn.step
+    const there = until?.step === undefined || [until.step].flat().includes(turn.step)
     const late = until?.turn === undefined || turn.number >= until.turn
     if (until?.kind === kind && there && late && (until.own !== true || turn.active === 0)) {
       this.leave()

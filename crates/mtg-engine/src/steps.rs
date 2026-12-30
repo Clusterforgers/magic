@@ -1,7 +1,6 @@
 //! Turn-based actions and step transitions (CR 500-514).
 
 use mtg_cards::spend::ManaLasts;
-use std::collections::BTreeSet;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
@@ -19,7 +18,7 @@ use crate::flow::Progress;
 use crate::object::{GameObject, PermanentState};
 use crate::player::Player;
 use crate::priority::all_passed;
-use crate::rules::{cant_draw, max_hand_size, skips_draw_step, untap_during};
+use crate::rules::{cant_draw, ce7_draws_during, max_hand_size, skips_draw_step, untap_during};
 use crate::stack::resolve_top;
 use crate::state::{GameResult, GameState};
 use crate::turn::{ExtraTurn, Step};
@@ -36,6 +35,23 @@ pub(crate) fn next(state: &GameState) -> Progress {
     } else {
         begin_step(state, state.turn().step())
     }
+}
+
+/// Whether abilities wait for the stack in a step whose turn-based actions are not all taken: the draw, the lore counters
+/// of a precombat main phase, the blocks of every defending player (CR 509.1, 509.2) and those of the cleanup step.
+/// Nobody has had priority in it yet.
+pub(crate) fn acts_before_triggers(state: &GameState) -> bool {
+    state.priority().is_none()
+        && !state.pending_triggers().is_empty()
+        && match state.turn().step() {
+            Step::Draw | Step::Main1 => true,
+            Step::DeclareBlockers => {
+                let declared = state.combat().blockers_declared();
+                (defending_players(state).iter()).any(|player| !declared.contains(player))
+            }
+            Step::Cleanup => cleanup_actions(state).is_some(),
+            _ => false,
+        }
 }
 
 fn grant(state: &GameState) -> Event {
@@ -64,6 +80,10 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
                 for player in state.active_players() {
                     events.extend(draw(state, player, state.ruleset().draw_step_cards()));
                 }
+                // "You draw a card during each opponent's draw step" comes after that player's own draw.
+                if let Some(active) = active {
+                    events.extend(ce7_more_draws(state, active, &events));
+                }
             }
             events.push(grant(state));
             Progress::Events(events)
@@ -78,52 +98,53 @@ fn begin_step(state: &GameState, step: Step) -> Progress {
             if let Some(decision) = crate::p170b_contraptions::reassembly_question(state) {
                 return Progress::Decide(decision);
             }
-            let mut events = crate::monarch::end_step_draw(state);
-            events.push(grant(state));
-            Progress::Events(events)
+            Progress::Events(vec![grant(state)])
         }
-        // The Sagas of the active player get a lore counter as the precombat main phase begins (CR 714.3b), and
-        // the rad counters of the active player mill (CR 725.2), then they roll to visit their Attractions (CR 505.5).
+        // The Sagas of each active player get a lore counter as the precombat main phase begins (CR 714.3b), then
+        // each rolls to visit their Attractions (CR 505.5); rad counters mill through the stack (`w7b_rad`).
         // A roll to visit that asks pauses the step after the counters and asks its questions one by one.
         Step::Main1 => {
             use crate::un33_attractions::Visit;
             // The crank asks once the marker moved; its answer grants priority, and so does a crank left with nothing
             // to choose.
             if let Some(player) = state.p170b.cranking {
-                return match crate::p170b_contraptions::crank_question(state) {
-                    Some(decision) => Progress::Decide(decision),
-                    None => Progress::Events(vec![
-                        Event::P170bCranked {
-                            player,
-                            sprocket: state.sprocket_marker(player).unwrap_or(1),
-                            contraptions: Vec::new(),
-                        },
-                        grant(state),
-                    ]),
-                };
+                if let Some(decision) = crate::p170b_contraptions::crank_question(state) {
+                    return Progress::Decide(decision);
+                }
+                let mut events = vec![Event::P170bCranked {
+                    player,
+                    sprocket: state.sprocket_marker(player).unwrap_or(1),
+                    contraptions: Vec::new(),
+                }];
+                events.extend(crate::p170b_contraptions::grant_after(state));
+                return Progress::Events(events);
             }
-            let visiting = crate::un33_attractions::r706_visiting(state);
             let mut events = Vec::new();
-            if !visiting {
+            // Each player of a team that shares its turn rolls and cranks in turn, so the step comes back here.
+            if !crate::un33_attractions::under_way(state)
+                && !crate::p170b_contraptions::under_way(state)
+            {
                 events.extend(crate::saga::precombat_counters(state));
-                events.extend(crate::w7b_rad::w7b_precombat_rad(state));
             }
             match crate::un33_attractions::precombat(state) {
                 Visit::Rolled(rolled) => events.extend(rolled),
-                Visit::Asks(asked) => {
+                Visit::Next(rolled) => {
+                    events.extend(rolled);
+                    return Progress::Events(events);
+                }
+                Visit::Asks(player, asked) => {
                     if let Some(decision) = *asked {
                         return Progress::Decide(decision);
                     }
-                    if let Some(player) = active {
-                        events.push(Event::R706VisitAsks { player });
-                    }
+                    events.push(Event::R706VisitAsks { player });
                     return Progress::Events(events);
                 }
             }
             // Then the sprocket marker moves while the player controls a Contraption, and a crank asks after it.
-            if let Some((moved, asks)) = crate::p170b_contraptions::precombat(state) {
+            if let Some(moved) = crate::p170b_contraptions::precombat(state) {
+                let goes_on = crate::p170b_contraptions::goes_on(state, &moved);
                 events.push(moved);
-                if asks {
+                if goes_on {
                     return Progress::Events(events);
                 }
             }
@@ -188,17 +209,10 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
     } else {
         Vec::new()
     };
-    // Phasing comes first (CR 502.1): what phases in untaps with the rest.
+    // Phasing comes first (CR 502.1): what phases in untaps with the rest, unless what came in with it holds it down.
     let leaving: Vec<Event> = actives
         .iter()
         .flat_map(|player| crate::phasing::w7e_keyword_out_events(state, *player))
-        .collect();
-    let going: BTreeSet<ObjectId> = leaving
-        .iter()
-        .filter_map(|event| match event {
-            Event::PermanentPhasedOut { object, .. } => Some(*object),
-            _ => None,
-        })
         .collect();
     // What phased out under a player who left phases in where that player's next turn would have begun (CR 702.26n).
     let mut events: Vec<Event> = actives
@@ -207,36 +221,32 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
         .flat_map(|player| crate::phasing::in_events(state, *player))
         .collect();
     events.splice(0..0, leaving);
+    // Which permanents untap is determined once that is done (CR 502.3); most turns nothing phases.
+    let phased = (!events.is_empty())
+        .then(|| phasing_done(state, &events))
+        .flatten();
+    let then = phased.as_ref().unwrap_or(state);
     // Stone Sleep flips first; a lost flip holds the player's big creatures down.
     let (flips, asleep) = crate::rule_flips::stone_sleep(state, &actives);
     events.splice(0..0, flips);
-    let coming: Vec<_> = events
-        .iter()
-        .filter_map(|event| match event {
-            Event::PermanentPhasedIn { object } => Some(*object),
-            _ => None,
-        })
-        .collect();
     let during: Vec<ObjectId> = actives
         .iter()
-        .flat_map(|player| untap_during(state, *player))
+        .flat_map(|player| untap_during(then, *player))
         .collect();
-    let untapping: Vec<ObjectId> = state
+    let untapping: Vec<ObjectId> = then
         .zone(Zone::Battlefield)
         .iter()
-        .chain(&coming)
         .filter(|id| {
             active.is_some()
-                && !going.contains(*id)
                 && !asleep.contains(*id)
-                && (controller_of(state, **id).is_some_and(|c| actives.contains(&c))
+                && (controller_of(then, **id).is_some_and(|c| actives.contains(&c))
                     || during.contains(*id))
                 // It is held during its controller's untap step and not during another player's (the Seedborn Muse and
                 // Prophet of Kruphix rulings).
-                && !(controller_of(state, **id).is_some_and(|c| actives.contains(&c))
-                    && crate::characteristics::doesnt_untap(state, **id))
-                && crate::r112_untap_type::r112_allows(state, **id, &actives)
-                && state
+                && !(controller_of(then, **id).is_some_and(|c| actives.contains(&c))
+                    && crate::characteristics::doesnt_untap(then, **id))
+                && crate::r112_untap_type::r112_allows(then, **id, &actives)
+                && then
                     .object(**id)
                     .and_then(GameObject::permanent)
                     .is_some_and(PermanentState::tapped)
@@ -247,20 +257,20 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
         .iter()
         .copied()
         .filter(|id| {
-            controller_of(state, *id) == active && crate::combat_quirks::may_stay_tapped(state, *id)
+            controller_of(then, *id) == active && crate::combat_quirks::may_stay_tapped(then, *id)
         })
         .collect();
     events.extend(
         untapping
             .iter()
             .filter(|id| !kept.contains(id))
-            .filter_map(|id| state.object(*id))
-            .flat_map(|object| crate::r6013_winds::r6013_untap_events(state, object, active)),
+            .filter_map(|id| then.object(*id))
+            .flat_map(|object| crate::r6013_winds::r6013_untap_events(then, object, active)),
     );
     events.extend(crate::c7_untap::c7_untap_spent(state, &actives));
     events.extend(leave_step(state));
     let held = active.map_or_else(Vec::new, |active| {
-        crate::rmt4_untap_limit::held_back(state, active, &untapping)
+        crate::rmt4_untap_limit::held_back(then, active, &untapping)
     });
     let question = if held.is_empty() {
         UntapQuestion {
@@ -279,6 +289,15 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
     (events, question)
 }
 
+/// `state` once the phasing `events` of the untap step are done, or `None` when one of them does not apply.
+fn phasing_done(state: &GameState, events: &[Event]) -> Option<GameState> {
+    let mut then = state.clone();
+    events
+        .iter()
+        .all(|event| crate::fold::apply_event(&mut then, event).is_ok())
+        .then_some(then)
+}
+
 /// The answer to the question of the untap step: the permanents chosen stay tapped and the others untap.
 pub(crate) fn untap_answer(
     state: &GameState,
@@ -289,7 +308,14 @@ pub(crate) fn untap_answer(
     let asked = untap_events(state, &[]).1;
     let kept = match state.active_player() {
         Some(active) if asked.untap => {
-            let untapping = crate::rmt4_untap_limit::allowed(state, active, &choice.0);
+            // A limit keeps permanents tapped past its number alone: those listed after the ones chosen untap while there
+            // is room, but for one that may stay tapped by itself (CR 502.3).
+            let must = asked.from.iter().filter(|id| {
+                !crate::combat_quirks::may_stay_tapped(state, **id)
+                    || controller_of(state, **id) != Some(active)
+            });
+            let wanted: Vec<ObjectId> = choice.0.iter().chain(must).copied().collect();
+            let untapping = crate::rmt4_untap_limit::allowed(state, active, &wanted);
             asked
                 .from
                 .into_iter()
@@ -346,6 +372,25 @@ pub(crate) fn draw_exact(state: &GameState, player: PlayerId, count: usize) -> V
             }
         })
         .collect()
+}
+
+/// The draws other players make during the draw step of `active`, after those already `drawn`.
+fn ce7_more_draws(state: &GameState, active: PlayerId, drawn: &[Event]) -> Vec<Event> {
+    let mut more: Vec<Event> = Vec::new();
+    let mut before: Vec<PlayerId> = Vec::new();
+    for player in ce7_draws_during(state, active) {
+        // The cards below those this player draws in the same step.
+        let nth = before.iter().filter(|earlier| **earlier == player).count()
+            + drawn
+                .iter()
+                .filter(
+                    |event| matches!(event, Event::CardDrawn { player: who, .. } if *who == player),
+                )
+                .count();
+        more.extend(draw(state, player, nth + 1).into_iter().skip(nth));
+        before.push(player);
+    }
+    more
 }
 
 fn declare_attackers(state: &GameState) -> Progress {
@@ -479,8 +524,6 @@ fn combat_damage(state: &GameState, pass: DamagePass) -> Progress {
         });
     }
     let mut events = damage_events(state, pass);
-    events.extend(crate::monarch::taken_by_combat(state, &events));
-    events.extend(crate::w15a_initiative::w15a_taken_by_combat(state, &events));
     events.push(grant(state));
     Progress::Events(events)
 }
@@ -545,7 +588,12 @@ fn skipped_after(state: &GameState, step: Step) -> Vec<Step> {
 /// The step after `step` before any step is skipped.
 fn following_step(state: &GameState, step: Step) -> Step {
     match step {
-        Step::DeclareAttackers if state.combat().attackers().is_empty() => Step::EndCombat,
+        // Only a combat nothing ever attacked in has no more steps: with every attacker gone they still come (CR 508.8).
+        Step::DeclareAttackers
+            if state.combat().attackers().is_empty() && state.combat().left.is_empty() =>
+        {
+            Step::EndCombat
+        }
         Step::DeclareBlockers if !first_strike_step_needed(state) => Step::CombatDamage,
         other => other.next().unwrap_or(Step::Cleanup),
     }
@@ -642,6 +690,18 @@ fn pool_emptying(state: &GameState, through: ManaLasts) -> Vec<Event> {
 }
 
 fn cleanup(state: &GameState) -> Progress {
+    if let Some(action) = cleanup_actions(state) {
+        return action;
+    }
+    // CR 514.3a: an ability that triggered during cleanup gets a round of priority, then cleanup begins again.
+    if !state.stack().is_empty() {
+        return Progress::Events(vec![grant(state)]);
+    }
+    Progress::Events(end_turn(state))
+}
+
+/// The next turn-based action of the cleanup step, if one is left: the discard, then what wears off (CR 514.1, 514.2).
+fn cleanup_actions(state: &GameState) -> Option<Progress> {
     // Each player whose turn it is discards to their maximum hand size (CR 514.1, CR 805.3).
     let actives = if state.active_player().is_some() {
         state.active_players()
@@ -652,26 +712,19 @@ fn cleanup(state: &GameState) -> Progress {
         let hand = state.zone(Zone::Hand(active));
         let most = max_hand_size(state, active, state.ruleset().max_hand_size());
         if let Some(most) = most.filter(|most| hand.len() > *most) {
-            return Progress::Decide(Decision {
+            return Some(Progress::Decide(Decision {
                 player: active,
                 kind: DecisionKind::Discard(DiscardOptions {
                     hand: hand.to_vec(),
                     count: hand.len() - most,
                 }),
-            });
+            }));
         }
     }
     // CR 514.2: damage wears off and "until end of turn" effects end in a batch of their own, so what triggers on their
     // ending (a lost control) triggers while the turn and its "this turn" delayed triggers last (CR 514.3a).
     let worn = wear_off(state);
-    if !worn.is_empty() {
-        return Progress::Events(worn);
-    }
-    // CR 514.3a: an ability that triggered during cleanup gets a round of priority, then cleanup begins again.
-    if !state.stack().is_empty() {
-        return Progress::Events(vec![grant(state)]);
-    }
-    Progress::Events(end_turn(state))
+    (!worn.is_empty()).then_some(Progress::Events(worn))
 }
 
 /// Ends the turn: what is left to wear off ends (`wear_off`), and the next player's turn begins.
@@ -726,6 +779,7 @@ fn wear_off(state: &GameState) -> Vec<Event> {
                 next_turn_of: None,
                 attached_by: None,
                 r6104_tapped: None,
+                ce8_left: None,
                 r707_static: None,
                 r513_end_step: false,
             }),

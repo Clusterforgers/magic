@@ -460,9 +460,17 @@ fn attackers_of_the_active_player_leave_combat_when_they_leave() -> Result<(), S
         !rest.asked("declare-blockers"),
         "nobody blocks what is gone"
     );
+    // Attackers were declared, so no step of the combat is skipped (CR 508.8).
     assert_eq!(
         rest.steps(),
-        [Step::EndCombat, Step::Main2, Step::End, Step::Cleanup]
+        [
+            Step::DeclareBlockers,
+            Step::CombatDamage,
+            Step::EndCombat,
+            Step::Main2,
+            Step::End,
+            Step::Cleanup
+        ]
     );
     assert_eq!((life(&driver, 1), life(&driver, 2)), (Some(20), Some(20)));
     assert_eq!(

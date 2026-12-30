@@ -95,6 +95,7 @@ fn reports(effect: &Effect) -> Reports {
         | Effect::Fight { .. }
         | Effect::BecomeMonarch { .. }
         | Effect::ReduceSpeed { .. }
+        | Effect::IncreaseSpeed { .. }
         | Effect::ControlPlayer { .. }
         | Effect::R6701ControlCombat { .. }
         | Effect::RestartGame { .. }

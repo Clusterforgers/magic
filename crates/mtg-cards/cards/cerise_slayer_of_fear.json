@@ -11,7 +11,7 @@
         { "Keyword": "Lifelink" },
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Main2", "whose": "You" } },
+            "when": { "StepBegins": { "step": "SecondMain", "whose": "You" } },
             "if": {
               "Compare": {
                 "left": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } },

@@ -105,7 +105,7 @@ pub(crate) fn ignorable(
         };
         if parts_payable(state, player, source, &price.parts)
             && can_afford(
-                &price.mana,
+                &crate::rules::ep24_life_for_mana(state, player, price.mana.clone()),
                 pool,
                 &for_card(state, sources, source),
                 life,

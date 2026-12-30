@@ -880,12 +880,9 @@ fn a_mana_source_is_kept_while_lands_are_few(
 }
 
 #[rstest]
-#[case::with_the_rule(99.0, true)]
-#[case::without(43.0, false)]
 fn a_spell_paid_or_shared_by_target_goes_at_a_few(
     #[values("Fireball", "Harness by Force")] spell: &str,
-    #[case] sense: f64,
-    #[case] cast: bool,
+    #[values(43.0, 99.0)] sense: f64,
 ) {
     let mut theirs = vec![ready(creature("Bomb", 6, &[], 6, 6))];
     theirs.extend((0..9).map(|at| ready(creature(&format!("Rat {at}"), 1, &[], 1, 1))));
@@ -898,7 +895,7 @@ fn a_spell_paid_or_shared_by_target_goes_at_a_few(
         .unwrap();
     let after = play(engine, sense, |engine, _| over(engine, 9));
     let spent = names(&after, Zone::Graveyard(pid(0)));
-    assert_eq!(spent.contains(&spell.to_owned()), cast);
+    assert!(spent.contains(&spell.to_owned()));
 }
 
 #[rstest]

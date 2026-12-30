@@ -50,6 +50,7 @@
                 "by": "You"
               }
             },
+            "if": { "Compare": { "left": { "Count": ["This", "Solved"] }, "op": "Ge", "right": 1 } },
             "effects": [{ "Draw": {} }]
           }
         }

@@ -1,4 +1,4 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -141,7 +141,9 @@ fn attacked(seats: usize, attacked: usize, life: i32, trick: bool, step: Step) -
 #[case::the_attack_would_end_its_game(2, 1, 3, false, Step::DeclareAttackers, Ask)]
 #[case::the_same_among_four(4, 1, 2, false, Step::DeclareBlockers, Ask)]
 #[case::it_holds_a_card_to_cast(4, 1, 20, true, Step::DeclareAttackers, Ask)]
-fn an_attack_does_not_stop_a_seat_that_can_only_draw_later_as_well(
+#[case::it_holds_one_and_another_is_attacked(4, 2, 20, true, Step::DeclareAttackers, Dwell)]
+#[case::it_holds_one_after_those_blocks(4, 2, 20, true, Step::DeclareBlockers, Ask)]
+fn an_attack_stops_a_seat_that_can_act_once_and_never_for_a_draw_that_waits(
     #[case] seats: usize,
     #[case] target: usize,
     #[case] life: i32,

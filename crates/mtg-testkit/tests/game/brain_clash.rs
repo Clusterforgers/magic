@@ -296,6 +296,7 @@ fn a_wide_attack_is_met_when_every_block_is_needed(#[values(2, 5, 7)] n: usize) 
 #[test]
 fn the_budget_alone_does_not_meet_a_wide_attack() {
     let mut knobs = Knobs::TUNED;
-    knobs.without = 86.0;
+    // Without rule 86, and without the arithmetic that needs no budget.
+    knobs.sense = 72.0;
     assert!(!meets_all(7, knobs));
 }

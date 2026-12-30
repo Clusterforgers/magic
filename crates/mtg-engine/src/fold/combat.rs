@@ -39,6 +39,7 @@ pub(crate) fn join_attack(
         assignment: None,
         target_left: false,
     });
+    crate::combat::rul5_note_attacked(state);
     Ok(())
 }
 
@@ -297,6 +298,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                     target_left: false,
                 })
                 .collect();
+            crate::combat::rul5_note_attacked(state);
             for (attacker, at) in attackers {
                 tally(state, *attacker, Tally::Attacked);
                 let controller = crate::characteristics::controller_of(state, *attacker);
@@ -459,6 +461,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 .ok_or_else(|| invalid(format!("{object:?} is not attacking")))?;
             attacker.target = *target;
             attacker.target_left = false;
+            crate::combat::rul5_note_attacked(state);
         }
         Event::RemovedFromCombat { object } => state.combat.remove_object(*object),
         Event::R6400Unblocked { attacker } => {

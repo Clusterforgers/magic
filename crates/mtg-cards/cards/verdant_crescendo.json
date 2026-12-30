@@ -24,6 +24,7 @@
               },
               {
                 "Search": {
+                  "of": "You",
                   "also": ["Graveyard"],
                   "filter": [{ "Named": "Nissa, Nature's Artisan" }],
                   "reveal": true,

@@ -13,6 +13,7 @@ use super::wrong_effect;
 use crate::copies::{KeptSpell, SpellCopy};
 use crate::events::Event;
 use crate::object::ObjectKind;
+use crate::r114_sole_target::{SpellSeen, r114_sole_target};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::zones::Zone;
 
@@ -66,30 +67,41 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if spells.is_empty()
         && let Some(kept) = left_spell(cx, what)?
     {
-        return copy_kept(cx, player, kept, (copies, added), *new_targets, except);
+        let each = each_target.as_ref().map(|at| (at, *each_player));
+        return copy_kept(
+            cx,
+            player,
+            kept,
+            (copies, added),
+            *new_targets,
+            each,
+            except,
+        );
     }
-    let rules =
-        |spell: &crate::object::GameObject| crate::resolve::spell_ability(state, spell.id());
     let mut answers = cx.journal().iter();
     let mut planned = Vec::new();
     for spell in &spells {
-        let ability = rules(spell);
+        // An Aura, bestowed or mutating spell holds its one announced target outside a `Spell` ability (CR 303.4a,
+        // 702.103b, 702.140a); its copy may choose a new one like any spell (CR 707.10c).
+        let target_rules = crate::resolve::spell_target_rules(state, spell.id());
         let mut made = copies;
         if let Some(selector) = each_target {
-            let Some((_, ability)) = &ability else {
+            let Some(ability) = &target_rules else {
                 continue;
             };
-            let choices =
-                each_target_choices(cx, (player, *each_player), spell, ability, selector)?;
+            let seen = SpellSeen {
+                origin: spell.reference(),
+                ability: &**ability,
+                choices: spell.choices(),
+                judge: crate::characteristics::controller_of(state, spell.id()).unwrap_or(player),
+            };
+            let choices = each_target_choices(cx, (player, *each_player), seen, selector)?;
             made = u32::try_from(choices.len()).unwrap_or(u32::MAX);
             planned.extend(choices.into_iter().map(|choices| (*spell, choices, false)));
             if made == 0 {
                 continue;
             }
         }
-        // An Aura, bestowed or mutating spell holds its one announced target outside a `Spell` ability (CR 303.4a,
-        // 702.103b, 702.140a); its copy may choose a new one like any spell (CR 707.10c).
-        let target_rules = crate::resolve::spell_target_rules(state, spell.id());
         let start = if each_target.is_some() { made } else { 0 };
         let total = if made > 0 {
             made.saturating_add(added)
@@ -218,13 +230,15 @@ fn r116_fixed(cx: &Cx<'_>, modification: &Modification) -> Result<Modification, 
 
 /// Copies of the spell a delayed ability kept, `copies` of them and `added` more with new targets, made the way copies of a spell on the stack are: with the
 /// exceptions of the effect, and the modes, X and targets of the original, which the controller may change when the effect
-/// lets them. The copy goes on top of the stack (CR 702.50a, 707.10).
+/// lets them, or the targets `each` names as [`each_target_choices`] says. The copy goes on top of the stack
+/// (CR 702.50a, 707.10).
 fn copy_kept(
     cx: &Cx<'_>,
     player: PlayerId,
     kept: &KeptSpell,
     (copies, added): (u32, u32),
     new_targets: bool,
+    each: Option<(&mtg_cards::refs::Selector, bool)>,
     except: &[Modification],
 ) -> Result<Run, ResolveError> {
     let state = cx.state();
@@ -241,12 +255,25 @@ fn copy_kept(
         .find(|rule| matches!(***rule, Ability::Spell { .. }));
     let mut answers = cx.journal().iter();
     let mut planned = Vec::new();
+    let mut start = 0;
+    if let (Some((selector, players)), Some(ability)) = (each, ability) {
+        let seen = SpellSeen {
+            origin: kept.of,
+            ability: &**ability,
+            choices: &kept.choices,
+            judge: player,
+        };
+        let choices = each_target_choices(cx, (player, players), seen, selector)?;
+        start = u32::try_from(choices.len()).unwrap_or(u32::MAX);
+        planned.extend(choices.into_iter().map(|choices| (choices, false)));
+    }
+    let copies = if each.is_some() { start } else { copies };
     let total = if copies > 0 {
         copies.saturating_add(added)
     } else {
         0
     };
-    for n in 0..total {
+    for n in start..total {
         let planned_copy = if let Some(ability) = ability {
             let original = Original {
                 id: kept.of.id,
@@ -303,24 +330,21 @@ fn copy_kept(
 /// a spell whose targets are all one object (once, or in several places: "if all of those targets are" that creature)
 /// gets one copy for each such other object that is a legal target in each of those places, and each copy targets a
 /// different one there; each other player it could target gets one too when `players` is set. What the spell could target
-/// is judged for the spell's controller, whoever controls the copies.
+/// is judged for the spell's controller, whoever controls the copies; "the copy targets ~" names the target of the copy,
+/// so it is judged for `player`, who controls that (CR 109.5, 707.10e).
 /// A spell with no target or with two different ones gets none.
 pub(super) fn each_target_choices(
     cx: &Cx<'_>,
     (player, players): (mtg_core::ids::PlayerId, bool),
-    spell: &crate::object::GameObject,
-    ability: &mtg_cards::ability::Ability,
+    mut seen: SpellSeen<'_, &Ability>,
     selector: &mtg_cards::refs::Selector,
 ) -> Result<Vec<crate::choose::Choices>, ResolveError> {
     use crate::choose::Target;
-    use crate::r114_sole_target::{SpellSeen, r114_sole_target};
+    use mtg_cards::refs::Pred;
     let state = cx.state();
-    let seen = SpellSeen {
-        origin: spell.reference(),
-        ability,
-        choices: spell.choices(),
-        judge: crate::characteristics::controller_of(state, spell.id()).unwrap_or(player),
-    };
+    if let [Pred::This | Pred::Is(_)] = &selector.0[..] {
+        seen.judge = player;
+    }
     let Some(sole) = r114_sole_target(state, &seen) else {
         return Ok(Vec::new());
     };
@@ -333,7 +357,7 @@ pub(super) fn each_target_choices(
         if *target == sole.only || !wanted {
             continue;
         }
-        found.push(sole.retargeted(spell.choices(), *target));
+        found.push(sole.retargeted(seen.choices, *target));
     }
     Ok(found)
 }

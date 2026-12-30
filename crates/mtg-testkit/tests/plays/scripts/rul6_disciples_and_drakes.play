@@ -1,0 +1,492 @@
+=== Demon's Disciple 1, 2: all choose in turn order, itself too
+players 2
+bf 0 Swamp*3; Hill Giant
+bf 1 Memnite; Serra Angel
+hand 0 Demon's Disciple
+do
+cast Demon's Disciple
+settle
+cards Demon's Disciple
+count 0 Demon's Disciple 1
+cards Memnite
+settle
+count 0 Demon's Disciple 0
+count 1 Memnite 0
+count 0 Hill Giant 1
+
+=== Sandwurm Convergence 1: flying after the attack does not end it
+players 2
+at 2 1 Main1
+bf 0 Sandwurm Convergence
+bf 1 Hill Giant; Serra Angel; Island
+hand 1 Jump
+do
+until Att
+refuse attack Serra Angel>0
+attack Hill Giant>0
+cast Jump > Hill Giant
+settle
+is Hill Giant Flying
+until Main2
+life 0 17
+
+=== Dionus, Elvish Archdruid 2: entering tapped is no tapping
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves; Island*3; Plains
+hand 0 Displace; Eerie Interlude
+do
+mana Llanowar Elves
+stack 1
+settle
+on Llanowar Elves +1/+1 1
+
+=== Dionus, Elvish Archdruid 3: Dionus gone, the trigger resolves
+players 2
+bf 0 Dionus, Elvish Archdruid; Llanowar Elves; Mountain; Swamp
+hand 0 Terminate
+do
+mana Llanowar Elves
+cast Terminate > Dionus, Elvish Archdruid
+resolve
+count 0 Dionus, Elvish Archdruid 0
+settle
+on Llanowar Elves +1/+1 1
+untapped Llanowar Elves
+
+=== Ghirapur Orrery 2: two of them, two more lands
+players 2
+bf 0 Ghirapur Orrery*2
+hand 0 Forest*4
+do
+land Forest
+land Forest
+land Forest
+refuse land Forest
+
+=== Soul's Fire 1: one target gone, no damage
+players 2
+bf 0 Mountain*3; Hill Giant
+bf 1 Island; Memnite
+hand 0 Soul's Fire
+hand 1 Unsummon
+do
+cast Soul's Fire
+target Hill Giant
+target Memnite
+pass
+cast Unsummon > Hill Giant
+settle
+count 1 Memnite 1
+
+=== Bred for the Hunt 1: the counter must be there as damage is dealt
+players 2
+bf 0 Bred for the Hunt; Grizzly Bears; Memnite !p1
+do
+until Att
+attack Grizzly Bears>1; Memnite>1
+until Dmg
+settle
+y
+settle
+size hand 0 1
+
+=== Mirri, Weatherlight Duelist 2: tapped after the attack she removes nobody
+players 2
+at 2 1 Main1
+bf 0 Mirri, Weatherlight Duelist; Icy Manipulator; Wastes
+bf 1 Memnite; Hill Giant
+do
+until Att
+attack Memnite>0; Hill Giant>0
+pass
+act Icy Manipulator > Mirri, Weatherlight Duelist
+settle
+until Main2
+life 0 16
+
+=== Questing Beast 3: the damage to the planeswalker is no combat damage
+players 2
+bf 0 Questing Beast
+bf 1 Chandra Nalaar !l6; Forest
+hand 1 Fog
+do
+until Att
+attack Questing Beast>1
+pass
+cast Fog
+settle
+until Dmg
+target Chandra Nalaar
+settle
+life 1 16
+on Chandra Nalaar loyalty 2
+
+=== Questing Beast 4: no planeswalker, nothing happens
+players 2
+bf 0 Questing Beast
+do
+until Att
+attack Questing Beast>1
+until Main2
+life 1 16
+
+=== Domri, Anarch of Bolas 2: every creature spell of the turn is safe
+players 2
+bf 0 Domri, Anarch of Bolas !l4; Forest*4
+bf 1 Island*4
+hand 0 Grizzly Bears*2
+hand 1 Counterspell*2
+do
+act Domri, Anarch of Bolas#1
+settle
+opt 1
+settle
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+
+=== Domri, Anarch of Bolas 5: one of them gone, no fight
+players 2
+bf 0 Domri, Anarch of Bolas !l4; Hill Giant
+bf 1 Memnite; Island
+hand 1 Unsummon
+do
+act Domri, Anarch of Bolas#2
+target Hill Giant
+target Memnite
+pass
+cast Unsummon > Hill Giant
+settle
+count 1 Memnite 1
+
+=== Repulsive Mutation 1: without a creature the price is nothing and may be refused
+players 2
+bf 0 Island*2; Forest; Grizzly Bears
+bf 1 Mountain*3
+hand 0 Repulsive Mutation
+hand 1 Lightning Bolt; Shock
+do
+pass
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Repulsive Mutation
+num 1
+target Grizzly Bears
+target stack:Lightning Bolt
+pass
+cast Shock > Grizzly Bears
+resolve
+settle
+n
+settle
+life 0 20
+zone gy 1 Lightning Bolt; Shock
+
+=== Flumph 1, 3: lethal damage triggers it, the opponent must be the target
+players 2
+bf 0 Flumph; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > Flumph
+settle
+target p1
+settle
+size hand 0 2
+size hand 1 1
+cast Shock > Flumph
+settle
+target p1
+settle
+count 0 Flumph 0
+size hand 0 2
+size hand 1 2
+
+=== Wash Away 4: no cleave from the graveyard for flashback
+players 2
+bf 0 Snapcaster Mage; Island*6
+gy 0 Wash Away
+hand 0 Snapcaster Mage; Memnite
+do
+cast Snapcaster Mage
+settle
+target gy:Wash Away
+settle
+cast Memnite
+refuse cast gy:Wash Away > stack:Memnite
+
+=== Endbringer 3: an attack that began goes on
+players 2
+at 2 1 Main1
+bf 0 Endbringer; Wastes
+bf 1 Hill Giant
+do
+until Att
+attack Hill Giant>0
+pass
+act Endbringer#1
+target Hill Giant
+settle
+until Main2
+life 0 17
+
+=== Frontier Warmonger 1: an opponent attacks another opponent
+players 3
+at 2 1 Main1
+bf 0 Frontier Warmonger
+bf 1 Hill Giant
+do
+until Att
+attack Hill Giant>2
+settle
+is Hill Giant Menace
+
+=== Grist, the Hunger Tide 4: the target comes after the sacrifice, though Grist is gone
+players 2
+bf 0 Grist, the Hunger Tide !l2; Memnite
+bf 1 Hill Giant
+do
+act Grist, the Hunger Tide#2
+count 0 Grist, the Hunger Tide 0
+settle
+y
+target Hill Giant
+settle
+count 0 Memnite 0
+count 1 Hill Giant 0
+
+=== Minas Morgul, Dark Fortress 4: shadow and flying both have to be met
+players 2
+bf 0 Serra Angel; Minas Morgul, Dark Fortress; Swamp*4
+bf 1 Suntail Hawk; Dauthi Slayer
+do
+act Minas Morgul, Dark Fortress#1
+target Serra Angel
+settle
+until Att
+attack Serra Angel>1
+until Blk
+refuse block Suntail Hawk>Serra Angel
+refuse block Dauthi Slayer>Serra Angel
+until Main2
+life 1 16
+
+=== Season of Growth 2: two at once, two scries of one card
+players 2
+bf 0 Season of Growth; Plains*2
+hand 0 Raise the Alarm
+lib 0 Memnite; Shock; Forest*5
+do
+cast Raise the Alarm
+settle
+scry Memnite
+settle
+scry Shock
+settle
+size hand 0 0
+
+=== Manabarbs 4: the mana may be spent before the damage
+players 2
+bf 0 Mountain
+bf 1 Manabarbs
+hand 0 Shock
+do
+mana Mountain
+stack 1
+cast Shock > p1
+resolve
+life 1 18
+life 0 20
+settle
+life 0 19
+
+=== Starfield of Nyx 3: an enchantment that came this turn does not attack
+players 2
+bf 0 Starfield of Nyx; Honor of the Pure*3; Plains*2
+hand 0 Honor of the Pure
+do
+cast Honor of the Pure
+settle
+is Honor of the Pure~4 Creature
+until Att
+refuse attack Honor of the Pure~4>1
+attack Honor of the Pure~1>1
+
+=== Giant Adephage 1: the token has the printed size, no counters
+players 2
+bf 0 Giant Adephage !p2
+do
+until Att
+attack Giant Adephage>1
+until Main2
+count 0 Giant Adephage 2
+pt Giant Adephage~2 7/7
+life 1 11
+
+=== Urban Evolution 3: drawn in another player's turn it gives no land
+players 2
+bf 0 Leyline of Anticipation; Forest*3; Island*2
+hand 0 Urban Evolution; Forest
+do
+until 2.Upkeep
+pass
+cast Urban Evolution
+settle
+size hand 0 4
+refuse land Forest
+
+=== Gilded Drake 2: protected in response there is no exchange
+players 2
+bf 0 Island*2
+bf 1 Hill Giant; Plains
+hand 0 Gilded Drake
+hand 1 Gods Willing
+do
+cast Gilded Drake
+settle
+target Hill Giant
+pass
+cast Gods Willing > Hill Giant
+resolve
+opt 1
+scry -
+settle
+count 0 Gilded Drake 0
+count 1 Gilded Drake 0
+count 1 Hill Giant 1
+
+=== Cybermen Squadron 1: it has myriad itself
+players 3
+bf 0 Cybermen Squadron
+do
+until Att
+attack Cybermen Squadron>1
+settle
+opt 0
+settle
+count 0 Cybermen Squadron 2
+attacking Cybermen Squadron~2>2
+until Main2
+life 1 15
+life 2 15
+count 0 Cybermen Squadron 1
+
+=== Grazilaxx, Illithid Scholar 1: returned before the damage
+players 2
+bf 0 Grazilaxx, Illithid Scholar; Memnite
+bf 1 Hill Giant
+do
+until Att
+attack Memnite>1
+until Blk
+block Hill Giant>Memnite
+settle
+y
+settle
+zone hand 0 Memnite
+
+=== Daretti, Scrap Savant 3: only the card that stayed in the graveyard
+players 2
+bf 0 Daretti, Scrap Savant !l10; Mogg Fanatic; Ornithopter; Swamp; Mountain
+hand 0 Shock
+do
+act Daretti, Scrap Savant#2
+settle
+cast Shock > Ornithopter
+settle
+until 2.Upkeep
+count 0 Ornithopter 1
+
+=== Niv-Mizzet, the Firemind 2: with Curiosity until somebody loses
+players 2
+bf 0 Niv-Mizzet, the Firemind; Curiosity !a0.0
+life 1 2
+do
+act Niv-Mizzet, the Firemind
+resolve
+target p1
+settle
+y
+target p1
+settle
+left 1
+
+=== Reyav, Master Smith 1: enchanted and equipped, one trigger
+players 2
+bf 0 Reyav, Master Smith; Hill Giant; Rancor !a0.1; Skullclamp !a0.1
+do
+until Att
+attack Hill Giant>1
+stack 1
+settle
+until Main2
+life 1 8
+
+=== The Chain Veil 4: two different abilities of one planeswalker
+players 2
+bf 0 The Chain Veil; Chandra Nalaar !l6; Wastes*4
+bf 1 Memnite
+do
+act The Chain Veil
+settle
+act Chandra Nalaar#0
+target p1
+settle
+act Chandra Nalaar#1
+num 1
+target Memnite
+settle
+life 1 19
+count 1 Memnite 0
+refuse act Chandra Nalaar#0
+
+=== Forge of Heroes 1: a commander that is both gets both counters
+players 2
+commander
+cmd 0 Gideon Blackblade
+bf 0 Forge of Heroes; Plains*3
+do
+cast Gideon Blackblade
+settle
+act Forge of Heroes > Gideon Blackblade
+settle
+on Gideon Blackblade +1/+1 1
+on Gideon Blackblade loyalty 5
+
+=== Parasitic Impetus 1: goaded without abilities
+players 3
+bf 1 Hill Giant; Island*2
+bf 0 Parasitic Impetus !a1.0
+hand 1 Turn to Frog
+do
+until 2.Main1
+cast Turn to Frog > Hill Giant
+settle
+until Att
+refuse attack -
+refuse attack Hill Giant>0
+attack Hill Giant>2
+
+=== Bloodthirsty Blade 2: goaded in the second combat too
+players 3
+at 2 1 Main1
+bf 1 Hill Giant; Aggravated Assault; Mountain*5
+bf 0 Bloodthirsty Blade !a1.0
+do
+until Att
+attack Hill Giant>2
+until Main2
+act Aggravated Assault
+settle
+until Begin
+until Att
+refuse attack -
+refuse attack Hill Giant>0
+attack Hill Giant>2

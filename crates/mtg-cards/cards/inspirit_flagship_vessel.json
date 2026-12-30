@@ -18,32 +18,18 @@
                 "right": 1
               }
             },
+            "targets": [
+              {
+                "what": { "Object": [{ "Type": "Artifact" }, "Other"] },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
             "effects": [
               {
-                "Modal": {
-                  "modes": [
-                    {
-                      "targets": [
-                        {
-                          "what": { "Object": [{ "Type": "Artifact" }, "Other"] },
-                          "bounds": { "min": 0, "max": 1 }
-                        }
-                      ],
-                      "effects": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
-                    },
-                    {
-                      "targets": [
-                        {
-                          "what": { "Object": [{ "Type": "Artifact" }, "Other"] },
-                          "bounds": { "min": 0, "max": 1 }
-                        }
-                      ],
-                      "effects": [
-                        {
-                          "PutCounters": { "on": { "Target": 0 }, "counter": "charge", "count": 2 }
-                        }
-                      ]
-                    }
+                "OneOf": {
+                  "options": [
+                    [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }],
+                    [{ "PutCounters": { "on": { "Target": 0 }, "counter": "charge", "count": 2 } }]
                   ]
                 }
               }

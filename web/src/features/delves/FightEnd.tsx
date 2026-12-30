@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { LookBack } from '@/features/game/LookBack'
 import { describeResult, seatOutcomes } from '@/features/game/outcome'
 import { seatName } from '@/features/game/useGameInfo'
 import { GameTable } from '@/features/table/GameTable'
@@ -41,9 +42,29 @@ export function FightEnd({ delve }: { delve: string }) {
   }, [left, navigate, delve])
   const stay = (): void => setLeft(null)
 
+  const bar = (
+    <section
+      aria-label="Fight over, looking back"
+      data-slot="fight-bar"
+      className="flex flex-wrap items-center gap-2 text-sm text-popover-foreground"
+    >
+      <span className="font-medium">Fight over</span>
+      <span className="text-muted-foreground">Final table, read only</span>
+      <span className="ml-auto flex gap-1">
+        <Button size="sm" variant="outline" data-slot="fight-result-open" onClick={() => setOpen(true)}>
+          Show result
+        </Button>
+        <Button size="sm" data-slot="fight-continue" onClick={go}>
+          Continue to the run
+        </Button>
+      </span>
+    </section>
+  )
   return (
     <>
-      <GameTable />
+      <LookBack bar={open ? null : bar}>
+        <GameTable />
+      </LookBack>
       {open ? (
         <FightResult
           left={left}
@@ -54,26 +75,7 @@ export function FightEnd({ delve }: { delve: string }) {
             setOpen(false)
           }}
         />
-      ) : (
-        <div className="pointer-events-none fixed inset-x-0 top-11 z-50 mx-auto max-w-page px-4">
-          <section
-            aria-label="Fight over, looking back"
-            data-slot="fight-bar"
-            className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border bg-popover py-1 pr-1 pl-3 text-sm text-popover-foreground shadow-e2"
-          >
-            <span className="font-medium">Fight over</span>
-            <span className="text-muted-foreground">Final table, read only</span>
-            <span className="ml-auto flex gap-1">
-              <Button size="sm" variant="outline" data-slot="fight-result-open" onClick={() => setOpen(true)}>
-                Show result
-              </Button>
-              <Button size="sm" data-slot="fight-continue" onClick={go}>
-                Continue to the run
-              </Button>
-            </span>
-          </section>
-        </div>
-      )}
+      ) : null}
     </>
   )
 }

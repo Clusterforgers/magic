@@ -1,4 +1,4 @@
-/** Goal: for totals, target counts and kinds of target, the DivideAmount prompt starts at the even split with focus on the first number, steps and types within what the other targets leave, counts what is left to give, keeps Confirm off until the split adds up to the total, answers once with every target and its share in the engine's order or Cancel when the options allow it, draws a picture for each card among the targets and says why nothing can be sent when the total is too small. */
+/** Goal: for totals, target counts and kinds of target, the DivideAmount prompt starts at the even split with focus on the first number, steps and types within what the other targets leave, counts what is left to give, keeps Confirm off until the split adds up to the total, answers once with every target and its share in the engine's order or Cancel when the options allow it, draws a picture for each card among the targets and says why nothing can be sent when the total is too small; tokens that enter attacking are shared in the same rows, where a target may get none, all of them go to one in a press and Split shares them evenly. */
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, beforeAll } from 'vitest'
 import type { DivideOptions, Target } from '@/protocol/generated'
@@ -208,6 +208,40 @@ describe('answers', () => {
       await user.click(must(cancel[0]))
       expect(answer.mock.calls).toEqual([['Undo']])
     }
+  })
+})
+
+describe('tokens that enter attacking', () => {
+  const aimed = { name: 'Goblin', power: 1 }
+  const text = 'Choose how many of the 200 Goblin tokens attack each.'
+  const raid = { total: 200, among: [FOE, ME, object(foeA)], aimed, text }
+
+  it('starts at an even split and says so without a least share', () => {
+    const table = mount(raid)
+    expect(table.shares()).toEqual([68, 66, 66])
+    expect(table.status()).toBe('All 200 attack.')
+    expect(table.text()).toMatch(/: Choose how many of the 200 Goblin tokens attack each\.$/)
+  })
+
+  it('sends all of them at one target in two presses, the others with none', async () => {
+    const { user, confirm, answer, options, rows } = mount(raid)
+    await user.click(within(must(rows()[1])).getByRole('button', { name: /^All at / }))
+    await user.click(confirm())
+    expect(answer.mock.calls).toEqual([
+      [{ DivideAmount: { Division: options.among.map((target, at) => [target, at === 1 ? 200 : 0]) } }],
+    ])
+  })
+
+  it('steps, types and splits again', async () => {
+    const { user, shares, click, fields, confirm, status } = mount(raid)
+    click('More', 1)
+    expect(shares()).toEqual([67, 67, 66])
+    fireEvent.change(must(fields()[2]), { target: { value: '0' } })
+    expect(shares()).toEqual([67, 67, 0])
+    expect(status()).toBe('66 of 200 attack nothing yet.')
+    expect(confirm()).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Split' }))
+    expect(shares()).toEqual([68, 66, 66])
   })
 })
 

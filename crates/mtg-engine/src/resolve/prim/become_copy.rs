@@ -5,6 +5,7 @@ use std::sync::Arc;
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::{Duration, Modification};
+use mtg_core::ids::ObjectId;
 
 use super::wrong_effect;
 use crate::abilities::{AbilityObject, AbilityRef, AbilitySource};
@@ -50,6 +51,22 @@ fn holds(value: &serde_json::Value, part: &serde_json::Value) -> bool {
         }
 }
 
+/// Whether the permanent is on the battlefield, phased out or not.
+fn ce8_there(state: &GameState, by: ObjectRef) -> bool {
+    state.object(by.id).is_some_and(|source| {
+        source.counter() == by.counter
+            && matches!(source.zone(), Zone::Battlefield | Zone::PhasedOut)
+    })
+}
+
+/// Whether the Aura or Equipment is attached to `host`.
+fn ce8_on(state: &GameState, by: ObjectRef, host: ObjectId) -> bool {
+    state
+        .object(by.id)
+        .is_some_and(|source| source.counter() == by.counter)
+        && state.host_of(by.id) == Some(host)
+}
+
 /// Each permanent the effect names that is still on the battlefield becomes a copy of the first object `of` names: a
 /// `BecameCopy` with the copiable values of that object (read by last known information once it has left) and the
 /// exceptions of the effect. An effect until end of turn lasts until the cleanup step; one without end is a copy for as
@@ -70,12 +87,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Duration::Forever
         | Duration::WhileSourceAttached
         | Duration::WhileTapped
+        | Duration::Ce7UntilSourceLeaves
         | Duration::R513UntilNextEndStep => (false, None),
         Duration::UntilYourNextTurn => (false, Some(cx.controller())),
         _ => return Err(ResolveError::Unsupported("Copy.Duration")),
     };
     // "For as long as this Equipment remains attached to it": a permanent it is no longer attached to is not changed.
     let attached_by = (*duration == Duration::WhileSourceAttached).then_some(cx.scope.source);
+    // "Until this Aura leaves the battlefield": nothing changes once it has.
+    let until_left = (*duration == Duration::Ce7UntilSourceLeaves).then_some(cx.scope.source);
+    if until_left.is_some_and(|by| !ce8_there(state, by)) {
+        return Ok(Run::events(Vec::new()));
+    }
     let mut events = Vec::new();
     // "As ~ enters, flip a coin": the entering card is both the original and what becomes the copy, before it is there.
     let entering = cx.scope.r614_enters;
@@ -119,13 +142,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                             .permanent()
                             .is_some_and(crate::object::PermanentState::tapped)
                 });
-            let held = tapped
-                && attached_by.is_none_or(|by| {
-                    state
-                        .object(by.id)
-                        .is_some_and(|source| source.counter() == by.counter)
-                        && state.host_of(by.id) == Some(permanent.id())
-                });
+            let held = tapped && attached_by.is_none_or(|by| ce8_on(state, by, permanent.id()));
             let enters = entering.is_some_and(|(card, _)| card.id == permanent.id());
             let again = enters
                 && (events.iter()).any(
@@ -140,6 +157,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     until_next_turn_of,
                     attached_by,
                     r6104_while_tapped: (*duration == Duration::WhileTapped).then_some(original),
+                    ce8_until_left: until_left.map(Box::new),
                     r707_static: None,
                     r115_until_face_down: false,
                     r513_until_end_step: *duration == Duration::R513UntilNextEndStep,

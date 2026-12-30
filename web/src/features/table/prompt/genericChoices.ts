@@ -190,11 +190,12 @@ export function genericChoices(kind: DecisionKind, words: GenericWords): Generic
     return some(pick('none', 'Name no card', { ChooseName: '' }))
   }
   if ('DivideAmount' in kind) {
-    const { total, among, can_cancel: cancel } = kind.DivideAmount
-    const even = total >= among.length && among.length > 0
+    const { total, among, can_cancel: cancel, aimed } = kind.DivideAmount
+    const least = aimed === undefined ? 1 : 0
+    const even = total >= among.length * least && among.length > 0
     return some(
       ...(even
-        ? [pick('even', 'Divide evenly', divisionAnswer(among, evenShares(total, among.length)))]
+        ? [pick('even', 'Divide evenly', divisionAnswer(among, evenShares(total, among.length, least)))]
         : []),
       ...(cancel === true ? [back(words, { DivideAmount: 'Cancel' })] : []),
     )

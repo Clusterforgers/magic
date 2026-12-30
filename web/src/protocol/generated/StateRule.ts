@@ -4,4 +4,4 @@ import type { DeathCause } from "./DeathCause";
 /**
  * Which state-based action put a permanent into its owner's graveyard (CR 704.5).
  */
-export type StateRule = { "Died": DeathCause } | "ZeroLoyalty" | "LegendRule" | "UnattachedAura" | "ZeroDefense" | "ExtraRole" | "Unnamed";
+export type StateRule = { "Died": DeathCause } | "ZeroLoyalty" | "LegendRule" | "UnattachedAura" | "ZeroDefense" | "ExtraRole" | "WorldRule" | "Unnamed";

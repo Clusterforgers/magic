@@ -36,7 +36,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource};
-use crate::ability_reader::{each_ability_of, provided_here, working_here};
+use crate::ability_reader::{each_ability_of, provided_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
 use crate::choose::values;
@@ -90,8 +90,12 @@ pub fn process(
     journal: &[(PlayerId, Choice)],
 ) -> Result<Processed, EngineError> {
     let (proposed, turned) = night::turned(state, proposed);
+    let several_draw = rul5_first_win::several_draw(&proposed);
     Ok(match replaced(state, proposed, journal)? {
-        Processed::Events(events) => {
+        Processed::Events(mut events) => {
+            if several_draw {
+                events = rul5_first_win::only(state, events);
+            }
             Processed::Events(night::copies_turned(state, events, &turned))
         }
         asked @ Processed::Ask { .. } => asked,
@@ -112,7 +116,9 @@ fn replaced(
 ) -> Result<Processed, EngineError> {
     let proposed = crate::prohibit::filter(state, proposed);
     let proposed = crate::r6008_face_down::r6008_turned_up_first(state, proposed);
+    let rul6_asks = crate::exile_return::rul6_asks_host(state, &proposed);
     if !(state.possible.replacements
+        || rul6_asks
         || state.possible.protection
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
@@ -132,6 +138,7 @@ fn replaced(
     let shields = shields_of(state);
     if sources.is_empty()
         && shields.is_empty()
+        && !rul6_asks
         && !state.possible.protection
         && !proposed
             .iter()
@@ -186,6 +193,7 @@ fn replaced(
             r109_tokens,
             r114_settled: Vec::new(),
             prevented: Vec::new(),
+            ce7_added: Vec::new(),
         };
         step.prime();
         match step.run()? {
@@ -606,7 +614,10 @@ pub(crate) struct Source {
 /// The replacement effects that work now: those of the permanents (printed, granted, added by a keyword) and of
 /// objects in the zone an ability says it works from, listed once for as long as the layers are kept.
 fn gather(state: &GameState) -> &[Source] {
-    let kept = state.replacing(|| gathered(state));
+    let kept = state.replacing(
+        || gathered(state),
+        |kept, changed| mended(state, kept, changed),
+    );
     debug_assert!(*kept == *gathered(state), "a replacement effect changed");
     kept
 }
@@ -615,51 +626,78 @@ fn gather(state: &GameState) -> &[Source] {
 fn gathered(state: &GameState) -> Vec<Source> {
     let mut found = Vec::new();
     for id in state.working_objects().iter() {
-        let Some(object) = state.object(*id) else {
-            continue;
-        };
-        let zone = object.zone();
-        let mut note = |address: AbilityRef, rules: &Arc<Ability>| {
-            let applies = match &**rules {
-                Ability::Replacement { from, .. } => {
-                    *from == zone_kind(zone) || crate::ability_reader::works_anywhere(rules)
-                }
-                _ => false,
-            };
-            if applies {
-                found.push(Source {
-                    address,
-                    ability: Arc::clone(rules),
-                    controller: controller_of_object(state, object),
-                    object: object.reference(),
-                    copied: false,
-                });
+        found.extend(
+            state
+                .object(*id)
+                .map_or_default(|object| sources_of(state, object)),
+        );
+    }
+    found
+}
+
+/// The replacement effects that work now, from those `kept` from before some events that changed the objects `changed`
+/// alone (in id order).
+fn mended(state: &GameState, kept: &[Source], changed: &[ObjectId]) -> Vec<Source> {
+    let working = state.working_objects();
+    let mut found: Vec<Source> = kept
+        .iter()
+        .filter(|source| changed.binary_search(&source.object.id).is_err())
+        .cloned()
+        .collect();
+    for id in changed {
+        if let Some(object) = state
+            .object(*id)
+            .filter(|_| working.binary_search(id).is_ok())
+        {
+            let at = found.partition_point(|source| source.object.id < *id);
+            found.splice(at..at, sources_of(state, object));
+        }
+    }
+    found
+}
+
+/// The replacement effects of `object` that work now.
+fn sources_of(state: &GameState, object: &GameObject) -> Vec<Source> {
+    let mut found = Vec::new();
+    let zone = object.zone();
+    let mut note = |address: AbilityRef, rules: &Arc<Ability>| {
+        let applies = match &**rules {
+            Ability::Replacement { from, .. } => {
+                *from == zone_kind(zone) || crate::ability_reader::works_anywhere(rules)
             }
-            if zone == Zone::Battlefield {
-                found.extend(riot::given_to_entering(
-                    address,
-                    rules,
-                    controller_of_object(state, object),
-                    object.reference(),
-                ));
-            }
+            _ => false,
         };
+        if applies {
+            found.push(Source {
+                address,
+                ability: Arc::clone(rules),
+                controller: controller_of_object(state, object),
+                object: object.reference(),
+                copied: false,
+            });
+        }
         if zone == Zone::Battlefield {
-            each_ability_of(state, object, note);
-        } else if state.possible.elsewhere {
-            let anywhere = crate::ability_reader::printed(object)
-                .filter(|(_, rules)| {
-                    crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut
-                })
-                .filter(|(_, rules)| {
-                    crate::ability_reader::works_from(rules) != Some(zone_kind(zone))
-                });
-            working_here(object)
-                .chain(anywhere)
-                .for_each(|(address, rules)| note(address, rules));
-            for (address, rules) in provided_here(state, object) {
-                note(address, &rules);
-            }
+            found.extend(riot::given_to_entering(
+                address,
+                rules,
+                controller_of_object(state, object),
+                object.reference(),
+            ));
+        }
+    };
+    if zone == Zone::Battlefield {
+        each_ability_of(state, object, note);
+    } else if state.possible.elsewhere {
+        let anywhere = crate::ability_reader::printed(object)
+            .filter(|(_, rules)| {
+                crate::ability_reader::works_anywhere(rules) && zone != Zone::PhasedOut
+            })
+            .filter(|(_, rules)| crate::ability_reader::works_from(rules) != Some(zone_kind(zone)));
+        crate::ability_reader::rul5_kept_here(state, object)
+            .chain(anywhere)
+            .for_each(|(address, rules)| note(address, rules));
+        for (address, rules) in provided_here(state, object) {
+            note(address, &rules);
         }
     }
     found
@@ -1091,6 +1129,10 @@ enum Action {
     ShieldCounter,
     /// The cards of a merged token go to the zone, and not the token (`ce6_token_piles`).
     Ce6CardsTo(ZoneKind),
+    /// The effects happen for the cards of a merged token, and the token goes where it was going (`ce6_token_piles`).
+    Ce7CardsInstead(Vec<mtg_cards::effect::Effect>),
+    /// The cards of a merged token go into their owner's library, and not the token (`ce6_token_piles`).
+    Ce8CardsIntoLibrary(mtg_cards::effect::Place),
 }
 
 impl Action {
@@ -1220,7 +1262,7 @@ struct Pass<'a> {
     /// The players whose draws a replacement took the place of in this batch, once for each draw.
     r109_replaced: Vec<PlayerId>,
     /// What the replacement of a permanent sent into exile, each with that permanent.
-    clread27_exiled: Vec<(ObjectRef, ObjectId)>,
+    clread27_exiled: Vec<(ObjectRef, ObjectId, Option<crate::ce6_linked::Origin>)>,
     /// The commanders put into the command zone in place of being drawn: the draws after them take the cards below.
     pulled: Vec<ObjectId>,
     /// The objects that activated an ability in this batch: what they pay is a cost, not an effect.
@@ -1234,6 +1276,8 @@ struct Pass<'a> {
     r114_settled: Vec<Event>,
     /// The damage prevented so far whose steps are still to come (`follow_prevention`).
     prevented: Vec<after_prevention::Prevented>,
+    /// The attacking tokens an effect added to the batch (`ce7_added_attackers`).
+    ce7_added: Vec<ObjectId>,
 }
 
 impl Pass<'_> {
@@ -1906,6 +1950,16 @@ impl Pass<'_> {
                 ReplaceBy::MoveTo(kind) if step.ce6_takes_the_cards(at, source, &unit)? => {
                     Action::Ce6CardsTo(kind)
                 }
+                ReplaceBy::Instead(effects) if step.ce6_takes_the_cards(at, source, &unit)? => {
+                    Action::Ce7CardsInstead(effects)
+                }
+                ReplaceBy::IntoLibrary {
+                    place,
+                    optional: false,
+                    ..
+                } if step.ce6_takes_the_cards(at, source, &unit)? => {
+                    Action::Ce8CardsIntoLibrary(place)
+                }
                 by => Action::Replace(by),
             };
             found.push(Candidate {
@@ -2386,7 +2440,8 @@ impl Pass<'_> {
             object: spell.reference(),
             controller: spell.controller(),
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Hand)),
-            is_self: true,
+            // Buyback is a static ability, no part of what the spell does (CR 614.15, 702.27a).
+            is_self: false,
         })
     }
 
@@ -2803,7 +2858,9 @@ impl Pass<'_> {
         }
         let text = match &candidate.action {
             Action::Regenerate => "Regenerate the permanent instead (~).".to_owned(),
-            Action::Ce6CardsTo(_) => "The cards of the token go elsewhere instead (~).".to_owned(),
+            Action::Ce6CardsTo(_) | Action::Ce7CardsInstead(_) | Action::Ce8CardsIntoLibrary(_) => {
+                "The cards of the token go elsewhere instead (~).".to_owned()
+            }
             Action::Replace(ReplaceBy::Prevent) => "Prevent that damage (~).".to_owned(),
             Action::Replace(ReplaceBy::PreventUpTo(left)) => {
                 format!("Prevent the next {left} of that damage (~).")
@@ -2888,14 +2945,14 @@ impl Pass<'_> {
                     .iter()
                     .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
                 let apart = pool.iter().all(|c| enters_apart(&c.action));
-                // Entering untapped comes last: its controller orders it after an effect that would tap the permanent,
-                // the order they choose (CR 616.1).
-                let last =
-                    |c: &&&Candidate| !matches!(c.action, Action::Replace(ReplaceBy::Untapped));
+                // What taps the permanent and what has it enter untapped undo each other: whatever is applied last
+                // holds, in the order its controller chooses (CR 616.1, the Spelunking ruling).
+                let pool = ce7_tap_order::contested(pool, &candidates);
+                let contested = ce7_tap_order::is_contested(&pool);
                 if let [only, ..] = pool.as_slice()
-                    && (pool.len() == 1 || alike || apart)
+                    && (pool.len() == 1 || alike || (apart && !contested))
                 {
-                    (*pool.iter().find(last).unwrap_or(only)).clone()
+                    (*only).clone()
                 } else {
                     let unit = self.unit(&self.slots[at].item);
                     let player = self.affected(&unit);
@@ -3133,6 +3190,19 @@ impl Pass<'_> {
                 }
                 return Ok(Applied::Done);
             }
+            Action::Ce8CardsIntoLibrary(place) => {
+                if let Unit::Move {
+                    object, from, to, ..
+                } = unit
+                {
+                    self.ce8_cards_into_library(at, (object, from, to), *place, &applied);
+                }
+                return Ok(Applied::Done);
+            }
+            Action::Ce7CardsInstead(effects) => {
+                let asked = self.ce7_cards_instead(at, candidate, effects, &unit, &applied);
+                return Ok(asked.map_or(Applied::Done, Applied::Ask));
+            }
             // A printed regeneration is not used up as a shield is.
             Action::Replace(ReplaceBy::Regenerate) => {
                 if let Some(object) = destroyed(&self.slots[at].item) {
@@ -3266,7 +3336,9 @@ impl Pass<'_> {
                 self.slots[at].applied.clone_from(&applied);
                 if destination != *to {
                     if *kind == ZoneKind::Exile {
-                        self.clread27_exiled.push((candidate.object, *object));
+                        let origin = ce7_linked::origin(self.state, candidate);
+                        self.clread27_exiled
+                            .push((candidate.object, *object, origin));
                     }
                     self.redirect(at, *object, *from, destination, &applied);
                 }
@@ -3698,6 +3770,9 @@ impl Pass<'_> {
                         ..token.clone()
                     };
                     step.next_id += 1;
+                    if token.attacking.is_some() {
+                        step.ce7_added.push(fresh.object);
+                    }
                     twins.push((token.object, fresh.object));
                     fresh
                 };
@@ -4208,7 +4283,7 @@ impl Pass<'_> {
                 }
             }
             ReplaceBy::PayLifeOrTapped(life) => {
-                match self.pays_life(source, controller, *life)? {
+                match self.pays_life((source, object), controller, *life)? {
                     Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                     Asked::Got(true) => {
                         self.slots.insert(
@@ -4476,7 +4551,14 @@ impl Pass<'_> {
                 .collect(),
         };
         // Blood Moon and Humility take the abilities of what enters away before they apply (CR 614.12).
-        self.mp6_kept(object, own)
+        let mut kept = self.mp6_kept(object, own);
+        let given = crate::spend_rider::entering_abilities(self.state, object);
+        kept.extend(
+            given
+                .into_iter()
+                .map(|(address, rules)| (address, rules, false)),
+        );
+        kept
     }
 
     /// The copy the batch makes `object` as it enters, once the replacement that chose it has applied.
@@ -4643,6 +4725,7 @@ impl Pass<'_> {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -4956,24 +5039,50 @@ impl Pass<'_> {
         }
     }
 
+    /// The name of `object`, which enters: that of the face a land is played as, "it" while nobody may know the name.
+    fn entering_name(&self, object: ObjectId) -> String {
+        let played = self.slots.iter().find_map(|slot| match &slot.item {
+            Item::One(Event::LandPlayed {
+                object: land, face, ..
+            }) if *land == object => *face,
+            _ => None,
+        });
+        self.state
+            .object(object)
+            .map(|card| {
+                let card = card.card();
+                played
+                    .and_then(|face| card.faces.get(usize::from(face)))
+                    .map_or(&card.name, |face| &face.name)
+            })
+            .filter(|name| !name.is_empty())
+            .map_or_else(|| "it".to_owned(), ToOwned::to_owned)
+    }
+
     /// Whether `controller` pays `life` as the card enters: asked yes or no, with No the only answer when they cannot
     /// pay, so the pace does not show whether they could.
     fn pays_life(
         &mut self,
-        source: ObjectId,
+        (source, object): (ObjectId, ObjectId),
         controller: PlayerId,
         life: u32,
     ) -> Result<Asked<bool>, EngineError> {
-        let can_pay = self
-            .state
-            .player(controller)
-            .is_some_and(|p| u32::try_from(p.life()).is_ok_and(|have| have >= life));
+        let name = self.entering_name(object);
+        let can_pay = life == 0
+            || (!crate::rules::cant_lose_life(self.state, controller)
+                && self
+                    .state
+                    .player(controller)
+                    .is_some_and(|p| u32::try_from(p.life()).is_ok_and(|have| have >= life)));
         match self.answer() {
             None => Ok(Asked::Ask(Decision {
                 player: controller,
                 kind: DecisionKind::YesNo(YesNoOptions {
                     only_no: !can_pay,
-                    ..YesNoOptions::new(source, format!("Pay {life} life?"))
+                    ..YesNoOptions::new(
+                        source,
+                        format!("Pay {life} life so that {name} enters untapped?"),
+                    )
                 }),
             })),
             Some((who, Choice::YesNo(yes))) if *who == controller => Ok(Asked::Got(*yes)),
@@ -5007,6 +5116,7 @@ impl Pass<'_> {
                     can_cancel: false,
                     cost: None,
                     per_x: 0,
+                    x_left: Box::default(),
                     secret: false,
                 }),
             })),
@@ -5281,6 +5391,9 @@ fn zone_word(zone: Zone) -> &'static str {
 
 mod ce6_stays_out;
 mod ce6_token_piles;
+mod ce7_added_attackers;
+mod ce7_linked;
+mod ce7_tap_order;
 mod clread19_redirect;
 mod clread21_next_time;
 mod clread27_exiled_with;
@@ -5436,6 +5549,7 @@ mod r6008_library;
 mod r6603_draws;
 mod r6603_transforms;
 mod r6703_onto_battlefield;
+mod rul5_first_win;
 mod w9c_prevent;
 
 /// The counters for each permanent devoured: "Devour X, where X is the number of creatures devoured this way" is
@@ -5486,6 +5600,49 @@ mod tests {
             Processed::Events(events) => events,
             other @ Processed::Ask { .. } => panic!("events were expected, got {other:?}"),
         }
+    }
+
+    /// Life is paid as a land enters only by a player who has it and can lose it (CR 119.4, 119.8).
+    #[rstest]
+    #[case::enough(2, None, false)]
+    #[case::more_than_there_is(21, None, true)]
+    #[case::life_that_cant_be_lost(2, Some("CantLoseLife"), true)]
+    #[case::life_that_cant_change(2, Some("LifeTotalCantChange"), true)]
+    #[case::nothing_of_life_that_cant_change(0, Some("LifeTotalCantChange"), false)]
+    fn rul6_life_for_an_untapped_land(
+        #[case] life: u32,
+        #[case] rule: Option<&str>,
+        #[case] only_no: bool,
+    ) {
+        let shock = format!(
+            r#"{{"Replacement":{{"when":{{"Enters":{{"what":["This"]}}}},"by":{{"PayLifeOrTapped":{life}}}}}}}"#
+        );
+        let land = CardDefinition::new("Shock land")
+            .with_type(CardType::Land)
+            .with_rules(replacement(&shock));
+        let rule = rule.map(|rule| format!(r#"{{"Rule":{{"rule":{{"{rule}":"You"}}}}}}"#));
+        let game = state(
+            vec![vec![std::sync::Arc::new(land)], vec![]],
+            vec![
+                rule.iter()
+                    .map(|rule| with("Rule", &[rule.as_str()]))
+                    .collect(),
+                vec![],
+            ],
+        );
+        let object = game.zone(Zone::Hand(ME))[0];
+        let played = Event::LandPlayed {
+            player: ME,
+            object,
+            face: None,
+        };
+        let Processed::Ask { decision, .. } = process(&game, vec![played], &[]).unwrap() else {
+            panic!("the player is asked");
+        };
+        let DecisionKind::YesNo(options) = decision.kind else {
+            panic!("a yes or no was expected");
+        };
+        assert_eq!(options.only_no, only_no);
     }
 
     fn table_of_two_effects() -> GameState {

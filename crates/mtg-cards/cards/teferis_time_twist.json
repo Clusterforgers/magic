@@ -17,26 +17,14 @@
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
                     {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": { "Bound": "exiled" },
-                            "selector": [{ "Type": "Creature" }],
-                            "op": "Ge",
-                            "right": 1
+                      "Move": {
+                        "what": { "Bound": "exiled" },
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [],
+                            "r122_typed_counters": [[[{ "Type": "Creature" }], "+1/+1", 1]]
                           }
-                        },
-                        "then": [
-                          {
-                            "Move": {
-                              "what": { "Bound": "exiled" },
-                              "to": { "Battlefield": { "counters": [["+1/+1", 1]] } }
-                            }
-                          }
-                        ],
-                        "otherwise": [
-                          { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
-                        ]
+                        }
                       }
                     }
                   ]

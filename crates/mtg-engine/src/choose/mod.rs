@@ -38,8 +38,8 @@ pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
 
 pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
-pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, OptionalCost};
-pub use divide::{DivideChoice, DivideOptions};
+pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, CostsX, OptionalCost};
+pub use divide::{AimedTokens, DivideChoice, DivideOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
 pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
@@ -48,7 +48,9 @@ pub use order::{OrderChoice, OrderOptions};
 pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOptions};
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
-pub use targets::{SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words};
+pub use targets::{
+    Ce7Fewer, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words,
+};
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
 
@@ -73,12 +75,13 @@ pub(crate) use yes_no::{Said, pick_yes_no};
 
 pub(crate) use cards::answer as cards_answer;
 pub(crate) use costs::answer as costs_answer;
-pub(crate) use divide::answer as divide_answer;
+pub(crate) use divide::{answer as divide_answer, check as divide_check};
 pub(crate) use mode::answer as mode_answer;
 pub(crate) use name::answer as name_answer;
 pub(crate) use number::answer as number_answer;
 pub(crate) use option::answer as option_answer;
 pub(crate) use order::answer as order_answer;
+pub(crate) use order::check as check_order;
 pub(crate) use replacement::answer as replacement_answer;
 pub(crate) use scry::answer as scry_answer;
 pub(crate) use targets::answer as targets_answer;
@@ -266,6 +269,10 @@ pub struct R114StickerKick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub sticker: Option<crate::un34_stickers::StickerAt>,
+    /// After how many words of the name a name sticker goes (CR 123.6b), before them all when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub ce7_after: Option<u32>,
 }
 
 /// Whether a number of counters is 0, so serialization can leave it out.
@@ -462,6 +469,17 @@ impl Choices {
             .push(kick);
     }
 
+    /// Keeps where in the name the name sticker of the last sticker kicker goes.
+    pub(crate) fn ce7_place_kick(&mut self, after: u32) {
+        if let Some(kick) = self
+            .cost_taken
+            .as_mut()
+            .and_then(|taken| taken.r114_stickers.last_mut())
+        {
+            kick.ce7_after = Some(after);
+        }
+    }
+
     /// Adds the player chosen for the next part of the cost that names one.
     pub(crate) fn r109_player_for_cost(&mut self, player: PlayerId) {
         self.cost_taken
@@ -521,6 +539,8 @@ pub enum Choice {
     Replacement(usize),
     /// The targets chosen for a copy of a spell or ability (`ChooseTargets`); targets are public.
     Targets(Vec<Target>),
+    /// How many of the tokens that enter attacking attack each player or planeswalker (`DivideAmount`).
+    Division(Vec<(Target, u32)>),
 }
 
 impl Choice {
@@ -536,7 +556,8 @@ impl Choice {
             | Choice::Vote(_)
             | Choice::SecretNumber(_)
             | Choice::Replacement(_)
-            | Choice::Targets(_) => Vec::new(),
+            | Choice::Targets(_)
+            | Choice::Division(_) => Vec::new(),
         }
     }
 }

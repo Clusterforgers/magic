@@ -37,6 +37,13 @@ pub struct EmblemCreated {
     pub this_turn: bool,
 }
 
+impl GameState {
+    /// Whether the emblem `id` stands for abilities a player has until the turn ends.
+    pub fn emblem_ends_with_the_turn(&self, id: ObjectId) -> bool {
+        self.r6051_emblems.contains(&id)
+    }
+}
+
 /// The definition of an emblem with these abilities: each works from the command zone, and only the ones the engine
 /// runs are kept (as for a token).
 pub(crate) fn w6b_definition(abilities: &[Ability]) -> CardDefinition {

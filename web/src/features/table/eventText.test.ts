@@ -11,7 +11,8 @@ import type {
   Snapshot,
   StateRule,
 } from '@/protocol/generated'
-import { describeEvent, joinWords } from './eventText'
+import { describeEvent } from './eventText'
+import { joinWords } from './nameWords'
 import type { EventNames } from './eventText'
 import type { HostRef } from '@/play/hosts'
 
@@ -47,6 +48,10 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   R111GraveyardOrdered: [
     { R111GraveyardOrdered: { player: 1, order: [3, 4] } },
     'Bo reorders their graveyard',
+  ],
+  Ce8GraveTogether: [
+    { Ce8GraveTogether: { player: 1, cards: [3, 4] } },
+    "2 cards go to Bo's graveyard at the same time",
   ],
   AttractionDeckShuffled: [
     { AttractionDeckShuffled: { player: 0, order: [3, 4] } },
@@ -233,6 +238,14 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   ],
   CitysBlessingGained: [{ CitysBlessingGained: { player: 1 } }, "Bo gets the city's blessing"],
   EnduringStoryGained: [{ EnduringStoryGained: { player: 1 } }, 'Bo gets an enduring story'],
+  RadiationBegan: [
+    { RadiationBegan: { player: 1, object: 90 } },
+    "Radiation will mill Bo's cards at their main phases",
+  ],
+  Ce8WorldsTogether: [
+    { Ce8WorldsTogether: { objects: [3, 5] } },
+    'Forest, Serra Angel become world permanents at the same time',
+  ],
   SpeedChanged: [{ SpeedChanged: { player: 1, speed: 2 } }, "Bo's speed becomes 2"],
   RingTempted: [
     { RingTempted: { player: 1, level: 2, bearer: 3 } },
@@ -758,9 +771,25 @@ const MORE: [Event, string][] = [
   [{ ChoiceMade: { player: 1, choice: { Cards: [] } } }, 'Bo chooses nothing'],
   [{ ChoiceMade: { player: 1, choice: { Number: 3 } } }, 'Bo chooses 3'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: true } } }, 'Bo answers yes'],
+  [{ OptionTaken: { player: 1, option: { Label: 'Counters on seat 1' } } }, 'Bo chooses “Counters on Ana”'],
   [{ ChoiceMade: { player: 1, choice: { YesNo: false } } }, 'Bo answers no'],
   [{ ChoiceMade: { player: 1, choice: { Vote: 1 } } }, 'Bo chooses in secret'],
   [{ ChoiceMade: { player: 1, choice: { SecretNumber: 4 } } }, 'Bo secretly chooses 4'],
+  [
+    {
+      ChoiceMade: {
+        player: 1,
+        choice: {
+          Division: [
+            [{ Player: 0 }, 120],
+            [{ Player: 1 }, 0],
+            [{ Object: { id: 3, counter: 0 } }, 80],
+          ],
+        },
+      },
+    },
+    'Bo sends the tokens: 120 at Ana and 80 at Forest',
+  ],
   [{ ChoiceMade: { player: 1, choice: { Order: [1, 2] } } }, 'Bo puts 2 cards in order'],
   [{ ChoiceMade: { player: 1, choice: { Option: 0 } } }, 'Bo chooses option 1'],
   [
@@ -827,6 +856,7 @@ const MORE: [Event, string][] = [
       ['UnattachedAura', ', attached to nothing'],
       ['ZeroDefense', ' (0 defense)'],
       ['ExtraRole', ' (a newer Role)'],
+      ['WorldRule', ' (a newer world)'],
       [{ Died: 'ZeroToughness' }, ' (0 toughness)'],
       [{ Died: 'LethalDamage' }, ' (lethal damage)'],
       [{ Died: 'Deathtouch' }, ' (deathtouch)'],
@@ -1487,6 +1517,10 @@ describe('events with more than one shape', () => {
     [
       effect(objects(2), { SetController: 1 }, 'WhileSourceTapped', { id: 6, counter: 0 }),
       'Hill Giant changes controller while Jace Beleren stays tapped',
+    ],
+    [
+      effect(objects(2), { SetController: 1 }, 'Ce7UntilSourceLeaves', { id: 6, counter: 0 }),
+      'Hill Giant changes controller until Jace Beleren leaves the battlefield',
     ],
     [
       effect(objects(2), { SetController: 1 }, 'WhileYouControlSourceTapped', { id: 6, counter: 0 }),

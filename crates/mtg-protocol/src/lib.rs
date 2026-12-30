@@ -7,6 +7,7 @@
 //! The account endpoints of the server have their bodies in [`rest`]. TypeScript bindings for all
 //! of it come from [`bindings`].
 
+mod alike;
 mod apply;
 mod boss_view;
 mod consequence;
@@ -22,6 +23,7 @@ pub mod error;
 pub mod events;
 pub mod film;
 pub mod message;
+mod naming;
 pub mod pictures;
 pub mod project;
 mod question;

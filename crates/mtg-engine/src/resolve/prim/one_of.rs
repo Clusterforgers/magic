@@ -236,7 +236,7 @@ mod tests {
     )]
     #[case::a_bound_sacrifice(
         r#"[{"Sacrifice":{"filter":[],"as":"s1"}}]"#,
-        "You sacrifice a permanent"
+        "Sacrifice a permanent"
     )]
     fn an_option_is_labelled_in_the_words_of_its_effects_whatever_it_binds(
         #[case] json: &str,

@@ -9,7 +9,7 @@ use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind,
 };
 use mtg_cards::trigger::{Step, TriggerPattern};
-use mtg_cards::value::{Amount, CastWay, Cmp, Condition, DayNight, StatKind};
+use mtg_cards::value::{Amount, CastWay, Cmp, Condition, CounterKind, DayNight, StatKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
@@ -280,6 +280,12 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::Compare { stat, op, to } => {
                 tail.extend(compared(to).map(|to| comparison(*stat, *op, to)));
             }
+            Pred::AnyOf(any) if any_basic_type(any) => {
+                if !nouns.iter().any(|noun| noun == "land") {
+                    nouns.push("land".to_owned());
+                }
+                tail.push("with a basic land type".to_owned());
+            }
             Pred::AnyOf(any)
                 if any
                     .iter()
@@ -299,6 +305,8 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
     } else {
         zone
     };
+    // "another nonland permanent", never "a nonland other permanent".
+    adjectives.sort_by_key(|adjective| adjective != "other");
     adjectives.push(head_noun(&nouns, lies, this));
     (adjectives.join(" "), tail.join(" "))
 }
@@ -358,7 +366,26 @@ fn any_of_noun(any: &[Pred], nonland_said: bool) -> String {
             _ => None,
         })
         .collect();
-    words.join(" or ")
+    listed_or(&words)
+}
+
+/// Whether a list is the five basic land types, which a card calls "a basic land type".
+fn any_basic_type(any: &[Pred]) -> bool {
+    let basics = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+    any.len() == basics.len()
+        && basics.iter().all(|basic| {
+            any.iter()
+                .any(|pred| matches!(pred, Pred::Subtype(subtype) if subtype.0 == *basic))
+        })
+}
+
+/// The words as a card lists them: "artifact or creature", "Forest, Plains, or Island".
+pub(crate) fn listed_or<W: AsRef<str>>(words: &[W]) -> String {
+    let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+    match words.as_slice() {
+        [rest @ .., last] if rest.len() > 1 => format!("{}, or {last}", rest.join(", ")),
+        words => words.join(" or "),
+    }
 }
 
 /// The owner and zone at the end of a phrase; a zone a player owns names the owner in it: "in an opponent's graveyard".
@@ -639,6 +666,7 @@ fn step_words(step: Step) -> &'static str {
         Step::CombatDamage => "combat damage step",
         Step::EndCombat => "end of combat step",
         Step::Main2 => "postcombat main phase",
+        Step::SecondMain => "second main phase",
         Step::End => "end step",
         Step::Cleanup => "cleanup step",
     }
@@ -1478,10 +1506,26 @@ pub(crate) fn keyword_trigger(keyword: &str, said: &str) -> String {
 
 /// The plural of a noun phrase made of one or more alternatives: "creatures or planeswalkers".
 fn plural(head: &str) -> String {
-    head.split(" or ")
-        .map(|word| format!("{word}s"))
-        .collect::<Vec<_>>()
-        .join(" or ")
+    // "creature or Vehicle cards": the cards are several, not their kinds.
+    if let Some(kinds) = head.strip_suffix(" card") {
+        return format!("{kinds} cards");
+    }
+    let (kinds, joint, last) = match (head.rsplit_once(", or "), head.rsplit_once(" or ")) {
+        (Some((kinds, last)), _) => (kinds, ", or ", last),
+        (None, Some((kinds, last))) => (kinds, " or ", last),
+        (None, None) => return plural_of(head),
+    };
+    let kinds: Vec<String> = kinds.split(", ").map(plural_of).collect();
+    format!("{}{joint}{}", kinds.join(", "), plural_of(last))
+}
+
+/// The plural of a noun: "creatures", "Plains".
+fn plural_of(noun: &str) -> String {
+    if noun.is_empty() || noun.ends_with("Plains") {
+        noun.to_owned()
+    } else {
+        format!("{noun}s")
+    }
 }
 
 /// What a discard asks of the player who chooses, as a card says it: "Discard a card.", "Discard 2 cards."
@@ -1540,6 +1584,9 @@ pub(crate) fn r370_keep(filter: &Selector, count: usize) -> String {
 /// "Sacrifice up to 3 lands.": the question of a sacrifice that may stop short.
 pub(crate) fn sacrifice_up_to(filter: &Selector, count: usize) -> String {
     let (head, tail) = phrase(filter);
+    if count == 1 {
+        return format!("Sacrifice up to one {}.", join(&head, &tail));
+    }
     format!("Sacrifice up to {count} {}.", join(&plural(&head), &tail))
 }
 
@@ -1587,12 +1634,20 @@ fn take_cards(verb: &str, filter: &Selector, count: usize, place: &str) -> Strin
     format!("{verb} {what} from your {place}.")
 }
 
+/// `head` with "untapped" where a card says it: "untapped creature", "other untapped creature".
+fn untapped(head: &str) -> String {
+    match head.strip_prefix("other ") {
+        Some(rest) => format!("other untapped {rest}"),
+        None => format!("untapped {head}"),
+    }
+}
+
 /// What a cost that taps permanents the payer controls asks: "Tap an untapped creature you control."
 pub(crate) fn tap_untapped(filter: &Selector, count: usize) -> String {
     let (head, tail) = phrase(filter);
-    let untapped = format!("untapped {head}");
+    let untapped = untapped(&head);
     let what = if count == 1 {
-        format!("{} {}", article(&untapped), join(&untapped, &tail))
+        one(&join(&untapped, &tail))
     } else {
         format!("{count} {}", join(&plural(&untapped), &tail))
     };
@@ -1603,7 +1658,7 @@ pub(crate) fn tap_untapped(filter: &Selector, count: usize) -> String {
 /// power 3 or more."
 pub(crate) fn tap_power(filter: &Selector, power: usize) -> String {
     let (head, tail) = phrase(filter);
-    let untapped = join(&plural(&format!("untapped {head}")), &tail);
+    let untapped = join(&plural(&untapped(&head)), &tail);
     format!("Tap any number of {untapped} you control with total power {power} or more.")
 }
 
@@ -1671,7 +1726,7 @@ pub(crate) fn search_zones(
         filter
             .0
             .iter()
-            .filter(|pred| !matches!(pred, Pred::In(_)))
+            .filter(|pred| !matches!(pred, Pred::In(_) | Pred::OwnedBy(Ref::You)))
             .cloned()
             .collect(),
     );
@@ -1756,6 +1811,10 @@ pub(crate) fn proliferate_player(proliferating: PlayerId, holder: PlayerId) -> S
     }
 }
 
+/// What several creatures that explore together ask before each of them.
+pub(crate) const EXPLORES_NEXT: &str = "Choose which creature explores next.";
+/// What several creatures that connive together ask before each of them.
+pub(crate) const CONNIVES_NEXT: &str = "Choose which creature connives next.";
 /// What an explore asks about the revealed card that is not a land.
 pub(crate) const EXPLORE: &str = "You may put the revealed card into your graveyard.";
 
@@ -1842,9 +1901,18 @@ fn pairing(effects: &[Effect]) -> Option<&'static str> {
     }
 }
 
+/// The question of a "you may": every step in words, else what its first step takes or gives.
+pub(crate) fn may(effects: &[Effect]) -> String {
+    let whole = may_whole(effects);
+    if whole.is_empty() {
+        return step(effects).unwrap_or_default();
+    }
+    whole
+}
+
 /// The question of a "may": what the effects do as a card says it ("Draw a card?", "Draw a card and gain 3 life?").
 /// It is empty when an effect has no phrase yet, and the prompt then asks in general words.
-pub(crate) fn may(effects: &[Effect]) -> String {
+pub(crate) fn may_whole(effects: &[Effect]) -> String {
     if let Some(question) = pairing(effects) {
         return question.to_owned();
     }
@@ -1859,7 +1927,11 @@ pub(crate) fn may(effects: &[Effect]) -> String {
         ..,
     ] = effects
     {
-        return format!("Reveal the top {count} cards of your library?");
+        return if *count == 1 {
+            "Reveal the top card of your library?".to_owned()
+        } else {
+            format!("Reveal the top {count} cards of your library?")
+        };
     }
     // Partner with: the named card is put from the asked player's library into their hand.
     if let [
@@ -1882,7 +1954,7 @@ pub(crate) fn may(effects: &[Effect]) -> String {
     }
     let phrases: Option<Vec<String>> = effects.iter().map(verb_phrase).collect();
     let Some(mut phrases) = phrases.filter(|phrases| !phrases.is_empty()) else {
-        return String::new();
+        return step(effects).unwrap_or_default();
     };
     let last = phrases.pop().unwrap_or_default();
     let mut text = if phrases.is_empty() {
@@ -1896,13 +1968,244 @@ pub(crate) fn may(effects: &[Effect]) -> String {
     format!("{text}?")
 }
 
-/// The question of a payment an effect offers, as a card says it, from the parts of its cost: "Pay {2}?", "Pay {1}, discard
-/// a card?"
+/// "a loyalty counter" or "3 +1/+1 counters".
+pub(crate) fn some_counters(kind: &CounterKind, count: i32) -> String {
+    let noun = format!("{} counter", kind.name());
+    if count == 1 {
+        one(&noun)
+    } else {
+        format!("{count} {noun}s")
+    }
+}
+
+/// The question of a "you may" whose first step says what is taken or given, whatever follows from it: "Put a land card from
+/// your hand onto the battlefield?", "Sacrifice a creature?", "Tap or untap the target?"
+fn step(effects: &[Effect]) -> Option<String> {
+    chosen_step(effects)
+        .or_else(|| first_step(effects))
+        .or_else(|| library_step(effects))
+}
+
+/// Whether `what` is the card on top of the library of the one who chooses, or what was looked at there.
+fn top_card(what: &Ref) -> bool {
+    let looked = |name: &str| name == "top";
+    match what {
+        Ref::Bound(name) => looked(name),
+        Ref::Each(Selector(preds)) => {
+            preds.contains(&Pred::In(ZoneKind::Library))
+                && preds.iter().all(|pred| match pred {
+                    Pred::Is(Ref::Bound(name)) => looked(name),
+                    Pred::In(ZoneKind::Library) | Pred::OwnedBy(Ref::You) | Pred::TopOfLibrary => {
+                        true
+                    }
+                    _ => false,
+                })
+                && preds.len() > 1
+        }
+        _ => false,
+    }
+}
+
+/// [`step`] for what is done with a library: a look at its top, a search, and where the card seen there goes.
+fn library_step(effects: &[Effect]) -> Option<String> {
+    let top = |count: i32| match count {
+        1 => "the top card of your library".to_owned(),
+        _ => format!("the top {count} cards of your library"),
+    };
+    Some(match effects {
+        [
+            Effect::LookAtTop {
+                who: Ref::You,
+                count: Amount::Fixed(count),
+                ..
+            },
+            ..,
+        ] => format!("Look at {}?", top(*count)),
+        [
+            Effect::ExileTop {
+                who: Ref::You,
+                count: Amount::Fixed(count),
+                sealed: false,
+                bottom: false,
+                ..
+            },
+            ..,
+        ] => format!("Exile {}?", top(*count)),
+        [
+            Effect::Search {
+                who,
+                of: None,
+                zone: ZoneKind::Library,
+                also,
+                filter,
+                count,
+                ..
+            },
+            ..,
+        ] if also.is_empty() && matches!(who, Ref::You | Ref::Bound(_)) => {
+            let (head, tail) = card_phrase(filter);
+            let kind = join(&head, &tail);
+            match count.max {
+                Some(Amount::Fixed(1)) => format!("Search your library for {}?", one(&kind)),
+                Some(Amount::Fixed(most)) => format!(
+                    "Search your library for up to {most} {}?",
+                    join(&plural(&head), &tail)
+                ),
+                _ => format!("Search your library for {}?", join(&plural(&head), &tail)),
+            }
+        }
+        [Effect::Move { what, to, .. }]
+        | [Effect::Reveal { .. }, Effect::Move { what, to, .. }]
+            if top_card(what) =>
+        {
+            let place = match to {
+                Destination::Hand => "into your hand",
+                Destination::Graveyard => "into your graveyard",
+                Destination::Battlefield { tapped: false, .. } => "onto the battlefield",
+                Destination::Battlefield { tapped: true, .. } => "onto the battlefield tapped",
+                Destination::Library {
+                    place: Place::Bottom,
+                    // An order is for several cards.
+                    order: None,
+                } => "on the bottom of your library",
+                _ => return None,
+            };
+            format!("Put that card {place}?")
+        }
+        _ => return None,
+    })
+}
+
+/// [`step`] for a card or permanent chosen first, then moved or given counters.
+fn chosen_step(effects: &[Effect]) -> Option<String> {
+    Some(match effects {
+        [
+            Effect::Choose {
+                who: Ref::You,
+                from: Ref::Each(from),
+                bind,
+                ..
+            },
+            Effect::Move {
+                what: Ref::Bound(moved),
+                to: Destination::Battlefield { tapped, .. },
+                ..
+            },
+            rest @ ..,
+        ] if moved == bind && from.0.contains(&Pred::In(ZoneKind::Hand)) => {
+            let (kind, _) = card_phrase(from);
+            let attacks = matches!(rest, [Effect::JoinAttack { .. }, ..]);
+            let how = match (tapped, attacks) {
+                (true, true) => " tapped and attacking",
+                (true, false) => " tapped",
+                (false, _) => "",
+            };
+            format!(
+                "Put {} from your hand onto the battlefield{how}?",
+                one(&kind)
+            )
+        }
+        [
+            Effect::Choose {
+                who: Ref::You,
+                from: Ref::Each(from),
+                bind,
+                ..
+            },
+            Effect::PutCounters {
+                on: Ref::Bound(on),
+                counter,
+                count: Amount::Fixed(count),
+            },
+        ] if on == bind => {
+            format!(
+                "Put {} on {}?",
+                some_counters(counter, *count),
+                subject(from)
+            )
+        }
+        _ => return None,
+    })
+}
+
+/// [`step`] for a step that names what it is done to.
+fn first_step(effects: &[Effect]) -> Option<String> {
+    Some(match effects {
+        [
+            Effect::Move {
+                what: Ref::Target(_),
+                to: Destination::Hand,
+                ..
+            },
+        ] => "Return the target to its owner's hand?".to_owned(),
+        [
+            Effect::Move {
+                what: Ref::Triggering,
+                to:
+                    Destination::Library {
+                        place: Place::Below(above),
+                        ..
+                    },
+                ..
+            },
+        ] => format!(
+            "Put it into its owner's library under the top {}?",
+            cards(i32::try_from(*above).unwrap_or(i32::MAX))
+        ),
+        [
+            Effect::TapOrUntap {
+                what: Ref::Target(_),
+            },
+        ] => "Tap or untap the target?".to_owned(),
+        [
+            Effect::RemoveCounters {
+                from: Ref::This,
+                counter: Some(counter),
+                count: Amount::Fixed(count),
+                ..
+            },
+            ..,
+        ] => format!(
+            "Remove {} from this permanent?",
+            some_counters(counter, *count)
+        ),
+        [
+            Effect::MoveCounters {
+                from: Ref::This,
+                to: Ref::Triggering,
+                ..
+            },
+        ] => "Move a counter from this permanent onto the other one?".to_owned(),
+        [Effect::PutSticker { on, .. }] => format!("Put a sticker on {}?", subject(on)),
+        [
+            Effect::Sacrifice {
+                who: Ref::You,
+                filter,
+                count: Amount::Fixed(1),
+                ..
+            },
+            ..,
+        ] => format!("Sacrifice {}?", subject(filter)),
+        _ => return None,
+    })
+}
+
+/// The question of a payment an effect offers, as a card says it, from the parts of its cost: "Pay {2}?", "Pay {1} and
+/// discard a card?"
 pub(crate) fn pay(parts: &[String]) -> String {
     let mut question = String::new();
+    let mut pays = false;
     for (at, part) in parts.iter().enumerate() {
+        // One verb for all that is paid: "Pay {1} and 3 life?"
+        let price = part.strip_prefix("Pay ").filter(|_| pays && at > 0);
+        pays = part.starts_with("Pay ");
+        if let Some(price) = price {
+            question.push_str(" and ");
+            question.push_str(price);
+            continue;
+        }
         if at > 0 {
-            question.push_str(", ");
+            question.push_str(if at + 1 == parts.len() { " and " } else { ", " });
         }
         let mut letters = part.chars();
         match (at, letters.next()) {
@@ -1980,10 +2283,40 @@ pub(crate) fn choose_player(from: &Ref) -> String {
 /// What a choice of objects asks, from the fewest to the most: "Choose a creature in your hand.", "Choose 2 cards in
 /// your hand.", "Choose up to 2 cards."
 pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
-    let (head, tail) = match from {
+    let phrase = match from {
+        Ref::Each(selector) if crate::resolve::prim::clj2_sources::among_sources(from) => {
+            let (head, tail) = phrase(&Selector(selector.0.iter().skip(1).cloned().collect()));
+            let head = match head.strip_suffix("permanent") {
+                Some(rest) => format!("{rest}source of damage"),
+                None => format!("{head} source of damage"),
+            };
+            (head, tail)
+        }
         Ref::Each(selector) => phrase(selector),
         _ => ("card".to_owned(), String::new()),
     };
+    choose_of(phrase, min, most)
+}
+
+/// [`choose_objects`] among cards that are laid before the player, off the battlefield: a library or a pile they come from
+/// is not said ("Choose up to one land card.").
+pub(crate) fn choose_cards(from: &Ref, min: usize, most: usize) -> String {
+    let Ref::Each(selector) = from else {
+        return choose_objects(from, min, most);
+    };
+    let zone = selector.0.iter().any(|pred| {
+        matches!(pred, Pred::In(kind) if !matches!(kind, ZoneKind::Library | ZoneKind::Battlefield))
+    });
+    let said: Vec<Pred> = selector
+        .0
+        .iter()
+        .filter(|pred| zone || !matches!(pred, Pred::In(_) | Pred::OwnedBy(_)))
+        .cloned()
+        .collect();
+    choose_of(card_phrase(&Selector(said)), min, most)
+}
+
+fn choose_of((head, tail): (String, String), min: usize, most: usize) -> String {
     if most == 1 {
         let noun = join(&head, &tail);
         return if min == 1 {
@@ -2069,8 +2402,8 @@ mod tests {
     #[case::hybrid(&["Pay {G/W}{G/W}"], "Pay {G/W}{G/W}?")]
     #[case::life(&["Pay 2 life"], "Pay 2 life?")]
     #[case::a_discard(&["Discard a card"], "Discard a card?")]
-    #[case::mana_and_energy(&["Pay {1}", "Pay {E}{E}"], "Pay {1}, pay {E}{E}?")]
-    #[case::three_parts(&["Pay {1}", "Pay 2 life", "Sacrifice a creature"], "Pay {1}, pay 2 life, sacrifice a creature?")]
+    #[case::mana_and_energy(&["Pay {1}", "Pay {E}{E}"], "Pay {1} and {E}{E}?")]
+    #[case::three_parts(&["Pay {1}", "Pay 2 life", "Sacrifice a creature"], "Pay {1} and 2 life and sacrifice a creature?")]
     fn a_payment_is_offered_with_its_cost_as_printed(
         #[case] parts: &[&str],
         #[case] expected: &str,
@@ -2700,6 +3033,51 @@ mod tests {
     }
 
     #[rstest]
+    #[case::a_look(
+        r#"[{"LookAtTop":{"count":1,"as":"top"}}]"#,
+        "Look at the top card of your library?"
+    )]
+    #[case::a_look_at_more(
+        r#"[{"LookAtTop":{"count":5,"as":"top"}}]"#,
+        "Look at the top 5 cards of your library?"
+    )]
+    #[case::exiled(
+        r#"[{"ExileTop":{"count":1,"as":"top"}}]"#,
+        "Exile the top card of your library?"
+    )]
+    #[case::a_search(
+        r#"[{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"}],"as":"l"}},{"Shuffle":{}}]"#,
+        "Search your library for a basic land card?"
+    )]
+    #[case::a_search_for_more(
+        r#"[{"Search":{"filter":[{"Type":"Creature"}],"count":{"min":0,"max":2},"as":"l"}},{"Shuffle":{}}]"#,
+        "Search your library for up to 2 creature cards?"
+    )]
+    #[case::seen_to_the_graveyard(
+        r#"[{"Move":{"what":{"Bound":"top"},"to":"Graveyard"}}]"#,
+        "Put that card into your graveyard?"
+    )]
+    #[case::the_top_to_the_bottom(
+        r#"[{"Move":{"what":{"Each":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary"]},"to":{"Library":{"place":"Bottom"}}}}]"#,
+        "Put that card on the bottom of your library?"
+    )]
+    #[case::shown_then_kept(
+        r#"[{"Reveal":{"what":{"Bound":"top"}}},{"Move":{"what":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}}]},"to":"Hand"}}]"#,
+        "Put that card into your hand?"
+    )]
+    #[case::seen_in_play(
+        r#"[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]"#,
+        "Put that card onto the battlefield tapped?"
+    )]
+    #[case::another_card_says_nothing(
+        r#"[{"Move":{"what":{"Bound":"pile"},"to":"Graveyard"}}]"#,
+        ""
+    )]
+    fn a_may_about_a_library_says_what_is_done_with_it(#[case] json: &str, #[case] expected: &str) {
+        assert_eq!(may_words(json), expected);
+    }
+
+    #[rstest]
     #[case::draw("[{\"Draw\":{}}]", "Draw a card?")]
     #[case::draw_more("[{\"Draw\":{\"count\":3}}]", "Draw 3 cards?")]
     #[case::discard("[{\"Discard\":{}}]", "Discard a card?")]
@@ -2720,6 +3098,50 @@ mod tests {
     #[case::an_amount_that_is_not_a_number("[{\"Draw\":{\"count\":\"X\"}}]", "")]
     #[case::one_effect_without_words("[{\"Draw\":{}},{\"Untap\":{\"what\":\"This\"}}]", "")]
     #[case::no_effect("[]", "")]
+    #[case::a_land_from_the_hand(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Type":"Land"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{}}}}]"#,
+        "Put a land card from your hand onto the battlefield?"
+    )]
+    #[case::into_the_attack(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Type":"Creature"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{"tapped":true}},"as":"m"}},{"JoinAttack":{"what":{"Bound":"m"}}}]"#,
+        "Put a creature card from your hand onto the battlefield tapped and attacking?"
+    )]
+    #[case::another_card_is_moved(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"as":"c"}},{"Move":{"what":{"Bound":"d"},"to":{"Battlefield":{}}}}]"#,
+        ""
+    )]
+    #[case::a_counter_on_a_chosen_one(
+        r#"[{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"c"}},{"PutCounters":{"on":{"Bound":"c"},"counter":"loyalty"}}]"#,
+        "Put a loyalty counter on a creature you control?"
+    )]
+    #[case::back_to_the_hand(
+        r#"[{"Move":{"what":{"Target":0},"to":"Hand"}}]"#,
+        "Return the target to its owner's hand?"
+    )]
+    #[case::third_from_the_top(
+        r#"[{"Move":{"what":"Triggering","to":{"Library":{"place":{"Below":2}}}}}]"#,
+        "Put it into its owner's library under the top 2 cards?"
+    )]
+    #[case::tap_or_untap(
+        r#"[{"TapOrUntap":{"what":{"Target":0}}}]"#,
+        "Tap or untap the target?"
+    )]
+    #[case::a_counter_removed(
+        r#"[{"RemoveCounters":{"from":"This","counter":{"Other":"menace"}}},{"Draw":{}}]"#,
+        "Remove a menace counter from this permanent?"
+    )]
+    #[case::a_counter_moved(
+        r#"[{"MoveCounters":{"from":"This","to":"Triggering"}}]"#,
+        "Move a counter from this permanent onto the other one?"
+    )]
+    #[case::a_sticker(
+        r#"[{"PutSticker":{"on":[{"Not":{"Type":"Land"}},{"OwnedBy":"You"}]}}]"#,
+        "Put a sticker on a nonland permanent you own?"
+    )]
+    #[case::a_sacrifice_first(
+        r#"[{"Sacrifice":{"filter":[{"Type":"Creature"}],"as":"s"}},{"BecomeMonarch":{}}]"#,
+        "Sacrifice a creature?"
+    )]
     #[case::pairing_with_the_creature_that_entered(
         r#"[{"Pair":{"what":"This","with":"Triggering"}}]"#,
         "Pair this creature with the creature that entered?"
@@ -2734,7 +3156,7 @@ mod tests {
     )]
     #[case::a_search_for_a_type_is_not_named(
         r#"[{"Search":{"filter":[{"Type":"Land"}],"as":"found"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]"#,
-        ""
+        "Search your library for a land card?"
     )]
     fn a_may_asks_what_its_effects_do_or_nothing(#[case] json: &str, #[case] expected: &str) {
         assert_eq!(may_words(json), expected);
@@ -2795,5 +3217,41 @@ mod tests {
         #[case] expected: &str,
     ) {
         assert_eq!(objects(from, min, most), expected);
+    }
+
+    #[rstest]
+    #[case::out_of_a_pile(
+        r#"{"Each":[{"Type":"Land"},{"In":"Library"}]}"#,
+        0,
+        1,
+        "Choose up to one land card."
+    )]
+    #[case::of_a_graveyard(
+        r#"{"Each":[{"Type":"Land"},{"In":"Graveyard"},{"OwnedBy":"You"}]}"#,
+        0,
+        2,
+        "Choose up to 2 land cards in your graveyard."
+    )]
+    fn cards_laid_out_are_called_cards(
+        #[case] from: &str,
+        #[case] min: usize,
+        #[case] most: usize,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(
+            choose_cards(&serde_json::from_str(from).unwrap(), min, most),
+            expected
+        );
+    }
+
+    #[rstest]
+    #[case(&["heads", "tails"], "heads or tails")]
+    #[case(&["Forest", "Plains", "Island"], "Forest, Plains, or Island")]
+    #[case(&["haste"], "haste")]
+    fn words_to_choose_from_are_listed_as_a_card_lists_them(
+        #[case] words: &[&str],
+        #[case] expected: &str,
+    ) {
+        assert_eq!(listed_or(words), expected);
     }
 }

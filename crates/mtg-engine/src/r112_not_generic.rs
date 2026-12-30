@@ -65,8 +65,17 @@ fn rank(symbol: ManaSymbol, mana: ManaType) -> Option<u8> {
         ManaSymbol::Hybrid(a, b) | ManaSymbol::HybridPhyrexian(a, b) if color(a) || color(b) => {
             Some(1)
         }
-        ManaSymbol::MonoHybrid(c) | ManaSymbol::ColorlessHybrid(c) if color(c) => Some(1),
-        ManaSymbol::ColorlessHybrid(_) | ManaSymbol::ColorlessPhyrexian
+        ManaSymbol::MonoHybrid(c)
+        | ManaSymbol::ColorlessHybrid(c)
+        | ManaSymbol::MonoHybridPhyrexian(c)
+        | ManaSymbol::ColorlessHybridPhyrexian(c)
+            if color(c) =>
+        {
+            Some(1)
+        }
+        ManaSymbol::ColorlessHybrid(_)
+        | ManaSymbol::ColorlessPhyrexian
+        | ManaSymbol::ColorlessHybridPhyrexian(_)
             if mana == ManaType::Colorless =>
         {
             Some(1)

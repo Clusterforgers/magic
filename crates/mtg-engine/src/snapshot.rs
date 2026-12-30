@@ -5,14 +5,15 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::ZoneKind;
-use mtg_cards::value::{CastWay, CounterKind};
+use mtg_cards::value::{Amount, CastWay, Condition, CounterKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 use serde::{Deserialize, Serialize};
 
-use crate::characteristics::{Characteristics, seen_as};
+use crate::ability_reader::keyword_abilities;
+use crate::characteristics::{Characteristics, base, seen_as};
 use crate::keywords::keywords_of;
-use crate::object::{FaceDown, ObjectRef};
+use crate::object::{FaceDown, GameObject, ObjectRef};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -24,6 +25,20 @@ pub struct CastRecord {
     pub from: ZoneKind,
     /// Who cast it.
     pub by: PlayerId,
+}
+
+/// What a permanent keeps of how it came to be: facts of the cast or the craft its abilities read after it has left
+/// (CR 608.2h).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct CameBy {
+    /// The conditions that held as it was cast (`Condition::AsCast`).
+    pub held: Vec<Condition>,
+    /// The amounts counted as it was cast (`Amount::CountedAsCast`), each with its number.
+    pub counted: Vec<(Amount, i64)>,
+    /// Whether it was cast at a time its caster couldn't have cast a sorcery.
+    pub off_sorcery_timing: bool,
+    /// The cards exiled to craft it (CR 702.167c).
+    pub crafted: Vec<ObjectRef>,
 }
 
 /// An object as it was at one moment; the engine keeps one in the places listed in `docs/cards-dsl.md` only.
@@ -127,6 +142,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub host: Option<ObjectRef>,
+    /// The player it was attached to: what "enchanted player" names once the Aura has left (CR 113.7a, 608.2h).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub host_player: Option<PlayerId>,
     /// Whether it was suspected (CR 701.60): "if the sacrificed creature was suspected" reads it after it has left.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(skip))]
@@ -162,6 +181,10 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub mana_value: Option<u32>,
+    /// What it kept of its cast or its craft; absent when there was nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub came_by: Option<Box<CameBy>>,
 }
 
 impl Snapshot {
@@ -178,14 +201,50 @@ impl Snapshot {
 pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
     let object = state.object(id)?;
     let (characteristics, controller) = seen_as(state, id)?;
-    Some(Snapshot {
+    let keywords = keywords_of(state, id);
+    Some(made_of(
+        state,
+        object,
+        (characteristics.into_owned(), controller),
+        keywords,
+    ))
+}
+
+/// The object `id`, which comes to be in the event being folded and stands in no zone's list yet, as it is now: the layers
+/// leave such an object out, so it is as it is printed and no pass over them is worked out for it.
+pub(crate) fn of_new(state: &GameState, id: ObjectId) -> Option<Snapshot> {
+    let shot = as_printed(state, id);
+    // A clone works out layers of its own, so the state's still wait for the next reading.
+    debug_assert!(
+        snapshot(&state.clone(), id) == shot,
+        "{id:?} is not as it is printed"
+    );
+    shot
+}
+
+/// The object `id` as it is with no effect applied to it.
+pub(crate) fn as_printed(state: &GameState, id: ObjectId) -> Option<Snapshot> {
+    let object = state.object(id)?;
+    let seen = (base(object), object.controller());
+    Some(made_of(state, object, seen, keyword_abilities(state, id)))
+}
+
+/// The snapshot of `object`, which the layers made what `seen` says with the keywords `keywords`.
+fn made_of(
+    state: &GameState,
+    object: &GameObject,
+    (characteristics, controller): (Characteristics, PlayerId),
+    keywords: Vec<&Keyword>,
+) -> Snapshot {
+    let id = object.id();
+    Snapshot {
         id,
         counter: object.counter(),
         controller,
         owner: object.owner(),
         zone: object.zone(),
-        characteristics: characteristics.into_owned(),
-        keywords: keywords_of(state, id).into_iter().cloned().collect(),
+        characteristics,
+        keywords: keywords.into_iter().cloned().collect(),
         counters: object.permanent().map_or_else(
             || {
                 object
@@ -219,7 +278,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         }),
         copy: copiable(object),
         merged: object.merged().map(|cards| match object.copy_effect() {
-            Some(copy) => Arc::new(copy.shown().clone()),
+            Some(copy) => Arc::clone(copy.shared()),
             None => cards.shared(),
         }),
         apart: crate::merged::become_apart(object),
@@ -232,6 +291,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
                     .and_then(crate::object::PermanentState::attached_to)
             })
             .flatten(),
+        host_player: state.player_host_of(id),
         tapped: object
             .permanent()
             .is_some_and(crate::object::PermanentState::tapped),
@@ -250,9 +310,41 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             .permanent()
             .and_then(crate::object::PermanentState::chosen)
             .cloned(),
-        shown: (!std::ptr::eq(object.card(), Arc::as_ptr(&object.def)))
-            .then(|| Arc::new(object.card().clone())),
+        shown: shown(object),
         mana_value: Some(object.mana_value()),
+        came_by: came_by(object),
+    }
+}
+
+/// What the object keeps of its cast or its craft, when there is anything.
+fn came_by(object: &crate::object::GameObject) -> Option<Box<CameBy>> {
+    let crafted = object
+        .permanent()
+        .map_or(&[][..], |permanent| &permanent.r6702_crafted);
+    let nothing = object.held_as_cast.is_empty()
+        && object.counted_as_cast.is_empty()
+        && !object.off_sorcery_timing
+        && crafted.is_empty();
+    (!nothing).then(|| {
+        Box::new(CameBy {
+            held: object.held_as_cast.clone(),
+            counted: object.counted_as_cast.clone(),
+            off_sorcery_timing: object.off_sorcery_timing,
+            crafted: crafted.to_vec(),
+        })
+    })
+}
+
+/// The card the object shows, when that is not its own.
+fn shown(object: &crate::object::GameObject) -> Option<Arc<CardDefinition>> {
+    let card = object.card();
+    if std::ptr::eq(card, Arc::as_ptr(&object.def)) {
+        return None;
+    }
+    let copied = object.copy_effect().map(crate::copies::CopyEffect::shared);
+    Some(match copied {
+        Some(copied) if std::ptr::eq(card, Arc::as_ptr(copied)) => Arc::clone(copied),
+        _ => Arc::new(card.clone()),
     })
 }
 
@@ -260,7 +352,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
 /// cards together (CR 707.2, 729.2a).
 fn copiable(object: &crate::object::GameObject) -> Option<Arc<CardDefinition>> {
     match (object.copy_effect(), object.merged()) {
-        (Some(copy), _) => Some(Arc::new(copy.shown().clone())),
+        (Some(copy), _) => Some(Arc::clone(copy.shared())),
         (None, Some(cards)) => Some(Arc::new(cards.copiable_card().copiable())),
         (None, None) => None,
     }
@@ -412,6 +504,7 @@ mod tests {
                 until_next_turn_of: None,
                 attached_by: None,
                 r6104_while_tapped: None,
+                ce8_until_left: None,
                 r707_static: None,
                 r115_until_face_down: false,
                 r513_until_end_step: false,

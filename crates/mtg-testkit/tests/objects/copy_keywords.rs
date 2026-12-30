@@ -240,14 +240,12 @@ fn ravenous_enters_with_x_counters_and_draws_only_for_five_or_more(
     let mut driver =
         Driver::from_scenario(table(seats, &["Aberrant"], lands(x as usize + 2, forest)))?;
     driver.begin_cast("Aberrant")?;
-    // With lands for nothing but the {1}{G}, X can only be 0 and is not asked.
-    if x > 0 {
-        let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
-            panic!("X comes first");
-        };
-        assert_eq!(options.max, Some(x));
-        driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
-    }
+    // With lands for nothing but the {1}{G}, X is told to be 0.
+    let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+        panic!("X comes first");
+    };
+    assert_eq!(options.max, Some(x));
+    driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
     driver.pass()?;
     driver.pass()?;

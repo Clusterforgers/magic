@@ -56,6 +56,7 @@
             "when": {
               "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
             },
+            "if": { "Compare": { "left": { "Count": ["This", "Solved"] }, "op": "Ge", "right": 1 } },
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }],
             "effects": [
               { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },

@@ -20,6 +20,7 @@ use mtg_core::mana::ManaCost;
 
 use crate::ability_reader;
 use crate::announce::{self, Granted};
+use crate::any_mana::AnyMana;
 use crate::attach;
 use crate::characteristics::controller_of;
 use crate::choose::announceable;
@@ -246,9 +247,29 @@ fn both_halves(card: &GameObject) -> bool {
     card.whole_card().layout == Layout::Split && card.face().is_none()
 }
 
+/// Whether nobody can cast the card `id` from the graveyard or library it lies in: no permission is in force, nothing gives
+/// a spell a way to be cast, no effect changes the card and it prints no way itself. Most cards of a long game are such.
+fn lies_shut(state: &GameState, id: ObjectId) -> bool {
+    state.object(id).is_some_and(|card| {
+        matches!(card.zone(), Zone::Graveyard(_) | Zone::Library(_))
+            && crate::card_facts::prints_no_way(card)
+            && cast_permissions(state).is_empty()
+            && state.rules().ce6_graveyards_as_own.is_empty()
+            && state.layers().get(id).is_none()
+            && crate::spell_keywords::gives_none(state)
+    })
+}
+
 /// Every way `player` may cast the card `id` from where it is, whatever the timing and the mana in hand. Each way takes
 /// the required additional costs of the card (`announce/required.rs`).
 pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
+    if lies_shut(state, id) {
+        debug_assert!(
+            listed_in(state, player, id, true).is_empty(),
+            "a card passed over has a way to be cast"
+        );
+        return Vec::new();
+    }
     crate::faces::remembered(state, crate::faces::ways_table, (player, id), || {
         let mut ways = allowed(state, player, id, listed(state, player, id));
         // The bans in force are asked about the card where it is, what lets it be cast about the player's own graveyard.
@@ -385,29 +406,6 @@ fn with_required(state: &GameState, player: PlayerId, id: ObjectId, ways: Vec<Wa
     })
 }
 
-/// Mana of any color or type may pay for a cast through a permission that says so (CR 609.4b): the ways cost the same total
-/// in generic mana.
-fn spend_as_any(permissions: &[&Cast], ways: &mut [Way], printed: Option<&ManaCost>) {
-    if permissions
-        .iter()
-        .any(|permission| matches!(permission.spend_as, SpendAs::AnyColor | SpendAs::AnyType))
-    {
-        // Mana of any color still does not pay `{C}`; only mana of any type does.
-        let any_type = permissions
-            .iter()
-            .any(|permission| permission.spend_as == SpendAs::AnyType);
-        for way in ways {
-            way.mana = way.cost(printed).map(|cost| {
-                if any_type {
-                    cost.paid_by_any_mana()
-                } else {
-                    cost.paid_by_any_color()
-                }
-            });
-        }
-    }
-}
-
 /// The ways of an emerge cost a static ability gives the spell (`given`, [`crate::spell_keywords::given_to_spell`]) and
 /// its card does not have ("Each creature spell you cast has emerge", CR 702.119).
 fn r5510_given_emerge(
@@ -497,7 +495,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         .filter(|permission| permission.covers(state, player, card))
         .collect();
     let instant = ep29_instant(state, card, &permissions);
-    let ep29_paid_flash = ep29_paid_flash(state, player, &permissions, !instant && in_hand);
+    let ep29_paid_flash = ep29_paid_flash(state, player, &permissions, !instant);
     let mut ways = Vec::new();
     let printed = card.card().mana_cost.as_ref();
     // Cast for its mana cost from a hand, or from the zone a permission names, which may add costs.
@@ -512,6 +510,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         Some(ep29_paid_flash.unwrap_or_default())
     } else {
         permit_costs::added(by_permission.iter().copied())
+            .map(|added| added.and(ep29_paid_flash.unwrap_or_default()))
     };
     // A cost paid rather than the mana cost is open wherever the card is cast for its mana cost.
     let here = added.is_some();
@@ -560,6 +559,7 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
+    mp5_two_costs::tell_apart(&mut ways, CastWay::Emerge);
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
         if let Some(way) = keyword_way(state, player, id, keyword, (here, closed), instant) {
@@ -599,7 +599,6 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
                 }),
             ));
         }
-        spend_as_any(&permissions, &mut ways, printed);
     }
     ways.extend(prototype_instead(state, player, id, instant));
     ep24_rule_costs(state, player, id, &mut ways, printed);
@@ -619,8 +618,8 @@ fn ep29_instant(state: &GameState, card: &GameObject, permissions: &[&Cast]) -> 
 }
 
 /// "You may cast this spell as though it had flash if you pay {2} more": when `player` could not cast a sorcery now, a cast
-/// from a hand goes through such a permission and pays what it adds (CR 601.3b); `None` when no such permission is open. `open`
-/// is false for a card cast from elsewhere or one that may be cast as an instant anyway.
+/// goes through such a permission and pays what it adds (CR 601.3b); `None` when no such permission is open. `open` is
+/// false for a card that may be cast as an instant anyway.
 fn ep29_paid_flash(
     state: &GameState,
     player: PlayerId,
@@ -645,13 +644,8 @@ fn ep24_rule_costs(
     ways: &mut [Way],
     printed: Option<&ManaCost>,
 ) {
-    let spend_as = crate::rules::ep24_spend_as(state, player, Some(id), None);
     for way in ways {
-        let cost = way.cost(printed).map(|cost| match spend_as {
-            SpendAs::AnyType => cost.paid_by_any_mana(),
-            SpendAs::AnyColor => cost.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => cost,
-        });
+        let cost = way.cost(printed);
         // A next-spell rule lets any mana pay the mana cost itself, not a cost paid in its place.
         let cost = match way.alternative {
             None => {
@@ -1089,14 +1083,43 @@ fn keyword_way(
         (mana_only(cost)?, Vec::new())
     };
     let x = "{X}".repeat(usize::try_from(cost_x).unwrap_or(0));
-    Some(Way {
+    let made = Way {
         alternative: Some(way),
         label: format!("{name} {x}{}", cost_words(&mana, &parts)),
         mana: Some(mana),
         instant,
         variant: 0,
         parts,
+    };
+    Some(if instant {
+        made
+    } else {
+        ce8_paid_flash(state, player, id, made)
     })
+}
+
+/// The way with the cost paid too that lets the card be cast as though it had flash, while no sorcery could be cast.
+fn ce8_paid_flash(state: &GameState, player: PlayerId, id: ObjectId, way: Way) -> Way {
+    if !cast_permissions(state)
+        .iter()
+        .any(|permission| permission.flash && permission.additional.is_some())
+    {
+        return way;
+    }
+    let Some(card) = state.object(id) else {
+        return way;
+    };
+    let permissions: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.covers(state, player, card))
+        .collect();
+    match ep29_paid_flash(state, player, &permissions, true) {
+        Some(added) => Way {
+            instant: true,
+            ..added.onto(way, None)
+        },
+        None => way,
+    }
 }
 
 /// The one way a land card is cast: face down, when it has morph, megamorph or disguise, from its owner's hand or through a
@@ -1454,13 +1477,7 @@ fn granted_before_required(
         .map(|cost| Way {
             alternative: None,
             label: format!("Cast for {cost}"),
-            // Mana of any type or colour may pay it (CR 609.4b): the colours of the cost need no mana of their own.
-            mana: match granted.spend_as {
-                SpendAs::AnyType => Some(cost.paid_by_any_mana()),
-                SpendAs::AnyColor => Some(cost.paid_by_any_color()),
-                // The payment itself carries which mana pays what (`Spend::r111_pays`).
-                SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => None,
-            },
+            mana: None,
             instant: true,
             variant: 0,
             parts: Vec::new(),
@@ -1746,6 +1763,8 @@ pub(crate) fn grantable_as_is(
     let base = help::offered(state, player, id, &[], None);
     granted_ways(state, player, id, granted).iter().any(|way| {
         let help = help_in(state, player, id, &base, &way.parts);
+        let any = AnyMana::of(state, player, id, granted.spend_as, !help.is_empty());
+        let spend = any.spend(spend.clone());
         let paid = |cost: &ManaCost| {
             announce::payable(
                 state,
@@ -1759,7 +1778,14 @@ pub(crate) fn grantable_as_is(
                 |total| {
                     let life =
                         crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
-                    can_afford_with(total, seat.mana(), &sources, help.help(), life, &spend)
+                    can_afford_with(
+                        &any.cost(total),
+                        seat.mana(),
+                        &sources,
+                        help.help(),
+                        life,
+                        &spend,
+                    )
                 },
             )
         };
@@ -1830,6 +1856,9 @@ pub(crate) fn castable_now(
     sources: &[ManaOption],
     life: i32,
 ) -> bool {
+    if lies_shut(state, id) {
+        return false;
+    }
     if faces::is_multi_face(state, id) {
         return !faces::castable_faces(state, player, id, pool, sources, life).is_empty();
     }
@@ -1963,7 +1992,8 @@ fn hindrance_noting(
         };
         let help = help_in(state, player, id, &base, &way.parts);
         // A bestowed spell is an Aura spell and a face-down one a plain creature spell, whose mana restrictions read it so.
-        let spend = printed_spend.clone().cast_as(way.alternative);
+        let any = AnyMana::of(state, player, id, SpendAs::Normal, !help.is_empty());
+        let spend = any.spend(printed_spend.clone().cast_as(way.alternative));
         let cost = way
             .cost(card.card().mana_cost.as_ref())
             .map(|cost| crate::c9_emerge_ways::c9_emerge_offered(state, player, id, way, cost));
@@ -1977,7 +2007,7 @@ fn hindrance_noting(
                     way.alternative,
                 ),
                 cost,
-                |total| can_afford_with(total, pool, sources, help.help(), life, &spend),
+                |total| can_afford_with(&any.cost(total), pool, sources, help.help(), life, &spend),
             )
         };
         match cost.as_ref().map(paid) {
@@ -2093,8 +2123,10 @@ pub(crate) fn why_as_is(
             } else {
                 crate::commanders::tax_for(state, id)
             };
+            let helped = !help::offered(state, player, id, &[], None).is_empty();
+            let any = AnyMana::of(state, player, id, SpendAs::Normal, helped);
             Some(crate::why::mana(
-                asked.into_inner().unwrap_or(cost),
+                any.cost(&asked.into_inner().unwrap_or(cost)).into_owned(),
                 pool,
                 sources,
                 tax,

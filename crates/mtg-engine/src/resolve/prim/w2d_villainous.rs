@@ -4,7 +4,7 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::table_words;
 use mtg_cards::effect::Effect;
-use mtg_cards::modify::Modification;
+use mtg_cards::modify::{Duration, Modification};
 use mtg_cards::refs::Ref;
 use mtg_core::ids::PlayerId;
 
@@ -38,7 +38,7 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
             other => other,
         };
     }
-    let asked = wording::may(effects);
+    let asked = wording::may_whole(effects);
     let sentence = || {
         let spell = |effects: Vec<Effect>| {
             table_words(&Ability::Spell {
@@ -62,11 +62,25 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
     let text = if text.is_empty() {
         either_label(effects)
             .or_else(|| gained_label(effects))
+            .or_else(|| super::ce7_chosen_words::label(effects))
+            .or_else(|| super::ce7_chosen_words::from_exile(effects))
+            .or_else(|| super::ce7_chosen_words::put(effects))
+            .or_else(|| super::ce7_chosen_words::plain(effects))
+            .or_else(|| super::ce8_option_words::label(effects))
+            .or_else(|| each_label(effects))
             .unwrap_or_else(|| fallback.to_owned())
     } else {
         text
     };
     ChoiceOption::Label(text)
+}
+
+/// The words of an option that does `effects`; `None` while it has none and is offered by its place.
+pub fn option_words(effects: &[Effect]) -> Option<String> {
+    match w2d_label(effects, "") {
+        ChoiceOption::Label(text) if !text.is_empty() => Some(text),
+        _ => None,
+    }
 }
 
 /// The words of an option that is a choice itself ("your choice of flying, vigilance, or lifelink" asks twice): both of
@@ -79,14 +93,45 @@ fn either_label(effects: &[Effect]) -> Option<String> {
         ChoiceOption::Label(text) if !text.is_empty() => Some(text),
         _ => None,
     };
-    Some(format!("{}, or {}", words(first)?, words(second)?))
+    let first = words(first)?;
+    let second = words(second)?;
+    let second = second
+        .get(..1)
+        .map(|letter| letter.to_ascii_lowercase() + &second[1..])
+        .unwrap_or(second);
+    Some(format!(
+        "{}, or {second}",
+        first.strip_prefix("You may ").unwrap_or(&first)
+    ))
 }
 
-/// The words of keywords a target of the ability gains: "Gains flying until end of turn".
+/// The words of several effects one after the other, or none when one of them has none.
+fn each_label(effects: &[Effect]) -> Option<String> {
+    let done: Vec<&Effect> = effects
+        .iter()
+        .filter(|effect| !matches!(effect, Effect::Bind { .. }))
+        .collect();
+    if done.len() == effects.len() && done.len() < 2 {
+        return None;
+    }
+    let words = |effect: &&Effect| match w2d_label(std::slice::from_ref(*effect), "") {
+        ChoiceOption::Label(text) if !text.is_empty() => Some(text),
+        _ => None,
+    };
+    let said: Vec<String> = done.iter().map(words).collect::<Option<_>>()?;
+    (!said.is_empty()).then(|| said.join(". "))
+}
+
+/// The question of a "may" before a choice of two effects: both of them, or none when one has no words.
+pub(super) fn ce7_either_question(effects: &[Effect]) -> Option<String> {
+    either_label(effects).map(|said| format!("{said}?"))
+}
+
+/// The words of keywords one object gains: "Gains flying until end of turn", "Gains flying" for good.
 fn gained_label(effects: &[Effect]) -> Option<String> {
     let [
         Effect::Continuous {
-            affected: Ref::Target(_),
+            affected: Ref::Target(_) | Ref::Bound(_) | Ref::This | Ref::Triggering,
             mods,
             duration,
         },
@@ -103,13 +148,22 @@ fn gained_label(effects: &[Effect]) -> Option<String> {
     let of_source = Effect::Continuous {
         affected: Ref::This,
         mods: mods.clone(),
-        duration: duration.clone(),
+        duration: if *duration == Duration::Forever {
+            Duration::UntilEndOfTurn
+        } else {
+            duration.clone()
+        },
     };
     let text = table_words(&Ability::Spell {
         targets: Vec::new(),
         effects: vec![of_source],
     })?;
     let (_, gains) = text.trim_end_matches('.').split_once("gains ")?;
+    let gains = if *duration == Duration::Forever {
+        gains.trim_end_matches(" until end of turn")
+    } else {
+        gains
+    };
     Some(format!("Gains {gains}"))
 }
 
@@ -331,7 +385,11 @@ mod tests {
     )]
     #[case::a_choice_within(
         r#"[{"Either":{"first":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Vigilance"}],"duration":"UntilEndOfTurn"}}],"second":[{"Draw":{}}]}}]"#,
-        "Gains vigilance until end of turn, or Draw a card"
+        "Gains vigilance until end of turn, or draw a card"
+    )]
+    #[case::an_upkeep_paid_for_each_counter(
+        r#"[{"RepeatWhile":{"condition":{"Compare":{"left":1,"op":"Ge","right":1}},"effects":[{"Choose":{"from":"Opponents","as":"o"}},{"GainLife":{"who":{"Bound":"o"},"amount":1}}],"most":20,"times":{"Counters":{"on":"This","counter":{"Other":"age"}}}}}]"#,
+        "An opponent gains 1 life, once for each counter"
     )]
     fn an_option_says_what_the_target_gains(#[case] effects: &str, #[case] said: &str) {
         let effects: Vec<Effect> = serde_json::from_str(effects).unwrap();
@@ -347,5 +405,65 @@ mod tests {
             play(&game(), Vec::new(), r#"{"Draw":{}}"#),
             Err(ResolveError::Invalid(message)) if message.contains("VillainousChoice")
         ));
+    }
+
+    /// The options of the choices in `value` that have no words, each with the card.
+    fn wordless(value: &serde_json::Value, name: &str, found: &mut Vec<String>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                for (key, body) in map {
+                    let lists: Vec<&serde_json::Value> = match key.as_str() {
+                        "OneOf" => (body["options"].as_array().into_iter().flatten()).collect(),
+                        "Either" | "VillainousChoice" => vec![&body["first"], &body["second"]],
+                        _ => Vec::new(),
+                    };
+                    for list in lists {
+                        if let Ok(effects) = serde_json::from_value::<Vec<Effect>>(list.clone())
+                            && w2d_label(&effects, "") == ChoiceOption::Label(String::new())
+                        {
+                            found.push(format!("{name}: {list}"));
+                        }
+                    }
+                    wordless(body, name, found);
+                }
+            }
+            serde_json::Value::Array(items) => {
+                for item in items {
+                    wordless(item, name, found);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn ce7_the_options_of_the_cards_are_offered_in_words() {
+        let mut found = Vec::new();
+        for dir in ["../mtg-cards/cards", "../mtg-cli/drafts"] {
+            for file in std::fs::read_dir(dir).unwrap() {
+                let path = file.unwrap().path();
+                if path.extension().is_none_or(|kind| kind != "json") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).unwrap();
+                // Reading a file is the slow part: most cards ask no such choice.
+                if ["\"OneOf\"", "\"Either\"", "\"VillainousChoice\""]
+                    .iter()
+                    .any(|choice| text.contains(choice))
+                {
+                    let card: serde_json::Value = serde_json::from_str(&text).unwrap();
+                    wordless(
+                        &card,
+                        path.file_stem().unwrap().to_str().unwrap(),
+                        &mut found,
+                    );
+                }
+            }
+        }
+        assert!(
+            found.is_empty(),
+            "options offered by their place alone:\n{}",
+            found.join("\n")
+        );
     }
 }

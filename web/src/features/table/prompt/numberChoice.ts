@@ -68,3 +68,21 @@ export function rangeWords(options: NumberOptions): string {
   const range = options.max === null ? `${options.min} or more` : `From ${options.min} to ${options.max}`
   return except.length === 0 ? `${range}.` : `${range}, except ${except.join(', ')}.`
 }
+
+/** What an answer leaves for the X still to come: "X is 0", "X up to 2"; undefined when none comes. */
+export function xLeftWords(most: number | undefined): string | undefined {
+  if (most === undefined) return undefined
+  return most === 0 ? 'X is 0' : `X up to ${most}`
+}
+
+/** The most X can still be with the number `n` (`NumberOptions.x_left`), undefined when no X follows. */
+export const xLeftAt = (options: NumberOptions, n: number): number | undefined =>
+  options.x_left?.[n - options.min]
+
+/** What the button that gives `n` says: the X it sets, how often a cost is paid, else the number. */
+export function numberWords(text: string, n: number): string {
+  if (/\bX\b/u.test(text)) return `X = ${n}`
+  if (/^(?:Choose how many times|How many times)\b/u.test(text))
+    return n === 1 ? 'Once' : n === 0 ? 'Not at all' : `${n} times`
+  return `Choose ${n}`
+}

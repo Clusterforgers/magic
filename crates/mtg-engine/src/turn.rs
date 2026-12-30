@@ -353,6 +353,11 @@ impl TurnState {
         self.r306_seen |= bit;
     }
 
+    /// Whether the turn has more than one `step`, the one that begins included.
+    pub(crate) fn rul6_again(&self, step: Step) -> bool {
+        self.r306_again & step_bit(step) != 0
+    }
+
     /// The mark of the combat phase under way when an effect added it, 0 otherwise (`Duration::R109ThatCombat`).
     pub const fn r109_combat_mark(&self) -> u32 {
         self.r109_combat

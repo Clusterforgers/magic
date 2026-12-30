@@ -12,6 +12,8 @@ mod anchor;
 pub(crate) mod assist;
 pub(crate) mod barred;
 mod c9_emerge_reduce;
+mod ce7_payable;
+mod ce8_scarce_half;
 pub(crate) mod companion;
 mod division;
 mod dk1c5_unlock;
@@ -107,7 +109,7 @@ pub(crate) enum What {
     /// An activated ability of a permanent.
     Ability(AbilityRef),
     /// A triggered ability that waits in the queue; its targets are chosen as it goes on the stack (CR 603.3d).
-    Trigger(Box<PendingTrigger>),
+    Trigger(Arc<PendingTrigger>),
     /// An attack declared whose cost is not paid yet (CR 508.1h); only its payment is asked (`attack_tax`).
     Attack(Vec<(ObjectId, AttackTarget)>, crate::combat::AttackExtras),
     /// A block declared whose cost is not paid yet (CR 509.1d); only its payment is asked (`block_tax`).
@@ -552,8 +554,8 @@ impl Pending {
     }
 
     /// The announcement of a triggered ability that waits in the queue.
-    pub(crate) fn trigger(player: PlayerId, waiting: PendingTrigger) -> Self {
-        Pending::new(player, What::Trigger(Box::new(waiting)))
+    pub(crate) fn trigger(player: PlayerId, waiting: Arc<PendingTrigger>) -> Self {
+        Pending::new(player, What::Trigger(waiting))
     }
 
     /// An announcement whose needs are given instead of read from the rules, to try the steps a card cannot ask for yet.
@@ -938,6 +940,7 @@ impl Pending {
             face: name,
             ability,
             trigger,
+            x: self.choices.x,
         })
     }
 }
@@ -959,6 +962,8 @@ pub struct Announcing<'a> {
     pub ability: Option<usize>,
     /// What triggered, for a triggered ability.
     pub trigger: Option<&'a Triggered>,
+    /// The X announced for it, once it is.
+    pub x: Option<u32>,
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen

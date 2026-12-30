@@ -4,6 +4,8 @@
 //! Every permanent is open to every player, so the count of a seat is the same for everybody. What only a hand would
 //! add (a Spirit Guide, a cost that exiles or discards a card from the hand) is left out for each seat alike.
 
+mod reach;
+
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
@@ -14,15 +16,12 @@ use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 
 use crate::abilities::AbilityRef;
 use crate::characteristics::{characteristics, controller_of_object};
-use crate::mana::{ManaOption, ManaPool, auto_payment, can_afford, usable};
+use crate::mana::{ManaOption, ManaPool, usable};
 use crate::mana_bonus::Bonuses;
 use crate::object::GameObject;
 use crate::spend::Spend;
 use crate::state::GameState;
 use crate::zones::Zone;
-
-/// The most mana the solver is asked for beyond what the sources without a price make.
-const MOST_ASKED: u32 = 64;
 
 /// One way to tap a source for mana with the changes other permanents make to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -203,6 +202,7 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     let (pool, life) = (seat.mana(), seat.life());
     let mut own = crate::mana_ability::own_options(state, player);
     own.extend(crate::mana_ability::r6051_emblem_options(state, player));
+    own.extend(crate::r281_mana_at_priority::on_the_board(state, player));
     let own = own
         .into_iter()
         .filter(|option| !option.priority_only && is_public(state, option))
@@ -212,14 +212,28 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     let spend = Spend::other();
     let options: Vec<ManaOption> = traced.iter().map(|one| one.option.clone()).collect();
     let open = usable(&options, &spend, life);
-    let used = if open.iter().all(needs_no_payment) {
-        best_of(
-            traced
-                .iter()
-                .filter(|one| open.iter().any(|option| option.source == one.option.source)),
-        )
-    } else {
-        solved(&traced, &open, pool, life, &spend)
+    let free = best_of(traced.iter().filter(|one| {
+        needs_no_payment(&one.option)
+            && open.iter().any(|option| option.source == one.option.source)
+    }));
+    let reach = (!open.iter().all(needs_no_payment)).then(|| {
+        let made: i32 = free.iter().map(|one| one.net()).sum();
+        let made = u32::try_from(made).unwrap_or(0);
+        reach::reach(reach::Asked {
+            open: open.to_vec(),
+            pool: pool.clone(),
+            life,
+            least: pool.total().saturating_add(made),
+        })
+    });
+    // Sources that ask for something themselves (a Signet's {1}, a creature to tap) are those of the largest payment of
+    // generic mana the solver finds, where it beats the sources that ask for nothing.
+    let used = match reach.as_ref().and_then(|reach| reach.taps.as_ref()) {
+        Some(taps) => taps
+            .iter()
+            .filter_map(|tap| traced.iter().find(|one| one.option.source == *tap))
+            .collect(),
+        None => free,
     };
     let floating = pool.total();
     let made: i32 = used.iter().map(|one| one.net()).sum();
@@ -227,7 +241,10 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     parts.extend(limited(state, pool, &traced, &spend));
     ManaNow {
         total: floating.saturating_add(u32::try_from(made).unwrap_or(0)),
-        kinds: ManaType::ALL.map(|kind| most_of(kind, &open, pool, life, &spend)),
+        kinds: reach.map_or_else(
+            || ManaType::ALL.map(|kind| pool.get(kind).saturating_add(sum_of(Some(kind), &open))),
+            |reach| reach.kinds,
+        ),
         parts,
     }
 }
@@ -244,45 +261,6 @@ fn best_of<'a>(options: impl Iterator<Item = &'a Traced>) -> Vec<&'a Traced> {
     best.into_values().collect()
 }
 
-/// The uses that make the most for sources that ask for something themselves (a Signet's {1}, a creature to tap): those of
-/// the largest payment of generic mana the solver finds, where it beats the sources that ask for nothing.
-fn solved<'a>(
-    traced: &'a [Traced],
-    open: &[ManaOption],
-    pool: &ManaPool,
-    life: i32,
-    spend: &Spend,
-) -> Vec<&'a Traced> {
-    let free = best_of(traced.iter().filter(|one| {
-        needs_no_payment(&one.option)
-            && open.iter().any(|option| option.source == one.option.source)
-    }));
-    let made: i32 = free.iter().map(|one| one.net()).sum();
-    let least = pool
-        .total()
-        .saturating_add(u32::try_from(made).unwrap_or(0));
-    let mut total = most(None, open, pool, life, spend);
-    while total > least {
-        if let Some(payment) = auto_payment(&cost_of(None, total), pool, open, life, spend) {
-            return payment
-                .taps
-                .iter()
-                .filter_map(|tap| traced.iter().find(|one| one.option.source == *tap))
-                .collect();
-        }
-        total -= 1;
-    }
-    free
-}
-
-/// The most mana of `kind` the open sources make with the pool.
-fn most_of(kind: ManaType, open: &[ManaOption], pool: &ManaPool, life: i32, spend: &Spend) -> u32 {
-    if open.iter().all(needs_no_payment) {
-        return pool.get(kind).saturating_add(sum_of(Some(kind), open));
-    }
-    most(Some(kind), open, pool, life, spend)
-}
-
 /// The mana one use of each source makes, of `kind` alone when it is given, whatever a use costs.
 fn sum_of(kind: Option<ManaType>, options: &[ManaOption]) -> u32 {
     let mut best: BTreeMap<ObjectId, u32> = BTreeMap::new();
@@ -292,30 +270,6 @@ fn sum_of(kind: Option<ManaType>, options: &[ManaOption]) -> u32 {
         *kept = (*kept).max(made);
     }
     best.values().fold(0, |sum, made| sum.saturating_add(*made))
-}
-
-/// The largest cost of `kind` (generic when none) the solver can pay, looked for upwards from what the sources without a
-/// price of their own make.
-fn most(
-    kind: Option<ManaType>,
-    open: &[ManaOption],
-    pool: &ManaPool,
-    life: i32,
-    spend: &Spend,
-) -> u32 {
-    let floating = kind.map_or_else(|| pool.total(), |kind| pool.get(kind));
-    let free: Vec<ManaOption> = open
-        .iter()
-        .filter(|one| needs_no_payment(one))
-        .cloned()
-        .collect();
-    let least = floating.saturating_add(sum_of(kind, &free));
-    if kind.is_some() && least == 0 && sum_of(kind, open) == 0 {
-        return 0;
-    }
-    (least..least.saturating_add(MOST_ASKED))
-        .find(|n| !can_afford(&cost_of(kind, n + 1), pool, open, life, spend))
-        .unwrap_or(least)
 }
 
 /// The parts of the total: the pool, the lands and creatures of one mana, the rest by name, then what others add.

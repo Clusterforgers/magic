@@ -100,6 +100,13 @@
     /* Its press areas reach over the lines beside it. */
     position: relative;
     z-index: 1;
+    /* As high as its buttons, whose press areas reach up over the question and leave the answers theirs. */
+    padding-block: 0;
+    border-width: 0;
+    box-shadow: 0 0 0 1px var(--border);
+    & button::before {
+      inset-block: -0.625rem -0.125rem;
+    }
   }
   &[data-home='dock'] > [data-slot='response-clock'],
   &[data-home='bar'] > [data-slot='response-clock'] {
@@ -328,6 +335,9 @@
         inset: 1px 0 -0.8125rem;
       }
     }
+  }
+  &[data-home='bar']:has(> [data-slot='same-answer']) {
+    row-gap: 0.125rem;
   }
   &[data-home='bar']:has(> [data-slot='same-answer']) [data-slot='prompt-text'] {
     font-size: 0.875rem;
@@ -946,24 +956,30 @@
 }
 
 /*
- * A phone's bar quotes the clause on the rest of the question's line: the question keeps the width its words need, the
- * quote takes what is left, cut to one line, and below 5rem only its mark stays. The press area reaches 2rem high
- * without growing the line.
+ * A phone's bar quotes the clause in the free room under the question, in up to three lines, in four while no
+ * answer stands below it and in fewer where the question takes more than one or quick buttons stand there. A press
+ * opens the card's words. The press area reaches over the free room without growing the line.
  */
 @utility asked-quote-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.25rem;
-  flex: 1 1 0;
-  min-width: 1.75rem;
-  margin-block: -0.5rem;
-  padding-block: 0.5rem;
-  min-height: 2rem;
-  container-type: inline-size;
+  order: 1;
+  flex: 1 0 100%;
+  line-height: 0.9375rem;
+  min-width: 0;
+  position: relative;
   text-align: start;
   border-radius: 0.25rem;
   cursor: pointer;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem 0;
+    min-height: 2.75rem;
+  }
   & svg {
+    margin-block-start: 0.0625rem;
     color: var(--turn-you);
   }
   &:focus-visible {
@@ -973,16 +989,76 @@
     background: color-mix(in oklch, var(--turn-you) 15%, transparent);
   }
   & [data-slot='asked-quote-words'] {
-    display: block;
-  }
-  @container (width < 5rem) {
-    & [data-slot='asked-quote-words'] {
-      display: none;
-    }
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
   }
 }
-[data-slot='prompt-sentence']:has(> [data-slot='asked-quote']) > [data-slot='prompt-text'] {
-  flex: 0 1 auto;
+.decision-home[data-home='bar'] {
+  /* The controls of the line above are drawn 32 px high and pressed down to the question, so the quote has their room. */
+  &:has(> [data-slot='prompt-sentence'] > [data-slot='asked-quote']) {
+    row-gap: 0.125rem;
+    & > [data-slot='bar-stack'],
+    & > [data-slot='home-stops'] > button {
+      --hit-shift: 6px;
+      height: 2rem;
+      min-height: 0;
+    }
+  }
+  & > [data-slot='prompt-sentence']:has(> [data-slot='asked-quote']) {
+    flex-wrap: wrap;
+    row-gap: 0;
+    & > [data-slot='prompt-text'] {
+      flex: 1 1 calc(100% - 1.75rem);
+    }
+  }
+  /* Lines closer together, in the same size: a smaller one could take a line less and be measured back again. */
+  &:not(:has(> [data-slot='same-answer'])) > [data-slot='prompt-sentence']:has(> [data-slot='asked-quote']) {
+    margin-block-start: -1px;
+    &:not([data-long]) .prompt-sentence-clamp {
+      line-height: 1.125rem;
+    }
+  }
+  & > [data-slot='prompt-sentence'][data-lines='2'] [data-slot='asked-quote-words'] {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  &:not(:has(> [data-slot='prompt-actions'] > *)) [data-slot='asked-quote-words'] {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  &:has(> [data-slot='prompt-choices'] > [data-slot='quick-select']) [data-slot='asked-quote-words'],
+  &:has(> [data-slot='prompt-meter'] [data-slot='run-dots'])
+    > [data-slot='prompt-sentence'][data-lines='2']
+    [data-slot='asked-quote-words'],
+  & > [data-slot='prompt-sentence'][data-lines='3'] [data-slot='asked-quote-words'] {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  /* Where the reading's line holds for how many triggers the answer stands, no line is free: the quote takes the rest of the question's, and below 5rem only its mark stays. */
+  &:has(> [data-slot='same-answer']) > [data-slot='prompt-sentence']:has(> [data-slot='asked-quote']) {
+    flex-wrap: nowrap;
+    & > [data-slot='prompt-text'] {
+      flex: 0 1 auto;
+    }
+    & > [data-slot='asked-quote'] {
+      order: 0;
+      flex: 1 1 0;
+      min-width: 1.75rem;
+      container-type: inline-size;
+      & [data-slot='asked-quote-words'] {
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+      }
+      @container (width < 5rem) {
+        & [data-slot='asked-quote-words'] {
+          display: none;
+        }
+      }
+    }
+  }
 }
 
 /* A row of the column: a number, a picture, a name over a line of words, and controls at the end. */

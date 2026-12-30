@@ -1,0 +1,569 @@
+=== Sauron, the Necromancer 2: the token is a black Wraith and no Giant, and a copy of it too
+players 2
+bf 0 Sauron, the Necromancer; Island*4
+hand 0 Cackling Counterpart; Cackling Counterpart
+gy 0 Hill Giant
+do
+until Att
+attack Sauron, the Necromancer>1
+target gy:Hill Giant
+settle
+is Hill Giant Wraith
+is Hill Giant Black
+isnt Hill Giant Red
+isnt Hill Giant Giant
+pt Hill Giant 3/3
+until Main2
+cast Cackling Counterpart > Hill Giant
+settle
+is Hill Giant~2 Wraith
+is Hill Giant~2 Menace
+isnt Hill Giant~2 Giant
+pt Hill Giant~2 3/3
+=== Crystal Shard 1: one blue mana is enough
+players 2
+bf 0 Crystal Shard; Island
+bf 1 Memnite
+do
+act Crystal Shard#1 > Memnite
+settle
+n
+zone hand 1 Memnite
+taps 0 1
+=== Crystal Shard 1: three of any color are enough
+players 2
+bf 0 Crystal Shard; Forest*3
+bf 1 Memnite
+do
+act Crystal Shard#0 > Memnite
+settle
+n
+zone hand 1 Memnite
+taps 0 3
+=== Baleful Mastery 2: cast for nothing no opponent draws
+players 2
+bf 0 Omniscience
+bf 1 Hill Giant
+hand 0 Baleful Mastery
+do
+cast Baleful Mastery > Hill Giant
+settle
+size hand 1 0
+zone exile Hill Giant
+=== Baleful Mastery 3, 5: made dearer the cost was still paid, and the opponent is chosen on resolution
+players 4
+bf 0 Swamp*3; Thalia, Guardian of Thraben
+bf 1 Hill Giant
+hand 0 Baleful Mastery
+do
+cast Baleful Mastery
+target Hill Giant
+taps 0 3
+stack 1
+settle
+opt 1
+settle
+size hand 1 0
+size hand 2 1
+zone exile Hill Giant
+=== Squad Commander 5: each kind counts once and none is asked for
+players 2
+bf 0 Plains*4; Champion of the Parish; Memnite; Serra Ascendant; Azorius Guildmage*2; Champion of the Parish; Ornithopter
+hand 0 Squad Commander
+do
+cast Squad Commander
+settle
+count 0 Kor Warrior 2
+=== Aurelia, Exemplar of Justice 1, 3: what it got before the attack it keeps in another color
+players 2
+bf 0 Aurelia, Exemplar of Justice; Hill Giant; Mountain; Island*2
+hand 0 Cerulean Wisps
+do
+until Begin
+target Hill Giant
+settle
+pt Hill Giant 5/3
+is Hill Giant Trample
+cast Cerulean Wisps > Hill Giant
+settle
+isnt Hill Giant Red
+is Hill Giant Trample
+pt Hill Giant 5/3
+=== Defiler of Vigor 1: with two green in the cost life is paid for one
+players 2
+bf 0 Defiler of Vigor; Forest*2
+hand 0 Grizzly Bears; Leatherback Baloth
+do
+cast Leatherback Baloth
+life 0 18
+taps 0 2
+=== Defiler of Vigor 2: no Phyrexian mana symbols come into the cost
+players 2
+bf 0 Defiler of Vigor; Rage Extractor; Forest*2
+hand 0 Leatherback Baloth
+do
+cast Leatherback Baloth
+life 0 18
+stack 2
+settle
+life 1 20
+=== Battlegate Mimic 1: counters and later settings stay, an earlier one is overwritten
+players 2
+bf 0 Battlegate Mimic !p1; Mountain*3; Plains*3; Island*2
+hand 0 Lightning Helix; Turn to Frog; Lightning Helix
+do
+cast Turn to Frog > Battlegate Mimic
+pt Battlegate Mimic 3/2
+settle
+pt Battlegate Mimic 2/2
+=== Battlegate Mimic 1, 3: a later setting wins until the next such spell
+players 2
+bf 0 Battlegate Mimic !p1; Plateau*4; Ajani's Pridemate; Island*2; Sorceress Queen
+hand 0 Lightning Helix*2
+do
+cast Lightning Helix > p1
+settle
+pt Battlegate Mimic 5/3
+is Battlegate Mimic FirstStrike
+act Sorceress Queen > Battlegate Mimic
+settle
+pt Battlegate Mimic 1/3
+cast Lightning Helix > p1
+settle
+pt Battlegate Mimic 5/3
+=== Battlegate Mimic 2: a spell of more colors counts, one of a single color does not
+players 2
+bf 0 Battlegate Mimic; Mountain; Mystic Gate; Plains*3; Island; Mountain*2
+hand 0 Shock; Mantis Rider
+do
+cast Shock > p1
+stack 1
+settle
+cast Mantis Rider
+stack 2
+settle
+pt Battlegate Mimic 4/2
+=== Liliana's Talent 2: damage of an ability destroys the creature too
+players 2
+bf 0 Garruk Wildspeaker; Swamp*2
+bf 1 Prodigal Sorcerer
+hand 0 Liliana's Talent
+do
+cast Liliana's Talent > Garruk Wildspeaker
+settle
+pass
+act Prodigal Sorcerer > Garruk Wildspeaker
+settle
+count 1 Prodigal Sorcerer 0
+=== Wretched Bonemass 1: a power counted from the graveyard is followed
+players 2
+bf 0 Altar of the Wretched // Wretched Bonemass; Swamp*5; Mountain; Tormod's Crypt
+gy 0 Nighthawk Scavenger; Shock
+gy 1 Memnite; Forest; Shock
+hand 0 Lightning Bolt
+do
+act Altar of the Wretched
+settle
+pt Wretched Bonemass 5/5
+is Wretched Bonemass Flying
+act Tormod's Crypt > p1
+settle
+pt Wretched Bonemass 1/1
+=== Laccolith Rig 2, 5: on an opponent's creature its own controller decides, before first strike
+players 2
+bf 0 Runeclaw Bear
+bf 1 White Knight
+bf 0 Laccolith Rig !a1.0
+do
+until 2.Att
+attack White Knight>0
+until Blk
+block Runeclaw Bear>White Knight
+target Runeclaw Bear
+resolve
+ask yes-no 0
+y
+settle
+count 0 Runeclaw Bear 0
+until 2.Main2
+life 0 20
+=== Laccolith Rig 3: made blocked by a spell it triggers too
+players 2
+bf 0 Hill Giant; Mountain; Forest; Plains*3
+bf 0 Laccolith Rig !a0.0
+bf 1 Memnite
+hand 0 Dazzling Beauty
+do
+until Att
+attack Hill Giant>1
+until Blk
+block -
+cast Dazzling Beauty > Hill Giant
+settle
+target Memnite
+settle
+y
+settle
+count 1 Memnite 0
+=== Laccolith Rig 1: the Aura moved the damage is that of the first creature
+players 2
+bf 0 Hill Giant; Craw Wurm; Laccolith Rig !a0.0; Plains*4; Crown of the Ages
+bf 1 Memnite; Serra Angel
+do
+until Att
+attack Hill Giant>1; Craw Wurm>1
+until Blk
+block Memnite>Hill Giant
+target Serra Angel
+act Crown of the Ages > Laccolith Rig
+resolve
+cards Craw Wurm
+attached Laccolith Rig to Craw Wurm
+settle
+y
+settle
+damaged Serra Angel 3
+until Main2
+count 1 Memnite 1
+life 1 14
+=== Atarka Monument 1: on the turn it enters it can't attack
+players 2
+bf 0 Mountain*8; Forest*2; Memnite
+hand 0 Atarka Monument
+do
+cast Atarka Monument
+settle
+act Atarka Monument
+settle
+until Att
+refuse attack Atarka Monument>1
+=== Atarka Monument 2: colorless, and two colors as a Dragon
+players 2
+bf 0 Atarka Monument; Mountain*5; Forest*2
+do
+isnt Atarka Monument Red
+isnt Atarka Monument Green
+act Atarka Monument
+settle
+is Atarka Monument Red
+is Atarka Monument Green
+is Atarka Monument Dragon
+=== Atarka Monument 3: the counters count again once it is a creature again
+players 2
+bf 0 Atarka Monument !p2; Mountain*5; Forest*2
+do
+act Atarka Monument
+settle
+pt Atarka Monument 6/6
+until 2.Main1
+isnt Atarka Monument Creature
+on Atarka Monument +1/+1 2
+until 3.Main1
+act Atarka Monument
+settle
+pt Atarka Monument 6/6
+=== Atarka Monument 4: a second activation overrides what set its power, a pump stays
+players 2
+bf 0 Atarka Monument; Mountain*10; Forest*3; Sorceress Queen
+hand 0 Giant Growth
+do
+act Atarka Monument
+settle
+cast Giant Growth > Atarka Monument
+settle
+act Sorceress Queen > Atarka Monument
+settle
+pt Atarka Monument 3/5
+act Atarka Monument
+settle
+pt Atarka Monument 7/7
+=== Implement of Improvement 1: destroyed it draws all the same
+players 2
+bf 0 Implement of Improvement; Plains*2
+hand 0 Disenchant
+do
+cast Disenchant > Implement of Improvement
+settle
+size hand 0 1
+life 0 20
+=== Implement of Improvement 2: the card is drawn before the life is gained
+players 2
+bf 0 Implement of Improvement; Plains
+do
+act Implement of Improvement
+stack 2
+resolve
+size hand 0 1
+life 0 20
+resolve
+life 0 22
+=== Curse of Shallow Graves 1: protection from its color puts it off
+players 2
+bf 0 Swamp*3; Plains*3
+hand 0 Curse of Shallow Graves
+hand 1 Seht's Tiger
+bf 1 Plains*4
+do
+cast Curse of Shallow Graves > p1
+settle
+count 0 Curse of Shallow Graves 1
+pass
+cast Seht's Tiger
+settle
+opt Black
+settle
+count 0 Curse of Shallow Graves 0
+=== Curse of Shallow Graves 2: on its own caster the attacking opponent gets the Zombie
+players 2
+bf 0 Swamp*3
+bf 1 Memnite
+hand 0 Curse of Shallow Graves
+do
+cast Curse of Shallow Graves > p0
+settle
+until 2.Att
+attack Memnite>0
+settle
+y
+settle
+count 1 Zombie 1
+count 0 Zombie 0
+=== Curse of Shallow Graves 4: a planeswalker attacked is not the player
+players 2
+bf 0 Swamp*3; Memnite
+bf 1 Garruk Wildspeaker
+hand 0 Curse of Shallow Graves
+do
+cast Curse of Shallow Graves > p1
+settle
+until Att
+attack Memnite>Garruk Wildspeaker
+stack 0
+settle
+count 0 Zombie 0
+=== Curse of Shallow Graves 5: Witchbane Orb finds a Curse by its subtype
+players 2
+bf 0 Swamp*3
+bf 1 Wastes*4
+hand 0 Curse of Shallow Graves
+hand 1 Witchbane Orb
+do
+cast Curse of Shallow Graves > p1
+settle
+until 2.Main1
+cast Witchbane Orb
+settle
+count 0 Curse of Shallow Graves 0
+=== Lithoform Engine 1: the copy has the source of the original
+players 2
+bf 0 Lithoform Engine; Prodigal Sorcerer; Mountain*2
+bf 1 Silver Knight; Soltari Priest; Hill Giant
+do
+act Prodigal Sorcerer > Hill Giant
+act Lithoform Engine#0 > stack:ability of Prodigal Sorcerer
+settle
+n
+settle
+damaged Hill Giant 2
+=== Lithoform Engine 11: the copy has the X of the original
+players 2
+bf 0 Lithoform Engine; Mountain*7
+hand 0 Blaze
+do
+cast Blaze
+num 3
+target p1
+act Lithoform Engine#1 > stack:Blaze
+settle
+n
+settle
+life 1 14
+=== Inventory Management 3: a trigger in response to it resolves first
+players 2
+bf 0 Mountain; Plains; Guttersnipe; Young Pyromancer
+bf 1 Mountain
+hand 0 Inventory Management
+hand 1 Shock
+do
+cast Inventory Management
+order 0,1
+stack 3
+pass
+cannot Shock
+pass
+settle
+life 1 18
+count 0 Elemental 1
+=== Inventory Management 4: what is on the stack already resolves
+players 2
+bf 0 Mountain; Plains
+bf 1 Mountain
+hand 0 Inventory Management
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Inventory Management
+settle
+life 0 17
+stack 0
+=== Esper Sojourners 1, 2: cycled the trigger resolves before the card is drawn
+players 2
+bf 0 Island*3
+bf 1 Memnite
+hand 0 Esper Sojourners
+do
+act hand:Esper Sojourners
+target Memnite
+stack 2
+size hand 0 0
+resolve
+y
+opt 0
+tapped Memnite
+size hand 0 0
+resolve
+size hand 0 1
+=== Esper Sojourners 3: the trigger countered the card is drawn
+players 2
+bf 0 Island*4
+bf 1 Memnite
+hand 0 Esper Sojourners; Stifle
+do
+act hand:Esper Sojourners
+target Memnite
+stack 2
+cast Stifle > stack:ability of Esper Sojourners~2
+settle
+size hand 0 1
+stack 0
+=== Esper Sojourners 4: with nothing to target it is cycled all the same
+players 2
+bf 0 Island*3
+hand 0 Esper Sojourners
+do
+act hand:Esper Sojourners
+target Island
+settle
+n
+settle
+size hand 0 1
+=== Twilight Prophet 6: without the blessing nothing triggers
+players 2
+at 2 1 Main1
+bf 0 Twilight Prophet; Forest*5
+lib 0 Hill Giant*5
+do
+until 3.Upkeep
+stack 0
+until 3.Main1
+life 1 20
+=== Hardened Academic 1: two cards that leave at once are one trigger
+players 2
+bf 0 Hardened Academic; Tormod's Crypt
+gy 0 Memnite; Shock
+do
+act Tormod's Crypt > p0
+settle
+target Hardened Academic
+settle
+on Hardened Academic +1/+1 1
+stack 0
+=== Clive, Ifrit's Dominant 16: an Aura on an opponent's permanent counts for its controller
+players 2
+bf 0 Mountain*6; Laccolith Rig !a1.0
+bf 1 Memnite
+hand 0 Clive, Ifrit's Dominant // Ifrit, Warden of Inferno
+do
+cast Clive, Ifrit's Dominant
+settle
+y
+settle
+size hand 0 3
+=== Clive, Ifrit's Dominant 16: a Siege protected by an opponent counts too
+players 2
+bf 0 Mountain*6; Invasion of Zendikar // Awakened Skyclave !kdefense=3; Invasion of Kaldheim // Pyre of the World Tree !kdefense=4
+hand 0 Clive, Ifrit's Dominant // Ifrit, Warden of Inferno
+do
+cast Clive, Ifrit's Dominant
+settle
+y
+settle
+size hand 0 3
+=== Tectonic Giant 2: after its trigger there is time before the spell
+players 2
+bf 0 Tectonic Giant; Forest
+bf 1 Mountain*2
+hand 0 Giant Growth
+hand 1 Lightning Bolt; Shock
+at 2 1 Main1
+do
+cast Lightning Bolt > Tectonic Giant
+mode 0
+stack 2
+resolve
+life 1 17
+stack 1
+cast Shock > p0
+stack 2
+settle
+life 0 18
+count 0 Tectonic Giant 1
+=== Unbound Flourishing 3: the trigger of the spell sees X before or after it is doubled
+players 2
+bf 0 Unbound Flourishing; Forest*4; Island*2
+hand 0 Hydroid Krasis
+do
+cast Hydroid Krasis
+num 4
+order 1,0
+settle
+on Hydroid Krasis +1/+1 8
+life 0 24
+size hand 0 4
+=== Lonis, Cryptozoologist 2, 3: a Clue is an artifact, and pays one cost at a time
+players 2
+bf 0 Lonis, Cryptozoologist; Forest*3
+bf 1 Plains*2
+hand 0 Memnite; Naturalize
+lib 1 Hill Giant*5
+do
+cast Memnite
+settle
+count 0 Clue 1
+cast Naturalize > Clue
+settle
+count 0 Clue 0
+size hand 0 0
+=== Summons of Saruman 8: the token enters as a 0/0 and Mentor of the Meek sees it
+players 2
+bf 0 Mentor of the Meek; Mountain*4; Island*3
+hand 0 Summons of Saruman
+lib 0 Forest*9
+do
+cast Summons of Saruman
+num 4
+settle
+y
+settle
+on Orc Army +1/+1 4
+size hand 0 1
+=== Unbound Flourishing 3: the other order draws for the X that was chosen
+players 2
+bf 0 Unbound Flourishing; Forest*4; Island*2
+hand 0 Hydroid Krasis
+do
+cast Hydroid Krasis
+num 4
+order 0,1
+settle
+on Hydroid Krasis +1/+1 8
+life 0 22
+size hand 0 2
+=== Defiler of Vigor 1: a single symbol is taken off, not two
+players 2
+bf 0 Defiler of Vigor; Forest
+hand 0 Leatherback Baloth
+do
+cannot Leatherback Baloth

@@ -12,6 +12,7 @@ use crate::choose::{
 };
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::wording;
+use crate::zones::Zone;
 
 /// The player `who` names (the controller by default) chooses between `count.min` and `count.max` of what `from`
 /// names, and the choice is bound to `as`; what was not chosen is bound to `rest_as` when it has a name. Players are
@@ -38,7 +39,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .into_iter()
         .filter(|player| cx.state().is_alive(*player))
         .collect();
-    let (candidates, mut own) = candidates_of(cx, from, &choosers)?;
+    let (mut candidates, mut own) = candidates_of(cx, from, &choosers)?;
+    super::ce7_hosts::keep(cx, bind, &mut candidates, &mut own);
+    super::clj2_sources::keep(cx, from, &mut candidates, &mut own)?;
     let total = candidates.len();
     let min = at_most(cx, &count.min, total)?;
     let most = match &count.max {
@@ -82,7 +85,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .collect(),
         }
     } else if players.is_empty() {
-        let text = wording::choose_objects(from, min, most);
+        let laid_out = objects.iter().all(|card| {
+            cx.state()
+                .object(card.id)
+                .is_some_and(|card| !matches!(card.zone(), Zone::Battlefield | Zone::Stack))
+        });
+        let text = if laid_out {
+            wording::choose_cards(from, min, most)
+        } else {
+            wording::choose_objects(from, min, most)
+        };
         let mut selections = selections(&choosers, &own, (min, most), &text);
         if let Some(rule) = differ {
             for selection in &mut selections {

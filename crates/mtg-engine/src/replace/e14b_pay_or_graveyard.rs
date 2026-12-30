@@ -66,7 +66,7 @@ impl Pass<'_> {
         });
         let possible = !pick.short(self.state, &options);
         let pays = if optional {
-            match self.e14b_pays(source, controller, possible)? {
+            match self.e14b_pays(source, controller, possible, &pick.text())? {
                 Asked::Ask(decision) => return Ok(Applied::Ask(decision)),
                 Asked::Got(pays) => pays,
             }
@@ -164,13 +164,21 @@ impl Pass<'_> {
         source: ObjectId,
         controller: PlayerId,
         possible: bool,
+        price: &str,
     ) -> Result<Asked<bool>, EngineError> {
+        let name = self
+            .state
+            .object(source)
+            .map_or("it", |object| object.card().name.as_str());
         match self.answer() {
             None => Ok(Asked::Ask(Decision {
                 player: controller,
                 kind: DecisionKind::YesNo(YesNoOptions {
                     only_no: !possible,
-                    ..YesNoOptions::new(source, "Pay its cost so it enters?".to_owned())
+                    ..YesNoOptions::new(
+                        source,
+                        format!("{} so that {name} enters?", price.trim_end_matches('.')),
+                    )
                 }),
             })),
             Some((who, Choice::YesNo(yes))) if *who == controller && (!*yes || possible) => {

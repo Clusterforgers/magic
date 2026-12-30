@@ -369,7 +369,7 @@ fn becomes_land_type(body: &Value) -> Option<String> {
     let expected = json!([{"May": {"effects": [{"Continuous": {
         "affected": {"Target": 0},
         "mods": [{"SetLandTypes": [land]}],
-        "duration": "WhileSourceOnBattlefield"
+        "duration": "Ce7UntilSourceLeaves"
     }}]}}]);
     (*effects == expected).then_some(())?;
     let article = if land.starts_with(['A', 'E', 'I', 'O', 'U']) {

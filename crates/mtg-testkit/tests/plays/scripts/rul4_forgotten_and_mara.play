@@ -1,0 +1,326 @@
+=== Shaman of Forgotten Ways 1: its mana does not use the stack
+players 2
+bf 0 Shaman of Forgotten Ways
+do
+mana Shaman of Forgotten Ways for G
+stack 0
+tapped Shaman of Forgotten Ways
+=== Shaman of Forgotten Ways 5: a player without creatures falls to 0 life
+players 3
+bf 0 Shaman of Forgotten Ways; Shivan Dragon; Memnite; Forest*11
+bf 1 Memnite*2
+do
+act Shaman of Forgotten Ways
+settle
+life 0 3
+life 1 2
+left 2
+alive 1
+=== Shaman of Forgotten Ways 5: with no creature left at all everybody loses
+players 2
+bf 0 Shaman of Forgotten Ways; Shivan Dragon; Memnite; Forest*11; Plains*7
+hand 0 Rout
+do
+act Shaman of Forgotten Ways
+cast Rout
+resolve
+resolve
+left 0
+left 1
+=== Shaman of Forgotten Ways 6: a power below 0 lowers the total
+players 2
+bf 0 Shaman of Forgotten Ways; Shivan Dragon; Memnite; Forest*11; Marionette Master; Weakness !a0.14
+do
+pt Marionette Master -1/2
+cannot act Shaman of Forgotten Ways
+=== Shaman of Forgotten Ways 6: without that creature the total is enough
+players 2
+bf 0 Shaman of Forgotten Ways; Shivan Dragon; Memnite; Forest*11
+do
+can act Shaman of Forgotten Ways
+=== HELIOS One 1, 6: a permanent with X in its cost has mana value 0, so no energy is paid
+players 2
+bf 0 HELIOS One; Wastes*3
+bf 1 Hangarback Walker !p3; Bonesplitter; Ornithopter
+do
+act HELIOS One#1
+refuse target Bonesplitter
+target Hangarback Walker
+settle
+count 1 Hangarback Walker 0
+=== HELIOS One 2: a token has mana value 0
+players 2
+bf 0 HELIOS One; Wastes*4; Plains
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act HELIOS One#1
+target Soldier
+settle
+count 0 Soldier 1
+=== Brass's Tunnel-Grinder 1: no card discarded, one is drawn
+players 2
+bf 0 Mountain*3
+hand 0 Brass's Tunnel-Grinder // Tecutlan, the Searing Rift; Forest*2
+lib 0 Plains*5
+do
+cast Brass's Tunnel-Grinder
+settle
+ask choose-cards 0
+cards -
+settle
+size hand 0 3
+=== Brass's Tunnel-Grinder 1: two discarded, three are drawn
+players 2
+bf 0 Mountain*3
+hand 0 Brass's Tunnel-Grinder // Tecutlan, the Searing Rift; Forest*2
+lib 0 Plains*5
+do
+cast Brass's Tunnel-Grinder
+settle
+cards Forest*2
+settle
+zone hand 0 Plains*3
+=== Brass's Tunnel-Grinder 15, 18: descended twice and the cards gone from the graveyard, it counts once
+players 2
+bf 0 Brass's Tunnel-Grinder // Tecutlan, the Searing Rift; Memnite; Ornithopter; Swamp*2; Tormod's Crypt
+hand 0 Village Rites*2
+do
+cast Village Rites
+cards Memnite
+settle
+cast Village Rites
+settle
+act Tormod's Crypt > p0
+settle
+until End
+stack 1
+settle
+on Brass's Tunnel-Grinder bore 1
+=== Brass's Tunnel-Grinder 18: a card that comes in the end step is too late
+players 2
+bf 0 Brass's Tunnel-Grinder // Tecutlan, the Searing Rift; Memnite; Swamp
+hand 0 Village Rites
+do
+until End
+stack 0
+cast Village Rites
+settle
+on Brass's Tunnel-Grinder bore 0
+=== Qarsi Revenant 1: renewed at once, before another player can take the card
+players 2
+bf 0 Qarsi Revenant; Memnite; Swamp*6
+hand 0 Murder
+bf 1 Tormod's Crypt
+do
+cast Murder > Qarsi Revenant
+resolve
+ask priority 0
+act gy:Qarsi Revenant > Memnite
+settle
+is Memnite Flying
+is Memnite Lifelink
+=== Past in Flames 2: a card with flashback that is countered is exiled
+players 2
+bf 0 Mountain*5
+gy 0 Lightning Bolt
+hand 0 Past in Flames
+bf 1 Island*2
+hand 1 Counterspell
+do
+cast Past in Flames
+settle
+cast gy:Lightning Bolt > p1
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 1 20
+zone exile Lightning Bolt
+=== Past in Flames 3: a sorcery keeps its timing, an instant does not mind
+players 2
+bf 0 Mountain*5; Island*3
+gy 0 Divination; Lightning Bolt
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+can cast gy:Divination
+until Begin
+cannot gy:Divination
+can cast gy:Lightning Bolt
+=== Past in Flames 9: a kicker may be paid, an overload may not
+players 2
+bf 0 Mountain*9; Island*9
+bf 1 Ornithopter; Memnite
+gy 0 Burst Lightning; Cyclonic Rift
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+cast gy:Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+cast gy:Cyclonic Rift > Memnite
+settle
+count 1 Memnite 0
+count 1 Ornithopter 1
+=== Past in Flames 12: a card without a mana cost cannot be cast
+players 2
+bf 0 Mountain*5; Island*3
+gy 0 Ancestral Vision; Divination
+hand 0 Past in Flames
+do
+cast Past in Flames
+settle
+cannot gy:Ancestral Vision
+can gy:Divination
+=== Gravespawn Sovereign 1: Zombies that just came can be tapped for it, itself too
+players 2
+bf 0 Gravespawn Sovereign !s; Walking Corpse*4 !s
+gy 1 Grizzly Bears
+do
+act Gravespawn Sovereign > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+tapped Gravespawn Sovereign
+=== Gravespawn Sovereign 1: four Zombies are too few
+players 2
+bf 0 Gravespawn Sovereign !s; Walking Corpse*3 !s; Memnite
+gy 1 Grizzly Bears
+do
+cannot act Gravespawn Sovereign
+=== Nessian Wilds Ravager 1: the opponent puts the counters, Vorinclex halves them
+players 2
+bf 0 Forest*6; Vorinclex, Monstrous Raider
+hand 0 Nessian Wilds Ravager
+do
+cast Nessian Wilds Ravager
+settle
+ask yes-no 1
+y
+settle
+on Nessian Wilds Ravager +1/+1 12
+=== Nessian Wilds Ravager 2: it enters with the counters (Siren of the Fanged Coast)
+players 2
+bf 0 Island*5; Garruk's Packleader
+hand 0 Siren of the Fanged Coast
+do
+cast Siren of the Fanged Coast
+settle
+y
+settle
+y
+settle
+size hand 0 1
+pt Siren of the Fanged Coast 4/4
+=== Nessian Wilds Ravager 3, 4, 5: the tribute is asked once the spell resolves, the target comes after it
+players 3
+bf 0 Forest*6
+bf 1 Hill Giant
+hand 0 Nessian Wilds Ravager
+do
+cast Nessian Wilds Ravager
+stack 1
+settle
+ask choose-option 0
+opt 1
+ask yes-no 2
+n
+target Hill Giant
+stack 1
+settle
+y
+settle
+count 1 Hill Giant 0
+damaged Nessian Wilds Ravager 3
+=== Nessian Wilds Ravager 6: the creature gone, its trigger still resolves (Siren of the Fanged Coast)
+players 2
+bf 0 Island*5
+bf 1 Hill Giant; Mountain
+hand 0 Siren of the Fanged Coast
+hand 1 Lightning Bolt
+do
+cast Siren of the Fanged Coast
+settle
+n
+target Hill Giant
+pass
+cast Lightning Bolt > Siren of the Fanged Coast
+settle
+count 0 Siren of the Fanged Coast 0
+count 0 Hill Giant 1
+=== Ardyn, the Usurper 1, 2: the token is the card but for the exceptions, and does what it does as it enters
+players 2
+bf 0 Ardyn, the Usurper
+gy 1 Elvish Visionary
+do
+until Begin
+target gy:Elvish Visionary
+settle
+pt Elvish Visionary 5/5
+is Elvish Visionary Black
+isnt Elvish Visionary Green
+is Elvish Visionary Demon
+isnt Elvish Visionary Elf
+mv Elvish Visionary 2
+is Elvish Visionary Haste
+size hand 0 1
+zone exile Elvish Visionary
+=== Thrill-Kill Assassin 1: the counter is chosen as it enters, not on the stack
+players 2
+bf 0 Swamp*2
+hand 0 Thrill-Kill Assassin
+do
+cast Thrill-Kill Assassin
+stack 1
+resolve
+ask yes-no 0
+y
+pt Thrill-Kill Assassin 2/3
+=== Thrill-Kill Assassin 2: from the graveyard it may be unleashed too
+players 2
+bf 0 Swamp
+gy 0 Thrill-Kill Assassin
+hand 0 Reanimate
+do
+cast Reanimate > gy:Thrill-Kill Assassin
+settle
+y
+settle
+pt Thrill-Kill Assassin 2/3
+=== Thrill-Kill Assassin 3: any +1/+1 counter keeps it from blocking
+players 2
+bf 0 Grizzly Bears; Memnite
+bf 1 Thrill-Kill Assassin; Forest
+hand 1 Battlegrowth
+do
+until Att
+attack Grizzly Bears>1
+pass
+cast Battlegrowth > Thrill-Kill Assassin
+settle
+until Main2
+life 1 18
+=== Ensnared by the Mara 1, 2, 3: each opponent chooses and all of it is done before the next one chooses
+players 3
+bf 0 Mountain*4
+hand 0 Ensnared by the Mara
+lib 1 Forest; Grizzly Bears; Forest*5
+lib 2 Hill Giant; Memnite; Grizzly Bears; Forest*5
+do
+cast Ensnared by the Mara
+settle
+ask choose-option 1
+opt 0
+ask yes-no 0
+y
+zone exile Forest
+ask choose-option 2
+opt 1
+life 2 14
+zone exile Forest; Hill Giant; Memnite; Grizzly Bears; Forest
+settle
+count 0 Grizzly Bears 1

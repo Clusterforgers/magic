@@ -1,4 +1,4 @@
-/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, reads the range once (not again when the words give it), starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, and shows the total cost for an X. */
+/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, reads the range once (not again when the words give it), starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, shows the total cost for an X, says with each number of extra costs what it leaves for an X still to come, and goes on from an X held at 0 with one press or back. */
 import { act, fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { NumberOptions } from '@/protocol/generated'
@@ -151,5 +151,45 @@ describe('the total cost of an X', () => {
   it('shows no total for a number that is not an X of a mana cost', () => {
     const { container } = mount()
     expect(container.querySelector('[data-slot="number-total"]')).toBeNull()
+  })
+})
+
+describe('an X still to come', () => {
+  const kicks = {
+    min: 0,
+    max: 4,
+    text: 'Choose how many times to pay Multikicker {1}.',
+    can_cancel: true,
+    x_left: [4, 3, 2, 1, 0],
+  }
+
+  it('each number says what it leaves for X', () => {
+    mount(kicks)
+    const names = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'Not at all, X up to 4',
+        'Once, X up to 3',
+        '2 times, X up to 2',
+        '3 times, X up to 1',
+        '4 times, X is 0',
+      ]),
+    )
+    expect(screen.getByRole('button', { name: '4 times, X is 0' })).toHaveTextContent('4X is 0')
+  })
+
+  it('a field says it for the number typed', async () => {
+    const { user, field } = mount({ ...kicks, max: 20, x_left: Array.from({ length: 21 }, (_, n) => 20 - n) })
+    expect(screen.getByText('X up to 20')).toBeInTheDocument()
+    await user.clear(field())
+    await user.type(field(), '20')
+    expect(screen.getByText('X is 0')).toBeInTheDocument()
+  })
+
+  it('an X held at 0 is shown with one way on and one back', async () => {
+    const { answer, user } = mount({ max: 0, text: 'X is 0: no mana is left for it.', can_cancel: true })
+    expect(screen.getByText(/no mana is left for it/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Go on with X = 0' }))
+    expect(answer).toHaveBeenCalledExactlyOnceWith({ ChooseNumber: { Number: 0 } })
   })
 })

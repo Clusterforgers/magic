@@ -1,0 +1,45 @@
+=== Feather, the Redeemed: a spell its caster owns is exiled and comes back at the next end step
+players 2
+bf 0 Feather, the Redeemed; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Feather, the Redeemed
+resolve
+resolve
+zone exile Lightning Bolt
+until End
+settle
+zone hand 0 Lightning Bolt
+=== Feather, the Redeemed: a spell another player owns goes to its owner's graveyard and stays there
+players 2
+bf 0 Feather, the Redeemed; Swamp*4; Forest
+hand 0 Memory Plunder
+gy 1 Giant Growth
+do
+cast Memory Plunder > gy:Giant Growth
+resolve
+settle
+y
+target Feather, the Redeemed
+settle
+pt Feather, the Redeemed 6/7
+zone gy 1 Giant Growth
+until End
+settle
+zone gy 1 Giant Growth
+size hand 0 0
+=== Feather, the Redeemed at four seats: the spell of the third seat is no business of the first
+players 4
+at 7 2 Main1
+bf 0 Feather, the Redeemed
+bf 2 Feather, the Redeemed; Swamp*4
+hand 2 Memory Plunder
+gy 0 Giant Growth
+do
+cast Memory Plunder > gy:Giant Growth
+resolve
+settle
+y
+target Feather, the Redeemed@2
+settle
+zone gy 0 Giant Growth

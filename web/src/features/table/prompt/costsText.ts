@@ -14,6 +14,7 @@ import type {
 } from '@/protocol/generated'
 import { costText } from '../cardModel'
 import { symbolText } from '../manaSymbols'
+import { xLeftWords } from './numberChoice'
 
 /** The first number among the costs that names a seat: a gift promised to an opponent (`gift::SEAT_BASE` in the engine). */
 export const SEAT_BASE = 1 << 16
@@ -228,15 +229,44 @@ export function refusal(
     : `Only one gift can be promised: take back "${held.label}" to choose "${cost.label}".`
 }
 
+/** The smallest set of `chosen` the server says cannot be paid, though each alone can. */
+const shortSet = (options: CostsOptions, chosen: readonly number[]): CostsTotal | undefined =>
+  options.totals
+    ?.filter((total) => total.unpaid === true && total.costs.every((cost) => chosen.includes(cost)))
+    .toSorted((one, other) => one.costs.length - other.costs.length)[0]
+
 /**
  * Why the costs `chosen` cannot all be paid now, though each alone can, or undefined when they can: the whole cost and
- * the way out of it.
+ * the way out of it. Of a set the server does not tell (one of many costs), two that cannot be paid together are named.
  */
 export function tooMuch(options: CostsOptions, chosen: readonly number[]): string | undefined {
   const total = totalOf(options, chosen)
-  if (total?.unpaid !== true) return undefined
+  if (total === undefined) {
+    const short = shortSet(options, chosen)
+    if (short === undefined) return undefined
+    const names = short.costs.flatMap((index) => {
+      const cost = options.optional.find((one) => one.index === index)
+      return cost === undefined ? [] : [cost.label]
+    })
+    return `You cannot pay for ${names.join(' and ')} together: ${costText(short.mana)} in all. Take one back.`
+  }
+  if (total.unpaid !== true) return undefined
   const all = chosen.length === 2 ? 'both' : `all ${chosen.length}`
   return `You cannot pay for ${all}: ${costText(total.mana)} in all. Take one back.`
+}
+
+/** The most X can still be with exactly the costs `chosen`, undefined when no X follows or the engine told none. */
+export function xLeftWith(options: CostsOptions, chosen: readonly number[]): number | undefined {
+  const set = costsAnswer(chosen)
+  return options.x_left?.find(
+    ({ costs }) => costs.length === set.length && costs.every((cost, at) => cost === set[at]),
+  )?.x
+}
+
+/** `line` with the X its answer leaves: "Kicker {2}{R}, X up to 3". */
+export function withXLeft(line: string, options: CostsOptions, chosen: readonly number[]): string {
+  const left = xLeftWords(xLeftWith(options, chosen))
+  return left === undefined ? line : `${line}, ${left}`
 }
 
 /** The indices of the chosen costs, in ascending order, as the answer lists them. */

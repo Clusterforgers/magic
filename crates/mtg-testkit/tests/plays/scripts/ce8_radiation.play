@@ -1,0 +1,61 @@
+=== Rad counters mill by an ability on the stack: a counter removed in response mills a card less
+players 2
+bf 0 Swamp*3; Island*3
+hand 0 Mirelurk Queen
+lib 0 Forest; Grizzly Bears; Forest; Memnite; Memnite
+do
+cast Mirelurk Queen
+settle
+target p0
+settle
+counters 0 rad 2
+until 3.Main1
+stack 1
+size gy 0 0
+counters 0 rad 2
+resolve
+size gy 0 2
+counters 0 rad 1
+life 0 19
+=== Rad counters: Stifle counters the ability, and nothing is milled that turn
+players 2
+bf 0 Swamp*3; Island*3
+hand 0 Mirelurk Queen; Stifle
+lib 0 Forest*6
+do
+cast Mirelurk Queen
+settle
+target p0
+settle
+until 3.Main1
+stack 1
+cast Stifle > stack:ability of Radiation
+settle
+size gy 0 1
+counters 0 rad 2
+=== Rad counters at four seats: each player's ability in their own main phase, and no trigger without counters
+players 4
+bf 0 Swamp*4; Mountain*2
+hand 0 Nuclear Fallout
+lib 1 Memnite*9
+lib 2 Forest*9
+lib 3 Memnite; Forest; Memnite*5
+do
+cast Nuclear Fallout
+num 2
+settle
+counters 3 rad 2
+until 2.Main1
+stack 1
+settle
+counters 1 rad 0
+life 1 18
+until 3.Main1
+settle
+counters 2 rad 2
+life 2 20
+until 4.Main1
+settle
+counters 3 rad 1
+until 6.Main1
+stack 0

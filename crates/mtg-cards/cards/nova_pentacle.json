@@ -11,11 +11,7 @@
           "Activated": {
             "cost": [{ "Mana": "{3}" }, "Tap"],
             "targets": [
-              {
-                "what": {
-                  "ChosenBy": { "who": "Opponents", "what": { "Object": [{ "Type": "Creature" }] } }
-                }
-              }
+              { "what": { "R112OpponentChooses": { "Object": [{ "Type": "Creature" }] } } }
             ],
             "effects": [
               {

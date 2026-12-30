@@ -1,8 +1,8 @@
 //! Echo (CR 702.30): "At the beginning of your upkeep, if this permanent came under your control since the beginning of
-//! your last turn, sacrifice it unless you pay its echo cost."
+//! your last upkeep, sacrifice it unless you pay its echo cost."
 //!
 //! The fact "came under your control since your last turn began" is recorded per permanent
-//! (`PermanentState::fresh`) when each turn begins and read by `Condition::NewlyControlled`.
+//! (`PermanentState::new_to`) when each turn and each additional upkeep begins and read by `Condition::NewlyControlled`.
 
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;

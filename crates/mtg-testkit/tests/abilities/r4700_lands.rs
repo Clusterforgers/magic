@@ -52,7 +52,10 @@ fn the_passage_is_the_chosen_type_and_enters_tapped_unless_life_is_paid(
             }
             DecisionKind::YesNo(question) => {
                 asked = true;
-                assert_eq!(question.text, "Pay 2 life?");
+                assert_eq!(
+                    question.text,
+                    "Pay 2 life so that Multiversal Passage enters untapped?"
+                );
                 Answer::YesNo(YesNoChoice(pays))
             }
             _ => break,

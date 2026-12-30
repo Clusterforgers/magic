@@ -1,7 +1,7 @@
 //! Cards exiled until a permanent leaves the battlefield (CR 610.3): each returns to the battlefield under its owner's
-//! control, as a new object, once that permanent has left; a card exiled from a hand returns to its owner's hand.
+//! control, as a new object, once that permanent has left; a card exiled from a hand returns to its owner's hand; an Aura that comes back takes the only object or player it may enchant, waits for its owner's word when there are several, and stays in exile with none.
 
-use crate::attach;
+use crate::attach::{self, Host};
 use crate::battle;
 use crate::events::{Event, ZoneCause};
 use crate::loyalty;
@@ -35,7 +35,34 @@ pub(crate) fn returns(state: &GameState) -> Vec<Event> {
         .collect()
 }
 
-/// The events of one card coming back: the move, what it enters with and, for an Aura, the permanent it enchants.
+/// Whether the batch brings back an Aura that may enchant more than one thing, so its owner is asked which.
+pub(crate) fn rul6_asks_host(state: &GameState, proposed: &[Event]) -> bool {
+    let attached = |aura| {
+        proposed.iter().any(|event| {
+            matches!(event, Event::Attached { object, .. } | Event::AttachedToPlayer { object, .. } if *object == aura)
+        })
+    };
+    state.possible.linked_exile && proposed.iter().any(|event| {
+        matches!(event, Event::ZoneChanged { object, from: Zone::Exile, to: Zone::Battlefield, .. }
+                if rul6_returning_aura(state, *object) && !attached(*object))
+    })
+}
+
+/// Whether `object` is an Aura in exile that a duration returns.
+pub(crate) fn rul6_returning_aura(state: &GameState, object: mtg_core::ids::ObjectId) -> bool {
+    state.object(object).is_some_and(|card| {
+        rul6_waits(card) && attach::hosts_when_entering(state, card, card.owner()).is_some()
+    })
+}
+
+/// Whether `card` lies in exile for a duration that returns it: an Aura among them enchants what its owner chooses as it
+/// comes back (CR 303.4f).
+fn rul6_waits(card: &GameObject) -> bool {
+    card.zone() == Zone::Exile && (card.monarch_released() || card.exiled_until().is_some())
+}
+
+/// The events of one card coming back: the move, what it enters with and, for an Aura, what it enchants when there is
+/// only one thing it may.
 fn back(state: &GameState, card: &GameObject) -> Vec<Event> {
     let id = card.id();
     // A card exiled from a hand goes back to its owner's hand (CR 610.3c).
@@ -49,10 +76,16 @@ fn back(state: &GameState, card: &GameObject) -> Vec<Event> {
     }
     let host = match attach::hosts_when_entering(state, card, card.owner()) {
         None => None,
-        Some(hosts) => match hosts.first() {
-            Some(host) => Some(*host),
-            None => return Vec::new(),
-        },
+        Some(objects) => {
+            let players = attach::player_hosts_when_entering(state, card, card.owner());
+            match (objects.as_slice(), players.as_slice()) {
+                ([], []) => return Vec::new(),
+                ([one], []) => Some(Host::Object(*one)),
+                ([], [one]) => Some(Host::Player(*one)),
+                // The replacement step asks its owner which (`Pass::cr1_after_all`).
+                _ => None,
+            }
+        }
     };
     let mut events = vec![Event::ZoneChanged {
         object: id,
@@ -63,7 +96,7 @@ fn back(state: &GameState, card: &GameObject) -> Vec<Event> {
     events.extend(loyalty::entering(state, id));
     events.extend(battle::entering(state, id));
     events.extend(saga::entering(state, id));
-    events.extend(host.map(|to| Event::Attached { object: id, to }));
+    events.extend(host.map(|to| to.attach(id)));
     events
 }
 
@@ -123,6 +156,66 @@ mod tests {
             },
         )
         .unwrap();
+    }
+
+    /// An Aura exiled until Source leaves, which it does with `bears` creatures of `seats` players in the game.
+    #[rstest]
+    #[case::one_creature("Creature", 1, 2, true, Some(true))]
+    #[case::two_creatures("Creature", 2, 2, true, None)]
+    #[case::no_creature("Creature", 0, 2, false, None)]
+    #[case::two_players("Player", 2, 2, true, None)]
+    #[case::a_creature_among_four_players("Creature", 1, 4, true, Some(true))]
+    fn an_aura_takes_the_only_host_and_asks_among_several(
+        #[case] enchants: &str,
+        #[case] bears: usize,
+        #[case] seats: usize,
+        #[case] returns_at_all: bool,
+        #[case] attached: Option<bool>,
+    ) {
+        let what = match enchants {
+            "Creature" => r#"{"Keyword":{"Enchant":[{"Type":"Creature"}]}}"#,
+            _ => r#"{"Keyword":{"EnchantPlayer":{}}}"#,
+        };
+        let aura = mtg_cards::CardDefinition::new("Aura")
+            .with_type(mtg_core::card::CardType::Enchantment)
+            .with_subtype("Aura")
+            .with_rules(serde_json::from_str(what).unwrap());
+        let mut fields = vec![Vec::new(); seats];
+        fields[0] = vec![
+            std::sync::Arc::new(
+                mtg_cards::CardDefinition::new("Source")
+                    .with_type(mtg_core::card::CardType::Enchantment),
+            ),
+            std::sync::Arc::new(aura),
+        ];
+        fields[1] = (0..bears).map(|_| creature("Bear", 2, 2)).collect();
+        let mut game = state(vec![Vec::new(); seats], fields);
+        let ids = game.zone(Zone::Battlefield).to_vec();
+        let source = game.object(ids[0]).unwrap().reference();
+        apply_event(
+            &mut game,
+            &Event::ZoneChanged {
+                object: ids[1],
+                from: Zone::Battlefield,
+                to: Zone::Exile,
+                cause: ZoneCause::ExiledUntil { by: source },
+            },
+        )
+        .unwrap();
+        leave(&mut game, source);
+        let events = returns(&game);
+        assert_eq!(!events.is_empty(), returns_at_all, "{events:?}");
+        let has_host = events.iter().any(|event| {
+            matches!(
+                event,
+                Event::Attached { .. } | Event::AttachedToPlayer { .. }
+            )
+        });
+        assert_eq!(has_host, attached.unwrap_or(false), "{events:?}");
+        assert_eq!(
+            rul6_asks_host(&game, &events),
+            returns_at_all && attached.is_none()
+        );
     }
 
     /// Seat 1's hand card Bolt is exiled until seat 0's Maggot leaves; the card back goes to the hand it came from.
@@ -257,7 +350,14 @@ mod tests {
             .object(game.zone(Zone::Battlefield)[1])
             .unwrap()
             .reference();
-        apply_event(&mut game, &Event::MonarchChanged { player: ME }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: ME,
+                object: None,
+            },
+        )
+        .unwrap();
         apply_event(
             &mut game,
             &Event::ZoneChanged {
@@ -294,6 +394,7 @@ mod tests {
             &mut game,
             &Event::MonarchChanged {
                 player: PlayerId::from_index(becomes),
+                object: None,
             },
         )
         .unwrap();
@@ -320,9 +421,23 @@ mod tests {
     #[test]
     fn a_released_card_still_returns_after_the_designation_moves_on() {
         let (mut game, bear) = jailed(2);
-        apply_event(&mut game, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_eq!(returns(&game).len(), 1);
-        apply_event(&mut game, &Event::MonarchChanged { player: ME }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: ME,
+                object: None,
+            },
+        )
+        .unwrap();
         // The designation back with its exiler does not take the release back.
         assert_eq!(returns(&game).len(), 1);
         assert_eq!(game.object(bear.id).unwrap().zone(), Zone::Exile);
@@ -336,6 +451,9 @@ mod tests {
             reason: crate::player::LossReason::Conceded,
         };
         apply_event(&mut game, &lost).unwrap();
+        // The state-based check gives the title on (CR 725.4).
+        let passed = crate::monarch::sba(&game).unwrap();
+        apply_event(&mut game, &passed).unwrap();
         assert_eq!(game.monarch(), Some(FOE));
         assert_eq!(returns(&game).len(), 1);
         assert_eq!(game.object(bear.id).unwrap().zone(), Zone::Exile);
@@ -354,7 +472,14 @@ mod tests {
             },
         )
         .unwrap();
-        apply_event(&mut game, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut game,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_eq!(returns(&game).len(), 0);
     }
 
@@ -363,7 +488,14 @@ mod tests {
         let (waiting, _) = jailed(2);
         let (mut released, _) = jailed(2);
         assert_eq!(waiting.state_hash(), released.state_hash());
-        apply_event(&mut released, &Event::MonarchChanged { player: FOE }).unwrap();
+        apply_event(
+            &mut released,
+            &Event::MonarchChanged {
+                player: FOE,
+                object: None,
+            },
+        )
+        .unwrap();
         assert_ne!(waiting.state_hash(), released.state_hash());
     }
 }

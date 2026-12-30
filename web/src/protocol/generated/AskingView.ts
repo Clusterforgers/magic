@@ -64,6 +64,11 @@ yes?: string,
  */
 no?: string, 
 /**
+ * What each option gives, in the order of the options, for a choice of words that say nothing by themselves ("Khans or
+ * Dragons"); left out for any other question.
+ */
+gives?: Array<string>, 
+/**
  * Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
  * such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
  * source's text is marked, here or by the table.

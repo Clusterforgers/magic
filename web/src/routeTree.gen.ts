@@ -31,6 +31,7 @@ import { Route as DecksDeckIdRouteImport } from './routes/decks_.$deckId'
 import { Route as DecksUnvalidatedRouteImport } from './routes/decks_.unvalidated'
 import { Route as DelvesDelveIdRouteImport } from './routes/delves_.$delveId'
 import { Route as DevAccountsRouteImport } from './routes/dev.accounts'
+import { Route as DevAsksRouteImport } from './routes/dev.asks'
 import { Route as DevBuilderRouteImport } from './routes/dev.builder'
 import { Route as DevDealRouteImport } from './routes/dev.deal'
 import { Route as DevDecksRouteImport } from './routes/dev.decks'
@@ -166,6 +167,11 @@ const DelvesDelveIdRoute = DelvesDelveIdRouteImport.update({
 const DevAccountsRoute = DevAccountsRouteImport.update({
   id: '/dev/accounts',
   path: '/dev/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevAsksRoute = DevAsksRouteImport.update({
+  id: '/dev/asks',
+  path: '/dev/asks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevBuilderRoute = DevBuilderRouteImport.update({
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/decks/unvalidated': typeof DecksUnvalidatedRoute
   '/delves/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
+  '/dev/asks': typeof DevAsksRoute
   '/dev/builder': typeof DevBuilderRoute
   '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
@@ -372,6 +379,7 @@ export interface FileRoutesByTo {
   '/decks/unvalidated': typeof DecksUnvalidatedRoute
   '/delves/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
+  '/dev/asks': typeof DevAsksRoute
   '/dev/builder': typeof DevBuilderRoute
   '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
@@ -423,6 +431,7 @@ export interface FileRoutesById {
   '/decks_/unvalidated': typeof DecksUnvalidatedRoute
   '/delves_/$delveId': typeof DelvesDelveIdRoute
   '/dev/accounts': typeof DevAccountsRoute
+  '/dev/asks': typeof DevAsksRoute
   '/dev/builder': typeof DevBuilderRoute
   '/dev/deal': typeof DevDealRoute
   '/dev/decks': typeof DevDecksRoute
@@ -475,6 +484,7 @@ export interface FileRouteTypes {
     | '/decks/unvalidated'
     | '/delves/$delveId'
     | '/dev/accounts'
+    | '/dev/asks'
     | '/dev/builder'
     | '/dev/deal'
     | '/dev/decks'
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/decks/unvalidated'
     | '/delves/$delveId'
     | '/dev/accounts'
+    | '/dev/asks'
     | '/dev/builder'
     | '/dev/deal'
     | '/dev/decks'
@@ -575,6 +586,7 @@ export interface FileRouteTypes {
     | '/decks_/unvalidated'
     | '/delves_/$delveId'
     | '/dev/accounts'
+    | '/dev/asks'
     | '/dev/builder'
     | '/dev/deal'
     | '/dev/decks'
@@ -626,6 +638,7 @@ export interface RootRouteChildren {
   DecksUnvalidatedRoute: typeof DecksUnvalidatedRoute
   DelvesDelveIdRoute: typeof DelvesDelveIdRoute
   DevAccountsRoute: typeof DevAccountsRoute
+  DevAsksRoute: typeof DevAsksRoute
   DevBuilderRoute: typeof DevBuilderRoute
   DevDealRoute: typeof DevDealRoute
   DevDecksRoute: typeof DevDecksRoute
@@ -808,6 +821,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/accounts'
       fullPath: '/dev/accounts'
       preLoaderRoute: typeof DevAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/asks': {
+      id: '/dev/asks'
+      path: '/dev/asks'
+      fullPath: '/dev/asks'
+      preLoaderRoute: typeof DevAsksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/builder': {
@@ -1018,6 +1038,7 @@ const rootRouteChildren: RootRouteChildren = {
   DecksUnvalidatedRoute: DecksUnvalidatedRoute,
   DelvesDelveIdRoute: DelvesDelveIdRoute,
   DevAccountsRoute: DevAccountsRoute,
+  DevAsksRoute: DevAsksRoute,
   DevBuilderRoute: DevBuilderRoute,
   DevDealRoute: DevDealRoute,
   DevDecksRoute: DevDecksRoute,

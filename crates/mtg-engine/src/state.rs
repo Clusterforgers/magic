@@ -84,6 +84,9 @@ pub(crate) struct Possible {
     /// Some card has a static ability that sets who controls a permanent ("you control enchanted creature"), so a
     /// creature in combat may change sides as the ability comes or goes.
     pub(crate) controls: bool,
+    /// None of them, nor an effect that does the same, worked when the creatures in combat were last asked who controls
+    /// them (`control_watch`).
+    pub(crate) controls_quiet: bool,
     /// Some card or token made has a cost modifier, so the cost of a spell is worked out against the permanents.
     pub(crate) costs: bool,
     /// Some card has a static ability that changes the types, colors or abilities of permanents, so a permanent may enter
@@ -109,8 +112,12 @@ pub(crate) struct Possible {
     /// Some card asks for the counters put this turn on what it names ("each creature you put a counter on this turn"), so
     /// the turn's log keeps them with the permanent as it was.
     pub(crate) counter_log: bool,
+    /// Some card reads the order of a graveyard, so an owner orders cards put there together (`ce8_graves`).
+    pub(crate) ce8_graves: bool,
     /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
     pub(crate) by_hand: bool,
+    /// Some card or token made keeps a permanent a copy of another object (`copies::r707_static`).
+    pub(crate) keeps_copies: bool,
     /// Some card has space sculptor, so the sectors are watched (`p170a_sectors`).
     pub(crate) sectors: bool,
 }
@@ -240,6 +247,8 @@ pub(crate) enum Tally {
     AttractionsVisited,
     /// A scry (counted for the player).
     Scried,
+    /// A search of the player's own library (counted for the player).
+    OwnLibrarySearched,
     /// A permanent sacrificed (counted for the player who controlled it).
     Sacrificed,
     /// A permanent card put into a graveyard from anywhere (counted for its owner).
@@ -315,7 +324,7 @@ pub(crate) struct Tallies {
     /// How many times each ability with a several-times limit was used, keyed as `resolved`.
     pub(crate) limit_uses: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
     /// The events of the logged kinds in the order they happened, each with the player it counts for and the object as it was.
-    pub(crate) logged: Vec<(TallyEvent, PlayerId, crate::snapshot::Snapshot)>,
+    pub(crate) logged: Vec<(TallyEvent, PlayerId, Arc<crate::snapshot::Snapshot>)>,
     /// The spells that left the stack this turn, as they last were on it: "copy that spell" copies one by last known
     /// information (CR 608.2h, 707.10).
     pub(crate) left_spells: Vec<crate::copies::KeptSpell>,
@@ -385,7 +394,7 @@ pub struct GameState {
     /// The last chapter ability that resolved (the ability, its Saga and its chapter number), for the final chapter
     /// triggers; the fold sets it again from the log, so the fingerprint leaves it out.
     pub(crate) r288_resolved_chapter: Option<(ObjectId, ObjectRef, u32)>,
-    pub(crate) pending_triggers: Vec<PendingTrigger>,
+    pub(crate) pending_triggers: Vec<Arc<PendingTrigger>>,
     pub(crate) trigger_round: u32,
     /// The runs of triggered abilities on the stack (`TriggerRun`); the fold sets them again from the log, so the
     /// fingerprint leaves them out.
@@ -409,6 +418,8 @@ pub struct GameState {
     pub(crate) game_limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     /// How many times each power-up ability was activated, for the object that has it; a new turn keeps them.
     pub(crate) r5515_power_ups: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
+    /// The text box each object took from the other as an exchange of text boxes began, by the effect that keeps it.
+    pub(crate) cls3_text_boxes: BTreeMap<mtg_core::ids::EffectId, crate::layers::Cls3TextBoxes>,
     /// The planeswalkers that had a loyalty ability activated this turn: no more than one for each (CR 606.3).
     pub(crate) loyalty_used: BTreeMap<ObjectRef, u32>,
     /// The modes the abilities that choose a mode not yet chosen chose, in any turn, as (source, where the ability comes
@@ -479,8 +490,14 @@ pub struct GameState {
     pub(crate) rmt8_upkeeps: BTreeMap<PlayerId, [u32; 2]>,
     /// The monarch (CR 724): at most one player, from the first card that makes one.
     pub(crate) monarch: Option<PlayerId>,
+    /// The object that stands for the monarch's title (`ce7_titles`).
+    pub(crate) ce7_monarch_object: Option<ObjectId>,
     /// The players who have the city's blessing (CR 702.131), for the rest of the game.
     pub(crate) citys_blessing: std::collections::BTreeSet<PlayerId>,
+    /// The permanents that became world permanents at the same time last (CR 704.5k).
+    pub(crate) ce8_worlds: Vec<ObjectRef>,
+    /// The cards last put into a graveyard together whose owner has yet to order them (`ce8_graves`).
+    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<ObjectId>>,
     /// The players who have an enduring story (storied), for the rest of the game.
     pub(crate) enduring_story: std::collections::BTreeSet<PlayerId>,
     /// Each player's speed (CR 702.179) and the rise the turn owes.
@@ -726,7 +743,7 @@ impl GameState {
     }
 
     /// Triggered abilities that triggered and wait to go on the stack, in the order they triggered.
-    pub fn pending_triggers(&self) -> &[PendingTrigger] {
+    pub fn pending_triggers(&self) -> &[Arc<PendingTrigger>] {
         &self.pending_triggers
     }
 
@@ -741,6 +758,27 @@ impl GameState {
         self.triggers_possible || !self.delayed.is_empty() || !self.ring.is_empty()
     }
 
+    /// The key the uses of an ability are counted under. The abilities a permanent has as a copy are not those it had
+    /// before, nor those of an earlier copy of the same thing, so each copy effect counts from none.
+    pub(crate) fn rul6_instance(
+        &self,
+        source: ObjectRef,
+        origin: AbilitySource,
+        ability: usize,
+    ) -> (ObjectRef, AbilitySource, usize) {
+        let copied = match origin {
+            AbilitySource::Printed | AbilitySource::PrintedKeyword(_) => self
+                .object(source.id)
+                .filter(|object| object.counter() == source.counter)
+                .and_then(|object| object.copy_effect())
+                .and_then(|copy| usize::try_from(copy.timestamp()).ok()),
+            _ => None,
+        };
+        // An index of an ability is far below the shift, so no two instances share a key.
+        let instance = copied.map_or(0, |timestamp| timestamp.wrapping_add(1) << 12);
+        (source, origin, ability | instance)
+    }
+
     /// Whether the once-each-turn ability `ability` of `source` has been used this turn, or the once-each-game one this game.
     pub(crate) fn limit_spent(
         &self,
@@ -749,7 +787,7 @@ impl GameState {
         origin: AbilitySource,
         ability: usize,
     ) -> bool {
-        let key = (source, origin, ability);
+        let key = self.rul6_instance(source, origin, ability);
         if let Limit::TimesPerTurn(most) = limit {
             return self.tallies.limit_uses.get(&key).copied().unwrap_or(0) >= most;
         }
@@ -768,11 +806,8 @@ impl GameState {
         origin: AbilitySource,
         index: usize,
     ) {
-        let count = self
-            .tallies
-            .resolved
-            .entry((source, origin, index))
-            .or_insert(0);
+        let key = self.rul6_instance(source, origin, index);
+        let count = self.tallies.resolved.entry(key).or_insert(0);
         *count = count.saturating_add(1);
     }
 
@@ -785,7 +820,7 @@ impl GameState {
     ) -> u32 {
         self.tallies
             .resolved
-            .get(&(source, origin, index))
+            .get(&self.rul6_instance(source, origin, index))
             .copied()
             .unwrap_or(0)
     }
@@ -803,7 +838,7 @@ impl GameState {
         origin: AbilitySource,
         ability: usize,
     ) -> bool {
-        let key = (source, origin, ability);
+        let key = self.rul6_instance(source, origin, ability);
         match limit {
             Limit::OncePerTurn | Limit::OncePerTurnDone => self.limits_spent.insert(key),
             Limit::OncePerGame => self.game_limits_spent.insert(key),
@@ -822,6 +857,19 @@ impl GameState {
                     true
                 }
             }
+        }
+    }
+
+    /// The permanent `gone` leaves: when it returns it is a new object (CR 400.7), and what it gives to others then is a
+    /// new ability, whose limit no use of the one before has spent.
+    pub(crate) fn cls3_forget_given(&mut self, gone: ObjectId) {
+        type Key = (ObjectRef, AbilitySource, usize);
+        let stays = |(_, origin, _): &Key| origin.cls3_given_by() != Some(gone);
+        self.limits_spent.retain(stays);
+        self.game_limits_spent.retain(stays);
+        self.r5515_power_ups.retain(|key, _| stays(key));
+        if self.tallies.limit_uses.keys().any(|key| !stays(key)) {
+            self.tallies.limit_uses.retain(|key, _| stays(key));
         }
     }
 
@@ -849,7 +897,6 @@ impl GameState {
     pub(crate) fn tally_loss(&mut self, player: PlayerId, amount: u32) {
         self.tally_by(player, Tally::Lost, amount);
         self.tally(player, Tally::Losses);
-        crate::speed::on_life_lost(self, player, amount);
     }
 
     /// How many permanents were put into a graveyard from the battlefield this turn, whoever owned them.
@@ -863,8 +910,18 @@ impl GameState {
     /// Logs an event of the kind for the player with the object `id` as it is now (`Amount::Tally`).
     pub(crate) fn log_event(&mut self, event: TallyEvent, player: PlayerId, id: ObjectId) {
         if let Some(shot) = crate::snapshot::snapshot(self, id) {
-            self.tallies.logged.push((event, player, shot));
+            self.log_shot(event, player, Arc::new(shot));
         }
+    }
+
+    /// Logs an event of the kind for the player with the object as `shot` says.
+    pub(crate) fn log_shot(
+        &mut self,
+        event: TallyEvent,
+        player: PlayerId,
+        shot: Arc<crate::snapshot::Snapshot>,
+    ) {
+        self.tallies.logged.push((event, player, shot));
     }
 
     /// How many spells and abilities made players guess or group cards or permanents into piles this turn.
@@ -1216,6 +1273,9 @@ impl Hash for GameState {
         if !self.r5515_power_ups.is_empty() {
             self.r5515_power_ups.hash(state);
         }
+        if !self.cls3_text_boxes.is_empty() {
+            self.cls3_text_boxes.hash(state);
+        }
         // A game with no planeswalker hashes as it did before they existed.
         if !self.loyalty_used.is_empty() {
             self.loyalty_used.hash(state);
@@ -1364,6 +1424,14 @@ impl Hash for GameState {
             self.ring.hash(state);
         }
         // Likewise a game where nobody has the city's blessing.
+        if !self.ce8_graves.is_empty() {
+            "graves together".hash(state);
+            self.ce8_graves.hash(state);
+        }
+        if !self.ce8_worlds.is_empty() {
+            "worlds together".hash(state);
+            self.ce8_worlds.hash(state);
+        }
         if !self.citys_blessing.is_empty() {
             self.citys_blessing.hash(state);
         }

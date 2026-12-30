@@ -310,11 +310,11 @@ fn r406_item(cx: &Cx<'_>, effect: &Effect, item: &R406Item) -> Result<Run, Resol
             }
             (Effect::Explore { .. }, Target::Object(named)) => {
                 let actors: Vec<Actor> = actor_of(cx, *named).into_iter().collect();
-                Stop::settle(explorations(cx, &actors).map(Run::events))
+                Stop::settle(explorations(cx, actors).map(Run::events))
             }
             (Effect::Connive { .. }, Target::Object(named)) => {
                 let actors: Vec<Actor> = actor_of(cx, *named).into_iter().collect();
-                Stop::settle(connivances(cx, &actors, *count).map(Run::events))
+                Stop::settle(connivances(cx, actors, *count).map(Run::events))
             }
             _ => Ok(Run::events(Vec::new())),
         },

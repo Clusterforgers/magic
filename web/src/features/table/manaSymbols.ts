@@ -29,6 +29,8 @@ export type SymbolShape =
   | { kind: 'hybridPhyrexian'; colors: [Color, Color] }
   | { kind: 'colorlessHybrid'; color: Color }
   | { kind: 'colorlessPhyrexian' }
+  | { kind: 'monoHybridPhyrexian'; color: Color }
+  | { kind: 'colorlessHybridPhyrexian'; color: Color }
   | { kind: 'snow' }
 
 /** Reads a symbol off the wire into a flat shape. */
@@ -42,6 +44,11 @@ export function shapeOf(symbol: ManaSymbol): SymbolShape {
   if ('MonoHybrid' in symbol) return { kind: 'monoHybrid', color: symbol.MonoHybrid }
   if ('Phyrexian' in symbol) return { kind: 'phyrexian', color: symbol.Phyrexian }
   if ('HybridPhyrexian' in symbol) return { kind: 'hybridPhyrexian', colors: symbol.HybridPhyrexian }
+  if ('MonoHybridPhyrexian' in symbol)
+    return { kind: 'monoHybridPhyrexian', color: symbol.MonoHybridPhyrexian }
+  if ('ColorlessHybridPhyrexian' in symbol) {
+    return { kind: 'colorlessHybridPhyrexian', color: symbol.ColorlessHybridPhyrexian }
+  }
   return { kind: 'colorlessHybrid', color: symbol.ColorlessHybrid }
 }
 
@@ -67,6 +74,10 @@ export function symbolText(symbol: ManaSymbol): string {
       return `C/${colorLetter(shape.color)}`
     case 'colorlessPhyrexian':
       return 'C/P'
+    case 'monoHybridPhyrexian':
+      return `2/${colorLetter(shape.color)}/P`
+    case 'colorlessHybridPhyrexian':
+      return `C/${colorLetter(shape.color)}/P`
     case 'snow':
       return 'S'
   }
@@ -76,7 +87,7 @@ export function symbolText(symbol: ManaSymbol): string {
 export function symbolValue(symbol: ManaSymbol): number {
   const shape = shapeOf(symbol)
   if (shape.kind === 'generic') return shape.count
-  return shape.kind === 'monoHybrid' ? 2 : 1
+  return shape.kind === 'monoHybrid' || shape.kind === 'monoHybridPhyrexian' ? 2 : 1
 }
 
 /** Every way to pay the symbol, the mana ones first and life last. */
@@ -103,6 +114,10 @@ export function waysOf(symbol: ManaSymbol): Way[] {
       return [mana(shape.color), mana('Colorless')]
     case 'colorlessPhyrexian':
       return [mana('Colorless'), life]
+    case 'monoHybridPhyrexian':
+      return [mana(shape.color), { kind: 'generic', count: 2 }, life]
+    case 'colorlessHybridPhyrexian':
+      return [mana(shape.color), mana('Colorless'), life]
     // The server checks that the mana comes from a snow source; by count it is one generic.
     case 'snow':
       return [{ kind: 'generic', count: 1 }]

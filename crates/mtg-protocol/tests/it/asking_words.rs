@@ -19,7 +19,7 @@ use rstest::rstest;
 use serde_json::{Value, json};
 
 /// A free card with the rules the compiler reads from `text`, as the server loads it.
-fn card(name: &str, type_line: &str, text: &str) -> Arc<CardDefinition> {
+pub(crate) fn card(name: &str, type_line: &str, text: &str) -> Arc<CardDefinition> {
     let creature = type_line.contains("Creature");
     let printed = PrintedCard {
         oracle_id: format!("oracle-{name}"),

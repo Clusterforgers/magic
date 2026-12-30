@@ -1,5 +1,6 @@
 //! `Effect::CreateToken`: tokens enter the battlefield under a player's control (CR 111).
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -10,12 +11,14 @@ use mtg_cards::effect::{Effect, TokenRef};
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::Ref;
 use mtg_cards::value::{Amount, CounterKind};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::aims::Alike;
 use super::wrong_effect;
 use crate::attach::{self, Host};
 use crate::caps::caps;
-use crate::choose::{ChoiceOption, Questions, Stop, Target};
+use crate::choose::{AimedTokens, ChoiceOption, Questions, Stop, Target};
 use crate::combat::{AttackTarget, defenders_for};
 use crate::copies::token_values;
 use crate::counters::CountersChanged;
@@ -95,7 +98,7 @@ impl From<Arc<CardDefinition>> for MadeFrom {
 
 /// What a token that is a copy of `named` is: its copiable values (CR 707.2) with the exceptions of the copy effect
 /// (CR 707.9b). An object that has left is read by last known information; one that cannot be copied (a transformed
-/// permanent) makes no token.
+/// permanent) makes no token, and neither does an instant or sorcery card, which is no permanent (CR 111.2).
 pub(super) fn copy_of_object(
     cx: &Cx<'_>,
     named: ObjectRef,
@@ -128,6 +131,9 @@ pub(super) fn copy_of_object(
             return Err(ResolveError::Unsupported("Effect.CreateToken.Copy.Except"));
         }
     }
+    if rul6_no_permanent(&values.types) {
+        return Ok(None);
+    }
     if no_mana_cost {
         values.mana_cost = None;
         for face in values.faces_excepted() {
@@ -139,6 +145,17 @@ pub(super) fn copy_of_object(
         copy_of: Some(named),
         back_up,
     }))
+}
+
+/// Whether a token of these card types could not be on the battlefield: an instant or a sorcery and nothing else.
+fn rul6_no_permanent(types: &BTreeSet<CardType>) -> bool {
+    !types.is_empty()
+        && types.iter().all(|kind| {
+            matches!(
+                kind,
+                CardType::Instant | CardType::Sorcery | CardType::Kindred
+            )
+        })
 }
 
 /// The tokens that are copies of each object `of` names (CR 111.10), each object once.
@@ -266,29 +283,60 @@ fn ep23_blocked(
         .map(crate::combat::Attacker::object))
 }
 
-/// What each of the `count` tokens of `player` attacks when the effect names no one target: their controller chooses for
-/// each, among `among` when the effect names several (CR 508.4).
+/// The tokens an effect makes for a player, `number` from each of `made_from`, by what they are: those with the same
+/// characteristics are alike, whatever each was copied from.
+fn alike(made_from: &[MadeFrom], number: usize) -> Vec<Alike> {
+    let mut kinds: Vec<(&MadeFrom, Vec<usize>)> = Vec::new();
+    for (at, made) in made_from.iter().enumerate() {
+        let places = at * number..(at + 1) * number;
+        let same = kinds.iter_mut().find(|(kind, _)| {
+            kind.back_up == made.back_up
+                && (Arc::ptr_eq(&kind.definition, &made.definition)
+                    || kind.definition == made.definition)
+        });
+        match same {
+            Some((_, found)) => found.extend(places),
+            None => kinds.push((made, places.collect())),
+        }
+    }
+    kinds
+        .into_iter()
+        .map(|(made, places)| {
+            let shown = if made.back_up {
+                made.definition.face(1)
+            } else {
+                &made.definition
+            };
+            Alike {
+                tokens: AimedTokens {
+                    name: shown.name.clone(),
+                    power: shown.power.unwrap_or(0),
+                },
+                places,
+            }
+        })
+        .collect()
+}
+
+/// What each of the tokens of `player`, `number` from each of `made_from`, attacks when the effect names no one target:
+/// their controller chooses how many of those alike attack whom, among `among` when the effect names several (CR 508.4).
 fn chosen_defenders(
     cx: &Cx<'_>,
     questions: &mut Questions<'_>,
     player: PlayerId,
-    count: usize,
+    (made_from, number): (&[MadeFrom], usize),
     among: Option<&[AttackTarget]>,
 ) -> Result<Vec<Option<AttackTarget>>, Stop> {
     let mut targets = attackable(cx.state(), player);
     if let Some(among) = among {
         targets.retain(|(target, _)| among.contains(target));
     }
+    let count = made_from.len() * number;
     if targets.len() < 2 {
         return Ok(vec![targets.first().map(|(target, _)| *target); count]);
     }
-    let named: Vec<String> = match count {
-        1 => vec!["the token".to_owned()],
-        _ => (1..=count)
-            .map(|at| format!("token {at} of {count}"))
-            .collect(),
-    };
-    super::aims::chosen(questions, player, &targets, "the tokens", &named)
+    let kinds = alike(made_from, number);
+    super::aims::shared(questions, cx.state(), player, &targets, &kinds, count)
 }
 
 /// What each token the effect makes is made from: a predefined or described token, a token sized by an amount counted
@@ -434,7 +482,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             Some(against) if among.is_none() => vec![named_defender(cx, against, player)?; each],
             _ => {
                 let questions = &mut hosts.questions;
-                match chosen_defenders(cx, questions, player, each, among.as_deref()) {
+                let made = (made_from.as_slice(), number);
+                match chosen_defenders(cx, questions, player, made, among.as_deref()) {
                     Ok(chosen) => chosen,
                     Err(stop) => return Stop::settle(Err(stop)),
                 }
@@ -626,7 +675,7 @@ impl<'a> R6601Hosts<'a> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a token maker creates the number asked for each player it names, under that player's control, with the characteristics and the abilities of the description it names (inline or predefined), tapped when it says so; a token enters attacking only on its controller's own attack after attackers are declared, and the controller is asked which defender only when there is more than one and the effect names none; an unknown token is refused and a copy has the values of what it copies.
+    //! Goal: a token maker creates the number asked for each player it names, under that player's control, with the characteristics and the abilities of the description it names (inline or predefined), tapped when it says so; a token enters attacking only on its controller's own attack after attackers are declared, and the controller is asked which defender only when there is more than one and the effect names none; an unknown token is refused, a copy has the values of what it copies and a copy of an instant or sorcery card is no token.
     use rstest::rstest;
 
     use super::*;
@@ -835,6 +884,16 @@ mod tests {
         assert!(abilities[0].1.is_mana_ability());
     }
 
+    #[rstest]
+    #[case::a_sorcery(&[CardType::Sorcery], true)]
+    #[case::a_kindred_instant(&[CardType::Kindred, CardType::Instant], true)]
+    #[case::a_creature(&[CardType::Creature], false)]
+    #[case::made_a_creature_by_the_exception(&[CardType::Creature, CardType::Instant], false)]
+    #[case::nothing_at_all(&[], false)]
+    fn rul6_a_copy_of_no_permanent_makes_no_token(#[case] types: &[CardType], #[case] none: bool) {
+        assert_eq!(rul6_no_permanent(&types.iter().copied().collect()), none);
+    }
+
     #[test]
     fn an_unknown_token_is_refused() {
         let error =
@@ -966,36 +1025,136 @@ mod tests {
         );
     }
 
-    #[test]
-    fn with_several_defenders_the_controller_chooses_for_each_of_the_tokens() {
-        let game = attacking_game(3);
-        let attacking = effect(SOLDIER, r#","count":2,"attacking":true"#);
-        let Run::Ask(decision) = run_with(&game, Vec::new(), &attacking).unwrap() else {
-            panic!("the controller chooses");
+    /// The attackers among the shares of `asked`, first to last.
+    fn at_each(asked: &crate::decision::Decision, shares: &[u32]) -> Choice {
+        let DecisionKind::DivideAmount(options) = &asked.kind else {
+            panic!("a division");
         };
-        assert_eq!(decision.player, ME);
-        let DecisionKind::ChooseOption(options) = decision.kind else {
+        Choice::Division(
+            options
+                .among
+                .iter()
+                .copied()
+                .zip(shares.iter().copied())
+                .collect(),
+        )
+    }
+
+    fn asked(
+        game: &GameState,
+        answers: &[(PlayerId, Choice)],
+        effect: &Effect,
+    ) -> crate::decision::Decision {
+        match run_with(game, answers.to_vec(), effect).unwrap() {
+            Run::Ask(decision) => {
+                assert_eq!(decision.player, ME);
+                decision
+            }
+            other => panic!("the controller chooses: {other:?}"),
+        }
+    }
+
+    #[rstest]
+    #[case::all_at_one(&[200, 0], 200)]
+    #[case::all_at_the_other(&[0, 200], 200)]
+    #[case::shared(&[120, 80], 200)]
+    #[case::one_each(&[1, 1], 2)]
+    fn tokens_alike_are_asked_about_in_one_question(#[case] shares: &[u32], #[case] count: u32) {
+        let game = attacking_game(3);
+        let attacking = effect(SOLDIER, &format!(r#","count":{count},"attacking":true"#));
+        let question = asked(&game, &[], &attacking);
+        let DecisionKind::DivideAmount(options) = &question.kind else {
+            panic!("a division");
+        };
+        assert_eq!(options.total, count);
+        assert_eq!(options.among, [Target::Player(FOE), Target::Player(THIRD)]);
+        assert!(!options.can_cancel);
+        assert_eq!(options.least(), 0);
+        let answer = (ME, at_each(&question, shares));
+        let made = tokens(run_with(&game, vec![answer], &attacking).unwrap());
+        let aims: Vec<_> = made.iter().map(|token| token.attacking).collect();
+        let expected: Vec<_> = [FOE, THIRD]
+            .into_iter()
+            .zip(shares)
+            .flat_map(|(seat, share)| {
+                std::iter::repeat_n(Some(AttackTarget::Player(seat)), *share as usize)
+            })
+            .collect();
+        assert_eq!(aims, expected);
+    }
+
+    #[test]
+    fn a_token_alone_keeps_the_question_for_one() {
+        let game = attacking_game(3);
+        let attacking = effect(SOLDIER, r#","attacking":true"#);
+        let DecisionKind::ChooseOption(options) = asked(&game, &[], &attacking).kind else {
             panic!("a choice of option");
         };
-        assert_eq!(
-            options.options,
-            [
-                ChoiceOption::Player(FOE),
-                ChoiceOption::Player(THIRD),
-                ChoiceOption::Label("Choose for each of them".into())
-            ]
-        );
-        for (answers, defenders) in [
-            (vec![0], [FOE, FOE]),
-            (vec![1], [THIRD, THIRD]),
-            (vec![2, 1, 0], [THIRD, FOE]),
-            (vec![2, 0, 0], [FOE, FOE]),
-        ] {
-            let answers = answers.into_iter().map(|at| (ME, Choice::Option(at)));
-            let made = tokens(run_with(&game, answers.collect(), &attacking).unwrap());
-            let aims: Vec<_> = made.iter().map(|token| token.attacking).collect();
-            assert_eq!(aims, defenders.map(|seat| Some(AttackTarget::Player(seat))));
+        let seats = [FOE, THIRD];
+        assert_eq!(options.options, seats.map(ChoiceOption::Player));
+        for (at, seat) in seats.into_iter().enumerate() {
+            let made = tokens(run_with(&game, vec![(ME, Choice::Option(at))], &attacking).unwrap());
+            assert_eq!(made[0].attacking, Some(AttackTarget::Player(seat)));
         }
+    }
+
+    /// Copies of the two creatures of seat 0, two of each: two kinds.
+    #[test]
+    fn several_kinds_are_offered_one_target_together_and_else_a_question_each() {
+        let mut game = state(
+            vec![Vec::new(); 3],
+            vec![
+                vec![creature("Source", 1, 1), creature("Bear", 2, 2)],
+                Vec::new(),
+                Vec::new(),
+            ],
+        );
+        game.combat.attackers_declared = true;
+        let copies: Effect = serde_json::from_str(
+            r#"{"CreateToken":{"token":{"CopyOf":{"of":{"Each":[{"Type":"Creature"}]}}},"count":2,"attacking":true}}"#,
+        )
+        .unwrap();
+        let question = asked(&game, &[], &copies);
+        let DecisionKind::ChooseOption(options) = &question.kind else {
+            panic!("a choice of option: {question:?}");
+        };
+        let each = options.options.len() - 1;
+        assert_eq!(
+            options.options[each],
+            ChoiceOption::Label("Choose for each kind of token".into())
+        );
+        let made = tokens(run_with(&game, vec![(ME, Choice::Option(1))], &copies).unwrap());
+        assert!(made.len() > 2);
+        assert!(
+            made.iter()
+                .all(|t| t.attacking == Some(AttackTarget::Player(THIRD)))
+        );
+        // Each kind on its own: one of each at either.
+        let mut answers = vec![(ME, Choice::Option(each))];
+        let made = loop {
+            match run_with(&game, answers.clone(), &copies).unwrap() {
+                Run::Ask(question) => answers.push((ME, at_each(&question, &[1, 1]))),
+                done => break tokens(done),
+            }
+        };
+        assert_eq!(answers.len(), 1 + made.len() / 2);
+        for pair in made.chunks(2) {
+            let aims: Vec<_> = pair.iter().map(|token| token.attacking).collect();
+            let seats = [FOE, THIRD].map(|seat| Some(AttackTarget::Player(seat)));
+            assert_eq!(aims, seats);
+        }
+    }
+
+    #[rstest]
+    #[case::too_few(&[1, 0])]
+    #[case::too_many(&[2, 1])]
+    #[case::someone_left_out(&[2])]
+    fn an_answer_that_does_not_share_all_tokens_is_refused(#[case] shares: &[u32]) {
+        let game = attacking_game(3);
+        let attacking = effect(SOLDIER, r#","count":2,"attacking":true"#);
+        let question = asked(&game, &[], &attacking);
+        let answer = (ME, at_each(&question, shares));
+        assert!(run_with(&game, vec![answer], &attacking).is_err());
     }
 
     /// A named defender is attacked without a question while the controller may attack it (CR 508.4a); one the

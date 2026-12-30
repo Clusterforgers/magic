@@ -1,6 +1,6 @@
 //! "That creature" in a static ability over a group is each object the static affects ("Each nontoken creature you
 //! control gets +1/+1 for each other creature you control with the same name as that creature"): a static has no
-//! targets, so the reader's `Target(0)` is `Affected`, and "other" in a count that names it is other than that object.
+//! targets, so the reader's `Target(0)` is `Affected`, and "other" in a count that names it or in a change of size is other than that object.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
@@ -24,7 +24,11 @@ pub(super) fn r117_04_affected(ability: Ability) -> Ability {
     let Some(mods) = value.pointer_mut("/Static/mods") else {
         return ability;
     };
-    if grants(mods) || !named(mods, &json!({"Target": 0})) {
+    if grants(mods) {
+        return ability;
+    }
+    let counted = rul6_each_other(mods, &json!("Other"), &json!({"Not": {"Is": "Affected"}}));
+    if !counted && !named(mods, &json!({"Target": 0})) {
         return ability;
     }
     swap(mods, &json!({"Target": 0}), &json!("Affected"));
@@ -56,6 +60,7 @@ pub(super) fn r117_04_affected_wordings(
         return;
     }
     others(mods, &json!({"Not": {"Is": "Affected"}}), &json!("Other"));
+    rul6_each_other(mods, &json!({"Not": {"Is": "Affected"}}), &json!("Other"));
     swap(mods, &json!("Affected"), &json!({"Target": 0}));
     let Ok(read) = ability_of(&value) else {
         return;
@@ -65,6 +70,24 @@ pub(super) fn r117_04_affected_wordings(
         return;
     }
     texts.add_new(written(&read));
+}
+
+/// Replaces `from` with `to` in what a change of size counts: "for each other legendary creature you control" after "each
+/// legendary creature you control gets +1/+1" is other than the one that changes, not than the card that says so.
+fn rul6_each_other(mods: &mut Value, from: &Value, to: &Value) -> bool {
+    let mut changed = false;
+    for change in mods.as_array_mut().into_iter().flatten() {
+        for side in ["power", "toughness"] {
+            let counted = change
+                .pointer_mut(&format!("/ModifyPT/{side}/Count"))
+                .and_then(Value::as_array_mut);
+            for pred in counted.into_iter().flatten().filter(|pred| *pred == from) {
+                *pred = to.clone();
+                changed = true;
+            }
+        }
+    }
+    changed
 }
 
 /// Whether a modification grants an ability, whose own words name its own objects ("target player").
@@ -137,6 +160,28 @@ mod tests {
         assert_eq!(read, expected);
         let texts = written_variants(&read);
         assert!(texts.iter().any(|t| t == MIRROR), "{texts:#?}");
+    }
+
+    #[rstest]
+    #[case::legendary(
+        "Each legendary creature you control gets +1/+1 for each other legendary creature you control.",
+        true
+    )]
+    #[case::the_card_itself("~ gets +1/+1 for each other creature you control.", false)]
+    fn rul6_each_other_is_other_than_the_one_that_changes(
+        #[case] text: &str,
+        #[case] affected: bool,
+    ) {
+        let read = clause(text, ClauseKind::Static, false).unwrap();
+        let data = serde_json::to_string(&read).unwrap();
+        assert_eq!(
+            data.contains(r#"{"Not":{"Is":"Affected"}}"#),
+            affected,
+            "{data}"
+        );
+        assert_eq!(data.contains(r#""Other""#), !affected, "{data}");
+        let texts = written_variants(&read);
+        assert!(texts.iter().any(|t| t == text), "{texts:#?}");
     }
 
     #[rstest]

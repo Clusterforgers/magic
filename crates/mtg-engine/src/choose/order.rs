@@ -31,7 +31,7 @@ pub struct OrderOptions {
 pub struct OrderChoice(pub Vec<ObjectId>);
 
 /// Checks that `cards` are exactly the cards offered, each once.
-pub(super) fn check(options: &OrderOptions, cards: &[ObjectId]) -> Result<(), IllegalAnswer> {
+pub(crate) fn check(options: &OrderOptions, cards: &[ObjectId]) -> Result<(), IllegalAnswer> {
     for (at, card) in cards.iter().enumerate() {
         if cards[..at].contains(card) {
             return Err(IllegalAnswer::Duplicate("card"));

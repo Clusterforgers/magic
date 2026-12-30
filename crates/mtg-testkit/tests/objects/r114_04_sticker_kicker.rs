@@ -1,4 +1,4 @@
-//! Goal: sticker kicker (Wicker Picker, the Unfinity rulings) plays at tables of two to four seats: each Wicker Picker offers its own sticker kicker {1} as a creature spell is cast, each paid one gives a ticket and offers a sticker the caster can then pay for, the sticker is on the spell before `SpellCast` and stays on the permanent it becomes, a sticker kicker declined gives nothing, a noncreature spell is offered none, and a creature with its own kicker counts only that kicker for "if this creature was kicked"; the log replays to the live state.
+//! Goal: sticker kicker (Wicker Picker, the Unfinity rulings) plays at tables of two to four seats: each Wicker Picker offers its own sticker kicker {1} as a creature spell is cast, each paid one gives a ticket and offers a sticker the caster can then pay for, the sticker is on the spell before `SpellCast` and stays on the permanent it becomes, a sticker kicker declined gives nothing, a noncreature spell is offered none, and a creature with its own kicker counts only that kicker for "if this creature was kicked"; a name sticker goes where in the name its player says (CR 123.6b); the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -49,7 +49,7 @@ struct Seen {
 }
 
 /// Casts `name` and answers until the stack is empty: every optional cost when `kick`, else none; the sticker option
-/// whose words contain `pick` (else the first); mana paid automatically.
+/// whose words contain one of those `pick` separates by `|` (else the first); mana paid automatically.
 fn cast(driver: &mut Driver, name: &str, kick: bool, pick: &str) -> Result<Seen, ScriptError> {
     let mut seen = Seen::default();
     driver.begin_cast(name)?;
@@ -86,7 +86,7 @@ fn cast(driver: &mut Driver, name: &str, kick: bool, pick: &str) -> Result<Seen,
                     .collect();
                 let at = labels
                     .iter()
-                    .position(|label| label.contains(pick))
+                    .position(|label| pick.split('|').any(|words| label.contains(words)))
                     .unwrap_or(0);
                 seen.stickers.push(labels);
                 driver.answer(Answer::ChooseOption(OptionChoice(at)))?;
@@ -131,7 +131,8 @@ fn each_picker_gives_a_sticker_kicker_and_a_ticket(
             .all(|label| label.contains("Sticker kicker"))
     );
     // The first kick's ticket pays the name sticker; the second's alone pays for no other.
-    assert_eq!(seen.stickers.len(), 1, "{:?}", seen.stickers);
+    // Then the player says where in the name it goes.
+    assert_eq!(seen.stickers.len(), 2, "{:?}", seen.stickers);
     assert_eq!(seen.stickers[0].len(), 2, "no sticker or the name sticker");
     let bear = driver.id_of("Grizzly Bears")?;
     assert_eq!(driver.state().stickers_on(bear).len(), 1);
@@ -150,6 +151,37 @@ fn each_picker_gives_a_sticker_kicker_and_a_ticket(
         .position(|event| matches!(event, Event::SpellCast { .. }))
         .unwrap();
     assert!(put < cast_at, "the sticker is on the spell as it is cast");
+    assert_replays(&driver, scenario);
+    Ok(())
+}
+
+/// CR 123.6b: a name sticker goes before the name, after it or between two of its words, as the player says.
+#[rstest]
+#[case::before("Wicked Grizzly Bears")]
+#[case::between("Grizzly Wicked Bears")]
+#[case::after("Grizzly Bears Wicked")]
+fn ce7_the_player_says_where_in_the_name_the_sticker_goes(
+    #[values(2, 4)] seats: usize,
+    #[case] name: &str,
+) -> Result<(), ScriptError> {
+    let scenario = table(seats, 1);
+    let mut driver = Driver::from_scenario(scenario.clone())?;
+    let seen = cast(
+        &mut driver,
+        "Grizzly Bears",
+        true,
+        &format!("\u{201c}Wicked|{name}"),
+    )?;
+    assert_eq!(
+        seen.stickers[1],
+        [
+            "Wicked Grizzly Bears",
+            "Grizzly Wicked Bears",
+            "Grizzly Bears Wicked"
+        ]
+    );
+    let bear = driver.id_of("Grizzly Bears")?;
+    assert_eq!(driver.state().name_of(bear).unwrap(), name);
     assert_replays(&driver, scenario);
     Ok(())
 }

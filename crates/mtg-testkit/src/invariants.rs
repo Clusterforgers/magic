@@ -448,6 +448,15 @@ fn asks_for_a_legend(engine: &Engine) -> bool {
     )
 }
 
+/// Whether the decision is an owner's order for cards that went to a graveyard together, which comes before the next pass
+/// of state-based actions looks at the board (CR 404.3, 704.3).
+fn asks_for_a_graveyard_order(engine: &Engine) -> bool {
+    engine.decision().is_some_and(|asked| {
+        matches!(&asked.kind, DecisionKind::OrderCards(options)
+            if options.text.starts_with("Put these cards into your graveyard in any order"))
+    })
+}
+
 /// At a decision point no player controls two legendary permanents with one name (CR 704.5j), unless the engine is asking that
 /// player which to keep: then the question names exactly those permanents and asks for one. State-based actions wait while an announcement is under way.
 fn check_legends(engine: &Engine) -> Result<(), Violation> {
@@ -780,6 +789,8 @@ pub struct InvariantChecker {
     expected_objects: usize,
     /// The initiative's object, while it is in the game.
     w15a_initiative: Option<mtg_core::ids::ObjectId>,
+    /// The object that stands for the monarch's title.
+    ce7_monarch: Option<mtg_core::ids::ObjectId>,
     expected_life: Vec<i32>,
     expected_pool: Vec<[i64; 6]>,
     /// The restricted mana each pool holds, by the history of what was added and spent.
@@ -805,7 +816,7 @@ pub struct InvariantChecker {
     since_full: usize,
     /// The engine is asking about events it has not applied: what state-based actions would do is still to come.
     replacing: bool,
-    /// A cast, activation or attack is being announced, or the legend rule asks: the state-based actions are still to come.
+    /// A cast, activation or attack is being announced, or the legend rule or the order of a graveyard is asked: the state-based actions are still to come.
     announcing: bool,
 }
 
@@ -860,6 +871,7 @@ impl InvariantChecker {
             expected_enchanted,
             expected_objects: shadow.object_count(),
             w15a_initiative: None,
+            ce7_monarch: None,
             expected_life: shadow.players().iter().map(Player::life).collect(),
             expected_pool: vec![[0; 6]; shadow.players().len()],
             expected_restricted: vec![Vec::new(); shadow.players().len()],
@@ -884,7 +896,8 @@ impl InvariantChecker {
     /// [`observe`](Self::observe) for a live engine, with the checks that depend on the decision it stands at.
     pub fn observe_engine(&mut self, engine: &Engine) -> Result<(), Violation> {
         self.replacing = engine.replacing();
-        self.announcing = engine.announcing() || asks_for_a_legend(engine);
+        self.announcing =
+            engine.announcing() || asks_for_a_legend(engine) || asks_for_a_graveyard_order(engine);
         self.observe(engine.state(), engine.events())?;
         if self.replacing {
             return Ok(());
@@ -1000,6 +1013,18 @@ impl InvariantChecker {
     fn w15a_initiative_count(&mut self, event: &Event) {
         self.expected_objects = w11d_dungeon_count(self.expected_objects, event);
         match event {
+            Event::ObjectLeftGame { object } if self.ce7_monarch == Some(*object) => {
+                self.ce7_monarch = None;
+            }
+            Event::MonarchChanged { object, .. } => {
+                self.expected_objects -= usize::from(self.ce7_monarch.is_some());
+                self.expected_objects += usize::from(object.is_some());
+                self.ce7_monarch = *object;
+            }
+            Event::SpeedChanged {
+                object: Some(_), ..
+            }
+            | Event::RadiationBegan { .. } => self.expected_objects += 1,
             Event::ObjectLeftGame { object } if self.w15a_initiative == Some(*object) => {
                 self.w15a_initiative = None;
             }

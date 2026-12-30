@@ -80,6 +80,14 @@ pub struct Spend {
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub snow_any_color: bool,
+    /// The mana the rules of what is paid for count, which the automatic payment spends where it can (`ce7_spend_wishes`).
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub ce7_wishes: Vec<crate::ce7_spend_wishes::SpendWish>,
+    /// The life the other parts of the cost pay, which has to be there after the damage the sources deal (`ce8_dealt`).
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub ce8_reserved: u32,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -165,6 +173,8 @@ impl Spend {
             snow_any_color: state.object(spell).is_some_and(|object| {
                 crate::rules::permission_spends_as(state, caster, object, SpendAs::SnowAsAnyColor)
             }),
+            ce7_wishes: Vec::new(),
+            ce8_reserved: 0,
         }
     }
 
@@ -227,6 +237,8 @@ impl Spend {
             r112_way: None,
             r112_x_one_each: 0,
             snow_any_color: false,
+            ce7_wishes: Vec::new(),
+            ce8_reserved: 0,
         }
     }
 

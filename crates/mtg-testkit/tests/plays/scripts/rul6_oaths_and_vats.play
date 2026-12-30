@@ -1,0 +1,535 @@
+=== Halvar, God of Battle 5: the token does not come back
+players 2
+bf 0 Halvar, God of Battle // Sword of the Realms; Plains*2; Swamp*3
+hand 0 Raise the Alarm; Murder
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+cast Murder > Soldier~1
+settle
+count 0 Soldier 1
+size hand 0 0
+
+=== Halvar, God of Battle 2: an Aura of the opponent on your creature is moved
+players 2
+bf 0 Halvar, God of Battle // Sword of the Realms; Grizzly Bears; Hill Giant
+bf 1 Pacifism !a0.1
+do
+attached Pacifism to Grizzly Bears
+until Begin
+target Pacifism
+target Hill Giant
+settle
+y
+settle
+attached Pacifism to Hill Giant
+
+=== The Indomitable 1: checked as the cast begins only
+players 2
+bf 0 Smuggler's Copter*3 !t; Island*4
+gy 0 The Indomitable
+do
+cast The Indomitable
+settle
+count 0 The Indomitable 1
+
+=== The Indomitable 1: two tapped are too few
+players 2
+bf 0 Smuggler's Copter*2 !t; Smuggler's Copter; Island*4
+gy 0 The Indomitable
+do
+cannot cast The Indomitable
+
+=== Oath of Teferi 2: it comes back though the Oath is gone
+players 2
+bf 0 Plains*4; Island; Forest*2; Memnite !p1
+hand 0 Oath of Teferi; Naturalize
+do
+cast Oath of Teferi
+settle
+target Memnite
+settle
+count 0 Memnite 0
+cast Naturalize > Oath of Teferi
+settle
+until End
+settle
+count 0 Memnite 1
+on Memnite +1/+1 0
+
+=== Oath of Teferi 3: an Aura comes back attached to what its owner chooses
+players 2
+bf 0 Plains*4; Island; Pacifism !a1.0
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Oath of Teferi
+do
+cast Oath of Teferi
+settle
+target Pacifism
+settle
+until End
+settle
+cards Hill Giant
+settle
+attached Pacifism to Hill Giant
+
+=== Oath of Teferi 3: an Aura with nothing to enchant stays in exile
+players 2
+bf 0 Plains*4; Island; Pacifism !a1.0
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Oath of Teferi
+hand 1 Murder
+do
+cast Oath of Teferi
+settle
+target Pacifism
+settle
+pass
+cast Murder > Grizzly Bears
+settle
+until End
+settle
+zone exile Pacifism
+
+=== Manglehorn 1: one that enters with it is untapped
+players 2
+bf 0 Plains*6
+gy 0 Forest
+gy 1 Sol Ring
+hand 0 Open the Vaults
+bf 1 Manglehorn
+do
+cast Open the Vaults
+settle
+untapped Sol Ring
+
+=== Codex Shredder 1: not itself
+players 2
+bf 0 Codex Shredder; Wastes*5
+do
+cannot act Codex Shredder#1
+
+=== Spiteful Visions 1: the turn's card is drawn before the additional one
+players 2
+bf 0 Spiteful Visions
+lib 1 Forest*5
+do
+until 2.Draw
+size hand 1 1
+settle
+size hand 1 2
+life 1 18
+
+=== Winds of Change 1: each as many as they had
+players 2
+bf 0 Mountain
+hand 0 Winds of Change; Memnite*2
+hand 1 Memnite*4
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Winds of Change
+settle
+size hand 0 2
+size hand 1 4
+size lib 0 5
+size lib 1 5
+
+=== Gishath, Sun's Avatar 1: a small library
+players 2
+bf 0 Gishath, Sun's Avatar
+lib 0 Forest*2; Ripjaw Raptor; Forest
+do
+until Att
+attack Gishath, Sun's Avatar>1
+until Dmg
+settle
+cards Ripjaw Raptor
+settle
+count 0 Ripjaw Raptor 1
+size lib 0 3
+alive 0
+
+=== Titan of Industry 1: the only target gone, no Rhino
+players 2
+bf 0 Forest*7
+bf 1 Sol Ring; Forest*2
+hand 0 Titan of Industry
+hand 1 Naturalize
+do
+cast Titan of Industry
+settle
+mode 0,2
+target Sol Ring
+pass
+cast Naturalize > Sol Ring
+settle
+count 0 Rhino 0
+
+=== Animist's Awakening 2, 4: only these lands, the whole library
+players 2
+bf 0 Forest*6
+gy 0 Shock*2
+lib 0 Island*2; Memnite
+hand 0 Animist's Awakening
+do
+cast Animist's Awakening
+num 5
+settle
+untapped Island~1
+untapped Island~2
+taps 0 6
+size lib 0 1
+
+=== Alandra, Sky Dreamer 1: the second drawn before she came
+players 2
+bf 0 Island*8
+lib 0 Forest*8
+hand 0 Divination; Alandra, Sky Dreamer; Opt
+do
+cast Divination
+settle
+cast Alandra, Sky Dreamer
+settle
+cast Opt
+settle
+scry
+settle
+count 0 Drake 0
+
+=== Alandra, Sky Dreamer 3: locked in
+players 2
+bf 0 Alandra, Sky Dreamer; Island*4
+lib 0 Forest*8
+hand 0 Tidings; Memnite
+bf 0 Island*3
+do
+cast Tidings
+settle
+size hand 0 5
+pt Alandra, Sky Dreamer 2/4
+
+=== Thieving Skydiver 2: a copy is not kicked
+players 2
+bf 0 Island*8
+bf 1 Sol Ring; Mox Ruby
+hand 0 Thieving Skydiver; Clone
+do
+cast Thieving Skydiver
+costs 0
+num 1
+settle
+target Sol Ring
+settle
+count 0 Sol Ring 1
+cast Clone
+settle
+cards Thieving Skydiver
+settle
+count 0 Mox Ruby 0
+count 0 Thieving Skydiver 2
+
+=== Saheeli, Sublime Artificer 5: what applied goes on applying
+players 2
+bf 0 Saheeli, Sublime Artificer; Memnite; Hill Giant; Forest
+hand 0 Giant Growth
+do
+cast Giant Growth > Memnite
+settle
+count 0 Servo 1
+act Saheeli, Sublime Artificer#1
+target Memnite
+target Hill Giant
+settle
+count 0 Hill Giant 2
+pt Hill Giant~1 6/6
+is Hill Giant~1 Artifact
+
+=== Saheeli, Sublime Artificer 8: an Equipment that becomes something else falls off
+players 2
+bf 0 Saheeli, Sublime Artificer; Bonesplitter !a0.3; Sol Ring; Memnite
+do
+pt Memnite 3/1
+act Saheeli, Sublime Artificer#1
+target Bonesplitter
+target Sol Ring
+settle
+pt Memnite 1/1
+until 2.Main1
+count 0 Bonesplitter 1
+attached Bonesplitter to nothing
+
+=== Saheeli, Sublime Artificer 8: a copy of an Equipment stays attached
+players 2
+bf 0 Saheeli, Sublime Artificer; Bonesplitter !a0.3; Loxodon Warhammer; Memnite
+do
+act Saheeli, Sublime Artificer#1
+target Bonesplitter
+target Loxodon Warhammer
+settle
+pt Memnite 4/1
+is Memnite Lifelink
+
+=== Saheeli, Sublime Artificer 7: attached as a copy, it falls off at the end
+players 2
+bf 0 Saheeli, Sublime Artificer; Sol Ring; Bonesplitter; Memnite; Wastes
+do
+act Saheeli, Sublime Artificer#1
+target Sol Ring
+target Bonesplitter
+settle
+act Bonesplitter~1 > Memnite
+settle
+pt Memnite 3/1
+until 2.Main1
+pt Memnite 1/1
+attached Sol Ring to nothing
+
+=== Zealous Conscripts 1: one's own, tapped or not
+players 2
+bf 0 Mountain*5; Memnite !t
+hand 0 Zealous Conscripts
+do
+cast Zealous Conscripts
+settle
+target Memnite
+settle
+untapped Memnite
+is Memnite Haste
+
+=== Pantlaza, Sun-Favored 9: one half of a split card, not both
+players 2
+bf 0 Plains; Forest; Mountain; Wastes*3
+lib 0 Forest*2; Wear // Tear; Forest*3
+bf 1 Sol Ring; Glorious Anthem
+hand 0 Pantlaza, Sun-Favored
+do
+cast Pantlaza, Sun-Favored
+settle
+y
+settle
+y
+opt 0
+target Sol Ring
+settle
+count 1 Sol Ring 0
+count 1 Glorious Anthem 1
+
+=== The Chain Veil 1: the planeswalker that was activated is gone
+players 2
+bf 0 The Chain Veil; Liliana of the Veil !l2
+bf 1 Memnite
+do
+act Liliana of the Veil#1 > p1
+settle
+count 0 Liliana of the Veil 0
+until End
+settle
+life 0 20
+
+=== The Chain Veil 1: none activated
+players 2
+bf 0 The Chain Veil
+do
+until End
+settle
+life 0 18
+
+=== The Chain Veil 2: a planeswalker that comes later in the turn
+players 2
+bf 0 The Chain Veil; Wastes*4; Swamp*4
+hand 0 Liliana of the Veil
+hand 1 Forest*4
+do
+act The Chain Veil#1
+settle
+cast Liliana of the Veil
+settle
+act Liliana of the Veil#0
+settle
+cards Forest
+settle
+act Liliana of the Veil#0
+settle
+cards Forest
+settle
+on Liliana of the Veil loyalty 5
+cannot act Liliana of the Veil#0
+
+=== The Chain Veil 5: twice resolved, three times
+players 2
+bf 0 The Chain Veil; Voltaic Key; Wastes*9; Liliana of the Veil !l3
+hand 1 Forest*4
+do
+act The Chain Veil#1
+settle
+act Voltaic Key > The Chain Veil
+settle
+act The Chain Veil#1
+settle
+act Liliana of the Veil#0
+settle
+cards Forest
+settle
+act Liliana of the Veil#0
+settle
+cards Forest
+settle
+act Liliana of the Veil#0
+settle
+cards Forest
+settle
+on Liliana of the Veil loyalty 6
+cannot act Liliana of the Veil#0
+
+=== Mimic Vat 12: declined, the earlier card stays
+players 2
+bf 0 Mimic Vat; Mountain*2; Memnite; Grizzly Bears; Wastes*3
+hand 0 Shock*2
+do
+cast Shock > Grizzly Bears
+settle
+y
+settle
+zone exile Grizzly Bears
+cast Shock > Memnite
+settle
+n
+settle
+zone exile Grizzly Bears
+act Mimic Vat#1
+settle
+count 0 Grizzly Bears 1
+
+=== Mimic Vat 9: the card exiled as it resolves
+players 2
+bf 0 Mimic Vat; Mountain*2; Memnite; Grizzly Bears; Wastes*3
+hand 0 Shock*2
+do
+mana Mountain
+cast Shock > Grizzly Bears
+settle
+y
+settle
+mana Wastes
+mana Wastes
+mana Wastes
+act Mimic Vat#1
+cast Shock > Memnite
+resolve
+settle
+y
+settle
+count 0 Grizzly Bears 0
+count 0 Memnite 1
+zone gy 0 Grizzly Bears; Shock; Shock
+
+=== Mimic Vat 6: an artifact that was a creature
+players 2
+bf 0 Mimic Vat; Mishra's Factory; Mountain; Wastes*4
+hand 0 Shock
+do
+act Mishra's Factory#0
+settle
+cast Shock > Mishra's Factory
+settle
+y
+settle
+act Mimic Vat#1
+settle
+count 0 Mishra's Factory 1
+
+=== Mimic Vat 11: made in the end step it stays until the next one
+players 2
+bf 0 Mimic Vat; Mountain; Memnite; Wastes*3
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+y
+settle
+until End
+act Mimic Vat#1
+settle
+count 0 Memnite 1
+until 2.Main1
+count 0 Memnite 1
+until 2.End
+settle
+count 0 Memnite 0
+
+=== Mimic Vat 13: exiled whoever controls it and with no Vat
+players 2
+bf 0 Mimic Vat; Mountain*4; Memnite; Wastes*3; Forest*2
+bf 1 Mountain*3
+hand 0 Shock; Naturalize
+hand 1 Threaten
+do
+cast Shock > Memnite
+settle
+y
+settle
+act Mimic Vat#1
+settle
+cast Naturalize > Mimic Vat
+settle
+until End
+settle
+count 0 Memnite 0
+zone exile Memnite
+
+=== Captivating Vampire 1, 2: summoning sick ones, and it lasts without it
+players 2
+bf 0 Captivating Vampire; Vampire Nighthawk*3; Swamp*3; Mountain*2
+bf 1 Hill Giant
+hand 0 Vampire Nighthawk; Terminate
+do
+cast Vampire Nighthawk
+settle
+act Captivating Vampire > Hill Giant
+settle
+count 0 Hill Giant 1
+pt Hill Giant 4/4
+cast Terminate > Captivating Vampire
+settle
+count 0 Hill Giant 1
+is Hill Giant Vampire
+pt Hill Giant 3/3
+
+=== Ilharg, the Raze-Boar 2: dead before the end step it stays in the graveyard
+players 2
+bf 0 Ilharg, the Raze-Boar
+bf 1 Air Elemental
+hand 0 Grizzly Bears
+do
+until Att
+attack Ilharg, the Raze-Boar>1
+settle
+y
+settle
+until Blk
+block Air Elemental>Grizzly Bears
+until Main2
+until End
+settle
+zone gy 0 Grizzly Bears
+size hand 0 0
+
+=== Ilharg, the Raze-Boar 10: you control it as it dies
+players 2
+bf 0 Mountain*3; Swamp*3; Wastes
+bf 1 Ilharg, the Raze-Boar
+lib 1 Forest*4
+hand 0 Threaten; Murder
+do
+mana Mountain
+mana Mountain
+mana Mountain
+cast Threaten > Ilharg, the Raze-Boar
+settle
+cast Murder > Ilharg, the Raze-Boar
+settle
+y
+settle
+size lib 1 5

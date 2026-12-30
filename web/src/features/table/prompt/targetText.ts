@@ -1,5 +1,5 @@
 /** The target prompt in plain words: what is asked, how many, and who or what each legal target is. */
-import type { ObjectView, PlayerId, Target } from '@/protocol/generated'
+import type { Ce7Fewer, ObjectView, PlayerId, Target } from '@/protocol/generated'
 import { powerToughness } from '../cardModel'
 import { countOf } from './combatText'
 
@@ -71,6 +71,14 @@ export function fitsTotal(
 ): boolean {
   if (rule === undefined || chosen.some((picked) => sameTarget(picked, target))) return true
   return chosenTotal(legal, rule, chosen) + totalOf(legal, rule, target) <= rule.most
+}
+
+/** Why the engine offers fewer targets than the card allows; empty when it leaves out none for the cast. */
+export function fewerWords(why: Ce7Fewer | undefined): string {
+  if (why === undefined) return ''
+  if (why === 'OnlyNow') return 'Only with these targets can you cast it now.'
+  if (why === 'Ce8Taxed') return 'The other targets cost more than you can pay.'
+  return `You can pay for ${why.PaidFor} target${why.PaidFor === 1 ? '' : 's'} at most.`
 }
 
 /** "Total mana value 2 of at most 3." for a prompt with a total; empty without one. */

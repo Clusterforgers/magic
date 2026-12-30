@@ -86,7 +86,10 @@ pub(crate) fn decision(state: &GameState) -> Option<Decision> {
             from: group.permanents,
             min: 1,
             max: 1,
-            text: format!("Legend rule: choose which {} to keep.", group.name),
+            text: format!(
+                "Legend rule: choose which {} to keep; the rest go to the graveyard.",
+                group.name
+            ),
             can_cancel: false,
             total: None,
             groups: Vec::new(),
@@ -265,7 +268,10 @@ mod tests {
         assert_eq!((options.min, options.max), (1, 1));
         assert_eq!(options.from.len(), 3);
         assert_eq!(options.source, options.from[0]);
-        assert_eq!(options.text, "Legend rule: choose which Bo to keep.");
+        assert_eq!(
+            options.text,
+            "Legend rule: choose which Bo to keep; the rest go to the graveyard."
+        );
         assert!(decision(&self::game(&["Ana", "Ana"], 0)).is_none());
     }
 

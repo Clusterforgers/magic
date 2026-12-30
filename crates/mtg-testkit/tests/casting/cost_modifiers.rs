@@ -1,4 +1,4 @@
-//! Goal: cost increases and reductions (CR 601.2f) change the total cost of a spell in the order of the rules (the printed cost, then X, then the increases, then the reductions) whoever controls the modifier and whoever casts the spell, a reduction takes generic mana down to nothing and a named colour where the cost has it, else one generic mana, hybrid and Phyrexian symbols stay beside the modifiers, a spell is offered only when its modified cost can be paid, a cost that grows after the targets are chosen rewinds the announcement, the corpus cards Fireball, Thalia and Foundry Inspector play as printed, and the log of such games replays to the live state.
+//! Goal: cost increases and reductions (CR 601.2f) change the total cost of a spell in the order of the rules (the printed cost, then X, then the increases, then the reductions) whoever controls the modifier and whoever casts the spell, a reduction takes generic mana down to nothing and a named colour where the cost has it, else one generic mana, hybrid and Phyrexian symbols stay beside the modifiers, a spell is offered only when its modified cost can be paid, a cost that grows with the targets limits how many are offered, the corpus cards Fireball, Thalia and Foundry Inspector play as printed, and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -346,16 +346,13 @@ fn a_reduction_pays_for_the_targets_beyond_the_first() -> Result<(), ScriptError
 }
 
 #[test]
-fn a_total_the_player_cannot_pay_after_the_targets_rewinds_the_announcement()
--> Result<(), ScriptError> {
+fn more_targets_than_the_player_can_pay_for_are_not_offered() -> Result<(), ScriptError> {
     // Four lands pay X = 3 and the {R}; a second target costs {1} more, which they cannot pay.
     let mut driver = Driver::from_scenario(fireball_with(4, &[]))?;
-    let before = (driver.engine().events().len(), driver.engine().state_hash());
-    aim_fireball(&mut driver, 3, 1)?;
-    driver.expect_decision(0, "priority")?;
-    crate::common::casting::assert_rewound(&driver, before, mtg_engine::decision::Unplayable::Mana);
+    assert!(aim_fireball(&mut driver, 3, 1).is_err());
+    crate::common::casting::assert_paid_for(&driver, 1);
     // The same spell with one target less goes through.
-    aim_fireball(&mut driver, 3, 0)?;
+    driver.choose_targets(&[driver.target_player(1)])?;
     assert_eq!(driver.pay_options()?.cost, cost("{3}{R}"));
     Ok(())
 }

@@ -5,6 +5,7 @@
  */
 import type { PlayerId, Replay, ReplayHead, ReplayReaction } from '@/protocol/generated'
 import type { Fetch } from './api'
+import { withWholeObjects } from './alike'
 import { isCount, isInt, isListOf, isRecord, isText } from './check'
 
 /** Why a replay did not load: none to show (an unknown game, one that has not ended), no session, the network, or anything else. */
@@ -36,7 +37,7 @@ export function readReplay(body: unknown): Replay | null {
     !body.steps.every((step: unknown) => isRecord(step) && Array.isArray(step.events) && isRecord(step.table))
   )
     return null
-  return body as Replay
+  return { ...body, steps: body.steps.map(withWholeObjects) } as Replay
 }
 
 /**

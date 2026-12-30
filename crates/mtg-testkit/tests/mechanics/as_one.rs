@@ -730,6 +730,20 @@ fn only_answer(engine: &Engine) -> Option<Answer> {
     }
 }
 
+/// The log with the draw of the turn before the ability that waits at the start of the draw step (CR 504.1); a stored log
+/// has it on the stack first, and loads that way.
+fn with_the_draw_first(mut log: serde_json::Value) -> serde_json::Value {
+    let events = log.as_array_mut().unwrap();
+    for at in 2..events.len() {
+        let three = &mut events[at - 2..=at];
+        let is = |at: usize, kind: &str| three[at].get(kind).is_some();
+        if is(0, "AbilityPutOnStack") && is(1, "CardDrawn") && is(2, "PriorityGranted") {
+            three.rotate_left(1);
+        }
+    }
+    log
+}
+
 #[test]
 fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
     // The card seat 0 plays, the seed, the answers given and the log.
@@ -755,6 +769,7 @@ fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
             .filter(|event| !matches!(event, Event::OptionTaken { .. }))
             .collect();
         let now = serde_json::to_value(known).unwrap();
+        let stored = with_the_draw_first(stored);
         assert_eq!(unlike(&stored, &now, "log"), None, "{name}");
         // The loaded game goes on as the played one does: the same questions, whatever is answered.
         let mut bot = RandomBot::new(seed, 0);

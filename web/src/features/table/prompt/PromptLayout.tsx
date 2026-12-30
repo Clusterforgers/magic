@@ -26,7 +26,7 @@ import { useGenericOffer } from './useGenericOffer'
 import { isClamped } from './promptBand'
 import { AskerChip } from './detail/AskerChip'
 import { AskedQuote } from './detail/AskedQuote'
-import { detailKind } from './detail/asking'
+import { detailKind, seenWords } from './detail/asking'
 import { useAsker } from './detail/useAsker'
 import { useWindowHost } from './choiceOverlay'
 import { CardBox } from './CardBox'
@@ -86,17 +86,26 @@ function LiveText({
 }
 /**
  * Follows whether `ref`'s text is cut by its clamp, as the band and the words change. Words that were cut once are
- * `long` until other words come: a phone's bar draws them smaller on one line more (`promptBand.css`).
+ * `long` until other words come: a phone's bar draws them smaller on one line more (`promptBand.css`). `lines` is how many lines they take.
  */
-function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): { clamped: boolean; long: boolean } {
+function useClamped(
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+): {
+  clamped: boolean
+  long: boolean
+  lines: number
+} {
   const [clamped, setClamped] = useState(false)
   const [longWords, setLongWords] = useState<string | null>(null)
+  const [lines, setLines] = useState(1)
   useLayoutEffect(() => {
     const box = ref.current
     if (box === null || open) return undefined
     const check = (): void => {
       const cut = isClamped(box)
       setClamped(cut)
+      setLines(Math.max(1, Math.round(box.clientHeight / parseFloat(getComputedStyle(box).lineHeight)) || 1))
       setLongWords((was) => (cut || was === box.textContent ? box.textContent : null))
     }
     check()
@@ -109,7 +118,7 @@ function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): { clampe
       words?.disconnect()
     }
   }, [ref, open])
-  return { clamped, long: longWords !== null }
+  return { clamped, long: longWords !== null, lines }
 }
 
 /**
@@ -134,12 +143,13 @@ export function PromptSentence({
 }) {
   const [open, setOpen] = useState(false)
   const words = useRef<HTMLParagraphElement>(null)
-  const { clamped, long } = useClamped(words, open)
+  const { clamped, long, lines } = useClamped(words, open)
   const id = useId()
   return (
     <div
       data-slot="prompt-sentence"
       data-long={long || undefined}
+      data-lines={lines}
       data-open={open || undefined}
       data-quiet={quiet || undefined}
       className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only')}
@@ -517,16 +527,16 @@ export function PromptLayout({
         quiet={quiet && side !== null}
         capital={named && home !== null}
         coach={home !== null}
-        // A phone's bar has no line for the quote: it takes the rest of the question's line.
+        // A phone's bar holds the quote under the question, in the room its answers leave.
         aside={
           chip && home === 'bar' && !stepped && !(at === 'window' && hasContent(choices)) ? (
-            <AskedQuote where="bar" />
+            <AskedQuote where="bar" question={seenWords(text)} />
           ) : null
         }
       />
       {/* The dock draws no card: the asked clause is quoted, in the list's window when one stands over it. */}
       {chip && home === 'dock' && !(at === 'window' && hasContent(choices)) ? (
-        <AskedQuote where="line" />
+        <AskedQuote where="line" question={seenWords(text)} />
       ) : null}
       {hasContent(meter) && !meterBySteps ? (
         <div data-slot="prompt-meter" className="flex min-w-0 flex-wrap items-center gap-2 empty:hidden">

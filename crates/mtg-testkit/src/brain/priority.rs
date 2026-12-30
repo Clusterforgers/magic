@@ -3,7 +3,6 @@
 
 use mtg_cards::ability::{Ability, LoyaltyCost};
 use mtg_cards::effect::Effect;
-use mtg_cards::modify::Duration;
 use mtg_cards::refs::{Pred, Ref};
 use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
@@ -17,12 +16,15 @@ use super::aim;
 use super::aside;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
+use super::openings::{RITUAL, from_exile, paid_for, permitted};
 use super::rules;
 use super::searches;
 use super::seen::Seen;
 use super::sim::{Horizon, Search, Settings};
 use super::table::alike;
 use super::threat;
+use super::tried;
+use super::untold;
 use crate::bot::apply_answer;
 
 /// When the seat acts at priority, if at all.
@@ -129,9 +131,13 @@ pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> 
         plays.push(PriorityAction::BringCompanion);
     }
     plays.retain(|play| {
+        let sweeps = matches!(play, PriorityAction::CastSpell(id) if wipes_own(seen, *id));
+        if sweeps {
+            tried::refuse(play, "sweeps the own side", 1.0);
+        }
         !super::spotlight::held_back(seen, play)
             && !super::satchel::holds(seen, options, play)
-            && !matches!(play, PriorityAction::CastSpell(id) if wipes_own(seen, *id))
+            && !sweeps
     });
     plays
 }
@@ -149,9 +155,9 @@ fn wipes_own(seen: &Seen<'_>, id: ObjectId) -> bool {
     let (mut ours, mut theirs) = (0, 0);
     for body in seen.bodies().iter().filter(|body| body.is_creature()) {
         if seen.is_teammate(body.controller) {
-            ours += body.power().max(0);
+            ours += body.strength().max(0);
         } else {
-            theirs += body.power().max(0);
+            theirs += body.strength().max(0);
         }
     }
     ours > theirs && super::combat::crack_back(seen, &Vec::new()) < seen.life(seen.seat())
@@ -368,7 +374,13 @@ pub fn plan_priority(
     }
     let plays: Vec<PriorityAction> = plays(&seen, options)
         .into_iter()
-        .filter(|play| !held.contains(play))
+        .filter(|play| {
+            let again = held.contains(play);
+            if again {
+                tried::refuse(play, "was made this turn", 1.0);
+            }
+            !again
+        })
         .collect();
     if plays.is_empty() {
         return PriorityAction::Pass;
@@ -601,9 +613,14 @@ fn cashed_in(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
 /// The life below which the seat pays none for a play, whatever stands against it.
 const LAST_LIFE: i32 = 5;
 
-/// Whether the seat lost two life or more between `engine` and `after`, no opponent more, and what is left does not
-/// outlast the opponents' next attacks.
-fn pays_short_life(engine: &Engine, after: &Engine, seat: mtg_core::ids::PlayerId) -> bool {
+/// Whether the seat lost two life or more between `engine` and `after`, or below the life `stood` it has there when it
+/// passes, no opponent more, and what is left does not outlast the opponents' next attacks.
+fn pays_short_life(
+    engine: &Engine,
+    after: &Engine,
+    seat: mtg_core::ids::PlayerId,
+    stood: Option<i32>,
+) -> bool {
     if !follows(Rule::ShortLife) {
         return false;
     }
@@ -611,7 +628,7 @@ fn pays_short_life(engine: &Engine, after: &Engine, seat: mtg_core::ids::PlayerI
         Seen::new(engine.state(), seat),
         Seen::new(after.state(), seat),
     );
-    let paid = before.life(seat) - then.life(seat);
+    let paid = stood.unwrap_or(before.life(seat)) - then.life(seat);
     let dealt = before
         .opponents()
         .into_iter()
@@ -744,71 +761,48 @@ fn judge_plays(
         && engine.state().stack().is_empty()
         && follows(Rule::PassStands);
     search.roll(0);
-    let Some(baseline) = passed(search, engine, horizon, stands) else {
+    let Some((baseline, left)) = passed(search, engine, horizon, stands) else {
         return Judged::new(PriorityAction::Pass, true);
     };
+    let mut against = Against {
+        seen,
+        window,
+        horizon,
+        stands,
+        baseline,
+        // What the fight or a spell on the stack costs the seat anyway is no price of a play.
+        stood: follows(Rule::FightLife).then_some(left),
+        pass_through: None,
+        complete: true,
+    };
+    let knobs = super::knobs::knobs();
     let mut best: Option<(f64, PriorityAction)> = None;
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
     let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
     let mut gains: Vec<aside::Gain> = Vec::new();
-    let mut complete = true;
-    let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
-    // The pass played through the combat, once a play needs it ([`new_attacker`]).
-    let mut pass_through: Option<super::sim::Outcome> = None;
     for play in plays {
         if !search.can_simulate() {
-            complete = false;
+            against.complete = false;
             break;
         }
-        let Some((mut outcome, mut after)) =
-            search.played(engine, Answer::Priority(play.clone()), horizon)
-        else {
+        let Some(led) = led_to(search, engine, play, &mut against) else {
             continue;
         };
-        if pays_short_life(engine, &after, search.seat()) {
-            continue;
-        }
-        // What a spell makes mana for is judged in its place: the mana itself shows in no table.
-        if window == Window::Main
-            && let Some(outcome) = paid_for(search, engine, play, &mut after)
-        {
-            let score = outcome.score + beside(&search.settings(), seen, window, play);
-            if score > baseline.score + super::knobs::knobs().margin + RITUAL
-                && best.as_ref().is_none_or(|(held, _)| score > *held)
-            {
+        let Led {
+            score,
+            mut after,
+            way,
+            ..
+        } = led;
+        let better = best.as_ref().is_none_or(|(held, _)| score > *held);
+        if way == Way::Mana {
+            if better && score > baseline.score + knobs.margin + RITUAL {
                 best = Some((score, play.clone()));
                 beyond = None;
             }
             continue;
         }
-        let exiled = from_exile(window, engine, &after, search.seat());
-        let unchanged = outcome.lasting == baseline.lasting
-            || (stands && follows(Rule::SameTable) && alike(engine, &after, search.seat()));
-        let attacks_only = window != Window::Combat && unchanged && exiled <= 0.0;
-        if attacks_only {
-            // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes
-            // deals damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
-            let attacker = before_combat && new_attacker(engine, &after, search.seat());
-            if !attacker && !strikes(seen, play) {
-                continue;
-            }
-        }
-        // An Equipment on a creature shows little until the creature has attacked with it.
-        if attacks_only || before_combat && moves_equipment(engine.state(), play) {
-            match attacks_gain(search, engine, play, &mut pass_through, &mut complete) {
-                Some(gain) if attacks_only => outcome.score = baseline.score + gain,
-                Some(gain) => outcome.score = outcome.score.max(baseline.score + gain),
-                None if attacks_only => continue,
-                None => {}
-            }
-        }
-        let knobs = super::knobs::knobs();
-        let gained = count(outcome.sources.saturating_sub(baseline.sources));
-        let score = outcome.score
-            + exiled
-            + ramp_worth(seen, window, baseline.sources, gained)
-            + beside(&search.settings(), seen, window, play);
         // A source that gives back the mana it took costs nothing: whatever comes next has at least as much.
         if window == Window::Main
             && follows(Rule::SpareMana)
@@ -818,7 +812,7 @@ fn judge_plays(
             return Judged::new(play.clone(), false);
         }
         // A permanent the evaluation reads little in (a tax, a clock) still beats a hand it never leaves.
-        let score = if last_chance(seen, window, play) && outcome.score + CARD > baseline.score {
+        let score = if last_chance(seen, window, play) && led.outcome + CARD > baseline.score {
             score.max(baseline.score + knobs.margin + 0.01)
         } else {
             score
@@ -830,13 +824,18 @@ fn judge_plays(
         }
         let ties = spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
+        if !wins {
+            let gain = led.outcome - baseline.score - knobs.margin;
+            tried::refuse(play, "costs what is held for it", gain);
+        }
         let gain = gain_of(seen, play, score - baseline.score, wins);
-        gains.extend(gain.filter(|_| !attacks_only));
+        gains.extend(gain.filter(|_| way == Way::Table));
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
-            beyond = (!attacks_only).then_some(score - outcome.score);
+            beyond = (way == Way::Table).then_some(score - led.outcome);
         }
     }
+    let complete = against.complete;
     let weighed = Weighed {
         best,
         beyond,
@@ -848,17 +847,148 @@ fn judge_plays(
     settled(search, engine, seen, how, baseline, stands, weighed)
 }
 
-/// What passing leads to at the `horizon`, or the table as it `stands`.
+/// What the plays of one question are judged against, and what they share.
+struct Against<'a> {
+    seen: &'a Seen<'a>,
+    window: Window,
+    horizon: Horizon,
+    /// Whether a pass leaves the table as it is.
+    stands: bool,
+    /// What the pass leads to.
+    baseline: super::sim::Outcome,
+    /// The life the seat has after it.
+    stood: Option<i32>,
+    /// The pass played through the combat, once a play needs it ([`new_attacker`]).
+    pass_through: Option<super::sim::Outcome>,
+    /// Whether the budget lasted for every play.
+    complete: bool,
+}
+
+/// What a play is worth by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Way {
+    /// The table it leaves.
+    Table,
+    /// The attack it makes this turn.
+    Attack,
+    /// The spell its mana pays for.
+    Mana,
+}
+
+/// What a play leads to.
+struct Led {
+    /// What it is worth, with what the evaluation does not see.
+    score: f64,
+    /// What the evaluation makes of it.
+    outcome: f64,
+    after: Engine,
+    way: Way,
+}
+
+/// What `play` leads to; none when it cannot be made or a rule puts it aside.
+fn led_to(
+    search: &mut Search,
+    engine: &Engine,
+    play: &PriorityAction,
+    against: &mut Against<'_>,
+) -> Option<Led> {
+    let (seen, window, baseline) = (against.seen, against.window, against.baseline);
+    let (mut outcome, mut after) =
+        search.played(engine, Answer::Priority(play.clone()), against.horizon)?;
+    let gain = outcome.score - baseline.score;
+    if pays_short_life(engine, &after, search.seat(), against.stood) {
+        tried::refuse(play, "pays the last life", gain);
+        return None;
+    }
+    let beside = beside(&search.settings(), seen, window, play);
+    // What a spell makes mana for is judged in its place: the mana itself shows in no table.
+    if window == Window::Main
+        && let Some(paid) = paid_for(search, engine, play, &mut after)
+    {
+        return Some(Led {
+            score: paid.score + beside,
+            outcome: paid.score,
+            after,
+            way: Way::Mana,
+        });
+    }
+    let mut exiled = from_exile(window, engine, &after, search.seat());
+    let used = permitted(search, engine, window, &mut after)
+        .filter(|used| used.score > outcome.score + exiled);
+    let permits = used.is_some();
+    if let Some(used) = used {
+        (outcome, exiled) = (used, 0.0);
+    }
+    let same = against.stands && follows(Rule::SameTable);
+    let unchanged = outcome.lasting == baseline.lasting
+        || !permits && same && alike(engine, &after, search.seat());
+    let told = exiled + untold::worth(seen, window, play);
+    // A crew, an animation or a sorcery that strengthens the team lasts only the turn, but the attack it makes deals
+    // damage that lasts: such a play is judged by the end of the turn, against the pass played as far.
+    let fleeting = window != Window::Combat && unchanged && told <= 0.0;
+    let before_combat = window == Window::Main && seen.turn().step() == Step::Main1;
+    let attacks_only = fleeting
+        && (before_combat && new_attacker(engine, &after, search.seat()) || strikes(seen, play));
+    if fleeting && !attacks_only && !guards(&after, seen) {
+        tried::refuse(play, "changes nothing that lasts", gain);
+        return None;
+    }
+    // An Equipment on a creature shows little until the creature has attacked with it.
+    if attacks_only || before_combat && moves_equipment(engine.state(), play) {
+        let shared = (&mut against.pass_through, &mut against.complete);
+        match attacks_gain(search, engine, play, shared.0, shared.1) {
+            Some(gain) if attacks_only => outcome.score = baseline.score + gain,
+            Some(gain) => outcome.score = outcome.score.max(baseline.score + gain),
+            None if attacks_only => {
+                tried::refuse(play, "gains nothing by the attack", gain);
+                return None;
+            }
+            None => {}
+        }
+    }
+    let gained = count(outcome.sources.saturating_sub(baseline.sources));
+    let ramp = ramp_worth(seen, window, baseline.sources, gained);
+    Some(Led {
+        score: outcome.score + told + ramp + beside,
+        outcome: outcome.score,
+        after,
+        way: if attacks_only {
+            Way::Attack
+        } else {
+            Way::Table
+        },
+    })
+}
+
+/// What passing leads to at the `horizon`, or the table as it `stands`, with the life the seat has there.
 fn passed(
     search: &mut Search,
     engine: &Engine,
     horizon: Horizon,
     stands: bool,
-) -> Option<super::sim::Outcome> {
+) -> Option<(super::sim::Outcome, i32)> {
+    let seat = search.seat();
+    let life = |engine: &Engine| Seen::new(engine.state(), seat).life(seat);
     if stands {
-        return Some(search.stands(engine));
+        return Some((search.stands(engine), life(engine)));
     }
-    search.outcome(engine, Answer::Priority(PriorityAction::Pass), horizon)
+    let pass = Answer::Priority(PriorityAction::Pass);
+    let (outcome, after) = search.played(engine, pass, horizon)?;
+    Some((outcome, life(&after)))
+}
+
+/// Whether the seat has a creature untapped in `after` that is tapped now, after its attack: it blocks in the
+/// opponents' turns.
+fn guards(after: &Engine, seen: &Seen<'_>) -> bool {
+    if !follows(Rule::Wakes) || seen.turn().step() != Step::Main2 {
+        return false;
+    }
+    let then = Seen::new(after.state(), seen.seat());
+    let own = seen.bodies().into_iter().filter(|body| {
+        body.controller == seen.seat() && body.is_creature() && body.tapped && !body.cant_block
+    });
+    own.into_iter()
+        .any(|body| then.body(body.id).is_some_and(|now| !now.tapped))
 }
 
 /// What [`judge_plays`] found.
@@ -903,6 +1033,7 @@ fn settled(
         let first = score - baseline.score;
         let gain = first_and_more_rolls(search, engine, play, horizon, stood, (first, beyond));
         if gain < needed(seen, window, play) {
+            tried::refuse(play, "gains nothing with other dice", first);
             best = None;
         }
     }
@@ -967,57 +1098,6 @@ fn cast_before(
             .then(|| first_in_order(search, engine, seen, gains, best))
             .flatten()
     })
-}
-
-/// What a spell that makes mana must gain beyond the margin with what its mana casts: two cards are spent, and one
-/// answer meets both.
-const RITUAL: f64 = 1.0;
-
-/// Permanents tried with the mana a spell made.
-const PAID_FOR: usize = 3;
-
-/// The best outcome of casting with the mana `play` made, in the game `after` it, a permanent out of reach before; `None`
-/// when `play` is no spell that made any.
-fn paid_for(
-    search: &mut Search,
-    engine: &Engine,
-    play: &PriorityAction,
-    after: &mut Engine,
-) -> Option<super::sim::Outcome> {
-    let seat = search.seat();
-    let pool = |engine: &Engine| {
-        let player = engine.state().player(seat);
-        player.map_or(0, |player| player.mana().total())
-    };
-    if !matches!(play, PriorityAction::CastSpell(_))
-        || !follows(Rule::Rituals)
-        || pool(after) <= pool(engine)
-    {
-        return None;
-    }
-    let offered = |engine: &Engine| match engine.decision() {
-        Some(asked) if asked.player == seat => match &asked.kind {
-            DecisionKind::Priority(options) => options.castable.clone(),
-            _ => Vec::new(),
-        },
-        _ => Vec::new(),
-    };
-    let before = offered(engine);
-    after.read_all();
-    let seen = Seen::new(after.state(), seat);
-    let mut casts: Vec<ObjectId> = offered(after)
-        .into_iter()
-        .filter(|id| !before.contains(id) && aside::stands_alone(&seen, *id))
-        .collect();
-    casts.sort_by_key(|id| (std::cmp::Reverse(seen.mana_value(*id)), *id));
-    casts
-        .into_iter()
-        .take(PAID_FOR)
-        .filter_map(|id| {
-            let cast = Answer::Priority(PriorityAction::CastSpell(id));
-            search.outcome(after, cast, Horizon::Settle)
-        })
-        .reduce(|best, next| if next.score > best.score { next } else { best })
 }
 
 /// The first spell of the set that uses the mana better than `best` and what fits beside it ([`aside::better_set`]), as far
@@ -1158,62 +1238,6 @@ fn needed(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
     }
 }
 
-/// What a card the seat may play from exile is worth beside one in its hand: it is lost when it is not played in time.
-const EXILED: f64 = 1.6;
-
-/// What the cards that `after` lets the seat play from exile, and `engine` does not, are worth to it: those the mana
-/// it has left, and a turn's more when they stay that long, can pay for.
-fn from_exile(
-    window: Window,
-    engine: &Engine,
-    after: &Engine,
-    seat: mtg_core::ids::PlayerId,
-) -> f64 {
-    if window != Window::Main || !follows(Rule::FromExile) {
-        return 0.0;
-    }
-    let playable = |engine: &Engine, id| {
-        let mut plays = mtg_engine::standing::plays_from_exile(engine.state(), id).into_iter();
-        plays.find(|play| play.player == seat)
-    };
-    let seen = Seen::new(after.state(), seat);
-    let bodies = seen.bodies();
-    let pool = after
-        .state()
-        .player(seat)
-        .map_or(0, |player| player.mana().total());
-    let mut now = threat::open_mana(&seen, &bodies) + pool;
-    let lands = bodies
-        .iter()
-        .filter(|body| body.controller == seat && body.is_land());
-    let mut later = u32::try_from(lands.count()).unwrap_or(u32::MAX);
-    let mut cards: Vec<(u32, bool)> = after
-        .state()
-        .zone(Zone::Exile)
-        .iter()
-        .filter(|id| playable(engine, **id).is_none())
-        .filter_map(|id| {
-            let play = playable(after, *id)?;
-            let cost = if play.free { 0 } else { seen.mana_value(*id) };
-            let ends = matches!(play.duration, Some(Duration::UntilEndOfTurn));
-            Some((cost, ends))
-        })
-        .collect();
-    cards.sort_unstable();
-    let mut worth = 0.0;
-    for (cost, ends) in cards {
-        if cost <= now {
-            now -= cost;
-        } else if !ends && cost <= later {
-            later -= cost;
-        } else {
-            continue;
-        }
-        worth += EXILED;
-    }
-    worth
-}
-
 /// What `play` gains over the pass on average over its first roll of the dice and [`SECOND_ROLLS`] more: `first` is
 /// that first gain with what the play is worth beyond its outcome, `stood` the pass when no simulation has to find it.
 fn first_and_more_rolls(
@@ -1241,14 +1265,18 @@ fn first_and_more_rolls(
 }
 
 /// Whether `play` casts a sorcery while the seat has a creature to attack with, or uses an ability before combat that
-/// takes a blocker out of the way: when nothing of it lasts, what it does (a stronger team, another combat, blockers
+/// takes a blocker out of the way, or one that adds a combat: when nothing of it lasts, what it does (a stronger team, another combat, blockers
 /// held off) is for this turn's attack.
 fn strikes(seen: &Seen<'_>, play: &PriorityAction) -> bool {
     if let PriorityAction::Activate(ability) = play {
-        return follows(Rule::Openers)
+        let Some(rule) = rules::printed(seen, *ability) else {
+            return false;
+        };
+        let opens = follows(Rule::Openers)
             && seen.turn().step() == Step::Main1
-            && rules::printed(seen, *ability)
-                .is_some_and(|rule| rules::any(rule.effects(), &rules::clears_the_way));
+            && rules::any(rule.effects(), &rules::clears_the_way);
+        let again = |effect: &Effect| matches!(effect, Effect::AddPhase { .. });
+        return opens || follows(Rule::Again) && rules::any(rule.effects(), &again);
     }
     let PriorityAction::CastSpell(id) = play else {
         return false;

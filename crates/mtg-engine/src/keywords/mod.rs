@@ -851,6 +851,7 @@ pub(crate) fn grants_instant_timing(state: &GameState, id: ObjectId) -> bool {
     keywords_of(state, id)
         .into_iter()
         .any(|keyword| rules(keyword).grants_timing(keyword))
+        || crate::ce8_own_flash::has(state, id)
 }
 
 /// Whether a spell on the stack silences the players: none may cast spells or activate abilities that are not mana

@@ -98,26 +98,29 @@ describe('the ladder', () => {
     expect(lit()).toEqual([`${side}:FirstStrikeDamage:lasting`])
   })
 
-  it('marks the current step apart from a held stop: the fill is the step, the outline and dot are the stop', async () => {
+  it('marks the current step apart from a held stop: the fill is the step, the outline is the stop', async () => {
     await ladder({ step: 'Main1', stops: held('Opponent', 'End', 'turn') })
     expect(stop('Main1')).toHaveAttribute('aria-current', 'step')
     expect(stop('Main1')).toHaveAttribute('data-current')
     expect(stop('Main1')).toHaveAttribute('aria-pressed', 'false')
     expect(stop('End')).not.toHaveAttribute('aria-current')
     expect(stop('End')).toHaveAttribute('aria-pressed', 'true')
-    expect(stop('End').parentElement?.querySelector('.rounded-full')).not.toBeNull()
-    expect(stop('Main1').parentElement?.querySelector('.rounded-full, .lucide-pin')).toBeNull()
+    expect(stop('End').parentElement).toHaveAttribute('data-hold', 'turn')
+    expect(stop('Main1').parentElement).not.toHaveAttribute('data-hold')
   })
 
-  it('shows a lasting stop with a pin and a one-turn stop with a dot', async () => {
+  it('outlines a lasting and a one-turn stop alike in the bar, with no sign a reader would have to know; the names tell them apart', async () => {
     await ladder({
       stops: [
         { side: 'Opponent', step: 'Draw', keep: true },
         { side: 'Opponent', step: 'End', keep: false },
       ],
     })
-    expect(stop('Draw').parentElement?.querySelector('.lucide-pin')).not.toBeNull()
-    expect(stop('End').parentElement?.querySelector('.lucide-pin')).toBeNull()
+    expect(
+      document.querySelector('[data-slot="stop"] ~ * .lucide-pin, [data-slot="stop"] ~ * .rounded-full'),
+    ).toBeNull()
+    expect(stop('Draw')).toHaveAccessibleName(stopName('Opponent', 'Draw', 'lasting', false))
+    expect(stop('End')).toHaveAccessibleName(stopName('Opponent', 'End', 'turn', false))
     expect(lit()).toEqual(['Opponent:Draw:lasting', 'Opponent:End:turn'])
   })
 })

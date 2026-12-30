@@ -70,6 +70,8 @@ pub(crate) enum Left {
         /// Whether an ability of one of them read something for others ([`Standing::shared`]), so what the rest read is not
         /// known.
         read: bool,
+        /// Whether the lists of objects hold for all others.
+        lists: bool,
     },
     /// What the layers make of the permanents, while an object changed zones or came to be.
     Layers,
@@ -140,11 +142,12 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
             Left::LayersAndLists,
             Reads::COMBAT.or(Reads::TAPPED).or(Reads::PAST),
         ),
+        // No list holds an ability on the stack: it is no card and has no abilities.
         Event::AbilityActivated { .. } | Event::AbilityPutOnStack(_) => {
-            (Left::Layers, Reads::STACK.or(Reads::PAST))
+            (Left::LayersAndLists, Reads::STACK.or(Reads::PAST))
         }
         Event::ResolutionEnded { object, .. } if is_ability(state, *object) => {
-            (Left::Layers, Reads::STACK.or(Reads::PAST))
+            (Left::LayersAndLists, Reads::STACK.or(Reads::PAST))
         }
         Event::CardDrawn { .. } => (Left::Layers, Reads::CARDS.or(Reads::PAST)),
         Event::SpellCast { .. } | Event::ResolutionEnded { .. } => {
@@ -165,7 +168,12 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
         _ => match changed_by(state, event) {
             Some((changed, writes)) => {
                 let read = of_these(state, &changed).shared != Reads::NONE;
-                (Left::Except { changed, read }, writes)
+                let left = Left::Except {
+                    changed,
+                    read,
+                    lists: true,
+                };
+                (left, writes)
             }
             None => return Left::Nothing,
         },
@@ -182,12 +190,21 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
     if readers.is_empty() {
         return left;
     }
-    let (mut changed, read) = match left {
-        Left::Except { changed, read } => (changed, read),
-        _ => (Vec::new(), false),
+    // A card drawn, cast or done resolving changes its own place in the lists, and it is not among the readers.
+    let (mut changed, read, lists) = match left {
+        Left::Except {
+            changed,
+            read,
+            lists,
+        } => (changed, read, lists),
+        other => (Vec::new(), false, other == Left::LayersAndLists),
     };
     changed.extend(readers);
-    Left::Except { changed, read }
+    Left::Except {
+        changed,
+        read,
+        lists,
+    }
 }
 
 fn is_ability(state: &GameState, id: ObjectId) -> bool {
@@ -223,6 +240,13 @@ fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)
         _ => return None,
     };
     let alone = |id: &ObjectId| {
+        // The cards of a merged permanent part as it leaves, each an object of its own.
+        if state
+            .object(*id)
+            .is_some_and(|object| object.merged().is_some())
+        {
+            return false;
+        }
         // An effect may end with its source, and an Equipment's hone counters are its host's.
         !state.effects.iter().any(|effect| {
             effect.source.is_some_and(|source| source.id == *id)
@@ -260,6 +284,19 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     {
         return None;
     }
+    // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
+    let here = state.zone(Zone::Battlefield);
+    let present = |id: ObjectId| {
+        state
+            .object(id)
+            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
+    };
+    // A card elsewhere that an effect may reach is held by a whole pass alone.
+    if state.layers_read().all.meets(Reads::ELSEWHERE)
+        && changed.iter().any(|id| present(*id).is_none())
+    {
+        return None;
+    }
     let registered: Vec<&ContinuousEffect> = state
         .effects
         .iter()
@@ -269,13 +306,6 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     if super::nothing_applies(state, &registered, &[]) {
         return Some(Layers::bare());
     }
-    // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
-    let here = state.zone(Zone::Battlefield);
-    let present = |id: ObjectId| {
-        state
-            .object(id)
-            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
-    };
     let sources = before
         .held
         .iter()
@@ -446,44 +476,127 @@ fn of_keyword(keyword: &Keyword) -> Reads {
 
 fn of_condition(condition: &Condition) -> Reads {
     match condition {
-        Condition::YourTurn => Reads::TURN,
         Condition::Not(inner) => of_condition(inner),
         Condition::All(inner) | Condition::Any(inner) => all(inner.iter().map(of_condition)),
         Condition::Compare { left, right, .. } => of_amount(left).or(of_amount(right)),
         Condition::Matches { subject, selector } => of_subject(subject).or(of_selector(selector)),
+        // A designation of a player or a level of the source comes by an event of its own, which drops everything.
+        Condition::CitysBlessing(who)
+        | Condition::EnduringStory(who)
+        | Condition::Monarch(who)
+        | Condition::MaxSpeed(who) => of_ref(who),
+        Condition::Level { of, .. } => of_subject(of),
+        Condition::YourTurn | Condition::Step(_) | Condition::ExtraTurn => Reads::TURN,
+        Condition::R115MostCommonColor(counted) => of_counted(counted),
+        // How the source was cast is known before it arrives and stays.
+        Condition::IsDay | Condition::IsNight | Condition::CastWith(_) | Condition::Kicked => {
+            Reads::NONE
+        }
         _ => Reads::ALL,
     }
 }
 
 fn of_amount(amount: &Amount) -> Reads {
     match amount {
-        Amount::Fixed(_) => Reads::NONE,
         Amount::Devotion(_) => Reads::BOARD,
-        Amount::Count(counted) => {
-            let here = super::ep22_zones_named(counted).contains(&ZoneKind::Battlefield);
-            of_selector(counted).or(if here { Reads::BOARD } else { Reads::NONE })
+        Amount::Count(counted)
+        | Amount::CardTypes(counted)
+        | Amount::Doors(counted)
+        | Amount::Distinct { of: counted, .. }
+        | Amount::Greatest { of: counted, .. }
+        | Amount::Total { of: counted, .. }
+        | Amount::MostCommon { of: counted, .. } => of_counted(counted),
+        Amount::Largest { who, of } => of_ref(who).or(of_counted(of)),
+        // Who is in the game, a speed and the counters of a player change by an event that drops everything.
+        Amount::Fixed(_) | Amount::PlayersLost => Reads::NONE,
+        Amount::Players(who)
+        | Amount::StartingLife(who)
+        | Amount::Speed(who)
+        | Amount::HighestCounters { who, .. } => of_ref(who),
+        Amount::Stat { of, .. } | Amount::ManaSymbols { of, .. } => of_subject(of),
+        Amount::Life(who) | Amount::HighestLife(who) | Amount::LowestLife(who) => {
+            Reads::LIFE.or(of_ref(who))
         }
-        Amount::Stat { of, .. } => of_subject(of),
-        Amount::Life(who) => Reads::LIFE.or(of_ref(who)),
-        Amount::Counters { on, .. } => of_subject(on),
+        Amount::LowestHand(who) => Reads::CARDS.or(of_ref(who)),
+        Amount::Counters { on, .. } | Amount::AnyCounters(on) => of_subject(on),
         Amount::Sum(parts) => all(parts.iter().map(of_amount)),
-        Amount::Times { of, .. } => of_amount(of),
+        Amount::Times { of, .. } | Amount::Half { of, .. } | Amount::R374AtMost(of, _) => {
+            of_amount(of)
+        }
+        Amount::Quotient { of, by, .. } => of_amount(of).or(of_amount(by)),
+        Amount::When {
+            condition,
+            then,
+            otherwise,
+        } => of_condition(condition)
+            .or(of_amount(then))
+            .or(of_amount(otherwise)),
+        // The logs of the turn: what is in them is judged as it was then.
+        Amount::Tally { who, filter, .. }
+        | Amount::TallyLastTurn { who, filter, .. }
+        | Amount::TallyTotal { who, filter, .. }
+        | Amount::TallyTypes { who, filter, .. } => {
+            Reads::PAST.or(of_ref(who)).or(of_selector(filter))
+        }
+        Amount::TallyTo { to, filter, .. } => {
+            Reads::PAST.or(of_subject(to)).or(of_selector(filter))
+        }
+        Amount::Tallied { who, .. }
+        | Amount::TalliedLastTurn { who, .. }
+        | Amount::CommanderCasts(who)
+        // Any event may write the mana of a player.
+        | Amount::ManaInPool(who)
+        | Amount::ManaInPoolOf { who, .. } => Reads::PAST.or(of_ref(who)),
+        // What the source keeps: any event may write it, and none of another permanent.
+        Amount::Devoured => Reads::PAST,
+        Amount::R113Stored { on, .. } | Amount::R112MostAlike { on, .. } => {
+            Reads::PAST.or(of_subject(on))
+        }
         _ => Reads::ALL,
     }
+}
+
+/// What an amount reads that looks at every object `counted` names.
+fn of_counted(counted: &Wanted) -> Reads {
+    let here = super::ep22_zones_named(counted).contains(&ZoneKind::Battlefield);
+    of_selector(counted).or(if here { Reads::BOARD } else { Reads::NONE })
 }
 
 /// What an amount or a condition about `subject` reads.
 fn of_subject(subject: &Ref) -> Reads {
     match subject {
-        Ref::This => Reads::NONE,
+        // The object the change is worked out for or a test judges is read beside it.
+        Ref::This | Ref::Affected | Ref::Candidate => Reads::NONE,
         other => of_ref(other).or(Reads::BOARD),
     }
 }
 
 fn of_ref(named: &Ref) -> Reads {
     match named {
-        Ref::This | Ref::Attached | Ref::You | Ref::Opponents => Reads::NONE,
+        Ref::This
+        | Ref::Affected
+        | Ref::Candidate
+        | Ref::Attached
+        | Ref::AttachedPlayer
+        | Ref::You
+        | Ref::Opponents
+        | Ref::YourTeam
+        | Ref::EachPlayer
+        // Who that is changes by an event that drops everything.
+        | Ref::Chosen
+        | Ref::Monarch => Reads::NONE,
+        Ref::ActivePlayer => Reads::TURN,
         Ref::Each(named) => of_selector(named),
+        Ref::Union(parts) => all(parts.iter().map(of_ref)),
+        Ref::ControllerOf(of) => of_subject(of),
+        Ref::PlayersWhere { who, test } => of_ref(who).or(of_condition(test)),
+        // It may attack a permanent of the player.
+        Ref::Defending => Reads::COMBAT.or(Reads::BOARD),
+        Ref::Remembered { on, .. } => Reads::ELSEWHERE.or(Reads::BOARD).or(of_ref(on)),
+        Ref::LastExiledWith { on, filter } => Reads::ELSEWHERE
+            .or(of_subject(on))
+            .or(of_selector(filter)),
+        Ref::R6702CraftedWith => Reads::ELSEWHERE,
         _ => Reads::ALL,
     }
 }
@@ -500,6 +613,10 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::Supertype(_)
         | Pred::Subtype(_)
         | Pred::ChosenSubtype
+        | Pred::ChosenColor
+        | Pred::HasKeywordNamed(_)
+        | Pred::Monstrous
+        | Pred::Renowned
         | Pred::Color(_)
         | Pred::Colorless
         | Pred::Token
@@ -509,15 +626,48 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::HasAnyCounter
         | Pred::CounterCount { .. }
         | Pred::Named(_)
+        | Pred::ChosenName
+        | Pred::HasName
+        | Pred::HasAbility(_)
+        | Pred::HasAdventure
+        | Pred::FaceDown
+        | Pred::Transformed
+        | Pred::Solved
+        | Pred::Stickered
+        | Pred::WithSticker(_)
+        | Pred::Drafted(_)
         | Pred::In(ZoneKind::Battlefield) => Reads::NONE,
-        Pred::ControlledBy(who) | Pred::OwnedBy(who) => of_ref(who),
+        Pred::ControlledBy(who) | Pred::OwnedBy(who) | Pred::Is(who) => of_ref(who),
+        Pred::SharesSubtype(with) | Pred::SharesName(with) | Pred::SharesColor(with) => {
+            of_subject(with)
+        }
+        Pred::ExiledWith(with) => Reads::ELSEWHERE.or(of_subject(with)),
+        Pred::Foretold => Reads::ELSEWHERE,
+        // Its partner may leave, and so may an Aura or an Equipment on it.
+        Pred::PairedWith(with) => of_ref(with).or(Reads::BOARD),
+        Pred::Paired | Pred::Modified => Reads::BOARD,
+        Pred::EnteredThisTurn => Reads::TURN,
+        Pred::AttackedThisTurn
+        | Pred::AttackedLastTurn
+        | Pred::DealtDamageYet
+        | Pred::DealtCombatDamageYet => Reads::PAST,
+        Pred::DidThisTurn { by, to, .. } => {
+            Reads::PAST.or(all(by.iter().map(of_ref)).or(all(to.iter().map(of_subject))))
+        }
+        Pred::GreatestAmong { group, .. } => of_counted(group),
+        Pred::Test { left, right, .. } => of_amount(left).or(of_amount(right)),
+        Pred::R117AllOf(every) => all(every.iter().map(of_pred)),
+        Pred::AttachedTo(host) => of_ref(host).or(Reads::BOARD),
+        Pred::WasCast { by, .. } => by.as_ref().map_or(Reads::NONE, of_ref).or(Reads::ELSEWHERE),
         Pred::HasAttached(attached) => of_selector(attached).or(Reads::BOARD),
         Pred::AnyOf(any) => all(any.iter().map(of_pred)),
         Pred::Tapped | Pred::Untapped => Reads::TAPPED,
-        Pred::Attacking | Pred::Blocking => Reads::COMBAT,
+        Pred::Attacking | Pred::Blocking | Pred::Unblocked => Reads::COMBAT,
+        Pred::AttackingPlayer(who) => Reads::COMBAT.or(of_ref(who)),
+        Pred::Blocks(other) | Pred::BlockedBy(other) => Reads::COMBAT.or(of_subject(other)),
         Pred::In(ZoneKind::Graveyard) => Reads::GRAVES,
         Pred::In(ZoneKind::Stack) | Pred::Spell => Reads::STACK,
-        Pred::In(_) => Reads::CARDS,
+        Pred::In(_) | Pred::TopOfLibrary => Reads::CARDS,
         Pred::Compare { to, .. } => of_amount(to),
         // What is not on the battlefield is a card elsewhere.
         Pred::Not(pred) if names_a_zone(pred) => Reads::ELSEWHERE.or(of_pred(pred)),
@@ -540,7 +690,9 @@ fn of_mod(change: &Mod) -> Reads {
         Mod::ModifyPT { power, toughness } | Mod::SetPT { power, toughness } => {
             of_amount(power).or(of_amount(toughness))
         }
-        Mod::SetPower(amount) | Mod::SetToughness(amount) => of_amount(amount),
+        Mod::SetPower(amount) | Mod::SetToughness(amount) | Mod::BlocksAdditionalPer(amount) => {
+            of_amount(amount)
+        }
         Mod::AddType(_)
         | Mod::RemoveType(_)
         | Mod::SetTypes(_)
@@ -559,8 +711,37 @@ fn of_mod(change: &Mod) -> Reads {
         | Mod::CantBeBlocked
         | Mod::DoesntUntap
         | Mod::MinBlockers(_)
-        | Mod::MaxBlockers(_) => Reads::NONE,
-        Mod::CantBeBlockedBy(blockers) => of_selector(blockers),
+        | Mod::MaxBlockers(_)
+        | Mod::BlocksAdditional(_)
+        | Mod::CantAttackYou(_)
+        | Mod::Goaded
+        | Mod::LockKeyword(_)
+        | Mod::AddChosenSubtype
+        | Mod::AddChosenColor
+        | Mod::SetChosenColor
+        | Mod::SetName(_)
+        | Mod::R121SetChosenName
+        | Mod::SetCommanderColor
+        | Mod::Cle2SetArtifactTypes(_)
+        | Mod::LoseAbilitiesExceptMana
+        | Mod::CantAttackOwner(_)
+        | Mod::CantBeBlockedUnlessAttackingOwner
+        | Mod::BlockedByAll
+        | Mod::CantBeTurnedFaceUp
+        | Mod::R3034CantBeEnchanted
+        | Mod::R6700KeepsLastLoyalty
+        | Mod::R119CantBeBeamedUp => Reads::NONE,
+        // What is taken from another object is read off it; none of it is a static ability.
+        Mod::GainAbilitiesOf(from)
+        | Mod::GainAbilitiesOfOnceEachTurn(from)
+        | Mod::R6702GainActivatedAndTriggeredOf(from)
+        | Mod::SetCreatureTypesOf(from) => of_subject(from),
+        Mod::KeywordsOf { from, keywords } => {
+            of_subject(from).or(all(keywords.iter().map(of_given_keyword)))
+        }
+        Mod::R6601KeywordX { keyword, count } => of_given_keyword(keyword).or(of_amount(count)),
+        Mod::CantBeBlockedBy(named) | Mod::CanBlockOnly(named) => of_selector(named),
+        Mod::SetController(who) => of_ref(who),
         Mod::AddKeyword(keyword) => of_given_keyword(keyword),
         Mod::GrantAbility(rules) => of_given(rules),
         _ => Reads::ALL,
@@ -570,7 +751,10 @@ fn of_mod(change: &Mod) -> Reads {
 fn of_effect(state: &GameState, effect: &ContinuousEffect) -> Reads {
     let lasts = matches!(
         effect.duration,
-        Duration::UntilEndOfTurn | Duration::Forever | Duration::WhileSourceOnBattlefield
+        Duration::UntilEndOfTurn
+            | Duration::Forever
+            | Duration::WhileSourceOnBattlefield
+            | Duration::Ce7UntilSourceLeaves
     );
     let picks_permanents = match &effect.selector {
         // A card elsewhere the pass holds is read there.
@@ -609,7 +793,15 @@ fn of_change(change: &Modification) -> Reads {
         | Modification::CantAttack
         | Modification::CantBlock
         | Modification::CantBeBlocked
-        | Modification::DoesntUntap => Reads::NONE,
+        | Modification::DoesntUntap
+        | Modification::AddSupertype(_)
+        | Modification::RemoveSupertype(_)
+        | Modification::AddAllCreatureTypes
+        | Modification::SwitchPowerToughness
+        | Modification::MinBlockers(_)
+        | Modification::MaxBlockers(_)
+        | Modification::BlocksAdditional(_)
+        | Modification::Goaded { .. } => Reads::NONE,
         Modification::AddKeyword(keyword) => of_given_keyword(keyword),
         Modification::AddKeywords(keywords) => all(keywords.iter().map(of_given_keyword)),
         Modification::GrantAbility(rules) => of_given(rules),
@@ -618,11 +810,15 @@ fn of_change(change: &Modification) -> Reads {
 }
 
 #[cfg(test)]
+mod walk;
+
+#[cfg(test)]
 mod tests {
     //! Goal: a step, a tap, an attack and a card drawn work the layers out again only where an effect of the state reads what they write (the turn, the tapped, the combat, a hand), in its condition, its amounts, its selector or an ability it gives, and after each of them for an effect whose reads are not named or whose duration follows the turn; either way they are what a new pass makes.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
+    use mtg_cards::value::CastWay;
     use mtg_core::card::CardType;
     use mtg_core::ids::{ObjectId, PlayerId};
     use rstest::rstest;
@@ -631,7 +827,10 @@ mod tests {
     use super::super::tests::rules;
     use super::*;
     use crate::characteristics::characteristics;
+    use crate::choose::Choices;
     use crate::combat::AttackTarget;
+    use crate::events::ResolutionOutcome;
+    use crate::events::ZoneCause;
     use crate::fixtures::{creature, state};
     use crate::fold::apply_event;
     use crate::turn::Step;
@@ -726,6 +925,17 @@ mod tests {
     #[case::an_ability_that_is_still(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"GrantAbility":{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":0,"toughness":2}}]}}}]}}"#)]
     #[case::a_count_of_permanents(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]},"toughness":0}}]}}"#)]
     #[case::a_condition_of_permanents(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"}]},"op":"Ge","right":2}}}}"#)]
+    #[case::blocks_only_some(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"CanBlockOnly":[{"HasKeywordNamed":"Flying"}]}]}}"#)]
+    #[case::blocks_one_more_and_is_goaded(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"BlocksAdditional":1},"Goaded"]}}"#)]
+    #[case::a_designation_of_a_player(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"CitysBlessing":"You"}}}"#)]
+    #[case::a_number_of_players(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Players":"Opponents"},"toughness":0}}]}}"#)]
+    #[case::the_most_of_a_player(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Largest":{"who":"Opponents","of":[{"Type":"Creature"}]}},"op":"Ge","right":1}}}}"#)]
+    #[case::the_greatest_power(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Greatest":{"of":[{"Type":"Creature"},"Token"],"stat":"Power"}},"op":"Ge","right":4}}}}"#)]
+    #[case::the_monarch(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Monarch":"You"}}}"#)]
+    #[case::the_day(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":"IsDay"}}"#)]
+    #[case::how_it_was_cast(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":"Kicked"}}"#)]
+    #[case::a_speed(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"MaxSpeed":"You"}}}"#)]
+    #[case::a_power_of_itself(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Compare":{"left":{"Stat":{"of":"This","stat":"Power"}},"op":"Ge","right":2}}}}"#)]
     #[case::no_static(r#"{"Keyword":"Vigilance"}"#)]
     fn effects_that_read_the_permanents_alone_are_worked_out_once(#[case] ability: &str) {
         assert_eq!(passes(table(ability)), 0);
@@ -742,12 +952,79 @@ mod tests {
     #[case::cards_not_on_the_battlefield(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"OwnedBy":"You"},{"Not":{"In":"Battlefield"}}]},"mods":[{"AddKeyword":"Flash"}]}}"#, 1)]
     #[case::a_count_of_cards_not_on_the_battlefield(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Not":{"In":"Battlefield"}},{"OwnedBy":"You"}]},"toughness":0}}]}}"#, 1)]
     #[case::within_a_granted_ability(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"GrantAbility":{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":1,"toughness":0}}],"condition":"YourTurn"}}}]}}"#, 4)]
-    #[case::a_condition_not_named(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Monarch":"You"}}}"#, 10)]
+    #[case::a_condition_not_named(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"condition":{"Initiative":"You"}}}"#, 10)]
     fn an_effect_is_worked_out_after_the_events_that_write_what_it_reads(
         #[case] ability: &str,
         #[case] times: u64,
     ) {
         assert_eq!(passes(table(ability)), times);
+    }
+
+    /// A card cast another way may work while it is a spell and works no more once it left the stack.
+    #[rstest]
+    fn the_lists_follow_a_spell_beside_a_permanent_that_reads_its_zones(
+        #[values("Graveyard", "Hand", "Stack", "Battlefield")] zone: &str,
+        #[values(None, Some(CastWay::Free), Some(CastWay::Flashback))] way: Option<CastWay>,
+    ) {
+        let power = format!(r#"{{"Count":[{{"In":"{zone}"}}]}}"#);
+        let reads = format!(
+            r#"{{"Static":{{"affected":"This","mods":[{{"ModifyPT":{{"power":{power},"toughness":0}}}}]}}}}"#
+        );
+        let mut game = table(&reads);
+        let object = named(&game, "Drawn");
+        let choices = Choices {
+            way,
+            ..Choices::default()
+        };
+        let events = [
+            Event::CardDrawn { player: ME, object },
+            Event::SpellCast {
+                player: ME,
+                object,
+                choices,
+            },
+            Event::ResolutionEnded {
+                object,
+                outcome: ResolutionOutcome::Countered,
+            },
+        ];
+        for event in events {
+            game.layers();
+            game.working_objects();
+            apply_event(&mut game, &event).unwrap();
+            assert_eq!(
+                *game.working_objects(),
+                *crate::card_facts::working(&game),
+                "{event:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_card_elsewhere_stays_as_it_is_made_after_a_change_to_it_alone() {
+        let flash = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"OwnedBy":"You"},{"Not":{"In":"Battlefield"}}]},"mods":[{"AddKeyword":"Flash"}]}}"#;
+        let mut game = state(
+            vec![vec![creature("Held", 1, 1)], vec![]],
+            vec![vec![source(flash)], vec![]],
+        );
+        let exiled = Event::ZoneChanged {
+            object: named(&game, "Held"),
+            from: Zone::Hand(ME),
+            to: Zone::Exile,
+            cause: ZoneCause::Moved,
+        };
+        apply_event(&mut game, &exiled).unwrap();
+        let held = game.object(named(&game, "Held")).unwrap().reference();
+        let before = game.layers().get(held.id).cloned();
+        assert!(before.is_some());
+        let marked = Event::CountersChanged(CountersChanged {
+            on: Target::Object(held),
+            counter: CounterKind::Other("time".to_owned()),
+            delta: 1,
+        });
+        apply_event(&mut game, &marked).unwrap();
+        assert_eq!(game.layers().get(held.id), before.as_ref());
+        assert_eq!(game.clone().layers().get(held.id), before.as_ref());
     }
 
     #[rstest]

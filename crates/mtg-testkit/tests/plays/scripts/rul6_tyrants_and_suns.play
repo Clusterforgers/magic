@@ -1,0 +1,430 @@
+=== Whirler Rogue 2: blocked it stays blocked
+players 2
+bf 0 Whirler Rogue; Ornithopter*2; Air Elemental
+bf 1 Air Elemental
+do
+until Att
+attack Air Elemental>1
+until Blk
+block Air Elemental@1>Air Elemental@0
+act Whirler Rogue
+target Air Elemental@0
+settle
+until Dmg
+life 1 20
+zone gy 0 Air Elemental
+
+=== Darksteel Colossus 1: given up it goes into the library
+players 2
+bf 0 Darksteel Colossus; Ashnod's Altar
+lib 0 Forest*3
+do
+act Ashnod's Altar
+size gy 0 0
+size lib 0 4
+
+=== Tyvar, Jubilant Brawler 1: abilities as if with haste, no attack
+players 2
+bf 0 Tyvar, Jubilant Brawler !l3; Llanowar Elves !s
+do
+mana Llanowar Elves
+pool 0 G
+isnt Llanowar Elves Haste
+
+=== Tyvar, Jubilant Brawler 1: no attack either
+players 2
+bf 0 Tyvar, Jubilant Brawler !l3; Llanowar Elves !s; Memnite
+do
+until Att
+refuse attack Llanowar Elves>1
+attack Memnite>1
+
+=== Tyvar, Jubilant Brawler 3: one that lay there already
+players 2
+bf 0 Tyvar, Jubilant Brawler !l3
+gy 0 Grizzly Bears
+lib 0 Forest*5
+do
+act Tyvar, Jubilant Brawler#2
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Riot Control 1, 2: counted as it resolves, and nothing for the planeswalker
+players 2
+at 2 1 Main1
+bf 0 Plains*3; Jace, Wielder of Mysteries !l4
+bf 1 Grizzly Bears; Hill Giant; Memnite; Mountain
+hand 0 Riot Control
+hand 1 Shock
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>Jace, Wielder of Mysteries
+pass
+cast Riot Control
+pass
+cast Shock > Memnite
+settle
+life 0 22
+until Dmg
+life 0 22
+on Jace, Wielder of Mysteries loyalty 2
+
+=== Leyline Tyrant 1: red stays, the rest goes
+players 2
+bf 0 Leyline Tyrant; Mountain*2; Forest
+do
+mana Mountain
+mana Mountain
+mana Forest
+pool 0 RRG
+until Main2
+pool 0 RR
+until 2.Main1
+pool 0 RR
+
+=== Leyline Tyrant 3, 4: it dies, some is paid, the target comes after, the rest is lost at the end of the step
+players 2
+bf 0 Leyline Tyrant; Mountain*4; Swamp*3
+hand 0 Murder
+do
+mana Mountain
+mana Mountain
+mana Mountain
+mana Mountain
+cast Murder
+target Leyline Tyrant
+resolve
+stack 1
+settle
+y
+num 2
+target p1
+stack 1
+life 1 20
+settle
+life 1 18
+until End
+pool 0 -
+
+=== Bloodthirsty Blade 1: not at its controller while another can be attacked
+players 3
+bf 0 Bloodthirsty Blade; Wastes
+bf 1 Grizzly Bears
+do
+act Bloodthirsty Blade
+target Grizzly Bears
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+until Dmg
+life 2 16
+
+=== Bloodthirsty Blade 1: two players, the goader is all there is
+players 2
+bf 0 Bloodthirsty Blade; Wastes
+bf 1 Grizzly Bears
+do
+act Bloodthirsty Blade
+target Grizzly Bears
+settle
+until 2.Att
+refuse attack -
+attack Grizzly Bears>0
+
+=== Toxrill, the Corrosive 3: Sludge Monster and Toxrill together
+players 2
+bf 0 Toxrill, the Corrosive; Sludge Monster
+bf 1 Air Elemental !kslime=1; Hill Giant
+do
+pt Air Elemental 1/1
+isnt Air Elemental Flying
+pt Hill Giant 3/3
+
+=== Toxrill, the Corrosive 1, 2: slime from elsewhere, dead by another hand
+players 2
+bf 0 Toxrill, the Corrosive; Mountain
+bf 1 Hill Giant !kslime=1
+hand 0 Shock
+do
+pt Hill Giant 2/2
+cast Shock > Hill Giant
+settle
+count 0 Slug 1
+
+=== Glacial Chasm 1: the only land goes itself
+players 2
+hand 0 Glacial Chasm
+do
+land Glacial Chasm
+settle
+zone gy 0 Glacial Chasm
+
+=== Imposter Mech 1: no creature types stay, crewed or not
+players 2
+bf 0 Island*2; Hill Giant
+bf 1 White Knight
+hand 0 Imposter Mech
+do
+cast Imposter Mech
+settle
+cards White Knight
+settle
+count 0 White Knight 1
+isnt White Knight@0 Human
+isnt White Knight@0 Knight
+is White Knight@0 Vehicle
+act White Knight@0
+settle
+isnt White Knight@0 Knight
+pt White Knight@0 2/2
+
+=== Imposter Mech 2: a creature that is a planeswalker, copied as neither
+players 2
+at 2 1 Main1
+bf 0 Island*2; Leyline of Anticipation
+bf 1 Gideon Blackblade !l4
+hand 0 Imposter Mech
+do
+pass
+cast Imposter Mech
+settle
+cards Gideon Blackblade
+settle
+count 0 Gideon Blackblade 1
+isnt Gideon Blackblade@0 Planeswalker
+isnt Gideon Blackblade@0 Creature
+is Gideon Blackblade@0 Artifact
+
+=== Resonating Lute 1: seven to begin with is enough
+players 2
+bf 0 Resonating Lute; Mountain
+lib 0 Forest*4
+hand 0 Shock; Hill Giant*6
+do
+act Resonating Lute
+cast Shock > p1
+settle
+size hand 0 7
+
+=== Combat Research 1: who holds the creature draws
+players 2
+bf 0 Grizzly Bears; Combat Research !a0.0
+bf 1 Mountain*3
+lib 1 Forest*5
+hand 1 Act of Treason
+do
+until 2.Main1
+size hand 1 2
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>0
+until Dmg
+settle
+size hand 1 2
+life 0 18
+
+=== Final Showdown 14: free, but its mode is paid
+players 2
+bf 0 Omniscience; Wastes
+bf 1 Air Elemental
+hand 0 Final Showdown
+do
+cast Final Showdown
+refuse mode 2
+mode 0
+settle
+taps 0 1
+isnt Air Elemental Flying
+
+=== Jacked Rabbit 1, 2: the counters are there as it enters, X is what was chosen
+players 2
+bf 0 Forest*2; Plains*3; Doubling Season
+lib 0 Forest*5
+hand 0 Jacked Rabbit
+do
+cast Jacked Rabbit
+num 3
+settle
+on Jacked Rabbit +1/+1 6
+size hand 0 0
+
+=== Jacked Rabbit 1: seen with its counters as it enters
+players 2
+bf 0 Plains*5; Garruk's Uprising
+lib 0 Forest*5
+hand 0 Jacked Rabbit
+do
+cast Jacked Rabbit
+num 3
+settle
+pt Jacked Rabbit 4/5
+size hand 0 1
+
+=== Jacked Rabbit 3: a copy has no counters
+players 2
+bf 0 Island*4; Jacked Rabbit !p5
+lib 0 Forest*5
+hand 0 Clone
+do
+cast Clone
+settle
+cards Jacked Rabbit
+settle
+count 0 Jacked Rabbit 2
+pt Jacked Rabbit~2 1/2
+size hand 0 0
+
+=== Jacked Rabbit 4: the copied spell has the same X
+players 2
+bf 0 Plains*7; Forest; Island
+lib 0 Forest*5
+hand 0 Jacked Rabbit; Double Major
+do
+cast Jacked Rabbit
+num 5
+cast Double Major > stack:Jacked Rabbit
+settle
+count 0 Jacked Rabbit 2
+pt Jacked Rabbit~1 6/7
+pt Jacked Rabbit~2 6/7
+size hand 0 2
+
+=== Jacked Rabbit 5: gone, its last power counts
+players 2
+bf 0 Jacked Rabbit !p2
+bf 1 Island
+hand 1 Unsummon
+do
+until Att
+attack Jacked Rabbit>1
+pass
+cast Unsummon > Jacked Rabbit
+settle
+count 0 Rabbit 3
+
+=== Sword of Light and Shadow 1: the card gone, no life
+players 2
+bf 0 Grizzly Bears; Sword of Light and Shadow !a0.0
+bf 1 Tormod's Crypt
+gy 0 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Dmg
+target gy:Hill Giant
+pass
+act Tormod's Crypt > p0
+settle
+life 0 20
+life 1 16
+
+=== Sword of Light and Shadow 1: no target chosen, three life
+players 2
+bf 0 Grizzly Bears; Sword of Light and Shadow !a0.0
+gy 0 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Dmg
+target -
+settle
+life 0 23
+zone gy 0 Hill Giant
+
+=== Sword of Light and Shadow 2: one that died in the same combat
+players 2
+bf 0 Grizzly Bears; Sword of Light and Shadow !a0.0; Memnite
+bf 1 Hill Giant
+do
+until Att
+attack Grizzly Bears>1; Memnite>1
+until Blk
+block Hill Giant>Memnite
+until Dmg
+target gy:Memnite
+settle
+y
+settle
+life 0 23
+zone hand 0 Memnite
+
+=== Sphinx of the Second Sun 1, 5: no attack, and untap, upkeep and draw come once more
+players 2
+at 3 0 Main1
+bf 0 Sphinx of the Second Sun; Island !t; Phyrexian Arena
+lib 0 Forest*6
+do
+until Main2
+stack 1
+settle
+until Upkeep
+untapped Island
+stack 1
+until End
+turn 3 0
+size hand 0 2
+life 0 19
+
+=== Sphinx of the Second Sun 2: until your next turn is not over
+players 2
+bf 0 Sphinx of the Second Sun; Jace, Architect of Thought !l4
+bf 1 Grizzly Bears
+lib 0 Forest*6
+do
+act Jace, Architect of Thought
+settle
+until Main2
+settle
+until End
+until 2.Att
+attack Grizzly Bears>0
+settle
+pt Grizzly Bears 1/2
+
+=== Jaya's Immolating Inferno 2: the legend gone after the casting
+players 2
+bf 0 Isamaru, Hound of Konda; Mountain*4
+bf 1 Mountain
+hand 0 Jaya's Immolating Inferno
+hand 1 Shock
+do
+cast Jaya's Immolating Inferno
+num 2
+target p1
+pass
+cast Shock > Isamaru, Hound of Konda
+settle
+life 1 18
+
+=== Stuffy Doll 2: dead in the same moment, its trigger never comes
+players 2
+at 2 1 Main1
+life 0 3
+life 1 2
+bf 0 Stuffy Doll
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>0
+until Blk
+block Stuffy Doll>Grizzly Bears
+pass
+pass
+left 0
+alive 1
+
+=== Hermit Druid 1: no basic land, all of it goes
+players 2
+bf 0 Hermit Druid; Forest
+lib 0 Memnite*3
+do
+act Hermit Druid
+settle
+size lib 0 0
+size gy 0 3
+alive 0

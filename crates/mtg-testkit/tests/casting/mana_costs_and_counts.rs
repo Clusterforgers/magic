@@ -67,13 +67,30 @@ fn resolve(driver: &mut Driver) -> Result<(), ScriptError> {
     panic!("the stack did not resolve");
 }
 
+/// Activates the first ability offered of the named permanent.
+fn activate(driver: &mut Driver, name: &str) -> Result<(), ScriptError> {
+    let ability =
+        *driver
+            .offered_abilities(name)?
+            .first()
+            .ok_or_else(|| ScriptError::NoSuchCard {
+                name: name.to_owned(),
+                place: "abilities",
+            })?;
+    driver.begin_ability(name, ability)?;
+    Ok(())
+}
+
 #[rstest]
 fn millikin_mills_the_top_card_for_one_colorless_mana(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = table(seats, Vec::new(), vec![ready(card("Millikin").unwrap())], 6)?;
     let top = driver.state().zone(Zone::Library(pid(0))).last().copied();
-    driver.tap_for_mana("Millikin")?;
+    activate(&mut driver, "Millikin")?;
+    assert_eq!(driver.state().stack().len(), 1, "no mana ability");
+    assert_eq!(pool(&driver, 0, ManaType::Colorless), 0);
+    resolve(&mut driver)?;
     assert_eq!(pool(&driver, 0, ManaType::Colorless), 1);
     assert_eq!(size(&driver, Zone::Library(pid(0))), 5);
     assert_eq!(size(&driver, Zone::Graveyard(pid(0))), 1);
@@ -91,16 +108,13 @@ fn millikin_is_not_offered_with_an_empty_library(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = table(seats, Vec::new(), vec![ready(card("Millikin").unwrap())], 0)?;
-    assert!(driver.tap_for_mana("Millikin").is_err());
+    assert!(activate(&mut driver, "Millikin").is_err());
     Ok(())
 }
 
 #[rstest]
-#[case::two(2, 2)]
-#[case::three(3, 3)]
-fn several_millikins_in_one_payment_mill_different_cards(
-    #[case] millikins: usize,
-    #[case] cost: usize,
+fn no_payment_activates_a_millikin(
+    #[values(1, 2)] millikins: usize,
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let permanents = (0..millikins)
@@ -108,14 +122,21 @@ fn several_millikins_in_one_payment_mill_different_cards(
         .collect();
     let mut driver = table(
         seats,
-        vec![spell("Pair", &format!("{{{cost}}}"))],
+        vec![spell("Pair", &format!("{{{millikins}}}"))],
         permanents,
         8,
     )?;
+    assert!(driver.cast("Pair").is_err(), "no mana source of a payment");
+    assert_eq!(size(&driver, Zone::Library(pid(0))), 8);
+    for _ in 0..millikins {
+        activate(&mut driver, "Millikin")?;
+        driver.pass()?;
+        while !driver.state().stack().is_empty() {
+            driver.pass()?;
+        }
+    }
     driver.cast("Pair")?;
-    assert_eq!(size(&driver, Zone::Library(pid(0))), 8 - millikins);
     assert_eq!(size(&driver, Zone::Graveyard(pid(0))), millikins);
-    assert_eq!(driver.state().stack().len(), 1, "the spell is on the stack");
     Ok(())
 }
 

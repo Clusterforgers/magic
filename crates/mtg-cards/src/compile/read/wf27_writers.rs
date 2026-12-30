@@ -789,11 +789,6 @@ fn cast_condition_texts(condition: &Value) -> Option<Vec<String>> {
     if condition == &json!({ "Not": "YourTurn" }) {
         return Some(vec!["it's not your turn".to_owned()]);
     }
-    if condition == &json!({ "Searched": { "who": "Opponents", "zone": "Library" } }) {
-        return Some(vec![
-            "an opponent searched their library this turn".to_owned(),
-        ]);
-    }
     // "not none" is "one or more".
     let compare = match condition.get("Not").and_then(|held| held.get("Compare")) {
         Some(held) if held.get("op")? == "Le" && held.get("right")? == &json!(0) => {
@@ -867,6 +862,9 @@ fn clread22_opponent_fact(left: &Value, op: &str, right: u64) -> Option<String> 
         (tallied.get("who")? == "Opponents").then_some(())?;
         return match (tallied.get("what")?.as_str()?, right) {
             ("LifeGainedTotal", 1) => Some("an opponent gained life this turn".to_owned()),
+            ("OwnLibrarySearched", 1) => {
+                Some("an opponent searched their library this turn".to_owned())
+            }
             ("CardsGraved", 2..) => Some(format!(
                 "an opponent had {} or more cards put into their graveyard from anywhere this turn",
                 number(&json!(right))?

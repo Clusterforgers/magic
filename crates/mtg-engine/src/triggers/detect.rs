@@ -16,6 +16,7 @@ use mtg_cards::value::{CounterKind, DayNight, TallyEvent};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
+mod ce7_token_dies;
 mod did;
 mod l293_discards;
 mod r111_on_trigger;
@@ -27,7 +28,7 @@ pub use by_hand::{ByHandDue, due};
 
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
-use crate::ability_reader::{provided_here, working_here};
+use crate::ability_reader::{provided_here, rul5_kept_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
@@ -75,6 +76,8 @@ pub(super) enum Happened {
         to: Zone,
         cause: Option<ZoneCause>,
     },
+    /// A permanent left the game with the player who owns it, to no zone (CR 603.6c, 800.4a).
+    Clj2LeftGame { object: ObjectId },
     /// A token was created, the `nth` of its controller's turn: it enters the battlefield from no zone.
     Created { object: ObjectId, nth: u32 },
     /// A creature an effect has just put onto the battlefield joined the attack in the step after its move: it entered
@@ -440,7 +443,12 @@ impl Happened {
             Happened::Moved {
                 from: Zone::Battlefield,
                 ..
-            } | Happened::Exploited { .. }
+            } | Happened::Moved {
+                from: Zone::Graveyard(_),
+                to: Zone::Stack,
+                ..
+            } | Happened::Clj2LeftGame { .. }
+                | Happened::Exploited { .. }
                 | Happened::FinalChapter { resolved: true, .. }
                 | Happened::PhasedOut { .. }
                 | Happened::Unattached { left: true, .. }
@@ -612,6 +620,10 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
                 .map_or(Zone::Hand(*player), GameObject::zone);
             (*object, from, Zone::Battlefield, None)
         }
+        // Casting a card is a move to the stack (CR 601.2a): one cast from a graveyard leaves it.
+        Event::SpellCast { object, .. } => {
+            (*object, pre.object(*object)?.zone(), Zone::Stack, None)
+        }
         Event::SpellResolved { object } => {
             let landed = post.object(*object)?;
             (*object, Zone::Stack, landed.zone(), None)
@@ -694,7 +706,7 @@ fn arrived(pre: &GameState, post: &GameState, moved: &Happened) -> Vec<Happened>
 /// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
 /// anywhere"): that is no ability of what leaves the battlefield (CR 603.6c), so the card is judged as it lies in that
 /// zone, by the abilities there are once it does. A pattern that names an object ("~", "that creature") follows it from
-/// where it was.
+/// where it was, but for the card's own ability of the graveyard (`rul5_own_arrival`).
 fn of_arrivals(pattern: &TriggerPattern) -> bool {
     let TriggerPattern::ZoneChange {
         what,
@@ -706,6 +718,15 @@ fn of_arrivals(pattern: &TriggerPattern) -> bool {
     };
     *to != ZoneKind::Battlefield
         && !(what.0.iter()).any(|pred| matches!(pred, Pred::This | Pred::Is(_)))
+}
+
+/// Whether the ability is of its own card put into a graveyard from anywhere and works from there ("When Vigor is put
+/// into a graveyard from anywhere"): it is judged by what the card has in the graveyard and never looks back at the
+/// battlefield (CR 603.6c).
+fn rul5_own_arrival(when: &TriggerPattern, from: ZoneKind) -> bool {
+    from == ZoneKind::Graveyard
+        && matches!(when, TriggerPattern::ZoneChange { what, from: None, to: Some(ZoneKind::Graveyard) }
+            if what.0.contains(&Pred::This))
 }
 
 /// What happened in `events`, in order. `pre` is the state before them and `post` the state after.
@@ -746,7 +767,7 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
         if let Some(moved) = &moved {
             found.extend(arrived(pre, post, moved));
         }
-        found.extend(moved);
+        found.extend(moved.map(|moved| ce7_token_dies::as_the_token(pre, events, moved)));
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));
         found.extend(r288_final_chapter::r288_happened(pre, event, post));
@@ -761,6 +782,11 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 .map(|(source, totals)| Happened::R120SourceDamage { source, totals }),
         );
         match event {
+            Event::ObjectLeftGame { object }
+                if (pre.object(*object)).is_some_and(|gone| gone.zone() == Zone::Battlefield) =>
+            {
+                found.push(Happened::Clj2LeftGame { object: *object });
+            }
             Event::TokenCreated(token) => found.push(Happened::Created {
                 object: token.object,
                 nth: ordinal(post, look.later, token.controller, Tally::Tokens),
@@ -1021,7 +1047,7 @@ fn nth_cast_of(
     let mut judge = scope.clone();
     judge
         .snapshots
-        .extend(logged.iter().map(|(_, _, shot)| shot));
+        .extend(logged.iter().map(|(_, _, shot)| &**shot));
     let mut count = 0u32;
     for (kind, who, shot) in logged {
         if *kind != TallyEvent::SpellCast || *who != player {
@@ -1616,7 +1642,9 @@ fn about_players_and_permanents(
             player: *player,
             bearer: *bearer,
         }),
-        Event::MonarchChanged { player } => found.push(Happened::BecameMonarch { player: *player }),
+        Event::MonarchChanged { player, .. } => {
+            found.push(Happened::BecameMonarch { player: *player });
+        }
         Event::InitiativeTaken { player, .. } => {
             found.push(Happened::TookInitiative { player: *player });
         }
@@ -2043,6 +2071,21 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
         }
+        // A permanent that leaves the game with its owner leaves the battlefield and enters no zone (CR 603.6c).
+        (
+            TriggerPattern::ZoneChange {
+                what,
+                from: Some(ZoneKind::Battlefield),
+                to: None,
+            },
+            Happened::Clj2LeftGame { object: gone },
+        ) => {
+            let reference = object(*gone)?;
+            scope.selects(what, reference).ok()?.then(|| {
+                let cause = cause(state, vec![Target::Object(reference)]);
+                cle2_with_attached(cause, state, what)
+            })
+        }
         (
             TriggerPattern::ZoneChange {
                 what,
@@ -2208,7 +2251,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                 active,
             },
         ) => {
-            if !step_matches(*step, *began) {
+            if !step_begun(state, *step, *began) {
                 None
             } else if scope.players(whose).ok()?.contains(active) {
                 Some(cause(state, vec![Target::Player(*active)]))
@@ -2755,7 +2798,7 @@ fn matching_permanents(
     ) = (pattern, happened)
     {
         let state = scope.state;
-        let mine = state.active_player() == Some(scope.controller);
+        let mine = state.active_players().contains(&scope.controller);
         let reference = state.object(*object).map(GameObject::reference)?;
         let picked = scope.selects(what, reference).ok()?;
         return (*during && mine && picked).then(|| cause(state, vec![Target::Object(reference)]));
@@ -3182,7 +3225,8 @@ fn matching_permanents(
     }
 }
 
-/// Whether the step a pattern names is the step that began (the two enums list the same thirteen steps).
+/// Whether the step a pattern names is of the kind that began; which main phase it is (`SecondMain`) is asked with
+/// [`step_begun`].
 pub(crate) fn step_matches(named: mtg_cards::trigger::Step, began: Step) -> bool {
     use mtg_cards::trigger::Step as Named;
     matches!(
@@ -3197,10 +3241,16 @@ pub(crate) fn step_matches(named: mtg_cards::trigger::Step, began: Step) -> bool
             | (Named::FirstStrikeDamage, Step::FirstStrikeDamage)
             | (Named::CombatDamage, Step::CombatDamage)
             | (Named::EndCombat, Step::EndCombat)
-            | (Named::Main2, Step::Main2)
+            | (Named::Main2 | Named::SecondMain, Step::Main2)
             | (Named::End, Step::End)
             | (Named::Cleanup, Step::Cleanup)
     )
+}
+
+/// Whether the step a pattern names is the one that just began: the second main phase is the first postcombat one.
+fn step_begun(state: &GameState, named: mtg_cards::trigger::Step, began: Step) -> bool {
+    step_matches(named, began)
+        && (named != mtg_cards::trigger::Step::SecondMain || !state.turn().step_began_again())
 }
 
 /// Whether the events were caused by the trigger's controller casting a spell for the alternative cost `way`, its costs
@@ -3675,6 +3725,27 @@ fn mp5_done_elsewhere(rules: &Ability) -> bool {
     mana_trigger(rules).is_some() || crate::cle_resolution_riders::cle_done_by_the_spell(rules)
 }
 
+/// What `happened` causes for a trigger of `scope`'s source in `zone`: the card's own arrival in a graveyard is judged
+/// there and nowhere else (CR 603.6c).
+fn rul5_causes(
+    (when, from): (&TriggerPattern, ZoneKind),
+    happened: &Happened,
+    scope: &Scope<'_>,
+    zone: ZoneKind,
+) -> Vec<Cause> {
+    if !rul5_own_arrival(when, from) {
+        return causes(when, happened, scope);
+    }
+    match happened {
+        Happened::Arrived { object, .. } => (!zone.is_battlefield() && *object == scope.source.id)
+            .then(|| cause(scope.state, vec![Target::Object(scope.source)]))
+            .into_iter()
+            .collect(),
+        _ if zone.is_battlefield() => Vec::new(),
+        _ => causes(when, happened, scope),
+    }
+}
+
 /// The triggered abilities of `object`, which is in the zone `zone`, that trigger on `happened`: `abilities` are those
 /// that work there. A permanent's abilities may trigger again (`repeats`); a card elsewhere's do not.
 fn object_triggers(
@@ -3719,7 +3790,7 @@ fn object_triggers(
         let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
-        let causes = causes(when, happened, &scope);
+        let causes = rul5_causes((when, *from), happened, &scope, zone);
         let causes = super::team_steps::for_each_player(causes, (when, &rules), &scope);
         let condition = intervening_if.as_ref();
         for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {
@@ -3796,21 +3867,54 @@ fn object_triggers(
 pub(crate) struct Watchers(Box<[(ObjectId, Watched)]>);
 
 /// The triggered abilities of an object with their addresses.
-type Watched = Box<[(AbilityRef, Arc<Ability>)]>;
+type Watched = Arc<[(AbilityRef, Arc<Ability>)]>;
 
 impl Watchers {
     /// The permanents, in battlefield order.
     pub(crate) fn permanents(state: &GameState) -> Watchers {
         let here = state.zone(Zone::Battlefield).iter();
-        Self::among(here.filter_map(|id| state.object(*id)).map(|object| {
-            let mut found = Vec::new();
-            crate::ability_reader::each_ability_of(state, object, |address, rules| {
-                if matches!(**rules, Ability::Triggered { .. }) {
-                    found.push((address, Arc::clone(rules)));
-                }
-            });
-            (object.id(), found)
-        }))
+        Watchers(here.filter_map(|id| Self::permanent(state, *id)).collect())
+    }
+
+    /// The permanent `id` with its triggered abilities, if it has one.
+    fn permanent(state: &GameState, id: ObjectId) -> Option<(ObjectId, Watched)> {
+        let mut found = Vec::new();
+        crate::ability_reader::each_ability_of(state, state.object(id)?, |address, rules| {
+            if matches!(**rules, Ability::Triggered { .. }) {
+                found.push((address, Arc::clone(rules)));
+            }
+        });
+        (!found.is_empty()).then(|| (id, found.into()))
+    }
+
+    /// [`Watchers::permanents`], made from these, listed before some events that changed the objects `changed` alone (in
+    /// id order).
+    pub(crate) fn permanents_but_for(&self, state: &GameState, changed: &[ObjectId]) -> Watchers {
+        let here = state.zone(Zone::Battlefield);
+        let mut fresh: Vec<(ObjectId, Watched)> = changed
+            .iter()
+            .filter(|id| here.contains(id))
+            .filter_map(|id| Self::permanent(state, *id))
+            .collect();
+        let mut kept = self
+            .0
+            .iter()
+            .filter(|(id, _)| changed.binary_search(id).is_err())
+            .cloned()
+            .peekable();
+        if fresh.is_empty() {
+            return Watchers(kept.collect());
+        }
+        // In battlefield order, as a new list is.
+        let mut all = Vec::with_capacity(self.0.len() + fresh.len());
+        for id in here {
+            if let Some(watcher) = kept.next_if(|(kept, _)| kept == id) {
+                all.push(watcher);
+            } else if let Ok(at) = fresh.binary_search_by_key(id, |(id, _)| *id) {
+                all.push(fresh.remove(at));
+            }
+        }
+        Watchers(all.into())
     }
 
     /// Each object with its triggered abilities.
@@ -3831,7 +3935,7 @@ impl Watchers {
                 .filter_map(|id| state.object(*id))
                 .filter(|object| object.zone() != Zone::Battlefield)
                 .map(|object| {
-                    let here = working_here(object)
+                    let here = rul5_kept_here(state, object)
                         .map(|(address, rules)| (address, Arc::clone(rules)))
                         .chain(provided_here(state, object));
                     (object.id(), here.collect())
@@ -3844,7 +3948,7 @@ impl Watchers {
             objects
                 .filter_map(|(id, mut abilities)| {
                     abilities.retain(|(_, rules)| matches!(**rules, Ability::Triggered { .. }));
-                    (!abilities.is_empty()).then(|| (id, abilities.into_boxed_slice()))
+                    (!abilities.is_empty()).then(|| (id, abilities.into()))
                 })
                 .collect(),
         )
@@ -4081,6 +4185,8 @@ pub(crate) fn needs_before(events: &[Event]) -> bool {
     events.iter().any(|event| match event {
         // "When this land enters from a graveyard": a land is played from where it was.
         Event::LandPlayed { .. }
+        // A spell is cast from where its card was, and a card that leaves a graveyard is seen as it was there.
+        | Event::SpellCast { .. }
         // Damage to a permanent: its excess is what goes beyond the damage that was lethal before (CR 120.10).
         | Event::DamageDealt { .. }
         | Event::CreatureDied { .. }
@@ -4116,6 +4222,13 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     if !post.watches() {
         return Vec::new();
     }
+    // The steps of one instruction are one batch, so a source that deals damage in two of them gains its controller life
+    // once (CR 119.9).
+    let joined = (events.iter())
+        .filter(|event| matches!(event, Event::LifeGained { .. }))
+        .nth(1)
+        .map(|_| crate::damage::one_gain_a_source(events.to_vec()));
+    let events = joined.as_deref().unwrap_or(events);
     let mut found = Vec::new();
     let mut used = Used {
         caused: super::cause_of(pre, events, post),
@@ -4129,7 +4242,7 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
             .collect(),
         ..Used::default()
     };
-    match super::counter_putters::by_putter(used.caused, events) {
+    match super::counter_putters::by_putter(used.caused, events, post) {
         None => detect_caused(pre, events, post, &mut found, &mut used),
         Some((rest, others)) => {
             detect_caused(pre, &rest, post, &mut found, &mut used);
@@ -4163,10 +4276,20 @@ fn detect_caused(
         // What was activated is looked up as it was, for its cost may have taken it; what watches must be there once the
         // cost is paid, when the ability counts as activated (CR 602.2b, 603.10).
         if matches!(happened, Happened::Did { action, .. } if action.is_activation()) {
-            let there = |source: ObjectRef| {
+            let same = |source: ObjectRef| {
                 post.object(source.id)
                     .is_some_and(|object| object.reference() == source)
             };
+            // What was attached to a source that the cost took is attached to nothing (Illusionist's Bracers).
+            let host_lost = |source: ObjectRef| {
+                (pre.object(source.id))
+                    .and_then(|object| object.permanent()?.attached_to())
+                    .is_some_and(|host| {
+                        !same(host)
+                            && matches!(happened, Happened::Did { object, .. } if *object == Some(host.id))
+                    })
+            };
+            let there = |source: ObjectRef| same(source) && !host_lost(source);
             let judged = found.split_off(first);
             found.extend(
                 judged
@@ -4644,6 +4767,37 @@ mod tests {
             before.counter,
             "it is a new object in the graveyard now"
         );
+    }
+
+    #[rstest]
+    #[case::of_the_graveyard(
+        r#","from":"Graveyard""#,
+        r#""to":"Graveyard""#,
+        Some(Zone::Graveyard(ME))
+    )]
+    #[case::of_the_battlefield("", r#""to":"Graveyard""#, Some(Zone::Battlefield))]
+    #[case::dies(
+        "",
+        r#""from":"Battlefield","to":"Graveyard""#,
+        Some(Zone::Battlefield)
+    )]
+    #[case::to_another_zone(r#","from":"Graveyard""#, r#""to":"Exile""#, None)]
+    fn a_card_put_into_a_graveyard_from_anywhere_is_judged_there(
+        #[case] from: &str,
+        #[case] zones: &str,
+        #[case] judged: Option<Zone>,
+    ) {
+        let own = serde_json::from_str(&format!(
+            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],{zones}}}}}{from},"effects":[{{"Draw":{{}}}}]}}}}"#
+        ));
+        let pre = board(with("Watcher", vec![own.unwrap()]));
+        let (post, found) = fire(&pre, &[died(&pre, "Watcher")]);
+        let seen: Vec<Zone> = found.iter().map(|new| new.snapshot.zone).collect();
+        assert_eq!(seen, judged.into_iter().collect::<Vec<_>>());
+        for new in &found {
+            let now = reference(&post, "Watcher") == new.source;
+            assert_eq!(now, judged != Some(Zone::Battlefield));
+        }
     }
 
     #[rstest]
@@ -5344,7 +5498,7 @@ mod tests {
     }], false)]
     #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], true)]
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
-    #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], false)]
+    #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], true)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]
     #[case::a_card_turned_over(vec![Event::Transformed { object: ObjectId(1), face: Some(1) }], true)]
     #[case::nothing(Vec::new(), false)]
@@ -5362,15 +5516,12 @@ mod tests {
             [
                 r#"{"ZoneChange":{"what":[]}}"#,
                 r#"{"Attacks":{"what":[]}}"#,
-                r#"{"SpellCast":{}}"#,
-                r#"{"BecomesTarget":{"what":[]}}"#,
                 r#"{"StepBegins":{"step":"Upkeep"}}"#,
             ]
             .map(triggered)
             .to_vec(),
         );
         let pre = board(everything);
-        let at = Target::Object(reference(&pre, "Ogre"));
         let batches = [
             vec![Event::CardDrawn {
                 player: FOE,
@@ -5380,7 +5531,6 @@ mod tests {
                 player: ME,
                 attackers: vec![(id(&pre, "Bear"), AttackTarget::Player(FOE))],
             }],
-            vec![cast(&pre, ME, "Spell", vec![at])],
             vec![Event::StepBegan { step: Step::Upkeep }],
             vec![Event::ZoneChanged {
                 object: id(&pre, "Spell"),

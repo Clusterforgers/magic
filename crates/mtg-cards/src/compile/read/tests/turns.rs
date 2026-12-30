@@ -33,11 +33,11 @@ fn a_spell_gives_extra_turns(#[case] text: &str, #[case] json: &str) {
 #[rstest]
 #[case::combat_and_main(
     "After this main phase, there is an additional combat phase followed by an additional main phase.",
-    r#"{"Spell":{"effects":[{"AddPhase":{"phases":["Combat","Main"]}}]}}"#
+    r#"{"Spell":{"effects":[{"AddPhase":{"phases":["Combat","Main"],"ce7_after_main":true}}]}}"#
 )]
 #[case::two_combats(
     "After this main phase, there are two additional combat phases.",
-    r#"{"Spell":{"effects":[{"AddPhase":{"phases":["Combat","Combat"]}}]}}"#
+    r#"{"Spell":{"effects":[{"AddPhase":{"phases":["Combat","Combat"],"ce7_after_main":true}}]}}"#
 )]
 #[case::a_combat(
     "After this phase, there is an additional combat phase.",

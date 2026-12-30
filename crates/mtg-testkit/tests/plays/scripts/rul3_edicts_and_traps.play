@@ -282,7 +282,8 @@ lib 1 -
 do
 cast Vision Skeins
 settle
-left 1
+left 0
+alive 1
 === Displacer Kitten 1: a token does not come back
 players 2
 bf 0 Displacer Kitten; Plains*2; Island

@@ -688,11 +688,14 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
                 return texts;
             }
             let mut texts = written_of_cards(ability);
+            super::cls3_choice_or_mode::add(ability, written_of_cards, &mut texts);
             super::mp1_spells::keep_cards(ability, &mut texts);
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
                 super::ce6_doubling::ce6_keep(ability, &mut texts);
+                super::cls3_choice_or_mode::keep(ability, &mut texts);
+                super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
             }
             texts
         })
@@ -1086,6 +1089,7 @@ fn ep23_written_anew(ability: &Ability) -> Vec<String> {
 fn written_anew(ability: &Ability) -> Vec<String> {
     let mut texts = written_ordered(ability);
     rmt3_enters::rmt3_variants(&mut texts);
+    texts.extend(crate::compile::clj2_others::variants(&texts));
     super::ep22_everywhere::ep22_variants(ability, &mut texts);
     super::ep24_rules::ep24_variants(ability, &mut texts);
     // A batch reads as its steps; the plain ability has no batch left, so this recurses once.
@@ -1410,6 +1414,18 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
             .filter(|found| !head.ends_with(&found[1..]))
             .collect::<Vec<_>>()
     }));
+    // The card the event is about is "it" ("Whenever ~ attacks, if there are five or more charge counters on it").
+    if let Some(it) = condition
+        .and_then(super::conditional::counted_if_text)
+        .and_then(|counted| {
+            counted
+                .strip_suffix('~')
+                .map(|start| format!("if {start}it,"))
+        })
+        && head[0].contains('~')
+    {
+        heads.push(vec![head[0].clone(), it]);
+    }
     // The spell of a cast is "it" or "that spell" ("if no mana was spent to cast that spell").
     if let Some(spent) = condition.and_then(super::spent::amount_spent_text)
         && let Some(spell) = spent.strip_suffix(" it")
@@ -2218,7 +2234,9 @@ fn trigger_head(when: &TriggerPattern, condition: Option<&Condition>) -> Option<
     let event = player_events::text(when).or_else(|| pattern_text(when))?;
     let mut parts = vec![format!("{event},")];
     if let Some(condition) = condition {
-        parts.push(format!("if {},", condition_text(condition)?));
+        let words =
+            condition_text(condition).or_else(|| super::conditional::counted_if_text(condition))?;
+        parts.push(format!("if {words},"));
     }
     Some(parts)
 }

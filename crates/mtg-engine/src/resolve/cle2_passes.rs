@@ -2,9 +2,10 @@
 //! them act at the same time. A pass that comes to a step that acts waits there with its answers; once every pass waits or
 //! is done, the waiting steps happen as one event, each judged by the state before them, and the passes go on from there
 //! to their next action, which they do together again. Actions that take the same card of a library follow each other.
-//! Mana is paid as each player chooses to. A body that casts spells, flips coins or rolls dice stays one player after
+//! Mana is paid as each player chooses to. A villainous choice is made and done by one player before the next faces it
+//! (CR 701.55c), and so is a copy of a spell put on the stack. A body that casts spells, flips coins or rolls dice stays one player after
 //! another, and so does a repeat inside a process done until something holds; in one done a number of times each time is a
-//! repeat of its own.
+//! repeat of its own. What is attached or moved for each of several permanents is chosen for all of them first as well.
 
 use std::cell::RefCell;
 
@@ -84,10 +85,33 @@ pub(crate) fn acts_together(effect: &Effect) -> bool {
     else {
         return false;
     };
-    players(over)
+    let each_player = players(over)
         && effects
             .iter()
-            .all(|step| at_once(step) && !one_player_again(step, bind))
+            .all(|step| at_once(step) && !one_player_again(step, bind));
+    each_player || ce8_each_thing(effect)
+}
+
+/// Whether the repeat attaches or moves counters for each of several permanents, which all happen at once after every
+/// choice is made ("for each of those tokens, you may attach an Equipment you control to it").
+fn ce8_each_thing(effect: &Effect) -> bool {
+    fn moves(step: &Effect) -> bool {
+        matches!(step, Effect::Attach { .. } | Effect::MoveCounters { .. })
+            || matches!(step, Effect::May { .. }) && branches(step).into_iter().flatten().any(moves)
+    }
+    fn chooses_or_moves(step: &Effect) -> bool {
+        match step {
+            Effect::May { .. } => branches(step).into_iter().flatten().all(chooses_or_moves),
+            Effect::Choose { .. } | Effect::ChooseValue { .. } => true,
+            _ => moves(step),
+        }
+    }
+    let Effect::RepeatEach { over, effects, .. } = effect else {
+        return false;
+    };
+    matches!(over, Ref::Each(_) | Ref::Bound(_))
+        && effects.iter().all(chooses_or_moves)
+        && effects.iter().any(moves)
 }
 
 /// Whether the step has one player search or choose from cards of their own again and again, once for each player of the
@@ -143,6 +167,7 @@ const fn chooses(step: &Effect) -> bool {
         step,
         Effect::Choose { .. }
             | Effect::ChooseValue { .. }
+            | Effect::ChooseAtRandom { .. }
             | Effect::Bind { .. }
             | Effect::Let { .. }
             | Effect::Reveal { .. }
@@ -172,16 +197,20 @@ fn acts(step: &Effect) -> bool {
         | Effect::CreateToken { .. }
         | Effect::PutCounters { .. }
         | Effect::RemoveCounters { .. }
+        | Effect::MoveCounters { .. }
+        | Effect::Attach { .. }
         | Effect::Tap { .. }
         | Effect::Untap { .. }
         | Effect::Goad { .. }
         | Effect::EndGoad { .. }
         | Effect::Continuous { .. }
         | Effect::ExileTop { .. }
+        | Effect::ExileUntil { .. }
         | Effect::RevealUntil { .. }
         | Effect::SetLife { .. }
         | Effect::Rule { .. }
         | Effect::DelayedTrigger { .. }
+        | Effect::Reflexive { .. }
         | Effect::Performed { .. } => true,
         // A payment in mana is made as it is announced (CR 601.2g), so the players pay it one after another.
         Effect::Pay { cost, .. } => !cost.0.is_empty() && cost.0.iter().all(paid_without_mana),
@@ -248,7 +277,7 @@ pub(super) fn park(
     let (at, repeat) = repeat_of(effects, chosen, &resolving.position)?;
     let alone =
         resolving.cle2_passes.all.is_empty() && left(&resolving.bindings, repeat).is_empty();
-    if alone || !names_player(&resolving.bindings, repeat) {
+    if alone || !names_player(&resolving.bindings, repeat) && !ce8_each_thing(repeat) {
         return None;
     }
     Some(Progress::Done(vec![step_done(
@@ -297,6 +326,19 @@ pub(super) fn step(
         position.clone(),
         vec![(END.to_owned(), Vec::new())],
     )])))
+}
+
+impl Passes {
+    /// What the passes that wait for their action chose under `name`.
+    pub(crate) fn ce8_chosen(&self, name: &str) -> Vec<Target> {
+        self.all
+            .iter()
+            .filter(|pass| pass.ready)
+            .filter_map(|pass| pass.bindings.get(name))
+            .flatten()
+            .copied()
+            .collect()
+    }
 }
 
 /// The names that free what the last pass bound, before another goes on.
@@ -632,10 +674,52 @@ mod tests {
         r#"{"ExileTop":{"who":{"Bound":"p"},"as":"c"}},{"SetLife":{"who":{"Bound":"p"},"amount":1}}"#,
         true
     )]
+    #[case::an_equipment_for_each_token(
+        "{\"Bound\":\"tokens\"}",
+        r#"{"May":{"effects":[{"Choose":{"from":{"Each":[]},"as":"c"}},{"Attach":{"what":{"Bound":"c"},"to":{"Bound":"p"}}}]}}"#,
+        true
+    )]
+    #[case::counters_of_each(
+        "{\"Each\":[]}",
+        r#"{"MoveCounters":{"from":{"Bound":"p"},"to":"This"}}"#,
+        true
+    )]
+    #[case::a_choice_that_moves_nothing(
+        "{\"Each\":[]}",
+        r#"{"Choose":{"from":{"Each":[]},"as":"c"}}"#,
+        false
+    )]
+    #[case::attached_and_destroyed(
+        "{\"Each\":[]}",
+        r#"{"Attach":{"what":{"Bound":"p"},"to":"This"}},{"Destroy":{"what":{"Bound":"p"}}}"#,
+        false
+    )]
     #[case::mana(
         "\"EachPlayer\"",
         r#"{"Pay":{"who":{"Bound":"p"},"cost":[{"Mana":"{2}"}]}}"#,
         true
+    )]
+    #[case::a_card_at_random_of_each(
+        "\"Opponents\"",
+        r#"{"ChooseAtRandom":{"from":{"Each":[{"In":"Graveyard"},{"OwnedBy":{"Bound":"p"}}]},"as":"c"}},{"Exile":{"what":{"Bound":"c"}}}"#,
+        true
+    )]
+    #[case::exiled_until_one_is_found(
+        "\"Opponents\"",
+        r#"{"ExileUntil":{"who":{"Bound":"p"},"filter":[{"Type":"Instant"}],"as":"c","exiled_as":"e"}}"#,
+        true
+    )]
+    // A villainous choice is made and done by one player before the next faces it (CR 701.55c).
+    #[case::a_villainous_choice(
+        "\"Opponents\"",
+        r#"{"VillainousChoice":{"who":{"Bound":"p"},"first":[{"Draw":{}}],"second":[{"Discard":{"who":{"Bound":"p"}}}]}}"#,
+        false
+    )]
+    // Each player puts their copy on the stack before the next decides (ruling of Tempt with Mayhem).
+    #[case::a_copy_of_a_spell(
+        "\"Opponents\"",
+        r#"{"CopySpell":{"what":"Triggering","who":{"Bound":"p"}}}"#,
+        false
     )]
     #[case::a_roll("\"EachPlayer\"", r#"{"RollDice":{"sides":6,"results":[]}}"#, false)]
     fn a_repeat_over_players_that_act_at_once_is_a_batch(

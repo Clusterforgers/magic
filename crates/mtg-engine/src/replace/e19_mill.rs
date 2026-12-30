@@ -9,11 +9,12 @@ use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Action, Candidate, Item, Origin, Pass, Slot, moving};
-use crate::choose::{Choice, ReplacementCandidate, ReplacementOptions};
+use crate::choose::{Choice, ReplacementCandidate, ReplacementOptions, Target};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
-use crate::resolve::Scope;
+use crate::object::ObjectRef;
+use crate::resolve::{Scope, moved_count};
 use crate::zones::Zone;
 
 /// The player whose card the slot mills, when it holds a move of a milled card from that player's library to their
@@ -172,6 +173,7 @@ impl Pass<'_> {
         for slot in &mut self.slots[at..end] {
             slot.applied.clone_from(&applied);
         }
+        self.cls3_name_the_more(at, end, &more);
         for (index, object) in more.into_iter().enumerate() {
             self.slots.insert(
                 end + index,
@@ -188,13 +190,52 @@ impl Pass<'_> {
             );
         }
     }
+
+    /// Adds the cards `more` that the changed mill takes to the names the step bound its cards to ("you may play that
+    /// card", "a card milled this way"): they are milled this way too.
+    fn cls3_name_the_more(&mut self, at: usize, end: usize, more: &[ObjectId]) {
+        let state = self.state;
+        let named = |id: ObjectId| {
+            state.object(id).map(|card| {
+                Target::Object(ObjectRef {
+                    id,
+                    counter: card.counter() + 1,
+                })
+            })
+        };
+        let first = match &self.slots[at].item {
+            Item::One(event) => moving(state, event).and_then(|(card, ..)| named(card)),
+            Item::Tokens(_) => None,
+        };
+        let more: Vec<Target> = more.iter().filter_map(|id| named(*id)).collect();
+        let step = self.slots[end..]
+            .iter_mut()
+            .find_map(|slot| match &mut slot.item {
+                Item::One(Event::StepDone { bound, .. }) => Some(bound),
+                _ => None,
+            });
+        let (Some(first), Some(bound)) = (first, step) else {
+            return;
+        };
+        let mut counts = Vec::new();
+        for (name, cards) in bound.iter_mut().filter(|(_, cards)| cards.contains(&first)) {
+            let before = moved_count(name, cards.len());
+            cards.extend(more.iter().copied());
+            counts.push((before, moved_count(name, cards.len())));
+        }
+        for (before, now) in counts {
+            for (name, _) in bound.iter_mut().filter(|(name, _)| *name == before) {
+                name.clone_from(&now);
+            }
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     //! Goal: a mill of an opponent is one event that "twice that many" and "that many plus four" change as a whole, over
     //! any count, in the order the milling player chooses when both apply, never past the end of the library and never
-    //! for a mill the effect does not name; each card the changed mill takes is still a move a card's replacement sees.
+    //! for a mill the effect does not name; the name of the step holds every card the changed mill takes; each card the changed mill takes is still a move a card's replacement sees.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -204,11 +245,13 @@ mod tests {
     use rstest::rstest;
 
     use super::super::{Processed, process};
-    use crate::choose::Choice;
+    use crate::choose::{Choice, Target};
     use crate::decision::DecisionKind;
     use crate::events::{Event, ZoneCause};
     use crate::fixtures::{creature, setup};
     use crate::library::top_cards;
+    use crate::object::ObjectRef;
+    use crate::resolve::moved_count;
     use crate::state::GameState;
     use crate::zones::Zone;
 
@@ -315,6 +358,59 @@ mod tests {
         };
         assert_eq!(options.candidates.len(), 2);
         assert_eq!(milled(&game, &[first], batch).len(), expected);
+    }
+
+    #[rstest]
+    #[case::twice_one(&[TWICE], 1, 2)]
+    #[case::twice_three(&[TWICE], 3, 6)]
+    #[case::plus_four(&[PLUS_FOUR], 1, 5)]
+    #[case::twice_twice(&[TWICE, TWICE], 2, 8)]
+    #[case::short_library(&[TWICE], 7, 12)]
+    #[case::unchanged(&[], 3, 3)]
+    fn the_cards_a_changed_mill_adds_bear_its_name(
+        #[case] rules: &[&str],
+        #[case] count: usize,
+        #[case] expected: usize,
+    ) {
+        let game = game(rules, 12);
+        let named = |cards: &[mtg_core::ids::ObjectId]| -> Vec<Target> {
+            let next = |id| ObjectRef {
+                id,
+                counter: game.object(id).unwrap().counter() + 1,
+            };
+            cards.iter().map(|id| Target::Object(next(*id))).collect()
+        };
+        let top = top_cards(&game, PlayerId(1), 12);
+        let mut batch = mill(&game, PlayerId(1), count);
+        batch.push(Event::StepDone {
+            position: vec![1],
+            bound: vec![
+                ("milled".to_owned(), named(&top[..count])),
+                (moved_count("milled", count), Vec::new()),
+                ("other".to_owned(), Vec::new()),
+            ],
+            snapshots: Vec::new(),
+            amounts: Vec::new(),
+            branch: None,
+        });
+        let answers: Vec<(PlayerId, Choice)> = (rules.len() > 1)
+            .then_some((PlayerId(1), Choice::Replacement(0)))
+            .into_iter()
+            .collect();
+        let Processed::Events(events) = process(&game, batch, &answers).unwrap() else {
+            panic!("every question is answered");
+        };
+        let Some(Event::StepDone { bound, .. }) = events.last() else {
+            panic!("the step ends");
+        };
+        assert_eq!(
+            *bound,
+            [
+                ("milled".to_owned(), named(&top[..expected])),
+                (moved_count("milled", expected), Vec::new()),
+                ("other".to_owned(), Vec::new()),
+            ]
+        );
     }
 
     #[rstest]

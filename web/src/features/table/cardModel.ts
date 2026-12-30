@@ -181,6 +181,21 @@ function pipOf(symbol: ManaSymbol, index: number): ManaPip {
         phyrexian: true,
         name: `colorless mana or ${LIFE_PER_SYMBOL} life`,
       }
+    case 'monoHybridPhyrexian':
+    case 'colorlessHybridPhyrexian': {
+      const mono = shape.kind === 'monoHybridPhyrexian'
+      const half = mono
+        ? `${colorWord(shape.color)} mana, 2 generic mana`
+        : `colorless or ${colorWord(shape.color)} mana`
+      return {
+        ...base,
+        tone: mono ? 'generic' : 'colorless',
+        split: FRAME_OF[shape.color],
+        text: PHI,
+        phyrexian: true,
+        name: `${half} or ${LIFE_PER_SYMBOL} life`,
+      }
+    }
     case 'snow':
       return { ...base, tone: 'colorless', text: 'S', name: 'mana from a snow source' }
   }

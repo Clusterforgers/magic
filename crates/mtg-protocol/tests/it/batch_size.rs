@@ -1,5 +1,5 @@
 //! Goal: in the middle of a seeded game an event batch, table state included, costs a small fraction
-//! of a snapshot of the same moment, so carrying the whole table in every batch stays cheap.
+//! of the whole state of the same moment, every object written out, so carrying the whole table in every batch stays cheap.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -11,7 +11,7 @@ use mtg_protocol::{ServerMessage, StateView, project_events};
 use mtg_testkit::fuzz_setup;
 use rstest::rstest;
 
-/// The size in bytes of one seat's batch message and of the snapshot it could have been sent instead.
+/// The size in bytes of one seat's batch message and of the whole state it could have been sent instead.
 struct Sample {
     answers: usize,
     batch: usize,
@@ -20,6 +20,15 @@ struct Sample {
 
 fn json_len(message: &ServerMessage) -> usize {
     serde_json::to_string(message).unwrap().len()
+}
+
+/// The size of a snapshot with every object written out: one that shares what objects alike have (`alike_wire`) shrinks
+/// with the lands of a board and would say nothing of the batches.
+fn whole_len(state: &StateView) -> usize {
+    let table = serde_json::to_string(&state.table).unwrap().len();
+    let objects = state.objects.iter();
+    let written = objects.map(|object| serde_json::to_string(object).unwrap().len() + 1);
+    table + written.sum::<usize>()
 }
 
 fn ratio(part: usize, whole: usize) -> f64 {
@@ -45,18 +54,11 @@ fn mid_game_batches_are_a_fraction_of_a_snapshot(
         }
         let batches = project_events(step.before, step.events, &viewers, step.from_seq).unwrap();
         for (viewer, batch) in viewers.iter().zip(batches) {
-            let snapshot = ServerMessage::Snapshot {
-                seq: step.from_seq,
-                state: Box::new(StateView::for_player(step.after, *viewer)),
-                log: Vec::new(),
-                names: Vec::new(),
-                hosts: Vec::new(),
-                rewound: false,
-            };
+            let snapshot = whole_len(&StateView::for_player(step.after, *viewer));
             samples.push(Sample {
                 answers: step.answers,
                 batch: json_len(&ServerMessage::Events(batch)),
-                snapshot: json_len(&snapshot),
+                snapshot,
             });
         }
     });

@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use mtg_core::ids::EffectId;
+use mtg_core::ids::{EffectId, ObjectId};
 
 use crate::events::Event;
 use crate::rules::Rule;
@@ -94,6 +94,40 @@ impl FreshIds {
                 id: *self.effects.get(id)?,
                 left: *left,
             }),
+            // The object of a title made beside others of the batch (`ce7_titles`).
+            Event::MonarchChanged {
+                player,
+                object: Some(object),
+            } if object.get() < state.next_object => Some(Event::MonarchChanged {
+                player: *player,
+                object: Some(ObjectId(state.next_object)),
+            }),
+            Event::SpeedChanged {
+                player,
+                speed,
+                object: Some(object),
+            } if object.get() < state.next_object => Some(Event::SpeedChanged {
+                player: *player,
+                speed: *speed,
+                object: Some(ObjectId(state.next_object)),
+            }),
+            Event::RadiationBegan { player, object } if object.get() < state.next_object => {
+                Some(Event::RadiationBegan {
+                    player: *player,
+                    object: ObjectId(state.next_object),
+                })
+            }
+            Event::InitiativeTaken { player, object }
+                if object.get() < state.next_object
+                    && state
+                        .w15a_initiative
+                        .is_none_or(|held| held.object != *object) =>
+            {
+                Some(Event::InitiativeTaken {
+                    player: *player,
+                    object: ObjectId(state.next_object),
+                })
+            }
             _ => None,
         }
     }

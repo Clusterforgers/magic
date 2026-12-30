@@ -22,7 +22,11 @@
             "effects": [
               {
                 "Shield": {
-                  "when": { "R6503Resolves": { "what": [{ "Is": "Triggering" }] } },
+                  "when": {
+                    "R6503Resolves": {
+                      "what": [{ "Is": "Triggering" }, { "In": "Stack" }, { "OwnedBy": "You" }]
+                    }
+                  },
                   "by": {
                     "Instead": [
                       { "Exile": { "what": "Triggering", "as": "feathered" } },

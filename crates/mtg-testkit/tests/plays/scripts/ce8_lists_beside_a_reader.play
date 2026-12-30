@@ -1,0 +1,32 @@
+=== a spell cast another way ends in the graveyard under a permanent that counts graveyards (Chimney Goyf; CR 608.2n)
+players 2
+bf 0 Chimney Goyf; Island*7
+bf 1 Grizzly Bears
+hand 0 Cyclonic Rift
+gy 0 Forest
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Cyclonic Rift
+opt Overload {6}{U}
+settle
+pt Chimney Goyf 2/3
+until 2.Main1
+until 3.Main1
+pt Chimney Goyf 2/3
+=== a creature spell cast another way is countered
+players 4
+bf 0 Chimney Goyf; Island*5
+bf 1 Island*2
+hand 0 Mulldrifter
+hand 1 Counterspell
+gy 0 Forest
+do
+cast Mulldrifter
+opt Evoke {2}{U}
+pass
+cast Counterspell > Mulldrifter
+settle
+pt Chimney Goyf 3/4
+until 2.Main1
+pt Chimney Goyf 3/4

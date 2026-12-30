@@ -379,7 +379,7 @@ export const LATE = [
         until: ONE_ANSWER,
         steps: ['button Yes*', 'button Auto-pass this trigger*', ...Array(8).fill('button Yes*')],
       },
-      { name: 'one answer for all', since: ONE_ANSWER, steps: ['button Yes*'] },
+      { name: 'one answer for all', since: ONE_ANSWER, steps: ['button Yes*|Tap Goblin*'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) =>

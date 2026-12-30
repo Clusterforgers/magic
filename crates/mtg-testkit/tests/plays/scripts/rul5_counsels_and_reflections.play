@@ -1,0 +1,622 @@
+=== Song of the Dryads 1: a colorless legendary Forest with what others gave it
+players 2
+bf 0 Forest*4; Glorious Anthem
+bf 1 Isamaru, Hound of Konda
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Isamaru, Hound of Konda
+settle
+is Isamaru, Hound of Konda Legendary
+is Isamaru, Hound of Konda Land
+is Isamaru, Hound of Konda Forest
+isnt Isamaru, Hound of Konda Creature
+isnt Isamaru, Hound of Konda Dog
+isnt Isamaru, Hound of Konda White
+pass
+mana Isamaru, Hound of Konda for G
+pool 1 G
+=== Song of the Dryads 2: an Equipment falls off
+players 2
+bf 0 Forest*3
+bf 1 Memnite; Bonesplitter !a1.0
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Bonesplitter
+settle
+pt Memnite 1/1
+is Bonesplitter Forest
+=== Song of the Dryads 2: an Aura that is none any more stays, unattached
+players 2
+bf 0 Forest*3
+bf 1 Memnite; Rancor !a1.0
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Rancor
+settle
+pt Memnite 1/1
+count 1 Rancor 1
+=== Cryptbreaker 1: three that came this turn
+players 2
+bf 0 Cryptbreaker !s; Walking Corpse*2 !s
+do
+act Cryptbreaker##0
+settle
+size hand 0 1
+life 0 19
+tapped Cryptbreaker
+=== Mana Reflection 1: without the tap symbol nothing doubles
+players 2
+bf 0 Mana Reflection; Memnite; Phyrexian Altar
+do
+act Phyrexian Altar
+opt Red
+pool 0 R
+=== Mana Reflection 1: with it, twice
+players 2
+bf 0 Mana Reflection; Sol Ring; Forest
+do
+mana Sol Ring
+mana Forest
+pool 0 GGCCCC
+=== Mana Reflection 2: the mana of a trigger is not doubled
+players 2
+bf 0 Mana Reflection; Forest; Wild Growth !a0.1
+do
+mana Forest
+pool 0 GGG
+=== Mana Reflection 4: two of them, four times
+players 2
+bf 0 Mana Reflection*2; Forest
+do
+mana Forest
+pool 0 GGGG
+=== The Last Agni Kai 1: deathtouch, all but one is excess
+players 2
+bf 0 Deadly Recluse !p2; Mountain*2
+bf 1 Craw Wurm
+hand 0 The Last Agni Kai
+do
+cast The Last Agni Kai > Deadly Recluse | Craw Wurm
+settle
+count 1 Craw Wurm 0
+pool 0 RR
+=== Hero's Blade 1: the legend gone in response, it stays where it is
+players 2
+bf 0 Hero's Blade !a0.1; Memnite; Viscera Seer; Plains
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+resolve
+act Viscera Seer
+cards Isamaru, Hound of Konda
+settle
+scry
+settle
+attached Hero's Blade to Memnite
+=== Hero's Blade 2: a God without the devotion is no creature
+players 2
+bf 0 Hero's Blade; Forest*4
+hand 0 Nylea, God of the Hunt
+do
+cast Nylea, God of the Hunt
+settle
+isnt Nylea, God of the Hunt Creature
+stack 0
+=== Contagion Engine 1: both kinds annihilate
+players 2
+bf 0 Forest*6
+bf 1 Grizzly Bears !p2; Memnite
+hand 0 Contagion Engine
+do
+cast Contagion Engine
+settle
+target p1
+settle
+on Grizzly Bears +1/+1 1
+on Grizzly Bears -1/-1 0
+count 1 Memnite 0
+=== Threefold Thunderhulk 1: gone, the power it had
+players 2
+bf 0 Wastes*12; Glorious Anthem; Swamp*3
+hand 0 Threefold Thunderhulk; Murder
+do
+cast Threefold Thunderhulk
+resolve
+cast Murder > Threefold Thunderhulk
+settle
+count 0 Gnome 4
+=== Patrolling Peacemaker 2: as soon as the spell is cast, countered or not
+players 2
+bf 0 Patrolling Peacemaker !p2; Island*2
+bf 1 Mountain
+hand 0 Counterspell
+hand 1 Shock
+do
+pass
+cast Shock > p0
+stack 2
+resolve
+cards Patrolling Peacemaker
+settle
+on Patrolling Peacemaker +1/+1 3
+=== Patrolling Peacemaker 9: one of each kind
+players 2
+bf 0 Patrolling Peacemaker !p2 !c1
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+cast Shock > p0
+resolve
+cards Patrolling Peacemaker
+settle
+on Patrolling Peacemaker +1/+1 3
+on Patrolling Peacemaker charge 2
+=== Patrolling Peacemaker 4: other targets later make no crime undone
+players 2
+bf 0 Patrolling Peacemaker !p2
+bf 1 Mountain; Memnite
+hand 1 Shock
+do
+pass
+cast Shock > Memnite
+stack 1
+=== Lion Sash 1: only as a sorcery
+players 2
+at 1 0 Upkeep
+bf 0 Lion Sash; Memnite; Forest*2
+do
+cannot act Lion Sash
+until Main1
+act Lion Sash > Memnite
+settle
+attached Lion Sash to Memnite
+isnt Lion Sash Creature
+=== Lion Sash 1: and off again
+players 2
+bf 0 Lion Sash !p1; Memnite; Forest*4
+do
+act Lion Sash > Memnite
+settle
+pt Memnite 2/2
+act Lion Sash#1
+settle
+is Lion Sash Creature
+pt Memnite 1/1
+=== Lion Sash 4: tapped it goes on, and stays tapped
+players 2
+bf 0 Lion Sash !t; Memnite; Forest*2
+do
+act Lion Sash > Memnite
+settle
+attached Lion Sash to Memnite
+tapped Lion Sash
+=== Righteous Valkyrie 1: the toughness as it resolves
+players 2
+bf 0 Righteous Valkyrie; Plains*5; Forest
+hand 0 Serra Angel; Giant Growth
+do
+cast Serra Angel
+resolve
+cast Giant Growth > Serra Angel
+settle
+life 0 27
+=== Righteous Valkyrie 1: gone, the toughness it had
+players 2
+bf 0 Righteous Valkyrie; Plains*5; Swamp*3
+hand 0 Serra Angel; Murder
+do
+cast Serra Angel
+resolve
+cast Murder > Serra Angel
+settle
+life 0 24
+=== Righteous Valkyrie 2: the damage of before kills when the life drops
+players 2
+bf 0 Righteous Valkyrie; Grizzly Bears
+bf 1 Mountain*2
+life 0 27
+hand 1 Shock*2
+do
+pass
+cast Shock > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+pass
+cast Shock > p0
+settle
+count 0 Grizzly Bears 0
+=== Arwen, Weaver of Hope 1: beside her, nothing
+players 2
+bf 0 Forest*9
+hand 0 Tooth and Nail; Arwen, Weaver of Hope; Grizzly Bears
+do
+cast Tooth and Nail
+costs 0
+resolve
+cards Arwen, Weaver of Hope; Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+=== Arwen, Weaver of Hope 2: her toughness as the creature enters
+players 2
+bf 0 Arwen, Weaver of Hope !p2; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+=== Fists of Flame 1: no target, no card
+players 2
+bf 0 Memnite; Viscera Seer; Mountain*2
+hand 0 Fists of Flame
+do
+cast Fists of Flame > Memnite
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size hand 0 0
+=== Fists of Flame 2: a card put into the hand is none drawn, 3 the bonus is fixed
+players 2
+bf 0 Memnite; Mountain*2; Island*6
+hand 0 Fists of Flame; Impulse; Opt
+do
+cast Impulse
+settle
+cards lib:Forest
+settle
+cards Forest; Forest; Forest
+settle
+cast Fists of Flame > Memnite
+settle
+pt Memnite 2/1
+cast Opt
+settle
+scry
+settle
+pt Memnite 2/1
+=== Sword of Forge and Frontier 1: lands and sorceries at their time, costs paid
+players 2
+bf 0 Memnite; Sword of Forge and Frontier !a0.0; Forest*2
+hand 0 Forest*2
+lib 0 Forest; Grizzly Bears; Forest*4
+do
+until Att
+attack Memnite>1
+until Dmg
+settle
+cannot cast exile:Grizzly Bears
+cannot land exile:Forest
+until Main2
+cast exile:Grizzly Bears
+taps 0 2
+settle
+land exile:Forest
+land hand:Forest
+cannot land hand:Forest
+=== Sword of Forge and Frontier 2: with another such effect
+players 2
+bf 0 Memnite; Sword of Forge and Frontier !a0.0; Exploration
+hand 0 Forest*4
+do
+until Att
+attack Memnite>1
+until Main2
+land hand:Forest
+land hand:Forest
+land hand:Forest
+cannot land hand:Forest
+=== Winds of Abandon 1: overloaded it reaches hexproof and protection
+players 2
+bf 0 Plains*6
+bf 1 Slippery Bogle; White Knight; Black Knight
+hand 0 Winds of Abandon
+do
+cast Winds of Abandon
+opt Overload
+settle
+resolve
+count 1 Slippery Bogle 0
+count 1 White Knight 0
+count 1 Black Knight 0
+=== Refute 1: no target, no card
+players 2
+bf 0 Island*3; Sakura-Tribe Elder
+bf 1 Island*6
+hand 0 Opt
+hand 1 Refute*2
+do
+cast Opt
+pass
+cast Refute > stack:Opt
+cast Refute > stack:Opt
+settle
+size hand 1 0
+zone gy 1 Refute; Refute; Forest
+=== Refute 1: the spell gone in response
+players 2
+bf 0 Island
+bf 1 Island*5
+hand 0 Opt
+hand 1 Refute; Counterspell
+do
+cast Opt
+pass
+cast Refute > stack:Opt
+cast Counterspell > stack:Opt
+settle
+size hand 1 0
+=== Hellkite Courser 1: no tax from it, 2 gone elsewhere it stays there
+commander
+players 2
+bf 0 Mountain*6; Plains
+cmd 0 Isamaru, Hound of Konda
+hand 0 Hellkite Courser
+do
+cast Hellkite Courser
+settle
+y
+settle
+is Isamaru, Hound of Konda Haste
+until 3.Main1
+size hand 0 1
+cast cmd:Isamaru, Hound of Konda
+taps 0 1
+=== Hellkite Courser 2: gone from the battlefield before the end
+commander
+players 2
+bf 0 Mountain*6; Island*5
+cmd 0 Isamaru, Hound of Konda
+hand 0 Hellkite Courser; Boomerang
+do
+cast Hellkite Courser
+settle
+y
+settle
+cast Boomerang > Isamaru, Hound of Konda
+settle
+n
+settle
+until 3.Main1
+zone hand 0 Isamaru, Hound of Konda; Forest
+=== Jace's Archivist 1: more than the library has
+players 2
+bf 0 Jace's Archivist; Island
+hand 0 Forest*3
+lib 1 Forest*2
+do
+act Jace's Archivist
+settle
+alive 0
+left 1
+=== Jace's Archivist 1: for both, a draw
+players 2
+bf 0 Jace's Archivist; Island
+hand 0 Forest*3
+lib 0 Forest*2
+lib 1 Forest*2
+do
+act Jace's Archivist
+settle
+left 0
+left 1
+=== Defense Grid 2: a reduction applies to it too
+players 2
+bf 0 Defense Grid
+bf 1 Mountain*3; Ruby Medallion
+hand 1 Shock
+do
+pass
+cast Shock > p0
+taps 1 3
+=== Norn's Annex 1: paid as attackers are declared, 2 each part its own way
+players 2
+at 2 1 Main1
+bf 0 Norn's Annex
+bf 1 Memnite*2; Ornithopter; Plains
+do
+until Att
+attack Memnite>0; Memnite>0
+pay
+taps 1 1
+life 1 18
+=== Norn's Annex 4: one that must attack may stay home
+players 2
+at 2 1 Main1
+bf 0 Norn's Annex
+bf 1 Juggernaut
+do
+until Att
+attack -
+until 2.Main2
+life 0 20
+=== Cordial Vampire 1: too late to save it
+players 2
+bf 0 Cordial Vampire !p3; Child of Night; Swamp*3
+bf 1 Memnite
+hand 0 Infest
+do
+cast Infest
+settle
+count 0 Child of Night 0
+on Cordial Vampire +1/+1 5
+=== Cordial Vampire 2: a trigger for each that dies with it
+players 2
+bf 0 Cordial Vampire; Vampire Nighthawk !p3; Ornithopter; Swamp*3
+bf 1 Memnite
+hand 0 Infest
+do
+cast Infest
+settle
+count 0 Cordial Vampire 0
+on Vampire Nighthawk +1/+1 6
+=== Sunhome, Fortress of the Legion 1: a first striker strikes again
+players 2
+bf 0 White Knight; Sunhome, Fortress of the Legion; Mountain*2; Plains*2
+do
+until Att
+attack White Knight>1
+until First
+life 1 18
+act Sunhome, Fortress of the Legion > White Knight
+settle
+until Main2
+life 1 16
+=== Sunhome, Fortress of the Legion 2: for another it comes too late
+players 2
+bf 0 White Knight; Memnite; Sunhome, Fortress of the Legion; Mountain*2; Plains*2
+do
+until Att
+attack White Knight>1; Memnite>1
+until First
+act Sunhome, Fortress of the Legion > Memnite
+settle
+until Main2
+life 1 17
+=== Copy Enchantment 1: without the counters
+players 2
+bf 0 Island*3
+bf 1 Glorious Anthem !c3 !t
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Glorious Anthem
+settle
+count 0 Glorious Anthem 1
+on Glorious Anthem@0 charge 0
+untapped Glorious Anthem@0
+=== Copy Enchantment 3: a copy of a copy
+players 2
+bf 0 Island*6
+bf 1 Glorious Anthem
+hand 0 Copy Enchantment*2
+do
+cast Copy Enchantment
+settle
+cards Glorious Anthem
+settle
+cast Copy Enchantment
+settle
+cards Glorious Anthem@0
+settle
+count 0 Glorious Anthem 2
+=== Copy Enchantment 5: an Aura, onto a hexproof creature
+players 2
+bf 0 Island*3; Memnite
+bf 1 Rancor !a0.3; Slippery Bogle
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Rancor
+settle
+cards Slippery Bogle
+settle
+attached Rancor@0 to Slippery Bogle
+pt Slippery Bogle 3/1
+=== Copy Enchantment 6: its trigger of entering
+players 2
+bf 0 Island*3
+bf 1 Omen of the Sea
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards Omen of the Sea
+settle
+scry
+settle
+size hand 0 1
+=== Copy Enchantment 8: nothing chosen
+players 2
+bf 0 Island*3
+bf 1 Glorious Anthem
+hand 0 Copy Enchantment
+do
+cast Copy Enchantment
+settle
+cards -
+settle
+count 0 Copy Enchantment 1
+=== Multani, Yavimaya's Avatar 1: 0/0 elsewhere
+players 2
+bf 0 Forest*3
+gy 0 Multani, Yavimaya's Avatar
+do
+pt gy:Multani, Yavimaya's Avatar 0/0
+=== Multani, Yavimaya's Avatar 2: lands of the battlefield alone
+players 2
+bf 0 Llanowar Elves*2; Forest
+gy 0 Multani, Yavimaya's Avatar; Forest*3
+do
+cannot act gy:Multani, Yavimaya's Avatar
+=== Multani, Yavimaya's Avatar 2: two lands back, tapped ones too
+players 2
+bf 0 Forest*2
+gy 0 Multani, Yavimaya's Avatar
+do
+act gy:Multani, Yavimaya's Avatar
+settle
+zone hand 0 Multani, Yavimaya's Avatar; Forest; Forest
+=== For the Common Good 1: as they were made, 2 without counters
+players 2
+bf 0 Forest*8; Plains*2; Raise the Alarm
+hand 0 Raise the Alarm; For the Common Good; Battlegrowth
+do
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier
+settle
+cast For the Common Good
+num 2
+target Soldier
+settle
+count 0 Soldier 4
+pt Soldier~3 1/1
+untapped Soldier~3
+life 0 24
+is Soldier~3 Indestructible
+=== Deafening Silence 1: creatures as many as one likes and one other spell
+players 2
+bf 0 Deafening Silence; Mountain*2
+hand 0 Memnite; Ornithopter; Shock*2
+do
+cast Memnite
+settle
+cast Ornithopter
+settle
+cast Shock > p1
+settle
+cannot cast Shock
+=== Deafening Silence 2: its own cast counts, and what came before
+players 2
+bf 0 Plains; Mountain
+hand 0 Deafening Silence; Shock; Memnite
+do
+cast Deafening Silence
+settle
+cannot cast Shock
+can cast Memnite
+=== Deafening Silence 3: a countered one counts
+players 2
+bf 0 Deafening Silence; Mountain*2
+bf 1 Island*2
+hand 0 Shock*2
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+cannot cast Shock
+=== Song of the Dryads 1: an ability others give stays
+players 2
+bf 0 Forest*4; Fervor
+bf 1 Darksteel Forge; Memnite; Lightning Greaves !a1.1
+hand 0 Song of the Dryads
+do
+cast Song of the Dryads > Darksteel Forge
+settle
+isnt Memnite Indestructible

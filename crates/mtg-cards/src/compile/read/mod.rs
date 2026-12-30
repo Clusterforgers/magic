@@ -90,6 +90,8 @@ mod clread24_search;
 mod clread27_loyalty;
 mod clread27_returned;
 mod clread5_enters_as;
+mod cls3_after_choice;
+mod cls3_choice_or_mode;
 mod clw_choose;
 mod clw_clauses;
 mod clw_compose;

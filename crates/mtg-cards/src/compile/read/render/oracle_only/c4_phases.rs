@@ -13,7 +13,7 @@ use crate::value::{Amount, Cmp, Condition};
 
 /// Whether the ability adds one combat phase after an untap.
 fn untaps_and_adds(effects: &[Effect]) -> bool {
-    let adds = |effects: &[Effect]| matches!(effects.last(), Some(Effect::AddPhase { phases }) if phases == &[PhaseKind::Combat]);
+    let adds = |effects: &[Effect]| matches!(effects.last(), Some(Effect::AddPhase { phases, .. }) if phases == &[PhaseKind::Combat]);
     effects.iter().any(|effect| match effect {
         Effect::Pay { paid, .. } => adds(paid),
         _ => false,

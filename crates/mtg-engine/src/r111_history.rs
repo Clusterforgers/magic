@@ -145,7 +145,7 @@ impl Scope<'_> {
             scope.as_was = true;
             scope.snapshots.insert(0, shot);
             if scope.selects(by, shot.reference())? {
-                found.push(shot.clone());
+                found.push(shot.as_ref().clone());
             }
         }
         Ok(found)
@@ -229,7 +229,10 @@ impl Scope<'_> {
             if !scope.selects(filter, shot.reference())? {
                 continue;
             }
-            found.push((shot.clone(), damage_by(self.state, shot.id, shot.counter)));
+            found.push((
+                Snapshot::clone(shot),
+                damage_by(self.state, shot.id, shot.counter),
+            ));
         }
         Ok(found)
     }

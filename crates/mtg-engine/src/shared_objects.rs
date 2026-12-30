@@ -100,7 +100,8 @@ impl FromIterator<(ObjectId, GameObject)> for Objects {
         Objects(
             iter.into_iter()
                 .map(|(id, object)| (id, Arc::new(object)))
-                .collect(),
+                .collect::<ById<GameObject>>()
+                .settled(),
         )
     }
 }

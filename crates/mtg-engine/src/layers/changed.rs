@@ -1,4 +1,4 @@
-//! Goal: an event that changes one permanent (it dies, leaves, arrives, takes a counter or an effect) leaves the layers of the others while no effect reads one permanent for another and none of those changed reaches others, a permanent that reads something for itself alone counting as changed with it and one put face down reading nothing, and nothing patched where the order of two effects hangs on what one does to a permanent; it has the whole pass made again otherwise, however many events come between two readings, and either way every reading, that of a twin taken before included, is what a new pass makes.
+//! Goal: a card whose effect ends after it left the battlefield keeps what a static ability gives the cards of the zone it lies in; an event that changes one permanent (it dies, leaves, arrives, takes a counter or an effect) leaves the layers of the others while no effect reads one permanent for another and none of those changed reaches others, a permanent that reads something for itself alone counting as changed with it and one put face down reading nothing, and nothing patched where the order of two effects hangs on what one does to a permanent; it has the whole pass made again otherwise, however many events come between two readings, and either way every reading, that of a twin taken before included, is what a new pass makes.
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
@@ -332,5 +332,103 @@ fn an_arrival_is_what_every_effect_of_the_table_makes_of_it(#[case] abilities: &
     ] {
         apply_event(&mut game, &event).unwrap();
         made_anew(&game, &event);
+    }
+}
+
+/// A card the static ability holds in another zone is still held there once an effect that named it on the battlefield
+/// ends (The Necrobloom, with a creature sacrificed after "gets +2/+2 until end of turn").
+#[rstest]
+#[case::a_graveyard(r#"[{"In":"Graveyard"}]"#, Zone::Graveyard(ME), true)]
+#[case::a_hand(r#"[{"In":"Hand"}]"#, Zone::Hand(ME), true)]
+#[case::exile(r#"[{"In":"Exile"}]"#, Zone::Exile, true)]
+#[case::everywhere_else(r#"[{"Not":{"In":"Battlefield"}}]"#, Zone::Graveyard(ME), true)]
+#[case::another_zone(r#"[{"In":"Hand"}]"#, Zone::Graveyard(ME), false)]
+fn a_card_held_in_another_zone_outlives_its_effect(
+    #[case] cards: &str,
+    #[case] to: Zone,
+    #[case] given: bool,
+) {
+    let ability = format!(
+        r#"{{"Static":{{"affected":{{"Each":{cards}}},"mods":[{{"AddKeyword":"Flying"}}]}}}}"#
+    );
+    let mut game = table(&ability);
+    everything(&game);
+    let fox = named(&game, "Fox").id;
+    let leaves = Event::ZoneChanged {
+        object: fox,
+        from: Zone::Battlefield,
+        to,
+        cause: ZoneCause::Moved,
+    };
+    for event in [leaves, Event::EffectExpired { id: EffectId(0) }] {
+        apply_event(&mut game, &event).unwrap();
+        made_anew(&game, &event);
+        let flies = crate::keywords::has_keyword(&game, fox, &mtg_cards::keyword::Keyword::Flying);
+        assert_eq!(flies, given, "{event:?}");
+    }
+}
+
+/// Tokens as one effect makes them, each of one of three kinds, some tapped, some attacking.
+fn tokens(game: &GameState, made: &[(u8, bool, bool)]) -> Vec<Event> {
+    let first = game.next_object().get();
+    let events = (first..).zip(made).map(|(id, (kind, tapped, attacks))| {
+        let (name, rules) = match kind {
+            0 => ("Goblin", None),
+            1 => ("Construct", Some(OF_ITSELF)),
+            _ => ("Ghoul", Some(OWN_GRAVES)),
+        };
+        let mut definition = (*creature(name, 1, 1)).clone();
+        if let Some(ability) = rules {
+            definition = definition.with_rules(self::rules(ability));
+        }
+        Event::TokenCreated(TokenCreated {
+            object: ObjectId(id),
+            tapped: *tapped,
+            attacking: attacks.then_some(crate::combat::AttackTarget::Player(FOE)),
+            ..match token(game, definition) {
+                Event::TokenCreated(token) => token,
+                other => panic!("{other:?}"),
+            }
+        })
+    });
+    events.collect()
+}
+
+proptest::proptest! {
+    /// The tokens one effect makes wait for one patch, which makes of them and of the rest what a new pass does, and the
+    /// turn's log holds each as it is printed.
+    #[test]
+    fn tokens_that_come_together_are_one_patch(
+        which in 0usize..8,
+        made in proptest::collection::vec((0u8..3, proptest::bool::ANY, proptest::bool::ANY), 1..12),
+    ) {
+        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, COUNTS, GRAVES, LIFE];
+        let mut game = table(rules[which]);
+        let attack = Event::AttackersDeclared {
+            player: ME,
+            attackers: vec![(named(&game, "Bear").id, crate::combat::AttackTarget::Player(FOE))],
+        };
+        apply_event(&mut game, &attack).unwrap();
+        everything(&game);
+        PATCHED.with(|count| count.set(0));
+        let events = tokens(&game, &made);
+        for event in &events {
+            apply_event(&mut game, event).unwrap();
+        }
+        proptest::prop_assert_eq!(PATCHED.with(Cell::get), 0, "a token was read as it came");
+        made_anew(&game, &made);
+        proptest::prop_assert!(PATCHED.with(Cell::get) <= 1);
+        for event in &events {
+            let Event::TokenCreated(token) = event else { continue };
+            let logged = game.tallies.logged.iter().filter(|(_, _, shot)| shot.id == token.object);
+            let shots: Vec<_> = logged.map(|(_, _, shot)| shot).collect();
+            proptest::prop_assert_eq!(shots.len(), 2);
+            proptest::prop_assert_eq!(shots[0].attacking, None);
+            proptest::prop_assert_eq!(shots[1].attacking, token.attacking);
+            for shot in shots {
+                proptest::prop_assert_eq!(shot.characteristics.power, Some(1));
+                proptest::prop_assert_eq!(shot.tapped, token.tapped);
+            }
+        }
     }
 }

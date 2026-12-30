@@ -61,7 +61,7 @@ describe.each(CARDS.flatMap((prompt) => [prompt, `${prompt}-clock`]))('?prompt=%
       const group = screen.getByRole('group', { name: 'Cards to choose from' })
       const wanted = prompt.startsWith('cards-many') ? 0 : 2
       for (const card of within(group).getAllByRole('button').slice(0, wanted)) await user.click(card)
-      await user.click(must(screen.getAllByRole('button', { name: 'Confirm' })[0]))
+      await user.click(must(screen.getAllByRole('button', { name: /^(Confirm|Find nothing)$/ })[0]))
     }
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()

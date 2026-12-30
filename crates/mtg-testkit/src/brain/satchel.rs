@@ -112,7 +112,7 @@ fn lethal(seen: &Seen<'_>, bodies: &[Body], reach: u32) -> bool {
     let total: i32 = bodies
         .iter()
         .filter(|b| b.controller == seat && b.is_creature() && !b.tapped && !b.cant_attack)
-        .map(|b| b.power().saturating_add(reach))
+        .map(|b| b.strength().saturating_add(reach))
         .fold(0, i32::saturating_add);
     total > 0
         && spotlight::standing(seen.state())

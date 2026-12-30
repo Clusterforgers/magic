@@ -1,0 +1,726 @@
+=== Hedge Shredder 1: one card in the library, no choice to mill
+players 2
+bf 0 Hedge Shredder; Grizzly Bears
+lib 0 Forest
+do
+act Hedge Shredder
+settle
+until Att
+attack Hedge Shredder>1
+settle
+size gy 0 0
+count 0 Forest 0
+=== Hedge Shredder 1: with two they are milled and come back
+players 2
+bf 0 Hedge Shredder; Grizzly Bears
+lib 0 Forest*3
+do
+act Hedge Shredder
+settle
+until Att
+attack Hedge Shredder>1
+settle
+y
+settle
+count 0 Forest 2
+=== Starfield Mystic 1: an Aura on another's creature is still one's own
+players 2
+bf 0 Starfield Mystic; Plains*2; Swamp*3
+bf 1 Memnite
+hand 0 Pacifism; Murder
+do
+cast Pacifism > Memnite
+taps 0 1
+settle
+cast Murder > Memnite
+settle
+on Starfield Mystic +1/+1 1
+=== Kambal, Consul of Allocation 1: before the spell, 2 no trigger for an artifact creature
+players 2
+bf 0 Kambal, Consul of Allocation
+bf 1 Mountain
+hand 1 Memnite; Shock; Forest
+at 2 1 Main1
+do
+cast Memnite
+stack 1
+settle
+land Forest
+cast Shock > Kambal, Consul of Allocation
+stack 2
+resolve
+life 0 22
+life 1 18
+count 0 Kambal, Consul of Allocation 1
+settle
+=== Nuka-Cola Vending Machine 1: Food is no creature type, 2 one Food for one cost
+players 2
+bf 0 Nuka-Cola Vending Machine; Forest*3; Adaptive Automaton
+do
+act Nuka-Cola Vending Machine
+settle
+is Food Artifact
+isnt Food Creature
+act Food
+settle
+life 0 23
+count 0 Food 0
+count 0 Treasure 1
+tapped Treasure
+=== Defense of the Heart 1: fewer by the time it resolves
+players 2
+at 1 0 Untap
+bf 0 Defense of the Heart; Mountain
+bf 1 Memnite*3; Mountain
+lib 0 Hill Giant; Craw Wurm; Forest*3
+hand 1 Shock
+do
+until Upkeep
+stack 1
+cast Shock > Memnite
+settle
+count 0 Defense of the Heart 1
+count 0 Craw Wurm 0
+=== Defense of the Heart 1: two as the upkeep begins, nothing
+players 2
+at 1 0 Untap
+bf 0 Defense of the Heart
+bf 1 Memnite*2
+do
+until Upkeep
+stack 0
+=== Defense of the Heart 2: gone in response, it works all the same
+players 2
+at 1 0 Untap
+bf 0 Defense of the Heart; Forest*2
+bf 1 Memnite*3; Forest*2
+lib 0 Hill Giant; Craw Wurm; Forest*3
+hand 1 Naturalize
+do
+until Upkeep
+cast Naturalize > Defense of the Heart
+settle
+cards lib:Hill Giant; lib:Craw Wurm
+settle
+count 0 Craw Wurm 1
+count 0 Hill Giant 1
+=== Dreadhorde Invasion 1: any Zombie token
+players 2
+bf 0 Dreadhorde Invasion; Cryptbreaker; Swamp*2; Glorious Anthem*4
+hand 0 Memnite
+do
+act Cryptbreaker##0
+settle
+until 3.Att
+attack Zombie>1
+settle
+is Zombie Lifelink
+=== Vigor 1: exiled instead, no trigger, 2 from any zone
+players 2
+bf 0 Swamp
+hand 0 Vigor; Mind Rot
+bf 1 Swamp*3
+hand 1 Mind Rot
+at 2 1 Main1
+do
+cast Mind Rot > p0
+settle
+size gy 0 1
+zone hand 0 -
+=== Vigor 1: gone from the graveyard in response it stays there
+players 2
+bf 0 Vigor; Forest*4; Swamp*3; Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > Vigor
+resolve
+act Tormod's Crypt > p0
+settle
+zone exile Vigor; Murder; Tormod's Crypt
+=== Vigor 3: without its ability on the battlefield it triggers all the same
+players 2
+bf 0 Vigor; Forest*3; Swamp*3; Humility
+hand 0 Murder
+do
+cast Murder > Vigor
+stack 1
+settle
+zone gy 0 Murder
+=== Vigor 3: without it in the graveyard it does not
+players 2
+bf 0 Vigor; Swamp*3; Yixlid Jailer
+hand 0 Murder
+do
+cast Murder > Vigor
+settle
+zone gy 0 Vigor; Murder
+=== Tendershoot Dryad 6: lands and tokens are permanents
+players 2
+at 1 0 Untap
+bf 0 Tendershoot Dryad; Forest*8
+do
+until Upkeep
+settle
+pt Saproling 3/3
+=== Tendershoot Dryad 6: nine are too few
+players 2
+at 1 0 Untap
+bf 0 Tendershoot Dryad; Forest*7
+do
+until Upkeep
+settle
+pt Saproling 1/1
+=== Flare of Malice 1: a tie is the opponent's choice, 2 all chosen, then all at once
+players 3
+bf 0 Swamp*4
+bf 1 Hill Giant; Serra Angel; Craw Wurm; Colossal Dreadmaw
+bf 2 Grizzly Bears; Walking Corpse; Memnite
+hand 0 Flare of Malice
+do
+cast Flare of Malice
+settle
+ask choose-cards 1
+cards Craw Wurm
+count 1 Craw Wurm 1
+ask choose-cards 2
+refuse cards Memnite
+cards Walking Corpse
+settle
+count 1 Craw Wurm 0
+count 2 Walking Corpse 0
+count 2 Grizzly Bears 1
+=== Elenda, the Dusk Rose 1: dead together, both trigger, 2 the power she had
+players 2
+bf 0 Elenda, the Dusk Rose !p2; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+resolve
+order
+settle
+count 0 Vampire 3
+=== Whir of Invention 8: an Equipment tapped for improvise leaves its creature untapped
+players 2
+bf 0 Island*3; Bonesplitter !a0.4; Grizzly Bears
+lib 0 Memnite; Forest*4
+hand 0 Whir of Invention
+do
+cast Whir of Invention
+num 1
+settle
+cards lib:Memnite
+settle
+count 0 Memnite 1
+tapped Bonesplitter
+untapped Grizzly Bears
+=== Sword of Fire and Ice 1: a target gone, no card
+players 2
+bf 0 Memnite; Sword of Fire and Ice !a0.0
+bf 1 Ornithopter; Viscera Seer
+do
+until Att
+attack Memnite>1
+until Dmg
+target Ornithopter
+pass
+act Viscera Seer
+cards Ornithopter
+settle
+scry
+settle
+size hand 0 0
+=== Chronicle of Victory 2: before the spell, countered or not
+players 2
+bf 0 Forest*8
+bf 1 Island*2
+hand 0 Chronicle of Victory; Grizzly Bears
+hand 1 Counterspell
+do
+cast Chronicle of Victory
+settle
+opt Bear
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+size hand 0 1
+=== Chronicle of Victory 3: nobody acts between the choice and the bonus
+players 2
+bf 0 Forest*6; Grizzly Bears
+hand 0 Chronicle of Victory
+do
+cast Chronicle of Victory
+settle
+opt Bear
+pt Grizzly Bears 4/4
+is Grizzly Bears Trample
+=== Mikaeus, the Unhallowed 1: also a Human of one's own, and no combat
+players 2
+bf 0 Mikaeus, the Unhallowed; Sulfuric Vortex; Prodigal Sorcerer
+do
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+count 0 Prodigal Sorcerer 0
+=== Mikaeus, the Unhallowed 3: dead beside him, back with undying, 4 the bonus is no counter
+players 2
+bf 0 Mikaeus, the Unhallowed; Grizzly Bears; Walking Corpse !p1; Plains*4
+hand 0 Wrath of God
+do
+pt Grizzly Bears 3/3
+cast Wrath of God
+settle
+count 0 Grizzly Bears 1
+on Grizzly Bears +1/+1 1
+count 0 Walking Corpse 0
+=== Scroll Rack 1: more cards than the library has
+players 2
+bf 0 Scroll Rack; Forest
+hand 0 Memnite; Ornithopter; Sol Ring
+lib 0 Hill Giant
+do
+act Scroll Rack
+settle
+cards Memnite; Ornithopter; Sol Ring
+settle
+ask order-cards 0
+size hand 0 1
+=== Pollywog Prodigy 3: still greater as it resolves, 5 two at once
+players 2
+bf 0 Pollywog Prodigy; Forest*9
+hand 0 Tooth and Nail; Grizzly Bears*2
+do
+cast Tooth and Nail
+costs 0
+settle
+cards Grizzly Bears; Grizzly Bears
+settle
+on Pollywog Prodigy +1/+1 1
+=== Pollywog Prodigy 3: gone, the size it had
+players 2
+bf 0 Pollywog Prodigy; Forest*2; Viscera Seer
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+on Pollywog Prodigy +1/+1 1
+=== Pollywog Prodigy 7: before the spell, 8 gone by then
+players 2
+at 2 1 Main1
+bf 0 Pollywog Prodigy; Viscera Seer
+hand 1 Mox Emerald
+do
+cast Mox Emerald
+stack 2
+pass
+act Viscera Seer
+cards Pollywog Prodigy
+settle
+scry
+settle
+size hand 0 1
+=== Palantír of Orthanc 1: a target gone, nothing happens
+players 2
+bf 0 Palantír of Orthanc
+bf 1 Vedalken Orrery; Plains*2
+hand 1 Aegis of the Gods
+do
+until End
+target p1
+pass
+cast Aegis of the Gods
+settle
+on Palantír of Orthanc influence 0
+size hand 0 0
+=== Ad Nauseam 1: decided card by card, 3 below 0 life
+players 2
+bf 0 Swamp*5
+life 0 3
+lib 0 Grizzly Bears; Craw Wurm; Hill Giant; Forest*3
+hand 0 Ad Nauseam
+do
+cast Ad Nauseam
+settle
+life 0 1
+y
+life 0 -5
+y
+life 0 -9
+alive 0
+n
+left 0
+=== Keeper of the Accord 1: both, 2 equal numbers trigger nothing
+players 2
+at 2 1 Main1
+bf 0 Keeper of the Accord; Forest
+lib 0 Plains*5
+bf 1 Memnite*2; Forest*2
+do
+until 2.End
+order
+settle
+y
+settle
+cards lib:Plains
+settle
+count 0 Soldier 1
+count 0 Plains 1
+=== Keeper of the Accord 2: as many creatures, no Soldier, one fewer in response
+players 2
+at 2 1 Main1
+bf 0 Keeper of the Accord; Plains
+bf 1 Memnite*2; Mountain
+hand 1 Shock
+do
+until 2.End
+stack 1
+cast Shock > Memnite
+settle
+count 0 Soldier 0
+=== Enter the Enigma 1: a target gone, no card
+players 2
+bf 0 Memnite; Viscera Seer; Island
+hand 0 Enter the Enigma
+do
+cast Enter the Enigma > Memnite
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+size hand 0 0
+=== Laelia, the Blade Reforged 1: a land only with a land play left
+players 2
+bf 0 Laelia, the Blade Reforged
+lib 0 Forest*5
+hand 0 Mountain
+do
+land hand:Mountain
+until Att
+attack Laelia, the Blade Reforged>1
+settle
+on Laelia, the Blade Reforged +1/+1 1
+until Main2
+cannot land exile:Forest
+=== Laelia, the Blade Reforged 6: several at once, one counter, 7 for delve
+players 2
+bf 0 Laelia, the Blade Reforged; Island*2
+gy 0 Forest*6
+hand 0 Treasure Cruise
+bf 1 Tormod's Crypt
+do
+pass
+act Tormod's Crypt > p0
+settle
+on Laelia, the Blade Reforged +1/+1 1
+=== Laelia, the Blade Reforged 7: delve exiles from the graveyard
+players 2
+bf 0 Laelia, the Blade Reforged; Island
+gy 0 Forest*7
+hand 0 Treasure Cruise
+do
+cast Treasure Cruise
+settle
+on Laelia, the Blade Reforged +1/+1 1
+size hand 0 3
+=== Laelia, the Blade Reforged 4: cascade exiles one by one
+players 2
+bf 0 Laelia, the Blade Reforged; Forest*2; Mountain*2
+lib 0 Forest*2; Memnite; Forest*3
+hand 0 Bloodbraid Elf
+do
+cast Bloodbraid Elf
+settle
+y
+settle
+on Laelia, the Blade Reforged +1/+1 3
+=== Genesis Wave 1: all of a short library, 2 X is 0, 6 they see each other
+players 2
+bf 0 Forest*8
+lib 0 Soul Warden; Walking Ballista; Grizzly Bears; Shock
+hand 0 Genesis Wave
+do
+cast Genesis Wave
+num 5
+settle
+cards Soul Warden; Walking Ballista; Grizzly Bears
+settle
+life 0 22
+zone gy 0 Shock; Walking Ballista; Genesis Wave
+=== Genesis Wave 3: a land and a planeswalker too
+players 2
+bf 0 Forest*7
+lib 0 Mountain; Karn, Scion of Urza; Glorious Anthem; Shock; Forest*4
+hand 0 Genesis Wave
+do
+cast Genesis Wave
+num 4
+settle
+cards Mountain; Karn, Scion of Urza; Glorious Anthem
+settle
+count 0 Mountain 1
+count 0 Karn, Scion of Urza 1
+count 0 Glorious Anthem 1
+=== Giver of Runes 1: protection from a color stops the block and the spell
+players 2
+bf 0 Giver of Runes; Grizzly Bears
+bf 1 Hill Giant; Mountain; Memnite
+hand 1 Shock
+do
+pass
+cast Shock > Grizzly Bears
+pass
+act Giver of Runes > Grizzly Bears
+settle
+opt 1
+opt Red
+settle
+count 0 Grizzly Bears 1
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+block Memnite>Grizzly Bears
+=== Giver of Runes 2: from colorless, an Equipment falls off
+players 2
+bf 0 Giver of Runes; Grizzly Bears; Bonesplitter !a0.1
+bf 1 Memnite
+do
+act Giver of Runes > Grizzly Bears
+settle
+opt 0
+settle
+pt Grizzly Bears 2/2
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Memnite>Grizzly Bears
+=== Giver of Runes 3: a spell with one target left does the rest
+players 2
+bf 0 Giver of Runes; Grizzly Bears; Memnite
+bf 1 Mountain*2
+hand 1 Arc Trail
+at 2 1 Main1
+do
+cast Arc Trail > Grizzly Bears | Memnite
+pass
+act Giver of Runes > Grizzly Bears
+settle
+opt 1
+opt Red
+settle
+count 0 Grizzly Bears 1
+count 0 Memnite 0
+=== Restoration Angel 3: a creature borrowed is kept
+players 2
+bf 0 Mountain*3; Plains*4
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Restoration Angel
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Restoration Angel
+settle
+target Grizzly Bears
+settle
+y
+settle
+until 3.Main1
+count 0 Grizzly Bears 1
+=== Cavern-Hoard Dragon 3: seven artifacts, two mana, 4 the one opponent with most
+players 3
+bf 0 Mountain*9
+bf 1 Sol Ring*2; Memnite
+bf 2 Ornithopter*7
+hand 0 Cavern-Hoard Dragon
+do
+cast Cavern-Hoard Dragon
+taps 0 2
+=== Cavern-Hoard Dragon 4: two and three make three
+players 3
+bf 0 Mountain*9
+bf 1 Sol Ring*2
+bf 2 Ornithopter*3
+hand 0 Cavern-Hoard Dragon
+do
+cast Cavern-Hoard Dragon
+taps 0 6
+=== Cavern-Hoard Dragon 1: the artifacts as it resolves
+players 2
+bf 0 Cavern-Hoard Dragon; Mountain*2
+bf 1 Sol Ring; Memnite
+hand 0 Smash to Smithereens
+do
+until Att
+attack Cavern-Hoard Dragon>1
+until Dmg
+cast Smash to Smithereens > Sol Ring
+settle
+count 0 Treasure 1
+=== Asceticism 1: any creature may be regenerated
+players 2
+bf 0 Asceticism; Forest*2; Mountain*2
+bf 1 Memnite
+hand 0 Shock
+do
+act Asceticism > Memnite
+settle
+cast Shock > Memnite
+settle
+count 1 Memnite 1
+tapped Memnite
+=== Colossal Majesty 1: none as the upkeep begins
+players 2
+at 1 0 Untap
+bf 0 Colossal Majesty; Grizzly Bears
+do
+until Upkeep
+stack 0
+=== Colossal Majesty 2: none as it resolves
+players 2
+at 1 0 Untap
+bf 0 Colossal Majesty; Craw Wurm
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Upkeep
+cast Murder > Craw Wurm
+settle
+size hand 0 0
+=== Colossal Majesty 3: another one by then, 4 one card for two
+players 2
+at 1 0 Untap
+bf 0 Colossal Majesty; Craw Wurm; Hill Giant; Colossal Dreadmaw
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Upkeep
+cast Murder > Craw Wurm
+settle
+size hand 0 1
+=== Ulamog, the Infinite Gyre 4: the planeswalker sacrificed, it is still blocked or not
+players 2
+bf 0 Ulamog, the Infinite Gyre
+bf 1 Karn, Scion of Urza !l5; Memnite; Forest*3
+do
+until Att
+attack Ulamog, the Infinite Gyre>Karn, Scion of Urza
+settle
+cards Karn, Scion of Urza; Forest; Forest; Forest
+settle
+until Main2
+life 1 20
+=== Ouroboroid 1: one X for all, 2 gone, the power it had
+players 2
+bf 0 Ouroboroid; Grizzly Bears; Viscera Seer
+do
+until Begin
+act Viscera Seer
+cards Ouroboroid
+settle
+scry
+settle
+on Grizzly Bears +1/+1 1
+=== Ouroboroid 1: its own counters come too late for the others
+players 2
+bf 0 Ouroboroid !p1; Grizzly Bears
+do
+until Begin
+settle
+on Ouroboroid +1/+1 3
+on Grizzly Bears +1/+1 2
+=== Chandra, Torch of Defiance 1: 2 to each of the team
+teams two_headed_giant
+players 4
+bf 0 Chandra, Torch of Defiance !l4
+lib 0 Forest*4
+do
+act Chandra, Torch of Defiance##0
+settle
+life 2 26
+zone exile Forest
+=== Chandra, Torch of Defiance 3: the mana uses the stack
+players 2
+bf 0 Chandra, Torch of Defiance !l4
+do
+act Chandra, Torch of Defiance##1
+stack 1
+pool 0 -
+settle
+pool 0 RR
+=== Chandra, Torch of Defiance 4: the cost is paid, 6 a creature in the resolution
+players 2
+bf 0 Chandra, Torch of Defiance !l4; Forest*2
+lib 0 Grizzly Bears; Forest*4
+do
+act Chandra, Torch of Defiance##0
+settle
+y
+settle
+count 0 Grizzly Bears 1
+taps 0 2
+life 1 20
+=== Chandra, Torch of Defiance 5: colorless damage, 7 before the spell
+players 2
+bf 0 Chandra, Torch of Defiance !l7
+bf 1 White Knight; Kor Firewalker
+hand 0 Memnite
+do
+act Chandra, Torch of Defiance##3
+settle
+cast Memnite
+target Kor Firewalker
+stack 2
+resolve
+count 1 Kor Firewalker 0
+stack 1
+=== Pollywog Prodigy 6: another number is the greater one by then
+players 2
+bf 0 Pollywog Prodigy; Swamp*2; Island*2
+hand 0 Walking Corpse; Twisted Image
+do
+cast Walking Corpse
+resolve
+cast Twisted Image > Pollywog Prodigy
+resolve
+pt Pollywog Prodigy 3/1
+settle
+on Pollywog Prodigy +1/+1 1
+=== Kinnan, Bonder Prodigy 4: the added mana is free of what the first is for
+players 2
+bf 0 Kinnan, Bonder Prodigy; Vedalken Engineer
+hand 0 Shock*2
+do
+mana Vedalken Engineer for R
+pool 0 RRR
+cast Shock > p1
+settle
+life 1 18
+cannot cast Shock
+=== Yixlid Jailer over Bloodghast: no landfall from the graveyard
+players 2
+bf 0 Yixlid Jailer
+gy 0 Bloodghast
+hand 0 Forest
+do
+land Forest
+stack 0
+settle
+zone gy 0 Bloodghast
+=== Yixlid Jailer over Reassembling Skeleton: nothing to activate
+players 2
+bf 0 Yixlid Jailer; Swamp*2
+gy 0 Reassembling Skeleton
+do
+cannot act gy:Reassembling Skeleton
+=== Yixlid Jailer over Anger: no haste
+players 2
+bf 0 Yixlid Jailer; Mountain; Grizzly Bears
+gy 0 Anger
+do
+isnt Grizzly Bears Haste

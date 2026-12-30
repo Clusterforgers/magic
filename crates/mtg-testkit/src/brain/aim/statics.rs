@@ -92,6 +92,7 @@ impl<'a> Reader<'a> {
             | Modification::GainAbilitiesOf(_)
             | Modification::GainAbilitiesOfOnceEachTurn(_)
             | Modification::R111GainNonManaAbilitiesOf(_)
+            | Modification::Ce7GainNonLoyaltyAbilitiesOf(_)
             | Modification::P160GainLoyaltyAbilitiesOf(_)
             | Modification::R6702GainActivatedAndTriggeredOf(_)
             | Modification::AddProtectionFromChosenColor

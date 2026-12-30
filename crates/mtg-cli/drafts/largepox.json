@@ -12,12 +12,119 @@
             "effects": [
               { "Discard": { "who": "EachPlayer" } },
               { "LoseLife": { "who": "EachPlayer", "amount": 1 } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Artifact" }] } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Creature" }] } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Enchantment" }] } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Land" }] } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Planeswalker" }] } },
-              { "Sacrifice": { "who": "EachPlayer", "filter": [{ "Type": "Kindred" }] } },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Artifact" }] },
+                  "as": "artifact"
+                }
+              },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "ControlledBy": "Chooser" },
+                      { "Type": "Creature" },
+                      { "Not": { "Is": { "Bound": "artifact" } } }
+                    ]
+                  },
+                  "as": "creature"
+                }
+              },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "ControlledBy": "Chooser" },
+                      { "Type": "Enchantment" },
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } }
+                    ]
+                  },
+                  "as": "enchantment"
+                }
+              },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "ControlledBy": "Chooser" },
+                      { "Type": "Land" },
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } },
+                      { "Not": { "Is": { "Bound": "enchantment" } } }
+                    ]
+                  },
+                  "as": "land"
+                }
+              },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "ControlledBy": "Chooser" },
+                      { "Type": "Planeswalker" },
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } },
+                      { "Not": { "Is": { "Bound": "enchantment" } } },
+                      { "Not": { "Is": { "Bound": "land" } } }
+                    ]
+                  },
+                  "as": "planeswalker"
+                }
+              },
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "ControlledBy": "Chooser" },
+                      { "Type": "Kindred" },
+                      { "Not": { "Is": { "Bound": "artifact" } } },
+                      { "Not": { "Is": { "Bound": "creature" } } },
+                      { "Not": { "Is": { "Bound": "enchantment" } } },
+                      { "Not": { "Is": { "Bound": "land" } } },
+                      { "Not": { "Is": { "Bound": "planeswalker" } } }
+                    ]
+                  },
+                  "as": "kindred"
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [
+                    {
+                      "AnyOf": [
+                        { "Is": { "Bound": "artifact" } },
+                        { "Is": { "Bound": "creature" } },
+                        { "Is": { "Bound": "enchantment" } },
+                        { "Is": { "Bound": "land" } },
+                        { "Is": { "Bound": "planeswalker" } },
+                        { "Is": { "Bound": "kindred" } }
+                      ]
+                    }
+                  ],
+                  "count": {
+                    "Count": [
+                      {
+                        "AnyOf": [
+                          { "Is": { "Bound": "artifact" } },
+                          { "Is": { "Bound": "creature" } },
+                          { "Is": { "Bound": "enchantment" } },
+                          { "Is": { "Bound": "land" } },
+                          { "Is": { "Bound": "planeswalker" } },
+                          { "Is": { "Bound": "kindred" } }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
               {
                 "RepeatEach": {
                   "over": "EachPlayer",

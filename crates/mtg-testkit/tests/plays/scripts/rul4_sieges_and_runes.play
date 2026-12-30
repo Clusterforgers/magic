@@ -1,0 +1,576 @@
+=== Invasion of Zendikar 2: turned into a land creature it enters as a land
+players 2
+bf 0 Invasion of Zendikar // Awakened Skyclave !kdefense=3; Mountain; Grazing Gladehart
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Invasion of Zendikar
+settle
+y
+settle
+y
+settle
+count 0 Awakened Skyclave 1
+life 0 22
+=== Invasion of Zendikar 12: with its trigger countered it goes to the graveyard
+players 2
+bf 0 Invasion of Zendikar // Awakened Skyclave !kdefense=3; Mountain; Island
+hand 0 Lightning Bolt; Stifle
+do
+cast Lightning Bolt > Invasion of Zendikar
+resolve
+count 0 Invasion of Zendikar 1
+stack 1
+cast Stifle > stack:ability of Invasion of Zendikar
+settle
+count 0 Invasion of Zendikar 0
+count 0 Awakened Skyclave 0
+size exile 0
+=== Invasion of Zendikar 16: attacked as its protector leaves it is dealt the damage
+players 4
+bf 0 Forest*4; Llanowar Elves
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+opt 0
+settle
+cards -
+settle
+until Att
+attack Llanowar Elves>Invasion of Zendikar
+concede 1
+until Main2
+on Invasion of Zendikar defense 2
+=== Pir's Whim 1, 2, 7: friends first, all lands at once, then the foes, and what triggers waits
+players 4
+bf 0 Forest*4
+bf 1 Lotus Cobra
+bf 2 Memnite; Ornithopter
+bf 3 Lotus Cobra; Mind Stone
+lib 1 Forest*5
+hand 0 Pir's Whim
+do
+cast Pir's Whim
+settle
+opt foe
+settle
+opt friend
+settle
+opt foe
+settle
+opt friend
+settle
+cards Forest
+settle
+count 1 Forest 0
+cards Forest
+settle
+count 1 Forest 1
+count 3 Forest 1
+cards Memnite
+stack 2
+count 2 Memnite 0
+count 2 Ornithopter 1
+count 0 Forest 4
+tapped Forest@1
+=== Pir's Whim 6: a foe's permanent sees what a friend does before it is sacrificed
+players 2
+bf 0 Forest*4
+bf 1 Mind Stone; Sandstone Oracle
+hand 0 Pir's Whim
+lib 0 Forest*5
+do
+cast Pir's Whim
+settle
+opt friend
+opt foe
+cards Forest
+settle
+cards Mind Stone
+settle
+zone gy 1 Mind Stone
+count 0 Forest 5
+=== Dreadhorde Invasion 4: an Army of Orcs becomes a Zombie too
+players 2
+at 2 1 Main1
+bf 0 Dreadhorde Invasion; Mountain*4
+hand 0 Foray of Orcs
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+is Zombie Army Zombie
+until 3.Main1
+cast Foray of Orcs
+settle
+is Zombie Army Orc
+is Zombie Army Zombie
+=== Pillage the Bog 6: plotted with X the X is zero
+players 2
+at 2 1 Main1
+bf 0 Plains*3
+bf 1 Mountain*4
+hand 0 Aven Interrupter
+hand 1 Blaze
+do
+cast Blaze
+num 3
+target p0
+pass
+cast Aven Interrupter
+resolve
+target stack:Blaze
+settle
+life 0 20
+until 4.Main1
+cast exile:Blaze
+target p0
+settle
+life 0 20
+=== The Legend of Kyoshi 3: a Forest made a creature and an Island taps for green still
+players 2
+bf 0 The Legend of Kyoshi // Avatar Kyoshi !klore=1; Forest
+hand 0 Memnite; Ornithopter
+lib 0 Plains*5
+at 2 1 Main1
+do
+until 3.Main1
+target Forest
+settle
+is Forest Island
+is Forest Forest
+is Forest Creature
+mana Forest for G
+pool 0 G
+=== The Legend of Kyoshi 12: the mana is there at once
+players 2
+bf 0 The Legend of Kyoshi // Avatar Kyoshi !klore=2; Hill Giant
+at 2 1 Main1
+lib 0 Plains*5
+do
+until 3.Main1
+settle
+count 0 Avatar Kyoshi 1
+mv Avatar Kyoshi 6
+=== Sedgemoor Witch 6: two wards, one of them unpaid
+players 2
+bf 0 Mountain
+bf 1 Sedgemoor Witch; Sedgemoor Witch
+hand 0 Forked Bolt
+do
+cast Forked Bolt > Sedgemoor Witch; Sedgemoor Witch
+divide Sedgemoor Witch=1; Sedgemoor Witch~2=1
+order 0,1
+stack 3
+settle
+y
+settle
+n
+settle
+life 0 17
+damaged Sedgemoor Witch 0
+stack 0
+=== Aven Mimeomancer 5: the counter moved the first is itself again and the second no Bird
+players 2
+at 2 1 Main1
+bf 0 Aven Mimeomancer; Craw Wurm; Memnite; Island*2
+hand 0 Fate Transfer
+lib 0 Forest*5
+do
+until 3.Upkeep
+target Craw Wurm
+settle
+y
+settle
+pt Craw Wurm 3/1
+is Craw Wurm Flying
+cast Fate Transfer > Craw Wurm | Memnite
+settle
+pt Craw Wurm 6/4
+isnt Craw Wurm Flying
+pt Memnite 1/1
+isnt Memnite Flying
+=== Makeshift Mauler 1: without a creature card it can't be cast
+players 2
+bf 0 Island*4
+hand 0 Makeshift Mauler
+gy 0 Forest
+do
+cannot Makeshift Mauler
+=== Makeshift Mauler 1, 2: exactly one is exiled, as the spell is cast
+players 2
+bf 0 Island*4
+bf 1 Tormod's Crypt
+hand 0 Makeshift Mauler
+gy 0 Memnite; Ornithopter
+do
+cast Makeshift Mauler
+refuse cards Memnite; Ornithopter
+cards Memnite
+zone exile Memnite
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Makeshift Mauler 1
+=== Anticausal Vestige 1: a card with X counts as if X were zero
+players 2
+bf 0 Anticausal Vestige; Goblin Bombardment; Forest
+hand 0 Ivy Elemental; Hill Giant
+do
+act Goblin Bombardment
+target p1
+settle
+refuse cards Hill Giant
+cards Ivy Elemental
+settle
+zone gy 0 Anticausal Vestige; Ivy Elemental
+=== Transpose 1: the token's damage comes before the spell that is countered
+players 2
+bf 0 Swamp*3; Mountain
+bf 1 Island*2
+hand 0 Transpose; Shock; Memnite
+hand 1 Counterspell
+do
+cast Transpose
+settle
+cards Memnite
+settle
+count 0 Wizard 1
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 19
+=== Transpose 2: not cast it stays exiled for good
+players 2
+bf 0 Swamp*3
+hand 0 Transpose; Memnite
+do
+cast Transpose
+settle
+cards Memnite
+settle
+zone exile Transpose
+until 3.Upkeep
+settle
+n
+settle
+zone exile Transpose
+until 5.Main1
+zone exile Transpose
+=== Transpose 2: cast from exile it goes to the graveyard and makes no token
+players 2
+bf 0 Swamp*3
+hand 0 Transpose; Memnite; Ornithopter
+do
+cast Transpose
+settle
+cards Memnite
+settle
+until 3.Upkeep
+settle
+y
+settle
+cards Ornithopter
+settle
+zone gy 0 Memnite; Ornithopter; Transpose
+count 0 Wizard 1
+=== Tainted Indulgence 5: a land card gives the mana value zero, and one alone
+players 2
+bf 0 Island; Swamp
+hand 0 Tainted Indulgence
+gy 0 Forest; Memnite; Mind Stone; Hill Giant; Llanowar Elves; Serra Angel
+do
+cast Tainted Indulgence
+settle
+size hand 0 2
+=== Tainted Indulgence 5: a land and a free artifact are one value
+players 2
+bf 0 Island; Swamp
+hand 0 Tainted Indulgence
+gy 0 Forest; Memnite; Mind Stone; Hill Giant; Llanowar Elves
+do
+cast Tainted Indulgence
+settle
+ask choose-cards 0
+=== Rune of Sustenance 1: on a land it does nothing until the land is a creature
+players 2
+bf 0 Plains*2; Treetop Village; Forest*2
+hand 0 Rune of Sustenance
+do
+cast Rune of Sustenance > Treetop Village
+settle
+size hand 0 1
+isnt Treetop Village Lifelink
+act Treetop Village
+settle
+is Treetop Village Lifelink
+=== Rune of Sustenance 2: its target gone no card is drawn
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Mountain
+hand 0 Rune of Sustenance
+hand 1 Lightning Bolt
+do
+cast Rune of Sustenance > Memnite
+pass
+cast Lightning Bolt > Memnite
+settle
+size hand 0 0
+count 0 Rune of Sustenance 0
+=== Armed // Dangerous 2: one creature for both halves
+players 2
+bf 0 Mountain*2; Forest*4; Hill Giant
+bf 1 Memnite
+hand 0 Armed // Dangerous
+do
+cast Armed // Dangerous
+opt 2
+target Hill Giant | Hill Giant
+settle
+pt Hill Giant 4/4
+until Att
+attack Hill Giant>1
+until Blk
+refuse block -
+block Memnite>Hill Giant
+until Main2
+count 1 Memnite 0
+=== Armed // Dangerous 6: one half alone has the mana value of that half
+players 2
+bf 0 Mountain*2; Hill Giant
+hand 0 Armed // Dangerous
+do
+cast Armed // Dangerous
+target Hill Giant
+mv stack:Armed // Dangerous 2
+isnt stack:Armed // Dangerous Green
+=== Ingenious Infiltrator 3: gone from the hand before that it does not enter
+players 2
+bf 0 Memnite; Island; Swamp
+bf 1 Swamp
+hand 0 Ingenious Infiltrator
+hand 1 Funeral Charm
+do
+until Att
+attack Memnite>1
+until Blk
+act Ingenious Infiltrator
+pass
+cast Funeral Charm
+mode 0
+target p0
+resolve
+cards Ingenious Infiltrator
+settle
+count 0 Ingenious Infiltrator 0
+zone gy 0 Ingenious Infiltrator
+zone hand 0 Memnite
+=== Ingenious Infiltrator 5: it did not attack
+players 2
+bf 0 Memnite; Island; Swamp; Beastmaster Ascension
+hand 0 Ingenious Infiltrator
+do
+until Att
+attack Memnite>1
+settle
+y
+settle
+on Beastmaster Ascension quest 1
+until Blk
+act Ingenious Infiltrator
+settle
+attacking Ingenious Infiltrator>1
+on Beastmaster Ascension quest 1
+until Main2
+size hand 0 2
+=== Ingenious Infiltrator 7: brought in after first strike it deals the regular damage
+players 2
+bf 0 White Knight; Island; Swamp
+hand 0 Ingenious Infiltrator
+do
+until Att
+attack White Knight>1
+until First
+settle
+life 1 18
+act Ingenious Infiltrator
+until Main2
+life 1 16
+=== Nettlecyst 3: the Germ enters as a 0/0 and lives
+players 2
+bf 0 Forest*3; Mentor of the Meek
+hand 0 Nettlecyst
+do
+cast Nettlecyst
+resolve
+stack 1
+resolve
+stack 1
+pt Phyrexian Germ 1/1
+attached Nettlecyst to Phyrexian Germ
+=== Nettlecyst 4: equipped to another the Germ dies
+players 2
+bf 0 Forest*5; Memnite
+hand 0 Nettlecyst
+do
+cast Nettlecyst
+settle
+act Nettlecyst > Memnite
+settle
+count 0 Phyrexian Germ 0
+pt Memnite 3/3
+=== Nettlecyst 5: the Germ destroyed the Equipment stays
+players 2
+bf 0 Forest*3; Goblin Bombardment
+hand 0 Nettlecyst
+do
+cast Nettlecyst
+settle
+act Goblin Bombardment
+target p1
+settle
+count 0 Nettlecyst 1
+attached Nettlecyst to nothing
+=== Absorb Vis 2: basic landcycling is cycling
+players 2
+bf 0 Swamp*2; Drake Haven
+hand 0 Absorb Vis
+lib 0 Forest*5
+do
+act hand:Absorb Vis
+stack 2
+=== Absorb Vis 3: Stifle counters it, Remove Soul finds nothing
+players 2
+bf 0 Swamp*2
+bf 1 Island*2
+hand 0 Absorb Vis
+hand 1 Stifle; Remove Soul
+lib 0 Forest*5
+do
+act hand:Absorb Vis
+pass
+cannot Remove Soul
+cast Stifle > stack:ability of Absorb Vis
+settle
+size hand 0 0
+size lib 0 5
+=== Ratadrabik of Urborg 6: what the legend does as it enters the token does too
+players 2
+bf 0 Ratadrabik of Urborg; Goblin Bombardment; Rendmaw, Creaking Nest
+do
+act Goblin Bombardment
+cards Rendmaw, Creaking Nest
+target p1
+settle
+count 0 Rendmaw, Creaking Nest 1
+count 1 Bird 1
+=== Artificial Evolution 5: what an effect gave the permanent is not changed
+players 2
+bf 0 Swamp*5; Island*2
+gy 0 Goblin Piker
+hand 0 Artificial Evolution; Rise from the Grave
+do
+cast Rise from the Grave > gy:Goblin Piker
+settle
+is Goblin Piker Zombie
+cast Artificial Evolution > Goblin Piker
+resolve
+opt Zombie
+opt Elf
+settle
+is Goblin Piker Zombie
+isnt Goblin Piker Elf
+=== Artificial Evolution 6: the words are chosen as it resolves
+players 2
+bf 0 Island; Goblin Piker
+hand 0 Artificial Evolution
+do
+cast Artificial Evolution > Goblin Piker
+stack 1
+settle
+opt Goblin
+opt Elf
+settle
+is Goblin Piker Elf
+isnt Goblin Piker Goblin
+=== Afterlife Insurance 1: the Spirit comes too late to block
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 Afterlife Insurance
+do
+until 2.Att
+attack Grizzly Bears>0; Runeclaw Bear>0
+pass
+cast Afterlife Insurance
+settle
+until Blk
+block Memnite>Grizzly Bears
+until 2.Main2
+count 0 Spirit 1
+life 0 18
+=== Sleight of Hand 1: a single card goes to the hand
+players 2
+bf 0 Island
+hand 0 Sleight of Hand
+lib 0 Memnite
+do
+cast Sleight of Hand
+settle
+zone hand 0 Memnite
+size lib 0 0
+=== Sylvan Offering 1, 2: the opponents are chosen as it resolves, one for each part
+players 4
+bf 0 Forest*3
+hand 0 Sylvan Offering
+do
+cast Sylvan Offering
+num 2
+stack 1
+settle
+opt 0
+settle
+opt 1
+settle
+count 1 Treefolk 1
+count 2 Elf Warrior 2
+count 0 Treefolk 1
+count 0 Elf Warrior 2
+=== Cyber Conversion 1: a creature with no name and no color
+players 2
+bf 0 Island*2; Hill Giant
+hand 0 Cyber Conversion
+do
+cast Cyber Conversion > Hill Giant
+settle
+is ?Hill Giant Cyberman
+is ?Hill Giant Artifact
+isnt ?Hill Giant Red
+isnt ?Hill Giant Giant
+pt ?Hill Giant 2/2
+=== Cyber Conversion 2, 5: turned up for its morph cost it is the printed card
+players 2
+bf 0 Island*2; Battering Craghorn; Mountain*3
+hand 0 Cyber Conversion
+do
+mana Island
+mana Island
+cast Cyber Conversion > Battering Craghorn
+settle
+pt ?Battering Craghorn 2/2
+faceup ?Battering Craghorn
+pt Battering Craghorn 3/1
+isnt Battering Craghorn Cyberman
+isnt Battering Craghorn Artifact
+=== Cyber Conversion 4: a double-faced permanent does not turn down
+players 2
+bf 0 Island*2; Delver of Secrets // Insectile Aberration
+hand 0 Cyber Conversion
+do
+cast Cyber Conversion > Delver of Secrets
+settle
+pt Delver of Secrets 1/1
+isnt Delver of Secrets Cyberman

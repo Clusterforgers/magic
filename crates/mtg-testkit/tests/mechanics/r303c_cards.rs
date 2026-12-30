@@ -1,9 +1,9 @@
-//! Goal: the r30-3c corpus cards play as their rules say at tables of two to four seats: Archelos has other permanents enter tapped while it is tapped and untapped while it is untapped, Hundred-Battle Veteran gets +2/+4 only with three kinds of counters among its controller's creatures, Enkira must be blocked only while equipped, Sanwell is spared damage only while an artifact creature of its controller attacks, Kaervek's Spite costs every permanent and card in hand of its caster, Pact Weapon keeps its controller in the game at 0 life only while attached, and Camel is spared Desert damage only while attacking; each game replays to the state it reached.
+//! Goal: the r30-3c corpus cards play as their rules say at tables of two to four seats: Archelos has other permanents enter tapped while it is tapped and untapped while it is untapped (a permanent that enters tapped by its own rules is asked about, CR 616.1), Hundred-Battle Veteran gets +2/+4 only with three kinds of counters among its controller's creatures, Enkira must be blocked only while equipped, Sanwell is spared damage only while an artifact creature of its controller attacks, Kaervek's Spite costs every permanent and card in hand of its caster, Pact Weapon keeps its controller in the game at 0 life only while attached, and Camel is spared Desert damage only while attacking; each game replays to the state it reached.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::value::CounterKind;
 use mtg_engine::characteristics::characteristics;
-use mtg_engine::choose::CardsChoice;
+use mtg_engine::choose::{CardsChoice, ReplacementChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::replay;
 use mtg_engine::turn::Step;
@@ -44,6 +44,7 @@ fn archelos_sets_how_other_permanents_enter(
     #[values(true, false)] archelos_tapped: bool,
     #[values(0, 1)] owner: usize,
     #[values(true, false)] own_tapped: bool,
+    #[values(0, 1)] first: usize,
 ) -> Result<(), ScriptError> {
     let archelos = card("Archelos, Lagoon Mystic").unwrap();
     let archelos = if archelos_tapped {
@@ -62,17 +63,26 @@ fn archelos_sets_how_other_permanents_enter(
         .hand(0, vec![entering]);
     let mut driver = Driver::from_scenario(scenario)?;
     driver.cast("Sleepy")?;
+    let mut asked = false;
     for _ in 0..seats {
         if driver.id_of("Sleepy").is_ok() {
             break;
         }
         driver.pass()?;
+        // Its own "enters tapped" and an untapped Archelos undo each other: its controller says which applies first.
+        if let DecisionKind::ChooseReplacement(options) = &driver.decision()?.kind {
+            assert!(own_tapped && !archelos_tapped, "{options:?}");
+            asked = true;
+            driver.answer(Answer::ChooseReplacement(ReplacementChoice(first)))?;
+        }
     }
+    assert_eq!(asked, own_tapped && !archelos_tapped);
     let id = driver.id_of("Sleepy")?;
     let object = driver.state().object(id).unwrap().permanent().unwrap();
     assert_eq!(
         object.tapped(),
-        archelos_tapped,
+        // The one applied last holds: the creature's own effect is offered first.
+        archelos_tapped || (asked && first == 1),
         "Archelos tapped: {archelos_tapped}"
     );
     let archelos = driver.id_of("Archelos, Lagoon Mystic")?;

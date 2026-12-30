@@ -233,7 +233,7 @@ pub fn r377_lethal_by_power(state: &GameState, id: ObjectId) -> bool {
 }
 
 /// Whether the creature `id` assigns combat damage equal to its toughness rather than its power.
-pub(crate) fn w17b_by_toughness(state: &GameState, id: ObjectId) -> bool {
+pub fn w17b_by_toughness(state: &GameState, id: ObjectId) -> bool {
     let rules = &state.rules().w17b;
     crate::combat_quirks::assigns_by_toughness(state, id)
         || (!rules.toughness.is_empty()

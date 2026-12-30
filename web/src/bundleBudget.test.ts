@@ -34,11 +34,12 @@ const BUDGETS: Readonly<Record<string, number>> = {
   vendor: 98,
   app: 116,
   // What the game, watch and replay pages share.
-  table: 241,
+  table: 215,
   cards: 40,
   // What the table loads right behind itself.
   words: 36,
-  later: 73,
+  telling: 23,
+  later: 96,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 
@@ -47,9 +48,23 @@ const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
  * loads right behind itself, and what Play loads ahead for the game a player goes to next.
  */
 const VISITS = [
-  { address: '/', kB: 255, files: 18, opens: [], behind: [], ahead: ['table', 'later'] },
-  { address: '/game/1', kB: 549, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
-  { address: '/watch/1', kB: 549, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
+  { address: '/', kB: 255, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
+  {
+    address: '/game/1',
+    kB: 535,
+    files: 12,
+    opens: ['table'],
+    behind: ['later', 'telling', 'words'],
+    ahead: [],
+  },
+  {
+    address: '/watch/1',
+    kB: 535,
+    files: 12,
+    opens: ['table'],
+    behind: ['later', 'telling', 'words'],
+    ahead: [],
+  },
 ]
 
 /**

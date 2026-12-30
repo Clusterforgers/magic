@@ -312,11 +312,15 @@ pub fn name_with(words: &[String], after: &[u32], printed: &str) -> String {
 
 /// The name the object would have with the words put after each number of its words, from none to all.
 pub(crate) fn ce6_places(state: &GameState, on: ObjectId, words: &str) -> Vec<String> {
-    let name = state.name_of(on).unwrap_or_default();
+    ce7_places_in(&state.name_of(on).unwrap_or_default(), words)
+}
+
+/// `name` with the words put after each number of its words, from none to all.
+pub(crate) fn ce7_places_in(name: &str, words: &str) -> Vec<String> {
     let count = u32::try_from(name.split(' ').count()).unwrap_or(0);
     let added = [words.to_owned()];
     (0..=count)
-        .map(|after| name_with(&added, &[after], &name))
+        .map(|after| name_with(&added, &[after], name))
         .collect()
 }
 

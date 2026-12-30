@@ -298,10 +298,8 @@ pub(crate) fn usual_division(
             .iter()
             .map(|blocker| lethal_left(state, attacker, *blocker, rules.deathtouch, pass))
             .collect(),
-        // The defending player who divides the damage for a banding blocker (CR 702.22j) has no such choice to make.
-        unblocked: unblocked
-            && defender.is_some()
-            && crate::keywords::banding::divides_attacker(state, attacker).is_none(),
+        // A banding blocker's controller, who divides the damage then (CR 702.22j), has this choice too.
+        unblocked: unblocked && defender.is_some(),
         whole: Vec::new(),
     };
     if has_choice(&options) {
@@ -1241,7 +1239,14 @@ mod tests {
         ) {
             let (mut game, id) = game(r#","condition":{"Monarch":"You"}"#, None);
             if let Some(player) = holder {
-                apply_event(&mut game, &Event::MonarchChanged { player }).unwrap();
+                apply_event(
+                    &mut game,
+                    &Event::MonarchChanged {
+                        player,
+                        object: None,
+                    },
+                )
+                .unwrap();
             }
             let events = dealt_by(
                 &game,

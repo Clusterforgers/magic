@@ -1,4 +1,4 @@
-//! Goal: an `{X}` in the cost of a spell or an activated ability and the `-X` of a loyalty ability are announced with `ChooseNumber` from 0 to the most the player can pay (the counters the planeswalker holds for `-X`), the question is left out when only 0 is possible, a spell or ability that cannot pay even X = 0 is not offered, an answer above the maximum is refused and asked again, X adds generic mana to the total cost once for each `{X}` beside hybrid symbols and colours, the announcement can be backed out of with no trace, the X announced is kept in the choices of the spell or ability on the stack and read by its effects when it resolves, a `-X` removes that many counters and its ability resolves without its planeswalker, and the log of such games replays to the live state.
+//! Goal: an `{X}` in the cost of a spell or an activated ability and the `-X` of a loyalty ability are announced with `ChooseNumber` from 0 to the most the player can pay (the counters the planeswalker holds for `-X`), an X only 0 is left for is told before the cast goes on, a spell or ability that cannot pay even X = 0 is not offered, an answer above the maximum is refused and asked again, X adds generic mana to the total cost once for each `{X}` beside hybrid symbols and colours, the announcement can be backed out of with no trace, the X announced is kept in the choices of the spell or ability on the stack and read by its effects when it resolves, a `-X` removes that many counters and its ability resolves without its planeswalker, and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -92,17 +92,14 @@ fn x_is_asked_up_to_what_is_left_after_the_rest_of_the_cost(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(blaze_with(mountains))?;
     driver.begin_cast("Blaze")?;
-    if most == 0 {
-        // Nothing to choose between: X is 0 and the targets come first.
-        driver.expect_decision(0, "choose-targets")?;
-    } else {
-        assert_eq!(most_x(&driver), Some(most));
-        let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
-            unreachable!()
-        };
-        assert!(options.can_cancel, "nothing has been paid");
-        assert_eq!(options.source, driver.state().zone(Zone::Hand(pid(0)))[0]);
-    }
+    // An X no mana is left for is told as well.
+    assert_eq!(most_x(&driver), Some(most));
+    let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+        unreachable!()
+    };
+    assert_eq!(options.text.starts_with("X is 0"), most == 0);
+    assert!(options.can_cancel, "nothing has been paid");
+    assert_eq!(options.source, driver.state().zone(Zone::Hand(pid(0)))[0]);
     Ok(())
 }
 
@@ -242,11 +239,7 @@ fn a_double_x_is_bounded_by_half_of_what_is_left(
             .battlefield(0, lands(plains_in_play, plains)),
     )?;
     driver.begin_cast("Twin Font")?;
-    if most == 0 {
-        driver.expect_decision(0, "pay-mana")?;
-    } else {
-        assert_eq!(most_x(&driver), Some(most));
-    }
+    assert_eq!(most_x(&driver), Some(most));
     Ok(())
 }
 
@@ -269,10 +262,6 @@ fn a_hybrid_symbol_beside_x_is_paid_with_either_colour_and_x_with_anything(
             .battlefield(0, lands_in_play.iter().map(|name| land(name))),
     )?;
     driver.begin_cast("Hybrid Font")?;
-    if most == 0 {
-        driver.expect_decision(0, "pay-mana")?;
-        return Ok(());
-    }
     assert_eq!(most_x(&driver), Some(most));
     say(&mut driver, most)?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
@@ -379,12 +368,13 @@ fn an_ability_that_cannot_pay_x_of_nothing_is_not_offered() -> Result<(), Script
 }
 
 #[test]
-fn a_double_x_ability_with_nothing_else_is_offered_for_nothing_and_asks_no_number()
+fn a_double_x_ability_with_nothing_else_is_offered_for_nothing_and_tells_its_x_of_nothing()
 -> Result<(), ScriptError> {
     let mut driver =
         Driver::from_scenario(Scenario::new(2).battlefield(0, [ready(twin_well().unwrap())]))?;
     driver.begin_activation("Twin Well")?;
-    // X can only be 0: nothing to ask.
+    assert_eq!(most_x(&driver), Some(0));
+    say(&mut driver, 0)?;
     let events = driver.answer(Answer::PayMana(PayChoice::Auto))?;
     assert_eq!(announced(&events).x, Some(0));
     settle(&mut driver)?;

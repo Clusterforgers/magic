@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 941ef5199e9382aae844ea72779d8f3e3447f3c15d73e5ce483df6b23119fc0f # shrinks to cost = ManaCost([MonoHybridPhyrexian(White)])

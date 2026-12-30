@@ -1,9 +1,12 @@
-//! Goal: planeswalkers play as the rules say, at tables of two, three and four seats: one cast from a hand enters with its printed loyalty in the batch that brings it in; each loyalty cost (plus, zero and minus, down to nothing) changes the counters when the ability is activated and the ability resolves when its planeswalker has gone; a loyalty ability is offered only to the active player in a main step with an empty stack, only with the counters its cost removes, and once for each planeswalker each turn; damage to a planeswalker removes that many loyalty counters and marks none (unblocked, past a blocker with trample, more than it holds, with lifelink), and a planeswalker with no loyalty goes to the graveyard; one that is a creature as the damage is dealt has it marked too, even when the loyalty it loses ends the creature; a creature goes on attacking a planeswalker that left, is not redirected, cannot be blocked and deals no combat damage to it, nor to anything else when it was not blocked; and Jace the Mind Sculptor, Jace Beleren, Ajani and Garruk do what their cards say; and the log of such games replays to the live state.
+//! Goal: planeswalkers play as the rules say, at tables of two, three and four seats: one cast from a hand enters with its printed loyalty in the batch that brings it in; each loyalty cost (plus, zero and minus, down to nothing) changes the counters when the ability is activated and the ability resolves when its planeswalker has gone; a loyalty ability is offered only to the active player in a main step with an empty stack, only with the counters its cost removes, and once for each planeswalker each turn; damage to a planeswalker removes that many loyalty counters and marks none (unblocked, past a blocker with trample, more than it holds, with lifelink), and a planeswalker with no loyalty goes to the graveyard; one that is a creature as the damage is dealt has it marked too, even when the loyalty it loses ends the creature, and one that is no planeswalker as long as it is a creature loses none; a creature goes on attacking a planeswalker that left, is not redirected, cannot be blocked and deals no combat damage to it, nor to anything else when it was not blocked; and Jace the Mind Sculptor, Jace Beleren, Ajani and Garruk do what their cards say; and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
 
+use std::sync::Arc;
+
 use common::pid;
+use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
 use mtg_engine::choose::Target;
@@ -441,31 +444,42 @@ fn only_the_opponents_of_its_controller_may_attack_a_planeswalker(
 
 // A planeswalker that is a creature as long as it holds enough loyalty
 
+/// Dawn Walker, a creature too while it has seven or more loyalty counters.
+fn creature_walker() -> Arc<CardDefinition> {
+    let ability = serde_json::from_str(
+        r#"{"Static":{"affected":"This","mods":[{"AddType":"Creature"},{"SetPT":{"power":7,"toughness":7}}],"condition":{"Compare":{"left":{"Counters":{"on":"This","counter":"loyalty"}},"op":"Ge","right":7}}}}"#,
+    )
+    .unwrap();
+    Arc::new(CardDefinition::clone(&dawn_walker().unwrap()).with_rules(ability))
+}
+
+/// Grand Master of Flowers, which is no planeswalker while it is a creature (its ruling).
+fn grand_master() -> Arc<CardDefinition> {
+    card("Grand Master of Flowers").unwrap()
+}
+
 #[rstest]
-#[case::a_creature_as_the_damage_is_dealt(7, 4, 3)]
-#[case::no_creature(6, 3, 0)]
+#[case::both_as_the_damage_is_dealt(creature_walker(), 7, 4, 3)]
+#[case::a_planeswalker_alone(creature_walker(), 6, 3, 0)]
+#[case::a_creature_alone(grand_master(), 7, 7, 3)]
+#[case::the_same_card_before_it_is_one(grand_master(), 6, 3, 0)]
 fn damage_to_a_planeswalker_that_is_a_creature_is_marked_even_when_the_loyalty_it_takes_ends_the_creature(
+    #[case] walker: Arc<CardDefinition>,
     #[case] loyalty: u32,
     #[case] left: u32,
     #[case] marked: u32,
 ) -> Result<(), ScriptError> {
+    let name = walker.name.clone();
     let mut driver = Driver::from_scenario(
         Scenario::new(2)
             .at(2, 0, Step::Main1)
             .hand(0, [card("Lightning Bolt").unwrap()])
             .battlefield(0, [ready(mountain())])
-            .battlefield(
-                1,
-                [with_counters(
-                    ready(card("Grand Master of Flowers").unwrap()),
-                    LOYALTY,
-                    loyalty,
-                )],
-            ),
+            .battlefield(1, [with_counters(ready(walker), LOYALTY, loyalty)]),
     )?;
-    bolt(&mut driver, "Grand Master of Flowers")?;
-    assert_eq!(loyalty_of(&driver, "Grand Master of Flowers"), Some(left));
-    let id = driver.id_of("Grand Master of Flowers")?;
+    bolt(&mut driver, &name)?;
+    assert_eq!(loyalty_of(&driver, &name), Some(left));
+    let id = driver.id_of(&name)?;
     let damage = driver
         .state()
         .object(id)

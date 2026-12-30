@@ -17,6 +17,7 @@ mod counted;
 mod counted_tests;
 mod inline;
 mod left;
+mod meant;
 mod mp5_same_object;
 pub(crate) mod prim;
 pub(crate) mod r115_continued;
@@ -60,9 +61,11 @@ pub(crate) use inline::{
 };
 pub use left::LeftToTable;
 pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
+pub use meant::{Meant, meant, meant_ahead};
 pub(crate) use prim::{first_step_done, lower};
+pub use prim::{may_words, option_words};
 pub use value::{Bindings, ResolveError, Scope};
-pub(crate) use value::{CastTargets, R5520_PAID, zone_kind};
+pub(crate) use value::{CastTargets, Judging, R5520_PAID, zone_kind};
 
 use crate::abilities::{AbilityObject, AbilityRef, effect_controller};
 use crate::ability_reader::abilities_of;
@@ -393,6 +396,32 @@ fn rules_of(state: &GameState, object: &GameObject) -> Option<Arc<Ability>> {
     }
 }
 
+/// The steps right after the one under way in its own list that happen together with it; `None` when it happens together
+/// with one before it already.
+pub(crate) fn ce8_joined(
+    state: &GameState,
+    resolving: &Resolving,
+    step: &Effect,
+    joins: fn(&Effect, &Effect) -> bool,
+) -> Option<Vec<Effect>> {
+    let alone = Some(Vec::new());
+    if resolving.r115_continuing() {
+        return alone;
+    }
+    let Some(object) = state.object(resolving.object) else {
+        return alone;
+    };
+    let Some(rules) = rules_of(state, object) else {
+        return alone;
+    };
+    let chosen = &object.choices().modes;
+    let Some((before, later)) = tree::ce8_beside(rules.effects(), chosen, &resolving.position)
+    else {
+        return alone;
+    };
+    tree::ce8_group(before, step, later, joins)
+}
+
 /// Whether `position` of the resolution under way is inside a `Together` batch, whose events are detected as one after
 /// the last (CR 603.2c).
 pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {
@@ -406,6 +435,65 @@ pub(crate) fn together_at(state: &GameState, position: &[usize]) -> bool {
     rules_of(state, object).is_some_and(|rules| {
         tree::inside_together(rules.effects(), &object.choices().modes, position)
     })
+}
+
+/// The batches the events of the step under way are: cards exiled "until" one matches leave the library one at a time
+/// (CR 701.57a, 702.85a), so what triggers on one or more cards being exiled triggers for each, and creatures that connive
+/// or explore together do it one at a time, each with its own cards (CR 701.44d, the Change of Plans ruling); any other
+/// step is one.
+pub(crate) fn rul5_one_by_one(state: &GameState, events: Vec<Event>) -> Vec<Vec<Event>> {
+    let exiled = |event: &Event| {
+        matches!(
+            event,
+            Event::ZoneChanged {
+                from: Zone::Library(_),
+                to: Zone::Exile,
+                ..
+            }
+        )
+    };
+    let connives = |event: &Event| matches!(event, Event::Connived { .. } | Event::Explored { .. });
+    let several = |one: &dyn Fn(&Event) -> bool| events.iter().filter(|event| one(event)).nth(1);
+    if !state.watches() {
+        return vec![events];
+    }
+    if several(&connives).is_some() && !together_open(state) {
+        return batches_from(events, connives);
+    }
+    if several(&exiled).is_none() {
+        return vec![events];
+    }
+    let until = state.resolving().is_some_and(|resolving| {
+        let position = resolving.position();
+        state.object(resolving.object).is_some_and(|object| {
+            rules_of(state, object).is_some_and(|rules| {
+                let chosen = &object.choices().modes;
+                matches!(
+                    tree::effect_at(rules.effects(), chosen, position),
+                    Some(Effect::ExileUntil { .. })
+                ) && !tree::inside_together(rules.effects(), chosen, position)
+            })
+        })
+    });
+    if !until {
+        return vec![events];
+    }
+    batches_from(events, exiled)
+}
+
+/// The events cut before each one that `starts` a batch, but the first.
+fn batches_from(events: Vec<Event>, starts: impl Fn(&Event) -> bool) -> Vec<Vec<Event>> {
+    let mut batches: Vec<Vec<Event>> = vec![Vec::new()];
+    let mut begun = false;
+    for event in events {
+        if starts(&event) && std::mem::replace(&mut begun, true) {
+            batches.push(Vec::new());
+        }
+        if let Some(batch) = batches.last_mut() {
+            batch.push(event);
+        }
+    }
+    batches
 }
 
 /// Whether the resolution stands inside a `Together` batch.
@@ -574,12 +662,24 @@ fn finish(state: &GameState, object: &GameObject) -> Vec<Event> {
     }
     if object.zone() == Zone::Stack {
         events.extend(crate::stack::resolved(state, object.id()));
-    } else if let Some(player) = state.turn_order_from(state.turn().active()).first() {
+    } else {
         // A spell that left the stack by its own effect (cipher exiles it encoded) is not moved again; the active player
         // gets priority as after any resolution.
-        events.push(Event::PriorityGranted { player: *player });
+        events.extend(rul6_priority_after(state));
     }
     events
+}
+
+/// The active player gets priority after a resolution, but not when it ended the turn: nobody does in the cleanup step
+/// that follows unless something triggers (CR 514.3, 724.1d).
+fn rul6_priority_after(state: &GameState) -> Option<Event> {
+    if state.turn().ending {
+        return None;
+    }
+    state
+        .turn_order_from(state.turn().active())
+        .first()
+        .map(|player| Event::PriorityGranted { player: *player })
 }
 
 /// Runs the next step of the resolution in progress.
@@ -603,9 +703,7 @@ fn step_with(
                 object: resolving.object,
                 outcome: ResolutionOutcome::Resolved,
             }];
-            if let Some(player) = state.turn_order_from(state.turn().active()).first() {
-                events.push(Event::PriorityGranted { player: *player });
-            }
+            events.extend(rul6_priority_after(state));
             Ok(Progress::Done(events))
         } else {
             Err(EngineError::Resolution(format!(

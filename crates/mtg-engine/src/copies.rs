@@ -57,6 +57,11 @@ impl CopyEffect {
     /// What the permanent shows: the copiable values, or what a card that merged with it later made of them
     /// (CR 613.7, 729.2a).
     pub fn shown(&self) -> &CardDefinition {
+        self.shared()
+    }
+
+    /// [`CopyEffect::shown`], to keep.
+    pub(crate) fn shared(&self) -> &Arc<CardDefinition> {
         match &self.merged {
             Some((_, merged)) => merged,
             None => &self.definition,
@@ -115,6 +120,18 @@ impl CopyEffect {
             .as_ref()
             .map_or_default(|under| under.r6104_tapped_ends());
         if let Some(C10XpCopyEnds::R6104Untapped(by)) = self.ends {
+            found.push(by);
+        }
+        found
+    }
+
+    /// The objects whose leaving the battlefield ends one of the copy effects.
+    pub(crate) fn ce8_left_ends(&self) -> Vec<ObjectRef> {
+        let mut found: Vec<ObjectRef> = self
+            .under
+            .as_ref()
+            .map_or_default(|under| under.ce8_left_ends());
+        if let Some(C10XpCopyEnds::Ce8Left(by)) = self.ends {
             found.push(by);
         }
         found
@@ -179,6 +196,10 @@ impl Hash for CopyEffect {
                     2u8.hash(state);
                     by.hash(state);
                 }
+                C10XpCopyEnds::Ce8Left(by) => {
+                    8u8.hash(state);
+                    by.hash(state);
+                }
                 C10XpCopyEnds::R707Static(by) => {
                     3u8.hash(state);
                     by.hash(state);
@@ -202,6 +223,8 @@ pub enum C10XpCopyEnds {
     Unattached(ObjectRef),
     /// Once this object is no longer tapped on the battlefield ("for as long as that creature remains tapped").
     R6104Untapped(ObjectRef),
+    /// Once this object has left the battlefield ("until this Aura leaves the battlefield").
+    Ce8Left(ObjectRef),
     /// Once the static ability of this permanent no longer makes it (`R707CopyOf`, CR 707.2, 613.2a).
     R707Static(ObjectRef),
     /// As the permanent is turned face down ("until this creature is turned face down").
@@ -241,6 +264,10 @@ pub struct BecameCopy {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub r6104_while_tapped: Option<ObjectRef>,
+    /// The copy ends once this object has left the battlefield ("until this Aura leaves the battlefield"), attached or not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub ce8_until_left: Option<Box<ObjectRef>>,
     /// The copy is the one the static ability of this permanent makes (`R707CopyOf`), begun and ended in housekeeping.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -359,6 +386,7 @@ pub(crate) fn fold(state: &mut GameState, event: &BecameCopy) -> Result<(), Engi
         event.attached_by.or(event.r6104_while_tapped),
     ) {
         _ if event.r707_static.is_some() => event.r707_static.map(C10XpCopyEnds::R707Static),
+        _ if let Some(by) = &event.ce8_until_left => Some(C10XpCopyEnds::Ce8Left(**by)),
         _ if event.r115_until_face_down => Some(C10XpCopyEnds::R115FaceDown),
         _ if event.r513_until_end_step => Some(C10XpCopyEnds::R513EndStep),
         (_, _, Some(by)) if event.attached_by.is_none() => Some(C10XpCopyEnds::R6104Untapped(by)),
@@ -540,6 +568,7 @@ pub(crate) fn fold_ended(state: &mut GameState, ended: &Event) -> Result<(), Eng
         next_turn_of,
         attached_by,
         r6104_tapped,
+        ce8_left,
         r707_static,
         r513_end_step,
     } = ended
@@ -548,6 +577,7 @@ pub(crate) fn fold_ended(state: &mut GameState, ended: &Event) -> Result<(), Eng
     };
     let ends = match (attached_by, r6104_tapped, next_turn_of) {
         _ if let Some(by) = r707_static => C10XpCopyEnds::R707Static(by),
+        _ if let Some(by) = ce8_left => C10XpCopyEnds::Ce8Left(by),
         _ if r513_end_step => C10XpCopyEnds::R513EndStep,
         (Some(by), _, _) => C10XpCopyEnds::Unattached(by),
         (None, Some(by), _) => C10XpCopyEnds::R6104Untapped(by),
@@ -592,6 +622,7 @@ pub(crate) fn r370_unattached_copies(state: &GameState) -> Vec<Event> {
                     next_turn_of: None,
                     attached_by: Some(by),
                     r6104_tapped: None,
+                    ce8_left: None,
                     r707_static: None,
                     r513_end_step: false,
                 });
@@ -602,7 +633,8 @@ pub(crate) fn r370_unattached_copies(state: &GameState) -> Vec<Event> {
 }
 
 /// The `CopyEnded` events of the copy effects that lasted while an object stayed tapped, once it no longer is: it
-/// untapped, left the battlefield or is another object (CR 611.2b).
+/// untapped, left the battlefield or is another object (CR 611.2b); and of those that lasted until an object left the
+/// battlefield, once it has (CR 610.3). One that phased out has not left (CR 702.26d).
 pub(crate) fn r6104_untapped_copies(state: &GameState) -> Vec<Event> {
     let mut events = Vec::new();
     for object in state.objects() {
@@ -621,6 +653,24 @@ pub(crate) fn r6104_untapped_copies(state: &GameState) -> Vec<Event> {
                     next_turn_of: None,
                     attached_by: None,
                     r6104_tapped: Some(by),
+                    ce8_left: None,
+                    r707_static: None,
+                    r513_end_step: false,
+                });
+            }
+        }
+        for by in copy.ce8_left_ends() {
+            let there = state.object(by.id).is_some_and(|source| {
+                source.counter() == by.counter
+                    && matches!(source.zone(), Zone::Battlefield | Zone::PhasedOut)
+            });
+            if !there {
+                events.push(Event::CopyEnded {
+                    object: object.id(),
+                    next_turn_of: None,
+                    attached_by: None,
+                    r6104_tapped: None,
+                    ce8_left: Some(by),
                     r707_static: None,
                     r513_end_step: false,
                 });
@@ -666,8 +716,14 @@ pub(crate) fn note_definition(state: &mut GameState, definition: &CardDefinition
     if crate::ability_reader::definition_reads_counter_log(definition) {
         state.possible.counter_log = true;
     }
+    if crate::ability_reader::ce8_reads_graveyard_order(definition) {
+        state.possible.ce8_graves = true;
+    }
     if crate::triggers::waits_by_hand(definition) {
         state.possible.by_hand = true;
+    }
+    if r707_static::keeps_copies(definition) {
+        state.possible.keeps_copies = true;
     }
     if crate::ability_reader::definition_works_elsewhere(definition) {
         state.possible.elsewhere = true;
@@ -839,7 +895,7 @@ fn whole_of(object: &GameObject) -> Option<&CardDefinition> {
 }
 
 mod r707_static;
-pub(crate) use r707_static::r707_static_copies;
+pub(crate) use r707_static::{keeps, r707_static_copies};
 
 #[cfg(test)]
 mod prototype_tests;
@@ -900,6 +956,7 @@ mod tests {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -1061,6 +1118,7 @@ mod tests {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -1099,6 +1157,7 @@ mod tests {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -1117,6 +1176,7 @@ mod tests {
             until_next_turn_of: Some(PlayerId(0)),
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -1139,6 +1199,7 @@ mod tests {
             next_turn_of,
             attached_by: None,
             r6104_tapped: None,
+            ce8_left: None,
             r707_static: None,
             r513_end_step: false,
         };
@@ -1192,6 +1253,7 @@ mod tests {
             next_turn_of: None,
             attached_by: None,
             r6104_tapped: None,
+            ce8_left: None,
             r707_static: None,
             r513_end_step: false,
         };
@@ -1272,6 +1334,7 @@ mod tests {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,
@@ -1324,6 +1387,7 @@ mod tests {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: None,
             r115_until_face_down: false,
             r513_until_end_step: false,

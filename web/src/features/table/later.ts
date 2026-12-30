@@ -32,6 +32,16 @@ export const KEYWORDS = laterPart('KeywordText')
 export const LEXICON = laterPart('LexiconDialog')
 /** The Commands tab. */
 export const COMMANDS = laterPart('CommandsPanel')
+/** The Log tab. */
+export const LOG = laterPart('LogPanel')
+/** The Chat tab's lines and box. */
+export const CHAT = laterPart('ChatBox')
+/** The list of the Stack tab. */
+export const STACK_LIST = laterPart('StackList')
+/** What waits on the stack under what asks, beside a decision's detail. */
+export const STACK_REST = laterPart('StackRest')
+/** The choice between the abilities of a card. */
+export const ABILITY_CHOOSER = laterPart('AbilityChooser')
 /** The chat's bubbles and reactions over the table. */
 export const TALK_LAYER = laterPart('TalkLayer')
 /** The cards a player revealed, a die rolled and a coin flipped, over the boards. */
@@ -42,8 +52,17 @@ export const STOPS_BAR = laterPart('StopsBar')
 export const WATCHED_NOTICE = laterPart('WatchedNotice')
 /** The menu of a card's by-hand commands. */
 export const MANUAL_MENU = laterPart('ManualMenuHost')
+/** The band that says a boss's phase has begun. */
+export const PHASE_BANNER = laterPart('PhaseBanner')
+/** The card over the table as the viewer's hero falls. */
+export const SPIRIT_MOMENT = laterPart('SpiritMoment')
+/** The haunt actions of a fallen hero. */
+export const SPIRIT_PANEL = laterPart('SpiritPanel')
 /** The tour of a first table. */
 export const TOUR = laterPart('TableTour')
+
+/** What a batch brought the turn cues (`turn/feed.ts`), or null while the code that words it is on its way. */
+export const feedNow = (): Parts['feedBetween'] | null => partsNow()?.feedBetween ?? null
 
 /** Loads every part of the second chunk; a load that fails shows where the part is drawn. */
 export function loadLater(): void {

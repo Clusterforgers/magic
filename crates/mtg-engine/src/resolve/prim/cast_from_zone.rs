@@ -46,8 +46,7 @@ fn named_cards<'a>(cx: &Cx<'a>, what: &Ref) -> Result<Vec<&'a GameObject>, Resol
 /// (`repeat_each`, CR 608.2g) is not asked about again: it stands as said, like a cast "if able".
 ///
 /// An effect that plays the card (`play`) puts a land onto the battlefield as a land play, but only while the player
-/// could play one: on their turn, in a main phase, with nothing on the stack but the resolving ability and a land play
-/// left. Any other card is cast.
+/// could: on their turn and with a land play left, in any phase and whatever is on the stack. Any other card is cast.
 ///
 /// A step with k questions runs k + 1 times. The journal holds the yes or no to the first question and, after a yes, the
 /// answer the announcement logs along with the events of the cast: a yes when the spell was cast and a no when it could not
@@ -305,7 +304,7 @@ pub(super) fn r6082g_offered(
     let state = cx.state();
     if *play && is_land(card) {
         return card.zone() != crate::zones::Zone::Battlefield
-            && may_play_land_while_resolving(state, player, cx.resolving.object())
+            && may_play_land_while_resolving(state, player)
             && crate::priority::land_card_open(state, player, card.id());
     }
     granted(cx, effect, card)

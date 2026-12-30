@@ -29,6 +29,7 @@ fn number(cx: &Cx<'_>, player: PlayerId, min: u32, text: String) -> Decision {
             can_cancel: false,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         }),
     }

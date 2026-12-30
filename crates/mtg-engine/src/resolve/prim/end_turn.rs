@@ -25,10 +25,11 @@ pub(super) fn run(cx: &Cx<'_>) -> Run {
 }
 
 /// Every spell on the stack exiled, the resolving one included, and every other ability ended without resolving; they
-/// are not countered (CR 723.1a, the Mandate of Peace rulings).
+/// are not countered (CR 723.1a, the Mandate of Peace rulings). What has triggered and waits for the stack ceases to
+/// exist.
 pub(super) fn stack_exiled(cx: &Cx<'_>) -> Vec<Event> {
     let state = cx.state();
-    let mut events = Vec::new();
+    let mut events: Vec<Event> = crate::triggers::rul6_ended(state).collect();
     for &id in state.zone(Zone::Stack) {
         let Some(object) = state.object(id) else {
             continue;

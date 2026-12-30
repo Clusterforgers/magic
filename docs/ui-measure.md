@@ -42,7 +42,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
 - `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
-- `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
+- `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `owed button Confirm payment` is a press only while the app asks for mana: a payment with one way makes itself. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
 - `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
 - Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
 - A step is a press on its target; a word before it says another act: `rest` brings the mouse over it, `hold` keeps the press down until it counts as held, `right` is the other mouse button, `wheel` and a finger's `swipe` scroll. `done` gets in `read` the cards whose large picture showed its last line.
@@ -110,6 +110,35 @@ Readers are a stand-in for people: language models that see one picture and one 
 ### Moments
 
 `web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
+
+### What a question says
+
+`question_words asks` plays the cards players play most and writes every question they ask, with the view of the seat that answers; the page reads each one back as it draws it, and the third step counts the questions that say too little:
+
+```sh
+cargo run -p mtg-protocol --example question_words asks 2000 asks.jsonl
+node web/bench/asks.mjs --asks asks.jsonl --out words.jsonl --url <dev server>
+node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
+```
+
+| Kind                                      | What counts                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| names nothing                             | an "it", "that card" or "that player" whose name the question has not said, or no question at all |
+| a number that is not there                | "that many", "that much", an X without its number                                                 |
+| rules language or broken words            | "a value for X", a condition or an event left in front, a list with "or" twice                    |
+| not what the choice is for                | "Choose a creature."                                                                              |
+| a button that does not say what happens   | a bare Yes or No, "Choose 3", a Confirm that may be pressed with nothing chosen                   |
+| cut on a phone, its clause cut on a phone | words that end in "…" at 390 by 844                                                               |
+| reads the same as another question        | the same words over another clause                                                                |
+
+- A kind is a pattern over the words, so it finds candidates and proves nothing: fresh readers decide. `asks-readers.mjs prepare` draws the same moments with two versions of the page and deals them so that no reader sees a question twice; `judge` lists the answers without their version, for a judge who writes `judged/marks*.json` (each field right or not, and `unsaid`, how many the reader says the app leaves out); `score` holds them side by side. A reader says what is asked, which card asks, what the first button does and what it means to choose nothing.
+- Two versions of the engine ask the same moments: the games are seeded and no bot reads a question's words.
+
+### An evening
+
+`node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
+
+`node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
 
 ### What happened
 

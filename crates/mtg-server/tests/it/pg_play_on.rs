@@ -11,6 +11,7 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::zones::Zone;
 use mtg_protocol::rest::{GameInfo, NextGame, PlayOnOffer};
 use mtg_protocol::{ClientMessage, Replay, ServerMessage, StateView};
+use mtg_server::config::ServerConfig;
 use mtg_server::{GameId, GameRecords, migrate};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -20,8 +21,11 @@ use crate::common::bot::{Bot, play_table};
 use crate::net::{Browser, PASSWORD, Reply, TestServer, bot_config, get, open, register};
 
 async fn start(pool: &PgPool) -> TestServer {
+    start_with(pool, bot_config()).await
+}
+
+async fn start_with(pool: &PgPool, mut config: ServerConfig) -> TestServer {
     migrate(pool).await.unwrap();
-    let mut config = bot_config();
     config.auth.limits.register_per_ip = 10_000;
     TestServer::start_on(pool.clone(), config).await
 }
@@ -146,7 +150,12 @@ async fn log(pool: &PgPool, game: &str) -> Vec<Value> {
 
 #[sqlx::test(migrations = false)]
 async fn a_player_goes_on_from_any_step_against_bots(pool: PgPool) {
-    let server = start(&pool).await;
+    // A bot starts with the game, before the player's page is there: it waits, so the first view is the step itself.
+    let slow_bots = ServerConfig {
+        bot_delay: Duration::from_secs(600),
+        ..bot_config()
+    };
+    let server = start_with(&pool, slow_bots).await;
     let (ann, bo, game) = evening(&server, 5).await;
     let told = offer(&server, &ann, &game).await;
     let head = ann

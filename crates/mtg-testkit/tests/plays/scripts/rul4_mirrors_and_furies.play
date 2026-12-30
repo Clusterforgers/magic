@@ -1,0 +1,363 @@
+=== Light Up the Stage 2: spectacle gives no other time to cast it
+players 2
+bf 0 Mountain*2
+hand 0 Shock; Light Up the Stage
+do
+until Begin
+cast Shock > p1
+settle
+refuse cast Light Up the Stage
+until Main2
+cast Light Up the Stage
+settle
+size exile 2
+=== Nether Shadow 7: it comes back by an ability, which no Counterspell stops
+players 2
+bf 1 Island*2
+gy 0 Nether Shadow; Memnite*3
+hand 1 Counterspell
+do
+until 3.Upkeep
+stack 1
+pass
+refuse cast Counterspell
+settle
+y
+settle
+count 0 Nether Shadow 1
+=== Nether Shadow 3: the Aura lands above the creature that was destroyed alone
+players 2
+bf 0 Grizzly Bears; Holy Strength !a0.0; Swamp*2; Doom Blade
+hand 0 Doom Blade
+do
+cast Doom Blade > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Holy Strength; Doom Blade
+=== Sepulchral Primordial 2: one card of each opponent's graveyard, and not all need be
+players 4
+bf 0 Swamp*7
+gy 1 Memnite
+gy 2 Hill Giant
+gy 3 Shock
+hand 0 Sepulchral Primordial
+do
+cast Sepulchral Primordial
+resolve
+target gy:Memnite; gy:Hill Giant
+settle
+y
+settle
+count 0 Memnite 1
+count 0 Hill Giant 1
+=== Elesh Norn, Mother of Machines 5: the two triggers have a target each
+players 2
+bf 0 Elesh Norn, Mother of Machines; Mountain*4
+bf 1 Memnite; Ornithopter; Hill Giant
+hand 0 Flametongue Kavu
+do
+cast Flametongue Kavu
+resolve
+target Memnite
+target Hill Giant
+settle
+count 1 Memnite 0
+count 1 Hill Giant 0
+count 1 Ornithopter 1
+=== Basking Rootwalla 1: discarded as another ability resolves it lies in exile, not in the graveyard
+players 2
+bf 0 Jace, Vryn's Prodigy // Jace, Telepath Unbound
+hand 0 Basking Rootwalla
+lib 0 Forest*4
+do
+act Jace, Vryn's Prodigy
+resolve
+cards Basking Rootwalla
+zone exile Basking Rootwalla
+stack 1
+settle
+y
+settle
+count 0 Basking Rootwalla 1
+=== Legolas's Quick Reflexes 5: with split second on the stack a resolving trigger casts nothing
+players 2
+bf 0 Forest; Mountain; Memnite; Island*2
+hand 0 Legolas's Quick Reflexes; Shock
+do
+cast Legolas's Quick Reflexes > Memnite
+refuse cast Shock
+settle
+is Memnite Reach
+=== Panoptic Mirror 6: a card imprinted in response is copied at once
+players 2
+bf 0 Panoptic Mirror; Mountain
+hand 0 Shock
+do
+until 3.Upkeep
+stack 1
+act Panoptic Mirror
+num 1
+resolve
+cards Shock
+settle
+y
+settle
+cards Shock
+y
+target p1
+settle
+life 1 18
+=== Whim of Volrath 7: a Forest made an Island gives blue mana and keeps its name
+players 2
+bf 0 Forest; Island; Taiga
+hand 0 Whim of Volrath
+do
+cast Whim of Volrath
+costs -
+target Forest
+resolve
+opt 9
+settle
+opt 1
+settle
+is Forest Island
+isnt Forest Forest
+mana Forest for U
+=== Combustion Technique 1: it is exiled whatever kills it later
+players 2
+bf 0 Mountain*2; Swamp*2
+bf 1 Craw Wurm
+hand 0 Combustion Technique; Doom Blade
+do
+cast Combustion Technique > Craw Wurm
+settle
+count 1 Craw Wurm 1
+cast Doom Blade > Craw Wurm
+settle
+zone exile Craw Wurm
+=== Oath of Nissa 2, 3: a second Oath triggers though one goes
+players 2
+bf 0 Oath of Nissa; Forest
+hand 0 Oath of Nissa
+lib 0 Memnite; Shock; Forest*4
+do
+cast Oath of Nissa
+settle
+cards Oath of Nissa
+settle
+count 0 Oath of Nissa 1
+cards Memnite
+cards Shock; Forest
+settle
+zone hand 0 Memnite
+=== Danny Pink 2: as strong by now the target gets no counter
+players 2
+bf 0 Danny Pink; Hill Giant; Forest
+hand 0 Giant Growth
+do
+until Att
+attack Danny Pink>1; Hill Giant>1
+target Hill Giant
+cast Giant Growth > Hill Giant
+settle
+on Hill Giant +1/+1 0
+=== Liliana's Devotee 2: two creatures dead, one Zombie
+players 2
+bf 0 Liliana's Devotee; Swamp*4; Memnite*2; Goblin Bombardment
+do
+act Goblin Bombardment
+cards Memnite
+target p1
+act Goblin Bombardment
+cards Memnite
+target p1
+settle
+until End
+stack 1
+resolve
+y
+settle
+count 0 Zombie 1
+pt Zombie 3/2
+=== Soulblade Corrupter 2: a counter that comes after the attack is too late
+players 2
+bf 0 Soulblade Corrupter; Memnite; Forest; Ornithopter !p1
+hand 0 Battlegrowth
+do
+until Att
+attack Memnite>1; Ornithopter>1
+stack 1
+cast Battlegrowth > Memnite
+settle
+isnt Memnite Deathtouch
+is Ornithopter Deathtouch
+=== Rolling Thunder 2: the division stands when a target is gone
+players 2
+bf 0 Mountain*6; Goblin Bombardment; Memnite
+hand 0 Rolling Thunder
+do
+cast Rolling Thunder
+num 4
+target Memnite; p1
+divide Memnite=2; p1=2
+act Goblin Bombardment
+target p1
+settle
+life 1 17
+=== Silhana Ledgewalker 1: reach is not flying
+players 2
+bf 0 Silhana Ledgewalker
+bf 1 Giant Spider; Storm Crow
+do
+until Att
+attack Silhana Ledgewalker>1
+until Blk
+refuse block Giant Spider>Silhana Ledgewalker
+block Storm Crow>Silhana Ledgewalker
+=== Pollenbright Druid 1: one of each kind
+players 2
+bf 0 Forest*2; Memnite !p1 !c1
+hand 0 Pollenbright Druid
+do
+cast Pollenbright Druid
+settle
+mode 1
+settle
+cards Memnite
+settle
+on Memnite +1/+1 2
+on Memnite charge 2
+=== Smell Fear 4, 5: an opponent's permanent and an opponent, not a card in exile, and only those one wants
+players 2
+bf 0 Forest*2; Grizzly Bears !p1
+bf 1 Memnite !c1; Hill Giant !c2
+poison 1 1
+hand 0 Smell Fear
+do
+cast Smell Fear > Grizzly Bears
+target -
+resolve
+cards Memnite
+y
+settle
+counters 1 poison 2
+on Memnite charge 2
+on Grizzly Bears +1/+1 1
+on Hill Giant charge 2
+=== Brigone, Soldier of Meletis 1: the counter comes though the spell is countered
+players 2
+bf 0 Brigone, Soldier of Meletis; Forest
+bf 1 Island*2
+hand 0 Giant Growth
+hand 1 Counterspell
+do
+cast Giant Growth > Brigone, Soldier of Meletis
+stack 2
+pass
+cast Counterspell > stack:Giant Growth
+settle
+pt Brigone, Soldier of Meletis 3/3
+=== Prismari Command 1: every target gone no Treasure comes
+players 2
+bf 0 Island; Mountain*2; Memnite; Goblin Bombardment
+hand 0 Prismari Command
+do
+cast Prismari Command
+mode 0,3
+target Memnite | Memnite
+act Goblin Bombardment
+target p1
+settle
+life 1 19
+=== Court of Locthwain 4: the Court gone the card is still played, with any mana
+players 2
+bf 0 Swamp*4; Court of Locthwain; Plains*3; Forest
+lib 1 Forest; Hill Giant; Forest*4
+hand 0 Vindicate
+do
+until 3.Upkeep
+target p1
+settle
+until 3.Main1
+cast Vindicate > Court of Locthwain
+settle
+cast exile:Hill Giant
+settle
+count 0 Hill Giant 1
+=== Almost Perfect 1: it writes over what was set before, and is written over
+players 2
+bf 0 Forest*5; Plains; Memnite; Island*4; Mountain
+hand 0 Almost Perfect; Turn // Burn
+do
+cast Almost Perfect > Memnite
+settle
+pt Memnite 9/10
+cast Turn // Burn
+opt 0
+target Memnite
+settle
+pt Memnite 0/1
+=== Narset, Enlightened Exile 8: shrunk the target is out of reach
+players 2
+bf 0 Narset, Enlightened Exile; Swamp
+gy 0 Rampant Growth; Memnite
+hand 0 Disfigure
+do
+until Att
+attack Narset, Enlightened Exile>1
+target gy:Rampant Growth
+cast Disfigure > Narset, Enlightened Exile
+settle
+pt Narset, Enlightened Exile 2/3
+zone gy 0 Rampant Growth; Memnite; Disfigure
+=== Double Vision 7: a kicked spell is copied kicked
+players 2
+bf 0 Double Vision; Mountain*5
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+resolve
+target p1
+settle
+life 1 12
+=== Chosen by Heliod 1: its creature gone no card is drawn
+players 2
+bf 0 Plains*2; Memnite; Goblin Bombardment
+hand 0 Chosen by Heliod
+do
+cast Chosen by Heliod > Memnite
+act Goblin Bombardment
+target p1
+settle
+zone gy 0 Memnite; Chosen by Heliod
+size hand 0 0
+=== Reckless Rage 1: without a creature of one's own it cannot be cast
+players 2
+bf 0 Mountain
+bf 1 Hill Giant
+hand 0 Reckless Rage
+do
+refuse cast Reckless Rage
+=== Spellbook 1: what came last sets the size of the hand
+players 2
+bf 0 Forest*6; Null Profusion
+hand 0 Spellbook; Shock*4
+do
+cast Spellbook
+settle
+until 2.Main1
+size hand 0 5
+=== Spellbook 1: Null Profusion later leaves two cards
+players 2
+bf 0 Swamp*6; Spellbook
+hand 0 Null Profusion; Shock*4
+do
+cast Null Profusion
+settle
+until End
+pass
+pass
+cards Shock; Shock
+until 2.Main1
+size hand 0 2

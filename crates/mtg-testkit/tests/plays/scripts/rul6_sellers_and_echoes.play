@@ -1,0 +1,377 @@
+=== Archmage of Echoes 1: two bodies, not three
+players 2
+bf 0 Archmage of Echoes; Doubling Season; Island*3
+hand 0 Prodigal Sorcerer
+do
+cast Prodigal Sorcerer
+settle
+count 0 Prodigal Sorcerer 2
+=== Katara, the Fearless 2: two of her, three triggers
+players 2
+bf 0 Katara, the Fearless; Mirror Gallery; Katara, the Fearless; Forest*4; Plains*4
+hand 0 South Pole Voyager
+do
+cast South Pole Voyager
+settle
+life 0 23
+=== Keiga, the Tide Star 1: the control does not end
+players 2
+bf 0 Keiga, the Tide Star; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Keiga, the Tide Star
+settle
+target Grizzly Bears
+settle
+until 3.Main1
+count 0 Grizzly Bears 1
+=== Ob Nixilis, Captive Kingpin 2: three damage together is no loss of 1
+players 2
+bf 0 Ob Nixilis, Captive Kingpin; Memnite*3
+do
+until Att
+attack Memnite>1; Memnite>1; Memnite>1
+until Dmg
+life 1 17
+stack 0
+=== Ob Nixilis, Captive Kingpin 2: one damage is
+players 4
+bf 0 Ob Nixilis, Captive Kingpin; Memnite*2
+lib 0 Forest*4
+do
+until Att
+attack Memnite>1; Memnite>2
+until Dmg
+stack 1
+settle
+on Ob Nixilis, Captive Kingpin +1/+1 1
+size exile 1
+=== Ob Nixilis, Captive Kingpin 5: a land exiled uses the land play
+players 2
+bf 0 Ob Nixilis, Captive Kingpin; Memnite
+lib 0 Forest*4
+hand 0 Island
+do
+land Island
+until Att
+attack Memnite>1
+until Dmg
+settle
+until Main2
+cannot land exile:Forest
+until 3.Main1
+cannot land exile:Forest
+=== Nightmare Shepherd 2: a creature that copies is copied as what it copies
+players 2
+bf 0 Nightmare Shepherd; Island*4; Swamp*3
+bf 1 Hill Giant
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Murder > Hill Giant@0
+settle
+y
+settle
+count 0 Hill Giant 1
+pt Hill Giant@0 1/1
+is Hill Giant@0 Nightmare
+is Hill Giant@0 Giant
+=== Mindslaver 11: the last of two effects on the player works
+players 3
+bf 0 Mindslaver; Wastes*4
+bf 1 Mindslaver; Wastes*4
+do
+act Mindslaver@0 > p2
+settle
+until 2.Main1
+act Mindslaver@1 > p2
+settle
+until 3.Main1
+ask priority 1
+turn 3 2
+=== Mindslaver 2: control of yourself changes nothing
+players 2
+bf 0 Mindslaver; Wastes*4
+do
+act Mindslaver > p0
+settle
+until 3.Main1
+ask priority 0
+=== Ugin's Mastery 6: a manifested creature without abilities turns up for its mana cost
+players 2
+bf 0 Plains*2; Forest*2; Swamp*3
+lib 0 Grizzly Bears; Forest*4
+hand 0 Soul Summons; Sudden Spoiling
+do
+cast Soul Summons
+settle
+cast Sudden Spoiling > p0
+settle
+pt ?Grizzly Bears 0/2
+faceup ?Grizzly Bears
+pt Grizzly Bears 0/2
+=== Sunken Palace 2: the countered spell is copied all the same
+players 2
+bf 0 Sunken Palace; Island*3
+bf 1 Island*2
+gy 0 Forest*7
+hand 0 Divination
+hand 1 Counterspell
+lib 0 Island*6
+do
+act Sunken Palace
+settle
+=== Jori En, Ruin Diver 1: the second spell countered, the draw comes
+players 2
+bf 0 Jori En, Ruin Diver
+bf 1 Island*4
+hand 0 Memnite; Ornithopter; Memnite
+hand 1 Counterspell*2
+lib 0 Forest*4
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+cast Ornithopter
+stack 2
+pass
+cast Counterspell > stack:Ornithopter
+settle
+size hand 0 2
+cast Memnite
+stack 1
+=== Stolen Identity 10: its target gone, the card goes to the graveyard
+players 2
+bf 0 Island*6; Grizzly Bears
+bf 1 Hill Giant; Mountain
+hand 0 Stolen Identity
+hand 1 Lightning Bolt
+do
+cast Stolen Identity > Hill Giant
+pass
+cast Lightning Bolt > Hill Giant
+settle
+zone gy 0 Stolen Identity
+size exile 0
+=== Stolen Identity 9: the creature is chosen at the resolution, the token too
+players 2
+bf 0 Island*6; Slippery Bogle
+bf 1 Hill Giant
+hand 0 Stolen Identity
+do
+cast Stolen Identity > Hill Giant
+settle
+cards Slippery Bogle
+settle
+zone exile Stolen Identity
+until Att
+attack Slippery Bogle>1
+until Dmg
+settle
+y
+settle
+target Hill Giant~1
+settle
+count 0 Hill Giant 2
+=== Amoeboid Changeling 1: a type gained after the loss is there
+players 2
+bf 0 Amoeboid Changeling; Captivating Vampire; Vampire Nighthawk*4
+bf 1 Grizzly Bears
+do
+act Amoeboid Changeling#2 > Grizzly Bears
+settle
+isnt Grizzly Bears Bear
+act Captivating Vampire > Grizzly Bears
+settle
+is Grizzly Bears Vampire
+isnt Grizzly Bears Bear
+=== The Magic Mirror 3: gone, the counters it had count
+players 2
+at 2 1 End
+bf 0 The Magic Mirror !kknowledge=2
+bf 1 Plains*2
+hand 1 Disenchant
+lib 0 Forest*9
+do
+until 3.Upkeep
+pass
+cast Disenchant > The Magic Mirror
+settle
+size hand 0 2
+=== The Magic Mirror 2: a split card counts once
+players 2
+bf 0 Island*9
+gy 0 Expansion // Explosion; Shock
+hand 0 The Magic Mirror
+do
+cast The Magic Mirror
+taps 0 7
+=== Sauron's Ransom 5: tempted without a creature
+players 2
+bf 0 Island*2; Swamp; Call of the Ring
+hand 0 Sauron's Ransom
+lib 0 Forest*2; Island*2; Swamp*3
+do
+cast Sauron's Ransom
+settle
+=== Zara, Renegade Recruiter 1: the player out of the game, the creature is exiled
+players 3
+bf 0 Zara, Renegade Recruiter
+hand 1 Hill Giant
+do
+until Att
+attack Zara, Renegade Recruiter>1
+settle
+y
+settle
+count 0 Hill Giant 1
+concede 0
+zone exile Hill Giant
+=== Zara, Renegade Recruiter 1: its owner out of the game, it leaves with them
+players 3
+bf 0 Zara, Renegade Recruiter
+hand 1 Hill Giant
+do
+until Att
+attack Zara, Renegade Recruiter>1
+settle
+y
+settle
+count 0 Hill Giant 1
+concede 1
+count 0 Hill Giant 0
+size exile 0
+=== Everlasting Torment 1: a draw replaced by a life gain is nothing
+players 2
+bf 0 Words of Worship; Plains; Everlasting Torment; Island
+hand 0 Opt
+lib 0 Forest*6
+do
+act Words of Worship
+settle
+cast Opt
+settle
+scry -
+settle
+life 0 20
+size hand 0 0
+=== Everlasting Torment 2: what replaces a life gain has nothing to replace
+players 2
+bf 0 Lich; Everlasting Torment; Plains
+hand 0 Healing Salve
+lib 0 Forest*6
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+size hand 0 0
+life 0 20
+=== Everlasting Torment 6: damage is redirected all the same
+players 2
+bf 0 Palisade Giant; Everlasting Torment
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pass
+until 2.Main1
+cast Lightning Bolt > p0
+settle
+life 0 20
+on Palisade Giant -1/-1 3
+=== Ghalta the Unstoppable 1: never less than its green
+players 2
+bf 0 Forest*2; Worldspine Wurm
+hand 0 Ghalta the Unstoppable
+do
+cast Ghalta the Unstoppable
+taps 0 1
+=== Reverse the Polarity 2: the damage is lethal after the switch
+players 2
+bf 0 Island*3
+bf 1 Palisade Giant !d2; Hill Giant !d2
+hand 0 Reverse the Polarity
+do
+cast Reverse the Polarity
+mode 1
+settle
+zone gy 1 Palisade Giant
+=== Ragost, Deft Gastronaut 5: one Food does not pay twice
+players 2
+bf 0 Ragost, Deft Gastronaut; Memnite; Wastes*3
+do
+act Ragost, Deft Gastronaut
+settle
+life 1 17
+zone gy 0 Memnite
+cannot act Memnite
+=== Riddlesmith 1: the spell countered, the draw comes
+players 2
+bf 0 Riddlesmith
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+lib 0 Forest; Island*3
+do
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+y
+settle
+zone gy 0 Forest; Memnite
+=== Tivit, Seller of Secrets 1: both of your votes come first
+players 3
+bf 0 Island*2; Swamp*2; Plains*2
+hand 0 Tivit, Seller of Secrets
+do
+cast Tivit, Seller of Secrets
+settle
+ask choose-option 0
+opt 0
+ask choose-option 0
+opt 1
+ask choose-option 1
+opt 1
+ask choose-option 2
+opt 1
+settle
+count 0 Clue 1
+count 0 Treasure 3
+=== Smell Fear 3: every target gone, no proliferation
+players 2
+bf 0 Forest*2; Grizzly Bears !p1; Hill Giant !p1
+bf 1 Memnite; Mountain*2
+hand 0 Smell Fear
+hand 1 Lightning Bolt; Shock
+do
+cast Smell Fear
+target Grizzly Bears
+target Memnite
+pass
+cast Lightning Bolt > Grizzly Bears
+cast Shock > Memnite
+settle
+on Hill Giant +1/+1 1
+=== Smell Fear 3: one of the two left, the counters come first
+players 2
+bf 0 Forest*2; Grizzly Bears !p1; Hill Giant !p1
+bf 1 Memnite; Mountain*2
+hand 0 Smell Fear
+hand 1 Shock
+do
+cast Smell Fear
+target Grizzly Bears
+target Memnite
+pass
+cast Shock > Memnite
+settle
+cards Grizzly Bears; Hill Giant
+settle
+on Hill Giant +1/+1 2
+damaged Grizzly Bears 0

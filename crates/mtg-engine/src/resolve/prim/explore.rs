@@ -61,13 +61,47 @@ pub(super) fn actor_of(cx: &Cx<'_>, named: ObjectRef) -> Option<Actor> {
     })
 }
 
-/// Each creature the effect names explores in turn, once each. Its controller (as it was, when the creature has left
-/// the battlefield and the ability remembers it) reveals the top card of their library: a land goes to their hand;
-/// any other card, or no card because the library is empty, gives the creature a +1/+1 counter if it is still on the
-/// battlefield, and the player may put a revealed card into their graveyard (asked with `ChooseCards` over that card,
-/// none or one, since seeing it is the point). A card that stays on top is the one the next explore reveals. Every
-/// answer is in before anything happens; each explore is an `Explored`, the `Revealed` of its card and the moves and
-/// the counter that follow, the counter as a proposed `CountersChanged` that a replacement effect sees.
+/// The creature of `left` that acts next, taken out of it: of the players in turn order from the active one, the first
+/// who has one left chooses which of theirs (CR 701.44d, the Change of Plans ruling).
+pub(super) fn next_actor(
+    cx: &Cx<'_>,
+    questions: &mut Questions<'_>,
+    left: &mut Vec<Actor>,
+    text: &str,
+) -> Result<Option<Actor>, Stop> {
+    let state = cx.state();
+    let order = state.turn_order_from(state.turn().active());
+    let Some(player) = order
+        .into_iter()
+        .find(|player| left.iter().any(|actor| actor.player == *player))
+    else {
+        return Ok(left.pop());
+    };
+    let own: Vec<ObjectId> = left
+        .iter()
+        .filter(|actor| actor.player == player)
+        .map(|actor| actor.object)
+        .collect();
+    let next = if own.len() > 1 {
+        questions
+            .cards(player, own, (1, 1), text.to_owned())?
+            .first()
+            .copied()
+    } else {
+        own.first().copied()
+    };
+    let at = left.iter().position(|actor| Some(actor.object) == next);
+    Ok(at.map(|at| left.remove(at)))
+}
+
+/// Each creature the effect names explores in turn, once each, in the order [`next_actor`] gives. Its controller (as it
+/// was, when the creature has left the battlefield and the ability remembers it) reveals the top card of their library:
+/// a land goes to their hand; any other card, or no card because the library is empty, gives the creature a +1/+1
+/// counter if it is still on the battlefield, and the player may put a revealed card into their graveyard (asked with
+/// `ChooseCards` over that card, none or one, since seeing it is the point). A card that stays on top is the one the
+/// next explore reveals. Every answer is in before anything happens; each explore is an `Explored`, the `Revealed` of
+/// its card and the moves and the counter that follow, the counter as a proposed `CountersChanged` that a replacement
+/// effect sees.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Explore { what } = effect else {
         return Err(wrong_effect("Explore"));
@@ -76,17 +110,19 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if let Some(run) = super::r406_actions::r406_replaced(cx, effect, &explorers)? {
         return Ok(run);
     }
-    Stop::settle(explorations(cx, &explorers).map(Run::events))
+    Stop::settle(explorations(cx, explorers).map(Run::events))
 }
 
 /// The events of each exploration, asking in turn.
-pub(super) fn explorations(cx: &Cx<'_>, explorers: &[Actor]) -> Result<Vec<Event>, Stop> {
+pub(super) fn explorations(cx: &Cx<'_>, mut explorers: Vec<Actor>) -> Result<Vec<Event>, Stop> {
     let state = cx.state();
     let mut questions = Questions::new(cx);
     let mut events = Vec::new();
     // The cards earlier explorations took out of a library: the next one reveals the card below them.
     let mut taken: Vec<ObjectId> = Vec::new();
-    for explorer in explorers {
+    while let Some(explorer) =
+        next_actor(cx, &mut questions, &mut explorers, wording::EXPLORES_NEXT)?
+    {
         let player = explorer.player;
         let top = top_cards(state, player, taken.len() + 1)
             .into_iter()
@@ -312,11 +348,12 @@ mod tests {
         // Two explorers: the land goes to the hand, so the second reveals the Ogre.
         let game = game(vec![forest(), creature("Ogre", 3, 3)], true);
         let ogre = named(&game, "Ogre");
-        let first = asked(run_with(&game, vec![], BOTH).unwrap());
+        let source = (ME, Choice::Cards(vec![named(&game, "Source")]));
+        let first = asked(run_with(&game, vec![source.clone()], BOTH).unwrap());
         assert_eq!(first.from, vec![ogre]);
         let events = done(
             &game,
-            run_with(&game, vec![(ME, Choice::Cards(vec![]))], BOTH).unwrap(),
+            run_with(&game, vec![source, (ME, Choice::Cards(vec![]))], BOTH).unwrap(),
         );
         assert_eq!(
             events,
@@ -332,6 +369,17 @@ mod tests {
     }
 
     #[test]
+    fn the_controller_says_which_creature_explores_first() {
+        let game = game(vec![forest(), forest()], true);
+        let first = asked(run_with(&game, vec![], BOTH).unwrap());
+        assert_eq!(first.from, [named(&game, "Source"), named(&game, "Wolf")]);
+        let journal = vec![(ME, Choice::Cards(vec![named(&game, "Wolf")]))];
+        let events = done(&game, run_with(&game, journal, BOTH).unwrap());
+        assert_eq!(events[0], "Wolf explores for seat 0");
+        assert_eq!(events[3], "Source explores for seat 0");
+    }
+
+    #[test]
     fn a_card_that_stays_on_top_is_revealed_again_by_the_next_explore() {
         let game = game(vec![creature("Ogre", 3, 3), forest()], true);
         let ogre = named(&game, "Ogre");
@@ -339,7 +387,11 @@ mod tests {
             &game,
             run_with(
                 &game,
-                vec![(ME, Choice::Cards(vec![])), (ME, Choice::Cards(vec![ogre]))],
+                vec![
+                    (ME, Choice::Cards(vec![named(&game, "Source")])),
+                    (ME, Choice::Cards(vec![])),
+                    (ME, Choice::Cards(vec![ogre])),
+                ],
                 BOTH,
             )
             .unwrap(),

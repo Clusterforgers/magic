@@ -24,18 +24,21 @@ fn payers(all: &[ManaOption], option: &ManaOption) -> Vec<ManaOption> {
 /// energy than the player holds (CR 119.4), and one that costs mana only while it is [`payable`].
 pub(crate) fn at_priority(
     state: &GameState,
-    all: &[ManaOption],
+    mut all: Vec<ManaOption>,
     pool: &ManaPool,
     life: i32,
 ) -> Vec<ManaOption> {
-    all.iter()
-        .filter(|option| {
+    let offered: Vec<bool> = all
+        .iter()
+        .map(|option| {
             option.takes.is_empty()
                 && option.holds_price(life)
-                && (!option.is_costly() || payable(state, option, all, pool, life))
+                && (!option.is_costly() || payable(state, option, &all, pool, life))
         })
-        .cloned()
-        .collect()
+        .collect();
+    let mut offered = offered.into_iter();
+    all.retain(|_| offered.next().unwrap_or(false));
+    all
 }
 
 /// Whether `option`, a mana ability that costs mana, can be activated now from `pool` and the other sources in `all`.

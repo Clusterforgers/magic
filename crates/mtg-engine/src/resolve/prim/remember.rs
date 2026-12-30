@@ -12,6 +12,15 @@ use crate::resolve::{Cx, ResolveError, Run};
 /// A source that has left its zone remembers no objects, since its memory ended with it, unless one of its delayed
 /// triggers still waits. `RememberValue` adds a number.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    if let Effect::Remember {
+        what,
+        slot,
+        ce7_on: Some(on),
+        ..
+    } = effect
+    {
+        return ce7_remember_on(cx, what, slot, on);
+    }
     let source = cx.scope.source;
     let here = cx
         .state()
@@ -23,12 +32,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             what,
             slot,
             per: Some(per),
+            ..
         } if here => return r114_remember_per(cx, what, slot, per),
         Effect::Remember { per: Some(_), .. } => return Ok(Run::events(Vec::new())),
         Effect::Remember {
             what,
             slot,
             per: None,
+            ..
         } => Remembered {
             source,
             slot: slot.clone(),
@@ -110,6 +121,36 @@ fn r6072_kept_by_delayed(
         .delayed()
         .iter()
         .any(|delayed| delayed.source == source)
+}
+
+/// `Remember` with `ce7_on`: each object `on` names remembers the objects `what` names, for its own abilities.
+fn ce7_remember_on(
+    cx: &Cx<'_>,
+    what: &mtg_cards::refs::Ref,
+    slot: &str,
+    on: &mtg_cards::refs::Ref,
+) -> Result<Run, ResolveError> {
+    let objects: Vec<_> = cx
+        .scope
+        .live_objects(what)?
+        .into_iter()
+        .map(crate::object::GameObject::reference)
+        .collect();
+    let events = cx
+        .scope
+        .live_objects(on)?
+        .into_iter()
+        .map(|holder| {
+            Event::Remembered(Box::new(Remembered {
+                source: holder.reference(),
+                slot: slot.to_owned(),
+                objects: objects.clone(),
+                values: Vec::new(),
+                replace: false,
+            }))
+        })
+        .collect();
+    Ok(Run::events(events))
 }
 
 /// `Remember` with `per`: the objects `what` names join the slot kept for each player `per` names (`memory::player_slot`).

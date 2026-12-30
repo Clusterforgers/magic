@@ -1,0 +1,26 @@
+=== 731.3e: the card on a token goes to the bottom of the library, the token to the graveyard (Wheel of Sun and Moon)
+players 4
+bf 0 Forest*8; Island*3; Plains*2; Grizzly Bears
+bf 1 Sol Ring; Swamp*2
+lib 0 Mountain*3
+hand 0 Wheel of Sun and Moon; Cackling Counterpart; Gemrazer
+hand 1 Doom Blade
+do
+cast Wheel of Sun and Moon > p0
+settle
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Gemrazer
+opt 1
+target Grizzly Bears~2
+settle
+n
+settle
+target Sol Ring
+settle
+pass
+cast Doom Blade > Grizzly Bears~2
+settle
+size gy 0 0
+zone lib 0 Mountain*3; Cackling Counterpart; Gemrazer
+count 0 Grizzly Bears 1

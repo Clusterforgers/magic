@@ -45,11 +45,37 @@ pub fn assign_lethal(options: &DamageOptions) -> Vec<(ObjectId, u32)> {
 /// The most damage [`assign_damage`] weighs: every amount up to it is looked at.
 const WEIGHED_DAMAGE: u32 = 1_000;
 
+/// The damage of an attacker blocked by a creature with banding (CR 702.22j), divided by the blockers' controller: all of
+/// it on the one that lives through it, else on the one worth least.
+fn ce8_soak(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId, u32)> {
+    let cost = |at: usize, id: ObjectId| {
+        let lives = options
+            .lethal
+            .get(at)
+            .is_some_and(|lethal| *lethal > options.power);
+        let body = seen.body(id).filter(|body| !body.keys.indestructible);
+        body.filter(|_| !lives)
+            .map_or(0.0, |body| creature_value(&body))
+    };
+    let costs: Vec<f64> = (options.blockers.iter().enumerate())
+        .map(|(at, id)| cost(at, *id))
+        .collect();
+    let least = (0..costs.len()).min_by(|a, b| costs[*a].total_cmp(&costs[*b]));
+    (options.blockers.iter().enumerate())
+        .map(|(at, id)| (*id, if Some(at) == least { options.power } else { 0 }))
+        .collect()
+}
+
 /// Combat damage divided to kill what is worth most: without the power for every blocker, the set of them it can kill
 /// that is worth most to their side, what is left on one it cannot kill. An attacker that may deal its damage as
 /// though it were not blocked does so when that kills the player or is worth more than the blockers. Every blocker
 /// gets lethal damage when the power lasts, as [`assign_lethal`] divides it.
+/// The controller of a banding blocker, who divides the damage dealt to their creatures, gives it all to one of them.
 pub fn assign_damage(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId, u32)> {
+    let mine = |id: ObjectId| seen.controller(id) == Some(seen.seat());
+    if !mine(options.attacker) && options.blockers.iter().any(|id| mine(*id)) {
+        return ce8_soak(seen, options);
+    }
     let plain = assign_lethal(options);
     let needed = options
         .lethal
@@ -127,9 +153,12 @@ pub fn assign_damage(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId,
 /// Whether `attacker` kills `blocker` in a fight between the two.
 fn kills(attacker: &Body, blocker: &Body) -> bool {
     !blocker.keys.indestructible
-        && attacker.power() > 0
-        && (attacker.keys.deathtouch || attacker.power() >= blocker.toughness())
+        && attacker.strength() > 0
+        && (attacker.keys.deathtouch || attacker.strength() >= blocker.toughness())
 }
+
+/// The least share of its worth a creature that dies takes with it, whatever it leaves.
+const LOST_ANYWAY: f64 = 0.2;
 
 /// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
 pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
@@ -138,7 +167,15 @@ pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f
     } else {
         0.0
     };
-    creature_value(body) + beyond
+    fought(seen, body, creature_value(body) + beyond)
+}
+
+/// `worth`, that of `body`, less what the creature leaves when it dies; some of it is lost in any case.
+pub(super) fn fought(seen: &Seen<'_>, body: &Body, worth: f64) -> f64 {
+    if !follows(Rule::Leavings) {
+        return worth;
+    }
+    (worth - super::leavings::leavings(seen, body)).max(LOST_ANYWAY * worth)
 }
 
 /// Whether `blocker` can block `attacker`, kill it and live, or be worth far less by `worth`: the block that makes an
@@ -181,7 +218,7 @@ pub fn sure_damage(
     attackers: &[ObjectId],
     player: PlayerId,
 ) -> i32 {
-    let hits = |body: &Body| body.power().max(0) * if body.keys.double_strike { 2 } else { 1 };
+    let hits = |body: &Body| body.strength().max(0) * if body.keys.double_strike { 2 } else { 1 };
     let mut attacking: Vec<&Body> = bodies
         .iter()
         .filter(|body| body.is_creature() && !body.cant_attack && attackers.contains(&body.id))
@@ -466,7 +503,7 @@ fn blocks_for(seen: &Seen<'_>, target: Option<PlayerId>, body: &Body) -> bool {
 fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<PlayerId>) -> bool {
     let worth = |body: &Body| worth_in_fight(seen, body, field);
     let mut walls = field.iter().filter(|b| blocks_for(seen, target, b));
-    if attacker.power() < 1 {
+    if attacker.strength() < 1 {
         return false;
     }
     if !follows(Rule::Evasion) {
@@ -535,7 +572,7 @@ fn open_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     if let Some(target) = at {
         let mut powers: Vec<i32> = attacking
             .iter()
-            .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
+            .map(|body| body.strength() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
         let walls = bodies.values().filter(|b| blocks_for(seen, at, b)).count();
@@ -597,7 +634,7 @@ pub fn crack_back(seen: &Seen<'_>, attack: &Attack) -> i32 {
 }
 
 /// `attack` with the creatures it leaves home sent at other opponents none of whose untapped creatures punishes them,
-/// each as long as the opposing teams' next attacks take less than half the seat's life.
+/// each as long as the opposing teams' next attacks take less than half the seat's life, or no more than without it.
 fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> Attack {
     if !follows(Rule::OpenPlayer) || super::spotlight::boss_seat(seen) {
         return attack;
@@ -616,7 +653,7 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
         let Some(sent) = field.iter().find(|body| body.id == option.object) else {
             continue;
         };
-        if sent.power() < 1 || attack.iter().any(|(id, _)| *id == option.object) {
+        if sent.strength() < 1 || attack.iter().any(|(id, _)| *id == option.object) {
             continue;
         }
         let target = option
@@ -630,8 +667,10 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
             .map(|player| (threat::aim_worth(seen, player, &field), player))
             .max_by(|a, b| a.0.total_cmp(&b.0));
         let Some((_, player)) = target else { continue };
+        let before = follows(Rule::VainGuard).then(|| crack_back(seen, &attack));
         attack.push((option.object, AttackTarget::Player(player)));
-        let kept = 2 * crack_back(seen, &attack) < seen.life(seen.seat());
+        let now = crack_back(seen, &attack);
+        let kept = 2 * now < seen.life(seen.seat()) || before.is_some_and(|before| now <= before);
         if !kept || !options.accepts(&attack) {
             attack.pop();
         }
@@ -657,6 +696,7 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     if crack_back(seen, &attack) < life {
         return at_the_open(seen, options, attack);
     }
+    let open = attack.clone();
     let bodies = bodies_by_id(seen);
     let mut keep: Vec<(i32, ObjectId)> = attack
         .iter()
@@ -664,21 +704,50 @@ fn guarded_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
         .filter_map(|(id, _)| {
             bodies
                 .get(id)
-                .map(|body| (body.toughness() + body.power(), *id))
+                .map(|body| (body.toughness() + body.strength(), *id))
         })
         .collect();
     keep.sort_by_key(|(worth, id)| (std::cmp::Reverse(*worth), *id));
-    for (_, id) in keep {
-        attack.retain(|(attacker, _)| *attacker != id);
+    for (_, id) in &keep {
+        attack.retain(|(attacker, _)| attacker != id);
         if crack_back(seen, &attack) < life {
             break;
         }
+    }
+    if follows(Rule::VainGuard) {
+        let least_first = keep.iter().rev();
+        let held = least_first.filter_map(|(_, id)| open.iter().find(|(sent, _)| sent == id));
+        attack = without_vain_guards(seen, attack, held, life);
     }
     if options.accepts(&attack) {
         attack
     } else {
         options.legal_attack()
     }
+}
+
+/// `attack` with those of the `held` sent as well whose staying home saves nothing: the attacks to come stay below
+/// `life`, or no larger than they are without them.
+fn without_vain_guards<'a>(
+    seen: &Seen<'_>,
+    mut attack: Attack,
+    held: impl Iterator<Item = &'a (ObjectId, AttackTarget)>,
+    life: i32,
+) -> Attack {
+    let mut back = crack_back(seen, &attack);
+    for pick in held {
+        if attack.contains(pick) {
+            continue;
+        }
+        attack.push(*pick);
+        let now = crack_back(seen, &attack);
+        if now < life || now <= back {
+            back = now;
+        } else {
+            attack.pop();
+        }
+    }
+    attack
 }
 
 /// Whether `attack` kills a defending player outright if each of that player's team's untapped creatures blocks one of
@@ -715,7 +784,7 @@ pub fn lethal(seen: &Seen<'_>, attack: &Attack) -> bool {
             .iter()
             .filter(|(_, target)| *target == AttackTarget::Player(player))
             .filter_map(|(id, _)| bodies.get(id))
-            .map(|body| body.power() * if body.keys.double_strike { 2 } else { 1 })
+            .map(|body| body.strength() * if body.keys.double_strike { 2 } else { 1 })
             .collect();
         powers.sort_unstable_by(|a, b| b.cmp(a));
         powers.iter().skip(blockers).sum::<i32>() >= seen.life(player)
@@ -804,7 +873,7 @@ fn surplus(
         .iter()
         .filter(|body| attack.iter().any(|(id, _)| *id == body.id))
         .collect();
-    order.sort_by_key(|body| (body.power(), body.id));
+    order.sort_by_key(|body| (body.strength(), body.id));
     let sent_at = |other: PlayerId, all: bool| -> Attack {
         let mut split = attack.clone();
         for body in &order {
@@ -918,11 +987,30 @@ pub fn greedy_blocks(
     scored_blocks(&mut Fights::of(engine, player, options), budget, gangs).1
 }
 
+/// Forecasts that tell which damage does not reach a creature with a shield.
+const SHIELDS: u32 = 6;
+
+/// The blocks to better: those the rules ask for or, when the forecast likes them more, those of arithmetic.
+fn first_blocks(fights: &mut Fights<'_>, budget: &mut u32) -> (f64, Blocks) {
+    let plain = fights.options().legal_blocks();
+    let held = fights.score(&plain, budget).unwrap_or(f64::MIN);
+    if follows(Rule::Reckoned) {
+        let few = SHIELDS.min(*budget / 2);
+        *budget -= few - fights.ask_shields(few);
+        let reckoned = fights.reckoned();
+        if let Some(worth) = fights.score(&reckoned, budget)
+            && worth > held
+        {
+            return (worth, reckoned);
+        }
+    }
+    (held, plain)
+}
+
 /// [`greedy_blocks`] among `fights`, with what their forecast is worth.
 fn scored_blocks(fights: &mut Fights<'_>, budget: &mut u32, gangs: bool) -> (f64, Blocks) {
     let options = fights.options();
-    let mut blocks = options.legal_blocks();
-    let mut best = fights.score(&blocks, budget).unwrap_or(f64::MIN);
+    let (mut best, mut blocks) = first_blocks(fights, budget);
     loop {
         let mut improved: Option<(f64, Blocks)> = None;
         for option in &options.blockers {
@@ -992,6 +1080,10 @@ pub fn quick_blocks(
     budget: u32,
 ) -> Blocks {
     let mut budget = budget.max(4);
+    // Arithmetic has looked at the whole combat; the forecast only says whether to block so at all.
+    if follows(Rule::Reckoned) {
+        return first_blocks(&mut Fights::of(engine, player, options), &mut budget).1;
+    }
     greedy_blocks(engine, player, options, &mut budget, false)
 }
 
@@ -1369,6 +1461,55 @@ mod tests {
         let shares: Vec<u32> = assign_lethal(&options)
             .into_iter()
             .map(|(_, s)| s)
+            .collect();
+        assert_eq!(shares, expected);
+    }
+
+    #[rstest]
+    #[case::the_one_that_lives(3, &[(5, 4), (1, 1)], &[3, 0])]
+    #[case::the_least_of_those_that_die(5, &[(5, 4), (1, 1), (3, 3)], &[0, 5, 0])]
+    #[case::one_alone(5, &[(1, 1)], &[5])]
+    fn a_banding_side_gives_one_creature_the_damage(
+        #[case] power: u32,
+        #[case] mine: &[(i32, i32)],
+        #[case] expected: &[u32],
+    ) {
+        use crate::scenario::{Scenario, ready};
+        let creature = |name: &str, power, toughness| {
+            let green = mtg_core::color::Color::Green;
+            ready(crate::cards::keyworded_creature(
+                name,
+                2,
+                &[green],
+                power,
+                toughness,
+                &[],
+            ))
+        };
+        let board = (mine.iter().enumerate())
+            .map(|(at, (power, toughness))| creature(&format!("Blocker {at}"), *power, *toughness));
+        let scenario = Scenario::new(2)
+            .battlefield(1, board.collect::<Vec<_>>())
+            .battlefield(0, [creature("Attacker", 5, 5)]);
+        let driver = crate::driver::Driver::from_scenario(scenario).unwrap();
+        let id = |name: &str| super::super::suite::named(driver.engine(), name).unwrap();
+        let options = DamageOptions {
+            attacker: id("Attacker"),
+            power,
+            blockers: (0..mine.len())
+                .map(|at| id(&format!("Blocker {at}")))
+                .collect(),
+            excess: None,
+            lethal: mine
+                .iter()
+                .map(|(_, t)| u32::try_from(*t).unwrap())
+                .collect(),
+            unblocked: true,
+            whole: Vec::new(),
+        };
+        let seen = Seen::new(driver.engine().state(), PlayerId(1));
+        let shares: Vec<u32> = (assign_damage(&seen, &options).into_iter())
+            .map(|(_, share)| share)
             .collect();
         assert_eq!(shares, expected);
     }

@@ -1,6 +1,9 @@
 //! Folding abilities on the stack and the journal of a resolution.
 
+use std::sync::Arc;
+
 use mtg_cards::ability::{Ability, Limit};
+use mtg_cards::effect::Effect;
 use mtg_core::ids::ObjectId;
 
 use super::zones::move_object;
@@ -212,11 +215,35 @@ fn renews(old: &[Target], new: &[Target]) -> bool {
 }
 
 /// "Do this only once each turn": the limit of the resolving triggered ability is spent when its first step, a choice,
-/// was done.
+/// was done; one that offers mana alone waits for the mana ([`spend_on_mana`]).
 fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
     if bound.is_empty() {
         return;
     }
+    let done = |rules: &Ability| {
+        let first = crate::resolve::first_step_done(rules.effects());
+        !offers_mana(rules)
+            && bound
+                .iter()
+                .any(|(name, who)| *name == first && !who.is_empty())
+    };
+    spend_if(state, done);
+}
+
+/// "If you haven't added mana with this ability this turn": the limit of the resolving triggered ability is spent by the
+/// mana it adds, so an offer of no mana leaves it.
+pub(super) fn spend_on_mana(state: &mut GameState) {
+    spend_if(state, offers_mana);
+}
+
+/// Whether the ability is an offer of mana and nothing else.
+fn offers_mana(rules: &Ability) -> bool {
+    matches!(rules.effects(), [Effect::May { effects, .. }]
+        if effects.iter().all(|step| matches!(step, Effect::AddMana { .. })))
+}
+
+/// Spends the limit "do this only once each turn" of the resolving triggered ability when its rules are `done`.
+fn spend_if(state: &mut GameState, done: impl Fn(&Ability) -> bool) {
     let Some(ability) = state
         .resolving
         .as_ref()
@@ -233,12 +260,7 @@ fn spend_when_done(state: &mut GameState, bound: &[(String, Vec<Target>)]) {
         }
     );
     let key = (ability.source(), ability.origin(), ability.index());
-    if counted && {
-        let first = crate::resolve::first_step_done(ability.rules().effects());
-        bound
-            .iter()
-            .any(|(name, who)| *name == first && !who.is_empty())
-    } {
+    if counted && done(ability.rules()) {
         state.spend_limit(Limit::OncePerTurnDone, key.0, key.1, key.2);
     }
 }
@@ -283,6 +305,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
     // delayed trigger and the names it captured.
     let (rules, bindings, attached) = if put.cause.is_some() {
         let waiting = crate::triggers::take(state, put)?;
+        let waiting = Arc::unwrap_or_clone(waiting);
         (waiting.rules, waiting.bindings, waiting.left)
     } else {
         if state.source_object(source.id).is_none() {

@@ -8,7 +8,8 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
-use mtg_cards::refs::{Selector, ZoneKind};
+use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -22,7 +23,7 @@ use crate::error::EngineError;
 use crate::events::Event;
 use crate::flow::Progress;
 use crate::fold::invalid;
-use crate::object::ObjectRef;
+use crate::object::{ObjectKind, ObjectRef};
 use crate::resolve::Bindings;
 use crate::snapshot::Snapshot;
 use crate::stack::apnap_order;
@@ -199,6 +200,9 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 /// do, draw a card." The whole text for any other ability. An ability the card writer cannot word while a
 /// game waits reads as `card` prints it; empty when neither has words.
 pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) -> String {
+    if let Some(given) = mtg_cards::frame_words::frame_words(rules) {
+        return given.replace('~', name);
+    }
     let written = mtg_cards::compile::table_words(rules).map(|text| text.replace('~', name));
     let printed = || Some(card?.printed_line(rules)?.text.clone());
     let Some(text) = written
@@ -226,6 +230,15 @@ fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
     else {
         return None;
     };
+    // Whoever controls the source sacrifices it: plain words name no one ("Sacrifice Solitude.").
+    let mut effects = effects.clone();
+    for effect in &mut effects {
+        if let Effect::Sacrifice { who, .. } = effect
+            && *who == Ref::ControllerOf(Box::new(Ref::This))
+        {
+            *who = Ref::You;
+        }
+    }
     let plain = Ability::Triggered {
         when: TriggerPattern::ZoneChange {
             what: Selector::this(),
@@ -236,7 +249,7 @@ fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
         limit: None,
         from: *from,
         targets: targets.clone(),
-        effects: effects.clone(),
+        effects,
     };
     mtg_cards::compile::table_words(&plain).map(|text| text.replace('~', name))
 }
@@ -279,7 +292,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
             (
                 Arc::clone(&delayed.rules),
                 delayed.bindings.clone(),
-                delayed.left.clone(),
+                delayed.left.to_vec(),
             )
         }
     };
@@ -302,7 +315,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         // A delayed trigger that triggers once is gone the moment it has.
         state.delayed.retain(|d| d.id != id || !d.once);
     }
-    state.pending_triggers.push(PendingTrigger {
+    state.pending_triggers.push(Arc::new(PendingTrigger {
         trigger: t.clone(),
         rules,
         bindings,
@@ -310,7 +323,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         ordered: false,
         round: state.trigger_round,
         mp5_revealed: false,
-    });
+    }));
     Ok(())
 }
 
@@ -350,20 +363,23 @@ pub(crate) fn fold_ordered(
             slots.len()
         )));
     }
-    let waiting: Vec<PendingTrigger> = slots
+    let waiting: Vec<Arc<PendingTrigger>> = slots
         .iter()
-        .map(|at| state.pending_triggers[*at].clone())
+        .map(|at| Arc::clone(&state.pending_triggers[*at]))
         .collect();
     for (slot, from) in slots.into_iter().zip(order) {
-        let mut entry = waiting[*from].clone();
-        entry.ordered = true;
+        let mut entry = Arc::clone(&waiting[*from]);
+        Arc::make_mut(&mut entry).ordered = true;
         state.pending_triggers[slot] = entry;
     }
     Ok(())
 }
 
 /// Takes the trigger a `PutOnStack` names out of the queue.
-pub(crate) fn take(state: &mut GameState, put: &PutOnStack) -> Result<PendingTrigger, EngineError> {
+pub(crate) fn take(
+    state: &mut GameState,
+    put: &PutOnStack,
+) -> Result<Arc<PendingTrigger>, EngineError> {
     let cause = put
         .cause
         .as_ref()
@@ -426,8 +442,21 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
     };
     group.len() >= 2
         && entries().any(|e| !e.ordered)
-        && !(entries().all(|e| of_one_source(first, e))
+        && !(entries().all(|e| of_one_source(first, e) && taker(state, first) == taker(state, e))
             || entries().all(|e| super::alike::alike(state, first, e)))
+}
+
+/// The player a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of
+/// what dealt the damage. Creatures of two teammates that hit together give it to either, and the last ability on the
+/// stack to resolve decides.
+fn taker(state: &GameState, waiting: &PendingTrigger) -> Option<PlayerId> {
+    let title = state.object(waiting.trigger.source.id)?.kind();
+    if !matches!(title, ObjectKind::Monarch | ObjectKind::Initiative) {
+        return None;
+    }
+    let cause = &waiting.trigger.cause;
+    let dealer = cause.source.or_else(|| cause.dealers.first().copied())?;
+    crate::characteristics::controller_of(state, dealer.id)
 }
 
 /// Whether two triggers come from one source and run the same rules.
@@ -441,7 +470,7 @@ fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
 
 /// The removal of each waiting trigger of a player who left the game, or of an object that left with them (CR 800.4a).
 pub(crate) fn gone(state: &GameState) -> Vec<Event> {
-    let left = |waiting: &&PendingTrigger| {
+    let left = |waiting: &&Arc<PendingTrigger>| {
         let trigger = &waiting.trigger;
         !state.is_alive(trigger.controller) || state.source_object(trigger.source.id).is_none()
     };
@@ -449,8 +478,17 @@ pub(crate) fn gone(state: &GameState) -> Vec<Event> {
         .pending_triggers
         .iter()
         .filter(left)
-        .map(removing)
+        .map(|waiting| removing(waiting))
         .collect()
+}
+
+/// The removal of every waiting trigger: what triggered before a turn or a phase is ended and is not on the stack yet
+/// ceases to exist (CR 724.1a, 724.2a).
+pub(crate) fn rul6_ended(state: &GameState) -> impl Iterator<Item = Event> + '_ {
+    state
+        .pending_triggers
+        .iter()
+        .map(|waiting| removing(waiting))
 }
 
 /// What the engine does next about the triggers waiting for the stack, if any are.
@@ -671,7 +709,7 @@ mod tests {
         let ordered: Vec<bool> = state
             .pending_triggers()
             .iter()
-            .map(PendingTrigger::ordered)
+            .map(|waiting| waiting.ordered())
             .collect();
         assert_eq!(ordered, [true, false, true, true]);
     }

@@ -434,11 +434,13 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if offered.is_empty() && barred.is_empty() {
             work.done.repeated = Some(0);
         } else {
-            let totals = total::with_each(ctx, &offered, &barred, |costs| {
+            let with = |costs: &[usize]| {
                 let mut trial = work.choices.clone();
                 trial.optional_costs.extend_from_slice(costs);
                 trial
-            });
+            };
+            let totals = total::with_each(ctx, &offered, &barred, with);
+            let x_left = total::x_left(ctx, &offered, with);
             return Some(
                 ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
                     source: ctx.source,
@@ -452,6 +454,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                     barred,
                     can_cancel: ctx.can_cancel(),
                     totals,
+                    x_left,
                 })),
             );
         }
@@ -478,6 +481,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             can_cancel: ctx.can_cancel(),
             cost: None,
             per_x: 0,
+            x_left: x_left_by_times(ctx, work.choices, index, most).into(),
             secret: false,
         })));
     }
@@ -700,6 +704,18 @@ fn most_times(ctx: &Ctx<'_>, choices: &Choices, index: usize) -> usize {
     (1..=MOST_TIMES)
         .take_while(|times| affordable(ctx, choices, &vec![index; *times]))
         .count()
+}
+
+/// The most X can be with each number of times from none to `most` that the cost `index` is paid; empty when no X of the
+/// mana cost follows.
+fn x_left_by_times(ctx: &Ctx<'_>, choices: &Choices, index: usize, most: usize) -> Vec<u32> {
+    (0..=most)
+        .map_while(|times| {
+            let mut trial = choices.clone();
+            trial.optional_costs.extend(vec![index; times]);
+            super::x::left_after(ctx, &trial)
+        })
+        .collect()
 }
 
 /// Whether the total cost with `more` optional costs paid on top of `choices` can be paid.

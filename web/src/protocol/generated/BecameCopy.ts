@@ -36,6 +36,10 @@ attached_by?: ObjectRef,
  */
 r6104_while_tapped?: ObjectRef, 
 /**
+ * The copy ends once this object has left the battlefield ("until this Aura leaves the battlefield"), attached or not.
+ */
+ce8_until_left?: ObjectRef, 
+/**
  * The copy is the one the static ability of this permanent makes (`R707CopyOf`), begun and ended in housekeeping.
  */
 r707_static?: ObjectRef, 

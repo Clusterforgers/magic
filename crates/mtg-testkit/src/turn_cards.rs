@@ -88,6 +88,7 @@ pub fn phase_spell(name: &str, phases: &[PhaseKind]) -> Arc<CardDefinition> {
         CardType::Instant,
         vec![Effect::AddPhase {
             phases: phases.to_vec(),
+            ce7_after_main: false,
         }],
     )
 }

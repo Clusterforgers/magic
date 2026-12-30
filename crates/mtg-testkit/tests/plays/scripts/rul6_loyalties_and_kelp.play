@@ -1,0 +1,487 @@
+=== Changing Loyalty 1: the trigger of replicate countered, no copies
+players 2
+bf 0 Swamp*6; Grizzly Bears
+bf 1 Hill Giant; Island
+hand 0 Changing Loyalty
+hand 1 Stifle
+do
+cast Changing Loyalty
+num 2
+target Hill Giant
+stack 2
+pass
+cast Stifle > stack:ability of Changing Loyalty
+settle
+count 0 Changing Loyalty 1
+=== Changing Loyalty 4: the spell countered, the copies come
+players 2
+bf 0 Swamp*6; Grizzly Bears
+bf 1 Hill Giant; Island*2
+hand 0 Changing Loyalty
+hand 1 Counterspell
+do
+cast Changing Loyalty
+num 2
+target Hill Giant
+stack 2
+pass
+cast Counterspell > stack:Changing Loyalty
+settle
+count 0 Changing Loyalty 2
+zone gy 0 Changing Loyalty
+=== Citadel Siege 3: a copy makes a choice of its own
+players 2
+bf 0 Plains*4; Island*4
+hand 0 Citadel Siege; Copy Enchantment
+bf 1 Grizzly Bears
+do
+cast Citadel Siege
+settle
+opt 0
+settle
+cast Copy Enchantment
+settle
+cards Citadel Siege
+settle
+ask choose-option 0
+opt 1
+settle
+until 2.Begin
+target Grizzly Bears
+stack 1
+settle
+tapped Grizzly Bears
+=== Day's Undoing 1: what triggers on the draws never comes
+players 2
+bf 0 Island*3; Underworld Dreams
+hand 0 Day's Undoing
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Day's Undoing
+settle
+life 1 20
+size hand 1 7
+size hand 0 7
+turn 2 1
+zone exile Day's Undoing
+=== Day's Undoing 1: in another player's turn they come
+players 2
+at 2 1 Main1
+bf 0 Island*3; Underworld Dreams; Leyline of Anticipation
+hand 0 Day's Undoing
+lib 0 Forest*20
+lib 1 Forest*20
+do
+pass
+cast Day's Undoing
+settle
+life 1 13
+turn 2 1
+=== Tangletrove Kelp 2: a Clue keeps its ability as a creature
+players 2
+bf 0 Tangletrove Kelp; Wrench; Wastes*2
+do
+until Begin
+settle
+is Wrench Plant
+is Wrench Clue
+pt Wrench 6/6
+is Wrench Equipment
+=== Tangletrove Kelp 5: one Clue pays once
+players 2
+bf 0 Tangletrove Kelp; Wastes*2
+lib 0 Forest*4
+do
+act Tangletrove Kelp
+settle
+zone gy 0 Tangletrove Kelp
+size hand 0 1
+=== Oona's Blackguard 4: a Rogue that enters with it gets no counter
+players 2
+bf 0 Forest*2; Island*3; Mountain*2
+lib 0 Oona's Blackguard; Thieves' Guild Enforcer; Shock; Forest; Island; Mountain*3
+hand 0 Genesis Ultimatum
+do
+cast Genesis Ultimatum
+settle
+cards Oona's Blackguard; Thieves' Guild Enforcer
+settle
+count 0 Thieves' Guild Enforcer 1
+on Thieves' Guild Enforcer +1/+1 0
+=== Oona's Blackguard 4: a later one does
+players 2
+bf 0 Oona's Blackguard; Swamp
+hand 0 Thieves' Guild Enforcer
+do
+cast Thieves' Guild Enforcer
+settle
+on Thieves' Guild Enforcer +1/+1 1
+=== Iron Apprentice 4: its -1/-1 counters go along
+players 2
+bf 0 Iron Apprentice !p1 !kflying=1; Grizzly Bears; Swamp
+bf 1 Mountain
+hand 0 Fume Spitter
+hand 1 Shock
+do
+cast Fume Spitter
+settle
+act Fume Spitter > Iron Apprentice
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears flying 1
+on Grizzly Bears +1/+1 0
+on Grizzly Bears -1/-1 0
+pt Grizzly Bears 2/2
+=== Trickbind 13: the madness trigger countered, the card stays exiled
+players 2
+bf 0 Merfolk Looter; Mountain
+bf 1 Island*2
+hand 0 Fiery Temper
+lib 0 Forest*3
+hand 1 Trickbind
+do
+act Merfolk Looter
+settle
+cards Fiery Temper
+stack 1
+pass
+cast Trickbind > stack:ability of Fiery Temper
+settle
+zone exile Fiery Temper
+=== The Mechanist, Aerial Artisan 2: a Clue that is a Construct keeps the rest
+players 2
+bf 0 The Mechanist, Aerial Artisan; Wastes*4
+hand 0 Bonesplitter; Ornithopter
+lib 0 Forest*3
+do
+cast Bonesplitter
+settle
+count 0 Clue 1
+act The Mechanist, Aerial Artisan > Clue
+settle
+pt Clue 3/1
+is Clue Clue
+is Clue Construct
+is Clue Flying
+act Clue
+settle
+size hand 0 2
+=== Willbreaker 2: gone before the trigger resolves, nothing is gained
+players 2
+bf 0 Willbreaker; Mountain
+bf 1 Hill Giant; Mountain
+hand 0 Shock
+hand 1 Lightning Bolt
+do
+cast Shock > Hill Giant
+stack 2
+pass
+cast Lightning Bolt > Willbreaker
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+=== Willbreaker 2: the creature is gained, and lost with it
+players 2
+bf 0 Willbreaker; Mountain; Swamp*3
+bf 1 Hill Giant
+hand 0 Shock; Murder
+do
+cast Shock > Hill Giant
+settle
+count 0 Hill Giant 1
+damaged Hill Giant 2
+cast Murder > Willbreaker
+settle
+count 1 Hill Giant 1
+=== Mutinous Massacre 1: X is 0, even
+players 2
+bf 0 Swamp*4; Mountain*4
+bf 1 Genesis Hydra !p3; Grizzly Bears; Hill Giant; Savannah Lions; Raging Goblin
+hand 0 Mutinous Massacre
+do
+cast Mutinous Massacre
+settle
+opt 1
+settle
+count 0 Raging Goblin 1
+count 0 Savannah Lions 1
+count 1 Genesis Hydra 0
+count 0 Genesis Hydra 0
+is Raging Goblin Haste
+=== Sudden Substitution 3: a trigger comes all the same, the exchange is made
+players 2
+bf 0 Island*4; Memnite; Chalice of the Void !c4
+bf 1 Mountain*4; Hill Giant; Forest*2
+hand 0 Sudden Substitution
+hand 1 Lightning Bolt
+do
+pass
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Sudden Substitution
+target stack:Lightning Bolt
+target Hill Giant
+stack 3
+resolve
+stack 1
+zone gy 0 Sudden Substitution
+count 0 Memnite 1
+=== Sudden Substitution 3: the spell for the creature
+players 2
+bf 0 Island*4; Memnite
+bf 1 Mountain*4; Hill Giant; Forest*2
+hand 0 Sudden Substitution
+hand 1 Lightning Bolt
+do
+pass
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Sudden Substitution
+target stack:Lightning Bolt
+target Memnite
+cannot act Hill Giant
+settle
+y
+target p1
+settle
+life 1 17
+life 0 20
+count 1 Memnite 1
+=== Gadwick, the Wizened 3: not for itself, but for the next blue spell
+players 2
+bf 0 Island*6
+bf 1 Grizzly Bears
+lib 0 Forest*6
+hand 0 Gadwick, the Wizened; Opt
+do
+cast Gadwick, the Wizened
+num 2
+stack 1
+settle
+size hand 0 3
+cast Opt
+settle
+target Grizzly Bears
+settle
+tapped Grizzly Bears
+=== Armory Automaton 4: another player's Equipment on it, no equip for its controller
+players 2
+bf 0 Wastes*8
+bf 1 Bonesplitter; Grizzly Bears; Wastes
+hand 0 Armory Automaton
+do
+cast Armory Automaton
+settle
+target Bonesplitter
+settle
+y
+settle
+attached Bonesplitter to Armory Automaton
+pt Armory Automaton 4/2
+count 1 Bonesplitter 1
+cannot act Bonesplitter
+until 2.Main1
+act Bonesplitter > Grizzly Bears
+settle
+attached Bonesplitter to Grizzly Bears
+=== Bloodbraid Challenger 15: the spell countered, cascade resolves
+players 2
+bf 0 Forest*3; Mountain*2
+bf 1 Island*2
+lib 0 Island; Grizzly Bears; Forest*3
+hand 0 Bloodbraid Challenger
+hand 1 Counterspell
+do
+cast Bloodbraid Challenger
+stack 2
+pass
+cast Counterspell > stack:Bloodbraid Challenger
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Bloodbraid Challenger
+=== Okaun, Eye of Chaos 2: a doubled power below 0 falls further
+players 2
+seed 3
+bf 0 Okaun, Eye of Chaos; Forest
+hand 0 Shrink
+do
+cast Shrink > Okaun, Eye of Chaos
+settle
+pt Okaun, Eye of Chaos -2/3
+=== Warp World 1: a commander that goes to the command zone counts
+players 2
+commander
+bf 0 Mountain*12
+cmd 0 Krenko, Mob Boss
+hand 0 Warp World
+lib 0 Memnite*20
+do
+cast cmd:Krenko, Mob Boss
+settle
+cast Warp World
+settle
+y
+settle
+size lib 0 19
+=== Silverquill, the Disputant 2: one creature, one copy
+players 2
+bf 0 Silverquill, the Disputant; Memnite*2; Mountain
+hand 0 Shock
+do
+cast Shock
+costs 0
+cards Memnite
+target p1
+stack 2
+settle
+n
+settle
+life 1 16
+count 0 Memnite 1
+=== Mardu Ascendancy 1: the Goblin attacks another player
+players 3
+bf 0 Mardu Ascendancy; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+opt 1
+settle
+attacking Goblin>2
+tapped Goblin
+=== Aegis Angel 2: gone, the indestructible is gone
+players 2
+bf 0 Plains*6; Grizzly Bears; Swamp*8
+hand 0 Aegis Angel; Murder*2
+do
+cast Aegis Angel
+settle
+target Grizzly Bears
+settle
+is Grizzly Bears Indestructible
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Murder > Aegis Angel
+settle
+isnt Grizzly Bears Indestructible
+=== Immersturm Predator 2: tapped already, no trigger
+players 2
+bf 0 Immersturm Predator !t; Memnite*2
+gy 1 Forest
+do
+act Immersturm Predator
+cards Memnite
+settle
+on Immersturm Predator +1/+1 0
+is Immersturm Predator Indestructible
+=== Immersturm Predator 2: tapped by itself
+players 2
+bf 0 Immersturm Predator; Memnite*2
+gy 1 Forest
+do
+act Immersturm Predator
+cards Memnite
+settle
+target gy:Forest
+settle
+on Immersturm Predator +1/+1 1
+=== Leonin Arbiter 7: only who pays searches, and pays twice for two of them
+players 2
+bf 0 Leonin Arbiter; Forest*5
+hand 0 Rampant Growth
+lib 0 Forest*5
+do
+ignore Leonin Arbiter
+cast Rampant Growth
+settle
+cards Forest
+settle
+count 0 Forest 6
+=== Leonin Arbiter 6: unpaid nothing is found
+players 2
+bf 0 Leonin Arbiter; Forest*5
+hand 0 Rampant Growth
+lib 0 Forest*5
+do
+cast Rampant Growth
+settle
+count 0 Forest 5
+=== Broodguard Elite 4: both kinds of counters go over
+players 2
+bf 0 Broodguard Elite !p2; Hill Giant; Swamp*4
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 2
+settle
+target Hill Giant
+settle
+on Hill Giant -1/-1 2
+pt Hill Giant 1/1
+=== Ricochet Trap 5: a spell of two targets is no target though one is gone
+players 2
+bf 0 Mountain*4
+bf 1 Mountain*6; Grizzly Bears
+hand 0 Ricochet Trap; Shock
+hand 1 Forked Bolt
+do
+pass
+until 2.Main1
+cast Forked Bolt
+target p0; Grizzly Bears
+divide p0=1; Grizzly Bears=1
+pass
+cannot cast Ricochet Trap
+=== Ricochet Trap 5: one target may be changed
+players 2
+bf 0 Mountain*4
+bf 1 Mountain*6; Grizzly Bears
+hand 0 Ricochet Trap
+hand 1 Lightning Bolt
+do
+pass
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Ricochet Trap > stack:Lightning Bolt
+settle
+target p1
+settle
+life 1 17
+=== Gravepurge 3: without a target it draws
+players 2
+bf 0 Swamp*3
+lib 0 Forest*2
+hand 0 Gravepurge
+do
+cast Gravepurge
+settle
+size hand 0 1
+=== Vesuvan Shapeshifter 4: of a token, itself no token
+players 2
+bf 0 Island*5; Plains*2
+hand 0 Vesuvan Shapeshifter; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Vesuvan Shapeshifter
+opt 0
+settle
+cards Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+until 3.Upkeep
+stack 1
+settle
+y
+settle
+count 0 Soldier 2
+faceup ?Vesuvan Shapeshifter

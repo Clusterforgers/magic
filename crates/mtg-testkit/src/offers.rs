@@ -62,6 +62,16 @@ const fn is_play(action: &PriorityAction) -> bool {
 /// seeded answers and [`MORE_TRIES`] on top, the first paying automatically, and counts as answered once a try commits an
 /// event.
 pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswered> {
+    unanswered_among(engine, seed, tries, is_play)
+}
+
+/// [`unanswered_plays`] of the plays `wanted` picks.
+pub fn unanswered_among(
+    engine: &Engine,
+    seed: u64,
+    tries: u64,
+    wanted: impl Fn(&PriorityAction) -> bool,
+) -> Vec<Unanswered> {
     let Some(decision) = engine.decision() else {
         return Vec::new();
     };
@@ -70,11 +80,16 @@ pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswere
     };
     priority_actions(options)
         .into_iter()
-        .filter(is_play)
+        .filter(|action| is_play(action) && wanted(action))
         .filter_map(|action| {
             let mut why = String::new();
             for attempt in 0..tries + MORE_TRIES {
-                why = taken(engine, decision.player, &action, seed, attempt).err()?;
+                let mut copy = engine.clone();
+                let begun = copy.apply(Answer::Priority(action.clone()));
+                why = begun
+                    .map_err(|refusal| refusal.to_string())
+                    .and_then(|events| taken(copy, &events, decision.player, seed, attempt))
+                    .err()?;
             }
             (tries > 0).then(|| Unanswered {
                 player: decision.player,
@@ -86,6 +101,19 @@ pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswere
             })
         })
         .collect()
+}
+
+/// Whether the cast or activation `action`, which the priority decision of `engine` leaves out, is put on the stack when
+/// it is announced all the same: one of `tries` announcements with differently seeded answers commits it.
+pub fn announced_anyway(engine: &Engine, action: &PriorityAction, seed: u64, tries: u64) -> bool {
+    let Some(player) = engine.decision().map(|decision| decision.player) else {
+        return false;
+    };
+    (0..tries).any(|attempt| {
+        let mut copy = engine.clone();
+        copy.announce_anyway(action)
+            .is_ok_and(|events| taken(copy, &events, player, seed, attempt).is_ok())
+    })
 }
 
 /// The permanents `player` controls by name, a tapped one with a `*`.
@@ -144,20 +172,17 @@ fn fewer(decision: &Decision, mut picked: Vec<Target>, attempt: u64) -> Vec<Targ
     picked
 }
 
-/// Whether one try at `action` on a copy of `engine` gets past its announcement: the announcement is answered by
-/// a seeded bot, paying automatically on the first try, with fewer targets on each further one and never cancelling;
-/// else how it ended.
+/// Whether one try at the play just begun on `copy`, which logged `begun`, gets past its announcement: the announcement is
+/// answered by a seeded bot, paying automatically on the first try, with fewer targets on each further one and never
+/// cancelling; else how it ended.
 fn taken(
-    engine: &Engine,
+    mut copy: Engine,
+    begun: &[Event],
     player: PlayerId,
-    action: &PriorityAction,
     seed: u64,
     attempt: u64,
 ) -> Result<(), String> {
-    let mut copy = engine.clone();
-    let mark = copy.events().len();
-    copy.apply(Answer::Priority(action.clone()))
-        .map_err(|refusal| refusal.to_string())?;
+    let mark = copy.events().len() - begun.len();
     let done = |events: &[Event], last: &str| {
         did_something(events)
             .then_some(())

@@ -14,7 +14,11 @@
               {
                 "Destroy": {
                   "what": {
-                    "Each": [{ "Type": "Creature" }, "Other", { "SharesColor": "Triggering" }]
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Not": { "Is": "Triggering" } },
+                      { "SharesColor": "Triggering" }
+                    ]
                   },
                   "regenerate": false
                 }

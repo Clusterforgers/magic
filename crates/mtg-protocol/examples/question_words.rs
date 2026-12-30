@@ -2,8 +2,12 @@
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.
+//! `question_words options` counts the options offered by their place, and the "you may" that ask in general words.
 //! `question_words games <every nth card> [seconds]` plays seeded bot games that favour a card and counts the
 //! questions they ask by kind. Both print a table; the generic ones go to the file `MTG_WORDS_OUT` names.
+//! `question_words asks <most played cards> <out.jsonl> [seconds]` plays bot games for each of the cards players play
+//! most and writes every question such a card asks once, as the page gets it: the decision, what asks it and the view
+//! of the seat (`web/bench/asks.mjs` reads the file; docs/ui-measure.md, What a question says).
 #![allow(clippy::print_stdout, clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
@@ -23,10 +27,11 @@ use mtg_cards::validate::used_primitives;
 use mtg_engine::Engine;
 use mtg_engine::choose::{sole_answer, spec_words};
 use mtg_engine::decision::{Decision, DecisionKind};
+use mtg_engine::resolve::{may_words, option_words};
 use mtg_engine::triggers::effect_words;
 use mtg_import::scryfall::cards;
 use mtg_protocol::AskingView;
-use mtg_protocol::asking::target_question;
+use mtg_protocol::asking::{may_question, target_question};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::corpus::{corpus, printed_card};
 use mtg_testkit::harness::{PlayOptions, bots_for};
@@ -87,11 +92,20 @@ fn main() {
     let count = match args.next().as_deref() {
         Some("lines") => lines(),
         Some("triggers") => triggers(),
+        Some("options") => options(),
         Some("games") => games(
             args.next().map_or(40, |n| n.parse().unwrap()),
             Duration::from_secs(args.next().map_or(60, |n| n.parse().unwrap())),
         ),
-        _ => panic!("lines | triggers | games <every nth card> [seconds]"),
+        Some("asks") => {
+            let most = args.next().map_or(2000, |n| n.parse().unwrap());
+            let out = args.next().unwrap();
+            let time = Duration::from_secs(args.next().map_or(1200, |n| n.parse().unwrap()));
+            return asks(most, &out, time);
+        }
+        _ => panic!(
+            "lines | triggers | options | games <every nth card> [seconds] | asks <cards> <out> [seconds]"
+        ),
     };
     count.print();
 }
@@ -215,6 +229,61 @@ fn triggers() -> Count {
     })
 }
 
+/// Every effect in `effects` with its place, at any depth.
+fn placed(effects: &[Effect], holder: &[usize], seen: &mut impl FnMut(&[usize], &Effect)) {
+    for (at, effect) in effects.iter().enumerate() {
+        let mut path = holder.to_vec();
+        path.push(at);
+        seen(&path, effect);
+        for (branch, inner) in branches(effect).into_iter().enumerate() {
+            path.push(branch);
+            placed(inner, &path, seen);
+            path.pop();
+        }
+    }
+}
+
+fn options() -> Count {
+    spread(&all_cards(), None, |(from, card)| {
+        let mut count = Count::default();
+        let whole = std::slice::from_ref(&**card);
+        for face in if card.faces.is_empty() {
+            whole
+        } else {
+            &card.faces[..]
+        } {
+            for rules in &face.rules {
+                placed(rules.effects(), &[], &mut |path, effect| {
+                    let lists: Vec<&[Effect]> = match effect {
+                        Effect::OneOf { options, .. } => {
+                            options.iter().map(Vec::as_slice).collect()
+                        }
+                        Effect::Either { first, second }
+                        | Effect::VillainousChoice { first, second, .. } => vec![first, second],
+                        Effect::May { effects, .. } => {
+                            count.add(&format!("{from}: you may"), || {
+                                (may_words(effects).is_empty()
+                                    && may_question(face, rules, path).is_none())
+                                .then(|| format!("{}\t{effects:?}", face.name))
+                            });
+                            return;
+                        }
+                        _ => return,
+                    };
+                    for list in lists {
+                        count.add(&format!("{from}: option"), || {
+                            option_words(list)
+                                .is_none()
+                                .then(|| format!("{}\t{list:?}", face.name))
+                        });
+                    }
+                });
+            }
+        }
+        count
+    })
+}
+
 fn lines() -> Count {
     let all = all_cards();
     spread(&all, None, |(from, card)| {
@@ -330,6 +399,166 @@ fn games(nth: usize, time: Duration) -> Count {
         }
         count
     })
+}
+
+/// The corpus cards players play most, by the rank their record gives them.
+fn most_played(count: usize) -> Vec<String> {
+    let mut ranked: Vec<(u64, String)> = std::fs::read_dir(mtg_testkit::corpus::fixture_dir())
+        .unwrap()
+        .filter_map(|entry| {
+            let record: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(entry.unwrap().path()).ok()?).ok()?;
+            Some((
+                record["edhrec_rank"].as_u64()?,
+                record["name"].as_str()?.to_owned(),
+            ))
+        })
+        .collect();
+    ranked.sort();
+    ranked
+        .into_iter()
+        .take(count)
+        .map(|(_, name)| name)
+        .collect()
+}
+
+/// `words` with every number as one sign, so that a question asked with another number counts once.
+fn unnumbered(words: &str) -> String {
+    let mut out = String::new();
+    for letter in words.chars() {
+        if !letter.is_ascii_digit() {
+            out.push(letter);
+        } else if !out.ends_with('#') {
+            out.push('#');
+        }
+    }
+    out
+}
+
+/// Writes every question the `most` played cards ask in seeded games, one of each wording, to `out`.
+fn asks(most: usize, out: &str, time: Duration) {
+    let corpus = corpus().unwrap();
+    let names = most_played(most);
+    let file = Mutex::new(std::io::BufWriter::new(std::fs::File::create(out).unwrap()));
+    let silent = Mutex::new(Vec::new());
+    // What a rule of the game asks reads the same whatever card is played: one of each wording for all of them.
+    let of_the_game = Mutex::new(std::collections::BTreeSet::new());
+    let ranks: Vec<(usize, &String)> = names.iter().enumerate().collect();
+    spread(&ranks, Some(Instant::now() + time), |(rank, name)| {
+        let Ok(card) = corpus.card(name) else {
+            silent.lock().unwrap().push(format!("{name} (no rules)"));
+            return Count::default();
+        };
+        let faces: Vec<&str> = std::iter::once(card.name.as_str())
+            .chain(card.each_face().map(|face| face.name.as_str()))
+            .collect();
+        let mut seen = std::collections::BTreeSet::new();
+        for seed in 0..12u64 {
+            let seats = if seed % 2 == 0 { 2 } else { 4 };
+            let options = PlayOptions {
+                time_limit: Some(Duration::from_secs(4)),
+                ..PlayOptions::default()
+            };
+            let mut bots: Vec<_> = bots_for(seats, seed, options)
+                .into_iter()
+                .map(|bot| bot.favouring(name.as_str()))
+                .collect();
+            let Ok(mut engine) = Engine::new(smoke_setup(&card, seats, seed)) else {
+                continue;
+            };
+            let began = Instant::now();
+            for _ in 0..2 * MOST_ANSWERS {
+                let Some(decision) = engine.decision().cloned() else {
+                    break;
+                };
+                if began.elapsed() > Duration::from_secs(6) {
+                    break;
+                }
+                if let Some(line) =
+                    question_of(&engine, &decision, *rank, name, &faces, |asks, key| {
+                        if asks {
+                            seen.insert(key)
+                        } else {
+                            of_the_game.lock().unwrap().insert(key)
+                        }
+                    })
+                {
+                    use std::io::Write as _;
+                    writeln!(file.lock().unwrap(), "{line}").unwrap();
+                }
+                let answer = bots[decision.player.index()].choose_in(&decision, engine.state());
+                if apply_answer(&mut engine, &decision, answer).is_err() {
+                    break;
+                }
+            }
+        }
+        if seen.is_empty() {
+            silent.lock().unwrap().push((*name).clone());
+        }
+        Count::default()
+    });
+    let silent = silent.into_inner().unwrap();
+    println!(
+        "{} cards, {} of them ask nothing: {}",
+        names.len(),
+        silent.len(),
+        silent.join(" | ")
+    );
+}
+
+/// The question `decision` asks for the card `name` as one JSON line, when it is `new`: told whether a spell or
+/// ability asks and what makes the question one of its own.
+fn question_of(
+    engine: &Engine,
+    decision: &Decision,
+    rank: usize,
+    name: &str,
+    faces: &[&str],
+    new: impl FnOnce(bool, String) -> bool,
+) -> Option<String> {
+    if sole_answer(engine.state(), decision).is_some()
+        || matches!(
+            decision.kind,
+            DecisionKind::Priority(_)
+                | DecisionKind::Mulligan(_)
+                | DecisionKind::BottomCards(_)
+                | DecisionKind::DeclareAttackers(_)
+                | DecisionKind::DeclareBlockers(_)
+                | DecisionKind::PayMana(_)
+        )
+    {
+        return None;
+    }
+    let asking = AskingView::in_game(engine, decision.player, decision);
+    if let Some(asking) = &asking
+        && !faces.contains(&asking.name.as_str())
+    {
+        return None;
+    }
+    let words = shown(&decision.kind).map_or_else(String::new, |(_, words)| words);
+    let kind = serde_json::to_value(&decision.kind).unwrap();
+    let kind = kind.as_object()?.keys().next()?.clone();
+    let key = unnumbered(&format!(
+        "{kind}\t{words}\t{:?}\t{:?}\t{}",
+        asking.as_ref().and_then(|asking| asking.question.as_ref()),
+        asking.as_ref().and_then(|asking| asking.clause),
+        engine.state().active_player() == Some(decision.player),
+    ));
+    if !new(asking.is_some(), key) {
+        return None;
+    }
+    Some(
+        serde_json::json!({
+            "rank": rank + 1,
+            "card": name,
+            "kind": kind,
+            "decision": decision,
+            "asking": asking,
+            "seats": engine.state().players().len(),
+            "state": mtg_protocol::StateView::for_player(engine.state(), decision.player),
+        })
+        .to_string(),
+    )
 }
 
 /// Counts `decision` when a player would be asked it.

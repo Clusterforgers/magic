@@ -16,6 +16,9 @@ const GAMES: usize = 8;
 /// The same for the axis whose readings lie closest together: 250 games put its bots 8 to 10 errors apart.
 const GAMES_OF_FOCUS: usize = 80;
 
+/// The same for the axis read of the winner alone, where one of the bots may win few games.
+const GAMES_OF_PACE: usize = 16;
+
 #[rstest]
 fn an_axis_tells_the_bot_with_the_habit_from_the_one_without(
     #[values(
@@ -31,10 +34,10 @@ fn an_axis_tells_the_bot_with_the_habit_from_the_one_without(
         .into_iter()
         .find(|(_, about, ..)| *about == axis)
         .expect("an axis without a proof is no axis");
-    let games = if axis == StyleKey::Focus {
-        GAMES_OF_FOCUS
-    } else {
-        GAMES
+    let games = match axis {
+        StyleKey::Focus => GAMES_OF_FOCUS,
+        StyleKey::Pace => GAMES_OF_PACE,
+        _ => GAMES,
     };
     let played = on_cores(games, |at| play(&low, &high, 900 + at as u64, 4));
     let (low, high) = readings(axis, &played);

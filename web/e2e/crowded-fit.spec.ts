@@ -1,4 +1,4 @@
-// Goal: crowded tables stay readable at 1400x900 with the side column open: three Delves heroes at ten permanents each draw every creature 76 px wide or more, inside their boards; a six-seat grid keeps every opponent's pod inside its frame with the lands chip and the untapped sources whole and in view, and a row of cards whole on every board; and near 1024 px (1024x768, 1100x800) the card preview keeps to 30 % of the width and covers neither a pod nor the card it shows.
+// Goal: crowded tables stay readable at 1400x900 with the side column open: three Delves heroes at ten permanents each draw every creature 76 px wide or more, inside their boards; a six-seat grid keeps every opponent's pod inside its frame with the lands chip and the untapped sources whole and in view, and a row of cards whole on every board; a hero's low pod beside a boss keeps the number of its mana while mana floats; and near 1024 px (1024x768, 1100x800) the card preview keeps to 30 % of the width and covers neither a pod nor the card it shows.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -130,6 +130,16 @@ test.describe('the card preview near 1024 px', () => {
       }
     })
   }
+})
+
+test('the low pod of a hero beside a boss keeps the number of its mana while mana floats', async ({
+  page,
+}) => {
+  await open(page, 'seats=4&boss=0&permanents=40&prompt=priority&turn=you')
+  await page.setViewportSize({ width: 1280, height: 640 })
+  const line = page.locator('section[data-tier="slim"] [data-slot="pod-more"]').last()
+  await expect(line.locator('[data-slot="mana-total"]')).toBeVisible()
+  await expect(line.locator('[data-slot="mana-total"]')).toHaveText(/^\d+/)
 })
 
 interface Rect {

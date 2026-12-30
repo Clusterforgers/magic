@@ -1,0 +1,462 @@
+=== Alpha Deathclaw 1: activated again in response the second does nothing
+players 2
+bf 0 Forest*7; Swamp*7; Alpha Deathclaw
+bf 1 Memnite; Ornithopter; Mind Stone
+do
+act Alpha Deathclaw
+act Alpha Deathclaw
+stack 2
+resolve
+target Memnite
+settle
+on Alpha Deathclaw +1/+1 4
+settle
+on Alpha Deathclaw +1/+1 4
+count 1 Ornithopter 1
+=== Emissary Green 2: the votes go round in turn order
+players 4
+bf 0 Emissary Green
+do
+until Att
+attack Emissary Green>1
+resolve
+ask choose-option 0
+opt 0
+ask choose-option 1
+opt 1
+ask choose-option 2
+opt 0
+ask choose-option 3
+opt 0
+settle
+count 0 Treasure 6
+on Emissary Green +1/+1 1
+=== Bathe in Light 1, 2, 3, 5: whoever shares a color with the target as it resolves is protected from another
+players 2
+bf 0 Plains*2; Island; Hill Giant
+bf 1 Raging Goblin; Grizzly Bears; Boggart Ram-Gang
+hand 0 Bathe in Light; Unsummon
+do
+cast Bathe in Light > Hill Giant
+settle
+opt 1
+settle
+cast Unsummon
+refuse target Hill Giant
+refuse target Raging Goblin
+refuse target Boggart Ram-Gang
+target Grizzly Bears
+settle
+zone hand 1 Grizzly Bears
+=== Bathe in Light 6: its target gone the others get nothing
+players 2
+bf 0 Plains*2; Hill Giant; Goblin Bombardment; Raging Goblin; Island
+hand 0 Bathe in Light; Unsummon
+do
+cast Bathe in Light > Hill Giant
+act Goblin Bombardment
+cards Hill Giant
+target p1
+settle
+cast Unsummon > Raging Goblin
+settle
+zone hand 0 Raging Goblin
+=== Fury Storm 2, 12: a copy may copy the Fury Storm without copying more
+players 2
+commander
+bf 0 Mountain*5
+bf 1 Mountain
+cmd 0 Memnite
+hand 0 Fury Storm; Shock
+do
+cast Memnite
+settle
+cast Shock > p1
+cast Fury Storm > stack:Shock
+stack 3
+resolve
+y
+target stack:Fury Storm
+stack 3
+resolve
+target stack:Shock
+stack 3
+resolve
+target p1
+settle
+target p1
+settle
+life 1 34
+=== Mythos of Snapdax 1: an artifact creature is kept as both
+players 2
+bf 0 Plains*4; Memnite; Mind Stone; Hill Giant
+bf 1 Ornithopter; Sol Ring; Grizzly Bears
+hand 0 Mythos of Snapdax
+do
+cast Mythos of Snapdax
+resolve
+cards Memnite
+cards Memnite
+cards Ornithopter
+cards Ornithopter
+settle
+count 0 Memnite 1
+count 0 Mind Stone 0
+count 0 Hill Giant 0
+count 1 Ornithopter 1
+count 1 Sol Ring 0
+count 1 Grizzly Bears 0
+=== Mythos of Snapdax 5, 7: with black and red spent its caster chooses for all
+players 2
+bf 0 Plains*2; Swamp; Mountain; Memnite
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Mythos of Snapdax
+do
+cast Mythos of Snapdax
+resolve
+ask choose-cards 0
+cards Grizzly Bears
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+=== Mythos of Snapdax 7: white mana spent as though it were red is white mana
+players 2
+bf 0 Plains*3; Swamp; Celestial Dawn
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Mythos of Snapdax
+do
+cast Mythos of Snapdax
+resolve
+ask choose-cards 1
+=== Mythos of Snapdax 6: for the copy no mana was spent
+players 2
+bf 0 Plains*2; Swamp; Mountain*3; Memnite
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Mythos of Snapdax; Reverberate
+do
+mana Plains for W
+mana Plains for W
+mana Swamp for B
+mana Mountain for R
+cast Mythos of Snapdax
+cast Reverberate > stack:Mythos of Snapdax
+resolve
+resolve
+ask choose-cards 1
+=== Saprazzan Heir 1: two blockers, three cards
+players 2
+bf 0 Saprazzan Heir
+bf 1 Memnite; Ornithopter
+do
+until Att
+attack Saprazzan Heir>1
+until Blk
+block Memnite>Saprazzan Heir; Ornithopter>Saprazzan Heir
+stack 1
+resolve
+y
+settle
+size hand 0 3
+=== Gonti, Lord of Luxury 4, 7: Gonti gone the card is still there, cast at sorcery speed with any mana
+players 2
+bf 0 Swamp*7; Goblin Bombardment
+hand 0 Gonti, Lord of Luxury
+lib 1 Hill Giant; Forest*6
+do
+cast Gonti, Lord of Luxury
+settle
+target p1
+settle
+cards Hill Giant
+settle
+act Goblin Bombardment
+target p1
+settle
+until 2.Main1
+until 3.Upkeep
+refuse cast exile:Hill Giant
+until 3.Main1
+cast exile:Hill Giant
+settle
+count 0 Hill Giant 1
+=== Battlefield Scavenger 3: a creature taken for a turn and exerted untaps with its owner
+players 2
+bf 0 Mountain*3; Battlefield Scavenger
+bf 1 Glorybringer
+hand 0 Act of Treason
+do
+cast Act of Treason > Glorybringer
+settle
+until Att
+attack Glorybringer>1 exert Glorybringer
+order 0,1
+settle
+n
+settle
+until 2.Main1
+count 1 Glorybringer 1
+untapped Glorybringer
+=== Barbara Wright 2: read ahead twice is read ahead
+players 2
+bf 0 Barbara Wright; Mountain*5
+hand 0 The Elder Dragon War
+do
+cast The Elder Dragon War
+resolve
+opt 1
+settle
+on The Elder Dragon War lore 2
+size hand 0 0
+=== Cursed Totem 1: cards elsewhere are no creatures on the battlefield
+players 2
+bf 0 Cursed Totem; Llanowar Elves; Mountain*2; Forest
+hand 0 Desert Cerodon
+gy 0 Hell's Thunder
+do
+refuse mana Llanowar Elves for G
+act Desert Cerodon
+settle
+size hand 0 1
+=== Venser, Shaper Savant 3: a copy returned is gone
+players 2
+bf 0 Island*4; Mountain*3
+hand 0 Venser, Shaper Savant; Shock; Reverberate
+do
+cast Shock > p1
+cast Reverberate > stack:Shock
+resolve
+n
+cast Venser, Shaper Savant
+resolve
+target stack:Shock~2
+resolve
+size hand 0 0
+stack 1
+settle
+life 1 18
+=== Neva, Stalked by Nightmares 2: destroyed together with the enchantment the ability triggers
+players 2
+bf 0 Neva, Stalked by Nightmares; Holy Strength !a0.0; Plains*6
+hand 0 Akroma's Vengeance
+do
+cast Akroma's Vengeance
+resolve
+stack 1
+=== Split Decision 4: the copy has the same X
+players 2
+bf 0 Island*2; Mountain*4
+hand 0 Split Decision; Blaze
+do
+cast Blaze
+num 3
+target p1
+cast Split Decision > stack:Blaze
+resolve
+opt 1
+opt 1
+n
+settle
+life 1 14
+=== Ulamog, the Infinite Gyre 3: what is sacrificed cannot block
+players 2
+bf 0 Ulamog, the Infinite Gyre
+bf 1 Memnite*2; Forest*2
+do
+until Att
+attack Ulamog, the Infinite Gyre>1
+settle
+until Main2
+life 1 10
+count 1 Memnite 0
+=== Felidar Guardian 1: a token exiled does not come back
+players 2
+bf 0 Plains*4
+hand 0 Raise the Alarm; Felidar Guardian
+do
+cast Raise the Alarm
+settle
+until 3.Main1
+cast Felidar Guardian
+resolve
+target Soldier
+resolve
+y
+settle
+count 0 Soldier 1
+=== Shaman en-Kor 3: damage sent to itself
+players 2
+bf 0 Shaman en-Kor
+bf 1 Mountain
+hand 1 Shock
+do
+act Shaman en-Kor
+target Shaman en-Kor
+settle
+pass
+cast Shock > Shaman en-Kor
+settle
+count 0 Shaman en-Kor 0
+=== Ulamog's Dreadsire 1: a permanent with only X in its cost is worth nothing to the ward
+players 2
+bf 0 Ulamog's Dreadsire
+bf 1 Mountain; Hangarback Walker !p1; Memnite
+hand 1 Lightning Bolt
+do
+until 2.Main1
+cast Lightning Bolt > Ulamog's Dreadsire
+settle
+n
+settle
+size gy 1 1
+damaged Ulamog's Dreadsire 0
+=== Carnelian Orb of Dragonkind 4: a Dragon only later has no haste
+players 2
+bf 0 Carnelian Orb of Dragonkind; Mountain*3; Forest*3
+hand 0 Hill Giant; Shivan Dragon
+do
+cast Hill Giant
+settle
+isnt Hill Giant Haste
+=== Carnelian Orb of Dragonkind 4: a Dragon has it
+players 2
+bf 0 Carnelian Orb of Dragonkind; Mountain*5
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+settle
+is Shivan Dragon Haste
+=== Reiver Demon 1: a Clone cast from the hand destroys too, a returned Demon does not
+players 2
+bf 0 Reiver Demon; Island*4
+bf 1 Grizzly Bears; Memnite
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Reiver Demon
+settle
+count 0 Reiver Demon 2
+count 1 Grizzly Bears 0
+count 1 Memnite 1
+=== Temporal Extortion 2: the trigger waits above the spell
+players 2
+bf 0 Swamp*4
+hand 0 Temporal Extortion
+do
+cast Temporal Extortion
+stack 2
+resolve
+n
+y
+settle
+life 1 10
+zone gy 0 Temporal Extortion
+=== Jaspera Sentinel 1: a creature that came this turn is tapped for it, a Sentinel that came this turn is not
+players 2
+bf 0 Jaspera Sentinel; Island
+hand 0 Memnite; Unsummon
+do
+cast Memnite
+settle
+act Jaspera Sentinel#1
+settle
+tapped Memnite
+tapped Jaspera Sentinel
+=== Shelob, Child of Ungoliant 6: the copy is of the creature as it last was
+players 2
+bf 0 Shelob, Child of Ungoliant; Goblin Bombardment
+bf 1 Island*4; Hill Giant; Wall of Blossoms
+hand 1 Clone
+do
+until 2.Main1
+cast Clone
+resolve
+cards Hill Giant
+until 3.Att
+attack Shelob, Child of Ungoliant>1
+until Blk
+block Hill Giant~1>Shelob, Child of Ungoliant
+until Main2
+count 0 Hill Giant 1
+is Hill Giant~2 Artifact
+isnt Hill Giant~2 Creature
+=== Goryo's Vengeance 1: gone before the end step it stays where it went
+players 2
+bf 0 Swamp*2; Goblin Bombardment; Swamp
+gy 0 Isamaru, Hound of Konda
+hand 0 Goryo's Vengeance
+do
+cast Goryo's Vengeance > gy:Isamaru, Hound of Konda
+settle
+is Isamaru, Hound of Konda Haste
+act Goblin Bombardment
+target p1
+settle
+until 2.Main1
+zone gy 0 Goryo's Vengeance; Isamaru, Hound of Konda
+=== Goryo's Vengeance 2, 4: two different cards spliced at once, each with a target of its own
+players 2
+bf 0 Swamp*5; Mountain*5
+gy 0 Isamaru, Hound of Konda
+hand 0 Lava Spike; Goryo's Vengeance; Glacial Ray
+do
+cast Lava Spike
+costs 0,1
+target p1
+target gy:Isamaru, Hound of Konda
+target p1
+settle
+life 1 15
+count 0 Isamaru, Hound of Konda 1
+zone hand 0 Goryo's Vengeance; Glacial Ray
+=== Cemetery Prowler 1: a legendary snow creature takes one off
+players 2
+bf 0 Cemetery Prowler; Forest
+gy 0 Isamaru, Hound of Konda
+hand 0 Grizzly Bears
+do
+refuse cast Grizzly Bears
+until Att
+attack Cemetery Prowler>1
+settle
+until Main2
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Ertai, the Corrupted 1: two Ertais of different names live side by side
+players 2
+bf 0 Ertai, the Corrupted; Ertai, Wizard Adept
+do
+settle
+count 0 Ertai, the Corrupted 1
+count 0 Ertai, Wizard Adept 1
+=== Fury of the Horde 2: exiling cards gives no other time to cast it
+players 2
+bf 0 Hill Giant
+hand 0 Fury of the Horde; Shock*2
+do
+until Begin
+refuse cast Fury of the Horde
+until Main2
+cast Fury of the Horde
+settle
+size exile 2
+=== Fury of the Horde 4, 5: one other red card is not enough
+players 2
+hand 0 Fury of the Horde; Shock; Memnite
+do
+refuse cast Fury of the Horde
+=== Axis of Mortality 3: one who cannot gain keeps both totals as they are
+players 2
+bf 0 Axis of Mortality; Plains
+bf 1 Leyline of Punishment
+life 0 5
+do
+until 3.Upkeep
+target p0
+target p1
+settle
+y
+settle
+life 0 5
+life 1 20

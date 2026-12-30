@@ -10,7 +10,7 @@
         { "Keyword": { "Macro": { "name": "enlist", "amount": 0 } } },
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Main2", "whose": "You" } },
+            "when": { "StepBegins": { "step": "SecondMain", "whose": "You" } },
             "if": {
               "CountOf": { "subject": "This", "selector": ["Tapped"], "op": "Ge", "right": 1 }
             },

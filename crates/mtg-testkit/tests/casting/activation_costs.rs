@@ -1,4 +1,4 @@
-//! Goal: a cost modifier of one kind of activated ability changes the equip cost only for that kind, honours the permanents it applies to and the least mana it leaves, and a prohibition of one kind forbids that kind and no other, with the log replaying to the live state.
+//! Goal: a cost modifier of one kind of activated ability changes the equip cost only for that kind, honours the permanents it applies to and the least mana it leaves, and a prohibition of one kind forbids that kind and no other, a modifier changes the X of a cost too and life pays for a color, with the log replaying to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -8,6 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::cost::Cost;
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
+use mtg_engine::decision::DecisionKind;
 use mtg_engine::replay;
 use mtg_engine::turn::Step;
 use mtg_testkit::cards::{bear, creature, forest};
@@ -138,9 +139,9 @@ fn only_the_first_spell_of_a_kind_each_turn_is_cheaper(
     assert_eq!(first_spell_casts(order), expected);
 }
 
-/// Whether the Pinger (`cost`, then gain 1 life) of seat 0 can be activated with `lands` Forests while a Warden in play
-/// has the rule `warden`, which `lands` Forests pay for as mana abilities.
-fn pinger_offered(warden: &str, cost: &str, lands: usize) -> bool {
+/// The table with seat 0's Pinger (`cost`, then gain 1 life), a Warden in play that has the rule `warden` and `lands`
+/// Forests.
+fn pinger(warden: &str, cost: &str, lands: usize) -> Driver {
     let pinger = Arc::new(CardDefinition::new("Pinger").with_type(CardType::Artifact).with_rules(
         ability(&format!(
             r#"{{"Activated":{{"cost":{cost},"effects":[{{"GainLife":{{"who":"You","amount":1}}}}]}}}}"#
@@ -158,8 +159,43 @@ fn pinger_offered(warden: &str, cost: &str, lands: usize) -> bool {
         .battlefield(0, mine)
         .library(0, (0..10).map(|_| forest()))
         .library(1, (0..10).map(|_| forest()));
-    let driver = Driver::from_scenario(scenario).unwrap();
-    !driver.offered_abilities("Pinger").unwrap().is_empty()
+    Driver::from_scenario(scenario).unwrap()
+}
+
+/// Whether the Pinger can be activated.
+fn pinger_offered(warden: &str, cost: &str, lands: usize) -> bool {
+    !pinger(warden, cost, lands)
+        .offered_abilities("Pinger")
+        .unwrap()
+        .is_empty()
+}
+
+/// The X is a part of the cost before a modifier changes it (CR 601.2f).
+#[rstest]
+#[case::two_less("Reduce", 3, 4)]
+#[case::two_less_with_one_land("Reduce", 1, 2)]
+#[case::two_more("Increase", 5, 2)]
+fn a_modifier_changes_the_part_of_the_cost_that_is_x(
+    #[case] change: &str,
+    #[case] lands: usize,
+    #[case] most: u32,
+) {
+    let rule = modifier("[]", "Any", change, "{2}", 1);
+    let mut driver = pinger(&rule, r#""{X}{G}""#, lands);
+    driver.begin_activation("Pinger").unwrap();
+    let DecisionKind::ChooseNumber(options) = &driver.decision().unwrap().kind else {
+        panic!("X is asked for");
+    };
+    assert_eq!(options.max, Some(most));
+}
+
+#[rstest]
+#[case::its_color(r#""{G}{G}""#, true)]
+#[case::generic_mana(r#""{1}""#, false)]
+#[case::another_color(r#""{B}""#, false)]
+fn life_in_place_of_a_color_pays_for_an_ability(#[case] cost: &str, #[case] offered: bool) {
+    let rule = r#"{"Rule":{"rule":{"PayLifeForMana":{"who":"You","color":"Green"}}}}"#;
+    assert_eq!(pinger_offered(rule, cost, 0), offered);
 }
 
 #[rstest]
@@ -215,4 +251,20 @@ fn landcycling_counts_as_cycling(#[case] kind: &str, #[case] change: &str, #[cas
         landcycling_offered(&modifier("[]", kind, change, "{1}", 0)),
         expected
     );
+}
+
+#[rstest]
+#[case::creatures_are_permanents(r#"[{"Type":"Creature"}]"#, true)]
+#[case::so_are_creatures_of_a_kind(
+    r#"[{"AnyOf":[{"Type":"Creature"},{"Type":"Artifact"}]}]"#,
+    true
+)]
+#[case::creature_cards_in_the_hand(r#"[{"Type":"Creature"},{"In":"Hand"}]"#, false)]
+#[case::whatever_one_controls(r#"[{"ControlledBy":"You"}]"#, false)]
+fn a_cost_modifier_of_creatures_leaves_the_cards_in_the_hand_alone(
+    #[case] applies: &str,
+    #[case] offered: bool,
+) {
+    let taxed = modifier(applies, "Every", "Increase", "{1}", 0);
+    assert_eq!(landcycling_offered(&taxed), offered);
 }

@@ -1,4 +1,4 @@
-//! Goal: a card a batch shows and then hides (a revealed hand that stays a hand, a looked-at card put on the bottom, a tutored card revealed and put into a hand) reaches every viewer it was shown to in `EventBatch.shown` as it was seen, at 2, 3 and 4 seats and for a spectator; a viewer it was not shown to finds no trace of it, and a revealed card that stays visible is in `objects`, not `shown`.
+//! Goal: a card a batch shows and then hides (a revealed hand that stays a hand, a looked-at card put on the bottom, a tutored card revealed and put into a hand) reaches every viewer it was shown to in `EventBatch.shown` as it was seen, at 2, 3 and 4 seats and for a spectator; a permanent that comes and goes within the batch reaches every viewer the same way; a viewer it was not shown to finds no trace of it, and a revealed card that stays visible is in `objects`, not `shown`.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -41,13 +41,19 @@ fn field_revealer() -> Arc<CardDefinition> {
 
 /// The tutor as the compiler reads its oracle text.
 fn tutor() -> Arc<CardDefinition> {
-    let text =
-        "Search your library for a creature card, reveal it, put it into your hand, then shuffle.";
+    sorcery(
+        "Tutor",
+        "Search your library for a creature card, reveal it, put it into your hand, then shuffle.",
+    )
+}
+
+/// A sorcery for `{G}` as the compiler reads `text`.
+fn sorcery(name: &str, text: &str) -> Arc<CardDefinition> {
     let printed = PrintedCard {
-        oracle_id: "oracle-tutor".to_owned(),
-        name: "Tutor".to_owned(),
+        oracle_id: format!("oracle-{name}"),
+        name: name.to_owned(),
         faces: vec![PrintedFace {
-            name: "Tutor".to_owned(),
+            name: name.to_owned(),
             mana_cost: "{G}".to_owned(),
             type_line: "Sorcery".to_owned(),
             oracle_text: text.to_owned(),
@@ -68,12 +74,15 @@ enum Spell {
     RevealField,
     /// Finds `Library Secret`, reveals it and puts it into the hand.
     Tutor,
+    /// Makes a Soldier token and destroys every creature: the token comes and goes within the batch.
+    MakeAndBreak,
 }
 
 /// Who should be shown each secret card, by seat 0 (the caster) and the other viewers.
 const ALL: (bool, bool) = (false, true);
 const CASTER: (bool, bool) = (true, false);
 const NOBODY: (bool, bool) = (false, false);
+const EVERYBODY: (bool, bool) = (true, true);
 
 /// Seat 0 casts the spell and it resolves; the events of the game are projected as one batch for every seat and a
 /// spectator.
@@ -82,6 +91,10 @@ fn play(spell: Spell, seats: usize) -> Vec<EventBatch> {
         Spell::RevealHandLookTop => revealer("Show"),
         Spell::RevealField => field_revealer(),
         Spell::Tutor => tutor(),
+        Spell::MakeAndBreak => sorcery(
+            "Brief",
+            "Create a 1/1 white Soldier creature token. Destroy all creatures.",
+        ),
     };
     let name = card.name.clone();
     let mut field = vec![ready(forest()), ready(island())];
@@ -139,6 +152,8 @@ fn play(spell: Spell, seats: usize) -> Vec<EventBatch> {
 #[case::reveal_stays_visible(Spell::RevealField, "Field Secret", NOBODY)]
 #[case::field_spell_hides_hand(Spell::RevealField, "Hand Secret", NOBODY)]
 #[case::tutored(Spell::Tutor, "Library Secret", ALL)]
+#[case::a_token_that_came_and_went(Spell::MakeAndBreak, "Soldier", EVERYBODY)]
+#[case::what_was_there_before_is_gone_instead(Spell::MakeAndBreak, "Field Secret", NOBODY)]
 #[case::tutor_leaves_the_rest(Spell::Tutor, "Top Secret", NOBODY)]
 fn a_card_shown_then_hidden_reaches_the_viewers_it_was_shown_to(
     #[case] spell: Spell,

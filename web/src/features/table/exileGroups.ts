@@ -1,7 +1,7 @@
 /** The cards of an exile pile in groups (pure): by who may play them, by the permanent that holds them, then the rest. */
 import type { ObjectId, ObjectView, PlayerId } from '@/protocol/generated'
 import { durationWords } from './doing'
-import { joinWords } from './eventText'
+import { joinWords } from './nameWords'
 import type { SeatNamer } from './names'
 
 /** Cards of one pile that share who may play them and what holds them. */

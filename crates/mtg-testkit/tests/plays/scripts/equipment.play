@@ -69,7 +69,7 @@ bf 0 Rabbit Battery; Grizzly Bears; Mountain*4
 do
 act Rabbit Battery > Grizzly Bears
 settle
-act Rabbit Battery
+act Rabbit Battery#1
 settle
 pt Rabbit Battery 1/1
 pt Grizzly Bears 2/2

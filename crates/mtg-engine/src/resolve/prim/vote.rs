@@ -119,11 +119,7 @@ fn named(cx: &Cx<'_>, names: &[String], secret: bool) -> Result<Run, ResolveErro
         .collect();
     let text = format!(
         "Vote for {}.",
-        names
-            .iter()
-            .map(|n| shown(n))
-            .collect::<Vec<_>>()
-            .join(" or ")
+        crate::wording::listed_or(&names.iter().map(|n| shown(n)).collect::<Vec<_>>())
     );
     let blank = if secret {
         ChoiceOption::Secret(W17C_NO_VOTE.to_owned())

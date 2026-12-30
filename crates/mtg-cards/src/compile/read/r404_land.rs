@@ -1,6 +1,6 @@
 //! r40-4 land type and snow changes and their writers: "target snow land is no longer snow", "target nonsnow permanent
 //! becomes snow until end of turn" (`AddSupertype`/`RemoveSupertype` of Snow), "target land becomes a Forest until this
-//! creature leaves the battlefield" (`WhileSourceOnBattlefield`), "until its controller's next untap step"
+//! creature leaves the battlefield" (`Ce7UntilSourceLeaves`), "until its controller's next untap step"
 //! (`UntilItsControllersNextUntapStep`) and "Until end of turn, target land you control becomes the basic land type of
 //! your choice in addition to its other types" (`AddLandTypeChosen`).
 //!
@@ -64,13 +64,13 @@ const RULES: [Rule; 8] = [
     Rule {
         printed: " until ~ leaves the battlefield",
         twin: " until end of turn",
-        change: Change::Lasts("WhileSourceOnBattlefield"),
+        change: Change::Lasts("Ce7UntilSourceLeaves"),
         duration: None,
     },
     Rule {
         printed: " until this creature leaves the battlefield",
         twin: " until end of turn",
-        change: Change::Lasts("WhileSourceOnBattlefield"),
+        change: Change::Lasts("Ce7UntilSourceLeaves"),
         duration: None,
     },
     Rule {

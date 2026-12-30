@@ -29,6 +29,7 @@ const load = (file) => server.ssrLoadModule(`/src/${file}`)
 const { foldLog } = await load('features/table/logFold.ts')
 const { appendLog } = await load('play/store.ts')
 const { applyBatch, fromFirstBatch, indexById } = await load('play/view.ts')
+const { withWholeObjects } = await load('net/alike.ts')
 
 /** The whole log of a film, the last names of everything it showed and its last view. */
 function whole(steps) {
@@ -69,7 +70,7 @@ const counts = new Map()
 const files = readdirSync(films).filter((file) => file.endsWith('.json'))
 for (const file of files) {
   const { steps } = JSON.parse(readFileSync(path.join(films, file), 'utf8'))
-  const { log, known, view } = whole(steps)
+  const { log, known, view } = whole(steps.map(withWholeObjects))
   const lines = foldLog(
     log,
     {

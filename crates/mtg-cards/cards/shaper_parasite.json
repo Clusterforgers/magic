@@ -11,34 +11,29 @@
         {
           "Triggered": {
             "when": { "TurnedFaceUp": { "what": ["This"] } },
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {
-                "Modal": {
-                  "modes": [
-                    {
-                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": { "Target": 0 },
-                            "mods": [{ "ModifyPT": { "power": 2, "toughness": -2 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                "OneOf": {
+                  "options": [
+                    [
+                      {
+                        "Continuous": {
+                          "affected": { "Target": 0 },
+                          "mods": [{ "ModifyPT": { "power": 2, "toughness": -2 } }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    },
-                    {
-                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": { "Target": 0 },
-                            "mods": [{ "ModifyPT": { "power": -2, "toughness": 2 } }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                      }
+                    ],
+                    [
+                      {
+                        "Continuous": {
+                          "affected": { "Target": 0 },
+                          "mods": [{ "ModifyPT": { "power": -2, "toughness": 2 } }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    }
+                      }
+                    ]
                   ]
                 }
               }

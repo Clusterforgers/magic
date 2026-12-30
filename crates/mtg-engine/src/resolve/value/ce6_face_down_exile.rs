@@ -1,9 +1,11 @@
 //! A card that lies face down in exile has no characteristics (CR 406.3a), so a count of instant cards you own in exile
-//! passes over a foretold one (rulings of Sailors' Bane), while a count of every card you own in exile has it.
+//! passes over a foretold one (rulings of Sailors' Bane), while a count of every card you own in exile has it. A choice
+//! among the land cards a player owns in exile passes over it too (Oblivion Sower); a pile an effect made itself, named
+//! by what exiled it, is known to that effect and stays whole.
 
 use std::borrow::Cow;
 
-use mtg_cards::refs::Selector;
+use mtg_cards::refs::{Pred, Selector, ZoneKind};
 
 use super::{ResolveError, Scope};
 use crate::object::{GameObject, ObjectRef};
@@ -12,6 +14,15 @@ use crate::zones::Zone;
 /// Whether the card lies face down in exile.
 pub(super) fn hidden(card: &GameObject) -> bool {
     card.zone() == Zone::Exile && card.face_down().is_some()
+}
+
+/// Whether the selector finds cards in exile by what they are, and not as the ones an effect named or exiled itself.
+pub(super) fn rul6_by_characteristics(of: &Selector) -> bool {
+    of.0.contains(&Pred::In(ZoneKind::Exile))
+        && !of
+            .0
+            .iter()
+            .any(|pred| matches!(pred, Pred::Is(_) | Pred::ExiledWith(_) | Pred::This))
 }
 
 impl Scope<'_> {

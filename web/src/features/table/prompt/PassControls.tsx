@@ -20,6 +20,7 @@ import { justPaid } from './carryOver'
 import { usePrompt } from './PromptContext'
 import {
   endTurnShown,
+  endTurnWords,
   enterYields,
   KEY_LEGEND,
   lastWindow,
@@ -51,7 +52,7 @@ const END_TURN = anchor('pass.end-turn')
 
 /**
  * The ways to pass priority, for a Priority prompt: a primary button that passes once and says what that does now
- * ("Next: Combat", "Resolve Lightning Bolt", "Continue"), "End turn" beside it to pass until the turn ends, and a small
+ * ("Next: Combat", "Resolve Lightning Bolt", "Continue"), "End turn" ("Pass turn" on another player's) beside it to pass until the turn ends, and a small
  * menu with "Resolve all", "Always yield to <ability>" (over an ability every player can read) and "Pass until my
  * turn", which no spell of an opponent interrupts. Over a stack of two or more objects "Resolve all" (MTG Arena's) stands beside the primary button instead,
  * off a phone, and "End turn" moves into the menu, so the dock keeps five controls; Space and Enter keep their meaning.
@@ -93,15 +94,17 @@ export function PassControls({ canPass }: { canPass: boolean }) {
   const endTurn = yieldKey ? () => yieldTo('EndOfTurn') : pass
   const form = useDockForm()
   const last = lastWindow(situation)
-  // The dock of a phone has no room for "End turn" beside the primary button, so the menu holds it; in the last
-  // window there is no primary button and "End turn" stands in the dock.
+  // A phone's dock has "End turn" beside the primary button on the seat's own turn, the one it ends; on another's the
+  // menu holds "Pass turn".
   const compact = form === 'compact'
   const full = form === 'full'
   // Over a stack of two or more "Resolve all" stands beside the primary button and "End turn" waits in the menu, so the
   // dock keeps its five controls; Enter still ends the turn. A phone has no room for it: its menu holds it.
   const resolveAll = resolveAllShown(stackCount, !canYield)
   const resolveAllInDock = resolveAll && !compact
-  const endTurnInDock = endTurnShown(situation, !canYield) && (!compact || last) && !resolveAllInDock
+  const endTurnInDock =
+    endTurnShown(situation, !canYield) && (!compact || situation.yourTurn || last) && !resolveAllInDock
+  const ending = endTurnWords(situation.yourTurn)
   usePrimaryKey({ space: pass, enter: endTurn }, free)
 
   const label = primaryLabel(situation, form)
@@ -118,10 +121,10 @@ export function PassControls({ canPass }: { canPass: boolean }) {
           disabled={!free}
           title="Enter"
           aria-keyshortcuts="Enter"
-          aria-description={YIELD_WORDS.EndOfTurn.description}
+          aria-description={ending.description}
           onClick={endTurn}
         >
-          {YIELD_WORDS.EndOfTurn.action}
+          {ending.action}
           {full ? (
             <kbd aria-hidden="true" data-slot="key-cap" className={`${KEY_CAP} border-foreground/30`}>
               Enter
@@ -145,10 +148,10 @@ export function PassControls({ canPass }: { canPass: boolean }) {
               <DropdownMenuItem
                 data-yield="EndOfTurn"
                 {...END_TURN}
-                aria-description={YIELD_WORDS.EndOfTurn.description}
+                aria-description={ending.description}
                 onClick={() => yieldTo('EndOfTurn')}
               >
-                {YIELD_WORDS.EndOfTurn.action}
+                {ending.action}
               </DropdownMenuItem>
             ) : null}
             {stacked && !resolveAllInDock ? (

@@ -18,45 +18,20 @@
               { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Choose": {
-                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                  "from": {
+                    "Each": [
+                      { "OwnedBy": { "Target": 0 } },
+                      { "AnyOf": [{ "In": "Hand" }, { "In": "Library" }] },
+                      { "AnyOf": [{ "In": "Hand" }, { "Is": { "Bound": "top" } }] }
+                    ]
+                  },
+                  "as": "picked"
                 }
               },
               {
                 "Move": {
-                  "what": { "Bound": "picked2" },
-                  "to": { "Library": { "place": "Bottom" } },
-                  "as": "moved3"
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "moved3" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [
-                    { "LookAtTop": { "who": { "Target": 0 }, "as": "top4" } },
-                    { "Choose": { "from": { "Bound": "top4" }, "as": "kept5", "rest_as": "rest6" } },
-                    { "Reveal": { "what": { "Bound": "top4" } } },
-                    {
-                      "Move": {
-                        "what": { "Bound": "kept5" },
-                        "to": { "Library": { "place": "Bottom" } }
-                      }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "rest6" },
-                        "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                      }
-                    }
-                  ]
+                  "what": { "Bound": "picked" },
+                  "to": { "Library": { "place": "Bottom" } }
                 }
               }
             ]

@@ -1,0 +1,419 @@
+=== Dire Undercurrents 1: a creature of both colors triggers both, in the order chosen
+players 2
+bf 0 Dire Undercurrents; Island; Swamp
+hand 0 Baleful Strix
+hand 1 Memnite
+do
+cast Baleful Strix
+resolve
+order 0,1,2
+target p0
+target p1
+stack 3
+settle
+y
+settle
+y
+settle
+size hand 1 0
+=== Keeper of the Dead 1, 2: once activated the graveyards count no more
+players 2
+bf 0 Keeper of the Dead; Swamp
+bf 1 Hill Giant; Tormod's Crypt
+gy 0 Memnite; Ornithopter
+do
+act Keeper of the Dead > p1 | Hill Giant
+pass
+act Tormod's Crypt > p0
+settle
+count 1 Hill Giant 0
+=== Keeper of the Dead 2: with one creature card more it is not activated
+players 2
+bf 0 Keeper of the Dead; Swamp
+bf 1 Hill Giant
+gy 0 Memnite
+do
+refuse act Keeper of the Dead > p1 | Hill Giant
+=== Sliver Hivelord 1: damage it bore destroys the Sliver once the Hivelord is gone
+players 2
+bf 0 Sliver Hivelord; Muscle Sliver; Mountain
+bf 1 Island
+hand 0 Lightning Bolt
+hand 1 Unsummon
+do
+cast Lightning Bolt > Muscle Sliver
+settle
+count 0 Muscle Sliver 1
+damaged Muscle Sliver 3
+pass
+cast Unsummon > Sliver Hivelord
+settle
+count 0 Muscle Sliver 0
+=== Lumbering Falls 1, 2, 3: just come it makes no mana as a creature, it is no longer colorless, and it did not enter
+players 2
+bf 0 Lumbering Falls !s; Forest*2; Island*2; Soul Warden
+do
+isnt Lumbering Falls Green
+act Lumbering Falls
+settle
+is Lumbering Falls Green
+is Lumbering Falls Blue
+life 0 20
+refuse mana Lumbering Falls
+=== Lumbering Falls 4: with counters it is as much larger
+players 2
+bf 0 Lumbering Falls !p3; Forest*2; Island*2
+do
+act Lumbering Falls
+settle
+pt Lumbering Falls 6/6
+is Lumbering Falls Land
+=== Agatha's Soul Cauldron 3: the ability puts its counters on the creature that has it
+players 2
+bf 0 Agatha's Soul Cauldron; Hill Giant; Forest*6
+gy 0 Walking Ballista
+do
+act Agatha's Soul Cauldron > gy:Walking Ballista
+settle
+target Hill Giant
+settle
+on Hill Giant +1/+1 1
+act Hill Giant#0
+settle
+on Hill Giant +1/+1 2
+=== Animist's Might 1: cheaper by two its mana value stays three
+players 2
+bf 0 Isamaru, Hound of Konda; Forest
+bf 1 Hill Giant
+hand 0 Animist's Might
+do
+cast Animist's Might
+target Isamaru, Hound of Konda | Hill Giant
+mv stack:Animist's Might 3
+taps 0 1
+settle
+count 1 Hill Giant 0
+=== Mysterious Stranger 3: the copy cast for nothing may be kicked
+players 2
+bf 0 Mountain*8
+gy 0 Burst Lightning
+gy 1 Burst Lightning
+hand 0 Mysterious Stranger
+do
+cast Mysterious Stranger
+settle
+target gy:Burst Lightning; gy:Burst Lightning
+resolve
+y
+costs 0
+target p1
+settle
+life 1 16
+=== Lumra, Bellow of the Woods 1: in the hand its power is the number of lands
+players 2
+bf 0 Forest*5; Lumra, Bellow of the Woods
+hand 0 Lumra, Bellow of the Woods
+do
+pt Lumra, Bellow of the Woods 5/5
+pt hand:Lumra, Bellow of the Woods 5/5
+=== Vannifar, Evolved Enigma 1, 11: cloaked it is a 2/2 worth nothing, and turned up it stays tapped
+players 2
+bf 0 Vannifar, Evolved Enigma; Wastes*2; Icy Manipulator
+hand 0 Memnite
+do
+until Begin
+mode 0
+settle
+settle
+pt ?Memnite 2/2
+mv ?Memnite 0
+act Icy Manipulator > ?Memnite
+settle
+tapped ?Memnite
+faceup ?Memnite
+tapped Memnite
+pt Memnite 1/1
+=== Vannifar, Evolved Enigma 14: an instant on the battlefield face down is not turned up
+players 2
+bf 0 Vannifar, Evolved Enigma; Mountain; Island*2
+hand 0 Shock; Break Open
+do
+until Begin
+mode 0
+settle
+cards Shock
+settle
+until Main2
+count 0 ?Shock 1
+refuse faceup ?Shock
+=== Wistfulness 1, 5: blue for the evoke cost, its own ability first and a spell before it goes
+players 2
+bf 0 Island*3; Wastes
+hand 0 Wistfulness; Unsummon; Memnite
+do
+cast Wistfulness
+resolve
+order 1,0
+stack 2
+resolve
+cards Forest
+stack 1
+cast Unsummon > Wistfulness
+settle
+size hand 0 3
+=== Glasspool Mimic 13: the mana value of the face that is up, in the hand the front
+players 2
+hand 0 Glasspool Mimic // Glasspool Shore
+do
+mv hand:Glasspool Mimic 3
+land Glasspool Shore
+mv Glasspool Shore 0
+=== Blazing Archon 1: a planeswalker may be attacked
+players 2
+bf 0 Memnite
+bf 1 Blazing Archon; Garruk Wildspeaker
+do
+until Att
+refuse attack Memnite>1
+attack Memnite>Garruk Wildspeaker
+=== Surrak, the Hunt Caller 1: a negative power is counted as it is
+players 2
+bf 0 Surrak, the Hunt Caller; Hill Giant; Char-Rumbler; Memnite
+do
+until Begin
+stack 0
+=== Surrak, the Hunt Caller 2: once activated the power counts no more
+players 2
+bf 0 Dragon-Scarred Bear; Craw Wurm; Forest*2; Island; Goblin Bombardment
+do
+act Dragon-Scarred Bear
+act Goblin Bombardment
+cards Craw Wurm
+target p1
+settle
+stack 0
+=== Faerie Vandal 2: the counter comes after both cards are drawn
+players 2
+bf 0 Faerie Vandal; Island*3
+hand 0 Divination
+do
+cast Divination
+resolve
+stack 1
+size hand 0 2
+resolve
+on Faerie Vandal +1/+1 1
+=== Ainok Guide 1: the mode is chosen as the ability goes on the stack
+players 2
+bf 0 Forest*2; Goblin Bombardment
+hand 0 Ainok Guide
+lib 0 Forest*4
+do
+cast Ainok Guide
+resolve
+mode 0
+stack 1
+act Goblin Bombardment
+target p1
+settle
+count 0 Ainok Guide 0
+stack 0
+=== Summon: Valefor 8: a chapter counted again triggers again, one taken off does not
+players 2
+at 2 1 Main1
+bf 0 Summon: Valefor !klore=2; Vampire Hexmage
+bf 1 Memnite
+do
+pass
+act Vampire Hexmage > Summon: Valefor
+settle
+on Summon: Valefor lore 0
+stack 0
+until 3.Main1
+settle
+zone hand 1 Memnite
+on Summon: Valefor lore 1
+=== Norman Osborn 7: the back name is a name as good as the front one
+players 2
+bf 0 Norman Osborn // Green Goblin; Island; Swamp; Mountain; Wastes*2
+hand 0 Pithing Needle
+do
+cast Pithing Needle
+resolve
+name Green Goblin
+settle
+count 0 Pithing Needle 1
+=== Norman Osborn 2, 3, 15: turned over it has the mana value of that face
+players 2
+bf 0 Norman Osborn // Green Goblin; Island; Swamp; Mountain; Wastes
+gy 0 Norman Osborn // Green Goblin
+do
+mv Norman Osborn 2
+act Norman Osborn
+settle
+mv Green Goblin 4
+mv gy:Norman Osborn 2
+=== Norman Osborn 13: it connives without a break
+players 2
+bf 0 Norman Osborn // Green Goblin
+bf 1 Mountain
+hand 0 Memnite
+hand 1 Shock
+do
+until Att
+attack Norman Osborn>1
+until Dmg
+stack 1
+resolve
+cards Memnite
+on Norman Osborn +1/+1 1
+stack 0
+=== Behemoth's Herald 1: one creature of three colors is not enough
+players 2
+bf 0 Behemoth's Herald; Forest*3; Woolly Thoctar
+do
+refuse act Behemoth's Herald
+=== Behemoth's Herald 2, 3: a multicolored one stands for one color, the Herald for another
+players 2
+bf 0 Behemoth's Herald; Forest*3; Woolly Thoctar; Hill Giant
+lib 0 Godsire; Forest*4
+do
+act Behemoth's Herald
+settle
+cards Godsire
+settle
+count 0 Godsire 1
+count 0 Woolly Thoctar 0
+count 0 Hill Giant 0
+count 0 Behemoth's Herald 0
+=== Ashling's Command 6: kindred counts among the types of a graveyard
+players 2
+bf 0 Nighthawk Scavenger
+gy 1 Ashling's Command
+do
+pt Nighthawk Scavenger 3/3
+=== Raven Eagle 2: the second card of the turn, after both are drawn
+players 2
+bf 0 Raven Eagle; Island*3
+hand 0 Divination
+do
+cast Divination
+resolve
+stack 1
+size hand 0 2
+resolve
+life 1 19
+life 0 21
+=== Fast Forward 5: goaded and without abilities it attacks all the same
+players 4
+bf 0 Mountain*5; Island*2
+bf 1 Grizzly Bears
+hand 0 Fast Forward; Turn to Frog
+do
+cast Fast Forward
+settle
+cast Turn to Frog > Grizzly Bears
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+=== Another Chance 2: a card that was in the graveyard before may come back
+players 2
+bf 0 Swamp*3
+gy 0 Memnite
+lib 0 Forest*2; Hill Giant; Forest*3
+hand 0 Another Chance
+do
+cast Another Chance
+settle
+y
+settle
+cards Memnite
+settle
+zone hand 0 Memnite
+=== Cleric Class 1: two Classes add one each, with a level of its own
+players 2
+bf 0 Cleric Class; Cleric Class; Plains*5; Memnite
+hand 0 Healing Salve
+do
+act Cleric Class#1
+settle
+cast Healing Salve
+mode 0
+target p0
+resolve
+replace 0
+target Memnite
+settle
+life 0 25
+on Memnite +1/+1 1
+=== Impolite Entrance 1: its target gone no card is drawn
+players 2
+bf 0 Mountain; Memnite; Goblin Bombardment
+hand 0 Impolite Entrance
+do
+cast Impolite Entrance > Memnite
+act Goblin Bombardment
+target p1
+settle
+size hand 0 0
+=== Timetwister 1: it is in the graveyard afterwards, not in the library
+players 2
+bf 0 Island*3
+hand 0 Timetwister; Memnite
+gy 0 Ornithopter
+do
+cast Timetwister
+settle
+zone gy 0 Timetwister
+size hand 0 7
+size hand 1 7
+=== Rune-Tail, Kitsune Ascendant 1: flipped it is legendary still
+players 2
+life 0 30
+bf 0 Rune-Tail, Kitsune Ascendant // Rune-Tail's Essence
+do
+is Rune-Tail, Kitsune Ascendant Legendary
+settle
+is Rune-Tail's Essence Legendary
+isnt Rune-Tail's Essence Creature
+=== Thornbite Staff 2, 3: an artifact Shaman is a Shaman, and kindred a type
+players 2
+bf 0 Nighthawk Scavenger; Thornbite Staff
+gy 1 Thornbite Staff
+do
+is Thornbite Staff Shaman
+isnt Thornbite Staff Creature
+pt Nighthawk Scavenger 3/3
+=== Disallow 5: a prowess trigger is a triggered ability
+players 2
+bf 0 Monastery Swiftspear; Mountain
+bf 1 Island*3
+hand 0 Shock
+hand 1 Disallow
+do
+cast Shock > p1
+pass
+cast Disallow > stack:ability of Monastery Swiftspear
+settle
+pt Monastery Swiftspear 1/2
+life 1 18
+=== Blue Mana Battery 1: without counters it makes one mana
+players 2
+bf 0 Blue Mana Battery
+do
+mana Blue Mana Battery
+pool 0 U
+=== Flotsam // Jetsam 13: in the library it has the value of both halves
+players 2
+hand 0 Flotsam // Jetsam
+do
+mv hand:Flotsam // Jetsam 8
+=== Flotsam // Jetsam 5: a Clue that is no token is a Clue
+players 2
+bf 0 Alquist Proft, Master Sleuth; Wrench; Plains; Island*4
+do
+act Alquist Proft, Master Sleuth
+num 1
+settle

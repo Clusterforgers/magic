@@ -1,3 +1,4 @@
+import { isValidElement, type ReactNode } from 'react'
 /**
  * What asks the pending decision and where its detail is drawn: the card of the band's chip, the rules text with the
  * asked clause, the run of triggers it is one of, and whether the decision brings the Stack column forward.
@@ -124,6 +125,26 @@ export function clauseParts(
 export function askedWords(text: string, clause: readonly [number, number] | undefined): string | null {
   const { marked } = clauseParts(text, clause)
   return marked.trim() === '' ? null : marked.trim()
+}
+
+const plain = (words: string): string =>
+  words
+    .toLowerCase()
+    .replace(/^you may /u, '')
+    .replace(/[^\p{L}\p{N}{}+/-]+/gu, ' ')
+    .trim()
+
+/** The words a reader sees in `text`: those of its parts, without what only a screen reader is told. */
+export function seenWords(text: ReactNode): string {
+  if (typeof text === 'string' || typeof text === 'number') return String(text)
+  if (Array.isArray(text)) return text.map(seenWords).join('')
+  if (!isValidElement<{ children?: ReactNode; className?: string }>(text)) return ''
+  return text.props.className === 'sr-only' ? '' : seenWords(text.props.children)
+}
+
+/** Whether `question` says every word of the clause `words`, so quoting it adds nothing. */
+export function saysAll(question: string, words: string): boolean {
+  return ` ${plain(question)} `.includes(` ${plain(words)} `)
 }
 
 const FOLLOW_UPS = [

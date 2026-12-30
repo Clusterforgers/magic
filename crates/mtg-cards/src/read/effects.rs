@@ -703,6 +703,7 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
         Effect::ReduceSpeed { who } => {
             act(ctx, who, "lose", "1 speed, keeping a speed of at least 1")
         }
+        Effect::IncreaseSpeed { who } => act(ctx, who, "increase", "their speed by 1"),
         Effect::RestartGame { keep } => format!(
             "restart the game, leaving in exile each {}, then put those cards onto the battlefield under your control",
             phrase::selector(ctx, keep)

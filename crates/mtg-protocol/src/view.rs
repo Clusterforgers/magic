@@ -1253,6 +1253,9 @@ pub struct StateView {
     #[serde(flatten)]
     pub table: TableView,
     /// Every object the viewer may identify, in id order.
+    // One that equals an earlier one in all but its id crosses the wire short, as in `EventBatch::objects`.
+    #[serde(with = "crate::alike")]
+    #[ts(as = "Vec<ObjectView>")]
     pub objects: Vec<ObjectView>,
 }
 

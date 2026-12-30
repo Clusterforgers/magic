@@ -42,11 +42,8 @@ fn r6008_for_each(
             "one player chooses the words for each player".into(),
         ));
     };
-    let listed = words
-        .iter()
-        .map(|word| shown(word))
-        .collect::<Vec<_>>()
-        .join(" or ");
+    let listed =
+        crate::wording::listed_or(&words.iter().map(|word| shown(word)).collect::<Vec<_>>());
     Ok(in_order(cx, about, cx.scope.controller)?
         .into_iter()
         .map(|player| OptionChooser {
@@ -85,11 +82,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let text = format!(
         "{} {}.",
         if *secret { "Secretly choose" } else { "Choose" },
-        words
-            .iter()
-            .map(|word| shown(word))
-            .collect::<Vec<_>>()
-            .join(" or ")
+        crate::wording::listed_or(&words.iter().map(|word| shown(word)).collect::<Vec<_>>())
     );
     let asked: Vec<OptionChooser> = match about {
         Some(about) => r6008_for_each(cx, who, about, &options, words)?,

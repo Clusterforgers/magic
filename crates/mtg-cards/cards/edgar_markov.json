@@ -10,6 +10,7 @@
         {
           "Triggered": {
             "when": { "SpellCast": { "what": [{ "Subtype": "Vampire" }, "Other"], "by": "You" } },
+            "if": { "Compare": { "left": { "Count": ["This"] }, "op": "Ge", "right": 1 } },
             "effects": [
               {
                 "CreateToken": {

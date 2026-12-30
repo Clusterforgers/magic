@@ -10,7 +10,7 @@
         {
           "Spell": {
             "effects": [
-              { "AddPhase": { "phases": ["Combat", "Combat"] } },
+              { "AddPhase": { "phases": ["Combat", "Combat"], "ce7_after_main": true } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "BeginCombat" } },

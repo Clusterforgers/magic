@@ -93,7 +93,7 @@ pub struct Delayed {
     pub(crate) rules: Arc<Ability>,
     pub(crate) bindings: Bindings,
     /// The permanents its names stand for as they last existed, with what was attached to them (`last_seen`).
-    pub(crate) left: Vec<Snapshot>,
+    pub(crate) left: Arc<Vec<Snapshot>>,
     pub(crate) shield: Option<EffectId>,
     pub(crate) once: bool,
     pub(crate) duration: Duration,
@@ -186,6 +186,17 @@ impl Delayed {
         &self.duration
     }
 
+    /// The player the name was bound to as it was set up; none for any other reference.
+    fn bound_player(&self, who: &mtg_cards::refs::Ref) -> Option<PlayerId> {
+        let mtg_cards::refs::Ref::Bound(name) = who else {
+            return None;
+        };
+        self.bindings
+            .get(name)?
+            .iter()
+            .find_map(|target| target.player())
+    }
+
     /// Whether its duration has run out in `state`, so it no longer waits for anything.
     ///
     /// A delayed trigger of a player who has left the game is gone with them.
@@ -229,18 +240,7 @@ impl Delayed {
             }
             // Ends once the player the name was bound to has finished a turn after the one it was set up in.
             Duration::R6700UntilEndOfTheirNextTurn(who) => {
-                let player = match who {
-                    mtg_cards::refs::Ref::Bound(name) => {
-                        self.bindings.get(name).and_then(|bound| {
-                            bound.iter().find_map(|target| match target {
-                                crate::choose::Target::Player(player) => Some(*player),
-                                crate::choose::Target::Object(_) => None,
-                            })
-                        })
-                    }
-                    _ => None,
-                };
-                player.is_none_or(|player| {
+                self.bound_player(who).is_none_or(|player| {
                     !state.is_alive(player)
                         || state
                             .r379_since
@@ -249,32 +249,31 @@ impl Delayed {
                 })
             }
             // Ends once the player the name was bound to has no counter of the kind, and does not come back.
-            Duration::R122WhilePlayerHasCounter(who, counter) => {
-                let player = match who {
-                    mtg_cards::refs::Ref::Bound(name) => self
-                        .bindings
-                        .get(name)
-                        .and_then(|bound| bound.iter().find_map(|target| target.player())),
-                    _ => None,
-                };
-                player
-                    .and_then(|player| state.player(player))
-                    .is_none_or(|player| player.counters_of(counter) == 0)
-            }
+            Duration::R122WhilePlayerHasCounter(who, counter) => self
+                .bound_player(who)
+                .and_then(|player| state.player(player))
+                .is_none_or(|player| player.counters_of(counter) == 0),
             Duration::WhileSourceOnBattlefield => !state.object(self.source.id).is_some_and(|o| {
                 o.counter() == self.source.counter && o.zone().is_permanent_zone()
             }),
-            // Only an exile lasts until an opponent becomes the monarch and only a continuous effect while its controller
-            // controls the source, and only a permanent that doesn't untap waits for an untap step; a delayed trigger never
-            // does.
+            // "For as long as ~ remains tapped, ... at the beginning of each of your draw steps, ...".
+            Duration::WhileYouControlSource
+            | Duration::WhileSourceTapped
+            | Duration::WhileYouControlSourceTapped => !crate::effects::lasts(
+                state,
+                &self.duration,
+                self.turn,
+                self.controller,
+                Some(self.source),
+            ),
+            // Only an exile lasts until an opponent becomes the monarch, and only a permanent that doesn't untap waits
+            // for an untap step; a delayed trigger never does.
             Duration::UntilOpponentBecomesMonarch
             | Duration::R109ThatCombat(_)
             | Duration::DuringItsControllersNextTurn
             | Duration::UntilItsControllersNextCombatEnds
-            | Duration::WhileYouControlSource
-            | Duration::WhileSourceTapped
+            | Duration::Ce7UntilSourceLeaves
             | Duration::WhileSourceAttached
-            | Duration::WhileYouControlSourceTapped
             | Duration::WhileHasCounter(_)
             | Duration::WhileEnchanted
             | Duration::WhileTapped
@@ -327,7 +326,7 @@ pub(crate) fn fold_created(
             effects: created.effects.clone(),
         }),
         bindings,
-        left: Vec::new(),
+        left: Arc::default(),
         shield: created.shield,
         once: created.once,
         duration: if let Some(until) = &created.until {
@@ -697,5 +696,62 @@ mod tests {
             "each trigger names the delayed trigger set up before it"
         );
         assert_eq!(state.delayed.len(), live + copies);
+    }
+
+    /// A game whose delayed trigger names six creatures.
+    fn six_named() -> (GameState, Vec<ObjectId>) {
+        let six = (0..6).map(|power| creature("Named", power, 7)).collect();
+        let mut game = state(vec![vec![], vec![]], vec![six, vec![]]);
+        let here = game.zone(Zone::Battlefield).to_vec();
+        let named = here
+            .iter()
+            .map(|id| Target::Object(game.object(*id).unwrap().reference()));
+        let event = created(&game, here[0], vec![("them".to_owned(), named.collect())]);
+        apply_event(&mut game, &Event::DelayedTriggerCreated(Box::new(event))).unwrap();
+        (game, here)
+    }
+
+    /// The creatures at `going` leave one after another, each run of them ended by a step.
+    fn leave(game: &mut GameState, here: &[ObjectId], going: &[(usize, bool)]) {
+        for (at, together) in going {
+            let gone = Event::ZoneChanged {
+                object: here[*at],
+                from: Zone::Battlefield,
+                to: Zone::Exile,
+                cause: crate::events::ZoneCause::Moved,
+            };
+            // One that left already is refused.
+            let _ = apply_event(game, &gone);
+            if !together {
+                let step = crate::turn::Step::Main2;
+                apply_event(game, &Event::StepBegan { step }).unwrap();
+            }
+        }
+    }
+
+    proptest::proptest! {
+        /// Copies of a state share what a trigger keeps of the creatures it names, and none sees what left in another:
+        /// each keeps what a game that was never copied does.
+        #[test]
+        fn what_left_in_one_copy_of_a_state_is_not_kept_by_another(
+            before in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..3),
+            one in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..4),
+            other in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..4),
+        ) {
+            let alone = |then: &[(usize, bool)]| {
+                let (mut game, here) = six_named();
+                leave(&mut game, &here, &before);
+                leave(&mut game, &here, then);
+                game.delayed[0].left.to_vec()
+            };
+            let (mut first, here) = six_named();
+            leave(&mut first, &here, &before);
+            let mut second = first.twin();
+            proptest::prop_assert!(Arc::ptr_eq(&first.delayed[0].left, &second.delayed[0].left));
+            leave(&mut first, &here, &one);
+            leave(&mut second, &here, &other);
+            proptest::prop_assert_eq!(first.delayed[0].left.to_vec(), alone(&one));
+            proptest::prop_assert_eq!(second.delayed[0].left.to_vec(), alone(&other));
+        }
     }
 }

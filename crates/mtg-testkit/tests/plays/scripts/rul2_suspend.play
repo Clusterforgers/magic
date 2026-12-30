@@ -6,7 +6,6 @@ lib 0 Forest*9
 lib 1 Forest*5
 do
 suspend Aeon Chronicler
-num 1
 settle
 on exile:Aeon Chronicler time 1
 until 3.Upkeep

@@ -5,9 +5,8 @@ bf 0 Forgotten Ancient !p2; Slippery Bogle; Grizzly Bears
 do
 until 7.Upkeep
 settle
-y
 cards Slippery Bogle
-n
+num 1
 settle
 pt Slippery Bogle 2/2
 pt Forgotten Ancient 1/4

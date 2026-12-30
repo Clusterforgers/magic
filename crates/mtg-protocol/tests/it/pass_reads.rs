@@ -21,7 +21,7 @@ use crate::common;
 const SEATS: usize = 4;
 
 /// The most answers a Commander game is played for: its decks would take thousands to finish.
-const COMMANDER_ANSWERS: usize = 1_500;
+const COMMANDER_ANSWERS: usize = 6_000;
 
 /// The states a Commander game checks at least, playing on until an ability with a key has been on the stack.
 const COMMANDER_STATES: usize = 150;

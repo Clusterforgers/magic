@@ -18,15 +18,19 @@ pub mod combat;
 pub mod deep;
 pub mod endgame;
 pub mod eval;
-mod fights;
+pub mod fights;
 pub mod haunt;
 pub mod knobs;
+mod later;
+mod leavings;
 pub mod naming;
 pub mod needs;
+mod openings;
 pub mod priority;
 pub mod questions;
 mod race;
 pub mod reading;
+mod reckon;
 pub mod rules;
 pub mod satchel;
 mod searches;
@@ -38,6 +42,8 @@ pub mod table;
 pub mod targets;
 pub mod threat;
 pub mod tried;
+mod truce;
+mod untold;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
@@ -291,8 +297,11 @@ impl HeuristicBot {
                 held.push(play.clone());
             }
         }
+        let seen = Seen::new(engine.state(), self.seat);
         for play in &self.played {
-            let most = if priority::spends_mana(engine.state(), play) {
+            let most = if untold::looks(&seen, play) {
+                1
+            } else if priority::spends_mana(engine.state(), play) {
                 SINKS
             } else {
                 REPEATS
@@ -302,6 +311,10 @@ impl HeuristicBot {
             }
         }
         held.extend(self.again.used_up(engine, self.seat));
+        if let Some(DecisionKind::Priority(options)) = engine.decision().map(|asked| &asked.kind) {
+            let plays = priority::plays(&seen, options).into_iter();
+            held.extend(plays.filter(|play| later::stations_early(&seen, play)));
+        }
         held
     }
 

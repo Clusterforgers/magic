@@ -62,7 +62,10 @@ pub(crate) fn r6100_note_struck(state: &mut GameState, source: ObjectId, permane
         return;
     };
     if let Some(shot) = crate::snapshot::snapshot(state, source) {
-        state.r5522.r6100_struck.push((struck, shot));
+        state
+            .r5522
+            .r6100_struck
+            .push((struck, std::sync::Arc::new(shot)));
     }
 }
 

@@ -597,12 +597,24 @@ impl Part {
                 );
                 pick(Kind::Counter, &filter, count, item)?
             }
-            CostItem::RemoveCounters { counter, count, .. } => {
+            // "Remove a counter from this creature": the payer says of which kind, as for a permanent they pick.
+            CostItem::RemoveCounters {
+                counter: None,
+                count,
+                ..
+            } => {
+                let filter = Selector(vec![Pred::This, Pred::HasAnyCounter]);
+                pick(Kind::Counter, &filter, count, item)?
+            }
+            CostItem::RemoveCounters {
+                counter: Some(counter),
+                count,
+                ..
+            } => {
                 let (number, x) = amount(count, item)?;
-                let counter = counter.clone().ok_or("Cost.RemoveCounters.AnyKind")?;
                 (
                     Part::Counters {
-                        counter,
+                        counter: counter.clone(),
                         count: number,
                     },
                     x,
@@ -809,6 +821,13 @@ impl Part {
                     u32::MAX
                 }
             }
+            // "Remove X counters from a creature you control": one permanent loses them all.
+            Part::Pick(pick) if pick.kind == Kind::Counter => pick
+                .candidates(payer)
+                .into_iter()
+                .map(|id| c11c_counter_picks::clj1d_holds(payer.state, &pick.filter, id))
+                .max()
+                .unwrap_or(0),
             Part::Pick(pick) => u32::try_from(pick.candidates(payer).len()).unwrap_or(u32::MAX),
             Part::ExileTop(_) => exile_top::most(payer),
             Part::Exert
@@ -935,6 +954,19 @@ impl Part {
         }
     }
 
+    /// "Choose how many to exile ...": the question of a craft that takes as many materials as its player likes.
+    pub(crate) fn ce8_materials(&self) -> Option<String> {
+        match self {
+            Part::X(inner) => match &**inner {
+                Part::Pick(pick) if pick.kind == Kind::Craft => {
+                    Some(exile::ce8_how_many(&pick.filter))
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// Whether the part taps permanents.
     pub(crate) const fn taps(&self) -> bool {
         match self {
@@ -942,6 +974,30 @@ impl Part {
             Part::X(inner) => inner.taps(),
             _ => false,
         }
+    }
+
+    /// How many objects the part takes when any that match will do, one by one; `None` for a part that takes none, asks for
+    /// a total or a set, or waits for X.
+    pub(crate) fn plain_count(&self) -> Option<usize> {
+        let Part::Pick(pick) = self else {
+            return None;
+        };
+        let total = matches!(
+            pick.kind,
+            Kind::Evidence
+                | Kind::R5511CardTypes
+                | Kind::R6703TotalValue(_)
+                | Kind::Forage
+                | Kind::TapPower
+                | Kind::Craft
+        );
+        let plain = !total
+            && !pick.up_to
+            && !pick.r6702_total
+            && !pick.reads_x
+            && pick.alike.is_none()
+            && pick.r4709_rule().is_none();
+        plain.then_some(pick.takes())
     }
 
     /// Whether the player could pay the part now with `barred` left alone, and the objects it would take, leaving the
@@ -1021,13 +1077,17 @@ impl Part {
             Part::Pick(pick) => {
                 let mut found = pick.candidates(payer);
                 found.sort_by_key(|id| spare.contains(id));
+                if pick.r6702_total {
+                    return r6702_summing_to(payer.state, &found, pick.count);
+                }
                 if let Some(alike) = pick.alike {
                     return r5518_alike::set(payer.state, &found, pick.count, alike);
                 }
                 let mut groups = pick.r4709_groups(payer.state, &found).into_iter();
                 let mut taken = std::collections::BTreeSet::new();
                 found.retain(|_| groups.next().is_none_or(|group| taken.insert(group)));
-                (found.len() >= pick.count).then(|| found.into_iter().take(pick.count).collect())
+                let least = pick.takes();
+                (found.len() >= least).then(|| found.into_iter().take(least).collect())
             }
             // Craft takes at least the fewest materials its pick holds before X is announced.
             Part::X(inner) => match &**inner {
@@ -1074,7 +1134,7 @@ impl Part {
             Part::Spend { counter, count } => spend::events(player, counter, *count),
             Part::Mill(amount) => mill::events(state, player, *amount),
             Part::Draw(amount) => draw::events(state, player, *amount),
-            Part::DiscardRandom(amount) => random::events(state, player, *amount),
+            Part::DiscardRandom(amount) => random::events(state, player, source, *amount),
             Part::Damage(amount) => damage::events(state, player, source, *amount),
             Part::OthersGainLife(amount) => r286_others_gain(state, player, *amount),
             // The opponent is chosen as the cost is paid; its life comes with the choices (`r109_opponent_gains`).
@@ -1239,7 +1299,9 @@ impl Payer<'_> {
         from.filter(|id| !self.barred.contains(id) && keep(*id))
             .filter(|id| {
                 self.state.object(*id).is_some_and(|object| {
-                    named.iter().all(|only| only.contains(&object.reference()))
+                    let it = object.reference();
+                    named.only.iter().all(|only| only.contains(&it))
+                        && !named.others.iter().any(|others| others.contains(&it))
                         && scope.selects(&filter, object.reference()).unwrap_or(false)
                 })
             })
@@ -1247,12 +1309,9 @@ impl Payer<'_> {
     }
 
     /// The objects each name in `filter` stands for while a resolution asks for the payment ("you may exile it": the
-    /// card that died), and the rest of the filter; a cost of announcing names nothing a resolution does.
-    fn clread16_named<'f>(
-        &self,
-        filter: &'f Selector,
-    ) -> (Vec<Vec<ObjectRef>>, std::borrow::Cow<'f, Selector>) {
-        let mut named = Vec::new();
+    /// card that died), those it keeps out ("another nonland permanent"), and the rest of the filter; a cost of announcing names nothing a resolution does.
+    fn clread16_named<'f>(&self, filter: &'f Selector) -> (Named, std::borrow::Cow<'f, Selector>) {
+        let mut named = Named::default();
         if self.pays != crate::r4707_pay_costs::PaysFor::Effect {
             return (named, std::borrow::Cow::Borrowed(filter));
         }
@@ -1260,15 +1319,19 @@ impl Payer<'_> {
             .0
             .iter()
             .filter(|pred| {
+                let (is, named_in) = match pred {
+                    Pred::Not(inner) => (&**inner, &mut named.others),
+                    pred => (*pred, &mut named.only),
+                };
                 let Pred::Is(
                     name @ (Ref::Arrived { .. } | Ref::Triggering | Ref::Bound(_) | Ref::Target(_)),
-                ) = pred
+                ) = is
                 else {
                     return true;
                 };
                 match crate::resolve::clread16_named_now(self.state, name) {
                     Some(objects) => {
-                        named.push(objects);
+                        named_in.push(objects);
                         false
                     }
                     None => true,
@@ -1276,11 +1339,20 @@ impl Payer<'_> {
             })
             .cloned()
             .collect();
-        if named.is_empty() {
+        if named.only.is_empty() && named.others.is_empty() {
             return (named, std::borrow::Cow::Borrowed(filter));
         }
         (named, std::borrow::Cow::Owned(Selector(rest)))
     }
+}
+
+/// What the names in the filter of a payment stand for while a resolution asks for it.
+#[derive(Default)]
+struct Named {
+    /// The objects of each name the pick must be among.
+    only: Vec<Vec<ObjectRef>>,
+    /// The objects of each name the pick must not be among.
+    others: Vec<Vec<ObjectRef>>,
 }
 
 /// The largest X a pick whose filter reads X is tried with: more than any mana value or count a game has.
@@ -1322,6 +1394,14 @@ impl Kind {
 }
 
 impl Pick {
+    /// How many objects a pick that asks for no total takes: one permanent loses all the counters of a cost.
+    fn takes(&self) -> usize {
+        match self.kind {
+            Kind::Counter => self.count.min(1),
+            _ => self.count,
+        }
+    }
+
     /// The pick once X is announced as `x`: its filter reads `x` in the place of X.
     fn r301_at(&self, x: u32) -> Pick {
         Pick {
@@ -1370,12 +1450,11 @@ impl Pick {
             Kind::Reveal => reveal::candidates(payer, &self.filter),
             Kind::Tap => tap::candidates(payer, &self.filter),
             Kind::TapPower => tap::crew_candidates(payer, &self.filter),
-            Kind::Return | Kind::Blight(_) | Kind::ExilePermanent => {
-                bounce::candidates(payer, &self.filter)
-            }
+            Kind::Return | Kind::Blight(_) => bounce::candidates(payer, &self.filter),
+            Kind::ExilePermanent => bounce::exile_candidates(payer, &self.filter),
             Kind::ExileSpell => r5512_exile_spell::candidates(payer, &self.filter),
             Kind::Untap => untap::candidates(payer, &self.filter),
-            Kind::Counter => c11c_counter_picks::c11c_candidates(payer, &self.filter),
+            Kind::Counter => c11c_counter_picks::c11c_candidates(payer, &self.filter, self.count),
             Kind::ExileAny | Kind::R113BottomAny => exile::candidates_any(payer, &self.filter),
             Kind::Behold(_) => behold::candidates(payer, &self.filter),
             Kind::R6012Choose => r6012_choose::candidates(payer, &self.filter),
@@ -1421,7 +1500,7 @@ impl Pick {
             return false;
         }
         if self.r6702_total {
-            return !r6702_sums_to(state, candidates, self.count);
+            return r6702_summing_to(state, candidates, self.count).is_none();
         }
         if let Some(alike) = self.alike {
             return !r5518_alike::r5518_has_set(state, candidates, self.count, alike);
@@ -1443,7 +1522,7 @@ impl Pick {
                 usize::try_from(r5511_card_types::r5511_types_among(state, candidates))
                     .is_ok_and(|among| among < self.count)
             }
-            _ => candidates.len() < self.count,
+            _ => candidates.len() < self.takes(),
         }
     }
 
@@ -1478,6 +1557,7 @@ impl Pick {
                 groups.dedup();
                 candidates.len() == self.count && groups.len() == self.count
             }
+            Kind::Counter if self.count > 1 => candidates.len() == 1,
             _ => {
                 candidates.len() == self.count
                     && self
@@ -1532,6 +1612,9 @@ impl Pick {
             Kind::TapPower | Kind::Evidence | Kind::R5511CardTypes | Kind::R6703TotalValue(_)
         ) {
             return (1, u32::try_from(offered).unwrap_or(u32::MAX));
+        }
+        if self.kind == Kind::Counter {
+            return (1, 1);
         }
         if self.kind == Kind::Forage {
             let most = u32::try_from(forage::CARDS.min(offered)).unwrap_or(u32::MAX);
@@ -1641,7 +1724,7 @@ impl Pick {
                 crate::wording::sacrifice_up_to(&self.filter, self.count)
             }
             Kind::Sacrifice => crate::wording::sacrifice(&self.filter, self.count),
-            Kind::Discard => crate::wording::discard(self.count),
+            Kind::Discard => crate::wording::discard_matching(&self.filter, self.count),
             Kind::Exile => exile::text(&self.filter, self.count),
             Kind::ExileHand => exile_hand::text(&self.filter, self.count),
             Kind::Reveal => reveal::text(&self.filter, self.count),
@@ -1685,6 +1768,9 @@ impl Pick {
             Kind::R113BottomAny => to_library::events(state, ZoneKind::Graveyard, true, object),
             Kind::Blight(count) => blight::events(state, object, count),
             Kind::Behold(true) => behold::exile_events(state, player, object),
+            Kind::Counter => (0..self.count)
+                .filter_map(|_| self.event(state, player, object, kinds))
+                .collect(),
             _ => self
                 .event(state, player, object, kinds)
                 .into_iter()
@@ -1787,24 +1873,33 @@ fn r286_others_gain(state: &GameState, payer: PlayerId, amount: u32) -> Vec<Even
         .collect()
 }
 
-/// Whether some of `candidates`, at least one, have mana values that add up to exactly `total` (a subset sum).
-fn r6702_sums_to(state: &GameState, candidates: &[ObjectId], total: usize) -> bool {
-    let mut reachable = vec![false; total + 1];
-    let mut any = false;
-    for value in candidates.iter().map(|id| evidence::value_of(state, *id)) {
-        let Ok(value) = usize::try_from(value) else {
+/// Some of `candidates`, at least one, whose mana values add up to exactly `total`, those named first if they do (a
+/// subset sum); none if no choice does.
+fn r6702_summing_to(
+    state: &GameState,
+    candidates: &[ObjectId],
+    total: usize,
+) -> Option<Vec<ObjectId>> {
+    let mut reached: Vec<Option<Vec<ObjectId>>> = vec![None; total + 1];
+    for id in candidates {
+        let Ok(value) = usize::try_from(evidence::value_of(state, *id)) else {
             continue;
         };
-        if value > total {
-            continue;
-        }
         for at in (value..=total).rev() {
-            if reachable[at - value] {
-                reachable[at] = true;
+            if reached[at].is_some() {
+                continue;
             }
+            let mut with = if at == value {
+                Vec::new()
+            } else {
+                let Some(before) = reached[at - value].clone() else {
+                    continue;
+                };
+                before
+            };
+            with.push(*id);
+            reached[at] = Some(with);
         }
-        reachable[value] = true;
-        any |= value == total;
     }
-    any || reachable[total]
+    reached.pop().flatten()
 }

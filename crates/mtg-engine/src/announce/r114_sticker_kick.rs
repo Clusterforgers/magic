@@ -4,11 +4,14 @@
 //! then; a spell its caster does not own gets the ticket and no sticker. The spell keeps the choices in
 //! `CostTaken.r114_stickers`, and the cast logs the tickets and stickers before `SpellCast` (`cast::spell_events`).
 
+use mtg_cards::ability::Sticker;
+use mtg_core::ids::ObjectId;
+
 use super::{Ctx, Next, What, Work};
 use crate::choose::{ChoiceOption, OptionOptions, R114StickerKick};
 use crate::decision::DecisionKind;
 use crate::keywords::OptionalKind;
-use crate::un34_stickers::{StickerAt, r114_unused, sticker_text, ticket};
+use crate::un34_stickers::{StickerAt, ce7_places_in, r114_unused, sticker_text, ticket};
 
 /// The indices among the optional costs of the sticker kickers chosen, in the order chosen.
 fn kicks(ctx: &Ctx<'_>, work: &Work<'_>) -> Vec<usize> {
@@ -52,6 +55,47 @@ fn offered(ctx: &Ctx<'_>, work: &Work<'_>) -> Vec<StickerAt> {
         .collect()
 }
 
+/// Asks where in the spell's name the name sticker chosen last goes (CR 123.6b), after the ones chosen before it have
+/// their places; `None` once it has its own or is of another kind.
+fn ce7_place(ctx: &Ctx<'_>, work: &mut Work<'_>, spell: ObjectId) -> Option<Next> {
+    let words = |kick: &R114StickerKick| match ctx.state.sticker(kick.sticker?)? {
+        Sticker::Name { words, .. } => Some(words.clone()),
+        _ => None,
+    };
+    let kicks = work.choices.r114_stickers();
+    let (last, before) = kicks.split_last()?;
+    if last.ce7_after.is_some() {
+        return None;
+    }
+    let added = words(last)?;
+    let mut name = ctx.state.name_of(spell).unwrap_or_default();
+    for kick in before {
+        if let Some(words) = words(kick) {
+            let places = ce7_places_in(&name, &words);
+            let at = usize::try_from(kick.ce7_after.unwrap_or(0)).unwrap_or(0);
+            name = places.into_iter().nth(at).unwrap_or(name);
+        }
+    }
+    work.done.w2f_kind_picked = None;
+    if let Some(pick) = work.done.r114_picked.take() {
+        work.choices
+            .ce7_place_kick(u32::try_from(pick).unwrap_or(0));
+        return None;
+    }
+    Some(
+        ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
+            source: ctx.source,
+            options: ce7_places_in(&name, &added)
+                .into_iter()
+                .map(ChoiceOption::Label)
+                .collect(),
+            text: "Choose where in the name the sticker goes.".to_owned(),
+            can_cancel: ctx.can_cancel(),
+        })),
+    )
+}
+
 /// Settles the sticker of each sticker kicker paid, asking with `ChooseOption` (no sticker first); `None` once every one
 /// is settled or the spell pays none.
 pub(super) fn r114_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
@@ -63,6 +107,9 @@ pub(super) fn r114_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         .state
         .object(*spell)
         .is_some_and(|object| object.owner() == ctx.player);
+    if let Some(next) = ce7_place(ctx, work, *spell) {
+        return Some(next);
+    }
     while let Some(&cost) = kicks.get(work.choices.r114_stickers().len()) {
         let stickers = if owned {
             offered(ctx, work)
@@ -73,6 +120,7 @@ pub(super) fn r114_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             work.choices.r114_add_kick(R114StickerKick {
                 cost,
                 sticker: None,
+                ce7_after: None,
             });
             continue;
         }
@@ -83,8 +131,14 @@ pub(super) fn r114_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 0 => None,
                 at => Some(*stickers.get(at - 1)?),
             };
-            work.choices
-                .r114_add_kick(R114StickerKick { cost, sticker });
+            work.choices.r114_add_kick(R114StickerKick {
+                cost,
+                sticker,
+                ce7_after: None,
+            });
+            if let Some(next) = ce7_place(ctx, work, *spell) {
+                return Some(next);
+            }
             continue;
         }
         let mut options = vec![ChoiceOption::Label("Put no sticker on it".to_owned())];

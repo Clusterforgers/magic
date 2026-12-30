@@ -32,9 +32,9 @@ afterEach(() => {
 
 describe('the Back button', () => {
   it.each([
-    ['Main1', 'Back to Precombat main', 2],
-    ['BeginCombat', 'Back to Beginning of combat', 4],
-    ['End', 'Back to End step', 4],
+    ['Main1', 'Back to main phase', 2],
+    ['BeginCombat', 'Back to combat', 4],
+    ['End', 'Back to end step', 4],
   ] as const)('names the step %s and sends GoBack once', async (step, words, seats) => {
     const { goBack, dock, user } = renderGoBack({ goBackOffer: offerOf(step) }, seats)
     const button = within(dock()).getByRole('button', { name: words })
@@ -201,6 +201,6 @@ describe('the words', () => {
   })
 
   it('labels the button with the step', () => {
-    expect(goBackLabel('Main2')).toBe('Back to Postcombat main')
+    expect(goBackLabel('Main2')).toBe('Back to second main')
   })
 })

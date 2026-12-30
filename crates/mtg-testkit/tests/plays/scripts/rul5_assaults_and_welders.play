@@ -1,0 +1,869 @@
+=== Relentless Assault 1: outside a main phase it only untaps
+players 2
+bf 0 Vedalken Orrery; Memnite; Mountain*4
+hand 0 Relentless Assault
+do
+until 1.Att
+attack Memnite>1
+until Dmg
+cast Relentless Assault
+settle
+untapped Memnite
+until Main2
+until End
+turn 1 0
+life 1 19
+=== Relentless Assault 1: in the main phase a second combat
+players 2
+bf 0 Memnite; Mountain*4
+hand 0 Relentless Assault
+do
+until Att
+attack Memnite>1
+settle
+until Main2
+cast Relentless Assault
+settle
+until Att
+attack Memnite>1
+settle
+until Main2
+life 1 18
+=== Relentless Assault 2: once each turn is done, each combat is not
+players 2
+bf 0 Berserkers of Blood Ridge; Juggernaut; Mountain*4
+hand 0 Relentless Assault
+do
+until Att
+attack Berserkers of Blood Ridge>1; Juggernaut>1
+settle
+until Main2
+cast Relentless Assault
+settle
+until Att
+refuse attack -
+=== Relentless Assault 3: in an opponent's turn the opponent attacks again
+players 2
+at 2 1 Main1
+bf 0 Vedalken Orrery; Mountain*4
+bf 1 Memnite
+hand 0 Relentless Assault
+do
+until Att
+attack Memnite>0
+settle
+until Main2
+pass
+cast Relentless Assault
+settle
+untapped Memnite
+until Att
+attack Memnite>0
+settle
+until Main2
+life 0 18
+=== Relentless Assault 4: attack triggers in each combat
+players 2
+bf 0 Audacious Thief; Mountain*4
+hand 0 Relentless Assault
+do
+until Att
+attack Audacious Thief>1
+settle
+until Main2
+cast Relentless Assault
+settle
+until Att
+attack Audacious Thief>1
+settle
+until Main2
+size hand 0 2
+=== Tergrid, God of Fright 5: an Aura on a hexproof creature
+players 2
+bf 0 Tergrid, God of Fright // Tergrid's Lantern; Slippery Bogle; Swamp
+hand 0 Duress
+hand 1 Rancor
+do
+cast Duress > p1
+settle
+y
+settle
+cards Slippery Bogle
+settle
+attached Rancor to Slippery Bogle
+count 0 Rancor 1
+=== Tergrid, God of Fright 14: the back's name stops the back alone
+players 2
+at 2 1 Main1
+bf 0 Swamp*5
+bf 1 Plains; Island
+hand 0 Tergrid, God of Fright // Tergrid's Lantern
+hand 1 Meddling Mage
+do
+cast Meddling Mage
+settle
+name Tergrid's Lantern
+settle
+until 3.Main1
+cannot cast Tergrid's Lantern
+can cast Tergrid, God of Fright
+=== Ashling, Flame Dancer 4: each copy triggers
+players 2
+bf 0 Ashling, Flame Dancer; Mountain*3
+hand 0 Grapeshot; Shock; Forest*5
+do
+cast Shock > p1
+settle
+cards Forest
+settle
+cast Grapeshot > p1
+ask order-triggers
+order
+stack 3
+resolve
+target -
+event SpellCopied
+stack 4
+=== Renewed Solidarity 1: the copy without counters, untapped
+players 2
+bf 0 Plains*3; Forest*3; Mountain*2
+hand 0 Renewed Solidarity; Raise the Alarm; Travel Preparations
+do
+cast Renewed Solidarity
+settle
+opt Soldier
+cast Raise the Alarm
+settle
+cast Travel Preparations > Soldier; Soldier
+settle
+until End
+settle
+count 0 Soldier 4
+on Soldier +1/+1 1
+on Soldier~2 +1/+1 1
+on Soldier~3 +1/+1 0
+on Soldier~4 +1/+1 0
+=== Renewed Solidarity 2: a token copying something else, 3 its entering triggers
+players 2
+bf 0 Plains*3; Island*3; Elvish Visionary
+hand 0 Renewed Solidarity; Cackling Counterpart
+do
+cast Renewed Solidarity
+settle
+opt Elf
+cast Cackling Counterpart > Elvish Visionary
+settle
+size hand 0 1
+until End
+settle
+count 0 Elvish Visionary 3
+size hand 0 2
+=== Feldon of the Third Path 1: as printed, an artifact too
+players 2
+bf 0 Feldon of the Third Path; Mountain*3
+gy 0 Serra Angel
+do
+act Feldon of the Third Path > gy:Serra Angel
+settle
+pt Serra Angel 4/4
+is Serra Angel Artifact
+is Serra Angel Haste
+until 2.Main1
+count 0 Serra Angel 0
+=== Feldon of the Third Path 2: X is 0
+players 2
+bf 0 Feldon of the Third Path; Mountain*3; Glorious Anthem
+gy 0 Hangarback Walker
+do
+act Feldon of the Third Path > gy:Hangarback Walker
+settle
+mv Hangarback Walker 0
+pt Hangarback Walker 1/1
+=== Feldon of the Third Path 3: entering triggers and entering with counters
+players 2
+bf 0 Feldon of the Third Path; Mountain*3
+gy 0 Spike Feeder
+do
+act Feldon of the Third Path > gy:Spike Feeder
+settle
+pt Spike Feeder 2/2
+=== Feldon of the Third Path 3: a trigger of entering
+players 2
+bf 0 Feldon of the Third Path; Mountain*3
+gy 0 Elvish Visionary
+do
+act Feldon of the Third Path > gy:Elvish Visionary
+settle
+size hand 0 1
+=== Feldon of the Third Path 4: a copy of the token is an artifact without haste and stays
+players 2
+bf 0 Feldon of the Third Path; Mountain*3; Island*2; Tormod's Crypt
+gy 0 Serra Angel
+hand 0 Phantasmal Image
+do
+act Feldon of the Third Path > gy:Serra Angel
+settle
+act Tormod's Crypt > p0
+settle
+cast Phantasmal Image
+settle
+cards Serra Angel
+settle
+is Serra Angel~2 Artifact
+isnt Serra Angel~2 Haste
+until 2.Main1
+count 0 Serra Angel 1
+=== Feldon of the Third Path 5: doubled, both hasty, both sacrificed
+players 2
+bf 0 Feldon of the Third Path; Mountain*3; Doubling Season
+gy 0 Serra Angel
+do
+act Feldon of the Third Path > gy:Serra Angel
+settle
+count 0 Serra Angel 2
+is Serra Angel Haste
+is Serra Angel~2 Haste
+until 2.Main1
+count 0 Serra Angel 0
+=== Fiery Confluence 1: in the order written
+players 2
+bf 0 Mountain*4
+bf 1 Ornithopter !p1; Steel Overseer
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 0,1,2
+target Ornithopter
+settle
+count 1 Ornithopter 0
+count 1 Steel Overseer 0
+life 1 18
+=== Fiery Confluence 1: the same mode three times
+players 2
+bf 0 Mountain*4
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 1,1,1
+settle
+life 1 14
+=== Fiery Confluence 4: nothing in between
+players 2
+bf 0 Mountain*4
+bf 1 Memnite; Viscera Seer
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 0,1,1
+pass
+pass
+ask priority 0
+count 1 Memnite 0
+life 1 16
+=== Orim's Chant 4: the copy of a kicked spell is kicked
+players 2
+bf 0 Plains*2; Island*2; Memnite
+hand 0 Orim's Chant; Twincast
+do
+cast Orim's Chant
+costs 0
+target p1
+cast Twincast > stack:Orim's Chant
+resolve
+y
+target p1
+resolve
+stack 1
+until 1.Main2
+turn 1 0
+untapped Memnite
+until Att
+=== Goblin Welder 1: the artifact gone in response
+players 2
+bf 0 Goblin Welder; Ornithopter
+bf 1 Mountain*2
+gy 0 Wurmcoil Engine
+hand 1 Smash to Smithereens
+do
+act Goblin Welder > Ornithopter | gy:Wurmcoil Engine
+pass
+cast Smash to Smithereens > Ornithopter
+settle
+count 0 Wurmcoil Engine 0
+zone gy 0 Ornithopter; Wurmcoil Engine
+=== Goblin Welder 1: the card gone in response, nothing sacrificed
+players 2
+bf 0 Goblin Welder; Ornithopter
+bf 1 Tormod's Crypt
+gy 0 Wurmcoil Engine
+do
+act Goblin Welder > Ornithopter | gy:Wurmcoil Engine
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Ornithopter 1
+=== Cultivator Colossus 1: landfall waits until it is all done
+players 2
+bf 0 Forest*7; Lotus Cobra
+hand 0 Cultivator Colossus; Island; Swamp
+do
+cast Cultivator Colossus
+settle
+y
+cards Island
+settle
+y
+cards Swamp
+ask yes-no 0
+stack 1
+n
+stack 2
+
+=== Cultivator Colossus 2: until declined
+players 2
+bf 0 Forest*7
+hand 0 Cultivator Colossus; Island; Swamp
+lib 0 Memnite*5
+do
+cast Cultivator Colossus
+settle
+y
+cards Island
+settle
+n
+settle
+pt Cultivator Colossus 8/8
+size hand 0 2
+=== Blood Moon 1: no trigger of entering
+players 2
+bf 0 Blood Moon
+hand 0 Radiant Fountain
+do
+land Radiant Fountain
+stack 0
+life 0 20
+=== Blood Moon 2: it enters untapped and asks nothing
+players 2
+bf 0 Blood Moon
+hand 0 Cavern of Souls
+do
+land Cavern of Souls
+ask priority 0
+is Cavern of Souls Mountain
+=== Blood Moon 2: a land that would enter tapped
+players 2
+bf 0 Blood Moon
+hand 0 Selesnya Guildgate
+do
+land Selesnya Guildgate
+untapped Selesnya Guildgate
+=== Blood Moon 3: other types and abilities are gone, red mana comes
+players 2
+bf 0 Blood Moon; Tropical Island; Mishra's Factory
+do
+is Tropical Island Mountain
+isnt Tropical Island Forest
+isnt Tropical Island Island
+mana Tropical Island for R
+pool 0 R
+cannot act Mishra's Factory
+=== Blood Moon 4: neither basic nor named so, still legendary
+players 2
+bf 0 Blood Moon; Karakas
+hand 0 Karakas
+do
+is Karakas Legendary
+isnt Karakas Basic
+land Karakas
+settle
+cards Karakas
+settle
+count 0 Karakas 1
+=== Siege-Gang Commander 1: itself too
+players 2
+bf 0 Siege-Gang Commander; Mountain*2
+do
+act Siege-Gang Commander > p1
+settle
+count 0 Siege-Gang Commander 0
+life 1 18
+=== Brass's Tunnel-Grinder 17: descended before it came
+players 2
+bf 0 Mountain*4; Memnite
+hand 0 Shock; Brass's Tunnel-Grinder // Tecutlan, the Searing Rift
+do
+cast Shock > Memnite
+settle
+cast Brass's Tunnel-Grinder
+settle
+until End
+settle
+on Brass's Tunnel-Grinder bore 1
+=== Elvish Warmaster 1: two Elves at once, one token
+players 2
+bf 0 Elvish Warmaster; Forest*2; Swamp*2
+hand 0 Hunting Triad
+do
+cast Hunting Triad
+settle
+count 0 Elf Warrior 4
+=== Elvish Warmaster 2: once a turn, countered or not
+players 2
+bf 0 Elvish Warmaster; Forest*3; Island*2
+hand 0 Llanowar Elves; Elvish Mystic; Stifle
+do
+cast Llanowar Elves
+resolve
+stack 1
+cast Stifle > ability of Elvish Warmaster
+settle
+cast Elvish Mystic
+settle
+count 0 Elf Warrior 0
+=== Elvish Warmaster 3: only the Elves there as it resolves
+players 2
+bf 0 Elvish Warmaster; Llanowar Elves; Forest*8
+hand 0 Elvish Mystic
+do
+act Elvish Warmaster
+settle
+cast Elvish Mystic
+settle
+pt Llanowar Elves 3/3
+is Llanowar Elves Deathtouch
+pt Elvish Mystic 1/1
+isnt Elvish Mystic Deathtouch
+=== Death Baron 1: Skeleton and Zombie, one bonus
+players 2
+bf 0 Death Baron; Drudge Skeletons; Walking Corpse; Amoeboid Changeling
+do
+pt Drudge Skeletons 2/2
+act Amoeboid Changeling > Drudge Skeletons
+settle
+is Drudge Skeletons Zombie
+pt Drudge Skeletons 2/2
+pt Walking Corpse 3/3
+=== Death Baron 1: a Changeling is both
+players 2
+bf 0 Death Baron; Woodland Changeling
+do
+pt Woodland Changeling 3/3
+=== Death Baron 2: itself only as a Skeleton
+players 2
+bf 0 Death Baron; Island
+hand 0 Amoeboid Changeling
+do
+pt Death Baron 2/2
+isnt Death Baron Deathtouch
+=== Death Baron 2: made every type
+players 2
+bf 0 Death Baron; Amoeboid Changeling
+do
+act Amoeboid Changeling > Death Baron
+settle
+pt Death Baron 3/3
+is Death Baron Deathtouch
+=== Death Baron 3: the damage of before kills once the Baron is gone
+players 2
+bf 0 Death Baron; Walking Corpse; Mountain; Swamp*3
+hand 0 Shock; Murder
+do
+cast Shock > Walking Corpse
+settle
+count 0 Walking Corpse 1
+cast Murder > Death Baron
+settle
+count 0 Walking Corpse 0
+=== Deepglow Skate 1: other counter effects apply to the ones added
+players 2
+bf 0 Grizzly Bears !p2; Doubling Season; Island*5
+hand 0 Deepglow Skate
+do
+cast Deepglow Skate
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 6
+=== Deepglow Skate 2: no target at all
+players 2
+bf 0 Grizzly Bears !p2; Island*5
+hand 0 Deepglow Skate
+do
+cast Deepglow Skate
+settle
+target -
+settle
+on Grizzly Bears +1/+1 2
+=== Deepglow Skate 3: every kind
+players 2
+bf 0 Grizzly Bears !p2 !c3; Island*5
+bf 1 Memnite !kstun=1
+hand 0 Deepglow Skate
+do
+cast Deepglow Skate
+settle
+target Grizzly Bears; Memnite
+settle
+on Grizzly Bears +1/+1 4
+on Grizzly Bears charge 6
+on Memnite stun 2
+=== Felidar Guardian 2: counters, Auras and Equipment are gone
+players 2
+bf 0 Memnite !p2; Pacifism !a0.0; Bonesplitter !a0.0; Plains*4
+hand 0 Felidar Guardian
+do
+cast Felidar Guardian
+settle
+target Memnite
+settle
+y
+settle
+pt Memnite 1/1
+zone gy 0 Pacifism
+count 0 Bonesplitter 1
+=== Void Winnower 2: X counts on the stack
+players 2
+at 2 1 Main1
+bf 0 Void Winnower
+bf 1 Wastes*6
+hand 1 Endless One
+do
+cast Endless One
+refuse num 6
+num 5
+settle
+pt Endless One 5/5
+=== Void Winnower 3: on the battlefield X is 0
+players 2
+bf 0 Void Winnower; Memnite
+bf 1 Endless One !p5; Mistcutter Hydra !p3
+do
+until Att
+attack Memnite>1
+until Blk
+refuse block Endless One>Memnite
+block Mistcutter Hydra>Memnite
+=== Void Winnower 4: face down is 0
+players 2
+at 2 1 Main1
+bf 0 Void Winnower
+bf 1 Forest*3
+hand 1 Hooded Hydra
+do
+cast Hooded Hydra
+refuse opt 1
+=== Sublime Epiphany 3: equipping countered
+players 2
+bf 0 Island*6
+bf 1 Memnite; Bonesplitter; Forest
+hand 0 Sublime Epiphany
+at 2 1 Main1
+do
+act Bonesplitter > Memnite
+pass
+cast Sublime Epiphany
+mode 1,4
+target ability of Bonesplitter | p0
+settle
+pt Memnite 1/1
+size hand 0 1
+=== Sublime Epiphany 5: one target gone, the rest goes on
+players 2
+bf 0 Island*6; Memnite; Viscera Seer
+bf 1 Ornithopter
+hand 0 Sublime Epiphany
+do
+cast Sublime Epiphany
+mode 2,3,4
+target Ornithopter | Memnite | p0
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+zone hand 1 Ornithopter
+count 0 Memnite 0
+size hand 0 1
+=== Sublime Epiphany 6: static abilities and later activations are untouched
+players 2
+bf 0 Island*6
+bf 1 Prodigal Sorcerer; Voltaic Key; Forest; Glorious Anthem
+hand 0 Sublime Epiphany
+at 2 1 Main1
+do
+act Voltaic Key > Voltaic Key
+pass
+cast Sublime Epiphany
+mode 1,4
+target ability of Voltaic Key | p0
+settle
+pt Prodigal Sorcerer 2/2
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+=== Sublime Epiphany 4: printed, without counters, untapped
+players 2
+bf 0 Island*6; Grizzly Bears !p2 !t
+hand 0 Sublime Epiphany
+do
+cast Sublime Epiphany
+mode 3
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+untapped Grizzly Bears~2
+pt Grizzly Bears~2 2/2
+=== Sublime Epiphany 8: X is 0 in the copy
+players 2
+bf 0 Island*6; Hangarback Walker !p2; Glorious Anthem
+hand 0 Sublime Epiphany
+do
+cast Sublime Epiphany
+mode 3
+target Hangarback Walker
+settle
+pt Hangarback Walker~2 1/1
+=== Sublime Epiphany 9: no mode twice
+players 2
+bf 0 Island*6
+hand 0 Sublime Epiphany
+do
+cast Sublime Epiphany
+refuse mode 4,4
+mode 4
+target p0
+settle
+size hand 0 1
+=== Sublime Epiphany 10: a copy of a token
+players 2
+bf 0 Island*6; Plains*2
+hand 0 Sublime Epiphany; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Sublime Epiphany
+mode 3
+target Soldier
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+=== Sublime Epiphany 13: in the order written, on the battlefield while the spell is countered
+players 2
+bf 0 Island*6
+bf 1 Glorious Anthem; Memnite; Mountain
+hand 0 Sublime Epiphany
+hand 1 Shock
+at 2 1 Main1
+do
+cast Shock > p0
+pass
+cast Sublime Epiphany
+mode 0,2,4
+target stack:Shock | Memnite | p0
+settle
+life 0 20
+zone hand 1 Memnite
+size hand 0 1
+=== Sublime Epiphany 15: a copy of a copy
+players 2
+bf 0 Island*8; Serra Angel
+hand 0 Sublime Epiphany; Clone
+do
+cast Sublime Epiphany
+mode 3
+target Serra Angel
+settle
+count 0 Serra Angel 2
+=== Chainer, Nightmare Adept 1: the card is chosen later
+players 2
+bf 0 Chainer, Nightmare Adept; Forest*2; Swamp*2
+gy 0 Grizzly Bears
+hand 0 Llanowar Elves
+do
+act Chainer, Nightmare Adept
+settle
+cast gy:Llanowar Elves
+settle
+is Llanowar Elves Haste
+cannot cast gy:Grizzly Bears
+=== Chainer, Nightmare Adept 2: at a sorcery's time only, unless it has flash
+players 2
+at 1 0 Upkeep
+bf 0 Chainer, Nightmare Adept; Forest*4
+gy 0 Grizzly Bears; Briarpack Alpha
+hand 0 Forest
+do
+act Chainer, Nightmare Adept
+settle
+cannot cast gy:Grizzly Bears
+can cast gy:Briarpack Alpha
+=== Chainer, Nightmare Adept 3: left and returned, two permissions
+players 2
+bf 0 Chainer, Nightmare Adept; Forest*4; Plains
+gy 0 Grizzly Bears; Runeclaw Bear
+hand 0 Forest*2; Cloudshift
+do
+act Chainer, Nightmare Adept
+cards Forest
+settle
+cast Cloudshift > Chainer, Nightmare Adept
+settle
+act Chainer, Nightmare Adept
+settle
+cast gy:Grizzly Bears
+settle
+cast gy:Runeclaw Bear
+settle
+count 0 Runeclaw Bear 1
+=== Chainer, Nightmare Adept 4: put there from the hand without a cast
+players 2
+bf 0 Chainer, Nightmare Adept; Elvish Piper; Forest
+hand 0 Grizzly Bears
+do
+act Elvish Piper
+settle
+y
+settle
+is Grizzly Bears Haste
+=== Chainer, Nightmare Adept 5: Chainer itself
+players 2
+bf 0 Chainer, Nightmare Adept !s; Plains
+hand 0 Cloudshift
+do
+isnt Chainer, Nightmare Adept Haste
+cast Cloudshift > Chainer, Nightmare Adept
+settle
+is Chainer, Nightmare Adept Haste
+=== Metalwork Colossus 2: the cost is fixed before the artifact goes for mana
+players 2
+bf 0 Mind Stone*2; Lotus Petal; Prismatic Lens; Forest*5
+hand 0 Metalwork Colossus
+do
+cast Metalwork Colossus
+settle
+count 0 Metalwork Colossus 1
+=== Metalwork Colossus 3: for nothing
+players 2
+bf 0 Gilded Lotus; Gilded Lotus; Mind Stone
+hand 0 Metalwork Colossus
+do
+cast Metalwork Colossus
+taps 0 0
+settle
+count 0 Metalwork Colossus 1
+=== Metalwork Colossus 5: only from the graveyard
+players 2
+bf 0 Metalwork Colossus; Memnite; Ornithopter
+do
+cannot act Metalwork Colossus
+=== Metalwork Colossus 5: from there
+players 2
+bf 0 Memnite; Ornithopter
+gy 0 Metalwork Colossus
+do
+act gy:Metalwork Colossus
+settle
+zone hand 0 Metalwork Colossus
+=== Twenty-Toed Toad 1: the Spellbook came last, no maximum
+players 2
+bf 0 Twenty-Toed Toad
+hand 0 Spellbook; Forest*22
+do
+cast Spellbook
+settle
+until 2.Main1
+size hand 0 22
+=== Twenty-Toed Toad 1: the Toad came last, twenty
+players 2
+bf 0 Spellbook; Island*4
+hand 0 Twenty-Toed Toad; Forest*22
+do
+cast Twenty-Toed Toad
+settle
+until 1.End
+pass
+pass
+ask discard 0
+cards hand:Forest*2
+until 2.Main1
+size hand 0 20
+=== Twenty-Toed Toad 2: more cards before the cleanup do no harm
+players 2
+bf 0 Twenty-Toed Toad
+hand 0 Forest*22
+do
+until 1.End
+size hand 0 22
+=== Twenty-Toed Toad 3: counted only as it resolves
+players 2
+bf 0 Twenty-Toed Toad; Island
+hand 0 Forest*18; Ancestral Recall
+do
+until Att
+attack Twenty-Toed Toad>1
+stack 1
+cast Ancestral Recall > p0
+resolve
+settle
+left 1
+=== Quantum Misalignment 2: X is 0
+players 2
+bf 0 Island*5; Hangarback Walker !p2; Glorious Anthem
+hand 0 Quantum Misalignment
+do
+cast Quantum Misalignment > Hangarback Walker
+settle
+pt Hangarback Walker~2 1/1
+=== Quantum Misalignment 5: entering triggers
+players 2
+bf 0 Island*5; Elvish Visionary
+hand 0 Quantum Misalignment
+do
+cast Quantum Misalignment > Elvish Visionary
+settle
+size hand 0 1
+=== Quantum Misalignment 5: entering with counters
+players 2
+bf 0 Island*5; Spike Feeder !p2
+hand 0 Quantum Misalignment
+do
+cast Quantum Misalignment > Spike Feeder
+settle
+pt Spike Feeder~2 2/2
+=== Grenzo, Havoc Raiser 1: goaded by two, it attacks the third
+players 4
+bf 0 Grenzo, Havoc Raiser
+bf 1 Grizzly Bears
+do
+until Att
+attack Grenzo, Havoc Raiser>1
+settle
+until Dmg
+mode 0
+target Grizzly Bears
+settle
+until 2.Att
+refuse attack Grizzly Bears>0
+refuse attack -
+attack Grizzly Bears>2
+=== Grenzo, Havoc Raiser 2: a tapped one stays home
+players 3
+bf 0 Grenzo, Havoc Raiser; Icy Manipulator; Forest
+bf 1 Grizzly Bears; Memnite
+do
+until Att
+attack Grenzo, Havoc Raiser>1
+settle
+until Dmg
+mode 0
+target Grizzly Bears
+settle
+until 2.Begin
+pass
+pass
+act Icy Manipulator > Grizzly Bears
+settle
+until Att
+attack -
+until 2.Main2
+life 0 20

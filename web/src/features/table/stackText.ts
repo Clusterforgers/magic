@@ -1,6 +1,6 @@
 /** The targets of a stack item as words: the line on its chip, the text a screen reader hears and the panel's rows. */
 import type { ObjectId, PlayerId, TriggerView } from '@/protocol/generated'
-import { joinWords, targetName } from './eventText'
+import { joinWords, targetName } from './nameWords'
 import { live, MAX_ARROWS, MAX_NAMED } from './stackTargets'
 import type { StackEntry } from './stackTargets'
 

@@ -13,15 +13,8 @@
             "targets": [
               {
                 "what": {
-                  "ChosenBy": {
-                    "who": "Opponents",
-                    "what": {
-                      "Object": [
-                        { "Type": "Creature" },
-                        { "OwnedBy": "You" },
-                        { "In": "Graveyard" }
-                      ]
-                    }
+                  "R112OpponentChooses": {
+                    "Object": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
                   }
                 }
               }

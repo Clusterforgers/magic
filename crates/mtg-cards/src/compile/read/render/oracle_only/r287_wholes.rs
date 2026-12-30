@@ -58,7 +58,7 @@ const R287_WHOLES: [(&str, &str); 45] = [
     ),
     // edgar_markov
     (
-        r#"{"Triggered":{"when":{"SpellCast":{"what":[{"Subtype":"Vampire"},"Other"],"by":"You"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Vampire","colors":["Black"],"types":["Creature"],"subtypes":["Vampire"],"power":1,"toughness":1}}}}]}}"#,
+        r#"{"Triggered":{"when":{"SpellCast":{"what":[{"Subtype":"Vampire"},"Other"],"by":"You"}},"if":{"Compare":{"left":{"Count":["This"]},"op":"Ge","right":1}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Vampire","colors":["Black"],"types":["Creature"],"subtypes":["Vampire"],"power":1,"toughness":1}}}}]}}"#,
         r"Eminence — Whenever you cast another Vampire spell, if ~ is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.",
     ),
     // found_footage
@@ -173,7 +173,7 @@ const R287_WHOLES: [(&str, &str); 45] = [
     ),
     // sidar_jabari_of_zhalfir
     (
-        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Subtype":"Knight"},{"ControlledBy":"You"}]}},"effects":[{"Draw":{}},{"Discard":{}}]}}"#,
+        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Subtype":"Knight"},{"ControlledBy":"You"}]}},"if":{"Compare":{"left":{"Count":["This"]},"op":"Ge","right":1}},"effects":[{"Draw":{}},{"Discard":{}}]}}"#,
         r"Eminence — Whenever you attack with one or more Knights, if ~ is in the command zone or on the battlefield, draw a card, then discard a card.",
     ),
     // sidar_jabari_of_zhalfir

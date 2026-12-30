@@ -58,7 +58,7 @@ fn scenario(seats: usize, battlefield: Vec<PresetPermanent>) -> Scenario {
 #[rstest]
 #[case::two_swamps(2, 3, Some(2))]
 #[case::four_swamps(4, 1, Some(4))]
-#[case::no_swamp(0, 4, None)]
+#[case::no_swamp(0, 4, Some(0))]
 fn crypt_rats_offers_x_of_its_black_mana_only(
     #[case] swamps: usize,
     #[case] mountains: usize,
@@ -132,7 +132,7 @@ fn the_color_of_x_is_the_color_the_cost_names(
 
 #[rstest]
 #[case::three_swamps(3, 3, Some(2))]
-#[case::one_swamp(1, 5, None)]
+#[case::one_swamp(1, 5, Some(0))]
 fn consume_spirit_offers_x_of_the_black_mana_left_after_its_own(
     #[case] swamps: usize,
     #[case] mountains: usize,

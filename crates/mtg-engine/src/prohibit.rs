@@ -159,18 +159,22 @@ fn picks(
             .unwrap_or(false)
 }
 
-/// Whether the sources a ban on activating names have `source` among them: "artifacts" and "creatures" are permanents (CR
-/// 109.2), so a card of the type in another zone keeps its abilities unless the ban names that zone; "sources with the
-/// chosen name" are objects anywhere.
+/// Whether a description of the sources of activated abilities means permanents alone: "artifacts", "creatures" and
+/// "Foods" are permanents unless it names a zone (CR 109.2); "sources with the chosen name" are objects anywhere.
+pub(crate) fn rul5_names_permanents(selector: &Selector) -> bool {
+    let kind = |pred: &Pred| matches!(pred, Pred::Type(_) | Pred::Subtype(_));
+    let typed = |pred: &Pred| match pred {
+        Pred::AnyOf(kinds) => kinds.iter().any(kind),
+        other => kind(other),
+    };
+    selector.0.iter().any(typed)
+        && !(selector.0.iter()).any(|pred| matches!(pred, Pred::In(_) | Pred::Spell))
+}
+
+/// Whether the sources a ban on activating names have `source` among them, where it is.
 fn picks_source(state: &GameState, ban: &Banned, selector: &Selector, source: ObjectId) -> bool {
-    let zoned = selector.0.iter().any(|pred| matches!(pred, Pred::In(_)));
-    let typed = selector.0.iter().any(|pred| match pred {
-        Pred::Type(_) => true,
-        Pred::AnyOf(kinds) => kinds.iter().any(|kind| matches!(kind, Pred::Type(_))),
-        _ => false,
-    });
     state.object(source).is_some_and(|object| {
-        (zoned || !typed || object.zone() == Zone::Battlefield)
+        (object.zone() == Zone::Battlefield || !rul5_names_permanents(selector))
             && picks(state, ban, selector, object.reference())
     })
 }
@@ -807,7 +811,9 @@ fn doings(state: &GameState, event: &Event) -> Vec<Doing> {
         } => found.push(Doing::PhaseOut { object: *object }),
         Event::PermanentUntapped { object } => found.push(Doing::Untap { object: *object }),
         Event::Suspected { object } => found.push(Doing::BecomeSuspected { object: *object }),
-        Event::MonarchChanged { player } => found.push(Doing::BecomeMonarch { player: *player }),
+        Event::MonarchChanged { player, .. } => {
+            found.push(Doing::BecomeMonarch { player: *player });
+        }
         _ => {}
     }
     found

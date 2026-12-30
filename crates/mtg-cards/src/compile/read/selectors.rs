@@ -2130,11 +2130,9 @@ fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
                 };
                 format!("{} chosen at random", spec_text(&one)?)
             }
-            // "Any target of an opponent's choice": the first opponent in turn order chooses (CR 601.2c).
-            Targetable::ChosenBy {
-                who: Ref::Opponents,
-                what,
-            } => {
+            // "Any target of an opponent's choice": the controller says which opponent chooses (CR 601.6a). A target
+            // whose chooser is simply an opponent has no words, for it asks the first one in turn order.
+            Targetable::R112OpponentChooses(what) => {
                 let one = TargetSpec {
                     what: (**what).clone(),
                     bounds: spec.bounds.clone(),
@@ -2144,8 +2142,7 @@ fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
             }
             Targetable::Together { .. }
             | Targetable::PerPlayer { .. }
-            | Targetable::ChosenBy { .. }
-            | Targetable::R112OpponentChooses(_) => return None,
+            | Targetable::ChosenBy { .. } => return None,
             Targetable::Another { what, .. } => return another_text(what),
             Targetable::PlayerAmong(among) => return super::r9w_players::r9w_target_text(among),
             Targetable::Clread23AsChosen(among) => {

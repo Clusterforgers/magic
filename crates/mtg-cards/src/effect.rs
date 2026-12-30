@@ -231,7 +231,7 @@ pub enum Destination {
         /// it", CR 122.6).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         r110_counters: Vec<(CounterKind, Amount)>,
-        /// Counters it enters with only when it matches the selector, counted as it moves.
+        /// Counters it enters with only when it matches the selector on the battlefield, counted as it moves.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         r122_typed_counters: Vec<(Selector, CounterKind, Amount)>,
         /// Enters under this player's control; its owner's when absent ("return this card to the battlefield under your
@@ -753,7 +753,8 @@ pub enum Effect {
         )]
         zone: ZoneKind,
         /// More zones of the searcher that are searched with `zone` ("your library, hand, and/or graveyard"): the searcher
-        /// chooses which of them to search, and finds the cards among those zones (CR 701.23).
+        /// chooses which of them to search, and finds the cards among those zones (CR 701.23). With `of` all of them are
+        /// searched ("your library and graveyard" is `of` the searcher).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         also: Vec<ZoneKind>,
         /// What the cards must be.
@@ -1113,6 +1114,10 @@ pub enum Effect {
         /// them for everyone.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         per: Option<Ref>,
+        /// The objects whose memory it is, each remembering for itself; None is the source. An ability an effect gives a token
+        /// names what that effect did for this token alone, so a copy of the token names nothing (CR 607.5).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ce7_on: Option<Ref>,
     },
     /// The source forgets everything it remembers in `slot` (Forge: Clear Remembered).
     Forget {
@@ -1764,6 +1769,11 @@ pub enum Effect {
         /// The players slowed.
         who: Ref,
     },
+    /// Each player the reference names who has a speed below 4 has it raised by 1 (CR 702.179d): "increase your speed by 1".
+    IncreaseSpeed {
+        /// The players sped up.
+        who: Ref,
+    },
     /// The player becomes the monarch (CR 724).
     BecomeMonarch {
         /// Who becomes it.
@@ -2246,6 +2256,9 @@ pub enum Effect {
     AddPhase {
         /// The phases added.
         phases: Vec<PhaseKind>,
+        /// They come "after this main phase": nothing is added outside a main phase, whoever's turn it is.
+        #[serde(default, skip_serializing_if = "is_false")]
+        ce7_after_main: bool,
     },
     /// A step is added right after the current step, before any step added earlier ("you get an additional upkeep step
     /// after this step", "there is an additional end step after this step"); nothing is added before the first turn.

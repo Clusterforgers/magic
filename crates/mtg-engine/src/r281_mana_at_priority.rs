@@ -99,6 +99,21 @@ pub(crate) fn r281_while_paying(
 /// they never stand for one.
 const R281_SOURCE_BASE: usize = usize::MAX / 2;
 
+/// The mana of the announced abilities of the permanents `player` can activate now, as far as it is known before: each
+/// takes its source, and one that costs a card of the hand makes none, since the board alone does not show it.
+pub(crate) fn on_the_board(state: &GameState, player: PlayerId) -> Vec<crate::mana::ManaOption> {
+    let mut announced = crate::priority::abilities_where(state, player, r281_at_priority).0;
+    announced.retain(|address| {
+        state
+            .object(address.object)
+            .is_some_and(|object| object.permanent().is_some())
+    });
+    r281_mana(state, player, &announced, usize::MAX)
+        .into_iter()
+        .filter(|option| !option.tapless || option.sacrifice)
+        .collect()
+}
+
 /// The mana `player`'s abilities among `announced` would add, as payment sources for judging whether a cost can be
 /// paid (a spell priority offers, a payment asked): never offered or tapped, since each is activated apart from the
 /// payment (CR 601.2g). `spare` hand cards are kept from a discard cost (the spell cast from the hand). An ability whose

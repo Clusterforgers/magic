@@ -56,7 +56,7 @@ impl Pass<'_> {
                             barred: Vec::new(),
                             source,
                             options: words.iter().cloned().map(ChoiceOption::Label).collect(),
-                            text: format!("Choose {}.", words.join(" or ")),
+                            text: format!("Choose {}.", crate::wording::listed_or(words)),
                         }),
                     }));
                 }

@@ -31,6 +31,7 @@ import { TableOptionsContext } from '@/features/table/tableOptions'
 import { connectionOf } from './connection'
 import { ConnectionNotice } from './ConnectionNotice'
 import { GameContext } from './gameContext'
+import { LookBack } from './LookBack'
 import { ReviewBar } from './ReviewBar'
 import { SeatLinkMissing } from './SeatLinkMissing'
 import { FIGHT_END, FIGHT_LOBBY, GAME_OVER, LESSON, LOBBY, TABLE } from './screens'
@@ -253,10 +254,12 @@ function SeatedGame({
     screen = <TABLE.Part />
     title = 'Game over'
   } else if (over) {
-    // The result closes for a look at the final table and its log, and comes back from the strip above them.
+    // The result closes for a look at the final table and its log, and comes back from the bar under them.
     part = review ? TABLE : GAME_OVER
     screen = review ? (
-      <TABLE.Part />
+      <LookBack bar={<ReviewBar api={api} onResult={() => setReview(false)} />}>
+        <TABLE.Part />
+      </LookBack>
     ) : (
       <GAME_OVER.Part api={api} token={token} watch={watch} onReview={() => setReview(true)} />
     )
@@ -307,8 +310,7 @@ function SeatedGame({
       <ServerNotice message={state.notice} onDismiss={session.dismissNotice} />
     ) : null
   // The table is exactly the window, so a notice over it floats under its top bar instead of pushing it down.
-  const looking = over && review
-  const floating = screen !== null && (state.phase === 'playing' || looking)
+  const floating = screen !== null && (state.phase === 'playing' || (over && review))
   return (
     <GameContext value={context}>
       {floating ? (
@@ -319,11 +321,6 @@ function SeatedGame({
           {connectionNotice === null ? null : <div className="pointer-events-auto">{connectionNotice}</div>}
           {workingNotice}
           {serverNotice === null ? null : <div className="pointer-events-auto">{serverNotice}</div>}
-          {looking ? (
-            <div className="pointer-events-auto">
-              <ReviewBar api={api} onResult={() => setReview(false)} />
-            </div>
-          ) : null}
         </div>
       ) : (
         <>

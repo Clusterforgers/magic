@@ -197,6 +197,7 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
         (true, Some(_)) => return None,
     };
     let monstrous = super::c10_pa_monstrous::c10_pa_x_of(r, &when);
+    let begins_with_if = r.lookahead(|r| r.word("if").then_some(())).is_some();
     let effects = match r.attempt(|r| mana_trigger::effects(r, &when)) {
         Some(mana) => mana,
         None if in_graveyard => r
@@ -204,21 +205,15 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
             .map_or_else(|| sentences(r, true), Some)?,
         None => sentences(r, true)?,
     };
+    let (intervening_if, effects) = if begins_with_if {
+        lifted_if(intervening_if, effects)
+    } else {
+        (intervening_if, effects)
+    };
     let mut effects = super::c10_pa_monstrous::c10_pa_put_in(r, effects, monstrous);
     damage_to_the_player_alone(&when, &mut effects);
     let limit = once_each_turn(r, &effects);
-    // An event of the card itself off the battlefield triggers where the card goes (CR 113.6j), and a card that returns
-    // itself from the graveyard has its ability there.
-    let from = if let Some(zone) = crate::r1136j_own_zone::r1136j_own_zone(&when) {
-        zone
-    } else if in_graveyard
-        || (effects::returns_itself(&effects) && !r.others_died)
-        || super::t20e_payments::t20e_from_graveyard(&effects)
-    {
-        ZoneKind::Graveyard
-    } else {
-        ZoneKind::Battlefield
-    };
+    let from = triggers_from(r, &when, &effects, in_graveyard);
     Some(Ability::Triggered {
         when,
         intervening_if,
@@ -227,6 +222,49 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
         targets: std::mem::take(&mut r.targets),
         effects,
     })
+}
+
+/// The zone the ability triggers from. An event of the card itself off the battlefield triggers where the card goes
+/// (CR 113.6j), and a card that returns itself from the graveyard has its ability there.
+fn triggers_from(
+    r: &Reader<'_>,
+    when: &TriggerPattern,
+    effects: &[Effect],
+    in_graveyard: bool,
+) -> ZoneKind {
+    if let Some(zone) = crate::r1136j_own_zone::r1136j_own_zone(when) {
+        zone
+    } else if in_graveyard
+        || (effects::returns_itself(effects) && !r.others_died)
+        || super::t20e_payments::t20e_from_graveyard(effects)
+    {
+        ZoneKind::Graveyard
+    } else {
+        ZoneKind::Battlefield
+    }
+}
+
+/// The "if" right after the event is the condition of the trigger, over all of its effects (CR 603.4), also where the shape
+/// of a sentence read it: "At the beginning of each end step, if there are three or more quest counters on ~, ...".
+fn lifted_if(
+    intervening_if: Option<Condition>,
+    mut effects: Vec<Effect>,
+) -> (Option<Condition>, Vec<Effect>) {
+    let begins =
+        matches!(effects.first(), Some(Effect::If { otherwise, .. }) if otherwise.is_empty());
+    if intervening_if.is_some() || !begins {
+        return (intervening_if, effects);
+    }
+    let Effect::If {
+        condition,
+        mut then,
+        ..
+    } = effects.remove(0)
+    else {
+        return (intervening_if, effects);
+    };
+    then.append(&mut effects);
+    (Some(condition), then)
 }
 
 /// "Whenever a creature dies, if ~ isn't a creature, put a charge counter on it.": the condition named the card last, so

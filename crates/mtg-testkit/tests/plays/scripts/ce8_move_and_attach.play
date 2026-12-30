@@ -1,0 +1,118 @@
+=== Forgotten Ancient: the creatures and their shares are chosen, then every counter moves at once
+players 2
+at 6 1 Main1
+bf 0 Forgotten Ancient !p4; Grizzly Bears; Memnite
+bf 1 Hill Giant
+do
+until 7.Upkeep
+settle
+ask choose-cards 0
+cards Grizzly Bears; Hill Giant
+ask choose-number 0
+num 2
+pt Grizzly Bears 2/2
+ask choose-number 0
+num 1
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 4/4
+pt Forgotten Ancient 1/4
+=== Forgotten Ancient at four seats: none moved, and with one other creature the question keeps its form
+players 4
+at 6 3 Main1
+bf 0 Forgotten Ancient !p2
+bf 3 Hill Giant
+do
+until 7.Upkeep
+settle
+ask choose-cards 0
+cards
+settle
+pt Forgotten Ancient 2/5
+=== Forgotten Ancient: the last counter goes to the one creature chosen without a question of how many
+players 2
+at 6 1 Main1
+bf 0 Forgotten Ancient !p1; Grizzly Bears
+do
+until 7.Upkeep
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== Forgotten Ancient: no counter, or nobody to give one to, asks nothing
+players 2
+at 6 1 Main1
+bf 0 Forgotten Ancient !p2
+do
+until 7.Main1
+pt Forgotten Ancient 2/5
+=== Forgotten Ancient: a doubler puts twice as many, each creature by itself
+players 2
+at 6 1 Main1
+bf 0 Forgotten Ancient !p2; Grizzly Bears; Memnite; Doubling Season
+do
+until 7.Upkeep
+settle
+cards Grizzly Bears; Memnite
+settle
+pt Grizzly Bears 4/4
+pt Memnite 3/3
+pt Forgotten Ancient 0/3
+=== Goldwardens' Gambit: each Rebel chooses among the Equipment no other took, then all are attached at once
+players 4
+bf 0 Mountain*2; Loxodon Warhammer; Lightning Greaves; Bonesplitter; Sword of Feast and Famine; Whispersilk Cloak; Swiftfoot Boots
+hand 0 Goldwardens' Gambit
+do
+cast Goldwardens' Gambit
+settle
+y
+cards Loxodon Warhammer
+y
+attached Loxodon Warhammer to nothing
+refuse cards Loxodon Warhammer
+cards Bonesplitter
+n
+n
+n
+settle
+attached Loxodon Warhammer to Rebel
+attached Bonesplitter to Rebel
+=== Reckless Crew: once the last Equipment is taken nobody is asked about it again
+players 2
+bf 0 Mountain*4; Bonesplitter; Smuggler's Copter; Smuggler's Copter
+hand 0 Reckless Crew
+do
+cast Reckless Crew
+settle
+y
+settle
+attached Bonesplitter to Dwarf Berserker
+count 0 Dwarf Berserker 3
+=== Inventory Management: every Aura and Equipment is aimed before any of them moves
+players 2
+bf 0 Plains; Mountain; Bonesplitter; Loxodon Warhammer; Memnite; Ornithopter
+hand 0 Inventory Management
+do
+cast Inventory Management
+settle
+y
+cards Ornithopter
+pt Ornithopter 0/2
+y
+cards Ornithopter
+settle
+pt Ornithopter 5/2
+=== Aetherborn Marauder: how many of each is chosen before any counter moves
+players 2
+bf 0 Swamp*4; Grizzly Bears !p2; Memnite !p1
+hand 0 Aetherborn Marauder
+do
+cast Aetherborn Marauder
+settle
+cards Grizzly Bears; Memnite
+num 2
+pt Grizzly Bears 4/4
+num 1
+settle
+pt Aetherborn Marauder 5/5
+pt Grizzly Bears 2/2

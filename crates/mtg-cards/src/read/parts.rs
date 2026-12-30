@@ -172,6 +172,7 @@ fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
         TurnStep::Draw => "draw step",
         TurnStep::Main1 => "precombat main phase",
         TurnStep::Main2 => "postcombat main phase",
+        TurnStep::SecondMain => "second main phase",
         TurnStep::End => "end step",
         TurnStep::Cleanup => "cleanup step",
         TurnStep::BeginCombat => {
@@ -495,6 +496,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         GameRule::UntapDuring { what, whose } => format!(
             "untap {} during the untap step of {}",
             phrase::selectors(ctx, what),
+            phrase::who(ctx, whose)
+        ),
+        GameRule::Ce7DrawDuring(whose) => format!(
+            "you draw a card during the draw step of {}",
             phrase::who(ctx, whose)
         ),
         GameRule::UntapLimit { who, what, count } => format!(

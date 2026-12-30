@@ -40,22 +40,40 @@
                     {
                       "CreateToken": {
                         "token": {
-                          "CopyOf": { "of": "Triggering", "except": [{ "AddSubtype": "Spirit" }] }
+                          "CopyOf": {
+                            "of": "Triggering",
+                            "except": [
+                              { "AddSubtype": "Spirit" },
+                              {
+                                "GrantAbility": {
+                                  "Triggered": {
+                                    "when": {
+                                      "ZoneChange": { "what": ["This"], "from": "Battlefield" }
+                                    },
+                                    "effects": [
+                                      {
+                                        "Move": {
+                                          "what": {
+                                            "Remembered": { "on": "This", "slot": "returned" }
+                                          },
+                                          "to": "Graveyard"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         },
                         "as": "spirit"
                       }
                     },
                     {
-                      "DelayedTrigger": {
-                        "when": {
-                          "ZoneChange": {
-                            "what": [{ "Is": { "Bound": "spirit" } }],
-                            "from": "Battlefield"
-                          }
-                        },
-                        "effects": [
-                          { "Move": { "what": { "Bound": "exiled" }, "to": "Graveyard" } }
-                        ]
+                      "Remember": {
+                        "what": { "Bound": "exiled" },
+                        "slot": "returned",
+                        "ce7_on": { "Bound": "spirit" }
                       }
                     }
                   ]

@@ -9,6 +9,7 @@ use crate::object::ObjectRef;
 use crate::resolve::{ResolveError, Scope};
 use crate::snapshot::Snapshot;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// What the game keeps for the whole game.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
@@ -16,11 +17,11 @@ pub(crate) struct R5522Game {
     /// How many cards of each name each player has cycled this game.
     pub(crate) cycled_names: BTreeMap<(PlayerId, String), u32>,
     /// Every damage dealt to a player this game: the player, whether it was combat damage, and the source as it was.
-    pub(crate) hits: Vec<(PlayerId, bool, Snapshot)>,
+    pub(crate) hits: Vec<(PlayerId, bool, Arc<Snapshot>)>,
     /// The untapped lands each player controlled as the current turn began, before its untap step.
     pub(crate) untapped_lands: BTreeMap<PlayerId, u32>,
     /// Every damage dealt to a permanent this game: the permanent, and the source as it was (`r6100_history`).
-    pub(crate) r6100_struck: Vec<(ObjectRef, Snapshot)>,
+    pub(crate) r6100_struck: Vec<(ObjectRef, Arc<Snapshot>)>,
     /// The permanents that were untapped as the current turn began, before its untap step.
     pub(crate) r6500_untapped: BTreeSet<ObjectRef>,
     /// The permanents each permanent devoured as it entered, as they last existed on the battlefield (`r6500_devoured`).
@@ -148,7 +149,7 @@ pub(crate) fn r5522_note_hit(
     combat: bool,
 ) {
     if let Some(shot) = crate::snapshot::snapshot(state, source) {
-        state.r5522.hits.push((player, combat, shot));
+        state.r5522.hits.push((player, combat, Arc::new(shot)));
     }
 }
 

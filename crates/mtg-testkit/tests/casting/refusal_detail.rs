@@ -1,4 +1,4 @@
-//! Goal: at tables of two to four seats the refusals that told only their reason name their detail: an Aura or mutating spell with no host names the host it needs, an ability of a card in a graveyard, exile or the command zone says why it cannot be activated now (and a refused activation carries it), an X ability whose every payable X leaves no target names that target and the X it can pay, and a cast taken back for its mana names the total against the mana at hand.
+//! Goal: at tables of two to four seats the refusals that told only their reason name their detail: an Aura or mutating spell with no host names the host it needs, an ability of a card in a graveyard, exile or the command zone says why it cannot be activated now (and a refused activation carries it), an X ability whose every payable X leaves no target names that target and the X it can pay, a target whose tax cannot be paid is not offered, and a cast taken back for the mana of its targets together names the total against the mana at hand.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -329,18 +329,14 @@ fn an_x_ability_names_the_target_no_payable_x_has(
     assert_eq!(said, Some((Unplayable::Targets, Some(why))));
 }
 
-#[rstest]
-#[case::consign_to_dust("Consign to Dust", 5, forest as fn() -> Arc<CardDefinition>, "Sol Ring", cost(4, &[Color::Green, Color::Green]))]
-#[case::ajanis_presence("Ajani's Presence", 3, plains as fn() -> Arc<CardDefinition>, "Grizzly Bears", cost(2, &[Color::White, Color::White]))]
-fn a_cast_taken_back_for_its_mana_names_the_total(
-    #[values(2, 3, 4)] players: usize,
-    #[case] name: &str,
-    #[case] count: usize,
-    #[case] land: fn() -> Arc<CardDefinition>,
-    #[case] targets: &str,
-    #[case] total: mtg_core::mana::ManaCost,
-) {
-    // The targets are seat 1's, so they make no mana for seat 0.
+/// Seat 0 with the card `name` and `count` lands, against two Scions, whose controller's enemies pay {2} more for each
+/// they target, and a bear.
+fn against_two_scions(
+    players: usize,
+    name: &str,
+    count: usize,
+    land: fn() -> Arc<CardDefinition>,
+) -> Driver {
     let scenario = table(
         players,
         Step::Main1,
@@ -348,19 +344,69 @@ fn a_cast_taken_back_for_its_mana_names_the_total(
         lands(count, land),
         Vec::new(),
     )
-    .battlefield(1, [ready(card(targets)), ready(card(targets))]);
-    let mut driver = Driver::from_scenario(scenario).unwrap();
+    .battlefield(
+        1,
+        ["Elderwood Scion", "Elderwood Scion", "Grizzly Bears"].map(|name| ready(card(name))),
+    );
+    Driver::from_scenario(scenario).unwrap()
+}
+
+/// What stands on the battlefield under the name `name`.
+fn named(driver: &Driver, name: &str) -> Vec<Target> {
+    let state = driver.state();
+    let ids = state.zone(Zone::Battlefield).iter();
+    ids.filter_map(|id| state.object(*id))
+        .filter(|object| object.card().name == name)
+        .map(|object| Target::Object(object.reference()))
+        .collect()
+}
+
+#[rstest]
+#[case::one_land("Lightning Bolt", 1, mountain as fn() -> Arc<CardDefinition>)]
+#[case::two_lands("Swords to Plowshares", 2, plains as fn() -> Arc<CardDefinition>)]
+fn a_target_whose_tax_the_seat_cannot_pay_is_not_offered(
+    #[values(2, 3, 4)] players: usize,
+    #[case] name: &str,
+    #[case] count: usize,
+    #[case] land: fn() -> Arc<CardDefinition>,
+) {
+    let mut driver = against_two_scions(players, name, count, land);
+    driver.begin_cast(name).unwrap();
+    for scion in named(&driver, "Elderwood Scion") {
+        assert!(driver.choose_targets(&[scion]).is_err());
+    }
+    let bear = named(&driver, "Grizzly Bears");
+    driver.choose_targets(&bear).unwrap();
+}
+
+#[rstest]
+fn the_taxes_of_targets_chosen_one_after_another_add_up(#[values(2, 3, 4)] players: usize) {
+    // {1}{R} and one tax of {2} are the four Mountains, so the second target is any but the other Scion.
+    let mut driver = against_two_scions(players, "Arc Trail", 4, mountain);
+    driver.begin_cast("Arc Trail").unwrap();
+    let scions = named(&driver, "Elderwood Scion");
+    driver.choose_targets(&scions[..1]).unwrap();
+    assert!(driver.choose_targets(&scions[1..]).is_err());
+    let bear = named(&driver, "Grizzly Bears");
+    driver.choose_targets(&bear).unwrap();
+}
+
+#[rstest]
+#[case::jagged_lightning("Jagged Lightning", 7, mountain as fn() -> Arc<CardDefinition>, cost(7, &[Color::Red, Color::Red]))]
+#[case::reckless_spite("Reckless Spite", 5, swamp as fn() -> Arc<CardDefinition>, cost(5, &[Color::Black, Color::Black]))]
+fn a_cast_taken_back_for_its_mana_names_the_total(
+    #[values(2, 3, 4)] players: usize,
+    #[case] name: &str,
+    #[case] count: usize,
+    #[case] land: fn() -> Arc<CardDefinition>,
+    #[case] total: mtg_core::mana::ManaCost,
+) {
+    // The mana pays for either Scion as a target and not for both.
+    let mut driver = against_two_scions(players, name, count, land);
     let before = driver.engine().events().len();
     driver.begin_cast(name).unwrap();
-    let state = driver.state();
-    let two: Vec<Target> = state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .filter(|object| object.card().name == targets)
-        .map(|object| Target::Object(object.reference()))
-        .collect();
-    driver.choose_targets(&two).unwrap();
+    let scions = named(&driver, "Elderwood Scion");
+    driver.choose_targets(&scions).unwrap();
     let logged = &driver.engine().events()[before..];
     let expected = Why::Mana {
         cost: total,

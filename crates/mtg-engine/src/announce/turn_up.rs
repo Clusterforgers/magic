@@ -149,6 +149,7 @@ fn x_question(player: PlayerId, card: ObjectId, up: &TurnUp, most: u32) -> Decis
             can_cancel: true,
             cost: Some(up.mana.clone()),
             per_x: up.x,
+            x_left: Box::default(),
             secret: false,
         }),
     }
@@ -360,6 +361,7 @@ pub(crate) fn turned_up_form(
         until_next_turn_of: None,
         attached_by: None,
         r6104_while_tapped: None,
+        ce8_until_left: None,
         r707_static: None,
         r115_until_face_down: true,
         r513_until_end_step: false,
@@ -426,6 +428,7 @@ pub(crate) fn r115_turned_up_copy(
         until_next_turn_of: None,
         attached_by: None,
         r6104_while_tapped: None,
+        ce8_until_left: None,
         r707_static: None,
         r115_until_face_down: true,
         r513_until_end_step: false,

@@ -145,6 +145,19 @@ pub(crate) fn en1_colorless_any_color(pays: Option<R111Pays>) -> R111Pays {
     pays
 }
 
+/// The table `pays` where any mana pays each colored symbol, and `{C}` too when it is mana of any `kind` and not only of any
+/// color (`SpendAs::AnyType`, `SpendAs::AnyColor`).
+pub(crate) fn any_mana_pays(pays: Option<R111Pays>, kind: bool) -> R111Pays {
+    let mut pays = pays.unwrap_or(R111_PLAIN);
+    let colorless = ManaType::Colorless.index();
+    for (at, slot) in pays.iter_mut().enumerate() {
+        if kind || at != colorless {
+            *slot = 0b11_1111;
+        }
+    }
+    pays
+}
+
 /// Every way to pay `cost` when `pays` says which mana pays each symbol: each plain way to pay it with every colored
 /// symbol and `{C}` asked as a type of mana that pays it, the symbol's own type first; no repeats.
 pub fn r111_resolutions(cost: &ManaCost, pays: Option<&R111Pays>) -> Vec<Resolution> {

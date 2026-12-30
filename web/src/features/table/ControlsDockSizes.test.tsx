@@ -1,5 +1,5 @@
 // Goal: at every window width the controls dock holds at most five controls: one Stops button, which opens every pace setting (the stops' side and Keep, Full Control, "Auto-skip triggers", "Pass until my turn", the stack stops) and marks the ones not at rest, then the pass controls, the primary pass button last and 44 px high in the corner, its words naming what passing does for the prompt on screen (whole, with key hints, from a 1150 px main area; short without them below it), every control reachable by Tab in the order of reading, and Space, Enter and Control meaning what they always meant.
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, FullControlMode, Step, YieldUntil } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
@@ -220,7 +220,7 @@ describe('the Stops button', () => {
       fullControl: 'Held',
     }))
     expect(screen.getByRole('button', { name: 'Stops, 2 set, Full Control held' })).toHaveTextContent(
-      'Stops2',
+      '2 stops',
     )
   })
 })
@@ -239,11 +239,12 @@ describe('the pass button', () => {
       'your declare attackers',
       { own: true, stacked: false, step: 'DeclareAttackers' as const },
       'Next: Declare blockers',
-      'Next: Blockers',
+      'Next: Blocks',
       true,
     ],
     ['an opponent’s empty step', { stacked: false, step: 'Upkeep' as const }, 'Continue', 'Continue', true],
   ])('says what passing does in %s, at every size', (_name, situation, whole, short, endTurn) => {
+    const own = 'own' in situation && situation.own
     for (const [width, height, words] of [
       [1920, 1080, whole],
       [1024, 768, short],
@@ -251,8 +252,9 @@ describe('the pass button', () => {
     ] as const) {
       const { unmount } = dockOf({ ...situation, width, height })
       expect(primaryButton()).toHaveTextContent(words)
-      // "End turn" beside the button; a phone keeps it in the menu.
-      expect(dock().querySelector('[data-slot="secondary-action"]') !== null).toBe(endTurn && width > 640)
+      // "End turn" beside the button; on another player's turn a phone keeps what stands there in the menu.
+      const beside = endTurn && (width > 640 || own === true)
+      expect(dock().querySelector('[data-slot="secondary-action"]') !== null).toBe(beside)
       unmount()
     }
   })
@@ -313,14 +315,18 @@ describe('the pass button', () => {
     expect(controls().map(slotOf)).toEqual(['stops-button'])
   })
 
-  it('keeps "End turn" in the menu on a phone, where it asks for the same yield as the button does elsewhere', async () => {
-    const { user, yieldUntil } = dockOf({ width: 390, height: 844, own: true, stacked: false, step: 'Main1' })
+  it('ends the turn in one press on a phone too, and passes another player’s from the menu', async () => {
+    const mine = dockOf({ width: 390, height: 844, own: true, stacked: false, step: 'Main1' })
+    await mine.user.click(within(dock()).getByRole('button', { name: 'End turn' }))
+    expect(mine.yieldUntil).toHaveBeenCalledExactlyOnceWith('EndOfTurn')
+    mine.unmount()
+    const theirs = dockOf({ width: 390, height: 844, stacked: false, step: 'Upkeep' })
     expect(dock().querySelector('[data-slot="secondary-action"]')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'More ways to pass' }))
+    await theirs.user.click(screen.getByRole('button', { name: 'More ways to pass' }))
     const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-    expect(items).toEqual(['End turn', 'Pass until my turn'])
-    await user.click(await screen.findByRole('menuitem', { name: 'End turn' }))
-    expect(yieldUntil).toHaveBeenCalledExactlyOnceWith('EndOfTurn')
+    expect(items).toEqual(['Pass turn', 'Pass until my turn'])
+    await theirs.user.click(await screen.findByRole('menuitem', { name: 'Pass turn' }))
+    expect(theirs.yieldUntil).toHaveBeenCalledExactlyOnceWith('EndOfTurn')
   })
 })
 

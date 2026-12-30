@@ -715,7 +715,7 @@ const GN1JS_MAIN_PHASES: [(&str, &str); 2] = [
         "if it's your main phase, there is an additional combat phase after this phase",
     ),
     (
-        "if it's your main phase, after this main phase, there is an additional combat phase followed by",
+        "if it's your main phase, after this phase, there is an additional combat phase followed by",
         "if it's your main phase, there is an additional combat phase after this phase, followed by",
     ),
 ];

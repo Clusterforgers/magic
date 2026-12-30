@@ -3,7 +3,7 @@ import type { LogEntry } from '@/play/store'
 import type { Event, ObjectId, PlayerId, ZoneCause } from '@/protocol/generated'
 import type { CommanderDestination } from './commander'
 import { abilitySources } from './eventContext'
-import { joinWords } from './eventText'
+import { joinWords } from './nameWords'
 import { speak, VIEWER } from './speech'
 
 /** How to call the seats and cards the sentence names; `holder` is who controls a card, where that is known. */

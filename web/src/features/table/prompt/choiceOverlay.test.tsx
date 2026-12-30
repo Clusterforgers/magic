@@ -119,7 +119,7 @@ describe('the overlay closes', () => {
 })
 
 describe('a long list in a wide window', () => {
-  it('opens the overlay with the search and whole cards, the strip keeping the sentence and Confirm', () => {
+  it('opens the overlay with the search and whole cards, the strip keeping the sentence and its answer', () => {
     const { host, strip, main } = table('cards-many', WIDE)
     expect(host.hidden).toBe(false)
     const overlay = must(host.querySelector<HTMLElement>('[data-slot="choice-overlay"]'))
@@ -128,7 +128,9 @@ describe('a long list in a wide window', () => {
     expect(cards.length).toBeGreaterThan(FILTER_FROM)
     for (const card of cards) expect(card.dataset['size']).toBe('normal')
     expect(strip.querySelector('[data-slot="card-choices"]')).toBeNull()
-    expect(within(strip).getByRole('button', { name: /Confirm/ })).toBeInTheDocument()
+    expect(
+      within(strip).getByRole('button', { name: /^(Confirm|Find nothing|\w+ none)$/ }),
+    ).toBeInTheDocument()
     expect(main.style.gridTemplateAreas).toBe(CHOICE_AREAS)
   })
 })

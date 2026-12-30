@@ -90,17 +90,44 @@ pub fn propose(
     spend: &Spend,
 ) -> Proposal {
     if let Some(payment) = plain_payment(cost, pool, sources, spend) {
+        let wished = wished(cost, sources, spend, &payment, |cost| {
+            plain_payment(cost, pool, sources, spend)
+        });
         return Proposal {
-            payment: Some(payment),
+            payment: Some(wished.unwrap_or(payment)),
             asked: None,
         };
     }
-    let payment = auto_payment_with(cost, pool, sources, help, life, spend);
+    let mut payment = auto_payment_with(cost, pool, sources, help, life, spend);
+    if let Some(base) = &payment
+        && let Some(better) = wished(cost, sources, spend, base, |cost| {
+            auto_payment_with(cost, pool, sources, help, life, spend)
+        })
+    {
+        payment = Some(better);
+    }
     let asked = match &payment {
         Some(payment) => asked_why(cost, sources, payment),
         None => Some(AskedWhy::NoPayment),
     };
     Proposal { payment, asked }
+}
+
+/// The payment that spends the mana the spell or ability counts (`ce7_spend_wishes`), when `pay` finds one that costs no
+/// more than `base`, the payment of the cost as it stands.
+pub(crate) fn wished(
+    cost: &ManaCost,
+    sources: &[ManaOption],
+    spend: &Spend,
+    base: &Payment,
+    mut pay: impl FnMut(&ManaCost) -> Option<Payment>,
+) -> Option<Payment> {
+    if spend.ce7_wishes.is_empty() || spend.r112_x_one_each > 0 {
+        return None;
+    }
+    crate::ce7_spend_wishes::granted(cost, &spend.ce7_wishes, |cost| {
+        pay(cost).filter(|payment| crate::ce7_spend_wishes::no_worse(payment, base, sources))
+    })
 }
 
 /// A kind of source that is not plain: the test of its option and the reason that names its objects.
@@ -109,14 +136,7 @@ type Kind = (fn(&ManaOption) -> bool, fn(Vec<ObjectId>) -> AskedWhy);
 /// What `payment` spends beside plain mana, the first of: life, help, then the sources by kind; none when it is plain.
 fn asked_why(cost: &ManaCost, sources: &[ManaOption], payment: &Payment) -> Option<AskedWhy> {
     if payment.life > 0 {
-        let phyrexian = cost.symbols().iter().copied().find(|s| {
-            matches!(
-                s,
-                ManaSymbol::Phyrexian(_)
-                    | ManaSymbol::HybridPhyrexian(..)
-                    | ManaSymbol::ColorlessPhyrexian
-            )
-        });
+        let phyrexian = (cost.symbols().iter().copied()).find(|symbol| symbol.can_pay_life());
         return phyrexian.map(AskedWhy::Life);
     }
     if !payment.convoke.is_empty() {

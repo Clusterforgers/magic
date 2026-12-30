@@ -8,11 +8,14 @@ use std::sync::Arc;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::{AskedPlace, mode_line};
 use mtg_cards::effect::Effect;
+use mtg_cards::frame_words::frame_words;
 use mtg_cards::{CardDefinition, CardIdentity};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::{Target, TargetOptions, spec_words};
+use mtg_engine::choose::{ChoiceOption, Target, TargetOptions, spec_words};
 use mtg_engine::resolve::{
-    AsOne, AskedAt, AskedPart, Then, as_one, asked_at, effects_from, modes_asked, stack_rules,
+    AsOne, AskedAt, AskedPart, Meant, Then, as_one, asked_at, effects_from, meant, meant_ahead,
+    modes_asked, stack_rules,
 };
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
@@ -22,9 +25,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::consequence;
+use crate::naming;
 use crate::question;
 use crate::view::ObjectView;
-use crate::wording::target_spans;
+use crate::wording::{named, target_spans};
 use crate::wording_memo::{clause_asked, rules_words_of};
 
 /// The spell or ability a decision belongs to, for the seat that answers.
@@ -82,6 +86,11 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub no: Option<String>,
+    /// What each option gives, in the order of the options, for a choice of words that say nothing by themselves ("Khans or
+    /// Dragons"); left out for any other question.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub gives: Vec<String>,
     /// Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
     /// such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
     /// source's text is marked, here or by the table.
@@ -261,19 +270,211 @@ impl AskingView {
             view.foreign = true;
             view.clause = None;
         } else {
-            view.question = view.question_of(state, decision, announcing);
+            view.question = view
+                .question_of(state, decision, announcing)
+                .or_else(|| view.kept_for(state, decision));
+        }
+        view.gives = view.given_by(state, decision);
+        view.as_one = as_one(state, decision);
+        if !foreign && !view.asks_of_several() {
+            view.name_what_is_meant(state, viewer, decision, announcing);
         }
         if let DecisionKind::YesNo(options) = &decision.kind {
             view.yes = question::yes_label(view.question.as_deref().unwrap_or(&options.text));
+            if options.text.ends_with(" enters untapped?") {
+                view.no = Some("Enter tapped".to_owned());
+            }
             if let Some((yes, no)) = options.either {
                 view.yes = Some(yes.to_owned());
                 view.no = Some(no.to_owned());
             }
         }
         view.asks_for_one_of_two(state, viewer, decision);
-        view.as_one = as_one(state, decision);
         view.places = view.places_of(state, decision);
         Some(view)
+    }
+
+    /// What each word chosen as the card enters gives it; empty unless the card says so of every one.
+    fn given_by(&self, state: &GameState, decision: &Decision) -> Vec<String> {
+        let DecisionKind::ChooseOption(options) = &decision.kind else {
+            return Vec::new();
+        };
+        let Some(source) = state
+            .object(options.source)
+            .filter(|_| !self.name.is_empty())
+        else {
+            return Vec::new();
+        };
+        let given = |option: &ChoiceOption| {
+            let ChoiceOption::Label(word) = option else {
+                return None;
+            };
+            let mut faces = source.card().each_face();
+            let does = faces.find_map(|face| face.printed.given_by(word))?;
+            Some(named(does, &self.name))
+        };
+        let all: Option<Vec<String>> = options.options.iter().map(given).collect();
+        all.unwrap_or_default()
+    }
+
+    /// The question of a choice the card keeps, or of the X it is cast for, with the line of the card that reads it.
+    fn kept_for(&self, state: &GameState, decision: &Decision) -> Option<String> {
+        let (source, text) = match &decision.kind {
+            DecisionKind::ChooseOption(options) => (options.source, &options.text),
+            DecisionKind::ChooseNumber(options) => (options.source, &options.text),
+            DecisionKind::ChooseName(options) => (options.source, &options.text),
+            _ => return None,
+        };
+        if self.name.is_empty() {
+            return None;
+        }
+        // What asks as it resolves reads the choice itself, whatever else its card does.
+        let own = self.text.iter().filter(|_| self.resolving).cloned();
+        let source = state.object(self.source.unwrap_or(source))?;
+        let card = source.card();
+        let face = card
+            .each_face()
+            .find(|face| face.name == self.name)
+            .unwrap_or(card);
+        let printed = face
+            .rules
+            .iter()
+            .filter(|_| !self.resolving)
+            .filter_map(|rules| {
+                rules_words_of(rules)
+                    .map(|words| named(&words, &self.name))
+                    .or_else(|| Some(face.printed_line(rules)?.text.clone()))
+            });
+        let lines: Vec<String> = own.chain(printed).collect();
+        if text == "Choose a value for X." {
+            return question::x_kept_for(&lines, &self.name)
+                .or_else(|| Some(format!("Choose X for {}.", self.name)));
+        }
+        if text == "Choose one." {
+            // Its options say what is done, each with a sentence of its own.
+            return Some(format!("Choose what {} does.", self.name));
+        }
+        if text == "Choose an opponent." && face.is_type(CardType::Battle) {
+            return Some(format!("Choose an opponent to protect {}.", self.name));
+        }
+        question::kept_for(text, &lines, &self.name)
+    }
+
+    /// Whether one question is asked about each of several cards, whose "it" is none of them.
+    fn asks_of_several(&self) -> bool {
+        self.as_one.as_ref().is_some_and(|run| run.cards.len() > 1)
+    }
+
+    /// Puts the names and numbers the words of the question stand for into it (`naming::named`).
+    fn name_what_is_meant(
+        &mut self,
+        state: &GameState,
+        viewer: PlayerId,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) {
+        let own_words = match &decision.kind {
+            DecisionKind::YesNo(options) => &options.text,
+            DecisionKind::ChooseCards(options) => &options.text,
+            DecisionKind::ChooseOption(options) => &options.text,
+            DecisionKind::ChooseNumber(options) => &options.text,
+            DecisionKind::ChooseTargets(options) => &options.wording,
+            _ => return,
+        };
+        let bounded = match &decision.kind {
+            DecisionKind::ChooseTargets(options) => self
+                .question
+                .as_deref()
+                .and_then(|said| at_most(said, options.max)),
+            _ => None,
+        };
+        if bounded.is_some() {
+            self.question = bounded;
+        }
+        let said = self.question.as_deref().unwrap_or(own_words);
+        let Some(meant) = self.meant(state, decision, announcing) else {
+            return;
+        };
+        let known = naming::Known {
+            objects: meant
+                .objects
+                .iter()
+                .map(|group| {
+                    let names: Vec<String> = group
+                        .iter()
+                        .filter_map(|id| Some(ObjectView::of(state, viewer, *id)?.name))
+                        .filter(|name| !name.is_empty())
+                        .collect();
+                    // One card of several that may not be seen leaves the others unnamed too.
+                    if names.len() == group.len() {
+                        names
+                    } else {
+                        Vec::new()
+                    }
+                })
+                .collect(),
+            players: meant
+                .players
+                .iter()
+                .map(|player| {
+                    if *player == decision.player {
+                        "you".to_owned()
+                    } else {
+                        format!("seat {}", player.index() + 1)
+                    }
+                })
+                .collect(),
+            number: meant.number,
+            happened: meant.happened,
+            x: meant.x,
+            source: self.name.clone(),
+            settled: self.resolving,
+        };
+        let mut named = naming::named(said, &known);
+        // The bare words of a target stand inside a sentence of the page.
+        if self.question.is_some() || !matches!(decision.kind, DecisionKind::ChooseTargets(_)) {
+            named = question::ordered(&named);
+        }
+        if named != *said {
+            self.question = Some(named);
+        }
+    }
+
+    /// What the asked effect refers back to: the one the resolution stands at, or those a target is chosen for.
+    fn meant(
+        &self,
+        state: &GameState,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<Meant> {
+        if self.resolving {
+            let stack = self.stack?;
+            let at = asked_at(state, stack, &decision.kind)?;
+            let AskedPart::Effect(path) = &at.part else {
+                return None;
+            };
+            let first = effects_from(at.rules.effects(), path)?.first()?;
+            return Some(match first {
+                Effect::May { effects, .. } => meant(state, stack, effects),
+                other => meant(state, stack, std::slice::from_ref(other)),
+            });
+        }
+        let rules = match (announcing, self.stack) {
+            (Some(announcing), _) => announcing.rules.clone()?,
+            (None, Some(stack)) => stack_rules(state, stack)?,
+            (None, None) => return None,
+        };
+        let effects = match (&decision.kind, rules.effects()) {
+            (DecisionKind::ChooseTargets(options), [Effect::Modal { modes, .. }]) => {
+                let (mode, _) = options.mode?;
+                &modes.get(usize::from(mode))?.effects
+            }
+            (_, effects) => effects,
+        };
+        Some(match (announcing, self.stack) {
+            (Some(announcing), _) => meant_ahead(state, announcing, effects),
+            (None, stack) => meant(state, stack?, effects),
+        })
     }
 
     /// The two places of a search whose cards are parted with it; empty for any other question.
@@ -406,6 +607,12 @@ impl AskingView {
                 name: &self.name,
                 own: controller == decision.player,
                 effects: effects.unwrap_or_default(),
+                pays: announcing
+                    .filter(|announcing| announcing.trigger.is_none())
+                    .map(|announcing| match announcing.ability {
+                        Some(_) => question::Pays::Ability,
+                        None => question::Pays::Spell,
+                    }),
             },
         )
     }
@@ -442,7 +649,8 @@ impl AskingView {
         let text = (!name.is_empty())
             .then(|| {
                 rules_words_of(rules)
-                    .map(|words| words.replace('~', &name))
+                    .or_else(|| frame_words(rules))
+                    .map(|words| named(&words, &name))
                     .or_else(|| {
                         let card = state.source_object(source)?.card();
                         Some(card.printed_line(rules)?.text.clone())
@@ -634,6 +842,7 @@ pub fn target_question(
     let wanted = specs.get(mode.map_or(spec, |(_, at)| usize::from(at)))?;
     let options = TargetOptions {
         keeps: false,
+        ce7_why: None,
         source: ObjectId(0),
         spec,
         legal: Vec::new(),
@@ -650,7 +859,7 @@ pub fn target_question(
         mode,
     };
     let text = rules_words_of(rules)
-        .map(|words| words.replace('~', &card.name))
+        .map(|words| named(&words, &card.name))
         .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
     let clause = marked(
         &text,
@@ -662,6 +871,7 @@ pub fn target_question(
     question::question(
         &DecisionKind::ChooseTargets(options),
         &question::Asked {
+            pays: None,
             text: Some(&text),
             clause,
             name: &card.name,
@@ -670,6 +880,27 @@ pub fn target_question(
             effects: &[],
         },
     )
+}
+
+/// The question of the "you may" at `path` of `rules`, an ability of `card`, whose words the engine lacks; `None` where the
+/// page can only ask in general words.
+pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> Option<String> {
+    let text = rules_words_of(rules)
+        .map(|words| named(&words, &card.name))
+        .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
+    let clause = clause_asked(rules, AskedPlace::Effect(path), &card.name, &text).map_or_else(
+        || clause_of(&text, Question::May("")),
+        |span| utf16_span(&text, span.start, span.end),
+    );
+    question::may_question(&question::Asked {
+        pays: None,
+        text: Some(&text),
+        clause,
+        name: &card.name,
+        own: true,
+        chosen: None,
+        effects: &[],
+    })
 }
 
 /// The spell or ability on the stack that asks about `named`: the one resolving when it is `named` or comes from it,
@@ -726,7 +957,22 @@ fn spell_words(
 /// The most targets a question names.
 const NAMED: usize = 4;
 
-/// The names of the objects `stack` targets with one specification, or of its only target, as `viewer` reads them, while
+/// The question of up to X targets with the most there may be now: "Exile up to 3 target nonland permanents.".
+fn at_most(question: &str, max: u32) -> Option<String> {
+    let (before, after) = question.split_once("p to X target")?;
+    let after = match after.find(", where X is ") {
+        Some(from) => {
+            let to = after[from..]
+                .find('.')
+                .map_or(after.len(), |len| from + len);
+            format!("{}{}", &after[..from], &after[to..])
+        }
+        None => after.to_owned(),
+    };
+    Some(format!("{before}p to {max} target{after}"))
+}
+
+/// The names of the objects and players `stack` targets with one specification, or of its only target, as `viewer` reads them, while
 /// each is where it was targeted, and whether they are more than one; `None` where a name would be missing.
 fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<(String, bool)> {
     let targets = &state.object(stack)?.choices().targets;
@@ -737,6 +983,13 @@ fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<
     let names: Vec<String> = all
         .into_iter()
         .map(|target| {
+            if let Some(player) = target.player() {
+                return Some(if player == viewer {
+                    "yourself".to_owned()
+                } else {
+                    format!("seat {}", player.index() + 1)
+                });
+            }
             let object = target.object()?;
             state
                 .object(object.id)
@@ -758,7 +1011,7 @@ fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<
 /// The words of `rules` of the object `id`, its name `name` for `~`: the card writer's, else the printed line.
 fn spoken(state: &GameState, id: ObjectId, rules: &Ability, name: &str) -> Option<String> {
     rules_words_of(rules)
-        .map(|words| words.replace('~', name))
+        .map(|words| named(&words, name))
         .or_else(|| Some(state.object(id)?.card().printed_line(rules)?.text.clone()))
 }
 
@@ -1054,6 +1307,7 @@ mod tests {
         let index = place.map_or(spec, |(_, index)| index);
         let options = TargetOptions {
             keeps: false,
+            ce7_why: None,
             source: ObjectId(1),
             spec,
             legal: Vec::new(),
@@ -1150,5 +1404,22 @@ mod tests {
         #[case] entered: bool,
     ) {
         assert_eq!(waits_for_entering(text), entered);
+    }
+
+    #[rstest]
+    #[case::explained(
+        "Exile up to X target permanents, where X is the number of Bears you control.",
+        Some("Exile up to 3 target permanents.")
+    )]
+    #[case::plain(
+        "Up to X target creatures phase out.",
+        Some("Up to 3 target creatures phase out.")
+    )]
+    #[case::exactly_so_many("Exile X target creatures.", None)]
+    fn up_to_x_targets_says_how_many_there_may_be(
+        #[case] question: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        assert_eq!(at_most(question, 3).as_deref(), expected);
     }
 }

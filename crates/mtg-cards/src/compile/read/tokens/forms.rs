@@ -34,7 +34,7 @@ pub(super) fn same(
 }
 
 /// The normal form of `text`: the kept one, else normalized now and kept.
-fn form(
+pub(super) fn form(
     table: &'static LocalKey<RefCell<Forms>>,
     normal: fn(&str) -> String,
     text: &str,

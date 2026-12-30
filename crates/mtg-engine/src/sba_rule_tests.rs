@@ -37,6 +37,53 @@ fn legend(name: &str) -> Arc<CardDefinition> {
     )
 }
 
+fn world(name: &str) -> Arc<CardDefinition> {
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Enchantment)
+            .with_supertype(Supertype::World),
+    )
+}
+
+#[rstest]
+#[case::one(&[0], &[])]
+#[case::the_older_of_one_player(&[0, 0], &[0])]
+#[case::the_older_of_another_player(&[1, 0], &[0])]
+#[case::all_but_the_newest(&[0, 1, 1], &[0, 1])]
+fn only_the_newest_world_stays(#[case] seats: &[usize], #[case] gone: &[usize]) {
+    let mut setup = setup(vec![vec![], vec![]], vec![vec![], vec![]]);
+    for (place, seat) in seats.iter().enumerate() {
+        let card = world(&format!("World {place}"));
+        setup.players[*seat].hand.push(card);
+    }
+    let mut game = GameState::from_setup(&setup).unwrap();
+    let named = |game: &GameState, place: usize| {
+        let object = game
+            .objects()
+            .find(|o| o.card().name == format!("World {place}"));
+        object.map(crate::object::GameObject::id).unwrap()
+    };
+    for (place, seat) in seats.iter().enumerate() {
+        let entered = Event::ZoneChanged {
+            object: named(&game, place),
+            from: crate::zones::Zone::Hand(mtg_core::ids::PlayerId(*seat as u64)),
+            to: crate::zones::Zone::Battlefield,
+            cause: ZoneCause::Moved,
+        };
+        crate::fold::apply_event(&mut game, &entered).unwrap();
+    }
+    let mut left: Vec<_> = (crate::sba::check(&game).iter())
+        .filter_map(|event| match event {
+            Event::ZoneChanged { object, .. } => Some(*object),
+            _ => None,
+        })
+        .collect();
+    let mut wanted: Vec<_> = gone.iter().map(|place| named(&game, *place)).collect();
+    wanted.sort_unstable();
+    left.sort_unstable();
+    assert_eq!(left, wanted);
+}
+
 /// Seat 0's permanents for each case; a permanent attached gives the place of its host.
 fn permanents(case: &str) -> Vec<PresetPermanent> {
     let plain = |card| vec![PresetPermanent::new(card)];
@@ -73,6 +120,10 @@ fn permanents(case: &str) -> Vec<PresetPermanent> {
             newer.attached_to = Some((0, 0));
             vec![PresetPermanent::new(creature("Bear", 2, 2)), older, newer]
         }
+        "world rule" => vec![
+            PresetPermanent::new(world("Null")),
+            PresetPermanent::new(world("Storm")),
+        ],
         other => panic!("no case {other}"),
     }
 }
@@ -113,6 +164,7 @@ fn rules_applied(game: &GameState) -> Vec<StateRule> {
 #[case::unattached_aura("unattached aura", StateRule::UnattachedAura)]
 #[case::zero_defense("zero defense", StateRule::ZeroDefense)]
 #[case::extra_role("extra role", StateRule::ExtraRole)]
+#[case::world_rule("world rule", StateRule::WorldRule)]
 fn a_state_based_action_names_its_rule(#[case] case: &str, #[case] rule: StateRule) {
     let mut setup = setup(vec![vec![], vec![]], vec![vec![], vec![]]);
     setup.players[0].battlefield = permanents(case);

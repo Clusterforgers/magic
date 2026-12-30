@@ -1,4 +1,4 @@
-/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, the lines that take or leave one name the whole cost where the server says it, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, and the answer lists the chosen costs in ascending order. */
+/** Goal: the optional costs of a spell are cut into words and mana symbols as the card prints them, the lines that take or leave one name the whole cost where the server says it, their extra cost adds the mana of the chosen ones and lists the parts that are not mana, a second gift is refused with a reason, the answer lists the chosen costs in ascending order, and a line says what its costs leave for an X still to come. */
 import { describe, expect, it } from 'vitest'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { cost } from '@/test-utils/mana'
@@ -18,6 +18,7 @@ import {
   wholeCost,
   withCostLine,
   withoutCostLine,
+  withXLeft,
 } from './costsText'
 
 describe('labelPieces', () => {
@@ -98,7 +99,7 @@ describe('refusal', () => {
 describe('tooMuch', () => {
   const totals = (unpaid: boolean): CostsOptions => ({
     source: 1,
-    optional: [0, 1, 2].map((index) => ({ index, label: `Kicker {${index}}` })),
+    optional: [0, 1, 2, 3].map((index) => ({ index, label: `Kicker {${index}}` })),
     totals: [
       { costs: [], mana: cost('{2}{U}') },
       { costs: [0], mana: cost('{2}{W}{U}') },
@@ -119,6 +120,12 @@ describe('tooMuch', () => {
     ],
     ['three', true, [2, 0, 1], 'You cannot pay for all 3: {6}{W}{U}{B} in all. Take one back.'],
     ['a set the server says nothing of', true, [1, 2], undefined],
+    [
+      'a set it does not tell that holds one it does',
+      true,
+      [0, 1, 3],
+      'You cannot pay for Kicker {0} and Kicker {1} together: {4}{W}{U}{B} in all. Take one back.',
+    ],
   ])('%s', (_what, unpaid, chosen, words) => {
     expect(tooMuch(totals(unpaid), chosen)).toBe(words)
   })
@@ -234,5 +241,29 @@ describe('the button that sends the costs', () => {
     ['a splice', { optional: [splice] }, [0], 'Cast with 1 spliced card'],
   ])('%s', (_what, costs, chosen, words) => {
     expect(confirmCosts({ source: 1, ...costs }, chosen)).toBe(words)
+  })
+})
+
+describe('an X still to come', () => {
+  const options = {
+    source: 1,
+    optional: [
+      { index: 0, label: 'Kicker {2}{R}' },
+      { index: 1, label: 'Buyback {3}' },
+    ],
+    x_left: [
+      { costs: [], x: 6 },
+      { costs: [0], x: 3 },
+      { costs: [0, 1], x: 0 },
+    ],
+  }
+
+  it.each<[number[], string]>([
+    [[], 'It, X up to 6'],
+    [[0], 'It, X up to 3'],
+    [[1, 0], 'It, X is 0'],
+    [[1], 'It'],
+  ])('the costs %j leave it', (chosen, line) => {
+    expect(withXLeft('It', options, chosen)).toBe(line)
   })
 })

@@ -1,0 +1,15 @@
+//! Goal: checks that play every card of the corpus and every draft on made boards and look for what no single play of a card would show, whatever the card says (`docs/testing.md`, Card walks); one binary of the `mtg-testkit` families.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod accepted;
+mod boards;
+mod doubled;
+mod leaves;
+mod logs;
+mod offered;
+mod pool;
+mod shot;
+mod silent;
+mod walk;
+mod ways;
+mod zones;

@@ -6,6 +6,7 @@ use mtg_cards::value::Condition;
 use mtg_core::card::CardType;
 
 use super::{Ctx, What, Work};
+use crate::choose::Choices;
 use crate::resolve::Scope;
 use crate::rules::cast_permissions;
 
@@ -13,6 +14,11 @@ use crate::rules::cast_permissions;
 /// timing, or a permission lets it be cast as though it had flash, one whose condition is judged on the spell holding
 /// with what was announced.
 pub(super) fn r401_flash_holds(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
+    holds_with(ctx, work.choices)
+}
+
+/// [`r401_flash_holds`] for the spell with `choices` announced.
+pub(super) fn holds_with(ctx: &Ctx<'_>, choices: &Choices) -> bool {
     let What::Spell(id) = ctx.what else {
         return true;
     };
@@ -41,7 +47,7 @@ pub(super) fn r401_flash_holds(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
     flashing.iter().any(|cast| {
         on_cast(cast).is_some_and(|inner| {
             let mut scope = Scope::announcing(ctx.state, cast.controller, cast.source);
-            scope.choices = &*work.choices;
+            scope.choices = choices;
             scope.holds(&inner).unwrap_or(false)
         })
     })

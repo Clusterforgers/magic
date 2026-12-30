@@ -281,7 +281,7 @@ impl Driver {
     }
 
     /// Answers the questions of an announcement that show options that cannot be chosen beside one that can, or beside
-    /// none for costs nobody has to pay: takes the one, and pays no extra cost.
+    /// none for costs nobody has to pay, or a single number: takes the one, and pays no extra cost.
     pub fn take_what_is_open(&mut self) -> Result<(), ScriptError> {
         loop {
             let answer = match &self.decision()?.kind {
@@ -294,6 +294,12 @@ impl Driver {
                     if options.optional.is_empty() && !options.barred.is_empty() =>
                 {
                     Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))
+                }
+                // An X no mana is left for.
+                DecisionKind::ChooseNumber(options)
+                    if options.can_cancel && options.max == Some(options.min) =>
+                {
+                    Answer::ChooseNumber(NumberChoice::Number(options.min))
                 }
                 _ => return Ok(()),
             };
@@ -800,14 +806,15 @@ impl Driver {
             DecisionKind::DivideAmount(o) if o.can_cancel => {
                 Answer::DivideAmount(DivideChoice::Cancel)
             }
-            // One point each and the rest to the first target.
+            // The least each and the rest to the first target.
             DecisionKind::DivideAmount(o) => {
-                let others = u32::try_from(o.among.len().saturating_sub(1)).unwrap_or(0);
+                let least = o.least();
+                let others = least * u32::try_from(o.among.len().saturating_sub(1)).unwrap_or(0);
                 Answer::DivideAmount(DivideChoice::Division(
                     o.among
                         .iter()
                         .enumerate()
-                        .map(|(at, t)| (*t, if at == 0 { o.total - others } else { 1 }))
+                        .map(|(at, t)| (*t, if at == 0 { o.total - others } else { least }))
                         .collect(),
                 ))
             }

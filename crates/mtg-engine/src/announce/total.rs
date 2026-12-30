@@ -10,7 +10,8 @@ use mtg_core::mana::ManaCost;
 
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
-use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
+use crate::any_mana::AnyMana;
+use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, CostsX, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
 use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
@@ -100,7 +101,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = optional::add(ctx, choices, mana);
     let mana = super::splice::add(ctx, choices, mana);
     let mana = price::add(ctx, choices, mana);
-    let mana = x::add(ctx, choices, mana);
+    let mana = match ctx.what {
+        What::Ability(_) => mana,
+        _ => x::add(ctx, choices, mana),
+    };
     let mana = modifiers::apply(ctx, choices, mana);
     let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
     let mana = r301_offering_reduce(ctx, choices, mana);
@@ -120,7 +124,12 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         What::Ability(address) => Some(*address),
         _ => None,
     };
-    let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
+    let spend_as = match spell {
+        // What pays for a spell is read once what helps pay for it is known.
+        Some(_) => SpendAs::Normal,
+        None => crate::rules::ep24_spend_as(ctx.state, ctx.player, None, source),
+    };
+    let mana = match spend_as {
         SpendAs::AnyType => mana.map(|mana| mana.paid_by_any_mana()),
         SpendAs::AnyColor => mana.map(|mana| mana.paid_by_any_color()),
         SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
@@ -146,6 +155,20 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         ),
         _ => Offered::default(),
     };
+    let any = spell.map(|spell| {
+        let granted = ctx.granted.as_ref().map(|granted| granted.spend_as);
+        AnyMana::of(
+            ctx.state,
+            ctx.player,
+            spell,
+            granted.unwrap_or_default(),
+            !help.is_empty(),
+        )
+    });
+    let mana = match any {
+        Some(any) => mana.map(|mana| any.cost(&mana).into_owned()),
+        None => mana,
+    };
     Some(Total {
         mana,
         sources: printed.sources,
@@ -160,7 +183,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
                 ctx.state,
                 ctx.what,
                 choices,
-                spend(ctx, choices.way),
+                match any {
+                    Some(any) => any.spend(spend(ctx, choices.way)),
+                    None => spend(ctx, choices.way),
+                },
             )
         },
     })
@@ -285,6 +311,11 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 )
                 .ok()?
                 .at(x);
+                // The X is a part of the cost before anything changes it (CR 601.2f).
+                let price = Price {
+                    mana: x::add(ctx, choices, price.mana.clone()),
+                    ..price
+                };
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
@@ -338,43 +369,77 @@ pub(super) fn mana_of(ctx: &Ctx<'_>, choices: &Choices) -> Option<ManaCost> {
     of(ctx, choices)?.mana
 }
 
-/// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs, none
-/// and each alone of many, then each of the `barred` ones alone. A total that cannot be worked out is left
-/// out, and a set of several says whether it cannot all be paid now.
+/// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs; none,
+/// each alone and each two of many; then each of the `barred` ones alone. A total that cannot be worked out is left
+/// out, and a set of several says whether it cannot all be paid now. While the X of the cost is open only the sets that
+/// cannot be paid even with an X of 0 are told, with that mana.
 pub(super) fn with_each(
     ctx: &Ctx<'_>,
     offered: &[OptionalCost],
     barred: &[BarredCost],
     with: impl Fn(&[usize]) -> Choices,
 ) -> Vec<CostsTotal> {
-    let sets: Vec<Vec<usize>> = if offered.len() > CostsOptions::SETS {
-        std::iter::once(Vec::new())
-            .chain(offered.iter().map(|cost| vec![cost.index]))
-            .collect()
-    } else {
-        (0..1usize << offered.len())
-            .map(|set| {
-                let taken = offered.iter().enumerate();
-                taken
-                    .filter(|(at, _)| set & (1 << at) != 0)
-                    .map(|(_, cost)| cost.index)
-                    .collect()
-            })
-            .collect()
-    };
-    sets.into_iter()
+    sets_of(offered)
+        .into_iter()
         .chain(barred.iter().map(|cost| vec![cost.index]))
         .filter_map(|costs| {
-            let choices = with(&costs);
+            let mut choices = with(&costs);
+            let open = ctx.needs.x.is_some() && choices.x.is_none();
+            if open {
+                choices.x = Some(0);
+            }
             let mana = mana_of(ctx, &choices)?;
             let unpaid =
                 costs.len() > 1 && !of(ctx, &choices).is_some_and(|total| affordable(ctx, &total));
-            Some(CostsTotal {
+            (unpaid || !open).then_some(CostsTotal {
                 costs,
                 mana,
                 unpaid,
             })
         })
+        .collect()
+}
+
+/// The most X can still be with each set of the costs `offered` that can be paid, as `with` announces a set, while an X of the mana cost follows.
+pub(super) fn x_left(
+    ctx: &Ctx<'_>,
+    offered: &[OptionalCost],
+    with: impl Fn(&[usize]) -> Choices,
+) -> Box<[CostsX]> {
+    sets_of(offered)
+        .into_iter()
+        .filter_map(|costs| {
+            let x = super::x::left_after(ctx, &with(&costs))?;
+            Some(CostsX { costs, x })
+        })
+        .collect()
+}
+
+/// The sets of `offered` whose total is told: every set of at most [`CostsOptions::SETS`] costs, else none, each alone
+/// and each two, the pairs of the first [`CostsOptions::PAIRED`] only.
+fn sets_of(offered: &[OptionalCost]) -> Vec<Vec<usize>> {
+    let index: Vec<usize> = offered.iter().map(|cost| cost.index).collect();
+    if index.len() <= CostsOptions::SETS {
+        return (0..1usize << index.len())
+            .map(|set| {
+                let taken = index.iter().enumerate();
+                taken
+                    .filter(|(at, _)| set & (1 << at) != 0)
+                    .map(|(_, cost)| *cost)
+                    .collect()
+            })
+            .collect();
+    }
+    let paired = index.get(..CostsOptions::PAIRED).unwrap_or(&index);
+    let pairs = paired.iter().enumerate().flat_map(|(at, one)| {
+        paired
+            .iter()
+            .skip(at + 1)
+            .map(move |other| vec![*one, *other])
+    });
+    std::iter::once(Vec::new())
+        .chain(index.iter().map(|cost| vec![*cost]))
+        .chain(pairs)
         .collect()
 }
 
@@ -409,8 +474,12 @@ pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
         ),
         _ => (seat.mana().clone(), total.sources.clone()),
     };
+    let mut spend = std::borrow::Cow::Borrowed(&total.spend);
+    if total.life > 0 {
+        spend.to_mut().ce8_reserved = total.life;
+    }
     let with = |cost: &ManaCost, sources: &[ManaOption]| {
-        can_afford_with(cost, &pool, sources, total.help.help(), life, &total.spend)
+        can_afford_with(cost, &pool, sources, total.help.help(), life, &spend)
     };
     let alone = |cost: &ManaCost| with(cost, &sources);
     // A mana ability the payment offers to activate (Vexing Puzzlebox) counts once the sources alone fall short.

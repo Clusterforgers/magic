@@ -101,7 +101,7 @@ fn a_pump_of_it_reads_for_each_event_of_a_creature(#[case] text: &str) {
 #[case::another_enters("Whenever another creature you control enters, put a +1/+1 counter on it.")]
 #[case::a_kind_of_counter("Whenever ~ becomes blocked, put a charge counter on it.")]
 #[case::a_count_of_counters_on_it(
-    "Whenever ~ attacks, if there are five or more charge counters on it, draw a card."
+    "Whenever ~ attacks, if there are five or more hatchling counters on it, draw a card."
 )]
 #[case::sacrificed("When ~ enters, sacrifice it.")]
 fn a_counter_put_on_it_in_the_trigger_of_a_creature_reads_and_writes_back(#[case] text: &str) {

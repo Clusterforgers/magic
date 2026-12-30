@@ -3509,6 +3509,7 @@ impl<'a> Walker<'a> {
             Modification::GainAbilitiesOf(from)
             | Modification::GainAbilitiesOfOnceEachTurn(from)
             | Modification::R111GainNonManaAbilitiesOf(from)
+            | Modification::Ce7GainNonLoyaltyAbilitiesOf(from)
             | Modification::P160GainLoyaltyAbilitiesOf(from)
             | Modification::R6702GainActivatedAndTriggeredOf(from)
             | Modification::R114StickerAbilitiesOf(from)
@@ -5574,8 +5575,16 @@ impl Walker<'_> {
                     w.scope.numbers.insert(name.clone());
                 }
             }
-            Effect::Remember { what, per, .. } => {
+            Effect::Remember {
+                what, per, ce7_on, ..
+            } => {
                 w.at("what", |w| w.reference(what, Kind::Either));
+                if let Some(on) = ce7_on {
+                    w.at("ce7_on", |w| w.reference(on, Kind::Object));
+                    if per.is_some() {
+                        w.problem("a memory is kept for each player or on other objects, not both");
+                    }
+                }
                 if let Some(per) = per {
                     w.at("per", |w| w.reference(per, Kind::Player));
                 }
@@ -5988,6 +5997,7 @@ impl Walker<'_> {
 
             | Effect::BecomeMonarch { who }
             | Effect::ReduceSpeed { who }
+            | Effect::IncreaseSpeed { who }
             | Effect::RingTempts { who }
             | Effect::TakeInitiative { who }
             | Effect::Venture { who, .. }
@@ -6041,7 +6051,7 @@ impl Walker<'_> {
             }
             Effect::CreateEmblem { who, abilities }
             | Effect::R6051PlayerGains { who, abilities } => w.w6b_emblem(who, abilities),
-            Effect::AddPhase { phases } => {
+            Effect::AddPhase { phases, .. } => {
                 if phases.is_empty() {
                     w.problem("an added phase list names no phase");
                 }
@@ -6599,6 +6609,9 @@ impl Walker<'_> {
                 if *duration == Duration::WhileYouControlSourceTapped {
                     w.uses("Duration", "WhileYouControlSourceTapped");
                 }
+                if *duration == Duration::Ce7UntilSourceLeaves {
+                    w.uses("Duration", "Ce7UntilSourceLeaves");
+                }
                 if matches!(duration, Duration::UntilPaid(_)) {
                     w.uses("Duration", "UntilPaid");
                 }
@@ -6690,6 +6703,9 @@ impl Walker<'_> {
                 if *duration == Duration::WhileYouControlSourceTapped {
                     w.uses("Exchange", "Duration.WhileYouControlSourceTapped");
                 }
+                if *duration == Duration::Ce7UntilSourceLeaves {
+                    w.uses("Exchange", "Duration.Ce7UntilSourceLeaves");
+                }
                 if *duration == Duration::NextUntapStep {
                     w.problem(C7_UNTAP_ONLY);
                 }
@@ -6749,6 +6765,9 @@ impl Walker<'_> {
                 }
                 if *duration == Duration::WhileYouControlSourceTapped {
                     w.uses("Rule", "Duration.WhileYouControlSourceTapped");
+                }
+                if *duration == Duration::Ce7UntilSourceLeaves {
+                    w.uses("Rule", "Duration.Ce7UntilSourceLeaves");
                 }
                 if *duration == Duration::UntilCastFromExile {
                     w.problem(E17A_CAST_ONLY);
@@ -6931,6 +6950,9 @@ impl Walker<'_> {
                 }
                 if *duration == Duration::WhileYouControlSourceTapped {
                     w.uses("Shield", "Duration.WhileYouControlSourceTapped");
+                }
+                if *duration == Duration::Ce7UntilSourceLeaves {
+                    w.uses("Shield", "Duration.Ce7UntilSourceLeaves");
                 }
                 if *duration == Duration::NextUntapStep {
                     w.problem(C7_UNTAP_ONLY);
@@ -7368,6 +7390,12 @@ impl Walker<'_> {
         self.r6701_spell_grant = names_spells(affected) || r111_names_cards_elsewhere(affected);
         self.at("mods", |w| w.mods(mods));
         self.r6701_spell_grant = false;
+        if matches!(affected, Ref::Each(_)) && mods.iter().any(rul6_counts_beside_the_source) {
+            self.misbound.insert(
+                "Static: `Other` is other than the source; \"for each other\" counts beside `Affected`"
+                    .to_owned(),
+            );
+        }
         if names_spells(affected) {
             self.spell_keywords(mods);
         }
@@ -8205,7 +8233,8 @@ impl Walker<'_> {
             | GameRule::ManaProduced { .. }
             | GameRule::UntapDuring { .. }
             | GameRule::UntapLimit { .. }
-            | GameRule::R112UntapChosenType(_) => self.rule_option(&tag, rule),
+            | GameRule::R112UntapChosenType(_)
+            | GameRule::Ce7DrawDuring(_) => self.rule_option(&tag, rule),
         }
     }
 
@@ -8323,7 +8352,7 @@ impl Walker<'_> {
                 w.at("what", |w| w.selector(what));
                 w.at("whose", |w| w.reference(whose, Kind::Player));
             }),
-            GameRule::R112UntapChosenType(who) => {
+            GameRule::R112UntapChosenType(who) | GameRule::Ce7DrawDuring(who) => {
                 self.at(tag, |w| w.reference(who, Kind::Player));
             }
             GameRule::UntapLimit { who, what, .. } => self.at(tag, |w| {
@@ -9403,6 +9432,14 @@ fn casts_another_spell(when: &TriggerPattern) -> bool {
         TriggerPattern::Nth { event, .. } => casts_another_spell(event),
         _ => false,
     }
+}
+
+/// Whether a change of size counts what is other than the source: "each legendary creature gets +1/+1 for each other
+/// legendary creature" counts beside the creature that gets it.
+fn rul6_counts_beside_the_source(change: &Modification) -> bool {
+    let beside =
+        |amount: &Amount| matches!(amount, Amount::Count(of) if of.0.contains(&Pred::Other));
+    matches!(change, Modification::ModifyPT { power, toughness } if beside(power) || beside(toughness))
 }
 
 /// Whether a static ability affects spells being cast: its selector holds the spell predicate.

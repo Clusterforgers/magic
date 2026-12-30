@@ -345,7 +345,8 @@ impl Script<'_> {
             Some("End") => &["end step"],
             Some("Draw") => &["draw step"],
             Some("Main1") => &["precombat main phase", "first main phase"],
-            Some("Main2") => &["postcombat main phase", "second main phase"],
+            Some("Main2") => &["postcombat main phase"],
+            Some("SecondMain") => &["second main phase"],
             Some("BeginCombat") => {
                 let words: &[&str] = match whose.as_str() {
                     None if whose.is_null() => &["each combat", "combat on each player 's turn"],

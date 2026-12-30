@@ -43,6 +43,11 @@ pub struct NumberOptions {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
     pub per_x: u32,
+    /// The most X can still be with each number, from `min` up, while an X of the mana cost follows and is paid with the
+    /// mana this number leaves; empty when none does.
+    #[serde(default, skip_serializing_if = "<[u32]>::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub x_left: Box<[u32]>,
     /// The number is chosen face down ("secretly chooses a number"): the other seats learn it when all are revealed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
@@ -115,6 +120,7 @@ mod tests {
             can_cancel,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         }
     }

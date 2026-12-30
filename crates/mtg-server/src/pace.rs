@@ -450,7 +450,7 @@ fn even_division(options: &DivideOptions) -> Option<DivideChoice> {
         .ok()
         .filter(|count| *count > 0)?;
     let share = options.total / count;
-    if share == 0 {
+    if share < options.least() {
         return None;
     }
     let shares: Vec<(Target, u32)> = options
@@ -996,6 +996,7 @@ mod tests {
             mode: None,
             divide: None,
             keeps: false,
+            ce7_why: None,
         })
     }
 
@@ -1017,6 +1018,7 @@ mod tests {
             mode: None,
             divide: None,
             keeps: false,
+            ce7_why: None,
         })
     }
 
@@ -1119,6 +1121,7 @@ mod tests {
             can_cancel,
             cost: None,
             per_x: 0,
+            x_left: Box::default(),
             secret: false,
         })
     }
@@ -1136,6 +1139,7 @@ mod tests {
             without: None,
             can_cancel,
             totals: Vec::new(),
+            x_left: Box::default(),
         })
     }
 
@@ -1146,6 +1150,7 @@ mod tests {
             among: (0..count).map(|n| Target::Player(PlayerId(n))).collect(),
             text: String::new(),
             can_cancel,
+            aimed: None,
         })
     }
 
@@ -1909,7 +1914,7 @@ mod tests {
     )]
     #[case::life_and_a_life_land_never_the_last_together(
         asked("{B/P}{R}", Source::LifeLand, false, 3),
-        "Life",
+        "NoPayment",
         false
     )]
     #[case::no_payment_at_all(asked("{3}", Source::Plain, false, 20), "NoPayment", false)]

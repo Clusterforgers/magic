@@ -751,7 +751,11 @@ mod tests {
                         ManaSymbol::Phyrexian(_) => 5,
                         ManaSymbol::HybridPhyrexian(..) => 6,
                         ManaSymbol::ColorlessHybrid(_) => 7,
-                        ManaSymbol::ColorlessPhyrexian | ManaSymbol::Snow => 8,
+                        // The last two are made by an effect, no deck holds them.
+                        ManaSymbol::ColorlessPhyrexian
+                        | ManaSymbol::Snow
+                        | ManaSymbol::MonoHybridPhyrexian(_)
+                        | ManaSymbol::ColorlessHybridPhyrexian(_) => 8,
                     };
                     seen[kind] = true;
                 }

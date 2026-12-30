@@ -61,6 +61,7 @@ import type {
 } from '@/protocol/generated'
 import { isChatLine, isChatLines, isChatPerson, isChatReactions, isChatRefusal } from './talkFrames'
 import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
+import { withWholeObjects, wholeObjects } from './alike'
 import { isTeams, readHouseRules } from './houseRules'
 import { isOptionalForecast } from './stackForecast'
 
@@ -436,6 +437,9 @@ const OBJECT_KINDS: Record<ObjectKind, true> = {
   Emblem: true,
   Dungeon: true,
   Initiative: true,
+  Monarch: true,
+  Speed: true,
+  Radiation: true,
 }
 
 // A card, token, ability or emblem; the server leaves the field out for a card, and the other fields out when empty.
@@ -888,25 +892,32 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
         forecast: v.forecast,
         ...(v.changes === undefined ? {} : { changes: v.changes }),
       }
-    case 'Events':
+    case 'Events': {
       if (!isCount(v.from_seq)) return '"from_seq" must be a whole number'
       if (!isListOf(v.events, isEventView)) return '"events" must be a list of Public or Hidden events'
       if (!isTableView(v.table)) return '"table" is not a table view'
-      if (!isListOf(v.objects, isObjectView)) return '"objects" must be a list of objects with ids'
+      const objects = wholeObjects(v.objects)
+      if (!isListOf(objects, isObjectView)) return '"objects" must be a list of objects with ids'
       if (!isIdList(v.gone)) return '"gone" must be a list of ids'
+      if (v.shown !== undefined && !isListOf(v.shown, isObjectView)) {
+        return '"shown" must be a list of objects with ids'
+      }
       if (v.folded !== undefined && !isCount(v.folded)) return '"folded" must be a whole number'
       return {
         type,
         from_seq: v.from_seq,
         events: v.events,
         table: v.table,
-        objects: v.objects,
+        objects,
         gone: v.gone,
+        ...(v.shown === undefined ? {} : { shown: v.shown }),
         ...(v.folded === undefined ? {} : { folded: v.folded }),
       }
-    case 'Snapshot':
+    }
+    case 'Snapshot': {
       if (!isCount(v.seq)) return '"seq" must be a whole number'
-      if (!isStateView(v.state)) return '"state" is not a state view'
+      const state = withWholeObjects(v.state)
+      if (!isStateView(state)) return '"state" is not a state view'
       // The history of the log and its names are optional, and a server without them leaves the keys out.
       if (v.log !== undefined && !isListOf(v.log, isEventView)) {
         return '"log" must be a list of Public or Hidden events'
@@ -918,11 +929,12 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       return {
         type,
         seq: v.seq,
-        state: v.state,
+        state,
         ...(v.log === undefined ? {} : { log: v.log }),
         ...(v.names === undefined ? {} : { names: v.names }),
         ...(v.rewound === true ? { rewound: true } : {}),
       }
+    }
     case 'Chat':
       if (!isCount(v.line)) return '"line" must be a whole number'
       if (!isCount(v.from)) return '"from" must be a seat number'

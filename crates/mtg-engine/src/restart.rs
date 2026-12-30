@@ -182,6 +182,7 @@ fn forget_the_old_game(state: &mut GameState) {
         limits_spent,
         game_limits_spent,
         r5515_power_ups,
+        cls3_text_boxes,
         loyalty_used,
         modes_ever,
         tallies,
@@ -203,7 +204,10 @@ fn forget_the_old_game(state: &mut GameState) {
         rmt8_lives,
         rmt8_upkeeps,
         monarch,
+        ce7_monarch_object,
         citys_blessing,
+        ce8_worlds,
+        ce8_graves,
         enduring_story,
         speeds,
         ring,
@@ -222,8 +226,10 @@ fn forget_the_old_game(state: &mut GameState) {
         rivalry,
     } = state;
     un33.r706_visit = None;
+    un33.rolled = None;
     p170b.markers.clear();
     p170b.cranking = None;
+    p170b.moved = None;
     p170b.reassembled = None;
     extra_turns.clear();
     player_controls.clear();
@@ -241,6 +247,7 @@ fn forget_the_old_game(state: &mut GameState) {
     limits_spent.clear();
     game_limits_spent.clear();
     r5515_power_ups.clear();
+    cls3_text_boxes.clear();
     loyalty_used.clear();
     modes_ever.clear();
     *tallies = Shared::default();
@@ -266,7 +273,10 @@ fn forget_the_old_game(state: &mut GameState) {
     rmt8_lives.clear();
     rmt8_upkeeps.clear();
     *monarch = None;
+    *ce7_monarch_object = None;
     citys_blessing.clear();
+    ce8_worlds.clear();
+    ce8_graves.clear();
     enduring_story.clear();
     *speeds = crate::speed::Speeds::default();
     ring.clear();

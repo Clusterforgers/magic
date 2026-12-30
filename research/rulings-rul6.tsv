@@ -1,0 +1,1702 @@
+card	ruling	play	result
+Cybermen Squadron	4 a token may attack the planeswalker	rul6_squadrons_and_duplicates.play	as expected
+Reckless Impulse	2 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Electroduplicate	3 a copy of a token is what made the token	rul6_squadrons_and_duplicates.play	as expected
+Arboreal Grazer	1 an effect that puts a land is no land play		no play: repeats a rule, held by rul1_landfall.play
+Food Chain	1 its mana pays the kicker	rul6_squadrons_and_duplicates.play	as expected
+Food Chain	2 its mana does not pay for a leak	rul6_squadrons_and_duplicates.play	as expected
+Ral, Crackling Wit	1 a counter though the spell is countered	rul6_squadrons_and_duplicates.play	as expected
+Ral, Crackling Wit	2 storm copies are not cast, countered ones and those from a graveyard are	rul6_squadrons_and_duplicates.play	as expected
+Ral, Crackling Wit	3 spells countered or cast from elsewhere count too		no play: not played, left for a later list
+Conduit of Ruin	1 a first creature after a sorcery costs less, its mana value stays	rul6_squadrons_and_duplicates.play	as expected
+Conduit of Ruin	2 Conduit was the first creature spell	rul6_squadrons_and_duplicates.play	as expected
+Conduit of Ruin	5 the first creature spell may come after other spells		no play: not played, left for a later list
+Conduit of Ruin	8 X is chosen before the cost is reduced	rul6_squadrons_and_duplicates.play	as expected
+Orthion, Hero of Lavabrink	1 X of the copy is 0	rul6_squadrons_and_duplicates.play	as expected
+Virtue of Knowledge // Vantress Visions	4 each trigger has a target of its own	rul6_squadrons_and_duplicates.play	as expected
+Banishing Light	1 the Aura's owner chooses, a creature with hexproof too	rul6_squadrons_and_duplicates.play	otherwise (the engine picked the host of the Aura that came back); mended in exile_return.rs
+Crowded Crypt	3 decayed gives no haste		no play: it only explains a word
+The Indomitable	2 countered it goes back and may be cast again	rul6_squadrons_and_duplicates.play	as expected
+The Indomitable	4 three tapped Pirates or Vehicles, no other	rul6_squadrons_and_duplicates.play	as expected
+The Indomitable	6 no response once the cast from the graveyard has begun		no play: not played, left for a later list
+Outpost Siege	1 the card is exiled face up and leaves exile as it is played		no play: repeats a rule, held by rul1_adventure.play
+Outpost Siege	3 a noncreature card face down leaves	rul6_squadrons_and_duplicates.play	as expected
+Oath of Teferi	1 a token does not come back	rul6_squadrons_and_duplicates.play	as expected
+Oath of Teferi	4 the same ability twice	rul6_squadrons_and_duplicates.play	as expected
+Inscription of Abundance	2 what kicked means		no play: it only explains a word
+Inscription of Abundance	4 put onto the battlefield without a cast there is no kicker		no play: repeats a rule, held by rul1_kicker.play
+Inscription of Abundance	5 the token of a kicked spell's copy is kicked	rul6_squadrons_and_duplicates.play	as expected
+Captivating Vampire	3 the Equipment stays with its controller	rul6_squadrons_and_duplicates.play	as expected
+Astral Dragon	5 entering counters and triggers work	rul6_squadrons_and_duplicates.play	as expected
+Astral Dragon	6 no tokens of an Aura	rul6_squadrons_and_duplicates.play	as expected
+Eclipsed Steppe	1 two basic land types, but no basic land		no play: it only explains a word
+Ultimate Magic: Holy	3 a foretold card keeps the timing of its type		no play: repeats a rule, held by rul1_foretell.play
+Gwenom, Remorseless	1 a land from the top uses the land play	rul6_squadrons_and_duplicates.play	as expected
+Zack Fair	2 The Ozolith and the target both get the counters	rul6_squadrons_and_duplicates.play	as expected
+Zack Fair	3 counters are put, not moved		no play: not played, left for a later list
+Priest of Fell Rites	1 exiled by a flicker it comes back for good	rul6_squadrons_and_duplicates.play	as expected
+Priest of Fell Rites	2 unearth is no cast		no play: repeats a rule, held by rul1_unearth_phyrexian.play
+Reiterate	4 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Reiterate	6 other targets, the same division	rul6_squadrons_and_duplicates.play	as expected
+Villainous Wealth	3 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Valley Rotcaller	1 X is counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Armored Skyhunter	1 the Aura put onto the battlefield targets nothing		no play: not played, left for a later list
+The Lord of Pain	2 a higher life total set changes nothing	rul6_auras_and_echoes.play	as expected
+Spider-Sense	2 what a triggered ability is		no play: it only explains a word
+Yawgmoth's Will	3 a card in the graveyard cannot be discarded		no play: it only explains a word
+Skithiryx, the Blight Dragon	3 ten poison counters lose the game		no play: repeats a rule, held by rul2_toxic.play
+Firdoch Core	2 the subtype Shapeshifter is flavor		no play: it only explains a word
+Rampaging Ferocidon	2 a higher life total set changes nothing	rul6_auras_and_echoes.play	as expected
+Rampaging Ferocidon	3 every player's creatures count		no play: the text of the card says it
+Thousand-Faced Shadow	10 the Ninja attacks what the returned creature attacked		no play: repeats a rule, held by rul1_ninjas.play
+Thousand-Faced Shadow	12 ninjutsu in each step after blocks		no play: repeats a rule, held by rul1_ninjas.play
+Genesis Hydra	1 the cast trigger resolves before the Hydra		no play: repeats a rule, held by rul1_prowess.play
+Genesis Hydra	3 X is 0 in the library		no play: repeats a rule, held by rul1_library_top.play
+Magmakin Artillerist	2 a cycling trigger is no spell		no play: repeats a rule, held by rul1_prowess.play
+Archetype of Aggression	3 a static grant given after Archetype still does nothing		no play: not played, left for a later list
+Mightform Harmonizer	1 a power below 0 doubled is lower still	rul6_auras_and_echoes.play, rul6_ravines_and_disks.play	as expected
+Chatterstorm	1 the storm copies are not cast		no play: repeats a rule, held by rul1_magecraft.play
+Ratadrabik of Urborg	1 the token is what the dead one was, not its card	rul6_auras_and_echoes.play	as expected
+Ratadrabik of Urborg	5 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Sidisi, Undead Vizier	4 no exploit payoff with the creature gone		no play: not played, left for a later list
+Metamorphosis Fanatic	4 several cards drawn are one draw after another		no play: repeats a rule, held by rul2_dredge_more.play
+Persistent Constrictor	4 the counter cancelled, it comes back again	rul6_chargers_and_spouts.play	as expected
+Dance of the Manse	1 X is 0 in the graveyard		no play: repeats a rule, held by rul1_library_top.play
+Dance of the Manse	3 a returned creature is 4/4		no play: the text of the card says it
+Peter Parker's Camera	1 no costs paid for the copy of an ability		no play: repeats a rule, held by rul1_spell_copies.play
+Peter Parker's Camera	5 choices of the resolution are made for the copy anew		no play: not played, left for a later list
+Peter Parker's Camera	7 the copy of an ability keeps its mode		no play: repeats a rule, held by rul1_spell_copies.play
+Peter Parker's Camera	8 the copy of an ability has the same source		no play: not played, left for a later list
+Peter Parker's Camera	9 what a triggered ability is		no play: it only explains a word
+Peter Parker's Camera	10 the copy of an ability keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Misleading Signpost	1 cast outside the attack it reselects nothing		no play: not played, left for a later list
+Misleading Signpost	2 another player is attacked, whatever it costs	rul6_chargers_and_spouts.play	as expected
+Misleading Signpost	3 requirements and costs of attacking play no part in the reselection		no play: not played, left for a later list
+Misleading Signpost	4 another player is attacked, whatever it costs	rul6_chargers_and_spouts.play	as expected
+Misleading Signpost	5 a target of the former defending player stays one		no play: not played, left for a later list
+March of the Multitudes	4 mana from a creature first, then it is tapped for convoke		no play: not played, left for a later list
+Stonybrook Banneret	2 the total cost is reduced, additional costs included		no play: repeats a rule, held by rul1_kicker.play
+Mizzium Mortars	3 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Gogo, Master of Mimicry	3 no costs paid for the copy of an ability		no play: repeats a rule, held by rul1_spell_copies.play
+Gogo, Master of Mimicry	9 abilities without targets are copied too		no play: not played, left for a later list
+Gogo, Master of Mimicry	12 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Gogo, Master of Mimicry	13 the copy is not activated		no play: not played, left for a later list
+Gogo, Master of Mimicry	14 the copy of an ability keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Goblin Trashmaster	2 it may be sacrificed for its own cost		no play: not played, left for a later list
+Hanweir Battlements	4 where to read about meld		no play: it only explains a word
+Breeches, Eager Pillager	2 the fourth Pirate has no mode left	rul6_pillagers_and_flares.play	as expected
+Mana Flare	1 the six types of mana		no play: it only explains a word
+Mana Flare	3 the added mana has no restriction	rul6_pillagers_and_flares.play	as expected
+Skyhunter Strike Force	4 those that enter attacking do not count for melee	rul6_pillagers_and_flares.play	as expected
+Scurry of Squirrels	3 each token attacks the player or a planeswalker of theirs		no play: not played, left for a later list
+Scurry of Squirrels	7 the enters abilities of what was copied trigger		no play: repeats a rule, held by rul2_copied_tokens.play
+Scion of Calamity	6 two tokens for one player are aimed apart	rul6_pillagers_and_flares.play	as expected
+Chittering Witch	1 it may be sacrificed for its own cost		no play: not played, left for a later list
+Stinging Study	1 the commander under another player's control counts	rul6_pillagers_and_flares.play	as expected
+Nest of Scarabs	2 the counters of infect are its controller's	rul6_pillagers_and_flares.play	as expected
+Ghostway	2 a token does not come back	rul6_auras_and_echoes.play	as expected
+Forgotten Creation	1 where the upkeep lies		no play: it only explains a word
+Forgotten Creation	3 a negative power is compared as it is	rul6_pillagers_and_flares.play	as expected
+See Double	2 both modes hold though the graveyard is emptied	rul6_pillagers_and_flares.play	as expected
+See Double	13 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Breaching Dragonstorm	1 the cast is made while the ability resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Tifa, Martial Artist	6 each creature's own power counts		no play: the text of the card says it
+Trailtracker Scout	2 other costs do not change the value that is looked at		no play: repeats a rule, held by rul1_kicker.play
+Trailtracker Scout	3 mana spent before it entered counts	rul6_pillagers_and_flares.play	as expected
+Neyali, Suns' Vanguard	1 a planeswalker attacked is no player attacked	rul6_pillagers_and_flares.play	as expected
+Clone	6 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Incarnation Technique	3 the choice to copy is made as demonstrate resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Skyline Despot	1 no longer the monarch as it resolves	rul6_pillagers_and_flares.play	as expected
+Skyline Despot	2 no monarch at the start of the game		no play: repeats a rule, held by rul1_monarch.play
+Skyline Despot	5 the older monarch still draws		no play: repeats a rule, held by rul1_monarch.play
+Lord of Extinction	1 power is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Rabble Rousing	2 who may look at a hideaway card		no play: not played, left for a later list
+Rabble Rousing	3 hideaway no longer enters tapped		no play: it only explains a word
+Sapling Nursery	3 each landfall ability triggers and is ordered		no play: repeats a rule, held by rul1_landfall.play
+Sakashima's Student	3 X of a copied creature is 0		no play: repeats a rule, held by rul2_token_copies.play
+Sakashima's Student	4 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Sanctum of Eternity	1 a cast from the hand costs no tax and adds none	rul6_pillagers_and_flares.play	as expected
+Angelic Gift	1 the target gone nothing happens		no play: repeats a rule, held by rul1_landfall.play
+Tromell, Seymour's Butler	4 each proliferate chooses anew		no play: not played, left for a later list
+Tromell, Seymour's Butler	6 no response between the choice and the counters		no play: not played, left for a later list
+Kolaghan's Command	1 two different modes as it is cast		no play: repeats a rule, held by rul1_spell_copies.play
+Kolaghan's Command	2 a mode only with a legal target		no play: not played, left for a later list
+Kolaghan's Command	3 the card returned may be the one discarded	rul6_pillagers_and_flares.play	as expected
+Kolaghan's Command	4 the copy of a Command keeps its modes		no play: repeats a rule, held by rul1_spell_copies.play
+Kolaghan's Command	5 one target gone, the other half happens	rul6_pillagers_and_flares.play	as expected
+Diluvian Primordial	2 the cards are cast one after another, the last resolves first		no play: repeats a rule, held by rul2_overload.play
+Diluvian Primordial	3 cast in the resolution whatever its type's timing		no play: repeats a rule, held by rul1_free_casts.play
+Diluvian Primordial	6 X is 0	rul6_pillagers_and_flares.play	as expected
+Diluvian Primordial	9 with buyback it goes to its owner's hand	rul6_pillagers_and_flares.play	as expected
+Herald of Eternal Dawn	1 at 0 life no life is paid	rul6_pillagers_and_flares.play	as expected
+Might of the Meek	1 the target gone nothing happens		no play: repeats a rule, held by rul1_landfall.play
+Protection Magic	2 damage marked is lethal after a shrinking, the counter does not help	rul6_pillagers_and_flares.play	as expected
+Pentad Prism	2 without counters it stays		no play: the text of the card says it
+Expansion // Explosion	12 the half not cast is ignored		no play: not played, left for a later list
+Windswift Slice	1 damage already there counts	rul6_pillagers_and_flares.play	as expected
+Genesis Ultimatum	3 the triggers go on the stack after it is exiled	rul6_pillagers_and_flares.play	as expected
+Clown Car	1 a very large number of dice		no play: it only explains a word
+Curse of Disturbance	1 two attackers, one Zombie each	rul6_pillagers_and_flares.play	as expected
+Curse of Disturbance	2 the attackers gone, only its controller	rul6_pillagers_and_flares.play	as expected
+Curse of Disturbance	3 a planeswalker attacked is not the player	rul6_pillagers_and_flares.play	as expected
+Curse of Disturbance	4 on yourself	rul6_pillagers_and_flares.play	as expected
+Barrowgoyf	1 power is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Replication Technique	1 the copy's target is chosen as the technique resolves		no play: not played, left for a later list
+Replication Technique	3 the choice to copy is made as demonstrate resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Veinwitch Coven	1 one trigger each life event		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Veinwitch Coven	2 one payment each life event		no play: not played, left for a later list
+Veinwitch Coven	3 two creatures with lifelink are two events	rul6_pillagers_and_flares.play	as expected
+Veinwitch Coven	4 life for each of something is one event		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Tivit, Seller of Secrets	1 both of your votes come first	rul6_sellers_and_echoes.play	as expected
+Tivit, Seller of Secrets	3 only what votes counts		no play: it only explains a word
+Endless Foot Assault	1 no squad on the battlefield, no trigger		no play: not played, left for a later list
+Endless Foot Assault	7 the tokens were never declared as attackers		no play: repeats a rule, held by rul1_attack_copies.play
+Smell Fear	3 every target gone, no proliferation	rul6_sellers_and_echoes.play	as expected
+Archmage of Echoes	1 two bodies, not three	rul6_sellers_and_echoes.play	as expected
+Katara, the Fearless	2 two of her, three triggers	rul6_sellers_and_echoes.play	as expected
+Chaos Wand	4 cast during the resolution or not at all		no play: repeats a rule, held by rul1_free_casts.play
+Keiga, the Tide Star	1 the control does not end	rul6_sellers_and_echoes.play	as expected
+Stormsplitter	2 the token is untapped and has no counters	rul6_giants_and_dictates.play	as expected
+Ob Nixilis, Captive Kingpin	2 three damage together is no loss of 1	rul6_sellers_and_echoes.play	as expected
+Ob Nixilis, Captive Kingpin	5 a land exiled uses the land play	rul6_sellers_and_echoes.play	as expected
+Fiend Artisan	3 marked damage kills when the toughness falls		no play: not played, left for a later list
+Nightmare Shepherd	2 a creature that copies is copied as what it copies	rul6_sellers_and_echoes.play	as expected
+Mindslaver	2 control of yourself changes nothing	rul6_sellers_and_echoes.play	as expected
+Mindslaver	11 the last of two effects on the player works	rul6_sellers_and_echoes.play	as expected
+Mindslaver	12 the controlled player's cards are seen		no play: not played, left for a later list
+Bayek of Siwa	12 without abilities it stays face down	rul6_chargers_and_spouts.play	as expected
+Sunken Palace	2 the countered spell is copied all the same	rul6_sellers_and_echoes.play	as expected
+Sunken Palace	4 the copy is neither cast nor activated		no play: repeats a rule, held by rul1_magecraft.play
+Ugin's Mastery	3 what a face-down 2/2 is		no play: it only explains a word
+Ugin's Mastery	6 a manifested creature without abilities turns up for its mana cost	rul6_sellers_and_echoes.play, rul6_wellsprings_and_vats.play	as expected
+Triple Triad	2 timing of the exiled cards stays		no play: repeats a rule, held by rul1_adventure.play
+World Breaker	1 only from the graveyard		no play: the text of the card says it
+Jori En, Ruin Diver	1 the second spell countered, the draw comes	rul6_sellers_and_echoes.play	as expected
+Stolen Identity	9 the creature is chosen at the resolution, the token too	rul6_sellers_and_echoes.play	as expected
+Stolen Identity	10 its target gone, the card goes to the graveyard	rul6_sellers_and_echoes.play	as expected
+Stolen Identity	12 the token copies only what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Stolen Identity	13 X of a copied permanent is 0		no play: repeats a rule, held by rul2_token_copies.play
+Stolen Identity	15 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Amoeboid Changeling	1 a type gained after the loss is there	rul6_sellers_and_echoes.play	as expected
+Loyal Subordinate	3 one of several commanders is enough		no play: not played, left for a later list
+South Wind Avatar	1 one trigger each life event		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Ravenous Tyrannosaurus	1 those that enter with it are not devoured	rul6_pillagers_and_flares.play	as expected
+The Magic Mirror	2 a split card counts once	rul6_sellers_and_echoes.play	as expected
+The Magic Mirror	3 gone, the counters it had count	rul6_sellers_and_echoes.play	as expected
+Sauron's Ransom	5 tempted without a creature	rul6_sellers_and_echoes.play	as expected
+Zara, Renegade Recruiter	1 the player out of the game, the creature is exiled	rul6_sellers_and_echoes.play	as expected
+Traverse the Ulvenwald	1 a nonbasic land may be found		no play: not played, left for a later list
+Everlasting Torment	1 a draw replaced by a life gain is nothing	rul6_sellers_and_echoes.play	as expected
+Everlasting Torment	2 what replaces a life gain has nothing to replace	rul6_sellers_and_echoes.play	as expected
+Everlasting Torment	6 damage is redirected all the same	rul6_sellers_and_echoes.play	as expected
+All-Fates Scroll	2 X is counted once		no play: repeats a rule, held by ce6_rulings_gods.play
+Ghalta the Unstoppable	1 never less than its green	rul6_sellers_and_echoes.play	as expected
+Reverse the Polarity	2 the damage is lethal after the switch	rul6_sellers_and_echoes.play	as expected
+Ragost, Deft Gastronaut	5 one Food does not pay twice	rul6_sellers_and_echoes.play	as expected
+Narci, Fable Singer	1 which chapter is the final one		no play: it only explains a word
+Silverwing Squadron	1 power is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Terror of Mount Velus	1 double strike given to one that has it	rul6_colorless_and_doors.play	as expected
+Acrobatic Maneuver	2 a token exiled does not return		no play: not played, left for a later list
+Leyline of Resonance	4 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Riddlesmith	1 the spell countered, the draw comes	rul6_sellers_and_echoes.play	as expected
+Changing Loyalty	1 the trigger of replicate countered, no copies	rul6_loyalties_and_kelp.play	as expected
+Changing Loyalty	4 the spell countered, the copies come	rul6_loyalties_and_kelp.play	as expected
+Abstruse Archaic	3 it copies an ability of the stack		no play: it only explains a word
+Splinterfright	1 its size is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Citadel Siege	3 a copy makes a choice of its own	rul6_loyalties_and_kelp.play	as expected
+Ezuri, Claw of Progress	2 all experience counters are alike		no play: it only explains a word
+Enhanced Surveillance	1 the additional cards are part of the surveil		no play: the text of the card says it
+Dinosaur Egg	5 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Find // Finality	2 the half not cast is ignored		no play: not played, left for a later list
+Fang, Fearless l'Cie	1 a melded permanent has only the back's characteristics		no play: not played, left for a later list
+Fang, Fearless l'Cie	2 color identity in Commander		no play: about decks or formats, not the game
+Fang, Fearless l'Cie	10 the two leave and come back as one new object		no play: repeats a rule, held by rul4_urza_and_washes.play
+Fang, Fearless l'Cie	18 only the two halves of a pair meld		no play: repeats a rule, held by rul4_urza_and_washes.play
+Day's Undoing	1 what triggers on the draws never comes	rul6_loyalties_and_kelp.play	otherwise (the players got priority and the triggers of the draws came after the turn had ended); mended in resolve/prim/end_turn.rs and triggers/queue.rs
+Tangletrove Kelp	2 a Clue keeps its ability as a creature	rul6_loyalties_and_kelp.play	as expected
+Tangletrove Kelp	4 what a Clue is		no play: it only explains a word
+Tangletrove Kelp	5 one Clue pays once	rul6_loyalties_and_kelp.play	as expected
+Tangletrove Kelp	6 the target gone nobody investigates		no play: repeats a rule, held by rul1_landfall.play
+Tangletrove Kelp	7 a Clue sacrificed for anything triggers		no play: not played, left for a later list
+Elspeth, Knight-Errant	1 indestructible against damage and destroy		no play: not played, left for a later list
+Oona's Blackguard	4 a Rogue that enters with it gets no counter	rul6_loyalties_and_kelp.play	as expected
+Fury of the Horde	3 additional costs stay with the alternative one		no play: repeats a rule, held by rul1_kicker.play
+Nissa of Shadowed Boughs	2 a permanent that becomes a land is no landfall	rul6_colorless_and_doors.play	as expected
+Bone Splinters	1 exactly one creature is sacrificed		no play: not played, left for a later list
+Bone Splinters	2 no response once the cast has begun		no play: not played, left for a later list
+Iron Apprentice	2 counters are put, not moved		no play: not played, left for a later list
+Iron Apprentice	4 its -1/-1 counters go along	rul6_loyalties_and_kelp.play	as expected
+Kamahl's Druidic Vow	4 legendary sorceries have no other rule		no play: it only explains a word
+Brighthearth Banneret	3 the evoke cost is reduced too	rul6_auras_and_echoes.play	as expected
+Trickbind	13 the madness trigger countered, the card stays exiled	rul6_loyalties_and_kelp.play	as expected
+The Mechanist, Aerial Artisan	2 a Clue that is a Construct keeps the rest	rul6_loyalties_and_kelp.play	as expected
+Willbreaker	2 gone before the trigger resolves, nothing is gained	rul6_loyalties_and_kelp.play	as expected
+Mutinous Massacre	1 X is 0, even	rul6_loyalties_and_kelp.play	as expected
+Pithing Needle	1 what an activated ability is		no play: it only explains a word
+Doctor Octopus, Master Planner	3 the hand size counts only in the cleanup step		no play: not played, left for a later list
+Sudden Substitution	3 a trigger comes all the same, the exchange is made	rul6_loyalties_and_kelp.play	as expected
+Gadwick, the Wizened	3 not for itself, but for the next blue spell	rul6_loyalties_and_kelp.play	as expected
+Carnage, Crimson Chaos	3 X is 0 in the graveyard		no play: repeats a rule, held by rul1_library_top.play
+Armory Automaton	4 another player's Equipment on it, no equip for its controller	rul6_loyalties_and_kelp.play	as expected
+Unexplained Absence	1 what cloak does		no play: it only explains a word
+Roar of Challenge	3 the word instead replaces the effect		no play: it only explains a word
+Raphael, the Muscle	12 both commanders start in the command zone		no play: about decks or formats, not the game
+Bloodbraid Challenger	15 the spell countered, cascade resolves	rul6_loyalties_and_kelp.play	as expected
+Okaun, Eye of Chaos	2 a doubled power below 0 falls further	rul6_loyalties_and_kelp.play	as expected
+Okaun, Eye of Chaos	5 the target player searches with partner with		no play: not played, left for a later list
+Okaun, Eye of Chaos	7 a flip for heads or tails has no winner		no play: not played, left for a later list
+Okaun, Eye of Chaos	11 one of two commanders is enough		no play: not played, left for a later list
+Warp World	1 a commander that goes to the command zone counts	rul6_loyalties_and_kelp.play	as expected
+Thud	3 no response once the costs are paid		no play: not played, left for a later list
+Silverquill, the Disputant	1 what casualty means		no play: it only explains a word
+Silverquill, the Disputant	2 one creature, one copy	rul6_loyalties_and_kelp.play	as expected
+Mardu Ascendancy	1 the Goblin attacks another player	rul6_loyalties_and_kelp.play	as expected
+Aegis Angel	2 gone, the indestructible is gone	rul6_loyalties_and_kelp.play	as expected
+Elusive Otter // Grove's Bounty	3 an Adventure's name may be named		no play: not played, left for a later list
+Imskir Iron-Eater	2 a copy counts as what it was on the battlefield	rul6_auras_and_echoes.play	as expected
+Immersturm Predator	2 tapped already, no trigger	rul6_loyalties_and_kelp.play	as expected
+Icy Blast	5 ferocious without instead adds		no play: it only explains a word
+Leonin Arbiter	5 paid while the search waits on the stack	rul6_chargers_and_spouts.play	as expected
+Leonin Arbiter	6 unpaid nothing is found	rul6_loyalties_and_kelp.play	as expected
+Leonin Arbiter	7 only who pays searches, and pays twice for two of them	rul6_loyalties_and_kelp.play	as expected
+Skycoach Conductor // All Aboard	6 the copy in exile ignores exceptions of the creature's copy		no play: not played, left for a later list
+Broodguard Elite	4 both kinds of counters go over	rul6_loyalties_and_kelp.play	as expected
+Ricochet Trap	5 a spell of two targets is no target though one is gone	rul6_loyalties_and_kelp.play	as expected
+Gravepurge	3 without a target it draws	rul6_loyalties_and_kelp.play	as expected
+Vesuvan Shapeshifter	4 of a token, itself no token	rul6_loyalties_and_kelp.play	as expected
+Bismuth Mindrender	6 a color given replaces devoid		no play: not played, left for a later list
+Shilgengar, Sire of Famine	1 what a Blood token is		no play: it only explains a word
+Spatial Contortion	1 a ban in a format		no play: about decks or formats, not the game
+Avatar of Slaughter	1 tapped or just come, it does not attack	rul6_mindrenders_and_masters.play	as expected
+Irencrag Pyromancer	2 the target is chosen when all the cards are drawn	rul6_mindrenders_and_masters.play	as expected
+Errant and Giada	2 a new top card is not seen until the cast is done		no play: not played, left for a later list
+Callaphe, Beloved of the Sea	1 a cost in a text box is no devotion	rul6_mindrenders_and_masters.play	as expected
+Spelltwine	2 one target gone, the other is copied	rul6_mindrenders_and_masters.play	as expected
+Ark of Hunger	1 two cards milled, either may be played	rul6_mindrenders_and_masters.play	as expected
+Uurg, Spawn of Turg	2 not put into the graveyard it stays on top		no play: the text of the card says it
+Kozilek's Command	1 one of two targets left	rul6_mindrenders_and_masters.play	as expected
+Rise of the Witch-king	3 not the card sacrificed	rul6_mindrenders_and_masters.play	as expected
+Party Thrasher	2 convoke twice is once		no play: not played, left for a later list
+Master of Etherium	3 in the same turn	rul6_mindrenders_and_masters.play	as expected
+Dazzling Theater // Prop Room	8 either name of a Room may be named		no play: not played, left for a later list
+Winding Constrictor	4 two of them add two	rul6_mindrenders_and_masters.play	as expected
+Likeness Looter	3 X is 0 in the graveyard		no play: repeats a rule, held by rul1_library_top.play
+Likeness Looter	5 a second copy has a fresh ability	rul6_mindrenders_and_masters.play	otherwise (the second copy shared the once a turn of the first); mended in state.rs
+Crash Through	1 who comes later has no trample, and a card without creatures	rul6_colorless_and_doors.play	as expected
+Crash Through	2 who comes later has no trample, and a card without creatures	rul6_colorless_and_doors.play	as expected
+Eladamri, Korvecdal	2 a new top card is not seen until the cast is done		no play: not played, left for a later list
+Mana Tithe	1 the payment is optional		no play: the text of the card says it
+Sudden Spoiling	8 between it and the next object there is priority	rul6_mindrenders_and_masters.play	as expected
+Teferi, Master of Time	4 phased out it is out of the combat	rul6_mindrenders_and_masters.play	as expected
+Teferi, Master of Time	5 phasing leaves nothing and enters nothing	rul6_mindrenders_and_masters.play	as expected
+Single Combat	1 the active player first, sacrificed together	rul6_mindrenders_and_masters.play	as expected
+Fallen Shinobi	2 each card is cast once		no play: repeats a rule, held by rul1_adventure.play
+Fallen Shinobi	7 the Ninja was never declared as an attacker		no play: repeats a rule, held by rul1_attack_copies.play
+Gonti, Lord of Luxury	6 its controller gone, the card stays exiled	rul6_wellsprings_and_vats.play	as expected
+Kederekt Parasite	1 the condition is checked again as it resolves		no play: not played, left for a later list
+Nashi, Moon Sage's Scion	4 ninjutsu once blocks are declared		no play: repeats a rule, held by rul1_ninjas.play
+Monstrous Vortex	4 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Bloodline Bidding	5 a creature that just came may convoke		no play: not played, left for a later list
+Descendants' Path	1 X is 0	rul6_wellsprings_and_vats.play	as expected
+Primal Amulet // Primal Wellspring	5 for a creature nothing is copied	rul6_wellsprings_and_vats.play	as expected
+Primal Amulet // Primal Wellspring	7 the land gone before its mana is spent	rul6_wellsprings_and_vats.play	as expected
+Whirler Rogue	1 Thopters just made pay	rul6_wellsprings_and_vats.play	as expected
+Quirion Ranger	1 the Forest is a cost		no play: not played, left for a later list
+Scourge of Fleets	1 X as it resolves	rul6_wellsprings_and_vats.play	as expected
+Season of Weaving	2 the token copies only what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Stuffy Doll	1 more damage than it has toughness	rul6_ravines_and_disks.play	as expected
+Plargg and Nassari	5 the spells are cast while the ability resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Scurry Oak	1 power with power, toughness with toughness	rul6_wellsprings_and_vats.play	as expected
+Scurry Oak	2 sizes are compared as the creature enters		no play: repeats a rule, held by rul1_evolve.play
+Scurry Oak	4 two Knights at once, the second comparison fails	rul6_wellsprings_and_vats.play	as expected
+Delay	3 cast from suspend, the kicker may be paid	rul6_wellsprings_and_vats.play	as expected
+Slaughter the Strong	1 a total of power four or less stays	rul6_colorless_and_doors.play	as expected
+Slaughter the Strong	2 all choose in turn order, then all sacrifice	rul6_chargers_and_spouts.play	as expected
+Slaughter the Strong	3 five power less three	rul6_wellsprings_and_vats.play	as expected
+Chthonian Nightmare	11 the target gone there is no energy		no play: repeats a rule, held by rul1_energy.play
+Gogo, Mysterious Mime	1 the printed creature with two more power	rul6_wellsprings_and_vats.play	as expected
+Forsaken Miner	5 a trigger on a targeted opponent comes as it is cast		no play: not played, left for a later list
+Firebender Ascension	6 other mana is lost between the steps		no play: not played, left for a later list
+Pyrohemia	1 a land that is a creature until end of turn keeps it	rul6_chargers_and_spouts.play	as expected
+Pyrohemia	2 the last creature dies in the end step	rul6_wellsprings_and_vats.play	as expected
+Pyrohemia	3 each activation is one damage		no play: the text of the card says it
+Neoform	3 a creature with X counts as 2, the one found gets a counter	rul6_wellsprings_and_vats.play	as expected
+Emrakul, the World Anew	4 only cards from the hand are discarded		no play: it only explains a word
+Dionus, Elvish Archdruid	1 once each turn	rul6_mimes_and_legions.play, rul6_wellsprings_and_vats.play	as expected
+Endbringer	3 an attack that began goes on	rul6_disciples_and_drakes.play	as expected
+Thalia, Guardian of Thraben	2 an alternative cost costs one more	rul6_wellsprings_and_vats.play	as expected
+Arabella, Abandoned Doll	1 X is counted once		no play: repeats a rule, held by ce6_rulings_gods.play
+Wavebreak Hippocamp	2 the second spell though the first came before it	rul6_wellsprings_and_vats.play	as expected
+Wavebreak Hippocamp	3 once in the turn of each opponent	rul6_wellsprings_and_vats.play	as expected
+Wavebreak Hippocamp	4 once for the team		no play: Two-Headed Giant, not played
+Alandra, Sky Dreamer	2 the same for the fifth card		no play: not played, left for a later list
+Crimson Wisps	2 a new color changes no text		no play: not played, left for a later list
+Crimson Wisps	3 colorless is no color		no play: it only explains a word
+Kozilek, the Broken Reality	3 face-down creatures share no name		no play: not played, left for a later list
+Kozilek, the Broken Reality	6 one card in the hand is manifested	rul6_wellsprings_and_vats.play	as expected
+Kozilek, the Broken Reality	8 a manifested creature is turned up at priority		no play: not played, left for a later list
+Kozilek, the Broken Reality	9 or by its morph cost		no play: not played, left for a later list
+Kozilek, the Broken Reality	14 an instant face down stays face down		no play: not played, left for a later list
+Ajani's Pridemate	4 life for each of something is one gain		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Mimic Vat	5 nothing exiled, nothing made	rul6_wellsprings_and_vats.play	as expected
+Mimic Vat	10 two die, one card is left in exile	rul6_wellsprings_and_vats.play	as expected
+Twilight Diviner	2 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Ivy Lane Denizen	1 the one that entered may take the counter	rul6_colorless_and_doors.play	as expected
+Molten Echoes	4 of a Clone, what it copied	rul6_wellsprings_and_vats.play	as expected
+Runic Armasaur	2 cycling and unearth are no ability of a creature on the battlefield	rul6_wellsprings_and_vats.play	as expected
+Cranial Plating	1 it counts itself	rul6_colorless_and_doors.play	as expected
+Collector Ouphe	2 mana abilities of artifacts are stopped	rul6_colorless_and_doors.play	as expected
+Collector Ouphe	4 it is not sacrificed for an artifact's own ability	rul6_flourishings_and_sundials.play	as expected
+Teval, the Balanced Scale	1 several cards at once, one token	rul6_flourishings_and_sundials.play	as expected
+Expropriate	10 later voters know the earlier votes		no play: not played, left for a later list
+Assault Formation	1 toughness is what it deals		no play: the text of the card says it
+Odric, Master Tactician	1 a creature may be left out of the blocks	rul6_flourishings_and_sundials.play	as expected
+Odric, Master Tactician	3 the costs of a chosen block are its controller's		no play: not played, left for a later list
+Ancient Cellarspawn	1 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Eldrazi Confluence	5 no response between the modes		no play: not played, left for a later list
+Unbound Flourishing	2 a spell without a target is copied, not cast again	rul6_flourishings_and_sundials.play	as expected
+Unbound Flourishing	5 the copy is neither cast nor activated		no play: repeats a rule, held by rul1_magecraft.play
+Unbound Flourishing	7 a kicked spell's copy is kicked	rul6_flourishings_and_sundials.play	as expected
+Unbound Flourishing	9 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Powerbalance	5 X is 0 and the mana values are equal	rul6_flourishings_and_sundials.play	as expected
+Powerbalance	7 the value as a card differs from the value as a spell		no play: not played, left for a later list
+Temple of the Dragon Queen	1 what a Dragon card is		no play: it only explains a word
+Ghoulish Impetus	1 tapped, the goaded creature stays home	rul6_flourishings_and_sundials.play	as expected
+Wrecking Ball Arm	1 a blocker that shrinks still blocks	rul6_flourishings_and_sundials.play	as expected
+Settle the Wreckage	2 a token counts, one with hexproof too	rul6_flourishings_and_sundials.play	as expected
+Settle the Wreckage	3 a hexproof attacker is exiled as well	rul6_auras_and_echoes.play	as expected
+Indulgent Aristocrat	1 it may be sacrificed for its own cost		no play: not played, left for a later list
+The Jolly Balloon Man	5 the copy's own entering works	rul6_flourishings_and_sundials.play	as expected
+Angrath's Marauders	2 divided first, then doubled	rul6_flourishings_and_sundials.play	as expected
+Torrential Gearhulk	2 a card that is cast only in combat	rul6_flourishings_and_sundials.play	as expected
+Impulse	2 it no longer shuffles		no play: it only explains a word
+Ashiok, Dream Render	1 a spell of its controller may let another search	rul6_flourishings_and_sundials.play	as expected
+Ashiok, Dream Render	2 a search that is forbidden finds nothing	rul6_auras_and_echoes.play	as expected
+Ashiok, Dream Render	3 the library is shuffled without a search	rul6_flourishings_and_sundials.play	as expected
+Survivors' Encampment	2 Desert has no mana ability		no play: it only explains a word
+Pashalik Mons	2 sacrificed for itself	rul6_flourishings_and_sundials.play	as expected
+Teferi's Time Twist	4 a land that Living Lands makes a creature gets the counter	rul6_flourishings_and_sundials.play	otherwise (the counter was judged by the card, not by the permanent); mended in resolve/prim/move_to.rs, the reader and the translator
+Gandalf the White	3 counters it enters with are not doubled	rul6_giants_and_dictates.play	as expected
+Tamiyo, Field Researcher	2 killed before combat	rul6_flourishings_and_sundials.play	as expected
+Rionya, Fire Dancer	2 X of the copies is 0	rul6_flourishings_and_sundials.play	as expected
+Dina, Soul Steeper	1 the power it had on the battlefield	rul6_flourishings_and_sundials.play	as expected
+Twinferno	2 the division stays with the copy		no play: not played, left for a later list
+Twinferno	3 the sacrifice paid counts for the copy	rul6_flourishings_and_sundials.play	as expected
+Twinferno	4 the copies are not cast		no play: repeats a rule, held by rul1_magecraft.play
+Kaervek the Merciless	3 X counts	rul6_flourishings_and_sundials.play	as expected
+Sundial of the Infinite	5 what waits for the end step waits for the next one	rul6_flourishings_and_sundials.play	as expected
+Mirrorpool	3 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Outcaster Trailblazer	3 leaving after the trigger changes nothing		no play: not played, left for a later list
+Jodah, the Unifier	2 the cards are exiled face up		no play: not played, left for a later list
+Jodah, the Unifier	8 a card with X is cast with X as 0	rul6_flourishings_and_sundials.play	as expected
+Summoner's Pact	2 color indicator instead of an ability		no play: it only explains a word
+Voice of the Blessed	1 one trigger each life event		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Daze	1 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Struggle for Project Purity	9 all cards are milled at once		no play: not played, left for a later list
+Phyresis	1 infect twice is once	rul6_colorless_and_doors.play	as expected
+Greensleeves, Maro-Sorcerer	1 landfall for every way a land enters		no play: repeats a rule, held by rul1_landfall.play
+Gleeful Arsonist	3 back without Aura, Equipment or counters, a new object	rul6_flourishings_and_sundials.play	as expected
+Geode Rager	1 landfall for every way a land enters		no play: repeats a rule, held by rul1_landfall.play
+Fatal Push	3 an own permanent returned to a hand is revolt	rul6_flourishings_and_sundials.play	as expected
+Stormtide Leviathan	3 creatures of every player are held		no play: not played, left for a later list
+Impostor Syndrome	2 the token copies only what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Nazgûl	3 nine in a deck		no play: about decks or formats, not the game
+Mocking Sprite	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Irma, Part-Time Mutant	5 no entering counters, no trigger	rul6_flourishings_and_sundials.play	as expected
+Lae'zel's Acrobatics	1 the Aura falls off, the Equipment stays	rul6_colorless_and_doors.play	as expected
+The Endstone	1 the life becomes half, a gain when it is lower	rul6_flourishings_and_sundials.play	as expected
+Maze's End	1 the return is a cost		no play: not played, left for a later list
+Dragon Mage	1 both decks too small, a draw	rul6_flourishings_and_sundials.play	as expected
+Esika's Chariot	4 a copied Aura token is put on what it may enchant		no play: not played, left for a later list
+Necroduality	1 a Clone of a Zombie is copied as the Zombie	rul6_flourishings_and_sundials.play	as expected
+Xantcha, Sleeper Agent	5 its own controller pays, loses and draws	rul6_flourishings_and_sundials.play	as expected
+Marauding Raptor	2 colored mana is not reduced	rul6_flourishings_and_sundials.play	as expected
+Mirror Room // Fractured Realm	15 a Room with both doors locked has no name		no play: not played, left for a later list
+Render Silent	1 it needs a spell as the target		no play: the text of the card says it
+Render Silent	4 its target countered, the player may cast on	rul6_flourishings_and_sundials.play	as expected
+Radagast of Rhosgobel	4 the first creature spell after a sorcery	rul6_giants_and_dictates.play	as expected
+Phyrexian Vindicator	1 a doubling and its prevention in the order of its controller	rul6_flourishings_and_sundials.play	as expected
+Tezzeret, Master of the Bridge	3 affinity leaves the mana value		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Radstorm	4 any permanent with a counter may be chosen		no play: not played, left for a later list
+Clive, Ifrit's Dominant // Ifrit, Warden of Inferno	13 who may look at a hideaway card		no play: not played, left for a later list
+Clive, Ifrit's Dominant // Ifrit, Warden of Inferno	21 the back face's color indicator		no play: it only explains a word
+Collective Effort	3 reductions count for escalate		no play: not played, left for a later list
+Collective Effort	6 one creature for two modes	rul6_flourishings_and_sundials.play	as expected
+Collective Effort	9 one target gone, the rest happens	rul6_flourishings_and_sundials.play	as expected
+Zimone, Paradox Sculptor	1 a doubling is a putting of counters	rul6_flourishings_and_sundials.play	as expected
+Lyse Hext	2 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Otepec Huntmaster	1 what a Dinosaur spell is		no play: it only explains a word
+Abyssal Harvester	4 other Nightmares made otherwise go too	rul6_flourishings_and_sundials.play	as expected
+Autumn's Veil	2 a black Aura already on it stays	rul6_flourishings_and_sundials.play	as expected
+Eluge, the Shoreless Sea	5 the blue mana goes first, then the generic	rul6_flourishings_and_sundials.play	as expected
+Tectonic Giant	3 one spell, three times the target, one trigger	rul6_giants_and_dictates.play	as expected
+Tectonic Giant	6 each card is played once		no play: repeats a rule, held by rul1_adventure.play
+Hazel of the Rootbloom	1 tokens that just came may be tapped		no play: not played, left for a later list
+Hazel of the Rootbloom	2 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Hazel of the Rootbloom	4 X of a copied token is 0		no play: repeats a rule, held by rul2_token_copies.play
+Naya Charm	1 a mode only with a legal target		no play: not played, left for a later list
+Naya Charm	2 only the chosen mode counts		no play: it only explains a word
+Frontier Warmonger	1 an opponent attacks another opponent	rul6_disciples_and_drakes.play	as expected
+Parhelion II	2 the tokens were never declared as attackers		no play: repeats a rule, held by rul1_attack_copies.play
+Alisaie Leveilleur	5 the target player searches with partner with		no play: not played, left for a later list
+Wakening Sun's Avatar	1 Clone cast from the hand destroys as it does	rul6_auras_and_echoes.play	as expected
+Mishra's Factory	1 animated it still taps for mana	rul6_colorless_and_doors.play	as expected
+Goblin Chirurgeon	1 sacrificed for itself it does nothing	rul6_charms_and_twins.play	as expected
+Angelic Accord	2 a gain in the end step is too late	rul6_charms_and_twins.play	as expected
+Mech Hangar	1 it is no crewing		no play: not played, left for a later list
+Squall, SeeD Mercenary	3 a card with X counts as 0	rul6_charms_and_twins.play	as expected
+Seal of Cleansing	1 the sacrifice is a cost		no play: not played, left for a later list
+Feline Sovereign	1 the damage kills when the bonus ends	rul6_colorless_and_doors.play	as expected
+Blossoming Tortoise	2 cycling a land is not cheaper, an ability on the battlefield is	rul6_charms_and_twins.play	as expected
+Zada, Hedron Grinder	4 copies for the others, the spell last	rul6_charms_and_twins.play	as expected
+Ertai Resurrected	3 the delayed trigger countered does not come again	rul6_charms_and_twins.play	as expected
+Ertai Resurrected	4 a replacement effect is no ability on the stack		no play: it only explains a word
+Kaalia of the Vast	4 the player gone, the creature is tapped and attacks nobody	rul6_charms_and_twins.play	as expected
+Inventory Management	1 mana abilities only while it is on the stack	rul6_charms_and_twins.play	as expected
+Deceptive Frostkite	4 of a Clone, what that copied	rul6_charms_and_twins.play	as expected
+Ulamog's Dreadsire	3 a token has mana value 0	rul6_charms_and_twins.play	as expected
+Plague Belcher	2 twice for the team		no play: Two-Headed Giant, not played
+Thryx, the Sudden Storm	4 what else the counterspell does happens	rul6_charms_and_twins.play	as expected
+Thryx, the Sudden Storm	5 entered later, the spell on the stack is safe	rul6_charms_and_twins.play	as expected
+Moseo, Vein's New Dean	2 a gain in the end step is too late	rul6_charms_and_twins.play	as expected
+Magus of the Moon	3 a nonbasic land is a Mountain and nothing else	rul6_charms_and_twins.play	as expected
+Costly Plunder	2 exactly one permanent is sacrificed		no play: not played, left for a later list
+Krark, the Thumbless	11 the division stays with the copy	rul6_charms_and_twins.play	as expected
+Krark, the Thumbless	19 one of two commanders is enough		no play: not played, left for a later list
+Final Act	1 the creatures die first, then the graveyards go	rul6_charms_and_twins.play	as expected
+Brightcap Badger // Fungus Frolic	6 timing of the spell from exile stays		no play: repeats a rule, held by rul1_adventure.play
+Ral, Monsoon Mage // Ral, Leyline Prodigy	1 each face has its own characteristics		no play: it only explains a word
+Ral, Monsoon Mage // Ral, Leyline Prodigy	8 gone before the second trigger	rul6_charms_and_twins.play	as expected
+Kiora, the Rising Tide	1 six cards as it attacks, no trigger	rul6_charms_and_twins.play	as expected
+Stone of Erech	1 exiled, no death trigger	rul6_charms_and_twins.play	as expected
+Winged Words	1 the price is fixed as the cast begins	rul6_colorless_and_doors.play	as expected
+Champion of Dusk	1 counted as it resolves, itself gone	rul6_charms_and_twins.play	as expected
+Commissar Severina Raine	1 the trigger with shared attacks		no play: Two-Headed Giant, not played
+Clone Legion	4 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Charix, the Raging Isle	1 two more for each spell of an opponent	rul6_charms_and_twins.play	as expected
+The Wise Mothman	1 two players mill at once, one trigger	rul6_colorless_and_doors.play	as expected
+Polyraptor	5 lethal damage, the token comes all the same	rul6_charms_and_twins.play	as expected
+Orb of Dragonkind	1 what a Dragon card is		no play: it only explains a word
+Relm's Sketching	2 the enters ability of the copy triggers		no play: repeats a rule, held by rul2_copied_tokens.play
+Relm's Sketching	3 X of a copied permanent is 0		no play: repeats a rule, held by rul2_token_copies.play
+Relm's Sketching	5 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Omnath, Locus of Mana	1 green mana stays, red goes	rul6_charms_and_twins.play	as expected
+Maja, Bretagard Protector	1 landfall for every way a land enters		no play: repeats a rule, held by rul1_landfall.play
+Storm of Saruman	3 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Storm of Saruman	5 additional costs paid are copied		no play: repeats a rule, held by rul1_spell_copies.play
+Hapatra, Vizier of Poisons	1 she dies of the counter, the Snake comes	rul6_charms_and_twins.play	as expected
+Stunt Double	4 with nothing to raise its toughness it dies, with it it stays	rul6_charms_and_twins.play	as expected
+Stunt Double	5 the copy is what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Karlov of the Ghost Council	3 a teammate's gain is not yours		no play: Two-Headed Giant, not played
+Calix, Guided by Fate	7 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Warden of Evos Isle	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Lightning Helix	1 the target gone, no life	rul6_charms_and_twins.play	as expected
+The Master, Multiplied	13 the legendary tokens stay, not exiled, without the counters	rul6_charms_and_twins.play	as expected
+Oltec Matterweaver	5 the copied token enters as it is made	rul6_charms_and_twins.play	as expected
+Fortune Teller's Talent	9 a level is an ability that can be countered	rul6_charms_and_twins.play	as expected
+Laughing Jasper Flint	1 a borrowed creature is an outlaw	rul6_charms_and_twins.play	as expected
+Rootcast Apprenticeship	5 no response between the modes		no play: not played, left for a later list
+Vincent, Vengeful Atoner	3 gone, its last power counts	rul6_charms_and_twins.play	as expected
+Skullwinder	1 its target gone, nobody returns a card	rul6_charms_and_twins.play	as expected
+Sunfrill Imitator	5 of a Dinosaur with counters, its printed size	rul6_charms_and_twins.play	as expected
+Tempt with Bunnies	1 asked in turn order, then all of them, then you	rul6_bunnies_and_disks.play	as expected
+Tempt with Bunnies	2 asked in turn order, then all of them, then you	rul6_bunnies_and_disks.play	as expected
+Kor Spiritdancer	1 any Aura spell, before it resolves	rul6_bunnies_and_disks.play	as expected
+Kor Spiritdancer	2 any Aura spell, before it resolves	rul6_bunnies_and_disks.play	as expected
+Earthbender Ascension	4 the target gone nothing of it happens		no play: repeats a rule, held by rul1_landfall.play
+Herald of the Pantheon	1 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Herald of the Pantheon	2 additional costs first, then the reduction		no play: repeats a rule, held by rul1_kicker.play
+Herald of the Pantheon	3 a bestow cost is reduced too		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Power Depot	1 it is a land and never cast		no play: it only explains a word
+Power Depot	2 its counter goes to an artifact creature from a land	rul6_bunnies_and_disks.play	as expected
+Power Depot	4 the mana is not for artifact cards elsewhere		no play: not played, left for a later list
+Crystal Skull, Isu Spyglass	2 a new top card is not seen until the cast is done		no play: not played, left for a later list
+Crystal Skull, Isu Spyglass	3 costs and timing of the top card stay		no play: repeats a rule, held by rul1_library_top.play
+Crystal Skull, Isu Spyglass	6 the historic trigger resolves first		no play: repeats a rule, held by rul1_prowess.play
+Generous Plunderer	1 the target of the second trigger once the Treasure is there	rul6_bunnies_and_disks.play	as expected
+Glint-Horn Buccaneer	1 no way to discard on its own		no play: it only explains a word
+Glint-Horn Buccaneer	2 the damage twice for the team		no play: Two-Headed Giant, not played
+Perpetual Timepiece	1 its only target gone, no shuffle	rul6_bunnies_and_disks.play	as expected
+Improvisation Capstone	2 each first main phase, the delayed trigger comes again		no play: repeats a rule, held by rul3_costs_and_targets.play
+Improvisation Capstone	5 the card in exile no longer matters		no play: not played, left for a later list
+Quartzwood Crasher	1 unblocked in full, blocked only what tramples over	rul6_bunnies_and_disks.play	as expected
+Quartzwood Crasher	2 unblocked in full, blocked only what tramples over	rul6_bunnies_and_disks.play	as expected
+Rise of the Witch-king	1 the active player first, all at the same time	rul6_bunnies_and_disks.play	as expected
+Rise of the Witch-king	2 chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Auton Soldier	5 the tokens keep the exceptions and enter together	rul6_bunnies_and_disks.play	as expected
+Auton Soldier	6 the tokens keep the exceptions and enter together	rul6_bunnies_and_disks.play	as expected
+Auton Soldier	7 the tokens keep the exceptions and enter together	rul6_bunnies_and_disks.play	as expected
+Intuition	1 it needs an opponent as a target		no play: the text of the card says it
+Party Thrasher	3 a total cost with convoke		no play: repeats a rule, held by rul1_convoke_phasing.play
+Party Thrasher	4 mana from a creature first, then convoke		no play: not played, left for a later list
+Party Thrasher	5 convoke with an alternative cost		no play: repeats a rule, held by rul1_convoke_phasing.play
+Party Thrasher	7 costs and timing of the exiled card stay		no play: repeats a rule, held by rul1_adventure.play
+Sakashima the Impostor	1 nothing to copy, it stays itself	rul6_colorless_and_doors.play	as expected
+Sakashima the Impostor	2 gone before the end step, back again as itself it stays	rul6_bunnies_and_disks.play	as expected
+Sakashima the Impostor	3 gone before the end step, back again as itself it stays	rul6_bunnies_and_disks.play	as expected
+The Cabbage Merchant	3 a joke		no play: it only explains a word
+Archangel of Tithes	1 a creature that must attack may stay for the price	rul6_bunnies_and_disks.play	as expected
+Stormfist Crusader	1 the loss twice for the team		no play: Two-Headed Giant, not played
+Emeria Shepherd	1 a Plains put by a spell counts too	rul6_bunnies_and_disks.play	as expected
+Emeria Shepherd	2 a permanent that becomes a land is no landfall	rul6_colorless_and_doors.play	as expected
+Cybermen Squadron	1 it has myriad itself	rul6_disciples_and_drakes.play	as expected
+Cybermen Squadron	7 the tokens copy what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Archfiend of Despair	1 life gained does not matter		no play: not played, left for a later list
+Archfiend of Despair	2 each player of the team counts alone		no play: Two-Headed Giant, not played
+Archfiend of Despair	3 two of them, the second takes the loss of the first too	rul6_bunnies_and_disks.play	as expected
+Singularity Rupture	1 every target gone, no creature dies	rul6_bunnies_and_disks.play	as expected
+Alchemist's Talent	5 a level is an ordinary activated ability		no play: it only explains a word
+Abstergo Entertainment	4 a historic card put onto the battlefield is not cast		no play: not played, left for a later list
+Will of the Jeskai	3 no response once the cast has begun		no play: not played, left for a later list
+Ogre Slumlord	1 every Rat has deathtouch		no play: the text of the card says it
+Grazilaxx, Illithid Scholar	1 returned before the damage	rul6_disciples_and_drakes.play	as expected
+Jidoor, Aristocratic Capital // Overture	5 a copy has the Adventure too		no play: not played, left for a later list
+Jidoor, Aristocratic Capital // Overture	7 timing of the spell from exile stays		no play: repeats a rule, held by rul1_adventure.play
+Master of Etherium	1 its size is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Halana and Alena, Partners	1 a negative power puts no counters	rul6_bunnies_and_disks.play	as expected
+Nevinyrral's Disk	1 destroyed with the rest, gone already the rest goes	rul6_bunnies_and_disks.play	as expected
+One with the Multiverse	1 timing of the top card stays		no play: repeats a rule, held by rul1_library_top.play
+One with the Multiverse	2 no alternative cost for the free spell		no play: repeats a rule, held by rul1_foretell.play
+One with the Multiverse	3 a prototype cast for nothing		no play: not played, left for a later list
+One with the Multiverse	4 a second one gives another free spell	rul6_twists_and_betrayals.play	as expected
+One with the Multiverse	5 two of them, two free spells	rul6_bunnies_and_disks.play	as expected
+Mycosynth Lattice	1 an Aura that becomes a creature falls off and dies	rul6_bunnies_and_disks.play	as expected
+Mycosynth Lattice	2 a spell on the stack is no artifact, but colorless	rul6_bunnies_and_disks.play	as expected
+Mycosynth Lattice	3 a card in the graveyard has no color	rul6_colorless_and_doors.play	as expected
+Mycosynth Lattice	4 colorless mana pays for a color, a restriction stays	rul6_bunnies_and_disks.play	as expected
+Sowing Mycospawn	5 the copy of a kicked spell is kicked		no play: repeats a rule, held by rul1_spell_copies.play
+Dazzling Theater // Prop Room	1 sacrificed in the cast it no longer helps		no play: not played, left for a later list
+Dazzling Theater // Prop Room	20 fully unlocked is seen after the door		no play: not played, left for a later list
+Reckless Impulse	1 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Sunforger	2 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Sangromancer	1 it dies with two others, three life for each	rul6_bunnies_and_disks.play	as expected
+Sheoldred // The True Scriptures	1 the opponents in turn order, at the same time	rul6_bunnies_and_disks.play	as expected
+Sheoldred // The True Scriptures	2 any opponent's graveyard may be the one		no play: not played, left for a later list
+Sheoldred // The True Scriptures	3 the graveyard emptied, it returns all the same	rul6_bunnies_and_disks.play	as expected
+Sheoldred // The True Scriptures	4 the opponents choose in turn order		no play: not played, left for a later list
+Electroduplicate	7 timing of the spell from exile stays		no play: repeats a rule, held by rul1_adventure.play
+Serra's Emissary	1 the card types to choose from		no play: it only explains a word
+Serra's Emissary	2 the choice comes as it enters, before anybody may act	rul6_bunnies_and_disks.play	as expected
+Nissa, Resurgent Animist	1 landfall for every way a land enters		no play: repeats a rule, held by rul1_landfall.play
+Nissa, Resurgent Animist	2 a permanent that becomes a land is no landfall		no play: not played, left for a later list
+Nissa, Resurgent Animist	3 each landfall ability triggers and is ordered		no play: repeats a rule, held by rul1_landfall.play
+Goblin Warchief	1 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Cemetery Reaper	1 every other Zombie grows		no play: the text of the card says it
+Cemetery Reaper	3 a creature card of several types is one		no play: it only explains a word
+Airbender Ascension	2 a token is not cast again	rul6_bunnies_and_disks.play	as expected
+Airbender Ascension	6 airbent, a card with X is cast with X as 0	rul6_bunnies_and_disks.play	as expected
+Night of the Sweets' Revenge	1 what a Food is		no play: it only explains a word
+Night of the Sweets' Revenge	2 Food is no creature type		no play: it only explains a word
+Elder Gargaroth	1 the Beast does not attack in this combat	rul6_twists_and_betrayals.play	as expected
+Elder Gargaroth	2 spells between its trigger and the blocks		no play: not played, left for a later list
+Dawn Charm	1 a spell with two targets, one of them you	rul6_colorless_and_doors.play	as expected
+Hellkite Charger	1 the payment is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Hellkite Charger	2 the added combat follows at once	rul6_colorless_and_doors.play	as expected
+Hellkite Charger	3 paid each time there is one more combat	rul6_chargers_and_spouts.play	as expected
+Hellkite Charger	4 two of them, paid twice, all untap as the abilities resolve	rul6_isles_and_elks.play	as expected
+Arixmethes, Slumbering Isle	1 it is a creature card and no land to play		no play: not played, left for a later list
+Arixmethes, Slumbering Isle	2 a creature as it enters, a land once there	rul6_isles_and_elks.play	as expected
+Arixmethes, Slumbering Isle	3 it taps for mana at once while it is no creature		no play: not played, left for a later list
+Arixmethes, Slumbering Isle	4 a land that is green and blue, legendary, mana value 4	rul6_isles_and_elks.play	as expected
+Arixmethes, Slumbering Isle	5 a Metamorph that copies it awake, then sleeps	rul6_isles_and_elks.play	as expected
+Arixmethes, Slumbering Isle	6 the spell countered, the counter goes, it attacks at once	rul6_isles_and_elks.play	as expected
+Arixmethes, Slumbering Isle	7 the spell countered, the counter goes, it attacks at once	rul6_isles_and_elks.play	as expected
+Bruvac the Grandiloquent	1 only the word mill counts		no play: not played, left for a later list
+Bruvac the Grandiloquent	2 older cards say mill by errata		no play: it only explains a word
+Bruvac the Grandiloquent	3 two of them, four times as many	rul6_isles_and_elks.play	as expected
+Semblance Anvil	1 the card types to choose from		no play: it only explains a word
+Semblance Anvil	2 two types shared, still two less	rul6_isles_and_elks.play	as expected
+Semblance Anvil	3 the kicker and X are less too	rul6_isles_and_elks.play	as expected
+Semblance Anvil	4 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Semblance Anvil	5 the kicker and X are less too	rul6_isles_and_elks.play	as expected
+Semblance Anvil	6 the reduction is not optional		no play: it only explains a word
+Cityscape Leveler	6 the unearthed card gone nothing comes back		no play: repeats a rule, held by rul1_unearth_phyrexian.play
+Winding Constrictor	1 a planeswalker that enters as an artifact gets one more loyalty	rul6_isles_and_elks.play	as expected
+Winding Constrictor	2 a creature that enters with three has four	rul6_isles_and_elks.play	as expected
+Winding Constrictor	3 it adds to each instruction of an effect	rul6_auras_and_echoes.play	as expected
+Winding Constrictor	5 two kinds at once, one more of each	rul6_isles_and_elks.play	as expected
+Winding Constrictor	6 not for itself nor for what enters with it	rul6_isles_and_elks.play	as expected
+Liliana, Death's Majesty	1 a Zombie of several types is a Zombie		no play: it only explains a word
+Eureka Moment	1 a land in another player's turn, and after the land of the turn	rul6_isles_and_elks.play	as expected
+Sarkhan, Soul Aflame	1 the mana value stays		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Sarkhan, Soul Aflame	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Sarkhan, Soul Aflame	3 the copy is what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Sarkhan, Soul Aflame	4 X of a copied Dragon is 0		no play: repeats a rule, held by rul2_token_copies.play
+Sarkhan, Soul Aflame	5 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Sarkhan, Soul Aflame	6 the Dragon that is a copy by then	rul6_isles_and_elks.play	as expected
+Sarkhan, Soul Aflame	7 a legendary Dragon, no legend rule	rul6_isles_and_elks.play	as expected
+Daretti, Scrap Savant	1 nothing discarded, nothing drawn	rul6_isles_and_elks.play	as expected
+Daretti, Scrap Savant	2 the other artifact must go	rul6_isles_and_elks.play	as expected
+Daretti, Scrap Savant	3 only the card that stayed in the graveyard	rul6_disciples_and_drakes.play	as expected
+Frenzied Baloth	1 it can be the target of a counterspell		no play: not played, left for a later list
+Frenzied Baloth	2 damage that is redirected is not prevented	rul6_auras_and_echoes.play	as expected
+Frenzied Baloth	3 a red creature is hurt by one with protection from red	rul6_isles_and_elks.play	as expected
+Grist, the Hunger Tide	1 it may be the commander		no play: about decks or formats, not the game
+Grist, the Hunger Tide	2 countered as a creature spell, not as a noncreature one	rul6_isles_and_elks.play	as expected
+Grist, the Hunger Tide	3 gone, the process is repeated all the same	rul6_isles_and_elks.play	as expected
+Grist, the Hunger Tide	4 the target comes after the sacrifice, though Grist is gone	rul6_disciples_and_drakes.play	as expected
+Grist, the Hunger Tide	5 in the graveyard it counts itself	rul6_isles_and_elks.play	as expected
+Everybody Lives!	1 a player may concede	rul6_isles_and_elks.play	as expected
+Volatile Stormdrake	4 its controller gone, the creature returns	rul6_isles_and_elks.play	as expected
+Volatile Stormdrake	5 what the energy symbol is		no play: it only explains a word
+Volatile Stormdrake	6 energy belongs to the player		no play: it only explains a word
+Volatile Stormdrake	8 too little energy, the creature is sacrificed	rul6_isles_and_elks.play	as expected
+Thunderfoot Baloth	2 only your own commander counts		no play: not played, left for a later list
+Thunderfoot Baloth	4 without the commander the damage kills	rul6_twists_and_betrayals.play	as expected
+Thunderfoot Baloth	5 a granted trigger resolves though the commander is lost		no play: not played, left for a later list
+The Eldest Reborn	3 its controller leaves, the stolen creature is exiled	rul6_twists_and_betrayals.play	as expected
+The Eldest Reborn	4 a Saga's counters as it enters and each main phase		no play: repeats a rule, held by rul2_sagas.play
+The Eldest Reborn	9 a counter taken away, the chapter comes again	rul6_isles_and_elks.play	as expected
+Bone Miser	1 no way to discard on its own		no play: it only explains a word
+Bone Miser	2 its mana comes through the stack		no play: not played, left for a later list
+Bone Miser	3 the discard of a cost comes first, the one of a resolution after	rul6_isles_and_elks.play	as expected
+Ojer Kaslem, Deepest Growth // Temple of Cultivation	2 a copy that is no such card stays dead	rul6_isles_and_elks.play	as expected
+Rhonas's Monument	1 not the spell that caused it	rul6_isles_and_elks.play	as expected
+Rhonas's Monument	3 a creature of several colors counts for each		no play: not played, left for a later list
+Tome of Legends	1 the commander under another control counts for its owner	rul6_isles_and_elks.play	as expected
+Crippling Fear	1 the type is chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Crippling Fear	2 an existing creature type		no play: it only explains a word
+Crippling Fear	3 later creatures and types change nothing	rul6_isles_and_elks.play	as expected
+Perplexing Test	1 tokens cease to exist	rul6_isles_and_elks.play	as expected
+Pearl-Ear, Imperial Advisor	1 two of her, twice the affinity	rul6_isles_and_elks.play	as expected
+Pearl-Ear, Imperial Advisor	4 any counter modifies	rul6_isles_and_elks.play	as expected
+Pearl-Ear, Imperial Advisor	6 an Aura on an opponent's permanent is still yours		no play: not played, left for a later list
+Sudden Spoiling	5 a trigger still comes under split second	rul6_chargers_and_spouts.play	as expected
+Oko, Thief of Crowns	1 Food is no creature type		no play: it only explains a word
+Oko, Thief of Crowns	2 a Food pays one cost		no play: repeats a rule, held by rul1_costs.play
+Oko, Thief of Crowns	3 a joke		no play: it only explains a word
+Oko, Thief of Crowns	4 the size is overwritten, counters and Equipment stay, it is a green Elk	rul6_isles_and_elks.play	as expected
+Oko, Thief of Crowns	5 the size is overwritten, counters and Equipment stay, it is a green Elk	rul6_isles_and_elks.play	as expected
+Oko, Thief of Crowns	6 the size is overwritten, counters and Equipment stay, it is a green Elk	rul6_isles_and_elks.play	as expected
+Oko, Thief of Crowns	7 an Elk for good, and what it carries stays	rul6_colorless_and_doors.play	as expected
+Oko, Thief of Crowns	8 an Elk for good, and what it carries stays	rul6_colorless_and_doors.play	as expected
+Oko, Thief of Crowns	10 an Elk for good, and what it carries stays	rul6_colorless_and_doors.play	as expected
+Akiri, Fearless Voyager	1 one card for the player, none for a planeswalker	rul6_isles_and_elks.play	as expected
+Akiri, Fearless Voyager	2 one card for the player, none for a planeswalker	rul6_isles_and_elks.play	as expected
+Akiri, Fearless Voyager	3 the Equipment stays on the battlefield		no play: the text of the card says it
+Akiri, Fearless Voyager	4 the Equipment is chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Akiri, Fearless Voyager	5 tapped already it is still indestructible	rul6_isles_and_elks.play	as expected
+Body of Knowledge	1 its size is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Body of Knowledge	2 it counts itself in the hand		no play: not played, left for a later list
+Teferi, Master of Time	2 nothing happens between the draw and the discard		no play: repeats a rule, held by rul1_vivi_macar.play
+Teferi, Master of Time	3 a phased out permanent does not exist		no play: repeats a rule, held by rul1_convoke_phasing.play
+Teferi, Master of Time	6 what waits for it to leave waits on	rul6_isles_and_elks.play	as expected
+Teferi, Master of Time	10 phased in in the untap step it may attack		no play: repeats a rule, held by rul1_convoke_phasing.play
+Teferi, Master of Time	11 borrowed until end of turn, it phases in under its owner	rul6_isles_and_elks.play	as expected
+Falkenrath Noble	1 it dies with two others, three triggers	rul6_isles_and_elks.play	as expected
+Single Combat	2 its player gone, it holds until that turn would begin	rul6_isles_and_elks.play	as expected
+Warden of the Grove	2 the choice is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Mycoloth	3 every counter makes a Saproling	rul6_isles_and_elks.play	as expected
+Bubbling Muck	1 later Swamps too, by type	rul6_isles_and_elks.play	as expected
+Bubbling Muck	2 later Swamps too, by type	rul6_isles_and_elks.play	as expected
+Thousand Moons Smithy // Barracks of the Thousand	1 the trigger resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Thousand Moons Smithy // Barracks of the Thousand	2 the token's size follows the counts		no play: not played, left for a later list
+Thousand Moons Smithy // Barracks of the Thousand	3 an artifact creature counts once		no play: not played, left for a later list
+Balmor, Battlemage Captain	1 a later creature has no trample	rul6_colorless_and_doors.play	as expected
+Aetheric Amplifier	1 a doubling is a putting, which another card doubles again	rul6_cages_and_colossi.play	as expected
+Minas Morgul, Dark Fortress	4 shadow and flying both have to be met	rul6_disciples_and_drakes.play	as expected
+Liliana of the Dark Realms	1 any land with the type Swamp		no play: it only explains a word
+Liliana of the Dark Realms	2 no Swamp to find	rul6_twists_and_betrayals.play	as expected
+Liliana of the Dark Realms	3 the choice of plus or minus is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Liliana of the Dark Realms	4 the Swamps keep their other abilities		no play: not played, left for a later list
+Archon of Emeria	1 the spell that brought it counts	rul6_cages_and_colossi.play	as expected
+Archon of Emeria	2 a countered spell was cast	rul6_cages_and_colossi.play	as expected
+Archon of Emeria	3 two life paid, tapped all the same	rul6_cages_and_colossi.play	as expected
+General Kreat, the Boltbringer	1 the token aims elsewhere and no attack is declared for it	rul6_cages_and_colossi.play	as expected
+General Kreat, the Boltbringer	2 the token aims elsewhere and no attack is declared for it	rul6_cages_and_colossi.play	as expected
+General Kreat, the Boltbringer	3 those that enter with it	rul6_cages_and_colossi.play	as expected
+Garruk, Primal Hunter	1 the greatest power is counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Garruk, Primal Hunter	2 a greatest power of 0 draws nothing	rul6_cages_and_colossi.play	as expected
+Garruk, Primal Hunter	3 the lands are counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Ravenform	2 a foretold card keeps the timing of its type		no play: repeats a rule, held by rul1_foretell.play
+Dracogenesis	2 free, but the kicker is paid	rul6_cages_and_colossi.play	as expected
+Dracogenesis	4 priority after it resolves lies with its caster		no play: it only explains a word
+Glimpse the Impossible	1 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Glimpse the Impossible	2 only what is left goes to the graveyard	rul6_cages_and_colossi.play	otherwise (cards that did not reach the graveyard made tokens too); mended in cards/glimpse_the_impossible.json
+Prosper, Tome-Bound	1 costs and timing of the exiled card stay		no play: repeats a rule, held by rul1_adventure.play
+Prosper, Tome-Bound	2 any card played from exile triggers it		no play: not played, left for a later list
+Wrenn's Resolve	1 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Wrenn's Resolve	2 what is not played stays in exile		no play: repeats a rule, held by rul1_adventure.play
+Fallen Shinobi	3 what is not cast stays in exile		no play: repeats a rule, held by rul1_adventure.play
+Fallen Shinobi	9 put in after the first strike it deals its damage all the same	rul6_cages_and_colossi.play	as expected
+Gonti, Lord of Luxury	1 the six types of mana		no play: it only explains a word
+Gonti, Lord of Luxury	2 to cast is not to play a land		no play: repeats a rule, held by rul1_adventure.play
+Gonti, Lord of Luxury	5 the card is cast once		no play: repeats a rule, held by rul1_adventure.play
+Crackling Doom	1 no target, so protection from black does not help; tied, its player chooses	rul6_cages_and_colossi.play	as expected
+Crackling Doom	2 the damage goes elsewhere, the sacrifice comes	rul6_chargers_and_spouts.play	as expected
+Crackling Doom	3 the choices are made in turn order		no play: not played, left for a later list
+Crackling Doom	4 no target, so protection from black does not help; tied, its player chooses	rul6_cages_and_colossi.play	as expected
+Ruby, Daring Tracker	1 the big creature gone, the bonus stays	rul6_cages_and_colossi.play	as expected
+Brudiclad, Telchor Engineer	1 haste lost after the attack changes nothing		no play: not played, left for a later list
+Brudiclad, Telchor Engineer	2 tokens of another kind become the chosen one	rul6_cages_and_colossi.play	as expected
+Brudiclad, Telchor Engineer	3 the counter is not copied, and Brudiclad gone the change stays	rul6_cages_and_colossi.play	as expected
+Brudiclad, Telchor Engineer	4 the counter is not copied, and Brudiclad gone the change stays	rul6_cages_and_colossi.play	as expected
+Brudiclad, Telchor Engineer	5 tokens of another kind become the chosen one	rul6_cages_and_colossi.play	as expected
+Brudiclad, Telchor Engineer	6 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Insight Engine	1 gone, it draws for what it had	rul6_cages_and_colossi.play	as expected
+Risen Reef	1 a card put into the hand need not be shown		no play: not played, left for a later list
+Klauth, Unrivaled Ancient	1 its mana comes through the stack		no play: not played, left for a later list
+The Queen of Dale	2 the first noncreature spell came before it	rul6_cages_and_colossi.play	as expected
+Sepulchral Primordial	1 they enter together and see one another	rul6_cages_and_colossi.play	as expected
+Weaver of Harmony	1 a channel ability from the hand is copied	rul6_cages_and_colossi.play	as expected
+PuPu UFO	1 the Towns are counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+PuPu UFO	2 a land put is no land play		no play: repeats a rule, held by rul1_landfall.play
+Grafdigger's Cage	1 a land may be played from a graveyard	rul6_cages_and_colossi.play	as expected
+Grafdigger's Cage	2 cast from exile, not from the library	rul6_cages_and_colossi.play	as expected
+Grafdigger's Cage	3 judged by the card in the graveyard	rul6_cages_and_colossi.play	as expected
+Grafdigger's Cage	4 nothing is manifested	rul6_cages_and_colossi.play	as expected
+Nashi, Moon Sage's Scion	5 the returned creature is a cost of ninjutsu		no play: not played, left for a later list
+Hagra Mauling // Hagra Broodpit	6 a face is chosen by what the effect allows		no play: repeats a rule, held by rul1_modal_faces.play
+Hagra Mauling // Hagra Broodpit	8 a modal card never transforms		no play: repeats a rule, held by rul1_modal_faces.play
+Wizard's Staff	4 linked abilities and several exiled cards		no play: not played, left for a later list
+Wizard's Staff	5 what a triggered ability is		no play: it only explains a word
+Monstrous Vortex	2 the cards are exiled in any case, the cast is a choice		no play: repeats a rule, held by rul2_discover.play
+Monstrous Vortex	8 a split card counts with both halves	rul6_cages_and_colossi.play	as expected
+Drown in Dreams	1 any commander on the battlefield counts		no play: not played, left for a later list
+Drown in Dreams	2 the same player for both modes		no play: not played, left for a later list
+Dragonhawk, Fate's Tempest	3 only cards of that exile count		no play: not played, left for a later list
+Summon: Primal Odin	8 no chapter without passing its number		no play: repeats a rule, held by rul2_sagas.play
+Kitsa, Otterball Elite	5 the division stays with the copy		no play: not played, left for a later list
+Kitsa, Otterball Elite	6 additional costs paid are copied		no play: repeats a rule, held by rul1_spell_copies.play
+Galadhrim Ambush	1 all that attack, whomever they attack	rul6_cages_and_colossi.play	as expected
+Masked Vandal	5 without its abilities it is of every type	rul6_cages_and_colossi.play	as expected
+Verdant Sun's Avatar	1 a toughness below 0 changes no life total	rul6_cages_and_colossi.play	as expected
+Merciless Executioner	1 alone it is given up itself	rul6_cages_and_colossi.play	as expected
+Summon: Yojimbo	3 no chapter without passing its number		no play: repeats a rule, held by rul2_sagas.play
+Summon: Yojimbo	4 a Saga's counters as it enters and each main phase		no play: repeats a rule, held by rul2_sagas.play
+Carnelian Orb of Dragonkind	1 the mana is for anything		no play: not played, left for a later list
+Carnelian Orb of Dragonkind	2 spent on the kicker it counts	rul6_cages_and_colossi.play	as expected
+Carnelian Orb of Dragonkind	3 a spell that makes Dragons is no Dragon spell		no play: not played, left for a later list
+Hydra's Growth	2 doubling puts as many counters again		no play: not played, left for a later list
+Tandem Lookout	1 the paired creature dies as it deals its damage	rul6_cages_and_colossi.play	as expected
+Lier, Disciple of the Drowned	12 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Deathreap Ritual	1 it died before the Ritual came, and one card for two	rul6_cages_and_colossi.play	as expected
+Deathreap Ritual	2 it died before the Ritual came, and one card for two	rul6_cages_and_colossi.play	as expected
+Aura of Silence	1 all opponents pay		no play: not played, left for a later list
+Tribute Mage	1 X is 0 in the library		no play: repeats a rule, held by rul1_library_top.play
+Grapple with the Past	1 the card is no target		no play: not played, left for a later list
+The Mindskinner	1 two of them, milled once	rul6_cages_and_colossi.play	as expected
+Primeval Bounty	1 its triggers resolve before the spell		no play: repeats a rule, held by rul1_prowess.play
+Descendants' Path	3 no alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Thunderclap Drake	1 a line left off the card		no play: it only explains a word
+Thunderclap Drake	2 additional costs paid are copied		no play: repeats a rule, held by rul1_spell_copies.play
+Thunderclap Drake	3 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Thunderclap Drake	4 the mana value stays		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Thunderclap Drake	5 the copies keep their X		no play: repeats a rule, held by rul1_spell_copies.play
+Thunderclap Drake	6 one copy for each commander		no play: not played, left for a later list
+Thunderclap Drake	7 the copies are not cast		no play: repeats a rule, held by rul1_magecraft.play
+Thunderclap Drake	9 the division stays with the copies		no play: not played, left for a later list
+Forge of Heroes	1 a commander that is both gets both counters	rul6_disciples_and_drakes.play	as expected
+Forge of Heroes	2 a commander that is neither gets nothing	rul6_cages_and_colossi.play	as expected
+Primal Amulet // Primal Wellspring	1 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Primal Amulet // Primal Wellspring	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Primal Amulet // Primal Wellspring	4 a fourth counter from elsewhere changes nothing before the next spell	rul6_cages_and_colossi.play	as expected
+Primal Amulet // Primal Wellspring	8 the mana of two Wellsprings copies twice		no play: not played, left for a later list
+Primal Amulet // Primal Wellspring	10 the copy is not cast		no play: repeats a rule, held by rul1_magecraft.play
+Primal Amulet // Primal Wellspring	11 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Primal Amulet // Primal Wellspring	12 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Primal Amulet // Primal Wellspring	13 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Primal Amulet // Primal Wellspring	14 additional costs paid are copied		no play: repeats a rule, held by rul1_spell_copies.play
+Mina and Denn, Wildborn	1 the returned land is a cost		no play: not played, left for a later list
+Whirler Rogue	2 blocked it stays blocked	rul6_tyrants_and_suns.play	as expected
+Bugenhagen, Wise Elder	1 the condition is checked again as it resolves		no play: not played, left for a later list
+Darksteel Colossus	1 given up it goes into the library	rul6_tyrants_and_suns.play	as expected
+Tyvar, Jubilant Brawler	1 abilities as if with haste, no attack	rul6_tyrants_and_suns.play	as expected
+Tyvar, Jubilant Brawler	3 one that lay there already	rul6_tyrants_and_suns.play	as expected
+Riot Control	1 counted as it resolves, and nothing for the planeswalker	rul6_tyrants_and_suns.play	as expected
+Riot Control	2 counted as it resolves, and nothing for the planeswalker	rul6_tyrants_and_suns.play	as expected
+Leyline Tyrant	1 red stays, the rest goes	rul6_tyrants_and_suns.play	as expected
+Leyline Tyrant	2 red mana of any kind stays		no play: not played, left for a later list
+Leyline Tyrant	3 it dies, some is paid, the target comes after, the rest is lost at the end of the step	rul6_tyrants_and_suns.play	as expected
+Leyline Tyrant	4 it dies, some is paid, the target comes after, the rest is lost at the end of the step	rul6_tyrants_and_suns.play	as expected
+Funeral Room // Awakening Hall	17 fully unlocked is seen after the door		no play: not played, left for a later list
+Bloodthirsty Blade	1 not at its controller while another can be attacked	rul6_tyrants_and_suns.play	as expected
+Bloodthirsty Blade	2 goaded in the second combat too	rul6_disciples_and_drakes.play	as expected
+Quirion Ranger	2 any land with the type Forest		no play: it only explains a word
+Quirion Ranger	3 an untapped creature may be the target		no play: not played, left for a later list
+Toxrill, the Corrosive	1 slime from elsewhere, dead by another hand	rul6_tyrants_and_suns.play	as expected
+Toxrill, the Corrosive	2 slime from elsewhere, dead by another hand	rul6_tyrants_and_suns.play	as expected
+Toxrill, the Corrosive	3 Sludge Monster and Toxrill together	rul6_tyrants_and_suns.play	as expected
+Glacial Chasm	1 the only land goes itself	rul6_tyrants_and_suns.play	as expected
+Imposter Mech	1 no creature types stay, crewed or not	rul6_tyrants_and_suns.play	as expected
+Imposter Mech	2 a creature that is a planeswalker, copied as neither	rul6_tyrants_and_suns.play	as expected
+Resonating Lute	1 seven to begin with is enough	rul6_tyrants_and_suns.play	as expected
+Combat Research	1 who holds the creature draws	rul6_tyrants_and_suns.play	as expected
+Final Showdown	11 no response between the modes		no play: not played, left for a later list
+Final Showdown	14 free, but its mode is paid	rul6_tyrants_and_suns.play	as expected
+Demon's Disciple	1 all choose in turn order, itself too	rul6_disciples_and_drakes.play	as expected
+Demon's Disciple	2 all choose in turn order, itself too	rul6_disciples_and_drakes.play	as expected
+Jacked Rabbit	1 the counters are there as it enters, X is what was chosen	rul6_tyrants_and_suns.play	as expected
+Jacked Rabbit	2 the counters are there as it enters, X is what was chosen	rul6_tyrants_and_suns.play	as expected
+Jacked Rabbit	3 a copy has no counters	rul6_tyrants_and_suns.play	as expected
+Jacked Rabbit	4 the copied spell has the same X	rul6_tyrants_and_suns.play	as expected
+Jacked Rabbit	5 gone, its last power counts	rul6_tyrants_and_suns.play	as expected
+Sword of Light and Shadow	1 the card gone, no life	rul6_tyrants_and_suns.play	as expected
+Sword of Light and Shadow	2 one that died in the same combat	rul6_tyrants_and_suns.play	as expected
+Sphinx of the Second Sun	1 no attack, and untap, upkeep and draw come once more	rul6_tyrants_and_suns.play	as expected
+Sphinx of the Second Sun	2 until your next turn is not over	rul6_tyrants_and_suns.play	as expected
+Sphinx of the Second Sun	3 then the end step	rul6_twists_and_betrayals.play	as expected
+Sphinx of the Second Sun	4 the phase added last comes first, and each later main phase adds one	rul6_auras_and_echoes.play	as expected
+Sphinx of the Second Sun	5 no attack, and untap, upkeep and draw come once more	rul6_tyrants_and_suns.play	as expected
+Sphinx of the Second Sun	6 the phase added last comes first, and each later main phase adds one	rul6_auras_and_echoes.play	as expected
+The Key to the Vault	2 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Hermit Druid	1 no basic land, all of it goes	rul6_tyrants_and_suns.play	as expected
+Season of Weaving	1 the copied permanent is chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Season of Weaving	3 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Season of Weaving	12 the copy of a Season keeps its modes		no play: repeats a rule, held by rul1_spell_copies.play
+Jaya's Immolating Inferno	2 the legend gone after the casting	rul6_tyrants_and_suns.play	as expected
+Stuffy Doll	2 dead in the same moment, its trigger never comes	rul6_tyrants_and_suns.play	as expected
+Argentum Armor	1 the blocker is destroyed before the blocks	rul6_giants_and_dictates.play	as expected
+Argentum Armor	2 any permanent may be the target		no play: not played, left for a later list
+Swarmyard Massacre	1 two of the types, counted once	rul6_giants_and_dictates.play	as expected
+Rooftop Storm	1 the additional cost is paid	rul6_mimes_and_legions.play	as expected
+Rooftop Storm	2 only what is paid changes		no play: repeats a rule, held by rul1_foretell.play
+Blacksmith's Skill	1 an artifact creature by the time it resolves	rul6_invocations_and_traitors.play	as expected
+It That Heralds the End	2 X counts on the stack for the mana value		no play: not played, left for a later list
+Endless Ranks of the Dead	1 one is too few	rul6_invocations_and_traitors.play	as expected
+Endless Ranks of the Dead	2 the first one's tokens count for the second	rul6_invocations_and_traitors.play	as expected
+Plargg and Nassari	1 the spell cast first is there for the second	rul6_invocations_and_traitors.play	as expected
+Plargg and Nassari	3 X is 0 for a free spell		no play: repeats a rule, held by rul1_library_top.play
+Plargg and Nassari	4 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Plargg and Nassari	6 the spell cast first is there for the second	rul6_invocations_and_traitors.play	as expected
+Plargg and Nassari	7 the spell cast first is there for the second	rul6_invocations_and_traitors.play	as expected
+Scurry Oak	3 the one that entered is gone, its last size counts	rul6_invocations_and_traitors.play	as expected
+Master Transmuter	1 returned for the cost it comes back, a new object	rul6_invocations_and_traitors.play	as expected
+Master Transmuter	2 returned for the cost it comes back, a new object	rul6_invocations_and_traitors.play	as expected
+Jetmir, Nexus of Revels	1 the ninth dies of the first strike, no second blow	rul6_invocations_and_traitors.play	as expected
+Song of Totentanz	1 only creatures there as it resolves gain haste		no play: not played, left for a later list
+Sword of Wealth and Power	2 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Sword of Wealth and Power	3 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Sword of Wealth and Power	5 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Alibou, Ancient Witness	1 haste lost after the attack changes nothing	rul6_chargers_and_spouts.play	as expected
+Alibou, Ancient Witness	2 the target gone nobody scries		no play: repeats a rule, held by rul1_landfall.play
+Alibou, Ancient Witness	3 nothing tapped, no damage and no scry	rul6_invocations_and_traitors.play	as expected
+Rev, Tithe Extractor	2 to cast is not to play a land		no play: repeats a rule, held by rul1_adventure.play
+Rev, Tithe Extractor	3 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Rev, Tithe Extractor	4 Rev's player leaves, the card stays face down in exile	rul6_twists_and_betrayals.play	as expected
+Invert Polarity	1 new targets are named once the flip is won		no play: repeats a rule, held by rul1_vivi_macar.play
+Invert Polarity	2 the new targets must be legal		no play: repeats a rule, held by rul3_answers.play
+Kindred Summons	1 fewer in the library than asked for	rul6_invocations_and_traitors.play	as expected
+Nether Traitor	3 a token dies too	rul6_invocations_and_traitors.play	as expected
+Nether Traitor	4 two dead, back once	rul6_invocations_and_traitors.play	as expected
+Nether Traitor	6 dead together with another it does not see it	rul6_invocations_and_traitors.play	as expected
+Pact of the Serpent	1 the type is chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Pact of the Serpent	2 X is counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Pact of the Serpent	3 an existing creature type		no play: it only explains a word
+Rest in Peace	1 nothing dies	rul6_ravines_and_disks.play	as expected
+Rest in Peace	2 destroyed it is exiled, and the spell goes to the graveyard	rul6_invocations_and_traitors.play	as expected
+Rest in Peace	3 madness works from exile	rul6_invocations_and_traitors.play	as expected
+Y'shtola Rhul	1 the additional end step, and only one	rul6_invocations_and_traitors.play	as expected
+Y'shtola Rhul	2 what came in the first end step triggers in the second	rul6_chargers_and_spouts.play	as expected
+Y'shtola Rhul	3 the target gone, no other end step	rul6_invocations_and_traitors.play	as expected
+Y'shtola Rhul	4 damage stays between the two end steps	rul6_twists_and_betrayals.play	as expected
+Grafted Exoskeleton	1 ten poison counters lose the game		no play: repeats a rule, held by rul2_toxic.play
+Grafted Exoskeleton	5 prevented damage gives no poison	rul6_auras_and_echoes.play	as expected
+Zul Ashur, Lich Lord	1 costs and timing of the card stay		no play: repeats a rule, held by rul1_adventure.play
+Season of Growth	1 it resolves though the spell is countered		no play: repeats a rule, held by rul1_prowess.play
+Season of Growth	2 two at once, two scries of one card	rul6_disciples_and_drakes.play	as expected
+Squee, the Immortal	1 cast from elsewhere as usual		no play: it only explains a word
+Squee, the Immortal	2 costs and timing of the card stay		no play: repeats a rule, held by rul1_adventure.play
+Quilled Greatwurm	1 costs and timing of the card stay		no play: repeats a rule, held by rul1_adventure.play
+Wrap in Vigor	1 a shield for each creature there as it resolves		no play: not played, left for a later list
+Disdainful Stroke	1 a face-down spell has the value 0	rul6_auras_and_echoes.play	as expected
+Disdainful Stroke	2 X as chosen	rul6_invocations_and_traitors.play	as expected
+Conduit of Ruin	3 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Conduit of Ruin	4 both for the first creature spell, none for the second	rul6_invocations_and_traitors.play	as expected
+Conduit of Ruin	6 additional costs come before the reduction		no play: repeats a rule, held by rul1_kicker.play
+Conduit of Ruin	9 the reduction with converge is not optional		no play: it only explains a word
+Broken Bond	1 it needs a target		no play: the text of the card says it
+Broken Bond	2 an effect that puts a land is no land play		no play: repeats a rule, held by rul1_landfall.play
+Delay	1 a free spell keeps its mana value		no play: not played, left for a later list
+Delay	2 the last counter gone it may stay uncast		no play: repeats a rule, held by rul1_suspend.play
+Starfall Invocation	1 the card is chosen as it resolves	rul6_invocations_and_traitors.play	as expected
+Nexus of Fate	1 discarded it goes into the library	rul6_invocations_and_traitors.play	as expected
+Fighter Class	4 what the parts of a Class are		no play: it only explains a word
+Fighter Class	6 earlier levels stay		no play: not played, left for a later list
+Fighter Class	8 no third level at the first	rul6_twists_and_betrayals.play	as expected
+Not of This World	1 kindred replaces tribal		no play: it only explains a word
+Not of This World	2 what kindred is		no play: it only explains a word
+Not of This World	3 kindred is a card type of its own		no play: not played, left for a later list
+Not of This World	4 the target of the countered spell has become illegal	rul6_giants_and_dictates.play	as expected
+Not of This World	5 one permanent among the targets is enough	rul6_auras_and_echoes.play	as expected
+Orthion, Hero of Lavabrink	2 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Overlord of the Balemurk	4 impending is still a creature spell	rul6_twists_and_betrayals.play	as expected
+Manabarbs	1 it uses the stack		no play: it only explains a word
+Manabarbs	2 one for each land, above the spell	rul6_invocations_and_traitors.play	as expected
+Manabarbs	3 one for each land, above the spell	rul6_invocations_and_traitors.play	as expected
+Manabarbs	4 the mana may be spent before the damage	rul6_disciples_and_drakes.play	as expected
+Manabarbs	5 one damage for each land		no play: not played, left for a later list
+Chthonian Nightmare	10 energy may be paid with one target gone		no play: repeats a rule, held by rul1_energy.play
+Royal Assassin	1 it cannot be its own target		no play: not played, left for a later list
+Royal Assassin	2 untapped in response it lives	rul6_chargers_and_spouts.play	as expected
+Displace	1 a token does not come back	rul6_invocations_and_traitors.play	as expected
+Vraska's Fall	1 nothing to sacrifice	rul6_ravines_and_disks.play	as expected
+Fury	1 the division stays, the missing one's share is lost	rul6_invocations_and_traitors.play	as expected
+Fury	3 the damage is divided on the stack		no play: not played, left for a later list
+Ezuri, Renegade Leader	1 the first ability leaves itself out		no play: not played, left for a later list
+Ezuri, Renegade Leader	2 only Elves there as it resolves		no play: not played, left for a later list
+Yarok, the Desecrated	7 replacement effects are not doubled		no play: not played, left for a later list
+Together Forever	1 the counter gone later, it returns all the same	rul6_invocations_and_traitors.play	as expected
+Together Forever	3 one counter for each target		no play: the text of the card says it
+Turntimber Symbiosis // Turntimber, Serpentine Wood	6 X is 0 in the library		no play: repeats a rule, held by rul1_library_top.play
+Lys Alana Huntmaster	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Virtue of Knowledge // Vantress Visions	1 a permanent's own enters triggers count		no play: not played, left for a later list
+Virtue of Knowledge // Vantress Visions	6 those that enter with it	rul6_invocations_and_traitors.play	as expected
+Virtue of Knowledge // Vantress Visions	8 linked abilities and several exiled cards		no play: not played, left for a later list
+Virtue of Knowledge // Vantress Visions	10 activated abilities are not doubled		no play: not played, left for a later list
+Virtue of Knowledge // Vantress Visions	11 what a triggered ability is		no play: it only explains a word
+Virtue of Knowledge // Vantress Visions	17 both cards come back	rul6_invocations_and_traitors.play	as expected
+Virtue of Knowledge // Vantress Visions	18 an adventurer card is a permanent card elsewhere		no play: it only explains a word
+Virtue of Knowledge // Vantress Visions	19 on the stack only the Adventure counts		no play: not played, left for a later list
+Virtue of Knowledge // Vantress Visions	28 an Adventure's name may be named		no play: not played, left for a later list
+The Earth King	1 counted as it triggers	rul6_invocations_and_traitors.play	as expected
+Consuming Corruption	2 the target gone, no life	rul6_invocations_and_traitors.play	as expected
+Oblivion Sower	1 a land exiled another way comes too	rul6_invocations_and_traitors.play	as expected
+Oblivion Sower	2 a card exiled face down is no land	rul6_auras_and_echoes.play	otherwise (a land card face down in exile was offered); mended in resolve/value.rs
+Mutilate	1 the Swamps are counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+God-Eternal Oketra	2 color identity		no play: about decks or formats, not the game
+God-Eternal Oketra	6 exiled and back at once, its trigger does nothing	rul6_invocations_and_traitors.play	as expected
+Gogo, Mysterious Mime	2 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Gogo, Mysterious Mime	3 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Gogo, Mysterious Mime	5 legendary as a copy, both stay	rul6_mimes_and_legions.play	as expected
+Darksteel Monolith	1 timing of the spell stays		no play: repeats a rule, held by rul1_adventure.play
+Darksteel Monolith	2 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Animar, Soul of Elements	1 the counter comes for the next one	rul6_mimes_and_legions.play	as expected
+Animar, Soul of Elements	3 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Giggling Skitterspike	1 monstrous happens once		no play: not played, left for a later list
+Cid, Freeflier Pilot	2 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Liliana's Caress	1 each discarded card counts		no play: not played, left for a later list
+Dawn of Hope	1 two with lifelink, two events	rul6_mimes_and_legions.play	as expected
+Dawn of Hope	3 one payment each trigger		no play: not played, left for a later list
+Y'shtola, Night's Blessed	1 X counts on the stack for the mana value		no play: not played, left for a later list
+Valgavoth, Harrower of Souls	1 life lost before it came counts		no play: not played, left for a later list
+Trophy Mage	1 exactly three		no play: the text of the card says it
+Thrumming Stone	1 ripple twice	rul6_ravines_and_disks.play	as expected
+Thrumming Stone	2 either half of a split card	rul6_ravines_and_disks.play	otherwise (a split card in the library did not share the name of the half that was cast); mended in resolve/value/w6d_shares.rs
+Surge Conductor	1 no response between the choice and the counters		no play: not played, left for a later list
+Forsaken Miner	1 given up for the cost of the crime	rul6_mimes_and_legions.play	as expected
+Primordial Hydra	1 counters count, not power	rul6_mimes_and_legions.play	as expected
+Assemble the Legion	1 gone, as many as it had	rul6_mimes_and_legions.play	as expected
+Firebender Ascension	2 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Firebender Ascension	9 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Manamorphose	1 the colors come before the draw		no play: repeats a rule, held by rul1_vivi_macar.play
+Ancient Ziggurat	1 not for an ability that puts a creature		no play: not played, left for a later list
+Ancient Ziggurat	2 the mana pays additional costs too		no play: not played, left for a later list
+Lim-Dûl's Vault	1 how the steps go		no play: it only explains a word
+Lim-Dûl's Vault	2 no life paid, the five cards stay on top		no play: not played, left for a later list
+Lim-Dûl's Vault	3 with five cards left one sees the same five	rul6_chargers_and_spouts.play	as expected
+Starfield of Nyx	1 the Aura is attached to what its player chooses	rul6_mimes_and_legions.play	as expected
+Starfield of Nyx	3 an enchantment that came this turn does not attack	rul6_disciples_and_drakes.play	as expected
+Banishing Light	2 Auras fall off, Equipment stays, counters are gone for good	rul6_mimes_and_legions.play	as expected
+Neoform	2 no response once the costs are paid		no play: not played, left for a later list
+Neoform	4 a token has mana value 0	rul6_mimes_and_legions.play	as expected
+Neoform	5 the counter comes on top of others		no play: not played, left for a later list
+Kiora, Behemoth Beckoner	1 a power raised by a static ability counts	rul6_mimes_and_legions.play	as expected
+Kiora, Behemoth Beckoner	2 smaller afterwards, the card is drawn	rul6_mimes_and_legions.play	as expected
+Emrakul, the World Anew	5 madness for any reason of the discard		no play: repeats a rule, held by rul1_madness.play
+Emrakul, the World Anew	11 madness during a resolution		no play: repeats a rule, held by rul1_madness.play
+Court of Garenbrig	1 a target gone, its counter is lost	rul6_ravines_and_disks.play	as expected
+Court of Garenbrig	8 the counters are distributed on the stack		no play: not played, left for a later list
+Conclave Mentor	2 not for itself as it enters	rul6_mimes_and_legions.play	as expected
+Conclave Mentor	4 one more, then double	rul6_giants_and_dictates.play	as expected
+Conclave Mentor	5 its power as it was	rul6_mimes_and_legions.play	as expected
+Escape to the Wilds	2 each card is cast once		no play: repeats a rule, held by rul1_adventure.play
+Dionus, Elvish Archdruid	2 entering tapped is no tapping	rul6_disciples_and_drakes.play	as expected
+Dionus, Elvish Archdruid	3 Dionus gone, the trigger resolves	rul6_disciples_and_drakes.play	as expected
+Dionus, Elvish Archdruid	4 two of them, two abilities	rul6_ravines_and_disks.play	as expected
+Dionus, Elvish Archdruid	5 another ability once it has come back	rul6_mimes_and_legions.play	as expected
+Dictate of the Twin Gods	1 all damage of every source is doubled		no play: the text of the card says it
+Dictate of the Twin Gods	2 the source of the damage stays		no play: it only explains a word
+Dictate of the Twin Gods	3 two of them, four times	rul6_mimes_and_legions.play	as expected
+Dictate of the Twin Gods	4 prevented first, nothing is left to double	rul6_giants_and_dictates.play	as expected
+Sandwurm Convergence	1 flying after the attack does not end it	rul6_disciples_and_drakes.play	as expected
+Abundant Growth	1 the land keeps its other abilities		no play: not played, left for a later list
+Professor Onyx	2 seven times over	rul6_mimes_and_legions.play	as expected
+Professor Onyx	4 magecraft triggers for each cast and copy		no play: repeats a rule, held by rul1_magecraft.play
+Professor Onyx	5 every magecraft ability triggers		no play: repeats a rule, held by rul1_magecraft.play
+Endbringer	1 untapped in the untap step of another	rul6_mimes_and_legions.play	as expected
+Worldspine Wurm	1 exiled before it goes into the library	rul6_mimes_and_legions.play	as expected
+Lignify	1 kindred replaces tribal		no play: it only explains a word
+Lignify	2 what kindred is		no play: it only explains a word
+Lignify	3 kindred is a card type of its own		no play: not played, left for a later list
+Lignify	4 what came before is overwritten, what comes after works	rul6_auras_and_echoes.play	as expected
+Lignify	5 what adds stays, before and after	rul6_mimes_and_legions.play	as expected
+Lignify	6 a color defined by an ability stays		no play: not played, left for a later list
+Lignify	7 every type but Treefolk is lost	rul6_mimes_and_legions.play	as expected
+Lignify	8 what adds stays, before and after	rul6_mimes_and_legions.play	as expected
+Lignify	9 a static ability of the creature itself is gone	rul6_ravines_and_disks.play	as expected
+Ringsight	5 the same Ring-bearer again is a choice too		no play: not played, left for a later list
+Ringsight	6 the Ring's abilities come in their order		no play: not played, left for a later list
+Force of Despair	1 a creature now, whatever it was as it came	rul6_mimes_and_legions.play	as expected
+Perch Protection	2 life that can't change can't be paid	rul6_mimes_and_legions.play	otherwise (a shock land offered to pay life that can't change); mended in replace.rs
+Perch Protection	6 what protection from everything is		no play: not played, left for a later list
+Perch Protection	11 phased in with its counters, and nothing enters	rul6_ravines_and_disks.play	as expected
+Perch Protection	15 an Aura on a permanent that stays phases alone		no play: not played, left for a later list
+Perch Protection	16 phased in with its counters, and nothing enters	rul6_ravines_and_disks.play	as expected
+Perch Protection	20 no untap step, no phasing in		no play: not played, left for a later list
+Perch Protection	29 additional targets only with the gift		no play: not played, left for a later list
+Hazel's Brewmaster	1 a joke		no play: it only explains a word
+Hazel's Brewmaster	2 what a Food is		no play: it only explains a word
+Hazel's Brewmaster	3 Food is no creature type		no play: it only explains a word
+Hazel's Brewmaster	4 a Food pays one cost		no play: repeats a rule, held by rul1_costs.play
+Envoy of the Ancestors	1 outlast needs no summoning sickness		no play: not played, left for a later list
+Halvar, God of Battle // Sword of the Realms	2 an Aura of the opponent on your creature is moved	rul6_oaths_and_vats.play	as expected
+Halvar, God of Battle // Sword of the Realms	5 the token does not come back	rul6_oaths_and_vats.play	as expected
+Halvar, God of Battle // Sword of the Realms	8 a modal card played by an effect: either face		no play: repeats a rule, held by rul1_modal_faces.play
+Halvar, God of Battle // Sword of the Realms	12 put by an effect it shows its front		no play: repeats a rule, held by rul1_modal_faces.play
+Halvar, God of Battle // Sword of the Realms	14 color identity in Commander		no play: about decks or formats, not the game
+The Indomitable	1 checked as the cast begins only	rul6_oaths_and_vats.play	as expected
+The Indomitable	3 the costs from the graveyard are paid		no play: repeats a rule, held by rul1_adventure.play
+The Indomitable	5 timing of the cast from the graveyard stays		no play: repeats a rule, held by rul1_adventure.play
+Outpost Siege	2 a land only for the land play		no play: repeats a rule, held by rul1_adventure.play
+Outpost Siege	5 what anchor words are		no play: it only explains a word
+Outpost Siege	6 a copy makes a choice of its own	rul6_ravines_and_disks.play	as expected
+Oath of Teferi	2 it comes back though the Oath is gone	rul6_oaths_and_vats.play	as expected
+Oath of Teferi	3 an Aura comes back attached to what its owner chooses	rul6_oaths_and_vats.play	otherwise (an Aura came back attached to nothing chosen, and one that enchants players stayed away); mended in exile_return.rs
+Oath of Teferi	5 two of them, still twice	rul6_ravines_and_disks.play	as expected
+Emeritus of Woe // Demonic Tutor	3 a preparation card is cast as printed		no play: not played, left for a later list
+Manglehorn	1 one that enters with it is untapped	rul6_oaths_and_vats.play	as expected
+God-Pharaoh's Statue	2 the loss twice for the team		no play: Two-Headed Giant, not played
+Codex Shredder	1 not itself	rul6_oaths_and_vats.play	as expected
+Black Mage's Rod	1 the token gone the Equipment stays		no play: not played, left for a later list
+Spiteful Visions	1 the turn's card is drawn before the additional one	rul6_oaths_and_vats.play	as expected
+Winds of Change	1 each as many as they had	rul6_oaths_and_vats.play	as expected
+Gishath, Sun's Avatar	1 a small library	rul6_oaths_and_vats.play	as expected
+Titan of Industry	1 the only target gone, no Rhino	rul6_oaths_and_vats.play	as expected
+Animist's Awakening	2 only these lands, the whole library	rul6_oaths_and_vats.play	as expected
+Animist's Awakening	3 the order at the bottom is unknown		no play: it only explains a word
+Animist's Awakening	4 only these lands, the whole library	rul6_oaths_and_vats.play	as expected
+Alandra, Sky Dreamer	1 the second drawn before she came	rul6_oaths_and_vats.play	as expected
+Alandra, Sky Dreamer	3 locked in	rul6_oaths_and_vats.play	as expected
+Dowsing Dagger // Lost Vale	1 the Equipment is not tapped by the attack		no play: not played, left for a later list
+Greater Auramancy	1 two of them guard each other	rul6_auras_and_echoes.play	as expected
+Thieving Skydiver	1 put onto the battlefield without a cast there is no kicker		no play: repeats a rule, held by rul1_kicker.play
+Thieving Skydiver	2 a copy is not kicked	rul6_oaths_and_vats.play	as expected
+Thieving Skydiver	3 what kicked means		no play: it only explains a word
+Saheeli, Sublime Artificer	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Saheeli, Sublime Artificer	3 it is an artifact besides		no play: not played, left for a later list
+Saheeli, Sublime Artificer	4 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Saheeli, Sublime Artificer	5 what applied goes on applying	rul6_oaths_and_vats.play	as expected
+Saheeli, Sublime Artificer	6 a creature that came this turn does not attack		no play: not played, left for a later list
+Saheeli, Sublime Artificer	7 attached as a copy, it falls off at the end	rul6_oaths_and_vats.play	as expected
+Saheeli, Sublime Artificer	8 an Equipment that becomes something else falls off	rul6_oaths_and_vats.play	as expected
+Inscription of Abundance	1 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Inscription of Abundance	3 a kicker is paid once		no play: repeats a rule, held by rul1_kicker.play
+Zealous Conscripts	1 one's own, tapped or not	rul6_oaths_and_vats.play	as expected
+Kozilek, the Broken Reality	12 turned up is not entering		no play: not played, left for a later list
+Aminatou's Augury	2 an artifact creature as either, an artifact land only at once	rul6_twists_and_betrayals.play	as expected
+Aminatou's Augury	3 an artifact creature as either, an artifact land only at once	rul6_twists_and_betrayals.play	as expected
+Aminatou's Augury	5 no alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Aminatou's Augury	6 X is 0 for a free spell		no play: repeats a rule, held by rul1_library_top.play
+Agitator Ant	1 the goaded creature attacks another player		no play: not played, left for a later list
+Agitator Ant	2 goaded through a second combat		no play: not played, left for a later list
+Pantlaza, Sun-Favored	2 other costs do not change the mana value		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Pantlaza, Sun-Favored	9 one half of a split card, not both	rul6_oaths_and_vats.play	as expected
+The Chain Veil	1 the planeswalker that was activated is gone	rul6_oaths_and_vats.play	as expected
+The Chain Veil	2 a planeswalker that comes later in the turn	rul6_oaths_and_vats.play	as expected
+The Chain Veil	3 twice, not three times	rul6_ravines_and_disks.play	as expected
+The Chain Veil	4 two different abilities of one planeswalker	rul6_disciples_and_drakes.play	as expected
+The Chain Veil	5 twice resolved, three times	rul6_oaths_and_vats.play	as expected
+Vega, the Watcher	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Blood Pet	1 no sacrifice between assignment and damage		no play: it only explains a word
+Mimic Vat	1 a manifested sorcery that dies is imprinted and makes no token	rul6_auras_and_echoes.play	otherwise (a token that was a sorcery came onto the battlefield); mended in resolve/prim/create_token.rs
+Mimic Vat	2 both cards of a melded permanent are exiled		no play: not played, left for a later list
+Mimic Vat	3 X of the exiled card is 0		no play: repeats a rule, held by rul1_library_top.play
+Mimic Vat	4 every nontoken creature that dies triggers it		no play: not played, left for a later list
+Mimic Vat	6 an artifact that was a creature	rul6_oaths_and_vats.play	as expected
+Mimic Vat	7 the exile countered, the token stays with haste	rul6_ravines_and_disks.play	as expected
+Mimic Vat	8 a copy of a noncreature card has haste		no play: not played, left for a later list
+Mimic Vat	9 the card exiled as it resolves	rul6_oaths_and_vats.play	as expected
+Mimic Vat	11 made in the end step it stays until the next one	rul6_oaths_and_vats.play	as expected
+Mimic Vat	12 declined, the earlier card stays	rul6_oaths_and_vats.play	as expected
+Mimic Vat	13 exiled whoever controls it and with no Vat	rul6_oaths_and_vats.play	as expected
+Mimic Vat	14 the enters abilities of the copy trigger		no play: repeats a rule, held by rul2_copied_tokens.play
+Crib Swap	2 kindred is a card type of its own		no play: not played, left for a later list
+Crib Swap	3 the subtype Shapeshifter is flavor		no play: it only explains a word
+Captivating Vampire	1 summoning sick ones, and it lasts without it	rul6_oaths_and_vats.play	as expected
+Captivating Vampire	2 summoning sick ones, and it lasts without it	rul6_oaths_and_vats.play	as expected
+Ilharg, the Raze-Boar	2 dead before the end step it stays in the graveyard	rul6_oaths_and_vats.play	as expected
+Ilharg, the Raze-Boar	3 its end step trigger resolves though it is back in the hand	rul6_twists_and_betrayals.play	as expected
+Ilharg, the Raze-Boar	9 its own death with the command zone		no play: repeats a rule, held by rul1_commanders.play
+Ilharg, the Raze-Boar	10 you control it as it dies	rul6_oaths_and_vats.play	as expected
+Bow of Nylea	1 the mode is chosen as it is activated		no play: repeats a rule, held by rul1_spell_copies.play
+Forced Fruition	1 the draw is not optional		no play: the text of the card says it
+Loading Zone	2 two of them, four times	rul6_blades_and_veils.play	as expected
+Loading Zone	3 with Hardened Scales the order is chosen	rul6_giants_and_dictates.play	as expected
+Loading Zone	4 a joke		no play: it only explains a word
+Astral Dragon	2 X of the copy is 0	rul6_blades_and_veils.play	as expected
+Astral Dragon	3 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Astral Dragon	4 a copy of what the target copies	rul6_blades_and_veils.play	as expected
+Astral Dragon	7 an artifact that taps must wait	rul6_giants_and_dictates.play	as expected
+Fear of Missing Out	1 the target gone, no other combat	rul6_blades_and_veils.play	as expected
+Druid of Purification	1 chosen in turn order, destroyed together	rul6_blades_and_veils.play	as expected
+Mirrodin Besieged	1 the Mirran ability resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Mirrodin Besieged	2 the opponent is chosen on the stack		no play: not played, left for a later list
+Mirrodin Besieged	3 no choice made, no ability		no play: not played, left for a later list
+Mirrodin Besieged	4 the team loses together		no play: Two-Headed Giant, not played
+Esika, God of the Tree // The Prismatic Bridge	2 no creature card at all, the library is shuffled about		no play: not played, left for a later list
+Esika, God of the Tree // The Prismatic Bridge	10 put by an effect it shows its front		no play: repeats a rule, held by rul1_modal_faces.play
+Esika, God of the Tree // The Prismatic Bridge	12 color identity in Commander		no play: about decks or formats, not the game
+Twilight Diviner	1 a copy of what was printed only	rul6_blades_and_veils.play	as expected
+Ivy Lane Denizen	2 it may be its own target		no play: not played, left for a later list
+Molten Echoes	3 the token copies only what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Llanowar Reborn	1 a land that becomes a creature has the counter	rul6_blades_and_veils.play	as expected
+Gwenom, Remorseless	4 X is 0 for a free spell		no play: repeats a rule, held by rul1_library_top.play
+Gwenom, Remorseless	6 a new top card is not seen until the cast is done		no play: not played, left for a later list
+Zack Fair	1 all counters, and an Equipment	rul6_blades_and_veils.play	as expected
+Tifa Lockhart	1 a permanent that becomes a land is no landfall	rul6_blades_and_veils.play	as expected
+Great Divide Guide	1 its own ability, not when it just came	rul6_blades_and_veils.play	as expected
+Sundering Growth	1 the original token, not the counters on it	rul6_blades_and_veils.play	as expected
+The Unagi of Kyoshi Island	1 creatures and artifacts pay for waterbend		no play: not played, left for a later list
+The Unagi of Kyoshi Island	3 waterbend with a changed cost		no play: not played, left for a later list
+The Unagi of Kyoshi Island	6 a creature that just came may pay		no play: not played, left for a later list
+Runic Armasaur	1 a mana ability does not count, another of a land does	rul6_blades_and_veils.play	as expected
+Runic Armasaur	3 it resolves before the ability		no play: repeats a rule, held by rul1_prowess.play
+Runic Armasaur	4 crewing is no ability of a creature	rul6_blades_and_veils.play	as expected
+Cranial Plating	2 in the turn of another	rul6_blades_and_veils.play	as expected
+Blade of the Bloodchief	1 it died itself	rul6_blades_and_veils.play	as expected
+Blade of the Bloodchief	2 the counters stay with the creature		no play: not played, left for a later list
+Blade of the Bloodchief	3 dead at the same time	rul6_blades_and_veils.play	as expected
+Blade of the Bloodchief	4 who has it as it resolves	rul6_blades_and_veils.play	as expected
+Blade of the Bloodchief	5 the Blade gone, whom it was on	rul6_blades_and_veils.play	as expected
+Blade of the Bloodchief	6 it triggers for every creature that dies		no play: the text of the card says it
+Heritage Reclamation	1 the target of the third mode gone, no card	rul6_blades_and_veils.play	as expected
+Priest of Fell Rites	3 not itself	rul6_blades_and_veils.play	as expected
+Karn, Legacy Reforged	1 power is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Karn, Legacy Reforged	2 counted as it resolves	rul6_blades_and_veils.play	as expected
+Karn, Legacy Reforged	3 the mana is for anything but nonartifact spells		no play: not played, left for a later list
+Two-Handed Axe // Sweeping Cleave	6 exiled otherwise it is not cast from there		no play: repeats a rule, held by rul1_adventure.play
+Collector Ouphe	1 activated abilities are not doubled		no play: not played, left for a later list
+Collector Ouphe	3 cycling from the hand goes on	rul6_blades_and_veils.play	as expected
+Echo of Eons	1 what flashback means		no play: it only explains a word
+Nulldrifter	4 the planeswalker sacrificed, the attack goes on and hits nobody	rul6_twists_and_betrayals.play	as expected
+Echoing Deeps	1 as a copy, tapped and with its counter	rul6_blades_and_veils.play	as expected
+Echoing Deeps	2 the copy is what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Echoing Deeps	3 as a copy, tapped and with its counter	rul6_blades_and_veils.play	as expected
+Urban Evolution	1 the additional land keeps its timing		no play: not played, left for a later list
+Urban Evolution	2 two of them, three lands	rul6_blades_and_veils.play	as expected
+Urban Evolution	3 drawn in another player's turn it gives no land	rul6_disciples_and_drakes.play	as expected
+Expropriate	2 every player votes for something offered		no play: not played, left for a later list
+Expropriate	3 the votes come as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Expropriate	4 every player votes for something offered		no play: not played, left for a later list
+Expropriate	5 the vote ability resolves without its creature		no play: not played, left for a later list
+Expropriate	8 the votes come as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Zendikar Resurgent	1 one of the two types	rul6_blades_and_veils.play	as expected
+Zendikar Resurgent	2 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Icon of Ancestry	1 an existing creature type		no play: it only explains a word
+Selfless Squire	1 prevented though it is gone, and any prevention counts	rul6_blades_and_veils.play	as expected
+Selfless Squire	2 prevented though it is gone, and any prevention counts	rul6_blades_and_veils.play	as expected
+Ancient Stone Idol	1 every attacker, down to nothing	rul6_blades_and_veils.play	as expected
+Ancient Stone Idol	2 every attacker, down to nothing	rul6_blades_and_veils.play	as expected
+Ancient Stone Idol	3 the cost is locked in before it is paid		no play: repeats a rule, held by rul3_costs_and_targets.play
+Gisela, the Broken Blade	1 partner in the deck		no play: about decks or formats, not the game
+Aettir and Priwen	1 damage marked becomes lethal	rul6_blades_and_veils.play	as expected
+Assault Formation	2 a fight reads the power	rul6_blades_and_veils.play	as expected
+Villainous Wealth	1 the casts are chosen as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Villainous Wealth	2 the last cast resolves first, the rest stays in exile	rul6_blades_and_veils.play	as expected
+Villainous Wealth	5 the last cast resolves first, the rest stays in exile	rul6_blades_and_veils.play	as expected
+Angelic Destiny	1 the creature gone before it resolves	rul6_blades_and_veils.play	as expected
+Angelic Destiny	2 taken from the graveyard before it returns	rul6_blades_and_veils.play	as expected
+Disciple of the Vault	1 dead together	rul6_blades_and_veils.play	as expected
+Odric, Master Tactician	2 only legal blocks	rul6_blades_and_veils.play	as expected
+Essence Scatter	1 a creature spell of several types is one		no play: it only explains a word
+Doc Aurlock, Grizzled Genius	6 no other alternative cost for a plotted card		no play: repeats a rule, held by rul1_foretell.play
+Doc Aurlock, Grizzled Genius	7 X is 0 for a plotted card		no play: repeats a rule, held by rul1_library_top.play
+Shadrix Silverquill	1 none or two of the modes		no play: not played, left for a later list
+Shadrix Silverquill	2 the third mode with no creatures	rul6_wills_and_raptors.play	as expected
+Witch of the Moors	1 one trigger however much life		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Witch of the Moors	2 the target gone, no sacrifice	rul6_wills_and_raptors.play	as expected
+Witch of the Moors	3 the opponents choose in turn order		no play: not played, left for a later list
+Witch of the Moors	4 gained too late	rul6_wills_and_raptors.play	as expected
+Witch of the Moors	5 life gained before it came, more lost	rul6_wills_and_raptors.play	as expected
+Voldaren Estate	1 a Blood token pays one cost		no play: repeats a rule, held by rul1_costs.play
+Tinybones, Bauble Burglar	1 those of an earlier one	rul6_wills_and_raptors.play	as expected
+Tinybones, Bauble Burglar	2 costs and timing of the exiled card stay		no play: repeats a rule, held by rul1_adventure.play
+Court of Ambition	6 the monarch dies of the damage on another's turn	rul6_twists_and_betrayals.play	as expected
+Pain for All	1 lethal damage, it triggers	rul6_wills_and_raptors.play	as expected
+Pain for All	2 the creature gone, its last power	rul6_wills_and_raptors.play	as expected
+Pain for All	3 two blockers, one trigger	rul6_wills_and_raptors.play	as expected
+Harsh Mentor	1 equip counts, a mana ability does not	rul6_wills_and_raptors.play	as expected
+Harsh Mentor	2 cycling is of a card in hand	rul6_wills_and_raptors.play	as expected
+Harsh Mentor	3 it resolves before the ability		no play: repeats a rule, held by rul1_prowess.play
+Eldrazi Confluence	1 the same creature three times	rul6_wills_and_raptors.play	as expected
+Unbound Flourishing	1 a permanent with twice X	rul6_wills_and_raptors.play	as expected
+Unbound Flourishing	4 X in an additional cost is not doubled		no play: not played, left for a later list
+Unbound Flourishing	6 X is 0, a copy all the same	rul6_wills_and_raptors.play	as expected
+Unbound Flourishing	8 activated abilities are not doubled		no play: not played, left for a later list
+Unbound Flourishing	10 an X that is no mana symbol copies nothing	rul6_auras_and_echoes.play	as expected
+Unbound Flourishing	11 countered before, the copy comes	rul6_wills_and_raptors.play	as expected
+Unbound Flourishing	12 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Unbound Flourishing	13 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Heartless Summoning	1 only generic mana	rul6_wills_and_raptors.play	as expected
+Erebor Flamesmith	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Thrasios, Triton Hero	1 partners in the deck		no play: about decks or formats, not the game
+Thrasios, Triton Hero	2 the revealed nonland card is the one drawn		no play: the text of the card says it
+Tinybones, the Pickpocket	1 as it resolves or not at all	rul6_wills_and_raptors.play	as expected
+Powerbalance	1 X as chosen	rul6_wills_and_raptors.play	as expected
+Powerbalance	2 other costs do not change the mana value		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Powerbalance	3 both halves together match no spell the half would	rul6_wills_and_raptors.play	as expected
+Powerbalance	4 the cast is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Kellogg, Dangerous Mind	1 lost before it resolves	rul6_wills_and_raptors.play	as expected
+Yuriko, the Tiger's Shadow	1 from the command zone, at the same player	rul6_twists_and_betrayals.play	as expected
+Yuriko, the Tiger's Shadow	3 commander ninjutsu is no cast and has no tax		no play: repeats a rule, held by rul1_ninjas.play
+Yuriko, the Tiger's Shadow	4 X is 0	rul6_wills_and_raptors.play	as expected
+Somberwald Sage	1 the mana pays additional costs too		no play: not played, left for a later list
+Somberwald Sage	2 not for activated abilities		no play: not played, left for a later list
+Somberwald Sage	3 not for a sorcery that makes tokens	rul6_wills_and_raptors.play	as expected
+Siege-Gang Lieutenant	2 one of several commanders is enough		no play: not played, left for a later list
+Ghoulish Impetus	3 goaded with no abilities	rul6_wills_and_raptors.play	as expected
+Mogis, God of Slaughter	5 no creature any more, out of the combat	rul6_ravines_and_disks.play	as expected
+Mnemonic Betrayal	1 no lands, the rest goes back	rul6_wills_and_raptors.play	as expected
+Mnemonic Betrayal	2 timing of the exiled cards stays		no play: repeats a rule, held by rul1_adventure.play
+Mnemonic Betrayal	3 exiled as it resolved it does not come back	rul6_twists_and_betrayals.play	as expected
+Mnemonic Betrayal	4 no lands, the rest goes back	rul6_wills_and_raptors.play	as expected
+Mnemonic Betrayal	5 its player leaves, the cards stay in exile	rul6_twists_and_betrayals.play	as expected
+Dollmaker's Shop // Porcelain Gallery	11 both doors locked from elsewhere	rul6_wills_and_raptors.play	as expected
+Dollmaker's Shop // Porcelain Gallery	12 both doors locked from elsewhere	rul6_wills_and_raptors.play	as expected
+Dollmaker's Shop // Porcelain Gallery	18 fully unlocked is seen after the door		no play: not played, left for a later list
+Dollmaker's Shop // Porcelain Gallery	19 it overwrites earlier sizes		no play: not played, left for a later list
+Dollmaker's Shop // Porcelain Gallery	21 marked damage kills when the toughness falls		no play: not played, left for a later list
+Planar Nexus	1 the nonbasic land types there are		no play: it only explains a word
+Planar Nexus	2 every part of Urza's lands	rul6_wills_and_raptors.play	as expected
+Shivan Gorge	1 the damage has no color		no play: not played, left for a later list
+Lifestream's Blessing	1 the power as it was cast	rul6_wills_and_raptors.play	as expected
+Ghirapur Orrery	1 the additional land keeps its timing		no play: not played, left for a later list
+Ghirapur Orrery	2 two of them, two more lands	rul6_disciples_and_drakes.play	as expected
+Ghirapur Orrery	3 a hand emptied during the upkeep is too late	rul6_auras_and_echoes.play	as expected
+Ghirapur Orrery	4 the second finds cards in hand	rul6_wills_and_raptors.play	as expected
+Ghirapur Orrery	5 the draw step comes later		no play: it only explains a word
+Ghirapur Orrery	6 for each player of the team		no play: Two-Headed Giant, not played
+Dread Presence	1 any land with the type Swamp		no play: it only explains a word
+Dread Presence	2 the target gone, no life	rul6_wills_and_raptors.play	as expected
+Baird, Steward of Argive	1 a creature that must attack need not pay	rul6_auras_and_echoes.play	as expected
+Baird, Steward of Argive	2 a teammate is not protected		no play: Two-Headed Giant, not played
+Haughty Djinn	1 its size is defined in every zone		no play: repeats a rule, held by rul3_loops_and_types.play
+Haughty Djinn	2 a split card is one	rul6_wills_and_raptors.play	as expected
+Protean Hulk	1 X is 0	rul6_wills_and_raptors.play	as expected
+Scholar of New Horizons	1 into the hand though it may enter	rul6_wills_and_raptors.play	as expected
+Wrecking Ball Arm	3 over what set it before, under what sets it later	rul6_wills_and_raptors.play	as expected
+The Lord of Pain	1 X as chosen, the rest of the effect happens	rul6_wills_and_raptors.play	as expected
+The Lord of Pain	3 the target is another player than the caster		no play: not played, left for a later list
+The Lord of Pain	4 X as chosen, the rest of the effect happens	rul6_wills_and_raptors.play	as expected
+Settle the Wreckage	1 two exiled, one land found	rul6_twists_and_betrayals.play	as expected
+Settle the Wreckage	5 tokens count	rul6_wills_and_raptors.play	as expected
+Kogla and Yidaro	1 the target gone, no shuffle and no card	rul6_wills_and_raptors.play	as expected
+Imoti, Celebrant of Bounty	1 both halves together are too dear	rul6_giants_and_dictates.play	as expected
+Imoti, Celebrant of Bounty	2 X is 0 for a free spell		no play: repeats a rule, held by rul1_library_top.play
+Yawgmoth's Will	1 suspend only from the hand		no play: not played, left for a later list
+Yawgmoth's Will	2 bought back or exiled, the caster says back	rul6_wills_and_raptors.play	otherwise (buyback always won over the exile, the caster was not asked); mended in replace.rs
+Yawgmoth's Will	4 costs and effects, itself too	rul6_wills_and_raptors.play	as expected
+Yawgmoth's Will	5 rebound asks for a cast from the hand	rul6_ravines_and_disks.play	as expected
+Yawgmoth's Will	6 what playing a card is		no play: it only explains a word
+Yawgmoth's Will	7 costs and effects, itself too	rul6_wills_and_raptors.play	as expected
+Nature's Will	1 once for two creatures	rul6_wills_and_raptors.play	as expected
+Momentous Fall	1 exactly one creature is sacrificed		no play: not played, left for a later list
+Aclazotz, Deepest Betrayal // Temple of the Dead	1 a copy does not return	rul6_wills_and_raptors.play	as expected
+The Jolly Balloon Man	1 the token copies only what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+The Jolly Balloon Man	4 what the creature copies	rul6_wills_and_raptors.play	as expected
+Angrath's Marauders	1 two of them, four times	rul6_wills_and_raptors.play	as expected
+Angrath's Marauders	3 the unmodified damage is assigned	rul6_wills_and_raptors.play	as expected
+Brass Squire	1 one of the two gone, the Equipment stays where it is	rul6_wills_and_raptors.play	as expected
+Brass Squire	2 attached at instant speed		no play: not played, left for a later list
+Gold-Forged Thopteryx	1 ward lost after the trigger still asks	rul6_auras_and_echoes.play	as expected
+Roiling Vortex	2 life gained before stays		no play: not played, left for a later list
+Roiling Vortex	3 twice for the team		no play: Two-Headed Giant, not played
+Linvala, Keeper of Silence	2 abilities from the graveyard still work	rul6_auras_and_echoes.play	as expected
+Linvala, Keeper of Silence	3 what an activated ability is		no play: it only explains a word
+Wrathful Raptors	1 several blockers, one trigger	rul6_ravines_and_disks.play	as expected
+Wrathful Raptors	2 several Dinosaurs at once, lethal or not	rul6_ravines_and_disks.play	as expected
+Wrathful Raptors	3 several Dinosaurs at once, lethal or not	rul6_ravines_and_disks.play	as expected
+Wrathful Raptors	4 what counts as no Dinosaur		no play: it only explains a word
+Throne of the God-Pharaoh	1 it triggers with none tapped and counts as it resolves	rul6_giants_and_dictates.play	as expected
+Throne of the God-Pharaoh	2 the opponents' triggers go on the stack later		no play: not played, left for a later list
+Throne of the God-Pharaoh	3 twice for the team		no play: Two-Headed Giant, not played
+Chandra's Incinerator	1 what combat damage is		no play: it only explains a word
+Chandra's Incinerator	3 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Chandra's Incinerator	4 damage to a player who has lost counts	rul6_auras_and_echoes.play	as expected
+Torrential Gearhulk	1 no alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Kuldotha Forgemaster	1 it is one of the three	rul6_giants_and_dictates.play	as expected
+Cursed Totem	2 a creature's mana ability is one of them	rul6_giants_and_dictates.play	as expected
+Cursed Totem	3 other abilities go on		no play: not played, left for a later list
+Cursed Totem	4 what makes a creature works, what the creature has does not	rul6_ravines_and_disks.play	as expected
+Cursed Totem	5 activated abilities are not doubled		no play: not played, left for a later list
+Skithiryx, the Blight Dragon	1 regenerate at any time		no play: not played, left for a later list
+Skithiryx, the Blight Dragon	2 infect marks no damage		no play: repeats a rule, held by rul1_infect.play
+Skithiryx, the Blight Dragon	4 the counters stay		no play: repeats a rule, held by rul1_infect.play
+Emiel the Blessed	1 a new object, the Aura falls and the Equipment stays	rul6_twists_and_betrayals.play	as expected
+Emiel the Blessed	3 every other creature of yours triggers it		no play: not played, left for a later list
+Emiel the Blessed	4 the payment is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Emiel the Blessed	5 one payment each trigger		no play: not played, left for a later list
+Giant Adephage	1 the token has the printed size, no counters	rul6_disciples_and_drakes.play	as expected
+Blade Historian	1 gone between the two damage steps	rul6_ravines_and_disks.play	as expected
+Artifact Mutation	1 the target gone no Saproling comes		no play: repeats a rule, held by rul1_landfall.play
+Turbulent Fen	1 lands that enter with it are not counted		no play: not played, left for a later list
+Soul's Fire	1 one target gone, no damage	rul6_disciples_and_drakes.play	as expected
+Dragonstorm Globe	1 a Dragon that enters with it	rul6_ravines_and_disks.play	as expected
+Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal	7 it enters with its front face		no play: not played, left for a later list
+Impulse	1 it is no draw		no play: the text of the card says it
+Bred for the Hunt	1 the counter must be there as damage is dealt	rul6_disciples_and_drakes.play	as expected
+Primevals' Glorious Rebirth	1 the legend rule first, then what saw them enter	rul6_ravines_and_disks.play	as expected
+Primevals' Glorious Rebirth	2 the legend rule first, then what saw them enter	rul6_ravines_and_disks.play	as expected
+Fated Firepower	1 the source of the damage stays		no play: it only explains a word
+Fated Firepower	2 the player dealt damage orders the effects		no play: not played, left for a later list
+Fated Firepower	3 the damage is divided first, then each part grows	rul6_chargers_and_spouts.play	as expected
+Niv-Mizzet, the Firemind	1 it triggers for each card drawn		no play: not played, left for a later list
+Niv-Mizzet, the Firemind	2 with Curiosity until somebody loses	rul6_disciples_and_drakes.play	as expected
+Chulane, Teller of Tales	2 a land put is no land play		no play: repeats a rule, held by rul1_landfall.play
+Mirri, Weatherlight Duelist	1 two may attack her side's planeswalker, one the player	rul6_giants_and_dictates.play	as expected
+Mirri, Weatherlight Duelist	2 tapped after the attack she removes nobody	rul6_disciples_and_drakes.play	as expected
+Ugin's Labyrinth	1 with two exiled both return	rul6_twists_and_betrayals.play	as expected
+Firdoch Core	4 changeling in every zone		no play: not played, left for a later list
+Rakdos, Lord of Riots	1 damage makes a player lose life		no play: it only explains a word
+Rakdos, Lord of Riots	3 life gained since does not matter	rul6_chargers_and_spouts.play	as expected
+Rakdos, Lord of Riots	4 life lost by one who lost the game	rul6_ravines_and_disks.play	as expected
+Rakdos, Lord of Riots	5 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Rakdos, Lord of Riots	6 additional costs first, then the reduction		no play: repeats a rule, held by rul1_kicker.play
+Rakdos, Lord of Riots	7 it does not reduce its own cost		no play: not played, left for a later list
+Ashiok, Dream Render	4 opponents still look at their libraries		no play: not played, left for a later list
+Ashiok, Dream Render	5 the milled cards are exiled with the rest	rul6_twists_and_betrayals.play	as expected
+Questing Beast	1 power changed after the block		no play: not played, left for a later list
+Questing Beast	3 the damage to the planeswalker is no combat damage	rul6_disciples_and_drakes.play	as expected
+Questing Beast	4 no planeswalker, nothing happens	rul6_disciples_and_drakes.play	as expected
+Ultima, Origin of Oblivion	2 its mana needs no stack		no play: not played, left for a later list
+Wrenn and Realmbreaker	1 costs and timing from the graveyard stay		no play: repeats a rule, held by rul1_adventure.play
+Fire Covenant	1 two targets, one gone, its share is lost	rul6_sundials_and_spines.play	as expected
+Fire Covenant	2 at least one damage for each target		no play: not played, left for a later list
+Fire Covenant	3 two targets, one gone, its share is lost	rul6_sundials_and_spines.play	as expected
+Dwynen, Gilt-Leaf Daen	1 the Elves are counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Anzrag, the Quake-Mole	1 two blockers, one more combat	rul6_sundials_and_spines.play	as expected
+Anzrag, the Quake-Mole	2 blocked twice, two more combats	rul6_chargers_and_spouts.play	as expected
+Anzrag, the Quake-Mole	3 one blocks, the other is free	rul6_sundials_and_spines.play	as expected
+Anzrag, the Quake-Mole	4 creatures that cannot block need not		no play: not played, left for a later list
+Hinterland Sanctifier	1 together with another	rul6_sundials_and_spines.play	as expected
+Pashalik Mons	1 dead together, one for each	rul6_sundials_and_spines.play	as expected
+Teferi's Time Twist	1 a token is gone for good	rul6_sundials_and_spines.play	as expected
+Teferi's Time Twist	2 Auras fall off and Equipment stays		no play: not played, left for a later list
+Teferi's Time Twist	5 it comes back with a counter	rul6_twists_and_betrayals.play	as expected
+Gandalf the White	1 abilities do not get flash		no play: not played, left for a later list
+Gandalf the White	2 a permanent's own triggers count		no play: not played, left for a later list
+Gandalf the White	4 choices as it enters are not doubled		no play: not played, left for a later list
+Gandalf the White	6 twice, each with a target of its own	rul6_giants_and_dictates.play	as expected
+Gandalf the White	7 two of them, three times	rul6_sundials_and_spines.play	as expected
+Gandalf the White	8 it leaves with the others and doubles its own leaving	rul6_ravines_and_disks.play	as expected
+Gandalf the White	9 a creature that dies, legendary	rul6_sundials_and_spines.play	as expected
+Gandalf the White	10 what a permanent is on the battlefield counts		no play: not played, left for a later list
+Gauntlet of Power	1 no color chosen	rul6_ravines_and_disks.play	as expected
+Gauntlet of Power	2 damage marked is lethal once it is gone	rul6_sundials_and_spines.play	as expected
+Tamiyo, Field Researcher	3 both deal damage, two cards	rul6_sundials_and_spines.play	as expected
+Tamiyo, Field Researcher	4 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Tamiyo, Field Researcher	5 X is 0	rul6_sundials_and_spines.play	as expected
+Rionya, Fire Dancer	1 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Rionya, Fire Dancer	3 the enters abilities of the tokens trigger		no play: repeats a rule, held by rul2_copied_tokens.play
+Rionya, Fire Dancer	4 the tokens copy what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Rionya, Fire Dancer	6 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Guardian Augmenter	1 a copy is no commander	rul6_sundials_and_spines.play	as expected
+Guardian Augmenter	2 a copy is no commander	rul6_sundials_and_spines.play	as expected
+Spine of Ish Sah	1 destroyed it returns to the hand, its own trigger may do it	rul6_sundials_and_spines.play	as expected
+Collective Inferno	3 an attacker taps for it and goes on attacking	rul6_sundials_and_spines.play	as expected
+Collective Inferno	5 divided first, doubled then	rul6_sundials_and_spines.play	as expected
+Collective Inferno	7 a total cost with convoke		no play: repeats a rule, held by rul1_convoke_phasing.play
+Nadir Kraken	1 one payment each trigger		no play: not played, left for a later list
+Nadir Kraken	2 the payment comes after the card is seen		no play: repeats a rule, held by rul1_vivi_macar.play
+Nadir Kraken	3 gone, the Tentacle comes	rul6_sundials_and_spines.play	as expected
+The Ur-Dragon	1 a Dragon that is gone still counts	rul6_sundials_and_spines.play	as expected
+The Ur-Dragon	2 one permanent however many Dragons		no play: the text of the card says it
+The Ur-Dragon	3 a Dragon that enters attacking does not count		no play: not played, left for a later list
+The Ur-Dragon	4 it resolves after all attackers are chosen		no play: it only explains a word
+Estrid's Invocation	1 no copy, no ability	rul6_giants_and_dictates.play	as expected
+Estrid's Invocation	2 exiled in the upkeep it may become something else	rul6_sundials_and_spines.play	as expected
+Estrid's Invocation	3 the copy is what is printed		no play: repeats a rule, held by rul1_attack_copies.play
+Estrid's Invocation	4 X of the copied enchantment is 0		no play: repeats a rule, held by rul2_token_copies.play
+Estrid's Invocation	5 exiled in the upkeep it may become something else	rul6_sundials_and_spines.play	as expected
+Estrid's Invocation	6 a copied token is what made it says		no play: repeats a rule, held by rul1_offspring.play
+Estrid's Invocation	7 a copy of an Aura, chosen as it enters	rul6_sundials_and_spines.play	as expected
+Estrid's Invocation	8 an Aura that finds no place	rul6_giants_and_dictates.play	as expected
+Estrid's Invocation	9 the enters abilities of the copy trigger		no play: repeats a rule, held by rul2_copied_tokens.play
+Estrid's Invocation	10 an enchantment that enters with it is no choice	rul6_ravines_and_disks.play	as expected
+Avacyn, Angel of Horror	1 together with another, both return	rul6_sundials_and_spines.play	as expected
+Rampaging Ferocidon	1 no life, the rest happens	rul6_sundials_and_spines.play	as expected
+Rampaging Ferocidon	4 another creature enters with it	rul6_ravines_and_disks.play	as expected
+Kefka, Court Mage // Kefka, Ruler of Ruin	5 a two-faced card is cast with its front		no play: it only explains a word
+Kefka, Court Mage // Kefka, Ruler of Ruin	7 each face has its own characteristics		no play: it only explains a word
+Gilded Drake	1 the creature gone, the Drake is sacrificed	rul6_sundials_and_spines.play	as expected
+Gilded Drake	2 protected in response there is no exchange	rul6_disciples_and_drakes.play	as expected
+Dina, Soul Steeper	2 two lifelink creatures are two gains		no play: repeats a rule, held by rul2_life_events.play
+Dina, Soul Steeper	3 one life however much was gained		no play: the text of the card says it
+Dina, Soul Steeper	4 one trigger each life event		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Thalisse, Reverent Medium	1 tokens gone count too	rul6_sundials_and_spines.play	as expected
+Thalisse, Reverent Medium	2 a copy of a permanent spell is not created	rul6_sundials_and_spines.play	as expected
+Mistveil Plains	1 a Plains has no color		no play: it only explains a word
+Mistveil Plains	2 the white permanents gone the ability resolves	rul6_twists_and_betrayals.play	as expected
+Reckless Handling	1 nothing between the search and the discard		no play: repeats a rule, held by rul1_vivi_macar.play
+Reckless Handling	2 nothing found, a card is discarded	rul6_sundials_and_spines.play	as expected
+Heroes' Podium	1 it does not count itself		no play: not played, left for a later list
+Heroes' Podium	2 two of the same name while they are there	rul6_sundials_and_spines.play	otherwise (each creature counted itself and not the Podium's other); mended in cards/heroes_podium.json, the reader and the checker
+Folio of Fancies	1 one of the two abilities at a time		no play: not played, left for a later list
+Folio of Fancies	2 both libraries too small, a draw	rul6_sundials_and_spines.play	as expected
+Folio of Fancies	3 both libraries too small, a draw	rul6_sundials_and_spines.play	as expected
+Voracious Hydra	1 trample has no meaning in a fight		no play: not played, left for a later list
+Voracious Hydra	2 gone, no fight	rul6_sundials_and_spines.play	as expected
+Bloodsoaked Insight // Sanguine Morass	5 a card is judged by its front face		no play: repeats a rule, held by rul1_modal_faces.play
+Murkfiend Liege	1 both colors, and untapped in another's untap step	rul6_sundials_and_spines.play	as expected
+Murkfiend Liege	2 both colors, and untapped in another's untap step	rul6_sundials_and_spines.play	as expected
+Murkfiend Liege	3 what stays tapped in your own untap step untaps in another's	rul6_ravines_and_disks.play	as expected
+Traumatize	1 the milled cards may be ordered		no play: not played, left for a later list
+Emeria's Call // Emeria, Shattered Skyclave	6 the face played is what counts		no play: repeats a rule, held by rul1_modal_faces.play
+Boseiju, Who Shelters All	1 any part of the cost is enough		no play: not played, left for a later list
+Boseiju, Who Shelters All	2 the copy can be countered	rul6_sundials_and_spines.play	as expected
+Sundial of the Infinite	1 spells that can't be countered are exiled	rul6_sundials_and_spines.play	as expected
+Sundial of the Infinite	2 with an upkeep ability on the stack	rul6_sundials_and_spines.play	as expected
+Sundial of the Infinite	3 triggers of the process wait for the cleanup step		no play: repeats a rule, held by rul2_cycling_more.play
+Sundial of the Infinite	4 spells that can't be countered are exiled	rul6_sundials_and_spines.play	as expected
+Fynn, the Fangbearer	1 ten poison counters lose the game		no play: repeats a rule, held by rul2_toxic.play
+Queen Marchesa	4 monarch already, no trigger	rul6_sundials_and_spines.play	as expected
+Baylen, the Haymaker	2 its mana needs no stack		no play: not played, left for a later list
+Caesar, Legion's Emperor	1 what is given up first, the modes after	rul6_sundials_and_spines.play	as expected
+Caesar, Legion's Emperor	2 the tokens were never declared as attackers		no play: repeats a rule, held by rul1_attack_copies.play
+Cosmos Elixir	1 the life totals are compared as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Walking Atlas	1 a type left off the card		no play: it only explains a word
+Walking Atlas	2 a land put is no land play		no play: repeats a rule, held by rul1_landfall.play
+Thousand-Faced Shadow	13 ninjutsu after first strike		no play: repeats a rule, held by rul1_ninjas.play
+Volatile Fault	1 the target gone, no Treasure	rul6_sundials_and_spines.play	as expected
+Volatile Fault	2 indestructible, all the rest happens	rul6_sundials_and_spines.play	as expected
+Sacrifice	1 exactly one creature is sacrificed		no play: not played, left for a later list
+Murmuring Bosk	1 a Forest that is no basic land		no play: it only explains a word
+Tragic Arrogance	1 the chosen permanents are no targets		no play: not played, left for a later list
+Tragic Arrogance	2 an artifact creature as the artifact	rul6_sundials_and_spines.play	as expected
+Mirrorpool	2 the copy is not cast		no play: repeats a rule, held by rul1_magecraft.play
+Mirrorpool	4 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Mirrorpool	5 X and the cost paid stay	rul6_sundials_and_spines.play	as expected
+Mirrorpool	6 X and the cost paid stay	rul6_sundials_and_spines.play	as expected
+Mirrorpool	8 a token of a land that moves is the land alone	rul6_auras_and_echoes.play	as expected
+Mirrorpool	10 a copy of a copy		no play: repeats a rule, held by rul1_copied_modes.play
+Mirrorpool	11 the enters abilities of the tokens trigger		no play: repeats a rule, held by rul2_copied_tokens.play
+Keen Sense	1 one card, combat or not	rul6_giants_and_dictates.play	as expected
+Keen Sense	2 damage to the Aura's controller draws nothing	rul6_auras_and_echoes.play	as expected
+Genesis Hydra	4 what a permanent card is		no play: it only explains a word
+Genesis Hydra	5 an Aura on a creature with hexproof of the opponent	rul6_sundials_and_spines.play	as expected
+Ethersworn Canonist	1 artifact spells without end and one other	rul6_giants_and_dictates.play	as expected
+Ethersworn Canonist	2 a spell cast before it came	rul6_sundials_and_spines.play	as expected
+Blood Seeker	1 loss of life is no damage		no play: it only explains a word
+Fog Bank	1 lethal damage is assigned to it all the same	rul6_sundials_and_spines.play	as expected
+Hornet Nest	1 lethal damage, as many as were dealt	rul6_sundials_and_spines.play	as expected
+Dazzling Angel	1 creatures that enter with it trigger it		no play: not played, left for a later list
+Valkyrie Harbinger	1 one Angel however much life		no play: the text of the card says it
+Valkyrie Harbinger	2 gained before it came	rul6_sundials_and_spines.play	as expected
+Ygra, Eater of All	1 the creatures are Foods, one is given up for itself	rul6_sundials_and_spines.play	as expected
+Ygra, Eater of All	2 Food is no creature type		no play: it only explains a word
+Ygra, Eater of All	3 a Food pays one cost		no play: repeats a rule, held by rul1_costs.play
+Inspired Tinkering	1 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Clifftop Lookout	1 no land in the library	rul6_sundials_and_spines.play	as expected
+The Legend of Kyoshi // Avatar Kyoshi	2 a card without a back stays where it is		no play: not played, left for a later list
+The Legend of Kyoshi // Avatar Kyoshi	13 a land that is a creature already		no play: not played, left for a later list
+The Legend of Kyoshi // Avatar Kyoshi	14 what earthbend does		no play: it only explains a word
+Sire of Stagnation	4 devoid is colorless		no play: it only explains a word
+Sire of Stagnation	5 a color given replaces devoid		no play: not played, left for a later list
+Sword of War and Peace	1 the hands are counted as it resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Semester's End	1 no creature as it returns, no counter	rul6_sundials_and_spines.play	as expected
+Bone Shards	1 exactly one creature or card is the cost		no play: not played, left for a later list
+Bone Shards	2 no response once the cast has begun		no play: not played, left for a later list
+Emet-Selch of the Third Seat	2 only the generic part of the flashback cost	rul6_sundials_and_spines.play	as expected
+Emet-Selch of the Third Seat	3 only the generic part of the flashback cost	rul6_sundials_and_spines.play	as expected
+Crystalline Crawler	1 colorless is no color	rul6_sundials_and_spines.play	as expected
+Crystalline Crawler	2 colorless is no color	rul6_sundials_and_spines.play	as expected
+Thrakkus the Butcher	1 the power is read as the trigger resolves		no play: repeats a rule, held by ce6_rulings_gods.play
+Nykthos Paragon	1 until it is done, then no more	rul6_sundials_and_spines.play	as expected
+Nykthos Paragon	2 each of two once	rul6_sundials_and_spines.play	as expected
+Nykthos Paragon	3 until it is done, then no more	rul6_sundials_and_spines.play	as expected
+Nykthos Paragon	4 two gains at once, counters once	rul6_giants_and_dictates.play	as expected
+Nykthos Paragon	5 too late for what is dealt lethal damage at the same time	rul6_sundials_and_spines.play	as expected
+Nykthos Paragon	6 two lifelink creatures are two gains		no play: repeats a rule, held by rul2_life_events.play
+Parasitic Impetus	1 goaded without abilities	rul6_disciples_and_drakes.play	as expected
+Parasitic Impetus	2 a goaded creature that is tapped need not attack		no play: not played, left for a later list
+Howlsquad Heavy	2 speed comes with control	rul6_sundials_and_spines.play	as expected
+Domri, Anarch of Bolas	1 a loyalty ability is no mana ability		no play: it only explains a word
+Domri, Anarch of Bolas	2 every creature spell of the turn is safe	rul6_disciples_and_drakes.play	as expected
+Domri, Anarch of Bolas	3 not countered, the rest happens	rul6_sundials_and_spines.play	as expected
+Domri, Anarch of Bolas	4 gone before the fight, no more power	rul6_sundials_and_spines.play	as expected
+Domri, Anarch of Bolas	5 one of them gone, no fight	rul6_disciples_and_drakes.play	as expected
+Overgrown Battlement	1 its mana needs no stack		no play: not played, left for a later list
+Aetherspouts	1 each owner says top or bottom	rul6_sundials_and_spines.play	as expected
+Aetherspouts	2 the owner orders the cards	rul6_chargers_and_spouts.play	as expected; beside it the two places were offered as Option 1 and Option 2, which cl-engine8 mends (ce8_option_words.rs)
+Reyav, Master Smith	1 enchanted and equipped, one trigger	rul6_disciples_and_drakes.play	as expected
+Reyav, Master Smith	2 attached no more, double strike all the same	rul6_sundials_and_spines.play	as expected
+Toph, Earthbending Master	8 an earthbent land that goes elsewhere stays there		no play: not played, left for a later list
+Brokers Ascendancy	1 a creature that is a planeswalker gets both	rul6_auras_and_echoes.play	as expected
+River of Tears	1 played itself this turn	rul6_tears_and_spikes.play	as expected
+River of Tears	2 a land put onto the battlefield is not played	rul6_tears_and_spikes.play	as expected
+Mana Sculpt	1 the target gone nothing happens		no play: repeats a rule, held by rul1_landfall.play
+Zurgo Stormrender	3 tokens that enter attacking never attacked	rul6_tears_and_spikes.play	as expected
+Zhulodok, Void Gorger	2 the first one's spell resolves before the second cascade	rul6_tears_and_spikes.play	as expected
+Zhulodok, Void Gorger	8 no alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Time Sieve	1 given up for itself	rul6_tears_and_spikes.play	as expected
+Raging Ravine	1 come under control this turn	rul6_ravines_and_disks.play	as expected
+Raging Ravine	2 the counters stay on the land		no play: not played, left for a later list
+Quietus Spike	1 it looks at the team's life		no play: Two-Headed Giant, not played
+Quietus Spike	2 two of them, half and half of the rest	rul6_tears_and_spikes.play	as expected
+Quietus Spike	3 two of them, half and half of the rest	rul6_tears_and_spikes.play	as expected
+Outcaster Trailblazer	5 plotting is a special action		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Kilo, Apogee Mind	1 tapped for a cost, it resolves before	rul6_tears_and_spikes.play	as expected
+Repulsive Mutation	1 without a creature the price is nothing and may be refused	rul6_disciples_and_drakes.play	as expected
+Tishana's Tidebinder	1 gone before, the ability is countered and none is lost	rul6_tears_and_spikes.play	as expected
+Tishana's Tidebinder	2 an ability gained later stays	rul6_auras_and_echoes.play	as expected
+Tishana's Tidebinder	3 the source is no artifact, creature or planeswalker	rul6_ravines_and_disks.play	as expected
+Jodah, the Unifier	3 cast at once or not at all		no play: repeats a rule, held by rul1_free_casts.play
+Jodah, the Unifier	4 a two-faced card is judged by its front		no play: not played, left for a later list
+Jodah, the Unifier	5 the other face, legendary or not	rul6_tears_and_spikes.play	as expected
+Jodah, the Unifier	6 not cast it stays in exile	rul6_twists_and_betrayals.play	as expected
+Jodah, the Unifier	7 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Jodah, the Unifier	9 other costs do not change the mana value		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Eye of Ugin	1 a creature of every type that is colorless costs two less	rul6_auras_and_echoes.play	as expected
+Eye of Ugin	2 it makes no mana		no play: it only explains a word
+Eye of Ugin	3 any colorless creature card is found		no play: not played, left for a later list
+Lazotep Plating	1 the amassed Army is the one chosen		no play: not played, left for a later list
+Lazotep Plating	2 a creature with changeling is an Army	rul6_tears_and_spikes.play	as expected
+Double Vision	1 one cast before it came	rul6_tears_and_spikes.play	as expected
+Double Vision	2 spells without targets are copied too		no play: not played, left for a later list
+Double Vision	3 the copy comes though the spell is countered		no play: repeats a rule, held by rul1_prowess.play
+Necroskitter	1 the number of counters does not matter		no play: not played, left for a later list
+Necroskitter	2 whose graveyard does not matter	rul6_tears_and_spikes.play	as expected
+Necroskitter	3 whose graveyard does not matter	rul6_tears_and_spikes.play	as expected
+Belladonna Took	1 a fourth does nothing	rul6_tears_and_spikes.play	as expected
+Aura Mutation	1 the target gone no Saproling comes		no play: repeats a rule, held by rul1_landfall.play
+Lurrus of the Dream-Den	2 the companion rule as it is now		no play: about decks or formats, not the game
+Lurrus of the Dream-Den	5 instants in the starting deck		no play: about decks or formats, not the game
+Lurrus of the Dream-Den	6 X is 0 in the deck		no play: about decks or formats, not the game
+Lurrus of the Dream-Den	9 the costs from the graveyard are paid		no play: repeats a rule, held by rul1_adventure.play
+Lurrus of the Dream-Den	10 it leaves during the cast, the cast goes on		no play: not played, left for a later list
+Lurrus of the Dream-Den	12 a new one, another spell	rul6_tears_and_spikes.play	as expected
+Lurrus of the Dream-Den	13 a permanent card that came there in the main phase		no play: not played, left for a later list
+Lurrus of the Dream-Den	16 the companion is shown before the game		no play: about decks or formats, not the game
+Voice of the Blessed	2 too late to save it	rul6_tears_and_spikes.play	as expected
+Voice of the Blessed	3 two lifelink creatures are two gains		no play: repeats a rule, held by rul2_life_events.play
+Voice of the Blessed	4 life for each of something is one gain		no play: repeats a rule, held by rul4_confluences_and_rebounds.play
+Voice of the Blessed	6 flying after the block changes nothing		no play: not played, left for a later list
+Pariah	1 the redirected damage is combat damage		no play: not played, left for a later list
+Pariah	2 one of the two takes it all	rul6_tears_and_spikes.play	as expected
+Raise the Past	1 X is 0 in the graveyard		no play: repeats a rule, held by rul1_library_top.play
+Gathering Stone	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Gathering Stone	3 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Lich-Knights' Conquest	1 the sacrifice is made as it resolves		no play: repeats a rule, held by rul1_vivi_macar.play
+Lich-Knights' Conquest	2 nothing sacrificed, nothing returned	rul6_twists_and_betrayals.play	as expected
+Lich-Knights' Conquest	3 what triggers waits until the cards are back	rul6_tears_and_spikes.play	as expected
+Lich-Knights' Conquest	4 given up and returned	rul6_tears_and_spikes.play	as expected
+Vein Ripper	1 dead with another	rul6_tears_and_spikes.play	as expected
+Kykar, Wind's Fury	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Starnheim Aspirant	2 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Starnheim Aspirant	3 an Angel spell is a creature spell		no play: it only explains a word
+Mightform Harmonizer	2 what doubling the power does		no play: not played, left for a later list
+Struggle for Project Purity	6 the ability of rad counters		no play: not played, left for a later list
+Duplicant	1 the size of the card, its own counters on top	rul6_tears_and_spikes.play	as expected
+Duplicant	2 an ability that defines the size works in exile	rul6_tears_and_spikes.play	as expected
+Duplicant	3 an ability that defines the size works in exile	rul6_tears_and_spikes.play	as expected
+Duplicant	4 both cards of a melded permanent are looked at		no play: not played, left for a later list
+Paradox Haze	1 it is attached to the targeted player		no play: it only explains a word
+Paradox Haze	2 two of them, two more upkeeps	rul6_tears_and_spikes.play	as expected
+Paradox Haze	3 upkeep triggers come in each upkeep		no play: not played, left for a later list
+Paradox Haze	4 echo in the first upkeep only	rul6_ravines_and_disks.play	otherwise (echo asked again in the additional upkeep); mended in fold/mod.rs
+Paradox Haze	5 no upkeep, no additional one	rul6_ravines_and_disks.play	as expected
+Benevolent Hydra	1 one that enters with counters	rul6_tears_and_spikes.play	as expected
+Benevolent Hydra	2 two of them, one more each	rul6_ravines_and_disks.play	as expected
+Gleeful Arsonist	1 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Geode Rager	2 each landfall ability triggers and is ordered		no play: repeats a rule, held by rul1_landfall.play
+Geode Rager	3 a permanent that becomes a land is no landfall		no play: not played, left for a later list
+Celestine, the Living Saint	1 lost life does not lessen it	rul6_tears_and_spikes.play	as expected
+Celestine, the Living Saint	2 chosen by the life gained until then	rul6_chargers_and_spouts.play	as expected
+Kozilek's Unsealing	4 a color given replaces devoid		no play: not played, left for a later list
+Kozilek's Unsealing	7 devoid and the color identity		no play: about decks or formats, not the game
+Eclipsed Realms	1 sources of the chosen type are any objects		no play: not played, left for a later list
+Pyromancer's Goggles	1 the mana is for anything		no play: not played, left for a later list
+Pyromancer's Goggles	2 spells without targets are copied too		no play: not played, left for a later list
+Pyromancer's Goggles	6 the copy is not cast		no play: repeats a rule, held by rul1_magecraft.play
+Pyromancer's Goggles	8 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Pyromancer's Goggles	9 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Ratadrabik of Urborg	2 no counters, 2/2	rul6_tears_and_spikes.play	as expected
+Ratadrabik of Urborg	3 X of the copied creature is 0		no play: repeats a rule, held by rul2_token_copies.play
+Inquisitive Glimmer	1 only generic mana is reduced		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Flumph	1 lethal damage triggers it, the opponent must be the target	rul6_disciples_and_drakes.play	as expected
+Flumph	2 several sources at once, one trigger		no play: not played, left for a later list
+Flumph	3 lethal damage triggers it, the opponent must be the target	rul6_disciples_and_drakes.play	as expected
+Flumph	4 the opponent gone nobody draws		no play: not played, left for a later list
+Beacon of Immortality	1 it is a gain of life	rul6_tears_and_spikes.play	as expected
+Beacon of Immortality	3 less than nothing doubled	rul6_ravines_and_disks.play	as expected
+Charred Foyer // Warped Space	1 costs and timing of the exiled cards stay		no play: repeats a rule, held by rul1_adventure.play
+Charred Foyer // Warped Space	2 no other alternative cost for a free spell		no play: repeats a rule, held by rul1_foretell.play
+Nowhere to Run	1 gone, the creature with hexproof is no target any more	rul6_tears_and_spikes.play	as expected
+Nowhere to Run	2 ward does not come later	rul6_tears_and_spikes.play	as expected
+Nowhere to Run	3 ward without hexproof	rul6_ravines_and_disks.play	as expected
+Golgari Grave-Troll	1 the second draw with one milled by the first	rul6_tears_and_spikes.play	as expected
+Golgari Grave-Troll	2 too few cards in the library	rul6_tears_and_spikes.play	as expected
+Prime Speaker Zegana	1 X is counted once		no play: repeats a rule, held by ce6_rulings_gods.play
+Prime Speaker Zegana	2 gone, her last power	rul6_tears_and_spikes.play	as expected
+Prime Speaker Zegana	3 a creature that enters with it is not looked at	rul6_ravines_and_disks.play	as expected
+Magewright's Stone	1 an ability another card gives	rul6_tears_and_spikes.play	as expected
+Magewright's Stone	2 only the tap symbol counts		no play: not played, left for a later list
+Kuja, Genome Sorcerer // Trance Kuja, Fate Defied	2 the damage is divided first		no play: not played, left for a later list
+Kuja, Genome Sorcerer // Trance Kuja, Fate Defied	3 a two-faced card is cast with its front		no play: it only explains a word
+Kuja, Genome Sorcerer // Trance Kuja, Fate Defied	5 the back face's color indicator		no play: it only explains a word
+Fatal Push	4 a token that left counts	rul6_tears_and_spikes.play	as expected
+Elven Ambush	1 counted as it resolves	rul6_tears_and_spikes.play	as expected
+Wash Away	4 no cleave from the graveyard for flashback	rul6_disciples_and_drakes.play	as expected
+Herald of War	1 the counter comes before the blocks		no play: not played, left for a later list
+Herald of War	2 every +1/+1 counter counts		no play: not played, left for a later list
+Herald of War	4 both types count once		no play: not played, left for a later list
+Herald of War	5 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Savage Beating	1 two combats in a row	rul6_tears_and_spikes.play	as expected
+Stormtide Leviathan	1 Islands besides what they are	rul6_tears_and_spikes.play	as expected
+Stormtide Leviathan	2 without its abilities the lands stay Islands	rul6_auras_and_echoes.play	as expected
+Stormtide Leviathan	4 any land with the type Island		no play: it only explains a word
+Persistent Constrictor	1 the target gone, no life lost	rul6_tears_and_spikes.play	as expected
+Comeuppance	1 it is the source, lifelink does nothing	rul6_tears_and_spikes.play	as expected
+Oswald Fiddlebender	1 the mana value is what is printed		no play: it only explains a word
+Oswald Fiddlebender	2 a token has 0	rul6_tears_and_spikes.play	as expected
+Oswald Fiddlebender	3 a copy has the value of what it copies	rul6_auras_and_echoes.play	as expected
+Beseech the Queen	3 paid with three black it is still worth six	rul6_auras_and_echoes.play	as expected
+Beseech the Queen	4 each hybrid symbol is paid on its own		no play: not played, left for a later list
+Library of Leng	1 Null Profusion comes later, the maximum is two	rul6_chargers_and_spouts.play	as expected
+Library of Leng	2 a cost is no effect	rul6_tears_and_spikes.play	as expected
+Library of Leng	3 put on top it was still discarded	rul6_giants_and_dictates.play	as expected
+Library of Leng	4 a card discarded at random is seen first		no play: not played, left for a later list
+Library of Leng	5 milled cards are no discard		no play: not played, left for a later list
+Library of Leng	6 each of two discarded cards for itself	rul6_ravines_and_disks.play	otherwise (the question named the Library, not the card discarded); mended in replace/r6008_library.rs
+Library of Leng	7 the card is not shown		no play: not played, left for a later list
+Library of Leng	8 it replaces the way of the discard		no play: it only explains a word
+Uncharted Haven	1 no color chosen, no mana	rul6_ravines_and_disks.play	as expected
+Fraying Sanity	1 two of them, four and eight	rul6_tears_and_spikes.play	as expected
+Fraying Sanity	2 two of them, four and eight	rul6_tears_and_spikes.play	as expected
+Cackling Counterpart	7 flashback in the turn the card came there		no play: not played, left for a later list
+Cackling Counterpart	9 how a total cost is added up		no play: repeats a rule, held by rul1_kicker.play
+Cackling Counterpart	10 flashback is always followed by exile		no play: not played, left for a later list
+Gisa, Glorious Resurrector	2 exiled instead of dying	rul6_ravines_and_disks.play	as expected
+Gisa, Glorious Resurrector	5 decayed gives no haste		no play: it only explains a word
+Gisa, Glorious Resurrector	6 what decayed is		no play: it only explains a word
+Resurgent Belief	1 a flashback cost that is no cost	rul6_ravines_and_disks.play	as expected
+Resurgent Belief	2 a free spell keeps its mana value		no play: not played, left for a later list
+Dance of the Manse	2 creatures as they enter	rul6_tears_and_spikes.play	as expected
+Dance of the Manse	4 an Equipment that is a creature	rul6_ravines_and_disks.play	as expected
+Dance of the Manse	5 a Vehicle stays 4/4 when crewed	rul6_ravines_and_disks.play	as expected
+Tower Defense	1 only creatures there as it resolves		no play: not played, left for a later list
+Hell to Pay	1 damage already marked	rul6_tears_and_spikes.play	as expected
+Impostor Syndrome	1 X of the copy is 0	rul6_tears_and_spikes.play	as expected
+Cosmogrand Zenith	1 its own cast counts		no play: not played, left for a later list
+Cosmogrand Zenith	2 it resolves before the spell		no play: repeats a rule, held by rul1_prowess.play
+Zur the Enchanter	1 an Aura on a creature with hexproof	rul6_tears_and_spikes.play	as expected
+Fecund Greenshell	1 damage is lethal without it	rul6_tears_and_spikes.play	as expected
+Fecund Greenshell	2 power and toughness are looked at once		no play: not played, left for a later list
+Fecund Greenshell	3 a land may go to the hand instead		no play: not played, left for a later list
+Heaped Harvest	1 Food is no creature type		no play: it only explains a word
+Nazgûl	2 more than nine in a deck		no play: about decks or formats, not the game
+Nazgûl	5 tempted without a creature		no play: not played, left for a later list
+Carmen, Cruel Skymarcher	1 herself sacrificed	rul6_tears_and_spikes.play	as expected
+Carmen, Cruel Skymarcher	2 weaker by then, the card stays	rul6_tears_and_spikes.play	as expected
+Carmen, Cruel Skymarcher	3 a sacrifice as a cost is answered first	rul6_chargers_and_spouts.play	as expected
+Wyll's Reversal	1 the copy is yours and not cast		no play: repeats a rule, held by rul1_magecraft.play
+Wyll's Reversal	2 the targets of the copy unless chosen anew		no play: repeats a rule, held by rul1_spell_copies.play
+Wyll's Reversal	3 the copy keeps the mode		no play: repeats a rule, held by rul1_spell_copies.play
+Wyll's Reversal	4 the copy keeps its X		no play: repeats a rule, held by rul1_spell_copies.play
+Wyll's Reversal	6 the copy of a permanent spell is a token		no play: repeats a rule, held by rul1_disturb.play
+Mocking Sprite	1 the mana value stays		no play: repeats a rule, held by rul1_costs_from_elsewhere.play
+Revenge of Ravens	1 before the attacker's own triggers	rul6_tears_and_spikes.play	as expected
+Peter Parker's Camera	2 another instance on the stack	rul6_tears_and_spikes.play	as expected
+Peter Parker's Camera	4 activated abilities are not doubled		no play: not played, left for a later list
+Eldrazi Confluence	3 the modes in the order written	rul6_chargers_and_spouts.play	as expected

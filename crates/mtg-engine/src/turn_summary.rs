@@ -21,7 +21,11 @@ pub struct TurnSummary {
     /// The creatures declared as attackers during the turn, as the objects they were.
     pub(crate) attackers: Vec<ObjectRef>,
     /// The turn's log of objects (what entered, was cast, died and the like), as they were then.
-    pub(crate) logged: Vec<(TallyEvent, PlayerId, crate::snapshot::Snapshot)>,
+    pub(crate) logged: Vec<(
+        TallyEvent,
+        PlayerId,
+        std::sync::Arc<crate::snapshot::Snapshot>,
+    )>,
     /// The players attacked during the turn (not their planeswalkers), each once.
     pub(crate) attacked: Vec<PlayerId>,
 }
@@ -63,7 +67,13 @@ impl GameState {
     }
 
     /// The log of objects of the turn that ended last; empty before any turn has ended.
-    pub(crate) fn logged_last_turn(&self) -> &[(TallyEvent, PlayerId, crate::snapshot::Snapshot)] {
+    pub(crate) fn logged_last_turn(
+        &self,
+    ) -> &[(
+        TallyEvent,
+        PlayerId,
+        std::sync::Arc<crate::snapshot::Snapshot>,
+    )] {
         self.last_turn_of
             .and_then(|seat| self.seat_turns.get(&seat))
             .map_or(&[], |summary| summary.logged.as_slice())

@@ -169,13 +169,14 @@ function Dock() {
         data-slot="pass-slot"
         className={cn(
           'flex w-full shrink-0 items-center justify-end gap-2 empty:hidden',
-          phone ? 'flex-nowrap' : 'flex-wrap',
+          phone ? 'mt-auto flex-nowrap' : 'flex-wrap',
         )}
       />
     </>
   )
   // On a phone the dock is the decision bar under the hand: the take-backs and stops on a line, the decision, the
-  // pass controls; one height in every prompt and between prompts.
+  // pass controls; one height in every prompt and between prompts. The stops keep the top line while nothing is asked, so
+  // a late tap for the button in the corner opens nothing.
   if (phone)
     return (
       <section
@@ -183,7 +184,7 @@ function Dock() {
         data-region="controls"
         data-keep-clear="answers"
         data-phone
-        className="flex min-h-0 min-w-0 flex-col items-stretch justify-end gap-1 overflow-hidden border-t px-2.5 py-1.5 dock"
+        className="flex min-h-0 min-w-0 flex-col items-stretch gap-1 overflow-hidden border-t px-2.5 py-1.5 dock"
       >
         {upperZone}
         {lower}

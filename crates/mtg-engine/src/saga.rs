@@ -64,14 +64,14 @@ pub(crate) fn r121_token_entering(
 /// The lore counters the Sagas of the active player get as their precombat main phase begins, one
 /// without chapter abilities (Urza's Saga under Blood Moon) none (CR 505.4, 715.3c): a turn-based action, so the chapter abilities they reach trigger once it is done.
 pub(crate) fn precombat_counters(state: &GameState) -> Vec<Event> {
-    let Some(active) = state.active_player() else {
-        return Vec::new();
-    };
+    let active = state.active_players();
     state
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(|object| controller_of_object(state, object) == active && is_saga(state, object))
+        .filter(|object| {
+            active.contains(&controller_of_object(state, object)) && is_saga(state, object)
+        })
         .filter(|object| final_chapter(state, object.id()).is_some())
         .map(|object| lore(object.reference()))
         .collect()

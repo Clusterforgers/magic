@@ -122,7 +122,7 @@ pub fn word_card(card: &CardDefinition) {
         for rules in &face.rules {
             written_words(rules);
             let text = rules_words_of(rules)
-                .map(|words| words.replace('~', &face.name))
+                .map(|words| crate::wording::named(&words, &face.name))
                 .or_else(|| Some(card.printed_line(rules)?.text.clone()));
             let Some(text) = text else {
                 continue;

@@ -1,0 +1,140 @@
+=== 731.3e: "if a card would be put into a graveyard ... instead" takes the cards of a merged token (Dauthi Voidwalker)
+players 4
+bf 0 Forest*8; Island*3; Grizzly Bears
+bf 1 Dauthi Voidwalker; Sol Ring; Swamp*2
+hand 0 Cackling Counterpart; Gemrazer
+hand 1 Doom Blade
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Gemrazer
+opt 1
+target Grizzly Bears~2
+settle
+n
+settle
+target Sol Ring
+settle
+pass
+cast Doom Blade > Grizzly Bears~2
+settle
+zone exile Cackling Counterpart; Gemrazer
+on exile:Gemrazer void 1
+count 0 Grizzly Bears 1
+=== 731.3e: a nontoken creature is not what a merged token is (Kalitas, Traitor of Ghet)
+players 2
+bf 0 Forest*8; Island*3; Grizzly Bears
+bf 1 Kalitas, Traitor of Ghet; Sol Ring; Swamp*2
+hand 0 Cackling Counterpart; Gemrazer
+hand 1 Doom Blade
+do
+cast Cackling Counterpart > Grizzly Bears
+settle
+cast Gemrazer
+opt 1
+target Grizzly Bears~2
+settle
+n
+settle
+target Sol Ring
+settle
+pass
+cast Doom Blade > Grizzly Bears~2
+settle
+zone gy 0 Cackling Counterpart; Gemrazer
+count 1 Zombie 0
+=== 731.3e: a creature with a token on top dies though its cards are exiled (Leyline of the Void)
+players 2
+bf 0 Forest*8; Island*3; Grizzly Bears; Blood Artist
+bf 1 Leyline of the Void; Sol Ring; Mind Stone; Swamp*3
+hand 0 Double Major; Gemrazer
+hand 1 Murder
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+cast Double Major > stack:Gemrazer
+resolve
+resolve
+y
+target Sol Ring
+settle
+n
+target Mind Stone
+target Mind Stone
+settle
+pass
+cast Murder > Gemrazer
+settle
+target p1
+settle
+zone exile Double Major; Gemrazer; Grizzly Bears
+life 0 21
+life 1 19
+=== Duplicant 4: the ability's controller says which card of a merged permanent is exiled last (the creature under it)
+players 2
+bf 0 Forest*4; Grizzly Bears
+bf 1 Wastes*6; Sol Ring
+hand 0 Gemrazer
+hand 1 Duplicant
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+target Sol Ring
+settle
+until 2.Main1
+cast Duplicant
+settle
+target Gemrazer
+settle
+y
+ask order-cards 1
+cards #30; Gemrazer
+settle
+pt Duplicant 2/2
+zone exile Gemrazer; Grizzly Bears
+=== Duplicant 4: the ability's controller says which card of a merged permanent is exiled last (the creature on top)
+players 4
+bf 0 Forest*4; Grizzly Bears
+bf 1 Wastes*6; Sol Ring
+hand 0 Gemrazer
+hand 1 Duplicant
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+target Sol Ring
+settle
+until 2.Main1
+cast Duplicant
+settle
+target Gemrazer
+settle
+y
+cards Gemrazer; #30
+settle
+pt Duplicant 4/4
+=== 731.3f: another effect that exiles a merged permanent asks for no order (Swords to Plowshares)
+players 2
+bf 0 Forest*4; Grizzly Bears
+bf 1 Plains; Sol Ring
+hand 0 Gemrazer
+hand 1 Swords to Plowshares
+do
+cast Gemrazer
+opt 1
+target Grizzly Bears
+settle
+y
+target Sol Ring
+settle
+pass
+cast Swords to Plowshares > Gemrazer
+settle
+life 0 24
+zone exile Gemrazer; Grizzly Bears

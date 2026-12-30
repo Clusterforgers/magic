@@ -12,6 +12,8 @@ use crate::priority::mana_options;
 use crate::resolve::Scope;
 use crate::state::GameState;
 
+mod shared_picks;
+
 /// What paying a cost does to its source besides tapping it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum Leaves {
@@ -468,8 +470,8 @@ impl Price {
     }
 
     /// The objects the player would give for every part of the price beyond mana (CR 118.3), or `None` when some part
-    /// cannot be paid now: each part takes what is left of the objects the parts before it would take, and leaves the
-    /// permanents that make mana for the mana as far as it can.
+    /// cannot be paid now: each part takes what is left of the objects the parts before it would take, or what they can do
+    /// without, and leaves the permanents that make mana for the mana as far as it can.
     pub(crate) fn claimed(
         &self,
         state: &GameState,
@@ -520,7 +522,10 @@ impl Price {
                 granter: self.granter,
                 pays: self.pays,
             };
-            taken.push(part.payable(&owner, &spare)?);
+            match part.payable(&owner, &spare) {
+                Some(found) => taken.push(found),
+                None => return self.shared_out((state, player, source), &spare),
+            }
         }
         Some(taken)
     }
@@ -607,7 +612,16 @@ pub(crate) fn chosen_color_only(
                     (1, ManaSymbol::Colored(color))
                 }
                 // Life still pays a Phyrexian symbol; mana that pays it is of its color.
-                ManaSymbol::Phyrexian(held) if held == color => (1, ManaSymbol::Phyrexian(held)),
+                ManaSymbol::Phyrexian(held)
+                | ManaSymbol::MonoHybridPhyrexian(held)
+                | ManaSymbol::ColorlessHybridPhyrexian(held)
+                    if held == color =>
+                {
+                    (1, ManaSymbol::Phyrexian(held))
+                }
+                ManaSymbol::HybridPhyrexian(one, other) if one == color || other == color => {
+                    (1, ManaSymbol::Phyrexian(color))
+                }
                 _ => return None,
             };
             Some((0..each).fold(paid, |paid, _| paid.with(symbol)))

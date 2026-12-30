@@ -96,7 +96,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             continue;
         }
         let barred = ctx.barred(price.barred(&part, ctx.source, work.choices.cost_picks()));
-        let candidates = pick.candidates(&Payer {
+        let mut candidates = pick.candidates(&Payer {
             state: ctx.state,
             player: ctx.player,
             source: ctx.source,
@@ -104,9 +104,16 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             granter: price.granter,
             pays: crate::r4707_pay_costs::PaysFor::Cost,
         });
+        price.keep_for_later(
+            (ctx.state, ctx.player, ctx.source),
+            &part,
+            work.choices.cost_picks(),
+            &mut candidates,
+        );
         if pick.short(ctx.state, &candidates) {
             return Some(Next::Drop);
         }
+        let left_out = super::ce7_payable::reducing_picks(ctx, work.choices, &mut candidates);
         // Nothing to choose between: the part takes what there is, or nothing for X = 0.
         if let Some(taken) = pick.unasked(ctx.state, &candidates) {
             work.choices.pick_for_cost(taken);
@@ -127,7 +134,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             from: candidates,
             min,
             max,
-            text: pick.text(),
+            text: match left_out {
+                Some(why) => format!("{} {why}", pick.text()),
+                None => pick.text(),
+            },
             can_cancel: ctx.can_cancel(),
             total,
             groups,
@@ -232,6 +242,14 @@ pub(super) fn most(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
             })
         })
         .min()
+}
+
+/// What a craft with "one or more" materials asks for in place of a value for X, which the card never names (CR 702.167a).
+pub(super) fn ce8_materials(ctx: &Ctx<'_>, choices: &Choices) -> Option<String> {
+    price_of(ctx, choices)?
+        .parts
+        .iter()
+        .find_map(Part::ce8_materials)
 }
 
 /// The values of X from `min` to `max` that leave a part picking by X ("a red card with mana value X") too little to

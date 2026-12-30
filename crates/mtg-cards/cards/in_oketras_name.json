@@ -20,7 +20,11 @@
               {
                 "Continuous": {
                   "affected": {
-                    "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }]
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Not": { "Subtype": "Zombie" } },
+                      { "ControlledBy": "You" }
+                    ]
                   },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
                   "duration": "UntilEndOfTurn"

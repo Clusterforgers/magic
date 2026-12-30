@@ -6,7 +6,16 @@ import type { ObjectId } from '@/protocol/generated'
 import { useSeatNamer } from '../../names'
 import { askerWords } from '../choiceText'
 import { uniqueNames } from '../combatText'
-import { divideSentence, divisionAnswer, evenShares, judgeShares, mostFor, setShare } from '../divideText'
+import {
+  divideSentence,
+  divisionAnswer,
+  evenShares,
+  judgeAims,
+  judgeShares,
+  mostFor,
+  setAim,
+  setShare,
+} from '../divideText'
 import { markCards, useCardMarks } from '../marks'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -25,9 +34,13 @@ import { useDefaultFocus } from '../usePromptKeys'
  * Confirm; the line beside Confirm, above the rows, counts what is left to give and Confirm waits until nothing is. A cast can be
  * taken back with Undo or Escape; a triggered ability that divides as it goes on the stack cannot. Targets that are cards on
  * the table are marked, and a click on one moves focus to its row.
+ *
+ * Tokens alike that enter attacking (`aimed`) are shared in the same rows among what they may attack: a row may hold
+ * none, one more takes a token from the fullest row, "All" sends every token there and Split shares them evenly.
  */
 export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options }) => {
-  const { total, among, text = '' } = options
+  const { total, among, text = '', aimed } = options
+  const aims = aimed !== undefined
   const { answer, selection } = usePrompt()
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
@@ -62,8 +75,9 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
 
   // Until the player changes a number, the split is the even one.
   const [edited, setEdited] = useState<readonly number[] | null>(null)
-  const shares = edited !== null && edited.length === among.length ? edited : evenShares(total, among.length)
-  const verdict = judgeShares(total, shares)
+  const even = evenShares(total, among.length, aims ? 0 : undefined)
+  const shares = edited !== null && edited.length === among.length ? edited : even
+  const verdict = aims ? judgeAims(total, shares) : judgeShares(total, shares)
 
   const marks = useMemo(
     () =>
@@ -87,16 +101,18 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
 
   return (
     <PromptLayout
-      text={divideSentence(askerWords(source?.name), text, total)}
+      text={
+        aims ? `${askerWords(source?.name)}: ${text}` : divideSentence(askerWords(source?.name), text, total)
+      }
       choices={
         <form id={formId} data-slot="divide-split" className="w-full" onSubmit={confirm}>
           <button type="submit" hidden tabIndex={-1} />
           <ul
-            aria-label="Amount for each target"
+            aria-label={aims ? 'Attackers for each target' : 'Amount for each target'}
             className="grid max-h-64 grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-x-4 gap-y-1.5 overflow-y-auto"
           >
             {among.map((target, index) => {
-              const share = shares[index] ?? 1
+              const share = shares[index] ?? (aims ? 0 : 1)
               const objectId = 'Object' in target ? target.Object.id : undefined
               return (
                 <ShareRow
@@ -104,7 +120,9 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
                   target={target}
                   label={labels[index] ?? 'a target'}
                   share={share}
-                  max={mostFor(shares, index, total)}
+                  min={aims ? 0 : 1}
+                  max={aims ? total : mostFor(shares, index, total)}
+                  onAll={aims ? () => setEdited(setAim(shares, index, total, total)) : undefined}
                   active={objectId !== undefined && selection.has(objectId)}
                   inputRef={(element) => {
                     if (index === 0) first.current = element
@@ -114,7 +132,7 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
                   }}
                   onEnter={() => (objectId === undefined ? selection.clear() : selection.set([objectId]))}
                   onLeave={() => selection.clear()}
-                  onChange={(wanted) => setEdited(setShare(shares, index, wanted, total))}
+                  onChange={(wanted) => setEdited((aims ? setAim : setShare)(shares, index, wanted, total))}
                 />
               )
             })}
@@ -131,6 +149,17 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
       >
         Confirm
       </Button>
+      {aims ? (
+        <Button
+          variant="outline"
+          className="h-10 px-3"
+          data-slot="aim-split"
+          title={`Split the ${total} evenly`}
+          onClick={() => setEdited(null)}
+        >
+          Split
+        </Button>
+      ) : null}
       {options.can_cancel === true ? (
         <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
       ) : null}

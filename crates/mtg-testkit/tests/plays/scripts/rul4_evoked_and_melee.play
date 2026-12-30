@@ -1,0 +1,362 @@
+=== Reveillark 1: a creature of power three is no target, and none need be taken
+players 2
+bf 0 Reveillark; Goblin Bombardment
+gy 0 Hill Giant; Memnite
+do
+act Goblin Bombardment
+target p1
+refuse target gy:Hill Giant
+target -
+settle
+count 0 Memnite 0
+=== Reveillark 1: two may come back
+players 2
+bf 0 Reveillark; Goblin Bombardment
+gy 0 Ornithopter; Memnite
+do
+act Goblin Bombardment
+target p1
+target gy:Ornithopter; gy:Memnite
+settle
+count 0 Memnite 1
+count 0 Ornithopter 1
+=== Reveillark 2: taken by an opponent it is sacrificed all the same and gives back their creature
+players 2
+bf 0 Plains*6
+bf 1 Island*4
+hand 0 Reveillark
+hand 1 Ray of Command
+gy 0 Memnite
+gy 1 Ornithopter
+do
+cast Reveillark
+opt Evoke
+resolve
+stack 1
+pass
+cast Ray of Command > Reveillark
+resolve
+count 1 Reveillark 1
+resolve
+target gy:Ornithopter
+settle
+count 1 Ornithopter 1
+count 0 Memnite 0
+zone gy 0 Memnite; Reveillark
+=== Reveillark 3: evoked its mana value stays five
+players 2
+bf 0 Plains*6
+hand 0 Reveillark
+do
+cast Reveillark
+opt Evoke
+taps 0 6
+mv stack:Reveillark 5
+=== Reveillark 4: evoke gives it no other time
+players 2
+bf 0 Plains*6; Memnite
+hand 0 Reveillark
+do
+until Begin
+cannot Reveillark
+=== Reveillark 5: evoked for less it is sacrificed too
+players 2
+bf 0 Plains*5; Pearl Medallion
+hand 0 Reveillark
+do
+cast Reveillark
+opt Evoke
+taps 0 5
+settle
+count 0 Reveillark 0
+=== Reveillark 6: without paying its mana cost it is not evoked
+players 2
+bf 0 Omniscience
+hand 0 Reveillark
+do
+cast Reveillark
+settle
+count 0 Reveillark 1
+=== Lunar Hatchling 6: on the stack already it is not exiled from the graveyard
+players 2
+bf 0 Island*3; Forest*4
+bf 1 Tormod's Crypt
+gy 0 Lunar Hatchling; Memnite*6
+do
+cast gy:Lunar Hatchling
+cards Forest
+cards Memnite; Memnite; Memnite; Memnite; Memnite
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Lunar Hatchling 1
+size gy 0 0
+=== Sovereign Okinec Ahau 3: a bonus counted by an ability of its own is above the base power
+players 2
+bf 0 Sovereign Okinec Ahau; Karn, Scion of Urza !l5; Darksteel Ingot
+do
+act Karn, Scion of Urza#2
+settle
+pt Construct 2/2
+until Att
+attack Sovereign Okinec Ahau>1
+settle
+pt Construct 4/4
+pt Sovereign Okinec Ahau 3/4
+=== Hermes, Overseer of Elpis 1: the Bird comes first, and though the spell is countered
+players 2
+bf 0 Hermes, Overseer of Elpis; Mountain
+bf 1 Island*2
+hand 0 Lightning Bolt
+hand 1 Counterspell
+do
+cast Lightning Bolt > p1
+stack 2
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+count 0 Bird 1
+life 1 20
+=== Hermes, Overseer of Elpis 1: before the spell
+players 2
+bf 0 Hermes, Overseer of Elpis; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+count 0 Bird 1
+life 1 20
+=== Grenzo's Ruffians 2: two creatures at one player are one opponent
+players 4
+bf 0 Grenzo's Ruffians; Memnite; Ornithopter; Hill Giant
+do
+until Att
+attack Grenzo's Ruffians>1; Memnite>2; Ornithopter>2; Hill Giant>2
+settle
+pt Grenzo's Ruffians 4/4
+=== Grenzo's Ruffians 3: a planeswalker attacked is no opponent
+players 4
+bf 0 Grenzo's Ruffians; Memnite
+bf 1 Karn, Scion of Urza
+do
+until Att
+attack Grenzo's Ruffians>Karn, Scion of Urza; Memnite>2
+stack 1
+settle
+pt Grenzo's Ruffians 3/3
+=== Grenzo's Ruffians 4: tokens that enter attacking another player are not counted
+players 4
+bf 0 Grenzo's Ruffians; Hero of Bladehold
+do
+until Att
+attack Grenzo's Ruffians>1; Hero of Bladehold>1
+order 0,1,2
+settle
+divide p2=2
+settle
+pt Grenzo's Ruffians 4/3
+settle
+count 0 Soldier 2
+=== Protean Hulk 2: any number, together six at most
+players 2
+bf 0 Protean Hulk; Goblin Bombardment
+lib 0 Memnite; Ornithopter; Grizzly Bears; Runeclaw Bear; Hill Giant; Craw Wurm; Gray Ogre
+do
+act Goblin Bombardment
+target p1
+settle
+refuse cards Hill Giant; Gray Ogre
+cards Memnite; Ornithopter; Grizzly Bears; Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Memnite 1
+count 0 Ornithopter 1
+size lib 0 3
+=== Chandra's Incinerator 2: life gained back does not make it dearer
+players 2
+bf 0 Mountain*4
+bf 1 Plains*2
+hand 0 Lightning Bolt; Chandra's Incinerator
+hand 1 Revitalize
+do
+cast Lightning Bolt > p1
+settle
+pass
+cast Revitalize
+settle
+life 1 20
+cast Chandra's Incinerator
+taps 0 4
+=== Oltec Matterweaver 1: the Gnome comes though the spell is countered
+players 2
+bf 0 Oltec Matterweaver
+bf 1 Island*2
+hand 0 Memnite
+hand 1 Counterspell
+do
+cast Memnite
+mode 0
+stack 2
+pass
+cast Counterspell > stack:Memnite
+settle
+count 0 Gnome 1
+count 0 Memnite 0
+=== Dromoka, the Eternal 2: protection does not keep the counters away
+players 2
+bf 0 Dromoka, the Eternal; Black Knight
+do
+until Att
+attack Dromoka, the Eternal>1
+settle
+pt Black Knight 4/4
+=== Electroduplicate 5: what the creature does as it enters the token does too
+players 2
+bf 0 Mountain*3; Elvish Visionary; Arcbound Worker
+hand 0 Electroduplicate
+do
+cast Electroduplicate > Elvish Visionary
+settle
+count 0 Elvish Visionary 2
+size hand 0 1
+=== Electroduplicate 5: and it enters with what the card says
+players 2
+bf 0 Mountain*3; Arcbound Worker !p1
+hand 0 Electroduplicate
+do
+cast Electroduplicate > Arcbound Worker
+settle
+pt Arcbound Worker~2 1/1
+=== Electroduplicate 6: flashed back it is exiled though it is countered
+players 2
+bf 0 Mountain*4; Memnite
+bf 1 Island*2
+gy 0 Electroduplicate
+hand 1 Counterspell
+do
+cast gy:Electroduplicate > Memnite
+pass
+cast Counterspell > stack:Electroduplicate
+settle
+zone exile Electroduplicate
+=== Eradicate 2: a land made a creature takes all of its name with it
+players 2
+bf 0 Swamp*4; Nature's Revolt
+bf 1 Forest*2
+hand 0 Eradicate
+hand 1 Forest; Plains
+gy 1 Forest
+lib 1 Forest; Plains; Forest
+do
+cast Eradicate > Forest
+settle
+cards Forest
+settle
+cards Forest; Forest
+settle
+count 1 Forest 1
+size exile 5
+size hand 1 1
+size lib 1 1
+size gy 1 0
+=== Eradicate 4: the name it had on the battlefield is looked for
+players 2
+at 2 1 Main1
+bf 0 Swamp*4
+bf 1 Island*4; Hill Giant
+hand 0 Eradicate
+hand 1 Clone; Hill Giant
+lib 1 Clone; Hill Giant; Plains*3
+lib 0 Swamp*5
+do
+cast Clone
+settle
+cards Hill Giant
+until 3.Main1
+cast Eradicate > Hill Giant~2
+settle
+cards Hill Giant
+settle
+cards Hill Giant
+settle
+count 1 Hill Giant 1
+size exile 3
+size hand 1 0
+=== Sterling Grove 1: a card need not be found
+players 2
+bf 0 Sterling Grove; Forest
+lib 0 Oblivion Ring; Forest*4
+do
+act Sterling Grove
+settle
+cards -
+settle
+size lib 0 5
+count 0 Sterling Grove 0
+=== Ardent Electromancer 2: one creature is counted for one kind alone
+players 2
+bf 0 Mountain*3; Woodland Changeling
+hand 0 Ardent Electromancer
+do
+cast Ardent Electromancer
+settle
+pool 0 RR
+=== Changing Loyalty 3: the spell countered the copy stays
+players 2
+bf 0 Swamp*4; Memnite
+bf 1 Island*2
+hand 0 Changing Loyalty
+hand 1 Counterspell
+do
+cast Changing Loyalty
+num 1
+target Memnite
+resolve
+stack 2
+pass
+cast Counterspell > stack:Changing Loyalty
+settle
+count 0 Changing Loyalty 1
+attached Changing Loyalty to Memnite
+=== Phantasmal Terrain 1: a snow land stays snow
+players 2
+bf 0 Island*2; Snow-Covered Forest
+hand 0 Phantasmal Terrain
+do
+cast Phantasmal Terrain > Snow-Covered Forest
+settle
+opt Swamp
+settle
+is Snow-Covered Forest Swamp
+isnt Snow-Covered Forest Forest
+is Snow-Covered Forest Snow
+=== Donatello, the Brains 2: the Mutagen token has nothing of what the other was made with
+players 2
+bf 0 Donatello, the Brains; Mountain*3; Memnite
+hand 0 Electroduplicate
+do
+cast Electroduplicate > Memnite
+settle
+count 0 Memnite 2
+count 0 Mutagen 1
+isnt Mutagen Haste
+until 2.Main1
+count 0 Memnite 1
+count 0 Mutagen 1
+=== Thrill of Possibility 1: exactly one card is discarded
+players 2
+bf 0 Mountain*2
+hand 0 Thrill of Possibility; Memnite; Ornithopter
+do
+cast Thrill of Possibility
+refuse cards Memnite; Ornithopter
+cards Memnite
+settle
+zone gy 0 Memnite; Thrill of Possibility
+size hand 0 3
+=== Thrill of Possibility 1: without a card it can't be cast
+players 2
+bf 0 Mountain*2
+hand 0 Thrill of Possibility
+do
+cannot Thrill of Possibility

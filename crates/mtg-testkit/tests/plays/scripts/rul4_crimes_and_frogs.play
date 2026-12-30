@@ -1,0 +1,508 @@
+=== Mardu Siegebreaker 3: gone before its ability resolves it exiles nothing
+players 2
+bf 0 Plains; Mountain*2; Swamp; Memnite; Goblin Bombardment
+hand 0 Mardu Siegebreaker
+do
+cast Mardu Siegebreaker
+resolve
+target Memnite
+act Goblin Bombardment
+cards Mardu Siegebreaker
+target p1
+settle
+count 0 Memnite 1
+count 0 Mardu Siegebreaker 0
+size exile 0
+=== Forsaken Miner 2: the {B} is paid as the ability resolves, the card returns at once
+players 2
+bf 0 Swamp; Mountain
+bf 1 Tormod's Crypt
+hand 0 Shock
+gy 0 Forsaken Miner
+do
+cast Shock > p1
+stack 2
+resolve
+y
+count 0 Forsaken Miner 1
+taps 0 2
+stack 1
+=== Forsaken Miner 2: exiled before that there is nothing to return
+players 2
+bf 0 Swamp; Mountain
+bf 1 Tormod's Crypt
+hand 0 Shock
+gy 0 Forsaken Miner
+do
+cast Shock > p1
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Forsaken Miner 0
+zone exile Forsaken Miner
+=== Forsaken Miner 3: a triggered ability that targets is a crime too
+players 2
+bf 0 Swamp*2; Mountain*4
+bf 1 Hill Giant
+hand 0 Flametongue Kavu
+gy 0 Forsaken Miner
+do
+cast Flametongue Kavu
+stack 1
+resolve
+target Hill Giant
+stack 2
+settle
+y
+settle
+count 0 Forsaken Miner 1
+=== Forsaken Miner 4: a spell countered was a crime
+players 2
+bf 0 Swamp; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+gy 0 Forsaken Miner
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+resolve
+stack 1
+settle
+y
+count 0 Forsaken Miner 1
+life 1 20
+=== Forsaken Miner 6: two targets are one crime
+players 2
+bf 0 Swamp; Mountain
+bf 1 Memnite
+hand 0 Forked Bolt
+gy 0 Forsaken Miner
+do
+cast Forked Bolt > p1; Memnite
+divide p1=1; Memnite=1
+stack 2
+=== Forsaken Miner 7: a target changed later is no crime
+players 2
+bf 0 Swamp; Mountain*2; Island; Memnite
+hand 0 Shock; Swerve
+gy 0 Forsaken Miner
+do
+cast Shock > Memnite
+stack 1
+cast Swerve > stack:Shock
+stack 2
+resolve
+target p1
+stack 1
+settle
+life 1 18
+count 0 Forsaken Miner 0
+=== Collective Defiance 3: one player for two of the modes
+players 2
+bf 0 Mountain*4
+hand 0 Collective Defiance
+hand 1 Memnite
+do
+cast Collective Defiance
+mode 0,2
+target p1 | p1
+taps 0 4
+settle
+life 1 17
+zone gy 1 Memnite
+size hand 1 1
+=== Collective Defiance 4: one target gone the other is dealt its damage
+players 2
+bf 0 Mountain*4
+bf 1 Hill Giant; Goblin Bombardment
+hand 0 Collective Defiance
+do
+cast Collective Defiance
+mode 1,2
+target Hill Giant | p1
+pass
+act Goblin Bombardment
+target p0
+settle
+life 1 17
+=== Collective Defiance 5, 7: a reduction takes from the whole, and the mana value stays three
+players 2
+bf 0 Mountain*4; Ruby Medallion
+bf 1 Hill Giant
+hand 0 Collective Defiance
+do
+cast Collective Defiance
+mode 0,1,2
+target p1 | Hill Giant | p1
+taps 0 4
+mv stack:Collective Defiance 3
+=== Collective Defiance 6: cast for nothing the escalate cost is due
+players 2
+bf 0 Omniscience; Mountain*2
+bf 1 Hill Giant
+hand 0 Collective Defiance
+do
+cast Collective Defiance
+mode 1,2
+target Hill Giant | p1
+taps 0 1
+settle
+life 1 17
+=== Minas Tirith 1: a legendary creature that enters with it comes too late
+players 2
+bf 0 Forest*5
+hand 0 Genesis Wave
+lib 0 Minas Tirith; Isamaru, Hound of Konda; Forest*5
+do
+cast Genesis Wave
+num 2
+settle
+cards Minas Tirith; Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+tapped Minas Tirith
+=== Minas Tirith 1: there before it is enough
+players 2
+bf 0 Isamaru, Hound of Konda
+hand 0 Minas Tirith
+do
+land Minas Tirith
+untapped Minas Tirith
+=== Kastral, the Windcrested 2: a finality counter does not keep it from a hand
+players 2
+bf 0 Memnite !kfinality=1; Island
+hand 0 Unsummon
+do
+cast Unsummon > Memnite
+settle
+zone hand 0 Memnite
+size exile 0
+=== Kastral, the Windcrested 3: without abilities it is exiled all the same
+players 2
+bf 0 Memnite !kfinality=1; Island*2; Goblin Bombardment
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Memnite
+settle
+act Goblin Bombardment
+target p1
+settle
+zone exile Memnite
+=== Crimson Wisps 1: the color it had is gone
+players 2
+bf 0 Mountain; Baleful Strix
+hand 0 Crimson Wisps
+do
+cast Crimson Wisps > Baleful Strix
+settle
+is Baleful Strix Red
+isnt Baleful Strix Blue
+isnt Baleful Strix Black
+=== Thornvault Forager 1: Food is no creature type
+players 2
+bf 0 Woodland Changeling
+do
+is Woodland Changeling Goblin
+isnt Woodland Changeling Food
+=== Y'shtola, Night's Blessed 3: life lost in the end step comes too late
+players 2
+bf 0 Y'shtola, Night's Blessed; Mountain*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+until End
+stack 0
+cast Lightning Bolt > p1
+settle
+life 1 14
+size hand 0 0
+=== Y'shtola, Night's Blessed 3: four before it are enough
+players 2
+bf 0 Y'shtola, Night's Blessed; Mountain*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+cast Lightning Bolt > p1
+settle
+until End
+stack 1
+settle
+size hand 0 1
+=== Plaxmanta 1: put onto the battlefield it is sacrificed
+players 2
+bf 0 Quicksilver Amulet; Forest*4
+hand 0 Plaxmanta
+do
+act Quicksilver Amulet
+settle
+y
+order 0,1
+settle
+count 0 Plaxmanta 0
+=== Nighthawk Scavenger 1: supertypes and subtypes are not counted
+players 2
+bf 0 Nighthawk Scavenger
+gy 1 Forest; Snow-Covered Forest; Memnite; Isamaru, Hound of Konda; Isamaru, Hound of Konda
+do
+pt Nighthawk Scavenger 4/3
+=== Sakashima of a Thousand Faces 17: when it leaves one of the two legends must go
+players 2
+bf 0 Sakashima of a Thousand Faces; Isamaru, Hound of Konda; Isamaru, Hound of Konda; Island
+hand 0 Unsummon
+do
+count 0 Isamaru, Hound of Konda 2
+cast Unsummon > Sakashima of a Thousand Faces
+settle
+cards Isamaru, Hound of Konda
+count 0 Isamaru, Hound of Konda 1
+zone gy 0 Isamaru, Hound of Konda; Unsummon
+=== Tilonalli's Summoner 9: the trigger comes with the blessing too and does nothing
+players 2
+bf 0 Tilonalli's Summoner; Mountain*9
+do
+until Att
+attack Tilonalli's Summoner>1
+settle
+y
+num 1
+settle
+count 0 Elemental 1
+until End
+settle
+count 0 Elemental 1
+=== Tilonalli's Summoner 9: without it the tokens are exiled
+players 2
+bf 0 Tilonalli's Summoner; Mountain*2
+do
+until Att
+attack Tilonalli's Summoner>1
+settle
+y
+num 1
+settle
+count 0 Elemental 1
+until 2.Main1
+count 0 Elemental 0
+=== Nightscape Familiar 1: a spell of both colors costs one less, not two
+players 2
+bf 0 Nightscape Familiar; Island*3; Mountain*2
+bf 1 Memnite
+hand 0 Prophetic Bolt
+do
+cast Prophetic Bolt > p1
+taps 0 4
+=== Nightscape Familiar 3: it regenerates outside of combat, tapped and unhurt
+players 2
+bf 0 Nightscape Familiar !t; Swamp*2; Mountain
+hand 0 Lightning Bolt
+do
+act Nightscape Familiar
+settle
+cast Lightning Bolt > Nightscape Familiar
+settle
+count 0 Nightscape Familiar 1
+damaged Nightscape Familiar 0
+=== Nightscape Familiar 5, 8: the generic part goes to nothing and no further
+players 2
+bf 0 Nightscape Familiar*3; Island*2
+hand 0 Divination
+do
+cast Divination
+taps 0 1
+=== Turn to Frog 1: an artifact stays an artifact and a legend a legend
+players 2
+bf 0 Island*2; Sharuum the Hegemon
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Sharuum the Hegemon
+settle
+pt Sharuum the Hegemon 1/1
+is Sharuum the Hegemon Artifact
+is Sharuum the Hegemon Legendary
+is Sharuum the Hegemon Frog
+isnt Sharuum the Hegemon Sphinx
+is Sharuum the Hegemon Blue
+isnt Sharuum the Hegemon White
+isnt Sharuum the Hegemon Flying
+=== Turn to Frog 3: an ability that has triggered is not stopped
+players 2
+bf 0 Forest*2
+bf 1 Island*2
+hand 0 Elvish Visionary
+hand 1 Turn to Frog
+do
+cast Elvish Visionary
+resolve
+stack 1
+pass
+cast Turn to Frog > Elvish Visionary
+settle
+size hand 0 1
+=== Turn to Frog 4: what it gains afterwards it keeps
+players 2
+bf 0 Island*2; Mountain; Hill Giant
+hand 0 Turn to Frog; Crimson Wisps
+do
+cast Turn to Frog > Hill Giant
+settle
+cast Crimson Wisps > Hill Giant
+settle
+is Hill Giant Haste
+is Hill Giant Red
+isnt Hill Giant Blue
+pt Hill Giant 1/1
+=== Gwenom, Remorseless 2: the kicker is paid with mana beside the life
+players 2
+bf 0 Gwenom, Remorseless; Mountain*4
+lib 0 Burst Lightning; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+cast lib:Burst Lightning
+costs 0
+target p1
+life 0 19
+taps 0 4
+settle
+life 1 16
+=== Banishing Light 3: gone before its ability resolves it exiles nothing
+players 2
+bf 0 Plains*3
+bf 1 Memnite; Plains*2
+hand 0 Banishing Light
+hand 1 Disenchant
+do
+cast Banishing Light
+resolve
+target Memnite
+pass
+cast Disenchant > Banishing Light
+settle
+count 1 Memnite 1
+size exile 0
+=== Propaganda 5, 6: the mana is paid as the attack is declared, with no ability on the stack
+players 2
+bf 0 Memnite; Ornithopter; Forest*2
+bf 1 Propaganda
+do
+until Att
+attack Memnite>1
+pay
+taps 0 2
+stack 0
+attacking Memnite>1
+until Main2
+life 1 19
+=== Werebear 1: the damage it bore becomes lethal
+players 2
+bf 0 Werebear; Mountain
+bf 1 Tormod's Crypt
+gy 0 Forest*7
+hand 0 Lightning Bolt
+do
+pt Werebear 4/4
+cast Lightning Bolt > Werebear
+settle
+count 0 Werebear 1
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Werebear 0
+=== Double Down 2: the copy of a creature spell is a token
+players 2
+bf 0 Double Down; Swamp*2
+hand 0 Frogtosser Banneret
+do
+cast Frogtosser Banneret
+stack 2
+settle
+count 0 Frogtosser Banneret 2
+=== Double Down 3: and that token was not created
+players 2
+bf 0 Double Down; Swamp*2; Donatello, the Brains
+hand 0 Frogtosser Banneret
+do
+cast Frogtosser Banneret
+settle
+count 0 Frogtosser Banneret 2
+count 0 Mutagen 0
+=== Double Down 6: two of the kinds make one trigger
+players 2
+bf 0 Double Down; Island*2
+hand 0 Woodland Changeling
+bf 0 Forest*2
+do
+cast Woodland Changeling
+stack 2
+=== Windrider Wizard 1, 2: draw and discard come before the spell, though it is countered
+players 2
+bf 0 Windrider Wizard; Mountain
+bf 1 Island*2
+hand 0 Shock; Memnite
+hand 1 Counterspell
+do
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+resolve
+stack 1
+resolve
+y
+ask choose-cards 0
+cards Memnite
+zone gy 0 Memnite; Shock
+life 1 20
+=== Sorin Markov 5: the player who controls another still decides for themselves
+players 2
+bf 0 Sorin Markov !l7; Mountain
+bf 1 Mountain
+hand 0 Lightning Bolt
+hand 1 Shock
+do
+act Sorin Markov#2 > p1
+settle
+until 2.Main1
+cast Shock > p1
+settle
+life 1 18
+pass
+cast Lightning Bolt > p1
+settle
+life 1 15
+=== Soul of New Phyrexia 1: on the battlefield the last ability is not there
+players 2
+bf 0 Soul of New Phyrexia; Wastes*5
+do
+act Soul of New Phyrexia
+settle
+is Soul of New Phyrexia Indestructible
+cannot act Soul of New Phyrexia
+=== Soul of New Phyrexia 2: exiled as the cost it is not there to be taken
+players 2
+bf 0 Wastes*5; Memnite
+bf 1 Tormod's Crypt
+gy 0 Soul of New Phyrexia
+do
+act gy:Soul of New Phyrexia
+zone exile Soul of New Phyrexia
+pass
+act Tormod's Crypt > p0
+settle
+is Memnite Indestructible
+=== Noxious Hatchling 1: a spell of both colors takes two counters off
+players 2
+bf 0 Noxious Hatchling !m4; Swamp; Forest
+hand 0 Putrid Leech
+do
+pt Noxious Hatchling 2/2
+cast Putrid Leech
+order 0,1
+stack 3
+settle
+pt Noxious Hatchling 4/4

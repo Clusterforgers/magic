@@ -1,0 +1,445 @@
+=== Selvala, Explorer Returned 1: it uses the stack
+players 2
+bf 0 Selvala, Explorer Returned
+lib 0 Memnite; Forest*3
+lib 1 Memnite; Forest*3
+do
+act Selvala, Explorer Returned
+stack 1
+settle
+life 0 22
+size hand 0 1
+size hand 1 1
+=== Predator Dragon 1: nothing need be devoured
+players 2
+bf 0 Mountain*6; Memnite
+hand 0 Predator Dragon
+do
+cast Predator Dragon
+settle
+cards -
+settle
+pt Predator Dragon 4/4
+count 0 Memnite 1
+=== Radstorm 1, 3: the copies are not cast, and each is countered alone
+players 2
+bf 0 Island*8; Memnite !p1
+bf 1 Island*2
+hand 0 Ornithopter; Radstorm*2
+hand 1 Counterspell
+do
+cast Ornithopter
+settle
+cast Radstorm
+stack 2
+resolve
+stack 2
+pass
+cast Counterspell > stack:Radstorm~1
+resolve
+stack 1
+settle
+cards Memnite
+settle
+on Memnite +1/+1 2
+cast Radstorm
+resolve
+stack 4
+=== Liliana's Triumph 2: without a creature a card is discarded all the same
+players 2
+bf 0 Swamp*2; Liliana Vess
+hand 0 Liliana's Triumph
+hand 1 Shock
+do
+cast Liliana's Triumph
+settle
+zone gy 1 Shock
+=== Delina, Wild Mage 2: the token may attack another player
+players 4
+seed 3
+bf 0 Delina, Wild Mage; Hill Giant
+do
+until Att
+attack Delina, Wild Mage>1
+target Hill Giant
+settle
+opt 1
+settle
+until Main2
+life 1 17
+life 2 17
+=== Improvisation Capstone 3, 6: the spells are cast while it resolves, kicked if one likes
+players 2
+bf 0 Mountain*11
+lib 0 Burst Lightning; Hill Giant; Forest*4
+hand 0 Improvisation Capstone
+do
+cast Improvisation Capstone
+resolve
+cards Burst Lightning
+costs 0
+target p1
+cards Hill Giant
+settle
+life 1 16
+count 0 Hill Giant 1
+=== Aspect of Hydra 2: numbers in the costs count for nothing
+players 2
+bf 0 Forest; Craw Wurm; Memnite
+hand 0 Aspect of Hydra
+do
+cast Aspect of Hydra > Memnite
+settle
+pt Memnite 3/3
+=== Drogskol Reaver 2: once for each time life is gained
+players 2
+bf 0 Drogskol Reaver; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+size hand 0 1
+=== Drogskol Reaver 2: double strike gains life twice
+players 2
+bf 0 Drogskol Reaver
+do
+until Att
+attack Drogskol Reaver>1
+until Main2
+size hand 0 2
+life 0 26
+=== Fiery Confluence 2: one mode thrice, and one artifact for two of the modes
+players 2
+bf 0 Mountain*4
+bf 1 Mind Stone
+hand 0 Fiery Confluence
+do
+cast Fiery Confluence
+mode 1,2,2
+target Mind Stone | Mind Stone
+settle
+life 1 18
+count 1 Mind Stone 0
+=== Fiery Confluence 7: the copy has the modes of the original and may have another target
+players 2
+bf 0 Mountain*8
+bf 1 Mind Stone; Mind Stone; Sol Ring
+hand 0 Fiery Confluence; Reverberate
+do
+cast Fiery Confluence
+mode 1,1,2
+target Sol Ring
+cast Reverberate > stack:Fiery Confluence
+resolve
+y
+target Mind Stone
+settle
+life 1 12
+count 1 Mind Stone 1
+count 1 Sol Ring 0
+=== Eldrazi Confluence 7: its only target gone no Scion comes
+players 2
+bf 0 Wastes*4; Memnite; Goblin Bombardment
+hand 0 Eldrazi Confluence
+do
+cast Eldrazi Confluence
+mode 0,2,2
+target Memnite
+act Goblin Bombardment
+target p1
+settle
+count 0 Eldrazi Scion 0
+=== Dwarven Thaumaturgist 1: what comes later is applied before the switch
+players 2
+bf 0 Dwarven Thaumaturgist; Bala Ged Scorpion; Mountain
+hand 0 Brute Strength; Rush of Adrenaline
+do
+act Dwarven Thaumaturgist > Dwarven Thaumaturgist
+settle
+pt Dwarven Thaumaturgist 2/1
+cast Rush of Adrenaline > Dwarven Thaumaturgist
+settle
+pt Dwarven Thaumaturgist 3/3
+=== Bontu's Last Reckoning 1, 2: lands that come later stay tapped too, for one untap step
+players 2
+bf 0 Swamp*4
+hand 0 Bontu's Last Reckoning; Mana Vault; Forest
+do
+cast Bontu's Last Reckoning
+settle
+land Forest
+mana Forest
+until 3.Main1
+taps 0 4
+tapped Forest
+until 5.Main1
+taps 0 0
+=== Sublime Epiphany 14: returned and copied as it last was
+players 2
+bf 0 Island*6; Hill Giant
+hand 0 Sublime Epiphany
+do
+cast Sublime Epiphany
+mode 2,3
+target Hill Giant | Hill Giant
+settle
+zone hand 0 Hill Giant
+count 0 Hill Giant 1
+=== Charming Prince 1: a creature one owns under another's control
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Island*6
+hand 0 Charming Prince
+hand 1 Confiscate
+do
+until 2.Main1
+cast Confiscate > Memnite
+settle
+count 1 Memnite 1
+until 3.Main1
+cast Charming Prince
+resolve
+mode 2
+target Memnite
+settle
+until 3.End
+settle
+count 0 Memnite 1
+count 1 Memnite 0
+=== Sinew Sliver 3: two of them give two
+players 2
+bf 0 Sinew Sliver*2
+do
+pt Sinew Sliver 3/3
+=== World at War 2, 5, 6, 12: cast again in the upkeep, and one need not attack
+players 2
+bf 0 Mountain*5; Leyline of the Void
+hand 0 World at War
+do
+cast World at War
+settle
+zone exile World at War
+size gy 0 0
+until 3.Upkeep
+settle
+y
+settle
+zone gy 0 World at War
+=== World at War 9: a copy of it does not come back
+players 2
+bf 0 Mountain*7
+hand 0 World at War; Reverberate
+do
+cast World at War
+cast Reverberate > stack:World at War
+settle
+size exile 1
+until Main2
+order 0,1
+settle
+until 3.Upkeep
+stack 1
+=== World at War 11: cast in the third main phase it makes no more phases
+players 2
+bf 0 Mountain*10; Hill Giant
+hand 0 World at War*2
+do
+cast World at War
+settle
+until Att
+attack Hill Giant>1
+until Main2
+until Att
+attack Hill Giant>1
+until Main2
+life 1 14
+cast World at War
+settle
+until 2.Main1
+life 1 14
+=== World at War 4: two of them give two combat phases more
+players 2
+bf 0 Mountain*10; Hill Giant
+hand 0 World at War*2
+do
+cast World at War
+settle
+cast World at War
+settle
+until Att
+attack Hill Giant>1
+until Main2
+order 0,1
+settle
+until Att
+attack Hill Giant>1
+until Main2
+until Att
+attack Hill Giant>1
+until 2.Main1
+life 1 11
+=== Maralen, Fae Ascendant 2: a card with X counts as if X were zero
+players 2
+bf 0 Swamp*2; Forest; Maralen, Fae Ascendant; Llanowar Elves
+hand 0 Elvish Visionary
+lib 1 Blaze; Forest*4
+do
+cast Elvish Visionary
+settle
+target p1
+settle
+cast exile:Blaze
+target p1
+settle
+life 1 20
+=== Pest Rescuer 4: with a Pest token nothing triggers, and one that comes in response stops it
+players 2
+bf 0 Pest Rescuer
+do
+until 2.Upkeep
+stack 1
+settle
+count 0 Pest 1
+until 3.Upkeep
+stack 0
+=== Liliana Vess 1: artifact creatures are creature cards
+players 2
+bf 0 Liliana Vess !l8
+gy 1 Memnite; Dryad Arbor
+gy 0 Mind Stone
+do
+act Liliana Vess#2
+settle
+count 0 Memnite 1
+count 0 Dryad Arbor 1
+count 0 Mind Stone 0
+=== Karn, Living Legacy 5: a tapped Powerstone whose mana casts no creature but an artifact
+players 2
+bf 0 Karn, Living Legacy
+hand 0 Elvish Visionary; Mind Stone
+do
+act Karn, Living Legacy
+settle
+is Powerstone Artifact
+tapped Powerstone
+=== Embodiment of Insight 1, 2: a land with three counters becomes a 6/6
+players 2
+bf 0 Embodiment of Insight; Forest !p3
+hand 0 Forest
+do
+land Forest
+target Forest~1
+settle
+y
+settle
+pt Forest~1 6/6
+is Forest~1 Vigilance
+is Forest~1 Haste
+=== Barrowgoyf 2: types are counted, not cards
+players 2
+bf 0 Barrowgoyf
+gy 1 Memnite*4; Hill Giant*3
+gy 0 Mind Stone
+do
+pt Barrowgoyf 2/3
+=== Archfiend of Ifnir 3: it gives no leave to discard
+players 2
+bf 0 Archfiend of Ifnir
+bf 1 Hill Giant
+hand 0 Memnite
+do
+refuse act Archfiend of Ifnir
+stack 0
+=== Virtue of Knowledge // Vantress Visions 21: resolved it waits in exile and is cast from there
+players 2
+bf 0 Island*7; Prodigal Sorcerer
+hand 0 Virtue of Knowledge // Vantress Visions
+do
+act Prodigal Sorcerer > p1
+cast Vantress Visions
+target stack:ability of Prodigal Sorcerer
+resolve
+target p1
+settle
+life 1 18
+zone exile Virtue of Knowledge
+cast exile:Virtue of Knowledge
+settle
+count 0 Virtue of Knowledge 1
+=== Ingenious Mastery 2: cast for nothing three cards are not drawn
+players 2
+bf 0 Omniscience
+hand 0 Ingenious Mastery
+do
+cast Ingenious Mastery
+settle
+size hand 0 0
+count 1 Treasure 0
+=== Ingenious Mastery 5: the opponent is chosen on resolution
+players 4
+bf 0 Island*3
+hand 0 Ingenious Mastery
+do
+cast Ingenious Mastery
+opt 1
+stack 1
+settle
+opt 1
+settle
+count 2 Treasure 2
+size hand 0 3
+=== Primal Wellspring 9: the spell countered is copied all the same
+players 2
+bf 0 Primal Amulet // Primal Wellspring !c3; Mountain*2
+bf 1 Island*2
+hand 0 Shock*2
+hand 1 Counterspell
+do
+cast Shock > p1
+settle
+y
+settle
+mana Primal Wellspring for R
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+resolve
+resolve
+target p1
+settle
+life 1 16
+=== Impede Momentum 1, 2, 4: a tapped creature gets three, and one goes each untap step
+players 2
+at 2 1 Main1
+bf 0 Island*2
+bf 1 Hill Giant !t
+hand 0 Impede Momentum
+do
+until 3.Main1
+cast Impede Momentum > Hill Giant
+settle
+scry
+settle
+on Hill Giant stun 3
+until 4.Main1
+on Hill Giant stun 2
+tapped Hill Giant
+=== Goldhound 2: a Treasure is no creature type, a Dog no artifact type
+players 2
+bf 0 Goldhound; Woodland Changeling
+do
+is Goldhound Treasure
+is Goldhound Dog
+is Woodland Changeling Dog
+isnt Woodland Changeling Treasure
+=== Hydra Trainer 1: untapped by another it untaps as ever the time after
+players 2
+bf 0 Hydra Trainer; Island*2
+hand 0 Twiddle
+do
+until Att
+attack Hydra Trainer>1 exert Hydra Trainer
+settle

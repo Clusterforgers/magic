@@ -59,16 +59,11 @@ export const StopsDock = memo(function StopsDock({ compact = false }: { compact?
         }
       >
         <SlidersHorizontal aria-hidden="true" />
-        {compact ? null : <span aria-hidden="true">Stops</span>}
-        {count > 0 ? (
-          <span
-            aria-hidden="true"
-            data-slot="stops-count"
-            className="rounded bg-foreground/15 px-1 text-xs leading-4 tabular-nums"
-          >
-            {count}
+        {compact ? null : (
+          <span aria-hidden="true" data-slot="stops-count" className="tabular-nums">
+            {count === 0 ? 'Stops' : `${count} ${count === 1 ? 'stop' : 'stops'}`}
           </span>
-        ) : null}
+        )}
         {marks.map((mark) => {
           const Icon = MARK_ICON[mark]
           return (

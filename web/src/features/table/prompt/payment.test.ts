@@ -199,13 +199,17 @@ function pays(
       return one(shape.color) || one('Colorless')
     case 'colorlessPhyrexian':
       return one('Colorless')
+    case 'monoHybridPhyrexian':
+      return one(shape.color) || anyOf(2, spent)
+    case 'colorlessHybridPhyrexian':
+      return one(shape.color) || one('Colorless')
   }
 }
 
 /** Every set of symbol places (the symbols that can be paid with life) of a cost. */
 function lifeChoicesOf(paying: ManaCost): number[][] {
   const capable = paying.flatMap((symbol, index) =>
-    ['phyrexian', 'hybridPhyrexian', 'colorlessPhyrexian'].includes(shapeOf(symbol).kind) ? [index] : [],
+    shapeOf(symbol).kind.endsWith('hyrexian') ? [index] : [],
   )
   return capable.reduce<number[][]>((sets, index) => [...sets, ...sets.map((set) => [...set, index])], [[]])
 }

@@ -28,6 +28,7 @@
           "effects": [{ "GainLife": { "amount": 3 } }]
         }
       }
-    ]
+    ],
+    "mana_cost": "{1}"
   }
 }

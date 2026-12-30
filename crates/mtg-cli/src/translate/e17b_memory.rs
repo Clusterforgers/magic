@@ -54,8 +54,8 @@ pub fn bind(
 
 /// "Return target card ... to the battlefield. If a Hero enters this way, it enters with two additional +1/+1 counters on
 /// it": an `Effect` remembering its target and itself with one `Moved` replacement that puts counters on a returned card
-/// of a kind, followed by the one move of that target to the battlefield. The move becomes a choice on the card's kind,
-/// read as it leaves its zone. `None` for any other line.
+/// of a kind, followed by the one move of that target to the battlefield. The move names the kind with the counters,
+/// judged as the card enters. `None` for any other line.
 pub fn returned_with_counters(ctx: &mut Ctx, p: &Params, top: bool) -> Option<Tr<Vec<Value>>> {
     if p.get("DB").or_else(|| p.get("SP")) != Some("Effect")
         || p.get("RememberObjects") != Some("Targeted & Self")
@@ -132,14 +132,15 @@ fn returned(ctx: &mut Ctx, p: &Params, top: bool) -> Tr<Vec<Value>> {
     else {
         return shape();
     };
-    let plain = step.clone();
-    let mut with = step.clone();
-    with["Move"]["to"]["Battlefield"]["counters"] = json!([[counter, count]]);
+    if *step != json!({"Move": {"what": what, "to": {"Battlefield": {"tapped": false}}}}) {
+        return shape();
+    }
     let selector = super::valid::selector_any(ctx, kind)?;
-    let condition =
-        json!({"CountOf": {"subject": what, "selector": selector, "op": "Ge", "right": 1}});
     Ok(vec![
-        json!({"If": {"condition": condition, "then": [with], "otherwise": [plain]}}),
+        json!({"Move": {"what": what, "to": {"R6502BattlefieldAs": {
+            "becomes": [],
+            "r122_typed_counters": [[selector, counter, count]],
+        }}}}),
     ])
 }
 

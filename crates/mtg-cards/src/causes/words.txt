@@ -78,7 +78,7 @@ clause_missing | attached to | AttachedTo Attach Attached BattlefieldAttached Ha
 clause_missing | transform/transforms | Transform transformed Transformed R6603Transforms
 clause_missing | sacrifice/sacrifices | Sacrifice SacrificeSelf Sacrificed SacrificeUpTo sacrifice OpponentsCantMakeSacrifice FlashSacrifice Devour R6702SacrificeUpTo Balance OpponentsCantMakeDiscardOrSacrifice R6603ByOwnTriggers
 clause_missing | discard/discards | Discard DiscardSelf Discarded DiscardRandom R120RandomAction R120DiscardAnyTime Balance discard OpponentsCantMakeDiscardOrSacrifice
-clause_missing | draw/draws | Draw Drew CardsDrawn DrawGame SkipDrawStep Draws RevealFirstDraw DrawLimit R110ControllerDraws DrawFromBottom R115MulliganExile R111DrawBy
+clause_missing | draw/draws | Draw Drew CardsDrawn DrawGame SkipDrawStep Draws RevealFirstDraw DrawLimit R110ControllerDraws DrawFromBottom R115MulliganExile R111DrawBy Ce7DrawDuring
 clause_missing | exile/exiles | Exile ExileFromGraveyard ExileSelf ExileTop ExileUntil ExileHidden ExileFromHand Meld FaceDownPile ExiledInstead ExilePermanents Plot BecomeForetold ExiledToGraveyard R6012ChooseOrExiled R6702ExileTotalX OpeningHandWith ExileCardTypes R112ExileFromOneGraveyard ExileSpell ExileFound R115MulliganExile ExileTotalValue R6603ByOwnTriggers R7071ExileTwoAsCopy R123ExileContest
 clause_missing | destroy/destroys | Destroy Destroyed R7018WouldDestroy
 clause_missing | mill/mills | Mill Milled
@@ -94,7 +94,7 @@ clause_missing | exchange/exchanges | Exchange ExchangeControl ExchangeLife Exch
 clause_missing | gain/gains control | GainControl SetController R6401PassControl R1084ToDifferentOpponents ControlPlayer R1012ControlKept
 clause_missing | end step | End ExileTop at_end
 clause_missing | beginning of * upkeep | Upkeep CumulativeUpkeep UntilYourNextUpkeep
-clause_missing | draw step | Draw SkipDrawStep
+clause_missing | draw step | Draw SkipDrawStep Ce7DrawDuring
 clause_missing | day/night | Day Night DayNightChanges DayIfNeither IsNight IsDay night Supertype Spirit+of+the+Night
 clause_missing | venture | Venture VentureLimit
 clause_missing | the ring tempts | RingTempts

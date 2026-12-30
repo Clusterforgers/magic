@@ -18,7 +18,10 @@ export const SHARES_ANSWER = 'ac4b1da1d'
 /** A graveyard's list says how far it is for the cards that count it. */
 const GOALS_SAID = '5c2b74949'
 
-const PAY = 'button Confirm payment'
+/** The button of a choice says what no pick means. */
+const NONE_SAID = '567c31f231'
+
+const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const rich = {
   hand: ['Forest*3'],
@@ -440,5 +443,70 @@ export const ASKS = [
     ],
     fewest: { clicks: 5, questions: 5 },
     done: ({ view }) => life(view, 1) === 17,
+  },
+  {
+    id: 'no-target',
+    goal: 'Cast Tandem Tactics for its 2 life alone: let no creature have the bonus.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: duel({ hand: ['Tandem Tactics', 'Opt'], battlefield: ['Plains*2', 'Grizzly Bears'] }, rich),
+    ways: [
+      {
+        name: 'Confirm with nothing chosen',
+        until: NONE_SAID,
+        steps: ['hand Tandem Tactics', 'button Confirm targets', 'pass'],
+      },
+      {
+        name: 'the button says no targets',
+        since: NONE_SAID,
+        steps: ['hand Tandem Tactics', 'button No targets', 'pass'],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ view }) => life(view, 0) === 22,
+  },
+  {
+    id: 'find-nothing',
+    goal: 'Cast Rampant Growth, look through your library and leave every land in it.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseCards'],
+    table: duel({
+      hand: ['Rampant Growth', 'Opt'],
+      battlefield: ['Forest*2'],
+      library: ['Forest*4', 'Grizzly Bears*3', 'Swamp*2'],
+    }),
+    ways: [
+      {
+        name: 'Confirm with nothing chosen',
+        until: NONE_SAID,
+        steps: ['hand Rampant Growth', 'button Confirm|None'],
+      },
+      {
+        name: 'the button says find nothing',
+        since: NONE_SAID,
+        steps: ['hand Rampant Growth', 'button Find nothing'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => inYard(view, 'Rampant Growth'),
+  },
+  {
+    id: 'names-the-player',
+    goal: 'Bo casts Grizzly Bears. Let your Suture Priest cost them 1 life for it.',
+    asks: /life|lose/i,
+    weight: 1,
+    kinds: ['Priority', 'YesNo'],
+    table: duel(
+      { hand: ['Forest'], battlefield: ['Plains*2', 'Suture Priest'] },
+      { ...bo, hand: ['Grizzly Bears'], battlefield: ['Forest*2'] },
+      { at: [6, 1, 'Main1'] },
+    ),
+    across: { 1: castAt('Grizzly Bears') },
+    lead: { until: { kind: 'YesNo' }, lines: [] },
+    steps: ['css [data-answer=yes]'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => life(view, 1) === 19,
   },
 ]

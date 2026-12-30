@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
-import { bankText } from './bankText'
+import { bankText, timeoutsText } from './bankText'
 import { playerOf } from './selectors'
 
 /** How long a pod keeps saying that a seat spent an extension, in milliseconds. */
 export const SPENT_MS = 5000
 
 /**
- * The timer bank of a seat beside its name: an hourglass and the count of extensions it holds, quiet at zero. When the
- * count drops the mark turns to "used" for a few seconds, so a spent extension is seen by every seat.
+ * The timer bank of a seat beside its name: how many timeouts it holds, in Arena's word, quiet at zero. When the count
+ * drops the mark says so for a few seconds, so a spent one is seen by every seat.
  */
 export function BankMark({ seat, className }: { seat: PlayerId; className?: string }) {
   const bank = usePlay((state) => playerOf(state, seat)?.bank ?? 0)
@@ -43,7 +43,7 @@ export function BankMark({ seat, className }: { seat: PlayerId; className?: stri
       )}
     >
       <Hourglass aria-hidden="true" className="size-3" />
-      <span aria-hidden="true">{spent ? `${bank} used` : bank}</span>
+      <span aria-hidden="true">{spent ? `Timeout used, ${bank} left` : timeoutsText(bank)}</span>
     </span>
   )
 }

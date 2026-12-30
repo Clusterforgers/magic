@@ -382,7 +382,13 @@ fn becoming_the_monarch_triggers_for_the_players_the_pattern_names_and_names_the
     #[case] expected: usize,
 ) {
     let pre = board(when);
-    let found = fires(&pre, &[Event::MonarchChanged { player }]);
+    let found = fires(
+        &pre,
+        &[Event::MonarchChanged {
+            player,
+            object: None,
+        }],
+    );
     assert_eq!(found.len(), expected);
     if expected == 1 {
         assert_eq!(found[0].cause.subjects, vec![Target::Player(player)]);

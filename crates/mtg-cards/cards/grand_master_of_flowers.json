@@ -11,6 +11,7 @@
           "Static": {
             "affected": "This",
             "mods": [
+              { "RemoveType": "Planeswalker" },
               { "AddType": "Creature" },
               { "SetCreatureTypes": ["Dragon", "God"] },
               { "SetPT": { "power": 7, "toughness": 7 } },

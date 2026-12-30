@@ -14,41 +14,35 @@
             "cost": "{G}",
             "effects": [
               {
-                "Modal": {
-                  "modes": [
-                    {
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Reach" }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                "OneOf": {
+                  "options": [
+                    [
+                      {
+                        "Continuous": {
+                          "affected": "This",
+                          "mods": [{ "AddKeyword": "Reach" }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    },
-                    {
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Trample" }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                      }
+                    ],
+                    [
+                      {
+                        "Continuous": {
+                          "affected": "This",
+                          "mods": [{ "AddKeyword": "Trample" }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    },
-                    {
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": "This",
-                            "mods": [{ "AddKeyword": "Haste" }],
-                            "duration": "UntilEndOfTurn"
-                          }
+                      }
+                    ],
+                    [
+                      {
+                        "Continuous": {
+                          "affected": "This",
+                          "mods": [{ "AddKeyword": "Haste" }],
+                          "duration": "UntilEndOfTurn"
                         }
-                      ]
-                    }
+                      }
+                    ]
                   ]
                 }
               }

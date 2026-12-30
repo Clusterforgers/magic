@@ -1,0 +1,248 @@
+=== Mycosynth Lattice 3: a card in the graveyard has no color
+players 2
+bf 0 Mycosynth Lattice; Swamp*4
+bf 1 Hill Giant
+hand 0 Doom Blade
+do
+is Hill Giant Artifact
+cast Doom Blade > Hill Giant
+settle
+count 1 Hill Giant 0
+
+=== Collector Ouphe 2: mana abilities of artifacts are stopped
+players 2
+bf 0 Sol Ring; Collector Ouphe; Forest
+do
+refuse mana Sol Ring
+mana Forest
+
+=== Slaughter the Strong 1: a total of power four or less stays
+players 2
+bf 0 Plains*3; Grizzly Bears; Hill Giant
+bf 1 Serra Angel; Memnite
+hand 0 Slaughter the Strong
+do
+cast Slaughter the Strong
+settle
+cards Hill Giant
+settle
+cards Memnite
+settle
+count 0 Grizzly Bears 0
+count 0 Hill Giant 1
+count 1 Serra Angel 0
+count 1 Memnite 1
+
+=== Crash Through 1, 2: who comes later has no trample, and a card without creatures
+players 2
+bf 0 Mountain*5; Forest*2
+hand 0 Crash Through; Grizzly Bears
+do
+cast Crash Through
+settle
+size hand 0 2
+cast Grizzly Bears
+settle
+isnt Grizzly Bears Trample
+
+=== Ivy Lane Denizen 1: the one that entered may take the counter
+players 2
+bf 0 Ivy Lane Denizen; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 1
+
+=== Cranial Plating 1: it counts itself
+players 2
+bf 0 Cranial Plating !a0.1; Hill Giant
+do
+pt Hill Giant 4/3
+
+=== Mishra's Factory 1: animated it still taps for mana
+players 2
+bf 0 Mishra's Factory; Forest
+do
+act Mishra's Factory
+settle
+pt Mishra's Factory 2/2
+mana Mishra's Factory
+tapped Mishra's Factory
+
+=== Emeria Shepherd 2: a permanent that becomes a land is no landfall
+players 2
+bf 0 Emeria Shepherd; Memnite; Forest*3; Island*3
+gy 0 Hill Giant
+hand 0 Imprisoned in the Moon
+do
+cast Imprisoned in the Moon > Memnite
+settle
+is Memnite Land
+stack 0
+size gy 0 1
+
+=== Hellkite Charger 2: the added combat follows at once
+players 2
+bf 0 Hellkite Charger; Mountain*7
+do
+until Att
+attack Hellkite Charger>1
+settle
+y
+settle
+until Begin
+until Att
+attack Hellkite Charger>1
+settle
+n
+settle
+until Main2
+life 1 10
+
+=== Dawn Charm 1: a spell with two targets, one of them you
+players 2
+bf 0 Plains*2; Memnite
+bf 1 Mountain*3; Island
+hand 0 Dawn Charm
+hand 1 Electrolyze
+do
+until 2.Main1
+cast Electrolyze
+target p0; Memnite
+divide p0=1; Memnite=1
+pass
+cast Dawn Charm
+mode 2
+target stack:Electrolyze
+settle
+life 0 20
+count 0 Memnite 1
+zone hand 0 -
+
+=== Winged Words 1: the price is fixed as the cast begins
+players 2
+bf 0 Island*2; Ornithopter
+bf 1 Mountain
+hand 0 Winged Words
+hand 1 Shock
+do
+cast Winged Words
+pass
+cast Shock > Ornithopter
+settle
+size hand 0 2
+
+=== Oko, Thief of Crowns 7, 8, 10: an Elk for good, and what it carries stays
+players 2
+bf 0 Oko, Thief of Crowns !l4
+bf 1 Serra Angel; Rancor !a1.0; Skullclamp !a1.0
+do
+act Oko, Thief of Crowns#1
+target Serra Angel
+settle
+pt Serra Angel 6/2
+isnt Serra Angel Flying
+count 1 Rancor 1
+until 2.Main1
+is Serra Angel Elk
+
+=== Balmor, Battlemage Captain 1: a later creature has no trample
+players 2
+bf 0 Balmor, Battlemage Captain; Mountain*2; Forest*2
+hand 0 Shock; Grizzly Bears
+do
+cast Shock > p1
+settle
+pt Balmor, Battlemage Captain 2/3
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Trample
+
+=== Sakashima the Impostor 1: nothing to copy, it stays itself
+players 2
+bf 0 Island*4
+hand 0 Sakashima the Impostor
+do
+cast Sakashima the Impostor
+settle
+count 0 Sakashima the Impostor 1
+pt Sakashima the Impostor 3/1
+
+=== Terror of Mount Velus 1: double strike given to one that has it
+players 2
+bf 0 Mountain*7; Fencing Ace
+hand 0 Terror of Mount Velus
+do
+cast Terror of Mount Velus
+settle
+until Att
+attack Fencing Ace>1
+until Main2
+life 1 18
+
+=== The Wise Mothman 1: two players mill at once, one trigger
+players 3
+bf 0 The Wise Mothman; Island*2
+hand 0 Maddening Cacophony
+lib 1 Shock; Forest*12
+lib 2 Shock; Forest*12
+do
+cast Maddening Cacophony
+resolve
+target The Wise Mothman
+stack 1
+settle
+on The Wise Mothman +1/+1 1
+
+=== Lae'zel's Acrobatics 1: the Aura falls off, the Equipment stays
+players 2
+bf 0 Hill Giant; Rancor !a0.0; Skullclamp !a0.0; Plains*4
+hand 0 Lae'zel's Acrobatics
+do
+cast Lae'zel's Acrobatics
+settle
+until 2.Upkeep
+zone hand 0 Rancor
+count 0 Skullclamp 1
+count 0 Hill Giant 1
+pt Hill Giant 3/3
+
+=== Feline Sovereign 1: the damage kills when the bonus ends
+players 2
+bf 0 Feline Sovereign; Oreskos Explorer
+bf 1 Mountain*4
+hand 1 Shock; Lightning Bolt
+do
+pass
+cast Shock > Oreskos Explorer
+settle
+count 0 Oreskos Explorer 1
+pass
+cast Lightning Bolt > Feline Sovereign
+settle
+count 0 Feline Sovereign 0
+count 0 Oreskos Explorer 0
+
+=== Nissa of Shadowed Boughs 2: a permanent that becomes a land is no landfall
+players 2
+bf 0 Nissa of Shadowed Boughs !l3; Memnite; Island*3
+hand 0 Imprisoned in the Moon
+do
+cast Imprisoned in the Moon > Memnite
+settle
+on Nissa of Shadowed Boughs loyalty 3
+
+=== Phyresis 1: infect twice is once
+players 2
+bf 0 Glistener Elf; Phyresis !a0.0
+do
+until Att
+attack Glistener Elf>1
+until Main2
+life 1 20
+counters 1 poison 1
+

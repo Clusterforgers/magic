@@ -483,9 +483,14 @@ fn w17_lists_and_places(#[case] left: &str, #[case] right: &str, #[case] same: b
     true
 )]
 #[case::main_phase_is_a_noun(
+    "At the beginning of your first main phase, create a Food token.",
+    "At the beginning of your precombat main phase, create a Food token.",
+    true
+)]
+#[case::the_second_is_one_of_the_postcombat_ones(
     "At the beginning of your second main phase, create a Food token.",
     "At the beginning of your postcombat main phase, create a Food token.",
-    true
+    false
 )]
 #[case::other_main_phase(
     "At the beginning of your second main phase, create a Food token.",

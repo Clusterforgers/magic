@@ -15,7 +15,7 @@ use crate::resolve::{Cx, ResolveError, Run};
 /// first it names to take them gets that many, in one step. Nothing moves when either is missing (not on the battlefield,
 /// changed zones since it was named, not an object), when they are the same permanent, or when the first holds none.
 /// A `from` that names a kind of permanent has each of them give up to the count; with `up_to` the controller picks the
-/// counters one at a time and may stop.
+/// counters one at a time and may stop; onto a kind of permanent they share out counters of one kind (`ce8_move_among`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::MoveCounters {
         from,
@@ -28,6 +28,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("MoveCounters"));
     };
     let count = whole(cx.scope.amount(count)?);
+    if let (Ref::Each(_), Some(counter), true) = (to, counter, *up_to) {
+        return super::ce8_move_among::run(cx, from, to, counter, count);
+    }
     let Some(target) = holders(cx, to)?.into_iter().find(|t| t.object().is_some()) else {
         return Ok(Run::events(Vec::new()));
     };

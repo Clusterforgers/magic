@@ -1,0 +1,594 @@
+=== Scorched Geyser 1: basic lands arriving with it do not count
+players 2
+bf 0 Forest*4; Wastes
+gy 0 Scorched Geyser; Island
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+tapped Scorched Geyser
+=== Scorched Geyser 2: two basic land types but no basic land
+players 2
+bf 0 Forest*4
+lib 0 Scorched Geyser; Island; Forest
+hand 0 Rampant Growth; Nature's Lore
+do
+is Forest Basic
+cast Rampant Growth
+settle
+refuse cards lib:Scorched Geyser
+cards lib:Island
+settle
+count 0 Island 1
+=== The Locust God 2: gone from the graveyard it does not return
+players 2
+bf 0 The Locust God; Swamp*3; Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > The Locust God
+settle
+act Tormod's Crypt > p0
+settle
+until End
+settle
+size hand 0 0
+=== Blue Sun's Zenith 2: countered for want of a target it goes to the graveyard
+players 2
+bf 0 Island*5
+bf 1 Vedalken Orrery; Plains*3
+hand 0 Blue Sun's Zenith
+hand 1 Leyline of Sanctity
+do
+cast Blue Sun's Zenith
+num 2
+target p1
+settle
+size hand 1 3
+size gy 0 0
+=== Humble Defector 1: gone by then, the cards are drawn all the same
+players 2
+bf 0 Humble Defector; Viscera Seer
+do
+act Humble Defector > p1
+act Viscera Seer
+cards Humble Defector
+settle
+scry
+settle
+size hand 0 2
+=== Humble Defector 2: in response to a spell, on one's own turn alone
+players 2
+bf 0 Humble Defector; Mountain
+bf 1 Mountain
+hand 0 Shock
+do
+cast Shock > p1
+act Humble Defector > p1
+settle
+count 1 Humble Defector 1
+size hand 0 2
+pass
+cannot act Humble Defector
+=== Humble Defector 4: the owner leaves, it leaves too
+players 3
+bf 0 Humble Defector; Forest
+life 0 2
+bf 1 Mountain
+hand 1 Shock
+do
+act Humble Defector > p1
+settle
+count 1 Humble Defector 1
+pass
+cast Shock > p0
+settle
+left 0
+count 1 Humble Defector 0
+=== Colossal Grave-Reaver 1: two creatures at once, one trigger
+players 2
+bf 0 Colossal Grave-Reaver
+lib 0 Memnite; Ornithopter; Forest*4
+do
+until Att
+attack Colossal Grave-Reaver>1
+resolve
+stack 1
+settle
+cards gy:Memnite
+settle
+count 0 Memnite 1
+zone gy 0 Ornithopter; Forest
+=== Gala Greeters 1: two at once, two different modes
+players 2
+bf 0 Gala Greeters; Plains*4
+hand 0 Raise the Alarm*2
+do
+cast Raise the Alarm
+resolve
+mode 0
+refuse mode 0
+mode 1
+settle
+on Gala Greeters +1/+1 1
+count 0 Treasure 1
+cast Raise the Alarm
+settle
+mode 2
+settle
+life 0 22
+on Gala Greeters +1/+1 1
+=== Ghalta and Mavren 1: X as it resolves, 4 another player for the token
+players 3
+bf 0 Ghalta and Mavren; Hill Giant; Forest
+hand 0 Giant Growth
+do
+until Att
+attack Ghalta and Mavren>1; Hill Giant>1
+mode 0
+cast Giant Growth > Hill Giant
+settle
+opt 1
+settle
+pt Dinosaur 6/6
+tapped Dinosaur
+=== Ghalta and Mavren 2: alone, the Dinosaur is 0/0 and dies
+players 2
+bf 0 Ghalta and Mavren
+do
+until Att
+attack Ghalta and Mavren>1
+mode 0
+settle
+count 0 Dinosaur 0
+=== Ghalta and Mavren 5: alone, no Vampires
+players 2
+bf 0 Ghalta and Mavren
+do
+until Att
+attack Ghalta and Mavren>1
+mode 1
+settle
+count 0 Vampire 0
+=== Korvold, Fae-Cursed King 1: alone it attacks and sacrifices nothing
+players 2
+bf 0 Korvold, Fae-Cursed King
+do
+until Att
+attack Korvold, Fae-Cursed King>1
+settle
+count 0 Korvold, Fae-Cursed King 1
+size hand 0 0
+until Main2
+life 1 16
+=== Korvold, Fae-Cursed King 4: before the ability it paid for, 5 itself sacrificed, a card
+players 2
+bf 0 Korvold, Fae-Cursed King; Viscera Seer; Memnite
+do
+act Viscera Seer
+cards Memnite
+stack 2
+resolve
+size hand 0 1
+on Korvold, Fae-Cursed King +1/+1 1
+settle
+scry
+act Viscera Seer
+cards Korvold, Fae-Cursed King
+stack 2
+resolve
+size hand 0 2
+=== Thermo-Alchemist 1: untapped before the spell, countered or not
+players 2
+bf 0 Thermo-Alchemist; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+act Thermo-Alchemist
+settle
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+untapped Thermo-Alchemist
+life 1 19
+=== Thermo-Alchemist 1: used again before the spell resolves
+players 2
+bf 0 Thermo-Alchemist; Mountain
+hand 0 Shock
+do
+act Thermo-Alchemist
+settle
+cast Shock > p1
+resolve
+act Thermo-Alchemist
+resolve
+life 1 18
+stack 1
+=== Thermo-Alchemist 2: the team loses 2
+teams two_headed_giant
+players 4
+bf 0 Thermo-Alchemist
+do
+act Thermo-Alchemist
+settle
+life 2 28
+=== Tezzeret the Seeker 2: counters and bonuses stay on the 5/5, 5 creatures too
+players 2
+bf 0 Tezzeret the Seeker !l5; Memnite !p1; Sol Ring; Glorious Anthem
+do
+act Tezzeret the Seeker##2
+settle
+pt Memnite 7/7
+pt Sol Ring 6/6
+=== Tezzeret the Seeker 1: an artifact of this turn cannot attack
+players 2
+bf 0 Tezzeret the Seeker !l5; Sol Ring !s; Mind Stone
+do
+act Tezzeret the Seeker##2
+settle
+until Att
+refuse attack Sol Ring>1
+attack Mind Stone>1
+until Main2
+life 1 15
+=== Tezzeret the Seeker 3: no target for the first
+players 2
+bf 0 Tezzeret the Seeker !l5; Sol Ring !t
+do
+act Tezzeret the Seeker##0
+target -
+settle
+on Tezzeret the Seeker loyalty 6
+tapped Sol Ring
+=== Tezzeret the Seeker 4: X no greater than his loyalty
+players 2
+bf 0 Tezzeret the Seeker !l2
+lib 0 Mind Stone; Hedron Archive; Memnite
+do
+act Tezzeret the Seeker##1
+refuse num 3
+num 2
+settle
+refuse cards lib:Hedron Archive
+cards lib:Mind Stone
+settle
+count 0 Mind Stone 1
+=== Goblin Matron 2: with a Goblin there, none need be found
+players 2
+bf 0 Mountain*3
+lib 0 Raging Goblin; Forest*3
+hand 0 Goblin Matron
+do
+cast Goblin Matron
+settle
+y
+cards -
+settle
+size hand 0 0
+size lib 0 4
+=== Thought Scour 1: the target gone, no card
+players 2
+bf 0 Island
+bf 1 Vedalken Orrery; Plains*2
+hand 0 Thought Scour
+hand 1 Aegis of the Gods
+do
+cast Thought Scour > p1
+pass
+cast Aegis of the Gods
+settle
+size hand 0 0
+size gy 1 0
+=== Thought Scour 2: milled first, then the draw
+players 2
+bf 0 Island
+lib 0 Memnite; Ornithopter; Shock; Forest*3
+hand 0 Thought Scour
+do
+cast Thought Scour > p0
+settle
+zone hand 0 Shock
+zone gy 0 Memnite; Ornithopter; Thought Scour
+=== Nimbus Maze 1: the land types count, whatever the names
+players 2
+bf 0 Nimbus Maze; Hallowed Fountain
+do
+mana Nimbus Maze for W
+pool 0 W
+=== Nimbus Maze 1: a land that makes the colors is no Plains
+players 2
+bf 0 Nimbus Maze; Azorius Guildgate
+do
+cannot mana Nimbus Maze for W
+=== Brave the Sands 1: two of them, three blocked
+players 2
+bf 0 Memnite; Elvish Mystic; Llanowar Elves; Grizzly Bears
+bf 1 Brave the Sands*2; Hill Giant
+do
+until Att
+attack Memnite>1; Elvish Mystic>1; Llanowar Elves>1; Grizzly Bears>1
+until Blk
+block Hill Giant>Memnite; Hill Giant>Elvish Mystic; Hill Giant>Llanowar Elves
+until Dmg
+damage Memnite=1; Elvish Mystic=1; Llanowar Elves=1
+life 1 18
+=== Urabrask the Hidden 1: haste for itself
+players 2
+bf 0 Mountain*5
+hand 0 Urabrask the Hidden
+do
+cast Urabrask the Hidden
+settle
+until Att
+attack Urabrask the Hidden>1
+until Main2
+life 1 16
+=== Urabrask the Hidden 2: another's creature arriving with it is untapped
+players 2
+bf 0 Swamp*5
+gy 0 Urabrask the Hidden
+gy 1 Memnite
+hand 0 Living Death
+do
+cast Living Death
+settle
+untapped Memnite
+=== Massacre Girl 1: not for later ones, 2 gone in response, 4 one of toughness 1 is seen dying
+players 2
+bf 0 Swamp*5; Plains*2; Viscera Seer
+bf 1 Memnite; Grizzly Bears; Hill Giant
+hand 0 Massacre Girl; Raise the Alarm
+do
+cast Massacre Girl
+resolve
+act Viscera Seer
+cards Massacre Girl
+settle
+scry
+settle
+count 1 Memnite 0
+count 1 Grizzly Bears 0
+count 1 Hill Giant 0
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+=== Massacre Girl 3: dead before the first ability resolves, no trigger for it
+players 2
+bf 0 Swamp*5; Mountain
+bf 1 Memnite; Grizzly Bears
+hand 0 Massacre Girl; Shock
+do
+cast Massacre Girl
+resolve
+cast Shock > Memnite
+settle
+count 1 Grizzly Bears 1
+pt Grizzly Bears 1/1
+=== Massacre Girl 5: two dead at once, two triggers
+players 2
+bf 0 Swamp*5
+bf 1 Memnite; Ornithopter !m1; Hill Giant
+hand 0 Massacre Girl
+do
+cast Massacre Girl
+settle
+count 1 Hill Giant 0
+=== Emrakul, the Promised End 1: card types and not supertypes, 4 the control before the spell
+players 2
+bf 0 Wastes*9
+gy 0 Darksteel Citadel; Memnite; Shock
+hand 0 Emrakul, the Promised End
+do
+cast Emrakul, the Promised End
+target p1
+taps 0 9
+stack 2
+resolve
+stack 1
+=== Emrakul, the Promised End 2: a bonus without a target reaches it, a target it is not
+players 2
+bf 0 Emrakul, the Promised End; Plains*3; Mountain
+hand 0 Rally the Peasants; Shock
+do
+cast Rally the Peasants
+settle
+until 1.Main1
+size hand 0 1
+=== Emrakul, the Promised End 3: on the stack it can be a target
+players 2
+bf 0 Wastes*13
+bf 1 Island*2
+hand 0 Emrakul, the Promised End
+hand 1 Counterspell
+do
+cast Emrakul, the Promised End
+settle
+size hand 0 0
+=== Emrakul, the Promised End 6: the choices alone, 7 one's own too, and the extra turn after it
+players 2
+bf 0 Wastes*13
+hand 0 Emrakul, the Promised End
+bf 1 Hill Giant
+do
+cast Emrakul, the Promised End
+target p1
+settle
+until 2.Att
+count 1 Hill Giant 1
+attack Hill Giant>0
+until 3.Main1
+life 0 17
+cannot attack Hill Giant>0
+=== Drumbellower 1: all untap in another's untap step
+players 2
+at 2 1 Untap
+bf 0 Drumbellower !t; Memnite !t; Sol Ring !t
+do
+until 2.Upkeep
+untapped Drumbellower
+untapped Memnite
+tapped Sol Ring
+=== Drumbellower 2: one held in its controller's untap step untaps
+players 2
+at 2 1 Untap
+bf 0 Drumbellower; Memnite !t; Claustrophobia !a0.1
+do
+until 2.Upkeep
+untapped Memnite
+=== Terrain Generator 1: one need not
+players 2
+bf 0 Terrain Generator; Forest*2
+hand 0 Island
+do
+act Terrain Generator
+settle
+n
+settle
+size hand 0 1
+=== Juri, Master of the Revue 2: the power it had
+players 2
+bf 0 Juri, Master of the Revue !p2; Swamp*3; Bonesplitter !a0.0
+hand 0 Murder
+do
+cast Murder > Juri, Master of the Revue
+settle
+target p1
+settle
+life 1 15
+=== Breena, the Demagogue 1: no creature of one's own, the card all the same
+players 3
+at 2 1 Main1
+bf 0 Breena, the Demagogue; Enchanted Evening
+bf 1 Memnite; Mountain
+life 1 10
+hand 0 Shock
+do
+until Att
+attack Memnite>2
+settle
+settle
+size hand 1 1
+=== Breena, the Demagogue 2: the attacker itself has less life
+players 3
+at 2 1 Main1
+bf 0 Breena, the Demagogue
+bf 1 Memnite
+life 1 10
+do
+until Att
+attack Memnite>2
+resolve
+size hand 1 1
+settle
+on Breena, the Demagogue +1/+1 2
+=== Tree of Perdition 1: life to 13 and toughness to the life, 2 counters added afterwards
+players 2
+bf 0 Tree of Perdition !p1
+do
+act Tree of Perdition > p1
+settle
+life 1 14
+pt Tree of Perdition 1/21
+=== Tree of Perdition 3: gone by then, nothing
+players 2
+bf 0 Tree of Perdition; Viscera Seer
+do
+act Tree of Perdition > p1
+act Viscera Seer
+cards Tree of Perdition
+settle
+scry
+settle
+life 1 20
+=== Thirst for Knowledge 1: one artifact is enough
+players 2
+bf 0 Island*3
+lib 0 Memnite; Shock; Forest*3
+hand 0 Thirst for Knowledge
+do
+cast Thirst for Knowledge
+settle
+y
+settle
+size hand 0 2
+zone gy 0 Memnite; Thirst for Knowledge
+=== Elenda's Hierophant 2: once a gain
+players 2
+bf 0 Elenda's Hierophant; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+on Elenda's Hierophant +1/+1 1
+=== Elenda's Hierophant 3: not for a teammate's gain
+teams two_headed_giant
+players 4
+bf 0 Elenda's Hierophant
+bf 1 Plains
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+on Elenda's Hierophant +1/+1 0
+=== Elenda's Hierophant 4: two lifelinkers, two counters
+players 2
+bf 0 Elenda's Hierophant; Vampire Nighthawk*2
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Main2
+settle
+on Elenda's Hierophant +1/+1 2
+=== Elenda's Hierophant 5: the counter comes too late
+players 2
+bf 0 Elenda's Hierophant; Vampire Nighthawk
+bf 1 Serra Angel
+do
+until Att
+attack Elenda's Hierophant>1; Vampire Nighthawk>1
+until Blk
+block Serra Angel>Elenda's Hierophant
+until Dmg
+order
+settle
+count 0 Elenda's Hierophant 0
+count 0 Vampire 1
+=== Gift of Immortality 1: a token does not return, nor does the Aura
+players 2
+bf 0 Imperious Perfect; Forest; Swamp*3; Plains*3
+hand 0 Gift of Immortality; Murder
+do
+act Imperious Perfect
+settle
+cast Gift of Immortality > Elf Warrior
+settle
+cast Murder > Elf Warrior
+settle
+until End
+settle
+count 0 Elf Warrior 0
+count 0 Gift of Immortality 0
+=== Gift of Immortality 2: the creature gone again by the end step
+players 2
+bf 0 Memnite; Gift of Immortality !a0.0; Swamp*3; Viscera Seer
+hand 0 Murder
+do
+cast Murder > Memnite
+settle
+count 0 Memnite 1
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+until End
+settle
+count 0 Gift of Immortality 0
+zone gy 0 Murder; Gift of Immortality; Memnite

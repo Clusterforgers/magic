@@ -93,15 +93,17 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     // The rules in force read the same things, so they go with the layers.
     let changes_layers = !crate::layers::leaves_alone(event)
         || (state.possible.pools && crate::layers::r5523_moves_mana(event));
-    if !crate::checked::keeps(event) {
-        state.checked.reset();
-    }
     state.offered.reset();
     let left = if changes_layers {
         crate::layers::left_by(state, event)
     } else {
         crate::layers::Left::LayersAndLists
     };
+    if crate::checked::puts(state, event, &left) {
+        state.checked.reset_queue();
+    } else if !crate::checked::keeps(event) {
+        state.checked.reset();
+    }
     if changes_layers {
         state.layers.keep(&left);
         state.rules_cache.reset();
@@ -419,6 +421,9 @@ fn show_learned(state: &mut GameState, event: &Event) {
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
+            if found.zone == Zone::Library(found.player) {
+                state.tally(found.player, Tally::OwnLibrarySearched);
+            }
             sight::show(state, Some(found.player), &found.cards);
             let cards: Vec<_> = found
                 .cards
@@ -439,17 +444,34 @@ fn show_learned(state: &mut GameState, event: &Event) {
 }
 
 /// The designations of the game: day or night (CR 726), the monarch (CR 724) and the city's blessing (CR 702.131).
-fn designate(state: &mut GameState, event: &Event) {
+fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     match event {
         Event::DayNightChanged { to } => state.day_night = Some(*to),
-        Event::MonarchChanged { player } => crate::monarch::set(state, Some(*player)),
+        Event::MonarchChanged { player, object } => {
+            crate::monarch::set(state, *player, *object)?;
+        }
         Event::CitysBlessingGained { player } => {
             state.citys_blessing.insert(*player);
         }
         Event::EnduringStoryGained { player } => {
             state.enduring_story.insert(*player);
         }
-        Event::SpeedChanged { player, speed } => crate::speed::set(state, *player, *speed),
+        Event::SpeedChanged {
+            player,
+            speed,
+            object,
+        } => crate::speed::set(state, *player, *speed, *object)?,
+        Event::Ce8GraveTogether { player, cards } => {
+            state.ce8_graves.insert(*player, cards.clone());
+        }
+        Event::Ce8WorldsTogether { objects } => {
+            state.ce8_worlds = (objects.iter())
+                .filter_map(|id| Some(state.object(*id)?.reference()))
+                .collect();
+        }
+        Event::RadiationBegan { player, object } => {
+            crate::ce7_titles::put_radiation(state, *player, *object)?;
+        }
         Event::RingBearerLost { player } => {
             if let Some(ring) = state.ring.get_mut(player) {
                 ring.bearer = None;
@@ -470,6 +492,27 @@ fn designate(state: &mut GameState, event: &Event) {
             }
         }
         _ => {}
+    }
+    Ok(())
+}
+
+/// An additional upkeep step begins: new to their controller are only the permanents that came under their control since
+/// the upkeep before it began, so echo asks for no cost twice (CR 702.30a).
+fn rul6_new_since_the_upkeep(state: &mut GameState) {
+    let held: Vec<(ObjectId, Option<PlayerId>)> = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .map(|id| (*id, controller_of(state, *id)))
+        .collect();
+    for (id, controller) in held {
+        if let Some(perm) = state
+            .objects
+            .get_mut(&id)
+            .and_then(|o| o.permanent.as_mut())
+        {
+            perm.new_to = controller
+                .filter(|player| state.turn.active() == *player && perm.sick_for(*player));
+        }
     }
 }
 
@@ -654,6 +697,9 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
                 state.turn.r5500_in_lone = false;
             }
             if *step == Step::Upkeep {
+                if state.turn.rul6_again(*step) {
+                    rul6_new_since_the_upkeep(state);
+                }
                 state.rmt8_mark_upkeep();
             }
             crate::player_control::r6701_step_began(state, *step);
@@ -795,7 +841,10 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::RingBearerLost { .. }
         | Event::CitysBlessingGained { .. }
         | Event::EnduringStoryGained { .. }
-        | Event::SpeedChanged { .. } => designate(state, event),
+        | Event::SpeedChanged { .. }
+        | Event::RadiationBegan { .. }
+        | Event::Ce8GraveTogether { .. }
+        | Event::Ce8WorldsTogether { .. } => designate(state, event)?,
 
         Event::PermanentTapped { object } => {
             set_tapped(state, *object, true)?;
@@ -854,6 +903,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         } => {
             let from = source.map(|id| crate::spend::source_kind(state, id));
             pool_mut(state, *player)?.add_from(*mana, only.clone(), *lasts, from);
+            resolution::spend_on_mana(state);
             reset_passes(state);
         }
         Event::ManaSpent {
@@ -954,6 +1004,7 @@ pub(crate) fn create_effect(
     if matches!(
         effect.duration,
         mtg_cards::modify::Duration::WhileSourceOnBattlefield
+            | mtg_cards::modify::Duration::Ce7UntilSourceLeaves
             | mtg_cards::modify::Duration::WhileYouControlSource
             | mtg_cards::modify::Duration::WhileSourceTapped
             | mtg_cards::modify::Duration::WhileYouControlSourceTapped
@@ -966,6 +1017,7 @@ pub(crate) fn create_effect(
     if state.effects.iter().any(|e| e.id == effect.id) {
         return Err(invalid(format!("duplicate effect {:?}", effect.id)));
     }
+    crate::layers::cls3_keep_text_boxes(state, effect);
     state.next_effect = state.next_effect.max(effect.id.0 + 1);
     state.next_timestamp = state.next_timestamp.max(effect.timestamp + 1);
     // A card given an ability that works outside the battlefield ("That nonland card gains 'Exile a card from your hand:
@@ -1263,6 +1315,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 return Err(invalid("a reordered graveyard changed its cards"));
             }
             state.zones.set(zone, order.clone());
+            state.ce8_graves.remove(player);
             Ok(())
         }
         Event::AttractionDeckShuffled { player, order } => {
@@ -1286,8 +1339,8 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
             crate::p170b_contraptions::fold_cranked(state);
             Ok(())
         }
-        Event::P170bReassembled { moved, .. } => {
-            crate::p170b_contraptions::fold_reassembled(state, *moved)
+        Event::P170bReassembled { player, moved } => {
+            crate::p170b_contraptions::fold_reassembled(state, *player, *moved)
         }
         Event::RolledToVisit {
             player, visited, ..
@@ -1563,10 +1616,6 @@ fn player_lost(
     player.status = PlayerStatus::Lost(reason.clone());
     player.failed_draws = 0;
     state.combat.player_left(id);
-    if state.monarch == Some(id) {
-        let successor = crate::monarch::successor(state, id);
-        crate::monarch::set(state, successor);
-    }
     let successor = state.next_alive_after(id);
     if let Some(priority) = &mut state.priority {
         priority.passed.remove(&id);

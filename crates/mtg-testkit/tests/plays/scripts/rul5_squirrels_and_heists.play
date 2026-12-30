@@ -1,0 +1,739 @@
+=== Exemplar of Light 1: one counter for one gain of four
+players 2
+bf 0 Exemplar of Light; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+on Exemplar of Light +1/+1 1
+size hand 0 1
+=== Exemplar of Light 2: no counter in time
+players 2
+bf 0 Exemplar of Light; Child of Night
+bf 1 Hill Giant
+do
+until Att
+attack Child of Night>1; Exemplar of Light>1
+until Blk
+block -
+until 3.Main1
+life 1 15
+=== Exemplar of Light 2: lethal damage at the time of the gain
+players 2
+at 2 1 Main1
+bf 0 Exemplar of Light; Child of Night
+bf 1 Grizzly Bears; Hill Giant
+do
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+until Blk
+block Child of Night>Grizzly Bears; Exemplar of Light>Hill Giant
+until Dmg
+settle
+zone gy 0 Child of Night; Exemplar of Light
+=== Exemplar of Light 3: two lifelinkers, two gains, one draw
+players 2
+bf 0 Exemplar of Light; Child of Night*2
+do
+until Att
+attack Child of Night>1; Child of Night>1
+until Dmg
+settle
+on Exemplar of Light +1/+1 2
+size hand 0 1
+=== Exemplar of Light 3: one lifelinker with trample, one gain
+players 2
+bf 0 Exemplar of Light; Child of Night !p3; Rancor !a0.1
+bf 1 Grizzly Bears
+do
+until Att
+attack Child of Night>1
+until Blk
+block Grizzly Bears>Child of Night
+until Dmg
+damage Grizzly Bears=2
+settle
+on Exemplar of Light +1/+1 1
+life 0 27
+=== Jhoira's Familiar 1: legendary and artifact is no more than one less
+players 2
+bf 0 Jhoira's Familiar; Wastes*4
+hand 0 Mirror Gallery; Mox Opal; Akroma's Memorial; The One Ring
+do
+cast The One Ring
+taps 0 3
+=== Spellseeker 1: X in the library is 0
+players 2
+bf 0 Island*3
+lib 0 Forest; Fireball; Divination; Hurricane
+hand 0 Spellseeker
+do
+cast Spellseeker
+settle
+y
+settle
+refuse cards Divination
+cards Fireball
+settle
+zone hand 0 Fireball
+=== Door of Destinies 1: one of its types is enough
+players 2
+bf 0 Wastes*4; Mountain*2
+hand 0 Door of Destinies; Goblin Piker
+do
+cast Door of Destinies
+settle
+opt Warrior
+settle
+cast Goblin Piker
+stack 2
+resolve
+on Door of Destinies charge 1
+resolve
+pt Goblin Piker 3/2
+=== Lathliss, Dragon Queen 1: entering with other Dragons
+players 2
+bf 0 Swamp*9
+gy 0 Lathliss, Dragon Queen; Shivan Dragon*2
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+settle
+count 0 Dragon 2
+=== Yahenni, Undying Partisan 1: it dies with the other
+players 2
+bf 0 Yahenni, Undying Partisan
+bf 1 Grizzly Bears
+do
+until Att
+attack Yahenni, Undying Partisan>1
+until Blk
+block Grizzly Bears>Yahenni, Undying Partisan
+until Dmg
+settle
+zone gy 0 Yahenni, Undying Partisan
+zone gy 1 Grizzly Bears
+=== Managorger Hydra 1: the counter before the spell
+players 2
+bf 0 Managorger Hydra
+bf 1 Forest*2
+hand 1 Grizzly Bears
+at 2 1 Main1
+do
+cast Grizzly Bears
+stack 2
+resolve
+on Managorger Hydra +1/+1 1
+stack 1
+=== Chatterfang, Squirrel General 1: a token another player's spell makes
+players 2
+bf 0 Chatterfang, Squirrel General; Island*3
+bf 1 Island
+hand 0 Divination
+hand 1 Swan Song
+do
+cast Divination
+pass
+cast Swan Song > stack:Divination
+settle
+count 0 Bird 1
+count 0 Squirrel 1
+=== Chatterfang, Squirrel General 2: with a Treasure
+players 2
+bf 0 Chatterfang, Squirrel General; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 1
+count 0 Squirrel 1
+=== Chatterfang, Squirrel General 3: tapped and attacking like the others
+players 2
+bf 0 Chatterfang, Squirrel General; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 2
+count 0 Squirrel 2
+attacking Squirrel>1
+attacking Squirrel~2>1
+tapped Squirrel
+=== Chatterfang, Squirrel General 4: tokens taken by another are doubled there
+players 2
+bf 0 Chatterfang, Squirrel General; Island*4
+bf 1 Plains*2
+hand 0 Crafty Cutpurse
+hand 1 Raise the Alarm
+do
+cast Crafty Cutpurse
+settle
+pass
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+count 0 Squirrel 2
+count 1 Soldier 0
+=== Chatterfang, Squirrel General 4: not for the one who loses them
+players 2
+at 2 1 Main1
+bf 0 Island*4
+bf 1 Chatterfang, Squirrel General; Plains*2
+hand 0 Crafty Cutpurse
+hand 1 Raise the Alarm
+do
+pass
+cast Crafty Cutpurse
+settle
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+count 0 Squirrel 0
+count 1 Squirrel 0
+=== Chatterfang, Squirrel General 5: the Forests of the attacked player alone
+players 3
+bf 0 Chatterfang, Squirrel General
+bf 1 Grizzly Bears; Mountain
+bf 2 Grizzly Bears; Forest
+do
+until Att
+attack Chatterfang, Squirrel General>1
+until Blk
+ask declare-blockers 1
+block Grizzly Bears>Chatterfang, Squirrel General
+=== Chatterfang, Squirrel General 5: the attacked player has one
+players 3
+bf 0 Chatterfang, Squirrel General
+bf 1 Grizzly Bears; Mountain
+bf 2 Grizzly Bears; Forest
+do
+until Att
+attack Chatterfang, Squirrel General>2
+until Dmg
+life 2 17
+=== The Darkness Crystal 1: a token dies as ever
+players 2
+bf 0 The Darkness Crystal; Blood Artist; Swamp; Mountain
+bf 1 Plains*2
+hand 0 Shock
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Shock > Soldier
+settle
+target p1
+settle
+life 0 21
+life 1 19
+=== The Darkness Crystal 2: only generic mana, and an increase comes first
+players 2
+bf 0 The Darkness Crystal; Thalia, Guardian of Thraben; Swamp*5
+hand 0 Phyrexian Obliterator; Dark Ritual
+do
+cast Dark Ritual
+settle
+taps 0 1
+pool 0 BBB
+cast Phyrexian Obliterator
+taps 0 2
+=== The Darkness Crystal 4: exiled, so nothing died
+players 2
+bf 0 The Darkness Crystal; Blood Artist; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+life 0 22
+life 1 20
+zone exile Grizzly Bears
+=== Charismatic Conqueror 1: already tapped, it cannot be tapped
+players 2
+at 2 1 Main1
+bf 0 Charismatic Conqueror
+bf 1 Springleaf Drum
+hand 1 Memnite
+do
+cast Memnite
+resolve
+stack 1
+act Springleaf Drum
+opt 0
+settle
+count 0 Vampire 1
+=== Charismatic Conqueror 1: gone, it cannot be tapped
+players 2
+at 2 1 Main1
+bf 0 Charismatic Conqueror
+bf 1 Viscera Seer
+hand 1 Memnite
+do
+cast Memnite
+resolve
+stack 1
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+count 0 Vampire 1
+=== Charismatic Conqueror 1: the control, tapped for it
+players 2
+at 2 1 Main1
+bf 0 Charismatic Conqueror
+hand 1 Memnite
+do
+cast Memnite
+settle
+ask yes-no 1
+y
+settle
+tapped Memnite
+count 0 Vampire 0
+=== Jace, Wielder of Mysteries 1: the replaced draw loses nothing
+players 2
+bf 0 Jace, Wielder of Mysteries !l4; Island; Swamp*3
+bf 1 Platinum Angel
+lib 0 -
+hand 0 Opt; Murder
+do
+cast Opt
+settle
+alive 0
+cast Murder > Platinum Angel
+settle
+until Main2
+alive 0
+alive 1
+=== Jace, Wielder of Mysteries 2: the player whose turn it is draws first and wins
+players 2
+at 2 1 Main1
+bf 0 Jace, Wielder of Mysteries !l4; Temple Bell
+bf 1 Jace, Wielder of Mysteries !l4
+lib 0 -
+lib 1 -
+do
+pass
+act Temple Bell
+settle
+left 0
+alive 1
+=== Jace, Wielder of Mysteries 3: the target became illegal, no draw
+players 2
+bf 0 Jace, Wielder of Mysteries !l4
+bf 1 Plains
+hand 1 Blossoming Calm
+do
+act Jace, Wielder of Mysteries#1 > p1
+pass
+cast Blossoming Calm
+settle
+size hand 0 0
+zone gy 1 -
+=== Jace, Wielder of Mysteries 4: milled first, then drawn
+players 2
+bf 0 Jace, Wielder of Mysteries !l4
+lib 0 Forest; Island; Swamp; Plains
+do
+act Jace, Wielder of Mysteries#1 > p0
+settle
+zone gy 0 Forest; Island
+zone hand 0 Swamp
+=== Jace, Wielder of Mysteries 5: gone himself, the win still comes before the loss
+players 2
+bf 0 Jace, Wielder of Mysteries !l8
+lib 0 Forest*3
+do
+act Jace, Wielder of Mysteries#2
+zone gy 0 Jace, Wielder of Mysteries
+settle
+alive 0
+left 1
+=== Wurmcoil Engine 1: both at the same time
+players 2
+bf 0 Wurmcoil Engine; Ingenious Artillerist; Swamp*3
+hand 0 Murder
+do
+cast Murder > Wurmcoil Engine
+resolve
+resolve
+stack 1
+settle
+life 1 18
+is Phyrexian Wurm Deathtouch
+isnt Phyrexian Wurm Lifelink
+is Phyrexian Wurm~2 Lifelink
+isnt Phyrexian Wurm~2 Deathtouch
+=== Marauding Blight-Priest 1: once for a gain of three
+players 2
+bf 0 Marauding Blight-Priest; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 23
+life 1 19
+=== Marauding Blight-Priest 2: twice for two lifelinkers
+players 2
+bf 0 Marauding Blight-Priest; Child of Night*2
+do
+until Att
+attack Child of Night>1; Child of Night>1
+until Dmg
+stack 2
+settle
+life 1 14
+=== Wayward Swordtooth 2: the blessing comes as the spell resolves
+players 2
+bf 0 Island*9; Sol Ring
+bf 1 Plains*2
+hand 0 Secrets of the Golden City
+hand 1 Disenchant
+do
+cast Secrets of the Golden City
+pass
+cast Disenchant > Sol Ring
+settle
+size hand 0 2
+=== Wayward Swordtooth 2: the control with ten
+players 2
+bf 0 Island*9; Sol Ring
+hand 0 Secrets of the Golden City
+do
+cast Secrets of the Golden City
+settle
+size hand 0 3
+=== Mesmeric Orb 1: the triggers of the untap step wait for the upkeep
+players 2
+at 2 1 End
+bf 0 Forest*3 !t; Phyrexian Arena
+bf 1 Mesmeric Orb
+do
+until 3.Upkeep
+stack 4
+settle
+size gy 0 3
+size hand 0 1
+=== Krenko, Mob Boss 1: he counts himself
+players 2
+bf 0 Krenko, Mob Boss; Raging Goblin
+do
+act Krenko, Mob Boss
+settle
+count 0 Goblin 2
+=== Kozilek, Butcher of Truth 3: the attacked planeswalker is sacrificed
+players 2
+bf 0 Kozilek, Butcher of Truth
+bf 1 Jace, Wielder of Mysteries !l4; Forest*3
+do
+until Att
+attack Kozilek, Butcher of Truth>Jace, Wielder of Mysteries
+settle
+until EndC
+life 1 20
+count 0 Kozilek, Butcher of Truth 1
+=== Kozilek, Butcher of Truth 3: it can still be blocked
+players 2
+bf 0 Kozilek, Butcher of Truth
+bf 1 Jace, Wielder of Mysteries !l4; Forest*3; Grizzly Bears
+do
+until Att
+attack Kozilek, Butcher of Truth>Jace, Wielder of Mysteries
+settle
+cards Jace, Wielder of Mysteries; Forest; Forest; Forest
+settle
+until Blk
+block Grizzly Bears>Kozilek, Butcher of Truth
+until EndC
+zone gy 1 Jace, Wielder of Mysteries; Forest*3; Grizzly Bears
+=== Ugin, the Ineffable 1: the mana value stays, a small one is free
+players 2
+bf 0 Ugin, the Ineffable !l4; Wastes*3
+hand 0 Sol Ring; Mind Stone; Wurmcoil Engine
+do
+cast Sol Ring
+mv stack:Sol Ring 1
+settle
+taps 0 0
+cast Mind Stone
+mv stack:Mind Stone 2
+settle
+taps 0 0
+cannot cast Phyrexian Obliterator
+=== Ugin, the Ineffable 4: the card comes though Ugin is gone
+players 2
+bf 0 Ugin, the Ineffable !l4; Swamp*3; Mountain
+lib 0 Island; Forest*4
+hand 0 Hero's Downfall; Shock
+do
+act Ugin, the Ineffable#1
+settle
+size exile 1
+cast Hero's Downfall > Ugin, the Ineffable
+settle
+cast Shock > Spirit
+settle
+zone hand 0 Island
+size exile 0
+=== Ugin, the Ineffable 5: each Spirit its own card
+players 2
+bf 0 Ugin, the Ineffable !l4; Mountain
+lib 0 Island; Plains; Swamp; Forest*4
+hand 0 Shock
+do
+act Ugin, the Ineffable#1
+settle
+until 3.Main1
+act Ugin, the Ineffable#1
+settle
+count 0 Spirit 2
+cast Shock > Spirit~2
+settle
+zone hand 0 Plains; Swamp
+size exile 1
+=== Ugin, the Ineffable 6: two Spirits, one card
+players 2
+bf 0 Ugin, the Ineffable !l4; Doubling Season; Mountain*2
+lib 0 Island; Plains; Swamp; Forest*4
+hand 0 Shock*2
+do
+act Ugin, the Ineffable#1
+settle
+count 0 Spirit 2
+size exile 1
+cast Shock > Spirit
+settle
+zone hand 0 Island; Shock
+cast Shock > Spirit
+settle
+zone hand 0 Island
+=== Ugin, the Ineffable 7: a land has no color
+players 2
+bf 0 Ugin, the Ineffable !l4
+bf 1 Forest; Grizzly Bears; Sol Ring
+do
+act Ugin, the Ineffable#2
+refuse target Forest
+refuse target Sol Ring
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+=== Strix Serenade 1: what cannot be countered gives a Bird
+players 2
+bf 0 Forest*6
+bf 1 Island
+hand 0 Carnage Tyrant
+hand 1 Strix Serenade
+do
+cast Carnage Tyrant
+pass
+cast Strix Serenade > stack:Carnage Tyrant
+settle
+count 0 Carnage Tyrant 1
+count 0 Bird 1
+=== Not Dead After All 1: a token does not return, no Role
+players 2
+bf 0 Plains*2; Swamp; Mountain
+hand 0 Raise the Alarm; Not Dead After All; Shock
+do
+cast Raise the Alarm
+settle
+cast Not Dead After All > Soldier
+settle
+cast Shock > Soldier
+settle
+count 0 Wicked 0
+count 0 Soldier 1
+=== Not Dead After All 7: no Role without the target
+players 2
+bf 0 Grizzly Bears; Mountain
+bf 1 Mountain
+hand 0 Monstrous Rage
+hand 1 Shock
+do
+cast Monstrous Rage > Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Monster 0
+noevent TokenCreated
+=== Alchemist's Refuge 2: a sorcery from the graveyard, in another's turn
+players 2
+at 2 1 Main1
+bf 0 Alchemist's Refuge; Forest; Island; Mountain*3
+gy 0 Faithless Looting
+hand 0 Divination; Mountain
+do
+pass
+cannot cast gy:Faithless Looting
+act Alchemist's Refuge
+settle
+pass
+cannot land Mountain
+cast gy:Faithless Looting
+settle
+size hand 0 4
+=== Vilis, Broker of Blood 2: the draw comes before the ability resolves
+players 2
+bf 0 Vilis, Broker of Blood; Swamp
+bf 1 Grizzly Bears
+do
+act Vilis, Broker of Blood > Grizzly Bears
+size hand 0 0
+stack 2
+resolve
+size hand 0 2
+pt Grizzly Bears 2/2
+resolve
+pt Grizzly Bears 1/1
+=== Great Train Heist 13: its only target became illegal
+players 2
+bf 0 Mountain*5; Grizzly Bears !t
+bf 1 Plains
+hand 0 Great Train Heist
+hand 1 Blossoming Calm
+do
+cast Great Train Heist
+mode 0,2
+target p1
+pass
+cast Blossoming Calm
+settle
+tapped Grizzly Bears
+=== Summon: Bahamut 4: the counter as it enters, the chapter on the stack
+players 2
+bf 0 Omniscience
+bf 1 Grizzly Bears
+hand 0 Summon: Bahamut
+do
+cast Summon: Bahamut
+resolve
+on Summon: Bahamut lore 1
+target Grizzly Bears
+stack 1
+ask priority 0
+settle
+zone gy 1 Grizzly Bears
+until 3.Main1
+on Summon: Bahamut lore 2
+=== Summon: Bahamut 2: the third counter wakes the third chapter alone
+players 2
+at 2 1 End
+bf 0 Summon: Bahamut !klore=2
+bf 1 Grizzly Bears
+do
+until 3.Main1
+stack 1
+settle
+size hand 0 3
+count 1 Grizzly Bears 1
+=== Deflecting Palm 1: the player hurt chooses, all of it first
+players 2
+at 2 1 Main1
+bf 0 Mountain; Plains; Urza's Armor
+bf 1 Mountain
+hand 0 Deflecting Palm
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p0
+pass
+cast Deflecting Palm
+resolve
+cards stack:Lightning Bolt
+settle
+life 0 20
+life 1 18
+=== Ethereal Armor 1: an Aura on an opponent's creature counts
+players 2
+bf 0 Grizzly Bears; Ethereal Armor !a0.0; Pacifism !a1.0
+bf 1 Hill Giant
+do
+pt Grizzly Bears 4/4
+=== Cathartic Reunion 1: two other cards are needed
+players 2
+bf 0 Mountain*2
+hand 0 Cathartic Reunion; Forest
+do
+cannot cast Cathartic Reunion
+=== Wan Shi Tong, Librarian 1: another player's library does not count
+players 2
+at 2 1 Main1
+bf 0 Wan Shi Tong, Librarian
+bf 1 Island*5
+lib 0 Grizzly Bears; Forest
+hand 1 Bribery
+do
+cast Bribery > p0
+settle
+cards Grizzly Bears
+settle
+on Wan Shi Tong, Librarian +1/+1 0
+size hand 0 0
+=== Wan Shi Tong, Librarian 2: after the search is over
+players 2
+at 2 1 Main1
+bf 0 Wan Shi Tong, Librarian
+bf 1 Forest*2
+hand 1 Rampant Growth
+do
+cast Rampant Growth
+resolve
+cards Forest
+stack 1
+count 1 Forest 3
+settle
+on Wan Shi Tong, Librarian +1/+1 1
+size hand 0 1
+=== Grasp of Fate 2: Auras to the graveyard, Equipment stays
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears !p2; Rancor !a1.0; Bonesplitter !a1.0
+hand 0 Grasp of Fate
+do
+cast Grasp of Fate
+settle
+target Grizzly Bears
+settle
+zone hand 1 Rancor
+attached Bonesplitter to nothing
+zone exile Grizzly Bears
+=== Grasp of Fate 3: a token never returns
+players 2
+bf 0 Plains*5
+bf 1 Plains*2
+hand 0 Grasp of Fate; Disenchant
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Grasp of Fate
+settle
+target Soldier
+settle
+count 1 Soldier 1
+cast Disenchant > Grasp of Fate
+settle
+count 1 Soldier 1
+size exile 0
+=== Grasp of Fate 5: its owner leaves, the cards return
+players 3
+bf 0 Plains*3
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Grasp of Fate
+do
+cast Grasp of Fate
+settle
+target Grizzly Bears; Hill Giant
+settle
+size exile 2
+concede 0
+count 1 Grizzly Bears 1
+count 2 Hill Giant 1

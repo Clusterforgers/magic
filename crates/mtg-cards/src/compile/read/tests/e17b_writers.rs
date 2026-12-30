@@ -90,46 +90,47 @@ fn exiled_until_a_card_matches(#[case] json: String, #[case] clause: &str, #[cas
     assert_eq!(written(&json, clause), same, "{:?}", wordings(&json));
 }
 
-fn returned(kind: &str, counters: &str, plain_to: &str) -> String {
+/// A return of a target creature card that enters with `counters` when it is of `kind`, with `more` said of its entry.
+fn returned(kind: &str, counters: &str, more: &str) -> String {
     format!(
-        r#"{{"Spell":{{"effects":[{{"If":{{"condition":{{"CountOf":{{"op":"Ge","right":1,"selector":[{kind}],"subject":{{"Target":0}}}}}},"otherwise":[{{"Move":{{"to":{{"Battlefield":{plain_to}}},"what":{{"Target":0}}}}}}],"then":[{{"Move":{{"to":{{"Battlefield":{{"counters":{counters}}}}},"what":{{"Target":0}}}}}}]}}}}],"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"OwnedBy":"You"}},{{"In":"Graveyard"}}]}}}}]}}}}"#
+        r#"{{"Spell":{{"effects":[{{"Move":{{"to":{{"R6502BattlefieldAs":{{"becomes":[],"r122_typed_counters":[[[{kind}],{counters}]]{more}}}}},"what":{{"Target":0}}}}}}],"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"OwnedBy":"You"}},{{"In":"Graveyard"}}]}}}}]}}}}"#
     )
 }
 
 const HERO: &str = r#"{"Subtype":"Hero"}"#;
 const CREATURE: &str = r#"{"Type":"Creature"}"#;
-const TWO: &str = r#"[["+1/+1",2]]"#;
-const ONE: &str = r#"[["+1/+1",1]]"#;
+const TWO: &str = r#""+1/+1",2"#;
+const ONE: &str = r#""+1/+1",1"#;
 const RETURN: &str = "Return target creature card from your graveyard to the battlefield.";
 
 #[rstest]
 #[case::hero(
-    returned(HERO, TWO, "{}"),
+    returned(HERO, TWO, ""),
     "If a Hero enters this way, it enters with two additional +1/+1 counters on it.",
     true
 )]
 #[case::creature_after(
-    returned(CREATURE, TWO, "{}"),
+    returned(CREATURE, TWO, ""),
     "It enters with two additional +1/+1 counters on it if it's a creature.",
     true
 )]
 #[case::one_counter(
-    returned(CREATURE, ONE, "{}"),
+    returned(CREATURE, ONE, ""),
     "If a creature enters this way, it enters with an additional +1/+1 counter on it.",
     true
 )]
 #[case::other_kind(
-    returned(CREATURE, TWO, "{}"),
+    returned(CREATURE, TWO, ""),
     "If a Hero enters this way, it enters with two additional +1/+1 counters on it.",
     false
 )]
 #[case::other_count(
-    returned(HERO, ONE, "{}"),
+    returned(HERO, ONE, ""),
     "If a Hero enters this way, it enters with two additional +1/+1 counters on it.",
     false
 )]
 #[case::plain_tapped(
-    returned(HERO, TWO, r#"{"tapped":true}"#),
+    returned(HERO, TWO, r#","tapped":true"#),
     "If a Hero enters this way, it enters with two additional +1/+1 counters on it.",
     false
 )]

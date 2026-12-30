@@ -1,6 +1,7 @@
 //! `Effect::May`: a player may do the effects.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Pred, Ref, ZoneKind};
 use mtg_cards::value::Condition;
 use mtg_core::ids::PlayerId;
 
@@ -8,6 +9,7 @@ use super::put_counters::holders;
 use super::wrong_effect;
 use crate::characteristics::controller_of;
 use crate::choose::{Said, Target, pick_yes_no};
+use crate::decision::DecisionKind;
 use crate::resolve::{Bindings, Cx, Next, ResolveError, Run};
 use crate::wording;
 use crate::zones::Zone;
@@ -42,12 +44,22 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// yes: the controller by default, any seat otherwise. The effects then run; with no yes (or nobody to ask) they are
 /// skipped. The question reads as the effects do ("Draw a card?") when the words for them exist. Whether they were
 /// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
-/// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked.
+/// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked. Nor is
+/// anybody asked for something impossible (CR 608.2d, `impossible`); when only the hand shows that it is, the question
+/// comes and takes no yes, so the table learns nothing (`Nothing::InHand`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
     };
-    let players: Vec<PlayerId> = if unpayable(cx, effects)? {
+    let nothing = if *who == Ref::You {
+        nothing_to_choose(cx, effects)?
+    } else {
+        None
+    };
+    let players: Vec<PlayerId> = if nothing == Some(Nothing::InPlay)
+        || unpayable(cx, effects)?
+        || impossible(cx, effects)?
+    {
         Vec::new()
     } else {
         cx.scope
@@ -60,9 +72,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let asked = players.get(cx.journal().len()).copied();
     let text = asked
         .and_then(|player| super::chooser_words::may_for(cx, player, effects))
+        .or_else(|| asked.and_then(|_| super::w2d_villainous::ce7_either_question(effects)))
         .unwrap_or_else(|| wording::may(effects));
     Ok(match pick_yes_no(cx, &players, &text)? {
-        Said::Ask(decision) => Run::Ask(decision),
+        Said::Ask(mut decision) => {
+            if nothing == Some(Nothing::InHand)
+                && let DecisionKind::YesNo(options) = &mut decision.kind
+            {
+                options.only_no = true;
+                options.unseen = true;
+            }
+            Run::Ask(decision)
+        }
         Said::Done(yes) => Run::Done {
             events: Vec::new(),
             bound: std::iter::once((
@@ -89,6 +110,98 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             next: if yes { Next::Enter(0) } else { Next::Sibling },
         },
     })
+}
+
+/// Where nothing matches what may be moved or exiled.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Nothing {
+    /// In a hand, which the other players don't see.
+    InHand,
+    /// Where everyone sees it.
+    InPlay,
+}
+
+/// Whether the effects choose an object to move or exile and nothing matches ("you may put a creature card from your hand
+/// onto the battlefield" without one): that can't be done (CR 608.2d). "Up to" one can be none.
+fn nothing_to_choose(cx: &Cx<'_>, effects: &[Effect]) -> Result<Option<Nothing>, ResolveError> {
+    let [
+        Effect::Choose {
+            who: Ref::You,
+            from: Ref::Each(filter),
+            count,
+            bind,
+            ..
+        },
+        Effect::Move { what, .. } | Effect::Exile { what, .. },
+        ..,
+    ] = effects
+    else {
+        return Ok(None);
+    };
+    if !matches!(what, Ref::Bound(name) if name == bind)
+        || cx.scope.amount(&count.min)? < 1
+        || !cx.scope.matching(filter)?.is_empty()
+    {
+        return Ok(None);
+    }
+    let hand = |pred: &Pred| match pred {
+        Pred::In(zone) => *zone == ZoneKind::Hand,
+        Pred::AnyOf(either) => either.contains(&Pred::In(ZoneKind::Hand)),
+        _ => false,
+    };
+    Ok(Some(if filter.0.iter().any(hand) {
+        Nothing::InHand
+    } else {
+        Nothing::InPlay
+    }))
+}
+
+/// The question the engine words itself for a "you may" do `effects`; empty when the words of the card have to stand.
+pub fn may_words(effects: &[Effect]) -> String {
+    super::w2d_villainous::ce7_either_question(effects).unwrap_or_else(|| wording::may(effects))
+}
+
+/// Whether what may be done can't be: to tap what is tapped or gone, to untap what is untapped or gone, to draw more
+/// cards than a limit on draws leaves, or to put a sticker on without one to put (CR 608.2d). Only a single thing to do
+/// is read, with or without an "if you do".
+fn impossible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
+    if super::ce7_hosts::ce8_nothing_to_attach(cx, effects)? {
+        return Ok(true);
+    }
+    let [first, rest @ ..] = effects else {
+        return Ok(false);
+    };
+    if !rest.iter().all(|effect| {
+        matches!(
+            effect,
+            Effect::If {
+                condition: Condition::Performed,
+                ..
+            }
+        )
+    }) {
+        return Ok(false);
+    }
+    let nothing_to_turn = |what, tapped: bool| -> Result<bool, ResolveError> {
+        Ok(!cx.scope.live_objects(what)?.into_iter().any(|object| {
+            object.zone() == Zone::Battlefield
+                && object
+                    .permanent()
+                    .is_some_and(|permanent| permanent.tapped() != tapped)
+        }))
+    };
+    match first {
+        Effect::Tap { what, .. } => nothing_to_turn(what, true),
+        Effect::Untap { what, .. } => nothing_to_turn(what, false),
+        Effect::Draw { who, count, .. } => {
+            let wanted = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+            Ok(cx.scope.players(who)?.into_iter().any(|player| {
+                crate::rules::ep24_draws_left(cx.state(), player).is_some_and(|left| left < wanted)
+            }))
+        }
+        Effect::PutSticker { .. } => super::un34_stickers::clj2_none_to_put(cx, first),
+        _ => Ok(false),
+    }
 }
 
 /// Whether the effects are a cost and an "if you do" (CR 118.12) whose cost can't be carried out in full: fewer
@@ -157,7 +270,7 @@ fn unpayable(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game or who can't carry out in full the cost before an "if you do" (counters to remove from a source still there, cards to discard, permanents to sacrifice; CR 118.12, 118.3), and refuses another effect by name.
+    //! Goal: a "may" asks the player it names (the controller by default, any seat otherwise) the question in the words of its effects, goes into its effects on a yes and past them on a no, asks the players it names in turn order until one says yes, asks nobody who has left the game or who can't carry out in full the cost before an "if you do" (counters to remove from a source still there, cards to discard, permanents to sacrifice; CR 118.12, 118.3) or do anything of the one thing offered (tap the tapped, untap the untapped, draw past a limit; CR 608.2d), and refuses another effect by name.
     use rstest::rstest;
 
     use super::*;
@@ -237,7 +350,7 @@ mod tests {
         r#"{"May":{"effects":[{"Draw":{}},{"Discard":{}},{"LoseLife":{"amount":1}}]}}"#,
         "Draw a card, discard a card and lose 1 life?"
     )]
-    #[case::no_words_for_the_effect_yet(r#"{"May":{"effects":[{"Untap":{"what":"This"}}]}}"#, "")]
+    #[case::no_words_for_the_effect_yet(r#"{"May":{"effects":[{"Tap":{"what":"This"}}]}}"#, "")]
     #[case::done_by_someone_else(r#"{"May":{"effects":[{"Draw":{"who":"Opponents"}}]}}"#, "")]
     fn the_controller_is_asked_in_the_words_of_the_effects(#[case] json: &str, #[case] text: &str) {
         let asked = question(run_with(&game(2), vec![], &effect(json)).unwrap());
@@ -382,6 +495,96 @@ mod tests {
         )
         .unwrap();
         assert_eq!(question(run).0, ME);
+    }
+
+    /// The Source of seat 0 tapped or not, under a limit of one draw a turn when `limited`.
+    fn turned(tapped: bool, limited: bool) -> GameState {
+        let mut source =
+            mtg_cards::CardDefinition::new("Source").with_type(mtg_core::card::CardType::Artifact);
+        if limited {
+            source = source.with_rules(
+                serde_json::from_str(r#"{"Rule":{"rule":{"DrawLimit":{"who":"You","most":1}}}}"#)
+                    .unwrap(),
+            );
+        }
+        let mut game = state(
+            vec![Vec::new(); 2],
+            vec![vec![std::sync::Arc::new(source)], Vec::new()],
+        );
+        if tapped {
+            let object = game.zone(Zone::Battlefield)[0];
+            crate::fold::apply_event(&mut game, &crate::events::Event::PermanentTapped { object })
+                .unwrap();
+        }
+        game
+    }
+
+    #[rstest]
+    #[case::tap_the_untapped(r#"{"Tap":{"what":"This"}}"#, false, false, true)]
+    #[case::tap_the_tapped(r#"{"Tap":{"what":"This"}}"#, true, false, false)]
+    #[case::tap_nothing(r#"{"Tap":{"what":{"Bound":"gone"}}}"#, false, false, false)]
+    #[case::untap_the_untapped(r#"{"Untap":{"what":"This"}}"#, false, false, false)]
+    #[case::untap_the_tapped(r#"{"Untap":{"what":"This"}}"#, true, false, true)]
+    #[case::draw_within_the_limit(r#"{"Draw":{}}"#, false, true, true)]
+    #[case::draw_past_the_limit(r#"{"Draw":{"count":2}}"#, false, true, false)]
+    #[case::draw_without_a_limit(r#"{"Draw":{"count":2}}"#, false, false, true)]
+    #[case::someone_else_draws(r#"{"Draw":{"who":"Opponents","count":2}}"#, false, true, true)]
+    #[case::more_to_do(r#"{"Tap":{"what":"This"}},{"Draw":{}}"#, true, false, true)]
+    fn nobody_is_asked_for_the_impossible(
+        #[case] things: &str,
+        #[case] tapped: bool,
+        #[case] limited: bool,
+        #[case] asked: bool,
+    ) {
+        let game = turned(tapped, limited);
+        for then in [
+            "",
+            r#",{"If":{"condition":"Performed","then":[{"GainLife":{"amount":1}}]}}"#,
+        ] {
+            let may = effect(&format!(r#"{{"May":{{"effects":[{things}{then}]}}}}"#));
+            let run = run_with(&game, Vec::new(), &may).unwrap();
+            if asked {
+                assert_eq!(question(run).0, ME);
+            } else {
+                assert_eq!(went(run), Next::Sibling);
+            }
+        }
+    }
+
+    #[rstest]
+    #[case::from_a_hand_without_one("Hand", "Creature", 0, Some((true, true)))]
+    #[case::from_a_hand_with_one("Hand", "Creature", 1, Some((false, false)))]
+    #[case::from_a_graveyard_without_one("Graveyard", "Creature", 1, None)]
+    #[case::from_the_battlefield_with_one("Battlefield", "Creature", 0, Some((false, false)))]
+    #[case::from_the_battlefield_without_one("Battlefield", "Land", 0, None)]
+    fn a_choice_among_nothing_takes_no_yes(
+        #[case] zone: &str,
+        #[case] kind: &str,
+        #[case] held: usize,
+        #[case] question: Option<(bool, bool)>,
+    ) {
+        let game = GameState::from_setup(&crate::fixtures::setup(
+            vec![vec![creature("Held", 1, 1); held], vec![]],
+            vec![vec![creature("Source", 1, 1)], vec![]],
+        ))
+        .unwrap();
+        let source = game.objects().find(|o| o.card().name == "Source").unwrap();
+        let resolving = Resolving::begin(source.id());
+        let cx = Cx {
+            scope: Scope::announcing(&game, ME, source.reference()),
+            resolving: &resolving,
+        };
+        let may = format!(
+            r#"{{"May":{{"effects":[{{"Choose":{{"from":{{"Each":[{{"Type":"{kind}"}},{{"In":"{zone}"}},{{"OwnedBy":"You"}}]}},"as":"it"}}}},{{"Move":{{"what":{{"Bound":"it"}},"to":{{"Battlefield":{{}}}}}}}}]}}}}"#
+        );
+        let asked = match run(&cx, &serde_json::from_str(&may).unwrap()).unwrap() {
+            Run::Ask(decision) => match decision.kind {
+                DecisionKind::YesNo(options) => Some((options.only_no, options.unseen)),
+                other => panic!("{other:?}"),
+            },
+            _ => None,
+        };
+        assert_eq!(asked, question);
     }
 
     #[test]

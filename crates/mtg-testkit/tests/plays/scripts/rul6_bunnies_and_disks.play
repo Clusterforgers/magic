@@ -1,0 +1,395 @@
+=== Tempt with Bunnies 1, 2: asked in turn order, then all of them, then you
+players 4
+bf 0 Plains*3
+hand 0 Tempt with Bunnies
+do
+cast Tempt with Bunnies
+resolve
+ask yes-no 1
+y
+ask yes-no 2
+n
+ask yes-no 3
+y
+settle
+count 0 Rabbit 3
+count 1 Rabbit 1
+count 2 Rabbit 0
+count 3 Rabbit 1
+size hand 0 3
+size hand 1 1
+=== Kor Spiritdancer 1, 2: any Aura spell, before it resolves
+players 2
+bf 0 Kor Spiritdancer; Plains*2
+bf 1 Grizzly Bears
+lib 0 Forest*3
+hand 0 Pacifism
+do
+cast Pacifism > Grizzly Bears
+stack 2
+resolve
+y
+size hand 0 1
+stack 1
+settle
+pt Kor Spiritdancer 0/2
+=== Power Depot 2: its counter goes to an artifact creature from a land
+players 2
+bf 0 Memnite; Sylvan Safekeeper; Grizzly Bears
+hand 0 Power Depot
+do
+land Power Depot
+settle
+on Power Depot +1/+1 1
+isnt Power Depot Creature
+act Sylvan Safekeeper > Sylvan Safekeeper
+settle
+target Memnite
+settle
+y
+settle
+on Memnite +1/+1 1
+=== Generous Plunderer 1: the target of the second trigger once the Treasure is there
+players 2
+at 2 1 End
+bf 0 Generous Plunderer
+do
+until 3.Upkeep
+stack 1
+resolve
+y
+target p1
+stack 1
+count 0 Treasure 1
+settle
+count 1 Treasure 1
+tapped Treasure@1
+untapped Treasure@0
+=== Perpetual Timepiece 1: its only target gone, no shuffle
+players 2
+bf 0 Perpetual Timepiece; Wastes*2
+bf 1 Tormod's Crypt
+gy 0 Hill Giant
+lib 0 Forest*3
+do
+act Perpetual Timepiece#1 > gy:Hill Giant
+pass
+act Tormod's Crypt > p0
+settle
+noevent Shuffled
+size lib 0 3
+=== Perpetual Timepiece 1: without a target it shuffles
+players 2
+bf 0 Perpetual Timepiece; Wastes*2
+gy 0 Hill Giant
+lib 0 Forest*3
+do
+act Perpetual Timepiece#1 > -
+settle
+event Shuffled
+size lib 0 3
+=== Quartzwood Crasher 1, 2: unblocked in full, blocked only what tramples over
+players 2
+bf 0 Quartzwood Crasher; Elder Gargaroth; Hill Giant
+bf 1 Hill Giant
+do
+until Att
+attack Quartzwood Crasher>1; Elder Gargaroth>1; Hill Giant>1
+mode 1
+settle
+until Blk
+block Hill Giant>Quartzwood Crasher
+until Dmg
+damage Hill Giant=3
+settle
+life 1 8
+pt Dinosaur Beast 9/9
+=== Rise of the Witch-king 1: the active player first, all at the same time
+players 3
+bf 0 Swamp*2; Forest*2; Blood Artist; Memnite
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Ornithopter; Hill Giant
+hand 0 Rise of the Witch-king
+do
+cast Rise of the Witch-king
+settle
+ask choose-cards 0
+cards Blood Artist
+ask choose-cards 1
+cards Grizzly Bears
+ask choose-cards 2
+cards Ornithopter
+settle
+target p1
+target p1
+target p1
+settle
+life 1 17
+=== Auton Soldier 5, 6, 7: the tokens keep the exceptions and enter together
+players 4
+bf 0 Island*6
+bf 1 Mulldrifter !p1
+lib 0 Forest*12
+hand 0 Auton Soldier
+do
+cast Auton Soldier
+settle
+cards Mulldrifter
+settle
+size hand 0 2
+is Mulldrifter@0 Artifact
+until 5.Att
+attack Mulldrifter@0>1
+settle
+opt 0
+opt 0
+stack 2
+settle
+count 0 Mulldrifter 3
+is Mulldrifter@0~2 Artifact
+pt Mulldrifter@0~2 2/2
+size hand 0 7
+until 5.Main2
+count 0 Mulldrifter 1
+=== Sakashima the Impostor 2, 3: gone before the end step, back again as itself it stays
+players 2
+bf 0 Island*8; Plains*2
+bf 1 Hill Giant
+hand 0 Sakashima the Impostor; Ephemerate
+do
+cast Sakashima the Impostor
+settle
+cards Hill Giant
+settle
+pt Sakashima the Impostor 3/3
+act Sakashima the Impostor
+settle
+cast Ephemerate > Sakashima the Impostor
+settle
+cards -
+settle
+pt Sakashima the Impostor 3/1
+cannot act Sakashima the Impostor
+until End
+settle
+count 0 Sakashima the Impostor 1
+=== Archangel of Tithes 1: a creature that must attack may stay for the price
+players 2
+at 2 1 Main1
+bf 0 Archangel of Tithes
+bf 1 Juggernaut; Mountain*2
+do
+until 2.Att
+attack -
+=== Archangel of Tithes 1: attacking, a block costs one
+players 2
+bf 0 Archangel of Tithes; Hill Giant
+bf 1 Grizzly Bears; Memnite; Forest
+do
+until Att
+attack Archangel of Tithes>1; Hill Giant>1
+until Blk
+refuse block Grizzly Bears>Hill Giant; Memnite>Hill Giant
+=== Emeria Shepherd 1: a Plains put by a spell counts too
+players 2
+bf 0 Emeria Shepherd; Forest*2
+gy 0 Hill Giant
+lib 0 Plains; Forest*3
+hand 0 Rampant Growth
+do
+cast Rampant Growth
+settle
+cards Plains
+settle
+target gy:Hill Giant
+settle
+y
+settle
+count 0 Hill Giant 1
+=== Archfiend of Despair 3: two of them, the second takes the loss of the first too
+players 2
+bf 0 Archfiend of Despair*2; Mountain
+bf 1 Zuran Orb; Forest
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+until End
+settle
+life 1 8
+=== Singularity Rupture 1: every target gone, no creature dies
+players 2
+bf 0 Island; Swamp*5; Grizzly Bears
+bf 1 Leyline of Sanctity; Hill Giant
+lib 1 Forest*9
+hand 0 Singularity Rupture
+do
+refuse cast Singularity Rupture > p1
+=== Singularity Rupture 1: without targets the creatures die
+players 2
+bf 0 Island; Swamp*5; Grizzly Bears
+bf 1 Hill Giant
+lib 1 Forest*9
+hand 0 Singularity Rupture
+do
+cast Singularity Rupture > -
+settle
+count 1 Hill Giant 0
+size lib 1 9
+=== Halana and Alena, Partners 1: a negative power puts no counters
+players 2
+bf 0 Halana and Alena, Partners; Grizzly Bears !p2; Forest
+hand 0 Shrink
+do
+until Begin
+target Grizzly Bears
+cast Shrink > Halana and Alena, Partners
+settle
+pt Halana and Alena, Partners -3/3
+on Grizzly Bears +1/+1 2
+on Grizzly Bears -1/-1 0
+is Grizzly Bears Haste
+=== Nevinyrral's Disk 1: destroyed with the rest, gone already the rest goes
+players 2
+bf 0 Nevinyrral's Disk; Wastes; Grizzly Bears
+bf 1 Mountain*2; Hill Giant
+hand 1 Smash to Smithereens
+do
+act Nevinyrral's Disk
+pass
+cast Smash to Smithereens > Nevinyrral's Disk
+settle
+count 1 Hill Giant 0
+count 0 Grizzly Bears 0
+life 0 17
+=== One with the Multiverse 5: two of them, two free spells
+players 2
+bf 0 One with the Multiverse*2
+hand 0 Hill Giant*3
+do
+cast Hill Giant~1
+settle
+cast Hill Giant
+settle
+count 0 Hill Giant 2
+cannot cast Hill Giant
+=== Mycosynth Lattice 1: an Aura that becomes a creature falls off and dies
+players 2
+bf 0 March of the Machines; Grizzly Bears; Pacifism !a0.1; Wastes*6
+hand 0 Mycosynth Lattice
+do
+cast Mycosynth Lattice
+settle
+zone gy 0 Pacifism; Wastes*6
+count 0 Grizzly Bears 1
+pt Mycosynth Lattice 6/6
+=== Mycosynth Lattice 2: a spell on the stack is no artifact, but colorless
+players 2
+bf 0 Mycosynth Lattice; Forest*2
+bf 1 Island*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+isnt stack:Grizzly Bears Artifact
+isnt stack:Grizzly Bears Green
+settle
+is Grizzly Bears Artifact
+isnt Grizzly Bears Green
+=== Mycosynth Lattice 4: colorless mana pays for a color, a restriction stays
+players 2
+bf 0 Mycosynth Lattice; Wastes*2; Mishra's Workshop
+hand 0 Counterspell; Grizzly Bears; Hill Giant
+do
+cannot cast Hill Giant
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Sangromancer 1: it dies with two others, three life for each
+players 2
+bf 0 Sangromancer; Plains*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+y
+settle
+y
+settle
+life 0 26
+=== Sheoldred // The True Scriptures 3: the graveyard emptied, it returns all the same
+players 3
+bf 0 Sheoldred // The True Scriptures; Swamp*5
+bf 1 Tormod's Crypt; Hill Giant
+bf 2 Grizzly Bears
+gy 1 Forest*8
+do
+act Sheoldred
+pass
+act Tormod's Crypt > p1
+settle
+count 0 The True Scriptures 1
+target Hill Giant; Grizzly Bears
+settle
+count 1 Hill Giant 0
+count 2 Grizzly Bears 0
+=== Sheoldred // The True Scriptures 1: the opponents in turn order, at the same time
+players 3
+bf 0 Swamp*5
+bf 1 Blood Artist; Hill Giant
+bf 2 Grizzly Bears; Memnite
+hand 0 Sheoldred // The True Scriptures
+do
+cast Sheoldred
+settle
+ask choose-cards 1
+cards Blood Artist
+ask choose-cards 2
+cards Memnite
+settle
+target p0
+target p0
+settle
+life 0 18
+=== Serra's Emissary 2: the choice comes as it enters, before anybody may act
+players 2
+bf 0 Plains*7
+bf 1 Mountain*3
+hand 0 Serra's Emissary
+hand 1 Shock
+do
+cast Serra's Emissary
+pass
+pass
+ask choose-option 0
+opt Instant
+pass
+cast Shock
+refuse target Serra's Emissary
+refuse target p0
+target p1
+=== Airbender Ascension 6: airbent, a card with X is cast with X as 0
+players 2
+bf 0 Plains*4; Voracious Hydra !p4
+hand 0 Airbender Ascension
+do
+cast Airbender Ascension
+settle
+target Voracious Hydra
+settle
+zone exile Voracious Hydra
+cast exile:Voracious Hydra
+settle
+=== Airbender Ascension 2: a token is not cast again
+players 2
+bf 0 Plains*4
+hand 0 Airbender Ascension; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Airbender Ascension
+settle
+target Soldier~1
+settle
+size exile 0
+count 0 Soldier 1

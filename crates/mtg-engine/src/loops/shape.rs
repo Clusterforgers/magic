@@ -189,7 +189,7 @@ pub(crate) fn alike(first: &Counts, second: &Counts, third: &Counts) -> bool {
 }
 
 /// What a permanent holds that a loop may wear down: its zone-change counter, the damage marked on it and its counters.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Worn {
     object: ObjectRef,
     damage: i64,

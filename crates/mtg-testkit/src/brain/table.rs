@@ -10,12 +10,15 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameState};
 
+use super::knobs::{Rule, follows};
+use super::later;
 use super::seen::Seen;
 
 /// Whether what outlasts the turn is alike in `before` and `after` for `seat`: life, counters, the count of every zone
-/// (its own hand and graveyard together) and every permanent by name. A token that took another number is the same.
+/// (its own hand and graveyard together), the turns on top that wait and every permanent by name. A token that took another number is the same.
 pub fn alike(before: &Engine, after: &Engine, seat: PlayerId) -> bool {
-    players(before, seat) == players(after, seat) && permanents(before) == permanents(after)
+    players(before, seat) == players(after, seat)
+        && permanents(before, seat) == permanents(after, seat)
 }
 
 /// Whether nothing a player would see differs between `idle` and `done` but the seat's own mana, taps and spent card.
@@ -60,8 +63,10 @@ pub fn same_table(idle: &Engine, done: &Engine, seat: PlayerId) -> bool {
     }
     let (old, new) = (Seen::new(a, seat), Seen::new(b, seat));
     let kept: BTreeSet<ObjectId> = new.own_hand().iter().copied().collect();
-    if new.own_hand().len() == old.own_hand().len()
-        && !old.own_hand().iter().all(|id| kept.contains(id))
+    let more = follows(Rule::Recalls) && new.own_hand().len() > old.own_hand().len();
+    if more
+        || new.own_hand().len() == old.own_hand().len()
+            && !old.own_hand().iter().all(|id| kept.contains(id))
     {
         return false;
     }
@@ -119,14 +124,14 @@ fn players(engine: &Engine, seat: PlayerId) -> Vec<(i32, bool, [usize; 4], Strin
             player.life(),
             player.is_in_game(),
             counts,
-            format!("{counters:?}"),
+            format!("{counters:?} {}", later::set_up(state, id)),
         )
     };
     state.players().iter().map(of).collect()
 }
 
-/// Every permanent by its name, controller, counters and what it is attached to.
-fn permanents(engine: &Engine) -> Vec<String> {
+/// Every permanent by its name, controller, counters, what it is attached to and what it has become.
+fn permanents(engine: &Engine, seat: PlayerId) -> Vec<String> {
     let state = engine.state();
     let name = |id: ObjectId| state.object(id).map(|object| object.card().name.as_str());
     let of = |id: &ObjectId| {
@@ -135,9 +140,10 @@ fn permanents(engine: &Engine) -> Vec<String> {
         let counters: Vec<_> = on.counters().collect();
         let host = on.attached_to().and_then(|host| name(host.id));
         Some(format!(
-            "{} {:?} {counters:?} {host:?}",
+            "{} {:?} {counters:?} {host:?} {:?}",
             object.card().name,
-            object.controller()
+            object.controller(),
+            later::became(state, *id, seat)
         ))
     };
     state

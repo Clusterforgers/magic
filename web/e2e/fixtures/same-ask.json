@@ -1,0 +1,963 @@
+{
+  "decision": {
+    "kind": {
+      "YesNo": {
+        "source": 77
+      }
+    },
+    "player": 0
+  },
+  "asking": {
+    "ability": 1,
+    "cause": {
+      "entered": true,
+      "name": "Smoke Creature 7",
+      "object": 8
+    },
+    "name": "Charismatic Conqueror",
+    "question": "Tap Smoke Creature 7?",
+    "resolving": true,
+    "source": 77,
+    "stack": 80,
+    "text": "Whenever an artifact or creature an opponent controls enters untapped, they may tap that permanent. If they don't, you create a 1/1 white Vampire creature token with lifelink.",
+    "yes": "Tap",
+    "same": 9
+  },
+  "state": {
+    "battlefield": {
+      "cards": [23, 12, 33, 64, 20, 58, 74, 24, 68, 35, 25, 69, 27, 16, 32, 15, 10, 1, 6, 67, 77, 8],
+      "count": 22
+    },
+    "combat": {
+      "attackers": [],
+      "attackers_declared": false,
+      "blockers_declared": []
+    },
+    "combat_forecast": null,
+    "exile": {
+      "cards": [],
+      "count": 0
+    },
+    "first_player": 0,
+    "format": "normal",
+    "objects": [
+      {
+        "abilities": [],
+        "colors": ["Green"],
+        "controller": 0,
+        "id": 1,
+        "mana_cost": [
+          {
+            "Generic": 3
+          }
+        ],
+        "name": "Smoke Creature 14",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": 3,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 4,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["Black"],
+        "controller": 0,
+        "id": 3,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 12",
+        "owner": 0,
+        "permanent": null,
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": {
+          "Hand": 0
+        }
+      },
+      {
+        "abilities": [],
+        "colors": ["Green"],
+        "controller": 0,
+        "id": 6,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 9",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["Black"],
+        "controller": 0,
+        "id": 8,
+        "mana_cost": [
+          {
+            "Generic": 2
+          }
+        ],
+        "name": "Smoke Creature 7",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": true,
+          "tapped": false
+        },
+        "power": 2,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 3,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["White"],
+        "controller": 0,
+        "id": 10,
+        "mana_cost": [
+          {
+            "Generic": 3
+          }
+        ],
+        "name": "Smoke Creature 5",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": 3,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 4,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["Red"],
+        "controller": 0,
+        "id": 12,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 3",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["White"],
+        "controller": 0,
+        "id": 15,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 0",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": [],
+        "controller": 0,
+        "id": 16,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Enchantment 1",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": null,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": null,
+        "types": ["Enchantment"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 20,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 23,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 24,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 25,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 27,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 32,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 33,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 0,
+        "id": 35,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 0,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["Green"],
+        "controller": 1,
+        "id": 46,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 9",
+        "owner": 1,
+        "permanent": null,
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": {
+          "Graveyard": 1
+        }
+      },
+      {
+        "abilities": [],
+        "colors": ["Red"],
+        "controller": 1,
+        "id": 52,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Creature 3",
+        "owner": 1,
+        "permanent": null,
+        "power": 1,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": {
+          "Graveyard": 1
+        }
+      },
+      {
+        "abilities": [],
+        "colors": [],
+        "controller": 1,
+        "id": 58,
+        "mana_cost": [
+          {
+            "Generic": 1
+          }
+        ],
+        "name": "Smoke Enchantment 0",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": false
+        },
+        "power": null,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": null,
+        "types": ["Enchantment"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 1,
+        "id": 64,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 1,
+        "id": 67,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 1,
+        "id": 68,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 1,
+        "id": 69,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [
+          {
+            "Mana": {
+              "produces": "White"
+            }
+          }
+        ],
+        "activated": [
+          {
+            "cost": "{T}",
+            "effect": "Add {W}.",
+            "mana": true,
+            "ways": [
+              {
+                "mana": ["White"]
+              }
+            ]
+          }
+        ],
+        "colors": [],
+        "controller": 1,
+        "id": 74,
+        "mana_cost": null,
+        "name": "Plains",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": false,
+          "tapped": true
+        },
+        "power": null,
+        "subtypes": ["Plains"],
+        "supertypes": ["Basic"],
+        "toughness": null,
+        "types": ["Land"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["White"],
+        "controller": 1,
+        "id": 77,
+        "keywords": ["Vigilance"],
+        "mana_cost": [
+          {
+            "Generic": 1
+          },
+          {
+            "Colored": "White"
+          }
+        ],
+        "name": "Charismatic Conqueror",
+        "owner": 1,
+        "permanent": {
+          "damage": 0,
+          "summoning_sick": true,
+          "tapped": false
+        },
+        "power": 2,
+        "subtypes": ["Vampire", "Soldier"],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": "Battlefield"
+      },
+      {
+        "abilities": [],
+        "colors": ["White"],
+        "controller": 1,
+        "id": 79,
+        "keywords": ["Vigilance"],
+        "mana_cost": [
+          {
+            "Generic": 1
+          },
+          {
+            "Colored": "White"
+          }
+        ],
+        "name": "Charismatic Conqueror",
+        "owner": 1,
+        "permanent": null,
+        "power": 2,
+        "subtypes": ["Vampire", "Soldier"],
+        "supertypes": [],
+        "toughness": 2,
+        "types": ["Creature"],
+        "zone": {
+          "Graveyard": 1
+        }
+      },
+      {
+        "abilities": [],
+        "colors": [],
+        "controller": 1,
+        "id": 80,
+        "kind": "Ability",
+        "mana_cost": null,
+        "name": "Charismatic Conqueror",
+        "owner": 1,
+        "permanent": null,
+        "power": null,
+        "rules_text": "Whenever an artifact or creature an opponent controls enters untapped, they may tap that permanent. If they don't, you create a 1/1 white Vampire creature token with lifelink.",
+        "source": 77,
+        "subtypes": [],
+        "supertypes": [],
+        "toughness": null,
+        "trigger": {
+          "objects": ["Smoke Creature 7"]
+        },
+        "types": [],
+        "zone": "Stack"
+      }
+    ],
+    "players": [
+      {
+        "bank": 0,
+        "command": {
+          "cards": [],
+          "count": 0
+        },
+        "connected": true,
+        "graveyard": {
+          "cards": [],
+          "count": 0
+        },
+        "hand": {
+          "cards": [3],
+          "count": 1
+        },
+        "library": {
+          "cards": null,
+          "count": 24
+        },
+        "life": 17,
+        "lost": null,
+        "mana": {
+          "counts": [0, 0, 0, 0, 0, 0]
+        },
+        "mana_now": {
+          "kinds": [1, 0, 0, 0, 0, 0],
+          "parts": [
+            {
+              "count": 1,
+              "from": "Lands",
+              "mana": 1
+            }
+          ],
+          "total": 1
+        },
+        "mulligan": "Kept",
+        "mulligans": 1,
+        "seat": 0,
+        "turn_time_ms": 0
+      },
+      {
+        "bank": 0,
+        "command": {
+          "cards": [],
+          "count": 0
+        },
+        "connected": true,
+        "graveyard": {
+          "cards": [79, 46, 52],
+          "count": 3
+        },
+        "hand": {
+          "cards": null,
+          "count": 6
+        },
+        "library": {
+          "cards": null,
+          "count": 24
+        },
+        "life": 9,
+        "lost": null,
+        "mana": {
+          "counts": [0, 0, 0, 0, 0, 0]
+        },
+        "mulligan": "Kept",
+        "mulligans": 1,
+        "seat": 1,
+        "turn_time_ms": 0
+      }
+    ],
+    "priority": {
+      "holder": 1,
+      "passed": [0, 1]
+    },
+    "result": null,
+    "stack": {
+      "cards": [80],
+      "count": 1
+    },
+    "stage": "Turns",
+    "turn": {
+      "active": 0,
+      "lands_played": 0,
+      "number": 21,
+      "round": 11,
+      "step": "Main1"
+    },
+    "viewer": 0
+  }
+}

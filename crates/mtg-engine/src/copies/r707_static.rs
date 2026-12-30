@@ -39,12 +39,24 @@ impl CopyEffect {
     }
 }
 
+/// Whether an ability with these changes to permanents keeps a permanent a copy of another object.
+pub(crate) fn keeps(mods: &[Wanted]) -> bool {
+    mods.iter()
+        .any(|wanted| matches!(wanted, Wanted::R707CopyOf { .. }))
+}
+
+/// Whether a card with this definition prints an ability that does.
+pub(super) fn keeps_copies(definition: &mtg_cards::CardDefinition) -> bool {
+    crate::ability_reader::rules_of_every_face(definition)
+        .any(|rules| matches!(&**rules, Ability::Static { mods, .. } if keeps(mods)))
+}
+
 /// The copies the static copy abilities of the permanents on the battlefield make now, read from their cards' own rules
 /// (the face shown), so a copy that took the ability away keeps it going.
 fn made(state: &GameState) -> Vec<Made> {
     let mut found = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state.object(id) else {
+        let Some(object) = state.object(id).filter(|object| object.facts.keeps_copy()) else {
             continue;
         };
         // The card as printed, not the copy it may be under: the copy does not take its own ability away.
@@ -60,10 +72,7 @@ fn made(state: &GameState) -> Vec<Made> {
                 continue;
             };
             // Most static abilities copy nothing, and a condition can count a whole zone.
-            if !mods
-                .iter()
-                .any(|wanted| matches!(wanted, Wanted::R707CopyOf { .. }))
-            {
+            if !keeps(mods) {
                 continue;
             }
             let scope = Scope::announcing(
@@ -109,7 +118,8 @@ fn made(state: &GameState) -> Vec<Made> {
 /// The `CopyEnded` events of the static copies no static ability makes any more, then the `BecameCopy` events of those
 /// it makes that are not yet in place (CR 613.2a): the objects copied are read as they are now.
 pub(crate) fn r707_static_copies(state: &GameState) -> Vec<Event> {
-    if !state.statics_possible {
+    if !state.possible.keeps_copies {
+        debug_assert!(made(state).is_empty(), "a copy is made that was not noted");
         return Vec::new();
     }
     let made = made(state);
@@ -131,6 +141,7 @@ pub(crate) fn r707_static_copies(state: &GameState) -> Vec<Event> {
                     next_turn_of: None,
                     attached_by: None,
                     r6104_tapped: None,
+                    ce8_left: None,
                     r707_static: Some(by),
                     r513_end_step: false,
                 });
@@ -159,6 +170,7 @@ pub(crate) fn r707_static_copies(state: &GameState) -> Vec<Event> {
             until_next_turn_of: None,
             attached_by: None,
             r6104_while_tapped: None,
+            ce8_until_left: None,
             r707_static: Some(it.source),
             r115_until_face_down: false,
             r513_until_end_step: false,

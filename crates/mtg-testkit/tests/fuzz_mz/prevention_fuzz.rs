@@ -13,7 +13,7 @@ use rstest::rstest;
 
 /// Games per table size; override with `MTG_FUZZ_GAMES`.
 fn games() -> u64 {
-    fuzz_games(16)
+    fuzz_games(24)
 }
 
 /// What a campaign saw the shields do.

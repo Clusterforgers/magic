@@ -5,7 +5,9 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use mtg_cards::assemble::{FACES, Lowered, PLAIN_MANA_ABILITY, X_COST, assemble, lower};
+use mtg_cards::assemble::{
+    FACES, Lowered, PLAIN_MANA_ABILITY, X_COST, as_printed, assemble, lower,
+};
 use mtg_cards::load::Library;
 use mtg_cards::mana::ManaCostX;
 use mtg_cards::support::{Caps, Support};
@@ -242,6 +244,28 @@ fn a_vanilla_or_basic_card_is_verified_without_a_rules_file() {
     }
 }
 
+/// The rules with every step that does several at once taken apart into those.
+fn one_by_one(value: serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    match value {
+        Value::Array(steps) => Value::Array(
+            (steps.into_iter())
+                .flat_map(|step| match step.pointer("/Together/effects").cloned() {
+                    Some(Value::Array(parts)) => parts,
+                    _ => vec![step],
+                })
+                .map(one_by_one)
+                .collect(),
+        ),
+        Value::Object(fields) => Value::Object(
+            (fields.into_iter())
+                .map(|(name, inside)| (name, one_by_one(inside)))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
 #[test]
 fn rules_are_attached_only_when_the_support_record_says_the_engine_runs_them() {
     let library = library();
@@ -280,7 +304,11 @@ fn rules_are_attached_only_when_the_support_record_says_the_engine_runs_them() {
                 };
                 let lowered: Vec<Lowered> = rules.faces[..faces]
                     .iter()
-                    .flat_map(|face| face.abilities.iter().filter_map(lower))
+                    .zip(&printed.faces)
+                    .flat_map(|(face, print)| {
+                        let played = |ability| lower(&as_printed(ability, &print.oracle_text));
+                        face.abilities.iter().filter_map(played)
+                    })
                     .collect();
                 assert!(
                     carried
@@ -296,10 +324,21 @@ fn rules_are_attached_only_when_the_support_record_says_the_engine_runs_them() {
                 };
                 // A Siege has the rules of its subtype besides those of its file (CR 310.11).
                 let siege = mtg_cards::assemble::siege_rules(shown);
+                // The steps one verb does at once are one step (`rul5_tokens_together`).
+                let steps = |r: &std::sync::Arc<mtg_cards::ability::Ability>| {
+                    one_by_one(serde_json::to_value(&**r).unwrap())
+                };
+                let filed: Vec<_> = (lowered.iter())
+                    .filter_map(|l| match l {
+                        Lowered::Rules(r) => Some(steps(r)),
+                        Lowered::Mana(_) => None,
+                    })
+                    .collect();
                 assert!(
                     shown.rules.iter().all(|r| fused(r)
                         || siege.contains(r)
-                        || lowered.contains(&Lowered::Rules(r.clone()))),
+                        || lowered.contains(&Lowered::Rules(r.clone()))
+                        || filed.contains(&steps(r))),
                     "{}: carries more rules than it has",
                     record.name
                 );

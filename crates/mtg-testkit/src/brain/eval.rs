@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
+use mtg_engine::characteristics::goaded_by;
 
 use super::knobs::{Rule, follows};
+use super::later;
 use super::seen::{Body, Seen};
 use super::threat::{engine_value, held_interaction};
 
@@ -51,7 +53,7 @@ pub fn life_loss(life: i32, damage: i32) -> f64 {
 
 /// What a creature is worth: its body, its combat keywords, its other rules and its cost.
 pub fn creature_value(body: &Body) -> f64 {
-    let power = f64::from(body.power());
+    let power = f64::from(body.strength());
     let toughness = f64::from(body.toughness());
     let keys = body.keys;
     let mut value = 1.0 + 1.5 * power + toughness;
@@ -377,14 +379,18 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     if seen.library_size(player) == 0 {
         terms.fixed -= 30.0;
     }
+    terms.fixed += later::worth(seen, player);
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
         terms.board += permanent_value(body) + engine_value(seen, body, bodies);
+        if follows(Rule::Stages) {
+            terms.fixed += later::abilities(seen, body);
+        }
         if body.source {
             sources += 1;
         }
         if body.is_creature() && !body.keys.defender && !body.cant_attack {
-            let power = f64::from(body.power().max(0));
+            let power = f64::from(body.strength().max(0));
             terms.power += power;
             if body.keys.flying || body.keys.menace || body.keys.trample {
                 terms.evasion += power;
@@ -400,6 +406,17 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
 /// menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its attackers stay
 /// tapped through the other team's turn); otherwise its creatures untap first.
 pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32) -> i32 {
+    // A creature goaded by the defender attacks another player if there is one.
+    let elsewhere = follows(Rule::Goads)
+        && seen
+            .alive()
+            .into_iter()
+            .any(|player| ![attackers, defender].contains(&seen.team_of(player)));
+    let goaded = |body: &Body| {
+        let by = goaded_by(seen.state(), body.id);
+        by.into_iter()
+            .any(|player| seen.team_of(player) == defender)
+    };
     let mut attacking: Vec<&Body> = bodies
         .iter()
         .filter(|body| {
@@ -407,9 +424,10 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
                 && !body.keys.defender
                 && !body.cant_attack
                 && seen.team_of(body.controller) == attackers
+                && !(elsewhere && goaded(body))
         })
         .collect();
-    attacking.sort_by_key(|body| std::cmp::Reverse(body.power()));
+    attacking.sort_by_key(|body| std::cmp::Reverse(body.strength()));
     let defending_now = bodies
         .iter()
         .find(|body| seen.team_of(body.controller) == defender)
@@ -438,7 +456,7 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
                 blockers.remove(at);
             }
         } else {
-            through += attacker.power() * if attacker.keys.double_strike { 2 } else { 1 };
+            through += attacker.strength() * if attacker.keys.double_strike { 2 } else { 1 };
         }
     }
     through
@@ -525,6 +543,7 @@ mod tests {
             keys,
             cant_attack: false,
             cant_block: false,
+            by_toughness: false,
         }
     }
 

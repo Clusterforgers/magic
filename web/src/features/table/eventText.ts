@@ -49,6 +49,8 @@ import { wentBackLine } from './goBackText'
 import { loopDrawLine, loopOfferLine, loopSummaryLine } from './loopText'
 import { hauntWords } from './campaign/haunt'
 import { granterAbility, granterClause, granterHolder, granterName, granterOfOrigin } from './granter'
+import { withSeatNames } from './prompt/seatWords'
+import { joinWords, targetName } from './nameWords'
 
 /** How the log names things; both fall back to a plain word when the thing is unknown. */
 export interface EventNames {
@@ -158,13 +160,6 @@ const QUOTE_CHARS = 160
 /** A clause of a card's rules in quotes, cut at `QUOTE_CHARS`. */
 export const quoted = (text: string): string =>
   `“${text.length > QUOTE_CHARS ? `${text.slice(0, QUOTE_CHARS - 1)}…` : text}”`
-
-/** "A", "A and B", "A, B and C". */
-export function joinWords(items: readonly string[]): string {
-  const last = items.at(-1)
-  if (last === undefined) return ''
-  return items.length === 1 ? last : `${items.slice(0, -1).join(', ')} and ${last}`
-}
 
 function keywordWords(keyword: unknown): string {
   const tag = typeof keyword === 'string' ? keyword : (Object.keys(Object(keyword))[0] ?? '')
@@ -406,6 +401,10 @@ function durationWords(
     UntilEndOfCombatOnYourNextTurn: " until end of combat on their controller's next turn",
     WhileSourceOnBattlefield:
       source === null ? ' while its source stays' : ` while ${n.card(source.id)} stays`,
+    Ce7UntilSourceLeaves:
+      source === null
+        ? ' until its source leaves the battlefield'
+        : ` until ${n.card(source.id)} leaves the battlefield`,
     WhileSourceAttached:
       source === null ? ' while its source stays attached' : ` while ${n.card(source.id)} stays attached`,
     WhileYouControlSource:
@@ -562,11 +561,6 @@ function attackTarget(target: AttackTarget, n: EventNames): string {
 
 function damageTarget(target: DamageTarget, n: EventNames): string {
   return 'Player' in target ? n.seat(target.Player) : n.card(target.Object)
-}
-
-/** The name of a player or an object a spell, ability or effect names. */
-export function targetName(target: Target, n: EventNames): string {
-  return 'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)
 }
 
 /** " targeting A and B" for the targets of a spell or ability (each once), and nothing when it has none. */
@@ -848,7 +842,10 @@ function askedWords(choice: Choice, resolving: ObjectId | undefined, n: EventNam
 function optionWords(option: ChoiceOption, n: EventNames): string {
   if ('Player' in option) return n.seat(option.Player)
   if ('Color' in option) return option.Color.toLowerCase()
-  if ('Label' in option) return /\s/.test(option.Label) ? `“${option.Label}”` : option.Label
+  if ('Label' in option) {
+    const label = withSeatNames(option.Label, n.seat)
+    return /\s/.test(label) ? `“${label}”` : label
+  }
   if ('Side' in option) return option.Side.toLowerCase()
   return 'in secret'
 }
@@ -864,6 +861,13 @@ function describeChoice(choice: Choice, n: EventNames): string {
   if ('Option' in choice) return `chooses option ${choice.Option + 1}`
   if ('Vote' in choice) return 'chooses in secret'
   if ('SecretNumber' in choice) return `secretly chooses ${choice.SecretNumber}`
+  if ('Division' in choice) {
+    const parts = choice.Division.filter(([, share]) => share > 0).map(
+      ([target, share]) =>
+        `${share} at ${'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)}`,
+    )
+    return `sends the tokens: ${joinWords(parts)}`
+  }
   return 'chooses which effect applies first'
 }
 
@@ -906,6 +910,7 @@ const STATE_RULE: Record<Exclude<StateRule, { Died: unknown }>, string> = {
   UnattachedAura: ', attached to nothing',
   ZeroDefense: ' (0 defense)',
   ExtraRole: ' (a newer Role)',
+  WorldRule: ' (a newer world)',
   Unnamed: '',
 }
 
@@ -1250,6 +1255,10 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return quiet(`${n.seat(event.P170bContraptionDeckShuffled.player)} shuffles their Contraption deck`)
   if ('R111GraveyardOrdered' in event)
     return line(`${n.seat(event.R111GraveyardOrdered.player)} reorders their graveyard`)
+  if ('Ce8GraveTogether' in event) {
+    const { player, cards: together } = event.Ce8GraveTogether
+    return quiet(`${cards(together.length)} go to ${n.seat(player)}'s graveyard at the same time`)
+  }
   if ('HandDealt' in event) {
     return line(`${n.seat(event.HandDealt.player)} is dealt ${cards(event.HandDealt.cards.length)}`)
   }
@@ -1511,6 +1520,13 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   }
   if ('DungeonCompleted' in event) {
     return line(`${n.seat(event.DungeonCompleted.player)} completes a dungeon`)
+  }
+  if ('RadiationBegan' in event) {
+    return line(`Radiation will mill ${n.seat(event.RadiationBegan.player)}'s cards at their main phases`)
+  }
+  if ('Ce8WorldsTogether' in event) {
+    const names = event.Ce8WorldsTogether.objects.map((id) => n.card(id)).join(', ')
+    return line(`${names} become world permanents at the same time`)
   }
   if ('SpeedChanged' in event) {
     const { player, speed } = event.SpeedChanged

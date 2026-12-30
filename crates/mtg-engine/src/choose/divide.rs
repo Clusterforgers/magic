@@ -1,14 +1,16 @@
 //! `DivideAmount`: how a spell or ability divides damage or counters among its targets (CR 601.2d).
 //!
 //! The division is kept in `Choices.division`, in the order of the targets. A single target gets the whole amount
-//! without a question.
+//! without a question. An effect asks the same way how many of the tokens it makes attack each player or planeswalker
+//! (`aimed`, CR 508.4).
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
-use super::Target;
+use super::{Choice, Target};
 use crate::answers::Outcome;
 use crate::error::{EngineError, IllegalAnswer};
+use crate::events::Event;
 
 /// An amount to divide and the targets that share it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -18,7 +20,7 @@ pub struct DivideOptions {
     pub source: ObjectId,
     /// The amount to divide; all of it is assigned.
     pub total: u32,
-    /// The targets, each of which gets at least one.
+    /// The targets, each of which gets at least one, or none where `aimed` says so.
     pub among: Vec<Target>,
     /// What is divided in the words of a card ("Divide 3 damage among the targets."); empty when the engine gave none.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -29,29 +31,72 @@ pub struct DivideOptions {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub can_cancel: bool,
+    /// The tokens alike that enter attacking, when they are what is divided: each target gets how many of them attack it,
+    /// which may be none (CR 508.4). Left out when an amount is divided.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub aimed: Option<AimedTokens>,
+}
+
+/// What the tokens are that one question sends at players and planeswalkers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct AimedTokens {
+    /// The name they share.
+    pub name: String,
+    /// Their power as they are made, before anything on the battlefield changes it.
+    pub power: i32,
+}
+
+impl DivideOptions {
+    /// The least each target gets: one, or none of the tokens that enter attacking.
+    pub const fn least(&self) -> u32 {
+        if self.aimed.is_some() { 0 } else { 1 }
+    }
 }
 
 /// The answer to a division decision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum DivideChoice {
-    /// What each target gets: every target of `among` once, at least one each, all of the total in sum.
+    /// What each target gets: every target of `among` once, at least [`DivideOptions::least`] each, all of the total in
+    /// sum.
     Division(Vec<(Target, u32)>),
     /// Back out of the cast or activation (when `can_cancel`).
     Cancel,
 }
 
-/// Checks the answer against the options it answers; the shares come back in the order of `among`.
+/// Checks the answer against the options it answers; the shares come back in the order of `among`. A division asked while
+/// a spell or ability is announced is kept in its choices; one asked by an effect is logged for the step that asked.
 pub(crate) fn answer(
-    _player: PlayerId,
+    player: PlayerId,
     options: &DivideOptions,
     choice: DivideChoice,
+    announcing: bool,
 ) -> Result<Outcome, EngineError> {
     let shares = match choice {
         DivideChoice::Cancel if options.can_cancel => return Ok(Outcome::CancelCast),
         DivideChoice::Cancel => return Err(IllegalAnswer::NotOffered("cancel").into()),
         DivideChoice::Division(shares) => shares,
     };
+    check(options, &shares)?;
+    let ordered = options
+        .among
+        .iter()
+        .filter_map(|target| shares.iter().find(|(named, _)| named == target).copied())
+        .collect();
+    Ok(if announcing {
+        Outcome::Division(ordered)
+    } else {
+        Outcome::Events(vec![Event::ChoiceMade {
+            player,
+            choice: Choice::Division(ordered),
+        }])
+    })
+}
+
+/// Whether `shares` divide the amount as the options ask.
+pub(crate) fn check(options: &DivideOptions, shares: &[(Target, u32)]) -> Result<(), EngineError> {
     for (at, (target, share)) in shares.iter().enumerate() {
         if shares[..at].iter().any(|(earlier, _)| earlier == target) {
             return Err(IllegalAnswer::Duplicate("target").into());
@@ -59,7 +104,7 @@ pub(crate) fn answer(
         if !options.among.contains(target) {
             return Err(IllegalAnswer::NotOffered("target").into());
         }
-        if *share == 0 {
+        if *share < options.least() {
             return Err(IllegalAnswer::NotOffered("share of nothing").into());
         }
     }
@@ -80,17 +125,12 @@ pub(crate) fn answer(
         }
         .into());
     }
-    let ordered = options
-        .among
-        .iter()
-        .filter_map(|target| shares.iter().find(|(named, _)| named == target).copied())
-        .collect();
-    Ok(Outcome::Division(ordered))
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an answer to a division decision is accepted exactly when it names every target once with at least one each and adds up to the whole amount, or backs out of a cast that can be backed out of, and the shares come back in the order of the targets.
+    //! Goal: an answer to a division decision is accepted exactly when it names every target once with at least one each and adds up to the whole amount, or backs out of a cast that can be backed out of, and the shares come back in the order of the targets; tokens that enter attacking may leave a target out, and what an effect asks is logged for it.
     use rstest::rstest;
 
     use super::*;
@@ -106,6 +146,7 @@ mod tests {
             among: among.to_vec(),
             text: String::new(),
             can_cancel,
+            aimed: None,
         }
     }
 
@@ -127,6 +168,7 @@ mod tests {
             PlayerId(0),
             &options(total, &among, true),
             DivideChoice::Division(shares.to_vec()),
+            true,
         );
         assert_eq!(accepted, result.is_ok(), "{shares:?}: {result:?}");
         if let Ok(Outcome::Division(taken)) = result {
@@ -150,7 +192,8 @@ mod tests {
             answer(
                 PlayerId(0),
                 &options(3, &[A, B], true),
-                DivideChoice::Division(shares.to_vec())
+                DivideChoice::Division(shares.to_vec()),
+                true,
             )
             .unwrap_err(),
             EngineError::Illegal(refusal)
@@ -165,6 +208,7 @@ mod tests {
             PlayerId(0),
             &options(2, &[A, B], can_cancel),
             DivideChoice::Cancel,
+            true,
         );
         assert_eq!(can_cancel, matches!(result, Ok(Outcome::CancelCast)));
     }

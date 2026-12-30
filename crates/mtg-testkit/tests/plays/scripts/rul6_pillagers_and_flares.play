@@ -1,0 +1,453 @@
+=== Breeches, Eager Pillager 2: the fourth Pirate has no mode left
+players 2
+bf 0 Breeches, Eager Pillager; Kitesail Freebooter; Fathom Fleet Captain; Daring Buccaneer
+bf 1 Grizzly Bears
+lib 0 Forest*4
+do
+until Att
+attack Breeches, Eager Pillager>1; Kitesail Freebooter>1; Fathom Fleet Captain>1; Daring Buccaneer>1
+order
+mode 0
+mode 1
+target Grizzly Bears
+mode 2
+stack 4
+settle
+n
+settle
+count 0 Treasure 1
+size exile 1
+=== Mana Flare 3: the added mana has no restriction
+players 2
+bf 0 Mana Flare; Ancient Ziggurat
+hand 0 Shock*2
+do
+mana Ancient Ziggurat for R
+settle
+pool 0 RR
+cast Shock > p1
+settle
+life 1 18
+pool 0 R
+cannot cast Shock
+=== Skyhunter Strike Force 4: those that enter attacking do not count for melee
+players 4
+bf 0 Skyhunter Strike Force; Scion of Calamity
+do
+until Att
+attack Skyhunter Strike Force>1; Scion of Calamity>1
+order 0,1
+resolve
+opt 0
+opt 0
+settle
+count 0 Scion of Calamity 3
+settle
+pt Skyhunter Strike Force 3/3
+=== Skyhunter Strike Force 4: two opponents attacked give two
+players 4
+bf 0 Skyhunter Strike Force; Grizzly Bears
+do
+until Att
+attack Skyhunter Strike Force>1; Grizzly Bears>2
+settle
+pt Skyhunter Strike Force 4/4
+=== Scion of Calamity 6: two tokens for one player are aimed apart
+players 3
+bf 0 Scion of Calamity; Doubling Season
+bf 2 Jace, Wielder of Mysteries !l4
+do
+until Att
+attack Scion of Calamity>1
+settle
+opt 0
+settle
+opt 1
+settle
+until Dmg
+life 2 15
+count 2 Jace, Wielder of Mysteries 0
+=== Stinging Study 1: the commander under another player's control counts
+players 2
+commander
+bf 0 Swamp*5; Mountain*5
+bf 1 Mountain*3
+cmd 0 Krenko, Mob Boss
+hand 0 Stinging Study
+hand 1 Threaten
+lib 0 Forest*9
+do
+cast cmd:Krenko, Mob Boss
+settle
+until 2.Main1
+cast Threaten > Krenko, Mob Boss
+settle
+count 1 Krenko, Mob Boss 1
+pass
+cast Stinging Study
+settle
+life 0 36
+size hand 0 4
+=== Nest of Scarabs 2: the counters of infect are its controller's
+players 2
+bf 0 Nest of Scarabs; Glistener Elf
+bf 1 Hill Giant
+do
+until Att
+attack Glistener Elf>1
+until Blk
+block Hill Giant>Glistener Elf
+until Dmg
+settle
+count 0 Insect 1
+=== Nest of Scarabs 2: those of another player's infect are not
+players 2
+bf 0 Nest of Scarabs; Hill Giant
+bf 1 Glistener Elf
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Glistener Elf>Hill Giant
+until Dmg
+settle
+count 0 Insect 0
+on Hill Giant -1/-1 1
+=== Forgotten Creation 3: a negative power is compared as it is
+players 2
+bf 0 Forgotten Creation; Forest
+bf 1 Ornithopter
+hand 0 Shrink
+do
+cast Shrink > Forgotten Creation
+settle
+pt Forgotten Creation -2/3
+until Att
+attack Forgotten Creation>1
+until Blk
+refuse block Ornithopter>Forgotten Creation
+=== See Double 2: both modes hold though the graveyard is emptied
+players 2
+bf 0 Island*4; Hill Giant
+bf 1 Tormod's Crypt; Mountain
+gy 1 Forest*8
+hand 1 Shock
+hand 0 See Double
+do
+pass
+until 2.Main1
+cast Shock > p0
+pass
+cast See Double
+mode 0,1
+target stack:Shock
+target Hill Giant
+pass
+act Tormod's Crypt > p1
+resolve
+size gy 1 0
+resolve
+y
+target p1
+settle
+count 0 Hill Giant 2
+life 1 18
+life 0 18
+=== Trailtracker Scout 3: mana spent before it entered counts
+players 2
+bf 0 Forest*6; Wastes*6
+gy 0 Hill Giant
+hand 0 Trailtracker Scout; Runeclaw Bear; Wurmcoil Engine
+do
+cast Runeclaw Bear
+settle
+cast Trailtracker Scout
+settle
+cast Wurmcoil Engine
+target gy:Hill Giant
+settle
+zone hand 0 Hill Giant
+=== Trailtracker Scout 3: the eighth mana spent before it entered, no trigger
+players 2
+bf 0 Forest*6; Wastes*10
+gy 0 Hill Giant
+hand 0 Trailtracker Scout; Runeclaw Bear; Wurmcoil Engine; Runeclaw Bear; Ornithopter; Wild Growth
+do
+cast Wurmcoil Engine
+settle
+cast Runeclaw Bear
+settle
+cast Trailtracker Scout
+settle
+cast Runeclaw Bear
+settle
+stack 0
+zone gy 0 Hill Giant
+=== Neyali, Suns' Vanguard 1: a planeswalker attacked is no player attacked
+players 2
+bf 0 Neyali, Suns' Vanguard; Plains*2
+bf 1 Jace, Wielder of Mysteries !l4
+hand 0 Raise the Alarm
+do
+until 3.Main1
+cast Raise the Alarm
+settle
+until 5.Att
+attack Soldier>Jace, Wielder of Mysteries; Soldier>Jace, Wielder of Mysteries
+stack 0
+until Dmg
+count 1 Jace, Wielder of Mysteries 0
+=== Skyline Despot 1: no longer the monarch as it resolves
+players 2
+at 2 1 Main1
+bf 0 Mountain*7; Skyline Despot
+hand 0 Skyline Despot
+do
+until 3.Upkeep
+stack 0
+until 3.Main1
+cast Skyline Despot
+settle
+until 5.Upkeep
+order
+stack 2
+settle
+count 0 Dragon 2
+=== Sanctum of Eternity 1: a cast from the hand costs no tax and adds none
+players 2
+commander
+bf 0 Sanctum of Eternity; Mountain*20
+cmd 0 Krenko, Mob Boss
+hand 0 Lightning Bolt
+do
+cast cmd:Krenko, Mob Boss
+settle
+act Sanctum of Eternity > Krenko, Mob Boss
+settle
+n
+settle
+zone hand 0 Krenko, Mob Boss; Lightning Bolt
+taps 0 7
+cast hand:Krenko, Mob Boss
+settle
+taps 0 11
+cast Lightning Bolt > Krenko, Mob Boss
+settle
+y
+settle
+taps 0 12
+cast cmd:Krenko, Mob Boss
+taps 0 18
+=== Kolaghan's Command 3: the card returned may be the one discarded
+players 2
+bf 0 Swamp*2; Mountain
+gy 0 Grizzly Bears
+hand 0 Kolaghan's Command
+do
+cast Kolaghan's Command
+mode 0,1
+target gy:Grizzly Bears
+target p0
+settle
+zone gy 0 Grizzly Bears; Kolaghan's Command
+=== Kolaghan's Command 5: one target gone, the other half happens
+players 2
+bf 0 Swamp*2; Mountain
+bf 1 Bonesplitter; Plains*2; Grizzly Bears
+hand 0 Kolaghan's Command
+hand 1 Disenchant
+do
+cast Kolaghan's Command
+mode 2,3
+target Bonesplitter
+target Grizzly Bears
+pass
+cast Disenchant > Bonesplitter
+settle
+zone gy 1 Bonesplitter; Disenchant; Grizzly Bears
+zone gy 0 Kolaghan's Command
+=== Diluvian Primordial 6: X is 0
+players 2
+bf 0 Island*7
+gy 1 Blaze
+hand 0 Diluvian Primordial
+do
+cast Diluvian Primordial
+settle
+target gy:Blaze
+settle
+y
+settle
+target p1
+settle
+life 1 20
+zone exile Blaze
+=== Diluvian Primordial 9: with buyback it goes to its owner's hand
+players 2
+bf 0 Island*10
+bf 1 Grizzly Bears
+gy 1 Capsize
+hand 0 Diluvian Primordial
+do
+cast Diluvian Primordial
+settle
+target gy:Capsize
+settle
+y
+settle
+costs 0
+target Grizzly Bears
+resolve
+replace 1
+settle
+zone hand 1 Capsize; Grizzly Bears
+size exile 0
+=== Herald of Eternal Dawn 1: at 0 life no life is paid
+players 2
+life 0 1
+bf 0 Herald of Eternal Dawn; Swamp; Mana Confluence
+bf 1 Mountain
+hand 1 Shock
+do
+pass
+until 2.Main1
+cast Shock > p0
+settle
+life 0 -1
+alive 0
+pass
+cannot act Mana Confluence
+=== Protection Magic 2: damage marked is lethal after a shrinking, the counter does not help
+players 2
+bf 0 Swamp; Mountain
+bf 1 Hill Giant !d2 !kshield=1
+hand 0 Disfigure
+do
+cast Disfigure > Hill Giant
+settle
+zone gy 1 Hill Giant
+=== Protection Magic 2: damage is prevented for the counter
+players 2
+bf 0 Mountain
+bf 1 Grizzly Bears !kshield=1
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+on Grizzly Bears shield 0
+damaged Grizzly Bears 0
+=== Windswift Slice 1: damage already there counts
+players 2
+bf 0 Forest*3; Hill Giant
+bf 1 Air Elemental !d2
+hand 0 Windswift Slice
+do
+cast Windswift Slice
+target Hill Giant
+target Air Elemental
+settle
+count 0 Elf Warrior 1
+=== Genesis Ultimatum 3: the triggers go on the stack after it is exiled
+players 2
+bf 0 Forest*2; Island*3; Mountain*2
+bf 1 Grizzly Bears
+lib 0 Flametongue Kavu; Elvish Visionary; Shock; Forest; Island; Mountain*3
+hand 0 Genesis Ultimatum
+do
+cast Genesis Ultimatum
+settle
+cards Flametongue Kavu; Elvish Visionary; Forest
+zone exile Genesis Ultimatum
+zone hand 0 Shock; Island
+order
+target Grizzly Bears
+stack 2
+settle
+count 1 Grizzly Bears 0
+zone hand 0 Shock; Island; Mountain
+=== Ravenous Tyrannosaurus 1: those that enter with it are not devoured
+players 2
+bf 0 Forest*2; Island*3; Mountain*2; Memnite; Ornithopter
+lib 0 Ravenous Tyrannosaurus; Elvish Visionary; Shock; Forest; Island; Mountain*3
+hand 0 Genesis Ultimatum
+do
+cast Genesis Ultimatum
+settle
+cards Ravenous Tyrannosaurus; Elvish Visionary
+refuse cards Elvish Visionary
+cards Memnite; Ornithopter
+settle
+pt Ravenous Tyrannosaurus 12/12
+count 0 Elvish Visionary 1
+=== Curse of Disturbance 1: two attackers, one Zombie each
+players 3
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Curse of Disturbance
+do
+cast Curse of Disturbance > p2
+settle
+until 2.Att
+attack Grizzly Bears>2; Hill Giant>2
+stack 1
+settle
+count 0 Zombie 1
+count 1 Zombie 1
+count 2 Zombie 0
+=== Curse of Disturbance 2: the attackers gone, only its controller
+players 3
+bf 0 Swamp*3; Mountain
+bf 1 Grizzly Bears
+hand 0 Curse of Disturbance; Shock
+do
+cast Curse of Disturbance > p2
+settle
+until 2.Att
+attack Grizzly Bears>2
+pass
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Zombie 1
+count 1 Zombie 0
+=== Curse of Disturbance 3: a planeswalker attacked is not the player
+players 3
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+bf 2 Jace, Wielder of Mysteries !l4
+hand 0 Curse of Disturbance
+do
+cast Curse of Disturbance > p2
+settle
+until 2.Att
+attack Grizzly Bears>Jace, Wielder of Mysteries
+stack 0
+=== Curse of Disturbance 4: on yourself
+players 3
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+hand 0 Curse of Disturbance
+do
+cast Curse of Disturbance > p0
+settle
+until 2.Att
+attack Grizzly Bears>0
+settle
+count 0 Zombie 1
+count 1 Zombie 1
+=== Veinwitch Coven 3: two creatures with lifelink are two events
+players 2
+bf 0 Veinwitch Coven; Vampire Nighthawk*2; Swamp*2
+gy 0 Grizzly Bears; Hill Giant
+do
+until Att
+attack Vampire Nighthawk>1; Vampire Nighthawk>1
+until Dmg
+target gy:Grizzly Bears
+target gy:Hill Giant
+settle
+y
+settle
+y
+settle
+zone hand 0 Grizzly Bears; Hill Giant

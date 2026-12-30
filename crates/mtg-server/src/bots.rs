@@ -28,6 +28,22 @@ pub use tries::{MOST_TRIES, tries};
 /// How long a bot waits before it answers, so the people at the table can follow its plays.
 pub const BOT_DELAY: Duration = Duration::from_millis(800);
 
+/// How long a bot waits before it lets something go ([`lets_go`]): there is nothing to follow in it, and this is about
+/// what a seat that cannot act waits (`MTG_DWELL_MS`), so its pace does not tell that the bot holds an answer.
+fn letting_go(delay: Duration) -> Duration {
+    delay / 2
+}
+
+/// Whether `answer` plays nothing: a pass, no attack, no block.
+fn lets_go(answer: &Answer) -> bool {
+    match answer {
+        Answer::Priority(PriorityAction::Pass) => true,
+        Answer::DeclareAttackers(attacks) => attacks.is_empty(),
+        Answer::DeclareBlockers(blocks) => blocks.is_empty(),
+        _ => false,
+    }
+}
+
 /// How many answers a bot gives in one turn before it only passes: a loop of free plays cannot hold a turn.
 pub const TURN_ANSWERS: u32 = 120;
 
@@ -374,6 +390,8 @@ struct Waiting {
     id: DecisionId,
     decision: Decision,
     due: Instant,
+    /// When an answer that plays something goes out: `due` is as early as one that lets go may.
+    played_at: Instant,
     /// The answers the bot sent for it so far, the brain's first.
     sent: Vec<Answer>,
     /// Whether the bot conceded after the table refused every answer it tried; the table's clock moves the seat on.
@@ -386,13 +404,23 @@ struct Waiting {
 }
 
 impl Waiting {
-    /// `decision`, answered after `delay`; at once where the table stands at a `quiet` end step.
+    /// `decision`, answered after `delay`, or sooner by an answer that lets go; at once where the table stands at a
+    /// `quiet` end step.
     fn new(id: DecisionId, decision: Decision, quiet: bool, delay: Duration) -> Self {
         let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
+        let now = Instant::now();
+        let least = match decision.kind {
+            _ if quiet => Duration::ZERO,
+            DecisionKind::Priority(_)
+            | DecisionKind::DeclareAttackers(_)
+            | DecisionKind::DeclareBlockers(_) => letting_go(delay),
+            _ => delay,
+        };
         Self {
             id,
             decision,
-            due: Instant::now() + if quiet { Duration::ZERO } else { delay },
+            due: now + least,
+            played_at: now + delay,
             sent: Vec::new(),
             conceded: false,
             unfinished: 0,
@@ -673,6 +701,8 @@ async fn answer_to(
     let answer = thought.await;
     if held.quiet && answer != pass {
         sleep(pace.delay).await;
+    } else if !lets_go(&answer) {
+        sleep_until(held.played_at).await;
     }
     answer
 }
@@ -806,6 +836,39 @@ mod tests {
             brain.answer(&busy, None),
             Answer::Priority(PriorityAction::PlayLand(ObjectId(4)))
         );
+    }
+
+    #[rstest]
+    #[case::a_pass(Answer::Priority(PriorityAction::Pass), true)]
+    #[case::no_attack(Answer::DeclareAttackers(Vec::new()), true)]
+    #[case::no_block(Answer::DeclareBlockers(Vec::new()), true)]
+    #[case::a_land(Answer::Priority(PriorityAction::PlayLand(ObjectId(4))), false)]
+    #[case::a_choice(Answer::YesNo(mtg_engine::choose::YesNoChoice(false)), false)]
+    fn a_bot_hurries_only_an_answer_that_plays_nothing(#[case] answer: Answer, #[case] soon: bool) {
+        assert_eq!(lets_go(&answer), soon);
+    }
+
+    #[test]
+    fn a_question_that_may_be_let_go_is_thought_about_early_and_any_other_after_the_whole_delay() {
+        let delay = Duration::from_millis(800);
+        let ask = |decision, quiet| {
+            let held = Waiting::new(DecisionId(1), decision, quiet, delay);
+            held.played_at.duration_since(held.due)
+        };
+        let bottom = Decision {
+            player: SEAT,
+            kind: DecisionKind::BottomCards(mtg_engine::decision::BottomOptions {
+                hand: vec![ObjectId(4)],
+                count: 1,
+            }),
+        };
+        let window = || priority(vec![ObjectId(4)], vec![]);
+        assert_eq!(
+            ask(window(), false),
+            delay.saturating_sub(letting_go(delay))
+        );
+        assert_eq!(ask(window(), true), delay);
+        assert_eq!(ask(bottom, false), Duration::ZERO);
     }
 
     #[rstest]

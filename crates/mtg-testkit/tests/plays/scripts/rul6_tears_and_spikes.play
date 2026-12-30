@@ -1,0 +1,705 @@
+=== River of Tears 2: a land put onto the battlefield is not played
+players 2
+bf 0 River of Tears; Evolving Wilds
+lib 0 Forest*3
+do
+act Evolving Wilds
+settle
+cards Forest
+settle
+mana River of Tears
+pool 0 U
+
+=== River of Tears 1: played itself this turn
+players 2
+hand 0 River of Tears
+do
+land River of Tears
+mana River of Tears
+pool 0 B
+
+=== Zurgo Stormrender 3: tokens that enter attacking never attacked
+players 2
+bf 0 Zurgo Stormrender; Hellrider
+do
+until Att
+attack Zurgo Stormrender>1; Hellrider>1
+settle
+life 1 18
+count 0 Warrior 1
+
+=== Zhulodok, Void Gorger 2: the first one's spell resolves before the second cascade
+players 2
+bf 0 Zhulodok, Void Gorger; Wastes*7
+lib 0 Hill Giant; Forest; Grizzly Bears; Forest*3
+hand 0 Meteor Golem
+do
+cast Meteor Golem
+stack 3
+resolve
+y
+stack 3
+resolve
+count 0 Hill Giant 1
+stack 2
+settle
+y
+settle
+count 0 Grizzly Bears 1
+
+=== Time Sieve 1: given up for itself
+players 2
+bf 0 Time Sieve; Memnite*4
+do
+act Time Sieve
+settle
+count 0 Time Sieve 0
+until 2.Main1
+turn 2 0
+
+=== Quietus Spike 2, 3: two of them, half and half of the rest
+players 2
+bf 0 Quietus Spike*2 !a0.2; Memnite
+do
+until Att
+attack Memnite>1
+until Dmg
+settle
+life 1 4
+
+=== Kilo, Apogee Mind 1: tapped for a cost, it resolves before
+players 2
+bf 0 Kilo, Apogee Mind; Uthros Research Craft !c1
+do
+act Uthros Research Craft
+stack 2
+resolve
+cards Uthros Research Craft
+settle
+on Uthros Research Craft charge 5
+
+=== Tishana's Tidebinder 1: gone before, the ability is countered and none is lost
+players 2
+bf 0 Island*3
+bf 1 Prodigal Sorcerer; Mountain*2
+hand 0 Tishana's Tidebinder
+hand 1 Lightning Bolt
+do
+pass
+act Prodigal Sorcerer > p0
+pass
+cast Tishana's Tidebinder
+settle
+target stack:ability of Prodigal Sorcerer
+pass
+cast Lightning Bolt > Tishana's Tidebinder
+settle
+life 0 20
+until 4.Main1
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+
+=== Jodah, the Unifier 5: the other face, legendary or not
+players 2
+bf 0 Jodah, the Unifier; Wastes*6
+lib 0 Forest; Halvar, God of Battle // Sword of the Realms; Forest*3
+hand 0 Karn, Legacy Reforged
+do
+cast Karn, Legacy Reforged
+settle
+y
+opt 1
+settle
+count 0 Sword of the Realms 1
+
+=== Lazotep Plating 2: a creature with changeling is an Army
+players 2
+bf 0 Island*2; Masked Vandal
+hand 0 Lazotep Plating
+do
+cast Lazotep Plating
+settle
+on Masked Vandal +1/+1 1
+is Masked Vandal Zombie
+is Masked Vandal Army
+count 0 Zombie Army 0
+
+=== Double Vision 1: one cast before it came
+players 2
+bf 0 Mountain*7
+hand 0 Shock*2; Double Vision
+do
+cast Shock > p1
+settle
+cast Double Vision
+settle
+cast Shock > p1
+stack 1
+settle
+life 1 16
+
+=== Necroskitter 2, 3: whose graveyard does not matter
+players 2
+bf 0 Necroskitter; Mountain*3
+bf 1 Hill Giant !m2
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+count 0 Hill Giant 1
+on Hill Giant -1/-1 0
+
+=== Belladonna Took 1: a fourth does nothing
+players 2
+bf 0 Belladonna Took; Plains*4
+lib 0 Forest*4
+hand 0 Raise the Alarm*2
+do
+cast Raise the Alarm
+settle
+life 0 21
+size hand 0 2
+cast Raise the Alarm
+settle
+life 0 21
+size hand 0 1
+on Belladonna Took +1/+1 1
+
+=== Lurrus of the Dream-Den 12: a new one, another spell
+players 2
+bf 0 Lurrus of the Dream-Den; Plains*2; Swamp*2; Island*3
+gy 0 Memnite; Ornithopter; Sol Ring
+hand 0 Displace
+do
+cast gy:Memnite
+settle
+cannot cast Ornithopter
+cast Displace > Lurrus of the Dream-Den
+settle
+cast gy:Ornithopter
+settle
+cannot cast Sol Ring
+
+=== Voice of the Blessed 2: too late to save it
+players 2
+bf 0 Voice of the Blessed; Vampire Nighthawk
+bf 1 Grizzly Bears; Memnite
+do
+until 2.Att
+attack Grizzly Bears>0; Memnite>0
+until Blk
+block Voice of the Blessed>Grizzly Bears; Vampire Nighthawk>Memnite
+until Dmg
+settle
+count 0 Voice of the Blessed 0
+
+=== Pariah 2: one of the two takes it all
+players 2
+bf 0 Pariah !a0.2; Pariah !a0.3; Craw Wurm; Air Elemental
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+resolve
+replace 0
+settle
+life 0 20
+damaged Craw Wurm 3
+damaged Air Elemental 0
+
+=== Lich-Knights' Conquest 4: given up and returned
+players 2
+bf 0 Swamp*5; Memnite
+hand 0 Lich-Knights' Conquest
+do
+cast Lich-Knights' Conquest
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+zone gy 0 Lich-Knights' Conquest
+
+=== Lich-Knights' Conquest 3: what triggers waits until the cards are back
+players 2
+bf 0 Swamp*5; Sol Ring
+gy 0 Disciple of the Vault
+hand 0 Lich-Knights' Conquest
+do
+cast Lich-Knights' Conquest
+settle
+cards Sol Ring
+settle
+count 0 Disciple of the Vault 1
+life 1 20
+
+=== Vein Ripper 1: dead with another
+players 2
+bf 0 Vein Ripper; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+settle
+life 1 16
+life 0 24
+
+=== Duplicant 1: the size of the card, its own counters on top
+players 2
+bf 0 Wastes*6; Forest*2
+bf 1 Craw Wurm
+hand 0 Duplicant; Battlegrowth
+do
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+cast Duplicant
+settle
+target Craw Wurm
+settle
+y
+settle
+pt Duplicant 6/4
+is Duplicant Wurm
+is Duplicant Shapeshifter
+cast Battlegrowth > Duplicant
+settle
+pt Duplicant 7/5
+
+=== Duplicant 2, 3: an ability that defines the size works in exile
+players 2
+bf 0 Wastes*6
+bf 1 Lhurgoyf
+gy 1 Memnite; Grizzly Bears
+gy 0 Hill Giant
+hand 0 Duplicant; Ornithopter
+bf 0 Swamp; Altar of Dementia
+do
+cast Duplicant
+settle
+target Lhurgoyf
+settle
+y
+settle
+pt Duplicant 3/4
+
+=== Paradox Haze 2: two of them, two more upkeeps
+players 2
+bf 0 Assemble the Legion; Island*6
+hand 0 Paradox Haze*2
+do
+cast Paradox Haze > p0
+settle
+cast Paradox Haze > p0
+settle
+until 3.Upkeep
+order
+settle
+until 3.Draw
+on Assemble the Legion muster 3
+
+=== Benevolent Hydra 1: one that enters with counters
+players 2
+bf 0 Benevolent Hydra !p1; Forest*5
+hand 0 Primordial Hydra
+do
+cast Primordial Hydra
+num 3
+settle
+on Primordial Hydra +1/+1 4
+
+=== Benevolent Hydra 1: not for one that enters with none
+players 2
+bf 0 Benevolent Hydra !p1
+hand 0 Memnite
+do
+cast Memnite
+settle
+on Memnite +1/+1 0
+
+=== Celestine, the Living Saint 1: lost life does not lessen it
+players 2
+bf 0 Celestine, the Living Saint; Plains; Mountain
+gy 0 Phyrexian Walker; Hill Giant; Grizzly Bears
+hand 0 Healing Salve; Lightning Bolt
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Lightning Bolt > p0
+settle
+until End
+refuse target gy:Hill Giant
+target gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Ratadrabik of Urborg 2: no counters, 2/2
+players 2
+bf 0 Ratadrabik of Urborg; Isamaru, Hound of Konda !p4; Swamp*3
+hand 0 Murder
+do
+cast Murder > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 2/2
+on Isamaru, Hound of Konda +1/+1 0
+is Isamaru, Hound of Konda Zombie
+isnt Isamaru, Hound of Konda Legendary
+
+=== Beacon of Immortality 1: it is a gain of life
+players 2
+life 0 7
+bf 0 Plains*6; Voice of the Blessed
+lib 0 Forest*3
+hand 0 Beacon of Immortality
+do
+cast Beacon of Immortality > p0
+settle
+life 0 14
+on Voice of the Blessed +1/+1 1
+size lib 0 4
+
+=== Nowhere to Run 1: gone, the creature with hexproof is no target any more
+players 2
+bf 0 Swamp*2
+bf 1 Slippery Bogle; Forest*2
+hand 0 Nowhere to Run
+hand 1 Naturalize
+do
+cast Nowhere to Run
+settle
+target Slippery Bogle
+pass
+cast Naturalize > Nowhere to Run
+settle
+count 1 Slippery Bogle 1
+
+=== Nowhere to Run 2: ward does not come later
+players 2
+bf 0 Swamp*2; Nowhere to Run; Forest*2
+bf 1 Zul Ashur, Lich Lord
+hand 0 Naturalize; Murder
+bf 0 Swamp
+do
+cast Murder > Zul Ashur, Lich Lord
+stack 1
+cast Naturalize > Nowhere to Run
+resolve
+stack 1
+settle
+zone gy 1 Zul Ashur, Lich Lord
+
+=== Golgari Grave-Troll 1: the second draw with one milled by the first
+players 2
+bf 0 Island*2; Swamp
+gy 0 Golgari Grave-Troll
+lib 0 Stinkweed Imp; Forest*14
+hand 0 Divination
+do
+cast Divination
+settle
+y
+settle
+y
+settle
+zone hand 0 Golgari Grave-Troll; Stinkweed Imp
+size lib 0 4
+
+=== Golgari Grave-Troll 2: too few cards in the library
+players 2
+bf 0 Island*3
+gy 0 Golgari Grave-Troll
+lib 0 Forest*5
+hand 0 Divination
+do
+cast Divination
+settle
+size hand 0 2
+zone gy 0 Divination; Golgari Grave-Troll
+
+=== Prime Speaker Zegana 2: gone, her last power
+players 2
+bf 0 Forest*3; Island*3; Craw Wurm
+bf 1 Swamp*3
+lib 0 Forest*12
+hand 0 Prime Speaker Zegana
+hand 1 Murder
+do
+cast Prime Speaker Zegana
+resolve
+pt Prime Speaker Zegana 7/7
+pass
+cast Murder > Prime Speaker Zegana
+settle
+size hand 0 7
+
+=== Magewright's Stone 1: an ability another card gives
+players 2
+bf 0 Magewright's Stone; Wastes; Great Divide Guide !t; Memnite !t
+do
+act Magewright's Stone > Great Divide Guide
+settle
+untapped Great Divide Guide
+
+=== Fatal Push 4: a token that left counts
+players 2
+bf 0 Swamp; Plains*2; Mountain
+bf 1 Hill Giant
+hand 0 Fatal Push; Raise the Alarm; Shock
+do
+cast Raise the Alarm
+settle
+cast Shock > Soldier~1
+settle
+cast Fatal Push > Hill Giant
+settle
+count 1 Hill Giant 0
+
+=== Elven Ambush 1: counted as it resolves
+players 2
+bf 0 Llanowar Elves*2; Forest*4
+bf 1 Mountain
+hand 0 Elven Ambush
+hand 1 Shock
+do
+cast Elven Ambush
+pass
+cast Shock > Llanowar Elves~1
+settle
+count 0 Elf Warrior 1
+
+=== Savage Beating 1: two combats in a row
+players 2
+bf 0 Memnite; Mountain*5
+hand 0 Savage Beating
+do
+until Att
+attack Memnite>1
+cast Savage Beating
+mode 1
+settle
+until EndC
+pass
+pass
+turn 1 0
+until Att
+attack Memnite>1
+until Main2
+life 1 18
+
+=== Stormtide Leviathan 1: Islands besides what they are
+players 2
+bf 0 Stormtide Leviathan; Mountain
+bf 1 Forest
+do
+mana Mountain for U
+pool 0 U
+is Forest Island
+is Forest Forest
+
+=== Persistent Constrictor 1: the target gone, no life lost
+players 2
+at 1 0 End
+bf 0 Persistent Constrictor
+bf 1 Memnite; Mountain*2
+hand 1 Shock
+do
+until 2.Upkeep
+target Memnite
+cast Shock > Memnite
+settle
+life 1 20
+
+=== Comeuppance 1: it is the source, lifelink does nothing
+players 2
+bf 0 Plains*4
+bf 1 Vampire Nighthawk; Mountain
+hand 0 Comeuppance
+hand 1 Lightning Bolt
+do
+until 2.Att
+attack Vampire Nighthawk>0
+cast Lightning Bolt > p0
+pass
+cast Comeuppance
+settle
+life 1 17
+until Dmg
+settle
+life 0 20
+life 1 17
+count 1 Vampire Nighthawk 1
+
+=== Oswald Fiddlebender 2: a token has 0
+players 2
+bf 0 Oswald Fiddlebender; Plains*2
+lib 0 Sol Ring; Forest; Mind Stone
+hand 0 Thraben Inspector
+do
+cast Thraben Inspector
+settle
+act Oswald Fiddlebender
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 1
+
+=== Library of Leng 2: a cost is no effect
+players 2
+bf 0 Library of Leng; Swamp; Mountain*2
+bf 1 Hill Giant
+hand 0 Bone Shards; Memnite; Reckless Handling; Ornithopter
+lib 0 Forest*3
+do
+cast Bone Shards
+settle
+cards Memnite
+target Hill Giant
+settle
+zone gy 0 Bone Shards; Memnite
+size lib 0 3
+
+=== Fraying Sanity 1, 2: two of them, four and eight
+players 2
+bf 0 Island*6
+bf 1 Memnite*4
+bf 0 Plains*4
+hand 0 Wrath of God; Fraying Sanity*2
+lib 1 Forest*20
+do
+cast Fraying Sanity > p1
+settle
+cast Fraying Sanity > p1
+settle
+cast Wrath of God
+settle
+until End
+settle
+size gy 1 16
+
+=== Dance of the Manse 2: creatures as they enter
+players 2
+bf 0 Plains*4; Island*4; Soul Warden
+gy 0 Sol Ring; Glorious Anthem
+hand 0 Dance of the Manse
+do
+cast Dance of the Manse
+num 6
+target gy:Sol Ring; gy:Glorious Anthem
+settle
+life 0 22
+pt Sol Ring 5/5
+
+=== Hell to Pay 1: damage already marked
+players 2
+bf 0 Mountain*5
+bf 1 Hill Giant
+hand 0 Hell to Pay; Shock
+do
+cast Shock > Hill Giant
+settle
+cast Hell to Pay
+num 3
+target Hill Giant
+settle
+count 0 Treasure 2
+
+=== Zur the Enchanter 1: an Aura on a creature with hexproof
+players 2
+bf 0 Zur the Enchanter
+bf 1 Slippery Bogle; Memnite
+lib 0 Forest; Pacifism; Forest
+do
+until Att
+attack Zur the Enchanter>1
+settle
+y
+settle
+cards Pacifism
+settle
+cards Slippery Bogle
+settle
+attached Pacifism to Slippery Bogle
+
+=== Carmen, Cruel Skymarcher 2: weaker by then, the card stays
+players 2
+bf 0 Carmen, Cruel Skymarcher !p2
+bf 1 Swamp
+gy 0 Mind Stone; Hill Giant
+hand 1 Disfigure
+do
+until Att
+attack Carmen, Cruel Skymarcher>1
+target gy:Hill Giant
+pass
+cast Disfigure > Carmen, Cruel Skymarcher
+settle
+count 0 Hill Giant 0
+
+=== Carmen, Cruel Skymarcher 1: herself sacrificed
+players 2
+bf 0 Carmen, Cruel Skymarcher; Altar of Dementia
+lib 1 Forest*5
+do
+act Altar of Dementia > p1
+settle
+life 0 21
+
+=== Revenge of Ravens 1: before the attacker's own triggers
+players 2
+life 1 1
+bf 0 Revenge of Ravens
+bf 1 Hellrider
+do
+until 2.Att
+attack Hellrider>0
+stack 2
+settle
+alive 0
+life 0 21
+
+=== Fecund Greenshell 1: damage is lethal without it
+players 2
+bf 0 Fecund Greenshell; Grizzly Bears; Forest*10
+bf 1 Mountain; Swamp*3
+hand 1 Shock; Murder
+do
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+cast Murder > Fecund Greenshell
+settle
+count 0 Grizzly Bears 0
+
+=== Impostor Syndrome 1: X of the copy is 0
+players 2
+bf 0 Impostor Syndrome; Primordial Hydra !p2
+do
+until Att
+attack Primordial Hydra>1
+until Dmg
+settle
+count 0 Primordial Hydra 1
+
+=== Peter Parker's Camera 2: another instance on the stack
+players 2
+bf 0 Peter Parker's Camera !kfilm=3; Prodigal Sorcerer; Wastes*2
+do
+act Prodigal Sorcerer > p1
+act Peter Parker's Camera > stack:ability of Prodigal Sorcerer
+settle
+n
+settle
+life 1 18
+on Peter Parker's Camera film 2

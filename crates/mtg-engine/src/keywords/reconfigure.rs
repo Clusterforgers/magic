@@ -1,6 +1,6 @@
 //! Reconfigure (CR 702.151): two activated abilities, "[Cost]: Attach this permanent to another target creature you
-//! control" and "[Cost]: Unattach this permanent", each only as a sorcery and the first only while it is attached to no
-//! creature and the second only while it is attached to one, and "while this permanent is attached to a creature, it
+//! control" and "[Cost]: Unattach this permanent", each only as a sorcery and the second only while it is attached to
+//! a creature, and "while this permanent is attached to a creature, it
 //! isn't a creature", a layer 4 effect.
 
 use mtg_cards::ability::{Ability, Timing};
@@ -25,11 +25,7 @@ impl KeywordRules for Reconfigure {
         };
         let attached = attached_to_a_creature();
         vec![
-            attach_to_a_creature_you_control(
-                cost,
-                true,
-                Some(Condition::Not(Box::new(attached.clone()))),
-            ),
+            attach_to_a_creature_you_control(cost, true, None),
             Ability::Activated {
                 cost: cost.clone(),
                 timing: Timing::Sorcery,
@@ -66,7 +62,7 @@ fn attached_to_a_creature() -> Condition {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: Reconfigure adds the attach ability for another creature while the source is attached to no creature, the unattach ability while it is attached to one, both at sorcery speed for the reconfigure cost, and the static ability that makes the source no creature while it is attached to one; no other keyword adds them.
+    //! Goal: Reconfigure adds the attach ability for another creature, the unattach ability while it is attached to one, both at sorcery speed for the reconfigure cost, and the static ability that makes the source no creature while it is attached to one; no other keyword adds them.
     use mtg_cards::cost::Cost;
     use rstest::rstest;
 
@@ -87,7 +83,7 @@ mod tests {
         let added = Reconfigure.adds_abilities(&keyword);
         let expected = [
             format!(
-                r#"{{"Activated":{{"cost":"{cost}","timing":"Sorcery","condition":{{"Not":{ATTACHED}}},"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"ControlledBy":"You"}},"Other"]}}}}],"effects":[{{"Attach":{{"what":"This","to":{{"Target":0}}}}}}]}}}}"#
+                r#"{{"Activated":{{"cost":"{cost}","timing":"Sorcery","targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"ControlledBy":"You"}},"Other"]}}}}],"effects":[{{"Attach":{{"what":"This","to":{{"Target":0}}}}}}]}}}}"#
             ),
             format!(
                 r#"{{"Activated":{{"cost":"{cost}","timing":"Sorcery","condition":{ATTACHED},"effects":[{{"Unattach":{{"what":"This"}}}}]}}}}"#

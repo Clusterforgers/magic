@@ -310,7 +310,7 @@ pub(crate) fn cant_attack(state: &GameState, id: ObjectId) -> bool {
 /// Whether an effect that applies to `id` says it can't attack `defender`, the player attacked or the controller of the
 /// planeswalker attacked (`walker`): the one place the attack rules read "can't attack you or planeswalkers you
 /// control".
-pub(crate) fn cant_attack_defender(
+pub fn cant_attack_defender(
     state: &GameState,
     id: ObjectId,
     defender: PlayerId,
@@ -340,7 +340,7 @@ const fn protects(attacked: Attacked, walker: bool) -> bool {
 
 /// The players that goad the creature `id` (CR 701.15), by an effect that applies to it or by a static ability, in the
 /// order the effects applied: the one place the attack declaration reads this requirement.
-pub(crate) fn goaded_by(state: &GameState, id: ObjectId) -> Vec<PlayerId> {
+pub fn goaded_by(state: &GameState, id: ObjectId) -> Vec<PlayerId> {
     state
         .object(id)
         .filter(|object| object.zone() == Zone::Battlefield)
@@ -641,6 +641,9 @@ mod tests {
     #[case::kindred_alone("Elf", &[CardType::Kindred, CardType::Instant], true)]
     #[case::an_artifact("Equipment", &[CardType::Artifact], true)]
     #[case::no_artifact_now("Equipment", &[CardType::Creature], false)]
+    #[case::a_book("Book", &[CardType::Artifact], true)]
+    #[case::no_book_now("Book", &[CardType::Creature], false)]
+    #[case::a_plan("Plan", &[CardType::Enchantment], true)]
     #[case::a_land("Forest", &[CardType::Land, CardType::Creature], true)]
     #[case::no_land_now("Forest", &[CardType::Creature], false)]
     #[case::of_an_enchantment("Aura", &[CardType::Enchantment], true)]

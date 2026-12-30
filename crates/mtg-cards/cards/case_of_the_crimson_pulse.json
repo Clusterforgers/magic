@@ -40,6 +40,7 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "if": { "Compare": { "left": { "Count": ["This", "Solved"] }, "op": "Ge", "right": 1 } },
             "effects": [
               { "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } } },
               { "Draw": { "count": 2 } }

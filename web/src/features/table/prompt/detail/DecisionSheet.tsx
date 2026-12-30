@@ -4,7 +4,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { DECISION_LABEL } from '../../turnText'
 import type { DecisionName } from '../../turnText'
 import { useSide } from '../../sideContext'
-import { StackRest } from '../../StackPanel'
+import { STACK_REST } from '../../later'
 import { ChoiceOverlayContext } from '../choiceOverlay'
 import { ownDecision } from '../ownDecision'
 import { kindKey, sheetTitle } from './asking'
@@ -66,7 +66,7 @@ export const DecisionSheet = memo(function DecisionSheet({ phone }: { phone: boo
           className="min-h-0 overflow-y-auto overscroll-contain px-2.5 pb-3 [scrollbar-width:thin]"
         >
           <DecisionDetail where="sheet">
-            <StackRest quiet />
+            <STACK_REST.Part quiet />
           </DecisionDetail>
         </div>
       </section>

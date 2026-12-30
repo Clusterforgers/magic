@@ -1,7 +1,16 @@
-/** Goal: the split of a DivideAmount prompt starts at the server's even division, keeps every share from one to what the others leave, is legal exactly when the shares add up to the total, and is sent in the order of the targets. */
+/** Goal: the split of a DivideAmount prompt starts at the server's even division, keeps every share from one to what the others leave, is legal exactly when the shares add up to the total, and is sent in the order of the targets; tokens that enter attacking are shared the same way with targets that may get none, one more taking a token from the fullest target. */
 import { describe, expect, it } from 'vitest'
 import type { Target } from '@/protocol/generated'
-import { divideSentence, divisionAnswer, evenShares, judgeShares, mostFor, setShare } from './divideText'
+import {
+  divideSentence,
+  divisionAnswer,
+  evenShares,
+  judgeAims,
+  judgeShares,
+  mostFor,
+  setAim,
+  setShare,
+} from './divideText'
 
 describe('evenShares', () => {
   it.each<[number, number, number[]]>([
@@ -43,6 +52,37 @@ describe('mostFor and setShare', () => {
     expect(mostFor([2, 1, 1], 0, 6)).toBe(4)
     expect(mostFor([2, 1, 1], 1, 6)).toBe(3)
     expect(mostFor([1, 1], 0, 1)).toBe(1)
+  })
+})
+
+describe('tokens that enter attacking', () => {
+  it.each<[number, number, number[]]>([
+    [200, 3, [68, 66, 66]],
+    [2, 3, [2, 0, 0]],
+    [6, 3, [2, 2, 2]],
+  ])('splits %i among %i as %j', (total, count, shares) => {
+    expect(evenShares(total, count, 0)).toEqual(shares)
+  })
+
+  it.each<[string, number[], number, number, number[]]>([
+    ['one more comes from the fullest', [2, 5, 3], 0, 3, [3, 4, 3]],
+    ['of several fullest from the last', [2, 4, 4], 0, 3, [3, 4, 3]],
+    ['one more takes a token without a target first', [2, 3, 3], 0, 4, [4, 3, 3]],
+    ['all at one', [2, 5, 3], 2, 10, [0, 0, 10]],
+    ['more than there are', [2, 5, 3], 2, 99, [0, 0, 10]],
+    ['one less stays without a target', [2, 5, 3], 1, 4, [2, 4, 3]],
+    ['none', [2, 5, 3], 1, -1, [2, 0, 3]],
+    ['nothing typed keeps it', [2, 5, 3], 1, Number.NaN, [2, 5, 3]],
+  ])('%s', (_what, shares, index, wanted, expected) => {
+    expect(setAim(shares, index, wanted, 10)).toEqual(expected)
+  })
+
+  it.each<[number[], boolean, string]>([
+    [[10, 0, 0], true, 'All 10 attack.'],
+    [[3, 0, 0], false, '7 of 10 attack nothing yet.'],
+    [[10, 1, 0], false, '1 too many.'],
+  ])('%j is legal: %s', (shares, legal, status) => {
+    expect(judgeAims(10, shares)).toMatchObject({ legal, status })
   })
 })
 

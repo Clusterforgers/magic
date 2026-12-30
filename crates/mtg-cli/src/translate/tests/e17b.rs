@@ -85,11 +85,12 @@ fn a_returned_card_of_a_kind_gets_counters(
     let target = json!({"Target": 0});
     assert_eq!(
         effects,
-        vec![json!({"If": {
-            "condition": {"CountOf": {"subject": target, "selector": [kind], "op": "Ge", "right": 1}},
-            "then": [{"Move": {"what": target, "to": {"Battlefield": {"counters": [["+1/+1", count]]}}}}],
-            "otherwise": [{"Move": {"what": target, "to": {"Battlefield": {}}}}],
-        }})]
+        vec![
+            json!({"Move": {"what": target, "to": {"R6502BattlefieldAs": {
+                "becomes": [],
+                "r122_typed_counters": [[[kind], "+1/+1", count]],
+            }}}})
+        ]
     );
 }
 

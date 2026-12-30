@@ -575,11 +575,6 @@ fn what_a_player_learned_changes_nothing_in_the_game() {
                 player: PlayerId(0),
                 cards: vec![card],
             }),
-            Event::CardsFound(CardsFound {
-                player: PlayerId(0),
-                zone: Zone::Library(PlayerId(0)),
-                cards: vec![card],
-            }),
             Event::Revealed(Revealed {
                 player: PlayerId(0),
                 cards: vec![card],
@@ -587,6 +582,31 @@ fn what_a_player_learned_changes_nothing_in_the_game() {
         ],
     );
     assert_eq!(game.state_hash(), before);
+}
+
+/// Archive Trap asks whether a player searched their own library; a look into another's is not counted.
+#[rstest]
+#[case::the_own_library(1, 1, 1)]
+#[case::the_library_of_another(1, 0, 0)]
+fn a_search_of_the_own_library_is_tallied(
+    #[case] searcher: usize,
+    #[case] owner: usize,
+    #[case] expected: u32,
+) {
+    let mut game = game();
+    let searcher = PlayerId::from_index(searcher);
+    fold(
+        &mut game,
+        &[Event::CardsFound(CardsFound {
+            player: searcher,
+            zone: Zone::Library(PlayerId::from_index(owner)),
+            cards: Vec::new(),
+        })],
+    );
+    assert_eq!(
+        game.tallied(searcher, crate::state::Tally::OwnLibrarySearched),
+        expected
+    );
 }
 
 #[rstest]
@@ -1329,6 +1349,49 @@ fn a_turn_begins_by_recording_whether_each_permanent_of_its_player_came_under_th
     assert_eq!(permanent.is_new_to(PlayerId::from_index(active)), fresh);
     assert!(!permanent.is_new_to(PlayerId::from_index(1 - active)));
     assert_eq!(permanent.summoning_sick(), still_sick);
+}
+
+/// The first upkeep of a turn asks for what came since the last turn, an additional one for what came since the first.
+#[rstest]
+#[case::held_through_both(false, 2, false)]
+#[case::entered_during_the_first(true, 2, true)]
+#[case::the_first_alone(false, 1, true)]
+fn rul6_an_additional_upkeep_looks_back_to_the_one_before(
+    #[case] enters_between: bool,
+    #[case] upkeeps: usize,
+    #[case] fresh: bool,
+) {
+    let mut game = state(
+        vec![vec![], vec![]],
+        vec![vec![creature("Holder", 1, 1)], vec![]],
+    );
+    let holder = game.zone(Zone::Battlefield)[0];
+    let sicken = |game: &mut GameState| {
+        let object = game.objects.get_mut(&holder).unwrap();
+        object.permanent.as_mut().unwrap().summoning_sick = true;
+    };
+    sicken(&mut game);
+    fold(
+        &mut game,
+        &[Event::TurnBegan {
+            number: 2,
+            active: PlayerId(0),
+            extra: false,
+        }],
+    );
+    for at in 0..upkeeps {
+        if at > 0 && enters_between {
+            sicken(&mut game);
+        }
+        fold(
+            &mut game,
+            &[Event::StepBegan {
+                step: crate::turn::Step::Upkeep,
+            }],
+        );
+    }
+    let permanent = game.object(holder).unwrap().permanent().unwrap();
+    assert_eq!(permanent.is_new_to(PlayerId(0)), fresh);
 }
 
 #[rstest]

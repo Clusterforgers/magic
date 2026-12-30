@@ -1,0 +1,301 @@
+number	group	slug	name	checked	verdict	second	kind	fault	rule	how_often	check	state
+1	played	dracogenesis	Dracogenesis	played	right							
+2	played	castle_ardenvale	Castle Ardenvale	played	right	right						
+3	played	wild_magic_surge	Wild Magic Surge	played	right							
+4	played	quartzwood_crasher	Quartzwood Crasher	played	right							
+5	played	dionus_elvish_archdruid	Dionus, Elvish Archdruid	played	edge	edge	engine	Dionus left and came back the same turn: an Elf that had triggered does not trigger again.	ruling 5, CR 400.7	only when Dionus is blinked in the turn of an Elf's trigger	what a thing that left is remembered by	mended
+6	played	hengegate_pathway_mistgate_pathway	Hengegate Pathway // Mistgate Pathway	played	right	right						
+7	played	liquimetal_torque	Liquimetal Torque	played	right	right						
+8	played	scourge_of_fleets	Scourge of Fleets	played	right							
+9	played	jacked_rabbit	Jacked Rabbit	played	right							
+10	played	crime_novelist	Crime Novelist	played	right							
+11	played	ilharg_the_raze_boar	Ilharg, the Raze-Boar	played	right							
+12	played	murderous_rider_swift_end	Murderous Rider // Swift End	played	right							
+13	played	rumor_gatherer	Rumor Gatherer	played	right							
+14	played	horn_of_greed	Horn of Greed	played	right							
+15	played	tranquil_thicket	Tranquil Thicket	played	right							
+16	played	ringsight	Ringsight	played	right							
+17	played	delay	Delay	played	right							
+18	played	kessig_wolf_run	Kessig Wolf Run	played	right							
+19	played	goblin_warchief	Goblin Warchief	played	right							
+20	played	secluded_steppe	Secluded Steppe	played	right							
+21	played	organic_extinction	Organic Extinction	played	right							
+22	played	spectral_sailor	Spectral Sailor	played	right							
+23	played	starfall_invocation	Starfall Invocation	played	right							
+24	played	flickerwisp	Flickerwisp	played	right							
+25	played	carrion_feeder	Carrion Feeder	played	right	right						
+26	played	talisman_of_dominance	Talisman of Dominance	played	right							
+27	played	the_lord_of_pain	The Lord of Pain	played	right							
+28	played	curse_of_the_swine	Curse of the Swine	played	right							
+29	played	tainted_wood	Tainted Wood	played	right	right						
+30	played	planar_genesis	Planar Genesis	played	right	right						
+31	played	thriving_moor	Thriving Moor	played	right							
+32	played	arcane_signet	Arcane Signet	played	right	right						
+33	played	infectious_inquiry	Infectious Inquiry	played	right							
+34	played	leyline_of_anticipation	Leyline of Anticipation	played	right							
+35	played	vengeful_ancestor	Vengeful Ancestor	played	right							
+36	played	seraph_sanctuary	Seraph Sanctuary	played	right							
+37	played	waste_not	Waste Not	played	right							
+38	played	druid_of_purification	Druid of Purification	played	right							
+39	played	inscription_of_abundance	Inscription of Abundance	played	right							
+40	played	nissa_resurgent_animist	Nissa, Resurgent Animist	played	right							
+41	played	pact_of_the_serpent	Pact of the Serpent	played	right							
+42	played	grim_backwoods	Grim Backwoods	played	right							
+43	played	thrumming_stone	Thrumming Stone	played	right							
+44	played	surrak_and_goreclaw	Surrak and Goreclaw	played	right							
+45	played	windfall	Windfall	played	right							
+46	played	thran_dynamo	Thran Dynamo	played	right							
+47	played	crashing_drawbridge	Crashing Drawbridge	played	right							
+48	played	thousand_moons_smithy_barracks_of_the_thousand	Thousand Moons Smithy // Barracks of the Thousand	played	right							
+49	played	grapeshot	Grapeshot	played	right							
+50	played	ba_sing_se	Ba Sing Se	played	right							
+51	played	tempt_with_bunnies	Tempt with Bunnies	played	right							
+52	played	garruk_primal_hunter	Garruk, Primal Hunter	played	right							
+53	played	bow_of_nylea	Bow of Nylea	played	right	right						
+54	played	laughing_mad	Laughing Mad	played	right							
+55	played	junk_winder	Junk Winder	played	right							
+56	played	runic_armasaur	Runic Armasaur	played	right							
+57	played	rest_in_peace	Rest in Peace	played	right							
+58	played	eureka_moment	Eureka Moment	played	right							
+59	played	phyrexian_arena	Phyrexian Arena	played	right							
+60	played	stock_up	Stock Up	played	right							
+61	played	knuckles_the_echidna	Knuckles the Echidna	played	right							
+62	played	utter_end	Utter End	played	right							
+63	played	flooded_grove	Flooded Grove	played	right							
+64	played	long_rivers_pull	Long River's Pull	played	right							
+65	played	relic_of_sauron	Relic of Sauron	played	right							
+66	played	brawn	Brawn	played	right							
+67	played	explorers_scope	Explorer's Scope	played	right							
+68	played	slip_through_space	Slip Through Space	played	right							
+69	played	valgavoths_lair	Valgavoth's Lair	played	right							
+70	played	damn	Damn	played	right	right						
+71	played	barad_dur	Barad-dûr	played	right							
+72	played	snuff_out	Snuff Out	played	right							
+73	played	dazzling_theater_prop_room	Dazzling Theater // Prop Room	played	right							
+74	played	emergence_zone	Emergence Zone	played	right							
+75	played	intuition	Intuition	played	right							
+76	played	ripples_of_undeath	Ripples of Undeath	played	right	right						
+77	played	lightning_bolt	Lightning Bolt	played	right							
+78	played	drown_in_dreams	Drown in Dreams	played	right							
+79	played	reassembling_skeleton	Reassembling Skeleton	played	right							
+80	played	mishras_bauble	Mishra's Bauble	played	right							
+81	played	multiversal_passage	Multiversal Passage	played	right							
+82	played	ojer_kaslem_deepest_growth_temple_of_cultivation	Ojer Kaslem, Deepest Growth // Temple of Cultivation	played	right							
+83	played	dreamstone_hedron	Dreamstone Hedron	played	right							
+84	played	riveteers_overlook	Riveteers Overlook	played	right							
+85	played	volatile_stormdrake	Volatile Stormdrake	played	right							
+86	played	elder_gargaroth	Elder Gargaroth	played	right							
+87	played	sword_of_light_and_shadow	Sword of Light and Shadow	played	right							
+88	played	danitha_capashen_paragon	Danitha Capashen, Paragon	played	right							
+89	played	loran_of_the_third_path	Loran of the Third Path	played	right							
+90	played	crypt_of_agadeem	Crypt of Agadeem	played	right							
+91	played	hulking_raptor	Hulking Raptor	played	right							
+92	played	horizon_canopy	Horizon Canopy	played	right							
+93	played	collector_ouphe	Collector Ouphe	played	right							
+94	played	snap	Snap	played	edge	edge	writer	Only lands of the caster are offered to untap.	ruling 1	whenever another player has a tapped land; rarely wanted	words: "you control" the text does not say	mended
+95	played	extraplanar_lens	Extraplanar Lens	played	right							
+96	played	brotherhood_regalia	Brotherhood Regalia	played	right							
+97	played	rev_tithe_extractor	Rev, Tithe Extractor	played	right							
+98	played	prosperous_innkeeper	Prosperous Innkeeper	played	right							
+99	played	urzas_power_plant	Urza's Power Plant	played	right							
+100	played	retreat_to_coralhelm	Retreat to Coralhelm	played	right							
+101	long	doom_reigns_supreme	Doom Reigns Supreme	played	right							
+102	long	vito_fanatic_of_aclazotz	Vito, Fanatic of Aclazotz	played	right							
+103	long	leori_sparktouched_hunter	Leori, Sparktouched Hunter	played	right							
+104	long	corrupted_zendikon	Corrupted Zendikon	played	right							
+105	long	getaway_glamer	Getaway Glamer	played	right							
+106	long	sorin_grim_nemesis	Sorin, Grim Nemesis	played	right							
+107	long	traveling_plague	Traveling Plague	played	right							
+108	long	fire_rim_form	Fire-Rim Form	played	right							
+109	long	biting_palm_ninja	Biting-Palm Ninja	played	right							
+110	long	grima_sarumans_footman	Gríma, Saruman's Footman	played	right							
+111	long	gryffwing_cavalry	Gryffwing Cavalry	played	right							
+112	long	pixie_illusionist	Pixie Illusionist	played	right							
+113	long	adric_mathematical_genius	Adric, Mathematical Genius	played	right							
+114	long	oathkeeper_takenos_daisho	Oathkeeper, Takeno's Daisho	played	right							
+115	long	coralhelm_commander	Coralhelm Commander	played	right							
+116	long	the_most_dangerous_gamer	The Most Dangerous Gamer	played	right							
+117	long	infesting_radroach	Infesting Radroach	played	right							
+118	long	hedonists_trove	Hedonist's Trove	played	right							
+119	long	show_of_confidence	Show of Confidence	played	right							
+120	long	the_enigma_jewel_locus_of_enlightenment	The Enigma Jewel // Locus of Enlightenment	played	right							
+121	long	the_aetherspark	The Aetherspark	played	right							
+122	long	agents_toolkit	Agent's Toolkit	played	right							
+123	long	charforger	Charforger	played	right							
+124	long	donatello_mutant_mechanic	Donatello, Mutant Mechanic	played	right							
+125	long	memorial_to_unity	Memorial to Unity	played	right							
+126	long	entomber_exarch	Entomber Exarch	played	right							
+127	long	amber_gristle_omaul	Amber Gristle O'Maul	played	right							
+128	long	gwyndala_the_progeny	Gwyndala, the Progeny	played	right							
+129	long	bloodline_shaman	Bloodline Shaman	played	right							
+130	long	gyome_master_chef	Gyome, Master Chef	played	right	right						
+131	long	heart_shaped_herb	Heart-Shaped Herb	played	right	right						
+132	long	gideon_jura	Gideon Jura	played	right							
+133	long	intrepid_stablemaster	Intrepid Stablemaster	played	right							
+134	long	muse_vessel	Muse Vessel	played	right							
+135	long	valiant_changeling	Valiant Changeling	played	right							
+136	long	walker_of_secret_ways	Walker of Secret Ways	played	right							
+137	long	death_to_our_enemies	Death to Our Enemies	played	right							
+138	long	skyward_eye_prophets	Skyward Eye Prophets	played	right							
+139	long	tablet_of_discovery	Tablet of Discovery	played	edge	edge	engine	Of the cards a doubled mill puts into the graveyard only the first may be played.	ruling 1	with Bruvac the Grandiloquent	two for one: a replacement makes the thing named many	mended
+140	long	decaying_soil	Decaying Soil	played	right							
+141	long	blood_tyrant	Blood Tyrant	played	right	right						
+142	long	karn_scion_of_urza	Karn, Scion of Urza	played	right							
+143	long	ulamog_the_infinite_gyre	Ulamog, the Infinite Gyre	played	right							
+144	long	storm_of_memories	Storm of Memories	played	right							
+145	long	marina_vendrells_grimoire	Marina Vendrell's Grimoire	played	right							
+146	long	rampaging_aetherhood	Rampaging Aetherhood	played	right							
+147	long	phenomenon_investigators	Phenomenon Investigators	played	right							
+148	long	augmenter_pugilist_echoing_equation	Augmenter Pugilist // Echoing Equation	played	right							
+149	long	rot_curse_rakshasa	Rot-Curse Rakshasa	played	right							
+150	long	village_ironsmith_ironfang	Village Ironsmith // Ironfang	played	right							
+151	long	aboleth_spawn	Aboleth Spawn	played	right							
+152	long	unlucky_cabbage_merchant	Unlucky Cabbage Merchant	played	right							
+153	long	sentinel_of_lost_lore	Sentinel of Lost Lore	played	right							
+154	long	grimoire_of_the_dead	Grimoire of the Dead	played	right							
+155	long	lutri_the_spellchaser	Lutri, the Spellchaser	played	right							
+156	long	flash_conscription	Flash Conscription	played	right							
+157	long	raphael_fiendish_savior	Raphael, Fiendish Savior	played	right							
+158	long	tezzeret_betrayer_of_flesh	Tezzeret, Betrayer of Flesh	played	right							
+159	long	pyre_of_heroes	Pyre of Heroes	played	right							
+160	long	insult_injury	Insult // Injury	played	right							
+161	long	fabrication_foundry	Fabrication Foundry	played	faulty	faulty	engine	The ability is offered only when a card in the graveyard has a mana value up to the number of artifacts that can be exiled: two Mind Stones do not return a Juggernaut.	CR 601.2b, 602.2b	nearly every activation	offer against announcement	mended
+162	long	mog_moogle_warrior	Mog, Moogle Warrior	played	right							
+163	long	instill_energy	Instill Energy	played	right							
+164	long	planetarium_of_wan_shi_tong	Planetarium of Wan Shi Tong	played	right							
+165	long	hexgold_hoverwings	Hexgold Hoverwings	played	right							
+166	long	quiet_disrepair	Quiet Disrepair	played	right							
+167	long	the_cruelty_of_gix	The Cruelty of Gix	played	right							
+168	long	gwaihir_greatest_of_the_eagles	Gwaihir, Greatest of the Eagles	played	right							
+169	long	evolved_sleeper	Evolved Sleeper	played	faulty	faulty	engine	Killed in response to its third ability, it gives no card and takes no life.	CR 608.2h	removal in response	leaves in response	mended
+170	long	hugs_grisly_guardian	Hugs, Grisly Guardian	played	right							
+171	long	discordant_dirge	Discordant Dirge	played	right							
+172	long	hamlet_glutton	Hamlet Glutton	played	right							
+173	long	catch_release	Catch // Release	played	faulty	faulty	rules	A player with an artifact creature and another artifact may name the artifact creature as the artifact and sacrifices one permanent for two types.	ruling 15	any player with a permanent of two types	none; a play of the ruling	cls3d
+174	long	q_continuum	Q Continuum	played	right							
+175	long	majestic_genesis	Majestic Genesis	played	right							
+176	long	inspirit_flagship_vessel	Inspirit, Flagship Vessel	played	edge	faulty	writer	"Your choice of" two kinds of counter is asked as a mode, before players respond.	CR 608.2d, 700.2	every combat, seen when somebody would respond otherwise	words: a mode the text does not say	mended
+177	long	morophon_the_boundless	Morophon, the Boundless	played	faulty	faulty	engine	A hybrid symbol of the cost is not reduced: Augury Adept costs {1}{W/U}{W/U} and not {1}.	ruling 3, CR 601.2f	every hybrid spell of the type	a table of cost changes over every kind of symbol	mended
+178	long	necron_monolith	Necron Monolith	played	right							
+179	long	brine_comber_brinebound_gift	Brine Comber // Brinebound Gift	played	right							
+180	long	nissa_steward_of_elements	Nissa, Steward of Elements	played	right							
+181	long	mayaels_aria	Mayael's Aria	played	right							
+182	long	prize_wall	Prize Wall	played	right							
+183	long	the_mind_stone	The Mind Stone	played	right							
+184	long	rubble_rouser	Rubble Rouser	played	right							
+185	long	country_roads	Country Roads	played	right							
+186	long	callous_bloodmage	Callous Bloodmage	played	right							
+187	long	ennis_debate_moderator	Ennis, Debate Moderator	played	right							
+188	long	hada_spy_patrol	Hada Spy Patrol	played	right							
+189	long	clockwork_beast	Clockwork Beast	played	right	right						
+190	long	thalia_and_the_gitrog_monster	Thalia and The Gitrog Monster	played	right							
+191	long	heroic_sacrifice	Heroic Sacrifice	played	right							
+192	long	defiler_of_instinct	Defiler of Instinct	played	right	right						
+193	long	return_the_favor	Return the Favor	played	right							
+194	long	descendants_path	Descendants' Path	played	right	right						
+195	long	deluge_virtuoso	Deluge Virtuoso	played	right							
+196	long	intermediate_chirography	Intermediate Chirography	played	faulty	faulty	engine	A modified creature token that died is not seen as modified.	CR 603.10a, 608.2h	the Inkling the card makes and puts counters on	leaves in response	mended
+197	long	all_out_assault	All-Out Assault	played	right							
+198	long	the_dominion_bracelet	The Dominion Bracelet	played	edge	edge	engine	The controller of a creature that wears another player's Bracelet is not offered the ability.	CR 118.3, 602.2a	a stolen creature that wears it	offer against announcement	mended
+199	long	gusthas_scepter	Gustha's Scepter	played	right							
+200	long	nicol_bolas_the_deceiver	Nicol Bolas, the Deceiver	played	right							
+201	rest	stormrider_rig	Stormrider Rig	played	right							
+202	rest	sidewinder_naga	Sidewinder Naga	played	right							
+203	rest	kavu_primarch	Kavu Primarch	played	right							
+204	rest	alela_cunning_conqueror	Alela, Cunning Conqueror	played	right							
+205	rest	pure_reflection	Pure Reflection	played	right							
+206	rest	krrik_son_of_yawgmoth	K'rrik, Son of Yawgmoth	played	faulty	faulty	engine	{B} in the cost of an ability cannot be paid with 2 life.	ruling 2	every ability with {B} when black mana is short	offer against announcement	mended
+207	rest	close_quarters	Close Quarters	played	right							
+208	rest	inescapable_brute	Inescapable Brute	played	right							
+209	rest	wistful_thinking	Wistful Thinking	played	right							
+210	rest	lobotomy	Lobotomy	played	right							
+211	rest	krovikan_fetish	Krovikan Fetish	played	right							
+212	rest	rhythmic_water_vortex	Rhythmic Water Vortex	played	right	right						
+213	rest	water_whip	Water Whip	played	right							
+214	rest	mistmoon_griffin	Mistmoon Griffin	played	right							
+215	rest	mirror_style_master	Mirror-Style Master	played	right							
+216	rest	crackleburr	Crackleburr	played	right							
+217	rest	riveteers_decoy	Riveteers Decoy	played	right							
+218	rest	mind_spiral	Mind Spiral	played	right							
+219	rest	sphere_of_grace	Sphere of Grace	played	right							
+220	rest	cloudhoof_kirin	Cloudhoof Kirin	played	right							
+221	rest	woodwork_prodigy_soul_tether	Woodwork Prodigy // Soul Tether	played	right							
+222	rest	captain_america_team_leader	Captain America, Team Leader	played	right							
+223	rest	rotfeaster_maggot	Rotfeaster Maggot	played	right							
+224	rest	katabatic_winds	Katabatic Winds	played	right							
+225	rest	extract_a_confession	Extract a Confession	played	right							
+226	rest	kediss_emberclaw_familiar	Kediss, Emberclaw Familiar	played	right							
+227	rest	ostracize	Ostracize	played	right							
+228	rest	fire_nation_occupation	Fire Nation Occupation	played	right							
+229	rest	squees_toy	Squee's Toy	played	right							
+230	rest	abnormal_endurance	Abnormal Endurance	played	right							
+231	rest	death_pits_of_rath	Death Pits of Rath	played	right							
+232	rest	celestial_gatekeeper	Celestial Gatekeeper	played	right							
+233	rest	rakdos_headliner	Rakdos Headliner	played	right							
+234	rest	riddlekeeper	Riddlekeeper	played	right							
+235	rest	extract_from_darkness	Extract from Darkness	played	right							
+236	rest	blast_of_genius	Blast of Genius	played	right							
+237	rest	raffine_scheming_seer	Raffine, Scheming Seer	played	right							
+238	rest	exchange_of_words	Exchange of Words	played	faulty	faulty	engine	When one of the two creatures leaves, the other has its printed text again; the text box of Psychosis Crawler gives no size.	ruling 4, CR 612.5, 604.3	one of the two creatures leaves	leaves in response	mended
+239	rest	high_fae_negotiator	High Fae Negotiator	played	right							
+240	rest	intimidation_campaign	Intimidation Campaign	played	right							
+241	rest	uneasy_partings	Uneasy Partings	played	right							
+242	rest	soulsworn_spirit	Soulsworn Spirit	played	right							
+243	rest	bone_shaman	Bone Shaman	played	faulty	faulty	engine	Only creatures dealt damage before the ability resolved cannot be regenerated.	CR 611.3a	every use before combat damage	a gained ability fixed as it resolves	mended
+244	rest	primitive_etchings	Primitive Etchings	played	right							
+245	rest	sekkuar_deathkeeper	Sek'Kuar, Deathkeeper	played	right							
+246	rest	culling_scales	Culling Scales	played	right							
+247	rest	war_trained_slasher	War-Trained Slasher	played	right							
+248	rest	viviens_crocodile	Vivien's Crocodile	played	right							
+249	rest	bad_deal	Bad Deal	played	right							
+250	rest	strider_ranger_of_the_north	Strider, Ranger of the North	played	right							
+251	rest	demotion	Demotion	played	right							
+252	rest	lantern_of_insight	Lantern of Insight	played, the view of the top cards read	right							
+253	rest	barren_glory	Barren Glory	played	right							
+254	rest	flame_wave	Flame Wave	played	right	right						
+255	rest	gem_of_becoming	Gem of Becoming	played	right	right						
+256	rest	ashnods_cylix	Ashnod's Cylix	played	right							
+257	rest	jarads_orders	Jarad's Orders	played	right							
+258	rest	command_beacon	Command Beacon	played	right							
+259	rest	psychosis_crawler	Psychosis Crawler	played	right							
+260	rest	make_a_splash	Make a _____ Splash	played	right							
+261	rest	words_of_war	Words of War	played	right							
+262	rest	chalice_of_the_void	Chalice of the Void	played	right							
+263	rest	guardian_of_the_gateless	Guardian of the Gateless	played	right							
+264	rest	vanquishers_banner	Vanquisher's Banner	played	right							
+265	rest	eater_of_hope	Eater of Hope	played	right							
+266	rest	dismiss_into_dream	Dismiss into Dream	played	right							
+267	rest	dragon_hunter	Dragon Hunter	played	right							
+268	rest	aveline_de_grandpre	Aveline de Grandpré	played	right							
+269	rest	fry	Fry	played	right							
+270	rest	ivorytusk_fortress	Ivorytusk Fortress	played	right							
+271	rest	goblin_barrage	Goblin Barrage	played	right							
+272	rest	price_of_betrayal	Price of Betrayal	played	right							
+273	rest	hanged_executioner	Hanged Executioner	played	right							
+274	rest	cloakwood_hermit	Cloakwood Hermit	played	right							
+275	rest	glimmer_seeker	Glimmer Seeker	played	right							
+276	rest	lord_of_tresserhorn	Lord of Tresserhorn	played	right							
+277	rest	sproutback_trudge	Sproutback Trudge	played	right							
+278	rest	infernal_vessel	Infernal Vessel	played	right							
+279	rest	silver_fur_master	Silver-Fur Master	played	right							
+280	rest	basilica_screecher	Basilica Screecher	played	right							
+281	rest	wars_toll	War's Toll	played	right							
+282	rest	auriok_glaivemaster	Auriok Glaivemaster	played	right							
+283	rest	yoke_of_the_damned	Yoke of the Damned	played	right							
+284	rest	warped_tusker	Warped Tusker	played	right							
+285	rest	restore_the_peace	Restore the Peace	played	right							
+286	rest	rose_cutthroat_raider	Rose, Cutthroat Raider	played	faulty	faulty	engine	An opponent who left the game is not counted among those attacked.	ruling 2, CR 608.2h	an opponent killed in combat at three seats or more	leaves in response	mended
+287	rest	uncomfortable_chill	Uncomfortable Chill	played	right							
+288	rest	progenitor_mimic	Progenitor Mimic	played	right							
+289	rest	death_rattle_oni	Death-Rattle Oni	played	right							
+290	rest	reap_the_past	Reap the Past	played	right	right						
+291	rest	vampires_zeal	Vampire's Zeal	played	right							
+292	rest	goldlust_triad	Goldlust Triad	played	right							
+293	rest	verduran_emissary	Verduran Emissary	played	right							
+294	rest	goblin_arsonist	Goblin Arsonist	played	right							
+295	rest	azorius_herald	Azorius Herald	played	right							
+296	rest	boon_reflection	Boon Reflection	played	right							
+297	rest	lilianas_scrounger	Liliana's Scrounger	played	right							
+298	rest	scrappy_bruiser	Scrappy Bruiser	played	right							
+299	rest	case_of_the_crimson_pulse	Case of the Crimson Pulse	played	right							
+300	rest	torment_of_venom	Torment of Venom	played	faulty	faulty	engine	The target may be the "another" permanent sacrificed.	CR 109.1, ruling 2	whenever the target dies of the counters	an unknown name in a cost refused	mended
