@@ -46,7 +46,10 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       }}
     >
       <FastForward aria-hidden="true" />
-      <span>{held ? 'Always passing' : compact ? 'Always pass' : 'Always pass this trigger'}</span>
+      {/* Where the strip is narrow the name of the top item needs the room more; the title and a reader keep the words. */}
+      <span className={cn(compact && '@max-[56rem]/strip:sr-only')}>
+        {held ? 'Always passing' : compact ? 'Always pass' : 'Always pass this trigger'}
+      </span>
     </Button>
   )
 }
