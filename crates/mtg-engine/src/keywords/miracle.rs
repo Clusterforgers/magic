@@ -41,6 +41,7 @@ impl KeywordRules for Miracle {
                 at_most: None,
                 spell: None,
                 rather: None,
+                additional: None,
                 spend_as: mtg_cards::modify::SpendAs::default(),
                 who: Ref::You,
                 what: Ref::This,

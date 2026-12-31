@@ -2052,6 +2052,10 @@ pub enum Effect {
         /// it counts the card cast as `This`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         rather: Option<Cost>,
+        /// What its caster pays with it in addition to its other costs (CR 601.2f): "by paying {R}{R} in addition to its
+        /// other costs".
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        additional: Option<Cost>,
         /// The card is cast transformed: the spell is its back face (CR 712.4, 310.11b "cast it transformed").
         #[serde(default, skip_serializing_if = "is_false")]
         transformed: bool,
@@ -3325,6 +3329,7 @@ fn exile_cast_bottom(filter: Selector, at_most: Amount, otherwise: Vec<Effect>) 
             at_most: Some(at_most),
             spell: None,
             rather: None,
+            additional: None,
             spend_as: SpendAs::default(),
             who: Ref::You,
             what: Ref::Bound(FOUND.to_owned()),

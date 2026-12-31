@@ -49,6 +49,7 @@ impl Pass<'_> {
             touched: Vec::new(),
             spent: std::collections::BTreeSet::new(),
             next_source: std::collections::BTreeMap::new(),
+            r615_prevented: std::collections::BTreeMap::new(),
             answers,
             next_id: self.next_id,
             slots,

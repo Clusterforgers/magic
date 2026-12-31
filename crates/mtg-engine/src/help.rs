@@ -109,6 +109,18 @@ pub struct Offered {
 }
 
 impl Offered {
+    /// Lets each untapped artifact and creature of `player` pay {1} of a waterbend cost of `part` (CR 701.67b), and of
+    /// nothing else unless artifacts may improvise anyway.
+    pub(crate) fn add_waterbend(&mut self, state: &GameState, player: PlayerId, part: u32) {
+        if self.improvise.is_empty() {
+            self.improvise_most = Some(part);
+        }
+        self.improvise
+            .extend(waterbend(state, player, &[], Helpers::Waterbend, None).improvise);
+        self.improvise.sort_unstable();
+        self.improvise.dedup();
+    }
+
     /// Whether nothing is offered.
     pub fn is_empty(&self) -> bool {
         self.convoke.is_empty() && self.improvise.is_empty() && self.delve.is_empty()
@@ -247,13 +259,13 @@ pub(crate) fn offered(
         .object(spell)
         .and_then(|card| crate::announce::required::waterbend_part(card.card(), choices))
     {
-        let waterbenders = waterbend(state, player, &[], Helpers::Waterbend, None).improvise;
-        if offer.improvise.is_empty() {
-            offer.improvise_most = Some(part);
-        }
-        offer.improvise.extend(waterbenders);
-        offer.improvise.sort_unstable();
-        offer.improvise.dedup();
+        offer.add_waterbend(state, player, part);
+    }
+    // The same for a cast "by waterbending {X} rather than paying its mana cost".
+    if let Some(part) =
+        choices.and_then(|choices| crate::ways::waterbent(state, player, spell, choices.way))
+    {
+        offer.add_waterbend(state, player, part);
     }
     if has(&Keyword::Delve) {
         offer.delve = state

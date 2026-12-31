@@ -49,6 +49,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             at_most: None,
             spell: None,
             rather: None,
+            additional: None,
             spend_as: crate::modify::SpendAs::Normal,
             who: Ref::You,
             what: Ref::Bound(cast),

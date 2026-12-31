@@ -502,12 +502,16 @@ impl Driver {
         self.answer(Answer::OrderTriggers(TriggersChoice(order.to_vec())))
     }
 
-    /// Chooses no target for the triggered ability at the pending target decision, which removes it (CR 603.3d).
+    /// Takes the triggered ability at the pending target decision off the stack, as the table does for a seat whose time
+    /// ran out.
     pub fn remove_trigger(&mut self) -> Result<Vec<Event>, ScriptError> {
         if !matches!(self.decision()?.kind, DecisionKind::ChooseTargets(_)) {
             return Err(self.unexpected("choose-targets"));
         }
-        self.answer(Answer::ChooseTargets(TargetChoice::Remove))
+        let seat = self.decision()?.player;
+        let events = (self.engine).apply_late(seat, Answer::ChooseTargets(TargetChoice::Remove))?;
+        self.checker.observe_engine(&self.engine)?;
+        Ok(events)
     }
 
     /// Backs out of the cast or activation at its pending target decision.

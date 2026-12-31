@@ -23,53 +23,43 @@
               }
             ],
             "effects": [
+              { "CastFromZone": { "what": { "Target": 0 }, "additional": "{R}{R}", "as": "cast" } },
               {
-                "Pay": {
-                  "cost": "{R}{R}",
-                  "paid": [
-                    { "CastFromZone": { "what": { "Target": 0 }, "as": "cast" } },
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
+                      "from": "Stack",
+                      "to": "Graveyard"
+                    }
+                  },
+                  "by": { "MoveTo": "Exile" },
+                  "duration": "Forever"
+                }
+              },
+              {
+                "Reflexive": {
+                  "effects": [
                     {
-                      "Shield": {
-                        "when": {
-                          "ZoneChange": {
-                            "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
-                            "from": "Stack",
-                            "to": "Graveyard"
-                          }
-                        },
-                        "by": { "MoveTo": "Exile" },
-                        "duration": "Forever"
-                      }
-                    },
-                    {
-                      "Reflexive": {
-                        "effects": [
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [
                           {
-                            "Continuous": {
-                              "affected": "This",
-                              "mods": [
-                                {
-                                  "ModifyPT": {
-                                    "power": {
-                                      "Stat": { "of": { "Bound": "cast" }, "stat": "ManaValue" }
-                                    },
-                                    "toughness": 0
-                                  }
-                                }
-                              ],
-                              "duration": "UntilEndOfTurn"
+                            "ModifyPT": {
+                              "power": {
+                                "Stat": { "of": { "Bound": "cast" }, "stat": "ManaValue" }
+                              },
+                              "toughness": 0
                             }
                           }
                         ],
-                        "if": {
-                          "Matches": {
-                            "subject": { "Bound": "cast" },
-                            "selector": [{ "In": "Stack" }]
-                          }
-                        }
+                        "duration": "UntilEndOfTurn"
                       }
                     }
-                  ]
+                  ],
+                  "if": {
+                    "Matches": { "subject": { "Bound": "cast" }, "selector": [{ "In": "Stack" }] }
+                  }
                 }
               }
             ]

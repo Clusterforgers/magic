@@ -41,10 +41,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Next rounds
 
-Under way
-
-- closed on a branch beside this one: us80e
-
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): us60c; about 2 h
@@ -57,12 +53,10 @@ Round 2
 Round 3
 
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
-- : clsm1, clsm2, clsm3; about 3 h
+- : clsm3; about 1 h
 
 Round 4
 
-- A fresh blind sample (`research/sample-4.*`): sm4; about 4 h
-- Cards known to be wrong that are hardly played (drafts and the engine pieces they lack): kf1; about 5 h
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
 - What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h
@@ -76,15 +70,6 @@ Round 5
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
-
-Round 6
-
-- Leftovers of single cards (`resolve/`, look-at rights): cls1; about 1 h
-
-## Cards
-
-- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
-- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 
 ## Checks and builds
 
@@ -162,6 +147,10 @@ Round 6
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
+
+## Cards
+
+- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 
 ## Delves
 

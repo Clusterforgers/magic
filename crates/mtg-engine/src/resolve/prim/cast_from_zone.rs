@@ -229,6 +229,7 @@ fn granted(
         way,
         transformed,
         rather,
+        additional,
         spend_as,
         at_most,
         spell,
@@ -247,6 +248,10 @@ fn granted(
         way: *way,
         transformed: *transformed,
         rather: rather
+            .as_ref()
+            .map(|cost| counted_names(cx, cost))
+            .transpose()?,
+        additional: additional
             .as_ref()
             .map(|cost| counted_names(cx, cost))
             .transpose()?,
@@ -270,6 +275,7 @@ fn made(
         way: granted.way,
         transformed: granted.transformed,
         rather: granted.rather,
+        additional: granted.additional,
         spend_as: granted.spend_as,
         faces: granted.faces,
     }))

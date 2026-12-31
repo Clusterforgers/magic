@@ -97,6 +97,7 @@ fn found(ctx: &Ctx, effect: &Effect) -> Option<String> {
             play: false,
             way: None,
             rather: None,
+            additional: None,
             transformed: false,
             spend_as,
             otherwise,

@@ -983,7 +983,23 @@ impl RuleEffect {
             self.source,
         ) && !self.spent(state)
             && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state))
+            && self.r611_stays_on_top(state)
             && !self.clread17_followed(state))
+    }
+
+    /// Whether the card a `Duration::R611WhileOnTop` rule follows is still the top card of a library; true for any other
+    /// duration.
+    fn r611_stays_on_top(&self, state: &GameState) -> bool {
+        let Duration::R611WhileOnTop(card) = &self.duration else {
+            return true;
+        };
+        let Ref::R111Object(card) = &**card else {
+            return false;
+        };
+        state.object(*card).is_some_and(|object| {
+            matches!(object.zone(), Zone::Library(_))
+                && state.zone(object.zone()).last() == Some(card)
+        })
     }
 
     /// Whether the source has made a later rule that lasts until it exiles another card

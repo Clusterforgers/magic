@@ -41,8 +41,8 @@ impl Pass<'_> {
         Ok(hosts)
     }
 
-    /// The Equipment `object` entering under `controller` asks for at most one host among those `to` names; the chosen
-    /// one is attached right after it enters, and with none chosen it enters unattached.
+    /// The Equipment `object` entering under `controller` asks for a host among those `to` names, which is attached
+    /// right after it enters; with none to choose it enters unattached.
     pub(super) fn r109_enters_attached(
         &mut self,
         at: usize,
@@ -63,9 +63,9 @@ impl Pass<'_> {
                             one_per_name: false,
                             source: candidate.object.id,
                             from: hosts,
-                            min: 0,
+                            min: 1,
                             max: 1,
-                            text: "You may choose a creature for it to enter attached to.".into(),
+                            text: "Choose a creature for it to enter attached to.".into(),
                             can_cancel: false,
                             total: None,
                             groups: Vec::new(),
@@ -76,7 +76,7 @@ impl Pass<'_> {
                 }
                 Some((who, Choice::Cards(cards)))
                     if *who == controller
-                        && cards.len() <= 1
+                        && cards.len() == 1
                         && cards.iter().all(|card| hosts.contains(card)) =>
                 {
                     cards.first().copied()

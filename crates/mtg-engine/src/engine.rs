@@ -18,10 +18,10 @@ use crate::announce::{
 };
 use crate::answers::{Outcome, handle};
 use crate::characteristics::controller_of_object;
-use crate::choose::{Choice, Target};
+use crate::choose::{Choice, Target, TargetChoice};
 use crate::decision::{Answer, Decision, DecisionKind, Unplayable};
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector};
-use crate::error::{EngineError, PreviewError};
+use crate::error::{EngineError, IllegalAnswer, PreviewError};
 use crate::events::Event;
 use crate::flow::{Progress, next};
 use crate::fold::apply_event;
@@ -78,6 +78,18 @@ pub fn replay(setup: &GameSetup, events: &[Event]) -> Result<GameState, EngineEr
         apply_event(&mut state, event)?;
     }
     Ok(state)
+}
+
+/// Refuses the answer that takes a triggered ability off the stack, alone or among answers given as one: a target is
+/// legal whenever the question is asked, so the player chooses one (CR 603.3d).
+fn no_trigger_removed(answer: &Answer) -> Result<(), EngineError> {
+    match answer {
+        Answer::ChooseTargets(TargetChoice::Remove) => {
+            Err(IllegalAnswer::NotOffered("remove").into())
+        }
+        Answer::AsOne(answers) => answers.iter().try_for_each(no_trigger_removed),
+        _ => Ok(()),
+    }
 }
 
 /// The `events` that finish the announcement `pending`, behind the log notes it gathered.
@@ -370,9 +382,21 @@ impl Engine {
         player: PlayerId,
         answer: Answer,
     ) -> Result<Vec<Event>, EngineError> {
+        no_trigger_removed(&answer)?;
+        self.apply_late(player, answer)
+    }
+
+    /// [`apply_for`](Engine::apply_for) with the answer the table gives for a seat whose time ran out, which alone may
+    /// take a triggered ability off the stack that has a legal target ([`TargetChoice::Remove`]): a player has to choose
+    /// one (CR 603.3d).
+    pub fn apply_late(
+        &mut self,
+        player: PlayerId,
+        answer: Answer,
+    ) -> Result<Vec<Event>, EngineError> {
         let primary = self.shown.as_ref().ok_or(EngineError::NoDecision)?;
         if primary.player == player {
-            return self.apply(answer);
+            return self.apply_any(answer);
         }
         if !self.opening() {
             let side = self
@@ -409,6 +433,12 @@ impl Engine {
     /// Illegal answers return an error and leave the engine untouched. On success returns every
     /// event produced, including the automatic steps that followed the answer.
     pub fn apply(&mut self, answer: Answer) -> Result<Vec<Event>, EngineError> {
+        no_trigger_removed(&answer)?;
+        self.apply_any(answer)
+    }
+
+    /// [`apply`](Engine::apply) with any answer, also the table's own.
+    fn apply_any(&mut self, answer: Answer) -> Result<Vec<Event>, EngineError> {
         if self.state.loop_offer().is_some() && !self.looping {
             return self.answer_loop(answer);
         }

@@ -56,6 +56,7 @@ impl KeywordRules for Cipher {
                     at_most: None,
                     spell: None,
                     rather: None,
+                    additional: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,
                     what: Ref::Bound(COPY.to_owned()),

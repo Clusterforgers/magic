@@ -38,6 +38,17 @@
                           }
                         }
                       }
+                    },
+                    {
+                      "If": {
+                        "condition": {
+                          "Matches": {
+                            "subject": { "Target": 0 },
+                            "selector": [{ "Type": "Land" }]
+                          }
+                        },
+                        "then": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
+                      }
                     }
                   ],
                   "otherwise": [

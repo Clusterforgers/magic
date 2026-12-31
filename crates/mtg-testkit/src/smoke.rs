@@ -3,6 +3,7 @@
 
 mod furnish;
 pub mod idle;
+mod seats;
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -248,7 +249,8 @@ fn lands_in_play(card: &CardDefinition) -> Vec<PresetPermanent> {
         .collect()
 }
 
-/// The game of `seats` seats and `seed` the gate plays: every library is the same forty cards, shuffled by the seed.
+/// The game of `seats` seats and `seed` the gate plays: every library is the same forty cards, shuffled by the seed, and the
+/// seats have what the card's rules ask of them ([`seats`]).
 pub fn smoke_setup(card: &Arc<CardDefinition>, seats: usize, seed: u64) -> GameSetup {
     let library = smoke_library(card);
     let mut setup = GameSetup::new(Arc::new(Normal), seed, vec![library; seats]);
@@ -257,6 +259,12 @@ pub fn smoke_setup(card: &Arc<CardDefinition>, seats: usize, seed: u64) -> GameS
     }
     // The libraries are shorter than a deck of the format and hold more copies than it allows.
     setup.validate_decks = false;
+    let colors = colors_needed(card).into_iter();
+    seats::seat(
+        card,
+        colors.fold(ColorSet::EMPTY, ColorSet::with),
+        &mut setup,
+    );
     setup
 }
 

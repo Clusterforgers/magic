@@ -308,6 +308,10 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy) -> Option<String> {
         ReplaceBy::PreventAmount(most) => {
             format!("prevent {} of it", phrase::amount(ctx, most))
         }
+        ReplaceBy::R615PreventOfEachSource(most) => format!(
+            "prevent {} of all the damage one source deals at once",
+            phrase::amount(ctx, most)
+        ),
         _ => return None,
     })
 }

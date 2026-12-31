@@ -70,7 +70,6 @@ pub(super) fn r300b_wordings(
         found.push(format!("More Than Meets the Eye {cost}"));
     }
     if let Some(body) = value.get("Triggered") {
-        found.extend(own_hand_shuffled(body, written));
         found.extend(owner_loses_half(body, written));
     }
     texts.add_new(found);
@@ -212,27 +211,6 @@ fn commander_mana(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<Str
         .into_iter()
         .map(|text| format!("{text} {rider}"))
         .collect()
-}
-
-/// "When this creature enters, shuffle the cards from your hand into your library, then draw that many cards.": the
-/// hand counted, shuffled in and drawn again.
-fn own_hand_shuffled(body: &Value, written: fn(&Ability) -> Vec<String>) -> Option<String> {
-    let hand = json!([{"In": "Hand"}, {"OwnedBy": "You"}]);
-    let steps = json!([
-        {"Let": {"as": "n", "amount": {"Count": hand}}},
-        {"Move": {"what": {"Each": hand}, "to": {"Library": {"place": "Shuffled"}}}},
-        {"Draw": {"count": {"Bound": "n"}}}
-    ]);
-    (body["effects"] == steps && body.get("targets").is_none()).then_some(())?;
-    let mut twin = body.clone();
-    twin["effects"] = json!([{"Draw": {}}]);
-    let twin = ability_of(json!({ "Triggered": twin }))?;
-    written(&twin).into_iter().find_map(|text| {
-        let head = text.strip_suffix(" draw a card.")?;
-        Some(format!(
-            "{head} shuffle the cards from your hand into your library, then draw that many cards."
-        ))
-    })
 }
 
 /// "Only this creature's owner may activate this ability.": the words of the twin its controller activates, then the

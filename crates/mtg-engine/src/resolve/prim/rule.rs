@@ -2,7 +2,7 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::{Duration, GameRule};
-use mtg_cards::refs::Pred;
+use mtg_cards::refs::{Pred, Ref};
 use mtg_cards::value::Amount;
 use mtg_core::ids::EffectId;
 use mtg_core::ids::PlayerId;
@@ -74,6 +74,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         (_, other) => other.clone(),
     };
     let duration = crate::effects::r109_mark_duration(state, &duration);
+    let duration = if let Duration::R611WhileOnTop(card) = &duration {
+        // The card is known by this resolution alone, so the rule keeps the object it is; naming none begins nothing.
+        let Some(card) = cx.scope.objects(card)?.first().copied() else {
+            return Ok(Run::events(Vec::new()));
+        };
+        Duration::R611WhileOnTop(Box::new(Ref::R111Object(card.id)))
+    } else {
+        duration
+    };
     let holders = clread8_holders(cx, &wanted, &duration, controller)?;
     let created = holders
         .into_iter()

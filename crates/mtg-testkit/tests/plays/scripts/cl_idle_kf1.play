@@ -1,0 +1,91 @@
+=== CR 303.4f, 303.4i: Storm Herald offers for an Aura only the creatures it can enchant
+players 2
+bf 0 Mountain*3; White Knight; Craw Wurm
+hand 0 Storm Herald
+gy 0 Crippling Blight
+do
+cast Storm Herald
+settle
+cards Crippling Blight
+refuse cards White Knight
+cards Craw Wurm
+settle
+pt Craw Wurm 5/3
+=== a card Hama exiled is cast by waterbending the mana value of the card (CR 118.9)
+players 2
+bf 0 Swamp*5; Island*2; Craw Wurm; Memnite
+hand 0 Hama, the Bloodbender
+lib 1 Forest; Divination; Forest; Forest
+do
+cast Hama, the Bloodbender
+settle
+target p1
+settle
+cards Divination
+settle
+cast Divination
+stack 1
+taps 0 7
+tapped Hama, the Bloodbender
+untapped Craw Wurm
+settle
+size hand 0 2
+zone gy 1 Forest; Forest; Divination
+=== CR 601.2f: the {R}{R} of Ogre Battlecaster is a part of the cost of the spell
+players 2
+bf 0 Ogre Battlecaster; Mountain*3
+gy 0 Shock
+do
+until Att
+attack Ogre Battlecaster>1
+target Shock
+settle
+y
+target p1
+resolve
+pt Ogre Battlecaster 4/3
+settle
+life 1 18
+zone exile Shock
+=== without the mana for both costs the card is not cast and nothing is paid (Ogre Battlecaster)
+players 2
+bf 0 Ogre Battlecaster; Mountain*2
+gy 0 Shock
+do
+until Att
+attack Ogre Battlecaster>1
+target Shock
+settle
+taps 0 0
+zone gy 0 Shock
+=== the top card stays revealed for as long as the card is on top (Temporal Aperture)
+players 2
+bf 0 Temporal Aperture; Island*6
+hand 0 Opt
+lib 0 Divination*3
+do
+act Temporal Aperture
+settle
+top 1 0 Divination
+cast Opt
+settle
+scry Divination
+settle
+top 1 0 -
+cannot cast Divination
+=== CR 615.7: what one creature deals to several is one amount, shared as the player says (Cover of Winter)
+players 2
+at 2 1 Main1
+bf 1 Craw Wurm
+bf 0 Cover of Winter !kage=2; Craw Wurm; Hill Giant
+do
+until Att
+attack Craw Wurm@1>0
+until Blk
+block Craw Wurm@0>Craw Wurm@1; Hill Giant>Craw Wurm@1
+until Dmg
+damage Craw Wurm=3; Hill Giant=3
+opt 3 damage from Craw Wurm to Hill Giant
+settle
+damaged Craw Wurm@0 3
+damaged Hill Giant 1

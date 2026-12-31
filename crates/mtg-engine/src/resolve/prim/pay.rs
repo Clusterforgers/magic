@@ -12,7 +12,7 @@ use mtg_core::mana::ManaCost;
 
 use super::{w6c_pay_x, wrong_effect};
 use crate::cast::payment_decision;
-use crate::choose::{CardsOptions, Choice, CountersOn, CountersOptions, YesNoOptions};
+use crate::choose::{CardsOptions, Choice, CountersOn, CountersOptions, Target, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
 use crate::mana::{can_afford_with, reserve_energy};
@@ -168,12 +168,29 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let (took, snapshots) = crate::resolve::value::r5520_took(cx.state(), &took);
     let mut bound = w6c_pay_x::bound(x);
     bound.extend(took);
+    if next == Next::Enter(0) && template.leaves == Leaves::Exiled {
+        bound.extend(found_in_exile(cx));
+    }
     Ok(Run::Done {
         next,
         events,
         bound,
         snapshots,
     })
+}
+
+/// The card a payment exiled after the ability had followed it out of play, bound as the object it is in exile: "exile it
+/// and collect evidence 4. If you do, return this card to the battlefield" finds it there (CR 400.7j).
+fn found_in_exile(cx: &Cx<'_>) -> Option<(String, Vec<Target>)> {
+    let found = cx.scope.cls2_found_again(cx.scope.source)?.reference();
+    let exiled = ObjectRef {
+        counter: found.counter + 1,
+        ..found
+    };
+    Some((
+        crate::resolve::RK2_ITSELF.to_owned(),
+        vec![Target::Object(exiled)],
+    ))
 }
 
 /// The {0}, the 0 life or the no {E} that a cost of mana, life or energy paid no times comes to, which a player may still
@@ -428,17 +445,17 @@ fn leaving_name(leaves: Leaves) -> &'static str {
 
 /// Whether the source is where the payment takes it from and no rule keeps it there: a sacrifice takes a permanent of
 /// the payer's from the battlefield, an exile takes the source from the zone it is in.
-fn source_may_leave(
-    state: &GameState,
-    player: PlayerId,
-    source: ObjectRef,
-    leaves: Leaves,
-) -> bool {
+fn source_may_leave(cx: &Cx<'_>, player: PlayerId, leaves: Leaves) -> bool {
+    let (state, source) = (cx.state(), cx.scope.source);
     let Some(object) = state.object(source.id) else {
         return leaves == Leaves::Stays;
     };
-    // A source that changed zones is a new object (CR 400.7) that no payment of this ability can take.
-    if leaves != Leaves::Stays && object.counter() != source.counter {
+    // A source that changed zones is a new object (CR 400.7) that no payment of this ability can take, unless its own
+    // event moved it: "when this creature dies, you may exile it" exiles the card in the graveyard (CR 400.7e).
+    if leaves != Leaves::Stays
+        && object.counter() != source.counter
+        && !(leaves == Leaves::Exiled && cx.scope.cls2_found_again(source).is_some())
+    {
         return false;
     }
     let source = source.id;
@@ -513,7 +530,7 @@ pub(super) fn price_of(cost: &Cost) -> Result<Price, ResolveError> {
 /// from the permanents they may tap, other than the ones the other parts take.
 pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
     let state = cx.state();
-    if !source_may_leave(state, player, cx.scope.source, price.leaves) {
+    if !source_may_leave(cx, player, price.leaves) {
         return false;
     }
     // "Spells and abilities your opponents control can't cause you to sacrifice permanents": not as a price either.

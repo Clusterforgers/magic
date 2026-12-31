@@ -254,6 +254,10 @@ impl<'a> Seen<'a> {
     /// [`Self::printed`] of an object that is, or was, face up: a face-down one has no name and no mana cost (CR 708.2a).
     pub(super) fn face_up(&self) -> Option<&'a CardDefinition> {
         let face_down = match self.shot {
+            // A card exiled face down that left exile is known by where it went (CR 406.3, 400.7j).
+            Some(shot) if shot.zone == Zone::Exile => shot
+                .face_down
+                .and(self.card.and_then(GameObject::face_down)),
             Some(shot) => shot.face_down,
             None => self.card.and_then(GameObject::face_down),
         };
@@ -708,6 +712,37 @@ impl<'a> Scope<'a> {
             cause: Some(cause),
             snapshots: cause.snapshots.iter().collect(),
             ..Scope::announcing(state, controller, source)
+        }
+    }
+
+    /// The scope the choices of an ability of the object `source` are worked out in as it is announced or put on the stack,
+    /// with the event of a trigger: a permanent whose trigger tells of it leaving is read as it last was (CR 603.10a, 608.2h).
+    pub(crate) fn of_source(
+        state: &'a GameState,
+        controller: PlayerId,
+        source: ObjectId,
+        cause: Option<&'a Cause>,
+    ) -> Self {
+        let live = state.object(source);
+        let gone = live.is_none_or(|object| object.zone() != Zone::Battlefield);
+        let left = cause
+            .into_iter()
+            .flat_map(|cause| &cause.snapshots)
+            .find(|shot| gone && shot.id == source && shot.zone == Zone::Battlefield);
+        let origin = match (left, live) {
+            (Some(shot), _) => ObjectRef {
+                id: source,
+                counter: shot.counter,
+            },
+            (None, Some(object)) => object.reference(),
+            (None, None) => ObjectRef {
+                id: source,
+                counter: 0,
+            },
+        };
+        match cause {
+            Some(cause) => Scope::triggered(state, controller, origin, cause),
+            None => Scope::announcing(state, controller, origin),
         }
     }
 

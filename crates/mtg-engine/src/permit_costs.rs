@@ -29,12 +29,17 @@ pub(crate) fn added<'a>(permissions: impl IntoIterator<Item = &'a Cast>) -> Opti
         match &permission.additional {
             None => return Some(Added::default()),
             Some(cost) if found.is_none() => {
-                found = cast_cost(cost).map(|(mana, parts)| Added { mana, parts });
+                found = of_cost(cost);
             }
             Some(_) => {}
         }
     }
     found
+}
+
+/// What one cost adds to a cast; `None` when it holds what no cast pays.
+pub(crate) fn of_cost(cost: &mtg_cards::cost::Cost) -> Option<Added> {
+    cast_cost(cost).map(|(mana, parts)| Added { mana, parts })
 }
 
 impl Added {

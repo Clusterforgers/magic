@@ -273,6 +273,8 @@ pub struct Cast {
     pub transformed: bool,
     /// What it is cast for rather than its mana cost.
     pub rather: Option<mtg_cards::cost::Cost>,
+    /// What its caster pays in addition to its other costs.
+    pub additional: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for it.
     pub spend_as: mtg_cards::modify::SpendAs,
     /// The faces the spell may be, where the effect limits what it is; any face when absent.
@@ -908,6 +910,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
             way,
             transformed,
             rather,
+            additional,
             spend_as,
             faces,
         })) => flow::Progress::Put(Box::new(Pending::during_resolution(
@@ -918,6 +921,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
                 way,
                 transformed,
                 rather,
+                additional,
                 spend_as,
                 faces,
             },

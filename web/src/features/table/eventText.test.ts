@@ -1623,6 +1623,10 @@ describe('events with more than one shape', () => {
       'Hill Giant changes controller for as long as that attachment stays attached',
     ],
     [
+      effect(objects(2), { SetController: 1 }, { R611WhileOnTop: { Bound: 'top' } }),
+      'Hill Giant changes controller until end of turn, for as long as that card stays on top of its library',
+    ],
+    [
       effect(objects(2), 'R2013AllCreatureNames', 'Forever'),
       "Hill Giant has every nonlegendary creature card's name",
     ],

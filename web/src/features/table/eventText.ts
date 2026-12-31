@@ -389,6 +389,8 @@ function durationWords(
       return ` while that player has a ${counterName(duration.R122WhilePlayerHasCounter[1])} counter`
     if ('R113While' in duration) return ' for as long as its condition holds'
     if ('R6112bWhileAttached' in duration) return ' for as long as that attachment stays attached'
+    if ('R611WhileOnTop' in duration)
+      return ' until end of turn, for as long as that card stays on top of its library'
     if ('R109ThatCombat' in duration) return ' during the added combat phase'
     const counter = `${counterName(duration.WhileHasCounter)} counter`
     return several ? ` while each has a ${counter}` : ` while it has a ${counter}`

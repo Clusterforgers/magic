@@ -191,16 +191,6 @@ pub const FLOATED: &[(&str, &[&str])] = &[
         "beside it a sorcery can't be cast (CR 101.2)",
         &["Nikya of the Old Ways"],
     ),
-    (
-        "open, not right (clj4f in docs/cards-backlog.md): a payment uses one ability of a permanent that also taps for mana",
-        &[
-            "Calciform Pools",
-            "Dreadship Reef",
-            "Fungal Reaches",
-            "Molten Slagheap",
-            "Saltcrusted Steppe",
-        ],
-    ),
 ];
 
 /// The cards that treat two teammates apart for a reason of their own.

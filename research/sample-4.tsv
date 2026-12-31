@@ -1,0 +1,101 @@
+number	group	slug	name	checked	verdict	second	kind	fault	rule	how_often	check	state
+1	long	vincent_valentine_galian_beast	Vincent Valentine // Galian Beast	played	right	right						
+2	long	ghostly_pilferer	Ghostly Pilferer	played	right	right						
+3	long	giants_amulet	Giant's Amulet	played	right	right						
+4	long	the_fantasticar	The Fantasticar	played	right	right						
+5	long	startled_awake_persistent_nightmare	Startled Awake // Persistent Nightmare	played	right	right						
+6	long	airlift_chaplain	Airlift Chaplain	played	right	right						
+7	long	misfortune_teller	Misfortune Teller	played	edge	edge, edge	writer	Dryad Arbor exiled from a graveyard gives only the Rogue: the land test stands in the "otherwise" of the creature test, so no Treasure is made	Ruling 2022-04-29: if the card was both a land and a creature, you will create both a Rogue token and a Treasure token	no other card	`cl_idle_readings.rs`	mended in the card file
+8	long	gavony_dawnguard	Gavony Dawnguard	played	right	right						
+9	long	the_end	The End	played	right	right						
+10	long	bespoke_battlewagon	Bespoke Battlewagon	played	right	right						
+11	long	robobrain_war_mind	Robobrain War Mind	played	right	right						
+12	long	havengul_laboratory_havengul_mystery	Havengul Laboratory // Havengul Mystery	played	right	right						
+13	long	dwarven_hammer	Dwarven Hammer	played	right	right						
+14	long	transmogrifying_licid	Transmogrifying Licid	played	right	right						
+15	long	contaminant_grafter	Contaminant Grafter	played	right	right						
+16	long	colfenors_urn	Colfenor's Urn	played	right	right						
+17	long	alchemists_gambit	Alchemist's Gambit	played	right	right						
+18	long	gate_to_the_afterlife	Gate to the Afterlife	played	right	right						
+19	long	jin_gitaxias_the_great_synthesis	Jin-Gitaxias // The Great Synthesis	played	edge	edge, right	writer	Chapter III offers only cards that are not lands, so a land card with an Adventure (Jidoor, Aristocratic Capital // Overture) cannot be cast as its Adventure	"You may cast any number of spells from your hand"; CR 715.3: the card may be cast as its Adventure	the two land cards with an Adventure, for every card that casts "spells" and names "nonland cards"	none	open, `sm4b`
+20	long	path_of_the_animist	Path of the Animist	played	right	right						
+21	long	opposition_agent	Opposition Agent	played	right	right						
+22	long	rosecot_knight	Rosecot Knight	played	right	right						
+23	long	flawless_forgery	Flawless Forgery	played	right	right						
+24	long	wandering_archaic_explore_the_vastlands	Wandering Archaic // Explore the Vastlands	played	right	right						
+25	long	hobble	Hobble	played	right	right						
+26	long	perilous_snare	Perilous Snare	played	right	right						
+27	long	clement_the_worrywort	Clement, the Worrywort	played	right	right						
+28	long	pick_a_beeble	Pick-a-Beeble	played	edge	edge, edge	engine	A die result of 0 (a 1 lowered by Xenosquirrels) makes no Treasure: the counters and the Treasure hang on the result row "from 1"	"Put a number of luck counters equal to the result and create a Treasure token" does not depend on the result; ruling 2022-10-07: results can be 0 or 7	15 cards with one row for every result	the row is read by the engine for all of them	mended: `resolve/prim/roll_dice.rs`
+29	long	curie_emergent_intelligence	Curie, Emergent Intelligence	played	right	right						
+30	long	vault_87_forced_evolution	Vault 87: Forced Evolution	played	right	right						
+31	long	wild_roads	Wild Roads	played	right	right						
+32	long	bell_borca_spectral_sergeant	Bell Borca, Spectral Sergeant	played	right	right						
+33	long	valkyries_sword	Valkyrie's Sword	played	right	right						
+34	long	ob_nixilis_captive_kingpin	Ob Nixilis, Captive Kingpin	played	right	right						
+35	long	cool_but_rude	Cool but Rude	played	right	right						
+36	long	davros_dalek_creator	Davros, Dalek Creator	played	right	right						
+37	long	zealots_conviction	Zealot's Conviction	played	right	right						
+38	long	predatory_urge	Predatory Urge	played	right	right						
+39	long	afflicted_deserter_werewolf_ransacker	Afflicted Deserter // Werewolf Ransacker	played	right	right						
+40	long	living_lore	Living Lore	played	right	right						
+41	long	dress_down	Dress Down	played	right	right						
+42	long	worzel_the_protector	Worzel, the Protector	played	right	right						
+43	long	enraging_licid	Enraging Licid	played	right	right						
+44	long	kaya_geist_hunter	Kaya, Geist Hunter	played	right	right						
+45	long	jin_gitaxias_progress_tyrant	Jin-Gitaxias, Progress Tyrant	played	right	right						
+46	long	hexing_squelcher	Hexing Squelcher	played	right	right						
+47	long	angel_of_destiny	Angel of Destiny	played	edge	right, edge	engine	two GainLife steps: a creature you control that deals combat damage to you gives two life-gaining events, Ajani's Pridemate triggers twice	ruling 2020-09-25: you gain twice that much life as a single life-gaining event	3 more cards where "you and that player each gain"	none	open, `sm4a`
+48	long	realms_uncharted	Realms Uncharted	played	right	right						
+49	long	greven_predator_captain	Greven, Predator Captain	played	right	right						
+50	long	energy_vortex	Energy Vortex	played	right	right						
+51	long	edgar_charmed_groom_edgar_markovs_coffin	Edgar, Charmed Groom // Edgar Markov's Coffin	played	right	right						
+52	long	balor	Balor	played	right	right						
+53	long	betor_kin_to_all	Betor, Kin to All	played	right	right						
+54	long	shrine_of_piercing_vision	Shrine of Piercing Vision	played	right	right						
+55	long	jugan_defends_the_temple_remnant_of_the_rising_star	Jugan Defends the Temple // Remnant of the Rising Star	played	right	right						
+56	long	glimpse_the_cosmos	Glimpse the Cosmos	played	right	right						
+57	long	goblin_town	Goblin-town	played	right	right						
+58	long	duskwatch_recruiter_krallenhorde_howler	Duskwatch Recruiter // Krallenhorde Howler	played	right	right						
+59	long	titan_of_industry	Titan of Industry	played	right	right						
+60	long	tezzeret_the_schemer	Tezzeret the Schemer	played	right	right						
+61	long	romulan_bird_of_prey	Romulan Bird-of-Prey	played	right	right						
+62	long	ribtruss_roaster	Ribtruss Roaster	played	right	right						
+63	long	bard_class	Bard Class	played	right	right						
+64	long	he_who_hungers	He Who Hungers	played	right	right						
+65	long	nashi_moon_sages_scion	Nashi, Moon Sage's Scion	played	right	right						
+66	long	altair_ibn_laahad	Altaïr Ibn-La'Ahad	played	right	right						
+67	long	cadric_soul_kindler	Cadric, Soul Kindler	played	right	right						
+68	long	yuriko_hope_from_the_shadows	Yuriko, Hope from the Shadows	played	right	right						
+69	long	drill_bit	Drill Bit	played	right	right						
+70	long	exploratory_mission	Exploratory Mission	played	right	right						
+71	long	morningtides_light	Morningtide's Light	played	right	right						
+72	long	fealty_to_the_realm	Fealty to the Realm	played	right	right						
+73	long	bagel_and_schmear	Bagel and Schmear	played	right	right						
+74	long	archfiend_of_the_dross	Archfiend of the Dross	played	right	right						
+75	long	moment_of_reckoning	Moment of Reckoning	played	right	right						
+76	long	chandra_flamecaller	Chandra, Flamecaller	played	right	right						
+77	long	witch_king_of_angmar	Witch-king of Angmar	played	right	right						
+78	long	stensian_sanguinist_exsanguinate	Stensian Sanguinist // Exsanguinate	played	edge	edge, edge	writer	The delayed trigger lasts the whole turn: in a second combat phase the creature targeted in the first combat still prepares the Sanguinist (played with Relentless Assault and another target in the second combat)	"Whenever that creature deals combat damage to a player this combat"	no other card; one more waits "this combat" and says so	`cl_idle_readings.rs`	mended in the card file
+79	long	pelakka_predation_pelakka_caverns	Pelakka Predation // Pelakka Caverns	played	right	right						
+80	long	truth_or_consequences	Truth or Consequences	played	right	right						
+81	long	daredevil_fearless_fighter	Daredevil, Fearless Fighter	played	right	right						
+82	long	nahiri_heir_of_the_ancients	Nahiri, Heir of the Ancients	played	right	right						
+83	long	jesters_scepter	Jester's Scepter	played	faulty	faulty, faulty	engine	The second ability never counters: the card put from exile into the graveyard is remembered as the face-down card it was, which has no name, so "same name as that card" is never true (played: Shock with an exiled Shock, Hill Giant with an exiled Hill Giant; both spells resolved)	"Counter target spell if it has the same name as that card."; ruling 2006-07-15: the effect does nothing only if the names differ	no other card of the corpus or the drafts shares a name with what was paid	a play of the ruling	mended: `resolve/value.rs`, a card exiled face down is known by where it went
+84	long	animus_of_predation	Animus of Predation	read	right	right						
+85	long	invasion_of_kylem_valors_reach_tag_team	Invasion of Kylem // Valor's Reach Tag Team	played	right	right						
+86	long	silumgars_command	Silumgar's Command	played	right	right						
+87	long	dominating_licid	Dominating Licid	played	right	right						
+88	long	render_speechless	Render Speechless	played	right	right						
+89	long	glacial_chasm	Glacial Chasm	played	right	right						
+90	long	grifters_blade	Grifter's Blade	played	faulty	faulty, right	engine	Entering attached is optional: the engine asks "You may choose a creature" with min 0 and takes no choice, and the Blade enters unattached beside a legal creature (played)	"As this Equipment enters, choose a creature you control"; ruling 2005-10-01: it must enter attached to a creature you control, if possible	no other card	a play of the ruling	mended: `replace/r109_enters_attached.rs`
+91	long	restless_vinestalk	Restless Vinestalk	played	right	right						
+92	long	warlock_class	Warlock Class	played	right	right						
+93	long	gift_of_growth	Gift of Growth	played	right	right						
+94	long	depth_defiler	Depth Defiler	played	right	right						
+95	long	skyway_robber	Skyway Robber	played	right	right						
+96	long	path_of_the_pyromancer	Path of the Pyromancer	played	right	right						
+97	long	giant_inheritance	Giant Inheritance	played	right	right						
+98	long	butch_deloria_tunnel_snake	Butch DeLoria, Tunnel Snake	played	right	right						
+99	long	oko_the_trickster	Oko, the Trickster	played	right	right						
+100	long	the_dawning_archaic	The Dawning Archaic	played	right	right						

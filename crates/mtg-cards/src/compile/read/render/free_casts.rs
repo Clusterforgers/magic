@@ -32,6 +32,7 @@ pub(super) fn text(effects: &[Effect]) -> Option<(String, usize)> {
             at_most: None,
             spell: None,
             rather: None,
+            additional: None,
             spend_as: crate::modify::SpendAs::Normal,
             who: Ref::You,
             what: Ref::Bound(cast),

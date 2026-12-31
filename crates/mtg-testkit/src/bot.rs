@@ -1421,7 +1421,8 @@ impl RandomBot {
     }
 
     /// Any number of the modes offered between the bounds, in no particular order, a mode more than once only where it
-    /// may repeat; modes with costs take the cheapest set, the one that can be paid for. A bot never backs out of a cast.
+    /// may repeat; modes with costs take the cheapest set, the one that can be paid for, and with a favoured card as often a dearer one
+    /// alone or more of them. A bot never backs out of a cast.
     fn modes(&mut self, options: &mtg_engine::choose::ModeOptions) -> Answer {
         let offered: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
         let spread = usize::try_from(options.max.saturating_sub(options.min)).unwrap_or(0) + 1;
@@ -1430,7 +1431,15 @@ impl RandomBot {
             Vec::new()
         } else if !options.cheapest.is_empty() {
             let fewest = options.min.max(1) as usize;
-            options.cheapest.iter().copied().take(fewest).collect()
+            if self.favoured.is_none() {
+                options.cheapest.iter().copied().take(fewest).collect()
+            } else if fewest == 1 && self.rng.below(2) == 0 {
+                vec![offered[self.rng.index(offered.len())]]
+            } else {
+                let most = options.cheapest.len().min(options.max as usize);
+                let taken = fewest + self.rng.index(most.saturating_sub(fewest) + 1);
+                options.cheapest.iter().copied().take(taken).collect()
+            }
         } else if options.repeat {
             (0..wanted)
                 .map(|_| offered[self.rng.index(offered.len())])

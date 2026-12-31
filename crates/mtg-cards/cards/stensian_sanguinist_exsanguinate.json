@@ -32,6 +32,7 @@
                     }
                   },
                   "once": false,
+                  "until": "UntilEndOfCombat",
                   "effects": [{ "Prepare": { "what": "This" } }]
                 }
               }

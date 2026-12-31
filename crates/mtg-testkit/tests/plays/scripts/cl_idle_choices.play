@@ -1,0 +1,27 @@
+=== 616.1, 614.9: the results a question names count the damage redirected to a creature of the same batch (Pariah, Urza's Armor)
+players 2
+bf 0 Swamp*3; Craw Wurm; Pariah !a0.3; Urza's Armor; Crypt Rats
+do
+act Crypt Rats
+num 3
+pass
+pass
+ask choose-replacement 0
+asks "result":"Deal 3 damage."
+asks Deal 2 damage.
+replace 0
+settle
+=== a land taps for mana beside its ability that takes counters (Calciform Pools)
+players 2
+bf 0 Calciform Pools !kstorage=2; Island
+hand 0 Calcite Snapper
+do
+cast Calcite Snapper
+settle
+count 0 Calcite Snapper 1
+=== the tap of the land is used once
+players 2
+bf 0 Calciform Pools !kstorage=1; Island
+hand 0 Calcite Snapper
+do
+cannot cast Calcite Snapper

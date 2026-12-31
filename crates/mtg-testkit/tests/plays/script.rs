@@ -1113,7 +1113,6 @@ impl Table {
                 self.targets(rest)?;
                 self.announce(None)?;
             }
-            "drop" => self.give(Answer::ChooseTargets(TargetChoice::Remove))?,
             // About new targets for a copy: y leaves the question to the `target` line after it, n keeps the targets.
             "y" | "n" if self.keeps_targets() => {
                 if word == "n" {

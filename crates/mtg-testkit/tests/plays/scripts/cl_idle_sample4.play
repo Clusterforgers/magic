@@ -1,0 +1,96 @@
+=== 400.7j, 406.3: a card exiled face down and put into a graveyard as a cost has its name there (Jester's Scepter)
+players 2
+bf 0 Island*5
+hand 0 Jester's Scepter
+lib 1 Shock; Forest; Lightning Bolt; Grizzly Bears; Island*8
+bf 1 Mountain*4
+hand 1 Lightning Bolt; Shock
+do
+cast Jester's Scepter
+settle
+target p1
+settle
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+act Jester's Scepter
+cards Lightning Bolt
+target stack:Lightning Bolt
+settle
+life 0 20
+zone gy 1 Lightning Bolt; Lightning Bolt
+until 4.Main1
+cast Shock > p0
+pass
+act Jester's Scepter
+cards Forest
+target stack:Shock
+settle
+life 0 18
+=== 614.12: a host is chosen wherever there is one (Grifter's Blade)
+players 2
+bf 0 Island*3; Grizzly Bears; Hill Giant
+bf 1 Serra Angel
+hand 0 Grifter's Blade
+do
+cast Grifter's Blade
+settle
+refuse cards none
+cards Hill Giant
+settle
+attached Grifter's Blade to Hill Giant
+=== "this combat" ends with the combat (Stensian Sanguinist)
+players 2
+bf 0 Stensian Sanguinist // Exsanguinate; Colossal Dreadmaw; Serra Angel; Mountain*4
+bf 1 Darksteel Colossus
+hand 0 Relentless Assault
+do
+until Att
+attack Serra Angel>1
+settle
+target Colossal Dreadmaw
+settle
+until 1.Main2
+cast Relentless Assault
+settle
+until 1.Att
+attack Colossal Dreadmaw>1
+settle
+target Serra Angel
+settle
+until 1.Blk
+until 1.Dmg
+settle
+cannot cast Exsanguinate
+=== a card that is a creature and a land makes both tokens (Misfortune Teller)
+players 2
+bf 0 Swamp*4
+hand 0 Misfortune Teller
+gy 1 Dryad Arbor
+do
+cast Misfortune Teller
+settle
+target gy:Dryad Arbor
+settle
+count 0 Rogue 1
+count 0 Treasure 1
+life 0 20
+=== a creature card gives a Rogue alone, any other card life
+players 2
+bf 0 Swamp*8
+hand 0 Misfortune Teller*2
+gy 1 Hill Giant; Lightning Bolt
+do
+cast Misfortune Teller
+settle
+target gy:Hill Giant
+settle
+count 0 Rogue 1
+count 0 Treasure 0
+life 0 20
+cast Misfortune Teller
+settle
+target gy:Lightning Bolt
+settle
+count 0 Rogue 1
+life 0 23

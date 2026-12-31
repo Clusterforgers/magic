@@ -1,4 +1,4 @@
-//! Goal: the r30-0b writers word exactly the shapes they stand for (an upkeep return counted by the cards above, a hand shuffled in and drawn again for you or each player, control passed to a player who is not the owner, a mana rider about the commander's casts, the colors among permanents, an ability only the owner activates and damage redirected to the owner, the owner losing half their life, a token copy that is a red Balloon with keywords until the next end step, a draw after excess damage, a search that makes the card a copy, empower Jace, a draw and a land for you and for the owner, counters removed one or more at a time that convert the card, More Than Meets the Eye, a return from a graveyard or from exile) and nothing near them.
+//! Goal: the r30-0b writers word exactly the shapes they stand for (an upkeep return counted by the cards above, a hand shuffled in and drawn again for each player, control passed to a player who is not the owner, a mana rider about the commander's casts, the colors among permanents, an ability only the owner activates and damage redirected to the owner, the owner losing half their life, a token copy that is a red Balloon with keywords until the next end step, a draw after excess damage, a search that makes the card a copy, empower Jace, a draw and a land for you and for the owner, counters removed one or more at a time that convert the card, More Than Meets the Eye, a return from a graveyard or from exile) and nothing near them.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::ability::Ability;
@@ -18,12 +18,8 @@ fn says(json: &str, text: &str) -> bool {
     "{B}: Return ~ from your graveyard to the battlefield. Activate only during your upkeep and only if three or more creature cards are above ~."
 )]
 #[case::each_player_shuffles(
-    r#"{"Activated":{"cost":[{"Mana":"{R}"},"SacrificeSelf"],"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"Let":{"as":"n","amount":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"n"}}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{R}"},"SacrificeSelf"],"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}},"as":"moved"}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"moved~moved"}}}]}}]}}"#,
     "{R}, Sacrifice ~: Each player shuffles the cards from their hand into their library, then draws that many cards."
-)]
-#[case::own_hand_shuffled(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Let":{"as":"n","amount":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{"count":{"Bound":"n"}}}]}}"#,
-    "When ~ enters, shuffle the cards from your hand into your library, then draw that many cards."
 )]
 #[case::owner_passes(
     r#"{"Activated":{"cost":"{2}","condition":"YourTurn","targets":[{"what":{"PlayerAmong":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":{"Matches":{"subject":"This","selector":[{"OwnedBy":"Asker"}]}}}}}}}],"effects":[{"Continuous":{"affected":"This","mods":[{"SetController":{"Target":0}}],"duration":"Forever"}}]}}"#,
@@ -91,12 +87,8 @@ fn the_shape_is_worded_as_the_card_prints_it(#[case] json: &str, #[case] text: &
     "{B}: Return ~ from your graveyard to the battlefield. Activate only during your upkeep and only if three or more creature cards are above ~."
 )]
 #[case::each_player_only_you(
-    r#"{"Activated":{"cost":[{"Mana":"{R}"},"SacrificeSelf"],"effects":[{"RepeatEach":{"over":"Opponents","as":"player","effects":[{"Let":{"as":"n","amount":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"n"}}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{R}"},"SacrificeSelf"],"effects":[{"RepeatEach":{"over":"Opponents","as":"player","effects":[{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}},"as":"moved"}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"moved~moved"}}}]}}]}}"#,
     "{R}, Sacrifice ~: Each player shuffles the cards from their hand into their library, then draws that many cards."
-)]
-#[case::own_hand_draws_one(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Let":{"as":"n","amount":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{}}]}}"#,
-    "When ~ enters, shuffle the cards from your hand into your library, then draw that many cards."
 )]
 #[case::owner_passes_until_eot(
     r#"{"Activated":{"cost":"{2}","condition":"YourTurn","targets":[{"what":{"PlayerAmong":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":{"Matches":{"subject":"This","selector":[{"OwnedBy":"Asker"}]}}}}}}}],"effects":[{"Continuous":{"affected":"This","mods":[{"SetController":{"Target":0}}],"duration":"UntilEndOfTurn"}}]}}"#,

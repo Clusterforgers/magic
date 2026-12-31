@@ -79,6 +79,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         way: None,
         transformed: false,
         rather: None,
+        additional: None,
         spend_as: mtg_cards::modify::SpendAs::default(),
     };
     let mut offered: Vec<(ObjectId, Vec<Option<u8>>)> = Vec::new();
@@ -119,6 +120,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     way: None,
                     transformed: false,
                     rather: None,
+                    additional: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                 }))
             }

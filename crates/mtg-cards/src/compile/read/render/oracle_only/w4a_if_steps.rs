@@ -58,6 +58,7 @@ pub(super) fn w4a_step_texts(before: &[Effect], steps: &[Effect]) -> Vec<String>
                 at_most: None,
                 spell: None,
                 rather: None,
+                additional: None,
                 spend_as: crate::modify::SpendAs::Normal,
                 who: Ref::You,
                 what: Ref::Each(group),

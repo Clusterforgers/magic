@@ -133,7 +133,7 @@ describe('a source used more than once', () => {
     ['again while a card is left', [tap(bloom(1, 'B', [10, 11]))], bloom(1, 'B', [10, 11]), true],
     ['again in the other colour', [tap(bloom(1, 'B', [10, 11]))], bloom(1, 'G', [10, 11]), true],
     ['not without a card', [tap(bloom(1, 'B', [10]))], bloom(1, 'B', [10]), false],
-    ['not after another ability taps it', [tap(source(1, 'U', 3))], bloom(1, 'B', [10, 11]), false],
+    ['after another ability taps it', [tap(source(1, 'U', 3))], bloom(1, 'B', [10, 11]), true],
     ['not once it convokes', [convoke(1)], bloom(1, 'B', [10, 11]), false],
   ])('%s', (_name, spends, option, ok) => {
     expect(allowed(cost('{8}'), none, spends, tap(option))).toBe(ok)

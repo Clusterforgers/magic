@@ -222,24 +222,28 @@ fn parts_payable(state: &GameState, player: PlayerId, id: ObjectId, parts: &[Par
             .is_some()
 }
 
-/// The help `base` offers when the spell `id` is cast with `parts` as costs besides its mana: what the parts take is not
+/// The help `base` offers when the spell `id` is cast the way `way`, a waterbend of it added: what its parts take is not
 /// there to help pay, but for a permanent they sacrifice, return or exile, which is tapped first. Before the picks are made the player is assumed to give what leaves the most help.
 fn help_in(
     state: &GameState,
     player: PlayerId,
     id: ObjectId,
     base: &help::Offered,
-    parts: &[Part],
+    way: &Way,
 ) -> help::Offered {
-    if parts.is_empty() || base.is_empty() {
-        return base.clone();
+    let parts = &way.parts;
+    let mut base = base.clone();
+    if let Some(part) = waterbent(state, player, id, way.alternative) {
+        base.add_waterbend(state, player, part);
     }
-    let price = Price::casting(parts.to_vec());
+    if parts.is_empty() || base.is_empty() {
+        return base;
+    }
+    let price = Price::casting(parts.clone());
     let taken = price
         .r5506_claimed_parts(state, player, id, &base.objects())
         .unwrap_or_default();
-    base.clone()
-        .without(&crate::mana_takes::split_by_leaving(price.parts.iter(), &taken).1)
+    base.without(&crate::mana_takes::split_by_leaving(price.parts.iter(), &taken).1)
 }
 
 /// Whether the card is a split card as a whole, which is never cast: one of its halves is (CR 709.3a).
@@ -781,6 +785,27 @@ pub(crate) fn instead_way(
     cost: &Cost,
     instant: bool,
 ) -> Option<Way> {
+    let settled = settled_for(state, player, card, cost)?;
+    let (mana, parts) = cast_cost(&crate::announce::required::r109_waterbend_as_mana(
+        &settled,
+    )?)?;
+    Some(Way {
+        alternative: Some(CastWay::Alternative),
+        label: format!("Cast for {}", cost_words(&mana, &parts)),
+        mana: Some(mana),
+        instant,
+        variant: 0,
+        parts,
+    })
+}
+
+/// `cost` with each amount counted now for `player` with `card` as `This`; `None` for one that cannot be counted.
+fn settled_for(
+    state: &GameState,
+    player: PlayerId,
+    card: &GameObject,
+    cost: &Cost,
+) -> Option<Cost> {
     let scope = Scope::announcing(state, player, card.reference());
     let mut settled = cost.clone();
     for item in &mut settled.0 {
@@ -804,15 +829,42 @@ pub(crate) fn instead_way(
         let number = i32::try_from(scope.amount(amount).ok()?.max(0)).ok()?;
         *amount = Amount::Fixed(number);
     }
-    let (mana, parts) = cast_cost(&settled)?;
-    Some(Way {
-        alternative: Some(CastWay::Alternative),
-        label: format!("Cast for {}", cost_words(&mana, &parts)),
-        mana: Some(mana),
-        instant,
-        variant: 0,
-        parts,
-    })
+    Some(settled)
+}
+
+/// How much generic mana `player` waterbends to cast the card `id` the way `way`, where a permission has it cast "by
+/// waterbending {X} rather than paying its mana cost": artifacts and creatures may tap for it (CR 701.67b). `None` for a
+/// way that waterbends nothing.
+pub(crate) fn waterbent(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: Option<CastWay>,
+) -> Option<u32> {
+    if way != Some(CastWay::Alternative) {
+        return None;
+    }
+    let card = state.object(id)?;
+    let cost = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.instead.is_some())
+        .find(|permission| permission.covers(state, player, card))?
+        .instead
+        .as_ref()?;
+    if !cost
+        .0
+        .iter()
+        .any(|item| matches!(item, CostItem::Waterbend(_)))
+    {
+        return None;
+    }
+    settled_for(state, player, card, cost)?
+        .0
+        .iter()
+        .find_map(|item| match item {
+            CostItem::Waterbend(Amount::Fixed(number)) => u32::try_from(*number).ok(),
+            _ => None,
+        })
 }
 
 /// `count` generic mana as a cost ("pay {X} ..., where X is that spell's mana value"): none for a negative count.
@@ -1322,7 +1374,7 @@ pub(crate) fn granted_ways(
             state,
             player,
             id,
-            granted_before_required(state, player, id, granted),
+            granted_with_added(state, player, id, granted),
         ),
     )
 }
@@ -1399,7 +1451,31 @@ fn instant_in(
     ep29_instant(&view, spell, &permissions)
 }
 
-/// The ways of [`granted`] before the required additional costs: a cost paid rather than the mana cost is the one way.
+/// The ways of a granted cast with what the effect has its caster pay in addition (CR 601.2f): none when that cost is no
+/// cost of a cast.
+fn granted_with_added(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    granted: &Granted,
+) -> Vec<Way> {
+    let ways = granted_before_required(state, player, id, granted);
+    let Some(cost) = &granted.additional else {
+        return ways;
+    };
+    let printed = state
+        .object(id)
+        .and_then(|card| card.card().mana_cost.as_ref());
+    let Some(added) = permit_costs::of_cost(cost) else {
+        return Vec::new();
+    };
+    ways.into_iter()
+        .map(|way| added.clone().onto(way, printed))
+        .collect()
+}
+
+/// The ways of [`granted_ways`] before what the effect adds and what the card requires: a cost paid rather than the mana
+/// cost is the one way.
 fn granted_before_required(
     state: &GameState,
     player: PlayerId,
@@ -1762,7 +1838,7 @@ pub(crate) fn grantable_as_is(
     let spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
     let base = help::offered(state, player, id, &[], None);
     granted_ways(state, player, id, granted).iter().any(|way| {
-        let help = help_in(state, player, id, &base, &way.parts);
+        let help = help_in(state, player, id, &base, way);
         let any = AnyMana::of(state, player, id, granted.spend_as, !help.is_empty());
         let spend = any.spend(spend.clone());
         let paid = |cost: &ManaCost| {
@@ -1997,7 +2073,7 @@ fn hindrance_noting(
         } else {
             only_from.as_ref().unwrap_or(pool)
         };
-        let help = help_in(state, player, id, &base, &way.parts);
+        let help = help_in(state, player, id, &base, way);
         // A bestowed spell is an Aura spell and a face-down one a plain creature spell, whose mana restrictions read it so.
         let any = AnyMana::of(state, player, id, SpendAs::Normal, !help.is_empty());
         let spend = any.spend(printed_spend.clone().cast_as(way.alternative));

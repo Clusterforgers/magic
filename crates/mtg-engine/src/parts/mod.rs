@@ -1392,7 +1392,11 @@ impl Payer<'_> {
                     pred => (*pred, &mut named.only),
                 };
                 let Pred::Is(
-                    name @ (Ref::Arrived { .. } | Ref::Triggering | Ref::Bound(_) | Ref::Target(_)),
+                    name @ (Ref::Arrived { .. }
+                    | Ref::Triggering
+                    | Ref::Dealer
+                    | Ref::Bound(_)
+                    | Ref::Target(_)),
                 ) = is
                 else {
                     return true;

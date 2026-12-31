@@ -647,6 +647,7 @@ fn awaits(state: &GameState, controller: PlayerId, began: u32) -> bool {
 
 /// Whether an effect of a spell or ability that `controller` controlled, made by `source` in turn `began`, still lasts
 /// in `state` by its duration (CR 611.2): the one rule for the durations of continuous effects and of rules.
+#[allow(clippy::too_many_lines)]
 pub(crate) fn lasts(
     state: &GameState,
     duration: &Duration,
@@ -685,7 +686,9 @@ pub(crate) fn lasts(
         | Duration::R6700UntilEndOfTheirNextTurn(_)
         | Duration::R122WhilePlayerHasCounter(..)
         // The condition of `R113While` is read by the housekeeping (`ContinuousEffect::ended`), outside the layers.
-        | Duration::R113While(_) => true,
+        | Duration::R113While(_)
+        // Whether the card is still on top is read by the rule itself (`RuleEffect::ended`).
+        | Duration::R611WhileOnTop(_) => true,
         // `DuringItsControllersNextTurn` is begun for the player whose turn it waits for (`continuous.rs`).
         Duration::UntilEndOfYourNextTurn | Duration::DuringItsControllersNextTurn => {
             awaits(state, controller, began)
@@ -823,6 +826,7 @@ pub(crate) fn ends_with_turn(
         Duration::UntilEndOfTurn
         | Duration::UntilSkippedThisTurn
         | Duration::R109ThatCombat(_)
+        | Duration::R611WhileOnTop(_)
         | Duration::UntilEndOfTurnOrRolled(_) => true,
         Duration::UntilEndOfYourNextTurn | Duration::DuringItsControllersNextTurn => {
             turn.number() > began && state.is_active(controller)

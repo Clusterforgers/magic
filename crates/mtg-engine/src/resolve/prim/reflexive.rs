@@ -214,10 +214,14 @@ pub(super) fn names_bound(value: &Value) -> bool {
 }
 
 /// The number the reflexive trigger reads as `Triggering`: how often the step before was paid, the vowels of its sticker,
-/// else that of the event this resolution reads ("When damage is prevented this way, ~ deals that much damage").
+/// the die this resolution rolled last ("roll a d20. When you do, ... X is the result": once the trigger is put on the
+/// stack its cause alone still tells the result), else that of the event this resolution reads ("When damage is prevented this way, ~ deals that much damage").
 fn amount_before(cx: &Cx<'_>) -> u32 {
     match times_before(cx).max(sticker_vowels_before(cx)) {
-        0 => cx.scope.cause.map_or(0, |cause| cause.amount),
+        0 => match cx.resolving.rolled.last() {
+            Some(result) => *result,
+            None => cx.scope.cause.map_or(0, |cause| cause.amount),
+        },
         counted => counted,
     }
 }

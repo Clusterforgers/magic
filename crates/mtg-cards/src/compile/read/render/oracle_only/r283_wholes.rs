@@ -305,7 +305,7 @@ Each creature with a +1/+1 counter on it gains trample until end of turn.",
     ),
     // winds_of_change#0.0
     (
-        r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"Let":{"as":"n","amount":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}}}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"n"}}}]}}]}}"#,
+        r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"player"}}]},"to":{"Library":{"place":"Shuffled"}},"as":"moved"}},{"Draw":{"who":{"Bound":"player"},"count":{"Bound":"moved~moved"}}}]}}]}}"#,
         r"Each player shuffles the cards from their hand into their library, then draws that many cards.",
     ),
 ];

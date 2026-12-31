@@ -53,6 +53,10 @@ export function usedBy(spend: Spend): string | undefined {
 /** The most times a payment uses one ability (`mana_repeat::MOST`). */
 const MOST_USES = 8
 
+/** True when using `option` neither taps, sacrifices nor exiles its source. */
+const stays = (option: ManaOption): boolean =>
+  option.tapless === true && option.sacrifice !== true && option.exile !== true
+
 /**
  * True when the payment `spends` can use `option` once more: a source joins it once, and one that neither taps nor
  * sacrifices itself (`ManaOption.repeat`: Cadaverous Bloom, Skirk Prospector) as often as others are left for it to take.
@@ -61,8 +65,11 @@ export function usableAgain(spends: readonly Spend[], option: ManaOption): boole
   const itself = `o:${option.source.object}`
   if (spends.some((spend) => spend.kind !== 'tap' && usedBy(spend) === itself)) return false
   const taps = spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option] : []))
-  const before = taps.filter((tap) => tap.source.object === option.source.object)
-  if (before.length === 0) return true
+  const uses = taps.filter((tap) => tap.source.object === option.source.object)
+  // An ability that leaves its permanent as it is joins the tap of that permanent (`mana_repeat::apart`: Calciform Pools).
+  const apart = !uses.some((tap) => tap.sacrifice === true || tap.exile === true)
+  const before = apart ? uses.filter((tap) => stays(tap) === stays(option)) : uses
+  if (before.length === 0) return option.sacrifice !== true || uses.length === 0
   if (option.repeat !== true || before.some((tap) => tap.repeat !== true)) return false
   if (before.length >= MOST_USES) return false
   return (option.takes ?? []).every((take) => {

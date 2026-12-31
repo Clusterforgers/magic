@@ -863,7 +863,7 @@ step {"Continuous":{"affected":{"Each":[{"TargetedBy":"Triggering"},"$q",{"In":"
   those <q kinds> gain <k kw> until end of turn
 step {"Seek":{"filter":[{"Compare":{"stat":"$s","op":"Eq","to":{"Greatest":{"of":[{"OwnedBy":"You"},{"Compare":{"stat":"$s","op":"Le","to":"$n:data"}},{"In":"Library"}],"stat":"$s"}}}}]}}
   seek a card with the highest <s stat> among cards in your library with <s stat> x or less , where x is <n amt>
-step [{"Let":{"as":"$x","amount":{"Count":[{"In":"Hand"},{"OwnedBy":"Triggering"}]}}},{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"Triggering"}]},"to":{"Library":{"place":"Bottom"}}}},{"Draw":{"who":"Triggering","count":{"Bound":"$x"}}}]
+step [{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"Triggering"}]},"to":{"Library":{"place":"Bottom"}},"as":"$x"}},{"Draw":{"who":"Triggering","count":{"Bound":"$x~moved"}}}]
   that player puts the cards in their hand on the bottom of their library in any order , then draws that many cards
 event {"SpellCast":{"what":["$q",{"Not":{"SharesSubtype":{"Each":["$q",{"ControlledBy":"You"}]}}},{"Not":{"SharesSubtype":{"Each":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]}}}],"by":"You"}}
   you cast a <q kind> spell that doesn't share a creature type with a <q kind> you control or a <q kind> card in your graveyard

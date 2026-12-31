@@ -6,8 +6,9 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 - [ ] (clj4c1) The judged record says which Metalwork Colossus is refused another zone's ability when one is in play and one in the graveyard
 - [ ] (clj3k) The judged record says which effect doubled damage or added a trigger, and which rule of a target nothing met
-- [ ] (clsm1) The names `idle_steps` gives over the other two thirds of the corpus are read, and each fault is mended by its rule (`research/smoke-idle.md`)
-- [ ] (clsm2) The tables of the smoke gate hold commanders, cards outside the game, poison and conjured cards, and its bots take the dear modes too, so fewer right cards are named (`research/smoke-idle.md`)
+- [ ] (sm4a) "You and that player each gain that much life" is one life-gaining event of twice as much when both are the same player (Angel of Destiny and three more)
+- [ ] (sm4b) "Cast spells from your hand" offers a land card with an Adventure for its Adventure (CR 715.3): now a card that names "nonland cards" leaves out Jidoor and Value Town
+- [ ] (kf1a) Two drafts play by their text: Titania's Song goes on until end of turn once it has left, and Charmed Pendant asks which color a hybrid symbol gives and reads the milled card, not the top of the graveyard
 - [ ] (clsm3) Four-seat smoke games of Exotic Orchard and Flash Photography end in their time: a turn costs seconds of offers and payments
 - [ ] (dl2) The 87 boss deck cards that play from drafts reach the simulator, which puts Wastes in their place: its corpus loads the drafts the checker accepts
 - [ ] (czh6) The 90 drafts among the 3,000 most played cards read back as printed, or a player has read them; the rest wait for a player's reading (`draft_gaps`, `research/writers-12-alone.tsv`)
@@ -32,4 +33,3 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Not placed yet
 
-- [ ] (clj4f) A payment counts both abilities of a permanent that taps for mana and makes mana without tapping too: Calciform Pools and the four storage lands like it, whose row in `FLOATED` (`walks/accepted.rs`) goes then (`mana_repeat.rs`, web `payment.ts`)

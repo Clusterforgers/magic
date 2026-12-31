@@ -190,6 +190,7 @@ fn replaced(
             sources: sources.into(),
             shields: shields.clone(),
             left: left.clone(),
+            r615_prevented: BTreeMap::new(),
             touched: Vec::new(),
             spent: BTreeSet::new(),
             next_source: BTreeMap::new(),
@@ -513,6 +514,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
             at_most: None,
             spell: None,
             rather: None,
+            additional: None,
             spend_as: mtg_cards::modify::SpendAs::default(),
             who: Ref::You,
             what: Ref::Bound("paradigm".to_owned()),
@@ -944,6 +946,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         | ReplaceBy::PreventAllButNext(_)
         | ReplaceBy::Cap(_)
         | ReplaceBy::PreventAmount(_)
+        | ReplaceBy::R615PreventOfEachSource(_)
         | ReplaceBy::R110MayPreventAmount(_)
         | ReplaceBy::PreventAtMost(_)
         | ReplaceBy::RedirectUpTo { .. }
@@ -1199,6 +1202,7 @@ impl Action {
                 ReplaceBy::Prevent
                     | ReplaceBy::PreventUpTo(_)
                     | ReplaceBy::PreventAmount(_)
+                    | ReplaceBy::R615PreventOfEachSource(_)
                     | ReplaceBy::R110MayPreventAmount(_)
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
@@ -1297,6 +1301,9 @@ struct Pass<'a> {
     shields: Vec<RuleEffect>,
     /// What the prevention shields that prevent a given amount still prevent, as the batch has used them so far.
     left: BTreeMap<EffectId, u32>,
+    /// What a `ReplaceBy::R615PreventOfEachSource` has prevented of the damage each source deals in the batch, by the object
+    /// that has the ability and the source of the damage.
+    r615_prevented: BTreeMap<(ObjectId, ObjectId), u32>,
     /// The shields the batch used, in the order it used them.
     touched: Vec<EffectId>,
     /// The regeneration shields the batch used.
@@ -3165,23 +3172,29 @@ impl Pass<'_> {
         at: usize,
         chosen: Candidate,
     ) -> Result<Asked<(usize, Candidate)>, EngineError> {
-        let (Origin::Shield(_), Action::Replace(ReplaceBy::PreventUpTo(left))) =
-            (chosen.origin, &chosen.action)
-        else {
+        let (left, each_source) = match (chosen.origin, &chosen.action) {
+            (Origin::Shield(_), Action::Replace(ReplaceBy::PreventUpTo(left))) => {
+                (u64::from(*left), false)
+            }
+            (_, Action::Replace(ReplaceBy::R615PreventOfEachSource(Amount::Fixed(left)))) => {
+                (u64::try_from(*left).unwrap_or(0), true)
+            }
+            _ => return Ok(Asked::Got((at, chosen))),
+        };
+        let unit = self.unit(&self.slots[at].item);
+        let Unit::Damage { source: dealer, .. } = unit else {
             return Ok(Asked::Got((at, chosen)));
         };
-        let left = u64::from(*left);
-        let unit = self.unit(&self.slots[at].item);
-        if !matches!(unit, Unit::Damage { .. }) {
-            return Ok(Asked::Got((at, chosen)));
-        }
         let player = self.affected(&unit);
         let mut group: Vec<(usize, Event, Candidate)> = Vec::new();
         for slot in at..self.slots.len() {
             let Item::One(event @ Event::DamageDealt { .. }) = &self.slots[slot].item else {
                 continue;
             };
-            if self.affected(&self.unit(&self.slots[slot].item)) != player {
+            let other = self.unit(&self.slots[slot].item);
+            let apart =
+                each_source && !matches!(other, Unit::Damage { source, .. } if source == dealer);
+            if apart || self.affected(&other) != player {
                 continue;
             }
             let found = self.candidates(slot)?;
@@ -3373,6 +3386,7 @@ impl Pass<'_> {
             (
                 ReplaceBy::Prevent
                 | ReplaceBy::PreventUpTo(_)
+                | ReplaceBy::R615PreventOfEachSource(_)
                 | ReplaceBy::PreventHalf
                 | ReplaceBy::PreventHalfNext,
                 Unit::Damage { .. },
@@ -3788,11 +3802,19 @@ impl Pass<'_> {
         };
         let most = match by {
             ReplaceBy::PreventUpTo(most) => *most,
+            ReplaceBy::R615PreventOfEachSource(Amount::Fixed(most)) => {
+                u32::try_from(*most).unwrap_or(0)
+            }
             ReplaceBy::PreventHalf => amount.div_ceil(2),
             ReplaceBy::PreventHalfNext => amount / 2,
             _ => u32::MAX,
         };
         let taken = most.min(amount);
+        if matches!(by, ReplaceBy::R615PreventOfEachSource(_)) {
+            *(self.r615_prevented)
+                .entry((candidate.object.id, source))
+                .or_default() += taken;
+        }
         if let Origin::Shield(id) = candidate.origin
             && let Some(left) = self.left.get_mut(&id)
         {
@@ -4107,6 +4129,7 @@ impl Pass<'_> {
                     at_most: None,
                     spell: None,
                     rather: None,
+                    additional: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,
                     what: Ref::This,

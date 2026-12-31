@@ -42,7 +42,12 @@ fn play(path: &Path, seeds: &[u64]) -> String {
     };
     let mut out = format!("{slug}\tcard\t{judged}\n");
     for nothing in report.idle.nothing() {
-        let _ = writeln!(out, "{slug}\tnothing\t{nothing}");
+        let word = if nothing.is_seldom_made() {
+            "seldom"
+        } else {
+            "nothing"
+        };
+        let _ = writeln!(out, "{slug}\t{word}\t{nothing}");
     }
     out
 }

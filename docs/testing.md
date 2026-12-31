@@ -134,6 +134,8 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 
 `cargo run -p mtg-testkit --example idle_steps -- <out> <seeds> <rules folder>..` plays every rules file of the folders in the smoke gate and writes what came to nothing in all of a card's games (`smoke/idle.rs`), read from the log: a spell or ability that resolved eight times or more and never changed, showed or named anything, and a step that was handed something as often, by an earlier step or as a target, and never did anything with it. `IDLE_ONLY=<file>` plays the slugs it lists alone.
 
+- A row says `nothing`, or `seldom` where what came to nothing reads what happened earlier in the turn: the bots seldom make that in time, so these are read last. A price nobody ever paid stays `nothing`: some are prices nobody can pay.
+- Its tables hold what the card's rules speak of (`smoke/seats.rs`): a commander, the card itself when it works from the command zone; three poison counters a seat in the games of odd seeds; the cards it conjures. What looks outside the game is not named, since a Commander game has nothing there (CR 903.11).
 - It finds causes no check of the text and the rules sees: an object that has moved on, a filter that looks in the wrong zone, a value nobody keeps, a condition that can't be true.
 - It accuses no card: a reader looks at each, since bots seldom make some boards (a creature dying before the spell that asks for it). `research/smoke-idle.md` says how many faulty and right cards it names.
 - A trigger that never triggers is not named: rare events make it as frequent on right cards as on faulty ones.

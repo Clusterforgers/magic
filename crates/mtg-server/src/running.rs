@@ -837,13 +837,7 @@ impl Running {
         if self.all().find(|p| p.id == id).is_none_or(|p| p.hidden) {
             return Err(Rejection::stale());
         }
-        if pace::is_removal(&answer) && self.is_pending_for(seat, id) {
-            return Err(Rejection::new(
-                ErrorCode::IllegalAnswer,
-                "only the clock removes a triggered ability",
-            ));
-        }
-        self.apply_answer(seat, id, answer)
+        self.apply_answer(seat, id, answer, Engine::apply_for)
     }
 
     /// The kind of the decision `id` that `seat` was sent and has not answered, and when it was asked.
@@ -875,6 +869,7 @@ impl Running {
         seat: PlayerId,
         id: DecisionId,
         answer: Answer,
+        apply: fn(&mut Engine, PlayerId, Answer) -> Result<Vec<Event>, EngineError>,
     ) -> Result<Step, Rejection> {
         if !self.is_pending_for(seat, id) {
             return Err(Rejection::stale());
@@ -884,7 +879,7 @@ impl Running {
         let beside = self.is_team_side(id);
         let from = self.engine.announcement().map(|(_, answers)| answers);
         let back = from.filter(|_| matches!(answer, Answer::Back(_)));
-        self.step(seat, beside, |engine| engine.apply_for(seat, answer))
+        self.step(seat, beside, |engine| apply(engine, seat, answer))
             .map(|step| {
                 if let Some(answers) = back {
                     self.stepped_back(answers);
@@ -957,7 +952,7 @@ impl Running {
             }
             _ => answer,
         };
-        self.apply_answer(seat, id, answer)
+        self.apply_answer(seat, id, answer, Engine::apply_late)
     }
 
     /// Passes for every seat the windows pass for at once ([`windows::verdict`]: not in Full Control, not at a window

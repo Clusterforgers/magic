@@ -28,8 +28,12 @@ const PASSES: &str = "~pass:";
 /// How the engine names whether the step at a place did what it says; the name stands for a player when it did.
 const PERFORMED: &str = "?performed ";
 
-/// The step that brings a card from outside the game, which the tables of the gate hold none for.
-const CONJURE: &str = "Conjure";
+/// The zone of the cards outside the game, where a Commander game has none (CR 903.11): what looks there finds nothing.
+const OUTSIDE: &str = "\"Outside\"";
+
+/// What a step reads that the bots seldom make in time: what happened earlier in the turn. A price is
+/// none of them: one that nobody ever pays may be one that nobody can.
+const SELDOM: [&str; 3] = ["ThisTurn\"", "\"ArrivedFrom\"", "\"Tally\""];
 
 /// The parts of a step that name what it acts on.
 const ACTS_ON: [&str; 6] = ["what", "to", "on", "from", "over", "affected"];
@@ -74,6 +78,15 @@ pub struct Nothing {
     pub step: Option<Vec<usize>>,
     /// Times it came to nothing.
     pub times: usize,
+}
+
+impl Nothing {
+    /// Whether what came to nothing reads what the bots seldom make in time, so that a right card is as likely named: what
+    /// happened earlier in the turn.
+    pub fn is_seldom_made(&self) -> bool {
+        let written = self.to_string();
+        SELDOM.iter().any(|word| written.contains(word))
+    }
 }
 
 impl fmt::Display for Nothing {
@@ -174,7 +187,7 @@ impl Idle {
     pub fn nothing(&self) -> Vec<Nothing> {
         let mut found = Vec::new();
         for (written, ability) in &self.abilities {
-            if written.contains(CONJURE) {
+            if written.contains(OUTSIDE) {
                 continue;
             }
             let rules = &ability.rules;
@@ -414,9 +427,26 @@ mod tests {
     #[case::handed_what_it_uses(json!([{"Bind": {"what": "This", "as": "it"}}, {"Tap": {"what": {"Bound": "it"}}}]), &[])]
     #[case::damage_dealt_at_once(json!([{"Bind": {"what": "This", "as": "it"}}, {"DealDamage": {"to": "Opponents", "amount": 1}}, {"DealDamage": {"to": {"Bound": "it"}, "amount": 1}}]), &[])]
     #[case::a_step_whose_own_steps_do(json!([{"Bind": {"what": "This", "as": "it"}}, {"RepeatEach": {"over": {"Bound": "it"}, "as": "each", "effects": [{"GainLife": {"amount": 1}}]}}]), &[])]
-    #[case::a_card_from_outside(json!([{"Conjure": {"name": "Opt", "zone": "Hand"}}]), &[])]
+    #[case::a_conjured_card(json!([{"Conjure": {"name": "Opt", "zone": "Hand"}}]), &[])]
+    #[case::a_card_from_outside(json!([{"Search": {"zone": "Outside", "filter": [{"Type": "Sorcery"}, {"OwnedBy": "You"}], "as": "found"}}, {"Move": {"what": {"Bound": "found"}, "to": "Hand"}}]), &[])]
     fn a_trigger_that_comes_to_nothing_is_named(#[case] effects: Value, #[case] names: &[&str]) {
         assert_eq!(named(&entering(&effects)), names);
+    }
+
+    #[rstest]
+    #[case::earlier_this_turn(json!([{"Move": {"what": {"Each": [{"OwnedBy": "You"}, "DiscardedThisTurn", {"In": "Graveyard"}]}, "to": "Hand"}}]), true)]
+    #[case::arrived_this_turn(json!([{"Exile": {"what": {"Each": [{"ArrivedFrom": "Battlefield"}, {"In": "Graveyard"}]}}}]), true)]
+    #[case::a_price(json!([{"Pay": {"cost": "{5}", "paid": [{"GainLife": {"amount": 1}}]}}]), false)]
+    #[case::until_the_turn_ends(json!([{"Continuous": {"affected": "This", "mods": [{"AddKeyword": "Flying"}], "duration": "UntilEndOfTurn"}}]), false)]
+    #[case::the_wrong_place(json!([{"Exile": {"what": {"Each": [{"In": "Graveyard"}, "BottomOfLibrary"]}}}]), false)]
+    fn what_the_bots_seldom_make_is_told_apart(#[case] effects: Value, #[case] seldom: bool) {
+        let rules = json!({"Triggered": {"when": {"ZoneChange": {"what": ["This"], "to": "Battlefield"}}, "effects": effects}});
+        let nothing = Nothing {
+            rules: Arc::new(serde_json::from_value(rules).unwrap()),
+            step: None,
+            times: OFTEN,
+        };
+        assert_eq!(nothing.is_seldom_made(), seldom);
     }
 
     #[test]

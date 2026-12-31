@@ -21,7 +21,7 @@ use super::targets::unmet_in_turn;
 use crate::abilities::Cause;
 use crate::answers::Outcome;
 use crate::error::{EngineError, IllegalAnswer};
-use crate::object::{GameObject, ObjectRef};
+use crate::object::GameObject;
 use crate::resolve::Scope;
 use crate::state::GameState;
 
@@ -336,17 +336,7 @@ fn r112_bounds_scope<'a>(
     cause: Option<&'a Cause>,
     announced: Option<&'a Choices>,
 ) -> Scope<'a> {
-    let origin = state.object(source).map_or(
-        ObjectRef {
-            id: source,
-            counter: 0,
-        },
-        GameObject::reference,
-    );
-    let mut scope = match cause {
-        Some(cause) => Scope::triggered(state, controller, origin, cause),
-        None => Scope::announcing(state, controller, origin),
-    };
+    let mut scope = Scope::of_source(state, controller, source, cause);
     if let Some(choices) = announced {
         scope.choices = choices;
     }

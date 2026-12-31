@@ -5,7 +5,8 @@
 //! tokens and counters, which every player sees, and never a card.
 //!
 //! A batch may do the same to several players and permanents at once, and each of them is asked about on its own (CR
-//! 616.1): the words leave out what becomes of the others the batch happens to.
+//! 616.1): the words leave out what becomes of the others the batch happens to, but for the damage an effect of the question
+//! redirects to one of them (CR 614.9), which is what the choice does.
 
 use std::collections::BTreeMap;
 
@@ -60,8 +61,39 @@ struct Trial<'a> {
     state: &'a GameState,
     proposed: &'a [Event],
     others: &'a [Subject],
+    /// The damage the others are dealt without the events the question is about.
+    own_damage: u64,
     player: PlayerId,
     left: usize,
+}
+
+/// The damage `events` deal to `others`.
+fn dealt_to(events: &[Event], others: &[Subject]) -> u64 {
+    events
+        .iter()
+        .filter(|event| Subject::of(event).is_some_and(|subject| others.contains(&subject)))
+        .map(|event| match event {
+            Event::DamageDealt { amount, .. } => u64::from(*amount),
+            _ => 0,
+        })
+        .sum()
+}
+
+/// The damage the `others` of `proposed` are dealt without the rest of the batch; as much as there can be when a question
+/// of their own comes first, so that none of it counts as redirected to them.
+fn own_damage(state: &GameState, proposed: &[Event], others: &[Subject]) -> u64 {
+    let theirs: Vec<Event> = proposed
+        .iter()
+        .filter(|event| Subject::of(event).is_some_and(|subject| others.contains(&subject)))
+        .cloned()
+        .collect();
+    if theirs.is_empty() {
+        return 0;
+    }
+    match process(state, theirs, &[]) {
+        Ok(Processed::Events(events)) => dealt_to(&events, others),
+        _ => u64::MAX,
+    }
 }
 
 impl Trial<'_> {
@@ -70,7 +102,10 @@ impl Trial<'_> {
     fn outcomes(&mut self, answers: &mut Vec<(PlayerId, Choice)>) -> Option<Vec<Outcome>> {
         self.left = self.left.checked_sub(1)?;
         match process(self.state, self.proposed.to_vec(), answers).ok()? {
-            Processed::Events(events) => Some(vec![said(&events, self.player, self.others)]),
+            Processed::Events(events) => {
+                let redirected = dealt_to(&events, self.others).saturating_sub(self.own_damage);
+                Some(vec![said(&events, self.player, self.others, redirected)])
+            }
             Processed::Ask { decision, .. } => {
                 let DecisionKind::ChooseReplacement(options) = decision.kind else {
                     return None;
@@ -115,6 +150,7 @@ pub(crate) fn fill(
         state,
         proposed,
         others: &others,
+        own_damage: own_damage(state, proposed, &others),
         player,
         left: MOST_TRIED,
     };
@@ -131,7 +167,7 @@ pub(crate) fn fill(
     // What the batch comes to whichever is first says nothing about the choice, unless nothing else can be said.
     let known = found.iter().all(Option::is_some);
     let differ = every.iter().any(|outcome| Some(outcome) != every.first());
-    let before = said(proposed, player, &others);
+    let before = said(proposed, player, &others, 0);
     let news = |line: &String| {
         if known && differ {
             !every.iter().all(|outcome| outcome.contains(line))
@@ -215,13 +251,14 @@ fn counters(delta: i64, kind: &str) -> String {
     }
 }
 
-/// What `events` do but to the `others`, a sentence for each kind of thing, for `player`, who is not named.
-fn said(events: &[Event], player: PlayerId, others: &[Subject]) -> Vec<String> {
+/// What `events` do but to the `others`, a sentence for each kind of thing, for `player`, who is not named; `redirected`
+/// is the damage the others are dealt in place of whom the question is about.
+fn said(events: &[Event], player: PlayerId, others: &[Subject], redirected: u64) -> Vec<String> {
     let mut tokens: BTreeMap<String, usize> = BTreeMap::new();
     let mut put: BTreeMap<String, i64> = BTreeMap::new();
     let mut players: BTreeMap<(PlayerId, &str), u64> = BTreeMap::new();
     let mut moved: BTreeMap<&str, usize> = BTreeMap::new();
-    let (mut damage, mut prevented) = (0_u64, 0_u64);
+    let (mut damage, mut prevented) = (redirected, 0_u64);
     let counted =
         |event: &&Event| Subject::of(event).is_none_or(|subject| !others.contains(&subject));
     for event in events.iter().filter(counted) {

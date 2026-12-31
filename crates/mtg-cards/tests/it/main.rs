@@ -9,6 +9,7 @@ mod ce29_saga_sheet;
 mod ce29_siege;
 mod ce6_rulebreaker;
 mod chance_tables;
+mod cl_idle_readings;
 mod clj3_subtypes;
 mod clj3_words;
 mod clj4b_creature_types;

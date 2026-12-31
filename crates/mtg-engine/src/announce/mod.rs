@@ -262,6 +262,8 @@ pub(crate) struct Granted {
     pub(crate) transformed: bool,
     /// What it is cast for rather than its mana cost (CR 118.9), its amounts counted for the card.
     pub(crate) rather: Option<mtg_cards::cost::Cost>,
+    /// What its caster pays in addition to its other costs (CR 601.2f).
+    pub(crate) additional: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for the spell (CR 609.4b).
     pub(crate) spend_as: mtg_cards::modify::SpendAs,
     /// The faces the spell may be, where the effect limits what it is; any face when absent (`mp1_spell_limit`).

@@ -1097,6 +1097,9 @@ pub(super) fn duration(value: &Duration) -> String {
             )
         }
         Duration::R113While(_) => "for as long as its condition holds".to_owned(),
+        Duration::R611WhileOnTop(_) => {
+            "until end of turn, for as long as that card stays on top of its library".to_owned()
+        }
         Duration::R6112bWhileAttached(_) => {
             "for as long as that attachment stays attached to it".to_owned()
         }
