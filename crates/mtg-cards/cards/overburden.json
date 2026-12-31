@@ -19,12 +19,7 @@
               {
                 "Choose": {
                   "who": "R115Causer",
-                  "from": {
-                    "Each": [
-                      { "Type": "Land" },
-                      { "ControlledBy": "R115Causer" }
-                    ]
-                  },
+                  "from": { "Each": [{ "Type": "Land" }, { "ControlledBy": "R115Causer" }] },
                   "as": "picked"
                 }
               },
