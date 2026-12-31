@@ -52,6 +52,7 @@ Round 1
 
 Round 2
 
+- Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
 
@@ -98,6 +99,13 @@ Round 5
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
+## Live game
+
+- [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
+- [ ] (pf4g) The live database has `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of games logs no `slow append`
+- [ ] (a2f) `fetch scryfall --printings` has run on the live database, so the table draws precon art
+- [ ] (pf1c) A week of live games has no `slow move` warning (over 250 ms); each stage that causes one is its own line
+
 ## Table and prompts
 
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
@@ -107,23 +115,16 @@ Round 5
 - [ ] (uk2) A player sets the text size of the card preview, the panel and the log
 - [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
+- [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4)
 - [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
 - [ ] (us85c) At 844x390 a board whose creatures wrap below its edge says how many stand there, as the "+N" of a board upright does
 - [ ] (us85d) At 844x390 the panel of whom to attack covers no planeswalker it offers, its list takes one at the first press, and its buttons keep their places from one attacker to the next (`DeclareAttackers.tsx`)
 - [ ] (us85e) A split card in the hand shows the cost of each half (Commit // Memory reads 7UUUU)
-- [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
 - [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words ("spell compare", "gains protection sparing", "separate piles"), and an object only noted is named by what it is
-
-## Live game
-
-- [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
-- [ ] (pf4g) The live database has `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of games logs no `slow append`
-- [ ] (a2f) `fetch scryfall --printings` has run on the live database, so the table draws precon art
-- [ ] (pf1c) A week of live games has no `slow move` warning (over 250 ms); each stage that causes one is its own line
 
 ## Bots
 

@@ -115,7 +115,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         }
         let left_out = super::ce7_payable::reducing_picks(ctx, work.choices, &mut candidates)
             .or_else(|| {
-                (pick.bounds(candidates.len()) == (1, 1))
+                (pick.bounds(ctx.state, &candidates) == (1, 1))
                     .then(|| super::ce7_payable::needed_picks(ctx, work.choices, &mut candidates))
                     .flatten()
             });
