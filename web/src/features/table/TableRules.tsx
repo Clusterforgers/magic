@@ -12,7 +12,8 @@ import { hasStanding } from './standing'
 function useRuleWords(): string[] {
   const rules = usePlay((state) => state.view?.house_rules)
   const format = usePlay((state) => state.view?.format ?? 'normal')
-  return useMemo(() => describeRules(rules, format), [rules, format])
+  const seats = usePlay((state) => state.view?.players.length ?? 2)
+  return useMemo(() => describeRules(rules, format, seats), [rules, format, seats])
 }
 
 /**

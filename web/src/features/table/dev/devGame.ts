@@ -386,7 +386,7 @@ const DEV_TABLE_RULES: HouseRules = {
   starting_life: 30,
   commander_tax: 0,
   open_hands: true,
-  free_mulligans: 1,
+  free_mulligans: 0,
 }
 
 /**

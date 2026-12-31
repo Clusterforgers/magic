@@ -11,6 +11,9 @@ use serde_json::Value;
 use super::tokens::written_key;
 use crate::ability::Ability;
 
+/// How the sentence begins that says what a yes does.
+const LEADS: [&str; 2] = ["f you do, ", "f you pay, "];
+
 /// Drops the wordings that say a step of a choice as one done whatever is chosen.
 pub(super) fn keep(
     ability: &Ability,
@@ -20,7 +23,9 @@ pub(super) fn keep(
     // "If you do, A and you B" is one sentence of the choice, "If you do, A. B" ends it.
     let chosen = |text: &String| {
         let (_, rest) = text.split_once("ou may ")?;
-        let after = rest.split_once("f you do, ").map(|(_, done)| done);
+        let after = (LEADS.iter())
+            .find_map(|lead| rest.split_once(lead))
+            .map(|(_, done)| done);
         // The checker takes ", then you" after "if you do" for a sentence of its own.
         let ended = after.map_or_else(
             || rest.contains(". "),
@@ -124,7 +129,7 @@ fn with_steps_beside(ability: &Ability) -> Vec<Ability> {
                 .filter(|step| at_choice != MAY || step.get("Move").is_some())
                 .cloned()
                 .collect();
-            if leans(first, rest) || share_a_target(&bound, rest) {
+            if leans(first, rest) || share_a_group(&bound, rest) {
                 continue;
             }
             let mut choice = step.clone();
@@ -181,25 +186,30 @@ fn leans(first: &[Value], rest: &[Value]) -> bool {
     rest.iter().any(|step| uses(step, &named))
 }
 
-/// Whether a target is one of both the steps `first` and the steps `rest`: "If you do, double target creature's power.
-/// That creature must be blocked" goes on about the creature paid for.
-fn share_a_target(first: &[Value], rest: &[Value]) -> bool {
-    fn targets(value: &Value, found: &mut Vec<u64>) {
+/// Whether the steps `first` and the steps `rest` are about one target or one group: "If you do, double target creature's
+/// power. That creature must be blocked" and "If you do, tap all creatures your opponents control, then put a stun counter
+/// on each of those creatures" go on about what was paid for.
+fn share_a_group(first: &[Value], rest: &[Value]) -> bool {
+    fn groups<'v>(value: &'v Value, found: &mut Vec<(&'v str, &'v Value)>) {
         match value {
             Value::Object(fields) => {
-                found.extend(fields.get("Target").and_then(Value::as_u64));
-                fields.values().for_each(|inner| targets(inner, found));
+                for (name, inner) in fields {
+                    if matches!(name.as_str(), "Target" | "Each") {
+                        found.push((name, inner));
+                    }
+                    groups(inner, found);
+                }
             }
-            Value::Array(items) => items.iter().for_each(|item| targets(item, found)),
+            Value::Array(items) => items.iter().for_each(|item| groups(item, found)),
             _ => {}
         }
     }
     let [mut before, mut after] = [Vec::new(), Vec::new()];
     for step in first {
-        targets(step, &mut before);
+        groups(step, &mut before);
     }
     for step in rest {
-        targets(step, &mut after);
+        groups(step, &mut after);
     }
-    after.iter().any(|target| before.contains(target))
+    after.iter().any(|group| before.contains(group))
 }

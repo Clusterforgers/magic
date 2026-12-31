@@ -2,7 +2,7 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::{Duration, SpendAs};
-use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_cards::refs::{Pred, Ref, Selector, TargetSet, ZoneKind};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use super::wrong_effect;
@@ -118,7 +118,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
         }
     };
-    let text = cle2_whose(owner, wording::search(*zone, filter, required, most));
+    let whole = differ.as_ref() == Some(&TargetSet::AllOrNone);
+    let text = if whole {
+        wording::search_exactly(*zone, filter, most)
+    } else {
+        wording::search(*zone, filter, required, most)
+    };
+    let text = cle2_whose(owner, text);
     // Before anything is found, a searcher of their own library may cast the cards that allow it (Panglacial Wurm).
     if *zone == ZoneKind::Library {
         let own: Vec<PlayerId> = cx
@@ -166,21 +172,28 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         // By id, which says nothing of where the cards lie in the library.
         matches.sort_unstable();
         searches.push((player, place));
-        let found = fewest.min(matches.len());
-        totals.push(cx.scope.r6003_total(filter, &matches)?);
+        // "Exactly two cards" finds two or none, never one.
+        let found = if whole { 0 } else { fewest.min(matches.len()) };
+        totals.push(match differ {
+            Some(rule) if whole => cx.scope.least_or_none(rule, &matches, most)?,
+            _ => cx.scope.r6003_total(filter, &matches)?,
+        });
         let cards: Vec<_> = matches
             .iter()
             .filter_map(|id| Some(state.object(*id)?.reference()))
             .collect();
-        let groups = differ
-            .as_ref()
-            .map_or_default(|rule| super::choose::groups(cx, rule, &matches, &cards));
+        let apart = if whole {
+            distinct.then_some(&TargetSet::DifferentNames)
+        } else {
+            differ.as_ref()
+        };
+        let groups = apart.map_or_default(|rule| super::choose::groups(cx, rule, &matches, &cards));
         selections.push(Selection {
             one_per_name: *distinct,
             player,
             from: matches,
             min: found,
-            max: most.max(fewest),
+            max: most.max(found),
             text: text.clone(),
             groups,
             kinds: Vec::new(),

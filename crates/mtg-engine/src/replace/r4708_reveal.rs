@@ -68,7 +68,7 @@ pub(super) fn r4708_reveals(
                 match answers.next() {
                     None => {
                         return Ok(Processed::Ask {
-                            decision: Decision {
+                            decision: Box::new(Decision {
                                 player,
                                 kind: DecisionKind::ChooseCards(CardsOptions {
                                     one_per_name: false,
@@ -83,7 +83,8 @@ pub(super) fn r4708_reveals(
                                     kinds: Vec::new(),
                                     targeted: Box::default(),
                                 }),
-                            },
+                            }),
+                            first: Vec::new(),
                             proposed,
                         });
                     }

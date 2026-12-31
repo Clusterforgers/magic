@@ -125,8 +125,8 @@ fn each_owner_chooses_a_color_for_their_commander_before_the_hands(
     };
     assert_eq!(
         (mulligan.hand.len(), mulligan.free_mulligans),
-        (7, 1),
-        "the first mulligan stays free"
+        (7, u32::from(seats > 2)),
+        "the first mulligan stays as the table has it"
     );
     for seat in 0..seats {
         let colors = colors_of(&driver, &format!("Piper {seat}"));

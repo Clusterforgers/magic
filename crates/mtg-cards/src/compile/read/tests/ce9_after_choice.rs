@@ -74,6 +74,21 @@ fn a_step_joined_to_the_choice_is_part_of_it(
 }
 
 #[test]
+fn what_follows_if_you_pay_is_joined_as_after_if_you_do() {
+    const UNTAP_ALL: &str =
+        r#"{"Untap":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}}}"#;
+    const PHASE: &str = r#"{"AddPhase":{"phases":["Combat"]}}"#;
+    let rules = |paid: &str, after: &str| {
+        format!(
+            r#"{{"Triggered":{{"when":{{"Attacks":{{"what":["This"]}}}},"effects":[{{"PutCounters":{{"on":"You","counter":{{"Other":"energy"}},"count":2}}}},{{"Pay":{{"cost":[{{"PayEnergy":8}}],"paid":[{paid}]}}}}{after}]}}}}"#
+        )
+    };
+    let clause = "Whenever ~ attacks, you get {E}{E}, then you may pay eight {E}. If you pay, untap all creatures you control, and after this phase, there is an additional combat phase.";
+    assert!(written(&rules(&format!("{UNTAP_ALL},{PHASE}"), ""), clause));
+    assert!(!written(&rules(UNTAP_ALL, &format!(",{PHASE}")), clause));
+}
+
+#[test]
 fn a_sentence_about_the_card_the_choice_returned_goes_with_it() {
     let both = |change: &str| {
         let effects = may(&format!(

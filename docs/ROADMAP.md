@@ -44,7 +44,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
-- Turns, triggers and searches (`mulligan`, `triggers/queue.rs`, `choose/`): clj3a, clj3d, clj3c, clj3g, clj3h; about 6 h
 - Counters taken as a cost (`parts/among.rs` and its prompt): clj3b; about 4 h
 - Costs in ward and in mana abilities (`resolve/prim/pay.rs`, `price.rs`, `mana_ability.rs`): fe1oa, dk27a; about 4 h
 - What the strip and the stack say (`web/src/features/table`): us77a, us77b, us77d, us77c; about 5 h

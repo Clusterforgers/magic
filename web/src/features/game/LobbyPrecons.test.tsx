@@ -204,7 +204,7 @@ describe('the precons on offer', () => {
 })
 
 describe('the house rules in the lobby', () => {
-  const RULES: HouseRules = { starting_life: 30, free_mulligans: 1, mulligan_style: 'vancouver' }
+  const RULES: HouseRules = { starting_life: 30, free_mulligans: 0, mulligan_style: 'vancouver' }
 
   it.each(['public', 'invite'])(
     'names the rules of a %s game that differ from the format’s own',
@@ -212,7 +212,7 @@ describe('the house rules in the lobby', () => {
       await openPrecons({ rules: RULES, visibility })
       const line = await screen.findByText(/House rules:/)
       expect(line.parentElement).toHaveTextContent('Starting life 30 · Vancouver mulligan')
-      // One free mulligan is Commander's own.
+      // Two players have no free mulligan of their own (CR 103.5c).
       expect(line.parentElement).not.toHaveTextContent('free mulligan')
     },
   )

@@ -133,7 +133,10 @@ fn a_card_that_leaves_an_open_hand_for_the_library_is_told_as_it_is_to_its_owner
     #[values(2, 3, 4)] players: usize,
     #[values(false, true)] open: bool,
 ) {
-    let house = rules(|r| r.open_hands = open.then_some(true));
+    let house = rules(|r| {
+        r.open_hands = open.then_some(true);
+        r.free_mulligans = Some(0);
+    });
     let (before, mut driver) = begin(players, 6, house);
     // Seat 0 mulligans once and bottoms a card; everyone else keeps.
     let mut mulliganed = false;

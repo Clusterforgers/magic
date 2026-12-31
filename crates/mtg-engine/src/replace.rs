@@ -67,7 +67,10 @@ pub enum Processed {
     /// A player has to answer first; the proposed events come back so that the caller can keep them for the rerun.
     Ask {
         /// The question.
-        decision: Decision,
+        decision: Box<Decision>,
+        /// What the players see before it is asked ("look at an opponent's hand, then choose any card name"): logged now,
+        /// and left out of the batch once it has been (`GameState::r5504_seen`).
+        first: Vec<Event>,
         /// The events the step was given.
         proposed: Vec<Event>,
     },
@@ -194,16 +197,12 @@ fn replaced(
             r114_settled: Vec::new(),
             prevented: Vec::new(),
             ce7_added: Vec::new(),
+            r5504_first: Vec::new(),
         };
         step.departures_in_turn_order();
         step.prime();
         match step.run()? {
-            Run::Ask(decision) => {
-                return Ok(Processed::Ask {
-                    decision,
-                    proposed: original,
-                });
-            }
+            Run::Ask(decision) => return Ok(step.r5504_asks(decision, original)),
             Run::R109Restart(more) => more_tokens.extend(more),
             Run::Done => {
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
@@ -1279,6 +1278,8 @@ struct Pass<'a> {
     prevented: Vec<after_prevention::Prevented>,
     /// The attacking tokens an effect added to the batch (`ce7_added_attackers`).
     ce7_added: Vec<ObjectId>,
+    /// What the players see before the question the step stops at (`r5504_look`).
+    r5504_first: Vec<Event>,
 }
 
 impl Pass<'_> {
@@ -5785,7 +5786,9 @@ mod tests {
     fn two_effects_ask_and_the_answer_decides_what_the_second_one_sees() {
         let game = table_of_two_effects();
         let batch = vec![gain(3)];
-        let Processed::Ask { decision, proposed } = process(&game, batch.clone(), &[]).unwrap()
+        let Processed::Ask {
+            decision, proposed, ..
+        } = process(&game, batch.clone(), &[]).unwrap()
         else {
             panic!("two effects apply, so the player is asked");
         };

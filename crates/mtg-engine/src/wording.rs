@@ -13,6 +13,7 @@ use mtg_cards::value::{Amount, CastWay, Cmp, Condition, CounterKind, DayNight, S
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
+use crate::choose::CardsTotal;
 use crate::decision::TargetZone;
 
 /// "a" or "an" ahead of `word`.
@@ -492,6 +493,10 @@ fn kind_of(what: &Targetable) -> (String, String) {
                     format!("with total power {most} or less")
                 }
                 TargetSet::TotalPowerAtMost(_) => "with total power X or less".to_owned(),
+                // No rule of targets.
+                TargetSet::AllOrNone
+                | TargetSet::TotalPowerAtLeast(_)
+                | TargetSet::CardTypesAtLeast(_) => String::new(),
             };
             (head, join(&tail, &rule).trim_start().to_owned())
         }
@@ -1674,6 +1679,44 @@ pub(crate) fn return_to_hand(filter: &Selector, count: usize) -> String {
 /// "Search your library for up to 2 basic land cards." `most` is `usize::MAX` for any number.
 pub(crate) fn search(zone: ZoneKind, filter: &Selector, min: usize, most: usize) -> String {
     search_zones(&[zone], filter, min, most)
+}
+
+/// [`search`] for a number of cards or none: "Search your library for exactly 2 creature cards, or none."
+pub(crate) fn search_exactly(zone: ZoneKind, filter: &Selector, most: usize) -> String {
+    let words = search_zones(&[zone], filter, most, most);
+    match words.split_once(&format!(" for {most} ")) {
+        Some((place, cards)) => {
+            let cards = cards.trim_end_matches('.');
+            format!("{place} for exactly {most} {cards}, or none.")
+        }
+        None => words,
+    }
+}
+
+/// [`choose_objects`] of any number that makes a least total, or none: "Choose any number of cards in your graveyard with 4
+/// or more card types among them, or none."
+pub(crate) fn choose_least(from: &Ref, laid_out: bool, total: &CardsTotal) -> String {
+    let most = usize::MAX;
+    let words = if laid_out {
+        choose_cards(from, 0, most)
+    } else {
+        choose_objects(from, 0, most)
+    };
+    let words = words
+        .trim_end_matches('.')
+        .replacen(&format!("up to {most}"), "any number of", 1);
+    let least = total.most;
+    if total.kinds.is_empty() {
+        format!(
+            "{words} with total {} {least} or greater, or none.",
+            total.stat
+        )
+    } else {
+        format!(
+            "{words} with {least} or more {} among them, or none.",
+            total.stat
+        )
+    }
 }
 
 /// The name of a zone a search looks in, with "your" for the zones of the searcher.

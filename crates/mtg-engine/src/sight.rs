@@ -121,11 +121,10 @@ impl GameState {
                 return true;
             }
         }
-        self.resolving().is_some_and(|resolving| {
-            resolving.shown().iter().any(|shown| {
-                shown.card == object.reference()
-                    && shown.to.is_none_or(|seat| self.sees_for(viewer, seat))
-            })
+        let resolving = self.resolving().map_or(&[][..], |now| now.shown());
+        self.r5504_looked.iter().chain(resolving).any(|shown| {
+            shown.card == object.reference()
+                && shown.to.is_none_or(|seat| self.sees_for(viewer, seat))
         })
     }
 }

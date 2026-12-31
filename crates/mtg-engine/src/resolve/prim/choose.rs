@@ -107,13 +107,30 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let mut selections = selections(&choosers, &own, (min, most));
         if let Some(TargetSet::OneOfEachType(types)) = differ {
             super::ce9_of_each::rule(cx, types, &mut selections);
-        } else if let Some(rule) = differ {
+        } else if let Some(
+            rule @ (TargetSet::DifferentNames
+            | TargetSet::DifferentPowers
+            | TargetSet::DifferentManaValues
+            | TargetSet::DifferentControllers
+            | TargetSet::DifferentColorSets),
+        ) = differ
+        {
             for selection in &mut selections {
                 selection.groups = groups(cx, rule, &selection.from, &objects);
             }
         }
         let mut totals = Vec::with_capacity(selections.len());
-        if let mtg_cards::refs::Ref::Each(filter) = from {
+        if let Some(rule @ (TargetSet::TotalPowerAtLeast(_) | TargetSet::CardTypesAtLeast(_))) =
+            differ
+        {
+            for selection in &mut selections {
+                let total = cx.scope.least_or_none(rule, &selection.from, most)?;
+                if let Some(total) = &total {
+                    selection.text = wording::choose_least(from, laid_out, total);
+                }
+                totals.push(total);
+            }
+        } else if let mtg_cards::refs::Ref::Each(filter) = from {
             for selection in &selections {
                 totals.push(cx.scope.r6003_total(filter, &selection.from)?);
             }

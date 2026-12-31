@@ -773,6 +773,7 @@ fn the_mulligan_of_a_seat_uses_its_own_hand_size_for_the_cap_and_the_bottom(
             starting_life: None,
             opening_hand_size: Some(3),
         }];
+        r.free_mulligans = Some(0);
     });
     let mut driver = Driver::new(Engine::new(fuzz_setup(players, 8).with_house_rules(house))?)?;
     let (mut offers, mut bottoms) = (Vec::new(), Vec::new());

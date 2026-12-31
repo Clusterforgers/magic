@@ -1570,8 +1570,12 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentPowers => r4709_power_key(state, object.id()),
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
-        // Read for the whole list at once (`share_a_type`).
-        TargetSet::SharedCreatureType | TargetSet::OneOfEachType(_) => 0,
+        // Read for the whole list at once (`share_a_type`, `resolve::value::least_or_none`).
+        TargetSet::SharedCreatureType
+        | TargetSet::OneOfEachType(_)
+        | TargetSet::AllOrNone
+        | TargetSet::TotalPowerAtLeast(_)
+        | TargetSet::CardTypesAtLeast(_) => 0,
     }
 }
 

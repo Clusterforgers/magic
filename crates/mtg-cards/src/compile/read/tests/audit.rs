@@ -103,6 +103,15 @@ fn a_keyword_counter_reads_and_writes_back(#[case] text: &str) {
     "At the beginning of your upkeep, put a shield counter on target creature an opponent controls.",
     ClauseKind::Triggered
 )]
+#[case::entering_with("~ enters with a shield counter on it.", ClauseKind::Static)]
+#[case::of_a_group(
+    "Each creature you control with a shield counter on it has haste.",
+    ClauseKind::Static
+)]
+#[case::returned_with(
+    "Return target creature card from your graveyard to the battlefield with a shield counter on it.",
+    ClauseKind::Spell
+)]
 fn a_shield_counter_reads_and_writes_back(#[case] text: &str, #[case] kind: ClauseKind) {
     golden(text, kind, false);
 }

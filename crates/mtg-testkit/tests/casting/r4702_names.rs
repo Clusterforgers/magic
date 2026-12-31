@@ -133,15 +133,19 @@ fn the_name_of_a_revealed_nonland_card_is_chosen(
         panic!("a revealed name is asked");
     };
     assert_eq!(options.options.len(), 2);
-    let events = driver.answer(Answer::ChooseOption(OptionChoice(1)))?;
-    let revealed: Vec<_> = events
-        .iter()
-        .filter_map(|event| match event {
-            Event::Revealed(shown) => Some(shown.player),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(revealed, (1..seats).map(pid).collect::<Vec<_>>());
+    // Every opponent has revealed their hand before the name is asked (CR 614.12), and does not again after it.
+    let revealed = |events: &[Event]| -> Vec<_> {
+        (events.iter())
+            .filter_map(|event| match event {
+                Event::Revealed(shown) => Some(shown.player),
+                _ => None,
+            })
+            .collect()
+    };
+    let opponents: Vec<_> = (1..seats).map(pid).collect();
+    assert_eq!(revealed(driver.engine().events()), opponents);
+    driver.answer(Answer::ChooseOption(OptionChoice(1)))?;
+    assert_eq!(revealed(driver.engine().events()), opponents);
     assert_eq!(chosen(&driver), Some(Chosen::Name("Shock".to_owned())));
     replays(&driver);
     Ok(())

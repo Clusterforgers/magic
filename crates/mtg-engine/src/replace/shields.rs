@@ -363,7 +363,10 @@ fn two_shields(table: &mut GameState, first: Option<u32>, second: Option<u32>) -
 }
 
 fn ask(table: &GameState, batch: &[Event]) -> (PlayerId, Vec<Option<EffectId>>) {
-    let Processed::Ask { decision, proposed } = process(table, batch.to_vec(), &[]).unwrap() else {
+    let Processed::Ask {
+        decision, proposed, ..
+    } = process(table, batch.to_vec(), &[]).unwrap()
+    else {
         panic!("two shields apply, so the player is asked");
     };
     assert_eq!(proposed, batch);
@@ -498,7 +501,9 @@ fn play(table: &GameState, batch: &[Event], picks: &[usize]) -> (Vec<Event>, Vec
                 assert_eq!(asked.len(), picks.len(), "every pick answers a question");
                 return (events, asked);
             }
-            Processed::Ask { decision, proposed } => {
+            Processed::Ask {
+                decision, proposed, ..
+            } => {
                 assert_eq!(proposed, batch);
                 let pick = *picks
                     .get(asked.len())

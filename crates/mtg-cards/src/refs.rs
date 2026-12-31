@@ -929,6 +929,12 @@ pub enum TargetSet {
     TotalManaValueAtMost(Amount),
     /// Their powers add up to at most this ("with total power 10 or less").
     TotalPowerAtMost(Amount),
+    /// The most asked for, or none; of a search ("exactly two cards").
+    AllOrNone,
+    /// Total power this or greater, or none; of a choice.
+    TotalPowerAtLeast(Amount),
+    /// This many card types or more among them, or none; of a choice.
+    CardTypesAtLeast(Amount),
 }
 
 /// What a target can be.

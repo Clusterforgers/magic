@@ -4356,6 +4356,14 @@ impl Walker<'_> {
                     self.uses("Target", "TotalPower");
                     self.at("rule", |w| w.amount(most));
                 }
+                if matches!(
+                    rule,
+                    TargetSet::AllOrNone
+                        | TargetSet::TotalPowerAtLeast(_)
+                        | TargetSet::CardTypesAtLeast(_)
+                ) {
+                    self.problem("targets keep to no least total");
+                }
                 self.at("what", |w| w.targetable(what));
             }
             Targetable::Another { what, earlier } => {
@@ -5715,9 +5723,16 @@ impl Walker<'_> {
                 ..
             } => {
                 if let Some(rule) = differ {
-                    w.uses("Search", "Differ");
                     let apart = matches!(rule, TargetSet::DifferentManaValues | TargetSet::DifferentPowers);
-                    if !apart || !also.is_empty() {
+                    if *rule == TargetSet::AllOrNone {
+                        w.uses("Search", "AllOrNone");
+                        if count.max.is_none() {
+                            w.problem("a search for exactly so many cards says how many");
+                        }
+                    } else {
+                        w.uses("Search", "Differ");
+                    }
+                    if !(apart || *rule == TargetSet::AllOrNone) || !also.is_empty() {
                         w.problem("a search keeps apart the powers or mana values of the cards of one zone");
                     }
                 }
@@ -5898,6 +5913,10 @@ impl Walker<'_> {
                         | TargetSet::DifferentControllers,
                     ) => {}
                     Some(TargetSet::DifferentColorSets) => w.uses("Choose", "DifferentColorSets"),
+                    Some(TargetSet::TotalPowerAtLeast(least) | TargetSet::CardTypesAtLeast(least)) => {
+                        w.uses("Choose", "AtLeast");
+                        w.at("differ", |w| w.amount(least));
+                    }
                     Some(TargetSet::OneOfEachType(types)) => {
                         w.uses("Choose", "OneOfEachType");
                         let twice = (types.iter().enumerate()).any(|(at, one)| types[..at].contains(one));

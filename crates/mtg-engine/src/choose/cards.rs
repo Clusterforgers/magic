@@ -42,7 +42,7 @@ pub struct CardsOptions {
     /// The values of the cards chosen add up to at most a most ("with total power 4 or less").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    pub total: Option<CardsTotal>,
+    pub total: Option<Box<CardsTotal>>,
     /// The group of each card of `from`, in its order: no two cards chosen may be of one group ("with different
     /// powers"); no such rule when empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -72,20 +72,98 @@ pub struct CardsTotal {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub exact: bool,
-    /// The value (power or mana value) of each card, in the order of `from`; a negative power subtracts.
+    /// The values must add up to `most` or more ("creatures with total power 12 or greater").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub least: bool,
+    /// No card at all is an answer too, and nothing between it and the total ("exactly two cards").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub or_none: bool,
+    /// The value (power or mana value) of each card, in the order of `from`; a negative power subtracts. Empty when `kinds`
+    /// counts instead.
     pub values: Vec<i32>,
-    /// What the values are, in words ("power", "mana value").
+    /// What each card of `from` counts for, in its order, as the bits of a number, when the total is how many different ones
+    /// the cards chosen have among them ("four or more card types among them").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub kinds: Vec<u32>,
+    /// What the values are, in words ("power", "mana value", "cards", "card types").
     pub stat: String,
 }
 
+impl CardsTotal {
+    /// What the cards at `places` of the offer make together.
+    fn made(&self, places: impl Iterator<Item = usize>) -> i64 {
+        if self.kinds.is_empty() {
+            return places
+                .filter_map(|at| self.values.get(at))
+                .map(|value| i64::from(*value))
+                .sum();
+        }
+        let among = places
+            .filter_map(|at| self.kinds.get(at))
+            .fold(0, |all, kinds| all | kinds);
+        i64::from(among.count_ones())
+    }
+}
+
 impl CardsOptions {
+    /// The place of each of `cards` in the offer.
+    fn places<'a>(&'a self, cards: &'a [ObjectId]) -> impl Iterator<Item = usize> + 'a {
+        (cards.iter()).filter_map(|card| self.from.iter().position(|offered| offered == card))
+    }
+
+    /// `cards` when they are a set the total allows, else that set filled up from the others offered, one of each group,
+    /// until it makes the total; none when no set does. For a total that no card at all answers too.
+    fn total_or_none(&self, total: &CardsTotal, cards: Vec<ObjectId>) -> Vec<ObjectId> {
+        if check(self, &cards).is_ok() {
+            return cards;
+        }
+        let most = i64::from(total.most);
+        let mut taken: Vec<ObjectId> = Vec::new();
+        for card in cards.iter().chain(&self.from) {
+            let made = total.made(self.places(&taken));
+            if made >= most {
+                break;
+            }
+            taken.push(*card);
+            let more = total.made(self.places(&taken));
+            // A card adds to the set, takes it no further than an exact total, and shares no group with another.
+            let fits = more > made && !(total.exact && more > most);
+            let group = |card: &ObjectId| {
+                let at = self.from.iter().position(|offered| offered == card)?;
+                self.groups.get(at)
+            };
+            let (last, earlier) = taken
+                .split_last()
+                .map_or((None, &[][..]), |(l, e)| (Some(l), e));
+            let alike = last.is_some_and(|last| {
+                earlier.contains(last)
+                    || group(last).is_some() && earlier.iter().any(|one| group(one) == group(last))
+            });
+            if !fits || alike {
+                taken.pop();
+            }
+        }
+        if check(self, &taken).is_ok() {
+            taken
+        } else {
+            Vec::new()
+        }
+    }
+
     /// `cards` with the ones of the greatest value left out until the rest fit the total, if the options have one. An
     /// exact total takes a set that makes it, as many of `cards` first as it can, then other cards offered; `cards` as
-    /// they are when no set of at least the fewest cards makes it.
+    /// they are when no set of at least the fewest cards makes it. A total that no card at all answers too takes a set that
+    /// makes it or none.
     pub fn within_total(&self, mut cards: Vec<ObjectId>) -> Vec<ObjectId> {
         let Some(total) = &self.total else {
             return cards;
         };
+        if total.or_none {
+            return self.total_or_none(total, cards);
+        }
         let value = |card: &ObjectId| {
             self.from
                 .iter()
@@ -145,12 +223,18 @@ impl CardsOptions {
             }
         }
         // The values of a total follow the cards kept.
-        let total = self.total.as_ref().map(|total| CardsTotal {
-            values: kept
-                .iter()
-                .filter_map(|at| total.values.get(*at).copied())
-                .collect(),
-            ..total.clone()
+        let total = self.total.as_ref().map(|total| {
+            Box::new(CardsTotal {
+                values: kept
+                    .iter()
+                    .filter_map(|at| total.values.get(*at).copied())
+                    .collect(),
+                kinds: kept
+                    .iter()
+                    .filter_map(|at| total.kinds.get(*at).copied())
+                    .collect(),
+                ..(**total).clone()
+            })
         });
         let max = self.max.min(u32::try_from(from.len()).unwrap_or(u32::MAX));
         CardsOptions {
@@ -212,14 +296,16 @@ pub(crate) fn check(options: &CardsOptions, cards: &[ObjectId]) -> Result<(), Il
             return Err(IllegalAnswer::NotOffered("card"));
         }
     }
-    if let Some(total) = &options.total {
-        let sum: i64 = cards
-            .iter()
-            .filter_map(|card| options.from.iter().position(|offered| offered == card))
-            .filter_map(|at| total.values.get(at))
-            .map(|value| i64::from(*value))
-            .sum();
-        if sum > i64::from(total.most) {
+    if let Some(total) = &options.total
+        && !(total.or_none && cards.is_empty())
+    {
+        let sum = total.made(options.places(cards));
+        if total.least && sum < i64::from(total.most) {
+            return Err(IllegalAnswer::WrongPick(
+                "cards of at least the total asked",
+            ));
+        }
+        if !total.least && sum > i64::from(total.most) {
             return Err(IllegalAnswer::NotOffered("cards over the total"));
         }
         if total.exact && sum != i64::from(total.most) {
@@ -380,7 +466,7 @@ pub(crate) struct Selection {
 }
 
 /// The fewest and the most cards of `selection` that can be taken together: no two of one name or group, and within the
-/// most of `total`.
+/// most of `total`; a total to reach sets no most.
 pub(crate) fn bounds_together(
     state: &crate::state::GameState,
     selection: &Selection,
@@ -396,7 +482,7 @@ pub(crate) fn bounds_together(
         seen.dedup();
         most = most.min(seen.len());
     }
-    if let Some(total) = total.filter(|total| !total.exact) {
+    if let Some(total) = total.filter(|total| !total.exact && !total.least) {
         most = most.min(fit_together(&total.values, total.most));
     }
     (selection.min.min(most), most)
@@ -437,8 +523,8 @@ pub(crate) fn pick_selections_within(
     let mut answers = cx.journal().iter();
     let mut taken = Vec::with_capacity(selections.len());
     for (at, selection) in selections.iter().enumerate() {
-        let total = totals.get(at).cloned().flatten();
-        let (fewest, most) = bounds_together(cx.state(), selection, total.as_ref());
+        let total = totals.get(at).cloned().flatten().map(Box::new);
+        let (fewest, most) = bounds_together(cx.state(), selection, total.as_deref());
         if most == 0 {
             taken.push((selection.player, Vec::new()));
         } else if selection.from.len() <= fewest {
@@ -457,6 +543,13 @@ pub(crate) fn pick_selections_within(
                 kinds: selection.kinds.clone(),
                 targeted: Box::default(),
             };
+            // No set makes the total: the player takes none and is not asked.
+            if options.total.as_ref().is_some_and(|total| total.or_none)
+                && options.within_total(options.from.clone()).is_empty()
+            {
+                taken.push((selection.player, Vec::new()));
+                continue;
+            }
             match answers.next() {
                 None => {
                     return Ok(Picked::Ask(Decision {
@@ -551,14 +644,15 @@ mod tests {
     #[case::no_rule(false, &[], None, (0, 3), (0, 3))]
     #[case::one_of_each_name(true, &[], None, (0, 3), (0, 2))]
     #[case::one_of_each_group(false, &[4, 4, 4], None, (0, 3), (0, 1))]
-    #[case::within_a_total(false, &[], Some((&[2_i32, 2, 4][..], 4, false)), (0, 3), (0, 2))]
-    #[case::an_exact_total_is_fitted_elsewhere(false, &[], Some((&[2_i32, 2, 4][..], 4, true)), (0, 3), (0, 3))]
+    #[case::within_a_total(false, &[], Some((&[2_i32, 2, 4][..], 4, false, false)), (0, 3), (0, 2))]
+    #[case::an_exact_total_is_fitted_elsewhere(false, &[], Some((&[2_i32, 2, 4][..], 4, true, false)), (0, 3), (0, 3))]
+    #[case::a_total_to_reach_is_no_most(false, &[], Some((&[2_i32, 2, 4][..], 4, false, true)), (0, 3), (0, 3))]
     #[case::the_fewest_come_down_with_the_most(true, &[], None, (3, 3), (2, 2))]
     #[case::more_than_there_are(false, &[], None, (4, 9), (3, 3))]
     fn a_question_names_no_more_than_can_be_taken_together(
         #[case] one_per_name: bool,
         #[case] groups: &[u32],
-        #[case] total: Option<(&[i32], i32, bool)>,
+        #[case] total: Option<(&[i32], i32, bool, bool)>,
         #[case] (min, max): (usize, usize),
         #[case] bounds: (usize, usize),
     ) {
@@ -577,8 +671,11 @@ mod tests {
             kinds: Vec::new(),
             text: String::new(),
         };
-        let total = total.map(|(values, most, exact)| CardsTotal {
+        let total = total.map(|(values, most, exact, least)| CardsTotal {
             values: values.to_vec(),
+            least,
+            or_none: false,
+            kinds: Vec::new(),
             most,
             exact,
             stat: "mana value".into(),
@@ -817,12 +914,15 @@ mod exact_tests {
             min: 1,
             text: "Exile one or more other artifacts you control with total mana value X.".into(),
             can_cancel: true,
-            total: Some(CardsTotal {
+            total: Some(Box::new(CardsTotal {
                 most: total,
                 exact: true,
+                least: false,
+                or_none: false,
+                kinds: Vec::new(),
                 values: values.to_vec(),
                 stat: "mana value".into(),
-            }),
+            })),
             groups: Vec::new(),
             kinds: Vec::new(),
             targeted: Box::default(),
@@ -893,6 +993,115 @@ mod exact_tests {
                 prop_assert!(makes(&fitted), "{fitted:?} of {values:?} for {total}");
             } else {
                 prop_assert_eq!(fitted, picked);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod or_none_tests {
+    //! Goal: a total that no card at all answers too ("exactly two cards", "total power 12 or greater", "four or more card types among them") accepts no card and the sets that make it, and nothing between; any pick is fitted to such a set, the cards picked kept first, or to none when no set makes it, for any values, kinds and groups.
+    use proptest::prelude::*;
+    use rstest::rstest;
+
+    use super::*;
+
+    /// A choice among cards 1, 2, ... that makes `most` of `values` or of `kinds`, or takes none.
+    fn asked(
+        most: i32,
+        exact: bool,
+        values: &[i32],
+        kinds: &[u32],
+        groups: &[u32],
+    ) -> CardsOptions {
+        let count = values.len().max(kinds.len());
+        CardsOptions {
+            source: ObjectId(99),
+            from: (1..=count as u64).map(ObjectId).collect(),
+            min: 0,
+            max: u32::try_from(count).unwrap(),
+            text: String::new(),
+            can_cancel: false,
+            one_per_name: false,
+            total: Some(Box::new(CardsTotal {
+                most,
+                exact,
+                least: !exact,
+                or_none: true,
+                values: values.to_vec(),
+                kinds: kinds.to_vec(),
+                stat: "power".into(),
+            })),
+            groups: groups.to_vec(),
+            kinds: Vec::new(),
+            targeted: Box::default(),
+        }
+    }
+
+    fn ids(numbers: &[u64]) -> Vec<ObjectId> {
+        numbers.iter().copied().map(ObjectId).collect()
+    }
+
+    #[rstest]
+    #[case::two_of_two_names(asked(2, true, &[1, 1, 1], &[], &[0, 0, 1]), &[1], &[1, 3])]
+    #[case::one_name_alone(asked(2, true, &[1, 1], &[], &[0, 0]), &[1, 2], &[])]
+    #[case::two_picked(asked(2, true, &[1, 1, 1], &[], &[]), &[3, 2], &[3, 2])]
+    #[case::none_picked(asked(2, true, &[1, 1, 1], &[], &[]), &[], &[])]
+    #[case::twelve_power(asked(12, false, &[6, 2, -1, 7], &[], &[]), &[2, 3], &[2, 1, 4])]
+    #[case::too_little_power(asked(12, false, &[6, 2, 2], &[], &[]), &[1, 2, 3], &[])]
+    #[case::four_types(asked(4, false, &[], &[0b11, 0b10, 0b100, 0b1000], &[]), &[2], &[2, 1, 3, 4])]
+    #[case::three_types(asked(4, false, &[], &[0b11, 0b10, 0b100], &[]), &[1, 2, 3], &[])]
+    fn a_pick_becomes_a_whole_set_or_none(
+        #[case] options: CardsOptions,
+        #[case] picked: &[u64],
+        #[case] fitted: &[u64],
+    ) {
+        assert_eq!(options.within_total(ids(picked)), ids(fitted));
+    }
+
+    #[rstest]
+    #[case::none(&[], true)]
+    #[case::one(&[1], false)]
+    #[case::two(&[1, 3], true)]
+    #[case::three(&[1, 2, 3], false)]
+    fn exactly_two_or_none(#[case] chosen: &[u64], #[case] legal: bool) {
+        let options = asked(2, true, &[1, 1, 1], &[], &[]);
+        assert_eq!(check(&options, &ids(chosen)).is_ok(), legal);
+    }
+
+    proptest! {
+        #[test]
+        fn every_pick_is_fitted_to_a_legal_answer(
+            cards in proptest::collection::vec((-2i32..8, 0u32..16, 0u32..4, any::<bool>()), 1..7),
+            most in 1i32..10,
+            counts in any::<bool>(),
+            apart in any::<bool>(),
+        ) {
+            let values: Vec<i32> = cards.iter().map(|card| card.0).collect();
+            let kinds: Vec<u32> = cards.iter().map(|card| card.1).collect();
+            let groups: Vec<u32> = cards.iter().map(|card| card.2).collect();
+            let options = asked(
+                most,
+                false,
+                if counts { &[] } else { &values },
+                if counts { &kinds } else { &[] },
+                if apart { &groups } else { &[] },
+            );
+            let picked: Vec<ObjectId> = (options.from.iter().zip(&cards))
+                .filter(|(_, card)| card.3)
+                .map(|(id, _)| *id)
+                .collect();
+            let fitted = options.within_total(picked);
+            prop_assert!(check(&options, &fitted).is_ok(), "{fitted:?}");
+            // None only when no set of the cards offered makes the total.
+            if fitted.is_empty() && !apart {
+                for set in 1u32..1 << cards.len() {
+                    let some: Vec<ObjectId> = (options.from.iter().enumerate())
+                        .filter(|(at, _)| set >> at & 1 == 1)
+                        .map(|(_, id)| *id)
+                        .collect();
+                    prop_assert!(cards.iter().all(|card| !card.3) || check(&options, &some).is_err());
+                }
             }
         }
     }

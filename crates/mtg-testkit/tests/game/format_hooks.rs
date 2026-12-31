@@ -42,7 +42,7 @@ impl FormatRules for Quirky {
         Ok(())
     }
 
-    fn mulligan_rule(&self) -> MulliganRule {
+    fn mulligan_rule(&self, _player_count: usize) -> MulliganRule {
         MulliganRule {
             hand_size: 5,
             free_mulligans: 1,

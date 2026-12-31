@@ -37,7 +37,7 @@ describe('the house rules in the top bar', () => {
   })
 
   it('counts the rules that differ and lists them on press', async () => {
-    show('Commander', { starting_life: 30, commander_tax: 0, free_mulligans: 1, open_hands: true })
+    show('Commander', { starting_life: 30, commander_tax: 0, free_mulligans: 0, open_hands: true })
     const button = screen.getByRole('button', { name: 'House rules: 3 differ from the format' })
     await userEvent.setup().click(button)
     const list = await screen.findByRole('list', { name: 'House rules of this game' })
@@ -73,7 +73,7 @@ describe('/dev/table?rules=', () => {
 
   it('gives the fixture table rules that differ from Commander\x27s own, and none by default', () => {
     const state = (rules?: true) => fixtureGame({ seats: 2, rules }).session.store.getState()
-    expect(describeRules(state(true).view?.house_rules, 'Commander')).toEqual([
+    expect(describeRules(state(true).view?.house_rules, 'Commander', 2)).toEqual([
       'Starting life 30',
       'Open hands',
       'No commander tax',

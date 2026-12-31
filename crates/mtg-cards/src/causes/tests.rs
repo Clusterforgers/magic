@@ -339,15 +339,10 @@ fn every_exception_is_still_needed() {
     let read = |path: String| std::fs::read_to_string(crates.join(path)).ok();
     let mut idle = Vec::new();
     for &(name, words, _) in EXCEPTIONS {
-        // The one exception of a split card is about its second half.
-        let slug = if name == "Release" {
-            "Catch Release"
-        } else {
-            name
-        }
-        .to_lowercase()
-        .replace(['\'', ','], "")
-        .replace([' ', '-'], "_");
+        let slug = name
+            .to_lowercase()
+            .replace(['\'', ','], "")
+            .replace([' ', '-'], "_");
         let (rules, shown) = [
             ("mtg-cli/drafts", "mtg-cli/drafts/fixtures"),
             ("mtg-cards/cards", "mtg-cards/tests/fixtures/corpus"),

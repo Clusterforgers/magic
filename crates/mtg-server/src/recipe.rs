@@ -374,6 +374,15 @@ fn attraction_cards(
         .collect())
 }
 
+/// The free mulligans a recipe without a value for them was made with: one in Commander, none in Normal, whatever the
+/// number of players.
+const fn unwritten_free_mulligans(format: FormatKind) -> u32 {
+    match format {
+        FormatKind::Commander => 1,
+        FormatKind::Normal => 0,
+    }
+}
+
 /// Everything needed to rebuild a game's [`GameSetup`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -532,6 +541,35 @@ impl GameRecipe {
             bots: Vec::new(),
             campaign: None,
         }
+    }
+
+    /// The free mulligans of a table of its size (CR 103.5c) where a stored recipe without the value stands for another
+    /// number.
+    fn unstored_free_mulligans(&self) -> Option<u32> {
+        let table = mtg_engine::format::free_first_mulligan(self.decks.len());
+        (table != unwritten_free_mulligans(self.format)).then_some(table)
+    }
+
+    /// The form a game is stored in: it names the free mulligans of its table where none would stand for another number.
+    pub(crate) fn to_stored(&self) -> Result<serde_json::Value, serde_json::Error> {
+        let mut stored = self.clone();
+        let free = &mut stored.house_rules.free_mulligans;
+        *free = free.or(self.unstored_free_mulligans());
+        serde_json::to_value(stored)
+    }
+
+    /// Reads a recipe as it was stored: one that names no free mulligans keeps those it was made with, and one that names
+    /// those of its table has no house rule for them.
+    pub(crate) fn from_stored(stored: serde_json::Value) -> Result<GameRecipe, serde_json::Error> {
+        let mut recipe: GameRecipe = serde_json::from_value(stored)?;
+        if let Some(table) = recipe.unstored_free_mulligans() {
+            let kept = recipe
+                .house_rules
+                .free_mulligans
+                .unwrap_or_else(|| unwritten_free_mulligans(recipe.format));
+            recipe.house_rules.free_mulligans = (kept != table).then_some(kept);
+        }
+        Ok(recipe)
     }
 
     /// The recipe with `house_rules` laid over the format's values.
@@ -1070,6 +1108,42 @@ mod tests {
         let setup = recipe.build().unwrap();
         assert!(setup.house_rules.is_empty());
         assert_eq!(serde_json::to_value(&recipe).unwrap(), stored);
+    }
+
+    #[rstest]
+    fn a_new_game_has_the_free_mulligans_of_its_table_and_a_stored_one_those_it_was_made_with(
+        #[values(FormatKind::Normal, FormatKind::Commander)] format: FormatKind,
+        #[values(2, 3, 4)] seats: usize,
+        #[values(None, Some(0), Some(1), Some(2))] set: Option<u32>,
+    ) {
+        let deck = match format {
+            FormatKind::Normal => "mono-green".to_owned(),
+            FormatKind::Commander => demo::commander_stand_in_id(100),
+        };
+        let house = HouseRules {
+            free_mulligans: set,
+            ..HouseRules::default()
+        };
+        let plain = GameRecipe::of(format, 1, vec![DeckRef::Demo { id: deck }; seats])
+            .with_house_rules(house);
+        let free = |recipe: &GameRecipe| {
+            let setup = recipe.build().unwrap();
+            setup.ruleset().mulligan_rule(PlayerId(0)).free_mulligans
+        };
+        let table = u32::from(seats > 2);
+        assert_eq!(free(&plain), set.unwrap_or(table));
+        let back = GameRecipe::from_stored(plain.to_stored().unwrap()).unwrap();
+        assert_eq!(free(&back), free(&plain));
+        if set != Some(table) {
+            assert_eq!(back, plain, "the house rules are those the table set");
+        }
+
+        // Stored before the number of players counted.
+        let before = set.unwrap_or(u32::from(format == FormatKind::Commander));
+        let old = GameRecipe::from_stored(serde_json::to_value(&plain).unwrap()).unwrap();
+        assert_eq!(free(&old), before);
+        let again = GameRecipe::from_stored(old.to_stored().unwrap()).unwrap();
+        assert_eq!(free(&again), before, "stored again it is the same game");
     }
 
     #[test]

@@ -313,7 +313,7 @@ fn replay_failed(detail: String) -> Unloadable {
 
 /// Decodes the stored recipe.
 pub(super) fn decode(record: &GameRecord) -> Result<GameRecipe, Unloadable> {
-    serde_json::from_value(record.recipe.clone()).map_err(|error| {
+    GameRecipe::from_stored(record.recipe.clone()).map_err(|error| {
         let detail = format!("the recipe does not decode: {error}");
         Unloadable::new(detail, Cause::Setup)
     })

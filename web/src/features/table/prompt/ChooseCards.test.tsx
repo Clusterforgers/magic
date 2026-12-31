@@ -1,7 +1,7 @@
 /** Goal: for choices of exactly one, of several, of up to some and of at least one card, from a hand, the battlefield and a long list, the prompt asks in the card's words (a sentence from min and max without them), draws the cards on offer from the views, chooses by click and by number key under the rules of one or several, keeps Confirm closed until the number is legal and sends the cards in the order chosen once, marks the table's cards on offer as targets are marked without listing them again, answers with the press on one permanent, filters a long list without losing the choice, moves focus along the cards with the arrow keys, and leaves the keys to a text field that holds words. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { ObjectId } from '@/protocol/generated'
+import type { CardsTotal, ObjectId } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, ownOf, renderDecision } from '@/test-utils/combatTable'
 
@@ -486,5 +486,41 @@ describe('the table', () => {
     expect(offered.sort()).toEqual([...attackers].sort())
     await user.click(tableCard(attackers[1] as ObjectId))
     expect(sent()).toEqual({ ChooseCards: [attackers[1]] })
+  })
+})
+
+describe('a whole set or none ("exactly two cards", "four or more card types among them")', () => {
+  const from = yard.slice(0, 4)
+  const open = (total: CardsTotal) =>
+    renderDecision(
+      { ChooseCards: { source, from, min: 0, max: 4, text: 'Search your library for cards.', total } },
+      { fixture },
+    )
+  const button = (name: RegExp): HTMLElement => screen.getByRole('button', { name })
+  const pick = (at: number): HTMLElement =>
+    must(within(screen.getByRole('group', { name: 'Cards to choose from' })).getAllByRole('button')[at])
+
+  it.each<[string, CardsTotal, number[], string]>([
+    [
+      'exactly two',
+      { most: 2, exact: true, or_none: true, values: [1, 1, 1, 1], stat: 'cards' },
+      [0, 2],
+      'Cards 1 of exactly 2, or choose none.',
+    ],
+    [
+      'three card types',
+      { most: 3, least: true, or_none: true, values: [], kinds: [3, 1, 4, 8], stat: 'card types' },
+      [0, 2],
+      'Card types 2 of at least 3, or choose none.',
+    ],
+  ])('%s: none and the whole set can be sent, nothing between', async (_what, total, picks, short) => {
+    const { answer, container, user } = open(total)
+    expect(button(/^Find nothing$/)).toBeEnabled()
+    await user.click(pick(must(picks[0])))
+    expect(button(/^Confirm$/)).toBeDisabled()
+    expect(container.querySelector('[data-slot="cards-count"]')).toHaveTextContent(short)
+    await user.click(pick(must(picks[1])))
+    await user.click(button(/^Confirm$/))
+    expect(answer).toHaveBeenCalledWith({ ChooseCards: picks.map((at) => from[at]) })
   })
 })

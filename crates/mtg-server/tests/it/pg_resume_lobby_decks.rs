@@ -1,6 +1,6 @@
 //! Goal: a lobby whose seats hold decks of oracle ids (precons, a stored Commander deck, a Delves fight's heroes and boss)
 //! comes back after a restart with every seat on its deck and the name the table was told: Ready starts it under the
-//! recipe it was made with, which the start leaves as it is, and the started game comes back after another restart. A deck a seat chooses in the lobby is stored at once and the lobby comes back on it, and a seat given back after the restart never keeps the list of the player who left.
+//! recipe it was made with, which the start leaves as it is, and the started game comes back after another restart. A game started on decks chosen in the lobby is the same game after a restart. A deck a seat chooses in the lobby is stored at once and the lobby comes back on it, and a seat given back after the restart never keeps the list of the player who left.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::pg_delve_forfeit::fight_run;
@@ -130,6 +130,42 @@ async fn listed_leaders(server: &TestServer, game: &str) -> Vec<(u64, String)> {
         .collect();
     leaders.sort();
     leaders
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_game_started_on_decks_chosen_in_the_lobby_is_the_same_game_after_a_restart(
+    pool: PgPool,
+) {
+    let mut server = pg_commander::start(&pool).await;
+    let ann = register(server.addr, "ann", PASSWORD).await;
+    // Two players have no free mulligan and more have one (CR 103.5c).
+    for seats in 2..=3 {
+        let made: Vec<Value> = (0..seats)
+            .map(|seat| json!({"name": format!("Player {seat}"), "deck": on(BEAR)}))
+            .collect();
+        let (game, tokens) = ann
+            .create_game(server.addr, &create_body(&made, seats))
+            .await;
+        let chosen = lobby::call(
+            server.addr,
+            "PUT",
+            &format!("/api/games/{game}/seats/0/deck"),
+            Some(&json!({ "deck": on(BEAST) }).to_string()),
+            &[("Authorization", &lobby::bearer(&tokens[0]))],
+        )
+        .await;
+        assert_eq!(chosen.status, 200, "{}", chosen.text());
+        lobby::start(&server.registry, &game, seats).await;
+        let handle = server.registry.handle(game.parse().unwrap()).unwrap();
+        let before = handle.status().await.unwrap();
+        drop(handle);
+
+        server = restart(server, &pool).await;
+        let handle = server.registry.handle(game.parse().unwrap()).unwrap();
+        let after = handle.status().await.unwrap();
+        assert!(before.started && after.started, "{seats} seats");
+        assert_eq!(after.state_hash, before.state_hash, "{seats} seats");
+    }
 }
 
 #[sqlx::test(migrations = false)]

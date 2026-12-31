@@ -1,0 +1,119 @@
+=== Burning-Rune Demon: exactly two cards or none, never one (CR 701.23b)
+players 4
+bf 0 Swamp*6
+hand 0 Burning-Rune Demon
+lib 0 Forest*2; Grizzly Bears; Opt
+do
+cast Burning-Rune Demon
+settle
+y
+settle
+ask choose-cards 0
+refuse cards Opt
+refuse cards Opt; Grizzly Bears; Forest
+refuse cards Forest; Forest
+cards Opt; Grizzly Bears
+settle
+opt 0
+settle
+ask choose-cards 1
+cards Opt
+settle
+size hand 0 1
+zone gy 0 Grizzly Bears
+=== Burning-Rune Demon: finding none puts nothing anywhere and shuffles
+players 2
+bf 0 Swamp*6
+hand 0 Burning-Rune Demon
+lib 0 Forest; Grizzly Bears; Opt
+do
+cast Burning-Rune Demon
+settle
+y
+settle
+cards -
+settle
+size hand 0 0
+size gy 0 0
+size lib 0 3
+event LibraryShuffled
+=== Burning-Rune Demon: with cards of one name alone no two can be found, so nothing is asked
+players 2
+bf 0 Swamp*6
+hand 0 Burning-Rune Demon
+lib 0 Forest*5
+do
+cast Burning-Rune Demon
+settle
+y
+settle
+ask priority 0
+size hand 0 0
+size lib 0 5
+event LibraryShuffled
+=== Turtles Forever: exactly four legendary creatures with different names, or none
+players 2
+bf 0 Plains*6
+hand 0 Turtles Forever
+lib 0 Isamaru, Hound of Konda*2; Yargle and Multani; Palace Jailer; Thalia, Guardian of Thraben; Azusa, Lost but Seeking
+do
+cast Turtles Forever
+settle
+ask choose-cards 0
+refuse cards Isamaru, Hound of Konda; Yargle and Multani; Azusa, Lost but Seeking
+cards -
+settle
+size hand 0 0
+size lib 0 6
+=== Winter, Cynical Opportunist: only a set with four card types among it, or none
+players 2
+bf 0 Winter, Cynical Opportunist
+gy 0 Grizzly Bears; Opt; Forest; Memnite; Shock
+do
+until 1.End
+settle
+y
+settle
+ask choose-cards 0
+refuse cards Grizzly Bears; Opt; Forest
+refuse cards Memnite; Grizzly Bears; Forest
+cards Memnite; Opt; Forest
+settle
+ask choose-cards 0
+cards Memnite
+settle
+count 0 Memnite 1
+size gy 0 2
+=== Winter, Cynical Opportunist: a graveyard of three card types offers nothing to do
+players 2
+bf 0 Winter, Cynical Opportunist
+gy 0 Grizzly Bears; Opt; Forest; Shock
+do
+until 1.End
+settle
+ask priority 0
+size gy 0 4
+=== Phyrexian Dreadnought: twelve power or none; nine is no answer
+players 2
+bf 0 Forest; Colossal Dreadmaw; Grizzly Bears; Runeclaw Bear; Memnite
+hand 0 Phyrexian Dreadnought
+do
+cast Phyrexian Dreadnought
+settle
+ask choose-cards 0
+refuse cards Colossal Dreadmaw; Grizzly Bears
+cards -
+settle
+zone gy 0 Phyrexian Dreadnought
+count 0 Colossal Dreadmaw 1
+=== Phyrexian Dreadnought: it may be given up as its own twelve power
+players 2
+bf 0 Forest; Colossal Dreadmaw; Colossal Dreadmaw; Grizzly Bears
+hand 0 Phyrexian Dreadnought
+do
+cast Phyrexian Dreadnought
+settle
+cards Colossal Dreadmaw; Colossal Dreadmaw
+settle
+count 0 Phyrexian Dreadnought 1
+zone gy 0 Colossal Dreadmaw; Colossal Dreadmaw

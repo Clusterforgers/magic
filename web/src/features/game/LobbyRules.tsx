@@ -6,11 +6,13 @@ interface LobbyRulesProps {
   rules: HouseRules | undefined
   /** The format key of the game. */
   format: string
+  /** How many seats the table has. */
+  seats: number
 }
 
 /** "House rules: Starting life 30 · 2 free mulligans": the rules that differ from the format's own; nothing when none do. */
-export function LobbyRules({ rules, format }: LobbyRulesProps) {
-  const words = describeRules(rules, gameFormat(format))
+export function LobbyRules({ rules, format, seats }: LobbyRulesProps) {
+  const words = describeRules(rules, gameFormat(format), seats)
   if (words.length === 0) return null
   return (
     <p data-slot="lobby-rules" className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">

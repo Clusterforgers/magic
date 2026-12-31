@@ -258,7 +258,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
             )}
           </p>
           {from === undefined ? null : <GameOrigin from={from} className="mt-2" />}
-          <LobbyRules rules={tableRules} format={tableFormat} />
+          <LobbyRules rules={tableRules} format={tableFormat} seats={rows.length || seatCount || 2} />
           {host && editable && visibility.shown !== undefined ? (
             <VisibilityToggle shown={visibility.shown} control={visibility} busy={controls.busy} />
           ) : (

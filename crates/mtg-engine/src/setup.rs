@@ -300,7 +300,7 @@ impl GameSetup {
 
     /// The rules the game plays by: the format's values with the house rules over them.
     pub fn ruleset(&self) -> RuleSet<'_> {
-        RuleSet::new(&*self.format, &self.house_rules)
+        RuleSet::new(&*self.format, &self.house_rules).for_players(self.players.len())
     }
 
     /// Checks seat count, decks and the starting point.
@@ -777,6 +777,7 @@ impl GameState {
             ),
             companions,
             looked_by_hand: Vec::new(),
+            r5504_looked: Vec::new(),
             looked_face_down: Vec::new(),
             commander_colors: Vec::new(),
             circled: Vec::new(),

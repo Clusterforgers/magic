@@ -1,0 +1,109 @@
+=== the monarch's draw and the end step trigger of a borrowed creature are both ordered by their controller (CR 603.3b)
+players 4
+hand 0 Palace Jailer; Act of Treason
+bf 0 Plains*4; Mountain*3
+bf 1 Brooding Saurian; Grizzly Bears
+do
+cast Palace Jailer
+settle
+target Grizzly Bears
+settle
+cast Act of Treason > Brooding Saurian
+settle
+until 1.End
+ask order-triggers 0
+order 1,0
+settle
+count 1 Brooding Saurian 1
+=== a creature borrowed for the turn and one of its own that enter with the same trigger ask for one order of three
+players 4
+hand 0 Act of Treason; Palace Jailer
+bf 0 Plains*4; Mountain*3; Air Nomad Student
+bf 1 Brooding Saurian; Grizzly Bears
+do
+cast Palace Jailer
+settle
+target Grizzly Bears
+settle
+cast Act of Treason > Brooding Saurian
+settle
+until 1.End
+ask order-triggers 0
+order 2,0,1
+settle
+=== the monarch alone, and a borrowed creature that has no trigger at the end step: nothing to order
+players 4
+hand 0 Palace Jailer; Act of Treason
+bf 0 Plains*4; Mountain*3
+bf 1 Runeclaw Bear; Grizzly Bears
+do
+cast Palace Jailer
+settle
+target Grizzly Bears
+settle
+cast Act of Treason > Runeclaw Bear
+settle
+until 1.End
+ask priority 0
+=== two creatures hit the monarch and one is held only while they are the monarch: they order the two titles, and the held one last keeps it (CR 603.3b, 725.2)
+players 2
+bf 0 Island*10; Swamp*3; Runeclaw Bear
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Garland, Royal Kidnapper
+do
+cast Garland, Royal Kidnapper
+settle
+target p1
+settle
+target Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>1; Runeclaw Bear>1
+until Dmg
+ask order-triggers 1
+order 0,1
+settle
+zone cmd 1 The Monarch
+=== the same with the held creature first: the title leaves them
+players 2
+bf 0 Island*10; Swamp*3; Runeclaw Bear
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Garland, Royal Kidnapper
+do
+cast Garland, Royal Kidnapper
+settle
+target p1
+settle
+target Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>1; Runeclaw Bear>1
+until Dmg
+ask order-triggers 1
+order 1,0
+settle
+zone cmd 0 The Monarch
+=== a creature borrowed for the turn and one of its own hit the monarch: they do the same in either order, nothing to ask
+players 2
+bf 0 Mountain*3; Runeclaw Bear
+bf 1 Plains*4; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Act of Treason
+hand 1 Court of Grace
+do
+until 2.Main1
+cast Court of Grace
+settle
+until 3.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>1; Runeclaw Bear>1
+until Dmg
+ask priority
+stack 2

@@ -177,6 +177,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             {
                 state.r6703_countered_in = Some(*object);
             }
+            state.r5504_looked.clear();
             zones::apply(state, event)?;
             opening::dk26_exiled(state, event)
         }
@@ -419,6 +420,9 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
 fn show_learned(state: &mut GameState, event: &Event) {
     match event {
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
+        Event::HandLooked(looked) if state.resolving.is_none() => {
+            state.r5504_note(Some(looked.player), &looked.cards);
+        }
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
             if found.zone == Zone::Library(found.player) {
@@ -437,6 +441,11 @@ fn show_learned(state: &mut GameState, event: &Event) {
         }
         Event::Revealed(revealed) => {
             sight::show(state, None, &revealed.cards);
+            // A whole hand; the card a player reveals as they draw it is known from the log alone.
+            let hand = state.zone(Zone::Hand(revealed.player));
+            if state.resolving.is_none() && hand == revealed.cards {
+                state.r5504_note(None, &revealed.cards);
+            }
             crate::triggers::mp5_miracle_reveal::fold_revealed(state, &revealed.cards);
         }
         _ => {}

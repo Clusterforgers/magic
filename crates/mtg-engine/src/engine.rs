@@ -1148,8 +1148,10 @@ impl Engine {
             }
             Processed::Ask {
                 mut decision,
+                first,
                 proposed,
             } => {
+                self.fold_and_log(first)?;
                 if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
                     crate::replace_results::fill(
                         &self.state,
@@ -1160,7 +1162,7 @@ impl Engine {
                     );
                 }
                 self.held = Some(Held { proposed, journal });
-                self.set_decision(Some(decision));
+                self.set_decision(Some(*decision));
                 Ok(())
             }
         }

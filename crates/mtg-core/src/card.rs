@@ -55,6 +55,11 @@ impl CardTypes {
         CardTypes(self.0 | ty.bit())
     }
 
+    /// The set as the bits of a number, one for each type.
+    pub const fn bits(self) -> u16 {
+        self.0
+    }
+
     /// Whether the set has no types.
     pub const fn is_empty(self) -> bool {
         self.0 == 0

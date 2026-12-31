@@ -58,6 +58,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         totals.push(Some(CardsTotal {
             most,
             exact: false,
+            least: false,
+            or_none: false,
+            kinds: Vec::new(),
             values,
             stat: stat.to_owned(),
         }));

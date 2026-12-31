@@ -248,6 +248,13 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
                 TargetSet::TotalPowerAtMost(most) => {
                     format!("with total power {} or less", amount(ctx, most))
                 }
+                TargetSet::AllOrNone => "all of them or none".to_owned(),
+                TargetSet::TotalPowerAtLeast(least) => {
+                    format!("with total power {} or greater", amount(ctx, least))
+                }
+                TargetSet::CardTypesAtLeast(least) => {
+                    format!("with {} or more card types among them", amount(ctx, least))
+                }
             }
         ),
         Targetable::Another { what, .. } => {

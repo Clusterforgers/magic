@@ -4,11 +4,6 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Rules met at the table
 
-- [ ] (clj3a) The free first mulligan is for games of more than two players and for Brawl, whatever the format; the house rule and the lobby show the default of the table's size (CR 103.5c)
-- [ ] (clj3d) A player orders all triggers they control that wait at once, also those of a permanent under their control for a time (the monarch beside a borrowed creature, `triggers/queue.rs`)
-- [ ] (clj3c) A search for "exactly two" takes two or none (Burning-Rune Demon, Turtles Forever)
-- [ ] (clj3g) Winter, Cynical Opportunist takes only a set of cards with four or more card types among them
-- [ ] (clj3h) Arachne, Psionic Weaver looks at the hand before the type is asked (`ChooseAfter`)
 - [ ] (clj3b) A cost that removes counters from among permanents asks which counter of which permanent goes when more than one will do (`parts/among.rs`: Sanctuary Warden, 19 cards)
 - [ ] (fe1oa) The ward of The Unagi of Kyoshi Island asks for its Waterbend {4} (`resolve/prim/pay.rs`, `price.rs`)
 - [ ] (dk27a) A mana ability that forages asks whether to sacrifice a Food or exile three graveyard cards (Thornvault Forager)

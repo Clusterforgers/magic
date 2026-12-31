@@ -195,7 +195,7 @@ fn a_card_chosen_from_the_hand_is_bound_and_put_onto_the_battlefield() {
 #[case::to_its_owners_hand("Return target creature card from a graveyard to its owner's hand.")]
 #[case::a_hand("Exile target player's hand.")]
 #[case::a_counter_the_rules_give_an_effect_to(
-    "Return target creature card from your graveyard to the battlefield with a shield counter on it."
+    "Return target creature card from your graveyard to the battlefield with a decayed counter on it."
 )]
 #[case::two_counters_without_a_kind(
     "Return target creature card from your graveyard to the battlefield with two counters on it."

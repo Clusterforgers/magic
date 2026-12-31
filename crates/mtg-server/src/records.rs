@@ -301,6 +301,11 @@ impl GameRow {
 /// The longest failure reason kept, in characters.
 const MAX_FAILURE_CHARS: usize = 500;
 
+/// The form every write of a recipe stores ([`GameRecipe::to_stored`]).
+fn stored(recipe: &GameRecipe) -> Result<serde_json::Value, RecordError> {
+    (recipe.to_stored()).map_err(|error| RecordError::Encode(error.to_string()))
+}
+
 impl GameRecords {
     /// Records over `pool`.
     pub fn new(pool: PgPool) -> Self {
@@ -320,8 +325,7 @@ impl GameRecords {
         game: &NewGame,
         seats: &[NewSeat],
     ) -> Result<(), RecordError> {
-        let recipe =
-            serde_json::to_value(recipe).map_err(|e| RecordError::Encode(e.to_string()))?;
+        let recipe = stored(recipe)?;
         let numbers: Vec<i32> = (0..seats.len())
             .map(|seat| i32::try_from(seat).unwrap_or(i32::MAX))
             .collect();
@@ -497,10 +501,7 @@ impl GameRecords {
         recipe: Option<&GameRecipe>,
         manual_play: bool,
     ) -> Result<(), RecordError> {
-        let recipe = recipe
-            .map(serde_json::to_value)
-            .transpose()
-            .map_err(|e| RecordError::Encode(e.to_string()))?;
+        let recipe = recipe.map(stored).transpose()?;
         let mut tx = self.unflushed().await?;
         let updated = sqlx::query!(
             "UPDATE games SET recipe = COALESCE($2, recipe), manual_play = $3
@@ -528,8 +529,7 @@ impl GameRecords {
         id: GameId,
         recipe: &GameRecipe,
     ) -> Result<bool, RecordError> {
-        let recipe =
-            serde_json::to_value(recipe).map_err(|e| RecordError::Encode(e.to_string()))?;
+        let recipe = stored(recipe)?;
         let mut tx = self.unflushed().await?;
         let updated = sqlx::query!(
             "UPDATE games SET recipe = $2 WHERE id = $1 AND status = 'lobby'",

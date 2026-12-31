@@ -1638,18 +1638,21 @@ impl Pick {
         &self,
         state: &GameState,
         candidates: &[ObjectId],
-    ) -> Option<CardsTotal> {
+    ) -> Option<Box<CardsTotal>> {
         if !self.r6702_total {
             return None;
         }
         let value =
             |id: &ObjectId| i32::try_from(evidence::value_of(state, *id)).unwrap_or(i32::MAX);
-        Some(CardsTotal {
+        Some(Box::new(CardsTotal {
             most: i32::try_from(self.count).unwrap_or(i32::MAX),
             exact: true,
+            least: false,
+            or_none: false,
+            kinds: Vec::new(),
             values: candidates.iter().map(value).collect(),
             stat: "mana value".to_owned(),
-        })
+        }))
     }
 
     /// Why `picked` cannot pay the part, when they cannot: too little power or mana value for a pick by total, or not one

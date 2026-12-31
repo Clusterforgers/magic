@@ -528,6 +528,9 @@ pub struct GameState {
     /// The cards of a library its owner looked at by hand (`ManualAction::LookTop`), known to that seat while each is
     /// still the object it looked at and the library has not been shuffled.
     pub(crate) looked_by_hand: Vec<(PlayerId, crate::object::ObjectRef)>,
+    /// The hands shown before a permanent enters, for the choice made as it does (`replace::r5504_look`); forgotten when an
+    /// object next moves.
+    pub(crate) r5504_looked: Vec<crate::resolve::Shown>,
     /// The face-down permanents a seat looked at by an effect (`Effect::LookAtFaceDown`) and the face-down cards in exile
     /// a rule let it look at (`sight::r406_keep_looks`), known to that seat while each is still the object it looked at.
     pub(crate) looked_face_down: Vec<(PlayerId, crate::object::ObjectRef)>,
@@ -567,7 +570,7 @@ impl GameState {
 
     /// The rules the game plays by: the format's values with the house rules over them.
     pub fn ruleset(&self) -> RuleSet<'_> {
-        RuleSet::new(&*self.format, &self.house_rules)
+        RuleSet::new(&*self.format, &self.house_rules).for_players(self.players.len())
     }
 
     /// The game seed.
@@ -1309,6 +1312,10 @@ impl Hash for GameState {
         // Likewise a game in which no seat looked at its library by hand.
         if !self.looked_by_hand.is_empty() {
             self.looked_by_hand.hash(state);
+        }
+        // Likewise while no permanent waits for a choice made having seen a hand.
+        if !self.r5504_looked.is_empty() {
+            self.r5504_looked.hash(state);
         }
         // Likewise a game in which no seat looked at a face-down permanent.
         if !self.looked_face_down.is_empty() {

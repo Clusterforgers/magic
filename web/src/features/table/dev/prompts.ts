@@ -664,7 +664,7 @@ export const DEV_PROMPTS: Record<string, DevPrompt> = {
       bottom_if_mulligan: 2,
     },
   })),
-  // A format with one free mulligan (Commander's, CR 103.5c): the next mulligan costs no card.
+  // A table of more than two players, with one free mulligan (CR 103.5c): the next mulligan costs no card.
   'mulligan-free': aboutHand((hand) => ({
     Mulligan: {
       hand,

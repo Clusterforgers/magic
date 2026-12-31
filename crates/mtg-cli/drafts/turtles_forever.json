@@ -20,6 +20,7 @@
                   "count": { "min": 4, "max": 4 },
                   "reveal": true,
                   "distinct": true,
+                  "differ": "AllOrNone",
                   "as": "found"
                 }
               },

@@ -47,7 +47,7 @@ The rounds can't be set against each other closely, for three reasons:
 
 | Cause | Kind | Seen in game | Cards that share it | State | Check that finds it without a judge |
 |---|---|---|---|---|---|
-| The first mulligan is free in a two-player Commander game (`format/commander.rs`, CR 103.5c) | engine | 76, 77, 79, 80 | every duel | open: clj3a | The opening of each format by number of players |
+| The first mulligan is free in a two-player Commander game (`format/commander.rs`, CR 103.5c) | engine | 76, 77, 79, 80 | every duel | mended | The opening of each format by number of players |
 | Teammates share the turn, and "your turn", "your step" and the untap step were judged for one of them (CR 805.4) | engine | 88 (twice) | every ability on a step or a turn | mended | `mates`: a permanent under either player of a team |
 | A team's blocks triggered once for each teammate (`combat.rs`) | engine | 87 | every trigger on blocks | mended | The same, in combat |
 | A permanent turned over since its ability was set up is turned again (CR 701.27f) | engine | 107 | transforming permanents with a delayed or stacked turn | mended | Each "transform" resolved twice |
@@ -55,25 +55,25 @@ The rounds can't be set against each other closely, for three reasons:
 | A mana rule until end of turn ends as its source leaves (`mana_replace.rs`) | engine | 117 | mana rules with a duration | mended | `leaves` on what outlasts the source |
 | "Only once each turn" is spent by a yes that casts nothing | engine | 101 | 1 card of 32 with the words | mended | The yes to every question without the means for it (clj2b) |
 | "Remove a counter from among" is paid without asking which | engine | 104 | 19 cards | open: clj3b | Each cost with two ways to pay it asks |
-| Triggers of two sources under one player, one of them borrowed, are not ordered by the player (`triggers/queue.rs`) | engine | 114 | the monarch, the initiative | open: clj3d | Two triggers at once, one source under another's control |
+| The two titles of two creatures that hit the monarch are not ordered by the player, though one creature goes back to the monarch as the title leaves (`triggers/queue.rs`) | engine | 114 | 1 card (Garland, Royal Kidnapper) | mended | Two titles at once, one dealer held while another player is the monarch |
 | An entering permanent is not yet of the type chosen for it (`mp6_entering.rs`, CR 614.12) | interaction | 77 | 17 cards that choose a type | mended | None |
 | A card is drawn for a commander that went to the command zone | interaction | 113 | 1 card (draft) | open: clj3e | Each zone change of a commander, both answers |
 | A yes that does nothing is taken | offer | 88, 101, 115, 118 | clj2b | mended on `cl-engine9` | clj2b |
 | Mana with a rider only (snow, "when you spend this mana") does not pay for filter lands and Signets | offer | 102 | every such source beside 60 filters | mended | The same board with and without riders: proptest in `mana_cost.rs` |
 | A first target that leaves no legal second is offered (`unmet_in_turn`) | offer | 112 | 9 cards | mended on `cl-legal` | Every offered target leads to an announcement: `offered` with two targets |
-| A set of cards short of the types asked for is taken | offer | 79 | 1 card | open: clj3g | The least answer against the words |
+| A set of cards short of the types asked for is taken | offer | 79 | 1 card | mended | The least answer against the words |
 | Dungeon of the Mad Mage is not offered | offer | 115 | every venture | open: r2da-c-e4 | The three dungeons at each first venture |
 | An artifact subtype is taken for a creature type (Heartwood, Vibranium, Quest; the check adds six planeswalker types) | card | 89 | 14 cards | mended | Corpus test: each printed subtype goes with its card type |
 | The loss after an extra turn uses the stack twice, and not at all without an upkeep | card | 97 | 3 cards | mended | Corpus test: no wait for a step only to wait for a step |
 | "Search" without "may" asks first | card | 118 | 1 card | mended | Corpus test: a question wants a word that leaves a choice |
 | A waterbend cost asked as a spell resolves can't be paid with helpers | card | 97 | the waterbend costs asked in a resolution | mended | Each helper keyword at each place a cost is paid |
-| "Exactly two" takes fewer | card | 98 | 2 cards | open: clj3c | "Exactly" in a search against its least answer |
+| "Exactly two" takes fewer | card | 98 | 2 cards | mended | "Exactly" in a search against its least answer |
 | The copy that is cast is not what "it" names | card | 100 | cards that cast a copy and go on | mended | None |
 | The host is not found once a step before has moved it | card | 108 | 1 card | mended | None |
 | The cards exiled with a source are looked for in play | card | 110 | 3 cards | mended | Each selector `ExiledWith` with a card in exile |
 | The opponent does not choose the second target | card | 109 | 1 card | mended | "Opponent chooses target" in the text against the chooser |
 | X in the cost of a mana ability is not picked by the payer | card | 83 | mana abilities with X in a tap, a sacrifice or an exile | mended | Each X of a cost asks |
-| The type is asked before the look at the hand | card | 111 | 1 card | open: clj3h | The order of the words against the order of the questions |
+| The type is asked before the look at the hand | card | 111 | 1 card | mended | The order of the words against the order of the questions |
 
 ## What the checks find
 

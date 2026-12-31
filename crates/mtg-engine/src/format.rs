@@ -103,6 +103,12 @@ pub enum DeckError {
     },
 }
 
+/// The mulligans that cost no card at a table of `players`: the first in a game of more than two (CR 103.5c, 800.1).
+/// In a Brawl game it is free at every table; no [`FormatRules`] here is that format.
+pub fn free_first_mulligan(players: usize) -> u32 {
+    u32::from(players > 2)
+}
+
 /// How a format handles the opening-hand mulligan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MulliganRule {
@@ -128,8 +134,7 @@ pub enum ExtraZone {
 
 /// Format-specific rules. A game reads the ones its table can override through [`RuleSet`], never from here.
 ///
-/// [`Normal`] and [`Commander`] implement it: Commander adds a command zone, commanders, colour identity, a free first
-/// mulligan, a tax on casting a commander and a [`loss_condition`](FormatRules::loss_condition) for commander damage.
+/// [`Normal`] and [`Commander`] implement it: Commander adds a command zone, commanders, colour identity, a tax on casting a commander and a [`loss_condition`](FormatRules::loss_condition) for commander damage.
 pub trait FormatRules: Debug + Send + Sync {
     /// Short stable name, hashed into the game state.
     fn name(&self) -> &'static str;
@@ -172,8 +177,8 @@ pub trait FormatRules: Debug + Send + Sync {
     ) -> Result<(), DeckError> {
         companion::check_companion(companion, deck, commanders, self.deck_minimum(rules))
     }
-    /// The opening-hand mulligan rule.
-    fn mulligan_rule(&self) -> MulliganRule;
+    /// The opening-hand mulligan rule in a game of `player_count` players.
+    fn mulligan_rule(&self, player_count: usize) -> MulliganRule;
     /// Zones beyond library, hand, battlefield, graveyard, stack and exile.
     fn extra_zones(&self) -> &'static [ExtraZone] {
         &[]
@@ -253,10 +258,10 @@ impl FormatRules for Normal {
         }
     }
 
-    fn mulligan_rule(&self) -> MulliganRule {
+    fn mulligan_rule(&self, player_count: usize) -> MulliganRule {
         MulliganRule {
             hand_size: 7,
-            free_mulligans: 0,
+            free_mulligans: free_first_mulligan(player_count),
         }
     }
 
@@ -342,11 +347,22 @@ mod tests {
         assert_eq!(rule.bottom_count(mulligans), bottom);
     }
 
+    #[rstest]
+    fn the_first_mulligan_is_free_at_a_table_of_more_than_two_in_every_format(
+        #[values(2, 3, 4, 8)] players: usize,
+    ) {
+        let formats: [&dyn FormatRules; 2] = [&Normal, &Commander];
+        for format in formats {
+            let rule = format.mulligan_rule(players);
+            assert_eq!(rule.hand_size, 7);
+            assert_eq!(rule.free_mulligans, u32::from(players != 2), "{format:?}");
+            assert_eq!(rule.bottom_count(1), usize::from(players == 2));
+        }
+    }
+
     #[test]
     fn normal_constants() {
         assert_eq!(Normal.starting_life(), 20);
-        assert_eq!(Normal.mulligan_rule().hand_size, 7);
-        assert_eq!(Normal.mulligan_rule().free_mulligans, 0);
         assert_eq!(Normal.extra_zones().len(), 0);
         assert_eq!(Normal.name(), "normal");
     }
