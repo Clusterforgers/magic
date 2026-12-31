@@ -784,6 +784,14 @@ pub enum ServerMessage {
         #[ts(optional)]
         reason: Option<String>,
     },
+    /// A priority decision this seat was asked before it held priority counts no more: another seat did something first, or
+    /// the table passes for this seat. Sent to that seat only; what it is asked next follows.
+    Withdrawn {
+        /// The decision.
+        decision: DecisionId,
+        /// Whether the seat had answered it with a play, which was not made.
+        played: bool,
+    },
     /// What this seat may ask the table to take back now (see [`ClientMessage::TakeBack`]); `None` when nothing.
     ///
     /// Sent when it changes, after the events of the step that changed it.

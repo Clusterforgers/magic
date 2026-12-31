@@ -333,6 +333,8 @@ export function HandFan({
             // A row another row lies over keeps only its top as its slot, so the slots of the row below start right under it.
             back={rows > 1 && Math.floor(index / perRow) < rows - 1}
             lifts={rows === 1 || Math.floor(index / perRow) < rows - 1}
+            under={(layout?.gap ?? 0) < 0}
+            middle={index >= perRow}
             fan={rows === 1 ? fanPlace(index, ids.length, layout?.box) : undefined}
             commander={
               commander !== undefined &&
@@ -507,6 +509,8 @@ function HandSlot({
   sortable,
   back,
   lifts,
+  under,
+  middle,
   commander,
   top,
   satchel,
@@ -522,6 +526,10 @@ function HandSlot({
   sortable: boolean
   back: boolean
   lifts: boolean
+  /** The next card lies over this one, and stays over it when this one rises: its strip is where a finger presses it. */
+  under: boolean
+  /** A row lies above this one: a card a finger chose stays in its row and covers no head of the row above. */
+  middle: boolean
   /** The card's cast or play went out and the server has not answered yet: it rises out of the hand (`handLeaving`). */
   leaving: boolean
   /** The slot's place in the arc of a one-row hand (`fanPlace`); none in a hand of several rows. */
@@ -553,7 +561,8 @@ function HandSlot({
       {...(draggable ? drag.listeners : null)}
       // The slot stays put under the pointer while its card rises, so the hover never lets go of it.
       className={cn(
-        'group/slot pointer-events-auto relative flex items-start hover:z-10 focus-within:z-10',
+        'group/slot pointer-events-auto relative flex items-start',
+        !under && 'hover:z-10 focus-within:z-10',
         // A held finger drags the card, so the phone's text selection and callout stay away.
         draggable && 'select-none [-webkit-touch-callout:none]',
         drag.isDragging && 'opacity-40',
@@ -588,7 +597,8 @@ function HandSlot({
             'translate-x-(--fan-x) translate-y-(--fan-y) rotate-(--fan-turn) group-hover/slot:rotate-0 group-has-focus-visible/slot:rotate-0',
           // The row nothing lies over is whole already; a lift there would only cover the row above.
           lifts &&
-            'group-hover/slot:-translate-y-(--hand-lift) group-has-focus-visible/slot:-translate-y-(--hand-lift) pointer-coarse:group-focus-within/slot:-translate-y-(--hand-lift)',
+            'group-hover/slot:-translate-y-(--hand-lift) group-has-focus-visible/slot:-translate-y-(--hand-lift)',
+          lifts && !middle && 'pointer-coarse:group-focus-within/slot:-translate-y-(--hand-lift)',
         )}
       >
         {children}

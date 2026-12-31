@@ -9,11 +9,13 @@
 //! without one.
 //!
 //! [`Dwell`] is the setting (`MTG_DWELL_MS`). [`Waits`] draws the waits of one game from an RNG of its own that the
-//! operating system seeds, so they depend on neither the game seed nor the state. Every idle seat waits a dwell of its
-//! own, drawn independently when it receives priority, whoever passed before it and however: a table of idle seats waits
-//! one dwell per seat, and how long a seat waits never tells whether the seats before it could act.
+//! operating system seeds, so they depend on neither the game seed nor the state. Every seat draws from a stream of its
+//! own, at every window it is asked or waits at: how long it waits never tells what another seat could do. The seats
+//! after the first of a round wait side by side ([`crate::running`], `ahead.rs`).
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use mtg_core::ids::PlayerId;
 
 use crate::secret::random_seed;
 
@@ -26,6 +28,8 @@ pub const MAX_DWELL_MS: u64 = 5_000;
 pub struct Dwell {
     min_ms: u64,
     max_ms: u64,
+    /// The seed of the draws; `None` for one of the operating system.
+    seed: Option<u64>,
 }
 
 impl Dwell {
@@ -33,12 +37,14 @@ impl Dwell {
     pub const OFF: Dwell = Dwell {
         min_ms: 0,
         max_ms: 0,
+        seed: None,
     };
 
     /// Between 250 and 700 ms, the server default.
     pub const DEFAULT: Dwell = Dwell {
         min_ms: 250,
         max_ms: 700,
+        seed: None,
     };
 
     /// The same wait every time (`0` is [`Dwell::OFF`]); above [`MAX_DWELL_MS`] it is lowered to it.
@@ -64,7 +70,25 @@ impl Dwell {
             } else {
                 high
             },
+            seed: None,
         }
+    }
+
+    /// The same waits drawn from `seed`, so that a test can tell them ahead ([`Dwell::waits`]).
+    #[must_use]
+    pub const fn seeded(self, seed: u64) -> Dwell {
+        Dwell {
+            seed: Some(seed),
+            ..self
+        }
+    }
+
+    /// The first `count` waits a game draws for `seat` when the dwell is [`seeded`](Dwell::seeded); none otherwise.
+    pub fn waits(self, seat: PlayerId, count: usize) -> Vec<Duration> {
+        self.seed.map_or_else(Vec::new, |seed| {
+            let mut waits = Waits::new(self, seed);
+            (0..count).map(|_| waits.wait(seat)).collect()
+        })
     }
 
     /// Reads the text of `MTG_DWELL_MS`: `250-700` is a range, a single number a fixed wait and `0` no wait at all.
@@ -79,7 +103,11 @@ impl Dwell {
             let ms = milliseconds(text)?;
             (ms, ms)
         };
-        (min_ms <= max_ms && max_ms <= MAX_DWELL_MS).then_some(Dwell { min_ms, max_ms })
+        (min_ms <= max_ms && max_ms <= MAX_DWELL_MS).then_some(Dwell {
+            min_ms,
+            max_ms,
+            seed: None,
+        })
     }
 
     /// Whether idle windows are passed for at once.
@@ -137,39 +165,50 @@ fn fresh_seed() -> u64 {
     })
 }
 
-/// The waits of the idle windows of one game.
+/// The waits of the windows of one game, a stream of draws for each seat.
 #[derive(Debug, Clone)]
 pub(crate) struct Waits {
     dwell: Dwell,
-    jitter: Jitter,
+    seed: u64,
+    streams: Vec<Jitter>,
 }
 
 impl Waits {
-    /// Waits drawn from `dwell` by a generator that starts from `seed`.
+    /// Waits drawn from `dwell` by generators that start from `seed`.
     pub(crate) fn new(dwell: Dwell, seed: u64) -> Waits {
         Waits {
             dwell,
-            jitter: Jitter(seed),
+            seed,
+            streams: Vec::new(),
         }
     }
 
-    /// Waits drawn from `dwell` by a generator the operating system seeds, independent of the game.
+    /// Waits drawn from `dwell` by generators the operating system seeds, independent of the game.
     pub(crate) fn fresh(dwell: Dwell) -> Waits {
-        Waits::new(dwell, fresh_seed())
+        Waits::new(dwell, dwell.seed.unwrap_or_else(fresh_seed))
     }
 
-    /// How long a seat that receives priority now, and cannot act, waits before it is passed for: a dwell of its own,
-    /// whatever the windows before it were.
-    pub(crate) fn wait(&mut self) -> Duration {
-        Duration::from_millis(self.jitter.between(self.dwell.min_ms, self.dwell.max_ms))
+    /// How long `seat` waits at the window it meets now, if it cannot act there: a dwell of its own, whatever the
+    /// windows before it and the other seats were. It is drawn for a seat that is asked as well.
+    pub(crate) fn wait(&mut self, seat: PlayerId) -> Duration {
+        while self.streams.len() <= seat.index() {
+            // Each stream starts at a draw of a generator of its own, so that no two run after one another.
+            let place = u64::try_from(self.streams.len()).unwrap_or(u64::MAX);
+            let start = Jitter(self.seed ^ place.wrapping_mul(0xD6E8_FEB8_6659_FD93)).next();
+            self.streams.push(Jitter(start));
+        }
+        let (low, high) = (self.dwell.min_ms, self.dwell.max_ms);
+        Duration::from_millis(self.streams[seat.index()].between(low, high))
     }
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the setting reads `250-700`, a single number and `0` and nothing else (nothing above 5000); every wait is a dwell of its own that stays in the range and reaches both ends, the draws are even, independent of each other and of the seed of the game, and none is ever a shorter wait because of the one before it.
+    //! Goal: the setting reads `250-700`, a single number and `0` and nothing else (nothing above 5000); every wait is a dwell of its own that stays in the range and reaches both ends, the draws are even, independent of each other, of the other seats' and of the seed of the game, and none is ever a shorter wait because of the one before it.
     use super::*;
     use rstest::rstest;
+
+    const SEAT: PlayerId = PlayerId(1);
 
     fn ms(span: Duration) -> u64 {
         u64::try_from(span.as_millis()).unwrap()
@@ -233,7 +272,7 @@ mod tests {
     #[case(0xDEAD_BEEF)]
     fn a_dwell_stays_in_its_range_and_reaches_both_ends(#[case] seed: u64) {
         let mut waits = Waits::new(Dwell::between(300, 309), seed);
-        let drawn: Vec<u64> = (0..400).map(|_| ms(waits.wait())).collect();
+        let drawn: Vec<u64> = (0..400).map(|_| ms(waits.wait(SEAT))).collect();
         assert!(drawn.iter().all(|ms| (300..=309).contains(ms)), "{drawn:?}");
         assert_eq!(drawn.iter().min(), Some(&300));
         assert_eq!(drawn.iter().max(), Some(&309));
@@ -242,7 +281,7 @@ mod tests {
     #[test]
     fn the_default_range_is_covered_evenly() {
         let mut waits = Waits::new(Dwell::DEFAULT, 99);
-        let drawn: Vec<u64> = (0..10_000).map(|_| ms(waits.wait())).collect();
+        let drawn: Vec<u64> = (0..10_000).map(|_| ms(waits.wait(SEAT))).collect();
         assert!(drawn.iter().all(|ms| (250..=700).contains(ms)));
         let mean = drawn.iter().sum::<u64>() / 10_000;
         assert!((465..=485).contains(&mean), "the mean is {mean}");
@@ -263,7 +302,7 @@ mod tests {
         // The same value twice in a row happens about once in 451 draws; a wait that followed the one before it
         // (a shorter one behind a dwell, say) would repeat or fall short far more often.
         let mut waits = Waits::new(Dwell::DEFAULT, 7);
-        let drawn: Vec<u64> = (0..20_000).map(|_| ms(waits.wait())).collect();
+        let drawn: Vec<u64> = (0..20_000).map(|_| ms(waits.wait(SEAT))).collect();
         let repeats = drawn.windows(2).filter(|pair| pair[0] == pair[1]).count();
         assert!(repeats < 100, "{repeats} repeats in 20000 draws");
         let shorter = drawn.windows(2).filter(|pair| pair[1] < pair[0]).count();
@@ -278,8 +317,8 @@ mod tests {
         let mut fixed = Waits::new(Dwell::fixed(450), 5);
         let mut off = Waits::new(Dwell::OFF, 5);
         for _ in 0..50 {
-            assert_eq!(fixed.wait(), Duration::from_millis(450));
-            assert_eq!(off.wait(), Duration::ZERO);
+            assert_eq!(fixed.wait(SEAT), Duration::from_millis(450));
+            assert_eq!(off.wait(SEAT), Duration::ZERO);
         }
     }
 
@@ -287,9 +326,28 @@ mod tests {
     fn the_same_seed_draws_the_same_waits_and_another_seed_other_ones() {
         let draw = |seed| {
             let mut waits = Waits::new(Dwell::DEFAULT, seed);
-            (0..12).map(|_| waits.wait()).collect::<Vec<_>>()
+            (0..12).map(|_| waits.wait(SEAT)).collect::<Vec<_>>()
         };
         assert_eq!(draw(7), draw(7));
         assert_ne!(draw(7), draw(8));
+    }
+
+    #[test]
+    fn a_seat_draws_the_same_waits_whatever_the_other_seats_draw() {
+        let dwell = Dwell::DEFAULT.seeded(7);
+        assert_eq!(Dwell::DEFAULT.waits(SEAT, 4), [], "no seed tells nothing");
+        let mut waits = Waits::fresh(dwell);
+        let mut drawn = vec![Vec::new(); 6];
+        for round in 0..200 {
+            for seat in (0..6).filter(|seat| (round * 7 + seat * 5) % 3 != 0) {
+                drawn[seat].push(waits.wait(PlayerId::from_index(seat)));
+            }
+        }
+        for (seat, drawn) in drawn.iter().enumerate() {
+            assert_eq!(*drawn, dwell.waits(PlayerId::from_index(seat), drawn.len()));
+        }
+        // Two seats draw the same wait about once in 451 windows.
+        let same = drawn[0].iter().zip(&drawn[1]).filter(|(a, b)| a == b);
+        assert!(same.count() < 6);
     }
 }

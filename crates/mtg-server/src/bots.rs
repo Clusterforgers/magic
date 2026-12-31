@@ -18,6 +18,7 @@ use tokio::sync::{Semaphore, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until};
 
+use crate::dwell::{Dwell, Waits};
 use crate::handle::{GameHandle, JoinError};
 use crate::registry::Removal;
 
@@ -28,10 +29,12 @@ pub use tries::{MOST_TRIES, tries};
 /// How long a bot waits before it answers, so the people at the table can follow its plays.
 pub const BOT_DELAY: Duration = Duration::from_millis(800);
 
-/// How long a bot waits before it lets something go ([`lets_go`]): there is nothing to follow in it, and this is about
-/// what a seat that cannot act waits (`MTG_DWELL_MS`), so its pace does not tell that the bot holds an answer.
-fn letting_go(delay: Duration) -> Duration {
-    delay / 2
+/// Between which waits a bot with `delay` lets something go ([`lets_go`]): there is nothing to follow in it. With
+/// [`BOT_DELAY`] it is what a seat that cannot act waits ([`Dwell::DEFAULT`]), drawn the same way, so the pace of a bot
+/// that passes tells neither that it holds an answer nor that it holds none.
+fn letting_go(delay: Duration) -> Dwell {
+    let ms = |span: Duration| u64::try_from(span.as_millis()).unwrap_or(u64::MAX);
+    Dwell::between(ms(delay * 5 / 16), ms(delay * 7 / 8))
 }
 
 /// Whether `answer` plays nothing: a pass, no attack, no block.
@@ -217,6 +220,8 @@ pub struct BotBrain {
     restarts: u64,
     turn: Option<u32>,
     answers: u32,
+    /// How long it waits before it lets something go; drawn as [`letting_go`] says once it first does.
+    pauses: Option<Waits>,
 }
 
 impl std::fmt::Debug for BotBrain {
@@ -255,7 +260,22 @@ impl BotBrain {
             restarts: 0,
             turn: None,
             answers: 0,
+            pauses: None,
         }
+    }
+
+    /// The same bot, which waits as `pauses` says before it lets something go.
+    #[must_use]
+    pub fn with_pauses(mut self, pauses: Dwell) -> BotBrain {
+        self.pauses = Some(Waits::fresh(pauses));
+        self
+    }
+
+    /// How long the bot waits this time before it lets something go, answering plays after `delay`.
+    fn pause(&mut self, delay: Duration) -> Duration {
+        self.pauses
+            .get_or_insert_with(|| Waits::fresh(letting_go(delay)))
+            .wait(self.seat)
     }
 
     /// The same bot deciding with `brain` until it fails, as a test plugs in a brain that hangs or panics.
@@ -320,6 +340,7 @@ impl BotBrain {
             restarts: self.restarts,
             turn: self.turn,
             answers: self.answers,
+            pauses: None,
         };
         let asked_at = std::time::Instant::now();
         let asked = decision.clone();
@@ -404,16 +425,22 @@ struct Waiting {
 }
 
 impl Waiting {
-    /// `decision`, answered after `delay`, or sooner by an answer that lets go; at once where the table stands at a
-    /// `quiet` end step.
-    fn new(id: DecisionId, decision: Decision, quiet: bool, delay: Duration) -> Self {
+    /// `decision`, answered after `delay`, or after `pause` by an answer that lets go; at once where the table stands at
+    /// a `quiet` end step.
+    fn new(
+        id: DecisionId,
+        decision: Decision,
+        quiet: bool,
+        delay: Duration,
+        pause: Duration,
+    ) -> Self {
         let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
         let now = Instant::now();
         let least = match decision.kind {
             _ if quiet => Duration::ZERO,
             DecisionKind::Priority(_)
             | DecisionKind::DeclareAttackers(_)
-            | DecisionKind::DeclareBlockers(_) => letting_go(delay),
+            | DecisionKind::DeclareBlockers(_) => pause,
             _ => delay,
         };
         Self {
@@ -612,7 +639,12 @@ async fn play(
                 if waiting.as_ref().is_some_and(|held| held.id == id) {
                     continue;
                 }
-                waiting = Some(Waiting::new(id, decision, quiet, pace.delay));
+                let pause = brain.pause(pace.delay);
+                waiting = Some(Waiting::new(id, decision, quiet, pace.delay, pause));
+            }
+            // Asked ahead of its turn, and the round ended before that came.
+            ServerMessage::Withdrawn { decision, .. } => {
+                waiting.take_if(|held| held.id == decision);
             }
             ServerMessage::Events(batch) => {
                 brain.turn_is(batch.table.turn.number);
@@ -689,7 +721,7 @@ async fn answer_to(
 ) -> Answer {
     let pass = Answer::Priority(PriorityAction::Pass);
     let table = if brain.reads_table() {
-        handle.table().await.ok().flatten()
+        handle.table(held.decision.player).await.ok().flatten()
     } else {
         None
     };
@@ -764,7 +796,7 @@ fn far_future() -> Instant {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot brain reads the content's Satchel cues.
+    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot lets go after a wait drawn as that of a seat that cannot act is; a bot brain reads the content's Satchel cues.
     #![allow(clippy::unwrap_used)]
     use mtg_core::ids::ObjectId;
     use mtg_engine::decision::PriorityOptions;
@@ -850,9 +882,9 @@ mod tests {
 
     #[test]
     fn a_question_that_may_be_let_go_is_thought_about_early_and_any_other_after_the_whole_delay() {
-        let delay = Duration::from_millis(800);
+        let (delay, pause) = (Duration::from_millis(800), Duration::from_millis(300));
         let ask = |decision, quiet| {
-            let held = Waiting::new(DecisionId(1), decision, quiet, delay);
+            let held = Waiting::new(DecisionId(1), decision, quiet, delay, pause);
             held.played_at.duration_since(held.due)
         };
         let bottom = Decision {
@@ -863,12 +895,23 @@ mod tests {
             }),
         };
         let window = || priority(vec![ObjectId(4)], vec![]);
-        assert_eq!(
-            ask(window(), false),
-            delay.saturating_sub(letting_go(delay))
-        );
+        assert_eq!(ask(window(), false), delay.checked_sub(pause).unwrap());
         assert_eq!(ask(window(), true), delay);
         assert_eq!(ask(bottom, false), Duration::ZERO);
+    }
+
+    #[test]
+    fn a_bot_lets_go_after_the_waits_of_a_seat_that_cannot_act() {
+        assert_eq!(letting_go(BOT_DELAY), Dwell::DEFAULT);
+        assert!(letting_go(Duration::ZERO).is_off());
+        let mut bot = BotBrain::new(1, SEAT, BotLevel::Easy);
+        let drawn: std::collections::BTreeSet<_> = (0..200).map(|_| bot.pause(BOT_DELAY)).collect();
+        let (least, most) = Dwell::DEFAULT.range();
+        assert!(drawn.iter().all(|wait| (least..=most).contains(wait)));
+        assert!(drawn.len() > 100, "each wait is drawn: {}", drawn.len());
+        let mut told = bot.with_pauses(Dwell::DEFAULT.seeded(7));
+        let waits: Vec<_> = (0..9).map(|_| told.pause(BOT_DELAY)).collect();
+        assert_eq!(waits, Dwell::DEFAULT.seeded(7).waits(SEAT, 9));
     }
 
     #[rstest]

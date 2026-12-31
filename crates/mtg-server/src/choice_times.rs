@@ -342,6 +342,37 @@ impl<S: EventStore> GameActor<S> {
         answer: Answer,
         same: bool,
     ) -> Result<(), Fatal> {
+        if let Phase::Running(running) = &mut self.phase
+            && let Some(held) = running.hold(seat, id, &answer)
+        {
+            if let Err(rejection) = held {
+                self.refuse(seat, rejection);
+            }
+            return Ok(());
+        }
+        self.time_answer(seat, id, answer, same, Instant::now())
+            .await
+    }
+
+    /// Makes `answer`, which `seat` gave to the decision `id` at `answered`, before it held priority.
+    pub(crate) async fn answer_at(
+        &mut self,
+        seat: PlayerId,
+        id: DecisionId,
+        answer: Answer,
+        answered: Instant,
+    ) -> Result<(), Fatal> {
+        self.time_answer(seat, id, answer, false, answered).await
+    }
+
+    async fn time_answer(
+        &mut self,
+        seat: PlayerId,
+        id: DecisionId,
+        answer: Answer,
+        same: bool,
+        answered: Instant,
+    ) -> Result<(), Fatal> {
         let timed = match &self.phase {
             Phase::Running(running)
                 if self.choice_times.counts.is_some() && !self.go_backs.is_bot(seat) =>
@@ -349,7 +380,7 @@ impl<S: EventStore> GameActor<S> {
                 running.asked_at(seat, id).map(|(kind, asked)| Timed {
                     kind,
                     asked,
-                    answered: Instant::now(),
+                    answered,
                     press: Press::of(&answer),
                     backs_out: backs_out(&answer),
                     from: running.engine.events().len(),

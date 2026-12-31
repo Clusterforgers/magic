@@ -602,6 +602,7 @@ impl<S: EventStore> GameActor<S> {
         for (seat, message) in self.stops.replace(stops) {
             self.seats.send(seat, message);
         }
+        self.refresh_ahead();
     }
 
     /// The refusal for a seat that is out of the game, or for any seat once the game is over.

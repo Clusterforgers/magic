@@ -1,9 +1,9 @@
-//! Goal: a payment is made in one way only when every set of sources that pays is the same plain lands and mana artifacts (any number of equal ones, or exactly those the cost takes) and leaves the same mana over, at tables of two to four seats; it is a choice while two kinds of land could pay, a creature, an artifact beside enough lands, a Treasure, a land with another use beside enough others or one with life could help, a creature could convoke, a counter tells two lands apart, mana floats, a symbol may be paid with life or a land would pay for its own ability.
+//! Goal: a payment is made in one way only when every set of sources that pays is the same plain lands and mana artifacts (any number of equal ones, or exactly those the cost takes) and leaves the same mana over, at tables of two to four seats; it is a choice while two kinds of land could pay, a creature, an artifact beside enough lands, a Treasure, a land with another use beside enough others or one with life could help, a creature could convoke, mana that hurts its player (a painland's colors) is needed or could stand in for other mana, a counter tells two lands apart, mana floats, a symbol may be paid with life or a land would pay for its own ability.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::PresetPermanent;
 use mtg_engine::choose::{ChoiceOption, CostsChoice, OptionChoice};
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_testkit::{Driver, ScriptError, ready};
 use rstest::rstest;
@@ -61,6 +61,10 @@ const ARCHIVE: &str = "Hedron Archive";
 /// Costs {3} and enters tapped.
 const STONE: &str = "Worn Powerstone";
 const RING: &str = "Sol Ring";
+/// {C}, or {B} or {G} and a damage to its player.
+const WASTES: &str = "Llanowar Wastes";
+/// The same as an artifact.
+const TALISMAN: &str = "Talisman of Resilience";
 
 #[rstest]
 #[case::exactly_the_lands("Grizzly Bears", "", &[F, F], true)]
@@ -99,7 +103,9 @@ const RING: &str = "Sol Ring";
 #[case::a_signet_that_cannot_help("Grizzly Bears", "", &[F, F, "Izzet Signet"], true)]
 #[case::a_land_with_another_use("Grizzly Bears", "", &[F, F, "Mutavault"], false)]
 #[case::such_a_land_that_cannot_help("Llanowar Elves", "", &[F, "Mutavault"], true)]
-#[case::a_land_that_hurts("Grizzly Bears", "", &[F, F, "Llanowar Wastes"], false)]
+#[case::a_land_that_hurts("Grizzly Bears", "", &[F, F, WASTES], false)]
+#[case::one_that_cannot_help("Lightning Bolt", "", &[M, WASTES], true)]
+#[case::one_for_the_color_of_another("Llanowar Elves", "", &[F, WASTES], false)]
 #[case::convoke("Conclave Tribunal", "", &["Plains", "Plains", "Plains", "Plains", "Grizzly Bears"], false)]
 #[case::a_phyrexian_symbol("Birthing Pod", "", &[F, F, F, F], false)]
 fn a_payment_is_made_in_one_way_when_no_other_lands_differ(
@@ -113,6 +119,39 @@ fn a_payment_is_made_in_one_way_when_no_other_lands_differ(
     assert_eq!(driver.engine().pays_one_way(), one_way);
     // The automatic payment of such a cost is that one way.
     crate::common::casting::pay(&mut driver)?;
+    Ok(())
+}
+
+/// Mana that hurts its player costs them something, so it is spent by itself only where the colorless mana beside it pays.
+#[rstest]
+#[case::for_the_generic("Grizzly Bears", &[F, WASTES], true)]
+#[case::two_of_them(STONE, &[WASTES, WASTES, WASTES], true)]
+#[case::more_equal_ones(STONE, &[WASTES, WASTES, WASTES, WASTES], true)]
+#[case::beside_an_artifact(ARCHIVE, &[RING, WASTES, WASTES], true)]
+#[case::an_artifact_that_hurts(STONE, &[M, M, TALISMAN], true)]
+#[case::two_kinds_that_hurt(STONE, &[M, WASTES, TALISMAN], true)]
+#[case::its_color_is_needed("Grizzly Bears", &[M, WASTES], false)]
+#[case::its_color_is_needed_twice("Grizzly Bears", &[WASTES, WASTES], false)]
+#[case::one_kind_or_the_other(STONE, &[M, M, WASTES, TALISMAN], false)]
+#[case::another_pays_too(STONE, &[M, M, M, WASTES], false)]
+#[case::its_mana_costs_life(STONE, &[M, M, "Horizon Canopy"], false)]
+#[case::the_spell_counts_the_colors("Tajuru Stalwart", &[F, "Island", WASTES], false)]
+fn mana_that_hurts_is_never_spent_without_a_question(
+    #[values(2, 4)] players: usize,
+    #[case] name: &str,
+    #[case] mine: &[&str],
+    #[case] one_way: bool,
+) -> Result<(), ScriptError> {
+    let mut driver = paying(players, name, "", mine)?;
+    assert_eq!(driver.engine().pays_one_way(), one_way);
+    if one_way {
+        let me = mtg_core::ids::PlayerId(0);
+        let life = |driver: &Driver| driver.state().player(me).unwrap().life();
+        let before = life(&driver);
+        driver.answer(Answer::PayMana(PayChoice::Auto))?;
+        assert_eq!(life(&driver), before, "the way taken hurts nobody");
+        assert!(driver.engine().announcement().is_none(), "it is paid");
+    }
     Ok(())
 }
 

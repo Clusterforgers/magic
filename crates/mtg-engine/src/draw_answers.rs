@@ -9,7 +9,10 @@
 //! never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
 //! played out, and the seat is asked when it would lose the draw or the game to it.
 //!
-//! An ability that puts counters on or changes each of a set of objects ("each green creature that entered this turn")
+//! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase
+//! (`combat_answers.rs`).
+//!
+//! An ability that puts counters on, destroys or changes each of a set of objects ("each green creature that entered this turn")
 //! does nothing while no object is in the set, whatever happens next: used now it would resolve first and find none. It
 //! never keeps the question ([`does_nothing`]).
 
@@ -17,12 +20,14 @@ use mtg_cards::ability::{Ability, Activators, Timing};
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Modification;
-use mtg_cards::refs::Ref;
+use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_cards::value::Amount;
 use mtg_core::ids::PlayerId;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader;
 use crate::characteristics::{characteristics, controller_of_object};
+use crate::combat_answers;
 use crate::decision::PriorityOptions;
 use crate::forecast;
 use crate::priority::abilities_now;
@@ -31,8 +36,8 @@ use crate::stack_forecast;
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// Whether everything `player` can do now does nothing or draws cards, with abilities of their own permanents, the draws
-/// all still there to use once the object on top of the stack has resolved or, with none, once the damage of the
+/// Whether everything `player` can do now does nothing, draws cards or matters in combat alone, with abilities of their own
+/// permanents, those that do something all still there to use once the object on top of the stack has resolved or, with none, once the damage of the
 /// declared attackers has been dealt.
 pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
     if !only_abilities(options) {
@@ -50,7 +55,9 @@ pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions
     if useful.is_empty() {
         return true;
     }
-    if !useful.iter().all(|ability| draws(state, player, *ability)) {
+    let later = |ability: &&AbilityRef| !draws(state, player, **ability);
+    let fights: Vec<AbilityRef> = useful.iter().filter(later).copied().collect();
+    if combat_answers::only_for_combat(state, player, &fights).len() != fights.len() {
         return false;
     }
     let after = if state.stack().is_empty() {
@@ -132,8 +139,8 @@ fn only_draws_cards(rules: &Ability) -> bool {
             .all(|effect| matches!(effect, Effect::Draw { who, .. } if who.is_you()))
 }
 
-/// Whether `ability` is one of a permanent of `player`, for mana and `{T}` alone, whose every effect puts counters on or
-/// gives keywords or power and toughness to each object of a set that holds none now. A creature's own `{T}` is a use of
+/// Whether `ability` is one of a permanent of `player`, for mana and `{T}` alone, whose every effect destroys, puts counters
+/// on or gives keywords or power and toughness to each object of a set that holds none now. A creature's own `{T}` is a use of
 /// its own, so an ability that taps a creature is left out.
 fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> bool {
     let Some(source) = state.object(ability.object) else {
@@ -162,7 +169,9 @@ fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> boo
     });
     let scope = Scope::announcing(state, player, source.reference());
     let finds_none = |what: &Ref| match what {
-        Ref::Each(selector) => scope.matching(selector).is_ok_and(|found| found.is_empty()),
+        Ref::Each(selector) => scope
+            .matching(&whatever_x(selector))
+            .is_ok_and(|found| found.is_empty()),
         _ => false,
     };
     costs_nothing_else
@@ -170,6 +179,7 @@ fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> boo
         && !effects.is_empty()
         && effects.iter().all(|effect| match effect {
             Effect::PutCounters { on, .. } => finds_none(on),
+            Effect::Destroy { what, .. } => finds_none(what),
             // Any other change can bind objects that come later ("creatures can't block this turn", CR 611.2c).
             Effect::Continuous { affected, mods, .. } => {
                 finds_none(affected)
@@ -182,4 +192,18 @@ fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> boo
             }
             _ => false,
         })
+}
+
+/// `selector` without what it compares with X: the objects it can find for any X ("each nonland permanent with mana
+/// value X").
+fn whatever_x(selector: &Selector) -> Selector {
+    let compares_x = |pred: &Pred| matches!(pred, Pred::Compare { to: Amount::X, .. });
+    Selector(
+        selector
+            .0
+            .iter()
+            .filter(|pred| !compares_x(pred))
+            .cloned()
+            .collect(),
+    )
 }

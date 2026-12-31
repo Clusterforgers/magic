@@ -565,6 +565,11 @@ fn rule_mana(
                 || shape.limit.is_some()
                 || !takes.is_empty(),
         );
+        let only_hurts = crate::ce8_dealt::only_hurt(shape.then)
+            && shape.before.is_empty()
+            && pays.is_empty()
+            && shape.limit.is_none()
+            && takes.is_empty();
         // "of the chosen type" is the type the source chose; without one the mana could pay for nothing.
         let chosen = match object.permanent().and_then(PermanentState::chosen) {
             Some(Chosen::CreatureType(subtype)) => Some(subtype),
@@ -645,6 +650,7 @@ fn rule_mana(
                     nonland: false,
                     other_use: false,
                     ce8_dealt,
+                    only_hurts,
                 })
             },
         ));

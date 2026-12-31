@@ -59,7 +59,7 @@ use serde::de::DeserializeOwned;
 use serde_json::json;
 
 const CLIENT_VARIANTS: usize = 33;
-const SERVER_VARIANTS: usize = 39;
+const SERVER_VARIANTS: usize = 40;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,
@@ -219,6 +219,7 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::ChatReacted { .. } => 36,
         ServerMessage::TableReacted { .. } => 37,
         ServerMessage::HandHidden { .. } => 38,
+        ServerMessage::Withdrawn { .. } => 39,
     }
 }
 
@@ -1107,6 +1108,10 @@ fn server_samples() -> Vec<ServerMessage> {
         watchers: watchers(),
     });
     out.extend([true, false].map(|on| ServerMessage::HandHidden { on }));
+    out.extend([true, false].map(|played| ServerMessage::Withdrawn {
+        decision: DecisionId(9),
+        played,
+    }));
     for (side, table_only) in [(None, false), (None, true), (Some(PlayerId(1)), false)] {
         out.push(ServerMessage::Watching { side, table_only });
     }
@@ -1737,6 +1742,7 @@ fn client_wire_shape_is_flat_and_tagged(
 #[case(ServerMessage::Watching { side: Some(PlayerId(1)), table_only: false }, json!({"type": "Watching", "side": 1}))]
 #[case(ServerMessage::Watching { side: None, table_only: true }, json!({"type": "Watching", "table_only": true}))]
 #[case(ServerMessage::HandHidden { on: true }, json!({"type": "HandHidden", "on": true}))]
+#[case(ServerMessage::Withdrawn { decision: DecisionId(9), played: true }, json!({"type": "Withdrawn", "decision": 9, "played": true}))]
 fn server_wire_shape_is_flat_and_tagged(
     #[case] message: ServerMessage,
     #[case] expected: serde_json::Value,

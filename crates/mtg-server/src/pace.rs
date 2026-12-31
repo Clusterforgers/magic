@@ -694,7 +694,12 @@ impl<S: EventStore> GameActor<S> {
         }
         let mut yields = self.yields.clone();
         if !running.asks_priority_of(seat) {
-            yields.start(seat, until, state);
+            // Asked ahead of its turn it looks at the window as well.
+            if running.is_asked_ahead(seat) {
+                yields.start_facing(seat, until, state);
+            } else {
+                yields.start(seat, until, state);
+            }
             self.commit_yields(yields);
             return Ok(());
         }
@@ -733,6 +738,7 @@ impl<S: EventStore> GameActor<S> {
         for (seat, until) in self.yields.replace(yields) {
             self.seats.send(seat, ServerMessage::Yielding { until });
         }
+        self.refresh_ahead();
     }
 
     /// Settles what a game that is starting or resumed from its log left pending: if the windows pass for the seat
@@ -753,11 +759,13 @@ impl<S: EventStore> GameActor<S> {
                     Ok(())
                 }
             },
-            Some(Verdict::Dwell) => {
-                running.settle(false, Halt::Dwell);
+            verdict => {
+                if verdict == Some(Verdict::Dwell) {
+                    running.settle(false, Halt::Dwell);
+                }
+                self.refresh_ahead();
                 Ok(())
             }
-            Some(Verdict::Ask) | None => Ok(()),
         }
     }
 }

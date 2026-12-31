@@ -524,6 +524,10 @@ pub struct ManaOption {
     #[serde(skip)]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub ce8_dealt: u32,
+    /// All it does beyond its mana is to take life from the payer (a painland's colored mana); engine only.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub only_hurts: bool,
 }
 
 /// Mana a triggered mana ability adds to a tap that may be spent only on some things.
@@ -608,6 +612,7 @@ impl ManaOption {
             nonland: false,
             other_use: false,
             ce8_dealt: 0,
+            only_hurts: false,
         }
     }
 

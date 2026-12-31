@@ -1,5 +1,6 @@
 //! Goal: game flow through the testkit: turns, priority, players, Commander, house rules and manual play; one binary of the `mtg-testkit` families (`docs/testing.md`).
 
+mod ahead;
 mod bot_block_tax;
 mod brain_abilities;
 mod brain_aim;

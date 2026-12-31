@@ -6,6 +6,7 @@
 //! [`characteristics`], never stored.
 
 mod activation_kind;
+mod ahead;
 mod announce;
 mod answers;
 mod any_mana;
@@ -304,6 +305,7 @@ pub mod zones;
 
 mod ce8_dealt;
 mod ce8_graves;
+mod combat_answers;
 pub mod r109_combat_damage;
 mod r110_after_first_combat;
 mod r110_cost_taps;

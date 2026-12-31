@@ -65,6 +65,7 @@ impl Running {
                 due: clock.and_then(|span| now.checked_add(span)),
                 shown_at: delay.and_then(|delay| now.checked_add(delay)),
                 hidden: false,
+                given: None,
             });
             issued.push(Issued {
                 id,

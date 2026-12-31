@@ -204,6 +204,7 @@ type StatusEvent = Extract<SocketEvent, { type: 'status' }>
 const NOTICES = {
   unreadable: 'Ignored a message from the server that this page could not read.',
   stale: 'Another player was faster, so your last answer did not count.',
+  withdrawn: 'Another player acted first, so your play was not made.',
   internal:
     'The server hit an internal error and your last action may not have counted. Use resync if the game looks stuck.',
   illegal: (detail: string) => `That answer is not allowed: ${detail}`,
@@ -424,6 +425,9 @@ export function createSession(deps: SessionDeps): Session {
         return
       case 'Decision':
         onDecision(message)
+        return
+      case 'Withdrawn':
+        onWithdrawn(message)
         return
       case 'Forecast':
         onForecast(message)
@@ -742,6 +746,16 @@ export function createSession(deps: SessionDeps): Session {
     // The window the click asked for: the card is cast if it can be, and the decision stays on screen if not.
     setState({ castWhenAsked: null })
     if (kind.Priority.castable.includes(card)) answerPending({ Priority: { CastSpell: card } })
+  }
+
+  /** A question asked before this seat held priority is over; a play it was answered with is said, for it was not made. */
+  function onWithdrawn(message: Of<'Withdrawn'>): void {
+    if (awaitingSnapshot) return
+    setState((state) => ({
+      ...(state.pending?.id === message.decision ? { pending: null, preview: null } : {}),
+      ...(message.decision === lastAnswered ? { answered: null } : {}),
+      ...(message.played ? { notice: NOTICES.withdrawn } : {}),
+    }))
   }
 
   function answerPending(answer: Answer, same = false): boolean {

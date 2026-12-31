@@ -210,6 +210,7 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::Presence { .. } => "presence".into(),
         ServerMessage::Working { .. } => "working".into(),
         ServerMessage::Deciding { .. } => "deciding".into(),
+        ServerMessage::Withdrawn { .. } => "withdrawn".into(),
         ServerMessage::Spectators { .. } => "spectators".into(),
         ServerMessage::Watching { .. } => "watching".into(),
         ServerMessage::HandHidden { .. } => "hand hidden".into(),

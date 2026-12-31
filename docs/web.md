@@ -207,7 +207,7 @@ What a pod says, in which order, and what gives way is in [ui-seat.md](ui-seat.m
 
 ### Hand and side area
 
-- **Hand dock** (`HandDock`, `HandFan`, `handFit.ts`): whole cards in one row down to `HAND_FLOOR_PX` (68), then two or three rows of heads (`handLayout`). Under a finger the cards keep their size and each lies over the one before it, at least `HAND_TUCK_LEAST_PX` (44) of each in reach, before the line scrolls.
+- **Hand dock** (`HandDock`, `HandFan`, `handFit.ts`): whole cards in one row down to `HAND_FLOOR_PX` (68), then two or three rows of heads (`handLayout`). Under a finger the cards keep their size and each lies over the one before it, at least `HAND_TUCK_LEAST_PX` (44) of each in reach, before the line scrolls. There a chosen card rises behind the next one, and a card of a middle row stays in its row, so a finger always reaches the card beside it (`e2e/hand-touch.spec.ts`).
   - The dock grows to 23 dvh and changes rows only at a settle point (`settleNeed`: the next step or a new window size), so a draw within a step keeps its height.
   - A one-row hand lies in an arc (`fanPlace`, at most 6°, `FAN_TILT_PX` 3). A hovered or focused card rises (`HAND_LIFT`). The hand is one tab stop. A vertical wheel scrolls a line sideways (`useWheelSideways`).
   - The head (commanders, Satchel, top card; `dockLayouts`) never takes the hand's last whole card. While a decision picks among the hand (`usePickAmong`) the hand is laid out first.

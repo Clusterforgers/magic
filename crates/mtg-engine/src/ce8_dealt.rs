@@ -35,6 +35,20 @@ pub(crate) fn taken_from(effects: &[Effect], named: &[Ref]) -> u32 {
     effects.iter().map(one).fold(0, u32::saturating_add)
 }
 
+/// Whether `effects`, done with the mana of a tap, are nothing but fixed damage or life loss to its player.
+pub(crate) fn only_hurt(effects: &[Effect]) -> bool {
+    !effects.is_empty()
+        && effects.iter().all(|effect| match effect {
+            Effect::DealDamage {
+                to: who, amount, ..
+            }
+            | Effect::LoseLife { who, amount } => {
+                *who == Ref::You && amount.fixed().is_some_and(|taken| taken > 0)
+            }
+            _ => false,
+        })
+}
+
 /// Whether a source takes life from the payer: damage it deals or life it asks.
 pub(crate) fn any(sources: &[ManaOption]) -> bool {
     sources

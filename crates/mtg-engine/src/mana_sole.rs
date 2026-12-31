@@ -1,5 +1,6 @@
 //! Whether a payment can be made in one way only, so there is nothing to ask (`docs/engine.md`, Paying): every set of
-//! sources that pays taps the same kinds of plain land and plain artifact. In doubt it is asked.
+//! sources that pays taps the same kinds of plain land and plain artifact, and mana that hurts its player (a painland's
+//! colors) is needed for none of it. In doubt it is asked.
 
 use mtg_core::card::{CardType, CardTypes};
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -31,7 +32,9 @@ struct Kind {
 }
 
 /// Whether `payer` can pay `options` in one way only: with one set of plain sources of the same kinds, from an
-/// empty pool, with the same mana left over however it is spent, and no life, help, creature or sacrifice to choose.
+/// empty pool, with the same mana left over however it is spent, and no life, help, creature or sacrifice to choose. A
+/// painland is such a source for its colorless mana: a set that needs its colors is asked for, and one that could use them in
+/// place of another source is another way.
 pub(crate) fn pays_one_way(state: &GameState, payer: PlayerId, options: &PayOptions) -> bool {
     let PayOptions {
         cost,
@@ -57,7 +60,9 @@ pub(crate) fn pays_one_way(state: &GameState, payer: PlayerId, options: &PayOpti
         let itself = source
             .iter()
             .any(|option| Some(option.source.object) == own);
-        if !itself && is_plain_source(state, &source) {
+        // A spell that counts the colors spent on it may be worth the life.
+        let hurts = source.iter().any(|option| option.only_hurts) && !spend.ce7_wishes.is_empty();
+        if !itself && !hurts && is_plain_source(state, &source) {
             add(state, payer, &mut kinds, source);
         } else if helps(&source, cost, spend) {
             return false;
@@ -71,9 +76,10 @@ pub(crate) fn pays_one_way(state: &GameState, payer: PlayerId, options: &PayOpti
         tries: 0,
         found: 0,
         spills: false,
+        hurts: false,
     };
     search.take(0, 0, &mut vec![0; kinds.len()]);
-    search.found == 1 && !search.spills && search.tries <= MOST_TRIES
+    search.found == 1 && !search.spills && !search.hurts && search.tries <= MOST_TRIES
 }
 
 /// How many mana `cost` takes, when each of its symbols takes exactly the mana it stands for and never life.
@@ -108,26 +114,31 @@ fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
 }
 
 /// Whether `source` is a land or an artifact and nothing else, whose every tap adds the same number of mana beyond what it
-/// costs, at least one, under the same restriction. Another use of it is no choice when nothing else pays; a creature may
-/// be wanted to attack or block.
+/// costs, at least one, under the same restriction, and does nothing more but, beside a tap that does not, hurt its
+/// player. Another use of it is no choice when nothing else pays; a creature may be wanted to attack or block.
 fn is_plain_source(state: &GameState, source: &[ManaOption]) -> bool {
     let Some(first) = source.first() else {
         return false;
     };
-    source.iter().all(|option| {
-        !(option.extra || option.gives_up() || option.tapless || option.repeat)
-            && option.life == 0
-            && option.energy == 0
-            && option.takes.is_empty()
-            && gain(option) == gain(first)
-            && gain(option) > 0
-            && option.only == first.only
-            && option.r120_restricted.is_empty()
-    }) && if first.nonland {
-        is_mere_artifact(state, first.source.object)
-    } else {
-        !characteristics(state, first.source.object).is_some_and(|looks| looks.is_creature())
-    }
+    source.iter().any(|option| !option.only_hurts)
+        && source.iter().all(|option| {
+            !((option.extra && !option.only_hurts)
+                || option.gives_up()
+                || option.tapless
+                || option.repeat)
+                && option.life == 0
+                && option.energy == 0
+                && option.takes.is_empty()
+                && gain(option) == gain(first)
+                && gain(option) > 0
+                && option.only == first.only
+                && option.r120_restricted.is_empty()
+        })
+        && if first.nonland {
+            is_mere_artifact(state, first.source.object)
+        } else {
+            !characteristics(state, first.source.object).is_some_and(|looks| looks.is_creature())
+        }
 }
 
 /// How many mana a tap adds beyond what it costs.
@@ -223,6 +234,8 @@ struct Search<'a> {
     found: usize,
     /// A set that pays leaves mana over, and which mana that is can differ.
     spills: bool,
+    /// A set that pays does so only with mana that hurts its player.
+    hurts: bool,
 }
 
 impl Search<'_> {
@@ -238,6 +251,7 @@ impl Search<'_> {
                 if self.needs_all(taken) {
                     self.found += 1;
                     self.spills |= made > self.needed && !self.leaves_the_same(taken);
+                    self.hurts |= !self.pays_unhurt(taken);
                 }
                 return;
             }
@@ -267,15 +281,24 @@ impl Search<'_> {
         }
     }
 
-    /// Whether the sources in `taken` pay the cost.
+    /// Whether the sources in `taken` pay the cost, whatever their mana does to the player.
     fn taps(&self, taken: &[usize]) -> bool {
-        let sources: Vec<ManaOption> = self
-            .kinds
+        pays(self.cost, &self.options(taken), 0, self.spend)
+    }
+
+    /// Whether they pay it without a tap that hurts the player.
+    fn pays_unhurt(&self, taken: &[usize]) -> bool {
+        let mut plain = self.options(taken);
+        plain.retain(|option| !option.only_hurts);
+        pays(self.cost, &plain, 0, self.spend)
+    }
+
+    fn options(&self, taken: &[usize]) -> Vec<ManaOption> {
+        self.kinds
             .iter()
             .zip(taken)
             .flat_map(|(kind, &count)| kind.each[..count].iter().flatten().cloned())
-            .collect();
-        pays(self.cost, &sources, 0, self.spend)
+            .collect()
     }
 
     /// Whether the mana the sources in `taken` leave over is the same however the cost is paid: each adds one fixed mana

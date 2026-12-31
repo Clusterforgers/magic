@@ -127,6 +127,8 @@ struct Pending {
     shown_at: Option<Instant>,
     /// Whether the decision is held back for the seat's dwell: never sent, and the table passes for the seat at `due`.
     hidden: bool,
+    /// What the seat answered before it held priority, and when (`ahead.rs`).
+    given: Option<(Answer, Instant)>,
 }
 
 /// A decision just issued: what its seat is sent.
@@ -168,6 +170,12 @@ pub(crate) struct Running {
     /// The decisions asked together with the engine's own, each with its own id: the other seats' in the opening, the
     /// teammates' priority beside the holder's under shared team turns (`team.rs`).
     side: Vec<Pending>,
+    /// The seats still to receive priority in this round, asked or waiting ahead of their turn (`ahead.rs`).
+    ahead: Vec<Pending>,
+    /// Where in the log the round of `ahead` began ([`Engine::round_began`]).
+    ahead_round: usize,
+    /// The passes given ahead that the last run of passes made: the seat and where each begins in the log.
+    made: Vec<(PlayerId, u64)>,
     last_id: u64,
     pace: Pace,
     /// The dwells of the idle windows, drawn apart from the game.
@@ -210,6 +218,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
         .collect()
 }
 
+mod ahead;
 mod manual;
 mod opening;
 mod resting;
@@ -220,6 +229,8 @@ mod team;
 mod interruptions;
 #[cfg(test)]
 mod pass_reads;
+
+pub(crate) use ahead::{AheadNews, Withdrawn};
 
 impl Running {
     /// Wraps `engine`; call [`settle`](Running::settle) to issue the first decision id.
@@ -235,6 +246,9 @@ impl Running {
             engine,
             pending: None,
             side: Vec::new(),
+            ahead: Vec::new(),
+            ahead_round: 0,
+            made: Vec::new(),
             last_id: 0,
             pace,
             waits: Waits::fresh(pace.dwell),
@@ -393,9 +407,23 @@ impl Running {
         self.judge(decision, stops, yields).0
     }
 
+    /// [`rules`](Running::rules) for a seat that holds priority now: one that passed ahead of its turn, or whose dwell
+    /// ran beside the seats before it and is over, is passed for at once, the same in both cases (`ahead.rs`).
+    fn judge(
+        &self,
+        decision: &Decision,
+        stops: &Stops,
+        yields: &mut Yields,
+    ) -> (Verdict, Option<Answer>) {
+        match self.rules(decision, stops, yields) {
+            (verdict, None) if self.is_ready(decision, verdict) => (Verdict::Pass, None),
+            judged => judged,
+        }
+    }
+
     /// [`verdict`](Running::verdict) with the answer the table gives when it passes, if it is not a plain pass: worked
     /// out once for the verdict and the pass.
-    fn judge(
+    fn rules(
         &self,
         decision: &Decision,
         stops: &Stops,
@@ -516,6 +544,7 @@ impl Running {
         if self.engine.state().stage() == Stage::Mulligan && halt == Halt::Ask {
             return self.settle_opening();
         }
+        self.rejoin_ahead();
         // The teammates' decisions are settled after, with the stops (`settle_team`); a dwell asks none.
         if halt == Halt::Dwell {
             self.side.clear();
@@ -540,8 +569,26 @@ impl Running {
         }
         self.last_id += 1;
         let id = DecisionId(self.last_id);
+        let priority = pace::is_priority(&decision);
+        // A seat that was asked, or began to wait, ahead of its turn goes on with that question or that wait.
+        let ahead = self.take_ahead(decision.player).filter(|_| priority);
+        if let Some(ahead) = ahead.filter(|p| p.hidden == dwell) {
+            if dwell {
+                self.pending = Some(ahead);
+                return None;
+            }
+            // Otherwise the seat is asked something else by now.
+            if ahead.decision == decision || ahead.given.is_some() {
+                return self.reach(ahead, &decision);
+            }
+        }
+        // Drawn for a seat that is asked too, so no draw tells what the seat could do.
+        let wait = if priority {
+            self.waits.wait(decision.player)
+        } else {
+            Duration::ZERO
+        };
         if dwell {
-            let wait = self.waits.wait();
             let now = Instant::now();
             self.pending = Some(Pending {
                 id,
@@ -550,6 +597,7 @@ impl Running {
                 due: Some(now.checked_add(wait).unwrap_or(now)),
                 shown_at: None,
                 hidden: true,
+                given: None,
             });
             return None;
         }
@@ -569,6 +617,7 @@ impl Running {
             due,
             shown_at: delay.and_then(|delay| now.checked_add(delay)),
             hidden: false,
+            given: None,
         });
         Some(Issued {
             id,
@@ -624,14 +673,24 @@ impl Running {
         Some(millis(due.saturating_duration_since(Instant::now())))
     }
 
-    /// Who the game waits for now and what each decides: every pending decision, a held-back priority window too.
+    /// Who the game waits for now and what each decides: every pending decision, a held-back priority window and
+    /// the teammates who share a priority too.
     pub(crate) fn deciding(&self) -> Vec<DecidingView> {
         if self.engine.result().is_some() {
             return Vec::new();
         }
-        self.all()
-            .map(|p| DecidingView::told(&self.engine, &p.decision))
-            .collect()
+        let told = |decision| DecidingView::told(&self.engine, decision);
+        let holder = self.pending.as_ref().map(|p| &p.decision);
+        if holder.is_some_and(pace::is_priority) {
+            // The team that shares the priority, the same whether its other seats are asked beside the holder or not.
+            let team = self.engine.decisions();
+            return holder
+                .into_iter()
+                .chain(team.iter().skip(1))
+                .map(told)
+                .collect();
+        }
+        self.all().map(|p| told(&p.decision)).collect()
     }
 
     /// The list of [`deciding`](Running::deciding) when it changed since the table was last told, noting it as told.
@@ -681,7 +740,9 @@ impl Running {
                 seats: self.deciding(),
             },
         ];
-        let visible = self.all().find(|p| p.decision.player == seat && !p.hidden);
+        let visible = self
+            .asked()
+            .find(|p| p.decision.player == seat && p.given.is_none());
         if let Some(pending) = visible {
             let now = Instant::now();
             messages.push(ServerMessage::Decision {
@@ -756,15 +817,15 @@ impl Running {
         seat: PlayerId,
         id: DecisionId,
     ) -> Option<(&'static str, Instant)> {
-        self.all()
-            .find(|p| p.id == id && p.decision.player == seat && !p.hidden)
+        self.asked()
+            .find(|p| p.id == id && p.decision.player == seat && p.given.is_none())
             .map(|p| (p.decision.kind.name(), p.asked))
     }
 
     /// The decision `seat` was sent and has not answered.
     pub(crate) fn sent_to(&self, seat: PlayerId) -> Option<DecisionId> {
-        self.all()
-            .find(|p| p.decision.player == seat && !p.hidden)
+        self.asked()
+            .find(|p| p.decision.player == seat && p.given.is_none())
             .map(|p| p.id)
     }
 
@@ -881,6 +942,7 @@ impl Running {
         stops: &mut Stops,
         yields: &mut Yields,
     ) -> Halt {
+        self.made.clear();
         self.skip_up_to(MAX_IDLE_PASSES, events, stops, yields)
     }
 
@@ -906,6 +968,8 @@ impl Running {
             let at = stops::place(self.engine.state());
             let on_stack = stops::by_hand_on_stack(self.engine.state());
             let seat = decision.player;
+            let own = self.passed_ahead(seat);
+            let from = count(self.engine.events().len());
             let passed = match self.engine.apply(answer) {
                 Ok(passed) => passed,
                 // The run ends here with the passes before it: the seat meets the failure itself and can do something else.
@@ -919,6 +983,10 @@ impl Running {
             self.watch_times();
             stops.left(at, &passed);
             stops.resolved(&on_stack, &passed);
+            if own {
+                stops.passed(seat);
+                self.made.push((seat, from));
+            }
             events.extend(passed);
         }
         // Cut short: the next priority decision is sent as it is, so a yield it belongs to ends here instead of
@@ -1442,7 +1510,9 @@ mod tests {
         // Two games of the same seed and cards draw their dwells apart: the draws come from the operating system.
         let draw = || {
             let mut running = idle_with_a_spell(Dwell::DEFAULT);
-            (0..8).map(|_| running.waits.wait()).collect::<Vec<_>>()
+            (0..8)
+                .map(|_| running.waits.wait(SEATS[0]))
+                .collect::<Vec<_>>()
         };
         assert_ne!(draw(), draw());
     }

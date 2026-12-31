@@ -129,6 +129,10 @@ impl<S: EventStore> GameActor<S> {
         notices.extend(self.stops.replace(stops));
         reloaded.settle(false, halt);
         reloaded.settle_team(&self.stops, &self.yields);
+        reloaded.settle_ahead(false, &self.stops, &self.yields);
+        for (seat, at) in reloaded.passes_made() {
+            self.go_backs.sent(seat, at);
+        }
         self.phase = Phase::Running(reloaded);
         Ok(notices)
     }

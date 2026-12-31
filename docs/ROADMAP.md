@@ -120,11 +120,10 @@ Round 5
 - [ ] (uk2) A player sets the text size of the card preview, the panel and the log
 - [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
-- [ ] (us80b) Seats that cannot act wait side by side, and no pace tells which of them could not (`dwell.rs`, `pace_leak`)
-- [ ] (us80c) A payment that needs a painland's colorless mana, where nothing else pays, is made without a question (`mana_sole.rs`)
-- [ ] (us80d) An ability that matters only in a combat its player will be asked in again (+N/+0, haste, "can't be blocked") is no reason to stop at another player's spell in a main phase (`draw_answers.rs`)
+- [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
+- [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
+- [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
 - [ ] (ui81b) On a phone on its side your pod in a boss fight with partners shows its zones without a scroll (53 of 72 px), and "Back to main phase" stands whole in the dock
-- [ ] (us80f) A chosen card of a crowded hand on a phone does not rise over the strip by which the next card is pressed (`handFit.ts`)
 - [ ] (ui81c) The emoji of the chat show more than two rows on a phone (`Composer.tsx`)
 - [ ] (ui81d) A page opened before a release still gets the later parts of its table, or takes the new page by itself (`lazyPart.tsx`, `deploy/nginx.conf`)
 - [ ] (ui81e) A pod with every mark at once keeps 3 timeouts, an hour on the clock and its name apart (`seat-cases.spec.ts`, `worst`)

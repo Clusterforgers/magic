@@ -100,6 +100,38 @@ Every kind in 100 turns, with the seconds it costs:
 | Stop: another step of another's turn | 0.7 (0.0 to 2.3)       | 0.7 (0.0 to 2.5)        | 0.6 (0.0 to 2.3)       | 1.1 (0.0 to 3.9)         |
 | Question: Discard                    | 0.3 (0.0 to 1.1)       | 0.9 (0.0 to 3.0)        | 0.6 (0.0 to 1.4)       | 2.1 (0.0 to 4.7)         |
 
+### Rounds of priority
+
+Six games with fixed seeds, six minutes each, played twice by each version on a quiet machine: two four-seat Commander games, two of Two-Headed Giant, a boss fight and a duel (323 and 346 turns). Before is one seat after another; after is seats side by side, painlands and abilities for combat alone. The two runs of a seed are nearly alike, so the intervals of a turn resample the six seeds; the last column is the mean of the differences seed by seed.
+
+| A turn                          | Before               | After               | Difference             |
+| ------------------------------- | -------------------- | ------------------- | ---------------------- |
+| Seconds waiting for others      | 8.49 (5.03 to 12.79) | 6.44 (4.13 to 9.35) | -2.59 (-4.00 to -1.27) |
+| Interruptions                   | 3.19 (2.08 to 4.22)  | 3.37 (2.48 to 4.44) | 0.21 (-0.13 to 0.62)   |
+| Of them stops                   | 2.29 (1.39 to 3.16)  | 2.40 (1.78 to 3.12) | 0.09 (-0.33 to 0.47)   |
+| Stops at another's on the stack | 0.48 (0.18 to 0.78)  | 0.47 (0.36 to 0.54) | -0.08 (-0.43 to 0.24)  |
+| Payments asked                  | 0.17 (0.08 to 0.29)  | 0.17 (0.08 to 0.32) | 0.00 (-0.06 to 0.06)   |
+| Presses                         | 3.42 (2.17 to 4.65)  | 3.66 (2.61 to 4.91) | 0.31 (0.00 to 0.64)    |
+| Seconds at questions            | 4.81 (3.09 to 6.72)  | 5.17 (3.56 to 7.21) | 0.51 (0.07 to 0.96)    |
+
+The waits are shorter. The stops, payments and presses show no gain here: outside the duel the games go apart, and the later ones get further, into larger turns, in the same six minutes. Question by question they are fewer (below).
+
+How long an object stands on the stack when the player is not asked at it (`web/bench/evening/rounds.mjs`):
+
+| Table               | Before                | After                 |
+| ------------------- | --------------------- | --------------------- |
+| Four-seat Commander | 2.55 s (2.44 to 2.72) | 1.63 s (1.53 to 1.73) |
+| Two-Headed Giant    | 2.62 s (2.27 to 3.04) | 1.56 s (1.45 to 1.69) |
+| Boss, three seats   | 2.70 s (2.67 to 2.73) | 2.21 s (2.18 to 2.24) |
+| Duel (always asked) | 2.38 s (2.37 to 2.40) | 2.41 s (one value)    |
+
+On the server, 48 games in Full Control (1,224 turns, 58,808 questions) are the same game under both rules, so each question is compared with itself. In 100 turns:
+
+|                                        | Before                 | After                  | Less               |
+| -------------------------------------- | ---------------------- | ---------------------- | ------------------ |
+| Payments asked                         | 104.5 (92.7 to 118.1)  | 103.2 (91.0 to 116.2)  | 1.3 (0.3 to 2.5)   |
+| Stops with another's object to respond | 152.1 (112.9 to 197.8) | 139.4 (103.1 to 182.3) | 12.7 (3.9 to 24.5) |
+
 ## Which of them are needless
 
 Three readers scored each stop; the middle score of the three decides. They agree on the same side of "sometimes" in 77 %, 82 % and 95 % of the stops, pair by pair.
@@ -119,21 +151,27 @@ A payment whose answers all lead to the same table is needless without a reader:
 
 ## What is mended
 
-| Cause                                                                                                                                                      | Mend                                                                                                                                                                                                                                                                   | Where                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| A payment was asked although it could be made in one way, as soon as an artifact, a land for two mana, a land with another use or a Signet took part       | It is made at once when exactly one set of lands and mere artifacts pays and what is left over is the same mana. Creatures, sacrifices, life, floating mana and a land that pays for its own ability stay a question; so do two Mutavaults of which one came this turn | `mana_sole.rs`                       |
-| A stop came for an ability that would do nothing: a counter or a bonus for "each" of a set that is empty (Oran-Rief, the Vastwood and about 26 more cards) | It is no reason to stop. The seat waits as every seat waits, so nobody sees why                                                                                                                                                                                        | `draw_answers.rs`, both `windows.rs` |
-| A reveal, a die or a coin stood over the table for up to 12 s while its viewer played on                                                                   | The next answer, or a press on a board, ends it once it has stood 2 s                                                                                                                                                                                                  | `moment/store.ts`                    |
-| On a phone on its side a reveal covered the words of the question                                                                                          | It leaves the controls free                                                                                                                                                                                                                                            | `GameTable.tsx`                      |
+| Cause                                                                                                                                                      | Mend                                                                                                                                                                                                                                                                   | Where                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| A payment was asked although it could be made in one way, as soon as an artifact, a land for two mana, a land with another use or a Signet took part       | It is made at once when exactly one set of lands and mere artifacts pays and what is left over is the same mana. Creatures, sacrifices, life, floating mana and a land that pays for its own ability stay a question; so do two Mutavaults of which one came this turn | `mana_sole.rs`                            |
+| A stop came for an ability that would do nothing: a counter or a bonus for "each" of a set that is empty (Oran-Rief, the Vastwood and about 26 more cards) | It is no reason to stop. The seat waits as every seat waits, so nobody sees why                                                                                                                                                                                        | `draw_answers.rs`, both `windows.rs`      |
+| A reveal, a die or a coin stood over the table for up to 12 s while its viewer played on                                                                   | The next answer, or a press on a board, ends it once it has stood 2 s                                                                                                                                                                                                  | `moment/store.ts`                         |
+| Seats that cannot act passed one after another                                                                                                             | They wait side by side, and those that can act are asked at the same moment, ahead of their turn, so no pace tells which is which (`docs/server.md`, Waiting side by side). A bot draws its wait before a pass as such a seat does                                     | `running/ahead.rs`, `ahead.rs`, `bots.rs` |
+| A payment was asked because a painland could also pay with damage                                                                                          | It is made with the colorless mana, or the other land's, where nothing else pays; where only the tap that hurts pays, it stays a question                                                                                                                              | `mana_sole.rs`                            |
+| A stop came at another's spell in a main phase for an ability that matters in combat alone (Steel Hellkite, Rogue's Passage, Whirler Rogue)                | It waits for the combat, unless the spell, a trigger or the mana left makes it matter now                                                                                                                                                                              | `combat_answers.rs`                       |
+| On a phone a chosen card of a crowded hand lay over the strip of the next one                                                                              | It rises behind it                                                                                                                                                                                                                                                     | `HandFan.tsx`                             |
+| On a phone on its side a reveal covered the words of the question                                                                                          | It leaves the controls free                                                                                                                                                                                                                                            | `GameTable.tsx`                           |
 
 ## Moments lost
 
 Counted in the 48 games in Full Control, where every moment is offered:
 
-| Mend                            | Answered by the table now and not before | Moments acted on among them            |
-| ------------------------------- | ---------------------------------------- | -------------------------------------- |
-| Payments in one way             | 376                                      | 0: all their answers lead to one table |
-| Abilities that would do nothing | 32                                       | 0                                      |
+| Mend                                                                    | Answered by the table now and not before | Moments acted on among them                                                                                                             |
+| ----------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Payments in one way                                                     | 376                                      | 0: all their answers lead to one table                                                                                                  |
+| Abilities that would do nothing                                         | 32                                       | 0                                                                                                                                       |
+| Payments a painland makes unhurt                                        | 16                                       | 0: the other answer costs life for the same mana                                                                                        |
+| Abilities for combat alone (with Steel Hellkite's X that finds nothing) | 168                                      | 3, none of use: a Mind Stone's draw, which waits as before; +1/+0 with no attack that turn; "can't be blocked" on another player's turn |
 
 The table already held back stops whose only answer is a draw that can wait (`docs/server.md`); it does so 127 times here and the bots drew at four of them. That rule is as it was.
 
@@ -154,12 +192,13 @@ Proposal: a third choice beside "all" and "none", **when I could answer it**, wh
 
 - A question stands on the screen 14 ms after it arrives in the middle of the cases, 60 ms in 95 of 100, 208 ms at the longest. No animation holds a question back.
 - The table answers a press in 30 ms in the middle of the cases, 129 ms in 95 of 100. The longest is 2.0 s, on a machine busy with four games.
-- After a press in the own turn the next question comes last where bots think or seats wait one after another. Beyond the longest of the seats, waiting one after another takes 160 s in 100 turns of a four-seat game, 270 s in Two-Headed Giant, 102 s with a boss and nothing in a duel. Letting them wait side by side changes what the pace tells, so it is an item of its own (us80b).
+- After a press in the own turn the next question comes last where bots think. Seats wait side by side (Rounds of priority, below).
 - At 844x390 the hand moves to its middle again after a draw and the controls grow upwards; the pass button keeps its place. On wide screens the log follows its newest line. The focus moves by itself twice in 100 turns.
 
 ## What is left
 
-- us80a to us80d: the choice above, seats that wait side by side, payments with a painland, abilities that matter only in a later combat.
+- us80a: the choice above.
 - us80e: in game `giant-8` the layers keep Carrion Grub's old power after a draw; a debug build stops there, a release build has no such check and would show the old number until the next change.
-- us80f: at 390 px a chosen card of a nine-card hand rises over the strip of the next one. A person can press lower down; the scripted player could not and got stuck once.
+- us80g: a seat that is away shows a clock when it is asked and none when it cannot act.
+- us80h: a pass given ahead of priority cannot be taken back before it takes effect.
 - Payments that tap a creature, sacrifice something or cost life stay a question, also when nothing else pays.

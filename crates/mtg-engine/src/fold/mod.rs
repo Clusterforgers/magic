@@ -1598,17 +1598,13 @@ fn pass_priority(state: &mut GameState, player: PlayerId) -> Result<(), EngineEr
         }
         return Err(invalid(format!("{player:?} passed without priority")));
     }
-    let mut order = state.turn_order_from(state.next_alive_after(player).unwrap_or(player));
-    // Where teams share their turns the team keeps priority until each of them passed, then the next team gets it
-    // (CR 805.5b), whatever order the seats sit in.
-    if state.shares_turns() {
-        order.sort_by_key(|p| !state.are_teammates(player, *p));
-    }
     if let Some(priority) = &mut state.priority {
         priority.passed.insert(player);
-        if let Some(next) = order.into_iter().find(|p| !priority.passed.contains(p)) {
-            priority.holder = next;
-        }
+    }
+    let passed = state.priority.as_ref().map(|p| p.passed.clone());
+    let next = passed.and_then(|passed| state.priority_after(player, &passed));
+    if let (Some(priority), Some(next)) = (&mut state.priority, next) {
+        priority.holder = next;
     }
     Ok(())
 }

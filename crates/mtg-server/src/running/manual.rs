@@ -135,6 +135,7 @@ impl Running {
             due,
             shown_at,
             hidden: false,
+            given: None,
         });
         Issued {
             id,

@@ -202,6 +202,8 @@ pub(crate) enum Command {
     },
     /// A copy of the running engine, for a server bot to search; `None` in the lobby.
     Table {
+        /// The seat that searches.
+        seat: PlayerId,
         reply: Reply<Option<Box<Engine>>>,
     },
     /// The decks of the seats; `None` for a game made without any to choose.
@@ -473,12 +475,13 @@ impl GameHandle {
         answer.await.map_err(|_| GameClosed)
     }
 
-    /// A copy of the running game's engine for a server bot to search (`bots.rs`), which reads it only as its seat may;
+    /// A copy of the running game's engine for the server bot of `seat` to search (`bots.rs`), which reads it only as
+    /// its seat may, with priority handed to it when it is asked ahead of its turn;
     /// `None` while the game is in its lobby.
-    pub(crate) async fn table(&self) -> Result<Option<Box<Engine>>, GameClosed> {
+    pub(crate) async fn table(&self, seat: PlayerId) -> Result<Option<Box<Engine>>, GameClosed> {
         let (reply, answer) = Reply::new();
         self.commands
-            .send(Command::Table { reply })
+            .send(Command::Table { seat, reply })
             .await
             .map_err(|_| GameClosed)?;
         answer.await.map_err(|_| GameClosed)

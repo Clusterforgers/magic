@@ -309,34 +309,41 @@ impl Engine {
     /// The priority decisions of the holder's teammates who hold their team's priority with them (CR 805.5), each as
     /// its answerer sees it and as the engine asks it; empty unless the pending decision is a plain priority decision.
     fn team_priority(&self) -> Vec<(Decision, Decision)> {
-        let plain = self.pending.is_none()
-            && self.held.is_none()
-            && self.state.loop_offer().is_none()
-            && self
-                .decision
-                .as_ref()
-                .is_some_and(|d| matches!(d.kind, crate::decision::DecisionKind::Priority(_)));
-        if !plain {
+        if !self.asks_plain_priority() {
             return Vec::new();
         }
         self.state
             .priority_holders()
             .into_iter()
             .skip(1)
-            .map(|player| {
-                let mut options = crate::priority::priority_decision_options(&self.state, player);
-                options.undo_mana = self.mana_undo(player);
-                let owned = Decision {
-                    player,
-                    kind: crate::decision::DecisionKind::Priority(Box::new(options)),
-                };
-                let shown = Decision {
-                    player: crate::player_control::answerer(&self.state, &owned),
-                    kind: owned.kind.clone(),
-                };
-                (shown, owned)
-            })
+            .map(|player| self.priority_of(player))
             .collect()
+    }
+
+    /// Whether the game waits for a plain priority decision: nothing is announced or replaced and no loop is offered.
+    pub(crate) fn asks_plain_priority(&self) -> bool {
+        self.pending.is_none()
+            && self.held.is_none()
+            && self.state.loop_offer().is_none()
+            && self
+                .decision
+                .as_ref()
+                .is_some_and(|d| matches!(d.kind, crate::decision::DecisionKind::Priority(_)))
+    }
+
+    /// The priority decision `player` has with priority now, as its answerer sees it and as the engine asks it.
+    pub(crate) fn priority_of(&self, player: PlayerId) -> (Decision, Decision) {
+        let mut options = crate::priority::priority_decision_options(&self.state, player);
+        options.undo_mana = self.mana_undo(player);
+        let owned = Decision {
+            player,
+            kind: crate::decision::DecisionKind::Priority(Box::new(options)),
+        };
+        let shown = Decision {
+            player: crate::player_control::answerer(&self.state, &owned),
+            kind: owned.kind.clone(),
+        };
+        (shown, owned)
     }
 
     /// Validates `player`'s answer to its decision among [`decisions`](Engine::decisions) and advances, as
