@@ -1,18 +1,18 @@
 //! What a seat does about combos at priority: it plays its own once the cards in its hand win from here, keeps the cards
 //! that have to be cast last, and holds an instant for the moment an opponent's combo would be whole.
 
-use std::collections::VecDeque;
-
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
+use mtg_engine::decision::{PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 
 use super::super::knobs::{Rule, follows};
 use super::super::priority::Window;
 use super::super::seen::{Body, Seen};
-use super::super::sim::{Horizon, Search};
+use super::super::sim::Search;
 use super::super::threat::{open_mana, traits};
+use super::going;
+use super::rounds::{Script, Stepped, plays_now, rounds, step};
 use super::table::{BATTLEFIELD, HAND, Table};
 use super::{WORTH, near, piece, piece_worth, seeks, tutor_worth};
 
@@ -35,7 +35,7 @@ pub struct Ways {
     /// The cards each takes from the hand.
     casts: Vec<Vec<ObjectId>>,
     /// The cards of them all, by their place in the table.
-    pieces: Vec<u16>,
+    pub pieces: Vec<u16>,
     /// What the seat has for them.
     pub means: Means,
 }
@@ -91,164 +91,30 @@ pub fn ways(seen: &Seen<'_>, options: &PriorityOptions) -> Option<Ways> {
     })
 }
 
-/// The plays that win the game for the seat, one after the other, in each of [`WORLDS`] redealt worlds: the cards in its
-/// hand cast in some order, or a few casts and abilities of the pieces done over and over.
-pub fn finish(
-    search: &mut Search,
-    engine: &Engine,
-    ways: &Ways,
-    key: u64,
-) -> Option<Vec<PriorityAction>> {
+/// The plays that win the game for the seat in each of [`WORLDS`] redealt worlds, or bring it more of something each time:
+/// the cards in its hand cast in some order, or a few casts and abilities of the pieces done over and over.
+pub fn finish(search: &mut Search, engine: &Engine, ways: &Ways, key: u64) -> Option<Script> {
+    // First as at any other time, then with every effect aimed at the pieces.
+    [&[][..], &ways.pieces[..]].into_iter().find_map(|aimed| {
+        going::with(aimed, || {
+            let mut script = found(search, engine, ways, key)?;
+            script.pieces = aimed.to_vec();
+            Some(script)
+        })
+    })
+}
+
+/// [`finish`] as the seat aims now.
+fn found(search: &mut Search, engine: &Engine, ways: &Ways, key: u64) -> Option<Script> {
     for casts in &ways.casts {
         for order in orders(casts) {
             let order: Vec<_> = order.into_iter().map(PriorityAction::CastSpell).collect();
             if (0..WORLDS).all(|world| wins(search, engine, &order, key ^ (world + 1))) {
-                return Some(order);
+                return Some(Script::once(order));
             }
         }
     }
-    let round = rounds(search, engine, &ways.pieces, key ^ 1)?;
-    (1..WORLDS)
-        .all(|world| wins(search, engine, &round, key ^ (world + 1)))
-        .then_some(round)
-}
-
-/// The most plays of the pieces that are followed for a round that repeats, how many are looked at in all, and the most
-/// plays a win may take.
-const DEPTH: usize = 4;
-const LOOKED: usize = 48;
-const PLAYS: usize = 240;
-
-/// A few plays of the cards `pieces` and as many rounds of the last of them as win in the world redealt with `key`.
-fn rounds(
-    search: &mut Search,
-    engine: &Engine,
-    pieces: &[u16],
-    key: u64,
-) -> Option<Vec<PriorityAction>> {
-    let mut world = engine.clone();
-    world.redeal(search.seat(), key);
-    let left = foes_left(&world, search.seat());
-    // Each table reached, with the plays that led to it and what the opponents had left after each.
-    let mut tables: VecDeque<(Engine, Vec<PriorityAction>, Vec<i64>)> = VecDeque::new();
-    tables.push_back((world, Vec::new(), vec![left]));
-    let mut looked = 0;
-    while let Some((world, path, lefts)) = tables.pop_front() {
-        for play in plays_of(&world, search.seat(), pieces) {
-            looked += 1;
-            if looked > LOOKED {
-                return None;
-            }
-            let Some(after) = step(search, &world, &play) else {
-                continue;
-            };
-            let mut path = path.clone();
-            path.push(play);
-            let after = match after {
-                Stepped::Over(true) => return Some(path),
-                Stepped::Over(false) => continue,
-                Stepped::On(after) => after,
-            };
-            let left = foes_left(&after, search.seat());
-            // The shortest round that took something from the opponents is done again until it wins or stalls.
-            let round = (0..path.len()).rev().find(|at| lefts[*at] > left);
-            if let Some(start) = round
-                && let Some(won) = repeat(search, &after, &path, start)
-            {
-                return Some(won);
-            }
-            if path.len() < DEPTH {
-                let mut lefts = lefts.clone();
-                lefts.push(left);
-                tables.push_back((*after, path, lefts));
-            }
-        }
-    }
-    None
-}
-
-/// `path` and then its plays from `start` on, over and over, when that wins from `world`.
-fn repeat(
-    search: &mut Search,
-    world: &Engine,
-    path: &[PriorityAction],
-    start: usize,
-) -> Option<Vec<PriorityAction>> {
-    let mut all = path.to_vec();
-    let mut world = Box::new(world.clone());
-    for play in path[start..].iter().cycle() {
-        if all.len() >= PLAYS || !plays_now(&world, search.seat(), play) {
-            return None;
-        }
-        all.push(play.clone());
-        match step(search, &world, play)? {
-            Stepped::Over(won) => return won.then_some(all),
-            Stepped::On(after) => world = after,
-        }
-    }
-    None
-}
-
-/// The life and libraries the opponents of `seat` have left.
-fn foes_left(engine: &Engine, seat: PlayerId) -> i64 {
-    let seen = Seen::new(engine.state(), seat);
-    let left = |player: PlayerId| {
-        i64::from(seen.life(player).max(0))
-            + i64::try_from(seen.library_size(player)).unwrap_or(i64::MAX)
-    };
-    seen.opponents().into_iter().map(left).sum()
-}
-
-/// What `seat` may do now with the cards `pieces`: cast them from its hand or use their abilities.
-fn plays_of(engine: &Engine, seat: PlayerId, pieces: &[u16]) -> Vec<PriorityAction> {
-    let Some(options) = offered(engine, seat) else {
-        return Vec::new();
-    };
-    let seen = Seen::new(engine.state(), seat);
-    let is_piece = |id: ObjectId| {
-        let card = seen.card(id).and_then(piece);
-        card.is_some_and(|card| pieces.contains(&card))
-    };
-    let abilities = options.abilities.iter().filter(|a| is_piece(a.object));
-    let spells = options.castable.iter().filter(|id| is_piece(**id));
-    abilities
-        .map(|ability| PriorityAction::Activate(*ability))
-        .chain(spells.map(|id| PriorityAction::CastSpell(*id)))
-        .collect()
-}
-
-/// The options of `seat` at priority with nothing on the stack.
-fn offered(engine: &Engine, seat: PlayerId) -> Option<&PriorityOptions> {
-    let asked = engine.decision().filter(|asked| asked.player == seat)?;
-    match &asked.kind {
-        DecisionKind::Priority(options) if engine.state().stack().is_empty() => Some(options),
-        _ => None,
-    }
-}
-
-/// Whether `seat` can do `play` now with nothing on the stack.
-pub fn plays_now(engine: &Engine, seat: PlayerId, play: &PriorityAction) -> bool {
-    offered(engine, seat).is_some_and(|options| match play {
-        PriorityAction::CastSpell(id) => options.castable.contains(id),
-        PriorityAction::Activate(ability) => options.abilities.contains(ability),
-        _ => false,
-    })
-}
-
-/// A game after a play: over, won or not, or going on.
-enum Stepped {
-    Over(bool),
-    On(Box<Engine>),
-}
-
-/// `world` once `play` and all it brings has resolved.
-fn step(search: &mut Search, world: &Engine, play: &PriorityAction) -> Option<Stepped> {
-    let (_, mut after) = search.played(world, Answer::Priority(play.clone()), Horizon::Settle)?;
-    if let Some(won) = Seen::new(after.state(), search.seat()).over() {
-        return Some(Stepped::Over(won));
-    }
-    after.read_all();
-    Some(Stepped::On(Box::new(after)))
+    rounds(search, engine, &ways.pieces, key ^ 1)
 }
 
 /// Every order of up to three cards.
@@ -282,7 +148,14 @@ fn wins(search: &mut Search, engine: &Engine, plays: &[PriorityAction], key: u64
             None => return false,
         }
     }
-    false
+    doomed(&world, search.seat())
+}
+
+/// Whether every opponent of `seat` loses with the next card they draw: their libraries are empty.
+fn doomed(engine: &Engine, seat: PlayerId) -> bool {
+    let seen = Seen::new(engine.state(), seat);
+    let foes = seen.opponents();
+    foes.iter().all(|foe| seen.library_size(*foe) == 0)
 }
 
 /// Whether the card `id` in the seat's hand does its part of a combo only as it is cast, and the rest is not there yet or

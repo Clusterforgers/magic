@@ -243,14 +243,16 @@ fn a_creature_that_copies_itself_ends(
     played(table(2, name).build().unwrap(), level, 1, ANSWERS);
 }
 
-/// An offered loop runs until its tokens win the next attack past the blockers or a few are there, to its end when it
-/// kills, and for no more than half of the seat's life unless it wins first.
+/// An offered loop runs until its tokens win the next attack past the blockers or a few are there, until its
+/// opponents are dead with rounds to spare, and for no more than half of the seat's life unless it wins first.
 #[rstest]
 #[case::enough_to_win((2, 0), (20, 20), (1, 0, 0), 8)]
 #[case::past_the_blockers((2, 4), (20, 20), (1, 0, 0), 12)]
 #[case::a_few_where_it_cannot_win((2, 0), (20, 400), (1, 0, 0), 4)]
 #[case::no_more_than_it_needs((12, 0), (20, 20), (1, 0, 0), 0)]
-#[case::to_the_end((2, 0), (20, 20), (0, 0, -1), 5000)]
+#[case::until_the_opponent_is_dead((2, 0), (20, 20), (0, 0, -1), 46)]
+#[case::by_three_a_round((2, 0), (20, 20), (0, 0, -3), 20)]
+#[case::an_opponent_who_cannot_die((2, 0), (20, 0), (0, 0, -1), 100)]
 #[case::one_that_would_kill_it_first((2, 0), (20, 20), (0, -1, -1), 0)]
 #[case::all_but_one_to_win((2, 0), (21, 20), (0, -1, -1), 20)]
 #[case::half_of_its_life((2, 0), (20, 60), (2, -1, 0), 10)]

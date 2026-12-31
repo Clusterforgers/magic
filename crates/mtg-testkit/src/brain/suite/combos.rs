@@ -35,6 +35,15 @@ const ORACLE: &str = "Thassa's Oracle";
 /// Empties it.
 const CONSULTATION: &str = "Demonic Consultation";
 
+/// A library of lands with the corpus cards `names` in it: what a seat that knows the deck list may expect.
+fn holding(lands: usize, names: &[&str]) -> Result<Vec<Arc<CardDefinition>>, SuiteError> {
+    let mut library = deep(lands);
+    for name in names {
+        library.insert(library.len() / 2, real(name)?);
+    }
+    Ok(library)
+}
+
 /// `mana` with the corpus permanent `name`.
 fn beside(mut mana: Vec<PresetPermanent>, name: &str) -> Result<Vec<PresetPermanent>, SuiteError> {
     mana.push(ready(real(name)?));
@@ -56,9 +65,10 @@ fn counter_the_small_card_that_completes() -> Result<Table, SuiteError> {
 
 /// Seat 1 casts a tutor for one mana over the permanent `beside_it`, seat 0 holds a counter.
 fn tutor_table(beside_it: Arc<CardDefinition>) -> Result<Driver, SuiteError> {
+    let library = holding(30, &[GODO, "Combat Celebrant"])?;
     let mut theirs = lands(mountain, 8);
     theirs.push(ready(beside_it));
-    let scenario = counter_table(own_flyer(), theirs, real("Gamble")?, 3)?;
+    let scenario = counter_table(own_flyer(), theirs, real("Gamble")?, 3)?.library(1, library);
     on_stack(scenario, "Gamble", &[])
 }
 
@@ -79,7 +89,9 @@ fn hold_the_counter_for_the_last_card() -> Result<Table, SuiteError> {
     let ogre = beast("Plain Ogre", 2, Color::Blue, 3, 2, NONE);
     let theirs = beside(lands(swamp, 7), BLOOD)?;
     let hand = vec![real("Counterspell")?, ogre];
-    let driver = Driver::from_scenario(own_main(hand, lands(island, 4), theirs, 5))?;
+    let library = holding(30, &[CLERIC, "Sanguine Bond"])?;
+    let scenario = own_main(hand, lands(island, 4), theirs, 5).library(1, library);
+    let driver = Driver::from_scenario(scenario)?;
     table(
         &driver,
         outcome(Until::TurnEnds, |e| in_hand(e, "Plain Ogre")),
@@ -92,7 +104,8 @@ fn keep_the_exile_until_the_partner_comes() -> Result<Table, SuiteError> {
     let mut own = lands(plains, 2);
     own.extend(lands(swamp, 2));
     let theirs = beside(lands(swamp, 7), BLOOD)?;
-    let scenario = own_main(vec![real("Utter End")?], own, theirs, 0).library(1, filler(14));
+    let scenario = own_main(vec![real("Utter End")?], own, theirs, 0);
+    let scenario = scenario.library(1, holding(12, &[CLERIC, "Sanguine Bond"])?);
     let driver = Driver::from_scenario(scenario)?;
     table(
         &driver,
@@ -185,6 +198,7 @@ fn attack_the_quiet_one_who_wins_next_turn() -> Result<Table, SuiteError> {
         .commanders(2, [real(GODO)?])
         .battlefield(2, beside(lands(mountain, 6), HELM)?)
         .hand(2, filler(3))
+        .library(2, holding(30, &["Combat Celebrant", "Port Razer"])?)
         .life(1, 24)
         .life(2, 24)
         .build()?;

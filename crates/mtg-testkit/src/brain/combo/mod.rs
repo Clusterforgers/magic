@@ -1,9 +1,13 @@
 //! How near each player is to a known combo ([`table`]), by what the seat may know: permanents, graveyards, cards face up
-//! in exile and in command zones, revealed cards, and its own hand and deck list. A missing card counts by the chance
-//! that the player has it soon, read from public counts alone (cards drawn, tutors played, the colours of the
-//! commander), never from another seat's hidden cards or deck list.
+//! in exile and in command zones, revealed cards, its own hand, and the deck lists it knows ([`decks`]). A missing card
+//! counts by the chance that the player has it soon: by the copies and tutors of the list that are not seen, or where the
+//! list is not known by public counts alone (cards drawn, tutors played, the colours of the commander).
 
+pub mod decks;
+pub mod going;
+pub mod pilot;
 pub mod plan;
+pub mod rounds;
 pub mod table;
 
 use std::cell::RefCell;
@@ -29,6 +33,9 @@ const STACK: u8 = 128;
 const LINES: usize = 12;
 /// What a combo that goes on without end, and wins with an outlet, counts beside one that wins.
 const ENDLESS: f64 = 0.3;
+/// The same for a deck known to hold an outlet, and for one known to hold none.
+const LET_OUT: f64 = 0.7;
+const SHUT_IN: f64 = 0.1;
 /// What a combo that needs something more than its cards counts.
 const MORE: f64 = 0.7;
 /// What each mana the player lacks for a combo leaves of its chance.
@@ -117,7 +124,7 @@ fn combo(at: u16) -> Option<&'static Combo> {
 
 /// The place of `card` in the table of combos, when one takes it.
 pub fn piece(card: &CardDefinition) -> Option<u16> {
-    Table::known().piece(&card.name)
+    decks::read(card).piece
 }
 
 /// The cards of combos a player has where the seat sees them.
@@ -125,8 +132,12 @@ pub fn piece(card: &CardDefinition) -> Option<u16> {
 struct Held {
     /// Each card with the places it is in, as bits.
     cards: Vec<(u16, u8)>,
-    /// The cards of combos left in the seat's own library, for its own combos.
-    library: Option<Vec<u16>>,
+    /// What is not seen of the player's deck, where the seat knows the list; of its own it is what the library holds.
+    unseen: Option<decks::Unseen>,
+    /// Whether these are the seat's own cards.
+    own: bool,
+    /// Whether an outlet for mana without end shows.
+    outlet: bool,
     /// The names of the player's commanders, hashed.
     leaders: u64,
 }
@@ -182,21 +193,20 @@ impl Held {
         }
         for id in state.commanders() {
             if let Some(card) = state.object(id).filter(|o| o.owner() == player) {
-                held.leaders = mix(held.leaders, hash_of(&card.whole_card().name));
+                held.leaders = mix(held.leaders, decks::read(card.whole_card()).hash);
             }
         }
-        if player == seen.seat() {
-            // Which cards of its deck the seat has not seen: those in its library and those that lie face down in exile.
-            let away = state.zone(Zone::Exile).iter().filter(owned);
-            let away = away.filter(|id| seen.card(**id).is_none());
-            let left = state.zone(Zone::Library(player)).iter().chain(away);
-            let mut left: Vec<u16> = left
-                .filter_map(|id| state.object(*id))
-                .filter_map(|object| piece(object.whole_card()))
-                .collect();
-            left.sort_unstable();
-            left.dedup();
-            held.library = Some(left);
+        let table = bodies.iter().filter(|body| body.controller == player);
+        let table = table.map(|body| body.id);
+        let near = [Zone::Hand(player), Zone::Command(player)];
+        let near = near.into_iter().flat_map(|zone| state.zone(zone)).copied();
+        let mut there = table.chain(near).filter_map(|id| seen.card(id));
+        held.outlet = there.any(decks::lets_out);
+        held.own = player == seen.seat();
+        held.unseen = decks::unseen(seen, player);
+        if held.unseen.is_none() && held.own {
+            // Asked outside a decision: the seat knows its own list all the same.
+            held.unseen = decks::knowing(seen, |_| false, || decks::unseen(seen, player));
         }
         held.cards.sort_unstable();
         held
@@ -214,10 +224,15 @@ impl Held {
         for (card, places) in &self.cards {
             key = mix(key, u64::from(*card) << 8 | u64::from(*places));
         }
-        for card in self.library.iter().flatten() {
-            key = mix(key, u64::from(*card) | 1 << 32);
+        for (card, copies) in self.unseen.iter().flat_map(|unseen| &unseen.pieces) {
+            key = mix(key, u64::from(*card) | 1 << 32 | u64::from(*copies) << 33);
         }
-        mix(key, u64::from(self.library.is_some()))
+        let outlet = self.unseen.as_ref().map(|unseen| unseen.outlet);
+        let known = outlet.map_or(0, |unseen| 1 + u64::from(unseen));
+        mix(
+            key,
+            known << 2 | u64::from(self.own) << 1 | u64::from(self.outlet),
+        )
     }
 }
 
@@ -321,8 +336,8 @@ fn draft(held: &Held, identity: Option<ColorSet>, at: u16, combo: &Combo) -> Opt
                 if identity.is_some_and(|colors| !card.identity.is_subset_of(colors)) {
                     return None;
                 }
-                let own = held.library.as_ref();
-                if own.is_some_and(|left| left.binary_search(&part.card).is_err()) {
+                let list = held.unseen.as_ref();
+                if list.is_some_and(|unseen| unseen.copies(part.card) == 0) {
                     return None;
                 }
                 if part.zones & (HAND | EXILE | LIBRARY) == 0 {
@@ -334,16 +349,19 @@ fn draft(held: &Held, identity: Option<ColorSet>, at: u16, combo: &Combo) -> Opt
     }
     let mut likely = match combo.kind {
         Kind::Wins => 1.0,
-        // The seat has no way yet to win with what goes on without end (`plan`).
-        Kind::Endless if held.library.is_some() => return None,
-        Kind::Endless => ENDLESS,
+        Kind::Endless => match &held.unseen {
+            _ if held.outlet => LET_OUT,
+            Some(unseen) if unseen.outlet => LET_OUT,
+            Some(_) => SHUT_IN,
+            None => ENDLESS,
+        },
         Kind::Value => return None,
     };
     if combo.more {
         likely *= MORE;
     }
     let paired = if combo.parts.len() > 2 { PAIRED } else { 1.0 };
-    let share = if missing.is_none() || held.library.is_some() {
+    let share = if missing.is_none() || held.unseen.is_some() {
         1.0
     } else {
         (paired * SHARE * f64::from(combo.decks) / (decks + OTHERS)).min(SHARE)
@@ -408,11 +426,13 @@ fn tutors(seen: &Seen<'_>, player: PlayerId) -> i32 {
     i32::try_from(cards.filter(|card| seeks(card)).count()).unwrap_or(0)
 }
 
-/// The chance that `player` has a card soon that is among those the seat has not seen of them.
-fn soon(seen: &Seen<'_>, player: PlayerId) -> f64 {
+/// The chance that `player` has soon a card of which `copies` are among those the seat has not seen of them, `unseen` being
+/// what it knows of those.
+fn soon(seen: &Seen<'_>, player: PlayerId, unseen: Option<&decks::Unseen>, card: u16) -> f64 {
     let library = count(seen.library_size(player));
+    let copies = unseen.map_or(1.0, |unseen| f64::from(unseen.copies(card)));
     if player == seen.seat() {
-        let drawn = DRAWS / library.max(DRAWS);
+        let drawn = (copies * DRAWS / library.max(DRAWS)).min(1.0);
         return 1.0 - (1.0 - drawn) * (1.0 - FINDS).powi(tutors(seen, player));
     }
     let state = seen.state();
@@ -421,13 +441,19 @@ fn soon(seen: &Seen<'_>, player: PlayerId) -> f64 {
         hand.filter(|id| !state.is_shown_to(seen.seat(), **id))
             .count(),
     );
-    let here = ((hidden + DRAWS) / (hidden + library).max(1.0)).min(1.0);
+    // Any of the cards not seen is as likely as another to be one of those in hand or drawn next.
+    let among = |cards: f64| {
+        let share = (cards / (hidden + library).max(1.0)).min(1.0);
+        1.0 - (1.0 - share).powf(hidden + DRAWS)
+    };
+    let here = among(copies);
+    let held = unseen.map_or(0.0, |unseen| FINDS * among(f64::from(unseen.tutors)));
     let sought = if hidden > 0.0 {
         MISSED.powi(tutors(seen, player))
     } else {
         1.0
     };
-    1.0 - (1.0 - here) * sought
+    1.0 - (1.0 - here) * (1.0 - held) * sought
 }
 
 /// How near `player` is to a combo, as the seat of `seen` sees it.
@@ -460,7 +486,6 @@ fn near_with(
         |mana: u32, there: u32| SHORT.powi(i32::try_from(mana.saturating_sub(there)).unwrap_or(9));
     let floating = seen.state().player(player).map_or(0, |p| p.mana().total());
     let now = seen.is_active(player);
-    let mut soon_had = None;
     let idle = |draft: &Draft| {
         player != seen.seat() && !now && draft.laid && left_alone(seen, player, bodies, draft)
     };
@@ -471,10 +496,11 @@ fn near_with(
         } else {
             there
         };
-        let had = if draft.missing.is_none() || draft.lies {
-            1.0
-        } else {
-            sure.unwrap_or_else(|| *soon_had.get_or_insert_with(|| soon(seen, player)))
+        let had = match draft.missing {
+            Some(card) if !draft.lies => {
+                sure.unwrap_or_else(|| soon(seen, player, held.unseen.as_ref(), card))
+            }
+            _ => 1.0,
         };
         let used = if idle(draft) { IDLE } else { 1.0 };
         Line {
@@ -543,7 +569,7 @@ pub fn hand_worth(seen: &Seen<'_>, id: ObjectId, bodies: &[Body]) -> f64 {
     let mut held = Held::of(seen, seat, bodies);
     held.add(piece, HAND);
     held.cards.sort_unstable();
-    if held.library.is_none() {
+    if held.unseen.is_none() {
         // Nothing else of a combo shows: one card alone is no way to one.
         return 0.0;
     }

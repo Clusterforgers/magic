@@ -38,6 +38,9 @@ fn nameable(seen: &Seen<'_>, options: &NameOptions, id: ObjectId) -> bool {
 /// The card name the seat chooses: the opposing permanent that threatens most, else a card in an opponent's graveyard,
 /// a card just looked at, or its own; empty only when it sees no card it may name.
 pub fn card_name(seen: &Seen<'_>, options: &NameOptions) -> String {
+    if let Some(name) = super::combo::going::name(seen, options) {
+        return name;
+    }
     if let Some(looked) = options.looked.last() {
         return looked.clone();
     }

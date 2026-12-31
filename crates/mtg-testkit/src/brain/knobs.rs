@@ -28,8 +28,8 @@ pub struct Knobs {
     pub hold_per_card: f64,
     /// What it is worth more where a combo is sure to come.
     pub hold_combo: f64,
-    /// Above 0.5 the rules on known combos ([`Rule::Nearing`] to [`Rule::Shield`]) are in play; without, the bots win more
-    /// (`docs/bots.md`, Known combos).
+    /// The rules on known combos in play (`docs/bots.md`, Known combos): 1 for all, 2 for those on the combos of others
+    /// ([`Rule::Nearing`] to [`Rule::Timely`]), 3 for the seat's own ([`Rule::Assemble`], [`Rule::Shield`]), 0 for none.
     pub combos: f64,
     /// Each further piece of held interaction counts this share of the one before.
     pub hold_decay: f64,
@@ -345,7 +345,13 @@ pub fn follows(rule: Rule) -> bool {
     let left_out = (knobs.without - number).abs() < 0.5
         || knobs.pack > 0.5 && (is(pack_of(rule)) || is(PACKS) && new(rule));
     let aims = !matches!(rule as u8, 113..=116) || knobs.aim > 0.5 || !looks_ahead();
-    let combos = !matches!(rule as u8, 117..=123) || knobs.combos > 0.5;
+    // 1 for both halves, 2 for the combos of others alone, 3 for the seat's own.
+    let half = |half: f64| (knobs.combos - 1.0).abs() < 0.5 || (knobs.combos - half).abs() < 0.5;
+    let combos = match rule as u8 {
+        117..=121 => half(2.0),
+        122 | 123 => half(3.0),
+        _ => true,
+    };
     knobs.sense >= number && !left_out && alone && aims && combos
 }
 

@@ -1098,7 +1098,7 @@ fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
 }
 
 /// The effects one of which applies next, and whether the affected player is asked which (CR 616.1).
-fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
+fn order_of<'a>(state: &GameState, candidates: &'a [Candidate]) -> (Vec<&'a Candidate>, bool) {
     let pool = foremost(candidates);
     // Preventing all of it twice is the same whichever comes first.
     let alike = pool
@@ -1109,7 +1109,8 @@ fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
     // its controller chooses (CR 616.1, the Spelunking ruling).
     let pool = ce7_tap_order::contested(pool, candidates);
     let contested = ce7_tap_order::is_contested(&pool);
-    let asked = pool.len() > 1 && !alike && (!apart || contested);
+    let asked =
+        pool.len() > 1 && !alike && (!apart || contested) && !bc1a_alike::same_copies(state, &pool);
     (pool, asked)
 }
 
@@ -3033,7 +3034,7 @@ impl Pass<'_> {
                 continue;
             }
             let candidates = self.candidates(next)?;
-            let (pool, asked) = order_of(&candidates);
+            let (pool, asked) = order_of(self.state, &candidates);
             if asked || pool.first().is_some_and(|c| is_optional(&c.action)) {
                 first = place;
                 found = Some(next);
@@ -3105,7 +3106,7 @@ impl Pass<'_> {
                 at += 1;
                 continue;
             } else {
-                let (pool, asked) = order_of(&candidates);
+                let (pool, asked) = order_of(self.state, &candidates);
                 if (asked || pool.first().is_some_and(|c| is_optional(&c.action)))
                     && let Some(sooner) = self.sooner_in_turn_order(at)?
                 {
@@ -5544,6 +5545,7 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod bc1a_alike;
 mod ce6_stays_out;
 mod ce6_token_piles;
 mod ce7_added_attackers;

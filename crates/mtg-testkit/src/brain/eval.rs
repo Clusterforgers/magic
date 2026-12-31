@@ -374,7 +374,7 @@ pub fn terms(seen: &Seen<'_>) -> Terms {
         faced: faced(seen),
         own,
         others,
-        held: held_interaction(seen, 1.0),
+        held: held_interaction(seen, &bodies, 1.0),
         threats: threats(seen, &bodies),
     }
 }

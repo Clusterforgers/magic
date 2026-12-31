@@ -1,26 +1,30 @@
 //! Goal: the bots see a known combo come from what a seat may know alone: a player is nearer to one with each card, each
 //! mana source, each card drawn and each tutor played, a card another replaces is worth less, what the deck cannot hold
-//! counts for nothing, tables that differ only in hidden cards give the same nearness and the same answers, and the decks
-//! the bots are measured on hold combos or hold none.
+//! counts for nothing. Tables with the same deck lists give the same nearness and the same answers whichever cards lie in
+//! hand; Hard and Very Hard know the lists, Normal and Easy those the table shows. A seat wins with its own combo, a pilot
+//! digs for one, and the decks the bots are measured on hold combos or hold none.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
+use mtg_core::house::HouseRules;
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, GameResult, PresetPermanent};
 use mtg_testkit::Scenario;
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::combo::{Near, near, piece, piece_worth, tutor_worth, worst};
+use mtg_testkit::brain::combo::pilot::Pilot;
+use mtg_testkit::brain::combo::{Near, decks, near, piece, piece_worth, seeks, tutor_worth, worst};
 use mtg_testkit::brain::knobs::{Knobs, Rule, follows, with_knobs};
 use mtg_testkit::brain::suite::{Theme, cases, run};
-use mtg_testkit::brain::{Level, Seen, brain};
+use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{island, mountain, plains, swamp};
 use mtg_testkit::commander_cards::{combo_deck, combo_setup, combos_among};
 use mtg_testkit::corpus::card;
+use mtg_testkit::pilot_decks::{pilot_deck, pilot_setup};
 use mtg_testkit::scenario::{ready, sick, tapped, with_counters};
 use rstest::rstest;
 
@@ -181,16 +185,26 @@ fn a_tutor_is_worth_what_it_finds(#[case] library: Vec<&'static str>, #[case] pa
     assert_eq!(tutor_worth(&seen, pid(0), &seen.bodies()) > 1.0, pays);
 }
 
-/// Seat 0's main phase with answers in hand against a player one card short of a win whose hand and library hold `hidden`:
-/// the public counts are the same whatever they are.
-fn veiled(hidden: &[&str]) -> Engine {
+/// Seat 0's main phase with answers in hand against a player one card short of a win. The two opponents have the deck
+/// `list` filled up with lands, 34 cards of which four lie in hand: other ones for each `dealt`, the lists staying the same.
+/// `open` shows them.
+fn veiled(list: &[&str], dealt: u64, open: bool) -> Engine {
     let mut own: Vec<_> = (0..3).map(|_| ready(swamp())).collect();
     own.extend([ready(island()), ready(island()), ready(plains())]);
     own.push(ready(card("Serra Angel").unwrap()));
     let mut theirs: Vec<_> = (0..5).map(|_| tapped(swamp())).collect();
     theirs.extend(cards(&[BLOOD, "Grizzly Bears"]).into_iter().map(ready));
-    let dealt = |n: usize| -> Vec<_> { hidden.iter().cycle().take(n).copied().collect() };
-    Scenario::new(3)
+    let deck: Vec<&str> = list
+        .iter()
+        .copied()
+        .chain(["Forest"; 34])
+        .take(34)
+        .collect();
+    let mut engine = Scenario::new(3)
+        .house_rules(HouseRules {
+            open_decks: Some(open),
+            ..HouseRules::default()
+        })
         .at(8, 0, Step::Main1)
         .hand(
             0,
@@ -199,72 +213,131 @@ fn veiled(hidden: &[&str]) -> Engine {
         .battlefield(0, own)
         .battlefield(1, theirs)
         .graveyard(1, cards(&["Mastermind's Acquisition"]))
-        .hand(1, cards(&dealt(4)))
-        .library(1, cards(&dealt(30)))
+        .hand(1, cards(&deck[..4]))
+        .library(1, cards(&deck[4..]))
         .battlefield(2, (0..4).map(|_| ready(mountain())))
-        .hand(2, cards(&dealt(5)))
-        .library(2, cards(&dealt(30)))
+        .hand(2, cards(&deck[..4]))
+        .library(2, cards(&deck[4..]))
         .build()
-        .unwrap()
+        .unwrap();
+    if dealt > 0 {
+        engine.redeal(pid(0), dealt);
+    }
+    engine
 }
 
-/// Hidden cards of every sort: the missing piece itself, other wins, tutors, lands.
-const HIDDEN: [&[&str]; 5] = [
+/// Decks by what they hold that matters: the missing piece itself, other wins, tutors, nothing.
+const LISTS: [&[&str]; 5] = [
     &["Forest"],
-    &[CLERIC, "Sanguine Bond"],
+    &[CLERIC, "Sanguine Bond", CLERIC],
     &[ORACLE, CONSULTATION],
-    &["Gamble", "Worldly Tutor"],
+    &["Gamble", "Worldly Tutor", CLERIC],
     &[HELM, GODO, "Grizzly Bears"],
 ];
 
-/// Tables that differ in every hidden card of the other seats, their deck lists with them.
-#[test]
-fn nearness_reads_no_hidden_card() {
-    let told: Vec<_> = HIDDEN
-        .iter()
-        .map(|hidden| {
-            let engine = veiled(hidden);
-            let seen = Seen::new(engine.state(), pid(0));
-            let bodies = seen.bodies();
+/// How near seat 0 finds both opponents at `engine`, `known` being whether it knows their lists.
+fn told(engine: &Engine, known: bool) -> ([Near; 2], f64, f64) {
+    let seen = Seen::new(engine.state(), pid(0));
+    let bodies = seen.bodies();
+    decks::knowing(
+        &seen,
+        |_| known,
+        || {
             let each = [1, 2].map(|player| near(&seen, pid(player), &bodies));
             let blood = piece_worth(&seen, &card(BLOOD).unwrap(), pid(1), &bodies);
-            assert!(blood > 0.0, "nothing hangs on the piece in play");
             (each, blood, worst(&seen, &bodies))
-        })
-        .collect();
-    assert!(told.windows(2).all(|two| two[0] == two[1]), "{told:?}");
+        },
+    )
 }
 
-/// The answers of a seat through its turn at those tables, the others passing.
-#[rstest]
-fn no_answer_hangs_on_a_hidden_card(#[values(Level::Easy, Level::Normal)] level: Level) {
-    let answers: Vec<Vec<_>> = HIDDEN
+/// Which cards of a list lie in hand changes nothing, whether the list is known or not; a list that is not known changes
+/// nothing at all.
+#[test]
+fn nearness_reads_the_list_and_never_the_hand() {
+    for known in [true, false] {
+        for list in LISTS {
+            let of = |dealt| told(&veiled(list, dealt, true), known);
+            let held = of(0);
+            assert!((1..6).all(|dealt| of(dealt) == held), "{list:?}");
+        }
+    }
+    let hidden: Vec<_> = LISTS
         .iter()
-        .map(|hidden| {
-            let mut engine = veiled(hidden);
-            let mut bot = brain(level, 5, pid(0), false);
-            let mut said = Vec::new();
-            for _ in 0..12 {
-                let decision = engine.decision().cloned().unwrap();
-                if decision.player != pid(0) {
-                    break;
-                }
-                let answer = playing(|| bot.choose(&decision, Some(&engine)));
-                said.push(format!("{answer:?}"));
-                apply_answer(&mut engine, &decision, answer).unwrap();
-            }
-            said
-        })
+        .map(|list| told(&veiled(list, 0, true), false))
         .collect();
-    assert_ne!(
-        answers[0],
-        Vec::<String>::new(),
-        "the seat was asked nothing"
-    );
-    assert!(
-        answers.windows(2).all(|two| two[0] == two[1]),
-        "{answers:#?}"
-    );
+    assert!(hidden[0].1 > 0.0, "nothing hangs on the piece in play");
+    assert!(hidden.windows(2).all(|two| two[0] == two[1]), "{hidden:?}");
+}
+
+/// A known list tells how many copies of the missing card and how many tutors are left: more of either is nearer, and
+/// without any the combo is no danger.
+#[test]
+fn a_known_list_counts_its_copies_and_tutors() {
+    let peril = |list: &[&str]| told(&veiled(list, 0, true), true).0[0].peril();
+    let one = peril(&[CLERIC]);
+    assert!(peril(&["Forest"]).abs() < f64::EPSILON);
+    assert!(one > 0.0);
+    assert!(peril(&[CLERIC, CLERIC]) > one);
+    assert!(peril(&[CLERIC, "Mastermind's Acquisition"]) > one);
+    // A tutor alone finds nothing.
+    assert!(peril(&["Mastermind's Acquisition"]).abs() < f64::EPSILON);
+}
+
+/// What seat 0 answers through its turn at `engine`, the others passing.
+fn said(mut engine: Engine, level: Level) -> Vec<String> {
+    let mut bot = brain(level, 5, pid(0), false);
+    let mut said = Vec::new();
+    for _ in 0..12 {
+        let decision = engine.decision().cloned().unwrap();
+        if decision.player != pid(0) {
+            break;
+        }
+        let answer = playing(|| bot.choose(&decision, Some(&engine)));
+        said.push(format!("{answer:?}"));
+        apply_answer(&mut engine, &decision, answer).unwrap();
+    }
+    assert!(!said.is_empty(), "the seat was asked nothing");
+    said
+}
+
+/// Two hands of one list are answered alike at every level, whether the table shows the list or not.
+#[rstest]
+fn no_answer_hangs_on_which_cards_are_in_hand(
+    #[values(Level::Easy, Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
+    #[values(true, false)] open: bool,
+) {
+    for list in LISTS {
+        let [first, other] = [1, 2].map(|dealt| said(veiled(list, dealt, open), level));
+        assert_eq!(first, other, "{list:?}");
+    }
+}
+
+/// Whether the seat reads a list, by its level and whether the table shows it: seen in what the rules know as it answers.
+#[rstest]
+#[case::normal_open(Level::Normal, true, true)]
+#[case::normal_hidden(Level::Normal, false, false)]
+#[case::hard_open(Level::Hard, true, true)]
+#[case::hard_hidden(Level::Hard, false, true)]
+#[case::very_hard_hidden(Level::VeryHard, false, true)]
+fn a_level_knows_the_lists_it_may(#[case] level: Level, #[case] open: bool, #[case] knows: bool) {
+    let engine = veiled(LISTS[1], 0, open);
+    let bot = brain_of(level);
+    assert_eq!(bot.knows_list(&engine, pid(1)), knows);
+    // An unchanged precon is shown whatever the house rule says.
+    let mut told = brain_of(level);
+    told.set_lists(&[pid(1)]);
+    assert!(told.knows_list(&engine, pid(1)));
+    assert_eq!(told.knows_list(&engine, pid(2)), knows);
+}
+
+/// The bot of `level` at seat 0, not behind the trait.
+fn brain_of(level: Level) -> HeuristicBot {
+    let settings = match level {
+        Level::Easy | Level::Normal => Settings::NORMAL,
+        Level::Hard => Settings::HARD,
+        Level::VeryHard => Settings::VERY_HARD,
+    };
+    HeuristicBot::new(5, pid(0), settings.untimed())
 }
 
 /// Whole games of decks with combos, asked again at tables where the hidden cards lie elsewhere.
@@ -423,6 +496,153 @@ fn the_seat_repeats_its_combo_until_it_wins(
     let (seats, life) = table;
     let (won, asked) = turn_of(drain_table(seats, life, 2, 2), level);
     assert!(won, "{seats} seats at {life} life, {asked} answers");
+}
+
+/// Seat 0 with the cards `hand` to cast and `lands` of each colour, against a player at `life` with lands alone.
+fn held_table(hand: &[&str], lands: usize, life: i32) -> Engine {
+    let basics = [plains, island, swamp, mountain];
+    let mine = (0..lands).flat_map(|_| basics).map(|land| ready(land()));
+    let mut scenario = Scenario::new(2)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, mine)
+        .hand(0, cards(hand))
+        .life(1, life);
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..40).map(|_| swamp()));
+    }
+    scenario.build().unwrap()
+}
+
+/// Combos of every sort in hand with the mana for them: an effect aimed at the own piece, an emptied library,
+/// combats without end, and life gained that the opponent loses.
+#[rstest]
+#[case::empties_its_library(&[ORACLE, CONSULTATION], 2, 40)]
+#[case::copies_a_creature_over_and_over(&["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"], 4, 40)]
+#[case::combats_without_end(&[GODO, HELM], 4, 40)]
+#[case::a_life_for_a_life(&["Beacon of Immortality", "Enduring Tenacity"], 4, 20)]
+fn the_seat_wins_from_its_hand(#[case] hand: &[&str], #[case] lands: usize, #[case] life: i32) {
+    let (won, asked) = turn_of(held_table(hand, lands, life), Level::Normal);
+    assert!(won, "{hand:?}, {asked} answers");
+}
+
+/// Seat 0 with `table` ready beside eight lands of two colours and `hand`, against a player at 40 life.
+fn laid_table(table: &[&str], hand: &[&str]) -> Engine {
+    let mut board: Vec<_> = (0..4)
+        .flat_map(|_| [ready(mountain()), ready(island())])
+        .collect();
+    board.extend(cards(table).into_iter().map(ready));
+    let mut scenario = Scenario::new(2)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, board)
+        .hand(0, cards(hand))
+        .life(1, 40);
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..40).map(|_| swamp()));
+    }
+    scenario.build().unwrap()
+}
+
+/// Mana without end is spent on what wins with it, a permanent or a spell.
+#[rstest]
+fn endless_mana_finds_its_outlet(
+    #[values("Forsaken Monument", "Forensic Gadgeteer", "Nyxbloom Ancient")] partner: &str,
+    #[values("Walking Ballista", "Fireball")] outlet: &str,
+) {
+    let engine = laid_table(&["Basalt Monolith", partner], &[outlet]);
+    let (won, asked) = turn_of(engine, Level::Normal);
+    assert!(won, "{partner} with {outlet}: {asked} answers");
+}
+
+/// A storm whose every round takes longer than the one before ends after a few of them: the turn is over in good time.
+#[test]
+fn a_storm_that_grows_ends() {
+    let engine = laid_table(&["Storm-Kiln Artist", "Grizzly Bears"], &["Haze of Rage"]);
+    let (_, asked) = turn_of(engine, Level::Normal);
+    assert!((20..600).contains(&asked), "{asked} answers");
+}
+
+/// The other half of the knob alone leaves the cards where they are: the seat does not know what it holds.
+#[rstest]
+#[case::others(2.0, false)]
+#[case::own(3.0, true)]
+fn a_half_is_in_play_alone(#[case] combos: f64, #[case] own: bool) {
+    let knobs = Knobs {
+        combos,
+        ..Knobs::TUNED
+    };
+    let followed = |rule| with_knobs(knobs, || follows(rule));
+    for rule in [
+        Rule::Nearing,
+        Rule::Pieces,
+        Rule::Stops,
+        Rule::Kept,
+        Rule::Timely,
+    ] {
+        assert_eq!(followed(rule), !own, "{rule:?}");
+    }
+    for rule in [Rule::Assemble, Rule::Shield] {
+        assert_eq!(followed(rule), own, "{rule:?}");
+    }
+}
+
+/// A pilot's deck holds at least four combos and tutors for them;
+/// a table with one is legal, and a seed gives the same deck.
+#[rstest]
+fn a_pilot_has_a_deck_of_combos(#[values(1, 2, 3, 4)] seed: u64) {
+    let deal = || pilot_deck(&mut GameRng::substream(seed, 1)).unwrap();
+    let (deck, leader) = deal();
+    assert_eq!(deck.len(), 99);
+    assert!(combos_among(&deck).len() >= 4);
+    assert!(deck.iter().filter(|card| seeks(card)).count() >= 4);
+    let names = |deck: &[Arc<CardDefinition>]| -> Vec<String> {
+        deck.iter().map(|card| card.name.clone()).collect()
+    };
+    assert_eq!(names(&deck), names(&deal().0));
+    for at in 0..3 {
+        let setup = pilot_setup(3, seed, at).unwrap();
+        setup.validate().unwrap();
+        assert!(Engine::new(setup).is_ok());
+    }
+    assert!(deck.iter().all(|card| card.name != leader.name));
+}
+
+/// The pilot takes the card it lacks from its library, then wins with it.
+#[test]
+fn a_pilot_digs_for_the_missing_card_and_wins() {
+    let mut library = vec!["Forest"; 30];
+    library.extend([CONSULTATION, "Grizzly Bears", "Serra Angel"]);
+    let has = Has {
+        hand: vec![ORACLE, "Mastermind's Acquisition"],
+        library,
+        ..Has::default()
+    };
+    let lands = (0..8).flat_map(|_| [ready(island()), ready(swamp())]);
+    let mut engine = Scenario::new(2)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, lands)
+        .hand(0, cards(&has.hand))
+        .library(0, cards(&has.library))
+        .library(1, (0..40).map(|_| swamp()))
+        .build()
+        .unwrap();
+    let knobs = Knobs {
+        combos: 3.0,
+        ..Knobs::TUNED
+    };
+    let mut pilot = Pilot::new(3, pid(0), Settings::NORMAL.untimed(), knobs);
+    let mut other = brain(Level::Normal, 3, pid(1), false);
+    for _ in 0..200 {
+        let Some(decision) = engine.decision().cloned() else {
+            break;
+        };
+        let answer = if decision.player == pid(0) {
+            pilot.choose(&decision, Some(&engine))
+        } else {
+            other.choose(&decision, Some(&engine))
+        };
+        apply_answer(&mut engine, &decision, answer).unwrap();
+    }
+    assert!(matches!(engine.result(), Some(GameResult::Winner(seat)) if seat == pid(0)));
 }
 
 /// Without the mana that starts it nothing goes round, and the turn ends.

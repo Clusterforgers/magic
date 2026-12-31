@@ -68,13 +68,12 @@ Round 4
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
 - What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h
-- Replacement effects that do the same (`mtg-engine/src/replace_results.rs`): bc1a; about 2 h
 
 Round 5
 
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
-- Combos that need an outlet (`brain/combo`): bc1b, bc1d; about 10 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1e, bc1f, bc1g; about 17 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
@@ -141,11 +140,13 @@ Round 6
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
-- [ ] (bc1b) A seat whose combo makes endless mana, creatures or cards finds what wins with it: mana abilities take part in a round and an outlet ends it (Basalt Monolith with Rings of Brighthearth; `brain/combo/plan.rs`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
-- [ ] (bc1d) The rules on known combos win games in duels and pods on decks that hold them, at under 3% more time an answer, and `Knobs::combos` is on (rules 117 to 123, off now: 45.6 ± 4.2% of duels won; `docs/bots.md`, Known combos)
+- [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
+- [ ] (bc1e) A bot answers its own spell or ability where its combo needs it: a live table does not ask a seat with its own object on top of the stack (Basalt Monolith with Rings of Brighthearth, Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/windows.rs`, `combo_drill`)
 - [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
+- [ ] (bc1f) A bot goes round the combos that win in combat or draw its library: exert and extra combats (Combat Celebrant, Aggravated Assault), Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian (`combo_drill`: 26% of the 240 most played end in a win, 19% without the rules; `brain/combo/rounds.rs`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
+- [ ] (bc1g) A bot stops a pilot's combo measurably often: it keeps the mana for its answer while an opponent's combo lacks one card, and the rules 117 to 121 are on for a level that gains by them (off now: +1.0 ± 1.9 points for Normal; `combo_pilot`, `brain/threat.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
@@ -162,7 +163,6 @@ Round 6
 - [ ] (cf1a) No answer of the seeds 100056 (4 seats) and 100038 (6 seats) of `bot_campaign` is `SLOW` (over 250 ms)
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
-- [ ] (bc1a) A creature that enters beside four Essence of the Wild is placed in under 100 ms: replacement effects that do the same count as one (`mtg-engine/src/replace_results.rs`; `bot_tournament` mode `combos`, seed 1996239)
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)

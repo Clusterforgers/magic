@@ -101,6 +101,10 @@ fn threat_factor(seen: &Seen<'_>, controller: mtg_core::ids::PlayerId) -> f64 {
 /// hitting, and so on alternating, then the seat's side's players; removal and burn keep only opposing targets while
 /// there are any.
 pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
+    let pieces = combo::going::aimed(seen, options);
+    if !pieces.is_empty() {
+        return pieces;
+    }
     let ranked = burnt(seen, options, sides_ranked(seen, options));
     spotlit(seen, options, ranked)
 }

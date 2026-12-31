@@ -349,6 +349,13 @@ pub fn interaction(card: &CardDefinition) -> Option<f64> {
 /// What one piece of interaction in the seat's hand is worth beyond a card: more the more cards the opponents hold
 /// that could still bring threats, up to [`HOLD_CARDS`] of them.
 pub fn hold_value(seen: &Seen<'_>) -> f64 {
+    let nearness = follows(Rule::Kept) || follows(Rule::Shield);
+    let bodies = if nearness { seen.bodies() } else { Vec::new() };
+    hold_beside(seen, &bodies)
+}
+
+/// [`hold_value`] beside the permanents `bodies`.
+fn hold_beside(seen: &Seen<'_>, bodies: &[Body]) -> f64 {
     let cards: usize = seen
         .opponents()
         .into_iter()
@@ -357,19 +364,14 @@ pub fn hold_value(seen: &Seen<'_>) -> f64 {
         .sum();
     let knobs = super::knobs::knobs();
     let (theirs, own) = (follows(Rule::Kept), follows(Rule::Shield));
-    let bodies = if theirs || own {
-        seen.bodies()
-    } else {
-        Vec::new()
-    };
     // An answer meets the combo of an opponent and guards the seat's own.
     let stops = if theirs {
-        combo::worst(seen, &bodies)
+        combo::worst(seen, bodies)
     } else {
         0.0
     };
     let guards = if own {
-        combo::near(seen, seen.seat(), &bodies).chance()
+        combo::near(seen, seen.seat(), bodies).chance()
     } else {
         0.0
     };
@@ -381,8 +383,9 @@ pub fn hold_value(seen: &Seen<'_>) -> f64 {
 /// The opponents' cards counted by [`hold_value`].
 const HOLD_CARDS: usize = 5;
 /// What the interaction in the seat's own hand is worth beyond its cards ([`interaction`], [`hold_value`]): the most
-/// valuable piece in full, each further one the knob `hold_decay` of the one before, all at `share`.
-pub fn held_interaction(seen: &Seen<'_>, share: f64) -> f64 {
+/// valuable piece in full, each further one the knob `hold_decay` of the one before, all at `share`; beside the permanents
+/// `bodies`.
+pub fn held_interaction(seen: &Seen<'_>, bodies: &[Body], share: f64) -> f64 {
     let mut factors: Vec<f64> = seen
         .own_hand()
         .iter()
@@ -393,7 +396,7 @@ pub fn held_interaction(seen: &Seen<'_>, share: f64) -> f64 {
         return 0.0;
     }
     factors.sort_by(|a, b| b.total_cmp(a));
-    let hold = hold_value(seen);
+    let hold = hold_beside(seen, bodies);
     let mut keep = 1.0;
     let mut worth = 0.0;
     for factor in factors {

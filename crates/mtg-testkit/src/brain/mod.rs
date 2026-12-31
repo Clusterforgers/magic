@@ -49,11 +49,13 @@ pub mod walkers;
 pub mod wanted;
 pub mod windows;
 
+use std::collections::HashMap;
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::loops::LoopAnswer;
 use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine};
 
@@ -61,6 +63,8 @@ pub use deep::Deep;
 pub use seen::Seen;
 pub use sim::{Horizon, PACED_WORK, Search, Settings};
 
+use combo::decks;
+use combo::rounds::{self, Script};
 use knobs::{Rule, follows};
 
 use crate::bot::RandomBot;
@@ -95,6 +99,10 @@ pub trait SeatBrain: Send {
     /// Sets when the next decision was asked, so the decision cap ([`clock::DECISION_CAP`]) also counts the wait before
     /// the brain thinks (a server queueing for a thinking slot); a brain that does not search ignores it.
     fn set_asked(&mut self, _at: Instant) {}
+
+    /// Tells the brain the players whose deck lists the table shows although its rules hide the lists (unchanged precons);
+    /// a brain that does not read them ignores it.
+    fn set_lists(&mut self, _open: &[PlayerId]) {}
 }
 
 /// The brain of `seat` at `level` in a game seeded with `seed`; `timed` caps each decision by the level's clock (the
@@ -204,10 +212,18 @@ pub struct HeuristicBot {
     again: Again,
     /// What the seat had when it last looked for a way through its own combo and found none.
     no_way: Option<combo::plan::Means>,
-    /// The plays of its own combo that are still to come, the next one last.
-    script: Vec<PriorityAction>,
+    /// The plays of its own combo that are still to come.
+    script: Script,
+    /// The pieces the combo under way is aimed at, until the seat has priority with nothing of it left.
+    going: Vec<u16>,
+    /// The players whose deck lists the table shows beside the house rule ([`SeatBrain::set_lists`]).
+    lists: Vec<PlayerId>,
     /// How often the seat began one this turn.
     begun: usize,
+    /// How often this turn it looked for a way in vain.
+    in_vain: usize,
+    /// How often in the game it looked in vain for a way with these pieces: some win in combat alone.
+    hopeless: HashMap<Vec<u16>, usize>,
 }
 
 /// The longest a timed bot looks for a forced win ([`endgame::forced_win`]).
@@ -228,6 +244,10 @@ const TURN_PLAYS: usize = 40;
 const COMBO_SIMS: u32 = 900;
 /// How often a seat begins its own combo in a turn: a loop the engine shortens ends as the first opponent dies.
 const COMBO_TRIES: usize = 8;
+/// How often in a turn a seat looks in vain for a way to win with a combo it holds.
+const VAIN: usize = 3;
+/// How often in a game it looks in vain with the same pieces.
+const HOPELESS: usize = 5;
 
 impl HeuristicBot {
     /// The bot of `seat` in a game seeded with `seed`, searching with `settings`.
@@ -249,8 +269,12 @@ impl HeuristicBot {
             backed_out: false,
             again: Again::default(),
             no_way: None,
-            script: Vec::new(),
+            script: Script::default(),
+            going: Vec::new(),
+            lists: Vec::new(),
             begun: 0,
+            in_vain: 0,
+            hopeless: HashMap::new(),
         }
     }
 
@@ -337,7 +361,26 @@ impl HeuristicBot {
     fn answer(&mut self, decision: &Decision, engine: &Engine) -> Answer {
         let seen = Seen::new(engine.state(), self.seat);
         let ahead = self.settings.deep.is_some();
-        let answer = eval::facing(&seen, ahead, || self.weighed(decision, engine));
+        let known: Vec<PlayerId> = seen
+            .state()
+            .players()
+            .iter()
+            .map(mtg_engine::player::Player::id)
+            .filter(|player| self.knows_list(engine, *player))
+            .collect();
+        let idle = matches!(decision.kind, DecisionKind::Priority(_)) && seen.stack().is_empty();
+        if idle && self.script.is_over() {
+            self.going.clear();
+        }
+        let pieces = self.going.clone();
+        let answer = combo::going::with(&pieces, || {
+            let mut work = || eval::facing(&seen, ahead, || self.weighed(decision, engine));
+            if knobs::knobs().combos > 0.5 {
+                decks::knowing(&seen, |player| known.contains(&player), work)
+            } else {
+                work()
+            }
+        });
         if answer == Answer::Priority(PriorityAction::Pass)
             && let DecisionKind::Priority(options) = &decision.kind
             && self.played.len() < TURN_PLAYS
@@ -358,49 +401,63 @@ impl HeuristicBot {
         key: u64,
     ) -> Option<PriorityAction> {
         let seen = Seen::new(engine.state(), self.seat);
-        if !self.script.is_empty() && !seen.stack().is_empty() {
+        if !self.script.is_over() && !seen.stack().is_empty() {
             // What was begun resolves first, unless an opponent answers it.
             let own = |id: &mtg_core::ids::ObjectId| seen.controller(*id) == Some(self.seat);
             return seen.stack().iter().all(own).then_some(PriorityAction::Pass);
         }
-        if let Some(next) = self.script.pop() {
-            if combo::plan::plays_now(engine, self.seat, &next) {
+        if let Some(next) = self.script.pull() {
+            if rounds::plays_now(engine, self.seat, &next) {
                 return Some(next);
             }
-            self.script.clear();
-        }
-        // A win that did not come is not tried for again all turn.
-        if self.begun >= COMBO_TRIES {
-            return None;
-        }
-        let ways = combo::plan::ways(&seen, options)?;
-        if self.no_way == Some(ways.means) {
-            return None;
+            self.script = Script::default();
         }
         let settings = Settings {
             sims: COMBO_SIMS,
             ..self.settings.quick()
         };
         let mut search = Search::new(self.seat, settings, key).capped(clock::cap(self.started));
-        let Some(mut plays) = combo::plan::finish(&mut search, engine, &ways, key) else {
+        let pool = seen.state().player(self.seat);
+        if follows(Rule::Assemble)
+            && pool.is_some_and(|player| player.mana().total() >= rounds::FLOATS)
+            && let Some(mut script) = rounds::spend(&mut search, engine, key)
+            && let Some(next) = script.pull()
+        {
+            self.script = script;
+            return Some(next);
+        }
+        // A win that did not come is not tried for again all turn.
+        if self.begun >= COMBO_TRIES {
+            return None;
+        }
+        let ways = combo::plan::ways(&seen, options)?;
+        let tried = self.hopeless.get(&ways.pieces).copied().unwrap_or(0);
+        if self.no_way == Some(ways.means) || self.in_vain >= VAIN || tried >= HOPELESS {
+            return None;
+        }
+        let Some(mut script) = combo::plan::finish(&mut search, engine, &ways, key) else {
             self.no_way = Some(ways.means);
+            self.in_vain += 1;
+            self.hopeless.insert(ways.pieces, tried + 1);
             return None;
         };
-        self.begun += 1;
-        plays.reverse();
-        let next = plays.pop();
-        self.script = plays;
+        // One that brings more without winning is begun twice a turn at most: it has what it takes by then.
+        self.begun += if script.may_win() { 1 } else { COMBO_TRIES / 2 };
+        let next = script.pull();
+        self.going.clone_from(&script.pieces);
+        self.script = script;
         next
     }
 
-    /// The answer the heuristics and the searches find for `decision`.
-    fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+    /// Counts a question asked at `engine`, forgets what belonged to an earlier turn, and gives the key of its worlds.
+    fn asked_at(&mut self, engine: &Engine) -> u64 {
         let turn = engine.state().turn().number();
         if turn != self.turn {
             self.turn = turn;
             self.played.clear();
-            self.script.clear();
+            self.script = Script::default();
             self.begun = 0;
+            self.in_vain = 0;
         }
         let step = engine.state().turn().step();
         if self.step != Some(step) || self.earlier > self.played.len() {
@@ -408,7 +465,40 @@ impl HeuristicBot {
             self.earlier = self.played.len();
         }
         self.asked += 1;
-        let key = self.seed ^ self.asked.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        self.seed ^ self.asked.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    }
+
+    /// Whether the seat knows the deck list of `player`: Hard and Very Hard know every one, the others those the table
+    /// shows, by the house rule or as an unchanged precon ([`SeatBrain::set_lists`]).
+    pub fn knows_list(&self, engine: &Engine, player: PlayerId) -> bool {
+        self.settings.deep.is_some()
+            || engine.state().ruleset().open_decks()
+            || self.lists.contains(&player)
+    }
+
+    /// Whether the plays of the seat's own combo are under way.
+    pub fn is_going_off(&self) -> bool {
+        !self.script.is_over()
+    }
+
+    /// The first play of the seat's own combo at `decision`, when it wins from here ([`combo::plan`]).
+    pub fn goes_off(&mut self, decision: &Decision, engine: &Engine) -> Option<Answer> {
+        let DecisionKind::Priority(options) = &decision.kind else {
+            return None;
+        };
+        self.started = Instant::now();
+        let key = self.asked_at(engine);
+        let seen = Seen::new(engine.state(), self.seat);
+        let play = decks::knowing(&seen, |_| true, || self.finish(engine, options, key))?;
+        if play != PriorityAction::Pass {
+            self.played.push(play.clone());
+        }
+        Some(Answer::Priority(play))
+    }
+
+    /// The answer the heuristics and the searches find for `decision`.
+    fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+        let key = self.asked_at(engine);
         let pending = engine.decision() == Some(decision);
         if pending
             && let DecisionKind::Priority(options) = &decision.kind
@@ -429,6 +519,16 @@ impl HeuristicBot {
         {
             self.played.push(play.clone());
             return Answer::Priority(play);
+        }
+        if pending
+            && !self.script.is_over()
+            && let DecisionKind::Loop(options) = &decision.kind
+            && options.max > 0
+        {
+            // The engine's shortcut runs the rounds the seat has still to go.
+            let needed = wanted::rounds(engine.state(), self.seat, options);
+            let rounds = self.script.told(needed).clamp(1, options.max);
+            return Answer::Loop(LoopAnswer::Repeat(rounds));
         }
         if pending && let Some(no) = self.again.ended(engine, decision) {
             return no;
@@ -902,6 +1002,10 @@ impl SeatBrain for HeuristicBot {
 
     fn set_asked(&mut self, at: Instant) {
         self.next_asked = Some(at);
+    }
+
+    fn set_lists(&mut self, open: &[PlayerId]) {
+        self.lists = open.to_vec();
     }
 
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {

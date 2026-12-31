@@ -83,18 +83,18 @@ fn playable() -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
 }
 
 /// A corpus card the engine plays whole, with what the deck builders read of it.
-struct Playable {
-    card: Arc<CardDefinition>,
+pub(crate) struct Playable {
+    pub(crate) card: Arc<CardDefinition>,
     /// Its color identity (CR 903.4).
-    identity: ColorSet,
+    pub(crate) identity: ColorSet,
     /// Whether a singleton deck holds one copy of it.
-    single: bool,
+    pub(crate) single: bool,
     /// Whether it can lead a deck.
-    leader: bool,
+    pub(crate) leader: bool,
 }
 
 /// The corpus cards the engine plays whole, read once for the process: the identity of a card scans all its rules.
-fn playable_read() -> Result<&'static [Playable], CorpusError> {
+pub(crate) fn playable_read() -> Result<&'static [Playable], CorpusError> {
     static PLAYABLE: OnceLock<Result<Vec<Playable>, CorpusError>> = OnceLock::new();
     PLAYABLE
         .get_or_init(|| {
@@ -114,7 +114,7 @@ fn playable_read() -> Result<&'static [Playable], CorpusError> {
 
 /// `size` cards for the deck of `commanders`: the `required` cards, distinct playable corpus cards within their color
 /// identities together, and basic lands to fill.
-fn deck_for(
+pub(crate) fn deck_for(
     rng: &mut GameRng,
     playable: &[Playable],
     commanders: &[&CardDefinition],
