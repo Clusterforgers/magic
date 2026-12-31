@@ -166,7 +166,8 @@ pub struct AttemptLimits {
     /// Length of the window in which requests for the lobby list are counted.
     pub lobby_window: Duration,
     /// Requests for the lobby list one address may make inside `lobby_window` before it is turned
-    /// away; every request counts, a cached answer (`304`) too.
+    /// away; every request counts, a cached answer (`304`) too. An open Play page asks every 5
+    /// seconds, and the windows of a whole household share one address.
     pub lobby_requests_per_ip: u32,
     /// Requests for the precon list or one precon that one address may make inside `lobby_window`
     /// before it is turned away; every request counts.
@@ -198,7 +199,7 @@ impl Default for AttemptLimits {
             code_window: Duration::from_mins(1),
             code_misses_per_ip: 5,
             lobby_window: Duration::from_mins(1),
-            lobby_requests_per_ip: 30,
+            lobby_requests_per_ip: 240,
             precon_requests_per_ip: 60,
             favourite_writes_per_user: 200,
             read_requests_per_user: 120,
@@ -672,6 +673,19 @@ mod tests {
     //! Goal: the environment table maps to the right settings, blank values mean defaults, and every malformed value is refused with its own error.
     use super::*;
     use rstest::rstest;
+
+    /// Seconds between two requests of an open Play page (`POLL_MS` of `useOpenGames.ts`).
+    const LOBBY_POLL_SECS: u64 = 5;
+
+    #[rstest]
+    #[case::two_windows(2)]
+    #[case::a_pod_in_one_room(4)]
+    #[case::two_pods_with_two_windows_each(16)]
+    fn the_play_pages_of_one_address_stay_under_the_limit(#[case] windows: u64) {
+        let limits = AttemptLimits::default();
+        let asked = windows * limits.lobby_window.as_secs() / LOBBY_POLL_SECS;
+        assert!(asked < u64::from(limits.lobby_requests_per_ip), "{asked}");
+    }
 
     fn load(pairs: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
         ServerConfig::from_lookup(|key| {

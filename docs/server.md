@@ -263,7 +263,7 @@ What a film is, its head, moments and playing on: [replays.md](replays.md). The 
 - `release`, `PATCH` and `DELETE` are the host's (403 `forbidden`); a player gives a seat back with `leave`. After the start they answer 409 `started`.
 - A join checks the body and name before the game or code. A signed-in visitor is named after the account unless `name` is sent; a guest needs 1 to 32 characters without control or invisible marks (400 `invalid_name`).
 - An unknown id, an invite game reached by id and a wrong code are one byte-identical 404; a right code reaches any game, so a full or started one gets 409 `full` or `started`. That refusal names the started game, so the page can offer to watch it; an account that sits in the game is handed its seat back, started or not.
-- `POST /api/join` counts wrong codes per address (5 a minute, then 429 even for a right code). `GET /api/lobbies` counts every request, 304s too (`AttemptLimits::lobby_requests_per_ip`, 30 a minute); precon endpoints count apart (`precon_requests_per_ip`, 60).
+- `POST /api/join` counts wrong codes per address (5 a minute, then 429 even for a right code). `GET /api/lobbies` counts every request, 304s too (`AttemptLimits::lobby_requests_per_ip`, 240 a minute: a Play page asks every 5 s, and a household shares an address); precon endpoints count apart (`precon_requests_per_ip`, 60).
 - The lobby list has a strong `ETag` over its rows. 503 `lobbies_unavailable` means shutting down.
 
 ### Choosing a deck

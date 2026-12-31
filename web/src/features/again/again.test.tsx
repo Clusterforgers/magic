@@ -1,5 +1,5 @@
 // Goal: after a game with others one press leads to the same table ready to play and another to it with the deck still to choose, from the end screen and from the front page, for a seat with a token and one of the session; a page only asks while it is in view, says who waits without moving a button, brings nobody there by itself, says in words why the table did not open, and forgets the last table after an evening's break.
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '@/features/auth/context'
@@ -9,6 +9,7 @@ import { arrived, readiesOnArrival, startsOnArrival } from '@/lib/startOnArrival
 import { LobbyError } from '@/net/lobbyErrors'
 import type { NextGame } from '@/protocol/generated'
 import { renderInRouter } from '@/test-utils/router'
+import { AgainLink } from './AgainLink'
 import { LAST_TABLE_MS, loadLastTable, saveLastTable } from './lastTable'
 import { TableAgain } from './TableAgain'
 import type { AgainApi, Finished } from './useNextTable'
@@ -100,6 +101,22 @@ describe('the end screen', () => {
     await user.click(screen.getByRole('button', { name: 'Play again' }))
     expect(await screen.findByText(words)).toBeInTheDocument()
     expect(router.state.location.pathname).not.toBe('/game/g2')
+  })
+})
+
+describe('beside other controls on a phone', () => {
+  const offer = { next: null, going: null, problem: null, others: ['Bartholomew'], go: () => undefined }
+  it.each([
+    [undefined, null, 'Play again with Bartholomew'],
+    ['words', null, 'Play again'],
+    ['sign', null, ''],
+    ['words', 'The table is gone.', 'The table is gone.'],
+    ['sign', 'The table is gone.', 'The table is gone.'],
+  ] as const)('short as %s with the trouble %s it shows "%s" and says all of it', (short, problem, shown) => {
+    render(<AgainLink offer={{ ...offer, problem }} short={short} />)
+    const button = screen.getByRole('button', { name: problem ?? 'Play again with Bartholomew' })
+    expect(button).toHaveTextContent(new RegExp(`^${shown}$`))
+    expect(button).toHaveAttribute('title', problem ?? 'Play again with Bartholomew')
   })
 })
 

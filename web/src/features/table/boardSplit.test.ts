@@ -1,8 +1,9 @@
-//! Goal: the board rows split by what each board holds, so the duel board draws large cards and no board scrolls, and the opponents keep their pods and a row of cards, but over empty boards never more than your row.
+//! Goal: the board rows split by what each board holds, so the duel board draws large cards and no board scrolls, and the opponents keep their pods and a row of cards, but over empty boards never more than your row, save for the slim pod of the opponent in focus.
 import { describe, expect, it } from 'vitest'
 import { fixtureState } from './dev/devGame'
 import {
   BOARD_KEEP_PX,
+  POD_SLIM_PX,
   boardCounts,
   boardFrames,
   MIN_ROW_SHARE,
@@ -464,6 +465,40 @@ describe('the floor of your pod', () => {
       splitBoards({ ...base, own: light, theirs: [light], ownFloor: 600 }).opponents,
     ).toBeGreaterThanOrEqual(base.room * MIN_ROW_SHARE)
   })
+})
+
+describe("the slim pod beside the focused opponent's board", () => {
+  const some = counts(2, 1, 0)
+
+  it.each([
+    [844, 390],
+    [812, 375],
+    [740, 360],
+    [800, 480],
+  ])(
+    'stands whole at %ix%i, whoever has permanents yet, and takes an even share of two empty boards at the most',
+    (width, height) => {
+      const table = planTable({ viewport: { width, height }, seatCount: 4, viewer: 0 })
+      expect(table.seats.shape).toBe('focus')
+      const frames = boardFrames(table.regions, table.seats)
+      for (const [own, theirs] of [
+        [NONE, NONE],
+        [some, NONE],
+        [NONE, some],
+        [some, some],
+      ] as const) {
+        const regions = splitRegions(table.regions, table.seats, { own, theirs: [theirs] })
+        const room = regions.opponents + regions.own
+        const most = (room - frames.theirs.chrome - frames.own.chrome) / 2
+        expect(regions.opponents - frames.theirs.chrome).toBeGreaterThanOrEqual(
+          Math.min(POD_SLIM_PX, most) - 1,
+        )
+        if (own === NONE && theirs === NONE)
+          expect(regions.own - frames.own.chrome).toBeGreaterThanOrEqual(Math.min(POD_SLIM_PX, most) - 1)
+        expect(regions.own).toBeGreaterThanOrEqual(room * MIN_ROW_SHARE - 1)
+      }
+    },
+  )
 })
 
 describe('the pod column of a large screen', () => {

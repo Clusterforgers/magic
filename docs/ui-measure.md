@@ -173,6 +173,22 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
 
+### Faults
+
+Three walkers under `web/bench/` look for what is wrong by themselves and write `found.tsv` (one line a kind of finding, how often, where) with a picture beside it; a run that finds nothing exits 0.
+
+```sh
+node web/bench/faults.mjs --ref <commit> --out <dir>                                  # whole games in the page
+node web/bench/faults/around.mjs --at <web with a database> --out <dir>               # around one game, four people
+node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 --out <dir>
+```
+
+- `faults.mjs` plays the games of an evening's kinds (`--only duel-390,boss-844`, `--minutes 1`, `--seed`, `--theme`) as a person in a hurry (`faults/games.mjs`): presses twice, reloads, loses the connection, turns the phone, zooms to 200 %, leaves and comes back, opens and closes piles, menus and panels between two answers; `--calm` leaves that out. Three games at a time take the minutes of one: twelve kinds and sizes of a minute each take five.
+- `around.mjs` walks four accounts with long names through the links of a new game, the lobby, a spectator who changes sides, a second window at one seat, the chat, a concession, the replay and the lists after it, in 25 s for three sizes.
+- `pages.mjs` opens pages at every size and presses their controls in a seeded order; fifteen pages at one size with six presses take a minute.
+- After every step a page is judged by the reach gate (`e2e/reachAudit.ts`), by `faults/watch.mjs` (words over words, words of nothing, a broken picture, one id twice, a control without a name; between two steps a focus that is lost, a region that moves, a scroll bar that comes and goes, a page that jumps), by its console and its refused requests, and at a table by `faults/state.mjs`: every life, count, card, turn and question on the screen against the server's own messages. What a second look 450 ms later no longer finds was on its way.
+- A false alarm is taught to the walker where it arises, with its reason; a fault gets a test of its own, most often a stop or a check of the reach gate.
+
 ### What happened
 
 `web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.

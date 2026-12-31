@@ -323,7 +323,14 @@ export const SeatPanel = memo(function SeatPanel({
         </p>
       )}
       {flags.mulligan ? (
-        <p data-slot="mulligan" className="rounded-md bg-muted px-2 py-1 text-xs">
+        // Another seat's column in a low window has no room for the line, which would be cut through; the strip says it.
+        <p
+          data-slot="mulligan"
+          className={cn(
+            'rounded-md bg-muted px-2 py-1 text-xs',
+            variant !== 'line' && !flags.you && 'low:sr-only',
+          )}
+        >
           Mulligan: {describeMulligan(player.mulligan, player.mulligans)}
         </p>
       ) : null}
@@ -665,12 +672,8 @@ export const SeatPanel = memo(function SeatPanel({
       zero={plan.manaLines === 2}
     />
   )
-  const loss = (
-    <>
-      <SeatForecast seat={seat} />
-      <LifeForecast seat={seat} />
-    </>
-  )
+  // What a declared attack takes stands beside the life; the words of a stack item are too long for that row.
+  const loss = <LifeForecast seat={seat} />
   const shell = cn(
     '@container relative flex min-w-0 flex-col plaque rounded-xl text-card-foreground',
     ring,
@@ -718,6 +721,7 @@ export const SeatPanel = memo(function SeatPanel({
           <span className="flex shrink-0 items-center gap-1">
             <AttackBadges seat={seat} merged />
             <WalkerForecast seat={seat} short />
+            <SeatForecast seat={seat} />
             {loss}
             <Life
               seat={seat}
@@ -790,8 +794,9 @@ export const SeatPanel = memo(function SeatPanel({
         className="flex h-6.5 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
         <div className="flex min-w-0 flex-1">{name}</div>
-        {/* The attacks at the seat stand at the end of its name row; the name gives way to them. */}
+        {/* The attacks at the seat and what the stack does to it stand at the end of its name row; the name gives way to them. */}
         <span className="flex shrink-0 items-center gap-1 empty:hidden">
+          <SeatForecast seat={seat} />
           <AttackBadges seat={seat} />
           <WalkerForecast seat={seat} short />
         </span>
@@ -811,11 +816,13 @@ export const SeatPanel = memo(function SeatPanel({
         {/* Two lines of quiet figures at the life's right: the hand and library over the clocks. */}
         <div
           data-slot="pod-meta"
-          className="grid min-w-0 grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
         >
-          <span className="flex min-w-0 items-center gap-2">{handChips}</span>
-          {/* A clock the line cannot hold wraps out of it whole. */}
-          <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap items-center gap-x-1 overflow-hidden *:h-5">
+          {/* A figure or a clock the line cannot hold beside a forecast wraps out of it whole: the empty first item lets even the only one go. */}
+          <span className="flex h-5 min-w-0 flex-wrap items-center justify-end gap-x-2 overflow-hidden *:h-5">
+            {handChips}
+          </span>
+          <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap items-center gap-x-1 overflow-hidden *:h-5 before:content-['']">
             {timers}
           </span>
         </div>

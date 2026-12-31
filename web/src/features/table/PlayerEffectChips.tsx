@@ -110,7 +110,7 @@ function EmblemChip({
       data-terse={terse ? '' : undefined}
       className={cn(
         DENSITY[density].chip,
-        'max-w-full min-w-6 shrink-0 px-1 text-foreground hover:brightness-110',
+        'relative hit-area max-w-full min-w-6 shrink-0 px-1 text-foreground hover:brightness-110',
       )}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />

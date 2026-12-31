@@ -182,10 +182,10 @@ test('a low pod in focus says both ways to lose and names a card to use again', 
   expect((line?.y ?? 0) + (line?.height ?? 0)).toBeLessThanOrEqual((foot?.y ?? 0) + (foot?.height ?? 0))
 })
 
-test('the open mana of a tile is called mana', async ({ page }) => {
+test('the mana of a tile is called open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.poison`)
-  await expect(page.locator('[data-tile-seat="2"] [data-slot="mana-total"]')).toHaveText(/^\d+mana$/)
+  await expect(page.locator('[data-tile-seat="2"] [data-slot="mana-total"]')).toHaveText(/^\d+open$/)
 })
 
 for (const [width, height] of [

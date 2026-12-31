@@ -1,6 +1,6 @@
 import { CircleAlertIcon, LayersIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useFitWindow } from '@/components/appChrome'
+import { useFitList } from '@/components/appChrome'
 import { EmptyState } from '@/components/EmptyState'
 import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
@@ -69,7 +69,7 @@ export function PreconsPage({
   favouritesApi: favouritesSource = favouritesApi,
 }: PreconsPageProps) {
   usePageTitle('Precons')
-  useFitWindow()
+  useFitList()
   const list = usePrecons(api)
   const quick = useQuickPlay({ games, precons: api })
   const deckOf = (precon: PreconListItem) => ({

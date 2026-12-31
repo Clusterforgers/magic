@@ -20,7 +20,14 @@ export function lazyPart<P extends object>(
   let loaded: ComponentType<P> | null = null
   let loading: Promise<{ default: ComponentType<P> }> | null = null
   const start = (): Promise<{ default: ComponentType<P> }> => {
-    loading ??= load().then((component) => ({ default: (loaded = component) }))
+    loading ??= load().then(
+      (component) => ({ default: (loaded = component) }),
+      (error: unknown) => {
+        // A preload while the connection was gone: the next one who asks tries again.
+        loading = null
+        throw error
+      },
+    )
     return loading
   }
   const current = (): ComponentType<P> | null => (loaded ??= now())

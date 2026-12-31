@@ -1,4 +1,4 @@
-// Goal: what is new about a permanent since the player's last turn is drawn on its text face, over its picture and on a pile, on the tile of an opponent whose board is not shown and on the count of what a full board hides, in the word itself at every width, once and beside its other states; it is spoken in full, a pile says how many of its cards are new, and the mark is gone with the player's first play.
+// Goal: what is new about a permanent since the player's last turn is drawn on its text face, over its picture and on a pile, on the tile of an opponent whose board is not shown and on the count of what a full board hides, in the word itself wherever it has room and as a sign of its own where it would be cut, once and beside its other states; it is spoken in full, a pile says how many of its cards are new, and the mark is gone with the player's first play.
 import { screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -11,6 +11,7 @@ import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from './Card'
 import { cardLabel, newsLabel, statusChips } from './cardModel'
 import type { CardNews } from './cardModel'
+import { SIGNS } from './cardSignList'
 import { CardStack } from './CardStack'
 import { SeatTile } from './SeatTile'
 import { CAME, litBelow } from './useLitBelow'
@@ -30,9 +31,32 @@ describe('the news on a card', () => {
     const [chip] = statusChips(bear(), null, news)
     expect(chip).toEqual({ label, tone: 'quiet', kind: 'news' })
     // The sign of it is the word, so a narrow card has nothing to learn.
-    expect(chip === undefined ? null : statusGlyph(chip).text).toBe(label)
-    expect(chip === undefined ? 0 : signPx(statusGlyph(chip), 12)).toBeLessThan(48)
+    const sign = statusGlyph(must(chip))
+    expect(sign.text).toBe(label)
+    expect(signPx(sign, 12)).toBeLessThan(48)
     expect(cardLabel(bear(), null, { news })).toContain(words)
+  })
+
+  it.each<CardNews>([{ what: 'New' }, { what: 'Grew' }, { what: 'Taken' }, { what: 'Taken', count: 12 }])(
+    '%o is never wider than its room: the word, else a sign with the same words',
+    (news) => {
+      const chip = must(statusChips(bear(), null, news)[0])
+      const wide = signPx(statusGlyph(chip), 12)
+      for (const room of [18, 24, 32, 48, 80]) {
+        const sign = statusGlyph(chip, room, 12)
+        expect(signPx(sign, 12)).toBeLessThanOrEqual(room)
+        expect(sign.text).toBe(wide <= room ? chip.label : '')
+        expect(sign.words).toBe(statusGlyph(chip).words)
+      }
+    },
+  )
+
+  it('tells the three apart by their signs', () => {
+    const icons = (['New', 'Grew', 'Taken'] as const).map(
+      (what) => statusGlyph(must(statusChips(bear(), null, { what })[0]), 18, 12).icon,
+    )
+    expect(new Set(icons).size).toBe(3)
+    for (const icon of icons) expect(SIGNS.some((sign) => sign.icon === icon)).toBe(true)
   })
 
   it.each<[string, CardNews | undefined, string[]]>([

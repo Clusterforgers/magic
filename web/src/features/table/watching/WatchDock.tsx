@@ -43,7 +43,7 @@ function SideButton({ label, words, chosen, onPick, hint, seat, hidden = false }
       {...(hint === undefined ? {} : { 'aria-keyshortcuts': `${hint}` })}
       title={hint === undefined ? words : `${words} (${hint})`}
       onClick={onPick}
-      className="min-w-0 justify-start gap-1.5 px-2 pointer-fine:h-7 [@media(max-height:30rem)]:min-w-fit"
+      className="min-w-0 justify-start gap-1.5 px-2 pointer-fine:h-7 [@media(max-height:30rem)]:max-w-40 [@media(max-height:30rem)]:shrink-0"
     >
       {seat === undefined ? null : <SeatDot seat={seat} className={cn(chosen && 'ring-1 ring-current')} />}
       <span className="min-w-0 truncate">{label}</span>
@@ -104,7 +104,13 @@ export function WatchDock({ watching }: { watching: Watching }) {
                 : `Watching from ${name}'s side`}
             </span>
           </p>
-          <p className="text-xs text-pretty text-muted-foreground">{sightWords(watching, name, hidden)}</p>
+          {/* One line in a low window, or a long name pushes the buttons of the sides out of the dock. */}
+          <p
+            title={sightWords(watching, name, hidden)}
+            className="text-xs text-pretty text-muted-foreground [@media(max-height:30rem)]:truncate"
+          >
+            {sightWords(watching, name, hidden)}
+          </p>
         </div>
         {tableOnly ? null : (
           <SideButton

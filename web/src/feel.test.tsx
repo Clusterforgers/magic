@@ -1,5 +1,5 @@
 // Goal: every button and card squashes to 0.97 in the frame it is pressed and springs back only where motion is welcome, a menu trigger or a disabled control never squashes, the primary pass button swells once when it comes to the viewer, and under a coarse pointer every button, the switch, the stack chips and the lands chip hit at 44 px through a pseudo-element that never moves the layout.
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -96,16 +96,22 @@ describe('the attacked seat', () => {
 })
 
 describe('the hit area', () => {
-  it('is 44 px under a coarse pointer, as a pseudo-element centred on the control', () => {
+  it('is 24 px for a mouse and 44 px under a coarse pointer, as a pseudo-element centred on the control', () => {
     expect(variable('--hit-min')).toBe('44px')
+    expect(variable('--hit-fine')).toBe('24px')
     const coarse = blockAfter(hit, '@media (pointer: coarse)')
     expect(coarse).toMatch(/&::after/)
-    expect(coarse).toMatch(/position: absolute/)
     expect(coarse).toMatch(
       /inset-block: calc\(min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\) \+ var\(--hit-shift, 0px\)\)\s+calc\(min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\) - var\(--hit-shift, 0px\)\)/,
     )
     expect(coarse).toMatch(/inset-inline: min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\)/)
-    expect(hit.replace(coarse, '')).not.toMatch(/inset|width|height|padding/)
+    const fine = hit.replace(coarse, '')
+    expect(fine).toMatch(/&::after/)
+    expect(fine).toMatch(/position: absolute/)
+    expect(
+      fine.match(/inset-(block|inline): min\(0px, calc\(\(100% - var\(--hit-fine\)\) \/ 2\)\)/g),
+    ).toHaveLength(2)
+    expect(fine).not.toMatch(/width|height|padding/)
   })
 
   it.each(['xs', 'sm', 'icon-xs', 'icon-sm', 'default', 'lg'] as const)(
@@ -139,6 +145,24 @@ describe('the hit area', () => {
   ])('is on the small table chips of %s', (path, count) => {
     const source = readFileSync(join(import.meta.dirname, path), 'utf8')
     expect(source.match(/relative hit-area/g)?.length).toBe(count)
+  })
+
+  // The pseudo-element of a control that is not positioned fills the box around it: a tap anywhere there presses it.
+  it('stands on a positioned element wherever it is used', () => {
+    const loose = globSync('**/*.tsx', { cwd: import.meta.dirname })
+      .filter((path) => !path.includes('.test.'))
+      .flatMap((path) => {
+        const source = readFileSync(join(import.meta.dirname, path), 'utf8')
+        return (
+          [...source.matchAll(/(['"`])([^'"`\n]*(?<![\w-])hit-area(?![\w-])[^'"`\n]*)\1/g)]
+            .filter(([, , classes = '']) => !/(^|\s)(relative|absolute|fixed|sticky)(\s|$)/.test(classes))
+            // `Button` is positioned itself.
+            .filter(({ index }) => !/<(Button|ZoomButton)\b[^<]*$/.test(source.slice(0, index)))
+            .map(({ index }) => `${path}:${source.slice(0, index).split('\n').length}`)
+        )
+      })
+      .filter((place) => !place.startsWith('components/ui/button.tsx'))
+    expect(loose).toEqual([])
   })
 
   it.each([

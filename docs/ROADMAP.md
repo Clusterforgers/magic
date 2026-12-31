@@ -122,6 +122,11 @@ Round 5
 - [ ] (us80c) A payment that needs a painland's colorless mana, where nothing else pays, is made without a question (`mana_sole.rs`)
 - [ ] (us80d) An ability that matters only in a combat its player will be asked in again (+N/+0, haste, "can't be blocked") is no reason to stop at another player's spell in a main phase (`draw_answers.rs`)
 - [ ] (us80f) A chosen card of a crowded hand on a phone does not rise over the strip by which the next card is pressed (`handFit.ts`)
+- [ ] (ui81b) On a phone on its side your pod in a boss fight with partners shows its zones without a scroll (53 of 72 px), and "Back to main phase" stands whole in the dock
+- [ ] (ui81c) The emoji of the chat show more than two rows on a phone (`Composer.tsx`)
+- [ ] (ui81d) A page opened before a release still gets the later parts of its table, or takes the new page by itself (`lazyPart.tsx`, `deploy/nginx.conf`)
+- [ ] (ui81e) A pod with every mark at once keeps 3 timeouts, an hour on the clock and its name apart (`seat-cases.spec.ts`, `worst`)
+- [ ] (ui81f) The choice of whom to attack shows a fourth target whole at 360 px (`DeclareAttackers.tsx`, `attack-at`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 
 ## Cards
@@ -197,7 +202,6 @@ Round 5
 
 ## Not placed yet
 
-- [ ] (us77f) The bottom edge of the card that asks for a trigger is painted on a phone in the light theme (`paint-marks.spec.ts`, a trigger that asks, light, text, 390 px)
 - [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
 - [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part

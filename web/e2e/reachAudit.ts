@@ -62,7 +62,7 @@ export interface Reach {
   scroll: { width: number; height: number }
   /** How many controls were judged. */
   controls: number
-  /** One line for every control that cannot be seen whole or pressed. */
+  /** One line for every control that cannot be seen whole or pressed, one under 24 px, and a list that scrolls in a slit. */
   findings: string[]
 }
 
@@ -241,6 +241,9 @@ export function reach(ask: ReachAsk): Reach {
     const seen = ((x.end - x.start) * (y.end - y.start)) / (rect.width * rect.height)
     const where = `${Math.round(rect.left)},${Math.round(rect.top)} ${Math.round(rect.width)}x${Math.round(rect.height)}`
     if (seen < SEEN) {
+      // A link in a line that ends in an ellipsis is as wide as its words, which are judged below.
+      const line = element.parentElement
+      if (style.display === 'inline' && line !== null && styleOf(line).textOverflow === 'ellipsis') continue
       const by =
         clipper !== null && (x.end - x.start) * (y.end - y.start) >= beforeWindow - 0.5
           ? named(clipper)
@@ -261,7 +264,8 @@ export function reach(ask: ReachAsk): Reach {
       Math.abs(y.start - Math.max(full.y.start, 0)) < 1 &&
       full.y.end <= inner.height + 0.5 &&
       full.y.start >= -0.5
-    if (!inPlace) continue
+    // The box around a link that breaks over two lines holds words of its neighbours: no point of it need be the link's.
+    if (!inPlace || (style.display === 'inline' && element.getClientRects().length > 1)) continue
     const target = element as HTMLElement
     const kept = target.style.pointerEvents
     // A disabled control has its pointer events off, so the hit test would skip it: it is tested as if they were on.
@@ -302,6 +306,50 @@ export function reach(ask: ReachAsk): Reach {
     const meant = overlays !== '' && (cover as Element | null)?.closest(overlays) != null
     if (hits < 5 && cover !== null && !meant)
       findings.push(`covered: ${named(element)} at ${where}, ${hits} of 9 points free, under ${named(cover)}`)
+  }
+  // The floor of a target (docs/ui-design.md, Definition of done): what the pseudo-element of `hit-area` adds counts, a
+  // link in a sentence is as high as its line, and a box drawn by its label is pressed by the label.
+  const FLOOR = 24
+  for (const element of Array.from(document.body.querySelectorAll(PRESSED))) {
+    if (modal !== null && !modal.contains(element)) continue
+    if (element.closest('[inert], [aria-hidden="true"], [hidden]') !== null) continue
+    if (exempt !== '' && element.closest(exempt) !== null) continue
+    const style = styleOf(element)
+    if (style.visibility !== 'visible' || !element.checkVisibility({ contentVisibilityAuto: true })) continue
+    const spoken = Array.from(element.parentElement?.childNodes ?? []).some(
+      (node) =>
+        node !== element &&
+        (node.textContent ?? '').trim() !== '' &&
+        (node.nodeType === Node.TEXT_NODE ||
+          (node.nodeName === 'SPAN' && element.parentElement?.tagName === 'P')),
+    )
+    if (style.display === 'inline' || (style.display.startsWith('inline') && spoken)) continue
+    // The small box of a check beside its label is pressed by the label; a field is pressed itself.
+    const check = element instanceof HTMLInputElement && /^(checkbox|radio)$/.test(element.type)
+    const beside = check ? element.labels?.[0] : undefined
+    const spokenOnly = beside === undefined || readerOnly(beside, styleOf(beside))
+    const pressed = element.closest('label') ?? (spokenOnly ? element : beside)
+    const box = pressed.getBoundingClientRect()
+    const own = element.getBoundingClientRect()
+    // The lines of a pod's graveyard keep the 20 px of its scale (docs/ui-seat.md).
+    if (element.hasAttribute('data-pile-card') && own.height >= 20) continue
+    if (own.width < 4 || own.height < 4 || Number(style.opacity) === 0 || readerOnly(element, style)) continue
+    const grown = ['::before', '::after'].map((part) => getComputedStyle(pressed, part))
+    const wide = grown.filter((part) => part.content !== 'none' && part.position === 'absolute')
+    const width = Math.max(box.width, ...wide.map((part) => parseFloat(part.width) || 0))
+    const height = Math.max(box.height, ...wide.map((part) => parseFloat(part.height) || 0))
+    if (width < FLOOR - 0.5 || height < FLOOR - 0.5)
+      findings.push(`small: ${named(element)} takes a press on ${Math.round(width)}x${Math.round(height)}`)
+  }
+  // A list that scrolls inside a page needs the room of a row or two, or nothing in it can be read.
+  const SLIT = 110
+  for (const box of Array.from(document.body.querySelectorAll('div, ul, ol, section, main'))) {
+    if (box.clientHeight === 0 || box.clientHeight >= SLIT || box.clientWidth < 160) continue
+    if (box.scrollHeight < box.clientHeight + FLOOR || !scrolling.has(styleOf(box).overflowY)) continue
+    if ((modal !== null && !modal.contains(box)) || !box.checkVisibility()) continue
+    if (exempt !== '' && box.closest(exempt) !== null) continue
+    if (ask.scrolls)
+      findings.push(`in a slit: ${named(box)} shows ${box.clientHeight} of ${box.scrollHeight} px`)
   }
   // Words: a line of text is read whole or ends in an ellipsis; a box above it that clips it mid-line hides words.
   const cutText = new Set<string>()
@@ -363,6 +411,7 @@ export function reach(ask: ReachAsk): Reach {
             end: box.top + (up.clientTop + up.clientHeight) * zoom,
           }
           const before = (x.end - x.start) * (y.end - y.start)
+          const broad = x.end - x.start
           if (scrolling.has(upStyle.overflowX)) x = slid(x, across)
           else if (clipping.has(upStyle.overflowX)) x = cut(x, across)
           if (scrolling.has(upStyle.overflowY)) y = slid(y, down)
@@ -377,6 +426,7 @@ export function reach(ask: ReachAsk): Reach {
               // A line past the clamp is not there to read; a line cut across is cut inside the box that means it.
               if (after < 1) gone = true
               else if (
+                x.end - x.start < broad - 0.5 &&
                 upStyle.textOverflow === 'ellipsis' &&
                 up.closest('h3') === null &&
                 text.length > 3 &&

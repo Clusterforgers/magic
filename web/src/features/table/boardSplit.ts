@@ -116,6 +116,9 @@ export function theirChromeOf(estimate: number, head: number): number {
   return Math.max(finite(estimate), measured)
 }
 
+/** A pod column in its slimmest form in px: the name with the life, and the figures of the zones. */
+export const POD_SLIM_PX = 72
+
 /** The least of the opponents' boards their row keeps below their pods, and a prompt sheet leaves off a phone: a row of their smallest cards. */
 export const BOARD_KEEP_PX = 64
 
@@ -197,6 +200,7 @@ export function splitRegions(
       theirChrome: theirChrome + finite(reserve),
       theirFloor: podColumnFloor(regions, seats, overhang),
       theirFloorLeast: podColumnFloor(regions, seats, overhang, POD_CRAMPED_PX),
+      theirPod: seats.shape === 'focus' && !regions.phone ? POD_SLIM_PX : 0,
       theirRows: frames.theirs.rows,
       theirRowChrome: theirChrome,
       theirLead: theirChrome - frames.theirs.chrome,
@@ -275,6 +279,8 @@ export interface SplitInput {
   theirFloor?: number
   /** The least of it, where the whole floor would take your creatures under `FLOOR_OWN_CARD_PX` (chips in place of pictures). */
   theirFloorLeast?: number
+  /** The height a slim pod beside the focused opponent's board needs (`POD_SLIM_PX`), or half of what both rows leave, kept also over empty boards; 0 when left out. */
+  theirPod?: number
   /** The rows of boards the opponents' area stacks (a grid of more opponents than columns); 1 when left out. */
   theirRows?: number
   /** An opponent's cards as a share of yours; `THEIR_SCALE` when left out. */
@@ -343,8 +349,11 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
   // An empty board still has its pod to show beside the row's chrome (focus mode's tiles take most of a low row).
   const theirKeep =
     input.theirs.length === 0 ? 0 : Math.min(room / 2, finite(input.theirChrome) + BOARD_KEEP_PX)
+  const pod = finite(input.theirPod ?? 0)
+  const spared = Math.max(0, room - finite(input.theirChrome) - finite(input.ownChrome)) / 2
+  const podRow = pod === 0 ? 0 : finite(input.theirChrome) + Math.min(pod, spared)
   const theirRow = (card: number): number =>
-    Math.max(least + finite(input.theirLead ?? 0), theirKeep, theirLanes(card))
+    Math.max(podRow, least + finite(input.theirLead ?? 0), theirKeep, theirLanes(card))
   // Your pod's floor never takes the opponents' boards under their smallest cards, nor more than half the room.
   const ownKeep = Math.max(least, Math.min(finite(input.ownFloor ?? 0), room / 2, room - theirRow(at(0))))
   const ownRow = (card: number): number =>
@@ -379,7 +388,11 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
     const crowded = empty === 0 ? 0 : Math.min(room - ownLeast, theirRow(at(0)))
     // With every board empty, tall pods (the seats' opening status) never lift the opponents' row over yours.
     const most = empty === 0 ? room / 2 : room - least
-    const keep = Math.max(crowded, Math.min(room - least, most, finite(input.theirChrome) + BOARD_KEEP_PX))
+    const keep = Math.max(
+      crowded,
+      podRow,
+      Math.min(room - least, most, finite(input.theirChrome) + BOARD_KEEP_PX),
+    )
     if (crowd > 0 && empty > 0) {
       const opponents = Math.max(keep, Math.min(share.opponents, room - ownLeast))
       return yieldTo({ ...share, opponents, own: room - opponents })
@@ -411,9 +424,13 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
   // A board draws the rung at or under its fit (`CARD_RUNGS`): the opponents' row keeps what that rung needs, and
   // your cards grow into what it leaves, so no band of a row stands empty above cards that could not use it.
   const fit = rungAtMost(theirs, at(0))
-  const pod = Math.min(chosen?.floor ?? finite(input.theirFloor ?? 0), ceilFor(fitted), room - ownRow(fitted))
+  const podShare = Math.min(
+    chosen?.floor ?? finite(input.theirFloor ?? 0),
+    ceilFor(fitted),
+    room - ownRow(fitted),
+  )
   const grown = (rung: number): number => {
-    const kept = Math.max(theirRow(rung), pod)
+    const kept = Math.max(theirRow(rung), podShare)
     return at(highestRung(rungs, (each) => at(each) <= fitted || ownRow(at(each)) <= room - kept))
   }
   // Under `ownComfort` the opponents' boards step one rung down where that lifts your creatures to it.

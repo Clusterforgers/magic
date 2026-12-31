@@ -42,7 +42,7 @@ export function ToRead({ count, target, className }: ToReadProps) {
       search={target ?? {}}
       data-slot="to-read"
       data-read-path={target === null ? '/review' : readPath(target)}
-      className={cn(look, 'underline-offset-4 hover:underline')}
+      className={cn(look, 'relative hit-area min-h-6 underline-offset-4 hover:underline')}
       onClick={(event) => event.stopPropagation()}
     >
       {body}

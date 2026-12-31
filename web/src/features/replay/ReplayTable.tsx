@@ -352,6 +352,8 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     playOn: played ? (
       <PlayOnButton
         short={small}
+        // The moments between the two buttons keep the width of one.
+        sign={small && offer !== null}
         onOpen={() => {
           // It stands still at the step the window speaks of.
           go(index)
@@ -359,7 +361,8 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
         }}
       />
     ) : null,
-    again: offer === null ? null : <AgainLink offer={offer} />,
+    again:
+      offer === null ? null : <AgainLink offer={offer} short={flat ? 'sign' : phone ? 'words' : undefined} />,
     status: statusLine,
   }
   const seatSelect = (

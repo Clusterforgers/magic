@@ -33,7 +33,7 @@ function LastGame({ game, you, now }: { game: GameStats; you: string; now: numbe
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-1">
           <p className="text-sm text-muted-foreground">Last game, {timeSince(game.date, now)}</p>
-          <h2 id="last-title" className="font-display text-xl font-bold sm:text-2xl">
+          <h2 id="last-title" className="font-display text-xl font-bold wrap-anywhere sm:text-2xl">
             {drawn ? 'Nobody won' : `${joinNames(winners)} won`} after {turnsText(game.turns)}
           </h2>
           <p className="text-sm text-muted-foreground">

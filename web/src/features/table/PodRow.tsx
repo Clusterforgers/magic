@@ -144,7 +144,7 @@ export function PodList({
         aria-label={label}
         title={title}
         className={cn(
-          'hit-area cursor-pointer outline-offset-2 outline-primary hover:brightness-125 focus-visible:outline-2',
+          'relative hit-area cursor-pointer outline-offset-2 outline-primary hover:brightness-125 focus-visible:outline-2',
           className,
         )}
       >

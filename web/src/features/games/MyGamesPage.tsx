@@ -3,7 +3,7 @@ import { CircleAlertIcon, PlusIcon, RefreshCwIcon, ServerOffIcon, SwordsIcon } f
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { useFitWindow } from '@/components/appChrome'
+import { useFitList } from '@/components/appChrome'
 import { EmptyState } from '@/components/EmptyState'
 import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
@@ -61,7 +61,7 @@ function Header() {
  */
 export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
   usePageTitle('My games')
-  useFitWindow()
+  useFitList()
   const { status, games } = useAuth(useShallow((state) => ({ status: state.status, games: state.games })))
   const store = useAuthStore()
   // The ages are read as the page draws; a render once a minute keeps "2 minutes ago" from going stale.

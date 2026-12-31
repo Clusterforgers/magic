@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { CrashBoundary, CrashScreen } from './components/CrashScreen'
 import { AuthProvider } from './features/auth/AuthProvider'
+import { keepWordsUnselected } from './lib/doublePress'
 import { routeTree } from './routeTree.gen'
 import { ROUTER_OPTIONS } from './routerOptions'
 
@@ -28,6 +29,8 @@ declare module '@tanstack/react-router' {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('missing #root element')
+
+keepWordsUnselected(document)
 
 // Both keep React's own console line, which the browser tests watch for, and send a report the server logs.
 createRoot(container, {

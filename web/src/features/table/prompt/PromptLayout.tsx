@@ -179,7 +179,7 @@ export function PromptSentence({
           aria-label={open ? 'Show less' : 'Show the whole sentence'}
           onClick={() => setOpen((was) => !was)}
           className={cn(
-            '-my-0.5 shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
+            '-my-1 shrink-0 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
             // Under a finger the whole sentence opens it; a quote beside it takes its own presses.
             aside === null && 'pointer-coarse:before:absolute pointer-coarse:before:inset-0',
           )}

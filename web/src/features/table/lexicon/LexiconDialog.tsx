@@ -62,11 +62,12 @@ export function LexiconDialog() {
         data-slot="lexicon"
         {...anchor('lexicon')}
         closeProps={anchor('lexicon.close')}
-        className="h-[min(85dvh,52rem)] max-w-2xl grid-rows-[auto_auto_auto_minmax(0,1fr)] gap-3 overflow-hidden p-4 sm:p-6"
+        className="h-[min(85dvh,52rem)] max-w-2xl grid-rows-[auto_auto_auto_minmax(0,1fr)] gap-3 overflow-hidden p-4 not-low:sm:p-6 low:h-[calc(100dvh-1rem)] low:max-h-none low:gap-2 low:p-3"
       >
         <div className="grid gap-1">
           <DialogTitle>Rules lexicon</DialogTitle>
-          <DialogDescription>
+          {/* In a low window the entries need the room of these two lines. */}
+          <DialogDescription className="low:sr-only">
             Keywords, actions, ability words and the rules of the game. Underlined words open their own entry.
           </DialogDescription>
         </div>

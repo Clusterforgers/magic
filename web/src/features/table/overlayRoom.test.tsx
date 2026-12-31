@@ -101,3 +101,32 @@ describe.each(WIDTHS)('marks over a picture %i px wide', (width) => {
     expect(slots).toContain('card-read')
   })
 })
+
+describe('the one line over the box of a low card on its side', () => {
+  // A sign with the gap after it, and what the borders of the face take.
+  const SIGN = 18
+  const news = { what: 'New' } as const
+
+  it.each([40, 44, 48, 55, 62])('holds whole signs alone at %i px', (width) => {
+    const object = permanent({ tapped: true }, { kind: 'Token', power: 2, toughness: 2, read: true })
+    const box = renderTable({
+      ui: (
+        <Overlay
+          object={object}
+          role="blocked"
+          size="compact"
+          turned
+          width={width}
+          links={{ doing: [], news }}
+        />
+      ),
+    }).container
+    const line = [...(box.querySelector('[data-slot="card-marks-head"]')?.children ?? [])]
+    expect(line.map(words).join(' ')).toMatch(/^Blocked New/)
+    if (width <= 48) {
+      const signs = line.filter((mark) => mark.hasAttribute('data-glyph'))
+      expect(signs).toHaveLength(line.length)
+      expect(line.length * SIGN - 2).toBeLessThanOrEqual(width * 0.94)
+    }
+  })
+})

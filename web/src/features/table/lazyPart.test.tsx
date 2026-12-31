@@ -1,4 +1,4 @@
-/** Goal: a part that loads apart from the table draws nothing until its code is in and then draws in place; once loaded (a preload, or an earlier draw) it draws in the same pass with no gap, and a redraw after loading keeps its state and focus. */
+/** Goal: a part that loads apart from the table draws nothing until its code is in and then draws in place; once loaded (a preload, or an earlier draw) it draws in the same pass with no gap, and a redraw after loading keeps its state and focus; code that failed to come is asked for again. */
 import { act, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -44,6 +44,18 @@ describe('a lazily loaded part', () => {
       expect(fetched()).toBe(1)
     },
   )
+
+  it('asks again for code that failed to come once, such as a preload while the connection was gone', async () => {
+    let fetched = 0
+    const part = lazyPart(() => {
+      fetched += 1
+      return fetched === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(Counter)
+    })
+    await expect(part.load()).rejects.toThrow('offline')
+    await act(async () => void render(<part.Part label="Go" />))
+    expect(await screen.findByRole('button', { name: 'Go 0' })).toBeTruthy()
+    expect(fetched).toBe(2)
+  })
 
   it('draws in the same pass once its code is in', async () => {
     const { part, open } = gated()

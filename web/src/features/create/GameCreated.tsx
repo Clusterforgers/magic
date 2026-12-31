@@ -39,7 +39,7 @@ export function GameCreated({ created, request, decks, origin, onOpenSeat, onAno
   const everyLink = seats.map((seat) => `${seat.name}: ${seat.url}`).join('\n')
 
   return (
-    <section aria-labelledby="created-title" className="grid gap-6">
+    <section aria-labelledby="created-title" className="grid grid-cols-1 gap-6">
       <div>
         <h1
           id="created-title"
@@ -64,17 +64,23 @@ export function GameCreated({ created, request, decks, origin, onOpenSeat, onAno
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {mine === undefined ? null : (
-          <Button type="button" size="lg" onClick={() => onOpenSeat(mine.seat, mine.token)}>
-            Open my seat ({mine.name})
+          <Button
+            type="button"
+            size="lg"
+            className="max-w-full"
+            title={`Open my seat (${mine.name})`}
+            onClick={() => onOpenSeat(mine.seat, mine.token)}
+          >
+            <span className="min-w-0 truncate">Open my seat ({mine.name})</span>
           </Button>
         )}
         <CopyButton text={everyLink} label="Copy all links">
           Copy all links
         </CopyButton>
       </div>
-      <ol aria-label="Seat links" className="grid gap-3">
+      <ol aria-label="Seat links" className="grid grid-cols-1 gap-3">
         {seats.map((seat) => (
           <SeatLinkRow
             key={seat.seat}

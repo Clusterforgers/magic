@@ -1,7 +1,7 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { PlusIcon, SparklesIcon } from 'lucide-react'
 import { useRef } from 'react'
-import { useIsFitWindow, useIsFullBleed } from '@/components/appChrome'
+import { useIsFitList, useIsFitWindow, useIsFullBleed } from '@/components/appChrome'
 import { FlashNotice } from '@/components/FlashNotice'
 import { NavTabs } from '@/components/NavTabs'
 import { OfflineNotice } from '@/components/OfflineNotice'
@@ -66,7 +66,8 @@ function ShellHeader() {
  * The frame around every page: a header with the brand, the main navigation, the theme and the account, then the page.
  * A page that takes the whole window (the game table, `useFullBleed`) has no header and no scrolling: it is exactly
  * the window, and a notice that must be seen (offline) floats over it. A page that fits the window (`useFitWindow`)
- * keeps the header: the shell is the window high and `main` is the rest, which the page fills and scrolls inside.
+ * keeps the header: the shell is the window high and `main` is the rest, which the page fills and scrolls inside
+ * (`useFitList`: in a low window it scrolls as a document).
  */
 export function AppShell() {
   const main = useRef<HTMLElement>(null)
@@ -76,6 +77,7 @@ export function AppShell() {
   usePrefetchChooserLists(signedIn)
   const bleed = useIsFullBleed()
   const fit = useIsFitWindow() && !bleed
+  const list = useIsFitList()
   return (
     <TooltipProvider>
       <div
@@ -83,7 +85,7 @@ export function AppShell() {
         data-fit={fit || undefined}
         className={cn(
           'flex flex-col bg-background text-foreground',
-          bleed ? 'h-dvh overflow-clip' : fit ? 'h-dvh' : 'min-h-dvh',
+          bleed ? 'h-dvh overflow-clip' : fit ? cn('h-dvh', list && 'low:h-auto low:min-h-dvh') : 'min-h-dvh',
         )}
       >
         {/* A button rather than a `#main` link: a hash would replace the seat token in the game address. */}

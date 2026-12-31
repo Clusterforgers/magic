@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BotIcon, CircleAlertIcon, PlusIcon } from 'lucide-react'
 import { useRef } from 'react'
-import { useFitWindow } from '@/components/appChrome'
+import { useFitList } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -34,7 +34,7 @@ export interface PlayPageProps {
  */
 export function PlayPage({ api = sharedApi }: PlayPageProps) {
   usePageTitle('Play')
-  useFitWindow()
+  useFitList()
   const open = useOpenGames(api)
   const join = useJoinGame(api, open.refresh)
   const code = useRef<HTMLInputElement>(null)

@@ -1,5 +1,5 @@
 /** Pure split of the table's height in boss mode: the boss's side, the other heroes' row and your board, each by what it draws. */
-import { ALLY_STRIP_PX, BOSS_SPAN } from './layout'
+import { ALLY_STRIP_PX, BOSS_SPAN, TILE_LINE_PX } from './layout'
 import { POD_CRAMPED_PX } from './cornerFit'
 import { CARD_RUNGS, GROW_SHARE, padded, rungAtMost as drawnRung } from './holdFit'
 import { LANE_LIMITS, highestRung, ladderOf, laneHeight } from './laneFit'
@@ -27,6 +27,8 @@ export const ALLY_ROW_MIN_PX = 120
 export const ALLY_LINE_PX = 68
 /** The height of your row when you have no permanent and no card to play: your pod as a line. */
 export const OWN_LINE_PX = 72
+/** What your row keeps in a room too small for every board, in px: one band of small cards, before the other heroes' tiles take two lines. */
+export const OWN_BAND_PX = 72
 /** What an empty board of yours that still has a hand keeps room for: a few lands, as on any early turn. */
 export const OWN_READY_COUNTS: LaneCounts = { lands: 3, creatures: 1, other: 0 }
 /** What the boss's board keeps room for while its side has no permanent: as yours with a hand, so its first ones move no row. */
@@ -79,7 +81,7 @@ export interface BossSplit {
   opponents: number
   /** The party: the allies' row, the gap and your board. */
   own: number
-  /** The allies' row (`ALLY_STRIP_PX` where the heroes are a strip of tiles); 0 without allies. */
+  /** The allies' row (`ALLY_STRIP_PX` where the heroes are a strip of tiles, `TILE_LINE_PX` where it is one line); 0 without allies. */
   band: number
   /** The boss's card and yours, in px; 0 where nothing fits or no board has a permanent. */
   bossCard: number
@@ -400,8 +402,9 @@ function squeezed(
   const rest = Math.max(0, party - gap)
   // Your board is where you play: it keeps what it needs at the floor first, and the allies' row takes the rest.
   const scaled = allies === 0 ? 0 : rest - Math.min(own, Math.max(0, rest - least))
-  const low = scaled < least
-  const band = input.allies.length === 0 ? 0 : low ? Math.min(ALLY_STRIP_PX, rest) : scaled
+  const low = scaled < least || rest - scaled < OWN_BAND_PX
+  const strip = rest - ALLY_STRIP_PX < OWN_BAND_PX ? TILE_LINE_PX : ALLY_STRIP_PX
+  const band = input.allies.length === 0 ? 0 : low ? Math.min(strip, rest) : scaled
   return { opponents, own: party, band, bossCard: 0, heroCard: 0 }
 }
 

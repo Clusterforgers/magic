@@ -1,5 +1,6 @@
 /** The marks of a narrow compact face (`NARROW_PX`): an icon or a glyph of a few characters that reads whole, the words kept for a screen reader and the tooltip. */
 import {
+  ArrowLeftRight,
   BatteryLow,
   BrickWall,
   CheckCheck,
@@ -15,6 +16,7 @@ import {
   Hourglass,
   Info,
   Layers,
+  LogIn,
   Paperclip,
   Repeat,
   RotateCw,
@@ -23,6 +25,7 @@ import {
   Skull,
   Sparkles,
   Swords,
+  TrendingUp,
   UserRoundCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -57,13 +60,22 @@ const STATUS_ICON: Partial<Record<string, LucideIcon>> = {
   Solved: CheckCheck,
 }
 
+// What came in, grew or changed hands since your last turn, for a card too small for the word.
+const NEWS_ICON = { New: LogIn, Grew: TrendingUp, Taken: ArrowLeftRight } as const
+
+/** The icon of a news label, "Taken" or "2 taken" of a pile. */
+export function newsIcon(label: string): LucideIcon {
+  if (/taken$/i.test(label)) return NEWS_ICON.Taken
+  return /grew$/i.test(label) ? NEWS_ICON.Grew : NEWS_ICON.New
+}
+
 // A count past 99 writes "99+", so a glyph keeps to `GLYPH_MAX` characters.
 function countText(count: number): string {
   return count > 99 ? '99+' : String(count)
 }
 
 /** A status chip as a glyph: its icon, plus the number of a damage, merged, level or sprocket chip. */
-export function statusGlyph(chip: StatusChip): Glyph {
+export function statusGlyph(chip: StatusChip, room = Infinity, fontPx = 0): Glyph {
   const words = chip.label === 'Sick' ? 'Summoning sick' : chip.label
   const damage = /^(\d+) dmg$/.exec(chip.label)
   if (damage !== null)
@@ -74,9 +86,11 @@ export function statusGlyph(chip: StatusChip): Glyph {
   if (level !== null) return { icon: null, text: `L${countText(Number(level[1]))}`, words }
   const sprocket = /^Sprocket (\d)$/.exec(chip.label)?.[1]
   if (sprocket !== undefined) return { icon: Cog, text: sprocket, words: `On sprocket ${sprocket}` }
-  // A short word that says itself needs no sign to learn.
-  if (chip.kind === 'news')
-    return { icon: null, text: chip.label, words: `${chip.label} since your last turn` }
+  // A short word that says itself needs no sign to learn, unless it has no room.
+  if (chip.kind === 'news') {
+    const word = { icon: null, text: chip.label, words: `${chip.label} since your last turn` }
+    return signPx(word, fontPx) <= room ? word : { ...word, icon: newsIcon(chip.label), text: '' }
+  }
   return { icon: STATUS_ICON[chip.label] ?? CircleDot, text: '', words }
 }
 
