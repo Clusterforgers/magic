@@ -48,6 +48,15 @@ function mount(from: ObjectId[], min: number, max: number, text?: string) {
   return { ...table, group, cards, card, confirm, count, chosen, sent, tableCard }
 }
 
+/** A cost of exactly `count` cards from the hand, whose cast can be taken back. */
+function renderCost(count: number) {
+  const table = renderDecision(
+    { ChooseCards: { source, from: hand, min: count, max: count, can_cancel: true } },
+    { fixture },
+  )
+  return { ...table, group: () => screen.getByRole('group', { name: 'Cards to choose from' }) }
+}
+
 describe('the words', () => {
   it.each([
     ['Discard two cards.', 2, 2, 7, `${sourceName}: Discard two cards.`, 'Choose 2 of 7'],
@@ -274,7 +283,12 @@ describe('a choice of several', () => {
     ['Search your library for up to 2 basic land cards.', 'Find nothing'],
     ['Untap up to two lands.', 'Untap none'],
     ['Choose up to one land card to put into your hand.', 'Put none'],
-    ['Choose a spell to cast without paying its mana cost, or none', 'Cast nothing'],
+    ['Choose a spell to cast without paying its mana cost, or none.', 'Cast nothing'],
+    [
+      'Reveal the top 5 cards of your library. You may put any number of permanent cards from among them onto the battlefield.',
+      'Put none',
+    ],
+    ['Look at the top 4 cards of your library. Then exile up to one of them.', 'Exile none'],
     ['Choose up to 2 creatures.', 'Choose none'],
   ])('says for "%s" on its button that a press with nothing chosen is "%s"', async (text, words) => {
     const { confirm, card, user, answer, sent } = mount(hand, 0, 2, text)
@@ -289,6 +303,16 @@ describe('a choice of several', () => {
     await user.click(screen.getByRole('button', { name: words }))
     expect(answer).toHaveBeenCalledTimes(1)
     expect(sent()).toEqual({ ChooseCards: [] })
+  })
+
+  it('has no Confirm for a cost its last card answers, until a button chose the cards', async () => {
+    const { group, answer, user } = renderCost(2)
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    const cards = within(group()).getAllByRole('button')
+    await user.click(must(cards[0]))
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    await user.click(must(cards[1]))
+    expect(answer).toHaveBeenCalledTimes(1)
   })
 
   it('holds a choice of at least one to one card and keeps adding to the most on offer', async () => {
@@ -490,6 +514,39 @@ describe('the table', () => {
     expect(offered.sort()).toEqual([...attackers].sort())
     await user.click(tableCard(attackers[1] as ObjectId))
     expect(sent()).toEqual({ ChooseCards: [attackers[1]] })
+  })
+})
+
+describe('a cost by total ("with total power 3 or more")', () => {
+  it('counts the power and opens Confirm only once it is enough', async () => {
+    const table = renderDecision(
+      {
+        ChooseCards: {
+          source,
+          from: mine,
+          min: 1,
+          max: mine.length,
+          can_cancel: true,
+          total: { most: 3, least: true, values: [2, 1, 1, 1], stat: 'power' },
+        },
+      },
+      { fixture },
+    )
+    const count = (): string =>
+      must(table.container.querySelector('[data-slot="cards-count"]')).textContent ?? ''
+    const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm' })
+    expect(count()).toBe('Total power 0 of at least 3.')
+    await table.user.click(table.card(must(mine[0])))
+    // Said in one place, under a question that stays, and read with it by a screen reader.
+    expect(count()).toBe('Total power 2 of at least 3.')
+    expect(table.text()).toContain('Total power 2 of at least 3.')
+    expect(table.text()).not.toContain('1 card chosen')
+    expect(confirm()).toBeDisabled()
+    await table.user.click(table.card(must(mine[1])))
+    expect(count()).toBe('Total power 3 of at least 3.')
+    expect(confirm()).toBeEnabled()
+    await table.user.click(confirm())
+    expect(table.answer).toHaveBeenCalledWith({ ChooseCards: mine.slice(0, 2) })
   })
 })
 

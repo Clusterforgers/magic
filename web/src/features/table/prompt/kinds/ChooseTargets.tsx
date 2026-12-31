@@ -61,7 +61,7 @@ import { TargetSeat } from '../TargetSeat'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
-import { answersOnPress, answersWhenFull, windowCards } from '../home'
+import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { useTargetTips } from '../targetTip'
@@ -502,6 +502,9 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     )
   })
   const playersAnswer = noRoom && onPress && pending === null
+  // Where the last press answers there is nothing to confirm; only what a button chose for the player waits for it.
+  const ready = divide === undefined ? chosen.length >= min : sharesFit(picked, rule)
+  const answersLast = divide === undefined ? lastPickAnswers(options) : options.can_cancel === true
 
   return (
     <PromptLayout
@@ -625,18 +628,22 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         ) : null
       ) : (
         <>
-          <Button
-            {...anchor('targets.confirm')}
-            className="h-10 min-w-34 px-4"
-            disabled={divide === undefined ? chosen.length < min : !sharesFit(picked, rule)}
-            onClick={() => send(picked)}
-          >
-            {counts !== undefined
-              ? `Confirm X = ${chosen.length}`
-              : chosen.length === 0 && min === 0
-                ? 'Choose none'
-                : 'Confirm targets'}
-          </Button>
+          {!ready && answersLast ? null : (
+            <Button
+              {...anchor('targets.confirm')}
+              // Choosing none is quiet, so it is not taken for the way on.
+              variant={chosen.length === 0 && min === 0 ? 'outline' : 'default'}
+              className="h-10 min-w-34 px-4"
+              disabled={!ready}
+              onClick={() => send(picked)}
+            >
+              {counts !== undefined
+                ? `Confirm X = ${chosen.length}`
+                : chosen.length === 0 && min === 0
+                  ? 'Choose none'
+                  : 'Confirm targets'}
+            </Button>
+          )}
           {home === 'panel' ? null : giveRest}
           <Button
             variant="outline"

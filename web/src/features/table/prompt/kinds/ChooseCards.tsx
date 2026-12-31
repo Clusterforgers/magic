@@ -39,7 +39,7 @@ import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
-import { answersOnPress, answersWhenFull, windowCards } from '../home'
+import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
@@ -220,12 +220,15 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     if (clash === null) answer(partedAnswer(parting, ids))
     else setWarning(clash)
   }
+  const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const asker = askerWords(source?.name)
   const words = asking?.question ?? options.text ?? ''
+  // Until the chosen cards make the total the question stays: the count beside the answers tells how far they are.
+  const short = totalWords !== '' && !legal && chosen.length > 0 && chosen.length >= bounds.lo
   const text =
     warning !== null ? (
       <CostTargetText warning={warning} />
-    ) : chosen.length === 0 ? (
+    ) : chosen.length === 0 || short ? (
       <>
         {cardsAsk(
           asker,
@@ -233,7 +236,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         )}
         <span className="sr-only">
           {' '}
-          {cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
+          {short
+            ? totalWords
+            : cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
         </span>
       </>
     ) : parting !== null ? (
@@ -246,7 +251,6 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     ) : (
       cardsProgress(asker, chosen.length, bounds)
     )
-  const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const progress =
     (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') + (totalWords === '' ? '' : ` · ${totalWords}`)
 
@@ -296,9 +300,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
                 {noneLabel(words)}
               </Button>
             ) : null
-          ) : (
-            // Nothing chosen says what that does, and quietly: a press meant for the main button that stood here a moment ago
-            // must not throw the search away. The width holds either word, so nothing moves with the first pick.
+          ) : !legal && lastPickAnswers({ ...options, min: bounds.lo, max: hi }) ? null : (
+            // The last card answers a cost, so Confirm comes only for what a button chose. Nothing chosen says what that
+            // does, and quietly: a press meant for the main button that stood here a moment ago must not throw the search
+            // away. The width holds either word, so nothing moves with the first pick.
             <Button
               variant={chosen.length === 0 && bounds.lo === 0 && total > 0 ? 'outline' : 'default'}
               className={cn('h-9 px-4', bounds.lo === 0 && 'min-w-32')}
@@ -338,8 +343,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
           aria-hidden="true"
           className="text-xs font-medium text-muted-foreground tabular-nums"
         >
-          {cardsRule(bounds, total)}
-          {progress}
+          {/* Where the total is what must be reached, a number of cards would only mislead. */}
+          {cardsTotal?.least === true ? totalWords : `${cardsRule(bounds, total)}${progress}`}
         </p>
       )}
     </PromptLayout>

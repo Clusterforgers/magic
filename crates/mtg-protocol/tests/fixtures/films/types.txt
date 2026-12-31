@@ -2801,3 +2801,5 @@ Zone|Stack
 + Cause.bound?: Array<[string, Array<Target>]> # optional: older pages leave it out
 + ObjectView.halves?: Array<ManaCost> # optional: older pages leave it out
 + Duration|R611WhileOnTop: unknown # a new variant: no older page holds one
++ Why|Unmet # a new variant: no older page holds one
++ Why|Unmet.needs: string # a new variant: no older page holds one

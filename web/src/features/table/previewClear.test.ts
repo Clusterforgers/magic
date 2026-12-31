@@ -301,6 +301,46 @@ describe('fitClear on a Delves boss table with a strip edge to edge', () => {
   )
 })
 
+describe('fitClear beside the cards a question offers', () => {
+  /** A question's window of `count` cards in a row from `left`, with its answer at the bottom right. */
+  const offer = (view: Viewport, left: number, count: number): ClearBox[] => [
+    ...Array.from({ length: count }, (_, at) => ({
+      ...rect(left + at * 76, 135, left + at * 76 + 70, 231),
+      kind: 'choice' as const,
+    })),
+    { ...rect(view.width - 88, view.height - 50, view.width - 8, view.height - 6), kind: 'primary' },
+  ]
+  const covered = (fit: ReturnType<typeof fitClear>, view: Viewport, clear: readonly ClearBox[]): number =>
+    clear.filter((box) => box.kind === 'choice' && meets(panelBox(fit, view), box)).length
+
+  it.each([
+    ['a phone on its side', 844, 390, 231, 5],
+    ['a phone on its side, few cards', 844, 390, 330, 2],
+    ['a laptop', 1280, 720, 330, 8],
+    ['a wide window', 1400, 900, 400, 8],
+  ])('leaves every card of the window free on %s, whichever is read', (_name, width, height, left, count) => {
+    const view = { width, height }
+    const clear = offer(view, left, count)
+    for (const shown of clear.filter((box) => box.kind === 'choice')) {
+      for (const room of [{ sheet: true }, { slim: true }, { info: 284, sheet: true }]) {
+        const fit = fitClear(shown, view, clear, [], room)
+        expect(covered(fit, view, clear)).toBe(0)
+        expect(touches(fit, view, [must(clear.at(-1))])).toBe(false)
+        expect(fit.picture).toBeGreaterThanOrEqual(160)
+      }
+    }
+  })
+
+  it('keeps its size and covers the fewest where the cards fill the window', () => {
+    const view = { width: 844, height: 390 }
+    const clear = offer(view, 40, 10)
+    const shown = must(clear[8])
+    const fit = fitClear(shown, view, clear)
+    fullSize(fit, shown, view)
+    expect(covered(fit, view, clear)).toBeLessThanOrEqual(4)
+  })
+})
+
 describe('fitClear on a phone', () => {
   const view = { width: 390, height: 844 }
 

@@ -54,8 +54,9 @@ fn separate(
             left.clone(),
             (0, left.len()),
             format!(
-                "Separate into {} piles: choose the cards of the pile \"{name}\".",
-                piles.len()
+                "Separate into {} piles: choose the cards of the {} pile.",
+                piles.len(),
+                name.replace('_', "-")
             ),
         )?;
         left.retain(|id| !pile.contains(id));

@@ -190,11 +190,15 @@ describe('words', () => {
   it('names what is divided', () => {
     expect(sharedNoun(divide)).toBe('damage')
     expect(sharedNoun({ total: 4, text: 'Divide 4 counters among the targets.' })).toBe('counters')
+    expect(sharedNoun({ total: 4, text: 'Divide 4 +1/+1 counters among the targets.' })).toBe(
+      '+1/+1 counters',
+    )
     expect(shareTip('damage', 2, 0, 3)).toBe('Press to give it 1 damage · 2 destroys it')
     expect(shareTip('damage', 2, 1, 2)).toBe('Press to give it 1 more · 2 destroys it')
     expect(shareTip('damage', 2, 2, 1)).toBe('Press to give it 1 more')
     expect(shareTip('damage', 2, 1, 0)).toBe('Press to take it back')
     expect(shareTip('counters', undefined, 0, 1)).toBe('Press to give it 1 counter')
+    expect(shareTip('+1/+1 counters', undefined, 0, 1)).toBe('Press to give it 1 +1/+1 counter')
   })
 
   it.each<[Shares, ShareRule, string]>([

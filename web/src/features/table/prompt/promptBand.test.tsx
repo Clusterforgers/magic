@@ -29,6 +29,20 @@ describe('the homes', () => {
     )
   })
 
+  it("lets the count of the cards chosen wrap in a phone's bar, never cut the words of an answer", () => {
+    const answers = "&[data-home='bar'] > [data-slot='prompt-actions']"
+    expect(blockAfter(home, `${answers}:has(> [data-slot='cards-count']) > button {`)).toMatch(
+      /flex:\s*1 0 auto/,
+    )
+    expect(blockAfter(home, `${answers} > [data-slot='cards-count'] {`)).toMatch(/flex:\s*1 1 0/)
+  })
+
+  it("gives the steps already answered a line of their own over a question of two lines in a phone's bar", () => {
+    const steps = blockAfter(home, 'The steps already answered stand whole over a question of two lines')
+    expect(blockAfter(steps, "[data-slot='prompt-text'] {")).toMatch(/line-height:\s*1\.125rem/)
+    expect(blockAfter(steps, "[data-slot='home-stops'] > button {")).toMatch(/height:\s*2rem/)
+  })
+
   it("keeps the panel's answers last, the primary growing to the row's width", () => {
     expect(blockAfter(home, "&[data-home='panel'] > [data-slot='prompt-actions'] {")).toMatch(
       /position:\s*sticky;[\s\S]*flex-wrap:\s*wrap-reverse/,

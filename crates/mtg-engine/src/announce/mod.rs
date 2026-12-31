@@ -987,6 +987,7 @@ impl Pending {
             ability,
             trigger,
             x: self.choices.x,
+            modes: &self.choices.modes,
             targets: &self.choices.targets,
         })
     }
@@ -1011,6 +1012,8 @@ pub struct Announcing<'a> {
     pub trigger: Option<&'a Triggered>,
     /// The X announced for it, once it is.
     pub x: Option<u32>,
+    /// The modes chosen for it so far, by their place in the list.
+    pub modes: &'a [usize],
     /// The targets chosen for it so far, by specification.
     pub targets: &'a [Vec<Target>],
 }

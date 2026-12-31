@@ -98,10 +98,10 @@ Round 5
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
 - [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
-- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4; `spare` and the engine's `mana_cost::spent` follow one rule, so the case needs a game that shows it)
-- [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
-- [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
-- [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
+- [ ] (ui91a) A free cast whose condition the card writer has no words for (22 cards, mostly traps: `WORDLESS` in `barred_options.rs`) names what would open it; the others say it ("Only if you control a commander")
+- [ ] (ui91b) A search of "your library and/or graveyard" asks for its card with both places open, and asks which places only where that hides something
+- [ ] (ui91c) A player who separates permanents into three or more piles goes back to an earlier pile, since nothing hidden is shown between them (`r112_piles.rs` asks each pile on its own and the choice is made while resolving)
+- [ ] (ui91d) An additional cost paid any number of times takes its cards in one question, as X that counts targets does, in place of a number and then its cards
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
 - [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words

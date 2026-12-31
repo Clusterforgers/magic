@@ -176,7 +176,8 @@ describe('choosing', () => {
     const { choose, answer } = mount({ seats: 2, legal, min, max })
     const own = document.querySelector('[data-slot="no-target"]')
     const buttons = screen.queryAllByRole('button', { name: /^(Confirm targets|Choose none)$/ })
-    expect(buttons.filter((button) => button !== own)).toHaveLength(press ? 0 : 1)
+    // An exact number is answered by its last press: no button stands there that could never be pressed.
+    expect(buttons.filter((button) => button !== own)).toHaveLength(press || min === max ? 0 : 1)
     expect(own !== null).toBe(press && min === 0)
     await choose(1)
     if (press) expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [legal[1]] } })
@@ -196,7 +197,8 @@ describe('choosing', () => {
       const table = withSpec(spec)
       const { options, marks, hasCard, listed, chosen, confirm, choose, text, answer, user } = table
       const picks = Math.min(spec.max, options.legal.length)
-      const waiting = (): boolean => confirm().matches(':disabled')
+      const waiting = (): boolean =>
+        spec.min === spec.max && chosen().length < spec.min ? true : confirm().matches(':disabled')
       expect(waiting()).toBe(spec.min > 0)
       for (let i = 0; i < picks; i += 1) {
         await choose(i)
@@ -347,8 +349,31 @@ describe('the sentence and the way out', () => {
     expect(text()).toBe('A triggered ability: choose target creature.')
   })
 
-  it('offers Confirm only once enough are chosen, and says how many more it takes', async () => {
-    const { text, confirm, choose } = mount({ ...two, min: 2, max: 2 }, { wording: '' })
+  it.each([true, false])(
+    'offers Confirm for an exact number that can be taken back (%s) only once it can be pressed',
+    async (can_cancel) => {
+      const { confirm, choose } = mount({ ...two, min: 2, max: 2 }, { wording: '', can_cancel })
+      const there = (): boolean => screen.queryByRole('button', { name: 'Confirm targets' }) !== null
+      expect(there()).toBe(!can_cancel)
+      await choose(0)
+      expect(there()).toBe(!can_cancel)
+      await choose(1)
+      expect(confirm()).toBeEnabled()
+    },
+  )
+
+  it('is quiet while it would choose none, and the main button once it sends a target', async () => {
+    const { confirm, choose } = mount({ ...two, min: 0, max: 2 }, { can_cancel: false, triggered: true })
+    expect(confirm()).toHaveAttribute('data-variant', 'outline')
+    await choose(0)
+    expect(confirm()).toHaveAttribute('data-variant', 'default')
+  })
+
+  it('keeps Confirm shut until enough are chosen, and says how many more it takes', async () => {
+    const { text, confirm, choose } = mount(
+      { ...two, min: 2, max: 2 },
+      { wording: '', can_cancel: false, triggered: true },
+    )
     expect(confirm()).toBeDisabled()
     await choose(0)
     expect(text()).toContain('1 of 2 targets chosen. Choose 1 more.')

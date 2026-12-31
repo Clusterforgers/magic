@@ -90,7 +90,7 @@ pub struct AskingView {
     #[ts(optional)]
     pub no: Option<String>,
     /// What each option gives, in the order of the options, for a choice of words that say nothing by themselves ("Khans or
-    /// Dragons"); left out for any other question.
+    /// Dragons") and for a vote ("each vote, investigate"), empty where the card says nothing of one; left out for any other question.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<String>>", optional)]
     pub gives: Vec<String>,
@@ -282,9 +282,17 @@ impl AskingView {
         } else {
             view.question = view
                 .question_of(state, decision, announcing)
-                .or_else(|| view.kept_for(state, decision));
+                .or_else(|| view.kept_for(state, decision, announcing));
+            if let Some(cost) = view.x_costs(state, decision, announcing) {
+                view.question = view
+                    .question
+                    .map(|question| question::x_with_cost(&question, &cost));
+            }
         }
         view.gives = view.given_by(state, decision);
+        if view.gives.is_empty() {
+            view.gives = view.votes_give(decision);
+        }
         view.as_one = as_one(state, decision);
         if !foreign && !view.asks_of_several() {
             view.name_what_is_meant(state, viewer, decision, announcing);
@@ -302,6 +310,30 @@ impl AskingView {
         view.asks_for_one_of_two(state, viewer, decision);
         view.places = view.places_of(state, decision);
         Some(view)
+    }
+
+    /// What a vote for each option does, an empty text for one the card says nothing of; empty for any other question.
+    fn votes_give(&self, decision: &Decision) -> Vec<String> {
+        let (DecisionKind::ChooseOption(options), Some(text)) = (&decision.kind, &self.text) else {
+            return Vec::new();
+        };
+        if !options.text.starts_with("Vote for ") {
+            return Vec::new();
+        }
+        let given: Vec<String> = options
+            .options
+            .iter()
+            .map(|option| match option {
+                ChoiceOption::Label(word) | ChoiceOption::Secret(word) => {
+                    question::vote_gives(text, word).unwrap_or_default()
+                }
+                _ => String::new(),
+            })
+            .collect();
+        if given.iter().all(String::is_empty) {
+            return Vec::new();
+        }
+        given
     }
 
     /// What each word chosen as the card enters gives it; empty unless the card says so of every one.
@@ -327,8 +359,61 @@ impl AskingView {
         all.unwrap_or_default()
     }
 
+    /// The face of the card that asks, `source` where the view names no other.
+    fn face_of<'a>(&self, state: &'a GameState, source: ObjectId) -> Option<&'a CardDefinition> {
+        let card = state.object(self.source.unwrap_or(source))?.card();
+        let mut faces = card.each_face();
+        Some(faces.find(|face| face.name == self.name).unwrap_or(card))
+    }
+
+    /// The words of each rule of `face`.
+    fn lines_of(&self, face: &CardDefinition) -> Vec<String> {
+        let words = |rules: &Arc<Ability>| {
+            rules_words_of(rules)
+                .map(|words| named(&words, &self.name))
+                .or_else(|| Some(face.printed_line(rules)?.text.clone()))
+        };
+        face.rules.iter().filter_map(words).collect()
+    }
+
+    /// What the X being announced costs beside mana, for its question.
+    fn x_costs(
+        &self,
+        state: &GameState,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<String> {
+        let DecisionKind::ChooseNumber(options) = &decision.kind else {
+            return None;
+        };
+        if options.text != "Choose a value for X." || self.name.is_empty() {
+            return None;
+        }
+        match announcing {
+            Some(announcing) if announcing.trigger.is_some() => return None,
+            Some(announcing) if announcing.ability.is_some() => {
+                return question::x_paid_for_ability(self.text.as_deref()?);
+            }
+            Some(_) => {}
+            // A permanent spell without a text of its own is announced without rules; one on the battlefield is not cast.
+            None => {
+                let zone = state.object(options.source)?.zone();
+                if self.resolving || zone == Zone::Battlefield {
+                    return None;
+                }
+            }
+        }
+        let face = self.face_of(state, options.source)?;
+        question::x_paid_for_spell(&self.lines_of(face), &self.name)
+    }
+
     /// The question of a choice the card keeps, or of the X it is cast for, with the line of the card that reads it.
-    fn kept_for(&self, state: &GameState, decision: &Decision) -> Option<String> {
+    fn kept_for(
+        &self,
+        state: &GameState,
+        decision: &Decision,
+        announcing: Option<&Announcing<'_>>,
+    ) -> Option<String> {
         let (source, text) = match &decision.kind {
             DecisionKind::ChooseOption(options) => (options.source, &options.text),
             DecisionKind::ChooseNumber(options) => (options.source, &options.text),
@@ -340,22 +425,17 @@ impl AskingView {
         }
         // What asks as it resolves reads the choice itself, whatever else its card does.
         let own = self.text.iter().filter(|_| self.resolving).cloned();
-        let source = state.object(self.source.unwrap_or(source))?;
-        let card = source.card();
-        let face = card
-            .each_face()
-            .find(|face| face.name == self.name)
-            .unwrap_or(card);
-        let printed = face
-            .rules
-            .iter()
-            .filter(|_| !self.resolving)
-            .filter_map(|rules| {
-                rules_words_of(rules)
-                    .map(|words| named(&words, &self.name))
-                    .or_else(|| Some(face.printed_line(rules)?.text.clone()))
-            });
-        let lines: Vec<String> = own.chain(printed).collect();
+        let face = self.face_of(state, source)?;
+        let printed = if self.resolving {
+            Vec::new()
+        } else {
+            self.lines_of(face)
+        };
+        let chosen = announcing.map_or(&[][..], |announcing| announcing.modes);
+        let lines: Vec<String> = own
+            .chain(printed)
+            .map(|line| question::of_modes(&line, chosen).unwrap_or(line))
+            .collect();
         if text == "Choose a value for X." {
             return question::x_kept_for(&lines, &self.name)
                 .or_else(|| Some(format!("Choose X for {}.", self.name)));
@@ -611,13 +691,17 @@ impl AskingView {
         } else {
             format!("seat {}", controller.index() + 1)
         };
+        // The X is read in the modes chosen, whatever the others do with it.
+        let of_modes = announcing
+            .filter(|_| matches!(decision.kind, DecisionKind::ChooseNumber(_)))
+            .and_then(|announcing| question::of_modes(self.text.as_deref()?, announcing.modes));
         question::question(
             &decision.kind,
             &question::Asked {
                 chosen: chosen
                     .as_ref()
                     .map(|(names, several)| (names.as_str(), *several)),
-                text: self.text.as_deref(),
+                text: of_modes.as_deref().or(self.text.as_deref()),
                 clause: self.clause,
                 name: &self.name,
                 own: controller == decision.player,
@@ -1489,6 +1573,62 @@ mod tests {
         let (start, end) = clause_of(text, question)?;
         let units: Vec<u16> = text.encode_utf16().collect();
         String::from_utf16(&units[start as usize..end as usize]).ok()
+    }
+
+    /// The words of the rules of each built-in card with one whose data holds `mark`, by its name.
+    fn cards_with(mark: &str) -> Vec<(String, Vec<String>)> {
+        let holds = |source: &mtg_cards::load::Source| source.text.contains(mark);
+        let sources = mtg_cards::builtin::sources().into_iter();
+        sources
+            .filter(|source| !source.path.contains("tokens/") && holds(source))
+            .flat_map(|source| {
+                let card: mtg_cards::card::Card = serde_json::from_str(&source.text).unwrap();
+                card.faces
+            })
+            .map(|face| {
+                let words = |rules| rules_words_of(rules).map(|words| named(&words, &face.name));
+                let lines = face.abilities.iter().filter_map(words).collect();
+                (face.name.clone(), lines)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_x_a_card_asks_beside_mana_is_named_in_its_question() {
+        let mut read = 0;
+        for (name, lines) in cards_with("AdditionalCost") {
+            let opens = format!("As an additional cost to cast {name}, ");
+            let costs = lines.iter().filter_map(|line| line.strip_prefix(&opens));
+            // An X inside a mana symbol is paid with the mana.
+            for cost in costs.filter(|cost| cost.contains(" X ") && !cost.starts_with("you may ")) {
+                let named = question::x_paid_for_spell(&lines, &name);
+                assert_eq!(named.as_deref(), Some(cost.trim_end_matches('.')), "{name}");
+                read += 1;
+            }
+        }
+        assert!(read >= 20, "only {read} cards ask for an X beside mana");
+    }
+
+    #[test]
+    fn every_word_a_card_votes_for_says_what_the_vote_does() {
+        let mut read = 0;
+        for (name, lines) in cards_with("\"Vote\"") {
+            for line in &lines {
+                let Some((_, rest)) = line.split_once("each player votes for ") else {
+                    continue;
+                };
+                let Some((one, rest)) = rest.split_once(" or ") else {
+                    continue;
+                };
+                let (other, _) = rest.split_once(". ").unwrap();
+                for word in [one, other] {
+                    let gives = question::vote_gives(line, word);
+                    assert!(gives.is_some(), "{name}: nothing for {word} in {line:?}");
+                    read += 1;
+                }
+            }
+        }
+        assert!(read >= 10, "only {read} words are voted for");
     }
 
     #[rstest]

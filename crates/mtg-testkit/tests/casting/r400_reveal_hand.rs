@@ -75,9 +75,9 @@ fn r400_land_grant_reveals_a_hand_without_lands(
                 assert!(
                     ways(&driver)?
                         .iter()
-                        .any(|way| way.starts_with("Cast for Reveal your hand"))
+                        .any(|way| way.starts_with("Reveal your hand"))
                 );
-                choose_way(&mut driver, "Cast for Reveal your hand")?;
+                choose_way(&mut driver, "Reveal your hand")?;
             }
             DecisionKind::PayMana(_) => {
                 pay(&mut driver)?;

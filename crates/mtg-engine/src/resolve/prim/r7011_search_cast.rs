@@ -151,7 +151,8 @@ fn question(cx: &Cx<'_>, player: PlayerId, offered: Vec<ObjectId>) -> Decision {
             from: offered,
             min: 0,
             max: 1,
-            text: "Choose a card to cast from your library while you search it, or none".to_owned(),
+            text: "Choose a card to cast from your library while you search it, or none."
+                .to_owned(),
             can_cancel: false,
             one_per_name: false,
             total: None,

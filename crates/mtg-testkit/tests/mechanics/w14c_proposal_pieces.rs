@@ -204,8 +204,8 @@ fn w14c_cast(
 }
 
 #[rstest]
-#[case::crash_for_a_mountain("Crash", "Sol Ring", "Cast for Sacrifice", 20, false)]
-#[case::snuff_out_for_life("Snuff Out", "Bear", "Cast for Pay 4 life", 16, true)]
+#[case::crash_for_a_mountain("Crash", "Sol Ring", "Sacrifice", 20, false)]
+#[case::snuff_out_for_life("Snuff Out", "Bear", "Pay 4 life", 16, true)]
 fn w14c_a_spell_is_cast_for_its_alternative_cost(
     #[values(2, 3, 4)] seats: usize,
     #[case] spell: &str,

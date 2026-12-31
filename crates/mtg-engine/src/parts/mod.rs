@@ -1702,27 +1702,59 @@ impl Pick {
         (count, count)
     }
 
-    /// The total the question for this pick states, the values in the order of `candidates`: the mana values a pick by
-    /// exact total must make ("with total mana value X"), so whoever answers can find a set it takes; none for any
-    /// other pick.
+    /// The total the question for this pick states, the values in the order of `candidates`, so whoever answers sees how
+    /// far a set goes: the mana values that must make exactly the total ("with total mana value X"), the power, mana
+    /// values or card types that must reach the least ("with total power 3 or more"); none for any other pick.
     pub(crate) fn r6702_cards_total(
         &self,
         state: &GameState,
         candidates: &[ObjectId],
     ) -> Option<Box<CardsTotal>> {
-        if !self.r6702_total {
-            return None;
-        }
-        let value =
-            |id: &ObjectId| i32::try_from(evidence::value_of(state, *id)).unwrap_or(i32::MAX);
+        let small = |value: u32| i32::try_from(value).unwrap_or(i32::MAX);
+        let values = |of: &dyn Fn(ObjectId) -> u32| -> Vec<i32> {
+            candidates.iter().map(|id| small(of(*id))).collect()
+        };
+        let (values, kinds, stat) = match self.kind {
+            _ if self.r6702_total => (
+                values(&|id| evidence::value_of(state, id)),
+                Vec::new(),
+                "mana value",
+            ),
+            Kind::TapPower => (
+                values(&|id| tap::power_of(state, id, self.r122_crew)),
+                Vec::new(),
+                "power",
+            ),
+            Kind::Evidence | Kind::R6703TotalValue(_) => {
+                let symbols = self.p160_symbols();
+                (
+                    values(&|id| evidence::p160_total(state, &[id], symbols)),
+                    Vec::new(),
+                    if symbols.is_some() {
+                        "mana symbols"
+                    } else {
+                        "mana value"
+                    },
+                )
+            }
+            Kind::R5511CardTypes => (
+                Vec::new(),
+                candidates
+                    .iter()
+                    .map(|id| r5511_card_types::type_bits(state, *id))
+                    .collect(),
+                "card types",
+            ),
+            _ => return None,
+        };
         Some(Box::new(CardsTotal {
             most: i32::try_from(self.count).unwrap_or(i32::MAX),
-            exact: true,
-            least: false,
+            exact: self.r6702_total,
+            least: !self.r6702_total,
             or_none: false,
-            kinds: Vec::new(),
-            values: candidates.iter().map(value).collect(),
-            stat: "mana value".to_owned(),
+            kinds,
+            values,
+            stat: stat.to_owned(),
         }))
     }
 

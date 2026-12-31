@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::value::Condition;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
@@ -59,6 +60,7 @@ fn told(why: &Why, short: Option<&ManaCost>) -> String {
         (Some(short), _) => format!("needs {short}"),
         (None, Why::Part { needs }) => needs.clone(),
         (None, Why::Target { needs, .. } | Why::Host { needs, .. }) => format!("no {needs}"),
+        (None, Why::Unmet { needs }) => format!("only if {needs}"),
         (None, other) => format!("{other:?}"),
     }
 }
@@ -123,7 +125,7 @@ fn lines(driver: &Driver) -> Vec<String> {
 #[case::dash("Zurgo Bellstriker", "R", &["Cast for {R}", "Dash {1}{R}: needs {1}"])]
 #[case::face_down("Nantuko Vigilante", "GGG", &["Cast for {3}{G}: needs {1}", "Cast face down for {3}"])]
 #[case::cleave("Dread Fugue", "B", &["Cast for {B}", "Cleave {2}{B}: needs {2}"])]
-#[case::spectacle_unmet("Skewer the Critics", "RRR", &["Cast for {2}{R}", "Spectacle {R}: OwnCondition"])]
+#[case::spectacle_unmet("Skewer the Critics", "RRR", &["Cast for {2}{R}", "Spectacle {R}: only if an opponent lost life this turn"])]
 // Two sides of one card.
 #[case::adventure("Aquatic Alchemist // Bubble Up", "UU", &["Aquatic Alchemist {1}{U}", "Bubble Up {2}{U}: needs {1}"])]
 #[case::adventure_alone("Virtue of Loyalty // Ardenvale Fealty", "WW", &["Virtue of Loyalty {3}{W}{W}: needs {3}", "Ardenvale Fealty {1}{W}"])]
@@ -139,6 +141,82 @@ fn the_question_names_every_option_and_bars_what_cannot_be_chosen(
     driver.begin_cast(begins(name))?;
     assert_eq!(lines(&driver), wanted);
     Ok(())
+}
+
+/// A way of a card that is closed names the condition that would open it.
+#[rstest]
+#[case::a_commander("Flawless Maneuver", "WWW", "you control a commander")]
+#[case::surge(
+    "Boulder Salvo",
+    "RRRRR",
+    "you or a teammate cast another spell this turn"
+)]
+#[case::another_turn("Force of Despair", "BBB", "it's not your turn")]
+#[case::prowl(
+    "Knowledge Exploitation",
+    "UUUUUUU",
+    "a creature of its kind you control dealt combat damage to a player this turn"
+)]
+fn a_closed_way_names_its_condition(
+    #[values(2, 3, 4)] players: usize,
+    #[case] name: &str,
+    #[case] mine: &str,
+    #[case] needs: &str,
+) -> Result<(), ScriptError> {
+    let mut driver = holding(players, Step::Main1, name, mine);
+    driver.begin_cast(name)?;
+    let told = lines(&driver);
+    assert!(
+        told.len() == 2 && told[1].ends_with(&format!(": only if {needs}")),
+        "{told:?}"
+    );
+    Ok(())
+}
+
+/// The free casts of the corpus whose condition has no words yet: their line says only that it is not met.
+const WORDLESS: [&str; 22] = [
+    "Archive Trap",
+    "Arrow Volley Trap",
+    "Baloth Cage Trap",
+    "Blasphemous Edict",
+    "Cobra Trap",
+    "Inferno Trap",
+    "Lavaball Trap",
+    "Lethargy Trap",
+    "Mindbreak Trap",
+    "Needlebite Trap",
+    "Nemesis Trap",
+    "Once Upon a Time",
+    "Patrician's Scorn",
+    "Permafrost Trap",
+    "Pitfall Trap",
+    "Ravenous Trap",
+    "Refraction Trap",
+    "Ricochet Trap",
+    "Runeflare Trap",
+    "Slingbow Trap",
+    "Summoning Trap",
+    "Whiplash Trap",
+];
+
+/// A new card whose free cast sets a condition has words for it.
+#[test]
+fn every_condition_of_a_free_cast_has_words() {
+    let corpus = mtg_testkit::corpus::corpus().unwrap();
+    let silent: Vec<&str> = corpus
+        .names()
+        .filter(|name| {
+            corpus.card(name).is_ok_and(|card| {
+                card.rules.iter().any(|rule| {
+                    matches!(&**rule, Ability::FreeCast { condition: Some(condition), .. }
+                        if !matches!(condition, Condition::Not(_))
+                            && mtg_cards::compile::condition_text(condition).is_none())
+                })
+            })
+        })
+        .filter(|name| !WORDLESS.contains(name))
+        .collect();
+    assert!(silent.is_empty(), "{silent:?}");
 }
 
 /// The whole cost is told with an extra cost that is short of mana as with one that can be paid.

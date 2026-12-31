@@ -76,10 +76,18 @@ fn a_short_pick_of_a_cost_paid_on_resolution_is_refused(
         driver.answer_passively()?;
     }
     driver.answer(Answer::YesNo(YesNoChoice(true)))?;
-    assert!(matches!(
-        driver.decision()?.kind,
-        DecisionKind::ChooseCards(_)
-    ));
+    let DecisionKind::ChooseCards(options) = &driver.decision()?.kind else {
+        panic!("the cost asks for its cards");
+    };
+    let total = options
+        .total
+        .as_ref()
+        .expect("the question counts the total");
+    let stat = if evidence { "mana value" } else { "power" };
+    assert_eq!(
+        (total.most, total.least, total.stat.as_str()),
+        (4, true, stat)
+    );
     let before = driver.state().state_hash();
     let error = driver
         .answer(Answer::ChooseCards(CardsChoice(vec![object(

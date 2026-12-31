@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf } from '@/test-utils/combatTable'
-import { apartWords, equalCards, equalNames, pressedOf } from './equalCards'
+import { apartWords, equalCards, equalNames, pressedOf, zoneWords } from './equalCards'
 
 const fixture = fixtureOf(2)
 const model = must(fixture.view.objects.find((object) => object.id === creaturesOf(fixture, 0)[0]))
@@ -83,5 +83,26 @@ describe('a press on a group', () => {
     ['skips a card that is shut', [1], (id) => id === 3, false, 3],
   ])('%s', (_, chosen, open, single, expected) => {
     expect(pressedOf(group, chosen, open, single)).toBe(expected)
+  })
+})
+
+describe('zoneWords', () => {
+  const lie = (...zones: ObjectView['zone'][]) => {
+    const objects = views(zones.length, Object.fromEntries(zones.map((zone, at) => [at + 1, { zone }])))
+    return [...objects.keys()].map((id) => zoneWords([...objects.keys()], objects).get(id))
+  }
+
+  it.each<[string, ObjectView['zone'][], (string | undefined)[]]>([
+    ['one zone', [{ Library: 0 }, { Library: 0 }], [undefined, undefined]],
+    ['a library and a graveyard', [{ Graveyard: 0 }, { Library: 0 }], ['graveyard', undefined]],
+    ['a hand and a graveyard', [{ Hand: 0 }, { Graveyard: 0 }], [undefined, 'graveyard']],
+    [
+      'the table, a graveyard and exile',
+      ['Battlefield', { Graveyard: 0 }, 'Exile'],
+      [undefined, 'graveyard', 'exile'],
+    ],
+    ['the graveyards of two players', [{ Graveyard: 0 }, { Graveyard: 1 }], [undefined, undefined]],
+  ])('says for %s where the cards lie that are not in the first', (_, zones, words) => {
+    expect(lie(...zones)).toEqual(words)
   })
 })

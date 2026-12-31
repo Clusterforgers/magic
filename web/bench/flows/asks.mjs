@@ -4,7 +4,7 @@
  */
 import { castAt } from '../lib/table.mjs'
 import { ALL_SHOWN } from './options.mjs'
-import { bo, duel, gone, life, on, tapped } from './told.mjs'
+import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** How much to pay is asked with whether to pay. */
 const AMOUNT_ASKED = 'ac4b1da1d'
@@ -22,6 +22,8 @@ const GOALS_SAID = '5c2b74949'
 const NONE_SAID = '567c31f231'
 /** The button of a target question left open says what it does, "Choose none". */
 const NONE_CHOSEN = '1149745f8'
+/** The first numbers of a wide range are buttons from here on. */
+const X_BY_BUTTON = '4741d9aef'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
@@ -516,5 +518,104 @@ export const ASKS = [
     steps: ['css [data-answer=yes]'],
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => life(view, 1) === 19,
+  },
+  {
+    id: 'x-paid-in-life',
+    goal: 'Cast Toxic Deluge so that every creature gets -3/-3.',
+    asks: CAST,
+    weight: 2,
+    kinds: ['Priority', 'ChooseNumber', 'PayMana'],
+    table: duel({ hand: ['Toxic Deluge', 'Opt'], battlefield: ['Swamp*3', 'Craw Wurm'] }, rich),
+    ways: [
+      {
+        name: 'counted up in the field',
+        until: X_BY_BUTTON,
+        steps: [
+          'hand Toxic Deluge',
+          'button More',
+          'button More',
+          'button More',
+          'button X = 3',
+          PAY,
+          'pass',
+        ],
+      },
+      {
+        name: 'a button for each number',
+        since: X_BY_BUTTON,
+        steps: ['hand Toxic Deluge', 'button 3|3, total cost*', PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) =>
+      life(view, 0) === 17 && gone(view, 'Centaur Courser') && on(view, 'Craw Wurm').length === 1,
+  },
+  {
+    id: 'crew-by-power',
+    goal: 'Crew Shorikai, Genesis Engine with your Serra Angel, Craw Wurm and Grizzly Bears.',
+    asks: /land|cast|play|main|use/i,
+    weight: 2,
+    kinds: ['Priority', 'ChooseCards'],
+    table: duel(
+      {
+        hand: ['Opt'],
+        battlefield: [
+          'Island*2',
+          'Shorikai, Genesis Engine',
+          'Serra Angel',
+          'Craw Wurm',
+          'Grizzly Bears',
+          'Llanowar Elves',
+        ],
+      },
+      rich,
+    ),
+    steps: [
+      'card Shorikai, Genesis Engine',
+      'css [data-slot=ability-chooser] [role=menuitem] >> nth=1',
+      'card Serra Angel',
+      'card Craw Wurm',
+      'card Grizzly Bears @0',
+      'button Confirm',
+      'pass',
+    ],
+    fewest: { clicks: 5, questions: 2 },
+    done: ({ view }) =>
+      ['Serra Angel', 'Craw Wurm', 'Grizzly Bears'].every((name) => on(view, name, 0).every(tapped)),
+  },
+  {
+    id: 'vote-for-a-word',
+    goal: 'Cast Capital Punishment and vote so that each opponent discards cards.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseOption'],
+    table: four({ hand: ['Capital Punishment'], battlefield: ['Swamp*6'] }, rich),
+    steps: ['hand Capital Punishment', PAY, 'button Taxes*|taxes*'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ answers }) => last(answers, 'ChooseOption') !== undefined,
+  },
+  {
+    id: 'keep-within-power',
+    goal: 'Cast Slaughter the Strong and keep your Grizzly Bears and Llanowar Elves.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'PayMana', 'ChooseCards'],
+    table: duel(
+      {
+        hand: ['Slaughter the Strong', 'Opt'],
+        battlefield: ['Plains*3', 'Serra Angel', 'Grizzly Bears', 'Llanowar Elves'],
+      },
+      { hand: ['Forest'], battlefield: ['Forest*2'] },
+    ),
+    steps: [
+      'hand Slaughter the Strong',
+      PAY,
+      'card Grizzly Bears',
+      'card Llanowar Elves',
+      'button Confirm',
+      'pass',
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ view }) => gone(view, 'Serra Angel') && on(view, 'Grizzly Bears', 0).length === 1,
   },
 ]

@@ -224,7 +224,7 @@ fn question(
             from: offered.iter().map(|(id, _)| *id).collect(),
             min: 0,
             max: 1,
-            text: format!("Choose a spell to cast{paying}{budget}, or none"),
+            text: format!("Choose a spell to cast{paying}{budget}, or none."),
             can_cancel: false,
             one_per_name: false,
             total: None,

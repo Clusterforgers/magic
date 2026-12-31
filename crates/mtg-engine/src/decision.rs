@@ -376,6 +376,12 @@ pub enum Why {
     /// A condition the card or ability sets for itself does not hold ("Cast this spell only during combat", "Activate
     /// only if ...").
     OwnCondition,
+    /// The condition of a way to cast the card, which does not hold now, as the card says it after "if" ("you control a
+    /// commander", "an opponent lost life this turn").
+    Unmet {
+        /// What must hold.
+        needs: String,
+    },
     /// The ability asks for counters its source does not hold yet ("12+ |" of a station card, "Activate only if ... has
     /// three or more charge counters on it").
     Counters {

@@ -27,7 +27,7 @@ import { PromptCard } from './PromptCard'
 import type { PromptCardSize } from './PromptCard'
 import { useRestingPreview } from './restingPreview'
 import { usePromptKeys } from './usePromptKeys'
-import { apartWords, equalCards, pressedOf } from './equalCards'
+import { apartWords, equalCards, pressedOf, zoneWords } from './equalCards'
 import { CHOICE_OVER, useRootMark } from '../useRootMark'
 import { shownTwins, twinNumbers, twinStyle } from './twins'
 
@@ -156,7 +156,12 @@ export function CardChoices({
   const cards = useMemo(() => equal.map((group) => group.head), [equal])
   // What a card wears or has exiled is seldom on offer itself, so its name comes from the table.
   const table = usePlay((state) => state.objectsById)
-  const apart = useMemo(() => apartWords(equal, objects, (id) => table[id]?.name), [equal, objects, table])
+  const apart = useMemo(() => {
+    const words = apartWords(equal, objects, (id) => table[id]?.name)
+    for (const [id, zone] of zoneWords(cards, objects))
+      words.set(id, [zone, ...(words.has(id) ? [words.get(id)] : [])].join(', '))
+    return words
+  }, [equal, cards, objects, table])
   const total = cards.length
   const fit = useMemo(() => stripCardWidth(total), [total])
   const host = useChoiceOverlay(total)
@@ -209,9 +214,12 @@ export function CardChoices({
   const spoken = (id: ObjectId): string => {
     const count = groupOf.get(id)?.ids.length ?? 1
     const taken = takenOf(id)
+    const named = labels.get(id) ?? 'A card'
+    // A target's name says already where it lies.
+    const more = (apart.get(id) ?? '').split(', ').filter((word) => word !== '' && !named.includes(word))
     return [
-      labels.get(id) ?? 'A card',
-      ...(apart.has(id) ? [apart.get(id)] : []),
+      named,
+      ...more,
       ...(count > 1 ? [taken === 0 ? `${count} of them` : `${taken} of ${count} chosen`] : []),
     ].join(', ')
   }
@@ -403,6 +411,7 @@ export function CardChoices({
         <div
           ref={row}
           data-slot="card-row"
+          data-keep-clear="choices"
           data-columns={layout?.columns}
           data-card-width={layout?.card}
           data-scrolls={layout?.scrolls || undefined}

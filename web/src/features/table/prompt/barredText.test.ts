@@ -37,6 +37,12 @@ describe('barredWords', () => {
     ['a rule', { ForbiddenBy: { name: 'Grand Abolisher' } }, undefined, 'Grand Abolisher stops it now'],
     ['an unnamed rule', { ForbiddenBy: {} }, undefined, 'An effect stops it now'],
     ['the time', 'SorcerySpeed', undefined, 'Only in your main phase with an empty stack'],
+    [
+      'its condition',
+      { Unmet: { needs: 'you control a commander' } },
+      undefined,
+      'Only if you control a commander',
+    ],
     ['its own words', 'OwnCondition', undefined, 'Its condition is not met'],
   ])('says %s', (_what, why, short, words) => {
     expect(barredWords(why, short)).toBe(words)

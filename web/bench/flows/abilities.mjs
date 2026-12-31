@@ -307,7 +307,7 @@ export const ABILITIES = [
     weight: 2,
     kinds: ['Priority', 'PayMana', 'ChooseOption'],
     table: duel({ hand: ['Roaming Throne', 'Llanowar Elves'], battlefield: ['Forest*4', 'Llanowar Elves'] }),
-    steps: ['hand Roaming Throne', PAY, 'button Elf', 'pass'],
+    steps: ['hand Roaming Throne', `owed ${PAY}`, 'button Elf', 'pass'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Roaming Throne', 0).length === 1,
   },

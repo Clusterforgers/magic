@@ -135,6 +135,13 @@ describe('whyLine', () => {
       'Cast this spell only during combat.',
     ],
     [
+      'the condition of a way to cast',
+      cast('Deflecting Swat'),
+      'Restricted',
+      { Unmet: { needs: 'you control a commander' } },
+      'Deflecting Swat can be cast this way only if you control a commander.',
+    ],
+    [
       'an ability condition',
       activate('Hermit', '{T}: Draw a card. Activate only if you have no cards in hand.'),
       'Restricted',

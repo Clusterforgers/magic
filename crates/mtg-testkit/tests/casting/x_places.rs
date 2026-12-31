@@ -679,3 +679,20 @@ fn a_countered_disembowel_destroys_nothing() -> Result<(), ScriptError> {
     replays(&driver, scenario());
     Ok(())
 }
+
+#[rstest]
+#[case::one_x(("{G}{G}", 1), "Cast for {X}{G}{G}")]
+#[case::two(("{G}", 2), "Cast for {X}{X}{G}")]
+#[case::nothing_but_x(("", 1), "Cast for {X}")]
+#[case::none(("{1}{G}", 0), "Cast for {1}{G}")]
+fn a_way_to_cast_names_the_x_of_its_cost(#[case] cost: (&str, u8), #[case] expected: &str) {
+    let morph = r#"{"Keyword":{"Morph":"{3}"}}"#;
+    let scenario = Scenario::new(2)
+        .hand(0, [made("Hooded", CardType::Creature, cost, &[morph])])
+        .battlefield(0, (0..6).map(|_| ready(forest())));
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.begin_cast("Hooded").unwrap();
+    let offered = common::casting::ways(&driver).unwrap();
+    assert_eq!(offered[0], expected);
+    assert!(offered[1].contains("face down"), "{offered:?}");
+}

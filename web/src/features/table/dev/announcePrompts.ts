@@ -150,6 +150,18 @@ const x: DevPrompt = (fixture) =>
     },
   })
 
+/** The viewer's spell asks for an X paid in life, up to all of it: more numbers than a row holds. */
+const xWide: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseNumber: {
+      source: ownSpell(fixture.view)?.id ?? 0,
+      min: 0,
+      max: 40,
+      text: 'Choose X: pay X life; all creatures get -X/-X until end of turn.',
+      can_cancel: true,
+    },
+  })
+
 /** The viewer's spell with an X still to come asks how often to kick it: six lands pay for both. */
 const kicksBeforeX: DevPrompt = (fixture) =>
   decision(fixture, {
@@ -432,6 +444,7 @@ export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   'way-hand-five': fromHand(waysBarred(5)),
   'x-hand': fromHand(x),
   'x-kicks': kicksBeforeX,
+  'x-wide': xWide,
   'x-held': xHeld,
   'x-kicker': kickerBeforeX,
   'modes-hand': fromHand(modes),

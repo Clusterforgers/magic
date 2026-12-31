@@ -103,9 +103,9 @@ export function restWords(
     : 'Split the rest'
 }
 
-/** What is divided: "damage" or "counters", from the engine's words. */
+/** What is divided: "damage" or "+1/+1 counters", from the engine's words. */
 export function sharedNoun(divide: SharedAmount): string {
-  return /^Divide \d+ (\S+)/u.exec(divide.text)?.[1] ?? 'points'
+  return /^Divide \d+ (.+?) among /u.exec(divide.text)?.[1] ?? 'points'
 }
 
 /** The least share that destroys `target`, or undefined. */
@@ -127,7 +127,7 @@ export function shareWords(share: number, lethal: number | undefined): string {
 export function shareTip(noun: string, lethal: number | undefined, share: number, spare: number): string {
   if (share > 0 && spare === 0) return 'Press to take it back'
   const lead =
-    share > 0 ? 'Press to give it 1 more' : `Press to give it 1 ${noun === 'counters' ? 'counter' : noun}`
+    share > 0 ? 'Press to give it 1 more' : `Press to give it 1 ${noun.replace(/counters$/u, 'counter')}`
   if (lethal !== undefined && share >= lethal) return lead
   return lethal === undefined ? lead : `${lead} · ${lethal} destroys it`
 }
