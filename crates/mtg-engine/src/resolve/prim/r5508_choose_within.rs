@@ -177,7 +177,8 @@ mod tests {
         let DecisionKind::ChooseCards(options) = decision.kind else {
             panic!("cards");
         };
-        assert_eq!((options.min, options.max), (0, 3));
+        // Of 1, 3 and 2 no more than two add up to 4.
+        assert_eq!((options.min, options.max), (0, 2));
         let total = options.total.clone().unwrap();
         assert_eq!((total.most, total.values), (4, vec![1, 3, 2]));
         assert!(check_cards(&options, &[id(&game, "Three"), id(&game, "Source")]).is_ok());

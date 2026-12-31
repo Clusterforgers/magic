@@ -109,6 +109,11 @@ pub enum ModeBar {
     Used,
     /// It has no legal target.
     NoTarget,
+    /// None of the X that can be paid for gives it a legal target.
+    XTarget {
+        /// The most X that can be paid for with it.
+        most: u32,
+    },
     /// Its cost cannot be paid.
     Cost,
 }
@@ -271,9 +276,10 @@ fn is_legal(
     controller: PlayerId,
     mode: &Mode,
     cause: Option<&Cause>,
+    x: Option<u32>,
     by: Option<mtg_cards::refs::AbilityKind>,
 ) -> bool {
-    unmet_in_turn(state, source, controller, &mode.targets, cause, None, by).is_none()
+    unmet_in_turn(state, source, controller, &mode.targets, cause, x, by).is_none()
 }
 
 /// Whether every mode of `modal` has the targets it needs, which choosing all of them (entwine) asks for.
@@ -287,7 +293,7 @@ pub(crate) fn every_mode_is_legal(
     modal
         .modes
         .iter()
-        .all(|mode| is_legal(state, source, controller, mode, cause, modal.r118_by))
+        .all(|mode| is_legal(state, source, controller, mode, cause, None, modal.r118_by))
 }
 
 /// What the mode at `index` of `modes` is called in the prompt: the label the card gives it, else the oracle wording of
@@ -390,11 +396,12 @@ pub(crate) fn announced_mode_options(
     let card = state.object(source).map(GameObject::card);
     let mut modes: Vec<ModeOption> = Vec::new();
     let mut barred: Vec<BarredMode> = Vec::new();
+    let x = announced.and_then(|choices| choices.x);
     for (index, mode) in modal.modes.iter().enumerate() {
         let label = label_of(modal.modes, index, card);
         let why = if modal.once != C11dOnce::Any && modal.used.contains(&index) {
             Some(ModeBar::Used)
-        } else if is_legal(state, source, controller, mode, cause, modal.r118_by) {
+        } else if is_legal(state, source, controller, mode, cause, x, modal.r118_by) {
             None
         } else {
             Some(ModeBar::NoTarget)

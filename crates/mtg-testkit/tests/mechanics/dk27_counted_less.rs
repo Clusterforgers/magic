@@ -1,6 +1,7 @@
 //! Goal: a spell's own cost is reduced for each thing its "any number of" additional cost took (Hierophant Bio-Titan:
-//! {2} less for each +1/+1 counter removed from among creatures you control) at 2 and 3 seats: X is asked from 0 to the
-//! counters of the caster's own creatures, the counters go and the mana asked falls by {2} for each.
+//! {2} less for each +1/+1 counter removed from among creatures you control) at 2 and 3 seats: X is asked from the
+//! least that leaves a cost the lands pay (CR 601.2f) to the counters of the caster's own creatures, and not at all when
+//! only one is left, the counters go and the mana asked falls by {2} for each.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::value::CounterKind;
@@ -59,15 +60,17 @@ fn each_counter_removed_makes_the_titan_cost_two_less(
     let forests = 12 - 2 * usize::try_from(x).unwrap();
     let mut driver = Driver::from_scenario(table(seats, forests))?;
     driver.begin_cast(TITAN)?;
-    let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
-        panic!("X is asked: {:?}", driver.decision()?.kind);
-    };
-    assert_eq!(
-        (options.min, options.max),
-        (0, Some(5)),
-        "only the caster's counters"
-    );
-    driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
+    if x < 5 {
+        let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+            panic!("X is asked: {:?}", driver.decision()?.kind);
+        };
+        assert_eq!(
+            (options.min, options.max),
+            (x, Some(5)),
+            "what the lands pay for, of the caster's counters only"
+        );
+        driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
+    }
     let generic = 10 - 2 * x;
     assert_eq!(
         driver.pay_options()?.cost,

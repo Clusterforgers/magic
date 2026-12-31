@@ -52,7 +52,6 @@ lib 1 Forest*9
 hand 0 Game Plan
 do
 cast Game Plan
-opt 1
 num 6
 pay
 settle

@@ -514,6 +514,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             })),
             keeps: false,
             ce7_why: Some(Box::new(mtg_engine::choose::Ce7Fewer::PaidFor(2))),
+            barred: Box::default(),
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -2415,6 +2416,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         }),
     };
     assert_eq!(

@@ -60,7 +60,7 @@ The rounds can't be set against each other closely, for three reasons:
 | A card is drawn for a commander that went to the command zone | interaction | 113 | 1 card (draft) | open: clj3e | Each zone change of a commander, both answers |
 | A yes that does nothing is taken | offer | 88, 101, 115, 118 | clj2b | mended on `cl-engine9` | clj2b |
 | Mana with a rider only (snow, "when you spend this mana") does not pay for filter lands and Signets | offer | 102 | every such source beside 60 filters | mended | The same board with and without riders: proptest in `mana_cost.rs` |
-| A first target that leaves no legal second is offered (`unmet_in_turn`) | offer | 112 | 9 cards | open: clj3f | Every offered target leads to an announcement: `offered` with two targets |
+| A first target that leaves no legal second is offered (`unmet_in_turn`) | offer | 112 | 9 cards | mended on `cl-legal` | Every offered target leads to an announcement: `offered` with two targets |
 | A set of cards short of the types asked for is taken | offer | 79 | 1 card | open: clj3g | The least answer against the words |
 | Dungeon of the Mad Mage is not offered | offer | 115 | every venture | open: r2da-c-e4 | The three dungeons at each first venture |
 | An artifact subtype is taken for a creature type (Heartwood, Vibranium, Quest; the check adds six planeswalker types) | card | 89 | 14 cards | mended | Corpus test: each printed subtype goes with its card type |

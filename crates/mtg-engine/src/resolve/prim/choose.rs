@@ -8,8 +8,8 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use super::an_opponent::one_of_opponents;
 use super::wrong_effect;
 use crate::choose::{
-    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Stop, Target, pick_options,
-    pick_selections_within,
+    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Stop, Target, bounds_together,
+    pick_options, pick_selections_within,
 };
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::wording;
@@ -99,15 +99,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .object(card.id)
                 .is_some_and(|card| !matches!(card.zone(), Zone::Battlefield | Zone::Stack))
         });
-        let text = if laid_out {
-            wording::choose_cards(from, min, most)
+        let fighter = if laid_out {
+            None
         } else {
-            match super::ce9_alike::fighter_words(cx, bind)? {
-                Some(words) => words,
-                None => wording::choose_objects(from, min, most),
-            }
+            super::ce9_alike::fighter_words(cx, bind)?
         };
-        let mut selections = selections(&choosers, &own, (min, most), &text);
+        let mut selections = selections(&choosers, &own, (min, most));
         if let Some(TargetSet::OneOfEachType(types)) = differ {
             super::ce9_of_each::rule(cx, types, &mut selections);
         } else if let Some(rule) = differ {
@@ -119,6 +116,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         if let mtg_cards::refs::Ref::Each(filter) = from {
             for selection in &selections {
                 totals.push(cx.scope.r6003_total(filter, &selection.from)?);
+            }
+        }
+        // The question names no more than can be chosen together.
+        for (at, selection) in selections.iter_mut().enumerate() {
+            let total = totals.get(at).and_then(Option::as_ref);
+            let (low, high) = bounds_together(cx.state(), selection, total);
+            if selection.text.is_empty() {
+                selection.text = match &fighter {
+                    Some(words) => words.clone(),
+                    None if laid_out => wording::choose_cards(from, low, high),
+                    None => wording::choose_objects(from, low, high),
+                };
             }
         }
         match pick_selections_within(cx, &selections, &totals)? {
@@ -216,12 +225,12 @@ pub(super) fn groups(
         .collect()
 }
 
-/// The choice of objects each chooser makes among their own candidates, as many as they have when they have fewer.
+/// The choice of objects each chooser makes among their own candidates, as many as they have when they have fewer; its
+/// words come once its rules are known.
 fn selections(
     choosers: &[PlayerId],
     own: &[Vec<Target>],
     (min, most): (usize, usize),
-    text: &str,
 ) -> Vec<Selection> {
     choosers
         .iter()
@@ -239,7 +248,7 @@ fn selections(
                 max: most.min(ids.len()).max(low),
                 min: low,
                 from: ids,
-                text: text.to_owned(),
+                text: String::new(),
                 groups: Vec::new(),
                 kinds: Vec::new(),
             }

@@ -42,6 +42,7 @@ export type { Bane } from "./Bane";
 export type { BarredCost } from "./BarredCost";
 export type { BarredMode } from "./BarredMode";
 export type { BarredOption } from "./BarredOption";
+export type { BarredTarget } from "./BarredTarget";
 export type { BecameCopy } from "./BecameCopy";
 export type { Bending } from "./Bending";
 export type { BestMoment } from "./BestMoment";

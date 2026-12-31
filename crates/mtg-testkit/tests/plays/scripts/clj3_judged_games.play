@@ -172,7 +172,7 @@ until 2.Att
 attack Hill Giant>0
 until 2.Main2
 refuse cast Savannah Lions
-=== Emet-Selch: a yes without a cast is not what is done once each turn
+=== Emet-Selch: an offer nobody can take up is not asked (608.2d) and is not what is done once each turn
 players 3
 bf 0 Emet-Selch of the Third Seat; Mountain*2
 gy 0 Counterspell
@@ -182,8 +182,7 @@ cast Lightning Bolt > p1
 settle
 target Counterspell
 settle
-y
-settle
+ask priority 0
 cast Lightning Bolt > p2
 settle
 target Counterspell

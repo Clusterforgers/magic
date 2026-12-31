@@ -235,7 +235,6 @@ hand 0 Wear Down
 lib 1 Forest*4
 do
 cast Wear Down
-costs -
 target Bonesplitter
 settle
 zone gy 1 Bonesplitter

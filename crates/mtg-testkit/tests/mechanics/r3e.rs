@@ -290,7 +290,8 @@ fn untapped_lands(driver: &Driver, seat: usize) -> usize {
         .count()
 }
 
-/// Casts the giant, answering the assist questions with `helper` (0 is no one, 1 the first helper) and `amount`.
+/// Casts the giant, answering the assist questions with `helper` (0 is no one, 1 the first helper) and `amount`; no one is
+/// no answer for a caster who cannot pay alone.
 fn cast_assisted(driver: &mut Driver, helper: usize, amount: u32) -> Result<(), ScriptError> {
     cast_assisted_with(driver, helper, amount, |_| PayChoice::Auto)
 }
@@ -306,10 +307,11 @@ fn cast_assisted_with(
     for _ in 0..10 {
         let decision = driver.decision()?;
         match &decision.kind {
-            DecisionKind::ChooseOption(_) => {
+            DecisionKind::ChooseOption(options) => {
                 assert_eq!(decision.player, pid(0));
+                let barred = options.barred.len();
                 driver.answer(Answer::ChooseOption(mtg_engine::choose::OptionChoice(
-                    helper,
+                    helper - barred,
                 )))?;
             }
             DecisionKind::ChooseNumber(options) => {

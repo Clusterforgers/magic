@@ -24,6 +24,7 @@ const isClosed = (button: HTMLElement): boolean =>
   (button.hasAttribute('data-object-id') && button.getAttribute('data-highlight') !== 'legal')
 
 const objects = (ids: readonly ObjectId[]): Target[] => ids.map((id) => ({ Object: { id, counter: 0 } }))
+const objectOf = (target: Target): ObjectId | undefined => ('Object' in target ? target.Object.id : undefined)
 const players = (seats: number): Target[] => Array.from({ length: seats }, (_, seat) => ({ Player: seat }))
 
 interface Spec {
@@ -436,4 +437,23 @@ describe('what a button says of its target', () => {
     expect(line.textContent ?? '').toContain(words)
     expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object' && 'PaidFor' in why)
   })
+
+  it.each([2, 4])(
+    'dims a target that leaves no later one, says why and takes no press on it, at %i seats',
+    async (seats) => {
+      const [out, ...rest] = objects(creaturesOf(fixtureOf(seats), 1).slice(0, 4))
+      const wants = 'other target creature that player controls'
+      const { user, card, answer } = mount(
+        { seats, legal: rest, min: 1, max: 1 },
+        { barred: [{ target: must(out), wants }] },
+      )
+      const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
+      expect(line.textContent ?? '').toContain(`No ${wants}.`)
+      const button = card(must(objectOf(must(out))))
+      expect(button).toHaveAttribute('data-highlight', 'dimmed')
+      expect(button.getAttribute('aria-label')).toContain(`No ${wants}`)
+      await user.click(button)
+      expect(answer).not.toHaveBeenCalled()
+    },
+  )
 })

@@ -1,0 +1,182 @@
+=== CR 601.2c: a first target that leaves no second one is shown and cannot be chosen
+players 3
+bf 0 Mountain*2; Serra Angel
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Llanowar Elves
+hand 0 Breaking of the Fellowship
+do
+cast Breaking of the Fellowship
+ask choose-targets 0
+barred Llanowar Elves
+asks another target creature with the same controller
+refuse target Llanowar Elves
+target Hill Giant | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 2 Llanowar Elves 1
+=== CR 602.2b: the same for an activated ability, whoever controls the two
+players 3
+bf 0 Forest*2; Simic Guildmage
+bf 1 Grizzly Bears !p1; Hill Giant
+bf 2 Llanowar Elves !p1
+do
+act Simic Guildmage
+barred Simic Guildmage; Llanowar Elves
+refuse target Llanowar Elves
+target Grizzly Bears | Hill Giant
+settle
+pt Hill Giant 4/4
+=== CR 601.2c: with a second creature everywhere nothing is barred
+players 3
+bf 0 Mountain*2
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Llanowar Elves; Serra Angel
+hand 0 Breaking of the Fellowship
+do
+cast Breaking of the Fellowship
+barred -
+target Serra Angel | Llanowar Elves
+settle
+count 2 Llanowar Elves 0
+=== CR 601.2c, 700.2a: modes that each target another player are no more than there are opponents
+players 3
+bf 0 Vindictive Lich; Swamp*4
+hand 0 Murder
+do
+cast Murder > Vindictive Lich
+resolve
+asks "max":2
+refuse mode 0,1,2
+mode 1,2
+target p1
+refuse target p1
+target p2
+settle
+life 2 15
+=== CR 601.2c, 700.2a: with one opponent it is one mode
+players 2
+bf 0 Vindictive Lich; Swamp*4
+hand 0 Murder
+do
+cast Murder > Vindictive Lich
+resolve
+asks "max":1
+refuse mode 1,2
+mode 2
+target p1
+settle
+life 1 15
+=== CR 601.2b, 601.2c: a mode whose targets need more X than can be paid is shown and cannot be chosen
+players 2
+bf 0 Swamp*5; Grizzly Bears
+gy 0 Serra Angel
+hand 0 Profane Command
+do
+cast Profane Command
+ask choose-mode 0
+barred mode 1
+asks XTarget
+refuse mode 0,1
+mode 0,2
+num 2
+target p1 | Grizzly Bears
+settle
+life 1 18
+count 0 Grizzly Bears 0
+=== CR 601.2b: with one land more the mode is offered, and X is no less than it needs
+players 2
+bf 0 Swamp*7
+gy 0 Serra Angel
+hand 0 Profane Command
+do
+cast Profane Command
+barred mode 2
+mode 0,1
+target p1
+target gy:Serra Angel
+settle
+life 1 15
+count 0 Serra Angel 1
+=== CR 601.2b, 601.2c: a planeswalker card out of reach of X, and one an opponent controls
+players 2
+bf 0 Swamp*4
+bf 1 Jace Beleren !l5
+gy 0 Garruk Wildspeaker
+hand 0 Confront the Past
+do
+cast Confront the Past
+barred mode 0
+refuse mode 0
+mode 1
+num 2
+target Jace Beleren
+settle
+on Jace Beleren loyalty 1
+=== CR 601.2b, 601.2c: Kozilek's Command exiles no creature it has not the mana for
+players 2
+bf 0 Wastes*3
+bf 1 Hill Giant
+hand 0 Kozilek's Command
+do
+cast Kozilek's Command
+barred mode 2
+mode 0,1
+num 1
+target p0 | p0
+settle
+count 0 Eldrazi Spawn 1
+=== the question names no more creatures than have different powers
+players 2
+bf 0 Sigardian Zealot; Grizzly Bears*3; Hill Giant*2
+bf 1 Serra Angel; Grizzly Bears
+do
+until Begin
+resolve
+ask choose-cards 0
+asks "max":3
+=== CR 601.2c: Searing Blaze names a player and a creature of that player
+players 3
+bf 0 Mountain*2
+bf 1 Grizzly Bears
+hand 0 Searing Blaze
+do
+cast Searing Blaze
+barred p0; p2
+asks target creature that player controls
+target p1 | Grizzly Bears
+settle
+life 1 19
+=== CR 603.3d: a trigger's first target stays open only where the second may follow
+players 2
+bf 0 Island*3; Grizzly Bears; Serra Angel
+bf 1 Hill Giant
+hand 0 Spawnbroker
+do
+cast Spawnbroker
+settle
+barred Spawnbroker; Grizzly Bears
+asks with no more power than it
+target Serra Angel | Hill Giant
+settle
+y
+settle
+count 1 Serra Angel 1
+count 0 Hill Giant 1
+=== CR 603.3d: a trigger none of whose first targets leaves a second is removed
+players 2
+bf 0 Puca's Mischief; Sol Ring
+bf 1 Serra Angel
+do
+until 3.Main1
+count 1 Serra Angel 1
+=== CR 601.2c: up to one creature is no bar to the player named first
+players 2
+bf 0 Soul of Shandalar; Mountain*5
+bf 1 Hill Giant
+do
+act Soul of Shandalar
+barred -
+target p0
+target -
+settle
+life 0 17

@@ -17,6 +17,22 @@ pub(super) fn r401_flash_holds(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
     holds_with(ctx, work.choices)
 }
 
+/// Whether the X announced says if the spell may be cast now ("as though it had flash if X is 3 or less").
+pub(super) fn reads_x(ctx: &Ctx<'_>) -> bool {
+    let What::Spell(id) = ctx.what else {
+        return false;
+    };
+    !crate::priority::sorcery_timing(ctx.state, ctx.player)
+        && ctx.state.object(*id).is_some_and(|card| {
+            cast_permissions(ctx.state).iter().any(|cast| {
+                cast.flash
+                    && matches!(&cast.when, Some(Condition::R401OnCast(inner))
+                        if matches!(**inner, Condition::Compare { .. }))
+                    && cast.covers(ctx.state, ctx.player, card)
+            })
+        })
+}
+
 /// [`r401_flash_holds`] for the spell with `choices` announced.
 pub(super) fn holds_with(ctx: &Ctx<'_>, choices: &Choices) -> bool {
     let What::Spell(id) = ctx.what else {

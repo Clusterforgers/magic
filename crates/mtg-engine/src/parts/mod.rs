@@ -809,8 +809,9 @@ impl Part {
                 counter, filter, ..
             } => among::most(payer, filter, counter.as_ref()),
             Part::Pick(pick) if pick.reads_x => pick.r301_most(payer),
-            // "With total mana value X": X reaches the mana value of every candidate together.
-            Part::Pick(pick) if pick.r6702_total => {
+            // "With total mana value X", "collect evidence X" (CR 701.59a): X reaches the mana value of every candidate
+            // together.
+            Part::Pick(pick) if pick.r6702_total || pick.kind == Kind::Evidence => {
                 evidence::total_value(payer.state, &pick.candidates(payer))
             }
             // Any number of counters goes on one creature, which needn't survive them (the blight rulings).

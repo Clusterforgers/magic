@@ -7,7 +7,7 @@ use mtg_cards::value::{Amount, CastWay, Condition};
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::{ManaCost, ManaSymbol};
 
-use super::{Ctx, What, Work, r401_flash, total};
+use super::{Ctx, What, r401_flash, total};
 use crate::choose::{Ce7Fewer, Ce8Tax, Choices, Target, TargetOptions};
 use crate::rules::cast_permissions;
 
@@ -79,17 +79,17 @@ pub(super) fn cap_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut Target
 }
 
 /// Leaves out the targets with which the spell could not be cast at this time (CR 601.2e), and says so.
-pub(super) fn flash_targets(ctx: &Ctx<'_>, work: &Work<'_>, options: &mut TargetOptions) {
+pub(super) fn flash_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut TargetOptions) {
     if options.max != 1 || !needs_a_target_for_flash(ctx) {
         return;
     }
     let holds = |target: &Target| {
-        let mut trial = work.choices.clone();
+        let mut trial = choices.clone();
         trial.targets.push(vec![*target]);
         r401_flash::holds_with(ctx, &trial)
     };
     let before = options.legal.len();
-    options.legal.retain(holds);
+    options.retain(holds);
     if options.legal.len() < before {
         options.ce7_why = Some(Box::new(Ce7Fewer::OnlyNow));
     }
@@ -130,7 +130,7 @@ pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut 
         return;
     }
     if left.len() < options.legal.len() {
-        options.legal = left;
+        options.retain(|target| left.contains(target));
         options.ce7_why = Some(Box::new(Ce7Fewer::Ce8Taxed));
     }
     if options.max < 2 || options.legal.len() <= fewest {

@@ -131,6 +131,7 @@ mod tests {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         })
     }
 

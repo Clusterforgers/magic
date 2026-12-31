@@ -1,4 +1,4 @@
-/** Goal: `?prompt=targets|targets-two|targets-trigger|targets-many|order|yesno|option|option-players|reassemble|mode|mode-two|mode-trigger` and those on a clock hand the viewer, at every seat count, a decision the wire parser accepts and whose players and cards are on the table, a spell that can be taken back and a triggered ability that cannot, and each can be drawn and answered on the dev table, which clears it; the reassembly asks through a Contraption of the viewer's on the battlefield, with or without `?states=1`. */
+/** Goal: `?prompt=targets|targets-two|targets-trigger|targets-barred|targets-many|order|yesno|option|option-players|reassemble|mode|mode-two|mode-trigger` and those on a clock hand the viewer, at every seat count, a decision the wire parser accepts and whose players and cards are on the table, a spell that can be taken back and a triggered ability that cannot, and each can be drawn and answered on the dev table, which clears it; the reassembly asks through a Contraption of the viewer's on the battlefield, with or without `?states=1`. */
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -13,6 +13,7 @@ const TARGETS = [
   'targets',
   'targets-two',
   'targets-trigger',
+  'targets-barred',
   'targets-clock',
   'targets-many',
   'targets-many-clock',

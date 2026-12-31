@@ -31,6 +31,7 @@ mod choose_decisions;
 mod chooser_own;
 mod chosen_color_lands;
 mod chosen_values;
+mod cl_dead_ends;
 mod cle_granted_costs;
 mod cle_liara;
 mod cle_resolution_riders;

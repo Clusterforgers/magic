@@ -96,6 +96,8 @@ export function modeLabel(mode: ModeOption): string {
 
 /** Why a mode cannot be chosen now, in the fewest words. */
 export function barWords(why: ModeBar): string {
+  if (typeof why === 'object')
+    return why.XTarget.most === 0 ? 'No target for X = 0' : `No target for X up to ${why.XTarget.most}`
   switch (why) {
     case 'Used':
       return 'Already chosen'

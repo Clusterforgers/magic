@@ -122,16 +122,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.x = true;
         return None;
     }
-    // An X only an optional cost picks by is 0 when that cost is not chosen (casualty X).
-    if ctx.needs.x == Some(XCost::Parts)
-        && let What::Spell(spell) = ctx.what
-        && ctx.state.object(*spell).is_some_and(|card| {
-            card.card().x_in_cost == 0
-                && !required::counts_x(card.card())
-                && super::optional::r116_picks_by_x(card.card())
-        })
-        && !super::optional::r116_chosen_picks_by_x(ctx, work.choices)
-    {
+    if is_nothing(ctx, work.choices) {
         work.choices.x = Some(0);
         work.done.x = true;
         return None;
@@ -141,68 +132,14 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.x = true;
         return None;
     }
-    // An alternative cost has no `{X}` unless it names one (a miracle cost): the one of the mana cost is 0 (CR 107.3b). The
-    // X of a cost that counts it is still announced, a part of the alternative cost itself among them ("Flashback—{R}{R},
-    // Discard X cards.").
-    if work.choices.way.is_some_and(CastWay::replaces_cost)
-        && ctx.needs.x != Some(XCost::Parts)
-        && !matches!(ctx.needs.x, Some(XCost::R110Chosen { .. }))
-        && alternative_symbols(ctx, work.choices) == Some(0)
-        && (super::optional::chosen_x(ctx, work.choices) == 0 || cle_has_own_x(ctx))
-        && parts::most(ctx, work.choices).is_none()
-    {
-        work.choices.x = Some(0);
-        work.done.x = true;
-        return None;
-    }
-    // The mana cost of a spell whose X only a keyword cost holds has none (CR 107.3b).
-    if !work.choices.way.is_some_and(CastWay::replaces_cost)
-        && let What::Spell(spell) = ctx.what
-        && ctx
-            .state
-            .object(*spell)
-            .is_some_and(|card| card.card().x_in_cost == 0)
-        && ways::r283_keyword_x(ctx.state, ctx.player, *spell) > 0
-        && ctx.needs.x != Some(XCost::Parts)
-    {
-        work.choices.x = Some(0);
-        work.done.x = true;
-        return None;
-    }
-    // A spell whose only `{X}` is in a kicker it was not kicked for has X = 0 (CR 107.3).
-    if ctx.needs.x == Some(XCost::Mana { symbols: 0 }) && per_x(ctx, work.choices) == 0 {
-        work.choices.x = Some(0);
-        work.done.x = true;
-        return None;
-    }
     // Without a value of X that can be paid for there is nothing to announce.
     let Some(max) = largest(ctx, work.choices) else {
         return Some(Next::Drop);
     };
     // A value of X that leaves a target specification without a target cannot be announced (CR 601.2b, 601.2c).
-    let Some(mut offer) = Offer::of(ctx, work.choices, max) else {
+    let Some(offer) = Offer::whole(ctx, work.choices, max) else {
         return Some(no_target(ctx, work, max));
     };
-    offer.except.extend(parts::r301_x_without_picks(
-        ctx,
-        work.choices,
-        offer.min,
-        offer.max,
-    ));
-    offer.except.extend(all_barred(ctx, work.choices, &offer));
-    offer.except.sort_unstable();
-    offer.except.dedup();
-    // A value at either end that leaves a pick nothing to take is no end.
-    while offer.min < offer.max && offer.except.contains(&offer.min) {
-        offer.min += 1;
-    }
-    while offer.max > offer.min && offer.except.contains(&offer.max) {
-        offer.max -= 1;
-    }
-    if offer.min == offer.max && offer.except.contains(&offer.min) {
-        return Some(no_target(ctx, work, max));
-    }
-    offer.except.retain(|x| *x > offer.min && *x < offer.max);
     // Nothing to choose between: X is the one value left. An X of mana held at 0 is shown while the cast can be taken back.
     if offer.min == offer.max && !shown_at_zero(ctx, work.choices) {
         work.choices.x = Some(offer.min);
@@ -225,6 +162,63 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         x_left: Box::default(),
         secret: false,
     })))
+}
+
+/// Whether the cost paid holds no X, or none that is chosen: the X the text reads is 0 then (CR 107.3).
+fn is_nothing(ctx: &Ctx<'_>, choices: &Choices) -> bool {
+    // An X only an optional cost picks by is 0 when that cost is not chosen (casualty X).
+    if ctx.needs.x == Some(XCost::Parts)
+        && let What::Spell(spell) = ctx.what
+        && ctx.state.object(*spell).is_some_and(|card| {
+            card.card().x_in_cost == 0
+                && !required::counts_x(card.card())
+                && super::optional::r116_picks_by_x(card.card())
+        })
+        && !super::optional::r116_chosen_picks_by_x(ctx, choices)
+    {
+        return true;
+    }
+    if super::r5523_x_cap::r116_x_of_targets(ctx).is_some() {
+        return false;
+    }
+    // An alternative cost has no `{X}` unless it names one (a miracle cost): the one of the mana cost is 0 (CR 107.3b). The
+    // X of a cost that counts it is still announced, a part of the alternative cost itself among them ("Flashback—{R}{R},
+    // Discard X cards.").
+    if choices.way.is_some_and(CastWay::replaces_cost)
+        && ctx.needs.x != Some(XCost::Parts)
+        && !matches!(ctx.needs.x, Some(XCost::R110Chosen { .. }))
+        && alternative_symbols(ctx, choices) == Some(0)
+        && (super::optional::chosen_x(ctx, choices) == 0 || cle_has_own_x(ctx))
+        && parts::most(ctx, choices).is_none()
+    {
+        return true;
+    }
+    // The mana cost of a spell whose X only a keyword cost holds has none (CR 107.3b).
+    if !choices.way.is_some_and(CastWay::replaces_cost)
+        && let What::Spell(spell) = ctx.what
+        && ctx
+            .state
+            .object(*spell)
+            .is_some_and(|card| card.card().x_in_cost == 0)
+        && ways::r283_keyword_x(ctx.state, ctx.player, *spell) > 0
+        && ctx.needs.x != Some(XCost::Parts)
+    {
+        return true;
+    }
+    // A spell whose only `{X}` is in a kicker it was not kicked for has X = 0 (CR 107.3).
+    ctx.needs.x == Some(XCost::Mana { symbols: 0 }) && per_x(ctx, choices) == 0
+}
+
+/// Whether some X the player can pay for, or the one X there is, leaves each target of `choices` a legal choice.
+pub(super) fn leaves_targets(ctx: &Ctx<'_>, choices: &Choices) -> bool {
+    if ctx.needs.x.is_none() || super::r5523_x_cap::r116_x_of_targets(ctx).is_some() {
+        return targets::met(ctx, choices, choices.x);
+    }
+    if is_nothing(ctx, choices) {
+        return targets::met(ctx, choices, Some(0));
+    }
+    largest(ctx, choices).is_some_and(|max| Offer::whole(ctx, choices, max).is_some())
+        && (targets::specs(ctx, choices).iter().any(reads_x) || targets::met(ctx, choices, None))
 }
 
 /// Whether the player has mana for no X above 0 (what the choices before it took is gone), in a cast that can still be
@@ -370,6 +364,30 @@ fn all_barred(ctx: &Ctx<'_>, choices: &Choices, offer: &Offer) -> Vec<u32> {
                 })
         })
         .collect()
+}
+
+/// The offered values of X the spell cannot be cast with now: the least ones of a cost that more X makes cheaper ("remove
+/// any number of counters. This spell costs {2} less for each", CR 601.2f), and those its own permission to cast it at
+/// this time leaves out ("as though it had flash if X is 3 or less", CR 601.3e).
+fn unpaid_or_untimely(ctx: &Ctx<'_>, choices: &Choices, offer: &Offer) -> Vec<u32> {
+    if !matches!(ctx.what, What::Spell(_)) {
+        return Vec::new();
+    }
+    let with = |x: u32| Choices {
+        x: Some(x),
+        ..choices.clone()
+    };
+    let paid =
+        |x: u32| total::of(ctx, &with(x)).is_some_and(|total| total::affordable(ctx, &total));
+    let all = offer.min..=offer.max;
+    let mut out = Vec::new();
+    if matches!(ctx.needs.x, Some(XCost::Parts)) && !paid(offer.min) && paid(offer.max) {
+        out.extend(all.clone().take_while(|x| !paid(*x)));
+    }
+    if super::r401_flash::reads_x(ctx) {
+        out.extend(all.filter(|x| !super::r401_flash::holds_with(ctx, &with(*x))));
+    }
+    out
 }
 
 /// Whether a rule in force forbids `player` to cast the card `id` with `x`.
@@ -659,6 +677,32 @@ pub(crate) fn least_of(cost: &mtg_cards::cost::Cost) -> u32 {
 }
 
 impl Offer {
+    /// [`Offer::of`] without the values that leave a pick nothing to take or that a rule forbids, `None` when none is left.
+    fn whole(ctx: &Ctx<'_>, choices: &Choices, most: u32) -> Option<Offer> {
+        let mut offer = Offer::of(ctx, choices, most)?;
+        offer.except.extend(parts::r301_x_without_picks(
+            ctx, choices, offer.min, offer.max,
+        ));
+        offer.except.extend(all_barred(ctx, choices, &offer));
+        offer
+            .except
+            .extend(unpaid_or_untimely(ctx, choices, &offer));
+        offer.except.sort_unstable();
+        offer.except.dedup();
+        // A value at either end that leaves a pick nothing to take is no end.
+        while offer.min < offer.max && offer.except.contains(&offer.min) {
+            offer.min += 1;
+        }
+        while offer.max > offer.min && offer.except.contains(&offer.max) {
+            offer.max -= 1;
+        }
+        if offer.min == offer.max && offer.except.contains(&offer.min) {
+            return None;
+        }
+        offer.except.retain(|x| *x > offer.min && *x < offer.max);
+        Some(offer)
+    }
+
     /// The values of X from 0 to `most` for which every target specification can be met, or `None` when there are
     /// none, and only an opponent's count where X is counted per opponent. A target specification that does not read X
     /// is the same for every value.
@@ -675,8 +719,7 @@ impl Offer {
         if least > most {
             return None;
         }
-        let specs = targets::specs(ctx, choices);
-        if !specs.iter().any(reads_x) {
+        if !targets::specs(ctx, choices).iter().any(reads_x) {
             return Some(Offer {
                 min: least,
                 max: most,
@@ -684,17 +727,7 @@ impl Offer {
             });
         }
         let met: Vec<u32> = (least..=most)
-            .filter(|x| {
-                targets_met(
-                    ctx.state,
-                    ctx.source,
-                    ctx.player,
-                    &specs,
-                    ctx.cause(),
-                    Some(*x),
-                    ctx.r118_by(),
-                )
-            })
+            .filter(|x| targets::met(ctx, choices, Some(*x)))
             .collect();
         let (min, max) = (*met.first()?, *met.last()?);
         let except = (min..=max)
@@ -754,7 +787,7 @@ pub(super) fn add(ctx: &Ctx<'_>, choices: &Choices, mana: Option<ManaCost>) -> O
 }
 
 /// The largest X the player can announce, or `None` when not even X = 0 can be paid.
-fn largest(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
+pub(super) fn largest(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     match ctx.needs.x.as_ref()? {
         // An additional `[+N]` (Carth the Lion) leaves N more counters to remove.
         XCost::Loyalty => Some(

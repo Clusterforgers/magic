@@ -867,6 +867,7 @@ pub fn target_question(
     let options = TargetOptions {
         keeps: false,
         ce7_why: None,
+        barred: Box::default(),
         source: ObjectId(0),
         spec,
         legal: Vec::new(),
@@ -1458,6 +1459,7 @@ mod tests {
         let options = TargetOptions {
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
             source: ObjectId(1),
             spec,
             legal: Vec::new(),

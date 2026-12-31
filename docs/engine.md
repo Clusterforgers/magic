@@ -318,8 +318,15 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - A card's own words about its timing ("you may cast this spell as though it had flash if ...", "this spell has flash as long as ...") are written for the hand and hold in every zone it may be cast from, for whoever casts it (`ce8_own_flash.rs`, CR 601.3b, 702.8a).
 - What a card offers and cannot be chosen now is part of the question, apart from what can (`announce/barred.rs`): ways to cast and faces (`BarredOption`, with its place among all), optional costs, spliced cards and ways to turn face up (`BarredCost`, `BarredOption`), each with a `Why` and, when mana is short, the least mana more that pays (`short`).
   - A question with one choice left and a barred one is still asked (`sole_answer` leaves it), and an answer can name only what can be chosen. `CostsOptions.without` says why the spell cannot be cast with none of its costs.
+  - A target after which a later one has no legal choice is barred with what is missing (`BarredTarget`, `announce/targets.rs`, `dead_end`; CR 601.2c). The look ahead branches only over targets a later specification reads and stops after a fixed number of looks, when the target counts as open. Where a question takes several targets the whole answer is judged instead (`Pending::check_targets`).
+  - Modes are offered while a set of the fewest modes with them has targets, with some X the player can pay (`modes::with_targets`; CR 601.2b, 700.2a), and the most modes offered is what can have targets together.
+  - Optional costs are asked before the modes when the number of modes hangs on them ("if this spell's additional cost was paid, choose both instead"; `modes::counts_by_cost`).
+  - A target that no set of as many as must be chosen can hold ("two target creatures controlled by the same player") is barred the same way (`TargetOptions::joins_a_set`), and one whose own price is out of reach is left out with `Ce7Fewer::Ce8Taxed` (a cost or an X that reads the target, `payable_targets`).
+  - An optional cost that asks for a target there is none of is barred, and a cost paid any number of times is offered as often as there are targets for it (`optional::takes_a_target`, `targets::short`).
+  - X leaves out what cannot be paid where more X is cheaper, and what a permission to cast now does not cover ("as though it had flash if X is 3 or less"; `x::unpaid_or_untimely`, CR 601.3e). A caster who cannot pay alone is not offered to assist without a helper.
   - A way or cost is an option where the card lies: a flashback is none in a hand; what a rule or permanent gives (flash for {2}) is one.
   - No event tells of any of it. A card none of whose options can be chosen is no play, and `UnplayableCard.options` names each with its reason.
+- A question for a number of cards or permanents names no more than its rules let be chosen together (`choose::bounds_together`: one of each name, one of each group, a total).
 - Answers that make a cast unpayable or unlawful are left out as they are asked, and the question says why (`announce/ce7_payable.rs`).
 
 ### Costs, X and casts in a resolution

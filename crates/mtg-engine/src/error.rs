@@ -295,6 +295,9 @@ pub enum IllegalAnswer {
     /// The objects chosen for a cost are not what it takes.
     #[error("the cost takes {0}")]
     WrongPick(&'static str),
+    /// What was chosen leaves a later target of the same spell or ability without a legal choice.
+    #[error("{0} leave no legal choice for the rest. Choose others")]
+    NoneLeft(&'static str),
     /// An attacker that needs several blockers (menace) was blocked by fewer.
     #[error("the attacker needs {needed} blockers together but got {got}")]
     TooFewBlockers {

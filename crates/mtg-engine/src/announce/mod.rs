@@ -606,24 +606,20 @@ impl Pending {
         }
     }
 
-    /// Whether the spell can be paid for with the modes chosen: the answer is refused when their costs cannot be paid.
-    pub(crate) fn check_modes(
+    /// Runs `read` on the announcement as it stands; `None` before its first question and for one without rules of its own.
+    fn read_as_announced<T>(
         &self,
         state: &GameState,
-        modes: &[usize],
-    ) -> Result<(), IllegalAnswer> {
-        let (What::Spell(card), Some(needs)) = (&self.what, &self.needs) else {
-            return Ok(());
-        };
-        if needs.modes.is_none() {
-            return Ok(());
-        }
+        read: impl FnOnce(&Ctx<'_>) -> T,
+    ) -> Option<T> {
+        let needs = self.needs.as_ref()?;
         let faced;
-        let state = if faces::is_multi_face(state, *card) {
-            faced = state.with_face(*card, self.choices.face);
-            &*faced
-        } else {
-            state
+        let state = match self.what {
+            What::Spell(card) if faces::is_multi_face(state, card) => {
+                faced = state.with_face(card, self.choices.face);
+                &*faced
+            }
+            _ => state,
         };
         let held = rules_of(
             state,
@@ -632,21 +628,56 @@ impl Pending {
             self.choices.way,
             self.choices.cost_variant(),
         );
-        let ctx = Ctx {
+        Some(read(&Ctx {
             state,
             player: self.player,
             what: &self.what,
-            source: *card,
+            source: source_of(&self.what),
             ability: held.as_deref(),
-            triggered: None,
+            triggered: match &self.what {
+                What::Trigger(waiting) => Some(waiting),
+                _ => None,
+            },
             granted: self.granted.clone(),
             aside: self.aside,
             needs,
-        };
-        if price::affordable_set(&ctx, &self.choices, modes) {
+        }))
+    }
+
+    /// Whether the spell can be paid for with the modes chosen and each of them has its targets beside the others: the
+    /// answer is refused otherwise.
+    pub(crate) fn check_modes(
+        &self,
+        state: &GameState,
+        modes: &[usize],
+    ) -> Result<(), IllegalAnswer> {
+        self.read_as_announced(state, |ctx| {
+            if !modes::have_targets(ctx, &self.choices, modes) {
+                Err(IllegalAnswer::NoneLeft("these modes together"))
+            } else if matches!(self.what, What::Spell(_))
+                && !price::affordable_set(ctx, &self.choices, modes)
+            {
+                Err(IllegalAnswer::Unaffordable("the modes"))
+            } else {
+                Ok(())
+            }
+        })
+        .unwrap_or(Ok(()))
+    }
+
+    /// Whether the later targets still have a legal choice beside `targets`: the answer is refused otherwise.
+    pub(crate) fn check_targets(
+        &self,
+        state: &GameState,
+        targets: &[Target],
+    ) -> Result<(), IllegalAnswer> {
+        let left = self.read_as_announced(state, |ctx| {
+            targets::leaves_the_rest(ctx, &self.choices, &self.done, targets)
+        });
+        if left.unwrap_or(true) {
             Ok(())
         } else {
-            Err(IllegalAnswer::Unaffordable("the modes"))
+            Err(IllegalAnswer::NoneLeft("these targets"))
         }
     }
 

@@ -423,6 +423,7 @@ pub(super) fn ask(
                         divide: None,
                         keeps,
                         ce7_why: None,
+                        barred: Box::default(),
                     }),
                 }));
             }
@@ -546,6 +547,7 @@ pub(super) fn one_to(
                         divide: None,
                         keeps: false,
                         ce7_why: None,
+                        barred: Box::default(),
                     }),
                 }));
             }

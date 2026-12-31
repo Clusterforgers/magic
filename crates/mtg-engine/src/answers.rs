@@ -213,6 +213,28 @@ fn mode_checked(
     Ok(outcome)
 }
 
+/// The answer to a target decision, refused when it leaves a later target of the same announcement without a choice.
+fn targets_checked(
+    state: &GameState,
+    player: mtg_core::ids::PlayerId,
+    options: &choose::TargetOptions,
+    choice: choose::TargetChoice,
+    pending: Option<&Pending>,
+) -> Result<Outcome, EngineError> {
+    let outcome = choose::targets_answer(player, options, choice, pending.is_some())?;
+    if let Some(pending) = pending {
+        match &outcome {
+            Outcome::Targets(targets) => pending.check_targets(state, targets)?,
+            Outcome::Shares(shares) => {
+                let targets: Vec<_> = shares.iter().map(|(target, _)| *target).collect();
+                pending.check_targets(state, &targets)?;
+            }
+            _ => {}
+        }
+    }
+    Ok(outcome)
+}
+
 /// The answer to a choice of cards: among the cards offered, in the bounds, and with no two of a name when the options say so.
 fn cards_checked(
     state: &GameState,
@@ -278,7 +300,7 @@ pub(crate) fn handle(
             ))
         }
         (DecisionKind::ChooseTargets(options), Answer::ChooseTargets(choice)) => {
-            choose::targets_answer(player, options, choice, pending.is_some())
+            targets_checked(state, player, options, choice, pending)
         }
         (DecisionKind::ChooseMode(options), Answer::ChooseMode(choice)) => {
             mode_checked(state, player, options, choice, pending)

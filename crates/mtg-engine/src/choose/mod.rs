@@ -50,8 +50,8 @@ pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOption
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
 pub use targets::{
-    Ce7Fewer, Ce8Tax, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets,
-    spec_words,
+    BarredTarget, Ce7Fewer, Ce8Tax, SharedAmount, TargetChoice, TargetOptions, is_legal,
+    legal_targets, spec_words,
 };
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
@@ -61,7 +61,8 @@ pub(crate) use cards::check as check_cards;
 pub(crate) use cards::check_names as check_card_names;
 pub(crate) use cards::names_among;
 pub(crate) use cards::{
-    Chooser, Picked, Selection, pick_cards, pick_selections, pick_selections_within,
+    Chooser, Picked, Selection, bounds_together, pick_cards, pick_selections,
+    pick_selections_within,
 };
 pub(crate) use mode::{
     C11dOnce, Modal, announceable, announced_mode_options, announced_specs, enough_modes,
@@ -70,8 +71,9 @@ pub(crate) use mode::{
 };
 pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
-    asks, clj3_without_departed, clread23_rechecked, controls, legal_for, legal_from,
-    of_the_chooser, options_for, r118_kind_of, reads_x, targets_met, without_earlier,
+    asks, clj3_without_departed, clread23_rechecked, controls, earlier_read, is_apart, legal_for,
+    legal_from, of_the_chooser, one_more_words, options_for, r118_kind_of, reads_x, targets_met,
+    wanted_words, without_earlier,
 };
 pub(crate) use yes_no::{Said, pick_yes_no};
 

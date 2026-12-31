@@ -103,7 +103,8 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 
 | Walk | What it holds against what | CPU over all cards |
 |---|---|---|
-| `offered` | on ten boards (empty, crowded, artifacts, a filled graveyard, a card on the stack, an opponent with the card, and four with 0 to 4 lands): a play left out of the offer for its cost or targets is announced anyway (`Engine::announce_anyway`) and must fail, an offered one must reach its end in some way | 10 min |
+| `offered` | on eleven boards (empty, crowded, artifacts, a filled graveyard, a card on the stack, an opponent with the card, three players with a creature or two each, and four with 0 to 4 lands): a play left out of the offer for its cost or targets is announced anyway (`Engine::announce_anyway`) and must fail, an offered one must reach its end in some way | 10 min |
+| `firsts` | every mode, target, X, way, cost and card the first questions of an announcement offer, one after the other on six of those boards, leads to a finished announcement in some way (CR 601.2b, 601.2c, 602.2b) | 2 min |
 | `leaves` | an ability resolves and its source leaves, or its source leaves and it resolves (exile, hand, graveyard): the outcome is the same (CR 113.7a, 608.2h) | 11 min |
 | `alone` | the same with everything else its controller has in play but the lands, for abilities whose effects speak of no other permanent | 18 min |
 | `doubled` | under Anointed Procession a spell or ability leaves twice the tokens it leaves without, alike in all but size, now and by the next turn | 7 min |

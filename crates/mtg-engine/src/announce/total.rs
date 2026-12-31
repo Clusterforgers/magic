@@ -446,8 +446,18 @@ fn sets_of(offered: &[OptionalCost]) -> Vec<Vec<usize>> {
         .collect()
 }
 
-/// Whether the player can pay the mana of `total` with the mana floating and the permanents they control.
+/// Whether the player can pay the mana of `total` with the mana floating and the permanents they control, and with what
+/// the best helper could pay of a spell with assist.
 pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
+    affordable_with(ctx, total, true)
+}
+
+/// [`affordable`] with nobody's help.
+pub(super) fn affordable_alone(ctx: &Ctx<'_>, total: &Total) -> bool {
+    affordable_with(ctx, total, false)
+}
+
+fn affordable_with(ctx: &Ctx<'_>, total: &Total, assisted: bool) -> bool {
     let Some(seat) = ctx.state.player(ctx.player) else {
         return false;
     };
@@ -499,8 +509,10 @@ pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
         alone(cost)
             || announced(cost)
             || match ctx.what {
-                What::Spell(spell) => super::assist::helped(ctx.state, ctx.player, *spell, cost)
-                    .is_some_and(|less| alone(&less)),
+                What::Spell(spell) if assisted => {
+                    super::assist::helped(ctx.state, ctx.player, *spell, cost)
+                        .is_some_and(|less| alone(&less))
+                }
                 _ => false,
             }
     })

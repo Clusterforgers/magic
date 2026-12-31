@@ -379,6 +379,43 @@ pub(crate) struct Selection {
     pub(crate) text: String,
 }
 
+/// The fewest and the most cards of `selection` that can be taken together: no two of one name or group, and within the
+/// most of `total`.
+pub(crate) fn bounds_together(
+    state: &crate::state::GameState,
+    selection: &Selection,
+    total: Option<&CardsTotal>,
+) -> (usize, usize) {
+    let mut most = selection.max.min(selection.from.len());
+    if selection.one_per_name {
+        most = most.min(names_among(state, &selection.from));
+    }
+    if !selection.groups.is_empty() {
+        let mut seen: Vec<u32> = selection.groups.clone();
+        seen.sort_unstable();
+        seen.dedup();
+        most = most.min(seen.len());
+    }
+    if let Some(total) = total.filter(|total| !total.exact) {
+        most = most.min(fit_together(&total.values, total.most));
+    }
+    (selection.min.min(most), most)
+}
+
+/// How many of `values`, the least first, add up to at most `most`.
+fn fit_together(values: &[i32], most: i32) -> usize {
+    let mut sorted = values.to_vec();
+    sorted.sort_unstable();
+    let sums = sorted.iter().scan(0_i64, |sum, value| {
+        *sum += i64::from(*value);
+        Some(*sum)
+    });
+    sums.collect::<Vec<_>>()
+        .iter()
+        .rposition(|sum| *sum <= i64::from(most))
+        .map_or(0, |at| at + 1)
+}
+
 /// [`pick_cards`] for players who take a number of cards within bounds.
 ///
 /// A selection that takes nothing, or whose list has no more cards than the fewest to take, takes them all and is
@@ -401,26 +438,16 @@ pub(crate) fn pick_selections_within(
     let mut taken = Vec::with_capacity(selections.len());
     for (at, selection) in selections.iter().enumerate() {
         let total = totals.get(at).cloned().flatten();
-        let offered = if selection.one_per_name {
-            names_among(cx.state(), &selection.from)
-        } else if !selection.groups.is_empty() {
-            let mut seen: Vec<u32> = selection.groups.clone();
-            seen.sort_unstable();
-            seen.dedup();
-            seen.len()
-        } else {
-            selection.from.len()
-        };
-        let most = selection.max.min(offered);
+        let (fewest, most) = bounds_together(cx.state(), selection, total.as_ref());
         if most == 0 {
             taken.push((selection.player, Vec::new()));
-        } else if selection.from.len() <= selection.min {
+        } else if selection.from.len() <= fewest {
             taken.push((selection.player, selection.from.clone()));
         } else {
             let options = CardsOptions {
                 source: cx.scope.source.id,
                 from: selection.from.clone(),
-                min: u32::try_from(selection.min).unwrap_or(u32::MAX),
+                min: u32::try_from(fewest).unwrap_or(u32::MAX),
                 max: u32::try_from(most).unwrap_or(u32::MAX),
                 text: selection.text.clone(),
                 can_cancel: false,
@@ -491,6 +518,72 @@ mod tests {
             kinds: Vec::new(),
             targeted: Box::default(),
         }
+    }
+
+    /// By trying every set of the values.
+    fn most_that_fit(values: &[i32], most: i32) -> usize {
+        (0_u32..1 << values.len())
+            .filter(|set| {
+                let taken = values
+                    .iter()
+                    .enumerate()
+                    .filter(|(at, _)| set >> at & 1 == 1);
+                taken.map(|(_, value)| value).sum::<i32>() <= most
+            })
+            .map(|set| set.count_ones() as usize)
+            .max()
+            .unwrap_or(0)
+    }
+
+    proptest::proptest! {
+        /// The question for "any number with total mana value N or less" names as many as some set of that total holds.
+        #[test]
+        fn no_more_are_named_than_fit_a_total(
+            values in proptest::collection::vec(-2_i32..6, 0..7),
+            most in 0_i32..12,
+        ) {
+            proptest::prop_assert_eq!(fit_together(&values, most), most_that_fit(&values, most));
+        }
+    }
+
+    /// The cards are those of two decks in turn: "Bear", "Bear", "Ogre", so two names among three.
+    #[rstest]
+    #[case::no_rule(false, &[], None, (0, 3), (0, 3))]
+    #[case::one_of_each_name(true, &[], None, (0, 3), (0, 2))]
+    #[case::one_of_each_group(false, &[4, 4, 4], None, (0, 3), (0, 1))]
+    #[case::within_a_total(false, &[], Some((&[2_i32, 2, 4][..], 4, false)), (0, 3), (0, 2))]
+    #[case::an_exact_total_is_fitted_elsewhere(false, &[], Some((&[2_i32, 2, 4][..], 4, true)), (0, 3), (0, 3))]
+    #[case::the_fewest_come_down_with_the_most(true, &[], None, (3, 3), (2, 2))]
+    #[case::more_than_there_are(false, &[], None, (4, 9), (3, 3))]
+    fn a_question_names_no_more_than_can_be_taken_together(
+        #[case] one_per_name: bool,
+        #[case] groups: &[u32],
+        #[case] total: Option<(&[i32], i32, bool)>,
+        #[case] (min, max): (usize, usize),
+        #[case] bounds: (usize, usize),
+    ) {
+        let bear = || creature("Bear", 2, 2);
+        let game = state(
+            vec![vec![], vec![]],
+            vec![vec![bear(), bear(), creature("Ogre", 3, 4)], vec![]],
+        );
+        let selection = Selection {
+            player: ME,
+            from: game.zone(Zone::Battlefield).to_vec(),
+            min,
+            max,
+            one_per_name,
+            groups: groups.to_vec(),
+            kinds: Vec::new(),
+            text: String::new(),
+        };
+        let total = total.map(|(values, most, exact)| CardsTotal {
+            values: values.to_vec(),
+            most,
+            exact,
+            stat: "mana value".into(),
+        });
+        assert_eq!(bounds_together(&game, &selection, total.as_ref()), bounds);
     }
 
     #[rstest]

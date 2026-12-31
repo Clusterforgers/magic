@@ -107,17 +107,31 @@ describe('a mode that cannot be chosen', () => {
     { index: 0, label: 'Destroy target land', why: 'NoTarget' },
     { index: 2, label: 'Gain 3 life', why: 'Used' },
     { index: 5, label: 'Draw five cards', why: 'Cost' },
+    { index: 7, label: 'Destroy target artifact', why: { XTarget: { most: 2 } } },
+    { index: 8, label: 'Exile target artifact', why: { XTarget: { most: 0 } } },
   ]
 
   it('stands at its place on the card with its reason, takes no press and no key', async () => {
     const { list, user, sent } = mount({ barred })
     const lines = [...list().querySelectorAll('button, [data-slot="mode-barred"]')]
-    expect(lines.map((line) => line.tagName)).toEqual(['P', 'BUTTON', 'P', 'BUTTON', 'BUTTON', 'P', 'BUTTON'])
+    expect(lines.map((line) => line.tagName)).toEqual([
+      'P',
+      'BUTTON',
+      'P',
+      'BUTTON',
+      'BUTTON',
+      'P',
+      'BUTTON',
+      'P',
+      'P',
+    ])
     const told = [...list().querySelectorAll('[data-slot="mode-barred"]')].map((line) => line.textContent)
     expect(told).toEqual([
       'Destroy target landNo legal target',
       'Gain 3 lifeAlready chosen',
       "Draw five cardsCan't pay",
+      'Destroy target artifactNo target for X up to 2',
+      'Exile target artifactNo target for X = 0',
     ])
     await user.keyboard('1')
     expect(sent()).toEqual({ ChooseMode: { Modes: [1] } })

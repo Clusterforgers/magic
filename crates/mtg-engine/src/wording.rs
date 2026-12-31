@@ -493,7 +493,7 @@ fn kind_of(what: &Targetable) -> (String, String) {
                 }
                 TargetSet::TotalPowerAtMost(_) => "with total power X or less".to_owned(),
             };
-            (head, join(&tail, &rule))
+            (head, join(&tail, &rule).trim_start().to_owned())
         }
         Targetable::Another { what, .. } => {
             let (head, tail) = kind_of(what);

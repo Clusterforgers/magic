@@ -4,6 +4,7 @@
 mod accepted;
 mod boards;
 mod doubled;
+mod firsts;
 mod leaves;
 mod logs;
 mod mates;

@@ -3,4 +3,8 @@
 /**
  * Why a mode cannot be chosen.
  */
-export type ModeBar = "Used" | "NoTarget" | "Cost";
+export type ModeBar = "Used" | "NoTarget" | { "XTarget": { 
+/**
+ * The most X that can be paid for with it.
+ */
+most: number, } } | "Cost";

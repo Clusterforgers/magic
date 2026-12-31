@@ -9,8 +9,6 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (clj3c) A search for "exactly two" takes two or none (Burning-Rune Demon, Turtles Forever)
 - [ ] (clj3g) Winter, Cynical Opportunist takes only a set of cards with four or more card types among them
 - [ ] (clj3h) Arachne, Psionic Weaver looks at the hand before the type is asked (`ChooseAfter`)
-- [ ] (clj3f) A first target that leaves no legal second one is not offered (Breaking of the Fellowship and eight more, `unmet_in_turn`)
-- [ ] (g2e) The mode prompt offers a mode with X in its target filter only when some payable X has its targets, so choosing a mode never backs the cast out
 - [ ] (clj3b) A cost that removes counters from among permanents asks which counter of which permanent goes when more than one will do (`parts/among.rs`: Sanctuary Warden, 19 cards)
 - [ ] (fe1oa) The ward of The Unagi of Kyoshi Island asks for its Waterbend {4} (`resolve/prim/pay.rs`, `price.rs`)
 - [ ] (dk27a) A mana ability that forages asks whether to sacrifice a Food or exile three graveyard cards (Thornvault Forager)
@@ -48,6 +46,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 ## Not placed yet
 
 - [ ] (clsame1) The payments of Killing Wave happen at the same time as its sacrifices, after all players chose (ruling); each is paid when it is chosen now
-- [ ] (clsame2) A question for a number of creatures names no more than there are: Sigardian Zealot and Sigarda's Vanguard say "up to 13" beside six
 - [ ] (clsame3) Damage, life and counters for several players at one time ask which replacement comes first in turn order, as permanents that leave do (`departures_in_turn_order`, CR 101.4, 616.1)
 - [ ] (clsame4) A game taken up from its log offers the shortcut of a loop at the same point as the game played through (CR 732.2)
+- [ ] (cllegal1) A spell paid for "choose both instead" with only one legal mode is refused with the reason in place of asking for one (Atlantis Attacks, Pyrrhic Strike; CR 700.2a, `announced_mode_options`)
+- [ ] (cllegal2) A target after which no later one is legal stands barred on every board: past 64 looks for one target or 1024 for one question it is offered and refused when it is chosen (`LOOKS`, `ALL_LOOKS`)

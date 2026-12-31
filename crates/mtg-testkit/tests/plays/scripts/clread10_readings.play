@@ -306,8 +306,10 @@ event DieRolled
 players 2
 bf 0 Belt of Giant Strength; Forest*7; Hill Giant; Ornithopter
 do
-act Belt of Giant Strength > Ornithopter
-settle
+act Belt of Giant Strength
+asks Ce8Taxed
+refuse target Ornithopter
+undo
 pt Ornithopter 0/2
 === Sigarda's Splendor compares with the life of the last upkeep
 players 2

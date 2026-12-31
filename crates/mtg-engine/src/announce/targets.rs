@@ -1,17 +1,18 @@
 //! The targets of each target specification (CR 601.2c, 115).
 //!
 //! A specification that allows no targets, or has none to offer and needs none, is passed over; one that cannot be met
-//! rewinds the announcement.
+//! rewinds the announcement. A target after which a later one has no legal choice stands barred beside the others.
 
 use mtg_cards::refs::{TargetSpec, Targetable};
 use mtg_cards::value::CastWay;
 use mtg_core::ids::PlayerId;
 
-use super::{Ctx, Next, What, Work, r5509_flagbearer, total};
+use super::{Ctx, Done, Next, What, Work, r5509_flagbearer, r5523_x_cap, total};
 use crate::attach;
 use crate::choose::{
-    ChoiceOption, Choices, OptionOptions, Target, announced_specs, asks, controls, legal_for,
-    of_the_chooser, options_for, spec_bases, without_earlier,
+    BarredTarget, Ce7Fewer, ChoiceOption, Choices, OptionOptions, Target, TargetOptions,
+    announced_specs, asks, controls, earlier_read, is_apart, legal_for, of_the_chooser,
+    one_more_words, options_for, reads_x, spec_bases, targets_met, wanted_words, without_earlier,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
@@ -64,45 +65,74 @@ pub(super) fn r117_all_chosen(ctx: &Ctx<'_>, choices: &Choices) -> bool {
     choices.targets.len() >= specs(ctx, choices).len()
 }
 
-/// Leaves out of `legal`, the targets offered for the next of a spell's `specs` target specifications, those with
+/// Leaves out of `options`, the targets offered for the next of a spell's `specs` target specifications, those with
 /// which its cost can no longer be paid: a reduction that reads the targets ("spells that target a creature cost {2}
 /// less") is counted on before the targets are chosen, so only the targets that bring it are offered. Nothing is left
-/// out while the cost can be paid whatever is chosen.
-fn payable_targets(ctx: &Ctx<'_>, choices: &Choices, specs: usize, legal: &mut Vec<Target>) {
-    if !matches!(ctx.what, What::Spell(_)) || !ctx.state.possible.costs {
+/// out while the cost can be paid whatever is chosen. An activation cost may read them too ("this ability costs {X} less
+/// to activate, where X is the power of the creature it targets"), and so may the X of either ("collect evidence X, where
+/// X is the total mana value of the permanents this spell targets").
+fn payable_targets(ctx: &Ctx<'_>, choices: &Choices, specs: usize, options: &mut TargetOptions) {
+    let x_of_targets = r5523_x_cap::r116_x_of_targets(ctx).is_some();
+    let reads = match ctx.what {
+        What::Spell(_) => ctx.state.possible.costs,
+        What::Ability(_) => r5523_x_cap::cost_changes_by_target(ctx),
+        _ => false,
+    };
+    if !reads && !x_of_targets {
         return;
     }
     let payable = |targets: Vec<Vec<Target>>| {
-        let trial = Choices {
+        let mut trial = Choices {
             targets,
             ..choices.clone()
         };
+        if x_of_targets {
+            trial.x = r5523_x_cap::r116_x_with_targets(ctx, &trial);
+            let most = super::parts::most(ctx, &trial);
+            if trial.x.zip(most).is_some_and(|(x, most)| x > most) {
+                return false;
+            }
+        }
         total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
     };
     let mut none = choices.targets.clone();
     none.resize(specs, Vec::new());
-    if payable(none) {
+    // What a target adds to a spell's cost is weighed by `ce8_taxed_targets`; the text of an ability may add as well.
+    let by_target = x_of_targets || matches!(ctx.what, What::Ability(_));
+    if !by_target && payable(none) {
         return;
     }
-    legal.retain(|target| {
+    let before = options.legal.len();
+    options.retain(|target| {
         let mut chosen = choices.targets.clone();
         chosen.push(vec![*target]);
+        // An X that reads every target needs the later ones there, with nothing chosen yet. For a cost they stay open:
+        // it counts on what they may still take off.
+        if x_of_targets {
+            chosen.resize(specs, Vec::new());
+        }
         payable(chosen)
     });
+    if !options.legal.is_empty() && options.legal.len() < before {
+        options.ce7_why = Some(Box::new(Ce7Fewer::Ce8Taxed));
+    }
 }
 
-/// Leaves out of `legal` the players the earlier specifications took when the ability's modes must each target a
+/// Leaves out of `options` the players the earlier specifications took when the ability's modes must each target a
 /// different player ("Each mode must target a different player."). Each mode of such an ability has one target.
-fn e14c_other_players(ctx: &Ctx<'_>, earlier: &[Vec<Target>], legal: &mut Vec<Target>) {
-    let different = ctx
-        .ability
-        .and_then(crate::choose::modal_of)
-        .is_some_and(|modal| modal.different_players);
-    if different {
-        legal.retain(|target| {
+fn e14c_other_players(ctx: &Ctx<'_>, earlier: &[Vec<Target>], options: &mut TargetOptions) {
+    if different_players(ctx) {
+        options.retain(|target| {
             target.player().is_none() || !earlier.iter().flatten().any(|taken| taken == target)
         });
     }
+}
+
+/// Whether each mode of the ability must target a player of its own.
+pub(super) fn different_players(ctx: &Ctx<'_>) -> bool {
+    ctx.ability
+        .and_then(crate::choose::modal_of)
+        .is_some_and(|modal| modal.different_players)
 }
 
 /// For each of the `count` specifications, how many come before the first of its mode; all 0 for specifications that
@@ -131,69 +161,369 @@ fn mode_place(ctx: &Ctx<'_>, choices: &Choices, count: usize, index: usize) -> O
     place.filter(|_| before == count)
 }
 
-pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
-    let specs = specs(ctx, work.choices);
-    let bases = bases(ctx, work.choices, specs.len());
-    while work.choices.targets.len() < specs.len() {
-        let index = work.choices.targets.len();
-        let base = bases.get(index).copied().unwrap_or(0).min(index);
-        if let Some(next) = r112_pick_chooser(ctx, work, &specs, index) {
-            return Some(next);
+/// The specifications announced, with how many come before the first of the mode of each.
+struct Asked {
+    specs: Vec<TargetSpec>,
+    bases: Vec<usize>,
+}
+
+impl Asked {
+    fn of(ctx: &Ctx<'_>, choices: &Choices) -> Asked {
+        let specs = specs(ctx, choices);
+        let bases = bases(ctx, choices, specs.len());
+        Asked { specs, bases }
+    }
+
+    /// The first specification of the mode the one at `index` is of.
+    fn base(&self, index: usize) -> usize {
+        self.bases.get(index).copied().unwrap_or(0).min(index)
+    }
+
+    /// The last specification whose legal targets depend on those chosen before it; none when each stands alone.
+    fn last_linked(&self, ctx: &Ctx<'_>) -> Option<usize> {
+        let apart = different_players(ctx);
+        (1..self.specs.len()).rfind(|index| apart || !earlier_read(&self.specs[*index]).is_empty())
+    }
+
+    /// Whether a later specification reads which target the one at `index` takes.
+    fn is_read(&self, ctx: &Ctx<'_>, index: usize) -> bool {
+        different_players(ctx)
+            || (index + 1..self.specs.len()).any(|later| {
+                let base = self.base(later);
+                earlier_read(&self.specs[later])
+                    .iter()
+                    .any(|read| base + read == index)
+            })
+    }
+}
+
+/// The question for the targets of the specification `index`, the ones before it chosen in `choices`: every legal one
+/// that can be paid for, whatever comes after it; `None` when too few are left.
+fn offered(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    done: &mut Done,
+    asked: &Asked,
+    index: usize,
+) -> Option<TargetOptions> {
+    let (specs, spec) = (&asked.specs, &asked.specs[index]);
+    let earlier = &choices.targets[asked.base(index)..index];
+    let mut options = options_for(
+        ctx.state,
+        ctx.source,
+        ctx.player,
+        index,
+        spec,
+        ctx.can_cancel(),
+        ctx.cause(),
+        choices.x,
+        choices.modes_chooser(),
+        &choices.optional_costs,
+        choices.way,
+        Some(earlier),
+        ctx.r118_by(),
+    )?;
+    // "Another target" cannot name what an earlier specification took: the minimum may no longer be met.
+    let mut others = options.legal.clone();
+    without_earlier(spec, earlier, &mut others);
+    options.retain(|target| others.contains(target));
+    if opponent_owns_choice(spec) {
+        let by = chooser(ctx, specs, index, done, choices);
+        options.retain(|target| controls(ctx.state, *target) == Some(by));
+    }
+    e14c_other_players(ctx, &choices.targets[..index], &mut options);
+    payable_targets(ctx, choices, specs.len(), &mut options);
+    super::ce7_payable::flash_targets(ctx, choices, &mut options);
+    if !matches!(spec.what, Targetable::AtRandom(_))
+        && chooser(ctx, specs, index, done, choices) == ctx.player
+    {
+        super::ce7_payable::ce8_taxed_targets(ctx, choices, &mut options);
+        r5509_flagbearer::r5509_narrow(ctx, choices, done, specs, index, &mut options);
+    }
+    let left = u32::try_from(options.legal.len()).unwrap_or(u32::MAX);
+    if left < options.min {
+        return None;
+    }
+    options.max = options.max.min(left);
+    // Every target of a divided amount gets at least one of it (CR 601.2d).
+    if let Some(shared) = super::division::amount(ctx, choices, spec) {
+        options.max = options.max.min(shared).max(options.min);
+    }
+    super::ce7_payable::cap_targets(ctx, choices, &mut options);
+    Some(options)
+}
+
+/// The most questions one look ahead puts to the later specifications before it takes them for met, and the most of all
+/// the looks of one question together.
+const LOOKS: usize = 64;
+const ALL_LOOKS: usize = 1024;
+
+/// Whether the specifications from the next one to `last` can each be met after the targets in `choices`, by some choice
+/// of the ones between; else the first that no choice reaches past (CR 601.2c). Which of many sets of targets leaves
+/// enough is not looked for, and neither is what another player or chance would choose.
+fn dead_end(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    done: &Done,
+    asked: &Asked,
+    last: usize,
+    looks: &mut usize,
+) -> Option<usize> {
+    let index = choices.targets.len();
+    if index > last || *looks == 0 {
+        return None;
+    }
+    *looks -= 1;
+    let spec = &asked.specs[index];
+    if matches!(
+        spec.what,
+        Targetable::AtRandom(_) | Targetable::R112OpponentChooses(_) | Targetable::ChosenBy { .. }
+    ) {
+        return None;
+    }
+    let mut done = done.clone();
+    let Some(options) = offered(ctx, choices, &mut done, asked, index) else {
+        return Some(index);
+    };
+    let split = done.r5509_split != r5509_flagbearer::R5509Split::None;
+    if options.min > 1 || split {
+        return None;
+    }
+    // The least that can be chosen leaves the most to the later ones.
+    let none = (options.min == 0 || !asks(&options)).then(Vec::new);
+    // Which one is chosen matters only where a later specification reads it.
+    let some = if asked.is_read(ctx, index) {
+        options.legal.len()
+    } else {
+        1
+    };
+    let ones = options.legal.iter().take(some).map(|target| vec![*target]);
+    let mut furthest = index;
+    for targets in none.into_iter().chain(ones) {
+        let mut trial = choices.clone();
+        trial.targets.push(targets);
+        furthest = furthest.max(dead_end(ctx, &trial, &done, asked, last, looks)?);
+    }
+    Some(furthest)
+}
+
+/// Leaves out of `options`, the question for `spec`, each target that no set of as many as must be chosen can hold ("two
+/// target creatures controlled by the same player", CR 601.2c), and names what it lacks beside them.
+fn without_loners(spec: &TargetSpec, options: &mut TargetOptions) {
+    let joins: Vec<bool> = (0..options.legal.len())
+        .map(|at| options.joins_a_set(at))
+        .collect();
+    let mut at = joins.iter();
+    let mut loners = Vec::new();
+    options.retain(|target| {
+        let joined = at.next().copied().unwrap_or(true);
+        if !joined {
+            loners.push(BarredTarget {
+                target: *target,
+                wants: one_more_words(spec),
+            });
         }
-        let Some(mut options) = options_for(
+        joined
+    });
+    options.barred.extend(loners);
+}
+
+/// Leaves out of `options`, the question for the next of the specifications `asked`, each target after which a later one
+/// has no legal choice, and names it beside them: a player is not led into a cast that ends for want of a target.
+fn without_dead_ends(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    done: &Done,
+    asked: &Asked,
+    options: &mut TargetOptions,
+) {
+    let index = choices.targets.len();
+    without_loners(&asked.specs[index], options);
+    let Some(last) = asked.last_linked(ctx).filter(|last| *last > index) else {
+        return;
+    };
+    // One target of several may be made good by the others: the whole answer is judged (`Pending::check_targets`).
+    if options.max > 1 || !asked.is_read(ctx, index) {
+        return;
+    }
+    let mut left = ALL_LOOKS;
+    let mut barred = Vec::new();
+    options.retain(|target| {
+        let mut trial = choices.clone();
+        trial.targets.push(vec![*target]);
+        let mut looks = LOOKS.min(left);
+        let given = looks;
+        let ends = dead_end(ctx, &trial, done, asked, last, &mut looks);
+        left -= given - looks;
+        if let Some(at) = ends {
+            barred.push(BarredTarget {
+                target: *target,
+                wants: wanted_words(&asked.specs[at]),
+            });
+        }
+        ends.is_none()
+    });
+    options.barred.extend(barred);
+    let most = u32::try_from(options.legal.len()).unwrap_or(u32::MAX);
+    options.max = options.max.min(most);
+    // "Up to one" is no choice of none where a later target is about it.
+    if options.min == 0 && most > 0 && !leaves_the_rest(ctx, choices, done, &[]) {
+        options.min = 1;
+    }
+}
+
+/// The first specification of `choices`, none of them chosen yet, that cannot be met: alone, after every choice of those
+/// before it, or because "another target" asks for more of one kind than there are.
+pub(super) fn short(ctx: &Ctx<'_>, choices: &Choices) -> Option<TargetSpec> {
+    let mut asked = Asked::of(ctx, choices);
+    let lists: Vec<Option<TargetOptions>> = (0..asked.specs.len())
+        .map(|index| {
+            options_for(
+                ctx.state,
+                ctx.source,
+                ctx.player,
+                index,
+                &asked.specs[index],
+                false,
+                ctx.cause(),
+                choices.x,
+                choices.modes_chooser(),
+                &choices.optional_costs,
+                choices.way,
+                None,
+                ctx.r118_by(),
+            )
+        })
+        .collect();
+    let at = (lists.iter().position(Option::is_none))
+        .or_else(|| too_few(&asked, &lists))
+        .or_else(|| {
+            let last = asked.last_linked(ctx)?;
+            if choices.x.is_none() && asked.specs.iter().any(reads_x) {
+                return None;
+            }
+            let none = Choices {
+                targets: Vec::new(),
+                ..choices.clone()
+            };
+            let mut looks = LOOKS;
+            dead_end(ctx, &none, &Done::default(), &asked, last, &mut looks)
+        })?;
+    Some(asked.specs.swap_remove(at))
+}
+
+/// The first specification that must take another target than all of those before it in its mode, and for which too few
+/// are left once each of them has its fewest: a set of targets apart is no larger than what all of them may name.
+fn too_few(asked: &Asked, lists: &[Option<TargetOptions>]) -> Option<usize> {
+    (1..lists.len()).find(|index| {
+        let base = asked.base(*index);
+        if base == *index {
+            return false;
+        }
+        let apart = |later: usize| {
+            let read = earlier_read(&asked.specs[later]);
+            (0..later - base)
+                .all(|earlier| read.contains(&earlier) && is_apart(&asked.specs[later], earlier))
+        };
+        if !(base + 1..=*index).all(apart) {
+            return false;
+        }
+        let own = || lists[base..=*index].iter().flatten();
+        let mut named: Vec<Target> = Vec::new();
+        for target in own().flat_map(|options| &options.legal) {
+            if !named.contains(target) {
+                named.push(*target);
+            }
+        }
+        let wanted: usize = own()
+            .map(|options| usize::try_from(options.min).unwrap_or(usize::MAX))
+            .fold(0, usize::saturating_add);
+        wanted > named.len()
+    })
+}
+
+/// Whether the later targets can be chosen after `targets`, the answer to the question for the next specification.
+pub(super) fn leaves_the_rest(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    done: &Done,
+    targets: &[Target],
+) -> bool {
+    let asked = Asked::of(ctx, choices);
+    let index = choices.targets.len();
+    let Some(last) = asked.last_linked(ctx).filter(|last| *last > index) else {
+        return true;
+    };
+    if done.r5509_split != r5509_flagbearer::R5509Split::None {
+        return true;
+    }
+    let mut trial = choices.clone();
+    trial.targets.push(targets.to_vec());
+    dead_end(ctx, &trial, done, &asked, last, &mut LOOKS.clone()).is_none()
+}
+
+/// Whether every specification of `choices`, none of them chosen yet, can be met when the X announced is `x` (CR 601.2c):
+/// those of each mode after one another, and one mode after another where each targets a player of its own.
+pub(super) fn met(ctx: &Ctx<'_>, choices: &Choices, x: Option<u32>) -> bool {
+    let asked = Asked::of(ctx, choices);
+    let mut from = 0;
+    while from < asked.specs.len() {
+        let base = asked.base(from);
+        let mode = (asked.bases[from..].iter())
+            .take_while(|other| **other == base)
+            .count();
+        let specs = &asked.specs[from..from + mode];
+        if !targets_met(
             ctx.state,
             ctx.source,
             ctx.player,
-            index,
-            &specs[index],
-            ctx.can_cancel(),
+            specs,
             ctx.cause(),
-            work.choices.x,
-            work.choices.modes_chooser(),
-            &work.choices.optional_costs,
-            work.choices.way,
-            Some(&work.choices.targets[base..index]),
+            x,
             ctx.r118_by(),
-        ) else {
+        ) {
+            return false;
+        }
+        from += mode;
+    }
+    let Some(last) = from.checked_sub(1).filter(|_| different_players(ctx)) else {
+        return true;
+    };
+    let trial = Choices {
+        x: x.or(choices.x),
+        ..choices.clone()
+    };
+    dead_end(
+        ctx,
+        &trial,
+        &Done::default(),
+        &asked,
+        last,
+        &mut LOOKS.clone(),
+    )
+    .is_none()
+}
+
+pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
+    let asked = Asked::of(ctx, work.choices);
+    let specs = &asked.specs;
+    while work.choices.targets.len() < specs.len() {
+        let index = work.choices.targets.len();
+        if let Some(next) = r112_pick_chooser(ctx, work, specs, index) {
+            return Some(next);
+        }
+        let Some(mut options) = offered(ctx, work.choices, work.done, &asked, index) else {
             return Some(Next::Drop);
         };
-        // "Another target" cannot name what an earlier specification took: the minimum may no longer be met.
-        without_earlier(&specs[index], &work.choices.targets, &mut options.legal);
-        if opponent_owns_choice(&specs[index]) {
-            let by = chooser(ctx, &specs, index, work.done, work.choices);
-            options
-                .legal
-                .retain(|target| controls(ctx.state, *target) == Some(by));
-        }
-        e14c_other_players(ctx, &work.choices.targets[..index], &mut options.legal);
-        payable_targets(ctx, work.choices, specs.len(), &mut options.legal);
-        super::ce7_payable::flash_targets(ctx, work, &mut options);
-        if !matches!(specs[index].what, Targetable::AtRandom(_))
-            && chooser(ctx, &specs, index, work.done, work.choices) == ctx.player
-        {
-            super::ce7_payable::ce8_taxed_targets(ctx, work.choices, &mut options);
-            r5509_flagbearer::r5509_narrow(
-                ctx,
-                work.choices,
-                work.done,
-                &specs,
-                index,
-                &mut options,
-            );
-        }
-        let left = u32::try_from(options.legal.len()).unwrap_or(u32::MAX);
-        if left < options.min {
-            return Some(Next::Drop);
-        }
-        options.max = options.max.min(left);
-        // Every target of a divided amount gets at least one of it (CR 601.2d).
-        if let Some(shared) = super::division::amount(ctx, work.choices, &specs[index]) {
-            options.max = options.max.min(shared).max(options.min);
-        }
-        super::ce7_payable::cap_targets(ctx, work.choices, &mut options);
         if let Targetable::AtRandom(_) = &specs[index].what {
             pick(ctx, work, options.legal, options.max);
             continue;
+        }
+        if work.done.r5509_split == r5509_flagbearer::R5509Split::None {
+            without_dead_ends(ctx, work.choices, work.done, &asked, &mut options);
+            if options.legal.len() < usize::try_from(options.min).unwrap_or(usize::MAX) {
+                return Some(Next::Drop);
+            }
         }
         if !asks(&options) {
             let pick = r5509_flagbearer::r5509_finish(work.done);
@@ -211,7 +541,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                 .filter(|id| moved.contains(id))
                 .collect(),
         );
-        let chooser = chooser(ctx, &specs, index, work.done, work.choices);
+        let chooser = chooser(ctx, specs, index, work.done, work.choices);
         if chooser != ctx.player {
             // Another player chooses: backing out of the controller's spell or ability is not theirs to do.
             options.can_cancel = false;

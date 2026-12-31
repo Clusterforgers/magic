@@ -1,0 +1,218 @@
+=== CR 601.2b, 601.2c: a kicker whose target is not there is shown and cannot be paid
+players 2
+bf 0 Plains*3; Mountain
+bf 1 Sol Ring
+hand 0 Orim's Thunder
+do
+cast Orim's Thunder
+target Sol Ring
+settle
+count 1 Sol Ring 0
+=== CR 601.2b, 601.2c: with a creature there the kicker is offered
+players 2
+bf 0 Plains*3; Mountain
+bf 1 Sol Ring; Grizzly Bears
+hand 0 Orim's Thunder
+do
+cast Orim's Thunder
+costs 0
+target Sol Ring
+target Grizzly Bears
+settle
+count 1 Sol Ring 0
+=== CR 601.2b, 601.2c: the times a cost is paid are no more than the targets there are
+players 2
+bf 0 Mountain*6; Forest*4
+bf 1 Sol Ring; Mind Stone; Ornithopter
+hand 0 Primitive Justice
+do
+cast Primitive Justice
+asks "max":2
+asks There are no targets for more
+num 1
+asks "max":1
+num 1
+target Sol Ring
+target Mind Stone
+target Ornithopter
+settle
+life 0 21
+count 1 Sol Ring 0
+count 1 Mind Stone 0
+count 1 Ornithopter 0
+=== CR 601.3e: X stays at what lets the spell be cast as though it had flash
+players 2
+bf 0 Island*9
+hand 0 Silver Scrutiny
+lib 0 Island*9
+at 2 1 Main1
+do
+pass
+cast Silver Scrutiny
+asks "max":3
+num 3
+settle
+=== CR 601.2f, 601.2h: only a creature with the power that pays for the equip ability can be its target
+players 2
+bf 0 Belt of Giant Strength; Hill Giant; Serra Angel; Forest*6
+do
+act Belt of Giant Strength
+barred -
+asks Ce8Taxed
+refuse target Hill Giant
+target Serra Angel
+settle
+=== CR 601.2b, 601.2f: a target whose mana value is more than the evidence there is cannot be chosen
+players 2
+bf 0 Swamp*2; Forest*2
+bf 1 Serra Angel; Grizzly Bears
+gy 0 Hill Giant
+hand 0 Urgent Necropsy
+do
+cast Urgent Necropsy
+asks Ce8Taxed
+refuse target Serra Angel
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== CR 601.2b, 601.2h: no fewer counters are removed than make the spell payable
+players 2
+bf 0 Forest*6; Grizzly Bears !p4
+hand 0 Hierophant Bio-Titan
+do
+cast Hierophant Bio-Titan
+asks "min":3
+refuse num 2
+num 3
+settle
+count 0 Hierophant Bio-Titan 1
+=== CR 601.2c: a creature no other of the same player stands beside is shown and cannot be one of two
+players 3
+bf 0 Swamp*2
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Serra Angel
+hand 0 Incriminate
+do
+cast Incriminate
+barred Serra Angel
+asks another target creature controlled by the same player
+target Grizzly Bears; Hill Giant
+settle
+=== CR 601.2b: teamwork is paid before the modes it widens, and both are chosen
+players 2
+bf 0 Island*7; Colossal Dreadmaw
+bf 1 Grizzly Bears
+hand 0 Atlantis Attacks
+do
+cast Atlantis Attacks
+ask choose-costs 0
+costs 0
+ask choose-mode 0
+asks "min":2
+mode 0,1
+target p0
+target Grizzly Bears
+settle
+count 0 Leviathan 1
+count 1 Grizzly Bears 0
+=== CR 601.2b: without teamwork one mode is chosen
+players 2
+bf 0 Island*7; Colossal Dreadmaw
+bf 1 Grizzly Bears
+hand 0 Atlantis Attacks
+do
+cast Atlantis Attacks
+costs -
+refuse mode 0,1
+mode 1
+target Grizzly Bears
+settle
+count 0 Leviathan 0
+count 1 Grizzly Bears 0
+=== CR 601.2b: a blighted Pyrrhic Strike destroys both
+players 2
+bf 0 Plains*3; Colossal Dreadmaw
+bf 1 Sol Ring; Hill Giant
+hand 0 Pyrrhic Strike
+do
+cast Pyrrhic Strike
+costs 0
+mode 0,1
+target Sol Ring
+target Hill Giant
+settle
+count 1 Sol Ring 0
+count 1 Hill Giant 0
+=== CR 601.2b, 702.33d: a kicked Inscription of Insight takes any number of its modes
+players 2
+bf 0 Island*8
+bf 1 Hill Giant
+hand 0 Inscription of Insight
+lib 0 Island*9
+do
+cast Inscription of Insight
+costs 0
+asks "max":3
+mode 0,2
+target Hill Giant
+target p1
+settle
+count 1 Hill Giant 0
+count 1 Illusion 1
+=== CR 601.2h, 702.132a: who cannot pay alone is offered the helpers that fill the gap
+players 4
+bf 0 Island
+bf 1 Island*2
+bf 2 Island
+bf 3 Island*3
+hand 0 Huddle Up
+do
+cast Huddle Up
+target p0; p1
+ask choose-option 0
+asks No one
+refuse opt 2
+opt 0
+num 2
+pay
+settle
+taps 1 2
+taps 2 0
+=== CR 702.132a: who can pay alone may ask no one
+players 2
+bf 0 Island*3
+bf 1 Island*2
+hand 0 Huddle Up
+do
+cast Huddle Up
+target p0; p1
+ask choose-option 0
+opt 0
+settle
+taps 0 3
+taps 1 0
+=== CR 601.2f, 601.2c: what the second target takes off is counted on while the first is chosen, and then asked for
+players 2
+bf 0 Forest; Grizzly Bears
+bf 1 Wind Drake; Hill Giant
+hand 0 Hunter's Mark
+do
+cast Hunter's Mark
+target Grizzly Bears
+asks Ce8Taxed
+refuse target Hill Giant
+target Wind Drake
+settle
+count 1 Wind Drake 0
+taps 0 1
+=== CR 601.2f, 601.2c: what the first target takes off is asked for by the first
+players 2
+bf 0 Forest; Mountain; Grizzly Bears; Ripjaw Raptor
+bf 1 Hill Giant
+hand 0 Savage Stomp
+do
+cast Savage Stomp
+target Ripjaw Raptor
+target Hill Giant
+settle
+count 1 Hill Giant 0

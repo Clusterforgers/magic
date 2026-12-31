@@ -12,7 +12,8 @@
 //! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
 //! effect, `calloff NAME` to call off the delayed trigger that card set up `mv NAME N` is the mana value of an object and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
 //! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
-//! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
+//! ` | ` between. `ask KIND [SEAT]` states who decides what, `asks WORDS` that the question says these words, `barred NAME; mode N` what it
+//! shows and does not let be chosen, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
 //! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
 //! `loop bounded` that the loop offered ends by itself, and `rounds N` runs an offered loop N more times.
@@ -1218,6 +1219,15 @@ impl Table {
         }
     }
 
+    /// The options of the question open now, as the wire carries them.
+    fn asked(&self) -> Outcome<serde_json::Value> {
+        let kind = serde_json::to_value(self.kind()?).map_err(|error| error.to_string())?;
+        Ok(match kind {
+            serde_json::Value::Object(named) => named.into_values().next().unwrap_or_default(),
+            other => other,
+        })
+    }
+
     /// The lines that state what is true.
     #[allow(clippy::too_many_lines)]
     fn expect(&mut self, word: &str, rest: &str) -> Outcome<()> {
@@ -1448,6 +1458,39 @@ impl Table {
                     rest.to_owned()
                 };
                 Table::holds(&got, &wanted, &self.pending())
+            }
+            // `asks WORDS`: the question open now says these words.
+            "asks" => {
+                let text = self.asked()?.to_string();
+                if text.contains(rest) {
+                    Ok(())
+                } else {
+                    Err(format!("{rest:?} is not in {text}"))
+                }
+            }
+            // `barred NAME; mode N`: what the question open now shows and does not let be chosen; `-` for nothing.
+            "barred" => {
+                let asked = self.asked()?;
+                let mut got = Vec::new();
+                for one in asked["barred"].as_array().into_iter().flatten() {
+                    if let Some(id) = one["target"]["Object"]["id"].as_u64() {
+                        got.push(
+                            state
+                                .object(ObjectId(id))
+                                .map_or_default(|o| o.card().name.clone()),
+                        );
+                    } else if let Some(seat) = one["target"]["Player"].as_u64() {
+                        got.push(format!("p{seat}"));
+                    } else {
+                        got.push(format!("mode {}", one["index"]));
+                    }
+                }
+                let got = if got.is_empty() {
+                    "-".to_owned()
+                } else {
+                    got.join("; ")
+                };
+                Table::holds(&got, rest, "barred")
             }
             // `pool SEAT RGC`: the mana in the pool by letter, restricted mana with it, in the order WUBRGC; `-` for none.
             "pool" => {
