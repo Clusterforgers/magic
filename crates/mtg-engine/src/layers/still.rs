@@ -12,6 +12,9 @@
 //! A permanent whose static abilities change it alone and read no other permanent (a Lhurgoyf) is a reader of its own
 //! ([`Standing::own`]): an event that writes what it reads changes it too, and the others stand.
 //!
+//! A card in another zone that an effect changes is held with the size its own characteristic-defining ability gives it, so
+//! what that counts is read too ([`shown_elsewhere`]).
+//!
 //! What is not listed here reads everything: a new kind of effect, amount or selector works the layers out anew until
 //! its reads are named. A debug build works every kept result out again and compares.
 
@@ -1023,6 +1026,62 @@ mod tests {
         #[case] times: u64,
     ) {
         assert_eq!(passes(table(ability)), times);
+    }
+
+    /// A card the pass holds in another zone defines its own size there: what that counts is read by the pass.
+    #[rstest]
+    fn a_card_held_in_another_zone_keeps_the_size_it_defines_up_to_date(
+        #[values(
+            r#"{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}"#,
+            r#"{"Count":[{"In":"Graveyard"}]}"#,
+            r#"{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#,
+            r#"{"Count":["Tapped"]}"#,
+            r#"{"Life":"You"}"#
+        )]
+        size: &str,
+        #[values(r#""LoseAbilities""#, r#"{"AddKeyword":"Flying"}"#)] change: &str,
+        #[values(true, false)] held: bool,
+    ) {
+        let zone = if held { "Graveyard" } else { "Exile" };
+        let source = source(&format!(
+            r#"{{"Static":{{"affected":{{"Each":[{{"In":"{zone}"}}]}},"mods":[{change}]}}}}"#
+        ));
+        let counts = CardDefinition::new("Counts")
+            .with_type(CardType::Creature)
+            .with_rules(rules(&format!(
+                r#"{{"Static":{{"affected":"This","defining":true,"mods":[{{"SetPT":{{"power":{size},"toughness":{size}}}}}]}}}}"#
+            )));
+        let mut setup = crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![vec![source, creature("Ox", 1, 3)], vec![]],
+        );
+        setup.players[0].library = vec![creature("Drawn", 1, 1)];
+        setup.players[0].graveyard = vec![Arc::new(counts)];
+        let mut game = GameState::from_setup(&setup).unwrap();
+        let (ox, drawn) = (named(&game, "Ox"), named(&game, "Drawn"));
+        let moved = |object, from, to| Event::ZoneChanged {
+            object,
+            from,
+            to,
+            cause: ZoneCause::Moved,
+        };
+        for event in [
+            Event::CardDrawn {
+                player: ME,
+                object: drawn,
+            },
+            Event::PermanentTapped { object: ox },
+            Event::LifeLost {
+                player: ME,
+                amount: 3,
+            },
+            moved(drawn, Zone::Hand(ME), Zone::Graveyard(ME)),
+            moved(ox, Zone::Battlefield, Zone::Exile),
+        ] {
+            game.layers();
+            apply_event(&mut game, &event).unwrap();
+            assert_eq!(game.layers_differ(), None, "{event:?}");
+        }
     }
 
     /// A card cast another way may work while it is a spell and works no more once it left the stack.

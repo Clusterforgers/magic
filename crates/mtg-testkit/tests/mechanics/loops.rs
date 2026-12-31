@@ -490,3 +490,137 @@ fn a_game_taken_up_from_its_log_in_the_middle_of_a_loop_comes_to_the_same_end(
     assert!(responds || resumed.state().result() == Some(GameResult::Draw));
     Ok(())
 }
+
+/// What a table of rings has beside them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Beside {
+    Nothing,
+    /// A creature a ring may take instead: then nothing comes back.
+    AnotherTarget,
+    /// A last player who could answer with an instant.
+    AnInstant,
+}
+
+/// Three players whose five "exile until this leaves" permanents hold each other: each that comes back exiles another,
+/// whose card comes back in turn. Seat 0 begins with Cast Out on the Banishing Light of seat 1, which answers with its
+/// own Cast Out on it, and seat 2 with a third on that.
+fn ring_table(seats: usize, beside: Beside) -> Result<Driver, ScriptError> {
+    let plains = || (0..4).map(|_| ready(land(Color::White)));
+    let mut first: Vec<_> = plains().collect();
+    if beside == Beside::AnotherTarget {
+        first.push(ready(card("Grizzly Bears").unwrap()));
+    }
+    let mut scenario = Scenario::new(seats).hand(0, [card("Cast Out").unwrap()]);
+    scenario = scenario.battlefield(0, first);
+    for seat in [1, 2] {
+        let mut permanents: Vec<_> = plains().collect();
+        permanents.push(ready(card("Banishing Light").unwrap()));
+        if beside == Beside::AnInstant && seat == seats - 1 {
+            permanents.push(ready(land(Color::Red)));
+        }
+        scenario = scenario
+            .hand(seat, [card("Cast Out").unwrap()])
+            .battlefield(seat, permanents);
+    }
+    if beside == Beside::AnInstant {
+        let last = seats - 1;
+        let mut hand = vec![card("Lightning Bolt").unwrap()];
+        if last == 2 {
+            hand.push(card("Cast Out").unwrap());
+        } else {
+            scenario = scenario.battlefield(last, [ready(land(Color::Red))]);
+        }
+        scenario = scenario.hand(last, hand);
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    for (seat, (holder, name)) in [(1, "Banishing Light"), (0, "Cast Out"), (1, "Cast Out")]
+        .into_iter()
+        .enumerate()
+    {
+        while driver.decision()?.player != pid(seat) {
+            driver.pass()?;
+        }
+        driver.cast("Cast Out")?;
+        // Until the spell has resolved and its trigger asks for a target, everyone passes.
+        while !matches!(driver.decision()?.kind, DecisionKind::ChooseTargets(_)) {
+            driver.pass()?;
+        }
+        let state = driver.state();
+        let aimed = legal(driver.decision()?).into_iter().find(|target| {
+            let object = target.object().and_then(|object| state.object(object.id));
+            object.is_some_and(|o| o.controller() == pid(holder) && o.card().name == name)
+        });
+        driver.choose_targets(&[aimed.expect("the ring is in play")])?;
+        // The last one stays on the stack: from there the rings turn by themselves.
+        while seat < 2 && turning(&driver)? {
+            let answer = ring_answer(driver.state(), driver.decision()?, 0);
+            driver.answer(answer)?;
+        }
+    }
+    Ok(driver)
+}
+
+/// Whether a trigger waits on the stack or for its target.
+fn turning(driver: &Driver) -> Result<bool, ScriptError> {
+    let asks = !matches!(driver.decision()?.kind, DecisionKind::Priority(_));
+    Ok(asks || !driver.state().stack().is_empty())
+}
+
+fn legal(decision: &Decision) -> Vec<Target> {
+    match &decision.kind {
+        DecisionKind::ChooseTargets(options) => options.legal.clone(),
+        _ => Vec::new(),
+    }
+}
+
+/// A pass, or one of the rings among the legal targets, as `roll` picks.
+fn ring_answer(state: &mtg_engine::GameState, decision: &Decision, roll: usize) -> Answer {
+    match &decision.kind {
+        DecisionKind::ChooseTargets(_) => {
+            let mut rings = legal(decision);
+            rings.retain(|target| {
+                target
+                    .object()
+                    .is_some_and(|object| name_of(state, object.id) != "Grizzly Bears")
+            });
+            let pick = rings[roll % rings.len()];
+            Answer::ChooseTargets(TargetChoice::Targets(vec![pick]))
+        }
+        DecisionKind::Loop(_) => Answer::Loop(LoopAnswer::Stop),
+        _ => Driver::passive_answer(decision),
+    }
+}
+
+/// Rings of permanents that exile each other ask for a target each round, so the rounds differ as long as the choices
+/// do. No choice leads out, so the game is a draw (CR 104.4b); with another permanent to take, or a player who could
+/// answer, one does, and the game goes on.
+#[rstest]
+fn rings_that_no_choice_can_leave_are_a_draw_whatever_is_chosen(
+    #[values(3, 4)] seats: usize,
+    #[values(Beside::Nothing, Beside::AnotherTarget, Beside::AnInstant)] beside: Beside,
+    #[values(1, 2, 3)] seed: usize,
+) -> Result<(), ScriptError> {
+    let mut driver = ring_table(seats, beside)?;
+    let mut roll = seed;
+    for _ in 0..2000 {
+        if driver.state().result().is_some() {
+            break;
+        }
+        roll = (roll * 1_103_515_245 + 12_345) % (1 << 31);
+        assert!(turning(&driver)?, "the rings turn on");
+        let answer = ring_answer(driver.state(), driver.decision()?, roll >> 16);
+        driver.answer(answer)?;
+    }
+    if beside != Beside::Nothing {
+        assert_eq!(driver.state().result(), None);
+        return Ok(());
+    }
+    assert_eq!(driver.state().result(), Some(GameResult::Draw));
+    let mut cards = driver.state().loop_draw().unwrap_or_default().to_vec();
+    cards.sort();
+    assert_eq!(cards, ["Banishing Light", "Cast Out"]);
+    let events = driver.engine().events();
+    let replayed = replay(driver.engine().setup(), events).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}

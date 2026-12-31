@@ -1,4 +1,4 @@
-//! Goal: preventions that name their damage and a token replacement for one kind of token play whole at tables of two, three and four seats with the burn or the cards on the next seat or the last one: Panther Habit and the shield of Gatta and Luzzu turn the damage into that many +1/+1 counters, and with a shield that prevents the next 2 damage the controller of the creature picks the order (CR 616.1), the used-up shield ends and the other takes the rest; damage that can't be prevented passes them; Temple Altisaur leaves 1 of the damage to another Dinosaur and none of its own; Divine Visitation turns only the creature tokens of a spell into as many Angels, once each, in either order with Anointed Procession; Kalitas sacrifices another Vampire or Zombie and its Zombie becomes an Angel; each log replays to the live state.
+//! Goal: preventions that name their damage and a token replacement for one kind of token play whole at tables of two, three and four seats with the burn or the cards on the next seat or the last one: Panther Habit and the shield of Gatta and Luzzu turn the damage into that many +1/+1 counters, and with a shield that prevents the next 2 damage the controller of the creature picks the order (CR 616.1), the used-up shield ends and the other takes the rest; damage that can't be prevented is dealt and still brings the counters; Temple Altisaur leaves 1 of the damage to another Dinosaur and none of its own; Divine Visitation turns only the creature tokens of a spell into as many Angels, once each, in either order with Anointed Procession; Kalitas sacrifices another Vampire or Zombie and its Zombie becomes an Angel; each log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -190,13 +190,12 @@ fn panther_habit_turns_the_damage_into_counters(
     bolt(&mut driver, "Grizzly Bears")?;
     settle(&mut driver, None, "")?;
     let dead = names(driver.state(), Zone::Graveyard(pid(seat))).contains(&"Grizzly Bears".into());
-    if fury {
-        assert_eq!(dead, amount >= 2, "damage that can't be prevented is dealt");
-    } else {
-        assert!(!dead);
-        assert_eq!(counters(&driver, "Grizzly Bears"), amount.unsigned_abs());
-        assert_eq!(damage(&driver, "Grizzly Bears"), 0);
-    }
+    // "Prevent that damage and put that many counters on it": the counters come for damage that can't be prevented too
+    // (CR 615.12), so the Bears live through as much as they grow by.
+    assert!(!dead);
+    assert_eq!(counters(&driver, "Grizzly Bears"), amount.unsigned_abs());
+    let dealt = if fury { amount.unsigned_abs() } else { 0 };
+    assert_eq!(damage(&driver, "Grizzly Bears"), dealt);
     replays(&game, &driver);
     Ok(())
 }

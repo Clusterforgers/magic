@@ -163,6 +163,10 @@ fn next(
                 settled.push(place);
                 continue;
             }
+            if let Some(places) = all_go(state, &payment, &sources, option, &settled, &from) {
+                settled.extend(places);
+                continue;
+            }
             let (min, max) = pick.bounds(from.len());
             let question = CardsOptions {
                 source,
@@ -187,6 +191,52 @@ fn next(
         }
     }
     None
+}
+
+/// The parts of the abilities of the permanent of `option` that together take every one of `from`, all in the same way:
+/// whichever part takes which, the same cards go, so nothing is asked (Cadaverous Bloom used for {B}{B} and for {G}{G}
+/// with two cards in hand).
+fn all_go(
+    state: &GameState,
+    payment: &Decision,
+    sources: &[ManaOption],
+    option: &ManaOption,
+    settled: &[Place],
+    from: &[ObjectId],
+) -> Option<Vec<Place>> {
+    let DecisionKind::PayMana(options) = &payment.kind else {
+        return None;
+    };
+    let mut same: Option<Pick> = None;
+    let mut places = Vec::new();
+    let object = option.source.object;
+    for other in sources.iter().filter(|other| other.source.object == object) {
+        let picks = picks_of(state, payment.player, other);
+        for (at, (take, pick)) in other.takes.iter().zip(picks).enumerate() {
+            let place = place_of(&options.sources, other, at);
+            if settled.contains(&place) {
+                continue;
+            }
+            let takes = candidates(state, payment.player, sources, other, take, &pick);
+            if takes.len() != from.len() || !takes.iter().all(|id| from.contains(id)) {
+                return None;
+            }
+            let count = same.as_ref().map_or(0, |pick| pick.count);
+            let alone = Pick {
+                count,
+                ..pick.clone()
+            };
+            if same.as_ref().is_some_and(|same| *same != alone) {
+                return None;
+            }
+            same = Some(Pick {
+                count: count.saturating_add(pick.count),
+                ..pick
+            });
+            places.push(place);
+        }
+    }
+    same?.unasked(state, from).map(|_| places)
 }
 
 /// The ways of the ability of `option` that differ from it in nothing but what the part at `at` takes, itself included: an

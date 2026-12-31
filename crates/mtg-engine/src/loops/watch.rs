@@ -189,6 +189,8 @@ pub(crate) struct Watch {
     pub run: u32,
     /// Triggers that bring each other back without a priority point between them.
     pub(super) circle: super::circle::Circle,
+    /// The run of answers nobody could refuse, whose rounds may differ.
+    pub(crate) maze: super::maze::Maze,
 }
 
 impl Watch {
@@ -205,6 +207,7 @@ impl Watch {
         self.taken.clear();
         self.dropped = 0;
         self.circle = super::circle::Circle::default();
+        self.maze = super::maze::Maze::default();
     }
 
     /// The cards of triggers that bring each other back without end, once an answer given `how` brought `events` and no
@@ -226,6 +229,7 @@ impl Watch {
     /// Notes an answer given.
     pub(crate) fn take(&mut self, taken: Taken) {
         if self.scope.is_some() {
+            self.maze.take(taken.how, taken.kind);
             self.taken.push(Arc::new(taken));
         }
     }

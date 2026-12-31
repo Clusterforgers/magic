@@ -3,6 +3,7 @@
 pub(crate) mod anyway;
 mod give_up;
 mod loop_run;
+mod maze_run;
 mod preview_targets;
 pub(crate) mod reading;
 mod resting;

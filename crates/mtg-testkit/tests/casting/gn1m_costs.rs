@@ -159,6 +159,19 @@ fn a_cost_is_offered_only_while_it_can_be_paid_and_then_pays(
             .collect();
         driver.answer(Answer::ChooseCards(CardsChoice(picks)))?;
     }
+    // With counters to spare the player says which go (CR 601.2b).
+    let counters = match &driver.decision()?.kind {
+        DecisionKind::RemoveCounters(options) => Some((options.total, options.in_order())),
+        _ => None,
+    };
+    let among = [AMONG, AMONG_ANY].contains(&cost);
+    assert_eq!(
+        counters.as_ref().map(|(total, _)| *total),
+        among.then_some(3)
+    );
+    if let Some((_, choice)) = counters {
+        driver.answer(Answer::RemoveCounters(choice))?;
+    }
     for _ in 0..20 {
         if driver.state().stack().is_empty() {
             break;

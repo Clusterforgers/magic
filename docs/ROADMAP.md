@@ -191,6 +191,7 @@ Round 5
 - [ ] (ai66a) Very Hard with the rules for whom to attack (113 to 116) wins and outlasts at 50% or more on the full live clock over 100 pod deals (`examples/aim_watch`)
 - [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
 - [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
+- [ ] (ai66d) Normal casts Blustersquall and uses the +1 of Teyo, Geometric Tactician in a pod again with `Rule::Rivals`, which counts a card given to one opponent for more than its own and the loyalty (`tests/game/unplayed.rs`, parts 9 and 69)
 - [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
 - [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part

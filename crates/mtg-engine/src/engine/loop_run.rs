@@ -57,6 +57,9 @@ impl Engine {
         }
         let holder = decision.player;
         let Some(found) = self.watch.mark(&self.state, holder, &self.events) else {
+            if let Some(cards) = self.closed_maze(holder) {
+                events.extend(self.draw_by_loop(&cards)?);
+            }
             return Ok(());
         };
         let bounded = found.bounded();
