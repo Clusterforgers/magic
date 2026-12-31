@@ -16,10 +16,13 @@ import { ContinueGames } from './ContinueGames'
 import { GuestJoinDialog } from './GuestJoinDialog'
 import { JoinWithCode } from './JoinWithCode'
 import { OpenGamesPanel } from './OpenGamesPanel'
-import { ShareInvite } from '@/features/reads/ShareInvite'
+import { lazyPart } from '@/features/table/lazyPart'
 import { ToReadNotice } from './ToReadNotice'
 import { useJoinGame } from './useJoinGame'
 import { useOpenGames } from './useOpenGames'
+
+// The last line of the page, asked for once the page stands.
+const INVITE = lazyPart(() => import('@/features/reads/ShareInvite').then((module) => module.ShareInvite))
 
 /** What `PlayPage` takes. */
 export interface PlayPageProps {
@@ -118,7 +121,7 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
         onQuickGame={(from) => quick.play(null, from)}
         onFocusCode={() => code.current?.focus()}
       />
-      <ShareInvite instead={<ToReadNotice />} />
+      <INVITE.Part instead={<ToReadNotice />} />
       {asking === null ? null : (
         <GuestJoinDialog
           title={
