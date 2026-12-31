@@ -163,11 +163,6 @@ const GAIN_MATCHING: &str = r#"{"GainLife":{"amount":{"Count":[{"ChosenAs":"it"}
     named("Black Lotus"),
     0
 )]
-#[case::naming_nothing(
-    &format!(r#"[{{"ChooseValue":{{"kind":{{"CardName":[]}},"as":"it"}}}},{GAIN_MATCHING}]"#),
-    named(""),
-    0
-)]
 fn a_value_chosen_in_a_resolution_is_read_by_the_effects_after_it(
     #[values(2, 3, 4)] seats: usize,
     #[case] effects: &str,

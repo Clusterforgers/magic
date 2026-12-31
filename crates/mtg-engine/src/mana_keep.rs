@@ -3,6 +3,8 @@
 //! and never the land an Aura spell targets while another would do. Only the payer is shown a proposal; whether a
 //! payment is asked at all (`mana_best`) never reads a hand.
 
+use std::cmp::Reverse;
+
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -58,6 +60,14 @@ pub(crate) fn keeping(
     if kept.iter().any(|held| !held) {
         let free = |option: &ManaOption| !targets.contains(&option.source.object);
         payments.extend(unneeded(options, &next, free));
+        // Again without what the first payment spares: one that takes an artifact for it is turned down below.
+        let spares = |test: fn(&ManaOption) -> bool| {
+            !(options.sources.iter()).any(|o| test(o) && base.taps.contains(&o.source))
+        };
+        let (no_use, lands) = (spares(|o| o.other_use), spares(|o| o.nonland));
+        payments.extend(unneeded(options, &next, |option| {
+            free(option) && !(no_use && option.other_use) && !(lands && option.nonland)
+        }));
         for cost in next
             .iter()
             .zip(&kept)
@@ -173,7 +183,7 @@ fn taps(payment: &Payment, object: ObjectId) -> bool {
 }
 
 /// The payment with the sources that make no color any of the `next` spells asks for, and with as few others as pay the
-/// rest: it can keep several spells castable where one kept by itself would cost another its lands.
+/// rest, those of the most common color first: it can keep several spells castable where one kept by itself would cost another its lands.
 fn unneeded(
     options: &PayOptions,
     next: &[Next],
@@ -190,6 +200,20 @@ fn unneeded(
         (options.sources.iter())
             .any(|option| option.source.object == object && option.made().contains(&mana))
     };
+    // How many sources make the rarest of the wanted mana this one makes.
+    let spare = |object: ObjectId| {
+        let made = wanted.iter().filter(|mana| makes(object, **mana));
+        let sources = |mana: &ManaType| {
+            let mut found: Vec<ObjectId> = (options.sources.iter())
+                .filter(|option| option.made().contains(mana))
+                .map(|option| option.source.object)
+                .collect();
+            found.sort_unstable();
+            found.dedup();
+            found.len()
+        };
+        made.map(sources).min().unwrap_or(0)
+    };
     let mut others: Vec<(usize, ObjectId)> = Vec::new();
     for option in options.sources.iter().filter(|option| may(option)) {
         let object = option.source.object;
@@ -198,7 +222,7 @@ fn unneeded(
             others.push((uses, object));
         }
     }
-    others.sort_by_key(|(uses, _)| *uses);
+    others.sort_by_cached_key(|(uses, object)| (*uses, Reverse(spare(*object))));
     (0..=others.len()).find_map(|with| {
         pay(options, &options.cost, |option| {
             may(option)

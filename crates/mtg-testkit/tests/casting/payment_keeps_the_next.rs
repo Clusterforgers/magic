@@ -1,6 +1,8 @@
 //! Goal: the payment the game proposes, and makes by itself, leaves the next spell of the payer castable where some payment as cheap does: over basics, dual lands, artifacts and lands with another use, for one color, two of a color and a card beside several, with a commander's tax counted; it leaves an enchanted land for last, taps no more and gives up nothing for it, changes nothing where no payment helps, and over random boards and hands never leaves fewer cards castable than the first payment found.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::collections::BTreeSet;
+
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaCost;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PayOptions};
@@ -94,6 +96,7 @@ fn proposed(driver: &Driver) -> Vec<String> {
     &["Wastes", "Wastes", "Wastes", "Wastes", P, "Swamp", "Swamp", "Swamp"],
     &["Wastes", "Wastes", "Wastes", "Wastes"]
 )]
+#[case::the_most_common_color_goes_first(STONE, &[BEARS, SWORDS], &[F, M, P, F, F, "Sol Ring"], &[F, F, M])]
 #[case::of_two_cards_the_one_in_reach(STONE, &[ANGEL, BOLT], &[M, F, F, F], &[F, F, F])]
 fn the_next_spell_stays_castable(
     #[values(2, 4)] players: usize,
@@ -181,8 +184,10 @@ proptest! {
         let first = propose(
             &options.cost, &options.pool, &options.sources, options.help(), options.life, &options.spend,
         );
-        let costs: Vec<ManaCost> = hand
-            .iter()
+        // A second copy counts for nothing: what is left is counted for one spell at a time.
+        let hand_once: BTreeSet<&str> = hand.iter().copied().collect();
+        let costs: Vec<ManaCost> = hand_once
+            .into_iter()
             .filter_map(|name| card(name).mana_cost.clone())
             .collect();
         let left = |payment: PayChoice| {
