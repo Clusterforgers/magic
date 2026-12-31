@@ -342,7 +342,7 @@ impl TournamentStore {
         team_size: usize,
         max_entrants: usize,
     ) -> Result<Signup, RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         // Sign-ups and the start take the tournament's row in turn.
         let status = sqlx::query_scalar!(
             "SELECT status FROM tournaments WHERE id = $1 FOR UPDATE",
@@ -419,7 +419,7 @@ impl TournamentStore {
     /// Takes `user` out of a tournament in sign-up; an entrant left without players goes too.
     /// False when the user was not in it or it has started.
     pub(crate) async fn leave(&self, id: Uuid, user: UserId) -> Result<bool, RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let status = sqlx::query_scalar!(
             "SELECT status FROM tournaments WHERE id = $1 FOR UPDATE",
             id
@@ -473,7 +473,7 @@ impl TournamentStore {
         rounds: Option<u32>,
         pairings: &[Pairing],
     ) -> Result<bool, RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let moved = sqlx::query!(
             "UPDATE tournaments SET round = $2, rounds = $3, status = 'running'
              WHERE id = $1 AND round = $2 - 1 AND status <> 'finished'",

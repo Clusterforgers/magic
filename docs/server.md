@@ -116,6 +116,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 - The table sees the last move while the result is written and hears `GameOver` once it is, so a client that saw it can trust the record.
 - The games have connections of their own (`GAME_CONNECTIONS`, `Server::open_beside`), so a move never waits for one a page holds. An append of 100 ms or more is logged with what it waited for (`slow append`; [performance.md](performance.md), Game writes).
+- Every transaction starts through `mtg_db::begin`: `sqlx` gives a connection back to its pool with the transaction open when a start is dropped before the answer, and later writes on it are lost. Clippy refuses the other ways (`clippy.toml`).
 - Migrations (`crates/mtg-server/migrations`) are tracked in `_mtg_server_migrations`, apart from `mtg-db`'s `_sqlx_migrations`, so both crates migrate one database in any order; the table name is an on-disk contract. `mtg_server::migrate(&pool)` runs them.
 - `games.status` is `lobby`, `running`, `finished`, `expired` (dropped by the janitor or closed by the host), `failed` (boot could not load it) or `aborted` (an admin ended it).
 - `Registry::create` writes game and seats in one transaction before the actor exists. The actor's `Recorder` notes each seat's first join, the start and the end. A failed write is logged and never stops a game, since the log is the truth and boot repairs a lagging status.

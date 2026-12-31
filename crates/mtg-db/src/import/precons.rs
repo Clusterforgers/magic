@@ -157,7 +157,7 @@ impl Importer {
             return Ok(Err(Rejection::CountTooLarge));
         };
 
-        let mut tx: Transaction<'_, Postgres> = self.pool.begin().await?;
+        let mut tx: Transaction<'_, Postgres> = crate::begin(&self.pool).await?;
         let cards: Vec<&PreconCard> = lines.iter().map(|(_, card)| *card).collect();
         let lookups = CardLookups::load(&mut tx, &cards).await?;
 

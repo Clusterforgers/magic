@@ -496,7 +496,7 @@ async fn deleting_an_account_removes_its_verdicts_only_and_keeps_the_drafts(pool
     .await;
     let version = database.drafts().version().await.unwrap();
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let gone = ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
 
@@ -521,7 +521,7 @@ async fn deleting_an_account_removes_its_verdicts_only_and_keeps_the_drafts(pool
     assert_eq!(left.len(), 2);
     assert!(left.iter().all(|read| read.user_id != Some(user(1))));
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     assert_eq!(ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap(), 0);
     assert_eq!(ReadRepo::delete_all_of(&mut tx, user(99)).await.unwrap(), 0);
     tx.commit().await.unwrap();
@@ -534,7 +534,7 @@ async fn a_card_only_the_deleted_account_approved_is_pending_again(pool: PgPool)
     database.drafts().insert(&[draft(&bolt, 1)]).await.unwrap();
     give(&database, &bolt, 1, &[(Some(1), CORRECT)]).await;
     assert_eq!(state_of(&database, &bolt).await.0, ReadState::Approved);
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(state_of(&database, &bolt).await, (ReadState::Pending, 0, 0));
@@ -546,7 +546,7 @@ async fn a_card_only_the_deleted_account_called_wrong_loses_that_verdict(pool: P
     let bolt = oracle_of("Lightning Bolt");
     database.drafts().insert(&[draft(&bolt, 1)]).await.unwrap();
     give(&database, &bolt, 1, &[(Some(2), CORRECT), (Some(1), WRONG)]).await;
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(
@@ -561,7 +561,7 @@ async fn deleting_an_account_before_the_read_tables_exist_deletes_nothing(pool: 
         .execute(&pool)
         .await
         .unwrap();
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     assert_eq!(ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap(), 0);
     tx.commit().await.unwrap();
 }
@@ -813,7 +813,7 @@ async fn a_pass_leaves_the_draft_waiting_and_counts_once_for_its_reader(pool: Pg
     assert_eq!(on(1).await, [(user(1), bolt.clone())]);
     assert_eq!(on(3).await, []);
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(on(1).await, []);

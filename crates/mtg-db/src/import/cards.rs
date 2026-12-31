@@ -126,7 +126,7 @@ impl Importer {
         let cards: Vec<CardPayload> = cards.into_values().collect();
         let printings: Vec<PrintingPayload> = printings.into_values().collect();
 
-        let mut tx: Transaction<'_, Postgres> = self.pool.begin().await?;
+        let mut tx: Transaction<'_, Postgres> = crate::begin(&self.pool).await?;
         let card_flags = upsert_cards(&mut tx, &cards).await?;
         let printing_counts = upsert_printings(&mut tx, &printings).await?;
         tx.commit().await?;

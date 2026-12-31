@@ -1,5 +1,6 @@
 //! Postgres schema and repositories for card data: oracle cards, printings, rulings, precon decks, import runs, the compiled rules of cards, the decks accounts store, the art they prefer and the cards they mark as important to fix, the read-tier drafts with the verdicts players give them, the card feed of daily refreshes and coverage snapshots, the sums of how long choices take, and what rules read back as.
 
+pub mod begin;
 pub mod card_feed;
 pub mod card_rules;
 pub mod cards;
@@ -25,6 +26,7 @@ pub mod reads;
 mod rows;
 pub mod runs;
 
+pub use begin::{begin, begin_on};
 pub use card_feed::{
     CardFeedRepo, MAX_LISTED, MissingCard, NewPrecon, NewSnapshot, RankBucket, RefreshId,
     RefreshReport, RefreshRun, RefreshStatus, Snapshot, StateCounts, Stored,

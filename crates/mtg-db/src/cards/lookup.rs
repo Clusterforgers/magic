@@ -77,7 +77,7 @@ impl CardRepo {
             return Ok(Vec::new());
         }
         let limit = i64::from(limit.clamp(1, MAX_SUGGESTIONS));
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         // Pinned per transaction so the `%` and `<%` operators (which use the GIN index) do not
         // depend on server-wide pg_trgm settings.
         sqlx::query!(

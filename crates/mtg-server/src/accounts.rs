@@ -219,7 +219,7 @@ impl Accounts {
         password_hash: &str,
         keep: &TokenDigest,
     ) -> Result<bool, AccountError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let changed = sqlx::query!(
             "UPDATE users SET password_hash = $2 WHERE id = $1",
             user.uuid(),
@@ -248,7 +248,7 @@ impl Accounts {
         user: UserId,
         password_hash: &str,
     ) -> Result<Outcome, AccountError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         if let Some(stop) = lock_unless_admin(&mut tx, user).await? {
             return Ok(stop);
         }
@@ -269,7 +269,7 @@ impl Accounts {
     /// Deletes the account with everything that refers to it, in one transaction: its deck groups, its decks, its fix
     /// marks, its read verdicts and passes, its favourite precons and GIFs, its preferred art, its sessions (by cascade) and its hold on seats (a seat stays and loses its account). The admin's account stays ([`Outcome::Admin`]), since nothing makes another one.
     pub(crate) async fn delete_user(&self, user: UserId) -> Result<Outcome, AccountError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         if let Some(stop) = lock_unless_admin(&mut tx, user).await? {
             return Ok(stop);
         }

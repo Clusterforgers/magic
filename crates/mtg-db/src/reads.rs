@@ -189,7 +189,7 @@ impl ReadRepo {
         let Some(oracle) = uuid_of(&draft.oracle_id) else {
             return Ok(None);
         };
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         if by.is_none() {
             // The server writes its own in the middle of a move: the table does not wait for the disk, and a verdict
             // lost in a crash is written again the next time the card fails.

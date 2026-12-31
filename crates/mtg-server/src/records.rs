@@ -346,7 +346,7 @@ impl GameRecords {
 
         let follows: Vec<Uuid> = game.follows.iter().map(|id| id.uuid()).collect();
 
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         sqlx::query!(
             "INSERT INTO games (id, status, recipe, visibility, code_digest, follows)
              VALUES ($1, 'lobby', $2, $3, $4, $5)",

@@ -183,7 +183,7 @@ impl StatsStore {
             .teams
             .as_ref()
             .map(|teams| teams.iter().copied().map(signed).collect());
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         sqlx::query!("DELETE FROM game_facts WHERE game_id = $1", game.uuid())
             .execute(&mut *tx)
             .await?;
@@ -223,7 +223,7 @@ impl StatsStore {
         game: GameId,
         detail: &str,
     ) -> Result<(), RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         sqlx::query!("DELETE FROM game_facts WHERE game_id = $1", game.uuid())
             .execute(&mut *tx)
             .await?;

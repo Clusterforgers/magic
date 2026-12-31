@@ -234,7 +234,7 @@ async fn preferred_art_is_kept_per_owner_and_card(pool: PgPool) {
     );
     assert!(!prefs.clear(stranger, &bolt).await.unwrap());
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     assert_eq!(
         PreferredPrintingRepo::delete_all_of(&mut tx, owner)
             .await

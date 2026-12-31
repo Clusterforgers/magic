@@ -191,7 +191,7 @@ async fn deleting_an_account_removes_its_marks_only(pool: PgPool) {
         .await
         .unwrap();
     repo.mark(user(2), &bolt, None).await.unwrap();
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let gone = FixMarkRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(gone, 2);

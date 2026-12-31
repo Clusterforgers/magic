@@ -166,7 +166,7 @@ impl FixMarkRepo {
         let Some(oracle) = uuid_of(card) else {
             return Ok(Marked::NoCard);
         };
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
             MARKER_LOCK_CLASS,
@@ -319,7 +319,7 @@ impl FixMarkRepo {
     /// Takes back everything `user` said against cards, in one transaction: its marks and its `wrong` verdicts, so
     /// each card stands as if the account had said nothing (its `correct` verdicts stay). Returns how many went.
     pub async fn take_back_all(&self, user: Uuid) -> Result<u64, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let marks = Self::delete_all_of(&mut tx, user).await?;
         let verdicts = sqlx::query!(
             "DELETE FROM card_reads WHERE user_id = $1 AND verdict = 'wrong'",

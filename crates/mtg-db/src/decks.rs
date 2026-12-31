@@ -329,7 +329,7 @@ impl DeckRepo {
     /// Every card in any saved deck with its deck and owner counts, the most used first (then by name).
     /// It reads in a read-only transaction and names no account.
     pub async fn card_demand(&self) -> Result<Vec<CardDemand>, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         sqlx::query("SET TRANSACTION READ ONLY")
             .execute(&mut *tx)
             .await?;
@@ -364,7 +364,7 @@ impl DeckRepo {
         draft: &DeckDraft,
         max_decks: u32,
     ) -> Result<StoredDeck, CreateDeckError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
             OWNER_LOCK_CLASS,
@@ -442,7 +442,7 @@ impl DeckRepo {
         id: DeckId,
         draft: &DeckDraft,
     ) -> Result<Option<StoredDeck>, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let updated = sqlx::query_scalar!(
             r#"UPDATE decks SET name = $3, format = $4, notes = $5, last_check = $6, updated_at = now()
                WHERE owner = $1 AND id = $2 RETURNING id"#,
@@ -487,7 +487,7 @@ impl DeckRepo {
                 Err(_) => return Ok(PrintingChoice::NotOfCard),
             },
         };
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let held = sqlx::query_scalar!(
             "SELECT id FROM decks WHERE owner = $1 AND id = $2 FOR UPDATE",
             owner,

@@ -302,7 +302,7 @@ impl CardFeedRepo {
     /// Stores `snapshot` unless the newest one has the same release, counts, buckets and missing
     /// cards; then only the newest two snapshots keep their missing cards.
     pub async fn store_snapshot(&self, snapshot: &NewSnapshot) -> Result<Stored, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         // One writer at a time, so two jobs never both see the same newest row.
         sqlx::query!("LOCK TABLE coverage_snapshots IN SHARE ROW EXCLUSIVE MODE")
             .execute(&mut *tx)

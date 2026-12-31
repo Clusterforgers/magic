@@ -85,7 +85,7 @@ async fn deleting_an_account_keeps_the_others(pool: PgPool) {
     let repo = repo(pool.clone()).await;
     repo.put(user(1), &prefs(true)).await.unwrap();
     repo.put(user(2), &prefs(true)).await.unwrap();
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     assert_eq!(PrefsRepo::delete_all_of(&mut tx, user(1)).await.unwrap(), 1);
     tx.commit().await.unwrap();
     assert_eq!(repo.get(user(1)).await.unwrap(), StoredPrefs::default());
@@ -94,6 +94,6 @@ async fn deleting_an_account_keeps_the_others(pool: PgPool) {
 
 #[sqlx::test(migrations = false)]
 async fn a_database_without_the_table_holds_no_preferences(pool: PgPool) {
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     assert_eq!(PrefsRepo::delete_all_of(&mut tx, user(1)).await.unwrap(), 0);
 }

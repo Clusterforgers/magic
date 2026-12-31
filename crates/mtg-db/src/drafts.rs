@@ -114,7 +114,7 @@ impl DraftRepo {
     /// A draft for a card the database does not hold, or with a malformed hash, is an error and nothing
     /// is written.
     pub async fn insert(&self, drafts: &[NewDraft]) -> Result<u64, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let mut became_current = 0;
         for draft in drafts {
             let Some(oracle_id) = uuid_of(&draft.oracle_id) else {
