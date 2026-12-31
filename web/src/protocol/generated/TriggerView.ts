@@ -15,6 +15,10 @@ players?: Array<PlayerId>,
  */
 objects?: Array<string>, 
 /**
+ * The players a delayed trigger keeps, which its words name only as "that player" or "its controller".
+ */
+kept?: Array<PlayerId>, 
+/**
  * How much the event was: the die's result, the damage dealt, the life gained; left out for an event with none.
  */
 amount?: number, };

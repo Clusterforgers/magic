@@ -31,7 +31,7 @@ use mtg_engine::player::{Player, PlayerStatus};
 use mtg_engine::resolve::targets_legal;
 use mtg_engine::sight::offered_to;
 use mtg_engine::standing::{
-    chosen_for, chosen_object, chosen_secretly, exiled_until, linked_exile,
+    chosen_for, chosen_object, chosen_secretly, exiled_until, linked_exile, players_kept,
 };
 use mtg_engine::state::{GameState, Stage};
 use mtg_engine::w11d_dungeon::room_of;
@@ -40,7 +40,8 @@ use mtg_engine::zones::Zone;
 use crate::events::knows;
 use crate::message::AutoYield;
 use crate::modifiers::{
-    cost_views, lasting_views, modifier_views, playable_views, player_effect_views, source_name,
+    cost_views, delayed_words, lasting_views, modifier_views, playable_views, player_effect_views,
+    source_name,
 };
 use crate::view::{
     AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView, CopyView,
@@ -505,10 +506,21 @@ fn identity_of(
 
 /// What the triggered ability `object` on the stack triggered on, as the viewer may know it (`ObjectView.trigger`).
 fn trigger_view(sight: &Sight<'_>, object: &GameObject) -> Option<TriggerView> {
-    let cause = object.ability()?.cause()?;
+    let ability = object.ability()?;
     let state = sight.state;
+    let kept = match ability.delayed() {
+        Some(_) => players_kept(ability.rules(), ability.bindings()),
+        None => Vec::new(),
+    };
+    let Some(cause) = ability.cause() else {
+        return (!kept.is_empty()).then(|| TriggerView {
+            kept,
+            ..TriggerView::default()
+        });
+    };
     let mut view = TriggerView {
         amount: (cause.amount > 0).then_some(cause.amount),
+        kept,
         ..TriggerView::default()
     };
     for subject in &cause.subjects {
@@ -548,6 +560,12 @@ fn stack_text(
         return None;
     }
     let ability = object.ability()?;
+    if let Some(id) = ability.delayed() {
+        let repeats = state.delayed().iter().any(|waiting| waiting.id() == id);
+        if let Some(text) = delayed_words(ability.rules(), Some(object.card()), !repeats, 0) {
+            return Some(crate::wording::named(&text, shown));
+        }
+    }
     // The words of the rules text that gives the ability; the delayed trigger it sets up has rules of its own.
     if let Some(rules) = granter
         .filter(|_| ability.delayed().is_none())

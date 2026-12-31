@@ -52,13 +52,15 @@ export function targetsAria(entry: StackEntry, n: TargetNamer): string {
 }
 
 /**
- * "on Hill Giant, Bo (5)": what a triggered ability triggered on, which tells copies of one trigger apart; nothing for
- * an item that says nothing of it.
+ * "on Hill Giant, Bo (5) for Ana": what a triggered ability triggered on, which tells copies of one trigger apart, and
+ * the players a delayed trigger keeps, whom its words call "that player"; nothing for an item that says nothing of it.
  */
 export function triggerLine(trigger: TriggerView | undefined, seat: (seat: PlayerId) => string): string {
   if (trigger === undefined) return ''
   const names = [...(trigger.objects ?? []), ...(trigger.players ?? []).map(seat)]
   const amount = trigger.amount === undefined ? '' : `(${trigger.amount})`
-  if (names.length === 0) return amount
-  return `on ${names.join(', ')}${amount === '' ? '' : ` ${amount}`}`
+  const on = names.length === 0 ? '' : `on ${names.join(', ')}`
+  const kept = (trigger.kept ?? []).map(seat)
+  const about = kept.length === 0 ? '' : `for ${kept.join(', ')}`
+  return [on, amount, about].filter((part) => part !== '').join(' ')
 }

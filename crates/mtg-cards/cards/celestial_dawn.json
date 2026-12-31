@@ -18,7 +18,8 @@
             "affected": {
               "Each": [
                 { "Not": { "Type": "Land" } },
-                { "ControlledBy": "You" },
+                { "AnyOf": [{ "ControlledBy": "You" }, { "OwnedBy": "You" }] },
+                { "AnyOf": [{ "ControlledBy": "You" }, { "Not": { "In": "Battlefield" } }] },
                 {
                   "AnyOf": [
                     { "In": "Battlefield" },

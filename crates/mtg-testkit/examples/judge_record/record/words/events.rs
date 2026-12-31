@@ -155,6 +155,7 @@ impl Scribe {
                 extra_turn,
                 combat,
                 while_resolving,
+                land_mana,
             } => {
                 let when = match (while_resolving, extra_turn, combat) {
                     (Some(id), ..) => format!("while {} resolves", self.name(*id)),
@@ -162,7 +163,16 @@ impl Scribe {
                     (.., true) => "during their next combat phase".to_owned(),
                     _ => "during their next turn".to_owned(),
                 };
-                format!("{} is to control {} {when}", seat(*by), seat(*player))
+                let lands = if *land_mana {
+                    ", and only their lands make mana for them"
+                } else {
+                    ""
+                };
+                format!(
+                    "{} is to control {} {when}{lands}",
+                    seat(*by),
+                    seat(*player)
+                )
             }
             Event::GameRestarted { by, kept } => format!(
                 "THE GAME RESTARTS by {}; kept in exile: {}",

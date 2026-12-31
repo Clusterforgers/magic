@@ -630,7 +630,7 @@ pub(super) fn settle<'a>(
     for part in &price.parts {
         let Part::Pick(pick) = part else { continue };
         let barred = price.barred(part, source, &taken);
-        let candidates = pick.candidates(&Payer {
+        let mut candidates = pick.candidates(&Payer {
             state,
             player,
             source,
@@ -638,6 +638,7 @@ pub(super) fn settle<'a>(
             granter: price.granter,
             pays: crate::r4707_pay_costs::PaysFor::Effect,
         });
+        price.keep_for_later((state, player, source), part, &taken, &mut candidates);
         // Too few cards, or too little power or mana value among them (a pick by total).
         if pick.short(state, &candidates) {
             return Err(ResolveError::Invalid(format!(

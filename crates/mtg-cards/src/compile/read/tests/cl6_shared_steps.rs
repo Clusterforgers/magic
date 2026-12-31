@@ -397,7 +397,7 @@ const ZONES: [&str; 7] = [
     "Exile",
     "Command",
 ];
-const YOURS: &str = r#"{"ControlledBy":"You"}"#;
+const YOURS: &str = r#"{"AnyOf":[{"ControlledBy":"You"},{"OwnedBy":"You"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]}"#;
 
 #[rstest]
 #[case::every_type(
@@ -406,7 +406,7 @@ const YOURS: &str = r#"{"ControlledBy":"You"}"#;
     "Creatures you control are every creature type."
 )]
 #[case::others(
-    r#""Other",{"ControlledBy":"You"}"#,
+    r#""Other",{"AnyOf":[{"ControlledBy":"You"},{"OwnedBy":"You"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]}"#,
     r#"{"AddSubtype":"Assassin"}"#,
     "Other creatures you control are Assassins in addition to their other types."
 )]

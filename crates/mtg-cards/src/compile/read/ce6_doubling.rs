@@ -84,7 +84,12 @@ pub(super) fn ce6_texts(
     if !serde_json::to_string(ability).is_ok_and(|json| json.contains(MARK)) {
         return None;
     }
-    let mut texts = written(&rewritten(ability, false)?);
+    let plain = rewritten(ability, false)?;
+    // A mark that stands inside another amount has no words, and asking for them again would never end.
+    if serde_json::to_string(&plain).is_ok_and(|json| json.contains(MARK)) {
+        return Some(Vec::new());
+    }
+    let mut texts = written(&plain);
     texts.retain(|text| doubles(text));
     Some(texts)
 }
@@ -145,6 +150,18 @@ mod tests {
         for text in &texts {
             assert_eq!(doubles(text), mark, "{text}");
         }
+    }
+
+    #[test]
+    fn a_mark_no_change_of_size_holds_is_not_written() {
+        let drawn: Ability = serde_json::from_str(
+            r#"{"Spell":{"effects":[{"Draw":{"count":{"Ce6Doubling":{"Stat":{"of":"This","stat":"Power"}}}}}]}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            super::super::render::written_variants(&drawn),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

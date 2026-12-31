@@ -150,6 +150,11 @@ impl Delayed {
         self.origin
     }
 
+    /// Whether it triggers once and is gone.
+    pub const fn triggers_once(&self) -> bool {
+        self.once
+    }
+
     /// The triggered ability that waits.
     pub fn rules(&self) -> &Ability {
         &self.rules

@@ -1751,6 +1751,10 @@ pub enum Effect {
         /// control that player until ~ finishes resolving"); nothing happens when it names none.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         while_resolving: Option<Ref>,
+        /// While the control lasts the player activates only mana abilities of lands they control ("the player can
+        /// activate mana abilities only if they're from lands that player controls").
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        land_mana: bool,
     },
     /// The controller of the effect controls the players during each one's next combat phase (CR 722, 506.1): "You
     /// control target opponent during their next combat phase."

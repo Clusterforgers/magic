@@ -144,6 +144,8 @@ pub struct Scope<'a> {
     pub(crate) cast_x: Option<(ObjectId, u32)>,
     /// What the spell being cast has announced, which `Pred::Targeting` reads whoever's ability asks.
     pub(crate) cast_targets: Option<CastTargets<'a>>,
+    /// What the spell being cast is on the stack, when that is not what its card is where it is (`rf1a_on_stack`).
+    pub(crate) as_spell: Option<&'a crate::characteristics::Characteristics>,
     /// The object a static ability's change is being worked out for (`Ref::Affected`), and where a read of it is noted.
     pub(crate) affected: Option<(ObjectRef, &'a std::cell::Cell<bool>)>,
     /// The object a `Pred::Test` is judging (`Ref::Candidate`).
@@ -197,8 +199,6 @@ pub(crate) struct CastTargets<'a> {
     /// The targets are not announced yet: the cost is judged by those the spell may take (the priority decision, the steps
     /// before the targets).
     pub(crate) judging: Option<Judging<'a>>,
-    /// What the spell is on the stack, when that is not what its card is where it is (`rf1a_on_stack`).
-    pub(crate) as_spell: Option<&'a crate::characteristics::Characteristics>,
 }
 
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
@@ -633,6 +633,7 @@ impl<'a> Scope<'a> {
             casting: None,
             cast_x: None,
             cast_targets: None,
+            as_spell: None,
             affected: None,
             candidate: std::cell::Cell::new(None),
             chooser: std::cell::Cell::new(None),
@@ -1390,9 +1391,8 @@ impl<'a> Scope<'a> {
                 });
             }
             let (mut chars, controller) = seen_as(self.state, reference.id)?;
-            if let (Some((spell, _)), Some(cast)) = (self.casting, &self.cast_targets)
+            if let (Some((spell, _)), Some(as_spell)) = (self.casting, self.as_spell)
                 && spell == object.id()
-                && let Some(as_spell) = cast.as_spell
             {
                 chars = Cow::Borrowed(as_spell);
             }

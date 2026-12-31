@@ -264,6 +264,8 @@ mod either_way_pairs;
 mod en1_wordings;
 mod ep21_plus;
 mod ep22_everywhere;
+pub(crate) use ep22_everywhere::{every_zone, yours_in_every_zone};
+pub(crate) use spend::text as spend_text;
 mod ep22_pairs;
 mod ep23_three;
 mod ep24_counters;

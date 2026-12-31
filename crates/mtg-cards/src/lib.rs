@@ -7,6 +7,7 @@
 pub mod ability;
 pub mod alt_riders;
 pub mod assemble;
+pub mod at_once;
 pub mod binds;
 pub mod builtin;
 pub mod card;

@@ -12,14 +12,22 @@ use crate::resolve::{Cx, ResolveError, Run};
 /// the effect or by the player `by` names; `player_control` starts it with that player's next turn. Nothing happens
 /// when `by` names no player still in the game.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let (who, by, extra_turn, combat, spell) = match effect {
+    let (who, by, extra_turn, combat, spell, land_mana) = match effect {
         Effect::ControlPlayer {
             who,
             by,
             extra_turn,
             while_resolving,
-        } => (who, by, extra_turn, false, while_resolving.as_ref()),
-        Effect::R6701ControlCombat { who } => (who, &Ref::You, &false, true, None),
+            land_mana,
+        } => (
+            who,
+            by,
+            extra_turn,
+            false,
+            while_resolving.as_ref(),
+            *land_mana,
+        ),
+        Effect::R6701ControlCombat { who } => (who, &Ref::You, &false, true, None, false),
         _ => return Err(wrong_effect("ControlPlayer")),
     };
     let state = cx.state();
@@ -55,6 +63,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 extra_turn: *extra_turn,
                 combat,
                 while_resolving,
+                land_mana,
             })
             .collect(),
     ))
@@ -107,6 +116,7 @@ mod tests {
                     extra_turn,
                     combat: false,
                     while_resolving: None,
+                    land_mana: false,
                 } => {
                     assert_eq!(*by, ME);
                     (player.0, *extra_turn)

@@ -36,4 +36,8 @@ text?: string,
 /**
  * The objects the trigger names ("sacrifice it"), for their marks; left out while there are none.
  */
-about?: Array<ObjectId>, };
+about?: Array<ObjectId>, 
+/**
+ * The players the trigger keeps, which its words name only as "that player"; left out while there are none.
+ */
+players?: Array<PlayerId>, };

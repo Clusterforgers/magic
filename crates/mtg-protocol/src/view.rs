@@ -122,6 +122,10 @@ pub struct TriggerView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<String>>", optional)]
     pub objects: Vec<String>,
+    /// The players a delayed trigger keeps, which its words name only as "that player" or "its controller".
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayerId>>", optional)]
+    pub kept: Vec<PlayerId>,
     /// How much the event was: the die's result, the damage dealt, the life gained; left out for an event with none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -742,6 +746,10 @@ pub struct LastingView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ObjectId>>", optional)]
     pub about: Vec<ObjectId>,
+    /// The players the trigger keeps, which its words name only as "that player"; left out while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PlayerId>>", optional)]
+    pub players: Vec<PlayerId>,
 }
 
 /// The dungeon a player is in and the room of their venture marker (CR 309; public).

@@ -68,7 +68,11 @@ export function standingLines(
     const rule = facts.length > 0 ? facts : does === undefined ? [] : [ended(capital(does))]
     const told = facts.length === 0 && does !== undefined && /\b(this turn|until|this combat)\b/i.test(does)
     const waits = entry.waits === true
-    const text = waits ? ended(capital(does ?? 'An ability of it waits to happen')) : rule.join(' ')
+    const kept = (entry.players ?? []).map(at.name)
+    const about = kept.length === 0 ? '' : ` (${kept.join(', ')})`
+    const text = waits
+      ? `${ended(capital(does ?? 'An ability of it waits to happen'))}${about}`
+      : rule.join(' ')
     return {
       key: `${index}:${entry.source}`,
       title: entry.source,

@@ -204,7 +204,11 @@ combat?: boolean,
 /**
  * The control lasts while this spell or ability resolves rather than a turn.
  */
-while_resolving?: ObjectId, } } | { "GameRestarted": { 
+while_resolving?: ObjectId, 
+/**
+ * The player activates only mana abilities of lands they control while the control lasts (Word of Command).
+ */
+land_mana?: boolean, } } | { "GameRestarted": { 
 /**
  * The player whose effect restarted the game.
  */

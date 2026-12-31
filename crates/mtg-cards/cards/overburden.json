@@ -18,11 +18,11 @@
             "effects": [
               {
                 "Choose": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "R115Causer",
                   "from": {
                     "Each": [
                       { "Type": "Land" },
-                      { "ControlledBy": { "ControllerOf": "Triggering" } }
+                      { "ControlledBy": "R115Causer" }
                     ]
                   },
                   "as": "picked"

@@ -27,7 +27,7 @@ use mtg_core::mana::ManaType;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, each_ability_of};
-use crate::characteristics::{Characteristics, controller_of_object};
+use crate::characteristics::{Characteristics, characteristics, controller_of_object};
 use crate::choose::CountersOn;
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
@@ -710,9 +710,21 @@ fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found = own_options(state, player);
     found.extend(hand_options(state, player));
     found.extend(r6051_emblem_options(state, player));
+    if state.only_land_mana(player) {
+        found.retain(|option| own_land(state, player, option.source.object));
+    }
     // The replacement comes first: the mana a triggered mana ability adds is not mana the permanent produced (CR 605.1b).
     let found = crate::mana_replace::fold(state, player, found);
     mana_bonus::fold(state, player, found)
+}
+
+/// Whether `id` is a land `player` controls.
+fn own_land(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
+    state.object(id).is_some_and(|object| {
+        object.zone() == Zone::Battlefield
+            && controller_of_object(state, object) == player
+            && characteristics(state, id).is_some_and(|chars| chars.types.contains(CardType::Land))
+    })
 }
 
 /// The mana abilities of the permanents `player` can activate now, each with the mana it makes of its own: what other

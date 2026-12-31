@@ -6052,7 +6052,14 @@ impl Walker<'_> {
                 by,
                 extra_turn,
                 while_resolving,
+                land_mana,
             } => {
+                if *land_mana {
+                    w.uses("Effect", "ControlPlayer.LandMana");
+                    if while_resolving.is_none() {
+                        w.problem("mana of lands alone goes with a control while a spell resolves");
+                    }
+                }
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("by", |w| w.reference(by, Kind::Player));
                 if let Some(spell) = while_resolving {
@@ -7895,6 +7902,7 @@ impl Walker<'_> {
             | GameRule::CantBeCountered(who)
             | GameRule::CantBeRegenerated(who)
             | GameRule::DamageStaysOn(who)
+            | GameRule::DamageStaysFrom(who)
             | GameRule::Combat { who, .. } => {
                 if let GameRule::Combat {
                     quirk: crate::modify::CombatQuirk::AttackIfAnyAttacks(among),

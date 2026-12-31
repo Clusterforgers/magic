@@ -86,6 +86,7 @@ pub(super) fn r4708_reveals(
                             }),
                             first: Vec::new(),
                             proposed,
+                            about: Vec::new(),
                         });
                     }
                     Some((who, Choice::Cards(cards)))

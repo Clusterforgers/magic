@@ -20,6 +20,7 @@ mod normalize;
 mod read;
 use crate::seek::Seek as _;
 pub(crate) use read::r116_is_reminder_token;
+pub(crate) use read::{every_zone, spend_text, yours_in_every_zone};
 pub use un34_sheets::sticker_keywords;
 pub(crate) use un34_sheets::sticker_line;
 mod tables;

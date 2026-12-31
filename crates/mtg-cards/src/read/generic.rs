@@ -4,6 +4,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::phrase::{self, Ctx};
+use super::written::RAW;
 use crate::effect::Effect;
 use crate::refs::{Ref, Selector};
 use crate::value::Amount;
@@ -67,7 +68,7 @@ pub(super) fn text(ctx: &Ctx, value: &Value) -> String {
 fn object(ctx: &Ctx, map: &Map<String, Value>) -> String {
     match map.iter().next() {
         Some((name, inner)) if map.len() == 1 && is_variant_name(name) => {
-            let head = words(name);
+            let head = format!("{RAW}{}", words(name));
             match inner {
                 Value::Object(fields) => {
                     let shown = fields_text(ctx, fields);
@@ -81,7 +82,7 @@ fn object(ctx: &Ctx, map: &Map<String, Value>) -> String {
                 other => format!("{head} {}", text(ctx, other)),
             }
         }
-        _ => fields_text(ctx, map),
+        _ => format!("{RAW}{}", fields_text(ctx, map)),
     }
 }
 
@@ -185,7 +186,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<super:
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
     let shown = fields_text(ctx, &plain);
-    let head = words(name);
+    let head = format!("{RAW}{}", words(name));
     out.push(super::Step::new(
         depth,
         if shown.is_empty() {
@@ -246,6 +247,6 @@ mod tests {
     #[case::null(r"null", "nothing")]
     fn values_become_words(#[case] json: &str, #[case] shown: &str) {
         let value: Value = serde_json::from_str(json).unwrap();
-        assert_eq!(text(&Ctx::none(), &value), shown);
+        assert_eq!(text(&Ctx::none(), &value).replace(RAW, ""), shown);
     }
 }

@@ -2794,3 +2794,7 @@ Zone|Stack
 + CountersOn.count: number # a new type: no older page holds one
 + CountersOn.counter: CounterKind # a new type: no older page holds one
 + CountersOn.on: ObjectId # a new type: no older page holds one
++ Event|PlayerControlGained.land_mana?: boolean # optional: older pages leave it out
++ LastingView.players?: Array<PlayerId> # optional: older pages leave it out
++ Rule|DamageStaysFrom: Array<ObjectRef> # a new variant: no older page holds one
++ TriggerView.kept?: Array<PlayerId> # optional: older pages leave it out

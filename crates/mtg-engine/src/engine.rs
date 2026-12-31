@@ -1213,12 +1213,13 @@ impl Engine {
                 mut decision,
                 first,
                 proposed,
+                about,
             } => {
                 self.fold_and_log(first)?;
                 if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
                     crate::replace_results::fill(
                         &self.state,
-                        &proposed,
+                        (&proposed, &about),
                         &journal,
                         decision.player,
                         options,

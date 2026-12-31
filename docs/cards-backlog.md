@@ -10,14 +10,10 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw, and nothing a player or a bot may answer ends it. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`
 - [ ] (sm4) A blind sample of 100 cards with long texts, drawn as `research/sample-3.md` tells, has fewer than 5 faulty ones, and each fault becomes a check over all cards
 - [ ] (clj3j) A delayed trigger that lasts "this turn" ends in the cleanup step with the other effects of the turn (CR 514.2), not as the next turn begins (`wear_off` in `steps.rs` leaves delayed triggers out, `Delayed::lapsed` compares turn numbers)
-- [ ] (clsame5) The result a replacement question names is what becomes of the asked player's own damage or counters, not the sum over everyone it happens to ("Deal 2 damage" with "Deal 16 or 18 damage"; Pyroclasm with Furnace of Rath and Torbran; CR 616.1)
 - [ ] (bt-lp2) The engine refuses `TargetChoice::Remove` while a trigger has a legal target, as the server does
 
 ## Rules of single cards
 
-- [ ] (fm2a) Delayed triggers on the stack say "At the beginning of each upkeep" where the card says "the next" (Arcane Denial), and name a player they keep only as "that player"
-- [ ] (kf2) Eight more play by their text: Full Throttle cast outside a main phase, Conundrum Sphinx and Explosion of Riches (all choose, then all act, CR 101.4), Bargaining Table (the opponent is chosen), Word of Command (any mana source of the player), Nature's Wrath (who put the permanent there), Fugitive of the Judoon (one permanent does not pay for two) and Lava Burst (the damage of this spell alone)
-- [ ] (t9d) A cast that an effect makes obeys "Cast this spell only during combat" (CR 601.3)
 - [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (dl1) Leonin Relic-Warder joins the corpus and Wayta, Trainer Prodigy counts its own targets, so the pending list of `boss_decks.rs` is empty
 - [ ] (kf1) Seven drafts a reader found wrong play by their text: Titania's Song goes on until end of turn once it has left, Hama, the Bloodbender asks for the mana value of the exiled card, Storm Herald leaves out creatures an Aura cannot enchant, Cover of Winter prevents X of what each creature deals, Charmed Pendant asks which color a hybrid symbol gives and reads the milled card, the leave of Temporal Aperture covers the one revealed card, and the {R}{R} of Ogre Battlecaster is paid with the spell (CR 601.2f)
@@ -27,9 +23,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (ce9c) The copy of a paradigm spell comes though its card has left exile (CR 608.2h)
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`
-- [ ] (rf1a1) Encroaching Mycosynth, Arcane Adaptation, Conspiracy and six more change a spell you own that another player casts ("cards you own that aren't on the battlefield", CR 108.3)
-- [ ] (rf1a2) A keyword a permanent gives to a spell reads the card as the spell it becomes, as its cost does (`spell_keywords.rs`, `rf1a_on_stack.rs`, CR 601.2a)
-- [ ] (rf1a3) The trigger Captain Howler, Sea Scourge sets up shows its own words, not "Sea Scourge enters, draw a card"
+- [ ] (clsame6) The result a replacement question names counts damage an effect redirects to another recipient of the same batch
 
 ## Proof and tools
 
@@ -39,6 +33,20 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (dl2) The 87 boss deck cards that play from drafts reach the simulator, which puts Wastes in their place: its corpus loads the drafts the checker accepts
 - [ ] (czh6) The 90 drafts among the 3,000 most played cards read back as printed, or a player has read them; the rest wait for a player's reading (`draft_gaps`, `research/writers-12-alone.tsv`)
 - [ ] (czg1) No row of `czc_words.txt` stands on one card's words alone (662 of 2,014, `research/writers-13-one-card-rows.tsv`), and the test of `czg_rows.rs` refuses one
+
+## Rules of single cards
+
+- [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
+- [ ] (dl1) Leonin Relic-Warder joins the corpus and Wayta, Trainer Prodigy counts its own targets, so the pending list of `boss_decks.rs` is empty
+- [ ] (kf1) Seven drafts a reader found wrong play by their text: Titania's Song goes on until end of turn once it has left, Hama, the Bloodbender asks for the mana value of the exiled card, Storm Herald leaves out creatures an Aura cannot enchant, Cover of Winter prevents X of what each creature deals, Charmed Pendant asks which color a hybrid symbol gives and reads the milled card, the leave of Temporal Aperture covers the one revealed card, and the {R}{R} of Ogre Battlecaster is paid with the spell (CR 601.2f)
+- [ ] (ce9b) An Aura no host is left for is no choice where an effect picks a card to put onto the battlefield (CR 303.4g): Armored Skyhunter
+- [ ] (clj3e) "For each card put into a graveyard or library this way" counts where a commander went after its owner chose (The Great Aurora, a draft)
+- [ ] (ce9a) Every player who has controlled the permanent since may look at the card its hideaway ability exiled (CR 702.75a)
+- [ ] (ce9c) The copy of a paradigm spell comes though its card has left exile (CR 608.2h)
+- [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
+- [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`
+- [ ] (rf1a4) A card in a graveyard whose size is counted keeps it up to date while its abilities are taken away: beside Yixlid Jailer, Psychosis Crawler keeps the size it had before a draw (`reads_of` in `layers/still.rs` asks the permanents alone)
+- [ ] (fm2b) The last delayed triggers without words have them (Ertai's Meddling, Miss Highwater, Moraug, World at War, Skeletonize)
 
 ## Not placed yet
 

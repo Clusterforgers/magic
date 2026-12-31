@@ -23,6 +23,7 @@ impl Pass<'_> {
             decision: Box::new(decision),
             first: self.r5504_first,
             proposed,
+            about: self.about,
         }
     }
 

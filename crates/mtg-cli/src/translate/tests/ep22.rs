@@ -146,7 +146,12 @@ fn ep22_every_zone_lists_the_zones() {
     let zones = json!({"AnyOf": [{"In": "Battlefield"}, {"In": "Stack"}, {"In": "Hand"}, {"In": "Library"}, {"In": "Graveyard"}, {"In": "Exile"}, {"In": "Command"}]});
     assert_eq!(
         found[0]["Static"]["affected"]["Each"],
-        json!([{"Type": "Creature"}, {"ControlledBy": "You"}, zones])
+        json!([
+            {"Type": "Creature"},
+            {"AnyOf": [{"ControlledBy": "You"}, {"OwnedBy": "You"}]},
+            {"AnyOf": [{"ControlledBy": "You"}, {"Not": {"In": "Battlefield"}}]},
+            zones,
+        ])
     );
 }
 

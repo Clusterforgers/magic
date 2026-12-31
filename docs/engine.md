@@ -483,7 +483,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 
 ## Control of players and spells
 
-- Player control (CR 722, `player_control.rs`): `PlayerControlGained` starts at the player's next turn and ends at the one after; the latest wins. `GameState::player_controller` and `sees_as` read it. Decisions stay the controlled player's (`Engine::decision_owned`), shown to the answerer (`player_control::answerer`); the controller sees what they see (CR 722.3). A control with `while_resolving` holds only while that spell or ability resolves (`Effect::ControlPlayer`, Word of Command).
+- Player control (CR 722, `player_control.rs`): `PlayerControlGained` starts at the player's next turn and ends at the one after; the latest wins. `GameState::player_controller` and `sees_as` read it. Decisions stay the controlled player's (`Engine::decision_owned`), shown to the answerer (`player_control::answerer`); the controller sees what they see (CR 722.3). A control with `while_resolving` holds only while that spell or ability resolves (`Effect::ControlPlayer`, Word of Command); with `land_mana` the player activates only mana abilities of lands they control.
 - Spell control (CR 110.2): `SetController` on a stack object logs `SpellControlGained`; `ChangeTargets` asks the new controller.
 - An `{X}` only a cleave, madness, foretell or freerunning cost holds is 0 otherwise (CR 107.3b, `ways::r283_keyword_x`).
 - Restart (CR 727, `restart.rs`): `GameRestarted {by, kept}` returns cards to libraries as new objects, empties every list the state keeps beside them and reruns the opening with `by` first.

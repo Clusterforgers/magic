@@ -50,6 +50,7 @@ impl Writer<'_> {
             by: Ref::You,
             extra_turn,
             while_resolving: None,
+            land_mana: false,
         } = effect
         else {
             return None;

@@ -211,7 +211,8 @@ pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) 
         .or_else(printed)
         .or_else(|| said_plainly(rules, name))
     else {
-        return String::new();
+        return mtg_cards::read::plain_words(rules, rules.effects(), &Ref::You, name)
+            .map_or_default(|does| format!("{does}."));
     };
     if matches!(rules, Ability::Triggered { .. }) {
         without_event(&text)

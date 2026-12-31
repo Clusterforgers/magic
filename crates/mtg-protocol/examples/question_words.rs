@@ -2,6 +2,9 @@
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.
+//! `question_words later` counts the delayed triggers whose words on the stack are not a sentence of their card.
+//! `question_words asks-of <out> <card>...` writes what `asks` does for these cards.
+//! `question_words say <card>...` prints the words of the questions of these cards.
 //! `question_words options` counts the options offered by their place, and the "you may" that ask in general words.
 //! `question_words games <every nth card> [seconds]` plays seeded bot games that favour a card and counts the
 //! questions they ask by kind. Both print a table; the generic ones go to the file `MTG_WORDS_OUT` names.
@@ -30,8 +33,8 @@ use mtg_engine::decision::{Decision, DecisionKind};
 use mtg_engine::resolve::{may_words, option_words};
 use mtg_engine::triggers::effect_words;
 use mtg_import::scryfall::cards;
-use mtg_protocol::AskingView;
 use mtg_protocol::asking::{may_question, target_question};
+use mtg_protocol::{AskingView, delayed_words};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::corpus::{corpus, printed_card};
 use mtg_testkit::harness::{PlayOptions, bots_for};
@@ -92,6 +95,7 @@ fn main() {
     let count = match args.next().as_deref() {
         Some("lines") => lines(),
         Some("triggers") => triggers(),
+        Some("later") => later(),
         Some("options") => options(),
         Some("games") => games(
             args.next().map_or(40, |n| n.parse().unwrap()),
@@ -101,13 +105,124 @@ fn main() {
             let most = args.next().map_or(2000, |n| n.parse().unwrap());
             let out = args.next().unwrap();
             let time = Duration::from_secs(args.next().map_or(1200, |n| n.parse().unwrap()));
-            return asks(most, &out, time);
+            return asks(&most_played(most), &out, time);
         }
+        Some("asks-of") => {
+            let out = args.next().unwrap();
+            return asks(&args.collect::<Vec<_>>(), &out, Duration::from_secs(1200));
+        }
+        Some("say") => return say(&args.collect::<Vec<_>>()),
         _ => panic!(
-            "lines | triggers | options | games <every nth card> [seconds] | asks <cards> <out> [seconds]"
+            "say <card>... | lines | triggers | later | options | games <every nth card> [seconds] | asks <cards> <out> [seconds] | asks-of <out> <card>..."
         ),
     };
     count.print();
+}
+
+/// Prints the words of every "you may", option, trigger and delayed trigger of the cards called `names`.
+fn say(names: &[String]) {
+    for (_, card) in all_cards() {
+        if !names.contains(&card.name) {
+            continue;
+        }
+        let whole = std::slice::from_ref(&*card);
+        let faces = if card.faces.is_empty() {
+            whole
+        } else {
+            &card.faces[..]
+        };
+        for face in faces {
+            println!("{}", face.name);
+            for rules in &face.rules {
+                if matches!(**rules, Ability::Triggered { .. }) {
+                    println!("  trigger: {}", effect_words(rules, &face.name, Some(face)));
+                }
+                placed(rules.effects(), &[], &mut |path, effect| match effect {
+                    Effect::May { effects, .. } => println!(
+                        "  may: {} | {:?}",
+                        may_words(effects),
+                        may_question(face, rules, path)
+                    ),
+                    Effect::OneOf { options, .. } => {
+                        for list in options {
+                            println!("  option: {:?}", option_words(list));
+                        }
+                    }
+                    Effect::Either { first, second }
+                    | Effect::VillainousChoice { first, second, .. } => {
+                        println!("  option: {:?}", option_words(first));
+                        println!("  option: {:?}", option_words(second));
+                    }
+                    _ => {}
+                });
+                let mut found = Vec::new();
+                find_later(rules.effects(), &mut found);
+                for (rules, once) in found {
+                    let words = delayed_words(&rules, Some(face), once, 1);
+                    println!("  later: {words:?}");
+                }
+            }
+        }
+    }
+}
+
+/// The delayed triggers in `effects` at any depth, and whether each triggers once.
+fn find_later(effects: &[Effect], found: &mut Vec<(Ability, bool)>) {
+    for effect in effects {
+        if let Effect::DelayedTrigger {
+            when,
+            once,
+            targets,
+            effects,
+            intervening_if,
+            ..
+        } = effect
+        {
+            let rules = Ability::Triggered {
+                when: when.clone(),
+                intervening_if: intervening_if.clone(),
+                limit: None,
+                from: mtg_cards::refs::ZoneKind::Battlefield,
+                targets: targets.clone(),
+                effects: effects.clone(),
+            };
+            found.push((rules, *once));
+        }
+        for inner in branches(effect) {
+            find_later(inner, found);
+        }
+    }
+}
+
+/// The delayed triggers a card sets up: with a sentence of the card, with words of the card writer, or without any.
+fn later() -> Count {
+    let mut count = Count::default();
+    for (from, card) in all_cards() {
+        let whole = std::slice::from_ref(&*card);
+        let faces = if card.faces.is_empty() {
+            whole
+        } else {
+            &card.faces[..]
+        };
+        for face in faces {
+            let mut found = Vec::new();
+            for rules in &face.rules {
+                find_later(rules.effects(), &mut found);
+            }
+            for (rules, once) in found {
+                let words = delayed_words(&rules, Some(face), once, 1);
+                let printed = face.printed_later(rules.effects()).is_some();
+                let kind = if once { "once" } else { "again and again" };
+                count.add(&format!("{from}, {kind}: no sentence"), || {
+                    (!printed).then(|| format!("{}\t{words:?}", card.name))
+                });
+                count.add(&format!("{from}, {kind}: no words"), || {
+                    words.is_none().then(|| card.name.clone())
+                });
+            }
+        }
+    }
+    count
 }
 
 /// Every card of the corpus and every draft whose record is kept beside it, with where it is from.
@@ -264,7 +379,11 @@ fn options() -> Count {
                             count.add(&format!("{from}: you may"), || {
                                 (may_words(effects).is_empty()
                                     && may_question(face, rules, path).is_none())
-                                .then(|| format!("{}\t{effects:?}", face.name))
+                                .then(|| {
+                                    let line = face.printed_line(rules).map(|line| &line.text);
+                                    let words = rules_words(rules);
+                                    format!("{}\t{line:?}\t{words:?}\t{effects:?}", face.name)
+                                })
                             });
                             return;
                         }
@@ -436,9 +555,8 @@ fn unnumbered(words: &str) -> String {
 }
 
 /// Writes every question the `most` played cards ask in seeded games, one of each wording, to `out`.
-fn asks(most: usize, out: &str, time: Duration) {
+fn asks(names: &[String], out: &str, time: Duration) {
     let corpus = corpus().unwrap();
-    let names = most_played(most);
     let file = Mutex::new(std::io::BufWriter::new(std::fs::File::create(out).unwrap()));
     let silent = Mutex::new(Vec::new());
     // What a rule of the game asks reads the same whatever card is played: one of each wording for all of them.

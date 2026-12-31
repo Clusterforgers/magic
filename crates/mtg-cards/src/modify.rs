@@ -1216,6 +1216,9 @@ pub enum GameRule {
     /// Damage that would be dealt to the permanents can't be prevented or dealt instead to another permanent or player
     /// (CR 614.9, 614.17).
     DamageStaysOn(Ref),
+    /// Damage these sources would deal to a creature can't be prevented or dealt instead to another permanent or player
+    /// (CR 614.9, 614.17); what they deal to a player or another permanent can.
+    DamageStaysFrom(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
     /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an

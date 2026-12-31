@@ -9,7 +9,8 @@ use mtg_cards::support::{Caps, PrintedCard, PrintedFace};
 use mtg_cards::{CardDefinition, assemble};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
-use mtg_engine::choose::{CardsChoice, OptionChoice};
+use mtg_engine::choose::{CardsChoice, OptionChoice, Target, TargetChoice};
+use mtg_engine::zones::Zone;
 use mtg_engine::{Answer, DecisionKind};
 use mtg_protocol::{AskingView, ObjectView};
 use mtg_testkit::cards::{bear, forest, free_creature, island, mountain, swamp};
@@ -251,6 +252,41 @@ fn a_spell_of_two_faces_asks_as_the_face_it_is_cast_as(
     let asking = asking(&driver);
     assert_eq!(asking.name, face);
     assert_eq!(asking.question.as_deref(), Some(question));
+}
+
+#[rstest]
+#[case::with_a_counter("Hunter's Edge")]
+#[case::with_a_bonus("Clear Shot")]
+fn the_second_target_is_asked_for_with_the_name_of_the_first(#[case] spell: &str) {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .battlefield(0, vec![ready(forest()); 4])
+            .battlefield(0, [ready(bear()), ready(free_creature("Cub", 1, 1))])
+            .battlefield(1, [ready(free_creature("Ox", 1, 4)), ready(bear())])
+            .hand(0, [corpus::card(spell).unwrap()]),
+    )
+    .unwrap();
+    driver.begin_cast(spell).unwrap();
+    let first = driver
+        .state()
+        .zone(Zone::Battlefield)
+        .iter()
+        .find_map(|id| {
+            let object = driver.state().object(*id)?;
+            (object.owner() == PlayerId(0) && object.card().name == bear().name)
+                .then(|| Target::Object(object.reference()))
+        })
+        .unwrap();
+    driver
+        .answer(Answer::ChooseTargets(TargetChoice::Targets(vec![first])))
+        .unwrap();
+    let name = bear().name.clone();
+    assert_eq!(
+        asking(&driver).question,
+        Some(format!(
+            "{name} deals damage equal to its power to target creature you don't control."
+        ))
+    );
 }
 
 /// How many abilities of `card` know the line they were printed as.

@@ -358,8 +358,9 @@ pub enum CostItem {
     /// itself. A spell holds it as a required `AdditionalCost`.
     XIs(crate::value::Amount),
     /// "X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell" (CR 107.3c,
-    /// 601.2b): the caster picks the opponent as X is fixed, so X is the number of cards the selector names in the
-    /// graveyard of one opponent of their choice; pays nothing itself. A spell holds it as a required `AdditionalCost`.
+    /// 601.2b): the player picks the opponent as X is fixed, so X is the number of cards the selector names in the
+    /// graveyard of one opponent of their choice, or in the hand where the selector says `In(Hand)`; pays nothing itself. A
+    /// spell holds it as a required `AdditionalCost`, an activated ability in its cost beside the `{X}`.
     R121XIsPerOpponent(crate::refs::Selector),
     /// "As an additional cost to cast this spell, choose a creature type." (CR 601.2b): the caster chooses the value as the
     /// spell is announced; it pays nothing itself. The spell and the permanent it becomes read it as the value the source

@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 
 use mtg_cards::refs::Ref;
-use mtg_cards::value::{Amount, TurnTally};
+use mtg_cards::value::Amount;
 use mtg_core::ids::ObjectId;
 
 use super::{Cx, Resolving, Scope, prim, rules_of, scope_of, tree};
@@ -22,8 +22,9 @@ pub(super) fn note(scope: &Scope<'_>, noted: &RefCell<Vec<Counted>>, amount: &Am
     if !varies(amount) || reads_hidden(amount) {
         return;
     }
-    let words = mtg_cards::read::amount_words(amount);
-    let Some(reason) = table_words(scope, &words).or_else(|| tallied_words(amount)) else {
+    let Some(reason) =
+        mtg_cards::read::amount_words(amount).and_then(|words| table_words(scope, &words))
+    else {
         return;
     };
     let reason = match (amount, reason.strip_prefix("its ")) {
@@ -82,45 +83,6 @@ fn table_words(scope: &Scope<'_>, words: &str) -> Option<String> {
         );
     }
     Some(said.replace("it's ", "its ").replace("they's ", "their "))
-}
-
-/// What a count of the turn is called where the card reader has no words for it ("the damage dealt to your opponents
-/// this turn"), of you, your opponents or everybody; none for the counts few cards read.
-fn tallied_words(amount: &Amount) -> Option<String> {
-    let Amount::Tallied { who, what } = amount else {
-        return None;
-    };
-    let (seat, have) = match who {
-        Ref::You => ("you", "you've"),
-        Ref::Opponents => ("your opponents", "your opponents have"),
-        Ref::EachPlayer => ("players", "players have"),
-        _ => return None,
-    };
-    let said = match what {
-        TurnTally::DamageTaken | TurnTally::DamageTakenTotal => {
-            format!("the damage dealt to {seat}")
-        }
-        TurnTally::CombatDamageTaken => format!("the combat damage dealt to {seat}"),
-        TurnTally::NoncombatDamageTaken => format!("the noncombat damage dealt to {seat}"),
-        TurnTally::Attackers => format!("the number of creatures {have} attacked with"),
-        TurnTally::LifeGained => format!("the number of times {have} gained life"),
-        TurnTally::LifeGainedTotal => format!("the life {have} gained"),
-        TurnTally::LifeLost | TurnTally::LifeLostMost => format!("the life {have} lost"),
-        TurnTally::SpellsCast => format!("the number of spells {have} cast"),
-        TurnTally::InstantsAndSorceriesCast => {
-            format!("the number of instant and sorcery spells {have} cast")
-        }
-        TurnTally::NoncreatureSpellsCast => {
-            format!("the number of noncreature spells {have} cast")
-        }
-        TurnTally::CreatureSpellsCast => format!("the number of creature spells {have} cast"),
-        TurnTally::Discarded => format!("the number of cards {have} discarded"),
-        TurnTally::Drawn => format!("the number of cards {have} drawn"),
-        TurnTally::LandsPlayed => format!("the number of lands {have} played"),
-        TurnTally::Sacrificed => format!("the number of permanents {have} sacrificed"),
-        _ => return None,
-    };
-    Some(format!("{said} this turn"))
 }
 
 /// How many target specifications a card's words may number.

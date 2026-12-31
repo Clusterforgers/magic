@@ -54,6 +54,7 @@ mod r121_02_x_per_opponent;
 mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
+pub(crate) use r121_02_x_per_opponent::least_count;
 pub(crate) use r5523_x_cap::fixed_of;
 mod counters_among;
 mod r6012_chosen_type;
@@ -984,6 +985,7 @@ impl Pending {
             ability,
             trigger,
             x: self.choices.x,
+            targets: &self.choices.targets,
         })
     }
 }
@@ -1007,6 +1009,8 @@ pub struct Announcing<'a> {
     pub trigger: Option<&'a Triggered>,
     /// The X announced for it, once it is.
     pub x: Option<u32>,
+    /// The targets chosen for it so far, by specification.
+    pub targets: &'a [Vec<Target>],
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen

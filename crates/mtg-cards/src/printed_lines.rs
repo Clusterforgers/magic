@@ -13,7 +13,7 @@ use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
 use crate::frame_words::frame_words;
 use crate::refs::Pred;
-use crate::trigger::{ReplaceWhen, TriggerPattern};
+use crate::trigger::{ReplaceWhen, Step, TriggerPattern};
 use serde_json::Value;
 
 /// The printed words of one rule.
@@ -34,6 +34,8 @@ pub struct PrintedLines {
     rules: Arc<[(Arc<Ability>, PrintedLine)]>,
     /// What each "When you do, ..." of a rule does, with its own words: it is an ability of its own once it triggers.
     then: Arc<[(Vec<Effect>, PrintedLine)]>,
+    /// What each delayed trigger a rule sets up does, with the sentence that sets it up.
+    later: Arc<[(Vec<Effect>, String)]>,
     /// The words chosen as the card enters, each with the ability it gives ("Khans", "At the beginning of ...").
     given: Arc<[(String, String)]>,
 }
@@ -57,9 +59,14 @@ impl PrintedLines {
             .iter()
             .filter_map(|(rules, line)| when_you_do(rules, line))
             .collect();
+        let later = lines
+            .iter()
+            .flat_map(|(rules, line)| set_up_later(rules, &line.text))
+            .collect();
         PrintedLines {
             rules: lines.into(),
             then,
+            later,
             given: Arc::default(),
         }
     }
@@ -112,6 +119,14 @@ impl PrintedLines {
         })
     }
 
+    /// The sentence that sets up the delayed trigger that does `effects`.
+    pub fn later(&self, effects: &[Effect]) -> Option<&str> {
+        self.later
+            .iter()
+            .find(|(does, _)| does == effects)
+            .map(|(_, sentence)| sentence.as_str())
+    }
+
     /// The line of the modal rule whose modes are `modes`.
     pub fn of_modes(&self, modes: &[Mode]) -> Option<&PrintedLine> {
         self.rules
@@ -119,6 +134,109 @@ impl PrintedLines {
             .find(|(rules, _)| modal(rules.effects()).is_some_and(|known| known == modes))
             .map(|(_, line)| line)
     }
+}
+
+/// The event of a delayed trigger as a sentence names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Later {
+    /// "at the beginning of the next end step", "at end of combat": the words that name the step.
+    Step(&'static str),
+    /// "When that creature dies, ...", "Whenever you cast a spell this turn, ...".
+    Event,
+}
+
+impl Later {
+    /// The event a pattern waits for.
+    const fn of(when: &TriggerPattern) -> Later {
+        match when {
+            TriggerPattern::StepBegins { step, .. } => Later::Step(match step {
+                Step::Upkeep => "upkeep",
+                Step::Draw => "draw step",
+                Step::Main1 | Step::Main2 => "main phase",
+                Step::BeginCombat => "beginning of combat",
+                Step::EndCombat => "end of combat",
+                Step::End => "end step",
+                Step::Cleanup => "cleanup step",
+                _ => "step",
+            }),
+            _ => Later::Event,
+        }
+    }
+
+    /// Whether a sentence sets up a trigger on this event.
+    fn stands_in(self, sentence: &str) -> bool {
+        match self {
+            Later::Step(step) => {
+                (sentence.contains("t the beginning of ") || step == "end of combat")
+                    && sentence.contains(step)
+            }
+            Later::Event => ["When ", "Whenever ", "The next time "]
+                .iter()
+                .any(|lead| sentence.starts_with(lead)),
+        }
+    }
+}
+
+/// The delayed triggers among `effects`, at any depth, in order.
+fn delayed<'a>(effects: &'a [Effect], found: &mut Vec<(&'a TriggerPattern, &'a Vec<Effect>)>) {
+    for effect in effects {
+        if let Effect::DelayedTrigger { when, effects, .. } = effect {
+            found.push((when, effects));
+        } else {
+            for inner in branches(effect) {
+                delayed(inner, found);
+            }
+        }
+    }
+}
+
+/// The delayed triggers `rules` set up, each with the sentence of `text` that sets it up; none where the sentences and the
+/// triggers do not match one to one.
+fn set_up_later(rules: &Ability, text: &str) -> Vec<(Vec<Effect>, String)> {
+    let mut found = Vec::new();
+    delayed(rules.effects(), &mut found);
+    if found.is_empty() || text.contains('"') {
+        return Vec::new();
+    }
+    // The event and the cost of the rule itself are no trigger it sets up.
+    let own = effect_start(text)
+        .filter(|_| matches!(rules, Ability::Triggered { .. }))
+        .or_else(|| colon(text).map(|at| at + 1))
+        .unwrap_or(0);
+    let sentences: Vec<&str> = text
+        .get(own..)
+        .unwrap_or(text)
+        .split(['\n', '\u{2022}'])
+        .flat_map(|line| line.split_inclusive(". "))
+        .map(str::trim)
+        .filter(|sentence| !sentence.is_empty())
+        .collect();
+    let kinds: Vec<Later> = found.iter().map(|(when, _)| Later::of(when)).collect();
+    let mut made = Vec::new();
+    for (at, (kind, (_, effects))) in kinds.iter().zip(&found).enumerate() {
+        let mut fitting = sentences.iter().filter(|said| kind.stands_in(said));
+        let alike = kinds.iter().filter(|other| *other == kind).count();
+        if fitting.clone().count() != alike {
+            continue;
+        }
+        let before = kinds[..at].iter().filter(|other| *other == kind).count();
+        if let Some(sentence) = fitting.nth(before) {
+            made.push(((*effects).clone(), whole_sentence(sentence)));
+        }
+    }
+    made
+}
+
+/// A sentence that follows another as one that stands alone: without its "Then" or "If you do", a capital first.
+fn whole_sentence(sentence: &str) -> String {
+    let rest = ["Then ", "If you do, "]
+        .iter()
+        .find_map(|lead| sentence.strip_prefix(lead))
+        .unwrap_or(sentence);
+    let mut chars = rest.chars();
+    chars
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(chars).collect())
 }
 
 /// The effects of the one reflexive ability in `rules` with its words in `line`; `None` where either is not alone.

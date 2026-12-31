@@ -677,7 +677,7 @@ pub(super) fn one_spell_text(filter: &SpendFilter) -> Option<String> {
 
 /// The sentence the uses are written as, with its capital and no period; `None` for uses the readers do not write.
 #[allow(clippy::too_many_lines)] // one arm for every shape
-pub(super) fn text(only: &[SpendOn]) -> Option<String> {
+pub(crate) fn text(only: &[SpendOn]) -> Option<String> {
     if let Some(text) = super::t15d_spend::t15d_text(only) {
         return Some(text);
     }

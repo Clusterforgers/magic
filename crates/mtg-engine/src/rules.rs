@@ -29,7 +29,7 @@ use mtg_core::mana::{ManaCost, ManaType};
 use serde::{Deserialize, Serialize};
 
 use crate::ability_reader::{abilities_of, definition_has_rule, is_rule, may_hold};
-use crate::characteristics::controller_of_object;
+use crate::characteristics::{characteristics, controller_of_object};
 use crate::choose::Target;
 use crate::combat::AttackTarget;
 use crate::effects::{Duration, lasts};
@@ -175,6 +175,8 @@ pub enum Rule {
     CantBeRegenerated(Vec<ObjectRef>),
     /// Damage that would be dealt to these permanents can't be prevented or dealt to another recipient instead.
     DamageStaysOn(Vec<ObjectRef>),
+    /// Damage these sources would deal to a creature can't be prevented or dealt to another recipient instead.
+    DamageStaysFrom(Vec<ObjectRef>),
     /// The players can't gain life.
     CantGainLife(Vec<PlayerId>),
     /// The players can't lose life (CR 119.8).
@@ -1019,6 +1021,7 @@ impl RuleEffect {
             | Rule::CantBeCountered(named)
             | Rule::CantBeRegenerated(named)
             | Rule::DamageStaysOn(named)
+            | Rule::DamageStaysFrom(named)
             | Rule::R119PlaysRevealed(named)
             | Rule::R6500CounterCap { named, .. }
             | Rule::MayCast {
@@ -1135,6 +1138,8 @@ pub(crate) struct RulesInForce {
     unregenerable: BTreeSet<ObjectId>,
     /// The permanents whose damage can't be prevented or dealt to another recipient.
     damage_stays: BTreeSet<ObjectId>,
+    /// The sources whose damage to a creature can't be prevented or dealt to another recipient.
+    damage_stays_from: BTreeSet<ObjectId>,
     no_life_gain: BTreeSet<PlayerId>,
     no_life_loss: BTreeSet<PlayerId>,
     no_damage_loss: BTreeSet<PlayerId>,
@@ -1849,6 +1854,7 @@ impl RulesInForce {
             Rule::CantBeCountered(named) => self.uncounterable.extend(ids(named)),
             Rule::CantBeRegenerated(named) => self.unregenerable.extend(ids(named)),
             Rule::DamageStaysOn(named) => self.damage_stays.extend(ids(named)),
+            Rule::DamageStaysFrom(named) => self.damage_stays_from.extend(ids(named)),
             Rule::CantGainLife(players) => self.no_life_gain.extend(players),
             Rule::CantLoseLife(players) => self.no_life_loss.extend(players),
             Rule::NoLifeLossFromDamage(players) => self.no_damage_loss.extend(players),
@@ -2606,6 +2612,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::BlockLimitEach { most, who } => w14a_block_limit_each(scope, *most, who)?,
         GameRule::CantBeCountered(who) => Rule::CantBeCountered(objects(who, Zone::Stack)?),
         GameRule::DamageStaysOn(who) => Rule::DamageStaysOn(objects(who, Zone::Battlefield)?),
+        GameRule::DamageStaysFrom(who) => Rule::DamageStaysFrom(scope.objects(who)?),
         GameRule::CantBeRegenerated(who) => {
             Rule::CantBeRegenerated(objects(who, Zone::Battlefield)?)
         }
@@ -3059,6 +3066,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::MustBlock(named)
         | Rule::CantBeCountered(named)
         | Rule::DamageStaysOn(named)
+        | Rule::DamageStaysFrom(named)
         | Rule::CantBeRegenerated(named)
         | Rule::R119PlaysRevealed(named)
         | Rule::R6500CounterCap { named, .. }
@@ -3399,6 +3407,7 @@ static NONE: RulesInForce = RulesInForce {
     uncounterable: BTreeSet::new(),
     unregenerable: BTreeSet::new(),
     damage_stays: BTreeSet::new(),
+    damage_stays_from: BTreeSet::new(),
     no_life_gain: BTreeSet::new(),
     no_damage_loss: BTreeSet::new(),
     life_floors: BTreeMap::new(),
@@ -4734,9 +4743,13 @@ pub fn own_spells_cant_search(state: &GameState, player: PlayerId) -> bool {
     state.rules().no_own_search.contains(&player)
 }
 
-/// Whether damage to the permanent `id` can't be prevented or dealt instead to another recipient (Whippoorwill).
-pub(crate) fn damage_stays_on(state: &GameState, id: ObjectId) -> bool {
-    state.rules().damage_stays.contains(&id)
+/// Whether damage `source` would deal to the permanent `id` can't be prevented or dealt instead to another recipient:
+/// that of every source to it (Whippoorwill), or that of this source to a creature (Lava Burst).
+pub(crate) fn damage_stays_on(state: &GameState, source: ObjectId, id: ObjectId) -> bool {
+    let rules = state.rules();
+    rules.damage_stays.contains(&id)
+        || (rules.damage_stays_from.contains(&source)
+            && characteristics(state, id).is_some_and(|chars| chars.is_creature()))
 }
 
 /// Whether the damage `dealer` would deal can't be prevented: the one place a prevention effect reads this rule. A source

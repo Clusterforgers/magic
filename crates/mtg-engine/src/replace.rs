@@ -52,6 +52,7 @@ use crate::error::EngineError;
 use crate::events::{DeathCause, Event, ResolutionOutcome, StateRule, ZoneCause};
 use crate::keywords::{self, Holder, OptionalKind};
 use crate::object::{Chosen, GameObject, ObjectKind, ObjectRef};
+use crate::replace_results::Subject;
 use crate::resolve::{Scope, zone_kind};
 use crate::rules::{DamageShield, Rule, RuleEffect, damage_cant_be_prevented, damage_stays_on};
 use crate::state::GameState;
@@ -73,6 +74,8 @@ pub enum Processed {
         first: Vec<Event>,
         /// The events the step was given.
         proposed: Vec<Event>,
+        /// What a question of the order of effects is about, among the events of the batch; empty for another question.
+        about: Vec<Subject>,
     },
 }
 
@@ -206,6 +209,7 @@ fn replaced(
             ce7_added: Vec::new(),
             r5504_first: Vec::new(),
             twins: Vec::new(),
+            about: Vec::new(),
         };
         step.departures_in_turn_order();
         step.prime();
@@ -1324,9 +1328,23 @@ struct Pass<'a> {
     r5504_first: Vec<Event>,
     /// Each token an effect made once more, before the one made beside it (`mp1_named_tokens`).
     twins: Vec<(ObjectId, ObjectId)>,
+    /// What the question of the order of effects the step stops at is about (`replace_results`).
+    about: Vec<Subject>,
 }
 
 impl Pass<'_> {
+    /// Notes that the question about to be asked is about the slots in `asked`.
+    fn ask_about(&mut self, asked: std::ops::Range<usize>) {
+        let slots = self.slots.get(asked).unwrap_or_default();
+        self.about = slots
+            .iter()
+            .filter_map(|slot| match &slot.item {
+                Item::One(event) => Subject::of(event),
+                Item::Tokens(run) => run.first().map(|token| Subject::Tokens(token.controller)),
+            })
+            .collect();
+    }
+
     /// Notes the objects that activated an ability in the batch and the next id the batch has not given.
     fn prime(&mut self) {
         self.activated = self
@@ -1902,7 +1920,8 @@ impl Pass<'_> {
     fn stays(&self, unit: &Unit) -> bool {
         matches!(
             unit,
-            Unit::Damage { target: DamageTarget::Object(to), .. } if damage_stays_on(self.state, *to)
+            Unit::Damage { source, target: DamageTarget::Object(to), .. }
+                if damage_stays_on(self.state, *source, *to)
         )
     }
 
@@ -3022,6 +3041,27 @@ impl Pass<'_> {
         Ok(found)
     }
 
+    /// Asks `player` which effect of `pool` applies first to the slot `at`.
+    fn which_first(&mut self, at: usize, player: PlayerId, pool: &[&Candidate]) -> Decision {
+        self.ask_about(at..at + 1);
+        Decision {
+            player,
+            kind: DecisionKind::ChooseReplacement(ReplacementOptions {
+                candidates: pool
+                    .iter()
+                    .map(|c| ReplacementCandidate {
+                        source: c.object.id,
+                        ability: c.origin.ability_index(),
+                        shield: c.origin.shield(),
+                        text: self.words(c),
+                        result: String::new(),
+                    })
+                    .collect(),
+                text: self.describe(&self.slots[at].item),
+            }),
+        }
+    }
+
     /// Applies the effects to the items in order until none applies.
     fn run(&mut self) -> Result<Run, EngineError> {
         let mut at = 0;
@@ -3081,22 +3121,7 @@ impl Pass<'_> {
                     let player = self.affected(&unit);
                     match self.answer() {
                         None => {
-                            return Ok(Run::Ask(Decision {
-                                player,
-                                kind: DecisionKind::ChooseReplacement(ReplacementOptions {
-                                    candidates: pool
-                                        .iter()
-                                        .map(|c| ReplacementCandidate {
-                                            source: c.object.id,
-                                            ability: c.origin.ability_index(),
-                                            shield: c.origin.shield(),
-                                            text: self.words(c),
-                                            result: String::new(),
-                                        })
-                                        .collect(),
-                                    text: self.describe(&self.slots[at].item),
-                                }),
-                            }));
+                            return Ok(Run::Ask(self.which_first(at, player, &pool)));
                         }
                         Some((who, Choice::Replacement(index)))
                             if *who == player && *index < pool.len() =>

@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use super::generic;
 use super::phrase::{self, Ctx};
-use super::{Step, effects, steps};
+use super::{Step, effects, more, steps, written};
 use crate::cost::{Cost, CostItem};
 use crate::effect::Produce;
 use crate::keyword::Keyword;
@@ -12,6 +12,7 @@ use crate::modify::{
     Blocking, CastPermission, CombatQuirk, GameRule, Modification, Prohibited, SpendAs, TapPowerAs,
 };
 use crate::refs::{Ref, Selector, ZoneKind};
+use crate::spend::{ManaLasts, SpendOn, WhenSpent};
 use crate::trigger::{ReplaceBy, ReplaceWhen, Step as TurnStep, TriggerPattern};
 use crate::value::Amount;
 use mtg_core::mana::ManaType;
@@ -45,6 +46,33 @@ pub(super) fn mana(ctx: &Ctx, produce: &Produce) -> String {
     }
 }
 
+/// What the mana may be spent on, how long it stays and what spending it does: "; Spend this mana only to cast creature
+/// spells"; nothing for mana without terms.
+pub(super) fn mana_terms(
+    ctx: &Ctx,
+    only: &[SpendOn],
+    lasts: ManaLasts,
+    when_spent: Option<&WhenSpent>,
+) -> String {
+    let mut terms = String::new();
+    if !only.is_empty() {
+        let said = crate::compile::spend_text(only).unwrap_or_else(|| {
+            let uses: Vec<String> = only.iter().map(|on| generic::node(ctx, on)).collect();
+            format!("only for {}", uses.join(" or "))
+        });
+        let _ = write!(terms, "; {said}");
+    }
+    terms += match lasts {
+        ManaLasts::Step => "",
+        ManaLasts::Combat => "; it stays until end of combat",
+        ManaLasts::Turn => "; it stays until end of turn",
+    };
+    if let Some(when) = when_spent {
+        let _ = write!(terms, "; when it is spent: {}", generic::node(ctx, when));
+    }
+    terms
+}
+
 /// A cost: its parts joined by commas.
 pub(super) fn cost(ctx: &Ctx, cost: &Cost) -> String {
     if cost.0.is_empty() {
@@ -68,6 +96,11 @@ fn taken(ctx: &Ctx, count: &Amount, filter: &Selector) -> String {
 
 /// One part of a cost.
 fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
+    written::settle(cost_item_typed(ctx, item), || written::cost(ctx, item))
+}
+
+/// [`cost_item`] in the words of the sheet alone.
+fn cost_item_typed(ctx: &Ctx, item: &CostItem) -> String {
     match item {
         CostItem::Mana(mana) => mana.to_string(),
         CostItem::Tap => "{T}".to_owned(),
@@ -159,7 +192,7 @@ fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
             .map(|option| cost(ctx, option))
             .collect::<Vec<_>>()
             .join(" or "),
-        other => generic::node(ctx, other),
+        other => more::cost(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -243,7 +276,10 @@ fn prohibited(ctx: &Ctx, action: &Prohibited) -> Option<String> {
 
 /// "players can't cast instant spells": a prohibition, in the words of its fields where it has none of its own.
 fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
-    let Some(does) = prohibited(ctx, action) else {
+    let Some(does) = prohibited(ctx, action).or_else(|| {
+        let json = serde_json::to_value(action).ok()?;
+        json.as_str().map(generic::words)
+    }) else {
         return generic::node(ctx, rule);
     };
     let who = match who {
@@ -255,8 +291,13 @@ fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
 }
 
 /// The event a triggered ability waits for.
-#[allow(clippy::too_many_lines)]
 pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
+    written::settle(trigger_typed(ctx, when), || written::trigger(ctx, when))
+}
+
+/// [`trigger`] in the words of the sheet alone.
+#[allow(clippy::too_many_lines)] // one arm for every shape
+fn trigger_typed(ctx: &Ctx, when: &TriggerPattern) -> String {
     match when {
         TriggerPattern::ZoneChange { what, from, to } => {
             zone_change(ctx, &phrase::selector(ctx, what), *from, *to)
@@ -381,7 +422,7 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> String {
                 format!("{way:?}").to_lowercase()
             )
         }
-        other => generic::node(ctx, other),
+        other => more::trigger(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -462,8 +503,13 @@ fn searches(ctx: &Ctx, rule: &GameRule) -> String {
 }
 
 /// A rule of the game a static ability or an effect sets.
-#[allow(clippy::too_many_lines)] // one arm for every rule
 pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
+    written::settle(rule_typed(ctx, rule), || written::rule(ctx, rule))
+}
+
+/// [`rule`] in the words of the sheet alone.
+#[allow(clippy::too_many_lines)] // one arm for every rule
+fn rule_typed(ctx: &Ctx, rule: &GameRule) -> String {
     match rule {
         GameRule::MustAttackAt { who, of, at } => {
             r5501_attack_at(ctx, who.as_ref(), of.as_ref(), at)
@@ -487,6 +533,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         GameRule::CantBeCountered(who) => format!("{} can't be countered", phrase::who(ctx, who)),
         GameRule::DamageStaysOn(who) => format!(
             "damage that would be dealt to {} can't be prevented or dealt instead to another permanent or player",
+            phrase::who(ctx, who)
+        ),
+        GameRule::DamageStaysFrom(who) => format!(
+            "damage {} would deal to a creature can't be prevented or dealt instead to another permanent or player",
             phrase::who(ctx, who)
         ),
         GameRule::CantBeRegenerated(who) => {
@@ -611,7 +661,7 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         GameRule::BlockLimit(most) => {
             format!("no more than {most} creatures can block each combat")
         }
-        other => generic::node(ctx, other),
+        other => more::rule(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -650,10 +700,20 @@ fn permission_terms(ctx: &Ctx, permission: &CastPermission) -> String {
 
 /// A keyword with its parameter: "flying", "ward {2}", "protection from red", "hexproof from monocolored".
 pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> String {
+    written::settle(keyword_typed(ctx, keyword), || {
+        written::keyword(ctx, keyword)
+    })
+}
+
+/// [`keyword`] in the words of the sheet alone.
+fn keyword_typed(ctx: &Ctx, keyword: &Keyword) -> String {
     if let Keyword::HexproofFrom(quality) = keyword
         && let Some(word) = crate::compile::hexproof_word(quality)
     {
         return format!("hexproof from {word}");
+    }
+    if let Some(words) = more::keyword(ctx, keyword) {
+        return words;
     }
     let Ok(serde_json::Value::Object(map)) = serde_json::to_value(keyword) else {
         return generic::node(ctx, keyword);
@@ -700,6 +760,13 @@ pub(super) fn modifications(ctx: &Ctx, mods: &[Modification], depth: u8, out: &m
 
 /// One change as a line.
 pub(super) fn modification(ctx: &Ctx, change: &Modification) -> String {
+    written::settle(modification_typed(ctx, change), || {
+        written::modification(ctx, change)
+    })
+}
+
+/// [`modification`] in the words of the sheet alone.
+fn modification_typed(ctx: &Ctx, change: &Modification) -> String {
     match change {
         Modification::ModifyPT { power, toughness } => {
             let plain = |amount: &Amount| matches!(amount, Amount::Fixed(_) | Amount::X);
@@ -760,7 +827,7 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> String {
         Modification::SetController(player) => {
             format!("is controlled by {}", phrase::who(ctx, player))
         }
-        other => generic::node(ctx, other),
+        other => more::modification(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -887,7 +954,7 @@ pub(super) fn replace_when(ctx: &Ctx, when: &ReplaceWhen) -> String {
             "{} would be put into a graveyard from anywhere and it wasn't cycled",
             phrase::selector(ctx, what)
         ),
-        other => generic::node(ctx, other),
+        other => more::replace_when(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -980,7 +1047,10 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy, depth: u8, out: &mut Vec<Ste
             ));
             effects::list(ctx, list, depth + 1, out);
         }
-        other => out.push(Step::new(depth, generic::node(ctx, other))),
+        other => out.push(Step::new(
+            depth,
+            more::replace_by(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
+        )),
     }
 }
 
@@ -1230,7 +1300,7 @@ mod tests {
         "each opponent draws a card"
     )]
     #[case::chapter(r#"{"Chapter":{"number":2}}"#, "chapter 2")]
-    #[case::unworded(r#"{"Explored":{"what":["This"]}}"#, "explored (this permanent)")]
+    #[case::unworded(r#"{"Explored":{"what":["This"]}}"#, "this permanent explores")]
     fn triggers_read_as_events(#[case] json: &str, #[case] shown: &str) {
         let when: TriggerPattern = serde_json::from_str(json).unwrap();
         assert_eq!(trigger(&Ctx::none(), &when), shown);
@@ -1250,6 +1320,14 @@ mod tests {
         r#"[{"SpendCounters":{"counter":{"Other":"ectoplasm"},"count":3}}]"#,
         "spend 3 ectoplasm"
     )]
+    #[case::x_of_a_graveyard(
+        r#"[{"R121XIsPerOpponent":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"}]}]}]"#,
+        "X is the number of artifact or creature cards in the graveyard of an opponent you choose"
+    )]
+    #[case::x_of_a_hand(
+        r#"[{"R121XIsPerOpponent":[{"In":"Hand"}]}]"#,
+        "X is the number of cards in the hand of an opponent you choose"
+    )]
     fn costs_read_part_by_part(#[case] json: &str, #[case] shown: &str) {
         let parsed: Cost = serde_json::from_str(json).unwrap();
         assert_eq!(cost(&Ctx::none(), &parsed), shown);
@@ -1262,7 +1340,10 @@ mod tests {
     #[case::number(r#"{"Annihilator":2}"#, "annihilator 2")]
     fn keywords_read_with_their_parameters(#[case] json: &str, #[case] shown: &str) {
         let parsed: Keyword = serde_json::from_str(json).unwrap();
-        assert_eq!(keyword(&Ctx::none(), &parsed), shown);
+        assert_eq!(
+            keyword(&Ctx::none(), &parsed).replace(written::RAW, ""),
+            shown
+        );
     }
 
     #[rstest]

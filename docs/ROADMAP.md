@@ -53,8 +53,6 @@ Round 1
 Round 2
 
 - Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
-- Words of the last questions (`mtg-protocol`, `compile/`): fm2a, mp4e, us59b, uw2c, us60d; about 6 h
-- Cards known to be wrong that are played (drafts and the engine pieces they lack): kf2, t9d; about 6 h
 - Teams on a phone (the phone layout of the table): us77e; about 3 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
@@ -108,10 +106,6 @@ Round 5
 
 - [ ] (us79a) On a phone the effect of an ability on the stack is read whole: cut or under a reveal window it is missed in 14 of 26 readings (`docs/ui-measure.md`, What a part says)
 - [ ] (us79b) A phone names what waits below the top item of the stack, where the strip has room for the count alone
-- [ ] (mp4e) The last "you may" without words of its own has them (`question_words options`: 12 of 1,266 in the corpus, 12 of 128 in the drafts; Aether Searcher, Barrowgoyf, Ludevic, Nick Fury, Soul Echo; Kaito, Panoptic Mirror, Treasure Chest)
-- [ ] (us59b) The last 10 questions of 5 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Party Thrasher, Brudiclad, Tandem Lookout, Plargg and Nassari, Ojer Kaslem)
-- [ ] (uw2c) The last 5 triggers of the corpus and 7 of the drafts (`question_words triggers`) say what they do as they are ordered (God-Eternal Kefnet, Legion Reconsecrator, Ob Nixilis, the Adversary, Plumb the Forbidden, Puresteel Angel; Bogardan Phoenix, Celebr-8000, Oglor)
-- [ ] (us60d) The last questions that name nothing name it (Mari's "do you want to do this?", the creature of Archdruid's Charm, the piles of Fact or Fiction)
 - [ ] (us77e) Two-Headed Giant on a phone names the caster and the target of an off-screen player (33 to 35 of 50 sure, the lowest of all sizes and modes)
 - [ ] (pw1) A Playwright spec plays each named flow of `/dev/deal` to its end (`decision-home.spec.ts` covers the kinds on the fixture)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
@@ -124,6 +118,9 @@ Round 5
 - [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
 - [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
+- [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
+- [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)
+- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words ("spell compare", "gains protection sparing", "separate piles"), and an object only noted is named by what it is
 
 ## Live game
 
@@ -197,6 +194,5 @@ Round 5
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
 - [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
 - [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
-- [ ] (ui84a) Every clause of a read sheet has one sentence a card could print, with the steps small under it: a step still shows inner names (“exiled2”) and shapes no phrase words (“shares color (…)”, “choose value: as name”)
 - [ ] (ui84b) An invitation to check cards that was put away stays away on the account's other devices (`mtg.share-away` is kept per browser)
 - [ ] (ui84c) A reader who is not sure can say what puzzled them, for the next reader of the card (`read_passes` holds no note)

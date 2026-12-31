@@ -422,6 +422,7 @@ mod tests {
                 casting: None,
                 cast_x: None,
                 cast_targets: None,
+                as_spell: None,
                 affected: None,
                 candidate: std::cell::Cell::new(None),
                 chooser: std::cell::Cell::new(None),

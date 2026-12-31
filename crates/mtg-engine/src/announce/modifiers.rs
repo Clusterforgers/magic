@@ -821,11 +821,8 @@ fn each_change(
         });
         let scope = Scope {
             casting: Some((spell, player)),
-            cast_targets: Some(CastTargets {
-                choices,
-                judging,
-                as_spell: as_spell.as_ref(),
-            }),
+            cast_targets: Some(CastTargets { choices, judging }),
+            as_spell: as_spell.as_ref(),
             affected: None,
             candidate: std::cell::Cell::new(None),
             choices: if own { choices } else { &announced },

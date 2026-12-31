@@ -7,9 +7,10 @@ use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::{AskedPlace, mode_line};
-use mtg_cards::effect::{Effect, branches};
+use mtg_cards::effect::{Destination, Effect, branches};
 use mtg_cards::frame_words::frame_words;
 use mtg_cards::modify::GameRule;
+use mtg_cards::read::plain_words;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -621,6 +622,19 @@ impl AskingView {
                     }),
             },
         )
+        .map(|question| match announcing {
+            Some(announcing) => with_first_target(state, decision.player, announcing, question),
+            None => question,
+        })
+        .or_else(|| match (&decision.kind, &at) {
+            (DecisionKind::YesNo(options), Some(at)) if options.text.is_empty() => {
+                let AskedPart::Effect(path) = &at.part else {
+                    return None;
+                };
+                offered(&at.rules, path, &self.name)
+            }
+            _ => None,
+        })
     }
 
     /// An ability before it is on the stack, `question` asking about its modes, targets or costs. A trigger whose source
@@ -934,6 +948,15 @@ pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> O
         effects: &[],
         later: Vec::new(),
     })
+    .or_else(|| offered(rules, path, &card.name))
+}
+
+/// The question of the "may" at `path` of `rules` whose card has no sentence for it alone, from what its effects do.
+fn offered(rules: &Ability, path: &[usize], name: &str) -> Option<String> {
+    let Effect::May { who, effects, .. } = effects_from(rules.effects(), path)?.first()? else {
+        return None;
+    };
+    Some(format!("{}?", plain_words(rules, effects, who, name)?))
 }
 
 /// The spell or ability on the stack that asks about `named`: the one resolving when it is `named` or comes from it,
@@ -1003,6 +1026,37 @@ fn at_most(question: &str, max: u32) -> Option<String> {
         None => after.to_owned(),
     };
     Some(format!("{before}p to {max} target{after}"))
+}
+
+/// `question` with the name of the first target announced where it says "The creature you chose": "Grizzly Bears deals
+/// damage equal to its power to target creature you don't control.".
+fn with_first_target(
+    state: &GameState,
+    viewer: PlayerId,
+    announcing: &Announcing<'_>,
+    question: String,
+) -> String {
+    let name = || {
+        let [target] = announcing.targets.first()?.as_slice() else {
+            return None;
+        };
+        let name = ObjectView::of(state, viewer, target.object()?.id)?.name;
+        (!name.is_empty()).then_some(name)
+    };
+    // "That creature" of a trigger may be the one its event is about.
+    let that = announcing
+        .trigger
+        .is_none()
+        .then(|| question.strip_prefix("That creature "))
+        .flatten();
+    let after = ["The creature you chose ", "The target you chose "]
+        .iter()
+        .find_map(|lead| question.strip_prefix(lead))
+        .or(that);
+    match after.and_then(|after| Some((name()?, after))) {
+        Some((name, after)) => format!("{name} {after}"),
+        None => question,
+    }
 }
 
 /// The names of the objects and players `stack` targets with one specification, or of its only target, as `viewer` reads them, while
@@ -1116,10 +1170,17 @@ fn paired_may(text: &str, rules: &Ability, path: &[usize]) -> Option<(u32, u32)>
         })
         .map(|(at, _)| at)
         .collect();
-    if mays.len() != found.len() {
-        return None;
-    }
-    let at = *mays.get(place)?;
+    let at = if mays.len() == found.len() {
+        *mays.get(place)?
+    } else {
+        let verbs = |path: &[usize]| offer_verbs(rules, path);
+        let own = verbs(path);
+        let alike = |other: &&Vec<usize>| verbs(other).iter().any(|verb| own.contains(verb));
+        if found.iter().filter(alike).count() != 1 {
+            return None;
+        }
+        same_verb(text, &mays, own)?
+    };
     // From the one who may on: "you", else the whole clause, which names them.
     let from = text[..at]
         .rfind([',', '.', '\n', '\u{2022}', '\u{2014}'])
@@ -1133,6 +1194,48 @@ fn paired_may(text: &str, rules: &Ability, path: &[usize]) -> Option<(u32, u32)>
         .find(", and you may ")
         .map_or(end, |next| at + 1 + next);
     utf16_span(text, start, end)
+}
+
+/// The only one of the places `mays` of `text` whose "may" is followed by one of `verbs`.
+fn same_verb(text: &str, mays: &[usize], verbs: &[&str]) -> Option<usize> {
+    let mut fits = mays.iter().filter(|at| {
+        text[**at..]
+            .strip_prefix(" may ")
+            .and_then(|said| said.split_whitespace().next())
+            .is_some_and(|verb| verbs.contains(&verb))
+    });
+    let at = fits.next()?;
+    fits.next().is_none().then_some(*at)
+}
+
+/// The verbs a card may offer the first thing with that the "may" at `path` of `rules` does.
+fn offer_verbs(rules: &Ability, path: &[usize]) -> &'static [&'static str] {
+    match effects_from(rules.effects(), path).and_then(<[Effect]>::first) {
+        Some(Effect::May { effects, .. }) => effects.first().map_or(&[], verbs),
+        _ => &[],
+    }
+}
+
+/// The verbs a card offers `effect` with.
+fn verbs(effect: &Effect) -> &'static [&'static str] {
+    match effect {
+        Effect::Attach { .. } => &["attach"],
+        Effect::Choose { .. } => &["choose", "return", "copy", "gain", "cast", "remove"],
+        Effect::Continuous { .. } => &["have", "gain"],
+        Effect::CreateToken { .. } => &["create"],
+        Effect::Draw { .. } => &["draw"],
+        Effect::Exile { .. } => &["exile"],
+        Effect::LookAtTop { .. } => &["look"],
+        Effect::Mill { .. } => &["mill"],
+        Effect::Move { to, .. } => match to {
+            Destination::Hand => &["return", "put"],
+            _ => &["put", "return"],
+        },
+        Effect::Sacrifice { .. } => &["sacrifice"],
+        Effect::Search { .. } => &["search"],
+        Effect::Transform { .. } => &["transform"],
+        _ => &[],
+    }
 }
 
 /// The byte span `start..end` of `text` in UTF-16 code units.
@@ -1411,6 +1514,12 @@ mod tests {
         &format!("{ATTACH},{ATTACH}"),
         &[0],
         Some("Its controller may draw a card.")
+    )]
+    #[case::the_only_one_of_its_verb(
+        "When ~ enters, you may draw a card. Then you may attach it to ~. You may scry 1.",
+        ATTACH,
+        &[0],
+        Some("Then you may attach it to ~.")
     )]
     #[case::one_too_many(
         "When ~ enters, you may draw a card. Then you may attach it to ~. You may scry 1.",

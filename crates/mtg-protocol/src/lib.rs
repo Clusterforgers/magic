@@ -45,6 +45,7 @@ pub use message::{
     RevealedDeck, SeatDeck, ServerMessage, StackStops, Stop, StopSide, TakeBackOutcome, TriggerKey,
     WatchSide, WatcherView, WorkStage, YieldUntil, manual_play,
 };
+pub use modifiers::delayed_words;
 pub use pictures::{
     ListCard, ListGroup, PictureCard, SeatList, TokenPicture, deck_lists, deck_pictures,
 };

@@ -3,10 +3,9 @@
 
 use std::fmt::Write as _;
 
-use super::generic;
-use super::parts;
 use super::phrase::{self, Ctx};
-use super::{Step, steps};
+use super::{Step, steps, written};
+use super::{generic, more, parts};
 use crate::card::TokenSpec;
 use crate::effect::{
     Destination, Effect, MOST_PASSES, Mode, NewTargets, Order, Place, TokenRef, ValueKind,
@@ -16,7 +15,7 @@ use crate::value::{Amount, Cmp, Condition};
 
 /// Adds the steps of one effect at a depth.
 pub(super) fn push(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) {
-    if block(ctx, effect, depth, out) {
+    if block(ctx, effect, depth, out) || more::block(ctx, effect, depth, out) {
         return;
     }
     let line = cards(ctx, effect)
@@ -25,8 +24,14 @@ pub(super) fn push(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) {
         .or_else(|| counters(ctx, effect))
         .or_else(|| game(ctx, effect));
     match line {
-        Some(text) => out.push(Step::new(depth, text)),
-        None => generic::effect(ctx, effect, depth, out),
+        Some(text) if !text.contains(written::RAW) => out.push(Step::new(depth, text)),
+        line => match (written::effect(ctx, effect), line) {
+            (Some(text), _) | (None, Some(text)) => out.push(Step::new(depth, text)),
+            (None, None) => match more::effect(ctx, effect) {
+                Some(text) => out.push(Step::new(depth, text)),
+                None => generic::effect(ctx, effect, depth, out),
+            },
+        },
     }
 }
 
@@ -95,13 +100,29 @@ fn found(ctx: &Ctx, effect: &Effect) -> Option<String> {
             spend_as,
             otherwise,
             must,
+            at_most,
+            spell,
             ..
         } if spend_as.is_normal() && otherwise.is_empty() => {
-            let free = if *free {
-                " without paying its mana cost"
+            let mut free = if *free {
+                " without paying its mana cost".to_owned()
             } else {
-                ""
+                String::new()
             };
+            if let Some(most) = at_most {
+                let _ = write!(
+                    free,
+                    ", as a spell with mana value {} or less",
+                    phrase::amount(ctx, most)
+                );
+            }
+            if let Some(spell) = spell {
+                let _ = write!(
+                    free,
+                    ", if the spell is {}",
+                    phrase::named_kind(ctx, spell, "spell", false)
+                );
+            }
             let what = phrase::who(ctx, what);
             if *must {
                 format!(
@@ -195,9 +216,10 @@ fn discard_text(ctx: &Ctx, effect: &Effect) -> Option<String> {
     let at_random = if *random { " at random" } else { "" };
     let cards = discarded(ctx, count, filter.as_ref());
     let may = if *optional { " (may be none)" } else { "" };
-    let chosen = by.as_ref().map_or(String::new(), |by| {
-        format!(" chosen by {}{may}", phrase::who(ctx, by))
-    });
+    let chosen = by.as_ref().map_or_else(
+        || may.to_owned(),
+        |by| format!(" chosen by {}{may}", phrase::who(ctx, by)),
+    );
     Some(act(
         ctx,
         who,
@@ -241,13 +263,27 @@ fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
             &format!("{} life", phrase::amount(ctx, amount)),
         ),
         Effect::DealDamage {
-            source, to, amount, ..
+            source,
+            to,
+            amount,
+            excess,
+            unpreventable,
         } => {
-            let damage = format!(
+            let mut damage = format!(
                 "{} damage to {}",
                 phrase::amount(ctx, amount),
                 phrase::who(ctx, to)
             );
+            if *unpreventable {
+                damage += " that can't be prevented";
+            }
+            if let Some(excess) = excess {
+                let _ = write!(
+                    damage,
+                    "; its excess damage: {}",
+                    generic::node(ctx, excess)
+                );
+            }
             match source {
                 Some(source) => format!("{} deals {damage}", phrase::who(ctx, source)),
                 None => format!("deal {damage}"),
@@ -652,6 +688,7 @@ fn bounds_of_count(ctx: &Ctx, count: &Amount) -> String {
 }
 
 /// The effects on counters, tokens and mana.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
     Some(match effect {
         Effect::PutCounters { on, counter, count } => format!(
@@ -663,6 +700,19 @@ fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
             ),
             phrase::who(ctx, on)
         ),
+        Effect::RemoveCounters {
+            from,
+            counter,
+            count,
+            up_to: false,
+        } if *count == Amount::one() => format!(
+            "remove a {} counter from {}",
+            counter
+                .as_ref()
+                .map_or_else(String::new, phrase::counter_text),
+            phrase::who(ctx, from)
+        )
+        .replace("a  counter", "a counter"),
         Effect::RemoveCounters {
             from,
             counter,
@@ -693,7 +743,12 @@ fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
             phrase::who(ctx, to)
         ),
         Effect::AddMana {
-            who, mana, times, ..
+            who,
+            mana,
+            times,
+            only,
+            lasts,
+            when_spent,
         } => {
             let times = if *times == Amount::one() {
                 String::new()
@@ -704,7 +759,11 @@ fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
                 ctx,
                 who,
                 "add",
-                &format!("{}{times}", parts::mana(ctx, mana)),
+                &format!(
+                    "{}{times}{}",
+                    parts::mana(ctx, mana),
+                    parts::mana_terms(ctx, only, *lasts, when_spent.as_deref())
+                ),
             )
         }
         Effect::CreateToken {
@@ -774,7 +833,13 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
             by,
             extra_turn,
             while_resolving,
+            land_mana,
         } => {
+            let lands = if *land_mana {
+                ", and that player activates only mana abilities of lands they control"
+            } else {
+                ""
+            };
             let then = if *extra_turn {
                 ", then that player takes an extra turn"
             } else {
@@ -788,7 +853,7 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
             let who = phrase::who(ctx, who);
             match while_resolving {
                 Some(spell) => format!(
-                    "{controls} {who} while {} is resolving",
+                    "{controls} {who} while {} is resolving{lands}",
                     phrase::who(ctx, spell)
                 ),
                 None => format!("{controls} {who} during that player's next turn{then}"),
@@ -870,16 +935,29 @@ fn spec_text(ctx: &Ctx, spec: &TokenSpec) -> String {
         words.push(format!("{power}/{toughness}"));
     }
     words.extend(
+        spec.supertypes
+            .iter()
+            .map(|kind| generic::words(&format!("{kind:?}"))),
+    );
+    words.extend(
         spec.colors
             .iter()
             .map(|color| generic::words(&format!("{color:?}"))),
     );
-    words.push(spec.name.clone());
+    words.extend(spec.subtypes.iter().map(|kind| kind.0.clone()));
     words.extend(
         spec.types
             .iter()
             .map(|kind| generic::words(&format!("{kind:?}"))),
     );
+    // A token without a name of its own is called by its subtypes (CR 111.4).
+    let kinds: Vec<&str> = spec.subtypes.iter().map(|kind| kind.0.as_str()).collect();
+    if spec.name != kinds.join(" ") {
+        words.push(format!("named {}", spec.name));
+    }
+    if let Some(cost) = &spec.mana_cost {
+        words.push(format!("with mana cost {cost}"));
+    }
     let keywords: Vec<String> = spec
         .abilities
         .iter()
@@ -925,6 +1003,7 @@ fn at_most(most: Option<u32>) -> String {
 }
 
 /// The effects that hold other effects: a block of steps under a line that says when or for whom they run.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
     match effect {
         Effect::Move {
@@ -950,7 +1029,10 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
                 list(ctx, otherwise, depth + 1, out);
             }
         }
-        Effect::Together { effects } => list(ctx, effects, depth, out),
+        Effect::Together { effects } => {
+            out.push(Step::new(depth, "at the same time:"));
+            list(ctx, effects, depth + 1, out);
+        }
         Effect::May { who, effects, .. } => {
             out.push(Step::new(depth, format!("{} may:", phrase::who(ctx, who))));
             list(ctx, effects, depth + 1, out);
@@ -987,14 +1069,46 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             }
         }
         Effect::Modal {
+            who,
             choose,
             repeat,
+            at_random,
+            different_players,
+            once_each_turn,
+            once_ever,
+            all_if,
+            mode_costs,
+            extra_mode_cost,
+            pawprints,
             modes,
-            ..
         } => {
             let how = bounds(ctx, choose);
             let how = if how == "a" { "one".to_owned() } else { how };
-            let again = if *repeat { ", a mode may repeat" } else { "" };
+            let mut again = String::new();
+            for (holds, words) in [
+                (*repeat, ", a mode may repeat"),
+                (*at_random, ", at random"),
+                (*different_players, ", each targets a different player"),
+                (*once_each_turn, ", none chosen before this turn"),
+                (*once_ever, ", none chosen before"),
+            ] {
+                if holds {
+                    again += words;
+                }
+            }
+            if let Some(cost) = extra_mode_cost {
+                let _ = write!(
+                    again,
+                    ", {} more for each mode beyond the first",
+                    parts::cost(ctx, cost)
+                );
+            }
+            if let Some(all) = all_if {
+                let _ = write!(again, ", or any number if {}", phrase::condition(ctx, all));
+            }
+            if *who != Ref::You {
+                let _ = write!(again, ", chosen by {}", phrase::who(ctx, who));
+            }
             out.push(Step::new(
                 depth,
                 format!(
@@ -1003,6 +1117,13 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
                 ),
             ));
             for (at, each) in modes.iter().enumerate() {
+                if let Some(cost) = mode_costs.get(at).filter(|cost| !cost.0.is_empty()) {
+                    let cost = format!("for {} more:", parts::cost(ctx, cost));
+                    out.push(Step::new(depth + 1, cost));
+                }
+                if let Some(prints) = pawprints.get(at) {
+                    out.push(Step::new(depth + 1, format!("counts as {prints} {{P}}:")));
+                }
                 mode(ctx, at + 1, each, depth + 1, out);
             }
         }
@@ -1035,8 +1156,14 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             out.push(Step::new(
                 depth,
                 format!(
-                    "for each {}:",
-                    phrase::who(ctx, over).trim_start_matches("each ")
+                    "for each {}{}{}:",
+                    if matches!(over, Ref::Bound(_)) {
+                        "of "
+                    } else {
+                        ""
+                    },
+                    phrase::who(ctx, over).trim_start_matches("each "),
+                    crate::at_once::passes_words(effect)
                 ),
             ));
             list(ctx, effects, depth + 1, out);
@@ -1175,7 +1302,7 @@ mod tests {
     #[case::draw(r#"{"Draw":{}}"#, "draw a card")]
     #[case::restart_game(
         r#"{"RestartGame":{"keep":[{"ExiledWith":"This"}]}}"#,
-        "restart the game, leaving in exile each permanent exiled with this, then put those cards onto the battlefield under your control"
+        "restart the game, leaving in exile each permanent exiled with this permanent, then put those cards onto the battlefield under your control"
     )]
     #[case::control_player(
         r#"{"ControlPlayer":{"who":"Opponents","extra_turn":true}}"#,
@@ -1197,7 +1324,7 @@ mod tests {
     #[case::scry(r#"{"Scry":{"count":2}}"#, "scry 2")]
     #[case::mana(r#"{"AddMana":{"mana":{"Fixed":["Red","Red"]}}}"#, "add {R}{R}")]
     #[case::token(
-        r#"{"CreateToken":{"token":{"Custom":{"name":"Angel","colors":["White"],"types":["Creature"],"power":4,"toughness":4,"abilities":[{"Keyword":"Flying"}]}}}}"#,
+        r#"{"CreateToken":{"token":{"Custom":{"name":"Angel","colors":["White"],"types":["Creature"],"subtypes":["Angel"],"power":4,"toughness":4,"abilities":[{"Keyword":"Flying"}]}}}}"#,
         "create 1 token: 4/4 white Angel creature, flying"
     )]
     #[case::counters(
@@ -1221,7 +1348,10 @@ mod tests {
         r#"{"Search":{"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"count":{"min":0,"max":2},"as":"found"}}"#,
         "search your library for up to 2 basic land cards"
     )]
-    #[case::unworded(r#"{"Venture":{"who":"You","undercity":true}}"#, "venture: undercity")]
+    #[case::unworded(
+        r#"{"Venture":{"who":"You","undercity":true}}"#,
+        "venture into Undercity"
+    )]
     fn an_effect_is_one_line(#[case] json: &str, #[case] shown: &str) {
         assert_eq!(lines(json), vec![shown.to_owned()]);
     }

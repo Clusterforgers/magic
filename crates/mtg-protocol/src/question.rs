@@ -8,7 +8,7 @@ use std::borrow::Cow;
 
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Destination, Effect, Place, branches};
-use mtg_cards::modify::Modification;
+use mtg_cards::modify::{GameRule, Modification};
 use mtg_cards::refs::{Pred, Ref};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 use mtg_cards::value::{Amount, Condition};
@@ -799,10 +799,21 @@ pub(crate) fn may_question(asked: &Asked<'_>) -> Option<String> {
     } else {
         said
     };
-    let said = with_chosen(
+    let mut said = with_chosen(
         &spoken_to(said, asked, &text[start.max(from)..start + at])?,
         asked.chosen,
     );
+    // "You may choose a token you control. If you do, ...": what it is chosen for is part of the question.
+    if said.starts_with("choose ")
+        && let Some(Effect::May { effects, .. }) = asked.effects.first()
+        && let Some(purpose) = chosen_for(&Asked {
+            effects,
+            later: Vec::new(),
+            ..*asked
+        })
+    {
+        said = format!("{said} {purpose}");
+    }
     Some(format!("{}?", cut(&capitalized(&said))))
 }
 
@@ -1101,7 +1112,11 @@ fn chosen_for(asked: &Asked<'_>) -> Option<Cow<'static, str>> {
             return found;
         }
     }
-    None
+    // An opponent takes a card away from those that may be cast.
+    let mut after = rest.iter().chain(asked.later.iter().copied());
+    let kept_out = after.any(|effect| leaves_out(effect, bind));
+    let casts = after.any(|effect| matches!(effect, Effect::CastFromZone { .. }));
+    (kept_out && casts).then_some(Cow::Borrowed("that may not be cast"))
 }
 
 /// What a sacrifice after a choice makes of the permanents chosen, bound to `names`: they are what goes, or what stays
@@ -1179,7 +1194,7 @@ fn parted(options: &CardsOptions, asked: &Asked<'_>) -> Option<String> {
             let [Effect::May { .. }, ..] = rest else {
                 return None;
             };
-            Some("Split these cards into two piles: choose the cards of one pile.".to_owned())
+            Some("Split the cards shown into two piles: choose the cards of one pile.".to_owned())
         }
         _ => None,
     }
@@ -1305,9 +1320,29 @@ fn place(to: &Destination, own: bool) -> Option<&'static str> {
     })
 }
 
+/// Whether `pred` takes the cards bound as `bind`, among others or alone.
+fn is_one(pred: &Pred, bind: &str) -> bool {
+    match pred {
+        Pred::Is(Ref::Bound(name)) => name == bind,
+        Pred::AnyOf(ways) => ways.iter().any(|way| is_one(way, bind)),
+        _ => false,
+    }
+}
+
+/// Whether the choice `effect` leaves out what is bound as `bind`: "from among the other cards exiled this way".
+fn leaves_out(effect: &Effect, bind: &str) -> bool {
+    matches!(effect, Effect::Choose { from: Ref::Each(among), .. }
+        if among.0.iter().any(|pred| matches!(pred, Pred::Not(inner) if is_one(inner, bind))))
+}
+
 /// What `effect` does to the cards bound as `bind`.
 fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> {
-    let reads = |what: &Ref| matches!(what, Ref::Bound(name) if name == bind);
+    let reads = |what: &Ref| match what {
+        Ref::Bound(name) => name == bind,
+        // "Those cards" of several choices at once.
+        Ref::Each(among) => among.0.iter().any(|pred| is_one(pred, bind)),
+        _ => false,
+    };
     // A price that keeps the card from what happens to it: "pay 4 life or put the card on top of your library".
     if let Effect::Pay { cost, unpaid, .. } = effect
         && let [CostItem::PayLife(Amount::Fixed(life))] = cost.0.as_slice()
@@ -1352,6 +1387,17 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> 
         }
         Effect::PutCounters { on, .. } if reads(on) => Some("to put counters on"),
         Effect::CastFromZone { what, .. } if reads(what) => Some("to cast"),
+        Effect::Rule {
+            rule: GameRule::MayCast(may),
+            ..
+        } if may.only.as_ref().is_some_and(reads) => Some(match (own, may.play) {
+            (true, true) => "that you may play",
+            (true, false) => "that you may cast",
+            (false, true) => "that may be played",
+            (false, false) => "that may be cast",
+        }),
+        Effect::Pair { what, with } if reads(what) || reads(with) => Some("to pair with"),
+        Effect::BecomeCopy { of, .. } if reads(of) => Some("to copy"),
         other => {
             return branches(other)
                 .into_iter()
@@ -2172,6 +2218,26 @@ mod tests {
     #[case::at_a_price(
         r#"[{"Pay":{"cost":[{"PayLife":4}],"unpaid":[{"Move":{"what":{"Bound":"a"},"to":{"Library":{"place":"Top"}}}}]}}]"#,
         Some("to put on top of the library or to pay 4 life for")
+    )]
+    #[case::to_play(
+        r#"[{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"a"},"play":true}},"duration":"UntilEndOfTurn"}}]"#,
+        Some("that you may play")
+    )]
+    #[case::a_partner(
+        r#"[{"Pair":{"what":"This","with":{"Bound":"a"}}}]"#,
+        Some("to pair with")
+    )]
+    #[case::a_model(
+        r#"[{"BecomeCopy":{"what":"This","of":{"Bound":"a"},"duration":"Forever"}}]"#,
+        Some("to copy")
+    )]
+    #[case::with_those_of_another_choice(
+        r#"[{"Move":{"what":{"Each":[{"AnyOf":[{"Is":{"Bound":"a"}},{"Is":{"Bound":"c"}}]},{"In":"Library"}]},"to":{"Battlefield":{}}}}]"#,
+        Some("to put onto the battlefield")
+    )]
+    #[case::kept_from_a_cast(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Exile"},{"Not":{"Is":{"Bound":"a"}}}]},"as":"c"}},{"CastFromZone":{"what":{"Bound":"c"},"free":true}}]"#,
+        Some("that may not be cast")
     )]
     #[case::something_else(r#"[{"Draw":{}}]"#, None)]
     fn a_choice_says_what_for(#[case] then: &str, #[case] expected: Option<&str>) {

@@ -779,7 +779,7 @@ event {"Batch":{"DealsDamage":{"source":[{"Type":"Creature"}],"to":"You","combat
   one or more creatures deal combat damage to you
 step {"May":{"effects":[{"Sacrifice":{"filter":[{"Not":{"Is":"Triggering"}},{"Not":"This"}]}}]}}
   you may sacrifice a permanent other than that creature or ~
-ability {"Triggered":{"when":{"ZoneChange":{"what":["$q"],"to":"Battlefield"}},"effects":[{"Pay":{"who":{"ControllerOf":"Triggering"},"cost":[{"Blight":1}],"unpaid":[{"DealDamage":{"to":{"ControllerOf":"Triggering"},"amount":"$n:num"}}]}}]}}
+ability {"Triggered":{"when":{"ZoneChange":{"what":["$q"],"to":"Battlefield"}},"effects":[{"Pay":{"who":"R115Causer","cost":[{"Blight":1}],"unpaid":[{"DealDamage":{"to":"R115Causer","amount":"$n:num"}}]}}]}}
   whenever a player puts a <q kind> onto the battlefield , ~ deals <n n> damage to that player unless [the player puts|they put] a -1/-1 counter on a creature they control
 step [{"Move":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}]},"to":{"Library":{"place":"Shuffled"}},"as":"$x"}},{"Draw":{"count":{"Bound":"$x~moved"}}}]
   shuffle the cards from your hand into your library , then draw that many cards
@@ -2190,7 +2190,7 @@ step {"Shield":{"when":{"Damage":{"to":"You","source":"$g","combat":true}},"by":
   all combat damage that would be dealt to you by <g many> this turn is dealt to ~ instead
 event {"ZoneChange":{"what":"$g","to":"Battlefield"}}
   a player puts <g one> onto the battlefield
-step [{"Choose":{"who":{"ControllerOf":"Triggering"},"from":{"Each":["$q",{"ControlledBy":{"ControllerOf":"Triggering"}}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]
+step [{"Choose":{"who":"R115Causer","from":{"Each":["$q",{"ControlledBy":"R115Causer"}]},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}}]
   that player returns [a|an] <q kind> they control to its owner 's hand
 step [{"Bind":{"what":{"Arrived":{"of":"Triggering","zone":"Graveyard"}},"as":"$x"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep","whose":{"OwnerOf":{"Bound":"$x"}}}},"effects":[{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true,"under":{"OwnerOf":{"Bound":"$x"}}}}}}]}}]
   return it to the battlefield tapped under its owner 's control at the beginning of their next upkeep

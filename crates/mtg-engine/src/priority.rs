@@ -540,7 +540,8 @@ pub(crate) fn activation(
                 ))
     };
     // "X can't be 0": the least X must be paid for.
-    let least = crate::announce::least_of(&cost);
+    let least = crate::announce::least_of(&cost)
+        .max(crate::announce::least_count(state, player, object, &cost));
     // An X the text defines is no choice: what it comes to now is what is paid (CR 107.3c).
     let fixed = crate::announce::fixed_of(state, player, object, &cost).unwrap_or(0);
     if fixed != 0 && !affords(fixed) {
