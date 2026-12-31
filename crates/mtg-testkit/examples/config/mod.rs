@@ -82,6 +82,7 @@ pub fn named(name: &str) -> Option<Config> {
                 );
                 knobs.pack = value;
             }
+            "aim" => knobs.aim = value,
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,

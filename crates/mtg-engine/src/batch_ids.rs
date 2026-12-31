@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 
 use mtg_core::ids::{EffectId, ObjectId};
 
+use crate::effects::ContinuousEffect;
 use crate::events::Event;
 use crate::rules::Rule;
 use crate::state::GameState;
@@ -20,8 +21,8 @@ use crate::triggers::DelayedId;
 
 /// Gives each delayed trigger, continuous effect and rule change a batch creates an id no other has, as the batch is
 /// folded: one that names an id already taken gets the next free one, and the events of the batch after it that name
-/// the old id (its trigger, its removal, a shield's use) name the new one. A renamed continuous effect whose timestamp
-/// is taken too gets the next free timestamp.
+/// the old id (its trigger, its removal, a shield's use) name the new one. A continuous effect whose timestamp is
+/// taken gets the next free one, whether its id was free or not.
 #[derive(Debug, Default)]
 pub(crate) struct FreshIds {
     delayed: BTreeMap<DelayedId, DelayedId>,
@@ -66,11 +67,10 @@ impl FreshIds {
             Event::DelayedTriggerExpired { id } => Some(Event::DelayedTriggerExpired {
                 id: self.delayed_of(Some(*id))?,
             }),
-            Event::EffectCreated { effect } if taken(state, effect.id) => {
-                let mut effect = effect.clone();
-                effect.id = self.fresh_effect(state, effect.id);
-                effect.timestamp = effect.timestamp.max(state.next_timestamp);
-                Some(Event::EffectCreated { effect })
+            Event::EffectCreated { effect }
+                if taken(state, effect.id) || late(state, effect.timestamp) =>
+            {
+                Some(self.placed(state, effect.clone()))
             }
             Event::RuleCreated { effect }
                 if taken(state, effect.id) || self.calls_off_renamed(&effect.rule) =>
@@ -132,6 +132,15 @@ impl FreshIds {
         }
     }
 
+    /// The creation of `effect` after those in force: a free id, and the next timestamp when its own is no later.
+    fn placed(&mut self, state: &GameState, mut effect: Box<ContinuousEffect>) -> Event {
+        if taken(state, effect.id) {
+            effect.id = self.fresh_effect(state, effect.id);
+        }
+        effect.timestamp = effect.timestamp.max(state.next_timestamp);
+        Event::EffectCreated { effect }
+    }
+
     /// Whether `rule` calls off a delayed trigger that was renamed.
     fn calls_off_renamed(&self, rule: &Rule) -> bool {
         matches!(rule, Rule::PayToCallOff { trigger, .. } if self.delayed.contains_key(trigger))
@@ -151,6 +160,14 @@ impl FreshIds {
         self.effects.insert(old, fresh);
         fresh
     }
+}
+
+/// Whether a continuous effect in force has `timestamp` or a later one: what is created now comes after it.
+fn late(state: &GameState, timestamp: u64) -> bool {
+    state
+        .effects
+        .last()
+        .is_some_and(|last| last.timestamp >= timestamp)
 }
 
 /// Whether a continuous effect or a rule change in force already holds `id` (they share one counter).
@@ -351,6 +368,23 @@ mod tests {
         assert_eq!(
             effects_of(&game),
             [(next, stamp), (next + 1, stamp + 5), (next + 7, stamp + 9)]
+        );
+    }
+
+    #[rstest]
+    #[case::the_same(5, 5)]
+    #[case::an_earlier(5, 2)]
+    fn an_effect_of_a_free_id_never_comes_before_the_last(#[case] first: u64, #[case] then: u64) {
+        let mut game = table();
+        let (next, stamp) = (game.next_effect, game.next_timestamp);
+        let batch = vec![
+            stamped(next, stamp + first),
+            stamped(next + 1, stamp + then),
+        ];
+        fold_batch(&mut game, batch, true).unwrap();
+        assert_eq!(
+            effects_of(&game),
+            [(next, stamp + first), (next + 1, stamp + first + 1)]
         );
     }
 

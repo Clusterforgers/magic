@@ -3,6 +3,8 @@
 
 use std::cell::Cell;
 
+use super::eval::looks_ahead;
+
 /// The policy constants a brain plays with.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Knobs {
@@ -67,6 +69,9 @@ pub struct Knobs {
     pub only: f64,
     /// The pack of rules that is left out whole, for measuring ([`pack_of`]); 0 for none.
     pub pack: f64,
+    /// Whether a brain that searches ahead follows the rules for whom to attack too ([`Rule::Contender`] to
+    /// [`Rule::Steady`]); 0 leaves them to Normal, as Hard and Very Hard outlast fewer opponents with them.
+    pub aim: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -317,7 +322,8 @@ pub fn follows(rule: Rule) -> bool {
     let is = |pack: f64| (knobs.pack - pack).abs() < 0.5;
     let left_out = (knobs.without - number).abs() < 0.5
         || knobs.pack > 0.5 && (is(pack_of(rule)) || is(PACKS) && new(rule));
-    knobs.sense >= number && !left_out && alone
+    let aims = !matches!(rule as u8, 113..=116) || knobs.aim > 0.5 || !looks_ahead();
+    knobs.sense >= number && !left_out && alone && aims
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
@@ -380,6 +386,7 @@ impl Knobs {
         without: 0.0,
         only: 0.0,
         pack: 0.0,
+        aim: 0.0,
     };
 
     /// The constants every brain plays with.
@@ -407,7 +414,12 @@ pub fn with_knobs<T>(knobs: Knobs, work: impl FnOnce() -> T) -> T {
 mod tests {
     //! Goal: a thread plays with the tuned constants unless a tuner swaps others in for a while, and the rule named is
     //! left out alone.
+    use mtg_core::ids::PlayerId;
+
+    use super::super::Seen;
+    use super::super::eval::facing;
     use super::*;
+    use crate::scenario::Scenario;
 
     #[test]
     fn swapped_constants_last_only_while_the_work_runs() {
@@ -456,6 +468,29 @@ mod tests {
         assert_eq!(plays(4.0), [true, true, true, true, true, true, false]);
         assert_eq!(plays(5.0), [true, true, true, true, true, false, true]);
         assert_eq!(plays(PACKS), plays(5.0));
+    }
+
+    #[test]
+    fn a_brain_that_searches_ahead_aims_by_the_table_only_when_told() {
+        let rules = [
+            Rule::VainGuard,
+            Rule::Contender,
+            Rule::Through,
+            Rule::Rivals,
+            Rule::Steady,
+        ];
+        let engine = Scenario::new(3).build().unwrap();
+        let seen = Seen::new(engine.state(), PlayerId::from_index(0));
+        let plays = |ahead: bool, aim: f64| {
+            let knobs = Knobs {
+                aim,
+                ..Knobs::TUNED
+            };
+            with_knobs(knobs, || facing(&seen, ahead, || rules.map(follows)))
+        };
+        assert_eq!(plays(true, 0.0), [true, false, false, false, false]);
+        assert_eq!(plays(true, 1.0), [true; 5]);
+        assert_eq!(plays(false, 0.0), [true; 5]);
     }
 
     #[test]
