@@ -8,6 +8,7 @@ import { KeywordText } from './KeywordLater'
 const keywords = (text: string) => <KeywordText text={text} />
 import { cn } from '@/lib/utils'
 import { foldLog } from './logFold'
+import { fighterOf } from './fighter'
 import type { FoldedLine } from './logFold'
 import { useSeatNamer, useViewerSeat } from './names'
 import { knownDoorFaces, usePrintedVersion } from './printed'
@@ -65,6 +66,7 @@ export function LogPanel() {
   const viewer = useViewerSeat()
   const printedVersion = usePrintedVersion()
   const players = usePlay((state) => state.view?.players)
+  const teams = usePlay((state) => state.view?.house_rules?.teams)
   const seats = usePlay(
     useShallow(
       (state) =>
@@ -87,12 +89,13 @@ export function LogPanel() {
             return doorNameOf(room, at, room === undefined ? undefined : knownDoorFaces(room))
           },
           clauses: (id) => objects[id]?.manual?.map((clause) => clause.text) ?? [],
+          fighter: fighterOf(teams, (id) => objects[id]),
           boss: (id) => bossOwner(objects[id], players, seat),
         },
         { seats, players, viewer },
       ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `printedVersion` tells that `knownDoorFaces` learned a card
-    [log, objects, logNames, seat, seats, players, viewer, printedVersion],
+    [log, objects, logNames, seat, seats, players, teams, viewer, printedVersion],
   )
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)

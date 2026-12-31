@@ -18,6 +18,7 @@ import { DockFormContext, useDockForm } from './dockLayout'
 import type { DockForm } from './dockLayout'
 import { OverlayPlaceContext } from './prompt/choiceOverlay'
 import { PassingNote } from './PassingNote'
+import { StackNote } from './StackNote'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
@@ -139,6 +140,19 @@ function Dock() {
       {lineTaken === null ? <WATCHED_NOTICE.Part /> : null}
       {phone && lineTaken === null ? <HoldTip /> : null}
       {phone && lineTaken === null ? <PassingNote /> : null}
+      {phone ? (
+        <div
+          ref={homes?.setBarLead}
+          data-slot="bar-lead-slot"
+          className={cn(
+            'min-w-0 flex-[1_1_8rem] empty:hidden',
+            // The way back of a spell just cast takes the place of the sentence, which a reader still hears.
+            'in-[[data-slot=dock-upper]:has(:is([data-slot=take-back-slot],[data-slot=go-back-slot],[data-slot=yield-slot]):not(:empty))]:sr-only',
+            lineTaken !== null && 'sr-only',
+          )}
+        />
+      ) : null}
+      {homes?.small === true && !phone && !asking ? <StackNote beside /> : null}
       <div
         data-slot="stops-slot"
         className={cn(
@@ -189,6 +203,7 @@ function Dock() {
         className="flex min-h-0 min-w-0 flex-col items-stretch gap-1 overflow-hidden border-t px-2.5 py-1.5 dock"
       >
         {upperZone}
+        {asking || lineTaken !== null ? null : <StackNote />}
         {lower}
       </section>
     )

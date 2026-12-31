@@ -40,6 +40,7 @@ import { answersInDock, askedByCard } from './home'
 import type { Home } from './home'
 import { ResponseClock } from './ResponseClock'
 import { StopsDock } from '../stops/StopsDock'
+import { useStackWords } from '../StackNote'
 import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
 import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
@@ -386,6 +387,10 @@ function markPrimary(home: HTMLElement | null): (() => void) | undefined {
   return () => watch.disconnect()
 }
 
+/** Draws `part` into `slot`, or where it is called while there is none. */
+const upper = (part: ReactNode, slot: HTMLElement | null): ReactNode =>
+  slot === null ? part : createPortal(part, slot)
+
 /** A phone's bar: the chip that opens the stack sheet, with how many items are on the stack. */
 function BarStack({
   count,
@@ -444,6 +449,14 @@ export function PromptLayout({
   const pick = usePickOnBoardHost()
   const asker = useAsker()
   const stepped = (usePrompt().asking?.steps ?? []).length > 0
+  // Over a phone's note on the stack priority's sentence stands beside the Stops button, as the reason of a pass does.
+  const words = useStackWords()
+  const leadSlot =
+    home === 'bar' &&
+    name === 'Priority' &&
+    (words.lead !== '' || words.says !== '' || words.next !== '' || words.cost !== '')
+      ? (slots?.barLead ?? null)
+      : null
   const named = detailKind(name) && asker !== null && asker.shown !== ''
   // The chip leads the dock and the bar; in the panel the asking card stands above. Either way it names the asker.
   // A payment keeps its chip in the panel too: it says what is being done ("Casting", "Plainscycling").
@@ -529,18 +542,21 @@ export function PromptLayout({
       ) : null}
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
       <StepChips asked={typeof text === 'string' ? text : undefined}>{meterBySteps ? meter : null}</StepChips>
-      <PromptSentence
-        text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
-        quiet={quiet && side !== null}
-        capital={named && home !== null}
-        coach={home !== null}
-        // A phone's bar holds the quote under the question, in the room its answers leave.
-        aside={
-          chip && home === 'bar' && !stepped && !(at === 'window' && hasContent(choices)) ? (
-            <AskedQuote where="bar" question={seenWords(text)} />
-          ) : null
-        }
-      />
+      {upper(
+        <PromptSentence
+          text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
+          quiet={quiet && side !== null}
+          capital={named && home !== null}
+          coach={home !== null}
+          // A phone's bar holds the quote under the question, in the room its answers leave.
+          aside={
+            chip && home === 'bar' && !stepped && !(at === 'window' && hasContent(choices)) ? (
+              <AskedQuote where="bar" question={seenWords(text)} />
+            ) : null
+          }
+        />,
+        leadSlot,
+      )}
       {/* The dock draws no card: the asked clause is quoted, in the list's window when one stands over it. */}
       {chip && home === 'dock' && !(at === 'window' && hasContent(choices)) ? (
         <AskedQuote where="line" question={seenWords(text)} />

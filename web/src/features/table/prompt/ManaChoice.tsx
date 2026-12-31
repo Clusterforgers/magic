@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import type { ManaOption, ObjectId } from '@/protocol/generated'
 import { givesOfOptions } from '../manaMade'
-import { ManaMade, madeWords } from '../ManaMade'
+import { ManaMade } from '../ManaMade'
+import { manaWords } from './activations'
 
 /** Props of `ManaChoice`. */
 export interface ManaChoiceProps {
@@ -40,7 +41,6 @@ export function ManaChoice({
   const name = usePlay((state) => state.objectsById[card]?.name ?? 'the permanent')
   const first = useRef<HTMLButtonElement>(null)
   useEffect(() => first.current?.focus(), [])
-  const same = (option: ManaOption): number => options.filter((o) => o.produces === option.produces).length
   return (
     <div
       role="group"
@@ -65,9 +65,7 @@ export function ManaChoice({
       {options.map((option, index) => {
         // The mana of this ability with its amount: "red", "2 colorless", "white and black".
         const gives = { ...givesOfOptions([option]), cost: [], sacrifice: false }
-        const colour = madeWords(gives)
-        // Two abilities of one colour are told apart by their place on the card.
-        const label = same(option) > 1 ? `${colour} (ability ${option.source.ability + 1})` : colour
+        const label = manaWords(option, options)
         return (
           <Button
             key={option.source.ability}

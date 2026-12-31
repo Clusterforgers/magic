@@ -32,7 +32,7 @@ import { buildFixture } from './fixture'
 import type { Fixture, FixtureOptions } from './fixture'
 import { DEV_PROMPTS, DEV_TABLES, DEV_YIELDS } from './prompts'
 import { STATES_BASE_PERMANENTS, withStates } from './states'
-import { withCrowd } from './crowdScene'
+import { withCrowd, withFarAbility } from './crowdScene'
 import { DOING_BASE_PERMANENTS, withDoing } from './doingScene'
 import { withHolds } from './holdsScene'
 import { withEquip } from './equip'
@@ -351,6 +351,8 @@ export interface FixtureGameOptions extends FixtureOptions {
   equip?: true
   /** The crowded stack and the big attack join the table (`dev/crowdScene.ts`). */
   crowd?: true
+  /** An ability of the last seat at a creature of the seat before it tops the stack (`dev/crowdScene.ts`). */
+  far?: true
   /** The first opponent's revealed hand cards and top card, a revealed card of the viewer's and two notes join the table (`dev/revealScene.ts`). */
   reveal?: true
   /** The cases of a player's pod on every seat, joined by dots (`dev/podScene.ts`). */
@@ -601,7 +603,8 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   const equipped = options.equip === true ? withEquip(stated) : stated
   const unveiled = options.reveal === true ? withRevealed(equipped) : equipped
   const revealed = options.counters === true ? withPlayerCounters(unveiled) : unveiled
-  const crowded = options.crowd === true ? withCrowd(revealed) : revealed
+  const filled = options.crowd === true ? withCrowd(revealed) : revealed
+  const crowded = options.far === true ? withFarAbility(filled) : filled
   const done = options.doing === true ? withDoing(crowded) : crowded
   const plain = options.holds === true ? withHolds(done) : done
   const built = options.real === undefined ? plain : withRealCards(plain, options.real, options.viewer ?? 0)

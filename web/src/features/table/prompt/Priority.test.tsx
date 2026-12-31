@@ -372,11 +372,15 @@ describe('a permanent with several mana abilities', () => {
     expect(screen.getByRole('group', { name: `Mana from ${must(byId.get(land1)).name}` })).toBeInTheDocument()
   })
 
-  it('tells two abilities of one colour apart', async () => {
-    const same = [tap(rock.id, 0, 'Red'), tap(rock.id, 1, 'Red')]
+  it.each([
+    ['of its own', 1],
+    ['a variant another card makes, whatever its number', 16_384],
+  ])('tells two abilities of one colour apart by their place, the second %s', async (_what, ability) => {
+    const same = [tap(rock.id, 0, 'Red'), tap(rock.id, ability, 'Red'), tap(rock.id, ability + 1, 'Green')]
     const { card, user } = renderPriority(options({ mana_abilities: same }))
     await user.click(card(rock.id))
     expect(screen.getByRole('button', { name: 'Add red (ability 1) mana' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add red (ability 2) mana' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add green mana' })).toBeInTheDocument()
   })
 })

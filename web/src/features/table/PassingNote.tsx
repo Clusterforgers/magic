@@ -1,14 +1,25 @@
 import { usePlay } from '@/features/game/gameContext'
+import { useSeatNamer } from './names'
 import { passingText, usePassing } from './passingText'
+import { useIsReplay } from './tableOptions'
+import { waitingOn, waitingText } from './turnText'
+import { useStable } from './useStable'
 
 /**
- * Why the seat is passed for, in a phone's dock beside the Stops button that changes it: the strip has no room for it
- * and a spell. For the eye alone: the strip's live line says it to a screen reader.
+ * Why nothing is asked, in a phone's dock beside the Stops button: that the seat is passed for and where, or, over a
+ * spell or an ability, which takes the strip's room, whom the game waits for. For the eye alone: the strip's live line
+ * says it to a screen reader.
  */
 export function PassingNote() {
   const passing = usePassing()
-  const text = usePlay(passingText)
-  if (!passing) return null
+  const passed = usePlay(passingText)
+  const replay = useIsReplay()
+  const name = useSeatNamer()
+  const waiting = usePlay(
+    useStable((state) => (replay || (state.view?.stack.count ?? 0) === 0 ? null : waitingOn(state))),
+  )
+  const text = passing ? passed : waiting?.kind === 'others' ? waitingText(waiting, name) : ''
+  if (text === '') return null
   return (
     <p
       data-slot="passing-note"

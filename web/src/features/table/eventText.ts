@@ -71,6 +71,11 @@ export interface EventNames {
   granter?(id: ObjectId): Granter | undefined
   /** The name of a door (0 or 1) of a Room, when the viewer knows it. */
   door?(id: ObjectId, door: number): string | undefined
+  /**
+   * Whose creature `id` is in an attack or a block that `player` declares: a team that shares its turn declares as one
+   * (CR 805.10b), and the event names one of its players for all of them. `player` where it is not told.
+   */
+  fighter?(id: ObjectId, player: PlayerId): PlayerId
   /** By whom and by what a seat that lost fell, when the viewer knows it. */
   fall?(seat: PlayerId): Fall | undefined
   /** The name of the boss whose command zone holds `id` (one of its boss abilities), else undefined. */
@@ -1221,6 +1226,21 @@ function blockClauses(blocks: readonly [ObjectId, ObjectId][], n: EventNames): s
     .join('; and ')
 }
 
+// One clause for each player of a team that attacks or blocks as one, each with its own creatures.
+function byFighter<Pair extends readonly [ObjectId, unknown]>(
+  player: PlayerId,
+  pairs: readonly Pair[],
+  n: EventNames,
+  clause: (seat: PlayerId, own: readonly Pair[]) => string,
+): string {
+  const seats = new Map<PlayerId, Pair[]>()
+  for (const pair of pairs) {
+    const seat = n.fighter?.(pair[0], player) ?? player
+    seats.set(seat, [...(seats.get(seat) ?? []), pair])
+  }
+  return [...seats].map(([seat, own]) => clause(seat, own)).join('; ')
+}
+
 function describePublic(event: Event, n: EventNames, context?: EventContext): LogLine {
   if (isPipeline(event)) return describePipeline(event, n, context)
   if (typeof event === 'string') {
@@ -1796,7 +1816,9 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   if ('AttackersDeclared' in event) {
     const { player, attackers } = event.AttackersDeclared
     if (attackers.length === 0) return quiet(`${n.seat(player)} doesn't attack`)
-    return line(`${n.seat(player)} attacks ${attackClauses(attackers, n)}`)
+    return line(
+      byFighter(player, attackers, n, (seat, own) => `${n.seat(seat)} attacks ${attackClauses(own, n)}`),
+    )
   }
   if ('AttackersChosen' in event) {
     const { player, attackers } = event.AttackersChosen
@@ -1830,7 +1852,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   if ('BlockersDeclared' in event) {
     const { player, blocks } = event.BlockersDeclared
     if (blocks.length === 0) return quiet(`${n.seat(player)} doesn't block`)
-    return line(`${n.seat(player)} blocks ${blockClauses(blocks, n)}`)
+    return line(byFighter(player, blocks, n, (seat, own) => `${n.seat(seat)} blocks ${blockClauses(own, n)}`))
   }
   if ('DamageAssigned' in event) {
     const { attacker, assignment } = event.DamageAssigned

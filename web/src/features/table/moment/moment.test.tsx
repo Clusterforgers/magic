@@ -1,4 +1,4 @@
-// Goal: every seat sees a die landing on its result, and a coin turning over to its side with the call and whether it won, when a public roll or flip arrives (a still result under reduced motion); a moment goes by its timer, Dismiss, Escape or the viewer's next answer or a mouse press on a board once it has stood long enough to be read, leaves the controls of a phone on its side free, and goes on a touch screen also by a press beside it (which does nothing else on a board, and still acts on an answer), and the log names who rolled.
+// Goal: every seat sees a die landing on its result, and a coin turning over to its side with the call and whether it won, when a public roll or flip arrives (a still result under reduced motion); a moment goes by its timer, Dismiss, Escape or the viewer's next answer or a mouse press on a board once it has stood long enough to be read, leaves the controls of a phone on its side free, and goes on a touch screen also by a press beside it (which does nothing else on a board, and still acts on an answer), the cards a question of the viewer just showed them make no window, and the log names who rolled.
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CoinSide, Event } from '@/protocol/generated'
@@ -157,6 +157,37 @@ describe('an answer of the viewer', () => {
     act(() => store.setState({ answered: null }))
     wait(ROLL_MS - 10)
     expect(shown()).toBe(true)
+  })
+})
+
+describe("a reveal of the viewer's own cards", () => {
+  it.each([
+    ['after a question about them', 'ChooseCards', false],
+    ['after priority', 'Priority', true],
+  ] as const)('%s', (_, asks, stands) => {
+    const table = renderTable({ seats: 2, options: { effects: true } })
+    const state = table.store.getState()
+    const { pending, view } = state
+    const own = view?.objects.find((object) => object.owner === 0 && object.zone === 'Battlefield')
+    if (view === null || pending === null || own === undefined) throw new Error('no question')
+    const kind =
+      asks === 'Priority'
+        ? pending.decision.kind
+        : { ChooseCards: { source: own.id, from: [own.id], min: 0, max: 1 } }
+    act(() =>
+      table.store.setState({
+        pending: { ...pending, id: pending.id + 1, decision: { ...pending.decision, kind } },
+      }),
+    )
+    act(() => {
+      const batch = batchOf(view, {
+        from_seq: state.seq ?? 0,
+        events: [{ Public: { Revealed: { player: 0, cards: [own.id] } } }],
+      })
+      batch.table.turn.number += 1
+      applyBatchToStore(table.store, batch)
+    })
+    expect(screen.queryByRole('region', { name: 'You reveal' }) !== null).toBe(stands)
   })
 })
 

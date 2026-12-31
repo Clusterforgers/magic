@@ -119,6 +119,8 @@ export interface DevSearch {
   equip?: true
   /** `1` adds the crowded scene (`dev/crowdScene.ts`): fourteen items on the stack, twelve of them triggers, and twelve attackers over three defenders. */
   crowd?: true
+  /** `1` tops the stack with an ability of the last seat at a creature of the seat before it (`dev/crowdScene.ts`), two seats whose boards a phone does not show. */
+  far?: true
   /** `1` adds the revealed cards and notes scene (`dev/revealScene.ts`): the first opponent shows two hand cards and its top card, the viewer one hand card, and two permanents carry a note. */
   reveal?: true
   /** `1` puts counters on every player (`dev/countersScene.ts`): rad, poison, energy, experience and tickets, up to five kinds on one seat. */
@@ -287,6 +289,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
       : undefined,
     names: search.names === 'long' ? 'long' : undefined,
     crowd: search.crowd === true || search.crowd === 1 || search.crowd === '1' ? true : undefined,
+    far: search.far === true || search.far === 1 || search.far === '1' ? true : undefined,
     // The equip move needs the attachments scene, so it brings it.
     equip:
       search.equip === true || search.equip === 1 || search.equip === '1' || search.fx === 'equip'

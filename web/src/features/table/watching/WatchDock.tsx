@@ -1,15 +1,21 @@
+import { useContext } from 'react'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
+import { StackNote } from '../StackNote'
+import { HomeSlotsContext } from '../prompt/useDecisionHome'
 import { useSeatNamer } from '../names'
 import { SeatDot } from '../PodParts'
 import { useCoarsePointer } from '../useCoarsePointer'
 import { hidesHand, useWatchFrom } from './useWatching'
 import type { Watching } from './useWatching'
 import { MOST_KEYS, useWatchKeys } from './useWatchKeys'
+
+/** The most sides one row of a phone's dock shows whole. */
+const PHONE_SIDES = 3
 
 const NO_SEATS: readonly PlayerId[] = []
 
@@ -72,6 +78,7 @@ export function WatchDock({ watching }: { watching: Watching }) {
   const { side, tableOnly, out } = watching
   const namer = useSeatNamer()
   const go = useWatchFrom()
+  const phone = useContext(HomeSlotsContext)?.phone === true
   const coarse = useCoarsePointer()
   // A player who is out has no hand left to look at, so nobody who left the game with them is a side.
   const seats = usePlay(
@@ -90,7 +97,7 @@ export function WatchDock({ watching }: { watching: Watching }) {
     <div
       data-slot="watching"
       {...(tableOnly ? {} : { role: 'group', 'aria-label': 'Watch from' })}
-      className="flex h-full min-h-0 flex-col justify-center gap-1.5 px-3 py-1 max-sm:justify-start max-sm:gap-2 max-sm:py-2"
+      className="flex h-full min-h-0 flex-col justify-center gap-1.5 px-3 py-1 max-sm:justify-start max-sm:gap-1.5 max-sm:py-1.5"
     >
       <div className="flex shrink-0 items-center gap-2">
         <div className="min-w-0 flex-1" role="status">
@@ -123,7 +130,13 @@ export function WatchDock({ watching }: { watching: Watching }) {
         )}
       </div>
       {tableOnly ? null : (
-        <div className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1 overflow-y-auto pointer-coarse:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] pointer-coarse:gap-1.5 [@media(max-height:30rem)]:flex [@media(max-height:30rem)]:overflow-x-auto">
+        <div
+          className={cn(
+            'grid min-h-0 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1 overflow-y-auto pointer-coarse:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] pointer-coarse:gap-1.5 [@media(max-height:30rem)]:flex [@media(max-height:30rem)]:overflow-x-auto',
+            // A phone keeps the line under them for the note on the stack: more sides than its row holds scroll sideways.
+            phone && seats.length > PHONE_SIDES && 'flex shrink-0 overflow-x-auto [&>button]:shrink-0',
+          )}
+        >
           {seats.map((seat, at) => (
             <SideButton
               key={seat}
@@ -142,6 +155,7 @@ export function WatchDock({ watching }: { watching: Watching }) {
           ))}
         </div>
       )}
+      {phone ? <StackNote /> : null}
     </div>
   )
 }

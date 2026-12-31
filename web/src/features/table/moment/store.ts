@@ -6,7 +6,7 @@ import { browserTimers } from '@/net/timers'
 import type { Timers } from '@/net/timers'
 import type { PlayStore } from '@/play/store'
 import { batchBetween } from '../fx/batch'
-import { LEAST_MS, momentMs, momentsOf, withMoments } from './moments'
+import { LEAST_MS, askedCards, momentMs, momentsOf, withMoments } from './moments'
 import type { Moment } from './moments'
 
 /** What stands now. Replaced, never changed. */
@@ -98,7 +98,15 @@ const LOOK_BACK = 200
  * watching. An answer of the viewer ends those they had time to see. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
  */
 export function watchMoments(store: PlayStore, moments: Moments): () => void {
+  // What the viewer's questions showed since they last had priority: an ability may ask about several cards in a row and
+  // reveal them all after.
+  let asked = new Set(askedCards(store.getState().pending?.decision.kind))
   return store.subscribe((next, prev) => {
+    const seen = asked
+    if (next.pending !== null && next.pending.id !== prev.pending?.id) {
+      const { kind } = next.pending.decision
+      asked = new Set('Priority' in kind ? [] : [...asked, ...askedCards(kind)])
+    }
     if (next.answered !== null && next.answered !== prev.answered) moments.playOn()
     const step = batchBetween(prev, next)
     if (step === null) return
@@ -112,6 +120,7 @@ export function watchMoments(store: PlayStore, moments: Moments): () => void {
         earlier,
         nameOf,
         viewer: next.view?.spectator === true ? null : next.seat,
+        asked: seen,
       }),
     )
   })

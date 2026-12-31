@@ -563,7 +563,8 @@
     }
   }
 }
-.decision-home[data-home='bar'][data-decision='Priority'] .prompt-sentence-clamp {
+.decision-home[data-home='bar'][data-decision='Priority'] .prompt-sentence-clamp,
+[data-slot='bar-lead-slot'] .prompt-sentence-clamp {
   & > [data-slot='prompt-lead'] {
     position: absolute;
     width: 1px;
@@ -584,11 +585,27 @@
 .decision-home[data-home='bar'][data-decision='Priority'] {
   grid-template-rows: repeat(5, auto);
 }
+/* Its sentence beside the Stops button leaves the clock alone here: rows with nothing in them take no gap. */
+.decision-home[data-home='bar'][data-decision='Priority']:not(:has(> [data-slot='prompt-sentence'])) {
+  row-gap: 0;
+}
 .decision-home[data-home='bar'][data-decision='Priority']
   [data-slot='prompt-sentence']
   .prompt-sentence-clamp {
   -webkit-line-clamp: 1;
   line-clamp: 1;
+}
+
+/* Over the note on the stack (`StackNote`) that sentence stands beside the Stops button, where the reason of a pass does. */
+[data-slot='bar-lead-slot'] .prompt-sentence-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* The top item of the stack: the gold outline of what resolves next. */

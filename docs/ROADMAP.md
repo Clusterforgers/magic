@@ -52,7 +52,6 @@ Round 1
 
 Round 2
 
-- Teams on a phone (the phone layout of the table): us77e; about 3 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
 
@@ -75,7 +74,6 @@ Round 4
 
 Round 5
 
-- What a phone's strip says (`web/src/features/table`): us79a, us79b; about 2 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
@@ -103,9 +101,6 @@ Round 5
 
 ## Table and prompts
 
-- [ ] (us79a) On a phone the effect of an ability on the stack is read whole: cut or under a reveal window it is missed in 14 of 26 readings (`docs/ui-measure.md`, What a part says)
-- [ ] (us79b) A phone names what waits below the top item of the stack, where the strip has room for the count alone
-- [ ] (us77e) Two-Headed Giant on a phone names the caster and the target of an off-screen player (33 to 35 of 50 sure, the lowest of all sizes and modes)
 - [ ] (pw1) A Playwright spec plays each named flow of `/dev/deal` to its end (`decision-home.spec.ts` covers the kinds on the fixture)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
@@ -116,6 +111,11 @@ Round 5
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
 - [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
 - [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
+- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4)
+- [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
+- [ ] (us85c) At 844x390 a board whose creatures wrap below its edge says how many stand there, as the "+N" of a board upright does
+- [ ] (us85d) At 844x390 the panel of whom to attack covers no planeswalker it offers, its list takes one at the first press, and its buttons keep their places from one attacker to the next (`DeclareAttackers.tsx`)
+- [ ] (us85e) A split card in the hand shows the cost of each half (Commit // Memory reads 7UUUU)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
 - [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)

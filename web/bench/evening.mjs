@@ -14,7 +14,8 @@ import { LOOKS_AT, tell } from './evening/told.mjs'
 import { places, watch } from './evening/watch.mjs'
 import { build, describe, serve } from './lib/build.mjs'
 import { readFrame } from './lib/frame.mjs'
-import { Seat, kindOf, order } from './lib/table.mjs'
+import { start } from './evening/start.mjs'
+import { kindOf } from './lib/table.mjs'
 
 const { values: options } = parseArgs({
   options: {
@@ -96,26 +97,6 @@ function onTop({ objects }) {
 function nameOf(event) {
   const [inside] = Object.values(event)
   return typeof inside === 'string' ? inside : Object.keys(inside)[0]
-}
-
-async function start(servers, game, table) {
-  const body = JSON.stringify(order(table))
-  const headers = { 'content-type': 'application/json' }
-  const response = await fetch(`${servers.orders}/table`, { method: 'POST', headers, body })
-  if (!response.ok) throw new Error(`no table for ${game.id}: ${await response.text()}`)
-  const { game: id, tokens } = await response.json()
-  const seat = new Seat(`${servers.server.replace('http', 'ws')}/ws/${id}/${tokens[0]}`, table.seats[0].name)
-  seat.reply = () => undefined
-  await seat.join(id, servers.protocol)
-  seat.say({ type: 'Ready' })
-  // The bots sit down and ready themselves: the game starts, and the page joins it at its opening hand.
-  const began = new Promise((resolve, reject) => {
-    seat.heard = ({ type }) => type === 'Decision' && resolve()
-    setTimeout(() => reject(new Error(`${game.id} never began`)), 20_000)
-  })
-  await began
-  seat.close()
-  return `${servers.web}/game/${id}#seat=0&token=${tokens[0]}`
 }
 
 async function play(browser, servers, game) {
@@ -208,7 +189,7 @@ async function play(browser, servers, game) {
       }
     })
   })
-  const address = await start(servers, game, made)
+  const address = await start(servers, game.id, made)
   await page.goto(address)
   const person = new Person(page, seen, touch)
   const until = Date.now() + Number(options.minutes) * 60_000

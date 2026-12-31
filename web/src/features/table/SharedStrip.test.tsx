@@ -138,6 +138,11 @@ describe('what it says', () => {
         expect(note()).toHaveAttribute('aria-hidden', 'true')
       }
       table.update((state) => ({ view: { ...must(state.view), priority: { holder: 1, passed: [] } } }))
+      // Another seat holds it: over a stack, which takes the strip's line, the dock says for whom the game waits.
+      expect(note()?.textContent ?? null).toBe(
+        dock ? must(document.querySelector('[data-slot="waiting-line"]')).getAttribute('title') : null,
+      )
+      table.update((state) => ({ view: { ...must(state.view), stack: { count: 0, cards: [] } } }))
       expect(note()).toBeNull()
     },
   )

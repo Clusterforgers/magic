@@ -2,17 +2,17 @@
 
 How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`). A change of the interface is merged only when it is better by [What counts as better](#what-counts-as-better).
 
-| Question                                                        | Section                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Compare two versions; the runner's options                      | [Run](#run)                                                              |
-| Add or change a flow, and set its `fewest`                      | [Flows](#flows), [Fewest](#fewest)                                       |
-| What is measured and which change matters                       | [Measures](#measures), [Expert time](#expert-time)                       |
-| Is it better, may it be merged                                  | [What counts as better](#what-counts-as-better), [Results](#results)     |
-| What a screen says to somebody who sees it first                | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables) |
-| Find questions that say too little; count what a play asks      | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
-| Play whole games; ask what just happened                        | [An evening](#an-evening), [What happened](#what-happened)               |
-| Which finding to mend first                                     | [Ranking findings](#ranking-findings)                                    |
-| Trust the runner; what it cannot see                            | [Controls](#controls), [Limits](#limits)                                 |
+| Question                                                   | Section                                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Compare two versions; the runner's options                 | [Run](#run)                                                                                                      |
+| Add or change a flow, and set its `fewest`                 | [Flows](#flows), [Fewest](#fewest)                                                                               |
+| What is measured and which change matters                  | [Measures](#measures), [Expert time](#expert-time)                                                               |
+| Is it better, may it be merged                             | [What counts as better](#what-counts-as-better), [Results](#results)                                             |
+| What a screen says to somebody who sees it first           | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables)                                      |
+| Find questions that say too little; count what a play asks | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
+| Play whole games; ask what just happened                   | [An evening](#an-evening), [What happened](#what-happened)                                                       |
+| Which finding to mend first                                | [Ranking findings](#ranking-findings)                                                                            |
+| Trust the runner; what it cannot see                       | [Controls](#controls), [Limits](#limits)                                                                         |
 
 ## Run
 
@@ -169,6 +169,8 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
 
+`node web/bench/evening/hand.mjs --ref <commit> --out <dir> --games giant-390,boss-390` seats somebody who sees the screen alone, a person or a reader, at a table of bots: they touch, hold and swipe over HTTP, one port a game, and get the picture of what followed after those of what the others did meanwhile. `presses.jsonl` keeps every touch with its time. The player's diary of what they looked at twice, scrolled for or pressed again is the finding.
+
 ### Interruptions
 
 `node web/bench/evening/interruptions.mjs <dir> [<dir of the other version>]` counts in the records of an evening what holds a player up, for a hundred turns with the interval over the games: every stop by whose turn it is and what is on the stack, every question by its kind, each with its presses and seconds; notices that cover buttons while a question stands; waits for the others and for the table's answer to a press; and what moves, scrolls or takes the focus with no press before it. `node web/bench/evening/rounds.mjs <dir> ...` tells how long an object stands on the stack before it resolves, by kind of table and by whether the player was asked meanwhile.
@@ -199,23 +201,34 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 
 `node web/bench/evening/said.mjs --run <evening dir> --ref <commit> --out facts.jsonl` lists what the strip, the pass buttons, the signs by a name and the forecast said at every moment of recorded games that stood still; with `--moments <list.json> --out <dir> --as=-b` it takes pictures of chosen moments in another version of the page. Both versions then show the same games at the same moments, and readers answer one question about one part.
 
+- The five rows of a phone's strip and note come from 36 moments of six games (a duel, commander, Two-Headed Giant and a boss at 390x844 and 844x390), eight readers, two of each moment and version.
+- The two rows of what cost you something come from the 22 moments of the same six games at which the viewer's life or board had shrunk by another's doing since their last question, eight readers, two of each moment and version. Two more moments, a loss by the viewer's own spell, get no note on purpose and are left out.
+- The row of the hand comes from eight moments with cards past the edge and four readers. Asked for it, readers found the cards without the sign too (7 of 8, by the sliver and the count of the hand); the sign makes it certain, 5 of 5 against 3 or 4.
 - The question is open. "Has that already happened?" gives the answer away: with it every version of the forecast is understood alike, without it 26 % take today's for done.
 - Ask for what the picture says and not for what the reader knows of the card: readers know most cards, so an ability without its words is still explained right in 83 % of readings.
 - A part that a version hides at a moment stays in the count of that version.
 - The same readers' shares of the older page and of the forms that stand (60 readers, 1,214 readings, most often two of each moment and version, the difference over the moments with its 95 % interval):
 
-| Part                                                                   | Asked                           | Older page | Now        | Difference    |
-| ---------------------------------------------------------------------- | ------------------------------- | ---------- | ---------- | ------------- |
-| the effect beside an ability's name                                    | what it does, from the picture  | 11 of 44   | 30 of 44   | +43 (25 to 61) |
-| "+1 more: Merfolk Sovereign" on a wide screen                           | what resolves next              | 14 of 32   | 32 of 32   | +56 (31 to 81) |
-| "all steps", "only you" under End turn                                 | how far it goes, told not guessed | 11 of 42 | 37 of 42   | +62 (43 to 81) |
-| "only you" where a team shares the turn                                | may the teammate still act      | 8 of 22    | 22 of 22   | +64 (45 to 82) |
-| "Passing for you: no stop at Upkeep"                                   | why nothing is asked            | 38 of 62   | 52 of 62   | +23 (5 to 40) |
-| the same in a phone's dock beside Stops                                | why nothing is asked, certain   | 0 of 36    | 30 of 36   | +83 (67 to 97) |
-| "deciding", "priority" by a name                                       | what the sign means             | 4 of 46    | 43 of 46   | +85 (72 to 96) |
-| "→ 17" beside a life total                                             | is the loss still to come       | 25 of 34   | 34 of 34   | +26 (12 to 44) |
+| Part                                            | Asked                                    | Older page | Now      | Difference      |
+| ----------------------------------------------- | ---------------------------------------- | ---------- | -------- | --------------- |
+| the effect beside an ability's name             | what it does, from the picture           | 11 of 44   | 30 of 44 | +43 (25 to 61)  |
+| "+1 more: Merfolk Sovereign" on a wide screen   | what resolves next                       | 14 of 32   | 32 of 32 | +56 (31 to 81)  |
+| "all steps", "only you" under End turn          | how far it goes, told not guessed        | 11 of 42   | 37 of 42 | +62 (43 to 81)  |
+| "only you" where a team shares the turn         | may the teammate still act               | 8 of 22    | 22 of 22 | +64 (45 to 82)  |
+| "Passing for you: no stop at Upkeep"            | why nothing is asked                     | 38 of 62   | 52 of 62 | +23 (5 to 40)   |
+| the same in a phone's dock beside Stops         | why nothing is asked, certain            | 0 of 36    | 30 of 36 | +83 (67 to 97)  |
+| "deciding", "priority" by a name                | what the sign means                      | 4 of 46    | 43 of 46 | +85 (72 to 96)  |
+| "Dee:" on the top chip and in a phone's note    | whose it is                              | 58 of 72   | 70 of 72 | +17 (6 to 29)   |
+| "→ Cy's Hill Giant" there                       | at what and whose                        | 34 of 40   | 40 of 40 | +15 (0 to 30)   |
+| the effect in a phone's note on the stack       | what it does, read whole                 | 10 of 66   | 62 of 66 | +79 (64 to 91)  |
+| "Then Merfolk Sovereign, then 2 more" there     | what resolves next                       | 3 of 36    | 32 of 36 | +81 (61 to 94)  |
+| a phone's strip and note together               | sure of all four, 4 or 5 of 5            | 29 of 72   | 61 of 72 | +44 (29 to 60)  |
+| the note says what cost you life or a permanent | how much and which cards                 | 4 of 44    | 40 of 44 | +82 (64 to 95)  |
+| the same                                        | by what                                  | 1 of 44    | 44 of 44 | +98 (93 to 100) |
+| "+2" at the edge of a hand that runs past it    | how many cards are out of sight, certain | 0 of 8     | 7 of 8   | +88 (63 to 100) |
+| "→ 17" beside a life total                      | is the loss still to come                | 25 of 34   | 34 of 34 | +26 (12 to 44)  |
 
-- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
+- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability on a wide screen (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
 
 ### Crowded tables
 

@@ -1237,6 +1237,32 @@ describe('events with more than one shape', () => {
     ).toBe('Cy attacks Ana with Grizzly Bears and Hill Giant; and Jace Beleren with Serra Angel')
   })
 
+  it.each([
+    [
+      'AttackersDeclared',
+      'attackers',
+      [
+        [1, { Player: 0 }],
+        [2, { Player: 0 }],
+      ],
+      'Cy attacks Ana with Grizzly Bears; Bo attacks Ana with Hill Giant',
+    ],
+    ['AttackersDeclared', 'attackers', [[2, { Player: 0 }]], 'Bo attacks Ana with Hill Giant'],
+    [
+      'BlockersDeclared',
+      'blocks',
+      [
+        [2, 5],
+        [1, 5],
+      ],
+      'Bo blocks Serra Angel with Hill Giant; Cy blocks Serra Angel with Grizzly Bears',
+    ],
+  ])('names each player of a team with their own creatures in %s of %s %j', (kind, list, pairs, text) => {
+    const event = { [kind]: { player: 2, [list]: pairs } } as unknown as Event
+    const fighter = (id: number): number => (id === 2 ? 1 : 2)
+    expect(describeEvent({ Public: event }, { ...names, fighter }).text).toBe(text)
+  })
+
   it('counts attackers of one name', () => {
     const attackers = [1, 2, 1, 1].map((id): [number, { Player: number }] => [id, { Player: 0 }])
     expect(say({ AttackersDeclared: { player: 2, attackers } })).toBe(
