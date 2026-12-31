@@ -12,14 +12,14 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Rules met at the table
 
+- [ ] (clend) The controller of the permanent that endures chooses and gets the Spirit, and counters that can't be put on it are no choice (`endure` in `macros.rs`, `dk1c5_either.rs`)
 - [ ] (sm4a) "You and that player each gain that much life" is one life-gaining event of twice as much when both are the same player (Angel of Destiny and three more)
 - [ ] (sm4b) "Cast spells from your hand" offers a land card with an Adventure for its Adventure (CR 715.3): now a card that names "nonland cards" leaves out Jidoor and Value Town
-- [ ] (clend) The controller of the permanent that endures chooses and gets the Spirit, and counters that can't be put on it are no choice (`endure` in `macros.rs`, `dk1c5_either.rs`)
 
 ## Rules of single cards
 
-- [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clfade) Fade Away has every player choose first and all the sacrifices happen together, as its ruling says; one creature after another now (the passes of Killing Wave wait for each other: `cle2_passes.rs`)
+- [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`
 - [ ] (kf1a) Two drafts play by their text: Titania's Song goes on until end of turn once it has left, and Charmed Pendant asks which color a hybrid symbol gives and reads the milled card, not the top of the graveyard
