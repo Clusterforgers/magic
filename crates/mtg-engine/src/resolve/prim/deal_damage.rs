@@ -7,7 +7,7 @@ use crate::choose::Target;
 use crate::combat::DamageTarget;
 use crate::damage::{self, Dealer};
 use crate::events::Event;
-use crate::resolve::{Cx, LET, Next, ResolveError, Run};
+use crate::resolve::{Cx, LET, Next, ResolveError, Run, excess_names};
 
 /// The source deals each recipient still there to take it its amount; damage of nothing is no event.
 ///
@@ -19,7 +19,8 @@ use crate::resolve::{Cx, LET, Next, ResolveError, Run};
 ///
 /// With `excess`, the part of each amount beyond what is lethal to a creature, planeswalker or battle (CR 120.10) is
 /// added up and kept under the name; with a `to`, only the lethal part goes to the recipient and the excess is dealt to
-/// the players or objects `to` names instead. The damage is read before any prevention, which acts on the events.
+/// the players or objects `to` names instead. The kept number is the excess dealt after every replacement and prevention;
+/// what a `to` sends on is read before them, for they act on the events.
 ///
 /// Steps that stand side by side for one source are one instruction of the card ("1 damage to each creature and each
 /// player", "2 damage to any target and 2 damage to you") and one event: the first deals the damage of them all.
@@ -83,6 +84,7 @@ fn dealt(
     let mut events = Vec::new();
     let mut beyond: u32 = 0;
     let mut instead = Vec::new();
+    let mut hit = Vec::new();
     for (recipient, amount) in recipients.into_iter().zip(amounts) {
         let mut amount = u32::try_from(amount.max(0)).unwrap_or(u32::MAX);
         if amount == 0 {
@@ -103,6 +105,7 @@ fn dealt(
                 (amount, *unpreventable),
             );
             beyond = beyond.saturating_add(over);
+            hit.push(id);
             if excess.to.is_some() {
                 amount -= over;
                 instead.push(over);
@@ -129,7 +132,12 @@ fn dealt(
             }
         }
         if let Some(name) = &excess.bind {
-            bound.push((format!("{LET}{beyond}:{name}"), Vec::new()));
+            // Excess sent elsewhere is counted as it is sent: the permanent is dealt none of it.
+            if excess.to.is_some() {
+                bound.push((format!("{LET}{beyond}:{name}"), Vec::new()));
+            } else {
+                bound.extend(excess_names(cx.resolving, &hit, beyond, name));
+            }
         }
     }
     if *unpreventable {

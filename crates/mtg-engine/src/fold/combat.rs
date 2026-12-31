@@ -429,6 +429,9 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                         .map_or(0, |lethal| amount.saturating_sub(lethal));
                     let controller = crate::characteristics::controller_of(state, *id);
                     state.record(TallyEvent::DealtExcess, controller, (*id, None), excess);
+                    if let Some(resolving) = state.resolving.as_mut().filter(|_| excess > 0) {
+                        resolving.clexc_excess.push((*id, excess));
+                    }
                     damage_object(state, (*source, *id), *amount, *deathtouch, *form)?;
                     if *amount > 0 {
                         state.note_damaged_by(*id, *source);

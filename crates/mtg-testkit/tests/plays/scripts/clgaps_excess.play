@@ -1,0 +1,58 @@
+=== Excess damage is counted after what adds to it (CR 120.10): Torbran's two more are two more Treasures
+players 2
+bf 0 Mountain*5; Torbran, Thane of Red Fell
+bf 1 Grizzly Bears
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Grizzly Bears
+settle
+count 0 Treasure 5
+=== Excess damage is counted after what doubles it: ten damage, eight Treasures
+players 2
+bf 0 Mountain*5; Furnace of Rath
+bf 1 Grizzly Bears
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Grizzly Bears
+settle
+count 0 Treasure 8
+=== Damage that becomes excess only by the addition counts: five and two more on a 6/6
+players 2
+bf 0 Mountain*5; Torbran, Thane of Red Fell
+bf 1 Colossal Dreadmaw
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Colossal Dreadmaw
+settle
+count 1 Colossal Dreadmaw 0
+count 0 Treasure 1
+=== Prevented damage is not dealt and leaves less excess: five less three on a 2/2 is none
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Plains
+hand 0 Bottle-Cap Blast
+hand 1 Healing Salve
+do
+cast Bottle-Cap Blast > Grizzly Bears
+pass
+cast Healing Salve
+mode 1
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 0 Treasure 0
+=== The excess damage of a fight is counted after what doubles it, and only what the second creature is dealt
+players 2
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain*2; Furnace of Rath
+bf 1 Grizzly Bears
+hand 0 The Last Agni Kai; Blaze
+do
+cast The Last Agni Kai > Colossal Dreadmaw | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+cast Blaze
+num 9
+target p1
+settle
+life 1 2

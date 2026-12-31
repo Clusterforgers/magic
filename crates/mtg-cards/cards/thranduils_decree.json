@@ -39,7 +39,23 @@
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": { "from": "Exile", "free": true, "only": { "Bound": "countered" } }
+                    "MayCast": {
+                      "what": [
+                        {
+                          "AnyOf": [
+                            { "Type": "Artifact" },
+                            { "Type": "Creature" },
+                            { "Type": "Enchantment" },
+                            { "Type": "Land" },
+                            { "Type": "Planeswalker" },
+                            { "Type": "Battle" }
+                          ]
+                        }
+                      ],
+                      "from": "Exile",
+                      "free": true,
+                      "only": { "Bound": "countered" }
+                    }
                   },
                   "duration": "Forever"
                 }

@@ -1403,13 +1403,13 @@ from: Array<number>, } } | { "R706DieIgnored": {
  */
 roller: PlayerId, 
 /**
- * Who chose.
+ * Who chose; the roller where the lowest is ignored.
  */
 chooser: PlayerId, 
 /**
- * The rule change that added the die.
+ * The rule change that added the die; none where a rule ignores the lowest.
  */
-effect: EffectId, 
+effect: EffectId | null, 
 /**
  * The result ignored.
  */

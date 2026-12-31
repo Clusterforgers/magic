@@ -16,7 +16,7 @@ use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{DelayedId, Triggered};
-use crate::abilities::{AbilityRef, AbilitySource, Cause, PutOnStack};
+use crate::abilities::{AbilityRef, AbilitySource, Cause, Grant, PutOnStack};
 use crate::ability_reader;
 use crate::announce::Pending;
 use crate::choose::{TriggerEntry, TriggersOptions};
@@ -118,7 +118,8 @@ impl PendingTrigger {
             .filter(|object| object.face_down().is_none())
             .map(crate::object::GameObject::card);
         let name = card.map_or("this permanent", |card| card.name.as_str());
-        effect_words(&self.rules, name, card)
+        given_words(state, self.trigger.origin, &self.rules, name)
+            .unwrap_or_else(|| effect_words(&self.rules, name, card))
     }
 
     /// The object whose event triggered it, while it lies where every player sees it.
@@ -203,6 +204,44 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
             members: vec![member],
         }),
     }
+}
+
+/// What the triggered ability `rules` that another object gave to one named `name` does, as the card that gives it prints
+/// it, without the event it waits for: "You may have it fight Grothama, All-Devouring." None where the ability is of the
+/// object itself, and where no quote of the giving card is known to be this ability.
+pub fn given_words(
+    state: &GameState,
+    origin: AbilitySource,
+    rules: &Ability,
+    name: &str,
+) -> Option<String> {
+    let AbilitySource::Granted(grant) = origin else {
+        return None;
+    };
+    let giver = match grant {
+        Grant::Static { source, .. } => source,
+        Grant::Effect(effect) => {
+            let mut effects = state.effects().iter();
+            effects.find(|held| held.id == effect)?.source?.id
+        }
+        _ => return None,
+    };
+    let giver = state
+        .source_object(giver)
+        .filter(|giver| giver.face_down().is_none())?;
+    let mut words = giver.card().printed_granted(rules)?.to_owned();
+    for own in [
+        "creature",
+        "permanent",
+        "land",
+        "artifact",
+        "enchantment",
+        "token",
+    ] {
+        words = words.replace(&format!("this {own}"), "~");
+    }
+    // The name comes last: one with a comma would end the event early.
+    Some(named(&without_event(&words), name))
 }
 
 /// What a triggered ability does in the words of its card, without the event it waits for: "You may pay {1}. If you
@@ -1204,7 +1243,7 @@ mod tests {
         assert_eq!(effect_words(rules, "Solitude", None), expected);
     }
 
-    /// An ability another permanent gave speaks of the permanent that gave it (Grothama, All-Devouring).
+    /// Where no card is known to print it, an ability another permanent gave still says what it does.
     #[test]
     fn a_granted_trigger_says_what_it_does() {
         let rules: Ability = serde_json::from_str(

@@ -66,7 +66,14 @@
                                   "right": 1
                                 }
                               },
-                              "then": [{ "Move": { "what": "This", "to": { "Battlefield": {} } } }]
+                              "then": [
+                                {
+                                  "Move": {
+                                    "what": "This",
+                                    "to": { "Battlefield": { "under": "You" } }
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]

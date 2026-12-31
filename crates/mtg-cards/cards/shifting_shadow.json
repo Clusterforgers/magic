@@ -33,13 +33,13 @@
                           "as": "moved"
                         }
                       },
+                      { "Attach": { "what": "Granter", "to": { "Bound": "moved" } } },
                       {
                         "Move": {
                           "what": { "Bound": "revealed2" },
                           "to": { "Library": { "place": "Bottom", "order": "Random" } }
                         }
-                      },
-                      { "Attach": { "what": "Granter", "to": { "Bound": "moved" } } }
+                      }
                     ]
                   }
                 }

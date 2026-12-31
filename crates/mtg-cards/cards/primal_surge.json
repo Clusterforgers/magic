@@ -15,30 +15,13 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Bound": "moved5" },
-                      "selector": [
-                        {
-                          "AnyOf": [
-                            { "Type": "Artifact" },
-                            { "Type": "Battle" },
-                            { "Type": "Creature" },
-                            { "Type": "Enchantment" },
-                            { "Type": "Land" },
-                            { "Type": "Planeswalker" }
-                          ]
-                        }
-                      ],
+                      "selector": [],
                       "op": "Eq",
                       "right": 1
                     }
                   },
                   "effects": [
-                    { "LookAtTop": { "as": "top" } },
-                    {
-                      "Exile": {
-                        "what": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
-                        "as": "exiled4"
-                      }
-                    },
+                    { "ExileTop": { "as": "exiled4" } },
                     {
                       "If": {
                         "condition": {

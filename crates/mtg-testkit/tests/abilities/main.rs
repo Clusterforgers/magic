@@ -51,6 +51,7 @@ mod gf1_scopes;
 mod gf1_shuffled_libraries;
 mod gn1l_mana_cache;
 mod granted_mana;
+mod granted_words;
 mod group_statics;
 mod gy36_ghyrson;
 mod instead_search;

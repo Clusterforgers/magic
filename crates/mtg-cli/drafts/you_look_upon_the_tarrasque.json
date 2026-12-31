@@ -56,9 +56,11 @@
                         {
                           "Rule": {
                             "rule": {
-                              "Combat": {
-                                "who": { "Target": 0 },
-                                "quirk": { "MustBeBlocked": "Every" }
+                              "MustBlockAttacker": {
+                                "who": {
+                                  "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
+                                },
+                                "attacker": { "Target": 0 }
                               }
                             },
                             "duration": "UntilEndOfTurn"

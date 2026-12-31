@@ -24,13 +24,19 @@
                 }
               },
               { "Reveal": { "what": { "Bound": "revealed2" } } },
-              { "Discard": { "who": { "Target": 0 }, "filter": [{ "ChosenAs": "name" }] } },
+              {
+                "Discard": {
+                  "who": { "Target": 0 },
+                  "filter": [{ "ChosenAs": "name" }],
+                  "as": "discarded"
+                }
+              },
               {
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "revealed2" },
-                      "selector": [{ "ChosenAs": "name" }],
+                      "subject": { "Bound": "discarded" },
+                      "selector": [],
                       "op": "Eq",
                       "right": 0
                     }

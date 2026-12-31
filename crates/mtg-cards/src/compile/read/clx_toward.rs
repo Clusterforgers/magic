@@ -925,7 +925,8 @@ impl Script<'_> {
             .any(|name| super::clx_steps::mentions(last, &json!({ "Bound": name })))
     }
 
-    /// Whether the sentence of the place opened with the time, which then is that of each of its steps.
+    /// Whether the sentence of the place opened with the time, or named it after its condition ("whenever ~ attacks, until
+    /// end of turn, you may ..."): it then is that of each of its steps.
     pub(super) fn opened_by(&self, time: &str, place: &Place) -> bool {
         let said = &self.words[..place.at.min(self.words.len())];
         let from = said
@@ -933,7 +934,12 @@ impl Script<'_> {
             .rposition(|word| word == "." || word == "•" || word == ":" || word == "~~")
             .map_or(0, |at| at + 1);
         let words: Vec<&str> = time.split(' ').chain([","]).collect();
-        said[from..].len() > words.len() && said[from..].iter().zip(&words).all(|(a, b)| a == b)
+        let said = &said[from..];
+        (0..said.len()).any(|at| {
+            (at == 0 || said[at - 1] == ",")
+                && said[at..].len() > words.len()
+                && said[at..].iter().zip(&words).all(|(a, b)| a == b)
+        })
     }
 
     /// Whether a step lasts for good in a sentence that has a time, or beside a step that has one: the other

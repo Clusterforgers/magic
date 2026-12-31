@@ -90,8 +90,30 @@ pub(crate) const W6C_PAID_X: &str = "~x:";
 
 /// The prefix of a bound name in a finished step that keeps a number (`~let:<number>:<name>`) for `Amount::Bound` instead.
 pub(crate) const LET: &str = "~let:";
+/// The prefix of a bound name in a finished step whose kept number becomes the excess damage the step dealt, once the damage
+/// is dealt (`~excess:<entries before the step>:<objects, by commas>:<name>`).
+pub(crate) const EXCESS: &str = "~excess:";
 /// What follows a bound name in the kept number of how many objects the step that bound it moved.
 pub(crate) const MOVED: &str = "~moved";
+
+/// The bound names that keep the excess damage a step deals to `to` under `name`: `foreseen` where the step runs inside
+/// another event, and what is dealt after every replacement and prevention once a resolution folds it (CR 120.10).
+pub(crate) fn excess_names(
+    resolving: &Resolving,
+    to: &[ObjectId],
+    foreseen: u32,
+    name: &str,
+) -> Vec<(String, Vec<Target>)> {
+    let to: Vec<String> = to.iter().map(|id| id.0.to_string()).collect();
+    let before = resolving.clexc_excess.len();
+    vec![
+        (format!("{LET}{foreseen}:{name}"), Vec::new()),
+        (
+            format!("{EXCESS}{before}:{}:{name}", to.join(",")),
+            Vec::new(),
+        ),
+    ]
+}
 
 /// The name of the kept number of how many objects the step that bound `name` moved.
 pub(crate) fn moved_count(name: &str, moved: usize) -> String {
@@ -149,6 +171,8 @@ pub struct Resolving {
     pub(crate) g10c_dealt: u32,
     /// The same damage by what it was dealt to, which "each player dealt damage this way" reads.
     pub(crate) ce6_dealt: Vec<(Target, u32)>,
+    /// The part of that damage beyond lethal by the permanent it was dealt to (CR 120.10), in the order dealt.
+    pub(crate) clexc_excess: Vec<(ObjectId, u32)>,
     /// The dice rolled so far in the resolution, in the order logged, which "the result" reads.
     pub(crate) rolled: Vec<u32>,
     /// Who rolled each die of `rolled`, with its result, which "the highest result" among players reads.
@@ -197,6 +221,7 @@ impl Resolving {
             r6702_flips: 0,
             g10c_dealt: 0,
             ce6_dealt: Vec::new(),
+            clexc_excess: Vec::new(),
             rolled: Vec::new(),
             r6601_rollers: Vec::new(),
             destroyed: Vec::new(),

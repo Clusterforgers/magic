@@ -1474,7 +1474,8 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(player)} rerolls ${dice} with ${n.card(source.id)}`)
   }
   if ('R706DieIgnored' in event) {
-    const { roller, chooser, result } = event.R706DieIgnored
+    const { roller, chooser, effect, result } = event.R706DieIgnored
+    if (effect === null) return line(`${n.seat(roller)} ignores the lowest roll, ${result}`)
     return line(`${n.seat(chooser)} has ${n.seat(roller)} ignore a roll of ${result}`)
   }
   if ('R706VisitAsks' in event)

@@ -21,7 +21,7 @@ use mtg_engine::resolve::{
     modes_asked, stack_rules,
 };
 use mtg_engine::state::GameState;
-use mtg_engine::triggers::{effect_words, public_cause};
+use mtg_engine::triggers::{effect_words, given_words, public_cause};
 use mtg_engine::zones::Zone;
 use mtg_engine::{AnnouncedStep, Announcing, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
@@ -1416,7 +1416,9 @@ fn run_of(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<RunVie
                         .ability()
                         .filter(|_| !view.name.is_empty())
                         .map(|ability| {
-                            effect_words(ability.rules(), &view.name, Some(object.card()))
+                            let (rules, card) = (ability.rules(), object.card());
+                            given_words(state, ability.origin(), rules, &view.name)
+                                .unwrap_or_else(|| effect_words(rules, &view.name, Some(card)))
                         })
                         .filter(|text| !text.is_empty());
                     RunEntryView {

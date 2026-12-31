@@ -139,8 +139,10 @@ pub(crate) fn assemble_record(
                     None => {}
                 }
             }
-            definition.printed =
-                PrintedLines::new(kept).with_choices(&printed.faces[index].oracle_text);
+            let oracle = &printed.faces[index].oracle_text;
+            definition.printed = PrintedLines::new(kept)
+                .with_choices(oracle)
+                .with_granted(oracle, &definition.rules);
         }
         definition.manual = manual_clauses(&record, attach, index, printed);
         definition.read = from_draft

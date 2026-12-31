@@ -2044,3 +2044,13 @@ describe('a take-back in the log', () => {
     })
   })
 })
+
+describe('a die that does not count', () => {
+  it.each([
+    ['a player has it ignored', 3, 'Ana has Bo ignore a roll of 2'],
+    ['a rule ignores the lowest', null, 'Bo ignores the lowest roll, 2'],
+  ])('%s', (_name, effect, text) => {
+    const ignored: Event = { R706DieIgnored: { roller: 1, chooser: 0, effect, result: 2 } }
+    expect(describeEvent({ Public: ignored }, names)).toEqual({ text, minor: false })
+  })
+})

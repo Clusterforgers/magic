@@ -12,12 +12,6 @@
             "targets": [{ "what": { "Object": ["Spell"] } }],
             "effects": [
               { "Counter": { "what": { "Target": 0 } } },
-              {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
-                }
-              },
               { "Bind": { "what": { "ControllerOf": { "Target": 0 } }, "as": "controller" } },
               {
                 "DelayedTrigger": {
@@ -37,6 +31,12 @@
                       }
                     }
                   ]
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "Upkeep" } },
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

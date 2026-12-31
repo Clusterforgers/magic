@@ -9,6 +9,7 @@
 use mtg_cards::modify::R6402RollPay;
 use mtg_core::ids::PlayerId;
 
+use super::roll_dice::Rolls;
 use crate::choose::{Choice, ChoiceOption, OptionOptions, Target};
 use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
@@ -34,14 +35,14 @@ pub(crate) struct R6402Changed {
 }
 
 impl R6402Changed {
-    /// The roll `rolled` before anything changed it.
-    pub(crate) fn new(rolled: &[u32]) -> Self {
+    /// The roll `rolled` of `player` before anything changed it, the dice ignored for being the lowest told first.
+    pub(crate) fn new(player: PlayerId, rolled: &Rolls) -> Self {
         Self {
-            results: rolled.to_vec(),
-            natural: rolled.to_vec(),
-            events: Vec::new(),
+            results: rolled.kept.clone(),
+            natural: rolled.kept.clone(),
+            events: rolled.ignored_events(player),
             asked: 0,
-            drawn: u64::try_from(rolled.len()).unwrap_or(0),
+            drawn: u64::try_from(rolled.kept.len()).unwrap_or(0),
         }
     }
 
@@ -143,7 +144,7 @@ pub(crate) fn r6402_change(
     cx: &Cx<'_>,
     player: PlayerId,
     sides: u32,
-    rolled: &[u32],
+    rolled: &Rolls,
 ) -> Result<Result<R6402Changed, Run>, ResolveError> {
     r6402_change_in((cx.state(), cx.journal()), player, sides, rolled, true)
 }
@@ -155,11 +156,11 @@ pub(crate) fn r6402_change_in(
     (state, journal): (&GameState, &[(PlayerId, Choice)]),
     player: PlayerId,
     sides: u32,
-    rolled: &[u32],
+    rolled: &Rolls,
     mana: bool,
 ) -> Result<Result<R6402Changed, Run>, ResolveError> {
-    let mut changed = R6402Changed::new(rolled);
-    if rolled.is_empty() {
+    let mut changed = R6402Changed::new(player, rolled);
+    if rolled.kept.is_empty() {
         return Ok(Ok(changed));
     }
     // A die added with a roll ignored replaces the roll (CR 706.6), and so does one that lets them exchange (CR 614.1a),

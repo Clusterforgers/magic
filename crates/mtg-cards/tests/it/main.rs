@@ -44,6 +44,7 @@ mod forge_tier;
 mod generated;
 mod gf1_bindings;
 mod gf1_same_words;
+mod granted_words;
 mod hand_written;
 mod kept_verdicts;
 mod l290_writers;

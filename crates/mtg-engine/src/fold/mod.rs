@@ -782,7 +782,8 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::Foraged { .. }
         | Event::R115CountersPutBy { .. }
         | Event::Clashed { .. }
-        | Event::Proliferated { .. } => {}
+        | Event::Proliferated { .. }
+        | Event::R706DieIgnored { effect: None, .. } => {}
         Event::VotesFinished { ballots } => state.r379_votes.push(ballots.clone()),
         Event::ChosenAtRandom { .. }
         | Event::PlayersChosenAtRandom { .. }
@@ -820,7 +821,10 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             state.rng_index += u64::try_from(from.len()).unwrap_or(0);
             state.tally_object(*source, None, Tally::R706Rerolled);
         }
-        Event::R706DieIgnored { effect, .. } => {
+        Event::R706DieIgnored {
+            effect: Some(effect),
+            ..
+        } => {
             state.rng_index += 1;
             crate::rules::fold_expired(state, *effect)?;
         }

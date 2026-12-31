@@ -410,7 +410,7 @@ The modules are named by the round that added them and by what they say; each op
 | `czb_*.rs` | Linked exile, face-down cards, dice, other costs, bans, targets another player chooses |
 | `czc_done.rs`, `czd_*.rs`, `cze_*.rs`, `czh_*.rs`, `czi_*.rs`, `clread20_aimed.rs` | What a step did "this way", a later case that counts an earlier one, die tables, tokens piece by piece, modes with a price, counts with both numbers, a target another sentence chose |
 
-Small wordings are rows of `czc_words.txt`: a piece of rules with holes and below it the words for it. The head of the file explains the kinds of rows; `czc_words.rs` reads them (`takes`, `fixed_words` and `filled` list the guards and the ways to say a hole).
+Small wordings are rows of `czc_words.txt`: a piece of rules with holes and below it the words for it. The head of the file explains the kinds of rows; `czc_words.rs` reads them (`takes`, `fixed_words` and `filled` list the guards and the ways to say a hole). The whole wording of a row, holes included, is printed by at least two cards, and each piece names the data it says (`<k say times>` for a factor), so a wrong value is refused; a card whose words no other card prints stays a draft.
 
 - A guard limits what a hole takes: `$x:target`, `:bound`, `:each`, `:num`, `:player`.
 - `<x how>` says it: `<a amt>`, `<c cond>`, `<p do draw>`, `<m mods x>` (the changes of what `x` holds), `<x costs>`, `<x say KIND>` (the rows of another kind, also one of your own such as `heldcard`), `<x known>` (the last thing said of its sort, not said again). The one target of a row is `known` after the sentence that chooses it.
