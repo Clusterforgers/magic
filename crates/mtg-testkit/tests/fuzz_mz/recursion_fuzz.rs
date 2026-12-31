@@ -30,7 +30,8 @@ fn paid_by(events: &[Event], at: usize) -> &'static str {
 #[test]
 fn bot_games_with_the_recursion_keywords_keep_every_invariant_and_use_each_of_them() {
     let seen = std::sync::Mutex::new(BTreeMap::<&'static str, u64>::new());
-    let games = fuzz_games(12);
+    // A spell with gravestorm that has something to copy it for comes about once in twenty games.
+    let games = fuzz_games(32);
     for_each_seed(0..games, |seed| {
         for players in [2, 3, 4] {
             let outcome = play_game_with(
