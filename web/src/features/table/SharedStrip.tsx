@@ -16,7 +16,8 @@ import { StackChips } from './StackChips'
 import { useUnderDock } from './stripRoom'
 import { TurnTicker } from './turn/TurnTicker'
 import { useIsReplay } from './tableOptions'
-import { priorityHolders, priorityText, replayLine, waitingOn, waitingText } from './turnText'
+import { passingShort, passingText, usePassing } from './passingText'
+import { priorityText, replayLine, waitingOn, waitingText } from './turnText'
 import { useStable } from './useStable'
 
 /** The note that this seat has nothing to do or that a play was taken back; drawn only while it says something. */
@@ -65,8 +66,8 @@ function WorkingMark() {
  */
 const ROOMY = 'sm:@max-[60rem]/strip:in-[[data-slot=strip-status]:has([data-slot=nothing-to-do])]:hidden'
 
-/** What the strip says while the server passes for this seat, which has nothing to press. */
-const PASSING = 'Passing for you'
+/** Beside what an ability does, the waiting line and the pods say who has priority: the words of the ability take the room. */
+const SAID = 'in-[[data-slot=strip-row]:has([data-slot=chip-says])]:sr-only'
 
 /** Who has priority over the key to the combat lines: two short lines, together the height of a stack chip. */
 function StripMeta({ holder, className }: { holder: string; className?: string }) {
@@ -75,12 +76,17 @@ function StripMeta({ holder, className }: { holder: string; className?: string }
       data-slot="strip-meta"
       className={cn(
         '@max-[42rem]/strip:in-[[data-slot=strip-status]:has([data-slot=nothing-to-do])]:[&_[data-slot=combat-key]]:hidden',
+        '@max-[64rem]/strip:in-[[data-slot=strip-row]:has([data-slot=chip-says])]:[&_[data-slot=combat-key]]:hidden',
         'flex shrink-0 flex-col justify-center whitespace-nowrap text-xs leading-4 empty:hidden [&_[data-slot=combat-key]]:flex-nowrap [&_[data-slot=combat-key]]:gap-x-3',
         className,
       )}
     >
       {holder === '' ? null : (
-        <p data-slot="priority" title={holder} className={cn('text-muted-foreground max-sm:sr-only', ROOMY)}>
+        <p
+          data-slot="priority"
+          title={holder}
+          className={cn('text-muted-foreground max-sm:sr-only', ROOMY, SAID)}
+        >
           {holder}
         </p>
       )}
@@ -110,18 +116,17 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
   // block stands before any priority, and "Di has priority" beside it names the wrong player.
   const passes = waiting.kind !== 'others' || waiting.what === undefined || waiting.what === 'Priority'
   const holder = priority !== null && passes && !mine ? priorityText(priority, stage, name) : ''
-  const seat = usePlay((state) => state.seat)
-  // Beside this seat's own decision, "You have priority" says what the home already shows.
-  const ownPriority = priority !== null && seat !== null && priorityHolders(priority).includes(seat)
   // The server passes for this seat while it holds priority: "You have priority" would send it looking for a button.
-  const passing = !mine && ownPriority && line === null && waiting.kind === 'idle' && stage === 'Turns'
-  const status = line ?? (passing ? PASSING : waitingText(waiting, name))
+  const passing = usePassing()
+  const passed = usePlay(passingText)
+  const status = line ?? (passing ? passed : waitingText(waiting, name))
   // What a phone's line says of it: who, not what they decide, so that what just happened has room beside it.
   const lead =
     line === null && waiting.kind === 'others' && !passing
       ? waitingText({ kind: 'others', seats: waiting.seats }, name)
       : (status.split(' · ')[0] ?? '')
   const rest = status.slice(lead.length)
+  const short = passing ? passingShort(lead) : lead
   const sheet = useRef<HTMLDivElement>(null)
   const underDock = useUnderDock(sheet)
   return (
@@ -157,7 +162,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             data-slot="strip-stack"
             // A stack that can fold keeps room for the top chip and "+N more" ("+N" on a phone) whole, folded or not, so
             // folding never changes the room the chips are measured in; the status line truncates first.
-            className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 has-data-[can-fold]:min-w-28 sm:has-data-[slot=stack-chips]:min-w-64 sm:has-data-[can-fold]:min-w-64 max-sm:[&_[data-slot=stack-more-word]]:sr-only"
+            className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 has-data-[can-fold]:min-w-28 sm:has-data-[slot=stack-chips]:min-w-64 sm:has-data-[can-fold]:min-w-64 sm:@min-[50rem]/strip:has-data-[can-fold]:min-w-96 sm:has-data-[slot=chip-says]:min-w-[min(26rem,60%)] max-sm:[&_[data-slot=stack-more-word]]:sr-only"
           >
             <StackChips />
           </div>
@@ -178,10 +183,21 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   'max-w-full min-w-0 shrink truncate text-sm font-medium',
                   passing && 'order-1',
                   passing && ROOMY,
+                  // On a phone the dock says it beside the Stops button (`PassingNote`), so the strip keeps its room.
+                  passing && 'max-sm:sr-only',
+                  // A phone's line has room for what an ability does or for whom the game waits, whom the pods mark too.
+                  'max-sm:in-[[data-slot=strip-row]:has([data-slot=chip-says])]:sr-only',
                 )}
               >
                 {/* A phone's line leaves its room to the top spell: how many have passed is on the pods. */}
-                {lead}
+                {short === lead ? (
+                  lead
+                ) : (
+                  <>
+                    <span className="@max-[40rem]/strip:hidden">{lead}</span>
+                    <span className="@min-[40rem]/strip:hidden">{short}</span>
+                  </>
+                )}
                 {rest === '' ? null : <span className="max-sm:sr-only">{rest}</span>}
                 {away.length === 0 ? null : (
                   <span data-slot="away-note" className="max-sm:sr-only">
@@ -205,7 +221,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
           </div>
           <div
             // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.
-            className="max-w-[40%] min-w-0 shrink-0 max-sm:max-w-[65%] max-sm:in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden"
+            // An ability that says what it does needs the room at every size.
+            className="max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%] max-sm:in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden"
           >
             <TurnTicker />
           </div>

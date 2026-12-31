@@ -8,12 +8,12 @@
  * `--out` becomes a walk of its own (its pictures, briefs and key), which readers answer as they do any other.
  */
 import { chromium } from '@playwright/test'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { build, describe, serve } from '../lib/build.mjs'
-import { GAMES, HEIGHTS, tableOf } from './decks.mjs'
-import { previewOf, script } from './frames.mjs'
+import { GAMES } from './decks.mjs'
+import { BROWSER, linesOf, replayed } from './replayed.mjs'
 
 /** Before a moment the frames come at the pace they were recorded at for this long, so what stands for seconds is on show. */
 const LIVE_MS = 7000
@@ -34,77 +34,17 @@ const { values: options } = parseArgs({
 })
 const out = path.resolve(options.out)
 const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`)
-const lines = (file) =>
-  readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line !== '')
-    .map((line) => JSON.parse(line))
 
 async function show(browser, servers, game, key) {
   const place = path.join(path.resolve(options.run), game.id)
-  const { heard, forecasts } = script(lines(path.join(place, 'frames.jsonl')))
   const times = new Map(
-    lines(path.join(place, 'record.jsonl'))
+    linesOf(path.join(place, 'record.jsonl'))
       .filter((line) => line.what === 'picture')
       .map((line) => [line.name, line.t - TAKEN_MS]),
   )
-  const touch = HEIGHTS[game.size] === 390 || game.size === 390
-  const context = await browser.newContext({
-    viewport: { width: game.size, height: HEIGHTS[game.size] },
-    hasTouch: touch,
-    isMobile: touch,
-    deviceScaleFactor: touch ? 2 : 1,
-    colorScheme: options.light ? 'light' : 'dark',
-    serviceWorkers: 'block',
-  })
-  const page = await context.newPage()
-  let socket = null
-  let next = 0
-  const joined = new Promise((resolve) => {
-    void page.routeWebSocket(/\/ws\//, (route) => {
-      route.onMessage((text) => {
-        const message = JSON.parse(String(text))
-        if (message.type === 'Join' && socket === null) {
-          socket = route
-          resolve()
-        }
-        if (message.type !== 'Preview') return
-        const known = forecasts.get(previewOf(message))
-        if (known !== undefined) route.send(known)
-      })
-    })
-  })
-  const { game: id, player } = JSON.parse(heard[0].text)
-  // The server behind the page never heard of the game, so the names of its seats come from here.
-  const { format, seats } = tableOf(game)
-  await page.route(`**/api/games/${id}`, (route) =>
-    route.fulfill({
-      json: {
-        format,
-        started: true,
-        seats: seats.map(({ name }, seat) => ({ seat, name })),
-        connected: seats.map((_, seat) => seat),
-        ready: seats.map((_, seat) => seat),
-        result: null,
-        visibility: 'invite',
-        manual_play: false,
-      },
-    }),
-  )
-  await page.goto(`${servers.web}/game/${id}#seat=${player}&token=again`)
-  await joined
-  const sendUntil = (t) => {
-    for (; next < heard.length && heard[next].t <= t; next += 1) socket.send(heard[next].text)
-  }
+  const { page, context, playTo } = await replayed(browser, servers, options.run, game, options)
   for (const [name, moment] of key) {
-    const at = times.get(path.basename(moment.file))
-    sendUntil(at - LIVE_MS)
-    const began = Date.now()
-    while (Date.now() - began < LIVE_MS) {
-      sendUntil(at - LIVE_MS + Date.now() - began)
-      await page.waitForTimeout(30)
-    }
-    sendUntil(at)
+    await playTo(times.get(path.basename(moment.file)), LIVE_MS)
     await page.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 70 })
   }
   await context.close()
@@ -115,11 +55,7 @@ const version = await describe(options.ref, undefined, { fast: true })
 if (options.server !== undefined)
   version.serverKey = (await describe(options.server, undefined, { fast: true })).serverKey
 const servers = await serve(await build(version, say))
-const browser = await chromium.launch({
-  executablePath: existsSync('/opt/pw-browsers/chromium')
-    ? '/opt/pw-browsers/chromium'
-    : process.env.CHROMIUM_PATH,
-})
+const browser = await chromium.launch(BROWSER)
 try {
   mkdirSync(path.join(out, 'answers'), { recursive: true })
   const walk = path.resolve(options.walk)

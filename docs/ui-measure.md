@@ -193,6 +193,28 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 
 `web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.
 
+### What a part says
+
+`node web/bench/evening/said.mjs --run <evening dir> --ref <commit> --out facts.jsonl` lists what the strip, the pass buttons, the signs by a name and the forecast said at every moment of recorded games that stood still; with `--moments <list.json> --out <dir> --as=-b` it takes pictures of chosen moments in another version of the page. Both versions then show the same games at the same moments, and readers answer one question about one part.
+
+- The question is open. "Has that already happened?" gives the answer away: with it every version of the forecast is understood alike, without it 26 % take today's for done.
+- Ask for what the picture says and not for what the reader knows of the card: readers know most cards, so an ability without its words is still explained right in 83 % of readings.
+- A part that a version hides at a moment stays in the count of that version.
+- The same readers' shares of the older page and of the forms that stand (60 readers, 1,214 readings, most often two of each moment and version, the difference over the moments with its 95 % interval):
+
+| Part                                                                   | Asked                           | Older page | Now        | Difference    |
+| ---------------------------------------------------------------------- | ------------------------------- | ---------- | ---------- | ------------- |
+| the effect beside an ability's name                                    | what it does, from the picture  | 11 of 44   | 30 of 44   | +43 (25 to 61) |
+| "+1 more: Merfolk Sovereign" on a wide screen                           | what resolves next              | 14 of 32   | 32 of 32   | +56 (31 to 81) |
+| "all steps", "only you" under End turn                                 | how far it goes, told not guessed | 11 of 42 | 37 of 42   | +62 (43 to 81) |
+| "only you" where a team shares the turn                                | may the teammate still act      | 8 of 22    | 22 of 22   | +64 (45 to 82) |
+| "Passing for you: no stop at Upkeep"                                   | why nothing is asked            | 38 of 62   | 52 of 62   | +23 (5 to 40) |
+| the same in a phone's dock beside Stops                                | why nothing is asked, certain   | 0 of 36    | 30 of 36   | +83 (67 to 97) |
+| "deciding", "priority" by a name                                       | what the sign means             | 4 of 46    | 43 of 46   | +85 (72 to 96) |
+| "→ 17" beside a life total                                             | is the loss still to come       | 25 of 34   | 34 of 34   | +26 (12 to 44) |
+
+- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
+
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.

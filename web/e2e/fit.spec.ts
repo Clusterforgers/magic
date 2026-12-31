@@ -1257,7 +1257,7 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
     }
   })
 
-  test("keeps your pod column's name, team chip, you and priority dot on one line", async ({ page }) => {
+  test("keeps your pod column's name, team chip and you on one line", async ({ page }) => {
     for (const [width, height] of [
       [1400, 900],
       [1920, 1080],
@@ -1278,7 +1278,7 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
             if (row === null) return -1
             const parts = [
               ...row.querySelectorAll(
-                '[data-slot="seat-dot"], h3, [data-slot="team-badge"], [data-slot="you-mark"], [data-slot="priority-dot"]',
+                '[data-slot="seat-dot"], h3, [data-slot="team-badge"], [data-slot="you-mark"]',
               ),
             ]
             const middles = parts.map((part) => {

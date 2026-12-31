@@ -211,7 +211,8 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 ### The stack
 
 - Stack chips carry the spell's picture (an ability its icon); the top chip adds a targets line ("→ Hill Giant, Bo", at most 3 names) and its controller's dot; a screen reader hears ", targeting Hill Giant and Bo".
-- A crowded stack stays one row: a run of one source's ability folds into "×N", and chips past the strip's width give way to "+N more", which opens the Stack tab. An item that leaves fades over the chip that followed it, which stays in its place on show.
+- The top chip of an ability says after the name what it does (`abilitySays`): the effect alone, without what triggers it, its cost, reminders or an ability word. The words take the line's room: beside them the strip leaves out who has priority and what just happened, which only say the name again, and on a phone the waiting line, which the pods mark. The name is cut only when the words need its room.
+- A crowded stack stays one row: a run of one source's ability folds into "×N", and chips past the strip's width give way to "+N more: <name>", which names the next item where the strip is 50rem wide and opens the Stack tab; the name has one width, so which item folds never changes what fits. An item that leaves fades over the chip that followed it, which stays in its place on show.
 - Arrows run from the top chip to each target while it is on the stack (at most 6); hover or focus on a chip draws that item's. A target that is gone drops out; an item with none left says "no legal target".
 - The spotlight is the card large over the strip with a caption (who casts, name, targets); it takes no pointer and never stays.
 - A mark is a badge with an icon and a word (`FxMark`), its colour from a token; `markTokens.test.ts` holds the contrast.
@@ -285,7 +286,7 @@ A card or player an effect is about to change wears a forecast badge across its 
 | an item is on top of the stack (every seat) | each object and player it will change                | "+3/+3 → 7/7", "3 damage · will die", "will be destroyed" (never "destroyed": it reads as done), "−3 → 37"             |
 | the viewer points at a legal target         | that target                                          | its tip: "Press to target · 3 damage, survives"                      |
 | a payment is proposed                       | its sources                                          | "pays U"                                                             |
-| combat damage is ahead                      | attackers, blockers, attacked planeswalkers and pods | deals, takes, "Dies"; the dock totals ("Deal 6", "Take 12 · lethal") |
+| combat damage is ahead                      | attackers, blockers, attacked planeswalkers and pods | deals, takes, "Dies"; a pod the life after it ("→ 17", never a bare "-3": it reads as done); the dock totals ("Deal 6", "Take 12 · lethal") |
 
 - The engine works a forecast out on a copy of the game from public objects only (`ObjectView.forecast`); an item whose result hangs on a choice, a hidden card or chance has none. The client never reads one off card words.
 - The panel's top item repeats it as a line; it is the same for every seat and waits for nothing.

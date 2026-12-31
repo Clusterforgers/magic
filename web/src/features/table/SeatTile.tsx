@@ -21,6 +21,7 @@ import {
   AwayMark,
   CountChip,
   PriorityDot,
+  signRoom,
   SEAT_EDGE,
   SeatDot,
   seatHueStyle,
@@ -141,6 +142,8 @@ export const SeatTile = memo(function SeatTile({
   if (player === undefined) return null
   const eliminated = player.lost !== null
   const away = !eliminated && !player.connected
+  const chip = team?.badge === true || player.boss !== undefined || player.spirit === true
+  const signs = signRoom(name, away, chip)
   const counts = podCounts(player, exile)
   // The commander damage that is close to killing the seat leads its figures.
   const threats = nearLethal(chips.damage)
@@ -241,13 +244,13 @@ export const SeatTile = memo(function SeatTile({
           {player.spirit ? <SpiritMark compact /> : null}
           {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
           {showsPriorityDot(flags.active, flags.priority) && (attacked || waited === null) ? (
-            <PriorityDot label={priorityName(name, false)} />
+            <PriorityDot label={priorityName(name, false)} room={signs} />
           ) : null}
           <CrownMarks seat={seat} owner={name} plain />
           <BlessingWord player={player} />
           {away ? <AwayMark /> : null}
           {/* Beside the attacks at the seat its name keeps the room; the strip says whom the game waits for. */}
-          {attacked ? null : <WaitingMark seat={seat} />}
+          {attacked ? null : <WaitingMark seat={seat} room={signs} />}
         </span>
         <span className="flex shrink-0 items-center gap-1">
           <AttackBadges seat={seat} />

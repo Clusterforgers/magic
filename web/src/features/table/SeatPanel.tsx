@@ -35,6 +35,7 @@ import {
   AwayMark,
   CountChip,
   PriorityDot,
+  signRoom,
   SEAT_EDGE,
   SEAT_LIFE,
   SeatDot,
@@ -345,6 +346,7 @@ export const SeatPanel = memo(function SeatPanel({
   // The commander damage that is close to killing the seat leads its marks.
   const threats = nearLethal(chips.damage)
   const badged = team?.badge === true
+  const signs = signRoom(owner, away, badged || player.boss !== undefined || player.spirit === true)
   // Beside the attacks at the seat a long word would break after its first letters: the name keeps one line then.
   const twoLines =
     owner.length > LONG_NAME && !(attacked && owner.split(/\s+/).some((word) => word.length > 9))
@@ -404,14 +406,14 @@ export const SeatPanel = memo(function SeatPanel({
         </span>
       ) : null}
       {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
-      {showsPriorityDot(flags.active, flags.priority) && (unmarked || waited === null) ? (
-        <PriorityDot label={priorityName(owner, flags.yours)} />
+      {showsPriorityDot(flags.active, flags.priority) && !flags.you && (unmarked || waited === null) ? (
+        <PriorityDot label={priorityName(owner, flags.yours)} room={signs} />
       ) : null}
       {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
       {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}
       {away ? <AwayMark /> : null}
       {/* Beside the attacks at a seat a column has no room for it and the name; the strip says whom the game waits for. */}
-      {unmarked ? null : <WaitingMark seat={seat} />}
+      {unmarked ? null : <WaitingMark seat={seat} room={signs} />}
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
     </div>
   )

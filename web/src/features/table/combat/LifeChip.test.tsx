@@ -1,9 +1,9 @@
-/** Goal: the life each seat would have after combat damage is one small chip beside its life figure or at the end of its name row (the change in red or green, "0" when all is blocked, a skull when lethal) that takes no row of its own, is named by a sentence, has the forecast's sentences as its tooltip, and is gone while there is no forecast. */
+/** Goal: the life each seat would have after combat damage is one small chip beside its life figure or at the end of its name row (an arrow to the life after it, which reads as still to come, red or green by its way, a skull when lethal) that takes no row of its own, is named by a sentence, has the forecast's sentences as its tooltip, and is gone while there is no forecast. */
 import { describe, expect, it } from 'vitest'
 import type { PlayerForecast } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderForecastTable } from '@/test-utils/forecastTable'
-import { lifeDelta, lifeTrend } from './LifeForecast'
+import { lifeTrend } from './LifeForecast'
 
 const forecastOf = (player: Partial<PlayerForecast>): PlayerForecast => ({
   player: 0,
@@ -16,24 +16,21 @@ const forecastOf = (player: Partial<PlayerForecast>): PlayerForecast => ({
 
 describe('the figures of the chip', () => {
   it.each([
-    { name: 'damage', player: { damage: 3, life: 40, life_after: 37 }, delta: '-3', trend: 'down' },
+    { name: 'damage', player: { damage: 3, life: 40, life_after: 37 }, trend: 'down' },
     {
       name: 'lethal damage',
       player: { damage: 9, life: 5, life_after: -4, lethal: true },
-      delta: '-9',
       trend: 'down',
     },
     {
       name: 'lifelink of a blocker that outweighs the damage',
       player: { damage: 2, life: 10, life_after: 13 },
-      delta: '+3',
       trend: 'up',
     },
-    { name: 'everything blocked', player: {}, delta: '0', trend: 'same' },
-    { name: 'a doubled life gain', player: { life: 20, life_after: 26 }, delta: '+6', trend: 'up' },
-  ])('reads $name as $delta', ({ player, delta, trend }) => {
+    { name: 'everything blocked', player: {}, trend: 'same' },
+    { name: 'a doubled life gain', player: { life: 20, life_after: 26 }, trend: 'up' },
+  ])('reads the way of $name', ({ player, trend }) => {
     const forecast = forecastOf(player)
-    expect(lifeDelta(forecast)).toBe(delta)
     expect(lifeTrend(forecast)).toBe(trend)
   })
 })
@@ -43,22 +40,22 @@ describe('the chip on a seat panel', () => {
     {
       name: 'damage',
       player: { damage: 4, life: 20, life_after: 16 },
-      text: '-4',
+      text: '→ 16',
       trend: 'down',
       lethal: false,
     },
     {
       name: 'lifelink',
       player: { damage: 1, life: 20, life_after: 24 },
-      text: '+4',
+      text: '→ 24',
       trend: 'up',
       lethal: false,
     },
-    { name: 'a block', player: {}, text: '0', trend: 'same', lethal: false },
+    { name: 'a block', player: {}, text: '→ 20', trend: 'same', lethal: false },
     {
       name: 'lethal damage',
       player: { damage: 25, life: 20, life_after: -5, lethal: true },
-      text: '-25',
+      text: '→ -5',
       trend: 'down',
       lethal: true,
     },

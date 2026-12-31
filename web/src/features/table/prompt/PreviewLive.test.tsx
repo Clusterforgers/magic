@@ -164,7 +164,7 @@ describe('blocks being chosen', () => {
     expect(outcome).not.toHaveTextContent(CHECKING_WORDS)
     expect(within(outcome).getByText('You would take 3 damage, from 20 to 17 life.')).toBeInTheDocument()
     expect(t.doomed()).toEqual([t1])
-    expect(t.life(0)).toHaveTextContent('-3')
+    expect(t.life(0)).toHaveTextContent('→ 17')
     expect(t.life(0)).toHaveAccessibleName('Life would go from 20 to 17')
     // The same facts for a screen reader, in one sentence.
     expect(t.spoken()).toMatch(/^If you block like this: .* would die\. You would take 3 damage\.$/)

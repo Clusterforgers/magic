@@ -21,7 +21,7 @@ const GOALS_SAID = '5c2b74949'
 /** The button of a choice says what no pick means. */
 const NONE_SAID = '567c31f231'
 /** The button of a target question left open says what it does, "Choose none". */
-const NONE_CHOSEN = '73fcf367c4'
+const NONE_CHOSEN = '1149745f8'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i

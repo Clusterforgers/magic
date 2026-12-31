@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { PlayState } from '@/play/store'
+import type { ObjectView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { Viewport } from './layout'
@@ -107,10 +108,55 @@ describe('what it says', () => {
           view: { ...must(state.view), priority: { holder: 0, passed } },
         }),
       })
-      expect(strip().querySelector('[data-slot="waiting-line"]')).toHaveTextContent(/^Passing for you$/)
+      expect(strip().querySelector('[data-slot="waiting-line"]')).toHaveTextContent(
+        /^Passing for you: no stop at /,
+      )
       expect(strip()).not.toHaveTextContent('has priority')
     },
   )
+
+  it.each([
+    ['a phone', { width: 390, height: 844 }, true],
+    ['a desktop', { width: 1400, height: 900 }, false],
+  ] as const)(
+    'says on %s why it passes, in the dock beside Stops where the strip has no room',
+    (_name, viewport, dock) => {
+      const table = renderTable({
+        seats: 4,
+        options: { viewport },
+        state: (state) => ({
+          ...state,
+          pending: null,
+          view: { ...must(state.view), priority: { holder: 0, passed: [] } },
+        }),
+      })
+      const note = () => document.querySelector('[data-region="controls"] [data-slot="passing-note"]')
+      expect(note() !== null).toBe(dock)
+      // The live line of the strip says it to a screen reader once; the dock's is for the eye.
+      if (dock) {
+        expect(note()).toHaveTextContent(/^Passing for you: no stop at /)
+        expect(note()).toHaveAttribute('aria-hidden', 'true')
+      }
+      table.update((state) => ({ view: { ...must(state.view), priority: { holder: 1, passed: [] } } }))
+      expect(note()).toBeNull()
+    },
+  )
+
+  it.each([
+    ['an ability', 'Ability', 'Whenever another creature enters, you gain 1 life.', 'you gain 1 life'],
+    ['an ability without words', 'Ability', undefined, null],
+    ['a spell', 'Card', 'You gain 1 life.', null],
+  ] as const)('says beside the name what %s on top of the stack does', (_name, kind, rules_text, says) => {
+    renderTable({
+      seats: 4,
+      state: (state) => {
+        const top = must(must(state.view).stack.cards?.at(-1))
+        const object = { ...must(state.objectsById[top]), kind, rules_text } as ObjectView
+        return { ...state, objectsById: { ...state.objectsById, [top]: object } }
+      },
+    })
+    expect(strip().querySelector('[data-slot="chip-says"]')?.textContent ?? null).toBe(says)
+  })
 
   it('has the stack chips', () => {
     renderTable({ seats: 4 })

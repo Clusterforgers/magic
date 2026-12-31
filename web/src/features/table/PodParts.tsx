@@ -1,5 +1,5 @@
 import { Backpack, Cog, Crown, FerrisWheel, Hand, Library, Play } from 'lucide-react'
-import type { ComponentPropsWithoutRef, ComponentType, CSSProperties } from 'react'
+import type { ComponentPropsWithoutRef, ComponentType, CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import type { DamageLevel } from './commander'
@@ -108,19 +108,64 @@ export const TURN_FRAME = {
   them: 'rounded-xl outline-solid outline-3 outline-turn-them',
 } as const
 
+/** The room a sign beside a seat's name has: a word where the name keeps its letters, else the small sign. */
+export type SignRoom = 'word' | 'narrow' | 'small'
+
 /**
- * A dot beside the name of a seat that holds priority without the turn. It is an image with a name and a shape of
- * its own, so the cue is never colour alone; it takes the text colour, which every surface holds at 3:1 or more.
+ * The room beside `name`: a long one, and one with a chip such as its team's beside it (`chip`), gives way to a word
+ * only in a wide row, and beside "Away" no word stands.
  */
-export function PriorityDot({ label, className }: { label: string; className?: string }) {
+export const signRoom = (name: string, away: boolean, chip: boolean): SignRoom =>
+  away ? 'small' : chip || name.length > 3 ? 'narrow' : 'word'
+
+/** A word that stands as a sign beside a seat's name, or its small sign `small` where the row is tight (`SignRoom`). */
+export function SignWord({ word, small, room }: { word: string; small: ReactNode; room: SignRoom }) {
+  return (
+    <>
+      {room === 'small' ? null : (
+        <span
+          className={cn(
+            'rounded bg-foreground px-1 text-xs leading-4 font-semibold text-background',
+            room === 'narrow' && '@max-[13rem]:hidden',
+          )}
+        >
+          {word}
+        </span>
+      )}
+      {room === 'word' ? null : (
+        <span className={cn('inline-flex', room === 'narrow' && '@min-[13rem]:hidden')}>{small}</span>
+      )}
+    </>
+  )
+}
+
+/**
+ * The word beside the name of a seat that holds priority without the turn; no reader of a whole game knew what a dot
+ * there meant. Your own pod has none: your buttons say it.
+ */
+export function PriorityDot({
+  label,
+  room = 'word',
+  className,
+}: {
+  label: string
+  room?: SignRoom
+  className?: string
+}) {
   return (
     <span
       role="img"
       aria-label={label}
       title={label}
       data-slot="priority-dot"
-      className={cn('size-2.5 shrink-0 rounded-full bg-foreground ring-2 ring-foreground/25', className)}
-    />
+      className={cn('inline-flex shrink-0 items-center', className)}
+    >
+      <SignWord
+        word="priority"
+        room={room}
+        small={<span className="size-2.5 rounded-full bg-foreground ring-2 ring-foreground/25" />}
+      />
+    </span>
   )
 }
 

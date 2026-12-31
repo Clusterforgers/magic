@@ -44,7 +44,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
-- What the strip and the stack say (`web/src/features/table`): us77a, us77b, us77d, us77c; about 5 h
 - The record of a judged game (`examples/judge_record`, `causes/words.txt`): clj3i, clchecks7; about 3 h
 - The unread drafts (`crates/mtg-cli/drafts`, two readers a card): rf1a; about 4 h
 - On the live server, by the orchestrator, no agent: lv2b, pf4g, a2f, pf1c; about 4 h
@@ -78,6 +77,7 @@ Round 4
 
 Round 5
 
+- What a phone's strip says (`web/src/features/table`): us79a, us79b; about 2 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
@@ -100,10 +100,8 @@ Round 5
 
 ## Table and prompts
 
-- [ ] (us77a) An ability on the stack says in the strip what it does, and `+N more` what else waits (13 of 240 readings of whole games, `docs/ui-measure.md`)
-- [ ] (us77b) "End turn" beside "Next: End step", and "Pass turn" on another's turn, say how they differ, also where a team shares the turn (19 of 240)
-- [ ] (us77d) "Passing for you" says why and how to stop it; the priority dot and the speech bubble by a name explain themselves without a pointer
-- [ ] (us77c) The loss forecast beside a life total reads as still to come, not as dealt
+- [ ] (us79a) On a phone the effect of an ability on the stack is read whole: cut or under a reveal window it is missed in 14 of 26 readings (`docs/ui-measure.md`, What a part says)
+- [ ] (us79b) A phone names what waits below the top item of the stack, where the strip has room for the count alone
 - [ ] (mp4e) The last "you may" without words of its own has them (`question_words options`: 12 of 1,266 in the corpus, 12 of 128 in the drafts; Aether Searcher, Barrowgoyf, Ludevic, Nick Fury, Soul Echo; Kaito, Panoptic Mirror, Treasure Chest)
 - [ ] (us59b) The last 10 questions of 5 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Party Thrasher, Brudiclad, Tandem Lookout, Plargg and Nassari, Ojer Kaslem)
 - [ ] (uw2c) The last 5 triggers of the corpus and 7 of the drafts (`question_words triggers`) say what they do as they are ordered (God-Eternal Kefnet, Legion Reconsecrator, Ob Nixilis, the Adversary, Plumb the Forbidden, Puresteel Angel; Bogardan Phoenix, Celebr-8000, Oglor)

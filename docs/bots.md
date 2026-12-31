@@ -2,6 +2,8 @@
 
 How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draws on, and how they are measured. Server side (seats, slots, deadline): [server.md](server.md), Bot seats.
 
+A player picks a level by these words (`web/src/features/create/botLevels.ts`): Easy plays at random, Normal plays sensibly, Hard thinks ahead, Very Hard thinks longer. The last promises time alone, not better play ([Measured](#measured)).
+
 | Looking for | Section |
 | --- | --- |
 | Which ideas come from where, and which were rejected | [Sources](#sources), [From chess engines](#from-chess-engines) |

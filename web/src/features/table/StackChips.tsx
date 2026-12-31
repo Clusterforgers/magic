@@ -6,7 +6,9 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
+import { abilitySays } from './abilitySays'
 import { cardLabel, costPips } from './cardModel'
+import { SymbolText } from './SymbolText'
 import { SIZE } from './cardSize'
 import { FxMark } from './fx/FxMark'
 import { granterHolder } from './granter'
@@ -71,6 +73,7 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
     object.granter === undefined || holder === undefined
       ? ''
       : `; ${granterHolder(object.granter, holder, name(object.controller))}`
+  const says = top && ability && object.rules_text !== undefined ? abilitySays(object.rules_text) : ''
   const what = ability
     ? `Ability of ${object.name}${object.rules_text === undefined ? '' : ` (${object.rules_text}${bearer})`}, controlled`
     : `${cardLabel(object, null)}, cast`
@@ -93,7 +96,10 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
           'relative hit-area flex h-7 min-w-0 items-center gap-1.5 rounded-md border bg-background pr-2 pl-1 text-sm font-medium outline-offset-2 outline-primary focus-visible:outline-2 max-sm:h-6',
           // Staging: the newest item is the focus, raised and ringed; the ones under it step back a little.
           top
-            ? 'fx-stage-top max-w-[min(18rem,100%)] border-primary'
+            ? cn(
+                'fx-stage-top border-primary',
+                says === '' ? 'max-w-[min(18rem,100%)]' : 'max-w-[min(40rem,100%)]',
+              )
             : 'max-w-[min(12rem,100%)] opacity-80 hover:opacity-100 focus-visible:opacity-100',
           empty && 'border-dashed',
         )}
@@ -112,7 +118,17 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
             <TopFace id={id} width={CHIP_ART_PX} />
           </span>
         )}
-        <span className="truncate">{object.name}</span>
+        <span className={cn('truncate', says !== '' && 'min-w-12')}>{object.name}</span>
+        {says === '' ? null : (
+          <span
+            data-slot="chip-says"
+            aria-hidden="true"
+            title={says}
+            className="min-w-0 shrink-[3] truncate font-normal"
+          >
+            <SymbolText text={says} />
+          </span>
+        )}
         {count > 1 ? (
           <span
             data-slot="chip-count"
@@ -284,6 +300,8 @@ export function StackChips() {
   const roving = useRoving(leaders.filter((id) => shown.has(id)))
   const side = useContext(SideContext)
   if (items.length === 0) return null
+  const nextId = groups.find((group) => !shown.has(group.ids[0] ?? 0))?.ids[0]
+  const next = nextId === undefined ? undefined : objectsById[nextId]?.name
   const folded = groups.filter((group) => !shown.has(group.ids[0] ?? 0)).flatMap((group) => group.ids)
   return (
     <div
@@ -332,7 +350,7 @@ export function StackChips() {
           data-slot="stack-more"
           // An arrow to an item that is folded away ends here.
           data-stack-members={folded.join(' ')}
-          aria-label={`${folded.length} more on the stack: open the Stack tab`}
+          aria-label={`${folded.length} more on the stack${next === undefined ? '' : `, next ${next}`}: open the Stack tab`}
           onClick={() => {
             if (side !== null && !(side.open && side.tab === 'stack')) side.activate('stack')
           }}
@@ -340,6 +358,16 @@ export function StackChips() {
         >
           +<span data-slot="stack-more-count">{folded.length}</span>
           <span data-slot="stack-more-word"> more</span>
+          {next !== undefined ? (
+            <span
+              data-slot="stack-more-next"
+              aria-hidden="true"
+              // One width for every name: which item folds must not change the room the chips are measured in.
+              className="inline-block w-32 truncate text-left align-bottom max-sm:hidden @max-[50rem]/strip:hidden"
+            >
+              : {next}
+            </span>
+          ) : null}
         </button>
       )}
     </div>

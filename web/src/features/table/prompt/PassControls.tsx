@@ -16,9 +16,11 @@ import type { PlayState } from '@/play/store'
 import type { ObjectId, ObjectView, YieldUntil } from '@/protocol/generated'
 import { InControlsDock } from '../ControlsDock'
 import { useDockForm } from '../dockLayout'
+import { sharesTurn, teammates } from '@/lib/teams'
 import { justPaid } from './carryOver'
 import { usePrompt } from './PromptContext'
 import {
+  passReach,
   endTurnShown,
   endTurnWords,
   enterYields,
@@ -108,6 +110,11 @@ export function PassControls({ canPass }: { canPass: boolean }) {
   usePrimaryKey({ space: pass, enter: endTurn }, free)
 
   const label = primaryLabel(situation, form)
+  const shared = usePlay((state) => {
+    const teams = state.view?.house_rules?.teams
+    const active = state.view?.turn.active ?? 0
+    return state.seat !== null && teammates(teams, state.seat).some((seat) => sharesTurn(teams, seat, active))
+  })
   // Where the dock has no room for key hints the buttons are as wide as their words need: the keys are in the tooltips and the menu.
   const padding = full ? 'px-4' : 'px-3'
   return (
@@ -124,7 +131,19 @@ export function PassControls({ canPass }: { canPass: boolean }) {
           aria-description={ending.description}
           onClick={endTurn}
         >
-          {ending.action}
+          <span className="leading-4">
+            {ending.action}
+            {/* The primary button names the next step; this one says how far it goes, and that a teammate plays on. */}
+            {stacked || (last && !shared) ? null : (
+              <span
+                data-slot="pass-reach"
+                aria-hidden="true"
+                className="block text-xs leading-3.5 font-normal opacity-80"
+              >
+                {passReach(shared)}
+              </span>
+            )}
+          </span>
           {full ? (
             <kbd aria-hidden="true" data-slot="key-cap" className={`${KEY_CAP} border-foreground/30`}>
               Enter
@@ -221,7 +240,7 @@ export function PassControls({ canPass }: { canPass: boolean }) {
           aria-description={primaryDescription(situation)}
           onClick={pass}
         >
-          <span className="truncate">{label}</span>
+          <span className="truncate leading-4">{label}</span>
           {full ? (
             <kbd aria-hidden="true" data-slot="key-cap" className={`${KEY_CAP} border-primary-foreground/40`}>
               {yieldKey ? 'Space' : 'Space · Enter'}

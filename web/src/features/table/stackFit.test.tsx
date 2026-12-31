@@ -69,7 +69,7 @@ const shown = (): number =>
     .filter((item) => item.getAttribute('aria-hidden') !== 'true' || item.hasAttribute('data-stack-ghost'))
     .length
 const more = (): string | null =>
-  screen.queryByRole('button', { name: /more on the stack/ })?.textContent ?? null
+  screen.queryByRole('button', { name: /more on the stack/ })?.textContent.replace(/:.*/, '') ?? null
 
 /** Runs `draw` under a render-loop guard of its own and returns the loops React reported. */
 function loopsOf(draw: () => void): string[] {
