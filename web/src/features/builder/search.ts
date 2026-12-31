@@ -1,6 +1,7 @@
 /** The filters of the card search: their values, what is wrong with a mana value, and how they become a request. */
 import { DECK_FORMATS } from '@/features/decks/format'
 import type { CardQuery } from '@/net/cards'
+import { readTerms } from './terms'
 
 /** The colour identities a card can have, in the order the search writes them: WUBRG, then colourless. */
 export const IDENTITY_LETTERS: readonly string[] = ['W', 'U', 'B', 'R', 'G', 'C']
@@ -61,13 +62,21 @@ export const hasCriteria = (filters: SearchFilters): boolean => queryOf(filters)
 export const filtersSet = (filters: SearchFilters): number =>
   [filters.identity.length > 0, filters.type, filters.manaValue, filters.format].filter(Boolean).length
 
-/** The request for `filters` at `page`, or null when there is nothing to search for. A wrong mana value is left out. */
+/**
+ * The request for `filters` at `page`, or null when there is nothing to search for. A term typed in the box (`terms.ts`)
+ * wins over the filter below of its kind, and types of both count; a wrong value of either is left out.
+ */
 export function queryOf(filters: SearchFilters, page = 1): CardQuery | null {
-  const text = filters.text.trim()
-  const identity = IDENTITY_LETTERS.filter((letter) => filters.identity.includes(letter)).join('')
-  const type = filters.type.trim()
-  const manaValue = manaValueProblem(filters.manaValue) === null ? filters.manaValue.trim() : ''
-  const format = filters.format.trim()
-  if (text === '' && identity === '' && type === '' && manaValue === '' && format === '') return null
-  return { text, identity, type, manaValue, format, page }
+  const typed = readTerms(filters.text)
+  const chosen = IDENTITY_LETTERS.filter((letter) => filters.identity.includes(letter)).join('')
+  const query = {
+    text: typed.text,
+    ...(typed.colors === undefined ? {} : { colors: typed.colors, colorsMatch: typed.colorsMatch }),
+    identity: typed.identity ?? chosen,
+    type: [typed.type ?? '', filters.type.trim()].join(' ').trim(),
+    manaValue:
+      typed.manaValue ?? (manaValueProblem(filters.manaValue) === null ? filters.manaValue.trim() : ''),
+    format: typed.format ?? filters.format.trim(),
+  }
+  return Object.values(query).every((value) => value === '') ? null : { ...query, page }
 }

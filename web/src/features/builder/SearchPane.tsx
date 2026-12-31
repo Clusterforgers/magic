@@ -25,6 +25,7 @@ import { FilterBar } from './FilterBar'
 import { ResultRow } from './ResultRow'
 import { filtersSet, NO_FILTERS } from './search'
 import type { SearchFilters } from './search'
+import { hasTerms, readTerms, withText } from './terms'
 import { useCardSearch } from './useCardSearch'
 
 interface SearchPaneProps {
@@ -135,12 +136,16 @@ export function SearchPane({
     if (listRef.current !== null) listRef.current.scrollTop = 0
   }
 
+  const meant = shown?.suggestions ?? []
+  const terms = readTerms(filters.text)
+
   let body: ReactNode
   if (state.status === 'idle') {
     body = (
       <EmptyState icon={SearchIcon} as="h2" title="Find cards to add">
-        Type a name or some rules text, or narrow by color identity, type, mana value or format. Enter adds
-        the first card to the main deck.
+        Type a name or some rules text, or narrow by color identity, type, mana value or format. Terms do it
+        from the keyboard: <span className="font-medium whitespace-nowrap">t:elf c:green mv&lt;=3</span>.
+        Enter adds the first card to the main deck.
       </EmptyState>
     )
   } else if (state.status === 'unavailable') {
@@ -180,12 +185,28 @@ export function SearchPane({
         as="h2"
         title="No cards match"
         action={
-          <Button type="button" variant="outline" onClick={() => setFilters(NO_FILTERS)}>
-            Clear search
-          </Button>
+          <>
+            {meant.map((name) => (
+              <Button
+                key={name}
+                type="button"
+                className="h-auto min-h-8 whitespace-normal pointer-coarse:min-h-11"
+                aria-label={`Search for ${name}`}
+                onClick={() => {
+                  setFilters({ ...filters, text: withText(filters.text, name) })
+                  box.current?.focus()
+                }}
+              >
+                {name}
+              </Button>
+            ))}
+            <Button type="button" variant="outline" onClick={() => setFilters(NO_FILTERS)}>
+              Clear search
+            </Button>
+          </>
         }
       >
-        Check the spelling, or take a filter off.
+        {meant.length === 0 ? 'Check the spelling, or take a filter off.' : 'Did you mean one of these?'}
       </EmptyState>
     )
   } else {
@@ -264,6 +285,20 @@ export function SearchPane({
           Filters{chosen === 0 ? '' : ` (${chosen})`}
         </Button>
       </div>
+      {hasTerms(terms) ? (
+        <div className="-mt-1 grid gap-1 text-sm">
+          {terms.said.length === 0 ? null : (
+            <p data-slot="terms-said" className="text-muted-foreground">
+              Narrowed to: <span className="text-foreground">{terms.said.join(' · ')}</span>
+            </p>
+          )}
+          {terms.problems.map((problem) => (
+            <p key={problem} data-slot="terms-problem" className="text-destructive">
+              {problem}
+            </p>
+          ))}
+        </div>
+      ) : null}
       <div id={filterId} className={cn(!unfolded && 'max-sm:hidden')}>
         <FilterBar filters={filters} onChange={setFilters} commanderIdentity={commanderIdentity} />
       </div>
@@ -271,7 +306,10 @@ export function SearchPane({
         {state.status === 'loading' ? 'Searching cards…' : null}
         {state.status === 'ready' ? `${state.page.total} cards found.` : null}
       </p>
-      <div ref={listRef} className="relative min-h-0 flex-1 sm:overflow-y-auto sm:[scrollbar-gutter:stable]">
+      <div
+        ref={listRef}
+        className="relative min-h-0 flex-1 not-low:sm:overflow-y-auto not-low:sm:[scrollbar-gutter:stable]"
+      >
         {body}
       </div>
       {shown === null || shown.cards.length === 0 ? null : <Pager page={shown} onGo={go} busy={busy} />}

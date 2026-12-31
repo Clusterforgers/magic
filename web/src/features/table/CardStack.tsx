@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import type { ReactNode } from 'react'
 import { ManaStrip } from './ManaStrip'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -19,6 +20,35 @@ const BIG_COUNT_PX = 56
 
 /** Where the mana mark of a pile stands, clear of a count of one figure and of two. */
 const STRIP_LEFT = { small: ['left-7', 'left-9'], big: ['left-8', 'left-10'] } as const
+
+/**
+ * A box laid over the face of a card, for the marks that hang on its foot: as high as the face is drawn, so a mark of a
+ * tapped card stands on the lying face and not at the foot of the upright box around it. Its container places it where
+ * it places the face.
+ */
+export function FaceFoot({
+  tapped,
+  className,
+  children,
+}: {
+  tapped: boolean
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <span
+      data-slot="face-foot"
+      className={cn(
+        'pointer-events-none absolute w-(--card-w)',
+        // A lying face stands at the top of its box, whatever draws it.
+        tapped ? 'h-[calc(var(--card-w)*5/7)] self-start' : 'h-(--card-h)',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
 
 /** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say; `big` where it has room. */
 export function StackCount({
@@ -141,7 +171,7 @@ export const CardStack = memo(function CardStack({
         links={news === undefined ? undefined : { news }}
       />
       {covered ? null : (
-        <>
+        <FaceFoot tapped={tapped}>
           <StackCount
             count={count}
             big={big}
@@ -149,7 +179,7 @@ export const CardStack = memo(function CardStack({
           />
           {/* What one of them gives, beside how many there are. */}
           <ManaStrip id={id} className={STRIP_LEFT[big ? 'big' : 'small'][count > 9 ? 1 : 0]} />
-        </>
+        </FaceFoot>
       )}
       {chosen ? <ChosenMark /> : null}
     </button>

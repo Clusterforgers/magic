@@ -316,6 +316,7 @@ The holder of a seat chooses its deck while the game is in its lobby (`seat_deck
 Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (never tokens or emblems); `GET /api/cards/{oracle_id}` returns one card with legality, printings, rulings and `reasons` (the clauses the game cannot run). The id is case-insensitive; malformed and unknown are one 404.
 
 - `q` matches the name (contains, accents and case ignored) or the rules text in web-search syntax; `format` takes legal and restricted cards; `cmc` reads `3`, `2-4` or `5+`; `per_page` is 40 by default, at most 100. Blank values are no filter; an unknown parameter or malformed value is 400 `invalid_request`.
+- A `q` that finds nothing is answered with up to three `suggestions`: near names that find a card under the other parameters.
 - With `q` the order is by relevance, then name; ties break by oracle id, so pages never overlap.
 
 ### Pictures

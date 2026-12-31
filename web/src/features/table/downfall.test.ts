@@ -31,8 +31,10 @@ const hit = (source: number, amount: number, deathtouch = false): Event =>
 const goes = (cause: ZoneCause, exile = false): Event => ({
   ZoneChanged: { object: IT, from: 'Battlefield', to: exile ? 'Exile' : { Graveyard: 0 }, cause },
 })
-const dies = (how: 'LethalDamage' | 'Deathtouch' | 'ZeroToughness'): Event =>
-  goes({ StateBased: { Died: how } })
+// The engine tells a death by state-based actions as this event alone, without a change of zone.
+const dies = (how: 'LethalDamage' | 'Deathtouch' | 'ZeroToughness'): Event => ({
+  CreatureDied: { object: IT, cause: how },
+})
 const log = (events: Event[]): LogEntry[] => events.map((event, seq) => ({ seq, event: { Public: event } }))
 
 describe('what took a commander', () => {
@@ -67,6 +69,18 @@ describe('what took a commander', () => {
     [null, [begins(2), ends(2), priority, goes('Moved')]],
   ])('%s', (said, events) => {
     expect(downfall(log(events), IT, null, names)).toBe(said)
+  })
+
+  it('reads a death told as a change of zone the same way', () => {
+    const moved = goes({ StateBased: { Died: 'LethalDamage' } })
+    expect(downfall(log([hit(3, 5), moved]), IT, null, names)).toBe(
+      "It died to 5 damage from Cy's Hill Giant.",
+    )
+  })
+
+  it('is not told by the death of another creature', () => {
+    const other: Event = { CreatureDied: { object: 6, cause: 'LethalDamage' } }
+    expect(downfall(log([hit(3, 5), other]), IT, null, names)).toBeNull()
   })
 
   it('names the card of an ability that did it', () => {

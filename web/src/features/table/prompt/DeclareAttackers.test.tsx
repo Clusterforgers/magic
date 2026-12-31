@@ -159,7 +159,7 @@ describe('one defender', () => {
   it('attacks with all, in the order the options list them', async () => {
     const options = optionsOf(spec)
     const { user, button, answer } = attack(options)
-    await user.click(button('Attack with all'))
+    await user.click(button('Choose all attackers'))
     await settled()
     await user.click(button('Confirm attack'))
     expect(answer.mock.calls).toEqual([
@@ -174,7 +174,7 @@ describe('one defender', () => {
   it('keeps the creatures already chosen in front when attacking with all', async () => {
     const { card, user, button, answer } = attack(optionsOf(spec))
     await user.click(card(c))
-    await user.click(button('Attack with all'))
+    await user.click(button('Choose all attackers'))
     await settled()
     await user.click(button('Confirm attack'))
     const sent = answer.mock.calls[0]?.[0] as { DeclareAttackers: [ObjectId, AttackTarget][] }
@@ -186,7 +186,7 @@ describe('one defender', () => {
     ])
   })
 
-  it('clears the attack, which brings Attack with all back in place of Confirm attack', async () => {
+  it('clears the attack, which brings Choose all attackers back in place of Confirm attack', async () => {
     const { card, user, button, marks } = attack(optionsOf(spec))
     expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
     expect(button('Clear')).toBeDisabled()
@@ -196,7 +196,7 @@ describe('one defender', () => {
     await user.click(button('Clear'))
     expect(marks().get(a)).toBe('legal')
     expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
-    expect(button('Attack with all')).toBeEnabled()
+    expect(button('Choose all attackers')).toBeEnabled()
   })
 
   it.each([
@@ -204,10 +204,12 @@ describe('one defender', () => {
     ['a double click', 1],
     // A browser reports Enter on a button as a click without a count.
     ['Enter twice', 0],
-  ])('chooses all and sends nothing for %s on Attack with all', async (_name, detail) => {
+  ])('chooses all and sends nothing for %s on Choose all attackers', async (_name, detail) => {
     const t = attack(optionsOf(spec))
-    fireEvent.click(t.button('Attack with all'), { detail })
-    fireEvent.click(screen.getByRole('button', { name: /^(Confirm attack|Attack with all)$/ }), { detail })
+    fireEvent.click(t.button('Choose all attackers'), { detail })
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm attack|Choose all attackers)$/ }), {
+      detail,
+    })
     expect(t.marks().get(a)).toBe('selected')
     expect(t.answer).not.toHaveBeenCalled()
     await settled()
@@ -218,8 +220,8 @@ describe('one defender', () => {
   it('offers all as a small tool only while something is chosen and something is left', async () => {
     const { card, user, button } = attack(optionsOf(spec))
     await user.click(card(a))
-    await user.click(button('Attack with all'))
-    expect(screen.queryByRole('button', { name: 'Attack with all' })).toBeNull()
+    await user.click(button('Choose all attackers'))
+    expect(screen.queryByRole('button', { name: 'Choose all attackers' })).toBeNull()
   })
 
   it('answers an empty attack with No attack, even with creatures chosen', async () => {
@@ -252,7 +254,7 @@ describe('no attackers', () => {
   it('says so, offers only No attack and answers an empty attack', async () => {
     const { text, button, user, answer } = attack({ attackers: [] })
     expect(text()).toBe('None of your creatures can attack. Choose No attack to go on.')
-    expect(screen.queryByRole('button', { name: 'Attack with all' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Choose all attackers' })).toBeNull()
     expect(button('Confirm attack')).toBeDisabled()
     await user.click(button('No attack'))
     expect(answer.mock.calls).toEqual([[{ DeclareAttackers: [] }]])
@@ -307,7 +309,7 @@ describe('several defenders', () => {
     const options = optionsOf({ name: '', seats: 4, count: 4 })
     const table = attack(options, 4)
     expect(screen.queryByRole('button', { name: /^All at/ })).toBeNull()
-    await table.user.click(table.button('Attack with all'))
+    await table.user.click(table.button('Choose all attackers'))
     expect(table.text()).toBe('4 attackers at Bo.')
     await table.user.selectOptions(screen.getByRole('combobox', { name: 'Attack at' }), 'player:2')
     await table.user.click(table.button('All at Cy'))
@@ -320,7 +322,7 @@ describe('several defenders', () => {
   it('attacks with all at the chosen seat', async () => {
     const table = attack(optionsOf({ name: '', seats: 12, count: 5 }), 12)
     await table.user.selectOptions(screen.getByRole('combobox', { name: 'Attack at' }), 'player:11')
-    await table.user.click(table.button('Attack with all'))
+    await table.user.click(table.button('Choose all attackers'))
     expect(table.text()).toBe('5 attackers at Lena.')
   })
 
@@ -409,7 +411,7 @@ describe('a replaced decision', () => {
     expect(table.marks().get(c)).toBe('dimmed')
     expect(table.notes().size).toBe(0)
     expect(screen.getByRole('combobox', { name: 'Attack at' })).toHaveValue('player:1')
-    expect(table.button('Attack with all')).toBeEnabled()
+    expect(table.button('Choose all attackers')).toBeEnabled()
   })
 
   it('takes every mark and note away once the decision is gone', async () => {

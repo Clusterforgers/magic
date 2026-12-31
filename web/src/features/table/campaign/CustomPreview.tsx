@@ -118,7 +118,7 @@ export function CustomPreviewBody({ target, shown }: { target: PreviewTarget; sh
       <div
         data-slot="preview-details"
         className={cn(
-          'grid grid-cols-[minmax(0,1fr)] content-start gap-1 text-sm [overflow-wrap:anywhere]',
+          'reads grid grid-cols-[minmax(0,1fr)] content-start gap-1 text-sm [overflow-wrap:anywhere]',
           beside ? 'min-w-0 flex-1' : 'mt-3',
         )}
       >

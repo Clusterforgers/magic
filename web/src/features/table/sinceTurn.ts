@@ -2,7 +2,7 @@
 import type { LogEntry } from '@/play/store'
 import { describeLoss } from '@/features/game/outcome'
 import type { Event, LossReason, ObjectId, PlayerId, Zone } from '@/protocol/generated'
-import { countedNames } from './eventText'
+import { cards, countedNames } from './eventText'
 import type { EventNames } from './eventText'
 
 type Damage = Extract<Event, { DamageDealt: unknown }>['DamageDealt']
@@ -45,7 +45,7 @@ function lifeOf({ target, amount, form }: Damage, player: PlayerId): number {
 
 /**
  * The summary for the turn of `viewer` that begins at `at` in `log`: what each other seat cast and attacked the viewer
- * with, who is out, and what the viewer lost, since the viewer's turn before it. It tells public events only. Empty
+ * with, who is out, and what the viewer lost (life, permanents, tokens that died, cards milled), since the viewer's turn before it. It tells public events only. Empty
  * before the viewer's second turn, unless the log no longer reaches back to the first, and in an extra turn.
  */
 export function sinceLastTurn(
@@ -68,7 +68,17 @@ export function sinceLastTurn(
   }
   let between = false
   let life = 0
+  let milled = 0
   const lost: ObjectId[] = []
+  // Who made each token: one that is gone is no object of the view any more.
+  const maker = (id: ObjectId): PlayerId | undefined => {
+    for (const entry of log) {
+      const made = told(entry)
+      if (made !== null && 'TokenCreated' in made && made.TokenCreated.object === id)
+        return made.TokenCreated.controller
+    }
+    return undefined
+  }
   const returned: ObjectId[] = []
   // The viewer's own turn is no news: the summary starts with the turn after it.
   let mine = from >= 0
@@ -93,18 +103,21 @@ export function sinceLastTurn(
     if ('LifeLost' in event && event.LifeLost.player === viewer) life -= event.LifeLost.amount
     if ('DamageDealt' in event) life -= lifeOf(event.DamageDealt, viewer)
     if ('LifeGained' in event && event.LifeGained.player === viewer) life += event.LifeGained.amount
+    if ('CreatureDied' in event) {
+      const { object } = event.CreatureDied
+      if ((names.owner?.(object) ?? maker(object)) === viewer) lost.push(object)
+    }
+    if (!('ZoneChanged' in event)) continue
+    const { object, from, to, cause } = event.ZoneChanged
+    const yours = names.owner?.(object) === viewer
+    if (yours && cause === 'Milled') milled += 1
     // Exiled and returned is not lost: it stands there again.
-    if ('ZoneChanged' in event && event.ZoneChanged.to === 'Battlefield')
+    if (to === 'Battlefield')
       for (const gone of [lost, returned]) {
-        const at = gone.indexOf(event.ZoneChanged.object)
+        const at = gone.indexOf(object)
         if (at >= 0) gone.splice(at, 1)
       }
-    if (
-      'ZoneChanged' in event &&
-      event.ZoneChanged.from === 'Battlefield' &&
-      names.owner?.(event.ZoneChanged.object) === viewer
-    )
-      (inHand(event.ZoneChanged.to) ? returned : lost).push(event.ZoneChanged.object)
+    if (yours && from === 'Battlefield') (inHand(to) ? returned : lost).push(object)
   }
   const lines = [...seats].flatMap(([seat, { cast, attacked, out }]) => {
     const did = [
@@ -118,6 +131,7 @@ export function sinceLastTurn(
     ...(life === 0 ? [] : [`${life > 0 ? '+' : '−'}${Math.abs(life)} life`]),
     ...(lost.length === 0 ? [] : [`lost ${namesOf(lost, names)}`]),
     ...(returned.length === 0 ? [] : [`back in hand: ${namesOf(returned, names)}`]),
+    ...(milled === 0 ? [] : [`${cards(milled)} milled`]),
   ]
   if (own.length > 0) lines.push(`You: ${own.join('; ')}`)
   return lines.length === 0 && between ? ['No spells, and nobody attacked you'] : lines

@@ -1,9 +1,10 @@
-// Goal: the search pane says how to start until something is typed or chosen, sends one request when typing pauses and lists each hit with name, cost and type, adds a copy to the main deck by click or Enter and to the other zones from a menu, sends each filter the way the server reads it, pages 40 at a time and starts over when the search changes, gives every control a 44 px target under a coarse pointer, and designs its loading, empty, failed and unavailable states.
+// Goal: the search pane says how to start until something is typed or chosen, sends one request when typing pauses and lists each hit with name, cost and type, adds a copy to the main deck by click or Enter and to the other zones from a menu, sends each filter the way the server reads it, pages 40 at a time and starts over when the search changes, gives every control a 44 px target under a coarse pointer, says what typed terms narrow to, offers the names a misspelt text may have meant, and designs its loading, empty, failed and unavailable states.
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { deckError } from '@/features/decks/fakeDecks'
 import { flushFakeClock, installFakeClock } from '@/test-utils/fakeClock'
-import { pool } from './fakeCards'
+import { jsonResponse } from '@/test-utils/fakeFetch'
+import { pool, searchPage } from './fakeCards'
 import {
   asked,
   BOLT,
@@ -225,6 +226,33 @@ describe('the states', () => {
     await user.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(await screen.findByRole('heading', { name: 'Find cards to add' })).toBeInTheDocument()
     expect(searchBox()).toHaveValue('')
+  })
+
+  it('offers the names a text that finds nothing may have meant, and a press on one searches again with the terms kept', async () => {
+    const { user, cards } = await renderBuilder({
+      cards: {
+        cards: [BOLT, GROWTH],
+        override: {
+          search: (call) =>
+            call.url.includes('ightening')
+              ? jsonResponse(200, searchPage([], { suggestions: [BOLT.name] }))
+              : undefined,
+        },
+      },
+    })
+    await user.type(searchBox(), 'lightening bolt t:instant')
+    await user.click(await screen.findByRole('button', { name: `Search for ${BOLT.name}` }))
+    expect(searchBox()).toHaveValue(`${BOLT.name} t:instant`)
+    expect(searchBox()).toHaveFocus()
+    expect(within(await results()).getAllByRole('listitem')).toHaveLength(1)
+    expect(cards.searches.at(-1)?.get('type')).toBe('instant')
+  })
+
+  it('says what typed terms narrow to and what is wrong with one', async () => {
+    const { user } = await renderBuilder()
+    await user.type(searchBox(), 't:instant c:red mv:x')
+    expect(searchPane()).toHaveTextContent('Narrowed to: type instant · red')
+    expect(searchPane()).toHaveTextContent('“mv:x” is no mana value')
   })
 
   it('says it is searching while an answer is on its way', async () => {

@@ -212,6 +212,35 @@ test.describe('the turn banner', () => {
         }
       }
     })
+
+    test(`hides no name, no life and no card on an upright phone when ${name}`, async ({ page }) => {
+      for (const size of [
+        { width: 390, height: 844 },
+        { width: 360, height: 740 },
+      ]) {
+        await page.setViewportSize(size)
+        await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&${query}&newturn=1&slow=20&prompt=priority-main`)
+        await page.waitForSelector('[data-slot="turn-banner"][data-phase="hold"]')
+        await page.waitForTimeout(300)
+        const under = await page.evaluate(() => {
+          const over = document.querySelector('[data-slot="turn-banner"]')!.getBoundingClientRect()
+          return [
+            ...document.querySelectorAll(
+              '[data-slot="tile-name-row"], [data-slot="tile-row"], [data-slot="battlefield-zone"] button[data-object-id]',
+            ),
+          ]
+            .filter((part) => {
+              const at = part.getBoundingClientRect()
+              return (
+                Math.min(at.right, over.right) - Math.max(at.left, over.left) > 1 &&
+                Math.min(at.bottom, over.bottom) - Math.max(at.top, over.top) > 1
+              )
+            })
+            .map((part) => part.textContent)
+        })
+        expect(under, label(size)).toEqual([])
+      }
+    })
   }
 })
 

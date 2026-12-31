@@ -141,7 +141,7 @@ describe('prompt=block', () => {
 })
 
 describe.each([
-  ['attack', 'DeclareAttackers', 'Attack with all', 'Confirm attack'],
+  ['attack', 'DeclareAttackers', 'Choose all attackers', 'Confirm attack'],
   ['block', 'DeclareBlockers', null, 'No blocks'],
 ] as const)('the %s prompt on the table', (prompt, decision, first, last) => {
   it.each([2, 4, 12])('is drawn at %i seats with legal and dimmed cards, and answers once', async (seats) => {

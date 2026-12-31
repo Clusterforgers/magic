@@ -177,6 +177,22 @@ describe('describeResult for teams', () => {
       'You lost',
       'Team 1 wins — Ana & Cy. You conceded and Di conceded.',
     ],
+    [
+      'a head whose team conceded',
+      GIANT,
+      3,
+      [null, null, 'Conceded', 'Conceded'],
+      'You lost',
+      'Team 1 wins — Ana & Bo. Your team conceded.',
+    ],
+    [
+      'the heads the other team conceded to',
+      GIANT,
+      0,
+      [null, null, 'Conceded', 'Conceded'],
+      'Your team won',
+      'Team 1 wins — Ana & Bo. Team 2 (Cy & Di) conceded.',
+    ],
     ['a game seen by nobody', ALTERNATE, null, [], 'Team 1 wins — Ana & Cy', null],
     ['a table whose teams are not known', null, 0, [], 'Team 1 wins', null],
   ]

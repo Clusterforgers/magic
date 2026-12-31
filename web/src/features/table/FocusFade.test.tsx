@@ -41,6 +41,8 @@ function turnOf(table: TableHarness, seat: number): void {
   table.update((state) => {
     const view = clone(must(state.view))
     view.turn = { ...view.turn, active: seat }
+    // The combat of the turn before is over.
+    view.combat.attackers = []
     return { view }
   })
 }

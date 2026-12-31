@@ -7,10 +7,14 @@
  * Each game listens on a port of its own, from `--port` on in the order named:
  *   curl 'localhost:7300/look'                 a picture of the screen as it is
  *   curl 'localhost:7300/tap?x=200&y=790'      a touch, then a picture once the table rests or asks again
- *   curl 'localhost:7300/hold?x=60&y=600'      a finger held on a card
+ *   curl 'localhost:7300/tap?x=200&y=790&until=asked'   the same, and the picture waits until the seat is asked, 40 s at most
+ *   curl 'localhost:7300/hold?x=60&y=600'      a finger held on a card; the mouse resting on it at a laptop's size
+ *   curl 'localhost:7300/wheel?x=60&y=600&to=0,300'     the mouse wheel over a point
+ *   curl 'localhost:7300/key?name=Space'       a key
  *   curl 'localhost:7300/swipe?x=300&y=600&to=80,600'
  *   curl 'localhost:7300/wait'                 waits until the seat is asked, 40 s at most
- * An answer names the picture, after those taken meanwhile of what the others did (a spell, an attack, a death). `presses.jsonl` keeps every touch with its time.
+ * An answer names the picture, after those taken meanwhile of what the others did (a spell, an attack, a death).
+ * `presses.jsonl` keeps every touch with its time and `frames.jsonl` every message, which `again.mjs` reads.
  */
 import { chromium } from '@playwright/test'
 import { appendFileSync, mkdirSync } from 'node:fs'
@@ -18,7 +22,7 @@ import { createServer } from 'node:http'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { build, describe, serve } from '../lib/build.mjs'
-import { GAMES, HEIGHTS, tableOf } from './decks.mjs'
+import { BY_HAND, GAMES, HEIGHTS, tableOf, touched } from './decks.mjs'
 import { BROWSER } from './replayed.mjs'
 import { start } from './start.mjs'
 import { LOOKS_AT } from './told.mjs'
@@ -56,13 +60,20 @@ async function seat(browser, servers, game, port) {
   mkdirSync(place, { recursive: true })
   const context = await browser.newContext({
     viewport: { width: game.size, height: HEIGHTS[game.size] },
-    hasTouch: true,
-    isMobile: true,
+    hasTouch: touched(game.size),
+    isMobile: touched(game.size),
     deviceScaleFactor: 1,
     colorScheme: 'dark',
     serviceWorkers: 'block',
   })
   const page = await context.newPage()
+  const mouse = !touched(game.size)
+  const keep = (way, payload) =>
+    appendFileSync(
+      path.join(place, 'frames.jsonl'),
+      `${JSON.stringify({ t: Date.now(), way, text: String(payload) })}\n`,
+    )
+  page.on('pageerror', (error) => keep('error', error.stack))
   let heard = Date.now()
   let asked = false
   let over = false
@@ -71,6 +82,7 @@ async function seat(browser, servers, game, port) {
   let looked = 0
   page.on('websocket', (socket) => {
     socket.on('framereceived', ({ payload }) => {
+      keep('in', payload)
       const { type, events = [] } = JSON.parse(String(payload))
       if (events.some((event) => LOOKS_AT.has(nameOf(event))) && Date.now() - looked > APART_MS) {
         looked = Date.now()
@@ -83,6 +95,7 @@ async function seat(browser, servers, game, port) {
       if (type === 'GameOver') over = true
     })
     socket.on('framesent', ({ payload }) => {
+      keep('out', payload)
       if (JSON.parse(String(payload)).type.startsWith('Answer')) asked = false
     })
   })
@@ -108,8 +121,18 @@ async function seat(browser, servers, game, port) {
   const touch = (type, points) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: points })
   const acts = {
     look: () => undefined,
-    tap: ({ x, y }) => page.touchscreen.tap(x, y),
+    tap: ({ x, y }) => (mouse ? page.mouse.click(x, y) : page.touchscreen.tap(x, y)),
+    key: ({ name }) => page.keyboard.press(name),
+    wheel: async ({ x, y, to }) => {
+      await page.mouse.move(x, y)
+      await page.mouse.wheel(...to)
+    },
     hold: async ({ x, y }) => {
+      if (mouse) {
+        await page.mouse.move(x, y, { steps: 4 })
+        await page.waitForTimeout(900)
+        return picture()
+      }
       await touch('touchStart', [{ x, y }])
       await page.waitForTimeout(900)
       const held = await picture()
@@ -117,6 +140,13 @@ async function seat(browser, servers, game, port) {
       return held
     },
     swipe: async ({ x, y, to }) => {
+      if (mouse) {
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(...to, { steps: 10 })
+        await page.mouse.up()
+        return
+      }
       const [endX, endY] = to
       await touch('touchStart', [{ x, y }])
       for (let step = 1; step <= 10; step += 1) {
@@ -136,6 +166,7 @@ async function seat(browser, servers, game, port) {
     const point = {
       x: Number(url.searchParams.get('x')),
       y: Number(url.searchParams.get('y')),
+      name: url.searchParams.get('name') ?? '',
       to: (url.searchParams.get('to') ?? '').split(',').map(Number),
     }
     const answer = async () => {
@@ -147,6 +178,10 @@ async function seat(browser, servers, game, port) {
       const held = await acts[act](point)
       if (held !== undefined) return held
       if (act !== 'look') await rest()
+      if (url.searchParams.get('until') === 'asked') {
+        await acts.wait()
+        await rest()
+      }
       return shown()
     }
     answer().then(
@@ -169,7 +204,7 @@ for (const end of ['SIGINT', 'SIGTERM'])
   })
 const wanted = options.games.split(',')
 for (const [index, id] of wanted.entries()) {
-  const game = GAMES.find((one) => one.id === id)
+  const game = [...GAMES, ...BY_HAND].find((one) => one.id === id)
   if (game === undefined) throw new Error(`no game ${id}`)
   await seat(browser, servers, game, Number(options.port) + index)
 }

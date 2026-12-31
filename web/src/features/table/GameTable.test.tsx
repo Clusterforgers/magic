@@ -179,6 +179,8 @@ describe('choosing the opponent to focus', () => {
       update((state) => {
         const view = clone(must(state.view))
         view.turn.active = seat
+        // The combat of the turn before is over.
+        view.combat.attackers = []
         return { view }
       })
     await openMenu(user)
@@ -206,6 +208,7 @@ describe('choosing the opponent to focus', () => {
         update((state) => {
           const view = clone(must(state.view))
           view.turn.active = seat
+          view.combat.attackers = []
           if (next) view.turn.number += 1
           return { view }
         })
@@ -235,6 +238,7 @@ describe('choosing the opponent to focus', () => {
       state: (state) => {
         const view = clone(must(state.view))
         view.priority = { holder: 5, passed: [] }
+        view.combat.attackers = []
         return { ...state, view }
       },
     })

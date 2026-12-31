@@ -217,7 +217,8 @@ describe('a replaced decision', () => {
         decision: { player: 0, kind: { DeclareBlockers: { blockers: [{ object: b2, can_block: [a1] }] } } },
       },
     }))
-    expect(notes().size).toBe(0)
+    // Only the attackers that nobody may block any more keep a note.
+    expect([...notes().values()].filter((note) => note !== 'No block')).toEqual([])
     expect(marks().get(b1)).toBe('dimmed')
     expect(marks().get(b2)).toBe('legal')
     expect(screen.queryByRole('combobox', { name: /^Attacker .* blocks$/ })).toBeNull()

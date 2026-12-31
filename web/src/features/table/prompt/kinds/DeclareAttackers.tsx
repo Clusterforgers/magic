@@ -49,7 +49,7 @@ function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackT
   )
 }
 
-/** How soon after "Attack with all" a press on the button that took its place counts as the same press doubled. */
+/** How soon after "Choose all attackers" a press on the button that took its place counts as the same press doubled. */
 const SECOND_PRESS_MS = 300
 
 /**
@@ -511,7 +511,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
                 ? `Press creatures to attack ${names.short(aim)}. Press a player to switch.`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
   const [groupCreature] = useObjects(group.slice(0, 1))
-  // One of the two "Attack with all" is drawn at a time: the main button, or the helper beside a choice begun.
+  // One of the two "Choose all attackers" is drawn at a time: the main button, or the helper beside a choice begun.
   const allAnchor = anchor('attack.all')
   const cleared = selection.ids.size === required.length && missing.length === 0
 
@@ -624,7 +624,14 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           onClick={allAt}
         />
       ) : null}
-      <BarButton variant="outline" label="Clear" word="Clear" disabled={cleared} onClick={clear} />
+      <BarButton
+        data-slot="attack-clear"
+        variant="outline"
+        label="Clear"
+        word="Clear"
+        disabled={cleared}
+        onClick={clear}
+      />
       {building === null ? (
         mayBand ? (
           <BarButton
@@ -658,7 +665,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
         <BarButton
           variant="outline"
           icon={Swords}
-          label="Attack with all"
+          label="Choose all attackers"
           {...allAnchor}
           word="All"
           onClick={attackWithAll}
@@ -702,14 +709,14 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           />
         )
       })}
-      {/* As in Arena the main button attacks with everything while nothing is chosen, and sends what is chosen after. */}
+      {/* The main button chooses everything while nothing is chosen, and sends what is chosen after. */}
       {declared.length === 0 && legal.length > 0 ? (
         <BarButton
           icon={Swords}
-          label="Attack with all"
+          label="Choose all attackers"
           {...allAnchor}
           // How many that is: the creatures that cannot attack stay out of it.
-          word={`Attack with all (${legal.length})`}
+          word={`Choose all (${legal.length})`}
           keepWord
           onClick={attackWithAll}
         />

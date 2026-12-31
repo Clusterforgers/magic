@@ -62,6 +62,7 @@ import { doorWord, roomTitle } from './rooms'
 import { AutoPassButton } from './AutoPassButton'
 import { isStacked, shownObject, stackSummary } from './stackPreview'
 import { useStackEntries, useTargetNamer } from './useStackEntries'
+import { TEXT_SIZES, useTextSize } from './textSize'
 import { useLinks } from './useLinks'
 import { CustomPreviewBody } from './campaign/CustomPreview'
 import { emblemCard, emblemShown } from './campaign/customCards'
@@ -261,6 +262,8 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { CardAction } = useContext(TableOptionsContext)
   const clear = useKeepClear()
+  const size = useTextSize()
+  const factor = TEXT_SIZES.find(({ value }) => value === size)?.factor ?? 1
   const fit = usePreviewFit(target, clear, fitRoom)
   const { faces, own, flips } = usePreviewFaces(object)
   const [turned, setTurned] = useState<number | null>(null)
@@ -357,7 +360,8 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
     fit,
     [...(reason === undefined ? [] : [reason]), ...room.lines, ...lines, ...below],
     window.innerWidth,
-    room.px + (below.length === 0 ? 0 : HEAD_PX),
+    room.px + (below.length === 0 ? 0 : HEAD_PX * factor),
+    factor,
   )
   const tileRow = (
     <HoldTiles holds={tiles} shown={pinned ? large : null} onShow={pinned ? setLarge : undefined} />
@@ -416,7 +420,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
         aria-label={wide ? 'Card details' : undefined}
         role={wide ? 'region' : undefined}
         className={cn(
-          'grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 text-sm [overflow-wrap:anywhere]',
+          'reads grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 text-sm [overflow-wrap:anywhere]',
           wide
             ? 'min-w-0 flex-1 overflow-y-auto pe-1 outline-none focus-visible:ring-2 focus-visible:ring-ring'
             : null,

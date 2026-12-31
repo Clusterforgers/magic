@@ -86,7 +86,7 @@ describe('a prompt without an attacker that needs several blockers', () => {
   it('draws no list and sends one blocker on one attacker', async () => {
     const { block, confirm, list, notes, attackers, blockers, user, answer } = menaceTable(null)
     expect(list()).toBeNull()
-    expect(notes().size).toBe(0)
+    expect(attackers.map((attacker) => notes().get(attacker))).toEqual([undefined, undefined])
     await block(blockers[0], 0)
     expect(confirm()).toBeEnabled()
     await user.click(confirm())

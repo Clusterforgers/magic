@@ -22,7 +22,7 @@ describe('phaseCountdown', () => {
   it.each([
     [view([false, false], 8), 'Phase 1 in 8 rounds', false, undefined, 'Phase 1 in 8', 0],
     [view([false, false], 2), 'Phase 1 in 2 rounds', false, undefined, 'Phase 1 in 2', 0],
-    [view([false, false], 1), 'Phase 1 at the end of this round', false, undefined, 'Phase 1 in 1', 0],
+    [view([false, false], 1), 'Phase 1 this round', false, undefined, 'Phase 1 in 1', 0],
     [view([true, false], 6), 'Stir', true, 'Phase 2 in 6 rounds', 'Phase 2 in 6', 0],
     [view([true, false], 1), 'Stir', true, 'Phase 2 at the end of this round', 'Phase 2 in 1', 0],
     [view([true, true]), 'Tide', true, undefined, 'Phase 2', 1],

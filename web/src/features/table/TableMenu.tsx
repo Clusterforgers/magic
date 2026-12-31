@@ -21,6 +21,7 @@ import type { TableMode } from './layout'
 import { canConcede } from './selectors'
 import { CARD_SIGNS } from './cardSignsPart'
 import { helpEntries } from './helpEntries'
+import { setTextSize, TEXT_SIZES, useTextSize } from './textSize'
 import { ShowHandSwitch } from './watching/ShowHandSwitch'
 
 const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
@@ -83,8 +84,8 @@ interface TableMenuProps {
 const MODE_WORDS: Record<TableMode, string> = { boss: 'Boss', grid: 'Grid', focus: 'Focus' }
 
 /**
- * The table menu at the right of the top bar: the layout (grid or focus, and following the turn), the sounds, the theme, the card
- * images, the "Show lands" switch (`landPrefs.ts`), the order of the hand (on a phone its only place), the deck lists
+ * The table menu at the right of the top bar: the layout (grid or focus, and following the turn), the sounds, the theme, the
+ * text size of what is read (`textSize.ts`), the card images, the "Show lands" switch (`landPrefs.ts`), the order of the hand (on a phone its only place), the deck lists
  * the viewer may look through (`DeckListDialog`), Feedback and
  * Concede. A panel, not a list of commands, since it holds controls that keep their state.
  */
@@ -106,6 +107,7 @@ export function TableMenu({
   const plays = usePlay((state) => state.view?.spectator !== true)
   const images = useImageChoice()
   const sounds = useSoundChoice()
+  const size = useTextSize()
   const landsShown = useContext(LandsShownContext)
   const hasLists = usePlay((state) => state.deckLists.some(hasMore))
   // The seat whose list the menu opened; the dialog outlives the menu, which closes as it opens.
@@ -180,6 +182,22 @@ export function TableMenu({
                 </Button>
               ))}
             </div>
+          </Section>
+          <Section title="Text size">
+            <div className="inline-flex w-fit gap-0.5 rounded-lg bg-muted p-0.5">
+              {TEXT_SIZES.map(({ value, label }) => (
+                <Button
+                  key={value}
+                  size="sm"
+                  variant={size === value ? 'default' : 'ghost'}
+                  aria-pressed={size === value}
+                  onClick={() => setTextSize(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">Of the card preview, the side panel and the log.</p>
           </Section>
           <Section title="Card images" inline>
             <div className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">

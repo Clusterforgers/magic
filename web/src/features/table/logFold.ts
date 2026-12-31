@@ -47,6 +47,9 @@ const lineOf = (seq: number, text: string, minor = false, kind: LineKind = 'play
 /** The causes of a move that a branch line counts, read in lower case ("destroyed"). */
 const MOVED = ['Destroyed', 'Sacrificed', 'Exiled']
 
+/** The summaries of a table by the line of the turn they opened: their lines, and the oldest line the log had then. */
+export type Summaries = Map<number, { first: number; lines: readonly string[] }>
+
 /** Whether an event is a source taking note of objects or values, shown to the viewer or not. */
 const remembers = (event: EventView): boolean => {
   const inner = 'Public' in event ? event.Public : 'Hidden' in event ? event.Hidden : ''
@@ -77,6 +80,8 @@ export interface FoldOptions {
   players?: readonly PlayerView[]
   /** The seat the viewer plays, whose lines read in second person ("You play Plains"); none for a spectator. */
   viewer?: PlayerId | null
+  /** The summaries told so far, by the line of the turn they opened; one stays as it was once the log drops lines it was read from. */
+  summaries?: Summaries | undefined
 }
 
 /**
@@ -384,7 +389,13 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     const from = view === null || typeof view === 'string' ? undefined : putBy(view)
     if (from !== undefined) put = { at: lines.length - 1, id: from }
     if (turn && options.viewer != null && view.TurnBegan.active === options.viewer) {
-      const since = sinceLastTurn(log, index, names, options.viewer)
+      const first = log[0]?.seq ?? 0
+      const told = options.summaries?.get(seq)
+      let since = told?.lines ?? []
+      if (told === undefined || told.first >= first) {
+        since = sinceLastTurn(log, index, names, options.viewer)
+        options.summaries?.set(seq, { first, lines: since })
+      }
       if (since.length > 0) lines.push(lineOf(seq + 0.01, 'Since your last turn', false, 'since'))
       since.forEach((text, place) => lines.push(lineOf(seq + 0.02 + place / 1000, text, false, 'since')))
     }

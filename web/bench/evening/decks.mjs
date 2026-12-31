@@ -22,6 +22,23 @@ export function deck({ list, swap = {} }) {
   return { commanders: [commander], library: cards.map(([name, count]) => `${swap[name] ?? name}*${count}`) }
 }
 
+/** Four decks built for what they do (sacrifice, blink, copies, counters), game 18 of the judged games; a land stands for the card not played in full. */
+const BUILT = readFileSync(
+  path.resolve(import.meta.dirname, '../../../crates/mtg-testkit/tests/fixtures/judge_tables.tsv'),
+  'utf8',
+)
+  .split('\n')
+  .filter((line) => line.startsWith('18\t'))
+  .map((line) => {
+    const [, , , commanders, cards] = line.split('\t')
+    return {
+      commanders: commanders.split('|'),
+      library: cards
+        .split('|')
+        .map((card) => (card === 'Clockspinning' ? 'Island' : card.replace(/^(\d+)× (.*)$/, '$2*$1'))),
+    }
+  })
+
 /** The heads of a duel, sixty cards each: green and red creatures against white and blue flyers and answers. */
 const DUEL = [
   'Forest*13|Mountain*9|Evolving Wilds*2|Llanowar Elves*4|Grizzly Bears*4|Wood Elves*3|Kitchen Finks*3|Bloodbraid Elf*3|Acidic Slime*2|Lightning Bolt*4|Giant Growth*3|Prey Upon*2|Bonesplitter*2|Loxodon Warhammer*2|Garruk Wildspeaker*1|Banefire*1|Inferno Titan*2',
@@ -34,6 +51,10 @@ const precon = (from, count) =>
 /** What each kind of evening puts on the table: the decks from the person's on, and what the table itself holds. */
 export const KINDS = {
   commander: (from) => ({ format: 'commander', seats: precon(from, 4) }),
+  built: (from) => ({
+    format: 'commander',
+    seats: BUILT.map((_, place) => BUILT[(from + place) % BUILT.length]),
+  }),
   duel: (from) => ({ format: 'normal', seats: [DUEL[from % 2], DUEL[(from + 1) % 2]] }),
   // You and Cy against Bo and Di.
   giant: (from) => ({
@@ -66,8 +87,11 @@ export const KINDS = {
   }),
 }
 
-/** The height of a screen by its width; the last two are a phone, upright and on its side. */
-export const HEIGHTS = { 1400: 900, 1280: 720, 390: 844, 844: 390 }
+/** The height of a screen by its width: two laptops, a phone upright and on its side, a tablet upright and on its side. */
+export const HEIGHTS = { 1400: 900, 1280: 720, 390: 844, 844: 390, 820: 1180, 1180: 820 }
+
+/** A screen that is touched; the others have a mouse. */
+export const touched = (size) => size < 1200
 
 /** Six Commander games, then each kind of evening at each size: the kind, the size, the seed and whose deck is first. */
 export const GAMES = [
@@ -87,6 +111,19 @@ export const GAMES = [
       from: index,
     })),
   ),
+]
+
+/** The games only `hand.mjs` seats: built decks, and a tablet. */
+export const BY_HAND = [
+  ...[1400, 390, 820].map((size, from) => ({
+    id: `built-${size}`,
+    kind: 'built',
+    size,
+    seed: 7601 + from,
+    from,
+  })),
+  { id: 'commander-1180', kind: 'commander', size: 1180, seed: 7611, from: 3 },
+  { id: 'giant-820', kind: 'giant', size: 820, seed: 7612, from: 4 },
 ]
 
 /** Who sits where; the first is the person. */

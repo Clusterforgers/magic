@@ -17,13 +17,14 @@ type Told = Exclude<Event, string>
 
 const told = (entry: LogEntry): Event | null => ('Public' in entry.event ? entry.event.Public : null)
 
-const left = (event: Told, object: ObjectId): ZoneCause | null =>
-  'ZoneChanged' in event &&
-  event.ZoneChanged.object === object &&
-  (event.ZoneChanged.to === 'Exile' ||
-    (typeof event.ZoneChanged.to !== 'string' && 'Graveyard' in event.ZoneChanged.to))
-    ? event.ZoneChanged.cause
-    : null
+/** Why `event` put `object` into a graveyard or exile; a death by state-based actions comes as an event of its own. */
+function left(event: Told, object: ObjectId): ZoneCause | null {
+  if ('CreatureDied' in event)
+    return event.CreatureDied.object === object ? { StateBased: { Died: event.CreatureDied.cause } } : null
+  if (!('ZoneChanged' in event) || event.ZoneChanged.object !== object) return null
+  const { to, cause } = event.ZoneChanged
+  return to === 'Exile' || (typeof to !== 'string' && 'Graveyard' in to) ? cause : null
+}
 
 /** The spell or ability that resolves at the end of `events`, or resolved since the last pass (the log grants priority before it tells what state-based actions do). */
 function doing(events: readonly (Event | null)[], ended: boolean): ObjectId | undefined {

@@ -6,6 +6,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { powerToughness } from '../../cardModel'
+import { attackersOfViewer } from '../../combat/attacked'
 import { blocksAnswer, useBlockPreview } from '../../combat/forecast'
 import { withOwedBlocks } from '../../combat/owedBlocks'
 import { usePublishPending } from '../../combat/pending'
@@ -36,7 +37,7 @@ type Block = readonly [ObjectId, ObjectId]
  * block, a click on a blocker that blocks takes the block back, and another blocker chosen and the same attacker
  * clicked make a double block. A creature that may block several attackers stays chosen while it may block one more, a
  * click on an attacker it blocks takes that block back, and another click on it is the end of its blocks. The arrows say who blocks whom; no label is written on a card, except what an attacker
- * that needs several blockers still lacks. A creature a rule requires to block reads "Must block", starts on the
+ * that needs several blockers still lacks and that no creature of the viewer can block an attacker aimed at them. A creature a rule requires to block reads "Must block", starts on the
  * attacker it can block alone, cannot take its block back and keeps Confirm waiting until it blocks. Confirm sends the pairs, No blocks an empty answer.
  */
 export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ options }) => {
@@ -76,6 +77,12 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
   const attackersShown = useMemo(() => [...new Set([...attackers, ...inCombat])], [attackers, inCombat])
   const involved = useMemo(() => [...legal, ...attackers], [legal, attackers])
   const objects = useObjects(involved)
+  // Attackers at the viewer's side that no creature of theirs may block: a press on one does nothing, so it says why.
+  const atYou = usePlay(useShallow(attackersOfViewer))
+  const beyond = useMemo(
+    () => (legal.length === 0 ? [] : atYou.filter((attacker) => !attackers.includes(attacker))),
+    [legal, atYou, attackers],
+  )
   const byId = useMemo(() => {
     const found = new Map<ObjectId, ObjectView>()
     for (const object of objects) if (object !== undefined) found.set(object.id, object)
@@ -249,6 +256,9 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
       if (blockerLists.has(attacker)) continue
       written.set(attacker, { label: `Needs ${needed}+ blockers`, words: `needs ${blockersNeeded(needed)}` })
     }
+    for (const attacker of beyond) {
+      written.set(attacker, { label: 'No block', words: 'none of your creatures can block it' })
+    }
     for (const rule of broken) {
       written.set(rule.object, {
         label: rule.alone ? 'Alone' : 'Needs others',
@@ -274,6 +284,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     required,
     unblocking,
     unserved,
+    beyond,
     broken,
     extra,
   ])

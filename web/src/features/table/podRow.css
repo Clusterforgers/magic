@@ -104,3 +104,44 @@
 [data-terse]:not([data-short]) > [data-sign] {
   display: none;
 }
+
+/*
+ * While a seat is attacked its name line holds the attackers and the life the damage leaves as well. In a pod of a grid
+ * the clock and the timeouts give their room to the name then, which a glance has to find; they are back after combat.
+ * In the narrowest the mark of the chosen seat does too: its outline says the same.
+ */
+@container (max-width: 30rem) {
+  [data-slot='pod-head']:has(
+      [data-slot='attack-badge'],
+      [data-slot='life-forecast'],
+      [data-slot='walker-forecast']
+    )
+    [data-slot='pod-key']
+    > :is([data-slot='turn-time'], [data-slot='bank-mark']) {
+    display: none;
+  }
+}
+
+@container (max-width: 24rem) {
+  [data-slot='pod-head']:has([data-slot='attack-badge'], [data-slot='walker-forecast']) {
+    /* A team's pod has its badge there too: its dot and number are enough, and nobody counts a library in combat. */
+    & [data-slot='aim-mark'],
+    & [data-slot='team-badge'] [data-word],
+    & [data-slot='pod-key']:has([data-zone='hand']) > [data-zone='library'] {
+      display: none;
+    }
+  }
+}
+
+/* The tile of an attacked seat has no room for the name, the attackers and the damage: the damage says both. */
+@container tile (max-width: 13rem) {
+  [data-slot='attack-badge']:has(~ [data-slot='life-forecast']) {
+    display: none;
+  }
+}
+
+/* The same in the one row of a column on a low window, where the badge opens the list of the seat's zones. */
+[data-slot='pod-name-row']:has([data-slot='life-forecast'])
+  :is([data-slot='attack-badge'], [data-slot='pod-zones']:has([data-slot='attack-badge'])) {
+  display: none;
+}

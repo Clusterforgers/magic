@@ -25,3 +25,6 @@ export const CHOICE_OVER = 'data-choice-over'
 
 /** On the root while the decision sheet of a phone stands open over your board. */
 export const SHEET_OVER = 'data-sheet-over'
+
+/** On the root while a strip of tiles of full height stands under the top bar. */
+export const TILES_UNDER_BAR = 'data-tiles-under-bar'

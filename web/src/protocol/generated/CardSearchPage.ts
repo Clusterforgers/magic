@@ -20,4 +20,8 @@ page: number,
 /**
  * Cards per page after the cap; the last page may hold fewer.
  */
-per_page: number, };
+per_page: number, 
+/**
+ * Names close to a free text that found nothing, best first; each finds a card under the other criteria.
+ */
+suggestions?: Array<string>, };

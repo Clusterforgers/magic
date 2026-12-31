@@ -1,6 +1,6 @@
 /** Words for how a game ended: the headline for this seat, and what happened to each player. */
 import { shortCard } from '@/lib/shortCard'
-import { memberNames, teamLabel, teamMembers, teamOf, winningSeats } from '@/lib/teams'
+import { memberNames, teamLabel, teamMembers, teamName, teamOf, winningSeats } from '@/lib/teams'
 import type { Fall, GameResult, LossReason, PlayerId, PlayerView, Teams } from '@/protocol/generated'
 import { loopDrawLine as loopDrawText } from '@/features/table/loopText'
 import { sentenceCase, speak, VIEWER, voiced } from '@/features/table/speech'
@@ -131,6 +131,19 @@ function toldLosses(players: readonly PlayerView[], me: PlayerId | null): Player
   return lost.filter((player) => player.seat === me || (player.lost_turn ?? Infinity) === last)
 }
 
+/**
+ * The team that gave up, when `lost` is exactly a team that shares its life. One player's concession takes both out
+ * (CR 810.8a) and the view does not say whose it was, so the team is named and no player.
+ */
+function concededTeam(lost: readonly PlayerView[], teams: Teams | null | undefined): number | null {
+  const team = lost[0] === undefined ? null : teamOf(teams, lost[0].seat)
+  if (team === null || teams?.mode !== 'two_headed_giant') return null
+  const whole = teamMembers(teams, team).length === lost.length
+  return whole && lost.every((player) => player.lost === 'Conceded' && teamOf(teams, player.seat) === team)
+    ? team
+    : null
+}
+
 /** How `player` lost, as a phrase that follows their name; `name` names the seats, the viewer's own as "you". */
 const lossOf = (player: PlayerView, name: Names): string =>
   player.lost === null ? '' : describeLoss(player.lost, player.fall, { seat: player.seat, name })
@@ -149,9 +162,12 @@ export function describeResult(
   loopDraw?: readonly string[] | null,
 ): Outcome {
   const told = voiced(name, me)
-  const losses = toldLosses(players, me).map((player) =>
-    speak(`${told(player.seat)} ${lossOf(player, told)}`),
-  )
+  const lostNow = toldLosses(players, me)
+  const gaveUp = concededTeam(lostNow, teams)
+  const losses =
+    gaveUp === null
+      ? lostNow.map((player) => speak(`${told(player.seat)} ${lossOf(player, told)}`))
+      : [`${teamOf(teams, me ?? -1) === gaveUp ? 'Your team' : teamName(teams, gaveUp, name)} conceded`]
   const how = sentence(losses)
   if (result === 'Draw' && loopDraw != null)
     return { headline: 'The game is a draw', detail: `${loopDrawText(loopDraw)}.` }

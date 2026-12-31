@@ -48,7 +48,7 @@ export function ImageFace({ source, box, turned, stacked, imageSize, children, .
       data-turned={turned || undefined}
       className={cn(
         'relative block w-(--card-w) rounded-md',
-        // A turned picture stands at the top of its box.
+        // A turned card stands at the top of its box, as every face does, so its marks find it.
         turned ? 'h-[calc(var(--card-w)*5/7)] self-start' : 'h-(--card-h)',
         TAP_MOTION,
         box,
@@ -89,7 +89,7 @@ export function BackFace({ box, turned, label, ...overlay }: BackFaceProps) {
       data-back
       className={cn(
         'relative grid w-(--card-w) place-items-center',
-        turned ? 'h-[calc(var(--card-w)*5/7)]' : 'h-(--card-h)',
+        turned ? 'h-[calc(var(--card-w)*5/7)] self-start' : 'h-(--card-h)',
         TAP_MOTION,
         box,
       )}

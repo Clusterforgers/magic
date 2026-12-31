@@ -57,6 +57,15 @@ export function attackedSeat(state: PlayState): PlayerId | null {
   return seats.length === 0 ? null : Math.min(...seats)
 }
 
+/** The declared attackers aimed at the viewer or a planeswalker of theirs. */
+export function attackersOfViewer(state: PlayState): ObjectId[] {
+  const { seat } = state
+  return (state.view?.combat.attackers ?? []).flatMap(({ object, target }) => {
+    const at = 'Player' in target ? target.Player : state.objectsById[target.Planeswalker]?.controller
+    return at === seat ? [object] : []
+  })
+}
+
 /**
  * The inner edge of a pod or tile under attack, in every layout. An outline, since the pod's own shadow would hide a
  * ring; an outline that aims an attack (`defenderOutline`) comes after it and wins.

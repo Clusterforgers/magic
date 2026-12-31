@@ -152,6 +152,32 @@ describe('an answer of the viewer', () => {
     }
   })
 
+  it.each([
+    ['DeclareAttackers', LEAST_MS],
+    ['DeclareBlockers', LEAST_MS],
+    ['ChooseCards', LEAST_MS],
+    ['Priority', ROLL_MS],
+  ] as const)('a question of the kind %s leaves it standing for %i ms', (asks, stands) => {
+    const { store } = rolled(event)
+    const { pending } = store.getState()
+    if (pending === null) throw new Error('no question')
+    const kind = {
+      DeclareAttackers: { DeclareAttackers: { attackers: [] } },
+      DeclareBlockers: { DeclareBlockers: { blockers: [] } },
+      ChooseCards: { ChooseCards: { source: 1, from: [1, 2], min: 1, max: 1 } },
+      Priority: pending.decision.kind,
+    }[asks]
+    act(() =>
+      store.setState({
+        pending: { ...pending, id: pending.id + 1, decision: { ...pending.decision, kind } },
+      }),
+    )
+    wait(stands - 10)
+    expect(shown()).toBe(true)
+    wait(20)
+    expect(shown()).toBe(false)
+  })
+
   it('given before it came leaves it its whole time', () => {
     const { store } = rolled(event)
     act(() => store.setState({ answered: null }))
@@ -188,6 +214,40 @@ describe("a reveal of the viewer's own cards", () => {
       applyBatchToStore(table.store, batch)
     })
     expect(screen.queryByRole('region', { name: 'You reveal' }) !== null).toBe(stands)
+  })
+})
+
+describe('a reveal that comes with a question', () => {
+  it.each([
+    ['about the very cards is left out', true, false],
+    ['about other cards stands', false, true],
+  ] as const)('%s', (_, same, stands) => {
+    const table = renderTable({ seats: 2, options: { effects: true } })
+    const state = table.store.getState()
+    const { pending, view } = state
+    const [first, second] = (view?.objects ?? []).filter((object) => object.zone === 'Battlefield')
+    if (view === null || pending === null || first === undefined || second === undefined)
+      throw new Error('no question')
+    const batch = batchOf(view, {
+      from_seq: state.seq ?? 0,
+      events: [{ Public: { Revealed: { player: 1, cards: [first.id] } } }],
+    })
+    batch.table.turn.number += 1
+    const from = [same ? first.id : second.id]
+    act(() =>
+      table.store.setState({
+        pending: {
+          ...pending,
+          id: pending.id + 1,
+          decision: {
+            ...pending.decision,
+            kind: { ChooseCards: { source: first.id, from, min: 1, max: 1 } },
+          },
+        },
+      }),
+    )
+    act(() => void applyBatchToStore(table.store, batch))
+    expect(screen.queryByRole('region', { name: /reveals$/ }) !== null).toBe(stands)
   })
 })
 

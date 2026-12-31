@@ -51,7 +51,7 @@ export interface CoinMoment {
 /** One thing that stands over the table for a while. */
 export type Moment = RevealMoment | RollMoment | CoinMoment
 
-/** How long a reveal stands before it goes by itself, in ms; a click, Escape, Dismiss or the viewer's next answer ends it sooner. */
+/** How long a reveal stands before it goes by itself, in ms; a click, Escape, Dismiss the viewer's next answer or a question for attackers or blockers ends it sooner. */
 export const REVEAL_MS = 6000
 
 /** How long a die stands: the roll takes `ROLL_TICKS` ticks, the result stays the rest of the time, in ms. */

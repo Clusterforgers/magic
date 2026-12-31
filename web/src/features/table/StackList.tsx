@@ -316,7 +316,7 @@ export function StackRest({ quiet = false }: { quiet?: boolean }) {
     <div data-slot="stack-rest" className="grid gap-2">
       <Kicker lead={ordering ? 'Below them on the stack' : 'Below it on the stack'} />
       {count === 0 ? (
-        <p className="rounded-lg border border-dashed px-2.5 py-2 text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
+        <p className="rounded-lg border border-dashed px-2.5 py-2 text-[calc(0.8125rem*var(--reads,1))] leading-[1.385] text-muted-foreground">
           Nothing else is on the stack.
         </p>
       ) : (

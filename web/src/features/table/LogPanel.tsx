@@ -1,21 +1,23 @@
 import { anchor } from '@/features/learn/anchors'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { usePlay } from '@/features/game/gameContext'
+import { useGame, usePlay } from '@/features/game/gameContext'
+import type { PlayerId } from '@/protocol/generated'
 import { KeywordText } from './KeywordLater'
-
-/** The words of a log line between its symbols, keywords marked. */
-const keywords = (text: string) => <KeywordText text={text} />
+import { inName } from '@/lib/glossary/inName'
 import { cn } from '@/lib/utils'
 import { foldLog } from './logFold'
 import { fighterOf } from './fighter'
-import type { FoldedLine } from './logFold'
+import type { FoldedLine, Summaries } from './logFold'
 import { useSeatNamer, useViewerSeat } from './names'
 import { knownDoorFaces, usePrintedVersion } from './printed'
 import { doorNameOf } from './rooms'
 import { SeatDot } from './PodParts'
 import { bossOwner } from './campaign/bossAbilities'
 import { SymbolText } from './SymbolText'
+
+/** The words of a log line between its symbols, keywords marked but for those inside a card's name. */
+const keywords = (text: string) => <KeywordText text={text} skip={inName} />
 
 /** The card types of a permanent card: what a spell of another type is not. */
 const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker']
@@ -54,11 +56,22 @@ const LogLine = memo(function LogLine({ line }: { line: FoldedLine }) {
 // Within this many pixels of the bottom the log follows new lines; further up it stays where the reader is.
 const FOLLOW_SLACK = 24
 
+/** What each table's log said the others did, for each seat it was read from (`FoldOptions.summaries`). */
+const TOLD = new WeakMap<object, Summaries[]>()
+
+/** The summaries `session` has told `viewer` so far. */
+function summariesOf(session: object, viewer: PlayerId | null): Summaries {
+  const seats = TOLD.get(session) ?? []
+  TOLD.set(session, seats)
+  return (seats[viewer ?? 0] ??= new Map())
+}
+
 /**
  * The game log: one sentence for every event worth one and one line for each round of passes (`foldLog`), oldest
  * first, following the newest line unless scrolled up.
  */
 export function LogPanel() {
+  const { session } = useGame()
   const log = usePlay((state) => state.log)
   const objects = usePlay((state) => state.objectsById)
   const logNames = usePlay((state) => state.logNames)
@@ -92,10 +105,10 @@ export function LogPanel() {
           fighter: fighterOf(teams, (id) => objects[id]),
           boss: (id) => bossOwner(objects[id], players, seat),
         },
-        { seats, players, viewer },
+        { seats, players, viewer, summaries: summariesOf(session, viewer) },
       ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `printedVersion` tells that `knownDoorFaces` learned a card
-    [log, objects, logNames, seat, seats, players, teams, viewer, printedVersion],
+    [log, objects, logNames, seat, seats, players, teams, viewer, printedVersion, session],
   )
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)

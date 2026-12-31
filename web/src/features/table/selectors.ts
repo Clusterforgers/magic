@@ -115,10 +115,42 @@ export function seatCountOf(state: PlayState): number {
   return state.view?.players.length ?? state.seatCount ?? 0
 }
 
-/** The opponent to show large when nobody chose one; a number, so it needs no `useShallow`. */
+/** The value listed most often, the first of several; null for an empty list. */
+function mostOften(values: readonly PlayerId[]): PlayerId | null {
+  const counts = new Map<PlayerId, number>()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  const most = Math.max(0, ...counts.values())
+  return [...counts].find(([, count]) => count === most)?.[0] ?? null
+}
+
+/**
+ * The opponent a combat is fought with, whose creatures the viewer has to see: the player whose creatures attack the
+ * viewer or their side, else the player the viewer attacks; of several the one with the most of the attackers. Null
+ * outside combat. In Two-Headed Giant the attackers may be the teammate's of the active player.
+ */
+function combatFocusOf(view: StateView, objects: Objects, seat: PlayerId): PlayerId | null {
+  const mine = new Set([seat, ...teammates(view.house_rules?.teams, seat)])
+  const attacks = view.combat.attackers.flatMap(({ object, target }) => {
+    const from = objects[object]?.controller
+    const at = 'Player' in target ? target.Player : objects[target.Planeswalker]?.controller
+    return from === undefined || at === undefined ? [] : [{ from, at }]
+  })
+  const theirs = attacks.filter(({ from, at }) => mine.has(at) && !mine.has(from)).map(({ from }) => from)
+  return (
+    mostOften(theirs) ??
+    mostOften(attacks.filter(({ from, at }) => from === seat && !mine.has(at)).map(({ at }) => at))
+  )
+}
+
+/**
+ * The opponent to show large when nobody chose one: the one a combat is fought with, else the one the turn names
+ * (`defaultFocus`). A number, so it needs no `useShallow`.
+ */
 export function defaultFocusOf(state: PlayState): PlayerId | null {
   const { view, seat } = state
   if (view === null || seat === null) return null
+  const fought = combatFocusOf(view, state.objectsById, seat)
+  if (fought !== null) return fought
   const eliminated = view.players.filter((player) => player.lost !== null).map((player) => player.seat)
   return defaultFocus(view.players.length, seat, {
     active: view.turn.active,

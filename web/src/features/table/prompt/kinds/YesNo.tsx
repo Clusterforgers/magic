@@ -5,7 +5,16 @@ import type { AutoYield, NumberOptions, ObjectView } from '@/protocol/generated'
 import { commanderDestination, returnDetail, returnNoLabel, returnQuestion } from '../../commander'
 import { useDownfall } from '../../useDownfall'
 import { SymbolText } from '../../SymbolText'
-import { askerWords, howMuch, NO_KEY, payWords, YES_NO_KEYS, yesNoLabels, yesNoSentence } from '../choiceText'
+import {
+  askerWords,
+  howMuch,
+  NO_KEY,
+  noYesReason,
+  payWords,
+  YES_NO_KEYS,
+  yesNoLabels,
+  yesNoSentence,
+} from '../choiceText'
 import { rememberOutcome } from '../detail/runMemory'
 import { RunDots } from '../detail/RunDots'
 import { KeyHint } from '../KeyHint'
@@ -185,6 +194,12 @@ function PlainYesNo({
       text={
         <>
           {sentence}
+          {onlyNo ? (
+            <span data-slot="no-yes-reason" className="text-muted-foreground">
+              {' '}
+              {noYesReason(question, yes)}
+            </span>
+          ) : null}
           <span className="sr-only"> {onlyNo ? NO_KEY : YES_NO_KEYS}</span>
         </>
       }

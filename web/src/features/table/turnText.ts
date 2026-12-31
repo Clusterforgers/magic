@@ -240,7 +240,7 @@ export function describeMulligan(status: MulliganStatus, mulligans: number): str
 
 /**
  * What a seat is doing in the opening hands, in a few words for the line that lists every seat: "deciding",
- * "kept", "deciding · 1 mulligan taken", or "declares after Team 1" while a team that shares its turns waits for the
+ * "kept", "deciding · 1 mulligan taken", or "decides after Team 1" while a team that shares its turns waits for the
  * team ahead (`after`). Only what the table view says publicly: the status and the mulligans taken.
  */
 export function describeOpening(
@@ -249,7 +249,7 @@ export function describeOpening(
   after: string | null = null,
 ): string {
   const taken = mulligans === 0 ? '' : ` · ${mulligans} ${mulligans === 1 ? 'mulligan' : 'mulligans'} taken`
-  if (status === 'Deciding' && after !== null) return `declares after ${after}${taken}`
+  if (status === 'Deciding' && after !== null) return `decides after ${after}${taken}`
   if (typeof status !== 'string') return `kept, bottoming ${status.Bottoming}${taken}`
   switch (status) {
     case 'NeedsHand':

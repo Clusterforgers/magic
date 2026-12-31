@@ -90,7 +90,7 @@ test.describe('driver helpers', () => {
     await page.setContent(`
       <h2 data-slot="banner" data-turn="5" data-round="3">Your turn · Round 3 · Precombat main</h2>
       <div data-decision="Priority" data-decision-id="7">
-        <p data-slot="prompt-text">You have priority</p><button>Next: Combat</button><button aria-label="Attack with all" disabled><span>All</span></button>
+        <p data-slot="prompt-text">You have priority</p><button>Next: Combat</button><button aria-label="Choose all attackers" disabled><span>All</span></button>
       </div>
       <ul aria-label="Ada's hand">
         <li><button data-object-id="1" data-highlight="legal" aria-label="Forest, Basic Land">1</button></li>
@@ -110,10 +110,10 @@ test.describe('driver helpers', () => {
     // The badge words the round; the turn number is read from its data.
     expect(seen.banner).toBe('Your turn · Round 3 · Precombat main')
     expect(seen.turn).toBe(5)
-    // A button is named as the page names it: the combat bar's "All" is "Attack with all".
+    // A button is named as the page names it: the combat bar's "All" is "Choose all attackers".
     expect(seen.buttons).toEqual([
       { label: 'Next: Combat', disabled: false },
-      { label: 'Attack with all', disabled: true },
+      { label: 'Choose all attackers', disabled: true },
     ])
     expect(seen.hand).toEqual([{ id: '1', label: 'Forest, Basic Land', land: true }])
     expect(seen.command.map((c) => c.id)).toEqual(['2'])
@@ -203,7 +203,7 @@ test.describe('driver helpers', () => {
 
   test('an attack with one defender has no list to aim with', async ({ page }) => {
     await page.setContent(
-      '<div data-decision="DeclareAttackers" data-decision-id="3"><button>Attack with all</button></div>',
+      '<div data-decision="DeclareAttackers" data-decision-id="3"><button>Choose all attackers</button></div>',
     )
     expect(await aimAt(page, ['Ada'])).toBeNull()
   })

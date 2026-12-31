@@ -425,12 +425,12 @@
   }
 
   /*
-   * The dock with a choice of whom to attack needs two lines: what helps to choose, then the answers with the main one
-   * at the right end, where the pass button comes next.
+   * The dock of an attack keeps two lines, whomever it may go to and however many attack: what helps to choose, then the
+   * answers with the main one at the right end, where the pass button comes next.
    */
   &[data-home='dock']
     > [data-slot='combat-bar']
-    [data-slot='prompt-actions']:has(> [data-slot='native-select-wrapper']) {
+    [data-slot='prompt-actions']:has(> [data-slot='native-select-wrapper'], > [data-slot='attack-clear']) {
     flex-direction: row;
     justify-content: flex-end;
     &::before {

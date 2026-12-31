@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react'
 import { create, useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { clone, must } from '@/test-utils/batches'
-import type { StateView } from '@/protocol/generated'
+import type { CombatView, StateView } from '@/protocol/generated'
 import { buildFixture } from './dev/fixture'
 import { fixtureState } from './dev/devGame'
 import {
@@ -27,6 +27,7 @@ import {
 import type { PlayState } from '@/play/store'
 import { indexById } from '@/play/view'
 
+const NO_COMBAT: CombatView = { attackers: [], attackers_declared: false, blockers_declared: [] }
 const fixture = buildFixture({ seats: 4 })
 const state = fixtureState(fixture)
 
@@ -238,6 +239,7 @@ describe('seatCountOf and defaultFocusOf', () => {
   it('follows the active player, then the priority holder, then the next seat', () => {
     expect(defaultFocusOf(state)).toBe(1)
     const own = clone(must(state.view))
+    own.combat = NO_COMBAT
     own.turn.active = 0
     own.priority = { holder: 3, passed: [] }
     expect(defaultFocusOf(withView(own))).toBe(3)
@@ -245,8 +247,51 @@ describe('seatCountOf and defaultFocusOf', () => {
     expect(defaultFocusOf(withView(own))).toBe(1)
   })
 
+  it.each<[string, number, number[][], number]>([
+    ['the turn, with no attack', 1, [], 1],
+    ["the attackers of the active player's teammate", 1, [[3, 0]], 3],
+    [
+      'the player with the most attackers at you',
+      1,
+      [
+        [1, 0],
+        [3, 0],
+        [3, 0],
+      ],
+      3,
+    ],
+    ['the active player when the attack is at others', 1, [[1, 2]], 1],
+    ['the player you attack', 0, [[0, 2]], 2],
+    [
+      'the player you attack with the most',
+      0,
+      [
+        [0, 1],
+        [0, 3],
+        [0, 3],
+      ],
+      3,
+    ],
+  ])('follows %s', (_what, active, attacks, seat) => {
+    const own = clone(must(state.view))
+    own.turn.active = active
+    own.priority = { holder: active, passed: [] }
+    const pool = own.objects.filter((object) => object.zone === 'Battlefield')
+    own.combat = {
+      attackers: attacks.map(([from, at], index) => {
+        const attacker = must(pool[index])
+        attacker.controller = from ?? 0
+        return { object: attacker.id, target: { Player: at ?? 0 }, blocked: false, blockers: [] }
+      }),
+      attackers_declared: attacks.length > 0,
+      blockers_declared: [],
+    }
+    expect(defaultFocusOf(withView(own))).toBe(seat)
+  })
+
   it('skips an eliminated next seat and says nothing without a view or a seat', () => {
     const own = clone(must(state.view))
+    own.combat = NO_COMBAT
     own.turn.active = 0
     own.priority = null
     must(own.players[1]).lost = 'Conceded'

@@ -693,6 +693,10 @@ const MORE: [Event, string][] = [
     { ZoneChanged: { object: 3, from: { Library: 0 }, to: { Hand: 0 }, cause: 'Moved' } },
     "Forest goes to Ana's hand",
   ],
+  [
+    { ZoneChanged: { object: 1, from: { Library: 1 }, to: { Graveyard: 1 }, cause: 'Milled' } },
+    'Bo mills Grizzly Bears',
+  ],
   [{ ZoneChanged: { object: 3, from: 'Battlefield', to: 'Exile', cause: 'Moved' } }, 'Forest goes to exile'],
   [{ ZoneChanged: { object: 3, from: { Hand: 0 }, to: 'Exile', cause: 'Foretold' } }, 'Forest is foretold'],
   [{ ZoneChanged: { object: 3, from: { Hand: 0 }, to: 'Exile', cause: 'Plotted' } }, 'Forest is plotted'],

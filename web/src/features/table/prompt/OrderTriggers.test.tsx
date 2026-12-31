@@ -1,5 +1,5 @@
 /** Goal: for 2 to 6 triggers the list starts in the order the engine would take (the last to trigger on top, resolving first), Up and Down move a trigger one place and say where it went, the ends of the list have no move past them, focus stays on the button pressed, Default order puts the list back, Confirm order sends every trigger once in the order they go on the stack (the top of the list last) and sends once, and each row names its source and what it waits for and tells equal triggers apart; equal triggers next to each other are one row with their count, which moves as one, until the player shows each. */
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TriggerEntry } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -246,6 +246,16 @@ describe('the rows', () => {
     expect(
       within(rowOf(0)).getByRole('button', { name: `Move ${name}: When it dies (1) up` }),
     ).toBeInTheDocument()
+  })
+
+  it('name a token that died, which the view no longer holds, by the log', () => {
+    const { rowOf, store } = mount([
+      { source: { id: 999_998, counter: 0 }, ability: 1 },
+      { source: { id: must(sources[0]), counter: 0 }, ability: 0, when: 'When it dies' },
+    ])
+    act(() => store.setState((state) => ({ logNames: { ...state.logNames, 999998: 'Pest' } })))
+    expect(rowOf(0)).toHaveTextContent('Pest')
+    expect(rowOf(0)).not.toHaveTextContent('A card')
   })
 
   it('call a source the view does not hold "A card", and a trigger without words by its ability number', () => {

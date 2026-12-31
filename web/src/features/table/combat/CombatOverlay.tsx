@@ -194,6 +194,8 @@ export function CombatOverlay() {
   const stack = useStackArrows()
   const moved = useAttachLines()
   const effects = useEffectLines()
+  // The final table is a still picture: nobody attacks any more.
+  const over = usePlay((state) => state.result !== null)
   const lines = useMemo(
     () =>
       stack.length === 0 && moved.length === 0 && effects.length === 0
@@ -201,5 +203,5 @@ export function CombatOverlay() {
         : [...combat, ...stack, ...moved, ...effects],
     [combat, stack, moved, effects],
   )
-  return lines.length === 0 ? null : <Lines lines={lines} />
+  return over || lines.length === 0 ? null : <Lines lines={lines} />
 }

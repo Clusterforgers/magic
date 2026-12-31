@@ -25,7 +25,11 @@ const rootBlock = blockAfter(css, '\n:root {')
 const darkBlock = blockAfter(css, '\n.dark {')
 const root = declarations(rootBlock)
 const dark = declarations(darkBlock)
-const theme = declarations(blockAfter(css, '@theme inline'))
+// The type scale stands in a block of its own, whose values stay variables.
+const theme = new Map([
+  ...declarations(blockAfter(css, '@theme {')),
+  ...declarations(blockAfter(css, '@theme inline')),
+])
 
 const VARS: Record<Theme, Vars> = { light: root, dark: new Map([...root, ...dark]) }
 const MAPPINGS: readonly Mapping[] = ['clip', 'chroma']

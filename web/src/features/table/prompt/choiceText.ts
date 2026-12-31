@@ -22,6 +22,16 @@ export const YES_NO_KEYS = 'Press Y for yes or N for no.'
 /** The key of a question that only No answers. */
 export const NO_KEY = 'Press N for no.'
 
+/** The verbs of a Yes button that act on something of the player's, which may be missing. */
+const NEEDS_SOMETHING = /^(put|sacrifice|discard|exile|reveal|return|tap)\b/i
+
+/** Why Yes is greyed: the payment cannot be made, or there is nothing to do it with. */
+export function noYesReason(question: string, yes: string): string {
+  if (/^pay\b/i.test(yes) || /^pay\b/i.test(question)) return "You can't pay that."
+  const verb = NEEDS_SOMETHING.exec(yes) ?? NEEDS_SOMETHING.exec(question)
+  return verb === null ? "You can't do that now." : `You have nothing to ${(verb[1] ?? '').toLowerCase()}.`
+}
+
 /** The yes-or-no question: the engine's words after the asker, else a plain one. */
 export function yesNoSentence(asker: string, text: string): string {
   return `${asker}: ${text === '' ? 'do you want to do this?' : text}`

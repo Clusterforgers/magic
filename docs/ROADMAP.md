@@ -101,6 +101,14 @@ Round 5
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
+- [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team
+- [ ] (ui87b) "Pay for me" spends the lands whose color the hand does not need: Islands before Plains for a generic cost with a white card in hand, and never a land the spell targets
+- [ ] (ui87c) The question to cast a defeated battle names its back face (Awakened Skyclave), and a spell cast for free shows its card
+- [ ] (ui87d) A log opened after the game takes the height the window leaves and scrolls back to the first turn it holds
+- [ ] (ui87e) The team's incoming damage stands on both pods of a shared life, and the result names a team's fall once
+- [ ] (ui87f) The targets of a question to harm list the opponents' permanents before your own lands, each with its owner
+- [ ] (ui87g) The life a seat will have after an attack reads as such: "90 → 71" and not "→ 71" before the 90 (`LifeForecast.tsx`)
+- [ ] (ui87h) The hourglass by a clock says what a timeout is and what happens without one, at a press or a hover (`BankMark.tsx`)
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows

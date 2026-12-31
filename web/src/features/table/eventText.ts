@@ -153,7 +153,8 @@ function abilityOwner(n: EventNames, source: ObjectId, origin: AbilitySource | u
   return granter === undefined ? n.card(source) : granterName(granter)
 }
 
-const cards = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
+/** "1 card", "3 cards". */
+export const cards = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
 /** What a search found: "no cards" for none, so an empty search reads as one. */
 const found = (count: number): string => (count === 0 ? 'no cards' : cards(count))
 
@@ -1123,6 +1124,9 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
   }
   if ('ZoneChanged' in event) {
     const { object, from, to, cause } = event.ZoneChanged
+    // Whose library a card is milled from is the news: "is milled" alone leaves the four of a table guessing.
+    if (cause === 'Milled' && typeof from !== 'string' && 'Library' in from)
+      return line(`${n.seat(from.Library)} mills ${n.card(object)}`)
     const by = context?.resolving
     if (by !== undefined && by !== object) {
       const done = byResolving(by, n.card(object), from, to, cause, n)

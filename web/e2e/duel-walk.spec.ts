@@ -168,7 +168,7 @@ test('a counterspell, a combat trick and a sacrifice by hand, both seats reading
     await holdsPriority(second)
     await pass(second)
     await expect(sentence(first)).toContainText(`Choose the creatures that attack ${second.name}`)
-    await first.page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+    await first.page.getByRole('button', { name: 'Choose all attackers', exact: true }).click()
     await first.page.getByRole('button', { name: 'Confirm attack', exact: true }).click()
     await expect(banner(first)).toContainText('Declare attackers')
     await pass(first)

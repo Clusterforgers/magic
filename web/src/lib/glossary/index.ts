@@ -182,13 +182,19 @@ export interface Piece {
   term?: Term
 }
 
-/** Splits `text` into plain pieces and the keyword words it names, whole words only, longest name first. */
-export function pieces(text: string): Piece[] {
+/** Whether the match at `from` to `to` in `text` is no keyword. */
+export type Skip = (text: string, from: number, to: number) => boolean
+
+/**
+ * Splits `text` into plain pieces and the keyword words it names, whole words only, longest name first. `skip` says
+ * which matches are no keyword where they stand (`inName`, for a sentence that names cards).
+ */
+export function pieces(text: string, skip?: Skip): Piece[] {
   const out: Piece[] = []
   let at = 0
   for (const match of text.matchAll(WORDS)) {
     const term = termFor(match[0])
-    if (term === undefined) continue
+    if (term === undefined || skip?.(text, match.index, match.index + match[0].length) === true) continue
     if (match.index > at) out.push({ text: text.slice(at, match.index) })
     out.push({ text: match[0], term })
     at = match.index + match[0].length

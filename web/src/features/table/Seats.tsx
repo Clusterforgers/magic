@@ -28,6 +28,7 @@ import { FOLD_LANDS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useBoardFade } from './useBoardFade'
 import { useEdgeFade } from './useEdgeFade'
 import { useLeadInView } from './useLeadInView'
+import { TILES_UNDER_BAR, useRootMark } from './useRootMark'
 import { useContentBox } from './useZoneFit'
 import { GridCardContext, useGridCard } from './gridCard'
 
@@ -244,6 +245,7 @@ export function TileStrip({
 }: TileStripProps) {
   const strip = useRef<HTMLUListElement>(null)
   useLeadInView(strip, tiles[0])
+  useRootMark(TILES_UNDER_BAR, !line)
   return (
     <ul
       ref={strip}

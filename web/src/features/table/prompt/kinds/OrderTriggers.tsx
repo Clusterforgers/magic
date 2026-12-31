@@ -1,6 +1,7 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { useGame } from '@/features/game/gameContext'
+import { useGame, usePlay } from '@/features/game/gameContext'
 import type { ObjectView, TriggerEntry } from '@/protocol/generated'
 import { orderRule } from '../../autoSkips'
 import { RulesText } from '../../RulesText'
@@ -120,7 +121,11 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const entries = options.triggers
   const count = entries.length
   const sources = useObjects(useMemo(() => entries.map((entry) => entry.source.id), [entries]))
-  const names = useMemo(() => sources.map((source) => source?.name), [sources])
+  // A token that died is no longer on the table; the log still knows what it was.
+  const logged = usePlay(
+    useShallow((state) => entries.map((entry): string | undefined => state.logNames[entry.source.id])),
+  )
+  const names = useMemo(() => sources.map((source, at) => source?.name || logged[at]), [sources, logged])
   const seatName = useSeatNamer()
   // Whom each trigger is about, where its words alone do not tell it from another.
   const about = useMemo(() => aboutWords(entries, names, seatName), [entries, names, seatName])

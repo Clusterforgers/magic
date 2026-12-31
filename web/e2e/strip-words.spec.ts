@@ -53,3 +53,25 @@ for (const theme of ['light', 'dark'] as const)
     await expect(band.getByText('Escape cancels.')).toBeHidden()
     await context.close()
   })
+
+for (const [width, height] of [
+  [844, 390],
+  [390, 844],
+] as const)
+  test(`the reason that nothing can be played stands whole on its line at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&prompt=priority&turn=you`)
+    const line = page
+      .locator('[data-region="controls"] .prompt-sentence-clamp, .decision-home .prompt-sentence-clamp')
+      .first()
+    await expect(line).toBeVisible()
+    for (const words of ['No play: too little mana.', 'No play: land played, too little mana.']) {
+      const cut = await line.evaluate((one, text) => {
+        one.textContent = text
+        return one.scrollHeight - one.clientHeight
+      }, words)
+      expect(cut, words).toBeLessThanOrEqual(1)
+    }
+  })

@@ -42,11 +42,16 @@ export const byHandText = (card: string): string => `Apply ${card}'s text by han
 /** The players a sentence names one by one; more are counted. */
 const NAMED = 3
 
-/** "you", "you and Bo", "4 players": the seats Cy attacks, the viewer first. */
-function attackedWords(seats: readonly PlayerId[], viewer: PlayerId, name: Names): string {
+/** "you", "you and Bo", "you and Invasion of Zendikar", "4 players": what Cy attacks, the viewer first, `battles` last. */
+function attackedWords(
+  seats: readonly PlayerId[],
+  viewer: PlayerId,
+  name: Names,
+  battles: readonly string[],
+): string {
   if (seats.length > NAMED)
     return seats.includes(viewer) ? `you and ${seats.length - 1} others` : `${seats.length} players`
-  const words = seats.filter((seat) => seat !== viewer).map(name)
+  const words = [...seats.filter((seat) => seat !== viewer).map(name), ...battles]
   if (seats.includes(viewer)) words.unshift('you')
   const last = words.at(-1) ?? ''
   return words.length === 1 ? last : `${words.slice(0, -1).join(', ')} and ${last}`
@@ -72,10 +77,16 @@ export function momentLead(
   if (step !== 'DeclareAttackers' || !theirs) return ''
   const seats = attackers.flatMap(({ target }) => {
     const seat = 'Player' in target ? target.Player : objects[target.Planeswalker]?.controller
-    return seat === undefined ? [] : [seat]
+    return seat === undefined || seat === active ? [] : [seat]
+  })
+  // A battle the attacker controls themselves is no attack at a player.
+  const battles = attackers.flatMap(({ target }) => {
+    const battle = 'Player' in target ? undefined : objects[target.Planeswalker]
+    return battle?.controller === active ? [battle.name] : []
   })
   const attacked = [...new Set(seats)].sort((a, b) => a - b)
-  return attacked.length === 0 ? '' : `${name(active)} attacks ${attackedWords(attacked, viewer, name)}: `
+  if (attacked.length + battles.length === 0) return ''
+  return `${name(active)} attacks ${attackedWords(attacked, viewer, name, [...new Set(battles)])}: `
 }
 
 /**
@@ -132,8 +143,11 @@ export function priorityText(
   const pass = top === null ? 'go on' : 'let it resolve'
   if (can.length === 0) {
     return options.can_pass
-      ? // The reason stands in place of "go on", which the button says: the bar of a phone holds one of the two.
-        say(idle !== '' && top === null ? `nothing to play${idle}.` : `nothing to play${idle}; ${pass}.`)
+      ? // The reason stands in place of "go on", which the button says: the bar of a phone holds one of the two, in one
+        // line, so before a reason the lead is as short as it goes.
+        say(
+          `${idle.startsWith(':') ? 'no play' : 'nothing to play'}${idle}${idle !== '' && top === null ? '.' : `; ${pass}.`}`,
+        )
       : say('no legal move.')
   }
   return options.can_pass ? say(`${orList(can)}, or ${pass}.`) : say(`${orList(can)}.`)

@@ -199,7 +199,7 @@ test('a question at the table is kept, and answered beside the window', async ({
   await openAtTable(page, 'seats=2&prompt=attack&turn=you')
   const box = page.getByRole('textbox', { name: 'What did you want to do?' })
   await expect(box).toHaveValue('attack with a few of my creatures')
-  await page.getByRole('button', { name: 'Attack with all' }).click()
+  await page.getByRole('button', { name: 'Choose all attackers' }).click()
   await expect(windowOf(page)).toBeVisible()
   await expect(box).toHaveValue('attack with a few of my creatures')
 

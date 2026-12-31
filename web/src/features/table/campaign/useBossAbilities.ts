@@ -40,7 +40,7 @@ export function useDelveContent(enabled: boolean): DelveContent | null {
 export const KIND_WORDS: Record<BossAbilityKind, string> = {
   innate: 'Innate',
   phase: 'Phase now',
-  'next-phase': 'Next phase',
+  'next-phase': 'To come',
   modifier: 'This fight',
   relic: 'Boss relic',
   personality: 'Personality',

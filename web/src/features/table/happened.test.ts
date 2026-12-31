@@ -1,4 +1,4 @@
-// Goal: what cost the viewer life or a permanent since they last chose is told with its cause (the spell or ability that was resolving, combat with its creatures), one sentence a source and the newest first; what the viewer's own cards did, what paid for a cost, what came back and what fell on others stays out.
+// Goal: what cost the viewer life or a permanent since they last chose is told with its cause (the spell or ability that was resolving, combat with its creatures), one sentence a source and the newest first; what the viewer's own cards did, what paid for a cost, what came back and what fell on others stays out. A creature that dies of state-based actions counts, and a card returned to the hand is not called lost.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Event, ObjectId, PlayerId, Step, Zone } from '@/protocol/generated'
@@ -36,6 +36,8 @@ const moves = (object: number, back = false): Event =>
       cause: 'Destroyed',
     },
   }) as Event
+const dies = (object: number): Event =>
+  ({ CreatureDied: { object, cause: 'LethalDamage' } }) as unknown as Event
 const loses = (player: number, amount: number): Event => ({ LifeLost: { player, amount } })
 const gains = (player: number, amount: number): Event => ({ LifeGained: { player, amount } })
 const hits = (source: number, player: number, amount: number): Event => ({
@@ -95,6 +97,16 @@ describe('what happened since the viewer chose', () => {
       ],
       ["Cy's Goblin Trashmaster: −2 life, you lost Sol Ring.", 'Grave Tide: −5 life.'],
     ],
+    [
+      'creatures that die of it by state-based actions',
+      [put(1, 2), starts(ABILITY), ends(ABILITY), dies(6), dies(7), dies(3)],
+      ["Bo's Goblin Trashmaster: you lost Bear and Elf."],
+    ],
+    [
+      'the dead of combat by state-based actions',
+      [step('CombatDamage'), hits(3, 0, 1), dies(6)],
+      ['Combat: −1 life by Goblin, you lost Bear.'],
+    ],
     ['life lost and won back by one cause', [starts(10), loses(0, 1), gains(0, 1), ends(10)], []],
     ["the viewer's own card", [cast(0, 1), starts(1), loses(0, 2), moves(6), ends(1)], []],
     ['a payment', [step('Main1'), loses(0, 2), moves(9)], []],
@@ -104,13 +116,14 @@ describe('what happened since the viewer chose', () => {
     expect(say(events)).toEqual(words)
   })
 
-  it.each<[string, Zone, LogEntry['owners'], boolean]>([
-    ['a library, where nobody sees it any more', { Library: 0 }, undefined, true],
-    ['a hand', { Hand: 0 }, undefined, true],
-    ["another player's library", { Library: 1 }, undefined, false],
-    ['exile, its owner in the log', 'Exile', { 12: 0 }, true],
-    ["exile, another's by the log", 'Exile', { 12: 1 }, false],
-  ])('tells a permanent the page no longer knows that went to %s', (_what, to, owners, lost) => {
+  const LOST = 'you lost Raging Swordtooth'
+  it.each<[string, Zone, LogEntry['owners'], string]>([
+    ['a library, where nobody sees it any more', { Library: 0 }, undefined, LOST],
+    ['a hand', { Hand: 0 }, undefined, 'Raging Swordtooth back in your hand'],
+    ["another player's library", { Library: 1 }, undefined, ''],
+    ['exile, its owner in the log', 'Exile', { 12: 0 }, LOST],
+    ["exile, another's by the log", 'Exile', { 12: 1 }, ''],
+  ])('tells a permanent the page no longer knows that went to %s', (_what, to, owners, said) => {
     const log = [
       { seq: 0, event: { Public: starts(10) } },
       {
@@ -127,7 +140,7 @@ describe('what happened since the viewer chose', () => {
       owner: () => undefined,
       controller: () => undefined,
     })
-    expect(words).toEqual(lost ? ['Grave Tide: you lost Raging Swordtooth.'] : [])
+    expect(words).toEqual(said === '' ? [] : [`Grave Tide: ${said}.`])
   })
 
   it('starts after the last choice, but knows whose the spell from before it is', () => {

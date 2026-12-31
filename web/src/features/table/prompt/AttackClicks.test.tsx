@@ -41,14 +41,14 @@ describe('the clicks of an attack', () => {
     const [first] = options.map((option) => option.object) as [ObjectId]
     const t = table(2, options)
     expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
-    expect(t.button('Attack with all')).toBeEnabled()
+    expect(t.button('Choose all attackers')).toBeEnabled()
     await t.user.click(t.card(first))
     expect(t.marks().get(first)).toBe('selected')
     expect(t.card(first)).toHaveAttribute('aria-pressed', 'true')
     await t.user.click(t.card(first))
     expect(t.marks().get(first)).toBe('legal')
     expect(screen.queryByRole('button', { name: 'Confirm attack' })).toBeNull()
-    expect(t.button('Attack with all')).toBeEnabled()
+    expect(t.button('Choose all attackers')).toBeEnabled()
   })
 
   it('has a bar of icon buttons in one row and no list, panel or defender choice at two seats', () => {
@@ -59,7 +59,7 @@ describe('the clicks of an attack', () => {
       [...bar.querySelectorAll('button:not([data-slot="stops-button"])')].map((button) =>
         button.getAttribute('aria-label'),
       ),
-    ).toEqual(['Clear', 'Attack with all', 'No attack'])
+    ).toEqual(['Clear', 'Choose all attackers', 'No attack'])
     expect(screen.queryByRole('combobox', { name: 'Attack at' })).toBeNull()
     expect(t.container.querySelector('[data-defender]')).toBeNull()
   })
@@ -67,7 +67,7 @@ describe('the clicks of an attack', () => {
   it('attacks with all, clears, and answers No attack', async () => {
     const options = attackers(2, [{ Player: 1 }])
     const t = table(2, options)
-    await t.user.click(t.button('Attack with all'))
+    await t.user.click(t.button('Choose all attackers'))
     expect([...t.marks()].filter(([, mark]) => mark === 'selected')).toHaveLength(3)
     await t.user.click(t.button('Clear'))
     expect([...t.marks()].filter(([, mark]) => mark === 'selected')).toHaveLength(0)

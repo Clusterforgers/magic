@@ -396,7 +396,7 @@ export const SeatPanel = memo(function SeatPanel({
       {player.boss ? <BossChip compact={!line} /> : null}
       {player.spirit ? <SpiritMark compact={line} /> : null}
       {defender.state === 'chosen' ? (
-        <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+        <Crosshair aria-hidden="true" data-slot="aim-mark" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {/* A column gives the mark's room to the name: the pod at your own board needs no word for it. */}
       {flags.yours ? (

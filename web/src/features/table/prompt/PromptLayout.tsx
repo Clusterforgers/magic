@@ -624,6 +624,16 @@ export function PromptLayout({
             ref={markPrimary}
           >
             {clock}
+            {/* The panel says it to a screen reader; the eye is at the buttons. */}
+            {named ? (
+              <p
+                aria-hidden="true"
+                data-slot="dock-asks"
+                className="truncate text-right text-sm font-semibold"
+              >
+                Pay for {asker.shown}
+              </p>
+            ) : null}
             {answers}
           </div>,
           answersDock,

@@ -146,7 +146,7 @@ describe('a question only No answers', () => {
     const { yes, text } = mountOnlyNo()
     expect(yes()).toBeDisabled()
     expect(yes()).not.toHaveAttribute('aria-keyshortcuts')
-    expect(text()).toBe(`${sourceName}: Pay {2}? Press N for no.`)
+    expect(text()).toBe(`${sourceName}: Pay {2}? You can't pay that. Press N for no.`)
   })
 
   it.each([

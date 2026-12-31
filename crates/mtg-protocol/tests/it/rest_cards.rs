@@ -41,6 +41,7 @@ fn a_search_page_has_the_documented_wire_shape() {
         total: 1234,
         page: 2,
         per_page: 40,
+        suggestions: Vec::new(),
     };
     let value = serde_json::to_value(&page).unwrap();
     assert_eq!(
