@@ -52,7 +52,6 @@ Round 1
 
 Round 2
 
-- Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
 
 Round 3
@@ -60,6 +59,7 @@ Round 3
 - What round four found (the engine, by cause, up to three agents): jg5; about 16 h
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
 - Boss decks as printed (the corpus): clx8, dl1; about 2 h
+- : clsm1, clsm2, clsm3; about 3 h
 
 Round 4
 
@@ -79,6 +79,10 @@ Round 5
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
+
+Round 6
+
+- Leftovers of single cards (`resolve/`, look-at rights): cls1; about 1 h
 
 ## Cards
 
@@ -107,11 +111,8 @@ Round 5
 ## Table and prompts
 
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (uk2) A player sets the text size of the card preview, the panel and the log
-- [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team

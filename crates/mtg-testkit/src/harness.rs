@@ -186,6 +186,18 @@ pub fn play_game_with_bots(
     play_game_watched(setup, seed, options, bots, &mut |_| {})
 }
 
+/// 1 for a question of the order of replacement effects; it is asked only when two or more apply (CR 616.1).
+fn asks_an_order(decision: &Decision) -> Result<usize, FailureKind> {
+    let DecisionKind::ChooseReplacement(options) = &decision.kind else {
+        return Ok(0);
+    };
+    if options.candidates.len() < 2 {
+        let message = "an order of replacement effects was asked of fewer than two".to_owned();
+        return Err(FailureKind::BadEnding(message));
+    }
+    Ok(1)
+}
+
 /// [`play_game_with_bots`] with `watch` shown the engine as the game begins and after every answer.
 pub fn play_game_watched(
     setup: GameSetup,
@@ -233,15 +245,7 @@ pub fn play_game_watched(
             let message = format!("decision for unknown {:?}", decision.player);
             return Err(fail(FailureKind::BadEnding(message), engine.events()));
         };
-        if let DecisionKind::ChooseReplacement(options) = &decision.kind {
-            // The order is asked only when two or more effects apply (CR 616.1).
-            if options.candidates.len() < 2 {
-                let message =
-                    "an order of replacement effects was asked of fewer than two".to_owned();
-                return Err(fail(FailureKind::BadEnding(message), engine.events()));
-            }
-            replacement_asks += 1;
-        }
+        replacement_asks += asks_an_order(&decision).map_err(|kind| fail(kind, engine.events()))?;
         if matches!(decision.kind, DecisionKind::ChooseOption(_)) {
             option_asks += 1;
         }
