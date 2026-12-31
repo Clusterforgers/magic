@@ -4,7 +4,7 @@ import type { DevPanel } from './manual/panel/devPanel'
 import { panelOf } from './manual/panel/devPanel'
 import type { TableMode } from './layout'
 import { talkOf } from '@/features/chat/dev/talkOf'
-import { STEP_LABEL } from './turnText'
+import { STEP_LABEL } from './stepLabel'
 
 /** The step `?step=` names by its protocol name, in any case; looked up when asked, so nothing runs as the module loads. */
 const stepNamed = (name: string): Step | undefined =>

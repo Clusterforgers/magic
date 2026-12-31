@@ -57,6 +57,7 @@ mod mana_ability;
 pub mod mana_best;
 mod mana_bonus;
 mod mana_cost;
+mod mana_keep;
 mod mana_kinds;
 #[cfg(test)]
 mod mana_lands_first_tests;

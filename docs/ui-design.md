@@ -279,6 +279,7 @@ Every decision has one home that holds its question and answers; who asks and th
 
 - A board choice is answered by pressing the table: targets, cards on the table, a payment, attackers, blockers, damage. Priority is not one; it dims only unplayable hand cards.
 - In Focus mode a tile says how many legal targets its board holds; a press focuses the board.
+- A question that harms what it chooses (`AskingView.harms`: the bots' aim, worked out by the server) puts the likely targets first: a window opens with the opponents' cards in sight, each group named after its owner.
 - Marks and dimming are the viewer's own.
 
 #### Forecast

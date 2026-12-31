@@ -131,22 +131,39 @@ function toldLosses(players: readonly PlayerView[], me: PlayerId | null): Player
   return lost.filter((player) => player.seat === me || (player.lost_turn ?? Infinity) === last)
 }
 
-/**
- * The team that gave up, when `lost` is exactly a team that shares its life. One player's concession takes both out
- * (CR 810.8a) and the view does not say whose it was, so the team is named and no player.
- */
-function concededTeam(lost: readonly PlayerView[], teams: Teams | null | undefined): number | null {
-  const team = lost[0] === undefined ? null : teamOf(teams, lost[0].seat)
-  if (team === null || teams?.mode !== 'two_headed_giant') return null
-  const whole = teamMembers(teams, team).length === lost.length
-  return whole && lost.every((player) => player.lost === 'Conceded' && teamOf(teams, player.seat) === team)
-    ? team
-    : null
-}
-
 /** How `player` lost, as a phrase that follows their name; `name` names the seats, the viewer's own as "you". */
 const lossOf = (player: PlayerView, name: Names): string =>
   player.lost === null ? '' : describeLoss(player.lost, player.fall, { seat: player.seat, name })
+
+/**
+ * The losses as sentences without a full stop. A team that shares its life falls once, however many players it has: it
+ * is named as a whole, with the fall of the member whose loss says how. One player's concession takes both out
+ * (CR 810.8a) and the view does not say whose it was.
+ */
+function lossLines(
+  lost: readonly PlayerView[],
+  me: PlayerId | null,
+  teams: Teams | null | undefined,
+  name: Names,
+): string[] {
+  const told = voiced(name, me)
+  const fallen = new Set<number>()
+  return lost.flatMap((player) => {
+    const team = teamOf(teams, player.seat)
+    const members = lost.filter(({ seat }) => teamOf(teams, seat) === team)
+    const whole =
+      team !== null &&
+      teams?.mode === 'two_headed_giant' &&
+      members.length > 1 &&
+      members.length === teamMembers(teams, team).length
+    if (!whole) return [speak(`${told(player.seat)} ${lossOf(player, told)}`)]
+    if (fallen.has(team)) return []
+    fallen.add(team)
+    const teller = members.find(({ fall }) => fall !== undefined) ?? player
+    const who = teamOf(teams, me ?? -1) === team ? 'Your team' : teamName(teams, team, name)
+    return [`${who} ${speak(lossOf(teller, told))}`]
+  })
+}
 
 /**
  * Headline and detail of a finished game for the seat `me`; `players` may be empty when no view ever arrived. A team's
@@ -161,14 +178,8 @@ export function describeResult(
   teams?: Teams | null,
   loopDraw?: readonly string[] | null,
 ): Outcome {
-  const told = voiced(name, me)
   const lostNow = toldLosses(players, me)
-  const gaveUp = concededTeam(lostNow, teams)
-  const losses =
-    gaveUp === null
-      ? lostNow.map((player) => speak(`${told(player.seat)} ${lossOf(player, told)}`))
-      : [`${teamOf(teams, me ?? -1) === gaveUp ? 'Your team' : teamName(teams, gaveUp, name)} conceded`]
-  const how = sentence(losses)
+  const how = sentence(lossLines(lostNow, me, teams, name))
   if (result === 'Draw' && loopDraw != null)
     return { headline: 'The game is a draw', detail: `${loopDrawText(loopDraw)}.` }
   if (result === 'Draw') return { headline: 'The game is a draw', detail: how ?? 'Nobody won.' }

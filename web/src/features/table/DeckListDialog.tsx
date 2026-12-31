@@ -109,6 +109,8 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         className={cn(
           'min-w-0 text-xs',
           density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5',
+          // Beside the zone chips of a line it keeps a finger's 44 px, as they do (`ZoneButton`).
+          density === 'line' && 'pointer-coarse:min-w-11',
           libraryLevel(count) !== 'plain' && libraryTone(count),
         )}
       >
@@ -146,7 +148,7 @@ export function TileLibrary({ seat, line = false }: { seat: PlayerId; line?: boo
         data-list={list.whole ? 'whole' : 'public'}
         onClick={() => setOpen(true)}
         className={cn(
-          'grid h-full w-8 shrink-0 content-center justify-items-center gap-0.5 rounded-lg plaque text-xs font-medium tabular-nums ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
+          'grid h-full w-8 shrink-0 pointer-coarse:w-11 content-center justify-items-center gap-0.5 rounded-lg plaque text-xs font-medium tabular-nums ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
           libraryTone(count),
         )}
       >

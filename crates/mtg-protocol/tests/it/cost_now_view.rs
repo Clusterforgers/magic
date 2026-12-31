@@ -1,7 +1,8 @@
 //! Goal: where a rule draws the colors of a hero's costs anew (the Delves uber boss), the view of each card in their
 //! hand and command zone carries the cost they pay now beside the printed one, at tables of two to four seats; the
 //! field is left out for a card whose cost stays, for the boss's own cards and for a permanent, so other games keep
-//! their wire form. Every seat sees on each hero's view which color their costs stand for this round.
+//! their wire form. A split card in a hand carries the cost of each half, in the colors drawn, for the seats that see
+//! it, and no other card does. Every seat sees on each hero's view which color their costs stand for this round.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -16,6 +17,7 @@ use mtg_engine::rules::PlayerEffect;
 use mtg_engine::w6b_emblems::emblem_definition;
 use mtg_protocol::{ObjectView, StateView};
 use mtg_testkit::cards::{creature, land};
+use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
 
@@ -162,4 +164,33 @@ fn every_seat_sees_what_each_heros_colors_stand_for(#[values(2, 3, 4)] seats: us
             assert_eq!(shown, seat < seats - 1, "seat {seat} seen by {viewer}");
         }
     }
+}
+
+#[rstest]
+#[case::split("Commit // Memory", false, &["{3}{U}", "{4}{U}{U}"])]
+#[case::split_drawn_anew("Fire // Ice", true, &["{1}{R}", "{1}{U}"])]
+#[case::two_faces("Invasion of Zendikar // Awakened Skyclave", false, &[])]
+#[case::one_face("Grizzly Bears", false, &[])]
+fn a_split_card_carries_the_cost_of_each_half(
+    #[case] name: &str,
+    #[case] rule: bool,
+    #[case] costs: &[&str],
+    #[values(2, 4)] seats: usize,
+) {
+    let mut scenario = Scenario::new(seats).hand(0, [card(name).unwrap()]);
+    if rule {
+        // Without a commander nothing is drawn anew: each half keeps its printed cost.
+        scenario = scenario.emblems(seats - 1, [unmaker()]);
+    }
+    let driver = Driver::from_scenario(scenario).unwrap();
+    // Only a split card is seen by both its names; another with two faces by the front one.
+    let shown = match name.split_once(" // ") {
+        Some((front, _)) if costs.is_empty() => front,
+        _ => name,
+    };
+    let view = seen(&driver, 0, shown);
+    let halves: Vec<String> = view.halves.iter().map(ToString::to_string).collect();
+    assert_eq!(halves, costs);
+    let json = serde_json::to_value(&view).unwrap();
+    assert_eq!(json.get("halves").is_some(), !costs.is_empty());
 }

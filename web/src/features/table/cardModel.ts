@@ -207,6 +207,26 @@ export function costPips(cost: ManaCost): ManaPip[] {
   return pips.length > 0 ? pips : [{ key: 'zero', tone: 'generic', text: '0', symbol: '0', name: 'zero' }]
 }
 
+/** Stands between the costs of the two halves of a split card. */
+const OR: ManaPip = { key: 'or', tone: 'generic', text: '/', symbol: '/', name: 'or' }
+
+/**
+ * The symbols of what the card costs its owner now: for a split card the cost of each half, one of which is cast
+ * (CR 709.3a), with a stroke between them. Null for a card without a cost.
+ */
+export function pricePips(
+  object: Pick<ObjectView, 'mana_cost' | 'cost_now' | 'halves'>,
+): readonly ManaPip[] | null {
+  if (object.halves !== undefined && object.halves.length > 1) {
+    return object.halves.flatMap((half, at) => {
+      const pips = costPips(half).map((pip) => ({ ...pip, key: `${at}-${pip.key}` }))
+      return at === 0 ? pips : [{ ...OR, key: `or-${at}` }, ...pips]
+    })
+  }
+  const cost = costNow(object)
+  return cost === null ? null : costPips(cost)
+}
+
 /** A cost as written on a card, such as '{2}{U}{R}' or '{2}{W/P}'. */
 export function costText(cost: ManaCost): string {
   return costPips(cost)
@@ -551,15 +571,12 @@ export function cardLabel(
   const numbers = powerToughness(object)
   if (numbers !== null) parts.push(numbers)
   if (seen.states !== true) parts.push(...states)
-  const cost = costNow(object)
+  const cost = pricePips(object)
   if (cost !== null) {
-    const spoken = (pips: ManaCost) =>
-      costPips(pips)
-        .map((pip) => pip.name)
-        .join(', ')
+    const spoken = (pips: readonly ManaPip[]) => pips.map((pip) => pip.name).join(', ')
     parts.push(`cost ${spoken(cost)}`)
     if (object.cost_now !== undefined && object.mana_cost !== null) {
-      parts.push(`printed cost ${spoken(object.mana_cost)}`)
+      parts.push(`printed cost ${spoken(costPips(object.mana_cost))}`)
     }
   }
   if (seen.type !== true) parts.push(...type)

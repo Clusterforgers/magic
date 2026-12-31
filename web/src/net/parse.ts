@@ -26,7 +26,6 @@ import type {
   EventView,
   ForecastDamage,
   FullControlMode,
-  GameResult,
   LobbySeat,
   LogName,
   ObjectKind,
@@ -37,7 +36,6 @@ import type {
   Why,
   PlayerForecast,
   PlayerView,
-  SeatDeck,
   ServerMessage,
   StateView,
   Target,
@@ -62,9 +60,10 @@ import type {
   YieldUntil,
 } from '@/protocol/generated'
 import { isChatLine, isChatLines, isChatPerson, isChatReactions, isChatRefusal } from './talkFrames'
-import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
+import { isCount, isFlag, isInt, isListOf, isOneKey, isRecord, isText } from './check'
 import { withWholeObjects, wholeObjects } from './alike'
 import { isTeams, readHouseRules } from './houseRules'
+import { isGameResult, readSeatDeck } from './seatFacts'
 import { isOptionalForecast } from './stackForecast'
 
 /** Frames longer than this many characters are dropped unread; the biggest real message is a snapshot of about 50 KB. */
@@ -298,7 +297,6 @@ const isLogName = (value: unknown): value is LogName =>
   isRecord(value) && isCount(value.object) && isText(value.name) && value.name !== ''
 // An externally tagged enum value: a bare name for a unit variant, a one-key object for the others.
 const isTag = (value: unknown): boolean => isText(value) || isRecord(value)
-const isOneKey = (value: Record<string, unknown>): boolean => Object.keys(value).length === 1
 
 function isZone(value: unknown): boolean {
   return isRecord(value) && isCount(value.count) && (value.cards === null || isIdList(value.cards))
@@ -332,13 +330,6 @@ function isAttacker(value: unknown): value is AttackerView {
     isTag(value.target) &&
     isFlag(value.blocked) &&
     isIdList(value.blockers)
-  )
-}
-
-/** True for a game result: `"Draw"`, `{ Winner: seat }` or `{ Team: team }`. */
-export function isGameResult(value: unknown): value is GameResult {
-  return (
-    value === 'Draw' || (isRecord(value) && isOneKey(value) && (isCount(value.Winner) || isCount(value.Team)))
   )
 }
 
@@ -503,18 +494,6 @@ function isObjectView(value: unknown): value is ObjectView {
 /** True for a whole `StateView` (the table plus its objects) as a snapshot or a fixture carries it. */
 export function isStateView(value: unknown): value is StateView {
   return isRecord(value) && isListOf(value.objects, isObjectView) && isTableView(value)
-}
-
-/**
- * The deck a seat shows the table: its name and format, how many cards are played by hand and how many rules of the
- * format it breaks (a server from before that warning sends none, read as zero). Null when a fact is missing.
- */
-export function readSeatDeck(value: unknown): SeatDeck | null {
-  if (!isRecord(value) || !isText(value.name) || !isText(value.format) || !isCount(value.manual_cards))
-    return null
-  const warnings = value.warnings === undefined ? 0 : value.warnings
-  if (!isCount(warnings)) return null
-  return { name: value.name, format: value.format, manual_cards: value.manual_cards, warnings }
 }
 
 /** A seat of the lobby as the wire may send it; the deck is read on its own. */

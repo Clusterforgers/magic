@@ -90,7 +90,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 | Accessibility faults        | elements axe-core faults (WCAG 2 A and AA) on the start screen                   | less   | 1                 | 0.2              |
 | Contrast faults             | those of them that are about contrast                                            | less   | 1                 | 0.2              |
 | Smallest side pressed       | the smaller exposed side of the smallest target on the path                      | more   | 4 px              | 2 px             |
-| Controls under 44 px        | on the start screen, touch only                                                  | less   | 1                 | 0.5              |
+| Controls under 44 px        | on the start screen, touch only; none under a window                              | less   | 1                 | 0.5              |
 | First click right           | readers                                                                          | more   | 25 points         | 5 points         |
 | Question understood         | readers                                                                          | more   | 25 points         | 5 points         |
 

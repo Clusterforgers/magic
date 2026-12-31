@@ -122,6 +122,11 @@ describe('groupByController', () => {
     expect(groupByController([3], ALL, objects)).toEqual([{ seat: 2, cards: [3] }])
   })
 
+  it('puts the seats named first in front, and labels even one player’s list then', () => {
+    expect(groupByController(ALL, ALL, objects, [2, 1]).map(({ seat }) => seat)).toEqual([2, 1, 0])
+    expect(groupByController([2, 5], [2, 5], objects, [])).toEqual([{ seat: 0, cards: [2, 5] }])
+  })
+
   it('does not group cards whose views are missing', () => {
     expect(groupByController([7, 8], [7, 8], new Map())).toEqual([{ seat: null, cards: [7, 8] }])
   })

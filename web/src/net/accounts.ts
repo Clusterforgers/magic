@@ -21,7 +21,7 @@ import type {
 } from '@/protocol/generated'
 import type { Fetch } from './api'
 import { isCount, isListOf, isRecord, isText } from './check'
-import { isGameResult } from './parse'
+import { isGameResult } from './seatFacts'
 import { isGameOrigin } from './parseLobbies'
 
 // A `Record` over every code, so a code added in Rust (and so to the generated union) stops this file compiling.

@@ -1,4 +1,4 @@
-// Goal: the answers of an attack stand in one place however many creatures attack and however many players there are to attack: "No attack" is never where "Attack" was a press ago.
+// Goal: the answers of an attack stand in one place however many creatures attack and however many players there are to attack: "No attack" is never where "Attack" was a press ago; from one attacker to the next it, "Clear" and the panel's top edge stay where they are.
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
@@ -35,9 +35,22 @@ for (const [width, height] of [
             list.dataset['slot'] = 'gone'
             list.style.display = 'none'
           })
-      const seen: { main: Spot; none: Spot }[] = []
+      const box = (selector: string): Promise<Spot> =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((element) => {
+            const { left, right, top } = element.getBoundingClientRect()
+            return { left, right, top }
+          })
+      const seen: { main: Spot; none: Spot; clear: Spot; panel: Spot }[] = []
       const read = async (): Promise<void> =>
-        void seen.push({ main: await spot('main'), none: await spot('other') })
+        void seen.push({
+          main: await spot('main'),
+          none: await spot('other'),
+          clear: await box('[data-slot="attack-clear"]'),
+          panel: await box('[data-slot="decision-line"]'),
+        })
       await read()
       const chosen = page.locator('[data-area="own"] button[data-highlight="selected"]')
       for (const count of [1, 2]) {
@@ -55,4 +68,8 @@ for (const [width, height] of [
         expect(now.main.right).toBeCloseTo(first?.main.right ?? NaN, 0)
         expect(now.main.top).toBeCloseTo(first?.main.top ?? NaN, 0)
       }
+      const [, one, two] = seen
+      expect(two?.none, 'No attack stands still').toEqual(one?.none)
+      expect(two?.clear, 'Clear stands still').toEqual(one?.clear)
+      expect(two?.panel.top, 'the panel keeps its height').toBeCloseTo(one?.panel.top ?? NaN, 0)
     })

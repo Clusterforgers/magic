@@ -591,7 +591,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       ) : several && aim !== undefined ? (
         <NativeSelect
           size="sm"
-          className="max-w-44"
+          // Gives way to the buttons beside it, so they share one line: a second one covers the board on a low window.
+          className="max-w-44 min-w-28 flex-1"
           aria-label="Attack at"
           value={targetKey(aim)}
           onChange={(event) => pickAim(event.target.value)}
@@ -624,6 +625,17 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           onClick={allAt}
         />
       ) : null}
+      {/* Before Clear, which keeps its place as this comes and goes. */}
+      {declared.length === 0 || left.length === 0 ? null : (
+        <BarButton
+          variant="outline"
+          icon={Swords}
+          label="Choose all attackers"
+          {...allAnchor}
+          word="All"
+          onClick={attackWithAll}
+        />
+      )}
       <BarButton
         data-slot="attack-clear"
         variant="outline"
@@ -660,16 +672,6 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
             onClick={() => setBuilding(null)}
           />
         </>
-      )}
-      {declared.length === 0 || left.length === 0 ? null : (
-        <BarButton
-          variant="outline"
-          icon={Swords}
-          label="Choose all attackers"
-          {...allAnchor}
-          word="All"
-          onClick={attackWithAll}
-        />
       )}
       {exertable.map((object, index) => {
         const name = exertableCreatures[index]?.name ?? 'creature'
@@ -727,6 +729,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           {...anchor('attack.confirm')}
           word={declared.length > 1 ? `Attack (${declared.length})` : 'Attack'}
           keepWord
+          // As wide for one attacker as for nine, so No attack beside it stands still.
+          className="min-w-27"
           disabled={declared.length === 0 || brokenJoins(options.joins, declaredIds).length > 0}
           style={settling ? { pointerEvents: 'none' } : undefined}
           onClick={() => {

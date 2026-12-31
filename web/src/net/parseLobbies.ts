@@ -20,7 +20,7 @@ import type {
 } from '@/protocol/generated'
 import { isCount, isFlag, isListOf, isRecord, isText } from './check'
 import { isTeams, readHouseRules } from './houseRules'
-import { isGameResult, readSeatDeck } from './parse'
+import { isGameResult, readSeatDeck } from './seatFacts'
 
 const VISIBILITIES: Record<Visibility, true> = { public: true, invite: true }
 

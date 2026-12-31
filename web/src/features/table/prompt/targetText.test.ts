@@ -9,6 +9,7 @@ import {
   distinctTargets,
   fitsTaxes,
   fitsTotal,
+  likelySeats,
   objectWords,
   possessive,
   sameTarget,
@@ -237,5 +238,16 @@ describe('opponentsFirst', () => {
   ])('puts seats %j as seat %s with allies %j sees them at %j', (seats, self, allies, order) => {
     const players = seats.map((Player) => ({ Player }))
     expect(opponentsFirst(players, self, allies).map(({ Player }) => Player)).toEqual(order)
+  })
+})
+
+describe('likelySeats', () => {
+  it.each([
+    [true, [0, 1, 0, 2, 1], 0, [], [1, 2, 0]],
+    [true, [0, 1, 2, 3], 1, [3], [2, 0, 3, 1]],
+    [true, [1], 0, [], [1]],
+    [false, [0, 1, 2], 0, [], []],
+  ])('harm %s of seats %j seen by %s with allies %j names %j', (harms, seats, self, allies, order) => {
+    expect(likelySeats(harms, seats, self, allies)).toEqual(order)
   })
 })

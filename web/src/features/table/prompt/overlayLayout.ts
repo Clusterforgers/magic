@@ -24,7 +24,7 @@ export const SCROLLBAR_PX = 16
 const CARD_RATIO = 7 / 5
 
 /** What a seat's label over its block takes, in px, gap included. */
-const LABEL_PX = 24
+export const LABEL_PX = 24
 
 /** The card widths of a window, in px. */
 interface CardSizes {
@@ -138,22 +138,30 @@ export interface CardGroup {
 /**
  * The cards in groups by the seat that controls them, seats in order and each group in the order it was given; one
  * group without a seat where `whole` (every card on offer) has one controller or none known, so a single player's list
- * carries no labels, and a search that narrows `cards` to one seat keeps that seat's label.
+ * carries no labels, and a search that narrows `cards` to one seat keeps that seat's label. `first` names the seats
+ * that stand before the others, in their order, and with it one player's list is labelled too: whose the targets are
+ * is part of the choice.
  */
 export function groupByController(
   cards: readonly ObjectId[],
   whole: readonly ObjectId[],
   objects: ReadonlyMap<ObjectId, ObjectView | undefined>,
+  first?: readonly PlayerId[],
 ): CardGroup[] {
   const controllerOf = (id: ObjectId): PlayerId | undefined => objects.get(id)?.controller
   const seats = new Set(whole.map(controllerOf).filter((seat) => seat !== undefined))
-  if (seats.size < 2) return [{ seat: null, cards: [...cards] }]
+  if (seats.size < (first === undefined ? 2 : 1)) return [{ seat: null, cards: [...cards] }]
   const groups = new Map<PlayerId | null, ObjectId[]>()
   for (const id of cards) {
     const seat = controllerOf(id) ?? null
     groups.set(seat, [...(groups.get(seat) ?? []), id])
   }
+  const place = (seat: PlayerId | null): number => {
+    if (seat === null) return Number.MAX_SAFE_INTEGER
+    const at = first?.indexOf(seat) ?? -1
+    return at < 0 ? (first?.length ?? 0) + seat : at
+  }
   return [...groups]
-    .sort(([a], [b]) => (a ?? Number.MAX_SAFE_INTEGER) - (b ?? Number.MAX_SAFE_INTEGER))
+    .sort(([a], [b]) => place(a) - place(b))
     .map(([seat, grouped]) => ({ seat, cards: grouped }))
 }

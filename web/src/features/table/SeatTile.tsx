@@ -259,7 +259,6 @@ export const SeatTile = memo(function SeatTile({
           <AttackBadges seat={seat} />
           <SeatForecast seat={seat} />
           <WalkerForecast seat={seat} short />
-          <LifeForecast seat={seat} />
           {eliminated ? (
             <SeatOut as="span" seat={seat} className="text-lg leading-6 font-semibold" />
           ) : (
@@ -281,6 +280,7 @@ export const SeatTile = memo(function SeatTile({
               {lifeFigure(player.life).text}
             </LifeFx>
           )}
+          <LifeForecast seat={seat} />
         </span>
       </span>
       {/* What does not fit is not drawn and the "+N" at the end counts it; the spoken name has it all. */}
@@ -337,7 +337,7 @@ export const SeatTile = memo(function SeatTile({
               {zones.filter((one) => !['hand', 'library', 'graveyard'].includes(one)).map(zone)}
               <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
               {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
-              <BankMark seat={seat} />
+              <BankMark seat={seat} plain />
               <TurnTimeMark seat={seat} />
               <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="tile" />
               <TaxChips chips={chips.tax} density="tile" />

@@ -165,6 +165,7 @@ mod p166_cards;
 mod p170_cards;
 mod pay_parts;
 mod pay_unless;
+mod payment_keeps_the_next;
 mod persistent_mana;
 mod plot;
 mod promise_of_loyalty;

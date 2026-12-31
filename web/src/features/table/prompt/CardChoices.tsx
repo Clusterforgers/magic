@@ -17,7 +17,7 @@ import { useChoiceOverlay, useOverlayRoom } from './choiceOverlay'
 import { useDrawnCards } from './drawnCards'
 import { usePickOnBoard } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
-import { groupByController, overlayLayout, SCROLLBAR_PX } from './overlayLayout'
+import { groupByController, LABEL_PX, overlayLayout, SCROLLBAR_PX } from './overlayLayout'
 import type { CardGroup } from './overlayLayout'
 import { PromptContext } from './PromptContext'
 import { numberKey } from './choiceText'
@@ -104,6 +104,8 @@ export interface CardChoicesProps {
   single?: boolean
   /** Every card stands alone, equal or not (targets that each get a share of an amount). */
   alone?: boolean
+  /** The seats whose cards stand first in a window, in order; given, also one player's cards stand under their name. */
+  seats?: readonly PlayerId[]
 }
 
 /** The card a focused element belongs to, or null. */
@@ -143,6 +145,7 @@ export function CardChoices({
   twins,
   single = false,
   alone = false,
+  seats,
 }: CardChoicesProps) {
   // Equal cards stand once with their count; from here on a card of the list is the first of its group.
   const equal = useMemo(
@@ -226,14 +229,16 @@ export function CardChoices({
   const room = useOverlayRoom()
   const groups = useMemo(
     () =>
-      host === null ? [{ seat: null, cards: [...visible] }] : groupByController(visible, cards, objects),
-    [host, visible, cards, objects],
+      host === null
+        ? [{ seat: null, cards: [...visible] }]
+        : groupByController(visible, cards, objects, seats),
+    [host, visible, cards, objects, seats],
   )
   const shown = useMemo(() => groups.flatMap((group) => group.cards), [groups])
   // The panel is laid out for the whole list, so it keeps its size while a search narrows the cards in it.
   const whole = useMemo(
-    () => (host === null ? [] : groupByController(cards, cards, objects)),
-    [host, cards, objects],
+    () => (host === null ? [] : groupByController(cards, cards, objects, seats)),
+    [host, cards, objects, seats],
   )
   const layout = useMemo(
     () =>
@@ -244,7 +249,9 @@ export function CardChoices({
             whole.map((group) => group.cards.length),
             (filtering ? SEARCH_PX : 0) +
               (lead === undefined || lead === null ? 0 : LEAD_PX) +
-              (onBoard && !filtering ? HEAD_PX : 0),
+              (onBoard && !filtering ? HEAD_PX : 0) +
+              // One player's cards under their name: the layout counts the names of two players and more.
+              (whole.length === 1 && whole[0]?.seat !== null ? LABEL_PX : 0),
           ),
     [host, room, whole, filtering, lead, onBoard],
   )

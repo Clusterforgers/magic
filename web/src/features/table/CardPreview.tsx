@@ -14,7 +14,7 @@ import { BY_HAND_TITLE } from '@/lib/byHand'
 import { READ_IT, UNVERIFIED_MEANING } from '@/lib/toRead'
 import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
-import { costPips, costText, typeLine } from './cardModel'
+import { costPips, costText, pricePips, typeLine } from './cardModel'
 import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
 import { makersOf, tapsFor } from './manaMade'
 import { ManaPips } from './ManaPips'
@@ -295,6 +295,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const { dock, beside } = fit
   const wide = (fit.info ?? 0) > 0
   const doors = links.doors
+  const price = pricePips({ mana_cost: object.mana_cost, ...(object.halves && { halves: object.halves }) })
   const mana = other ? null : tapsFor(object)
   // An ability on the stack is told by its summary; the card drawn is its source, whose other rules stay out.
   const ability = held.kind === 'Ability'
@@ -449,11 +450,13 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
               {other ? (face?.type_line ?? '') : typeLine(object)}
             </p>
           </div>
-          {object.mana_cost === null || other ? null : (
+          {price === null || other ? null : (
             <span data-slot="preview-cost" className="mt-0.5 shrink-0">
-              <span className="sr-only">Mana cost: {costText(object.mana_cost)}</span>
+              <span className="sr-only">
+                Mana cost: {price.map((pip) => (pip.symbol === '/' ? ' or ' : `{${pip.symbol}}`)).join('')}
+              </span>
               <ManaPips
-                pips={costPips(object.mana_cost)}
+                pips={price}
                 sizeClass="size-4.5 text-xs"
                 label="Mana cost"
                 className="[&]:inline-flex"

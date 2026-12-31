@@ -167,7 +167,7 @@ describe('describeResult for teams', () => {
       1,
       [null, null, 'ZeroLife', 'ZeroLife'],
       'Your team won',
-      'Team 1 wins — Ana & Bo. Cy ran out of life and Di ran out of life.',
+      'Team 1 wins — Ana & Bo. Team 2 (Cy & Di) ran out of life.',
     ],
     [
       'a loser of Teams',
@@ -193,12 +193,39 @@ describe('describeResult for teams', () => {
       'Your team won',
       'Team 1 wins — Ana & Bo. Team 2 (Cy & Di) conceded.',
     ],
+    [
+      'a head whose team ran out of its one life',
+      GIANT,
+      2,
+      [null, null, 'ZeroLife', 'ZeroLife'],
+      'You lost',
+      'Team 1 wins — Ana & Bo. Your team ran out of life.',
+    ],
+    [
+      'the heads who took the one life of the other team',
+      GIANT,
+      1,
+      [null, null, 'ZeroLife', 'ZeroLife'],
+      'Your team won',
+      'Team 1 wins — Ana & Bo. Team 2 (Cy & Di) ran out of life.',
+    ],
     ['a game seen by nobody', ALTERNATE, null, [], 'Team 1 wins — Ana & Cy', null],
     ['a table whose teams are not known', null, 0, [], 'Team 1 wins', null],
   ]
   it.each(cases)('%s', (_what, teams, me, lost, headline, detail) => {
     expect(describeResult({ Team: 0 }, me, name, players(...lost), teams)).toEqual({ headline, detail })
   })
+})
+
+it.each<[number, string]>([
+  [2, "Your team fell to Ana's attack for 12."],
+  [3, "Your team fell to Ana's attack for 12."],
+  [0, 'Team 2 (Cy & Di) fell to your attack for 12.'],
+])('names the fall of a team once, seen from seat %i', (me, how) => {
+  const seats = players(null, null, 'ZeroLife', 'ZeroLife').map((player) =>
+    player.seat === 3 ? { ...player, fall: { how: 'Attack', by: 0, amount: 12 } satisfies Fall } : player,
+  )
+  expect(describeResult({ Team: 0 }, me, name, seats, GIANT).detail).toBe(`Team 1 wins — Ana & Bo. ${how}`)
 })
 
 describe('endKind', () => {

@@ -133,6 +133,12 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub same: Option<u32>,
+    /// Whether what the asking spell or ability does to the target it asks for harms it, so an opponent's is the likely
+    /// one and the table offers those first; left out where it helps, where that depends on the game and for any other
+    /// question. The server sets it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub harms: bool,
 }
 
 /// One of two piles a yes or no chooses between.

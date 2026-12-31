@@ -152,6 +152,12 @@ export function survey() {
     const style = getComputedStyle(element)
     return style.visibility === 'hidden' || Number(style.opacity) === 0 ? null : box
   }
+  // A window over the page takes the press: what lies under it is no target until the window closes.
+  const under = (element, box) => {
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    const window = top?.closest('[role="dialog"],[role="alertdialog"],[data-slot="choice-host"]') ?? null
+    return window !== null && !window.contains(element)
+  }
   // The side of a control: its drawn box, or what answers to it around its middle where that is more.
   const sideOf = (element, box) => {
     const drawn = Math.min(box.width, box.height)
@@ -197,7 +203,7 @@ export function survey() {
     const key =
       region !== null ? `region ${region}` : id !== null ? `card ${id}` : `${element.tagName} ${name}`
     if (boxes[key] === undefined) boxes[key] = [box.left, box.top, box.width, box.height].map(Math.round)
-    if (region === null && element.matches(controls) && !element.disabled) {
+    if (region === null && element.matches(controls) && !element.disabled && !under(element, box)) {
       const side = sideOf(element, box)
       if (side < 44) small.push([side, name || element.tagName])
     }

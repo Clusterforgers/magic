@@ -8,12 +8,14 @@ use std::sync::Arc;
 use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::protection_quality_word;
+use mtg_cards::definition::Layout;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::ZoneKind;
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::{CardType, CardTypes, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use mtg_engine::abilities::{AbilityObject, AbilityRef};
 use mtg_engine::ability_reader::keyword_adding;
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of};
@@ -210,13 +212,22 @@ pub(crate) enum Look {
     Hidden,
 }
 
+/// What each half of a split card costs its owner now; none for a half in use and any other card.
+fn half_costs(state: &GameState, object: &GameObject) -> Vec<ManaCost> {
+    let card = object.whole_card();
+    if card.layout != Layout::Split || object.face().is_some() || object.permanent().is_some() {
+        return Vec::new();
+    }
+    card.faces
+        .iter()
+        .filter_map(|half| half.mana_cost.as_ref())
+        .map(|cost| cost_now(state, object, cost).unwrap_or_else(|| cost.clone()))
+        .collect()
+}
+
 /// The cost the owner of `object` pays for it now where a rule draws the colors of their costs anew, for a card off the
 /// battlefield and the stack; `None` when it is the printed cost.
-fn cost_now(
-    state: &GameState,
-    object: &GameObject,
-    printed: &mtg_core::mana::ManaCost,
-) -> Option<mtg_core::mana::ManaCost> {
+fn cost_now(state: &GameState, object: &GameObject, printed: &ManaCost) -> Option<ManaCost> {
     if matches!(object.zone(), Zone::Battlefield | Zone::Stack) {
         return None;
     }
@@ -838,6 +849,11 @@ impl ObjectView {
                 .as_ref()
                 .filter(|_| printed)
                 .and_then(|cost| cost_now(state, object, cost)),
+            halves: if printed {
+                half_costs(state, object)
+            } else {
+                Vec::new()
+            },
             supertypes: card
                 .supertypes
                 .iter()
@@ -949,6 +965,7 @@ impl ObjectView {
             name: String::new(),
             mana_cost: None,
             cost_now: None,
+            halves: Vec::new(),
             supertypes: Vec::new(),
             types: Vec::new(),
             subtypes: Vec::new(),

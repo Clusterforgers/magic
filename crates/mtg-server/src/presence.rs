@@ -118,10 +118,7 @@ impl<S: EventStore> GameActor<S> {
         decision: &mtg_engine::Decision,
     ) -> Option<Box<mtg_protocol::AskingView>> {
         match &self.phase {
-            Phase::Running(running) => {
-                mtg_protocol::AskingView::in_game(&running.engine, decision.player, decision)
-                    .map(Box::new)
-            }
+            Phase::Running(running) => crate::asked::asking_view(&running.engine, decision),
             Phase::Lobby { .. } => None,
         }
     }

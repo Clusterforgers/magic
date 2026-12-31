@@ -8,7 +8,8 @@ import type { Fetch } from '@/net/api'
 import { listCache } from '@/net/listCache'
 import { loadReplayHead } from '@/net/replays'
 import type { PlayerId, ReplayHead, ReplayMoment, Teams } from '@/protocol/generated'
-import { isKnownKind, MOMENT_ICON, momentText, winnerText } from './momentWords'
+import { isKnownKind } from './momentKinds'
+import { MOMENT_ICON, momentText, winnerText } from './momentWords'
 import { momentSearch } from './place'
 
 /** The server makes a replay after the game ends: waits before each new try while it has none. */

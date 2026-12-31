@@ -84,6 +84,7 @@ mod admin_games;
 mod again;
 mod ahead;
 mod api;
+mod asked;
 mod auth;
 mod auto_skips;
 mod auto_yields;

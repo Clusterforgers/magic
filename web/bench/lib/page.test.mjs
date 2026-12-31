@@ -72,3 +72,17 @@ test.each([
     px >= x - area / 2 && px < x + area / 2 && py >= y - area / 2 && py < y + area / 2 ? made : document.body
   expect(survey().small.map(([side]) => side)).toEqual(small)
 })
+
+test.each([
+  ['under a window', 'dialog', []],
+  ['under a question that asks yes or no', 'alertdialog', []],
+  ['under a mere mark', 'img', [20]],
+])('a small control %s', (_, role, small) => {
+  const made = document.createElement('button')
+  made.getBoundingClientRect = () => new DOMRect(100, 100, 20, 20)
+  const over = document.createElement('div')
+  over.setAttribute('role', role)
+  document.body.append(made, over)
+  document.elementFromPoint = () => over
+  expect(survey().small.map(([side]) => side)).toEqual(small)
+})

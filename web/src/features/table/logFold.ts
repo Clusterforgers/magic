@@ -82,6 +82,8 @@ export interface FoldOptions {
   viewer?: PlayerId | null
   /** The summaries told so far, by the line of the turn they opened; one stays as it was once the log drops lines it was read from. */
   summaries?: Summaries | undefined
+  /** The words over each turn by the place of its event (`turnHeads`); a turn without any is told by its number. */
+  heads?: ReadonlyMap<number, string>
 }
 
 /**
@@ -369,7 +371,12 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     if (triggered) trigger = { at: lines.length, text: line.text, count: 1 }
     else if (!line.minor) trigger = null
     const begins = view !== null && typeof view !== 'string' && 'ResolutionBegan' in view
-    const said = lineOf(seq, line.text, line.minor, turn ? 'turn' : 'play')
+    const said = lineOf(
+      seq,
+      (turn ? options.heads?.get(seq) : undefined) ?? line.text,
+      line.minor,
+      turn ? 'turn' : 'play',
+    )
     if (begins) {
       const { object } = view.ResolutionBegan
       const under =

@@ -529,7 +529,6 @@ export const SeatPanel = memo(function SeatPanel({
             <AttackBadges seat={seat} />
             <SeatForecast seat={seat} />
             <WalkerForecast seat={seat} />
-            <LifeForecast seat={seat} />
             <Life
               seat={seat}
               life={player.life}
@@ -539,6 +538,7 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            <LifeForecast seat={seat} />
             {fold && oneRow ? (
               <button
                 type="button"
@@ -738,7 +738,6 @@ export const SeatPanel = memo(function SeatPanel({
             {plan.oneRow && attacked ? null : <AttackBadges seat={seat} merged />}
             <WalkerForecast seat={seat} short />
             <SeatForecast seat={seat} />
-            {loss}
             <Life
               seat={seat}
               life={player.life}
@@ -747,6 +746,7 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            {loss}
             {plan.oneRow ? (
               // A column too low for the row of zones: your graveyard, or what another holds, stands for them all, and
               // under an attack the attackers do, so the name keeps its room.

@@ -19,6 +19,14 @@ interface ManaPipsProps {
  */
 export function Pip({ pip, sizeClass }: { pip: ManaPip; sizeClass: string }) {
   const split = pip.split
+  // The stroke between the costs of a split card's halves is no symbol of mana.
+  if (pip.symbol === '/') {
+    return (
+      <span aria-hidden="true" data-pip="/" className={cn('inline-flex shrink-0 justify-center', sizeClass)}>
+        /
+      </span>
+    )
+  }
   return (
     <span
       aria-hidden="true"

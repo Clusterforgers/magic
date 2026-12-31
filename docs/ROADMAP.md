@@ -114,21 +114,12 @@ Round 6
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
 - [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
-- [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team
-- [ ] (ui87b) "Pay for me" spends the lands whose color the hand does not need: Islands before Plains for a generic cost with a white card in hand, and never a land the spell targets
-- [ ] (ui87c) The question to cast a defeated battle names its back face (Awakened Skyclave), and a spell cast for free shows its card
-- [ ] (ui87d) A log opened after the game takes the height the window leaves and scrolls back to the first turn it holds
-- [ ] (ui87e) The team's incoming damage stands on both pods of a shared life, and the result names a team's fall once
-- [ ] (ui87f) The targets of a question to harm list the opponents' permanents before your own lands, each with its owner
-- [ ] (ui87g) The life a seat will have after an attack reads as such: "90 → 71" and not "→ 71" before the 90 (`LifeForecast.tsx`)
-- [ ] (ui87h) The hourglass by a clock says what a timeout is and what happens without one, at a press or a hover (`BankMark.tsx`)
-- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4)
+- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4; `spare` and the engine's `mana_cost::spent` follow one rule, so the case needs a game that shows it)
 - [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
-- [ ] (us85c) At 844x390 a board whose creatures wrap below its edge says how many stand there, as the "+N" of a board upright does
-- [ ] (us85d) At 844x390 the panel of whom to attack covers no planeswalker it offers, its list takes one at the first press, and its buttons keep their places from one attacker to the next (`DeclareAttackers.tsx`)
-- [ ] (us85e) A split card in the hand shows the cost of each half (Commit // Memory reads 7UUUU)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `oneRow`)
+- [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
+- [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
+- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
 - [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
 - [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words ("spell compare", "gains protection sparing", "separate piles"), and an object only noted is named by what it is

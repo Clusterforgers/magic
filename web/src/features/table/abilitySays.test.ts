@@ -1,6 +1,6 @@
 // Goal: the chip of an ability says its effect in the card's own words, without the event or cost before it, a reminder or an ability word, for every shape a printed ability has; a comma inside the event never cuts it, and a text of no known shape stays whole.
 import { describe, expect, it } from 'vitest'
-import { abilitySays } from './abilitySays'
+import { abilitySays, besides } from './abilitySays'
 
 const TRIGGERS: readonly [string, string][] = [
   ['Whenever another creature enters, you gain 1 life.', 'you gain 1 life'],
@@ -50,6 +50,19 @@ describe('what an ability on the stack says', () => {
     'Destroy target creature. Its controller loses 2 life.',
   ])('keeps "%s" whole but for its last full stop', (text) => {
     expect(abilitySays(text)).toBe(text.replace(/\.$/u, ''))
+  })
+
+  it.each([
+    ['Whenever another creature enters, you gain 1 life.', 'Whenever another creature enters'],
+    ['{T}: Draw a card.', '{T}'],
+    ['Draw a card.', ''],
+    // The effect does not end this text: nothing of it is left out.
+    [
+      'When this enters, scry 1. (Look at the top card.)',
+      'When this enters, scry 1. (Look at the top card.)',
+    ],
+  ])('of "%s" the rest beside the effect is "%s"', (text, rest) => {
+    expect(besides(text, abilitySays(text))).toBe(rest)
   })
 
   it('never says nothing for a text that says something', () => {

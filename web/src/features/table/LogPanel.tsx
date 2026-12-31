@@ -15,6 +15,7 @@ import { doorNameOf } from './rooms'
 import { SeatDot } from './PodParts'
 import { bossOwner } from './campaign/bossAbilities'
 import { SymbolText } from './SymbolText'
+import { turnHeads } from './turnHeads'
 
 /** The words of a log line between its symbols, keywords marked but for those inside a card's name. */
 const keywords = (text: string) => <KeywordText text={text} skip={inName} />
@@ -80,6 +81,13 @@ export function LogPanel() {
   const printedVersion = usePrintedVersion()
   const players = usePlay((state) => state.view?.players)
   const teams = usePlay((state) => state.view?.house_rules?.teams)
+  const turn = usePlay(
+    useShallow((state) => ({
+      number: state.view?.turn.number ?? 0,
+      round: state.view?.turn.round ?? 0,
+      first: state.view?.first_player ?? 0,
+    })),
+  )
   const seats = usePlay(
     useShallow(
       (state) =>
@@ -105,10 +113,21 @@ export function LogPanel() {
           fighter: fighterOf(teams, (id) => objects[id]),
           boss: (id) => bossOwner(objects[id], players, seat),
         },
-        { seats, players, viewer, summaries: summariesOf(session, viewer) },
+        {
+          seats,
+          players,
+          viewer,
+          summaries: summariesOf(session, viewer),
+          heads: turnHeads(
+            log,
+            { turn, first_player: turn.first, players: players ?? [], teams: teams ?? null },
+            viewer,
+            seat,
+          ),
+        },
       ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `printedVersion` tells that `knownDoorFaces` learned a card
-    [log, objects, logNames, seat, seats, players, teams, viewer, printedVersion, session],
+    [log, objects, logNames, seat, seats, players, teams, turn, viewer, printedVersion, session],
   )
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)

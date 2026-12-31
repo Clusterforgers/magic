@@ -1115,16 +1115,19 @@ fn pay_with(
             )
             .unwrap_or(base)
         }
-        PayChoice::Auto => crate::mana::propose(
-            &options.cost,
-            &options.pool,
-            &options.sources,
-            options.help(),
-            options.life,
-            &options.spend,
-        )
-        .payment
-        .ok_or(IllegalAnswer::NotOffered("automatic payment"))?,
+        PayChoice::Auto => match &options.proposal {
+            Some(proposal) => (**proposal).clone(),
+            None => crate::mana::propose(
+                &options.cost,
+                &options.pool,
+                &options.sources,
+                options.help(),
+                options.life,
+                &options.spend,
+            )
+            .payment
+            .ok_or(IllegalAnswer::NotOffered("automatic payment"))?,
+        },
     };
     let events = payment_events(
         player, options, tapped, &payment, announced, activate, refer,

@@ -1005,6 +1005,11 @@
     inset: -0.375rem 0;
     min-height: 2.75rem;
   }
+  /* What is drawn is pressed here, also where the area of a button above reaches down over it. */
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
   & svg {
     margin-block-start: 0.0625rem;
     color: var(--turn-you);

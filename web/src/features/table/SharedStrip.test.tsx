@@ -160,7 +160,10 @@ describe('what it says', () => {
         return { ...state, objectsById: { ...state.objectsById, [top]: object } }
       },
     })
-    expect(strip().querySelector('[data-slot="chip-says"]')?.textContent ?? null).toBe(says)
+    const drawn = strip().querySelector('[data-slot="chip-says"]')
+    expect(drawn?.textContent ?? null).toBe(says)
+    // The name and the first word stay two words to a speech program.
+    if (says !== null) expect(must(drawn?.closest('button')).textContent).toContain(` ${says}`)
   })
 
   it('has the stack chips', () => {

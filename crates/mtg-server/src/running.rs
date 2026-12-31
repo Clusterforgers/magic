@@ -791,8 +791,7 @@ impl Running {
                     .shown_at
                     .map(|at| millis(at.saturating_duration_since(now)))
                     .filter(|ms| *ms > 0),
-                asking: mtg_protocol::AskingView::in_game(&self.engine, seat, &pending.decision)
-                    .map(Box::new),
+                asking: crate::asked::asking_view(&self.engine, &pending.decision),
             });
         }
         if let Some(result) = self.engine.result() {

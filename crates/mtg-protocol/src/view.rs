@@ -465,6 +465,11 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub cost_now: Option<ManaCost>,
+    /// What each half of a split card costs its owner now, in card order: a half is cast and never the card as a whole,
+    /// whose `mana_cost` is both together (CR 709.4b); left out for a half in use and for any other card.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ManaCost>>", optional)]
+    pub halves: Vec<ManaCost>,
     /// Printed supertypes.
     pub supertypes: Vec<Supertype>,
     /// Current card types.

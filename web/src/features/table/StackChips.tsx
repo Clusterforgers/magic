@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
-import { abilitySays } from './abilitySays'
+import { abilitySays, besides } from './abilitySays'
 import { cardLabel, costPips } from './cardModel'
 import { SymbolText } from './SymbolText'
 import { SIZE } from './cardSize'
@@ -97,8 +97,12 @@ const Chip = memo(function Chip({
       : `; ${granterHolder(object.granter, holder, name(object.controller))}`
   const says =
     top && !noted && ability && object.rules_text !== undefined ? abilitySays(object.rules_text) : ''
+  // Spoken in the order it is read: the source, what the ability does, then what set it off.
+  const spoken = says === '' ? '' : `: ${says}`
+  const rest =
+    object.rules_text === undefined ? '' : `${besides(object.rules_text, says)}${bearer}`.replace(/^; /u, '')
   const what = ability
-    ? `Ability of ${object.name}${object.rules_text === undefined ? '' : ` (${object.rules_text}${bearer})`}, controlled`
+    ? `Ability of ${object.name}${spoken}${rest === '' ? '' : ` (${rest})`}, controlled`
     : `${cardLabel(object, null)}, cast`
   return (
     <li
@@ -147,6 +151,7 @@ const Chip = memo(function Chip({
           </span>
         )}
         <span className={cn('truncate', says !== '' && 'min-w-12')}>{object.name}</span>
+        {/* The row draws no space; without it a speech program reads the name and the first word as one. */}{' '}
         {says === '' ? null : (
           <span
             data-slot="chip-says"

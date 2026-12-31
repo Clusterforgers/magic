@@ -1,25 +1,11 @@
 /** Words for where the game is: the turn banner, who has priority, what the game waits for, and mulligan progress. */
+import { STEP_LABEL } from './stepLabel'
 import type { PlayState } from '@/play/store'
 import type { DecisionKind, MulliganStatus, PlayerId, PriorityView, Stage, Step } from '@/protocol/generated'
 
 type Names = (seat: PlayerId) => string
 
-/** Each step as a player says it. */
-export const STEP_LABEL: Record<Step, string> = {
-  Untap: 'Untap',
-  Upkeep: 'Upkeep',
-  Draw: 'Draw',
-  Main1: 'Precombat main',
-  BeginCombat: 'Beginning of combat',
-  DeclareAttackers: 'Declare attackers',
-  DeclareBlockers: 'Declare blockers',
-  FirstStrikeDamage: 'First-strike damage',
-  CombatDamage: 'Combat damage',
-  EndCombat: 'End of combat',
-  Main2: 'Postcombat main',
-  End: 'End step',
-  Cleanup: 'Cleanup',
-}
+export { STEP_LABEL }
 
 /** The name of a decision kind, which the wire spells as the one key of an object. */
 export type DecisionName = DecisionKind extends infer Kind

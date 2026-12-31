@@ -42,6 +42,7 @@ import { PromptLayout } from '../PromptLayout'
 import {
   opponentsFirst,
   distinctTargets,
+  likelySeats,
   fitsTaxes,
   fitsTotal,
   objectWords,
@@ -108,10 +109,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const onPress = answersOnPress(options)
   const triggered = options.triggered === true
 
-  const offered = useMemo(() => distinctTargets(options.legal), [options.legal])
-  const objectIds = useMemo(
-    () => offered.flatMap((target) => ('Object' in target ? [target.Object.id] : [])),
-    [offered],
+  const allies = useAllies()
+  const legal = useMemo(() => distinctTargets(options.legal), [options.legal])
+  const legalIds = useMemo(
+    () => legal.flatMap((target) => ('Object' in target ? [target.Object.id] : [])),
+    [legal],
   )
   const barred = options.barred ?? NONE_BARRED
   const barredIds = useMemo(
@@ -119,12 +121,37 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     [barred],
   )
   const known = useObjects(
-    useMemo(() => [options.source, ...objectIds, ...barredIds], [options.source, objectIds, barredIds]),
+    useMemo(() => [options.source, ...legalIds, ...barredIds], [options.source, legalIds, barredIds]),
   )
   const source = known[0]
   const byId = useMemo(
     () => new Map(known.flatMap((object) => (object === undefined ? [] : [[object.id, object] as const]))),
     [known],
+  )
+  // Whose the targets are at the start: a permanent that changes hands moves none of them under the pointer.
+  const [holders] = useState(
+    () =>
+      new Map(
+        legal.flatMap((target) => {
+          const seat = 'Object' in target ? byId.get(target.Object.id)?.controller : undefined
+          return seat === undefined || !('Object' in target) ? [] : [[target.Object.id, seat] as const]
+        }),
+      ),
+  )
+  const harms = asking?.harms === true
+  const seats = useMemo(() => likelySeats(harms, holders.values(), me, allies), [harms, holders, me, allies])
+  // What harms its target offers the opponents' first, so the likely one is in sight at once.
+  const offered = useMemo(() => {
+    if (seats.length === 0) return legal
+    const place = (target: Target): number => {
+      const seat = 'Object' in target ? holders.get(target.Object.id) : undefined
+      return seat === undefined ? seats.length : seats.indexOf(seat)
+    }
+    return legal.toSorted((a, b) => place(a) - place(b))
+  }, [legal, seats, holders])
+  const objectIds = useMemo(
+    () => offered.flatMap((target) => ('Object' in target ? [target.Object.id] : [])),
+    [offered],
   )
 
   // A target the cost of the same spell or ability takes is marked, and warned of once before it is sent (`costTarget.ts`).
@@ -239,7 +266,6 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     [divide, objectIds, byId, badges],
   )
   const self = usePlay((state) => state.seat)
-  const allies = useAllies()
   const players = useMemo(
     () =>
       opponentsFirst(
@@ -507,6 +533,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             twins={twins}
             single={max === 1}
             alone={divide !== undefined}
+            {...(harms ? { seats } : {})}
             rest={quick.stands ? QUICK_ROW_REM : 0}
             lead={
               players.length === 0 || noRoom ? undefined : (

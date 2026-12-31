@@ -2799,3 +2799,4 @@ Zone|Stack
 + Rule|DamageStaysFrom: Array<ObjectRef> # a new variant: no older page holds one
 + TriggerView.kept?: Array<PlayerId> # optional: older pages leave it out
 + Cause.bound?: Array<[string, Array<Target>]> # optional: older pages leave it out
++ ObjectView.halves?: Array<ManaCost> # optional: older pages leave it out

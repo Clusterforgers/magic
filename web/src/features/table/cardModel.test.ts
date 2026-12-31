@@ -1,4 +1,4 @@
-// Goal: the facts a card face draws are derived correctly for every kind of permanent: its row, cost symbols in card order, type line, power and toughness, frame colour, state labels and the full spoken description.
+// Goal: the facts a card face draws are derived correctly for every kind of permanent: its row, cost symbols in card order, both costs of a split card, type line, power and toughness, frame colour, state labels and the full spoken description.
 import { describe, expect, it } from 'vitest'
 import type { CardType, Color, CombatView, ManaType } from '@/protocol/generated'
 import { card, forest, permanent } from '@/test-utils/cards'
@@ -17,6 +17,7 @@ import {
   keywordNames,
   manaLetter,
   powerToughness,
+  pricePips,
   rowOf,
   linkWords,
   statusLabels,
@@ -38,6 +39,32 @@ describe('rowOf', () => {
     [['Instant'], 'other'],
   ])('puts %j in the %s row', (types, row) => {
     expect(rowOf(card({ types }))).toBe(row)
+  })
+})
+
+describe('pricePips', () => {
+  const texts = (object: Parameters<typeof pricePips>[0]) => pricePips(object)?.map((pip) => pip.text)
+
+  it.each<[string, string[], string[]]>([
+    ['{3}{U}{4}{U}{U}', ['{3}{U}', '{4}{U}{U}'], ['3', 'U', '/', '4', 'U', 'U']],
+    ['{1}{R}{1}{U}', ['{1}{R}', '{1}{U}'], ['1', 'R', '/', '1', 'U']],
+    ['{W}', ['{W}'], ['W']],
+    ['{2}{G}', [], ['2', 'G']],
+  ])('writes %s with the halves %j as %j', (whole, halves, expected) => {
+    const object = { mana_cost: cost(whole), halves: halves.map(cost) }
+    expect(texts(object)).toEqual(expected)
+    const keys = pricePips(object)?.map((pip) => pip.key) ?? []
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('is the cost paid now where a rule draws it anew, and nothing without a cost', () => {
+    expect(texts({ mana_cost: cost('{W}'), cost_now: cost('{U}') })).toEqual(['U'])
+    expect(pricePips({ mana_cost: null })).toBeNull()
+  })
+
+  it('is spoken as one cost or the other', () => {
+    const split = card({ mana_cost: cost('{3}{U}{4}{U}'), halves: [cost('{3}{U}'), cost('{4}{U}')] })
+    expect(cardLabel(split, null)).toContain('cost 3 generic, blue, or, 4 generic, blue')
   })
 })
 
