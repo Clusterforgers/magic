@@ -36,7 +36,7 @@ use crate::tournaments::Tournaments;
 use crate::{
     again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourite_gifs,
     favourites, feedback, fix_marks, lobbies, my_games, play_on, precon_api, prefs, printings,
-    reads, show_hand, stats, tournaments, tutorial, ws,
+    read_share, reads, show_hand, stats, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -408,7 +408,7 @@ fn stats_routes() -> Router<AppState> {
         )
 }
 
-/// The read routes: a deck's queue, one card's draft and verdict, and the bulk approval of wording-only drafts.
+/// The read routes: a deck's queue, an account's share, one card's draft and verdict, and the bulk approval of wording-only drafts.
 fn read_routes() -> Router<AppState> {
     Router::new()
         .route("/api/reads", get(reads::list))
@@ -420,6 +420,8 @@ fn read_routes() -> Router<AppState> {
             "/api/reads/{oracle_id}",
             get(reads::get_one).put(reads::put),
         )
+        .route("/api/reads/share", get(read_share::share))
+        .route("/api/reads/{oracle_id}/pass", put(reads::pass))
 }
 
 /// The account routes: signing in and out, the settings of the signed-in account and the admin's.

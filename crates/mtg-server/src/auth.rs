@@ -181,6 +181,12 @@ impl Auth {
             .collect())
     }
 
+    /// Every account with a live session.
+    pub(crate) async fn signed_in(&self) -> Result<Vec<Uuid>, ApiError> {
+        let accounts = self.accounts()?.signed_in().await.map_err(unavailable)?;
+        Ok(accounts.iter().map(|user| user.uuid()).collect())
+    }
+
     fn accounts(&self) -> Result<&Accounts, ApiError> {
         self.accounts.as_ref().ok_or_else(|| {
             ApiError::new(

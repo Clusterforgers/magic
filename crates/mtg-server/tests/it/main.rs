@@ -129,6 +129,7 @@ mod pg_practice_games;
 mod pg_precon_check;
 mod pg_precons;
 mod pg_prefs;
+mod pg_read_share;
 mod pg_reads;
 mod pg_records;
 mod pg_relaxed_decks;

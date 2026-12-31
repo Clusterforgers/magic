@@ -65,5 +65,7 @@ pub use preferred::PreferredPrintingRepo;
 pub use prefs::{PrefsRepo, StoredPrefs, default_stops};
 pub use ranks::{RankRepo, by_rank};
 pub use read_backs::{OTHER_VERSIONS_KEPT, ReadBackRepo, StoredReadBack};
-pub use reads::{AccountRead, DraftRead, ReadRepo, ReadState, StoredRead, Verdict};
+pub use reads::{
+    AccountRead, DraftRead, Pass, ReadRepo, ReadState, ReaderDone, StoredRead, Verdict,
+};
 pub use runs::{ImportRun, ImportRuns, ImportSource, RunId, RunStatus, STALE_AFTER};

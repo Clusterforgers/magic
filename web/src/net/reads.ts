@@ -4,7 +4,16 @@
  * at runtime and every failure is a `DeckError` with a stable code, since the endpoints share the deck endpoints'
  * codes (`stale_read` when the draft changed since the page loaded it). Every request carries the session cookie.
  */
-import type { ReadBody, ReadCard, ReadQueue, ReadRow, ReadState, ReadVerdict } from '@/protocol/generated'
+import type {
+  PassBody,
+  ReadBody,
+  ReadCard,
+  ReadQueue,
+  ReadRow,
+  ReadShare,
+  ReadState,
+  ReadVerdict,
+} from '@/protocol/generated'
 import type { ReadTarget } from '@/lib/toRead'
 import type { Fetch } from './api'
 import { isCount, isFlag, isListOf, isRecord, isText } from './check'
@@ -26,10 +35,14 @@ export interface ReadsApi {
    * Each part is most played first.
    */
   queue(target: ReadTarget | null): Promise<ReadQueue>
+  /** `GET /api/reads/share`: what is left of the account's ten cards of this week, and how many it has done. */
+  share(): Promise<ReadShare>
   /** `GET /api/reads/{oracle_id}`: the card's current draft with its read sheet and the account's verdict. */
   get(oracleId: string): Promise<ReadCard>
   /** `PUT /api/reads/{oracle_id}`: the account's verdict on the draft with `read_hash`; answers the card after it. */
   judge(oracleId: string, body: ReadBody): Promise<ReadCard>
+  /** `PUT /api/reads/{oracle_id}/pass`: the account is not sure of the draft with `readHash` and leaves it to another reader. */
+  pass(oracleId: string, readHash: string): Promise<void>
 }
 
 const STATES: readonly ReadState[] = ['pending', 'approved', 'wrong']
@@ -84,20 +97,25 @@ function readCard(body: unknown): ReadCard | null {
   return body as ReadCard
 }
 
+const isQueueCard = (card: unknown): card is ReadQueue['cards'][number] =>
+  isRecord(card) &&
+  isText(card.oracle_id) &&
+  isText(card.name) &&
+  isText(card.read_hash) &&
+  isState(card.state) &&
+  isCount(card.differs) &&
+  (card.rank === null || isCount(card.rank)) &&
+  isFlag(card.in_decks)
+
+function readShare(body: unknown): ReadShare | null {
+  if (!isRecord(body) || !isText(body.week) || !isText(body.next)) return null
+  if (!isCount(body.done) || !isCount(body.judging)) return null
+  return isListOf(body.cards, isQueueCard) ? (body as unknown as ReadShare) : null
+}
+
 function readQueue(body: unknown): ReadQueue | null {
   if (!isRecord(body) || !isText(body.title)) return null
-  const fits = isListOf(body.cards, (card): card is ReadQueue['cards'][number] => {
-    return (
-      isRecord(card) &&
-      isText(card.oracle_id) &&
-      isText(card.name) &&
-      isText(card.read_hash) &&
-      isState(card.state) &&
-      isCount(card.differs) &&
-      (card.rank === null || isCount(card.rank)) &&
-      isFlag(card.in_decks)
-    )
-  })
+  const fits = isListOf(body.cards, isQueueCard)
   // A server of the release before says nothing of judging.
   return fits ? { ...(body as ReadQueue), judging: isCount(body.judging) ? body.judging : 0 } : null
 }
@@ -158,6 +176,7 @@ export function createReadsApi(options: ReadsOptions = {}): ReadsApi {
   }
 
   return {
+    share: () => call(`${base}/api/reads/share`, readShare, {}),
     queue: (target) => call(`${base}/api/reads${queueQuery(target)}`, readQueue, {}),
     get: (oracleId) => call(cardPath(oracleId), readCard, {}),
     judge: (oracleId, body) =>
@@ -165,6 +184,12 @@ export function createReadsApi(options: ReadsOptions = {}): ReadsApi {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
+      }),
+    pass: (oracleId, readHash) =>
+      call(`${cardPath(oracleId)}/pass`, () => undefined, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ read_hash: readHash } satisfies PassBody),
       }),
   }
 }

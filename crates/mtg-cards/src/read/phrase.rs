@@ -3,6 +3,7 @@
 use super::{generic, parts};
 use crate::modify::Duration;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind};
+use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 
 /// What a phrase needs to know about the ability it sits in: the targets its `Target(n)` references name.
@@ -10,6 +11,10 @@ use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 pub(super) struct Ctx<'a> {
     /// The ability's target specifications.
     pub targets: &'a [TargetSpec],
+    /// Whether the rules object is a spell as this is done, not a permanent.
+    spell: bool,
+    /// Whether what triggered the ability is a player ("that player").
+    by_player: bool,
     /// How deep the phrases of targets nest, which stops a target that names itself.
     depth: u8,
 }
@@ -17,13 +22,45 @@ pub(super) struct Ctx<'a> {
 impl<'a> Ctx<'a> {
     /// A context with the targets of an ability.
     pub(super) const fn new(targets: &'a [TargetSpec]) -> Self {
-        Ctx { targets, depth: 0 }
+        Ctx {
+            targets,
+            spell: false,
+            by_player: false,
+            depth: 0,
+        }
+    }
+
+    /// A context of a spell's own effects, where the source is the spell.
+    pub(super) const fn spell(targets: &'a [TargetSpec]) -> Self {
+        let mut ctx = Ctx::new(targets);
+        ctx.spell = true;
+        ctx
+    }
+
+    /// The same ability with the targets of one of its parts.
+    pub(super) const fn with_targets<'b>(&self, targets: &'b [TargetSpec]) -> Ctx<'b> {
+        Ctx {
+            targets,
+            spell: self.spell,
+            by_player: self.by_player,
+            depth: self.depth,
+        }
+    }
+
+    /// The same ability, set off by this event.
+    pub(super) fn set_off_by(self, when: &TriggerPattern) -> Self {
+        Ctx {
+            by_player: about_a_player(when),
+            ..self
+        }
     }
 
     /// A context with no targets.
     pub(super) const fn none() -> Ctx<'static> {
         Ctx {
             targets: &[],
+            spell: false,
+            by_player: false,
             depth: 0,
         }
     }
@@ -37,17 +74,42 @@ impl<'a> Ctx<'a> {
     }
 }
 
+/// Whether the subject of an event is always a player: a step of their turn, their life, damage dealt to them.
+fn about_a_player(when: &TriggerPattern) -> bool {
+    match when {
+        TriggerPattern::StepBegins { .. }
+        | TriggerPattern::LifeGained { .. }
+        | TriggerPattern::LifeLost { .. } => true,
+        TriggerPattern::DealsDamage { to: Some(to), .. } => {
+            matches!(to, Ref::You | Ref::Opponents | Ref::EachPlayer)
+        }
+        TriggerPattern::AnyOf(options) => options.iter().all(about_a_player),
+        TriggerPattern::Batch(inner) => about_a_player(inner),
+        _ => false,
+    }
+}
+
+/// The source of the ability: a spell while it resolves, else a permanent.
+const fn source_noun(ctx: &Ctx) -> &'static str {
+    if ctx.spell {
+        "this spell"
+    } else {
+        "this permanent"
+    }
+}
+
 /// A player or object reference as words.
 pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
     match reference {
         Ref::You => "you".to_owned(),
         Ref::Opponents => "each opponent".to_owned(),
         Ref::EachPlayer => "each player".to_owned(),
-        Ref::This => "this permanent".to_owned(),
+        Ref::This => source_noun(ctx).to_owned(),
         Ref::Target(index) => target(ctx, *index),
-        Ref::Triggering => "the triggering object".to_owned(),
-        Ref::TriggeringPlayer => "the triggering player".to_owned(),
-        Ref::TriggeringFirst => "the first triggering object".to_owned(),
+        Ref::Triggering if ctx.by_player => "that player".to_owned(),
+        Ref::Triggering => "what triggered this".to_owned(),
+        Ref::TriggeringPlayer | Ref::R115Causer => "that player".to_owned(),
+        Ref::TriggeringFirst => "the first of what triggered this".to_owned(),
         Ref::Dealer => "the source of the damage".to_owned(),
         Ref::DealerPlayer => "the player who controlled it".to_owned(),
         Ref::Against => "what it went against".to_owned(),
@@ -59,7 +121,6 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::Chosen => "the chosen object".to_owned(),
         Ref::Promised => "the promised object".to_owned(),
         Ref::R4700OtherChosen => "the other chosen player".to_owned(),
-        Ref::R115Causer => "that player".to_owned(),
         Ref::R110Seat(seat) => format!("the player in seat {seat}"),
         Ref::R6112FixedPlayer(inner) => who(ctx, inner),
         Ref::R111LastDamagedYou(_) => {
@@ -121,7 +182,10 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::Arrived { of, .. } => format!("the card {} became", who(ctx, of)),
         Ref::Departed(of) => format!("{} as it was", who(ctx, of)),
         Ref::SourceOf(of) => format!("the source of {}", who(ctx, of)),
-        Ref::Each(selector) => format!("each {}", self::selector(ctx, selector)),
+        Ref::Each(objects) => format!(
+            "each {}",
+            everywhere(objects, selector(ctx, objects), "any")
+        ),
         Ref::Union(parts) => parts
             .iter()
             .map(|part| who(ctx, part))
@@ -230,34 +294,9 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
             })
             .collect::<Vec<_>>()
             .join(" or "),
-        Targetable::Together { what, rule } => format!(
-            "{} {}",
-            targetable(ctx, what, plural),
-            match rule {
-                TargetSet::SameController => "controlled by the same player".to_owned(),
-                TargetSet::DifferentControllers => "controlled by different players".to_owned(),
-                TargetSet::DifferentNames => "with different names".to_owned(),
-                TargetSet::DifferentManaValues => "with different mana values".to_owned(),
-                TargetSet::DifferentPowers => "with different powers".to_owned(),
-                TargetSet::DifferentColorSets => "with different colors".to_owned(),
-                TargetSet::OneOfEachType(_) => "of different types".to_owned(),
-                TargetSet::SameToughness => "with equal toughness".to_owned(),
-                TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
-                TargetSet::TotalManaValueAtMost(most) => {
-                    format!("with total mana value {} or less", amount(ctx, most))
-                }
-                TargetSet::TotalPowerAtMost(most) => {
-                    format!("with total power {} or less", amount(ctx, most))
-                }
-                TargetSet::AllOrNone => "all of them or none".to_owned(),
-                TargetSet::TotalPowerAtLeast(least) => {
-                    format!("with total power {} or greater", amount(ctx, least))
-                }
-                TargetSet::CardTypesAtLeast(least) => {
-                    format!("with {} or more card types among them", amount(ctx, least))
-                }
-            }
-        ),
+        Targetable::Together { what, rule } => {
+            format!("{} {}", targetable(ctx, what, plural), together(ctx, rule))
+        }
         Targetable::Another { what, .. } => {
             let inner = targetable(ctx, what, plural);
             match inner.strip_prefix("target ") {
@@ -284,6 +323,34 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
             "player among {} as the target is chosen",
             who(ctx, among)
         )),
+    }
+}
+
+/// What the members of a set have in common or may not share: "with different names".
+pub(super) fn together(ctx: &Ctx, rule: &TargetSet) -> String {
+    match rule {
+        TargetSet::SameController => "controlled by the same player".to_owned(),
+        TargetSet::DifferentControllers => "controlled by different players".to_owned(),
+        TargetSet::DifferentNames => "with different names".to_owned(),
+        TargetSet::DifferentManaValues => "with different mana values".to_owned(),
+        TargetSet::DifferentPowers => "with different powers".to_owned(),
+        TargetSet::DifferentColorSets => "with different colors".to_owned(),
+        TargetSet::OneOfEachType(_) => "of different types".to_owned(),
+        TargetSet::SameToughness => "with equal toughness".to_owned(),
+        TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
+        TargetSet::TotalManaValueAtMost(most) => {
+            format!("with total mana value {} or less", amount(ctx, most))
+        }
+        TargetSet::TotalPowerAtMost(most) => {
+            format!("with total power {} or less", amount(ctx, most))
+        }
+        TargetSet::AllOrNone => "all of them or none".to_owned(),
+        TargetSet::TotalPowerAtLeast(least) => {
+            format!("with total power {} or greater", amount(ctx, least))
+        }
+        TargetSet::CardTypesAtLeast(least) => {
+            format!("with {} or more card types among them", amount(ctx, least))
+        }
     }
 }
 
@@ -335,25 +402,85 @@ pub(super) fn a_selector(ctx: &Ctx, objects: &Selector) -> String {
 /// A selector of cards in a library with its article: "a nonland card with a different name than target spell", "a
 /// creature card".
 pub(super) fn a_card(ctx: &Ctx, objects: &Selector) -> String {
+    let phrase = named_kind(ctx, objects, "card", false);
+    format!("{} {phrase}", article(&phrase))
+}
+
+/// A selector as a phrase that always ends in the kind of thing it picks: "nonland cards", "instant spells".
+pub(super) fn named_kind(ctx: &Ctx, objects: &Selector, kind: &str, plural: bool) -> String {
     let (mut before, mut subtypes, mut types, mut after) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for pred in &objects.0 {
-        match part(ctx, pred) {
+    for part in placed(ctx, objects) {
+        match part {
             Part::Before(text) => before.push(text),
             Part::Subtype(text) => subtypes.push(text),
-            Part::Type(text) | Part::Kind(text) => types.push(text),
+            Part::Type(text) | Part::Kind(text) if text != kind => types.push(text),
+            Part::Type(_) | Part::Kind(_) => {}
             Part::After(text) => after.push(text),
         }
     }
     subtypes.extend(types);
-    subtypes.push("card".to_owned());
-    let phrase = before
+    subtypes.push(if plural {
+        pluralize(kind)
+    } else {
+        kind.to_owned()
+    });
+    before
         .into_iter()
         .chain([subtypes.join(" ")])
         .chain(after)
         .collect::<Vec<_>>()
-        .join(" ");
-    format!("{} {phrase}", article(&phrase))
+        .join(" ")
+}
+
+/// The parts of a selector in its order, a hand, library or graveyard and its owner as one: "in your library", "in
+/// target player's hand".
+fn placed(ctx: &Ctx, objects: &Selector) -> Vec<Part> {
+    let zone = objects.0.iter().find_map(|pred| match pred {
+        Pred::In(ZoneKind::Hand) => Some("hand"),
+        Pred::In(ZoneKind::Library) => Some("library"),
+        Pred::In(ZoneKind::Graveyard) => Some("graveyard"),
+        _ => None,
+    });
+    let owner = objects.0.iter().find_map(|pred| match pred {
+        Pred::OwnedBy(Ref::Opponents) => Some("an opponent's".to_owned()),
+        Pred::OwnedBy(Ref::EachPlayer) => Some("a player's".to_owned()),
+        Pred::OwnedBy(owner) => Some(whose(ctx, owner)),
+        _ => None,
+    });
+    let (Some(zone), Some(owner)) = (zone, owner) else {
+        return objects.0.iter().map(|pred| part(ctx, pred)).collect();
+    };
+    let top = zone == "library" && objects.0.contains(&Pred::TopOfLibrary);
+    objects
+        .0
+        .iter()
+        .filter_map(|pred| match pred {
+            Pred::OwnedBy(_) => None,
+            Pred::TopOfLibrary if top => None,
+            Pred::In(ZoneKind::Library) if top => {
+                Some(Part::After(format!("on top of {owner} library")))
+            }
+            Pred::In(ZoneKind::Hand | ZoneKind::Library | ZoneKind::Graveyard) => {
+                Some(Part::After(format!("in {owner} {zone}")))
+            }
+            other => Some(part(ctx, other)),
+        })
+        .collect()
+}
+
+/// The phrase of every object a selector picks: with no owner named, "a graveyard" is each of them ("any", "all").
+fn everywhere(objects: &Selector, phrase: String, every: &str) -> String {
+    let owned = |pred: &Pred| matches!(pred, Pred::OwnedBy(_) | Pred::ControlledBy(_));
+    if objects.0.iter().any(owned) {
+        return phrase;
+    }
+    let (one, all) = match (objects.0.contains(&Pred::In(ZoneKind::Graveyard)), every) {
+        (false, _) => return phrase,
+        (true, "all") => ("in a graveyard", "in all graveyards"),
+        (true, _) => ("in a graveyard", "in any graveyard"),
+    };
+    phrase.replacen(one, all, 1)
 }
 
 /// The noun the objects of a selector are called when it names none: a card outside the battlefield, else a permanent.
@@ -369,8 +496,8 @@ fn default_noun(objects: &Selector) -> &'static str {
 fn noun_phrase(ctx: &Ctx, selector: &Selector, plural: bool, default: &str) -> String {
     let (mut before, mut subtypes, mut types, mut kinds, mut after) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for pred in &selector.0 {
-        match part(ctx, pred) {
+    for part in placed(ctx, selector) {
+        match part {
             Part::Before(text) => before.push(text),
             Part::Subtype(text) => subtypes.push(text),
             Part::Type(text) => types.push(text),
@@ -412,7 +539,7 @@ fn lower<T: std::fmt::Debug>(value: &T) -> String {
 /// One predicate of a selector, placed in the phrase.
 fn part(ctx: &Ctx, pred: &Pred) -> Part {
     match pred {
-        Pred::This => Part::Kind("this permanent".to_owned()),
+        Pred::This => Part::Kind(source_noun(ctx).to_owned()),
         Pred::Other => Part::Before("other".to_owned()),
         Pred::Is(reference) => Part::Kind(who(ctx, reference)),
         Pred::Type(card_type) => Part::Type(lower(card_type)),
@@ -452,6 +579,10 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
             Part::After(format!("with a {} counter", counter_text(counter)))
         }
         Pred::HasAnyCounter => Part::After("with a counter".to_owned()),
+        Pred::SingleTarget => Part::After("with a single target".to_owned()),
+        Pred::Targeting(what) => Part::After(format!("that targets {}", selector(ctx, what))),
+        Pred::ChosenAs(name) => Part::After(format!("with the chosen \u{201c}{name}\u{201d}")),
+        Pred::TopOfLibrary => Part::After("on top of that library".to_owned()),
         Pred::Named(name) => Part::After(format!("named {name}")),
         Pred::OriginallyPrintedIn(set) => Part::After(format!(
             "with a name originally printed in the {} expansion",
@@ -576,9 +707,13 @@ fn stat_text(stat: StatKind) -> &'static str {
     }
 }
 
-/// "2 or less": a bound on a value, as a selector says it.
+/// "2 or less", "at most the number of Islands you control": a bound on a value, as a selector says it.
 fn limit(op: Cmp, right: &str) -> String {
+    let counted = right.contains(' ');
     match op {
+        Cmp::Eq if counted => format!("equal to {right}"),
+        Cmp::Le if counted => format!("at most {right}"),
+        Cmp::Ge if counted => format!("at least {right}"),
         Cmp::Eq => right.to_owned(),
         Cmp::Ne => format!("other than {right}"),
         Cmp::Lt => format!("less than {right}"),
@@ -606,7 +741,13 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> String {
     match value {
         Amount::Fixed(number) => number.to_string(),
         Amount::X => "X".to_owned(),
-        Amount::Count(objects) => format!("the number of {}", selectors(ctx, objects)),
+        Amount::Count(objects) => format!(
+            "the number of {}",
+            everywhere(objects, selectors(ctx, objects), "all")
+        ),
+        Amount::CountOf { of, filter } => {
+            format!("the number of {}", members(ctx, of, filter, true))
+        }
         Amount::Stat { of, stat } => format!("{} of {}", stat_text(*stat), who(ctx, of)),
         Amount::Life(player) => format!("{} life total", whose(ctx, player)),
         Amount::Counters { on, counter } => {
@@ -698,7 +839,13 @@ pub(super) fn condition(ctx: &Ctx, cond: &Condition) -> String {
             left: Amount::Count(objects),
             op: Cmp::Eq,
             right: Amount::Fixed(1),
-        } if objects.0 == [Pred::This] => "this permanent is on the battlefield".to_owned(),
+        } if objects.0 == [Pred::This] => format!("{} is on the battlefield", source_noun(ctx)),
+        Condition::CountOf {
+            subject,
+            selector: objects,
+            op,
+            right,
+        } => count_of(ctx, subject, objects, *op, right),
         Condition::Compare { left, op, right } => {
             format!(
                 "{} {}",
@@ -710,6 +857,14 @@ pub(super) fn condition(ctx: &Ctx, cond: &Condition) -> String {
             subject,
             selector: objects,
         } => {
+            // With no kind named it is "one that ...": a spell is no permanent.
+            let bare = placed(ctx, objects)
+                .iter()
+                .all(|part| matches!(part, Part::After(_)));
+            if bare {
+                let one = noun_phrase(ctx, objects, false, "one");
+                return format!("{} is {one}", who(ctx, subject));
+            }
             let noun = selector(ctx, objects);
             format!("{} is {} {noun}", who(ctx, subject), article(&noun))
         }
@@ -755,6 +910,70 @@ pub(super) fn condition(ctx: &Ctx, cond: &Condition) -> String {
         ),
         other => generic::node(ctx, other),
     }
+}
+
+/// Whether a selector only lists objects by the names an earlier step gave them.
+fn names_objects(objects: &Selector) -> bool {
+    let named = |pred: &Pred| matches!(pred, Pred::Is(_));
+    objects.0.iter().any(|pred| match pred {
+        Pred::AnyOf(options) => options.iter().all(named),
+        other => named(other),
+    })
+}
+
+/// "“sacrificed” that are Forests": the named objects that pass a filter, with their verb.
+fn members(ctx: &Ctx, of: &Ref, filter: &Selector, plural: bool) -> String {
+    let group = match of {
+        // Named objects ("“revealed”") take no plural of their own.
+        Ref::Each(objects) if !names_objects(objects) => {
+            format!(
+                "the {}",
+                everywhere(objects, selectors(ctx, objects), "all")
+            )
+        }
+        _ => {
+            let named = who(ctx, of);
+            named.strip_prefix("each ").unwrap_or(&named).to_owned()
+        }
+    };
+    if filter.0.is_empty() {
+        return group;
+    }
+    let kind = match of {
+        Ref::Each(objects) if !names_objects(objects) => default_noun(objects),
+        _ => "card",
+    };
+    if plural {
+        format!("{group} that are {}", noun_phrase(ctx, filter, true, kind))
+    } else {
+        let one = noun_phrase(ctx, filter, false, kind);
+        format!("{group} is {} {one}", article(&one))
+    }
+}
+
+/// "at least one of “revealed” is a card named ...", "none of “sacrificed” is a Forest": how many of the named objects
+/// pass a filter.
+fn count_of(ctx: &Ctx, of: &Ref, filter: &Selector, op: Cmp, right: &Amount) -> String {
+    let head = match (op, right) {
+        (Cmp::Eq | Cmp::Le, Amount::Fixed(0)) | (Cmp::Lt, Amount::Fixed(1)) => "none of",
+        (Cmp::Eq, Amount::Fixed(1)) => "exactly one of",
+        (Cmp::Ge, Amount::Fixed(1)) | (Cmp::Gt | Cmp::Ne, Amount::Fixed(0)) => "at least one of",
+        _ => {
+            return format!(
+                "the number of {} {}",
+                members(ctx, of, filter, true),
+                comparison(op, &amount(ctx, right))
+            );
+        }
+    };
+    if filter.0.is_empty() {
+        return format!(
+            "the number of {} {}",
+            members(ctx, of, filter, true),
+            comparison(op, &amount(ctx, right))
+        );
+    }
+    format!("{head} {}", members(ctx, of, filter, false))
 }
 
 /// How long an effect lasts.
@@ -912,7 +1131,7 @@ mod tests {
     )]
     #[case::count_cards(
         r#"{"Count":[{"In":"Graveyard"},{"OwnedBy":"You"}]}"#,
-        "the number of cards in a graveyard you own"
+        "the number of cards in your graveyard"
     )]
     #[case::life(r#"{"Life":"You"}"#, "your life total")]
     #[case::sum(r#"{"Sum":[{"TargetCount":0},-1]}"#, "the number of targets - 1")]

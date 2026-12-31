@@ -6,8 +6,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/context'
 import type { ByHandApi } from '@/features/decks/byHand'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import { readPath } from '@/lib/toRead'
-import type { ReadTarget } from '@/lib/toRead'
+import { EVERY_CARD_PATH, readPath } from '@/lib/toRead'
+import type { ReviewTarget } from '@/lib/toRead'
 import type { BulkReadsApi } from '@/net/bulkReads'
 import { readsApi } from '@/net/reads'
 import type { ReadsApi } from '@/net/reads'
@@ -16,8 +16,8 @@ import { ReadView } from './ReadView'
 import type { CheckApis } from './useCheckCards'
 
 interface ReadPageProps {
-  /** The cards read, from the address: a deck, a precon or the account's decks; null for every card waiting for a first read. */
-  target: ReadTarget | null
+  /** The cards read, from the address: a deck, a precon, the account's decks or its share of the week; null for every card waiting for a first read. */
+  target: ReviewTarget | null
   /** The read endpoints; the shared client unless a test brings its own. */
   api?: ReadsApi
   /** The deck endpoints that mark a card found wrong "play by hand"; the shared client unless a test brings its own. */
@@ -47,14 +47,18 @@ function Notice({ children, action }: { children: string; action?: React.ReactNo
 }
 
 /**
- * `/review` (every card), `/review?mine=true` (the account's decks), `/review?deck=<id>` and `/review?precon=<code>`: the review screen, where a signed-in player
+ * `/review` (the account's share of the week), `/review?all=true` (every card), `/review?mine=true` (its decks), `/review?deck=<id>` and `/review?precon=<code>`: the review screen, where a signed-in player
  * reads the drafts of cards, says whether each reads right, and checks the cards played by hand. Someone who is not signed in is sent to the sign-in form and back.
  */
 export function ReadPage({ target, api = readsApi, decks, checks, bulk }: ReadPageProps) {
-  usePageTitle(target !== null && 'mine' in target ? queueWords(target, '').heading : 'Review cards')
+  usePageTitle(
+    target !== null && ('mine' in target || 'share' in target)
+      ? queueWords(target, '').heading
+      : 'Review cards',
+  )
   const status = useAuth((state) => state.status)
 
-  const path = target === null ? '/review' : readPath(target)
+  const path = target === null ? EVERY_CARD_PATH : 'share' in target ? '/review' : readPath(target)
   if (status === 'loading') {
     return (
       <PageShell width="wide">

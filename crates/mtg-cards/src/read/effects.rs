@@ -8,8 +8,10 @@ use super::parts;
 use super::phrase::{self, Ctx};
 use super::{Step, steps};
 use crate::card::TokenSpec;
-use crate::effect::{Destination, Effect, MOST_PASSES, Mode, Order, Place, TokenRef, ValueKind};
-use crate::refs::{Bounds, Ref, Selector};
+use crate::effect::{
+    Destination, Effect, MOST_PASSES, Mode, NewTargets, Order, Place, TokenRef, ValueKind,
+};
+use crate::refs::{Bounds, Ref, Selector, TargetSet};
 use crate::value::{Amount, Cmp, Condition};
 
 /// Adds the steps of one effect at a depth.
@@ -154,6 +156,16 @@ fn bounds(ctx: &Ctx, bounds: &Bounds) -> String {
     }
 }
 
+/// What no two of the cards found or chosen may share: " with different names", " with different mana values".
+fn differing(ctx: &Ctx, names: bool, rule: Option<&TargetSet>) -> String {
+    let names = names.then_some(&TargetSet::DifferentNames);
+    let mut shown = String::new();
+    for rule in names.into_iter().chain(rule) {
+        let _ = write!(shown, " {}", phrase::together(ctx, rule));
+    }
+    shown
+}
+
 /// The cards a discard takes: "a card", or "a creature card" when a filter limits them.
 fn discarded(ctx: &Ctx, count: &Amount, filter: Option<&Selector>) -> String {
     let Some(filter) = filter else {
@@ -204,6 +216,7 @@ fn look_at_hand(ctx: &Ctx, of: &Ref, only: Option<&Ref>) -> String {
 }
 
 /// The effects about cards in hands and libraries, and about life and damage.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
     Some(match effect {
         Effect::Draw { who, count, .. } => {
@@ -266,20 +279,28 @@ fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
             who,
             of,
             zone,
+            also,
             filter,
             count,
             reveal,
+            distinct,
+            differ,
             ..
         } => act(
             ctx,
             who,
             "search",
             &format!(
-                "{} {} for {} {}{}",
+                "{} {} for {} {}{}{}",
                 phrase::whose(ctx, of.as_ref().unwrap_or(who)),
-                phrase::zone_text(*zone).trim_start_matches("a "),
+                std::iter::once(zone)
+                    .chain(also)
+                    .map(|zone| phrase::zone_text(*zone).trim_start_matches("a "))
+                    .collect::<Vec<_>>()
+                    .join(" and "),
                 bounds(ctx, count),
                 found_cards(ctx, filter, count),
+                differing(ctx, *distinct, differ.as_ref()),
                 match (*reveal, bounds(ctx, count) == "a") {
                     (false, _) => "",
                     (true, true) => " and reveal it",
@@ -287,34 +308,74 @@ fn cards(ctx: &Ctx, effect: &Effect) -> Option<String> {
                 }
             ),
         ),
+        Effect::Seek { who, filter, count } => act(
+            ctx,
+            who,
+            "seek",
+            &match count {
+                Amount::Fixed(1) => phrase::a_card(ctx, filter),
+                other => format!(
+                    "{} {}",
+                    phrase::amount(ctx, other),
+                    phrase::named_kind(ctx, filter, "card", true)
+                ),
+            },
+        ),
         Effect::Choose {
-            who, from, count, ..
+            who,
+            from,
+            count,
+            bind,
+            rest_as,
+            differ,
+            ..
         } => act(
             ctx,
             who,
             "choose",
             &format!(
-                "{} of {}",
-                one_or(bounds(ctx, count)),
-                phrase::who(ctx, from)
+                "{}{}, called \u{201c}{bind}\u{201d}{}",
+                chosen_of(ctx, from, count),
+                differing(ctx, false, differ.as_ref()),
+                rest_as.as_ref().map_or_else(String::new, |rest| format!(
+                    ", and the others \u{201c}{rest}\u{201d}"
+                ))
             ),
         ),
+        Effect::ChangeTargets {
+            what,
+            to,
+            onto: None,
+            r115_who: None,
+        } => {
+            let to = match to {
+                NewTargets::Another => "to another legal target, a player or an object",
+                NewTargets::AnotherPlayer => "to another player",
+                NewTargets::Clread22AnotherCreature => "to another creature",
+                _ => return None,
+            };
+            format!("change the target of {} {to}", phrase::who(ctx, what))
+        }
         _ => return None,
     })
 }
 
+/// "one instant card in target player's hand", "2 of “top”": what a choice picks from.
+fn chosen_of(ctx: &Ctx, from: &Ref, count: &Bounds) -> String {
+    let many = one_or(bounds(ctx, count));
+    match (from, many.as_str()) {
+        (_, "up to 0") => format!("none of {}", phrase::who(ctx, from)),
+        (Ref::Each(objects), "one") => format!("one {}", phrase::selector(ctx, objects)),
+        (Ref::Each(objects), many) => {
+            format!("{many} of the {}", phrase::selectors(ctx, objects))
+        }
+        (_, many) => format!("{many} of {}", phrase::who(ctx, from)),
+    }
+}
+
 /// "basic land cards" or "a creature card": what a search finds, in the plural when it may find more than one.
 fn found_cards(ctx: &Ctx, filter: &Selector, count: &Bounds) -> String {
-    let noun = if filter.0.is_empty() {
-        "card".to_owned()
-    } else {
-        format!("{} card", phrase::selector(ctx, filter))
-    };
-    if bounds(ctx, count) == "a" {
-        noun
-    } else {
-        format!("{noun}s")
-    }
+    phrase::named_kind(ctx, filter, "card", bounds(ctx, count) != "a")
 }
 
 /// "you may pay {2}", "you may discard a card": a player who may pay a cost.
@@ -844,8 +905,8 @@ fn spec_text(ctx: &Ctx, spec: &TokenSpec) -> String {
 }
 
 /// A mode of a modal ability: its label, then its targets and effects.
-fn mode(number: usize, mode: &Mode, depth: u8, out: &mut Vec<Step>) {
-    let inner = Ctx::new(&mode.targets);
+fn mode(ctx: &Ctx, number: usize, mode: &Mode, depth: u8, out: &mut Vec<Step>) {
+    let inner = ctx.with_targets(&mode.targets);
     let label = mode.label.as_ref().map_or_else(
         || format!("mode {number}:"),
         |label| format!("mode {number}, \u{201c}{label}\u{201d}:"),
@@ -942,17 +1003,18 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
                 ),
             ));
             for (at, each) in modes.iter().enumerate() {
-                mode(at + 1, each, depth + 1, out);
+                mode(ctx, at + 1, each, depth + 1, out);
             }
         }
         Effect::Either { first, second } => {
-            out.push(Step::new(depth, "choose one when this resolves:"));
+            out.push(Step::new(depth, "you choose one as this resolves:"));
             list(ctx, first, depth + 1, out);
             out.push(Step::new(depth + 1, "or:"));
             list(ctx, second, depth + 1, out);
         }
-        Effect::OneOf { options, .. } => {
-            out.push(Step::new(depth, "choose one when this resolves:"));
+        Effect::OneOf { who, options } => {
+            let chooses = phrase::verb(ctx, who, "choose", "one as this resolves:");
+            out.push(Step::new(depth, chooses));
             for (at, option) in options.iter().enumerate() {
                 if at > 0 {
                     out.push(Step::new(depth + 1, "or:"));
@@ -1051,14 +1113,27 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
                 depth,
                 format!("{times}{scope}, {}{paid}:", parts::trigger(ctx, when)),
             ));
+            // What sets it off is its own event, not that of the ability around it.
+            let own = ctx.set_off_by(when);
             if targets.is_empty() {
-                list(ctx, effects, depth + 1, out);
+                list(&own, effects, depth + 1, out);
             } else {
                 // A delayed trigger with targets of its own names them in its effects.
-                let inner = Ctx::new(targets);
+                let inner = own.with_targets(targets);
                 steps::targets(&inner, depth + 1, out);
                 list(&inner, effects, depth + 1, out);
             }
+        }
+        Effect::Shield { when, by, duration } => {
+            out.push(Step::new(
+                depth,
+                format!(
+                    "{}, if {}:",
+                    phrase::duration(duration),
+                    parts::replace_when(ctx, when)
+                ),
+            ));
+            parts::replace_by(ctx, by, depth + 1, out);
         }
         Effect::Continuous {
             affected,

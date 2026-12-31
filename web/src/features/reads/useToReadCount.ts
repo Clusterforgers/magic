@@ -24,8 +24,12 @@ export function myToRead(queue: ReadQueue): number {
   return mine.size
 }
 
-/** Asks for the count again, after a verdict changed it. */
+/** Where the share of the week is kept (`useShare`). */
+export const SHARE_KEY = 'read-share'
+
+/** Asks for the count and the share again, after a verdict or a pass changed them. */
 export function forgetToReadCount(): void {
+  void toReadClient.invalidateQueries({ queryKey: [SHARE_KEY] })
   void toReadClient.invalidateQueries({ queryKey: [KEY] })
 }
 

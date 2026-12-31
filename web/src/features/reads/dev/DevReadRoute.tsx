@@ -22,6 +22,10 @@ function optionsOf(view: DevReadView): ReadFixtureOptions {
   switch (view) {
     case 'done':
       return { empty: true }
+    case 'share':
+      return { shareDone: 3, long: true }
+    case 'share-done':
+      return { shareDone: 10, empty: true }
     case 'loading':
       return { loading: true }
     case 'error':
@@ -53,7 +57,7 @@ function DialogScene() {
 }
 
 /**
- * `/dev/read?view=deck`: the real review screen over made-up cards in memory, signed in. `view` is `deck`, `precon`, `all`,
+ * `/dev/read?view=deck`: the real review screen over made-up cards in memory, signed in. `view` is `deck`, `precon`, `all`, `mine`, `share`, `share-done`,
  * `done` (nothing left to read), `loading`, `error`, `stale` (every verdict meets a changed draft), `dialog` (the
  * table's `ReadDialog`) or `long` (55 cards to read, one with a name far wider than the list).
  */
@@ -107,11 +111,13 @@ export function DevReadRoute() {
               target={
                 view === 'mine'
                   ? { mine: true }
-                  : view === 'all'
-                    ? null
-                    : view === 'precon'
-                      ? { precon: 'c18-adaptive-enchantment' }
-                      : { deck: 'deck-izzet' }
+                  : view === 'share' || view === 'share-done'
+                    ? { share: true }
+                    : view === 'all'
+                      ? null
+                      : view === 'precon'
+                        ? { precon: 'c18-adaptive-enchantment' }
+                        : { deck: 'deck-izzet' }
               }
             />
           )}

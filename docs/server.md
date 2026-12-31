@@ -15,7 +15,7 @@ The `mtg-server` crate: one actor per game behind an axum REST and WebSocket tra
 | Server bots | [Bot seats](#bot-seats) |
 | Tournaments, Delves | [Tournaments](#tournaments), [Delves](#delves) |
 | Card search, pictures, decks, precons | [Cards and decks](#cards-and-decks) |
-| Verdicts on drafts, fix marks, what judging costs | [Reads](#reads), [Judging](#judging), [Fix marks](#fix-marks) |
+| Verdicts on drafts, each reader's share, fix marks, what judging costs | [Reads](#reads), [Shares](#shares), [Judging](#judging), [Fix marks](#fix-marks) |
 | Why a seat was asked or passed for | [Windows](#windows), [Dwell](#dwell) |
 | Clocks, the bank, what answers at zero | [Response clocks](#response-clocks) |
 | Environment variables | [Configuration](#configuration) |
@@ -421,10 +421,20 @@ A draft is a stored reading of a card's Oracle text that runs when trusted ([car
 - `GET /api/reads?deck=<id>` or `?precon=<code>` lists what the account has left to read there (`ReadQueue`); with neither, every card whose draft awaits a first read, `?mine=true` those in its decks; most played first (`card_ranks`). `judging` counts the drafts still being judged (Judging).
 - `GET /api/reads/{oracle_id}` gives the current draft; the sheets of the last 128 drafts opened are kept, so the answer to a verdict writes none.
 - `PUT /api/reads/{oracle_id}` appends the verdict on the shown hash (409 `stale_read` if not current); a `wrong` needs a note and marks the card to fix.
+- `PUT /api/reads/{oracle_id}/pass` is "Not sure": the account leaves the shown hash to another reader (`read_passes`; 204, 409 as above). It is no verdict: the draft waits on.
 - `CardSource` rebuilds the library when `DraftRepo::version` changes, so a verdict reaches card endpoints, deck checks and the precon index at once and a game at its start; a rebuilt `Library` inherits the decisions on every card whose compiled row, draft and verdicts did not change (`Library::inherit_decisions`).
 - An `AbilityLeftToTable` event ([engine.md](engine.md), Fail-soft resolution) appends the server's `wrong` on the pinned hash with the error as note.
 - **Pinning.** The started recipe stores `reads`, the `read_hash` of each card played on a draft; resume and replay build those rows, so a verdict never changes a running game, only its label (`CardDefinition.unverified`, outside the fingerprint). A resume fails when a pinned row is gone or a card's text or compiled rules changed.
 - **Conjured cards.** `CardSource::conjured_in` resolves each name a game's decks conjure and pins its reads; `GameRecipe.conjured` keeps their fingerprints and a resume fails with `ConjuredChanged` when one differs.
+
+### Shares
+
+`GET /api/reads/share` (`read_share.rs`, `ReadShare`) gives each account ten of the most played cards nobody has confirmed, a new share each Monday (UTC). It is worked out from what is stored and kept nowhere, so every device of an account sees the same.
+
+- Readers are the accounts with a live session and those that read this week. `done` counts the cards an account gave a verdict on or passed this week, wherever it did; what it lacks to ten is its quota, and at ten the share is done.
+- From the most played on, each waiting card goes to the reader with room it pulls most to (a digest of week, account and card), so no two shares hold one card while the cards go round; when they do not, a reader also gets the most played cards of others. Among cards of one rank those a reader's decks hold go first, to that reader.
+- A verdict takes its card and one place of its reader's quota, so nobody else's cards move; a card confirmed from outside its share is replaced by one other. A passed card rests until the next Monday and then goes to anybody but who passed it. A reader who joins takes cards from the others' shares.
+- While drafts are being judged (`judging` over 0) the share holds no cards, since half a list would be another share.
 
 ### Judging
 

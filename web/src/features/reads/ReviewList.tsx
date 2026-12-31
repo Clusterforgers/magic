@@ -1,10 +1,10 @@
-import { BookOpenIcon, CheckIcon, HandIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
+import { BookOpenIcon, CheckIcon, CircleHelpIcon, HandIcon, XIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Ref } from 'react'
 import { Kbd } from '@/components/Kbd'
 import { HoverPicture } from '@/features/cards/CardPicture'
 import { cn } from '@/lib/utils'
-import type { ReadTarget } from '@/lib/toRead'
+import type { ReviewTarget } from '@/lib/toRead'
 import { allInDecks, rankText } from './model'
 import { REVIEW_KEYS, rowState } from './review'
 import type { Outcome, ReviewItem, RowTone } from './review'
@@ -13,6 +13,7 @@ const TONE_ICON: Readonly<Record<RowTone, { icon: LucideIcon; className: string 
   to_read: { icon: BookOpenIcon, className: 'text-support-read' },
   right: { icon: CheckIcon, className: 'text-support-verified' },
   wrong: { icon: XIcon, className: 'text-destructive' },
+  unsure: { icon: CircleHelpIcon, className: 'text-muted-foreground' },
   by_hand: { icon: HandIcon, className: 'text-support-manual' },
   checked: { icon: CheckIcon, className: 'text-support-verified' },
 }
@@ -23,7 +24,7 @@ interface ReviewListProps {
   /** The item on show. */
   shown: string | null
   onPick: (id: string) => void
-  target: ReadTarget | null
+  target: ReviewTarget | null
   listRef?: Ref<HTMLDivElement>
 }
 
@@ -37,13 +38,12 @@ function Row({
   item: ReviewItem
   outcome: Outcome | undefined
   current: boolean
-  target: ReadTarget | null
+  target: ReviewTarget | null
   onPick: () => void
 }) {
   const state = rowState(item, outcome)
   const { icon: Icon, className } = TONE_ICON[state.tone]
   const rank = item.kind === 'read' ? rankText(item.card.rank) : null
-  const differs = item.kind === 'read' ? item.card.differs : 0
   return (
     <li>
       <HoverPicture oracleId={item.id} name={item.name} className="w-full">
@@ -76,12 +76,6 @@ function Row({
             {item.kind === 'read' && item.card.in_decks && !allInDecks(target) ? (
               <span>· in your decks</span>
             ) : null}
-            {differs === 0 || outcome !== undefined ? null : (
-              <>
-                <TriangleAlertIcon aria-hidden="true" className="size-3 text-support-partial" />
-                {differs === 1 ? '1 clause differs' : `${differs} clauses differ`}
-              </>
-            )}
           </span>
         </button>
       </HoverPicture>

@@ -44,6 +44,10 @@ const AWARDS = lazyPart(() => import('@/features/stats/EndAwards').then((module)
 
 const MOMENTS = lazyPart(() => import('@/features/replay/EndMoments').then((module) => module.EndMoments))
 
+const ShareInvite = lazy(() =>
+  import('@/features/reads/ShareInvite').then((module) => ({ default: module.ShareInvite })),
+)
+
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
 const ICON: Record<EndKind, LucideIcon> = {
   won: TrophyIcon,
@@ -63,7 +67,7 @@ const EYEBROW: Record<EndKind, string> = {
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
  * played it, its best moments in the replay, and the ways on: the same quick game again, the same table again after a
- * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
+ * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page, and last the reader's share of the week (`ShareInvite`). The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
@@ -263,6 +267,12 @@ export function GameOver({
             </Link>
           </div>
         </div>
+        {/* The last thing under the ways on, so its arrival moves none of them. */}
+        {signedIn && !watch ? (
+          <Suspense fallback={null}>
+            <ShareInvite className="shrink-0" />
+          </Suspense>
+        ) : null}
       </section>
       {dialog}
     </PageShell>

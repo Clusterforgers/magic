@@ -19,11 +19,11 @@ use crate::rest::{
     FavouritePrecons, FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo,
     HostInvites, ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined,
     LinePrintingBody, LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame,
-    NextGameBody, NotNowBody, PasswordChange, PasswordReset, PlanDoneBody, PlanFeedbackBody,
-    PlannedFeedbackList, PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList, PreconView,
-    PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay,
-    ReplayHead, SeatTeamBody, StartedBody, TeamsBody, UserPrefs, UserView, VisibilityBody,
-    WatchingSetting,
+    NextGameBody, NotNowBody, PassBody, PasswordChange, PasswordReset, PlanDoneBody,
+    PlanFeedbackBody, PlannedFeedbackList, PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList,
+    PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard,
+    ReadQueue, ReadShare, Replay, ReplayHead, SeatTeamBody, StartedBody, TeamsBody, UserPrefs,
+    UserView, VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{
@@ -142,6 +142,8 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     ReadBody::export_all(&config)?;
     ReadCard::export_all(&config)?;
     ReadQueue::export_all(&config)?;
+    ReadShare::export_all(&config)?;
+    PassBody::export_all(&config)?;
     BulkReads::export_all(&config)?;
     BulkApprovalBody::export_all(&config)?;
     BulkApprovalResult::export_all(&config)?;

@@ -1,8 +1,8 @@
 /** The words and rules of the review screen, pure (docs/web.md, Reviewing cards). */
-import type { ReadCard, ReadQueueCard, ReadRow, ReadState } from '@/protocol/generated'
+import type { ReadCard, ReadQueueCard, ReadRow, ReadState, ReadVerdict } from '@/protocol/generated'
 import { BY_HAND_TITLE } from '@/lib/byHand'
 import { TO_READ } from '@/lib/toRead'
-import type { ReadTarget } from '@/lib/toRead'
+import type { ReviewTarget } from '@/lib/toRead'
 
 /** How long a card is shown before a verdict can be given, so nobody judges a card without reading it. */
 export const READ_DELAY_MS = 2000
@@ -25,18 +25,17 @@ export function toneOf(row: ReadRow): RowTone {
 /** What the row's tone says, beside the engine's reading. */
 export const TONE_WORDS: Readonly<Record<RowTone, string>> = {
   written: 'Reads back as printed',
-  unwritten: 'No wording to compare; read the steps',
+  unwritten: 'Not checked yet: read the steps',
   differs: 'Worded differently: compare closely',
   by_hand: BY_HAND_TITLE,
   no_clause: 'Not on the printed card',
 }
 
-/** The engine's own English for a row: its writer's wording, else the wording it differs with, else none. */
-export function engineWords(row: ReadRow): string | null {
-  if (row.wording !== null) return row.wording
+/** The engine's own English for a row, the card called by its name: its writer's wording, else the one it differs with. */
+export function engineWords(row: ReadRow, name: string): string | null {
   const state = row.state
-  if (typeof state !== 'string' && 'differs' in state) return state.differs.written
-  return null
+  const written = typeof state !== 'string' && 'differs' in state ? state.differs.written : null
+  return (row.wording ?? written)?.replaceAll('~', () => name) ?? null
 }
 
 /** Why a by-hand row is played by hand, when the rules say so. */
@@ -45,9 +44,21 @@ export function byHandReason(row: ReadRow): string | null {
   return typeof state !== 'string' && 'by_hand' in state ? state.by_hand.reason : null
 }
 
-/** How many rows of a sheet read back as other text. */
-export function differsCount(card: ReadCard): number {
-  return card.sheet.rows.filter((row) => toneOf(row) === 'differs').length
+/**
+ * Where a fault would be, over the sheet: the clauses worded otherwise and the ones nothing compared, or null when every
+ * clause reads back as printed. A clause read together with the one above is not counted again.
+ */
+export function lookLine(card: ReadCard): string | null {
+  const count = (tone: RowTone): number =>
+    card.sheet.rows.filter((row) => !row.continues && toneOf(row) === tone).length
+  const [differs, unwritten] = [count('differs'), count('unwritten')]
+  const clauses = (number: number): string => (number === 1 ? '1 part is' : `${number} parts are`)
+  const parts: string[] = []
+  if (differs > 0) parts.push(`${clauses(differs)} worded differently by the game`)
+  if (unwritten > 0) parts.push(`${clauses(unwritten)} not checked yet`)
+  if (parts.length === 0) return null
+  // Other words may be the fault itself, so only a missing check is played down.
+  return `Read closely: ${parts.join(', ')}.${differs > 0 ? '' : ' That alone is no fault.'}`
 }
 
 /** The words of a draft's state. */
@@ -79,7 +90,7 @@ export function noteProblem(note: string): string | null {
   return null
 }
 
-/** The address parameters of `/read`. */
+/** The address parameters of `/review`; none is the account's share of the week. */
 export interface ReadSearch {
   /** A stored deck of the account. */
   deck?: string
@@ -87,31 +98,34 @@ export interface ReadSearch {
   precon?: string
   /** The cards of the account's own decks. */
   mine?: true
+  /** Every card waiting for a first read. */
+  all?: true
 }
 
-/** The address parameters of `/read`, read leniently: a deck id, a precon code or `mine=true`, in that order. */
+/** The address parameters of `/review`, read leniently: a deck id, a precon code, `mine=true` or `all=true`, in that order. */
 export function parseReadSearch(search: Record<string, unknown>): ReadSearch {
   const text = (value: unknown): string | undefined =>
     typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
   const deck = text(search.deck)
   const precon = deck === undefined ? text(search.precon) : undefined
   // The router reads `?mine=true` as a boolean; a hand-typed `?mine=1` is a number.
-  const flag = search.mine === true || search.mine === 'true' || search.mine === 1 || search.mine === '1'
-  const mine = deck === undefined && precon === undefined && flag ? true : undefined
-  return { deck, precon, mine }
+  const flag = (value: unknown): boolean => value === true || value === 'true' || value === 1 || value === '1'
+  const mine = deck === undefined && precon === undefined && flag(search.mine) ? true : undefined
+  const all = deck === undefined && precon === undefined && !mine && flag(search.all) ? true : undefined
+  return { deck, precon, mine, all }
 }
 
 /** The cards the review screen reads from its address, or null for every card waiting for a first read. */
-export function targetOf(search: ReadSearch): ReadTarget | null {
+export function targetOf(search: ReadSearch): ReviewTarget | null {
   if (search.deck !== undefined) return { deck: search.deck }
   if (search.precon !== undefined) return { precon: search.precon }
   if (search.mine === true) return { mine: true }
-  return null
+  return search.all === true ? null : { share: true }
 }
 
 /** What the review screen says of its queue: the heading, the line when nothing waits and the empty state's words. */
 export function queueWords(
-  target: ReadTarget | null,
+  target: ReviewTarget | null,
   title: string,
 ): { heading: string; nothing: string; empty: string } {
   if (target === null)
@@ -119,6 +133,12 @@ export function queueWords(
       heading: 'Review every card',
       nothing: 'Nothing waits for a first read.',
       empty: 'Every draft has a read.',
+    }
+  if ('share' in target)
+    return {
+      heading: 'Your cards this week',
+      nothing: 'No card waits for a reader.',
+      empty: 'Every card the game plays by a draft has a read.',
     }
   if ('mine' in target)
     return {
@@ -134,7 +154,7 @@ export function queueWords(
 }
 
 /** Whether every card of the queue is in the account's decks, so "in your decks" says nothing. */
-export function allInDecks(target: ReadTarget | null): boolean {
+export function allInDecks(target: ReviewTarget | null): boolean {
   return target !== null && ('deck' in target || 'mine' in target)
 }
 
@@ -152,10 +172,13 @@ export function nextToRead(
   return null
 }
 
-/** Whether a key press stands for a verdict: C or W outside a text field, with no modifier. */
+/** What the reader says of a card: a verdict, or `unsure`, which leaves it to another reader. */
+export type Answer = ReadVerdict | 'unsure'
+
+/** Whether a key press stands for an answer: C, W or N outside a text field, with no modifier. */
 export function verdictKey(
   event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>,
-): 'correct' | 'wrong' | null {
+): Answer | null {
   if (event.ctrlKey || event.metaKey || event.altKey) return null
   const target = event.target
   if (
@@ -166,12 +189,14 @@ export function verdictKey(
   const key = event.key.toLowerCase()
   if (key === 'c') return 'correct'
   if (key === 'w') return 'wrong'
+  if (key === 'n') return 'unsure'
   return null
 }
 
-/** The name a queue is kept under: `all`, `mine`, `deck:<id>` or `precon:<code>`. */
-export function queueKey(target: ReadTarget | null): string {
+/** The name a queue is kept under: `all`, `share`, `mine`, `deck:<id>` or `precon:<code>`. */
+export function queueKey(target: ReviewTarget | null): string {
   if (target === null) return 'all'
+  if ('share' in target) return 'share'
   if ('mine' in target) return 'mine'
   return 'deck' in target ? `deck:${target.deck}` : `precon:${target.precon}`
 }
@@ -183,7 +208,7 @@ export function queueKey(target: ReadTarget | null): string {
 export function countLine(
   cards: readonly ReadQueueCard[],
   done: ReadonlySet<string>,
-  target: ReadTarget | null,
+  target: ReviewTarget | null,
 ): string {
   const left = cards.filter((card) => !done.has(card.oracle_id))
   const mine = left.filter((card) => card.in_decks).length

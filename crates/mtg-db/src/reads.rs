@@ -105,6 +105,26 @@ pub struct AccountRead {
     pub current: bool,
 }
 
+/// An account that read since a time, and how many cards it gave a verdict on or passed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReaderDone {
+    /// The account.
+    pub user_id: Uuid,
+    /// The distinct cards.
+    pub cards: u32,
+}
+
+/// A pass: an account left a draft to another reader.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pass {
+    /// The account.
+    pub user_id: Uuid,
+    /// The card.
+    pub oracle_id: OracleId,
+    /// When.
+    pub passed_at: DateTime<Utc>,
+}
+
 /// Reads and writes verdicts.
 #[derive(Debug, Clone)]
 pub struct ReadRepo {
@@ -207,6 +227,76 @@ impl ReadRepo {
             note: row.note,
             created_at: row.created_at,
         }))
+    }
+
+    /// Notes that `user` looked at `draft` and leaves it to another reader; the draft waits on. A second pass changes
+    /// nothing. False if no stored draft has the key.
+    pub async fn pass(&self, user: Uuid, draft: &DraftKey) -> Result<bool, DbError> {
+        let Some(oracle) = uuid_of(&draft.oracle_id) else {
+            return Ok(false);
+        };
+        let known = sqlx::query_scalar!(
+            r#"WITH known AS (
+                   SELECT oracle_id, read_hash FROM card_drafts WHERE oracle_id = $2 AND read_hash = $3
+               ), written AS (
+                   INSERT INTO read_passes (user_id, oracle_id, read_hash)
+                   SELECT $1, oracle_id, read_hash FROM known
+                   ON CONFLICT DO NOTHING
+               )
+               SELECT EXISTS (SELECT 1 FROM known) AS "known!""#,
+            user,
+            oracle,
+            draft.read_hash
+        )
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(known)
+    }
+
+    /// Who passed which of these drafts, by account and card.
+    pub async fn passes_on(&self, drafts: &[DraftKey]) -> Result<Vec<Pass>, DbError> {
+        let (ids, hashes) = unzip_keys(drafts);
+        let rows = sqlx::query!(
+            "SELECT p.user_id, p.oracle_id, p.passed_at
+             FROM read_passes p
+             JOIN unnest($1::uuid[], $2::text[]) AS k(oracle_id, read_hash)
+               ON p.oracle_id = k.oracle_id AND p.read_hash = k.read_hash
+             ORDER BY p.user_id, p.oracle_id",
+            &ids,
+            &hashes
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| Pass {
+                user_id: row.user_id,
+                oracle_id: OracleId(row.oracle_id.to_string()),
+                passed_at: row.passed_at,
+            })
+            .collect())
+    }
+
+    /// Every account that gave a verdict or passed a draft since `since`, with how many cards, by account.
+    pub async fn readers_since(&self, since: DateTime<Utc>) -> Result<Vec<ReaderDone>, DbError> {
+        let rows = sqlx::query!(
+            r#"SELECT seen.user_id AS "user_id!", count(DISTINCT seen.oracle_id) AS "cards!"
+               FROM (SELECT user_id, oracle_id FROM card_reads
+                     WHERE user_id IS NOT NULL AND created_at >= $1
+                     UNION ALL
+                     SELECT user_id, oracle_id FROM read_passes WHERE passed_at >= $1) AS seen
+               GROUP BY seen.user_id ORDER BY seen.user_id"#,
+            since
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| ReaderDone {
+                user_id: row.user_id,
+                cards: count_of(row.cards),
+            })
+            .collect())
     }
 
     /// The read state of every card's current draft, by oracle id, in one query. A verdict on another
@@ -351,7 +441,7 @@ impl ReadRepo {
             .collect())
     }
 
-    /// Deletes every verdict of `user`, inside the caller's transaction `tx`, and returns how many went;
+    /// Deletes every verdict and pass of `user`, inside the caller's transaction `tx`, and returns how many verdicts went;
     /// the drafts stay, and a card that account alone approved is pending again. A database whose read
     /// tables are not migrated yet (the server's accounts can run without card data) holds none: 0.
     pub async fn delete_all_of(tx: &mut PgConnection, user: Uuid) -> Result<u64, DbError> {
@@ -363,6 +453,9 @@ impl ReadRepo {
             return Ok(0);
         }
         let deleted = sqlx::query!("DELETE FROM card_reads WHERE user_id = $1", user)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("DELETE FROM read_passes WHERE user_id = $1", user)
             .execute(&mut *tx)
             .await?;
         Ok(deleted.rows_affected())

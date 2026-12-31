@@ -61,6 +61,7 @@ async fn applies_to_an_empty_database_and_can_be_rerun(pool: PgPool) {
             "preferred_printings",
             "printings",
             "read_backs",
+            "read_passes",
             "rulings",
             "user_prefs"
         ]

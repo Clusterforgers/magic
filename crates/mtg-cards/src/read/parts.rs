@@ -9,7 +9,7 @@ use crate::cost::{Cost, CostItem};
 use crate::effect::Produce;
 use crate::keyword::Keyword;
 use crate::modify::{
-    Blocking, CastPermission, CombatQuirk, GameRule, Modification, SpendAs, TapPowerAs,
+    Blocking, CastPermission, CombatQuirk, GameRule, Modification, Prohibited, SpendAs, TapPowerAs,
 };
 use crate::refs::{Ref, Selector, ZoneKind};
 use crate::trigger::{ReplaceBy, ReplaceWhen, Step as TurnStep, TriggerPattern};
@@ -165,6 +165,11 @@ fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
 
 /// "your upkeep", "combat on your turn": the moment a step of the turn begins.
 fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
+    // "the upkeep of the controller of ...": a long owner stands after the step.
+    let after = matches!(
+        whose,
+        Ref::ControllerOf(_) | Ref::OwnerOf(_) | Ref::AttachedPlayer
+    );
     let owner = phrase::whose(ctx, whose);
     let name = match step {
         TurnStep::Untap => "untap step",
@@ -191,7 +196,62 @@ fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
         TurnStep::CombatDamage => "combat damage step",
         TurnStep::EndCombat => "end of combat step",
     };
+    if after {
+        return format!("the {name} of {}", phrase::who(ctx, whose));
+    }
     format!("{owner} {name}")
+}
+
+/// What a player or an object can't do, as a verb: "cast instant spells"; none for what has no words of its own.
+fn prohibited(ctx: &Ctx, action: &Prohibited) -> Option<String> {
+    let of = |sources: &Selector| {
+        if sources.0.is_empty() {
+            String::new()
+        } else {
+            format!(" of {}", phrase::selectors(ctx, sources))
+        }
+    };
+    Some(match action {
+        Prohibited::Activate(sources) => format!(
+            "activate abilities{} that aren't mana abilities",
+            of(sources)
+        ),
+        Prohibited::PlayLand => "play lands".to_owned(),
+        Prohibited::PlayLands(lands) => {
+            format!("play {}", phrase::named_kind(ctx, lands, "land", true))
+        }
+        Prohibited::Cast {
+            filter,
+            more_than: None,
+            unless: None,
+        } => format!("cast {}", phrase::named_kind(ctx, filter, "spell", true)),
+        Prohibited::Cast {
+            filter,
+            more_than: Some(most),
+            unless: None,
+        } => format!(
+            "cast more than {most} {} each turn",
+            phrase::named_kind(ctx, filter, "spell", *most != 1)
+        ),
+        Prohibited::R111CastOrPlay(cards) => format!(
+            "cast or play {}",
+            phrase::named_kind(ctx, cards, "card", true)
+        ),
+        _ => return None,
+    })
+}
+
+/// "players can't cast instant spells": a prohibition, in the words of its fields where it has none of its own.
+fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
+    let Some(does) = prohibited(ctx, action) else {
+        return generic::node(ctx, rule);
+    };
+    let who = match who {
+        Ref::EachPlayer => "players".to_owned(),
+        Ref::Opponents => "your opponents".to_owned(),
+        other => phrase::who(ctx, other),
+    };
+    format!("{who} can't {does}")
 }
 
 /// The event a triggered ability waits for.
@@ -408,6 +468,7 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         GameRule::MustAttackAt { who, of, at } => {
             r5501_attack_at(ctx, who.as_ref(), of.as_ref(), at)
         }
+        GameRule::Cant { who, action } => cant(ctx, rule, who, action),
         GameRule::MustAttack(who) => {
             format!("{} must attack each combat if able", phrase::who(ctx, who))
         }
@@ -525,7 +586,7 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
                 },
                 phrase::who(ctx, &permission.who),
                 if permission.play { "play" } else { "cast" },
-                phrase::selectors(ctx, &permission.what),
+                phrase::named_kind(ctx, &permission.what, "card", true),
                 permission
                     .only
                     .as_ref()
@@ -683,6 +744,9 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> String {
         Modification::CantAttack => "can't attack".to_owned(),
         Modification::CantBlock => "can't block".to_owned(),
         Modification::CantBeBlocked => "can't be blocked".to_owned(),
+        Modification::CantBeBlockedBy(blockers) => {
+            format!("can't be blocked by {}", phrase::selectors(ctx, blockers))
+        }
         Modification::DoesntUntap => "doesn't untap during its controller's untap step".to_owned(),
         Modification::ChangeTextChosen { from, to } => {
             format!(
@@ -712,6 +776,7 @@ fn p170b_replace_when(ctx: &Ctx, when: &ReplaceWhen) -> Option<String> {
 }
 
 /// What a replacement effect waits for.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 pub(super) fn replace_when(ctx: &Ctx, when: &ReplaceWhen) -> String {
     if let Some(text) = r115_replace_when(ctx, when).or_else(|| p170b_replace_when(ctx, when)) {
         return text;
@@ -729,6 +794,17 @@ pub(super) fn replace_when(ctx: &Ctx, when: &ReplaceWhen) -> String {
                 .map_or_else(|| "any".to_owned(), phrase::counter_text),
             on.as_ref()
                 .map_or_else(|| "a permanent".to_owned(), |on| phrase::who(ctx, on))
+        ),
+        ReplaceWhen::Damage { to, source, combat } => format!(
+            "{} would deal {}damage{}",
+            phrase::source(ctx, source),
+            match combat {
+                Some(true) => "combat ",
+                Some(false) => "noncombat ",
+                None => "",
+            },
+            to.as_ref()
+                .map_or_else(String::new, |to| format!(" to {}", recipient(ctx, to)))
         ),
         ReplaceWhen::Enters { what } => format!(
             "{} would enter the battlefield",

@@ -196,3 +196,6 @@ Round 5
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
 - [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
 - [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
+- [ ] (ui84a) Every clause of a read sheet has one sentence a card could print, with the steps small under it: a step still shows inner names (“exiled2”) and shapes no phrase words (“shares color (…)”, “choose value: as name”)
+- [ ] (ui84b) An invitation to check cards that was put away stays away on the account's other devices (`mtg.share-away` is kept per browser)
+- [ ] (ui84c) A reader who is not sure can say what puzzled them, for the next reader of the card (`read_passes` holds no note)

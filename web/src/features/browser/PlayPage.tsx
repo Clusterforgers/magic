@@ -16,6 +16,7 @@ import { ContinueGames } from './ContinueGames'
 import { GuestJoinDialog } from './GuestJoinDialog'
 import { JoinWithCode } from './JoinWithCode'
 import { OpenGamesPanel } from './OpenGamesPanel'
+import { ShareInvite } from '@/features/reads/ShareInvite'
 import { ToReadNotice } from './ToReadNotice'
 import { useJoinGame } from './useJoinGame'
 import { useOpenGames } from './useOpenGames'
@@ -117,7 +118,7 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
         onQuickGame={(from) => quick.play(null, from)}
         onFocusCode={() => code.current?.focus()}
       />
-      <ToReadNotice />
+      <ShareInvite instead={<ToReadNotice />} />
       {asking === null ? null : (
         <GuestJoinDialog
           title={

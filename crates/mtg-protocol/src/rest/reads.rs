@@ -1,5 +1,5 @@
 //! Bodies of the read endpoints of `mtg-server`: `GET /api/reads?deck=` or `?precon=`, `GET /api/reads/{oracle_id}`
-//! and `PUT /api/reads/{oracle_id}`. A player reads a card's draft beside its printed text and gives a verdict; the
+//! and `PUT /api/reads/{oracle_id}`, `GET /api/reads/share` and `PUT /api/reads/{oracle_id}/pass`. A player reads a card's draft beside its printed text and gives a verdict; the
 //! errors use `DeckErrorCode`.
 
 use mtg_cards::draft::ReadState;
@@ -60,6 +60,30 @@ pub struct ReadQueue {
     pub cards: Vec<ReadQueueCard>,
     /// How many more drafts are still being judged for the list of every card; 0 when the list is whole.
     pub judging: u32,
+}
+
+/// The answer of `GET /api/reads/share`: the account's share of the week, the most played cards nobody has confirmed
+/// that are its to read. It is done when `cards` is empty and `done` is not 0.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReadShare {
+    /// What is left of the share, most played first.
+    pub cards: Vec<ReadQueueCard>,
+    /// How many cards the account read or passed this week, at most the size of a whole share.
+    pub done: u32,
+    /// The Monday the share began, as `YYYY-MM-DD` (UTC); it names the share.
+    pub week: String,
+    /// The Monday the next share begins.
+    pub next: String,
+    /// How many more drafts are still being judged; until it is 0 the share holds no cards.
+    pub judging: u32,
+}
+
+/// The body of `PUT /api/reads/{oracle_id}/pass`: the reader is not sure and leaves the draft to another one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PassBody {
+    /// The `read_hash` of the draft the page showed; another than the current one is 409 `stale_read`.
+    pub read_hash: String,
 }
 
 /// The account's own verdict on a card.

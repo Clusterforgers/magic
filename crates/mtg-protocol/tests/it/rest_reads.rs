@@ -117,6 +117,8 @@ fn the_bindings_carry_the_read_types() {
         "ReadBody.ts",
         "ReadCard.ts",
         "ReadQueue.ts",
+        "ReadShare.ts",
+        "PassBody.ts",
         "ReadSheet.ts",
         "ReadRow.ts",
         "RowState.ts",
