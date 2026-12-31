@@ -1,8 +1,8 @@
 //! Storied: an enduring story, a designation a player keeps for the rest of the game once storied gives it.
 //!
 //! A permanent with storied gives its controller an enduring story as soon as they control three or more permanents
-//! that are artifacts, legendary or Sagas ("artifacts, legendaries, and/or Sagas"), checked with the state-based actions
-//! as ascend gives the city's blessing. A permanent that is several of those counts once. Nothing takes the story away.
+//! that are artifacts, legendary or Sagas ("artifacts, legendaries, and/or Sagas"), checked as each permanent arrives and
+//! with the state-based actions, as ascend gives the city's blessing. A permanent that is several of those counts once. Nothing takes the story away.
 
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -154,6 +154,21 @@ mod tests {
             .into_iter()
             .collect();
         assert_eq!(sync(&game), expected);
+    }
+
+    #[rstest]
+    #[case::a_permanent_arrives(Zone::Battlefield, true)]
+    #[case::a_card_goes_to_a_graveyard(Zone::Graveyard(ME), false)]
+    fn the_third_permanent_gives_the_story_as_it_arrives(#[case] to: Zone, #[case] gets: bool) {
+        let game = game(2, true, &["artifact", "legend", "saga"], &[]);
+        let moved = Event::ZoneChanged {
+            object: game.zone(Zone::Battlefield)[0],
+            from: Zone::Library(ME),
+            to,
+            cause: crate::events::ZoneCause::Moved,
+        };
+        let gained = crate::citys_blessing::arrivals(&game, &[moved]);
+        assert_eq!(!gained.is_empty(), gets);
     }
 
     #[rstest]

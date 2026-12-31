@@ -314,7 +314,7 @@ fn r9w_prohibitions_of_another_meaning_differ(#[case] cant: &str, #[case] clause
     "When this Equipment enters, manifest dread, then attach this Equipment to that creature."
 )]
 #[case::their_dread(
-    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Destroy":{"what":{"Target":0}}},{"LookAtTop":{"as":"looked","count":2,"who":{"ControllerOf":{"Target":0}}}},{"Choose":{"as":"kept","from":{"Bound":"looked"},"rest_as":"rest","who":{"ControllerOf":{"Target":0}}}},{"Move":{"to":"Graveyard","what":{"Bound":"rest"}}},{"Manifest":{"who":{"ControllerOf":{"Target":0}}}},{"Performed":{"action":"ManifestedDread","who":{"ControllerOf":{"Target":0}},"card":{"Bound":"rest"}}}]}}"#,
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Destroy":{"what":{"Target":0}}},{"PlayerLooksAtTop":{"as":"looked","count":2,"who":{"ControllerOf":{"Target":0}},"of":{"ControllerOf":{"Target":0}}}},{"Choose":{"as":"kept","from":{"Bound":"looked"},"rest_as":"rest","who":{"ControllerOf":{"Target":0}}}},{"Move":{"to":"Graveyard","what":{"Bound":"rest"}}},{"Manifest":{"who":{"ControllerOf":{"Target":0}}}},{"Performed":{"action":"ManifestedDread","who":{"ControllerOf":{"Target":0}},"card":{"Bound":"rest"}}}]}}"#,
     "Destroy target creature. Its controller manifests dread."
 )]
 #[case::chosen_source(

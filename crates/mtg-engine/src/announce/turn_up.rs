@@ -79,7 +79,7 @@ pub(super) fn next(
             settled += 1;
             continue;
         }
-        let (min, max) = pick.bounds(candidates.len());
+        let (min, max) = pick.bounds(state, &candidates);
         let total = pick.r6702_cards_total(state, &candidates);
         done.asked = Some(Phase::Parts);
         return Next::Ask(Decision {

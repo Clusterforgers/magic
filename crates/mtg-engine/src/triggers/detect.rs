@@ -26,6 +26,7 @@ mod r403_excess;
 pub(crate) use by_hand::waits_by_hand;
 pub use by_hand::{ByHandDue, due};
 
+use super::clj4b_left_graveyard as arrivals;
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
 use crate::ability_reader::{provided_here, rul5_kept_here};
@@ -1876,6 +1877,8 @@ struct Used<'a> {
     caused: Option<super::CausedBy>,
     /// The state after the batch, in which the "if" of a trigger on an activation is judged.
     after: Option<&'a GameState>,
+    /// The permanents that came with the batch while a card left a graveyard.
+    arrived: Vec<ObjectId>,
 }
 
 /// The cause of a trigger about `subjects`, with the objects among them as they are in `state`.
@@ -3820,6 +3823,9 @@ fn object_triggers(
             };
             working
         };
+        let Some(when) = arrivals::kept(when, zone, source.id, &used.arrived) else {
+            continue;
+        };
         let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
@@ -4315,6 +4321,7 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     let mut used = Used {
         caused: super::cause_of(pre, events, post),
         after: Some(post),
+        arrived: arrivals::arrived(events),
         shields: events
             .iter()
             .filter_map(|event| match event {

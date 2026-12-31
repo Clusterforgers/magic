@@ -252,7 +252,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 
 - `ObjectRef { id, counter }` names one incarnation of a `GameObject` (CR 400.7). A stack ability holds an `AbilityObject` (`abilities.rs`). A card an ability moves onto the battlefield is still `This` and the name it had for the steps after the move (`prim/move_to.rs`).
 - `ability_reader` is the one reader of an object's abilities (a test searches for other reads of `rules`): `abilities_of(state, id)` lists them with `AbilityRef` addresses, `ability(state, address)` reads one.
-  - A permanent has printed abilities less those removed, plus those granted in layer order and keyword `adds_abilities`. Pending, delayed and stack triggers hold the ability itself (CR 603.10a, 113.7a).
+  - A permanent has printed abilities less those removed, plus those granted in layer order and keyword `adds_abilities`. Pending, delayed and stack triggers hold the ability itself (CR 603.10a, 113.7a), with the words a text change gave its source by then (`text_change::clj4b_as_changed`, CR 612.1).
   - An ability a static ability of another permanent gave is read from that permanent as it was: a trigger that looks back keeps its snapshot in the cause when the same events moved it and its card reads otherwise (a back face, a copy), and an activation reads what its cost took (`r60310_granter.rs`, CR 608.2h).
   - `works_in(ability, zone)` says where an ability works: its `from`, and for a trigger on an event of its own card off the battlefield the zones that event triggers in (CR 113.6j).
 - Counters and attachments live in `PermanentState`; `GameState::host_of` names the host only while it is the same object. `CountersChanged` refuses a no-op or overdraw.

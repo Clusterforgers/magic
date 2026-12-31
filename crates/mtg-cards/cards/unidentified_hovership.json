@@ -30,8 +30,9 @@
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
             "effects": [
               {
-                "LookAtTop": {
+                "PlayerLooksAtTop": {
                   "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
+                  "of": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                   "count": 2,
                   "as": "looked"
                 }

@@ -1673,8 +1673,9 @@ impl Pick {
             .collect()
     }
 
-    /// The fewest and the most objects the question takes from `offered` candidates.
-    pub(crate) fn bounds(&self, offered: usize) -> (u32, u32) {
+    /// The fewest and the most objects the question takes from `candidates`.
+    pub(crate) fn bounds(&self, state: &GameState, candidates: &[ObjectId]) -> (u32, u32) {
+        let offered = candidates.len();
         if matches!(
             self.kind,
             Kind::TapPower | Kind::Evidence | Kind::R5511CardTypes | Kind::R6703TotalValue(_)
@@ -1685,8 +1686,7 @@ impl Pick {
             return (1, 1);
         }
         if self.kind == Kind::Forage {
-            let most = u32::try_from(forage::CARDS.min(offered)).unwrap_or(u32::MAX);
-            return (1, most);
+            return forage::bounds(state, candidates);
         }
         if self.r6702_total {
             return (1, u32::try_from(offered).unwrap_or(u32::MAX));

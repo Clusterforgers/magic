@@ -1,0 +1,78 @@
+=== Gryff's Boon: it returns attached to the target, and nobody is asked what it enchants
+players 2
+bf 0 Plains*4; Grizzly Bears; Hill Giant
+gy 0 Gryff's Boon
+do
+act gy:Gryff's Boon > Hill Giant
+settle
+ask priority 0
+pt Hill Giant 4/3
+pt Grizzly Bears 2/2
+=== Cavern of Souls: a word no creature type is can't be named
+players 2
+hand 0 Cavern of Souls
+do
+land Cavern of Souls
+refuse opt Etiquette
+refuse opt Dominaria
+opt Camarid
+ask priority 0
+=== Spirit of Resilience: a card that leaves the graveyard as it enters does not see itself leave
+players 2
+bf 0 Swamp
+gy 0 Spirit of Resilience
+hand 0 Reanimate
+do
+cast Reanimate > gy:Spirit of Resilience
+settle
+ask priority 0
+on Spirit of Resilience +1/+1 0
+=== Spirit of Resilience: another card that leaves is seen by the one in play
+players 2
+bf 0 Swamp; Spirit of Resilience
+gy 0 Grizzly Bears
+hand 0 Reanimate
+do
+cast Reanimate > gy:Grizzly Bears
+settle
+n
+settle
+on Spirit of Resilience +1/+1 1
+=== a triggered ability of a permanent whose color words are changed makes its token in the new color (CR 612.1)
+players 2
+bf 0 Island*4; Pest Rescuer
+hand 0 Swirl the Mists
+do
+cast Swirl the Mists
+settle
+opt Blue
+until 3.Main1
+count 0 Pest 1
+is Pest Blue
+isnt Pest Black
+isnt Pest Green
+=== without the change the token has the printed colors
+players 2
+bf 0 Pest Rescuer
+do
+until 3.Main1
+is Pest Black
+is Pest Green
+isnt Pest Blue
+=== an activated ability and one that looks back at a permanent that left say the changed words too
+players 2
+bf 0 Island*4; Swamp*6; Mountain*6; Ardoz, Cobbler of War; Boss's Chauffeur !p1
+hand 0 Swirl the Mists; Murder
+do
+cast Swirl the Mists
+settle
+opt Blue
+act Ardoz, Cobbler of War
+settle
+is Goblin Blue
+isnt Goblin Red
+cast Murder > Boss's Chauffeur
+settle
+is Citizen Blue
+isnt Citizen Green
+isnt Citizen White

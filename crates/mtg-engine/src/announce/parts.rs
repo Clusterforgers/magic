@@ -125,7 +125,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             settled += 1;
             continue;
         }
-        let (min, max) = pick.bounds(candidates.len());
+        let (min, max) = pick.bounds(ctx.state, &candidates);
         let groups = pick.r4709_groups(ctx.state, &candidates);
         let total = pick.r6702_cards_total(ctx.state, &candidates);
         let targeted = if pick.kind.moves() {

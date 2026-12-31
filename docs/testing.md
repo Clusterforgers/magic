@@ -60,7 +60,7 @@ A judge reads whole games against the Oracle texts and the Comprehensive Rules, 
 - Games 73 to 120 are the third round's: eight duels and eight Two-Headed Giants, mostly between the printed precons of `mtg-campaign`, and 32 pods of precon-shaped decks (the cards of one Commander product in one color identity, the lands and staples such a deck has, then what is played most), with the cards no earlier table held first.
 - Games 301 to 324 are the first half of the fourth round: sixteen pods, four Two-Headed Giants and four duels between decks people have saved, whose lists stand in no file of the repository.
 - From game 25 on one seat (the game's number modulo the seats) draws one decision in six among the plays offered and answers the questions of that play at random, which shows ways of playing no bot chooses. The protocol marks such a play `DRAWN`.
-- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv`, `judge-2.tsv`, `judge-3.tsv` and `judge-4a.tsv` (game, turn, events judged, findings, from the second on also the plays drawn); `research/judge-1.md`, `judge-2.md`, `judge-3.md` and `judge-4a.md` hold the measures.
+- A game is read turn by turn by a reader who sees the protocol and the Oracle texts alone, a second reader judges every finding, and every judged turn is recorded, also the right ones: `research/judge-1.tsv`, `judge-2.tsv`, `judge-3.tsv`, `judge-4a.tsv` and `judge-4b.tsv` (game, turn, events judged, findings, from the second on also the plays drawn); `research/judge-1.md`, `judge-2.md`, `judge-3.md`, `judge-4a.md` and `judge-4b.md` hold the measures.
 
 ## Slow tests
 

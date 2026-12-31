@@ -287,7 +287,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
                 ability: t.ability,
                 source: t.origin,
             };
-            let rules = ability_reader::ability_as_it_was(state, address, t.as_it_was())
+            let rules = crate::text_change::clj4b_as_changed(state, address, t.as_it_was())
                 .ok_or_else(|| invalid(format!("{:?} has no ability {}", t.source, t.ability)))?;
             (rules, Bindings::new(), Vec::new())
         }

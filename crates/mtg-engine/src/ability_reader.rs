@@ -911,6 +911,11 @@ impl<'a> AsItWas<'a> {
         Self { source, kept }
     }
 
+    /// The source of the ability as it was.
+    pub(crate) const fn source(self) -> &'a Snapshot {
+        self.source
+    }
+
     /// The object `id` as it was, when it is among them.
     fn of(self, id: ObjectId) -> Option<&'a Snapshot> {
         std::iter::once(self.source)

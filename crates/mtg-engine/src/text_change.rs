@@ -19,6 +19,9 @@ use mtg_core::ids::ObjectId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::abilities::{AbilityRef, AbilitySource};
+use crate::ability_reader::AsItWas;
+use crate::effects::Modification;
 use crate::object::{Chosen, GameObject};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -156,6 +159,45 @@ pub(crate) fn cls2_of_spell(state: &GameState, id: ObjectId, rules: Arc<Ability>
         Some((_, color)) => ability(&rules, &TextWord::Lc4EveryColor, &TextWord::Color(color)),
         None => rules,
     }
+}
+
+/// The printed ability `rules` at `address` with the text its object has now: an ability on the stack says what its source
+/// said as it was put there (CR 113.7a, 612.1).
+pub(crate) fn clj4b_now(
+    state: &GameState,
+    address: AbilityRef,
+    rules: Arc<Ability>,
+) -> Arc<Ability> {
+    let changes = address.source == AbilitySource::Printed
+        && (state.possible.cls2_spell_words
+            || (state.effects().iter())
+                .any(|effect| matches!(effect.modification, Modification::ChangeText { .. })));
+    if changes {
+        crate::r111_lent::held(state, address).unwrap_or(rules)
+    } else {
+        rules
+    }
+}
+
+/// [`clj4b_now`] for the ability of a source that may have left since `was` was taken: a permanent that left had the color
+/// words changed that a card has changed as a spell.
+pub(crate) fn clj4b_as_changed(
+    state: &GameState,
+    address: AbilityRef,
+    was: AsItWas<'_>,
+) -> Option<Arc<Ability>> {
+    let rules = crate::ability_reader::ability_as_it_was(state, address, was)?;
+    let shot = was.source();
+    let left = state
+        .source_object(address.object)
+        .is_some_and(|object| object.counter() != shot.counter);
+    Some(match (left, shot.zone) {
+        (false, _) => clj4b_now(state, address, rules),
+        (true, Zone::Battlefield) if address.source == AbilitySource::Printed => {
+            cls2_of_spell(state, address.object, rules)
+        }
+        _ => rules,
+    })
 }
 
 /// The keyword with `from` replaced by `to` ("swampwalk" to "islandwalk", "protection from black" to "from green").

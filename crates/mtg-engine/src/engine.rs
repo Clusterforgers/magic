@@ -1291,7 +1291,7 @@ impl Engine {
         if open {
             return Ok(());
         }
-        // The tenth permanent gives the blessing at once, before what triggers on its arrival is judged (CR 702.131c).
+        // The tenth permanent gives the blessing at once, the third of a story its story, before what triggers on its arrival is judged (CR 702.131c).
         for event in crate::citys_blessing::arrivals(&self.state, &self.events[start..]) {
             apply_event(&mut self.state, &event)?;
             self.events.push(event);

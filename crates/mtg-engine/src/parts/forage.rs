@@ -51,6 +51,20 @@ pub(super) fn valid(state: &GameState, picked: &[ObjectId]) -> bool {
     }
 }
 
+/// The fewest and the most objects a forage takes from `candidates`: one Food, three cards, or either.
+pub(super) fn bounds(state: &GameState, candidates: &[ObjectId]) -> (u32, u32) {
+    let three = u32::try_from(CARDS).unwrap_or(u32::MAX);
+    let is_card = |id: &ObjectId| in_graveyard(state, *id);
+    match (
+        candidates.iter().any(|id| !is_card(id)),
+        candidates.iter().any(is_card),
+    ) {
+        (true, false) => (1, 1),
+        (false, _) => (three, three),
+        (true, true) => (1, three),
+    }
+}
+
 /// Whether the player has nothing to choose between: a single Food and no graveyard to exile, or the three cards.
 pub(super) fn alone(state: &GameState, candidates: &[ObjectId]) -> bool {
     let cards = candidates
@@ -83,5 +97,57 @@ pub(super) fn event(state: &GameState, object: ObjectId) -> Option<Event> {
         super::exile::event(state, object)
     } else {
         super::sacrifice::event(state, object)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a forage asks for one Food when only Foods can pay, for three cards when only the graveyard can, and for one to three objects when both can.
+    use std::sync::Arc;
+
+    use mtg_cards::CardDefinition;
+    use mtg_core::card::CardType;
+    use mtg_core::ids::PlayerId;
+    use rstest::rstest;
+
+    use super::*;
+    use crate::fixtures::{creature, state};
+    use crate::fold::apply_event;
+
+    #[rstest]
+    #[case::foods_alone(2, 0, (1, 1))]
+    #[case::many_foods(5, 0, (1, 1))]
+    #[case::cards_alone(0, 4, (3, 3))]
+    #[case::both(2, 3, (1, 3))]
+    fn a_forage_asks_for_what_can_pay(
+        #[case] foods: usize,
+        #[case] cards: usize,
+        #[case] expected: (u32, u32),
+    ) {
+        let me = PlayerId(0);
+        let food = Arc::new(
+            CardDefinition::new("Food")
+                .with_type(CardType::Artifact)
+                .with_subtype("Food"),
+        );
+        let hand = (0..cards)
+            .map(|n| creature(&format!("Bear {n}"), 2, 2))
+            .collect();
+        let mut game = state(vec![hand, vec![]], vec![vec![food; foods], vec![]]);
+        for object in game.zone(Zone::Hand(me)).to_vec() {
+            apply_event(
+                &mut game,
+                &Event::ZoneChanged {
+                    object,
+                    from: Zone::Hand(me),
+                    to: Zone::Graveyard(me),
+                    cause: crate::events::ZoneCause::Moved,
+                },
+            )
+            .unwrap();
+        }
+        let mut candidates = game.zone(Zone::Battlefield).to_vec();
+        candidates.extend(game.zone(Zone::Graveyard(me)));
+        assert_eq!(bounds(&game, &candidates), expected);
     }
 }

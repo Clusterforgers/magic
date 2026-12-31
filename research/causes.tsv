@@ -205,3 +205,7 @@ the new target of "to another creature" may be a player	CR 115.7	meddle quicksil
 of several opponents who could choose a mode the first in turn order does	CR 700.2e	fatal_lore library_of_lat_nam misfortune	3	engine: `announce/modes.rs` asks the controller
 two damage steps of one sentence to a group and to someone else are two events	CR 120.4, 608.2c	pestilence crypt_rats breath_of_darigaaz	70	engine: `clread21_same_blow` in `resolve/tree.rs`
 a card put elsewhere in the library it is in loses the name the move gives it	CR 400.7	goblin_charbelcher lost_in_the_woods stomping_slabs	4	engine: `resolve/prim/moved_as.rs`
+a card returned "attached to" something enters alone and is attached a step later, so its controller is asked what it enchants	CR 303.4f, 614.1c	gryffs_boon	1	validator (causes::shape): 1 of 1
+the cards a player looks at are shown to the controller of the spell instead	CR 701.62a, 701.20	unwanted_remake fear_of_impostors unidentified_hovership wandering_archaic_explore_the_vastlands	4	validator (causes::shape): 4 of 4
+an ability on the stack is read from the card and not from the text its source has now	CR 113.7a, 612.1	swirl_the_mists whim_of_volrath	13	engine: `text_change::clj4b_as_changed`; plays of `clj4b_judged_games.play`
+an ability that looks back at a graveyard sees its own source leave it	CR 603.6, 603.10	spirit_of_resilience	32	engine: `triggers/clj4b_left_graveyard.rs`

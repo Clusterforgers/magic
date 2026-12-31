@@ -659,7 +659,7 @@ pub(super) fn settle<'a>(
                 taken.push(cards.clone());
             }
             None => {
-                let (min, max) = pick.bounds(candidates.len());
+                let (min, max) = pick.bounds(state, &candidates);
                 let groups = pick.r4709_groups(state, &candidates);
                 let total = pick.r6702_cards_total(state, &candidates);
                 return Ok(Settled::Ask(Decision {

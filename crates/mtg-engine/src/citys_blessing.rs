@@ -64,7 +64,8 @@ pub(crate) fn sync(state: &GameState) -> Vec<Event> {
         .collect()
 }
 
-/// What [`sync`] gives after `events`, when a permanent entered with them.
+/// What [`sync`] gives after `events`, when a permanent entered with them, and the enduring story storied gives as ascend
+/// does.
 pub(crate) fn arrivals(state: &GameState, events: &[Event]) -> Vec<Event> {
     let entered = |event: &Event| {
         matches!(
@@ -76,11 +77,12 @@ pub(crate) fn arrivals(state: &GameState, events: &[Event]) -> Vec<Event> {
                 }
         )
     };
-    if state.possible.ascend && events.iter().any(entered) {
-        sync(state)
-    } else {
-        Vec::new()
+    if !(state.possible.ascend || state.possible.storied) || !events.iter().any(entered) {
+        return Vec::new();
     }
+    let mut gained = sync(state);
+    gained.extend(crate::rmt6_storied::sync(state));
+    gained
 }
 
 /// The blessing an instant or sorcery spell with ascend gives its controller as it begins to resolve; none for another

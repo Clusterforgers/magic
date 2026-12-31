@@ -1033,6 +1033,7 @@ fn rules_of(
             .map(|rules| crate::keywords::splice::with_spliced(state, rules, spliced)),
         What::Ability(address) => object
             .and_then(|_| ability_reader::ability(state, *address))
+            .map(|rules| crate::text_change::clj4b_now(state, *address, rules))
             .map(|rules| crate::r115_cost_choice::r115_as_chosen(rules, variant)),
         What::Trigger(waiting) => Some(Arc::clone(&waiting.rules)),
         What::Attack(..) | What::Block(_) => None,
