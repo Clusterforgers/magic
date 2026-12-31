@@ -567,6 +567,20 @@ pub(crate) fn activation(
     if !announceable(state, player, object.id(), rules) {
         return targets();
     }
+    // An X its target defines ("X is twice the mana value of that spell") must be payable for one of them.
+    if let Some(xs) = crate::announce::xs_of_targets(state, player, object, rules)
+        && let Some(&least) = xs.first()
+        && !xs.iter().any(|x| affords(*x))
+    {
+        return x_short(
+            state,
+            player,
+            (object, address, rules),
+            &price,
+            least,
+            Short::Fixed,
+        );
+    }
     if picks_by_x {
         // What the cost takes may fit X = 3 and not X = 2, so every X is tried.
         return if crate::announce::cle_some_picked_x(state, player, object.id(), rules, affords) {

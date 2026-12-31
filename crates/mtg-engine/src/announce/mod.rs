@@ -55,7 +55,7 @@ mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
 pub(crate) use r121_02_x_per_opponent::least_count;
-pub(crate) use r5523_x_cap::fixed_of;
+pub(crate) use r5523_x_cap::{fixed_of, xs_of_targets};
 mod counters_among;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;

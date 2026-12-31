@@ -131,14 +131,8 @@ fn without_the_doubled_mana_value_the_mirror_does_nothing(
     let me = driver.target_player(0);
     driver.cast_at("Lightning Bolt", &[me])?;
     to_mirror(&mut driver)?;
-    if mirror_offered(&driver) {
-        driver.begin_activation("Reflecting Mirror")?;
-        let mut paid = Vec::new();
-        settle(&mut driver, 1, &mut paid)?;
-        assert!(paid.is_empty(), "X = 2 is not paid with one land: {paid:?}");
-    } else {
-        settle(&mut driver, 1, &mut Vec::new())?;
-    }
+    assert!(!mirror_offered(&driver), "one land does not pay X = 2");
+    settle(&mut driver, 1, &mut Vec::new())?;
     assert_eq!(life(&driver, 0), 17, "the Bolt hit the Mirror's controller");
     Ok(())
 }
