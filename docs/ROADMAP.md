@@ -115,6 +115,7 @@ Round 5
 - [ ] (us77e) Two-Headed Giant on a phone names the caster and the target of an off-screen player (33 to 35 of 50 sure, the lowest of all sizes and modes)
 - [ ] (pw1) A Playwright spec plays each named flow of `/dev/deal` to its end (`decision-home.spec.ts` covers the kinds on the fixture)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
+- [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
 - [ ] (uk2) A player sets the text size of the card preview, the panel and the log
@@ -122,7 +123,6 @@ Round 5
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
 - [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
 - [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
-- [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 
 ## Live game
