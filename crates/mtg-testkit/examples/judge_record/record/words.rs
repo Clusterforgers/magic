@@ -1,24 +1,36 @@
 //! The words of a protocol: each event, each question with its answer, and the table as it changes.
 
+mod changes;
+mod events;
+mod questions;
+mod quoted;
+
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::sync::Arc;
 
+use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{keyword_text, rules_words};
-use mtg_core::card::CardType;
+use mtg_cards::compile::{keyword_text, render_cost, rules_words};
+use mtg_cards::keyword::Keyword;
+use mtg_core::card::{CardType, Subtype, Supertype};
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::abilities::{AbilityRef, AbilitySource};
-use mtg_engine::ability_reader::{abilities_of, ability};
-use mtg_engine::choose::{Choices, Target};
-use mtg_engine::combat::{AttackTarget, DamageTarget};
-use mtg_engine::decision::{
-    Answer, AttackOptions, DecisionKind, PriorityAction, PriorityOptions, Unplayable,
-};
+use mtg_engine::abilities::{AbilityRef, AbilitySource, Cause, PutOnStack};
+use mtg_engine::ability_reader::{abilities_of, ability, keyword_adding};
+use mtg_engine::characteristics::goaded_by;
+use mtg_engine::choose::{Choice, Choices, Target};
+use mtg_engine::combat::{AttackTarget, DamageForm, DamageTarget};
+use mtg_engine::decision::DecisionKind;
+use mtg_engine::events::{DeathCause, NothingToDo, ResolutionOutcome, StateRule, ZoneCause};
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::{GameObject, ObjectKind};
-use mtg_engine::state::GameState;
+use mtg_engine::state::{GameResult, GameState};
+use mtg_engine::triggers::{DelayedId, Triggered, effect_words};
 use mtg_engine::zones::Zone;
-use mtg_engine::{Decision, Engine, Event, characteristics};
+use mtg_engine::{Engine, Event, characteristics};
+
+use super::plain::{plain, spaced};
 
 /// The longest a line without words of its own may be.
 const LONGEST: usize = 420;
@@ -53,6 +65,29 @@ pub struct Scribe {
     untapped: Vec<ObjectId>,
     /// The words of each ability already written, by source and ability.
     told: BTreeSet<String>,
+    /// The keyword and cost of the abilities seats were offered.
+    labels: BTreeMap<AbilityRef, String>,
+    /// The answer drawn at random for the decision under way.
+    draw: Option<String>,
+    /// Whether the seat's last answer was to a question the protocol tells of, so that the event of the choice need not.
+    asked: bool,
+    /// What had no words of its own.
+    gaps: RefCell<BTreeSet<String>>,
+    /// The printed lines each object was told by.
+    lines: RefCell<BTreeMap<ObjectId, BTreeSet<String>>>,
+    /// The card whose spell or ability is resolving, and the one that made each token and emblem.
+    resolving: String,
+    /// How long the protocol was as the last resolution began.
+    began: usize,
+    /// Where each ability on the stack comes from, and where the one that is resolving does.
+    given: BTreeMap<ObjectId, AbilitySource>,
+    resolving_from: AbilitySource,
+    /// What each effect, rule and delayed trigger was told as, by its number, to say what ends or happens later.
+    changes: BTreeMap<u64, String>,
+    delayed: BTreeMap<DelayedId, String>,
+    /// The keyword of the last ability of each object that came from one.
+    keyworded: BTreeMap<ObjectId, String>,
+    origins: BTreeMap<ObjectId, String>,
 }
 
 impl Scribe {
@@ -70,6 +105,19 @@ impl Scribe {
             refused: String::new(),
             untapped: Vec::new(),
             told: BTreeSet::new(),
+            labels: BTreeMap::new(),
+            draw: None,
+            asked: false,
+            gaps: RefCell::new(BTreeSet::new()),
+            lines: RefCell::new(BTreeMap::new()),
+            resolving: String::new(),
+            began: 0,
+            given: BTreeMap::new(),
+            resolving_from: AbilitySource::Printed,
+            changes: BTreeMap::new(),
+            delayed: BTreeMap::new(),
+            keyworded: BTreeMap::new(),
+            origins: BTreeMap::new(),
         }
     }
 
@@ -110,9 +158,16 @@ impl Scribe {
         }
     }
 
+    /// The name of an object without its number.
+    fn known(&self, id: ObjectId) -> &str {
+        self.names.get(&id).map_or("?", String::as_str)
+    }
+
     fn name(&self, id: ObjectId) -> String {
-        let name = self.names.get(&id).map_or("?", String::as_str);
-        format!("{name}#{}", id.get())
+        match self.known(id).strip_prefix("ability of ") {
+            Some(source) => format!("ability #{} of {source}", id.get()),
+            None => format!("{}#{}", self.known(id), id.get()),
+        }
     }
 
     fn names_of(&self, ids: impl IntoIterator<Item = ObjectId>) -> String {
@@ -129,6 +184,13 @@ impl Scribe {
         }
     }
 
+    fn damaged(&self, target: DamageTarget) -> String {
+        match target {
+            DamageTarget::Player(player) => seat(player),
+            DamageTarget::Object(id) => self.name(id),
+        }
+    }
+
     fn attacked(&self, target: AttackTarget) -> String {
         match target {
             AttackTarget::Player(player) => seat(player),
@@ -136,54 +198,27 @@ impl Scribe {
         }
     }
 
-    /// The text with every id of an object or player as the name the protocol gives it.
-    fn plain(&self, text: &str) -> String {
-        let mut out = String::new();
-        let mut rest = text;
-        while let Some(at) = rest.find("Id(") {
-            let (before, after) = rest.split_at(at);
-            let Some(end) = after.find(')') else { break };
-            let number: Option<u64> = after[3..end].parse().ok();
-            match (
-                number,
-                before.strip_suffix("Object"),
-                before.strip_suffix("Player"),
-            ) {
-                (Some(id), Some(before), _) => {
-                    out.push_str(before);
-                    out.push_str(&self.name(ObjectId(id)));
-                }
-                (Some(id), _, Some(before)) => {
-                    out.push_str(before);
-                    write!(out, "P{id}").unwrap();
-                }
-                _ => {
-                    out.push_str(before);
-                    out.push_str(&after[..=end]);
-                }
-            }
-            rest = &after[end + 1..];
-        }
-        out.push_str(rest);
-        // The zone counter of a reference says nothing to a reader.
-        while let Some(at) = out.find("ObjectRef { id: ") {
-            let Some(end) = out[at..].find(" }") else {
-                break;
-            };
-            let inner = out[at + 16..at + end]
-                .split(", counter")
-                .next()
-                .unwrap_or("")
-                .to_owned();
-            out.replace_range(at..at + end + 2, &inner);
-        }
-        out
+    /// The words of a value the record has none for, cut when they are long.
+    fn told_plainly(&self, value: &impl std::fmt::Debug) -> String {
+        Self::cut(&plain(&format!("{value:?}"), &|id| self.name(ObjectId(id))))
     }
 
-    fn cut(&self, text: &str) -> String {
-        let text = self.plain(text);
+    /// As [`Scribe::told_plainly`], and notes the gap: a `kind` of thing the record has no words for.
+    fn wordless(&self, kind: &str, value: &impl std::fmt::Debug) -> String {
+        let shown = format!("{value:?}");
+        let name = shown.split(['(', ' ']).next().unwrap_or("");
+        self.gaps.borrow_mut().insert(format!("{kind}: {name}"));
+        self.told_plainly(value)
+    }
+
+    /// What the record had no words for.
+    pub fn gaps(&self) -> BTreeSet<String> {
+        self.gaps.borrow().clone()
+    }
+
+    fn cut(text: &str) -> String {
         if text.len() <= LONGEST {
-            return text;
+            return text.to_owned();
         }
         format!("{}…", &text[..text.floor_char_boundary(LONGEST)])
     }
@@ -202,13 +237,18 @@ impl Scribe {
             parts.push(format!("X={x}"));
         }
         if let Some(way) = &choices.way {
-            parts.push(format!("way {way:?}"));
+            parts.push(format!("cast by {}", spaced(&format!("{way:?}"))));
         }
         if let Some(face) = choices.face {
             parts.push(format!("face {}", face + 1));
         }
         if !choices.optional_costs.is_empty() {
-            parts.push(format!("optional costs {:?} paid", choices.optional_costs));
+            let costs: Vec<String> = choices
+                .optional_costs
+                .iter()
+                .map(|cost| (cost + 1).to_string())
+                .collect();
+            parts.push(format!("optional cost {} paid", costs.join(" and ")));
         }
         let targets: Vec<String> = choices
             .targets
@@ -232,7 +272,9 @@ impl Scribe {
                 format!("[{}]", slot.join(", "))
             })
             .collect();
-        if !targets.is_empty() {
+        if choices.targets.iter().all(Vec::is_empty) && !targets.is_empty() {
+            parts.push("no target chosen".to_owned());
+        } else if !targets.is_empty() {
             parts.push(format!("targets {}", targets.join(" ")));
         }
         if !choices.division.is_empty() {
@@ -261,6 +303,8 @@ impl Scribe {
                         .get(&ability.source().id)
                         .map_or("?", String::as_str)
                 )
+            } else if let Some(origin) = self.emblem(object) {
+                format!("Emblem of {origin}")
             } else {
                 object.card().name.clone()
             };
@@ -275,285 +319,52 @@ impl Scribe {
         }
     }
 
-    /// Writes what a seat is asked and answers; a pass says nothing, a play is told by its events.
-    pub fn decision(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
-        let state = engine.state();
-        let player = seat(decision.player);
-        match (&decision.kind, answer) {
-            (DecisionKind::Priority(options), _) => {
-                self.offer(state, decision.player, options, answer);
-            }
-            (DecisionKind::PayMana(options), _) => {
-                let words = format!(
-                    "  {player} is to pay {} for {}",
-                    options.cost,
-                    self.name(options.spell)
-                );
-                self.line(&words);
-            }
-            (DecisionKind::DeclareAttackers(_), Answer::DeclareAttackers(attackers))
-                if attackers.is_empty() => {}
-            (DecisionKind::Mulligan(options), answer) => {
-                let keeps = format!("{answer:?}").contains("Keep");
-                let words = if keeps { "keeps" } else { "mulligans" };
-                let words = format!(
-                    "  {player} {words} after {} mulligans",
-                    options.mulligans_taken
-                );
-                self.line(&words);
-            }
-            (DecisionKind::OrderTriggers(options), _) => {
-                let sources: Vec<String> = options
-                    .triggers
-                    .iter()
-                    .map(|entry| self.name(entry.source.id))
-                    .collect();
-                let answer = self.cut(&format!("{answer:?}"));
-                let words = format!(
-                    "  {player} orders triggers of [{}] => {answer}",
-                    sources.join(", ")
-                );
-                self.line(&words);
-            }
-            (kind, answer) => {
-                let asked = match kind {
-                    DecisionKind::ChooseOption(options) => {
-                        self.cut(&format!("{:?}", options.options))
-                    }
-                    DecisionKind::ChooseCards(options) => format!(
-                        "for {}: {} from [{}]",
-                        self.name(options.source),
-                        options.text,
-                        self.names_of(options.from.iter().copied())
-                    ),
-                    DecisionKind::YesNo(options) => {
-                        let text = if options.text.is_empty() {
-                            "whether to do what it may (no words given)"
-                        } else {
-                            &options.text
-                        };
-                        let only_no = if options.only_no {
-                            " (it can't be done: no is the only answer)"
-                        } else {
-                            ""
-                        };
-                        format!("for {}: {text}{only_no}", self.name(options.source))
-                    }
-                    DecisionKind::ChooseMode(options) => {
-                        format!("for {}", self.name(options.source))
-                    }
-                    DecisionKind::Scry(options) => format!("for {}", self.name(options.source)),
-                    DecisionKind::ChooseTargets(options) => {
-                        let legal: Vec<String> = options
-                            .legal
-                            .iter()
-                            .map(|target| self.target(target))
-                            .collect();
-                        format!(
-                            "for {} “{}”, legal [{}]",
-                            self.name(options.source),
-                            options.wording,
-                            legal.join(", ")
-                        )
-                    }
-                    DecisionKind::DeclareAttackers(options) => self.declined(options, answer),
-                    DecisionKind::DeclareBlockers(_) => String::new(),
-                    kind => self.cut(&format!("{kind:?}")),
-                };
-                let answer = self.cut(&format!("{answer:?}"));
-                let words = format!("  {player} asked {} {asked} => {answer}", kind.name());
-                self.line(&words);
-            }
-        }
+    /// The card that made an emblem.
+    fn emblem(&self, object: &GameObject) -> Option<&String> {
+        (object.card().name == "Emblem").then(|| self.origins.get(&object.id()))?
     }
 
-    /// What the attackers of `answer` could have been exerted, banded or enlisted for and were not.
-    fn declined(&self, options: &AttackOptions, answer: &Answer) -> String {
-        let (attackers, exerted, bands, enlisted) = match answer {
-            Answer::DeclareAttackers(attackers) => (attackers, &[][..], &[][..], &[][..]),
-            Answer::DeclareExerting {
-                attackers,
-                exert,
-                bands,
-                r114_enlist: enlist,
-            } => (attackers, &exert[..], &bands[..], &enlist[..]),
-            _ => return String::new(),
+    /// Names an object an event brings: a copy or an ability may be gone again before the next question.
+    fn christen(&mut self, event: &Event) {
+        let (object, name) = match event {
+            Event::ResolutionBegan { object } => {
+                self.resolving = self.printed_name(*object);
+                self.resolving_from = self.given.remove(object).unwrap_or_default();
+                return;
+            }
+            Event::EmblemCreated(made) => {
+                let origin = self.resolving.clone();
+                self.origins.insert(made.object, origin.clone());
+                (made.object, format!("Emblem of {origin}"))
+            }
+            Event::TokenCreated(token) => {
+                self.origins.insert(token.object, self.resolving.clone());
+                (token.object, format!("{} (token)", token.name))
+            }
+            Event::AbilityPutOnStack(put) => {
+                self.given.insert(put.object, put.origin);
+                let name = format!("ability of {}", self.known(put.source.id));
+                (put.object, name)
+            }
+            Event::SpellCopied(copy) => (copy.object, copy.definition.name.clone()),
+            Event::CardCopied(copy) => (copy.object, copy.definition.name.clone()),
+            Event::AbilityCopied(copy) => (copy.object, self.known(copy.of.id).to_owned()),
+            _ => return,
         };
-        let mut declined = Vec::new();
-        for option in &options.attackers {
-            let id = option.object;
-            if attackers.iter().all(|(attacker, _)| *attacker != id) {
-                continue;
-            }
-            let name = self.name(id);
-            if option.exert && !exerted.contains(&id) {
-                declined.push(format!("exert {name}"));
-            }
-            if option.banding && !bands.iter().any(|band| band.contains(&id)) {
-                declined.push(format!("a band with {name}"));
-            }
-            let enlists = enlisted.iter().any(|(attacker, _)| *attacker == id);
-            if !option.r114_enlist.is_empty() && !enlists {
-                let helpers = self.names_of(option.r114_enlist.iter().copied());
-                declined.push(format!("{name} enlists one of [{helpers}]"));
-            }
-        }
-        if declined.is_empty() {
-            return declined.concat();
-        }
-        format!("(offered and not taken: {})", declined.join("; "))
-    }
-
-    /// Marks an answer drawn at random in place of the bot's; the questions of a drawn play are answered at random too.
-    pub fn drawn(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
-        self.learn(engine);
-        let answer = self.cut(&format!("{answer:?}"));
-        let words = format!("  DRAWN by {}: {answer}", seat(decision.player));
-        self.line(&words);
-    }
-
-    /// Says why the engine did not take a drawn answer.
-    pub fn refused_draw(&mut self, error: &str) {
-        let words = self.cut(&format!("DRAWN answer refused, the bot plays on: {error}"));
-        self.line(&format!("  {words}"));
-    }
-
-    /// Writes what a seat may do and what is refused it, when that differs from the last such line.
-    fn offer(
-        &mut self,
-        state: &GameState,
-        player: PlayerId,
-        options: &PriorityOptions,
-        answer: &Answer,
-    ) {
-        let passes = matches!(answer, Answer::Priority(PriorityAction::Pass));
-        let main = state.turn().step().is_main()
-            && state.stack().is_empty()
-            && (state.turn().active() == player
-                || (state.shares_turns() && state.are_teammates(state.turn().active(), player)));
-        let mut parts = Vec::new();
-        let mut list = |label: &str, ids: String| {
-            if !ids.is_empty() {
-                parts.push(format!("{label} {ids}"));
-            }
-        };
-        list("cast:", self.names_of(options.castable.iter().copied()));
-        list("abilities:", self.uses(options.abilities.iter()));
-        for (label, cards) in [
-            ("suspend:", &options.suspendable),
-            ("foretell:", &options.foretellable),
-            ("plot:", &options.plottable),
-            ("discard:", &options.r120_discardable),
-            ("turn face up:", &options.turnable),
-        ] {
-            list(label, self.names_of(cards.iter().copied()));
-        }
-        for (label, faces) in [("face:", &options.faces), ("unlock:", &options.unlockable)] {
-            let faces: Vec<String> = faces
-                .iter()
-                .map(|face| format!("{} of {}", face.name, self.name(face.card)))
-                .collect();
-            list(label, faces.join(", "));
-        }
-        if !options.endable.is_empty()
-            || !options.ignorable.is_empty()
-            || !options.r114_payable.is_empty()
-            || options.companion
-        {
-            list(
-                "other:",
-                "a payment that ends or does something, or the companion".into(),
-            );
-        }
-        if main {
-            list(
-                "land:",
-                self.names_of(options.playable_lands.iter().copied()),
-            );
-            let mut refused: BTreeMap<String, Vec<ObjectId>> = BTreeMap::new();
-            for card in options
-                .unplayable
-                .iter()
-                .filter(|card| card.reason != Unplayable::LandPlayed)
-            {
-                refused
-                    .entry(format!("{:?}", card.reason))
-                    .or_default()
-                    .push(card.card);
-            }
-            for (reason, cards) in refused {
-                list(&format!("not castable ({reason}):"), self.names_of(cards));
-            }
-            let idle: Vec<String> = options
-                .inactive
-                .iter()
-                .map(|held| {
-                    format!(
-                        "{} ({:?})",
-                        self.uses(std::iter::once(&held.ability)),
-                        held.reason
-                    )
-                })
-                .collect();
-            list("not usable:", idle.join(", "));
-        }
-        let split = parts
-            .iter()
-            .position(|part| part.starts_with("not "))
-            .unwrap_or(parts.len());
-        let refused = parts.split_off(split).join(" | ");
-        if main && !refused.is_empty() && self.refused.is_empty() {
-            self.line(&format!("  {} refused: {refused}", seat(player)));
-            self.refused = refused;
-        }
-        let offer = format!("  {} offered: {}", seat(player), parts.join(" | "));
-        if parts.is_empty() || offer == self.offered || (passes && !main) {
-            return;
-        }
-        self.line(&offer);
-        self.offered = offer;
-    }
-
-    fn uses<'a>(&self, abilities: impl Iterator<Item = &'a AbilityRef>) -> String {
-        abilities
-            .map(|address| {
-                let granted = if address.source == AbilitySource::Printed {
-                    ""
-                } else {
-                    " given"
-                };
-                format!(
-                    "{}/{}{granted}",
-                    self.name(address.object),
-                    address.ability + 1
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(", ")
+        self.names.insert(object, name);
     }
 
     /// Writes the events of one answer, in order, against the state after them.
     pub fn events(&mut self, engine: &Engine, events: &[Event]) {
-        let fresh: Vec<(ObjectId, String)> = events
-            .iter()
-            .filter_map(|event| match event {
-                Event::TokenCreated(token) => {
-                    Some((token.object, format!("{} (token)", token.name)))
-                }
-                _ => None,
-            })
-            .collect();
-        self.names.extend(fresh);
-        for id in engine
+        if engine
             .state()
             .objects()
-            .map(GameObject::id)
-            .collect::<Vec<_>>()
+            .any(|object| !self.names.contains_key(&object.id()))
         {
-            if !self.names.contains_key(&id) {
-                self.learn(engine);
-                break;
-            }
+            self.learn(engine);
+        }
+        for event in events {
+            self.christen(event);
         }
         for event in events {
             match event {
@@ -577,9 +388,19 @@ impl Scribe {
                     }
                     self.steps.push(format!("{step:?}"));
                 }
+                Event::ResolutionEnded {
+                    object,
+                    outcome: ResolutionOutcome::Resolved,
+                } if self.is_silent() => {
+                    let words = format!("  {} resolves and nothing happens", self.name(*object));
+                    self.line(&words);
+                }
                 event => {
                     if let Some(words) = self.event(engine.state(), event) {
                         self.line(&format!("  {words}"));
+                    }
+                    if matches!(event, Event::ResolutionBegan { .. }) {
+                        self.began = self.text.len();
                     }
                 }
             }
@@ -595,28 +416,79 @@ impl Scribe {
     }
 
     /// The words of one event; none for the engine's own bookkeeping.
+    #[expect(clippy::too_many_lines, reason = "one arm for each event")]
     fn event(&mut self, state: &GameState, event: &Event) -> Option<String> {
         match event {
             Event::PriorityGranted { .. }
             | Event::PriorityPassed { .. }
             | Event::StepDone { .. }
             | Event::Remembered(_)
-            | Event::NothingToDo { .. }
-            | Event::ManaPoolEmptied { .. }
+            | Event::MulliganDeclared { .. }
             | Event::DamageCleared
             | Event::CombatEnded
             | Event::MulliganPhaseBegan
             | Event::MulliganPhaseEnded
             | Event::AttackersChosen { .. }
             | Event::FailedDrawsChecked { .. }
-            | Event::ManaAbilityActivated { .. }
-            | Event::ChoiceMade { .. }
-            | Event::Scried(_)
-            | Event::TriggersOrdered { .. }
-            | Event::MulliganDeclared { .. }
             | Event::MulliganTaken { .. }
-            | Event::MulliganKept { .. }
-            | Event::SpellResolved { .. } => None,
+            | Event::MulliganKept { .. } => None,
+            Event::NothingToDo { player, kind } => Some(format!(
+                "{} has no creature able to {}",
+                seat(*player),
+                match kind {
+                    NothingToDo::Attack => "attack",
+                    NothingToDo::Block => "block",
+                }
+            )),
+            Event::SpellResolved { object } => Some(self.resolved(state, *object)),
+            Event::ManaAbilityActivated {
+                player,
+                source,
+                tapped,
+                ..
+            } => {
+                // A plain tap is told by the mana it makes.
+                (!tapped).then(|| {
+                    format!(
+                        "{} uses a mana ability of {}",
+                        seat(*player),
+                        self.name(source.id)
+                    )
+                })
+            }
+            Event::ManaPoolEmptied {
+                player,
+                kept,
+                becomes,
+                ..
+            } => (!kept.is_empty()).then(|| {
+                let kept: String = kept.iter().map(|kind| kind.symbol()).collect();
+                let becomes = becomes.map_or_else(String::new, |kind| {
+                    format!(", which becomes {}", kind.symbol())
+                });
+                format!("{} keeps the mana {kept}{becomes}", seat(*player))
+            }),
+            Event::ChoiceMade { player, choice } => {
+                if std::mem::take(&mut self.asked) {
+                    return None;
+                }
+                Some(format!(
+                    "{} has only one choice, taken without a question: {}",
+                    seat(*player),
+                    self.chosen(choice)
+                ))
+            }
+            Event::TriggersOrdered { player, order } => {
+                if order.len() < 2 || std::mem::take(&mut self.asked) {
+                    return None;
+                }
+                let order: Vec<String> = order.iter().map(|at| (at + 1).to_string()).collect();
+                Some(format!(
+                    "{}'s triggers go on the stack in the order {}",
+                    seat(*player),
+                    order.join(", ")
+                ))
+            }
             Event::ManaAdded { .. }
             | Event::ManaSpent { .. }
             | Event::PermanentTapped { .. }
@@ -643,8 +515,38 @@ impl Scribe {
             | Event::LifeLost { .. }
             | Event::CountersChanged(_)
             | Event::AttackersDeclared { .. }
-            | Event::BlockersDeclared { .. } => self.combat_words(event),
-            _ => Some(self.effect_words(event)),
+            | Event::BlockersDeclared { .. } => self.combat_words(state, event),
+            Event::DelayedTriggerCreated(set) => {
+                let words = self.delayed_words(state, set);
+                self.delayed.insert(set.id, words);
+                Some(self.delayed(state, set))
+            }
+            _ => self
+                .change_words(state, event)
+                .or_else(|| Some(self.effect_words(state, event))),
+        }
+    }
+
+    /// Whether nothing was told since the resolution under way began.
+    fn is_silent(&self) -> bool {
+        self.began == self.text.len()
+            && self.tapped.is_empty()
+            && self.untapped.is_empty()
+            && self.mana.is_empty()
+    }
+
+    /// Where a spell is once it has resolved.
+    fn resolved(&self, state: &GameState, id: ObjectId) -> String {
+        let name = self.name(id);
+        match state.object(id) {
+            None => format!("{name} has resolved and is gone"),
+            Some(object) if object.zone() == Zone::Battlefield => {
+                format!(
+                    "{name} resolves: it enters under {}",
+                    seat(object.controller())
+                )
+            }
+            Some(object) => format!("{name} has resolved → {}", place(object.zone())),
         }
     }
 
@@ -662,7 +564,19 @@ impl Scribe {
                 let only = if only.is_empty() {
                     String::new()
                 } else {
-                    self.cut(&format!(" only {only:?}"))
+                    let spent = [
+                        "spend this mana",
+                        "mana is spent",
+                        "spend mana",
+                        "that mana",
+                    ];
+                    match source.and_then(|id| Some((id, self.line_with(id, &spent)?))) {
+                        Some((id, line)) if self.told.insert(format!("{} {line}", id.get())) => {
+                            format!(" with “{line}”")
+                        }
+                        Some(_) => " with that condition".to_owned(),
+                        None => format!(" only for {}", self.told_plainly(only)),
+                    }
                 };
                 self.tapped.retain(|id| Some(*id) != *source);
                 self.mana
@@ -691,7 +605,9 @@ impl Scribe {
                 choices,
             } => {
                 let from = state.object(*object).and_then(GameObject::cast_record);
-                let from = from.map_or_else(String::new, |(zone, _)| format!(" from {zone:?}"));
+                let from = from.map_or_else(String::new, |(zone, _)| {
+                    format!(" from {}", spaced(&format!("{zone:?}")))
+                });
                 format!(
                     "{} CASTS {}{from}{}",
                     seat(*player),
@@ -702,72 +618,166 @@ impl Scribe {
             Event::LandPlayed { player, object, .. } => {
                 format!("{} plays land {}", seat(*player), self.name(*object))
             }
-            Event::AbilityTriggered(triggered) => {
-                let address = AbilityRef {
-                    object: triggered.source.id,
-                    ability: triggered.ability,
-                    source: triggered.origin,
-                };
-                let words = ability(state, address)
-                    .filter(|_| triggered.delayed.is_none())
-                    .map_or_else(String::new, |rules| {
-                        self.told(state, triggered.source.id, &rules)
-                    });
-                let subjects: Vec<String> = triggered
-                    .cause
-                    .subjects
-                    .iter()
-                    .map(|subject| self.target(subject))
-                    .collect();
-                let amount = match triggered.cause.amount {
-                    0 => String::new(),
-                    amount => format!(" amount {amount}"),
-                };
-                let delayed = if triggered.delayed.is_some() {
-                    " (delayed)"
-                } else {
-                    ""
-                };
-                format!(
-                    "TRIGGERS{delayed}: {} ({}){words} — by {}{amount}",
-                    self.name(triggered.source.id),
-                    seat(triggered.controller),
-                    subjects.join(", ")
-                )
-            }
-            Event::AbilityPutOnStack(put) => {
-                let words = state
-                    .object(put.object)
-                    .and_then(|object| object.ability())
-                    .map_or_else(String::new, |held| {
-                        self.told(state, put.source.id, held.rules())
-                    });
-                let kind = if put.cause.is_some() || put.delayed.is_some() {
-                    "trigger"
-                } else {
-                    "activated ability"
-                };
-                format!(
-                    "stack ← {kind} of {} ({}) #{}{words}{}",
-                    self.name(put.source.id),
-                    seat(put.controller),
-                    put.object.get(),
-                    self.choices(state, &put.choices)
-                )
-            }
+            Event::AbilityTriggered(triggered) => self.triggered(state, triggered),
+            Event::AbilityPutOnStack(put) => self.put_on_stack(state, put),
             Event::AbilityActivated { player, source, .. } => {
                 format!("{} ACTIVATES {}", seat(*player), self.name(source.id))
             }
             Event::ResolutionBegan { object } => format!("resolving {}", self.name(*object)),
             Event::ResolutionEnded { object, outcome } => {
-                let outcome = self.cut(&format!("{outcome:?}"));
-                if outcome.starts_with("Resolved") {
-                    return None;
-                }
-                format!("{} ended: {outcome}", self.name(*object))
+                let outcome = match outcome {
+                    ResolutionOutcome::Resolved => return None,
+                    ResolutionOutcome::Fizzled => "does nothing: its targets are illegal",
+                    ResolutionOutcome::Countered => "is countered",
+                    ResolutionOutcome::Lapsed => "does nothing: its condition is no longer met",
+                };
+                format!("{} {outcome}", self.name(*object))
             }
             _ => return None,
         })
+    }
+
+    /// The words of an ability that triggers.
+    fn triggered(&mut self, state: &GameState, triggered: &Triggered) -> String {
+        let source = triggered.source.id;
+        let address = AbilityRef {
+            object: source,
+            ability: triggered.ability,
+            source: triggered.origin,
+        };
+        let words = match triggered.delayed {
+            Some(id) => self.later(id),
+            None => ability(state, address)
+                .map_or_else(String::new, |rules| self.told(state, address, &rules)),
+        };
+        let by = self.triggered_by(&triggered.cause);
+        let delayed = if triggered.delayed.is_some() {
+            " (delayed)"
+        } else {
+            ""
+        };
+        format!(
+            "TRIGGERS{delayed}: {} ({}){words}{by}",
+            self.name(source),
+            seat(triggered.controller),
+        )
+    }
+
+    /// What a delayed trigger was told as when it was set up.
+    fn later(&self, id: DelayedId) -> String {
+        self.delayed
+            .get(&id)
+            .map_or_else(String::new, |words| format!(" {words}"))
+    }
+
+    /// What made an ability trigger: who dealt how much damage to whom, or who the event was about.
+    fn triggered_by(&self, cause: &Cause) -> String {
+        let subjects: Vec<String> = cause.subjects.iter().map(|one| self.target(one)).collect();
+        let subjects = subjects.join(", ");
+        let dealers = cause
+            .source
+            .iter()
+            .chain(&cause.dealers)
+            .map(|dealer| dealer.id);
+        let dealers = self.names_of(dealers.collect::<BTreeSet<_>>());
+        if !dealers.is_empty() {
+            return format!(" — {dealers} dealt {} to {subjects}", cause.amount);
+        }
+        let amount = match cause.amount {
+            0 => String::new(),
+            amount => format!(", number {amount}"),
+        };
+        match cause.subjects.as_slice() {
+            [] => amount,
+            [Target::Player(_)] => format!(" — for {subjects}{amount}"),
+            _ => format!(" — because of {subjects}{amount}"),
+        }
+    }
+
+    /// The words of an ability that goes on the stack, or of a mana ability, which never does (CR 605.3b, 605.4a).
+    fn put_on_stack(&mut self, state: &GameState, put: &PutOnStack) -> String {
+        let source = put.source.id;
+        let address = AbilityRef {
+            object: source,
+            ability: put.ability,
+            source: put.origin,
+        };
+        let held = state.object(put.object).and_then(|object| object.ability());
+        let rules = held.map_or_else(
+            || ability(state, address),
+            |held| Some(Arc::new(held.rules().clone())),
+        );
+        let words = match (put.delayed, &rules) {
+            (Some(id), _) => self.later(id),
+            (None, Some(rules)) => self.told(state, address, rules),
+            (None, None) => String::new(),
+        };
+        let choices = self.choices(state, &put.choices);
+        let of = format!("{} ({})", self.name(source), seat(put.controller));
+        let mana =
+            rules.is_some_and(|rules| rules.is_mana_ability() || rules.is_triggered_mana_ability());
+        if mana {
+            return format!("mana ability of {of}, done at once without the stack{words}{choices}");
+        }
+        let kind = if put.cause.is_some() || put.delayed.is_some() {
+            "trigger"
+        } else {
+            "activated ability"
+        };
+        format!(
+            "stack ← {kind} of {of} #{}{words}{choices}",
+            put.object.get()
+        )
+    }
+
+    /// What was chosen, in words.
+    fn chosen(&self, choice: &Choice) -> String {
+        let held = |cards: &[ObjectId]| match cards {
+            [] => "none".to_owned(),
+            cards => self.names_of(cards.iter().copied()),
+        };
+        match choice {
+            Choice::Number(number) | Choice::SecretNumber(number) => number.to_string(),
+            Choice::Name(name) => name.clone(),
+            Choice::Cards(cards) | Choice::Order(cards) => held(cards),
+            Choice::Scry(split) => {
+                format!("on top {}; below {}", held(&split.top), held(&split.bottom))
+            }
+            Choice::YesNo(yes) => if *yes { "yes" } else { "no" }.to_owned(),
+            Choice::Option(at) | Choice::Vote(at) | Choice::Replacement(at) => {
+                format!("number {}", at + 1)
+            }
+            Choice::Targets(targets) => {
+                let targets: Vec<String> = targets.iter().map(|one| self.target(one)).collect();
+                targets.join(", ")
+            }
+            Choice::Division(shares) => {
+                let shares: Vec<String> = shares
+                    .iter()
+                    .map(|(target, share)| format!("{share} to {}", self.target(target)))
+                    .collect();
+                shares.join(", ")
+            }
+        }
+    }
+
+    /// Why a card changes its place.
+    fn cause(&self, cause: &ZoneCause) -> String {
+        match cause {
+            ZoneCause::StateBased(rule) => match rule {
+                StateRule::Died(cause) => format!("dies: {}", death(*cause)),
+                StateRule::ZeroLoyalty => "no loyalty left".to_owned(),
+                StateRule::LegendRule => "the legend rule".to_owned(),
+                StateRule::UnattachedAura => "an Aura attached to nothing legal".to_owned(),
+                StateRule::ZeroDefense => "no defense left".to_owned(),
+                StateRule::ExtraRole => "a newer Role on the same creature".to_owned(),
+                StateRule::WorldRule => "the world rule".to_owned(),
+                StateRule::Unnamed => "a state-based action".to_owned(),
+            },
+            ZoneCause::Buried => "destroyed, can't be regenerated".to_owned(),
+            ZoneCause::LandPlayed => "played as a land".to_owned(),
+            cause => self.told_plainly(cause),
+        }
     }
 
     /// The words of a card or token that changes its place.
@@ -779,7 +789,7 @@ impl Scribe {
                 to,
                 cause,
             } => {
-                let cause = self.cut(&format!("{cause:?}"));
+                let cause = self.cause(cause);
                 format!(
                     "{}: {} → {} ({cause})",
                     self.name(*object),
@@ -804,8 +814,9 @@ impl Scribe {
                     "; last shown as "
                 };
                 format!(
-                    "{} DIES by state-based action ({cause:?}), now {to}{owner}{last}",
-                    self.name(*object)
+                    "{} DIES by state-based action ({}), now {to}{owner}{last}",
+                    self.name(*object),
+                    death(*cause)
                 )
             }
             Event::CardDrawn { player, object } => {
@@ -820,14 +831,24 @@ impl Scribe {
                 let attacking = token.attacking.map_or_else(String::new, |to| {
                     format!(" attacking {}", self.attacked(to))
                 });
-                let colors = self.cut(&format!("{:?}", def.colors()));
+                let colors: String = def
+                    .colors()
+                    .iter()
+                    .map(|color| mtg_core::mana::ManaType::from(color).symbol())
+                    .collect();
+                let colors = if colors.is_empty() {
+                    "colorless".to_owned()
+                } else {
+                    colors
+                };
                 let tapped = if token.tapped { " tapped" } else { "" };
                 let copy = token
                     .copy_of
                     .as_ref()
                     .map_or_else(String::new, |of| format!(" copy of {}", self.name(of.id)));
+                let text = own_text(def);
                 format!(
-                    "{} creates token {}{size} {colors}{copy}{tapped}{attacking}",
+                    "{} creates token {}{size} {colors}{copy}{tapped}{attacking}{text}",
                     seat(token.controller),
                     self.name(token.object)
                 )
@@ -849,42 +870,54 @@ impl Scribe {
                 chosen,
             } => {
                 let tapped = if *tapped { " tapped" } else { "" };
-                let chosen = chosen
-                    .as_ref()
-                    .map_or_else(String::new, |chosen| self.cut(&format!(" with {chosen:?}")));
+                let chosen = chosen.as_ref().map_or_else(String::new, |chosen| {
+                    format!(" with {} chosen", self.told_plainly(chosen))
+                });
                 format!(
                     "{} enters{tapped} under {}{chosen}",
                     self.name(*object),
                     seat(*controller)
                 )
             }
-            event => self.cut(&format!("{event:?}")),
+            event => self.wordless("event", event),
         }
     }
 
     /// The words of damage, life, counters and combat.
-    fn combat_words(&self, event: &Event) -> Option<String> {
+    fn combat_words(&self, state: &GameState, event: &Event) -> Option<String> {
         Some(match event {
             Event::DamageDealt {
                 source,
                 target,
                 amount,
+                deathtouch,
+                form,
+                toxic,
                 ..
             } => {
-                let target = match target {
-                    DamageTarget::Player(player) => seat(*player),
-                    DamageTarget::Object(id) => self.name(*id),
+                let form = match form {
+                    DamageForm::Normal => "",
+                    DamageForm::Wither | DamageForm::Infect | DamageForm::CountersApart => {
+                        " (as counters)"
+                    }
+                    DamageForm::NoLifeLoss => " (no life is lost for it)",
+                    DamageForm::LossTimes(_) => " (more life is lost for it)",
                 };
-                let more = self.cut(&format!("{event:?}"));
-                let more = more
-                    .split("deathtouch: ")
-                    .nth(1)
-                    .unwrap_or("")
-                    .contains("Infect");
+                let toxic = if *toxic > 0 {
+                    format!(" (toxic {toxic})")
+                } else {
+                    String::new()
+                };
+                let lifelink = if keywords_of(state, *source).contains(&&Keyword::Lifelink) {
+                    " (lifelink)"
+                } else {
+                    ""
+                };
                 format!(
-                    "{} deals {amount} damage to {target}{}",
+                    "{} deals {amount} damage to {}{}{form}{toxic}{lifelink}",
                     self.name(*source),
-                    if more { " (as counters)" } else { "" }
+                    self.damaged(*target),
+                    if *deathtouch { " (deathtouch)" } else { "" }
                 )
             }
             Event::LifeGained { player, amount } => {
@@ -893,10 +926,10 @@ impl Scribe {
             Event::LifeLost { player, amount } => format!("{} loses {amount} life", seat(*player)),
             Event::CountersChanged(change) => {
                 format!(
-                    "counters on {}: {:+} {:?}",
+                    "counters on {}: {:+} {}",
                     self.target(&change.on),
                     change.delta,
-                    change.counter
+                    self.counter(&change.counter)
                 )
             }
             Event::AttackersDeclared { attackers, .. } if attackers.is_empty() => return None,
@@ -924,54 +957,64 @@ impl Scribe {
                     }
                 )
             }
-            event => self.cut(&format!("{event:?}")),
+            event => self.wordless("event", event),
         })
     }
 
-    /// The words of an effect and of what has no words of its own.
-    fn effect_words(&self, event: &Event) -> String {
-        match event {
-            Event::LibraryShuffled { player, .. } => format!("{} shuffles", seat(*player)),
-            Event::EffectCreated { effect } => {
-                let on = self.cut(&format!("{:?}", effect.selector));
-                let does = self.cut(&format!("{:?}", effect.modification));
-                let source = effect
-                    .source
-                    .map_or_else(String::new, |of| self.name(of.id));
-                format!(
-                    "effect {} of {source}: {on} {does}, {:?}",
-                    effect.id.get(),
-                    effect.duration
-                )
-            }
-            Event::EffectExpired { id } => format!("effect {} ends", id.get()),
-            Event::DelayedTriggerCreated(set) => {
-                let when = self.cut(&format!("{:?}", set.when));
-                format!(
-                    "{} sets up a delayed trigger: {when}",
-                    self.name(set.source.id)
-                )
-            }
-            Event::PlayerLost { player, reason } => {
-                format!("{} LOSES THE GAME ({reason:?})", seat(*player))
-            }
-            event => self.cut(&format!("{event:?}")),
+    /// The words of an ability in quotes, after the keyword that gives it, the first time in a turn that its source is told
+    /// of.
+    fn told(&mut self, state: &GameState, address: AbilityRef, rules: &Ability) -> String {
+        let source = address.object;
+        let keyword = keyword_adding(state, address).map(|keyword| self.keyword(&keyword));
+        let words = if let Some(keyword) = &keyword {
+            self.keyworded.insert(source, keyword.clone());
+            // A keyword says what its ability does (CR 702).
+            written(state, source, rules).unwrap_or_default()
+        } else {
+            self.rules_text(state, address, rules)
+        };
+        let key = format!("{} {keyword:?} {words}", source.get());
+        if words.is_empty() && keyword.is_none() {
+            return String::new();
+        }
+        if !self.told.insert(key) {
+            return " (text above)".to_owned();
+        }
+        match keyword {
+            None => format!(" “{words}”"),
+            Some(keyword) if words.is_empty() => format!(" “{keyword}”"),
+            Some(keyword) => format!(" “{keyword}: {words}”"),
         }
     }
 
-    /// The words of an ability in quotes, the first time in a turn that its source is told of.
-    fn told(&mut self, state: &GameState, source: ObjectId, rules: &Ability) -> String {
-        let printed = || {
-            let card = state.object(source)?.card();
-            card.printed_line(rules).map(|line| line.text.clone())
-        };
-        let words = rules_words(rules)
-            .or_else(printed)
-            .unwrap_or_else(|| self.cut(&format!("no words: {rules:?}")));
-        if words.is_empty() || !self.told.insert(format!("{}{words}", source.get())) {
-            return String::new();
+    /// The words of the rules `rules` at `address`, told plainly as a gap when there are none.
+    fn rules_text(&self, state: &GameState, address: AbilityRef, rules: &Ability) -> String {
+        self.spoken(state, address, rules)
+            .unwrap_or_else(|| self.unspoken(address.object, rules))
+    }
+
+    /// The words of the rules `rules`: those written for it, else the printed line that holds it.
+    fn spoken(&self, state: &GameState, address: AbilityRef, rules: &Ability) -> Option<String> {
+        written(state, address.object, rules).or_else(|| self.quoted(state, address, rules))
+    }
+
+    /// Notes that an ability of `source` has no words, and tells it plainly.
+    fn unspoken(&self, source: ObjectId, rules: &Ability) -> String {
+        let words = self.told_plainly(rules);
+        let gap = format!("ability of {}: {words}", self.known(source));
+        self.gaps.borrow_mut().insert(gap);
+        words
+    }
+
+    /// A counter by its name.
+    fn counter(&self, kind: &mtg_cards::value::CounterKind) -> String {
+        use mtg_cards::value::CounterKind;
+        match kind {
+            CounterKind::PlusOnePlusOne => "+1/+1".to_owned(),
+            CounterKind::MinusOneMinusOne => "-1/-1".to_owned(),
+            CounterKind::Other(name) => name.clone(),
+            kind => self.told_plainly(kind),
         }
-        format!(" “{words}”")
     }
 
     /// Life, hand, library and counters of each seat that differ from what was last shown; more at the start of a turn.
@@ -981,7 +1024,7 @@ impl Scribe {
             let id = player.id();
             let counters: Vec<String> = player
                 .counters()
-                .map(|(kind, count)| format!("{kind:?}×{count}"))
+                .map(|(kind, count)| format!("{}×{count}", self.counter(kind)))
                 .collect();
             let mut line = format!(
                 "{} life {} hand {} library {}",
@@ -1003,6 +1046,9 @@ impl Scribe {
                     self.names_of(state.zone(Zone::Hand(id)).iter().copied())
                 )
                 .unwrap();
+            }
+            if whole && let Some(top) = state.revealed_top(id) {
+                write!(line, " | top of library, revealed: {}", self.name(top)).unwrap();
             }
             if whole && player.is_in_game() {
                 write!(
@@ -1068,10 +1114,7 @@ impl Scribe {
             lines.extend(self.commander_lines(state));
         }
         if whole && !state.zone(Zone::Exile).is_empty() {
-            lines.push(format!(
-                "  . exile: {}",
-                self.names_of(state.zone(Zone::Exile).iter().copied())
-            ));
+            lines.push(format!("  . exile: {}", self.exiled(state)));
         }
         let ids: Vec<ObjectId> = state.zone(Zone::Battlefield).to_vec();
         let mut now = BTreeMap::new();
@@ -1127,22 +1170,31 @@ impl Scribe {
         self.shown = now;
     }
 
+    /// The cards in exile, each with its counters and whether it lies face down.
+    fn exiled(&self, state: &GameState) -> String {
+        let cards = state
+            .zone(Zone::Exile)
+            .iter()
+            .filter_map(|id| state.object(*id));
+        let cards = cards.map(|card| {
+            let mut words = self.name(card.id());
+            for (kind, count) in card.card_counters() {
+                write!(words, " {}×{count}", self.counter(kind)).unwrap();
+            }
+            if card.face_down().is_some() {
+                words.push_str(" (face down)");
+            }
+            words
+        });
+        cards.collect::<Vec<_>>().join(", ")
+    }
+
     /// The keywords of a permanent and the abilities something gave it.
     fn keywords(&self, state: &GameState, id: ObjectId) -> String {
         let mut line = String::new();
         let keywords: BTreeSet<String> = keywords_of(state, id)
             .into_iter()
-            .map(|keyword| {
-                keyword_text(keyword).unwrap_or_else(|| {
-                    let whole = format!("{keyword:?}");
-                    let costly = whole.contains("Cost(") || whole.contains("ManaCost");
-                    if costly {
-                        whole.split('(').next().unwrap_or("").to_owned()
-                    } else {
-                        self.cut(&whole)
-                    }
-                })
-            })
+            .map(|keyword| self.keyword(keyword))
             .collect();
         if !keywords.is_empty() {
             write!(
@@ -1155,7 +1207,7 @@ impl Scribe {
         let given: Vec<String> = abilities_of(state, id)
             .into_iter()
             .filter(|(address, _)| matches!(address.source, AbilitySource::Granted(_)))
-            .map(|(_, rules)| rules_words(&rules).unwrap_or_else(|| "an ability".into()))
+            .map(|(address, rules)| self.rules_text(state, address, &rules))
             .collect();
         if !given.is_empty() {
             write!(line, " given “{}”", given.join("” “")).unwrap();
@@ -1163,7 +1215,41 @@ impl Scribe {
         line
     }
 
+    /// A keyword as a player reads it, with its number or quality; a cost stands on the card.
+    fn keyword(&self, keyword: &Keyword) -> String {
+        if let Some(words) = keyword_text(keyword) {
+            return words;
+        }
+        if let Keyword::Ward(cost) = keyword
+            && let Some(cost) = render_cost(cost)
+        {
+            return format!("ward {cost}");
+        }
+        if let Keyword::Macro { amount, .. } = keyword
+            && *amount > 0
+        {
+            return format!("{} {amount}", keyword.shown_name().to_lowercase());
+        }
+        let shown = format!("{keyword:?}");
+        let name = keyword.shown_name().to_lowercase();
+        let Some((_, held)) = shown.split_once('(') else {
+            return name;
+        };
+        let held = held.trim_end_matches(')');
+        if !held.is_empty() && held.chars().all(|c| c.is_ascii_digit()) {
+            format!("{name} {held}")
+        } else if shown.contains('{') || shown.contains("Cost") {
+            name
+        } else {
+            self.told_plainly(keyword)
+        }
+    }
+
     /// The line of one permanent: whose it is, its size and what differs from its card.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one part for each thing a permanent shows"
+    )]
     fn permanent(&self, state: &GameState, id: ObjectId) -> String {
         let (Some(object), Some(now)) = (state.object(id), characteristics(state, id)) else {
             return self.name(id);
@@ -1176,7 +1262,11 @@ impl Scribe {
             mtg_engine::characteristics::controller_of(state, id).unwrap_or(object.controller());
         let mut line = format!("{} {}", seat(controller), now.name_for(&self.name(id)));
         if let (Some(power), Some(toughness)) = (now.power, now.toughness) {
-            write!(line, " {power}/{toughness}").unwrap();
+            // Only a creature and a Vehicle have power and toughness (CR 208.3).
+            if now.is_creature() || now.has_subtype(&card.subtypes, &Subtype("Vehicle".to_owned()))
+            {
+                write!(line, " {power}/{toughness}").unwrap();
+            }
         }
         if held.tapped() {
             line.push_str(" T");
@@ -1192,7 +1282,7 @@ impl Scribe {
         }
         let counters: Vec<String> = held
             .counters()
-            .map(|(kind, count)| format!("{kind:?}×{count}"))
+            .map(|(kind, count)| format!("{}×{count}", self.counter(kind)))
             .collect();
         if !counters.is_empty() {
             write!(line, " counters {}", counters.join(" ")).unwrap();
@@ -1215,7 +1305,10 @@ impl Scribe {
                 .any(|kind| format!("{kind:?}") == "Basic");
         if !basic || now.types != card.type_set() {
             let dash = if subtypes.is_empty() { "" } else { " — " };
-            write!(line, " [{}{dash}{}]", types.join(" "), subtypes.join(" ")).unwrap();
+            let legendary = card.supertypes.contains(&Supertype::Legendary);
+            let legendary = if legendary { "Legendary " } else { "" };
+            let kinds = types.join(" ");
+            write!(line, " [{legendary}{kinds}{dash}{}]", subtypes.join(" ")).unwrap();
         }
         let colors: String = now
             .colors
@@ -1248,7 +1341,15 @@ impl Scribe {
             write!(line, " on {}", seat(host)).unwrap();
         }
         if let Some(chosen) = held.chosen() {
-            write!(line, " chosen {}", self.cut(&format!("{chosen:?}"))).unwrap();
+            write!(line, " chosen {}", self.told_plainly(chosen)).unwrap();
+        }
+        let goaders: Vec<String> = goaded_by(state, id).into_iter().map(seat).collect();
+        if !goaders.is_empty() {
+            write!(line, " goaded by {}", goaders.join(", ")).unwrap();
+        }
+        if state.ring_bearer(controller) == Some(id) {
+            let level = state.ring_level(controller);
+            write!(line, " RING-BEARER (level {level}, CR 701.54c)").unwrap();
         }
         if state.is_commander(id) {
             line.push_str(" commander");
@@ -1268,6 +1369,55 @@ impl Scribe {
     }
 }
 
+/// The words of the rules `rules` of `source`: the printed line, else the card writer's, else what a keyword or the frame
+/// of a card says.
+fn written(state: &GameState, source: ObjectId, rules: &Ability) -> Option<String> {
+    let card = state.object(source).map(GameObject::card);
+    if let Some(line) = card.and_then(|card| card.printed_line(rules)) {
+        return Some(line.text.clone());
+    }
+    let words = rules_words(rules)
+        .or_else(|| Some(effect_words(rules, "~", card)).filter(|words| !words.is_empty()))?;
+    // In the text of a token `~` is the token.
+    let inner = |(at, part): (usize, &str)| match at % 2 {
+        1 => part.replace('~', "this token"),
+        _ => part.to_owned(),
+    };
+    let tokens = words.contains(" token");
+    Some(if tokens {
+        let parts: Vec<String> = words.split('"').enumerate().map(inner).collect();
+        parts.join("\"")
+    } else {
+        words
+    })
+}
+
+/// What a token says beside its keywords; a copy's text is on the card it copies.
+fn own_text(token: &CardDefinition) -> String {
+    let words = token.rules.iter().filter_map(|rules| match &**rules {
+        Ability::Keyword(_) => None,
+        rules => rules_words(rules),
+    });
+    let words = words
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace('~', "this token");
+    if words.is_empty() {
+        words
+    } else {
+        format!(" “{words}”")
+    }
+}
+
+/// Why a creature dies by itself.
+const fn death(cause: DeathCause) -> &'static str {
+    match cause {
+        DeathCause::LethalDamage => "lethal damage",
+        DeathCause::Deathtouch => "damage of a source with deathtouch",
+        DeathCause::ZeroToughness => "toughness 0 or less",
+    }
+}
+
 /// A seat's short name.
 fn seat(player: PlayerId) -> String {
     format!("P{}", player.index())
@@ -1284,5 +1434,15 @@ fn place(zone: Zone) -> String {
         Zone::Stack => "stack".into(),
         Zone::Exile => "exile".into(),
         Zone::PhasedOut => "phased out".into(),
+    }
+}
+
+/// How a game ended.
+pub fn result(result: GameResult) -> String {
+    match result {
+        GameResult::Winner(player) => format!("{} wins", seat(player)),
+        GameResult::Draw => "a draw".to_owned(),
+        // A team is two neighbours, as the head of the record says.
+        GameResult::Team(team) => format!("the team of P{} and P{} wins", team * 2, team * 2 + 1),
     }
 }

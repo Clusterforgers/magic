@@ -9,7 +9,7 @@ use mtg_core::house::HouseRules;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::rng::GameRng;
 
-use crate::decks::{Deck, Fact, SEATS, basics, fact, identity, pool, precons};
+use super::decks::{Deck, Fact, SEATS, basics, fact, identity, pool, precons};
 
 /// The last game before the third round.
 pub const SECOND_ROUND: usize = 72;
@@ -119,6 +119,7 @@ fn shaped(
         commanders: vec![leader.clone()],
         cards: STAPLES.map(str::to_owned).to_vec(),
         replaced: Vec::new(),
+        notes: Vec::new(),
     };
     let mut costly = 0;
     let mut own = of_product(leader, &held);

@@ -44,7 +44,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
-- The record of a judged game (`examples/judge_record`, `causes/words.txt`): clj3i, clchecks7; about 3 h
 - The unread drafts (`crates/mtg-cli/drafts`, two readers a card): rf1a; about 4 h
 - On the live server, by the orchestrator, no agent: lv2b, pf4g, a2f, pf1c; about 4 h
 

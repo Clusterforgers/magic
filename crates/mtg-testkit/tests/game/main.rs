@@ -80,6 +80,7 @@ mod house_commander;
 mod house_rules;
 mod house_table;
 mod house_turn;
+mod judge_record;
 mod last_turn_spells;
 mod lieutenants;
 mod loses_and_has;

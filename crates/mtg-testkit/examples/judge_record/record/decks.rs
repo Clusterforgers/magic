@@ -3,9 +3,12 @@
 //! tables are of one kind of card each, and hold the cards only a draft plays too; the third round's are in `third`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::fs::File;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
+use flate2::read::MultiGzDecoder;
 use mtg_cards::card::Card;
 use mtg_cards::cores::par_map;
 use mtg_cards::draft::{DraftRules, ReadState};
@@ -14,11 +17,12 @@ use mtg_cards::load::GeneratedRules;
 use mtg_cards::support::{Support, read_hash};
 use mtg_cards::{CardDefinition, PrintedCard, builtin};
 use mtg_engine::rng::GameRng;
+use mtg_import::resolve::normalize_name;
 use mtg_import::scryfall::cards;
 use mtg_testkit::corpus::{printed_card, scryfall_array};
 use serde_json::Value;
 
-use crate::third;
+use super::third;
 
 /// The seats of a table.
 pub const SEATS: usize = 4;
@@ -258,6 +262,8 @@ pub struct Deck {
     pub cards: Vec<String>,
     /// Cards of the real list the corpus lacks, each replaced by another card.
     pub replaced: Vec<String>,
+    /// What else the head of the record says of the deck.
+    pub notes: Vec<String>,
 }
 
 /// What the choice of cards and the readers need of a record.
@@ -339,7 +345,98 @@ pub fn fact(name: &str) -> Option<&'static Arc<Fact>> {
     facts().get(&name.to_lowercase())
 }
 
-/// Every Scryfall record the repository holds: the corpus, the cards of the drafts, of the plays and of the fixture decks.
+/// The cards of the only decks this run plays, where it plays no deck of its own making.
+static ASKED: OnceLock<Vec<String>> = OnceLock::new();
+
+/// Has only the cards `names` made ready, with those their texts name, which takes seconds where the whole repository
+/// takes minutes. The first call of a run counts, and it has to come before any card is asked for.
+pub fn ask_for(names: Vec<String>) {
+    let _ = ASKED.set(names);
+}
+
+/// Of `records` those the asked cards need: their own and those of the cards their texts name ("a token named ...").
+fn needed(records: &[Value]) -> Vec<&Value> {
+    let Some(asked) = ASKED.get() else {
+        return records.iter().collect();
+    };
+    let asked: HashSet<String> = asked.iter().map(|name| normalize_name(name)).collect();
+    let (mut own, others): (Vec<&Value>, Vec<&Value>) = records.iter().partition(|record| {
+        sides(record)
+            .filter_map(|side| side["name"].as_str())
+            .any(|name| asked.contains(&normalize_name(name)))
+    });
+    let texts: Vec<&str> = own
+        .iter()
+        .flat_map(|record| sides(record))
+        .filter_map(|side| side["oracle_text"].as_str())
+        .collect();
+    let texts = texts.join("\n");
+    own.extend(others.into_iter().filter(|record| {
+        record["name"]
+            .as_str()
+            .is_some_and(|name| name.len() > 4 && texts.contains(name))
+    }));
+    own
+}
+
+/// A record and the faces it has.
+fn sides(record: &Value) -> impl Iterator<Item = &Value> {
+    std::iter::once(record).chain(record["card_faces"].as_array().into_iter().flatten())
+}
+
+/// The name a card's record gives it, found as the import finds it: without case, accents and marks.
+pub fn known(name: &str) -> Option<String> {
+    static KNOWN: OnceLock<HashMap<String, String>> = OnceLock::new();
+    let known = KNOWN.get_or_init(|| {
+        let mut out = HashMap::new();
+        for record in records() {
+            let Some(whole) = record["name"].as_str() else {
+                continue;
+            };
+            for face in record["card_faces"].as_array().into_iter().flatten() {
+                if let Some(face) = face["name"].as_str() {
+                    out.entry(normalize_name(face))
+                        .or_insert_with(|| whole.to_owned());
+                }
+            }
+            out.insert(normalize_name(whole), whole.to_owned());
+        }
+        out
+    });
+    known.get(&normalize_name(name)).cloned()
+}
+
+/// The records of the cards `missing` in the local card data (`mtg-cli fetch scryfall`), where there is one.
+fn downloaded(missing: &HashSet<String>) -> Vec<Value> {
+    let cache = std::env::var_os("MTG_CACHE_DIR")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache/mtg-cli"))
+        });
+    let bulk = cache
+        .map(|cache| cache.join("scryfall"))
+        .filter(|folder| folder.is_dir())
+        .and_then(|folder| {
+            entries(&folder)
+                .into_iter()
+                .rfind(|path| stem(path).starts_with("oracle-cards"))
+        });
+    let Some(bulk) = bulk.filter(|_| !missing.is_empty()) else {
+        return Vec::new();
+    };
+    let lines = BufReader::new(MultiGzDecoder::new(File::open(bulk).unwrap())).lines();
+    lines
+        .filter_map(|line| serde_json::from_str::<Value>(line.unwrap().trim_end_matches(',')).ok())
+        .filter(|record| {
+            sides(record)
+                .filter_map(|side| side["name"].as_str())
+                .any(|name| missing.contains(&normalize_name(name)))
+        })
+        .collect()
+}
+
+/// Every Scryfall record the repository holds: the corpus, the cards of the drafts, of the plays and of the fixture decks,
+/// and what the lists of a folder ask for beside them.
 fn records() -> &'static Vec<Value> {
     static RECORDS: OnceLock<Vec<Value>> = OnceLock::new();
     RECORDS.get_or_init(|| {
@@ -355,6 +452,18 @@ fn records() -> &'static Vec<Value> {
         );
         let decks = json(&root("mtg-testkit/tests/fixtures/decks/cards.json"));
         out.extend(decks.as_array().unwrap().iter().cloned());
+        if let Some(asked) = ASKED.get() {
+            let mut missing: HashSet<String> =
+                asked.iter().map(|name| normalize_name(name)).collect();
+            for name in out
+                .iter()
+                .flat_map(sides)
+                .filter_map(|side| side["name"].as_str())
+            {
+                missing.remove(&normalize_name(name));
+            }
+            out.extend(downloaded(&missing));
+        }
         let mut ids = HashSet::new();
         out.retain(|record| {
             ids.insert(record["oracle_id"].to_string() + &record["name"].to_string())
@@ -420,22 +529,28 @@ struct Made {
 fn made() -> &'static BTreeMap<String, Made> {
     static MADE: OnceLock<BTreeMap<String, Made>> = OnceLock::new();
     MADE.get_or_init(|| {
-        let text = serde_json::to_string(records()).unwrap();
+        let text = serde_json::to_string(&needed(records())).unwrap();
         let mut printed: Vec<PrintedCard> = cards(text.as_bytes())
             .map(|record| printed_card(&record.unwrap()))
             .collect();
-        let names: BTreeSet<String> = printed
+        let names: BTreeSet<String> = records()
             .iter()
-            .flat_map(|card| {
-                std::iter::once(&card.name).chain(card.faces.iter().map(|face| &face.name))
-            })
-            .map(|name| name.to_lowercase())
+            .flat_map(sides)
+            .filter_map(|side| side["name"].as_str())
+            .map(str::to_lowercase)
             .collect();
         let library = builtin::library().unwrap();
         let asked: HashSet<String> = precons()
             .into_values()
             .chain(real_decks())
             .flat_map(|deck| deck.commanders.into_iter().chain(deck.cards))
+            .chain(
+                ASKED
+                    .get()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|name| known(name)),
+            )
             .map(|name| name.to_lowercase())
             .collect();
         let listed = |card: &PrintedCard| {
@@ -582,6 +697,7 @@ pub fn precons() -> BTreeMap<String, Deck> {
                 commanders,
                 cards,
                 replaced: Vec::new(),
+                notes: Vec::new(),
             },
         );
     }
@@ -626,6 +742,7 @@ fn real_decks() -> Vec<Deck> {
                 commanders,
                 cards,
                 replaced,
+                notes: Vec::new(),
             });
         }
     }
@@ -756,6 +873,7 @@ fn built(at: usize, seen: &HashSet<String>) -> Deck {
         commanders: vec![commander(at, words, seen, |name| !later(name))],
         cards: Vec::new(),
         replaced: Vec::new(),
+        notes: Vec::new(),
     };
     fill(&mut deck, seen, |fact| about(words, fact) > 0);
     deck
@@ -808,6 +926,7 @@ fn of_kind(at: usize, seat: usize, seen: &HashSet<String>) -> Deck {
         commanders: vec![commander(number, words, seen, |_| true)],
         cards: Vec::new(),
         replaced: Vec::new(),
+        notes: Vec::new(),
     };
     let colors = identity(&deck.commanders);
     deck.cards = basics(&colors, LANDS);

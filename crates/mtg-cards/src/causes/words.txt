@@ -104,6 +104,8 @@ clause_missing | explore/explores | Explore Explored ExploredLand ExploredNonlan
 not_the_action | manifest | Manifest ManifestedDread
 clause_missing | roll/rolls | RollDice DiceRolled Rule>rule Visit R112RollStore R120RandomAction R114RollDie RollPlanarDie RolledToVisit RollToVisit
 clause_missing | flip/flips | FlipCoin Flip CoinFlipped CoinsFlipped CoinFlipWon R120RandomAction R6700FirstFlipsHeads FlipTwoCoins
+clause_missing | win/wins the flip | FlipCoin>win FlipCoin>won_as CoinFlipWon
+clause_missing | lose/loses the flip | FlipCoin>lose FlipCoin>won_as
 clause_missing | vote/votes | Vote VotedAs FinishedVoting R6400ChoosesVotes VoteAgain ExtraVote
 clause_missing | modified | Modified
 clause_missing | enchanted creature | Attached HasAttached

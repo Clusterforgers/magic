@@ -519,6 +519,9 @@ fn a_wrong_time_is_found(
 #[case::your_next_turn_is_before_the_upkeep("It's a creature until your next upkeep.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "until your next upkeep")]
 #[case::the_beginning_of_the_upkeep("Until the beginning of your next upkeep, you may play that card.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "next upkeep")]
 #[case::the_beginning_of_the_upkeep_is_said("Until the beginning of your next upkeep, you may play that card.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "beginning of * upkeep")]
+#[case::a_won_flip("Flip a coin. If you win the flip, draw a card. If you lose the flip, discard a card.", json!([{"FlipCoin": {"lose": [{"Discard": {}}, {"Draw": {}}]}}]), json!([{"FlipCoin": {"win": [{"Draw": {}}], "lose": [{"Discard": {}}]}}]), "win/wins the flip")]
+#[case::a_lost_flip("Flip a coin. If that player loses the flip, they discard a card.", json!([{"FlipCoin": {"win": [{"Discard": {}}]}}]), json!([{"FlipCoin": {"lose": [{"Discard": {}}]}}]), "lose/loses the flip")]
+#[case::a_clash_is_no_flip("Flip a coin. If you win the flip, clash with an opponent.", json!([{"FlipCoin": {"lose": [{"Clash": {"win": []}}]}}]), json!([{"FlipCoin": {"win": [{"Clash": {}}]}}]), "win/wins the flip")]
 fn clread20_a_word_the_rules_leave_out_is_found(
     #[case] text: &str,
     #[case] wrong: Value,
