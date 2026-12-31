@@ -758,8 +758,24 @@ fn cleanup_actions(state: &GameState) -> Option<Progress> {
     }
     // CR 514.2: damage wears off and "until end of turn" effects end in a batch of their own, so what triggers on their
     // ending (a lost control) triggers while the turn and its "this turn" delayed triggers last (CR 514.3a).
+    // Those triggers end right after it, before anything that triggered resolves.
     let worn = wear_off(state);
-    (!worn.is_empty()).then_some(Progress::Events(worn))
+    let ended = if worn.is_empty() {
+        delayed_ended(state)
+    } else {
+        worn
+    };
+    (!ended.is_empty()).then_some(Progress::Events(ended))
+}
+
+/// The delayed triggers that last "this turn" and end in the cleanup step (CR 514.2).
+fn delayed_ended(state: &GameState) -> Vec<Event> {
+    state
+        .delayed()
+        .iter()
+        .filter(|d| ends_with_turn(state, d.duration(), d.turn, d.controller()))
+        .map(|d| Event::DelayedTriggerExpired { id: d.id() })
+        .collect()
 }
 
 /// Ends the turn: what is left to wear off ends (`wear_off`), and the next player's turn begins.

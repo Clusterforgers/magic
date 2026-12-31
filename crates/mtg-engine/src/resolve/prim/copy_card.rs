@@ -8,7 +8,7 @@ use super::wrong_effect;
 use crate::choose::Target;
 use crate::copies::CardCopy;
 use crate::events::Event;
-use crate::object::{ObjectKind, ObjectRef};
+use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::zones::Zone;
 
@@ -45,6 +45,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 && card.face_down().is_none()
         })
         .collect();
+    let cards = if cards.is_empty() {
+        ce9c_wherever(cx).into_iter().collect()
+    } else {
+        cards
+    };
     let mut events = Vec::with_capacity(cards.len());
     let mut copies = Vec::with_capacity(cards.len());
     for (id, card) in (state.next_object().get()..).zip(cards) {
@@ -68,6 +73,21 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     })
+}
+
+/// The card of a paradigm spell for the trigger that copies it: it is copied as it was in exile, also once it has left
+/// (CR 608.2h).
+fn ce9c_wherever<'a>(cx: &Cx<'a>) -> Option<&'a GameObject> {
+    let state = cx.scope.state;
+    let ability = state.object(cx.resolving.object())?;
+    let rules = crate::resolve::rules_of(state, ability)?;
+    ability.ability()?.delayed()?;
+    if !crate::replace::is_paradigm_cast(&rules) {
+        return None;
+    }
+    state
+        .object(cx.scope.source.id)
+        .filter(|card| card.kind() == ObjectKind::Card)
 }
 
 /// `Effect::CopyNamedCard`: the card of the name the resolution chose, taken from the cards the game can conjure, is copied into a token card in

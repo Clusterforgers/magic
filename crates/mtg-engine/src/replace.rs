@@ -224,6 +224,7 @@ fn replaced(
                 let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events, &twins);
                 drawn_names::renamed(state, &original, &mut events);
+                clj3e_commanders::recounted(&original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -527,7 +528,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
 }
 
 /// Whether a delayed trigger is the one paradigm sets up.
-fn is_paradigm_cast(rules: &Ability) -> bool {
+pub(crate) fn is_paradigm_cast(rules: &Ability) -> bool {
     matches!(rules, Ability::Triggered { effects, .. } if *effects == paradigm_effects())
 }
 
@@ -5690,6 +5691,7 @@ mod w13a_moved;
 mod w5d_instead;
 
 mod after_prevention;
+mod clj3e_commanders;
 mod drawn_names;
 mod mp1_named_tokens;
 mod r109_tokens_enter;

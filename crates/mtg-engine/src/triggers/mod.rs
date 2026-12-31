@@ -80,7 +80,8 @@ pub(crate) use w11c_crime::g10c_note_crime;
 
 pub(crate) use delayed::{fold_created, fold_expired};
 pub(crate) use queue::{
-    fold_ordered, fold_removed, fold_triggered, gone, next as sweep, removing, rul6_ended, take,
+    fold_ordered, fold_removed, fold_triggered, gone, next as sweep, removing, rul6_ended,
+    same_rules, take,
 };
 pub(crate) use state::detect as state_triggers;
 

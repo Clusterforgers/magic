@@ -209,3 +209,4 @@ a card returned "attached to" something enters alone and is attached a step late
 the cards a player looks at are shown to the controller of the spell instead	CR 701.62a, 701.20	unwanted_remake fear_of_impostors unidentified_hovership wandering_archaic_explore_the_vastlands	4	validator (causes::shape): 4 of 4
 an ability on the stack is read from the card and not from the text its source has now	CR 113.7a, 612.1	swirl_the_mists whim_of_volrath	13	engine: `text_change::clj4b_as_changed`; plays of `clj4b_judged_games.play`
 an ability that looks back at a graveyard sees its own source leave it	CR 603.6, 603.10	spirit_of_resilience	32	engine: `triggers/clj4b_left_graveyard.rs`
+a step names a card that an earlier step of the same effect moved, and does nothing with it	CR 400.7j, 608.2h	soulherder blex_vexing_pest_search_for_blex yunas_whistle coin_of_fate espers_to_magicite	6	smoke gate: `idle_steps` names a step that was handed something and never did anything

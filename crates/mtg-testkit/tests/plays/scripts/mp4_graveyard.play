@@ -256,7 +256,7 @@ attached Pacifism to Tempting Wurm
 attached Rancor to Grizzly Bears
 count 1 Memnite 1
 count 2 Plains 1
-=== Show and Tell: an Aura with nothing to enchant stays in the hand
+=== Show and Tell: an Aura with nothing to enchant is no choice and stays in the hand
 players 2
 bf 0 Island*3
 hand 0 Show and Tell; Forest
@@ -265,7 +265,6 @@ do
 cast Show and Tell
 settle
 cards Forest
-cards Pacifism
 settle
 count 0 Forest 1
 count 1 Pacifism 0

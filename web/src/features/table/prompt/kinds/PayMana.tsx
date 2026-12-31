@@ -320,8 +320,9 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       activate(announcedRef)
       return
     }
-    const chosen = spends.findIndex((spend) => spend.kind === 'tap' && spend.option.source.object === id)
-    if (chosen >= 0) {
+    const chosen = lastTapOf(spends, id)
+    // A source that can be used again (Cadaverous Bloom) is, while that helps; else the press takes a use back.
+    if (chosen >= 0 && fitting(id).length === 0) {
       removeAt(chosen)
       return
     }

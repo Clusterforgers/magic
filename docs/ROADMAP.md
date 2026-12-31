@@ -53,7 +53,6 @@ Round 1
 Round 2
 
 - Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
-- Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
 
 Round 3
@@ -61,13 +60,11 @@ Round 3
 - What round four found (the engine, by cause, up to three agents): jg5; about 16 h
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
 - Boss decks as printed (the corpus): clx8, dl1; about 2 h
-- Loops nobody can end (`loops/watch.rs`): bt-lp1; about 4 h
 
 Round 4
 
 - A fresh blind sample (`research/sample-4.*`): sm4; about 4 h
 - Cards known to be wrong that are hardly played (drafts and the engine pieces they lack): kf1; about 5 h
-- Leftovers of single cards (`resolve/`, look-at rights): ce9b, clj3e, ce9a, ce9c; about 4 h
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
 - What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h

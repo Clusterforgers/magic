@@ -1,6 +1,7 @@
 //! The public driver: advance until a player must decide, then validate and apply answers.
 
 pub(crate) mod anyway;
+mod equal_run;
 mod give_up;
 mod loop_run;
 mod maze_run;
@@ -478,9 +479,11 @@ impl Engine {
         {
             return self.undo_mana(decision.player, source);
         }
-        let watched = self
-            .loop_how(decision, &answer)
-            .map(|how| (how, decision.kind.name(), answer.clone()));
+        let watched = self.loop_how(decision, &answer).map(|how| {
+            let equal = how == crate::loops::How::Chose
+                && crate::loops::between_equals(&self.state, decision);
+            (how, equal, decision.kind.name(), answer.clone())
+        });
         let given = answer.clone();
         let outcome = handle(
             &self.state,
@@ -551,12 +554,13 @@ impl Engine {
             take_back::next_last(self.last.take(), &self.state, self.mana_run.as_ref(), &step);
         self.mana_run = take_back::next_run(self.mana_run.take(), &step);
         self.passes = crate::go_back::next_passes(std::mem::take(&mut self.passes), &step, place);
-        if let Some((how, kind, answer)) = watched {
+        if let Some((how, equal, kind, answer)) = watched {
             let taken = crate::loops::Taken {
                 player,
                 kind,
                 answer,
                 how,
+                equal,
             };
             self.watch_loops(taken, &mut events)?;
         }

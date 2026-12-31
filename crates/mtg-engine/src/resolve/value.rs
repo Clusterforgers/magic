@@ -373,6 +373,20 @@ fn colors_among(mana: &[ManaType]) -> usize {
         .count()
 }
 
+/// Whether the alternatives name every zone a card of the game can lie in: "wherever it is", which asks for no zone.
+fn anywhere(alternatives: &[Pred]) -> bool {
+    [
+        ZoneKind::Battlefield,
+        ZoneKind::Hand,
+        ZoneKind::Library,
+        ZoneKind::Graveyard,
+        ZoneKind::Exile,
+        ZoneKind::Stack,
+    ]
+    .iter()
+    .all(|kind| alternatives.contains(&Pred::In(*kind)))
+}
+
 /// The zone one alternative of "in this zone or that" names: `In`, a spell or an ability (the stack), or a conjunction
 /// written as not any of its negations that holds one of them (the cards of each zone under their own control or
 /// ownership rule, "a colorless spell").
@@ -4423,7 +4437,9 @@ impl<'a> Scope<'a> {
         // A selector that names its zones ("if it's still on the battlefield") measures only what is there now.
         let zoned = of.0.iter().any(|pred| match pred {
             Pred::In(_) => true,
-            Pred::AnyOf(list) => list.iter().all(|one| alternative_zone(one).is_some()),
+            Pred::AnyOf(list) => {
+                list.iter().all(|one| alternative_zone(one).is_some()) && !anywhere(list)
+            }
             _ => false,
         });
         if zoned {
@@ -6339,6 +6355,7 @@ mod tests {
             against: None,
             counters: Vec::new(),
             r111_paid: Vec::new(),
+            bound: Vec::new(),
             r113_spent_from: Vec::new(),
             event: None,
             ability: None,

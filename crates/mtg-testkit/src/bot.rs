@@ -1011,6 +1011,9 @@ impl RandomBot {
         } else {
             None
         };
+        // The random payments read {S} as generic mana: only one that snow mana makes up is an answer.
+        let manual =
+            manual.filter(|payment| options.cost.snow() == 0 || pays_with_snow(options, payment));
         let mut choices = Vec::new();
         if options.can_cancel {
             choices.push(PayChoice::Cancel);
@@ -1558,6 +1561,21 @@ impl RandomBot {
     }
 }
 
+/// Whether the payment, one without helpers, pays the cost with as much snow mana as it asks for.
+fn pays_with_snow(options: &PayOptions, payment: &Payment) -> bool {
+    options.help.is_empty()
+        && check_payment(
+            &options.cost,
+            &options.pool,
+            &options.sources,
+            &[],
+            options.life,
+            &options.spend,
+            payment,
+        )
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every answer the bot gives is legal for the decision, across all decision kinds.
@@ -1568,8 +1586,11 @@ mod tests {
         phyrexian_bear, swamp, wastes,
     };
     use crate::scenario::{Scenario, ready};
+    use mtg_cards::CardDefinition;
+    use mtg_core::card::Supertype;
     use mtg_engine::turn::Step;
     use proptest::prelude::*;
+    use std::sync::Arc;
 
     proptest! {
         #[test]
@@ -1615,6 +1636,37 @@ mod tests {
                 let Some(decision) = engine.decision().cloned() else { break };
                 let answer = bot.choose(&decision);
                 prop_assert!(engine.apply(answer).is_ok(), "bot gave an illegal answer to {decision:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_snow_cost_is_paid_with_snow_mana() {
+        let snow = |land: &CardDefinition| land.clone().with_supertype(Supertype::Snow);
+        for seed in 0..40 {
+            let mut cold = CardDefinition::clone(&bear());
+            cold.mana_cost = Some(ManaCost::from_symbols([
+                mtg_core::mana::ManaSymbol::Generic(1),
+                mtg_core::mana::ManaSymbol::Snow,
+            ]));
+            let lands = [forest(), forest(), forest()].map(ready);
+            let mut engine = Scenario::new(2)
+                .hand(0, std::iter::repeat_n(Arc::new(cold), 7))
+                .battlefield(
+                    0,
+                    lands.into_iter().chain([ready(Arc::new(snow(&forest())))]),
+                )
+                .build()
+                .unwrap();
+            let mut bot = RandomBot::new(seed, 0)
+                .with_partial_payments()
+                .with_symbol_choices();
+            for _ in 0..60 {
+                let Some(decision) = engine.decision().cloned() else {
+                    break;
+                };
+                let answer = bot.choose(&decision);
+                assert!(engine.apply(answer).is_ok(), "seed {seed}: {decision:?}");
             }
         }
     }

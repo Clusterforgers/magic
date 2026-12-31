@@ -1,4 +1,4 @@
-//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
+//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, a loop whose only choices are between equals (the order of equal triggers, which of equal legends stays) is a draw however they are made, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -7,7 +7,7 @@ use common::{name_of, pid};
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::Target;
-use mtg_engine::choose::{OptionChoice, TargetChoice, YesNoChoice};
+use mtg_engine::choose::{CardsChoice, OptionChoice, TargetChoice, TriggersChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopSummary};
 use mtg_engine::zones::Zone;
@@ -622,5 +622,103 @@ fn rings_that_no_choice_can_leave_are_a_draw_whatever_is_chosen(
     let events = driver.engine().events();
     let replayed = replay(driver.engine().setup(), events).unwrap();
     assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}
+
+/// Seat 0 casts Venser, Fervent Forger ("When Venser enters, ... create two tokens that are copies of target permanent an
+/// opponent controls"); what the opponents have is another Venser and `theirs`, so with nothing else to copy each token
+/// copies it again, the legend rule leaves one of them, and both of them trigger.
+fn venser_table(seats: usize, theirs: Option<&str>, responder: bool) -> Driver {
+    let venser = || card("Venser, Fervent Forger").unwrap();
+    let there = [venser()]
+        .into_iter()
+        .chain(theirs.map(|name| card(name).unwrap()));
+    // A permanent that can act is one more to copy, so whoever may respond is the caster, with a spell and its land.
+    let bolt = responder.then(|| card("Lightning Bolt").unwrap());
+    let lands = 6 + usize::from(responder);
+    let scenario = Scenario::new(seats)
+        .hand(0, [venser()].into_iter().chain(bolt))
+        .battlefield(0, (0..lands).map(|_| ready(land(Color::Red))))
+        .battlefield(1, there.map(ready));
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.cast("Venser, Fervent Forger").unwrap();
+    driver
+}
+
+/// Which of the equal legends stays and which of the equal triggers goes on top, in the `nth` choice of its kind.
+fn between_equals(decision: &Decision, how: &str, nth: &mut usize) -> Option<Answer> {
+    *nth += 1;
+    let late = match how {
+        "first" => false,
+        "last" => true,
+        _ => (*nth * 7 / 3).is_multiple_of(2),
+    };
+    match &decision.kind {
+        DecisionKind::ChooseCards(options) => {
+            let kept = if late {
+                options.from.last()
+            } else {
+                options.from.first()
+            };
+            Some(Answer::ChooseCards(CardsChoice(vec![*kept?])))
+        }
+        DecisionKind::OrderTriggers(options) => {
+            let places = 0..options.triggers.len();
+            let order = if late {
+                places.rev().collect()
+            } else {
+                places.collect()
+            };
+            Some(Answer::OrderTriggers(TriggersChoice(order)))
+        }
+        _ => None,
+    }
+}
+
+#[rstest]
+fn a_loop_whose_only_choices_are_between_equals_is_a_draw(
+    #[values(2, 4)] seats: usize,
+    #[values("first", "last", "by turns")] how: &str,
+) -> Result<(), ScriptError> {
+    let mut driver = venser_table(seats, None, false);
+    let mut nth = 0;
+    let offer = play(&mut driver, 400, |_, decision| {
+        between_equals(decision, how, &mut nth)
+    })?;
+    assert_eq!(offer, None, "no answer leaves the loop, so no one is asked");
+    assert_eq!(driver.state().result(), Some(GameResult::Draw));
+    assert!(nth > 0, "the legend rule and the order were asked for");
+    let events = driver.engine().events();
+    let replayed = replay(driver.engine().setup(), events).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}
+
+/// A player with another thing to copy, or a spell to cast, has a way out.
+#[rstest]
+#[case::something_else_to_copy(Some("Thran Dynamo"), false)]
+#[case::a_spell_to_cast(None, true)]
+fn a_loop_somebody_can_leave_is_no_draw_by_itself(
+    #[case] theirs: Option<&str>,
+    #[case] responder: bool,
+    #[values("first", "last")] how: &str,
+) -> Result<(), ScriptError> {
+    let mut driver = venser_table(2, theirs, responder);
+    let mut nth = 0;
+    let offer = play(&mut driver, 400, |driver, decision| {
+        if let DecisionKind::ChooseTargets(options) = &decision.kind {
+            let venser = |target: &&Target| {
+                let object = target.object().map(|object| object.id);
+                object.is_some_and(|id| name_of(driver.state(), id).starts_with("Venser"))
+            };
+            let target = *options.legal.iter().find(venser)?;
+            return Some(Answer::ChooseTargets(TargetChoice::Targets(vec![target])));
+        }
+        between_equals(decision, how, &mut nth)
+    })?;
+    let (asked, options) = offer.expect("the loop is offered");
+    assert_eq!(asked, pid(0));
+    assert!(!options.bounded);
+    assert_eq!(driver.state().result(), None);
     Ok(())
 }

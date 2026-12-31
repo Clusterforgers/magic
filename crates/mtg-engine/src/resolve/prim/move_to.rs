@@ -38,9 +38,10 @@ fn movers<'a>(
     for named in cx.scope.objects(what)? {
         // A triggered ability that moves "this card" after it left the battlefield finds the card in the graveyard or exile
         // its own event put it into, one zone change on (CR 400.7e).
-        let followed = matches!(what, Ref::This)
+        let followed = (matches!(what, Ref::This)
             && cx.scope.cause.is_some()
-            && cx.scope.cls2_found_again(named).is_some();
+            && cx.scope.cls2_found_again(named).is_some())
+            || exiled_before(cx, what, named);
         // A spell that moves itself as it resolves ("shuffle ~ into its owner's library") and the spell a cast trigger names
         // ("return that spell to its owner's hand") leave the stack; a copy of a spell another effect moves goes too and
         // ceases to exist there (CR 707.10a), one that moves itself does so as it resolves.
@@ -77,6 +78,16 @@ fn movers<'a>(
         }
     }
     Ok(found)
+}
+
+/// Whether an earlier step of this resolution exiled the permanent the reference names and it still lies there: "exile
+/// target creature, then return that card to the battlefield" finds the card it became (CR 400.7j).
+fn exiled_before(cx: &Cx<'_>, what: &Ref, named: ObjectRef) -> bool {
+    matches!(what, Ref::Target(_) | Ref::Bound(_))
+        && (cx.state().object(named.id))
+            .is_some_and(|now| now.zone() == Zone::Exile && now.counter() == named.counter + 1)
+        && (cx.resolving.snapshots().iter())
+            .any(|shot| shot.reference() == named && shot.zone == Zone::Battlefield)
 }
 
 /// The move of one object into `to`, and what it was: a later step of the effect still reads a revealed card it has put into

@@ -859,6 +859,7 @@ fn redact_triggers(before: &GameState, event: &Event, viewer: Viewer) -> Option<
             || cause
                 .subjects
                 .iter()
+                .chain(cause.bound.iter().flat_map(|(_, named)| named))
                 .filter_map(|subject| subject.object())
                 .any(|object| !knows(before, object.id, viewer))
             || cause
@@ -2007,6 +2008,7 @@ mod tests {
                 dealers: Vec::new(),
                 counters: Vec::new(),
                 r111_paid: Vec::new(),
+                bound: Vec::new(),
                 r113_spent_from: Vec::new(),
                 subjects: vec![Target::Object(reference)],
                 snapshots: vec![snapshot(&t.state, subject).unwrap()],
@@ -2082,6 +2084,19 @@ mod tests {
             Err(HiddenEvent::TriggerRemoved { source, ability: 1 })
         );
         assert_eq!(told(&t.state, &removed(&on_the_table), OTHER), Ok(()));
+    }
+
+    #[test]
+    fn a_reflexive_trigger_whose_targets_name_a_card_only_its_owner_can_see_is_shown_without_it() {
+        let t = table();
+        for (card, told_to_all) in [(t.hand, false), (t.creature, true)] {
+            let named = t.state.object(card).unwrap().reference();
+            let mut trigger = triggered_on(&t, t.creature);
+            trigger.cause.bound = vec![("found".to_owned(), vec![Target::Object(named)])];
+            let event = Event::AbilityTriggered(Box::new(trigger));
+            assert_eq!(told(&t.state, &event, OWNER), Ok(()));
+            assert_eq!(told(&t.state, &event, OTHER).is_ok(), told_to_all);
+        }
     }
 
     #[test]

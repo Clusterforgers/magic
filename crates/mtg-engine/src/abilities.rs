@@ -259,6 +259,14 @@ pub struct Cause {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Target>>", optional))]
     pub r111_paid: Vec<Target>,
+    /// The names of the resolution before a reflexive trigger that its targets name ("target creature card exiled this
+    /// way"), which `Ref::Bound` reads as they are chosen; empty for any other trigger.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(
+        feature = "ts",
+        ts(as = "Option<Vec<(String, Vec<Target>)>>", optional)
+    )]
+    pub bound: Vec<(String, Vec<Target>)>,
     /// The sources of the mana spent to cast the spell or activate the ability the event is about ("if mana from a
     /// Treasure was spent to cast it or activate it"), kept from the event as a mana ability leaves nothing on the stack;
     /// empty for any other trigger.

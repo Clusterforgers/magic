@@ -1,5 +1,7 @@
 //! `Effect::Reflexive`: a reflexive triggered ability ("when you do", CR 603.12) triggers and waits for the stack.
 
+use std::collections::BTreeSet;
+
 use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Ref, TargetSpec};
 use mtg_cards::trigger::TriggerPattern;
@@ -10,6 +12,7 @@ use super::delayed_trigger::{Origin, origin};
 use super::may::was_done;
 use super::wrong_effect;
 use crate::abilities::Cause;
+use crate::choose::Target;
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run, Scope};
 use crate::triggers::{DelayedCreated, DelayedId, Triggered};
@@ -96,6 +99,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .get(crate::resolve::R5520_PAID)
                 .cloned()
                 .unwrap_or_default(),
+            bound: named_by_targets(cx, &created.targets),
             ..Cause::default()
         },
         snapshot,
@@ -127,6 +131,37 @@ fn fixed_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<TargetSpec> {
         serde_json::from_value(value).ok()
     });
     fixed.unwrap_or_else(|| targets.to_vec())
+}
+
+/// The names this resolution bound that the targets still name ("target creature card exiled this way").
+fn named_by_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<(String, Vec<Target>)> {
+    fn names(value: &Value, found: &mut BTreeSet<String>) {
+        match value {
+            Value::Array(items) => items.iter().for_each(|item| names(item, found)),
+            Value::Object(fields) => {
+                for (key, inner) in fields {
+                    match inner {
+                        Value::String(name) if key == "Bound" => {
+                            found.insert(name.clone());
+                        }
+                        _ => names(inner, found),
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut found = BTreeSet::new();
+    if let Ok(value) = serde_json::to_value(targets) {
+        names(&value, &mut found);
+    }
+    found
+        .into_iter()
+        .filter_map(|name| {
+            let named = cx.scope.bindings.get(&name)?.clone();
+            Some((name, named))
+        })
+        .collect()
 }
 
 /// Writes in each comparison, controller, number of targets and divided amount that reads a bound name; `None` when one

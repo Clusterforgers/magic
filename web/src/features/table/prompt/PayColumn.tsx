@@ -427,7 +427,7 @@ export function PayColumn({
               // The next one to tap: the one waiting for its colour, else the first that still helps.
               const free =
                 row.ids.find((id) => id === asking) ??
-                row.ids.find((id) => !taken.includes(id) && fitting(id).length > 0) ??
+                row.ids.find((id) => fitting(id).length > 0) ??
                 row.ids.find((id) => !taken.includes(id))
               const last = used.at(-1)
               return (

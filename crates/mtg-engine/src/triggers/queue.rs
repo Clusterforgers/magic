@@ -501,6 +501,46 @@ fn of_one_kind(one: &PendingTrigger, other: &PendingTrigger) -> bool {
     !format!("{targets:?}{effects:?}").contains("Triggering")
 }
 
+impl PendingTrigger {
+    /// Whether the trigger runs the same rules on the same things as `waiting`.
+    fn runs_like(&self, waiting: &PendingTrigger) -> bool {
+        self.rules == waiting.rules && self.bindings == waiting.bindings
+    }
+}
+
+/// Whether the triggers `entries` offers `player` to order run the same rules of cards of one name.
+pub(crate) fn same_rules(
+    state: &GameState,
+    player: PlayerId,
+    entries: &[crate::choose::TriggerEntry],
+) -> bool {
+    let waiting = |entry: &crate::choose::TriggerEntry| {
+        state.pending_triggers.iter().find(|pending| {
+            let t = &pending.trigger;
+            t.controller == player
+                && (t.source, t.ability, t.origin) == (entry.source, entry.ability, entry.origin)
+        })
+    };
+    let name = |pending: &PendingTrigger| {
+        let source = state.source_object(pending.trigger.source.id)?;
+        source
+            .face_down()
+            .is_none()
+            .then(|| source.card().name.clone())
+    };
+    let Some((first, rest)) = entries.split_first() else {
+        return false;
+    };
+    let Some(first) = waiting(first) else {
+        return false;
+    };
+    let called = name(first);
+    called.is_some()
+        && rest.iter().all(|entry| {
+            waiting(entry).is_some_and(|other| other.runs_like(first) && name(other) == called)
+        })
+}
+
 /// Whether two triggers come from one source and run the same rules.
 fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
     let same_ability =
@@ -684,6 +724,7 @@ mod tests {
                 against: None,
                 counters: Vec::new(),
                 r111_paid: Vec::new(),
+                bound: Vec::new(),
                 r113_spent_from: Vec::new(),
                 event: None,
                 ability: None,

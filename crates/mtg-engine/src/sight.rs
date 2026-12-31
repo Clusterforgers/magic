@@ -59,7 +59,7 @@ impl GameState {
 
     /// Whether `viewer` may look at a card of `owner` that lies face down as `how` under the control of `controller`. A
     /// hidden card (hideaway, CR 702.75a) is also looked at by the controller of the permanent that hid it while that
-    /// permanent is still the one that did; the players who controlled it before are not tracked.
+    /// permanent is still the one that did; `r406_keep_looks` keeps the look of those who controlled it before.
     pub fn may_look_as(
         &self,
         how: FaceDown,
@@ -168,8 +168,8 @@ pub(crate) fn look_face_down(state: &mut GameState, seat: PlayerId, object: Obje
 }
 
 /// Keeps each look a rule grants now at a face-down card in exile, so the player goes on looking at that card while it
-/// stays in exile after the rule ends (Grimoire Thief leaves or changes control). Runs before each event that can end
-/// such a rule.
+/// stays in exile after the rule ends (Grimoire Thief leaves or changes control), and the look of each player who
+/// controls the permanent that hid a card (CR 702.75a). Runs before each event that can end either.
 pub(crate) fn r406_keep_looks(state: &mut GameState) {
     let face_down: Vec<ObjectId> = state
         .zone(Zone::Exile)
@@ -181,7 +181,13 @@ pub(crate) fn r406_keep_looks(state: &mut GameState) {
                 .is_some_and(|card| card.face_down().is_some())
         })
         .collect();
-    if face_down.is_empty() || !crate::rules::r406_exile_looks(state) {
+    let hides = |id: &ObjectId| {
+        let how = state.object(*id).and_then(GameObject::face_down);
+        matches!(how, Some(FaceDown::Hideaway { .. }))
+    };
+    if face_down.is_empty()
+        || !(crate::rules::r406_exile_looks(state) || face_down.iter().any(hides))
+    {
         return;
     }
     let players: Vec<PlayerId> = state.alive_players().collect();
@@ -193,7 +199,8 @@ pub(crate) fn r406_keep_looks(state: &mut GameState) {
         for viewer in &players {
             let kept = (*viewer, card.reference());
             if !state.looked_face_down.contains(&kept)
-                && crate::rules::grants_look(state, *viewer, card)
+                && (crate::rules::grants_look(state, *viewer, card)
+                    || ce9a_hid(state, *viewer, card))
             {
                 granted.push(kept);
             }
@@ -215,6 +222,15 @@ pub(crate) fn r406_keep_looks(state: &mut GameState) {
         .collect();
     kept.extend(granted);
     state.looked_face_down = kept;
+}
+
+/// Whether `player` controls the permanent that hid `card`.
+fn ce9a_hid(state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+    card.face_down().is_some_and(|how| {
+        matches!(how, FaceDown::Hideaway { .. })
+            && state.may_look_as(how, card.owner(), card.owner(), player)
+            && player != card.owner()
+    })
 }
 
 /// Records that `seat` looked at the top `count` cards of its library by hand, and forgets what it looked at before
@@ -619,16 +635,18 @@ mod tests {
         assert!(game.may_look_at(viewer, card));
     }
 
-    /// Seat 0 owns the hidden card; the Hider on the battlefield of seat 0 hid it. `controller` then controls the Hider.
+    /// Seat 0 owns the hidden card; the Hider on the battlefield of seat 0 hid it. `controllers` then control the Hider
+    /// one after another; whoever did goes on looking at the card, also once the Hider left.
     #[rstest]
-    #[case::the_owner_who_controls_it(0, 0, true)]
-    #[case::the_owner_after_it_changed_hands(0, 1, true)]
-    #[case::the_new_controller(1, 1, true)]
-    #[case::a_seat_that_never_controlled_it(2, 1, false)]
-    #[case::the_old_controller_is_not_tracked_unless_it_owns_the_card(2, 0, false)]
+    #[case::the_owner_who_controls_it(0, &[0], true)]
+    #[case::the_owner_after_it_changed_hands(0, &[1], true)]
+    #[case::the_new_controller(1, &[1], true)]
+    #[case::a_seat_that_never_controlled_it(2, &[1], false)]
+    #[case::an_earlier_controller(2, &[2, 1], true)]
+    #[case::an_earlier_controller_after_its_owner_took_it_back(1, &[1, 0], true)]
     fn a_hidden_card_is_looked_at_by_its_owner_and_the_controller_of_the_permanent(
         #[case] viewer: usize,
-        #[case] controller: usize,
+        #[case] controllers: &[usize],
         #[case] looks: bool,
     ) {
         let mut game = state(
@@ -651,14 +669,18 @@ mod tests {
             cause: ZoneCause::Hideaway { by },
         };
         apply_event(&mut game, &hide).unwrap();
-        game.objects.get_mut(&hider).unwrap().controller = PlayerId::from_index(controller);
+        for controller in controllers {
+            // The fold keeps the looks before each event that changes a controller.
+            r406_keep_looks(&mut game);
+            game.objects.get_mut(&hider).unwrap().controller = PlayerId::from_index(*controller);
+        }
         let viewer = PlayerId::from_index(viewer);
         assert_eq!(
             game.object(card).unwrap().face_down(),
             Some(FaceDown::Hideaway { by })
         );
         assert_eq!(game.may_look_at(viewer, card), looks);
-        // The permanent leaving ends the link: the card stays hidden and only its owner looks at it.
+        // The permanent leaving ends the link: the card stays hidden, and nobody else ever looks at it.
         let leave = Event::ZoneChanged {
             object: hider,
             from: Zone::Battlefield,
@@ -666,7 +688,7 @@ mod tests {
             cause: ZoneCause::Destroyed,
         };
         apply_event(&mut game, &leave).unwrap();
-        assert_eq!(game.may_look_at(viewer, card), viewer == ME);
+        assert_eq!(game.may_look_at(viewer, card), looks);
     }
 
     #[test]

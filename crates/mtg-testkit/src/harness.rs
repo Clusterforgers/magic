@@ -181,7 +181,18 @@ pub fn play_game_with_bots(
     setup: GameSetup,
     seed: u64,
     options: PlayOptions,
+    bots: Vec<RandomBot>,
+) -> Result<GameOutcome, GameFailure> {
+    play_game_watched(setup, seed, options, bots, &mut |_| {})
+}
+
+/// [`play_game_with_bots`] with `watch` shown the engine as the game begins and after every answer.
+pub fn play_game_watched(
+    setup: GameSetup,
+    seed: u64,
+    options: PlayOptions,
     mut bots: Vec<RandomBot>,
+    watch: &mut dyn FnMut(&Engine),
 ) -> Result<GameOutcome, GameFailure> {
     let fail = |kind: FailureKind, events: &[Event]| GameFailure {
         seed,
@@ -203,6 +214,7 @@ pub fn play_game_with_bots(
     let mut watchdog = Watchdog::for_game(seed, &setup).with_time_limit(options.time_limit);
     let mut engine = Engine::new(setup).map_err(|e| fail(e.into(), &[]))?;
     observe(&mut checker, &engine).map_err(|v| fail(v.into(), engine.events()))?;
+    watch(&engine);
 
     let mut windows = table_windows(&mut bots, &engine, options);
     let pass = Answer::Priority(PriorityAction::Pass);
@@ -270,6 +282,7 @@ pub fn play_game_with_bots(
             windows.passed(decision.player);
         }
         answers += 1;
+        watch(&engine);
         let state = engine.state();
         if let Some(report) = watchdog.tally(state, decision.player, decision.kind.name(), &given) {
             return Err(fail(runaway(options, report), engine.events()));

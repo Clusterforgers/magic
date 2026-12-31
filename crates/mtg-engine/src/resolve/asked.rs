@@ -56,6 +56,11 @@ pub fn asked_at(state: &GameState, stack: ObjectId, kind: &DecisionKind) -> Opti
     Some(AskedAt { rules, part })
 }
 
+/// The place in the card's own terms of the step at `position` of a resolution whose controller chose the modes `chosen`.
+pub fn step_on_card(rules: &Ability, chosen: &[usize], position: &[usize]) -> Option<Vec<usize>> {
+    tree::card_path(rules.effects(), chosen, position)
+}
+
 /// The rules the spell or ability `stack` runs: those of the ability, or the spell ability of the card as cast.
 pub fn stack_rules(state: &GameState, stack: ObjectId) -> Option<Arc<Ability>> {
     rules_of(state, state.object(stack)?)

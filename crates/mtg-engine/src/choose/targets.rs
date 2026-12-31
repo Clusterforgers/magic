@@ -713,17 +713,17 @@ fn legal_up_to(
     let mut scope = Scope::announcing(state, controller, source);
     scope.choices = &announced;
     scope.cause = cause;
-    // A reflexive trigger reads what the payment before it took (`Ref::Paid`).
-    let paid: crate::resolve::Bindings = cause
-        .filter(|cause| !cause.r111_paid.is_empty())
-        .map_or_default(|cause| {
-            [(
+    // A reflexive trigger reads what the payment before it took (`Ref::Paid`) and the names its targets name.
+    let mut paid = crate::resolve::Bindings::default();
+    if let Some(cause) = cause {
+        paid.extend(cause.bound.iter().cloned());
+        if !cause.r111_paid.is_empty() {
+            paid.insert(
                 crate::resolve::R5520_PAID.to_owned(),
                 cause.r111_paid.clone(),
-            )]
-            .into_iter()
-            .collect()
-        });
+            );
+        }
+    }
     if !paid.is_empty() {
         scope.bindings = &paid;
     }
