@@ -393,6 +393,10 @@
         flex: 1 1 6rem;
         min-width: 4rem;
       }
+      /* The defenders take the line's spare room before the total, which has none to say until a creature attacks. */
+      & > [data-slot='attack-at'] {
+        flex-grow: 1000;
+      }
       /* Beside the choice of whom to attack, and from three helpers on, they stand as their icons and keep one line. */
       &:has(> [data-slot='native-select-wrapper'], > [data-slot='attack-at'])
         [data-slot='bar-word']:not([data-keep]),

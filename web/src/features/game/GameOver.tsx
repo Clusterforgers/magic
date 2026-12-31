@@ -44,9 +44,7 @@ const AWARDS = lazyPart(() => import('@/features/stats/EndAwards').then((module)
 
 const MOMENTS = lazyPart(() => import('@/features/replay/EndMoments').then((module) => module.EndMoments))
 
-const ShareInvite = lazy(() =>
-  import('@/features/reads/ShareInvite').then((module) => ({ default: module.ShareInvite })),
-)
+const INVITE = lazyPart(() => import('@/features/reads/ShareInvite').then((module) => module.ShareInvite))
 
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
 const ICON: Record<EndKind, LucideIcon> = {
@@ -268,11 +266,7 @@ export function GameOver({
           </div>
         </div>
         {/* The last thing under the ways on, so its arrival moves none of them. */}
-        {signedIn && !watch ? (
-          <Suspense fallback={null}>
-            <ShareInvite className="shrink-0" />
-          </Suspense>
-        ) : null}
+        {signedIn && !watch ? <INVITE.Part className="shrink-0" /> : null}
       </section>
       {dialog}
     </PageShell>

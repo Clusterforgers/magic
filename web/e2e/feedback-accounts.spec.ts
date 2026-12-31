@@ -82,6 +82,7 @@ test('a piece is written, planned and answered, and its words stay with the writ
   await theirs.getByRole('button', { name: 'Me too' }).click()
   await expect(theirs).toContainText('Counted with the others.')
 
+  await admin.page.reload()
   await admin.page.getByRole('button', { name: /^Planned/ }).click()
-  await expect(admin.page.getByRole('listitem').filter({ hasText: title })).toContainText('2')
+  await expect(admin.page.getByRole('listitem').filter({ hasText: title })).toContainText('2 players said it')
 })

@@ -347,7 +347,8 @@ export const SeatPanel = memo(function SeatPanel({
   // The commander damage that is close to killing the seat leads its marks.
   const threats = nearLethal(chips.damage)
   const badged = team?.badge === true
-  const signs = signRoom(owner, away, badged || player.boss !== undefined || player.spirit === true)
+  const chip = badged || player.boss !== undefined || player.spirit === true
+  const signs = signRoom(owner, away, chip, line && oneRow)
   // Beside the attacks at the seat a long word would break after its first letters: the name keeps one line then.
   const twoLines =
     owner.length > LONG_NAME && !(attacked && owner.split(/\s+/).some((word) => word.length > 9))
@@ -849,7 +850,7 @@ export const SeatPanel = memo(function SeatPanel({
         {/* Two lines of quiet figures at the life's right: the hand and library over the clocks. */}
         <div
           data-slot="pod-meta"
-          className="grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
+          className="@container grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden has-[[data-hours]]:[&_[data-word=left]]:hidden"
         >
           {/* A figure or a clock the line cannot hold beside a forecast wraps out of it whole: the empty first item lets even the only one go. */}
           <span className="flex h-5 min-w-0 flex-wrap items-center justify-end gap-x-2 overflow-hidden *:h-5">

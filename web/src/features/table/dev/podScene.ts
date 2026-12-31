@@ -318,6 +318,10 @@ export const POD_CASES: Readonly<Record<string, Case>> = {
     player.bank = 3
     player.turn_time_ms = 4_000_000
   },
+  clock: (_, player) => {
+    player.bank = 3
+    player.turn_time_ms = 724_000
+  },
   mulligan: ({ view }, player) => {
     view.stage = 'Mulligan'
     player.mulligans = 2

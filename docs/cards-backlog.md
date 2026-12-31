@@ -35,6 +35,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 ## Proof and tools
 
 - [ ] (clchecks5) The smoke gate reports a step, a payment or a trigger that does nothing in all of a card's games at 2 and 4 seats, for the causes no check of text and rules sees (`research/causes.tsv`, "nothing"): a dead step, whose object it is, what happened in the turn, what moved on
+- [ ] (clchecks6) The smoke gate casts a spell of nine or more mana in its games: random bots spend their mana before they hold ten, so none of 24 games casts one and `drafts_smoke` calls `sway_of_the_stars` never seen.
 - [ ] (clx8) The cards that seven whole drafts name join the corpus, so the seven are proven (Dragonstorm Forecaster, Renowned Weaponsmith, Dark Supplicant, Kyscu Drake, Alpine Houndmaster, Skophos Maze-Warden, Marauding Maulhorn)
 - [ ] (clj3k) The judged record says what an amount was counted from (X, devotion, untapped lands), which effect doubled damage or added a trigger, and which rule of a target nothing met
 - [ ] (dl2) The 87 boss deck cards that play from drafts reach the simulator, which puts Wastes in their place: its corpus loads the drafts the checker accepts

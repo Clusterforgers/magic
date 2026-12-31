@@ -44,6 +44,7 @@ mod copy_view;
 mod cost_now_view;
 mod cost_sources_view;
 mod counter_view;
+mod counters_question_hidden;
 mod crew_hidden;
 mod crowded_boards;
 mod deck_lists;

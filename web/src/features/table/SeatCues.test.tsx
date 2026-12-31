@@ -329,6 +329,21 @@ describe('the frame of a board', () => {
 describe('the room of a sign beside a name', () => {
   // A word where the name keeps its letters, the small sign where it would lose them.
   it.each([
+    ['Bo', false, true, 'shared'],
+    ['Bartholomew Longfellow', false, true, 'shared'],
+    ['Bartholomew Longfellow', false, false, 'narrow'],
+    ['Bo', true, true, 'small'],
+  ] as const)(
+    'beside %s on the row of the figures (away: %s, a chip: %s) is %s',
+    (name, away, chip, room) => {
+      expect(signRoom(name, away, chip, true)).toBe(room)
+      const { container } = render(<PriorityDot label="has priority" room={room} />)
+      for (const side of ['max', 'min'])
+        expect(container.innerHTML.includes(`@${side}-[20rem]:hidden`)).toBe(room === 'shared')
+    },
+  )
+
+  it.each([
     ['Bo', false, false, 'word'],
     ['Dee', false, false, 'word'],
     ['Bo', false, true, 'narrow'],

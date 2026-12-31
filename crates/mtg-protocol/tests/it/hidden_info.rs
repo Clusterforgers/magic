@@ -170,7 +170,7 @@ const SCALAR_KEYS: &[&str] = &[
 const SNAPSHOT_EVERY: usize = 20;
 
 /// Games per table size in the prevention campaign.
-const PREVENTION_GAMES: u64 = 1;
+const PREVENTION_GAMES: u64 = 2;
 /// The objects `viewer` may not identify, by id and name; a commander is public wherever it is, and a card the viewer looked at
 /// at the top of its library is known to it.
 /// The objects `viewer` may not identify, by id and name; a commander is public wherever it is.
@@ -208,7 +208,8 @@ pub(crate) fn hidden_across(
 }
 
 /// The objects hidden from `viewer` across a batch of `events`, less the cards the batch showed them: a reveal shows every
-/// seat, and a look or a search shows the seat that looked. The engine keeps such a card shown only until the resolution
+/// seat, a look or a search shows the seat that looked, and a card drawn is the drawer's to know even when that seat
+/// leaves the game in the same batch. The engine keeps such a card shown only until the resolution
 /// ends, so one that ends in the same answer leaves no mark on `after` (`docs/protocol.md`, Visibility).
 pub(crate) fn hidden_across_events(
     before: &GameState,
@@ -224,6 +225,10 @@ pub(crate) fn hidden_across_events(
             Event::LibraryLooked(looked) if looked.player == viewer => &looked.cards,
             Event::HandLooked(looked) if looked.player == viewer => &looked.cards,
             Event::CardsFound(found) if found.player == viewer => &found.cards,
+            Event::CardDrawn { player, object } if *player == viewer => {
+                hidden.remove(object);
+                continue;
+            }
             _ => continue,
         };
         for card in shown {
@@ -284,7 +289,10 @@ pub(crate) fn leaks(value: &Value, hidden: &BTreeMap<ObjectId, String>) -> Vec<S
                 let gives_to_seat = key == "GiveControl";
                 // An option that cannot be chosen stands with its place among the options (`BarredOption.at`).
                 let barred_option = ["at", "option", "why"].iter().all(|k| map.contains_key(*k));
+                // How many counters a cost took (`CostTaken.removed`).
+                let cost_taken = key == "cost_taken";
                 map.iter()
+                    .filter(|(k, _)| !(cost_taken && *k == "removed"))
                     .filter(|(k, _)| !(names_an_effect && *k == "id"))
                     .filter(|(k, _)| !(gives_to_seat && *k == "to"))
                     .filter(|(k, _)| !(barred_option && *k == "at"))
@@ -530,7 +538,7 @@ fn no_hidden_object_reaches_any_viewer_in_games_of_counters(
             .count();
         let batches = project_events(step.before, step.events, &viewers, step.from_seq).unwrap();
         for (viewer, batch) in viewers.iter().zip(&batches) {
-            let hidden = hidden_across(step.before, step.after, *viewer);
+            let hidden = hidden_across_events(step.before, step.after, step.events, *viewer);
             checked += hidden.len();
             for (part, value) in batch_parts(batch) {
                 let found = leaks(&without_trigger_orders(value), &hidden);
@@ -2612,7 +2620,7 @@ fn no_hidden_object_reaches_any_viewer_in_games_of_umbra_armor(
 ) {
     let viewers: Vec<PlayerId> = (0..players).map(PlayerId::from_index).collect();
     let (mut checked, mut saved, mut asked) = (0usize, 0usize, 0usize);
-    for seed in seed..seed + PREVENTION_GAMES * 4 {
+    for seed in seed..seed + PREVENTION_GAMES * 2 {
         let setup = with_unique_names(umbra_fuzz_setup(players, seed).unwrap());
         let engine = run_game(setup, seed, |step: &Step| {
             if let Some(decision) = step.decision

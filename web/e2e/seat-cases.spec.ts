@@ -24,6 +24,9 @@ const CASES = [
   'uses.exile.effects.damage',
   'out',
   'mulligan',
+  'bank',
+  'clock',
+  'life3.clock',
   'worst',
 ]
 
@@ -37,6 +40,7 @@ const FEWER = [
   'uses.exile',
   'poison.lastcards',
   'out',
+  'clock',
   'worst',
 ]
 

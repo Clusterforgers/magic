@@ -109,14 +109,15 @@ export const TURN_FRAME = {
 } as const
 
 /** The room a sign beside a seat's name has: a word where the name keeps its letters, else the small sign. */
-export type SignRoom = 'word' | 'narrow' | 'small'
+export type SignRoom = 'word' | 'narrow' | 'shared' | 'small'
 
 /**
  * The room beside `name`: a long one, and one with a chip such as its team's beside it (`chip`), gives way to a word
- * only in a wide row, and beside "Away" no word stands.
+ * only in a wide row, beside a chip and the figures of a pod of two lines (`figures`) in a wider one still, and beside
+ * "Away" no word stands.
  */
-export const signRoom = (name: string, away: boolean, chip: boolean): SignRoom =>
-  away ? 'small' : chip || name.length > 3 ? 'narrow' : 'word'
+export const signRoom = (name: string, away: boolean, chip: boolean, figures = false): SignRoom =>
+  away ? 'small' : chip && figures ? 'shared' : chip || name.length > 3 ? 'narrow' : 'word'
 
 /** A word that stands as a sign beside a seat's name, or its small sign `small` where the row is tight (`SignRoom`). */
 export function SignWord({ word, small, room }: { word: string; small: ReactNode; room: SignRoom }) {
@@ -127,13 +128,23 @@ export function SignWord({ word, small, room }: { word: string; small: ReactNode
           className={cn(
             'rounded bg-foreground px-1 text-xs leading-4 font-semibold text-background',
             room === 'narrow' && '@max-[13rem]:hidden',
+            // Beside a chip and the figures of the seat on one row (a pod of two lines) only a wider pod has the room.
+            room === 'shared' && '@max-[20rem]:hidden',
           )}
         >
           {word}
         </span>
       )}
       {room === 'word' ? null : (
-        <span className={cn('inline-flex', room === 'narrow' && '@min-[13rem]:hidden')}>{small}</span>
+        <span
+          className={cn(
+            'inline-flex',
+            room === 'narrow' && '@min-[13rem]:hidden',
+            room === 'shared' && '@min-[20rem]:hidden',
+          )}
+        >
+          {small}
+        </span>
       )}
     </>
   )

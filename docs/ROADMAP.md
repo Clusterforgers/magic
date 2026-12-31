@@ -94,7 +94,7 @@ Round 5
 ## Checks and builds
 
 - [ ] (ts1s) `mtg-cards` builds at the level where build and test time together are least (now `opt-level = 3`, 559 of its 658 s are code generation; `docs/testing.md`, Costs)
-- [ ] (us60c) The tests of `mtg-cards` build within 12 GB of address space at the default number of jobs (they pass at two; `docs/testing.md`, Costs)
+- [ ] (us60c) The tests of `mtg-cards` build within 12 GB of address space at the default number of jobs (without incremental compilation LLVM runs out of it at two; one job with `cargo rustc … -- -C codegen-units=256` passes; `docs/testing.md`, Costs)
 - [ ] (ts1f) A diff of card files alone runs only the tests that read cards and the modules and fixture decks that name them (`scripts/check.sh`)
 - [ ] (ts1q) The pass-read games of `mtg-server` answer through `mtg_testkit`'s `apply_answer`, which takes back a block a bot cannot pay for
 - [ ] (ts1t) `scripts/slow-tests.txt` holds only `mtg-server` and `mtg-protocol` tests that take over 5 s on a quiet computer
