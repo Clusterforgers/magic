@@ -1,17 +1,19 @@
 //! Goal: a graveyard says how far it is for each number of cards, card types or kinds of card that a card of its player
 //! asks for, wherever in an ability the number stands, and for the cards of another player that count it as an
 //! opponent's or as anyone's; a card in hand is told to its owner alone, a face-down or another
-//! player's permanent and a comparison of anything else to nobody.
+//! player's permanent and a comparison of anything else to nobody; and what is kept of the abilities read has an end,
+//! those of games that are over going first.
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use rstest::rstest;
 
-use super::pile_goals;
+use super::{Asked, Known, learn, pile_goals};
 use crate::fixtures::setup;
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -162,4 +164,29 @@ fn a_face_down_permanent_tells_nothing() {
     )
     .unwrap();
     assert_eq!(pile_goals(&game, PlayerId(0), |of| of == PlayerId(0)), []);
+}
+
+#[rstest]
+#[case::every_game_ended(0, 40)]
+#[case::some_play_on(3, 40)]
+#[case::as_many_play_on_as_fit(8, 40)]
+#[case::more_play_on_than_fit(30, 40)]
+fn what_is_kept_of_abilities_has_an_end(#[case] in_play: usize, #[case] read: usize) {
+    const MOST: usize = 8;
+    let nothing: Arc<[Asked]> = Vec::new().into();
+    let mut known = Known::default();
+    let mut held = Vec::new();
+    for at in 0..read {
+        let ability = Arc::new(Ability::Keyword(Keyword::Flying));
+        learn(&mut known, MOST, &ability, &nothing);
+        assert!(known.len() <= MOST);
+        assert!(known.contains_key(&(Arc::as_ptr(&ability) as usize)));
+        if at < in_play {
+            held.push(ability);
+        }
+        if in_play < MOST {
+            let kept = |one: &Arc<Ability>| known.contains_key(&(Arc::as_ptr(one) as usize));
+            assert!(held.iter().all(kept), "an ability in play is forgotten");
+        }
+    }
 }

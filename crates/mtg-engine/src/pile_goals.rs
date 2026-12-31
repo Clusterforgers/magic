@@ -56,6 +56,22 @@ type Known = HashMap<usize, (Weak<Ability>, Arc<[Asked]>)>;
 
 static KNOWN: LazyLock<RwLock<Known>> = LazyLock::new(RwLock::default);
 
+/// How many abilities are kept at most, more than the decks of a hundred tables show. A game makes abilities of its own
+/// (tokens, copies, changed cards), so without an end a server that plays on keeps those of every game it ever had.
+const MOST_KNOWN: usize = 16_384;
+
+/// Takes `ability` into what is known; where there is no room the abilities of games that are over go first.
+fn learn(known: &mut Known, most: usize, ability: &Arc<Ability>, asked: &Arc<[Asked]>) {
+    if known.len() >= most {
+        known.retain(|_, (kept, _)| kept.strong_count() > 0);
+        if known.len() >= most {
+            known.clear();
+        }
+    }
+    let key = Arc::as_ptr(ability) as usize;
+    known.insert(key, (Arc::downgrade(ability), Arc::clone(asked)));
+}
+
 /// The goals of the graveyard of `seat`, smallest number first, asked by face-up permanents and cards in graveyards, and
 /// by the cards in the hand and command zone of each player whose hand the viewer `reads`. A card asks about its own
 /// player's graveyard, or about that of an opponent or of anyone.
@@ -135,10 +151,8 @@ fn asked_by(ability: &Arc<Ability>) -> Arc<[Asked]> {
         conditions(&tree, &mut found);
     }
     let asked: Arc<[Asked]> = found.into();
-    KNOWN
-        .write()
-        .unwrap_or_else(PoisonError::into_inner)
-        .insert(key, (Arc::downgrade(ability), Arc::clone(&asked)));
+    let mut known = KNOWN.write().unwrap_or_else(PoisonError::into_inner);
+    learn(&mut known, MOST_KNOWN, ability, &asked);
     asked
 }
 

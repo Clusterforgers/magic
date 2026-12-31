@@ -3,9 +3,11 @@
 
 use crate::common;
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+use common::logs::Logged;
 use common::{Client, FlakyStore, capture_logs, game_id, roomy, table_setup};
 use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
@@ -282,6 +284,8 @@ struct Table {
     clients: Vec<Client>,
     /// Everything each seat was sent so far.
     seen: Vec<Vec<ServerMessage>>,
+    /// What the process logs while the table plays (`answered_for`).
+    logs: Arc<Logged>,
 }
 
 fn next_id() -> GameId {
@@ -293,7 +297,7 @@ impl Table {
     /// Starts the game: every seat but the first (the active player) asks for Full Control, so it is asked at every
     /// window of the first seat's turn and can cast an instant there.
     async fn start(case: &Case) -> Table {
-        capture_logs();
+        let logs = capture_logs();
         let id = next_id();
         let store = FlakyStore::new();
         let config = GameConfig {
@@ -321,6 +325,7 @@ impl Table {
             store,
             seen: vec![Vec::new(); case.seats],
             clients,
+            logs,
         }
     }
 
@@ -445,8 +450,7 @@ impl Table {
 
     /// How many times the table logged that its clock answered for `seat`'s `kind`.
     fn answered_for(&self, seat: usize, kind: &str) -> usize {
-        let logs = capture_logs();
-        let text = String::from_utf8_lossy(&logs.lock().unwrap()).into_owned();
+        let text = String::from_utf8_lossy(&self.logs.lock().unwrap()).into_owned();
         let (game, seat) = (format!("game={}", self.id), format!("seat={seat}"));
         let kind = format!("kind=\"{kind}\"");
         text.lines()

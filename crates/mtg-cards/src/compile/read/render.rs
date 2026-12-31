@@ -787,6 +787,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::fd1_wholes::fd1_add_wholes(ability, &mut texts);
         super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
         super::p162_wholes::p162_add_wholes(ability, &mut texts);
+        super::r110_02_wholes::r110_02_add_wholes(ability, &mut texts);
         return texts;
     }
     // A permission with riders is worded only as the permission without them and its riders.

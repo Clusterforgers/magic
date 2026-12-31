@@ -8,14 +8,14 @@ use crate::net::{self, TestServer, bot_config};
 
 const PATH: &str = "/api/client-errors";
 
-/// The process's logs so far.
+/// What the process logged since the test began to capture.
 fn logged() -> String {
     String::from_utf8_lossy(&capture_logs().lock().unwrap()).into_owned()
 }
 
 #[tokio::test]
 async fn a_report_is_logged_at_warn_without_its_query() {
-    capture_logs();
+    let _logs = capture_logs();
     let server = TestServer::start(bot_config()).await;
     let body = json!({
         "message": "Minified React error #185 marker-ce1",

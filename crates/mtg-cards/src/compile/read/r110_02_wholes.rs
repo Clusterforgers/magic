@@ -38,9 +38,10 @@ pub(super) fn r110_02_add_wholes(ability: &Ability, texts: &mut Vec<String>) {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: every entry of the table parses, reads back from its own words and writes them back, and a near miss of its
+    //! Goal: every entry of the table parses, reads back from its own words and is written so by the whole writer, and a near miss of its
     //! words (a zone, a duration, a kind or a number changed) reads as nothing.
-    use super::{R110_02_SHAPES, R110_02_WHOLES, r110_02_add_wholes, r110_02_whole_read};
+    use super::{R110_02_SHAPES, R110_02_WHOLES, r110_02_whole_read};
+    use crate::compile::read::render::written_variants;
 
     #[test]
     fn r110_02_every_whole_parses_and_reads_back() {
@@ -48,9 +49,7 @@ mod tests {
         assert_eq!(R110_02_SHAPES.len(), entries.len());
         for (ability, text) in R110_02_SHAPES.iter() {
             assert_eq!(r110_02_whole_read(text).as_ref(), Some(ability), "{text}");
-            let mut texts = Vec::new();
-            r110_02_add_wholes(ability, &mut texts);
-            assert!(texts.contains(text), "{text}");
+            assert!(written_variants(ability).contains(text), "{text}");
         }
     }
 

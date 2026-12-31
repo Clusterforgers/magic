@@ -153,7 +153,7 @@ fn log_lines_of(game: GameId) -> Vec<String> {
 #[sqlx::test(migrations = false)]
 async fn a_game_whose_decks_are_unchanged_resumes_at_every_boot_with_its_log(pool: PgPool) {
     migrate(&pool).await.unwrap();
-    capture_logs();
+    let _logs = capture_logs();
     let (seed, config) = (21, config(21));
     let registry = Registry::with_database(&config, pool.clone());
     let (running, tokens, _bots) = started(&registry, seed, 30).await;
@@ -213,7 +213,7 @@ async fn a_game_whose_decks_are_unchanged_resumes_at_every_boot_with_its_log(poo
 #[sqlx::test(migrations = false)]
 async fn a_deck_that_changed_fails_its_game_with_the_reason_and_the_seat(pool: PgPool) {
     migrate(&pool).await.unwrap();
-    capture_logs();
+    let _logs = capture_logs();
     let config = config(22);
     let registry = Registry::with_database(&config, pool.clone());
 
@@ -316,7 +316,7 @@ async fn a_running_game_is_refused_before_its_log_is_replayed_and_comes_back_onc
     pool: PgPool,
 ) {
     migrate(&pool).await.unwrap();
-    capture_logs();
+    let _logs = capture_logs();
     let (seed, config) = (23, config(23));
     let registry = Registry::with_database(&config, pool.clone());
     let (game, tokens, mut bots) = started(&registry, seed, 40).await;
@@ -383,7 +383,7 @@ async fn a_running_game_is_refused_before_its_log_is_replayed_and_comes_back_onc
 #[sqlx::test(migrations = false)]
 async fn a_recipe_stored_before_fingerprints_existed_resumes_unchecked_and_warns(pool: PgPool) {
     migrate(&pool).await.unwrap();
-    capture_logs();
+    let _logs = capture_logs();
     let (seed, config) = (24, config(24));
     let registry = Registry::with_database(&config, pool.clone());
     let (legacy, tokens, mut bots) = started(&registry, seed, 30).await;

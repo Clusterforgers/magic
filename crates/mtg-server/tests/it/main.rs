@@ -192,3 +192,7 @@ mod ws_refusals;
 mod ws_removed;
 mod ws_stops;
 mod yields;
+
+/// The allocator of the server: a table's memory goes back when its test ends, on whatever thread it was taken.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

@@ -18,7 +18,9 @@ use sqlx::PgPool;
 
 use crate::common::Client;
 use crate::common::bot::{Bot, play_table};
-use crate::net::{Browser, PASSWORD, Reply, TestServer, bot_config, get, open, register};
+use crate::net::{
+    Browser, PASSWORD, Reply, TestServer, bot_config, get, open, register, table_config,
+};
 
 async fn start(pool: &PgPool) -> TestServer {
     start_with(pool, bot_config()).await
@@ -48,7 +50,41 @@ async fn evening(server: &TestServer, seed: u64) -> (Browser, Browser, String) {
     (ann, bo, game)
 }
 
-/// The view of `seat` after `step` of the replay.
+/// What `seat` sees after each step of the replay.
+async fn film(server: &TestServer, who: &Browser, game: &str, seat: usize) -> Vec<StateView> {
+    let mut views: Vec<StateView> = Vec::new();
+    for page in 0.. {
+        let path = format!("/api/games/{game}/replay?seat={seat}&page={page}");
+        let answer = who.get(server.addr, &path).await;
+        assert_eq!(answer.status, 200, "{}", answer.text());
+        let replay: Replay = serde_json::from_slice(&answer.body).unwrap();
+        for batch in &replay.steps {
+            let mut view = views.last().cloned();
+            match &mut view {
+                None => view = StateView::from_first_batch(batch),
+                Some(view) => view.apply(batch),
+            }
+            views.push(view.unwrap());
+        }
+        if views.len() >= usize::try_from(replay.total).unwrap() {
+            break;
+        }
+    }
+    views
+}
+
+/// Whether a creature on the table has damage that kills it.
+fn kills(view: &StateView) -> bool {
+    view.objects.iter().any(|object| {
+        let damage = object.permanent.as_ref().map_or(0, |state| state.damage);
+        let dies = |toughness| damage > 0 && i64::from(damage) >= i64::from(toughness);
+        object.toughness.is_some_and(dies)
+    })
+}
+
+/// The table `seat` finds in a game that goes on from `step` of the replay: that of the step, and for one that ends on
+/// the damage of a combat the table after it at the same moment of the turn, for the creatures it killed die before
+/// anyone acts (CR 704.3).
 async fn filmed(
     server: &TestServer,
     who: &Browser,
@@ -56,23 +92,13 @@ async fn filmed(
     seat: usize,
     step: u32,
 ) -> StateView {
-    let mut view: Option<StateView> = None;
-    for page in 0..=step / 50 {
-        let path = format!("/api/games/{game}/replay?seat={seat}&page={page}");
-        let answer = who.get(server.addr, &path).await;
-        assert_eq!(answer.status, 200, "{}", answer.text());
-        let replay: Replay = serde_json::from_slice(&answer.body).unwrap();
-        for (at, batch) in replay.steps.iter().enumerate() {
-            if replay.first + u32::try_from(at).unwrap() > step {
-                break;
-            }
-            match &mut view {
-                None => view = StateView::from_first_batch(batch),
-                Some(view) => view.apply(batch),
-            }
-        }
-    }
-    view.unwrap()
+    let mut views = film(server, who, game, seat).await;
+    let step = usize::try_from(step).unwrap();
+    let turn = views[step].table.turn.clone();
+    let after = step + usize::from(kills(&views[step]));
+    let mut view = views.swap_remove(after);
+    view.table.turn = turn;
+    view
 }
 
 /// What a seat sees of the table: every known card with its zone, the lives, the turn and how many cards the zones hold.
@@ -153,7 +179,7 @@ async fn a_player_goes_on_from_any_step_against_bots(pool: PgPool) {
     // A bot starts with the game, before the player's page is there: it waits, so the first view is the step itself.
     let slow_bots = ServerConfig {
         bot_delay: Duration::from_secs(600),
-        ..bot_config()
+        ..table_config()
     };
     let server = start_with(&pool, slow_bots).await;
     let (ann, bo, game) = evening(&server, 5).await;
@@ -174,12 +200,15 @@ async fn a_player_goes_on_from_any_step_against_bots(pool: PgPool) {
         .collect();
     assert_eq!(seats, [("Ann", false), ("Bob", false)]);
     let before = log(&pool, &game).await;
+    let views = film(&server, &ann, &game, 0).await;
+    let deadly = views.iter().position(kills).unwrap();
 
     // Either player goes on, each from the seat they had.
     let steps = [
         (&ann, 0, 0),
         (&ann, 0, total / 3),
         (&bo, 1, total / 2),
+        (&ann, 0, u32::try_from(deadly).unwrap()),
         (&ann, 0, told.until - 1),
     ];
     for (who, seat, step) in steps {

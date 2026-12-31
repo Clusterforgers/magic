@@ -77,7 +77,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     {
         return super::r281_pay_one_of::run(cx, who, &alternatives);
     }
-    let free = free_mana(cost, times, unpaid).filter(|_| !upkeep_of_what_left(cx));
+    let free = free_cost(cost, times, unpaid).filter(|_| !upkeep_of_what_left(cx));
     let (cost, times) = free.as_ref().map_or((cost, times), |free| (free, 1));
     // Any other cost paid no times is paid, and nobody is asked.
     if times == 0 {
@@ -176,12 +176,25 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
-/// The {0} that a cost of mana paid no times comes to, which a player may still refuse to pay (CR 118.5) where a refusal
-/// does something; nothing for any other cost.
-fn free_mana(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
-    let mana = cost.0.iter().all(|item| matches!(item, CostItem::Mana(_)));
-    (times == 0 && mana && !unpaid.is_empty())
-        .then(|| Cost::mana(mtg_cards::mana::ManaCostX::new(0, ManaCost::ZERO)))
+/// The {0}, the 0 life or the no {E} that a cost of mana, life or energy paid no times comes to, which a player may still
+/// refuse to pay (CR 118.5) where a refusal does something; nothing for any other cost.
+fn free_cost(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
+    if times > 0 || unpaid.is_empty() {
+        return None;
+    }
+    let all = |of: fn(&CostItem) -> bool| cost.0.iter().all(of);
+    if all(|item| matches!(item, CostItem::Mana(_))) {
+        Some(Cost::mana(mtg_cards::mana::ManaCostX::new(
+            0,
+            ManaCost::ZERO,
+        )))
+    } else if all(|item| matches!(item, CostItem::PayLife(_))) {
+        Some(Cost(vec![CostItem::PayLife(Amount::Fixed(0))]))
+    } else if all(|item| matches!(item, CostItem::PayEnergy(_))) {
+        Some(Cost(vec![CostItem::PayEnergy(Amount::Fixed(0))]))
+    } else {
+        None
+    }
 }
 
 /// Whether the price takes nothing from anybody: {0}, 0 life, no counters, no cards.
@@ -1150,7 +1163,10 @@ mod tests {
     #[case::none_is_a_cost_of_nothing("{1}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
     #[case::none_of_a_cost_nobody_can_pay("{9}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
     #[case::nothing_refused("{9}", "0", 0, &[(0, false)], UNPAID)]
-    #[case::none_of_another_cost_has_paid("[{\"PayLife\":1}]", "0", 0, &[], PAID)]
+    #[case::no_life("[{\"PayLife\":1}]", "0", 0, &[], Said::Asks(0, "Pay 0 life?".into()))]
+    #[case::no_life_refused("[{\"PayLife\":1}]", "0", 0, &[(0, false)], UNPAID)]
+    #[case::no_energy_refused("[{\"PayEnergy\":1}]", "0", 0, &[(0, false)], UNPAID)]
+    #[case::none_of_another_cost_has_paid("[{\"ExileTop\":1}]", "0", 0, &[], PAID)]
     #[case::once("{1}", "1", 2, &[], Said::Asks(0, "Pay {1}?".into()))]
     #[case::twice("{1}", "2", 2, &[], Said::Asks(0, "Pay {2}?".into()))]
     #[case::three_times_with_two_lands("{1}", "3", 2, &[], Said::Declines(0, "Pay {3}?".into()))]
@@ -1161,7 +1177,7 @@ mod tests {
     #[case::yes_to_twice("{1}", "2", 2, &[(0, true)], Said::Pays(0, "{2}".into(), false))]
     #[case::paid_twice("{1}", "2", 2, &[(0, true), (0, true)], PAID)]
     #[case::declined("{1}", "2", 2, &[(0, false)], UNPAID)]
-    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_mana_paid_no_times_as_zero(
+    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_one_paid_no_times_as_zero(
         #[case] cost: &str,
         #[case] times: &str,
         #[case] lands: usize,
