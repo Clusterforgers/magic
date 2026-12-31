@@ -1,9 +1,9 @@
-//! Goal: a payment is made in one way only when every set of sources that pays is the same plain lands (any number of equal lands, or exactly the lands the cost takes), at tables of two to four seats; it is a choice while two kinds of land could pay, a creature, an artifact, a Treasure, a land with another use or with life could help, a creature could convoke, a counter tells two lands apart, mana floats or a symbol may be paid with life.
+//! Goal: a payment is made in one way only when every set of sources that pays is the same plain lands and mana artifacts (any number of equal ones, or exactly those the cost takes) and leaves the same mana over, at tables of two to four seats; it is a choice while two kinds of land could pay, a creature, an artifact beside enough lands, a Treasure, a land with another use beside enough others or one with life could help, a creature could convoke, a counter tells two lands apart, mana floats, a symbol may be paid with life or a land would pay for its own ability.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::PresetPermanent;
 use mtg_engine::choose::{ChoiceOption, CostsChoice, OptionChoice};
-use mtg_engine::decision::{Answer, DecisionKind};
+use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_testkit::{Driver, ScriptError, ready};
 use rstest::rstest;
@@ -13,7 +13,16 @@ use super::refusal_detail::{card, table};
 /// `mine` on the battlefield and `name` cast up to its payment: targets are the first legal ones, no extra cost and the
 /// way or face `way`.
 fn paying(players: usize, name: &str, way: &str, mine: &[&str]) -> Result<Driver, ScriptError> {
-    let permanents: Vec<PresetPermanent> = mine.iter().map(|name| ready(card(name))).collect();
+    let mine = mine.iter().map(|name| ready(card(name))).collect();
+    paying_from(players, name, way, mine)
+}
+
+fn paying_from(
+    players: usize,
+    name: &str,
+    way: &str,
+    permanents: Vec<PresetPermanent>,
+) -> Result<Driver, ScriptError> {
     let mut driver = Driver::from_scenario(table(
         players,
         Step::Main1,
@@ -47,6 +56,11 @@ fn paying(players: usize, name: &str, way: &str, mine: &[&str]) -> Result<Driver
 
 const F: &str = "Forest";
 const M: &str = "Mountain";
+/// Costs {4}.
+const ARCHIVE: &str = "Hedron Archive";
+/// Costs {3} and enters tapped.
+const STONE: &str = "Worn Powerstone";
+const RING: &str = "Sol Ring";
 
 #[rstest]
 #[case::exactly_the_lands("Grizzly Bears", "", &[F, F], true)]
@@ -62,7 +76,27 @@ const M: &str = "Mountain";
 #[case::a_creature_could_help("Grizzly Bears", "", &[F, F, "Llanowar Elves"], false)]
 #[case::a_creature_is_needed("Grizzly Bears", "", &[F, "Llanowar Elves"], false)]
 #[case::an_artifact_could_help("Grizzly Bears", "", &[F, F, "Sol Ring"], false)]
-#[case::a_signet_could_help("Grizzly Bears", "", &[F, F, "Izzet Signet"], false)]
+#[case::an_artifact_is_needed(ARCHIVE, "", &[M, M, RING], true)]
+#[case::two_artifacts_are_needed(ARCHIVE, "", &[RING, STONE], true)]
+#[case::a_land_beside_that_is_too_little(ARCHIVE, "", &[M, RING, STONE], true)]
+#[case::equal_artifacts(ARCHIVE, "", &[RING, RING, RING], true)]
+#[case::lands_instead_of_an_artifact(ARCHIVE, "", &[M, M, RING, STONE], false)]
+#[case::an_artifact_that_leaves_mana(STONE, "", &[RING, RING], true)]
+#[case::one_that_leaves_its_own_mana("Grizzly Bears", "", &[F, RING], true)]
+#[case::one_that_leaves_this_or_that(STONE, "", &[RING, "Boros Garrison"], false)]
+#[case::an_artifact_that_cannot_help("Llanowar Elves", "", &[F, RING], true)]
+#[case::an_artifact_with_another_use_is_needed(ARCHIVE, "", &[M, M, M, "Mind Stone"], true)]
+#[case::an_artifact_with_another_use(ARCHIVE, "", &[M, M, M, M, "Mind Stone"], false)]
+#[case::a_land_with_another_use_is_needed("Grizzly Bears", "", &[F, "Mutavault"], true)]
+#[case::an_artifact_creature(ARCHIVE, "", &[M, M, "Palladium Myr"], false)]
+#[case::a_land_for_two_is_needed(ARCHIVE, "", &[M, M, "Boros Garrison"], true)]
+#[case::a_land_for_two_or_two_lands(ARCHIVE, "", &[M, M, M, M, "Boros Garrison"], false)]
+#[case::a_land_for_two_leaves_mana(STONE, "", &["Boros Garrison", "Boros Garrison"], false)]
+#[case::a_signet_is_needed(STONE, "", &[F, F, "Izzet Signet"], true)]
+#[case::a_signet_is_needed_for_its_color("Lightning Bolt", "", &[F, "Izzet Signet"], false)]
+#[case::a_signet_would_pay_for_itself_alone("Llanowar Elves", "", &[F, "Izzet Signet"], true)]
+#[case::a_signet_could_help(STONE, "", &[F, F, F, "Izzet Signet"], false)]
+#[case::a_signet_that_cannot_help("Grizzly Bears", "", &[F, F, "Izzet Signet"], true)]
 #[case::a_land_with_another_use("Grizzly Bears", "", &[F, F, "Mutavault"], false)]
 #[case::such_a_land_that_cannot_help("Llanowar Elves", "", &[F, "Mutavault"], true)]
 #[case::a_land_that_hurts("Grizzly Bears", "", &[F, F, "Llanowar Wastes"], false)]
@@ -79,5 +113,52 @@ fn a_payment_is_made_in_one_way_when_no_other_lands_differ(
     assert_eq!(driver.engine().pays_one_way(), one_way);
     // The automatic payment of such a cost is that one way.
     crate::common::casting::pay(&mut driver)?;
+    Ok(())
+}
+
+#[rstest]
+#[case::a_land_that_can_attack(STONE, "Mutavault", 4, false)]
+#[case::all_of_them_are_needed(STONE, "Mutavault", 3, true)]
+#[case::a_plain_land(STONE, F, 4, true)]
+fn a_land_with_another_use_that_came_this_turn_is_not_one_that_was_there(
+    #[case] name: &str,
+    #[case] land: &str,
+    #[case] lands: usize,
+    #[case] one_way: bool,
+) -> Result<(), ScriptError> {
+    let mut mine: Vec<PresetPermanent> = (0..lands).map(|_| ready(card(land))).collect();
+    mine[0].summoning_sick = true;
+    let driver = paying_from(2, name, "", mine)?;
+    assert_eq!(driver.engine().pays_one_way(), one_way);
+    Ok(())
+}
+
+#[rstest]
+#[case::only_itself(&["Mutavault"], false)]
+#[case::itself_or_a_land(&["Mutavault", F], false)]
+#[case::another_land(&["Mutavault"], true)]
+fn a_land_that_would_pay_for_its_own_ability_is_a_choice(
+    #[case] mine: &[&str],
+    #[case] tapped_before: bool,
+) -> Result<(), ScriptError> {
+    let mut permanents: Vec<PresetPermanent> = mine.iter().map(|name| ready(card(name))).collect();
+    if tapped_before {
+        permanents[0].tapped = true;
+        permanents.push(ready(card(F)));
+    }
+    let mut driver =
+        Driver::from_scenario(table(2, Step::Main1, Vec::new(), permanents, Vec::new()))?;
+    let DecisionKind::Priority(options) = &driver.decision()?.kind else {
+        panic!("seat 0 has priority");
+    };
+    let becomes = options
+        .abilities
+        .iter()
+        .copied()
+        .find(|ability| !mtg_engine::payment_mana(driver.state(), *ability))
+        .unwrap();
+    driver.answer(Answer::Priority(PriorityAction::Activate(becomes)))?;
+    driver.expect_decision(0, "pay-mana")?;
+    assert_eq!(driver.engine().pays_one_way(), tapped_before);
     Ok(())
 }

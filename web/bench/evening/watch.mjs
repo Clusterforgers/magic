@@ -11,6 +11,15 @@ export function watch() {
   } catch {
     // A page without storage keeps its tour.
   }
+  /** Notices and windows that come by themselves. */
+  const NOTICES =
+    '[data-slot="turn-banner"],[data-slot="phase-banner"],[data-slot="fall-banner"],[data-slot="fx-spotlight"],[data-slot="moment"],[data-slot="blocked-tell"],[data-slot="take-back-notice"],[data-slot="go-back-notice"],[data-slot="flash-notice"],[data-slot="working-notice"],[data-slot="table-notices"],[data-slot="spirit-moment"],[data-slot="card-overlay"],[data-slot="card-box"],[data-slot="choice-overlay"],[data-slot="decision-window"],[role="dialog"]'
+  /** A change of place smaller than this share of the screen is no jump. */
+  const MOVED = 0.01
+  const nameOf = (node) => {
+    const at = node?.closest?.('[data-slot],[data-region]')
+    return at === null || at === undefined ? (node?.nodeName ?? '') : (at.dataset.slot ?? at.dataset.region)
+  }
   const text = (selector) => {
     const found = [...document.querySelectorAll(selector)].filter((one) => one.getClientRects().length > 0)
     return found.map((one) => one.textContent.trim()).join(' | ')
@@ -25,6 +34,32 @@ export function watch() {
     return id === undefined
       ? `button ${(at.getAttribute('aria-label') ?? at.textContent).trim().slice(0, 40)}`
       : `card ${id}`
+  }
+  /** The notices that stand over the table now, each with how many cards and buttons lie under it. */
+  const notices = () => {
+    // A band that has faded out stays in the page and covers nothing.
+    const shown = [...document.querySelectorAll(NOTICES)].filter(
+      (one) =>
+        one.getClientRects().length > 0 &&
+        one.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+    )
+    return shown
+      .map((one) => {
+        const box = one.getBoundingClientRect()
+        const covered = [...document.querySelectorAll('button')].filter((button) => {
+          if (one.contains(button) || button.contains(one)) return false
+          const { left, top, width, height } = button.getBoundingClientRect()
+          const [x, y] = [left + width / 2, top + height / 2]
+          return width > 0 && x > box.left && x < box.right && y > box.top && y < box.bottom
+        })
+        return `${one.dataset.slot} over ${covered.length}`
+      })
+      .join(' | ')
+  }
+  const focused = () => {
+    const at = document.activeElement
+    if (at === null || at === document.body) return ''
+    return `${at.tagName.toLowerCase()} ${(at.getAttribute('aria-label') ?? at.textContent).trim().slice(0, 40)}`
   }
   const look = () => {
     const home = document.querySelector('[data-decision-id]')
@@ -43,6 +78,8 @@ export function watch() {
       ].length,
       over: document.querySelector('#over-title')?.textContent ?? '',
       under: under(),
+      notices: notices(),
+      focus: focused(),
     }
   }
   const tick = () => {
@@ -64,6 +101,29 @@ export function watch() {
     },
     true,
   )
+  // What moved without a press: a list that scrolled by itself, and parts of the page that changed their place.
+  let scrolledAt = 0
+  addEventListener(
+    'scroll',
+    (event) => {
+      const sincePress = Date.now() - pressedAt
+      if (Date.now() - scrolledAt > 500)
+        kept.push({ t: Date.now(), key: 'scrolled', is: event.target.dataset?.slot ?? '', sincePress })
+      scrolledAt = Date.now()
+    },
+    true,
+  )
+  new PerformanceObserver((list) => {
+    for (const { value, sources } of list.getEntries())
+      if (value > MOVED)
+        kept.push({
+          t: Date.now(),
+          key: 'moved',
+          is: [...new Set(sources.map(({ node }) => nameOf(node)))].slice(0, 4).join(' | '),
+          value,
+          sincePress: Date.now() - pressedAt,
+        })
+  }).observe({ type: 'layout-shift', buffered: true })
   addEventListener('DOMContentLoaded', () => setInterval(tick, 100))
   // The seat's own socket, for an answer the page gives no way to: the run goes on and the question is named.
   const Socket = window.WebSocket

@@ -86,6 +86,12 @@ function answersOf(kind, asked) {
   }
 }
 
+/** Whose object is on top of the stack, and its name: the one that came last. */
+function onTop({ objects }) {
+  const [top] = [...objects.values()].filter((one) => one.zone === 'Stack').toSorted((a, b) => b.id - a.id)
+  return top === undefined ? undefined : { name: top.name, seat: top.controller }
+}
+
 /** The name of an event, public or hidden. */
 function nameOf(event) {
   const [inside] = Object.values(event)
@@ -188,6 +194,7 @@ async function play(browser, servers, game) {
           active: seen.turn.active,
           step: seen.turn.step,
           stack: seen.stack,
+          top: onTop(seen),
           answers: answersOf(kind, asks),
           can: asks.can_act,
           text: message.asking?.question ?? asks.text ?? asks.wording ?? '',

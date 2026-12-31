@@ -217,6 +217,8 @@ mod same;
 mod team;
 
 #[cfg(test)]
+mod interruptions;
+#[cfg(test)]
 mod pass_reads;
 
 impl Running {

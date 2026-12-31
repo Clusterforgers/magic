@@ -167,6 +167,12 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
 
+### Interruptions
+
+`node web/bench/evening/interruptions.mjs <dir> [<dir of the other version>]` counts in the records of an evening what holds a player up, for a hundred turns with the interval over the games: every stop by whose turn it is and what is on the stack, every question by its kind, each with its presses and seconds; notices that cover buttons while a question stands; waits for the others and for the table's answer to a press; and what moves, scrolls or takes the focus with no press before it.
+
+`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
+
 ### What happened
 
 `web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.

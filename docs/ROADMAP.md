@@ -117,12 +117,18 @@ Round 5
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
 - [ ] (uk2) A player sets the text size of the card preview, the panel and the log
 - [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
+- [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
+- [ ] (us80b) Seats that cannot act wait side by side, and no pace tells which of them could not (`dwell.rs`, `pace_leak`)
+- [ ] (us80c) A payment that needs a painland's colorless mana, where nothing else pays, is made without a question (`mana_sole.rs`)
+- [ ] (us80d) An ability that matters only in a combat its player will be asked in again (+N/+0, haste, "can't be blocked") is no reason to stop at another player's spell in a main phase (`draw_answers.rs`)
+- [ ] (us80f) A chosen card of a crowded hand on a phone does not rise over the strip by which the next card is pressed (`handFit.ts`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 
 ## Cards
 
 - [ ] (rf1a) The 57 drafts without a verdict in `research/verdicts-cl-*.tsv` are read by two readers, and what is wrong is mended by cause (Shatterskull Smashing, Turntimber Symbiosis, Neyali, Ral, Monsoon Mage)
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
+- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
 
 ## Live game
 

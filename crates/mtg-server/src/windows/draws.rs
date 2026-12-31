@@ -1,10 +1,13 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, and one that finds something, costs more or does more is; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
-use mtg_cards::ability::Ability;
+use mtg_cards::ability::{Ability, Activators, Timing};
+use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::Effect;
-use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::{Duration, Modification};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::turn::Step;
@@ -153,6 +156,74 @@ fn an_attack_stops_a_seat_that_can_act_once_and_never_for_a_draw_that_waits(
 ) {
     let driver = attacked(seats, target, life, trick, step);
     assert_eq!(judged(&driver, &Stops::new(seats)), expected);
+}
+
+/// Puts a +1/+1 counter on each permanent of the type `kind`.
+fn grow(kind: CardType) -> Effect {
+    Effect::PutCounters {
+        on: all(kind),
+        counter: mtg_cards::value::CounterKind::plus_one(),
+        count: mtg_cards::value::Amount::one(),
+    }
+}
+
+/// Changes each permanent of the type `kind` by `change` until end of turn.
+fn change(kind: CardType, change: Modification) -> Effect {
+    Effect::Continuous {
+        affected: all(kind),
+        mods: vec![change],
+        duration: Duration::UntilEndOfTurn,
+    }
+}
+
+#[rstest]
+#[case::counters_on_none(vec![CostItem::Tap], vec![grow(CardType::Creature)], CardType::Artifact, Dwell)]
+#[case::a_keyword_for_none(vec![CostItem::Tap], vec![change(CardType::Creature, Modification::AddKeyword(Keyword::Haste))], CardType::Artifact, Dwell)]
+#[case::both_for_none(vec![CostItem::Tap], vec![grow(CardType::Creature), change(CardType::Creature, Modification::AddKeyword(Keyword::Haste))], CardType::Artifact, Dwell)]
+#[case::one_of_two_finds_something(vec![CostItem::Tap], vec![grow(CardType::Creature), grow(CardType::Land)], CardType::Artifact, Ask)]
+#[case::a_rule_for_those_that_come(vec![CostItem::Tap], vec![change(CardType::Creature, Modification::CantBlock)], CardType::Artifact, Ask)]
+#[case::it_does_more(vec![CostItem::Tap], vec![grow(CardType::Creature), gain_life(1)], CardType::Artifact, Ask)]
+#[case::it_gives_itself_up(vec![CostItem::SacrificeSelf], vec![grow(CardType::Creature)], CardType::Artifact, Ask)]
+#[case::it_pays_life(vec![CostItem::PayLife(mtg_cards::value::Amount::one())], vec![grow(CardType::Creature)], CardType::Artifact, Ask)]
+#[case::a_creature_that_taps(vec![CostItem::Tap], vec![grow(CardType::Planeswalker)], CardType::Creature, Ask)]
+fn an_ability_that_would_do_nothing_is_no_reason_to_ask(
+    #[case] costs: Vec<CostItem>,
+    #[case] effects: Vec<Effect>,
+    #[case] source: CardType,
+    #[case] expected: Verdict,
+    #[values(false, true)] beside_a_draw: bool,
+) {
+    let mut card = CardDefinition::new("Engine").with_type(source);
+    if source == CardType::Creature {
+        card = card.with_power_toughness(1, 1);
+    }
+    let card = card.with_rules(Ability::Activated {
+        cost: Cost(costs),
+        timing: Timing::Instant,
+        condition: None,
+        limit: None,
+        by: Activators::Controller,
+        from: ZoneKind::Battlefield,
+        uncopiable: false,
+        targets: Vec::new(),
+        effects,
+    });
+    let mut board = vec![ready(Arc::new(card)), ready(forest())];
+    if beside_a_draw {
+        board.push(ready(mind_stone()));
+    }
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(0, [spell(vec![gain_life(3)])])
+            .library(1, [forest(), forest()])
+            .battlefield(1, board),
+    )
+    .unwrap();
+    driver.cast("Foe Spell").unwrap();
+    driver.pass().unwrap();
+    assert_eq!(driver.decision().unwrap().player, ME);
+    assert_eq!(judged(&driver, &Stops::new(2)), expected);
 }
 
 #[test]

@@ -178,7 +178,7 @@ pub fn asks(state: &GameState, decision: &Decision) -> bool {
         DecisionKind::Priority(options) => {
             let seat = decision.player;
             let answering = others_object(state, seat) || others_attack(state, seat);
-            let idle = answering && draw_answers::only_waiting_draws(state, seat, options);
+            let idle = answering && draw_answers::only_waits(state, seat, options);
             let later = others_attack(state, seat)
                 && state.turn().step() == Step::DeclareAttackers
                 && !attacked(state, seat);

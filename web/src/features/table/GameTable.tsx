@@ -21,6 +21,7 @@ import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, MOMENTS, TALK_LAYER, 
 import { ManualMenuProvider } from './manual/ManualMenuProvider'
 import {
   alliesBandPx,
+  controlsWidth,
   handGrowMost,
   planTable,
   podColumnPx,
@@ -336,7 +337,12 @@ const Table = memo(function Table() {
                   <div data-beside="" className="contents">
                     <CARD_PREVIEW.Part />
                     <BlockedTell />
-                    <MOMENTS.Part aside={Math.max(0, viewport.width - regions.main.width)} />
+                    <MOMENTS.Part
+                      aside={
+                        Math.max(0, viewport.width - regions.main.width) +
+                        (regions.landscape ? controlsWidth(regions) : 0)
+                      }
+                    />
                     <LEXICON.Part />
                   </div>
                 </ManualMenuProvider>
