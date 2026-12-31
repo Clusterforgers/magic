@@ -54,6 +54,7 @@ mod legal_declaration;
 mod legal_declaration_tests;
 mod legend;
 mod mana_ability;
+pub mod mana_best;
 mod mana_bonus;
 mod mana_cost;
 mod mana_kinds;

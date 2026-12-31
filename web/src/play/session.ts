@@ -159,6 +159,8 @@ export interface Session {
   voteTakeBack(approve: boolean): boolean
   /** Clears the take-back notice. */
   dismissTakeBackNotice(): void
+  /** Takes back the pass the table holds for this seat (`passHeld`). False when the socket is not open. */
+  takeBackPass(): boolean
   /** Takes back this seat's passes to the step `goBackOffer` names. False when the socket is not open. */
   goBack(): boolean
   /** Clears the go-back refusal. */
@@ -359,6 +361,7 @@ export function createSession(deps: SessionDeps): Session {
           // The server tells a joining seat its offer and the open request again.
           takeBackOffer: null,
           takeBackRequest: null,
+          passHeld: false,
           goBackOffer: null,
           goBackRefused: null,
           goBackRequest: null,
@@ -496,10 +499,14 @@ export function createSession(deps: SessionDeps): Session {
           castWhenAsked: null,
           takeBackOffer: null,
           takeBackRequest: null,
+          passHeld: false,
           goBackOffer: null,
           goBackRequest: null,
           working: null,
         })
+        return
+      case 'PassHeld':
+        setState({ passHeld: message.held })
         return
       case 'GoBackOffer':
         setState({ goBackOffer: message.offer })
@@ -995,6 +1002,7 @@ export function createSession(deps: SessionDeps): Session {
     },
     cancelYield: () => socket.send({ type: 'CancelYield' }),
     takeBack: () => socket.send({ type: 'TakeBack' }),
+    takeBackPass: () => socket.send({ type: 'TakeBackPass' }),
     goBack() {
       if (!socket.send({ type: 'GoBack' })) return false
       setState({ goBackRefused: null })

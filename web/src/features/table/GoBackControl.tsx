@@ -5,7 +5,13 @@ import { Button } from '@/components/ui/button'
 import { whenIdle } from '@/features/cards/prefetch'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { useDockForm } from './dockLayout'
-import { GO_BACK_KEY, GO_BACK_REFUSAL_WORDS, goBackLabel, goBackOutcomeWords } from './goBackText'
+import {
+  GO_BACK_KEY,
+  GO_BACK_REFUSAL_WORDS,
+  TAKE_BACK_PASS,
+  goBackLabel,
+  goBackOutcomeWords,
+} from './goBackText'
 import { lazyPart } from './lazyPart'
 import { KeyHint } from './prompt/KeyHint'
 import { isFocusFree } from './prompt/usePrimaryKey'
@@ -16,15 +22,17 @@ import { TAKE_BACK_NOTICE_MS } from './takeBackText'
 const REQUEST = lazyPart(() => import('./GoBackRequestLine').then((module) => module.GoBackRequestLine))
 
 /**
- * Going back a step at the table: "Back to main phase" while the server offers the seat an earlier step it passed
+ * Going back a step at the table: "Take back pass" while the table holds a pass this seat gave before it had priority,
+ * which asks nobody; else "Back to main phase" while the server offers the seat an earlier step it passed
  * in (Backspace too, while nothing has the keyboard); while a request over other people's passes is open, Allow and
  * Decline for a seat asked, "Waiting for Bo…" with Cancel for the asker; then a short line saying how it ended or why a
  * go-back was refused, which goes by itself.
  */
 export const GoBackControl = memo(function GoBackControl() {
   const { session } = useGame()
-  const { offer, refused, request, notice, me, online, playing, takeBack } = usePlay(
+  const { held, offer, refused, request, notice, me, online, playing, takeBack } = usePlay(
     useShallow((state) => ({
+      held: state.passHeld,
       offer: state.goBackOffer,
       refused: state.goBackRefused,
       request: state.goBackRequest,
@@ -37,7 +45,17 @@ export const GoBackControl = memo(function GoBackControl() {
   )
   const seat = useSeatNamer()
   const form = useDockForm()
-  const canGo = offer !== null && playing && online && offer.player === me && request === null
+  const here = playing && online && request === null
+  // The pass that waits is the last thing done, so it is what goes back first.
+  const label =
+    !here || (!held && offer?.player !== me)
+      ? null
+      : held
+        ? TAKE_BACK_PASS
+        : offer === null
+          ? null
+          : goBackLabel(offer.step)
+  const back = held ? session.takeBackPass : session.goBack
   // The dock's head is one line, with the Stops button at its end: beside a take-back the button is its icon.
   const iconOnly = takeBack
 
@@ -57,16 +75,16 @@ export const GoBackControl = memo(function GoBackControl() {
   }, [notice, session])
 
   useEffect(() => {
-    if (!canGo) return
+    if (label === null) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== GO_BACK_KEY || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
       if (event.shiftKey || event.defaultPrevented || !isFocusFree(event.target)) return
       event.preventDefault()
-      session.goBack()
+      back()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [canGo, session])
+  }, [label, back])
 
   const line =
     refused !== null
@@ -75,7 +93,7 @@ export const GoBackControl = memo(function GoBackControl() {
         ? goBackOutcomeWords(notice.offer, notice.outcome, seat)
         : null
   const open = request !== null && playing
-  if (!canGo && line === null && !open) return null
+  if (label === null && line === null && !open) return null
   return (
     <div data-slot="go-back" className="flex max-w-full min-w-0 flex-col items-end gap-1">
       {line !== null && (
@@ -95,18 +113,18 @@ export const GoBackControl = memo(function GoBackControl() {
         </div>
       )}
       {open && <REQUEST.Part request={request} me={me} online={online} />}
-      {canGo && (
+      {label !== null && (
         <Button
           size="sm"
           variant="outline"
           className="max-w-full max-sm:h-9 max-sm:px-3"
           aria-keyshortcuts={GO_BACK_KEY}
-          aria-label={iconOnly ? goBackLabel(offer.step) : undefined}
-          title={`${goBackLabel(offer.step)} (${GO_BACK_KEY})`}
-          onClick={() => session.goBack()}
+          aria-label={iconOnly ? label : undefined}
+          title={`${label} (${GO_BACK_KEY})`}
+          onClick={() => back()}
         >
           <Undo2 aria-hidden className="size-4 shrink-0" />
-          {iconOnly ? null : <span className="min-w-0 truncate">{goBackLabel(offer.step)}</span>}
+          {iconOnly ? null : <span className="min-w-0 truncate">{label}</span>}
           {form === 'full' && !iconOnly ? <KeyHint>⌫</KeyHint> : null}
         </Button>
       )}

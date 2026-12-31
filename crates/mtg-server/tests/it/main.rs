@@ -7,6 +7,7 @@ mod auto_pay;
 mod auto_pay_plain;
 mod auto_skips;
 mod auto_yields;
+mod away;
 mod bad_network;
 mod bot_end_step;
 mod bot_fallbacks;

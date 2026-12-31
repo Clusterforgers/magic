@@ -1,4 +1,4 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, and one that finds something, costs more or does more is; nor is an ability that matters in combat alone, at a spell in a main phase of anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is an ability of its board that brings it cards (a draw, a scry, a look at the top of the library, a search for lands that come tapped or to the hand) is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, or whatever it holds when a permanent could fetch a land or look at the library, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, nor one whose number is not reached (a hideaway land), and one that finds something, costs more or does more is; so is a land that comes untapped, a search for another card, a land that a permanent hears and a card to cycle; nor is an ability that matters in combat alone, at a spell in a main phase of anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -114,6 +114,60 @@ fn a_draw_that_waits_is_no_reason_to_ask_and_one_that_is_lost_is(
 ) {
     let driver = answering(effects);
     assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+/// Seat 1 has `board` with four Forests and a Mountain, and `hand`, as seat 0 casts a spell with `effects`.
+fn holding(board: &[&str], hand: &[&str], effects: Vec<Effect>) -> Driver {
+    let card = |name: &&str| mtg_testkit::corpus::card(name).unwrap();
+    let lands = ["Forest", "Forest", "Forest", "Forest", "Mountain"];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(0, [spell(effects)])
+            .hand(1, hand.iter().map(card))
+            .library(1, vec![forest(); 12])
+            .battlefield(1, board.iter().chain(&lands).map(|name| ready(card(name)))),
+    )
+    .unwrap();
+    driver.cast("Foe Spell").unwrap();
+    driver.pass().unwrap();
+    assert_eq!(driver.decision().unwrap().player, ME);
+    driver
+}
+
+#[rstest]
+#[case::a_land_that_comes_tapped(&["Terramorphic Expanse"], &[], Dwell)]
+#[case::one_that_a_creature_fetches(&["Sakura-Tribe Elder"], &[], Dwell)]
+#[case::one_that_comes_untapped(&["Grasslands"], &[], Ask)]
+#[case::one_that_a_permanent_hears(&["Terramorphic Expanse", "Rampaging Baloths"], &[], Ask)]
+#[case::an_artifact_or_a_land(&["Moonsilver Key"], &[], Ask)]
+#[case::a_scry_and_a_draw_for_counters(&["Mazemind Tome"], &[], Dwell)]
+#[case::a_look_at_the_top(&["Icon of Ancestry"], &[], Dwell)]
+#[case::a_card_that_cycles(&[], &["Tranquil Thicket"], Ask)]
+#[case::one_that_cycles_for_a_land(&[], &["Ash Barrens"], Ask)]
+#[case::a_number_not_reached(&["Spinerock Knoll"], &[], Dwell)]
+#[case::all_together(&["Terramorphic Expanse", "Mazemind Tome", "Spinerock Knoll"], &[], Dwell)]
+fn what_brings_cards_later_as_well_is_no_reason_to_ask(
+    #[case] board: &[&str],
+    #[case] hand: &[&str],
+    #[case] expected: Verdict,
+) {
+    let driver = holding(board, hand, vec![gain_life(3)]);
+    assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+#[rstest]
+#[case::its_land_is_destroyed(&["Terramorphic Expanse"], &[], vec![destroy(CardType::Land)])]
+#[case::its_creature_is_destroyed(&["Sakura-Tribe Elder"], &[], vec![destroy(CardType::Creature)])]
+#[case::its_artifact_is_tapped(&["Mazemind Tome"], &[], vec![tap(CardType::Artifact)])]
+#[case::the_game_ends(&["Terramorphic Expanse"], &[], vec![damage(Ref::Opponents, 40)])]
+fn what_the_object_takes_away_is_asked_before_it(
+    #[case] board: &[&str],
+    #[case] hand: &[&str],
+    #[case] effects: Vec<Effect>,
+) {
+    let driver = holding(board, hand, effects);
+    assert_eq!(judged(&driver, &Stops::new(2)), Ask);
 }
 
 /// Seat 1 has `source` with a Forest at `life`, and a creature with power 3 of seat 0 attacks `attacked`, among `seats`.
@@ -460,5 +514,33 @@ fn the_last_moment_to_draw_asks_a_seat_with_an_empty_hand(
         driver.pass().unwrap();
     }
     assert_eq!(driver.state().turn().step(), Step::End);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
+
+#[rstest]
+#[case::a_land("Terramorphic Expanse", 0, Ask)]
+#[case::a_land_from_a_creature("Sakura-Tribe Elder", 0, Ask)]
+#[case::a_look_at_the_library("Mazemind Tome", 0, Ask)]
+#[case::before_the_turn_of_another("Terramorphic Expanse", 2, Pass)]
+#[case::a_draw_alone("Mind Stone", 0, Pass)]
+fn the_last_moment_to_fetch_or_look_asks_whatever_the_hand_holds(
+    #[case] source: &str,
+    #[case] active: usize,
+    #[case] expected: Verdict,
+    #[values(1, 3)] hand: usize,
+) {
+    let mut board = vec![ready(mtg_testkit::corpus::card(source).unwrap())];
+    board.extend((0..4).map(|_| ready(forest())));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(3, active, Step::End)
+            .hand(1, vec![instant("Dear", 9, &[]); hand])
+            .library(1, vec![forest(); 6])
+            .battlefield(1, board),
+    )
+    .unwrap();
+    while driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
     assert_eq!(judged(&driver, &Stops::new(3)), expected);
 }

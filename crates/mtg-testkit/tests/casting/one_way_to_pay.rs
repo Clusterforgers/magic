@@ -12,7 +12,12 @@ use super::refusal_detail::{card, table};
 
 /// `mine` on the battlefield and `name` cast up to its payment: targets are the first legal ones, no extra cost and the
 /// way or face `way`.
-fn paying(players: usize, name: &str, way: &str, mine: &[&str]) -> Result<Driver, ScriptError> {
+pub(crate) fn paying(
+    players: usize,
+    name: &str,
+    way: &str,
+    mine: &[&str],
+) -> Result<Driver, ScriptError> {
     let mine = mine.iter().map(|name| ready(card(name))).collect();
     paying_from(players, name, way, mine)
 }

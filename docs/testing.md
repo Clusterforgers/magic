@@ -144,7 +144,7 @@ MTG_SERVER_URL=http://127.0.0.1:8301 pnpm --dir web dev --port 6401
 - A description is `{seats, turn, active, step, seed, commander, house_rules, records}`; only `seats` is needed, and the game starts in the first seat's main phase of turn 5. A seat is `{name, by, hand, library, graveyard, battlefield, commanders, life}`. `by` is `person` (its link), `passes` (every question gets the answer that decides least) or `bot`.
 - A card is a corpus card's name, `"Forest*4"` for four; a permanent may be `{card, tapped, sick, counters: [["+1/+1", 2]], on: [seat, place]}`. A library left out is Forests.
 - `records` holds Scryfall records of cards the corpus lacks: each plays the draft of its name (`crates/mtg-cli/drafts`), as if a player had approved it.
-- `cargo test -p mtg-server --example dev_table` starts every named flow.
+- `cargo test -p mtg-server --example dev_table` starts every named flow, and `E2E_DEAL=1 pnpm --dir web e2e e2e/dev-flows.spec.ts` plays each to its end in the browser.
 - `cargo run -p mtg-protocol --example question_words -- lines` (or `-- triggers`, `-- options`, `-- games 6 330`) counts the lines, ordered triggers, options and questions that are not in the card's words ([ui-measure.md](ui-measure.md#what-a-question-says)).
 
 ## Game modes and tournaments

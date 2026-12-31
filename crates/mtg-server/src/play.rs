@@ -468,6 +468,7 @@ impl<S: EventStore> GameActor<S> {
                 },
             );
         }
+        self.tell_waited_for();
         if let Phase::Running(running) = &mut self.phase
             && let Some(seats) = running.deciding_news()
         {

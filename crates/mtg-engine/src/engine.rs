@@ -254,6 +254,21 @@ impl Engine {
             })
     }
 
+    /// The payment of an announced spell or ability that leaves its payer at least as well off as every other
+    /// (`mana_best.rs`), so the pending question asks nothing; `None` where payments differ in what they leave.
+    pub fn best_payment(&self) -> Option<crate::mana::Payment> {
+        self.announcement()?;
+        let decision = self.decision.as_ref()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::PayMana(options)
+                if !options.attack && !options.block =>
+            {
+                crate::mana_best::best_payment(&self.state, decision.player, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()

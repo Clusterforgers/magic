@@ -2,6 +2,9 @@
 import type { GoBackOffer, GoBackRefusal, PlayerId, Step, TakeBackOutcome } from '@/protocol/generated'
 import { STEP_LABEL } from './turnText'
 
+/** The button that takes back a pass the table still holds. */
+export const TAKE_BACK_PASS = 'Take back pass'
+
 /** The key that goes back a step while nothing has the keyboard. */
 export const GO_BACK_KEY = 'Backspace'
 

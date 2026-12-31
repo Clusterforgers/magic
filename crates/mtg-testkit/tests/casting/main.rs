@@ -13,6 +13,7 @@ mod asked_at;
 mod aura_cast_targets;
 mod auto_pay_lands_first;
 mod barred_options;
+mod best_payment;
 mod big_mana_board;
 mod blocked_reasons;
 mod borrowed_mana;

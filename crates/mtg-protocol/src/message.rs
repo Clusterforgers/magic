@@ -500,6 +500,10 @@ pub enum ClientMessage {
     /// `Error{BadMessage}` while this seat's request is open. When other people passed since, each of them is asked
     /// first ([`ServerMessage::GoBackAsked`]); otherwise it happens at once.
     GoBack,
+    /// Takes back the pass this seat gave before it held priority ([`ServerMessage::PassHeld`]): it is asked again.
+    ///
+    /// Nobody else hears of it and nobody is asked. Nothing happens when the pass has taken effect meanwhile.
+    TakeBackPass,
     /// This seat's answer to the open go-back request it is asked about.
     GoBackVote {
         /// True to agree.
@@ -791,6 +795,12 @@ pub enum ServerMessage {
         decision: DecisionId,
         /// Whether the seat had answered it with a play, which was not made.
         played: bool,
+    },
+    /// Whether the table holds a pass this seat gave before it had priority, which takes effect in its turn; until then
+    /// [`ClientMessage::TakeBackPass`] takes it back. Sent to that seat only, when it changes.
+    PassHeld {
+        /// True while the pass waits, false once it was made, dropped or taken back.
+        held: bool,
     },
     /// What this seat may ask the table to take back now (see [`ClientMessage::TakeBack`]); `None` when nothing.
     ///

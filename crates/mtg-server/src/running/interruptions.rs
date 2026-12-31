@@ -12,6 +12,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
+use mtg_core::mana::ManaCost;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
@@ -21,6 +22,8 @@ use mtg_protocol::{FullControlMode, StateView};
 use mtg_testkit::RandomBot;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Level, brain};
+use mtg_testkit::brain_decks::{Duel, duel_deck};
+use mtg_testkit::fixture_decks::fixture_deck;
 use rstest::rstest;
 use serde_json::{Value, json};
 
@@ -34,7 +37,20 @@ use crate::yields::Yields;
 const TURNS: u32 = 40;
 
 /// The kinds of tables counted.
-const KINDS: [&str; 4] = ["commander", "duel", "giant", "boss"];
+const KINDS: [&str; 5] = ["commander", "built", "duel", "giant", "boss"];
+
+/// A deck that players built: the owner's Commander deck, or one of 60 cards made for a duel, in turn.
+fn built(place: usize) -> (Vec<Arc<CardDefinition>>, Vec<Arc<CardDefinition>>) {
+    if place.is_multiple_of(2) {
+        let deck = fixture_deck("owner").expect("the owner's deck is read");
+        return (deck.commanders, deck.cards);
+    }
+    let duel = Duel::ALL[place / 2 % Duel::ALL.len()];
+    (
+        Vec::new(),
+        duel_deck(duel).expect("the corpus has the deck"),
+    )
+}
 
 /// The commander and the cards of the precon at `place` of the campaign's lists; a card the corpus lacks is left out.
 fn precon(place: usize) -> (Vec<Arc<CardDefinition>>, Vec<Arc<CardDefinition>>) {
@@ -80,7 +96,12 @@ fn table(kind: &str, seed: u64) -> GameSetup {
         _ => 4,
     };
     let from = usize::try_from(seed).unwrap_or(0) * 7;
-    let (commanders, cards) = (0..seats).map(|seat| precon(from + seat * 11)).unzip();
+    let (commanders, cards) = (0..seats)
+        .map(|seat| match kind {
+            "built" => built(from + seat),
+            _ => precon(from + seat * 11),
+        })
+        .unzip();
     let teams = match kind {
         "giant" => Some(Teams::even(TeamMode::TwoHeadedGiant, 2, 2)),
         "boss" => serde_json::from_value(json!({"mode": "shared_turns", "seats": [0, 0, 1]})).ok(),
@@ -180,6 +201,121 @@ fn differs(engine: &Engine, decision: &Decision, given: &Answer) -> (usize, usiz
     (answers.len(), tables.len())
 }
 
+/// What `player` could still pay for: the cards in hand, what the table holds of theirs (abilities, the command zone, the
+/// graveyard), both also two at a time, and the cards of the library, which could be drawn.
+fn wants(state: &GameState, player: PlayerId) -> [Vec<ManaCost>; 3] {
+    use mtg_engine::zones::Zone;
+    let of = |zone: Zone| -> Vec<ManaCost> {
+        let cards = state.zone(zone).iter().filter_map(|id| state.object(*id));
+        let faces = cards.flat_map(|one| one.card().faces.iter());
+        faces.filter_map(|face| face.mana_cost.clone()).collect()
+    };
+    let hand = of(Zone::Hand(player));
+    let mut board = of(Zone::Command(player));
+    board.extend(of(Zone::Graveyard(player)));
+    for one in state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| state.object(*id))
+        .filter(|one| one.controller() == player)
+    {
+        for ability in one.card().faces.iter().flat_map(|face| face.rules.iter()) {
+            if let mtg_cards::ability::Ability::Activated { cost, .. } = &**ability {
+                board.extend(cost.0.iter().filter_map(|item| match item {
+                    mtg_cards::cost::CostItem::Mana(mana) => Some(mana.rest().clone()),
+                    _ => None,
+                }));
+            }
+        }
+    }
+    let twice = |costs: Vec<ManaCost>| {
+        let two = |one: &ManaCost, other: &ManaCost| {
+            ManaCost::from_symbols(one.symbols().iter().chain(other.symbols()).copied())
+        };
+        let mut all = costs.clone();
+        for (at, one) in costs.iter().enumerate() {
+            all.extend(costs[at + 1..].iter().map(|other| two(one, other)));
+        }
+        all
+    };
+    let mut deck = of(Zone::Library(player));
+    deck.sort_by_key(ToString::to_string);
+    deck.dedup();
+    [twice(hand), twice(board), deck]
+}
+
+/// What the answers to a payment leave: for the hand, the table and the library, in how many ways they differ in what
+/// could still be paid for; whether the table would pay by itself, and what another payment could pay for then.
+fn leaves(engine: &Engine, decision: &Decision, given: &Answer) -> Value {
+    let wants = wants(engine.state(), decision.player);
+    let best = engine.best_payment();
+    let mut answers = vec![given.clone(), Answer::PayMana(PayChoice::Auto)];
+    for draw in 0..24 {
+        let answer = RandomBot::new(draw, 5).choose(decision);
+        let back = format!("{answer:?}");
+        if !back.contains("Cancel") && !back.contains("Undo") && !answers.contains(&answer) {
+            answers.push(answer);
+        }
+    }
+    let left = |answer: &Answer| -> Option<[Vec<bool>; 3]> {
+        let mut engine = engine.clone();
+        apply_answer(&mut engine, decision, answer.clone()).ok()?;
+        let paid = |costs: &Vec<ManaCost>| {
+            mtg_engine::mana_best::could_pay(engine.state(), decision.player, costs)
+        };
+        Some([paid(&wants[0]), paid(&wants[1]), paid(&wants[2])])
+    };
+    let all: Vec<_> = answers.iter().filter_map(left).collect();
+    let ways = |at: usize| {
+        all.iter()
+            .map(|one| &one[at])
+            .collect::<BTreeSet<_>>()
+            .len()
+    };
+    let own = best
+        .as_ref()
+        .and_then(|payment| left(&Answer::PayMana(PayChoice::Manual(payment.clone()))));
+    let lost: Vec<String> = own.as_ref().map_or_else(Vec::new, |own| {
+        (0..3)
+            .flat_map(|at| (0..own[at].len()).map(move |n| (at, n)))
+            .filter(|(at, n)| !own[*at][*n] && all.iter().any(|one| one[*at][*n]))
+            .map(|(at, n)| format!("{at} {}", wants[at][n]))
+            .collect()
+    });
+    let DecisionKind::PayMana(options) = &decision.kind else {
+        return Value::Null;
+    };
+    let sources: BTreeSet<String> = options
+        .sources
+        .iter()
+        .map(|one| {
+            let mut told = name(engine.state(), one.source.object);
+            for (is, word) in [
+                (one.extra, "extra"),
+                (one.only_hurts, "hurts"),
+                (one.sacrifice, "given up"),
+                (one.tapless, "tapless"),
+                (one.is_costly(), "costly"),
+                (one.other_use, "used"),
+                (one.repeat, "again"),
+                (!one.only.is_empty(), "restricted"),
+                (!one.takes.is_empty(), "takes"),
+            ] {
+                if is {
+                    told += " +";
+                    told += word;
+                }
+            }
+            format!("{told} {:?}", one.made())
+        })
+        .collect();
+    json!({
+        "cost": options.cost.to_string(), "sources": sources,
+        "hand": ways(0), "board": ways(1), "deck": ways(2), "ways": all.len(),
+        "best": best.is_some(), "made": own.is_some(), "lost": lost,
+    })
+}
+
 /// The name of an object, as the log tells it.
 fn name(state: &GameState, id: mtg_core::ids::ObjectId) -> String {
     state
@@ -229,6 +365,27 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
                 .map(|one| format!("{} {:?}", name(state, one.object), one.ability))
                 .collect::<Vec<_>>()
         );
+        if state.stack().last().is_some_and(|top| {
+            state
+                .object(*top)
+                .is_some_and(|one| one.controller() != seat)
+        }) {
+            let rules = |one: &&mtg_engine::abilities::AbilityRef| {
+                let zone = state
+                    .object(one.object)
+                    .map(mtg_engine::object::GameObject::zone);
+                let rules = mtg_engine::ability_reader::ability(state, **one);
+                json!([name(state, one.object), format!("{zone:?}"), rules])
+            };
+            line["rules"] = json!(
+                options
+                    .abilities
+                    .iter()
+                    .filter(|one| !mtg_engine::payment_mana(state, **one))
+                    .map(|one| rules(&one))
+                    .collect::<Vec<_>>()
+            );
+        }
         let mut more = serde_json::to_value(options).unwrap_or_default();
         if let Some(more) = more.as_object_mut() {
             for shown in [
@@ -259,6 +416,9 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
                 .collect::<String>()
         );
         line["did"] = json!(format!("{answer:?}").chars().take(160).collect::<String>());
+        if matches!(decision.kind, DecisionKind::PayMana(_)) {
+            line["pays"] = leaves(engine, decision, answer);
+        }
         line["resolving"] = json!(state.resolving().map(|one| name(state, one.object())));
     }
     line
@@ -337,7 +497,7 @@ fn a_stop_is_a_moment_to_act_and_a_payment_a_choice(
 
 #[rstest]
 fn what_the_table_answers_for_a_seat_was_no_choice(
-    #[values("commander", "duel", "giant", "boss")] kind: &str,
+    #[values("commander", "built", "duel", "giant", "boss")] kind: &str,
     #[values(5, 6)] seed: u64,
 ) {
     let told = play(kind, seed, 8, FullControlMode::Held);
@@ -348,6 +508,10 @@ fn what_the_table_answers_for_a_seat_was_no_choice(
         assert!(one["tables"].as_u64() < Some(2), "{one}");
     }
     assert!(payments > 0, "{kind}: some payment has one way");
+    // What another payment would have left to do in this turn, with a card of the hand, the board or the library, is there.
+    for one in told.iter().filter(|one| one["pays"]["best"] == true) {
+        assert_eq!(one["pays"]["lost"], json!([]), "{one}");
+    }
     for one in told.iter().filter(|one| one["waits"] == true) {
         assert_eq!(one["did"], "pass", "{one}");
     }

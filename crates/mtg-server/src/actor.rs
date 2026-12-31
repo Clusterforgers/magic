@@ -461,6 +461,7 @@ impl<S: EventStore> GameActor<S> {
         }
         self.show_watchers();
         self.announce_departures();
+        self.tell_held_passes();
         self.pause_turn_time();
         Ok(())
     }
@@ -553,6 +554,9 @@ impl<S: EventStore> GameActor<S> {
             return;
         };
         self.choice_times.joined(seat);
+        if let Phase::Running(running) = &mut self.phase {
+            running.comes_back(seat, &self.stops, &self.yields);
+        }
         let welcome = ServerMessage::Welcome {
             protocol_version: PROTOCOL_VERSION,
             game: self.id.to_string(),
@@ -605,6 +609,10 @@ impl<S: EventStore> GameActor<S> {
                     presence::stamp(&mut state.table, &connected);
                 }
                 self.seats.send(seat, message);
+            }
+            if running.holds_pass(seat) {
+                self.seats
+                    .send(seat, ServerMessage::PassHeld { held: true });
             }
             self.take_back_sync(seat);
             self.go_back_sync(seat);
@@ -696,6 +704,7 @@ impl<S: EventStore> GameActor<S> {
                 return self.vote_go_back(seat, approve).await;
             }
             ClientMessage::CancelGoBack => self.cancel_go_back(seat),
+            ClientMessage::TakeBackPass => self.take_back_pass(seat),
             ClientMessage::Resync => match self.phase {
                 Phase::Running(_) => self.sync(seat),
                 Phase::Lobby { .. } => self.refuse(seat, not_started()),

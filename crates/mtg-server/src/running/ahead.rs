@@ -74,22 +74,24 @@ impl Running {
     /// Whether `seat` passed ahead of its turn.
     pub(super) fn passed_ahead(&self, seat: PlayerId) -> bool {
         self.ahead_of(seat)
+            .filter(|p| !p.hidden)
             .and_then(|p| p.given.as_ref())
             .is_some_and(|(answer, _)| *answer == pace::pass())
     }
 
     /// Whether the seat of `decision`, for which the rules say `verdict`, is passed for the moment it holds priority: it
-    /// passed ahead, or cannot act and its dwell is over. The two look alike from every other seat.
+    /// passed ahead, or cannot act and its dwell is over. The two look alike from every other seat. One that is away is
+    /// waited for on its clock, unless that was so before it went.
     pub(super) fn is_ready(&self, decision: &Decision, verdict: Verdict) -> bool {
         let seat = decision.player;
         pace::is_priority(decision)
             && match verdict {
                 Verdict::Ask => self.passed_ahead(seat),
-                Verdict::Dwell => self
-                    .ahead_of(seat)
-                    .filter(|p| p.hidden)
-                    .and_then(|p| p.due)
-                    .is_some_and(|due| due <= Instant::now()),
+                Verdict::Dwell => self.ahead_of(seat).filter(|p| p.hidden).is_some_and(|p| {
+                    p.given.is_some()
+                        || (!self.is_waited_for(decision)
+                            && p.due.is_some_and(|due| due <= Instant::now()))
+                }),
                 Verdict::Pass => false,
             }
     }

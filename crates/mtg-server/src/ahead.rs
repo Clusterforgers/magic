@@ -82,4 +82,30 @@ impl<S: EventStore> GameActor<S> {
             None => Ok(()),
         }
     }
+
+    /// `seat` takes back the pass it gave ahead and is asked again; nothing when the pass has taken effect.
+    pub(crate) fn take_back_pass(&mut self, seat: PlayerId) {
+        let Phase::Running(running) = &mut self.phase else {
+            return;
+        };
+        if let Some(issued) = running.release_pass(seat) {
+            let news = AheadNews {
+                issued: vec![issued],
+                withdrawn: Vec::new(),
+            };
+            self.tell_ahead(news, &[]);
+            // The seat looks at the window again, so nothing set since passes for it unseen.
+            self.refresh_ahead();
+        }
+    }
+
+    /// Tells each seat whether the table holds a pass of it, when that changed.
+    pub(crate) fn tell_held_passes(&mut self) {
+        let Phase::Running(running) = &mut self.phase else {
+            return;
+        };
+        for (seat, held) in running.held_news() {
+            self.seats.send(seat, ServerMessage::PassHeld { held });
+        }
+    }
 }

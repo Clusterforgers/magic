@@ -120,6 +120,7 @@ export function lessonSession(inner: Session, now: () => number = Date.now): Les
     ),
     takeBack: held(() => inner.takeBack()),
     voteTakeBack: held((approve: boolean) => inner.voteTakeBack(approve)),
+    takeBackPass: held(() => inner.takeBackPass()),
     goBack: held(() => inner.goBack()),
     voteGoBack: held((approve: boolean) => inner.voteGoBack(approve)),
   }

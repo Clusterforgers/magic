@@ -110,6 +110,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   Bank: true,
   Presence: true,
   Withdrawn: true,
+  PassHeld: true,
   TakeBackOffer: true,
   TakeBackAsked: true,
   TakeBackEnded: true,
@@ -1049,6 +1050,9 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (!isCount(v.decision)) return '"decision" must be a whole number'
       if (typeof v.played !== 'boolean') return '"played" must be true or false'
       return { type, decision: v.decision, played: v.played }
+    case 'PassHeld':
+      if (typeof v.held !== 'boolean') return '"held" must be true or false'
+      return { type, held: v.held }
     case 'TakeBackOffer':
       if (v.offer !== null && !isTakeBackOffer(v.offer))
         return '"offer" must be null or a take-back offer (player, kind, name, at)'

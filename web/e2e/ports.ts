@@ -33,3 +33,13 @@ export const ACCOUNTS_SERVER_PORT = Number(process.env.E2E_ACCOUNTS_SERVER_PORT 
 
 export const ACCOUNTS_WEB_URL = `http://127.0.0.1:${ACCOUNTS_WEB_PORT}`
 export const ACCOUNTS_SERVER_URL = `http://127.0.0.1:${ACCOUNTS_SERVER_PORT}`
+
+/** Whether the dev table server runs too (`E2E_DEAL=1`), behind a dev web server of its own: `dev-flows.spec.ts` needs both. */
+export const DEAL: boolean = process.env.E2E_DEAL === '1'
+export const DEAL_SERVER_PORT = Number(process.env.E2E_DEAL_SERVER_PORT ?? 8303)
+export const DEAL_DOOR_PORT = Number(process.env.E2E_DEAL_DOOR_PORT ?? 8399)
+export const DEAL_WEB_PORT = Number(process.env.E2E_DEAL_WEB_PORT ?? 5303)
+
+export const DEAL_SERVER_URL = `http://127.0.0.1:${DEAL_SERVER_PORT}`
+export const DEAL_DOOR_URL = `http://127.0.0.1:${DEAL_DOOR_PORT}`
+export const DEAL_WEB_URL = `http://127.0.0.1:${DEAL_WEB_PORT}`

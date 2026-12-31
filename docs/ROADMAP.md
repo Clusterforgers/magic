@@ -58,7 +58,6 @@ Round 2
 Round 3
 
 - What round four found (the engine, by cause, up to three agents): jg5; about 16 h
-- Every question in a real game (`web/e2e`): pw1; about 4 h
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
 - Boss decks as printed (the corpus): clx8, dl1; about 2 h
 - Loops nobody can end (`loops/watch.rs`): bt-lp1; about 4 h
@@ -101,7 +100,6 @@ Round 5
 
 ## Table and prompts
 
-- [ ] (pw1) A Playwright spec plays each named flow of `/dev/deal` to its end (`decision-home.spec.ts` covers the kinds on the fixture)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
@@ -109,13 +107,12 @@ Round 5
 - [ ] (uk2) A player sets the text size of the card preview, the panel and the log
 - [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
-- [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
-- [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
 - [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4)
 - [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
 - [ ] (us85c) At 844x390 a board whose creatures wrap below its edge says how many stand there, as the "+N" of a board upright does
 - [ ] (us85d) At 844x390 the panel of whom to attack covers no planeswalker it offers, its list takes one at the first press, and its buttons keep their places from one attacker to the next (`DeclareAttackers.tsx`)
 - [ ] (us85e) A split card in the hand shows the cost of each half (Commit // Memory reads 7UUUU)
+- [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
 - [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)

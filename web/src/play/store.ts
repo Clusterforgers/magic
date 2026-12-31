@@ -249,6 +249,8 @@ export interface PlayState {
   takeBackRequest: TakeBackRequest | null
   /** The last ending or refusal of a take-back, until it is dismissed or a new request opens. */
   takeBackNotice: TakeBackNotice | null
+  /** The table holds a pass this seat gave before it had priority, which it may still take back (`PassHeld`). */
+  passHeld: boolean
   /** The earlier step this seat may go back to (`GoBackOffer`), or null while none. */
   goBackOffer: GoBackOffer | null
   /** Why the seat's last `GoBack` was refused, until it is dismissed or the seat goes back. */
@@ -355,6 +357,7 @@ export function initialPlayState(): PlayState {
     takeBackOffer: null,
     takeBackRequest: null,
     takeBackNotice: null,
+    passHeld: false,
     goBackOffer: null,
     goBackRefused: null,
     goBackRequest: null,

@@ -44,6 +44,7 @@ export function replaySession(store: PlayStore): ReplaySession {
     takeBack: no,
     voteTakeBack: no,
     dismissTakeBackNotice: () => undefined,
+    takeBackPass: no,
     goBack: no,
     dismissGoBackRefusal: () => undefined,
     voteGoBack: no,

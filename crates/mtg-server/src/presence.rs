@@ -66,12 +66,14 @@ impl<S: EventStore> GameActor<S> {
     /// A seat is never told of itself: while it can hear, it is connected. A client that cannot take the message is
     /// dropped by the send, and the next round tells the others of it.
     pub(crate) fn push_presence(&mut self) {
-        let Phase::Running(running) = &self.phase else {
-            return;
-        };
         for _ in 0..=self.seats.len() {
             let connected = self.seats.connected();
             self.seats.take_gone();
+            let Phase::Running(running) = &mut self.phase else {
+                return;
+            };
+            running.note_here(&connected);
+            let running = &*running;
             for (seat, now) in self.presence.changes(&connected) {
                 let message = ServerMessage::Presence {
                     seat,
@@ -172,6 +174,17 @@ impl<S: EventStore> GameActor<S> {
                     asking,
                 },
             );
+        }
+    }
+
+    /// Tells the table the time of a seat that is away and is waited for as if it had been asked, once for each wait.
+    pub(crate) fn tell_waited_for(&mut self) {
+        let news = match &mut self.phase {
+            Phase::Running(running) => running.waits_unasked(),
+            Phase::Lobby { .. } => None,
+        };
+        if let Some((seat, deadline_ms)) = news {
+            self.tell_away(seat, deadline_ms);
         }
     }
 

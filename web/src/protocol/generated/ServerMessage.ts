@@ -249,7 +249,11 @@ decision: DecisionId,
 /**
  * Whether the seat had answered it with a play, which was not made.
  */
-played: boolean, } | { "type": "TakeBackOffer", 
+played: boolean, } | { "type": "PassHeld", 
+/**
+ * True while the pass waits, false once it was made, dropped or taken back.
+ */
+held: boolean, } | { "type": "TakeBackOffer", 
 /**
  * The last action of the seat that a take-back would undo.
  */

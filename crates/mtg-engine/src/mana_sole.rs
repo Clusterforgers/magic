@@ -101,7 +101,7 @@ fn plain_cost(cost: &ManaCost) -> Option<usize> {
 }
 
 /// The options of each source object, in the order of the offer.
-fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
+pub(crate) fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
     let mut all: Vec<(ObjectId, Vec<ManaOption>)> = Vec::new();
     for option in sources {
         let object = option.source.object;
@@ -116,7 +116,7 @@ fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
 /// Whether `source` is a land or an artifact and nothing else, whose every tap adds the same number of mana beyond what it
 /// costs, at least one, under the same restriction, and does nothing more but, beside a tap that does not, hurt its
 /// player. Another use of it is no choice when nothing else pays; a creature may be wanted to attack or block.
-fn is_plain_source(state: &GameState, source: &[ManaOption]) -> bool {
+pub(crate) fn is_plain_source(state: &GameState, source: &[ManaOption]) -> bool {
     let Some(first) = source.first() else {
         return false;
     };
@@ -149,7 +149,7 @@ fn gain(option: &ManaOption) -> usize {
 
 /// Whether `id` is an artifact without another card type or a subtype: no creature, Vehicle, Equipment or Treasure, all
 /// of which a player may want to keep untapped or as they are.
-fn is_mere_artifact(state: &GameState, id: ObjectId) -> bool {
+pub(crate) fn is_mere_artifact(state: &GameState, id: ObjectId) -> bool {
     let only = CardTypes::from_iter([CardType::Artifact]);
     characteristics(state, id).is_some_and(|looks| looks.types == only && looks.subtypes.is_empty())
         && state.object(id).is_some_and(|object| {
@@ -162,7 +162,7 @@ fn is_mere_artifact(state: &GameState, id: ObjectId) -> bool {
 }
 
 /// Whether a source that is not plain could pay a part of `cost`, which would make it a choice.
-fn helps(source: &[ManaOption], cost: &ManaCost, spend: &Spend) -> bool {
+pub(crate) fn helps(source: &[ManaOption], cost: &ManaCost, spend: &Spend) -> bool {
     source.iter().any(ManaOption::is_costly)
         || cost.symbols().iter().any(|symbol| {
             let one = match symbol {

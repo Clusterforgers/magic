@@ -244,6 +244,10 @@ export function fixtureSession(store: PlayStore, options: FixtureSessionOptions 
       return true
     },
     dismissTakeBackNotice: () => store.setState({ takeBackNotice: null }),
+    takeBackPass() {
+      store.setState({ passHeld: false })
+      return true
+    },
     goBack() {
       // The dev table goes back at once: the offer is spent and the step is the one it named.
       store.setState({ goBackOffer: null, goBackRefused: null })

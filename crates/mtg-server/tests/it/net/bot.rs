@@ -204,6 +204,7 @@ impl WsBot {
             | ServerMessage::Working { .. }
             | ServerMessage::Deciding { .. }
             | ServerMessage::Withdrawn { .. }
+            | ServerMessage::PassHeld { .. }
             | ServerMessage::Spectators { .. }
             | ServerMessage::Watching { .. }
             | ServerMessage::HandHidden { .. }

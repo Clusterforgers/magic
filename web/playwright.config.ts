@@ -8,6 +8,13 @@ import {
   ACCOUNTS_SERVER_URL,
   ACCOUNTS_WEB_PORT,
   ACCOUNTS_WEB_URL,
+  DEAL,
+  DEAL_DOOR_PORT,
+  DEAL_DOOR_URL,
+  DEAL_SERVER_PORT,
+  DEAL_SERVER_URL,
+  DEAL_WEB_PORT,
+  DEAL_WEB_URL,
   DEV_WEB_PORT,
   DEV_WEB_URL,
   SERVER_PORT,
@@ -61,6 +68,37 @@ const accountServers: Extract<PlaywrightTestConfig['webServer'], unknown[]> =
           timeout: 60_000,
         },
       ]
+
+// `E2E_DEAL=1` starts the dev table server and a dev web in front of it, which deals the flows of `e2e/dev-flows.spec.ts`.
+const dealServers: typeof accountServers = DEAL
+  ? [
+      {
+        command: 'cargo run --quiet -p mtg-server --example dev_table',
+        cwd: '..',
+        env: {
+          MTG_BIND: `127.0.0.1:${DEAL_SERVER_PORT}`,
+          MTG_DEV_TABLE_BIND: `127.0.0.1:${DEAL_DOOR_PORT}`,
+          RUST_LOG: 'warn',
+          DATABASE_URL: '',
+          MTG_DWELL_MS: NO_DWELL,
+          MTG_SEED: GAME_SEED,
+          // A game of every flow, and those of a second try.
+          MTG_MAX_GAMES: '400',
+        },
+        url: `${DEAL_DOOR_URL}/dev-table/flows`,
+        reuseExistingServer,
+        gracefulShutdown: { signal: 'SIGTERM' as const, timeout: 5_000 },
+        timeout: 600_000,
+      },
+      {
+        command: `pnpm exec vite --host 127.0.0.1 --port ${DEAL_WEB_PORT} --strictPort`,
+        env: { MTG_SERVER_URL: DEAL_SERVER_URL, MTG_DEV_TABLE_URL: DEAL_DOOR_URL },
+        url: DEAL_WEB_URL,
+        reuseExistingServer,
+        timeout: 60_000,
+      },
+    ]
+  : []
 
 export default defineConfig({
   testDir: './e2e',
@@ -121,5 +159,6 @@ export default defineConfig({
       timeout: 60_000,
     },
     ...accountServers,
+    ...dealServers,
   ],
 })

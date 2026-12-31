@@ -167,6 +167,15 @@ pub fn play_game_with(
     play_game_with_bots(setup, seed, options, bots)
 }
 
+/// The payment the table makes for a seat that is out of Full Control: the only one, or one that leaves all that any other
+/// would.
+fn table_pays(engine: &Engine) -> Option<PayChoice> {
+    if engine.pays_one_way() {
+        return Some(PayChoice::Auto);
+    }
+    engine.best_payment().map(PayChoice::Manual)
+}
+
 /// Like [`play_game_with`] with the bots given, one for each seat in table order, in place of the seeded ones.
 pub fn play_game_with_bots(
     setup: GameSetup,
@@ -239,10 +248,11 @@ pub fn play_game_with_bots(
         let answer = if table_passes {
             auto_passes += 1;
             pass.clone()
-        } else if windows.mode(decision.player) == Mode::Off && engine.pays_one_way() {
-            // The table makes a payment with one way for a seat that is out of Full Control.
+        } else if windows.mode(decision.player) == Mode::Off
+            && let Some(payment) = table_pays(&engine)
+        {
             auto_passes += 1;
-            Answer::PayMana(PayChoice::Auto)
+            Answer::PayMana(payment)
         } else if let Some(action) = scripted {
             manual_actions += 1;
             Answer::Priority(PriorityAction::Manual(action))
