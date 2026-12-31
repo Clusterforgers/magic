@@ -1,6 +1,7 @@
 //! Attacks and blocks: blocks chosen greedily by the engine's combat forecast, quick attacks by what the battlefield
 //! shows, and planned attacks by simulating each candidate through the defenders' likely blocks.
 
+use std::cell::OnceCell;
 use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -376,10 +377,10 @@ pub fn aims(
             pressure(seen, &strikers, own_team, seen.team_of(player))
         }
     };
-    for player in pool {
+    let aiming = threat::aim_worths(seen, &pool, &all);
+    for (player, worth_aiming) in pool.into_iter().zip(aiming) {
         let life = seen.life(player);
         let board = threat::player_threat(seen, player, &all);
-        let worth_aiming = threat::aim_worth(seen, player, &all);
         // Untapped creatures that punish the seat's attackers make a player a worse target.
         let walls = bodies
             .values()
@@ -724,6 +725,8 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
                 && punishes(wall, sent, worth)
         })
     };
+    // Read once, and only when a creature may go.
+    let (players, aims) = (seen.alive(), OnceCell::new());
     for option in &options.attackers {
         let Some(sent) = field.iter().find(|body| body.id == option.object) else {
             continue;
@@ -739,7 +742,11 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
                 AttackTarget::Planeswalker(_) => None,
             })
             .filter(|player| !seen.is_teammate(*player) && open(sent, *player))
-            .map(|player| (threat::aim_worth(seen, player, &field), player))
+            .map(|player| {
+                let aims = aims.get_or_init(|| threat::aim_worths(seen, &players, &field));
+                let at = players.iter().position(|p| *p == player);
+                (at.and_then(|at| aims.get(at)).map_or(0.0, |a| *a), player)
+            })
             .max_by(|a, b| a.0.total_cmp(&b.0));
         let Some((_, player)) = target else { continue };
         let before = follows(Rule::VainGuard).then(|| crack_back(seen, &attack));

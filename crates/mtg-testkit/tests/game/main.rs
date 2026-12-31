@@ -29,6 +29,7 @@ mod brain_truce;
 mod brain_unplayed;
 mod brain_unseen;
 mod brain_walkers;
+mod brain_winner;
 mod c10_vp_planar_votes;
 mod c4_attacked_untap;
 mod c4_party;

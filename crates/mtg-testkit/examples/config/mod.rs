@@ -84,6 +84,8 @@ pub fn named(name: &str) -> Option<Config> {
             }
             "aim" => knobs.aim = value,
             "combos" => knobs.combos = value,
+            "winner" => knobs.winner = value,
+            "winner_aim" => knobs.winner_aim = value,
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,

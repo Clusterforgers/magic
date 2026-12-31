@@ -1,6 +1,8 @@
 //! Target ranking: the likeliest targets of a spell or ability first, so a search tries them first and a quick answer
 //! takes the first. Teammates count as the seat's own side.
 
+use std::cell::OnceCell;
+
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice, TargetOptions};
@@ -15,8 +17,38 @@ use super::knobs::{Rule, follows};
 use super::seen::Seen;
 use crate::bot::rmt1_within_total;
 
+/// What each player still in the game is worth as an aim ([`super::threat::aim_worths`]), read once for all the targets
+/// of one question about one table.
+#[derive(Default)]
+struct Aims(OnceCell<Vec<(PlayerId, f64)>>);
+
+impl Aims {
+    /// The players and their worth at the table of `seen`, the same at every call.
+    fn at(&self, seen: &Seen<'_>) -> &[(PlayerId, f64)] {
+        self.0.get_or_init(|| {
+            let players = seen.alive();
+            let worths = super::threat::aim_worths(seen, &players, &seen.bodies());
+            players.into_iter().zip(worths).collect()
+        })
+    }
+}
+
+/// Whether an opponent holds `target`.
+fn opposes(seen: &Seen<'_>, target: Target) -> bool {
+    let holder = match target {
+        Target::Player(player) => Some(player),
+        Target::Object(object) => seen.controller(object.id),
+    };
+    holder.is_some_and(|holder| !seen.is_teammate(holder))
+}
+
 /// What `target` is worth to whoever holds it, as the seat reads it, and whether that is an opponent.
 pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
+    worth_among(seen, &Aims::default(), target)
+}
+
+/// [`worth`] with the `aims` of the question.
+fn worth_among(seen: &Seen<'_>, aims: &Aims, target: Target) -> (f64, bool) {
     match target {
         Target::Player(player) => {
             // A boss's side reads the spotlight; at a table of several opponents the threat counts, never low life alone;
@@ -24,7 +56,8 @@ pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
             let worth = if super::spotlight::boss_seat(seen) {
                 20.0 + super::spotlight::lean(seen, player)
             } else if archenemy(seen) {
-                super::threat::aim_worth(seen, player, &seen.bodies())
+                let aim = aims.at(seen).iter().find(|(p, _)| *p == player);
+                aim.map_or(0.0, |(_, worth)| *worth)
             } else {
                 30.0 - f64::from(seen.life(player)).min(30.0)
             };
@@ -47,7 +80,7 @@ pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
                 _ => 1.0 + f64::from(seen.mana_value(id)),
             };
             let worth = worth * super::spotlight::object_factor(seen, controller);
-            let worth = worth * threat_factor(seen, controller);
+            let worth = worth * threat_factor(seen, aims, controller);
             (worth, !seen.is_teammate(controller))
         }
     }
@@ -71,17 +104,12 @@ fn archenemy(seen: &Seen<'_>) -> bool {
 
 /// At a table of several opponents, what `controller`'s threat makes their permanents worth as targets: from 0.85 for
 /// the least threatening opponent to 1.15 for the archenemy.
-fn threat_factor(seen: &Seen<'_>, controller: mtg_core::ids::PlayerId) -> f64 {
+fn threat_factor(seen: &Seen<'_>, aims: &Aims, controller: PlayerId) -> f64 {
     if seen.is_teammate(controller) || super::spotlight::boss_seat(seen) || !archenemy(seen) {
         return 1.0;
     }
-    let bodies = seen.bodies();
-    let threats: Vec<(mtg_core::ids::PlayerId, f64)> = seen
-        .alive()
-        .into_iter()
-        .filter(|p| !seen.is_teammate(*p))
-        .map(|p| (p, super::threat::aim_worth(seen, p, &bodies)))
-        .collect();
+    let mut threats = aims.at(seen).to_vec();
+    threats.retain(|(player, _)| !seen.is_teammate(*player));
     let most = threats.iter().map(|(_, t)| *t).fold(f64::MIN, f64::max);
     let least = threats.iter().map(|(_, t)| *t).fold(f64::MAX, f64::min);
     let own = threats
@@ -164,8 +192,9 @@ fn sides_ranked(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
 fn sided(seen: &Seen<'_>, options: &TargetOptions, own: bool) -> Vec<Target> {
     let mut right: Vec<(bool, f64, Target)> = Vec::new();
     let mut wrong: Vec<(f64, Target)> = Vec::new();
+    let aims = Aims::default();
     for target in options.c10_dice_choosable() {
-        let (worth, opposing) = worth(seen, *target);
+        let (worth, opposing) = worth_among(seen, &aims, *target);
         if opposing == own {
             wrong.push((worth, *target));
             continue;
@@ -209,8 +238,9 @@ fn alternating(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
     let mut ours: Vec<(f64, Target)> = Vec::new();
     let mut their_players: Vec<(f64, Target)> = Vec::new();
     let mut our_players: Vec<(f64, Target)> = Vec::new();
+    let aims = Aims::default();
     for target in options.c10_dice_choosable() {
-        let (worth, opposing) = worth(seen, *target);
+        let (worth, opposing) = worth_among(seen, &aims, *target);
         let list = match (target.player().is_some(), opposing) {
             (false, true) => &mut theirs,
             (false, false) => &mut ours,
@@ -243,8 +273,8 @@ fn alternating(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
         let traits = super::threat::traits(card);
         traits.removal || traits.burn
     });
-    if harmful && ranked.iter().any(|target| worth(seen, *target).1) {
-        ranked.retain(|target| worth(seen, *target).1);
+    if harmful && ranked.iter().any(|target| opposes(seen, *target)) {
+        ranked.retain(|target| opposes(seen, *target));
     }
     ranked
 }
@@ -262,7 +292,7 @@ fn spotlit(seen: &Seen<'_>, options: &TargetOptions, mut ranked: Vec<Target>) ->
         if ranked.iter().any(spared)
             && ranked
                 .iter()
-                .any(|target| fair(target) && worth(seen, *target).1)
+                .any(|target| fair(target) && opposes(seen, *target))
         {
             ranked.retain(fair);
         }

@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use mtg_cards::CardDefinition;
+use mtg_core::card::Supertype;
 use mtg_core::color::ColorSet;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::zones::Zone;
@@ -157,7 +158,9 @@ impl Held {
         let state = seen.state();
         let mut held = Held::default();
         let note = |held: &mut Held, id: ObjectId, place: u8| {
-            let Some(found) = seen.card(id).and_then(piece) else {
+            // Basic lands are in no combo, and many.
+            let special = |card: &&CardDefinition| !card.supertypes.contains(&Supertype::Basic);
+            let Some(found) = seen.card(id).filter(special).and_then(piece) else {
                 return;
             };
             let leads = if seen.is_commander(id) { COMMANDER } else { 0 };

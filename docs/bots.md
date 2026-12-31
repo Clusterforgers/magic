@@ -65,7 +65,7 @@ Easy plays a land when it can, else a random legal answer that aims nothing at t
 - **Evaluation** (`brain/eval.rs`): life, cards, permanents and mana per team, the threat model's engine values, and interaction in hand at its hold value. A card that draws or makes tokens once is no engine. A permanent is worth more on the table than in hand.
 - **Hold value**: 4 plus 1.6 per card in the opponents' hands, up to five cards. Wipes count 1.4 of it, counters 1.0, removal 0.8, fogs 0.6, burn 0.5, tricks 0.35; each further piece half the one before. Spending an answer has to beat keeping it.
 - **Threat model** (`brain/threat.rs`): card traits read once from the rules (engines, tutors, counters, removal, wipes, burn, fogs, tricks, flash); a permanent's danger beyond its body; a player's threat (board, engines, hand, mana, life).
-- **Whom to attack** (`threat::danger`, `combat::aims`, `knobs::Rule` 113 to 116; Normal's without 113; `Knobs::aim` gives them to the levels that search ahead): with several opponents (`Knobs::archenemy`) attacks, burn and removal go by each one's chance to win, from what the winners of whole games had more of than the others: 0.45 a point of life, 1.7 a mana source, 2.0 a card in hand and 1.3 times the root of the board's worth, ten points for each factor e (`Rule::Contender`; a level that does not search ahead goes by the threat instead). An attack's worth is that chance times the damage that no blocker makes a loss, so blockers count by what they stop and not by their number (`Rule::Through`). A sure kill comes first, low life alone adds nothing. `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent). The evaluation counts the opponents by the same chance, together as much as counted one by one when the decision was asked, so a simulation gains little by the end of a weak player and most by harm to the likely winner; against one opponent nothing changes (`Rule::Rivals`, `eval::facing`). One simulation chooses how to attack; another opponent is tried only when worth three quarters of the first (`Rule::Steady`). Nothing here reads who sits at a seat or which deck they play: equal boards are equal targets.
+- **Whom to attack** (Normal by [the model of who wins](#the-model-of-who-wins); the others by `threat::danger`, `combat::aims`, `knobs::Rule` 113 to 116; Normal's without 113; `Knobs::aim` gives them to the levels that search ahead): with several opponents (`Knobs::archenemy`) attacks, burn and removal go by each one's chance to win, from what the winners of whole games had more of than the others: 0.45 a point of life, 1.7 a mana source, 2.0 a card in hand and 1.3 times the root of the board's worth, ten points for each factor e (`Rule::Contender`; a level that does not search ahead goes by the threat instead). An attack's worth is that chance times the damage that no blocker makes a loss, so blockers count by what they stop and not by their number (`Rule::Through`). A sure kill comes first, low life alone adds nothing. `mtg_engine::rivalry` (two rounds) adds retaliation (0.4 per point dealt to the seat's team) and a mild spread (0.2 per point past the least-hit opponent). The evaluation counts the opponents by the same chance, together as much as counted one by one when the decision was asked, so a simulation gains little by the end of a weak player and most by harm to the likely winner; against one opponent nothing changes (`Rule::Rivals`, `eval::facing`). One simulation chooses how to attack; another opponent is tried only when worth three quarters of the first (`Rule::Steady`). Nothing here reads who sits at a seat or which deck they play: equal boards are equal targets.
 - **Walls** (`Rule::Walls`): a creature that cannot attack, or deals no damage, counts half its toughness.
 - **Deaths and toughness** (`brain/leavings.rs`, `Rule::Leavings`; `Body::strength`, `Rule::Sturdy`): a creature that leaves something as it dies is worth less to kill and more to trade. One that deals damage by its toughness attacks and blocks by it, and a defender that may attack does.
 - **What comes later** (`brain/later.rs`, `Rule` 98, 101 and 109 to 111): a position counts what is set for later turns and shows on no permanent, by one estimate of what an ability brings over the next two or three turns (`aim::use_worth`).
@@ -158,7 +158,7 @@ Blocks:
 
 - **Which count**: a combo that wins counts whole, one that needs more than its cards seven tenths, mere value nothing. One that goes on without end counts seven tenths beside an outlet (a card that turns endless mana into damage, cards or creatures) on the table, in hand or in a known deck, a tenth in a known deck without one, three tenths where the list is not known.
 - **What is there**: the player's permanents, graveyard, cards face up in exile, commanders in the command zone, revealed cards and what they have on the stack; of the seat itself its hand and which cards its library still holds. A card in the wrong zone, or a commander's colours that shut one out, end the combo.
-- **What is missing**: at most one card. Hard and Very Hard know every deck list, Normal those the table shows (the house rule `open_decks`, an unchanged precon: `SeatBrain::set_lists`), Easy reads none. From a known list the seat counts the copies of the missing card and the tutors not seen yet, in hand and library together; a card the list does not hold, or that is spent, ends the combo. Without the list the card is there as often as decks with the others hold it. Which unseen cards lie in hand, the library's order and face-down cards are read at no level: tables with the same lists that differ in the hands give the same nearness and the same answers (`tests/game/brain_combos.rs`).
+- **What is missing**: at most one card. Hard and Very Hard know every deck list, Normal those the table shows (the house rule `open_decks`, an unchanged precon: `SeatBrain::set_lists`), Easy reads none. From a known list the seat counts the copies of the missing card and the tutors not seen yet, in hand and library together; a card the list does not hold, or that is spent, ends the combo. Without the list the card is there as often as decks with the others hold it. Which unseen cards lie in hand, the library's order and face-down cards are read at no level (a card face down counts among the unseen ones of a known list): tables with the same lists that differ in the hands give the same nearness and the same answers (`tests/game/brain_combos.rs`).
 - **The mana**: each one the player lacks leaves three quarters of the chance; mana spent this turn is back in the next.
 
 A combo that lay whole before an opponent for a turn, with its mana, and was left alone keeps 65% of its chance.
@@ -181,7 +181,7 @@ The square of the chance to have one whole soon is the player's peril: a dozen f
 | 122 `Assemble` | the seat finds its missing card, holds what is cast last, and plays the casts, or the round of abilities over and over, that win in two redealt worlds |
 | 123 `Shield` | the seat's own pieces are not given up |
 
-A fitted model of who wins reads, for the seat's side and for the nearest of its opponents: `combo::near(..).peril()`; whether that line lacks a card (`Line::missing`) or mana (`Line::mana` against the sources); whether all of it lies on the table (`Line::laid`); how many copies of the missing card and tutors the known list still holds (`decks::unseen`); and whether the other side holds open mana with an instant answer. These are apart from the board: a player one card short looks weak in everything the model reads today. It is fitted on games with a pilot at the table (`combo_pilot`), because bots alone seldom carry a combo out and teach it that nearness means little.
+The model of who wins ([below](#the-model-of-who-wins)) reads for every side the chance and the peril of `combo::near`; the best line that is whole and paid for, that lacks a card, that lacks mana and that lies on the table; the copies of the missing card and the tutors the known list still holds (`decks::unseen`); and how likely the others hold an instant answer with the mana open for it. These are apart from the board: a player one card short looks weak in everything else. It is fitted on games with a pilot at the table (`examples/who_wins`), because bots alone seldom carry a combo out and teach that nearness means little.
 
 ### Loops
 
@@ -257,6 +257,7 @@ All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit 
 | Do the combat rules change declarations, and for the better? | `combat_gaps` |
 | Does more search, or another search, pick better? | `search_bench` |
 | What does the evaluation not see? | `eval_blind` |
+| Who wins from a position, and does the model tell better than the evaluation? | `who_wins` |
 
 ### Levels by name
 
@@ -352,7 +353,7 @@ Intervals are 95%, over deals played both ways; "equal work" is a paced level (`
 
 The longest Very Hard answer in the suite is 1.1 s.
 
-The 15 cases of combos stand beside these: Normal answers 3 and Hard 7, both all 15 with `combos=1`.
+The 15 cases of combos stand beside these: Normal answers 4 and Hard 7, both all 15 with `combos=1`.
 
 ### Level against level
 
@@ -560,6 +561,74 @@ Between bots alone, without a pilot and without known lists, both halves togethe
 | The same, from 2015000 | pods, no combos | 51.0 ± 2.0% | 50.2 ± 0.9% | 50 |
 
 Between bots nearness does not foretell the winner: in 90 pods without the rules a player whose peril is the plain chance of 0.6 to 0.75 wins 20% of the games where chance gives 29%. Bots seldom carry a combo out, so answers and attacks spent on one are lost; this is why a pilot sits at the table that measures the defence.
+
+### The model of who wins
+
+`brain/winner` foretells the chance of each side to win. `read` turns the table into 64 numbers a side, each from what the seat may know; `net` gives each side a score from them, and the chances are the shares of the scores, so no seat counts for more than another. `examples/who_wins` plays the games, fits the weights and judges them.
+
+The bar for the model, set before the first held-out game is played. The held-out games have seeds, and so deals, of their own. The seat's own chance is compared with `eval::evaluate` and with `threat::danger`, each turned into chances by the constants that suit it best on the training games, two for every kind of table, number of sides left and stretch of rounds. Every game counts the same, and the 95% intervals are over games. All of these hold, for pods and for duels each:
+
+1. The log loss of the seat's own chance is lower than with either yardstick, with the whole interval.
+2. The same holds for the seats that know every list and for those that do not, and without the tables of a pilot.
+3. In no stretch of rounds with 200 games or more is it higher with the whole interval, and in most of them it is lower with the whole interval.
+4. It names the winner of the table more often than the danger does, with the whole interval.
+
+Told beside it: whether the chance falls on the right side of even, how far the chances lie from the games won, and the chance a pilot who wins is given in the rounds before.
+
+The bar for play, set before the first match. A use of the model goes on for a level when both hold there:
+
+1. The level wins clearly more games against the same bots without it, in pods and in duels: the 95% interval over deals lies whole above 50% in each. Or it stays even in both (the interval holds 50%, its middle is at least 49%) while a pilot wins clearly fewer games against it (the interval of the paired gain lies whole above zero).
+2. The mean answer takes at most 3% longer.
+
+A sample too small to tell leaves the use off.
+
+The model has no hidden units: with 4 or 8 of them the loss over five parts of the training games is the same within 0.003. Its weights (`weights.txt`: each number in every game, by the round, without commanders, and with more than two sides left) are fitted to 1,544 games from 2030000. `who_wins make <threads> <folder>` plays them again (about 40 minutes on 4 cores) and writes the weights. A game that runs away or fails gives no positions (6 of the training games, 2 held out).
+
+Held out are 898 games from 2036000: easy, Normal and Hard bots, with creature mirrors, themed decks and decks with combos, two fifths of the duels and a third of the pods with a pilot. The model meets the bar:
+
+| | Log loss | against the evaluation | against the danger | Right side of even | Names the winner |
+| --- | --- | --- | --- | --- | --- |
+| Duels, 409 games | 0.548 | -0.117 ± 0.029 | -0.060 ± 0.031 | 71.7%, evaluation 55.4%, danger 66.8% | +4.8 ± 2.7 points |
+| rounds 1 to 3 | 0.667 | -0.026 ± 0.022 | -0.004 ± 0.022 | 59.5%, 50.0%, 58.5% | +0.7 ± 4.3 |
+| rounds 4 to 6 | 0.586 | -0.097 ± 0.032 | -0.043 ± 0.028 | 68.4%, 52.3%, 63.4% | +5.0 ± 3.4 |
+| rounds 7 to 9 | 0.433 | -0.189 ± 0.032 | -0.093 ± 0.029 | 79.5%, 62.3%, 74.6% | +4.9 ± 2.7 |
+| rounds 10 to 13, 215 games | 0.365 | -0.213 ± 0.042 | -0.148 ± 0.052 | 83.1%, 67.3%, 75.2% | +7.9 ± 3.2 |
+| later, 72 games | 0.531 | -0.110 ± 0.205 | -0.138 ± 0.243 | 80.7%, 67.0%, 64.7% | +16.0 ± 8.7 |
+| lists known | 0.545 | -0.121 ± 0.030 | -0.063 ± 0.033 | | +5.3 ± 2.9 |
+| lists hidden | 0.551 | -0.113 ± 0.029 | -0.057 ± 0.030 | | +4.4 ± 2.6 |
+| without a pilot, 245 games | 0.540 | -0.118 ± 0.041 | -0.051 ± 0.045 | | +3.4 ± 2.8 |
+| Pods, 489 games | 0.500 | -0.070 ± 0.016 | -0.044 ± 0.015 | 77.0%, 73.5%, 75.0% | +9.4 ± 2.5 |
+| rounds 1 to 3 | 0.530 | -0.025 ± 0.015 | -0.025 ± 0.014 | 75.4%, 75.7%, 75.7% | +8.7 ± 3.1 |
+| rounds 4 to 6 | 0.528 | -0.041 ± 0.020 | -0.030 ± 0.018 | 75.7%, 74.3%, 74.5% | +9.5 ± 3.4 |
+| rounds 7 to 9 | 0.485 | -0.083 ± 0.022 | -0.037 ± 0.020 | 77.9%, 72.9%, 75.1% | +6.1 ± 3.0 |
+| rounds 10 to 13, 342 games | 0.449 | -0.159 ± 0.030 | -0.062 ± 0.030 | 78.8%, 68.8%, 76.2% | +4.7 ± 3.0 |
+| later, 82 games | 0.399 | -0.182 ± 0.087 | -0.110 ± 0.078 | 81.2%, 69.8%, 79.0% | +3.4 ± 6.1 |
+| lists known | 0.489 | -0.078 ± 0.018 | -0.051 ± 0.017 | | +11.5 ± 3.0 |
+| lists hidden | 0.511 | -0.063 ± 0.016 | -0.037 ± 0.014 | | +7.2 ± 2.1 |
+| without a pilot, 326 games | 0.529 | -0.041 ± 0.013 | -0.013 ± 0.011 | | +2.6 ± 2.0 |
+
+- The chances are honest: by tenths they lie 2.0 points from the games won in duels and 1.2 in pods, too sure at the top (96% told, 92% won; 95% and 88%).
+- Most of the gain in pods is the pilot: with one at the table the loss falls by 0.107 ± 0.039 against the danger, without by 0.013 ± 0.011. Among decks with combos and no pilot the model is no better than the danger (duels +0.020 ± 0.106 in 81 games, pods +0.009 ± 0.022 in 81).
+- A pilot who wins a pod is given 48% five rounds before the end, 55% three and 64% one round before; the danger gives 27, 30 and 38%, the evaluation 25, 26 and 29%. A pilot who does not win is overrated: 45% five rounds before the end, where the danger gives 26%.
+
+What it does to play:
+
+| Use | Level | Games | Result | Deals | Mean answer |
+| --- | --- | --- | --- | --- | --- |
+| Aim (`winner_aim` 1) | Normal, from 2047000 | against the pilot, which wins 42.2% instead of 62.9% | 20.7 ± 7.0 points fewer | 232 | +1.8% |
+| | Normal, from 2043000 | pods | 52.3 ± 3.7% won, 50.3 ± 2.2% outlasted | 247 | |
+| | Normal, from 2046000 | duels | 50% won, no deal changed: there is one to aim at | 187 | |
+| Aim (`winner_aim` 2) | Hard (`hard*0.1`), from 2049000 | against the pilot, which wins 31.0% instead of 52.4% | 21.4 ± 18.3 points fewer | 42 | |
+| Simulations (`winner` 2) | Normal, from 2040000 | duels | 46.2 ± 2.8% won | 250 | +6% |
+| | Normal, from 2042000 | pods | 52.3 ± 12.0% won, 52.8 ± 7.7% outlasted | 22 | |
+| The same, half its share and half the evaluation's | Normal, from 2045000 | duels | 47.7 ± 2.9% won | 174 | |
+| The same, the answers in hand added | Normal, from 2060100 | duels | 49.1 ± 4.2% won | 106 | +6% |
+| Playouts (`winner` 1) | Hard (`hard*0.1`), from 2048000 | duels | 50% won, no deal changed: a rollout or two a search | 54 | |
+
+- **Aim** meets the bar for Normal and is on there (`Knobs::winner_aim` 1): attacks, burn and removal at a table of several opponents go by the model's chances. Without the pilot it is even; with one it goes at who is about to win. The pilot's match was looked at as it ran and made longer; the interval held zero at 108 deals and lies above it at 129, 169, 200 and 232. The time is over six ranges of positions, 0.6 to 2.7% each, since the targets of one question read the table once.
+- **Aim** stays off for Hard and Very Hard: 42 deals against the pilot, no pods and no time taken are too little to tell. Nor do the held-out games tell for them: in 29 pods of Hard bots the model's loss is 0.015 ± 0.055 above the danger's.
+- **Simulations** stay off: play in duels is worse, and an answer takes 6% longer. In the suite the seat spends counterspells, removal and wipes on small creatures (183 of 209 cases, 191 without). In the games the model learns from, answers still in hand go with games lost, for a seat that cannot use them loses: the model reads what goes with winning, not what a play changes. With the evaluation's worth of the answers in hand added, 186 cases and even play in too few deals to tell.
+- **Playouts** stay off for Hard and Very Hard: too little to tell. At `hard*0.3` a search makes three rollouts, and the suite falls from 187 to 182 cases.
 
 ### Blocks by arithmetic
 

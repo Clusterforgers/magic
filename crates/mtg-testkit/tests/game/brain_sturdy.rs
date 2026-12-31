@@ -73,14 +73,14 @@ fn its_strength_is_what_the_engine_makes_it_deal(
 }
 
 /// Whether Normal, asked to attack or to block as `asked` says, uses the Subject.
-fn used(scenario: Scenario, blocks: bool, knobs: Knobs) -> bool {
+fn used(scenario: Scenario, blocks: bool, knobs: &Knobs) -> bool {
     let mut driver = Driver::from_scenario(scenario).unwrap();
     for _ in 0..12 {
         let decision = driver.decision().unwrap().clone();
         let state = driver.engine().state();
         let subject = |id| state.object(id).unwrap().card().name == "Subject";
         let mut bot = brain(Level::Normal, 1, decision.player, false);
-        let mut choose = || with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())));
+        let mut choose = || with_knobs(*knobs, || bot.choose(&decision, Some(driver.engine())));
         let answer = match &decision.kind {
             DecisionKind::DeclareAttackers(_) if !blocks => {
                 let Answer::DeclareAttackers(sent) = choose() else {
@@ -114,8 +114,8 @@ fn used(scenario: Scenario, blocks: bool, knobs: Knobs) -> bool {
 #[case::defenders("Arcades, the Strategist", true)]
 fn it_attacks_an_open_player(#[case] source: &str, #[case] defender: bool) {
     let open = || table(source, (0, 5), defender);
-    assert!(used(open(), false, Knobs::TUNED));
-    assert!(!used(open(), false, before()), "the rule changes nothing");
+    assert!(used(open(), false, &Knobs::TUNED));
+    assert!(!used(open(), false, &before()), "the rule changes nothing");
 }
 
 #[rstest]
@@ -130,7 +130,7 @@ fn it_blocks_what_it_kills(#[case] source: &str, #[case] defender: bool) {
         .at(6, 1, Step::DeclareAttackers)
         .battlefield(0, [ready(subject), ready(card(source).unwrap())])
         .battlefield(1, [ready(raider)]);
-    assert!(used(scenario, true, Knobs::TUNED));
+    assert!(used(scenario, true, &Knobs::TUNED));
 }
 
 #[rstest]

@@ -15,7 +15,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::{Decision, Engine};
 
 use super::clock::Budget;
-use super::eval::{DECIDED, Weights, evaluate_with};
+use super::eval::{DECIDED, Place, Weights, judged};
 use super::knobs::{Rule, follows};
 use super::race::Race;
 use super::seen::Seen;
@@ -439,7 +439,8 @@ pub fn ismcts(
             super::tried::note(decision, answer);
         }
     }
-    let base = evaluate_with(&Seen::new(engine.state(), seat), weights);
+    let judge = |world: &Engine| judged(&Seen::new(world.state(), seat), weights, Place::Playout);
+    let base = judge(engine);
     let settings = rollout_settings(weights);
     let root_keys: Vec<String> = root.iter().map(|a| answer_key(engine, a)).collect();
     // The heuristic answer first, then the others in the history's order.
@@ -639,8 +640,7 @@ pub fn ismcts(
         if cut {
             break;
         }
-        let score =
-            evaluate_with(&Seen::new(world.state(), seat), weights) - root_cost(&path, costs);
+        let score = judge(&world) - root_cost(&path, costs);
         let gained = reward(score, base, deep.scale);
         scored += 1;
         depth = depth.max(path.len());

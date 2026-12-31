@@ -445,8 +445,7 @@ impl<'a> Clash<'a> {
             .collect();
         let several = threat::many_opponents(seen);
         let shares = if several && follows(Rule::Through) {
-            let worth = |player: &PlayerId| threat::aim_worth(seen, *player, &field);
-            threat::chances(&players.iter().map(worth).collect::<Vec<f64>>())
+            threat::chances(&threat::aim_worths(seen, &players, &field))
         } else {
             Vec::new()
         };

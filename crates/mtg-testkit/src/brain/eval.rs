@@ -344,19 +344,46 @@ pub fn evaluate_with(seen: &Seen<'_>, weights: Weights) -> f64 {
     terms(seen).score(&weights)
 }
 
+/// Where a position is judged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    /// At the end of a playout of the tree search, and at its root.
+    Playout,
+    /// At the end of any other simulation.
+    Simulation,
+}
+
+/// [`evaluate_with`] `weights`, or what the model of who wins makes of the position in the same points where the knob
+/// [`super::knobs::Knobs::winner`] puts it at `place`.
+pub fn judged(seen: &Seen<'_>, weights: Weights, place: Place) -> f64 {
+    let knobs = super::knobs::knobs();
+    let least = if place == Place::Playout { 0.5 } else { 1.5 };
+    if knobs.winner < least {
+        return evaluate_with(seen, weights);
+    }
+    if let Some(terms) = ended(seen) {
+        return terms.score(&weights);
+    }
+    super::winner::points(seen, place, weights.held)
+}
+
+/// The terms of a position that is decided for the seat's team; none while it plays on.
+fn ended(seen: &Seen<'_>) -> Option<Terms> {
+    let lost = || {
+        let alive = seen.alive();
+        alive.iter().all(|player| !seen.is_teammate(*player))
+    };
+    let won = seen.over().or_else(|| lost().then_some(false))?;
+    Some(Terms {
+        decided: Some(won),
+        ..Terms::default()
+    })
+}
+
 /// The raw terms of the position as `seen`'s seat reads it ([`Terms`]).
 pub fn terms(seen: &Seen<'_>) -> Terms {
-    if let Some(won) = seen.over() {
-        return Terms {
-            decided: Some(won),
-            ..Terms::default()
-        };
-    }
-    if !seen.is_alive(seen.seat()) && seen.alive().iter().all(|p| !seen.is_teammate(*p)) {
-        return Terms {
-            decided: Some(false),
-            ..Terms::default()
-        };
+    if let Some(ended) = ended(seen) {
+        return ended;
     }
     let bodies = seen.bodies();
     let own_team = seen.team_of(seen.seat());
@@ -503,65 +530,112 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     terms.late += count(sources.saturating_sub(RAMP_SOURCES));
 }
 
-/// The damage the creatures of `attackers` could deal to `defender` on their next attack, after `defender`'s team blocks
-/// one attacker with each creature able to: the biggest attackers are blocked first, a flyer only by a flyer or reach, a
-/// menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its attackers stay
-/// tapped through the other team's turn); otherwise its creatures untap first.
-pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32) -> i32 {
-    // A creature goaded by the defender attacks another player if there is one.
-    let elsewhere = follows(Rule::Goads)
-        && seen
-            .alive()
-            .into_iter()
-            .any(|player| ![attackers, defender].contains(&seen.team_of(player)));
-    let goaded = |body: &Body| {
-        let by = goaded_by(seen.state(), body.id);
-        by.into_iter()
-            .any(|player| seen.team_of(player) == defender)
-    };
-    let mut attacking: Vec<&Body> = bodies
-        .iter()
-        .filter(|body| {
-            body.is_creature()
-                && !body.keys.defender
-                && !body.cant_attack
-                && seen.team_of(body.controller) == attackers
-                && !(elsewhere && goaded(body))
-        })
-        .collect();
-    attacking.sort_by_key(|body| std::cmp::Reverse(body.strength()));
-    let defending_now = bodies
-        .iter()
-        .find(|body| seen.team_of(body.controller) == defender)
-        .is_some_and(|body| seen.is_active(body.controller));
-    let mut blockers: Vec<&Body> = bodies
-        .iter()
-        .filter(|body| {
-            body.is_creature()
-                && !body.cant_block
-                && seen.team_of(body.controller) == defender
-                && !(defending_now && body.tapped)
-        })
-        .collect();
-    let mut through = 0;
-    for attacker in attacking {
-        let needed = if attacker.keys.menace { 2 } else { 1 };
-        let able: Vec<usize> = blockers
-            .iter()
-            .enumerate()
-            .filter(|(_, blocker)| attacker.blockable_by(blocker))
-            .map(|(at, _)| at)
-            .take(needed)
-            .collect();
-        if able.len() == needed {
-            for at in able.into_iter().rev() {
-                blockers.remove(at);
-            }
-        } else {
-            through += attacker.strength() * if attacker.keys.double_strike { 2 } else { 1 };
+/// A creature that can attack.
+struct Attacker<'b> {
+    body: &'b Body,
+    team: u32,
+    /// The teams that goad it.
+    goaded_by: Vec<u32>,
+}
+
+/// The creatures of a table as attackers and blockers, read once for every two teams.
+pub struct Field<'b> {
+    /// The strongest first.
+    attackers: Vec<Attacker<'b>>,
+    /// Each with its team.
+    blockers: Vec<(u32, &'b Body)>,
+    /// The teams with a permanent, and whether the turn is theirs.
+    teams: Vec<(u32, bool)>,
+    /// The team of each player in the game.
+    alive: Vec<u32>,
+}
+
+impl<'b> Field<'b> {
+    /// The field `bodies` make.
+    pub fn new(seen: &Seen<'_>, bodies: &'b [Body]) -> Field<'b> {
+        let goads = follows(Rule::Goads);
+        let mut field = Field {
+            attackers: Vec::new(),
+            blockers: Vec::new(),
+            teams: Vec::new(),
+            alive: Vec::new(),
+        };
+        if goads {
+            let alive = seen.alive().into_iter();
+            field.alive = alive.map(|player| seen.team_of(player)).collect();
         }
+        for body in bodies {
+            let team = seen.team_of(body.controller);
+            if !field.teams.iter().any(|(other, _)| *other == team) {
+                field.teams.push((team, seen.is_active(body.controller)));
+            }
+            if !body.is_creature() {
+                continue;
+            }
+            if !body.cant_block {
+                field.blockers.push((team, body));
+            }
+            if !body.keys.defender && !body.cant_attack {
+                let by = goads.then(|| goaded_by(seen.state(), body.id));
+                let by = by.into_iter().flatten();
+                field.attackers.push(Attacker {
+                    body,
+                    team,
+                    goaded_by: by.map(|player| seen.team_of(player)).collect(),
+                });
+            }
+        }
+        let strongest = |attacker: &Attacker<'_>| std::cmp::Reverse(attacker.body.strength());
+        field.attackers.sort_by_key(strongest);
+        field
     }
-    through
+
+    /// The damage the creatures of `attackers` could deal to `defender` on their next attack, after `defender`'s team
+    /// blocks one attacker with each creature able to: the biggest attackers are blocked first, a flyer only by a flyer
+    /// or reach, a menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its
+    /// attackers stay tapped through the other team's turn); otherwise its creatures untap first.
+    pub fn pressure(&self, attackers: u32, defender: u32) -> i32 {
+        // A creature goaded by the defender attacks another player if there is one.
+        let mut others = self.alive.iter();
+        let elsewhere = others.any(|team| ![attackers, defender].contains(team));
+        let mut attacking = self.attackers.iter().filter(|attacker| {
+            attacker.team == attackers && !(elsewhere && attacker.goaded_by.contains(&defender))
+        });
+        let Some(first) = attacking.next() else {
+            return 0;
+        };
+        let now = self.teams.iter().find(|(team, _)| *team == defender);
+        let now = now.is_some_and(|(_, active)| *active);
+        let mut blockers: Vec<&Body> = self
+            .blockers
+            .iter()
+            .filter(|(team, body)| *team == defender && !(now && body.tapped))
+            .map(|(_, body)| *body)
+            .collect();
+        let mut through = 0;
+        for Attacker { body, .. } in std::iter::once(first).chain(attacking) {
+            let mut able = (0..blockers.len()).filter(|at| {
+                let blocker = blockers.get(*at);
+                blocker.is_some_and(|blocker| body.blockable_by(blocker))
+            });
+            let one = able.next();
+            let last = if body.keys.menace { able.next() } else { one };
+            if let (Some(one), Some(last)) = (one, last) {
+                blockers.remove(last);
+                if last != one {
+                    blockers.remove(one);
+                }
+            } else {
+                through += body.strength() * if body.keys.double_strike { 2 } else { 1 };
+            }
+        }
+        through
+    }
+}
+
+/// [`Field::pressure`] of the field `bodies` make.
+pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32) -> i32 {
+    Field::new(seen, bodies).pressure(attackers, defender)
 }
 
 /// The life the seat's team stands to lose to each opposing team's next attack, and what it threatens them with: the
@@ -580,12 +654,13 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
         .iter()
         .find(|(team, _)| *team == own_team)
         .map_or(0, |(_, life)| *life);
+    let field = Field::new(seen, bodies);
     teams
         .iter()
         .filter(|(team, _)| *team != own_team)
         .map(|(team, life)| {
-            let against_us = pressure(seen, bodies, *team, own_team);
-            let ours = pressure(seen, bodies, own_team, *team);
+            let against_us = field.pressure(*team, own_team);
+            let ours = field.pressure(own_team, *team);
             Threats {
                 against: life_loss(own_life, against_us),
                 against_lethal: against_us >= own_life,

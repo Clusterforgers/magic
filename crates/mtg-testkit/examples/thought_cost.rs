@@ -3,14 +3,16 @@
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `LEVEL=normal` has Normal answer decisions of every kind instead, `SENSE=n` thinks
-//! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `--timed` gives each thought that share of the live clock instead of counting
-//! iterations.
+//! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `WINNER=n` and
+//! `WINNER_AIM=1` judge by the model of who wins (`Knobs::winner`), `--timed` gives each thought that share of the live
+//! clock instead of counting iterations. `TIMES=n` thinks everything n times and tells the shortest time.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::time::Instant;
 
+use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
 use mtg_testkit::bot::{applied, apply_answer};
 use mtg_testkit::brain::knobs::{knobs, with_knobs};
@@ -63,11 +65,10 @@ fn positions(seed: u64, most: usize) -> Vec<Engine> {
     found
 }
 
-/// The Very Hard answer to the decision pending in `engine`.
+/// The answer of `bot` to the decision pending in `engine`.
 #[inline(never)]
-fn thought(engine: &Engine, settings: Settings, share: f64) -> String {
+fn thought(engine: &Engine, bot: &mut HeuristicBot, share: f64) -> String {
     let decision = engine.decision().unwrap();
-    let mut bot = HeuristicBot::new(7, decision.player, settings);
     bot.set_budget(share);
     format!("{:?}", bot.choose(decision, Some(engine)))
 }
@@ -115,23 +116,48 @@ fn main() {
     if let Ok(without) = std::env::var("WITHOUT") {
         rules.without = without.parse().unwrap();
     }
-    let mut digest = DefaultHasher::new();
-    deep::reset_tally();
-    let (from, started) = (applied(), Instant::now());
-    for engine in &taken {
-        let answer = with_knobs(rules, || thought(engine, settings, timed.unwrap_or(1.0)));
-        if args.iter().any(|a| a == "--show") {
-            println!("{answer}");
-        }
-        answer.hash(&mut digest);
+    if let Ok(winner) = std::env::var("WINNER") {
+        rules.winner = winner.parse().unwrap();
     }
-    let secs = started.elapsed().as_secs_f64();
+    if let Ok(aim) = std::env::var("WINNER_AIM") {
+        rules.winner_aim = aim.parse().unwrap();
+    }
+    let repeats = std::env::var("TIMES").map_or(1, |n| n.parse().unwrap());
+    let (mut digest, mut secs, mut done) = (DefaultHasher::new(), f64::MAX, 0);
+    for _ in 0..repeats {
+        digest = DefaultHasher::new();
+        deep::reset_tally();
+        let (from, started) = (applied(), Instant::now());
+        // Normal's are the decisions of whole games: a seat keeps its bot through each, as at a table.
+        let mut bots: Vec<(PlayerId, HeuristicBot)> = Vec::new();
+        let mut turn = 0;
+        for engine in &taken {
+            let seat = engine.decision().unwrap().player;
+            let before = std::mem::replace(&mut turn, engine.state().turn().number());
+            if !normal() || turn < before {
+                bots.clear();
+            }
+            let at = bots.iter().position(|(player, _)| *player == seat);
+            let at = at.unwrap_or_else(|| {
+                bots.push((seat, HeuristicBot::new(7, seat, settings)));
+                bots.len() - 1
+            });
+            let bot = &mut bots[at].1;
+            let answer = with_knobs(rules, || thought(engine, bot, timed.unwrap_or(1.0)));
+            if args.iter().any(|a| a == "--show") {
+                println!("{answer}");
+            }
+            answer.hash(&mut digest);
+        }
+        secs = secs.min(started.elapsed().as_secs_f64());
+        done = applied() - from;
+    }
     println!(
-        "{} rollouts, {} answers applied, {secs:.2} s: {:.1} rollouts and {:.0} answers a second; digest {:016x}",
+        "{} rollouts, {} answers applied, {secs:.4} s: {:.1} rollouts and {:.0} answers a second; digest {:016x}",
         deep::iterations(),
-        applied() - from,
+        done,
         deep::iterations() as f64 / secs,
-        (applied() - from) as f64 / secs,
+        done as f64 / secs,
         digest.finish()
     );
 }

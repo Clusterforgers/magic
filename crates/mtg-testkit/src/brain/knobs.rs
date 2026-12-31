@@ -78,6 +78,12 @@ pub struct Knobs {
     /// [`Rule::Steady`]): it goes at the likeliest winner and spares the weakest, and outlasts one to three opponents
     /// in a hundred fewer; 0 leaves them to Normal.
     pub aim: f64,
+    /// Where the fitted model of who wins ([`super::winner`]) judges a position in place of the evaluation: 0 nowhere, 1
+    /// where the tree search ends its playouts, 2 at the end of every simulation too.
+    pub winner: f64,
+    /// Who aims attacks and harm at a table of several opponents by the model's chances of each, in place of
+    /// [`Knobs::aim`]: 0 no one, 1 a brain that does not search ahead, 2 every brain.
+    pub winner_aim: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -421,6 +427,8 @@ impl Knobs {
         only: 0.0,
         pack: 0.0,
         aim: 1.0,
+        winner: 0.0,
+        winner_aim: 1.0,
     };
 
     /// The constants every brain plays with.

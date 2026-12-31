@@ -1,5 +1,5 @@
 //! The search a brain runs on clones of the engine: give an answer, play on to a horizon with quick answers for every
-//! seat, and score the position the seat reaches with [`evaluate`].
+//! seat, and score the position the seat reaches with [`judged`].
 //!
 //! The seat's own questions on the way are answered by its quick heuristics (and, to the depth its settings allow, its
 //! targets are searched too). Every other seat passes priority, attacks and blocks by what the battlefield shows, and
@@ -19,7 +19,7 @@ use mtg_engine::{Decision, Engine};
 use super::aim;
 use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
-use super::eval::{Weights, evaluate_with};
+use super::eval::{Place, Weights, judged};
 use super::knobs::{Rule, follows};
 use super::later;
 use super::openings;
@@ -585,7 +585,7 @@ impl Search {
     pub fn stands(&self, engine: &Engine) -> Outcome {
         let seen = Seen::new(engine.state(), self.seat);
         Outcome {
-            score: evaluate_with(&seen, self.settings.weights),
+            score: judged(&seen, self.settings.weights, Place::Simulation),
             lasting: durable(engine, self.seat),
             sources: seen
                 .bodies()
@@ -747,7 +747,7 @@ impl Search {
                 true
             }
         });
-        let bare = evaluate_with(&seen, self.settings.weights) + JUDGED_MARGIN;
+        let bare = judged(&seen, self.settings.weights, Place::Simulation) + JUDGED_MARGIN;
         let saved = self.plays_left.clone();
         let turn = self.plays_turn;
         self.judging = true;
@@ -792,7 +792,11 @@ impl Search {
             if cut {
                 break;
             }
-            let score = evaluate_with(&Seen::new(copy.state(), seat), self.settings.weights);
+            let score = judged(
+                &Seen::new(copy.state(), seat),
+                self.settings.weights,
+                Place::Simulation,
+            );
             let bar = bare + aim::misaim_cost(&seen, &play);
             if score > bar && best.as_ref().is_none_or(|(held, _)| score > *held) {
                 best = Some((score, play));

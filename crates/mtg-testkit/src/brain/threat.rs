@@ -61,17 +61,40 @@ pub struct Traits {
 thread_local! {
     /// Traits by card name, read once per thread, without and with [`Rule::Reads`].
     static TRAITS: RefCell<[HashMap<String, Traits>; 2]> = RefCell::new(Default::default());
+    /// The traits read last, by where the card lies in memory; its name tells whether it is still that one.
+    static NEAR: RefCell<Vec<Option<Kept>>> = RefCell::new(vec![None; READS]);
 }
+
+/// Where a card lies in memory, its name, and its traits.
+type Kept = (usize, Box<str>, Traits);
+
+/// The cards kept in [`NEAR`], a power of two.
+const READS: usize = 4_096;
 
 /// The traits of `card`, read from its rules (and kept by name).
 pub fn traits(card: &CardDefinition) -> Traits {
     let reads = follows(Rule::Reads);
     let at = usize::from(reads);
-    if let Some(found) = TRAITS.with(|cache| cache.borrow()[at].get(&card.name).copied()) {
-        return found;
+    let address = std::ptr::from_ref(card) as usize;
+    let slot = (((address >> 4).wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 53) << 1) | at;
+    let near = NEAR.with(|kept| match kept.borrow().get(slot) {
+        Some(Some((held, name, read))) if *held == address && **name == *card.name => Some(*read),
+        _ => None,
+    });
+    if let Some(read) = near {
+        return read;
     }
-    let read = read_traits(card, reads);
-    TRAITS.with(|cache| cache.borrow_mut()[at].insert(card.name.clone(), read));
+    let found = TRAITS.with(|cache| cache.borrow()[at].get(&card.name).copied());
+    let read = found.unwrap_or_else(|| {
+        let read = read_traits(card, reads);
+        TRAITS.with(|cache| cache.borrow_mut()[at].insert(card.name.clone(), read));
+        read
+    });
+    NEAR.with(|kept| {
+        if let Some(kept) = kept.borrow_mut().get_mut(slot) {
+            *kept = Some((address, card.name.as_str().into(), read));
+        }
+    });
     read
 }
 
@@ -554,6 +577,29 @@ pub fn chances(dangers: &[f64]) -> Vec<f64> {
 /// they are to winning ([`danger`]) and the [`rivalry_lean`]; low life alone adds nothing. A brain that does not search
 /// ahead goes by the threat on the board ([`player_threat`]): it cannot see what an attack at the likely winner costs.
 pub fn aim_worth(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
+    aim_worths(seen, &[player], bodies)
+        .first()
+        .copied()
+        .unwrap_or(0.0)
+}
+
+/// [`aim_worth`] of each of `players`; with the knob [`super::knobs::Knobs::winner_aim`] by the chances the model of who
+/// wins gives them.
+pub fn aim_worths(seen: &Seen<'_>, players: &[PlayerId], bodies: &[Body]) -> Vec<f64> {
+    if super::knobs::knobs().winner_aim > if looks_ahead() { 1.5 } else { 0.5 } {
+        let dangers = super::winner::dangers(seen, bodies);
+        let of = |player: &PlayerId| {
+            let danger = dangers.iter().find(|(of, _)| of == player);
+            danger.map_or(0.0, |(_, danger)| *danger) + rivalry_lean(seen, *player)
+        };
+        return players.iter().map(of).collect();
+    }
+    let worth = |player: &PlayerId| read_worth(seen, *player, bodies);
+    players.iter().map(worth).collect()
+}
+
+/// [`aim_worth`] without the model.
+fn read_worth(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
     let threat = if follows(Rule::Contender) && looks_ahead() {
         danger(seen, player, bodies)
     } else {

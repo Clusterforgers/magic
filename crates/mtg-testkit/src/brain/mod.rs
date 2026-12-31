@@ -48,6 +48,7 @@ mod untold;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
+pub mod winner;
 
 use std::collections::HashMap;
 use std::time::Instant;
@@ -218,6 +219,8 @@ pub struct HeuristicBot {
     going: Vec<u16>,
     /// The players whose deck lists the table shows beside the house rule ([`SeatBrain::set_lists`]).
     lists: Vec<PlayerId>,
+    /// The libraries as they lay when the seat last asked what of the lists it knows is unseen.
+    shelves: decks::Shelves,
     /// How often the seat began one this turn.
     begun: usize,
     /// How often this turn it looked for a way in vain.
@@ -271,6 +274,7 @@ impl HeuristicBot {
             no_way: None,
             script: Script::default(),
             going: Vec::new(),
+            shelves: decks::Shelves::default(),
             lists: Vec::new(),
             begun: 0,
             in_vain: 0,
@@ -373,14 +377,23 @@ impl HeuristicBot {
             self.going.clear();
         }
         let pieces = self.going.clone();
+        let mut shelves = std::mem::take(&mut self.shelves);
         let answer = combo::going::with(&pieces, || {
             let mut work = || eval::facing(&seen, ahead, || self.weighed(decision, engine));
-            if knobs::knobs().combos > 0.5 {
-                decks::knowing(&seen, |player| known.contains(&player), work)
+            let knobs = knobs::knobs();
+            // Only a tree search has playouts to judge.
+            let judges = knobs.winner > if ahead { 0.5 } else { 1.5 };
+            // Only where there are several to aim at and something to decide.
+            let aims = knobs.winner_aim > if ahead { 1.5 } else { 0.5 };
+            let aims = aims && threat::many_opponents(&seen) && looks_ahead(engine, decision);
+            if knobs.combos > 0.5 || judges || aims {
+                let known = |player| known.contains(&player);
+                decks::knowing_from(&mut shelves, &seen, known, work)
             } else {
                 work()
             }
         });
+        self.shelves = shelves;
         if answer == Answer::Priority(PriorityAction::Pass)
             && let DecisionKind::Priority(options) = &decision.kind
             && self.played.len() < TURN_PLAYS

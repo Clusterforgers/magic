@@ -386,10 +386,11 @@ fn the_decks_hold_combos_or_none(#[values(1, 2, 3, 4, 5, 6)] seed: u64) {
 fn each_rule_can_be_left_out_alone(#[case] rule: Rule, #[case] name: &str) {
     let all = cases();
     let case = all.iter().find(|case| case.name == name).unwrap();
-    let passes = |without: f64| {
+    let passes = |without: f64, winner_aim: f64| {
         let knobs = Knobs {
             without,
             combos: 1.0,
+            winner_aim,
             ..Knobs::TUNED
         };
         let mut bot = brain(Level::Normal, 7, pid(0), false);
@@ -397,9 +398,13 @@ fn each_rule_can_be_left_out_alone(#[case] rule: Rule, #[case] name: &str) {
             .unwrap()
             .passed
     };
-    assert!(passes(0.0), "{name} falls with every rule in play");
+    for winner_aim in [0.0, Knobs::TUNED.winner_aim] {
+        let holds = passes(0.0, winner_aim);
+        assert!(holds, "{name} falls with every rule in play");
+    }
+    // The model of who wins sees a combo coming without the rule.
     assert!(
-        !passes(f64::from(rule as u32)),
+        !passes(f64::from(rule as u32), 0.0),
         "{name} holds without {rule:?}"
     );
 }

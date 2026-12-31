@@ -10,6 +10,7 @@
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
 //! way) accepts either hypothesis, on the scores of the deals played both ways where there are two sides; the summary
 //! gives the Elo difference with a 95% interval, over the games and over the deals, and the longest answer.
+//! `MINUTES=<n>` starts no deal after so long.
 //! `<level>*<share>[:<setting>=<value>,...]` is a level at a share of its budget with changed settings (`config`).
 #![allow(
     clippy::unwrap_used,
@@ -487,14 +488,17 @@ fn main() {
     let stats = Arc::new(Mutex::new((Duration::ZERO, Duration::ZERO, 0u64)));
     let weak_stats = Arc::new(Mutex::new((Duration::ZERO, Duration::ZERO, 0u64)));
     let started = Instant::now();
+    let most = Duration::from_secs_f64(60.0 * number("MINUTES", 1e6));
     std::thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
                 loop {
-                    if stop.load(Ordering::SeqCst) {
+                    let game = next.fetch_add(1, Ordering::SeqCst);
+                    // A deal that is begun is played both ways.
+                    let late = game.is_multiple_of(2) && started.elapsed() > most;
+                    if stop.load(Ordering::SeqCst) || late {
                         break;
                     }
-                    let game = next.fetch_add(1, Ordering::SeqCst);
                     if game >= games {
                         break;
                     }
