@@ -10,9 +10,8 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw, and nothing a player or a bot may answer ends it. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`
 - [ ] (sm4) A blind sample of 100 cards with long texts, drawn as `research/sample-3.md` tells, has fewer than 5 faulty ones, and each fault becomes a check over all cards
 - [ ] (clj3j) A delayed trigger that lasts "this turn" ends in the cleanup step with the other effects of the turn (CR 514.2), not as the next turn begins (`wear_off` in `steps.rs` leaves delayed triggers out, `Delayed::lapsed` compares turn numbers)
+- [ ] (clsame5) The result a replacement question names is what becomes of the asked player's own damage or counters, not the sum over everyone it happens to ("Deal 2 damage" with "Deal 16 or 18 damage"; Pyroclasm with Furnace of Rath and Torbran; CR 616.1)
 - [ ] (bt-lp2) The engine refuses `TargetChoice::Remove` while a trigger has a legal target, as the server does
-- [ ] (cllegal1) A spell paid for "choose both instead" with only one legal mode is refused with the reason in place of asking for one (Atlantis Attacks, Pyrrhic Strike; CR 700.2a, `announced_mode_options`)
-- [ ] (cllegal2) A target after which no later one is legal stands barred on every board: past 64 looks for one target or 1024 for one question it is offered and refused when it is chosen (`LOOKS`, `ALL_LOOKS`)
 
 ## Rules of single cards
 
@@ -41,9 +40,3 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (dl2) The 87 boss deck cards that play from drafts reach the simulator, which puts Wastes in their place: its corpus loads the drafts the checker accepts
 - [ ] (czh6) The 90 drafts among the 3,000 most played cards read back as printed, or a player has read them; the rest wait for a player's reading (`draft_gaps`, `research/writers-12-alone.tsv`)
 - [ ] (czg1) No row of `czc_words.txt` stands on one card's words alone (662 of 2,014, `research/writers-13-one-card-rows.tsv`), and the test of `czg_rows.rs` refuses one
-
-## Not placed yet
-
-- [ ] (clsame1) The payments of Killing Wave happen at the same time as its sacrifices, after all players chose (ruling); each is paid when it is chosen now
-- [ ] (clsame3) Damage, life and counters for several players at one time ask which replacement comes first in turn order, as permanents that leave do (`departures_in_turn_order`, CR 101.4, 616.1)
-- [ ] (clsame4) A game taken up from its log offers the shortcut of a loop at the same point as the game played through (CR 732.2)

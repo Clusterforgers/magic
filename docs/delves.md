@@ -70,7 +70,7 @@ Every boss (`boss_plan.rs`) has one innate, one encounter modifier, two phases b
 - **Encounter modifier** (`modifiers.rs`): one rule for the whole fight from the shared pool ([Encounter modifiers](#encounter-modifiers)), drawn by seed keyed by floor and room so a retry keeps it.
 - **Phases**: Phase 1 begins at the end step of the last turn of round 8, Phase 2 of round 14 (`PHASE_ROUNDS`, `PhaseStart::AtRound`). A round is one turn of each seat or team (`Turn::round`); an extra turn does not advance it. A phase is an emblem for the rest of the fight; its "when this phase begins" ability (`TriggerPattern::PhaseBegins`) uses the stack once.
 - **Satchel**: four public spells in the boss's command zone, cast like cards in hand; a reusable one returns as it leaves the stack and costs {2} more per earlier cast this fight.
-- **Opening hand**: 7 cards with 2 to 4 lands, no mulligan (`OpeningLands::BOSS`).
+- **Opening hand**: 7 cards with 2 to 4 lands, no mulligan (`OpeningLands::BOSS`). The heroes' first mulligan is free, alone or with partners (`format::Delve`).
 - **Loops**: the boss never runs a loop for long and never draws by one ([bots.md](bots.md), Loops).
 - **Drain rule**: a boss's innate, modifier, phase or satchel card takes life from a hero only as damage or unless the hero pays.
 - **Open advantages**: the innate, modifier, relics and reinforcements are emblems in its command zone from the start, named on the seat's sheet (`boss_sheet.rs`, `BossSeat::sheet`). The fight intro (`DelveFightView`) lists them with the phases' rounds and the satchel; at the table each has a chip or pill that opens its card (`BossView`).

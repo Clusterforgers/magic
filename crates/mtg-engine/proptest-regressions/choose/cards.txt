@@ -5,3 +5,5 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 82a512e1e13e18566a869118c5f7d2c160b965e3d07562639882d1dae944f1fc # shrinks to values = [1], total = 0, picked = [1]
+cc e3415cdd6ee1ff10db6de0c386b783e152304f2d56ec2ed79e5bddeeb89c9a66 # shrinks to cards = [(2, 2, false), (6, 0, true), (4, 0, false)], most = 6, bounds = (2, 0), asks = Exact, apart = false
+cc 84f544e6cd30eccdb86d215cff37f781db8f6a970e53c88eb76167cdc664b2a1 # shrinks to cards = [(6, 0, false)], most = 1, bounds = (2, 0), asks = Least, apart = true

@@ -15,9 +15,11 @@ use crate::turn::{MAX_HAND_SIZE, POISON_LOSS};
 
 mod commander;
 mod companion;
+mod delve;
 mod ruleset;
 
 pub use commander::Commander;
+pub use delve::Delve;
 pub use ruleset::RuleSet;
 
 /// Why a deck is not legal in a format.
@@ -134,7 +136,7 @@ pub enum ExtraZone {
 
 /// Format-specific rules. A game reads the ones its table can override through [`RuleSet`], never from here.
 ///
-/// [`Normal`] and [`Commander`] implement it: Commander adds a command zone, commanders, colour identity, a tax on casting a commander and a [`loss_condition`](FormatRules::loss_condition) for commander damage.
+/// [`Normal`], [`Commander`] and [`Delve`] implement it: Commander adds a command zone, commanders, colour identity, a tax on casting a commander and a [`loss_condition`](FormatRules::loss_condition) for commander damage.
 pub trait FormatRules: Debug + Send + Sync {
     /// Short stable name, hashed into the game state.
     fn name(&self) -> &'static str;

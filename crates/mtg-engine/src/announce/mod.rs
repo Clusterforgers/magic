@@ -22,6 +22,7 @@ mod e15g_paid_end;
 mod face;
 pub(crate) mod foretell;
 mod legality;
+mod look_ahead;
 mod modes;
 mod modifiers;
 mod mp6_paid_less;

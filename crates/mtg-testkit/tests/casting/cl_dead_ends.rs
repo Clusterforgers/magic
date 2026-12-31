@@ -1,4 +1,4 @@
-//! Goal: among targets that depend on each other, exactly the ones after which the later ones can still be chosen are offered and the others are barred with a reason, whatever the chain asks (another one, the same controller, the same name, up to one) and whatever lies on the table, so that no choice offered ends the cast (CR 601.2c); a board of a hundred creatures is judged as well in no more than a moment.
+//! Goal: among targets that depend on each other, exactly the ones after which the later ones can still be chosen are offered and the others are barred with a reason, whatever the chain asks (another one, the same controller, the same name, up to one) and whatever lies on the table, so that no choice offered ends the cast (CR 601.2c); a board of hundreds of creatures is judged whole in no more than a moment.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -278,20 +278,30 @@ const WORST: [Wanted; 3] = [
 ];
 
 #[rstest]
-#[case::no_third_for_any(vec![fifty(0), fifty(50)])]
-#[case::a_third_for_two_of_them(vec![fifty(0), fifty(49)])]
-#[case::a_third_for_all(vec![vec![0; 50], vec![1; 50]])]
-fn a_hundred_creatures_are_judged_in_a_moment(#[case] boards: Vec<Vec<usize>>) {
-    let (mut driver, _) = table(&WORST, &boards);
+#[case::no_third_for_any(&WORST, vec![fifty(0), fifty(50)])]
+#[case::a_third_for_two_of_them(&WORST, vec![fifty(0), fifty(49)])]
+#[case::a_third_for_one_of_each(&WORST, vec![[fifty(0), vec![7]].concat(), fifty(50)])]
+#[case::a_third_for_all(&WORST, vec![vec![0; 50], vec![1; 50]])]
+#[case::a_player_with_one_among_a_thousand(&[ANY, BESIDE], vec![vec![0; 600], vec![1; 600], vec![2]])]
+fn a_large_board_is_judged_whole_and_in_a_moment(
+    #[case] chain: &'static [Wanted],
+    #[case] boards: Vec<Vec<usize>>,
+) {
+    let (mut driver, creatures) = table(chain, &boards);
+    let open: Vec<ObjectId> = {
+        let may = creatures.iter().filter(|one| chain[0].takes(&[], **one));
+        let open = may.filter(|one| completes(chain, &creatures, &[Some(**one)]));
+        let mut ids: Vec<_> = open.map(|one| one.id).collect();
+        ids.sort_unstable();
+        ids
+    };
     let begun = Instant::now();
-    if driver.begin_cast("Chain").is_ok() {
-        let first = asked(&driver).unwrap().legal[0];
-        // Past the bound of the search a target that ends the cast is refused as it is chosen, and the question stays.
-        if driver.choose_targets(&[first]).is_err() {
-            assert_eq!(asked(&driver).unwrap().spec, 0);
-        }
-    }
+    let castable = driver.begin_cast("Chain").is_ok();
     let took = begun.elapsed();
     eprintln!("{took:?}");
+    assert_eq!(castable, !open.is_empty());
+    if castable {
+        assert_eq!(ids(asked(&driver).unwrap().legal.iter()), open);
+    }
     assert!(took < Duration::from_secs(2), "{took:?}");
 }

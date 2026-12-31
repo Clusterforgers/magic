@@ -197,7 +197,7 @@ Rules:
 
 Bound: each debug build compares what is kept with a fresh result at every reading, so the bot games of the `fuzz` families prove it.
 
-- `layers/changed.rs` holds which events work out one permanent and which all. `layers/still/walk.rs` plays every static ability of the corpus whose reads are named over a random run of events and compares each reading with a new pass.
+- `layers/changed.rs` holds which events work out one permanent and which all. `layers/still/walk.rs` plays every static ability of the corpus whose reads are named over a random run of events and compares each reading with a new pass. A second walk puts what looks at cards elsewhere beside cards that measure hands, lands and life totals there.
 - `tests/game/playout_copies.rs` plays copies that leave options out beside the whole game. Proptests compare tokens that come together, the mana of random sources under random rules and the copies of a state with the same worked out one by one.
 - The `cost` family of `mtg-testkit` bounds the allocations one more permanent alike adds in a debug build, whose slow twins it counts too: a source of mana 20 an answer, a token 51 and a creature destroyed 7.
 

@@ -10,6 +10,7 @@ use mtg_cards::value::{Amount, CastWay, Cmp, StatKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
+use super::in_turn::{Chain, List, Read, Search, apart_from, reads_of};
 use super::{Choice, Choices, Target};
 use crate::abilities::Cause;
 use crate::answers::Outcome;
@@ -38,8 +39,10 @@ fn before_x(spec: &TargetSpec) -> TargetSpec {
     }
 }
 
-/// The most choices of earlier targets [`unmet_in_turn`] tries before it takes the specifications for met.
-const TRIED: usize = 64;
+/// The most lists of targets [`unmet_in_turn`] works out before it takes the specifications for met.
+const LISTS: usize = 1 << 11;
+/// The most targets it tries.
+const TRIED: usize = 1 << 16;
 
 /// The first of `specs` that no choice of the targets before it can meet, `x` being the X announced, if it is (CR 601.2c):
 /// one with too few legal targets, or one that asks for another target, or one that shares something with an earlier
@@ -60,8 +63,7 @@ pub(crate) fn unmet_in_turn(
         relaxed = specs.iter().map(before_x).collect();
         &relaxed
     };
-    let options = |index: usize, earlier: Option<&[Vec<Target>]>| {
-        let spec = specs.get(index)?;
+    let options = |spec: &TargetSpec, index: usize, earlier: Option<&[Vec<Target>]>| {
         options_for(
             state,
             source,
@@ -82,7 +84,8 @@ pub(crate) fn unmet_in_turn(
         let told = specs
             .get(*index)
             .and_then(|spec| can_be_met(state, source, controller, spec, cause, x, by));
-        let listed = || options(*index, None).is_some();
+        let listed =
+            || (specs.get(*index)).is_some_and(|spec| options(spec, *index, None).is_some());
         debug_assert!(told.is_none_or(|met| met == listed()), "{specs:?}");
         !told.unwrap_or_else(listed)
     };
@@ -92,48 +95,44 @@ pub(crate) fn unmet_in_turn(
     let last = specs
         .iter()
         .rposition(|spec| !earlier_read(spec).is_empty())?;
-    // Which target is chosen matters only where a later specification reads it.
-    let read: Vec<usize> = specs.iter().flat_map(earlier_read).collect();
-    // Each choice of the targets so far, the next specification asked with it.
-    let mut open: Vec<Vec<Vec<Target>>> = vec![Vec::new()];
-    let mut furthest = 0;
-    for _ in 0..TRIED {
-        let Some(taken) = open.pop() else {
-            return Some(furthest);
-        };
-        let at = taken.len();
-        if at > last {
-            return None;
-        }
-        furthest = furthest.max(at);
-        let Some(asked) = options(at, Some(&taken)) else {
-            continue;
-        };
-        let fewest = usize::try_from(asked.min).unwrap_or(usize::MAX);
-        let next = |chosen: Vec<Target>| {
-            let mut more = taken.clone();
-            more.push(chosen);
-            more
-        };
-        match fewest {
-            // The rest is asked with one target too, in case it is about that target.
-            0 | 1 => {
-                let some = if read.contains(&at) {
-                    asked.legal.len()
-                } else {
-                    usize::from(!asked.legal.is_empty())
-                };
-                let ones = asked.legal.iter().take(some).rev();
-                open.extend(ones.map(|target| next(vec![*target])));
-                if fewest == 0 {
-                    open.push(next(Vec::new()));
-                }
-            }
-            // Which of many sets leaves enough is not looked for.
-            _ => return None,
-        }
+    let apart: Vec<TargetSpec> = specs.iter().map(without_apart).collect();
+    let chain = InTurn {
+        state,
+        specs,
+        list: |earlier: &[Vec<Target>], index: usize| {
+            options(apart.get(index)?, index, Some(earlier))
+        },
+    };
+    Search::new(chain, last, LISTS, TRIED).dead_end(&mut Vec::new())
+}
+
+/// The specifications of one ability or mode, whose questions `list` makes.
+struct InTurn<'a, F> {
+    state: &'a GameState,
+    specs: &'a [TargetSpec],
+    list: F,
+}
+
+impl<F: Fn(&[Vec<Target>], usize) -> Option<TargetOptions>> Chain for InTurn<'_, F> {
+    fn list(&self, earlier: &[Vec<Target>], index: usize) -> Option<List> {
+        (self.list)(earlier, index).map(|options| List::of(options, false))
     }
-    None
+
+    fn reads(&self, earlier: &[Vec<Target>], index: usize) -> Vec<Read> {
+        reads_of(self.state, &self.specs[index], 0, earlier)
+    }
+
+    fn taken(&self, earlier: &[Vec<Target>], index: usize) -> Vec<Target> {
+        apart_from(&self.specs[index], 0, earlier)
+    }
+
+    fn is_read(&self, index: usize) -> bool {
+        (self.specs.iter()).any(|spec| earlier_read(spec).contains(&index))
+    }
+
+    fn is_open(&self, _: usize) -> bool {
+        false
+    }
 }
 
 /// The kind of ability that targets with `rules` (hexproof from activated and triggered abilities, CR 702.11d); `None`
@@ -1189,6 +1188,75 @@ pub(crate) fn earlier_read(spec: &TargetSpec) -> Vec<usize> {
     found
 }
 
+/// What a specification reads of a target chosen before it, besides that it is another one ([`is_apart`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum ReadOf {
+    /// Nothing.
+    Nothing,
+    /// Who controls it.
+    Controller,
+    /// Which one it is.
+    Itself,
+}
+
+/// What `spec` reads of the target of the specification at `earlier`.
+pub(crate) fn read_of(spec: &TargetSpec, earlier: usize) -> ReadOf {
+    fn of_pred(pred: &Pred, earlier: usize) -> ReadOf {
+        let here = |by: &Ref| matches!(by, Ref::Target(index) if usize::from(*index) == earlier);
+        match pred {
+            Pred::ControlledBy(Ref::ControllerOf(by)) if here(by) => ReadOf::Controller,
+            _ if names_apart(pred) => ReadOf::Nothing,
+            _ => {
+                let mut found = Vec::new();
+                earlier_targets(pred, &mut found);
+                if found.contains(&earlier) {
+                    ReadOf::Itself
+                } else {
+                    ReadOf::Nothing
+                }
+            }
+        }
+    }
+    fn of_kind(what: &Targetable, earlier: usize) -> ReadOf {
+        match what {
+            Targetable::Object(selector) => (selector.0.iter())
+                .map(|pred| of_pred(pred, earlier))
+                .max()
+                .unwrap_or(ReadOf::Nothing),
+            Targetable::Another { what, .. } => of_kind(what, earlier),
+            _ => ReadOf::Itself,
+        }
+    }
+    if earlier_read(spec).contains(&earlier) {
+        of_kind(&spec.what, earlier)
+    } else {
+        ReadOf::Nothing
+    }
+}
+
+/// Whether the predicate says "another target" than an earlier one.
+fn names_apart(pred: &Pred) -> bool {
+    matches!(pred, Pred::Not(inner) if matches!(&**inner, Pred::Is(Ref::Target(_))))
+}
+
+/// `spec` without what makes its target another one than those before it ([`is_apart`]).
+pub(crate) fn without_apart(spec: &TargetSpec) -> TargetSpec {
+    fn kind_without_apart(what: &Targetable) -> Targetable {
+        match what {
+            Targetable::Another { what, .. } => kind_without_apart(what),
+            Targetable::Object(selector) => {
+                let kept = selector.0.iter().filter(|pred| !names_apart(pred));
+                Targetable::Object(Selector(kept.cloned().collect()))
+            }
+            other => other.clone(),
+        }
+    }
+    TargetSpec {
+        what: kind_without_apart(&spec.what),
+        ..spec.clone()
+    }
+}
+
 /// The earlier targets the predicate is about, by the place of their specification, added to `found`.
 fn earlier_targets(pred: &Pred, found: &mut Vec<usize>) {
     fn of(by: &Ref, found: &mut Vec<usize>) {
@@ -1241,15 +1309,21 @@ fn earlier_targets(pred: &Pred, found: &mut Vec<usize>) {
 
 /// Whether `spec` asks for another target than the one of the specification `earlier`.
 pub(crate) fn is_apart(spec: &TargetSpec, earlier: usize) -> bool {
-    let named = |index: &u8| usize::from(*index) == earlier;
-    match &spec.what {
-        Targetable::Another { earlier, .. } => earlier.iter().any(named),
-        Targetable::Object(selector) => selector.0.iter().any(|pred| {
-            matches!(pred, Pred::Not(inner)
-                if matches!(&**inner, Pred::Is(Ref::Target(index)) if named(index)))
-        }),
-        _ => false,
+    fn kind_is_apart(what: &Targetable, earlier: usize) -> bool {
+        let named = |index: &u8| usize::from(*index) == earlier;
+        match what {
+            Targetable::Another {
+                what,
+                earlier: from,
+            } => from.iter().any(named) || kind_is_apart(what, earlier),
+            Targetable::Object(selector) => selector.0.iter().any(|pred| {
+                matches!(pred, Pred::Not(inner)
+                    if matches!(&**inner, Pred::Is(Ref::Target(index)) if named(index)))
+            }),
+            _ => false,
+        }
     }
+    kind_is_apart(&spec.what, earlier)
 }
 
 /// Whether the predicate is about an earlier target.

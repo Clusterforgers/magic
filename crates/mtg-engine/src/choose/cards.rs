@@ -4,6 +4,8 @@
 //! all and is not asked; any other is asked, the answer is logged as `ChoiceMade` and the step runs again and reads
 //! it from the journal (`docs/cards-dsl.md`, Execution).
 
+use std::collections::BTreeMap;
+
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
@@ -115,10 +117,10 @@ impl CardsOptions {
     }
 
     /// `cards` when they are a set the total allows, else that set filled up from the others offered, one of each group,
-    /// until it makes the total; none when no set does. For a total that no card at all answers too.
-    fn total_or_none(&self, total: &CardsTotal, cards: Vec<ObjectId>) -> Vec<ObjectId> {
-        if check(self, &cards).is_ok() {
-            return cards;
+    /// until it makes the total; `None` when no set does.
+    fn making_total(&self, total: &CardsTotal, cards: &[ObjectId]) -> Option<Vec<ObjectId>> {
+        if check(self, cards).is_ok() {
+            return Some(cards.to_vec());
         }
         let most = i64::from(total.most);
         let mut taken: Vec<ObjectId> = Vec::new();
@@ -147,13 +149,72 @@ impl CardsOptions {
             }
         }
         if check(self, &taken).is_ok() {
-            taken
+            Some(taken)
         } else {
-            Vec::new()
+            self.reaching(total, cards)
         }
     }
 
-    /// `cards` with the ones of the greatest value left out until the rest fit the total, if the options have one. An
+    /// The smallest set of the cards offered, no fewer than the fewest, that makes the total, one of each group, `cards`
+    /// before the others; `None` when no set does.
+    fn reaching(&self, total: &CardsTotal, cards: &[ObjectId]) -> Option<Vec<ObjectId>> {
+        /// The most different sums and numbers of cards kept.
+        const SUMS: usize = 1 << 12;
+        let most = i64::from(total.most);
+        let mut order: Vec<usize> = Vec::new();
+        for at in self.places(cards).chain(0..self.from.len()) {
+            if !order.contains(&at) {
+                order.push(at);
+            }
+        }
+        let mut apart: Vec<Vec<usize>> = Vec::new();
+        for at in &order {
+            let group = self.groups.get(*at);
+            let alike = (apart.iter_mut()).find(|one| {
+                group.is_some() && one.first().and_then(|one| self.groups.get(*one)) == group
+            });
+            match alike {
+                Some(alike) => alike.push(*at),
+                None => apart.push(vec![*at]),
+            }
+        }
+        // The first places that make each sum, or each set of kinds, with each number of cards.
+        let mut sums: BTreeMap<(usize, i64), Vec<usize>> = BTreeMap::from([((0, 0), Vec::new())]);
+        let fewest = usize::try_from(self.min).unwrap_or(usize::MAX);
+        let greatest = usize::try_from(self.max).unwrap_or(usize::MAX);
+        let made = |places: &[usize]| total.made(places.iter().copied());
+        let makes = |places: &[usize]| {
+            places.len() >= fewest && (made(places) == most || !total.exact && made(places) > most)
+        };
+        for alike in &apart {
+            for ((count, sum), places) in sums.clone() {
+                if count >= greatest || !total.exact && makes(&places) {
+                    continue;
+                }
+                for at in alike {
+                    let next = if total.kinds.is_empty() {
+                        let next = sum + i64::from(total.values.get(*at).copied().unwrap_or(0));
+                        if total.exact { next } else { next.min(most) }
+                    } else {
+                        sum | i64::from(total.kinds.get(*at).copied().unwrap_or(0))
+                    };
+                    let key = (count + 1, next);
+                    if sums.len() < SUMS && !sums.contains_key(&key) {
+                        let mut more = places.clone();
+                        more.push(*at);
+                        sums.insert(key, more);
+                    }
+                }
+            }
+        }
+        let set = sums.into_values().find(|places| makes(places))?;
+        let set: Vec<ObjectId> = set.into_iter().map(|at| self.from[at]).collect();
+        check(self, &set).is_ok().then_some(set)
+    }
+
+    /// `cards` with the ones of the greatest value left out until the rest fit the total, if the options have one, or the
+    /// least of the cards offered where that leaves too few. A total
+    /// to reach is filled up to it from the other cards offered, and `cards` stay as they are when nothing reaches it. An
     /// exact total takes a set that makes it, as many of `cards` first as it can, then other cards offered; `cards` as
     /// they are when no set of at least the fewest cards makes it. A total that no card at all answers too takes a set that
     /// makes it or none.
@@ -162,7 +223,10 @@ impl CardsOptions {
             return cards;
         };
         if total.or_none {
-            return self.total_or_none(total, cards);
+            return self.making_total(total, &cards).unwrap_or_default();
+        }
+        if total.least {
+            return self.making_total(total, &cards).unwrap_or(cards);
         }
         let value = |card: &ObjectId| {
             self.from
@@ -181,10 +245,10 @@ impl CardsOptions {
             let values: Vec<i64> = order.iter().map(value).collect();
             // The set takes every zero value it can, so it is empty only when no card of value 0 is offered.
             return making(&values, i64::from(total.most))
-                .filter(|taken| u32::try_from(taken.len()).is_ok_and(|took| took >= self.min))
-                .map_or(cards, |taken| {
-                    taken.into_iter().map(|at| order[at]).collect()
-                });
+                .map(|taken| taken.into_iter().map(|at| order[at]).collect())
+                .filter(|taken: &Vec<ObjectId>| check(self, taken).is_ok())
+                .or_else(|| self.reaching(total, &cards))
+                .unwrap_or(cards);
         }
         while cards.iter().map(value).sum::<i64>() > i64::from(total.most) {
             let Some(at) = (0..cards.len()).max_by_key(|at| value(&cards[*at])) else {
@@ -192,36 +256,57 @@ impl CardsOptions {
             };
             cards.remove(at);
         }
-        cards
+        if check(self, &cards).is_ok() {
+            return cards;
+        }
+        // Too few are left, or two of one group: the least of each group leave the most room.
+        let mut order: Vec<usize> = (0..self.from.len()).collect();
+        order.sort_by_key(|at| total.values.get(*at));
+        let mut set = first_of_each(&order, |at| {
+            Some(
+                self.groups
+                    .get(at)
+                    .map_or((None, at), |group| (Some(*group), 0)),
+            )
+        });
+        set.truncate(usize::try_from(self.min).unwrap_or(usize::MAX));
+        let set: Vec<ObjectId> = set.into_iter().map(|at| self.from[at]).collect();
+        if check(self, &set).is_ok() {
+            set
+        } else {
+            cards
+        }
     }
 
-    /// The options cut to the first card of each group, or to cards that stand for as many kinds as can be, so any pick
-    /// of them is legal; unchanged without groups and kinds.
+    /// The options cut to the first card of each group (the greatest for a total to reach), or to cards that stand for as
+    /// many kinds as can be, so any pick of them is legal; unchanged without groups and kinds.
     #[must_use]
     pub fn one_per_group(&self) -> CardsOptions {
         if !self.kinds.is_empty() {
-            let from: Vec<ObjectId> = (super::kinds::most_together(&self.kinds).into_iter())
-                .filter_map(|at| self.from.get(at).copied())
-                .collect();
-            return CardsOptions {
-                from,
-                kinds: Vec::new(),
-                ..self.clone()
-            };
+            return self.cut(&super::kinds::most_together(&self.kinds));
         }
         if self.groups.is_empty() {
             return self.clone();
         }
-        let mut seen: Vec<u32> = Vec::new();
-        let mut from = Vec::new();
-        let mut kept = Vec::new();
-        for (at, (card, group)) in self.from.iter().zip(&self.groups).enumerate() {
-            if !seen.contains(group) {
-                seen.push(*group);
-                from.push(*card);
-                kept.push(at);
+        let reach = self.total.as_ref().filter(|total| total.least);
+        let worth = |at: usize| reach.map_or(0, |total| total.made(std::iter::once(at)));
+        let mut kept: Vec<usize> = Vec::new();
+        for (at, group) in self.groups.iter().enumerate().take(self.from.len()) {
+            let alike = |one: &&mut usize| self.groups.get(**one) == Some(group);
+            match kept.iter_mut().find(alike) {
+                None => kept.push(at),
+                Some(one) if worth(at) > worth(*one) => *one = at,
+                Some(_) => {}
             }
         }
+        self.cut(&kept)
+    }
+
+    /// The options with the cards at the places `kept` alone, which no group and no kind keeps apart any more.
+    fn cut(&self, kept: &[usize]) -> CardsOptions {
+        let from: Vec<ObjectId> = (kept.iter())
+            .filter_map(|at| self.from.get(*at).copied())
+            .collect();
         // The values of a total follow the cards kept.
         let total = self.total.as_ref().map(|total| {
             Box::new(CardsTotal {
@@ -465,27 +550,53 @@ pub(crate) struct Selection {
     pub(crate) text: String,
 }
 
-/// The fewest and the most cards of `selection` that can be taken together: no two of one name or group, and within the
-/// most of `total`; a total to reach sets no most.
+/// The fewest and the most cards of `selection` that can be taken together: no two of one name or group, each for a kind of
+/// its own, and within the most of `total`; a total to reach sets no most.
 pub(crate) fn bounds_together(
     state: &crate::state::GameState,
     selection: &Selection,
     total: Option<&CardsTotal>,
 ) -> (usize, usize) {
-    let mut most = selection.max.min(selection.from.len());
+    let limit = total.filter(|total| !total.exact && !total.least && total.kinds.is_empty());
+    let value = |at: usize| {
+        let value = limit.and_then(|total| total.values.get(at));
+        value.copied().unwrap_or(0)
+    };
+    // One card of each name and of each group, the one that leaves most of the total to the others.
+    let mut kept: Vec<usize> = (0..selection.from.len()).collect();
+    kept.sort_by_key(|at| value(*at));
     if selection.one_per_name {
-        most = most.min(names_among(state, &selection.from));
+        let name = |at: usize| {
+            let object = selection.from.get(at).and_then(|id| state.object(*id));
+            object.map(|object| object.card().name.as_str())
+        };
+        kept = first_of_each(&kept, name);
     }
     if !selection.groups.is_empty() {
-        let mut seen: Vec<u32> = selection.groups.clone();
-        seen.sort_unstable();
-        seen.dedup();
-        most = most.min(seen.len());
+        kept = first_of_each(&kept, |at| selection.groups.get(at).copied());
     }
-    if let Some(total) = total.filter(|total| !total.exact && !total.least) {
-        most = most.min(fit_together(&total.values, total.most));
+    let mut most = selection.max.min(kept.len());
+    if !selection.kinds.is_empty() {
+        most = most.min(super::kinds::most_together(&selection.kinds).len());
+    }
+    if let Some(total) = limit {
+        let values: Vec<i32> = kept.iter().map(|at| value(*at)).collect();
+        most = most.min(fit_together(&values, total.most));
     }
     (selection.min.min(most), most)
+}
+
+/// The first of `places` with each key; those with none are left out.
+fn first_of_each<K: PartialEq>(places: &[usize], key: impl Fn(usize) -> Option<K>) -> Vec<usize> {
+    let mut seen: Vec<K> = Vec::new();
+    let new = |at: &usize| {
+        let Some(key) = key(*at).filter(|key| !seen.contains(key)) else {
+            return false;
+        };
+        seen.push(key);
+        true
+    };
+    places.iter().copied().filter(new).collect()
 }
 
 /// How many of `values`, the least first, add up to at most `most`.
@@ -1104,5 +1215,168 @@ mod or_none_tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod total_tests {
+    //! Goal: whatever a choice of cards asks of a total (at most, exactly, at least, that or none, a number of kinds) and of the cards beside it (one of each group, one for each kind, a fewest and a most), a pick is fitted to a legal answer exactly when some set is one, the cut to one card of each group leaves such a set whenever a total is to be reached, and the bounds a question names are those the sets have, never more; each is held against every set of the cards.
+    use proptest::prelude::*;
+
+    use super::*;
+    use crate::fixtures::{creature, state};
+    use crate::zones::Zone;
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Asks {
+        Most,
+        Exact,
+        Least,
+        ExactOrNone,
+        LeastOrNone,
+    }
+
+    fn total(asks: Asks, most: i32, values: &[i32], kinds: &[u32]) -> CardsTotal {
+        CardsTotal {
+            most,
+            exact: matches!(asks, Asks::Exact | Asks::ExactOrNone),
+            least: matches!(asks, Asks::Least | Asks::LeastOrNone),
+            or_none: matches!(asks, Asks::ExactOrNone | Asks::LeastOrNone),
+            values: values.to_vec(),
+            kinds: kinds.to_vec(),
+            stat: "power".into(),
+        }
+    }
+
+    /// Every set of the places of `count` cards.
+    fn sets(count: usize) -> impl Iterator<Item = Vec<usize>> {
+        (0u32..1 << count).map(move |set| (0..count).filter(|at| set >> at & 1 == 1).collect())
+    }
+
+    proptest! {
+        #[test]
+        fn a_pick_is_fitted_exactly_when_some_set_is_legal(
+            cards in proptest::collection::vec((0i32..7, 0u32..3, any::<bool>()), 1..7),
+            most in 1i32..12,
+            bounds in (0u32..3, 0u32..5),
+            asks in prop_oneof![
+                Just(Asks::Most), Just(Asks::Exact), Just(Asks::Least), Just(Asks::ExactOrNone),
+                Just(Asks::LeastOrNone)
+            ],
+            apart in any::<bool>(),
+        ) {
+            let values: Vec<i32> = cards.iter().map(|card| card.0).collect();
+            let options = CardsOptions {
+                source: ObjectId(99),
+                from: (1..=cards.len() as u64).map(ObjectId).collect(),
+                min: bounds.0,
+                max: bounds.0 + bounds.1,
+                text: String::new(),
+                can_cancel: false,
+                one_per_name: false,
+                total: Some(Box::new(total(asks, most, &values, &[]))),
+                groups: if apart { cards.iter().map(|card| card.1).collect() } else { Vec::new() },
+                kinds: Vec::new(),
+                targeted: Box::default(),
+            };
+            let picked: Vec<ObjectId> = (options.from.iter().zip(&cards))
+                .filter(|(_, card)| card.2)
+                .map(|(id, _)| *id)
+                .collect();
+            let legal = |options: &CardsOptions| {
+                sets(options.from.len()).any(|set| {
+                    let cards: Vec<ObjectId> = set.iter().map(|at| options.from[*at]).collect();
+                    check(options, &cards).is_ok() && (!cards.is_empty() || asks == Asks::Most)
+                })
+            };
+            let fitted = options.within_total(picked.clone());
+            let or_none = matches!(asks, Asks::ExactOrNone | Asks::LeastOrNone);
+            if legal(&options) {
+                prop_assert!(check(&options, &fitted).is_ok(), "{fitted:?}");
+                let none = asks == Asks::Most || picked.is_empty() && or_none;
+                prop_assert!(!fitted.is_empty() || none, "none of {options:?}");
+            } else if asks != Asks::Most {
+                prop_assert_eq!(fitted, if or_none { Vec::new() } else { picked });
+            }
+            // The greatest of each group reach what any of them do.
+            let cut = options.one_per_group();
+            if matches!(asks, Asks::Least | Asks::LeastOrNone) && cut.min == options.min {
+                prop_assert_eq!(legal(&cut), legal(&options));
+            }
+        }
+
+        #[test]
+        fn the_bounds_are_those_of_the_sets_that_go_together(
+            cards in proptest::collection::vec((0i32..6, 0u32..3, 0u32..3, 1u32..8), 0..7),
+            most in 0i32..12,
+            wanted in (0usize..4, 0usize..5),
+            asks in prop_oneof![Just(None), Just(Some(Asks::Most)), Just(Some(Asks::Least)), Just(Some(Asks::Exact))],
+            rule in 0u8..4,
+        ) {
+            let hand = cards.iter().map(|card| creature(&format!("Card {}", card.2), 1, 1)).collect();
+            let game = state(vec![hand, vec![]], vec![vec![], vec![]]);
+            let from: Vec<ObjectId> = game.zone(Zone::Hand(PlayerId(0))).to_vec();
+            let selection = Selection {
+                one_per_name: rule == 1,
+                groups: if rule == 2 { cards.iter().map(|card| card.1).collect() } else { Vec::new() },
+                kinds: if rule == 3 { cards.iter().map(|card| card.3).collect() } else { Vec::new() },
+                player: PlayerId(0),
+                from,
+                min: wanted.0,
+                max: wanted.0 + wanted.1,
+                text: String::new(),
+            };
+            let values: Vec<i32> = cards.iter().map(|card| card.0).collect();
+            let asked = asks.map(|asks| total(asks, most, &values, &[]));
+            let limit = asked.clone().filter(|total| !total.exact && !total.least);
+            let options = CardsOptions {
+                source: ObjectId(99),
+                from: selection.from.clone(),
+                min: 0,
+                max: u32::try_from(selection.max).unwrap(),
+                text: String::new(),
+                can_cancel: false,
+                one_per_name: selection.one_per_name,
+                total: limit.map(Box::new),
+                groups: selection.groups.clone(),
+                kinds: selection.kinds.clone(),
+                targeted: Box::default(),
+            };
+            let together = sets(cards.len())
+                .map(|set| set.iter().map(|at| options.from[*at]).collect::<Vec<_>>())
+                .filter(|set| check(&options, set).is_ok())
+                .filter(|set| !selection.one_per_name || check_names(&game, set).is_ok())
+                .map(|set| set.len())
+                .max()
+                .unwrap_or(0);
+            // A most of the total and kinds of their own are bounded apart from each other.
+            let found = bounds_together(&game, &selection, asked.as_ref());
+            if rule == 3 && options.total.is_some() {
+                prop_assert!(found.1 >= together);
+            } else {
+                prop_assert_eq!(found, (selection.min.min(together), together));
+            }
+        }
+    }
+
+    #[test]
+    fn the_values_of_a_total_follow_the_cards_that_stand_for_the_kinds() {
+        let options = CardsOptions {
+            source: ObjectId(99),
+            from: (1..=3).map(ObjectId).collect(),
+            min: 0,
+            max: 3,
+            text: String::new(),
+            can_cancel: false,
+            one_per_name: false,
+            total: Some(Box::new(total(Asks::Most, 4, &[9, 1, 2], &[]))),
+            groups: Vec::new(),
+            kinds: vec![0, 1, 2],
+            targeted: Box::default(),
+        };
+        let cut = options.one_per_group();
+        assert_eq!(cut.from, [ObjectId(2), ObjectId(3)]);
+        assert_eq!(cut.max, 2);
+        assert_eq!(cut.total.unwrap().values, [1, 2]);
     }
 }

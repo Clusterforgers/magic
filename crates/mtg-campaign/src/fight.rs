@@ -163,7 +163,7 @@ impl FightPlan {
 
     /// `setup` (one deck for each seat: the heroes', then [`FightPlan::boss_deck`]) made into this fight: its house
     /// rules, the relics, commander upgrades and boss cards in the command zones, the heroes' Spirit emblem, the boss's
-    /// phases, satchel, sheet and opening-hand rule (7 cards with 2 to 4 lands, no mulligan). The boss's deck is no
+    /// phases, satchel, sheet and opening-hand rule (7 cards with 2 to 4 lands, no mulligan) and the format of a fight ([`mtg_engine::format::Delve`]). The boss's deck is no
     /// Commander deck, so the decks are not checked against the format.
     pub fn apply(&self, content: &Content, setup: GameSetup) -> Result<GameSetup, CampaignError> {
         if setup.players.len() != self.seats() {
@@ -207,6 +207,7 @@ impl FightPlan {
         boss.boss_sheet = Some(std::sync::Arc::new(self.boss.sheet(content)?));
         boss.personality = self.boss.personality;
         boss.duo_cap = self.boss.duo_cap;
+        setup.format = std::sync::Arc::new(mtg_engine::format::Delve);
         setup.validate_decks = false;
         Ok(setup)
     }

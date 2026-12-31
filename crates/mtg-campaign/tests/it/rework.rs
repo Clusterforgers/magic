@@ -260,6 +260,37 @@ fn a_reworked_boss_seat_takes_the_opening_land_rule_and_its_emblems(#[values(1, 
 }
 
 #[rstest]
+fn a_heros_first_mulligan_is_free_alone_and_with_partners_unless_a_rule_sets_it(
+    #[values(1, 2, 3)] heroes: usize,
+    #[values(None, Some(0), Some(2))] set: Option<u32>,
+) {
+    let content = content().unwrap();
+    let plan = reworked_run(heroes, 0)
+        .fight_plan(content)
+        .unwrap()
+        .unwrap();
+    let land = || mtg_testkit::cards::land(mtg_core::color::Color::Green);
+    let mut decks: Vec<Vec<_>> = (0..heroes)
+        .map(|_| (0..40).map(|_| land()).collect())
+        .collect();
+    decks.push(crate::common::boss_deck(&plan));
+    let setup =
+        mtg_engine::GameSetup::new(std::sync::Arc::new(mtg_engine::format::Commander), 4, decks)
+            .with_house_rules(mtg_core::house::HouseRules {
+                free_mulligans: set,
+                ..mtg_core::house::HouseRules::default()
+            });
+    let engine = mtg_engine::Engine::new(plan.apply(content, setup).unwrap()).unwrap();
+    let mulligans = engine.state().ruleset();
+    for seat in (0..heroes).map(mtg_core::ids::PlayerId::from_index) {
+        assert_eq!(
+            mulligans.mulligan_rule(seat).free_mulligans,
+            set.unwrap_or(1)
+        );
+    }
+}
+
+#[rstest]
 #[case::retired("waking_earth")]
 #[case::in_the_pool("bloodlust")]
 fn a_stored_fight_still_plays_the_modifier_it_rolled(#[case] stored_id: &str) {

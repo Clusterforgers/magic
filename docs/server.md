@@ -145,7 +145,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 - `house_rules` (`HouseRules`, [engine.md](engine.md), House rules) is optional per rule; an absent rule keeps the format's. A value out of range or a handicap beyond `seats` is 400 `invalid_request` with the rule in `field` (`handicaps[1].starting_life`); an unknown rule or wrong type is 400 without one.
 - The rules are part of `GameRecipe`, left out while none is set. Resume and replay play under them; a stored recipe with rules out of range fails with `RecipeError::Setup`.
-- A recipe without `free_mulligans` stands for one in Commander and none in Normal, whatever its seats. The stored form of a game whose table has another number (CR 103.5c) names it (`GameRecipe::to_stored`), and an older one keeps its own as a house rule (`GameRecipe::from_stored`).
+- A recipe without `free_mulligans` stands for one in Commander and none in Normal, whatever its seats; a boss fight has one at any size (`format::Delve`). The stored form of a game whose table has another number (CR 103.5c) names it (`GameRecipe::to_stored`), and an older one keeps its own as a house rule (`GameRecipe::from_stored`).
 - The deck check of the lobby is judged under them ([deck-check.md](deck-check.md), The engine's check). Every seat sees the rules.
 
 ## Accounts

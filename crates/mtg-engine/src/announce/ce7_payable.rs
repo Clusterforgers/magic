@@ -78,6 +78,17 @@ pub(super) fn cap_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut Target
         .map(|most| Box::new(Ce7Fewer::PaidFor(most)));
 }
 
+/// Whether the targets change what the spell or ability costs beyond a reduction, or when it may be cast.
+pub(super) fn reads_targets(ctx: &Ctx<'_>) -> bool {
+    needs_a_target_for_flash(ctx)
+        || taxed_for_each(ctx)
+        || match ctx.what {
+            What::Spell(spell) => super::modifiers::ce8_taxes_targets(ctx, *spell),
+            What::Ability(_) => crate::activation_kind::ce8_taxes_targets(ctx.state),
+            _ => false,
+        }
+}
+
 /// Leaves out the targets with which the spell could not be cast at this time (CR 601.2e), and says so.
 pub(super) fn flash_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut TargetOptions) {
     if options.max != 1 || !needs_a_target_for_flash(ctx) {

@@ -7,6 +7,7 @@ use mtg_cards::refs::{TargetSpec, Targetable};
 use mtg_cards::value::CastWay;
 use mtg_core::ids::PlayerId;
 
+use super::look_ahead::look_ahead;
 use super::{Ctx, Done, Next, What, Work, r5509_flagbearer, r5523_x_cap, total};
 use crate::attach;
 use crate::choose::{
@@ -118,6 +119,32 @@ fn payable_targets(ctx: &Ctx<'_>, choices: &Choices, specs: usize, options: &mut
     }
 }
 
+/// Whether what a specification offers hangs on more of the targets before it than it says: on the price of the spell or
+/// ability, which may read them all, on the time the spell may be cast at, on a Flagbearer or on the players the other modes
+/// target.
+pub(super) fn hangs_on_every_target(ctx: &Ctx<'_>, choices: &Choices, asked: &Asked) -> bool {
+    if r5523_x_cap::r116_x_of_targets(ctx).is_some()
+        || super::ce7_payable::reads_targets(ctx)
+        || r5509_flagbearer::r5509_bound(ctx.state, ctx.player)
+        || asked.specs.iter().any(|spec| spec.divide.is_some())
+        || different_players(ctx)
+    {
+        return true;
+    }
+    let reads = match ctx.what {
+        What::Spell(_) => ctx.state.possible.costs,
+        What::Ability(_) => r5523_x_cap::cost_changes_by_target(ctx),
+        _ => false,
+    };
+    // A spell that can be paid for before any target is chosen needs no target for its price.
+    reads && {
+        let mut none = choices.clone();
+        none.targets.resize(asked.specs.len(), Vec::new());
+        !(matches!(ctx.what, What::Spell(_))
+            && total::of(ctx, &none).is_some_and(|total| total::affordable(ctx, &total)))
+    }
+}
+
 /// Leaves out of `options` the players the earlier specifications took when the ability's modes must each target a
 /// different player ("Each mode must target a different player."). Each mode of such an ability has one target.
 fn e14c_other_players(ctx: &Ctx<'_>, earlier: &[Vec<Target>], options: &mut TargetOptions) {
@@ -162,8 +189,8 @@ fn mode_place(ctx: &Ctx<'_>, choices: &Choices, count: usize, index: usize) -> O
 }
 
 /// The specifications announced, with how many come before the first of the mode of each.
-struct Asked {
-    specs: Vec<TargetSpec>,
+pub(super) struct Asked {
+    pub(super) specs: Vec<TargetSpec>,
     bases: Vec<usize>,
 }
 
@@ -174,8 +201,16 @@ impl Asked {
         Asked { specs, bases }
     }
 
+    /// The same with other words for each specification.
+    pub(super) fn with_specs(&self, specs: Vec<TargetSpec>) -> Asked {
+        Asked {
+            specs,
+            bases: self.bases.clone(),
+        }
+    }
+
     /// The first specification of the mode the one at `index` is of.
-    fn base(&self, index: usize) -> usize {
+    pub(super) fn base(&self, index: usize) -> usize {
         self.bases.get(index).copied().unwrap_or(0).min(index)
     }
 
@@ -186,7 +221,7 @@ impl Asked {
     }
 
     /// Whether a later specification reads which target the one at `index` takes.
-    fn is_read(&self, ctx: &Ctx<'_>, index: usize) -> bool {
+    pub(super) fn is_read(&self, ctx: &Ctx<'_>, index: usize) -> bool {
         different_players(ctx)
             || (index + 1..self.specs.len()).any(|later| {
                 let base = self.base(later);
@@ -199,7 +234,7 @@ impl Asked {
 
 /// The question for the targets of the specification `index`, the ones before it chosen in `choices`: every legal one
 /// that can be paid for, whatever comes after it; `None` when too few are left.
-fn offered(
+pub(super) fn offered(
     ctx: &Ctx<'_>,
     choices: &Choices,
     done: &mut Done,
@@ -253,60 +288,6 @@ fn offered(
     Some(options)
 }
 
-/// The most questions one look ahead puts to the later specifications before it takes them for met, and the most of all
-/// the looks of one question together.
-const LOOKS: usize = 64;
-const ALL_LOOKS: usize = 1024;
-
-/// Whether the specifications from the next one to `last` can each be met after the targets in `choices`, by some choice
-/// of the ones between; else the first that no choice reaches past (CR 601.2c). Which of many sets of targets leaves
-/// enough is not looked for, and neither is what another player or chance would choose.
-fn dead_end(
-    ctx: &Ctx<'_>,
-    choices: &Choices,
-    done: &Done,
-    asked: &Asked,
-    last: usize,
-    looks: &mut usize,
-) -> Option<usize> {
-    let index = choices.targets.len();
-    if index > last || *looks == 0 {
-        return None;
-    }
-    *looks -= 1;
-    let spec = &asked.specs[index];
-    if matches!(
-        spec.what,
-        Targetable::AtRandom(_) | Targetable::R112OpponentChooses(_) | Targetable::ChosenBy { .. }
-    ) {
-        return None;
-    }
-    let mut done = done.clone();
-    let Some(options) = offered(ctx, choices, &mut done, asked, index) else {
-        return Some(index);
-    };
-    let split = done.r5509_split != r5509_flagbearer::R5509Split::None;
-    if options.min > 1 || split {
-        return None;
-    }
-    // The least that can be chosen leaves the most to the later ones.
-    let none = (options.min == 0 || !asks(&options)).then(Vec::new);
-    // Which one is chosen matters only where a later specification reads it.
-    let some = if asked.is_read(ctx, index) {
-        options.legal.len()
-    } else {
-        1
-    };
-    let ones = options.legal.iter().take(some).map(|target| vec![*target]);
-    let mut furthest = index;
-    for targets in none.into_iter().chain(ones) {
-        let mut trial = choices.clone();
-        trial.targets.push(targets);
-        furthest = furthest.max(dead_end(ctx, &trial, &done, asked, last, looks)?);
-    }
-    Some(furthest)
-}
-
 /// Leaves out of `options`, the question for `spec`, each target that no set of as many as must be chosen can hold ("two
 /// target creatures controlled by the same player", CR 601.2c), and names what it lacks beside them.
 fn without_loners(spec: &TargetSpec, options: &mut TargetOptions) {
@@ -346,15 +327,13 @@ fn without_dead_ends(
     if options.max > 1 || !asked.is_read(ctx, index) {
         return;
     }
-    let mut left = ALL_LOOKS;
+    let mut ahead = look_ahead(ctx, choices, done, asked, last);
+    let mut trial = choices.targets.clone();
     let mut barred = Vec::new();
     options.retain(|target| {
-        let mut trial = choices.clone();
-        trial.targets.push(vec![*target]);
-        let mut looks = LOOKS.min(left);
-        let given = looks;
-        let ends = dead_end(ctx, &trial, done, asked, last, &mut looks);
-        left -= given - looks;
+        trial.push(vec![*target]);
+        let ends = ahead.dead_end(&mut trial);
+        trial.pop();
         if let Some(at) = ends {
             barred.push(BarredTarget {
                 target: *target,
@@ -402,12 +381,7 @@ pub(super) fn short(ctx: &Ctx<'_>, choices: &Choices) -> Option<TargetSpec> {
             if choices.x.is_none() && asked.specs.iter().any(reads_x) {
                 return None;
             }
-            let none = Choices {
-                targets: Vec::new(),
-                ..choices.clone()
-            };
-            let mut looks = LOOKS;
-            dead_end(ctx, &none, &Done::default(), &asked, last, &mut looks)
+            look_ahead(ctx, choices, &Done::default(), &asked, last).dead_end(&mut Vec::new())
         })?;
     Some(asked.specs.swap_remove(at))
 }
@@ -457,9 +431,11 @@ pub(super) fn leaves_the_rest(
     if done.r5509_split != r5509_flagbearer::R5509Split::None {
         return true;
     }
-    let mut trial = choices.clone();
-    trial.targets.push(targets.to_vec());
-    dead_end(ctx, &trial, done, &asked, last, &mut LOOKS.clone()).is_none()
+    let mut trial = choices.targets.clone();
+    trial.push(targets.to_vec());
+    look_ahead(ctx, choices, done, &asked, last)
+        .dead_end(&mut trial)
+        .is_none()
 }
 
 /// Whether every specification of `choices`, none of them chosen yet, can be met when the X announced is `x` (CR 601.2c):
@@ -493,15 +469,9 @@ pub(super) fn met(ctx: &Ctx<'_>, choices: &Choices, x: Option<u32>) -> bool {
         x: x.or(choices.x),
         ..choices.clone()
     };
-    dead_end(
-        ctx,
-        &trial,
-        &Done::default(),
-        &asked,
-        last,
-        &mut LOOKS.clone(),
-    )
-    .is_none()
+    look_ahead(ctx, &trial, &Done::default(), &asked, last)
+        .dead_end(&mut trial.targets.clone())
+        .is_none()
 }
 
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {

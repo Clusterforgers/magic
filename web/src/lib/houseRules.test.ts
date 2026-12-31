@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { HouseRules } from '@/protocol/generated'
 import {
   describeRules,
+  freeMulliganWords,
   gameFormat,
   handicapId,
   requestRules,
@@ -156,6 +157,24 @@ describe('naming the rules that differ', () => {
     ])('at %i seats, %i set', (seats, free_mulligans, words) => {
       expect(describeRules({ free_mulligans }, format, seats)).toEqual(words)
     })
+  })
+
+  it.each([
+    [2, undefined, 'no free mulligan'],
+    [3, undefined, 'the first mulligan is free'],
+    [4, undefined, 'the first mulligan is free'],
+    [2, 0, 'no free mulligan'],
+    [2, 1, null],
+    [4, 1, 'the first mulligan is free'],
+    [4, 0, null],
+    [4, 2, null],
+  ])('says what mulligans are free at %i seats with %s set, once', (seats, free, words) => {
+    const rules = free === undefined ? undefined : { free_mulligans: free }
+    for (const format of ['normal', 'commander']) {
+      expect(freeMulliganWords(rules, format, seats)).toBe(words)
+      const named = describeRules(rules, format, seats).some((line) => line.includes('mulligan'))
+      expect(named).toBe(words === null)
+    }
   })
 
   it('names a format by its wire key in any case', () => {

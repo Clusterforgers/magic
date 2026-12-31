@@ -1,4 +1,4 @@
-//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log.
+//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -447,5 +447,46 @@ fn lp1_a_loop_offer_survives_a_rebuild_from_the_log(
         Some(DecisionKind::Priority(_))
     ));
     assert_eq!(again.decision(), driver.engine().decision());
+    Ok(())
+}
+
+/// A game taken up from its log in the middle of a loop starts the record of its rounds anew, so the shortcut comes some
+/// rounds later (CR 732.2a names no point for it): it is the same offer to the same player, and a loop that nobody can
+/// stop is a draw all the same (CR 104.4b).
+#[rstest]
+fn a_game_taken_up_from_its_log_in_the_middle_of_a_loop_comes_to_the_same_end(
+    #[values(2, 3)] seats: usize,
+    #[values(true, false)] responds: bool,
+    #[values(4, 6, 9, 13)] cut: usize,
+) -> Result<(), ScriptError> {
+    let responder = responds.then_some(seats - 1);
+    let mut whole = polyraptor_table(seats, "Aether Flash", responder);
+    let offer = play(&mut whole, 400, |_, _| None)?;
+    let mut start = polyraptor_table(seats, "Aether Flash", responder);
+    assert_eq!(
+        play(&mut start, cut, |_, _| None)?,
+        None,
+        "cut before the end"
+    );
+    assert_eq!(start.state().result(), None);
+    let log = start.engine().events().to_vec();
+    let mut resumed = Driver::new(Engine::resume(start.engine().setup().clone(), log).unwrap())?;
+    let again = play(&mut resumed, 400, |_, _| None)?;
+    let said = |offer: Option<(PlayerId, LoopOptions)>| {
+        offer.map(|(player, options)| {
+            let LoopOptions {
+                mandatory,
+                bounded,
+                can_draw,
+                mut cards,
+                ..
+            } = options;
+            cards.sort();
+            (player, mandatory, bounded, can_draw, cards)
+        })
+    };
+    assert_eq!(said(again), said(offer));
+    assert_eq!(resumed.state().result(), whole.state().result());
+    assert!(responds || resumed.state().result() == Some(GameResult::Draw));
     Ok(())
 }

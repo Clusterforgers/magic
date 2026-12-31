@@ -524,6 +524,13 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
     let Some(claimed) = price.claimed(state, player, cx.scope.source.id) else {
         return false;
     };
+    let promised = cx.resolving.cle2_passes.life_promised(player);
+    let left = |seat: &crate::player::Player| {
+        i64::from(seat.life()) - i64::from(promised) - i64::from(price.life())
+    };
+    if promised > 0 && price.life() > 0 && state.player(player).is_none_or(|seat| left(seat) < 0) {
+        return false;
+    }
     state.player(player).is_some_and(|seat| {
         price.mana.as_ref().is_none_or(|mana| {
             let mana = &crate::rules::ep24_life_for_mana(state, player, mana.clone());

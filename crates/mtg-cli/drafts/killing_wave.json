@@ -22,23 +22,15 @@
                         "times": "X",
                         "unpaid": [
                           {
-                            "Bind": {
-                              "what": { "Bound": "creature" },
-                              "as": "unpaid_for",
-                              "adds": true
+                            "Sacrifice": {
+                              "who": { "ControllerOf": { "Bound": "creature" } },
+                              "filter": [{ "Is": { "Bound": "creature" } }]
                             }
                           }
                         ]
                       }
                     }
                   ]
-                }
-              },
-              {
-                "Sacrifice": {
-                  "who": "EachPlayer",
-                  "filter": [{ "Is": { "Bound": "unpaid_for" } }],
-                  "count": { "Count": [{ "Is": { "Bound": "unpaid_for" } }] }
                 }
               }
             ]

@@ -224,5 +224,13 @@ describe('the house rules in the lobby', () => {
     const h = await openPrecons({ rules })
     await h.settle()
     expect(document.querySelector('[data-slot="lobby-rules"]')).toBeNull()
+    expect(document.querySelector('[data-slot="lobby-mulligans"]')).toHaveTextContent('no free mulligan')
+  })
+
+  it('names the free mulligans once when a house rule sets another number than the seats give', async () => {
+    await openPrecons({ rules: { free_mulligans: 1 } })
+    const line = await screen.findByText(/House rules:/)
+    expect(line.parentElement).toHaveTextContent('1 free mulligan')
+    expect(document.querySelector('[data-slot="lobby-mulligans"]')).toBeNull()
   })
 })

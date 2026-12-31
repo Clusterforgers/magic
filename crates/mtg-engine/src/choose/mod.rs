@@ -10,6 +10,7 @@ mod cards;
 mod costs;
 mod divide;
 pub(crate) mod held;
+pub(crate) mod in_turn;
 pub(crate) mod kinds;
 mod mode;
 mod name;
@@ -67,15 +68,15 @@ pub(crate) use cards::{
     pick_selections_within,
 };
 pub(crate) use mode::{
-    C11dOnce, Modal, announceable, announced_mode_options, announced_specs, enough_modes,
-    every_mode_is_legal, label_of, modal_of, mode_options, spec_bases, targets_before,
-    unmet_target,
+    C11dOnce, Modal, announceable, announced_mode_options, announced_specs, asks_too_many_modes,
+    enough_modes, every_mode_is_legal, label_of, modal_of, mode_options, spec_bases,
+    targets_before, unmet_target,
 };
 pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
     asks, clj3_without_departed, clread23_rechecked, controls, earlier_read, is_apart, legal_for,
     legal_from, of_the_chooser, one_more_words, options_for, r118_kind_of, reads_x, targets_met,
-    wanted_words, without_earlier,
+    wanted_words, without_apart, without_earlier,
 };
 pub(crate) use yes_no::{Said, pick_yes_no};
 

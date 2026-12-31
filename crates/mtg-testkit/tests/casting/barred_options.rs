@@ -1,4 +1,4 @@
-//! Goal: at tables of two to four seats the question of how a card is cast names every way, face and extra cost the card has where it lies, those that cannot be chosen apart with why and the mana that is short; it is asked while one of several can be chosen, an answer that names a barred one is refused and changes nothing, a card with none to choose is not castable and tells why for each, and a barred option leaves the log of the cast as it is.
+//! Goal: at tables of two to four seats the question of how a card is cast names every way, face and extra cost the card has where it lies, those that cannot be chosen apart with why and the mana that is short; it is asked while one of several can be chosen, an answer that names a barred one is refused and changes nothing, an extra cost that asks for more modes than have their targets is barred with the target that is missing (CR 700.2a), a card with none to choose is not castable and tells why for each, and a barred option leaves the log of the cast as it is.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeMap;
@@ -333,5 +333,50 @@ fn costs_that_cannot_be_paid_together_say_so_beside_an_x_and_among_many(
     assert_eq!(told, short);
     let paid = asked.totals.iter().filter(|total| !total.unpaid).count();
     assert_eq!(paid, payable);
+    Ok(())
+}
+
+/// "If this spell's additional cost was paid, choose both instead": the cost stands barred, with the target a mode lacks,
+/// until both modes have theirs, and paid it asks for both (CR 601.2b, 700.2a).
+#[rstest]
+#[case::teamwork_and_nothing_to_return("Atlantis Attacks", "UUUUUUU", &["Blastoderm"], &[], false)]
+#[case::teamwork_and_a_ring("Atlantis Attacks", "UUUUUUU", &["Blastoderm"], &["Sol Ring"], true)]
+#[case::blight_and_no_creature("Pyrrhic Strike", "WWWc", &[], &["Sol Ring"], false)]
+#[case::blight_and_no_artifact("Pyrrhic Strike", "WWWc", &[], &["Serra Avatar"], false)]
+#[case::blight_and_both("Pyrrhic Strike", "WWWc", &[], &["Sol Ring", "Serra Avatar"], true)]
+fn a_cost_that_asks_for_a_mode_without_a_target_is_barred(
+    #[values(2, 4)] players: usize,
+    #[case] name: &str,
+    #[case] mine: &str,
+    #[case] beside: &[&str],
+    #[case] theirs: &[&str],
+    #[case] both: bool,
+) -> Result<(), ScriptError> {
+    let mut mine = lands(mine);
+    mine.extend(beside.iter().map(|name| ready(card(name))));
+    let theirs: Vec<_> = theirs.iter().map(|name| ready(card(name))).collect();
+    let scenario = table(players, Step::Main1, vec![card(name)], mine, Vec::new());
+    let mut driver = Driver::from_scenario(scenario.battlefield(1, theirs))?;
+    driver.begin_cast(name)?;
+    let DecisionKind::ChooseCosts(asked) = driver.decision()?.kind.clone() else {
+        panic!("costs, got {}", driver.decision()?.kind.name());
+    };
+    assert_eq!(
+        (asked.optional.len(), asked.barred.len()),
+        if both { (1, 0) } else { (0, 1) }
+    );
+    if let Some(barred) = asked.barred.first() {
+        assert!(matches!(barred.why, Why::Target { .. }), "{:?}", barred.why);
+        let paid = Answer::ChooseCosts(CostsChoice::Costs(vec![barred.index]));
+        assert!(driver.answer(paid).is_err());
+    }
+    let costs = asked.optional.iter().map(|cost| cost.index).collect();
+    driver.answer(Answer::ChooseCosts(CostsChoice::Costs(costs)))?;
+    let DecisionKind::ChooseMode(modes) = &driver.decision()?.kind else {
+        panic!("modes, got {}", driver.decision()?.kind.name());
+    };
+    let wanted = if both { 2 } else { 1 };
+    assert_eq!((modes.min, modes.max), (wanted, wanted));
+    assert_eq!(modes.modes.len(), usize::try_from(wanted).unwrap());
     Ok(())
 }

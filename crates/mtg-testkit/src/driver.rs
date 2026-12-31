@@ -822,11 +822,11 @@ impl Driver {
                         .collect(),
                 ))
             }
-            DecisionKind::ChooseCards(o) => Answer::ChooseCards(CardsChoice(
-                (o.one_per_group().from.into_iter())
-                    .take(o.min as usize)
-                    .collect(),
-            )),
+            DecisionKind::ChooseCards(o) => {
+                let o = o.one_per_group();
+                let first = o.from.iter().copied().take(o.min as usize).collect();
+                Answer::ChooseCards(CardsChoice(o.within_total(first)))
+            }
             DecisionKind::OrderCards(o) => Answer::OrderCards(OrderChoice(o.cards.clone())),
             DecisionKind::Scry(o) => Answer::Scry(ScryChoice {
                 top: o.cards.clone(),

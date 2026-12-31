@@ -41,6 +41,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Next rounds
 
+Under way
+
+- closed on a branch beside this one: us80e
+
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
@@ -54,7 +58,6 @@ Round 2
 - Teams on a phone (the phone layout of the table): us77e; about 3 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
-- Targets and modes (`choose/mode.rs`, `announce/targets.rs`): cllegal1, cllegal2; about 2 h
 
 Round 3
 
@@ -82,6 +85,11 @@ Round 5
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
+
+## Cards
+
+- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
+- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 
 ## Checks and builds
 
@@ -166,11 +174,6 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
-
-## Cards
-
-- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
-- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
 
 ## Delves
 

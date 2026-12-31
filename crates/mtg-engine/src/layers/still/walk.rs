@@ -1,4 +1,5 @@
-//! Goal: every static ability of the corpus whose reads are named keeps its layers only where nothing it reads was written: over a random run of the events a game goes through (turns, steps, taps, attacks, blocks, damage, life, draws, casts, arrivals, departures, counters, effects) each reading is what a new pass makes; and no more abilities than counted here read everything.
+//! Goal: every static ability of the corpus whose reads are named keeps its layers only where nothing it reads was written: over a random run of the events a game goes through (turns, steps, taps, attacks, blocks, damage, life, draws, casts, arrivals, departures, counters, effects) each reading is what a new pass makes, beside cards in every zone whose own numbers are measured too; and no more abilities than counted here read everything.
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, OnceLock};
 
 use mtg_cards::CardDefinition;
@@ -8,6 +9,7 @@ use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
+use mtg_core::mana::ManaType;
 use rstest::rstest;
 
 use super::{Reads, of_rules};
@@ -52,6 +54,53 @@ fn statics() -> &'static [(String, Ability)] {
     })
 }
 
+/// The static abilities of the drafts and the corpus that change what permanents are and read the cards of another zone,
+/// and the characteristic-defining ones whose result can change (CR 604.3), each once with a card that has it.
+struct Measures {
+    readers: Vec<(String, Ability)>,
+    defining: Vec<(String, Ability)>,
+}
+
+fn measures() -> &'static Measures {
+    static ALL: OnceLock<Measures> = OnceLock::new();
+    ALL.get_or_init(|| {
+        let mut all = statics().to_vec();
+        for file in std::fs::read_dir("../mtg-cli/drafts").unwrap() {
+            let path = file.unwrap().path();
+            if path.extension().is_none_or(|kind| kind != "json") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            if !text.contains("\"Static\"") {
+                continue;
+            }
+            let card: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let name = card["name"].as_str().unwrap_or_default();
+            let faces = card["faces"].as_array().into_iter().flatten();
+            for rules in faces.flat_map(|face| face["abilities"].as_array().into_iter().flatten()) {
+                let rules: Ability = serde_json::from_value(rules.clone()).unwrap();
+                if matches!(&rules, Ability::Static { mods, .. } if !mods.is_empty()) {
+                    all.push((name.to_owned(), rules));
+                }
+            }
+        }
+        let mut seen: Vec<Ability> = Vec::new();
+        all.retain(|(_, rules)| {
+            let new = of_rules(rules) != Reads::NONE && !seen.contains(rules);
+            seen.extend(new.then(|| rules.clone()));
+            new
+        });
+        let defines = |rules: &Ability| matches!(rules, Ability::Static { defining: true, .. });
+        Measures {
+            defining: all.iter().filter(|(_, r)| defines(r)).cloned().collect(),
+            readers: all
+                .into_iter()
+                .filter(|(_, r)| of_rules(r).meets(Reads::ELSEWHERE))
+                .collect(),
+        }
+    })
+}
+
 /// A small generator, so an ability always meets the same events.
 struct Dice(u64);
 
@@ -72,6 +121,11 @@ impl Dice {
 /// Seat 0 with a creature that has `rules` beside an Elf and an Ox, seat 1 with two creatures and an artifact, cards of
 /// both in hand and in the library; an ability of an attachment hangs on the Elf.
 fn table(rules: &Ability) -> GameState {
+    table_beside(rules, &[])
+}
+
+/// [`table`] with creature cards that have the abilities `defining` in the graveyards, the hands and the libraries.
+fn table_beside(rules: &Ability, defining: &[Ability]) -> GameState {
     let made = |name: &str, kind: &str, power: i32| {
         CardDefinition::new(name)
             .with_type(CardType::Creature)
@@ -92,7 +146,7 @@ fn table(rules: &Ability) -> GameState {
     };
     let all = |cards: Vec<CardDefinition>| cards.into_iter().map(Arc::new).collect::<Vec<_>>();
     let gem = CardDefinition::new("Gem").with_type(CardType::Artifact);
-    let game = setup(
+    let mut game = setup(
         vec![
             all(vec![made("Held", "Elf", 1), made("Kept", "Ox", 1)]),
             all(vec![made("Hidden", "Elf", 1)]),
@@ -102,6 +156,16 @@ fn table(rules: &Ability) -> GameState {
             all(vec![made("Elk", "Elk", 3), made("Owl", "Elf", 1), gem]),
         ],
     );
+    for (nth, rules) in defining.iter().enumerate() {
+        let card = made("Measured", "Elf", 1).with_rules(rules.clone());
+        let card = Arc::new(card.with_type(CardType::Artifact));
+        let player = &mut game.players[usize::from(nth % 3 == 2)];
+        player.graveyard.push(Arc::clone(&card));
+        match nth % 2 {
+            0 => player.library.push(card),
+            _ => player.hand.push(card),
+        }
+    }
     let game = GameState::from_setup(&game).unwrap();
     let here = game.zone(Zone::Battlefield);
     let hangs = Event::Attached {
@@ -257,6 +321,87 @@ fn event(game: &GameState, dice: &mut Dice, nth: u64) -> Option<Event> {
     })
 }
 
+/// One of the events that move the cards outside the battlefield or change what a player has, on objects of `game`.
+fn event_elsewhere(game: &GameState, dice: &mut Dice) -> Option<Event> {
+    let player = dice.one(&[ME, FOE])?;
+    let grave = Zone::Graveyard(player);
+    let moved = |object, from, to| Event::ZoneChanged {
+        object,
+        from,
+        to,
+        cause: ZoneCause::Moved,
+    };
+    let own = |game: &GameState, zone: Zone, dice: &mut Dice| dice.one(game.zone(zone));
+    Some(match dice.roll(16) {
+        0 => moved(
+            *game.zone(Zone::Library(player)).last()?,
+            Zone::Library(player),
+            grave,
+        ),
+        1 => Event::CardDiscarded {
+            player,
+            object: own(game, Zone::Hand(player), dice)?,
+        },
+        2 => moved(own(game, grave, dice)?, grave, Zone::Exile),
+        3 => moved(own(game, grave, dice)?, grave, Zone::Hand(player)),
+        4 => moved(own(game, grave, dice)?, grave, Zone::Battlefield),
+        5 => moved(own(game, Zone::Exile, dice)?, Zone::Exile, grave),
+        6 => Event::SpellCast {
+            player,
+            object: own(game, grave, dice)?,
+            choices: Choices::default(),
+        },
+        7 => Event::SpellResolved {
+            object: *game.zone(Zone::Stack).last()?,
+        },
+        8 => Event::ManaAdded {
+            player,
+            mana: ManaType::Green,
+            source: None,
+            only: Vec::new(),
+            lasts: mtg_cards::spend::ManaLasts::default(),
+        },
+        9 => Event::ManaPoolEmptied {
+            player,
+            through: mtg_cards::spend::ManaLasts::default(),
+            kept: Vec::new(),
+            becomes: None,
+        },
+        10 => Event::ManaAbilityActivated {
+            player,
+            source: game
+                .object(own(game, Zone::Battlefield, dice)?)?
+                .reference(),
+            tapped: true,
+            r113_spent_from: Vec::new(),
+            r114_made: 1,
+        },
+        11 => Event::AbilityActivated {
+            player,
+            source: game
+                .object(own(game, Zone::Battlefield, dice)?)?
+                .reference(),
+            ability: 0,
+            origin: crate::abilities::AbilitySource::default(),
+        },
+        12 => Event::CountersChanged(CountersChanged {
+            on: Target::Player(player),
+            counter: CounterKind::Poison,
+            delta: 1,
+        }),
+        13 => Event::CardDrawn {
+            player,
+            object: *game.zone(Zone::Library(player)).last()?,
+        },
+        14 => Event::LifePaid {
+            player,
+            amount: 3,
+            beyond: 0,
+        },
+        _ => Event::LifeGained { player, amount: 2 },
+    })
+}
+
 /// What the layers make of everything.
 fn everything(game: &GameState) -> Vec<Option<crate::characteristics::Characteristics>> {
     let read = |object: &GameObject| characteristics(game, object.id());
@@ -296,6 +441,55 @@ fn what_is_kept_over_a_run_of_events_is_what_a_new_pass_makes(
         }
     }
     assert!(walked > 500, "{walked} events happened");
+}
+
+/// What an ability measures of a card in another zone may itself be measured (CR 604.3): the power of a creature card in a
+/// graveyard is the cards in a hand, a life total or the creatures in play.
+#[rstest]
+fn what_measures_cards_that_measure_follows_every_event(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7)] shard: usize,
+) {
+    let Measures { readers, defining } = measures();
+    println!("{} readers, {} defining", readers.len(), defining.len());
+    let mut walked = 0;
+    let mut stale = Vec::new();
+    for (at, (card, rules)) in readers.iter().enumerate().skip(shard).step_by(8) {
+        for from in (0..defining.len()).step_by(4) {
+            let beside: Vec<Ability> = (defining.iter().skip(from).take(4))
+                .map(|(_, rules)| rules.clone())
+                .collect();
+            let mut dice = Dice((at * 1_000 + from) as u64 + 1);
+            let mut game = table_beside(rules, &beside);
+            everything(&game);
+            for nth in 0..EVENTS {
+                let event = match dice.roll(2) {
+                    0 => event(&game, &mut dice, nth),
+                    _ => event_elsewhere(&game, &mut dice),
+                };
+                let Some(event) = event else { continue };
+                // A debug build stops at a result that was kept wrongly, before the comparison here can.
+                let followed = catch_unwind(AssertUnwindSafe(|| {
+                    after(&game, &event).map(|next| {
+                        let right = everything(&next) == everything(&next.clone());
+                        (next, right)
+                    })
+                }));
+                match followed {
+                    Ok(None) => {}
+                    Ok(Some((next, true))) => {
+                        game = next;
+                        walked += 1;
+                    }
+                    _ => {
+                        stale.push(format!("{card}, {from}, {nth}: {event:?}"));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    assert!(walked > 500, "{walked} events happened");
+    assert!(stale.is_empty(), "{}: {stale:#?}", stale.len());
 }
 
 #[test]

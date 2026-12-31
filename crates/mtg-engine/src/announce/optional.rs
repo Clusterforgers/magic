@@ -21,8 +21,8 @@ use mtg_core::mana::ManaCost;
 use super::{Ctx, Next, What, Work, targets, total};
 use crate::ability_reader;
 use crate::choose::{
-    BarredCost, Choices, CostsOptions, NumberOptions, OptionalCost, every_mode_is_legal, modal_of,
-    unmet_in_turn,
+    BarredCost, Choices, CostsOptions, NumberOptions, OptionalCost, asks_too_many_modes,
+    every_mode_is_legal, modal_of, unmet_in_turn,
 };
 use crate::decision::{DecisionKind, Why};
 use crate::keywords::{self, OptionalKind, gift};
@@ -728,7 +728,20 @@ fn mode_short(ctx: &Ctx<'_>) -> Option<Why> {
 fn takes_a_target(ctx: &Ctx<'_>, choices: &Choices, more: &[usize]) -> Option<Why> {
     let mut trial = choices.clone();
     trial.optional_costs.extend_from_slice(more);
-    target_short(ctx, &trial).filter(|_| target_short(ctx, choices).is_none())
+    target_short(ctx, &trial)
+        .filter(|_| target_short(ctx, choices).is_none())
+        .or_else(|| takes_a_mode(ctx, choices, &trial))
+}
+
+/// The target of a mode the spell lacks once the costs of `trial` are paid, when those of `choices` ask for no more modes
+/// than are legal ("if this spell's additional cost was paid, choose both instead", CR 601.2b, 700.2a).
+fn takes_a_mode(ctx: &Ctx<'_>, choices: &Choices, trial: &Choices) -> Option<Why> {
+    let modal = ctx.ability.and_then(modal_of)?;
+    let too_many =
+        |announced| asks_too_many_modes(ctx.state, ctx.source, ctx.player, &modal, announced);
+    (ctx.cause().is_none() && too_many(trial) && !too_many(choices))
+        .then(|| mode_short(ctx))
+        .flatten()
 }
 
 /// The most times the player can pay the repeatable cost `index` on top of what is chosen, with a target for each time that

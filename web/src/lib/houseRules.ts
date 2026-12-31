@@ -702,6 +702,21 @@ export function describeRules(rules: HouseRules | undefined, format: string, sea
 }
 
 /**
+ * How many mulligans are free at a table of `seats`, in words: "the first mulligan is free" or "no free mulligan". Null
+ * when the house rules set another number, which `describeRules` names.
+ */
+export function freeMulliganWords(
+  rules: HouseRules | undefined,
+  format: string,
+  seats: number,
+): string | null {
+  const spec = RULES.find((rule) => rule.id === 'free_mulligans')
+  const kind = gameFormat(format)
+  if (spec === undefined || spec.phrase(rules ?? {}, kind, seats) !== null) return null
+  return spec.fallback(kind, seats) === '0' ? 'no free mulligan' : 'the first mulligan is free'
+}
+
+/**
  * The rules `format` plays by at a table of `seats` that a game's house rules can change, named as the lobby names a
  * change: "Starting life 40", "1 free mulligan", "Commander tax 2", "Commander damage 21". A rule the other format plays
  * the same at two players, or that this one does not set, is left out.

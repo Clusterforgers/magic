@@ -543,10 +543,17 @@ impl GameRecipe {
         }
     }
 
-    /// The free mulligans of a table of its size (CR 103.5c) where a stored recipe without the value stands for another
-    /// number.
+    /// The free mulligans of a table of its size (CR 103.5c), or of a fight, where a stored recipe without the value
+    /// stands for another number.
     fn unstored_free_mulligans(&self) -> Option<u32> {
-        let table = mtg_engine::format::free_first_mulligan(self.decks.len());
+        let seats = self.decks.len();
+        let table = if self.campaign.is_some() {
+            mtg_engine::format::Delve
+                .mulligan_rule(seats)
+                .free_mulligans
+        } else {
+            mtg_engine::format::free_first_mulligan(seats)
+        };
         (table != unwritten_free_mulligans(self.format)).then_some(table)
     }
 
@@ -1144,6 +1151,38 @@ mod tests {
         assert_eq!(free(&old), before);
         let again = GameRecipe::from_stored(old.to_stored().unwrap()).unwrap();
         assert_eq!(free(&again), before, "stored again it is the same game");
+    }
+
+    #[rstest]
+    #[case::played_with_a_free_one(None)]
+    #[case::played_without(Some(0))]
+    #[case::played_with_two(Some(2))]
+    fn a_stored_fight_keeps_its_free_mulligans_and_stands_for_one_of_its_own(
+        #[case] free: Option<u32>,
+        #[values(2, 4)] seats: usize,
+    ) {
+        let decks = vec![
+            DeckRef::Demo {
+                id: demo::commander_stand_in_id(100)
+            };
+            seats
+        ];
+        let recipe = GameRecipe::commander(3, decks).with_house_rules(HouseRules {
+            free_mulligans: free,
+            ..HouseRules::default()
+        });
+        let mut stored = serde_json::to_value(recipe).unwrap();
+        stored["campaign"] = json!({
+            "node": 0,
+            "heroes": [],
+            "boss": {
+                "boss": "b", "name": "B", "life": 40, "hand": 7, "brain": "Hard", "deck": []
+            }
+        });
+        let fight = GameRecipe::from_stored(stored).unwrap();
+        assert_eq!(fight.house_rules.free_mulligans, free);
+        let again = GameRecipe::from_stored(fight.to_stored().unwrap()).unwrap();
+        assert_eq!(again, fight);
     }
 
     #[test]

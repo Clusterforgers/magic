@@ -1092,6 +1092,33 @@ fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
         .unwrap_or_else(|| candidates.iter().collect())
 }
 
+/// The effects one of which applies next, and whether the affected player is asked which (CR 616.1).
+fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
+    let pool = foremost(candidates);
+    // Preventing all of it twice is the same whichever comes first.
+    let alike = pool
+        .iter()
+        .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
+    let apart = pool.iter().all(|c| enters_apart(&c.action));
+    // What taps the permanent and what has it enter untapped undo each other: whatever is applied last holds, in the order
+    // its controller chooses (CR 616.1, the Spelunking ruling).
+    let pool = ce7_tap_order::contested(pool, candidates);
+    let contested = ce7_tap_order::is_contested(&pool);
+    let asked = pool.len() > 1 && !alike && (!apart || contested);
+    (pool, asked)
+}
+
+/// Whether a player may decline the effect when it is its turn to apply.
+const fn is_optional(action: &Action) -> bool {
+    matches!(
+        action,
+        Action::Replace(
+            ReplaceBy::Redirect { optional: true, .. }
+                | ReplaceBy::IntoLibrary { optional: true, .. }
+        )
+    )
+}
+
 /// Whether the effect changes a part of the entering of its own: entering tapped or untapped, a choice made as it
 /// enters and the counters it enters with, so the order is not a choice (a Thriving land is tapped and asks for a color).
 const fn enters_apart(action: &Action) -> bool {
@@ -2955,6 +2982,46 @@ impl Pass<'_> {
         self.slots = slots;
     }
 
+    /// The place of the first item after the one at `at` that happens with it and whose affected player comes before its own
+    /// in turn order and is asked about it: players who choose at the same time do so in that order (CR 101.4, 616.1).
+    fn sooner_in_turn_order(&self, at: usize) -> Result<Option<usize>, EngineError> {
+        let unit = self.unit(&self.slots[at].item);
+        if !matches!(
+            unit,
+            Unit::Damage { .. }
+                | Unit::LifeLoss { .. }
+                | Unit::Life { .. }
+                | Unit::Counters { .. }
+                | Unit::Tokens { .. }
+        ) {
+            return Ok(None);
+        }
+        let turns = crate::stack::apnap_order(self.state);
+        let rank = |unit: &Unit| {
+            let player = self.affected(unit);
+            turns.iter().position(|seat| *seat == player)
+        };
+        let mut first = rank(&unit);
+        let mut found = None;
+        for next in at + 1..self.slots.len() {
+            let other = self.unit(&self.slots[next].item);
+            if std::mem::discriminant(&other) != std::mem::discriminant(&unit) {
+                break;
+            }
+            let place = rank(&other);
+            if place >= first {
+                continue;
+            }
+            let candidates = self.candidates(next)?;
+            let (pool, asked) = order_of(&candidates);
+            if asked || pool.first().is_some_and(|c| is_optional(&c.action)) {
+                first = place;
+                found = Some(next);
+            }
+        }
+        Ok(found)
+    }
+
     /// Applies the effects to the items in order until none applies.
     fn run(&mut self) -> Result<Run, EngineError> {
         let mut at = 0;
@@ -2997,18 +3064,16 @@ impl Pass<'_> {
                 at += 1;
                 continue;
             } else {
-                let pool = foremost(&candidates);
-                // Preventing all of it twice is the same whichever comes first.
-                let alike = pool
-                    .iter()
-                    .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
-                let apart = pool.iter().all(|c| enters_apart(&c.action));
-                // What taps the permanent and what has it enter untapped undo each other: whatever is applied last
-                // holds, in the order its controller chooses (CR 616.1, the Spelunking ruling).
-                let pool = ce7_tap_order::contested(pool, &candidates);
-                let contested = ce7_tap_order::is_contested(&pool);
+                let (pool, asked) = order_of(&candidates);
+                if (asked || pool.first().is_some_and(|c| is_optional(&c.action)))
+                    && let Some(sooner) = self.sooner_in_turn_order(at)?
+                {
+                    let slot = self.slots.remove(sooner);
+                    self.slots.insert(at, slot);
+                    continue;
+                }
                 if let [only, ..] = pool.as_slice()
-                    && (pool.len() == 1 || alike || (apart && !contested))
+                    && !asked
                 {
                     (*only).clone()
                 } else {

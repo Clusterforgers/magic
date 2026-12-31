@@ -27,7 +27,7 @@ use mtg_core::ids::ObjectId;
 use super::{Held, Layers};
 use crate::ability_reader::{added_by, printed, rules_of_every_face};
 use crate::by_id::ById;
-use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere};
+use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere, may_define};
 use crate::choose::Target;
 use crate::combat::DamageTarget;
 use crate::counters::CountersChanged;
@@ -115,6 +115,15 @@ impl Reads {
     const fn meets(self, other: Reads) -> bool {
         self.0 & other.0 != 0
     }
+
+    /// What a reader of this reads when the cards outside the battlefield show what `shown` tells ([`shown_elsewhere`]).
+    const fn through(self, shown: Reads) -> Reads {
+        if self.meets(Reads::ELSEWHERE) {
+            self.or(shown)
+        } else {
+            self
+        }
+    }
 }
 
 /// What all of `parts` read together.
@@ -184,7 +193,7 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
     }
     let own = read.permanents.own.iter();
     let readers: Vec<ObjectId> = own
-        .filter(|(_, read)| read.meets(writes))
+        .filter(|(_, own)| own.through(read.shown).meets(writes))
         .map(|(id, _)| *id)
         .collect();
     if readers.is_empty() {
@@ -415,8 +424,54 @@ pub(super) fn of_permanents(state: &GameState) -> Standing {
 }
 
 /// What the effects that change what the permanents of `state` are read besides those permanents, whose static abilities
-/// read `permanents` ([`of_permanents`]), what one reads for itself left out.
-pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> Reads {
+/// read `permanents` ([`of_permanents`]), what one reads for itself left out, and what the cards those look at outside the
+/// battlefield measure ([`shown_elsewhere`]).
+pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> (Reads, Reads) {
+    let read = read_by_all(state, permanents);
+    let beyond = |read: &Reads| read.meets(Reads::ELSEWHERE);
+    let looked_at = permanents.own.iter().any(|(_, own)| beyond(own));
+    if read == Reads::ALL {
+        return (read, Reads::NONE);
+    }
+    // The pass measures the cards elsewhere it holds, whatever reaches them there.
+    let held = super::holds_elsewhere(state);
+    if !(beyond(&read) || looked_at || held) {
+        return (read, Reads::NONE);
+    }
+    let shown = shown_elsewhere(state);
+    // A permanent that reads another through a card elsewhere reads the board, which no pass over a few permanents can.
+    let read = if held || shown.meets(Reads::BOARD) && looked_at {
+        read.or(shown)
+    } else {
+        read.through(shown)
+    };
+    (read, shown)
+}
+
+/// What the characteristic-defining abilities of the cards outside the battlefield measure: they work there (CR 604.3), so
+/// who looks at the power of such a card reads that with it.
+fn shown_elsewhere(state: &GameState) -> Reads {
+    let cards = state.objects().filter(|object| {
+        object.zone() != Zone::Battlefield
+            && object.kind() != ObjectKind::Ability
+            && may_define(object)
+    });
+    all(cards
+        .flat_map(|object| rules_of_every_face(object.whole_card()))
+        .map(|rules| of_defining(rules)))
+}
+
+/// What a characteristic-defining ability reads, or one a keyword adds.
+fn of_defining(rules: &Ability) -> Reads {
+    match rules {
+        Ability::Static { defining: true, .. } => of_rules(rules),
+        Ability::Keyword(keyword) => all(added_by(keyword).iter().map(|rules| of_defining(rules))),
+        _ => Reads::NONE,
+    }
+}
+
+/// What the effects of `state` and the static abilities that change more than their source read.
+fn read_by_all(state: &GameState, permanents: &Standing) -> Reads {
     if !state.ring.is_empty() || !state.un34.on.is_empty() {
         return Reads::ALL;
     }
