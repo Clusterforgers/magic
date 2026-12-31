@@ -123,11 +123,6 @@ Round 5
 - [ ] (ui81f) The choice of whom to attack shows a fourth target whole at 360 px (`DeclareAttackers.tsx`, `attack-at`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 
-## Cards
-
-- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
-- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
-
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
@@ -175,6 +170,7 @@ Round 5
 ## Cards
 
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
+- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
 
 ## Delves
 
