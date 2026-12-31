@@ -69,13 +69,15 @@ Round 4
 - Cards known to be wrong that are hardly played (drafts and the engine pieces they lack): kf1; about 5 h
 - Leftovers of single cards (`resolve/`, look-at rights): ce9b, clj3e, ce9a, ce9c; about 4 h
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
-- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60; about 8 h
+- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h
+- Replacement effects that do the same (`mtg-engine/src/replace_results.rs`): bc1a; about 2 h
 
 Round 5
 
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
+- Combos that need an outlet (`brain/combo`): bc1b, bc1d; about 10 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
@@ -129,10 +131,13 @@ Round 5
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
+- [ ] (bc1c) The fitted model of who wins reads how near each side is to a combo, and whether a card or mana lacks (`combo::near`)
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
+- [ ] (bc1b) A seat whose combo makes endless mana, creatures or cards finds what wins with it: mana abilities take part in a round and an outlet ends it (Basalt Monolith with Rings of Brighthearth; `brain/combo/plan.rs`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
+- [ ] (bc1d) The rules on known combos win games in duels and pods on decks that hold them, at under 3% more time an answer, and `Knobs::combos` is on (rules 117 to 123, off now: 45.6 ± 4.2% of duels won; `docs/bots.md`, Known combos)
 - [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
@@ -151,6 +156,7 @@ Round 5
 - [ ] (cf1a) No answer of the seeds 100056 (4 seats) and 100038 (6 seats) of `bot_campaign` is `SLOW` (over 250 ms)
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
+- [ ] (bc1a) A creature that enters beside four Essence of the Wild is placed in under 100 ms: replacement effects that do the same count as one (`mtg-engine/src/replace_results.rs`; `bot_tournament` mode `combos`, seed 1996239)
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)

@@ -14,6 +14,7 @@ use mtg_core::ids::ObjectId;
 use mtg_core::mana::ManaType;
 use mtg_engine::zones::Zone;
 
+use super::combo;
 use super::knobs::{Rule, follows};
 use super::rules;
 use super::seen::Seen;
@@ -90,7 +91,7 @@ pub fn waits(seen: &Seen<'_>, id: ObjectId) -> bool {
         seen.controller(*other) == Some(seen.seat())
             && seen.card(*other).is_some_and(|out| out.name == card.name)
     });
-    works_as_it_enters(card) || again
+    works_as_it_enters(card) || again || combo::plan::cast_last(seen, id)
 }
 
 /// Whether `card` does its work as it enters: it triggers on itself, copies something or devours.
@@ -306,9 +307,9 @@ impl Needs {
     pub fn worth(&self, seen: &Seen<'_>, id: ObjectId) -> f64 {
         if is_land(seen, id) {
             let itself = usize::from(seen.own_hand().contains(&id));
-            self.land(seen, id, self.held.saturating_sub(itself))
+            self.land(seen, id, self.held.saturating_sub(itself)) + wins_with(seen, id)
         } else {
-            self.spell(seen, id)
+            self.spell(seen, id) + wins_with(seen, id)
         }
     }
 
@@ -326,7 +327,7 @@ impl Needs {
     /// What the card `id` is worth put onto the battlefield: a land by the colours it brings, anything else by its cost.
     pub fn land_or_cost(&self, seen: &Seen<'_>, id: ObjectId) -> f64 {
         if !is_land(seen, id) {
-            return 1.0 + f64::from(seen.mana_value(id));
+            return 1.0 + f64::from(seen.mana_value(id)) + wins_with(seen, id);
         }
         let fixes = seen.card(id).map_or(0, |card| {
             colors_made(card)
@@ -364,6 +365,18 @@ impl Needs {
         !self.short() && self.spell(seen, id) >= 4.0
     }
 }
+
+/// What a card of the seat's own combo is worth to it beyond itself, in the points of [`Needs::worth`].
+fn wins_with(seen: &Seen<'_>, id: ObjectId) -> f64 {
+    let piece = seen.card(id).and_then(combo::piece);
+    if piece.is_none() || !follows(Rule::Assemble) {
+        return 0.0;
+    }
+    COMBO * combo::hand_worth(seen, id, &seen.bodies()) / combo::WORTH
+}
+
+/// What the card that makes a win of the seat's cards is worth: more than any other.
+const COMBO: f64 = 15.0;
 
 /// Whether `id` is a land, as the seat reads it.
 pub fn is_land(seen: &Seen<'_>, id: ObjectId) -> bool {

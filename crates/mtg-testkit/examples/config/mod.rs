@@ -83,10 +83,12 @@ pub fn named(name: &str) -> Option<Config> {
                 knobs.pack = value;
             }
             "aim" => knobs.aim = value,
+            "combos" => knobs.combos = value,
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,
             "hold_base" => knobs.hold_base = value,
+            "hold_combo" => knobs.hold_combo = value,
             "instant_wait" => knobs.instant_wait = value,
             "flash_wait" => knobs.flash_wait = value,
             "archenemy" => knobs.archenemy = value,

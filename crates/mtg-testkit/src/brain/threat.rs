@@ -15,6 +15,7 @@ use mtg_cards::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::combo;
 use super::eval::{creature_value, looks_ahead, permanent_value};
 use super::knobs::{Rule, follows};
 use super::rules;
@@ -163,7 +164,8 @@ fn happens_once(rule: &Ability) -> bool {
     }
 }
 
-/// Pairs of cards that win or make infinite resources together: either half is worth far more beside the other.
+/// Pairs of cards that win or make infinite resources together: either half is worth far more beside the other. They
+/// count where the rules on combos are left out ([`Rule::Pieces`], [`Rule::Shield`]).
 const COMBOS: &[(&str, &str)] = &[
     ("Devoted Druid", "Vizier of Remedies"),
     ("Heliod, Sun-Crowned", "Walking Ballista"),
@@ -214,6 +216,19 @@ fn combo_value(seen: &Seen<'_>, name: &str, controller: PlayerId, bodies: &[Body
 
 /// What `body` is worth as a danger beyond its body and cost: engines, tutors, combo pieces and commanders.
 pub fn engine_value(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
+    let by_nearness = combo::counts(seen, body.controller);
+    let hangs = seen
+        .card(body.id)
+        .filter(|_| by_nearness)
+        .map_or(0.0, |card| {
+            combo::piece_worth(seen, card, body.controller, bodies)
+        });
+    engine_beside(seen, body, bodies, by_nearness) + hangs
+}
+
+/// [`engine_value`] with the few combos of [`COMBOS`], or without any where `nearness` to one is counted apart
+/// ([`combo::near`]).
+pub fn engine_beside(seen: &Seen<'_>, body: &Body, bodies: &[Body], nearness: bool) -> f64 {
     let Some(card) = seen.card(body.id) else {
         return 0.0;
     };
@@ -232,7 +247,9 @@ pub fn engine_value(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     if traits.removal && traits.permanent {
         value += 2.0;
     }
-    value += combo_value(seen, &card.name, body.controller, bodies);
+    if !nearness {
+        value += combo_value(seen, &card.name, body.controller, bodies);
+    }
     if seen.is_commander(body.id) {
         let dealt = seen
             .alive()
@@ -248,12 +265,21 @@ pub fn engine_value(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
 
 /// What `body` threatens all told: its value to its controller ([`permanent_value`]) and [`engine_value`].
 pub fn object_threat(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
-    let base = if body.is_creature() {
+    body_worth(body) + engine_value(seen, body, bodies)
+}
+
+/// What `body` threatens where its player's nearness to a combo is counted apart when `nearness`.
+fn threat_beside(seen: &Seen<'_>, body: &Body, bodies: &[Body], nearness: bool) -> f64 {
+    body_worth(body) + engine_beside(seen, body, bodies, nearness)
+}
+
+/// What the permanent `body` is worth by itself.
+fn body_worth(body: &Body) -> f64 {
+    if body.is_creature() {
         creature_value(body)
     } else {
         permanent_value(body)
-    };
-    base + engine_value(seen, body, bodies)
+    }
 }
 
 /// What the spell `id` on the stack threatens the seat's team with if it resolves: a permanent spell its
@@ -265,10 +291,20 @@ pub fn spell_threat(seen: &Seen<'_>, id: ObjectId) -> f64 {
     };
     let traits = traits(card);
     let bodies = seen.bodies();
+    let stops = follows(Rule::Stops);
+    let caster = seen.controller(id).filter(|_| stops);
+    let completes = caster.map_or(0.0, |player| {
+        let finds = if combo::seeks(card) {
+            combo::tutor_worth(seen, player, &bodies)
+        } else {
+            0.0
+        };
+        finds + combo::piece_worth(seen, card, player, &bodies)
+    });
     if traits.permanent {
-        return seen
-            .body(id)
-            .map_or(0.0, |body| object_threat(seen, &body, &bodies));
+        return seen.body(id).map_or(0.0, |body| {
+            completes + threat_beside(seen, &body, &bodies, stops)
+        });
     }
     if traits.wipe {
         let ours: f64 = bodies
@@ -283,9 +319,9 @@ pub fn spell_threat(seen: &Seen<'_>, id: ObjectId) -> f64 {
                 }
             })
             .sum();
-        return ours.max(0.0);
+        return completes + ours.max(0.0);
     }
-    3.0 * f64::from(seen.mana_value(id))
+    completes + 3.0 * f64::from(seen.mana_value(id))
 }
 
 /// How much interaction of `card`'s kind is worth keeping, as a share of [`hold_value`]: wipes most, then counters,
@@ -320,7 +356,26 @@ pub fn hold_value(seen: &Seen<'_>) -> f64 {
         .map(|player| seen.hand_size(player))
         .sum();
     let knobs = super::knobs::knobs();
-    knobs.hold_base + knobs.hold_per_card * count(cards.min(HOLD_CARDS))
+    let (theirs, own) = (follows(Rule::Kept), follows(Rule::Shield));
+    let bodies = if theirs || own {
+        seen.bodies()
+    } else {
+        Vec::new()
+    };
+    // An answer meets the combo of an opponent and guards the seat's own.
+    let stops = if theirs {
+        combo::worst(seen, &bodies)
+    } else {
+        0.0
+    };
+    let guards = if own {
+        combo::near(seen, seen.seat(), &bodies).chance()
+    } else {
+        0.0
+    };
+    knobs.hold_base
+        + knobs.hold_per_card * count(cards.min(HOLD_CARDS))
+        + knobs.hold_combo * (stops + guards)
 }
 
 /// The opponents' cards counted by [`hold_value`].
@@ -328,14 +383,17 @@ const HOLD_CARDS: usize = 5;
 /// What the interaction in the seat's own hand is worth beyond its cards ([`interaction`], [`hold_value`]): the most
 /// valuable piece in full, each further one the knob `hold_decay` of the one before, all at `share`.
 pub fn held_interaction(seen: &Seen<'_>, share: f64) -> f64 {
-    let hold = hold_value(seen);
     let mut factors: Vec<f64> = seen
         .own_hand()
         .iter()
         .filter_map(|id| seen.card(*id))
         .filter_map(interaction)
         .collect();
+    if factors.is_empty() {
+        return 0.0;
+    }
     factors.sort_by(|a, b| b.total_cmp(a));
+    let hold = hold_value(seen);
     let mut keep = 1.0;
     let mut worth = 0.0;
     for factor in factors {
@@ -367,8 +425,14 @@ pub fn fast_interaction(seen: &Seen<'_>, except: Option<ObjectId>) -> Vec<(u32, 
         .collect()
 }
 
+/// What nearness to a combo adds to a player's threat, for each factor e that it makes them likelier to win.
+const THREAT_SCALE: f64 = 35.0;
+/// The same for the [`danger`] of a player, in its own points.
+const NEARING_SCALE: f64 = 1.75 * DANGER_SCALE;
+
 /// How much `player` threatens the seat's team: board power and engines, cards in hand, mana and life.
 pub fn player_threat(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
+    let nearness = follows(Rule::Nearing);
     let mut threat = 0.0;
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
@@ -376,10 +440,16 @@ pub fn player_threat(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 
             sources += 1;
         }
         if !body.is_land() {
-            threat += object_threat(seen, body, bodies);
+            threat += threat_beside(seen, body, bodies, nearness);
         }
     }
+    let peril = if nearness {
+        combo::odds(combo::near(seen, player, bodies).peril(), THREAT_SCALE)
+    } else {
+        0.0
+    };
     threat
+        + peril
         + 2.2 * count(seen.hand_size(player).min(8))
         + 0.8 * count(sources)
         + 0.25 * f64::from(seen.life(player).max(0))
@@ -441,13 +511,14 @@ pub fn danger_of(board: f64, cards: f64, sources: f64, life: i32) -> f64 {
 /// How near `player` is to winning, by what the winners of whole games had more of than the others while the game was
 /// still open (`examples/aim_watch`): life, mana and cards in hand, and a board that counts less the bigger it is.
 pub fn danger(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
+    let nearness = follows(Rule::Nearing);
     let (mut board, mut sources) = (0.0, 0);
     for body in bodies.iter().filter(|body| body.controller == player) {
         if body.is_land() || body.makes_mana {
             sources += 1;
         }
         if !body.is_land() {
-            board += object_threat(seen, body, bodies);
+            board += threat_beside(seen, body, bodies, nearness);
         }
     }
     danger_of(
@@ -455,7 +526,16 @@ pub fn danger(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
         count(seen.hand_size(player).min(8)),
         count(sources),
         seen.life(player),
-    )
+    ) + nearing(seen, player, bodies)
+}
+
+/// What nearness to a combo adds to the [`danger`] of `player` ([`Rule::Nearing`]).
+pub fn nearing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
+    if follows(Rule::Nearing) {
+        combo::odds(combo::near(seen, player, bodies).peril(), NEARING_SCALE)
+    } else {
+        0.0
+    }
 }
 
 /// The chance of each of several sides to win against the others, by the [`danger`] of each.

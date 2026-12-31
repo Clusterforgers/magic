@@ -8,10 +8,11 @@ use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::characteristics::goaded_by;
 
+use super::combo;
 use super::knobs::{Rule, follows};
 use super::later;
 use super::seen::{Body, Seen};
-use super::threat::{DANGER_SCALE, danger_of, engine_value, held_interaction};
+use super::threat::{DANGER_SCALE, danger_of, engine_beside, held_interaction, nearing};
 
 /// The share of its [`super::threat::hold_value`] a piece of interaction in the seat's hand counts for.
 const HELD_SHARE: f64 = 1.0;
@@ -207,7 +208,7 @@ impl Weights {
 pub struct TeamTerms {
     /// Cards in hand (up to eight a player).
     pub cards: f64,
-    /// Permanents' values with their engine values ([`permanent_value`], [`engine_value`]).
+    /// Permanents' values with their engine values ([`permanent_value`], [`engine_beside`]).
     pub board: f64,
     /// Each player's first mana sources.
     pub early: f64,
@@ -215,7 +216,7 @@ pub struct TeamTerms {
     pub late: f64,
     /// [`life_value`] of the team's life (once for a shared total).
     pub life: f64,
-    /// Fixed terms: an empty library, poison counters.
+    /// Fixed terms: an empty library, poison counters, the nearness to a combo.
     pub fixed: f64,
     /// Creature power.
     pub power: f64,
@@ -447,7 +448,13 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
                 .max()
                 .unwrap_or(0);
             let sources = standing.early + standing.late;
-            standing.danger = danger_of(standing.board, standing.cards, sources, life);
+            let nearest = seen
+                .alive()
+                .into_iter()
+                .filter(|player| seen.team_of(*player) == *team)
+                .map(|player| nearing(seen, player, bodies))
+                .fold(0.0, f64::max);
+            standing.danger = nearest + danger_of(standing.board, standing.cards, sources, life);
         }
     }
     teams
@@ -467,9 +474,17 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
         terms.fixed -= 30.0;
     }
     terms.fixed += later::worth(seen, player);
+    let nearness = follows(if seen.is_teammate(player) {
+        Rule::Assemble
+    } else {
+        Rule::Pieces
+    });
+    if nearness {
+        terms.fixed += combo::WORTH * combo::near(seen, player, bodies).peril();
+    }
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
-        terms.board += permanent_value(body) + engine_value(seen, body, bodies);
+        terms.board += permanent_value(body) + engine_beside(seen, body, bodies, nearness);
         if follows(Rule::Stages) {
             terms.fixed += later::abilities(seen, body);
         }

@@ -14,6 +14,7 @@ use mtg_engine::{Engine, GameState};
 
 use super::aim;
 use super::aside;
+use super::combo;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
 use super::openings::{RITUAL, from_exile, paid_for, permitted};
@@ -1212,6 +1213,8 @@ fn beside(settings: &Settings, seen: &Seen<'_>, window: Window, play: &PriorityA
         - hold_cost(settings, seen, window, play)
         - aim::misaim_cost(seen, play)
         - small_x(seen, window, play)
+        - combo::plan::early(seen, window, play)
+        + combo::plan::denies(seen, play)
 }
 
 /// What `gained` mana sources are worth beyond their outcome to a seat with `sources` of them.

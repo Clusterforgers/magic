@@ -152,6 +152,31 @@ Blocks:
   - on putting a card out of reach aside for a later turn (`brain/aside.rs`: foretold, plotted, or suspended when that is not much slower than casting it) and cycling a spare card;
   - on what no zone shows (`brain/untold.rs`): a card searched onto the top of the library, a look at the next draws once a turn, a card back from the graveyard, a trick that draws.
 
+### Combos
+
+`brain/combo` reads the known combos of two and three cards ([data-sources.md](data-sources.md#known-combos)): `table` holds them by card, `combo::near` says how near a player is to one, `combo::plan` plays the seat's own.
+
+- **Which count**: a combo that wins counts whole, one that goes on without end three tenths, one that needs more than its cards seven tenths, mere value nothing.
+- **What is there**: the player's permanents, graveyard, cards face up in exile, commanders in the command zone, revealed cards and what they have on the stack; of the seat itself its hand and which cards its library still holds. A card in the wrong zone, or a commander's colours that shut one out, end the combo.
+- **What is missing**: at most one card. It is in an opponent's deck by how often decks with the others hold it, and in their hand by the cards they hold and the tutors they played. Nothing hidden is read, neither hand, library nor deck list (`tests/game/brain_combos.rs`: tables that differ in every hidden card give the same nearness).
+- **The mana**: each one the player lacks leaves three quarters of the chance; mana spent this turn is back in the next.
+
+A combo that lay whole before an opponent for a turn, with its mana, and was left alone keeps 65% of its chance. The seat plans only for combos that win: it has no way yet to win with what goes on without end.
+
+The square of the chance to have one whole soon is the player's peril: a dozen faint chances of a lone card say nothing of who wins. What hangs on a card is the peril it takes along. Each use is a rule that can be left out alone; all of them wait for the knob `Knobs::combos` (`combos=1`), which is off at every level ([Known combos](#known-combos)):
+
+| Rule | Use |
+| --- | --- |
+| 117 `Nearing` | the threat of a player and whom to attack |
+| 118 `Pieces` | an opposing permanent counts by what hangs on it |
+| 119 `Stops` | a spell counts by the combo it completes, a tutor by the card it finds |
+| 120 `Kept` | an answer in hand is worth more (`Knobs::hold_combo`) |
+| 121 `Timely` | an instant waits while a card lacks |
+| 122 `Assemble` | the seat finds its missing card, holds what is cast last, and plays the casts, or the round of abilities over and over, that win in two redealt worlds |
+| 123 `Shield` | the seat's own pieces are not given up |
+
+A fitted model of who wins reads `combo::near(..).peril()` of the seat's side and the highest of its opponents', and whether that combo lacks a card (`Line::missing`) or mana (`Line::mana`). These are apart from the board: a player one card short looks weak in everything the model reads today.
+
 ### Loops
 
 `loop_answer.rs`, every level. A loop that never ends and asks no one to act is a draw. Otherwise one iteration is worth the seat's tokens and life gained plus the opponents' life lost, less the opponents' gains; tokens of a legendary name count nothing. A worthless loop stops.
@@ -321,6 +346,8 @@ Intervals are 95%, over deals played both ways; "equal work" is a paced level (`
 
 The longest Very Hard answer in the suite is 1.1 s.
 
+The 15 cases of combos stand beside these: Normal answers 3 and Hard 7, both all 15 with `combos=1`.
+
 ### Level against level
 
 - Hard scores 61.6 ± 3.8% against Normal in duels (138 deals: 102 split, 34 won both ways, 2 lost both ways), Very Hard 48 ± 7% against Hard (30 deals).
@@ -481,6 +508,30 @@ Normal plays with rules 114 to 116, Hard and Very Hard with all four: they win n
 | At the likeliest to win | 0.97 [0.89, 1.05] | 1.15 [1.05, 1.25] | 1.39 [1.31, 1.47] | 1.02 [0.92, 1.11] | 1.20 [1.12, 1.30] | 1.49 [1.39, 1.59] |
 | At the least likely | 1.09 [1.00, 1.18] | 0.93 [0.85, 1.02] | 0.76 [0.68, 0.83] | 1.07 [0.99, 1.16] | 0.86 [0.79, 0.94] | 0.65 [0.57, 0.73] |
 | At the lowest life | 1.14 [1.03, 1.23] | 1.13 [1.05, 1.20] | 0.96 [0.87, 1.06] | 1.11 [1.01, 1.19] | 1.14 [1.06, 1.23] | 0.98 [0.90, 1.05] |
+
+### Known combos
+
+Rules 117 to 123, both sides of every deal, Normal against Normal without them (`sense=116`), at equal work. `bot_tournament` mode `combos` deals Commander decks that hold known combos and tutors for them, `nocombos` decks that hold none whole; pods of four, or duels with `DUEL=1`.
+
+The bar, set before the first game: games won decide. The rules stay when the 95% interval of the games won does not lie whole below even on either kind of deal, and are a gain when it lies whole above even on the decks with combos; opponents outlasted are told beside it. The mean time of an answer grows by at most 3%.
+
+| State of the rules | Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- | --- |
+| Peril is the plain chance, from 1996000 | pods, combos | 48.6 ± 3.9% | 48.9 ± 2.2% | 237 |
+| The same, from 1996500 | pods, no combos | 50.2 ± 1.0% | 50.0 ± 0.6% | 300 |
+| The seat repeats abilities, from 1999000 | pods, combos | 47.1 ± 3.8% | 48.3 ± 2.3% | 227 |
+| The same, from 1997000 | duels, combos | 39.2 ± 7.7% | | 37 |
+| Peril is the square, from 2001000 | pods, combos | 50.6 ± 5.8% | 48.6 ± 3.4% | 88 |
+| The same, from 2003000 | duels, combos | 48.6 ± 3.1% | | 219 |
+| The same, from 2005000 | pods, no combos | 50.0 ± 2.7% | 50.5 ± 1.1% | 73 |
+| As they are, from 2011000 | duels, combos | 45.6 ± 4.2% | | 91 |
+| The same, from 2013000 | pods, combos | 50.0 ± 8.3% | 50.5 ± 5.6% | 24 |
+| The same, from 2015000 | pods, no combos | 51.0 ± 2.0% | 50.2 ± 0.9% | 50 |
+
+- The bar is not met: the duels lie whole below even, and an answer takes 6% longer (2.72 against 2.57 ms). The rules are off at every level.
+- Runs with fewer deals than asked for ended at a time limit, some with games that stand still (bc1a in the [roadmap](ROADMAP.md)).
+- Hard and Very Hard are not measured in games. With the knob on, every level from Normal up answers the 15 cases of combos in the suite, with `aim` on and off for Normal and Hard, and loses no other case.
+- Between bots nearness does not foretell the winner. In 90 pods without the rules a player whose peril is the plain chance of 0.6 to 0.75 wins 20% of the games where chance gives 29%: bots seldom carry a combo out, so answers and attacks spent on one are lost.
 
 ### Blocks by arithmetic
 

@@ -8,6 +8,7 @@
 
 mod aims;
 mod clash;
+mod combos;
 mod mends;
 mod picks;
 mod plays;
@@ -87,6 +88,8 @@ pub enum Theme {
     Play,
     /// The questions a play brings: shares, extra costs, modes, X, copies.
     Pick,
+    /// Known combos: an opponent's met in time, the seat's own found, kept and played.
+    Combo,
 }
 
 /// When an outcome case stops playing.
@@ -1922,6 +1925,7 @@ pub fn cases() -> Vec<Case> {
     all.extend(plays::cases());
     all.extend(pick_cases());
     all.extend(aims::cases());
+    all.extend(combos::cases());
     all
 }
 

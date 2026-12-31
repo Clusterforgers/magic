@@ -15,6 +15,7 @@ pub mod choices;
 pub mod clash;
 pub mod clock;
 pub mod combat;
+pub mod combo;
 pub mod deep;
 pub mod endgame;
 pub mod eval;
@@ -201,6 +202,12 @@ pub struct HeuristicBot {
     backed_out: bool,
     /// The offers the seat took this turn.
     again: Again,
+    /// What the seat had when it last looked for a way through its own combo and found none.
+    no_way: Option<combo::plan::Means>,
+    /// The plays of its own combo that are still to come, the next one last.
+    script: Vec<PriorityAction>,
+    /// How often the seat began one this turn.
+    begun: usize,
 }
 
 /// The longest a timed bot looks for a forced win ([`endgame::forced_win`]).
@@ -217,6 +224,10 @@ const WORLDS: u64 = 3;
 
 /// How many plays a heuristic bot makes in one turn before it only passes.
 const TURN_PLAYS: usize = 40;
+/// The simulations a look for a way through the seat's own combo takes at most.
+const COMBO_SIMS: u32 = 900;
+/// How often a seat begins its own combo in a turn: a loop the engine shortens ends as the first opponent dies.
+const COMBO_TRIES: usize = 8;
 
 impl HeuristicBot {
     /// The bot of `seat` in a game seeded with `seed`, searching with `settings`.
@@ -237,6 +248,9 @@ impl HeuristicBot {
             next_asked: None,
             backed_out: false,
             again: Again::default(),
+            no_way: None,
+            script: Vec::new(),
+            begun: 0,
         }
     }
 
@@ -336,12 +350,57 @@ impl HeuristicBot {
         answer
     }
 
+    /// The next play of the seat's own combo when it wins from here; looked for once with the same means.
+    fn finish(
+        &mut self,
+        engine: &Engine,
+        options: &mtg_engine::decision::PriorityOptions,
+        key: u64,
+    ) -> Option<PriorityAction> {
+        let seen = Seen::new(engine.state(), self.seat);
+        if !self.script.is_empty() && !seen.stack().is_empty() {
+            // What was begun resolves first, unless an opponent answers it.
+            let own = |id: &mtg_core::ids::ObjectId| seen.controller(*id) == Some(self.seat);
+            return seen.stack().iter().all(own).then_some(PriorityAction::Pass);
+        }
+        if let Some(next) = self.script.pop() {
+            if combo::plan::plays_now(engine, self.seat, &next) {
+                return Some(next);
+            }
+            self.script.clear();
+        }
+        // A win that did not come is not tried for again all turn.
+        if self.begun >= COMBO_TRIES {
+            return None;
+        }
+        let ways = combo::plan::ways(&seen, options)?;
+        if self.no_way == Some(ways.means) {
+            return None;
+        }
+        let settings = Settings {
+            sims: COMBO_SIMS,
+            ..self.settings.quick()
+        };
+        let mut search = Search::new(self.seat, settings, key).capped(clock::cap(self.started));
+        let Some(mut plays) = combo::plan::finish(&mut search, engine, &ways, key) else {
+            self.no_way = Some(ways.means);
+            return None;
+        };
+        self.begun += 1;
+        plays.reverse();
+        let next = plays.pop();
+        self.script = plays;
+        next
+    }
+
     /// The answer the heuristics and the searches find for `decision`.
     fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
         let turn = engine.state().turn().number();
         if turn != self.turn {
             self.turn = turn;
             self.played.clear();
+            self.script.clear();
+            self.begun = 0;
         }
         let step = engine.state().turn().step();
         if self.step != Some(step) || self.earlier > self.played.len() {
@@ -373,6 +432,15 @@ impl HeuristicBot {
         }
         if pending && let Some(no) = self.again.ended(engine, decision) {
             return no;
+        }
+        if pending
+            && let DecisionKind::Priority(options) = &decision.kind
+            && let Some(play) = self.finish(engine, options, key)
+        {
+            if play != PriorityAction::Pass {
+                self.played.push(play.clone());
+            }
+            return Answer::Priority(play);
         }
         let matters = matches!(
             decision.kind,
@@ -750,7 +818,8 @@ impl HeuristicBot {
     }
 
     /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,
-    /// a target on the wrong side, less the bonus of a ramp.
+    /// a target on the wrong side, an answer spent before a combo is whole, less the bonus of a ramp and of the card of a
+    /// combo a counter denies.
     pub fn costs(&self, engine: &Engine, answers: &[Answer], key: u64) -> Vec<f64> {
         let seen = Seen::new(engine.state(), self.seat);
         let window = priority::window(&seen);
@@ -766,6 +835,8 @@ impl HeuristicBot {
                 Answer::Priority(play) => {
                     priority::hold_cost(&self.settings, &seen, window, play)
                         + aim::misaim_cost(&seen, play)
+                        + combo::plan::early(&seen, window, play)
+                        - combo::plan::denies(&seen, play)
                         - priority::ramp_bonus(&mut ramp, &world, window, play)
                 }
                 _ => 0.0,

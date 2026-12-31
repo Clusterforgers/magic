@@ -1,9 +1,10 @@
 //! Seeded tournaments between bot levels on the duel decks: `cargo run --release -p mtg-testkit --example
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
 //! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating), `cpod` (a pod of
-//! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks) or `duels` (two
+//! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks), `combos` (a pod of
+//! Commander decks with known combos and tutors for them), `nocombos` (one of decks that hold none whole) or `duels` (two
 //! seats, the duel decks and themed Commander decks in turn). Games are untimed, so
-//! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`). `DECKS` picks the decks: `2` (default, the creature
+//! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`, `combos` and `nocombos`). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
@@ -428,7 +429,8 @@ fn main() {
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
         "precon" if std::env::var("DUEL").is_ok() => (2, None),
-        "4ffa" | "pod" | "cpod" | "tables" | "precon" => (4, None),
+        "combos" | "nocombos" if std::env::var("DUEL").is_ok() => (2, None),
+        "4ffa" | "pod" | "cpod" | "tables" | "precon" | "combos" | "nocombos" => (4, None),
         other => panic!("unknown mode {other}"),
     };
     let next = AtomicU64::new(0);
@@ -497,7 +499,10 @@ fn main() {
                         break;
                     }
                     // Each deal is played once with the strong side in each place, so both sides get the same luck.
-                    let pod = matches!(mode.as_str(), "pod" | "cpod" | "tables" | "precon");
+                    let pod = matches!(
+                        mode.as_str(),
+                        "pod" | "cpod" | "tables" | "precon" | "combos" | "nocombos"
+                    );
                     let rotations = if pod { 2 } else { seats };
                     let seed = first + game / rotations as u64;
                     let pairing = pairings[usize::try_from(seed).unwrap() % pairings.len()];
@@ -510,7 +515,10 @@ fn main() {
                         ..HouseRules::default()
                     };
                     // A Commander pod deals each seat a random corpus Commander deck.
-                    let setup = if mode == "cpod" {
+                    let setup = if mode == "combos" || mode == "nocombos" {
+                        let whole = mode == "combos";
+                        mtg_testkit::commander_cards::combo_setup(seats, seed, whole).unwrap()
+                    } else if mode == "cpod" {
                         mtg_testkit::commander_cards::commander_fuzz_setup(seats, seed).unwrap()
                     } else if mode == "precon" {
                         let decks = precons::seats(seed, seats);
@@ -718,7 +726,7 @@ fn main() {
     let (low, high) = elo_interval(wins, draws, losses);
     println!(
         "{} vs {} {mode}: {wins}/{games} won ({:.0}%), {draws} drawn/failed, score {:.1}%, Elo {:+.0} \
-         [{low:+.0}, {high:+.0}]; strong thinks {mean:.1} ms mean, {} ms max over {count} answers; {:.0} s",
+         [{low:+.0}, {high:+.0}]; strong thinks {mean:.3} ms mean, {} ms max over {count} answers; {:.0} s",
         args.first().map_or("hard", String::as_str),
         args.get(1).map_or("normal", String::as_str),
         100.0 * wins as f64 / games.max(1) as f64,
@@ -729,7 +737,7 @@ fn main() {
     );
     let (total, longest, count) = *weak_stats.lock().unwrap();
     println!(
-        "weak thinks {:.1} ms mean, {} ms max over {count} answers",
+        "weak thinks {:.3} ms mean, {} ms max over {count} answers",
         total.as_secs_f64() * 1000.0 / count.max(1) as f64,
         longest.as_millis()
     );
