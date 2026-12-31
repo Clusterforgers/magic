@@ -20,6 +20,7 @@ mtg-testkit::walks !doubled::every_token
 mtg-testkit::walks !ways::every_way_moves
 mtg-testkit::walks !wards::a_ward_that
 mtg-testkit::walks !mana_costs::a_cost
+mtg-testkit::walks !floated::a_hand_floats
 
 mtg-testkit::game house_commander::
 mtg-testkit::game house_rules::

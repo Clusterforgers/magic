@@ -1515,6 +1515,19 @@ impl<'a> Scope<'a> {
         self.mp5_still_named(at_start)
     }
 
+    /// `targets` with several players among them in turn order from the active player, whatever order they were chosen in:
+    /// so they act, draw and discard (CR 101.4, 121.2c).
+    fn players_in_turn(&self, mut targets: Vec<Target>) -> Vec<Target> {
+        let player = |target: &Target| target.player();
+        if targets.len() > 1 && targets.iter().all(|target| player(target).is_some()) {
+            let order = crate::stack::apnap_order(self.state);
+            targets.sort_by_key(|target| {
+                player(target).and_then(|player| order.iter().position(|seat| *seat == player))
+            });
+        }
+        targets
+    }
+
     /// Those of the targets recorded as the resolution began that still count: one that did not move, or that an earlier
     /// step moved away.
     fn mp5_still_named(&self, at_start: &[Target]) -> Vec<Target> {
@@ -1922,7 +1935,7 @@ impl<'a> Scope<'a> {
             Ref::Target(index) if self.choices.way == Some(CastWay::Overload) => {
                 self.each_target(usize::from(*index))?
             }
-            Ref::Target(index) => self.chosen(usize::from(*index)),
+            Ref::Target(index) => self.players_in_turn(self.chosen(usize::from(*index))),
             Ref::Triggering => match (self.r603_parties(), self.carried_triggering()) {
                 // "That creature" of a becomes-the-target event is the object that became the target alone.
                 (Some(parties), _) => parties[..1].to_vec(),
@@ -1969,8 +1982,9 @@ impl<'a> Scope<'a> {
                 .map(Target::Player)
                 .collect(),
             Ref::MostLife => self.most_life().into_iter().map(Target::Player).collect(),
-            Ref::ActivePlayer => state
-                .active_player()
+            Ref::ActivePlayer => self
+                .whose_step()
+                .or_else(|| state.active_player())
                 .map(Target::Player)
                 .into_iter()
                 .collect(),
@@ -2550,6 +2564,18 @@ impl<'a> Scope<'a> {
             })
             .filter(|now| now.kind() != ObjectKind::Ability && now.zone() != Zone::Battlefield)
             .collect()
+    }
+
+    /// The one of the teammates taking their turn together whom the triggering event was about: "each player's end step"
+    /// comes for each of them, and what it says of that player is theirs (CR 805.4).
+    fn whose_step(&self) -> Option<PlayerId> {
+        if !self.state.shares_turns() {
+            return None;
+        }
+        let [Target::Player(player)] = self.cause?.subjects[..] else {
+            return None;
+        };
+        self.state.is_active(player).then_some(player)
     }
 
     /// The objects a reference names that are still the objects it named, each once: one that has changed zones since

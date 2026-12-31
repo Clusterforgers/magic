@@ -35,6 +35,7 @@ pub mod macros;
 pub mod mana;
 pub mod mana_trigger;
 pub mod modify;
+pub mod named;
 pub mod pretty;
 pub mod printed_lines;
 pub mod proposal;

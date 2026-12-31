@@ -10,6 +10,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
+use mtg_cards::named::named;
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -124,6 +125,12 @@ impl PendingTrigger {
     fn cause(&self, state: &GameState) -> Option<ObjectId> {
         public_cause(state, &self.trigger.cause)
     }
+
+    /// The one player its event was about.
+    fn player(&self) -> Option<PlayerId> {
+        let mut players = players_of(&self.trigger.cause);
+        players.next().filter(|_| players.next().is_none())
+    }
 }
 
 /// The first object `cause` is about that lies face up on the battlefield or on the stack, where every player sees it.
@@ -203,27 +210,25 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 /// game waits reads as `card` prints it; empty when neither has words.
 pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) -> String {
     if let Some(given) = mtg_cards::frame_words::frame_words(rules) {
-        return given.replace('~', name);
+        return named(&given, name);
     }
-    let written = mtg_cards::compile::table_words(rules).map(|text| text.replace('~', name));
-    let printed = || Some(card?.printed_line(rules)?.text.clone());
-    let Some(text) = written
-        .or_else(printed)
-        .or_else(|| said_plainly(rules, name))
-    else {
+    // The name comes last: one with a comma ("Squee, Dubious Monarch") would end the event early.
+    let printed = || Some(card?.printed_line(rules)?.text.replace(name, "~"));
+    let written = mtg_cards::compile::table_words(rules);
+    let Some(text) = written.or_else(printed).or_else(|| said_plainly(rules)) else {
         return mtg_cards::read::plain_words(rules, rules.effects(), &Ref::You, name)
             .map_or_default(|does| format!("{does}."));
     };
     if matches!(rules, Ability::Triggered { .. }) {
-        without_event(&text)
+        named(&without_event(&text), name)
     } else {
-        text
+        named(&text, name)
     }
 }
 
 /// The words of a triggered ability whose event or condition no card spells out (a keyword's: "sacrificed when it
 /// enters if its evoke cost was paid"): those of the same effects under a plain event, which is cut off again.
-fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
+fn said_plainly(rules: &Ability) -> Option<String> {
     let Ability::Triggered {
         from,
         targets,
@@ -254,7 +259,7 @@ fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
         targets: targets.clone(),
         effects,
     };
-    mtg_cards::compile::table_words(&plain).map(|text| text.replace('~', name))
+    mtg_cards::compile::table_words(&plain)
 }
 
 /// The text of a triggered ability without the event it waits for, its first letter a capital; the whole text when no
@@ -436,8 +441,9 @@ pub(crate) fn removing(entry: &PendingTrigger) -> Event {
 /// Whether the order the controller puts `group` on the stack in can matter.
 ///
 /// Triggers of one source that run the same rules do the same whichever goes first: those of one ability, and the
-/// instances of a keyword (two ward, two prowess). So do the triggers of equal cards that read neither their source nor
-/// each other's cause (`alike`). Every other group is the controller's to order, once.
+/// instances of a keyword (two ward, two prowess), unless each does its work to another player or in another amount
+/// ("deals 1 damage to that player", "where X is the amount of damage"; `of_one_kind`). So do the triggers of equal cards
+/// that read neither their source nor each other's cause (`alike`). Every other group is the controller's to order, once.
 fn order_matters(state: &GameState, group: &[usize]) -> bool {
     let entries = || group.iter().map(|at| &state.pending_triggers[*at]);
     let Some(first) = entries().next() else {
@@ -445,8 +451,11 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
     };
     group.len() >= 2
         && entries().any(|e| !e.ordered)
-        && !(entries().all(|e| of_one_source(first, e) && taker(state, first) == taker(state, e))
-            || entries().all(|e| super::alike::alike(state, first, e)))
+        && !(entries().all(|e| {
+            of_one_source(first, e)
+                && taker(state, first) == taker(state, e)
+                && of_one_kind(first, e)
+        }) || entries().all(|e| super::alike::alike(state, first, e)))
 }
 
 /// Whom a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of what
@@ -468,6 +477,28 @@ fn taker(state: &GameState, waiting: &PendingTrigger) -> Option<(PlayerId, bool)
                 && matches!(&effect.selector, crate::effects::Selector::Objects(held) if held.contains(&dealer))
         });
     Some((player, lent))
+}
+
+/// The players an event was about.
+fn players_of(cause: &Cause) -> impl Iterator<Item = PlayerId> + '_ {
+    cause.subjects.iter().filter_map(|subject| subject.player())
+}
+
+/// Whether two triggers of one source with the same rules do the same: their events were about the same players and as
+/// much, or the rules read neither.
+fn of_one_kind(one: &PendingTrigger, other: &PendingTrigger) -> bool {
+    let (a, b) = (&one.trigger.cause, &other.trigger.cause);
+    if a.amount == b.amount && players_of(a).eq(players_of(b)) {
+        return true;
+    }
+    let Ability::Triggered {
+        targets, effects, ..
+    } = one.rules()
+    else {
+        return true;
+    };
+    // `Ref::Triggering`, `Ref::TriggeringPlayer` and `Amount::Triggering`, wherever the rules name them.
+    !format!("{targets:?}{effects:?}").contains("Triggering")
 }
 
 /// Whether two triggers come from one source and run the same rules.
@@ -536,6 +567,8 @@ pub(crate) fn next(state: &GameState) -> Option<Progress> {
                         origin: e.trigger.origin,
                         text: e.effect(state),
                         cause: e.cause(state),
+                        player: e.player(),
+                        amount: Some(e.trigger.cause.amount).filter(|much| *much > 0),
                     }
                 })
                 .collect();
@@ -906,6 +939,15 @@ mod tests {
         #[case] effect: &str,
     ) {
         assert_eq!(without_event(text), effect);
+    }
+
+    #[test]
+    fn a_name_with_a_comma_does_not_end_the_event() {
+        let whole = effect_words(&watching(2), "Alpha", None);
+        for name in ["Alpha, the First", "Alpha, Beta, and Gamma"] {
+            let words = effect_words(&watching(2), name, None);
+            assert_eq!(words, whole.replace("Alpha", name));
+        }
     }
 
     #[test]

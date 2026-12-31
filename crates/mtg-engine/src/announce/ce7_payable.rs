@@ -1,6 +1,6 @@
 //! Answers that would make a cast unpayable or unlawful are left out as they are asked, and the question says why (CR 601.2b,
 //! 601.2c, 601.2e): more targets than the mana at hand pays for (Fireball, strive), a target that does not give the spell
-//! the flash it needs (Timely Ward), a target taxed beyond the mana or life at hand (Icefall Regent, Terror of the Peaks), an object whose sacrifice takes too little off the cost (emerge, offering).
+//! the flash it needs (Timely Ward), a target taxed beyond the mana or life at hand (Icefall Regent, Terror of the Peaks), an object whose sacrifice takes too little off the cost (emerge, offering), a source of the mana the rest of the cost needs.
 
 use mtg_cards::ability::Ability;
 use mtg_cards::value::{Amount, CastWay, Condition};
@@ -13,6 +13,9 @@ use crate::rules::cast_permissions;
 
 /// Why a question about objects for the cost leaves some out.
 const TOO_LITTLE: &str = "The others take too little off the cost for the mana you have.";
+
+/// The same, when the mana comes from what is left out.
+const NEEDED: &str = "The others make the mana this costs.";
 
 /// Whether the amount grows with the number of targets of the specification `spec`.
 fn counts_targets(amount: &Amount, spec: usize) -> bool {
@@ -239,6 +242,35 @@ fn needs_a_target_for_flash(ctx: &Ctx<'_>) -> bool {
                     && cast.covers(ctx.state, ctx.player, card)
             })
         })
+}
+
+/// Leaves out of `candidates`, one of which a part of the cost takes, the sources of the mana without which the rest cannot
+/// be paid (Tavern Scoundrel's {1} from the Treasure it would sacrifice, CR 118.3); what to add to the question, if any
+/// went.
+pub(super) fn needed_picks(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    candidates: &mut Vec<ObjectId>,
+) -> Option<&'static str> {
+    if candidates.len() < 2 || total::of(ctx, choices)?.mana?.symbols().is_empty() {
+        return None;
+    }
+    let sources = crate::priority::mana_options(ctx.state, ctx.player);
+    let left: Vec<ObjectId> = (candidates.iter().copied())
+        .filter(|object| {
+            !sources.iter().any(|option| option.source.object == *object) || {
+                let mut trial = choices.clone();
+                trial.pick_for_cost(vec![*object]);
+                payable(ctx, &trial)
+            }
+        })
+        .collect();
+    // With none left the announcement ends at the payment, which says what is missing.
+    if left.is_empty() || left.len() == candidates.len() {
+        return None;
+    }
+    *candidates = left;
+    Some(NEEDED)
 }
 
 /// Leaves out of `candidates`, offered for the first part of a cost that the object taken reduces (emerge, offering,

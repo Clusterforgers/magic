@@ -595,13 +595,18 @@ fn rule_mana(
         only.extend(crate::spend::snow_rider(state, id));
         let once = shape.limit.is_some();
         let cost = crate::activation_kind::mana_modified(state, id, shape.mana.clone());
-        // Every use takes others, so what limits the uses is what the cost takes.
+        // Every use takes others or pays from what is left, so what limits the uses is what the cost takes and pays.
+        let lasts = pays
+            .iter()
+            .map(|part| part.uses(&owner))
+            .collect::<Option<Vec<u32>>>()
+            .filter(|uses| uses.len() == shape.pays.len())
+            .map(|uses| uses.into_iter().min());
         let repeat = !tap
             && !sacrifice
             && !shape.exile
             && !once
-            && !takes.is_empty()
-            && shape.pays.is_empty()
+            && lasts.is_some_and(|most| most.is_some() || !takes.is_empty())
             && cost.symbols().is_empty()
             && shape.condition.is_none()
             && shape.times.is_one();
@@ -646,6 +651,7 @@ fn rule_mana(
                         pinned.get(variant).copied().flatten(),
                     ),
                     repeat,
+                    lasts: lasts.flatten().unwrap_or(u32::MAX),
                     priority_only: shape.priority_only,
                     nonland: false,
                     other_use: false,

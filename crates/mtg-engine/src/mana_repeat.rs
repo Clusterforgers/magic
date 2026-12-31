@@ -1,5 +1,5 @@
 //! Mana abilities a payment uses more than once (Cadaverous Bloom exiles a card for each use, Skirk Prospector sacrifices
-//! a Goblin for each).
+//! a Goblin for each, Crystalline Crawler removes a counter for each).
 //!
 //! The planners treat a permanent as one source of a payment. A source with `ManaOption::repeat` is therefore copied for
 //! the length of one call: use `n` of a permanent is the source of an object `n` strides above it, and `mana.rs` plans,
@@ -32,13 +32,14 @@ fn copy(object: ObjectId, nth: usize) -> ObjectId {
     ObjectId(object.0 + STRIDE * u64::try_from(nth).unwrap_or(0))
 }
 
-/// How many times a payment of a cost worth `value` can use `option`: no more than what its cost takes allows, and
+/// How many times a payment of a cost worth `value` can use `option`: no more than what its cost takes and pays allows, and
 /// no more than `value`, since a payment has nothing to spare and so has no more parts than the cost has mana.
 fn uses(option: &ManaOption, value: u32) -> usize {
     let takes = option
         .takes
         .iter()
         .map(|take| take.from.len() / take.count.max(1) as usize)
+        .chain([usize::try_from(option.lasts).unwrap_or(usize::MAX)])
         .min()
         .unwrap_or(0);
     takes
@@ -131,6 +132,7 @@ mod tests {
         ManaOption {
             count: made,
             repeat,
+            lasts: u32::MAX,
             takes: vec![Take {
                 sacrifice: false,
                 exile: true,
@@ -173,6 +175,21 @@ mod tests {
         objects.sort();
         objects.dedup();
         assert_eq!(objects.len(), all.len(), "every copy is a distinct object");
+    }
+
+    #[rstest]
+    #[case::three_counters("{B}{B}{B}{B}", 3, 3)]
+    #[case::more_than_the_cost("{B}{B}", 5, 2)]
+    #[case::one_counter("{B}{B}{B}{B}", 1, 1)]
+    fn a_source_that_pays_from_what_it_holds_has_a_copy_for_every_payment(
+        #[case] cost_text: &str,
+        #[case] lasts: u32,
+        #[case] copies: usize,
+    ) {
+        let mut crawler = bloom(1, 0, 1, &[], true);
+        crawler.takes.clear();
+        crawler.lasts = lasts;
+        assert_eq!(expand(&[crawler], &cost(cost_text)).len(), copies);
     }
 
     #[test]

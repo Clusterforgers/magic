@@ -129,7 +129,7 @@ pub(super) fn named(state: &GameState, source: ObjectRef, noted: Vec<Counted>) -
     noted
         .into_iter()
         .map(|counted| Counted {
-            reason: counted.reason.replace('~', &name),
+            reason: mtg_cards::named::named(&counted.reason, &name),
             ..counted
         })
         .collect()

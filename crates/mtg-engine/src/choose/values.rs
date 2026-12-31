@@ -143,8 +143,8 @@ pub(crate) fn r6700_planeswalker_types() -> Vec<ChoiceOption> {
 
 /// Every creature type of the game, sorted: the whole list, so the options say nothing of the cards in hidden zones.
 pub(crate) fn creature_types() -> Vec<ChoiceOption> {
-    mtg_cards::compile::creature_types()
-        .into_iter()
-        .map(|name| ChoiceOption::Label(name.to_owned()))
+    mtg_core::subtypes::CREATURE_TYPES
+        .iter()
+        .map(|name| ChoiceOption::Label((*name).to_owned()))
         .collect()
 }

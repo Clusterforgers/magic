@@ -96,6 +96,7 @@ attack Blighted Agent>1; Bilious Skulldweller>2; Boggart Ram-Gang>1
 until Blk
 block Colossal Dreadmaw>Boggart Ram-Gang
 until Dmg
+order
 target p2
 target p2
 target p2

@@ -98,6 +98,8 @@ mod tests {
             origin: crate::abilities::AbilitySource::default(),
             text: String::new(),
             cause: None,
+            player: None,
+            amount: None,
         };
         let options = TriggersOptions {
             triggers: (0..n as u64).map(entry).collect(),

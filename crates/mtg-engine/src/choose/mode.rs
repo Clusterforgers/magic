@@ -309,7 +309,7 @@ pub(crate) fn label_of(
         .clone()
         .or_else(|| {
             render_mode(mode).map(|text| match card {
-                Some(card) => text.replace('~', &card.name),
+                Some(card) => mtg_cards::named::named(&text, &card.name),
                 None => text,
             })
         })

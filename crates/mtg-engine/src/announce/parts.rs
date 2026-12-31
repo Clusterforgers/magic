@@ -113,7 +113,12 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if pick.short(ctx.state, &candidates) {
             return Some(Next::Drop);
         }
-        let left_out = super::ce7_payable::reducing_picks(ctx, work.choices, &mut candidates);
+        let left_out = super::ce7_payable::reducing_picks(ctx, work.choices, &mut candidates)
+            .or_else(|| {
+                (pick.bounds(candidates.len()) == (1, 1))
+                    .then(|| super::ce7_payable::needed_picks(ctx, work.choices, &mut candidates))
+                    .flatten()
+            });
         // Nothing to choose between: the part takes what there is, or nothing for X = 0.
         if let Some(taken) = pick.unasked(ctx.state, &candidates) {
             work.choices.pick_for_cost(taken);

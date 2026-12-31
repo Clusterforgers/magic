@@ -10,6 +10,7 @@ import { usePreviewHandlers, useReadKey } from '../../usePreviewHandlers'
 import { lightHandlers, publishBadges } from '../detail/boardBadges'
 import type { BoardBadge } from '../detail/boardBadges'
 import {
+  aboutWords,
   answerOf,
   defaultOrder,
   isDefaultOrder,
@@ -25,6 +26,7 @@ import {
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import type { PromptComponent } from '../types'
+import { useSeatNamer } from '../../names'
 import { useObjects } from '../useCombatNames'
 
 type Move = 'up' | 'down'
@@ -45,17 +47,19 @@ function badgesOf(entries: readonly TriggerEntry[], rows: readonly (readonly num
   )
 }
 
-/** A row's picture, name, how many equal triggers it holds and effect. */
+/** A row's picture, name, whom it is about, how many equal triggers it holds and effect. */
 function RowWords({
   source,
   name,
   effect,
+  about,
   first,
   times,
 }: {
   source: ObjectView | undefined
   name: string
   effect: string
+  about: string
   first: boolean
   times: number
 }) {
@@ -69,6 +73,11 @@ function RowWords({
       <span className="grid min-w-0">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[0.8125rem] leading-[1.125rem] font-semibold">
           <span className="max-w-full truncate">{name}</span>
+          {about === '' ? null : (
+            <span data-slot="about" className="font-normal text-muted-foreground">
+              {about}
+            </span>
+          )}
           {times === 1 ? null : (
             <span data-slot="times" className="shrink-0 tabular-nums">
               ×{times}
@@ -112,7 +121,10 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const count = entries.length
   const sources = useObjects(useMemo(() => entries.map((entry) => entry.source.id), [entries]))
   const names = useMemo(() => sources.map((source) => source?.name), [sources])
-  const labels = useMemo(() => triggerLabels(entries, names), [entries, names])
+  const seatName = useSeatNamer()
+  // Whom each trigger is about, where its words alone do not tell it from another.
+  const about = useMemo(() => aboutWords(entries, names, seatName), [entries, names, seatName])
+  const labels = useMemo(() => triggerLabels(entries, names, about), [entries, names, about])
   // A rule keys each trigger by its source's name, so it is offered only when every source has one.
   const keyed = orderRule(entries, names, defaultOrder(count)) !== null
   // The trigger at each place of the list, by its index among the options.
@@ -243,6 +255,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
                 source={sources[index]}
                 name={name}
                 effect={entry === undefined ? '' : effectOf(entry)}
+                about={about[index] ?? ''}
                 first={place === 0}
                 times={row.length}
               />
@@ -297,6 +310,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               source={sources[entry]}
               name={name}
               effect={one === undefined ? '' : effectOf(one)}
+              about={about[entry] ?? ''}
               first={place === 0}
               times={row.length}
             />

@@ -5,12 +5,18 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 ## Rules met at the table
 
 - [ ] (dk27b) A payment laid out by hand uses a mana ability that does not tap more than once, as a payment left to the game does (Cadaverous Bloom, Skirk Prospector; `ManaOption.repeat` is unread in `web/src/features/table/prompt/payment.ts`)
-- [ ] (jg4) A fourth round of 48 judged games plays the decks friends have saved, and each fault has a cause, its cards and the check that finds it (`docs/testing.md`, Judged games)
 - [ ] (jg5) Every cause the fourth round names is mended, with a play that fails first and a walk or a test over all cards where one can see it
 - [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw, and nothing a player or a bot may answer ends it. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`
 - [ ] (sm4) A blind sample of 100 cards with long texts, drawn as `research/sample-3.md` tells, has fewer than 5 faulty ones, and each fault becomes a check over all cards
 - [ ] (clj3j) A delayed trigger that lasts "this turn" ends in the cleanup step with the other effects of the turn (CR 514.2), not as the next turn begins (`wear_off` in `steps.rs` leaves delayed triggers out, `Delayed::lapsed` compares turn numbers)
 - [ ] (bt-lp2) The engine refuses `TargetChoice::Remove` while a trigger has a legal target, as the server does
+
+- [ ] (clj4b1) The two members of a team put the abilities that wait for them on the stack in any order they choose (`triggers/queue.rs`, `group`, CR 805.6): now all of one player's go before all of the other's
+- [ ] (clj4b) A question for a card name takes no empty answer from a player who is there to answer (CR 201.3); the answer of an absent seat is a name all the same (`choose/name.rs`, `Driver`, `bot.rs`)
+- [ ] (clj4c) The reason of a refusal is the one that holds: Bolt Bend looks for "a spell or ability on the battlefield", Eiganjo for any creature, a card with mutate is refused for its mutate cost alone (Sea-Dasher Octopus), Metalwork Colossus in play is told of another zone's ability, and mana another kind of spell may use is counted in "too little mana" (`mtg-protocol`)
+- [ ] (clj4d) Words of a play a player reads: an ability offered from the battlefield says "from your graveyard" (Plaza of Heroes), a kicked target line asks for "any number of" without the kicker (Galadriel's Dismissal, Tear Asunder), a target line leaves out "nonbasic" (Volatile Fault), a keyword's trigger has no text in the order question (mentor, cascade, replicate), a granted ability is named after its granter (Family's Favor), "seat 2" stands for a name in the proliferate question, and "Repeat this process?" does not say what it costs (Shrouded Lore)
+- [ ] (clj4e) The judged record tells a ward trigger without "dealt 0", an attack of a team by each creature's controller, the barred options of a question, the die that is ignored (Barbarian Class), every creature type of a creature that has them all, a Ring-bearer as legendary, the face whose ability triggered (Ratchet) and who reveals the card (Chaos Warp)
+- [ ] (clj4f) A payment counts both abilities of a permanent that taps for mana and makes mana without tapping too: Calciform Pools and the four storage lands like it, whose row in `FLOATED` (`walks/accepted.rs`) goes then (`mana_repeat.rs`, web `payment.ts`)
 
 ## Rules of single cards
 

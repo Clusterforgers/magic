@@ -16,12 +16,12 @@
                   "what": {
                     "Each": [
                       { "Type": "Creature" },
-                      { "ControlledBy": "ActivePlayer" },
+                      { "ControlledBy": "Triggering" },
                       {
                         "Compare": {
                           "stat": "Power",
                           "op": "Gt",
-                          "to": { "Count": [{ "OwnedBy": "ActivePlayer" }, { "In": "Hand" }] }
+                          "to": { "Count": [{ "OwnedBy": "Triggering" }, { "In": "Hand" }] }
                         }
                       }
                     ]

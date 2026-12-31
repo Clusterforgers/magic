@@ -1054,6 +1054,8 @@ mod tests {
                     origin: mtg_engine::abilities::AbilitySource::default(),
                     text: String::new(),
                     cause: None,
+                    player: None,
+                    amount: None,
                 })
                 .collect(),
         })

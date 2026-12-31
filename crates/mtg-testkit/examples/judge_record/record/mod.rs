@@ -72,6 +72,23 @@ pub fn of_lists(lists: &[Deck], seats: usize, last: usize) -> Vec<Table> {
         .collect()
 }
 
+/// A game of each of `kinds` between the decks `lists`, numbered from `first` on. A Two-Headed Giant without four decks
+/// has no teams.
+pub fn of_kinds(lists: &[Deck], kinds: &[lists::Kind], first: usize) -> Vec<Table> {
+    let seats: Vec<usize> = kinds.iter().map(|kind| kind.seats()).collect();
+    lists::dealt(lists, &seats)
+        .into_iter()
+        .zip(kinds)
+        .zip(first..)
+        .map(|((decks, kind), number)| Table {
+            number,
+            house: third::teams(*kind == lists::Kind::Giant && decks.len() == decks::SEATS),
+            decks,
+            draws: true,
+        })
+        .collect()
+}
+
 /// The decks of a game as lines: its number, whether a seat draws, the deck's name, its commanders and its cards, with
 /// a count before a card held more than once.
 pub fn table_lines(table: &Table) -> String {

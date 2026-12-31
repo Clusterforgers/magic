@@ -41,7 +41,7 @@
                         "targets": [
                           {
                             "what": {
-                              "Object": [{ "Type": "Creature" }, { "ControlledBy": "ActivePlayer" }]
+                              "Object": [{ "Type": "Creature" }, { "ControlledBy": "Triggering" }]
                             }
                           }
                         ],

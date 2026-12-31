@@ -5,6 +5,7 @@ mod accepted;
 mod boards;
 mod doubled;
 mod firsts;
+mod floated;
 mod leaves;
 mod logs;
 mod mana_costs;

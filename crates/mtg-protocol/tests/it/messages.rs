@@ -635,6 +635,8 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     origin: mtg_engine::abilities::AbilitySource::default(),
                     text: "Draw a card.".into(),
                     cause: Some(b),
+                    player: Some(PlayerId(1)),
+                    amount: Some(3),
                 },
                 TriggerEntry {
                     source: ObjectRef { id: b, counter: 0 },
@@ -648,6 +650,8 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     ),
                     text: String::new(),
                     cause: None,
+                    player: None,
+                    amount: None,
                 },
             ],
         }),

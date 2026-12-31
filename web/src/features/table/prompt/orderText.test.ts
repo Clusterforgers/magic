@@ -1,7 +1,8 @@
-// Goal: for any number of triggers the list on screen starts in the order the engine would take, the answer is always every trigger once with the one on top of the list last, a move changes only the two places it swaps and does nothing at an end, labels tell triggers apart and stay with their trigger, and the ordinals read right.
+// Goal: for any number of triggers the list on screen starts in the order the engine would take, the answer is always every trigger once with the one on top of the list last, a move changes only the two places it swaps and does nothing at an end, labels tell triggers apart, name the player or the amount where the words are the same, and stay with their trigger, and the ordinals read right.
 import { describe, expect, it } from 'vitest'
 import type { TriggerEntry } from '@/protocol/generated'
 import {
+  aboutWords,
   answerOf,
   defaultOrder,
   isDefaultOrder,
@@ -9,6 +10,7 @@ import {
   orderSentence,
   ordinal,
   placeWords,
+  rowsOf,
   triggerLabels,
 } from './orderText'
 
@@ -60,6 +62,40 @@ describe('moved', () => {
     expect(shown).toEqual([3, 2, 1, 0, 4])
     expect([...shown].sort()).toEqual([0, 1, 2, 3, 4])
     expect(isDefaultOrder(shown)).toBe(false)
+  })
+})
+
+describe('aboutWords', () => {
+  const seat = (n: number): string => `P${n}`
+  const about = (
+    player?: number,
+    amount?: number,
+    text = 'It deals 1 damage to that player.',
+  ): TriggerEntry => ({
+    ...entry(1),
+    text,
+    ...(player === undefined ? {} : { player }),
+    ...(amount === undefined ? {} : { amount }),
+  })
+  it.each([
+    ['two players', [about(1), about(2)], ['for P1', 'for P2']],
+    ['one player twice', [about(1), about(1)], ['', '']],
+    ['two amounts', [about(1, 2), about(1, 5)], ['for 2', 'for 5']],
+    ['both', [about(1, 2), about(2, 5)], ['for P1, 2', 'for P2, 5']],
+    ['other words', [about(1), about(2, 1, 'You draw a card.')], ['', '']],
+    ['one about nobody', [about(), about(2)], ['', 'for P2']],
+  ] as const)('of %s names what differs', (_, entries, said) => {
+    const names = entries.map(() => 'Nekusar')
+    expect(aboutWords(entries, names, seat)).toEqual(said)
+  })
+
+  it('keeps triggers about different players in rows of their own', () => {
+    const entries = [about(1), about(2), about(2)]
+    const names = entries.map(() => 'Nekusar')
+    expect(rowsOf([2, 1, 0], entries, names, false)).toEqual([[2, 1], [0]])
+    expect(triggerLabels(entries, names, aboutWords(entries, names, seat))[0]).toBe(
+      'Nekusar: ability 1, for P1',
+    )
   })
 })
 

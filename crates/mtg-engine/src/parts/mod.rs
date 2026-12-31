@@ -792,6 +792,17 @@ impl Part {
         matches!(self, Part::X(inner) if matches!(**inner, Part::Energy(_)))
     }
 
+    /// How often in a row the player could pay this part now, `None` for a part that a second payment asks anew.
+    pub(crate) fn uses(&self, payer: &Payer<'_>) -> Option<u32> {
+        let (held, count) = match self {
+            Part::Life(count) => (life::most(payer), *count),
+            Part::Energy(count) => (energy::most(payer), *count),
+            Part::Counters { counter, count } => (counters::most(payer, counter), *count),
+            _ => return None,
+        };
+        held.checked_div(count)
+    }
+
     /// The most X the player could pay for this part now, `None` for a part that is not counted: all their life (a player
     /// pays up to what they have, CR 119.4), the counters on the source, the energy they hold, the objects they may pick.
     pub(crate) fn most(&self, payer: &Payer<'_>) -> Option<u32> {

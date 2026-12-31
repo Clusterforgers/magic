@@ -11,6 +11,7 @@ mod ce6_rulebreaker;
 mod chance_tables;
 mod clj3_subtypes;
 mod clj3_words;
+mod clj4b_creature_types;
 mod cls3_drops;
 mod cls3_unsaid;
 mod common;

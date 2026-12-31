@@ -40,6 +40,15 @@ pub struct TriggerEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub cause: Option<mtg_core::ids::ObjectId>,
+    /// The player its event was about (who drew the card, who was dealt the damage), "that player" of its words; left out
+    /// when it was about none or several.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub player: Option<mtg_core::ids::PlayerId>,
+    /// How much its event was about (the damage dealt); left out when it counts nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub amount: Option<u32>,
 }
 
 /// The triggers to order.
@@ -104,6 +113,8 @@ mod tests {
                     origin: AbilitySource::default(),
                     text: String::new(),
                     cause: None,
+                    player: None,
+                    amount: None,
                 })
                 .collect(),
         }

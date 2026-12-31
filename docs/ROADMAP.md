@@ -52,7 +52,6 @@ Round 1
 
 Round 2
 
-- Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
 - Teams on a phone (the phone layout of the table): us77e; about 3 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h

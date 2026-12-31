@@ -72,7 +72,7 @@ cost?: ManaCost,
  */
 takes?: Array<Take>, 
 /**
- * A payment may use it more than once: it neither taps nor sacrifices its source and costs only what it takes (Cadaverous Bloom, Skirk Prospector), so every use takes others; left out means a payment uses it once.
+ * A payment may use it more than once: it neither taps nor sacrifices its source and costs only what it takes (Cadaverous Bloom, Skirk Prospector), so every use takes others, or counters, life and energy the payer has more of (Crystalline Crawler); left out means a payment uses it once.
  */
 repeat?: boolean, 
 /**
