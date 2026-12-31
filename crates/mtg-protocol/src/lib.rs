@@ -28,6 +28,7 @@ pub mod pictures;
 pub mod project;
 mod question;
 pub mod rest;
+pub mod seen;
 pub mod view;
 mod viewer;
 pub mod wording;
@@ -56,6 +57,7 @@ pub use rest::{
     MomentKind, MyGame, MyGameSeat, MyGameStatus, MyGames, PasswordChange, PasswordReset, Replay,
     ReplayHead, ReplayLife, ReplayMoment, ReplaySource, ReplayTurn, UserView,
 };
+pub use seen::{CardsSeen, SeenCard};
 pub use view::{
     ActivatedView, AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView,
     CopyView, DungeonView, GivesView, Granter, LastingView, ManaFromView, ManaNowView,

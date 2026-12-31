@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { HouseRules } from '@/protocol/generated'
 import {
+  deckListWords,
   describeRules,
   freeMulliganWords,
   gameFormat,
@@ -29,6 +30,9 @@ describe('reading field text', () => {
     ['take-backs turned off', { take_backs: 'off' }, 'commander', { take_backs: false }],
     ['take-backs left on, which is not sent', { take_backs: '' }, 'normal', {}],
     ['take-backs on, which is not sent either', { take_backs: 'on' }, 'normal', {}],
+    ['deck lists hidden', { open_decks: 'on' }, 'commander', { open_decks: false }],
+    ['deck lists left open, which is not sent', { open_decks: '' }, 'normal', {}],
+    ['deck lists hidden and opened again', { open_decks: 'off' }, 'normal', {}],
     ['the blocker timer turned on', { blocker_timer: 'on' }, 'commander', { blocker_timer: true }],
     ['the blocker timer left alone, which is off and not sent', { blocker_timer: '' }, 'normal', {}],
     ['quick timers', { timers: 'quick' }, 'commander', { timers: 'quick' }],
@@ -107,7 +111,8 @@ describe('naming the rules that differ', () => {
     ['the format’s hand limit', { max_hand_size: { cards: 7 } }, 'normal', []],
     ['a switch that is the default', { mana_burn: false }, 'normal', []],
     ['a switch turned on', { open_hands: true }, 'normal', ['Open hands']],
-    ['open decks on', { open_decks: true }, 'normal', ['Open deck lists']],
+    ['open decks, as every game has them', { open_decks: true }, 'normal', []],
+    ['hidden decks', { open_decks: false }, 'commander', ['Deck lists hidden']],
     ['take-backs off', { take_backs: false }, 'commander', ['No take-backs']],
     ['take-backs on, as every game has them', { take_backs: true }, 'normal', []],
     ['the blocker timer on', { blocker_timer: true }, 'normal', ['Blocker timer']],
@@ -146,6 +151,15 @@ describe('naming the rules that differ', () => {
     expect(describeRules(rules, format, 4)).toEqual(words)
   })
 
+  it.each([
+    [undefined, /^Everyone .* can look through every deck/],
+    [{}, /^Everyone/],
+    [{ open_decks: true }, /^Everyone/],
+    [{ open_decks: false }, /^Deck lists are hidden/],
+  ])('says whether the decks can be looked through (%#)', (rules, words) => {
+    expect(deckListWords(rules)).toMatch(words)
+  })
+
   describe.each<GameFormat>(['normal', 'commander'])('free mulligans in %s', (format) => {
     it.each([
       [2, 0, []],
@@ -154,6 +168,8 @@ describe('naming the rules that differ', () => {
       [4, 1, []],
       [4, 0, ['0 free mulligans']],
       [4, 2, ['2 free mulligans']],
+      [2, 100, ['Free new opening hands']],
+      [4, 100, ['Free new opening hands']],
     ])('at %i seats, %i set', (seats, free_mulligans, words) => {
       expect(describeRules({ free_mulligans }, format, seats)).toEqual(words)
     })

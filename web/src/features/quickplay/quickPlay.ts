@@ -1,7 +1,15 @@
 /** Starting a game from a deck in one step, as plain data: the choices, what is remembered of them and the request. */
-import { chooseBotLevel, chooseBots, defaultDraft, resizeSeats, toRequest } from '@/features/create/form'
+import {
+  chooseBotLevel,
+  chooseBots,
+  defaultDraft,
+  editRule,
+  resizeSeats,
+  toRequest,
+} from '@/features/create/form'
 import { RANDOM_PRECON } from '@/features/game/randomDeck'
 import type { KeyValueStore } from '@/lib/invites'
+import { FREE_NEW_HANDS } from '@/lib/houseRules'
 import type { GameFormat } from '@/lib/houseRules'
 import type { BotLevel, CreateGameRequest, DeckInfo } from '@/net/api'
 
@@ -26,13 +34,15 @@ export interface QuickChoice {
   /** How many play, the creator included. */
   players: number
   level: BotLevel
+  /** Every player takes as many new opening hands as they like, and none costs a card. */
+  freeHands: boolean
 }
 
 /** The table sizes offered; the create form takes any other. */
 export const TABLE_SIZES: readonly number[] = [2, 3, 4]
 
 /** What the dialog opens with the first time: a pod of four against bots that play sensibly. */
-export const FIRST_CHOICE: QuickChoice = { against: 'bots', players: 4, level: 'normal' }
+export const FIRST_CHOICE: QuickChoice = { against: 'bots', players: 4, level: 'normal', freeHands: false }
 
 const LEVELS: readonly BotLevel[] = ['easy', 'normal', 'hard', 'very_hard']
 const KEY = 'magic.quickPlay'
@@ -50,11 +60,12 @@ export function loadChoice(store: KeyValueStore | null = localStore()): QuickCho
   try {
     const kept: unknown = JSON.parse(store?.getItem(KEY) ?? 'null')
     if (typeof kept !== 'object' || kept === null) return FIRST_CHOICE
-    const { against, players, level } = kept as Partial<Record<keyof QuickChoice, unknown>>
+    const { against, players, level, freeHands } = kept as Partial<Record<keyof QuickChoice, unknown>>
     return {
       against: against === 'friends' ? 'friends' : 'bots',
       players: TABLE_SIZES.find((size) => size === players) ?? FIRST_CHOICE.players,
       level: LEVELS.find((known) => known === level) ?? FIRST_CHOICE.level,
+      freeHands: freeHands === true,
     }
   } catch {
     return FIRST_CHOICE
@@ -175,6 +186,7 @@ export function quickRequest(
   draft = resizeSeats(draft, decks, choice.players)
   draft = chooseBotLevel(chooseBots(draft, botsIn(choice)), choice.level)
   draft = { ...draft, visibility: choice.against === 'bots' ? 'invite' : 'public' }
+  if (choice.freeHands) draft = editRule(draft, 'free_mulligans', String(FREE_NEW_HANDS))
   const request = toRequest(draft, botDecks)
   return {
     ...request,

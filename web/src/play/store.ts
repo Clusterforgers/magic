@@ -25,6 +25,7 @@ import type {
   PictureCard,
   PlayerId,
   SeatList,
+  SeenCard,
   StateView,
   Stop,
   TakeBackOffer,
@@ -230,6 +231,8 @@ export interface PlayState {
   deckPictures: PictureCard[]
   /** Each seat's deck as this viewer may look through it, with the tokens it can make (`DeckPictures.decks`). */
   deckLists: SeatList[]
+  /** The lines of the deck lists of which everybody has seen a copy this game, with how many. */
+  seenCards: SeenCard[]
   /** Who watches the game and from which side, as the server last told this page (`Spectators`); empty before any word. */
   watchers: readonly WatcherView[]
   /** Whether this seat keeps its hand from spectators (`HandHidden`). */
@@ -349,6 +352,7 @@ export function initialPlayState(): PlayState {
     deciding: [],
     deckPictures: [],
     deckLists: [],
+    seenCards: [],
     watchers: [],
     handHidden: false,
     watchSide: null,

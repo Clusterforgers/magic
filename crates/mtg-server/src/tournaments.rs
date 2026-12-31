@@ -244,6 +244,8 @@ fn match_rules(format: TournamentFormat) -> HouseRules {
         teams: (size > 1)
             .then(|| Teams::even(TeamMode::Teams, 2, u32::try_from(size).unwrap_or(u32::MAX))),
         take_backs: Some(false),
+        // An entrant's list is their own until it is played; only an unchanged precon is public.
+        open_decks: Some(false),
         ..HouseRules::default()
     }
 }
@@ -1098,8 +1100,10 @@ mod tests {
             match_rules(TournamentFormat::Commander1v1),
             HouseRules {
                 take_backs: Some(false),
+                open_decks: Some(false),
                 ..HouseRules::default()
-            }
+            },
+            "nor open deck lists"
         );
     }
 

@@ -62,6 +62,7 @@ import { hearsPerson, talkPrefs } from './talkPrefs'
 import type { TableReaction } from './talk'
 import { createAwayClocks } from './awayClocks'
 import { asAnswered, asShown } from './jointly'
+import { mergeSeen } from '@/features/table/deckLists'
 import { teamIsOut } from '@/features/table/selectors'
 import { refusalNotice } from '@/features/table/whyWords'
 
@@ -592,8 +593,12 @@ export function createSession(deps: SessionDeps): Session {
               ? {}
               : { deckPictures: message.cards }),
             ...(JSON.stringify(state.deckLists) === JSON.stringify(decks) ? {} : { deckLists: decks }),
+            ...(state.seenCards.length === 0 ? {} : { seenCards: [] }),
           }
         })
+        return
+      case 'CardsSeen':
+        setState((state) => ({ seenCards: mergeSeen(state.seenCards, message.cards) }))
         return
       case 'DecksRevealed':
         // The table's own lines in the chat: who drew which deck, told once as the game starts.

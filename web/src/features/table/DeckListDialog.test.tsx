@@ -1,10 +1,19 @@
-// Goal: at every layout (desktop, short dock, phone on its side, phone upright) a seat's library chip opens the deck list the server told: a public list whole by group with its pictures and copies, a hidden deck's command zone alone with the commander's tokens, and a seat without one keeps a plain figure; the table menu opens the same lists, and the pure helpers group, count and word them.
+// Goal: at every layout (desktop, short dock, phone on its side, phone upright) a seat's library chip opens the deck list the server told: a public list whole by group with its pictures and copies, a hidden deck's command zone alone with the commander's tokens, a seat without one keeps a plain figure, and at two, four and six seats every player's list is one press from their own place; the table menu opens the same lists, a card everybody has seen is marked with an eye and in words, and the pure helpers group, count and word them.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { ListCard, SeatList, TokenPicture } from '@/protocol/generated'
+import type { ListCard, SeatList, SeenCard, TokenPicture } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
-import { listSections, listWords, tokenLabel, tokenSource, tokenType } from './deckLists'
+import {
+  listSections,
+  listWords,
+  mergeSeen,
+  seenOf,
+  seenWords,
+  tokenLabel,
+  tokenSource,
+  tokenType,
+} from './deckLists'
 
 const line = (name: string, group: ListCard['group'], count = 1): ListCard => ({
   name,
@@ -58,11 +67,11 @@ function libraryChips(container: HTMLElement): HTMLElement[] {
   ]
 }
 
-function table(lists: SeatList[], viewport: { width: number; height: number }) {
+function table(lists: SeatList[], viewport: { width: number; height: number }, seenCards: SeenCard[] = []) {
   return renderTable({
     seats: 2,
     options: { viewport },
-    state: (state) => ({ ...state, deckLists: lists }),
+    state: (state) => ({ ...state, deckLists: lists, seenCards }),
   })
 }
 
@@ -75,6 +84,8 @@ describe('the deck list of a seat', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/’s deck$/)).toBeInTheDocument()
     expect(within(dialog).getByText('34 cards, a public list.')).toBeInTheDocument()
+    // No card has the focus, whose large picture would lie over the list.
+    expect(within(dialog).getByRole('heading', { name: /’s deck$/ })).toHaveFocus()
     const groups = within(dialog)
       .getAllByRole('region')
       .map((region) => region.getAttribute('aria-label'))
@@ -114,6 +125,40 @@ describe('the deck list of a seat', () => {
     },
   )
 
+  const listOf = (seat: number): SeatList => ({
+    ...PUBLIC,
+    seat,
+    cards: [line('Mountain', 'Land', 31 + seat)],
+  })
+
+  it.each(LAYOUTS.flatMap(([name, viewport]) => [2, 4, 6].map((seats) => [name, seats, viewport] as const)))(
+    'is one press from every player’s own place (%s, %i seats)',
+    async (_, seats, viewport) => {
+      const all = Array.from({ length: seats }, (_, seat) => seat)
+      const { container, user } = renderTable({
+        seats,
+        options: { viewport },
+        state: (state) => ({ ...state, deckLists: all.map(listOf) }),
+      })
+      const openers = [...container.querySelectorAll<HTMLElement>('button[data-list]')]
+      expect(openers.length).toBeGreaterThanOrEqual(seats)
+      const opened = new Set<string>()
+      for (const opener of openers) {
+        await user.click(opener)
+        const dialog = await screen.findByRole('dialog')
+        opened.add(
+          must(
+            within(dialog)
+              .getByRole('listitem', { name: /Mountain/ })
+              .getAttribute('aria-label'),
+          ),
+        )
+        await user.keyboard('{Escape}')
+      }
+      expect([...opened].sort()).toEqual(all.map((seat) => `${31 + seat} Mountain`))
+    },
+  )
+
   it('opens the lists from the table menu', async () => {
     const { user } = table([OWN, PUBLIC], { width: 1600, height: 1000 })
     await user.click(screen.getByRole('button', { name: 'Table menu' }))
@@ -126,6 +171,59 @@ describe('the deck list of a seat', () => {
     await user.click(must(buttons[1]))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('34 cards, a public list.')).toBeInTheDocument()
+  })
+})
+
+const seen = (seat: number, name: string, count: number): SeenCard => ({
+  seat,
+  name,
+  identity: { oracle_id: `o-${name}` },
+  count,
+})
+
+describe('the cards everybody has seen', () => {
+  it.each(LAYOUTS)('are told from the others in their seat’s list alone (%s)', async (_, viewport) => {
+    const marks = [seen(1, 'Mountain', 3), seen(1, 'Smothering Tithe', 1), seen(0, 'Goblin Instigator', 1)]
+    const { container, user } = table([OWN, PUBLIC], viewport, marks)
+    await user.click(must(libraryChips(container).find((element) => element.tagName === 'BUTTON')))
+    const dialog = await screen.findByRole('dialog')
+    const names = within(dialog)
+      .getAllByRole('listitem')
+      .map((item) => item.getAttribute('aria-label'))
+    expect(names).toEqual(
+      expect.arrayContaining([
+        '30 Mountain, 3 of 30 seen',
+        'Smothering Tithe, seen',
+        '2 Goblin Instigator',
+        'Krenko, Mob Boss',
+      ]),
+    )
+    expect(dialog.querySelectorAll('[data-slot="deck-seen"]')).toHaveLength(2)
+    expect(dialog).toHaveTextContent('Everybody has seen 4 of these cards this game.')
+  })
+
+  it('are no word while there are none', async () => {
+    const { container, user } = table([OWN, PUBLIC], { width: 1400, height: 900 })
+    await user.click(must(libraryChips(container).find((element) => element.tagName === 'BUTTON')))
+    expect(await screen.findByRole('dialog')).not.toHaveTextContent(/seen/)
+  })
+
+  it('take each new count in place of the last, and a count of 0 takes the mark back', () => {
+    const before = mergeSeen([], [seen(1, 'Mountain', 1), seen(1, 'Shock', 1), seen(0, 'Shock', 2)])
+    const after = mergeSeen(before, [seen(1, 'Mountain', 4), seen(1, 'Shock', 0)])
+    const [mine, theirs] = [seenOf(after, 0), seenOf(after, 1)]
+    expect([mine(line('Shock', 'Instant')), mine(line('Mountain', 'Land'))]).toEqual([2, 0])
+    expect([theirs(line('Shock', 'Instant')), theirs(line('Mountain', 'Land'))]).toEqual([0, 4])
+    // Another printing of the card is another line.
+    expect(theirs({ ...line('Mountain', 'Land'), identity: { oracle_id: 'other' } })).toBe(0)
+  })
+
+  it.each([
+    [1, 1, 'seen'],
+    [1, 4, '1 of 4 seen'],
+    [4, 4, '4 of 4 seen'],
+  ])('%i of %i read %s', (count, copies, words) => {
+    expect(seenWords(count, copies)).toBe(words)
   })
 })
 

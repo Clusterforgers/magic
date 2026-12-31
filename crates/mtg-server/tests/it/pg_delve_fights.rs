@@ -251,6 +251,7 @@ async fn the_runs_timers_reach_every_fights_game_and_a_run_without_them_is_relax
             recipe["house_rules"]["timers"], expected,
             "the fight's game plays under the run's timers"
         );
+        assert_eq!(recipe["house_rules"]["open_decks"], json!(false));
         assert_eq!(read(&server, &id, &host).await["run"]["timers"], expected);
     }
 }

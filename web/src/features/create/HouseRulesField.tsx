@@ -29,6 +29,7 @@ function RuleRow({ spec, format, seats, text, problem, onChange }: RuleRowProps)
   const own = spec.fallback(format, seats)
   const describedBy = `${id}-help${problem === null ? '' : ` ${id}-problem`}`
   if (spec.input.kind === 'switch') {
+    const { asks } = spec.input
     return (
       <div className="grid content-start gap-1" data-rule={spec.id}>
         <div className="flex items-center gap-2">
@@ -36,8 +37,8 @@ function RuleRow({ spec, format, seats, text, problem, onChange }: RuleRowProps)
             id={id}
             aria-labelledby={`${id}-label`}
             aria-describedby={`${id}-help`}
-            checked={text.trim() !== 'off'}
-            onCheckedChange={(on) => onChange(spec.id, on ? '' : 'off')}
+            checked={(text.trim() === asks) === (asks === 'on')}
+            onCheckedChange={(on) => onChange(spec.id, on === (asks === 'on') ? asks : '')}
           />
           <Label id={`${id}-label`} htmlFor={id}>
             {spec.label}

@@ -27,6 +27,7 @@ mod bot_blocks;
 mod c6_kw_renown_exploit_hidden;
 mod card_grants_games_hidden;
 mod card_grants_hidden;
+mod cards_seen;
 mod cast_hidden;
 mod ce29_player_rules_view;
 mod ce7_titles_view;

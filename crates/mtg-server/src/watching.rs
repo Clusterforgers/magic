@@ -114,6 +114,7 @@ impl<S: EventStore> GameActor<S> {
                 presence::stamp(&mut state.table, &connected);
             }
         }
+        messages.extend(self.cards_seen());
         messages
     }
 

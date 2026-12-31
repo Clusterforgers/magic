@@ -53,6 +53,17 @@ describe('quickRequest', () => {
   })
 })
 
+describe('free new hands', () => {
+  it.each(['bots', 'friends'] as const)('ask the server for as many as it allows, against %s', (against) => {
+    for (const players of [2, 3, 4]) {
+      expect(request({ against, players, freeHands: true }, 'commander').house_rules).toEqual({
+        free_mulligans: 100,
+      })
+      expect(request({ against, players, freeHands: false }, 'modern')).not.toHaveProperty('house_rules')
+    }
+  })
+})
+
 describe('the remembered choice', () => {
   const store = (text: string | null) => {
     let kept = text
@@ -61,7 +72,7 @@ describe('the remembered choice', () => {
 
   it('comes back as it was kept', () => {
     const kept = store(null)
-    const chosen = choice({ against: 'friends', players: 2, level: 'easy' })
+    const chosen = choice({ against: 'friends', players: 2, level: 'easy', freeHands: true })
     saveChoice(chosen, kept)
     expect(loadChoice(kept)).toEqual(chosen)
   })
@@ -72,6 +83,18 @@ describe('the remembered choice', () => {
       expect(loadChoice(store(text))).toEqual(FIRST_CHOICE)
     },
   )
+
+  it.each([
+    ['one kept before there were free new hands', '{"players":3,"level":"hard","against":"friends"}'],
+    ['a damaged one', '{"players":3,"level":"hard","against":"friends","freeHands":"yes"}'],
+  ])('has them off in %s', (_, text) => {
+    expect(loadChoice(store(text))).toEqual({
+      players: 3,
+      level: 'hard',
+      against: 'friends',
+      freeHands: false,
+    })
+  })
 
   it('keeps the last deck, and none for a random one or a damaged store', () => {
     const kept = store(null)

@@ -29,6 +29,7 @@ import type { PlayerId } from "./PlayerId";
 import type { Refusal } from "./Refusal";
 import type { RevealedDeck } from "./RevealedDeck";
 import type { SeatList } from "./SeatList";
+import type { SeenCard } from "./SeenCard";
 import type { StateView } from "./StateView";
 import type { Stop } from "./Stop";
 import type { TakeBackOffer } from "./TakeBackOffer";
@@ -399,4 +400,8 @@ cards: Array<PictureCard>,
 /**
  * Each seat's list with the tokens it can make, in seat order; a seat with nothing to show is left out.
  */
-decks?: Array<SeatList>, };
+decks?: Array<SeatList>, } | { "type": "CardsSeen", 
+/**
+ * The lines with their count now.
+ */
+cards: Array<SeenCard>, };

@@ -156,9 +156,9 @@ impl<'a> RuleSet<'a> {
         self.house.revealed_library_top.unwrap_or(false)
     }
 
-    /// Whether every seat's deck list is public.
+    /// Whether every seat's deck list is public: on unless the house rules hide the lists.
     pub fn open_decks(&self) -> bool {
-        self.house.open_decks.unwrap_or(false)
+        self.house.open_decks.unwrap_or(true)
     }
 
     /// Whether each opening hand is the better of two draws by its share of lands.
@@ -515,6 +515,7 @@ mod tests {
         assert_eq!(rules.land_plays_per_turn(), 1);
         assert!(!rules.mana_burn());
         assert!(rules.take_backs());
+        assert!(rules.open_decks(), "open unless the table hides them");
         assert!(!rules.blocker_timer());
         assert_eq!(rules.timers(), Timers::Relaxed);
         assert_eq!(rules.empty_library(), EmptyLibrary::Lose);
@@ -549,6 +550,7 @@ mod tests {
         let house = HouseRules {
             mana_burn: Some(true),
             take_backs: Some(false),
+            open_decks: Some(false),
             blocker_timer: Some(true),
             timers: Some(Timers::Off),
             empty_library: Some(EmptyLibrary::ReshuffleGraveyard),
@@ -559,6 +561,7 @@ mod tests {
         let rules = normal(&house);
         assert!(rules.mana_burn());
         assert!(!rules.take_backs());
+        assert!(!rules.open_decks());
         assert!(rules.blocker_timer());
         assert_eq!(rules.timers(), Timers::Off);
         assert_eq!(rules.empty_library(), EmptyLibrary::ReshuffleGraveyard);

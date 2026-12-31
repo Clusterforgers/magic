@@ -310,7 +310,9 @@ async fn a_seat_is_told_its_own_hand_and_never_another_seats(#[values(13, 32, 64
             .hand(owner, (0..2).map(|n| secret(owner, n)))
             .library(owner, (2..6).map(|n| secret(owner, n)));
     }
-    let mut table = Table::start(scenario.setup().unwrap(), &[]).await;
+    let mut setup = scenario.setup().unwrap();
+    setup.house_rules.open_decks = Some(false);
+    let mut table = Table::start(setup, &[]).await;
     // Every seat draws a card by hand, so each seat's batches carry the draws of all the others.
     for owner in 0..seats {
         let draw = ClientMessage::Manual {

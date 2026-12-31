@@ -385,7 +385,7 @@ describe('the main button', () => {
     expect(screen.getByRole('button', { name: 'Quick game' })).toBeInTheDocument()
     cleanup()
     saveGuestName('Bea')
-    saveChoice({ against: 'bots', players: 3, level: 'normal' })
+    saveChoice({ against: 'bots', players: 3, level: 'normal', freeHands: false })
     saveLastDeck({ id: 'precon:c21', name: 'Quantum Quandrix', format: 'commander' })
     const { user } = await open(fakeLobbies(lobbyRows(1)))
     expect(screen.getByRole('button', { name: 'Play Quantum Quandrix' })).toBeInTheDocument()

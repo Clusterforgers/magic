@@ -80,6 +80,26 @@ describe('who plays', () => {
 })
 
 describe('the table', () => {
+  it.each([
+    ['bots', 'Start game'],
+    ['friends', 'Open lobby'],
+  ])(
+    'has free new opening hands off at first, in one press for %s, and remembers them',
+    async (against, go) => {
+      const first = await open({ user: 'ada' })
+      const hands = first.dialog.getByRole('switch', { name: 'Free new opening hands' })
+      expect(hands).not.toBeChecked()
+      expect(hands).toHaveAccessibleDescription(/as often as you like/)
+      if (against === 'friends') await first.user.click(first.dialog.getByRole('radio', { name: /Friends/ }))
+      await first.user.click(first.dialog.getByRole('switch', { name: 'Free new opening hands' }))
+      await first.user.click(first.dialog.getByRole('button', { name: go }))
+      await waitFor(() => expect(sent(first.createGame).house_rules).toEqual({ free_mulligans: 100 }))
+      first.unmount()
+      const second = await open({ user: 'ada' })
+      expect(second.dialog.getByRole('switch', { name: 'Free new opening hands' })).toBeChecked()
+    },
+  )
+
   it('opens a lobby that waits for the friends, and remembers the choice', async () => {
     const first = await open({ user: 'ada' })
     await first.user.click(first.dialog.getByRole('radio', { name: /Friends/ }))

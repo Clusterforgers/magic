@@ -1085,6 +1085,7 @@ async fn a_team_tournament_seats_both_teams_in_one_team_game(pool: PgPool) {
         lookup["house_rules"]["teams"],
         json!({"mode": "teams", "seats": [0, 1, 0, 1]})
     );
+    assert_eq!(lookup["house_rules"]["open_decks"], json!(false));
     finish_game(&pool, &game, GameResult::Team(1)).await;
     let t = view(&server, &id, &org).await;
     assert_eq!(round(&t, 1)[0]["outcome"], "b");

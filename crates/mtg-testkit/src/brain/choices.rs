@@ -50,11 +50,15 @@ fn lands_out(seen: &Seen<'_>) -> usize {
         .count()
 }
 
+/// The most new hands a seat takes, however many are free: a deck without lands would look for a better one for ever.
+const MOST_NEW_HANDS: u32 = 4;
+
 /// Whether to keep the opening hand, by a small opening book: three to five lands in seven cards, two only with a
 /// spell of mana value two or less to cast early (fewer cards ask for fewer lands); always when no mulligan
-/// is offered, and after two mulligans unless it has at most one land, or lands alone, with six cards left.
+/// is offered, after two mulligans unless it has at most one land, or lands alone, with six cards left, and after
+/// [`MOST_NEW_HANDS`].
 pub fn keep(seen: &Seen<'_>, options: &MulliganOptions) -> bool {
-    if !options.can_mulligan {
+    if !options.can_mulligan || options.mulligans_taken >= MOST_NEW_HANDS {
         return true;
     }
     let lands = options.hand.iter().filter(|id| is_land(seen, **id)).count();

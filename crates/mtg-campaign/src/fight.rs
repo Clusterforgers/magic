@@ -132,7 +132,8 @@ impl FightPlan {
         deck
     }
 
-    /// `base` with the fight's teams (the party against the boss) and each seat's life and opening hand.
+    /// `base` with the fight's teams (the party against the boss), each seat's life and opening hand, and the deck lists
+    /// hidden unless `base` opens them: what a boss plays is found out in the fight.
     pub fn house_rules(&self, base: &HouseRules) -> HouseRules {
         let mut seats = vec![0; self.heroes.len()];
         seats.push(1);
@@ -157,6 +158,7 @@ impl FightPlan {
                 seats,
             }),
             handicaps,
+            open_decks: Some(base.open_decks.unwrap_or(false)),
             ..base.clone()
         }
     }

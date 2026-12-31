@@ -50,7 +50,9 @@ export const PlayDeck = memo(function PlayDeck({
 }: PlayDeckProps) {
   const Icon = words === undefined ? PlayIcon : RotateCcwIcon
   const text = wide ? (words ?? `Play ${name}`) : 'Play'
-  const against = atOnce ? againstText(choice ?? loadChoice()) : null
+  const chosen = atOnce ? (choice ?? loadChoice()) : null
+  const against = chosen === null ? null : againstText(chosen)
+  const hands = chosen?.freeHands === true ? ' New opening hands are free.' : ''
   return (
     <span
       data-slot="play-deck"
@@ -66,7 +68,7 @@ export const PlayDeck = memo(function PlayDeck({
         aria-haspopup={atOnce ? undefined : 'dialog'}
         aria-label={label ?? (wide ? undefined : `Play ${name}`)}
         aria-describedby={describedBy}
-        title={against === null ? undefined : `Starts at once against: ${against}`}
+        title={against === null ? undefined : `Starts at once against: ${against}.${hands}`}
         className={cn(atOnce && 'rounded-r-none', wide && 'min-w-0 shrink px-4 max-sm:flex-1 sm:max-w-96')}
         onClick={(event) => onStart(event.currentTarget)}
       >
@@ -82,7 +84,7 @@ export const PlayDeck = memo(function PlayDeck({
           focusableWhenDisabled
           aria-haspopup="dialog"
           aria-label={wide ? `${against}: choose another deck or opponents` : `Choose opponents for ${name}`}
-          title={`Against: ${against}. Press to change.`}
+          title={`Against: ${against}.${hands} Press to change.`}
           className={cn(
             '-ml-px rounded-l-none pointer-coarse:min-w-11',
             wide ? 'gap-1 px-3 text-sm' : 'px-2',

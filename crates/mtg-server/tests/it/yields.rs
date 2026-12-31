@@ -217,6 +217,7 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::HandHidden { .. } => "hand hidden".into(),
         ServerMessage::DecksRevealed { .. } => "decks revealed".into(),
         ServerMessage::DeckPictures { .. } => "deck pictures".into(),
+        ServerMessage::CardsSeen { .. } => "cards seen".into(),
         ServerMessage::TakeBackOffer { .. }
         | ServerMessage::TakeBackAsked { .. }
         | ServerMessage::TakeBackEnded { .. }

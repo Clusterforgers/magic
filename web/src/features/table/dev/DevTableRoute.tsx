@@ -15,7 +15,7 @@ import { DevFxControls } from './DevFxControls'
 import { DevMoments } from './DevMoments'
 import { DevScript } from './DevScript'
 import { DevTurnChange } from './DevTurnChange'
-import { devDeckLists } from './deckListScene'
+import { devDeckLists, devSeenCards } from './deckListScene'
 import { doingApi, doingDetail } from './doingCards'
 import { fixtureGame } from './devGame'
 import { FIXTURE_MARKER, buildFixture } from './fixture'
@@ -296,7 +296,10 @@ export function DevTableRoute() {
   }, [goback, game, view])
   useEffect(() => {
     if (decks === undefined || view === null) return
-    game.session.store.setState({ deckLists: devDeckLists(view.players.length, view.viewer, decks) })
+    game.session.store.setState({
+      deckLists: devDeckLists(view.players.length, view.viewer, decks),
+      seenCards: devSeenCards(view.players.length),
+    })
   }, [decks, game, view])
   // The result closes for a look at the final table, as on the game page.
   const [review, setReview] = useState(false)

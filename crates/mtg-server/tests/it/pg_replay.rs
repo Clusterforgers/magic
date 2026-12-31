@@ -1,4 +1,4 @@
-//! Goal: `GET /api/games/{id}/replay?seat=N&page=P` gives a finished recorded game in pages of steps that fold into exactly seat N's view, its hand and nothing of another hand, for any signed-in account (the asker's own seat by default, else the first); a guest is refused (401) as for watching; an unknown, malformed or unfinished game, a seat or page it lacks are one 404; a seat that is no number is 400.
+//! Goal: `GET /api/games/{id}/replay?seat=N&page=P` gives a finished recorded game in pages of steps that fold into exactly seat N's view, its hand and nothing of another hand, for any signed-in account (the asker's own seat by default, else the first); a guest is refused (401) as for watching; an unknown, malformed or unfinished game, a seat or page it lacks are one 404; a seat that is no number is 400; a game stored before deck lists were open replays with them hidden and a later one with them open.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::time::Duration;
@@ -202,5 +202,48 @@ async fn an_unknown_or_malformed_game_has_no_replay(pool: PgPool) {
         let reply = ann.get(server.addr, &path).await;
         assert_eq!(reply.status, 404, "{path}");
         assert_eq!(reply.json()["error"], "not_found");
+    }
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_replay_keeps_the_deck_lists_open_or_hidden_as_its_game_was_stored(pool: PgPool) {
+    migrate(&pool).await.unwrap();
+    for (older, hidden) in [(false, None), (true, Some(false))] {
+        let server = TestServer::start_on(pool.clone(), bot_config()).await;
+        let ann = register(server.addr, &format!("Ann{older}"), PASSWORD).await;
+        let body = json!({"format": "normal", "held": 2, "seats": [
+            {"name": "Ann", "deck": "mono-green"},
+            {"deck": "mono-red", "bot": true},
+        ]});
+        let created = ann.post(server.addr, "/api/games", &body.to_string()).await;
+        let game: GameId = created.json()["game"].as_str().unwrap().parse().unwrap();
+        if older {
+            sqlx::query("UPDATE games SET recipe = recipe - 'house_rules' WHERE id::text = $1")
+                .bind(game.to_string())
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        // A server started anew has the game from its record alone.
+        let server = TestServer::start_on(pool.clone(), bot_config()).await;
+        server.registry.resume().await.unwrap();
+        let handle = server.registry.handle(game).unwrap();
+        let mut me = Client::join(&handle, 0).await;
+        me.say(&handle, ClientMessage::Ready).await;
+        me.say(&handle, ClientMessage::Concede).await;
+        me.until(|message| matches!(message, ServerMessage::GameOver { .. }).then_some(()))
+            .await;
+
+        let path = format!("/api/games/{game}/replay?seat=0");
+        for _ in 0..100 {
+            if ann.get(server.addr, &path).await.status == 200 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        for view in folds(&whole(&server, &ann, &path).await) {
+            let said = view.table.house_rules.and_then(|house| house.open_decks);
+            assert_eq!(said, hidden, "older: {older}");
+        }
     }
 }

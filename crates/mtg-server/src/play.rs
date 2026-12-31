@@ -1,10 +1,13 @@
 //! Playing: answers and concessions become persisted, projected batches for every connected seat.
 
+use std::sync::Arc;
+
 use mtg_core::ids::PlayerId;
 use mtg_engine::manual::ManualAction;
 use mtg_engine::{Answer, EngineError, Event, GameState};
 use mtg_protocol::{
-    DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, Viewer, project_move,
+    CardsSeen, DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, Viewer,
+    project_move,
 };
 use thiserror::Error;
 use tokio::time::Instant;
@@ -360,8 +363,16 @@ impl<S: EventStore> GameActor<S> {
                 queued.push((viewer, message));
             }
         }
+        let seen = self.cards_seen();
         for (viewer, message) in queued {
             self.seats.send(viewer, message);
+        }
+        for viewer in connected.iter().copied() {
+            if !self.seats.looks_around(viewer)
+                && let Some(seen) = &seen
+            {
+                self.seats.send(viewer, seen.clone());
+            }
         }
         self.seats.show_all_again();
         self.show_watchers();
@@ -473,6 +484,40 @@ impl<S: EventStore> GameActor<S> {
             && let Some(seats) = running.deciding_news()
         {
             self.seats.broadcast(&ServerMessage::Deciding { seats });
+        }
+        self.cards_seen_news();
+    }
+
+    /// The cards of the decks everybody has seen up to now; `None` when the log does not read, which marks nothing.
+    fn seen_now(&mut self) -> Option<Arc<CardsSeen>> {
+        let Phase::Running(running) = &self.phase else {
+            return None;
+        };
+        let (setup, events) = (running.engine.setup(), running.engine.events());
+        self.views
+            .cards_seen(setup, events)
+            .inspect_err(|error| tracing::warn!(%error, "could not read which cards were seen"))
+            .ok()
+    }
+
+    /// Every card of the decks that everybody has seen, for a client that is shown the game anew.
+    pub(crate) fn cards_seen(&mut self) -> Option<ServerMessage> {
+        let cards = self.seen_now()?.since(None);
+        (!cards.is_empty()).then_some(ServerMessage::CardsSeen { cards })
+    }
+
+    /// Tells the table which cards everybody has seen since it was last told.
+    fn cards_seen_news(&mut self) {
+        if self.seats.connected().is_empty() && self.seats.followed().is_empty() {
+            return;
+        }
+        let Some(now) = self.seen_now() else {
+            return;
+        };
+        let cards = now.since(self.cards_told.as_deref());
+        self.cards_told = Some(now);
+        if !cards.is_empty() {
+            self.seats.broadcast(&ServerMessage::CardsSeen { cards });
         }
     }
 }

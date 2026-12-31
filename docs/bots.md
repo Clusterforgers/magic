@@ -108,7 +108,7 @@ The **tree search** (ISMCTS, `brain/deep.rs`; Hard with `Deep::LIGHT`, Very Hard
 - **Names** (`brain/naming.rs`): names, creature types and colors come from the cards in sight; a color choice names the color of the opposing spell on the stack.
 - **Payments** (`brain/choices.rs`, `brain/mod.rs`): `Auto` when the game can pay; a cost only an announced mana ability pays (`PayOptions.announced`) activates the first such ability and is asked again. Life the next attacks can take is not paid.
 - **Dice, piles, sectors** (`brain/choices.rs`): a reroll takes dice below the middle face (`R706DiceOptions::favoured`); a roll to ignore is the lowest for the own side, the highest for an opponent. Blockers as piles spread the survivors (`R509PilesOptions::spread`); sectors spread in turn (`P170aSectorsOptions::spread`); cards parted for an opponent are parted evenly. The random bot answers within bounds.
-- **Opening hands** (`choices::keep`): seven cards keep three to five lands, or two with a spell of mana value two or less; smaller hands keep two to their size less two. After two mulligans only a hand of six or more cards goes back, with at most one land or lands alone.
+- **Opening hands** (`choices::keep`): seven cards keep three to five lands, or two with a spell of mana value two or less; smaller hands keep two to their size less two. After two mulligans only a hand of six or more cards goes back, with at most one land or lands alone. The fourth new hand is kept whatever it holds, also where new hands are free without end (`MOST_NEW_HANDS`).
 
 ### Combat
 

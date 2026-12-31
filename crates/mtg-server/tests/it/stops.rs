@@ -145,6 +145,7 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::HandHidden { .. } => "hand hidden",
             ServerMessage::DecksRevealed { .. } => "decks revealed",
             ServerMessage::DeckPictures { .. } => "deck pictures",
+            ServerMessage::CardsSeen { .. } => "cards seen",
             ServerMessage::TakeBackOffer { .. }
             | ServerMessage::TakeBackAsked { .. }
             | ServerMessage::TakeBackEnded { .. }

@@ -222,6 +222,7 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::HandHidden { .. } => 38,
         ServerMessage::Withdrawn { .. } => 39,
         ServerMessage::PassHeld { .. } => 40,
+        ServerMessage::CardsSeen { .. } => 41,
     }
 }
 
@@ -1206,6 +1207,17 @@ fn server_samples() -> Vec<ServerMessage> {
                 power: Some(1),
                 toughness: Some(1),
             }],
+        }],
+    });
+    out.push(ServerMessage::CardsSeen {
+        cards: vec![mtg_protocol::SeenCard {
+            seat: PlayerId(1),
+            name: "Mountain".into(),
+            identity: Some(mtg_cards::CardIdentity {
+                oracle_id: "o".into(),
+                printing_id: None,
+            }),
+            count: 2,
         }],
     });
     let offer = TakeBackOffer {

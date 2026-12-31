@@ -1007,6 +1007,14 @@ pub enum ServerMessage {
         #[ts(optional, as = "Option<Vec<crate::pictures::SeatList>>")]
         decks: Vec<crate::pictures::SeatList>,
     },
+    /// The lines of the deck lists whose number of cards everybody has seen this game changed ([`crate::CardsSeen`]), the
+    /// same for every seat and spectator.
+    ///
+    /// [`ServerMessage::DeckPictures`] starts it anew: the one after it names every line of which a copy has been seen.
+    CardsSeen {
+        /// The lines with their count now.
+        cards: Vec<crate::seen::SeenCard>,
+    },
 }
 
 /// A seat's deck drawn at random, as the start reveals it (see [`ServerMessage::DecksRevealed`]).

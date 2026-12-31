@@ -211,6 +211,7 @@ impl Bot {
             | ServerMessage::HandHidden { .. }
             | ServerMessage::DecksRevealed { .. }
             | ServerMessage::DeckPictures { .. }
+            | ServerMessage::CardsSeen { .. }
             | ServerMessage::TakeBackOffer { .. }
             | ServerMessage::TakeBackAsked { .. }
             | ServerMessage::TakeBackEnded { .. }

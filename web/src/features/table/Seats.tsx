@@ -1,5 +1,5 @@
 import { memo, useContext, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { ComponentProps, CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { describeLoss } from '@/features/game/outcome'
 import { usePlay } from '@/features/game/gameContext'
@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import { Battlefield } from './Battlefield'
 import { BoardZones } from './BoardZones'
+import { TileLibrary } from './DeckListDialog'
+import { useZoneChips } from './useZoneChips'
 import { useDefenderClick } from './combat/defender'
 import { LandFoldContext } from './landFold'
 import { LandsShownContext, landsShownBy, useLandsChoice } from './landPrefs'
@@ -259,18 +261,28 @@ export function TileStrip({
       )}
     >
       {tiles.map((seat) => (
-        <li key={seat} className={cn('flex flex-1', line ? 'min-w-32' : 'min-w-44')}>
-          <SeatTile
-            seat={seat}
-            focused={seat === focused}
-            onFocusSeat={onFocusSeat}
-            zonesBelow={zonesBelow && seat === focused}
-            podBelow={podBelow && seat === focused}
-            line={line}
-          />
-        </li>
+        <StripTile
+          key={seat}
+          seat={seat}
+          focused={seat === focused}
+          onFocusSeat={onFocusSeat}
+          zonesBelow={zonesBelow && seat === focused}
+          podBelow={podBelow && seat === focused}
+          line={line}
+        />
       ))}
     </ul>
+  )
+}
+
+/** A tile of the strip and, where the viewer may look through the seat's deck, its library beside it as a button. */
+function StripTile({ line, ...tile }: ComponentProps<typeof SeatTile>) {
+  const { library } = useZoneChips(tile.seat)
+  return (
+    <li className={cn('flex flex-1 gap-0.5', line ? 'min-w-32' : 'min-w-44')}>
+      <SeatTile {...tile} line={line} libraryBeside={library} />
+      {library ? <TileLibrary seat={tile.seat} line={line} /> : null}
+    </li>
   )
 }
 

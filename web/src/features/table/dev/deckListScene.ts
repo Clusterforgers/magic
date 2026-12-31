@@ -1,5 +1,5 @@
 /** The deck lists of `/dev/table?decks=public|hidden`: the viewer's own list and every opponent's, public or hidden. */
-import type { ListCard, PlayerId, SeatList, TokenPicture } from '@/protocol/generated'
+import type { ListCard, PlayerId, SeatList, SeenCard, TokenPicture } from '@/protocol/generated'
 
 const line = (name: string, group: ListCard['group'], count = 1): ListCard => ({
   name,
@@ -53,3 +53,11 @@ export function devDeckLists(seats: number, viewer: PlayerId, kind: 'public' | '
     return { seat, whole: false, cards: GOBLIN_PRECON.slice(0, 1), tokens: [GOBLIN] }
   })
 }
+
+/** The cards everybody has seen of those lists: some of each seat's, one line of several copies in part. */
+export const devSeenCards = (seats: number): SeenCard[] =>
+  Array.from({ length: seats }, (_, seat): SeenCard[] =>
+    [...GOBLIN_PRECON.slice(1, 3), ...GOBLIN_PRECON.slice(4, 5), ...GOBLIN_PRECON.slice(-1), ...OWN.slice(-1)]
+      .filter(({ count }) => seat > 0 || count > 1)
+      .map(({ group: _group, ...card }) => ({ ...card, seat, count: Math.min(card.count, 1 + seat * 2) })),
+  ).flat()

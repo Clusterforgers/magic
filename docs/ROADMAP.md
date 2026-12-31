@@ -109,6 +109,7 @@ Round 5
 - [ ] (ui87f) The targets of a question to harm list the opponents' permanents before your own lands, each with its owner
 - [ ] (ui87g) The life a seat will have after an attack reads as such: "90 → 71" and not "→ 71" before the 90 (`LifeForecast.tsx`)
 - [ ] (ui87h) The hourglass by a clock says what a timeout is and what happens without one, at a press or a hover (`BankMark.tsx`)
+- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `oneRow`)
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows

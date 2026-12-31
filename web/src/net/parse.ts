@@ -56,6 +56,7 @@ import type {
   PictureCard,
   RevealedDeck,
   SeatList,
+  SeenCard,
   TokenPicture,
   WorkStage,
   YieldUntil,
@@ -122,6 +123,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   EndedByAdmin: true,
   DecksRevealed: true,
   DeckPictures: true,
+  CardsSeen: true,
   Working: true,
 }
 
@@ -576,6 +578,14 @@ function isListCard(value: unknown): value is ListCard {
     isText(value.group)
   )
 }
+
+/** A line of a seat's list and how many of its copies everybody has seen. */
+const isSeenCard = (value: unknown): value is SeenCard =>
+  isRecord(value) &&
+  isCount(value.seat) &&
+  isText(value.name) &&
+  (value.identity === undefined || isIdentity(value.identity)) &&
+  isCount(value.count)
 
 /** A token a deck can make: its name, its types and, optionally, colours, subtypes and power/toughness. */
 function isTokenPicture(value: unknown): value is TokenPicture {
@@ -1098,6 +1108,9 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (v.decks !== undefined && !isListOf(v.decks, isSeatList))
         return '"decks" must be a list of seat lists (seat, whole, cards, tokens)'
       return v.decks === undefined ? { type, cards: v.cards } : { type, cards: v.cards, decks: v.decks }
+    case 'CardsSeen':
+      if (!isListOf(v.cards, isSeenCard)) return '"cards" must be a list of seen cards (seat, name, count)'
+      return { type, cards: v.cards }
     default: {
       // Compile-time exhaustiveness: a new `ServerMessage` variant stops building here until it is handled.
       const unhandled: never = type

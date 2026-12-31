@@ -3,6 +3,7 @@
 use std::net::SocketAddr;
 use std::time::Duration;
 
+use crate::common::beside_the_game;
 use futures_util::{SinkExt, StreamExt};
 use mtg_core::ids::PlayerId;
 use mtg_protocol::{ClientMessage, PROTOCOL_VERSION, ServerMessage};
@@ -155,8 +156,8 @@ impl WsClient {
         .await;
     }
 
-    /// Waits for the next text or close; pings, pongs and `Deciding` (who the game waits for, which no test here reads)
-    /// are skipped.
+    /// Waits for the next text or close; pings, pongs and what is told beside the game (`beside_the_game`) are
+    /// skipped.
     pub async fn next(&mut self) -> Frame {
         loop {
             let Some(socket) = self.socket.as_mut().filter(|_| !self.ended) else {
@@ -170,7 +171,7 @@ impl WsClient {
                     let text = text.as_str().to_owned();
                     self.texts.push(text.clone());
                     return match serde_json::from_str(&text) {
-                        Ok(ServerMessage::Deciding { .. }) => continue,
+                        Ok(message) if beside_the_game(&message) => continue,
                         Ok(message) => Frame::Message(message),
                         Err(_) => Frame::Text(text),
                     };

@@ -73,7 +73,12 @@ async fn a_new_game_is_stored_with_its_recipe_its_seats_and_only_the_digests_of_
         2,
         "a new game keeps its decks' fingerprints"
     );
-    assert_eq!(record.recipe, serde_json::to_value(&recipe).unwrap());
+    let mut stored = serde_json::to_value(&recipe).unwrap();
+    stored["house_rules"] = serde_json::json!({"open_decks": true});
+    assert_eq!(
+        record.recipe, stored,
+        "a new game says that its lists are open"
+    );
     let rebuilt: GameRecipe = serde_json::from_value(record.recipe).unwrap();
     assert_eq!(rebuilt.seed, u64::MAX, "a seed past 2^63 survives jsonb");
 

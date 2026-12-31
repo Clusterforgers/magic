@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use mtg_cards::keyword::Keyword;
 use mtg_engine::choose::{NumberChoice, Target, TargetChoice};
 use mtg_engine::combat::AttackTarget;
-use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, MulliganChoice, MulliganOptions, PriorityAction};
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, PresetPermanent};
@@ -23,7 +23,7 @@ use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
 use mtg_testkit::scenario::tapped;
 use mtg_testkit::sense::{Slip, Watch};
-use mtg_testkit::{Scenario, ready};
+use mtg_testkit::{Scenario, fuzz_setup, ready};
 use rstest::rstest;
 
 use crate::common::pid;
@@ -276,6 +276,53 @@ fn a_hand_of_one_land_or_lands_alone_goes_back(
     // With five cards left, or a hand that plays, the third is kept.
     if taken == 3 || (taken == 2 && !hopeless) {
         assert!(kept);
+    }
+}
+
+#[rstest]
+#[case::no_land_in_the_deck(0)]
+#[case::one_land_in_twenty(5)]
+#[case::a_deck_that_plays(40)]
+#[case::lands_alone(100)]
+fn a_seat_takes_at_most_four_new_hands_however_many_are_free(
+    #[case] lands: usize,
+    #[values(1, 2, 3, 4, 5, 6)] seed: u64,
+) {
+    let mut setup = fuzz_setup(2, seed);
+    setup.house_rules.free_mulligans = Some(100);
+    for seat in &mut setup.players {
+        seat.library = (0..100)
+            .map(|at| {
+                if at < lands {
+                    mountain()
+                } else {
+                    creature(&format!("Bear {at}"), 1, &[], 2, 2)
+                }
+            })
+            .collect();
+    }
+    let mut engine = Engine::new(setup).unwrap();
+    let mut taken = [0; 2];
+    while let Some(decision) = engine.decision().cloned() {
+        let DecisionKind::Mulligan(options) = &decision.kind else {
+            break;
+        };
+        assert_eq!((options.hand.len(), options.bottom_if_keep), (7, 0));
+        let seen = Seen::new(engine.state(), decision.player);
+        let kept = keep(&seen, options);
+        taken[decision.player.index()] += u32::from(!kept);
+        let choice = if kept {
+            MulliganChoice::Keep
+        } else {
+            MulliganChoice::Mulligan
+        };
+        engine
+            .apply_for(decision.player, Answer::Mulligan(choice))
+            .unwrap();
+    }
+    assert!(taken.iter().all(|taken| *taken <= 4), "{taken:?}");
+    if lands == 0 || lands == 100 {
+        assert_eq!(taken, [4, 4], "no hand of such a deck is a good one");
     }
 }
 

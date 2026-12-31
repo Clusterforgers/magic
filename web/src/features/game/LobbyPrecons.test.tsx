@@ -227,6 +227,21 @@ describe('the house rules in the lobby', () => {
     expect(document.querySelector('[data-slot="lobby-mulligans"]')).toHaveTextContent('no free mulligan')
   })
 
+  it.each([
+    ['open without a word about them', undefined, 'Everyone at the table can look through every deck.'],
+    ['open', { open_decks: true }, 'Everyone at the table can look through every deck.'],
+    ['hidden', { open_decks: false }, 'Deck lists are hidden.'],
+  ] as [string, HouseRules | undefined, string][])(
+    'says once, before a deck is chosen, that the deck lists are %s',
+    async (_, rules, words) => {
+      await openPrecons(rules === undefined ? {} : { rules })
+      await waitFor(() =>
+        expect(document.querySelector('[data-slot="lobby-deck-lists"]')).toHaveTextContent(words),
+      )
+      expect(document.querySelector('[data-slot="lobby-rules"]')).toBeNull()
+    },
+  )
+
   it('names the free mulligans once when a house rule sets another number than the seats give', async () => {
     await openPrecons({ rules: { free_mulligans: 1 } })
     const line = await screen.findByText(/House rules:/)

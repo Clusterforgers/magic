@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useAuth } from '@/features/auth/context'
 import { loadGuestName, saveGuestName } from '@/features/browser/guestName'
 import { BOT_LEVELS } from '@/features/create/botLevels'
+import { FreeHandsSwitch } from '@/features/create/FreeHandsSwitch'
 import { nameProblem } from '@/features/create/form'
 import type { BotLevel } from '@/net/api'
 import { cachedDecks } from '@/net/listCache'
@@ -259,6 +260,11 @@ export function QuickPlayDialog({
               </NativeSelect>
             </div>
           </div>
+          <FreeHandsSwitch
+            on={choice.freeHands}
+            disabled={pending}
+            onChange={(freeHands) => setChoice({ ...choice, freeHands })}
+          />
           {failure === null ? null : (
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden="true" />

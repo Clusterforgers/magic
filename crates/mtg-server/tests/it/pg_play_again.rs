@@ -96,6 +96,31 @@ async fn accounts_find_the_table_after_the_game_left_memory_and_after_restarts(p
     assert_eq!(server.registry.len(), 1);
 }
 
+/// A game of before, whose recipe says nothing of the deck lists, is played again as it was: with hidden ones.
+#[sqlx::test(migrations = false)]
+async fn the_lists_of_an_old_game_stay_hidden_in_the_next(pool: PgPool) {
+    let server = start(&pool).await;
+    let (_, bo, game) = evening(&server, &pool).await;
+    let told = "SELECT recipe -> 'house_rules' -> 'open_decks' FROM games WHERE id::text = $1";
+    let of = async |game: &str| -> Value {
+        let row = sqlx::query_scalar(told).bind(game);
+        row.fetch_one(&pool).await.unwrap()
+    };
+    assert_eq!(
+        of(&game).await,
+        json!(true),
+        "a new game says that they are open"
+    );
+    sqlx::query("UPDATE games SET recipe = recipe - 'house_rules' WHERE id::text = $1")
+        .bind(&game)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let server = restart(server, &pool).await;
+    let new = again(&server, &game, &bo).await;
+    assert_eq!(of(new["game"].as_str().unwrap()).await, json!(false));
+}
+
 #[sqlx::test(migrations = false)]
 async fn a_private_deck_leaves_with_its_player(pool: PgPool) {
     let server = start(&pool).await;

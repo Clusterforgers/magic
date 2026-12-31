@@ -84,6 +84,21 @@ describe('the words', () => {
       'Keep this hand, or take a mulligan? Keep: you play with 7 cards. Mulligan: free, you play with 7 cards.',
     ],
     [
+      'a hand where new ones are free',
+      { free_mulligans: 100, bottom_if_mulligan: 0 },
+      'Keep this hand, or mulligan for a new one? New hands are free: you play with 7 cards either way.',
+    ],
+    [
+      'the ninth hand where new ones are free',
+      { mulligans_taken: 8, free_mulligans: 100, bottom_if_mulligan: 0 },
+      'Keep this hand, or mulligan for a new one? New hands are free: you play with 7 cards either way.',
+    ],
+    [
+      'the last hand where new ones were free',
+      { mulligans_taken: 3, free_mulligans: 100, can_mulligan: false, bottom_if_mulligan: 0 },
+      'Keep this hand? Keep: you play with 7 cards. You cannot take another mulligan.',
+    ],
+    [
       'the hand after the free one',
       { mulligans_taken: 1, free_mulligans: 1 },
       'Keep this hand, or take mulligan 2? Keep: you play with 7 cards. Mulligan: you play with 6 cards (7 dealt, 1 to the bottom).',
@@ -143,6 +158,11 @@ describe('the question in a phone`s two lines', () => {
       'a free one',
       { free_mulligans: 1, bottom_if_mulligan: 0 },
       'Keep and play with 7 cards? A mulligan is free and leaves 7.',
+    ],
+    [
+      'a hand where new ones are free however many were taken',
+      { mulligans_taken: 5, free_mulligans: 100, bottom_if_mulligan: 0 },
+      'Keep and play with 7 cards? A mulligan is a free new hand.',
     ],
     [
       'the second London mulligan',

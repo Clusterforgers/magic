@@ -939,7 +939,7 @@ async fn an_unchanged_precon_is_a_list_every_seat_may_look_through_and_a_built_i
 ) {
     let server = start(&pool).await;
     let body = json!({
-        "format": "normal", "held": 2,
+        "format": "normal", "held": 2, "house_rules": {"open_decks": false},
         "seats": [{"name": "Ann", "deck": on(QUEST)}, {"name": "Bo", "deck": "mono-red"}],
     });
     let made = net::post_json(server.addr, "/api/games", &body.to_string()).await;

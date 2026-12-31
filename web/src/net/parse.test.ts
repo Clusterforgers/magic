@@ -138,6 +138,13 @@ const samples: Record<string, Record<string, unknown>> = {
       { identity: { oracle_id: 'o2' }, faces: 1 },
     ],
   },
+  CardsSeen: {
+    type: 'CardsSeen',
+    cards: [
+      { seat: 1, name: 'Forest', identity: { oracle_id: 'o1' }, count: 3 },
+      { seat: 0, name: 'Shock', count: 0 },
+    ],
+  },
   EndedByAdmin: { type: 'EndedByAdmin' },
   TakeBackOffer: { type: 'TakeBackOffer', offer: { player: 0, kind: 'Cast', name: 'Shock', at: 12 } },
   TakeBackAsked: {
@@ -442,6 +449,10 @@ describe('parseFrame checks the fields of each message', () => {
     ['DeckPictures', 'no faces', ['cards', '0', 'faces'], 0],
     ['DeckPictures', 'an oracle id as a number', ['cards', '0', 'identity', 'oracle_id'], 3],
     ['DeckPictures', 'a printing id as null', ['cards', '0', 'identity', 'printing_id'], null],
+    ['CardsSeen', 'cards as text', ['cards'], 'all'],
+    ['CardsSeen', 'a seat as text', ['cards', '0', 'seat'], '1'],
+    ['CardsSeen', 'a negative count', ['cards', '0', 'count'], -1],
+    ['CardsSeen', 'a name as null', ['cards', '1', 'name'], null],
     ['TakeBackOffer', 'offer as text', ['offer'], 'Shock'],
     ['TakeBackOffer', 'an unknown kind', ['offer', 'kind'], 'Spell'],
     ['TakeBackOffer', 'a kind that is a prototype name', ['offer', 'kind'], 'toString'],
