@@ -19,7 +19,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::{AbilityRef, AbilitySource, Cause, PutOnStack};
 use mtg_engine::ability_reader::{abilities_of, ability, keyword_adding};
 use mtg_engine::characteristics::goaded_by;
-use mtg_engine::choose::{Choice, Choices, Target};
+use mtg_engine::choose::{Choice, Choices, CountersOn, Target};
 use mtg_engine::combat::{AttackTarget, DamageForm, DamageTarget};
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::events::{DeathCause, NothingToDo, ResolutionOutcome, StateRule, ZoneCause};
@@ -758,6 +758,7 @@ impl Scribe {
                     .collect();
                 shares.join(", ")
             }
+            Choice::Counters(gone) => self.counters(gone),
         }
     }
 
@@ -1015,6 +1016,22 @@ impl Scribe {
             CounterKind::Other(name) => name.clone(),
             kind => self.told_plainly(kind),
         }
+    }
+
+    /// Counters on permanents: how many of which kind on which.
+    fn counters(&self, lines: &[CountersOn]) -> String {
+        let lines: Vec<String> = lines
+            .iter()
+            .map(|line| {
+                format!(
+                    "{} {} on {}",
+                    line.count,
+                    self.counter(&line.counter),
+                    self.name(line.on)
+                )
+            })
+            .collect();
+        lines.join(", ")
     }
 
     /// Life, hand, library and counters of each seat that differ from what was last shown; more at the start of a turn.

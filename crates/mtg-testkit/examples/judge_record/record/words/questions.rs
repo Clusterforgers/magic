@@ -10,9 +10,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::{AbilityObject, AbilityRef, AbilitySource};
 use mtg_engine::ability_reader::{ability, keyword_adding};
 use mtg_engine::choose::{
-    CardsChoice, ChoiceOption, CostsChoice, DivideChoice, ModeChoice, NameChoice, NumberChoice,
-    OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target, TargetChoice, TriggersChoice,
-    YesNoChoice,
+    CardsChoice, ChoiceOption, CostsChoice, CountersChoice, CountersOn, DivideChoice, ModeChoice,
+    NameChoice, NumberChoice, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
+    TargetChoice, TriggersChoice, YesNoChoice,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{
@@ -223,6 +223,12 @@ impl Scribe {
                 between(options.min, options.max)
             ),
             DecisionKind::ChooseName(options) => about(options.source, &options.text),
+            DecisionKind::RemoveCounters(options) => format!(
+                "{}: {} of [{}]",
+                about(options.source, &options.text),
+                options.total,
+                self.counters(&options.from)
+            ),
             DecisionKind::DivideAmount(options) => {
                 let among: Vec<String> = options.among.iter().map(|one| self.target(one)).collect();
                 let text = if options.text.is_empty() {
@@ -420,6 +426,7 @@ impl Scribe {
             | Answer::ChooseMode(ModeChoice::Cancel)
             | Answer::ChooseNumber(NumberChoice::Cancel)
             | Answer::DivideAmount(DivideChoice::Cancel)
+            | Answer::RemoveCounters(CountersChoice::Cancel)
             | Answer::ChooseCosts(CostsChoice::Cancel)
             | Answer::PayMana(PayChoice::Cancel) => "takes it back".to_owned(),
             Answer::Mulligan(MulliganChoice::Keep) => "keeps".to_owned(),
@@ -492,6 +499,19 @@ impl Scribe {
             }
             Answer::ChooseTargets(TargetChoice::Shares(held))
             | Answer::DivideAmount(DivideChoice::Division(held)) => shares(held),
+            Answer::RemoveCounters(CountersChoice::Removed(removed)) => match kind {
+                DecisionKind::RemoveCounters(options) => {
+                    let gone: Vec<CountersOn> = (options.from.iter().zip(removed))
+                        .filter(|(_, count)| **count > 0)
+                        .map(|(line, count)| CountersOn {
+                            count: *count,
+                            ..line.clone()
+                        })
+                        .collect();
+                    self.counters(&gone)
+                }
+                _ => format!("{removed:?}"),
+            },
             Answer::ChooseTargets(TargetChoice::Remove) => "takes it off the stack".to_owned(),
             Answer::ChooseMode(ModeChoice::Modes(modes)) => format!("mode {}", numbered(modes)),
             Answer::ChooseNumber(NumberChoice::Number(number)) => number.to_string(),
