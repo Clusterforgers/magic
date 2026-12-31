@@ -54,7 +54,7 @@ The rounds can't be set against each other closely, for three reasons:
 | A target gone makes illegal the one chosen with it (CR 608.2b) | engine | 112 | 9 cards | mended | Each target of a set removed in response |
 | A mana rule until end of turn ends as its source leaves (`mana_replace.rs`) | engine | 117 | mana rules with a duration | mended | `leaves` on what outlasts the source |
 | "Only once each turn" is spent by a yes that casts nothing | engine | 101 | 1 card of 32 with the words | mended | The yes to every question without the means for it (clj2b) |
-| "Remove a counter from among" is paid without asking which | engine | 104 | 19 cards | open: clj3b | Each cost with two ways to pay it asks |
+| "Remove a counter from among" is paid without asking which | engine | 104 | 19 cards | mended | Each cost with two ways to pay it asks |
 | The two titles of two creatures that hit the monarch are not ordered by the player, though one creature goes back to the monarch as the title leaves (`triggers/queue.rs`) | engine | 114 | 1 card (Garland, Royal Kidnapper) | mended | Two titles at once, one dealer held while another player is the monarch |
 | An entering permanent is not yet of the type chosen for it (`mp6_entering.rs`, CR 614.12) | interaction | 77 | 17 cards that choose a type | mended | None |
 | A card is drawn for a commander that went to the command zone | interaction | 113 | 1 card (draft) | open: clj3e | Each zone change of a commander, both answers |

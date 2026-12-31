@@ -806,6 +806,10 @@ impl Driver {
             DecisionKind::DivideAmount(o) if o.can_cancel => {
                 Answer::DivideAmount(DivideChoice::Cancel)
             }
+            DecisionKind::RemoveCounters(o) if o.can_cancel => {
+                Answer::RemoveCounters(mtg_engine::choose::CountersChoice::Cancel)
+            }
+            DecisionKind::RemoveCounters(o) => Answer::RemoveCounters(o.in_order()),
             // The least each and the rest to the first target.
             DecisionKind::DivideAmount(o) => {
                 let least = o.least();

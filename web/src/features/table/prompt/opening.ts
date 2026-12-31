@@ -46,6 +46,7 @@ const OPENINGS: { [K in DecisionName]?: (options: OptionsOf<K>, state: PlayState
     }
   },
   DivideAmount: ({ among }) => picks(markCards([], objectsOf(among))),
+  RemoveCounters: ({ from }) => picks(markCards([], [...new Set(from.map((row) => row.on))])),
   DeclareAttackers: ({ attackers, required = [] }, state) => {
     const able = attackers.filter((option) => option.defenders.length > 0)
     const legal = able.map((option) => option.object)

@@ -148,7 +148,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if let Some(next) = r109_opponent(ctx, work, &price) {
         return Some(next);
     }
-    super::w2f_counter_kinds::w2f_run(ctx, work, &price)
+    if let Some(next) = super::w2f_counter_kinds::w2f_run(ctx, work, &price) {
+        return Some(next);
+    }
+    super::counters_among::run(ctx, work, &price)
 }
 
 /// The `candidates` already chosen as targets (an X counted from the targets asks its parts after them, CR 601.2c).

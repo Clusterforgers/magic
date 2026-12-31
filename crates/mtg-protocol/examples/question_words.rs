@@ -630,6 +630,7 @@ fn shown(kind: &DecisionKind) -> Option<(&'static str, String)> {
         DecisionKind::ChooseNumber(options) => ("Number", options.text.clone()),
         DecisionKind::ChooseName(options) => ("Name", options.text.clone()),
         DecisionKind::DivideAmount(options) => ("Divide", options.text.clone()),
+        DecisionKind::RemoveCounters(options) => ("Counters", options.text.clone()),
         DecisionKind::ChooseCards(options) => ("Cards", options.text.clone()),
         DecisionKind::OrderCards(options) => ("OrderCards", options.text.clone()),
         DecisionKind::Scry(options) => ("Scry", options.text.clone()),

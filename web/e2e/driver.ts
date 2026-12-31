@@ -768,6 +768,19 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     return 'confirms the even split'
   },
 
+  async RemoveCounters({ player }) {
+    // Nothing is chosen at the start: every row gives all it may until the total is reached.
+    const confirm = prompt(player.page).locator('[data-slot="remove-confirm"]')
+    const more = prompt(player.page).getByRole('button', { name: /^More for / })
+    for (let row = 0; row < (await more.count()); row += 1) {
+      while (!(await confirm.isEnabled()) && (await more.nth(row).getAttribute('aria-disabled')) !== 'true') {
+        await more.nth(row).click()
+      }
+    }
+    await confirm.click()
+    return 'removes the first counters'
+  },
+
   async ChooseReplacement({ player }) {
     await prompt(player.page).locator('[data-slot="replacement-effect"]').first().click()
     return 'takes the first replacement effect'

@@ -1,0 +1,190 @@
+=== a forage laid out by hand asks for a Food or three cards; the cards are exiled and the Food stays (Thornvault Forager; CR 701.61a, 605.3a)
+players 2
+bf 0 Thornvault Forager; Gingerbrute
+gy 0 Forest*4
+hand 0 Grizzly Bears
+do
+byhand Thornvault Forager for GG
+cast Grizzly Bears
+ask choose-cards 0
+refuse cards gy:Forest; gy:Forest
+refuse cards Gingerbrute; gy:Forest
+cards gy:Forest; gy:Forest; gy:Forest
+stack 1
+tapped Thornvault Forager
+count 0 Gingerbrute 1
+size gy 0 1
+size exile 3
+=== the same forage gives up the Food when the player says so
+players 2
+bf 0 Thornvault Forager; Gingerbrute
+gy 0 Forest*4
+hand 0 Grizzly Bears
+do
+byhand Thornvault Forager for GG
+cast Grizzly Bears
+cards Gingerbrute
+stack 1
+count 0 Gingerbrute 0
+size gy 0 5
+=== with a Food alone nothing is asked
+players 2
+bf 0 Thornvault Forager; Gingerbrute
+gy 0 Forest*2
+hand 0 Grizzly Bears
+do
+byhand Thornvault Forager for GG
+cast Grizzly Bears
+stack 1
+count 0 Gingerbrute 0
+=== with three cards alone nothing is asked
+players 2
+bf 0 Thornvault Forager
+gy 0 Forest*3
+hand 0 Grizzly Bears
+do
+byhand Thornvault Forager for GG
+cast Grizzly Bears
+stack 1
+size gy 0 0
+=== undo at the question takes the whole cast back: nothing is tapped or given up
+players 2
+bf 0 Thornvault Forager; Gingerbrute
+gy 0 Forest*4
+hand 0 Grizzly Bears
+do
+byhand Thornvault Forager for GG
+cast Grizzly Bears
+undo
+ask priority 0
+stack 0
+untapped Thornvault Forager
+count 0 Gingerbrute 1
+size gy 0 4
+size hand 0 1
+=== a payment left to the game asks nothing and gives the Food
+players 2
+bf 0 Thornvault Forager; Gingerbrute
+gy 0 Forest*4
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+stack 1
+size gy 0 5
+=== the creature tapped for mana is the player's to name (Springleaf Drum)
+players 2
+bf 0 Springleaf Drum; Grizzly Bears; Goblin Guide; Mountain
+hand 0 Lightning Bolt
+do
+byhand Springleaf Drum for R
+cast Lightning Bolt > p1
+ask choose-cards 0
+cards Goblin Guide
+stack 1
+tapped Goblin Guide
+untapped Grizzly Bears
+=== two uses of one ability ask once for both (Skirk Prospector)
+players 2
+bf 0 Skirk Prospector; Goblin Guide; Mogg War Marshal; Goblin Chainwhirler
+hand 0 Mogg War Marshal
+do
+byhand Skirk Prospector; Skirk Prospector
+cast Mogg War Marshal
+ask choose-cards 0
+refuse cards Goblin Guide
+cards Goblin Guide; Goblin Chainwhirler
+stack 1
+count 0 Goblin Guide 0
+count 0 Goblin Chainwhirler 0
+count 0 Mogg War Marshal 1
+count 0 Skirk Prospector 1
+=== the last use may give up the permanent itself, and a lone Goblin is not asked for (Skirk Prospector)
+players 2
+bf 0 Skirk Prospector
+hand 0 Lightning Bolt
+do
+byhand Skirk Prospector
+cast Lightning Bolt > p1
+stack 1
+count 0 Skirk Prospector 0
+=== two abilities of one payment never give the same permanent (Springleaf Drum, Skirk Prospector)
+players 2
+bf 0 Springleaf Drum; Skirk Prospector; Goblin Guide; Mogg War Marshal
+hand 0 Mogg War Marshal
+do
+byhand Springleaf Drum for R; Skirk Prospector
+cast Mogg War Marshal
+cards Goblin Guide
+ask choose-cards 0
+refuse cards Goblin Guide
+cards Mogg War Marshal
+stack 2
+tapped Goblin Guide
+count 0 Mogg War Marshal 0
+=== a card of the hand is the player's to name, never the spell being cast (Cadaverous Bloom)
+players 2
+bf 0 Cadaverous Bloom
+hand 0 Grizzly Bears; Island; Swamp
+do
+byhand Cadaverous Bloom for GG
+cast Grizzly Bears
+refuse cards hand:Grizzly Bears
+cards hand:Island
+stack 1
+size hand 0 1
+=== a land sacrificed for mana (Squandered Resources)
+players 2
+bf 0 Squandered Resources; Mountain; Forest
+hand 0 Lightning Bolt
+do
+byhand Squandered Resources for R
+cast Lightning Bolt > p1
+stack 1
+count 0 Mountain 0
+count 0 Forest 1
+=== a payment an effect asks for as it resolves asks too (Rhystic Study, Skirk Prospector)
+players 2
+bf 0 Skirk Prospector; Goblin Guide; Mogg War Marshal; Mountain
+bf 1 Rhystic Study
+hand 0 Lightning Bolt
+lib 1 Forest*3
+do
+byhand Mountain
+cast Lightning Bolt > p1
+byhand Skirk Prospector
+resolve
+ask yes-no 0
+y
+ask choose-cards 0
+refuse undo
+cards Goblin Guide
+count 0 Goblin Guide 0
+count 0 Mogg War Marshal 1
+size hand 1 0
+=== two lands that make the same mana are the player's to choose between (Squandered Resources)
+players 2
+bf 0 Squandered Resources; Mountain !t; Mountain; Forest
+hand 0 Lightning Bolt
+do
+byhand Squandered Resources for R
+cast Lightning Bolt > p1
+ask choose-cards 0
+refuse cards Forest
+cards Mountain~1
+stack 1
+count 0 Mountain 1
+untapped Mountain
+=== mana for the mana value of what goes is made while paying, and the artifact is the player's to name (Priest of Yawgmoth; CR 601.2g)
+players 2
+bf 0 Priest of Yawgmoth; Gingerbrute; Springleaf Drum; Swamp
+hand 0 Doom Blade
+bf 1 Grizzly Bears
+do
+byhand activate Priest of Yawgmoth
+cast Doom Blade > Grizzly Bears@1
+ask choose-cards 0
+cards Springleaf Drum
+stack 1
+count 0 Gingerbrute 1
+count 0 Springleaf Drum 0
+tapped Swamp

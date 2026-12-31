@@ -1066,6 +1066,8 @@ pub enum DecisionName {
     ChooseName,
     /// Divide an amount.
     DivideAmount,
+    /// Choose which counters a cost removes.
+    RemoveCounters,
     /// Choose cards.
     ChooseCards,
     /// Put cards in order.
@@ -1110,6 +1112,7 @@ impl DecisionName {
             DecisionKind::ChooseNumber(_) => DecisionName::ChooseNumber,
             DecisionKind::ChooseName(_) => DecisionName::ChooseName,
             DecisionKind::DivideAmount(_) => DecisionName::DivideAmount,
+            DecisionKind::RemoveCounters(_) => DecisionName::RemoveCounters,
             DecisionKind::ChooseCards(_) => DecisionName::ChooseCards,
             DecisionKind::OrderCards(_) => DecisionName::OrderCards,
             DecisionKind::Scry(_) => DecisionName::Scry,

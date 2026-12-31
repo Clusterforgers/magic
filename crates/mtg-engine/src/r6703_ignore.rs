@@ -137,7 +137,7 @@ pub(crate) fn events(
         source,
         &price.parts,
         choices.cost_picks(),
-        &[],
+        &mut crate::parts::Chosen::of(choices),
     )?;
     let source = state.object(source)?.reference();
     events.push(Event::IgnoredEffect { player, source });

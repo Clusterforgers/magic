@@ -1562,6 +1562,26 @@ pub(crate) fn sacrifice(filter: &Selector, count: usize) -> String {
     format!("Sacrifice {count} {}.", join(&plural(&head), &tail))
 }
 
+/// What a cost that removes counters from among several permanents asks: "Remove 3 counters from among creatures you
+/// control", "Remove a +1/+1 counter from a creature you control".
+pub(crate) fn counters_among(filter: &Selector, counter: Option<&str>, count: u32) -> String {
+    let kind = counter.map_or_else(|| "counter".to_owned(), |kind| format!("{kind} counter"));
+    // Whoever pays controls them, whether the cost says so or not.
+    let filter = Selector(
+        (filter.0.iter())
+            .filter(|pred| !matches!(pred, Pred::ControlledBy(Ref::You)))
+            .cloned()
+            .collect(),
+    );
+    let (head, tail) = phrase(&filter);
+    let tail = join("", &tail);
+    let from = |noun: &str| format!("{} you control", join(noun, tail.trim_start()));
+    if count == 1 {
+        return format!("Remove {} from {}", one(&kind), one(&from(&head)));
+    }
+    format!("Remove {count} {kind}s from among {}", from(&plural(&head)))
+}
+
 /// What a vote on objects asks: "Vote for a nonland permanent an opponent controls."
 pub(crate) fn vote(from: &Ref) -> String {
     match from {

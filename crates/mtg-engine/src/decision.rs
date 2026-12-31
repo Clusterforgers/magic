@@ -8,11 +8,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::abilities::AbilityRef;
 use crate::choose::{
-    BarredOption, CardsChoice, CardsOptions, CostsChoice, CostsOptions, DivideChoice,
-    DivideOptions, ModeChoice, ModeOptions, NameChoice, NameOptions, NumberChoice, NumberOptions,
-    OptionChoice, OptionOptions, OrderChoice, OrderOptions, ReplacementChoice, ReplacementOptions,
-    ScryChoice, ScryOptions, TargetChoice, TargetOptions, TriggersChoice, TriggersOptions,
-    YesNoChoice, YesNoOptions,
+    BarredOption, CardsChoice, CardsOptions, CostsChoice, CostsOptions, CountersChoice,
+    CountersOptions, DivideChoice, DivideOptions, ModeChoice, ModeOptions, NameChoice, NameOptions,
+    NumberChoice, NumberOptions, OptionChoice, OptionOptions, OrderChoice, OrderOptions,
+    ReplacementChoice, ReplacementOptions, ScryChoice, ScryOptions, TargetChoice, TargetOptions,
+    TriggersChoice, TriggersOptions, YesNoChoice, YesNoOptions,
 };
 use crate::combat::{AttackTarget, DamageTarget};
 use crate::help::{Help, Offered};
@@ -60,6 +60,8 @@ pub enum DecisionKind {
     ChooseName(NameOptions),
     /// Divide damage or counters among the targets.
     DivideAmount(DivideOptions),
+    /// Choose which counters a cost removes from among several permanents.
+    RemoveCounters(CountersOptions),
     /// Choose cards from a list; any seat may be asked.
     ChooseCards(CardsOptions),
     /// Put cards in an order; any seat may be asked.
@@ -95,6 +97,7 @@ impl DecisionKind {
             DecisionKind::ChooseMode(options) => options.can_cancel,
             DecisionKind::ChooseNumber(options) => options.can_cancel,
             DecisionKind::DivideAmount(options) => options.can_cancel,
+            DecisionKind::RemoveCounters(options) => options.can_cancel,
             DecisionKind::ChooseCards(options) => options.can_cancel,
             DecisionKind::ChooseOption(options) => options.can_cancel,
             DecisionKind::ChooseCosts(options) => options.can_cancel,
@@ -118,6 +121,7 @@ impl DecisionKind {
             DecisionKind::ChooseNumber(_) => "choose-number",
             DecisionKind::ChooseName(_) => "choose-name",
             DecisionKind::DivideAmount(_) => "divide-amount",
+            DecisionKind::RemoveCounters(_) => "remove-counters",
             DecisionKind::ChooseCards(_) => "choose-cards",
             DecisionKind::OrderCards(_) => "order-cards",
             DecisionKind::Scry(_) => "scry",
@@ -1196,6 +1200,8 @@ pub enum Answer {
     ChooseName(NameChoice),
     /// How the amount is divided.
     DivideAmount(DivideChoice),
+    /// Answer to `RemoveCounters`.
+    RemoveCounters(CountersChoice),
     /// The cards chosen.
     ChooseCards(CardsChoice),
     /// The cards in the order chosen.
@@ -1249,6 +1255,7 @@ impl Answer {
             Answer::ChooseNumber(_) => "choose-number",
             Answer::ChooseName(_) => "choose-name",
             Answer::DivideAmount(_) => "divide-amount",
+            Answer::RemoveCounters(_) => "remove-counters",
             Answer::ChooseCards(_) => "choose-cards",
             Answer::OrderCards(_) => "order-cards",
             Answer::Scry(_) => "scry",

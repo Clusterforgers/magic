@@ -215,6 +215,7 @@ fn asked(kind: &DecisionKind) -> Option<(ObjectId, Question<'_>)> {
         DecisionKind::ChooseNumber(options) => (options.source, Question::None),
         DecisionKind::ChooseName(options) => (options.source, Question::None),
         DecisionKind::DivideAmount(options) => (options.source, Question::None),
+        DecisionKind::RemoveCounters(options) => (options.source, Question::None),
         DecisionKind::ChooseCards(options) => (options.source, Question::None),
         DecisionKind::OrderCards(options) => (options.source, Question::None),
         DecisionKind::Scry(options) => (options.source, Question::None),

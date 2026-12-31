@@ -71,6 +71,15 @@ fn each_counter_removed_makes_the_titan_cost_two_less(
         );
         driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
     }
+    // With counters to spare the caster says which go (CR 601.2b).
+    let asked = match &driver.decision()?.kind {
+        DecisionKind::RemoveCounters(options) => Some(options.in_order()),
+        _ => None,
+    };
+    assert_eq!(asked.is_some(), x == 2);
+    if let Some(choice) = asked {
+        driver.answer(Answer::RemoveCounters(choice))?;
+    }
     let generic = 10 - 2 * x;
     assert_eq!(
         driver.pay_options()?.cost,

@@ -4,9 +4,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Rules met at the table
 
-- [ ] (clj3b) A cost that removes counters from among permanents asks which counter of which permanent goes when more than one will do (`parts/among.rs`: Sanctuary Warden, 19 cards)
-- [ ] (fe1oa) The ward of The Unagi of Kyoshi Island asks for its Waterbend {4} (`resolve/prim/pay.rs`, `price.rs`)
-- [ ] (dk27a) A mana ability that forages asks whether to sacrifice a Food or exile three graveyard cards (Thornvault Forager)
+- [ ] (dk27b) A payment laid out by hand uses a mana ability that does not tap more than once, as a payment left to the game does (Cadaverous Bloom, Skirk Prospector; `ManaOption.repeat` is unread in `web/src/features/table/prompt/payment.ts`)
 - [ ] (jg4) A fourth round of 48 judged games plays the decks friends have saved, and each fault has a cause, its cards and the check that finds it (`docs/testing.md`, Judged games)
 - [ ] (jg5) Every cause the fourth round names is mended, with a play that fails first and a walk or a test over all cards where one can see it
 - [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw, and nothing a player or a bot may answer ends it. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`

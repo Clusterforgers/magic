@@ -70,6 +70,8 @@ pub(crate) enum Outcome {
     Cards(Vec<ObjectId>),
     /// This is how the next amount to divide of the cast or activation in progress is shared among its targets.
     Division(Vec<(Target, u32)>),
+    /// These are the counters the next part of the cost removes from among several permanents.
+    Counters(Vec<choose::CountersOn>),
     /// These are the events of the helper's payment for the assist of the spell in progress.
     Assisted(Vec<Event>),
     /// Set the payment in progress aside and activate this mana ability; the payment is asked again once it resolved
@@ -311,6 +313,9 @@ pub(crate) fn handle(
         (DecisionKind::ChooseName(_), Answer::ChooseName(it)) => choose::name_answer(player, &it),
         (DecisionKind::DivideAmount(options), Answer::DivideAmount(choice)) => {
             choose::divide_answer(player, options, choice, pending.is_some())
+        }
+        (DecisionKind::RemoveCounters(options), Answer::RemoveCounters(choice)) => {
+            choose::counters_answer(player, options, choice, pending.is_some())
         }
         // In the opening the question is the scry of a seat that kept a hand after a mulligan.
         (DecisionKind::ChooseCards(options), Answer::ChooseCards(choice))

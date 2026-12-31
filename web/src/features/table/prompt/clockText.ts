@@ -14,11 +14,12 @@ export type ClockKind =
   | 'ChooseNumberCancel'
   | 'PayManaCancel'
   | 'ChooseCostsCancel'
+  | 'RemoveCountersCancel'
 
 /**
  * The clock kind of a decision: a choice of modes that can be backed out of is told apart, since the server takes the
  * cast back for it, and so is a choice of cards that may be none, since the server then chooses none, and a number,
- * a payment and a choice of costs that can be backed out of.
+ * a payment, a choice of costs and counters to remove that can be backed out of.
  */
 export function clockKind(kind: DecisionKind): ClockKind {
   if ('ChooseMode' in kind && kind.ChooseMode.can_cancel) return 'ChooseModeCancel'
@@ -26,6 +27,7 @@ export function clockKind(kind: DecisionKind): ClockKind {
   if ('ChooseNumber' in kind && kind.ChooseNumber.can_cancel === true) return 'ChooseNumberCancel'
   if ('PayMana' in kind && kind.PayMana.can_cancel === true) return 'PayManaCancel'
   if ('ChooseCosts' in kind && kind.ChooseCosts.can_cancel) return 'ChooseCostsCancel'
+  if ('RemoveCounters' in kind && kind.RemoveCounters.can_cancel === true) return 'RemoveCountersCancel'
   if ('Loop' in kind && kind.Loop.can_draw) return 'LoopDraw'
   if ('R706ChooseDice' in kind && kind.R706ChooseDice.purpose === 'Ignore') return 'R706Ignore'
   return decisionName(kind)
@@ -48,6 +50,11 @@ const AT_ZERO: Partial<Record<ClockKind, { countdown: string; announced: string 
     announced: 'chooses the first effect for you',
   },
   DivideAmount: { countdown: 'Dividing it evenly for you', announced: 'divides it evenly for you' },
+  RemoveCounters: {
+    countdown: 'Removing the first counters for you',
+    announced: 'removes the first counters for you',
+  },
+  RemoveCountersCancel: { countdown: 'Cancelling for you', announced: 'cancels for you' },
   Priority: { countdown: 'Passing for you', announced: 'passes for you' },
   Loop: { countdown: 'Stopping the loop for you', announced: 'stops the loop for you' },
   LoopDraw: { countdown: 'Letting the loop run: a draw', announced: 'lets the loop run for you: a draw' },

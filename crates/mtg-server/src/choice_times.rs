@@ -13,7 +13,9 @@ use std::time::Duration;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_db::choice_times::{MAX_QUESTIONS, MAX_RELEASE_CHARS, bucket_of};
 use mtg_db::{ChoiceKey, ChoiceTimesRepo, Device, FlowKey, FlowOutcome};
-use mtg_engine::choose::{CostsChoice, DivideChoice, ModeChoice, NumberChoice, TargetChoice};
+use mtg_engine::choose::{
+    CostsChoice, CountersChoice, DivideChoice, ModeChoice, NumberChoice, TargetChoice,
+};
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::take_back::TakeBackOffer;
 use mtg_engine::{Answer, Engine, Event};
@@ -181,6 +183,7 @@ fn backs_out(answer: &Answer) -> bool {
             | Answer::ChooseMode(ModeChoice::Cancel)
             | Answer::ChooseNumber(NumberChoice::Cancel)
             | Answer::DivideAmount(DivideChoice::Cancel)
+            | Answer::RemoveCounters(CountersChoice::Cancel)
             | Answer::ChooseCosts(CostsChoice::Cancel)
     )
 }

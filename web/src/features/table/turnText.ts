@@ -43,6 +43,7 @@ export const DECISION_LABEL: Record<DecisionName, string> = {
   ChooseNumber: 'Choose a number',
   ChooseName: 'Name a card',
   DivideAmount: 'Divide the amount',
+  RemoveCounters: 'Remove counters',
   ChooseCards: 'Choose cards',
   OrderCards: 'Put cards in order',
   Scry: 'Scry',
@@ -71,6 +72,7 @@ export function decisionName(kind: DecisionKind): DecisionName | 'Unknown' {
   if ('ChooseNumber' in kind) return 'ChooseNumber'
   if ('ChooseName' in kind) return 'ChooseName'
   if ('DivideAmount' in kind) return 'DivideAmount'
+  if ('RemoveCounters' in kind) return 'RemoveCounters'
   if ('ChooseCards' in kind) return 'ChooseCards'
   if ('OrderCards' in kind) return 'OrderCards'
   if ('Scry' in kind) return 'Scry'
@@ -294,6 +296,7 @@ export const WAIT_PHRASE: Record<DecisionName, string> = {
   ChooseNumber: 'to choose a number',
   ChooseName: 'to name a card',
   DivideAmount: 'to divide an amount',
+  RemoveCounters: 'to choose counters to remove',
   ChooseCards: 'to choose cards',
   OrderCards: 'to put cards in order',
   Scry: 'to scry',

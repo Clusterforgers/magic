@@ -2,6 +2,7 @@ import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Target } from '@/protocol/generated'
+import { cn } from '@/lib/utils'
 import { TargetFace } from './TargetFace'
 import { targetKey } from './targetText'
 
@@ -9,16 +10,22 @@ import { targetKey } from './targetText'
 export interface ShareRowProps {
   target: Target
   label: string
+  /** The label its controls speak, where two rows are of one card. */
+  spoken?: string | undefined
   share: number
   /** The least this row may hold: one, or zero where that takes the target back. */
   min?: number
   /** The most this row may hold given what the others hold. */
   max: number
   active?: boolean
+  /** Whether the row draws the card; without it the row is one line high where the name fits beside its stepper. */
+  face?: boolean
   /** What the share comes to ("dies"), beside the name. */
   note?: string | undefined
   /** Gives this row everything; left out where a row may not take it all. */
   onAll?: (() => void) | undefined
+  /** What the button for the most says: "All", or "Max" where a row may hold more than is asked for. */
+  mostLabel?: 'All' | 'Max'
   inputRef?(element: HTMLInputElement | null): void
   onEnter?(): void
   onLeave?(): void
@@ -29,12 +36,15 @@ export interface ShareRowProps {
 export function ShareRow({
   target,
   label,
+  spoken = label,
   share,
   min = 1,
   max,
   active = false,
+  face = true,
   note,
   onAll,
+  mostLabel = 'All',
   inputRef,
   onEnter,
   onLeave,
@@ -42,10 +52,17 @@ export function ShareRow({
 }: ShareRowProps) {
   const step = (by: number) => () => onChange(share + by)
   const key = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (!face && (event.key === 'Home' || event.key === 'End')) {
+      event.preventDefault()
+      onChange(event.key === 'Home' ? min : max)
+      return
+    }
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
     onChange(share + (event.key === 'ArrowUp' ? 1 : -1))
   }
+  // A long list of rows without pictures is walked a row at a time: the arrows, Home and End do what the buttons do.
+  const tab = face ? undefined : -1
   return (
     <li
       data-slot="divide-row"
@@ -55,19 +72,23 @@ export function ShareRow({
       onBlur={(event: FocusEvent<HTMLLIElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onLeave?.()
       }}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-background px-2 py-1.5 data-[active=true]:border-ring data-[active=true]:ring-2 data-[active=true]:ring-ring/50"
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-background px-2 py-1.5 data-[active=true]:border-ring data-[active=true]:ring-2 data-[active=true]:ring-ring/50',
+        !face && 'py-2',
+      )}
     >
-      {'Object' in target ? <TargetFace id={target.Object.id} /> : null}
-      <span className="min-w-0 flex-1 text-sm font-medium break-words">
+      {face && 'Object' in target ? <TargetFace id={target.Object.id} /> : null}
+      <span className={cn('min-w-0 flex-1 text-sm font-medium break-words', !face && 'basis-28')}>
         {label}
         {note === undefined ? null : <span className="text-muted-foreground"> · {note}</span>}
       </span>
-      <div role="group" aria-label={`Share for ${label}`} className="flex items-center gap-1.5">
+      <div role="group" aria-label={`Share for ${spoken}`} className="flex items-center gap-1.5">
         <Button
           type="button"
+          tabIndex={tab}
           variant="outline"
           className="h-10 w-10 px-0 aria-disabled:opacity-50"
-          aria-label={`Less for ${label}`}
+          aria-label={`Less for ${spoken}`}
           aria-disabled={share <= min}
           onClick={step(-1)}
         >
@@ -81,8 +102,11 @@ export function ShareRow({
           max={max}
           step={1}
           value={share}
-          aria-label={`Amount for ${label}`}
-          className="h-10 w-16 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          aria-label={`Amount for ${spoken}`}
+          className={cn(
+            'h-10 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+            face ? 'w-16' : 'w-12 px-1',
+          )}
           onFocus={(event: FocusEvent<HTMLInputElement>) => {
             event.currentTarget.select()
           }}
@@ -91,9 +115,10 @@ export function ShareRow({
         />
         <Button
           type="button"
+          tabIndex={tab}
           variant="outline"
           className="h-10 w-10 px-0 aria-disabled:opacity-50"
-          aria-label={`More for ${label}`}
+          aria-label={`More for ${spoken}`}
           aria-disabled={share >= max}
           onClick={step(1)}
         >
@@ -102,13 +127,14 @@ export function ShareRow({
         {onAll === undefined ? null : (
           <Button
             type="button"
+            tabIndex={tab}
             variant="outline"
             className="h-10 px-2.5 aria-disabled:opacity-50"
-            aria-label={`All at ${label}`}
+            aria-label={`${mostLabel === 'All' ? 'All at' : 'Max for'} ${spoken}`}
             aria-disabled={share >= max}
             onClick={onAll}
           >
-            All
+            {mostLabel}
           </Button>
         )}
       </div>

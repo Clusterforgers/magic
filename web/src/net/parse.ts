@@ -18,6 +18,7 @@ import type {
   TriggerKey,
   AutoYield,
   CombatForecast,
+  CountersOn,
   CreatureForecast,
   DecidingView,
   Decision,
@@ -628,6 +629,11 @@ function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
 }
 
+/** Whether `value` is counters of one kind on one permanent. */
+function isCountersOn(value: unknown): value is CountersOn {
+  return isRecord(value) && isCount(value.on) && isCount(value.count) && value.counter !== undefined
+}
+
 /** Whether `value` is a `StepChoice`, a list or a number or words by its one name; a name this page does not know passes. */
 function isStepChoice(value: unknown): boolean {
   if (!isRecord(value)) return false
@@ -650,6 +656,8 @@ function isStepChoice(value: unknown): boolean {
       return isListOf(chosen, isShare)
     case 'Cards':
       return isRecord(chosen) && isIdList(chosen.cards) && isText(chosen.text)
+    case 'Counters':
+      return isRecord(chosen) && isListOf(chosen.counters, isCountersOn) && isText(chosen.text)
     case 'Option':
       return isRecord(chosen)
     default:

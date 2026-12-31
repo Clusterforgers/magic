@@ -88,6 +88,7 @@ pub fn kind(engine: &Engine, decision: &Decision, chosen: &Answer, better: &Answ
         (DecisionKind::Mulligan(_), ..) => "keeps or gives back another hand".to_owned(),
         (DecisionKind::AssignDamage(_), ..) => "deals combat damage otherwise".to_owned(),
         (DecisionKind::DivideAmount(_), ..) => "divides otherwise".to_owned(),
+        (DecisionKind::RemoveCounters(_), ..) => "removes other counters".to_owned(),
         (kind, ..) => format!("answers {} otherwise", kind.name()),
     }
 }

@@ -19,6 +19,7 @@ use mtg_cards::cost::CostItem;
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Modification;
 use mtg_cards::spend::SpendOn;
+use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -27,6 +28,7 @@ use mtg_core::mana::ManaType;
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, each_ability_of};
 use crate::characteristics::{Characteristics, controller_of_object};
+use crate::choose::CountersOn;
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
 use crate::keywords;
@@ -37,7 +39,7 @@ use crate::mana_kinds::{
     producible_types,
 };
 use crate::object::{Chosen, GameObject, PermanentState};
-use crate::parts::{Kind, Part, Payer, energy};
+use crate::parts::{Kind, Part, Payer, Pick, energy};
 use crate::resolve::{Scope, run_inline};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -138,6 +140,90 @@ fn takes_of(
                 };
                 Some((take, counted))
             }
+        })
+        .collect()
+}
+
+/// Takes out of `sources` the mana abilities that remove counters the cost being paid needs: with what the cost removes
+/// (`reserved`) gone, too few would be left to use them (CR 118.3).
+pub(crate) fn keep_counters(
+    state: &GameState,
+    player: PlayerId,
+    sources: &mut Vec<ManaOption>,
+    reserved: &[CountersOn],
+) {
+    if reserved.is_empty() {
+        return;
+    }
+    sources.retain(|option| {
+        let id = option.source.object;
+        let kept = |counter: &CounterKind| {
+            reserved
+                .iter()
+                .filter(|line| line.on == id && line.counter == *counter)
+                .fold(0u32, |sum, line| sum.saturating_add(line.count))
+        };
+        if !reserved.iter().any(|line| line.on == id) {
+            return true;
+        }
+        let Some(rule) = rule_of(state, player, option) else {
+            return true;
+        };
+        let x = u32::try_from(option.made().len()).unwrap_or(u32::MAX);
+        mana_shape(&rule.body).is_none_or(|shape| {
+            parts_of(&shape.pays).iter().all(|part| match part.at(x) {
+                Part::Counters { counter, count } => {
+                    let held = state
+                        .object(id)
+                        .and_then(GameObject::permanent)
+                        .map_or(0, |permanent| permanent.counters_of(&counter));
+                    kept(&counter).saturating_add(count) <= held
+                }
+                _ => true,
+            })
+        })
+    });
+}
+
+/// The mana ability `option` stands for.
+fn rule_of(state: &GameState, player: PlayerId, option: &ManaOption) -> Option<RuleMana> {
+    let id = option.source.object;
+    let printed =
+        crate::characteristics::borrowed(state, id).map_or(0, |chars| chars.abilities.len());
+    // The variants a triggered mana ability's pick makes of an option are numbered past the ability's own sources.
+    let base = option.source.ability % mana_bonus::STRIDE;
+    rule_mana(state, player, id, printed, true, true)
+        .into_iter()
+        .find(|mana| {
+            mana.options
+                .iter()
+                .any(|o| o.source.object == id && o.source.ability == base)
+        })
+}
+
+/// The picks behind `option.takes`, in its order: the parts of its ability's cost that take other permanents or cards, then
+/// those the rules in play add.
+pub(crate) fn picks_of(state: &GameState, player: PlayerId, option: &ManaOption) -> Vec<Pick> {
+    let id = option.source.object;
+    let rule = rule_of(state, player, option);
+    let shape = rule.as_ref().and_then(|mana| mana_shape(&mana.body));
+    let taxed = crate::r110_sacrifice_tax::r111_mana_tax(
+        state,
+        id,
+        shape.as_ref().map(|shape| &shape.mana),
+    );
+    shape
+        .iter()
+        .flat_map(|shape| shape.picks.iter().copied())
+        .chain(&taxed)
+        .filter_map(|item| Part::read(item).ok().flatten())
+        .filter_map(|part| match part {
+            Part::Pick(pick) => Some(pick),
+            Part::X(inner) => match *inner {
+                Part::Pick(pick) => Some(pick),
+                _ => None,
+            },
+            _ => None,
         })
         .collect()
 }
@@ -912,17 +998,8 @@ pub(crate) fn activation(
     let object = state
         .object(id)
         .ok_or_else(|| EngineError::InvalidEvent("a mana ability of nothing".into()))?;
-    let printed =
-        crate::characteristics::borrowed(state, id).map_or(0, |chars| chars.abilities.len());
-    // The variants a triggered mana ability's pick makes of an option are numbered past the ability's own sources.
     let base = option.source.ability % mana_bonus::STRIDE;
-    let rule = rule_mana(state, player, id, printed, true, true)
-        .into_iter()
-        .find(|mana| {
-            mana.options
-                .iter()
-                .any(|o| o.source.object == id && o.source.ability == base)
-        });
+    let rule = rule_of(state, player, option);
     let shape = rule.as_ref().and_then(|mana| mana_shape(&mana.body));
     // The X a cost counts is the mana the way adds, without what a triggered mana ability adds to it.
     let x = rule

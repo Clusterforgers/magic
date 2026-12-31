@@ -11,9 +11,12 @@ use mtg_core::mana::ManaCost;
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
 use crate::any_mana::AnyMana;
-use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, CostsX, OptionalCost};
+use crate::choose::{
+    BarredCost, Choices, CostsOptions, CostsTotal, CostsX, CountersOn, OptionalCost,
+};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
+use crate::mana_ability::keep_counters;
 use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
 use crate::parts::Part;
 use crate::price::Price;
@@ -295,6 +298,12 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 split_by_leaving(picks_of(&price), choices.cost_picks())
             };
             reserve_energy(&mut sources, price.energy());
+            keep_counters(
+                ctx.state,
+                ctx.player,
+                &mut sources,
+                &reserved(&price, *spell, choices),
+            );
             Some(Printed {
                 taken,
                 leaving,
@@ -321,6 +330,12 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 };
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
+                keep_counters(
+                    ctx.state,
+                    ctx.player,
+                    &mut sources,
+                    &reserved(&price, ability.object, choices),
+                );
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
                 let life = price.life();
                 let mana = crate::c11a_less::c11a_mana(
@@ -516,6 +531,20 @@ fn affordable_with(ctx: &Ctx<'_>, total: &Total, assisted: bool) -> bool {
                 _ => false,
             }
     })
+}
+
+/// The counters the cost removes: those its text takes off `source` and those chosen among several permanents.
+fn reserved(price: &Price, source: ObjectId, choices: &Choices) -> Vec<CountersOn> {
+    let own = price.parts.iter().filter_map(|part| match part {
+        Part::Counters { counter, count } => Some(CountersOn {
+            on: source,
+            counter: counter.clone(),
+            count: *count,
+        }),
+        _ => None,
+    });
+    own.chain(choices.cost_counters().iter().flatten().cloned())
+        .collect()
 }
 
 /// The parts of `price` that pick objects, in the order the picks are kept.

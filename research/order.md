@@ -27,7 +27,7 @@ After that: a legal ring of its own color and two more ideas of the interface re
 3. **clj3d** (you order all your triggers): comes up in ordinary games.
 4. **clj3c, clj3g, clj3h** (a search, a taken card, an order of questions): one or two cards each and an hour each, in the files clj3a and clj3d open.
 5. **clj3f, g2e** (targets and modes that end the cast): about 13 cards; you lose a spell you were offered.
-6. **clj3b, fe1oa, dk27a** (what is paid): 19 cards take the counters for you, one ward does nothing at all (played here: a spell at The Unagi of Kyoshi Island goes through unpaid), one mana ability chooses for you.
+6. **clj3b, fe1oa, dk27a** (what is paid): done; `dk27b` (one mana ability used twice in a payment by hand) is what is left of them.
 7. **us77a, us77b, us77d, us77c** (what an ability does, what a pass skips, why it passed): 32 of 240 test readings failed on the first two alone.
 8. **clj3i, clchecks7** (the judge's record): half of what the judge reported was a gap in the record. Round four needs it.
 9. **rf1a** (57 unread drafts): played lands such as Shatterskull Smashing are among them, and no reader's verdict is on file.

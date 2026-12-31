@@ -2,6 +2,7 @@
 import type { AttackTarget } from "./AttackTarget";
 import type { CardsChoice } from "./CardsChoice";
 import type { CostsChoice } from "./CostsChoice";
+import type { CountersChoice } from "./CountersChoice";
 import type { DivideChoice } from "./DivideChoice";
 import type { LoopAnswer } from "./LoopAnswer";
 import type { ModeChoice } from "./ModeChoice";
@@ -41,4 +42,4 @@ bands?: Array<Array<ObjectId>>,
  * The creatures attackers enlist as they attack (CR 702.154a), each (attacker, creature tapped) offered with
  * `AttackerOption::r114_enlist`.
  */
-r114_enlist?: Array<[ObjectId, ObjectId]>, } } | { "DeclareBlockers": Array<[ObjectId, ObjectId]> } | { "AssignDamage": Array<[ObjectId, number]> } | { "Discard": Array<ObjectId> } | { "ChooseTargets": TargetChoice } | { "ChooseMode": ModeChoice } | { "ChooseNumber": NumberChoice } | { "ChooseName": NameChoice } | { "DivideAmount": DivideChoice } | { "ChooseCards": CardsChoice } | { "OrderCards": OrderChoice } | { "Scry": ScryChoice } | { "YesNo": YesNoChoice } | { "ChooseOption": OptionChoice } | { "ChooseCosts": CostsChoice } | { "OrderTriggers": TriggersChoice } | { "ChooseReplacement": ReplacementChoice } | { "Loop": LoopAnswer } | { "R706ChooseDice": Array<number> } | { "R509BlockPiles": Array<Array<ObjectId>> } | { "P170aAssignSectors": Array<[ObjectId, Sector]> } | "Undo" | { "AsOne": Array<Answer> } | { "Back": number };
+r114_enlist?: Array<[ObjectId, ObjectId]>, } } | { "DeclareBlockers": Array<[ObjectId, ObjectId]> } | { "AssignDamage": Array<[ObjectId, number]> } | { "Discard": Array<ObjectId> } | { "ChooseTargets": TargetChoice } | { "ChooseMode": ModeChoice } | { "ChooseNumber": NumberChoice } | { "ChooseName": NameChoice } | { "DivideAmount": DivideChoice } | { "RemoveCounters": CountersChoice } | { "ChooseCards": CardsChoice } | { "OrderCards": OrderChoice } | { "Scry": ScryChoice } | { "YesNo": YesNoChoice } | { "ChooseOption": OptionChoice } | { "ChooseCosts": CostsChoice } | { "OrderTriggers": TriggersChoice } | { "ChooseReplacement": ReplacementChoice } | { "Loop": LoopAnswer } | { "R706ChooseDice": Array<number> } | { "R509BlockPiles": Array<Array<ObjectId>> } | { "P170aAssignSectors": Array<[ObjectId, Sector]> } | "Undo" | { "AsOne": Array<Answer> } | { "Back": number };

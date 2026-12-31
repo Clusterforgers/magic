@@ -115,8 +115,8 @@ pub enum CostItem {
     /// mana; colored symbols stay): "Its foretell cost is equal to its mana cost reduced by {2}."
     OwnManaCostLess(u32),
     /// Remove that many counters in all from among the permanents the payer controls that match ("Remove three counters
-    /// from among artifacts you control"), of the kind named or of any kind; the engine takes them from the permanents in
-    /// play order.
+    /// from among artifacts you control"), of the kind named or of any kind; the payer says which
+    /// where more than one way pays.
     RemoveCountersAmong {
         /// The kind of counter; any kind when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]

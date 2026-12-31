@@ -47,6 +47,7 @@ const LIST: ReadonlySet<string> = new Set([
   'ChooseCosts',
   'OrderTriggers',
   'DivideAmount',
+  'RemoveCounters',
   'AssignDamage',
   'Scry',
   'OrderCards',

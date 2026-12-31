@@ -2,6 +2,7 @@
 import type { Chosen } from "./Chosen";
 import type { Color } from "./Color";
 import type { CounterKind } from "./CounterKind";
+import type { CountersOn } from "./CountersOn";
 import type { ObjectId } from "./ObjectId";
 import type { ObjectRef } from "./ObjectRef";
 import type { PlayerId } from "./PlayerId";
@@ -38,6 +39,11 @@ halves?: Array<Color>,
  * counter from a permanent you control"), in the order of the picks.
  */
 kinds?: Array<CounterKind>, 
+/**
+ * The counters taken for each part that removes some from among several permanents ("Remove three counters from among
+ * creatures you control"), one list for each such part in the order the cost prints them.
+ */
+counters?: Array<Array<CountersOn>>, 
 /**
  * The sources of the mana spent to cast the spell and how much of it each supplied, for "mana from a Treasure was
  * spent"; the mana already in the pool when the spell was cast has no source and is not listed.

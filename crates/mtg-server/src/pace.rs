@@ -11,9 +11,10 @@ use std::time::Duration;
 use mtg_core::house::Timers;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, CostsChoice, DivideChoice, DivideOptions, ModeChoice, ModeOptions,
-    NumberChoice, NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
-    TargetChoice, TargetOptions, YesNoChoice, damage_in_order, triggers_in_order,
+    CardsChoice, CardsOptions, CostsChoice, CountersChoice, DivideChoice, DivideOptions,
+    ModeChoice, ModeOptions, NumberChoice, NumberOptions, OptionChoice, OrderChoice,
+    ReplacementChoice, ScryChoice, Target, TargetChoice, TargetOptions, YesNoChoice,
+    damage_in_order, triggers_in_order,
 };
 use mtg_engine::decision::{MulliganChoice, PayChoice, PayOptions, PriorityAction};
 use mtg_engine::{Answer, Decision, DecisionKind};
@@ -152,6 +153,7 @@ impl Class {
             | DecisionKind::ChooseNumber(_)
             | DecisionKind::ChooseName(_)
             | DecisionKind::DivideAmount(_)
+            | DecisionKind::RemoveCounters(_)
             | DecisionKind::ChooseCosts(_)
             | DecisionKind::ChooseCards(_)
             | DecisionKind::OrderCards(_)
@@ -363,6 +365,13 @@ pub(crate) fn fallback(decision: &Decision) -> Option<Answer> {
             options.least()
         })),
         DecisionKind::DivideAmount(options) => even_division(options).map(Answer::DivideAmount),
+        DecisionKind::RemoveCounters(options) => {
+            Some(Answer::RemoveCounters(if options.can_cancel {
+                CountersChoice::Cancel
+            } else {
+                options.in_order()
+            }))
+        }
         // A cost that takes any number of creatures for their power (crew) is taken back, as the cast of a spell is:
         // the first creature alone may not have the power.
         DecisionKind::ChooseCards(options) if options.can_cancel && options.max > options.min => {

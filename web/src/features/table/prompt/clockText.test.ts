@@ -31,6 +31,8 @@ describe('clockText', () => {
     ['DeclareAttackers', 8, 'Declaring no attacks in 8 s'],
     ['ChooseReplacement', 7, 'Choosing the first effect for you in 7 s'],
     ['DivideAmount', 6, 'Dividing it evenly for you in 6 s'],
+    ['RemoveCounters', 6, 'Removing the first counters for you in 6 s'],
+    ['RemoveCountersCancel', 6, 'Cancelling for you in 6 s'],
   ] as const)('%s, which the server answers at zero, with %i s left reads "%s"', (kind, seconds, text) => {
     expect(clockText(kind, seconds)).toBe(text)
   })

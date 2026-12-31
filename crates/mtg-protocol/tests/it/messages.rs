@@ -2125,6 +2125,11 @@ fn w2f_cost_taken(
         }],
         convoked: vec![mtg_engine::object::ObjectRef { id: a, counter: 1 }],
         delved: vec![mtg_engine::object::ObjectRef { id: b, counter: 2 }],
+        counters: vec![vec![mtg_engine::choose::CountersOn {
+            on: a,
+            counter: mtg_cards::value::CounterKind::Other("shield".into()),
+            count: 2,
+        }]],
         removed: 3,
         spliced: vec![b],
         phyrexian_life: 2,

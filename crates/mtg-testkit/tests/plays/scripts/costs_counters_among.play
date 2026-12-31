@@ -1,0 +1,161 @@
+=== 601.2b: two creatures hold enough, so the payer says which counters go (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Grizzly Bears !p2; Gigantosaurus !p1; Forest*2
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+ask remove-counters 0
+refuse remove Grizzly Bears +1/+1=1
+refuse remove Grizzly Bears +1/+1=2; Gigantosaurus +1/+1=1
+remove Grizzly Bears +1/+1=1; Gigantosaurus +1/+1=1
+on Grizzly Bears +1/+1 1
+on Gigantosaurus +1/+1 0
+=== 601.2b: the counters of one creature alone may pay (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Gigantosaurus !p1; Grizzly Bears !p2; Forest*2
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+remove Grizzly Bears +1/+1=2
+on Grizzly Bears +1/+1 0
+on Gigantosaurus +1/+1 1
+settle
+size hand 0 1
+=== 118.3: with only so many counters nobody is asked (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Grizzly Bears !p1; Gigantosaurus !p1; Forest*2
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+ask priority 0
+on Grizzly Bears +1/+1 0
+on Gigantosaurus +1/+1 0
+=== 118.3: a lone creature with counters to spare is not asked about (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Grizzly Bears !p5; Forest*2
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+ask priority 0
+on Grizzly Bears +1/+1 3
+=== 601.2: the question can be backed out of (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Grizzly Bears !p2; Gigantosaurus !p1; Forest*2
+do
+act Ensign Harry Kim, Operations
+undo
+ask priority 0
+on Grizzly Bears +1/+1 2
+=== two kinds on one creature are asked too, and the last counter kept matters (Tayam, Luminous Enigma)
+players 2
+bf 0 Tayam, Luminous Enigma; Grizzly Bears !p2 !kshield=2; Forest*3
+lib 0 Forest*3
+do
+act Tayam, Luminous Enigma
+ask remove-counters 0
+remove Grizzly Bears +1/+1=2; Grizzly Bears shield=1
+on Grizzly Bears shield 1
+on Grizzly Bears +1/+1 0
+=== only artifacts pay, whatever else holds counters (Iron Spider, Stark Upgrade)
+players 2
+bf 0 Iron Spider, Stark Upgrade !p1; Solemn Simulacrum !p2; Grizzly Bears !p3; Forest*2
+lib 0 Forest*3
+do
+act Iron Spider, Stark Upgrade#2
+refuse remove Grizzly Bears +1/+1=2
+remove Solemn Simulacrum +1/+1=2
+on Iron Spider, Stark Upgrade +1/+1 1
+=== an opponent's counters are not there to take, and one counter is asked for among several (Scholar of New Horizons)
+players 2
+bf 0 Scholar of New Horizons !p1; Grizzly Bears !p1
+bf 1 Gigantosaurus !p1
+lib 0 Plains; Forest
+do
+act Scholar of New Horizons
+refuse remove Gigantosaurus +1/+1=1
+remove Grizzly Bears +1/+1=1
+on Scholar of New Horizons +1/+1 1
+=== a payment as an ability resolves asks after the yes (Sanctuary Warden)
+players 2
+bf 0 Sanctuary Warden !kshield=2; Grizzly Bears !p1; Ajani Goldmane !l3
+lib 0 Forest*3
+do
+until Att
+attack Sanctuary Warden>1
+resolve
+ask yes-no 0
+y
+ask remove-counters 0
+refuse undo
+remove Ajani Goldmane loyalty=1
+on Sanctuary Warden shield 2
+on Ajani Goldmane loyalty 2
+on Grizzly Bears +1/+1 1
+settle
+count 0 Citizen 1
+=== a no asks nothing more (Sanctuary Warden)
+players 2
+bf 0 Sanctuary Warden !kshield=2; Grizzly Bears !p1
+lib 0 Forest*3
+do
+until Att
+attack Sanctuary Warden>1
+resolve
+n
+on Sanctuary Warden shield 2
+count 0 Citizen 0
+=== an additional cost of a spell from the library (Falco Spara, Pactweaver)
+players 2
+bf 0 Falco Spara, Pactweaver !kshield=1; Gigantosaurus !p1; Forest*2
+lib 0 Grizzly Bears; Forest*3
+do
+cast lib:Grizzly Bears
+ask remove-counters 0
+remove Gigantosaurus +1/+1=1
+settle
+on Falco Spara, Pactweaver shield 1
+on Gigantosaurus +1/+1 0
+count 0 Grizzly Bears 1
+=== six of ten counters for a spell from the graveyard (Quilled Greatwurm)
+players 2
+bf 0 Grizzly Bears !p5; Gigantosaurus !p5; Forest*6
+gy 0 Quilled Greatwurm
+do
+cast gy:Quilled Greatwurm
+remove Grizzly Bears +1/+1=1; Gigantosaurus +1/+1=5
+settle
+on Grizzly Bears +1/+1 4
+on Gigantosaurus +1/+1 0
+=== X counters of the planeswalkers chosen (Light Up the Night)
+players 2
+bf 0 Ajani Goldmane !l4; Chandra Nalaar !l6; Mountain*4
+bf 1 Grizzly Bears
+gy 0 Light Up the Night
+do
+cast gy:Light Up the Night
+num 2
+remove Chandra Nalaar loyalty=2
+target Grizzly Bears
+on Ajani Goldmane loyalty 4
+on Chandra Nalaar loyalty 4
+=== a counter the cost takes is not there for a mana ability: the Forests pay, the Crawler makes none (Ensign Harry Kim, Operations; CR 118.3)
+players 2
+bf 0 Ensign Harry Kim, Operations; Crystalline Crawler !p2; Grizzly Bears !p1; Forest*2
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+ask remove-counters 0
+remove Crystalline Crawler +1/+1=2
+on Crystalline Crawler +1/+1 0
+on Grizzly Bears +1/+1 1
+stack 1
+=== a counter the cost leaves still makes mana (Ensign Harry Kim, Operations)
+players 2
+bf 0 Ensign Harry Kim, Operations; Crystalline Crawler !p2; Grizzly Bears !p1; Forest
+lib 0 Forest*3
+do
+act Ensign Harry Kim, Operations
+remove Crystalline Crawler +1/+1=1; Grizzly Bears +1/+1=1
+on Crystalline Crawler +1/+1 0
+on Grizzly Bears +1/+1 0
+stack 1

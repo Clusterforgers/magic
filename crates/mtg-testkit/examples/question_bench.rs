@@ -82,6 +82,7 @@ fn question(decision: &Decision) -> Option<(Option<ObjectId>, String, bool)> {
             o.text.clone(),
             o.among.len() > 1 && o.total as usize > o.among.len(),
         ),
+        DecisionKind::RemoveCounters(o) => (Some(o.source), o.text.clone(), true),
         DecisionKind::ChooseCards(o) => (
             Some(o.source),
             o.text.clone(),

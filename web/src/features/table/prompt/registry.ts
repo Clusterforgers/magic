@@ -10,6 +10,7 @@ import {
   R509BlockPilesPrompt,
   R706ChooseDicePrompt,
   DivideAmountPrompt,
+  RemoveCountersPrompt,
 } from './rarePrompts'
 import { PriorityPrompt } from './kinds/Priority'
 import { laterPart } from '../later'
@@ -40,6 +41,7 @@ export const PROMPTS: { [K in DecisionName]: PromptComponent<K> } = {
   ChooseNumber: later('ChooseNumber'),
   ChooseName: ChooseNamePrompt,
   DivideAmount: DivideAmountPrompt,
+  RemoveCounters: RemoveCountersPrompt,
   ChooseCards: later('ChooseCards'),
   OrderCards: later('OrderCards'),
   Scry: later('Scry'),

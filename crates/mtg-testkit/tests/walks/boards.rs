@@ -177,7 +177,7 @@ fn few() -> [Vec<PresetPermanent>; 3] {
 }
 
 /// The open purse: five lands of each basic type and four Wastes.
-fn purse() -> Vec<PresetPermanent> {
+pub fn purse() -> Vec<PresetPermanent> {
     [plains, island, swamp, mountain, forest, wastes]
         .into_iter()
         .flat_map(|land| (0..5).map(move |_| ready(land())))

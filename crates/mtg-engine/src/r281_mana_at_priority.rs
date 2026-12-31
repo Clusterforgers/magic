@@ -22,7 +22,8 @@ pub fn r281_at_priority(rules: &Ability) -> bool {
 }
 
 /// Whether `rules` is a mana ability whose cost takes other permanents or cards its player picks (Holdout Settlement,
-/// Springleaf Drum, Skirk Prospector): a payment picks them itself, and at priority the player announces it and picks.
+/// Springleaf Drum, Skirk Prospector): a payment laid out by hand asks for them (`mana_picks`), and at priority the player
+/// announces it and picks.
 fn takes_picks(rules: &Ability) -> bool {
     rules.is_mana_ability() && mana_shape(rules).is_some_and(|shape| !shape.picks.is_empty())
 }

@@ -39,6 +39,7 @@ import { withDetail, withDetailCards } from './detailScene'
 import { ASK_PROMPTS, ASK_TABLES } from './askScene'
 import { ASKED_PROMPTS, ASKED_TABLES } from './askedClauseScene'
 import { LOOP_PROMPTS } from './loopScene'
+import { REMOVE_PROMPTS, REMOVE_TABLES } from './removeScene'
 import { TOGETHER_PROMPTS } from './togetherScene'
 import { TWIN_PROMPTS, TWIN_TABLES } from './twinScene'
 import {
@@ -711,6 +712,7 @@ export const DEV_PROMPTS: Record<string, DevPrompt> = {
   ...ASKED_PROMPTS,
   ...LOOP_PROMPTS,
   ...TWIN_PROMPTS,
+  ...REMOVE_PROMPTS,
   ...TOGETHER_PROMPTS,
   ...EFFECT_PROMPTS,
   ...LOOKED_PROMPTS,
@@ -800,6 +802,7 @@ export const DEV_TABLES: Record<string, DevTable> = {
   ...ASK_TABLES,
   ...ASKED_TABLES,
   ...TWIN_TABLES,
+  ...REMOVE_TABLES,
   ...EFFECT_MOMENTS,
   ...LOOKED_MOMENTS,
   'look-top': lookTopMoment,

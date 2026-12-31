@@ -54,6 +54,7 @@ mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
 pub(crate) use r5523_x_cap::fixed_of;
+mod counters_among;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;
 pub(crate) mod r6400_combat_costs;
@@ -697,7 +698,7 @@ impl Pending {
             Answered::Way(_) | Answered::Number(_) if self.done.asked == Some(Phase::Parts) => {
                 Phase::Parts
             }
-            Answered::Cards(_) => Phase::Parts,
+            Answered::Cards(_) | Answered::Counters(_) => Phase::Parts,
             Answered::Way(_) if self.done.asked == Some(Phase::Targets) => Phase::Targets,
             Answered::Way(_) if self.done.asked == Some(Phase::Payment) => Phase::Payment,
             Answered::Way(_) if self.done.asked == Some(Phase::Total) => Phase::Total,
@@ -764,6 +765,7 @@ impl Pending {
             Answered::Way(pick) if wanted == Phase::Total => self.done.ce9_half_picked = Some(pick),
             Answered::Way(pick) => self.done.way_picked = Some(pick),
             Answered::Cards(cards) => self.choices.pick_for_cost(cards),
+            Answered::Counters(taken) => self.choices.counters_for_cost(taken),
             Answered::Targets(targets) => {
                 if let Some(targets) = r5509_flagbearer::r5509_take(&mut self.done, targets) {
                     self.choices.targets.push(targets);
@@ -833,6 +835,8 @@ pub(crate) enum Answered {
     Cards(Vec<ObjectId>),
     /// The shares of the next amount to divide.
     Division(Vec<(Target, u32)>),
+    /// The counters the next part of the cost removes from among several permanents.
+    Counters(Vec<crate::choose::CountersOn>),
     /// The events of the helper's payment with assist.
     Assisted(Vec<Event>),
 }

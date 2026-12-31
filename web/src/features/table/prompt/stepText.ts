@@ -1,5 +1,6 @@
 /** The words of the steps an announcement has taken, one chip each (`docs/ui-design.md`, Flows of several steps). */
 import type { ObjectId, PlayerId, StepChoice, Target } from '@/protocol/generated'
+import { counterName } from '../cardModel'
 import { numberWord, optionLabel } from './choiceText'
 import { giftWords } from './costsText'
 
@@ -58,6 +59,17 @@ export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: Ste
     if (cards.length === 0) return { short: 'No card', full: `${text} No card`.trim() }
     const words = listed(cards.map(names.object), '', 'cards')
     return { short: words.short, full: `${text} ${words.full}`.trim() }
+  }
+  if ('Counters' in chose) {
+    const { counters, text } = chose.Counters
+    const rows = counters.map(
+      ({ on, counter, count }) => `${count} ${counterName(counter)} from ${names.object(on)}`,
+    )
+    const words = listed(rows, '', 'permanents')
+    return {
+      short: rows.length > NAMED ? 'Counters removed' : words.short,
+      full: `${text} ${words.full}`.trim(),
+    }
   }
   return listed(
     chose.Shares.map(([one, share]) => `${share} to ${target(one)}`),

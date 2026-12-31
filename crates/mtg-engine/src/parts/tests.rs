@@ -460,7 +460,7 @@ fn a_counter_of_any_kind_takes_the_kind_chosen(
     let source = named(&game, "Source");
     let any = part(r#"{"RemoveCounters":{"from":[{"Type":"Creature"}]}}"#);
     assert_eq!(
-        any.w2f_events(&game, (ME, source), &[source], &mut kinds.iter()),
+        any.w2f_events(&game, (ME, source), &[source], &mut Chosen::new(kinds, &[])),
         [Event::CountersChanged(CountersChanged {
             on: crate::choose::Target::Object(game.object(source).unwrap().reference()),
             counter: expected,

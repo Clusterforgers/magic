@@ -25,6 +25,7 @@ use crate::flow::{Progress, next};
 use crate::fold::apply_event;
 use crate::forecast::CombatForecast;
 use crate::go_back::{GoBackOffer, GoBackRefusal};
+use crate::mana_picks::Taking;
 use crate::mulligan;
 use crate::object::{GameObject, ObjectRef};
 use crate::player::LossReason;
@@ -52,6 +53,7 @@ pub struct Checkpoint {
     decision: Option<Decision>,
     pending: Option<Pending>,
     paused: Option<Box<Pending>>,
+    taking: Option<Box<Taking>>,
     held: Option<Held>,
     last: Option<LastAction>,
     mana_run: Option<ManaRun>,
@@ -108,6 +110,8 @@ pub struct Engine {
     pending: Option<Pending>,
     /// The payment set aside while a mana ability activated during it resolves (`PayChoice::Activate`).
     paused: Option<Box<Pending>>,
+    /// The payment whose mana abilities ask what they take (`mana_picks.rs`), while the decision is that question.
+    taking: Option<Box<Taking>>,
     held: Option<Held>,
     /// The open `Together` batch: where its events begin in the log and the state before them.
     batch: Option<(usize, GameState)>,
@@ -153,6 +157,7 @@ impl Engine {
             shown: None,
             pending: None,
             paused: None,
+            taking: None,
             held: None,
             batch: None,
             last: None,
@@ -287,6 +292,7 @@ impl Engine {
             kind: decision.kind.clone(),
         });
         self.decision = decision;
+        self.taking = None;
     }
 
     /// Every decision the game waits on now: in the opening each seat with a question (keep or mulligan, the cards to
@@ -385,7 +391,53 @@ impl Engine {
         if let Answer::AsOne(answers) = answer {
             return self.apply_as_one(answers);
         }
+        if let Some(taking) = self.taking.clone() {
+            return self.apply_taking(*taking, answer);
+        }
+        let taking = self
+            .decision
+            .as_ref()
+            .and_then(|decision| Taking::begin(&self.state, decision, &answer));
+        if let Some(taking) = taking {
+            self.ask_taking(taking);
+            return Ok(Vec::new());
+        }
         self.apply_to(None, answer)
+    }
+
+    /// Asks what a mana ability of the payment takes: nothing is logged, since the payment is not made yet.
+    fn ask_taking(&mut self, taking: Taking) {
+        self.set_decision(Some(taking.decision()));
+        self.taking = Some(Box::new(taking));
+    }
+
+    /// Answers the question of `taking`: the next one is asked, or the payment is made with what was chosen. Any other
+    /// answer is one to the payment itself.
+    fn apply_taking(&mut self, taking: Taking, answer: Answer) -> Result<Vec<Event>, EngineError> {
+        let asked = taking.clone();
+        let (payment, answer) = match answer {
+            // No card backs out of the payment, as it does at every other question of an announcement.
+            Answer::ChooseCards(choice)
+                if choice.0.is_empty() && taking.payment.kind.can_undo() =>
+            {
+                (taking.payment, Answer::Undo)
+            }
+            Answer::ChooseCards(choice) => match taking.choose(&self.state, &choice)? {
+                Ok(next) => {
+                    self.ask_taking(next);
+                    return Ok(Vec::new());
+                }
+                Err(paid) => paid,
+            },
+            other => (taking.payment, other),
+        };
+        self.set_decision(Some(payment));
+        let result = self.apply_to(None, answer);
+        if result.is_err() {
+            // The refused answer leaves the question as it was.
+            self.ask_taking(asked);
+        }
+        result
     }
 
     /// [`apply`](Engine::apply) to `side`, a decision asked beside the pending one, or else to the pending one.
@@ -804,6 +856,7 @@ impl Engine {
             decision: self.decision.clone(),
             pending: self.pending.clone(),
             paused: self.paused.clone(),
+            taking: self.taking.clone(),
             held: self.held.clone(),
             last: self.last.clone(),
             mana_run: self.mana_run.clone(),
@@ -836,6 +889,7 @@ impl Engine {
         self.set_decision(checkpoint.decision);
         self.pending = checkpoint.pending;
         self.paused = checkpoint.paused;
+        self.taking = checkpoint.taking;
         self.held = checkpoint.held;
         self.last = checkpoint.last;
         self.mana_run = checkpoint.mana_run;
@@ -1056,6 +1110,7 @@ impl Engine {
             Outcome::Costs(costs) => self.announced(Answered::Costs(costs)),
             Outcome::Cards(cards) => self.announced(Answered::Cards(cards)),
             Outcome::Division(shares) => self.announced(Answered::Division(shares)),
+            Outcome::Counters(taken) => self.announced(Answered::Counters(taken)),
             Outcome::Assisted(events) => self.announced(Answered::Assisted(events)),
             Outcome::PauseFor(ability) => {
                 self.pause_for(player, ability);

@@ -12,12 +12,12 @@ use mtg_core::mana::ManaCost;
 
 use super::{w6c_pay_x, wrong_effect};
 use crate::cast::payment_decision;
-use crate::choose::{CardsOptions, Choice, YesNoOptions};
+use crate::choose::{CardsOptions, Choice, CountersOn, CountersOptions, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
 use crate::mana::{can_afford_with, reserve_energy};
 use crate::object::ObjectRef;
-use crate::parts::{Kind, Part, Payer};
+use crate::parts::{Chosen, Kind, Part, Payer};
 use crate::price::{Leaves, Price};
 use crate::priority::{mana_options, waterbend_help};
 use crate::resolve::{Cx, Next, ResolveError, Run};
@@ -674,6 +674,11 @@ pub(super) fn settle<'a>(
             Some((_, other)) => return Err(unexpected(other, player)),
         }
     }
+    let counters = match counters_among(cx, player, price, &taken, journal)? {
+        Ok(counters) => counters,
+        Err(question) => return Ok(Settled::Ask(question)),
+    };
+    let mut chosen = Chosen::new(&[], &counters);
     let took: Vec<ObjectId> = taken.iter().flatten().copied().collect();
     let mut picks = taken.iter();
     let mut events = Vec::new();
@@ -683,7 +688,7 @@ pub(super) fn settle<'a>(
         } else {
             &[]
         };
-        events.extend(part.events(state, player, source, picked));
+        events.extend(part.w2f_events(state, (player, source), picked, &mut chosen));
     }
     events.extend(source_leaves(state, source, price.leaves));
     // Paying a waterbend cost is waterbending, however it was paid.
@@ -694,6 +699,54 @@ pub(super) fn settle<'a>(
         });
     }
     Ok(Settled::Paid(events, took))
+}
+
+/// The counters each part that removes some from among several permanents takes, read from the journal, or the question
+/// for the next one that can take them in more than one way.
+fn counters_among<'a>(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    price: &Price,
+    taken: &[Vec<ObjectId>],
+    journal: &mut Peekable<impl Iterator<Item = &'a (PlayerId, Choice)>>,
+) -> Result<Result<Vec<Vec<CountersOn>>, Decision>, ResolveError> {
+    let source = cx.scope.source.id;
+    let mut counters = Vec::new();
+    for part in &price.parts {
+        let barred = price.barred(part, source, taken);
+        let Some((total, from, text)) = part.among(&Payer {
+            state: cx.state(),
+            player,
+            source,
+            barred: &barred,
+            granter: price.granter,
+            pays: crate::r4707_pay_costs::PaysFor::Effect,
+        }) else {
+            continue;
+        };
+        let options = CountersOptions {
+            source,
+            total,
+            from,
+            text,
+            can_cancel: false,
+        };
+        if let Some(only) = options.only() {
+            counters.push(only);
+            continue;
+        }
+        match journal.next_if(|entry| entry.0 == player) {
+            Some((_, Choice::Counters(chosen))) => counters.push(chosen.clone()),
+            None => {
+                return Ok(Err(Decision {
+                    player,
+                    kind: DecisionKind::RemoveCounters(options),
+                }));
+            }
+            Some((_, other)) => return Err(unexpected(other, player)),
+        }
+    }
+    Ok(Ok(counters))
 }
 
 /// The payment decision of a player who said yes: no way back, since saying no was the way out. The permanents the other

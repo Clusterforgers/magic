@@ -116,6 +116,8 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `mates` | the abilities of a permanent that wait for a step go on the stack as often, in the same steps, under either player of a Two-Headed Giant team (CR 805.4) | 4 min |
 | `means` | a "you may" is asked again with the hands, the graveyards, the other permanents, the counters or the source gone while its ability waits: a yes the engine takes does something (CR 608.2d) | 11 min |
 | `least` | a question of a step's own takes no card for an answer only where the text lets the player choose none | with `logs` |
+| `mana_costs` | every mana ability whose cost takes other permanents or cards pays for a spell by hand on a board with several of each: the player is asked what it takes (CR 605.3a, 601.2h) | 1 min |
+| `wards` | an opponent's spell and an opponent's ability aim at every permanent the pool gives ward: the cost is asked, a refusal counters what aimed and a payment lets it through (CR 702.21a) | 1 min |
 | `same` (`needless`, `copied`, `phased`) | two games that must go alike, step by step: beside a permission nobody needs, as a card and as a token copy, phased in as the untap step begins or just before (CR 609.4b, 707.2, 502.1; `research/same.md`) | 50 min |
 | `same` (`games_go_alike`) | whole games of four bots, and the same with the seats turned one place round the table (CR 101.4); `SAME_GAMES=<n>` plays n a part, `SAME_GAME=<seed>` prints one | 4 min |
 

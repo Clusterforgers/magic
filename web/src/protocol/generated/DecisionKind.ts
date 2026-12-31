@@ -4,6 +4,7 @@ import type { BlockOptions } from "./BlockOptions";
 import type { BottomOptions } from "./BottomOptions";
 import type { CardsOptions } from "./CardsOptions";
 import type { CostsOptions } from "./CostsOptions";
+import type { CountersOptions } from "./CountersOptions";
 import type { DamageOptions } from "./DamageOptions";
 import type { DiscardOptions } from "./DiscardOptions";
 import type { DivideOptions } from "./DivideOptions";
@@ -28,4 +29,4 @@ import type { YesNoOptions } from "./YesNoOptions";
 /**
  * The kind of decision, each variant carrying its exhaustive options.
  */
-export type DecisionKind = { "Mulligan": MulliganOptions } | { "BottomCards": BottomOptions } | { "Priority": PriorityOptions } | { "PayMana": PayOptions } | { "DeclareAttackers": AttackOptions } | { "DeclareBlockers": BlockOptions } | { "AssignDamage": DamageOptions } | { "Discard": DiscardOptions } | { "ChooseTargets": TargetOptions } | { "ChooseMode": ModeOptions } | { "ChooseNumber": NumberOptions } | { "ChooseName": NameOptions } | { "DivideAmount": DivideOptions } | { "ChooseCards": CardsOptions } | { "OrderCards": OrderOptions } | { "Scry": ScryOptions } | { "YesNo": YesNoOptions } | { "ChooseOption": OptionOptions } | { "ChooseCosts": CostsOptions } | { "OrderTriggers": TriggersOptions } | { "ChooseReplacement": ReplacementOptions } | { "Loop": LoopOptions } | { "R706ChooseDice": R706DiceOptions } | { "R509BlockPiles": R509PilesOptions } | { "P170aAssignSectors": P170aSectorsOptions };
+export type DecisionKind = { "Mulligan": MulliganOptions } | { "BottomCards": BottomOptions } | { "Priority": PriorityOptions } | { "PayMana": PayOptions } | { "DeclareAttackers": AttackOptions } | { "DeclareBlockers": BlockOptions } | { "AssignDamage": DamageOptions } | { "Discard": DiscardOptions } | { "ChooseTargets": TargetOptions } | { "ChooseMode": ModeOptions } | { "ChooseNumber": NumberOptions } | { "ChooseName": NameOptions } | { "DivideAmount": DivideOptions } | { "RemoveCounters": CountersOptions } | { "ChooseCards": CardsOptions } | { "OrderCards": OrderOptions } | { "Scry": ScryOptions } | { "YesNo": YesNoOptions } | { "ChooseOption": OptionOptions } | { "ChooseCosts": CostsOptions } | { "OrderTriggers": TriggersOptions } | { "ChooseReplacement": ReplacementOptions } | { "Loop": LoopOptions } | { "R706ChooseDice": R706DiceOptions } | { "R509BlockPiles": R509PilesOptions } | { "P170aAssignSectors": P170aSectorsOptions };

@@ -7,9 +7,10 @@ use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::{ManaCost, ManaType, PHYREXIAN_LIFE, Resolution};
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, CostsChoice, CostsOptions, DivideChoice, DivideOptions, ModeChoice,
-    NumberChoice, NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
-    TargetChoice, TriggersChoice, YesNoChoice, YesNoOptions,
+    CardsChoice, CardsOptions, CostsChoice, CostsOptions, CountersChoice, CountersOptions,
+    DivideChoice, DivideOptions, ModeChoice, NumberChoice, NumberOptions, OptionChoice,
+    OrderChoice, ReplacementChoice, ScryChoice, Target, TargetChoice, TriggersChoice, YesNoChoice,
+    YesNoOptions,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{
@@ -874,6 +875,7 @@ impl RandomBot {
             DecisionKind::DivideAmount(options) => {
                 Answer::DivideAmount(DivideChoice::Division(self.share_out(options)))
             }
+            DecisionKind::RemoveCounters(options) => self.counters(options),
             DecisionKind::ChooseCards(options) => self.cards(&options.one_per_group()),
             DecisionKind::OrderCards(options) => {
                 // Every card once, in a random order.
@@ -1497,6 +1499,21 @@ impl RandomBot {
             shares[pick].1 += 1;
         }
         shares
+    }
+
+    /// Takes the counters of a cost one at a time at random from the lines that still hold some.
+    fn counters(&mut self, options: &CountersOptions) -> Answer {
+        let mut removed = vec![0; options.from.len()];
+        for _ in 0..options.total {
+            let left: Vec<usize> = (0..removed.len())
+                .filter(|at| removed[*at] < options.from[*at].count)
+                .collect();
+            if left.is_empty() {
+                break;
+            }
+            removed[left[self.rng.index(left.len())]] += 1;
+        }
+        Answer::RemoveCounters(CountersChoice::Removed(removed))
     }
 
     /// Splits combat damage randomly among blockers, one point at a time.

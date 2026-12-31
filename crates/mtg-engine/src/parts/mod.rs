@@ -52,7 +52,7 @@ use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::choose::CardsTotal;
+use crate::choose::{CardsTotal, CountersOn};
 use crate::error::IllegalAnswer;
 use crate::events::Event;
 use crate::object::ObjectRef;
@@ -942,9 +942,11 @@ impl Part {
                 )
             }
             Part::Exert => "Exert this permanent".to_owned(),
-            Part::Among { count, .. } => {
-                format!("Remove {count} counters from among your permanents")
-            }
+            Part::Among {
+                counter,
+                filter,
+                count,
+            } => among::text(filter, counter.as_ref(), *count),
             Part::Pick(pick) => pick.text().trim_end_matches('.').to_owned(),
             Part::X(inner) => match &**inner {
                 Part::Life(_) => "Pay X life".to_owned(),
@@ -1118,16 +1120,40 @@ impl Part {
         source: ObjectId,
         picked: &[ObjectId],
     ) -> Vec<Event> {
-        self.w2f_events(state, (player, source), picked, &mut [].iter())
+        self.w2f_events(state, (player, source), picked, &mut Chosen::new(&[], &[]))
     }
 
-    /// The events that pay the part, a counter of any kind taking its kind from `kinds` (`Choices::cost_kinds`), in turn.
+    /// Whether the part removes counters from among several permanents, X of them or a number.
+    pub(crate) fn is_among(&self) -> bool {
+        match self {
+            Part::Among { .. } => true,
+            Part::X(inner) => inner.is_among(),
+            _ => false,
+        }
+    }
+
+    /// How many counters a part that removes some from among several permanents takes, the counters there are and what
+    /// it asks; `None` for another part.
+    pub(crate) fn among(&self, payer: &Payer<'_>) -> Option<(u32, Vec<CountersOn>, String)> {
+        let Part::Among {
+            counter,
+            filter,
+            count,
+        } = self
+        else {
+            return None;
+        };
+        let held = among::held_by_all(payer, filter, counter.as_ref());
+        Some((*count, held, format!("{}.", self.text())))
+    }
+
+    /// The events that pay the part with what was chosen for it besides the objects picked (`chosen`), in turn.
     pub(crate) fn w2f_events(
         &self,
         state: &GameState,
         (player, source): (PlayerId, ObjectId),
         picked: &[ObjectId],
-        kinds: &mut std::slice::Iter<'_, CounterKind>,
+        chosen: &mut Chosen<'_>,
     ) -> Vec<Event> {
         match self {
             Part::Life(amount) => life::events(player, *amount),
@@ -1169,11 +1195,18 @@ impl Part {
                 counter,
                 filter,
                 count,
-            } => among::events(state, (player, source), filter, counter.as_ref(), *count),
+            } => among::events(
+                state,
+                (player, source),
+                filter,
+                counter.as_ref(),
+                *count,
+                chosen.counters.next(),
+            ),
             Part::Pick(pick) => {
                 let mut events: Vec<Event> = picked
                     .iter()
-                    .flat_map(|object| pick.events(state, player, *object, kinds))
+                    .flat_map(|object| pick.events(state, player, *object, &mut chosen.kinds))
                     .collect();
                 // The exile is the evidence collected (CR 701.59a); "whenever you collect evidence" waits for it.
                 if pick.kind == Kind::Evidence {
@@ -1185,7 +1218,7 @@ impl Part {
                 }
                 events
             }
-            Part::X(inner) => inner.w2f_events(state, (player, source), picked, kinds),
+            Part::X(inner) => inner.w2f_events(state, (player, source), picked, chosen),
         }
     }
 }
@@ -1248,10 +1281,9 @@ pub(crate) fn pay(
     source: ObjectId,
     parts: &[Part],
     picks: &[Vec<ObjectId>],
-    kinds: &[CounterKind],
+    chosen: &mut Chosen<'_>,
 ) -> Option<Vec<Event>> {
     let mut picks = picks.iter();
-    let mut kinds = kinds.iter();
     let mut events = Vec::new();
     for part in parts {
         let picked = if matches!(part, Part::Pick(_)) {
@@ -1259,9 +1291,33 @@ pub(crate) fn pay(
         } else {
             &[]
         };
-        events.extend(part.w2f_events(state, (player, source), picked, &mut kinds));
+        events.extend(part.w2f_events(state, (player, source), picked, chosen));
     }
     Some(events)
+}
+
+/// What the payer chose for the parts of a cost besides the objects picked, each list read in turn. A part whose choice
+/// is missing takes what comes first.
+pub(crate) struct Chosen<'a> {
+    /// The kinds of counter for the picks that remove one of any kind (`Choices::cost_kinds`).
+    kinds: std::slice::Iter<'a, CounterKind>,
+    /// The counters for the parts that remove some from among several permanents (`Choices::cost_counters`).
+    counters: std::slice::Iter<'a, Vec<CountersOn>>,
+}
+
+impl<'a> Chosen<'a> {
+    /// What was chosen, list by list.
+    pub(crate) fn new(kinds: &'a [CounterKind], counters: &'a [Vec<CountersOn>]) -> Chosen<'a> {
+        Chosen {
+            kinds: kinds.iter(),
+            counters: counters.iter(),
+        }
+    }
+
+    /// What was chosen as a spell or ability was announced.
+    pub(crate) fn of(choices: &'a crate::choose::Choices) -> Chosen<'a> {
+        Chosen::new(choices.cost_kinds(), choices.cost_counters())
+    }
 }
 
 /// Who pays and for what: the player, the object whose ability it is, and the objects that cannot be picked because

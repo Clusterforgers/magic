@@ -9,6 +9,7 @@ mod auto;
 mod cards;
 mod costs;
 mod divide;
+pub(crate) mod held;
 pub(crate) mod kinds;
 mod mode;
 mod name;
@@ -41,6 +42,7 @@ pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
 pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, CostsX, OptionalCost};
 pub use divide::{AimedTokens, DivideChoice, DivideOptions};
+pub use held::{CountersChoice, CountersOn, CountersOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
 pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
@@ -80,6 +82,7 @@ pub(crate) use yes_no::{Said, pick_yes_no};
 pub(crate) use cards::answer as cards_answer;
 pub(crate) use costs::answer as costs_answer;
 pub(crate) use divide::{answer as divide_answer, check as divide_check};
+pub(crate) use held::answer as counters_answer;
 pub(crate) use mode::answer as mode_answer;
 pub(crate) use name::answer as name_answer;
 pub(crate) use number::answer as number_answer;
@@ -216,6 +219,11 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CounterKind>>", optional))]
     pub kinds: Vec<CounterKind>,
+    /// The counters taken for each part that removes some from among several permanents ("Remove three counters from among
+    /// creatures you control"), one list for each such part in the order the cost prints them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<CountersOn>>>", optional))]
+    pub counters: Vec<Vec<CountersOn>>,
     /// The sources of the mana spent to cast the spell and how much of it each supplied, for "mana from a Treasure was
     /// spent"; the mana already in the pool when the spell was cast has no source and is not listed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -420,6 +428,7 @@ impl Choices {
                 .for_each(|picked| picked.retain(|id| !shots.iter().any(|shot| shot.id == *id)));
             taken.picks.retain(|picked| !picked.is_empty());
             taken.kinds.clear();
+            taken.counters.clear();
             taken.players.clear();
         }
     }
@@ -435,6 +444,21 @@ impl Choices {
             .get_or_insert_with(Box::default)
             .kinds
             .push(kind);
+    }
+
+    /// The counters taken for the parts that remove some from among several permanents (`CostTaken::counters`).
+    pub fn cost_counters(&self) -> &[Vec<CountersOn>] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.counters)
+    }
+
+    /// Adds the counters taken for the next part that removes some from among several permanents.
+    pub(crate) fn counters_for_cost(&mut self, counters: Vec<CountersOn>) {
+        self.cost_taken
+            .get_or_insert_with(Box::default)
+            .counters
+            .push(counters);
     }
 
     /// The players chosen for the parts of the cost that name one (`CostTaken::players`).
@@ -564,6 +588,8 @@ pub enum Choice {
     Targets(Vec<Target>),
     /// How many of the tokens that enter attacking attack each player or planeswalker (`DivideAmount`).
     Division(Vec<(Target, u32)>),
+    /// The counters a cost removes from among several permanents (`RemoveCounters`); counters are public.
+    Counters(Vec<CountersOn>),
 }
 
 impl Choice {
@@ -580,7 +606,8 @@ impl Choice {
             | Choice::SecretNumber(_)
             | Choice::Replacement(_)
             | Choice::Targets(_)
-            | Choice::Division(_) => Vec::new(),
+            | Choice::Division(_)
+            | Choice::Counters(_) => Vec::new(),
         }
     }
 }

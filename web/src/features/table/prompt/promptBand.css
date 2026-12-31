@@ -601,11 +601,14 @@
     display: none;
   }
   & > [data-slot='decision-window'] {
-    pointer-events: auto;
     background: transparent;
     border-color: transparent;
     box-shadow: none;
   }
+}
+/* The window's box lies over the cards it hid: only its way back takes a press. */
+[data-slot='choice-host'] > [data-slot='decision-window'][data-peek] [data-slot='view-table'] {
+  pointer-events: auto;
 }
 /*
  * Pick on board (V): the card overlay hides, the scrim goes and the table takes the presses; the home keeps the
