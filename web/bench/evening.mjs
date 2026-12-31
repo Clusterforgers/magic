@@ -2,6 +2,7 @@
  * Whole games against bots at the live pace, played in the page as a person would: docs/ui-measure.md, An evening.
  *
  *   node web/bench/evening.mjs --ref <commit> --out <dir> [--only game-1,game-5] [--minutes 90] [--together 3]
+ *     [--stack-stops Answerable]
  */
 import { chromium } from '@playwright/test'
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -24,6 +25,8 @@ const { values: options } = parseArgs({
     only: { type: 'string' },
     minutes: { type: 'string', default: '90' },
     together: { type: 'string', default: '3' },
+    // The level of the "Stack stops" setting the player holds: All, Answerable, Opponents or Aimed.
+    'stack-stops': { type: 'string', default: 'All' },
   },
 })
 if (options.ref === undefined || options.out === undefined)
@@ -122,6 +125,13 @@ async function play(browser, servers, game) {
     serviceWorkers: 'block',
   })
   await context.addInitScript(watch)
+  // The page gives the table the choices of its own device as it joins, so the level is held there.
+  const choices = { order_triggers: false, assign_damage: false, smart_stops: false }
+  if (options['stack-stops'] !== 'All')
+    await context.addInitScript(
+      (held) => localStorage.setItem('mtg.autoChoices', held),
+      JSON.stringify({ ...choices, stack_stops: options['stack-stops'] }),
+    )
   const page = await context.newPage()
   const seen = table(names)
   seen.foes = foesOf(KINDS[game.kind](game.from))

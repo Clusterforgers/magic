@@ -101,6 +101,7 @@ Round 6
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
+- [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows

@@ -56,6 +56,16 @@ async fn absent_means_defaults_and_a_save_is_replaced_by_the_next(pool: PgPool) 
     assert_eq!(repo.get(user(1)).await.unwrap(), prefs(true));
     repo.put(user(1), &prefs(false)).await.unwrap();
     assert_eq!(repo.get(user(1)).await.unwrap(), prefs(false));
+    // The column holds any level by its name; a new account reads the first.
+    assert_eq!(StoredPrefs::default().stack_stops, "All");
+    for level in ["Answerable", "Opponents", "Aimed", "All"] {
+        let picked = StoredPrefs {
+            stack_stops: level.to_owned(),
+            ..StoredPrefs::default()
+        };
+        repo.put(user(1), &picked).await.unwrap();
+        assert_eq!(repo.get(user(1)).await.unwrap(), picked);
+    }
     assert_eq!(repo.get(user(2)).await.unwrap(), StoredPrefs::default());
 }
 

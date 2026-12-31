@@ -1,7 +1,12 @@
 import type { AutoChoices, StackStops } from '@/protocol/generated'
 
 /** The levels of `AutoChoices.stack_stops`, from asked the most to the least. */
-export const STACK_STOP_LEVELS = ['All', 'Opponents', 'Aimed'] as const satisfies readonly StackStops[]
+export const STACK_STOP_LEVELS = [
+  'All',
+  'Answerable',
+  'Opponents',
+  'Aimed',
+] as const satisfies readonly StackStops[]
 
 /** Whether `value` is a level. */
 export function isStackStops(value: unknown): value is StackStops {

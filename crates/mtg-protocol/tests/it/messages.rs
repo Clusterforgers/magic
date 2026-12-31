@@ -935,7 +935,7 @@ fn mode_welcomes() -> [ServerMessage; 3] {
 }
 
 /// Every combination of the auto choices.
-fn auto_choices() -> [AutoChoices; 384] {
+fn auto_choices() -> [AutoChoices; 512] {
     std::array::from_fn(|bits| AutoChoices {
         order_triggers: bits & 1 != 0,
         assign_damage: bits & 2 != 0,
@@ -944,7 +944,12 @@ fn auto_choices() -> [AutoChoices; 384] {
         auto_pay: bits & 16 != 0,
         auto_pay_all: bits & 32 != 0,
         show_payment: bits & 64 != 0,
-        stack_stops: [StackStops::All, StackStops::Opponents, StackStops::Aimed][bits / 128],
+        stack_stops: [
+            StackStops::All,
+            StackStops::Answerable,
+            StackStops::Opponents,
+            StackStops::Aimed,
+        ][bits / 128],
     })
 }
 

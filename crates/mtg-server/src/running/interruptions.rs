@@ -3,7 +3,8 @@
 //! `STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` games of
 //! each kind of table between Normal bots and writes one line for every question the table asks (`docs/ui-measure.md`,
 //! Interruptions). With `STOPS_ALL=1` every seat is in Full Control, and `one_way` and `waits` mark what the table would answer
-//! for it.
+//! for it. `STOPS_ANSWERABLE=1` gives every seat the `Answerable` stack stops; `responds` marks, with either, whether
+//! they would ask there.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -17,8 +18,8 @@ use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::setup::GameSetup;
-use mtg_engine::{Answer, Decision, DecisionKind, Engine, GameState, draw_answers};
-use mtg_protocol::{FullControlMode, StateView};
+use mtg_engine::{Answer, Decision, DecisionKind, Engine, GameState, draw_answers, own_answers};
+use mtg_protocol::{AutoChoices, FullControlMode, StackStops, StateView};
 use mtg_testkit::RandomBot;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Level, brain};
@@ -352,6 +353,7 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
         line["waits"] = json!(
             Window::at(state, seat).others_do() && draw_answers::only_waits(state, seat, options)
         );
+        line["responds"] = json!(own_answers::may_respond(state, seat, options));
         let names = |ids: &[mtg_core::ids::ObjectId]| {
             ids.iter().map(|id| name(state, *id)).collect::<Vec<_>>()
         };
@@ -426,7 +428,7 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
 
 /// Plays the table of `kind` and `seed` between Normal bots, the table passing as it does for people who set nothing,
 /// for `turns` turns, and tells every question it asks.
-fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode) -> Vec<Value> {
+fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackStops) -> Vec<Value> {
     let pace = Pace {
         auto_pass: true,
         ..Pace::MANUAL
@@ -435,6 +437,13 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode) -> Vec<Value> 
     let seats = setup.players.len();
     let mut running = Running::new(Engine::new(setup).expect("the table starts"), pace);
     let (mut stops, mut yields) = (Stops::with_mode(seats, mode), Yields::new(seats));
+    let choices = AutoChoices {
+        stack_stops: level,
+        ..AutoChoices::default()
+    };
+    for seat in 0..seats {
+        stops.set_auto_choices(PlayerId::from_index(seat), choices);
+    }
     let mut brains: Vec<_> = (0..seats)
         .map(|seat| {
             brain(
@@ -481,7 +490,7 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode) -> Vec<Value> 
 fn a_stop_is_a_moment_to_act_and_a_payment_a_choice(
     #[values("commander", "duel", "giant", "boss")] kind: &str,
 ) {
-    let told = play(kind, 3, 6, FullControlMode::Off);
+    let told = play(kind, 3, 6, FullControlMode::Off, StackStops::All);
     let stops: Vec<_> = told
         .iter()
         .filter(|one| one["kind"] == "priority")
@@ -500,7 +509,7 @@ fn what_the_table_answers_for_a_seat_was_no_choice(
     #[values("commander", "built", "duel", "giant", "boss")] kind: &str,
     #[values(5, 6)] seed: u64,
 ) {
-    let told = play(kind, seed, 8, FullControlMode::Held);
+    let told = play(kind, seed, 8, FullControlMode::Held, StackStops::All);
     let paid = told.iter().filter(|one| one["one_way"] == true);
     let mut payments = 0;
     for one in paid {
@@ -529,6 +538,10 @@ fn count() {
         Some(_) => FullControlMode::Held,
         None => FullControlMode::Off,
     };
+    let level = match std::env::var_os("STOPS_ANSWERABLE") {
+        Some(_) => StackStops::Answerable,
+        None => StackStops::All,
+    };
     let from: u64 =
         std::env::var("STOPS_FROM").map_or(1, |text| text.parse().expect("the first seed"));
     let tables: Vec<_> = KINDS
@@ -545,7 +558,7 @@ fn count() {
                     while let Some((kind, seed)) =
                         tables.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
                     {
-                        let lines = play(kind, *seed, TURNS, mode);
+                        let lines = play(kind, *seed, TURNS, mode, level);
                         let mut told = told.lock().expect("no writer failed");
                         for line in lines {
                             let _ = writeln!(told, "{line}");

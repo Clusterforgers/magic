@@ -558,7 +558,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - The client never paces steps.
 - Payments: a seat out of Full Control that cannot pay from what is in sight is not asked and answers No; in Full Control it may only say No (`pay_leak.rs`).
 - Single answers: a question with one legal answer, all in sight, is answered for a seat out of Full Control; one whose answer could come from a hidden zone is always asked. Trigger order by timestamp and lethal damage in order (`AutoChoices`, off by default) read only public objects.
-- Smart stops (`AutoChoices.smart_stops`) and stack stops (`AutoChoices.stack_stops`, `All` by default) read the battlefield and the top object's controller and targets, never the hand.
+- Smart stops (`AutoChoices.smart_stops`) and stack stops (`AutoChoices.stack_stops`, `All` by default) read the battlefield and the top object's controller and targets, never the hand; the level "My own only if I can respond" (`Answerable`) reads what the seat could do and waits behind the dwell.
 - Timer bank (`PlayerView.bank`) and turn time (`PlayerView.turn_time_ms`) are public and follow from answering time only.
 - `PriorityGranted` and `PriorityPassed` are public for every window, skipped or not.
 - Visible by design: how long a seat that can act takes, a pass at the clock's deadline, and the choice of stops, Full Control and yields.

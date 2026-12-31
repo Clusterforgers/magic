@@ -8,12 +8,17 @@ export interface StackStopsWords {
 
 /**
  * The words of each level of `AutoChoices.stack_stops` (`play/stackStops.ts`). The server decides from the stack alone
- * (who controls the object on top and what it targets), so the pace shows the setting and never the hand.
+ * (who controls the object on top and what it targets), or for `Answerable` behind the wait that hides an empty hand, so
+ * the pace never shows the hand.
  */
 export const STACK_STOPS_WORDS: Record<StackStops, StackStopsWords> = {
   All: {
     label: 'Every spell and ability',
     description: 'You are asked at each spell and ability you could respond to.',
+  },
+  Answerable: {
+    label: 'My own only if I can respond',
+    description: 'Your own resolve without asking, unless you could respond to one.',
   },
   Opponents: {
     label: "Opponents' only",
@@ -28,5 +33,5 @@ export const STACK_STOPS_WORDS: Record<StackStops, StackStopsWords> = {
 
 /** The accessible name of the button: what the seat is asked at now. */
 export function stackStopsName(level: StackStops): string {
-  return `Stack stops: ${STACK_STOPS_WORDS[level].label.toLowerCase()}`
+  return `Stack stops: ${STACK_STOPS_WORDS[level].label.replace(/^./, (first) => first.toLowerCase())}`
 }

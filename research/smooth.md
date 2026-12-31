@@ -186,7 +186,7 @@ The default asks at everything on the stack (`stack_stops`: all). These are the 
 | Another player's object in its own main phase                                                               | 80.4 (46.5 to 116.9)          | 7 of 994    | Not advised: they acted there                                                                                              |
 | Its own attack, once declared                                                                               | 15.3 (12.0 to 19.0)           | 0 of 189    | Two of seven are wanted (Key to the City). Not advised                                                                     |
 
-Proposal: a third choice beside "all" and "none", **when I could answer it**, which is the second row, offered in the stops menu and not made the default. It takes about 13 % of all stops away. The rare moment it loses is why it is the player's own choice; Full Control gives that moment back for one spell (us80a).
+Proposal: a third choice beside "all" and "none", **when I could answer it**, which is the second row, offered in the stops menu and not made the default. It takes about 13 % of all stops away. The rare moment it loses is why it is the player's own choice; Full Control gives that moment back for one spell. It is built as a setting that is off at first ([own-stops.md](own-stops.md)).
 
 ## Waits and movement
 
@@ -197,7 +197,6 @@ Proposal: a third choice beside "all" and "none", **when I could answer it**, wh
 
 ## What is left
 
-- us80a: the choice above.
 - us80e: in game `giant-8` the layers keep Carrion Grub's old power after a draw; a debug build stops there, a release build has no such check and would show the old number until the next change.
 - us80g: a seat that is away shows a clock when it is asked and none when it cannot act.
 - us80h: a pass given ahead of priority cannot be taken back before it takes effect.

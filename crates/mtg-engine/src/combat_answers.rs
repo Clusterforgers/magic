@@ -1,12 +1,12 @@
 //! Combat answers: whether an ability of a player's permanent matters in combat alone, so that nothing is lost by not
-//! using it at another player's spell or ability in a main phase.
+//! using it at another player's spell or ability outside combat.
 //!
 //! More power, first strike, trample or "can't be blocked" until end of turn do nothing before attackers are declared. The
-//! player is asked again in time: on their own turn in the same main phase, once the stack is empty, and on another
+//! player is asked again in time: on their own turn in the main phase, once the stack is empty, and on another
 //! player's turn in its combat, whose blocks and damage come after the question. After combat such an ability does nothing
-//! at all.
+//! at all, and in an end step it is gone before the next one.
 //!
-//! What a main phase can still make of it keeps the question: an object on top of the stack that does something else to a
+//! What the moment can still make of it keeps the question: an object on top of the stack that does something else to a
 //! creature with more power or with the keyword (it is played out both ways and the events compared), a trigger that
 //! hears the activation, a cost beyond mana and tapping, and haste for a creature that taps for an ability.
 
@@ -25,21 +25,23 @@ use crate::characteristics::{characteristics, controller_of_object};
 use crate::effects::{ContinuousEffect, Modification, Selector};
 
 use crate::object::PermanentState;
+use crate::own_affairs;
 use crate::stack_forecast;
 use crate::state::GameState;
+use crate::turn::Step;
 use crate::zones::Zone;
 
 /// How much power the top object is played out with beside none: enough to pass "power 4 or greater" by a little and by far.
 const MORE_POWER: [i32; 2] = [1, 100];
 
-/// The abilities of `offered` that matter in combat alone, for `player` at the object on top of the stack; none outside
-/// a main phase.
+/// The abilities of `offered` that matter in combat alone, for `player` at the object on top of the stack; none in the
+/// steps of a combat.
 pub(crate) fn only_for_combat(
     state: &GameState,
     player: PlayerId,
     offered: &[AbilityRef],
 ) -> Vec<AbilityRef> {
-    if !state.turn().step().is_main() || state.stack().is_empty() {
+    if in_combat(state.turn().step()) || state.stack().is_empty() {
         return Vec::new();
     }
     let mut keywords: Vec<Keyword> = Vec::new();
@@ -54,8 +56,16 @@ pub(crate) fn only_for_combat(
     let kept = found.is_empty()
         || heard(state)
         || (keywords.contains(&Keyword::Haste) && taps_when_hasty(state, player))
-        || !tops_alike(state, keywords);
+        || !tops_alike(state, player, keywords);
     if kept { Vec::new() } else { found }
+}
+
+/// Whether `step` is one of the combat phase, its beginning included.
+fn in_combat(step: Step) -> bool {
+    !matches!(
+        step,
+        Step::Upkeep | Step::Draw | Step::Main1 | Step::Main2 | Step::End
+    )
 }
 
 /// The keywords `ability` gives, when all it does is to change until end of turn how creatures fight: for mana, `{T}` or
@@ -161,9 +171,12 @@ fn taps_when_hasty(state: &GameState, player: PlayerId) -> bool {
     })
 }
 
-/// Whether the object on top of the stack does the same, event for event, whatever power the creatures have and with
-/// each of `keywords` given to all of them.
-fn tops_alike(state: &GameState, keywords: Vec<Keyword>) -> bool {
+/// Whether the object on top of the stack does the same whatever power the creatures have and with each of `keywords`
+/// given to all of them: event for event, or by its rules, which handle its controller's own cards.
+fn tops_alike(state: &GameState, seat: PlayerId, keywords: Vec<Keyword>) -> bool {
+    if own_affairs::top_reads_no_fighter(state, seat) {
+        return true;
+    }
     let power = |power| Modification::ModifyPowerToughness {
         power,
         toughness: 0,

@@ -9,12 +9,13 @@
 //! controller for it. The question stays wherever waiting loses something: [`only_waits`] plays the top object of
 //! the stack out on a copy of the state (the engine's own resolution, as the stack forecast does) and says no when one of
 //! the abilities is gone or cannot be used after it (its source destroyed, exiled, tapped or taken, its mana gone, its
-//! activation forbidden, its controller out of the game) and when the public state does not decide what the object does. It
-//! never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
+//! activation forbidden, its controller out of the game) and when the public state does not decide what the object does,
+//! unless its rules handle its controller's own cards and life alone (`own_affairs.rs`: another player's scry, draw or
+//! search). It never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
 //! played out, and the seat is asked when it would lose the draw or the game to it.
 //!
-//! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase
-//! (`combat_answers.rs`).
+//! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase,
+//! an upkeep, a draw step or an end step (`combat_answers.rs`).
 //!
 //! An ability that puts counters on, destroys or changes each of a set of objects ("each green creature that entered this turn")
 //! does nothing while no object is in the set, whatever happens next: used now it would resolve first and find none. It
@@ -36,6 +37,7 @@ use crate::characteristics::{characteristics, controller_of_object};
 use crate::combat_answers;
 use crate::decision::PriorityOptions;
 use crate::forecast;
+use crate::own_affairs;
 use crate::priority::abilities_now;
 use crate::resolve::Scope;
 use crate::stack_forecast;
@@ -72,7 +74,8 @@ pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions
         stack_forecast::after_top(state)
     };
     let Some(after) = after else {
-        return false;
+        // A scry or a search has no outcome to read, and takes nothing from anybody else.
+        return own_affairs::top_is_own_affair(state, player);
     };
     let (later, _) = abilities_now(&after, player);
     after.is_alive(player) && useful.iter().all(|ability| later.contains(ability))
@@ -245,7 +248,7 @@ fn fetches(effects: &[Effect]) -> bool {
 }
 
 /// Whether only lands meet `filter`.
-fn finds_lands(filter: &Selector) -> bool {
+pub(crate) fn finds_lands(filter: &Selector) -> bool {
     const LANDS: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
     let basic = |pred: &Pred| match pred {
         Pred::Type(CardType::Land) => true,

@@ -3,7 +3,7 @@
 /**
  * Which spells and abilities on top of the stack a seat is asked at (see [`AutoChoices::stack_stops`]).
  *
- * The server passes for the seat at once at every other object, out of Full Control. The rule reads what every player
- * sees (who controls the object and what it targets), never the seat's hand or what it could do.
+ * The server passes for the seat at every other object, out of Full Control. `Opponents` and `Aimed` read what every
+ * player sees (who controls the object and what it targets), never the seat's hand or what it could do.
  */
-export type StackStops = "All" | "Opponents" | "Aimed";
+export type StackStops = "All" | "Answerable" | "Opponents" | "Aimed";

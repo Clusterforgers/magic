@@ -237,13 +237,18 @@ pub struct AutoChoices {
 
 /// Which spells and abilities on top of the stack a seat is asked at (see [`AutoChoices::stack_stops`]).
 ///
-/// The server passes for the seat at once at every other object, out of Full Control. The rule reads what every player
-/// sees (who controls the object and what it targets), never the seat's hand or what it could do.
+/// The server passes for the seat at every other object, out of Full Control. `Opponents` and `Aimed` read what every
+/// player sees (who controls the object and what it targets), never the seat's hand or what it could do.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 pub enum StackStops {
     /// Every object, by the usual windows.
     #[default]
     All,
+    /// Every object, but its own only while something it could do may be a response to a spell or ability on the stack.
+    ///
+    /// This level alone reads what the seat could do, so the server passes for the seat after the wait that hides an
+    /// empty hand, never at once.
+    Answerable,
     /// Only an opponent's object: the seat's own and its teammates' resolve unasked.
     Opponents,
     /// Only an opponent's object that targets the seat, a teammate or something one of them controls or owns.
@@ -262,6 +267,7 @@ impl StackStops {
     pub fn as_str(self) -> &'static str {
         match self {
             StackStops::All => "All",
+            StackStops::Answerable => "Answerable",
             StackStops::Opponents => "Opponents",
             StackStops::Aimed => "Aimed",
         }

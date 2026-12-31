@@ -100,6 +100,14 @@ async fn a_new_account_reads_the_defaults_and_a_save_reads_back_per_account(pool
     assert_eq!(save(&server, &ann, &defaults()).await.status, 200);
     assert_eq!(ann.get(server.addr, ROUTE).await.json(), defaults());
 
+    // Every stack stops level reads back as it was saved.
+    for level in ["Answerable", "Opponents", "Aimed"] {
+        let mut picked = defaults();
+        picked["auto_choices"]["stack_stops"] = json!(level);
+        assert_eq!(save(&server, &ann, &picked).await.status, 200, "{level}");
+        assert_eq!(ann.get(server.addr, ROUTE).await.json(), picked);
+    }
+
     // An account that clears the pinned stops keeps them cleared.
     let mut cleared = defaults();
     cleared["default_stops"] = json!([]);

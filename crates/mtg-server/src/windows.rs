@@ -43,12 +43,12 @@
 //!    yields: a yield is the seat's own choice to hurry.
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::draw_answers;
 use mtg_engine::player::Player;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, DecisionKind, GameState};
-use mtg_protocol::{FullControlMode, StopSide};
+use mtg_engine::{draw_answers, own_answers};
+use mtg_protocol::{FullControlMode, StackStops, StopSide};
 
 use crate::stops::Stops;
 use crate::yields::Yields;
@@ -239,7 +239,10 @@ pub(crate) fn verdict(
         && (draw_answers::can_prepare(state, seat, options)
             || (state.zone(Zone::Hand(seat)).is_empty()
                 && draw_answers::can_draw(state, seat, options)));
+    let answerable = stops.auto_choices(seat).stack_stops == StackStops::Answerable;
     let useful = options.can_act
+        // Behind the same dwell as a seat that cannot act, since it reads the hand.
+        && (!answerable || own_answers::may_respond(state, seat, options))
         && !attack_elsewhere(state, seat, window)
         && !(window.others_do() && draw_answers::only_waits(state, seat, options));
     let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
@@ -289,6 +292,9 @@ mod boards;
 
 #[cfg(test)]
 mod draws;
+
+#[cfg(test)]
+mod own;
 
 #[cfg(test)]
 mod spirits;

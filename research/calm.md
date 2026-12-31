@@ -62,7 +62,7 @@ The same sixty games under both rules, in 100 turns:
 | A payment after which two lands could each do something the other does not | The answer may matter for a card in hand. In 1,181 of the 1,263 that are left (94 %) nothing in the hand, on the board or in the library tells the two apart, but only the player's own cards say so, and the table would show by its pace that they do |
 | A payment with a creature, a Treasure, life or mana in the pool | What is given up is worth more than mana |
 | A stop for a card to cycle | It is worth most at the end of the turn before one's own, and a stop kept for it there would show the hand |
-| A stop at one's own spell | The owner decides (us80a) |
+| A stop at one's own spell | A response may be worth it. "My own only if I can respond" leaves out those with none ([own-stops.md](own-stops.md)) |
 | The order of triggers | A player who responds between two of them finds the one that is done. "Order my triggers by timestamp" answers it beforehand |
 | One target or one card that is legal | The press says that the player saw it, and a hidden zone may be the reason |
 
