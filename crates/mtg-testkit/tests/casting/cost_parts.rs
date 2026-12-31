@@ -505,13 +505,10 @@ fn a_creature_that_makes_the_mana_is_left_for_it_when_the_cost_can_take_another(
     };
     // The only creature is the one that pays the mana, so it cannot also be tapped for the cost.
     assert_eq!(offered(&table(scenario(false))?), Vec::<String>::new());
-    // With another creature the cost taps that one, which is the only choice, and the Elf pays.
+    // With another creature the cost taps that one, which is the only choice and not asked, and the Elf pays.
     let mut driver = table(scenario(true))?;
     assert_eq!(offered(&driver), ["Levy"]);
     driver.begin_activation("Levy")?;
-    let (from, _, _) = asked(&driver);
-    assert_eq!(from, ["Elf", "Wolf"]);
-    choose(&mut driver, Zone::Battlefield, &["Wolf"])?;
     let options = driver.pay_options()?.clone();
     assert_eq!(
         options.sources.len(),
@@ -533,24 +530,25 @@ fn a_creature_that_makes_the_mana_is_left_for_it_when_the_cost_can_take_another(
 }
 
 #[test]
-fn picking_the_creature_the_mana_needs_rewinds_the_announcement() -> Result<(), ScriptError> {
+fn the_creature_the_mana_needs_is_no_choice_and_the_question_says_so() -> Result<(), ScriptError> {
     let mut driver = table(Scenario::new(2).battlefield(
         0,
         [
             ready(levy("Levy")),
             ready(mana_elf("Elf")),
             ready(free_creature("Wolf", 2, 2)),
+            ready(free_creature("Bear", 2, 2)),
         ],
     ))?;
-    let (events, hash) = (driver.engine().events().len(), driver.engine().state_hash());
     driver.begin_activation("Levy")?;
-    choose(&mut driver, Zone::Battlefield, &["Elf"])?;
-    crate::common::casting::assert_rewound(
-        &driver,
-        (events, hash),
-        mtg_engine::decision::Unplayable::Mana,
+    let (from, says, _) = asked(&driver);
+    assert_eq!(from, ["Bear", "Wolf"]);
+    assert!(
+        says.contains("The others make the mana this costs."),
+        "{says}"
     );
-    assert_eq!(offered(&driver), ["Levy"]);
+    choose(&mut driver, Zone::Battlefield, &["Wolf"])?;
+    driver.pay_tapping(&["Elf"], 0)?;
     Ok(())
 }
 

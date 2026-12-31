@@ -123,14 +123,15 @@ fn in_graveyard(driver: &Driver, name: &str) -> usize {
 
 #[rstest]
 #[case::a_swamp_to_spare(2, true)]
-#[case::no_swamp_to_spare(1, false)]
+#[case::the_swamp_that_made_the_mana(1, true)]
+#[case::no_swamp(0, false)]
 fn drought_taxes_a_mana_ability_with_a_black_symbol(
     #[values(2, 3, 4)] seats: usize,
     #[case] swamps: usize,
     #[case] paid: bool,
 ) -> Result<(), ScriptError> {
-    // Graven Cairns' {B/R} ability pays {R}{R} of the spell; under Drought it sacrifices a Swamp, which no other
-    // source of the payment may be.
+    // Graven Cairns' {B/R} ability pays {R}{R} of the spell; under Drought it sacrifices a Swamp, which may have made its
+    // mana first (CR 605.3b).
     let mut lands = vec![card("Graven Cairns").unwrap(), mountain()];
     lands.extend((0..swamps).map(|_| swamp()));
     let mut driver = game(
@@ -170,7 +171,7 @@ fn rebel_elf() -> Arc<CardDefinition> {
 
 #[rstest]
 #[case::a_land_to_spare(true)]
-#[case::no_land_to_spare(false)]
+#[case::the_land_that_made_the_mana(false)]
 fn brutal_suppression_taxes_a_rebels_mana_ability(
     #[values(2, 3, 4)] seats: usize,
     #[case] spare: bool,
@@ -186,9 +187,9 @@ fn brutal_suppression_taxes_a_rebels_mana_ability(
         &[G, G],
         vec![card("Brutal Suppression").unwrap()],
     )?;
-    assert_eq!(driver.cast("Paid One").is_ok() && on_stack(&driver), spare);
-    if spare {
-        assert_eq!(in_graveyard(&driver, "Plains"), 1);
-    }
+    assert!(driver.cast("Paid One").is_ok() && on_stack(&driver));
+    // The Forest makes its mana first and may be sacrificed after (CR 605.3b); a land that makes none goes before it.
+    let taken = if spare { "Plains" } else { "Forest" };
+    assert_eq!(in_graveyard(&driver, taken), 1);
     Ok(())
 }

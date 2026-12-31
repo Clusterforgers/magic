@@ -603,7 +603,12 @@ fn own_spell_game(held: Held, trigger: bool) -> GameSetup {
         free("Doom", CardType::Sorcery, Vec::new(), vec![doom])
     };
     let held = match held {
-        Held::Response => mtg_testkit::corpus::card("Pact of Negation").unwrap(),
+        Held::Response => {
+            // Under the name of the other cards: deck lists are open, so another name would tell the games apart.
+            let mut pact = (*mtg_testkit::corpus::card("Pact of Negation").unwrap()).clone();
+            pact.name = "Trick".into();
+            Arc::new(pact)
+        }
         Held::Play => free("Trick", CardType::Instant, Vec::new(), vec![gain_life(3)]),
         Held::Nothing => trick(Card::Unaffordable),
     };

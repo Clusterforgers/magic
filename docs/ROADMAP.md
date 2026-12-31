@@ -101,7 +101,6 @@ Round 6
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
-- [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
@@ -114,7 +113,7 @@ Round 6
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
+- [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team
 - [ ] (ui87b) "Pay for me" spends the lands whose color the hand does not need: Islands before Plains for a generic cost with a white card in hand, and never a land the spell targets
