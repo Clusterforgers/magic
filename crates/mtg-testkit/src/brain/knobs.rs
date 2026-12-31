@@ -70,7 +70,8 @@ pub struct Knobs {
     /// The pack of rules that is left out whole, for measuring ([`pack_of`]); 0 for none.
     pub pack: f64,
     /// Whether a brain that searches ahead follows the rules for whom to attack too ([`Rule::Contender`] to
-    /// [`Rule::Steady`]); 0 leaves them to Normal, as Hard and Very Hard outlast fewer opponents with them.
+    /// [`Rule::Steady`]): it goes at the likeliest winner and spares the weakest, and outlasts one to three opponents
+    /// in a hundred fewer; 0 leaves them to Normal.
     pub aim: f64,
 }
 
@@ -386,7 +387,7 @@ impl Knobs {
         without: 0.0,
         only: 0.0,
         pack: 0.0,
-        aim: 0.0,
+        aim: 1.0,
     };
 
     /// The constants every brain plays with.

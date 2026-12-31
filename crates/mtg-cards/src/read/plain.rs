@@ -55,7 +55,11 @@ pub fn plain_words(rules: &Ability, effects: &[Effect], who: &Ref, name: &str) -
     if steps.is_empty() || steps.iter().any(bare) {
         return None;
     }
-    let line = in_a_line(steps)
+    let line = in_a_line(steps);
+    if line.split_whitespace().any(inner_name) {
+        return None;
+    }
+    let line = line
         .replace("this permanent", name)
         .replace("this spell", name)
         .replace("what triggered this", it)
@@ -65,6 +69,13 @@ pub fn plain_words(rules: &Ability, effects: &[Effect], who: &Ref, name: &str) -
     let mut letters = line.chars();
     let first = letters.next()?.to_uppercase();
     Some(first.chain(letters).collect())
+}
+
+/// Whether `word` is a name only the rules know: letters and a number run together ("r122", "exiled2").
+fn inner_name(word: &str) -> bool {
+    let word = word.trim_matches(|sign: char| !sign.is_ascii_alphanumeric());
+    word.starts_with(|sign: char| sign.is_ascii_lowercase())
+        && word.contains(|sign: char| sign.is_ascii_digit())
 }
 
 /// A triggered ability in one line of plain words, `it` for its source: "Whenever a creature dies, draw a card.". `None`
@@ -187,6 +198,17 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    #[rstest]
+    #[case::numbered("r122", true)]
+    #[case::found_second("exiled2,", true)]
+    #[case::a_number("4", false)]
+    #[case::a_size("+1/+1", false)]
+    #[case::mana("{2}{R}", false)]
+    #[case::a_word("cards.", false)]
+    fn a_name_of_the_rules_is_told_from_a_word(#[case] word: &str, #[case] inner: bool) {
+        assert_eq!(inner_name(word), inner);
+    }
 
     #[rstest]
     #[case::a_step(

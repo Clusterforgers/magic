@@ -246,8 +246,8 @@ fn told(name: &str, next: &str) -> String {
 }
 
 #[rstest]
-#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4”"])]
-#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4”"])]
+#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4: Look at the top 4 cards"])]
+#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4: Look at the top 4 cards"])]
 #[case::partner_with("Rocksteady, Mutant Marauder", "Bebop, Skull & Crossbones", &["TRIGGERS: Rocksteady", "Target player may put", "yes-no"])]
 #[case::cascade("Bloodbraid Elf", "Grizzly Bears", &["TRIGGERS: Bloodbraid Elf", "“cascade”"])]
 #[case::scry("Faerie Seer", "Grizzly Bears", &["TRIGGERS: Faerie Seer", "scry 2", "scries: on top"])]
