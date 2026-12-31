@@ -59,7 +59,7 @@ use serde::de::DeserializeOwned;
 use serde_json::json;
 
 const CLIENT_VARIANTS: usize = 34;
-const SERVER_VARIANTS: usize = 41;
+const SERVER_VARIANTS: usize = 42;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,

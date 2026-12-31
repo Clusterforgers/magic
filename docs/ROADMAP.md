@@ -47,7 +47,7 @@ Under way
 
 Round 1
 
-- Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
+- Shorter builds (`Cargo.toml`; first, on a quiet machine): us60c; about 2 h
 - On the live server, by the orchestrator, no agent: lv2b, pf4g, a2f, pf1c; about 4 h
 
 Round 2
@@ -90,7 +90,6 @@ Round 5
 
 ## Checks and builds
 
-- [ ] (ts1s) `mtg-cards` builds at the level where build and test time together are least (now `opt-level = 3`, 559 of its 658 s are code generation; `docs/testing.md`, Costs)
 - [ ] (us60c) The tests of `mtg-cards` build within 12 GB of address space at the default number of jobs (without incremental compilation LLVM runs out of it at two; one job with `cargo rustc … -- -C codegen-units=256` passes; `docs/testing.md`, Costs)
 - [ ] (ts1f) A diff of card files alone runs only the tests that read cards and the modules and fixture decks that name them (`scripts/check.sh`)
 - [ ] (ts1q) The pass-read games of `mtg-server` answer through `mtg_testkit`'s `apply_answer`, which takes back a block a bot cannot pay for
@@ -101,15 +100,6 @@ Round 5
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
-- [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team
-- [ ] (ui87b) "Pay for me" spends the lands whose color the hand does not need: Islands before Plains for a generic cost with a white card in hand, and never a land the spell targets
-- [ ] (ui87c) The question to cast a defeated battle names its back face (Awakened Skyclave), and a spell cast for free shows its card
-- [ ] (ui87d) A log opened after the game takes the height the window leaves and scrolls back to the first turn it holds
-- [ ] (ui87e) The team's incoming damage stands on both pods of a shared life, and the result names a team's fall once
-- [ ] (ui87f) The targets of a question to harm list the opponents' permanents before your own lands, each with its owner
-- [ ] (ui87g) The life a seat will have after an attack reads as such: "90 → 71" and not "→ 71" before the 90 (`LifeForecast.tsx`)
-- [ ] (ui87h) The hourglass by a clock says what a timeout is and what happens without one, at a press or a hover (`BankMark.tsx`)
-- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `oneRow`)
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
@@ -127,12 +117,21 @@ Round 5
 - [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
 - [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
+- [ ] (ui87a) The log and the bar count turns alike: a turn's head in the log names the round the bar names, and in Two-Headed Giant the team
+- [ ] (ui87b) "Pay for me" spends the lands whose color the hand does not need: Islands before Plains for a generic cost with a white card in hand, and never a land the spell targets
+- [ ] (ui87c) The question to cast a defeated battle names its back face (Awakened Skyclave), and a spell cast for free shows its card
+- [ ] (ui87d) A log opened after the game takes the height the window leaves and scrolls back to the first turn it holds
+- [ ] (ui87e) The team's incoming damage stands on both pods of a shared life, and the result names a team's fall once
+- [ ] (ui87f) The targets of a question to harm list the opponents' permanents before your own lands, each with its owner
+- [ ] (ui87g) The life a seat will have after an attack reads as such: "90 → 71" and not "→ 71" before the 90 (`LifeForecast.tsx`)
+- [ ] (ui87h) The hourglass by a clock says what a timeout is and what happens without one, at a press or a hover (`BankMark.tsx`)
 - [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4)
 - [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
 - [ ] (us85c) At 844x390 a board whose creatures wrap below its edge says how many stand there, as the "+N" of a board upright does
 - [ ] (us85d) At 844x390 the panel of whom to attack covers no planeswalker it offers, its list takes one at the first press, and its buttons keep their places from one attacker to the next (`DeclareAttackers.tsx`)
 - [ ] (us85e) A split card in the hand shows the cost of each half (Commit // Memory reads 7UUUU)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
+- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `oneRow`)
 - [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
 - [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words ("spell compare", "gains protection sparing", "separate piles"), and an object only noted is named by what it is
