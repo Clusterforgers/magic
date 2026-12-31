@@ -114,9 +114,9 @@ Round 6
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4; `spare` and the engine's `mana_cost::spent` follow one rule, so the case needs a game that shows it)
 - [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
-- [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
 - [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
+- [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
 - [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
