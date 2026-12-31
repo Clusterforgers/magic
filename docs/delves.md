@@ -231,7 +231,7 @@ The boss's side spreads its pressure over the party (`mtg-engine` `spotlight.rs`
   - every attacker at the eyed hero would be blocked and killed with no damage through while an attack elsewhere is not futile (Futile);
   - the attack kills another hero, not in the grace (Lethal).
 - Within the aimed board bots weigh a target by worth less attention plus 6 for the eyed hero, never by low life alone.
-- The log names the reason (`Event::FocusShifted`): "Skrix attacks Chrisser instead of Mattias: Mattias can't be attacked"; a targeted spell or ability logs the same with its source before the cast.
+- The log names the reason (`Event::FocusShifted`): "Skrix attacks Ada instead of Bo: Bo can't be attacked"; a targeted spell or ability logs the same with its source before the cast.
 - Grace: until every standing hero has finished three turns, boss-side damage and life loss leave a hero at 1 life at least.
 - Lull (`spotlight::lull`, `LULL_TURNS`): before the boss's third turn its side's creatures can't attack and its schemes wait.
 - Ramp-up: boss bots hold back sweepers (wipes, and damage or sacrifice to each player or creature without a target) through the boss's first three turns.
