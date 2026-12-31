@@ -59,7 +59,8 @@ for (const scene of SCENES) {
   test(`a target the cost takes is warned of and chosen anyway (${scene.name})`, async ({ page }) => {
     await page.setViewportSize(scene.size)
     await page.goto(`${DEV_WEB_URL}/dev/table?${scene.query}&prompt=targets-paid`)
-    const paid = page.getByRole('button', { name: /, Pays the cost$/ })
+    // The card looked at says after it what the press does ("Press to target").
+    const paid = page.getByRole('button', { name: /, Pays the cost(\. Press to target.*)?$/ })
     await expect(paid).toHaveCount(1)
     await paid.click()
     await warned(page, 'Target anyway')

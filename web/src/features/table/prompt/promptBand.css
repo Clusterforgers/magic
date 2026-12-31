@@ -362,6 +362,9 @@
     align-content: space-between;
     & [data-slot='prompt-actions'] {
       flex: 1 0 100%;
+      /* A row of many to attack scrolls in it and never widens the bar. */
+      min-width: 0;
+      max-width: 100%;
       flex-direction: row;
       &::before {
         content: '';

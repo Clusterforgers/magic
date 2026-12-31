@@ -1,4 +1,4 @@
-// Goal: in a real browser a known GIF goes with two presses and no request for results, the star of a GIF is a press of its own that sends nothing, and the reader's GIFs stand whole inside the chat, for players and spectators at every size, light and dark. A stub answers for KLIPY; nothing leaves this machine.
+// Goal: in a real browser a known GIF goes with two presses and no request for results, the star of a GIF is a press of its own that sends nothing, and the reader's GIFs stand whole inside the chat, for players and spectators at every size, light and dark. The emoji show whole rows on a phone, whichever way up it is held. A stub answers for KLIPY; nothing leaves this machine.
 import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
@@ -106,3 +106,43 @@ for (const [width, height, touch] of SIZES)
       })
     })
   }
+
+for (const [width, height, talk, least] of [
+  [390, 844, 'gif', 3],
+  [360, 740, 'gif', 3],
+  [390, 844, 'on', 4],
+  [360, 740, 'on', 4],
+  [844, 390, 'gif', 2],
+  [844, 390, 'on', 2],
+] as const)
+  test.describe(`a phone at ${width}x${height}, talk=${talk}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true })
+
+    test(`shows ${least} whole rows of emoji at once over the box`, async ({ page }) => {
+      await openChat(page, talk)
+      await page.getByRole('button', { name: /^Emoji/ }).tap()
+      const picker = page.locator('[data-slot="emoji-picker"]')
+      await expect(picker.getByRole('button').first()).toBeVisible()
+      await picker
+        .getByRole('region', { name: 'Faces' })
+        .getByRole('button')
+        .first()
+        .evaluate((face) => {
+          face.scrollIntoView({ block: 'start' })
+        })
+      const rows = () =>
+        picker.evaluate((element) => {
+          const box = element
+            .closest('[data-slot="composer"]')
+            ?.querySelector('form')
+            ?.getBoundingClientRect()
+          const seen = [...element.querySelectorAll('button')].flatMap((button) => {
+            const { x, y, width: w, top, bottom } = button.getBoundingClientRect()
+            const hit = (at: number) => button.contains(document.elementFromPoint(x + w / 2, at))
+            return bottom <= (box?.top ?? 0) && hit(top + 3) && hit(bottom - 3) ? [Math.round(y)] : []
+          })
+          return new Set(seen).size
+        })
+      await expect.poll(rows).toBeGreaterThanOrEqual(least)
+    })
+  })

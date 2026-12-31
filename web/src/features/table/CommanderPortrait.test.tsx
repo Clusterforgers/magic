@@ -1,9 +1,12 @@
-// Goal: a pod shows its seat's commanders as art crops (two for partners) only when they have a picture, and a stack chip shows a spell's picture but none for an ability.
+// Goal: a pod shows its seat's commanders as art crops (two for partners) only when they have a picture, a face whose picture fails keeps its seat's colour, and a stack chip shows a spell's picture but none for an ability.
+import { fireEvent } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
+import { SeatFace } from '@/features/game/SeatFace'
 import { portraitIdentities } from './CommanderPortrait'
+import { PlayerFace } from './prompt/PlayerFace'
 
 const card = (oracle: string): Pick<ObjectView, 'identity'> => ({ identity: { oracle_id: oracle } })
 
@@ -17,6 +20,33 @@ describe('portraitIdentities', () => {
     ['an id the view does not hold', [9], {}, []],
   ] as const)('gives %s', (_, ids, objects, oracles) => {
     expect(portraitIdentities(ids, objects).map((identity) => identity.oracle_id)).toEqual(oracles)
+  })
+})
+
+describe.each([
+  ['the result page', <SeatFace key="seat" seat={0} />],
+  ['a choice of players', <PlayerFace key="player" seat={0} />],
+])('a face on %s', (_, face) => {
+  it.each(['none', 'loads', 'fails'] as const)('whose picture %s keeps the colour of its seat', (picture) => {
+    const { container } = renderTable({
+      seats: 4,
+      ui: face,
+      state: (state) => {
+        const view = clone(must(state.view))
+        for (const object of view.objects)
+          if (picture === 'none') delete object.identity
+          else object.identity = { oracle_id: `o${object.id}` }
+        const objectsById = Object.fromEntries(view.objects.map((object) => [object.id, object]))
+        return { ...state, view, objectsById }
+      },
+    })
+    const image = container.querySelector('img')
+    expect(image === null).toBe(picture === 'none')
+    if (picture === 'fails') fireEvent.error(must(image))
+    const [dot, portrait] = ['seat-dot', 'commander-portrait'].map(
+      (slot) => container.querySelector(`[data-slot="${slot}"]`) !== null,
+    )
+    expect({ dot, portrait }).toEqual({ dot: picture !== 'loads', portrait: picture === 'loads' })
   })
 })
 

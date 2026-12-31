@@ -42,7 +42,7 @@ export const GoBackControl = memo(function GoBackControl() {
   const iconOnly = takeBack
 
   // Loaded while the table is idle, so a request that comes later shows its buttons at once.
-  useEffect(() => whenIdle(() => void REQUEST.load()), [])
+  useEffect(() => whenIdle(() => void REQUEST.load().catch(() => undefined)), [])
 
   useEffect(() => {
     if (refused === null) return

@@ -123,11 +123,6 @@ Round 5
 - [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
 - [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
 - [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
-- [ ] (ui81b) On a phone on its side your pod in a boss fight with partners shows its zones without a scroll (53 of 72 px), and "Back to main phase" stands whole in the dock
-- [ ] (ui81c) The emoji of the chat show more than two rows on a phone (`Composer.tsx`)
-- [ ] (ui81d) A page opened before a release still gets the later parts of its table, or takes the new page by itself (`lazyPart.tsx`, `deploy/nginx.conf`)
-- [ ] (ui81e) A pod with every mark at once keeps 3 timeouts, an hour on the clock and its name apart (`seat-cases.spec.ts`, `worst`)
-- [ ] (ui81f) The choice of whom to attack shows a fourth target whole at 360 px (`DeclareAttackers.tsx`, `attack-at`)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 
 ## Live game

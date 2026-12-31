@@ -79,7 +79,11 @@ function Shelves({ api }: { api: AdminFeedbackApi }) {
             size="sm"
             variant={shelf === which ? 'default' : 'ghost'}
             aria-pressed={shelf === which}
-            onClick={() => setShelf(which)}
+            onClick={() => {
+              setShelf(which)
+              // The plans are loaded with the page; players go on adding to them while it is open.
+              if (which === 'planned' || which === 'done') void plans.refetch()
+            }}
           >
             {words} {count(which) === null ? null : <span className="tabular-nums">{count(which)}</span>}
           </Button>

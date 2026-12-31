@@ -76,6 +76,7 @@ The server takes at most 5 lines and 10 reactions in 5 seconds from one person, 
 | Where shown | first in the picker | first in the row over the emoji |
 
 - The star in the corner of a GIF keeps it and takes it back: in the results, on the reader's own and on a line of the chat. It is a button of its own, 44 px under a finger, and sends nothing. With a mouse it shows on hover and focus. A favourite whose star is taken keeps its place until the picker opens again, so nothing moves under the pointer.
+- On a phone the open emoji take your board as well as the opponents', never the hand or the answers, so whole rows show; in a low window the row of GIFs and the emoji scroll as one.
 - The row over the emoji holds the last used and then the favourites, so a known GIF takes two presses: the smiley and the GIF. Four readers of three forms all chose the row over a GIF button in the message box and over a button alone. Without it the way is four presses and the typing of a word.
 - The picker opens on the favourites and the last used and asks for nothing; "Show what is popular" asks. With none of one's own it opens on what is popular. The search finds one's own by name in a row over the results, which stay whole and in their order.
 - What is kept is the name, the title, the addresses and the size of a picture, never the picture. The server takes the addresses a line may have and shows them to nobody else; deleting the account deletes them.

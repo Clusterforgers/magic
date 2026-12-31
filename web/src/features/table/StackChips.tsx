@@ -56,6 +56,9 @@ const CHIP_ART = {
   '--card-h': `${Math.round((CHIP_ART_PX * 7) / 5)}px`,
 } as CSSProperties
 
+/** The most letters of a target that always stand whole on the top chip. */
+const SHORT_AIM = 8
+
 const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empty, ghosts }: ChipProps) {
   const id = group.ids[0] ?? 0
   const count = group.ids.length
@@ -154,13 +157,23 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
           <span
             data-slot="chip-targets"
             aria-hidden="true"
+            // What it targets, which its arrow shows too, gives way twice as fast as its name. Where a readable start
+            // does not fit, its words fall to a second line, which is not seen; a short name stays whole.
             className={cn(
-              // What it targets, which its arrow shows too, gives way twice as fast as its name; both keep a readable start.
-              'min-w-0 shrink-[2] truncate text-xs font-normal',
-              empty ? 'text-destructive' : 'text-muted-foreground',
+              'flex h-4 min-w-0 flex-wrap overflow-hidden text-xs font-normal',
+              aims.length > SHORT_AIM ? 'shrink-[2]' : 'shrink-0',
             )}
           >
-            → {aims}
+            <span className="h-4 w-0" />
+            <span
+              className={cn(
+                'min-w-0 grow truncate leading-4',
+                aims.length > SHORT_AIM && 'basis-12',
+                empty ? 'text-destructive' : 'text-muted-foreground',
+              )}
+            >
+              → {aims}
+            </span>
           </span>
         ) : null}
       </button>

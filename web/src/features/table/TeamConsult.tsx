@@ -1,15 +1,16 @@
 import { UsersIcon } from 'lucide-react'
-import { Suspense, lazy, useContext } from 'react'
+import { useContext } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { consultable, useOwnAdvice } from './consult'
+import { lazyPart } from './lazyPart'
 import { useSeatNamer } from './names'
 import { OverlayPlaceContext } from './prompt/choiceOverlay'
 
-const ConsultPanel = lazy(() => import('./ConsultPanel').then((module) => ({ default: module.ConsultPanel })))
+const CONSULT = lazyPart(() => import('./ConsultPanel').then((module) => module.ConsultPanel))
 
 /**
  * During the opening hands, a button for each teammate the viewer may advise, opening their hand and the suggestions
@@ -32,9 +33,7 @@ export function TeamConsult({ phone, className }: { phone: boolean; className?: 
             Advise {name(seat)}
           </PopoverTrigger>
           <PopoverContent align="center" className="w-[min(36rem,calc(100vw-1rem))] p-3">
-            <Suspense fallback={null}>
-              <ConsultPanel seat={seat} />
-            </Suspense>
+            <CONSULT.Part seat={seat} />
           </PopoverContent>
         </Popover>
       ))}

@@ -45,10 +45,11 @@ export function PickBanner() {
     <div
       role="status"
       data-slot="pick-banner"
-      className="fixed top-12 left-1/2 z-[65] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 rounded-lg border bg-popover py-1 pr-1 pl-3 text-sm text-popover-foreground shadow-e2"
+      className="fixed top-12 left-1/2 z-[65] flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 rounded-lg border bg-popover py-1 pr-1 pl-3 text-sm text-popover-foreground shadow-e2"
     >
       <span>
-        Pick a card for {pick.for}. <span className="text-muted-foreground">Escape cancels.</span>
+        Pick a card for {pick.for}.{' '}
+        <span className="text-muted-foreground pointer-coarse:hidden">Escape cancels.</span>
       </span>
       <Button size="sm" variant="outline" onClick={() => picks.dispatch({ type: 'cancel' })}>
         <XIcon aria-hidden="true" />

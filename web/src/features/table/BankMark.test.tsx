@@ -6,7 +6,7 @@ import type { PlayState } from '@/play/store'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { SPENT_MS } from './BankMark'
+import { BankMark, SPENT_MS } from './BankMark'
 import { bankText } from './bankText'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
@@ -74,5 +74,23 @@ describe.each([
     table.update(setBank(0, 2))
     expect(marks()).toHaveLength(1)
     expect(marks()[0]).not.toHaveAttribute('data-spent')
+  })
+})
+
+describe('the word beside the count', () => {
+  /** The class that hides the word, by the room its pod gives it. */
+  const HIDES = { row: null, name: '@max-[36rem]:hidden', none: 'hidden' } as const
+
+  it.each(['row', 'name', 'none'] as const)('gives way with room "%s", the count never', (room) => {
+    renderTable({
+      state: (state) => ({ ...state, ...setBank(1, 2)(state) }),
+      ui: <BankMark seat={1} room={room} />,
+    })
+    const mark = must(marks()[0])
+    const word = must(mark.querySelector<HTMLElement>('[data-words]'))
+    expect(word).toHaveTextContent('timeouts left')
+    expect(word.className).toBe(HIDES[room] ?? '')
+    expect(screen.getByText('2')).not.toHaveAttribute('data-words')
+    expect(mark).toHaveAccessibleName('2 timeouts left')
   })
 })

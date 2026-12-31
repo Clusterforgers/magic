@@ -9,6 +9,13 @@ export const partsNow = (): Parts | null => parts
 
 /** Loads the parts. */
 export function loadParts(): Promise<Parts> {
-  loading ??= import('./laterParts').then((module) => (parts = module))
+  loading ??= import('./laterParts').then(
+    (module) => (parts = module),
+    (error: unknown) => {
+      // A connection that was gone: the next one who asks tries again.
+      loading = null
+      throw error
+    },
+  )
   return loading
 }

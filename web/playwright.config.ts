@@ -16,6 +16,7 @@ import {
   WEB_URL,
 } from './e2e/ports'
 import { ACCOUNTS_SEED, GAME_SEED } from './e2e/seeds'
+import { scaled } from './src/test-utils/loadFactor'
 
 // Both servers are started here and are new for every run (in-memory store, built-in demo decks). Set E2E_REUSE=1 to
 // keep servers that are already listening on the two ports, which saves the build while a spec is being written.
@@ -63,7 +64,9 @@ const accountServers: Extract<PlaywrightTestConfig['webServer'], unknown[]> =
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 60_000,
+  // A busy machine opens a page of the dev server slowly: the limits stretch by its load, as those of the unit tests do.
+  timeout: scaled(60_000),
+  expect: { timeout: scaled(5_000) },
   workers: 1,
   reporter: [['list']],
   // A failed test keeps its trace (`test-results/<test>/trace.zip`, `pnpm exec playwright show-trace`), so a flake that
@@ -73,7 +76,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     baseURL: WEB_URL,
     viewport: { width: 1600, height: 1000 },
-    actionTimeout: 15_000,
+    actionTimeout: scaled(15_000),
     // NixOS cannot run the browser Playwright downloads; docs/web.md says which chromium to point this at.
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },

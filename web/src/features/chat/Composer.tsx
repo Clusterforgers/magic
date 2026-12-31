@@ -180,12 +180,15 @@ export function Composer() {
   }
 
   return (
-    <div data-slot="composer" className="flex min-h-0 flex-col gap-2">
+    <div data-slot="composer" data-picking={picking || undefined} className="flex min-h-0 flex-col gap-2">
       {/* Between the lines and the box: the last lines stay in sight above it. */}
       {picking ? (
         <div
           className={cn(
             'flex min-h-0 flex-col gap-2 rounded-md border bg-popover p-2 text-popover-foreground',
+            // A low window has no room for a row of GIFs over a list of its own: both scroll as one.
+            !gifs &&
+              '[@media(max-height:30rem)]:block [@media(max-height:30rem)]:overflow-y-auto [@media(max-height:30rem)]:p-1',
             gifs && gifKey !== null ? 'h-80' : 'h-64',
           )}
         >
@@ -207,7 +210,7 @@ export function Composer() {
             <EMOJI.Part
               symbols
               onPick={(put) => write(text.slice(0, caret) + put + text.slice(caret), caret + put.length)}
-              className="max-h-none flex-1 border-0 p-0"
+              className="max-h-none flex-1 border-0 p-0 [@media(max-height:30rem)]:overflow-visible"
             />
           )}
         </div>

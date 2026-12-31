@@ -222,6 +222,41 @@ const DEEDS = {
     await page.waitForTimeout(300)
     return 'close'
   },
+  async 'press a command'({ page, next }) {
+    const sheet = page.locator('button[aria-label^="Commands, log"]')
+    if (await sheet.isVisible()) await sheet.click({ timeout: 800 })
+    await page.getByRole('tab', { name: /^Commands/ }).click({ timeout: 800 })
+    const rows = page.getByRole('region', { name: 'Commands' }).locator('button:visible')
+    await rows.nth(Math.floor(next() * (await rows.count()))).click({ timeout: 800 })
+    await page.waitForTimeout(350)
+    const more = page.getByRole('region', { name: 'Commands' }).locator('button:enabled:visible')
+    const count = await more.count()
+    if (count > 0) await more.nth(Math.floor(next() * count)).click({ timeout: 800 })
+    await page.waitForTimeout(350)
+    return 'close'
+  },
+  async 'go back a step'({ page }) {
+    await page
+      .getByRole('button', { name: /^Back to / })
+      .first()
+      .click({ timeout: 800 })
+    await page.waitForTimeout(600)
+  },
+  async 'say an emoji'({ page, next }) {
+    const sheet = page.locator('button[aria-label^="Commands, log"]')
+    if (await sheet.isVisible()) await sheet.click({ timeout: 800 })
+    await page.getByRole('tab', { name: /^Chat/ }).click({ timeout: 800 })
+    await page.getByRole('button', { name: /^Emoji/ }).click({ timeout: 800 })
+    const signs = page.locator(
+      '[data-slot="composer"] [role="gridcell"]:visible, [data-slot="emoji-picker"] button:visible',
+    )
+    await page.waitForTimeout(500)
+    const count = await signs.count()
+    if (count > 0) await signs.nth(Math.floor(next() * count)).click({ timeout: 800 })
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(350)
+    return 'close'
+  },
   async 'press keys'({ page }) {
     for (const key of ['Tab', 'Tab', 'ArrowRight', 'v', 'v', 'a']) await page.keyboard.press(key)
     await page.waitForTimeout(150)
@@ -229,7 +264,7 @@ const DEEDS = {
 }
 
 /** Plays one game to its end or to `until`, looking at each question. */
-export async function play(browser, servers, game, findings, { until, calm, theme, looks = 1 }) {
+export async function play(browser, servers, game, findings, { until, calm, theme, deeds, looks = 1 }) {
   const made = tableOf(game)
   const size = { width: game.size, height: HEIGHTS[game.size] }
   const touch = Math.min(size.width, size.height) < 400
@@ -309,8 +344,8 @@ export async function play(browser, servers, game, findings, { until, calm, them
     }
     waits = 0
     await see()
-    if (!calm && next() < 0.16) {
-      const names = Object.keys(DEEDS)
+    if (!calm && next() < (deeds === undefined ? 0.16 : 0.5)) {
+      const names = deeds ?? Object.keys(DEEDS)
       doing = names[Math.floor(next() * names.length)]
       const after = await DEEDS[doing]({ page, person, next, size, table }).catch((error) => {
         appendFileSync(trail, `deed ${doing}: ${error.message.split('\n')[0]}\n`)

@@ -56,6 +56,26 @@ describe('a sentence spoken to the viewer', () => {
     [`Bo, ${VIEWER} and Cy pass`, 'Bo, you and Cy pass'],
     [`Bo puts their card into ${VIEWER}'s graveyard`, 'Bo puts their card into your graveyard'],
     ['Bo plays Plains', 'Bo plays Plains'],
+    [
+      `${VIEWER} puts Opt from their library into their hand and shuffles (by hand)`,
+      'You put Opt from your library into your hand and shuffle (by hand)',
+    ],
+    [`${VIEWER} exiles their hand and draws 3 cards`, 'You exile your hand and draw 3 cards'],
+    [`${VIEWER} untaps Forest and takes its mana back`, 'You untap Forest and take its mana back'],
+    [`${VIEWER} pays 2 life and loses 1 more`, 'You pay 2 life and lose 1 more'],
+    [`${VIEWER} wins the flip, then takes an extra turn`, 'You win the flip, then take an extra turn'],
+    [
+      `${VIEWER} calls heads and flips 2 coins: heads; ${VIEWER} keeps heads and wins the flip`,
+      'You call heads and flip 2 coins: heads; you keep heads and win the flip',
+    ],
+    [`${VIEWER} fell and rises as a Spirit`, 'You fell and rise as a Spirit'],
+    [`${VIEWER} attacks Bo and planeswalkers`, 'You attack Bo and planeswalkers'],
+    [`${VIEWER} gives Elf “dies and draws a card”`, 'You give Elf “dies and draws a card”'],
+    [
+      `${VIEWER} puts Atraxa, Praetors' Voice from their library into their hand and shuffles (by hand)`,
+      "You put Atraxa, Praetors' Voice from your library into your hand and shuffle (by hand)",
+    ],
+    [`Bo passes ${VIEWER} a card and draws`, 'Bo passes you a card and draws'],
   ])('%s', (marked, spoken) => {
     expect(speak(marked)).toBe(spoken)
   })

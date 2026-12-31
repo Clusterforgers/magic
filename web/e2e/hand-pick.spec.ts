@@ -1,4 +1,4 @@
-// Goal: a decision that picks among the hand (bottoming after a mulligan, a discard) beside a Satchel of twelve cards keeps every one of twelve cards on offer reachable, in a duel, at four seats and in a boss fight, at 1644x947 and on a phone (390x844): where the dock has the room every card shows whole without scrolling, the Satchel giving way to one card; where it does not, a turn of the wheel over the line moves it sideways, its scrollbar takes the pointer, and the last card can be scrolled to and chosen.
+// Goal: a decision that picks among the hand (bottoming after a mulligan, a discard) beside a Satchel of twelve cards keeps every one of twelve cards on offer reachable, in a duel, at four seats and in a boss fight, at 1644x947 and on a phone (390x844): where the dock has the room every card shows whole without scrolling, the Satchel giving way to one card; where it does not, a turn of the wheel over the line moves it sideways, its scrollbar takes the pointer, and the last card can be scrolled to and chosen. Under a finger the cards drag the line, and the empty room above them lets presses through.
 import { expect, test } from './test'
 import type { Locator, Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -98,3 +98,39 @@ for (const { name, query } of TABLES) {
     })
   })
 }
+
+for (const { name, query } of TABLES)
+  test(`a finger drags the hand by its cards, and presses go through the room over them, in ${name}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await page.goto(`${DEV_WEB_URL}/dev/table?${query}&prompt=discard&hand=12&satchel=12`)
+    await expect(handCards(page)).toHaveCount(12)
+    const line = handFan(page)
+    await expect.poll(async () => (await scrollOf(line)).room).toBeGreaterThan(100)
+    // The stack on the strip and the pod lie under the room a card rises into.
+    const taken = await line.evaluate((element) => {
+      const { left, top, width } = element.getBoundingClientRect()
+      return [0.1, 0.3, 0.5, 0.7, 0.9].filter(
+        (at) => document.elementFromPoint(left + width * at, top + 3) === element,
+      )
+    })
+    expect(taken, 'the empty room takes presses').toEqual([])
+    const box = await handCards(page).nth(2).boundingBox()
+    if (box === null) throw new Error('the card is not drawn')
+    const finger = await context.newCDPSession(page)
+    const at = (moved: number) => [{ x: box.x + 15 - moved, y: box.y + box.height / 2 }]
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) })
+    for (let moved = 10; moved <= 100; moved += 10) {
+      await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(moved) })
+      await page.waitForTimeout(16)
+    }
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(async () => (await scrollOf(line)).left).toBeGreaterThan(50)
+    await context.close()
+  })

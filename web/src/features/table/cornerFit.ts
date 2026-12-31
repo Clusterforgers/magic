@@ -41,6 +41,12 @@ export const POD_CRAMPED_COARSE_PX = 172
 /** The least column of a slim pod that has a row for its mana and chips under its zones, in px; `coarse` under a finger. */
 export const POD_SLIM_ROWS_PX = { fine: 94, coarse: 110 } as const
 
+/**
+ * The least column of a slim pod whose zones have a row under the name (`h-6`, `h-7`, its edge, gap and `p-1`), in px. A
+ * lower one keeps the name's row alone, and one figure beside the life opens every zone.
+ */
+export const POD_SLIM_PX = { fine: 64, coarse: 72 } as const
+
 /** The px a pod keeps for its note (a mulligan, a loss, a boss's phases) while it shows one. */
 export const POD_NOTE_PX = 56
 
@@ -86,6 +92,8 @@ export interface PodPlan {
   names: boolean
   /** A slim pod has a row for its mana and chips. */
   chipsRow: boolean
+  /** A slim pod is one row: its zones stand behind one figure beside the life. */
+  oneRow: boolean
 }
 
 const whole = (value: number): number => (Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0)
@@ -99,12 +107,31 @@ const whole = (value: number): number => (Number.isFinite(value) ? Math.max(0, M
 export function planPod(input: PodInput): PodPlan {
   const { commander = false, coarse = false, note = false, cards = Infinity } = input
   if (input.height === null)
-    return { tier: 'full', manaLines: 2, commander, marks: 4, list: true, names: false, chipsRow: false }
+    return {
+      tier: 'full',
+      manaLines: 2,
+      commander,
+      marks: 4,
+      list: true,
+      names: false,
+      chipsRow: false,
+      oneRow: false,
+    }
   const by = coarse ? 'coarse' : 'fine'
   const height = whole(input.height - (note ? POD_NOTE_PX + POD_GAP_PX : 0))
   if (height < (coarse ? POD_CRAMPED_COARSE_PX : POD_CRAMPED_PX - 4)) {
     const chipsRow = height >= POD_SLIM_ROWS_PX[by]
-    return { tier: 'slim', manaLines: 1, commander: false, marks: 0, list: false, names: false, chipsRow }
+    const oneRow = height < POD_SLIM_PX[by]
+    return {
+      tier: 'slim',
+      manaLines: 1,
+      commander: false,
+      marks: 0,
+      list: false,
+      names: false,
+      chipsRow,
+      oneRow,
+    }
   }
   const { name, life, mana, piles } = POD_ROW
   const least = [name, life, mana, piles].reduce((sum, row) => sum + row[by] + POD_GAP_PX, -POD_GAP_PX)
@@ -123,5 +150,6 @@ export function planPod(input: PodInput): PodPlan {
     list: body >= line,
     names: body < line && body >= POD_NAMES_PX,
     chipsRow: false,
+    oneRow: false,
   }
 }

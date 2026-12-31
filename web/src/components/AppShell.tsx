@@ -1,4 +1,4 @@
-import { Link, Outlet } from '@tanstack/react-router'
+import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { PlusIcon, SparklesIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { useIsFitList, useIsFitWindow, useIsFullBleed } from '@/components/appChrome'
@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/context'
 import { usePrefetchChooserLists } from '@/features/decks/usePrefetchChooserLists'
 import { FeedbackHost } from '@/features/feedback/FeedbackHost'
 import { PageTourHost } from '@/features/learn/PageTourHost'
+import { useFocusKept } from '@/lib/useFocusKept'
 import { cn } from '@/lib/utils'
 import { usePrefsSync } from '@/play/usePrefsSync'
 
@@ -78,6 +79,8 @@ export function AppShell() {
   const bleed = useIsFullBleed()
   const fit = useIsFitWindow() && !bleed
   const list = useIsFitList()
+  // The keys of a table work wherever the focus is.
+  useFocusKept(main, useLocation({ select: (location) => location.pathname }), !bleed)
   return (
     <TooltipProvider>
       <div

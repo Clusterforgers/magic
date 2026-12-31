@@ -28,13 +28,6 @@ function ManaList({ now }: { now: ManaNowView }) {
 }
 
 /**
- * The button itself is 44 px each way under a finger; what is more than its line goes over the rows around it, moved as
- * every press area of its row is (`--hit-shift`), and the number stays where it stands.
- */
-const FINGER =
-  'pointer-coarse:relative pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:mt-[calc(-0.75rem+var(--hit-shift,0px))] pointer-coarse:mb-[calc(-0.75rem-var(--hit-shift,0px))] pointer-coarse:pt-[calc(-2*var(--hit-shift,0px))]'
-
-/**
  * How much mana a seat can make now, by the reckoning of the payments (`PlayerView.mana_now`): the number first with the players' word for it ("3 open": "3 mana" reads as mana that floats), then a
  * symbol for each kind, with how much of it where those add up to the number. A press or the mouse over it lists where the
  * mana comes from. A row without room for the kinds keeps the number and one disc of their colors (`podRow.css`).
@@ -104,9 +97,8 @@ export function SeatMana({
         {...marks}
         className={cn(
           look,
-          FINGER,
-          // Eight px more to press than the line is high, which its row does not see.
-          'pointer-fine:relative pointer-fine:after:absolute pointer-fine:after:inset-x-0 pointer-fine:after:-inset-y-1 cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
+          // What a press takes beyond the line is seen by no neighbour, as at every chip of the row.
+          'relative hit-area cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
         )}
       >
         {/* As text, not a label: what the number says to the eye is another wording of it. */}

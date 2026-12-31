@@ -81,6 +81,31 @@ describe('a block of several lines', () => {
     expect([fit.kept.filter(Boolean).length, fit.more]).toEqual([kept, more])
   })
 
+  test('keeps the room of the count at the end of the last line it uses, however few of its lines that are', () => {
+    /** The width used on the last line of the chips that stand, wrapped as the browser wraps them. */
+    const lastLine = (widths: readonly number[], kept: readonly boolean[], room: number): number =>
+      widths
+        .filter((_, at) => kept[at] === true)
+        .reduce((used, width) => (used > 0 && used + 4 + width <= room ? used + 4 + width : width), 0)
+    for (const widths of [
+      [170, 96],
+      [96, 170],
+      [170, 120, 30],
+      [60, 60, 170],
+      [170, 150],
+      [150, 100, 170, 40],
+      [200, 200],
+    ])
+      for (const lines of [1, 2, 3, 4])
+        for (const reserve of [32, 44, 62]) {
+          const items = widths.map((width) => ({ width, give: 0, empty: false }))
+          const { kept, more } = fitRow(items, 152, 4, reserve, lines)
+          const at = [widths, lines, reserve]
+          expect([at, more > 0]).toEqual([at, true])
+          expect([at, lastLine(widths, kept, 152) <= 152 - reserve]).toEqual([at, true])
+        }
+  })
+
   test('shows more the more lines it has, and counts what it does not show', () => {
     const widths = [90, 40, 120, 30, 60, 60, 152, 20, 75]
     let before = 0

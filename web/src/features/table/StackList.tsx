@@ -271,7 +271,7 @@ function GroupItems({
             type="button"
             aria-expanded={open}
             onClick={onToggle}
-            className="flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground outline-offset-2 outline-primary hover:text-foreground focus-visible:outline-2"
+            className="flex min-h-6 w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground outline-offset-2 pointer-coarse:min-h-11 outline-primary hover:text-foreground focus-visible:outline-2"
           >
             <ChevronDown aria-hidden="true" className={cn('size-3.5', !open && '-rotate-90')} />
             {open ? 'Hide' : 'Show'} {rest.length} more the same

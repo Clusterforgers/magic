@@ -145,6 +145,16 @@ async function around(size) {
     await ada.page.waitForTimeout(300)
     await ada.page.keyboard.press('Escape')
   })
+  await step('feedback from the table', async () => {
+    await press(bo.page, 'Table menu')
+    await press(bo.page, 'Feedback')
+  })
+  await step('the kind of the feedback', () => press(bo.page, 'Hard to use'))
+  await step('a long feedback', async () => {
+    const text = 'Donaudampfschifffahrtsgesellschaftskapitän '.repeat(20)
+    await bo.page.getByRole('textbox', { name: 'What did you want to do?' }).fill(text)
+  })
+  await step('the feedback sent', () => press(bo.page, 'Send'))
   await step('the table left and entered by going back', async () => {
     await bo.page.goto('/')
     await bo.page.goBack()
@@ -168,6 +178,7 @@ async function around(size) {
     await bo.page.goto('/stats')
     await eve.page.goto('/')
   })
+  await step('the feedback on its page', () => bo.page.goto('/feedback'))
   for (const { context } of [ada, bo, eve]) await context.close()
 }
 

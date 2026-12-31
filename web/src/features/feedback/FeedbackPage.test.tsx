@@ -1,4 +1,4 @@
-// Goal: only an admin reads feedback; hostile words stand on the page as plain text; every answer sends exactly its call, a title starts blank and never with the writer's words, a refusal is said in words and keeps what was typed, and taking back an account's card marks asks first.
+// Goal: only an admin reads feedback; hostile words stand on the page as plain text; every answer sends exactly its call, a title starts blank and never with the writer's words, the plans are read afresh whenever they are opened, a refusal is said in words and keeps what was typed, and taking back an account's card marks asks first.
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -138,6 +138,15 @@ describe('reading', () => {
 })
 
 describe('planning', () => {
+  it.each([/^Planned/, /^Done/])('reads the plans afresh when the shelf %s opens', async (shelf) => {
+    const api = fake([piece('1')])
+    const { user } = await show(api)
+    await rows()
+    await waitFor(() => expect(api.plans).toHaveBeenCalledTimes(1))
+    await user.click(screen.getByRole('button', { name: shelf }))
+    await waitFor(() => expect(api.plans).toHaveBeenCalledTimes(2))
+  })
+
   it('starts with an empty title and plans under the admin’s own', async () => {
     const api = fake([piece('1')])
     const { user } = await show(api)

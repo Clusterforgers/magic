@@ -105,13 +105,15 @@ const overlaps = (a: Box, b: Box): boolean =>
 async function check(page: Page, shown: CoachState): Promise<void> {
   await settle(page)
   // What the coach shows once the page is still; the step may have started meanwhile (the game stopped moving).
-  const state = (await coachState(page)) ?? shown
+  let state = (await coachState(page)) ?? shown
   // A part that animates (a life total that just changed) is measured once it rests under its ring: the snapshot is
-  // taken when the rings lie on the parts, as the coach drew them.
+  // taken when the rings lie on the parts, as the coach drew them. What is lit is read with it: a part may light meanwhile.
   let seen = await measure(page)
   await expect
     .poll(async () => {
+      state = (await coachState(page)) ?? state
       seen = await measure(page)
+      if (seen.lit.length !== (state.lit === '' ? 0 : state.lit.split('|').length)) return false
       return seen.rings.every((ring, at) => {
         const b = seen.lit[at]?.box
         return b !== undefined && Math.abs(ring.x + 4 - b.x) < 2 && Math.abs(ring.width - 8 - b.width) < 2

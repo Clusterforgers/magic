@@ -339,7 +339,8 @@ export const SeatPanel = memo(function SeatPanel({
   )
   const timers = (
     <>
-      <BankMark seat={seat} />
+      {/* Beside the life the count stands without its word where the name or the seat's own clock needs the room. */}
+      <BankMark seat={seat} room={line ? (oneRow || team?.badge === true ? 'row' : 'name') : 'none'} />
       <TurnTimeMark seat={seat} />
     </>
   )
@@ -707,6 +708,16 @@ export const SeatPanel = memo(function SeatPanel({
         ) : null}
       </>
     )
+    const everything = (
+      <>
+        {piles}
+        {timers}
+        {mana}
+        {sources}
+        {taxOnCards.length === 0 ? null : <TaxChips chips={taxOnCards} density="line" compact />}
+        {extraChips}
+      </>
+    )
     return (
       <section
         {...marks}
@@ -721,7 +732,7 @@ export const SeatPanel = memo(function SeatPanel({
         >
           <div className={cn('flex min-w-0 flex-1', attacked && '[&_h3]:text-xs')}>{name}</div>
           <span className="flex shrink-0 items-center gap-1">
-            <AttackBadges seat={seat} merged />
+            {plan.oneRow && attacked ? null : <AttackBadges seat={seat} merged />}
             <WalkerForecast seat={seat} short />
             <SeatForecast seat={seat} />
             {loss}
@@ -733,39 +744,59 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            {plan.oneRow ? (
+              // A column too low for the row of zones: your graveyard, or what another holds, stands for them all, and
+              // under an attack the attackers do, so the name keeps its room.
+              <PodList
+                slot="pod-zones"
+                owner={owner}
+                label={`${owner}'s zones and marks, opens the list`}
+                title={`Everything about ${owner}`}
+                className={cn(
+                  'flex h-6 items-center rounded-lg text-muted-foreground',
+                  !attacked && 'border border-border-strong/60 px-1',
+                )}
+                list={everything}
+              >
+                {attacked ? (
+                  <AttackBadges seat={seat} merged />
+                ) : (
+                  <ZoneFigure
+                    zone={flags.you ? 'graveyard' : 'hand'}
+                    ids={flags.you ? graveyard : NO_IDS}
+                    count={flags.you ? counts.graveyard : counts.hand}
+                    sign
+                    coach={flags.you ? graveyardCoach : undefined}
+                  />
+                )}
+              </PodList>
+            ) : null}
           </span>
         </div>
-        {/* One press area as wide as the pod: five of a finger's width would not stand side by side in it. */}
-        <PodList
-          slot="pod-zones"
-          owner={owner}
-          label={`${owner}'s zones and marks, opens the list`}
-          title={`Everything about ${owner}`}
-          className="relative -mx-0.5 flex h-7 shrink-0 items-center justify-between rounded-lg border border-border-strong/60 px-1.5 text-muted-foreground pointer-coarse:h-9"
-          list={
-            <>
-              {piles}
-              {timers}
-              {mana}
-              {sources}
-              {taxOnCards.length === 0 ? null : <TaxChips chips={taxOnCards} density="line" compact />}
-              {extraChips}
-            </>
-          }
-        >
-          {zones.map(([zone, ids, count]) =>
-            zone === 'command' && count === 0 ? null : (
-              <ZoneFigure
-                key={zone}
-                zone={zone}
-                ids={ids}
-                count={count}
-                sign
-                coach={zone === 'graveyard' ? graveyardCoach : undefined}
-              />
-            ),
-          )}
-        </PodList>
+        {plan.oneRow ? null : (
+          // One press area as wide as the pod: five of a finger's width would not stand side by side in it.
+          <PodList
+            slot="pod-zones"
+            owner={owner}
+            label={`${owner}'s zones and marks, opens the list`}
+            title={`Everything about ${owner}`}
+            className="relative -mx-0.5 flex h-7 shrink-0 items-center justify-between rounded-lg border border-border-strong/60 px-1.5 text-muted-foreground pointer-coarse:h-9"
+            list={everything}
+          >
+            {zones.map(([zone, ids, count]) =>
+              zone === 'command' && count === 0 ? null : (
+                <ZoneFigure
+                  key={zone}
+                  zone={zone}
+                  ids={ids}
+                  count={count}
+                  sign
+                  coach={zone === 'graveyard' ? graveyardCoach : undefined}
+                />
+              ),
+            )}
+          </PodList>
+        )}
         {chipsRow ? (
           <PodRow coach={manaCoach} slot="pod-more" owner={owner} className={POD_LINE_H}>
             {sources}

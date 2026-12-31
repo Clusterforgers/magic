@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { CrashBoundary, CrashScreen } from './components/CrashScreen'
+import { NewPageNote } from './components/NewPageNote'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { keepWordsUnselected } from './lib/doublePress'
 import { routeTree } from './routeTree.gen'
@@ -41,6 +42,7 @@ createRoot(container, {
     <CrashBoundary>
       <AuthProvider>
         <RouterProvider router={router} />
+        <NewPageNote />
       </AuthProvider>
     </CrashBoundary>
   </StrictMode>,

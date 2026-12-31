@@ -276,6 +276,12 @@ export function DevTableRoute() {
     const seats = view.players.map((player) => player.seat)
     const next = seats[(seats.indexOf(view.viewer) + 1) % seats.length] ?? view.viewer
     const asker = goback === 'ask' ? next : view.viewer
+    if (goback === 'offer') {
+      game.session.store.setState({
+        goBackOffer: { player: asker, step: 'Main1', active: asker, at: 0 },
+      })
+      return
+    }
     game.session.store.setState({
       goBackRequest: {
         offer: { player: asker, step: 'Main1', active: asker, at: 0 },

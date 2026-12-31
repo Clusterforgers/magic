@@ -1,4 +1,4 @@
-// Goal: names as long as an account may have them push nothing out of the window: the links of a new game, a spectator's dock, the replay and the statistics after the game hold every control in reach, cut no line and never scroll sideways, and the moments of a replay keep their row, on a phone each way up, a low window and a laptop.
+// Goal: names as long as an account may have them push nothing out of the window: the links of a new game, a spectator's dock, the replay and the statistics after the game hold every control in reach, cut no line and never scroll sideways, the best moments on the end screen are read whole, and the moments of a replay keep their row, on a phone each way up, a low window and a laptop.
 import { expect, test } from './test'
 import type { Browser, Page } from '@playwright/test'
 import { ACCOUNTS_DATABASE_URL, ACCOUNTS_WEB_URL } from './ports'
@@ -83,6 +83,25 @@ test('no page of a game is pushed out of the window by long names', async ({ bro
   await bo.getByRole('button', { name: 'Concede', exact: true }).click()
   await bo.getByRole('alertdialog').getByRole('button', { name: 'Concede', exact: true }).click()
   await expect(ada.locator('[data-end]').first()).toBeVisible()
+  const best = ada.getByRole('list', { name: 'Best moments of this game' })
+  await expect(best.getByRole('link').first()).toBeAttached({ timeout: 15_000 })
+  // A moment is read whole where it stands: no longer than the row, its words on two lines.
+  for (const size of SIZES) {
+    await ada.setViewportSize(size)
+    await expect
+      .poll(
+        () =>
+          best.evaluate((row) =>
+            [...row.querySelectorAll('a')].flatMap((link) => {
+              const words = link.querySelector('.line-clamp-2') ?? link
+              const whole = words.scrollHeight <= words.clientHeight + 1 && words.clientWidth > 0
+              return link.offsetWidth <= row.clientWidth && whole ? [] : [link.textContent]
+            }),
+          ),
+        `the best moments at ${size.width}x${size.height}`,
+      )
+      .toEqual([])
+  }
   await ada.goto(`/replay/${game}`)
   const moments = ada.getByRole('list', { name: 'Moments' })
   await expect(moments).toBeAttached()

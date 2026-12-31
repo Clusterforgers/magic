@@ -134,6 +134,10 @@ const STOPS: readonly Stop[] = [
   crowded('4 seats, counters and marks on every player', `${PRIORITY}&counters=1&doing=1`),
   table('4 seats, cards that hold something', `${PRIORITY}&holds=1&states=1`),
   table('4 seats, a crowded stack', 'seats=4&crowd=1'),
+  table('4 seats, the whole of a crowded stack open', 'seats=4&crowd=1', {
+    press: '[role="tab"]:has-text("Stack"), button[aria-label^="Commands, log, chat and stack"]',
+    shows: '[data-slot="stack-group"] button[aria-expanded]',
+  }),
   table('6 seats, some out of the game', 'seats=6&alone=1'),
   table('4 seats, a question on a clock', 'seats=4&prompt=priority-clock'),
   table('4 seats, the tip of a held card', `${PRIORITY}&tour=hold`),
@@ -143,6 +147,7 @@ const STOPS: readonly Stop[] = [
   table('two teams of two', 'teams=2v2&prompt=priority&turn=you'),
   table('Two-Headed Giant', 'teams=2hg&prompt=priority&turn=you'),
   crowded('a boss fight', 'boss=3&prompt=priority&turn=you'),
+  crowded('a boss fight with partners and a step back', 'boss=1&prompt=priority&turn=you&goback=offer'),
   table('the Commands panel after a look at the top', 'panel=top'),
   table('the Commands panel with a card picked', 'panel=card'),
   {

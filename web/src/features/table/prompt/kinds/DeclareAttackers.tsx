@@ -521,7 +521,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       text={`${partyWords(options.party, seatName)}${text}`}
       meter={
         // Among several to attack each seat says what it would take; a sum over them says nothing, and takes a line.
-        several && home === 'dock' ? null : (
+        several ? null : (
           <ForecastTotal
             forecast={declared.length === 0 ? null : preview}
             checking={previewStatus === 'checking'}
@@ -566,7 +566,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           role="radiogroup"
           aria-label="Attack at"
           data-slot="attack-at"
-          className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-0.5"
+          className="flex min-w-0 flex-1 gap-1 overflow-x-auto p-0.5"
         >
           {defenders.map((target) => {
             const on = sameTarget(target, aim)

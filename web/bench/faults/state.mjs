@@ -42,6 +42,9 @@ export function shown() {
     add(seat, 'library', figure(label, /(\d+) in library/))
     add(seat, 'graveyard', figure(label, /(\d+) in graveyard/))
   }
+  // A seat that is out may be one thin strip: its name and how it fell.
+  for (const strip of document.querySelectorAll('[data-slot="left-strip"]'))
+    seats[strip.dataset.seatArea] ??= {}
   const boards = {}
   for (const board of document.querySelectorAll('[data-battlefield-seat]')) {
     if (!drawn(board)) continue

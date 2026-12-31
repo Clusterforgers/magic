@@ -2,6 +2,7 @@
  * Looks for faults of the interface by using it: whole games of every kind at every size (docs/ui-measure.md, Faults).
  *
  *   node web/bench/faults.mjs --ref <commit> --out <dir> [--only duel-1400] [--minutes 3] [--together 4] [--calm]
+ *     [--deeds 'press a command,go back a step']
  */
 import { chromium } from '@playwright/test'
 import { existsSync } from 'node:fs'
@@ -23,6 +24,8 @@ const { values: options } = parseArgs({
     seed: { type: 'string', default: '0' },
     theme: { type: 'string', default: 'dark' },
     calm: { type: 'boolean', default: false },
+    // The deeds between two answers, by name: only these, and at half of the answers.
+    deeds: { type: 'string' },
   },
 })
 if (options.out === undefined || (options.ref ?? options.at) === undefined)
@@ -54,7 +57,7 @@ try {
     Array.from({ length: Number(options.together) }, async () => {
       for (let game = queue.shift(); game !== undefined; game = queue.shift()) {
         const until = Date.now() + Number(options.minutes) * 60_000
-        const how = { until, calm: options.calm, theme: options.theme }
+        const how = { until, calm: options.calm, theme: options.theme, deeds: options.deeds?.split(',') }
         const { id } = game
         await play(browser, servers, game, findings, how)
           .then((end) =>

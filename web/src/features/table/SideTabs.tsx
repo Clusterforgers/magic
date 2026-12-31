@@ -295,7 +295,8 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
 /**
  * The overlay of the table's main area that an open rail panel or sheet is drawn into: the rows from the opponents down
  * to `rows` (`sidePanelRows`), so the top bar, the hand and the controls dock are never under it, and while a
- * prompt waits in the strip (`loweredRows`) no further than the top of the prompt sheet. It lets every press through but the panel's
+ * prompt waits in the strip (`loweredRows`) no further than the top of the prompt sheet. While the chat's emoji are open it
+ * takes your board too, or two rows of them were all a phone had room for. It lets every press through but the panel's
  * own. A column needs none.
  */
 export const SidePanelMount = memo(function SidePanelMount({
@@ -322,7 +323,10 @@ export const SidePanelMount = memo(function SidePanelMount({
       data-slot="side-overlay"
       data-lowered={lowered || undefined}
       style={style}
-      className="pointer-events-none relative z-40 min-h-0 min-w-0"
+      className={cn(
+        'pointer-events-none relative z-40 min-h-0 min-w-0',
+        !lowered && 'has-[[data-slot=composer][data-picking]]:row-[2/5]!',
+      )}
     />
   )
 })

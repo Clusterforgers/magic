@@ -581,6 +581,10 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* A box that holds the place of a control that left the page (`useFocusKept`) is no control. */
+  [data-focus-held]:focus-visible {
+    outline: none;
+  }
   html {
     @apply font-sans;
     scroll-padding-block: 4rem;

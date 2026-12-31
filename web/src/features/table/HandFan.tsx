@@ -144,6 +144,9 @@ function offPageElement(): HTMLElement {
   return offPage
 }
 
+/** The height of a card, in px, from which a commander's mark fits between its cost and two rows of its type line. */
+const COMMANDER_ROOM_PX = 124
+
 /**
  * The cards of the hand: one row while they fit, else two or three, each row lying over the one before it so that its
  * top (name and cost) shows. A hovered or keyboard-focused card comes to the front and a card of a row another row
@@ -315,10 +318,17 @@ export function HandFan({
           ? 'gap-1.5 pt-1'
           : 'gap-x-(--card-gap) pt-(--hand-lift) [&>li+li]:ml-(--card-tuck)',
         rows > 1 && 'flex-wrap content-start justify-center',
+        // Between the cost and a type line of two rows a low card has no room for the mark of a commander.
+        layout !== undefined &&
+          layout.box.height < COMMANDER_ROOM_PX &&
+          '[&_[data-commander]_[data-slot=card-type-line]]:line-clamp-1',
         // The empty room above the cards lets presses through to the table; a scrollbar takes them only from a box
         // that takes the pointer, so a line that scrolls does when `grabs` (it would cover the table under it otherwise).
+        // A finger drags the cards themselves, so there the room never lies over the stack on the strip.
         layout?.scrolls === true && 'pb-3',
-        layout?.scrolls === true && grabs ? 'pointer-events-auto' : 'pointer-events-none',
+        layout?.scrolls === true && grabs
+          ? 'pointer-events-auto pointer-coarse:pointer-events-none'
+          : 'pointer-events-none',
       )}
     >
       {ids.map((id, index) => {
@@ -690,7 +700,8 @@ function DragFace({
 
 /**
  * The mark on a commander at the head of the hand: a crown, and the tax its cast costs more ("+{2}") while there is one.
- * It sits in the middle of the art, clear of the name, cost, type line and power and toughness box.
+ * It sits in the middle of the art, on a low card under a name of two lines and its cost, clear of them, of the type line
+ * and of the power and toughness box.
  */
 function TaxPill({ tax }: { tax: number }) {
   return (
@@ -698,7 +709,7 @@ function TaxPill({ tax }: { tax: number }) {
       aria-hidden="true"
       data-slot="hand-commander-tax"
       {...anchor('command.tax')}
-      className="pointer-events-none absolute top-1/2 left-1/2 flex -translate-1/2 items-center gap-0.5 rounded-full bg-background/90 px-1 py-px text-xs leading-4 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-foreground/20"
+      className="pointer-events-none absolute top-[min(max(50%,3.75rem),100%-1.75rem)] left-1/2 flex -translate-1/2 items-center gap-0.5 rounded-full bg-background/90 px-1 py-px text-xs leading-4 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-foreground/20"
     >
       <Crown className="size-3 shrink-0 text-primary" />
       {tax === 0 ? null : (

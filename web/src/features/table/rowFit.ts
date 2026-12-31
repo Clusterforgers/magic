@@ -24,7 +24,7 @@ export interface RowFit {
  * The chips that fit `room` px whole, `gap` px apart. Empty zones give way first, then the words of chips with a shorter
  * form, the last first. Where the rest still does not fit, `reserve` px at the end are kept for its count and the chips
  * are placed by what they say: a chip too wide for what is left does not keep a narrower one after it out. With more
- * than one of `lines` the chips wrap in their order, and the count stands at the end of the last.
+ * than one of `lines` the chips wrap in their order, and the count stands at the end of the last line they use.
  */
 export function fitRow(
   items: readonly RowItem[],
@@ -54,6 +54,23 @@ export function fitRow(
     }
     return true
   }
+  // The chips of the last line in use, wrapped the same way.
+  const lastLine = (): number[] => {
+    let line: number[] = []
+    let used = 0
+    for (const at of items.keys()) {
+      if (kept[at] !== true) continue
+      const width = widthOf(at)
+      if (used > 0 && used + gap + width <= room) {
+        line.push(at)
+        used += gap + width
+      } else {
+        line = [at]
+        used = width
+      }
+    }
+    return line
+  }
   const order = items.map((item, at) => ({ ...item, at })).sort((a, b) => a.give - b.give || a.at - b.at)
   const last = order.toReversed()
   for (const item of last.filter((one) => one.empty)) if (!fits()) kept[item.at] = false
@@ -65,6 +82,16 @@ export function fitRow(
   for (const item of rest) {
     kept[item.at] = true
     if (!fits(reserve + gap)) kept[item.at] = false
+  }
+  // The count stands at the end of the last line in use, which may come before the last of `lines`: what it would lie on
+  // gives way, the least of that line first.
+  for (;;) {
+    const line = lastLine()
+    const used = line.reduce((sum, at) => sum + gap + widthOf(at), 0)
+    if (line.length === 0 || used + reserve <= room) break
+    const least = rest.findLast((item) => line.includes(item.at))
+    if (least === undefined) break
+    kept[least.at] = false
   }
   const more = rest.filter((item) => kept[item.at] !== true).length
   return { kept, short: short.map((is, at) => is && kept[at] === true), more }

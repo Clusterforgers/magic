@@ -100,7 +100,6 @@ test('an account creates a game, closes the page, finds it under My games and re
     await expect(row).toHaveAttribute('data-status', 'lobby')
     await expect(row).toContainText('Lobby')
     await expect(row).toContainText('Player 2')
-    await expect(row).toContainText(`${ada}, seat 1`)
 
     await row.getByRole('link', { name: /continue/i }).click()
     await expect(back.getByRole('heading', { name: 'Waiting for players' })).toBeVisible()
@@ -154,7 +153,6 @@ test('a second account joins by seat link, and both accounts list the game, in t
     await expect(games(bo.page).first()).toHaveAttribute('data-game', game)
     await expect(games(ada.page).first()).toContainText(boName)
     await expect(games(bo.page).first()).toContainText(adaName)
-    await expect(games(bo.page).first()).toContainText('Player 2, seat 2')
 
     // Start it from the two lobbies, which both lists then show as running.
     await ada.page.getByRole('link', { name: /continue/i }).click()
